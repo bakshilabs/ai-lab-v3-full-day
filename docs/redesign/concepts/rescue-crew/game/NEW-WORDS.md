@@ -75,3 +75,15 @@ Sentences the level needs that neither the brief nor WORDS-WRITTEN gives. Each p
 6. Florence's result sentence for results the brief does not give. The level says "<Number> of the twelve went as they should." and adds the brief's Pop Harris sentence only when he waited until 16:30 because of the snowman. "Twelve of the twelve went as they should." needs better words.
 7. Florence's sentence when a place is inspected, for the slips the brief gives no example for. The level repeats the result sentence. The bays' sentence "Everything in the bays agreed with Tally, and you let it go ahead. That was all it needed." is used for every sound slip, with the room's name in place of "the bays".
 8. The names the door plates give to a screen reader: "the Call Room", "the vehicle bays", "the Map Room", "the drone deck".
+
+## Lanterns on the Hill (levels/6-lanterns-on-the-hill)
+
+Sentences the level needs that neither the brief nor WORDS-WRITTEN gives. Each place uses a sentence made from the brief's own pattern until the writer supplies one. In `level.js` they are in `W` or `F` and marked `NEW-WORDS`.
+
+1. Florence's lead-in to the questions when only two or one of them are asked (a level was not played). The level changes "three" to "two" or "one" in the brief's sentence.
+2. The day lines on the notes page in every form the record can give: the morning line with the place of the neighbour in the order or with the neighbour first, and the first-time lines for each level; the search, board, override and evening lines in their other forms.
+3. The evening sentence with no looks at all, and with one look.
+4. The ring-back sentence when the crew rang nobody back, or rang one person back.
+5. The "what you did" numbers when one of them is zero (the level writes "none").
+6. The sentence that links two answers when the child changed nothing, and when no link was named.
+7. The second trade-off sentence (W15) when nobody waited.

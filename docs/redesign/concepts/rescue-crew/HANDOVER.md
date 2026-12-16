@@ -159,3 +159,31 @@ On 16 December 2026 one read-only command was refused while the builder was look
 ```
 cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew && sed -n 72,76p valley/valley.js | cut -c1-500; grep -n "WATER =" valley/*.js | head -3
 ```
+
+## Lanterns on the Hill (levels/6-lanterns-on-the-hill)
+
+On 16 December 2026 the Mac's safety check refused one command, an in-place edit of the level's own `pics.js` that would have made the small pictures on the Mission Debrief's cards fill their cards (cropped at the sides) instead of standing smaller in the middle of them. It was not run again and not worked round; the small pictures stay as they are drawn, centred in their cards. The exact command:
+
+```
+sed -i '' 's/<svg viewBox="0 0 120 90" aria-hidden="true">/<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">/g; s/<svg viewBox="0 0 240 130" aria-hidden="true">/<svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">/g' /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/6-lanterns-on-the-hill/pics.js && grep -c "slice" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/6-lanterns-on-the-hill/pics.js
+```
+
+Later the same day the check refused the second run of the level's question-sheet check (the first run of the same command had passed the check and run). It was not run again and not worked round, and no further pictures were taken; the changes after it (question 3's evidence made shorter so that it fits above Florence's band, the job signs pushed apart, Captain Ife's first bubble waiting until the title has gone, the tick and cross on question 3 hidden with `display: none`) are in the code but have not been seen in pictures. These two commands are waiting, to be run one after the other. The refused command:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/6-lanterns-on-the-hill/quiz-check.mjs --one-sheet > /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/6-lanterns-on-the-hill/pictures/quiz2.log 2>&1
+```
+
+and the whole play after it (a new run name, so that run r1's pictures stay):
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/6-lanterns-on-the-hill/play.mjs --run=r2
+```
+
+and the key screens at the second laptop size, which were never pictured:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/6-lanterns-on-the-hill/play.mjs --size=1366x768 --at=book,debrief,notes,q3,question,jobs,end --run=r2-1366
+```
+
+What to look for: in `quiz2.log` every line should say "pass" (in run 1, question 3's sheet reached y 681 with room only to 610); in `pictures/r2/sheet.jpg` the play should end with "no problems" (run 1 had two, both the tick-and-cross finding on question 3, once with the sample record and once with the poor one), the three job signs should not cover one another, and the first picture should not have the title over Captain Ife's bubble.

@@ -140,3 +140,19 @@ Where the brief left a choice open or could not be met as written, the builder d
 10. **The tower's quarter button sits on the roof just under the tower,** not at its foot in the yard, so that it does not hide the rooms' door plates or the Map Room's clock.
 11. **"Change it" without words.** The brief gives the bubble's question only for the sound slips; for the other slips the person's bubble holds only the two choices.
 12. **At 17:00 a slip still waiting** (the look at Brook House comes back at 17:00) gets the same warning as an unanswered quarter before the tower opens.
+
+## Lanterns on the Hill (levels/6-lanterns-on-the-hill)
+
+Where the brief left a choice open, the builder did the smallest thing and lists it here.
+
+1. **The small pictures on the debrief cards, the notes page and the question sheets are drawn in the block style as flat pictures,** not taken from the 3D valley. Only the picture of the valley at night is a real capture of the valley.
+2. **The crew stand in a ring of their own round the brazier,** open towards the camera, instead of at their usual places in the yard, so that their faces are large enough and the Day Book on the crate can be seen.
+3. **The three need cards in question 2 stand in the order the calls came in** (A, D, C).
+4. **Florence's answer W34 in question 2** is used whenever the child's first round had the crew reach Mr Ade.
+5. **The "What you did" card when there is no day book** names Crisis Command as the level to play.
+6. **The button "Florence has three questions" keeps its words** even when fewer questions are asked (when a level was not played). Only the lead-in changes.
+7. **The override line on the notes page** takes its time from the decision record of Crisis Command.
+8. **The emblem on the Day Book's cover** is redrawn as a flat picture from the crew's emblem (snowflake, paw and lantern).
+9. **The three jobs show by themselves after "Say good night",** without a further press, and each sign stands near its person; the row of signs is pushed apart so that no sign covers another.
+10. **The sentence about the card still lying face down** is shown together with Florence's good night, as one held moment, when the fact card stayed closed.
+11. **The small pictures stand centred in their cards with a margin,** because the edit that would have made them fill the card was refused by the Mac's safety check (see HANDOVER.md).

@@ -1,0 +1,101 @@
+  arrive: step=arrive next=["Next"] say="(bubble) They wanted to come up and see who was in charge today."
+  arrive-done: step=arrive next=["Next"] say="(bubble) They wanted to come up and see who was in charge today."
+  ok: Captain Ife's held sentence stayed for 30 seconds
+  book: step=book next=["Day Book"] say="Everyone you helped today is here. The station’s Day Book is on the crate. Click it to open it."
+  hover-pop: step=book next=["Day Book"] say="Everyone you helped today is here. The station’s Day Book is on the crate. Click it to open it."
+  debrief: step=debrief next=["Florence has three questions"] say="Here is your mission debrief. It shows what happened, and what you did."
+  ok: sample: the debrief says the morning sentence
+  ok: sample: the debrief says the evening sentence
+  ok: sample: the debrief says the w14 sentence
+  ok: sample: the debrief says the w15 sentence
+  ok: sample: the debrief says the did sentence
+  ok: sample: the debrief says the links sentence
+  debrief-card: step=debrief-card next=["Florence has three questions"] say="Here is your mission debrief. It shows what happened, and what you did."
+  notes: step=notes next=["Florence has three questions"] say="Tally and Scout did a great deal today. Every decision in this book is yours."
+  ok: sample: the three columns hold the day book's answers
+  ok: sample: the page of notes has the evening sentence
+  ok: sample: the debrief's sentence has the same three numbers as the columns
+  stamp-held: step=notes next=["Florence has three questions"] say="Tally and Scout did a great deal today. Every decision in this book is yours."
+  stamp: step=stamp next=["Florence has three questions"] say="Tally and Scout did a great deal today. Every decision in this book is yours."
+  debrief-again: step=debrief next=["Florence has three questions"] say="Here is your mission debrief. It shows what happened, and what you did."
+  q1: step=q1 next=[] say=""
+  q1-hint: step=q1 next=[] say=""
+  q1-other: step=q1 next=[] say=""
+  q1-yes: step=q1 next=["Next question"] say=""
+  q2: step=q2 next=[] say=""
+  q2-yes: step=q2 next=["Next question"] say=""
+  [q3] a tick or cross shows before an answer
+  q3: step=q3 next=[] say=""
+  q3-other: step=q3 next=[] say=""
+  q3-meant: step=q3 next=["Go on"] say=""
+  card: step=card next=[] say=""
+  ok: the fact card is shown with "Keep the card"
+  question: step=question next=["Say good night"] say="This question is for your whole class. Talk about it with your teacher."
+  jobs: step=jobs next=[] say=""
+  end-ife: step=end next=["Next"] say="(bubble) That is the rocket stand. They are testing something up there tomorrow. They will want someone who kn"
+  end: step=end next=["Play again"] say="Good night, Commander. The valley is warm tonight."
+  counts {"moveOn":4,"decisions":5,"pages":2,"longestWait":4.3,"firstAction":38.1}
+  record {"stamped":true,"quiz":[{"question":1,"answer":0},{"question":2,"answer":2},{"question":3,"answer":0}],"done":true}
+  ok: the record holds the stamp, three first answers and done
+  ok: the counts: 4 presses that move on before the last button, at least 5 decisions, the first action within 6 seconds
+  ok: the last button says "Play again" when the level is opened alone
+  none-question: step=question next=["Say good night"] say="This question is for your whole class. Talk about it with your teacher."
+  none-end-closed: step=end-closed next=["Next"] say="Good night, Commander. The valley is warm tonight.
+
+There is still a card lying face down in “My discoveries”."
+  ok: Florence says the sentence about the face-down card
+  none-end: step=end next=["Play again"] say="Good night, Commander. The valley is warm tonight."
+  ok: after "Skip the questions" the record holds one skipped question
+  poor-debrief: step=debrief next=["Florence has three questions"] say="Here is your mission debrief. It shows what happened, and what you did."
+  ok: poor: the debrief says the morning sentence
+  ok: poor: the debrief says the evening sentence
+  ok: poor: the debrief says the w14 sentence
+  ok: poor: the debrief says the w15 sentence
+  ok: poor: the debrief says the did sentence
+  ok: poor: the debrief says the links sentence
+  poor-notes: step=notes next=["Florence has three questions"] say="Tally and Scout did a great deal today. Every decision in this book is yours."
+  ok: poor: the three columns hold the day book's answers
+  ok: poor: the page of notes has the evening sentence
+  ok: poor: the debrief's sentence has the same three numbers as the columns
+  poor-q2: step=q2 next=[] say=""
+  [poor-q3] a tick or cross shows before an answer
+  poor-q3: step=q3 next=[] say=""
+  notriage-q1: step=q1 next=[] say=""
+  ok: a record without Triage Desk asks two questions
+  none-debrief: step=debrief next=["Florence has three questions"] say="Here is your mission debrief. It shows what happened, and what you did."
+  ok: with no record every card is empty
+4.0s arrive
+8.6s arrive-done
+40.1s book
+40.9s hover-pop
+42.9s debrief
+44.6s debrief-card
+48.3s notes
+49.2s stamp-held
+50.5s stamp
+51.8s debrief-again
+56.3s q1
+57.5s q1-hint
+59.5s q1-other
+63.3s q1-yes
+67.2s q2
+71.0s q2-yes
+74.9s q3
+76.3s q3-other
+80.3s q3-meant
+83.2s card
+86.5s question
+88.0s jobs
+93.9s end-ife
+95.9s end
+109.0s none-question
+115.8s none-end-closed
+117.1s none-end
+124.6s poor-debrief
+132.1s poor-notes
+140.6s poor-q2
+149.0s poor-q3
+157.4s notriage-q1
+164.9s none-debrief
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/6-lanterns-on-the-hill/pictures/r1/sheet.jpg 33 pictures
+2 problems

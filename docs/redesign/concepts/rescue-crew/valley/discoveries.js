@@ -43,6 +43,19 @@ const E = (id, level, points, kind, why, clue) => ({ id, level, points, kind, wh
 export const DISCOVERIES = {
   game: 'rescue-crew',
   key: 'rescuecrew.discovery.v1',
+  // 16 Dec 2026 (builder of Lanterns on the Hill, finishing an open item that touches the closing): the module's shared words, copied word for word
+  // from docs/redesign/SHARED-WORDS-BACKLOG.md items 1 to 9, so that the book, the fact card and Florence's sentence at the good night show no placeholder
+  words: {
+    glassSays: 'Your discoveries',
+    myDiscoveries: 'My discoveries',
+    bookTitle: 'Your discovery book',
+    closeBook: 'Close the book',
+    cardNotFinished: 'This card turns over when you have played the last part of the game.',
+    cardNeedsMore: 'Looking closely, and playing parts again from the map, can turn this card over.',
+    cardNeedsBoth: 'Play the last part of the game and keep looking closely, and this card will turn over.',
+    keepCard: 'Keep the card',
+    closedCard: 'There is still a card lying face down in “My discoveries”. If you play parts again from the map and look closely, it can turn over.',
+  },
   events: [
     E('triage.ask', 1, 5, 'notice', 'W50', 'W65'),
     E('triage.sidebyside', 1, 5, 'test', 'W51', 'W66'),
