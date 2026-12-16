@@ -194,3 +194,197 @@ I wrote none of these. Each needs one sentence or label in the house's voice, by
 4. **Is "Nook has 6 clues. Nook tells Dad at 12." acceptable as a number on screen?** The rule is no score and no numbers of points; this is a count of things, like the sugar flowers, and the direction chose it on purpose. I recommend keeping it, and hiding it once Dad is home (item 1f).
 5. **Music.** The game reuses Eco Town's four pieces, and the owner has not chosen music for Operation Surprise. I could not hear anything, so I only pass the question on.
 6. **The ride through a world of bare tiles.** If check 2 and item 5b show that the shared world has no buildings along the van's road, should the ride be shortened to the last stretch (Lantern Lane and the house with the lit tower) until the shared world is richer? I recommend yes: four seconds of a good picture are worth more than twelve of flat squares.
+
+---
+
+# Round 2
+
+This section was written on 16 December 2026 by a design agent that did not build the game. It judges round 1 from the pictures of the whole play (`game/pictures/run-20261216-211049-straight-0-6`, called "A" below, and `game/pictures/run-20261216-230745-straight-6-6`, called "B"), from the builder's pictures in `game/pictures/r1-after/` and from its camera probes in `game/pictures/r1-work/cam5/`. I ran no play and made no picture. I worked out the new camera places with arithmetic only (where a point of the house falls on a screen of 1280 by 720), so every number below is a starting value that the builder proves with one picture before going on.
+
+The pictures were made on a slow machine without a graphics card. Where a fault may be the machine and not the game, I say so.
+
+This is the last round. It keeps to what a child would notice and to what one builder can do in about three hours. The builder makes no design decision: where a pass condition cannot be met inside the limits given, the builder stops that item, leaves the level as it was, and writes what happened in `game/QUESTIONS.md`.
+
+## Round 2, part 1. What round 1 did
+
+1. **The party picture (level 6).** Partly done. Juno's clipboard is below her chin and the hat's words are hidden at the party (B 003, B 017). The cheer picture is still violet with a grey-blue cake (B 003, `r1-after/6-candles.jpg`), the last picture is still balloons, the back of a head and a hand (B 019), and with seven clue cards the shelf of cards covers Dad's face (B 016). These three are item 2 below.
+2. **Surprise Countdown as a final challenge (level 5).** Partly done. The rings are on the screen and clear of the clock (`r1-after/5-told-1.jpg`), the band choices sit in the right column (A 058), and the list, the timetable and Florence agree (A 061, A 062). Not done: the Sun Room is not in the picture, nobody is ever in it, and "SURPRISE!" is a small bubble over the hall (A 060). The builder explained why it could not build this from the plan's side of the house, and it was right. This is item 1 below.
+3. **The Sun Room seen filling up (levels 1 and 2).** Done in level 2: the end of Guest Pass Dash shows the Sun Room in the close-up window (A 033; the window looks speckled, which is probably the machine). Half done in level 1: the result and the end (`r1-after/1-result-2.jpg`, `1-end-2.jpg`) show faces half behind the table and not the cabinet with the cake in it. This is item 3 below.
+4. **The house map.** Done as far as it matters. The light follows the day and ends at night with the Sun Room lit (`r1-after/map-light/sheet.jpg`, B 021), and the list has words. The house is still about 580 pixels wide and the lower third is lawn. I leave it.
+5. **The ride (level 0).** The colour names can be read and the rolls are ringed (`r1-after/0-colour.jpg`). The ride itself (A 004) is bare tiles and the van cannot be made out, and I cannot tell how much of that is the machine. Owner question 6 of round 1 still stands.
+6. **The garden way in the joined game (level 1).** Done (A 022 to A 024). Juno's face is a blank side in the garden walk (A 022); this is item 6 below.
+7. **The hat's count.** Done; I saw no jump in A 029 to A 041.
+8. **Florence's band keeping its height.** Done in levels 3, 4 and 5. Not done in Guest Pass Dash, where the band grows to two rows while the bands are given (A 029). This is item 4 below.
+9. **Secret Spill!'s covered things.** Done (`r1-after/4-dial-2.jpg`, `4-told-1.jpg`, A 053).
+10. **Guest Pass Dash's porch.** Not changed. The builder's arithmetic is right, and I leave the porch.
+11. **Yellow means pressable.** Done where I looked (`r1-after/3-end.jpg`). One new small fault: the dash mark in Nook's Clue Chain is an olive square with a white edge that reads as a button (A 041). This is item 5 below.
+12. **Nook's Clue Chain's end.** Done (`r1-after/3-end.jpg`, A 041).
+
+## Round 2, part 2. The four questions, answered afresh
+
+**The game as a whole.** Is it long enough? Yes. Does it need more activities or scenes? It needs no new activity, but it still lacks the scene the whole hour points at: the hidden room full of people, and the shout seen close. Am I proud of it? Not yet, because the final challenge and the last two pictures of the party are the weakest pictures in the game, and they are the ones a child will remember. Am I impressed by the experience? Partly: the middle of the game (levels 2, 3 and 4) is good, and the ending does not yet pay it off.
+
+**Level 0, the ride and the list.** Long enough, yes. No more scenes. Proud, I cannot say, because the ride cannot be judged without a graphics card. Impressed, not by A 004.
+
+**Level 1, Cake Smuggler.** Long enough, yes. No more activities. Proud, nearly: the two ways through the house work, and the end does not show the cake in its hiding place. Impressed, partly.
+
+**Level 2, Guest Pass Dash.** Yes to length, no more needed, proud yes apart from the growing band, impressed yes (A 031 is one of the best pictures in the game).
+
+**Level 3, Nook's Clue Chain.** Yes, no more needed, proud yes, impressed yes.
+
+**Level 4, Secret Spill!** Yes, no more needed, proud yes, impressed yes.
+
+**Level 5, Surprise Countdown.** Long enough, yes. It needs no new activity, but it needs its place: the top quarter of the picture is a lifted grey roof and empty upstairs rooms, and the Sun Room, which every sentence talks about, is never seen. Proud, no. Impressed, no.
+
+**Level 6, the party.** Long enough, yes. No more activities. Proud, not yet, because of the cold light, the covered faces and the last picture. Impressed, partly: the candles and the clue cards are a good idea.
+
+## Round 2, part 3. Decisions on the builder's questions
+
+- **2a, the camera of Surprise Countdown.** The camera stands on the east side of the house and looks west, as item 1 below sets out. From the front or from a corner, a person in the Sun Room is only 35 to 50 pixels tall, which I checked by arithmetic, so those sides are ruled out.
+- **2d, where Dad goes.** In every ending Dad walks from the hall through the library to the bookcase, the bookcase slides, and the picture moves inside the Sun Room. Item 1 gives the path and the places.
+- **1a, the last picture of the party.** The turn to the garden door and the ship's light stays, because the brief wants it as the way on to the next game. It is composed afresh in item 2.
+- **1d, the party's light.** One warm lamp near the camera, in item 2.
+- **2i, 18:00 changing to 17:54.** Keep it. It is the story, and round 1's item was mistaken.
+- **2j, the third result picture.** It stays as it is.
+- **3a, Cake Smuggler's end.** A new camera for the end step only, in item 3.
+- **3c, Granny Wren in Cake Smuggler.** She is not added.
+- **4a, the house on the map.** The conditions about the lantern and the hedge win; the house stays about 580 pixels wide.
+- **4d, the Sun Room's marks on the map.** Left as they are.
+- **8, Guest Pass Dash's band.** Item 4.
+- **10, the porch.** Left as it is.
+- **9e and 11d.** Nothing to do.
+- **2h, the sample play's Sun Room band.** The play script should choose the band that earns the tick. Change only the script, not the level.
+- **Juno's list at each level's end.** Item 5.
+- **The hung tag in Secret Spill!** Left as it is.
+- **The ride** and the other questions that round 1 left for the owner stay with the owner.
+
+## Round 2, part 4. The work, most important first
+
+Do the items in this order. If time runs short, drop from the bottom: item 6 first, then 5, then 4, then 3. Items 1 and 2 are the round.
+
+For every item, prove the change with single pictures at 1280 by 720 taken with the level's own `?at=` steps, kept in `game/pictures/r2-after/`, and change the level's `play.mjs` and `game/play.mjs` whenever a step changes. Plan places below are written as (east, south), with heights above the ground floor; "world" places are the three numbers the code uses.
+
+### 1. Surprise Countdown shows the hidden room, and ends inside it (level 5, must)
+
+Files: `levels/5-surprise-countdown/core.js` and `level.js`. Do not change `house/`; everything here is done inside the level.
+
+**What is wrong.** The Sun Room is behind the house and nobody is in it. The shout is a small bubble over the hall.
+
+**1a. The picture.** The house is cut like a doll's house from the east. Reading from left to right the child sees the front step and front door, the hall, the library, the bookcase, and the Sun Room with its gable.
+
+- Camera, world values: `eye [34, 10, 3.2]`, `at [0, 1.6, 1.9]`, `fov 27.7`. The camera stays still, as now.
+- Open the house with `openParts`: `front0: 0`, `front1: 0`, `upper: 0`, `roof: 0`, `east0: 0`, `east1: 0`, `hallLib: 1`, `bookcase: 1`. There is no upstairs and no roof in this picture. The bookcase is solid, because it is the secret door.
+- Take the east third of the ground floor out of the main picture: every mesh of the kitchen, the pantry and the garage, the wall between hall and kitchen, the wall between library and pantry, and the wall between pantry and Sun Room. Do this by putting those meshes (never the lights) on three.js layer 1. The close-up window's camera enables layer 1, so the kitchen still shows there. If these walls cannot be told apart from the other inner walls because they share one material, pick the meshes by place: every mesh of the ground floor whose centre has east greater than 32.2 and south less than 27.
+- People are drawn at `BIG = 1.2`.
+- By arithmetic this gives: front step at about x 244, Mr Okoro at the door at x 300, the hub at (488, 181), the library's far corner at x 887, the cake at (989, 243), the record player at (1180, 320), the Sun Room's ridge at (1113, 180). Juno is about 74 pixels tall, Dad in the library 86, grown-ups in the Sun Room 81 to 90, Teddy 56.
+- Tuning allowed: `fov` between 26 and 31, and the eye's height (the second number) between 9 and 11. Nothing else.
+
+**1b. Things that hung on walls that are now gone.** Inside this level only:
+
+- The hall clock becomes 3.4 wide and 1.13 high, stands on two short dark posts on top of the hall's west wall, faces east, with its centre at plan (22.15, 10.6), height 4.55. It should fall at about x 355 to 445, y 133 to 167.
+- The hall speaker hangs on the hall's west wall at plan (22.2, 10.4), height 2.2, facing east.
+- The power meter hangs on the hall's west wall at plan (22.2, 16.5), height 3.3, facing east. If the stairs hide it, hang it instead on the library's west wall at plan (20.2, 20.0), height 1.9.
+- Mr Okoro stands at plan (27, 6.9) and his ring's centre is 1.1 above the step.
+- If the hub's hat plate or Squint is left hanging in the air, give it one plain dark post down to the floor.
+- The lever sits above and to the right of the hub at about x 560, y 104, and never above y 76.
+- The slip that shows what was said goes at the top centre (left 250, top 14). It must never cover the close-up window.
+- Speech bubbles of people in the hall open to the right of the head, so that none covers the clock.
+- Mr Okoro, when the child gives him the wider band and he goes to the kitchen, walks east past the cut and is put on layer 1; the close-up window shows him with Blink.
+
+If two rings are still nearer than 12 pixels after this, move the ring (not the device) by up to 40 pixels away from its neighbour and draw a thin white line with a dark edge from the ring to the device. Use this only where needed.
+
+**1c. The room fills.** Juno and Teddy start in the hall as now. From the start Granny Wren is at plan (31.4, 33.2), Mabel at (27.5, 29.2), Pia at (29.2, 32.9), Leo at (30.6, 29.3), and Ravi walks to and fro carrying a chair between (20.5, 29.0) and (20.5, 33.2).
+
+- When music comes from the record player, Granny walks to (32.0, 33.6) and the disc turns.
+- When the balloons arrive, Teddy carries the net from the front door through the library to the bookcase, the bookcase opens a little (`slideBookcase(0.35, 0.5)`), he goes in to (24.5, 29.0), comes back, and the bookcase closes. He is back in the hall before 17:47.
+- A guest who is given the Sun Room band walks (27, 12.2), (25, 17.4), (24.6, 22), (23.5, 26.4), the bookcase opens a little, then (23.5, 28.6) and (28.4, 29.2).
+- When the child presses hide, Juno and Teddy run by the same path into the Sun Room, the bookcase closes, everyone crouches behind the table on its south side, and the lanterns dim as now.
+
+**1d. The three endings.** In each ending Dad comes in at (27, 7.6), walks to (27, 11.6) and says the line he says now. He then walks (25, 17.4) and (24, 25.4) and stops facing the bookcase. The bookcase slides fully (`slideBookcase(1, 1.2)`). The picture then glides in 3 seconds (the kit's `glide`, as level 6 uses) to a close camera just inside the opening beside Dad: eye at plan (24.4, 27.8), height 1.55; looking at plan (26.0, 32.4), height 1.5; `fov 46`. Nothing can be pressed during the glide.
+
+Behind the table, on its south side at south 32.6 and facing the camera, stand Pia at east 23.6, Juno at 24.5, Teddy at 26.9 (raised by 0.48 as in level 6), Granny at 27.8, Ravi at 28.7, Leo at 29.5 and Mabel at 30.3, with Mr Okoro at 31.0 if he is at the party. The cake stands on the table at east 25.7 in the gap between Juno and Teddy. The close-up window stays and shows Dad's face, because a block face seen from the side is blank.
+
+- **The surprise works.** Everyone springs up with arms raised, the lanterns blaze, and the existing shout appears large across the top of the picture.
+- **Dad knew.** Everyone is already standing; Juno has folded arms; Dad's lines come from the close-up window.
+- **The quiet one.** Everyone springs up, and what is missing shows: Granny is singing at a record player that is not turning if the music failed, Teddy holds one balloon if the net failed, and guests who went to the wrong room are not in the row.
+
+"Next" returns to the section view for the result.
+
+Tuning allowed for the close camera: the eye may move up to 0.6 in any direction and `fov` between 40 and 50. If two far heads overlap, move every second person from Granny onwards back to south 33.3.
+
+**Pass conditions.**
+1. In the section view the front door, the hub, the bookcase, the table with the cake and the record player are all in the picture, between x 180 and x 1262 and above Florence's band.
+2. Juno is at least 70 pixels tall and every grown-up in the Sun Room at least 75. (The brief's 80 pixels for Juno gives way.)
+3. Every ring is at least 12 pixels clear of every other ring, of the clock and of the lever, and nothing covers the close-up window, Juno's list, the hat or the timetable.
+4. The clock's figures can be read in the picture at 1280 by 720.
+5. From the first step, at least four people can be seen in the Sun Room.
+6. In each ending's close picture at least five family faces are 90 pixels or more across with eyes and mouth showing and none cut by an edge or by another head, the cake is in the picture, and Dad's face is in the close-up window.
+7. The level's longest wait without a press is still 12 seconds or less.
+
+**Proof.** One picture of the first step, one with every ring showing, one of the hide, and one close picture for each of the three endings. Take the first-step picture before doing anything else; if conditions 1 and 2 fail inside the tuning limits, stop and report.
+
+### 2. The party's light, its cards and its last picture (level 6, must)
+
+Files: `levels/6-surprise/core.js` and `level.js`.
+
+**2a. Warm light.** Add one lamp near the camera for every step from the cheer onwards: a point light of colour `#ffb070`, intensity 2.2, distance 14, no shadows, at plan (26.5, 33.2), height 2.4. Tuning allowed: intensity 1.6 to 3.0. Pass: in the cheer picture a pixel on the front of the cake's middle tier has more red than blue and red of at least 170, the tablecloth has more red than blue, and no face is burnt out to white.
+
+**2b. The clue cards lie on the table.** The cards leave the shelf above the heads and lie on the tablecloth in two rows, at about y 318 to 418 and y 424 to 524, from x 20 to x 1260, each 150 pixels wide. Up to sixteen fit. With more, the step between cards becomes `min(155, 1090 / (ceil(n / 2) − 1))` and the card under the pointer comes to the front. The brass rail is not drawn. Pass: with seven cards and with sixteen cards no card is above y 312 and every face is clear.
+
+**2c. The last picture.** The turn to the garden door and the ship's light stays. Compose it afresh:
+
+- Camera: eye at plan (29.6, 31.2), height 1.45; looking at world `[13, 2.6, −9.3]`; `fov 42`. Glide to it in 4 seconds as now.
+- Teddy stands at the door's north side, plan (33.2, 29.8), and Juno at its south side, plan (33.2, 32.5). Each is turned three-quarters towards the camera. They look out at the light while the horn sounds and at each other when they speak. Each bubble sits above its own speaker's head.
+- Leo, and anyone else standing east of 29.4 between south 30 and 33, moves to the table's north side.
+- Balloons and bunting east of 29.6 are hidden for this step. The door's leaf stands fully open against the wall so that it does not cover the opening.
+- The ship's light is at least 14 pixels across with its glow, and it travels inside the door's opening (about x 450 to 767).
+- Tuning allowed: the eye may move up to 0.6, and `fov` between 40 and 48.
+
+Pass: Teddy's and Juno's faces are each 90 pixels or more across with eyes and mouth showing; the ship's light is in the opening between them and nothing covers it; no head, hand or balloon nearer than them covers more than a twentieth of the picture; stars show in the sky.
+
+**Proof.** The cheer picture, a picture with seven cards, a picture with sixteen cards, and the last picture at the horn and at Juno's line.
+
+### 3. Cake Smuggler ends with the cake in its hiding place (level 1, should)
+
+File: `levels/1-cake-smuggler/level.js`. The end step only; the result step stays as built.
+
+The end step gets its own camera, `camOf(21.9, 32.6, 1.5, 21.3, 28.2, 1.45, 44)`, which faces the front of the old cold cabinet. The cabinet's door stands open with the cake box inside. Teddy stands at plan (19.6, 28.9) and Juno at (22.7, 28.9), both facing the camera. Juno's list sits at the right edge under the hat.
+
+Pass: the open cabinet with the cake box, and both whole faces, are in one picture, and nothing covers them. Proof: one picture.
+
+### 4. Guest Pass Dash's band keeps one row (level 2, should)
+
+File: `levels/2-guest-pass-dash/level.js`.
+
+While bands are being given, the three bands leave Florence's band and sit on the picture as three yellow plates along the bottom centre, from about x 373 to x 907 and y 463 to y 525. Florence's band keeps one row with "Start again" and "Open the front door". Only the most likely next press has the turning outline. If dragging a band from the new place does not work in the play, put this item back as it was and say so.
+
+Pass: Florence's band is the same height in every step of the level, and the level's play passes. Proof: one picture with the bands, and the play.
+
+### 5. Three small marks (levels 1 to 5, should)
+
+- **Juno's list at each level's end** carries the same five labels as the list on the house map beside its pictures, and the picture of a clock reading 18:00 is dropped from it. Pass: the end picture of each of levels 1 to 5 shows the five labels, none cut.
+- **The dash mark in Nook's Clue Chain** becomes the plain dash that Surprise Countdown uses, with no square and no edge. Pass: A 041's step shows no square.
+- **The slip in Surprise Countdown** is covered by item 1b.
+
+### 6. Juno's face in the garden (level 1, should)
+
+File: `levels/1-cake-smuggler/level.js`. On the garden walk Juno's head is turned so that her face is three-quarters towards the camera in the step that A 022 shows. Pass: her eyes and mouth show in that picture.
+
+## Round 2, part 5. Words needed from the writer
+
+I have written no sentence that a child reads. The work above reuses the sentences that exist. The writer is needed only for these, and only if the main session finds them wanting when the pictures come back:
+
+1. Surprise Countdown: if any existing sentence says where the hall speaker, the power meter or the hall clock is (for example "by the front door"), a new sentence that fits its new place. The builder lists any such sentence in `game/QUESTIONS.md` and changes no words.
+2. Surprise Countdown, the quiet ending: one short line for Dad in each of the three cases of what is missing, if the existing quiet line does not fit a picture in which the family is seen.
+
+## Round 2, part 6. The checks the builder owes
+
+1. One whole play of the joined game after the work, with a new contact sheet.
+2. The "Dad knew" and "quiet" endings and the kitchen way of Cake Smuggler each played once, because the whole play of round 1 showed only the surprise ending and the garden way.
+3. A count of every ring in Surprise Countdown against pass condition 3 of item 1, written into `game/NOTES.md`.
+
+## Round 2, part 7. Things for the owner
+
+1. **Surprise Countdown now shows the house cut from the east.** The cost is larger than the owner's yes may have pictured: there are no upstairs rooms at all in the final challenge, the tower's lantern is not in its picture, and the kitchen, pantry and garage are seen only in the close-up window. People are about 70 to 90 pixels tall. I think the trade is right, because the hidden room is the point of the hour.
+2. **The ride (round 1's question 6) is still open,** and I still recommend shortening it to the last stretch.
+3. **Nobody has seen this game with a graphics card since round 1.** Light, soft shadows, movement, sound, music and the way the toys answer the pointer can only be judged by the owner playing it.

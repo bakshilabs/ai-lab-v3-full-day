@@ -46,7 +46,7 @@ const W = {
   again: 'Decide this one again', nextD: 'Next decision', finish: 'Finish', playAgain: 'Play again',
   back1: 'Let us go back to half past two. The slip and the notes are as they were. You may ask one question again.',
   back: 'The slip and the notes are as they were. You may ask one question again.',                                                  // NEW-WORDS
-  sumLine: (n) => `Your answers fitted the evidence in ${n} of 3 decisions.`,
+  sumLine: (n) => (n === 3 ? 'Each time, the evidence showed what Tally’s plan needed, and your answers followed it.' : n === 0 ? 'This time the evidence said something different from your answers. Press any slip to look at it again before you agree with Tally.' : 'Some of your answers followed the evidence. Press any slip to look at what it showed again.'),   // WORDS-WRITTEN, proud test round 2: the Override Room summary (owner: no count)
   sumF: 'Tally was very sure twice. Once it was wrong and once it was right. The lamps did not tell you which. The links did.',
   sumIfe: 'Tally recommends. You decide. And when you change its plan, you say why.',
   endF: 'The snow is coming back, and it is getting dark. Everything will happen at once now. The whole station is yours.',
