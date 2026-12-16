@@ -64,7 +64,7 @@ async function shot(name) { const file = path.join(out, `${String(++n).padStart(
 const SLOW = process.platform === 'darwin' ? 1 : 6;
 async function sec(p, s) { const want = s / (+SPEED || 1); if (!p.frame) return p.waitForTimeout(want * 1000);
   try { const g0 = await p.frame.evaluate(() => window.__gc); if (typeof g0 !== 'number') return p.waitForTimeout(want * 1000);
-    await p.frame.waitForFunction((t) => window.__gc >= t, g0 + want, { timeout: want * 1000 * 15 + 30000, polling: 100 }); }
+    await p.frame.waitForFunction((t) => window.__gc >= t, g0 + want, { timeout: want * 1000 * 100 + 120000, polling: 100 }); }
   catch (e) { if (/detached|closed|destroyed/i.test(e.message)) return; throw e; } }
 const until = (p, fn, arg, t = 120000) => p.waitForFunction(fn, arg, { timeout: t * SLOW, polling: 100 });
 const mid = async (p, sel, o = {}) => { const l = p.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: (o.timeout || 60000) * (o.timeout && o.timeout < 10000 ? 1 : SLOW) }); const bx = await l.boundingBox(); return [bx.x + bx.width / 2, bx.y + bx.height / 2]; };

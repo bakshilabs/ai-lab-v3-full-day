@@ -54,11 +54,11 @@ export const MUSIC = {
 // shown only once it has been played (QUESTIONS.md).
 const TX = PLACES.tower.x, TZ = 12;
 export const LEVELS = [
-  { id: '0-opening', name: 'One machine, every job', no: '0', needs: [], at: [-21, 0, 15.6], up: 3.4, replay: 'at=ride' },
+  { id: '0-opening', name: 'One machine, every job', no: '0', needs: [], at: [-21, 0, 15.6], up: 2.6, replay: 'at=ride' },
   { id: '1-agent-jobs', name: 'Agent Jobs', no: '1', needs: [0], at: [PLACES.rollCall.x + 1, 0, PLACES.rollCall.z - 1], up: 4.0 },
-  { id: '2-container-sort', name: 'Container Sort', no: '2', needs: [1], at: [TURNTABLE.x + 4.2, 0, TURNTABLE.z - 1.5], up: 5.4 },
+  { id: '2-container-sort', name: 'Container Sort', no: '2', needs: [1], at: [TURNTABLE.x + 4.2, 0, TURNTABLE.z - 1.5], up: 7.2 },
   { id: '3-crane-scheduler', name: 'Crane Scheduler', no: '3', needs: [1], at: [CRANE_PLACES.M1.x + 3.5, 0, PLACES.quay.z0 + 1.2], up: 4.2 },
-  { id: '4-hand-off-debugger', name: 'Hand-off Debugger', no: '4', needs: [2, 3], at: [PLACES.tallyHut.x + 4.6, 0, PLACES.tallyHut.z + 1.5], up: 3.6 },
+  { id: '4-hand-off-debugger', name: 'Hand-off Debugger', no: '4', needs: [2, 3], at: [PLACES.tallyHut.x + 8.0, 0, PLACES.tallyHut.z + 1.5], up: 4.2 },
   { id: '5-port-rush', name: 'Port Rush', no: '5', needs: [4], at: [TX + 3.4, 22, TZ - 3.0], up: 4.6 },
   { id: '6-closing', name: 'Lights on the water', no: '6', needs: [5], at: [TX - 1.0, 22, TZ + 4.2], up: 0.6 },
 ];
@@ -322,6 +322,8 @@ const rectMid = (el) => { if (!el || !el.offsetParent) return null; const q = el
 window.game = { LEVELS, counts, mapShown: 0, hold: false, halfway: false, lastGlide: 0, looked: 0, toWorld: false,
   record: () => { try { return localStorage.getItem(record.KEY); } catch (e) { return 'cannot be read'; } },
   get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy; }, get looking() { return !!look; },
+  // true once the map accepts presses (it ignores them for 600 ms after it settles); for the play script only
+  get ready() { return !!map && playing < 0 && !busy && performance.now() >= guardUntil; },
   get hour() { return map ? map.hour : null; },
   say: () => ($('say') ? $('say').innerText.replace(/\s+/g, ' ').trim() : ''),
   boardState: () => (map ? map.boards.map((b) => b.p.el.className.replace('plate spb ', '')) : []),

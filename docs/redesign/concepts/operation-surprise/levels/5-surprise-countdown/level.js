@@ -129,7 +129,8 @@ const LEVER = '<svg viewBox="0 0 58 86" aria-hidden="true"><rect x="17" y="54" w
 const lever = el('button', 'sc-lever', LEVER); lever.type = 'button'; lever.dataset.sc = 'lever'; lever.setAttribute('aria-label', SAY.lever);
 const leverWords = el('div', 'sc-tell sc-lever-words', esc(SAY.lever));
 const leverAt = () => { const p = anchorOf('hub').clone(); p.y -= 1.9; return p; };
-over(lever, leverAt, { dx: -70, when: () => ['ready', 'run'].includes(S.part) }); over(leverWords, leverAt, { dx: -70, when: () => ['ready', 'run'].includes(S.part) });
+// to the left of the hub and a little higher than the hub's foot, so that the lever covers neither Peep's ring nor the hall clock (whole play, 16 Dec 2026)
+over(lever, leverAt, { dx: -190, dy: -40, when: () => ['ready', 'run'].includes(S.part) }); over(leverWords, leverAt, { dx: -190, dy: -40, when: () => ['ready', 'run'].includes(S.part) });
 lever.addEventListener('click', (e) => { e.stopPropagation(); pullLever(); });
 // a small still yellow button of the band (Start again, Pause): yellow because it can be pressed, never the turning outline
 const still = (b) => { Object.assign(b.dataset, { still: '1', pressOwn: '', press: 'quiet', pressShine: 'no', pressRing: 'no' }); return b; };

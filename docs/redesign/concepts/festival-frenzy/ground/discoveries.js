@@ -40,4 +40,14 @@ export const DISCOVERIES = {
   <path d="M320 96 L320 84" stroke="#f0705a" stroke-width="3" stroke-dasharray="3 4"/>
 </svg>`,
   },
+  // the shared module's sentences: this game's writer's file has none, so these are the writer's sentences for the same module in Robot Farm's ledger,
+  // as Rocket Base's ledger also uses them
+  words: {
+    glassSays: 'Your discoveries', myDiscoveries: 'My discoveries', bookTitle: 'Your discovery book', closeBook: 'Close the book',
+    cardNotFinished: 'This card turns over when you have played the last part of the game.',
+    cardNeedsMore: 'Looking closely, and playing parts again from the map, can turn this card over.',
+    cardNeedsBoth: 'Play the last part of the game and keep looking closely, and this card will turn over.',
+    keepCard: 'Keep the card',
+    closedCard: 'There is still a card lying face down in “My discoveries”. If you play parts again from the map and look closely, it can turn over.',
+  },
 };
