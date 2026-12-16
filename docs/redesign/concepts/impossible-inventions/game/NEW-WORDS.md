@@ -84,3 +84,13 @@ The builder wrote none of these as new sentences. Each place works now with a fo
 3. **The second page's sentence about a request turned down with Ms Fizz's evidence**, made in the form of the brief's Juno example ("You answered Ms Fizz with your brief.").
 4. **The invention's name with "the"** ("the Sausage Lift") inside sentences, where the brief's example uses a name without it.
 5. **The sentence for a part that breaks two rules** in question 1, made from WORDS-WRITTEN item 25 ("... gives a hard bump ...").
+
+# Words the joined game needs that no plan gives (builder of the joined game, 16 December 2026)
+
+The builder wrote none of these. Each place works now with the nearest written sentence, borrowed from the other games' joined pages (Power City's `game/game.js`), and is in `game/game.js`, object `W`.
+
+1. **The question that "Start a new game" asks before it clears the game.** The direction says what the button clears but gives no question. The game asks "Start again from the beginning?" (the first sentence of Power City's question, without its second sentence about the city going dark), with the two answers "Yes, start a new game" and "No, keep my game" from the other games. The writer may want a second sentence about the yard, for example what the child's shed and invention will go back to.
+2. **The music button's words**, "Music on" and "Music off", are the other games' words.
+3. **The words under the pointer beside the round globe button** on the yard map, "World map", are the other games' words.
+4. **Florence's sentence on the yard map when the invention is not ready and a level is still waiting** (after the Showdown and before the closing). The game says item 44 and then item 43, for example "The Sausage Lift is not ready for Pickle yet. You can go back into any level to change it. Next is The Prize-Giving. Click its banner." The writer may want one sentence for this case.
+5. **The name of the closing in item 43** comes out as "Next is The Prize-Giving." with a capital T, because the level's name is "The Prize-Giving".
