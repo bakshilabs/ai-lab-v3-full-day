@@ -130,3 +130,16 @@
 body.tm-paused .tm-layer *, body.tm-paused .tm-layer { animation-play-state: paused !important; }
 .tm-held-card { position: fixed; z-index: 30; pointer-events: none; padding: 6px 10px; border-radius: 4px; background: #fbf8f0; color: #1f2a44; font: 800 15px/1.1 var(--ui-body, system-ui, sans-serif);
   box-shadow: 0 0 0 2px #1f2a44, 0 10px 16px rgba(0, 0, 0, .45); transform: translate(-50%, -50%) rotate(-3deg); white-space: nowrap; }
+
+/* proud test, round 1, item L1a: for the four seconds of the lift-off seen from the room, the crew screen and the wind panel step aside */
+.tm-layer.lifting .tm-crew, .tm-layer.lifting .tm-panel, .tm-layer.lifting .tm-name { visibility: hidden; }
+/* proud test, round 1, item C4: the four cards of the Evidence Wall are tall enough for every line */
+.tm-card { height: 140px; }
+/* item C5: on the paper of the opened balloon reading the words and figures are plain dark words, and the empty bars can be seen */
+.tm-fwd svg.scale text { fill: #1f2a44 !important; stroke: none !important; }
+.tm-fwd svg.scale rect[fill^="rgba(255"] { fill: #dfe3ea; }
+
+/* (proud test, round 1, item C2) Tick's words stand in a bubble at Tick's left, its tail pointing at Tick; it goes when the child begins to look */
+.tm-bubble.tm-tickb { width: 230px; font-size: 16px; }
+.tm-bubble.tm-tickb::after { content: ''; position: absolute; right: -12px; top: 24px; border: 8px solid transparent; border-left: 12px solid #fff; filter: drop-shadow(2px 0 0 var(--ink)); }
+.tm-bubble.tm-tickb[hidden] { display: none; }

@@ -62,6 +62,8 @@ const heatT = canvasTex(256, 192, (x, w, h) => { x.fillStyle = '#0b0f16'; x.fill
   if (heatPic.jet) { x.fillStyle = '#e6f4ff'; for (const [i, j] of [[7, 1], [7, 2], [8, 2]]) x.fillRect(18 + i * 28 - 6, 12 + j * 28, 22, 22); x.fillStyle = '#9fd0ff'; x.fillRect(18 + 8 * 28 - 6, 12 + 1 * 28, 22, 22);
     x.strokeStyle = '#ffffff'; x.lineWidth = 3; x.beginPath(); x.arc(18 + 7.6 * 28, 12 + 2 * 28, 36, 0, 7); x.stroke(); } });
 R.heat.screen.material.map = heatT; R.heat.screen.material.needsUpdate = true;
+// the heat picture's own canvas, which level.js copies into the large card when the child clicks the heat picture (proud test, round 1, item E4)
+export const heatCanvas = () => heatT.image;
 // a warm light from the slot, which the flame lights: it lights the steam, the frame and Gus's face
 const flameLight = new THREE.PointLight('#ffd2a0', 0, 7, 1.8); flameLight.position.copy(W(1.2, 1.9, -3.2)); s.scene.add(flameLight);
 

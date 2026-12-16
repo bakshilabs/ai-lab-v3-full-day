@@ -95,7 +95,9 @@ let bub = null, bubAnchor = null, bubAt = 0, bubKeep = false;
 function bubble(anchor, text, o = {}) { closeBubble(); bub = el('div', `ii-bub${o.wide ? ' wide' : ''}`); bub.textContent = text; layer.append(bub); bubAnchor = anchor; bubAt = performance.now(); bubKeep = !!o.keep; placeBubble(); return bub; }
 function closeBubble() { if (bub) bub.remove(); bub = null; bubAnchor = null; }
 function placeBubble() { if (!bub || !bubAnchor) return; const v = bubAnchor(); if (!v) return; const [x, y] = toView(v), w = bub.offsetWidth, h = bub.offsetHeight, vw = view.clientWidth;
-  const left = Math.max(8, Math.min(vw - w - 8, x - w / 2)); const top = Math.max(6, y - h - 14); bub.style.left = `${left}px`; bub.style.top = `${top}px`; bub.style.setProperty('--tail', `${Math.max(16, Math.min(w - 16, x - left))}px`); }
+  // PROUD-PLAN item 6: a speech bubble opens to the right of the rule tickets on their hooks, so that it never covers one
+  let minL = 8; const vr = view.getBoundingClientRect(); for (const r of TICKETS) { const e = tickets[r] && tickets[r].el; if (!e || e.hidden || ST.rules.includes(r)) continue; const q = e.getBoundingClientRect(); if (q.width && q.top - vr.top < y) minL = Math.max(minL, q.right - vr.left + 8); }
+  const left = Math.max(minL, Math.min(vw - w - 8, x - w / 2)); const top = Math.max(6, y - h - 14); bub.style.left = `${left}px`; bub.style.top = `${top}px`; bub.style.setProperty('--tail', `${Math.max(16, Math.min(w - 16, x - left))}px`); }
 let vet = null;
 const closeVet = () => { if (vet) vet.remove(); vet = null; };
 // a remark, a look's sentence and a vet's card stay until the child's next press on anything
@@ -151,7 +153,9 @@ function setPlated(on) { ST.plated = on; for (const r of TICKETS) tickets[r].el.
 
 // ---- the rings round the things that can be looked at, and the lever's ring ----------------------------------------------------------------
 const rings = {};
-for (const id of [...LOOKS, 'lever']) { const b = el('button', `ii-ring${id === 'lever' ? ' small' : ''}${id === 'nanDot' || id === 'pickle' ? ' big' : ''}`); b.setAttribute('aria-label', id); b.dataset.thing = id; b.onclick = () => (id === 'lever' ? pull() : look(id)); layer.append(b); rings[id] = b; }
+// PROUD-PLAN item 6: a ring on a person or on Pickle lies flat on the ground round their feet, never over a face or a body; rings on things stay on the thing
+const FEET = new Set(['pickle', 'nanDot', 'juno', 'fizz']);
+for (const id of [...LOOKS, 'lever']) { const b = el('button', `ii-ring${id === 'lever' ? ' small' : ''}${FEET.has(id) ? ' feet' : ''}`); b.setAttribute('aria-label', id); b.dataset.thing = id; b.onclick = () => (id === 'lever' ? pull() : look(id)); layer.append(b); rings[id] = b; }
 
 // ---- the samples on the shelf: a label, the ticket and the three fact tags of each ----------------------------------------------------------
 const TAGPIC = { loud: '<path d="M3 7h4l5-4v12l-5-4H3z" fill="#26355e"/><path d="M14 5c2 2 2 6 0 8M16 3c3 3 3 9 0 12" stroke="#26355e" stroke-width="1.6" fill="none"/>',
@@ -174,13 +178,16 @@ let lastT = performance.now();
 function place() {
   const now = performance.now(), dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
   // the board's chalk face
-  const cs = Wd.boardCorners().map(toView); const xs = cs.map((p) => p[0]), ys = cs.map((p) => p[1]);
+  // PROUD-PLAN item 6: below the painted title, so the title is wholly seen
+  const cs = Wd.boardCorners(2.0).map(toView); const xs = cs.map((p) => p[0]), ys = cs.map((p) => p[1]);
   const bx = Math.min(...xs), by = Math.min(...ys), bw = Math.max(...xs) - bx, bh = Math.max(...ys) - by;
   Object.assign(board.style, { left: `${bx}px`, top: `${by}px`, width: `${bw}px`, height: `${bh}px` });
   // the tickets: on their hooks down the right side of the board, or in the clips
   const vr = view.getBoundingClientRect();
   // the hooks stand one below another by the real heights of the tickets, so that a ticket of three lines never lies over the next (handover pass)
   let hookY = Math.max(84, by - 24);   // below the discovery slip, which rises at the top left
+  // PROUD-PLAN item 6: the tickets and their hooks are not shown until the step in which they can be clipped on
+  const tkOff = ST.step === 'open' || ST.step === 'look'; for (const r of TICKETS) { tickets[r].el.hidden = tkOff; hooks[r].hidden = tkOff; }
   TICKETS.forEach((r, i) => { const t = tickets[r], ci = ST.rules.indexOf(r); let tx, ty;
     const step = Math.max(Math.min(64, Math.max(54, bh / 6.4)), (t.el.offsetHeight || 0) + 3), hx = bx + bw + 10, hy = hookY; hookY += step; hooks[r].style.left = `${hx + 60}px`; hooks[r].style.top = `${hy - 4}px`;
     if (ci >= 0) { const cr = clipEls[ci].getBoundingClientRect(); tx = cr.left - vr.left + 24; ty = cr.top - vr.top + (cr.height - t.el.offsetHeight) / 2; t.el.style.width = `${Math.max(120, cr.width - 28)}px`; }
@@ -190,13 +197,13 @@ function place() {
   clipEls.forEach((c, i) => c.classList.toggle('empty', !ST.rules[i]));
   // the rings
   // two rings never lie over one another: where two would touch, each is pushed half the overlap away from the other, so a click always reaches the thing meant
-  const rp = Object.entries(rings).map(([id, b]) => { const v = id === 'lever' ? Wd.anchors.lever() : Wd.anchors[id](); const [x, y] = toView(v); return { b, x, y, r: (b.offsetWidth || 74) / 2 }; });
+  const rp = Object.entries(rings).map(([id, b]) => { const v = id === 'lever' ? Wd.anchors.lever() : Wd.anchors[id](); if (FEET.has(id)) v.y = 0.04; const [x, y] = toView(v); return { b, x, y, r: (b.offsetWidth || 74) / 2 }; });
   for (let pass = 0; pass < 3; pass++) for (let i = 0; i < rp.length; i++) for (let j = i + 1; j < rp.length; j++) { const a = rp[i], c = rp[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || 1, gap = a.r + c.r + 8;
     if (d < gap) { const push = (gap - d) / 2, ux = dx / d, uy = dy / d; a.x -= ux * push; a.y -= uy * push; c.x += ux * push; c.y += uy * push; } }
   for (const p of rp) { p.b.style.left = `${p.x}px`; p.b.style.top = `${p.y}px`; }
   // the samples: the label over each model, the ticket and tags under the shelf
   for (const k of ['before', 'now']) { const ui = shelfUi[k]; if (ui.card.hidden) continue; const m = Wd.anchors.model(k); const [x, y] = toView(m), top = toView(m.clone().setY(m.y + 1.25));
-    ui.lab.style.left = `${x - ui.lab.offsetWidth / 2}px`; ui.lab.style.top = `${top[1] - 4}px`; ui.card.style.left = `${x - 62}px`; ui.card.style.top = `${y + 10}px`; }
+    ui.lab.style.left = `${Math.max(12, x - ui.lab.offsetWidth / 2)}px`; ui.lab.style.top = `${top[1] - 4}px`; ui.card.style.left = `${Math.max(12, x - 62)}px`;   /* PROUD-PLAN item 6: 12 px inside the left edge */ ui.card.style.top = `${y + 10}px`; }
   placeBubble();
   // the places of the targets, for the play scripts only
   const T = window.fair.targets; const mid = (e) => { const r = e.getBoundingClientRect(); return r.width ? [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] : null; };

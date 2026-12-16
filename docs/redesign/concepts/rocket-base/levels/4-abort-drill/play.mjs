@@ -63,7 +63,9 @@ async function fullDrill(name, expect) {
   await step('result-done', 90000); await pause(800); await shot(name);
   const st = await state(); const v = Object.values(st.results), safe = v.filter((o) => o !== 'none').length, kept = v.filter((o) => o === 'goesOn').length;
   const stripText = await page.evaluate(() => document.querySelector('[data-ad="strip"]').textContent);
-  const ok = st.say.includes(`${safe} of 6 drills ended safely.`) && st.say.includes(`${kept} of 6 flights went on.`) && stripText.includes(`${safe} of 6 drills`) && stripText.includes(`${kept} of 6 flights`);
+  // (proud test, round 1, item A3: the two counts are in the strip and on the newest chip; Florence's band keeps one sentence without them)
+  const chipText = await page.evaluate(() => { const c = [...document.querySelectorAll('.ad-chip')]; return c.length ? c[c.length - 1].textContent : ''; });
+  const ok = !/\d of 6/.test(st.say) && stripText.includes(`${safe} of 6 drills`) && stripText.includes(`${kept} of 6 flights`) && chipText.includes(`${safe} of 6 drills ended safely`) && chipText.includes(`${kept} of 6 flights went on`);
   log(`full drill: ${safe} safe, ${kept} went on; Florence and the strip ${ok ? 'agree with the six pictures' : 'DO NOT AGREE'}`); if (!ok) errors++;
   if (expect && (expect[0] !== safe || expect[1] !== kept)) { errors++; log(`FAULT: expected ${expect[0]} safe and ${expect[1]} went on`); } await slips(); }
 async function opening(o = {}) {

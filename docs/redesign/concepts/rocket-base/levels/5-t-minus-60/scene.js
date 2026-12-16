@@ -8,11 +8,11 @@
 // Nothing here writes a sentence: every word comes from level.js (BRIEF.md and ../../WORDS-WRITTEN.md).
 import '../../../level-kit/shell.js';
 import { newScene, setScene, start, QS, SPEED, cam, view, THREE, renderer } from '../../../level-kit/stage.js';
-import { buildBase } from '../../base/base.js';
+import { buildBase, groundAt } from '../../base/base.js';
 import { mat } from '../../base/mats.js';
 import { alive } from '../../base/alive.js';
 import { sfx, loop } from '../../base/base-sound.js';
-import { person, NAMED, LAUNCH_SUIT } from '../../base/folk.js';
+import { person, NAMED, LAUNCH_SUIT, crowd } from '../../base/folk.js';
 import { compass as makeCompass, beacon as makeBeacon } from '../../base/machines.js';
 import { ROCKET_AT } from '../../base/layout.js';
 import * as REC from '../../base/record.js';
@@ -39,6 +39,7 @@ const RW = (x, y, z) => { G.updateMatrixWorld(true); return G.localToWorld(new T
 // which looks the same as the real rocket seen from further away; the two lift-off views outside put them back at full size.
 const PAD_K = TUNE('padk', [0.3])[0];
 const padHome = { pos: B.padGroup.position.clone(), scale: B.padGroup.scale.clone() }, rocketHome = { pos: K.root.position.clone(), scale: K.root.scale.clone() };
+const rocketRot0 = K.root.rotation.clone();
 const floodHome = B.flood.map((f) => ({ f, p: f.position.clone(), t: f.target.position.clone(), d: f.distance, i: f.intensity }));
 // a light brought k times nearer lights k times smaller things; its strength is scaled by k squared so that the small pad is lit as the full-size one is
 export function padScale(k) { const o = new THREE.Vector3(PX, 0, PZ);
@@ -46,7 +47,7 @@ export function padScale(k) { const o = new THREE.Vector3(PX, 0, PZ);
   K.root.scale.setScalar(k); K.root.position.set(PX, rocketHome.pos.y * k, PZ);
   for (const q of floodHome) { q.f.position.copy(q.p).sub(o).multiplyScalar(k).add(o); q.f.target.position.copy(q.t).sub(o).multiplyScalar(k).add(o); q.f.distance = q.d * k; q.f.intensity = q.i * k * k; }
   VIEW.padK = k; }
-export const VIEW = { mode: 'room', padK: 1, shake: 0, lift: 0 };
+export const VIEW = { mode: 'room', padK: 1, shake: 0, lift: 0, lens: 0 };
 padScale(PAD_K);
 // the crawler is not at the pad on launch morning
 if (B.crawler) B.crawler.root.visible = false;
@@ -66,21 +67,33 @@ export const FRAME = {
 };
 const C0 = TUNE('cam', [-0.4, 1.4, 5.3, 0.6, 3.2, -12, 48, 0.0]);
 export const EYE = RW(C0[0], C0[1], C0[2]), LOOK = RW(C0[3], C0[4], C0[5]);
-const LAWN = TUNE('lawn', [0, 0, 0]);
+// (proud test, round 1, items L1b and L1c) the two outside views of the lift-off.
+// The lawn: at a child's eye height on the launch lawn, behind five of the crowd who look up, facing north-east to the pad between two flagpoles; the
+// camera is tipped up just enough to hold Kestrel, its flame and its column of steam over their heads.
+// The beach: wide and level from the beach in the south-east, with the sea's horizon low across the picture (a lens shift, so that nothing leans), the
+// empty pad and its tower small at the left, the tracking dish, and the trail curving up and across the sky.
+const LAWNV = TUNE('lawnv', [-17, 15, 1.1, 3.0, 32, 72]);   // x, z, eye height, how far ahead the crowd stands, how far the camera tips up (degrees), lens
+const BEACHV = TUNE('beachv', [34, 38, 2.2, -10, 84, 0, 30]); // x, z, eye height, the bearing east of north, lens, lens shift, how far the camera tips up (degrees)
+const lawnEye = new THREE.Vector3(LAWNV[0], groundAt(LAWNV[0], LAWNV[1]) + LAWNV[2], LAWNV[1]);
+const lawnDir = new THREE.Vector3(PX - LAWNV[0], 0, PZ - LAWNV[1]).normalize(), lawnRight = new THREE.Vector3(-lawnDir.z, 0, lawnDir.x);
+export const lawnFolk = (() => { const spots = [-3.4, -2.0, 2.0, 3.3, 4.6].map((o, i) => { const x = LAWNV[0] + lawnDir.x * (LAWNV[3] + (i % 2) * 0.7) + lawnRight.x * o, z = LAWNV[1] + lawnDir.z * (LAWNV[3] + (i % 2) * 0.7) + lawnRight.z * o;
+  return [x, groundAt(x, z), z, Math.atan2(PX - x, PZ - z)]; });
+  const g = new THREE.Group(); B.g.add(g); const folk = crowd(g, spots); for (const p of folk) p.look([PX, 45, PZ]); g.visible = false; return { g, folk }; })();
+const beachEye = new THREE.Vector3(BEACHV[0], groundAt(BEACHV[0], BEACHV[1]) + BEACHV[2], BEACHV[1]), beachB = BEACHV[3] * Math.PI / 180;
 export const CAMS = {
-  // the second view of the lift-off: low on the launch lawn among the crowd, looking up at Kestrel
-  lawn: () => { const e = RW(-1 + LAWN[0], 1.2 + LAWN[1], -21 + LAWN[2]); return { eye: e, at: new THREE.Vector3(PX, 40 + VIEW.lift * 0.4, PZ), fov: 58 }; },
-  // the third view: wide from the beach in the south-east, the trail curving up and away over the sea
-  beach: () => ({ eye: new THREE.Vector3(34, 3, 30), at: new THREE.Vector3(PX + 40, 70, PZ - 30), fov: 62 }),
+  lawn: () => { const t = LAWNV[4] * Math.PI / 180; return { eye: lawnEye, at: lawnEye.clone().addScaledVector(lawnDir, 10 * Math.cos(t)).add(new THREE.Vector3(0, 10 * Math.sin(t), 0)), fov: LAWNV[5] }; },
+  beach: () => ({ eye: beachEye, at: beachEye.clone().add(new THREE.Vector3(Math.sin(beachB) * 50, 50 * Math.tan((BEACHV[6] || 0) * Math.PI / 180), -Math.cos(beachB) * 50)), fov: BEACHV[4], shift: BEACHV[5] }),
 };
+// the trail's own curve (base.js), so that in the beach view Kestrel flies at the head of its trail
+export function trailPoint(t) { return new THREE.Vector3(PX + Math.pow(t, 2.2) * 150, 6 + t * 230, PZ - Math.pow(t, 1.6) * 60); }
 export const CAMFIT = { w: 0, h: 0 };
 let shakeT = 0;
 function fitCam(camera) {
   const a = camera.aspect;
   if (VIEW.mode !== 'room') { const C = CAMS[VIEW.mode](); camera.position.copy(C.eye); shakeT += 0.016; if (VIEW.shake) { camera.position.x += Math.sin(shakeT * 53) * 0.03 * VIEW.shake; camera.position.y += Math.sin(shakeT * 41) * 0.03 * VIEW.shake; }
-    camera.up.set(0, 1, 0); camera.lookAt(C.at); camera.fov = C.fov; camera.clearViewOffset(); camera.aspect = a; return; }
+    camera.up.set(0, 1, 0); camera.lookAt(C.at); camera.fov = C.fov; if (C.shift) camera.setViewOffset(a, 1, 0, -C.shift, a, 1); else camera.clearViewOffset(); camera.aspect = a; camera.updateProjectionMatrix(); return; }
   shakeT += 0.016; camera.position.copy(EYE); if (VIEW.shake) { camera.position.x += Math.sin(shakeT * 61) * 0.012 * VIEW.shake; camera.position.y += Math.sin(shakeT * 47 + 1) * 0.016 * VIEW.shake; }
-  camera.up.set(0, 1, 0); camera.lookAt(LOOK); camera.fov = C0[6]; if (C0[7]) camera.setViewOffset(a, 1, 0, -C0[7], a, 1); else camera.clearViewOffset(); camera.aspect = a;
+  camera.up.set(0, 1, 0); camera.lookAt(LOOK); camera.fov = C0[6]; const lens = C0[7] + (VIEW.lens || 0); if (lens) camera.setViewOffset(a, 1, 0, -lens, a, 1); else camera.clearViewOffset(); camera.aspect = a;
   if (CAMFIT.w !== view.clientWidth || CAMFIT.h !== view.clientHeight || CAMFIT.a !== a) { CAMFIT.w = view.clientWidth; CAMFIT.h = view.clientHeight; CAMFIT.a = a; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); fitFolk(camera); }
 }
 Object.assign(s, { eye: EYE.toArray(), at: LOOK.toArray(), fov: C0[6], still: true, camera: fitCam, bloom: +(QS.get('bloom') || 0.32) });
@@ -168,7 +181,11 @@ const trailCount = B.trail.geometry.index ? B.trail.geometry.index.count : 0;
 export function trail(q) { B.setTrail(q > 0); if (trailCount) { const n = Math.floor(trailCount * Math.min(1, q) / 6) * 6; B.trail.geometry.setDrawRange(0, n); } }
 export function scorch(on) { if (B.padScorch) B.padScorch.material.opacity = on ? 0.82 : 0; }
 // the cut between views: the room's view keeps the small pad; outside, everything is at its full size
-export function setView(mode) { VIEW.mode = mode; padScale(mode === 'room' ? PAD_K : 1); CAMFIT.w = 0; layer.classList.toggle('outside', mode !== 'room'); crewWrap.classList.toggle('outside', mode !== 'room'); }
+// (proud test, round 1, item L1a) the first view of the lift-off: the room's lens is shifted so that the whole window shows below the clock, and the
+// small pad is drawn a little smaller still, so that the whole of Kestrel fits in the window as it clears the frame
+export const LIFT_ROOM = { lens: TUNE('liftlens', [0.085])[0], padk: TUNE('liftpadk', [0.255])[0] };
+export function liftRoom(on) { VIEW.lens = on ? LIFT_ROOM.lens : 0; padScale(on ? LIFT_ROOM.padk : PAD_K); if (VIEW.lift) rise(VIEW.lift); }
+export function setView(mode) { VIEW.mode = mode; VIEW.lens = 0; padScale(mode === 'room' ? PAD_K : 1); K.root.rotation.copy(rocketRot0); lawnFolk.g.visible = mode === 'lawn'; CAMFIT.w = 0; layer.classList.toggle('outside', mode !== 'room'); crewWrap.classList.toggle('outside', mode !== 'room'); }
 
 // ---- the crew screen: Zara and Tomas in their white suits in the capsule, with Compass between them, drawn by a small second picture ---------------------
 export const crewWrap = document.createElement('div'); crewWrap.className = 'tm-crew';

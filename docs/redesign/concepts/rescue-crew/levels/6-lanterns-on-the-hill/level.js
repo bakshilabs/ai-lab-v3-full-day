@@ -355,12 +355,16 @@ async function teacherQuestion() {
 async function goodNight() {
   if (ST.ended) return; ST.ended = true; moveOn(); setTray([]); say([]); banner.classList.remove('lh-unroll'); banner.classList.add('lh-roll'); SOUND.flap();
   ST.step = 'jobs'; busy(true); await sleep(0.5); banner.hidden = true;
+  // the people of the good night walk to their places near the camera while the three signs rise (PROUD-PLAN item 14)
+  tw(2.4, (k) => X.gather(k));
   for (const [n, g] of Object.entries(signs)) { g.hidden = false; g.classList.add('lh-rise'); SOUND.crunch(); await sleep(0.25); }
   placeLayer(); await sleep(1.1);
   // everyone lifts their lantern; Mr Finch, last, lifts his flask an inch; Maple stands, ears up, and looks to the north-east
   Object.values(X.VIS).forEach((p, i) => setTimeout(() => { if (p !== X.VIS.finch) p.cheer(2.4); }, i * 60)); for (const n of X.CREW) P[n].wave(2.2); [0, 200, 420].forEach((t) => setTimeout(() => SOUND.clink(), t));
   await sleep(1.3); tw(0.6, (k) => { X.flask.position.y = 0.86 + 0.08 * ease(k); });
-  await sleep(0.6); V.maple.lie(false); V.maple.at(...X.st(X.MAPLE[0], 0, X.MAPLE[2])).face(2.6); SOUND.woof('task'); V.maple.wagNow && V.maple.wagNow();
+  await sleep(2.0);
+  // then the camera comes close: the signs go, so that nothing covers a face; Captain Ife speaks of the rocket stand on the left, its light on the right
+  for (const g of Object.values(signs)) g.hidden = true; await toCam(X.CAMS.near, 2.2); V.maple.lie(false); V.maple.at(...X.st(X.GATHER.maple[0], 0, X.GATHER.maple[1])).face(X.GATHER.maple[2]); SOUND.woof('task'); V.maple.wagNow && V.maple.wagNow();
   tw(4, (k) => X.climb(ease(k))); busy(false);
   ST.step = 'end'; try { if (FRAMED) window.parent.postMessage({ rescueCrew: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
   await hold([W.ifeRocket], IFE_HOLD); bubbleHide();
@@ -374,7 +378,7 @@ function placeLayer() {
   if (!banner.hidden) { const [x, y] = proj(X.w(0.8, 6.6, 0.4)); pos(banner, clamp(x - 430, 12, 1268 - 860), clamp(y - 40, 10, 200)); }
   // each sign stands near its person; the row is then pushed apart so that no sign covers another
   const row = Object.entries(signs).filter(([, g]) => !g.hidden).map(([n, g]) => { const p = P[n].root.position; const [x, y] = proj(new THREE.Vector3(p.x, p.y, p.z).add(new THREE.Vector3(0, 0, 0.9)));
-    return { g, w: g.offsetWidth, h: g.offsetHeight, x: x - g.offsetWidth / 2, y: clamp(y - g.offsetHeight + 30, 330, 520 - g.offsetHeight) }; }).sort((a, b) => a.x - b.x);
+    return { g, w: g.offsetWidth, h: g.offsetHeight, x: x - g.offsetWidth / 2, y: 520 - g.offsetHeight }; }).sort((a, b) => a.x - b.x); // planted in the snow along the foot of the picture, in its lowest third (PROUD-PLAN item 14)
   if (row.length) { const gap = 14, total = row.reduce((s2, r) => s2 + r.w, 0) + gap * (row.length - 1); const mid = row.reduce((s2, r) => s2 + r.x + r.w / 2, 0) / row.length;
     let x = clamp(mid - total / 2, 8, 1272 - total); for (const r of row) { r.x = Math.max(r.x, x); x = r.x + r.w + gap; }
     const over = x - gap - 1272; if (over > 0) row.forEach((r) => { r.x -= over; }); for (const r of row) pos(r.g, Math.max(8, r.x), r.y); }
@@ -402,6 +406,11 @@ window.rescue = { get step() { return ST.step === 'debrief' && view.querySelecto
   debrief: () => (ST.board ? ST.board.el.innerText : ''), notes: () => (notesEl ? notesEl.innerText : ''), columns: columnsNow, daybook: () => ({ ...COUNT }), has: () => ({ ...HAS }),
   expected: () => { const T = R.triage, Cm = R.command, B = R.board, O = R.override;
     return { morning: T ? F.morning(T.last) : null, evening: Cm ? F.evening(Cm) : null, w14: B ? F.w14(B.last1.helped.length) : null, w15: B ? F.w15(B) : null, did: OWN_DAY && DAY.length ? F.did(COUNT) : null, links: O ? F.links(O) : null, looks: Cm ? F.looks(Cm) : null }; },
+  // the height on the picture of each visible face, for the play script's check of the last picture (PROUD-PLAN item 14)
+  faces: () => { const out = {}, r = view.getBoundingClientRect(); for (const [n, p] of [...Object.entries(X.VIS), ...Object.entries(P)]) { if (!p || !p.head || !p.root.visible || out[n]) continue; p.head.updateMatrixWorld(true);
+      const a = new THREE.Vector3(0, 0, 0.23).applyMatrix4(p.head.matrixWorld).project(cam), b = new THREE.Vector3(0, 0.47, 0.23).applyMatrix4(p.head.matrixWorld).project(cam); if (a.z > 1) continue;
+      const l = new THREE.Vector3(-0.25, 0.23, 0.23).applyMatrix4(p.head.matrixWorld).project(cam), rr = new THREE.Vector3(0.25, 0.23, 0.23).applyMatrix4(p.head.matrixWorld).project(cam), px = (v) => Math.round((v.x + 1) / 2 * r.width);
+      out[n] = { x0: Math.min(px(l), px(rr)), x1: Math.max(px(l), px(rr)), y: Math.round((1 - b.y) / 2 * r.height), h: Math.round(Math.abs(a.y - b.y) / 2 * r.height) }; } return out; },
   questions: () => QUESTIONS().map((q) => ({ id: q.id, right: q.right })), clock: () => X.S.clocks && X.S.clocks[0] && X.S.clocks[0].text };
 
 // ---- the start, and the address of each step (?at=) for single pictures -----------------------------------------------------------------------------------------------------

@@ -202,7 +202,9 @@ function bubbleOff() { if (bubbleEl) bubbleEl.remove(); bubbleEl = null; }
 function placeBubble() { const e = bubbleEl; if (!e) return; const k = dsk(); e.style.transform = `scale(${k})`;
   // Imani's long opening words sit over the empty top of the board (nothing on it can be pressed while the pages show); her later words sit in the
   // sky between Flop's window and the drill clock, so that neither the window nor the small picture in the clock's corner is covered
-  const [x, y] = e.classList.contains('wide') ? DS(664, 4) : e.classList.contains('imani') ? DS(344, 2) : DS(760, 470); e.style.left = `${x}px`; e.style.top = `${y}px`; }
+  // (proud test, round 1, item A2: Tick's bubble stands with its foot 12 design pixels above the band, so that all its words show)
+  const low = !e.classList.contains('wide') && !e.classList.contains('imani');
+  const [x, y] = e.classList.contains('wide') ? DS(664, 4) : e.classList.contains('imani') ? DS(344, 2) : DS(760, 518); e.style.left = `${x}px`; e.style.top = `${low ? y - e.offsetHeight * k : y}px`; }
 
 // ---- "Pause": a small still yellow button at the left end of the band while a drill runs --------------------------------------------------------------
 const PAUSE_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="9.4" y="2" width="3.6" height="12" rx="1" fill="currentColor"/></svg>';
@@ -389,7 +391,7 @@ async function result() {
   strip.innerHTML = stripHTML(f, false); strip.hidden = false; strip.classList.remove('printing'); void strip.offsetWidth; strip.classList.add('printing'); sfx('ratchet'); imani.pose('clip');
   await pwait(1.4); call(imani, 'nod');
   const none = SOCKETS.filter((s) => S.results[s] === 'none'); const extra = none.length === 1 ? WD.noneOne : none.length > 1 ? WD.noneMany(none.length) : kept >= 5 ? WD.best : WD.gentler;
-  S.once = []; florence([...WD.strip(safe, kept), extra]); drawLook(new Set(none)); await pwait(1.2);
+  S.once = []; florence([extra]);   // (item A3: the strip's two lines are shown in the strip only; the band keeps one sentence and never grows) drawLook(new Set(none)); await pwait(1.2);
   // the mark comes last, for safety only
   strip.innerHTML = stripHTML(f, true); sfx(f.mark === 'g' ? 'ding' : 'note'); imani.pose('stand');
   addChip(); writeRecord();

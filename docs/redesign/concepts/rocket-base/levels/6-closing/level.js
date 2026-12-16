@@ -106,6 +106,8 @@ const WD = {
   jobsSay: 'These are real jobs. People do them at every launch.', goOn: 'Go on', next: 'Next',
   zara2: 'There is a small red light ahead of us, a long way off. We are going to need a good team when we get there.',
   w71: 'That is Kestrel, calling again from space.', mars: 'That is Mars.',
+  // proud test, round 1 (WORDS-WRITTEN.md, P4-8): Florence during the look upward
+  upTrail: 'The white trail is the path Kestrel took from the pad up into the sky.', upMars: 'The small red light far away is Mars, where Kestrel is going.',
   chapter: 'Chapter 2: Bring the City to Life', allSix: 'All six games finished',
   last: 'You built a city, you brought it to life, and you made its first rocket safe to fly. The next chapter is up there.', ch3: 'Chapter 3 is coming.', finish: 'Finish',
   liftOff: 'Lift-off',
@@ -444,7 +446,7 @@ async function up() {
   const my = ++S.gen; setStep('up'); setTray([]); openCapsule(false); bubbleOff(); amb('breeze', 0, 3);
   // Wen, without looking down
   bubble('wen', WD.mars); if (wen) wen.fx.skyward = { t: 0, s: 2.4 }; sfx('note');
-  await sleep(1.6); if (my !== S.gen) return; bubbleOff();
+  await sleep(1.6); if (my !== S.gen) return; bubbleOff(); says([WD.upTrail]);
   // the camera lifts slowly from the faces, up the white trail, for 4 seconds
   document.body.dataset.clUp = '1';
   await new Promise((res) => { const t0 = performance.now(); const f = () => { const q = Math.min(1, (performance.now() - t0) / (4000 / SPEED)); VIEW.up = q; CAMFIT.w = 0; if (q >= 1) { tickers.splice(tickers.indexOf(f), 1); res(); } }; tickers.push(f); });
@@ -456,10 +458,10 @@ async function up() {
   if (my !== S.gen) return;
   // on up into a sky that deepens from blue to dark blue, with stars, and settles on one small reddish disc
   chapterEl.hidden = true; space.classList.add('on'); sfx('rise'); await sleep(2.4); if (my !== S.gen) return;
-  space.classList.add('mars-on'); await sleep(0.8); if (my !== S.gen) return;
+  space.classList.add('mars-on'); says([WD.upMars]); S.marsSaid = true; await sleep(0.8); if (my !== S.gen) return;
   endStep();
 }
-function endStep() { setStep('end'); space.classList.add('on', 'mars-on'); says([WD.last]); space.querySelector('.cl-ch3').hidden = false; jingle();
+function endStep() { setStep('end'); space.classList.add('on', 'mars-on'); says(S.marsSaid ? [WD.upMars, WD.last] : [WD.last]); space.querySelector('.cl-ch3').hidden = false; jingle();
   try { if (FRAMED) parent.postMessage({ rocketBase: 'end', part: PART_ID }, '*'); } catch (e) { /* alone */ }
   const f = mk(NEXT_WORDS || WD.finish, () => {
     if (FRAMED) { try { parent.postMessage({ rocketBase: 'next', part: PART_ID, to: '../../world/index.html?from=rock' }, '*'); } catch (e) { /* alone */ } return; }

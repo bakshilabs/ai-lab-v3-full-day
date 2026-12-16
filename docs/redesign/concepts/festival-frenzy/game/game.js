@@ -294,7 +294,12 @@ window.game = { LEVELS, counts, homeShown: 0, hold: false, halfway: false, lastG
     for (const b of document.querySelectorAll('.view .press-corner-btn')) { const m = rectMid(b); if (m) t[W.world] = m; }
     for (const b of document.querySelectorAll('#corner .btn, #ask .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
     return t; },
-  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
+  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }),
+  _home: () => home, // TEMP probe hook
+  // the screen box of each banner's cloth (for the checks of the home view)
+  bannerBoxes: () => { if (!home) return []; const r = canvas.getBoundingClientRect(); return LEVELS.map((L) => { const b = home.ground.banners[L.key]; if (!b) return null; b.cloth.updateMatrixWorld(true); const g = b.cloth.geometry; g.computeBoundingBox(); const bb = g.boundingBox, xs = [], ys = [];
+    for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) { const v = new THREE.Vector3(x, y, 0).applyMatrix4(b.cloth.matrixWorld); const [px, py] = project(v.x, v.y, v.z, r); xs.push(px); ys.push(py); }
+    return { id: L.key, x0: Math.round(Math.min(...xs)), y0: Math.round(Math.min(...ys)), x1: Math.round(Math.max(...xs)), y1: Math.round(Math.max(...ys)) }; }); } };
 
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------
 // the ready-made record when levels 0 to n-1 are done (the finale brief's ready-made record), for ?map= and ?step=

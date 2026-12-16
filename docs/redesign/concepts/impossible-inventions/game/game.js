@@ -26,6 +26,7 @@ import { HOURS } from '../yard/layout.js';
 import * as record from '../yard/record.js';
 import { alive } from '../yard/alive.js';
 import { invention } from '../yard/parts.js';
+import { briefCard } from '../yard/brief-card.js';
 import { sound, ambience } from '../yard/yard-sound.js';
 import { M, COL, box, cyl, group } from '../yard/mats.js';
 
@@ -116,13 +117,17 @@ const bannerOff = (el) => el.classList.contains('away') || busy || !$('ask').hid
 watchPressable({ press: '.plate.iib.open, .plate.iib.played, #ask .btn, #corner .btn', next: '.plate.iib.ii-next', off: (el) => (el.matches('.plate') && bannerOff(el)) || (!!el.closest('#corner') && busy) });
 
 // ---- the yard map scene ------------------------------------------------------------------------------------------------------------------------
-const MAPCAM = CAMERAS.map;
+// PROUD-PLAN item 7: the map's own camera, lower and nearer than the yard's CAMERAS.map ([-44, 44, 50] at [1.5, 0, -3], fov 34), aimed at the Round
+const MAPCAM = { eye: [-26, 15, 29], at: [-3, 0, 0], fov: 38 };
+try { if (QS.has('mapcam')) Object.assign(MAPCAM, JSON.parse(QS.get('mapcam'))); } catch (e) { /* a test's camera only */ }
+const MAP_HAZE = 0.5;   // PROUD-PLAN item 7: the fog at half its strength at every hour
 const POLE = () => new THREE.MeshLambertMaterial({ color: '#7a5236' });
 function makeMap(rec, list) {
   const s = newScene(40); const top = list.length ? Math.max(...list) : 0;
   const mark = list.includes(0) ? rec.mark : null;
   const yard = buildYard(s, { hour: HOUR_OF[top], paint: mark ? mark.paint : undefined, stamp: mark ? mark.stamp : undefined });
   Object.assign(s, { eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov, minAspect: 1.6 });
+  if (s.scene.fog && s.scene.fog.density) s.scene.fog.density *= MAP_HAZE;
   const Mp = { s, yard, banners: [], marks: null, top };
   for (let i = 0; i < N; i++) { const L = LEVELS[i];
     const pole = cyl(yard.root, L.at[0], L.at[1], L.at[2], 0.09, 0.11, L.up, POLE(), { seg: 8 }); pole.castShadow = true;
@@ -165,7 +170,9 @@ function buildMarks(Mp, rec, list) {
   const tick = (t, dt) => { for (const f of ticks) f(t, dt); };
   // the things that can be looked at closely on the map: the brief card, the Wall of Glorious Flops and the prototype (DIRECTION.md section 7)
   const close = [];
-  if (h(1)) close.push({ obj: yard.court.board, eye: [BRIEF_BOARD.x - 2.6, 2.6, BRIEF_BOARD.z + 4.2], at: [BRIEF_BOARD.x, 1.5, BRIEF_BOARD.z] });
+  // PROUD-PLAN item 8: the close look faces the Brief Board squarely from the south, about 4 units from its face, and the real brief card is laid over it
+  if (h(1)) { const nx = Math.sin(BRIEF_BOARD.ry), nz = Math.cos(BRIEF_BOARD.ry), cy = 1.3;
+    close.push({ obj: yard.court.board, eye: [BRIEF_BOARD.x + nx * 4.2, cy + 0.15, BRIEF_BOARD.z + nz * 4.2], at: [BRIEF_BOARD.x, cy, BRIEF_BOARD.z], card: g1.userData.card, brief: rec.brief, paint: rec.mark && rec.mark.paint }); }
   close.push({ obj: yard.wall.group, eye: [(WALL_OF_FLOPS.x1 + WALL_OF_FLOPS.x2) / 2 - 3, 3.4, WALL_OF_FLOPS.z + 9], at: [(WALL_OF_FLOPS.x1 + WALL_OF_FLOPS.x2) / 2, 1.6, WALL_OF_FLOPS.z] });
   if (g3.userData.inv) { const S0 = SHEDS.child; close.push({ obj: g3, eye: [S0.x - 4.6, 2.6, S0.z - S0.d / 2 - 5.6], at: [S0.x - 1.2, 0.8, S0.z - S0.d / 2 - 1.5] }); }
   if (g5.userData.inv) close.push({ obj: g5, eye: [TOWER.beam.x - 5, 12, TOWER.face + 12], at: [TOWER.beam.x, 10, TOWER.face] });
@@ -188,7 +195,7 @@ function showMap(from = -1) {
   const rec = recNow(); played = readDone();
   app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren();
   if (life) { try { life.stop(); } catch (e) { /* nothing to stop */ } life = null; }
-  look = null; map = makeMap(rec, played); setScene(map.s);
+  look = null; closeCard(); map = makeMap(rec, played); setScene(map.s);
   life = alive(map.yard, { busy: () => busy || playing >= 0 });
   styleBanners(map); say(florence(played, rec));
   try { ambience(played.includes(6) ? 'night' : 'morning'); } catch (e) { /* no sound */ }
@@ -216,9 +223,16 @@ function finishShow() { busy = false; document.body.classList.remove('ii-gliding
 // ---- looking closely at the brief card, the Wall of Glorious Flops or the prototype: one click goes close, the next click anywhere comes back ----------
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 view.addEventListener('click', async (e) => { if (!map || playing >= 0 || busy || performance.now() < guardUntil) return; if (e.target.closest && e.target.closest('button, .plate, [data-press], .ask')) return;
-  if (look) { const back = look; look = null; busy = true; await glide({ eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov }, 0.9); busy = false; showBanners(true); void back; return; }
+  if (look) { const back = look; look = null; closeCard(); busy = true; await glide({ eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov }, 0.9); busy = false; showBanners(true); void back; return; }
   const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, cam);
-  for (const c of map.marks.close) { const hit = ray.intersectObject(c.obj, true)[0]; if (!hit) continue; look = c; busy = true; showBanners(false); await glide({ eye: c.eye, at: c.at, fov: 40 }, 0.9); busy = false; window.game.looked++; return; } });
+  for (const c of map.marks.close) { const hit = ray.intersectObject(c.obj, true)[0]; if (!hit) continue; look = c; busy = true; showBanners(false); await glide({ eye: c.eye, at: c.at, fov: 40 }, 0.9); busy = false; if (c.card) openCard(c); window.game.looked++; return; } });
+// PROUD-PLAN item 8: the real brief card (yard/brief-card.js), with the child's rules as they are in the record, laid over the board's card on the screen
+let lookCard = null;
+function openCard(c) { closeCard(); const r = canvas.getBoundingClientRect(), vr = view.getBoundingClientRect(), v = c.card.getWorldPosition(new THREE.Vector3()); v.y += 0.59;   // the card's box stands on its group's point, 1.18 tall
+  const [x, y] = project(v.x, v.y, v.z, r), top = project(v.x, v.y + 0.59, v.z, r)[1], bot = project(v.x, v.y - 0.59, v.z, r)[1];
+  const b = c.brief || {}; lookCard = briefCard(view, { who: b.who || 'pickle', need: b.need || 'loft', rules: Array.isArray(b.rules) ? b.rules : [] }, { paint: c.paint, width: 260 });
+  Object.assign(lookCard.el.style, { position: 'absolute', zIndex: 3, pointerEvents: 'none', left: `${Math.round(x - vr.left - 130)}px`, top: `${Math.round(Math.max(12, (top + bot) / 2 - vr.top - lookCard.el.offsetHeight / 2))}px` }); }
+function closeCard() { if (lookCard) { lookCard.el.remove(); lookCard = null; } }
 
 // ---- "Start a new game" (DIRECTION.md section 7) ---------------------------------------------------------------------------------------------------
 function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, 'sun', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }

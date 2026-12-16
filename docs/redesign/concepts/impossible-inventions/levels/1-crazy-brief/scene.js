@@ -34,10 +34,15 @@ export const PLACE = {
   // pickle [3.3, 0.17] -> [3.6, 0.205] (was cut by the band and then hidden by the trolley), fizz [5.0, 0.43] -> [5.6, 0.38] (was cut by the right edge)
   popper: [8.5, -0.365], shelf: [4.8, -0.385], before: [4.6, -0.43], now: [4.6, -0.335],
   board: [5.6, -0.18],
-  nanDot: [3.2, 0.055], pickle: [3.6, 0.205], trolley: [3.0, 0.12], bench: [5.4, 0.14],
-  juno: [3.3, 0.33], fizz: [5.6, 0.38], soup: [8.5, 0.25],
+  // PROUD-PLAN item 6: everyone stands further back, so that Pickle is whole above the band and every ring lies round feet that can be seen;
+  // Juno at the right, clear of Ms Fizz, and the soup machine moved out from behind Ms Fizz (were nanDot [3.2, 0.055], pickle [3.6, 0.205],
+  // trolley [3.0, 0.12], juno [3.3, 0.33], fizz [5.6, 0.38], soup [8.5, 0.25])
+  nanDot: [4.2, 0.06], pickle: [4.7, 0.2], trolley: [3.9, 0.12], bench: [5.4, 0.14],
+  juno: [5.4, 0.39], fizz: [7.0, 0.265], soup: [8.5, 0.17],
 };
-const BOARD_TALL = 1.45, SAMPLE_K = 0.58, SHELF_H = 1.22;   // handover pass, 15 Dec 2026: samples larger, shelf higher so their tags stay above the band (were 0.42 and 0.98)
+const JUNO_TURN = 0.7, PK_TURN = 0.7;   // PROUD-PLAN item 6: turns away from facing the camera squarely (three quarters)
+const BOARD_TALL = 1.6,   // PROUD-PLAN item 6: 1.45 -> 1.6, room for the reels and clips under the whole title
+      SAMPLE_K = 0.58, SHELF_H = 1.22;   // handover pass, 15 Dec 2026: samples larger, shelf higher so their tags stay above the band (were 0.42 and 0.98)
 if (TUNE.place) Object.assign(PLACE, TUNE.place);
 
 export function makeWorld(o = {}) {
@@ -50,6 +55,8 @@ export function makeWorld(o = {}) {
   const pp = P('popper'); yard.popper.at(...pp).face(toward(pp, EYE) - 0.62);
   // the Brief Board beside it, turned square to the camera and made tall enough for its reels and clips
   const bp = P('board'); const BB = yard.court.board; BB.position.set(bp[0], 0, bp[2]); BB.rotation.y = toward(bp, EYE); BB.scale.set(1, BOARD_TALL, 1);
+  // PROUD-PLAN item 6: the painted title "Brief" raised to the top of the chalk (from 2.1 to 2.2), so that the reels below it never cover a letter
+  for (const c of yard.court.boardFace.children) if (Math.abs(c.position.y - 2.1) < 0.01) c.position.y = 2.2;
   // Nan Dot, her trolley (the vet's card turned to the camera) and her bench; Pickle at the foot of the stairs, side on, looking up
   const np = P('nanDot'); F.nanDot.at(...np).face(toward(np, EYE) - 0.35).pose('stand');
   const tp = P('trolley'); const TR = yard.court.trolley; TR.position.set(tp[0], 0, tp[2]); TR.rotation.y = toward(tp, EYE) - Math.PI / 2 - 0.15;
@@ -57,7 +64,9 @@ export function makeWorld(o = {}) {
   // Pickle rides in two groups of the level's own (a place and a tilt), because his own body is set by the yard every picture
   const pk = F.pickle, pkHome = P('pickle'); const pkPlace = group(yard.root), pkTilt = group(pkPlace); pkTilt.add(pk.root); pk.root.position.set(0, 0, 0); pk.root.rotation.set(0, 0, 0);
   // Juno in the right foreground turned to Pickle, Ms Fizz behind her shoulder, the soup machine across the way in the gap at the right
-  const jp = P('juno'); F.juno.at(...jp).face(toward(jp, pkHome) + 0.2).pose('hips');
+  // PROUD-PLAN item 6: Juno turned to the camera by three quarters, standing where she covers nobody
+  const junoYaw = () => toward(jp, EYE) + (TUNE.junoTurn ?? JUNO_TURN);
+  const jp = P('juno'); F.juno.at(...jp).face(junoYaw()).pose('hips');
   const fp = P('fizz'); F.fizz.at(...fp).face(toward(fp, EYE) - 0.3).pose('hold');
   const sp = P('soup'); yard.soupMachine.position.set(sp[0], 0, sp[2]); yard.soupMachine.rotation.y = toward(sp, EYE);
   // Mango half-way up the first flight; Mr Bao is inside his door until his scene
@@ -73,7 +82,8 @@ export function makeWorld(o = {}) {
   for (const x of [-0.9, 0.9]) box(shelf, x, 0, 0, 0.1, SHELF_Y, 0.5, M('#8e2f27'));
 
   // ---- Pickle's two places ----
-  const pkHomeYaw = Math.PI / 2;   // side on to the camera, facing the stairs on the right
+  // PROUD-PLAN item 6: his face towards the child (was side on, facing the stairs, Math.PI / 2)
+  const pkHomeYaw = toward(pkHome, EYE) + (TUNE.pkTurn ?? PK_TURN);
   const pickleHome = () => { pkPlace.position.set(pkHome[0], 0, pkHome[2]); pkPlace.rotation.set(0, pkHomeYaw, 0); pkTilt.rotation.set(0, 0, 0); pkTilt.position.set(0, 0, 0); pkTilt.scale.set(1, 1, 1); pk.sit(true).lookUp(1); };
   pickleHome();
 
@@ -138,7 +148,7 @@ export function makeWorld(o = {}) {
   async function junoRun(k = 1) { const me = ++junoN, J = F.juno, a = [...jp], b = [jp[0] - 0.5, 0, jp[2] - 1.4];
     J.pose('stand'); for (const [p, q, sec] of [[a, b, 0.7], [b, a, 0.7]]) { J.root.rotation.y = Math.atan2(q[0] - p[0], q[2] - p[2]);
       await tw(sec / k, (u) => { if (me === junoN) { J.at(lerp(p[0], q[0], u), Math.abs(Math.sin(u * 12)) * 0.06, lerp(p[2], q[2], u)); walkLegs(J, 16)(u * sec); } }); if (me !== junoN) return; }
-    J.L.rotation.x = J.R.rotation.x = 0; J.at(...jp).face(toward(jp, pkHome) + 0.2).pose('hips'); }
+    J.L.rotation.x = J.R.rotation.x = 0; J.at(...jp).face(junoYaw()).pose('hips'); }
 
   // Mango trots down to the foot and up the whole flight with no trouble, and back to her place half-way up
   async function mangoTrot(k = 1) { const me = ++mangoN; const legs = (u) => { mg.root.position.y += Math.abs(Math.sin(u * 30)) * 0.03; };
@@ -197,7 +207,8 @@ export function makeWorld(o = {}) {
     model: (where) => { const a = spot(PLACE[where][0], PLACE[where][1], shelfTop); return new THREE.Vector3(...a); },
   };
   // the board's chalk face, as four corners in the world (its face is 1.5 by 2.1 at y 0.25 to 2.35 in the board's own frame, before the board's scale)
-  const boardCorners = () => { const out = []; for (const [x, y] of [[-0.75, 0.3], [0.75, 0.3], [-0.75, 2.33], [0.75, 2.33]]) { const v = new THREE.Vector3(x, y, 0.21); BB.localToWorld(v); out.push(v); } return out; };
+  // PROUD-PLAN item 6: the level's reels may start below the painted title (top = 1.92), so that the title is wholly seen
+  const boardCorners = (top = 2.33) => { const out = []; for (const [x, y] of [[-0.75, 0.3], [0.75, 0.3], [-0.75, top], [0.75, top]]) { const v = new THREE.Vector3(x, y, 0.21); BB.localToWorld(v); out.push(v); } return out; };
 
   // the boxes in pixels of the picture of everyone and everything placed here, for the play script's checks of the brief's sizes and parts
   const measure = () => { const out = {}; const things = { popper: yard.popper.root, board: BB, nanDot: F.nanDot.root, pickle: pk.root, trolley: TR, bench: BE, juno: F.juno.root, fizz: F.fizz.root, soup: yard.soupMachine, mango: mg.root, baoDoor: door, shelf };

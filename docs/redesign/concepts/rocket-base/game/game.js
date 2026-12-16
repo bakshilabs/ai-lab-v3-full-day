@@ -22,7 +22,7 @@ import { discoveries } from '../../discovery/discovery.js';
 import { forget } from '../../instruct/instruct.js';
 import { DISCOVERIES } from '../base/discoveries.js';
 import { buildBase, CAMERAS } from '../base/base.js';
-import { SIGNS, LEVEL_NAMES, PLACES, FLAGS, cx, cz } from '../base/layout.js';
+import { SIGNS, LEVEL_NAMES, PLACES, FLAGS, ROCKET_AT, cx, cz } from '../base/layout.js';
 import * as REC from '../base/record.js';
 import { lines as cardLines } from '../base/evidence.js';
 import { alive } from '../base/alive.js';
@@ -57,7 +57,7 @@ const WORLD = '../../world/index.html?from=rock';
 const GAME_KEY = 'rocketbase.game.v1', RIDE_KEY = 'rocketbase.ride.seen';
 // the light of the map follows how many levels are done, from the afternoon of day one to the sunrise of day three (section 7): each count of finished
 // levels takes the hour of the level that comes next (QUESTIONS.md, "The joined game")
-const HOURS = [16, 16, 19.67, 9, 12.5, 17, 5.67, 6.58];
+const HOURS = [16, 16, 19.67, 9, 12.5, 17, 6.58, 6.58];   // (proud test, round 1, item M3) after T-Minus 60 the map is at sunrise, not night
 
 // the words: W158 to W170 of ../WORDS-WRITTEN.md and the levels' own; the rest is borrowed from the other games and listed in NEW-WORDS.md
 const W = {
@@ -126,16 +126,23 @@ watchPressable({ press: '.plate.rbs.open, .plate.rbs.played, #ask .btn, #corner 
 // ---- the base map scene ----------------------------------------------------------------------------------------------------------------------------
 // The base's postcard camera of the map (CAMERAS.map, 150 units away) drew every signboard in one heap over the hall (run m1), so the joined game comes
 // nearer and looks down more steeply from the same south-west corner, where the signboards stand apart (run m3; QUESTIONS.md, "The joined game").
-const MAPCAM = { eye: [-18, 72, 46], at: [-6, 0, 5], fov: 42 }; void CAMERAS;
+// (proud test, round 1, item M1) from a high corner well outside the plot to the south-west, about 40 units up, looking north-east across the lawn and
+// the hall to the pad and the sea, tipped down only so far that the sea horizon lies in the top sixth of the picture and the hall's walls stand upright
+const MAPCAM = { eye: [-75, 40, 70], at: [-6, 17.5, 1], fov: 38 }; void CAMERAS;
 // ?cam=ex,ey,ez,ax,ay,az,fov tries another map camera (for checking only)
 { const v = (QS.get('cam') || '').split(',').map(Number); if (v.length >= 6 && v.every(Number.isFinite)) Object.assign(MAPCAM, { eye: v.slice(0, 3), at: v.slice(3, 6), fov: v[6] || MAPCAM.fov }); }
 function makeMap(rec, list) {
   const hour = HOURS[Math.max(0, Math.min(HOURS.length - 1, list.length))];
   const s = newScene(80); const h = (i) => list.includes(i);
   const patch = h(0) && rec.patch ? rec.patch : null;
-  const B = buildBase(s, { hour, rocket: 'hall', colour: patch ? patch.colour : null, patch: patch ? patch.patch : null, haze: 0.55, centre: [0, 0], shadowHalf: 75, people: [] });
+  const dark = hour < 6.4 || hour > 19;
+  const B = buildBase(s, { hour, rocket: 'hall', colour: patch ? patch.colour : null, patch: patch ? patch.patch : null, haze: 0.55, centre: [0, 0], shadowHalf: 75, people: [], floods: dark ? 0.12 : 0 });
   B.setTime(hour);
-  Object.assign(s, { eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov, still: false, bloom: 0.5 });
+  // (proud test, round 1, item M3) at dusk and before dawn the map stays blue and readable: more light from the sky, so that the grass reads grey-green
+  // and the buildings pale, and the pad's lamps dimmed so that none makes a white patch. Only the map's own scene is changed; the levels are not.
+  if (dark) { s.hemi.intensity = Math.max(s.hemi.intensity, 1.9); if (B.moon) B.moon.intensity = Math.max(B.moon.intensity, 0.9);
+    for (const q of B.lampMeshes || []) q.m.material.color.multiplyScalar(0.35); }
+  Object.assign(s, { eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov, still: false, bloom: dark ? 0.25 : 0.5 });
   s.camera = (camera) => { camera.position.set(...s.eye); camera.up.set(0, 1, 0); camera.lookAt(...s.at); camera.fov = s.fov; camera.clearViewOffset(); };
   B.addSigns();
   const Mp = { s, B, hour, boards: [], wallHit: null };
@@ -212,12 +219,25 @@ async function glideTo(i, rec) { busy = true; document.body.classList.add('rb-gl
   const tgt = rolls ? [cx(7), 4, cz(5)] : sg ? [sg.sg.top[0], sg.sg.top[1], sg.sg.top[2]] : [...MAPCAM.at];
   const dir = [MAPCAM.eye[0] - MAPCAM.at[0], MAPCAM.eye[1] - MAPCAM.at[1], MAPCAM.eye[2] - MAPCAM.at[2]], len = Math.hypot(...dir), k = (rolls ? 70 : 48) / len;
   applyMarks(map, rec, played, { without: i });
-  await glide({ eye: [tgt[0] + dir[0] * k, tgt[1] + dir[1] * k, tgt[2] + dir[2] * k], at: tgt, fov: MAPCAM.fov }, 1.1); if (me !== glides) return;
+  // (proud test, round 1, item M6) two glides end on their mark itself and not on the signboard: after Engine Fire the camera stands back from the hall's
+  // great door so that the whole first stage and its flame badge show; after T-Minus 60 it looks at the empty, scorched pad and the trail in the dawn sky
+  const to = GLIDE_TO[i] && !rolls ? { ...GLIDE_TO[i], fov: MAPCAM.fov } : { eye: [tgt[0] + dir[0] * k, tgt[1] + dir[1] * k, tgt[2] + dir[2] * k], at: tgt, fov: MAPCAM.fov };
+  await glide(to, 1.1); if (me !== glides) return;
+  // (item M6) the roll-out: the crawler carries Kestrel out of the hall's door and along the crawler way to the pad, for about four and a half seconds
+  if (rolls) { await rollOut(); if (me !== glides) return; }
   chime(); applyMarks(map, rec, played); await wait(0.8); if (me !== glides) return;
   window.game.halfway = true; await holdForPicture(); window.game.halfway = false;
   await wait(0.2); if (me !== glides) return;
   await glide({ eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov }, 1.1); if (me !== glides) return;
   window.game.lastGlide = (performance.now() - T0) / 1000; finishShow(); }
+const GLIDE_TO = { 1: { eye: [22, 16, 12], at: [ROCKET_AT.hall[0], 14, ROCKET_AT.hall[1]] }, 5: { eye: [-30, 20, 40], at: [ROCKET_AT.pad[0], 24, ROCKET_AT.pad[1]] } };
+// ?rollat=0.5 stops the roll-out at that part of the way, for checking its pictures only
+const ROLL_AT = QS.has('rollat') ? Math.max(0, Math.min(1, +QS.get('rollat'))) : -1;
+function rollOut() { const B = map.B, R = B.rocket.root, C = B.crawler.root, a = ROCKET_AT.hall, b = ROCKET_AT.pad; R.visible = true; C.rotation.y = 0;
+  const put = (k) => { const e = ease(k), x = a[0] + (b[0] - a[0]) * e, z = a[1] + (b[1] - a[1]) * e; C.position.set(x, 0, z); R.position.set(x, 3.0 + 0.8 * Math.max(0, (e - 0.9) / 0.1), z); window.game.roll = k; };
+  put(0); if (ROLL_AT >= 0) return tw(4.5 * Math.max(0.01, ROLL_AT), (k) => put(k * ROLL_AT)).then(() => new Promise(() => {}));
+  // then the crawler backs away from under the rocket to its place on the crawler way
+  return tw(4.5, put).then(() => { R.position.set(b[0], 3.8, b[1]); return tw(1.2, (k) => { const e = ease(k); C.position.set(b[0] + (cx(7) + 1 - b[0]) * e, 0, b[1] + (cz(5) + 0.5 - b[1]) * e); }); }); }
 const holdForPicture = () => new Promise((go) => { if (!window.game.hold) return go(); const w = () => { if (!window.game.hold) go(); else setTimeout(w, 100); }; w(); });
 function finishShow() { busy = false; document.body.classList.remove('rb-gliding'); if (!map) return;
   for (const b of map.boards) b.key = ''; styleBoards(map); showBoards(true); say(florence(played)); showReset();
@@ -316,6 +336,6 @@ const FIELDS = ['patch', 'engine', 'shake', 'nav', 'abort', 'count'];
 function readyBefore(n) { REC.clear(); for (let k = 0; k < Math.min(n, FIELDS.length); k++) REC.save(FIELDS[k], REC.ready(FIELDS[k])); writeDone(Array.from({ length: n }, (_, k) => k)); }
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
 if (jump >= 0 && jump < N) { readyBefore(jump); played = readDone(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
-else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1); showMap(); }
+else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1); showMap(QS.has('glide') ? Math.floor(+QS.get('glide')) : -1); }   // ?glide=i plays the glide back from level i (for checking)
 else { played = readDone(); if (!played.includes(0)) { setScene(empty); open(0, '', true); } else showMap(); }
 start();

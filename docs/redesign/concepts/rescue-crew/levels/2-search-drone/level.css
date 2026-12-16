@@ -14,7 +14,8 @@
 .sd-sign { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 16px; }
 .sd-sign > b { font: 900 22px/1 var(--ui-display, var(--ui-body, system-ui)), sans-serif; }
 .sd-sign .rc-lamps { margin-top: 0; }
-.sd-sign .rc-lamps-words { color: #fff; font-size: 16px; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); }
+.sd-sign .rc-lamps-row i { width: 14px; height: 14px; }
+.sd-sign .rc-lamps-words { color: #fff; font-size: 16px; font-weight: 700; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); }
 .sd-arrow { position: absolute; width: 64px; height: 64px; padding: 6px; border-radius: 50%; background: #ffdf3d; border: 3px solid #1d2433; box-shadow: 0 4px 0 #1d2433; cursor: pointer; display: grid; place-items: center; }
 .sd-arrow svg { width: 34px; height: 34px; display: block; transition: transform .2s; }
 .sd-arrow span { position: absolute; right: -6px; top: -8px; min-width: 22px; height: 22px; border-radius: 11px; background: #1d2433; color: #fff; font: 800 14px/22px var(--ui-body, system-ui), sans-serif; text-align: center; }

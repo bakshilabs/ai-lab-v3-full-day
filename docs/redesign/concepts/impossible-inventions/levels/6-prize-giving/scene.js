@@ -23,7 +23,7 @@ export const CAM = {
   tower: { eye: [11.0, 1.4, 0.6], at: [11.0, 7.4, -40], fov: 60, shift: 0.12 },
   // PROUD-PLAN item 2: before the press, Tower Court at the height of Nan Dot's shoulder, looking up the clear strip of wall, Nan Dot and Pickle in the
   // seat in the near third; during the ride the view follows the seat (as in Inventor Showdown); at the top it comes level with the loft balcony
-  court: { eye: [13.2, 1.6, -4.6], at: [10.2, 3.6, -10.4], fov: 46, shift: 0.15 },
+  court: { eye: [11.75, 1.6, -4.55], at: [11.0, 1.6, -40], fov: 40, shift: 0.3 },
   ride: { back: 5.6, side: 1.6, below: -0.6, fov: 36, minY: 2.2 },
   loft: { eye: [0.6, 12.9, 4.0], at: [-0.7, 12.6, -0.2], fov: 36, shift: 0 },   // relative to the place where Pickle stops on the balcony
   photo: { eye: [-7.2, 1.25, -2.2], at: [-5.4, 1.6, -9.4], fov: 46, shift: 0.1 },
@@ -36,7 +36,7 @@ export const PLACE = {
   bao: [SX + 3.6, 0, FRONT + 1.9],
   // the photograph: everybody in a row in front of the stage, the name board in the middle
   pNan: [SX - 1.7, 0, FRONT + 1.0], pJuno: [SX - 0.75, 0, FRONT + 1.35], pFizz: [SX + 0.55, 0, FRONT + 1.0], pGus: [SX + 1.6, 0, FRONT + 1.15], pBao: [SX + 2.65, 0, FRONT + 0.85],
-  towerNan: [-1.3, 1.7, 2.3],   // at the tower: [x, z] from the invention's foot, and the way she faces
+  towerNan: [-0.8, 2.1, 0.7],   // at the tower: [x, z] from the invention's foot, and the way she faces
   pPopper: [SX - 2.95, 0, FRONT + 0.6], pPickle: [SX - 1.15, 0, FRONT + 1.75], pBoard: [SX - 0.15, 0, FRONT + 1.7], tripod: [SX - 1.45, 0, FRONT + 4.6],
   ...(TUNE.place || {}) };
 export const DUR = 6;   // the bedtime ride

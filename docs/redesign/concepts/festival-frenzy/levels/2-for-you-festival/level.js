@@ -225,12 +225,14 @@ const walkCam = (c) => { const min = 1.9, f = WC.fov * Math.PI / 180; c.fov = c.
 const onPath = (x, z) => PATH_CELLS.has(toCell(x, z).join(','));
 function camTick(dt) { if (S.view !== 'walk') return; if (WC.fixed) { WC.eye.set(...WC.fixed.eye); WC.at.set(...WC.fixed.at); WC.fov = WC.fixed.fov; return; } const w = WC.who; if (!w) return;
   const p = w.root.position, k = w.k, H = 2.16 * k, d = H * 1.75; let dx, dz;
-  if (WC.stop) { dx = p.x - WC.stop[0]; dz = p.z - WC.stop[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const a = 0.3, cx = dx * Math.cos(a) - dz * Math.sin(a), cz = dx * Math.sin(a) + dz * Math.cos(a); dx = cx; dz = cz; }
+  if (WC.stop) { dx = p.x - WC.stop[0]; dz = p.z - WC.stop[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const a = WC.stopSide ?? 0.3, cx = dx * Math.cos(a) - dz * Math.sin(a), cz = dx * Math.sin(a) + dz * Math.cos(a); dx = cx; dz = cz; }
   else { const ry = w.root.rotation.y, fx = Math.sin(ry), fz = Math.cos(ry), side = (sg) => [fz * sg * 0.85 + fx * 0.5, -fx * sg * 0.85 + fz * 0.5];
     const [ax, az] = side(WC.side), [bx, bz] = side(-WC.side); if (!onPath(p.x + ax * d, p.z + az * d) && onPath(p.x + bx * d, p.z + bz * d)) WC.side = -WC.side;
     [dx, dz] = side(WC.side); const l = Math.hypot(dx, dz); dx /= l; dz /= l; }
   WC.want.set(p.x + dx * d, p.y + 1.45 * k, p.z + dz * d); const at = new THREE.Vector3(p.x, p.y + H * 0.55, p.z);
   // the camera always looks at the visitor, and its place follows closely, so that a fast walk never leaves the visitor out of the picture
+  // PROUD-PLAN item 4: at a stop the camera comes round in front of the visitor in one eased move (WC.glide), and then holds still
+  if (WC.stop && WC.glide && !WC.snap) { const g = WC.glide, k = Math.min(1, (performance.now() - g.t0) / g.ms), e = k * k * (3 - 2 * k); WC.eye.copy(g.from).lerp(WC.want, e); WC.at.copy(g.at0).lerp(at, e); return; }
   if (WC.snap) { WC.eye.copy(WC.want); WC.at.copy(at); WC.snap = false; } else { const r = 1 - Math.exp(-dt * (WC.stop ? 3 : 12)); WC.eye.lerp(WC.want, r); WC.at.copy(at);
     // never closer than most of the set distance, so that the camera never ends inside the visitor when they turn towards it
     const hx = WC.eye.x - p.x, hz = WC.eye.z - p.z, hl = Math.hypot(hx, hz), min = d * 0.8; if (hl < min) { if (hl > 1e-3) { WC.eye.x = p.x + hx / hl * min; WC.eye.z = p.z + hz / hl * min; } else WC.eye.copy(WC.want); } } }
@@ -257,17 +259,30 @@ const standUp = (p) => { p.pose('stand'); p.root.position.y = 0; p.feel('smile')
 function legsOf(route) { let cell = LANDMARKS.gate.cell, front = LANDMARKS.gate.cell, pos = world(LANDMARKS.gate.cell); const legs = [];
   for (const id of route) { const pts = [pos, ...corners(pathCells(front, A[id].front)).map(world), standAt(id)], cost = dist(cell, A[id].cell); let len = 0; for (let i = 0; i + 1 < pts.length; i++) len += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
     legs.push({ id, pts, cost, len }); cell = A[id].cell; front = A[id].front; pos = standAt(id); } return legs; }
+// PROUD-PLAN item 4: the camera's side at a stop is chosen so that no post, sign or flag stands close in front of it: of a few sides round the front of
+// the visitor, the first whose view has nothing within reach of the camera is taken
+const GLIDE_T = 0.5, SIDES = [0.3, -0.3, 0.55, -0.55, 0.1, -0.1, 0.8, -0.8];
+const RAY = new THREE.Raycaster();
+function clutterFrom(eye, look, who) { const fwd = new THREE.Vector3().subVectors(look, eye), L = fwd.length(); fwd.normalize(); const right = new THREE.Vector3(-fwd.z, 0, fwd.x).normalize(), up = new THREE.Vector3().crossVectors(right, fwd);
+  let n = 0; for (const gx of [-0.85, -0.55, -0.25, 0, 0.25, 0.55, 0.85]) for (const gy of [-0.3, 0, 0.3]) { const d = fwd.clone().addScaledVector(right, gx * 0.9).addScaledVector(up, gy * 0.45).normalize(); RAY.set(eye, d); RAY.far = L * 0.92;
+    for (const it of RAY.intersectObjects(s.scene.children, true)) { let o = it.object, mine = false, shown = true; while (o) { if (o === who.root) mine = true; if (!o.visible) shown = false; o = o.parent; } if (mine || !shown) continue; if (it.object.isInstancedMesh || it.object.isLine || it.object.isSprite) continue; n++; break; } }
+  return n; }
+function stopSide(p, stop) { const k = p.k, H = 2.16 * k, d = H * 1.75, q = p.root.position; let dx = q.x - stop[0], dz = q.z - stop[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; let best = SIDES[0], bn = Infinity;
+  for (const a of SIDES) { const cx = dx * Math.cos(a) - dz * Math.sin(a), cz = dx * Math.sin(a) + dz * Math.cos(a), eye = new THREE.Vector3(q.x + cx * d, q.y + 1.45 * k, q.z + cz * d), n = clutterFrom(eye, new THREE.Vector3(q.x, q.y + H * 0.55, q.z), p); if (n < bn) { bn = n; best = a; } if (n === 0) break; }
+  return best; }
+async function comeRound(p, stop, secs) { WC.stopSide = stopSide(p, stop); WC.glide = { t0: performance.now(), ms: Math.max(1, secs * 1000 / SPEED), from: WC.eye.clone(), at0: WC.at.clone() }; WC.stop = stop; await wait(secs); }
 // one visitor walks one route on the real ground, in 8 seconds (4 when walked again). The footprints empty in step with the cells walked
 async function doWalk(v, route, fast) { const p = walkers[v], r = walk(route, v), lim = VISITORS[v].limit, legs = legsOf(route), n = r.sat === null ? 4 : r.sat, slow = fast ? 0.5 : 1;
   for (const q of Object.values(walkers)) q.root.visible = false; standUp(p); p.root.visible = true; p.root.position.set(...[world(LANDMARKS.gate.cell)[0], 0, world(LANDMARKS.gate.cell)[1]]); p.feel('smile');
-  walkFeet.innerHTML = SHOE + '<i></i>'.repeat(FEET_N[v]); setFeet(v, 0); WC.who = p; WC.stop = null; WC.fixed = null; WC.snap = true; WC.side = 1;
+  walkFeet.innerHTML = SHOE + '<i></i>'.repeat(FEET_N[v]); setFeet(v, 0); WC.who = p; WC.stop = null; WC.glide = null; WC.fixed = null; WC.snap = true; WC.side = 1;
   let part = null; if (r.sat !== null) { const L = legs[r.sat], frac = Math.max(0, (lim - r.walked) / L.cost); part = { pts: cutAt(L.pts, frac * 0.999), len: L.len * frac }; }
-  const total = legs.slice(0, n).reduce((a, l) => a + l.len, 0) + (part ? part.len : 0), stopT = 1.0 * slow, sitT = part ? 1.2 * slow : 0, travel = Math.max(1, 8 * slow - n * stopT - sitT);
+  const total = legs.slice(0, n).reduce((a, l) => a + l.len, 0) + (part ? part.len : 0), stopT = 1.0 * slow, sitT = part ? 1.2 * slow : 0, travel = Math.max(1, 8 * slow - n * (stopT + GLIDE_T * slow) - sitT);
   let used = 0;
   for (let i = 0; i < n; i++) { const L = legs[i]; await follow(p, L.pts, travel * L.len / total, (d, len) => setFeet(v, used + L.cost * (len ? d / len : 1))); used += L.cost; setFeet(v, used);
-    const f = r.faces[i], [ax, az] = attrAt(L.id); WC.stop = [ax, az]; faceTo(p, p.root.position.x * 2 - ax, p.root.position.z * 2 - az); p.feel(FEEL[f.smiles]);
+    // the visitor turns to face the camera, the camera comes round in front of them in one eased move, and the picture holds for the reaction
+    const f = r.faces[i], [ax, az] = attrAt(L.id); faceTo(p, p.root.position.x * 2 - ax, p.root.position.z * 2 - az); await comeRound(p, [ax, az], GLIDE_T * slow); p.feel(FEEL[f.smiles]);
     const act = ground.acts[L.id]; if (act && act.perform) act.perform(); snd.kind(f.kind); if (f.smiles === 3) chime(); else if (f.smiles === 0) snd.wah();
-    if (f.smiles === 3) p.cheer(0.8 * slow); await wait(stopT); WC.stop = null; }
+    if (f.smiles === 3) p.cheer(0.8 * slow); await wait(stopT); WC.stop = null; WC.glide = null; }
   if (part) { await follow(p, part.pts, Math.max(0.4, travel * part.len / total), (d, len) => setFeet(v, used + (lim - used) * (len ? d / len : 1))); setFeet(v, lim);
     const [x, z] = [p.root.position.x, p.root.position.z]; await sitDown(p, x, z, slow); await wait(0.3 * slow); }
   return r; }
@@ -279,7 +294,7 @@ async function moment(v, kind) { const p = walkers[v], r = TOP[v]; for (const q 
   if (kind === 'worst' && r.sat !== null) { const lastId = TOP_FOUR[reached[reached.length - 1]], [x, z] = standAt(lastId); p.root.position.set(x, 0, z); const b = benchNear(ground, x, z);
     if (b) { p.root.position.set(b.x, 0.42, b.z); p.root.rotation.y = BENCH_FACE[b.side] ?? 0; } p.pose('sit'); p.feel('flat'); p.rub(1.4); WC.stop = null; WC.snap = true; return; }
   const pick = reached.reduce((a, i) => (a === null || (kind === 'best' ? r.faces[i].smiles > r.faces[a].smiles : r.faces[i].smiles < r.faces[a].smiles) ? i : a), null), id = TOP_FOUR[pick], f = r.faces[pick];
-  const [x, z] = standAt(id), [ax, az] = attrAt(id); p.root.position.set(x, 0, z); WC.stop = [ax, az]; faceTo(p, x * 2 - ax, z * 2 - az); p.feel(FEEL[f.smiles]); WC.snap = true;
+  const [x, z] = standAt(id), [ax, az] = attrAt(id); p.root.position.set(x, 0, z); faceTo(p, x * 2 - ax, z * 2 - az); WC.glide = null; WC.stopSide = stopSide(p, [ax, az]); WC.stop = [ax, az]; p.feel(FEEL[f.smiles]); WC.snap = true;
   const act = ground.acts[id]; if (act && act.perform) act.perform(); snd.kind(f.kind); if (f.smiles === 3) { chime(); p.cheer(1); } else if (f.smiles === 0) snd.wah(); }
 async function topFourWalk() { setStep('topfour-walk'); S.mode = 'walking'; setTray([]); setBusy(true); bubble(null);
   await fade(async () => { setView('walk'); sayNow(W.watch); await moment('ines', 'best'); });
@@ -439,7 +454,7 @@ window.fest = { counts: C, get step() { return S.step; }, get phase() { return S
   words: () => $('say').textContent, bubble: () => (bub.hidden ? '' : bub.textContent), lines: () => [...fbLines.children].map((l) => l.textContent),
   // checks for PROUD-PLAN item 4: puts a visitor at one stop as ?look= does, and measures the face, the height and what stands in front of the face
   lookAt: (id, v = 'ines') => { const p = walkers[v], [x, z] = standAt(id), [ax, az] = attrAt(id); for (const q of Object.values(walkers)) q.root.visible = false;
-    setView('walk'); standUp(p); p.root.visible = true; p.root.position.set(x, 0, z); WC.who = p; WC.stop = [ax, az]; WC.fixed = null; WC.snap = true; faceTo(p, x * 2 - ax, z * 2 - az); p.feel('grin'); setStep(`look-${id}`); return true; },
+    setView('walk'); standUp(p); p.root.visible = true; p.root.position.set(x, 0, z); WC.who = p; WC.glide = null; faceTo(p, x * 2 - ax, z * 2 - az); WC.stopSide = stopSide(p, [ax, az]); WC.stop = [ax, az]; WC.fixed = null; WC.snap = true; p.feel('grin'); setStep(`look-${id}`); return true; },
   stopCheck: (v = 'ines') => { const p = walkers[v], w = view.clientWidth, h = view.clientHeight, pr = (q) => { const a = q.clone().project(cam); return [(a.x + 1) / 2 * w, (1 - a.y) / 2 * h]; };
     const hb = new THREE.Box3().setFromObject(p.head), hc = hb.getCenter(new THREE.Vector3()), hs = hb.getSize(new THREE.Vector3());
     const corners = []; for (const dx of [-1, 1]) for (const dy of [-1, 1]) for (const dz of [-1, 1]) corners.push(pr(new THREE.Vector3(hc.x + dx * hs.x / 2, hc.y + dy * hs.y / 2, hc.z + dz * hs.z / 2)));
@@ -467,7 +482,7 @@ async function walked(v, route) { S.route[v] = route.slice(); fillSlots(v); awai
 async function begin() { await wait(0.1);
   // ?look=<attraction id>[&who=tariq]: the walk view with a visitor at one stop, for checking the camera at all twenty attractions (BRIEF.md, risk 2)
   const LOOK = QS.get('look'); if (LOOK && A[LOOK]) { const v = VIS.includes(QS.get('who')) ? QS.get('who') : 'ines', p = walkers[v], [x, z] = standAt(LOOK), [ax, az] = attrAt(LOOK);
-    setView('walk'); standUp(p); p.root.visible = true; p.root.position.set(x, 0, z); WC.who = p; WC.stop = [ax, az]; WC.fixed = null; WC.snap = true; faceTo(p, x * 2 - ax, z * 2 - az); p.feel('grin'); setStep(`look-${LOOK}`); return; }
+    setView('walk'); standUp(p); p.root.visible = true; p.root.position.set(x, 0, z); WC.who = p; WC.glide = null; faceTo(p, x * 2 - ax, z * 2 - az); WC.stopSide = stopSide(p, [ax, az]); WC.stop = [ax, az]; WC.fixed = null; WC.snap = true; p.feel('grin'); setStep(`look-${LOOK}`); return; }
   switch (AT) {
     case 'meet': await meet(); return;
     case 'topfour': met(); await marloIdea(); return;

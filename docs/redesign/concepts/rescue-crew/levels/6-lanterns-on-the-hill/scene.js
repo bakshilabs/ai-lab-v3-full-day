@@ -35,9 +35,13 @@ export function makeScene() {
   // the crew stand in a ring open towards the camera, so that the fire lights their faces and each is large in the picture: Captain Ife and Sam on the
   // left, Nurse Lin, Juno, Bo and Kofi on the right (the valley's STANDS.yard ring stands behind the brazier, too far for 280 pixels; QUESTIONS.md)
   const CREW = ['ife', 'sam', 'kofi', 'bo', 'juno', 'lin'];
-  const RING = { ife: [-0.85, 10.45], sam: [-2.05, 9.55], lin: [2.45, 10.45], juno: [3.6, 9.75], bo: [4.15, 8.65], kofi: [2.05, 8.25] };
+  // PROUD-PLAN item 15: nobody nearer the camera than the fire stands with their back to it. Captain Ife stands in the left foreground, turned three
+  // quarters towards the camera, and looks at the child; the rest of the crew stand beside and behind the brazier, so the fire lights their faces
+  const RING = { ife: [-0.75, 11.75], sam: [-2.05, 9.55], lin: [2.9, 9.6], juno: [3.75, 8.7], bo: [3.0, 7.75], kofi: [1.6, 7.6] };
+  const EYE = [0.8, 1.5, 13.8];   // the yard camera's eye (CAMS.yard below)
   const crewAt = {};
   for (const n of CREW) { const [x, z] = RING[n] || [B[0] + STANDS.yard[n][0], B[2] + STANDS.yard[n][1]]; crewAt[n] = [x, 0, z, toFire(x, z)]; put(P[n], crewAt[n]); P[n].pose(n === 'sam' ? 'mug' : 'stand'); P[n].look(st(B[0], 1.2, B[2])); }
+  { const toEye = Math.atan2(EYE[0] - RING.ife[0], EYE[2] - RING.ife[1]); crewAt.ife[3] = toEye + 0.55; put(P.ife, crewAt.ife); P.ife.look(st(EYE[0], EYE[1], EYE[2])); }
   put(V.tally, [-1.0, 0, 4.4, 0.1]); V.tally.lamps(0);
   const tLantern = new THREE.Group(); V.tally.root.add(tLantern); tLantern.position.set(0.36, 1.18, 0.22);
   { const lb = (x, y, z, w, h, d, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; tLantern.add(b); return b; };
@@ -46,7 +50,8 @@ export function makeScene() {
   const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.1, 0.26), mat('#6a4a30')); post.position.set(...st(-3.4, 0.55, 8.0)); post.castShadow = true; V.root.add(post);
   put(V.scout, [-3.4, 1.18, 8.0, 0.5]); V.scout.fly(false);
   put(V.trundle, [5.6, 0, 4.3, -0.4]); V.trundle.cells(4); if (V.trundle.sled) V.trundle.sled.visible = false;
-  const MAPLE = [-0.2, 0, 11.4, 2.3]; put(V.maple, MAPLE).lie(true);
+  // Maple lies by the fire between Captain Ife and the brazier, her head turned towards the camera (PROUD-PLAN item 15)
+  const MAPLE = [-0.5, 0, 10.2, 0.6]; put(V.maple, MAPLE).lie(true);
 
   // ---- the upturned crate in the lower middle, where the Day Book lies ---------------------------------------------------------------------------------------
   const CRATE = [1.0, 0, 11.05];
@@ -91,6 +96,15 @@ export function makeScene() {
     whole: C([0.9, 3.6, 22.0], [0.8, 3.0, 2.0], 50),
     hill: C([0.9, 2.0, 14.0], [6.0, 4.6, -6.0], 50),
   };
+  // ---- the near camera of the last two pictures (PROUD-PLAN item 14): south-east of the fire, where the line to the rocket stand passes east of the
+  // station, so the white light climbs in the sky on the right; the fire and the station's tower with its beacon stand in the middle; the people the
+  // child helped and Captain Ife come close on both sides, facing the child
+  const NEAR = { eye: [5.0, 1.65, 17.0], heading: -6, pitch: 15, fov: 56 }, RAD = Math.PI / 180;
+  { const h = NEAR.heading * RAD, p = NEAR.pitch * RAD, d = [Math.sin(h) * Math.cos(p), Math.sin(p), -Math.cos(h) * Math.cos(p)]; CAMS.near = C(NEAR.eye, NEAR.eye.map((v, k) => v + d[k] * 10), NEAR.fov); }
+  // a place on the snow seen from the near camera: rel, the angle to the right of the picture's middle in degrees; d, the distance; facing the camera
+  const nearSpot = (rel, d, turn = 0) => { const h = (NEAR.heading + rel) * RAD, x = NEAR.eye[0] + Math.sin(h) * d, z = NEAR.eye[2] - Math.cos(h) * d; return [x, z, Math.atan2(NEAR.eye[0] - x, NEAR.eye[2] - z) + turn]; };
+  const GATHER = { ife: nearSpot(-45.5, 2.7, 0.35), bea: nearSpot(-34, 2.65), tobi: nearSpot(-28.5, 3.6), lila: nearSpot(-25.5, 3.9), ade: nearSpot(31, 2.65), dot: nearSpot(40.5, 2.6), albert: nearSpot(49, 2.75),
+    maple: nearSpot(-14, 6.6, 0.9) };
 
   // ---- the second camera, for the picture of the valley at night on the Debrief's evening card -------------------------------------------------------------
   const capCam = new THREE.PerspectiveCamera(42, 1, 0.1, 600), pc = document.createElement('canvas'); pc.width = 420; pc.height = 300; const px = pc.getContext('2d');
@@ -101,7 +115,12 @@ export function makeScene() {
     return pc.toDataURL('image/jpeg', 0.88); }
 
   const X = {
-    s, V, P, S, st, CAMS, VIS, CREW, crewAt, CRATE_TOP, sledge, flask, hen, climber, climbGlow, TOWER_H, tower, MAPLE, tLantern,
+    s, V, P, S, st, CAMS, VIS, CREW, crewAt, CRATE_TOP, sledge, flask, hen, climber, climbGlow, TOWER_H, tower, MAPLE, tLantern, GATHER, NEAR,
+    // the people of the good night walk from where they stand to their places by the near camera: k from 0 to 1 (PROUD-PLAN item 14)
+    gather(k) { const e = k * k * (3 - 2 * k);
+      for (const [n, [gx, gz, ga]] of Object.entries(GATHER)) { if (n === 'maple') continue; const p = VIS[n] || P[n]; if (!p || !p.root.visible) continue;
+        const from = n === 'ife' ? [crewAt.ife[0], crewAt.ife[2]] : [VISITORS[n][0], VISITORS[n][1]], x = from[0] + (gx - from[0]) * e, z = from[1] + (gz - from[1]) * e, [wx, wy, wz] = st(x, 0, z);
+        p.at(wx, wy, wz); p.face(k >= 1 ? ga : Math.atan2(gx - from[0], gz - from[1])); p.root.children[0].position.y = k > 0 && k < 1 ? Math.abs(Math.sin(k * 26)) * 0.06 : 0; if (k >= 1 && p.look) p.look(st(...NEAR.eye)); } },
     centre() { V.setCentre(st(0.8, 0, 6).filter((_, i) => i !== 1), 30); },
     valleyAtNight,
     head(name) { const p = P[name] || VIS[name] || V[name]; if (VIS[name] && VIS[name].root.visible) return VIS[name].head.getWorldPosition(new THREE.Vector3()); return p.head ? p.head.getWorldPosition(new THREE.Vector3()) : p.root.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 1.4, 0)); },

@@ -15,9 +15,11 @@ import { sound } from '../../yard/yard-sound.js';
 const TUNE = (() => { try { return JSON.parse(new URLSearchParams(location.search).get('tune') || '{}'); } catch (e) { return {}; } })();
 // the camera: its distance from the middle of the turntable, how far it looks down, and how far the point it looks at sits from the middle
 // handover pass: dist 6.9 -> 5.6; at 6.9 the turntable was about 250 pixels across (the brief asks 520), and the plates of the five other ideas lay over the front idea's rings
-export const CAM = { dist: 5.6, down: 40, fov: 44, lookUp: 0.62, lookBack: 0.35, ...(TUNE.cam || {}) };
+// PROUD-PLAN item 5: nearer the table (the plan's starting values were dist 3.4, down 30, fov 40; 4.0 and lookUp 0.48 keep Popper's globe and the
+// front of the turntable in the picture together)
+export const CAM = { dist: 4.0, down: 30, fov: 40, lookUp: 0.48, lookBack: 0.35, ...(TUNE.cam || {}) };
 // the places, in units from the middle of the turntable: along the line to the camera (+ towards it) and across the picture (+ to the right)
-export const PLACE = { popper: [-2.05, 0.05], juno: [1.55, -1.55], mango: [2.05, -1.95], lever: [0.98, 0.98], clip: [0.25, 1.02], ...(TUNE.place || {}) };
+export const PLACE = { popper: [-2.05, 0.05], juno: [-0.9, -1.65], mango: [2.05, -1.95], lever: [0.98, 0.98], clip: [0.25, 1.02], ...(TUNE.place || {}) };
 // handover pass: small 0.31 -> 0.36, big 0.72 -> 0.5, invFront 1.5 -> 0.9 (the front idea was about 720 pixels across and hid the five others)
 export const SIZE = { table: 1.22, ring: 0.84, ringFront: 1.04, small: 0.36, big: 0.5, turnM: -0.54, invFront: 0.9, ...(TUNE.size || {}) };
 const TURN_M = SIZE.turnM; const lerp = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k);
@@ -43,7 +45,8 @@ export function makeWorld(o = {}) {
   // ---- Popper behind the turntable, its slot and lever towards the camera ----
   const pp = at('popper'); yard.popper.at(...pp).face(toward(pp, eye) - 0.18); yard.popper.setHandle(false);
   // ---- Juno leans on the rim at the left; Mango on a crate in the bottom left corner ----
-  const jp = at('juno'); F.juno.at(...jp).face(toward(jp, [tc.x, 0, tc.z]) + 0.15).pose('lean');
+  // PROUD-PLAN item 5: Juno stands at the far left of the turntable, turned three quarters to the camera, looking at the idea in front
+  const jp = at('juno'), jf = [tc.x + d[0] * 1.6, 0, tc.z + d[1] * 1.6]; F.juno.at(...jp).face(toward(jp, jf) + (TUNE.junoTurn ?? 0)).pose('lean');
   const cp = at('mango'); const crate = group(yard.root, cp[0], 0, cp[2], toward(cp, eye)); box(crate, 0, 0, 0, 0.7, 0.62, 0.6, M('#9a7048')); box(crate, 0, 0.62, 0, 0.74, 0.04, 0.64, M('#6e4a2e'));
   const mg = F.mango; mg.at(cp[0], 0.66, cp[2]).face(toward(cp, [tc.x, 0, tc.z]) + 0.4);
 

@@ -34,7 +34,7 @@ export function buildLawn() {
   const CLEAR = TUNE('clear', [-4, 3.6, -15, 3.6, 25, 7, -1, 7, 26, 6, -2, 6]);
   for (let i = 0; i < CLEAR.length; i += 2) { const cx0 = CLEAR[i], cz0 = CLEAR[i + 1]; B.g.traverse((o) => { if (!o.isMesh || o === B.rocket.root) return; const p = new THREE.Vector3(); o.getWorldPosition(p); if (Math.hypot(p.x - cx0, p.z - cz0) < 1.6 && !isUnder(o, B.rocket.root)) o.visible = false; }); }
   // ---- the foam model on its launcher: a little left of the middle, the plunger towards the camera on its right, the mat three steps beyond
-  const [fd, fdeg, fk] = TUNE('foam', [5.6, -17, 1.3]); const FP = spot(fd, fdeg);
+  const [fd, fdeg, fk] = TUNE('foam', [5.7, -24, 1.6]); const FP = spot(fd, fdeg);
   B.addFoam(FP[0], FP[1], Math.atan2(-f.x, -f.z)); const foam = B.foam; foam.root.position.y = gy(FP) + 0.02; foam.root.scale.setScalar(fk); foam.setColour(null); foam.setPatch(null);
   const plungerTopMat = mat('#d8dce2', { rough: 0.5 }).clone(); foam.plungerTop.material = plungerTopMat;
   // a yellow ring round the plunger's foot shows that it can be pressed (the top itself turns yellow); both go grey when it cannot
@@ -48,13 +48,14 @@ export function buildLawn() {
     for (let j = 0; j < 3; j++) { const fl = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), mat(j % 2 ? '#f29ac0' : '#e872a8')); fl.position.set((j - 1) * 0.06, 0.16 + (j % 2) * 0.04, (j % 2 - 0.5) * 0.06); c.add(fl); } }
   // a short pale trail behind the model in flight: a few soft white dots that fade
   const trail = []; for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); s.g.add(m); trail.push(m); }
-  // ---- the people and Tick, at the sizes the brief gives
-  const [td, tdeg] = TUNE('tick', [3.3, -41]), TP = spot(td, tdeg);
+  // ---- the people and Tick (proud test, round 1, items O1 and O3: Imani, Zara and Tomas side by side, a shoulder's width apart, each whole; the
+  // launcher nearer and larger, so that the model is about 100 pixels tall on it and its flop can be seen)
+  const [td, tdeg] = TUNE('tick', [3.3, -47]), TP = spot(td, tdeg);
   const tick = B.tick_; tick.root.visible = true; tick.root.position.set(TP[0], gy(TP), TP[1]); tick.root.rotation.y = toCam(TP) - 0.25; tick.follow(CAM.eye); tick.setClock('16:00');
   // Booster lies on top of Tick
   const cat = B.cat; cat.root.visible = true; tick.head.add(cat.root); cat.root.position.set(0.05, 0.95, -0.05); cat.root.rotation.y = 0.9; cat.root.scale.setScalar(1.0);
   const place = (p, at, turn = 0) => { p.at(at[0], gy(at), at[1]); p.face(toCam(at) + turn); p.look(CAM.eye); return p; };
-  const [id, ideg] = TUNE('imani', [3.0, 23]), [zd, zdeg] = TUNE('zara', [3.25, 15]), [md, mdeg] = TUNE('tomas', [3.3, 31]);
+  const [id, ideg] = TUNE('imani', [3.9, 8]), [zd, zdeg] = TUNE('zara', [3.9, 23.5]), [md, mdeg] = TUNE('tomas', [3.9, 38]);
   const IP = spot(id, ideg), ZP = spot(zd, zdeg), MP = spot(md, mdeg);
   const imani = place(B.person('imani'), IP, -0.35), zara = place(B.person('zara'), ZP, -0.15), tomas = place(B.person('tomas'), MP, -0.5);
   // the unusual things at the far right, on three yellow plates, under one cloth until step 9

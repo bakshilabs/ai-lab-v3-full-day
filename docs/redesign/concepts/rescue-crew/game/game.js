@@ -116,7 +116,9 @@ function buildHome() {
   if (S) return S;
   const s = newScene(90, { haze: 0 });
   const V = buildValley(s, { hour: 9, colour: CREAM, people: true, haze: 0.45 });
-  const C = V.cameras.valley; V.setCentre([(C.eye[0] + C.at[0]) / 2 - 20, (C.eye[2] + C.at[2]) / 2 - 20], 90);
+  const C0 = V.cameras.valley; V.setCentre([(C0.eye[0] + C0.at[0]) / 2 - 20, (C0.eye[2] + C0.at[2]) / 2 - 20], 90);
+  // the valley map's camera stands NEAR times nearer than the postcards' valley camera, in the same direction, so that the plot fills the picture (PROUD-PLAN item 18)
+  const C = { ...C0, eye: C0.eye.map((v, k) => C0.at[k] + (v - C0.at[k]) / NEAR) };
   Object.assign(s, { eye: [...C.eye], at: [...C.at], fov: C.fov, still: true, minAspect: 1.7 });
   const life = alive(s, V, { footprints: true });
   const marks = new THREE.Group(); V.root.add(marks);
@@ -140,8 +142,11 @@ const SIGN_AT = [
   { base: [0.53, 0.63], h: 4 },     // 6 Lanterns on the Hill
 ];
 // the point of the snow under a place on the picture (the valley map's camera must be on the stage)
-const ground = new THREE.Raycaster();
-function snowAt(V, fx, fy) { ground.setFromCamera(new THREE.Vector2(fx * 2 - 1, -(fy * 2 - 1)), cam); const h = ground.intersectObject(V.root.children[0], false)[0]; return h ? h.point : null; }
+const ground = new THREE.Raycaster(), NEAR = 1.5, BOARD = 1.0;   // the boards keep their size in the valley: seen 1.5 times nearer, they are 1.5 times larger on the picture (PROUD-PLAN item 18)
+// the shares in SIGN_AT were chosen on the picture of the postcards' valley camera; they are read through that camera, so each post keeps its own place on the snow
+const farCam = new THREE.PerspectiveCamera();
+function snowAt(V, fx, fy) { const C0 = V.cameras.valley; farCam.fov = C0.fov; farCam.aspect = cam.aspect; farCam.near = cam.near; farCam.far = cam.far; farCam.position.set(...C0.eye); farCam.lookAt(...C0.at); farCam.updateProjectionMatrix(); farCam.updateMatrixWorld();
+  ground.setFromCamera(new THREE.Vector2(fx * 2 - 1, -(fy * 2 - 1)), farCam); const h = ground.intersectObject(V.root.children[0], false)[0]; return h ? h.point : null; }
 function placeSigns() { if (!S || S.placed) return; S.placed = true; const { V } = S;
   S.signs.forEach((sg, i) => { const p = snowAt(V, ...SIGN_AT[i].base); if (!p) return; sg.g.position.set(p.x, heightAt(p.x, p.z), p.z);
     sg.g.rotation.y = Math.atan2(V.cameras.valley.eye[0] - p.x, V.cameras.valley.eye[2] - p.z); }); }
@@ -151,7 +156,7 @@ function buildSigns(s, V, life) {
     // placed on the snow by placeSigns() when the valley map is first shown; the board faces the map's camera, turned only about the upright
     const g = new THREE.Group(), h = SIGN_AT[i].h; V.root.add(g);
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, h, 8), wood); post.position.y = h / 2; post.castShadow = true; g.add(post);
-    const BW = 7.6, BH = 3.8, board = new THREE.Group(); board.position.y = h + BH / 2 - 0.3; g.add(board);
+    const BW = 7.6 * BOARD, BH = 3.8 * BOARD, board = new THREE.Group(); board.position.y = h + BH / 2 - 0.3; g.add(board);
     // the yellow face is drawn without shading, so that it reads as yellow at dawn and at night alike; a board not open yet is shaded wood
     const yellowM = new THREE.MeshBasicMaterial({ color: '#ffd23f' }), woodFaceM = new THREE.MeshLambertMaterial({ color: '#a88a66' });
     const face = new THREE.Mesh(new THREE.BoxGeometry(BW, BH, 0.34), yellowM); face.castShadow = true; board.add(face);
@@ -179,7 +184,7 @@ function placeOverlay() { if (!home) return; const r = canvas.getBoundingClientR
     const c = sg.corners().map((v) => project(v.x, v.y, v.z, r)); const xs = c.map((p) => p[0]), ys = c.map((p) => p[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
     const inside = cx > vr.left + 10 && cx < vr.right - 10 && cy > vr.top + 10 && cy < vr.bottom - 10;
-    if (nm) { nm.hidden = !inside; nm.style.left = `${Math.round(cx - vr.left)}px`; nm.style.top = `${Math.round(y0 - vr.top - 4)}px`; }
+    if (nm) { nm.hidden = !inside; nm.style.left = `${Math.round(cx - vr.left)}px`; nm.style.top = `${Math.round(y0 - vr.top - 19)}px`; /* 6 pixels above its board's turning outline, which is drawn 13 pixels past the board (4 for the place to press, 9 for the outline), so that no name lies across it (PROUD-PLAN item 18) */ }
     if (hs) { hs.hidden = !inside || sg.state === 'locked'; const w = Math.max(64, x1 - x0 + 8), h = Math.max(48, y1 - y0 + 8);
       hs.style.left = `${Math.round(cx - vr.left)}px`; hs.style.top = `${Math.round(cy - vr.top)}px`; hs.style.width = `${Math.round(w)}px`; hs.style.height = `${Math.round(h)}px`; } }); }
 

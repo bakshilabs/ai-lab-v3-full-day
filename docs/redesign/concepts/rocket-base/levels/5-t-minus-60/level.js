@@ -12,7 +12,7 @@ import * as REC from '../../base/record.js';
 import { lines as cardLines, PART, list, cap } from '../../base/evidence.js';
 import { READINGS, NEXT_MORNING, TESTED_TO, covers } from '../../base/wind-model.js';
 import { THREE, view, QS, SPEED, sfx as sfx0, AT, B, K, gus, priya, wen, imani, tick, zara, tomas, layer, el, tickers, go, DS, dsk, PAUSE, probe, VIEW, TURN, turnTick,
-  beacon, WINDOW, clouds, balloonAt, setFlame, padSteam, rise, trail, scorch, setView, CREW, crewWrap, amb } from './scene.js';
+  beacon, WINDOW, clouds, balloonAt, setFlame, padSteam, rise, trail, scorch, setView, CREW, crewWrap, amb, liftRoom, trailPoint } from './scene.js';
 
 // ---- the words (BRIEF.md and WORDS-WRITTEN.md) ------------------------------------------------------------------------------------------------
 const NUMW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
@@ -56,6 +56,9 @@ const WD = {
   sayGo: 'Test Director says Go.',
   lift: ['Lift-off.', 'Kestrel is climbing straight and steady.', 'The engines are burning cleanly. Compass is on course.'],
   inSpace: 'Kestrel is in space. Thank you for every test.',
+  // proud test, round 1 (WORDS-WRITTEN.md, P4-5, P4-6 and P4-7)
+  tenSeconds: 'Ten seconds to lift-off.', zaraCalls: 'Zara is calling from space, and Kestrel is flying well.',
+  meaningLines: ['Go starts the clock now.', 'Wait holds the clock for a new balloon.', 'No-Go stops the launch until tomorrow.'],
   resultWait: 'You waited twice while the wind was stronger than anything Kestrel had been tested in, and you said Go when it dropped inside the tested range.',
   resultStopped: (w, g) => `You said Go at ${w}, and the fail-safe stopped the count. Then you waited, and said Go at ${g}.`,
   resultNoGo: 'You chose No-Go, and the next morning you said Go when the wind was inside what Kestrel had been tested for.',          // W156
@@ -199,7 +202,7 @@ function setTod(t) { S.clockTime = t; clockEl.querySelector('.tod').textContent 
 // the Evidence Wall: the four cards, made from the record, and the rows of pinned decisions under them
 const wall = el('div', 'tm-wall tm-d'); wall.dataset.tm = 'wall'; wall.innerHTML = '<i class="tm-shelf"></i><i class="tm-tin"></i>'; layer.append(wall);
 const CARD = {}, CARD_KEYS = ['engine', 'shake', 'nav', 'drill'];
-CARD_KEYS.forEach((k, i) => { const c = el('button', 'tm-card'); c.type = 'button'; c.dataset.tm = `card-${k}`; c.style.left = `${8 + (i % 2) * 158}px`; c.style.top = `${10 + Math.floor(i / 2) * 116}px`;
+CARD_KEYS.forEach((k, i) => { const c = el('button', 'tm-card'); c.type = 'button'; c.dataset.tm = `card-${k}`; c.style.left = `${8 + (i % 2) * 158}px`; c.style.top = `${10 + Math.floor(i / 2) * 150}px`;
   c.innerHTML = `<span class="bd">${BADGE[k](24)}<b>${WD.titles[k]}</b></span><small></small>`; c.addEventListener('click', (e) => { e.stopPropagation(); clickCard(k); }); wall.append(c); CARD[k] = c; });
 const rowsEl = el('div', 'tm-rows'); wall.append(rowsEl);
 function cardSentences(k) { const fx = [...S.fixes].map((f) => ({ engine: 'engine', structure: 'shake', crew: 'nav', failsafe: 'abort' }[f])).filter(Boolean); fx.part = S.fixPart;
@@ -213,9 +216,9 @@ panel.addEventListener('click', (e) => { e.stopPropagation(); lookAt('balloon');
 // Tick's checklist, printed at its side
 const tickList = el('div', 'tm-ticklist small tm-d'); tickList.dataset.tm = 'ticklist'; layer.append(tickList);
 // Tick's sign over its head: white words with a thin dark edge, no box
-const tickSign = el('div', 'tm-tell tm-sign tm-d'); tickSign.hidden = true; layer.append(tickSign);
+const tickSign = el('div', 'tm-bubble tm-tickb tm-d');   // (proud test, round 1, item C2) Tick's words in a speech bubble at Tick, not in the window's middle tickSign.hidden = true; layer.append(tickSign);
 // the stations: a yellow ring on each person (or the screen) while they can be asked, the station's name printed on its console with its lamp
-const AT_ST = { gus: { ring: [418, 310, 64], name: [418, 408] }, priya: { ring: [548, 316, 64], name: [548, 412] }, crew: { ring: [720, 356, 0], name: [720, 250] },
+const AT_ST = { gus: { ring: [418, 310, 64], name: [418, 408] }, priya: { ring: [548, 316, 64], name: [526, 412] }, crew: { ring: [720, 356, 0], name: [720, 250] },
   wen: { ring: [1034, 176, 62], name: [1046, 408] }, imani: { ring: [1160, 160, 74], name: [1196, 412] } };
 const RING = {}, NAME = {}, FIX = {};
 for (const st of STATIONS) { const a = AT_ST[st]; const r = el('button', `tm-ring tm-d${st === 'crew' ? ' square' : ''}`); r.type = 'button'; r.dataset.tm = `ring-${st}`; r.hidden = true;
@@ -247,7 +250,7 @@ for (const k of ['balloon', 'tick', 'forecast', 'shake', 'engine', 'nav', 'drill
   if (['shake', 'engine', 'nav', 'drill'].includes(k)) { p.style.right = '-12px'; p.style.top = '-12px'; CARD[k].append(p); } else { p.classList.add('tm-d'); layer.append(p); } PLATE[k] = p; }
 const PLATE_AT = { balloon: [840, 82], tick: [884, 300], forecast: [1004, 186] };
 // bubbles: one at a time, each in its own place beside the person who speaks, never over a station
-const BUB_AT = { gus: [292, 110], priya: [400, 122], crew: [540, 160], wen: [538, 104], imani: [936, 2] };
+const BUB_AT = { gus: [292, 110], priya: [400, 122], crew: [540, 160], wen: [538, 104], imani: [884, 2] };   // Imani's wide bubble keeps 16 pixels clear of the edge
 let bubbleEl = null;
 function bubble(who, text) { bubbleOff(); const e = el('div', `tm-bubble ${who}${who === 'imani' ? ' wide' : ''}`); e.dataset.tm = `bubble-${who}`; const n = el('span', 'who'); n.textContent = WD.who[who];
   e.append(n, document.createTextNode(text)); layer.append(e); bubbleEl = e; placeAll(); return e; }
@@ -257,7 +260,7 @@ const goMarks = [];
 function goMark(st) { const e = el('div', 'tm-go tm-tell tm-d'); e.innerHTML = `${TEAL(22)}<span>${WD.choice.go}</span>`; e.dataset.at = st; layer.append(e); goMarks.push(e); placeAll(); }
 // everything over the picture keeps its place in the design frame at 1280 by 720 and at 1366 by 768
 function placeAll() {
-  placeDesign(clockEl, 430, 6); placeDesign(wall, 8, 100); placeDesign(panel, 852, 88); placeDesign(tickList, 904, 312); placeDesign(desk, 0, 438); placeDesign(fwd, 372, 96); placeDesign(tickSign, 520, 186);
+  placeDesign(clockEl, 430, 6); placeDesign(wall, 8, 100); placeDesign(panel, 852, 88); placeDesign(tickList, 904, 312); placeDesign(desk, 0, 438); placeDesign(fwd, 372, 96); placeDesign(tickSign, 668, 344);
   placeDesign(crewWrap, 590, 282);
   for (const st of STATIONS) { const a = AT_ST[st]; if (st === 'crew') placeDesign(RING[st], 584, 276); else placeDesign(RING[st], a.ring[0] - a.ring[2], a.ring[1] - a.ring[2]);
     placeDesign(NAME[st], a.name[0], a.name[1]); NAME[st].style.transform += ' translateX(-50%)'; placeDesign(FIX[st], a.name[0] - 60, a.name[1] - 64); }
@@ -366,7 +369,7 @@ async function warning() {
   sfx('clunk'); setClock(50, WD.clock.holding, true); S.running = false; call(imani, 'pose', 'stand'); amb('murmur', 0.012, 1);
   S.phase = 'held'; setStep('held'); updateNext(); await H(WD.held);
   startLook(); }
-function startLook() { S.phase = 'look'; setStep('look'); bubble('imani', WD.waitImani); says([WD.lookCloser]); drawLookRings(); }
+function startLook() { S.phase = 'look'; setStep('look'); tickSign.hidden = true; bubble('imani', WD.waitImani); says([WD.lookCloser]); drawLookRings(); }
 
 // ---- looking closer (steps 7 and 8) ---------------------------------------------------------------------------------------------------------------
 function lookAt(k, fromCard = false) {
@@ -393,7 +396,7 @@ async function knowHold() { S.knowShown = true; S.phase = 'know'; setStep('know'
 
 // ---- the decision (steps 9 to 11) ---------------------------------------------------------------------------------------------------------------------
 function decideNow(extra = []) { S.phase = 'decide'; S.decision = null; S.pinned = null; drawTray(); drawLookRings();
-  const w = [...extra]; if (!S.meaningsSaid) { S.meaningsSaid = true; w.push(WD.meanings); } if (w.length) says(w); S.line = w; drawDesk(); setStep(S.nextDay ? 'next-morning' : 'decide'); }
+  const w = [...extra]; if (!S.meaningsSaid) { S.meaningsSaid = true; w.push(...WD.meaningLines); } if (w.length) says(w); S.line = w; drawDesk(); setStep(S.nextDay ? 'next-morning' : 'decide'); }
 async function choose(d) {
   if (!canDecide(d) || S.decision === d) return; sfx('thunk'); const first = !S.decision; S.decision = d;
   if (S.phase === 'pin') { drawDesk(); if (S.pinned) answer(); return; }
@@ -484,7 +487,7 @@ async function launch() { S.phase = 'launch'; setStep('go'); S.noPress = true; u
   // the last count: to 10 at speed, then the last ten figures each one real second, very large on the wall
   S.running = true; setStep('last-count'); setClock(S.n, ''); updateNext();
   if (S.n > 10) await countTo(10, 4, true);
-  clockEl.classList.add('big'); amb('murmur', 0.0001, 0.6);
+  clockEl.classList.add('big'); amb('murmur', 0.0001, 0.6); says([WD.tenSeconds]);
   for (let n = 10; n >= 1; n--) { setClock(n); clockEl.querySelector('.time').textContent = String(n); sfx('beep'); if (n === 6) { sfx('hiss'); padSteam(30, 1); } if (n === 3) { sfx('rumble'); amb('engine', 0.08, 1); } await ptw(1, (q) => { if (n <= 6) padSteam(2, 0.6 + (6 - n) * 0.1); if (n <= 3) setFlame(0.3 + (3 - n + q) * 0.22); }, true); }
   setClock(WD.clock.lift); clockEl.classList.add('lift'); S.running = false; for (const g of goMarks.splice(0)) g.remove();
   await liftOff(); }
@@ -496,19 +499,21 @@ async function liftOff() { S.noPress = true; setStep('liftoff'); updateNext(); S
   amb('engine', 0.22, 1); amb('hum', 0.05, 1); setFlame(1);
   // first, from the room: the plume fills the lower window, its light floods every face, Kestrel rises past the window frame and the room stands
   says([WD.lift[0]]); TURN_TO.gus = 0; TURN_TO.priya = 0; VIEW.shake = 1;
+  // (proud test, round 1, item L1a) the crew screen and the wind panel step aside for these four seconds, the whole window shows, and Imani looks up at it
+  layer.classList.add('lifting'); liftRoom(true); { const kp = new THREE.Vector3(); K.root.getWorldPosition(kp); imani.look([kp.x, kp.y + 10, kp.z]); }
   let stood = false;
   await viewTw(0, 4, (q) => { rise(q * q * 40); padSteam(3, 1.2); if (q > 0.3 && !stood) { stood = true; call(gus, 'cheer'); call(priya, 'cheer'); call(wen, 'cheer'); sfx('ring'); } }, true);
   // second, from the launch lawn among the crowd
-  setView('lawn'); B.setWind(1); if (B.gulls) call(B.gulls, 'lift', 6); sfx('whoosh'); says([WD.lift[1]]); VIEW.shake = 0.6;
-  await viewTw(1, 4, (q) => { rise(40 + q * 60); padSteam(2, 1.4); trail(q * 0.4); }, true);
+  layer.classList.remove('lifting'); setView('lawn'); B.setWind(1); if (B.gulls) call(B.gulls, 'lift', 6); sfx('whoosh'); says([WD.lift[1]]); VIEW.shake = 0.6;
+  await viewTw(1, 4, (q) => { const h = 2 + q * 8; rise(h); padSteam(2, 1.4); trail(Math.max(0, h - 2) / 260); }, true);
   // third, from the beach, wide: the trail curves up and away over the sea, and the tracking dish follows it
   setView('beach'); says([WD.lift[2]]); VIEW.shake = 0;
-  await viewTw(2, 4, (q) => { rise(100 + q * 160); trail(0.4 + q * 0.6); if (B.dishHead) B.dishHead.rotation.x = -q * 0.6; }, true);
+  await viewTw(2, 4, (q) => { const t = Math.min(1, 0.45 + q * 1.1); trail(t); const p = trailPoint(t), p2 = trailPoint(Math.min(1, t + 0.01)); K.root.position.copy(p); K.root.lookAt(p2); K.root.rotateX(Math.PI / 2); if (B.dishHead) B.dishHead.rotation.x = -q * 0.6; }, true);
   // back in the room: the pad is empty, blackened and steaming
   setFlame(0); K.root.visible = false; scorch(true); setView('room'); amb('engine', 0.0001, 1.5); amb('hum', 0.0001, 1.5); sfx('ring');
   TURN_TO.gus = 1; TURN_TO.priya = 0.6; call(gus, 'cheer'); call(imani, 'nod'); CREW.lean = 1; CREW.grin = 1; padSteam(12, 1); S.noPress = false;
   S.phase = 'held'; setStep('in-space'); updateNext(); bubble('crew', WD.inSpace);
-  await H(WD.lift[2]); bubbleOff(); await result(); }
+  await H(WD.zaraCalls); bubbleOff(); await result(); }
 
 // ---- the result, evidence first (step 16) -------------------------------------------------------------------------------------------------------------
 function resultSentence(run) { const ng = run.findIndex((d) => d.choice === 'nogo'), st = run.find((d) => d.stopped), last = run[run.length - 1];
@@ -585,7 +590,7 @@ async function main() {
   if (at === 'liftoff' || at in LIFT_AT) { S.run = pre; S.ri = 2; S.waits = 2; S.hour = 6.33; setTod('06:22'); drawPanel(); panel.classList.remove('warning'); beacon.on && beacon.on(false); tickSign.hidden = true; S.pinPageDone = true; decideNow(); await choose('go'); pinIt('balloon'); keep(); return; }
   if (at === 'in-space' || at === 'result') { S.run = [...pre, { ...(ready.decisions || [])[2], stopped: false }]; S.waits = 2; S.ri = 2; S.hour = 6.4; B.setTime(6.4); setTod('06:24'); drawPanel(); panel.classList.remove('warning'); beacon.on && beacon.on(false); tickSign.hidden = true;
     S.phase = 'held'; drawDesk(); bubbleOff(); K.root.visible = false; scorch(true); trail(1); setClock(WD.clock.lift); clockEl.classList.add('big', 'lift'); S.launched = { day: 3, time: '06:24' }; CREW.lean = 1; CREW.grin = 1;
-    if (at === 'in-space') { setStep('in-space'); bubble('crew', WD.inSpace); await H(WD.lift[2]); bubbleOff(); }
+    if (at === 'in-space') { setStep('in-space'); bubble('crew', WD.inSpace); await H(WD.zaraCalls); bubbleOff(); }
     await result(); return; }
   if (at === 'end') { S.run = [...pre, { ...(ready.decisions || [])[2], stopped: false }]; S.runs.push(S.run); drawRows(); K.root.visible = false; scorch(true); trail(1); S.launched = { day: 3, time: '06:24' }; end(); }
 }

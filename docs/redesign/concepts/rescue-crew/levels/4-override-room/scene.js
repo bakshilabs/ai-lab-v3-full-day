@@ -29,9 +29,10 @@ export function makeScene() {
   put(V.tally, [-1.45, F, -0.5, 0.75]); V.tally.lamps(3); V.tally.dialTo(eye);
   put(P.ife, [1.56, F, -0.6, -0.85]).pose('sit'); P.ife.look(eye);
   put(V.maple, [1.05, F, 0.25, -2.3]); V.maple.lie(false);
+  // (PROUD-PLAN item 27: a little to the left, so that all four figures are clear of Ife and of the slip)
   // the wall clock moves from the far left corner, where the slip would lie over it, to the far wall above Captain Ife (QUESTIONS.md)
   const ovClock = S.clocks.find((c) => Math.abs(c.mesh.position.x + 1.62) < 0.02 && c.mesh.position.y > F);
-  if (ovClock) { ovClock.mesh.position.set(1.5, F + 2.3, -1.74); ovClock.mesh.rotation.y = 0; ovClock.mesh.scale.setScalar(0.9); }
+  if (ovClock) { ovClock.mesh.position.set(1.02, F + 2.3, -1.74); ovClock.mesh.rotation.y = 0; ovClock.mesh.scale.setScalar(0.9); }
   S.setTime(14, 30);
   const ROOM = ['ife'];
 

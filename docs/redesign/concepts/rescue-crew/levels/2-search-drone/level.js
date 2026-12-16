@@ -41,6 +41,8 @@ const W = {
   compareBtn: 'Compare the two ways',
   compare: 'The pale blue line is Scout’s order: most sure first. The cream line is where the footprints lead.',
   low1: 'Hold the mouse button down on the ring to bring Scout lower.', low2: 'You can also click Go lower.',
+  // PROUD-PLAN item 24, from WORDS-WRITTEN.md "Proud test, round 1": in the band from the moment Scout is low until the child chooses
+  lowLook: 'You can look at both pictures, the heat picture and the camera picture. Then decide what the sled team should do.',
   goLower: 'Go lower', photo: 'Take a photograph', heatPic: 'Heat picture', camPic: 'Camera picture',
   send: 'Send the sled team here', nobody: 'Nobody needs help here', checked: 'Checked',
   jas: 'We are fine! We saw a grandma and two children walking towards Heron Hut at about 8 o’clock.',
@@ -179,7 +181,10 @@ function place() {
     const r = rings[n]; r.hidden = !on || hideHere || !inView; if (!r.hidden) { r.style.left = `${Math.round(x - 40)}px`; r.style.top = `${Math.round(y - 40)}px`; }
     const lit = !ST.checked.has(n), [sx, sy, sz] = proj(baseOf(n).add(V3(0, 7.2, 0)));
     X.setColumn(n, lit && !(n === ST.at && ST.lowK > 0.15));   // the column of the mark under Scout fades as Scout comes down, so that it never hides the thing
-    signs[n].hidden = !on || hideHere || !lit || sz >= 1 || sx < 40 || sx > w - 40 || sy < 70 || sy > h - 60; if (!signs[n].hidden) { signs[n].style.left = `${Math.round(sx)}px`; signs[n].style.top = `${Math.round(sy)}px`; }
+    signs[n].hidden = !on || hideHere || !lit || sz >= 1 || sx < 0 || sx > w || sy < 0 || sy > h - 60; if (!signs[n].hidden) { const g = signs[n], gw = g.offsetWidth, gh = g.offsetHeight;
+      // each label stays whole, 12 pixels inside the picture, clear of the map button at the top left and of Juno's portrait (PROUD-PLAN item 23)
+      const gx = clamp(sx, 12 + gw / 2, w - 12 - gw / 2); let gy = Math.max(sy, 12 + gh); if (gx - gw / 2 < 76) gy = Math.max(gy, 76 + gh); if (gx - gw / 2 < 232 && gy > h - 144) gy = h - 144;
+      g.style.left = `${Math.round(gx)}px`; g.style.top = `${Math.round(gy)}px`; }
     arrows[n].hidden = !on || hideHere || inView; if (!arrows[n].hidden) { const v = baseOf(n).applyMatrix4(cam.matrixWorldInverse), ang = Math.atan2(v.x, -v.z); arrowsAt.push([n, ang]); }
     const f = flagBs[n], fon = ST.checked.has(n) && (on || ['result', 'mark', 'inspect'].includes(ST.step)) && !hideHere, [fx, fy, fz] = proj(flagAt(n));
     f.hidden = !fon || fz >= 1 || fx < 20 || fx > w - 20 || fy < 20 || fy > h - 20; if (!f.hidden) { f.style.left = `${Math.round(fx - 30)}px`; f.style.top = `${Math.round(fy - 30)}px`; }
@@ -313,7 +318,7 @@ addEventListener('pointermove', (e) => { if (!ST.holding) return; const v = view
 addEventListener('pointerup', () => { if (ST.holdUsed) setTimeout(() => { ST.holdUsed = false; }, 50); if (!ST.holding) return; ST.holding = null; holdRing.hidden = true; if (!ST.low) { beep(330, 0.06, 'sine', 0.05); } });
 async function goLower() { if (ST.step !== 'over' || ST.low || ST.lowing || ST.busy || !tryOK(lowerB)) return; acted(); ST.lowing = true; lowerB.hidden = true; const k0 = ST.lowK; SOUND.hum();
   await tw(1.5, (k) => { ST.lowK = k0 + (1 - k0) * k; }); ST.lowing = false; becomeLow(); }
-function becomeLow() { if (ST.low) return; ST.low = true; ST.lowK = 1; ST.holding = null; holdRing.hidden = true; ST.step = 'low'; lowerB.hidden = true; SOUND.chirp('toy'); lowUI(true);
+function becomeLow() { if (ST.low) return; ST.low = true; ST.lowK = 1; ST.holding = null; holdRing.hidden = true; ST.step = 'low'; lowerB.hidden = true; SOUND.chirp('toy'); lowUI(true); if (!document.body.dataset.instruct) say([W.lowLook]);
   if (ST.at === 4) showJas(); }
 function lowUI(on) { photoB.hidden = !on; decideW.hidden = !on; if (on) { photoB.classList.toggle('sd-next', !ST.photos[ST.at]); nobodyB.hidden = ST.checked.has(ST.at); } }
 // the run of one tryIt page at the first mark (rescuecrew.search.low): "Show me" dips Scout and lifts it again, never leaving it low
@@ -321,7 +326,7 @@ async function lowPages() {
   const mark = (on) => { for (const e of [rings[ST.at], lowerB]) { if (on) e.dataset.instructTry = ''; else delete e.dataset.instructTry; } rings[ST.at].classList.toggle('sd-next', on); };
   const r = await pages([{ say: [W.low1, W.low2], show: () => mark(true), hide: () => mark(false),
     tryIt: { ready: () => ST.low, showMe: async () => { const ring = rings[ST.at]; let dip = null; await ghost([{ at: ring, ms: 700, after: 0, then: () => { dip = demoDip(); } }, { at: ring, ms: 20, hold: 1500, after: 100 }]); await dip; } } }], PAGEOPTS('rescuecrew.search.low'));
-  mark(false); if (r === 'cancelled') return; say(ST.low ? [] : [W.fly]); setTray([]); }
+  mark(false); if (r === 'cancelled') return; say(ST.low ? [W.lowLook] : [W.fly]); setTray([]); }
 // the drawn pointer holds on the ring: the ring round it fills, Scout dips, and Scout rises again when the pointer lets go
 async function demoDip() { if (ST.low || ST.step !== 'over') return; ST.demo = true; const ring = rings[ST.at]; const r = ring.getBoundingClientRect(), v = view.getBoundingClientRect(); holdRing.style.left = `${r.left - v.left}px`; holdRing.style.top = `${r.top - v.top}px`; holdRing.hidden = false;
   await tw(1.6, (k) => { ST.lowK = 0.6 * k; holdRing.style.setProperty('--k', k.toFixed(3)); }); holdRing.hidden = true; await tw(0.8, (k) => { ST.lowK = 0.6 * (1 - ease(k)); }); ST.lowK = 0; ST.demo = false; }

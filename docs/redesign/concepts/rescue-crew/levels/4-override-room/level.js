@@ -145,7 +145,8 @@ const pos = (e, x, y, w) => { e.style.left = `${Math.round(x)}px`; e.style.top =
 
 // where each thing lies on the table (in table pixels)
 const L = {
-  slip: [320, 6, 480], linkY: 100, linkW: 224, linkX: [352, 588, 824], zoneY: 194, zoneB: 366,
+  // the slip and the links stand 70 table pixels left of the middle, so that Captain Ife's face and the wall clock are clear (PROUD-PLAN items 27, 29)
+  slip: [250, 6, 480], linkY: 100, linkW: 224, linkX: [282, 518, 754], zoneY: 194, zoneB: 366,
   hub: [640, 590], arm: 130, notch: 52, plateR: [232, 192], plateA: 64, plateW: 136,
   give: [934, 494], anyway: [350, 494], qs: [26, 226, 312], tray: [990, 318, 280, 136], earlier: [26, 290, 312],
   roundBig: [600, 176, 340], roundSmall: [858, 302, 168], stamp: [436, 272], fact: [512, 218, 236], mark: [380, 332],
@@ -277,6 +278,8 @@ function openSource(i) { const d = dd(), lk = d.links[i], sc = lk.src;
   const wrap = el('div', 'ov-src-in'); wrap.append(card); if (lk.posts) wrap.append(postsChart()); srcBox.replaceChildren(wrap);
   srcBox.classList.toggle('wide', !!lk.posts); srcBox.hidden = false;
   const w = lk.posts ? 640 : 440, x = clamp(L.linkX[i] - w / 2, 240, 950 - w); pos(srcBox, x, Z, w); srcBox.style.setProperty('--tail', `${Math.round(L.linkX[i] - x)}px`);
+  // its lower edge stays at least 12 table pixels above the "Look first" plate (PROUD-PLAN item 28): it rises as far as the links allow, and if it is still too tall it is drawn a little smaller
+  { const lim = plates[1].offsetTop - 12, h = srcBox.offsetHeight; srcBox.style.transform = ''; if (Z + h > lim) { const top = Math.max(Z - 6, lim - h); srcBox.style.top = `${Math.round(top)}px`; if (top + h > lim) { srcBox.style.transformOrigin = '50% 0'; srcBox.style.transform = `scale(${((lim - top) / h).toFixed(3)})`; } } }
   srcBox.classList.remove('pop'); void srcBox.offsetWidth; srcBox.classList.add('pop');
   if (lk.posts) say([W.posts]);
   if (WEAK[ST.d].includes(i) && !got('override.link')) setTimeout(() => { if (ST.open === i) found(DISCOVERIES, 'override.link', { at: links[i] }); }, 400 / SPEED); }
@@ -387,7 +390,7 @@ function place(e, [cx, cy, size]) { pos(e, cx - size / 2, cy - size / 2); e.styl
 function drawStamp(target, tr) { target.replaceChildren(); const k = tr.answer; const s2 = el('div', `ov-stamp-in ${k}`); s2.innerHTML = PIC[k]; s2.append(el('span', '', W[k]));
   if (tr.asked != null) { const q = el('i', 'ov-stamp-q'); q.innerHTML = PIC.look; s2.append(q); } target.append(s2); }
 function showMark(tr) { const i = tr.d; ST.step = 'mark'; const m = tr.mark;
-  markRow.replaceChildren(el('span', '', W.fitted), el('i', `mark ${m === 'tick' ? 'g' : 'p'}`, m === 'tick' ? '✓' : '✕')); pos(markRow, L.mark[0], Z + 120); markRow.hidden = false;
+  markRow.replaceChildren(el('span', '', W.fitted), el('i', `mark ${m === 'tick' ? 'g' : 'p'}`, m === 'tick' ? '✓' : '✕')); markRow.hidden = false; pos(markRow, L.mark[0], plates[1].offsetTop - 12 - markRow.offsetHeight); /* 12 table pixels above the "Look first" plate (PROUD-PLAN item 28) */
   if (m === 'tick') { chime(); if (P.ife.nod) P.ife.nod(); if (P.ife.smile) P.ife.smile(3); } else SOUND.knock();
   links.forEach((b, k) => b.classList.toggle('another', m === 'cross' && !tr.opened.has(k)));
   // the band never grows (PROUD-PLAN item 2): w5 alone when something is ringed, else the result sentence alone

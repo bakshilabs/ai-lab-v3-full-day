@@ -11,7 +11,7 @@ import { DISCOVERIES } from '../../base/discoveries.js';
 import * as REC from '../../base/record.js';
 import { THREE, view, QS, SPEED, tw, ease, sfx as sfx0, PLUGS, USUAL, AT, R, ENG, newBurn, hum, readings, tickers, go, gaugeNames, layer, scr, track, untrack, el,
   AT_GAUGE, AT_HEAT, AT_JUNCTION, AT_GUS_HEAD, AT_GUS_BODY, AT_TICK, AT_IMANI, AT_ENGINE, AT_CLOCK, stepForward, gusOut, gusSwap, setDamage, cutPuff,
-  makeLever, leverFoot, gus, tick, beaconL, warn, gullsLift, gullsShuffle } from './scene.js';
+  makeLever, leverFoot, gus, tick, beaconL, warn, gullsLift, gullsShuffle, heatCanvas } from './scene.js';
 
 // ---- the words (BRIEF.md and WORDS-WRITTEN.md) ------------------------------------------------------------------------------------------------
 const WD = {
@@ -171,6 +171,8 @@ let cardEl = null;
 function card(text, where, o = {}) { unpin(cardEl); const e = el('div', `ef-card${o.cls ? ` ${o.cls}` : ''}`); e.dataset.ef = o.id || 'card'; if (o.node) e.append(o.node); else e.textContent = text;
   cardEl = pinEl(e, where, { below: true, dy: o.dy ?? 16, maxR: leverLeft }); return e; }
 const cardOff = () => { unpin(cardEl); cardEl = null; };
+// (proud test, round 1, item E5) the panel of six plugs closes when the child clicks anything other than the panel or the junction box
+document.addEventListener('pointerdown', (e) => { if (cardEl && cardEl.dataset && cardEl.dataset.ef === 'card-plugs' && e.target.closest && !e.target.closest('.ef-plugs, [data-ef="ring-junction"]')) cardOff(); }, true);
 // places under things, for the cards
 const under = (obj, y) => () => { const v = new THREE.Vector3(0, y, 0.03); obj.updateMatrixWorld(true); return obj.localToWorld(v); };
 const mid = (f1, f2) => () => { const a = scr(f1()), b = scr(f2()); return a && b ? [(a[0] + b[0]) / 2, Math.max(a[1], b[1])] : null; };
@@ -227,7 +229,10 @@ function lookPhase(fir, o) {
     function lookPair(p) { const [a, b] = PAIRS[p]; stepForward([a, b]); sfx('clunk'); const r = rounded(readings());
       let text; if (isA) text = p === 'heat' ? WD.heatPair(r) : WD.agreePair(r[a]); else text = p === 'heat' ? WD.agreePair(r.heat1) : WD.pairOut(WD.names[a], WD.names[b], [r[a], r[b]]);
       card(text, UNDER_PAIR[p], { id: `card-${p}`, dy: 14 }); add(p); if (atWarning) found(DISCOVERIES, 'engine.inspect'); }
-    function lookHeat() { stepForward([]); sfx('note'); card(isA ? WD.heatPicA : WD.heatPicB, UNDER_HEAT, { id: 'card-heatpic' }); add('heatpic'); }
+    // (proud test, round 1, item E4) the heat picture opens large, 300 pixels across, with its sentence under it
+    function lookHeat() { stepForward([]); sfx('note'); const box = el('div', 'ef-heatbig'); const c = document.createElement('canvas'); c.width = 256; c.height = 192;
+      try { c.getContext('2d').drawImage(heatCanvas(), 0, 0); } catch (e) { /* the picture is not copied */ } const p = el('p'); p.textContent = isA ? WD.heatPicA : WD.heatPicB; box.append(c, p);
+      card('', UNDER_HEAT, { id: 'card-heatpic', node: box, cls: 'heatbig' }); add('heatpic'); }
     function openPlugs() { stepForward([]); sfx('clunk'); const g = el('div', 'ef-plugs');
       PLUGS.forEach((k, i) => { const b = el('button', 'ef-plug'); b.type = 'button'; b.dataset.ef = `plug-${i + 1}`; const n = el('b'); n.textContent = String(i + 1); const s = el('small'); s.textContent = WD.names[k]; b.append(n, s); b.addEventListener('click', (e) => { e.stopPropagation(); tapPlug(i, b); }); g.append(b); });
       card('', UNDER_JUNCTION, { cls: 'plugs', id: 'card-plugs', node: g, dy: 12 }); }
@@ -393,12 +398,13 @@ async function resultB() {
   if (!F.first) F.first = recordValue().last;
   writeRecord();
 }
-// step 15: two buttons, "Fire both tests again" in the action place and "Finish" at the right of the band
+// step 15: two buttons in the band, "Fire both tests again" at its left and "Finish" at its right
 function step15() {
   return new Promise((resolve) => {
     setStep('again'); says([WD.twoWarnings]);
-    const box = el('div', 'ef-actions'); box.dataset.ef = 'actions'; const ag = btn(WD.again, 'sun', () => { box.remove(); setTray([]); resolve('again'); }); ag.type = 'button'; ag.dataset.ef = 'again'; box.append(ag); layer.append(box); placeActions(box);
-    const fin = btn(WD.finish, 'sun next', () => { box.remove(); resolve('finish'); }); fin.type = 'button'; fin.dataset.ef = 'finish'; setTray([fin]);
+    // (proud test, round 1, item E6: "Fire both tests again" stands small and still at the left of the band's buttons, not over the picture)
+    const ag = btn(WD.again, 'sun ef-again-small', () => { setTray([]); resolve('again'); }); ag.type = 'button'; ag.dataset.ef = 'again';
+    const fin = btn(WD.finish, 'sun next', () => { resolve('finish'); }); fin.type = 'button'; fin.dataset.ef = 'finish'; setTray([ag, fin]);
   });
 }
 // step 16: the flame badge for the Evidence Wall

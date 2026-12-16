@@ -165,13 +165,17 @@ function place() {
   const judging = ST.step === 'judge' && !ST.done, f = frontSl(), turning = ST.busy && ST.turning;
   const W0 = view.clientWidth, H0 = view.clientHeight;
   // the card on the rim of the table (step 1)
-  if (ST.step === 'open') { const [x, y] = toView(Wd.anchors.rim()); cardPlate.style.left = `${Math.min(W0 - 250, x + 40)}px`; cardPlate.style.top = `${Math.max(20, y - 150)}px`; }
+  // PROUD-PLAN item 5 (repair after the nearer camera): the picture ends at the top of Florence's band, and nothing may be cut by it
+  const band = document.querySelector('.band'), vr0 = view.getBoundingClientRect(), PB = band ? Math.min(H0, band.getBoundingClientRect().top - vr0.top) : H0;
+  if (ST.step === 'open') { const [x, y] = toView(Wd.anchors.rim()); cardPlate.style.left = `${Math.min(W0 - 250, x + 40)}px`; cardPlate.style.top = `${Math.max(20, Math.min(PB - cardPlate.offsetHeight - 12, y - 150))}px`; }
   // the front ticket on its clip, at the right of the idea in front, never over the model, the rail or the lever
   for (const idea of IDEAS) { const t = tickets[idea.id], show = (judging || ST.step === 'judge') && f && f.id === idea.id && !turning && ST.step !== 'end'; t.hidden = !show; }
   if (f && !tickets[f.id].hidden) { const t = tickets[f.id], mb = pxBox(Wd.modelBox(f)), rb = Wd.railBox(); const tw0 = t.offsetWidth, th = t.offsetHeight;
     // handover pass: the ticket starts right of the trapdoor lever's ring, which it covered before
     const trapX = toView(Wd.anchors.trap())[0] + 44;
-    let x = Math.max(mb[2] + 18, trapX); x = Math.min(x, rb.x - tw0 - 14); let y = Math.round((mb[1] + mb[3]) / 2 - th / 2) - 30; y = Math.max(138, Math.min(H0 - th - 8, y));
+    let x = Math.max(mb[2] + 18, trapX); x = Math.min(x, rb.x - tw0 - 14); let y = Math.round((mb[1] + mb[3]) / 2 - th / 2) - 30; y = Math.max(138, Math.min(PB - th - 8, y));
+    // PROUD-PLAN item 5 (repair): when the rail pushes the ticket back over the trapdoor lever's ring, the ticket stands above that ring instead
+    if (x < trapX) { const trapY = toView(Wd.anchors.trap())[1]; y = Math.max(138, Math.min(y, trapY - 44 - th)); }
     t.style.left = `${x}px`; t.style.top = `${y}px`; }
   // the rings of the parts of the idea in front; two rings never lie over one another (each is pushed half the overlap away from the other)
   const rp = [];
@@ -182,15 +186,23 @@ function place() {
     if (!xy) { const a = Wd.partAnchor(f, id); if (!a) continue; xy = toView(a); if (!Wd.acting() && !ST.busy) restRing[id] = { f: f.id, xy }; }
     // handover pass: the radius is the ring's real half-width with its border (68 pixels across), not 30, so pushed rings no longer touch
     const [x, y] = xy; rp.push({ b, x, y, r: (b.offsetWidth || 68) / 2, id }); }
-  if (f && judging && !turning) { const [x, y] = toView(Wd.standAnchor(f)); rp.push({ b: standRing, x, y: y + 6, r: (standRing.offsetWidth || 74) / 2, fixed: true }); vis(standRing, true); } else vis(standRing, false);
-  for (let pass = 0; pass < 8; pass++) for (let i = 0; i < rp.length; i++) for (let j = i + 1; j < rp.length; j++) { const a = rp[i], c = rp[j], dx = c.x - a.x, dy = c.y - a.y, dd = Math.hypot(dx, dy) || 1, gap = a.r + c.r + 6;
-    if (dd < gap) { const push = (gap - dd) / (a.fixed || c.fixed ? 1 : 2), ux = dx / dd, uy = dy / dd; if (!a.fixed) { a.x -= ux * push; a.y -= uy * push; } if (!c.fixed) { c.x += ux * push; c.y += uy * push; } } }
+  // PROUD-PLAN item 5 (repair): the stand's ring is kept wholly above Florence's band
+  if (f && judging && !turning) { const [x, y] = toView(Wd.standAnchor(f)), sr = (standRing.offsetWidth || 74) / 2; rp.push({ b: standRing, x, y: Math.min(y + 6, PB - sr - 6), r: sr, fixed: true }); vis(standRing, true); } else vis(standRing, false);
+  // PROUD-PLAN item 5 (repair): with the nearer camera the parts lie closer together; two rings are pushed apart until their squares do not meet,
+  // along the line in which they are furthest apart already, so that each ring stays as near its part as it can
+  for (let pass = 0; pass < 12; pass++) for (let i = 0; i < rp.length; i++) for (let j = i + 1; j < rp.length; j++) { const a = rp[i], c = rp[j], dx = c.x - a.x, dy = c.y - a.y, gap = a.r + c.r + 6;
+    if (Math.abs(dx) < gap && Math.abs(dy) < gap) { const alongX = Math.abs(dx) >= Math.abs(dy), d = alongX ? dx : dy, sg = d >= 0 ? 1 : -1, push = (gap - Math.abs(d)) / (a.fixed || c.fixed ? 1 : 2);
+      if (!a.fixed) { if (alongX) a.x -= sg * push; else a.y -= sg * push; } if (!c.fixed) { if (alongX) c.x += sg * push; else c.y += sg * push; } } }
+  for (const p of rp) if (!p.fixed) p.y = Math.min(p.y, PB - p.r - 6);
   ringPlaces = {}; for (const p of rp) { p.b.style.left = `${p.x}px`; p.b.style.top = `${p.y}px`; if (p.id) ringPlaces[p.id] = [p.x, p.y]; }
   // the picked part's name, above its ring
   if (ST.picked && (ST.picked.kind === 'idea' || ringPlaces[ST.picked.id])) { nameLab.hidden = false; const [x, y] = ST.picked.kind === 'idea' ? [parseFloat(standRing.style.left), parseFloat(standRing.style.top)] : ringPlaces[ST.picked.id];
     // handover pass: the name stands just under the front stand's ring, where nothing can be pressed (above the ring it lay over the other rings and plates)
     const sy = parseFloat(standRing.style.top) || y; const ny = Math.min(H0 - nameLab.offsetHeight - 4, sy + 26);
-    nameLab.style.left = `${Math.max(8, Math.min(W0 - nameLab.offsetWidth - 8, x - nameLab.offsetWidth / 2))}px`; nameLab.style.top = `${ny}px`; } else nameLab.hidden = true;
+    // PROUD-PLAN item 5 (repair): when there is no room under the stand's ring above the band, the name stands to the left of that ring
+    if (sy + 26 + nameLab.offsetHeight > PB - 4) { const sx = parseFloat(standRing.style.left) || x, sr = (standRing.offsetWidth || 74) / 2;
+      nameLab.style.left = `${Math.max(8, sx - sr - 10 - nameLab.offsetWidth)}px`; nameLab.style.top = `${Math.round(sy - nameLab.offsetHeight / 2)}px`; }
+    else { nameLab.style.left = `${Math.max(8, Math.min(W0 - nameLab.offsetWidth - 8, x - nameLab.offsetWidth / 2))}px`; nameLab.style.top = `${ny}px`; } } else nameLab.hidden = true;
   // the plates under the other ideas
   for (const sl of slots) { const p = plates[sl.id], on = judging && !turning && sl.shown && sl !== f; vis(p, on); Wd.setPlate(sl, on); if (!on) continue;
     // the yellow plate is drawn in the picture under the model; the button is a clear round place over the model and its plate
@@ -367,17 +379,21 @@ async function toWorkshop() { if (!canGo() || ST.busy || ST.done) return; C.move
   const prev = record.get('storm'); storm.first = prev && prev.first ? prev.first : { rail: [...ST.rail], out: [...ST.out] }; record.put('storm', storm);
   const ideas = new Set(ST.rail.map(sourceOf)).size; flo(W.end(ST.rail.length, ideas, ST.out.length));
   for (const t of Object.values(tickets)) t.hidden = true;
-  // the rail lifts off its board and Juno carries it out; the ideas still on the table drop back into the globe; the drawings fly out through the flap
-  const J = Wd.F.juno; J.pose('hold'); const j0 = J.root.position.clone();
+  // PROUD-PLAN item 5: the ideas still on the table drop back into the globe, and the kept parts stay on their hooks and the thrown-out drawings on
+  // their line until the child presses "Go to the yard map"; only then does Juno carry the rail out and the drawings fly out through the flap
+  const J = Wd.F.juno; const j0 = J.root.position.clone();
   const flyOut = ST.out.map((id) => strTickets[id]);
-  await Promise.all([
-    tw(1.4, (q) => { Wd.RAIL.lift = q * q * (view.clientHeight + 40); J.root.position.x = j0.x + Math.sin(q * Math.PI) * 0.05; }),
-    Wd.swallow(),
-    tw(1.2, (q) => { flyOut.forEach((b, i) => { b.style.transform = `translate(${-q * 260 - i * 20}px, ${-q * 200}px) rotate(${q * 20}deg) scale(${1 - 0.6 * q})`; b.style.opacity = String(1 - q); }); }),
-  ]);
-  flyOut.forEach((b) => { b.hidden = true; }); ST.endGone = true; ST.busy = false;
+  await Wd.swallow();
+  ST.busy = false;
   try { if (FRAMED) window.parent.postMessage({ impossibleInventions: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
-  setTray([el('span', 'ii-push'), btn(NEXT || W.map, 'sun', () => { C.moveOn++; try { if (FRAMED) window.parent.postMessage({ impossibleInventions: 'next', part: PART }, '*'); else location.href = '../../game/index.html'; } catch (e) { /* nothing */ } })]); }
+  let leaving = false;
+  setTray([el('span', 'ii-push'), btn(NEXT || W.map, 'sun', async () => { if (leaving) return; leaving = true; C.moveOn++; J.pose('hold');
+    await Promise.all([
+      tw(1.4, (q) => { Wd.RAIL.lift = q * q * (view.clientHeight + 40); J.root.position.x = j0.x + Math.sin(q * Math.PI) * 0.05; }),
+      tw(1.2, (q) => { flyOut.forEach((b, i) => { b.style.transform = `translate(${-q * 260 - i * 20}px, ${-q * 200}px) rotate(${q * 20}deg) scale(${1 - 0.6 * q})`; b.style.opacity = String(1 - q); }); }),
+    ]);
+    flyOut.forEach((b) => { b.hidden = true; }); ST.endGone = true;
+    try { if (FRAMED) window.parent.postMessage({ impossibleInventions: 'next', part: PART }, '*'); else location.href = '../../game/index.html'; } catch (e) { /* nothing */ } })]); }
 
 // ---- starting the level, or opening it at one step (?at=) ---------------------------------------------------------------------------------------
 async function begin() {

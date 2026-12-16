@@ -110,7 +110,9 @@ export function makeScene() {
     E: { eye: [13.4, 2.6, 17.4], at: [8.6, 0.6, 12.8], centre: [9, 13], set(state) { const y = V.groundAt(9, 12.9);
       if (state === 'before') { tree.position.set(8.8, y, 12.9); tree.rotation.y = 0.15; tree.visible = true; }
       else { logs.position.set(8.4, y, 15.1); logs.rotation.y = 0.1; logs.visible = true; at(V.plough, 11.8, 12.9, -1.57); at(P.bo, 10.0, 14.6, faceTo(10.0, 14.6, 13.4, 17.4)).pose('stand'); P.bo.wave(6); } } },
-    F: { eye: [15.4, 3.2, 41.6], at: [21.6, 1.8, 34.0], centre: [21, 35], set(state) { at(P.wyn, 18.6, 37.2, faceTo(18.6, 37.2, 15.4, 41.6)).pose(state === 'before' ? 'arms' : 'stand'); if (state !== 'before') { P.wyn.wave(6); P.wyn.smile(6); at(V.truck, 15.6, 33.8, 1.2); } } },
+    // Orchard Farm (PROUD-PLAN item 21): the old camera looked at empty ground west of the farm; this one stands between the orchard trees and the
+    // farmhouse and looks at the long barn under its snow, with Farmer Wyn in front of it and the sheep under the yard shelter at the left
+    F: { eye: [32.4, 3.2, 37.2], at: [27.5, 1.5, 29.0], centre: [28, 31], set(state) { at(P.wyn, 28.8, 32.2, faceTo(28.8, 32.2, 32.4, 37.2)).pose(state === 'before' ? 'arms' : 'stand'); if (state !== 'before') { P.wyn.wave(6); P.wyn.smile(6); at(V.truck, 24.6, 31.4, 1.2); } } },
   };
   const capCam = new THREE.PerspectiveCamera(40, 1, 0.2, 300), cnv = document.createElement('canvas'); cnv.width = cnv.height = 300; const cx = cnv.getContext('2d');
   const hidden = () => { for (const n of ['finch', 'dot', 'albert', 'lin', 'mo', 'ade', 'kaur', 'wyn']) P[n].root.visible = false; kids.forEach((p) => { p.root.visible = false; }); V.bus.root.visible = false; tree.visible = false; logs.visible = false; };
