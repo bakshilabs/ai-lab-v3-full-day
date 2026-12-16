@@ -31,19 +31,25 @@ const world = buildWorld(s.g, { done: state.done, streets: true });
 { const c = s.sun.shadow.camera, half = 360, k = half / 62, [x, z] = [-170, 30], d = mapLook(null).sun; s.sun.target.position.set(x, 0, z); s.sun.position.set(x + d[0] * k, d[1] * k, z + d[2] * k); Object.assign(c, { left: -half, right: half, top: half * 0.75, bottom: -half * 0.75, far: 200 * k }); c.updateProjectionMatrix(); }
 
 // ---- the signs: all six can be pressed; the first town that is not finished is the next press ----------------------------------------------------
-const SIGN_AT = { eco: [wx(0), 30, wz(-1)], roads: [wx(25), 32, wz(-6)], sky: [wx(3), 32, wz(-21)], robot: [wx(-32), 28, wz(13)], wild: [wx(-2), 26, wz(17)], power: [wx(-25), 30, wz(-9)] };
+// Eco Town's sign stands a little lower and City Streets' a little higher than in the openings, so that the two signs and Power City's do not touch (16 Dec 2026)
+const SIGN_AT = { eco: [wx(0), 24, wz(-1)], roads: [wx(25), 40, wz(-6)], sky: [wx(3), 32, wz(-21)], robot: [wx(-32), 28, wz(13)], wild: [wx(-2), 26, wz(17)], power: [wx(-25), 30, wz(-9)] };
 let going = false;
 const signs = {};
 if (!CH2) for (const id of ORDER) { const t = town(id), isDone = state.done.includes(id), isStarted = state.started.includes(id), isNext = id === state.next;
   const p = plate(s, '', SIGN_AT[id], `town wsign tap${isDone ? ' done' : ''}${isNext ? ' next' : ''}`);
-  p.el.innerHTML = `<b>${t.n}</b><span>${t.name}</span>${isDone ? `<em class="fin">${W.done}</em>` : isStarted ? `<em>${W.started}</em>` : isNext ? `<em>${W.next}</em>` : ''}`;
+  p.el.innerHTML = `<b>${t.n}</b> <span>${t.name}</span> ${isDone ? `<em class="fin">${W.done}</em>` : isStarted ? `<em>${W.started}</em>` : isNext ? `<em>${W.next}</em>` : ''}`;
   p.el.setAttribute('role', 'button'); p.el.onclick = () => go(id); signs[id] = p; }
 // chapter 2: the six towns of chapter 1 are small round yellow ticks that can be pressed (the name shows under the pointer); the six of chapter 2 have the
 // signs above, and the first of them that is not finished is the next press
+// on this screen the six signs of chapter 2 are a little smaller (world-map.css, .wsign.ch2) and stand where none touches another sign or a tick, each over
+// or beside its own town: Rocket Base's above Impossible Inventions', Rescue Crew's just south of its town, the others above theirs (16 Dec 2026). The
+// openings keep SIGN_AT2 of signs2.js, where only one large sign shows
+const SIGN_AT_CH2 = { ...SIGN_AT_ALL, fest: [wx(7), 30, wz(-14.3)], inv: [wx(9.7), 30, wz(-29.5)], surp: [wx(-11.1), 30, wz(8.8)], port: [wx(28.6), 30, wz(12.3)],
+  resc: [wx(10.3), 8, wz(19.9)], rock: [wx(36.3), 30, wz(-37.3)] };
 if (CH2) for (const id of ALL) { const t = town(id), ch1 = ORDER.includes(id), isDone = state.done.includes(id), isStarted = state.started.includes(id), isNext = id === state.next; let p;
   if (ch1) { p = roundSign(s, plate, id, 'tick', false, SIGN_AT_ALL); p.el.classList.add('tap'); delete p.el.dataset.told; p.el.dataset.pressShine = 'no'; }
-  else { p = plate(s, '', SIGN_AT_ALL[id], `town wsign tap${isDone ? ' done' : ''}${isNext ? ' next' : ''}`);
-    p.el.innerHTML = `<b>${t.n}</b><span>${t.name}</span>${isDone ? `<em class="fin">${W.done}</em>` : isStarted ? `<em>${W.started}</em>` : isNext ? `<em>${W.next}</em>` : ''}`; }
+  else { p = plate(s, '', SIGN_AT_CH2[id], `town wsign ch2 tap${isDone ? ' done' : ''}${isNext ? ' next' : ''}`);
+    p.el.innerHTML = `<b>${t.n}</b> <span>${t.name}</span> ${isDone ? `<em class="fin">${W.done}</em>` : isStarted ? `<em>${W.started}</em>` : isNext ? `<em>${W.next}</em>` : ''}`; }
   p.el.setAttribute('role', 'button'); p.el.onclick = () => go(id); signs[id] = p; }
 
 // ---- the ribbon, the movers and the clouds, drawn at once (no cloud sequence here) -----------------------------------------------------------------

@@ -8,6 +8,10 @@
 /* a finished town has a tick as well as the word, so that it is not told by colour alone */
 .plates .plate.wsign.done b { background: var(--ui-good); }
 .plates .plate.wsign em.fin { background: var(--ui-good); } .plate.wsign em.fin::before { content: "\2713\00a0"; }
+/* chapter 2: twelve towns share the map, so the six signs of chapter 2 are a little smaller, so that none touches another (16 Dec 2026) */
+.plates .plate.wsign.ch2 { gap: 7px; padding: 5px 11px 6px 5px; font-size: 16px; }
+.plates .plate.wsign.ch2 b { width: 24px; height: 24px; font-size: 14px; }
+.plates .plate.wsign.ch2 em { font-size: 14px; padding: 3px 7px 4px; }
 
 /* the round house button and the words beside it under the pointer come from ../pressable/ (cornerButton with icon 'home' and says) */
 
