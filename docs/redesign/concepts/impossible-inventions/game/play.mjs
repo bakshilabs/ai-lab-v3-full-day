@@ -110,6 +110,8 @@ async function closing(mode = 'straight') { const sub = 6; let n = 0; const lp =
   const fclick = async (k, wait = 500) => press(await ftarget(k), wait);
   const visible = async (sel) => (await FL().locator(sel).first().isVisible().catch(() => false));
   await sleep(4500); await lp('open');
+  // the lantern answers only once the opening has settled (step 'open', not busy): wait for that, however slowly the page draws
+  for (let k = 0; k < 600 && !(await P.evaluate(() => !!(window.fair && window.fair.state && window.fair.state.step === 'open' && !window.fair.state.busy)).catch(() => false)); k++) await sleep(100);
   const t = Date.now(); await fclick('lantern', 300); await sleep(2600); await lp('ride'); await FL().locator('[data-instruct="hold"]').first().waitFor({ state: 'visible', timeout: 60000 }); log(`  from the lantern to "Next": ${((Date.now() - t) / 1000).toFixed(1)}s`); await lp('after-ride');
   for (let k = 0; k < 4 && await visible('[data-instruct="hold"]'); k++) { await FL().locator('[data-instruct="hold"]').first().click({ force: true }); await sleep(1200); await lp(`held-${k}`); }
   await sleep(1200); await lp('debrief');

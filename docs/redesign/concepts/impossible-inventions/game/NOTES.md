@@ -20,7 +20,26 @@ The whole game was played straight through at 1280x720 three times, from a new g
 
 The pictures of `w4` are in `pictures/w4/`, with the contact sheet `pictures/w4/sheet.jpg`. In them every level opens from its banner, each level's own steps play as its own play script expects, the record and the discoveries grow level by level (all fifteen discoveries of levels 1 to 5 were awarded), and every level returns to the yard map with a glide and is counted as played.
 
-## What is still wrong or not checked
+## Repairs in the cloud copy, 16 December 2026
+
+On the MacBook the third whole play, `w5`, stopped with "the level 1-crazy-brief did not open in the game" after the opening had played through with no page errors. The cause was a race between the play script and the yard map. When the map settles, `finishShow()` in `game.js` refuses every press for 600 milliseconds (`guardUntil`), so that a press meant for the last screen of a level cannot land on a banner. The play script's `mapReady()` waited only for `busy` to be false, so on the fast MacBook it pressed Crazy Brief's banner inside those 600 milliseconds. The press was ignored without a sound or a sentence, and the script then waited a minute for a level that had never been asked for. In the cloud the pictures are drawn so slowly that the press always came later, which is why the fault was only seen on the Mac.
+
+What was changed:
+
+1. `game.js`: `window.game` has a new reading, `calm`, which is true once the 600 milliseconds have passed. Nothing a child sees has changed.
+2. `play.mjs`: `mapReady()` now also waits for `calm`, `fromMap()` waits for the map to be ready again just before it presses a banner, and the waits for the map (90 seconds) and for a level's frame (180 seconds) are longer, for slow machines. In the closing, the script waits until The Prize-Giving has settled (step `open` and not busy) before it clicks the lantern, because a click while the level is still busy is ignored; that stopped run `c4` in the cloud.
+3. `../levels/4-crash-test/play.mjs`: the rain wheel's second click, which must land while the rain runs, now waits until the rain test is running and then presses where the first click was, instead of waiting a fixed 1.6 seconds and moving the mouse again. In the cloud the second click came after the rain test had ended, the level's own check reported "the wheel shut WITHOUT the sentence about the rain", and the joined play stopped (run `c2`).
+4. `../levels/0-opening/level.js`: the opening's five tickets of Popper's ideas for nobody lay over one another (the 10 findings on the Mac, 11 in the cloud). A new function `unlapTickets()` moves apart tickets that would overlap, after they are placed over their models in each picture: the higher one rises by the overlap and a small gap, or the lower one drops if the higher one would leave the top of the picture. No words and no positions of the models were changed. The ticket of the Fish Hat now sits a little higher, and partly covers the little cloud of the Cloud Leash; the design agent should look at this (`pictures/c4/L0/23-only-rattles.jpg`).
+
+What was played here, at 1280x720: `c1` (Crazy Brief alone, passed), `c2` (stopped in Crash Test, see item 3), `c3` (levels 4 to 6, passed), `c4` (the whole game from a new game; levels 0 to 5 passed with no page errors and it stopped at the lantern, see item 2) and `c5` (The Prize-Giving from the record `c4` left, passed, ending on the world map with Impossible Inventions finished). Together `c4` and `c5` are one whole play with no page errors and no problems of the joined game. Their pictures are joined in one contact sheet, `pictures/c4-c5-sheet.jpg`. Then, from the record after the closing, `--careless` (`c6-careless`), `--questions` (`c6-questions`) and `--closings` (`c6-closings`) each passed with no page errors and no problems, and `--back` (`c6-back`: Crazy Brief and Frankenstein Builder played again from their banners, with "Skip the instructions" offered, and every banner still open afterwards) passed with no page errors and no problems. The routes that come after the levels need `--from 7` for `--careless` and `--back`, or the script plays the whole game again first.
+
+## Still wrong after the cloud repairs (16 December 2026)
+
+1. The levels' own checks still report things that are not faults of the joined game. Idea Storm (12): the yellow rings of neighbouring parts touch one another and the name labels, a name label lies over the rings when a part is picked, and Juno's and Nan Dot's bubbles lie over rings. Crash Test (6): the slow-motion card "The cardboard roof went soft in the rain." touches Nan Dot's bubble, and five timings were longer than the level allows, which in the cloud comes from the slow drawing and is not a fault. Inventor Showdown (5): the evidence cards lie over a ribbon, and two ride timings were long, again from the slow drawing.
+2. On the yard map Florence's words sit in a white box with a dark outline, as in the kit's own look; the levels use the plain band of `../../level-kit/press.css`, which the joined game's `index.html` does not load. Whether the map should match the levels is for the design agent.
+3. `--size 1366x768` has not been played in the cloud.
+
+## What was still wrong or not checked after the join on the MacBook
 
 1. The third whole play, `w5`, has not been run, so the two repairs after `w4` are not yet seen working.
 2. The yard map has not been checked again after the last banner move (`shot.mjs --run=m5` was refused).
