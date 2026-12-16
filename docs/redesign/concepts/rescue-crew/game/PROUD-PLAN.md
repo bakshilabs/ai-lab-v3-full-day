@@ -207,3 +207,197 @@ Done when: the level's overlap check finds nothing on the MacBook and in the clo
 2. **A cross beside "Your answer fitted the evidence"** (`L4/14-bridge-mark.jpg`). The sentence says one thing and the cross says the opposite, about the child and not about the valley. The same question is open for Weather Watch in Robot Farm. I recommend that the mark sentence in Override Room be about the valley ("The medicine box arrived in time", for the writer to word), as it is in the other four levels.
 3. **Music.** The direction itself says summer pieces do not suit snow. I could not hear them. I recommend the owner listens to the opening and to Crisis Command before release and chooses quieter pieces if they jar.
 4. **The world map at the end** (`040-world-world-map.jpg`): the signs of Impossible Inventions, Operation Surprise and Smart Port lie under the signs of Rocket Base and Rescue Crew. This is the shared world module, not this game, and it is the same for every game from 7 to 12. I recommend one repair there by the main session, not by a Rescue Crew builder.
+
+# Round 2
+
+Written on 16 December 2026 by a second design agent who did not design or build the game, did not write the plan above and was given no one else's opinion of it. I judged from the contact sheet of the whole play after round 1 (`pictures/w-round1b/contact-round1.jpg`), from about fifty-five pictures at full size (every picture the builder names as "after" in `NOTES.md`, and at least four from every level), from the builder's notes and its seven points in `QUESTIONS.md`, and from the code where an item needed exact names. Unless another folder is named, a picture named `L0/…` to `L4/…` is in `pictures/w-round1/`, and a picture named `L5/…` or with a number in front (`006-L6-arrive.jpg`) is in `pictures/w-round1b/`. Positions are in pixels at 1280 by 720, where the picture above Florence's band is 530 pixels high.
+
+The pictures were made in the cloud on a machine without a graphics card. I could not judge the glow of windows and lamps, soft shadows, how smooth any movement is, the sounds and the music, whether everything answers the pointer like a toy, or anything at 1366 by 768 except the valley map (`pictures/p18-d/sheet.jpg`). `L0/06-ride-2.jpg` is one flat dark blue; I take that to be the machine and not the game. Somebody who plays the game on a real computer must judge those things.
+
+The rules at the top of this plan ("How builders must use this plan") hold for round 2 without change. Where an item below gives a different value from the plan above for the same thing, the value below is the one to build. This is the last round.
+
+## Round 2, part 1. What round 1 did, item by item
+
+| Item | Done? | Picture and what it shows |
+|---|---|---|
+| 1 Tally's face | Done | `L0/12-tally-1.jpg`, `L4/03-bridge.jpg`: marks on an arc, no figures, hand from the boss. Upright in `L3/21-mark1b.jpg` it can still be taken for a clock at noon; item 9 below adds one thing. |
+| 2 The band never grows | Done | `L1/22-mark.jpg`, `L3/13-mark1.jpg`, `L4/14-bridge-mark.jpg`, `L5/55-marks.jpg`: three lines, one row of buttons, the picture 530 high. |
+| 3 No boxes round telling words | Done | `L0/27-result-2.jpg`, `L5/54-result.jpg`, `L3/13-mark1.jpg`. |
+| 4 The telescope shows the road under snow | Not yet | `L0/22-photo-bridge.jpg`, `L0/29-pair-bridge.jpg`: a smooth white hump seen from high above, a flag pole, Mrs Pell at her hut. Nothing says "road", so nothing says "blocked". Item 2 below. |
+| 5 The plough in the ride | Not done | `L0/07-ride-3.jpg`: a plain red box behind large flat slabs of snow. Item 8 below. |
+| 6 The table is the picture | Done, and it is the best change of the round | `L3/09-ready.jpg`: the model fills the lower half and five faces are large and whole. |
+| 7 The five pieces can be told apart | Done | `L3/06-place-start.jpg`, `L3/09-ready.jpg`: blade, bars, cross, sled and rotors can be seen, with names. The 74-pixel tiles are accepted. |
+| 8 Nothing lies on anything in the result | Half done | `L3/13-mark1.jpg`: the cards no longer cover the mark, but the facts and the mark now lie across Bo's and Kofi's faces. Item 3 below. |
+| 9 "Still waiting" only when somebody waits | Done | `L3/09-ready.jpg` (absent), `L3/13-mark1.jpg` (present). |
+| 10 Crisis Command's night | Mostly done | `L5/54-result.jpg`, `L5/55-marks.jpg`: rings on stalks, none touching. The count line runs through the white "16:30" over the station, and in these pictures the windows under the rings are too dim to tell lit from dim (this may be the machine). Item 6 below. |
+| 11 A clock over "Let a quarter of an hour pass" | Done | `L5/05-station.jpg`, `L5/16-quarter.jpg`, `pictures/p11-c/`. |
+| 12 The flag on a room with a slip | Done | `L5/05-station.jpg`. |
+| 13 Florence's marking can be read | Done | `014-L6-q2-answered.jpg`, `016-L6-q3-answered.jpg`. |
+| 14 The last pictures are close to faces | Not yet | `019-L6-end-hold-9.jpg`: raised lanterns as large as doors fill the front of the picture and the rocket light cannot be found. `020-L6-end.jpg`: four very large faces cut off at the chin along the bottom edge, the people the child helped small in the middle, the beam a solid blue pipe. Item 1 below. |
+| 15 Captain Ife faces the child in the arrival | Done, and a picture to be proud of | `006-L6-arrive.jpg`. |
+| 16 The beacon's beam | Not done | `020-L6-end.jpg`, `pictures/p15-c/02-6-at=end.jpg`. Item 1 below. |
+| 17 Need cards' pictures in question 2 | Not done | `014-L6-q2-answered.jpg`: the three windows are still a blue bar with a brown line. Item 12 below. |
+| 18 The valley map's names | Done | `pictures/p18-c/`, `pictures/p18-d/sheet.jpg`, `022-game-map-at-night.jpg`: no name touches another. By day the white names are faint on white snow (`pictures/p18-c/03-game-map=2.jpg`). Item 10 below. |
+| 19 Each glide shows its mark | Not shown | `003-game-glide-5.jpg`: a blank yellow board, three cottages and bare snow; no road lamp and no snowman. Item 10 below. |
+| 20 Triage Desk's result in one column | Done | `pictures/p20-b/01-1-at=mark.jpg`: nothing cut, nothing overlapping. |
+| 21 No round picture empty | Done | `L1/22-mark.jpg`, `L1/29-result-2.jpg`. |
+| 22 The morning through the glass | Not done | `L1/19-test-1.jpg`, `L1/20-paused.jpg`: Maple's head fills the middle of the glass and the wall clock is cut in half by the top of the picture. Item 5 below. |
+| 23 Search Drone's labels | Done | `L2/07-fly.jpg`. In `L2/16-over-3.jpg` label 3 touches the two top buttons and the "2" of label 2 is under "Go lower". Item 11 below. |
+| 24 The band while Scout is low | Done | `L2/13-low-4.jpg`, `L2/18-heat-3.jpg`. |
+| 25 The heat picture | Not done | `L2/18-heat-3.jpg`: one flat orange rectangle. Item 7 below. |
+| 26 Scout is white and seen | Not done | `L2/07-fly.jpg`: Scout is grey. Left out of round 2; a child will not miss it. |
+| 27 The Override Room's clock | Done | `L4/03-bridge.jpg`: "14:30" whole. |
+| 28 The source card and the mark sentence | Done except the third decision | `L4/17-bridge-source.jpg` is clear; in `L4/44-brook-mark.jpg` the sentence touches the stamp's glass and the card. Item 4 below. |
+| 29 Captain Ife's face whole | Done | `L4/03-bridge.jpg`. |
+
+## Round 2, part 2. The four questions, answered afresh
+
+1. **Is it long enough? Yes.** Nothing was taken away. Every mini-game still has its second try (`L1/29-result-2.jpg`, `L3/21-mark1b.jpg`, `L4/47-summary.jpg`, `L5/55-marks.jpg`).
+2. **Does it need more activities or scenes? No.** The seven parts still differ in what the hand does. No new scene is needed; two existing pictures must be composed again (the look through the telescope and the good night).
+3. **Would I be proud of it? Of most of it now, and not of its first proof or its last picture.** I would show anyone the Snow Table with the crew behind it (`L3/09-ready.jpg`), the arrival at the fire (`006-L6-arrive.jpg`), the station opened like a doll's house with its clock (`L5/05-station.jpg`), Grandma Bea's family at the hut window (`L2/19-photo-3.jpg`), the Override Room (`L4/03-bridge.jpg`) and the valley at night (`022-game-map-at-night.jpg`). I would not show the telescope's look at the bridge (`L0/22-photo-bridge.jpg`), the good night (`020-L6-end.jpg`, `019-L6-end-hold-9.jpg`), the Snow Table's result with words across two faces (`L3/13-mark1.jpg`), or the Call Room's result with half a clock and a dog's head (`L1/20-paused.jpg`).
+4. **Am I impressed by the experience a child will have? Mostly yes.** The idea of the hour is shown truly and often, and the screen furniture (three kinds of paper, three lamps, the need card) is the clearest of any game. It still falls short at the two moments a child will remember: the first time the child's own eyes prove a machine wrong, and the last picture of the hour.
+
+| Level | Long enough | More scenes | Proud now? | Impressed? | What still stands in the way |
+|---|---|---|---|---|---|
+| Valley map | Yes | No | Yes at night, nearly by day | Yes | Names faint on snow by day; the glide shows no mark (item 10). |
+| 0 The Big Snow | Yes | No | Not yet | Partly | The bridge through the telescope (item 2); the plough in the ride (item 8); Ife's bubble peeps out from under the pinned pair (`L0/29-pair-bridge.jpg`, item 2). |
+| 1 Triage Desk | Yes | No | Yes for the desk (`L1/06-answered.jpg`) and the result's layout; not for the glass | Yes | The clock cut in half and Maple's head (item 5). |
+| 2 Search Drone | Yes | No | Yes | Yes | The heat picture (item 7); two labels under buttons (item 11); the mark sentence is white on white snow (`L2/23-mark.jpg`, item 10). |
+| 3 Resource Board | Yes | No | Nearly | Yes | Words across faces; "As it stands" hidden under the tray of pieces (`L3/06-place-start.jpg`); the band empty for the whole hour (`L3/10-hour1.jpg`) (item 3). |
+| 4 Override Room | Yes | No | Yes | Yes | One overlap in the third decision (item 4). |
+| 5 Crisis Command | Yes | No | Yes for the station; nearly for the night | Yes for the rooms, partly for the ending | The count line through "16:30"; windows hard to tell apart; the band empty while the windows come on (`L5/52-tower.jpg`) (item 6). |
+| 6 Lanterns on the Hill | Yes | No | Yes for the arrival and the questions; no for the ending | Partly | The rocket picture and the good night (item 1). |
+
+## Round 2, part 3. Decisions on the builder's seven questions
+
+1. **The docked tiles (question 1).** 74 by 54 pixels stands. Nothing more to do.
+2. **The bridge through the telescope (question 2).** The picture must say "road" before it can say "blocked". A strip of packed grey-blue snow is laid along Bridge Road for this level only, a plain road sign is planted beside it, and the telescope looks along the road from low down, so that the strip runs up the hill and stops at the drift. This is a change to this one view, not to the valley's look. Item 2.
+3. **The Resource Board's facts and faces (question 3).** The faces win. The facts and the mark leave the crew and stand in a narrow column on the wall at the left, above the "Still waiting" shelf, which moves down. Item 3.
+4. **The night result's camera (question 4).** The camera stays where the builder put it. The count line moves up so that nothing runs through it. Item 6.
+5. **The Override Room's mark sentence (question 5).** The fact card's words and the stamp become a little smaller on the result and mark steps, so the sentence has its own clear line. Item 4.
+6. **The last pictures (question 6).** Where limits clash, the size of the faces gives way to their being whole. The people stand further from the camera and nearer the middle, the children stand in front where they can be seen, a warm lamp by the camera lights the faces, the rocket stand is made tall enough to stand in the sky, and nobody who walks to the camera lifts a lantern. The six faces of 120 pixels become five faces of 105 pixels or more and two children's faces of 50 or more, all whole. Item 1.
+7. **The valley map's names (question 7).** 19 pixels above the board stands. Nothing more to do there.
+
+## Round 2, part 4. The work, most important first
+
+About three hours for one builder. Do the "must" items in order, then the "should" items in order, and stop when the time is gone. Take each proof picture with the level's own `?at=` address, one picture at a time; do not run the whole play.
+
+### 1. Lanterns on the Hill: the rocket picture and the good night (must)
+
+Files `levels/6-lanterns-on-the-hill/scene.js`, `level.js`; for the beam, `valley/station.js`.
+
+What is wrong: the people who walk to the near camera stand 2.3 units from it and as far as 47 degrees to the side, so their faces are huge, stretched and cut by the bottom and the sides (`020-L6-end.jpg`); in the play they are still cheering when the camera arrives, so lanterns fill the picture (`019-L6-end-hold-9.jpg`); the rocket stand is 34 units high and hidden behind the bays' roof; the fire is behind the near faces, so they are dark; the beam is a solid pipe.
+
+Change, exactly:
+- `scene.js`, `GATHER`: `ife: nearSpot(-40, 3.6, 0.3)`, `bea: nearSpot(-30, 3.8)`, `ade: nearSpot(25, 3.8)`, `dot: nearSpot(34, 3.8)`, `albert: nearSpot(43, 4.0)`, `tobi: nearSpot(-8, 5.2)`, `lila: nearSpot(-3, 5.4)`, `maple: nearSpot(-15, 6.2, 0.9)`. `NEAR` itself does not change.
+- `scene.js`, the rocket stand: `TOWER_H` 34 becomes 80; each leg 0.35 becomes 1.0 wide and deep; each ring 2.1 becomes 4.0 wide and deep, one ring every 6 units; the red lamp 0.6 becomes 1.6; the climbing white box 1.1 becomes 3.0.
+- `scene.js`, a new lamp for the faces: `new THREE.PointLight('#ffc890', 0, 12, 1.4)` at `st(5.0, 2.4, 16.2)`, given out as `X.faceLamp`. `level.js` sets its intensity to 4 when the move to `CAMS.near` begins and never before.
+- `level.js`, `goodNight()`: in the line where everyone cheers, leave out the seven people named in `GATHER` (Ife, Bea, Tobi, Lila, Mr Ade, Dot, Albert); they are walking. Everyone else cheers as now.
+- `valley/station.js`, the beam (lines 137 and 138): give the cone's geometry a `color` attribute that is white at the lamp end and black at the far end, and set `vertexColors: true` on `beamM`. With additive blending the beam then fades to nothing and has no end. Change nothing else there.
+
+Values the builder may change, and only these: each distance in `GATHER` between 3.2 and 4.6 (the children between 4.6 and 6.0), each angle by up to 5 degrees, the lamp's intensity between 2 and 8.
+
+Done when, in `?at=end` (both the picture with Captain Ife's words and the picture with "Go to the world map"): the faces of Ife, Bea, Mr Ade, Dot and Albert are whole, upright, at least 105 pixels high and at least 12 pixels inside every edge; Tobi's and Lila's faces are whole and at least 50 pixels high; Maple is whole; no face is darker than the wall of the station behind it; the fire and the crowd round it can be seen between the two groups; no lantern is nearer the camera than a face; the rocket stand rises clear above the bays' roof to the right of the tower with its white light at least 8 pixels across; Ife's bubble covers no face; and the beam has no hard end. Take also `?at=question` (the far view) and `?at=arrive`, to prove the taller rocket stand and the new beam spoil neither, and one picture of Crisis Command's `?at=station` and of the valley map at night for the beam.
+
+### 2. The Big Snow: the telescope must show a road that stops at a drift (must)
+
+File `levels/0-the-big-snow/scene.js`, inside the `morning` group and the `bridge` view at line 122; `level.css` for the bubble.
+
+Change, exactly:
+- A strip of packed snow on the road: one flat mesh, colour `#aebbd2`, 2.3 units wide, lying 0.04 above `V.roadY`, along Bridge Road from `x = PLACES.bridgeHill.x - 16` to `x = PLACES.bridgeHill.x - 2.2`, at `z = PLACES.bridgeHill.z`, following the road's height in pieces 1 unit long. Along each edge of the strip, a low bank: boxes 1.0 long, 0.3 high, 0.4 wide, colour `#f4f7fd`, one every 1.5 units.
+- A road sign 3 units before the drift on the south side of the strip: a post 0.12 by 1.6 by 0.12, colour `#6a4a30`, with a board 1.5 by 0.45 by 0.06, colour `#f4ecd8`, carrying the painted name "Bridge Road" in dark letters (the name of the place, already used on Tally's slip; it is not a new sentence), and a cap of snow on top.
+- The three boxes of the drift become 1.5 times as wide, high and deep, so that the drift is plainly higher than the fence and covers the whole width of the strip and both banks.
+- The view: `bridge: { eye: [PLACES.bridgeHill.x - 13, V.roadY(…) + 3.2, PLACES.bridgeHill.z + 4.5], at: [PLACES.bridgeHill.x - 1, 1.6, PLACES.bridgeHill.z], fov: 40 }`. The photograph pinned beside the slip is made from the same view, as now.
+- The little crew flag that marks the place stays where the telescope's aim needs it; if its pole stands in front of the drift in the round picture, move the flag 2.5 units further south and aim as before.
+- `level.css` or `level.js`: while a pinned pair is open (`L0/29-pair-bridge.jpg`), Captain Ife's bubble and the three "You saw" lines are hidden, and they come back when it closes.
+
+Values the builder may change: the eye's three numbers by up to 3 units each, the field of view between 34 and 46. Three tries at most.
+
+Done when: in `?at=look` aimed at the bridge and in the pinned pair, the grey-blue strip runs from the lower left of the round picture up to the drift and plainly ends there; the drift is higher than the fence beside it; the top of Snow Post 4 and Mrs Pell at her door are in the picture; and somebody shown only the round picture says a road is blocked by snow. Take one picture of Override Room `?at=bridge-window` and of the valley map to prove nothing else changed (the strip is in this level's own group, so nothing should).
+
+### 3. Resource Board: words off the faces, "As it stands" in the open, and the band during the hour (must)
+
+Files `levels/3-resource-board/level.css`, `level.js`.
+
+- `.rb-facts`: `left: 12px; top: 66px; max-width: 300px`. `.rb-mark`: no longer at a fixed place; it becomes the last child of the same column, with `white-space: normal` and `margin-top: 4px`, so the mark sentence wraps under the facts. Both use the dark edge of item 10.
+- `.rb-shelf`: its `top` is no longer 112 pixels but 10 pixels below the bottom of that column whenever the column is shown (set it in `level.js` where the facts are filled in), and 112 pixels otherwise.
+- "As it stands, … will wait." (`standLine`, `level.js` line 221): while the five pieces lie in their tray along the bottom (`L3/06-place-start.jpg`) the line stands 12 pixels above the top of the tray's tiles, centred; once pieces are docked it stands as now. It must never lie under a tile or a name.
+- While the hour runs (`L3/10-hour1.jpg`) the band holds the writer's sentence (part 5, words 1) beside "Pause", and keeps it until the result sentence replaces it.
+
+Done when: in `?at=mark1`, `?at=mark1b` and `?at=mark2` no word lies on a face, on a card or on the shelf, and the level's overlap check finds nothing; in `?at=place-start` every word of "As it stands" can be read; in `?at=hour1` the band is not empty (this last one waits for the words).
+
+### 4. Override Room: the third decision's mark sentence (must)
+
+File `levels/4-override-room/level.css`.
+
+On the result and mark steps only: `.ov-fact` font 17 pixels with line height 21 pixels and padding 10 by 14 pixels; `.ov-stamp-in` 96 by 88 pixels with its drawing 34 pixels. The mark sentence stays 12 pixels above the "Look first" plate.
+
+Done when: in `?at=bridge-mark`, `?at=lane-mark` and `?at=brook-mark` the sentence is at least 6 pixels clear of the stamp, the stamp's small glass and the fact card, and the level's overlap check finds nothing in `brook-mark`.
+
+### 5. Triage Desk: the clock and Maple through the glass (must for the clock, should for Maple)
+
+File `levels/1-triage-desk/scene.js` (the wall clock at line 38 and the `GLASS` view at line 75).
+
+- Whenever the camera is the `GLASS` view, the wall clock's scale is 0.66 (not 1.06) and its height is set so that all four figures are whole between 6 and 56 pixels from the top of the picture. Starting value: `clockMesh.position.y = 2.50`. At the desk the clock is as now. The six round pictures do not move.
+- In the `GLASS` view Maple sits 1.6 units to the left of where she sits now and 0.5 further from the camera, turned three quarters towards the yard, so that she is wholly inside the left pane and no part of her is right of 480 pixels or higher than 300 pixels from the top.
+
+Done when: `?at=test-1`, `?at=mark` and `?at=result-2` show the whole time above the round pictures, touching none of them, and Maple at the left. The vehicles crossing the yard (item 22 of round 1) are not asked for in this round.
+
+### 6. Crisis Command: the count line, the windows and the band (must for the count line)
+
+Files `levels/5-crisis-command/level.css`, `level.js`, `scene.js`.
+
+- `.cc-cards`: `top: 40px` (not 74). In `level.js`, the band the places must lie in stays 182 to 440.
+- The white time that stands over the station in the result ("16:30" in `L5/54-result.jpg`): it moves to 8 pixels under the station's lowest ring, or, if it is the tower clock's own label and not a late time, it is hidden during the result and mark steps, because the tower's clock face shows the time.
+- So that lit and dim can be told apart without glow: for each of the twelve decisions, when its window comes on, add at the place a flat square 2.2 units wide lying 0.05 above the snow in front of the building, `MeshBasicMaterial`, additive, colour `#ffb060` at opacity 0.5 for a decision that went as it should and `#7f93b8` at opacity 0.25 for one that was late or not needed. The flag for "not needed" stays, so colour is never alone.
+- While the windows come on (`L5/52-tower.jpg`) the band holds the writer's sentence (part 5, words 2).
+
+Done when: in `?at=result` and `?at=marks` nothing touches the count line, twelve rings can be counted, and somebody shown the picture can point to the places that were late or not needed without pressing a ring.
+
+### 7. Search Drone: the heat picture looks like heat (should)
+
+Item 25 of the plan above, as written there, with one addition: the pane at the hut's window is not one flat rectangle but three planes one inside another (deep orange 1.2 by 0.95, orange 0.9 by 0.7, pale yellow 0.5 by 0.4), each with opacity 0.8, and the chimney's glow is a separate, smaller set of three. Done when `?at=heat-3` shows two separate soft glows and `?at=low-4` in the heat picture shows two people-shaped glows.
+
+### 8. The Big Snow: the plough in the ride (should)
+
+Item 5 of the plan above, as written there. In addition, nothing may stand between the camera and the plough: the large flat slabs in `L0/07-ride-3.jpg` (I believe they are the bridge's deck or its snow caps seen from very close) must be behind or beside the plough, so move the camera 4 units further from the road and 1.5 units higher if they are still in front.
+
+### 9. Tally's gauge has a coloured band (should)
+
+File `valley/machines.js`, `dialTex()`. Under the nine marks draw one arc from the boss (64, 96), radius 44, from 60 degrees left of upright to 60 degrees right, 7 pixels thick, in three equal parts coloured `#9fd0e8`, `#6fb4dc` and `#3f8fc4` from left to right. Nothing else changes. Done when one picture each of `L3 ?at=mark1b` and `L4 ?at=bridge` shows the band and nobody would call the face a clock.
+
+### 10. White words on snow, and the glide (should)
+
+- The dark edge already used for "Still waiting" in Resource Board (`text-shadow: 0 1px 0 #1d2433, 0 -1px 0 #1d2433, 1px 0 0 #1d2433, -1px 0 0 #1d2433, 0 2px 4px rgba(20, 28, 48, .5)`) is used for every white word that can stand on snow: the seven names on the valley map (`game/game.css`, with weight 800), Search Drone's mark sentence and five labels, Triage Desk's mark sentence, Resource Board's facts, mark and "As it stands", and Crisis Command's counts and two marks. It is still white with a thin dark edge. Done when `pictures/p18-c/03-game-map=2.jpg` and `L2/23-mark.jpg`, taken again, can be read as easily as the night map.
+- The glide after Crisis Command must end on Mill Pond with the snowman and at least three lit road lamps in the picture, not on the level's signboard (`003-game-glide-5.jpg`). Check the other five glides with the picture `game/play.mjs` now takes at each mark, and aim any that shows only a board at the mark the direction names in its section 5.
+
+### 11. Search Drone: two labels under buttons (should)
+
+File `levels/2-search-drone/level.js`. A mark's label is also kept at least 10 pixels clear of "Heat picture", "Camera picture", the battery line and "Go lower"; when it would touch one, it stands under its ring and not above it. Done when `?at=over-3` shows labels 2 and 3 whole.
+
+### 12. Lanterns on the Hill: the need cards in question 2 (should)
+
+Item 17 of the plan above, as written there.
+
+### 13. Put in the writer's words
+
+When the words of part 5 have come, put them in (items 3 and 6) and take `L3 ?at=hour1` and `L5 ?at=tower` again.
+
+## Round 2, part 5. Words needed from the writer
+
+1. **Resource Board, while the hour runs:** one sentence of Florence's for the band beside "Pause". It accompanies what is seen (the pieces drive out across the Snow Table and the clock runs for an hour) and says nothing the child needs later.
+2. **Crisis Command, while the windows come on at the end:** one sentence of Florence's for the band. It says that the valley is now seen from the tower and that a window comes on for each of the twelve decisions. It must not say how they went.
+3. Still owed from the plan above: the Override Room's summary line (if the owner agrees, question 1 there), and the items in `game/NEW-WORDS.md`.
+
+## Round 2, part 6. Checks the builder owes
+
+1. Every proof picture named in the items, at 1280 by 720; items 1, 2, 3 and 5 also at 1366 by 768.
+2. After the work, the main session runs one whole play and makes one contact sheet; the builder does not.
+3. Still owed from the plan above and not done in round 1: a whole play on a real computer, the careless route part-way through, and Search Drone's first picture on a real computer.
+
+## Round 2, part 7. Things for the owner
+
+1. **Still open from the plan above:** "Your answers fitted the evidence in 3 of 3 decisions." reads as a score (`L4/47-summary.jpg`), and a cross stands beside "Your answer fitted the evidence" (`L4/14-bridge-mark.jpg`). I have decided neither.
+2. **The same pattern is in every mini-game's result.** A sentence that names the aim stands beside a tick, a dash or a cross: "The people who could not wait were reached first" with a cross (`L1/22-mark.jpg`), "The sled team went only where it was needed" with a dash (`L2/23-mark.jpg`), "People still waiting after the hour" with a dash (`L3/13-mark1.jpg`). A child reads the sentence as true and then sees a cross. I recommend the writer words each as a short name of the check and not as a statement, as the Eco Town checks are. This is a change of words in five levels and needs the owner's yes.
+3. **White words on white snow.** The rule that words on the picture are white is kept, with a firmer dark edge (item 10). In a game that is mostly snow they will always be harder to read than in the other games. If the owner finds them faint when playing, the next step would be the owner's to choose.
+4. **Music, and the world map's overlapping signs,** as in the plan above: not judged here and not this game's builder's work.
