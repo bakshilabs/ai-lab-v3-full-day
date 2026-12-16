@@ -301,3 +301,29 @@ Sam rang back
 ---
 
 Report notes. Items written: 87 of 87. Replies W23 to W25, W34 to W36 and W44 to W47 do not begin with "Yes." because they are shown after any answer, not only the one Florence was looking for. Items I was least sure of: W7 (which three steps), W39 (the meaning of "newer than the person's news"), W15 (the exact clause for "what you did"), and W84, which is "Start over" and should be checked against the other games' reset button.
+
+## Proud test, round 1
+
+Written on 16 December 2026 by the Sonnet 5.5 writer for Part 4 of `game/PROUD-PLAN.md`. Part 4, item 4 (the items already in `game/NEW-WORDS.md`) is not repeated here.
+
+### Part 4, item 1 (plan item 24)
+Search Drone, in Florence's band, from the moment Scout is low over a mark until the child chooses. It gives no hint about what is there and says nothing about how sure Scout is.
+
+You can look at both pictures, the heat picture and the camera picture. Then decide what the sled team should do.
+
+### Part 4, item 2 (plan item 7)
+Resource Board, the name under each of the five pieces on the table, in plain white words. Five labels, in this order.
+- Plough: Plough
+- Rescue truck: Rescue truck
+- Medic van: Medic van
+- Trundle: Trundle
+- Scout: Scout
+
+### Part 4, item 3 (owner's question 1, plan Part 5)
+Override Room, the summary line (`sumLine` in `level.js`), replacing "Your answers fitted the evidence in 3 of 3 decisions." Written for the plan's recommended answer, which is a sentence with no count of the child's answers. If the owner does not agree, the old line stays and this one is not used.
+
+You looked under three of Tally’s plans and gave each one the answer it needed.
+
+### Not written
+- Plan item 18 to 29 and the other items need no new words; they use sentences that already exist.
+- Question 2 for the owner (the cross beside "Your answer fitted the evidence"): the plan recommends a mark sentence about the valley, "The medicine box arrived in time", but says it is "for the writer to word" and Part 4 does not list it. I did not write it, because I do not know which results the level shows (arrived in time, late, the longer way round) and it needs one sentence for each. If the owner agrees, send the list of results and I will write one sentence for each.
