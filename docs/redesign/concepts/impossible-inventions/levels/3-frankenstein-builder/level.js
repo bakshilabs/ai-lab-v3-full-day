@@ -39,7 +39,7 @@ const W = {
   nanEnd: 'Not with my Pickle in it yet. Gus has a tin one.', end: (nm, list) => `${nm} has ${list}. Popper never made this. You did.`,
   map: 'Go to the yard map', yardMap: 'Yard map', fetch: 'Fetch more parts from the tent', wayUp: 'Way up', seat: 'Seat', extra: 'Extra', tryN: (n) => `Try ${n}`,
   weight: (w) => `Weight ${w}.`, carry: (w, way, c) => `Weight ${w}. ${way} can carry ${c}.`,
-  lifts: 'Lifts him.', fits: 'He fits.', where: 'Where it goes.', bucket: 'The bucket is too small for a long dog.', noSeat: 'There is nothing for him to ride in.', fitsIn: (s) => `He fits in ${s}.`,
+  lifts: 'Can it lift him?', fits: 'Does he fit?', where: 'Where does it go?',   /* WORDS-WRITTEN.md, Proud test round 1, Part 3 item D */ bucket: 'The bucket is too small for a long dog.', noSeat: 'There is nothing for him to ride in.', fitsIn: (s) => `He fits in ${s}.`,
   beside: 'It goes up beside the stairs.', onStairs: 'It goes up on the stairs.', sparkles: 'It sparkles.', noSparkle: 'It has no sparkle.', fast: 'It is fast.', slow: (w) => `${w} is slow.`,
   box: 'Not tested yet: bumps, noise and wriggling. Chalk cannot tell us those.',
   reels: [['Sausage', 'Pickle', 'Wonder', 'Sky', 'Loft'], ['Lift', 'Hoist', 'Express', 'Wagon', 'Whizzer']],

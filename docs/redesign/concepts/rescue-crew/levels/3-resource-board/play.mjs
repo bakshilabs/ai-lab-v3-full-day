@@ -41,6 +41,8 @@ async function check(name) { const r = await page.evaluate(() => { const vis = (
     const boxes = (sel) => [...document.querySelectorAll(sel)].filter(vis).map((e) => ({ e, r: e.getBoundingClientRect() }));
     const ov = (a, c) => a.r.left < c.r.right - 2 && a.r.right > c.r.left + 2 && a.r.top < c.r.bottom - 2 && a.r.bottom > c.r.top + 2;
     const cards = boxes('.rb-card'), things = boxes('.rb-dock, .rb-piece:not(.held), .rb-flag, .rb-wait'); const clash = [];
+    // the mark sentence and the facts lie on nothing: no card, dock, piece, flag or waiting figure, and not on each other (PROUD-PLAN item 8)
+    const notes = boxes('.rb-mark, .rb-facts .rc-fact'); for (const a of notes) { for (const t of [...cards, ...things]) if (ov(a, t)) clash.push(`${a.e.textContent.trim().slice(0, 28)} over ${t.e.className.split(' ')[0]} ${t.e.dataset.place || t.e.dataset.piece || ''}`); for (const d of notes) if (a !== d && ov(a, d)) clash.push(`${a.e.textContent.trim().slice(0, 28)} over ${d.e.textContent.trim().slice(0, 28)}`); }
     for (const c of cards) { for (const t of things) if (ov(c, t)) clash.push(`${c.e.dataset.place} card over ${t.e.className.split(' ')[0]} ${t.e.dataset.place || t.e.dataset.piece || ''}`); for (const d of cards) if (c !== d && ov(c, d)) clash.push(`${c.e.dataset.place} card over ${d.e.dataset.place} card`); }
     const say = document.getElementById('say').innerText.trim(), bub = window.rescue.bubble();
     return { next: nx.map((e) => e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30) || e.className), bad, covers, clash: [...new Set(clash)], say: say || (bub ? `(bubble) ${bub}` : ''), step: window.rescue.step, clock: window.rescue.clock(), line: window.rescue.line() }; });

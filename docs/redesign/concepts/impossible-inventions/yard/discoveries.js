@@ -23,8 +23,13 @@ export const DISCOVERIES = {
     { ...E('brief.need', 1, 5, 'notice'), why: 'You looked closely at Pickle and worked out who needs help and what he needs.', clue: 'Look closely at who is stuck at the foot of the stairs before you set the reels.' },
     { ...E('brief.compare', 1, 5, 'test'), why: 'You changed the rules, pulled the lever again and saw Popper’s idea change.', clue: 'Pull the lever with one set of rules, and again with another. Then look at the two ideas side by side.' },
     { ...E('brief.solvable', 1, 10, 'improve'), why: 'You wrote a brief whose rules came from what Pickle and his neighbours need.', clue: 'Some rules are only other people’s wishes. Look at the things with rings before you choose your rules.' },
-    E('storm.assume', 2, 5, 'notice'), E('storm.combine', 2, 5, 'test'), E('storm.reject', 2, 10, 'improve'),
-    E('build.inspect', 3, 5, 'notice'), E('build.test', 3, 5, 'test'), E('build.revise', 3, 10, 'improve'),
+    // Idea Storm and Frankenstein Builder: the writer's words, WORDS-WRITTEN.md "Proud test, round 1", Part 3 item A (items 53 to 64), copied word for word
+    { ...E('storm.assume', 2, 5, 'notice'), why: 'You read Popper’s small print and found the guesses behind his ideas.', clue: 'Every idea has a flap on its ticket. Lift the flaps on more of Popper’s ideas.' },
+    { ...E('storm.combine', 2, 5, 'test'), why: 'You kept parts from more than one of Popper’s ideas.', clue: 'Before the rail is full, look at the parts of more than one idea.' },
+    { ...E('storm.reject', 2, 10, 'improve'), why: 'You found the rule that an idea breaks, and then you threw that idea out.', clue: 'Point to the part that breaks a rule on your brief, and then throw the idea out.' },
+    { ...E('build.inspect', 3, 5, 'notice'), why: 'You looked at how two parts get on with one another.', clue: 'Look for the small round tags that appear where parts join.' },
+    { ...E('build.test', 3, 5, 'test'), why: 'You tried your invention on the chalkboard before anything real was built.', clue: 'Put a way up and a seat on the stand. Then pull the cord by the chalkboard.' },
+    { ...E('build.revise', 3, 10, 'improve'), why: 'You built an invention with nothing in its way on the chalkboard, by choosing which parts to keep and which to change.', clue: 'Find the chalk line with a cross. Change the part that line is about, and then pull the cord again.' },
     // Crash Test: the writer's words, WORDS-WRITTEN.md items 65 to 70 (filled in by the builder of Crash Test, 15 December 2026)
     { ...E('crash.inspect', 4, 5, 'notice'), why: 'You watched a failure again slowly and found the part that failed.', clue: 'Watch a failed test again slowly, and look for the moment the trouble starts.' },
     { ...E('crash.test', 4, 5, 'test'), why: 'You tested your invention in four different ways.', clue: 'There are four controls on the desk, and each one tries something different.' },

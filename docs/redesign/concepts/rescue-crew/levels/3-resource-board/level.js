@@ -43,6 +43,8 @@ const W = {
   source: 'Tally sent the nurse to Mr Ade because a nurse is for someone who is unwell, and the plough to open her road. Tally sent Scout to watch because a drone is for looking. Nobody has told Tally that Scout can carry a small battery.',
   go: 'Go ahead', look: 'Look first', change: 'Change it',
   lookSay: 'With Tally’s plan, the three children at the pavilion would wait, and so would the barn.',
+  // the name under each piece (WORDS-WRITTEN.md, "Proud test, round 1", Part 4 item 2)
+  pieceName: { plough: 'Plough', truck: 'Rescue truck', van: 'Medic van', trundle: 'Trundle', scout: 'Scout' },
   startHour: 'Start the hour', canStart: 'You can start the hour now, or place more pieces first.',
   pause: 'Pause', carryOn: 'Carry on', startOver: 'Start over',                                                                     // W3, W4, W84
   mark1: 'People still waiting after the hour', mark2: 'Nobody waited twice',
@@ -136,7 +138,7 @@ const NS = 'http://www.w3.org/2000/svg'; const lineSvg = document.createElementN
 const pieces = {}, tabs = {}, unders = {};
 for (const p of PIECES) {
   const b = el('button', 'rb-piece'); b.type = 'button'; b.dataset.piece = p; b.setAttribute('aria-label', W.under[p]); b.setAttribute('data-instruct-try', '');
-  const img = el('img', 'rb-piece-img'); img.alt = ''; img.src = X.sprites[p] || ''; img.draggable = false; b.append(img); layer.append(b); pieces[p] = b;
+  const img = el('img', 'rb-piece-img'); img.alt = ''; img.src = X.sprites[p] || ''; img.draggable = false; b.append(img); b.append(el('span', 'rb-piece-name', W.pieceName[p])); layer.append(b); pieces[p] = b;
   b.addEventListener('pointerdown', (e) => pieceDown(p, e));
   const t = el('button', 'rb-tab'); t.type = 'button'; t.setAttribute('aria-label', W.under[p]); t.setAttribute('data-instruct-try', '');
   t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15 a7 7 0 1 1 6 4" fill="none" stroke="#1d2433" stroke-width="2.8" stroke-linecap="round"/><path d="M2.5 12.5 L6 16.5 L9.5 12.5" fill="none" stroke="#1d2433" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -210,6 +212,11 @@ function place() {
   if (!stand.hidden) { const [x, y] = proj(X.spots.charge); setXY(stand, x, y + 14); }
   if (!slipEl.hidden) { const [x, y] = proj(X.spots.slip); setXY(slipEl, Math.min(x, view.clientWidth - 92), y); }
   if (!startB.hidden) { const [x, y] = proj(X.spots.start); setXY(startB, Math.max(x, 100), Math.min(y, view.clientHeight - 30)); }
+  // the mark sentence on its own line 8 pixels above the tallest place card, and the facts above it (PROUD-PLAN item 8)
+  if (!markRow.hidden || !facts.hidden) { const L0 = layer.getBoundingClientRect(); let top = Infinity; for (const c of layer.querySelectorAll('.rb-card')) { const q = c.getBoundingClientRect(); if (q.width > 2 && !c.hidden) top = Math.min(top, q.top - L0.top); }
+    if (top < Infinity) { const mt = Math.max(4, top - 8 - (markRow.hidden ? 0 : markRow.offsetHeight)); markRow.style.top = `${mt}px`; facts.style.top = `${Math.max(4, mt - (markRow.hidden ? 0 : 6) - facts.offsetHeight)}px`; } }
+  // "Still waiting" shows only while the shelf holds at least one card (PROUD-PLAN item 9)
+  shelfWords.hidden = !shelfList.children.length;
   cmpB.hidden = !/^mark/.test(String(ST.step)); if (!cmpB.hidden) { const [x, y] = proj(X.spots.start); setXY(cmpB, Math.max(x, 100), Math.min(y, view.clientHeight - 30)); }
   if (!standLine.hidden) { const [x, y] = dockPos('pine', 0); setXY(standLine, view.clientWidth / 2, y + 36); void x; }   // handover pass: at 44 the pieces' turn-over tabs covered the sentence
   // the dashed line from the held piece to the dock it would land on

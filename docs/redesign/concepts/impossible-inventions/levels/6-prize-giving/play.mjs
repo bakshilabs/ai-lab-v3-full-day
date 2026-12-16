@@ -49,8 +49,14 @@ const bandText = (t, wait) => band(`.tray button:has-text("${t}")`, wait);
 const held = () => band('[data-instruct="hold"]', 500);
 const fair = () => page.evaluate(() => ({ step: window.fair.step, counts: window.fair.counts, closing: window.fair.record().closing, quiz: window.fair.quiz(), from: window.fair.from, got: window.discovery ? window.discovery.got() : [] }));
 // the bedtime ride: timed from the click on the lantern to the first "Next"
-async function bedtime(name) { const t = Date.now(); await clickAt('lantern', 300); await sleep(2600); await shot(`${name}-ride`, { quiet: true }); await page.locator('[data-instruct="hold"]').first().waitFor({ state: 'visible', timeout: 60000 });
-  const s = (Date.now() - t) / 1000; console.log(`  from the lantern to "Next": ${s.toFixed(1)}s`); if (s > 8.5) { console.log(`  [${name}] the ride took too long`); failed++; } await sleep(300); await shot(name); }
+// PROUD-PLAN item 2: the lantern is pressed in Tower Court (picture name-court); the film waits half-way up while its picture is taken (for the scripts
+// only, window.fair.state.pauseAt), and the held "Next" is pictured level with the loft balcony; the time the film waited is not counted
+async function bedtime(name) { for (let i = 0; i < 600 && !(await page.evaluate(() => window.fair.targets.lantern)); i++) await sleep(100); await sleep(600); await shot(`${name}-court`, { quiet: true });
+  await page.evaluate(() => { window.fair.state.pauseAt = 2.95; }); const t = Date.now(); await clickAt('lantern', 0);
+  for (let i = 0; i < 900; i++) { const f = await page.evaluate(() => window.fair.state.filmT); if (f === 'end' || (typeof f === 'number' && f >= 2.95 - 1e-6)) break; await sleep(30); }
+  const p0 = Date.now(); await sleep(400); await shot(`${name}-ride`, { quiet: true }); const paused = Date.now() - p0; await page.evaluate(() => { window.fair.state.pauseAt = null; });
+  await page.locator('[data-instruct="hold"]').first().waitFor({ state: 'visible', timeout: 60000 });
+  const s = (Date.now() - t - paused) / 1000; console.log(`  from the lantern to "Next": ${s.toFixed(1)}s`); if (s > 8.5) { console.log(`  [${name}] the ride took too long`); failed++; } await sleep(300); await shot(name); }
 // a question: the answers are clicked with the mouse by their places
 const ans = (i, w = 1400) => clickAt(`ans:${i}`, w);
 

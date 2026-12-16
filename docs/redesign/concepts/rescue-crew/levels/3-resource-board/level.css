@@ -27,7 +27,7 @@
 /* the pieces: painted wooden models on yellow plates; a held piece stays exactly under the pointer and lets the pointer through */
 .rb-piece { width: 96px; height: 70px; padding: 4px; border: 3px solid #1d2433; border-radius: 12px; background: #ffdf3d; box-shadow: 0 5px 0 #1d2433, 0 8px 14px rgba(20, 28, 48, .3); cursor: grab; z-index: 6; touch-action: none; }
 .rb-piece-img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(20, 28, 48, .35)); }
-.rb-piece[data-at="dock"] { width: 74px; height: 54px; border-width: 2px; border-radius: 10px; box-shadow: 0 3px 0 #1d2433, 0 5px 10px rgba(20, 28, 48, .3); }
+.rb-piece[data-at="dock"] { width: 88px; height: 64px; border-width: 2px; border-radius: 10px; box-shadow: 0 3px 0 #1d2433, 0 5px 10px rgba(20, 28, 48, .3); }
 .rb-piece[data-at="front"], .rb-piece[data-at="charge"] { width: 62px; height: 44px; background: transparent; border-color: transparent; box-shadow: none; cursor: default; }
 .rb-piece[data-at="charge"] { animation: rb-charge 1.6s ease-in-out infinite; }
 @keyframes rb-charge { 50% { filter: brightness(1.12); } }
@@ -149,3 +149,8 @@
 /* the band's left end: "Start over", "Pause" and the earlier tries */
 .rb-left { display: flex; align-items: center; gap: 8px; flex: none; }
 .rb-left:empty { display: none; }
+
+/* the name under each piece: plain white words with the thin dark edge, which do not catch the mouse (PROUD-PLAN item 7) */
+.rb-piece { position: absolute; }
+.rb-piece-name { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; pointer-events: none; color: #fff; font: 800 15px/1.15 var(--ui-body, system-ui), sans-serif; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); }
+.rb-piece[data-at="front"] .rb-piece-name, .rb-piece[data-at="charge"] .rb-piece-name, .rb-piece.held .rb-piece-name { display: none; }

@@ -28,7 +28,7 @@ const W = {
   storming: 'Six ideas in six seconds.',
   storm1: ['Six ideas in six seconds. Popper has made six ideas and has not tested one of them.'],
   storm2: ['Popper’s favourite is in front. Look at each idea, keep the parts that could help Pickle, and throw out the ideas that break your brief.'],
-  storm3: ['Click a part of the idea in front to pick it. Then Florence’s band shows what you can do with it.'],
+  storm3: ['Click a part of the idea in front to pick it. Then your choices for that part show here, at the bottom of the screen.'],   // WORDS-WRITTEN.md, Proud test round 1, Part 3 item B
   looked: (n) => `You have looked at ${n} of the 6 ideas. Click another to bring it to the front.`,
   lookedNot: (n) => `You have looked at ${n} of the 6 ideas. Lift the flap, or pick a part of the idea in front.`,
   counter: (n) => `Ideas looked at: ${n} of 6`,

@@ -188,9 +188,14 @@ function paintSprites(colour) {
     Object.assign(cam2, { left: mx - cw / 2, right: mx + cw / 2, top: my + ch / 2, bottom: my - ch / 2 }); cam2.updateProjectionMatrix();
     r2.setSize(w, h, false); r2.clear(); r2.render(sc, cam2); out[name] = r2.domElement.toDataURL('image/png'); sc.remove(g); void thing; };
   const side = [-2.2, 1.4, 3.2];
-  paint('plough', (g) => { const v = plough(g, colour); v.root.rotation.y = Math.PI / 2; v.tick(0.4, 0); });
-  paint('truck', (g) => { const v = truck(g, colour); v.root.rotation.y = Math.PI / 2; v.tick(0.4, 0); });
-  paint('van', (g) => { const v = van(g, colour); v.root.rotation.y = Math.PI / 2; v.tick(0.4, 0); });
+  // on the tiles only (not in the valley), the thing that tells each vehicle apart is made larger: the plough's blade, the three bars on the truck's
+  // back and the van's white round with its cross (PROUD-PLAN item 7)
+  paint('plough', (g) => { const v = plough(g, colour); v.root.rotation.y = Math.PI / 2; v.tick(0.4, 0);
+    const blade = v.g.children.find((c) => c.isGroup && Math.abs(c.position.z - 2.75) < 0.01); if (blade) { blade.scale.set(1, 1.7, 1.7); blade.position.y = 0.45; } });
+  paint('truck', (g) => { const v = truck(g, colour); v.root.rotation.y = Math.PI / 2; v.tick(0.4, 0);
+    for (const c of v.g.children) if (c.isMesh && c.geometry.type === 'BoxGeometry' && Math.abs(c.geometry.parameters.width - 1.8) < 0.01 && Math.abs(c.geometry.parameters.height - 0.08) < 0.01) c.scale.set(1, 3, 3); });
+  paint('van', (g) => { const v = van(g, colour); v.root.rotation.y = Math.PI / 2; v.tick(0.4, 0);
+    for (const c of v.g.children) if (c.isMesh && Math.abs(Math.abs(c.position.x) - 1.015) < 0.02 && Math.abs(c.position.y - 1.9) < 0.01) c.scale.multiply(c.geometry.type === 'CylinderGeometry' ? new THREE.Vector3(1.7, 1, 1.7) : new THREE.Vector3(1, 1.7, 1.7)); });
   paint('trundle', (g) => { const v = trundle(g, colour, true); v.root.rotation.y = Math.PI / 2; });
   paint('scout', (g) => { const v = scout(g, colour); v.root.rotation.y = 0.5; });
   for (const k of ['plough', 'truck', 'van', 'trundle', 'scout']) out[k + 'Dir'] = side;

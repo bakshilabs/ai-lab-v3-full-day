@@ -113,7 +113,7 @@ function place() {
   const Wv = view.clientWidth, Hv = view.clientHeight, stage = ST.view === 'stage', photo = ST.view === 'photo';
   document.body.dataset.pgView = ST.view; document.body.dataset.pgStep = ST.step;
   // the lantern's yellow ring on the invention, at the foot of the tower behind the stage
-  { const [x, y] = toView(Wd.anchors.lantern()); const s = 76; lantern.style.width = lantern.style.height = `${s}px`; lantern.style.left = `${Math.max(8, Math.min(Wv - s - 8, x - s / 2))}px`; lantern.style.top = `${Math.max(8, Math.min(Hv - s - 8, y - s / 2))}px`; vis(lantern, stage && ST.step === 'open' && !ST.busy); }
+  { const [x, y] = toView(Wd.anchors.lantern()); const s = 76; lantern.style.width = lantern.style.height = `${s}px`; lantern.style.left = `${Math.max(8, Math.min(Wv - s - 8, x - s / 2))}px`; lantern.style.top = `${Math.max(8, Math.min(Hv - s - 8, y - s / 2))}px`; vis(lantern, ST.view === 'court' && ST.step === 'open' && !ST.busy); }
   // the rosettes: on the Soup Twins and on Juno in the stage view, and the child's on the name board
   for (const r of rosettes) { const on = stage && ['open', 'debrief'].includes(ST.step) && !document.querySelector('.dq-board, .dq-q'); vis(r, on); if (!on) continue; const a = r.dataset.at;
     const [x, y] = toView(a === 'board' ? Wd.anchors.board() : a === 'juno' ? Wd.anchors.junoChest() : Wd.anchors.soupA()); r.style.left = `${x}px`; r.style.top = `${y}px`; }
@@ -135,22 +135,28 @@ async function camTo(to, sec) { const a = Wd.camNow(); await tw(sec, (q) => { co
 // ---- step 1: the stage ------------------------------------------------------------------------------------------------------------------------------
 async function opening() { ST.step = 'open'; ST.view = 'stage'; Wd.stageView(); Wd.setCam(CAM.stage); bubble('fizz', W.fizzOpen, { stay: true }); flo([W.open]); setTray([]);
   // Pickle yawns
-  await wait(1.2); const P = Wd.F.pickle; await tw(0.5, (q) => P.lookUp(q * 0.9)); sound('hm', { gain: 0.2, toy: true }); await wait(0.7); await tw(0.4, (q) => P.lookUp(0.9 * (1 - q))); }
+  await wait(1.2); const P = Wd.F.pickle; await tw(0.5, (q) => P.lookUp(q * 0.9)); sound('hm', { gain: 0.2, toy: true }); await wait(0.7); await tw(0.4, (q) => P.lookUp(0.9 * (1 - q)));
+  // PROUD-PLAN item 2: then to Tower Court, where Nan Dot has put Pickle in the seat; the lantern on the invention is the thing to press there
+  ST.busy = true; await wait(0.6); closeBubble('fizz'); Wd.towerCast(); Wd.pose(BED, Wd.T_IN); await camTo(CAM.court, 2.0); ST.view = 'court'; ST.busy = false; }
+const BED = { rider: RIDER, lifts: FF.lifts };
 
 // ---- step 2: the bedtime ride, 6 seconds ----------------------------------------------------------------------------------------------------------
 async function sendToBed() { if (ST.busy || ST.step !== 'open') return; ST.busy = true; ST.step = 'bed'; closeBubble(); setTray([]); sound('tick', { gain: 0.9 });
-  const out = { rider: RIDER, lifts: FF.lifts }; const t0 = performance.now(); ST.view = 'tower';
-  Wd.towerCast(); const cam = camTo(CAM.tower, 1.0);
+  const out = BED; const t0 = performance.now(); ST.view = 'tower';
+  Wd.towerCast();   // PROUD-PLAN item 2: the view follows the seat up and comes level with the loft balcony, where it stays until "Next"
+  ST.pauseAt = ST.pauseAt ?? null;   // for the play scripts only: the film waits at that moment while the script takes its picture
   // the soft tick of the winch, and Pickle's one small bark at the top
   let barked = false, ticks = 0, said = false;
-  await tw(DUR, (q) => { const t = q * DUR; Wd.pose(out, t);
+  let tt = 0, last = performance.now(); await new Promise((done) => { const step = () => { const now = performance.now(); tt = Math.min(DUR, tt + (now - last) / 1000); last = now; if (ST.pauseAt != null && tt >= ST.pauseAt) tt = ST.pauseAt; ST.filmT = tt; bedFrame(tt); if (tt >= DUR) { ST.filmT = 'end'; done(); } else requestAnimationFrame(step); }; requestAnimationFrame(step); });
+  function bedFrame(t) { Wd.pose(out, t); Wd.followBed(out, t);
     if (t > 1.3 && t < 4.6 && Math.floor(t / 0.4) > ticks) { ticks = Math.floor(t / 0.4); sound('tick', { gain: 0.35 }); }
     if (RIDER === 'pickle' && !barked && t > 5.6) { barked = true; sound('bark', { gain: 0.5 }); }
-    if (RIDER !== 'pickle' && !said && t > 0.9) { said = true; bubble('nan', W.nanTonight); } });
-  await cam; C.longestWait = Math.max(C.longestWait, (performance.now() - t0) / 1000);
+    if (RIDER !== 'pickle' && !said && t > 0.9) { said = true; bubble('nan', W.nanTonight); } }
+  C.longestWait = Math.max(C.longestWait, (performance.now() - t0) / 1000);
   if (RIDER !== 'pickle') { ST.busy = false; await heldFlo(W.notReady); ST.busy = true; closeBubble('nan'); }
+  else { ST.busy = false; await heldFlo(W.lookBack); ST.busy = true; ST.lookedBack = true; }   // PROUD-PLAN item 2: the loft view is held until "Next"
   await camTo(CAM.stage, 0.9); Wd.restPose(); Wd.stageView(); ST.view = 'stage'; ST.busy = false;
-  await heldFlo(W.lookBack); openDebrief(); }
+  if (!ST.lookedBack) await heldFlo(W.lookBack); openDebrief(); }
 
 // ---- step 3: the Mission Debrief ----------------------------------------------------------------------------------------------------------------------
 const PICS = {};
@@ -278,7 +284,7 @@ clickLevel({ press: '.pg-lantern, .pg-shutter', next: '.ii-next', notNext: '.ii-
 window.fair.quiz = () => (Q || []).map((q) => ({ id: q.id, answer: q.answer(), sample: q.sample || null, broken: q.broken || null, ok: q.ok || null, yes: q.yes }));
 async function begin() { const at = AT || 'open'; Q = plan(raw, qctx);
   if (at === 'open') { await opening(); return; }
-  if (at === 'bed') { opening(); await wait(1.0); await sendToBed(); return; }
+  if (at === 'bed') { await opening(); await sendToBed(); return; }
   if (at === 'debrief' || at === 'debrief.2') { openDebrief(at === 'debrief.2' ? 2 : 1); return; }
   if (/^q[123]$/.test(at)) { const k = Q.findIndex((q) => q.id === at); await askQuestions(Math.max(0, k)); return; }
   if (at === 'card') { await showCard(); return; }

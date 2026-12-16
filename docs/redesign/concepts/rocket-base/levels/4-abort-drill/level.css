@@ -128,3 +128,8 @@
 .btn.ad-pause { display: inline-flex; align-items: center; gap: 6px; background: var(--sun); color: var(--ink); min-height: 44px; padding: 4px 14px; font-size: 17px; }
 .btn.ad-pause svg { width: 16px; height: 16px; }
 body.ad-paused .ad-layer *, body.ad-paused .ad-layer { animation-play-state: paused !important; }
+
+/* proud test, round 1, item 5: a trouble lamp has its yellow rim whenever it can be clicked, and none when it cannot */
+.ad-lamp:not(:disabled) { cursor: pointer; box-shadow: 0 0 0 5px var(--sun), 0 0 0 7px var(--ink), 0 6px 0 7px rgba(0, 0, 0, .25); }
+.ad-lamp:not(:disabled):hover { transform: translateY(-3px); }
+.ad-lamp:disabled, .ad-lamp.pressable:disabled { cursor: default; box-shadow: none; }

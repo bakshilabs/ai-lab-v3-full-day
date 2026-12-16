@@ -21,6 +21,11 @@ export const CAM = {
   stage: { eye: [-6.0, 1.6, -2.6], at: [-1.8, 2.06, -10.6], fov: 50, shift: 0 },
   debrief: { eye: [-6.6, 1.5, -2.2], at: [-3.1, 2.3, -9.6], fov: 50, shift: -0.42 },
   tower: { eye: [11.0, 1.4, 0.6], at: [11.0, 7.4, -40], fov: 60, shift: 0.12 },
+  // PROUD-PLAN item 2: before the press, Tower Court at the height of Nan Dot's shoulder, looking up the clear strip of wall, Nan Dot and Pickle in the
+  // seat in the near third; during the ride the view follows the seat (as in Inventor Showdown); at the top it comes level with the loft balcony
+  court: { eye: [13.6, 1.6, -3.4], at: [10.6, 4.2, -12], fov: 46, shift: 0.2 },
+  ride: { back: 5.6, side: 1.6, below: -0.6, fov: 36, minY: 2.2 },
+  loft: { eye: [1.2, 12.9, 5.6], at: [-0.6, 12.7, -0.2], fov: 36, shift: 0 },   // relative to the place where Pickle stops on the balcony
   photo: { eye: [-7.2, 1.25, -2.2], at: [-5.4, 1.6, -9.4], fov: 46, shift: 0.1 },
   ...(TUNE.cam || {}) };
 // where the people stand: [x, y, z] in the world (y is the floor they stand on)
@@ -152,8 +157,9 @@ export function makeWorld(o = {}) {
       else { setCarrier(1); const top = sitPoint(); const edge = STAIRWAY(way) ? v3(ST.x2 - 0.6, 12.02, Z_WALK) : v3(top.x, 12.02, FACE + 0.12); const q = seg(t, T_UP, DUR);
         yard.tower.gate.rotation.y = -1.3 * seg(t, T_UP, T_UP + 0.4);
         let p; if (q < 0.35) { const r = q / 0.35; p = top.clone().lerp(edge, ease(r)); p.y = lerp(top.y, edge.y, r) + Math.sin(r * Math.PI) * 0.35; put(PK, p, Math.atan2(edge.x - top.x, edge.z - top.z)); }
-        else { const r = cl((q - 0.35) / 0.5); p = edge.clone().lerp(door, ease(r)); p.y += Math.abs(Math.sin(r * 14)) * 0.04; put(PK, p, Math.atan2(door.x - edge.x, door.z - edge.z)); if (r >= 1) PK.root.visible = false; }
-        PK.sit(false); if (q >= 0.86) { winPickle.root.visible = true; winPickle.root.position.set(winAt.x, winAt.y - 0.36, winAt.z + 0.1); winPickle.root.rotation.set(0, 0, 0); loftLight.intensity = 6 * seg(q, 0.86, 1); } }
+        // PROUD-PLAN item 2: he steps out onto the balcony, stops beside the loft door and turns to the child, and the loft window lights up
+        else { const stop = balcony(edge, door), r = cl((q - 0.35) / 0.4); p = edge.clone().lerp(stop, ease(r)); p.y += r < 1 ? Math.abs(Math.sin(r * 14)) * 0.04 : 0; put(PK, p, r < 1 ? Math.atan2(stop.x - edge.x, stop.z - edge.z) : lerp(Math.atan2(stop.x - edge.x, stop.z - edge.z), 0, ease(seg(q, 0.75, 0.9)))); }
+        PK.sit(false); if (q >= 0.8) loftLight.intensity = 6 * seg(q, 0.8, 0.95); }
       return; }
     // Tin Pickle goes up with a lantern on his back, and Gus carries Pickle up the stairs on a cushion
     tinLamp.visible = true;
@@ -169,6 +175,17 @@ export function makeWorld(o = {}) {
 
   // ---- the views ---------------------------------------------------------------------------------------------------------------------------------
   const camOf = (name) => ({ ...CAM[name] });
+  // PROUD-PLAN item 2: where Pickle stops on the balcony (on the landing of the stairs, beside the loft door), and the views that follow the ride
+  function balcony(edge, door) { return edge.clone().lerp(door, 0.75); }
+  function stopPoint() { if (!inv) return v3(TO.doors.loft.x, 12.02, FACE + 0.35); const keep = inv.carrier.position.clone(), kr = inv.carrier.rotation.clone(); setCarrier(1); const top = sitPoint(); inv.carrier.position.copy(keep); inv.carrier.rotation.copy(kr);
+    const door = v3(TO.doors.loft.x, 12.02, FACE + 0.35), edge = STAIRWAY(way) ? v3(ST.x2 - 0.6, 12.02, Z_WALK) : v3(top.x, 12.02, FACE + 0.12); return balcony(edge, door); }
+  function loftCam() { const p = stopPoint(), L = CAM.loft; return { eye: [p.x + L.eye[0], L.eye[1], p.z + L.eye[2]], at: [p.x + L.at[0], L.at[1], p.z + L.at[2]], fov: L.fov, shift: L.shift }; }
+  function rideCam(out, t) { const R = CAM.ride, P = out.rider === 'pickle'; let f;
+    if (P) f = PK.root.position.clone(); else if (out.lifts) f = TIN.root.position.clone(); else f = PK.root.position.clone();
+    f.y += 0.3; const to = { eye: [f.x + R.side, Math.max(R.minY, f.y - R.below), FACE + R.back], at: [f.x, f.y, f.z], fov: R.fov, shift: 0 };
+    // from the arrival at the top, the view comes level with the balcony and stays there
+    const k = ease(seg(t, T_UP - 0.4, T_UP + 0.6)); return k > 0 ? mixCam(to, loftCam(), k) : to; }
+  function followBed(out, t) { setCam(rideCam(out, t)); }
   // ---- the places of things in pixels of the picture ---------------------------------------------------------------------------------------------
   const wp = (obj) => { const v = new THREE.Vector3(); obj.getWorldPosition(v); return v; };
   const headOf = (p, up = 0.45) => { const v = wp(p.head); v.y += up; return v; };
@@ -177,7 +194,7 @@ export function makeWorld(o = {}) {
     board: () => { const v = v3(0.6, -0.28, 0.08); nameBoard.localToWorld(v); return v; }, lantern: () => (lanterns[0] ? wp(lanterns[0].children[1]) : v3(TO.beam.x, 1, FACE + 2)),
     shutter: () => { const v = v3(0, 1.42, -0.02); tripod.localToWorld(v); return v; }, junoHand: () => { const v = v3(0.3, 1.1, 0.5); F.juno.root.localToWorld(v); return v; } };
   const pxBox = (obj) => { const b = new THREE.Box3().setFromObject(obj); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const [px, py] = toView(new THREE.Vector3(x, y, z)); x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); } return [Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1)]; };
-  const measure = () => ({ juno: pxBox(F.juno.root), fizz: pxBox(F.fizz.root), gus: pxBox(F.gus.root), nanDot: pxBox(F.nanDot.root), pickle: pxBox(F.pickle.root), lanterns: yard.stage.lanterns.map((l) => pxBox(l)), tower: pxBox(yard.tower.group), board: pxBox(nameBoard) });
+  const measure = () => ({ seat: inv && inv.inv.seat && inv.parts[inv.inv.seat] ? pxBox(inv.parts[inv.inv.seat]) : null, lantern: lanterns[0] ? pxBox(lanterns[0]) : null, juno: pxBox(F.juno.root), fizz: pxBox(F.fizz.root), gus: pxBox(F.gus.root), nanDot: pxBox(F.nanDot.root), pickle: pxBox(F.pickle.root), lanterns: yard.stage.lanterns.map((l) => pxBox(l)), tower: pxBox(yard.tower.group), board: pxBox(nameBoard) });
   // a photograph of the picture as it is now, cut to w by h round the middle of the picture
   function snap(w = 480, h = 300, focus = null) { try { renderer.setRenderTarget(null); renderer.render(s.scene, cam); const c = renderer.domElement, W = view.clientWidth, H = view.clientHeight, k = c.width / W;
       const [fx, fy] = focus ? toView(focus) : [W / 2, H * 0.5]; const ch = H * 0.9, cw = Math.min(W, ch * w / h); const cx = Math.max(0, Math.min(W - cw, fx - cw / 2)), cy = Math.max(0, Math.min(H - ch, fy - ch / 2));
@@ -185,7 +202,8 @@ export function makeWorld(o = {}) {
 
   s.tick = (t, dt) => { yard.tick(t, dt); if (inv) inv.tick(t, dt); winPickle.tick(t, dt);
     for (const l of lanterns) l.rotation.z = Math.sin(t * 1.3 + l.position.x) * 0.08; };
-  return { s, yard, F, setInvention, get inv() { return inv; }, pose, restPose, stageView, photoView, towerCast, setCam, camNow, mixCam, camOf, anchors, measure, snap, drawName, nameBoard, tripod, flashBulb, C };
+  return { s, yard, F, setInvention, get inv() { return inv; }, pose, restPose, stageView, photoView, towerCast, setCam, camNow, mixCam, camOf, anchors, measure, snap, drawName, nameBoard, tripod, flashBulb, C,
+    followBed, loftCam, T_IN };
 }
 export function toView(v) { const r = view.getBoundingClientRect(); const [x, y] = project(v.x, v.y, v.z, r); return [x - r.left, y - r.top]; }
 export { cam };

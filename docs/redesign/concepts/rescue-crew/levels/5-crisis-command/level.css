@@ -115,16 +115,18 @@
 
 /* the evening from the tower: the twelve places, the cards, the marks */
 .cc-places { inset: 0; z-index: 4; }
-.cc-place { position: absolute; width: 56px; height: 56px; }
-.cc-place .cc-place-ring { position: absolute; left: 6px; top: 6px; width: 44px; height: 44px; border-width: 4px; }
+.cc-place { position: absolute; width: 40px; height: 40px; }
+.cc-place .cc-place-ring { position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-width: 4px; }
+/* the thin stalk from the ring down to its place, so that the window is seen under the ring (PROUD-PLAN item 10) */
+.cc-place::before { content: ''; position: absolute; left: 19px; top: 40px; width: 2px; height: var(--sl, 30px); background: rgba(29, 36, 51, .85); box-shadow: 0 0 0 1px rgba(255, 255, 255, .55); transform-origin: top center; transform: rotate(var(--sa, 0rad)); pointer-events: none; }
 .cc-place.wrong .cc-place-ring { border-color: #ffdf3d; }
 .cc-place-time { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); white-space: nowrap; font-size: 19px; }
-.cc-place-flag { position: absolute; left: 34px; top: -36px; width: 40px; height: 46px; animation: cc-plant .4s cubic-bezier(.3, 1.5, .5, 1); }
+.cc-place-flag { position: absolute; left: 30px; top: -36px; width: 40px; height: 46px; animation: cc-plant .4s cubic-bezier(.3, 1.5, .5, 1); }
 .cc-place-flag svg { width: 40px; height: 46px; filter: drop-shadow(0 2px 0 rgba(20, 28, 48, .55)); }
 @keyframes cc-plant { from { transform: translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
 .cc-place { animation: cc-placein .35s ease-out; }
 @keyframes cc-placein { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
-.cc-place.another::after { content: ''; position: absolute; inset: -10px; border-radius: 50%; border: 3px dashed #2aa6a0; pointer-events: none; }
+.cc-place.another::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 3px dashed #2aa6a0; pointer-events: none; }
 .cc-cards { left: 0; right: 0; top: 74px; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 6; }
 .cc-cardset { display: flex; gap: 22px; flex-wrap: nowrap; }
 /* the three counts only tell: plain white words with the thin dark edge, 20 pixels, in one row (PROUD-PLAN item 3) */

@@ -84,3 +84,4 @@ body[data-ss-view="change"] .ct-wall { opacity: 1; }
 /* PROUD-PLAN item 10: the discovery slip's top edge is 8 pixels from the top of the window whatever its number of lines, and it grows downwards;
    the brief card hangs low enough (above) that a slip of four lines does not touch it */
 .disc-slip[data-side="top"] { top: 8px !important; translate: none !important; }
+.ii-bub.far::after { display: none; }

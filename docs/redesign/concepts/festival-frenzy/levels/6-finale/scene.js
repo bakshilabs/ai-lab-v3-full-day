@@ -31,6 +31,14 @@ export const SKY = { c: [0, 10.45, -15.0], size: 10.2 };
 // the camera of the light show (PROUD-PLAN item 2): it sinks a little and steps back to a child's crouch so that the friends' faces are along the bottom
 // third and the sky with the emblem fills the rest; it tilts up 27.5 degrees
 export const SHOW_EYE = [0, 0.9, -3.5], SHOW_TILT = 27.5, SHOW_FOV = 55;
+// the last picture (PROUD-PLAN item 3): level, from behind the friends at shoulder height, looking north-north-east past the right side of the stage to
+// the sky over the hedge. yaw is degrees to the right of north; shift moves the picture's frame up by that part of its height (a lens shift), so the
+// camera stays level, its upright lines stay upright, and the sky fills the upper part. The odd light hangs in the clear sky to the right of the Lookout,
+// and Crumbs stands on the plaza in front, side on, looking at it.
+export const END = { eye: [1.6, 1.3, -5.0], yaw: 22, shift: 0.2, odd: [95, 30, -125], crumbs: [3.0, -0.75], fov: 50 };
+export const endCam = () => { const a = END.yaw * Math.PI / 180; return { eye: [...END.eye], at: [END.eye[0] + Math.sin(a) * 10, END.eye[1], END.eye[2] - Math.cos(a) * 10], fov: END.fov }; };
+// a spot d units ahead of the end camera and side units to its right
+export const endSpot = (d, side) => { const a = END.yaw * Math.PI / 180; return [END.eye[0] + Math.sin(a) * d + Math.cos(a) * side, END.eye[2] - Math.cos(a) * d + Math.sin(a) * side]; };
 export const showCam = () => { const t = SHOW_TILT * Math.PI / 180; return { eye: [...SHOW_EYE], at: [SHOW_EYE[0], SHOW_EYE[1] + Math.tan(t) * 10, SHOW_EYE[2] - 10], fov: SHOW_FOV }; };
 
 // samples the emblem's outline into n points spaced evenly along it, in the plane facing the camera (x across, y up), using the browser's own path maths
@@ -123,5 +131,7 @@ export function droneShow(ground, R, emblem) {
     go() { st.phase = 'rise'; st.rise = 0; ground.drones.fly(1); },
     hang() { st.phase = 'hang'; st.u = 1; st.rise = 1; ground.drones.fly(1); ground.drones.k = 1; },
     away() { st.phase = 'away'; st.away = 0; },
+    // after the show the emblem drifts back up to hang high over the stage, where the later steps' lower camera sees it whole (PROUD-PLAN item 2)
+    late(k = 1) { const L = [0, 12.6, -21.5], f = 7.6 / SKY.size; sky.position.set(SKY.c[0] + (L[0] - SKY.c[0]) * k, SKY.c[1] + (L[1] - SKY.c[1]) * k, SKY.c[2] + (L[2] - SKY.c[2]) * k); sky.scale.setScalar(1 + (f - 1) * k); },
     total };
   return me; }

@@ -397,8 +397,15 @@ let RC = null;
 function resultCam() { if (RC) return RC; const c = new THREE.Vector3(); for (const k of IDS) c.add(placeV(k)); c.multiplyScalar(1 / IDS.length);
   const v = X.CAMS.valley, d = new THREE.Vector3(v.eye[0] - v.at[0], v.eye[1] - v.at[1], v.eye[2] - v.at[2]).normalize();
   let far = 0; for (const k of IDS) far = Math.max(far, placeV(k).distanceTo(c));
-  const dist = far / Math.tan((40 / 2) * Math.PI / 180) * 0.95; const eye = c.clone().add(d.multiplyScalar(dist));
-  RC = { eye: eye.toArray(), at: [c.x, c.y - 1.5, c.z], fov: 40 }; return RC; }
+  // the camera comes nearer along the same line until the twelve places fill the picture from 80 pixels inside the left edge to 80 inside the right,
+  // keeping their rings clear of the counts at the top and the marks at the bottom (PROUD-PLAN item 10)
+  const at = [c.x, c.y - 1.5, c.z], W0 = view.clientWidth || 1280, H0 = view.clientHeight || 528, tc = new THREE.PerspectiveCamera(40, W0 / H0, 0.1, 2000);
+  const fits = (dd) => { tc.position.copy(c).addScaledVector(d, dd); tc.lookAt(...at); tc.updateMatrixWorld(); tc.updateProjectionMatrix(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const k of IDS) { const p = placeV(k).project(tc), [x, y] = toBox((p.x + 1) / 2 * W0, (1 - p.y) / 2 * H0); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return { ok: x0 >= 80 && x1 <= 1200 && y0 >= 190 && y1 <= 430, x0, x1 }; };
+  let lo = far * 0.6, hi = far / Math.tan((40 / 2) * Math.PI / 180) * 0.95; if (fits(hi).ok) { for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (fits(m).ok) hi = m; else lo = m; } }
+  const eye = c.clone().addScaledVector(d, hi);
+  RC = { eye: eye.toArray(), at, fov: 40 }; return RC; }
 function lampRun() { [0, 1, 2, 3, 4].forEach((i) => setTimeout(() => beep(520 + i * 90, 0.09, 'triangle', 0.05), i * 140 / SPEED)); }
 async function showPlaces(r, quick) { places.replaceChildren(); const R = r.R; X.showSnowman(true, R.slips.c.end === 'wrong' ? 'rescue' : 'plain');
   const order = IDS.slice().sort((p, q) => SL[p].q - SL[q].q);
@@ -408,12 +415,24 @@ async function showPlaces(r, quick) { places.replaceChildren(); const R = r.R; X
     if (end === 'late') m.append(el('span', 'cc-place-time rc-on-picture', lateTime(R, k)));
     if (end === 'wrong') { const f = el('span', 'cc-place-flag'); f.innerHTML = '<svg viewBox="0 0 40 46" aria-hidden="true"><rect x="3" y="2" width="3" height="42" fill="#3a3e48"/><path d="M6 4 H36 V24 H6 Z" fill="#f4f0e4" stroke="#1d2433" stroke-width="2"/><path d="M12 9 L30 19 M30 9 L12 19" stroke="#a8362a" stroke-width="3.2" stroke-linecap="round"/></svg>'; m.append(f); }
     places.append(m); placePlaces();
-    const g = PLACE[SL[k].place].glow; if (g && end !== 'wrong') { if (end === 'onTime') V.light(g, 1, false); else setTimeout(() => V.light(g, 0.85, false), 300 / SPEED); }
+    const g = PLACE[SL[k].place].glow; if (g) V.light(g, end === 'onTime' ? 1 : 0, false);   // amber when it went as it should, blue-grey when late or not needed (PROUD-PLAN item 10)
     if (end === 'onTime') beep(660, 0.06, 'triangle', 0.04); else if (end === 'late') beep(440, 0.08, 'triangle', 0.035); else SOUND.knock();
     if (k === 'c' && end === 'wrong') { SOUND.laugh(); }
-    if (!quick) await sleep(ST.repeat ? 0.25 : 0.36); }
-  V.lightAll(1, false); }
-function placePlaces() { for (const m of places.children) { const [x, y] = proj(placeV(m.dataset.k)); pos(m, x - 28, y - 28); } }
+    if (!quick) await sleep(ST.repeat ? 0.17 : 0.33); }
+  // the other windows of the valley stay softer than the windows of the twelve decisions that went as they should
+  const mine = new Set(IDS.map((k) => PLACE[SL[k].place].glow).filter(Boolean)); const keep = {}; for (const k of IDS) { const g = PLACE[SL[k].place].glow; if (g) keep[g] = Math.max(keep[g] ?? 0, R.slips[k].end === 'onTime' ? 1 : 0); }
+  V.lightAll(0.45, false); for (const g of mine) V.light(g, keep[g], false); }
+// each ring, 40 pixels across, stands 30 pixels above its place on a thin stalk; the rings of decisions that share one building stand in a row above it,
+// 8 pixels apart, and no two rings touch (PROUD-PLAN item 10)
+const RING = 40, STALK = 30, GAP = 8;
+function placePlaces() { const list = [...places.children].map((m) => { const [x, y] = proj(placeV(m.dataset.k)); return { m, x, y, key: SL[m.dataset.k].place }; });
+  const groups = new Map(); for (const q of list) { if (!groups.has(q.key)) groups.set(q.key, []); groups.get(q.key).push(q); }
+  for (const g of groups.values()) { const n = g.length, cx = g.reduce((a, q) => a + q.x, 0) / n, cy = g.reduce((a, q) => a + q.y, 0) / n; g.sort((a, b) => a.m.dataset.k.localeCompare(b.m.dataset.k));
+    g.forEach((q, i) => { q.rx = cx + (i - (n - 1) / 2) * (RING + GAP); q.ry = cy - STALK - RING / 2; q.bx = cx; q.by = cy; }); }
+  // rings of different buildings that would still touch are moved apart sideways
+  const all = list.slice().sort((a, b) => a.rx - b.rx); for (let pass = 0; pass < 4; pass++) for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j];
+    if (Math.abs(a.ry - b.ry) < RING + GAP && Math.abs(a.rx - b.rx) < RING + GAP) { const push = (RING + GAP - Math.abs(a.rx - b.rx)) / 2 + 0.5, s2 = a.rx <= b.rx ? 1 : -1; a.rx -= push * s2; b.rx += push * s2; } }
+  for (const q of list) { pos(q.m, q.rx - RING / 2, q.ry - RING / 2); const dx = q.bx - q.rx, dy = q.by - (q.ry + RING / 2); q.m.style.setProperty('--sx', `${dx.toFixed(1)}px`); q.m.style.setProperty('--sl', `${Math.hypot(dx, dy).toFixed(1)}px`); q.m.style.setProperty('--sa', `${Math.atan2(-dx, dy).toFixed(3)}rad`); } }
 const cap = (s2) => s2.charAt(0).toUpperCase() + s2.slice(1);
 function resultSentence(R) { let s2 = `${cap(NUM[R.onTime].toLowerCase())} of the twelve went as they should.`;
   if (R.slips.e.end === 'late' && R.slips.e.pop === hm(16, 30) && R.slips.c.truckAway.includes(2)) s2 += ' Pop Harris waited until 16:30, because the truck crew were at the snowman.';

@@ -6,7 +6,7 @@
 // ?at=<name> opens one step (show, debrief, debrief-2, q1, q2, q3, card, card-closed, jobs, class, end); ?speed=N plays faster; ?next=<words> names the
 // last button inside the joined game. For ?at=card and ?at=card-closed the play script adds ?disc=all or ?disc=none (the discovery module's own checks).
 import { $, says, setTray, btn, setPlace, showTitle } from '../../../level-kit/shell.js';
-import { THREE, newScene, setScene, start, QS, cam, view, tw, wait, glide } from '../../../level-kit/stage.js';
+import { THREE, newScene, setScene, start, QS, cam, view, tw, wait, glide, ease } from '../../../level-kit/stage.js';
 import { chime, jingle, beep } from '../../../level-kit/sound.js';
 import { hold } from '../../../instruct/instruct.js';
 import { glass, factCard } from '../../../discovery/discovery.js';
@@ -15,7 +15,7 @@ import { DISCOVERIES } from '../../ground/discoveries.js';
 import { readAll, readField, writeField, gameSteps, markStep } from '../../ground/record.js';
 import { makeAlive, aliveLabel } from '../../ground/alive.js';
 import { snd, ambience } from '../../ground/fest-sound.js';
-import { buildPlace, droneShow, camAt, showCam, spot, toEye, JOBS, BACK, AT as SPOTS, TILT } from './scene.js';
+import { buildPlace, droneShow, camAt, showCam, endCam, endSpot, END, spot, toEye, JOBS, BACK, AT as SPOTS, TILT } from './scene.js';
 import { W, facts, deeds, didCards, asked, leadFor, q1Yes, q2Yes, notices, chose, planCounts, READY, STEPS, ORDER } from './words.js';
 import { lineupPic, buzzPic, wheelPic, didPic, q1Evidence, q2Evidence, q3Evidence, windowPic, page2Html } from './pictures.js';
 
@@ -96,7 +96,7 @@ async function lightShow(quick = false) { setStep('show'); S.busy = true; busyFr
   readyAgain();   // the light show itself is the wait the brief counts (8 seconds); the cheer and the banner follow at once
   // the crowd cheers, Bo points, and Crumbs barks once; the camera comes back down while they cheer
   jingle(); for (const n of ['pia', 'tariq', 'wren', 'marlo']) people[n].cheer(2.0); people.bo.pose('point'); crumbs.spin(); try { snd.bark(); } catch (e) { /* no sound */ }
-  if (!quick) { glide(base, 1.4); await wait(1.4); } else { s.eye = base.eye; s.at = base.at; }
+  if (!quick) { glide(base, 1.4); tw(1.4, (k) => show.late(ease(k))); await wait(1.4); } else { s.eye = base.eye; s.at = base.at; s.fov = base.fov; } show.late(1);
   people.bo.pose('stand'); for (const n of ['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines']) people[n].look([0, 1.35, -6]); S.busy = false; await debrief(); }
 
 // ---- step 3: the Mission Debrief, a long cloth banner from the front of the stage roof -------------------------------------------------------------------
@@ -175,13 +175,18 @@ async function classStep() { setStep('class'); for (const b of boards) b.hidden 
   sayNow(W.classSay); const b = btn(W.goOn, 'sun', () => { if (S.busy) return tooEarly(); C.moveOn++; theEnd(); }); setTray([sp(), b]); setNext(b); }
 
 // ---- step 8: the end. The emblem breaks into twelve lights that fly home to the Sky Tower; one odd light blinks to the north ------------------------------------
+// the end's camera: the kit's own camera, with the frame lifted by lens.shift of its height (THREE's view offset), so that the camera stays level
+const lens = { shift: 0 };
+function lensCam(c) { const f = s.fov * Math.PI / 180, min = s.minAspect || 1.9; c.fov = c.aspect >= min ? s.fov : 2 * Math.atan(Math.tan(f / 2) * min / c.aspect) * 180 / Math.PI;
+  c.position.set(...s.eye); c.lookAt(...s.at); const w = view.clientWidth, h = view.clientHeight; if (lens.shift > 0.001) c.setViewOffset(w, h, 0, -lens.shift * h, w, h); else c.clearViewOffset(); }
 let oddOn = false; const ODD = [new THREE.MeshBasicMaterial({ color: new THREE.Color('#8affb8').multiplyScalar(1.8) }), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff8ad8').multiplyScalar(1.8) })];
 async function theEnd(quick = false) { setStep('end'); S.busy = true; busyFrom(); setTray([]); for (const e of signs) e.hidden = true; people.pia.pose('stand'); people.luna.pose('up');
   if (banner) banner.classList.add('gone'); save(); show.away(); try { snd.whoosh(); } catch (e) { /* no sound */ }
-  // the camera turns 20 degrees to follow the lights towards the Sky Tower in the north-west (QUESTIONS.md: the brief says "to the right")
-  const turn = camAt(TILT, 20); if (!quick) { glide(turn, 3.2); await wait(3.4); } else { s.eye = turn.eye; s.at = turn.at; }
-  ground.beyond.oddLight.position.set(10, 95, -130); ground.beyond.oddLight.scale.setScalar(9); ground.beyond.oddLight.visible = true; oddOn = true; try { snd.tip(); } catch (e) { /* no sound */ }
-  const odd = ground.beyond.oddLight.position; crumbs.face(Math.atan2(odd.x - crumbs.root.position.x, odd.z - crumbs.root.position.z));
+  // PROUD-PLAN item 3: the camera glides to stand level behind the friends at shoulder height and looks north-north-east past the stage's right side;
+  // a lens shift lifts the frame so that the sky fills its upper part while upright lines stay upright. Crumbs trots out in front, side on.
+  const turn = endCam(); s.camera = lensCam; if (!quick) { glide(turn, 3.2); tw(3.2, (k) => { lens.shift = END.shift * ease(k); }); await wait(3.4); } else { s.eye = turn.eye; s.at = turn.at; s.fov = turn.fov; lens.shift = END.shift; }
+  ground.beyond.oddLight.position.set(...END.odd); ground.beyond.oddLight.scale.setScalar(4.2); ground.beyond.oddLight.visible = true; oddOn = true; try { snd.tip(); } catch (e) { /* no sound */ }
+  const odd = ground.beyond.oddLight.position; { const [cx, cz] = endSpot(...END.crumbs); crumbs.at(cx, 0, cz); crumbs.face(Math.atan2(odd.x - cx, odd.z - cz)); }
   for (const n of ['pia', 'tariq', 'wren', 'bo', 'marlo', 'ines']) people[n].look([odd.x, odd.y, odd.z]);
   sayNow(W.endSay); jingle();
   try { if (FRAMED) window.parent.postMessage({ festivalFrenzy: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
@@ -214,7 +219,13 @@ window.fest = { counts: C, get step() { return S.step; }, get busy() { return S.
     let lant = 0; for (const l of ground.lanterns) { l.getWorldPosition(v); const [x, y] = scr(v); if (l.visible && near(v) && inBox(em, x, y)) lant++; }
     BX.setFromObject(ground.stage.g); const roofTop = Math.min(...[BX.min.x, BX.max.x].flatMap((x) => [BX.min.z, BX.max.z].map((z) => scr(new THREE.Vector3(x, BX.max.y, z))[1])));
     const lk = ground.lookout.g; const clocks = []; lk.updateMatrixWorld(); lk.traverse((o) => { if (o.isMesh && o.material && o.material.map && o.geometry.type === 'PlaneGeometry' && o.visible) { o.getWorldPosition(v); const [x, y] = scr(v); const facing = new THREE.Vector3(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion())).dot(new THREE.Vector3().subVectors(cpos, v)) > 0; if (x > -20 && x < w + 20 && y > -20 && y < h + 20 && facing) clocks.push([Math.round(x), Math.round(y)]); } });
-    return { emblem: em, inside: em.x >= 0 && em.y >= 0 && em.x + em.w <= w && em.y + em.h <= h, bunting: bunt, lanterns: lant, roofTop, clocks, faces: Object.fromEntries(['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines'].map((n) => [n, faceOf(people[n])]).concat([['tip', faceOf(tip)]])), h }; },
+    const ol = ground.beyond.oddLight; ol.getWorldPosition(v); const [ox, oy] = scr(v), oz = V.z; const rr = new THREE.Vector3(v.x, v.y + 0.7 * ol.scale.y, v.z); const [, oy2] = scr(rr); const oddPx = { x: ox, y: oy, d: Math.abs(oy - oy2) * 2, front: oz < 1 };
+    const others = []; for (const l of ground.lanterns) { l.getWorldPosition(v); if (v.distanceTo(cpos) > 0.5 && new THREE.Vector3().subVectors(v, cpos).dot(cam.getWorldDirection(new THREE.Vector3())) > 0) others.push(['lantern', ...scr(v)]); }
+    for (const dr of ground.drones.list) { dr.d.getWorldPosition(v); if (new THREE.Vector3().subVectors(v, cpos).dot(cam.getWorldDirection(new THREE.Vector3())) > 0) others.push(['drone', ...scr(v)]); }
+    lk.traverse((o) => { if (o.isMesh && o.geometry.type === 'BoxGeometry' && o.geometry.parameters.depth < 0.05 && o.geometry.parameters.width > 0.3 && o.geometry.parameters.width < 0.35) { o.getWorldPosition(v); others.push(['lamp', ...scr(v)]); } });
+    const near2 = others.filter((q) => q[1] > -50 && q[1] < w + 50 && q[2] > -50 && q[2] < h + 50).map((q) => [q[0], Math.round(Math.hypot(q[1] - ox, q[2] - oy))]).sort((a, b) => a[1] - b[1]).slice(0, 3);
+    BX.setFromObject(crumbs.root); const cy = [BX.min.y, BX.max.y].map((y) => scr(new THREE.Vector3((BX.min.x + BX.max.x) / 2, y, (BX.min.z + BX.max.z) / 2))[1]); const crumbsPx = Math.round(Math.abs(cy[0] - cy[1]));
+    return { odd: oddPx, nearestLights: near2, crumbs: crumbsPx, emblem: em, inside: em.x >= 0 && em.y >= 0 && em.x + em.w <= w && em.y + em.h <= h, bunting: bunt, lanterns: lant, roofTop, clocks, faces: Object.fromEntries(['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines'].map((n) => [n, faceOf(people[n])]).concat([['tip', faceOf(tip)]])), h }; },
   protect: () => ({ faces: Object.fromEntries(['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines'].map((n) => [n, faceOf(people[n])])), tall: Object.fromEntries(['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines'].map((n) => [n, tall(people[n])]).concat([['tip', tall(tip)]])),
     banner: banner && !banner.classList.contains('rolled') && !banner.classList.contains('gone') ? rectIn(banner.querySelector('.cloth')) : null, boards: boards.map(rectIn), signs: signs.map(rectIn) }),
   cam: () => ({ p: cam.position.toArray(), fov: cam.fov, aspect: cam.aspect }) };
@@ -228,12 +239,12 @@ async function begin() { await wait(0.3);
     case 'show-half': case 'show-done': { launch.hidden = true; setStep('show'); const c = showCam(); s.eye = c.eye; s.at = c.at; s.fov = c.fov; show.go(); show.st.rise = 1; show.st.phase = 'draw'; ground.drones.k = 1;
       if (AT_ === 'show-half') show.st.hold = 0.5; else show.hang(); sayNow(W.emblem); return; }
     case 'debrief': case 'debrief-2': await lightShow(true); if (AT_ === 'debrief-2') turnPage(); return;
-    case 'q1': case 'q2': case 'q3': { show.go(); show.hang(); S.quizOnly = true; const k = { q1: 'wren', q2: 'ines', q3: 'notices' }[AT_]; const list = S.asked.includes(k) ? S.asked : [...S.asked, k];
+    case 'q1': case 'q2': case 'q3': { show.go(); show.hang(); show.late(1); S.quizOnly = true; const k = { q1: 'wren', q2: 'ines', q3: 'notices' }[AT_]; const list = S.asked.includes(k) ? S.asked : [...S.asked, k];
       setStep('questions'); const n = list.indexOf(k) + 1; await ask(k, n, list.length); return; }
-    case 'card': case 'card-closed': show.go(); show.hang(); await cardStep(); return;
-    case 'jobs': show.go(); show.hang(); await jobs(true); return;
-    case 'class': show.go(); show.hang(); await classStep(); return;
-    case 'end': show.go(); show.hang(); await theEnd(); return;
+    case 'card': case 'card-closed': show.go(); show.hang(); show.late(1); await cardStep(); return;
+    case 'jobs': show.go(); show.hang(); show.late(1); await jobs(true); return;
+    case 'class': show.go(); show.hang(); show.late(1); await classStep(); return;
+    case 'end': show.go(); show.hang(); show.late(1); await theEnd(); return;
     default: await opening(); }
 }
 begin();
