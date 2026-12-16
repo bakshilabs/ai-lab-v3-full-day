@@ -301,7 +301,8 @@ function cues(o, t, fired, spd) { const at = (name, s, fn) => { if (t >= s && !f
   if (!o.holds && o.lifts) at('out', 3.1, () => sound('whistle', { gain: 0.6 * g }));
   if (o.rider === 'pickle') { if (!o.dry) at('shake', 5.0, () => sound('splash', { gain: 0.4 * g })); at('bark', 5.6, () => sound('bark', { gain: 0.6 * g })); at('gate', 4.85, () => sound('clank', { gain: 0.25 * g })); } }
 async function ride(o = {}) { if (ST.busy) return; ST.busy = true; closeBig(); const repeat = ST.rides > 0, spd = o.speed || (repeat ? 2 : 1); const inv = clone(ST.inv); const out = result(inv);
-  if (repeat && !ST.repeatSaid) { ST.repeatSaid = true; flo([W.double]); }
+  // PROUD-PLAN round 2 item 1: from the press until the result, Florence's band gives no order that has already been carried out
+  if (repeat && !ST.repeatSaid) { ST.repeatSaid = true; flo([W.double]); } else flo([]);
   if (out.rider === 'tin' && !o.final) { bubble('nan', W.notMine); }
   setTray([]); starter.classList.add('go'); const t0 = performance.now(); sound('tick', { gain: 1 });
   const pic = await playFilm(out, spd);

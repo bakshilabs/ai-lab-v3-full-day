@@ -30,6 +30,8 @@ export function makeWorld({ flag = 'stripes', flagColour = '#ec6a52', cam: camOv
   portCamera(s, { eye: [...V0.eye], at: [...V0.at], fov: V0.fov, near: 0.05, far: 3000 });
   const port = buildPort(s, { hour: HOUR, flag, near: [-12, 8], lorries: 0, cranes: { A: CRANE_PLACES.W2.x, B: CRANE_PLACES.M1.x, C: CRANE_PLACES.E2.x } });
   port.board.set([]); port.setNight(1); port.room.light.intensity = 3;
+  // PROUD-PLAN item 3: the string of pennants is small and hangs by the mast (no pennant taller than 90 pixels), shrunk towards the mast end of the string
+  { const pen = port.tower.children.find((o) => o.name === 'pennants'); if (pen) { const k = 0.4, a = new THREE.Vector3(6.15, 22 + 5.0, 5.0); pen.scale.setScalar(k); pen.position.copy(a.multiplyScalar(1 - k)); } }
   const cast = [], extra = [];
   const faceTo = (o, x, z, add = 0) => { o.rotation.y = Math.atan2(x - o.position.x, z - o.position.z) + add; return o; };
   // places relative to the balcony camera: right of its line of sight by r, forward by f (the people stay framed when the camera is tried elsewhere)
@@ -38,6 +40,8 @@ export function makeWorld({ flag = 'stripes', flagColour = '#ec6a52', cam: camOv
 
   // ---- the terrace: Marla leaning on the rail with her mug, Finn in a blanket on a low crate beside her, Anchor asleep on a coil of rope ---------
   const marla = person(s.g, 'marla', { at: rel(-1.3, 2.2), pose: 'lean', mood: 'smile' }); faceTo(marla, E[0], E[2], 0.75); const mg = mug(null); marla.hold(mg, 'R', [0, -0.12, 0.08]); cast.push(marla);
+  // PROUD-PLAN item 3: Marla stands upright with her forearms on the rail; nothing of the leaning pose tilts her body or her legs
+  { const J = marla.joints; J.torso.rotation.z = 0; J.hips.rotation.z = 0; for (const leg of [J.legL, J.legR]) { leg.hip.rotation.set(0, 0, 0); leg.knee.rotation.set(0, 0, 0); } J.armL.sh.rotation.set(-0.85, 0, 0.12); J.armL.el.rotation.set(-0.55, 0, 0); }
   // Finn sits on the rail's lower bar; a small wooden crate under him makes the seat readable (port QUESTIONS.md 13)
   const seatAt = rel(-0.45, 2.25); const seat = group(s.g, ...seatAt); box(seat, 0, 0, 0, 0.55, 0.36, 0.42, mat('#9a7048', { tex: 'planks', bump: 0.8, rough: 0.75 })); faceTo(seat, E[0], E[2]);
   const finn = person(s.g, 'finn', { at: [seatAt[0], FL + 0.36, seatAt[2]], pose: 'sit', mood: 'grin' }); faceTo(finn, E[0], E[2], -0.45); cast.push(finn);

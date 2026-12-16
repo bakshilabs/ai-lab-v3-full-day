@@ -207,9 +207,12 @@ function layout() { requestAnimationFrame(layout); const vw = view.clientWidth, 
   if (!can.hidden) { const [x, y] = Wd.stationTop(); setXY(can, x - can.offsetWidth / 2, y - can.offsetHeight + 6); }
   if (!ring.hidden) { const [x, y, ok] = Wd.toView(Wd.lampWorld()); ring.style.visibility = ok && x > 0 && x < vw && y > 0 && y < vh ? '' : 'hidden'; setXY(ring, x - ring.offsetWidth / 2, y - ring.offsetHeight / 2); }
   for (const [who, o] of [['marla', Wd.marla], ['finn', Wd.finn]]) { const b = bubs[who]; if (b.hidden) continue; const [x, y, ok] = Wd.headOf(o); if (!ok) continue; setXY(b, Math.max(70, Math.min(vw - b.offsetWidth - 12, x - b.offsetWidth / 2)), Math.max(64, y - b.offsetHeight - 16)); }
-  setXY(portraits, (vw - portraits.offsetWidth) / 2 + 150, vh - portraits.offsetHeight - 10);
-  if (!jobsRow.hidden) setXY(jobsRow, (vw - jobsRow.offsetWidth) / 2, Math.max(70, vh * 0.42 - jobsRow.offsetHeight / 2));
-  if (!photo.hidden) setXY(photo, (vw - photo.offsetWidth) / 2 + 60, Math.max(56, (vh - photo.offsetHeight) / 2 - 20));
+  // PROUD-PLAN item 3: the portraits stand in a row along the bottom edge at the right, clear of Finn and his crate
+  setXY(portraits, vw - portraits.offsetWidth - 16, vh - portraits.offsetHeight - 10);
+  // the three jobs stand at the right, over the water, where no person is behind their words (PROUD-PLAN item 3)
+  if (!jobsRow.hidden) setXY(jobsRow, vw - jobsRow.offsetWidth - 14, Math.max(70, vh * 0.42 - jobsRow.offsetHeight / 2));
+  // the photograph stands at the right, so that Finn's bubble stands outside it (PROUD-PLAN item 3)
+  if (!photo.hidden) setXY(photo, vw - photo.offsetWidth - 28, Math.max(56, (vh - photo.offsetHeight) / 2 - 20));
   portraits.hidden = ['lamp', 'end'].includes(ST.step); }
 requestAnimationFrame(layout);
 

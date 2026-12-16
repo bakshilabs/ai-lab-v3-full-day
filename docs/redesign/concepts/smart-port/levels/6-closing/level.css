@@ -29,6 +29,8 @@
 .cl-portraits { display: flex; gap: 14px; pointer-events: none !important; }
 .cl-portrait { width: 110px; height: 110px; pointer-events: auto; cursor: default; filter: drop-shadow(0 6px 10px rgba(8,12,28,.55)); }
 .cl-portrait svg { width: 100%; height: 100%; display: block; }
+/* PROUD-PLAN item 3: no ring round a portrait that could look like the edge of a button */
+.cl-portrait .cl-face > circle:nth-of-type(2) { display: none; }
 .cl-portrait .cl-eyes { transition: transform 90ms linear; }
 .cl-portrait.wob { animation: cl-wob 420ms ease-in-out; }
 .cl-portrait.hop { animation: cl-hop 460ms cubic-bezier(.3,.7,.4,1.3); }
@@ -37,8 +39,8 @@
 @keyframes cl-hop { 40% { translate: 0 -16px; } }
 
 /* ---- the three jobs: portraits that rise along the rail, each with its sentence in white words ------------------------------------------------------ */
-.cl-jobs { display: flex; gap: 34px; align-items: flex-start; pointer-events: none !important; }
-.cl-job { margin: 0; width: 250px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: auto; cursor: default; }
+.cl-jobs { display: flex; gap: 12px; align-items: flex-start; pointer-events: none !important; }
+.cl-job { margin: 0; width: 212px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: auto; cursor: default; }
 .cl-jobface { width: 132px; height: 152px; filter: drop-shadow(0 8px 12px rgba(8,12,28,.6)); }
 .cl-job figcaption { font: 700 20px/1.3 var(--ui-body, Inter, sans-serif); text-align: center; }
 .cl-jobs.rise .cl-job { animation: cl-rise 700ms cubic-bezier(.2,.8,.3,1.1) both; }
@@ -75,8 +77,11 @@
 /* the page of notes: three pictures in a row, each 200 pixels wide, and three plain lines under them */
 .cl-notes .dq-cols.dq-n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* PROUD-PLAN item 4: Hand-off Debugger's two cards (box 07 in the fog and the mended message) join the page as a fourth column */
-.cl-notes .dq-cols.dq-n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.cl-notes .dq-col[data-col="handoff"] .dq-card .dq-pic > svg, .cl-notes .dq-col[data-col="handoff"] .dq-card .dq-pic .cl-slip { width: 100%; max-height: 96px; }
+.cl-notes .dq-cols.dq-n4 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cl-notes .dq-col[data-col="handoff"] { grid-column: span 2; }
+.cl-notes .dq-col[data-col="handoff"] .dq-cards { display: flex; flex-direction: row; gap: 10px; align-items: stretch; }
+.cl-notes .dq-col[data-col="handoff"] .dq-cards > * { flex: 1 1 0; min-width: 0; max-width: none; }
+.cl-notes .dq-cols.dq-n4 .dq-card .dq-pic svg { width: 100%; max-width: 200px; }
 .cl-notes .dq-card { max-width: 300px; }
 .cl-notes .dq-card .dq-pic svg { width: 200px; max-height: none; }
 .cl-lines3 { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }

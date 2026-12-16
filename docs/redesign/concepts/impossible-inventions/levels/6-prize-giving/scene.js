@@ -18,7 +18,8 @@ const TO = TOWER, FACE = TO.face, ST = TO.stairs, Z_OUT = FACE + 1.2 + ST.width 
 const SX = STAGE.x, SZ = STAGE.z, SH = STAGE.h, FRONT = SZ + STAGE.d / 2;
 // the views. eye and at are [x, y, z]; fov is the vertical angle; shift moves the picture up by that part of its half height (a lens shift)
 export const CAM = {
-  stage: { eye: [-6.0, 1.6, -2.6], at: [-1.8, 2.06, -10.6], fov: 50, shift: 0 },
+  // PROUD-PLAN round 2 item 2: the stage and the photograph seen with a longer lens, nearer, so that the people are large and the paving small
+  stage: { eye: [-5.3, 1.68, -3.93], at: [-1.8, 2.06, -10.6], fov: 40, shift: 0 },
   debrief: { eye: [-6.6, 1.5, -2.2], at: [-3.1, 2.3, -9.6], fov: 50, shift: -0.42 },
   tower: { eye: [11.0, 1.4, 0.6], at: [11.0, 7.4, -40], fov: 60, shift: 0.12 },
   // PROUD-PLAN item 2: before the press, Tower Court at the height of Nan Dot's shoulder, looking up the clear strip of wall, Nan Dot and Pickle in the
@@ -26,7 +27,7 @@ export const CAM = {
   court: { eye: [11.75, 1.6, -4.55], at: [11.0, 1.6, -40], fov: 40, shift: 0.3 },
   ride: { back: 5.6, side: 1.6, below: -0.6, fov: 36, minY: 2.2 },
   loft: { eye: [0.6, 12.9, 4.0], at: [-0.7, 12.6, -0.2], fov: 36, shift: 0 },   // relative to the place where Pickle stops on the balcony
-  photo: { eye: [-7.2, 1.25, -2.2], at: [-5.4, 1.6, -9.4], fov: 46, shift: 0.1 },
+  photo: { eye: [-6.84, 1.32, -3.65], at: [-5.4, 1.9, -9.4], fov: 40, shift: 0.1 },
   ...(TUNE.cam || {}) };
 // where the people stand: [x, y, z] in the world (y is the floor they stand on)
 export const PLACE = {
@@ -37,7 +38,8 @@ export const PLACE = {
   // the photograph: everybody in a row in front of the stage, the name board in the middle
   pNan: [SX - 1.7, 0, FRONT + 1.0], pJuno: [SX - 0.75, 0, FRONT + 1.35], pFizz: [SX + 0.55, 0, FRONT + 1.0], pGus: [SX + 1.6, 0, FRONT + 1.15], pBao: [SX + 2.65, 0, FRONT + 0.85],
   towerNan: [-0.8, 2.1, 0.7],   // at the tower: [x, z] from the invention's foot, and the way she faces
-  pPopper: [SX - 2.95, 0, FRONT + 0.6], pPickle: [SX - 1.15, 0, FRONT + 1.75], pBoard: [SX - 0.15, 0, FRONT + 1.7], tripod: [SX - 1.45, 0, FRONT + 4.6],
+  pPopper: [SX - 2.95, 0, FRONT + 0.6], pPickle: [SX - 1.15, 0, FRONT + 1.75], pBoard: [SX - 0.15, 0, FRONT + 1.7], tripod: [SX - 1.09, 0, FRONT + 3.15],   // moved with the photograph's eye (round 2 item 2)
+ 
   ...(TUNE.place || {}) };
 export const DUR = 6;   // the bedtime ride
 const lerp = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k), cl = (k) => Math.max(0, Math.min(1, k)), seg = (t, a, b) => cl((t - a) / (b - a));
@@ -96,7 +98,15 @@ export function makeWorld(o = {}) {
     if (way === 'hoist' && inv.parts.hoist.userData.pulley) inv.parts.hoist.userData.pulley.visible = false;
     LANT(inv.carrier, -0.72, inv.seatAt.y + 0.55, 0.32); LANT(inv.carrier, 0.72, inv.seatAt.y + 0.55, 0.32);
     restPose(); return inv; }
-  const sitPoint = () => { const v = inv.seatAt.clone(); inv.carrier.localToWorld(v); return v; };
+  const sitPoint = () => { const v = inv.seatAt.clone(); inv.carrier.updateWorldMatrix(true, false); inv.carrier.localToWorld(v); return v; };
+  // PROUD-PLAN round 2 item 1: in the kennel pod the rider sits with the door open and his head out of the door at the pod's own +x end
+  const POD_OUT = 0.57;
+  const inPod = () => !!(inv && inv.inv.seat === 'pod' && inv.parts.pod);
+  const podDir = () => { const pod = inv.parts.pod; pod.updateWorldMatrix(true, false); const a = pod.localToWorld(v3(0, 0, 0)), b = pod.localToWorld(v3(1, 0, 0)); return b.sub(a).setY(0).normalize(); };
+  const seatIn = () => { const p = sitPoint(); if (inPod()) p.add(podDir().multiplyScalar(POD_OUT)); return p; };
+  const seatFace = () => { if (!inPod()) return Math.PI / 2; const k = podDir(); return Math.atan2(k.x, k.z); };
+  const podDoor = (open) => { if (inPod() && inv.parts.pod.userData.door) inv.parts.pod.userData.door.rotation.z = open ? 1.2 : 0; };
+  let wagged = false;
   function stairPath(k) { const fl = yard.tower.flights; const parts = [{ a: [ST.x1 - 0.75, 0], b: [ST.x1, 0], w: 0.08 }, ...fl.map((f) => ({ a: [f.xa, f.y0], b: [f.xb, f.y0 + 4], w: 0.3 }))];
     let u = cl(k), acc = 0; for (const p of parts) { if (u <= acc + p.w + 1e-6 || p === parts[parts.length - 1]) { const q = cl((u - acc) / p.w); return { x: lerp(p.a[0], p.b[0], q), y: lerp(p.a[1], p.b[1], q), dir: Math.sign(p.b[0] - p.a[0]) }; } acc += p.w; }
     return { x: ST.x2, y: 12, dir: 1 }; }
@@ -143,7 +153,7 @@ export function makeWorld(o = {}) {
   // ---- the bedtime ride, as a film. out: { rider: 'pickle'|'tin', lifts } ------------------------------------------------------------------------------
   const T_IN = 1.3, T_UP = 4.6, PK = F.pickle, TIN = F.tin;
   const FOOT = () => { const r = invRoot.position; return v3(r.x + 1.3, 0, r.z + 1.0); };
-  function restPose() { if (!inv) return; setCarrier(0); inv.carrier.rotation.set(0, 0, 0); winPickle.root.visible = false; loftLight.intensity = 0; cushion.visible = false; tinLamp.visible = false;
+  function restPose() { if (!inv) return; setCarrier(0); inv.carrier.rotation.set(0, 0, 0); winPickle.root.visible = false; loftLight.intensity = 0; cushion.visible = false; tinLamp.visible = false; podDoor(false); PK.lookUp(0);
     TIN.root.position.set(0, -60, 0); }
   function towerCast() { // who stands at the foot of the tower for the ride
     const f = FOOT(); PK.at(f.x, 0, f.z).face(-2.4).sit(true); PK.root.rotation.x = 0; PK.root.visible = true;
@@ -153,19 +163,22 @@ export function makeWorld(o = {}) {
     const put = (obj, p, face = Math.PI / 2) => { obj.root.position.copy(p); obj.root.rotation.set(0, face, 0); };
     const door = v3(TO.doors.loft.x, 12.02, FACE + 0.35);
     if (P) { // Pickle walks to the seat, rides up by lantern light, trots in through the loft door, and the loft window lights with his outline
-      if (t < T_IN) { const q = ease(seg(t, 0, T_IN)); const sp = sitPoint(); const p = f.clone().lerp(sp, q); p.y = lerp(0, sp.y, q) + Math.sin(q * Math.PI) * 0.3; put(PK, p, Math.atan2(sp.x - f.x, sp.z - f.z)); PK.sit(q > 0.85); }
-      else if (t < T_UP) { setCarrier(ease(seg(t, T_IN, T_UP))); put(PK, sitPoint()); PK.sit(true); if (inv.parts.hoist) inv.parts.hoist.userData.crank.rotation.x = t * 9; }
+      if (t < T_IN) { const q = ease(seg(t, 0, T_IN)); const sp = seatIn(); const p = f.clone().lerp(sp, q); p.y = lerp(0, sp.y, q) + Math.sin(q * Math.PI) * 0.3; put(PK, p, Math.atan2(sp.x - f.x, sp.z - f.z)); PK.sit(q > 0.85); wagged = false; }
+      else if (t < T_UP) { setCarrier(ease(seg(t, T_IN, T_UP))); put(PK, seatIn(), seatFace()); podDoor(true); PK.sit(true); if (inv.parts.hoist) inv.parts.hoist.userData.crank.rotation.x = t * 9; }
       else { setCarrier(1); const top = sitPoint(); const edge = STAIRWAY(way) ? v3(ST.x2 - 0.6, 12.02, Z_WALK) : v3(top.x, 12.02, FACE + 0.12); const q = seg(t, T_UP, DUR);
         yard.tower.gate.rotation.y = -1.3 * seg(t, T_UP, T_UP + 0.4);
         let p; if (q < 0.35) { const r = q / 0.35; p = top.clone().lerp(edge, ease(r)); p.y = lerp(top.y, edge.y, r) + Math.sin(r * Math.PI) * 0.35; put(PK, p, Math.atan2(edge.x - top.x, edge.z - top.z)); }
         // PROUD-PLAN item 2: he steps out onto the balcony and stops beside the loft door, side on to the child, and the loft window lights up
-        else { const stop = balcony(edge, door), r = cl((q - 0.35) / 0.4); p = edge.clone().lerp(stop, ease(r)); p.y += r < 1 ? Math.abs(Math.sin(r * 14)) * 0.04 : 0; put(PK, p, Math.atan2(stop.x - edge.x, stop.z - edge.z)); }
+        else { const stop = balcony(edge, door), r = cl((q - 0.35) / 0.4); p = edge.clone().lerp(stop, ease(r)); p.y += r < 1 ? Math.abs(Math.sin(r * 14)) * 0.04 : 0; const walk = Math.atan2(stop.x - edge.x, stop.z - edge.z);
+          // PROUD-PLAN round 2 item 1: once he has stopped, a quarter of a second turns him to face the loft view, his head a little up, with one wag
+          const tStop = T_UP + 0.75 * (DUR - T_UP), u = ease(cl((t - tStop) / 0.25)); const e = loftCam().eye; let to = Math.atan2(e[0] - p.x, e[2] - p.z), d = to - walk; d = Math.atan2(Math.sin(d), Math.cos(d));
+          put(PK, p, walk + d * u); if (u > 0) PK.lookUp(0.4 * u); if (u >= 1 && !wagged) { wagged = true; PK.wag(1.5); } }
         PK.sit(false); if (q >= 0.8) loftLight.intensity = 6 * seg(q, 0.8, 0.95); }
       return; }
     // Tin Pickle goes up with a lantern on his back, and Gus carries Pickle up the stairs on a cushion
     tinLamp.visible = true;
-    if (out.lifts) { if (t < T_IN) { const q = ease(seg(t, 0, T_IN)); const sp = sitPoint(); const a = f.clone().add(v3(-0.5, 0, 0.3)); const p = a.lerp(sp, q); p.y += Math.sin(q * Math.PI) * 0.6; put(TIN, p); }
-      else { setCarrier(ease(seg(t, T_IN, T_UP))); put(TIN, sitPoint()); if (inv.parts.hoist) inv.parts.hoist.userData.crank.rotation.x = t * 9; } }
+    if (out.lifts) { if (t < T_IN) { const q = ease(seg(t, 0, T_IN)); const sp = seatIn(); const a = f.clone().add(v3(-0.5, 0, 0.3)); const p = a.lerp(sp, q); p.y += Math.sin(q * Math.PI) * 0.6; put(TIN, p); }
+      else { setCarrier(ease(seg(t, T_IN, T_UP))); put(TIN, seatIn(), seatFace()); podDoor(true); if (inv.parts.hoist) inv.parts.hoist.userData.crank.rotation.x = t * 9; } }
     else { const p = stairPath(seg(t, 0.2, DUR - 0.4)); put(TIN, v3(p.x + 0.55 * p.dir, p.y, Z_OUT + 0.1), p.dir > 0 ? Math.PI / 2 : -Math.PI / 2); }
     // Gus up the stairs, Pickle on the cushion in his arms
     const g = stairPath(seg(t, 0.4, DUR)); const gp = v3(g.x, g.y, Z_OUT); F.gus.at(gp.x, gp.y, gp.z).face(g.dir > 0 ? Math.PI / 2 : -Math.PI / 2).pose('hold');

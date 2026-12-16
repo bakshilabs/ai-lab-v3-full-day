@@ -159,7 +159,13 @@ export function makeWorld(o = {}) {
     if (STAIRWAY(way)) { const p = stairPath(k); inv.carrier.position.set(p.x - invRoot.position.x, p.y + dy + (way === 'carpet' ? 0.1 : 0), 0); inv.carrier.rotation.y = p.dir < 0 ? Math.PI : 0; return; }
     if (way === 'hoist') { inv.lift(Math.max(0, k)); inv.carrier.position.y += dy; return; }
     inv.carrier.position.set(0, Math.max(0, k * top + dy), 0); }
-  const sitPoint = () => { const v = inv.seatAt.clone(); inv.carrier.localToWorld(v); return v; };
+  const sitPoint = () => { const v = inv.seatAt.clone(); inv.carrier.updateWorldMatrix(true, false); inv.carrier.localToWorld(v); return v; };
+  // PROUD-PLAN round 2 item 1: in the kennel pod the rider sits with the door open and his head out of the door at the pod's own +x end
+  const POD_OUT = 0.57;
+  const inPod = () => !!(inv && inv.inv.seat === 'pod' && inv.parts.pod);
+  const podDir = () => { const pod = inv.parts.pod; pod.updateWorldMatrix(true, false); const a = pod.localToWorld(v3(0, 0, 0)), b = pod.localToWorld(v3(1, 0, 0)); return b.sub(a).setY(0).normalize(); };
+  function podDoor(rider, seat) { if (!inPod()) return; const d = inv.parts.pod.userData.door; const on = rider.root.visible && rider.root.position.distanceTo(seat) < 0.03; if (d) d.rotation.z = on ? 1.2 : 0;
+    if (on) { const k = podDir(); rider.root.rotation.y = Math.atan2(k.x, k.z); } }
   const seatFront = () => { const v = v3(0, 0, 1.25); invRoot.localToWorld(v); v.y = 0; return v; };
 
   // ---- the resting picture between rides ------------------------------------------------------------------------------------------------
@@ -168,7 +174,7 @@ export function makeWorld(o = {}) {
     if (inv.parts.rockets) inv.parts.rockets.userData.rockets.forEach((r) => { if (r.userData.flame) r.userData.flame.visible = false; });
     if (inv.parts.spring) inv.parts.spring.userData.coil.scale.y = 1;
     if (inv.parts.balloons) inv.parts.balloons.userData.balloons.forEach((b) => { b.visible = true; });
-    const sg = inv.inv.seat && inv.parts[inv.inv.seat]; if (sg) sg.rotation.set(0, 0, 0); }
+    const sg = inv.inv.seat && inv.parts[inv.inv.seat]; if (sg) sg.rotation.set(0, 0, 0); if (inPod() && inv.parts.pod.userData.door) inv.parts.pod.userData.door.rotation.z = 0; }
 
   // ---- the ride, as a film ------------------------------------------------------------------------------------------------------------------
   // out: the result made by level.js from yard/judge.js: { rider: 'pickle'|'tin', lifts, holds, gentle, quiet, stairsFree, dry, step, egg, inv }
@@ -178,7 +184,7 @@ export function makeWorld(o = {}) {
     const smash = out.egg === 'smashed' && (w === 'rockets' || w === 'spring');
     // the sitting place of the rider, and putting him there
     const put = (obj, p, face = Math.PI / 2, rz = 0) => { obj.root.position.copy(p); obj.root.rotation.set(0, face, rz); };
-    const seatAt = () => { const p = sitPoint(); return P ? p.clone().add(v3(0, -0.02, 0)) : p; };
+    const seatAt = () => { const p = sitPoint(); if (inPod()) p.add(podDir().multiplyScalar(POD_OUT)); return P ? p.clone().add(v3(0, -0.02, 0)) : p; };
     // a loud invention: Pickle runs under the bench as it starts, and only his nose shows
     const loud = !out.quiet;
     if (!P && loud) { const q = ease(seg(t, 0.2, 1.0)); const a = v3(...[PLACE.pickle[0], 0, PLACE.pickle[1]]), b = v3(PLACE.bench[0] + 0.1, 0, PLACE.bench[1] - 0.25); const p = a.lerp(b, q); F.pickle.at(p.x, 0, p.z).face(q < 1 ? -2.6 : 0).sit(false); if (q >= 1) F.pickle.sit(true); }
@@ -238,7 +244,7 @@ export function makeWorld(o = {}) {
         if (q >= 0.92) { winPickle.root.visible = true; winPickle.root.position.set(winAt.x, winAt.y - 0.36, winAt.z + 0.1); winPickle.root.rotation.set(0, 0, 0); } } }
     return finish();
     // Mr Bao: with the way up on the stairs he cannot get past it and stands on his landing looking at his watch; with the stairs free he walks down
-    function finish() { if (t >= T_IN) { if (out.stairsFree) { const g = seg(t, T_IN, DUR); const fl = yard.tower.flights[0]; const u = 1 - g; F.bao.at(lerp(fl.xa, fl.xb, u), 4 * u, Z_OUT + 0.05).face(-Math.PI / 2); const st = Math.sin(t * 9); F.bao.L.rotation.x = st * 0.5; F.bao.R.rotation.x = -st * 0.5; }
+    function finish() { podDoor(rider, seatAt()); if (t >= T_IN) { if (out.stairsFree) { const g = seg(t, T_IN, DUR); const fl = yard.tower.flights[0]; const u = 1 - g; F.bao.at(lerp(fl.xa, fl.xb, u), 4 * u, Z_OUT + 0.05).face(-Math.PI / 2); const st = Math.sin(t * 9); F.bao.L.rotation.x = st * 0.5; F.bao.R.rotation.x = -st * 0.5; }
         else { F.bao.pose(t % 1.6 < 0.8 ? 'point' : 'basket'); F.bao.at(BAO_HOME.x, BAO_HOME.y, BAO_HOME.z).face(1.1); } } }
   }
   // the moment that a ride's photograph is taken: its clearest moment

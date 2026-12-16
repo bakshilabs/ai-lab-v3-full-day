@@ -134,6 +134,8 @@ async function camTo(to, sec) { const a = Wd.camNow(); await tw(sec, (q) => { co
 
 // ---- step 1: the stage ------------------------------------------------------------------------------------------------------------------------------
 async function opening() { ST.step = 'open'; ST.view = 'stage'; Wd.stageView(); Wd.setCam(CAM.stage); bubble('fizz', W.fizzOpen, { stay: true }); flo([W.open]); setTray([]);
+  // PROUD-PLAN round 2 item 2: while Ms Fizz speaks, Juno, Gus and Nan Dot cheer one after another and then wave; Mr Bao waves; the twins keep clapping
+  { const F = Wd.F; F.bao.wave(2); ['juno', 'gus', 'nanDot'].forEach((k, i) => { setTimeout(() => { if (ST.view === 'stage') F[k].cheer(1.2); }, 400 * i); setTimeout(() => { if (ST.view === 'stage') F[k].wave(2); }, 400 * i + 1250); }); }
   // Pickle yawns
   await wait(1.2); const P = Wd.F.pickle; await tw(0.5, (q) => P.lookUp(q * 0.9)); sound('hm', { gain: 0.2, toy: true }); await wait(0.7); await tw(0.4, (q) => P.lookUp(0.9 * (1 - q)));
   // PROUD-PLAN item 2: then to Tower Court, where Nan Dot has put Pickle in the seat; the lantern on the invention is the thing to press there
@@ -141,7 +143,8 @@ async function opening() { ST.step = 'open'; ST.view = 'stage'; Wd.stageView(); 
 const BED = { rider: RIDER, lifts: FF.lifts };
 
 // ---- step 2: the bedtime ride, 6 seconds ----------------------------------------------------------------------------------------------------------
-async function sendToBed() { if (ST.busy || ST.step !== 'open') return; ST.busy = true; ST.step = 'bed'; closeBubble(); setTray([]); sound('tick', { gain: 0.9 });
+async function sendToBed() { if (ST.busy || ST.step !== 'open') return; ST.busy = true; ST.step = 'bed'; closeBubble(); setTray([]); flo([]);   // PROUD-PLAN round 2 item 1: the band is empty during the ride
+  sound('tick', { gain: 0.9 });
   const out = BED; const t0 = performance.now(); ST.view = 'tower';
   Wd.towerCast();   // PROUD-PLAN item 2: the view follows the seat up and comes level with the loft balcony, where it stays until "Next"
   ST.pauseAt = ST.pauseAt ?? null;   // for the play scripts only: the film waits at that moment while the script takes its picture
@@ -251,6 +254,8 @@ async function showCard() { ST.step = 'card'; setTray([]); await wait(Q.length ?
 async function photoStep() { ST.step = 'photo'; ST.busy = true; setTray([]); flo([W.camera]); Wd.photoView(); ST.view = 'photo'; await camTo(CAM.photo, 1.0); Wd.setCam(CAM.photo); ST.busy = false; }
 async function takePhoto() { if (ST.busy || ST.shutter || ST.step !== 'photo') return; ST.shutter = true; C.moveOn++; sound('tick', { gain: 1 });
   // the soft "pff" of the flash, and the picture becomes a photograph with a white border, the invention's name in the child's colour and the maker's mark
+  // PROUD-PLAN round 2 item 2: at the press, before the flash, Juno and Gus cheer, Nan Dot and Mr Bao wave and Pickle wags; the photograph is taken half a second into it
+  { const F = Wd.F; F.juno.cheer(1.0); F.gus.cheer(1.0); F.nanDot.wave(1.5); F.bao.wave(1.5); F.pickle.wag(1.5); } await wait(0.5);
   setTimeout(() => sound('pop', { gain: 0.35 }), 90); Wd.flashBulb.material = Wd.flashBulb.material.clone(); Wd.flashBulb.material.emissive && Wd.flashBulb.material.emissive.set('#ffffff');
   flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
   const pic = Wd.snap(480, 300); ST.photo = pic;

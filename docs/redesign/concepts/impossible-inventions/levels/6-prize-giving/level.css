@@ -27,12 +27,12 @@
 .pg-flash { inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 12; }
 .pg-flash.go { animation: pgFlash .7s ease-out; }
 @keyframes pgFlash { 0% { opacity: 0; } 12% { opacity: .9; } 100% { opacity: 0; } }
-.pg-print { display: none; left: 96px; top: 22px; z-index: 7; width: 380px; margin: 0; padding: 12px 12px 10px; background: #fff; box-shadow: 0 12px 22px rgba(10,16,40,.5); transform: rotate(-3deg); pointer-events: auto; }
+.pg-print { display: none; left: auto; right: 28px; top: 18px; z-index: 7; width: 380px; margin: 0; padding: 12px 12px 10px; background: #fff; box-shadow: 0 12px 22px rgba(10,16,40,.5); transform: rotate(3deg); pointer-events: auto; }
 .pg-print.on { display: block; animation: pgDevelop 1.2s ease-out; }
 .pg-print > img { display: block; width: 100%; height: 222px; object-fit: cover; }
 .pg-print figcaption { display: flex; align-items: center; gap: 10px; margin-top: 8px; color: var(--pg-paint, #1f9e96); font: 800 22px/1.1 "Trebuchet MS", system-ui, sans-serif; }
 .pg-print .mk { width: 34px; height: 34px; }
-@keyframes pgDevelop { 0% { filter: brightness(2.2) saturate(0); transform: rotate(0) scale(.9); } 100% { filter: none; transform: rotate(-3deg) scale(1); } }
+@keyframes pgDevelop { 0% { filter: brightness(2.2) saturate(0); transform: rotate(0) scale(.9); } 100% { filter: none; transform: rotate(3deg) scale(1); } }
 .pg-envelope { display: none; width: 92px; height: 60px; margin: -30px 0 0 -46px; z-index: 6; background: #f6ecd6; border-radius: 4px; box-shadow: 0 6px 10px rgba(10,16,40,.45); pointer-events: auto; }
 .pg-envelope.on { display: block; animation: pgPass 1.6s ease-out both; }
 .pg-envelope .flap { position: absolute; inset: 0 0 auto 0; height: 34px; background: #ead9b6; clip-path: polygon(0 0, 100% 0, 50% 100%); }
