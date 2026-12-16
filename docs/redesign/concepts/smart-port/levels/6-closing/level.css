@@ -65,8 +65,10 @@
 .dq-board.turn .cl-flapsheet { animation: cl-turn 420ms ease-out both; transform-origin: 50% 0; }
 @keyframes cl-swing { from { transform: perspective(900px) rotateX(-75deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes cl-turn { from { transform: perspective(900px) rotateX(70deg); } to { transform: none; } }
-.cl-board .dq-title { font-size: 24px; }
-.cl-board .dq-card .dq-pic svg, .cl-board .dq-card .dq-pic .cl-slip { width: 100%; height: auto; max-height: 132px; }
+.cl-board .dq-title { font-size: 24px; margin-left: 50px; } /* clear of the round map button in the corner */
+/* only the card's own picture is sized here: the two small faces inside Lofty's slip keep their own size (a wider rule made them 130 pixels
+   tall and pushed the slip's words down over the card's sentence) */
+.cl-board .dq-card .dq-pic > svg, .cl-board .dq-card .dq-pic .cl-slip { width: 100%; height: auto; max-height: 132px; }
 .cl-board .dq-card { min-width: 180px; }
 .cl-board .dq-text { font-size: 16px; }
 .cl-board .dq-note { font-size: 16px; }
@@ -130,3 +132,7 @@
 .cl-mk.g { color: #1d8a4a; } .cl-mk.f { color: #b07a12; } .cl-mk.p { color: #c0392b; }
 .cl-mine { padding: 4px 6px; scale: .86; transform-origin: 0 0; margin-bottom: -18px; border-style: dashed; }
 .cl-myflag { position: absolute; right: 6px; bottom: 6px; width: 34px; height: 24px; animation: cl-stamp 360ms both; }
+
+/* on a question screen Florence's band holds only "Skip the questions" and "Give me a hint", and the discovery glass at the band's left lay over
+   "Skip the questions"; it is hidden while a question is open, as in Festival Frenzy's finale (a notice never covers something that can be pressed) */
+body[data-dq="on"] .disc-glass { visibility: hidden; }
