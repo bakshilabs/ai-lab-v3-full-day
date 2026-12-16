@@ -109,3 +109,31 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/5-t-minus-60/play.mjs --ats
 NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/5-t-minus-60/play.mjs --ats --size 1366x768
 ```
+
+## The opening (level 0)
+
+The builder of the opening ran these two commands on the MacBook on 16 December 2026, while reading the shared files, and the safety check refused both. The builder did not reword, repeat or work round them; the same files were then read with the ordinary reading tool.
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts && grep -n "cornerButton\|press-corner\|W170\|base map" level-kit/shell.js rocket-base/levels/*/*.js | cut -c1-300; sed -n 60,92p pressable/pressable.js
+```
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/base && sed -n '31,60p' machines.js | cut -c1-500; grep -n "lift\b\|function lift" base.js | head -3 | cut -c1-400; grep -n "SOUNDS = {\|^  [a-z]*:" base-sound.js | head -60 | cut -c1-160
+```
+
+Later the same day the play script was allowed nine times (single test pictures while the camera and the people were placed, and one quick run of the sample path, which stopped at a fault in the three unusual things that was then repaired as code). The tenth run, a single test picture of step 9 to measure the click areas of the three things, was refused. The builder did not reword, repeat or work round it, and carried on with code only:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/0-opening/play.mjs probe-2 --at unusual --js "[...document.querySelectorAll('.zone')].map(z=>[z.getAttribute('aria-label'),z.hidden,Math.round(z.getBoundingClientRect().x),Math.round(z.getBoundingClientRect().width),Math.round(z.getBoundingClientRect().y),Math.round(z.getBoundingClientRect().height)])"
+```
+
+These are the plays still to be run, in this order, one after the other. The first word is the new folder under `levels/0-opening/pictures/`, where each run writes its pictures and `sheet.jpg`. The first run plays the sample path whole at 1280 by 720 with the 30-second checks of the page and the held sentences, then the second visit (Start, the sign pressed at once, "Skip the ride") and then the base map's way back in (`?at=paint`). The second run opens every step named in the brief at 1366 by 768. The third is the route check of the convoy.
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/0-opening/play.mjs play-1
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/0-opening/play.mjs keys-1366 --size 1366x768 --at title,map,ride,told-1,paint,patch,ordinary,passed,asked,unusual,idea,end
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/0-opening/route-check.mjs
+```
+
+What to look at in those pictures: that clicking the fan sets up the gust (in the quick run, a click on the fan set up the heavy load, because the three click areas overlap; the level now gives a click to the thing whose middle is nearest); that the four patches stand above the tins without covering a face; that a used thing's plate is grey; that Booster can be seen on Tick while Tick's bubble shows; and that the play ends with the record `{ colour: 'coral', patch: 'kestrel', tried: ['gust', 'load'] }`.

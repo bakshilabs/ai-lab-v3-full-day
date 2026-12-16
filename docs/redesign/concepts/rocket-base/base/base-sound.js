@@ -51,6 +51,13 @@ const SOUNDS = {
   pop: () => { noise(0.08, 0.1, 1600, 0, 1.5); tone(240, 0.1, 'sine', 0.05, 0, 0.6); },
   splash: () => { noise(1.1, 0.11, 500, 0, 0.6); noise(0.6, 0.06, 2200, 0.1, 0.8); },
   whistle: () => { tone(2200, 0.32, 'sine', 0.05); tone(2350, 0.25, 'sine', 0.03, 0.02); },   // Captain Imani's short whistle
+  // added by the builder of the opening for its brief's sounds (levels/0-opening/BRIEF.md, "Sounds")
+  pomp: () => { tone(150, 0.18, 'sine', 0.12, 0, 0.55); noise(0.12, 0.08, 420, 0, 1.2); },   // the hollow "pomp" of the air launcher
+  rise: () => tone(700, 1.3, 'sine', 0.035, 0, 2.2),   // a soft whistle rising, for a good flight
+  slide: () => { tone(1500, 0.9, 'triangle', 0.04, 0, 0.35); },   // the comic sliding whistle of a flop
+  flumpf: () => { noise(0.22, 0.1, 260, 0, 0.9); tone(110, 0.2, 'sine', 0.07, 0, 0.6); },   // the soft "flumpf" of the foam model landing
+  roll: () => { for (let i = 0; i < 4; i++) tone(1900 + (i % 2) * 260, 0.09, 'sine', 0.015, i * 0.22, 1.15); },   // a paint roller's squeak
+  gust: () => noise(1.2, 0.07, 600, 0, 0.5),   // a puff of wind, and the fan
 };
 // A level's continuing sounds: loop('engine') gives { level(v), stop() } for a sound that runs until it is stopped. level(v) swells to v over about
 // a second (the engine is never sudden). 'engine' is a deep round rumble with a crackle, muffled as if through ear defenders; 'sea' is the sea on the cliff;

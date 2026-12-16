@@ -10,7 +10,7 @@
 // compare it with the section "The record" of your own BRIEF.md before using it (see HANDOVER.md in the game folder).
 export const KEY = 'rocketbase.v1';
 export const SHAPES = {
-  patch: { checked: false, shape: "the colour and the mission patch chosen in the opening: { colour, patch } (to be checked against the brief)" },
+  patch: { checked: true, shape: "{ colour, patch, tried: ['gust' | 'load' | 'shake' ...] } ; tried is in the order tried (checked by the builder of the opening)" },
   engine: { checked: true, shape: "{ a: { response, looked: [...], action, heat2 }, b: { response, looked: [...], action, triedSwap, damage }, clean, first: { aLooked, bFixedBeforeCrack, damage }, last: { aLooked, bFixedBeforeCrack, damage }, tries }" },
   shake: { checked: true, shape: "{ tried: [{ strength, way }], seen: { part: [{ strength, way, state }] }, measured: [part], braces: [part], bothTried, first: { held, loose: [part] }, last: { held, loose: [part] }, tries }" },
   nav: { checked: true, shape: "{ solved: [{ trouble, tries }], double: { taped: [source], handedOver }, first, last: { solvedCount, handedOver }, tries }" },
@@ -19,7 +19,8 @@ export const SHAPES = {
   debrief: { checked: false, shape: "the shared Mission Debrief's first answers to Florence's three questions (to be checked against the brief)" },
 };
 const READY = {
-  patch: { colour: 'teal', patch: 'kestrel' },   // as the sample pictures use
+  // the brief's ready-made value (checked by the builder of the opening; it was { colour: 'teal', patch: 'kestrel' } before)
+  patch: { colour: 'coral', patch: 'kestrel', tried: ['gust'] },
   // the brief's ready-made value: both responses low, A swap, B fix, heat2 90, triedSwap false, damage false, clean true (checked by the Engine Fire builder)
   engine: { a: { response: 'low', looked: ['heat', 'plug2', 'gus'], action: 'swap', heat2: 90 }, b: { response: 'low', looked: ['shake', 'heatpic'], action: 'fix', triedSwap: false, damage: false }, clean: true,
     first: { aLooked: true, bFixedBeforeCrack: true, damage: false }, last: { aLooked: true, bFixedBeforeCrack: true, damage: false }, tries: 1 },

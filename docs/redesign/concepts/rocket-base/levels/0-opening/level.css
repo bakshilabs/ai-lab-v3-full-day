@@ -1,0 +1,47 @@
+/* The opening's own look, on top of the level kit, the pressable kit and the discovery glass. Yellow fill only on things that can be pressed (the
+   paint tins' plates, the patches' plates; the plunger's top and the plates of the three unusual things are yellow in the picture itself); words that
+   only tell are white with a thin dark edge and have no box (docs/redesign/CLICKABLE-AND-CLUTTER.md). */
+#label, .top, .first, .fps { display: none !important; }
+.band { height: 190px; min-height: 190px; }
+.say { font-size: 19px; line-height: 1.3; }
+.say p { animation: rbUp .35s ease both; }
+@keyframes rbUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#ov { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+#ov > * { position: absolute; }
+#ov [hidden] { display: none !important; }
+.act-sp { flex: 1 1 auto; }
+
+/* the white fade between the ride and the lawn */
+.rb-fade { inset: 0; background: #fffaf0; opacity: 0; pointer-events: none; z-index: 20; }
+
+/* a clear button laid over a thing in the picture (the plunger, the fan, the sandbag, the spring platform): it takes the click and carries the turning
+   outline when it is the next press; the yellow is in the picture */
+.zone { background: transparent; border: none; padding: 0; border-radius: 18px; cursor: pointer; pointer-events: auto; }
+.zone:focus-visible { outline: 3px solid #1d2433; }
+
+/* speech bubbles over the speakers' heads: white, they only tell, and never catch the mouse */
+.rb-bubble { transform: translate(-50%, -100%); width: max-content; max-width: 330px; padding: 10px 15px 11px; background: #fff; border: 3px solid #1f2a44; border-radius: 18px;
+  font: 700 18px/1.3 var(--ui-body, system-ui, sans-serif); color: #1f2a44; z-index: 7; pointer-events: none; box-shadow: 0 5px 14px rgba(10, 16, 30, .3); animation: rbPop .3s cubic-bezier(.3, 1.4, .5, 1) both; }
+.rb-bubble::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -12px; width: 16px; height: 16px; margin-left: -8px; background: #fff; border-right: 3px solid #1f2a44; border-bottom: 3px solid #1f2a44; transform: rotate(45deg); }
+.rb-bubble .who { display: block; font: 800 14px/1.1 var(--ui-display, system-ui, sans-serif); color: #4a556e; margin-bottom: 2px; }
+@keyframes rbPop { from { opacity: 0; transform: translate(-50%, -88%) scale(.9); } to { opacity: 1; transform: translate(-50%, -100%); } }
+
+/* the five paint tins at the foot of the picture, each standing on a raised yellow plate */
+.rb-tins, .rb-patches { display: flex; gap: 14px; align-items: flex-end; pointer-events: none; }
+.rb-pick { position: relative; display: flex; align-items: flex-end; justify-content: center; border: none; padding: 0 0 12px; cursor: pointer; pointer-events: auto; background: transparent; }
+.rb-pick .rb-plate { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #ffef9a, #ffdf3d 55%, #e9b91c); box-shadow: 0 5px 0 #c99a12, 0 9px 12px rgba(20, 24, 40, .35); }
+.rb-tin { width: 84px; height: 104px; }
+.rb-tin .can { position: relative; width: 66px; height: 76px; margin-bottom: 4px; border-radius: 8px / 6px; background: linear-gradient(90deg, #9aa2ae, #e8ecef 35%, #c8ccd4 60%, #8a909c); box-shadow: inset 0 0 0 2px rgba(31, 42, 68, .35); transition: transform .2s; }
+.rb-tin .can::before { content: ''; position: absolute; left: 4px; right: 4px; top: 22px; height: 32px; border-radius: 3px; background: var(--c); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .14), inset 0 3px 0 rgba(255, 255, 255, .25); }
+.rb-tin .can::after { content: ''; position: absolute; left: -2px; right: -2px; top: -6px; height: 14px; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, var(--c) 0 55%, #c8ccd4 58% 72%, #8a909c 75%); }
+.rb-tin .drip { position: absolute; left: 50%; top: 4px; width: 8px; height: 14px; margin-left: 6px; border-radius: 0 0 5px 5px; background: var(--c); }
+.rb-pick:hover .can, .rb-pick:hover .badge { transform: translateY(-4px) rotate(-3deg); }
+.rb-pick.chosen .rb-plate { box-shadow: 0 2px 0 #c99a12, 0 0 0 4px #1d2433, 0 8px 12px rgba(20, 24, 40, .3); }
+.rb-pick.chosen .can, .rb-pick.chosen .badge { transform: translateY(-6px); }
+.rb-pick:focus-visible { outline: 3px solid #1d2433; outline-offset: 2px; }
+/* the four mission patches: a round badge with a pale ground, on a raised yellow plate */
+.rb-patch { width: 96px; height: 100px; }
+.rb-patch .badge { width: 76px; height: 76px; margin-bottom: 6px; border-radius: 50%; overflow: hidden; background: #f4f1e8; box-shadow: 0 0 0 3px #1d2433, 0 4px 8px rgba(20, 24, 40, .3); transition: transform .2s; }
+.rb-patch .badge img { width: 100%; height: 100%; display: block; }
+.rb-patches.up { animation: rbRise .45s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes rbRise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }

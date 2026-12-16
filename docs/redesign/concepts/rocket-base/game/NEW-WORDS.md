@@ -55,3 +55,13 @@ Each of these places works now with the nearest written sentence, as said below.
 11. **The result sentence for other paths.** W156 and W157 and the brief's two examples cover every path the wind model allows, but the example "Then you waited, and said Go at 35" says "waited" also where the child waited twice.
 12. **The names of the pinned evidence in the row on the wall**: "the Engine card", "the Navigation card", "the Emergency drill card", "the Shake Test card", "Tick’s checklist" and "Wen’s forecast" are taken from the brief's own wording; the short labels in the tray ("Balloon reading", "Tick’s checklist", "Wen’s forecast") are the builder's and should be confirmed.
 13. **The words "and holding" under the countdown's figures** are the brief's "T-minus 60 and holding" split in two lines; the last ten seconds show the figure alone.
+
+## The opening (level 0)
+
+The level uses the brief's sentences and W1 to W3 from WORDS-WRITTEN.md. These places have no written sentence, and the level uses the nearest one until the writer supplies them.
+
+1. **The idea for the heavy load and the shaking start.** The brief writes only the gust in full ("The model passed the ordinary test. Then it met a gust of wind, and it had never been tested in a gust.") and says "or a heavy load or a shaking start". The level uses "… Then it met a heavy load, and it had never been tested with a heavy load." and "… Then it met a shaking start, and it had never been tested with a shaking start." The writer should confirm or replace both.
+2. **What Florence says after the second or third unusual test**, when one thing or none is left to try. "You can try the other two as well, or go on." is true only when two are left, so the level keeps the idea sentence for the thing just tried in the band.
+3. **Florence saying that a repeat plays at twice the speed.** No sentence is written; the band keeps the idea sentence.
+4. **The spoken names of the paint tins and the patches** for a screen reader ("coral", "teal", "violet", "sky blue", "leaf green"; "a kestrel hovering", "a comet", "a compass star", "a lighthouse") are taken from the brief's list. Nothing is shown in the picture; if the writer wants names under the tins or patches, they are needed.
+5. **The level's name on its title card and in the corner**, "The opening", is taken from the brief's heading.
