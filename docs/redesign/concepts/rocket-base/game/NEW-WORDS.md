@@ -76,3 +76,15 @@ The level uses the brief's sentences and W45 to W102 (and W137) from WORDS-WRITT
 4. **The words over the world of twelve games** in step 8 ("Chapter 2: Bring the City to Life" and "All six games finished") are taken from the brief; the writer should confirm them.
 5. **The label of Tick's curl of paper**, "Lift-off", is taken from the brief.
 6. **There is no sentence for the band during the rise in step 8.** The level means to leave the band empty there, but the change was refused (see HANDOVER.md), so the band still shows W71's sentence during the rise.
+
+## The joined game (game/)
+
+The builder of the joined game wrote this list on 16 December 2026. It wrote no sentence that a child reads. Florence's words on the base map are W158 to W168, the launch lawn's signboard is W169 and the words of the round map button in a level are W170, all from `../WORDS-WRITTEN.md`. The places below have no written sentence, and each works for now with the nearest sentence already used for the same place in the other games of chapter 2 (`smart-port/game/game.js`). The writer should replace them.
+
+1. **The round button that leaves the base map for the world map:** its label (for screen readers and the pointer's note) is "World map".
+2. **"Start a new game" and its question:** the question "Start again from the beginning?" and the two answers "Yes, start a new game" and "No, keep my game". The button's own name, "Start a new game", is the direction's.
+3. **The music switch:** "Music on" and "Music off".
+4. **Engine Fire's signboard when it is not open yet.** W165 to W168 cover Shake Test, Navigation Malfunction, Abort Drill, T-Minus 60 and the closing. Engine Fire is open as soon as the opening is played, and the base map is never shown before that in a real game, but when it is (for example from an old record), the board uses W165, "The engine test comes first.", which is not true for Engine Fire. A sentence such as "The opening comes first." is needed.
+5. **The lawn clock between the opening and T-Minus 60.** The opening sets it to "Launch in 2 days", and the game keeps those words on the map until T-Minus 60, although the time on the map moves on to day two. Words for day two (for example "Launch tomorrow") are needed. After T-Minus 60 the clock shows "Lift-off" and the time from the record, as T-Minus 60's brief says.
+6. **The last button of levels 0 to 5 inside the game** says W170, "The base map", because that is the only written name for the way back to the map. A sentence such as "Back to the base map" may read better on a button.
+7. **The Evidence Wall opened from the map** uses the levels' names as the cards' headings and the writer's sentences W119 to W139 (through `base/evidence.js`) under them. The wall closes with a click anywhere and has no button; if the writer wants a button, its words are needed.

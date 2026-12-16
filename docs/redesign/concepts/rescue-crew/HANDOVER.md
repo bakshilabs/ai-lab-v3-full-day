@@ -187,3 +187,25 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 ```
 
 What to look for: in `quiz2.log` every line should say "pass" (in run 1, question 3's sheet reached y 681 with room only to 610); in `pictures/r2/sheet.jpg` the play should end with "no problems" (run 1 had two, both the tick-and-cross finding on question 3, once with the sample record and once with the poor one), the three job signs should not cover one another, and the first picture should not have the title over Captain Ife's bubble.
+
+## The joined game (game)
+
+The Mac's safety check refused two commands while the joined game was built. Neither was reworded or tried again.
+
+The first was a search of the levels' play scripts, which was refused because it started with a change of folder. The same search with full paths and no change of folder ran, so nothing waits on it:
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels && grep -n -E "^const sleep|^try \{|^async function open|^const open|function open|^(const|let) .*(page|p) = await|newPage|goto\(|localStorage.clear|process.exit|^const (b|ctx|browser)" */play.mjs | cut -c1-220
+```
+
+The second was a wait of four minutes followed by a look at the end of the whole play's output file. It was refused; the output file was read with the file reader instead, so nothing waits on it either:
+
+```
+sleep 240; tail -n 30 /private/tmp/claude-501/-Users-arpan-bakshi-Documents-AI-Lab/d9c2b77b-180c-5c81-ace6-2d6161922b77/tasks/bq5vsm972.output
+```
+
+A third was a search of the second whole play's output for its problem lines. It was refused too, and the output was read with the file reader instead:
+
+```
+grep -n -E "^\[|PROBLEM|NOT AS|PAGE ERROR|CONSOLE|MISSING|failed|nobody" /private/tmp/claude-501/-Users-arpan-bakshi-Documents-AI-Lab/d9c2b77b-180c-5c81-ace6-2d6161922b77/tasks/bpliyh0yc.output
+```

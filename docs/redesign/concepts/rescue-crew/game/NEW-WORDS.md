@@ -87,3 +87,14 @@ Sentences the level needs that neither the brief nor WORDS-WRITTEN gives. Each p
 5. The "what you did" numbers when one of them is zero (the level writes "none").
 6. The sentence that links two answers when the child changed nothing, and when no link was named.
 7. The second trade-off sentence (W15) when nobody waited.
+
+## The joined game (game)
+
+WORDS-WRITTEN.md gives the joined game "Valley map" (W1) and "Go to the world map" (W2). Every other sentence below was borrowed, word for word, from the joined game of Festival Frenzy or Power City, and waits for the writer. Each one is in `game/game.js` in the object `W`.
+
+1. Florence's sentence on the valley map that names the next level: "Next is (level). Click its signboard."
+2. Florence's sentence when the child clicks a signboard that is not open yet: "(level) comes first, so this signboard is not open yet."
+3. Florence's sentence when every level is played: "Rescue Crew is finished. You can play any part again, and what you change will change the valley."
+4. The ask before a new game and its two answers: "Start again from the beginning?", "Yes, start a new game", "No, keep my game"; and the corner button "Start a new game".
+5. The corner buttons "World map", "Music on" and "Music off".
+6. The last button of levels 0 to 5 inside the game: "Go on".

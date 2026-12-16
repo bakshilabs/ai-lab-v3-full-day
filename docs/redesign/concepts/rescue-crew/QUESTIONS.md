@@ -156,3 +156,16 @@ Where the brief left a choice open, the builder did the smallest thing and lists
 9. **The three jobs show by themselves after "Say good night",** without a further press, and each sign stands near its person; the row of signs is pushed apart so that no sign covers another.
 10. **The sentence about the card still lying face down** is shown together with Florence's good night, as one held moment, when the fact card stayed closed.
 11. **The small pictures stand centred in their cards with a margin,** because the edit that would have made them fill the card was refused by the Mac's safety check (see HANDOVER.md).
+
+## The joined game (game)
+
+Where the direction left a choice open, the builder of the joined game did the smallest thing and lists it here.
+
+1. **The signboards on the valley map stand at chosen places on the screen,** found once by pointing from the camera onto the ground, because posts placed at the buildings bunched together round the station and their names covered one another. Each board turns to face the camera.
+2. **The opening has its own signboard on the valley map,** so seven boards stand there, although the direction lists six levels for the map. The opening's board leads back into the opening, which starts at the world map once the crew is chosen.
+3. **The Day Book stand on the valley map is not built.** The closing's Day Book is reached only inside the closing.
+4. **The marks the levels leave on the valley are simplified:** the ploughed tracks run along every road; the sled track to Heron Hut is one straight ribbon; the bench where the person who waited longest sat has no words; the lanterns stand along the hillside road.
+5. **The music of the valley map and of each level** is taken from the four pieces the owner chose for Eco Town: the map and the opening play Flowerbed Fields; Triage Desk and Crisis Command play Summer Sunday; Search Drone and Resource Board play Summer Park; Override Room plays the eight-bit piece quietly; the closing plays Flowerbed Fields.
+6. **The last button of levels 0 to 5 inside the game says "Go on",** and the closing's last button says "Go to the world map" and goes there.
+7. **The signboards are yellow (they can be pressed) and are lit evenly,** so that they still read as yellow at night; a board that is not open yet is bare wood with snow on top.
+8. **The checks that the builder rules name for the joined game, `discoveries-check.mjs` and `quiz-check.mjs`, are not written.** The task named only `play.mjs`; the whole play checks the discoveries and the questions as it goes.

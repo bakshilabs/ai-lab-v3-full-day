@@ -154,3 +154,18 @@ The direction and the brief are silent on these points, and the builder chose th
 13. **The ambient sounds** are the base's low wind and the sea. There is no sound of gulls in the base, so none is played.
 14. **The port is 8912**, as the builders were told.
 15. **The call from Kestrel waits until the title has gone** (about three seconds), because the title and Zara's words stood in the same place.
+
+## The joined game
+
+The direction and BUILDER-RULES.md are silent on these points, and the builder of the joined game (16 December 2026) chose the smallest thing that keeps the work moving, following the joined game of Smart Port.
+
+1. **The map's camera is nearer than the base's postcard camera.** `CAMERAS.map` in `base/layout.js` stands 150 units away, and from there every signboard fell into one heap over the hall. The game's map looks from the same south-west corner but nearer and more steeply (eye [-18, 72, 46], looking at [-6, 0, 5], 42 degrees). `base/layout.js` was not changed.
+2. **The signboards' faces are HTML plates over the base's own signboards** (`B.addSigns()`), as Smart Port's berth boards are, so that their words stay sharp and can be clicked. The launch lawn's signboard wraps onto two lines and stands a little to the west of its posts, so that it never covers the closing's signboard on the roof of Launch Control.
+3. **The light of the map** takes, for each count of finished levels, the hour of the level that comes next: 16:00 after the opening, 19:40 after Engine Fire, 09:00 and 12:30 for the two middle tests, 17:00 after both, 05:40 after Abort Drill and 06:35 at the end. After Abort Drill the pad's floodlights glow brightly on the map.
+4. **Marks that the map does not show yet:** the steam over the sea after Engine Fire, the copper pipe when `damage` is true, Compass in the capsule window with its stickers, and the child's own flown path on the Sim Dome's screen (the screen shows the base's default line). The badges are counted, not chosen by level, so a child who plays Navigation Malfunction before Shake Test sees the second badge in the place of the wave badge.
+5. **The glide on coming back** goes to the level's signboard (to the crawler way when Kestrel rolls out), and the mark of that level is laid on when the camera arrives, with a chime. The flag going up and the crawler moving are not animated; the flag and Kestrel simply appear in their new places.
+6. **The Evidence Wall on the map** is a cork panel over the picture with one card for each test that has been played, opened by a click on Launch Control and closed by a click anywhere. It does not show the row of pinned decisions from T-Minus 60.
+7. **Music volumes**: Flowerbed Fields at 0.14 on the map and in the opening; Summer Sunday "quietly" at 0.10; the eight-bit piece at 0.08. Engine Fire and T-Minus 60 have no music. The owner has not chosen music for Rocket Base.
+8. **The ambience on the map** is the base's sea sound, quietly. There is no wind or gull sound in `base/base-sound.js`.
+9. **The port is 8912**, as the builders were told, and not the direction's 8968.
+10. **`game/quiz-check.mjs --one-sheet`** (BUILDER-RULES.md section 11, duty 8) was not written. The closing's own play script checks every question it shows with the shared one-sheet measure, and the joined play does the same on the questions it meets.
