@@ -74,3 +74,13 @@ The builder wrote none of these as new sentences. Each place works now with the 
 8. **The forms of the closing sentence** other than the brief's example: one request turned down, none turned down, the brief not met ("The Sausage Lift meets 2 of the 3 rules.").
 9. **The judges' board lines** for "gentle", "stairs free", "sparkly" and "fast". The level shows the ticket's words, with the egg's sentence after "gentle".
 10. **A ride that never lifts** uses the Crash Dome's weigh sentence ("Weight 13. The rope hoist can carry 16.") after "Tin Pickle rode."
+
+## The Prize-Giving (levels/6-prize-giving/)
+
+The builder wrote none of these as new sentences. Each place works now with a form made from the brief's or WORDS-WRITTEN's own examples; they are in `levels/6-prize-giving/level.js` (the object `W` and the function `longNotes`) and `levels/6-prize-giving/quiz.js` (the object `QW`).
+
+1. **The debrief's "Pickle rode it." card when only Tin Pickle could ride.** The level says "At the tower, only Tin Pickle could ride it."
+2. **The singular and plural forms of the counts on the debrief's second page** ("1 test" and "2 tests", "1 change" and "2 changes", "1 part" and "7 parts", "1 idea" and "6 ideas"), made from the brief's single example.
+3. **The second page's sentence about a request turned down with Ms Fizz's evidence**, made in the form of the brief's Juno example ("You answered Ms Fizz with your brief.").
+4. **The invention's name with "the"** ("the Sausage Lift") inside sentences, where the brief's example uses a name without it.
+5. **The sentence for a part that breaks two rules** in question 1, made from WORDS-WRITTEN item 25 ("... gives a hard bump ...").

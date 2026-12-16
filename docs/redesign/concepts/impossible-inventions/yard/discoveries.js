@@ -34,8 +34,9 @@ export const DISCOVERIES = {
     { ...E('show.defend', 5, 10, 'improve'), why: 'You kept an invention that does what its brief says, and you answered each request you turned down with a rule or a photograph.', clue: 'Tie every request you turned down to the rule or the photograph that truly answers it.' },
   ],
   card: {
-    title: '',
-    text: 'A scientist once tried to make a very strong glue. It came out weak: it stuck, but it peeled off again easily. That looked like a failure. Years later, someone used it to make paper bookmarks that stayed in place and came off cleanly. The failed glue became the sticky note.',
+    // the title and the words as written (WORDS-WRITTEN.md item 46; filled in by the builder of The Prize-Giving, 15 December 2026)
+    title: 'The glue that failed',
+    text: 'A scientist once tried to make a very strong glue. It came out weak. It stuck, but it peeled off again easily. That looked like a failure. Years later, someone used it to make paper bookmarks that stayed in place and came off cleanly. The failed glue became the sticky note.',
     pic: NOTE,
   },
   words: {

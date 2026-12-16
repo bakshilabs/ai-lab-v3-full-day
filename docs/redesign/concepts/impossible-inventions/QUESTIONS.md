@@ -122,3 +122,21 @@ These are the places where the brief was silent and the builder of the opening c
 86. **Sounds the yard does not have** were replaced: the chain by "tick", the swish of paint by "splat", the thump of the stamp by "bonk", and the flutter of the flag by "rattle" and "hoist".
 87. **Decisions are counted per click,** so the sample path gives four.
 88. **The plates under the tins and stamps stop being yellow** after "My shed is ready", because nothing on them can be pressed any more.
+
+## The Prize-Giving (levels/6-prize-giving/)
+
+These are the places where the brief was silent and the builder of The Prize-Giving chose the smallest thing that kept the level moving.
+
+89. **Question 3 leaves out a round in which Nan Dot's change is to take a part off.** The level takes the newest Showdown round in which all three people asked for a change, Nan Dot's change adds a part, and exactly one of the three changes breaks no rule. If there is no such round, question 3 is not asked.
+90. **A part that breaks two rules** is described with "gives a hard bump" in the one-part sentence, following the example in WORDS-WRITTEN item 25. When the rule was added to the brief later, the level keeps "You added the rule later." as it is.
+91. **Sounds the yard does not have** were made from the yard's own sounds: the fanfare for the fact card from "horn" and "bell", the camera's click from "tick", and the print coming out of the camera from "whirr".
+92. **The parts' tricks in question 3's pictures** are a small bob made with CSS, not the parts' own 3D tricks.
+93. **The rain photograph in question 2** shows the invention with Tin Pickle in it and drawn rain over it, with the caption "He got soaked.".
+94. **After "Skip the questions"** Florence does not say the closing line of the questions, and her box stays empty while the fact card turns over.
+95. **When there are no questions to ask**, the debrief's button is "Next" and not "Florence’s questions".
+96. **The tests that failed**, in the debrief's second page, are counted from the Crash Dome's first run (`crash.first`).
+97. **The bedtime ride** takes about seven seconds from the click on the lantern to the first "Next" (the six-second film and the camera's way back). The brief asks for the ride to be short; it does not give a number.
+98. **The level's server port is 8908**, not 8887 as in the brief, because the builder's instructions gave 8908, so that the levels built at the same time do not share a port.
+99. **Ready-made records for testing** are named in `?record=` (sample, poor, none, q1-later, q1-never, q1-two, q2-without, q3-tried, q3-not). The level writes the record field `closing` only when no ready-made record is used.
+100. **The tower view** for the ride is the level's own, nearer the tower than the Showdown's, because from the Showdown's place the tower was too small at night to see Pickle ride.
+101. **The crowd in front of the stage** stands so that nobody covers the invention on the tower in the opening picture. The invention is still small there, about 60 pixels high, inside the turning ring.
