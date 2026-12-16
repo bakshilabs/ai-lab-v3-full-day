@@ -2,6 +2,27 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## The improvement backlog for games 4 to 6 (released 16 December 2026)
+
+The owner supplied the improvement backlog for Robot Farm, Wildlife Detective and Power City on 12 December and said "You decide" to the plans' recommendations. This release carries those plans out (`docs/redesign/BACKLOG-4-6-SHARED-PLAN.md` and `BACKLOG-PLAN.md` in each game's `game` folder).
+
+- Shared by the games: each of the three games begins with a title screen and one "Start" button; the world map shows earlier games as finished, opens all six towns and holds the "AI Lab start page" button; the one round map button is the same in every game; instructions are pages the child moves through with "Next" and "Back"; the child collects "discoveries" in "Florence's discovery glass", with a fact card, and never sees points or a number.
+- Robot Farm: Training Table gains the peppers, the muddy crops stay, and the fact card comes inside Harvest Supper after the three questions.
+- Wildlife Detective: the "Case file", reasons on the Case Board, findings that count for two ideas, and a new question in place of the Buoy 3 question.
+- Power City: the Old Engine burns oil, questions 2 and 3 are new, "Jars wasted" is gone, and Grid Balancer has "Pause".
+- Three faults found by the release check and repaired in Robot Farm: the fact card in Harvest Supper had no styles, so "Keep the card" ran off the window; the three-line "Send Fern down the next row" button in Crop Doctor sat partly under Florence's band; and at 1024 by 768 "Next" and Florence in Weed Hunt went two pixels past the bottom of the window (on screens 1100 pixels wide or less the band may now grow, so the picture there is about 15 pixels shorter).
+
+What was checked. Every route of the release check in section 7 of the shared plan passed on the built site for all three games, with no problems counted: the straight play, the careless play, the questions, the closings, the records, the mistakes, the other choices and the screen sizes, at 1280 by 720 and at 1366 by 768. The plays ran in the cloud copy, where the picture is drawn slowly; all the other failures on the way were the play scripts looking before the slow page had answered, and they were repaired by waiting, not by removing checks. Claude looked at the contact sheets. The unit tests pass (632). The start page, the world map and the first screen of each of the six games open on the built site with no page errors.
+
+Still open:
+
+- Some Robot Farm routes (careless, questions, extras, closings, mistakes 1 and 2) passed before the Crop Doctor and Weed Hunt repairs and were not run a second time; the routes run after the repairs passed.
+- Harvest Supper's book sometimes needed a second click to turn in the screen-size route on the slow cloud machine. It may be the slow machine; it is worth one look by a person.
+- Wildlife Detective: the "My detective notebook" label is a pill although it only tells, and the summary box has an outline and a shadow; the yellow "Day 1/13/21" boards and the yellow "Clear the weed" card on the rescue result may not be pressable. These are points for a design agent.
+- Sky Routes: the "Send parcels here" sign in Landing Pads probably slides about five pixels sideways under the pointer. A read of the code found no pressable thing in Power City or Sky Routes that jumps away from the pointer.
+- Eco Town, City Streets and Sky Routes were not played whole again for this release; only their first screens were opened.
+- Movement and sound in all the games still need a person to play.
+
 ## The remaining issues of the questions work, solved (released 11 December 2026)
 
 The owner said "solve the issues", meaning the points still listed as open after the release above.
