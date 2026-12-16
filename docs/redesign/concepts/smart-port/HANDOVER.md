@@ -175,3 +175,31 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 What the pictures taken before the refusal showed (`levels/6-closing/pictures/t1` to `t3`): the balcony at night with Marla, Finn on his crate, the canister on the brass station and the lit port and Kittiwake beyond the rail, Marla about 390 pixels and Finn about 310 tall, no page errors. In `t3` the view down to Beacon's lamp did not hold the lamp (its ring fell below the picture into Florence's band), and the end view had the hospital and the blue lamp in the middle but the glass room filled the left third. Both views have been changed in code since, and the ring is now hidden whenever its lamp is outside the picture; neither has been seen.
 
 What to look for in `steps1` and `run1`: Beacon's lamp and its ring inside the picture in the lamp step, with Kittiwake moving off past it; the two blue lamps (one on a small roof beside the hospital, one far inland) in the end step; the flap sheet of the board inside the picture with the night round it, every card and its sentence readable, nothing cut off; question 1's three slips as a column of picture answers (`.cl-q1q` in `level.css`) and the one-sheet rule of the shared question code; the fact card's title "The box that fits everywhere"; the three job portraits and their white sentences; the photograph inside the picture; the report's last line, the counts (6 presses that only move on, 4 decisions, 2 in the run that skips) and "0 problems, 0 page errors". `levels/6-closing/words-check.mjs` checks the sentences without a browser and passes (run on 16 December 2026).
+
+## The joined game (game/)
+
+One command was refused by the Mac's safety check on 16 December 2026, while the first whole play (`game/pictures/w1`) was being looked at. It only read the levels' own last reports, to see whether the levels' own findings in the joined play (listed in `game/NOTES.md`) are also found when each level is played by itself. It was not run again or worked round, so that comparison has not been made:
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels && for d in 1-agent-jobs 2-container-sort 3-crane-scheduler 4-hand-off-debugger 5-port-rush; do r=$(ls -td $d/pictures/*/ | while read x; do [ -f "$x/report.json" ] && grep -q '"told1\|told1' "$x/report.json" && echo $x && break; done); echo "$d $r"; [ -n "$r" ] && node -e "const r=require('/Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/'+process.argv[1]+'report.json');console.log(r.problems.length, r.problems.slice(0,6).join(' / '))" "$r"; done
+```
+
+### The joined game, second builder (16 December 2026)
+
+The second builder of the joined game ran the whole play `w5` (it stopped in Agent Jobs' third trial hour, which took longer than the play's 90-second wait on the busy Mac) and the whole play `w6` (passed straight through, with `--back` and `--careless`, 0 page errors; see `game/NOTES.md`). After that the Mac's safety check refused two commands. Neither was reworded, retried or made another way, and after them the builder only edited code and notes.
+
+The first would have moved two boards on the port map, so that they no longer touch when the next board shows its name: Container Sort's board one unit higher (its `up` from 5.4 to 6.4), and Hand-off Debugger's board 1.8 units further east (from `tallyHut.x + 4.6` to `tallyHut.x + 6.4`). In `w6` the play found "One machine, every job" touching "Container Sort" (after level 1) and "Container Sort" touching "Hand-off Debugger" (after level 3). The change has NOT been made.
+
+```
+sed -i '' -e 's/at: \[TURNTABLE.x + 4.2, 0, TURNTABLE.z - 1.5\], up: 5.4 }/at: [TURNTABLE.x + 4.2, 0, TURNTABLE.z - 1.5], up: 6.4 }/' -e 's/at: \[PLACES.tallyHut.x + 4.6, 0, PLACES.tallyHut.z + 1.5\], up: 3.6 }/at: [PLACES.tallyHut.x + 6.4, 0, PLACES.tallyHut.z + 1.5], up: 3.6 }/' /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/game/game.js && grep -c "up: 6.4\|tallyHut.x + 6.4" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/game/game.js
+```
+
+The second was the careless play alone, after the play script had learned to try the close look of box 07 as well as the Port Board. It writes to a new folder, `game/pictures/w8c/`:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/game/play.mjs --run=w8c --from=7 --careless 2>&1 | grep -v "KB  outline" | tail -12
+```
+
+What was waiting after these, in this order: (1) the first command, if the main session agrees with the two new board places; (2) the map pictures to check them, `NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/game/shot.mjs --run=m9 '--q=map=1|map=3|map=5'` (look for no board touching another, with the next board's name showing); (3) the careless play above; (4) a last whole play, `NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/game/play.mjs --run=w9 --back --careless` (about 13 minutes; its last lines should say 0 page errors and no overlaps), and the map at the other laptop size, `... shot.mjs --run=m10 --size=1366x768 '--q=map=1|map=3'`.
+
+What to look for in the careless play: the run `w7c` (taken before the refusals, with the new rule that a close-look point must lie outside every board as it is with its name showing) found NO point of the Port Board that a click can reach on the map at the state after Container Sort: the board on the tower's east wall is seen almost edge-on from the map's camera and lies under boards 0 and 1. `w8c` says whether box 07's close look works. If the Port Board is meant to be clicked on the map (DIRECTION.md section 7), the map's camera or the places of boards 0 and 1 have to change; that is a question for the director and is in `QUESTIONS.md` item 123.

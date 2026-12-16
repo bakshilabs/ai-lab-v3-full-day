@@ -1,0 +1,23 @@
+{
+ "results": {
+  "0-opening": {
+   "minutes": 1.6,
+   "levelChecks": 2
+  },
+  "1-agent-jobs": {
+   "minutes": 3.9,
+   "levelChecks": "stopped"
+  }
+ },
+ "problems": [
+  "1-agent-jobs: its sample path stopped: frame.waitForFunction: Timeout 90000ms exceeded.",
+  "1-agent-jobs: no last button (#tray button:has-text(\"Go to the map of the port\"))",
+  "1-agent-jobs: the level did not go back to the port map",
+  "2-container-sort: its board is locked, not open",
+  "the run stopped: the level 2-container-sort did not open in the game"
+ ],
+ "levelFindings": [
+  "0-opening: 2 things found by the level's own checks: told1: Marla is 215 px (at least 300) / told1: Finn is 152 px (at least 220)"
+ ],
+ "pageErrors": 0
+}

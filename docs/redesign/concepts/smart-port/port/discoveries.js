@@ -15,9 +15,9 @@ export const DISCOVERIES = {
     { id: 'jobs.compare', level: 1, points: 5, kind: 'test', why: 'You tried two teams and saw which one moved more boxes.', clue: 'You can try a second team and set it beside the first.' },   // clue: sentence 11
     { id: 'jobs.boundary', level: 1, points: 10, kind: 'improve', why: 'You gave the one decision no machine could take to a person.', clue: 'One of the nine jobs is about a box that nobody can read, so who could find out what is inside it?' },   // clue: sentence 12
     // Container Sort
-    { id: 'sort.inspect', level: 2, points: 5, kind: 'notice', why: 'You looked at the box itself, and not only at its paper.', clue: '' },   // clue: sentence 14
-    { id: 'sort.test', level: 2, points: 5, kind: 'test', why: 'You checked the slip against where it came from.', clue: '' },   // clue: sentence 15
-    { id: 'sort.correct', level: 2, points: 10, kind: 'improve', why: 'You put the slip right, and the agents further on did the right thing with it.', clue: '' },   // clue: sentence 16
+    { id: 'sort.inspect', level: 2, points: 5, kind: 'notice', why: 'You looked at the box itself, and not only at its paper.', clue: 'A box has more sides than the one it shows you first.' },   // clue: sentence 14 (WORDS-WRITTEN.md; filled in by the builder of the joined game)
+    { id: 'sort.test', level: 2, points: 5, kind: 'test', why: 'You checked the slip against where it came from.', clue: 'The ship keeps a list of its own, and you can ask it for that list.' },   // clue: sentence 15
+    { id: 'sort.correct', level: 2, points: 10, kind: 'improve', why: 'You put the slip right, and the agents further on did the right thing with it.', clue: 'A slip can be changed with a stamp, and the lorries will show you whether the change was right.' },   // clue: sentence 16
     // Crane Scheduler
     { id: 'cranes.inspect', level: 3, points: 5, kind: 'notice', why: 'You found the three things that are true for every agent.', clue: 'Some things on the quay will tell you something when you click them.' },
     { id: 'cranes.compare', level: 3, points: 5, kind: 'test', why: 'You planned the six hours two ways and can see what changed.', clue: 'You can plan the six hours a second time and set the two plans one above the other.' },

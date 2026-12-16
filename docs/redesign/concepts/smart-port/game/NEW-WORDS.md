@@ -90,3 +90,15 @@ Each place below works for now with sentences put together from the writer's own
 16. **The page of notes, Crane Scheduler, when more than one ship missed the tide.** For now each ship has its own sentence: "Northern Star missed the tide. Puffin missed the tide."
 17. **The question 3 reply for an evening that asked about everything.** For now: "Your evening was safe, and the port waited for you 8 times." after the writer's first sentence.
 18. **The fact card when it is still face down.** The module's own sentence is a placeholder, so the closing uses the sentence written for every game in `docs/redesign/SHARED-WORDS-BACKLOG.md` (item 9).
+
+## The joined game (game/)
+
+None of the sentences below is in `WORDS-WRITTEN.md` or the brief. Each place works for now with the nearest sentence already used for the same place in the other games of chapter 2 (`impossible-inventions/game/game.js`, `power-city/game/game.js`), and the writer should replace them. They are in the `W` block at the top of `game/game.js`.
+
+19. **The round button that leaves the port map for the world map:** its label (for screen readers and the pointer's note) is "World map".
+20. **"Start a new game" and its question:** the button "Start a new game", the question "Start again from the beginning?", and the two answers "Yes, start a new game" and "No, keep my game".
+21. **The music switch:** "Music on" and "Music off".
+22. **Florence on the port map when a board that is not open yet is clicked:** "Container Sort comes first, so this board is not open yet." (with the name of the first level still missing).
+23. **Florence on the port map, the next board:** "Next is Agent Jobs. Click its board." When Container Sort and Crane Scheduler are open together: "Next is Container Sort or Crane Scheduler. Click a board. You can choose the order."
+24. **Florence on the port map when every level has been played:** "You can play any level again. The round button with the globe goes to the world map."
+25. **The port map just after the opening** uses the opening's own last sentence, "First the team needs its jobs. Atlas is holding all of them.", because the joined game goes back to the map instead of straight into Agent Jobs (QUESTIONS.md item 114).

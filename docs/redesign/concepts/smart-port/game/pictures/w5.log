@@ -1,0 +1,96 @@
+[1s] == 0-opening
+[4s]   a new game opened the opening at "title"
+    01-title.jpg  58 KB  outline on Start
+    02-map-arriving.jpg  77 KB  outline on nothing
+    the map's arrival took 4.5 s at speed 2
+    03-map.jpg  95 KB  outline on nothing
+    04-dive.jpg  136 KB  outline on nothing
+    05-river.jpg  70 KB  outline on nothing
+    06-coast.jpg  65 KB  outline on nothing
+    07-harbour.jpg  58 KB  outline on nothing
+    the dive and the ride took 9 s at speed 2; the camera turned at most 81 degrees in a second
+    page 1 says 14 words
+    told1: Atlas 384 px, Marla 215 px, Finn 152 px; rings {"mouth":[1105,151,116],"crane":[802,6,116],"yard":[416,118,116],"gate":[116,129,116]}
+LEVEL PROBLEM told1: Marla is 215 px (at least 300)
+LEVEL PROBLEM told1: Finn is 152 px (at least 220)
+    08-told1.jpg  155 KB  outline on Next
+    page 2 says 7 words
+    09-told2.jpg  152 KB  outline on Next
+    page 3 says 8 words
+    10-told3.jpg  145 KB  outline on nothing
+    11-showme.jpg  140 KB  outline on nothing
+    12-tried.jpg  144 KB  outline on Next
+    13-toy-ready.jpg  158 KB  outline on nothing
+    14-crane-works.jpg  151 KB  outline on nothing
+    15-paused.jpg  149 KB  outline on nothing
+    16-puffin.jpg  145 KB  outline on nothing
+    at 06:21 the counts say: 9 boxes are still on the ship. / 3 boxes are waiting on the quay. / No boxes are waiting at the gate. / 8 lorries are waiting in the line.
+    17-toy-late.jpg  140 KB  outline on nothing
+    result 1: 0 of 12; Florence and the white words agree: "No box reached a lorry yet. 12 lorries are waiting. Even with a helper, one lamp is not enough."
+    18-result.jpg  145 KB  outline on Meet the team
+    result 2: 4 of 12; the words: 0 of 12 boxes reached a lorry /  / 4 of 12 boxes reached a lorry
+    19-again.jpg  149 KB  outline on Meet the team
+    20-team.jpg  123 KB  outline on nothing
+    21-flag-cross.jpg  127 KB  outline on Next
+    22-flag-stripes.jpg  126 KB  outline on Next
+    23-box.jpg  120 KB  outline on nothing
+    24-box-bicycles.jpg  124 KB  outline on Next
+    25-end.jpg  125 KB  outline on Give out the jobs
+    end says: First the team needs its jobs. Atlas is holding all of them.
+    record: {"flag":"stripes","inside":"bicycles","first":{"moved":0},"last":{"moved":4},"tries":2}
+    counts: {"moveOn":5,"decisions":4,"pages":6,"longestWait":9,"firstAction":1.8,"leftPages":27066.40000000596,"ride":7.8,"cam":{"maxTurn":81}}
+[98s]   0-opening: the level's own checks found 2 things
+[98s]   the last button says "Give out the jobs"
+[104s]   marks after 0-opening: {"0":30,"1":187,"2":0,"3":379,"4":0,"5":0,"6":0}; boards ["played","open sp-next","locked","locked","locked","locked","locked"]
+[104s]   map after-0-opening: next=["Agent Jobs"] say="First the team needs its jobs. Atlas is holding all of them."
+[104s]   0-opening took 1.7 minutes
+[104s] == 1-agent-jobs
+[109s]   map before-1-agent-jobs: next=["Agent Jobs"] say="First the team needs its jobs. Atlas is holding all of them."
+[113s]   1-agent-jobs opened from its board
+    page 1 says 14 words
+    01-told1.jpg  127 KB  outline on 1
+    page 2 says 12 words
+    02-told2.jpg  132 KB  outline on 1
+    page 3 says 15 words
+    03-told3.jpg  120 KB  outline on 0
+    04-showme.jpg  123 KB  outline on 0
+    the last page button before the own try: open
+    05-tried.jpg  122 KB  outline on 1
+    06-row.jpg  126 KB  outline on 0
+    07-card-beacon.jpg  128 KB  outline on 0
+    08-try1-hour.jpg  154 KB  outline on 0
+    try1: the hour took 6.4 s at speed 2
+       posts 1, box:0lift 1435, box:0carry 2552, box:0load 3147, box:1lift 4556, box:1carry 5154, box:1load 5749
+    try1: 2 of 6, Florence and the white words agree
+    09-try1-result.jpg  175 KB  outline on 1
+    10-handoff1.jpg  175 KB  outline on 1
+    11-team2.jpg  126 KB  outline on 1
+    12-try2-hour.jpg  159 KB  outline on 0
+    try2: the hour took 57.6 s at speed 2
+       posts 0, box:0lift 981, box:1lift 981, box:2lift 1614, flag 1614, box:0carry 1615, box:1carry 1615, box:3lift 2218, box:4lift 2240, atlas05 2240, box:2carry 2246, box:0load 2246, box:1load 2246, box:5lift 2269, box:3carry 3127, box:4carry 3127, box:2load 3127, box:5carry 3128, box:3load 3794, box:5load 3794
+    try2: 5 of 6, Florence and the white words agree
+    13-try2-result.jpg  200 KB  outline on 1
+    14-handoff-rumble.jpg  200 KB  outline on 1
+    Marla is full: the sentence came
+    15-marla-full.jpg  127 KB  outline on 1
+    16-team3.jpg  134 KB  outline on 1
+    17-try3-hour.jpg  156 KB  outline on 0
+PROBLEM 1-agent-jobs: its sample path stopped: frame.waitForFunction: Timeout 90000ms exceeded.
+PROBLEM 1-agent-jobs: no last button (#tray button:has-text("Go to the map of the port"))
+PROBLEM 1-agent-jobs: the level did not go back to the port map
+[481s]   1-agent-jobs took 6.3 minutes
+[481s] == 2-container-sort
+[486s]   map before-2-container-sort: next=["Agent Jobs"] say="First the team needs its jobs. Atlas is holding all of them."
+PROBLEM 2-container-sort: its board is locked, not open
+PROBLEM the run stopped: the level 2-container-sort did not open in the game
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/game/pictures/w5/sheet.jpg 31 pictures
+levels {"0-opening":{"minutes":1.6,"levelChecks":2},"1-agent-jobs":{"minutes":5,"levelChecks":"stopped"}}
+the levels' own checks (not faults of the joined game):
+- 0-opening: 2 things found by the level's own checks: told1: Marla is 215 px (at least 300) / told1: Finn is 152 px (at least 220)
+page errors: 0; minutes: 9.7
+5 problems:
+- 1-agent-jobs: its sample path stopped: frame.waitForFunction: Timeout 90000ms exceeded.
+- 1-agent-jobs: no last button (#tray button:has-text("Go to the map of the port"))
+- 1-agent-jobs: the level did not go back to the port map
+- 2-container-sort: its board is locked, not open
+- the run stopped: the level 2-container-sort did not open in the game
