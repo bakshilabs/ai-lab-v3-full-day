@@ -88,7 +88,7 @@ async function straight(second = false) {
   await clickAt('grip', 800); await shot('bridge-note');
   await clickAt('note', 900); await shot('ife-note'); await band('[data-instruct="hold"]', 900);
   await sleep(600); await shot('lever-1'); await band('[data-instruct="next"]', 800); await shot('lever-2');
-  await band('[data-instruct="showme"]', 600); await sleep(8000); const sm = await R(() => ({ notch: window.rescue.lever(), last: window.rescue.last(), moved: window.rescue.state.childMoved }));
+  await band('[data-instruct="showme"]', 600); await sleep(8000); for (let i = 0; i < 300 && await R(() => window.rescue.state.demo); i++) await sleep(200); /* the demonstration runs by the picture's own time: wait for it to end */ const sm = await R(() => ({ notch: window.rescue.lever(), last: window.rescue.last(), moved: window.rescue.state.childMoved }));
   expect('"Show me" gave no answer and left the handle in the middle', sm.notch === 0 && !sm.last && !sm.moved, JSON.stringify(sm)); await shot('shown');
   // the handle to a notch and away again, without "Give Tally this answer": no answer is given
   await lever('change'); await shot('moved'); await lever('look', { wait: 800 });
