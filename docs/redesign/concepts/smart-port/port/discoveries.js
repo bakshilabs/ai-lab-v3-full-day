@@ -32,7 +32,7 @@ export const DISCOVERIES = {
     { id: 'rush.coordinate', level: 5, points: 10, kind: 'improve', why: 'You ran a shift in which the team did the work and the decisions that mattered came to a person.', clue: 'The hospital needs the medicine by 19:15, so which things should the agents bring to a person?' },                                            // why: sentence 27; clue: sentence 30
   ],
   card: {
-    title: '',   // sentence 32 in WORDS-NEEDED.md, three to six words, still to be written
+    title: 'The box that fits everywhere',   // sentence 32, from WORDS-WRITTEN.md (filled in by the closing's builder, 16 Dec 2026)
     text: 'A shipping container is a steel box made to the same size all over the world. Because every box is the same shape, a crane can lift it straight from a ship on to a train or a lorry, and nobody has to unpack it. One big ship can carry more than twenty thousand of them.',
     // one coral box in three places, on a ship, on a train and on a lorry, with an arrow from each to the next; block style, no words
     pic: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

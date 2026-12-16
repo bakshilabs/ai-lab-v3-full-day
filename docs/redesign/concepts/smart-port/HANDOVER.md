@@ -135,3 +135,43 @@ NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Use
 What to look for in run3, against run2 (the last whole play that ran, `levels/0-opening/pictures/run2/sheet.jpg`): Finn must stand beside Marla in the team, flag and box steps and Finn's bubble must stand over his head (in run2 Finn vanished from the team step on and his bubble sat in the top left corner, because box 07 and seven other boxes had no position after the toy; see the fault below); the result words must not run under the round map button at the top left; the river pictures must not be filled by a tree; the report's last line ("2 problems, 0 page errors" is expected, the two problems being Marla's and Finn's sizes).
 
 The fault found and repaired in code after the refusal: the boxes still on the ships had no position (NaN), because `scene.js` read each ship's deck height as `SHIPS[name].high` from `port/layout.js`, whose table has only length and width. So the ships looked empty in every picture, and the crane's hoist had no position either. The deck heights of `port/boxes.js` (2.6 and 2.2) are now in `scene.js` as `DECK`. Also, `boxStep()` in `level.js` now only turns Finn towards box 07 when its position is a number, and `draw()` guards its time step and animation values. Look in run3 for boxes on Sea Otter's deck in the toy pictures and for the crane lifting a box.
+
+## The closing (levels/6-closing)
+
+On 16 December 2026 the Mac's safety check refused two commands from the closing's builder. Neither was reworded, retried or worked round.
+
+The first was only a look at what the port's simulation and the earlier levels export; the builder read the files another way and did not need it.
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port && grep -n "export" port/sim.js | head -30 && grep -n "record.put\|record.first" levels/*/level.js | cut -c1-400
+```
+
+The second would have changed two camera places in `levels/6-closing/scene.js` (the view down to Beacon's lamp and the view west at the end) and then taken pictures of those two steps. The two camera places were then changed with an ordinary edit, as for Port Rush; the pictures were not taken, and from then on the builder only edited code.
+
+```
+sed -i '' -e 's/at: \[-28, 0, 44\], fov: 75/at: [-31, 0, 35], fov: 75/' -e 's/at: \[-64, 6, 0\], fov: 56/at: [-60, 4, -7], fov: 56/' /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/6-closing/scene.js && NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/6-closing/play.mjs --out=t4 --at=lamp,end
+```
+
+Do not run that second command as it stands: its `sed` part has already been made (and the end view was moved again afterwards, to `at: [-60, 10, -9]`). What is waiting for the main session to run, in this order (each writes to a new folder under `levels/6-closing/pictures/`; nothing is deleted):
+
+1. One look at every step with the ready-made record, at 1280 by 720. This is the first time the Mission Debrief, its page of notes, the three questions, the fact card, the jobs and the photograph are pictured at all.
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/6-closing/play.mjs --out=steps1 --at=open,debrief,notes,q1,q2,q3,card,closed,jobs,photo,lamp,end
+```
+
+2. The three whole plays of the brief's sample path (the ready-made record with every discovery, the poorest record with none, and no record with three quarters), with the contact sheet in `levels/6-closing/pictures/run1/sheet.jpg`:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/6-closing/play.mjs --out=run1
+```
+
+3. The key screens at the other laptop size:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/levels/6-closing/play.mjs --out=keys-1366 --size=1366x768 --at=open,debrief,notes,q1,q3,photo,lamp,end
+```
+
+What the pictures taken before the refusal showed (`levels/6-closing/pictures/t1` to `t3`): the balcony at night with Marla, Finn on his crate, the canister on the brass station and the lit port and Kittiwake beyond the rail, Marla about 390 pixels and Finn about 310 tall, no page errors. In `t3` the view down to Beacon's lamp did not hold the lamp (its ring fell below the picture into Florence's band), and the end view had the hospital and the blue lamp in the middle but the glass room filled the left third. Both views have been changed in code since, and the ring is now hidden whenever its lamp is outside the picture; neither has been seen.
+
+What to look for in `steps1` and `run1`: Beacon's lamp and its ring inside the picture in the lamp step, with Kittiwake moving off past it; the two blue lamps (one on a small roof beside the hospital, one far inland) in the end step; the flap sheet of the board inside the picture with the night round it, every card and its sentence readable, nothing cut off; question 1's three slips as a column of picture answers (`.cl-q1q` in `level.css`) and the one-sheet rule of the shared question code; the fact card's title "The box that fits everywhere"; the three job portraits and their white sentences; the photograph inside the picture; the report's last line, the counts (6 presses that only move on, 4 decisions, 2 in the run that skips) and "0 problems, 0 page errors". `levels/6-closing/words-check.mjs` checks the sentences without a browser and passes (run on 16 December 2026).

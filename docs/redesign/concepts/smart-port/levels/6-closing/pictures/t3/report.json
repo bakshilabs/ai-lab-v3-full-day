@@ -1,0 +1,14 @@
+{
+ "notes": [
+  "01-open.jpg  137 KB  outline on 1  {\"can\":[711,165,46,96],\"portraits\":[487,410,606,110],\"marlaSays\":[174,116,300,66]}",
+  "sizes at open: {\"marla\":392,\"finn\":309}",
+  "02-lamp.jpg  119 KB  outline on 1  {\"ring\":[679,534,84,84]}",
+  "sizes at lamp: {\"marla\":79144,\"finn\":60813}",
+  "03-end.jpg  95 KB  outline on 1  {}",
+  "sizes at end: {\"marla\":25759,\"finn\":173861}"
+ ],
+ "problems": [
+  "lamp: ring leaves the picture"
+ ],
+ "errors": 0
+}

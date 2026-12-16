@@ -77,3 +77,16 @@ Each place below works for now with the nearest sentence already written, as sho
 ## The opening (levels/0-opening)
 
 10. **Florence in the box step.** She has no sentence of her own while the child chooses what is inside box 07, so her band repeats Finn's question ("That one is yours. What is inside?").
+
+## The closing (levels/6-closing)
+
+Each place below works for now with sentences put together from the writer's own parts (`levels/6-closing/words.js`; `levels/6-closing/words-check.mjs` prints them for three records).
+
+11. **"What happened", card 1, when nothing was asked.** The writer gives "The team asked you 4 things." For now: "The team did not ask you anything." followed by the medicine sentence, with ", after it was needed" when it was late.
+12. **"What happened", card 2, for each number of lines and of boxes.** For now: "You added 1 line to one message", "You did not add a line to the message", and "none of the 3 boxes got through" or "1 of 3 boxes got through".
+13. **Florence's note across "The important trade-off" when the agents alone would not have moved more.** The sentence "You gave up 1 box so that ..." is left out when the child's shift moved as many boxes as the agents alone.
+14. **The page of notes, Agent Jobs, when the team did not move all six.** For now: "Only 2 of the 6 boxes reached their lorries." (and "Only 1 of the 6 boxes reached its lorry.", "None of the 6 boxes reached their lorries.").
+15. **The page of notes, Container Sort.** For now: "Only 6 of the 11 boxes went on in good order." with "No slip was put right." when nothing was stamped, and "11 of 11 boxes went on in good order." without the stamping part when no slip was stamped.
+16. **The page of notes, Crane Scheduler, when more than one ship missed the tide.** For now each ship has its own sentence: "Northern Star missed the tide. Puffin missed the tide."
+17. **The question 3 reply for an evening that asked about everything.** For now: "Your evening was safe, and the port waited for you 8 times." after the writer's first sentence.
+18. **The fact card when it is still face down.** The module's own sentence is a placeholder, so the closing uses the sentence written for every game in `docs/redesign/SHARED-WORDS-BACKLOG.md` (item 9).

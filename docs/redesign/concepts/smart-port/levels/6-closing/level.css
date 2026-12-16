@@ -1,0 +1,132 @@
+/* The closing of Smart Port, "Lights on the water": the overlays over the night picture, the flap sheet that dresses the shared Mission Debrief,
+   and the dressing of the shared question sheet. Yellow only on what can be pressed (the canister's cap, the ring round Beacon's lamp, the shared
+   cards, answers and buttons); words over the picture are white with a thin dark edge; the portraits and the three jobs are toys without a
+   button's look. */
+#cl { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; font-family: var(--ui-body, Inter, sans-serif); color: var(--ui-ink, #1f2a44); }
+#cl > * { position: absolute; left: 0; top: 0; pointer-events: auto; }
+#cl [hidden] { display: none !important; }
+#cl > [data-press]:hover, #cl > [data-press]:active { scale: none; }
+.cl-white { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7), 1px 0 0 rgba(20,28,48,.6), -1px 0 0 rgba(20,28,48,.6); }
+
+/* ---- the canister at the brass station: a glass tube with a yellow cap; it slides down the pipe and settles with a small bounce ---------------- */
+.cl-can { width: 46px; height: 96px; padding: 0; border: 0; background: none; cursor: pointer; }
+.cl-can-glass { position: absolute; left: 7px; right: 7px; top: 22px; bottom: 0; border-radius: 10px; background: linear-gradient(90deg, rgba(220,236,255,.55), rgba(255,255,255,.9) 40%, rgba(190,214,240,.55)); border: 2px solid rgba(31,42,68,.8); box-shadow: 0 0 18px rgba(255,214,150,.45); }
+.cl-can-light { position: absolute; left: 50%; top: 40%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #fff3d6; box-shadow: 0 0 10px #ffd79a, 0 0 22px #ffcf9a; }
+.cl-can-cap { position: absolute; left: 2px; right: 2px; top: 6px; height: 22px; border-radius: 10px 10px 6px 6px; background: linear-gradient(180deg, #ffe58a, #ffd257 60%, #efbb36); border: 3px solid #fff; box-shadow: 0 0 0 1.5px rgba(31,42,68,.8), 0 3px 0 #b88a1e; }
+.cl-can.in { animation: cl-drop 700ms cubic-bezier(.3,.9,.4,1.2) both; }
+.cl-can.open .cl-can-cap { translate: 0 -10px; rotate: -18deg; }
+@keyframes cl-drop { from { translate: 0 -160px; opacity: 0; } 60% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
+
+/* ---- the ring round Beacon's lamp, at least 70 pixels across ------------------------------------------------------------------------------------ */
+.cl-ring { width: 84px; height: 84px; padding: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255,231,140,.0) 52%, rgba(255,231,140,.18) 60%); border: 6px solid #ffd84a; box-shadow: 0 0 0 2px rgba(31,42,68,.85), inset 0 0 0 2px rgba(31,42,68,.6); cursor: pointer; }
+.cl-ring i { position: absolute; inset: 22px; border-radius: 50%; }
+
+/* ---- Marla's and Finn's bubbles -------------------------------------------------------------------------------------------------------------- */
+.cl-bubble { margin: 0; max-width: 300px; padding: 10px 14px; background: #fff; border-radius: 14px; font: 600 18px/1.28 var(--ui-body, Inter, sans-serif); box-shadow: 0 6px 16px rgba(16,22,40,.35); pointer-events: none !important; z-index: 7; }
+.cl-bubble::after { content: ''; position: absolute; left: 50%; bottom: -9px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: #fff; }
+
+/* ---- the five round portraits along the bottom: toys, no yellow and no edge of a button --------------------------------------------------------- */
+.cl-portraits { display: flex; gap: 14px; pointer-events: none !important; }
+.cl-portrait { width: 110px; height: 110px; pointer-events: auto; cursor: default; filter: drop-shadow(0 6px 10px rgba(8,12,28,.55)); }
+.cl-portrait svg { width: 100%; height: 100%; display: block; }
+.cl-portrait .cl-eyes { transition: transform 90ms linear; }
+.cl-portrait.wob { animation: cl-wob 420ms ease-in-out; }
+.cl-portrait.hop { animation: cl-hop 460ms cubic-bezier(.3,.7,.4,1.3); }
+.cl-portraits.low { opacity: .0; }
+@keyframes cl-wob { 25% { rotate: -6deg; } 75% { rotate: 6deg; } }
+@keyframes cl-hop { 40% { translate: 0 -16px; } }
+
+/* ---- the three jobs: portraits that rise along the rail, each with its sentence in white words ------------------------------------------------------ */
+.cl-jobs { display: flex; gap: 34px; align-items: flex-start; pointer-events: none !important; }
+.cl-job { margin: 0; width: 250px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: auto; cursor: default; }
+.cl-jobface { width: 132px; height: 152px; filter: drop-shadow(0 8px 12px rgba(8,12,28,.6)); }
+.cl-job figcaption { font: 700 20px/1.3 var(--ui-body, Inter, sans-serif); text-align: center; }
+.cl-jobs.rise .cl-job { animation: cl-rise 700ms cubic-bezier(.2,.8,.3,1.1) both; }
+.cl-jobs.rise .cl-job:nth-child(2) { animation-delay: 160ms; } .cl-jobs.rise .cl-job:nth-child(3) { animation-delay: 320ms; }
+.cl-job.wave .cl-hand { animation: cl-wave 900ms ease-in-out; transform-origin: 20px 30px; transform-box: view-box; }
+.cl-job.wob .cl-jobface { animation: cl-wob 420ms ease-in-out; }
+@keyframes cl-rise { from { translate: 0 60px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes cl-wave { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(4px, -18px); } 40% { transform: translate(-2px, -22px); } 60% { transform: translate(5px, -18px); } 80% { transform: translate(-1px, -20px); } }
+
+/* ---- the photograph, 420 pixels wide, sliding out of the canister ------------------------------------------------------------------------------ */
+.cl-photo { margin: 0; width: 420px; z-index: 6; rotate: -2deg; filter: drop-shadow(0 14px 22px rgba(6,10,24,.6)); cursor: default; }
+.cl-photo svg { display: block; width: 420px; height: auto; }
+.cl-photo.out { animation: cl-photo 650ms cubic-bezier(.2,.8,.3,1.1) both; }
+@keyframes cl-photo { from { translate: 120px 160px; scale: .3; rotate: 14deg; opacity: 0; } to { translate: 0 0; scale: 1; rotate: -2deg; opacity: 1; } }
+
+/* ---- the Mission Debrief on the Port Board's flap sheet --------------------------------------------------------------------------------------- */
+.dq-board.cl-board { top: 12px; left: 24px; right: 24px; z-index: 5; }
+.cl-flapsheet { position: relative; width: 100%; max-height: calc(100vh - 24px); box-sizing: border-box; padding: 18px 14px 14px; border-radius: 10px; background: linear-gradient(180deg, #2b3242, #1d2230); box-shadow: 0 14px 30px rgba(6,10,24,.55), inset 0 1px 0 rgba(255,255,255,.12); }
+.cl-flapsheet .dq-sheet { border-radius: 6px; padding: 10px 14px 12px; background: #f7f3ea; background-image: repeating-linear-gradient(180deg, transparent 0 46px, rgba(31,42,68,.05) 46px 48px); }
+.cl-rail { position: absolute; left: 10px; right: 10px; top: 5px; height: 6px; border-radius: 3px; background: linear-gradient(180deg, #d8ad5a, #9c7834); }
+.cl-hinge { position: absolute; top: 0; width: 26px; height: 16px; border-radius: 4px; background: linear-gradient(180deg, #e3bd6e, #a8823a); box-shadow: 0 0 0 1.5px rgba(31,42,68,.7); }
+.cl-hinge.l { left: 18%; } .cl-hinge.r { right: 18%; }
+.dq-board.swing .cl-flapsheet { animation: cl-swing 520ms cubic-bezier(.2,.8,.3,1.05) both; transform-origin: 50% 0; }
+.dq-board.turn .cl-flapsheet { animation: cl-turn 420ms ease-out both; transform-origin: 50% 0; }
+@keyframes cl-swing { from { transform: perspective(900px) rotateX(-75deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cl-turn { from { transform: perspective(900px) rotateX(70deg); } to { transform: none; } }
+.cl-board .dq-title { font-size: 24px; }
+.cl-board .dq-card .dq-pic svg, .cl-board .dq-card .dq-pic .cl-slip { width: 100%; height: auto; max-height: 132px; }
+.cl-board .dq-card { min-width: 180px; }
+.cl-board .dq-text { font-size: 16px; }
+.cl-board .dq-note { font-size: 16px; }
+/* the page of notes: three pictures in a row, each 200 pixels wide, and three plain lines under them */
+.cl-notes .dq-cols.dq-n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cl-notes .dq-card { max-width: 300px; }
+.cl-notes .dq-card .dq-pic svg { width: 200px; max-height: none; }
+.cl-lines3 { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.cl-line3 { display: flex; align-items: center; gap: 12px; margin: 0; font: 600 17px/1.3 var(--ui-body); }
+.cl-ic svg { display: block; width: 56px; height: 38px; }
+/* the big view of a card on the page of notes: the first try beside what the child kept */
+.cl-pair { display: flex; gap: 14px; }
+.cl-paircol { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; }
+.cl-paircol b { font: 800 17px/1.2 var(--ui-display); }
+.cl-paircol svg { width: 100%; height: auto; }
+/* Lofty's message as the child left it */
+.cl-slip { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; background: #fbf7ec; border: 1.5px solid #cdbf9f; border-radius: 4px; box-sizing: border-box; min-height: 120px; }
+.cl-slip-from { display: flex; align-items: center; gap: 4px; }
+.cl-slip-from i { font-style: normal; font-weight: 800; }
+.cl-slip-face { width: 22px; height: 40px; }
+.cl-slip-p { font: 600 15px/1.25 var(--ui-body); }
+.cl-slip-v { font: 700 15px/1.25 var(--ui-body); color: #6b45b8; }
+
+/* ---- the question sheets ---------------------------------------------------------------------------------------------------------------------- */
+.cl-svg { display: block; }
+/* question 1: the three messages are rows, each with its slip on the left and its name on the right */
+.cl-q1q .dq-answers.dq-pictures { flex-direction: column; gap: 10px; }
+.cl-q1q .dq-answers.dq-pictures .dq-picans { flex: 0 0 auto; flex-direction: row; align-items: stretch; min-width: 0; }
+.cl-q1q .dq-picans .dq-pic { flex: 1 1 auto; padding: 6px 8px; }
+.cl-q1q .dq-picans .dq-bar { flex: 0 0 140px; display: flex; align-items: center; }
+.cl-q1q .dq-answers.dq-pictures .dq-ans.is-fold { max-width: none !important; max-height: 0 !important; flex: 0 0 0; }
+.cl-aslip { display: flex; flex-direction: column; gap: 3px; padding: 6px 9px; background: #fbf7ec; border: 1.5px solid #cdbf9f; border-radius: 4px; text-align: left; }
+.cl-aslip-p { font: 600 15px/1.25 var(--ui-body); color: var(--ui-ink); }
+.cl-aslip-v { display: flex; flex-direction: column; gap: 2px; }
+.cl-aslip-v span { font: 700 15px/1.25 var(--ui-body); color: #6b45b8; animation: cl-stamp 360ms cubic-bezier(.3,.9,.4,1.3) both; }
+.cl-aslip-v span:nth-child(2) { animation-delay: 300ms; } .cl-aslip-v span:nth-child(3) { animation-delay: 600ms; } .cl-aslip-v span:nth-child(4) { animation-delay: 900ms; }
+.cl-aslip-v .gap { display: block; height: 14px; border: 2px solid var(--dq-teal); border-radius: 3px; animation: none; }
+@keyframes cl-stamp { from { scale: 1.6; opacity: 0; } to { scale: 1; opacity: 1; } }
+.cl-q1 { position: relative; display: block; width: 420px; }
+.cl-q1-tally { position: absolute; left: 34px; top: 92px; width: 90px; transition: left 1.6s ease-in-out; }
+.cl-q1-tally.go { left: 296px; }
+/* question 2: the two bubbles, the tag on the stone, the plug lamp */
+.cl-q2 { position: relative; display: block; width: 440px; }
+.cl-bub { position: absolute; top: 10px; width: 170px; padding: 7px 9px; background: #fff; border-radius: 10px; font: 600 15px/1.25 var(--ui-body); box-shadow: 0 3px 8px rgba(16,22,40,.25); }
+.cl-bub::after { content: ''; position: absolute; bottom: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: #fff; }
+.cl-bub-l { left: 10px; } .cl-bub-l::after { left: 40px; } .cl-bub-r { right: 10px; } .cl-bub-r::after { right: 40px; }
+.cl-tag { position: absolute; left: 150px; top: 232px; width: 150px; padding: 5px 8px; background: #e8d2a8; border: 2px solid #6a4424; border-radius: 4px; font: 700 14px/1.2 var(--ui-body); rotate: -4deg; transition: left 1.4s ease-in-out, top 1.4s ease-in-out, rotate 1.4s; }
+.cl-q2.to-lofty .cl-tag { left: 36px; top: 168px; rotate: 0deg; }
+.cl-q2.to-tally .cl-tag { left: 256px; top: 168px; rotate: 0deg; }
+.cl-q2.to-mid .cl-tag { left: 145px; top: 118px; rotate: 0deg; }
+.cl-plug { position: absolute; left: 252px; top: 176px; width: 9px; height: 9px; border-radius: 50%; background: #55606f; transition: background .4s 1.4s, box-shadow .4s 1.4s; }
+.cl-q2.to-lofty .cl-plug, .cl-q2.to-tally .cl-plug { background: #4fdc7a; box-shadow: 0 0 10px #4fdc7a; }
+/* question 3: three evenings, one under another */
+.cl-q3 { display: flex; flex-direction: column; gap: 8px; width: 470px; }
+.cl-eve { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: #fff; border: 1.5px solid #d5d9e0; border-radius: 8px; }
+.cl-eve .cl-sw-small { flex: 0 0 auto; }
+.cl-lines { display: flex; flex-direction: column; gap: 1px; }
+.cl-line { position: relative; font: 600 15px/1.25 var(--ui-body); padding-right: 26px; }
+.cl-mk { position: absolute; right: 0; top: 0; font-style: normal; font-weight: 900; font-size: 17px; opacity: 0; }
+.cl-mk.on { opacity: 1; animation: cl-stamp 300ms both; }
+.cl-mk.g { color: #1d8a4a; } .cl-mk.f { color: #b07a12; } .cl-mk.p { color: #c0392b; }
+.cl-mine { padding: 4px 6px; scale: .86; transform-origin: 0 0; margin-bottom: -18px; border-style: dashed; }
+.cl-myflag { position: absolute; right: 6px; bottom: 6px; width: 34px; height: 24px; animation: cl-stamp 360ms both; }
