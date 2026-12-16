@@ -67,7 +67,7 @@ async function straight(second = false) {
   if (!second) {
     // Sledging Hill: the tryIt page, "Show me", an early let-go, then the hold
     await clickAt('mark:4', 400); await waitStep('over', 15000); await sleep(600); await shot('low-try');
-    await band('[data-instruct="showme"]', 4600); const afterShow = await R(() => ({ low: window.rescue.state.low, k: window.rescue.lowK(), step: window.rescue.step }));
+    await band('[data-instruct="showme"]', 4600); for (let i = 0; i < 300 && await R(() => window.rescue.state.demo); i++) await sleep(200); /* the demonstration runs by the picture's own time: wait for it to end */ const afterShow = await R(() => ({ low: window.rescue.state.low, k: window.rescue.lowK(), step: window.rescue.step }));
     console.log('  after Show me', JSON.stringify(afterShow)); if (afterShow.low || afterShow.k > 0.01) { console.log('  Show me left Scout low'); failed++; } await shot('shown');
     const y0 = await R(() => window.rescue.scoutY()), pins0 = await R(() => window.rescue.pins().length);
     await holdAt('ring:4', 500, 50); await shot('let-go'); await sleep(1000);

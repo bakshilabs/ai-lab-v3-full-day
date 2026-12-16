@@ -33,7 +33,8 @@ const LEVEL = ['0-opening', '1-cake-smuggler', '2-guest-pass-dash', '3-nooks-clu
 let errors = 0, n = 0; const shots = [], T0 = Date.now();
 const problem = (why) => { errors++; console.log('  PROBLEM', why); };
 
-const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
+// on the Mac the shim gives the Mac's own graphics; in the cloud copy the browser draws with SwiftShader (BUILDER-RULES.md section 5)
+const b = await chromium.launch({ args: process.platform === 'darwin' ? ['--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: W, height: H } });
 const page = await ctx.newPage();
 const seenErr = new Map();
@@ -44,7 +45,10 @@ const sleep = (ms) => page.waitForTimeout(ms);
 // ---- the frame of the level that is playing, seen as a page: evaluating and finding things inside it, the mouse and pictures on the whole page ------
 const frameOf = (i) => page.frames().find((f) => f !== page.mainFrame() && f.url().includes(`/levels/${LEVEL[i]}/`));
 async function levelPage(i) { let f = null; for (let k = 0; k < 600 && !f; k++) { f = frameOf(i); if (!f) await sleep(100); } if (!f) throw new Error(`level ${i} did not open in the frame`);
-  await f.waitForFunction(() => window.ready, null, { timeout: 180000 });
+  // levels 1 to 6 set window.ready after thirty drawn pictures (their core.js); the opening has no core.js and is ready once its first step is set
+  await f.waitForFunction((k) => (k === 0 ? !!(window.surprise && window.surprise.step) : !!window.ready), i, { timeout: 180000 * SLOW, polling: 200 });
+  await f.evaluate(() => { if (typeof window.__gc === 'number') return; window.__gc = 0; let last = performance.now();
+    const L = (now) => { window.__gc += Math.min(0.1, Math.max(0, now - last) / 1000); last = now; requestAnimationFrame(L); }; requestAnimationFrame(L); });
   const box = await (await f.frameElement()).boundingBox(); if (Math.abs(box.x) > 1 || Math.abs(box.y) > 1) problem(`the frame does not start at the corner of the window (${box.x}, ${box.y})`);
   return { evaluate: (...a) => f.evaluate(...a), locator: (s) => f.locator(s), waitForFunction: (...a) => f.waitForFunction(...a), waitForTimeout: (ms) => page.waitForTimeout(ms), mouse: page.mouse, frame: f }; }
 
@@ -54,9 +58,16 @@ async function shot(name) { const file = path.join(out, `${String(++n).padStart(
   let text = ''; for (const f of page.frames()) { try { text += ' ' + await f.evaluate(() => document.body ? document.body.innerText : ''); } catch (e) { /* a frame that is going away */ } }
   const bad = BAD.filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(text)); if (bad.length) problem(`[${name}] forbidden words: ${bad.join(', ')}`);
   console.log(`  ${((Date.now() - T0) / 1000).toFixed(0)}s picture ${path.basename(file)}`); }
-const sec = (p, s) => p.waitForTimeout(s * 1000 / (+SPEED || 1));
-const until = (p, fn, arg, t = 120000) => p.waitForFunction(fn, arg, { timeout: t, polling: 100 });
-const mid = async (p, sel, o = {}) => { const l = p.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: o.timeout || 60000 }); const bx = await l.boundingBox(); return [bx.x + bx.width / 2, bx.y + bx.height / 2]; };
+// a wait of s seconds of the level's own clock. The level kit's clock moves at most a tenth of a second for each picture drawn, so where pictures are
+// drawn slowly (one or two a second in the cloud copy) the level's clock runs slower than the wall clock; the frame counts that clock in window.__gc
+// (installed by levelPage), and the wait lasts until it has moved s seconds. Off the Mac every other time limit is also SLOW times longer.
+const SLOW = process.platform === 'darwin' ? 1 : 6;
+async function sec(p, s) { const want = s / (+SPEED || 1); if (!p.frame) return p.waitForTimeout(want * 1000);
+  try { const g0 = await p.frame.evaluate(() => window.__gc); if (typeof g0 !== 'number') return p.waitForTimeout(want * 1000);
+    await p.frame.waitForFunction((t) => window.__gc >= t, g0 + want, { timeout: want * 1000 * 15 + 30000, polling: 100 }); }
+  catch (e) { if (/detached|closed|destroyed/i.test(e.message)) return; throw e; } }
+const until = (p, fn, arg, t = 120000) => p.waitForFunction(fn, arg, { timeout: t * SLOW, polling: 100 });
+const mid = async (p, sel, o = {}) => { const l = p.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: (o.timeout || 60000) * (o.timeout && o.timeout < 10000 ? 1 : SLOW) }); const bx = await l.boundingBox(); return [bx.x + bx.width / 2, bx.y + bx.height / 2]; };
 async function press(p, sel, o = {}) { const [x, y] = await mid(p, sel, o); await page.mouse.move(x - 20, y - 8); await page.mouse.move(x, y, { steps: 4 }); await page.mouse.click(x, y); await page.waitForTimeout(o.after ?? 350); }
 async function tryPress(p, sel, o = {}) { try { await press(p, sel, { timeout: 4000, ...o }); return true; } catch (e) { console.log(`  (${sel} was not there; went on)`); return false; } }
 const pressText = (p, text, o) => press(p, `#tray button:has-text("${text}")`, o);
@@ -66,7 +77,7 @@ async function clickXY(x, y, wait = 350) { await page.mouse.move(x - 20, y - 8);
 const G = (fn, a) => page.evaluate(fn, a);
 let shown = 0;
 async function atMap(name, o = {}) {
-  await page.waitForFunction((k) => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving && window.game.mapShown > k, shown, { timeout: 180000, polling: 100 });
+  await page.waitForFunction((k) => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving && window.game.mapShown > k, shown, { timeout: 180000 * SLOW, polling: 100 });
   shown = await G(() => window.game.mapShown); await sleep(o.wait ?? 1200); await shot(name);
   const m = await G(() => ({ say: window.game.say(), tags: window.game.tagState(), hat: window.game.hat(), shelf: window.game.shelf(), list: window.game.list(), clash: window.game.clash, done: window.game.done(), t: window.game.targets(), music: window.game.music(), glide: window.game.lastGlide }));
   console.log(`  map: done=${JSON.stringify(m.done)} hat=${m.hat} shelf=${m.shelf} list=${JSON.stringify(m.list)} glide=${m.glide}`); console.log(`  map: tags=${JSON.stringify(m.tags)}`); console.log(`  map: Florence says "${m.say}"`);
