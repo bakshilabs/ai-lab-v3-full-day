@@ -217,8 +217,8 @@ function place() {
     if (top < Infinity) { const mt = Math.max(4, top - 8 - (markRow.hidden ? 0 : markRow.offsetHeight)); markRow.style.top = `${mt}px`; facts.style.top = `${Math.max(4, mt - (markRow.hidden ? 0 : 6) - facts.offsetHeight)}px`; } }
   // "Still waiting" shows only while the shelf holds at least one card (PROUD-PLAN item 9)
   shelfWords.hidden = !shelfList.children.length;
-  cmpB.hidden = !/^mark/.test(String(ST.step)); if (!cmpB.hidden) { const [x, y] = proj(X.spots.start); setXY(cmpB, Math.max(x, 100), Math.min(y, view.clientHeight - 30)); }
-  if (!standLine.hidden) { const [x, y] = dockPos('pine', 0); setXY(standLine, view.clientWidth / 2, y + 36); void x; }   // handover pass: at 44 the pieces' turn-over tabs covered the sentence
+  cmpB.hidden = !/^mark/.test(String(ST.step)); if (!cmpB.hidden) { const [x, y] = proj(X.spots.start); setXY(cmpB, Math.max(x, cmpB.offsetWidth / 2 + 12), Math.min(y, view.clientHeight - 30)); }
+  if (!standLine.hidden) { const [x, y] = dockPos('pine', 0); setXY(standLine, view.clientWidth / 2, y + 84); void x; }   // below the pieces' names (PROUD-PLAN item 7)   // handover pass: at 44 the pieces' turn-over tabs covered the sentence
   // the dashed line from the held piece to the dock it would land on
   const target = ST.held ? nearestDock(ST.ptr, true) : null;
   if (target) { const [x, y] = dockPos(target.place, target.i); dash.setAttribute('x1', ST.ptr[0]); dash.setAttribute('y1', ST.ptr[1]); dash.setAttribute('x2', x); dash.setAttribute('y2', y); lineSvg.style.display = 'block'; }

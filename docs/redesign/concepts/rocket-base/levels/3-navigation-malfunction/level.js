@@ -24,6 +24,8 @@ const WD = {
   onCourse: 'On course.', tickPassed: 'Twelve rings of twelve. Navigation passed.',
   tomasTidy: 'Space is never that tidy. Choose some trouble for Compass. I will not tell it.',
   choose: 'Flip one of the three switches above the window, then press Fly. Compass does not know which one you chose.',
+  // proud test, round 1 (WORDS-WRITTEN.md, P4-2): while a flight with trouble runs
+  watchFlight: 'Watch the rings and Compass’s screen, and see where the flight starts to go wrong.',
   paused: 'I have paused the simulation. Compass says it is on course, but something is wrong. Click things on the panel to find out what.',
   // what each source says (BRIEF.md step 5 gives these two; the other places are listed in ../../game/NEW-WORDS.md)
   src: { star: 'The star camera', gyro: 'The gyro', radar: 'The ground radar' },
@@ -308,13 +310,13 @@ async function chooseTrouble() {
   if (!S.tries[S.trouble]) S.tries[S.trouble] = 0;
   await troubleFlight(); }
 async function troubleFlight() {
-  const tr = S.trouble; setStep('flying'); sign(WD.onCourse); S.res = fly({ trouble: tr }); await flight(S.res, { to: FREEZE[tr], crab: tr === 'wind', storm: tr === 'route' }); freeze(); }
+  const tr = S.trouble; setStep('flying'); sign(WD.onCourse); florence([WD.watchFlight]); S.res = fly({ trouble: tr }); await flight(S.res, { to: FREEZE[tr], crab: tr === 'wind', storm: tr === 'route' }); freeze(); }
 function freeze() { S.frozen = Math.floor(F.prog + 1e-6); S.phase = 'frozen'; sfx('freeze'); call(zara, 'wince'); zara.look(at3.compass().toArray()); sign(WD.onCourse);
   S.once = ''; florence([WD.paused]); drawScreen(); showFlyAgain(false); setStep(S.trouble === 'double' ? 'double-frozen' : 'freeze'); updateNext(); }
 
 // "Fly again": the flight runs again from ring 1 at twice the speed, with the same trouble and the tape where the child put it
 async function flyAgain() {
-  const tr = S.trouble; S.phase = 'flying'; flyB.hidden = true; unlift(); bubbleOff(); setStep('fly-again');
+  const tr = S.trouble; S.phase = 'flying'; flyB.hidden = true; unlift(); bubbleOff(); setStep('fly-again'); florence([WD.watchFlight]);
   if (tr !== 'double') S.tries[tr] = (S.tries[tr] || 0) + 1;
   const res = fly({ trouble: tr, taped: tr === 'double' ? S.taped.filter((k) => !(S.taped.length === 2 && k === 'radar')) : S.taped, fromRing: 1 });
   S.fuel = 100; S.notice = false; S.windToday = tr !== 'wind' || S.taped.includes('windMap'); drawCards();
@@ -369,7 +371,7 @@ async function partThree() {
   S.fuel = 100; drawFuel(); drawCards(); drawScreen(); S.closedRound = new Set(['gyro', 'wind', 'route']); drawSwitches(); compass.unsure(false); compass.point(0);
   S.phase = 'double-ready'; setStep('double'); tomas.pose('point'); bubble('tomas', WD.tomasTest); florence([WD.twoWrong]); flyB.textContent = WD.fly; flyB.hidden = false; updateNext();
   await pressFly(WD.fly); bubbleOff(); tomas.pose('hold'); S.phase = 'flying';
-  setStep('flying'); sign(WD.onCourse); S.res = fly({ trouble: 'double' }); await flight(S.res, { to: FREEZE.double }); freeze();
+  setStep('flying'); sign(WD.onCourse); florence([WD.watchFlight]); S.res = fly({ trouble: 'double' }); await flight(S.res, { to: FREEZE.double }); freeze();
   // the child looks, tapes and flies again until Compass says it cannot tell
   await new Promise((resolve) => { S.onCannot = resolve; (async () => { for (;;) { await new Promise((res) => { flyWait = res; updateNext(); }); if (S.phase === 'cannot') return;
     const two = S.taped.length === 2; const r = await flyAgain(); void r; S.once = ''; florence([two ? WD.didNotHelp : WD.stillOff]); showFlyAgain(false); updateNext(); } })(); });

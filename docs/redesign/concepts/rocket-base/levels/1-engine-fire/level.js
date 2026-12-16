@@ -39,6 +39,9 @@ const WD = {
   sound: 'Nothing moved. That wire is sound.',
   gusA: 'Flame is clean and steady. She sounds right to me.',
   what: 'What should we do? You can also keep looking first.',
+  // proud test, round 1 (WORDS-WRITTEN.md, P4-1): while Gus is out at the stand
+  atStandPipe: 'Gus is outside at the stand fitting a new copper pipe, and the engine is switched off, so he is safe.',
+  atStandClamp: 'Gus is outside at the stand tightening the clamp, and the engine is switched off, so he is safe.',
   actSwapA: 'Swap heat sensor 2, then back to Full', actCheck: 'Shut down and check the engine', actNothing: 'Back to Full, change nothing',
   swapped: 'The new sensor reads 66, the same as Heat 1. Push the lever back to Full to finish the burn.',
   gusCheck: 'Engine is fine. Cool, clean, nothing wrong. But look at this wire.',
@@ -349,7 +352,7 @@ async function firingB(start = 'ready') {
   b.action = action;
   if (action === 'fix') {
     setStep('fix-b'); stopEngine(); lever.enable(false); bubbleOff(); ENG.snap = ENG.snap || { ...ENG.lastLit, jet: true };
-    await gusOut('spanner', 4); gus.pose('stand'); bubble('gus', WD.gusFix); ENG.model.fixClamp(); ENG.snap = null; ENG.warnOn = false;
+    says([WD.atStandClamp]); await gusOut('spanner', 4); gus.pose('stand'); bubble('gus', WD.gusFix); ENG.model.fixClamp(); ENG.snap = null; ENG.warnOn = false;
     return cleanBurn(WD.fixed, true);
   }
   // "Back to Full, change nothing", or the lever back to Full while looking: two real seconds later the cut-out
@@ -362,7 +365,7 @@ async function cutout() {
   setStep('cutout'); setLever('stop'); ENG.snap = null; ENG.warnOn = false; cutPuff(); F.b.damage = true;
   await sleep(0.8); gus.pose('stand'); bubble('gus', WD.gusCut);
   holding = true; await H(WD.cut); holding = false;
-  bubbleOff(); setStep('pipe'); await gusOut('spanner', 4); setDamage(true); gus.pose('stand');
+  bubbleOff(); setStep('pipe'); says([WD.atStandPipe]); await gusOut('spanner', 4); setDamage(true); gus.pose('stand');
   ENG.model.fixClamp();
   return cleanBurn(WD.W11, false);
 }

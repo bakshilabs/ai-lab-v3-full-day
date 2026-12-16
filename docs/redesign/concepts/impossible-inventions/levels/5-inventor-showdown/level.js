@@ -150,11 +150,11 @@ function place() {
   // the brief card and the rail: the card at the top left in every view but the change view; the rail under it in the faces view
   vis(card.el, !chg); vis(rail, faces && ST.photos.length > 0);
   if (faces) { const cb = relBox(card.el); rail.style.left = '16px'; rail.style.top = `${cb.b + 10}px`; rail.style.width = '228px'; }
-  // the request cards: each above its speaker's head, all beginning 150 pixels from the top, so that the tower's clock shows above them
+  // the request cards: each above its speaker's head, all beginning 132 pixels from the top, so that the tower's clock shows above them
   const xs = { juno: Wd.anchors.junoFace, nan: Wd.anchors.nanFace, fizz: Wd.anchors.fizzFace }; const left0 = 260;
   const order = ['juno', 'nan', 'fizz']; let prevR = left0 - 14;
   for (const who of order) { const c = reqEls[who]; const on = faces && ST.reqs.length && !ST.busy && !(ST.def && ST.def.folded.has(who)); vis(c, on); if (!on) continue;
-    const w = c.offsetWidth; const [hx] = toView(xs[who]()); let L = Math.max(prevR + 14, Math.min(Wv - w - 14, hx - w / 2)); c.style.left = `${L}px`; c.style.top = '150px';   /* PROUD-PLAN item 16: below the tower's clock */ c.style.setProperty('--tail', `${Math.max(24, Math.min(w - 24, hx - L))}px`); prevR = L + w; }
+    const w = c.offsetWidth; const [hx] = toView(xs[who]()); let L = Math.max(prevR + 14, Math.min(Wv - w - 14, hx - w / 2)); c.style.left = `${L}px`; c.style.top = '132px';   /* PROUD-PLAN item 16: just below the tower's clock */ c.style.setProperty('--tail', `${Math.max(24, Math.min(w - 24, hx - L))}px`); prevR = L + w; }
   // the ribbons: from the knot under the request card to the ticket or the photograph, through the clear band between the cards and the heads
   drawRibbons();
   // the starter at the invention's foot
