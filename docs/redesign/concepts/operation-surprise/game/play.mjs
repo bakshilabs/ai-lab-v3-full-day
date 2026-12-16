@@ -258,7 +258,7 @@ async function countdown(p) {
   await press(p, sc('start')); await sec(p, 1.0); await shot('5-run-starts');
   // the half hour: whatever the house asks is answered as the level's sample path answers it (the questions depend on the record of the levels before)
   const did = new Set(); const t0 = Date.now(); let shotAsk = false;
-  while (Date.now() - t0 < 240000) { const s = await p.evaluate(() => ({ step: window.surprise.step, asks: (window.surprise.state && window.surprise.state.asks) || [], hide: !!document.querySelector('[data-sc="hide"]') }));
+  while (Date.now() - t0 < 240000 * SLOW) { const s = await p.evaluate(() => ({ step: window.surprise.step, asks: (window.surprise.state && window.surprise.state.asks) || [], hide: !!document.querySelector('[data-sc="hide"]') }));
     if (s.step !== 'run') break;
     if (s.hide && !did.has('hide')) { did.add('hide'); await sec(p, 0.4); await shot('5-hide'); await press(p, sc('hide')); continue; }
     for (const a of s.asks) { if (did.has(a)) continue; did.add(a); await sec(p, 0.6); if (!shotAsk) { shotAsk = true; await shot(`5-ask-${a}`); }

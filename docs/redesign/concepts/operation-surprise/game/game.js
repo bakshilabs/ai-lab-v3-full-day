@@ -170,7 +170,7 @@ function nextCard() { const cards = shelfOf(readRecord()); if (!cards.length) { 
 // ---- the tags: their state, and where they stand so that none touches another, the hat, the list or the buttons ------------------------------------
 function styleTags(M) { const next = nextTag(); for (const t of M.tags) { const i = t.i, st = has(i) ? 'played' : isOpen(i) ? 'open' : 'locked';
   const key = `${st}${i === next ? ' os-next' : ''}`; if (t.key === key) continue; t.key = key;
-  t.p.el.className = `plate ostag ${key}${busy ? ' away' : ''}`; t.p.el.innerHTML = `<span class="nm">${LEVELS[i].name}</span>${st === 'played' ? '<i class="tick" aria-label="done"></i>' : ''}`;
+  t.p.el.className = `plate ostag ${key}${busy ? ' away' : ''}`; t.p.el.innerHTML = `<i class="hole" aria-hidden="true"></i><span class="nm">${LEVELS[i].name}</span>${st === 'played' ? '<i class="tick" aria-label="done"></i>' : ''}`;
   t.p.el.setAttribute('role', 'button'); t.p.el.setAttribute('aria-label', LEVELS[i].name); } }
 // the tag the child is most likely to play next: the first open tag not yet played (direction section 7; QUESTIONS.md)
 const nextTag = () => { for (let i = 1; i < N; i++) if (isOpen(i) && !has(i)) return i; return -1; };
@@ -181,13 +181,23 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = vie
   const meet = (a, b, g = 0) => Math.max(0, Math.min(a[2], b[2]) + g - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) + g - Math.max(a[1], b[1]));
   const boxAt = (t, h, dx) => { const L = LEVELS[t.i], [x, y, z] = toWorld(L.tag[0], L.tag[1], L.tag[2]), c = P(x + dx, y + h, z), w = t.p.el.offsetWidth || 200, hh = t.p.el.offsetHeight || 56; return [c[0] - w / 2, c[1] - hh, c[0] + w / 2, c[1]]; };
   const out = (b) => (b[0] < 6 || b[2] > r.width - 6 || b[1] < 6 || b[3] > r.height - 6 ? 1e6 : 0);
-  const opts = map.tags.map((t) => { const L = []; for (const h of [0.2, 0.8, 1.4, 2, 2.8, 3.6, 4.6, 5.8, 7]) for (const dx of [0, -1.5, 1.5, -3, 3, -4.5, 4.5, -6, 6, -8, 8, -10, 10, -12, 12]) L.push({ h, dx, b: boxAt(t, h, dx), d: Math.abs(h - 2.6) * 4 + Math.abs(dx) * 6 }); return L; });
+  // the places tried for each tag: up and down its ribbon and to either side, in small steps so that a crowded map still finds room
+  const HS = [], DXS = [0]; for (let h = 0.2; h <= 8.01; h += 0.4) HS.push(+h.toFixed(1)); for (let dx = 0.75; dx <= 14.01; dx += 0.75) DXS.push(dx, -dx);
+  const opts = map.tags.map((t) => { const L = []; for (const h of HS) for (const dx of DXS) L.push({ h, dx, b: boxAt(t, h, dx), d: Math.abs(h - 2.6) * 4 + Math.abs(dx) * 6 }); return L; });
   const pick = opts.map((L) => L[0]);
-  const cost = (k, o) => out(o.b) + keep.reduce((n, q) => n + (meet(o.b, q) > 0 ? 400000 + meet(o.b, q) * 500 : 0), 0) + pick.reduce((n, p, m) => { const a = m !== k ? meet(o.b, p.b, 10) : 0; return n + (a > 0 ? 400000 + a * 500 : 0); }, 0) + o.d;
+  const fixed = (o) => out(o.b) + keep.reduce((n, q) => n + (meet(o.b, q) > 0 ? 400000 + meet(o.b, q) * 500 : 0), 0);
+  const pair = (a, b) => { const m = meet(a.b, b.b, 8); return m > 0 ? 400000 + m * 500 : 0; };
+  const cost = (k, o) => fixed(o) + pick.reduce((n, p, m) => n + (m !== k ? pair(o, p) : 0), 0) + o.d;
   for (let round = 0; round < 10; round++) for (let k = 0; k < pick.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; }
+  // where two tags still touch, the two are moved together: every pair of their free places is tried, and the cheapest pair that touches nothing is kept
+  for (let k = 0; k < pick.length; k++) for (let m = k + 1; m < pick.length; m++) { if (!pair(pick[k], pick[m])) continue;
+    const others = (o, skip) => pick.reduce((n, p, j) => n + (j !== k && j !== m ? pair(o, p) : 0), 0) + fixed(o) + o.d;
+    const A = opts[k].map((o) => [o, others(o)]).filter((x) => x[1] < 400000), B = opts[m].map((o) => [o, others(o)]).filter((x) => x[1] < 400000);
+    let best = null, bc = Infinity; for (const [a, ca] of A) for (const [b2, cb] of B) { if (ca + cb >= bc || pair(a, b2)) continue; bc = ca + cb; best = [a, b2]; }
+    if (best) { pick[k] = best[0]; pick[m] = best[1]; } }
   map.tags.forEach((t, k) => t.place(pick[k].h, pick[k].dx));
   const clash = []; pick.forEach((o, k) => { if (out(o.b)) clash.push(`${LEVELS[k + 1].name}: the edge`); keep.forEach((q) => { if (meet(o.b, [q[0] + 8, q[1] + 8, q[2] - 8, q[3] - 8])) clash.push(`${LEVELS[k + 1].name}: a button, the list or the hat`); }); pick.forEach((p, m) => { if (m > k && meet(o.b, p.b, 4)) clash.push(`${LEVELS[k + 1].name} and ${LEVELS[m + 1].name}`); }); });
-  window.game.clash = clash; }
+  window.game.clash = clash; window.game.tagBoxes = pick.map((o) => o.b.map(Math.round)); window.game.keepBoxes = keep.map((q) => q.map(Math.round)); }
 new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutter); }).observe(view);
 
 // ---- toys and empty clicks on the map (direction section 10) ------------------------------------------------------------------------------------

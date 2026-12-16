@@ -127,14 +127,22 @@ async function closing({ skip = false } = {}) {
     if (q === 0) { await pressIn('.dq-hint', 900); await pic('q1-hint', 'L6'); await pressIn('.dq-hint', 400); }
     // the way on ("Next question", or "Go on" after the last question) is the band's button marked dq-on, which the questions show once an answer is settled
     const wayOn = () => onFrame('evaluate', () => { const e = [...document.querySelectorAll('.dq-on')].filter((x) => x.offsetParent && !x.disabled).pop(); if (!e) return null; const r = e.getBoundingClientRect(); return { t: e.textContent.trim(), at: [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] }; }).catch(() => null);
-    for (let k = 0; k < 3; k++) { if (await wayOn()) break;
+    // after another answer the band offers a quiet "Go on" too (the questions never block), so an answer is settled only when the answer Florence meant shows
+    const settled = () => onFrame('evaluate', () => { const a = [...document.querySelectorAll('.dq-q')].pop(); return !!(a && a.querySelector('.is-meant')); }).catch(() => false);
+    for (let k = 0; k < 3; k++) { if (await settled()) break;
       const ans = await onFrame('evaluate', (k2) => { const a = [...document.querySelectorAll('.dq-q')].pop(); const e = a && a.querySelectorAll('.dq-ans')[k2]; if (!e || e.disabled) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }, k).catch(() => null);
       if (ans) await press(ans, 2600); }
     await sleep(1500); await pic(`q${q + 1}-answered`, 'L6');
+    if (!(await settled())) fail(`question ${q + 1}: no answer settled after three answers`);
     let on = null; for (let w = 0; w < 30 && !on; w++) { on = await wayOn(); if (!on) await sleep(300); }
     if (!on) { fail(`question ${q + 1} offers no way on`); break; }
     log(`  question ${q + 1}: the way on says "${on.t}"`); await press(on.at, 2200); if (on.t !== 'Next question') break; }
-  await sleep(1500); const keep = await byText('Keep the card'); if (keep) { await pic('card', 'L6'); await press(keep, 1500); log('  the fact card was shown'); } else log('  no fact card at the closing');
+  await sleep(1500);
+  // the card lifts from the glass and turns face up, which takes many pictures on a slow machine; until the turn has ended the middle of "Keep the card"
+  // is not under the mouse (the card is still edge-on), so wait until the button itself is what lies under its middle
+  for (let w = 0; w < 300; w++) { const ready = await onFrame('evaluate', () => { const k = document.querySelector('.disc-keep'); if (!k) return true; if (document.querySelector('.disc-fact-back')) return false;
+    const r = k.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === k || k.contains(t)); }).catch(() => true); if (ready) break; await sleep(200); }
+  const keep = await byText('Keep the card'); if (keep) { await pic('card', 'L6'); await press(keep, 1500); log('  the fact card was shown'); } else log('  no fact card at the closing');
   await waitStep(['question', 'end', 'end-closed'], 25000); await sleep(1200); await pic('question', 'L6');
   const night = await byText('Say good night'); if (night) await press(night, 1500); else fail('the closing has no "Say good night"');
   // the holds of the good night, then the last button, which goes to the world map

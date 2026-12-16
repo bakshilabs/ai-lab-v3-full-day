@@ -16,12 +16,13 @@ html body .trial, html body .top .trial, html body #label.trial { display: none 
    a click swings it and Florence says in a full sentence what has to be done first. */
 .plate.ostag { pointer-events: auto; display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px 16px 8px 12px; font: 800 18px/1.1 var(--ui-display);
   color: var(--ui-ink); background: #fffdf6; border: 3px solid #6b3f22; border-radius: 8px 14px 14px 8px; z-index: 3; white-space: nowrap; transform-origin: 50% -10px; }
-.plate.ostag::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #fff8ec; border: 2px solid #6b3f22; flex: none; }   /* the tag's hole */
+/* the tag's hole is its own element: ::before belongs to the shared turning outline (../../pressable/pressable.css), which it would otherwise shrink */
+.plate.ostag .hole { width: 12px; height: 12px; border-radius: 50%; background: #fff8ec; border: 2px solid #6b3f22; flex: none; }
 .plate.ostag.open, .plate.ostag.played { cursor: pointer; background: var(--ui-sun, #ffd257); box-shadow: 0 5px 0 #3a2312; }
 .plate.ostag.open:hover, .plate.ostag.played:hover { box-shadow: 0 8px 0 #3a2312; margin-top: -3px; background: #ffdc78; }
 .plate.ostag.open:active, .plate.ostag.played:active { box-shadow: 0 1px 0 #3a2312; margin-top: 3px; }
 .plate.ostag.locked { background: #c9a77a; color: #4a2e18; border-color: #8a6440; box-shadow: none; cursor: default; }
-.plate.ostag.locked::before { background: #e8d3b2; border-color: #8a6440; }
+.plate.ostag.locked .hole { background: #e8d3b2; border-color: #8a6440; }
 .plate.ostag.swing { animation: osswing 0.9s ease-in-out 1; }
 .plate.ostag.nudge { animation: osswing 0.7s ease-in-out 1; }
 .plate.ostag.away { opacity: 0; pointer-events: none; transition: opacity 300ms; }
