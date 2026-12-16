@@ -341,3 +341,48 @@ Watch the pieces drive out across the Snow Table while the hour goes by.
 Crisis Command, in Florence's band while the windows come on at the end.
 
 Now you can see the valley from the tower, and a window comes on for each of the twelve decisions.
+
+
+## Proud test, round 2: names of the checks
+
+In every mini-game's result, a short name of the check now stands beside the tick, the dash or the cross, in place of a sentence that says the aim was met. A name such as "Urgent help first" reads sensibly beside a tick, a dash and a cross alike. Each name is used wherever its check appears. These are labels, so they have no full stop.
+
+### Level 1, Triage Desk
+File: levels/1-triage-desk/level.js, `W.markLine`.
+Old: The people who could not wait were reached first
+New: Urgent help first
+
+### Level 2, Search Drone
+File: levels/2-search-drone/level.js, `W.markLine`.
+Old: The sled team went only where it was needed
+New: Sled in the right places
+
+### Level 3, Resource Board
+File: levels/3-resource-board/level.js, `W.mark1` (first hour).
+Old: People still waiting after the hour
+New: People waiting
+
+File: levels/3-resource-board/level.js, `W.mark2` (second hour).
+Old: Nobody waited twice
+New: Fair turns
+
+(The sentence "Nobody waited twice." inside `W.end` is a spoken line from Florence after a tick, not a label beside a mark, so it stays.)
+
+### Level 4, Override Room
+File: levels/4-override-room/level.js, `W.fitted`. It shows beside the mark after each decision, and the same check is the mark beside each earlier decision in the list.
+Old: Your answer fitted the evidence
+New: Using the evidence
+
+### Level 5, Crisis Command
+File: levels/5-crisis-command/level.js, `W.mark1`.
+Old: Help arrived in good time
+New: Help on time
+
+File: levels/5-crisis-command/level.js, `W.mark2`.
+Old: Crews went only where they were needed
+New: Crews where needed
+
+### Not named
+- Level 4, `W.sumLine`: "Your answers fitted the evidence in ${n} of 3 decisions." This is a spoken summary that reads like a score, and the owner has not yet decided it (PROUD-PLAN, Round 2, part 7, item 1). No mark stands beside it, so it is not renamed here. If the owner wants it reworded without a count, a possible line is "You used the evidence for your answers." but that would change what it says, so it is left for the owner.
+- Level 2, "Checked ✓" on the flag buttons and the inspect sheet: this is a status label on a button, not a result check, so it stays.
+- Level 6 was not part of this task.

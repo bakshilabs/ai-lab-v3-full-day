@@ -57,7 +57,8 @@ const W = {
   reset: 'Start a new game', musicOn: 'Music on', musicOff: 'Music off', world: 'World map',                               // NEW-WORDS.md (the other games' words)
 };
 const FIELD_LEVEL = { cake: 1, passes: 2, chain: 3, spill: 4, countdown: 5 };
-const CLOCK = ['10:00', '10:30', '13:30', '15:00', '16:30', '17:30', '18:10'];     // the hall's digital clock follows how many levels are done
+const CLOCK = ['10:00', '10:30', '13:30', '15:00', '16:30', '17:30', '18:10'];
+const CLOCK_HOURS = [HOURS.opening, HOURS.cake, HOURS.passes, HOURS.chain, HOURS.spill, HOURS.countdown, HOURS.party];   // the same hours as the clock, for the map's light     // the hall's digital clock follows how many levels are done
 
 // ---- what is remembered ------------------------------------------------------------------------------------------------------------------------
 const RECORD = 'opsurprise.v1', GAME = 'opsurprise.game.v1';
@@ -166,6 +167,8 @@ function setMarks(M, rec, list) {
   house.dress({ bunting: h(0), balloons: h(3), plates: h(3), lanterns: h(5) || h(6), cake: h(1) ? cake : null, candles: h(6) });
   const cards = shelfOf(rec); house.setShelf(cards.length); if (hatEl) hatEl.set(cards.length);
   if (house.clock) house.clock(CLOCK[Math.min(6, list.length - 1 < 0 ? 0 : list.length - 1)]);
+  // the map's light follows the hall clock (PROUD-PLAN item 4c; the owner said yes on 16 Dec 2026): morning, golden hour after Secret Spill!, blue dusk after Surprise Countdown, night after the party
+  house.look(CLOCK_HOURS[Math.min(6, list.length - 1 < 0 ? 0 : list.length - 1)]);
   if (house.van) house.van.visible = false;
   // the family going about their day, small figures; the guests stand in the Sun Room once their bands are given
   for (const p of folk.all) p.root.visible = false;
