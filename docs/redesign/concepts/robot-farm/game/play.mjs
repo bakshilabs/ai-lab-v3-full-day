@@ -36,6 +36,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (process.env.SITE_ROOT && !q.url.startsWith('/api/')) console.log('MISSING FILE', q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
 const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu'] });
+{ const nc = browser.newContext.bind(browser); browser.newContext = async (o) => { const c = await nc(o); c.setDefaultNavigationTimeout(30000 * SLOW); return c; }; }   // a slow page takes SLOW times as long to load
 // --pics <folder under pictures/>: where this run's pictures go (for example revision-dec8); the saved state stays pictures/state.json
 const GAME = `http://localhost:${PORT}/concepts/robot-farm/game/index.html`, PICS = path.join(here, 'pictures', opt('--pics', '')), PLAY = path.join(PICS, 'play'), STATE = process.env.SITE_ROOT || ALT ? path.join(PICS, 'state.json') : path.join(here, 'pictures', 'state.json');   // a built-site run keeps its own state beside its pictures
 fs.mkdirSync(PLAY, { recursive: true });
