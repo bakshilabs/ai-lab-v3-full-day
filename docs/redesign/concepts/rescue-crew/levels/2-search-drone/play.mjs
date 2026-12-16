@@ -49,7 +49,10 @@ const info = () => page.evaluate(() => ({ step: window.rescue.step, counts: wind
 const got = () => page.evaluate(() => (window.discovery ? window.discovery.got() : []));
 async function slipShot(id) { for (let i = 0; i < 30; i++) { if ((await got()).includes(id)) break; await sleep(100); } await sleep(700); await shot(`slip-${id.split('.')[1]}`); }
 async function still() { for (let i = 0; i < 80; i++) { if (await R(() => window.rescue.state.cam === 'hover' && !window.rescue.state.busy)) return; await sleep(100); } }
-async function goLow(k, how) { await still(); await sleep(200); if (how === 'button') { await clickAt('lower', 2100); } else { await holdAt(`ring:${k}`, 1900, 500); } await waitStep('low', 8000); }
+// the hold fills by the picture's own time, so on a slow machine the button is held until Scout is low (at most a minute), not for a fixed 1.9 seconds
+async function holdLow(k) { const [x, y] = await target(`ring:${k}`); await page.mouse.move(x, y, { steps: 4 }); await sleep(60); await page.mouse.down(); await sleep(1900);
+  for (let i = 0; i < 300; i++) { if (await R(() => window.rescue.state.low || window.rescue.step === 'low')) break; await sleep(200); } await page.mouse.up(); await sleep(500); }
+async function goLow(k, how) { await still(); await sleep(200); if (how === 'button') { await clickAt('lower', 2100); } else { await holdLow(k); } await waitStep('low', 60000); }
 
 async function straight(second = false) {
   await page.goto(URL0); await sleep(900); await shot('start-1');

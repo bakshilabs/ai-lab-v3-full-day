@@ -273,7 +273,7 @@ document.addEventListener('visibilitychange', () => hush(document.hidden));
 const rectMid = (el) => { if (!el || !el.offsetParent) return null; const q = el.getBoundingClientRect(); if (!q.width) return null; return [Math.round(q.left + q.width / 2), Math.round(q.top + q.height / 2)]; };
 window.game = { LEVELS, counts, mapShown: 0, hold: false, halfway: false, lastGlide: 0, looked: 0,
   record: () => { try { return localStorage.getItem(record.KEY); } catch (e) { return 'cannot be read'; } },
-  get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy; }, get looking() { return !!look; },
+  get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy; }, get calm() { return performance.now() >= guardUntil; }, get looking() { return !!look; },
   say: () => ($('say') ? $('say').innerText.replace(/\s+/g, ' ').trim() : ''),
   bannerState: () => (map ? map.banners.map((b) => b.p.el.className.replace('plate iib ', '')) : []),
   targets: () => { const t = {}; if (map && playing < 0) for (const b of map.banners) t[`banner${b.i}`] = rectMid(b.p.el);

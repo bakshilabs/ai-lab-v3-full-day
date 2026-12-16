@@ -342,6 +342,8 @@ window.game = { LEVELS, counts, homeShown: 0, hold: false, halfway: false, lastG
   record: () => { try { return localStorage.getItem(record.KEY); } catch (e) { return 'cannot be read'; } },
   steps: () => { try { return localStorage.getItem(GAME_KEY); } catch (e) { return null; } },
   get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy; },
+  // true for the short moment after the valley map settles in which a click on it is ignored on purpose (guardUntil)
+  get guarded() { return performance.now() < guardUntil; },
   say: () => ($('say') ? $('say').innerText.replace(/\s+/g, ' ').trim() : ''),
   signState: () => (home ? S.signs.map((sg) => sg.state) : []),
   hour: () => (S ? S.V.hour : null),

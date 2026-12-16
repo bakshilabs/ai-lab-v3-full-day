@@ -63,8 +63,8 @@ async function straight() {
   await sleep(500); await shot('map'); if (await ev(() => window.rescue.towerBuilt())) { console.log('  the valley was built before the sign was pressed'); failed++; }
   await clickAt('sign', 1200); await shot('dive');
   await sleep(3000); await shot('ride-1'); await sleep(4000); await shot('ride-2'); await sleep(3500); await shot('ride-3');
-  await waitFor(() => window.rescue.step === 'night', 15000, 'the night'); await sleep(1500); await shot('night');
-  await waitFor(() => window.rescue.phase === 'colour', 15000, 'the tower'); await sleep(600); await shot('colour');
+  await waitFor(() => window.rescue.step === 'night', 150000, 'the night'); await sleep(1500); await shot('night');
+  await waitFor(() => window.rescue.phase === 'colour', 150000, 'the tower'); await sleep(600); await shot('colour');
   await clickAt('flag:purple', 1100); await shot('purple'); await clickAt('flag:teal', 1100); await clickAt('badge:lantern', 900); await shot('emblem');
   console.log('  sizes', JSON.stringify(await ev(() => window.rescue.sizes())));
   await bandText('Meet Tally', 400); await waitFor(() => window.rescue.step === 'tally-1' && document.querySelector('[data-instruct="next"]'), 15000, 'the first page about Tally'); await sleep(500); await shot('tally-1'); await stays('tally-1');

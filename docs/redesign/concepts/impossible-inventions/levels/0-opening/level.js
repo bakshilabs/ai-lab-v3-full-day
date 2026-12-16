@@ -364,6 +364,13 @@ function crossers(t) { const go = (p, x0, z0, x1, z1, per, off) => { const q = (
     p.at(x, 0, z); p.root.rotation.y = back ? Math.atan2(x0 - x1, z0 - z1) : Math.atan2(x1 - x0, z1 - z0); p.L.rotation.x = Math.sin(t * 7) * 0.45; p.R.rotation.x = -Math.sin(t * 7) * 0.45; };
   go(F.inv2, 2.2, -2.5, 3.4, 8.5, 22, 0.1); go(F.inv4, 6.6, 8.0, 5.6, -1.5, 17, 0.55); }
 
+// tickets that would lie over one another are moved apart: the higher one rises (or, at the top edge, the lower one drops) by the overlap and a small gap
+function unlapTickets() { const tks = ST.models.map((m) => m.tk).filter((e) => !e.hidden); if (tks.length < 2) return;
+  const box = (e) => { const l = parseFloat(e.style.left), t = parseFloat(e.style.top); return { e, l, t, r: l + e.offsetWidth, b: t + e.offsetHeight }; };
+  for (let pass = 0; pass < 6; pass++) { let moved = false; const bs = tks.map(box).sort((a, c) => a.t - c.t);
+    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) { const a = bs[i], c = bs[j]; if (!(a.l < c.r && a.r > c.l && a.t < c.b + 4 && a.b + 4 > c.t)) continue;
+      const up = a.b + 6 - c.t; if (a.t - up >= 4) { a.t -= up; a.b -= up; a.e.style.top = `${a.t}px`; } else { const dn = a.b + 6 - c.t; c.t += dn; c.b += dn; c.e.style.top = `${c.t}px`; } moved = true; }
+    if (!moved) break; } }
 // ---- placing the layer over the picture, every picture --------------------------------------------------------------------------------------------------
 const onLane = () => !['turning', 'shed', 'call', 'left'].includes(ST.phase);
 function place() {
@@ -371,6 +378,7 @@ function place() {
   if (yard) { const [hx, hy] = toView(wpos(yard.popper.handle)); lever.style.left = `${hx}px`; lever.style.top = `${hy}px`; T.lever = lever.hidden ? null : mid(lever);
     for (const m of ST.models) { const [x, y] = toView(wpos(m.root, m.size[1] + 0.08)); m.tk.style.left = `${x - m.tk.offsetWidth / 2}px`; m.tk.style.top = `${y - m.tk.offsetHeight}px`; m.tk.hidden = !onLane();
       const c = toView(wpos(m.root, m.size[1] * 0.45)); T[`model:${m.id}`] = [Math.round(c[0] + vr.left), Math.round(c[1] + vr.top)]; }
+    unlapTickets();
     tins.forEach((q, i) => { const b = tinBtns[i], [x, y] = toView(wpos(q.g, 0.12)), [, y2] = toView(wpos(q.g, 0.5)); const d = Math.max(60, Math.abs(y - y2) * 2.3); Object.assign(b.style, { left: `${x}px`, top: `${y - d * 0.18}px`, width: `${d}px`, height: `${d}px` }); T[`tin:${q.p}`] = b.hidden ? null : mid(b); });
     stamps.forEach((q, i) => { const b = stampBtns[i], [x, y] = toView(wpos(q.g)), [x2] = toView(wpos(q.g).add(new THREE.Vector3(0.22, 0, 0))); const d = Math.max(56, Math.abs(x2 - x) * 2.2); Object.assign(b.style, { left: `${x}px`, top: `${y}px`, width: `${d}px`, height: `${d}px` }); T[`stamp:${q.n}`] = b.hidden ? null : mid(b); }); }
   if (dest) T.sign = dest.hide ? null : mid(dest.el);

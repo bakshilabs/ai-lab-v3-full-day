@@ -284,6 +284,8 @@ window.game = { LEVELS, counts, homeShown: 0, hold: false, halfway: false, lastG
   record: () => { try { return localStorage.getItem(record.KEY); } catch (e) { return 'cannot be read'; } },
   steps: () => { try { return localStorage.getItem(GAME_KEY); } catch (e) { return null; } },
   get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy; },
+  // true once a click on a banner would be heard: the home view is shown, nothing moves and the short guard after it appeared has passed
+  get ready() { return !!home && playing < 0 && !busy && performance.now() >= guardUntil; },
   say: () => ($('say') ? $('say').innerText.replace(/\s+/g, ' ').trim() : ''),
   bannerState: () => (home ? LEVELS.map((L, i) => (has(i) ? 'played' : i === firstOpen() ? 'next' : isOpen(i) ? 'open' : 'cream')) : []),
   names: () => (home ? home.names.map((e) => (e.hidden ? null : (() => { const q = e.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.top), Math.round(q.right), Math.round(q.bottom)]; })())) : []),

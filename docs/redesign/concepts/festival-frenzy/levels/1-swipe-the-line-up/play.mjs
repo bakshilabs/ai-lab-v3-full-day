@@ -40,7 +40,11 @@ async function act(p, did, how = 'button', o = {}) { await ready(p); const befor
     if (o.mid) await shot(p, o.mid); await p.mouse.up(); }
   else { const b2 = t[did]; await p.mouse.move(b2.x, b2.y, { steps: 6 }); await sleep(150); await p.mouse.click(b2.x, b2.y); }
   console.log('  ', who, did, how); await sleep(500); }
-async function heldIfAny(p, name, ms = 2500) { try { await p.waitForSelector('[data-instruct="hold"]', { state: 'visible', timeout: ms }); if (name) await shot(p, name); await pressHold(p); return true; } catch (e) { return false; } }
+// a held page comes after the act has gone off the turntable: on a slow machine that takes longer than the short look below, so first wait while the level
+// is busy, and when the level says it is holding, wait for its button as long as any other press
+async function heldIfAny(p, name, ms = 2500) { await until(p, () => window.fest.phase !== 'busy', null, 180000).catch(() => {});
+  const isHeld = await p.evaluate(() => window.fest.phase === 'held').catch(() => false); if (isHeld) ms = Math.max(ms, 60000);
+  try { await p.waitForSelector('[data-instruct="hold"]', { state: 'visible', timeout: ms }); if (name) await shot(p, name); await pressHold(p); return true; } catch (e) { return false; } }
 
 try {
   if (ATS) { for (const at of ATS) { let done = false; for (let k = 1; k <= 3 && !done; k++) { try { const p = await open(`&at=${at}`); await sleep(at === 'end' || at === 'question' || at === 'jars' ? 4500 : 3500); await shot(p, `${at}-${W}x${H}`); await p.close(); done = true; } catch (e) { console.log(at, 'attempt', k, 'failed:', e.message.split('\n')[0]); } } } }

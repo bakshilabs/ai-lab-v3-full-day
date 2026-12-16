@@ -56,7 +56,8 @@ async function straight(second = false) {
   await test('weigh', 'weigh-result'); await shot('after-weigh');
   await test('ride', 'ride-result'); await test('wriggle', 'wriggle-result');
   // the rain: the wheel is clicked shut once during the ride, then opened again
-  await clickAt('ctl:rain', 1600); await clickAt('ctl:rain', 300); await idle(); await sleep(400); await shot('rain-shut');
+  // (the second click lands where the first did, as soon as the rain runs, however slowly the page draws)
+  await clickAt('ctl:rain', 0); for (let i = 0; i < 100 && (await page.evaluate(() => window.fair.state.running)) !== 'rain'; i++) await sleep(100); await sleep(300); await page.mouse.down(); await sleep(50); await page.mouse.up(); await sleep(300); await idle(); await sleep(400); await shot('rain-shut');
   const s1 = await say(); if (!/The rain has to fall for the whole ride/.test(s1)) { console.log('  the wheel shut WITHOUT the sentence about the rain'); failed++; }
   // a second visit starts from the invention as the first visit left it (BRIEF.md: "Each change of a part changes the invention for the rest of the game"),
   // so with the umbrella already fitted the rain passes: Florence's held sentence on the first result of this visit, no Nan Dot or Gus, and the "Tested" tag with no change

@@ -46,10 +46,10 @@ let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(
 
 // ---- the game page ------------------------------------------------------------------------------------------------------------------------------
 const game = (fn, arg) => page.evaluate(fn, arg);
-const G = () => game(() => window.game ? { playing: window.game.playing, busy: window.game.busy, played: window.game.played, say: window.game.say(), banners: window.game.bannerState(), shown: window.game.mapShown } : null);
+const G = () => game(() => window.game ? { playing: window.game.playing, busy: window.game.busy, calm: window.game.calm !== false, played: window.game.played, say: window.game.say(), banners: window.game.bannerState(), shown: window.game.mapShown } : null);
 const gameTarget = async (k) => { for (let i = 0; i < 80; i++) { const t = await game((key) => window.game && window.game.targets()[key], k); if (t) return t; await sleep(100); } throw new Error(`no target ${k} on the game page`); };
 async function press([x, y], wait = 400) { await page.mouse.move(x, y, { steps: 5 }); await sleep(80); await page.mouse.down(); await sleep(50); await page.mouse.up(); await sleep(wait); }
-async function mapReady(ms = 30000) { for (let i = 0; i < ms / 100; i++) { const g = await G().catch(() => null); if (g && g.playing < 0 && !g.busy && g.banners.length) return g; await sleep(100); } throw new Error('the yard map did not settle'); }
+async function mapReady(ms = 90000) { for (let i = 0; i < ms / 100; i++) { const g = await G().catch(() => null); if (g && g.playing < 0 && !g.busy && g.calm && g.banners.length) return g; await sleep(100); } throw new Error('the yard map did not settle'); }
 async function checkMap(name) { const r = await game(() => { const vis = (e) => { const q = e.getBoundingClientRect(), st = getComputedStyle(e); return q.width > 2 && st.visibility !== 'hidden' && st.display !== 'none' && +st.opacity > 0.05 && !e.closest('[hidden]'); };
     const box = (el) => { const q = el.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, meet = (a, c) => a[0] < c[2] - 1 && a[2] > c[0] + 1 && a[1] < c[3] - 1 && a[3] > c[1] + 1;
     const ban = [...document.querySelectorAll('.plate.iib')].filter(vis), btns = [...document.querySelectorAll('#corner .btn, .view .press-corner-btn')].filter(vis);
@@ -67,7 +67,7 @@ async function checkMap(name) { const r = await game(() => { const vis = (e) => 
 
 // ---- the level's frame ---------------------------------------------------------------------------------------------------------------------------
 const lvlFrame = () => page.frames().find((f) => /\/levels\/\d-[^/]+\/index\.html/.test(f.url()));
-async function levelReady(id, ms = 60000) { for (let i = 0; i < ms / 100; i++) { const f = lvlFrame(); if (f && (!id || f.url().includes(`/levels/${id}/`))) { const ok = await f.evaluate(() => !!window.fair && document.readyState === 'complete').catch(() => false); if (ok) return f; } await sleep(100); } throw new Error(`the level ${id || ''} did not open in the game`); }
+async function levelReady(id, ms = 180000) { for (let i = 0; i < ms / 100; i++) { const f = lvlFrame(); if (f && (!id || f.url().includes(`/levels/${id}/`))) { const ok = await f.evaluate(() => !!window.fair && document.readyState === 'complete').catch(() => false); if (ok) return f; } await sleep(100); } throw new Error(`the level ${id || ''} did not open in the game`); }
 // what a level's own script sees as "page": the page's mouse and pictures, and the level frame's elements and window
 const FL = () => page.frameLocator('#hold iframe'), seen = new Map();
 const P = {
@@ -97,7 +97,7 @@ const ftarget = async (k) => { for (let i = 0; i < 80; i++) { const p = await P.
 
 // ---- opening a level from the yard map, and coming back ------------------------------------------------------------------------------------------
 async function fromMap(i) { await mapReady(); await checkMap(`before-${LEVELS[i]}`); await pic(`map-before-${i}`);
-  const t = await gameTarget(`banner${i}`); await press(t, 300); const f = await levelReady(LEVELS[i]); log(`  ${LEVELS[i]} opened from its banner`); return f; }
+  await mapReady(); const t = await gameTarget(`banner${i}`); await press(t, 300); const f = await levelReady(LEVELS[i]); log(`  ${LEVELS[i]} opened from its banner`); return f; }
 async function backToMap(i) { // the level's last button, if the level's script did not press it
   for (let k = 0; k < 40; k++) { const g = await G(); if (g.playing < 0) break; if (await trayVisible('Go to the yard map')) { await pressTray('Go to the yard map', 300); } await sleep(300); }
   const g0 = await G(); if (g0.playing >= 0) { fail(`${LEVELS[i]}: the level did not go back to the yard map`); return; }

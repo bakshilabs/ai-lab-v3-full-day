@@ -46,10 +46,10 @@ let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(
 
 // ---- the game page ------------------------------------------------------------------------------------------------------------------------------
 const game = (fn, arg) => page.evaluate(fn, arg);
-const G = () => game(() => window.game ? { playing: window.game.playing, busy: window.game.busy, played: window.game.played, say: window.game.say(), banners: window.game.bannerState(), shown: window.game.homeShown, steps: window.game.steps() } : null);
+const G = () => game(() => window.game ? { playing: window.game.playing, busy: window.game.busy, ready: window.game.ready, played: window.game.played, say: window.game.say(), banners: window.game.bannerState(), shown: window.game.homeShown, steps: window.game.steps() } : null);
 const gameTarget = async (k) => { for (let i = 0; i < 80; i++) { const t = await game((key) => window.game && window.game.targets()[key], k).catch(() => null); if (t) return t; await sleep(100); } throw new Error(`no target ${k} on the game page`); };
 async function press([x, y], wait = 400) { await page.mouse.move(x, y, { steps: 5 }); await sleep(80); await page.mouse.down(); await sleep(50); await page.mouse.up(); await sleep(wait); }
-async function homeReady(ms = 40000) { for (let i = 0; i < ms / 100; i++) { const g = await G().catch(() => null); if (g && g.playing < 0 && !g.busy && g.banners.length && g.shown > 0) return g; await sleep(100); } throw new Error('the home view did not settle'); }
+async function homeReady(ms = 40000) { for (let i = 0; i < ms / 100; i++) { const g = await G().catch(() => null); if (g && g.playing < 0 && !g.busy && g.ready && g.banners.length && g.shown > 0) return g; await sleep(100); } throw new Error('the home view did not settle'); }
 async function checkHome(name) { const r = await game(() => { const vis = (e) => { const q = e.getBoundingClientRect(), st = getComputedStyle(e); return q.width > 2 && st.visibility !== 'hidden' && st.display !== 'none' && +st.opacity > 0.05 && !e.closest('[hidden]'); };
     const box = (el) => { const q = el.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, meet = (a, c) => a[0] < c[2] - 1 && a[2] > c[0] + 1 && a[1] < c[3] - 1 && a[3] > c[1] + 1;
     const names = [...document.querySelectorAll('.ff-name')].filter(vis), btns = [...document.querySelectorAll('#corner .btn, .view .press-corner-btn, .view .press-says')].filter(vis);
@@ -97,7 +97,12 @@ function levelScript(id, sub, finaleR = {}) { const src = fs.readFileSync(path.j
 
 // ---- opening a level from the home view, and coming back ------------------------------------------------------------------------------------------
 async function fromHome(i) { await homeReady(); await checkHome(`before-${LEVELS[i]}`); await pic(`home-before-${i}`);
-  const t = await gameTarget(`banner${i}`); await press(t, 300); const f = await levelReady(LEVELS[i]); log(`  ${LEVELS[i]} opened from its banner`); return f; }
+  // the home view ignores clicks for a moment after it appears (so that a double click does not open a level twice): wait until it listens again, then
+  // press the banner once and check that the game began to open the level; a fast machine used to press inside that moment, and the level never opened
+  await homeReady(); const t = await gameTarget(`banner${i}`); await press(t, 300);
+  let g = null; for (let k = 0; k < 50; k++) { g = await G().catch(() => null); if (g && (g.playing === i || g.busy)) break; await sleep(100); }
+  if (!g || (g.playing !== i && !g.busy)) { await pic(`banner-${i}-not-opened`); throw new Error(`a click on the banner of ${LEVELS[i]} at ${t} did not open it (Florence says "${g ? g.say : ''}")`); }
+  const f = await levelReady(LEVELS[i]); log(`  ${LEVELS[i]} opened from its banner`); return f; }
 async function backHome(i) { // the level's last button, if the level's own path did not press it
   for (let k = 0; k < 60; k++) { const g = await G(); if (g.playing < 0) break; const f = lvlFrame(); const bt = f ? await f.evaluate(() => { const e = [...document.querySelectorAll('#tray .btn.sun')].find((x) => x.textContent.trim() === 'Go on' && x.offsetParent); if (!e) return null; const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }).catch(() => null) : null;
     if (bt) { await pic(`last-button-${i}`); await press(bt, 600); } else await sleep(500); }
