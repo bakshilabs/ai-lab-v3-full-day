@@ -535,3 +535,13 @@ Not written. They are needed only if item 4 finds that the white square can be p
 - The `clue` of `storm.reject` does not say which rule or which part, so it never gives the answer.
 - The `clue` of `build.inspect` describes the tags by their shape and does not say what is on them.
 - Item B says "here, at the bottom of the screen" and not "in the band", because "band" is the builders’ word and not a word a child knows.
+
+## Proud test, round 2
+
+### Round 2, item 1: Florence's sentence during a close look on the yard map
+
+Where it goes: Florence's band on the yard map, for as long as a close look at one place is open. It replaces the empty band described in item 7 of the plan. It is shown in the same voice as the other standing sentences of the yard map.
+
+> Click anywhere to go back to the map.
+
+Why this wording: it is one full sentence, it uses "click" because the game is mouse only, it says what happens and not what to feel, and it needs no button name because nothing on the screen has to be found.
