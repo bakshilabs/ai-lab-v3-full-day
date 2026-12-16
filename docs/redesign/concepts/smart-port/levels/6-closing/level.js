@@ -65,7 +65,7 @@ let floNow = []; const flo = (l) => { floNow = [].concat(l).filter(Boolean); say
 life.label($('say'));
 const C = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: null, t0: performance.now() };
 const ST = { step: 'start', quiz: [], photoSeen: false, lampDone: false, flashes: 0 };
-window.port = { get step() { return ST.step; }, record: () => record.get('close'), counts: C, state: ST, part: PART, rec: REC, targets: {} };
+window.port = { world: Wd, get step() { return ST.step; }, record: () => record.get('close'), counts: C, state: ST, part: PART, rec: REC, targets: {} };
 const moveOn = () => { C.moveOn++; if (C.firstAction === null) C.firstAction = Math.round((performance.now() - C.t0) / 100) / 10; };
 
 // ---- people: their bubbles, and how they react -----------------------------------------------------------------------------------------------
@@ -99,16 +99,18 @@ const empty = (lvl, id) => ({ empty: true, text: W.empty(LEVEL[lvl]), id });
 const allAlone = rush({ switches: ALL_AGENTS }).moved;
 function boardColumns() { const r = REC.rush && REC.rush.last, h = REC.handoff;
   return [
-    { heading: W.heads[0], key: 'happened', cards: [r ? { pic: P.rushPic(r), text: happened1(r), id: 'rush' } : empty('rush', 'rush'), h ? { pic: P.handoffPic(h), text: happened2(h), id: 'handoff' } : empty('handoff', 'handoff')] },
+    // PROUD-PLAN item 4: the board keeps one card in "What happened" and one in "What you did"; box 07 in the fog and the mended message are on the page of notes
+    { heading: W.heads[0], key: 'happened', cards: [r ? { pic: P.rushPic(r), text: happened1(r), id: 'rush' } : empty('rush', 'rush')] },
     { heading: W.heads[1], key: 'trade', join: W.but, note: r ? tradeNote(r, allAlone) : '', cards: r ? [{ pic: P.movedPic(r), text: moved(r), id: 'moved' }, { pic: P.protectedPic(r), text: protectedLine(r), id: 'protected' }] : [empty('rush', 'moved'), empty('rush', 'protected')] },
-    { heading: W.heads[2], key: 'did', note: h && REC.rush && REC.jobs ? W.doNote : '', cards: [h ? { pic: P.messagePic(h), text: messageLine(h), id: 'message' } : empty('handoff', 'message'), REC.rush ? { pic: P.switchesPic(REC.rush.switches), text: switchesLine(REC.rush.switches), id: 'switches' } : empty('rush', 'switches')] },
+    { heading: W.heads[2], key: 'did', note: h && REC.rush && REC.jobs ? W.doNote : '', cards: [REC.rush ? { pic: P.switchesPic(REC.rush.switches), text: switchesLine(REC.rush.switches), id: 'switches' } : empty('rush', 'switches')] },
   ]; }
-function notesColumns() { const j = REC.jobs, so = REC.sort, cr = REC.cranes, atlasMoved = (REC.flag && REC.flag.last && Number.isFinite(REC.flag.last.moved)) ? REC.flag.last.moved : 2;
+function notesColumns() { const h = REC.handoff, j = REC.jobs, so = REC.sort, cr = REC.cranes, atlasMoved = (REC.flag && REC.flag.last && Number.isFinite(REC.flag.last.moved)) ? REC.flag.last.moved : 2;
   const firstOf = (x) => (x && x.first) || (x && x.last);
   return [
     { heading: LEVEL.jobs, key: 'jobs', cards: [j ? { pic: P.jobsPic(j.last.reached), text: jobsLine(atlasMoved, j.last.reached), big: P.pair(P.jobsPic(firstOf(j).reached ?? j.last.reached), P.jobsPic(j.last.reached), W), id: 'jobs' } : empty('jobs', 'jobs')] },
     { heading: LEVEL.sort, key: 'sort', cards: [so ? { pic: P.sortPic(so.last.good), text: sortLine(so.last.good, 11, so.stamped), big: P.pair(P.sortPic(firstOf(so).good ?? so.last.good), P.sortPic(so.last.good), W), id: 'sort' } : empty('sort', 'sort')] },
     { heading: LEVEL.cranes, key: 'cranes', cards: [cr ? { pic: P.cranesPic(cr.last), text: cranesLine(cr.last), big: P.pair(P.cranesPic(firstOf(cr)), P.cranesPic(cr.last), W), id: 'cranes' } : empty('cranes', 'cranes')] },
+    { heading: LEVEL.handoff, key: 'handoff', cards: h ? [{ pic: P.handoffPic(h), text: happened2(h), id: 'handoff' }, { pic: P.messagePic(h), text: messageLine(h), id: 'message' }] : [empty('handoff', 'handoff')] },
   ]; }
 // the flap sheet's rail and hinges round the paper
 const frame = (sheet) => { const f = el('div', 'cl-flapsheet'); f.append(el('i', 'cl-rail'), sheet, el('i', 'cl-hinge l'), el('i', 'cl-hinge r')); return f; };

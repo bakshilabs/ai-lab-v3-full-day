@@ -77,7 +77,7 @@ glass(DISCOVERIES, { slip: 'top' });
 clickSetup({ level: 'jobs', press: '.aj-tag, .aj-hook, .aj-plate, .aj-try', next: '.aj-next', title: 'Agent Jobs', small: 'Smart Port' });
 let floNow = []; const flo = (lines) => { floNow = [].concat(lines).filter(Boolean); says(floNow); };
 life.label($('say'));
-window.port = { get step() { return ST.step; }, record: () => record.get('jobs'), counts: C, state: ST, part: PART, targets: {} };
+window.port = { world: Wd, get step() { return ST.step; }, record: () => record.get('jobs'), counts: C, state: ST, part: PART, targets: {} };
 
 // ---- the tags on the screen ------------------------------------------------------------------------------------------------------------------
 // A tag is a wooden label on a yellow plate with its words and a small picture. It hangs under its owner's face; the owner's hooks are a short

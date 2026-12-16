@@ -104,7 +104,7 @@ glass(DISCOVERIES, { slip: 'top' });
 clickSetup({ level: 'handoff', press: '.hd-cap, .hd-sign, .hd-plate, .hd-collar, .hd-spanner, .hd-switch, .hd-stamp, .hd-line, .hd-tag, .hd-hook, .hd-try', next: '.hd-next', title: 'Hand-off Debugger', small: 'Smart Port', lures: false });
 let floNow = []; const flo = (lines) => { floNow = [].concat(lines).filter(Boolean); says(floNow); };
 life.label($('say'));
-window.port = { get step() { return ST.step; }, record: () => record.get('handoff'), counts: C, state: ST, part: PART, targets: {} };
+window.port = { world: Wd, get step() { return ST.step; }, record: () => record.get('handoff'), counts: C, state: ST, part: PART, targets: {} };
 const instructOn = () => !!document.body.dataset.instruct;
 
 // ---- the spyglass at the top left: the gate, seen from the yard --------------------------------------------------------------------------------------

@@ -49,7 +49,7 @@ clickSetup({ level: 'rush', press: '.pr-pic, .pr-end, .pr-cap, .pr-ans, .pr-shot
 let floNow = []; const flo = (l) => { floNow = [].concat(l).filter(Boolean); says(floNow); };
 life.label($('say'));
 const instr = () => document.body.dataset.instruct || '';
-window.port = { get step() { return ST.step; }, record: () => record.get('rush'), counts: C, state: ST, part: PART, targets: {} };
+window.port = { world: Wd, get step() { return ST.step; }, record: () => record.get('rush'), counts: C, state: ST, part: PART, targets: {} };
 Wd.sounds(true);
 
 // ---- pictures for the six kinds of thing (the same picture on a switch and on the canisters of its kind) -----------------------------------

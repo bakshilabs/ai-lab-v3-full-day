@@ -83,7 +83,7 @@ glass(DISCOVERIES, { slip: 'top' });
 clickSetup({ level: 'sort', press: '.cs-lever, .cs-line.can, .cs-stamp, .cs-ask, .cs-arrow, .cs-card, .cs-plate, .cs-pick, .cs-send, .cs-try', next: '.cs-next', title: 'Container Sort', small: 'Smart Port' });
 let floNow = []; const flo = (lines) => { floNow = [].concat(lines).filter(Boolean); says(floNow); };
 life.label($('say'));
-window.port = { get step() { return ST.step; }, record: () => record.get('sort'), counts: C, state: ST, part: PART, targets: {} };
+window.port = { world: Wd, get step() { return ST.step; }, record: () => record.get('sort'), counts: C, state: ST, part: PART, targets: {} };
 // hide the shared yard's own three cold boxes: the Cold Row here holds box 03 and the boxes the child sends to it
 { const z = Wd.port.places.coldRow.z; for (const b of Wd.port.yardBoxes) if (Math.abs(b.position.z - z - 0.6) < 0.4 && b.position.x > Wd.port.places.coldRow.x0 && b.position.x < Wd.port.places.coldRow.x1) b.visible = false; }
 const COLD_SLOT = (k) => [Wd.port.places.coldRow.x0 + 3 + k * 6, 0, Wd.port.places.coldRow.z + 0.6];

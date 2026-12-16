@@ -35,6 +35,12 @@ async function handleReady() { await page.waitForFunction(() => { const h = docu
 const sayText = () => page.evaluate(() => document.getElementById('say').textContent);
 async function waits(name) { const a = await sayText(); await page.mouse.move(W - 4, 4); await pause(LONG); const b2 = await sayText(); await shot(`${name}-after-wait`); log(a === b2 ? `waited ${LONG / 1000} s on ${name}: the words did not change` : `FAULT: the words changed while waiting on ${name}`); }
 
+// the end of a burn: waited for while the burn clock is still moving, so that a slow machine, on which thirty burn seconds take much longer than
+// thirty real seconds, is not taken for a fault; it fails only when the burn clock has stood still for a whole minute before the step comes
+async function stepAfterBurn(name) { let last = -1, since = Date.now();
+  for (;;) { const [st, t] = await page.evaluate(() => [window.base.step, window.base.t()]); if (st === name) return;
+    if (t !== last) { last = t; since = Date.now(); } else if (Date.now() - since > 60000) throw new Error(`the burn clock stood still for a minute before the step "${name}"`); await pause(500); } }
+
 async function pages4(o = {}) {
   for (let i = 1; i <= 3; i++) { await centre('[data-instruct="next"]'); await shot(`told-${i}`); if (o.wait) await waits(`told-${i}`); await click('[data-instruct="next"]'); }
   await shot('told-4'); if (o.wait) await waits('told-4');
@@ -70,7 +76,7 @@ async function firingBProper(o = {}) {
   await step('action-b', 30000); await pause(300); await shot('action-b'); await click('[data-ef="act-fix"]');
   await step('fix-b'); await pause(2500); await shot('fix-b-gus-at-the-stand');
   await step('clean', 30000); await handleReady(); await shot('clean-ready'); await drag('full'); await pause(3000); await shot('clean-burn');
-  await step('result', 60000); await pause(2600); await shot('result'); if (o.wait) await waits('result'); await click('[data-instruct="hold"]');
+  await stepAfterBurn('result'); await pause(2600); await shot('result'); if (o.wait) await waits('result'); await click('[data-instruct="hold"]');
 }
 async function finish() { await step('again'); await pause(500); await shot('again'); await click('[data-ef="finish"]'); await step('end'); await pause(4500); await shot('end'); }
 

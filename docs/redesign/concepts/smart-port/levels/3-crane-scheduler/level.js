@@ -72,7 +72,7 @@ glass(DISCOVERIES);
 clickSetup({ level: 'cranes', press: '.cr-ring, .cr-plate, .cr-thing, .cr-frame.can, .cr-try', next: '.cr-next', title: 'Crane Scheduler', small: 'Smart Port', lures: false });
 let floNow = []; const flo = (lines) => { floNow = [].concat(lines).filter(Boolean); says(floNow); };
 life.label($('say'));
-window.port = { get step() { return ST.step; }, record: () => record.get('cranes'), counts: C, state: ST, part: PART, targets: {} };
+window.port = { world: Wd, get step() { return ST.step; }, record: () => record.get('cranes'), counts: C, state: ST, part: PART, targets: {} };
 
 // ---- the spyglass at the top right: Lofty's face, Jonah at crane C, the Port Board ---------------------------------------------------------------
 const spy = spyglass({ size: 220, right: 16, top: 16 }); spy.el.classList.add('cr-spy'); Wd.extra.push(() => spy.render());
