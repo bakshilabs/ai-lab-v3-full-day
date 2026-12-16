@@ -15,7 +15,7 @@ import { DISCOVERIES } from '../../ground/discoveries.js';
 import { readAll, readField, writeField, gameSteps, markStep } from '../../ground/record.js';
 import { makeAlive, aliveLabel } from '../../ground/alive.js';
 import { snd, ambience } from '../../ground/fest-sound.js';
-import { buildPlace, droneShow, camAt, spot, toEye, JOBS, BACK, AT as SPOTS, TILT } from './scene.js';
+import { buildPlace, droneShow, camAt, showCam, spot, toEye, JOBS, BACK, AT as SPOTS, TILT } from './scene.js';
 import { W, facts, deeds, didCards, asked, leadFor, q1Yes, q2Yes, notices, chose, planCounts, READY, STEPS, ORDER } from './words.js';
 import { lineupPic, buzzPic, wheelPic, didPic, q1Evidence, q2Evidence, q3Evidence, windowPic, page2Html } from './pictures.js';
 
@@ -38,6 +38,8 @@ const show = droneShow(ground, R, EMB);
 // PROUD-PLAN item 2: no string of bunting or lanterns crosses the emblem. The strings over the Long Walk that zigzag above the friends are moved south,
 // behind the camera, and the strings round the front of the plaza are lowered by 1.4 units, below the line of the stage's roof. Only this level's copy
 // of the ground is changed: the ground rewrites the bunting every picture, so the move is applied after it each time.
+// PROUD-PLAN item 2: the Lookout's clock shows 21:30 once: its west face, which this level's cameras see beside the south face, is hidden here
+ground.lookout.g.traverse((o) => { if (o.isMesh && Math.abs(o.position.x + 1.42) < 0.08 && Math.abs(o.rotation.y + Math.PI / 2) < 0.01) o.visible = false; if (o.isMesh && Math.abs(o.position.x + 1.36) < 0.02 && Math.abs(o.position.z) < 0.02 && o.position.y > 5) o.visible = false; });
 const STRING_MOVE = (x, y, z) => (Math.abs(x) < 3.39 && y < 4.3 && z > -11.7 && z < 0.6 ? [0, 0, 14] : z > -10.4 && z < -7.2 && Math.abs(x) < 17 && y > 3.0 ? [0, -1.4, 0] : null);
 { const b = ground.bunting, inst = b.inst, set0 = b.set.bind(b), m4 = new THREE.Matrix4(), q = new THREE.Vector3();
   b.set = (t, wind) => { set0(t, wind); for (let i = 0; i < inst.count; i++) { inst.getMatrixAt(i, m4); q.setFromMatrixPosition(m4); const d = STRING_MOVE(q.x, q.y, q.z); if (d) { m4.elements[12] += d[0]; m4.elements[13] += d[1]; m4.elements[14] += d[2]; inst.setMatrixAt(i, m4); } } inst.instanceMatrix.needsUpdate = true; };
@@ -88,7 +90,7 @@ async function opening() { setStep('start'); sayNow(W.start); people.marlo.pose(
 // ---- step 2: the light show ------------------------------------------------------------------------------------------------------------------------
 async function lightShow(quick = false) { setStep('show'); S.busy = true; busyFrom(); launch.hidden = true; setNext(null); setTray([]); people.marlo.pose('clipboard');
   try { snd.whoosh(); } catch (e) { /* no sound */ } show.go(); sayNow(W.emblem);
-  const up = camAt(TILT + 10), base = camAt(); if (!quick) { glide(up, 2.4); await wait(6.2); }
+  const up = showCam(), base = camAt(); if (!quick) { glide(up, 2.4); await wait(6.2); }
   else { await wait(0.2); }
   if (quick) { show.hang(); } else { while (show.st.phase !== 'hang') await wait(0.1); }
   readyAgain();   // the light show itself is the wait the brief counts (8 seconds); the cheer and the banner follow at once
@@ -222,6 +224,9 @@ setScene(s); start(); glass(DISCOVERIES, { slip: 'top' }); showTitle();
 async function begin() { await wait(0.3);
   switch (AT_) {
     case 'show': launch.hidden = true; lightShow(); return;
+    // proof pictures of the light show (PROUD-PLAN item 2): the drawing held half done, or the finished emblem, seen from the show's camera
+    case 'show-half': case 'show-done': { launch.hidden = true; setStep('show'); const c = showCam(); s.eye = c.eye; s.at = c.at; s.fov = c.fov; show.go(); show.st.rise = 1; show.st.phase = 'draw'; ground.drones.k = 1;
+      if (AT_ === 'show-half') show.st.hold = 0.5; else show.hang(); sayNow(W.emblem); return; }
     case 'debrief': case 'debrief-2': await lightShow(true); if (AT_ === 'debrief-2') turnPage(); return;
     case 'q1': case 'q2': case 'q3': { show.go(); show.hang(); S.quizOnly = true; const k = { q1: 'wren', q2: 'ines', q3: 'notices' }[AT_]; const list = S.asked.includes(k) ? S.asked : [...S.asked, k];
       setStep('questions'); const n = list.indexOf(k) + 1; await ask(k, n, list.length); return; }

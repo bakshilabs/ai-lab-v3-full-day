@@ -488,18 +488,22 @@ async function launch() { S.phase = 'launch'; setStep('go'); S.noPress = true; u
   for (let n = 10; n >= 1; n--) { setClock(n); clockEl.querySelector('.time').textContent = String(n); sfx('beep'); if (n === 6) { sfx('hiss'); padSteam(30, 1); } if (n === 3) { sfx('rumble'); amb('engine', 0.08, 1); } await ptw(1, (q) => { if (n <= 6) padSteam(2, 0.6 + (6 - n) * 0.1); if (n <= 3) setFlame(0.3 + (3 - n + q) * 0.22); }, true); }
   setClock(WD.clock.lift); clockEl.classList.add('lift'); S.running = false; for (const g of goMarks.splice(0)) g.remove();
   await liftOff(); }
+// ?at=liftoff-room, liftoff-lawn and liftoff-beach play the lift-off up to two seconds into that view and stop there, for checking the three pictures
+const LIFT_AT = { 'liftoff-room': 0, 'liftoff-lawn': 1, 'liftoff-beach': 2 }, FREEZE = LIFT_AT[AT];
+function viewTw(v, sec, f) { if (FREEZE === undefined) return ptw(sec, f, true); if (v < FREEZE) { f(1); return Promise.resolve(); }
+  return ptw(sec / 2, (q) => f(q / 2), true).then(() => new Promise(() => { tickers.push(() => f(0.5)); })); }
 async function liftOff() { S.noPress = true; setStep('liftoff'); updateNext(); S.launched = { day: S.nextDay ? 4 : 3, time: S.nextDay ? '05:44' : (S.waits >= 2 ? '06:24' : timeOfDay()) };
   amb('engine', 0.22, 1); amb('hum', 0.05, 1); setFlame(1);
   // first, from the room: the plume fills the lower window, its light floods every face, Kestrel rises past the window frame and the room stands
   says([WD.lift[0]]); TURN_TO.gus = 0; TURN_TO.priya = 0; VIEW.shake = 1;
   let stood = false;
-  await ptw(4, (q) => { rise(q * q * 40); padSteam(3, 1.2); if (q > 0.3 && !stood) { stood = true; call(gus, 'cheer'); call(priya, 'cheer'); call(wen, 'cheer'); sfx('ring'); } }, true);
+  await viewTw(0, 4, (q) => { rise(q * q * 40); padSteam(3, 1.2); if (q > 0.3 && !stood) { stood = true; call(gus, 'cheer'); call(priya, 'cheer'); call(wen, 'cheer'); sfx('ring'); } }, true);
   // second, from the launch lawn among the crowd
   setView('lawn'); B.setWind(1); if (B.gulls) call(B.gulls, 'lift', 6); sfx('whoosh'); says([WD.lift[1]]); VIEW.shake = 0.6;
-  await ptw(4, (q) => { rise(40 + q * 60); padSteam(2, 1.4); trail(q * 0.4); }, true);
+  await viewTw(1, 4, (q) => { rise(40 + q * 60); padSteam(2, 1.4); trail(q * 0.4); }, true);
   // third, from the beach, wide: the trail curves up and away over the sea, and the tracking dish follows it
   setView('beach'); says([WD.lift[2]]); VIEW.shake = 0;
-  await ptw(4, (q) => { rise(100 + q * 160); trail(0.4 + q * 0.6); if (B.dishHead) B.dishHead.rotation.x = -q * 0.6; }, true);
+  await viewTw(2, 4, (q) => { rise(100 + q * 160); trail(0.4 + q * 0.6); if (B.dishHead) B.dishHead.rotation.x = -q * 0.6; }, true);
   // back in the room: the pad is empty, blackened and steaming
   setFlame(0); K.root.visible = false; scorch(true); setView('room'); amb('engine', 0.0001, 1.5); amb('hum', 0.0001, 1.5); sfx('ring');
   TURN_TO.gus = 1; TURN_TO.priya = 0.6; call(gus, 'cheer'); call(imani, 'nod'); CREW.lean = 1; CREW.grin = 1; padSteam(12, 1); S.noPress = false;
@@ -553,7 +557,7 @@ function targets() { const r = (e) => { if (!e || !e.isConnected || e.hidden || 
   const out = {}; for (const e of document.querySelectorAll('[data-tm], [data-instruct]')) { const k = e.dataset.tm || `instruct-${e.dataset.instruct}`; const p = r(e); if (p && !out[k]) out[k] = p; } return out; }
 
 // ---- ready-made states for ?at= (the brief's names); nothing is written to the device from them -----------------------------------------------------------
-const ORDER = ['told-1', 'told-2', 'poll', 'not-ready', 'count', 'warning', 'held', 'look', 'know', 'decide', 'pin-try', 'pin', 'keep', 'balloon', 'failsafe', 'no-go', 'next-morning', 'liftoff', 'in-space', 'result', 'end'];
+const ORDER = ['told-1', 'told-2', 'poll', 'not-ready', 'count', 'warning', 'held', 'look', 'know', 'decide', 'pin-try', 'pin', 'keep', 'balloon', 'failsafe', 'no-go', 'next-morning', 'liftoff', 'liftoff-room', 'liftoff-lawn', 'liftoff-beach', 'in-space', 'result', 'end'];
 function allAsked() { for (const st of STATIONS) { S.asked.add(st); S.go[st] = true; lamp(st, 'go'); RING[st].hidden = true; } }
 function warned() { allAsked(); setClock(50, WD.clock.holding, true); panel.classList.add('warning'); beacon.on && beacon.on(true); tickSign.textContent = WD.tickSign; tickSign.hidden = false; tickList.innerHTML = tickListHTML(false, 12); }
 function lookedAt(...ks) { for (const k of ks) S.looked.add(k); S.knowShown = true; }
@@ -578,7 +582,7 @@ async function main() {
   if (at === 'no-go') { S.pinPageDone = true; await choose('nogo'); pinIt('balloon'); keep(); return; }
   if (at === 'next-morning') { S.run = [{ time: '05:42', highWind: 95, choice: 'nogo', pinned: 'balloon', covered: true, stopped: false }]; S.nextDay = true; setTod('05:40'); setClock(50, WD.clock.holding, false); panel.classList.remove('warning'); beacon.on && beacon.on(false); tickSign.hidden = true; drawPanel(); decideNow([WD.nextMorning]); return; }
   const ready = REC.ready('count'); const pre = (ready.decisions || []).slice(0, 2).map((d) => ({ ...d, stopped: false }));
-  if (at === 'liftoff') { S.run = pre; S.ri = 2; S.waits = 2; S.hour = 6.33; setTod('06:22'); drawPanel(); panel.classList.remove('warning'); beacon.on && beacon.on(false); tickSign.hidden = true; S.pinPageDone = true; decideNow(); await choose('go'); pinIt('balloon'); keep(); return; }
+  if (at === 'liftoff' || at in LIFT_AT) { S.run = pre; S.ri = 2; S.waits = 2; S.hour = 6.33; setTod('06:22'); drawPanel(); panel.classList.remove('warning'); beacon.on && beacon.on(false); tickSign.hidden = true; S.pinPageDone = true; decideNow(); await choose('go'); pinIt('balloon'); keep(); return; }
   if (at === 'in-space' || at === 'result') { S.run = [...pre, { ...(ready.decisions || [])[2], stopped: false }]; S.waits = 2; S.ri = 2; S.hour = 6.4; B.setTime(6.4); setTod('06:24'); drawPanel(); panel.classList.remove('warning'); beacon.on && beacon.on(false); tickSign.hidden = true;
     S.phase = 'held'; drawDesk(); bubbleOff(); K.root.visible = false; scorch(true); trail(1); setClock(WD.clock.lift); clockEl.classList.add('big', 'lift'); S.launched = { day: 3, time: '06:24' }; CREW.lean = 1; CREW.grin = 1;
     if (at === 'in-space') { setStep('in-space'); bubble('crew', WD.inSpace); await H(WD.lift[2]); bubbleOff(); }

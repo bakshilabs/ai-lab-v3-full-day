@@ -26,7 +26,12 @@ export const AT = { marlo: [3.7, 150], pia: [3.5, 335], tariq: [3.05, 500], wren
 export const JOBS = { marlo: [3.3, 150], checker: [3.35, 372], designer: [3.45, 592] };
 export const BACK = { pia: [5.6, 430], tariq: [4.9, 790] };
 // the emblem in the sky over the stage roof: its middle, its size, and the twelve drones' places along its outline
-export const SKY = { c: [0, 12.6, -21.5], size: 7.6 };
+// PROUD-PLAN item 2: the emblem hangs in front of the stage's roof (the roof reaches z -15.9), large, so that nothing stands in front of it
+export const SKY = { c: [0, 10.05, -15.0], size: 10.2 };
+// the camera of the light show (PROUD-PLAN item 2): it sinks a little and steps back to a child's crouch so that the friends' faces are along the bottom
+// third and the sky with the emblem fills the rest; it tilts up 27.5 degrees
+export const SHOW_EYE = [0, 0.9, -3.5], SHOW_TILT = 27.5, SHOW_FOV = 55;
+export const showCam = () => { const t = SHOW_TILT * Math.PI / 180; return { eye: [...SHOW_EYE], at: [SHOW_EYE[0], SHOW_EYE[1] + Math.tan(t) * 10, SHOW_EYE[2] - 10], fov: SHOW_FOV }; };
 
 // samples the emblem's outline into n points spaced evenly along it, in the plane facing the camera (x across, y up), using the browser's own path maths
 export function emblemPath(name, n = 120) { const svgNS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(svgNS, 'svg'), p = document.createElementNS(svgNS, 'path');
@@ -109,7 +114,7 @@ export function droneShow(ground, R, emblem) {
   const me = { st, sky, tube, halo, colour,
     // phase times in seconds: rise 2.6, draw 5.4 (8 in all, as the brief says)
     tick(dt) { if (st.phase === 'rise') { st.rise += dt / 2.6; if (st.rise >= 1) { st.phase = 'draw'; st.u = 0; } }
-      else if (st.phase === 'draw') { st.u = Math.min(1, st.u + dt / 5.4); if (st.u >= 1) st.phase = 'hang'; }
+      else if (st.phase === 'draw') { st.u = st.hold != null ? st.hold : Math.min(1, st.u + dt / 5.4); if (st.u >= 1) st.phase = 'hang'; }
       else if (st.phase === 'away') { st.away += dt / 4.2; st.alpha = Math.max(0, 1 - st.away * 1.6); }
       if (st.phase === 'hang' || st.phase === 'draw' || st.phase === 'away') st.spin += dt;
       sky.rotation.y = st.phase === 'hang' || st.phase === 'away' ? Math.sin(st.spin * 0.35) * 0.32 : 0;

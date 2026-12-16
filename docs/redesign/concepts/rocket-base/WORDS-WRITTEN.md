@@ -592,3 +592,76 @@ I was unsure of these, and each has an “Assumed:” line or a note above:
 - **W49 to W52, W63, W65, W66, W126, W128 to W133, W137, W139, W144 and W154** have places that the game fills from the record. The sentence is whole in each form, and only a figure, a part’s name or a short list goes in a place.
 - **W148, W149 and W150** are written as the person speaks, in the first person, to match the examples in the brief.
 - **W30 and W128** give the list form for two and for three or more, because the child’s record can hold any number from one to eight.
+
+## Proud test, round 1
+
+Written on 16 December 2026 for Part 4 of `game/PROUD-PLAN.md`. The numbers P4-1 to P4-8 are the items of Part 4, and the plan's own item numbers (10, A4, A5, C8 and K3) are given beside them. Every text in a block quote is final and is to be copied word for word. A line that begins "Assumed:" is for the director and the builder and is not shown to the child. All the words are written for the plan's recommended answers; none of them waits for a decision from the owner.
+
+**P4-1 (plan item 10, Engine Fire).** Florence's band, while Gus is out at the stand mending the pipe. It replaces "What should we do? You can also keep looking first." for the length of the wait.
+
+- If the child chose to fix the pipe:
+> Gus is outside at the stand fitting a new copper pipe, and the engine is switched off, so he is safe.
+
+- If the child chose to fix the clamp (the loose clamp found at the second warning):
+> Gus is outside at the stand tightening the clamp, and the engine is switched off, so he is safe.
+
+Assumed: the first form is the one the plan describes (`29-fix-b-gus-at-the-stand`). The second is given in case the level also lets Gus out for the clamp. The sentence is not changed when the wait ends, because the next step has its own sentence (W11, W12 or W13).
+
+**P4-2 (plan item 10, Navigation Malfunction).** Florence's band, from the moment “Fly” is pressed until the flight freezes, for every flight with trouble, including a flight run again at twice the speed. It replaces "Flip one of the three switches above the window, then press Fly. Compass does not know which one you chose."
+
+> Watch the rings and Compass’s screen, and see where the flight starts to go wrong.
+
+**P4-3 (plan items 10 and A4, Abort Drill).** Florence’s band while a drill runs. The level chooses one of three, and the sentence stays until the drill ends. It replaces "When your board is ready, Captain Imani will run all six drills one after another."
+
+- A drill on the pad, before the engines start:
+> This drill is on the pad, before the engines start, and Flop and Flump are sitting in the seats.
+
+- A drill after lift-off:
+> This drill is after lift-off, with Kestrel already up in the air.
+
+- The escape under parachutes:
+> The escape tower is carrying the capsule away from Kestrel, and the parachutes will open to bring Flop and Flump down.
+
+Assumed: when Captain Imani runs all six drills one after another, the band uses the first or the second form for each drill as it runs, so that the sentence always matches the drill on the screen.
+
+**P4-4 (plan item A5, Abort Drill).** The chips for earlier tries. Each chip keeps the name of the try (“First drill”, “Second drill” and so on) and below it shows two short lines in whole words. {n} and {k} are figures filled in from that try.
+
+> {n} of 6 drills ended safely
+
+> {k} of 6 flights went on
+
+Assumed: the chip is made wider and taller so that both lines show in full. The words are not shortened, because “6 of 6 · 3 of 6” cannot be understood. Both lines are the same words as the strip that Captain Imani reads (W137), so a child sees the same sentence in both places.
+
+**P4-5 (plan item 10, T-Minus 60).** Florence’s band in the last ten seconds of the count, where the direction asks for quiet. One very short sentence, shown once when the clock reaches 10 and kept until lift-off:
+
+> Ten seconds to lift-off.
+
+Assumed: if the director wants the count alone, the band may show nothing but the figure of the clock, which is already on the screen, and this sentence is then not used.
+
+**P4-6 (plan item 10, T-Minus 60).** Florence’s band when Zara calls from space. It replaces "The engines are burning cleanly." at that moment.
+
+> Zara is calling from space, and Kestrel is flying well.
+
+**P4-7 (plan item C8, T-Minus 60).** Florence at the decision, as three short sentences that fill three lines of the band and not four. Each sentence has its own line. It replaces the one long sentence "Go starts the clock again now. Wait keeps the clock stopped while Wen sends up another balloon. No-Go stops the launch for today, and we try again tomorrow." and the sentence in front of it.
+
+> Go starts the clock now.
+
+> Wait holds the clock for a new balloon.
+
+> No-Go stops the launch until tomorrow.
+
+Assumed: each of the three is under 40 letters, so that it fits one line of the band at 1280 by 720. All three meanings are kept: Go carries on now, Wait keeps the clock stopped while Wen sends up another balloon, and No-Go stops the launch for today and tries again tomorrow. If the band is wider than I expect and a sentence can be longer, the builder may use the full sentences of the present level (`meanings`), but not both.
+
+**P4-8 (plan items 10 and K3, the closing).** Florence’s band during the look upward, in two parts. The first stays while the camera climbs the white trail. The second replaces it when the small red disc is in view. It replaces "That is Kestrel, calling again from space." for the whole look upward. The closing sentence "You built a city, you brought it to life, and you made its first rocket safe to fly. The next chapter is up there." stays as the brief has it, after the second.
+
+- While the camera follows the trail:
+> The white trail is the path Kestrel took from the pad up into the sky.
+
+- When the small red disc is in view:
+> The small red light far away is Mars, where Kestrel is going.
+
+Assumed: the brief gives Florence only the one sentence W71 (“That is Kestrel, calling again from space.”) before the look upward and the closing sentence at its end, so these two are new. W71 stays for the held picture before the look upward, as the brief has it.
+
+### What I could not write without a decision from the owner
+
+Nothing. Every item of Part 4 is written for the plan's recommended answer. Two points are for the director and the builder, and are marked "Assumed:" above. First, P4-7 is written to fit about 40 letters a line, and a builder who finds the band narrower or wider than that should tell the director before changing a word. Second, P4-5 may be left out in favour of silence if the director prefers it.
