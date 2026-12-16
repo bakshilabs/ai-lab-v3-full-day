@@ -3,3 +3,12 @@ __MACOSX/
 node_modules/
 .claude/worktrees/
 games/ecotown/game/shots/
+
+# Games 7 to 12: the pictures and logs that play scripts write are kept out of the repository.
+# A contact sheet that should be kept is added by name with "git add -f".
+docs/redesign/concepts/festival-frenzy/**/pictures/
+docs/redesign/concepts/impossible-inventions/**/pictures/
+docs/redesign/concepts/operation-surprise/**/pictures/
+docs/redesign/concepts/smart-port/**/pictures/
+docs/redesign/concepts/rescue-crew/**/pictures/
+docs/redesign/concepts/rocket-base/**/pictures/
