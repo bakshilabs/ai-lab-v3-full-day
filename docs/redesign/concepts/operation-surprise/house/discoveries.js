@@ -30,6 +30,19 @@ export const DISCOVERIES = {
     text: 'A sealed letter still tells a story. Even when nobody can read the words inside a message, the time it was sent, the place it came from and the person it went to are often recorded. Put together over many days, those small facts can show a pattern in somebody\'s life.',
     pic: ENVELOPE,
   },
+  // the shared module's own words, as the writer gave them (SHARED-WORDS-BACKLOG.md, items 1 to 9), copied from the other games' ledgers so that the closed
+  // fact card in the closing shows written words and not the module's placeholder (a repair by the closing's builder, 16 Dec 2026)
+  words: {
+    glassSays: 'Your discoveries',
+    myDiscoveries: 'My discoveries',
+    bookTitle: 'Your discovery book',
+    closeBook: 'Close the book',
+    cardNotFinished: 'This card turns over when you have played the last part of the game.',
+    cardNeedsMore: 'Looking closely, and playing parts again from the map, can turn this card over.',
+    cardNeedsBoth: 'Play the last part of the game and keep looking closely, and this card will turn over.',
+    keepCard: 'Keep the card',
+    closedCard: 'There is still a card lying face down in “My discoveries”. If you play parts again from the map and look closely, it can turn over.',
+  },
 };
 // the names of the levels for the "My discoveries" book, as the direction gives them
 export const LEVEL_NAMES = ['', 'Cake Smuggler', 'Guest Pass Dash', "Nook's Clue Chain", 'Secret Spill!', 'Surprise Countdown', ''];

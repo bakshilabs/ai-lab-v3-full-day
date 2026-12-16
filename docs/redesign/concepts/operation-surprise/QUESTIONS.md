@@ -132,3 +132,21 @@ The builder took the smallest choice in each of these and did not decide them. N
 14. **The first action** is timed from the arrival on the porch, and only real presses count.
 15. **Playing the level again without `?at=`,** when the record already has a colour or an opening, starts at the map, so that the title does not show again part-way through the game.
 16. **The port** is 8909, like the other levels of this game, not 8931 as the brief says.
+
+## The closing
+
+The builder took the smallest choice in each of these and did not decide them.
+
+1. **The camera and where people stand.** The house's party camera looks away from the library, so the closing uses its own camera on the garden side of the table, at a child's eye height, looking north at Dad with the open bookcase behind him. Everybody stands behind the table facing the camera. The house's cake is 1.1 metres tall and hides any face straight behind it, so Dad stands just beside it (east 26.75, the cake at 25.7), with Juno on his one side and Teddy on a chair on the other.
+2. **Question 1's other shelf** holds the first card of the joining pair (the visitors, or the song) with the lights card, so that the two shelves differ only in their second card.
+3. **Question 2's visitor** is the first, in the order Trolley, Pop, Mr Okoro, Aunt Mabel, the cousins, Dot, who had a fault in the first test of Guest Pass Dash. When the record holds no bands for the first test, Juno's band on Trolley is used if the first test found the trolley clue; with no fault at all the visitor is Trolley with the brief's own reply.
+4. **Question 2's plan of the ground floor** shows only the name of the room the visitor needs ("kitchen", "hall", "Sun Room" or "garage", the house's room name without "The"), so that the plan can be read. After the answer Florence meant, that room stays lit in the child's colour.
+5. **Question 3's last reply** names only the first of the ear and the toothbrush stand that was left switched off, when both were.
+6. **The "What you did" sentence about Nook's Clue Chain** uses the forms for corks, a joined pair and two clues that cannot be joined; the form for a single device was not needed by any record.
+7. **The debrief's still pictures** are drawn 1.55 times brighter than the scene, because the house is at night.
+8. **No Sensor Vision button** in this level, because the brief does not give one.
+9. **Nook's hat** is hidden while the debrief and the questions are open, and its words are hidden while the clue shelf is out. After "Forget today's clues" the empty hat flies to where the library's Nook lamp is on the screen, and it fades when the camera turns to the garden door.
+10. **Nook's line after Dad's question** is the text of the first card on Nook's shelf.
+11. **"Finish" played by itself** starts the level again; in the joined game it posts `next`.
+12. **The port** is 8909, like the other levels of this game, not 8937 as the brief says.
+13. **The shared house's discovery ledger** (`house/discoveries.js`) was given the discovery module's written words, copied unchanged from the other games' ledgers, because without them the face-down fact card showed the module's placeholder sentence.
