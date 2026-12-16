@@ -18,7 +18,7 @@ import { makeAlive, aliveLabel } from '../../ground/alive.js';
 import { snd, ambience } from '../../ground/fest-sound.js';
 import { kindSvg } from '../../ground/signs.js';
 import { visitor, person } from '../../ground/folk.js';
-import { buildPlace, obstacles, places, buildRopes, buildFlock, CAM, LH, SILVER } from './scene.js';
+import { buildPlace, obstacles, places, buildRopes, buildFlock, CAM, LH, SILVER, OTHERS } from './scene.js';
 import { W, MEGA, NAME, KIND_OF, placeOf, resultOf, countLines, counterWords, whyWords, endWords, START, SURGE } from './words.js';
 
 const PART = 'viral', AT_ = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
@@ -145,10 +145,14 @@ function layout() { const w = view.clientWidth, h = view.clientHeight;
     heldEl.style.visibility = S.mode === 'desk' ? '' : 'hidden'; }
   Object.assign(switches.style, { left: '16px', top: `${h - 10 - switches.offsetHeight}px` });
   Object.assign(scaleEl.style, { left: '232px', top: `${h - 34}px` });
-  // the counters beside each roped space: at the right-hand end of the rope, halfway up it; hidden when that end is outside the picture
+  // the counters of each roped space (PROUD-PLAN item 1): centred directly above the place it counts, above its rope, its crowd outside the rope and the
+  // steward's raised sign; hidden when that place is outside the picture
   for (const [id, e] of Object.entries(ropeCount)) { const p = P[id]; if (!p.rope) continue; let behind = false;
-    const pts = p.rope.corners.map((c) => { V3.set(c[0], 0.9, c[1]).project(cam); if (V3.z > 1 || V3.z < -1) behind = true; return [(V3.x + 1) / 2 * w, (1 - V3.y) / 2 * h]; });
-    const x = Math.max(...pts.map((q) => q[0])), y = pts.reduce((a, q) => a + q[1], 0) / pts.length; const out = behind || x < 0 || x > w - 40 || y < 10 || y > h - 10;
+    const pr = (x, y, z) => { V3.set(x, y, z).project(cam); if (V3.z > 1 || V3.z < -1) behind = true; return [(V3.x + 1) / 2 * w, (1 - V3.y) / 2 * h]; };
+    const foot = p.rope.corners.map((c) => pr(c[0], 0, c[1])), n = (() => { try { return live.at[id] || 0; } catch (err) { return 0; } })(), outN = Math.max(0, n - (p.room || 0));
+    const tops = [...p.rope.corners.map((c) => pr(c[0], 3.4, c[1])), ...p.outside.slice(0, outN).map((q) => pr(q[0], 1.7, q[1]))];
+    const x = foot.reduce((a, q) => a + q[0], 0) / foot.length, y = Math.min(...tops.map((q) => q[1])) - 4, ew = e.offsetWidth || 160;
+    const out = behind || x - ew / 2 < 0 || x + ew / 2 > w || y < 24 || y > h - 4;
     e.style.visibility = out ? 'hidden' : ''; e.style.pointerEvents = out ? 'none' : ''; Object.assign(e.style, { left: `${x}px`, top: `${y}px` }); }
   if (!bub.hidden) { const f = marloFace(); Object.assign(bub.style, { left: `${f.x + f.w + 14}px`, top: `${Math.max(84, f.y - 10)}px` }); }
   if (!secondSlip.hidden) { const ls = stageOf('luna', D.lunaStage), a = ls === 'mainStage' ? ground.acts.mainStage.g : ground.acts.littleStage.g; const b = boxPx(a);
@@ -364,6 +368,10 @@ window.fest = { counts: C, get step() { return S.step; }, get phase() { return S
     skip: rectOf(document.querySelector('#tray [data-instruct="skip"]')), last: rectOf(trayBtn(NEXT || W.playAgain)), pick: rectOf(document.querySelector('[data-press-pick]')),
     littleStage: (() => { const [x, y] = placeMid('littleStage'); const [a, b] = pageXY([x, y]); return { x: a, y: b }; })() }),
   scr, cam: () => ({ p: cam.position.toArray(), fov: cam.fov, aspect: cam.aspect }), marloAt: () => marlo.root.position.toArray(), tipAt: () => tip.root.position.toArray(),
+  measure: () => { const ptsBox = (pts) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, z] of pts) for (const y of [0, 1.6]) { const [a, b] = scr(x, y, z); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); } return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; };
+    const out = {}; for (const id of ['littleStage', 'mainStage', 'pixelTent', 'pizzaWheel', 'climbingWall']) { const p = P[id]; const pts = [...p.inside, ...p.outside.slice(0, 40)].map((q) => [q[0], q[1]]); out[id] = { ropes: p.rope ? ptsBox(p.rope.corners) : null, all: ptsBox(pts), act: stagePx(id) };
+      const q = p.inside[0]; if (q) { const [, ya] = scr(q[0], 0, q[1]), [, yb] = scr(q[0], 1.5 * 0.9, q[1]); out[id].figure = Math.abs(ya - yb); } }
+    for (const id of OTHERS) out[id] = { act: stagePx(id) }; { const dx = s.at[0] - s.eye[0], dz = s.at[2] - s.eye[2], d = Math.hypot(dx, dz); out.horizon = scr(cam.position.x + dx / d * 3000, 0, cam.position.z + dz / d * 3000)[1]; } return out; },
   protect: () => ({ marlo: marloFace(), marloAll: boxPx(marlo.root), tipAll: boxPx(tip.root), desk: rectIn(desk), little: stagePx('littleStage'), main: stagePx('mainStage'), rounds: rectIn(rounds), counts: rectIn(countsEl), held: rectIn(heldEl), why: rectIn(whyEl), lever: rectIn(lever), switches: rectIn(switches), hold: rectIn(holdBtn), back: rectIn(backBtn), scale: rectIn(scaleEl) }) };
 
 // ---- starting the level, or one step of it (?at=) ---------------------------------------------------------------------------------------------

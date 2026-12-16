@@ -409,7 +409,7 @@ function showMark(res) { ST.step = 'mark'; const sym = { tick: '✓', dash: '–
   markRow.replaceChildren(el('span', '', W.markLine), el('i', `mark ${({ tick: 'g', dash: 'f', cross: 'p' })[res.r.mark]}`, sym)); markRow.hidden = false;
   if (res.r.mark === 'tick') chime(); else SOUND.knock();
   [...stopsW.children].forEach((st) => { const t = res.r.trips[+st.dataset.k]; st.classList.toggle('sd-another', res.r.mark !== 'tick' && t.wasted); st.querySelector('.sd-stoppic').classList.add('rc-openable'); });
-  const lines = [W.result(res.r)]; if (res.r.mark !== 'tick' && !ST.w5said) { lines.push(W.w5); ST.w5said = true; } say(lines);
+  const ringed = !!stopsW.querySelector('.sd-another'); if (ringed) ST.w5said = true; say(ringed ? [W.w5] : [W.result(res.r)]); // the band never grows (PROUD-PLAN item 2)
   const again = btn(W.tryAgain, `sun ${res.r.mark === 'tick' ? 'sd-still' : ''}`, () => tryAgain()), fin = btn(W.finish, `sun ${res.r.mark === 'tick' ? '' : 'sd-still'}`, () => finish());
   setTray([again, fin]); drawTries(); }
 function drawTries() { if (ST.tries.length < 2) { setLeft([]); return; } setLeft(ST.tries.map((t, i) => { const b = btn('', 'sun small sd-still sd-trybtn', () => { acted(); showTry(i); }); b.setAttribute('aria-label', `${i + 1}`); b.innerHTML = tracksPic(t); if (i === ST.showing) b.classList.add('in'); return b; })); }

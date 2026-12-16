@@ -138,7 +138,7 @@
 
 /* the facts and the mark: at the top left, beside the shelf */
 .rb-facts { position: absolute; left: 204px; top: 14px; display: flex; flex-direction: column; gap: 6px; max-width: 330px; z-index: 10; }
-.rb-facts .rc-fact { font-size: 16px; }
+.rb-facts .rc-fact { font: 800 16px/1.3 var(--ui-body, system-ui), sans-serif; color: #fff; background: none; box-shadow: none; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); } /* words on the picture are white (PROUD-PLAN item 3) */
 .rb-mark { position: absolute; left: 204px; top: 118px; display: flex; align-items: center; gap: 10px; font-size: 18px; z-index: 10; white-space: nowrap; }
 
 /* a person's bubble, above their head */

@@ -61,7 +61,7 @@ if (ats) { // single steps
   await press(p, '[data-instruct="next"]'); note(`page 2 says ${words(await say(p))} words`); await p.waitForTimeout(1600 / SPEED); await shot(p, 'told2');
   await press(p, '[data-instruct="back"]'); if ((await say(p)) !== s1) bad('Back did not show page 1 again'); await press(p, '[data-instruct="next"]'); await press(p, '[data-instruct="next"]');
   note(`page 3 says ${words(await say(p))} words`); await shot(p, 'told3');
-  await press(p, '[data-instruct="showme"]'); await p.waitForTimeout(1000); await shot(p, 'showme'); await p.waitForTimeout(2500);
+  await press(p, '[data-instruct="showme"]'); await p.waitForTimeout(1000); await shot(p, 'showme'); await p.waitForTimeout(2500); await p.waitForFunction(() => !document.querySelector('.ins-ghost'), null, { timeout: 60000 }).catch(() => bad('the drawn pointer of "Show me" did not go')); // its timers stretch on a slow machine
   if ((await p.evaluate(() => window.port.toyTime())) !== 0) bad('the clock moved on the practice page');
   await place(p, 'yard'); await p.waitForTimeout(900); await shot(p, 'tried'); await press(p, '[data-instruct="last"]');
   // the toy: before the first click the clock stands

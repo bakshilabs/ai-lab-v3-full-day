@@ -1,6 +1,6 @@
 /* Inventor Showdown (levels/5-inventor-showdown/BRIEF.md). The Crash Dome's sheet (../4-crash-test/level.css) gives the band, the white words, the speech,
    the pegboard, the rings and the room plates; this sheet adds the things of the showdown. Yellow only on what can be pressed; paper only tells. */
-#ii > .ss-hung { left: 16px; top: 92px; transition: opacity .4s; }
+#ii > .ss-hung { left: 16px; top: 140px; transition: opacity .4s; }
 body[data-ss-view="change"] #ii > .ss-hung { opacity: 0; }
 body[data-ss-view="change"] .ct-wall { opacity: 1; }
 
@@ -80,3 +80,7 @@ body[data-ss-view="change"] .ct-wall { opacity: 1; }
 .ss-rosette[data-kind="workshop"] .disc { background: radial-gradient(circle, #fbf5e6 0 54%, transparent 55%), repeating-conic-gradient(from 0deg, #a6744a 0 10deg, #6e4a2e 10deg 20deg); }
 .ss-rosette.on { animation: ssPin .6s cubic-bezier(.2,1.6,.4,1); }
 @keyframes ssPin { from { transform: scale(.2) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* PROUD-PLAN item 10: the discovery slip's top edge is 8 pixels from the top of the window whatever its number of lines, and it grows downwards;
+   the brief card hangs low enough (above) that a slip of four lines does not touch it */
+.disc-slip[data-side="top"] { top: 8px !important; translate: none !important; }

@@ -59,7 +59,7 @@ if (ats) { // single steps
   // the second run of pages: the three things; the practice move
   note(`page 4 says ${words(await say(p))} words`); await shot(p, 'plan1'); await still(p, 4);
   await press(p, '[data-instruct="next"]'); await shot(p, 'plan2');
-  await press(p, '[data-instruct="showme"]'); await p.waitForTimeout(1300); await shot(p, 'showme'); await p.waitForTimeout(3500);
+  await press(p, '[data-instruct="showme"]'); await p.waitForTimeout(1300); await shot(p, 'showme'); await p.waitForTimeout(3500); await p.waitForFunction(() => !document.querySelector('.ins-ghost'), null, { timeout: 60000 }).catch(() => bad('the drawn pointer of "Show me" did not go')); // its timers stretch on a slow machine
   const waits = await p.evaluate(() => { const b = document.querySelector('[data-instruct="next"], [data-instruct="last"]'); return b ? b.disabled || b.getAttribute('aria-disabled') === 'true' : null; }); note(`Next after Show me and before the child's own move: ${waits ? 'waits' : 'open'}`);
   await drag(p, 'A', 'W2'); await shot(p, 'tried'); await drag(p, 'A', 'M1');
   await press(p, '[data-instruct="last"], [data-instruct="next"]'); await p.waitForFunction(() => window.port.step === 'plan', null, { timeout: 30000 }); await p.waitForTimeout(800);

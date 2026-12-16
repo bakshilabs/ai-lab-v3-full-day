@@ -426,7 +426,7 @@ function showMarks(r, quiet = false) { ST.step = 'marks'; const R = r.R; marks.r
   if (!quiet) { if (R.marks[0] === 'tick' && R.marks[1] === 'tick') chime(); else SOUND.knock(); }
   const both = R.marks[0] === 'tick' && R.marks[1] === 'tick';
   for (const m of places.children) m.classList.toggle('another', !both && m.classList.contains('late') || !both && m.classList.contains('wrong'));
-  const lines = [resultSentence(R)]; if (!both && !ST.w5said) { ST.w5said = true; lines.push(W.w5); } say(lines);
+  const ringed = [...places.children].some((m) => m.classList.contains('another')); if (ringed) ST.w5said = true; say(ringed ? [W.w5] : [resultSentence(R)]); // the band never grows (PROUD-PLAN item 2)
   logB.hidden = false; drawTries();
   const againB = btn(W.again, `sun cc-again${both ? ' cc-still' : ''}`, () => runAgain()), finB = btn(W.finish, `sun cc-finish${both ? '' : ' cc-still'}`, () => toEnd());
   setTray([againB, finB]); }

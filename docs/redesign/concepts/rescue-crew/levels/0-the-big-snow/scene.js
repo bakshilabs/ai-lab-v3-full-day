@@ -58,11 +58,15 @@ export function makeValley(o = {}) { const { colour = '#1fa39a', hour = 17.4, ro
   // ---- the morning's own things --------------------------------------------------------------------------------------------------------
   const morning = new THREE.Group(); V.root.add(morning); morning.visible = false;
   const SNOW = mat('#f4f7fd');
-  // the deep, smooth drift over the bridge hill, up to the tops of the fence posts (the fence runs from x 24 to 36 at z 0.8)
+  // the deep, smooth drift over the top of the bridge hill, up to the tops of the fence posts (the fence runs from x 24 to 36 at z 0.8); it lies across
+  // the road from about x 29 to 36, so that the road can be seen coming up the hill to it from the west (PROUD-PLAN item 4)
   { const W = 18, D = 10, geo = new THREE.PlaneGeometry(W, D, 48, 28); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position, cx = 31, cz = 2.6;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i) + cx, z = p.getZ(i) + cz, ex = 1 - sm((Math.abs(x - 30.5) - 5.5) / 3.6), ez = 1 - sm((Math.abs(z - 2.2) - 2.4) / 2.4), ripple = Math.sin(x * 0.7) * 0.06 + Math.sin(z * 1.3 + x * 0.2) * 0.05;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i) + cx, z = p.getZ(i) + cz, ex = 1 - sm((Math.abs(x - 32.5) - 2.8) / 1.8), ez = 1 - sm((Math.abs(z - 2.2) - 2.4) / 2.4), ripple = Math.sin(x * 0.7) * 0.06 + Math.sin(z * 1.3 + x * 0.2) * 0.05;
       p.setX(i, x); p.setZ(i, z); p.setY(i, V.groundAt(x, z) - 0.05 + (1.22 + ripple) * ex * ez); }
     geo.computeVertexNormals(); const drift = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: '#f8faff' })); drift.receiveShadow = true; drift.castShadow = true; morning.add(drift); }
+  // the drift right across Bridge Road on the bridge hill, as high as the fence: the same drift the Override Room's window shows (PROUD-PLAN item 4)
+  { const dX = PLACES.bridgeHill.x - 1.2, dZ = PLACES.bridgeHill.z, g = new THREE.Group(); g.position.set(dX, V.roadY(dX, dZ), dZ); morning.add(g);
+    for (const [x, y, z, w, h, d] of [[0, 0.45, 0, 1.6, 0.9, 4.6], [0.3, 0.95, 0.4, 1.1, 0.5, 3.4], [-0.5, 0.25, -0.6, 1.2, 0.5, 4.2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), SNOW); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); } }
   // Mrs Pell at her hut door with a shovel, waving
   const hut = PLACES.keeperHut; onGround(P.pell, hut.x + 0.6, hut.z + 2.0, -1.3);
   const shovel = new THREE.Group(); morning.add(shovel); { const h = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.5, 0.07), mat('#8a5a32')); h.position.y = 0.75; shovel.add(h); const b = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.5, 0.06), mat('#5a6a7a')); b.position.y = 0.05; shovel.add(b); const g = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.06, 0.06), mat('#2a2a30')); g.position.y = 1.5; shovel.add(g); }
@@ -113,7 +117,9 @@ export function makeValley(o = {}) { const { colour = '#1fa39a', hour = 17.4, ro
   const VIEW = {
     bakery: { eye: [bk.x + 3.2, 6.0, bk.z + 13.5], at: [bk.x - 0.2, 2.0, bk.z + 1.0], fov: 30 },
     pond: { eye: [pond.x + 9.5, 6.5, pond.z - 10.5], at: [pond.x - 0.4, -0.6, pond.z + 0.6], fov: 29 },
-    bridge: { eye: [hut.x - 8, 5.5, hut.z + 10.1], at: [hut.x - 0.5, 1.8, hut.z + 1.2], fov: 24 },
+    // the bridge: from the south, low, along the road: the road coming up the hill at the left, the drift across it as high as the fence, the top of
+    // Snow Post 4 out of the drift, and the corner of Mrs Pell's hut with her at the door at the right (PROUD-PLAN item 4)
+    bridge: { eye: [27, 10, 13], at: [33.5, 1.8, 1.8], fov: 44 },
     ...(o.views || {}),
   };
   const VL = SPOTS.map((k) => VIEW[k]);

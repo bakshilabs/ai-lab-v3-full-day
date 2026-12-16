@@ -389,10 +389,9 @@ function drawStamp(target, tr) { target.replaceChildren(); const k = tr.answer; 
 function showMark(tr) { const i = tr.d; ST.step = 'mark'; const m = tr.mark;
   markRow.replaceChildren(el('span', '', W.fitted), el('i', `mark ${m === 'tick' ? 'g' : 'p'}`, m === 'tick' ? '✓' : '✕')); pos(markRow, L.mark[0], Z + 120); markRow.hidden = false;
   if (m === 'tick') { chime(); if (P.ife.nod) P.ife.nod(); if (P.ife.smile) P.ife.smile(3); } else SOUND.knock();
-  const lines = [dd().why[tr.answer]];
   links.forEach((b, k) => b.classList.toggle('another', m === 'cross' && !tr.opened.has(k)));
-  if (m === 'cross' && !ST.w5said) { ST.w5said = true; lines.push(W.w5); }
-  say(lines);
+  // the band never grows (PROUD-PLAN item 2): w5 alone when something is ringed, else the result sentence alone
+  const ringed = links.some((b) => b.classList.contains('another')); if (ringed) ST.w5said = true; say(ringed ? [W.w5] : [dd().why[tr.answer]]);
   const againB = btn(W.again, `sun ${m === 'tick' ? 'ov-still' : ''}`, () => decideAgain());
   const on = i < 2 && !ST.fromSummary;   // a decision reopened from the three slips goes back to them with "Finish"
   const onB = btn(on ? W.nextD : W.finish, `sun ${m === 'tick' ? '' : 'ov-still'}`, () => (on ? nextDecision() : toSummary()));

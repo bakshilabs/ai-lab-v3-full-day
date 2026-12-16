@@ -18,13 +18,19 @@ const TUNE = (() => { try { return JSON.parse(new URLSearchParams(location.searc
 const TO = TOWER, FACE = TO.face, ST = TO.stairs, Z_OUT = FACE + 1.2 + ST.width / 2, Z_WALK = FACE + 0.62;
 // the three views. eye and at are [x, y, z]; fov is the vertical angle; shift moves the picture up by that part of its half height (a lens shift)
 export const CAM = {
-  tower: { eye: [11.0, 1.05, 4.2], at: [11.0, 1.05, -40], fov: 66, shift: 0.74 },
+  // PROUD-PLAN item 1: a low eye inside the bunting, so that the tower from its foot to the top of its tank fills the picture's height
+  tower: { eye: [11.4, 1.6, -0.7], at: [11.4, 1.6, -40], fov: 46, shift: 0.55 },
+  // PROUD-PLAN item 1: the ride view, used from the press of the starter until the seat stops. back: units south of the wall; side: units east of
+  // the seat; below: how far the eye is below the seat (never lower than minY, so that it sees over the name board); it looks at the seat (or at the
+  // rider once he has left it) and follows it up. The plan's starting values were back 7 and side 2; nearer, so that the seat is 320 pixels wide
+  ride: { back: 5.6, side: 1.6, below: 1, fov: 36, minY: 2.2 },
   faces: { eye: [11.35, 1.75, 3.6], at: [11.35, 1.65, -2], fov: 44, shift: 0.5 },
   change: { eye: [0.55, 1.55, 3.7], at: [0.15, 1.05, 0], fov: 50, shift: 0.0 },   // relative to the invention's foot
   ...(TUNE.cam || {}) };
 // where the people stand, as [x, z] or [x, y, z] in the world
 export const PLACE = {
-  nan: [11.85, -0.3], pickle: [12.75, -0.05], juno: [8.55, 2.0], fizz: [9.75, 1.35], gus: [14.35, 1.55], cart: [13.35, 0.9], bench: [12.9, -1.35],
+  // PROUD-PLAN item 1: everyone stands far enough in front of the low eye to be whole in the tower view
+  nan: [12.3, -4.5], pickle: [13.3, -4.5], juno: [7.9, -5.4], fizz: [8.9, -5.2], gus: [14.4, -5.8], cart: [15.5, -7.2], bench: [13.8, -7.4],
   // the faces view: Juno, Nan Dot and Ms Fizz in a row facing the camera, Pickle on the low wall in front of Nan Dot
   fJuno: [10.45, 0.15], fNan: [11.35, 0.05], fFizz: [12.3, 0.15], fPickle: [10.95, 0.45],
   net: [8.15, -9.1], ...(TUNE.place || {}) };
@@ -246,6 +252,13 @@ export function makeWorld(o = {}) {
   // ---- the views ----------------------------------------------------------------------------------------------------------------------
   const towerCam = () => ({ ...CAM.tower });
   const facesCam = () => ({ ...CAM.faces });
+  // PROUD-PLAN item 1: the ride view. It looks at the seat and follows it up; once the rider has left the seat (thrown into the net, dropped on the
+  // mat), it looks at the rider, so that the broken egg or the raised ears are in the picture. reset: jump straight to the view (the press)
+  function rideFocus(out, t) { if (!inv) return v3(...FOOT.strip.slice(0, 1), 1, FOOT.strip[1]); const rider = out.rider === 'pickle' ? F.pickle : tin; const seat = sitPoint();
+    const rp = rider.root.position.clone(); const away = t >= T_IN && rider.root.visible && rp.distanceTo(seat) > 0.8; const f = away ? rp : seat; return f.clone().add(v3(0, 0.3, 0)); }
+  function followRide(out, t, reset = false) { const R = CAM.ride, f = rideFocus(out, t);
+    const to = { eye: [f.x + R.side, Math.max(R.minY, f.y - R.below), FACE + R.back], at: [f.x, f.y, f.z], fov: R.fov, shift: 0 };
+    setCam(to); }
   const changeCam = () => { const r = invRoot ? invRoot.position : v3(...FOOT.strip.slice(0, 1), 0, FOOT.strip[1]); const c = CAM.change; return { eye: [r.x + c.eye[0], c.eye[1], r.z + c.eye[2]], at: [r.x + c.at[0], c.at[1], r.z + c.at[2]], fov: c.fov, shift: c.shift }; };
 
   // ---- the places of things in pixels of the picture ----------------------------------------------------------------------------------
@@ -264,7 +277,7 @@ export function makeWorld(o = {}) {
   function starterPoint() { if (!inv) return v3(...FOOT.strip.slice(0, 1), 0.5, FOOT.strip[1]); if (way === 'hoist') { const v = new THREE.Vector3(); inv.parts.hoist.userData.crank.getWorldPosition(v); return v; }
     const v = v3(0.95, 0.45, 0.7); invRoot.localToWorld(v); return v; }
   const pxBox = (obj) => { const b = new THREE.Box3().setFromObject(obj); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const [px, py] = toView(new THREE.Vector3(x, y, z)); x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); } return [Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1)]; };
-  const measure = () => ({ tower: pxBox(yard.tower.group), nanDot: pxBox(F.nanDot.root), juno: pxBox(F.juno.root), fizz: pxBox(F.fizz.root), gus: pxBox(F.gus.root), bao: pxBox(F.bao.root), pickle: pxBox(F.pickle.root), invention: invRoot ? pxBox(invRoot) : null, crowd: crowd.map((p) => pxBox(p.root)) });
+  const measure = () => ({ seat: inv && inv.inv.seat && inv.parts[inv.inv.seat] ? pxBox(inv.parts[inv.inv.seat]) : null, tin: pxBox(tin.root), tower: pxBox(yard.tower.group), nanDot: pxBox(F.nanDot.root), juno: pxBox(F.juno.root), fizz: pxBox(F.fizz.root), gus: pxBox(F.gus.root), bao: pxBox(F.bao.root), pickle: pxBox(F.pickle.root), invention: invRoot ? pxBox(invRoot) : null, crowd: crowd.map((p) => pxBox(p.root)) });
 
   // each part by itself as a small picture, for the plates of the spares pegboard
   function partPictures(ids) { const out = {}; const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(192, 192, false); r.setPixelRatio(1); r.outputColorSpace = THREE.SRGBColorSpace; r.setClearColor(0x000000, 0);
@@ -275,7 +288,7 @@ export function makeWorld(o = {}) {
     r.dispose(); return out; }
 
   s.tick = (t, dt) => { yard.tick(t, dt); if (inv) inv.tick(t, dt); for (const p of crowd) p.tick && p.tick(t, dt); winPickle.tick(t, dt); };
-  return { s, yard, F, tin, setInvention, get inv() { return inv; }, get invRoot() { return invRoot; }, pose, restPose, photoT, snap, focusOf, setCam, camNow, mixCam, towerCam, facesCam, changeCam,
+  return { s, yard, F, tin, setInvention, get inv() { return inv; }, get invRoot() { return invRoot; }, pose, restPose, photoT, snap, focusOf, setCam, camNow, mixCam, towerCam, facesCam, changeCam, followRide,
     placePeople, showWall, gusHome, pickleHome, partXY, placeXY, anchors, measure, partPictures, drawName, cartParts, setEgg, crowd, nameBoard, C };
 }
 export function toView(v) { const r = view.getBoundingClientRect(); const [x, y] = project(v.x, v.y, v.z, r); return [x - r.left, y - r.top]; }

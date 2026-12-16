@@ -44,8 +44,15 @@ const bandText = (t, wait) => band(`.tray button:has-text("${t}")`, wait);
 async function idle() { for (let i = 0; i < 400; i++) { if (!(await page.evaluate(() => window.fair.state.busy))) return; await sleep(100); } throw new Error('the level stayed busy'); }
 const held = () => band('[data-instruct="hold"]', 500);
 // a ride from the starter: it is timed, the held sentence is pictured and pressed, and the camera comes back to the faces
-async function ride(name, { hold = true } = {}) { const t = Date.now(); await clickAt('starter', 300); await page.locator('[data-instruct="hold"]').first().waitFor({ state: 'visible', timeout: 30000 }); const s = (Date.now() - t) / 1000;
-  console.log(`  the ride took ${s.toFixed(1)}s`); if (s > 6.8) { console.log(`  [${name}] the ride took LONGER than 6 seconds`); failed++; } await sleep(300); await shot(name); if (hold) { await held(); await idle(); await sleep(500); } }
+// PROUD-PLAN item 1: mid: pictures taken during the ride in the ride view, each when the film reaches its moment ({ at: seconds of the film, name })
+// The film waits at each moment (window.fair.state.pauseAt, for the scripts only) while the picture is taken; the time it waited is not counted.
+const filmAt = async (at) => { for (let i = 0; i < 900; i++) { const t = await page.evaluate(() => window.fair.state.filmT); if (t === 'hold' || t === 'back' || (typeof t === 'number' && t >= at - 1e-6)) return; await sleep(30); } };
+async function ride(name, { hold = true, mid = [] } = {}) { let paused = 0; if (mid.length) await page.evaluate((a) => { window.fair.state.pauseAt = a; }, mid[0].at);
+  const t = Date.now(); await clickAt('starter', 0);
+  for (let i = 0; i < mid.length; i++) { const m = mid[i]; await filmAt(m.at); const p0 = Date.now(); await sleep(400); await shot(m.name); paused += Date.now() - p0; await page.evaluate((a) => { window.fair.state.pauseAt = a; }, mid[i + 1] ? mid[i + 1].at : null); }
+  await page.locator('[data-instruct="hold"]').first().waitFor({ state: 'visible', timeout: 30000 }); const s = (Date.now() - t - paused) / 1000;
+  // the ride is 6 seconds, then the view stays on the seat for 1.5 seconds and comes back to the tower in 1 second (PROUD-PLAN item 1)
+  console.log(`  the ride took ${s.toFixed(1)}s`); if (s > 9.3) { console.log(`  [${name}] the ride took LONGER than 8.5 seconds`); failed++; } await sleep(300); await shot(name); if (hold) { await held(); await idle(); await sleep(500); } }
 const fair = () => page.evaluate(() => ({ step: window.fair.step, counts: window.fair.counts, record: window.fair.record().showdown, build: window.fair.record().build, brief: window.fair.record().brief, got: window.discovery ? window.discovery.got() : [] }));
 const photoOf = (way) => page.evaluate((w) => { const p = window.fair.state.photos.find((x) => x.out.inv.wayUp === w || x.out.inv.extras.includes(w)); return p ? `photo:${p.key}` : null; }, way);
 
@@ -53,14 +60,14 @@ async function straight(second = false) {
   if (!second) await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }).catch(() => {});
   await page.goto(URL0); await sleep(4000);
   await shot(second ? 'again-open' : 'open');
-  await ride('ride1');
+  await ride('ride1', { mid: second ? [] : [{ at: 3.1, name: 'ride1-half' }, { at: 4.95, name: 'ride1-top' }] });
   if (second) { const skip = await page.locator('[data-instruct="skip"]').count(); console.log(`  second play: "Skip the instructions" ${skip ? 'is offered' : 'is NOT offered'}`); if (!skip) failed++; await band('[data-instruct="skip"]', 700); }
   else { await shot('requests.1'); await band('[data-instruct="next"]', 600); await shot('requests.2'); await band('[data-instruct="back"]', 600); await band('[data-instruct="next"]', 600); await band('[data-instruct="last"], [data-instruct="next"]', 700); }
   await shot('requests');
   // Juno's rocket boosters: checked, tried on the tower, taken off again
   await clickAt('check:juno', 800); await shot('check-juno');
   await clickAt('try:juno', 400); await idle(); await sleep(400); await shot('try-juno');
-  await ride('ride-rockets'); await shot('keep-juno'); await clickAt('takeoff:juno', 800); await shot('took-off');
+  await ride('ride-rockets', { mid: second ? [] : [{ at: 3.75, name: 'ride-rockets-fail' }] }); await shot('keep-juno'); await clickAt('takeoff:juno', 800); await shot('took-off');
   // Ms Fizz's horn checked; Nan Dot's low step tried and kept
   await clickAt('check:fizz', 800); await shot('check-fizz');
   await clickAt('try:nan', 400); await idle(); await sleep(400); await ride('ride-step'); await clickAt('keep:nan', 800); await shot('kept-step');

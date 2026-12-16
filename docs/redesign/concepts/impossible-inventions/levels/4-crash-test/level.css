@@ -11,7 +11,7 @@ html, body { background: #1b2340; }
 #ii { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
 #ii > * { position: absolute; }
 .ii-told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font-weight: 800; pointer-events: none; }
-#ii > .ct-hung { left: 16px; top: 92px; }
+#ii > .ct-hung { left: 16px; top: 140px; }
 body[data-ct-view="change"] #ii > .ct-hung { opacity: 0; transition: opacity .4s; }
 
 /* ---- the results board: a steel bar across the top, and four paper plates hung from it on two hooks each ---- */
@@ -127,3 +127,7 @@ body.ct-dim #view canvas { filter: none; }
 .ii-bub::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -11px; margin-left: -10px; border: 11px solid transparent; border-bottom: 0; border-top-color: #fffdf7; }
 .ii-bub.up::after { bottom: auto; top: -11px; border: 11px solid transparent; border-top: 0; border-bottom-color: #fffdf7; }
 @keyframes iiPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* PROUD-PLAN item 10: the discovery slip's top edge is 8 pixels from the top of the window whatever its number of lines, and it grows downwards;
+   the brief card hangs low enough (above) that a slip of four lines does not touch it */
+.disc-slip[data-side="top"] { top: 8px !important; translate: none !important; }

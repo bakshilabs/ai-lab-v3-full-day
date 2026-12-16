@@ -338,7 +338,7 @@ function showMark(res) { ST.step = 'mark'; const sym = { tick: '✓', dash: '–
   if (res.mark === 'tick') chime(); else if (res.mark === 'cross') SOUND.knock();
   // the places reached later than they could safely wait carry the teal dashed ring
   rounds.querySelectorAll('.rc-round').forEach((w) => { const r = res.R.by[w.dataset.k]; w.classList.toggle('rc-another', (w.dataset.k === 'D' && r.state !== 'fresh') || (w.dataset.k === 'B' && r.state !== 'warm')); });
-  const lines = [W.result(res.R)]; if (res.mark !== 'tick' && !ST.w5said) { lines.push(W.w5); ST.w5said = true; } say(lines);
+  const ringed = !!rounds.querySelector('.rc-another'); if (ringed) ST.w5said = true; say(ringed ? [W.w5] : [W.result(res.R)]); // the band never grows: w5 alone when something is ringed (PROUD-PLAN item 2)
   const again = btn(W.tryAgain, `sun ${res.mark === 'tick' ? 'rc-still' : ''}`, () => tryAgain()), fin = btn(W.finish, `sun ${res.mark === 'tick' ? '' : 'rc-still'}`, () => finish());
   setTray([again, fin]); drawTries(); }
 function drawTries() { if (ST.tries.length < 2) { setLeft([]); return; } setLeft(ST.tries.map((t, i) => { const b = btn('', 'sun small rc-still rc-trybtn', () => { acted(); showResult(t, false); }); b.setAttribute('aria-label', `${i + 1}`); b.innerHTML = railsPic(t.order); if (i === ST.showing) b.classList.add('on'); return b; })); }

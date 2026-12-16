@@ -50,7 +50,7 @@ html, body { background: #1b2340; }
 .counts .ln { display: flex; align-items: center; gap: 8px; color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font: 800 18px/1.25 var(--ui-body); pointer-events: auto; white-space: nowrap; }
 .counts .mark { width: 26px; height: 26px; font-size: 16px; }
 .counts .mark:empty { display: none; }
-.counter { font-size: 15px; transform: translate(6px, -50%); }
+.counter { font-size: 15px; transform: translate(-50%, -100%); }
 .scale { font-size: 15px; }
 
 /* ---- the three round pictures of a result ---- */

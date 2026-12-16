@@ -35,6 +35,15 @@ const LOOK = { inesBench: F.has('routes') && F.routes.inesBench, wrenPot: F.has(
 const s = newScene(40, { haze: 0 });
 const P = buildPlace(s, { emblem: EMB, look: LOOK }), { ground, R, people, tip, crumbs } = P;
 const show = droneShow(ground, R, EMB);
+// PROUD-PLAN item 2: no string of bunting or lanterns crosses the emblem. The strings over the Long Walk that zigzag above the friends are moved south,
+// behind the camera, and the strings round the front of the plaza are lowered by 1.4 units, below the line of the stage's roof. Only this level's copy
+// of the ground is changed: the ground rewrites the bunting every picture, so the move is applied after it each time.
+const STRING_MOVE = (x, y, z) => (Math.abs(x) < 3.39 && y < 4.3 && z > -11.7 && z < 0.6 ? [0, 0, 14] : z > -10.4 && z < -7.2 && Math.abs(x) < 17 && y > 3.0 ? [0, -1.4, 0] : null);
+{ const b = ground.bunting, inst = b.inst, set0 = b.set.bind(b), m4 = new THREE.Matrix4(), q = new THREE.Vector3();
+  b.set = (t, wind) => { set0(t, wind); for (let i = 0; i < inst.count; i++) { inst.getMatrixAt(i, m4); q.setFromMatrixPosition(m4); const d = STRING_MOVE(q.x, q.y, q.z); if (d) { m4.elements[12] += d[0]; m4.elements[13] += d[1]; m4.elements[14] += d[2]; inst.setMatrixAt(i, m4); } } inst.instanceMatrix.needsUpdate = true; };
+  b.set(0, 1);
+  R.traverse((o) => { if (!o.isLine || !o.geometry.attributes.position) return; const a = o.geometry.attributes.position, n = a.count, mid = new THREE.Vector3().fromBufferAttribute(a, Math.floor(n / 2)); const d = STRING_MOVE(mid.x, mid.y, mid.z); if (d) o.position.set(d[0], d[1], d[2]); });
+  for (const l of ground.lanterns) { const d = STRING_MOVE(l.position.x, l.position.y + 0.35, l.position.z); if (d) l.position.set(l.position.x + d[0], l.position.y + d[1], l.position.z + d[2]); } }
 Object.assign(s, { still: true, minAspect: 1.7 }); { const c = camAt(); s.eye = c.eye; s.at = c.at; s.fov = c.fov; }
 const alive = makeAlive(s); alive.ground(ground); alive.add(tip, 'tip'); alive.add(crumbs, 'dog');
 for (const n of ['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines', 'luna', 'checker', 'designer']) alive.add(people[n], 'person'); for (const b of people.badgers) alive.add(b, 'performer', { sound: 'music' });
@@ -183,6 +192,7 @@ s.tick = (t, dt) => { ground.tick(t, dt); for (const m of P.moving) m.tick && m.
   if (oddOn) { ground.beyond.oddLight.material = ODD[Math.floor(t * 1.4) % 2]; crumbs.head.rotation.z += 0.35; }
   placeLaunch(); placeBoards(); placeSigns(); };
 
+window.__ff = { show, ground, people, P, tip, crumbs }; // TEMP probe hook
 // ---- what a play script reads (window.fest) ------------------------------------------------------------------------------------------------------
 const rectOf = (e) => { if (!e || e.hidden || e.closest('[hidden]') || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
 const trayBtn = (words) => [...document.querySelectorAll('#tray button')].find((b) => b.textContent.trim() === words) || null;
@@ -192,6 +202,17 @@ window.fest = { counts: C, get step() { return S.step; }, get busy() { return S.
     answers: [...view.querySelectorAll('.dq-q .dq-ans')].map((b) => (b.disabled || b.classList.contains('is-fold') ? null : rectOf(b))), hint: rectOf([...document.querySelectorAll('#tray button')].find((b) => /hint/i.test(b.textContent))),
     skip: rectOf(trayBtn('Skip the questions')), nextQ: rectOf(trayBtn('Next question')), keep: rectOf([...document.querySelectorAll('button')].find((b) => /Keep the card/.test(b.textContent))), hold: rectOf(document.querySelector('#tray [data-instruct="hold"]')),
     last: rectOf(trayBtn(NEXT || W.toMap)), pick: rectOf(document.querySelector('.next')), outlined: [...document.querySelectorAll('.next')].filter((e) => rectOf(e)).length }),
+  // measures the show's picture for PROUD-PLAN items 2 and 3: the emblem's box on the screen, and what of the bunting, lanterns, beams and roof lies in it
+  measure: () => { const w = view.clientWidth, h = view.clientHeight, cpos = cam.position, inBox = (b, x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+    const pts = []; const tp = show.tube.geometry.attributes.position; show.sky.updateMatrixWorld(); const v = new THREE.Vector3();
+    for (let i = 0; i < tp.count; i += 7) { v.fromBufferAttribute(tp, i); show.sky.localToWorld(v); pts.push(scr(v)); }
+    const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), em = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+    const skyD = cpos.distanceTo(new THREE.Vector3().setFromMatrixPosition(show.sky.matrixWorld)), near = (q) => cpos.distanceTo(q) < skyD + 1;
+    let bunt = 0; const inst = ground.bunting.inst, m4 = new THREE.Matrix4(); for (let i = 0; i < inst.count; i++) { inst.getMatrixAt(i, m4); v.setFromMatrixPosition(m4).applyMatrix4(inst.matrixWorld); const [x, y] = scr(v); if (near(v) && inBox(em, x, y)) bunt++; }
+    let lant = 0; for (const l of ground.lanterns) { l.getWorldPosition(v); const [x, y] = scr(v); if (l.visible && near(v) && inBox(em, x, y)) lant++; }
+    BX.setFromObject(ground.stage.g); const roofTop = Math.min(...[BX.min.x, BX.max.x].flatMap((x) => [BX.min.z, BX.max.z].map((z) => scr(new THREE.Vector3(x, BX.max.y, z))[1])));
+    const lk = ground.lookout.g; const clocks = []; lk.updateMatrixWorld(); lk.traverse((o) => { if (o.isMesh && o.material && o.material.map && o.geometry.type === 'PlaneGeometry' && o.visible) { o.getWorldPosition(v); const [x, y] = scr(v); const facing = new THREE.Vector3(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion())).dot(new THREE.Vector3().subVectors(cpos, v)) > 0; if (x > -20 && x < w + 20 && y > -20 && y < h + 20 && facing) clocks.push([Math.round(x), Math.round(y)]); } });
+    return { emblem: em, inside: em.x >= 0 && em.y >= 0 && em.x + em.w <= w && em.y + em.h <= h, bunting: bunt, lanterns: lant, roofTop, clocks, faces: Object.fromEntries(['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines'].map((n) => [n, faceOf(people[n])]).concat([['tip', faceOf(tip)]])), h }; },
   protect: () => ({ faces: Object.fromEntries(['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines'].map((n) => [n, faceOf(people[n])])), tall: Object.fromEntries(['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines'].map((n) => [n, tall(people[n])]).concat([['tip', tall(tip)]])),
     banner: banner && !banner.classList.contains('rolled') && !banner.classList.contains('gone') ? rectIn(banner.querySelector('.cloth')) : null, boards: boards.map(rectIn), signs: signs.map(rectIn) }),
   cam: () => ({ p: cam.position.toArray(), fov: cam.fov, aspect: cam.aspect }) };

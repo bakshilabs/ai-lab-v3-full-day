@@ -50,7 +50,8 @@
 .bs-photo-card .rc-photo-frame img { width: 92px; height: 92px; object-fit: cover; }
 .bs-under { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; min-height: 0; }
 .bs-under:empty { display: none; }
-.bs-saw { background: #fbf7ee; color: #1d2433; border-radius: 6px; padding: 4px 10px; font: 800 16px/1.2 var(--ui-body, system-ui), sans-serif; box-shadow: 0 2px 0 rgba(20, 28, 48, .18), 0 6px 12px rgba(20, 28, 48, .16); }
+/* things that only tell have no pill: plain white words with the thin dark edge (PROUD-PLAN item 3) */
+.bs-saw { background: none; color: #fff; padding: 0; font: 800 17px/1.2 var(--ui-body, system-ui), sans-serif; box-shadow: none; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); }
 .bs-under .mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font: 800 19px/1 var(--ui-display, system-ui); box-shadow: 0 2px 0 rgba(20, 28, 48, .4); animation: bs-pop .35s cubic-bezier(.2, .9, .3, 1.4); }
 .bs-under .mark.g { background: var(--ui-good, #2f9a4a); } .bs-under .mark.p { background: var(--ui-poor, #c8483a); }
 @keyframes bs-pop { from { transform: scale(.2); } to { transform: none; } }

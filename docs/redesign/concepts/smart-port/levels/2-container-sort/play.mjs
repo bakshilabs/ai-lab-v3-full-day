@@ -50,7 +50,7 @@ if (ats) { // single steps
   const s1 = await say(p); note(`page 1 says ${words(s1)} words`); await shot(p, 'told1'); await still(1);
   await press(p, '[data-instruct="next"]'); note(`page 2 says ${words(await say(p))} words`); await shot(p, 'told2'); await still(2);
   await press(p, '[data-instruct="back"]'); if ((await say(p)) !== s1) bad('Back did not show page 1 again'); await press(p, '[data-instruct="next"]');
-  await press(p, '[data-instruct="showme"]'); await p.waitForTimeout(1200); await shot(p, 'showme'); await p.waitForTimeout(3500);
+  await press(p, '[data-instruct="showme"]'); await p.waitForTimeout(1200); await shot(p, 'showme'); await p.waitForTimeout(3500); await p.waitForFunction(() => !document.querySelector('.ins-ghost'), null, { timeout: 60000 }).catch(() => bad('the drawn pointer of "Show me" did not go')); // its timers stretch on a slow machine
   const waits = await p.evaluate(() => { const b = document.querySelector('[data-instruct="next"]'); return b ? b.disabled || b.getAttribute('aria-disabled') === 'true' : null; }); note(`Next after Show me and before the child's own turn: ${waits ? 'waits' : 'open'}`);
   await at(p, 'arrow', 1); await p.waitForTimeout(700); await shot(p, 'tried'); await press(p, '[data-instruct="next"]');
   note(`page 3 says ${words(await say(p))} words`); await shot(p, 'told3'); await still(3);

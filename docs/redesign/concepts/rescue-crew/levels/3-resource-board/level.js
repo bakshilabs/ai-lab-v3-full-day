@@ -155,6 +155,8 @@ slipEl.setAttribute('aria-label', W.slipSure); slipEl.hidden = true; slipEl.addE
 const ghosts = {}; for (const p of PIECES) { const g = el('img', 'rb-ghost'); g.alt = ''; g.src = X.sprites[p] || ''; g.hidden = true; layer.append(g); ghosts[p] = g; }
 // "Start the hour", in its own fixed place under the waiting shelf
 const startB = btn(W.startHour, 'sun rb-start', () => startHour()); startB.hidden = true; layer.append(startB);
+// "Compare two plans" stands still in the same place once an hour has run, so that the band keeps one row (PROUD-PLAN item 2)
+const cmpB = btn(W.compare, 'sun rb-still rb-start rb-cmpb', () => openCompare()); cmpB.hidden = true; layer.append(cmpB);
 // the bubble of a person at the table
 const bub = el('div', 'rc-paper rb-bubble'); bub.hidden = true; layer.append(bub); let bubWho = null, bubAt = 0;
 function bubbleSay(who, words, buttons = []) { bubWho = who; const w = el('div', 'rb-bubble-words', words); bub.replaceChildren(w); if (buttons.length) { const row = el('div', 'rb-bubble-btns'); row.append(...buttons); bub.append(row); }
@@ -208,6 +210,7 @@ function place() {
   if (!stand.hidden) { const [x, y] = proj(X.spots.charge); setXY(stand, x, y + 14); }
   if (!slipEl.hidden) { const [x, y] = proj(X.spots.slip); setXY(slipEl, Math.min(x, view.clientWidth - 92), y); }
   if (!startB.hidden) { const [x, y] = proj(X.spots.start); setXY(startB, Math.max(x, 100), Math.min(y, view.clientHeight - 30)); }
+  cmpB.hidden = !/^mark/.test(String(ST.step)); if (!cmpB.hidden) { const [x, y] = proj(X.spots.start); setXY(cmpB, Math.max(x, 100), Math.min(y, view.clientHeight - 30)); }
   if (!standLine.hidden) { const [x, y] = dockPos('pine', 0); setXY(standLine, view.clientWidth / 2, y + 36); void x; }   // handover pass: at 44 the pieces' turn-over tabs covered the sentence
   // the dashed line from the held piece to the dock it would land on
   const target = ST.held ? nearestDock(ST.ptr, true) : null;
@@ -372,10 +375,10 @@ function showMark(t) { const h = t.h, ST2 = t.hr; ST.step = `mark${h}`; const m 
   markRow.replaceChildren(el('span', '', h === 1 ? W.mark1 : W.mark2), el('i', `mark ${({ tick: 'g', dash: 'f', cross: 'p' })[m]}`, sym)); markRow.hidden = false;
   if (m === 'tick') chime(); else SOUND.knock();
   const people = waitingOf(ST2).filter((p) => BOARD.places[p] && BOARD.places[p].people > 0); for (const id of ORDER) waits[id].classList.toggle('another', people.includes(id));
-  const lines = [W.result(Object.keys(ST2.done).length, waitingOf(ST2))]; if (people.length && !ST.w5said) { lines.push(W.w5); ST.w5said = true; } say(lines);
-  const again = btn(W.tryAgain, `sun ${m === 'tick' ? 'rb-still' : ''}`, () => tryAgain()), cmp = btn(W.compare, 'sun rb-still', () => openCompare());
+  const ringed = people.length > 0; if (ringed) ST.w5said = true; say(ringed ? [W.w5] : [W.result(Object.keys(ST2.done).length, waitingOf(ST2))]); // the band never grows (PROUD-PLAN item 2)
+  const again = btn(W.tryAgain, `sun ${m === 'tick' ? 'rb-still' : ''}`, () => tryAgain());
   const on = btn(h === 1 ? W.onward : W.finish, `sun ${m === 'tick' ? '' : 'rb-still'}`, () => (h === 1 ? onward() : finish()));
-  setTray([again, cmp, on]); drawTries(); }
+  setTray([again, on]); drawTries(); }
 function drawTries() { const list = ST.tries[ST.hour]; const all = ST.hour === 2 ? [...ST.tries[1].slice(-1), ...list] : list; if (all.length < 2) { setLeft([]); return; }
   setLeft(all.map((t) => { const b = btn('', 'sun small rb-still rb-trybtn', () => { acted(); showTry(t); }); b.setAttribute('aria-label', `${t.h}`); b.append(miniModel(t, true)); if (t === currentTry()) b.classList.add('in'); return b; })); }
 const currentTry = () => ST.tries[ST.hour][ST.showing];

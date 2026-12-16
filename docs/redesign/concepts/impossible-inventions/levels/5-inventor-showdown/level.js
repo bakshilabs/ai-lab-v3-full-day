@@ -148,11 +148,11 @@ function place() {
   // the brief card and the rail: the card at the top left in every view but the change view; the rail under it in the faces view
   vis(card.el, !chg); vis(rail, faces && ST.photos.length > 0);
   if (faces) { const cb = relBox(card.el); rail.style.left = '16px'; rail.style.top = `${cb.b + 10}px`; rail.style.width = '228px'; }
-  // the request cards: each above its speaker's head, all beginning 92 pixels from the top
+  // the request cards: each above its speaker's head, all beginning 150 pixels from the top, so that the tower's clock shows above them
   const xs = { juno: Wd.anchors.junoFace, nan: Wd.anchors.nanFace, fizz: Wd.anchors.fizzFace }; const left0 = 260;
   const order = ['juno', 'nan', 'fizz']; let prevR = left0 - 14;
   for (const who of order) { const c = reqEls[who]; const on = faces && ST.reqs.length && !ST.busy && !(ST.def && ST.def.folded.has(who)); vis(c, on); if (!on) continue;
-    const w = c.offsetWidth; const [hx] = toView(xs[who]()); let L = Math.max(prevR + 14, Math.min(Wv - w - 14, hx - w / 2)); c.style.left = `${L}px`; c.style.top = '92px'; c.style.setProperty('--tail', `${Math.max(24, Math.min(w - 24, hx - L))}px`); prevR = L + w; }
+    const w = c.offsetWidth; const [hx] = toView(xs[who]()); let L = Math.max(prevR + 14, Math.min(Wv - w - 14, hx - w / 2)); c.style.left = `${L}px`; c.style.top = '150px';   /* PROUD-PLAN item 16: below the tower's clock */ c.style.setProperty('--tail', `${Math.max(24, Math.min(w - 24, hx - L))}px`); prevR = L + w; }
   // the ribbons: from the knot under the request card to the ticket or the photograph, through the clear band between the cards and the heads
   drawRibbons();
   // the starter at the invention's foot
@@ -170,6 +170,7 @@ function place() {
   for (const [r, b] of Object.entries(roomPlates)) { const t = card.el.querySelector(`.ticket[data-rule="${r}"]`); if (!t) continue; const tb = relBox(t); Object.assign(b.style, { left: `${tb.l - 4}px`, top: `${tb.t - 4}px`, width: `${tb.w + 8}px`, height: `${tb.h + 8}px` }); }
   // the yellow plates over the rule tickets during the defence
   for (const t of card.el.querySelectorAll('.ticket')) t.classList.toggle('ss-tie', !!(ST.def && ST.view === 'faces'));
+  markCard();
   placeBubbles(); placeBig();
   // the places of the targets, for the play scripts only
   const T = window.fair.targets; for (const k of Object.keys(T)) delete T[k];
@@ -243,9 +244,8 @@ function checkLine(r) { const rules = brief.rules || [];
   const br = breaks(withChange(ST.inv, r.change), rules); return { text: br.length ? W.breaksN(nm(r.part), br.length, joinList(br.map((x) => RULE_NAME[x]))) : W.breaksNone, add: null, br }; }
 function showCheck(r, fresh) { const c = reqEls[r.who]; const L = checkLine(r); const line = c.querySelector('.line'); line.textContent = L.text; line.classList.add('on');
   c.querySelectorAll('.ss-add').forEach((b) => b.remove()); if (L.add && !(brief.rules || []).includes(L.add)) { const a = cardBtn(W.addRule, 'add', () => addRule(L.add)); a.classList.add('ss-add'); line.after(a); }
-  for (const t of card.el.querySelectorAll('.ticket')) { const x = t.querySelector('.ss-x'); if (x) x.remove(); }
-  if (L.br) for (const rule of L.br) { const t = card.el.querySelector(`.ticket[data-rule="${rule}"]`); if (!t) continue; const x = el('i', 'ss-x', '<svg viewBox="0 0 40 40"><path d="M10 10l20 20M30 10L10 30" fill="none" stroke="#b8323a" stroke-width="6" stroke-linecap="round"/></svg>'); t.append(x);
-    if (fresh) t.animate([{ transform: 'translateX(-5px) rotate(-2deg)' }, { transform: 'translateX(5px) rotate(2deg)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 420 }); }
+  // PROUD-PLAN item 3: a fresh check puts its own result on show; the card's marks are drawn by markCard() from the result on show only
+  if (fresh) { ST.checkOn = [...(L.br || [])]; markCard(true); }
   if (r.who === 'nan' && r.about && !['need', 'none'].includes(r.about)) { const t = card.el.querySelector(`.ticket[data-rule="${r.about}"]`); if (t && fresh) t.animate([{ transform: 'scale(1.06)' }, { transform: 'none' }], { duration: 400 }); } }
 function checkIt(who) { const r = reqOf(who); if (!r || ST.busy) return; C.decisions++; const k = keyOf(r); ST.checked.add(k); sound('tick', { gain: 1 }); sound('pop', { gain: 0.4 });
   card.el.animate([{ transform: 'rotate(-4deg) translateX(10px)' }, { transform: 'rotate(2deg)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
@@ -253,24 +253,38 @@ function checkIt(who) { const r = reqOf(who); if (!r || ST.busy) return; C.decis
 function addRule(rule) { if (ST.busy || ST.room) return; C.decisions++; brief = record.get('brief');
   if ((brief.rules || []).length >= 3) { ST.room = { rule }; for (const r of brief.rules) { const b = el('button', 'ct-room'); b.dataset.rule = r; b.setAttribute('aria-label', r); b.onclick = () => makeRoom(r); layer.append(b); roomPlates[r] = b; } sound('tick', { gain: 1 }); band(); restFlo(); return; }
   putRule(rule); }
-function putRule(rule) { brief = record.setRule(rule, true); card.update(brief); sound('pop', { gain: 0.6 }); sound('tick', { gain: 1 }); card.el.animate([{ transform: 'rotate(-2deg) scale(1.03)' }, { transform: 'none' }], { duration: 300 }); refreshRequests(); band(); restFlo(); }
+function putRule(rule) { ST.checkOn = null; brief = record.setRule(rule, true); card.update(brief); sound('pop', { gain: 0.6 }); sound('tick', { gain: 1 }); card.el.animate([{ transform: 'rotate(-2deg) scale(1.03)' }, { transform: 'none' }], { duration: 300 }); refreshRequests(); band(); restFlo(); }
 function makeRoom(off) { const want = ST.room.rule; record.setRule(off, false); endRoom(); putRule(want); }
 function endRoom() { ST.room = null; for (const k of Object.keys(roomPlates)) { roomPlates[k].remove(); delete roomPlates[k]; } band(); restFlo(); }
 
+// PROUD-PLAN item 3: the crosses beside the rules on the brief card come from the result that is on show and from nothing else: a fresh check's
+// result; while a tried request's result is on show, that invention's; in the tying step none (its rules are things to press there); otherwise,
+// at the requests, the end and every later step, the invention the child has now, judged again by ../../yard/judge.js
+function cardMarks() { const rules = brief.rules || [];
+  if (ST.def && ST.step === 'defence') return []; if (ST.trying) return breaks(ST.inv, rules); if (ST.checkOn && ST.step === 'requests') return ST.checkOn.filter((r) => rules.includes(r));
+  return breaks(ST.inv, rules); }
+function markCard(fresh = false) { const want = cardMarks();
+  for (const t of card.el.querySelectorAll('.ticket')) { const on = want.includes(t.dataset.rule), x = t.querySelector('.ss-x');
+    if (!on && x) x.remove();
+    if (on && !x) t.append(el('i', 'ss-x', '<svg viewBox="0 0 40 40"><path d="M10 10l20 20M30 10L10 30" fill="none" stroke="#b8323a" stroke-width="6" stroke-linecap="round"/></svg>'));
+    if (on && fresh) t.animate([{ transform: 'translateX(-5px) rotate(-2deg)' }, { transform: 'translateX(5px) rotate(2deg)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 420 }); } }
+
 // ---- "Try this", "Keep it" and "Take it off again" --------------------------------------------------------------------------------------------------
-async function tryIt(who) { const r = reqOf(who); if (!r || !r.change || ST.busy || canMake(r.change) !== true) return; C.decisions++;
+async function tryIt(who) { const r = reqOf(who); if (!r || !r.change || ST.busy || canMake(r.change) !== true) return; C.decisions++; ST.checkOn = null;
   ST.trying = { who, change: clone(r.change), base: clone(ST.inv), part: r.part, rode: false }; ST.tried.add(keyOf(r)); ST.inv = withChange(ST.inv, r.change); setInv(ST.inv);
   sound('clank', { gain: 0.5 }); sound(partSound(r.part) || 'pop', { gain: 0.5 }); for (const x of Object.values(reqEls)) drawCardOf(x.dataset.who); ST.step = 'try'; await goTower(); band(); restFlo(); }
 const drawCardOf = (who) => { const r = reqOf(who); if (r) drawCard(r); };
-function keepIt(kept) { const T = ST.trying; if (!T || ST.busy) return; C.decisions++; ST.tries.push({ who: T.who, change: T.change, kept }); ST.trying = null;
+function keepIt(kept) { const T = ST.trying; if (!T || ST.busy) return; C.decisions++; ST.checkOn = null; ST.tries.push({ who: T.who, change: T.change, kept }); ST.trying = null;
   if (kept) { record.setBuild(ST.inv); sound('clank', { gain: 0.4 }); } else { ST.inv = T.base; setInv(ST.inv); record.setBuild(ST.inv); sound('pop', { gain: 0.5 }); }
   ST.step = 'requests'; refreshRequests(); band(); restFlo(); }
 
 // ---- a ride on the real tower -----------------------------------------------------------------------------------------------------------------
 const canStart = () => !ST.busy && ST.view === 'tower' && !ST.holding && (ST.step === 'open' || ST.step === 'try' || ST.step === 'again') && !document.body.dataset.instruct;
 async function pressStarter() { if (!canStart()) return; C.decisions += ST.step === 'open' ? 0 : 0; closeBubble(); await ride(); }
-function playFilm(out, spd) { return new Promise((resolve) => { const t0 = performance.now(); const fired = new Set(); let snapped = null; const tp = Wd.photoT(out);
-  const step = () => { const t = Math.min(DUR, (performance.now() - t0) / 1000 * spd); Wd.pose(out, t); cues(out, t, fired, spd);
+function playFilm(out, spd) { return new Promise((resolve) => { let last = performance.now(), tt = 0; const fired = new Set(); let snapped = null; const tp = Wd.photoT(out);
+  let first = true;   // PROUD-PLAN item 1: the ride view follows the seat from the press of the starter until the seat stops
+  // ST.pauseAt is for the play scripts only: the film waits at that moment until the script takes its picture and clears it (no child can set it)
+  const step = () => { const now = performance.now(); tt += (now - last) / 1000 * spd; last = now; if (ST.pauseAt != null && tt >= ST.pauseAt) tt = ST.pauseAt; const t = Math.min(DUR, tt); Wd.pose(out, t); Wd.followRide(out, t, first); first = false; ST.filmT = t; cues(out, t, fired, spd);
     if (!snapped && t >= tp) snapped = Wd.snap(Wd.focusOf(out));
     if (t >= DUR) { resolve(snapped || Wd.snap(Wd.focusOf(out))); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); }); }
 function cues(o, t, fired, spd) { const at = (name, s, fn) => { if (t >= s && !fired.has(name)) { fired.add(name); fn(); } }; const g = spd > 1 ? 0.75 : 1, way = o.inv.wayUp;
@@ -288,7 +302,9 @@ async function ride(o = {}) { if (ST.busy) return; ST.busy = true; closeBig(); c
   if (repeat && !ST.repeatSaid) { ST.repeatSaid = true; flo([W.double]); }
   if (out.rider === 'tin' && !o.final) { bubble('nan', W.notMine); }
   setTray([]); starter.classList.add('go'); const t0 = performance.now(); sound('tick', { gain: 1 });
-  const pic = await playFilm(out, spd); starter.classList.remove('go');
+  const pic = await playFilm(out, spd);
+  // PROUD-PLAN item 1: the view stays on the seat for a second and a half, then eases back to the tower view in one second (half as long at twice the speed)
+  ST.filmT = 'hold'; await wait(1.5 / spd); ST.filmT = 'back'; await camTo(Wd.towerCam(), 1.0 / spd); ST.filmT = null; starter.classList.remove('go');
   C.longestWait = Math.max(C.longestWait, (performance.now() - t0) / 1000); ST.rides++;
   if (out.rider === 'pickle') { Wd.F.nanDot.pose('clap'); Wd.F.pickle.wag(2); setTimeout(() => Wd.F.nanDot.pose('stand'), 1500); }
   const ch = ST.trying ? ST.trying.change : (ST.lastChange || null); ST.lastChange = null;

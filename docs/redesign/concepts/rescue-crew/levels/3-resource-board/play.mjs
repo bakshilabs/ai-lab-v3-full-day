@@ -126,7 +126,7 @@ async function straight(second = false, tickFirst = false) {
     await slipShot('board.waited'); await shot('result1b');
     await band('[data-instruct="hold"]', 900); await waitStep('mark1'); await shot('mark1b');
     const L2 = await R(() => window.rescue.last()); expect('the tick plan leaves only the farm waiting, a tick', L2.mark === 'tick' && L2.waiting.join() === 'farm', JSON.stringify(L2));
-    await bandText('Compare two plans', 900); await slipShot('board.compare'); await shot('compare'); await clickAt('overlay', 600);
+    await band('.rb-cmpb', 900); await slipShot('board.compare'); await shot('compare'); await clickAt('overlay', 600);
   }
   // the second hour
   await bandText('On to the second hour', 900); await sleep(600);

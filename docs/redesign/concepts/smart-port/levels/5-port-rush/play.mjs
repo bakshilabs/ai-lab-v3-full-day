@@ -61,7 +61,7 @@ if (ats) { // single steps
   // the pages: read 1; on 2 "Show me", then open the card of switch 4, "Next"; on 3 "Back" and "Next", set switch 1 to "Agents decide", "Next"
   const s1 = await say(p); note(`page 1 says ${words(s1)} words`); await shot(p, 'told1'); await sizes(p, 'told1'); await still(p, 1);
   await press(p, '[data-instruct="next"]'); await shot(p, 'told2'); await still(p, 2);
-  await press(p, '[data-instruct="showme"]'); await p.waitForTimeout(1500); await shot(p, 'showme'); await p.waitForTimeout(4000);
+  await press(p, '[data-instruct="showme"]'); await p.waitForTimeout(1500); await shot(p, 'showme'); await p.waitForTimeout(4000); await p.waitForFunction(() => !document.querySelector('.ins-ghost'), null, { timeout: 60000 }).catch(() => bad('the drawn pointer of "Show me" did not go')); // its timers stretch on a slow machine
   if (await p.evaluate(() => window.port.state.cardKind)) bad('the card of Show me is still open'); if (await p.evaluate(() => window.port.state.cardSeen)) bad('Show me counted as a card the child opened');
   await at(p, 'pic', 4); await p.waitForTimeout(700); await shot(p, 'card4');
   await press(p, '[data-instruct="next"]'); note(`page 3 says ${words(await say(p))} words`); await press(p, '[data-instruct="back"]'); await press(p, '[data-instruct="next"]');
