@@ -35,7 +35,7 @@ export const SHOW_EYE = [0, 0.9, -3.5], SHOW_TILT = 27.5, SHOW_FOV = 55;
 // the sky over the hedge. yaw is degrees to the right of north; shift moves the picture's frame up by that part of its height (a lens shift), so the
 // camera stays level, its upright lines stay upright, and the sky fills the upper part. The odd light hangs in the clear sky to the right of the Lookout,
 // and Crumbs stands on the plaza in front, side on, looking at it.
-export const END = { eye: [1.6, 1.3, -5.0], yaw: 22, shift: 0.2, odd: [95, 30, -125], crumbs: [3.0, -0.75], fov: 50 };
+export const END = { eye: [2.4, 1.35, -2.6], yaw: 18, shift: 0.27, odd: [90.7, 54, -82], crumbs: [2.8, -0.7], fov: 50, crumbsTurn: 70 };
 export const endCam = () => { const a = END.yaw * Math.PI / 180; return { eye: [...END.eye], at: [END.eye[0] + Math.sin(a) * 10, END.eye[1], END.eye[2] - Math.cos(a) * 10], fov: END.fov }; };
 // a spot d units ahead of the end camera and side units to its right
 export const endSpot = (d, side) => { const a = END.yaw * Math.PI / 180; return [END.eye[0] + Math.sin(a) * d + Math.cos(a) * side, END.eye[2] - Math.cos(a) * d + Math.sin(a) * side]; };

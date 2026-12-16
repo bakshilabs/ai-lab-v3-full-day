@@ -186,8 +186,10 @@ async function theEnd(quick = false) { setStep('end'); S.busy = true; busyFrom()
   // a lens shift lifts the frame so that the sky fills its upper part while upright lines stay upright. Crumbs trots out in front, side on.
   const turn = endCam(); s.camera = lensCam; if (!quick) { glide(turn, 3.2); tw(3.2, (k) => { lens.shift = END.shift * ease(k); }); await wait(3.4); } else { s.eye = turn.eye; s.at = turn.at; s.fov = turn.fov; lens.shift = END.shift; }
   ground.beyond.oddLight.position.set(...END.odd); ground.beyond.oddLight.scale.setScalar(4.2); ground.beyond.oddLight.visible = true; oddOn = true; try { snd.tip(); } catch (e) { /* no sound */ }
-  const odd = ground.beyond.oddLight.position; { const [cx, cz] = endSpot(...END.crumbs); crumbs.at(cx, 0, cz); crumbs.face(Math.atan2(odd.x - cx, odd.z - cz)); }
-  for (const n of ['pia', 'tariq', 'wren', 'bo', 'marlo', 'ines']) people[n].look([odd.x, odd.y, odd.z]);
+  const odd = ground.beyond.oddLight.position; { const [cx, cz] = endSpot(...END.crumbs); crumbs.at(cx, 0, cz); crumbs.face(Math.PI - (END.yaw + END.crumbsTurn) * Math.PI / 180); }
+  // the friends turn towards the light, so that the camera sees them from behind and side on, all looking the same way
+  for (const n of ['pia', 'tariq', 'wren', 'bo', 'marlo']) { const p = people[n], q = p.root.position; p.face(Math.atan2(odd.x - q.x, odd.z - q.z)); p.look([odd.x, odd.y, odd.z]); }
+  people.ines.look([odd.x, odd.y, odd.z]);
   sayNow(W.endSay); jingle();
   try { if (FRAMED) window.parent.postMessage({ festivalFrenzy: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
   S.busy = false; readyAgain(); const b = btn(NEXT || W.toMap, 'sun', () => { C.moveOn++; save({ done: true }); markStep('finale');
