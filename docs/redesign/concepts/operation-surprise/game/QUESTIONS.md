@@ -56,9 +56,36 @@ window, which looks from the main camera's side. The porch was left as it is.
 
 ## Items left for the owner (Part 5) or for a machine with a graphics card
 
-These were left exactly as they are, as the brief said: item 2a (the final challenge's camera turning to the Sun Room), item 2d (the close picture
-of "SURPRISE!"), item 4c (the map's light through the day) and any shortening of the ride (question 6). Item 2c depends on item 2a for what the
-main picture shows; only Florence's sentence for each job was added (the writer's words).
+On 16 December 2026 the owner said yes to the plan's first three questions in Part 5 (the close picture of "SURPRISE!", the final challenge's
+camera turning to hold the Sun Room, and the map's light through the day). What came of each:
+
+**Item 4c (the map's light through the day) is done.** The map's light now follows the hall clock, with the house's own looks for each hour:
+morning at `?map=0`, early afternoon at `?map=3`, golden hour at `?map=4` (after Secret Spill!), blue dusk at `?map=5` (after Surprise Countdown)
+and night at `?map=6` (after the party). Pictures: `pictures/r1-after/map-light/map-0.jpg` to `map-6.jpg` and `sheet.jpg`. None is black and the
+tags and list stay readable. The plan also says "night with the Sun Room lit in the child's colour". The house has no light in the child's
+colour; at night the Sun Room shows its orange lanterns, and its bunting and balloons in the child's colour. A light in the child's colour
+was not added, because its colour and strength would be a design decision.
+
+**Item 2a (the final challenge's camera) could not be built as written.** The plan's starting value is the map camera's direction turned to
+look from the north-west. The Sun Room is a one-storey room at the back (south) of the house, and from the north-west, at any height tried, the
+house's upper floor stands between the camera and the Sun Room's floor: the floor's corners fall inside the picture, but the floor itself is
+hidden (probe pictures `pictures/r1-work/cam5/a-nw32.jpg`, `b-nw32-west.jpg`, `c-nw38-west.jpg`, `d-nw28low-west.jpg`, `e1.jpg` to `e3.jpg`).
+From the west (`e2.jpg`) the Sun Room's glass shows at the left but its floor is still behind the house, and the tower's lantern is above the
+picture. From the south-west and south (`f1-sw.jpg`, `f2-s.jpg`) the Sun Room is in front, but the house's back walls, the lifted roof and the
+upper floor then cover the hall, the front door and the clock, and the "whole" opening only takes away the front walls. Meeting the pass
+conditions would need a new choice of side and a new opening of the house (which walls and floors are taken away), and then a new place for
+the close-up window, Juno's list and the rings. Those are design decisions, so the level's camera was left as it was. The coordinates of each
+probe (pixels of the Sun Room's floor, the front door, the hub, the clock and the lantern) were printed by the probe and are given in the
+builder's report.
+
+**Item 2d (the close picture of "SURPRISE!") could not be built as written.** The pass condition asks for Dad's face and four other faces, each
+at least 90 pixels tall, from a child's eye height inside the Sun Room. In all three endings Dad walks only from the front door into the hall
+(plan point 27, 11.6), about sixteen units from the Sun Room, so from inside the Sun Room his face would be a few pixels tall. Bringing him to
+the bookcase or into the Sun Room for the ending is a change to what happens in the scene, which is a design decision, so nothing was changed.
+Item 2c (the Sun Room filling in the main picture) also waits for item 2a; only Florence's sentence for each job was added (the writer's words).
+
+**The ride.** The owner's answer covers questions 1 to 3 of Part 5. Shortening the ride is question 6, which also depends on check 2 (the van
+on a machine with a graphics card), so the ride was left as it is.
 
 The checks that need a graphics card could not be made here, because this machine draws with SwiftShader: check 1 and check 2 of the plan, items
 1b and 1c (which apply only if check 1 fails), 2b, 3b, 5a and 5b, and the pass condition of item 9f (Sensor Vision is now off at the end; the

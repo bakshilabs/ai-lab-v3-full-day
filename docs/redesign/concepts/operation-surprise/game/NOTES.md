@@ -55,3 +55,33 @@ The main session played the joined game one level at a time on the MacBook. The 
 - Nothing was played at 1366 by 768, nothing was heard, and smooth movement cannot be judged at one or two pictures a second.
 - Cake Smuggler is still played by its tubes route, because its garden route stops at the pond (the level's own NOTES.md).
 - The open questions of the joined game are in QUESTIONS.md and the missing words in NEW-WORDS.md, both under "The joined game"; nothing was added to either.
+
+## Round 1 carried out (proud test, 16 December 2026, cloud copy)
+
+The builder carried out `PROUD-PLAN.md` in order, the must items first. Pictures are in `pictures/r1-after/` (after), `pictures/r1-before/`
+(before) and `pictures/r1-work/` (probes). Points that could not be built as written are explained in `QUESTIONS.md`; words still needed are in
+`NEW-WORDS.md`. On 16 December 2026 the owner said yes to the plan's first three questions in Part 5 (the close picture of "SURPRISE!", the final
+challenge's camera turning to the Sun Room, and the map's light through the day).
+
+Done:
+- 1d, in part: the clue cards are 150 pixels wide in rows across the top. With seven or more cards the second row reaches Dad's face (`QUESTIONS.md`).
+- 1e: Juno's clipboard is below her chin. 1f: the hat's words are hidden at the party.
+- 2c, Florence's part only: Florence says the writer's sentence as each job is done. The change in the main picture waits for item 2a.
+- 2e and 2g: the rings stay on the screen and clear of the clock and the switch; the band choices and the hide button stand in a column at the right (`r1-after/5-told-1.jpg`, whole play `057` to `059`).
+- 2f: the close-up window shows Juno while the child sets the house. 2h: the list, the timetable and Florence's sentence come from one result (whole play `061`, `062`).
+- 3a, in part: Sensor Vision is off at the result and the end, and the Sun Room camera shows both faces (`r1-after/1-result-2.jpg`, `1-end-2.jpg`); the cabinet is not whole on the result.
+- 3c, without Granny Wren: the close-up window shows the Sun Room at Guest Pass Dash's end (whole play `033`).
+- 4a, in part (the house is about 580 pixels wide); 4b (smaller tags); 4c (the map's light follows the clock: `r1-after/map-light/sheet.jpg`); 4e (the list has words).
+- 5c, 5d, 5e, 6 (the garden way is played: whole play `022` to `024`), 7a (the hat shows its clues at each level's start), 7b (the writer's sentence about the bell, `r1-after/3-result-bell.jpg`).
+- 9a, 9b, 9c (the scroll moved 82 pixels, not 60, so that the clock is whole: `r1-after/4-dial-2.jpg`), 9d (`r1-after/4-told-1.jpg`), 9f without the pixel check.
+- 11a, 11b and 12 (`r1-after/3-end.jpg`), and the writer's words P1 (on the map's list only) and P2 to P8.
+
+Not changed, with the reason in `QUESTIONS.md`: 11c (already right), 11d (the edge is dark on a dark sky), 9e (the round shapes are not heads),
+1a, 2a, 2d, 2i, 2j, 4d, 8 and 10. Left for a machine with a graphics card: checks 1 and 2, 1b, 1c, 2b, 3b, 5a, 5b. The ride is left as it is
+(question 6 of Part 5 is not answered and depends on check 2).
+
+The whole play at 1280 by 720 passed with no problems. It was run in two parts because a command here may run for at most two hours:
+`pictures/run-20261216-211049-straight-0-6/` played levels 0 to 5 and level 6 as far as the clue shelf, and
+`pictures/run-20261216-230745-straight-6-6/` played level 6 to the world map. The contact sheet of both is `pictures/r1-whole-play-sheet.jpg`
+(A is the first part, B the second). Cake Smuggler's Sun Room camera and the map's light were changed after the first part had passed those
+places; the single pictures named above show them.
