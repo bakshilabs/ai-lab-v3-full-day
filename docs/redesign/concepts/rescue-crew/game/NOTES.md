@@ -42,3 +42,38 @@ On this slow machine several fixed waits ended before the picture had finished m
 2. Search Drone: while Scout is low over a mark, Florence's band is empty (for example `L2/13-low-4`), although the rules ask for the band or a bubble always to hold the sentence of the moment. The script only logs this. A sentence would have to come from the writer.
 3. The valley map's check of "the next press" sometimes reads no turning outline just after the map settles (for example after Resource Board and after Crisis Command in `c7`); before each signboard press it always read exactly one. This is most likely the moment before the pressable module's next update (every 260 milliseconds) on a slow machine.
 4. Nothing was checked at 1366 by 768, and the whole play has not been run again on the MacBook since these repairs.
+
+## Round 1 carried out (the builder of PROUD-PLAN.md, 16 December 2026)
+
+Every "must" item was worked on; of the "should" items, 9, 12 and 29 were done and 5, 16, 17, 22, 25 and 26 were not reached. Where an item could not be built exactly as written, the reason is in `QUESTIONS.md` under "Proud test, round 1". Pictures are in `game/pictures/` (folders `w-round1` and `w-round1b` are the whole play; the others are single pictures).
+
+1. Tally's face is a gauge with no figures (`valley/machines.js`). Done. `w-round1/L0/12-tally-1.jpg`, `w-round1/L4/03-bridge.jpg`.
+2. Florence's band never grows: the mark step shows the sentence about the dashed rings alone, or the result alone, in levels 1 to 5; Resource Board's "Compare two plans" moved onto the picture. Done. `w-round1/L1/22-mark.jpg`, `w-round1/L3/13-mark1.jpg`, `w-round1/L4/14-bridge-mark.jpg`, `w-round1b/L5/55-marks.jpg`.
+3. Telling words lose their boxes (The Big Snow's "You saw", Crisis Command's count cards, Resource Board's facts). Done. `w-round1/L0/27-result-2.jpg`, `w-round1b/L5/54-result.jpg`.
+4. The telescope looks along Bridge Road at a drift. Done, but it may not read as a blocked road (QUESTIONS 2). `w-round1/L0/22-photo-bridge.jpg`.
+5. The plough in the ride (should). Not done.
+6. The table fills the picture (camera raised and nearer). Done; the mark and facts now lie over part of Bo's face (QUESTIONS 3). `w-round1/L3/09-ready.jpg`.
+7. The five pieces can be told apart: larger marks inside the tiles and the writer's five names under them. Done, with 74-pixel tiles, not 88 (QUESTIONS 1). `w-round1/L3/09-ready.jpg`.
+8. Nothing lies on anything in the result: the mark and facts stand above the cards; the level's overlap check now includes them. Done. `w-round1/L3/13-mark1.jpg`, `w-round1/L3/21-mark1b.jpg`.
+9. "Still waiting" shows only when somebody waits (should). Done.
+10. Crisis Command's night: rings on stalks, windows lit one by one, camera nearer. Done in part: the places fill about 290 to 870 pixels, not 80 to 1200 (QUESTIONS 4). `w-round1b/L5/54-result.jpg`, `w-round1b/L5/55-marks.jpg`.
+11. The tower's clock above "Let a quarter of an hour pass". Done: the clock's white frame stood in front of its face in the valley file and hid it; the frame was moved behind the face. The figures are about 23 pixels high at 1280 by 720. `pictures/p11-c/`, `w-round1b/L5/05-station.jpg`, `w-round1b/L5/16-quarter.jpg`. Not pictured at 1366 by 768.
+12. The flag on a room with a slip is a pale blue dotted flag 60 pixels high (should). Done. `w-round1b/L5/05-station.jpg`.
+13. Florence's marking in the closing's questions is dark ink with a teal line under it. Done. `w-round1b/014-L6-q2-answered.jpg`, `w-round1b/016-L6-q3-answered.jpg`. `quiz-check.mjs` was not run (it is not written; see the earlier notes).
+14. The last pictures are close to faces. Done in part (QUESTIONS 6): the job signs stand at the foot of the far picture; Ife's face is about 160 pixels while she speaks of the rocket stand; the good night shows four whole faces of 120 pixels or more. In the whole play, the lanterns raised in the cheer still stand in front of the near camera during Ife's words. `w-round1b/019-L6-end-hold-9.jpg`, `w-round1b/020-L6-end.jpg`.
+15. Captain Ife faces the child in the arrival (face about 150 pixels), nobody near the camera shows a square back, and Maple lies by the fire with her head turned to the camera. Done. `w-round1b/006-L6-arrive.jpg`, `w-round1b/007-L6-book.jpg`.
+16. The beacon's beam (should). Not done.
+17. The need cards' pictures in question 2 (should). Not done.
+18. The valley map: camera 1.5 times nearer, names 6 pixels above each turning outline; no name touches a name, a board or a button in the seven map pictures at either size or at night. Done (QUESTIONS 7). `pictures/p18-c/`, `pictures/p18-d/` (1366 by 768), `w-round1b/022-game-map-at-night.jpg`.
+19. `game/play.mjs` now holds each glide at its mark for the picture. Added; it was used only for Crisis Command's glide in this play (`w-round1b/003-game-glide-5.jpg`), because the first part of the play had started before the change.
+20. Triage Desk's result in one column (round pictures 118 pixels, starting under the discovery slip). Done. `pictures/p20-b/`; the whole play's `w-round1/L1/22-mark.jpg` shows the 124-pixel version, whose round pictures lay under the discovery slip in `result-2` and were then made smaller.
+21. The barn's round picture shows Farmer Wyn before the barn. Done. `w-round1/L1/22-mark.jpg`, `w-round1/L1/29-result-2.jpg`.
+22. The morning through the glass (should). Not done.
+23. Search Drone's labels: 16 pixels, weight 700, kept 12 pixels inside the picture and clear of the map button and Juno. Done. `w-round1/L2/07-fly.jpg`, `w-round1/L2/16-over-3.jpg`. Not pictured at 1366 by 768.
+24. Florence's band while Scout is low holds the writer's sentence. Done. `w-round1/L2/13-low-4.jpg`.
+25, 26. The heat picture and Scout's colour (should). Not done.
+27. The Override Room's wall clock is moved left and shows the whole time. Done. `w-round1/L4/03-bridge.jpg`.
+28. The source card stays 12 pixels above "Look first" and the mark sentence stands 12 pixels above it. Done, but in the third decision the mark sentence lies over the fact card and the stamp (QUESTIONS 5); the level's overlap check reports this in `brook-mark`.
+29. Ife's face is whole: the slip and the links stand 70 pixels further left (should). Done. `w-round1/L4/03-bridge.jpg`.
+
+The whole play at 1280 by 720 ran in two parts, because the first run was stopped at the two-hour limit in Crisis Command: `--run w-round1` (levels 0 to 4 and the start of 5) and `--from 5 --run w-round1b` (levels 5 and 6, the world map and the map at night). The second part ended with "no problems", no page errors and no errors inside the frames. The first part reported two problems: the discovery slip covering the top of the round pictures in Triage Desk's `result-2` (repaired afterwards, see item 20) and the overlap in Override Room's `brook-mark` (item 28). The contact sheet of both parts is `pictures/w-round1b/contact-round1.jpg`.
