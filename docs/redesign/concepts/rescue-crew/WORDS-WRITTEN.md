@@ -327,3 +327,17 @@ You looked under three of Tally’s plans and gave each one the answer it needed
 ### Not written
 - Plan item 18 to 29 and the other items need no new words; they use sentences that already exist.
 - Question 2 for the owner (the cross beside "Your answer fitted the evidence"): the plan recommends a mark sentence about the valley, "The medicine box arrived in time", but says it is "for the writer to word" and Part 4 does not list it. I did not write it, because I do not know which results the level shows (arrived in time, late, the longer way round) and it needs one sentence for each. If the owner agrees, send the list of results and I will write one sentence for each.
+
+## Proud test, round 2
+
+Written on 16 December 2026 by the Sonnet 5.5 writer for Round 2, part 5 of `game/PROUD-PLAN.md`, items 1 and 2. Item 3 (the Override Room's summary line and `game/NEW-WORDS.md`) was written in round 1 or is not repeated here. Both lines are Florence's, go in her band, and say nothing about how well the child did.
+
+### Round 2, part 5, item 1
+Resource Board, in Florence's band beside "Pause", from the moment the pieces start to drive out until the hour is over.
+
+Watch the pieces drive out across the Snow Table while the hour goes by.
+
+### Round 2, part 5, item 2
+Crisis Command, in Florence's band while the windows come on at the end.
+
+Now you can see the valley from the tower, and a window comes on for each of the twelve decisions.
