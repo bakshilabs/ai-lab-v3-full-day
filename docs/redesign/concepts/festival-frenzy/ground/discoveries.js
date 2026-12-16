@@ -27,7 +27,7 @@ export const DISCOVERIES = {
     { id: 'fake.notice', level: 5, points: 10, kind: 'improve', why: 'You posted a notice with proof from two sources that said the clip was not true.', clue: 'A notice works best with proof from more than one source.' },
   ],
   card: {
-    title: '',
+    title: 'Machines count how long you look',
     text: 'Real suggestion machines notice very small things. They can count how long you stop on a picture or a film, even if you never click it. A pause of a second or two is enough to tell them that something caught your eye. So what you look at teaches them, as well as what you choose.',
     // a hand above a small screen that shows a film, a tiny digital stopwatch reading two seconds, and one marble dropping into a jar (4 to 3)
     pic: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

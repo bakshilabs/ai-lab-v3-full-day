@@ -1,0 +1,214 @@
+// The finale, level 6 of Festival Frenzy (levels/6-finale/BRIEF.md), built on the shared festival ground (../../ground/), the level kit and the shared
+// debrief (../../../debrief/) and discovery (../../../discovery/) code. At 21:30 in the plaza in front of the Main Stage, among the people the child helped.
+// Marlo's button starts the show: twelve drones draw the child's emblem over the stage. Then the Mission Debrief on a cloth banner, Florence's questions
+// (only about levels that were played), the fact card if it has turned face up, three jobs, the question for the class, and the end, when the drones fly
+// home and an odd light blinks to the north. Everything is made from the child's own record (words.js); nothing can be failed and nothing blocks the way.
+// ?at=<name> opens one step (show, debrief, debrief-2, q1, q2, q3, card, card-closed, jobs, class, end); ?speed=N plays faster; ?next=<words> names the
+// last button inside the joined game. For ?at=card and ?at=card-closed the play script adds ?disc=all or ?disc=none (the discovery module's own checks).
+import { $, says, setTray, btn, setPlace, showTitle } from '../../../level-kit/shell.js';
+import { THREE, newScene, setScene, start, QS, cam, view, tw, wait, glide } from '../../../level-kit/stage.js';
+import { chime, jingle, beep } from '../../../level-kit/sound.js';
+import { hold } from '../../../instruct/instruct.js';
+import { glass, factCard } from '../../../discovery/discovery.js';
+import { use, board, question } from '../../../debrief/debrief.js';
+import { DISCOVERIES } from '../../ground/discoveries.js';
+import { readAll, readField, writeField, gameSteps, markStep } from '../../ground/record.js';
+import { makeAlive, aliveLabel } from '../../ground/alive.js';
+import { snd, ambience } from '../../ground/fest-sound.js';
+import { buildPlace, droneShow, camAt, spot, toEye, JOBS, BACK, AT as SPOTS, TILT } from './scene.js';
+import { W, facts, deeds, didCards, asked, leadFor, q1Yes, q2Yes, notices, chose, planCounts, READY, STEPS, ORDER } from './words.js';
+import { lineupPic, buzzPic, wheelPic, didPic, q1Evidence, q2Evidence, q3Evidence, windowPic, page2Html } from './pictures.js';
+
+const PART = 'finale', AT_ = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
+setPlace({ number: 7, town: 'Festival Frenzy', level: 'The finale', label: '' });
+$('label').hidden = true;
+
+// ---- the record: what was really played. A ?at= address with no record on the device uses the ready-made record, to draw the picture only --------------
+const REC0 = readAll(), STEPS0 = gameSteps(), EMPTY = !ORDER.some((id) => REC0[id] && typeof REC0[id] === 'object');
+const REC = AT_ && EMPTY ? READY : REC0, STEPS_ = AT_ && EMPTY ? STEPS : STEPS0;
+const F = facts(REC, STEPS_);
+const emblemOf = () => { const e = AT_ && EMPTY ? READY.emblem : readField('emblem', null); return typeof e === 'string' ? e : e && typeof e === 'object' && typeof e.name === 'string' ? e.name : 'kite'; };
+const EMB = emblemOf();
+const LOOK = { inesBench: F.has('routes') && F.routes.inesBench, wrenPot: F.has('routes') && F.routes.wrenMaking, boHelmet: F.has('bubble') && F.bubble.climbing, lunaFront: F.has('viral') && F.viral.lunaMain };
+
+// ---- the place --------------------------------------------------------------------------------------------------------------------------------
+const s = newScene(40, { haze: 0 });
+const P = buildPlace(s, { emblem: EMB, look: LOOK }), { ground, R, people, tip, crumbs } = P;
+const show = droneShow(ground, R, EMB);
+Object.assign(s, { still: true, minAspect: 1.7 }); { const c = camAt(); s.eye = c.eye; s.at = c.at; s.fov = c.fov; }
+const alive = makeAlive(s); alive.ground(ground); alive.add(tip, 'tip'); alive.add(crumbs, 'dog');
+for (const n of ['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines', 'luna', 'checker', 'designer']) alive.add(people[n], 'person'); for (const b of people.badgers) alive.add(b, 'performer', { sound: 'music' });
+ambience.set({ people: 200, evening: 1, stage: 'brass' });
+
+// ---- the overlay over the picture ---------------------------------------------------------------------------------------------------------------
+const ov = document.createElement('div'); ov.id = 'ov'; view.append(ov);
+const el = (tag, cls, html = '', parent = ov) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; if (parent) parent.append(e); return e; };
+const still = (b) => { b.dataset.pressOwn = ''; b.dataset.press = 'quiet'; b.dataset.pressShine = 'no'; b.dataset.pressRing = 'no'; b.classList.remove('next'); return b; };
+let nextEl = null;
+function setNext(b) { if (nextEl === b) return; if (nextEl) still(nextEl); nextEl = b || null; if (b) { delete b.dataset.pressOwn; delete b.dataset.press; delete b.dataset.pressShine; delete b.dataset.pressRing; b.classList.add('next'); } }
+const sp = () => { const e = document.createElement('span'); e.className = 'act-sp'; return e; };
+const sayLog = []; const sayNow = (p) => { const list = [].concat(p).filter(Boolean); sayLog.push(list.join(' ')); says(list); };
+
+// ---- screen helpers -----------------------------------------------------------------------------------------------------------------------------
+const V = new THREE.Vector3(), BX = new THREE.Box3();
+const scr = (p) => { V.copy(p).project(cam); return [(V.x + 1) / 2 * view.clientWidth, (1 - V.y) / 2 * view.clientHeight]; };
+const worldOf = (o) => { o.updateMatrixWorld(true); return o.getWorldPosition(new THREE.Vector3()); };
+const faceOf = (p) => { const v = worldOf(p.head); const [x, y] = scr(new THREE.Vector3(v.x, v.y + 0.25 * (p.k || 1), v.z)), [, y2] = scr(new THREE.Vector3(v.x, v.y + 0.55 * (p.k || 1), v.z)), r = Math.max(16, Math.abs(y - y2) * 1.25); return { x: x - r, y: y - r, w: r * 2, h: r * 2 }; };
+const tall = (p) => { BX.setFromObject(p.root); let y0 = 1e9, y1 = -1e9; for (const y of [BX.min.y, BX.max.y]) { const c = BX.getCenter(new THREE.Vector3()); const [, yy] = scr(new THREE.Vector3(c.x, y, c.z)); y0 = Math.min(y0, yy); y1 = Math.max(y1, yy); } return Math.round(y1 - y0); };
+const rectIn = (e) => { if (!e || e.hidden || e.closest('[hidden]')) return null; const r = e.getBoundingClientRect(), v = view.getBoundingClientRect(); if (!r.width) return null; return { x: r.left - v.left, y: r.top - v.top, w: r.width, h: r.height }; };
+
+// ---- the state of the level ----------------------------------------------------------------------------------------------------------------------
+const C = { moveOn: 0, decisions: 0, pages: 0, longestWait: 0, firstAction: null };
+const S = { step: 'start', busy: false, page: 1, quiz: {}, asked: asked(F), card: null, t0: performance.now() };
+let waitFrom = null; const busyFrom = () => { if (waitFrom === null) waitFrom = performance.now(); };
+const readyAgain = () => { if (waitFrom !== null) { C.longestWait = Math.max(C.longestWait, Math.round((performance.now() - waitFrom) / 100) / 10); waitFrom = null; } };
+const setStep = (name) => { S.step = name; document.body.dataset.step = name; };
+const save = (extra = {}) => { const f = readField(PART, null), g = f && typeof f === 'object' && !Array.isArray(f) ? f : {}; const quiz = { ...(g.quiz || {}), ...S.quiz }; writeField(PART, { ...g, seen: true, quiz, ...extra }); };
+const tooEarly = () => { beep(560, 0.09); };
+
+// ---- step 1: Marlo's launch box, held out on a yellow plate ----------------------------------------------------------------------------------------------
+const launch = el('button', 'launch', `<svg viewBox="0 0 150 104" aria-hidden="true"><rect x="8" y="40" width="134" height="58" rx="8" fill="#b07a4a" stroke="#6e4c2c" stroke-width="3"/><rect x="8" y="40" width="134" height="12" rx="6" fill="#c9965a"/>
+  <rect x="34" y="18" width="82" height="34" rx="10" fill="var(--ui-sun, #ffd84a)" stroke="#1d2433" stroke-width="3"/><ellipse cx="75" cy="30" rx="30" ry="15" fill="#f0705a" stroke="#1d2433" stroke-width="3"/><ellipse cx="70" cy="25" rx="12" ry="5" fill="#ffb8a8"/>
+  <circle cx="24" cy="70" r="5" fill="#3fe0d0"/><circle cx="126" cy="70" r="5" fill="#c08af0"/></svg>`); launch.type = 'button'; launch.setAttribute('aria-label', 'Marlo’s button'); launch.hidden = true;
+launch.onclick = () => { if (S.step !== 'start' || S.busy) return tooEarly(); C.moveOn++; if (C.firstAction === null) C.firstAction = Math.round((performance.now() - S.t0) / 100) / 10; lightShow(); };
+const placeLaunch = () => { if (launch.hidden) return; const p = worldOf(people.marlo.RA.hand); const [x, y] = scr(new THREE.Vector3(p.x + 0.25, p.y + 0.12, p.z + 0.2)); launch.style.left = `${Math.round(x - 75)}px`; launch.style.top = `${Math.round(Math.min(y - 52, view.clientHeight - 112))}px`; };
+
+async function opening() { setStep('start'); sayNow(W.start); people.marlo.pose('hold'); for (const n of ['pia', 'tariq', 'wren', 'ines']) people[n].look([0, 3, -20]); people.bo.look([0, 4, -20]);
+  launch.hidden = false; placeLaunch(); setTray([]); setNext(launch); S.ready = Math.round((performance.now() - S.t0) / 100) / 10; }
+
+// ---- step 2: the light show ------------------------------------------------------------------------------------------------------------------------
+async function lightShow(quick = false) { setStep('show'); S.busy = true; busyFrom(); launch.hidden = true; setNext(null); setTray([]); people.marlo.pose('clipboard');
+  try { snd.whoosh(); } catch (e) { /* no sound */ } show.go(); sayNow(W.emblem);
+  const up = camAt(TILT + 10), base = camAt(); if (!quick) { glide(up, 2.4); await wait(6.2); }
+  else { await wait(0.2); }
+  if (quick) { show.hang(); } else { while (show.st.phase !== 'hang') await wait(0.1); }
+  readyAgain();   // the light show itself is the wait the brief counts (8 seconds); the cheer and the banner follow at once
+  // the crowd cheers, Bo points, and Crumbs barks once; the camera comes back down while they cheer
+  jingle(); for (const n of ['pia', 'tariq', 'wren', 'marlo']) people[n].cheer(2.0); people.bo.pose('point'); crumbs.spin(); try { snd.bark(); } catch (e) { /* no sound */ }
+  if (!quick) { glide(base, 1.4); await wait(1.4); } else { s.eye = base.eye; s.at = base.at; }
+  people.bo.pose('stand'); for (const n of ['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines']) people[n].look([0, 1.35, -6]); S.busy = false; await debrief(); }
+
+// ---- step 3: the Mission Debrief, a long cloth banner from the front of the stage roof -------------------------------------------------------------------
+use({ into: view, say: (ps) => sayNow(ps), tray: (els) => setTray(els), button: (label, kind, fn) => { const b = btn(label, kind === 'sun' ? 'sun' : '', fn); if (kind !== 'sun') still(b); return b; }, note: () => beep(560, 0.09), ding: chime });
+let B = null, banner = null, page2 = null;
+function columns() { const cols = [];
+  const happened = []; if (F.has('lineup')) happened.push({ id: 'lineup', pic: lineupPic(F.lineup.jars), text: W.tipLearned });
+  if (F.has('fake')) happened.push({ id: 'buzz', pic: buzzPic(F.fake.kept ? F.fake.kept.cards : [], EMB), text: W.clip }); cols.push({ heading: W.happened, cards: happened, key: 'happened' });
+  if (F.has('bubble')) cols.push({ heading: W.trade, note: W.tradeNote, cards: [{ id: 'wheel', pic: wheelPic(F.bubble.wheel, F.bubble.windows), text: chose(F.bubble.wheel) }], key: 'trade' });
+  const did = didCards(F); cols.push({ heading: W.did, key: 'did', cards: did.length ? did.map((d) => ({ id: d.id, pic: didPic(d.id, F, EMB), text: d.text })) : F.played.size ? [] : [{ empty: true, text: W.none }] });
+  return cols; }
+function frame(sheet) { banner = el('div', 'ff-banner', '', null); const rod = el('div', 'rod', '', banner), cloth = el('div', 'cloth', '', banner); const plaque = el('span', 'plaque', W.title, rod); plaque.dataset.toy = ''; aliveLabel(plaque); cloth.append(sheet);
+  // the second page, the longer notes: one line for each level played, Bo's bubble as the child left it, and Florence's two plans if they were asked for
+  const d = deeds(F), lines = ORDER.filter((id) => d[id]).map((id) => d[id]); const plans = F.has('viral') && F.viral.asked && F.viral.last ? { ...planCounts(), yours: F.viral.last, order: Array.isArray(REC.viral && REC.viral.order) ? REC.viral.order : undefined } : null;
+  page2 = el('div', 'page2', `<div class="p2-cols">${page2Html(F, lines.length || F.played.size ? lines : [W.none], plans)}</div>`, cloth); page2.hidden = true; S.plans = !!plans;
+  for (const t of page2.querySelectorAll('li, p, b, span, h2')) { t.dataset.toy = ''; } return banner; }
+async function debrief(at2 = false) { setStep('debrief'); S.busy = true; busyFrom(); setTray([]);
+  B = board({ title: W.title, cls: 'ff-board', frame, columns: columns() }); try { snd.flutter(); } catch (e) { /* no sound */ }
+  for (const t of page2.querySelectorAll('[data-toy]')) aliveLabel(t);
+  banner.classList.add('unroll'); await wait(1.1); S.busy = false; readyAgain(); sayNow(W.debrief); debriefTray(); if (at2) turnPage(); }
+let bTurn = null, bGo = null;
+function debriefTray() { const two = S.page === 2; bTurn = still(btn(two ? W.back : W.turn, 'sun turn', () => turnPage())); bGo = btn(W.goOn, 'sun', () => { if (S.busy) return tooEarly(); C.moveOn++; toQuestions(); });
+  setTray([bTurn, sp(), bGo]); setNext(bGo); }
+function turnPage() { if (S.busy || !banner) return; S.page = S.page === 1 ? 2 : 1; setStep(S.page === 2 ? 'debrief-2' : 'debrief'); banner.classList.remove('flip'); void banner.offsetWidth; banner.classList.add('flip');
+  try { snd.flutter(); } catch (e) { /* no sound */ } setTimeout(() => { B.sheet.style.display = S.page === 2 ? 'none' : ''; page2.hidden = S.page !== 2; }, 220);
+  sayNow(S.page === 2 && S.plans ? W.plansSay : W.debrief); debriefTray(); }
+
+// ---- step 4: Florence's questions, only about the levels that were played ---------------------------------------------------------------------------------
+async function toQuestions() { setStep('questions'); setNext(null); if (banner) banner.classList.add('rolled'); for (const b of view.querySelectorAll('.dq-big')) b.remove();
+  const list = S.asked; let n = 0;
+  for (const q of list) { n++; const a = await ask(q, n, list.length); if (a === 'skipped') { S.quiz[q] = S.quiz[q] ?? 'skipped'; for (const r of list.slice(n)) S.quiz[r] = 'skipped'; save(); break; } }
+  save(); await cardStep(); }
+function ask(q, number, of) { setStep(`q${number}`); const lead = number === 1 ? leadFor(of) : undefined; let first = null;
+  const record = (i) => { if (first === null) { first = i; S.quiz[q] = i; C.decisions++; save(); } };
+  const common = { number, of, lead, cls: 'ff-q', words: { hint: 'Give me a hint' } };
+  let o;
+  if (q === 'wren') { const ev = q1Evidence(); o = { ...common, kind: 'words', ask: W.q1, evidence: ev, answers: W.q1a.map((t) => ({ text: t })), right: 2, yes: () => q1Yes(F), clue: W.q1clue, hint: (i) => (i === 0 ? W.q1h[0] : W.q1h[1]) }; }
+  if (q === 'ines') { const ev = q2Evidence(F); o = { ...common, kind: 'pictures', ask: W.q2, evidence: ev, answers: [['sport', 'climbingWall'], ['music', 'littleStage'], ['making', 'potteryWheel']].map(([k, p], i) => ({ pic: windowPic(k, p), text: W.q2a[i] })), right: 1, yes: () => q2Yes(F), clue: W.q2clue, hint: (i) => (i === 0 ? W.q2h[0] : W.q2h[1]),
+    reward: () => { try { snd.pop(); } catch (e) { /* no sound */ } } }; }
+  if (q === 'notices') { const N = notices(F); const ev = q3Evidence(N); o = { ...common, kind: 'words', ask: N.ask, evidence: ev, answers: W.q3a.map((t) => ({ text: t })), right: 0, yes: () => N.yes, clue: W.q3clue, hint: (i) => (i === 1 ? W.q3h[0] : W.q3h[1]) }; }
+  const pr = question(o);
+  // the first answer clicked is kept in the record (never as a score); "Skip the questions" resolves with 'skipped'
+  const sheet = [...view.querySelectorAll('.dq-q')].pop(); if (sheet) sheet.addEventListener('click', (e) => { const b = e.target.closest('.dq-ans'); if (!b || b.disabled) return; const i = [...sheet.querySelectorAll('.dq-ans')].indexOf(b); if (i >= 0) record(i); }, true);
+  return pr.then((a) => { if (a === 'skipped') { if (first === null) S.quiz[q] = 'skipped'; } else if (first === null) record(a); return a; }); }
+
+// ---- step 5: the fact card, if it has turned face up; Florence's one sentence once, if it is still face down -----------------------------------------------
+async function cardStep() { setStep('card'); setTray([]); says([]); let r = 'none';
+  try { r = await factCard(DISCOVERIES, { finished: true, button: (label, onClick) => { const b = btn(label, 'sun', () => { C.moveOn++; onClick(); }); return b; } }); } catch (e) { r = 'none'; }
+  S.card = r; if (r === 'closed') { setStep('card-closed'); await hold([W.faceDown], { say: sayNow, tray: setTray, button: (l, c, f) => btn(l, c, () => { C.pages++; f(); }) }); }
+  await jobs(); }
+
+// ---- step 6: three jobs in a pool of stage light at the left -------------------------------------------------------------------------------------------------
+const boards = W.jobs.map(([name, rest]) => { const b = el('div', 'nameboard', `<b>${name}:</b> ${rest}`); b.hidden = true; aliveLabel(b); return b; });
+const JOB_PEOPLE = () => [people.marlo, people.checker, people.designer];
+const placeBoards = () => { if (boards[0].hidden) return; JOB_PEOPLE().forEach((p, i) => { const v = worldOf(p.root); const [x, y] = scr(new THREE.Vector3(v.x, 1.15 * (p.k || 1), v.z)); boards[i].style.left = `${Math.round(x - 104)}px`; boards[i].style.top = `${Math.round(Math.min(y, view.clientHeight - boards[i].offsetHeight - 8))}px`; }); };
+async function jobs(quick = false) { setStep('jobs'); S.busy = true; busyFrom(); setTray([]); sayNow(W.jobsSay); P.setPool(0); tw(1.2, (u) => P.setPool(u));
+  // Pia and Tariq step back to make room; the fact-checker and the app designer step forward beside Marlo
+  for (const [n, sp2] of Object.entries(BACK)) { const [x, z] = spot(...sp2); people[n].walk([[people[n].root.position.x, people[n].root.position.z], [x, z]], 1.6); }
+  const to = (p, sp2) => { const [x, z] = spot(...sp2); return [x, z]; };
+  people.checker.root.visible = true; people.designer.root.visible = true;
+  for (const [p, key] of [[people.marlo, 'marlo'], [people.checker, 'checker'], [people.designer, 'designer']]) { const [x, z] = to(p, JOBS[key]); if (quick) { p.at(x, 0, z); } else p.walk([[p.root.position.x, p.root.position.z], [x, z]], 1.5); }
+  await wait(quick ? 0.1 : 2.4); for (const [p, key] of [[people.marlo, 'marlo'], [people.checker, 'checker'], [people.designer, 'designer']]) { const [x, z] = to(p, JOBS[key]); p.stop(); p.at(x, 0, z); p.face(toEye(x, z) + 0.15); p.look([0, 1.3, -6]); p.feel('smile'); }
+  for (const n of Object.keys(BACK)) { const [x, z] = spot(...BACK[n]); people[n].stop(); people[n].at(x, 0, z); people[n].face(toEye(x, z)); }
+  for (const b of boards) b.hidden = false; placeBoards(); try { snd.stamp(); } catch (e) { /* no sound */ }
+  S.busy = false; readyAgain(); const b = btn(W.goOn, 'sun', () => { if (S.busy) return tooEarly(); C.moveOn++; classStep(); }); setTray([sp(), b]); setNext(b); }
+
+// ---- step 7: the question for the class, on three cloth signs held up by Tip, Luna Loop and Pia -------------------------------------------------------------
+const signs = W.signs.map((t) => { const e = el('div', 'clothsign', `<span>${t}</span>`); e.hidden = true; aliveLabel(e); return e; });
+const HOLDERS = () => [tip, people.luna, people.pia];
+const placeSigns = () => { if (signs[0].hidden) return; HOLDERS().forEach((p, i) => { const v = worldOf(p.head); const [x, y] = scr(new THREE.Vector3(v.x, v.y + (p === tip ? 1.0 : 1.35 * (p.k || 1)), v.z)); signs[i].style.left = `${Math.round(x - signs[i].offsetWidth / 2)}px`; signs[i].style.top = `${Math.round(Math.max(44, y - signs[i].offsetHeight - 36))}px`; }); };
+async function classStep() { setStep('class'); for (const b of boards) b.hidden = true; P.setPool(0);
+  // the jobs' people step back, and Pia comes back to her place
+  people.checker.root.visible = false; people.designer.root.visible = false; { const [x, z] = spot(...SPOTS.marlo); people.marlo.at(x, 0, z); people.marlo.face(toEye(x, z) - 0.35); }
+  for (const n of ['pia', 'tariq']) { const [x, z] = spot(...SPOTS[n]); people[n].at(x, 0, z); people[n].face(toEye(x, z) - 0.2); }
+  people.luna.at(-2.3, 1.3, P.stageZ + 2.3); people.luna.face(0.1); people.pia.pose('up'); people.luna.pose('up'); tip.spin && tip.spin(); for (const e of signs) e.hidden = false; placeSigns(); try { snd.flutter(); } catch (e) { /* no sound */ }
+  sayNow(W.classSay); const b = btn(W.goOn, 'sun', () => { if (S.busy) return tooEarly(); C.moveOn++; theEnd(); }); setTray([sp(), b]); setNext(b); }
+
+// ---- step 8: the end. The emblem breaks into twelve lights that fly home to the Sky Tower; one odd light blinks to the north ------------------------------------
+let oddOn = false; const ODD = [new THREE.MeshBasicMaterial({ color: new THREE.Color('#8affb8').multiplyScalar(1.8) }), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff8ad8').multiplyScalar(1.8) })];
+async function theEnd(quick = false) { setStep('end'); S.busy = true; busyFrom(); setTray([]); for (const e of signs) e.hidden = true; people.pia.pose('stand'); people.luna.pose('up');
+  if (banner) banner.classList.add('gone'); save(); show.away(); try { snd.whoosh(); } catch (e) { /* no sound */ }
+  // the camera turns 20 degrees to follow the lights towards the Sky Tower in the north-west (QUESTIONS.md: the brief says "to the right")
+  const turn = camAt(TILT, 20); if (!quick) { glide(turn, 3.2); await wait(3.4); } else { s.eye = turn.eye; s.at = turn.at; }
+  ground.beyond.oddLight.position.set(10, 95, -130); ground.beyond.oddLight.scale.setScalar(9); ground.beyond.oddLight.visible = true; oddOn = true; try { snd.tip(); } catch (e) { /* no sound */ }
+  const odd = ground.beyond.oddLight.position; crumbs.face(Math.atan2(odd.x - crumbs.root.position.x, odd.z - crumbs.root.position.z));
+  for (const n of ['pia', 'tariq', 'wren', 'bo', 'marlo', 'ines']) people[n].look([odd.x, odd.y, odd.z]);
+  sayNow(W.endSay); jingle();
+  try { if (FRAMED) window.parent.postMessage({ festivalFrenzy: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
+  S.busy = false; readyAgain(); const b = btn(NEXT || W.toMap, 'sun', () => { C.moveOn++; save({ done: true }); markStep('finale');
+    try { if (FRAMED && NEXT) window.parent.postMessage({ festivalFrenzy: 'next', part: PART }, '*'); else location.href = new URL('../../../world/index.html?from=fest', location.href).href; } catch (e) { location.href = '../../../world/index.html?from=fest'; } });
+  setTray([sp(), b]); setNext(b); }
+
+// ---- the loop ----------------------------------------------------------------------------------------------------------------------------------
+s.tick = (t, dt) => { ground.tick(t, dt); for (const m of P.moving) m.tick && m.tick(t, dt); alive.tick(t, dt); show.tick(dt);
+  if (oddOn) { ground.beyond.oddLight.material = ODD[Math.floor(t * 1.4) % 2]; crumbs.head.rotation.z += 0.35; }
+  placeLaunch(); placeBoards(); placeSigns(); };
+
+// ---- what a play script reads (window.fest) ------------------------------------------------------------------------------------------------------
+const rectOf = (e) => { if (!e || e.hidden || e.closest('[hidden]') || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
+const trayBtn = (words) => [...document.querySelectorAll('#tray button')].find((b) => b.textContent.trim() === words) || null;
+window.fest = { counts: C, get step() { return S.step; }, get busy() { return S.busy; }, get page() { return S.page; }, record: () => readField(PART, null), words: () => $('say').textContent, sayLog: () => sayLog.slice(),
+  facts: () => ({ played: [...F.played], asked: S.asked.slice(), did: didCards(F), deeds: deeds(F), look: LOOK, quiz: { ...S.quiz }, card: S.card, plans: !!S.plans, emblem: EMB, ready: S.ready }),
+  targets: () => ({ launch: rectOf(launch), turn: rectOf(trayBtn(W.turn)), back: rectOf(trayBtn(W.back)), goOn: rectOf(trayBtn(W.goOn)), cards: [...view.querySelectorAll('.dq-card:not(.is-empty)')].map(rectOf), big: rectOf(view.querySelector('.dq-big')),
+    answers: [...view.querySelectorAll('.dq-q .dq-ans')].map((b) => (b.disabled || b.classList.contains('is-fold') ? null : rectOf(b))), hint: rectOf([...document.querySelectorAll('#tray button')].find((b) => /hint/i.test(b.textContent))),
+    skip: rectOf(trayBtn('Skip the questions')), nextQ: rectOf(trayBtn('Next question')), keep: rectOf([...document.querySelectorAll('button')].find((b) => /Keep the card/.test(b.textContent))), hold: rectOf(document.querySelector('#tray [data-instruct="hold"]')),
+    last: rectOf(trayBtn(NEXT || W.toMap)), pick: rectOf(document.querySelector('.next')), outlined: [...document.querySelectorAll('.next')].filter((e) => rectOf(e)).length }),
+  protect: () => ({ faces: Object.fromEntries(['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines'].map((n) => [n, faceOf(people[n])])), tall: Object.fromEntries(['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines'].map((n) => [n, tall(people[n])]).concat([['tip', tall(tip)]])),
+    banner: banner && !banner.classList.contains('rolled') && !banner.classList.contains('gone') ? rectIn(banner.querySelector('.cloth')) : null, boards: boards.map(rectIn), signs: signs.map(rectIn) }),
+  cam: () => ({ p: cam.position.toArray(), fov: cam.fov, aspect: cam.aspect }) };
+
+// ---- starting the level, or one step of it (?at=) -----------------------------------------------------------------------------------------------
+setScene(s); start(); glass(DISCOVERIES, { slip: 'top' }); showTitle();
+async function begin() { await wait(0.3);
+  switch (AT_) {
+    case 'show': launch.hidden = true; lightShow(); return;
+    case 'debrief': case 'debrief-2': await lightShow(true); if (AT_ === 'debrief-2') turnPage(); return;
+    case 'q1': case 'q2': case 'q3': { show.go(); show.hang(); S.quizOnly = true; const k = { q1: 'wren', q2: 'ines', q3: 'notices' }[AT_]; const list = S.asked.includes(k) ? S.asked : [...S.asked, k];
+      setStep('questions'); const n = list.indexOf(k) + 1; await ask(k, n, list.length); return; }
+    case 'card': case 'card-closed': show.go(); show.hang(); await cardStep(); return;
+    case 'jobs': show.go(); show.hang(); await jobs(true); return;
+    case 'class': show.go(); show.hang(); await classStep(); return;
+    case 'end': show.go(); show.hang(); await theEnd(); return;
+    default: await opening(); }
+}
+begin();
+void ORDER; void STEPS; void ambience;

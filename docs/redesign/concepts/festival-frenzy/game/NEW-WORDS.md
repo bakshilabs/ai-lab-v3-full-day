@@ -74,3 +74,12 @@ The level fills these in from the result (`levels/5-fake-out/words.js`), and `wo
 - Missing, step 4: words for the "Stop here" button while the clip is held, to play it on. The button keeps "Stop here" and shows that it is held by its pressed look.
 - Missing, step 15: a sentence for Florence's band while the three moments of the last hour play. The band keeps the step 14 sentence.
 - Missing, step 10: a sentence for the second and later times the notice is brought forward. The level repeats the notice page's sentence ("Put up to three cards on the notice...").
+
+## The finale: sentences the level makes in the brief's pattern
+
+The level fills these in from the record (`levels/6-finale/words.js`), and `words-check.mjs` shows that the brief's own examples come out word for word. The writer may want to confirm or replace them.
+
+- "What you did" and the second page, singular forms the brief does not give: "You posted a notice with proof from 1 source, and all but {n} people turned back." and "You changed the Big Board 1 time, and in the end ...".
+- The trade-off card when the wheel was left at "none new": "For Bo, you chose none new." (made from the wheel's own words in The Bubble).
+- Question 2's evidence: "Ines’s smiles: {n} of 24", made in the pattern of "Bo’s smiles: 18 of 24".
+- Florence's plans on the second page are shown as a table whose row names are the count words of Go Viral! without their numbers ("Outside the ropes", "Fans who missed Luna Loop", "Places with nobody watching").

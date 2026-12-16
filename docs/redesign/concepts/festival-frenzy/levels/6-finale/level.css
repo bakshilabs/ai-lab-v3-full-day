@@ -1,0 +1,133 @@
+/* The finale (levels/6-finale/BRIEF.md): what lies over the picture. Yellow only on what can be pressed; words that only tell are white with a thin
+   dark edge and have no box; the banner is cloth on a wooden rod, the name boards are wood, the class signs are cloth. */
+html, body { background: #141a33; }
+.band { height: 190px; min-height: 190px; }
+.say { font-size: 19px; line-height: 1.3; }
+.say p { animation: fadeUp .35s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#label { display: none !important; }
+#ov { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+#ov > * { position: absolute; }
+#ov [hidden] { display: none !important; }
+.act-sp { flex: 1 1 auto; }
+/* the discovery glass is put away while a question or the fact card is open */
+body[data-dq="on"] .disc-glass { visibility: hidden; }
+
+/* ---- step 1: Marlo's launch box, a wooden box with a big red button on a yellow plate, held out towards the child ---- */
+.launch { width: 150px; height: 104px; padding: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
+.launch svg { width: 150px; height: 104px; display: block; transition: transform .15s ease; }
+.launch:hover svg { transform: translateY(-3px) scale(1.04); }
+.launch:active svg { transform: translateY(2px) scale(.98); }
+
+/* ---- step 3: the banner. A long cloth hung from a wooden rod at the front of the stage roof; it unrolls downwards and rolls up again ---- */
+.dq-board.ff-board { left: 92px; right: 24px; top: 0; }
+.ff-banner { position: relative; width: 100%; display: flex; flex-direction: column; align-items: stretch; }
+.ff-banner .rod { position: relative; height: 28px; margin: 0 -10px; border-radius: 14px; background: linear-gradient(#b07e48, #7a4e26); box-shadow: 0 3px 6px rgba(0,0,0,.45); z-index: 2; display: flex; justify-content: center; }
+.ff-banner .rod::before, .ff-banner .rod::after { content: ''; position: absolute; top: 2px; width: 24px; height: 24px; border-radius: 50%; background: #5a3a1c; }
+.ff-banner .rod::before { left: -8px; } .ff-banner .rod::after { right: -8px; }
+.ff-banner .plaque { align-self: center; color: #fff; font: 800 19px/1 var(--ui-display); letter-spacing: .02em; text-shadow: 0 1px 0 rgba(40,20,0,.9), 0 0 3px rgba(40,20,0,.7); }
+.ff-banner .cloth { position: relative; margin-top: -4px; padding: 8px 14px 22px; background: #fbf3e2; box-shadow: 0 14px 30px rgba(0,0,0,.45);
+  background-image: linear-gradient(#f0705a 0 6px, transparent 6px), repeating-linear-gradient(90deg, rgba(160,130,90,.05) 0 2px, transparent 2px 6px);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 97.5% 100%, 95% calc(100% - 14px), 92.5% 100%, 90% calc(100% - 14px), 87.5% 100%, 85% calc(100% - 14px), 82.5% 100%, 80% calc(100% - 14px), 77.5% 100%, 75% calc(100% - 14px), 72.5% 100%, 70% calc(100% - 14px), 67.5% 100%, 65% calc(100% - 14px), 62.5% 100%, 60% calc(100% - 14px), 57.5% 100%, 55% calc(100% - 14px), 52.5% 100%, 50% calc(100% - 14px), 47.5% 100%, 45% calc(100% - 14px), 42.5% 100%, 40% calc(100% - 14px), 37.5% 100%, 35% calc(100% - 14px), 32.5% 100%, 30% calc(100% - 14px), 27.5% 100%, 25% calc(100% - 14px), 22.5% 100%, 20% calc(100% - 14px), 17.5% 100%, 15% calc(100% - 14px), 12.5% 100%, 10% calc(100% - 14px), 7.5% 100%, 5% calc(100% - 14px), 2.5% 100%, 0 calc(100% - 14px)); }
+.ff-banner .dq-sheet { background: transparent; padding: 6px 0 0; gap: 0; }
+.ff-banner .dq-title { display: none; }
+.ff-banner.unroll .cloth { animation: unroll 1s cubic-bezier(.3,.9,.4,1) backwards; }
+@keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.ff-banner.flip .cloth { animation: flipPage .44s ease both; }
+@keyframes flipPage { 0% { transform: perspective(900px) rotateX(0); } 50% { transform: perspective(900px) rotateX(80deg); } 100% { transform: perspective(900px) rotateX(0); } }
+.ff-banner { transition: transform .9s cubic-bezier(.5,0,.6,1), opacity .9s ease; transform-origin: 50% 0; }
+.ff-banner.rolled { transform: scaleY(.02); opacity: 0; pointer-events: none; }
+.ff-banner.gone { opacity: 0; }
+.ff-board .dq-cols { gap: 16px; }
+.ff-board .dq-cols.dq-n3 { grid-template-columns: minmax(0, .95fr) minmax(0, .85fr) minmax(0, 1.2fr); }
+.ff-board .dq-cols.dq-n2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+.ff-board .dq-head { font-size: 18px; margin: 0 0 6px; }
+.ff-board .dq-cards { display: flex; flex-direction: column; gap: 8px; }
+/* each card is a row: its small picture at the left and its sentence beside it */
+.ff-board .dq-card { min-width: 0; flex-direction: row; align-items: center; gap: 10px; padding: 5px 30px 5px 6px; min-height: 70px; }
+.ff-board .dq-card .dq-pic { flex: 0 0 106px; min-height: 0; }
+.ff-board .dq-card .dq-pic svg { display: block; width: 106px; height: auto; border-radius: 6px; }
+.ff-board .dq-card .dq-text { font-size: 15px; line-height: 1.22; }
+.ff-board .dq-tab { top: 4px; right: 4px; width: 24px; height: 22px; } .ff-board .dq-tab svg { width: 14px; height: 14px; }
+.ff-board .dq-note { margin: 6px 0 0; font: 600 15px/1.25 var(--ui-body); }
+.ff-board .dq-card.is-empty { padding: 10px 12px; } .ff-board .dq-card.is-empty .dq-pic { display: none; }
+.ff-board .dq-card.is-empty .dq-text { font-size: 16px; }
+
+/* the second page: the longer notes */
+.page2 { padding: 6px 0 0; color: #1d2433; }
+.p2-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .7fr) auto; gap: 18px; align-items: start; }
+.p2-cols:not(:has(.p2-plans)) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.p2-col { min-width: 0; }
+.p2-lines ul { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 3px; }
+.p2-lines li { font: 600 15px/1.2 var(--ui-body); }
+.p2-bubble { display: flex; flex-direction: column; }
+.p2-bubble svg { width: 150px; height: auto; display: block; border-radius: 8px; }
+.p2-bubble p { margin: 6px 0 0; font: 600 15px/1.22 var(--ui-body); }
+.p2-plans table { border-collapse: collapse; font: 600 14px/1.15 var(--ui-body); }
+.p2-plans th { padding: 0 6px 4px; font-weight: 800; text-align: center; vertical-align: bottom; width: 92px; }
+.p2-plans th svg { width: 38px; height: auto; display: block; margin: 0 auto 2px; }
+.p2-plans th b { display: block; font: 800 14px/1.1 var(--ui-display); }
+.p2-plans td { padding: 3px 6px; border-top: 1.5px solid #e2d4b8; }
+.p2-plans thead td { border: 0; }
+.p2-plans td.n { text-align: center; font: 800 16px/1 var(--ui-display); }
+.p2-plans .yours { background: rgba(20,163,163,.14); }
+[data-toy] { cursor: default; }
+
+/* ---- step 4: the evidence of Florence's questions. Each box is of a fixed size, so the movement after the answer knows where everything is ---- */
+.ev { position: relative; color: #1d2433; font: 600 16px/1.3 var(--ui-body); }
+.ev .say-b { position: absolute; padding: 8px 12px; background: #fff; border: 2px solid #c9d3e2; border-radius: 14px; font: 600 16px/1.3 var(--ui-body); }
+.ev .say-b.left::before { content: ''; position: absolute; left: -12px; top: 14px; border: 6px solid transparent; border-right: 8px solid #c9d3e2; }
+.ev-q1 { width: 580px; height: 400px; }
+.ev-q1 .who { position: absolute; left: 0; top: 0; }
+.ev-q1 .jarbox { position: absolute; left: 0; top: 104px; width: 300px; }
+.ev-q1 .jarbox svg { display: block; }
+.ev-q1 .mb.rk { stroke: #16a3a3; stroke-width: 3.4; }
+.ev-q1 .route { position: absolute; top: 262px; width: 270px; padding: 6px 10px 8px; background: #fbf6ec; border-radius: 8px; box-shadow: 0 2px 0 #d8ccb4; }
+.ev-q1 .route b { display: block; font: 800 15px/1.2 var(--ui-display); margin-bottom: 4px; }
+.ev-q1 .route ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.ev-q1 .route li { display: flex; align-items: center; gap: 6px; font: 600 15px/1.2 var(--ui-body); }
+.ev-q1 .route li svg { width: 20px; height: 20px; flex: none; }
+.ev-q1 .r-wren { left: 0; } .ev-q1 .r-tariq { left: 296px; }
+.ev-q1 .link { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+.ev-q1.linked .link { opacity: 1; }
+.ev-q1.linked .r-wren { box-shadow: 0 0 0 4px #16a3a3; }
+.ev-q2 { width: 480px; height: 380px; }
+.ev-q2 .ines-bubble { position: absolute; left: 0; top: 0; }
+.ev-q2 .musicwin { opacity: 0; transition: opacity .4s ease; }
+.ev-q2.open .musicwin { opacity: 1; }
+.ev-q2 .foodjar { position: absolute; left: 290px; top: 70px; display: flex; align-items: flex-end; gap: 6px; }
+.ev-q2 .foodjar b { font: 800 20px/1 var(--ui-display); }
+.ev-q2 .rail { position: absolute; left: 0; top: 208px; width: 360px; height: 44px; display: flex; gap: 4px; padding: 2px 6px; background: #c9965a; border-radius: 10px; }
+.ev-q2 .rail i { opacity: 0; transform: translateY(-20px); transition: opacity .3s ease, transform .3s cubic-bezier(.3,1.5,.5,1); }
+.ev-q2 .rail i.in { opacity: 1; transform: none; }
+.ev-q2 .ines-line { position: absolute; left: 370px; top: 214px; width: 110px; margin: 0; font: 800 16px/1.2 var(--ui-body); opacity: 0; transition: opacity .4s ease; }
+.ev-q2.done .ines-line { opacity: 1; }
+.ev-q2 .bo-kept { position: absolute; left: 0; top: 264px; display: flex; gap: 10px; align-items: center; }
+.ev-q2 .bo-kept > svg { width: 170px; height: auto; border-radius: 8px; }
+.ev-q2 .bo-kept > div { display: flex; flex-direction: column; gap: 3px; font: 600 15px/1.2 var(--ui-body); }
+.ev-q2 .bo-kept .dots { display: flex; gap: 4px; } .ev-q2 .bo-kept .dots i { width: 12px; height: 12px; border-radius: 50%; background: #d8d0c0; } .ev-q2 .bo-kept .dots i.on { background: #7b52c9; }
+.ev-q2 .bo-kept .wins { display: flex; gap: 4px; }
+.ev-q3 { width: 640px; display: flex; gap: 20px; }
+.ev-q3 .nt { width: 310px; display: flex; flex-direction: column; gap: 6px; }
+.ev-q3 .lab { font: 800 17px/1.2 var(--ui-display); }
+.ev-q3 .paper { padding: 10px; background: #f6ecd6; border-radius: 4px; box-shadow: 0 3px 8px rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 6px; }
+.ev-q3 .nc { position: relative; padding: 6px 34px 6px 8px; background: #fff; border: 1.5px solid #c9b9a2; border-radius: 3px; font: 600 15px/1.25 var(--ui-body); }
+.ev-q3 .cm, .ev-q3 .mk { font-style: normal; font-weight: 800; opacity: 0; transition: opacity .4s ease; }
+.ev-q3 .cm { position: absolute; right: 8px; top: 5px; font-size: 18px; }
+.ev-q3.corners .cm { opacity: 1; }
+.ev-q3.corners .nc.pf { background: #e0f4ef; }
+.ev-q3 .ln { margin: 0; display: flex; justify-content: space-between; gap: 8px; font: 600 15px/1.25 var(--ui-body); }
+.ev-q3 .mk { font-size: 18px; }
+.ev-q3.marked .mk { opacity: 1; }
+
+/* ---- step 6: the wooden name boards in the pool of light ---- */
+.nameboard { width: 208px; padding: 8px 10px 10px; background: linear-gradient(#b07a4a, #93603a); color: #fff8ec; border-radius: 6px; box-shadow: 0 6px 0 #5e3d22, 0 12px 20px rgba(0,0,0,.4);
+  font: 600 16px/1.28 var(--ui-body); text-shadow: 0 1px 0 rgba(40,20,0,.6); pointer-events: auto; animation: boardIn .5s cubic-bezier(.3,1.4,.5,1) both; }
+.nameboard b { display: block; font: 800 18px/1.15 var(--ui-display); margin-bottom: 2px; }
+@keyframes boardIn { from { transform: translateY(16px) rotate(-3deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---- step 7: the three cloth signs, held up high ---- */
+.clothsign { padding: 10px 16px 14px; min-width: 120px; max-width: 220px; text-align: center; background: #fbf3e2; color: #1d2433; border-top: 7px solid #7a4e26; border-radius: 2px 2px 10px 10px;
+  box-shadow: 0 10px 20px rgba(0,0,0,.4); font: 800 22px/1.15 var(--ui-display); pointer-events: auto; transform-origin: 50% 0; animation: signSway 3.2s ease-in-out infinite; }
+@keyframes signSway { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
+.ff-board .dq-cols.dq-n1 { grid-template-columns: minmax(0, 560px); }

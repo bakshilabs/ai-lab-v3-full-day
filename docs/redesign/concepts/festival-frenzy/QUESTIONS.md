@@ -120,3 +120,22 @@ The builder of the shared ground made no design decisions. Where the plan was si
 90. **The visitors' plate stands beside Tip,** and each visitor walks round behind Marlo to reach it.
 91. **The round picture of the stage is drawn from a second camera** standing in front of the Main Stage.
 92. **The play script uses port 8907,** not 8901 as in the brief, because the other levels' scripts may hold 8901.
+
+## The finale (level 6): the level builder's small choices (16 December 2026)
+
+93. **A level counts as played** when the joined game lists it as finished (`festival.game.v1`) or when its own field is in the record, because a level played on its own never marks a step. Ready-made values are used only for ?at= pictures on a device with no record.
+94. **"What happened" and the trade-off show only cards of levels that were played.** "Tip learned from what people did." needs Pick the Line-up, the clip card needs Fake Out!, and the trade-off needs The Bubble. A child who has played nothing sees only the empty card W14 under "What you did".
+95. **The camera looks up 20 degrees, not "a little".** At 12 degrees the banner of three columns covered every adult's face and Bo's. At 20 degrees the faces sit below the banner, the stage and sky fill the top, and the children Tariq and Wren show head and shoulders at the bottom edge. Wren stands 3.2 units from the camera instead of closer, so that Bo's face on her shoulders clears the banner.
+96. **The banner hangs from a rod at the top of the picture,** with "Mission Debrief" painted on the rod and the cards as rows (picture at the left, sentence beside it), so that it is about 250 pixels tall and covers no face. The stage roof's front edge is behind it, not under the rod.
+97. **On the second page Florence's two plans are a small table** (one column for each plan with its little Big Board, and one row for each count), using the count words of Go Viral! split at the colon. Three stacked plans with three lines each would have covered the faces.
+98. **The end turns the camera 20 degrees to the left, not to the right,** because the Sky Tower stands to the north-west and the lights fly there. The odd light to the north stays in the picture.
+99. **The drones leave a soft glowing trail** in the emblem's colour (never yellow), so that twelve drones draw a readable emblem.
+100. **The level's sounds use the ground's existing sounds** (flutter, whoosh, bark, stamp, pop, Tip's voice) and the kit's jingle for the cheer; the stage plays the ground's brass beat. No new sound was added to the ground.
+101. **The class signs are written exactly as the words in the question,** in small letters ("recommended a lot", "popular", "true"). Luna Loop holds hers up on the stage.
+102. **The discovery glass is put away while a question or the fact card is open,** and Florence's band holds no words while a question is open (the shared debrief's rule).
+103. **?at=card uses ?disc=all and ?at=card-closed uses ?disc=none,** the discovery module's own checks; the play script adds them.
+104. **The fact card's title (W40) was filled into `ground/discoveries.js`** by the finale's builder, because the writer had written it and the ground still had the field empty.
+105. **When the child played levels but none of their sentences for "What you did" is true** (for example The Bubble with a window open but no new favourite found, a form the brief does not give), the column "What you did" is left out and the second page shows no line for it. The empty card W14 says that no part has been played, so it is shown only when nothing was played.
+106. **The odd light at the end hangs high above the north,** well above the hedge, because the Main Stage and the people hide everything low in that direction at a child's eye height. It is drawn larger, so that it can be seen blinking green and pink.
+107. **Crumbs sits on the front edge of the Main Stage,** in the gap between Tariq's and Wren's heads, because at a child's eye height looking up 20 degrees nothing on the plaza nearer than the stage is in the picture.
+108. **People look up at the stage before the show and at the child (the camera) after it.**
