@@ -123,11 +123,12 @@ export function droneShow(ground, R, emblem) {
     // phase times in seconds: rise 2.6, draw 5.4 (8 in all, as the brief says)
     tick(dt) { if (st.phase === 'rise') { st.rise += dt / 2.6; if (st.rise >= 1) { st.phase = 'draw'; st.u = 0; } }
       else if (st.phase === 'draw') { st.u = st.hold != null ? st.hold : Math.min(1, st.u + dt / 5.4); if (st.u >= 1) st.phase = 'hang'; }
-      else if (st.phase === 'away') { st.away += dt / 4.2; st.alpha = Math.max(0, 1 - st.away * 1.6); }
+      // (PROUD-PLAN round 2 item 2) the flight home takes six seconds; the trail fades to nothing within one second and is then hidden
+      else if (st.phase === 'away') { st.away += dt / 6; st.alpha = Math.max(0, 1 - st.away * 6); }
       if (st.phase === 'hang' || st.phase === 'draw' || st.phase === 'away') st.spin += dt;
       sky.rotation.y = st.phase === 'hang' || st.phase === 'away' ? Math.sin(st.spin * 0.35) * 0.32 : 0;
       const n = Math.floor((st.phase === 'draw' ? st.u : st.phase === 'rise' || st.phase === 'rack' ? 0 : 1) * TS) * RS * 6; tube.geometry.setDrawRange(0, n); halo.geometry.setDrawRange(0, n);
-      tube.material.opacity = 0.95 * st.alpha; halo.material.opacity = 0.22 * st.alpha; },
+      tube.material.opacity = 0.95 * st.alpha; halo.material.opacity = 0.22 * st.alpha; tube.visible = halo.visible = st.alpha > 0; },
     go() { st.phase = 'rise'; st.rise = 0; ground.drones.fly(1); },
     hang() { st.phase = 'hang'; st.u = 1; st.rise = 1; ground.drones.fly(1); ground.drones.k = 1; },
     away() { st.phase = 'away'; st.away = 0; },

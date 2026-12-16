@@ -7,6 +7,8 @@
 /* the band keeps one height whatever Florence says, so that the picture never changes size */
 .band { height: 176px; min-height: 176px; }
 .say { flex: 1 1 100%; max-width: 980px; }
+/* Florence's sentence on the map is plain dark words on the band, as in the levels: no outline, fill or shadow (PROUD-PLAN item 6) */
+.band .say { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 4px 4px 4px 0; font-size: 22px; }
 /* the note that the words are placeholders is shown nowhere (owner, 8 Dec 2026) */
 html body .trial, html body .top .trial, html body #label.trial { display: none !important; }
 

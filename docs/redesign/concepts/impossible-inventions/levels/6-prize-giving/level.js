@@ -135,7 +135,7 @@ async function camTo(to, sec) { const a = Wd.camNow(); await tw(sec, (q) => { co
 // ---- step 1: the stage ------------------------------------------------------------------------------------------------------------------------------
 async function opening() { ST.step = 'open'; ST.view = 'stage'; Wd.stageView(); Wd.setCam(CAM.stage); bubble('fizz', W.fizzOpen, { stay: true }); flo([W.open]); setTray([]);
   // PROUD-PLAN round 2 item 2: while Ms Fizz speaks, Juno, Gus and Nan Dot cheer one after another and then wave; Mr Bao waves; the twins keep clapping
-  { const F = Wd.F; F.bao.wave(2); ['juno', 'gus', 'nanDot'].forEach((k, i) => { setTimeout(() => { if (ST.view === 'stage') F[k].cheer(1.2); }, 400 * i); setTimeout(() => { if (ST.view === 'stage') F[k].wave(2); }, 400 * i + 1250); }); }
+  { const F = Wd.F; F.bao.wave(2); ['juno', 'gus', 'nanDot'].forEach((k, i) => { setTimeout(() => { if (bubs.fizz) F[k].cheer(1.2); }, 400 * i); setTimeout(() => { if (bubs.fizz) F[k].wave(2); }, 400 * i + 1250); }); }
   // Pickle yawns
   await wait(1.2); const P = Wd.F.pickle; await tw(0.5, (q) => P.lookUp(q * 0.9)); sound('hm', { gain: 0.2, toy: true }); await wait(0.7); await tw(0.4, (q) => P.lookUp(0.9 * (1 - q)));
   // PROUD-PLAN item 2: then to Tower Court, where Nan Dot has put Pickle in the seat; the lantern on the invention is the thing to press there

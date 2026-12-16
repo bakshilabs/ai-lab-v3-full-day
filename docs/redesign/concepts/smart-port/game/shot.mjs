@@ -16,7 +16,7 @@ const shots = []; let errors = 0;
 for (const [k, q] of qs.entries()) { const ctx = await b.newContext({ viewport: { width: W, height: H } }); const p = await ctx.newPage();
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', q, e.message); }); p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', q, m.text().slice(0, 200)); if (m.type() === 'warning') console.log('WARN', m.text().slice(0, 160)); });
   await p.goto(`http://localhost:${PORT}/${folder}/index.html?${q.replace(/;/g, '&')}`); await p.waitForTimeout(waitMs);
-  const f = path.join(out, `${String(k + 1).padStart(2, '0')}-${q.replace(/[^a-z0-9=]+/gi, '_')}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 }); shots.push(f);
+  const f = path.join(out, `${String(k + 1).padStart(2, '0')}-${q.replace(/[^a-z0-9=]+/gi, '_')}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86, timeout: 300000 }); shots.push(f);
   const r = await p.evaluate(() => { const vis = (e) => { const q = e.getBoundingClientRect(), st = getComputedStyle(e); return q.width > 2 && st.display !== 'none' && +st.opacity > 0.05; };
     const box = (el) => { const q = el.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, meet = (a, c) => a[0] < c[2] - 1 && a[2] > c[0] + 1 && a[1] < c[3] - 1 && a[3] > c[1] + 1;
     const ban = [...document.querySelectorAll('.plate.spb')].filter(vis), btns = [...document.querySelectorAll('#corner .btn, .view .press-corner-btn, .band')].filter(vis), laps = [];

@@ -206,7 +206,8 @@ function lineOf(res, k) { if (res.done[k] && !res.late.includes(k)) return W.sai
 function showResult(i, fresh = false) { ST.showing = i; ST.viewing = -1; const { plan, h, res } = ST.tries[i]; ST.step = 'result'; ST.chosen = null; closeCard(); spyShow(null);
   applyState(h, plan, plan[h - 1]); if (res.late.includes('star')) Wd.shipState('star', 'mud'); for (const L of ['A', 'B', 'C']) rings[L].hidden = true;
   // the strips: the plan on show, with the one before it pale above it
-  const prev = i > 0 ? ST.tries[i - 1] : null; stripPale.hidden = !prev; if (prev) drawStrip(stripPale, prev.plan, prev.h); drawStrip(strip, plan, h, true, (k) => viewHour(k));
+  // PROUD-PLAN item 5: at a result only the newest strip stands over the picture; the earlier plan lives only in its button in the band
+  stripPale.hidden = true; drawStrip(strip, plan, h, true, (k) => viewHour(k));
   resWords.innerHTML = ['star', 'otter', 'puffin'].map((k) => `<p class="told cr-line" data-ship="${k}">${esc(lineOf(res, k))}</p>`).join('') + `<p class="told cr-line cr-idle">${esc(W.idle(res.idle))}</p>`; resWords.hidden = false;
   for (const p of resWords.querySelectorAll('p')) life.label(p);
   const ms = markShips(res.onTime), mi = markIdle(res.idle), sym = { g: '✓', f: '–', p: '✕' }, wd = { g: 'tick', f: 'dash', p: 'cross' };
@@ -277,7 +278,7 @@ function layout() { requestAnimationFrame(layout); const vw = view.clientWidth, 
     resWords.style.left = '0px'; resWords.style.top = '0px';
     // (handover pass: a ship's line never rises into the strip, or into the pale strip of the last plan above it)
     const stripFoot = (stripPale.hidden ? 6 : 6 + 92) + strip.offsetHeight + 8;
-    ls.forEach((p) => { const k = p.dataset.ship; let x, y; if (k) { [x, y] = Wd.toView([bx[k], 11, QUAY_EDGE + 4]); y = Math.max(y - p.offsetHeight, stripFoot); } else { [x, y] = Wd.toView([-4, 0.5, RAIL_Z - 7]); } p.style.left = `${Math.round(Math.max(8, Math.min(vw - p.offsetWidth - 8, x - p.offsetWidth / 2)))}px`; p.style.top = `${Math.round(y)}px`; }); }
+    ls.forEach((p) => { const k = p.dataset.ship; let x, y; if (k) { [x, y] = Wd.toView([bx[k], 11, QUAY_EDGE + 4]); y = Math.max(y - p.offsetHeight, stripFoot); } else { [x, y] = Wd.toView([11, 0.5, RAIL_Z - 4]); /* over the apron at the left, clear of Marla and Finn (PROUD-PLAN item 5) */ } p.style.left = `${Math.round(Math.max(8, Math.min(vw - p.offsetWidth - 8, x - p.offsetWidth / 2)))}px`; p.style.top = `${Math.round(y)}px`; }); }
   // (handover pass: the marks keep clear of the discovery slip at the bottom left)
   if (!marks.hidden) setXY(marks, Math.max((vw - marks.offsetWidth) / 2, 470), vh - marks.offsetHeight - 16); }
 requestAnimationFrame(layout);

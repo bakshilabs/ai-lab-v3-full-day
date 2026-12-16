@@ -103,7 +103,7 @@ export function makeScene() {
   { const h = NEAR.heading * RAD, p = NEAR.pitch * RAD, d = [Math.sin(h) * Math.cos(p), Math.sin(p), -Math.cos(h) * Math.cos(p)]; CAMS.near = C(NEAR.eye, NEAR.eye.map((v, k) => v + d[k] * 10), NEAR.fov); }
   // a place on the snow seen from the near camera: rel, the angle to the right of the picture's middle in degrees; d, the distance; facing the camera
   const nearSpot = (rel, d, turn = 0) => { const h = (NEAR.heading + rel) * RAD, x = NEAR.eye[0] + Math.sin(h) * d, z = NEAR.eye[2] - Math.cos(h) * d; return [x, z, Math.atan2(NEAR.eye[0] - x, NEAR.eye[2] - z) + turn]; };
-  const GATHER = { ife: nearSpot(-40, 3.6, 0.3), bea: nearSpot(-30, 3.8), ade: nearSpot(25, 3.8), dot: nearSpot(34, 3.8), albert: nearSpot(43, 4.0), tobi: nearSpot(-8, 5.2), lila: nearSpot(-3, 5.4),
+  const GATHER = { ife: nearSpot(-40, 3.2, 0.3), bea: nearSpot(-30, 3.2), ade: nearSpot(20, 3.2), dot: nearSpot(30, 3.2), albert: nearSpot(43, 3.2), tobi: nearSpot(-8, 4.6), lila: nearSpot(-3, 4.6),
     maple: nearSpot(-15, 6.2, 0.9) };
   // a warm lamp by the near camera for the faces (round 2 item 1); level.js turns it on when the move to CAMS.near begins
   const faceLamp = new THREE.PointLight('#ffc890', 0, 12, 1.4); faceLamp.position.set(...st(5.0, 2.4, 16.2)); V.root.add(faceLamp);

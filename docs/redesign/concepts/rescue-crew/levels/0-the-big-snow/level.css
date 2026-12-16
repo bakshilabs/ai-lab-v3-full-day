@@ -80,3 +80,5 @@
 .bs-bigphoto .rc-photo-frame img { width: 330px; height: 330px; object-fit: cover; }
 .bs-bigside { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
 .bs-bigside .rc-slip { width: 260px; }
+/* round 2 item 2: while a pinned pair is open, Captain Ife's bubble and the three "You saw" lines are hidden */
+.bs-pinned .bs-ife, .bs-pinned .bs-saw { visibility: hidden; }

@@ -11,9 +11,10 @@ library, which is far from the family and about 34 pixels tall from any place th
 Someone has to decide what the last picture should centre on instead (for example the hat on the cake, or the family round the table).
 
 **Item 1d (twelve clue cards in two rows).** The cards are now 150 pixels wide and start to the right of the said slip and end left of the hat, in
-rows at the top of the picture. Between the slip and the hat there is room for five cards in a row, so two rows hold at most ten cards, and a long
-card is taller than a short one. With four cards (the whole play's sample path) the lowest card ends 125 pixels from the top. With twelve cards
-the shelf needs a third row, which falls below 200 pixels and covers faces. Smaller cards, fewer words on each card, or a shelf that scrolls are
+rows at the top of the picture. Between the slip and the hat there is room for four cards in a row, so two rows hold at most eight cards, and a
+long card is taller than a short one. With four cards (the whole play's sample path) the lowest card ends 125 pixels from the top. With twelve cards
+the shelf needs a third row, which falls below 200 pixels and covers faces. In the new whole play the party had seven cards: four in the first row and three in
+the second, whose bottom is 213 pixels from the top, and the middle card of the second row covers Dad's face (`run-20261216-211049-straight-0-6/078-6-clues.jpg`). Smaller cards, fewer words on each card, or a shelf that scrolls are
 design choices.
 
 **Item 2i (the time Dad comes home).** The plan asks for one time throughout. The level's brief itself changes the timetable from 18:00 to 17:54 at
@@ -73,9 +74,10 @@ floor near the camera, not heads (`pictures/r1-work/4-fork1-bottom-crop.jpg`). N
 but at the end the sky behind it is dark blue, so the dark edge does not show against it (compare `079`, on a light wall). Nothing was changed.
 
 **Item 2h (Juno's small list at the end of Surprise Countdown).** The list, the timetable and Florence's sentence now all come from the one result,
-and Florence's sentence names what was missing (the writer's P4). In the last whole play the last guest and the hiding earned dashes; the house's
-rule for the Sun Room band is right, so either the play script's band or its press of "Lights down. Everyone hide!" did not take effect. The new
-whole play shows whether it does now that the hide button stands in the right-hand column.
+and Florence's sentence names what was missing (the writer's P4). In the new whole play "Everyone hidden" earned its tick (the hide button now
+stands in the right-hand column, where the play pressed it), and the last guest earned a dash, because the sample path gives Mr Okoro the band
+"The Sun Room, until the party". The list, the timetable and Florence ("The party has begun, but the last guest was not in the Sun Room.") agree.
+Whether that band is meant to earn a tick is for the level's brief to say; the brief read gives no answer, so the rule and the play were left.
 
 **Juno's list at the end of each level (the writer's P1).** The writer's labels and forms are on the house map's list. The lists at the end of
 Guest Pass Dash, Nook's Clue Chain and Secret Spill! are drawn pictures (SVG) with ticks and no room for words; putting the words in them needs a new

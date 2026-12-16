@@ -27,7 +27,7 @@ export const CAM = {
   court: { eye: [11.75, 1.6, -4.55], at: [11.0, 1.6, -40], fov: 40, shift: 0.3 },
   ride: { back: 5.6, side: 1.6, below: -0.6, fov: 36, minY: 2.2 },
   loft: { eye: [0.6, 12.9, 4.0], at: [-0.7, 12.6, -0.2], fov: 36, shift: 0 },   // relative to the place where Pickle stops on the balcony
-  photo: { eye: [-7.06, 1.23, -2.79], at: [-5.4, 1.9, -9.4], fov: 40, shift: 0.1 },   // the plan's start eye [-6.84, 1.32, -3.65] made the people 300 pixels tall and cut them
+  photo: { eye: [-7.06, 1.23, -2.79], at: [-5.4, 1.9, -9.4], fov: 40, shift: 0.3 },   // the plan's start eye [-6.84, 1.32, -3.65] made the people 300 pixels tall and cut them; the shift keeps the faces under the print
   ...(TUNE.cam || {}) };
 // where the people stand: [x, y, z] in the world (y is the floor they stand on)
 export const PLACE = {

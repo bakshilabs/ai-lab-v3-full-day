@@ -66,7 +66,20 @@ export function makeValley(o = {}) { const { colour = '#1fa39a', hour = 17.4, ro
     geo.computeVertexNormals(); const drift = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: '#f8faff' })); drift.receiveShadow = true; drift.castShadow = true; morning.add(drift); }
   // the drift right across Bridge Road on the bridge hill, as high as the fence: the same drift the Override Room's window shows (PROUD-PLAN item 4)
   { const dX = PLACES.bridgeHill.x - 1.2, dZ = PLACES.bridgeHill.z, g = new THREE.Group(); g.position.set(dX, V.roadY(dX, dZ), dZ); morning.add(g);
-    for (const [x, y, z, w, h, d] of [[0, 0.45, 0, 1.6, 0.9, 4.6], [0.3, 0.95, 0.4, 1.1, 0.5, 3.4], [-0.5, 0.25, -0.6, 1.2, 0.5, 4.2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), SNOW); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); } }
+    for (const [x, y, z, w, h, d] of [[0, 0.45, 0, 1.6, 0.9, 4.6], [0.3, 0.95, 0.4, 1.1, 0.5, 3.4], [-0.5, 0.25, -0.6, 1.2, 0.5, 4.2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), SNOW); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); }
+    g.scale.setScalar(1.5); }   // round 2 item 2: the drift 1.5 times as wide, high and deep, higher than the fence and over the strip and both banks
+  // round 2 item 2: a strip of packed grey-blue snow along Bridge Road up to the drift, with a low bank on each side, so that the telescope shows a road
+  { const z0 = PLACES.bridgeHill.z, x0 = PLACES.bridgeHill.x - 16, x1 = PLACES.bridgeHill.x - 2.2, L = x1 - x0, n = Math.ceil(L), geo = new THREE.PlaneGeometry(L, 2.3, n, 1); geo.rotateX(-Math.PI / 2);
+    const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + x0 + L / 2, z = p.getZ(i) + z0; p.setX(i, x); p.setZ(i, z); p.setY(i, V.roadY(x, z) + 0.04); }
+    geo.computeVertexNormals(); const strip = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: '#aebbd2' })); strip.receiveShadow = true; morning.add(strip);
+    const bankG = new THREE.BoxGeometry(1.0, 0.3, 0.4); for (let x = x0 + 0.5; x <= x1 - 0.5; x += 1.5) for (const side of [-1, 1]) { const z = z0 + side * (1.15 + 0.2), m = new THREE.Mesh(bankG, SNOW); m.position.set(x, V.roadY(x, z) + 0.15, z); m.castShadow = m.receiveShadow = true; morning.add(m); }
+    // the road sign, 3 units before the drift on the south side, its board towards the road coming up the hill
+    const driftStart = PLACES.bridgeHill.x - 1.2 - 1.2, sx = driftStart - 3, sz = z0 + 1.15 + 0.4 + 0.5, sign = new THREE.Group(); sign.position.set(sx, V.groundAt(sx, sz), sz); sign.rotation.y = -Math.PI / 2; morning.add(sign);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.6, 0.12), mat('#6a4a30')); post.position.y = 0.8; post.castShadow = true; sign.add(post);
+    const sc = document.createElement('canvas'); sc.width = 512; sc.height = 154; const sx2 = sc.getContext('2d'); sx2.fillStyle = '#f4ecd8'; sx2.fillRect(0, 0, 512, 154); sx2.fillStyle = '#2a2420'; sx2.font = '800 84px system-ui, sans-serif'; sx2.textAlign = 'center'; sx2.textBaseline = 'middle'; sx2.fillText('Bridge Road', 256, 82);
+    const st2 = new THREE.CanvasTexture(sc); st2.colorSpace = THREE.SRGBColorSpace; const plain = mat('#f4ecd8'), face = new THREE.MeshLambertMaterial({ map: st2 });
+    const board = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.45, 0.06), [plain, plain, plain, plain, face, face]); board.position.set(0, 1.45, 0.1); board.castShadow = true; sign.add(board);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.1, 0.14), SNOW); cap.position.set(0, 1.72, 0.1); sign.add(cap); }
   // Mrs Pell at her hut door with a shovel, waving
   const hut = PLACES.keeperHut; onGround(P.pell, hut.x + 0.6, hut.z + 2.0, -1.3);
   const shovel = new THREE.Group(); morning.add(shovel); { const h = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.5, 0.07), mat('#8a5a32')); h.position.y = 0.75; shovel.add(h); const b = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.5, 0.06), mat('#5a6a7a')); b.position.y = 0.05; shovel.add(b); const g = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.06, 0.06), mat('#2a2a30')); g.position.y = 1.5; shovel.add(g); }
@@ -95,7 +108,7 @@ export function makeValley(o = {}) { const { colour = '#1fa39a', hour = 17.4, ro
   // Mill Pond lies behind the tower (QUESTIONS.md, the valley's question 2), so its little flag stands on open snow in the middle of the room's view;
   // the telescope's round view shows the real pond when it points at that flag (see viewAt below).
   const pb = Math.atan2(ROOM.at[0] - ROOM.eye[0], ROOM.at[2] - ROOM.eye[2]) + (o.pondTurn ?? -0.04), pd = o.pondFar ?? 33;
-  const FLAG_AT = { bakery: [bk.x - 2.2, bk.z + 3.4], pond: [ROOM.eye[0] + Math.sin(pb) * pd, ROOM.eye[2] + Math.cos(pb) * pd], bridge: [32.6, 5.6] };
+  const FLAG_AT = { bakery: [bk.x - 2.2, bk.z + 3.4], pond: [ROOM.eye[0] + Math.sin(pb) * pd, ROOM.eye[2] + Math.cos(pb) * pd], bridge: [32.6, 8.1] };   // round 2 item 2: 2.5 further south, so that its pole does not stand in front of the drift in the round picture
   const little = {};
   for (const k of SPOTS) { const g = new THREE.Group(), [x, z] = FLAG_AT[k]; g.position.set(x, V.groundAt(x, z), z); V.root.add(g); g.scale.setScalar(1.25);
     const pole = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.4, 0.12), mat('#3a3e48')); pole.position.y = 2.2; pole.castShadow = true; g.add(pole);
@@ -119,7 +132,7 @@ export function makeValley(o = {}) { const { colour = '#1fa39a', hour = 17.4, ro
     pond: { eye: [pond.x + 9.5, 6.5, pond.z - 10.5], at: [pond.x - 0.4, -0.6, pond.z + 0.6], fov: 29 },
     // the bridge: from the south, low, along the road: the road coming up the hill at the left, the drift across it as high as the fence, the top of
     // Snow Post 4 out of the drift, and the corner of Mrs Pell's hut with her at the door at the right (PROUD-PLAN item 4)
-    bridge: { eye: [27, 10, 13], at: [33.5, 1.8, 1.8], fov: 44 },
+    bridge: { eye: [PLACES.bridgeHill.x - 16, V.roadY(PLACES.bridgeHill.x - 16, PLACES.bridgeHill.z + 4.5) + 6.2, PLACES.bridgeHill.z + 4.5], at: [PLACES.bridgeHill.x - 1, 1.6, PLACES.bridgeHill.z], fov: 40 },   // round 2 item 2
     ...(o.views || {}),
   };
   const VL = SPOTS.map((k) => VIEW[k]);

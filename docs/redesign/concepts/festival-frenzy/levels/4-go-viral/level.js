@@ -126,25 +126,34 @@ function markNext() { if (S.busy || S.mode === 'pages') return setNext(null);
 
 // ---- laying out the furniture over the picture, every picture ---------------------------------------------------------------------------------
 const L = {};
+// what may hide a place from a counter (round 2 item 1): the switches, the desk, the megaphone's buttons and the two buttons under the desk, on the
+// screen; Marlo and Tip, by a ray from the camera to the place's middle and to the counter
+const COVERS = () => [rectIn(switches), rectIn(desk), rectIn(lever), rectIn(holdBtn), rectIn(backBtn)];
+const inRect = ([x, y], r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const RC = new THREE.Raycaster(), NDC = new THREE.Vector2();
+function hidByPeople(p, pts) { const w = view.clientWidth, h = view.clientHeight;
+  for (const [sx, sy] of pts) { NDC.set(sx / w * 2 - 1, -(sy / h * 2 - 1)); RC.setFromCamera(NDC, cam); if (RC.intersectObjects([marlo.root, tip.root], true).length) return true; } return false; }
 function layout() { const w = view.clientWidth, h = view.clientHeight;
   L.deskX = w - 16 - 320; L.deskY = 8; Object.assign(desk.style, { left: `${L.deskX}px`, top: `${L.deskY}px` });
   // the three round pictures stand in a row to the right of the top strip (which ends 520 pixels from the left), ending before the desk; they are as
   // large as that room allows, up to 170 pixels; the three counts stand beneath them, at the right, above the lever
   const R0 = 528, rr = L.deskX - 12; L.round = Math.min(170, Math.floor((rr - R0 - 2 * 8) / 3)); Object.assign(rounds.style, { left: `${rr - 3 * L.round - 2 * 8}px`, top: '8px' });
   for (const c of roundC) Object.assign(c.style, { width: `${L.round}px`, height: `${L.round}px` });
-  Object.assign(countsEl.style, { right: `${w - rr}px`, top: `${8 + L.round + 8}px` });
-  // the megaphone lever on Tip's side of the desk, beneath the counts
-  L.leverX = L.deskX - 12 - 100; L.leverY = 8 + L.round + 8 + countsEl.offsetHeight + 8; Object.assign(lever.style, { left: `${L.leverX}px`, top: `${L.leverY}px` });
+  // (PROUD-PLAN round 2 item 1) the three counts stand at the left of the open ground, left-aligned, each line's mark at its right end
+  Object.assign(countsEl.style, { left: '316px', right: 'auto', top: '84px' });
+  // the megaphone lever on Tip's side of the desk, where it stood when the counts were under the round pictures (three lines without marks)
+  L.leverX = L.deskX - 12 - 100; L.leverY = 8 + L.round + 8 + 74 + 8; Object.assign(lever.style, { left: `${L.leverX}px`, top: `${L.leverY}px` });
   Object.assign(holdBtn.style, { left: `${w - 16 - holdBtn.offsetWidth}px`, top: `${h - 10 - holdBtn.offsetHeight}px` });
   Object.assign(backBtn.style, { left: `${w - 16 - holdBtn.offsetWidth - 10 - backBtn.offsetWidth}px`, top: `${h - 10 - backBtn.offsetHeight}px` });
   // the plans that have been held: a column under the top strip, right of Marlo, over the far end of the ground (there is no room left of the desk)
   // (beneath the row of round pictures and clear of Marlo's face; shown only while the desk is the child's, so a return visit's old plans do not stand
   // over the trend)
-  { const f = marloFace(), hx = Math.max(300, Math.round(f.x + f.w + 10)), cl = countsEl.getBoundingClientRect().left - view.getBoundingClientRect().left;
-    Object.assign(heldEl.style, { left: `${hx}px`, top: `${8 + L.round + 8}px`, width: `${Math.max(170, Math.min(220, Math.floor(cl - 10 - hx)))}px` });
+  // (round 2 item 1: under the three counts, its heading at x 316, y 176, the cards one under another)
+  { Object.assign(heldEl.style, { left: '316px', top: '176px', width: '170px' });
     heldEl.style.visibility = S.mode === 'desk' ? '' : 'hidden'; }
   Object.assign(switches.style, { left: '16px', top: `${h - 10 - switches.offsetHeight}px` });
-  Object.assign(scaleEl.style, { left: '232px', top: `${h - 34}px` });
+  Object.assign(scaleEl.style, { left: '316px', top: `${h - 34}px` });
   // the counters of each roped space (PROUD-PLAN item 1): centred directly above the place it counts, above its rope, its crowd outside the rope and the
   // steward's raised sign; hidden when that place is outside the picture
   for (const [id, e] of Object.entries(ropeCount)) { const p = P[id]; if (!p.rope) continue; let behind = false;
@@ -152,7 +161,11 @@ function layout() { const w = view.clientWidth, h = view.clientHeight;
     const foot = p.rope.corners.map((c) => pr(c[0], 0, c[1])), n = (() => { try { return live.at[id] || 0; } catch (err) { return 0; } })(), outN = Math.max(0, n - (p.room || 0));
     const tops = [...p.rope.corners.map((c) => pr(c[0], 3.4, c[1])), ...p.outside.slice(0, outN).map((q) => pr(q[0], 1.7, q[1]))];
     const x = foot.reduce((a, q) => a + q[0], 0) / foot.length, y = Math.min(...tops.map((q) => q[1])) - 4, ew = e.offsetWidth || 160;
-    const out = behind || x - ew / 2 < 0 || x + ew / 2 > w || y < 24 || y > h - 4;
+    // (round 2 item 1) also hidden whenever its place is behind Marlo, Tip, the switches, the desk or the megaphone's buttons, or the counter itself
+    // would stand over one of them, so that no counter floats over something that is not its place
+    const eh = e.offsetHeight || 20, cb = { x: x - ew / 2, y: y - eh, w: ew, h: eh }, mid = [x, (foot.reduce((a, q) => a + q[1], 0) / foot.length)];
+    const covered = behind ? false : COVERS().some((r) => r && (inRect(mid, r) || overlap(cb, r))) || hidByPeople(p, [mid, [x, y - eh / 2]]);
+    const out = behind || covered || x - ew / 2 < 0 || x + ew / 2 > w || y < 24 || y > h - 4;
     e.style.visibility = out ? 'hidden' : ''; e.style.pointerEvents = out ? 'none' : ''; Object.assign(e.style, { left: `${x}px`, top: `${y}px` }); }
   if (!bub.hidden) { const f = marloFace(); Object.assign(bub.style, { left: `${f.x + f.w + 14}px`, top: `${Math.max(84, f.y - 10)}px` }); }
   if (!secondSlip.hidden) { const ls = stageOf('luna', D.lunaStage), a = ls === 'mainStage' ? ground.acts.mainStage.g : ground.acts.littleStage.g; const b = boxPx(a);

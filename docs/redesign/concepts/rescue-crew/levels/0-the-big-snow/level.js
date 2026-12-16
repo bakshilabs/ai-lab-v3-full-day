@@ -327,8 +327,8 @@ async function result(quick = false) { ST.phase = 'result'; ST.step = 'result-1'
   endStep(); }
 function pairClick(k) { if (!['result', 'end'].includes(ST.phase) && !ST.photos[k]) return; if (!ST.photos[k]) return; acted();
   const big = el('div', 'bs-big'); const ph = photoCard({ picture: ST.photos[k] }); ph.classList.add('bs-bigphoto'); const sl = slip({ words: W.slip[k], lamps: LAMPS[k], sure: W.sure[k] }); const side = el('div', 'bs-bigside'); side.append(sl, sourceOf(k)); big.append(ph, side);
-  overlay.replaceChildren(big); overlay.className = 'rc-overlay bs-overlay bs-bigw'; overlay.hidden = false; snd('camera', 'toy');
-  const close = () => { overlay.hidden = true; overlay.removeEventListener('click', close); }; later(0.15, () => overlay.addEventListener('click', close)); }
+  overlay.replaceChildren(big); overlay.className = 'rc-overlay bs-overlay bs-bigw'; overlay.hidden = false; snd('camera', 'toy'); layer.classList.add('bs-pinned');   // round 2 item 2: Ife's bubble and "You saw" hidden while the pair is open
+  const close = () => { overlay.hidden = true; layer.classList.remove('bs-pinned'); overlay.removeEventListener('click', close); }; later(0.15, () => overlay.addEventListener('click', close)); }
 
 // ---- step 9: the telephones ---------------------------------------------------------------------------------------------------------------------------
 function endStep() { ST.phase = 'end'; ST.step = 'end'; say([]); S.setTime(7, 30); setHour(7.4);

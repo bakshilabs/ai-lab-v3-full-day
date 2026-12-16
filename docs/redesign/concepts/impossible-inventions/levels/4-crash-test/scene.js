@@ -18,7 +18,8 @@ const TUNE = (() => { try { return JSON.parse(new URLSearchParams(location.searc
 // the cameras, in the tower's frame: the rig view (low, at the height of the desk, looking a little up) and the change view (close to the invention)
 export const CAM = { rig: { eye: [1.45, 0.78, 7.6], at: [1.45, 2.95, 0], fov: 60 }, change: { dx: 1.25, eye: [1.25, 1.55, 3.6], at: [1.25, 1.35, 0], fov: 56 }, ...(TUNE.cam || {}) };
 // the places of the people and the desk, in the tower's frame
-export const PLACE = { gus: [-0.75, 4.75, 0.5], gusChange: [-1.25, 1.15, 0.55], nan: [3.4, 4.3], juno: [4.45, 3.7], pickle: [5.6, 3.9], desk: [0.35, 3.05, 5.4], screen: [2.85, 6.6, 4.95], rest: [-1.95, 1.25], ...(TUNE.place || {}) };
+export const PLACE = { gus: [-0.75, 4.75, 0.5], gusChange: [-1.25, 1.15, 0.55], nan: [4.0, 4.3], juno: [5.05, 3.7], pickle: [5.2, 4.5],   /* PROUD-PLAN round 2 item 4 */
+   desk: [0.35, 3.05, 5.4], screen: [2.85, 6.6, 4.95], rest: [-1.95, 1.25], ...(TUNE.place || {}) };
 export const K = 0.85;            // the size of the invention on the practice tower
 const BEAM_UP = 1.4;              // the old beam is raised on a timber post, so that the rope hoist can bring the seat level with the landing
 const CAP = 4.1;                  // the top of the practice tower
@@ -71,10 +72,23 @@ export function makeWorld(o = {}) {
   { const [x, z] = PLACE.juno; F.juno.at(x, -0.34, z).face(toward([x, z], camXZ) - 0.35).pose('hips'); }
   const stool = group(R, PLACE.pickle[0], -0.34, PLACE.pickle[1]); cyl(stool, 0, 0.62, 0, 0.36, 0.36, 0.07, M('#6e4a2e', { shine: 20 }), { seg: 18 });
   for (let i = 0; i < 3; i++) { const a = i * 2.09; const leg = box(stool, Math.sin(a) * 0.24, 0, Math.cos(a) * 0.24, 0.06, 0.64, 0.06, M('#5a3a22')); leg.rotation.z = Math.sin(a) * 0.12; leg.rotation.x = -Math.cos(a) * 0.12; }
-  F.pickle.at(PLACE.pickle[0], 0.35, PLACE.pickle[1]).face(toward(PLACE.pickle, camXZ) - 0.9).sit(true);
+  F.pickle.at(PLACE.pickle[0], 0.35, PLACE.pickle[1]).face(toward(PLACE.pickle, camXZ) - 0.4).sit(true);
   // Pickle's small pair of ear muffs: a band over his head and a soft round muff on each ear
   { const h = F.pickle.head; const band = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.022, 6, 16, Math.PI), M('#26355e')); band.position.set(0, 0.1, 0.0); band.rotation.y = Math.PI / 2; h.add(band);
     for (const sx of [-1, 1]) { const m = cyl(h, sx * 0.15, 0.02, 0.0, 0.075, 0.075, 0.07, M('#ef6a55', { shine: 20 }), { rz: Math.PI / 2 }); m.position.set(sx * 0.155, 0.04, 0.0); } }
+
+  // PROUD-PLAN round 2 item 4: the low eye looks up through a wide lens, so each watcher is turned back about a level axis that runs from the point between
+  // his feet (for Pickle, the foot of his stool) towards the camera's place on the ground, until he stands upright in the picture. Degrees, measured in the picture
+  const UPRIGHT = { gus: -12, nan: 12, juno: 15, pickle: 17, ...(TUNE.upright || {}) };
+  const tiltGroup = (objs) => { const G = group(R, 0, 0, 0); for (const o of objs) { o.parent.remove(o); G.add(o); } return G; };
+  const TILT = { gus: [tiltGroup([F.gus.root]), F.gus.root], nan: [tiltGroup([F.nanDot.root]), F.nanDot.root], juno: [tiltGroup([F.juno.root]), F.juno.root], pickle: [tiltGroup([stool, F.pickle.root]), stool] };
+  const tq = new THREE.Quaternion(), tp = new THREE.Vector3(), ta = new THREE.Vector3();
+  function upright() { for (const [k, [G, feet]] of Object.entries(TILT)) { const f = feet.position;
+      // Gus is turned only while he stands at his place at the desk (in the change view he walks to the invention, where another camera looks at him)
+      if (k === 'gus' && Math.hypot(f.x - PLACE.gus[0], f.z - PLACE.gus[1]) > 0.05) { G.position.set(0, 0, 0); G.quaternion.identity(); continue; }
+      ta.set(camXZ[0] - f.x, 0, camXZ[1] - f.z).normalize(); tq.setFromAxisAngle(ta, UPRIGHT[k] * Math.PI / 180); tp.set(f.x, -0.34, f.z);
+      G.quaternion.copy(tq); G.position.copy(tp).sub(tp.clone().applyQuaternion(tq)); } }
+  upright();
 
   // ---- the second Gus, who walks down the practice stairs with a laundry basket during the ride (QUESTIONS.md, Crash Test) ----
   const gus2 = person(R, FOLK.gus); gus2.root.visible = false; gus2.pose('basket'); const laundry = makePart('basket', gus2.torso); laundry.scale.setScalar(0.42); laundry.position.set(0, 0.42, 0.42);
@@ -272,7 +286,11 @@ export function makeWorld(o = {}) {
     rig: () => { const v = new THREE.Vector3(0, 2.1, 0); R.localToWorld(v); return v; }, tin: () => centre(tin.root), invention: () => (invRoot ? centre(invRoot) : null) };
   const pxBox = (obj) => { const b = new THREE.Box3().setFromObject(obj); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const [px, py] = toView(new THREE.Vector3(x, y, z)); x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); } return [Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1)]; };
   const rigBox = () => { const g = new THREE.Group(); const b = new THREE.Box3(); for (const c of RIG.children) if (c !== R && c.visible) b.expandByObject(c); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const [px, py] = toView(new THREE.Vector3(x, y, z)); x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); } return [Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1)]; };
-  const measure = () => ({ gus: pxBox(F.gus.root), nanDot: pxBox(F.nanDot.root), juno: pxBox(F.juno.root), pickle: pxBox(F.pickle.root), rig: rigBox(), invention: invRoot ? pxBox(invRoot) : null, tin: pxBox(tin.root) });
+  // the lean of each watcher in the picture: degrees from the upright of the line from the point between his feet to the middle of his head (+ leans right)
+  const lean = () => { const out = {}; for (const [k, who] of [['gus', F.gus], ['nan', F.nanDot], ['juno', F.juno], ['pickle', F.pickle]]) { const [, feet] = TILT[k]; const fw = feet.getWorldPosition(new THREE.Vector3());
+      if (k !== 'pickle') fw.y = feet.parent.localToWorld(new THREE.Vector3(feet.position.x, -0.34, feet.position.z)).y; const hw = who.head.getWorldPosition(new THREE.Vector3()); hw.y += k === 'pickle' ? 0.05 : 0.25;
+      const [fx, fy] = toView(fw), [hx, hy] = toView(hw); out[k] = Math.round(Math.atan2(hx - fx, fy - hy) * 1800 / Math.PI) / 10; } return out; };
+  const measure = () => ({ lean: lean(), gus: pxBox(F.gus.root), nanDot: pxBox(F.nanDot.root), juno: pxBox(F.juno.root), pickle: pxBox(F.pickle.root), rig: rigBox(), invention: invRoot ? pxBox(invRoot) : null, tin: pxBox(tin.root) });
   // the invention is wheeled out through the dome's tall doors at the end
   function wheelOut(q) { if (!invRoot) return; const k = ease(q); invRoot.position.z = (invRoot.userData.z0 ?? (invRoot.userData.z0 = invRoot.position.z)) + k * 3.5; invRoot.position.x = (invRoot.userData.x0 ?? (invRoot.userData.x0 = invRoot.position.x)) + k * 5.5; invRoot.scale.setScalar(1 - k * 0.1); }
 
@@ -285,7 +303,7 @@ export function makeWorld(o = {}) {
       r.render(sc, pc); out[id] = r.domElement.toDataURL('image/png'); sc.remove(holder); }
     r.dispose(); return out; }
 
-  s.tick = (t, dt) => { yard.tick(t, dt); if (inv) inv.tick(t, dt); gus2.tick && gus2.tick(t, dt); };
+  s.tick = (t, dt) => { upright(); yard.tick(t, dt); if (inv) inv.tick(t, dt); gus2.tick && gus2.tick(t, dt); };
   return { s, yard, F, R, tin, gus2, setInvention, get inv() { return inv; }, get invRoot() { return invRoot; }, pose, restPose, holdUp, snap, partPictures, crane, rigCam, changeCam, gusTo, gusHome, partXY, placeXY, anchors, measure, wheelOut, setEgg };
 }
 export function toView(v) { const r = view.getBoundingClientRect(); const [x, y] = project(v.x, v.y, v.z, r); return [x - r.left, y - r.top]; }

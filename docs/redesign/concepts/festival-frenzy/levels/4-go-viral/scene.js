@@ -14,7 +14,8 @@ import { M, G, box, slab, cyl, group, T, hash } from '../../ground/mats.js';
 
 // ---- the camera: on the Lookout's platform, looking south-west and down over the whole ground. It never moves in this level ------------------------
 export const LH = 15.5;
-export const CAM = { eye: [12.6, LH + 2.8, -17.1], at: [-13.4, 0.0, -6.1], fov: 60 };
+// PROUD-PLAN round 2 item 1: the same spot, looking more steeply down with a longer lens (the starting values tuned within the plan's limits)
+export const CAM = { eye: [12.6, LH + 2.8, -17.1], at: [-11.4, 0.0, -8.1], fov: 50 };
 export const BOARD_PLACES = ['luna', 'badgers', 'pixelTent', 'pizzaWheel', 'climbingWall'];
 export const OTHERS = ATTRACTIONS.map((a) => a.id).filter((id) => !['mainStage', 'littleStage', 'pixelTent', 'pizzaWheel', 'climbingWall'].includes(id));
 export const SILVER = '#e8eef8', TEAL_BAND = '#3fe0d0';
@@ -26,8 +27,9 @@ export function buildPlace(s, o = {}) {
   const people = {};
   // Marlo at the platform's rail at the left of the picture, seen from the side, with the radio; Tip beside him with its megaphone
   const P = (x, z) => [x, z];
-  people.marlo = named(R, 'marlo').pose('radio'); people.marlo.at(11.3, LH, -14.6); people.marlo.face(2.6); people.marlo.look([-6, 0, -6]);
-  const tip = tipBot(R, { emblem: o.emblem || 'kite', jars: { music: 8, games: 2, food: 2, sport: 1, making: 1 } }); tip.at(11.75, LH, -14.25); tip.face(2.5);
+  // (round 2 item 1: both moved along the west rail, inside it, so that their faces show at the left of the picture, turned to the camera)
+  people.marlo = named(R, 'marlo').pose('radio'); people.marlo.at(11.3, LH, -14.3); people.marlo.face(2.71); people.marlo.look([-6, 0, -6]);
+  const tip = tipBot(R, { emblem: o.emblem || 'kite', jars: { music: 8, games: 2, food: 2, sport: 1, making: 1 } }); tip.at(11.25, LH, -14.75); tip.face(2.62);
   // the performers: Luna Loop on the Little Stage (the ground's own performer of the loop) and the four Brass Badgers on the Main Stage
   const little = ground.acts.littleStage; if (little.perf) little.perf.g.visible = false;
   people.luna = named(R, 'luna'); people.badgers = [1, 2, 3, 4].map((i) => named(R, `badger${i}`));

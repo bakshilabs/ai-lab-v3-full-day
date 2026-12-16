@@ -16,7 +16,7 @@ const TUNE = (() => { try { return JSON.parse(new URLSearchParams(location.searc
 // the camera, in units from the middle of the child's shed (x to the east, z to the south, the open side of the shed is z = +2.1)
 export const CAM = { x: 0.2, y: 1.65, z: 6.35, ax: 0.2, ay: 1.36, az: 0, fov: 34, ...(TUNE.cam || {}) };
 // the places, in units from the middle of the shed
-export const PLACE = { stand: [0.55, 0.35], juno: [-0.95, -2.25], nan: [2.1, 1.45], pickle: [1.45, 1.75], ...(TUNE.place || {}) };
+export const PLACE = { stand: [0.55, 0.35], juno: [-0.95, -2.25], nan: [2.1, 1.9], pickle: [1.55, 1.95],   /* PROUD-PLAN round 2 item 3 */ ...(TUNE.place || {}) };
 // the stand: k is its size (1 is the size of the numbers below); inv is the size of the invention on it
 export const SIZE = { k: 0.62, inv: 0.62, nanY: 0.14, ...(TUNE.size || {}) };
 // the boards held on the screen, in pixels of the picture at 1280 by 520 (scaled with the picture): x, y, w, h
@@ -44,12 +44,12 @@ export function makeWorld(o = {}) {
   const stool = group(yard.root, np[0], 0.08, np[2]); cyl(stool, 0, 0, 0, 0.26, 0.28, 0.06, M('#6e4a2e', { shine: 20 }), { seg: 18 }).position.y = 0.42;
   for (let i = 0; i < 3; i++) { const a = i * 2.09; const leg = box(stool, Math.sin(a) * 0.17, 0, Math.cos(a) * 0.17, 0.05, 0.45, 0.05, M('#5a3a22')); leg.rotation.z = Math.sin(a) * 0.12; leg.rotation.x = -Math.cos(a) * 0.12; }
   stool.scale.y = SIZE.nanY / 0.5;   // a low stool, so that Nan Dot's head stays under the chalkboard's lower edge
-  F.nanDot.at(np[0], SIZE.nanY, np[2]).face(toward(np, L(PLACE.stand[0], 0, PLACE.stand[1])) + 0.35).pose('sit');
+  F.nanDot.at(np[0], SIZE.nanY, np[2]).face(toward(np, eye) - 0.6).pose('sit');   // PROUD-PLAN round 2 item 3: her face by three quarters, her body still turned to the stand
   // her wheeled shopping trolley beside her
   const tr = group(yard.root, np[0] + 0.55, 0.08, np[2] - 0.25, -0.5); box(tr, 0, 0.12, 0, 0.42, 0.62, 0.32, M('#86427a', { shine: 15 })); box(tr, 0, 0.74, 0, 0.44, 0.05, 0.34, M('#5e2f55'));
   cyl(tr, -0.2, 0.06, 0, 0.07, 0.07, 0.05, M('#2a2a33'), { rx: Math.PI / 2 }).position.set(-0.2, 0.07, 0.17); cyl(tr, -0.2, 0.06, 0, 0.07, 0.07, 0.05, M('#2a2a33'), { rx: Math.PI / 2 }).position.set(-0.2, 0.07, -0.17);
   cyl(tr, 0.21, 0.4, 0, 0.018, 0.018, 0.75, M('#c9ced6', { shine: 80 })).position.set(0.21, 0.82, 0);
-  const pk = L(PLACE.pickle[0], 0.08, PLACE.pickle[1]); F.pickle.at(...pk).face(toward(pk, eye) - 1.2).sit(false);
+  const pk = L(PLACE.pickle[0], 0.08, PLACE.pickle[1]); F.pickle.at(...pk).face(toward(pk, eye) - 0.5).sit(false);
 
   // ---- the build stand: a frame in the child's colour, with the socket at the top, the cradle in the middle and three brackets on its right side ----
   const ST = group(yard.root, ...L(sx, 0.08, sz)); ST.rotation.y = 0; const K = SIZE.k; const SG = group(ST); SG.scale.setScalar(K);

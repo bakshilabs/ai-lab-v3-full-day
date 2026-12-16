@@ -17,6 +17,9 @@ import { PARTS, facts } from '../../yard/judge.js';
 import { briefCard } from '../../yard/brief-card.js';
 import { makeWorld, toView } from './scene.js';
 import { chalk } from './chalk.js';
+import { drawStamp } from '../../yard/parts.js';
+import { COL } from '../../yard/mats.js';
+import { shot as miniShot, inventionWith } from '../6-prize-giving/mini.js';
 
 const PART = '3-frankenstein-builder', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 setPlace({ number: 8, town: 'Impossible Inventions', level: 'Frankenstein Builder', label: '' });
@@ -85,6 +88,10 @@ function bubble(who, text) { closeBubble(); bub = el('div', 'ii-bub'); bub.textC
 function closeBubble() { if (bub) bub.remove(); bub = null; bubWho = null; }
 function placeBubble() { if (!bub) return; const [x, y] = toView(bubWho === 'nan' ? Wd.anchors.nanHead() : Wd.anchors.junoHead()), w = bub.offsetWidth, h = bub.offsetHeight;
   // Juno's bubble stands to the left of the dial, so that it never hides the weight; Nan Dot's is above her head
+  // PROUD-PLAN round 2 item 3: Nan Dot's bubble opens to the right of her head, its tail on its left side, never over the brief card or the chalkboard
+  if (bubWho === 'nan') { const sc = view.clientHeight / 520, hp = Wd.wpos(Wd.F.nanDot.head), r = hp.clone(), tp = hp.clone(); r.x += 0.28; r.y += 0.25; tp.y += 0.55;
+    const [rx] = toView(r), [, ty] = toView(tp), tabsLow = tabsBox.offsetTop + tabsBox.offsetHeight + 10 * sc;
+    const left = Math.min(view.clientWidth - w - 8, rx + 28 * sc), top = Math.max(ty, tabsLow); bub.classList.add('side'); bub.style.left = `${left}px`; bub.style.top = `${top}px`; return; }
   const left = bubWho === 'juno' ? Math.max(8, Math.min(dial.offsetLeft, dialLine.offsetLeft) - w - 6) : Math.max(8, Math.min(view.clientWidth - w - 8, x - w / 2)); bub.style.left = `${left}px`; bub.style.top = `${Math.max(6, y - h - 12)}px`; bub.style.setProperty('--tail', `${Math.max(16, Math.min(w - 16, x - left))}px`); }
 const remark = (key, text) => { if (ST.juno.has(key)) return; ST.juno.add(key); bubble('juno', text); };
 // a remark stays until the child's next press on anything; the first press starts the shed's sounds
@@ -136,10 +143,14 @@ let placeXY = {};
 function place() {
   const Wv = view.clientWidth, Hv = view.clientHeight, sc = Hv / 520, rolling = ST.step === 'end';
   // the pegboard's plates in two rows of four, inside the board's box; the fetch button at the top right of the board, beside the brief card
-  const pb = Wd.pegBox(), pitch = pb.w / 4, plate = Math.round(80 * Math.max(1, sc)), rowH = plate + 38 * sc;
-  const y0 = pb.y + pb.h - 2 * rowH - 2 * sc;
-  ST.rail.forEach((id, i) => { const { b, lab } = plates[id], r = Math.floor(i / 4), c = i % 4; const cx = pb.x + pitch * (c + 0.5), cy = y0 + r * rowH + plate / 2 + 6 * sc;
-    b.style.width = b.style.height = `${plate}px`; b.style.left = `${cx - plate / 2}px`; b.style.top = `${cy - plate / 2}px`; lab.style.left = `${cx}px`; lab.style.top = `${cy + plate / 2 + 3 * sc}px`; lab.style.width = `${pitch - 6}px`;
+  // PROUD-PLAN round 2 item 3: plates of 70 at a picture height of 520 (never under 56); each name straight under its plate on at most two lines; the second
+  // row begins 6 pixels under the first row's names, and the lowest name ends 6 pixels above the board's lower edge
+  const pb = Wd.pegBox(), pitch = pb.w / 4, plate = Math.max(56, Math.round(70 * sc)), gap = 3 * sc;
+  for (const id of ST.rail) plates[id].lab.style.width = `${pitch - 6}px`;
+  const labH = Math.max(0, ...ST.rail.map((id) => plates[id].lab.offsetHeight)), rowH = plate + gap + labH + 6 * sc;
+  const y0 = pb.y + pb.h - 6 * sc - (rowH + plate + gap + labH) - plate / 2;
+  ST.rail.forEach((id, i) => { const { b, lab } = plates[id], r = Math.floor(i / 4), c = i % 4; const cx = pb.x + pitch * (c + 0.5), cy = y0 + r * rowH + plate;
+    b.style.width = b.style.height = `${plate}px`; b.style.left = `${cx - plate / 2}px`; b.style.top = `${cy - plate / 2}px`; lab.style.left = `${cx}px`; lab.style.top = `${cy + plate / 2 + gap}px`; lab.style.width = `${pitch - 6}px`;
     const away = !!placeOf(id) || (ST.drag && ST.drag.id === id); b.classList.toggle('empty', away); vis(b, !rolling); vis(lab, !rolling); b.classList.toggle('held', ST.held === id); });
   fetchBtn.style.left = `${pb.x + pb.w - fetchBtn.offsetWidth - 8 * sc}px`; fetchBtn.style.top = `${pb.y + 6 * sc}px`;
   vis(fetchBtn, !rolling && ST.step !== 'open');
@@ -165,7 +176,8 @@ function place() {
     if (k === 'join' && tOn) vis(labs.seat, false); }   // handover pass: as for the extras, the join's tag takes the place of the word "Seat" beside it
   // the dial on the left post, and its line under it
   const [dx, dy] = toView(Wd.anchors.dial()); const ds = Math.round(112 * sc); dial.style.width = dial.style.height = `${ds}px`; dial.style.left = `${dx - ds + 10 * sc}px`; dial.style.top = `${dy - ds / 2}px`; vis(dial, !rolling && !nameBoard);   // handover pass: the name board covers the dial, whose box lay over the reels' arrows
-  dialLine.style.width = `${210 * sc}px`; dialLine.style.left = `${dx - ds / 2 + 10 * sc - 105 * sc}px`; dialLine.style.top = `${dy + ds / 2 + 2 * sc}px`; vis(dialLine, !rolling);
+  // PROUD-PLAN round 2 item 3: the weight line is 150 wide and ends at the dial's right edge, left of the stand's post; hidden while the name board is down
+  dialLine.style.width = `${150 * sc}px`; dialLine.style.left = `${dx + 10 * sc - 150 * sc}px`; dialLine.style.top = `${dy + ds / 2 + 2 * sc}px`; vis(dialLine, !rolling && !nameBoard);
   // the chalk on the board, the cord's handle at its right, the rail of tries under it
   const cb = Wd.chalkBox(); CH.size(cb.w, cb.h); board.style.left = `${cb.x}px`; board.style.top = `${cb.y}px`;
   const [hx, hy] = Wd.handleXY(); cordBtn.style.left = `${hx}px`; cordBtn.style.top = `${hy}px`; vis(cordBtn, !!ST.fit.way && !ST.busy && !rolling && !ST.compare && ST.step !== 'open'); Wd.setCordHandle(!!ST.fit.way && !rolling);
@@ -306,10 +318,17 @@ async function wheelOut() { if (ST.busy || ST.step !== 'name') return; C.moveOn+
     first: storedFirst() || ST.first || { wayUp: I.wayUp, seat: I.seat, extras: I.extras, crosses: [] }, last: last ? { wayUp: last.wayUp, seat: last.seat, extras: last.extras, crosses: last.crosses } : null };
   record.put('build', b);
   if (nameBoard) nameBoard.classList.add('away');
-  bubble('nan', W.nanEnd); flo([W.end(nameText(), sourcesList(I))]);
-  await Wd.rollOut(); ST.busy = false;
+  const named = nameText(); bubble('nan', W.nanEnd); flo([W.end(named, sourcesList(I))]);
+  await Wd.rollOut(); endCard({ wayUp: I.wayUp, seat: I.seat, extras: [...I.extras] }, named); ST.busy = false;
   try { if (FRAMED) window.parent.postMessage({ impossibleInventions: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
   setTray([el('span', 'ii-push'), btn(NEXT || W.map, 'sun', () => { C.moveOn++; try { if (FRAMED) window.parent.postMessage({ impossibleInventions: 'next', part: PART }, '*'); else location.href = '../../game/index.html'; } catch (e) { /* nothing */ } })]); }
+// PROUD-PLAN round 2 item 3: when the invention has rolled out, a paper card with its picture and its name lies over the empty pegboard. It cannot be pressed
+function endCard(parts, name) { const c = el('figure', 'ii-endcard'); let src = '';
+  try { src = miniShot((g) => inventionWith(g, parts, 'tin'), { bg: '#f3ead6', w: 660, h: 420, yaw: -0.45 }).toDataURL('image/jpeg', 0.86); } catch (e) { src = ''; }
+  const paint = COL.paints[mark.paint] || COL.paints.teal; const m = document.createElement('canvas'); m.width = m.height = 64; const mx = m.getContext('2d');
+  mx.fillStyle = '#fbf3e4'; mx.beginPath(); mx.arc(32, 32, 30, 0, 7); mx.fill(); mx.lineWidth = 4; mx.strokeStyle = paint; mx.beginPath(); mx.arc(32, 32, 27, 0, 7); mx.stroke(); drawStamp(mx, mark.stamp || 'cog', 32, 32, 20, paint);
+  c.innerHTML = `${src ? `<img class="pic" alt="" src="${src}">` : ''}<figcaption><img class="mk" alt="" src="${m.toDataURL()}"><span></span></figcaption>`; c.querySelector('span').textContent = name; c.style.setProperty('--ii-paint', paint);
+  const sc = view.clientHeight / 520; c.style.left = `${60 * sc}px`; c.style.top = `${236 * sc}px`; c.style.setProperty('--k', sc); layer.append(c); }
 function storedFirst() { try { const raw = JSON.parse(localStorage.getItem(record.KEY) || '{}'); return raw.build && raw.build.first ? raw.build.first : null; } catch (e) { return null; } }
 // "the rope hoist from one idea, the kennel pod from another and the safety strap from a third" (the general forms are listed in game/NEW-WORDS.md)
 function sourcesList(I) { const parts = [I.wayUp, I.seat, ...I.extras].filter(Boolean); const groups = []; for (const id of parts) { const src = (IDEAS.find((d) => [d.parts.wayUp, d.parts.seat, ...d.parts.extras].includes(id)) || {}).id || id;

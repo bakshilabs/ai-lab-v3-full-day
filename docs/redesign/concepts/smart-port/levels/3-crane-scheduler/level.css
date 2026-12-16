@@ -49,7 +49,7 @@
 
 /* the result: white words at the berths and over the rail, and the two marks */
 .cr-res { position: absolute; inset: 0; pointer-events: none !important; }
-.cr-line { position: absolute; margin: 0; font-weight: 800; font-size: 22px; line-height: 1.15; max-width: 190px; text-align: center; }
+.cr-line { position: absolute; margin: 0; font-weight: 800; font-size: 21px; line-height: 1.15; max-width: 280px; text-align: center; }   /* wider, so that each ship has one or two lines (PROUD-PLAN item 5) */
 .cr-line.cr-idle { max-width: 600px; }
 .cr-line.cr-idle { font-size: 21px; }
 .cr-marks { display: flex; gap: 26px; }

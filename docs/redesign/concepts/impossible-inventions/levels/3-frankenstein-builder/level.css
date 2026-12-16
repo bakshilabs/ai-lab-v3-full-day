@@ -111,3 +111,13 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   box-shadow: 0 3px 8px rgba(20,28,48,.28); pointer-events: none; transform-origin: 50% 100%; animation: iiPop .22s ease-out; }   /* handover pass: a second z-index of 4 put Juno's bubble under the brief card (6), which hid her words */
 .ii-bub::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -11px; margin-left: -10px; border: 11px solid transparent; border-bottom: 0; border-top-color: #fffdf7; }
 @keyframes iiPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* PROUD-PLAN round 2 item 3: Nan Dot's bubble opens to the right of her head, with its tail on its left side */
+.ii-bub.side { max-width: 220px; }
+.ii-bub.side::after { left: -11px; top: 16px; bottom: auto; margin-left: 0; border: 11px solid transparent; border-left: 0; border-right-color: #fffdf7; }
+/* PROUD-PLAN round 2 item 3: the paper card of the finished invention over the empty pegboard; it only tells, so it has no outline and cannot be pressed */
+.ii-endcard { position: absolute; z-index: 6; width: calc(330px * var(--k, 1)); margin: 0; padding: 12px 12px 10px; background: #fff; box-shadow: 0 12px 22px rgba(10,16,40,.5); transform: rotate(2deg); pointer-events: none; animation: iiCard .6s ease-out both; }
+.ii-endcard > .pic { display: block; width: 100%; height: calc(210px * var(--k, 1)); object-fit: cover; }
+.ii-endcard figcaption { display: flex; align-items: center; gap: 10px; margin-top: 8px; color: var(--ii-paint, #1f9e96); font: 800 22px/1.1 "Trebuchet MS", system-ui, sans-serif; }
+.ii-endcard .mk { width: 34px; height: 34px; }
+@keyframes iiCard { 0% { opacity: 0; transform: translateY(-14px) rotate(0); } 100% { opacity: 1; transform: rotate(2deg); } }
