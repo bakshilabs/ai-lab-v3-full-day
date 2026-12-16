@@ -18,7 +18,7 @@ export const HOUR = 10;
 export const PX = Object.fromEntries(Object.entries(CRANE_PLACES).map(([k, p]) => [k, p.x]));   // W1 -30 ... E2 30
 export const PLACE_LIST = ['W1', 'W2', 'M1', 'M2', 'E1', 'E2'];
 // the camera on the shed roof: about as high as the cabs, looking south past the rail (at about the middle of the picture) to the ships
-export const CAM = { eye: [0, 12.5, -25], at: [-4.3, 0.3, 24], fov: 60 };
+export const CAM = { eye: [0, 11.5, -9], at: [-3, 2.5, 24], fov: 62 };   // PROUD-PLAN item 5 (was eye 0, 12.5, -25, at -4.3, 0.3, 24, fov 60)
 const ROOF_Y = 10.9;
 // the ships at their berths; the loads stand on each deck in columns, two loads high on the big ships, one on Puffin
 const SHIP_AT = { star: { kind: 'northernStar', x: BERTHS.East.x, cols: [-6, 0, 6], high: 2, colours: ['coral', 'teal', 'violet', 'green', 'rust', 'white'] },
