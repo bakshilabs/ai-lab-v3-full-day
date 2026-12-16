@@ -126,3 +126,66 @@ Each slip is the sentence shown when the discovery is made. Each clue is shown i
 - W36: `{bubble}` must be a noun phrase that follows “you kept” without further changes.
 - W40: written as a title of five words in sentence case.
 - W41 follows the owner's rule that Florence may say once that a card is face down. It says nothing about missing or losing anything.
+
+## Proud test, round 1
+
+These are the words that Part 4 of `game/PROUD-PLAN.md` asks for. Each has the plan's item number (P4-1 to P4-4), where it appears, and the exact words. Words in curly brackets are filled in by the game, and each one has a line saying what goes there. Where an earlier sentence from `game/NEW-WORDS.md` is confirmed, it is given again word for word so that the builder has one place to copy from.
+
+### P4-1. Fake Out!, the last result (plan item 9)
+
+- **P4-1.** Florence's band, on the last result, in place of the three result lines (which stay under the pictures): Tip counted the watching, so it pushed the clip. Proof from a source is what gave people a reason to turn back.
+
+### P4-2. For You Festival, the ending (plan item 7)
+
+- **P4-2.** Wren, in the last picture, as Bo runs to the door of the Pixel Tent: Look, Bo is going back to the Pixel Tent. That is the fifth time today!
+
+### P4-3. The Bubble, the two missing sentences (plan item 13 of `NEW-WORDS.md`)
+
+- **P4-3a.** Step 7, an hour in which something new was tried and nothing new was loved, and most visits were not things Bo does not care for. Where: the result sentence, in place of “He found nothing new that he loved.” Words: Bo got {n} smiles of 24. He tried some new things, but he did not find a new favourite this time. (`{n}` is the number of smiles, as a number.)
+- **P4-3b.** Step 11, the closing sentence for a bubble with a window in which nothing new was loved. Where: Florence's band, in place of “Bo’s bubble has a window now.” The sentence “Listen. Something is happening at the Little Stage.” still follows it. Words: Bo’s bubble has a window now. He has not found a new favourite yet, but you can open a different window and try again.
+
+### P4-4. The sentences the levels make from patterns
+
+Each form below is confirmed as it stands or replaced. `{Name}` is the visitor's name, `{she/he}` is “she” for Ines and Wren and “he” for Tariq, `{kind}` is a kind of act or attraction written as the plan writes it (for example “music”, “sport”), `{n}` is a number of marbles, and `{attraction}` is the attraction's name without “the”. Where two `{kind}` are in one sentence, the first is the kind shown and the second is the kind of the jar being filled, as in the builder's notes.
+
+#### Pick the Line-up
+
+- **P4-4a.** Step 8, three or more kinds “for you”. Replaced. Words: The {kind} jar has {n} marbles, the {kind} jar has {n} and the {kind} jar has {n}. All of them are full enough, so Tip picks those kinds one after another.
+- **P4-4b.** Step 8, every jar empty. Confirmed. Words: You sent every act away, so Tip still knows nothing about you.
+- **P4-4c.** Step 10, a token that was “Watch again” or “stayed” of another kind. Replaced. Words: One marble went into the {kind} jar. The {kind} jar is still not full, so try another.
+- **P4-4d.** Step 10, a “More like this” token of another kind. Replaced. Words: Two marbles went into the {kind} jar. The {kind} jar is still not full, so try another.
+- **P4-4e.** Step 10, a “Not for me” token on a jar that was already empty. Replaced. Words: That jar was already empty, so nothing changed. The {kind} jar is still not full, so try another.
+- **P4-4f.** Step 12, every jar empty. Confirmed. Words: You sent every act away, so Tip still knows nothing about you. Three visitors are waiting, and each of them is different.
+- **P4-4g.** Step 12, more than one kind “for you”. Confirmed. Words: Tip has learned what you do, and it picked {kind} and {kind} for you. Three visitors are waiting, and each of them is different.
+- **P4-4h.** The word over Marlo's shelf in step 10. Confirmed. Words: Marlo
+
+#### For You Festival
+
+- **P4-4i.** Step 6, one kind “for you”, not Wren's games jar from the morning. Confirmed. Words: {Name}’s {kind} jar has {n} marbles. So Tip picked only {kind}. Tip does not count how far it is to walk.
+- **P4-4j.** Step 6, three kinds “for you”. Replaced, so that it reads the same for every visitor. Words: {Name}’s {kind} jar has {n} marbles, the {kind} jar has {n} and the {kind} jar has {n}. So Tip picked {kind}, {kind} and {kind} in turn. Tip does not count how far it is to walk.
+- **P4-4k.** Step 6, every jar empty. Replaced. Words: {Name}’s jars are empty, so Tip has nothing to go on.
+- **P4-4l.** Step 7, during a walk, when the visitor will sit down. Confirmed. Words: This is a long way for {Name}.
+- **P4-4m.** Step 7, during a walk, when the route passes the place the visitor wishes for. Replaced. Words: {Name} wishes to go to {attraction}, but the route only goes past it.
+- **P4-4n.** Step 7, during a walk, otherwise. Confirmed, the brief's own sentence. Words: Watch their faces at each stop.
+- **P4-4o.** Step 9, a visitor who sat down, with any attraction. Confirmed. Words: I never got to {attraction}. My feet gave up.
+- **P4-4p.** Step 9, a visitor who missed a place. Confirmed. Words: I wish I had seen {attraction}.
+- **P4-4q.** Step 11, a kind's jar rose but no new kind became “for you”. Confirmed. Words: Tip learned that {Name} likes {kind}, because {she/he} smiled at {attraction}. When it fits, this follows: But Tip still knows nothing about {kind}, because {she/he} has not been there. (In the second sentence `{kind}` is a different kind from the first, the one the visitor has not yet visited.)
+- **P4-4r.** Step 11, nothing changed. Confirmed. Words: {Name}’s jars did not change.
+- **P4-4s.** Step 13, two or three visitors still sit down. Replaced, because the names were fixed in the sample. Words: Each of them has a route now. {Name} and {Name} still have to sit down before the end. You can come back and change it. (With three, “{Name}, {Name} and {Name} still have to sit down before the end.” With one, “{Name} still has to sit down before the end.”)
+- **P4-4t.** Step 13, nobody sits down but someone has fewer than 10 smiles. Confirmed. Words: Each of them has a route now. You can come back and change it.
+- **P4-4u.** Step 5, Florence's band while “Ask Tip for a route for each of them” waits (listed in `NEW-WORDS.md` as missing). Words: Tip will plan a route for each of them. Press the button and watch what it picks.
+
+#### The Bubble
+
+- **P4-4v.** Step 2, a place's card, for each of the four places. Confirmed in this form. Words: {The place}. Bo’s {kind} jar is empty, so Tip has never shown him this. (`{The place}` is the place's name with its capital letter, for example “The Climbing Wall”.)
+- **P4-4w.** Step 2, a place's card for food. Confirmed. Words: {The place}. Bo’s food jar has 1 marble, far fewer than his games jar, so Tip does not show him this.
+- **P4-4x.** Step 7, a new favourite is found. Replaced, so that it reads easily. Words: Bo got {n} smiles of 24. He still had {number word} game {tent or tents}, and he found {the place}, which he loves. (`{number word}` is “one”, “two” and so on; `{tent or tents}` is “tent” for one and “tents” for more.)
+- **P4-4y.** Step 8, why card for a game tent. Confirmed. Words: This was the {first to eighth} game tent. Tip picked it because the games jar is full. (From the third game tent on, this follows: Bo has had enough of games for now, and Tip does not count that.)
+- **P4-4z.** Step 9, when Tip's jar for a kind gains its first marbles. Confirmed. Words: Tip has put marbles in Bo’s {kind} jar. It could only learn that because you let {kind} in.
+- **P4-4aa.** After “Change the bubble and try again”, Florence's standing sentence. Confirmed as the sentences already written: when a window is open, the window sentence of step 6 (“Now turn the wheel…”); when none is open, the step 1 sentence (“Click the pale places outside…”). No new words.
+
+### Not written here, for the builders and the owner
+
+- The plan says no other words are needed. The other gaps in `game/NEW-WORDS.md` (the joined game's home view sentences and last buttons of levels 0 to 5, and Fake Out! steps 4, 10 and 15) were not asked for in Part 4, so none is written here.
+- P4-1 sums up the last hour in the same way for every result, so that it is true whatever the child did, and says nothing was won or scored.
+- P4-2 is spoken by Wren. If the owner wants Bo's tent to be named by Florence instead, the sentence can be moved to her band.
