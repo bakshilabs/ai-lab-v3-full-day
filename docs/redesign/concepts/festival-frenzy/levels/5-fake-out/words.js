@@ -6,6 +6,8 @@ import { fake, CARDS, walk, hour, BO, VISITORS, tipRoute, WHEEL } from '../../gr
 export const W = {
   // proud plan item 9: Florence's band on the last result (WORDS-WRITTEN.md, P4-1)
   lastSum: 'Tip counted the watching, so it pushed the clip. Proof from a source is what gave people a reason to turn back.',
+  // WORDS-WRITTEN.md P5-1 (proud test, round 2): Florence's band on the last result after the rule "Pause it and ask the crew to check"
+  lastSumPause: 'Tip waited for the crew to check the second clip, so nobody set off. Checking first is what kept people from walking to a stage for no reason.',
   // the instruction pages and the sentences of part one
   page1: 'A clip says there is a secret show at the Boathouse Stage. It has been watched 9,400 times, so Tip is boosting it.',
   page2: 'I have not checked it, and nobody else has.',
@@ -115,7 +117,7 @@ export function lastHour({ routes, bubble, viral, rule3 }) { const useful = usef
     secondSetOff === 0 ? 'Trustworthy: nobody set off for the second clip.' : 'Trustworthy: 60 people set off for the second clip before it was checked.'];
   const marks = [useful >= 30 ? 'g' : useful >= 21 ? 'f' : 'p', v.found ? 'g' : v.triedNew ? 'f' : 'p', secondSetOff === 0 ? 'g' : 'p'];
   const mega = viral && MEGA_OK.includes(viral.megaphone) ? viral.megaphone : 'normal', crowdOk = !(viral && viral.last && viral.last.outside > 0);
-  return { useful, varied: v, secondSetOff, lines, marks, mega, crowdOk, say: rule3 === 'boost' ? [W.lastSum] : lines.slice() }; }
+  return { useful, varied: v, secondSetOff, lines, marks, mega, crowdOk, say: rule3 === 'boost' ? [W.lastSum] : [W.lastSumPause] }; }
 // proud plan item 9: one summing-up sentence in the band, the three lines staying under the pictures. The writer's sentence says that Tip pushed the
 // clip, which is true only when the child's rule was "Boost it straight away"; after "Pause it" the band keeps the three lines (QUESTIONS.md)
 // step 19: Florence's last words, made from the kept results (the brief's two examples)

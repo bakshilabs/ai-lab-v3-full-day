@@ -133,6 +133,6 @@ export function droneShow(ground, R, emblem) {
     hang() { st.phase = 'hang'; st.u = 1; st.rise = 1; ground.drones.fly(1); ground.drones.k = 1; },
     away() { st.phase = 'away'; st.away = 0; },
     // after the show the emblem drifts back up to hang high over the stage, where the later steps' lower camera sees it whole (PROUD-PLAN item 2)
-    late(k = 1) { const L = [0, 14.6, -24.0], f = 0.85 * 7.6 / SKY.size;   // (round 2 item 3) 0.85 of its size, its top 31 and its bottom 172 pixels down sky.position.set(SKY.c[0] + (L[0] - SKY.c[0]) * k, SKY.c[1] + (L[1] - SKY.c[1]) * k, SKY.c[2] + (L[2] - SKY.c[2]) * k); sky.scale.setScalar(1 + (f - 1) * k); },
+    late(k = 1) { const L = [0, 14.6, -24.0], f = 0.85 * 7.6 / SKY.size; /* (round 2 item 3) 0.85 of its size, further back and higher: its top 31 and its bottom 172 pixels down */ sky.position.set(SKY.c[0] + (L[0] - SKY.c[0]) * k, SKY.c[1] + (L[1] - SKY.c[1]) * k, SKY.c[2] + (L[2] - SKY.c[2]) * k); sky.scale.setScalar(1 + (f - 1) * k); },
     total };
   return me; }

@@ -509,7 +509,7 @@ const rectOf = (e) => { if (!e || e.hidden || e.closest('[hidden]') || getComput
 const trayBtn = (words) => [...document.querySelectorAll('#tray button')].find((b) => b.textContent === words) || null;
 window.fest = { counts: C, get step() { return S.step; }, get phase() { return S.mode; }, get busy() { return S.busy; }, record: () => readField(PART, null), words: () => $('say').textContent, sayLog: () => sayLog.slice(),
   state: () => ({ boosting: D.boosting, boostChecks: D.boostChecks, checks: D.checks.slice(), cards: D.cards.slice(), slots: D.slots.slice(), says: D.says, thread: D.thread, odd: [...D.odd], pausedAfter: D.pausedAfter, rule3: S.rule3, K }),
-  lanterns: () => stream.onPath(), counter: () => streamEl.textContent, believed: () => (believedEl.hidden ? '' : believedEl.textContent), tries: () => REC.tries.slice(), lastHour: () => LAST.lh && { lines: LAST.lh.lines, marks: LAST.lh.marks },
+  lanterns: () => stream.onPath(), counter: () => streamEl.textContent, believed: () => (believedEl.hidden ? '' : believedEl.textContent), tries: () => REC.tries.slice(), lastHour: () => LAST.lh && { lines: LAST.lh.lines, marks: LAST.lh.marks, say: LAST.lh.say },
   lastLines: () => hCols.map((c) => c.ln.textContent), bubble: () => (bub.hidden ? '' : bub.textContent),
   targets: () => ({ rings: Object.fromEntries(Object.entries(RING).map(([k, e]) => [k, rectOf(e)])), threadNext: rectOf(threadRing), pause: rectOf(pauseBtn), lines: lineRings.map(rectOf),
     odd: Object.fromEntries(Object.keys(ODD).map((k) => { const r = bigC.getBoundingClientRect(), [x, y] = oddPx(k); return [k, big.hidden ? null : { x: r.left + x, y: r.top + y }]; })), stop: rectOf(stopBtn), close: rectOf(closeBtn),

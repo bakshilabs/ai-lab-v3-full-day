@@ -23,6 +23,9 @@ const TX = TURNTABLE.x, TZ = TURNTABLE.z;
 export const TURN_CAM = { eye: [TX - 0.6, 3.0, 16.3], at: [TX - 0.4, 0.85, 7.0], fov: 50 };
 // the gate view: beside Rumble's gatehouse, looking south down the yard, with the rows behind and the lorries stopping one at a time in front
 export const GATE_CAM = { eye: [6.2, 2.7, -27.6], at: [-2.2, 1.0, -13.0], fov: 52 };
+// the result at the gate (PROUD-PLAN item 7): from the east side of the apron, looking west, with the lorry at the barrier in the middle, a lorry
+// waiting on Port Road beyond the gate, the people whole by the barrier and the boxes that deserve another look standing clear at the left
+export const RESULT_CAM = { eye: [10, 3.4, -15], at: [-5, 1.2, -17], fov: 56 };
 // the rows: where each track goes (port.js draws the rails the same way), and where a box stands in each row in the gate view
 const TRACK_TO = { cold: [PLACES.coldRow.x, PLACES.coldRow.z], safe: [PLACES.safeBay.x, PLACES.safeBay.z], fast: [PLACES.fastLane.x, PLACES.fastLane.z], ship: [PLACES.shipRow.x, PLACES.shipRow.z], long: [PLACES.longStay.x - 6, PLACES.longStay.z + 6] };
 export const TRACK = {}; for (const [r, [x, z]] of Object.entries(TRACK_TO)) { const d = new THREE.Vector2(x - TX, z - TZ), len = Math.min(d.length(), 9); d.normalize(); TRACK[r] = { u: [d.x, d.y], len, ang: Math.atan2(d.x, d.y) }; }
@@ -66,7 +69,10 @@ export function makeWorld({ flag = 'stripes' } = {}) {
     g.userData.id = String(id); g.visible = false; BX[id] = g;
     if (b.diamond) { const t = insideTex('diamond'); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(-BOX.l / 2 - 0.02, BOX.h * 0.55, 0); m.rotation.y = -Math.PI / 2; g.body.add(m); }
     if (b.cross) { const t = canvasTex(256, 96, (x, w, h) => { x.fillStyle = '#f7f4ee'; x.fillRect(0, 0, w, h); x.fillStyle = '#2f6fd0'; x.font = '900 58px Bricolage Grotesque, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Hospital', w / 2, h / 2 + 3); }, { clamp: true });
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.56), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(BOX.l * 0.12, BOX.h * 0.55, BOX.w / 2 + 0.02); g.body.add(m); } }
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.56), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(BOX.l * 0.12, BOX.h * 0.55, BOX.w / 2 + 0.02); g.body.add(m); }
+    /* the plug lamp on the fridge unit: lit while the box is cold, dark when it went warm (PROUD-PLAN item 7) */
+    if (b.fridge) { const lm = new THREE.MeshStandardMaterial({ color: '#7be08a', emissive: '#3fdc5a', emissiveIntensity: 1.6, roughness: 0.3 }); const l = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), lm); l.position.set(-BOX.l / 2 - 0.2, BOX.h * 0.82, -0.6); g.body.add(l);
+      g.plugLamp = (on) => { lm.color.set(on ? '#7be08a' : '#30343a'); lm.emissiveIntensity = on ? 1.6 : 0; }; } }
   const deckY = 0.26;
   function putOnTable(id, a = Math.PI) { if (onTable && onTable !== BX[id]) onTable.visible = false; const b = BX[id]; onTable = b; b.visible = true; b.position.set(TX, deckY, TZ); setTurn(a); return b; }
   // a box rolls on to the turntable from the pads at the right, in 0.8 seconds
@@ -156,7 +162,7 @@ export function makeWorld({ flag = 'stripes' } = {}) {
   const onBed = (b, L) => { b.visible = true; b.rotation.set(0, L.rotation.y, 0); const off = new THREE.Vector3(-1.0, 0.9, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), L.rotation.y); b.position.set(L.position.x + off.x, 0.9, L.position.z + off.z); };
   const follow = (b, L) => () => onBed(b, L);
   async function drive(L, from, to, sec, b) { await tw(sec, (k) => { const e = ease(k); L.position.set(from[0] + (to[0] - from[0]) * e, 0, from[2] + (to[2] - from[2]) * e); if (b) onBed(b, L); }); }
-  function gateHome() { lor.visible = false; van.visible = false; if (van.doors) van.doors(0); G.lift(0); dripOn = null; puddle.visible = false; jonah.visible = false; for (const b of Object.values(BX)) b.visible = false;
+  function gateHome() { placePeople(PEOPLE_HOME, GATE_CAM); for (const b of Object.values(BX)) if (b.plugLamp) b.plugLamp(true); lor.visible = false; van.visible = false; if (van.doors) van.doors(0); G.lift(0); dripOn = null; puddle.visible = false; jonah.visible = false; for (const b of Object.values(BX)) b.visible = false;
     priya.face && priya.face('smile'); priya.pose('stand'); marla.pose('stand'); marla.face && marla.face('smile'); rumble.ask(false); rumble.face('happy'); }
   // a box in good order: its lorry is loaded at the barrier and drives out through the gate
   async function goodLorry(id, sec) { const b = BX[id]; lorryAt(lor, STOP); onBed(b, lor); sound('bong', { pitch: SORT.boxes[id].colour, gain: 0.35 }); G.lift(1); await drive(lor, STOP, EXIT, sec, b); b.visible = false; lor.visible = false; G.lift(0); }
@@ -183,9 +189,22 @@ export function makeWorld({ flag = 'stripes' } = {}) {
     const A = [PARK[0], 0, PARK[2] - 6]; L.rotation.y = 0; L.position.set(...A); await tw(sec * 0.3, (k) => { L.position.z = A[2] + 6 * ease(k); }); sound('horn', { gain: 0.3 });
     await tw(sec * 0.35, (k) => { L.rotation.y = Math.PI * ease(k); }); await tw(sec * 0.35, (k) => { L.position.z = PARK[2] - 6 * ease(k); }); L.visible = false; }
   // where the boxes that did not go on in good order stand for the result
-  function standForResult(list) { gateHome(); list.forEach((id, i) => { const b = BX[id]; b.visible = true; b.rotation.set(0, 1.047, 0); b.position.set(...GATE_SPOT(i, list.length)); }); }
+  /* PROUD-PLAN item 7: the result is seen from RESULT_CAM. The boxes stand clear at the left, turned so that their doors and numbers face the
+     camera, or, for a cold box that went warm, its fridge end with the plug lamp dark and a drip under it; the lorry at the barrier carries a box
+     that went on in good order; the people stand whole by the barrier. gateHome() puts everyone back for the test. */
+  const RESULT_SPOT = [[0, -12.2], [-1.2, -6.2], [-4.6, -10.6], [-4.4, -4.0], [-7.6, -8.0], [-7.2, -2.4]];
+  const PEOPLE_HOME = { rumble: [2.2, 0, -23.6], marla: [3.75, 0, -24.3], priya: [1.05, 0, -22.2] }, PEOPLE_RESULT = { rumble: [0.8, 0, -20.2], marla: [2.8, 0, -21.4], priya: [2.2, 0, -18.6] };
+  const PEOPLE_TURN = { rumble: 0.5, marla: -0.6, priya: 0.4 }, PEOPLE = { rumble, marla, priya };
+  function placePeople(at, C) { for (const [k, o] of Object.entries(PEOPLE)) { o.position.set(...at[k]); faceTo(o, C.eye[0], C.eye[2], PEOPLE_TURN[k]); } }
+  function standForResult(list, good = []) { gateHome(); placePeople(PEOPLE_RESULT, RESULT_CAM); const C = RESULT_CAM;
+    list.forEach((id, i) => { const b = BX[id], [x, z] = RESULT_SPOT[Math.min(i, RESULT_SPOT.length - 1)], c = Math.atan2(C.eye[2] - z, C.eye[0] - x), warm = !!(b.plugLamp && SORT.boxes[id].fridge && spoiledIds.has(id));
+      b.visible = true; b.rotation.set(0, warm ? 3 * Math.PI / 4 - c : -c + Math.PI / 4, 0); b.position.set(x, 0, z);
+      if (b.plugLamp) b.plugLamp(!warm);
+      if (warm) { dripOn = [x, 0.9, z]; puddle.visible = true; puddle.position.set(x, 0.06, z); puddle.scale.setScalar(1.6); } });
+    if (good.length) { lorryAt(lor, STOP); onBed(BX[good[0]], lor); } }
+  const spoiledIds = new Set(); const setSpoiled = (ids) => { spoiledIds.clear(); ids.forEach((i) => spoiledIds.add(i)); };
 
-  return { gateHome, goodLorry, spoiled, unsafeRow, unsafeSlip, lateLorry, muddle, standForResult,
+  return { gateHome, goodLorry, spoiled, unsafeRow, unsafeSlip, lateLorry, muddle, standForResult, setSpoiled,
     s, port, cast, extra, tally, finn, desk, car, rumble, marla, priya, jonah, asha, hboat, otter, puffin, lor, van, BX, G, STOP, GATE_SPOT, station, stationAt,
     putOnTable, rollOn, sendDown, setTurn, getTurn, onTable: () => onTable, propose, hover, lit: () => lit, trackParts, askShip, stationLamp, faceTo, faceCam, toView, rectOf, headOf, signXY, signRect, facing, birds, crab: crabby, salty, wag };
 }

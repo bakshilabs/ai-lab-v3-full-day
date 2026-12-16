@@ -352,7 +352,13 @@ async function theEnd() { if (S.busy) return; closeCard(); closeWhy(); const kep
   setTray([sp(), b]); setNext(b); }
 
 // ---- the loop ----------------------------------------------------------------------------------------------------------------------------------
+// PROUD-PLAN round 2 item 4: when Bo cheers or waves, his arms go up beside his head and never across his face (the shared people raise their arms
+// forwards; seen from the front at Bo's visits that crosses his face). Read after his own tick: both arms raised is a cheer, the right one alone a wave.
+function armsBeside(t) { const la = bo.LA.g.rotation.x, ra = bo.RA.g.rotation.x;
+  if (la < -2.2 && ra < -2.2) { const k = Math.sin(t * 9) * 0.12; bo.LA.g.rotation.x = bo.RA.g.rotation.x = -0.25; bo.LA.g.rotation.z = 2.75 + k; bo.RA.g.rotation.z = -2.75 - k; }
+  else if (ra < -2.2) { bo.RA.g.rotation.x = -0.25; bo.RA.g.rotation.z = -2.6 + Math.sin(t * 12) * 0.25; } }
 s.tick = (t, dt) => { ground.tick(t, dt); tip.tick(t, dt); post.tick && post.tick(t, dt); alive.tick(t, dt); for (const p of [bo, wren, ...extras]) p.tick(t, dt);
+  armsBeside(t);
   film.mat.uniforms.t.value = t; const rp = film.mat.uniforms.rip.value; if (S.ripple) { const a = (performance.now() - S.ripple.t0) / 1000; if (a > 1.6) S.ripple = null; else rp.set(S.ripple.p.x, S.ripple.p.y, S.ripple.p.z, a); } else rp.w = 0;
   layout(); };
 

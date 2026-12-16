@@ -16,7 +16,7 @@ import { clickSetup } from '../../port/click.js';
 import { sound, ambience } from '../../port/port-sound.js';
 import { spyglass } from '../../port/tube.js';
 import { sort, SORT, tallyRow, sortNow, rowAllowed, hhmm } from '../../port/sim.js';
-import { makeWorld, TURN_CAM, GATE_CAM, HOUR } from './scene.js';
+import { makeWorld, TURN_CAM, GATE_CAM, RESULT_CAM, HOUR } from './scene.js';
 import { LANE, ROWS_ON_SCREEN, ROW_NAME, LINEPIC, STAMPPIC, miniBox } from './pics.js';
 
 const PART = '2-container-sort', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
@@ -256,8 +256,9 @@ function sentence(res, ch) { if (res.good === 11) { const put = putRight(ch, res
 const putRight = (ch, res) => ORDER.filter((id) => ST.changed.has(id) && res.states[id].state === 'good' && (ch.boxes[id].care !== printed(id).care || ch.boxes[id].time !== printed(id).time));
 const markOf = (n) => (n >= 11 ? 'g' : n >= 9 ? 'f' : 'p');
 function showResult(i = ST.tries.length - 1) { clearResult(); ST.showing = i; const { ch, res } = ST.tries[i]; ST.step = ST.tries.length > 1 && i === ST.tries.length - 1 ? 'compare' : 'result';
-  clock.hidden = false; clock.textContent = '17:00'; Wd.s.eye = [...GATE_CAM.eye]; Wd.s.at = [...GATE_CAM.at]; Wd.s.fov = GATE_CAM.fov;
-  const bad = res.order.filter((id) => res.states[id].state !== 'good'); Wd.standForResult(bad); const els = [];
+  clock.hidden = false; clock.textContent = '17:00'; Wd.s.eye = [...RESULT_CAM.eye]; Wd.s.at = [...RESULT_CAM.at]; Wd.s.fov = RESULT_CAM.fov;   /* RESULT_CAM: PROUD-PLAN item 7 */
+  const bad = res.order.filter((id) => res.states[id].state !== 'good'); Wd.setSpoiled(bad.filter((id) => res.states[id].state === 'spoiled'));
+  Wd.standForResult(bad, res.order.filter((id) => res.states[id].state === 'good' && BOXES[id].by === 'lorry')); const els = [];
   // each box that did not go on in good order stands on a yellow plate and wears the teal dashed ring; a click opens its hand-off card
   const plates = bad.map((id, j) => { const b = el('button', 'cs-plate', `<span class="num">${esc(id)}</span>`); b.type = 'button'; b.dataset.box = id; b.setAttribute('aria-label', id); b.addEventListener('click', (ev) => { ev.stopPropagation(); openHandoff(id, ch, res); }); layer.append(b); els.push(b); return { id, el: b }; });
   ringAll = bad.map((id) => () => { const p = Wd.BX[id].position, [x, y] = Wd.toView([p.x, 1.3, p.z]), r = view.getBoundingClientRect(); return { x: r.left + x, y: r.top + y, r: 66 }; }); point(ringAll);

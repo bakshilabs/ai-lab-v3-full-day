@@ -84,7 +84,10 @@ const launch = el('button', 'launch', `<svg viewBox="0 0 150 104" aria-hidden="t
 launch.onclick = () => { if (S.step !== 'start' || S.busy) return tooEarly(); C.moveOn++; if (C.firstAction === null) C.firstAction = Math.round((performance.now() - S.t0) / 100) / 10; lightShow(); };
 const placeLaunch = () => { if (launch.hidden) return; const p = worldOf(people.marlo.RA.hand); const [x, y] = scr(new THREE.Vector3(p.x + 0.25, p.y + 0.12, p.z + 0.2)); launch.style.left = `${Math.round(x - 60)}px`; launch.style.top = `${Math.round(Math.min(y - 60, view.clientHeight - 128))}px`; };
 
-async function opening() { setStep('start'); sayNow(W.start); people.marlo.pose('hold'); for (const n of ['pia', 'tariq', 'wren', 'ines']) people[n].look([0, 3, -20]); people.bo.look([0, 4, -20]);
+async function opening() { setStep('start'); sayNow(W.start);
+  // (round 2 item 3) the opening view looks 4 degrees lower than the later steps, the least that brings Wren's and Bo's whole heads inside the picture
+  { const c = camAt(TILT - 4); s.eye = c.eye; s.at = c.at; s.fov = c.fov; }
+  people.marlo.pose('hold'); for (const n of ['pia', 'tariq', 'wren', 'ines']) people[n].look([0, 3, -20]); people.bo.look([0, 4, -20]);
   launch.hidden = false; placeLaunch(); setTray([]); setNext(launch); S.ready = Math.round((performance.now() - S.t0) / 100) / 10; }
 
 // ---- step 2: the light show ------------------------------------------------------------------------------------------------------------------------

@@ -92,7 +92,8 @@ async function partTwo(p, o = {}) { await click(p, 'toRules', 'Go on to Tip\'s r
   await click(p, 'stampProg', 'the programme\'s stamp'); await sleep(900); if (o.shots) await shot(p, 'stamp-right'); await holdNext(p);
   await until(p, () => window.fest.phase === 'last' && !window.fest.busy, null, 180000); await sleep(1200); await shot(p, 'last-result');
   const lh = await p.evaluate(() => ({ lines: window.fest.lastLines(), words: window.fest.words() })); console.log('   last hour:', lh.lines.join(' | '));
-  if (!lh.lines.every((l) => lh.words.includes(l.replace(/^[✓–✕]\s*/, '')))) fail(`the last hour's sentence does not equal its lines: ${lh.words}`);
+  // (round 2 item 6) the band holds the one sentence the level gives for the hour (P4-1 after Boost, P5-1 after Pause), not the three lines again
+  { const want = (await p.evaluate(() => window.fest.lastHour().say)).join(' '); if (!lh.words.includes(want)) fail(`the last hour's sentence is not the level's own: ${lh.words}`); }
   if (o.change) { await click(p, 'change', 'Change the rule and run the hour again'); await sleep(800); await click(p, 'boost', 'Boost it straight away'); await click(p, 'run', 'Run the hour again'); await sleep(3500); if (o.shots) await shot(p, 'hour-again');
     await until(p, () => window.fest.phase === 'last' && !window.fest.busy, null, 180000); await sleep(1200); await shot(p, 'last-result-boost');
     const lb = await p.evaluate(() => window.fest.lastHour()); console.log('   last hour with boost:', lb.marks.join(' '), '|', lb.lines[2]); if (lb.marks[2] !== 'p' || !/60 people/.test(lb.lines[2])) fail('the boost rule did not set 60 people off'); }

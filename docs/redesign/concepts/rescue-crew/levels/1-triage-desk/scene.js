@@ -73,7 +73,7 @@ export function makeScene() {
 
   // ---- the two views and the vehicles ----
   const GLASS = { eye: st(-4.45, 1.55, 0.9), at: st(-4.0, 0.9, 16), fov: 58 };
-  const GLASS_CLOCK_Y = 2.58, MAPLE_GLASS = [1.6, 0.5, Math.PI / 4];   // round 2 item 5: the clock's height in the GLASS view; Maple's move (x, z) and turn there
+  const GLASS_CLOCK_Y = 2.545, MAPLE_GLASS = [1.6, 0.5, Math.PI / 4];   // round 2 item 5: the clock's height in the GLASS view; Maple's move (x, z) and turn there
   const vStart = { plough: [...V.plough.root.position.toArray()], truck: [...V.truck.root.position.toArray()] }, vFace = { plough: V.plough.root.rotation.y, truck: V.truck.root.rotation.y };
   // the way out of the yard: east along the drive to Beacon Cross (world x, z); the plough goes first and the truck follows
   const pathOf = (who) => { const p = vStart[who]; return [[p[0], p[2]], [p[0] + 3.5, p[2] - 0.2], [9, 7.5], [15, 6], [21, 3], [28, -1]]; };
