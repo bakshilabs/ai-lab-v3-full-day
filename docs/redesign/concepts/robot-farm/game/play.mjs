@@ -238,7 +238,10 @@ const PATH = {
     await c('change'); await sleep(900); await c('shelf:C'); await sleep(800); await c('wipe'); await H.until(() => !!document.querySelector('.bub.fern.click'), 'Fern speaks', 10); await sleep(300); await c('bubble'); await sleep(500); await c('act:leave');
     await c('shelf:D'); await sleep(700); await c('act:watch'); await c('shelf:E'); await sleep(700); await c('turn'); await sleep(1100); await c('act:treat'); await sleep(400);
     await c('days'); await H.until(() => window.farm.mode() === 'result' && window.farm.marks().length === 2 && window.farm.marks().every(Boolean), 'the second result', 30); await sleep(600); await shot(page, 'doctor-second-result');
-    await c('teach'); await sleep(1500); await c('plant:C'); await sleep(1300); await c('plant:E'); await sleep(1400); await c('send');
+    await c('teach'); await sleep(1500); await c('plant:C'); await sleep(1300); await c('plant:E'); await sleep(1400);
+    // a slow page: press "Send Fern" only once both plants are in and the level is ready for it, and press again if the first press came while it was still busy
+    for (let k = 0; ; k++) { await H.until(() => window.farm.mode() === 'teach' && window.farm.added().length === 2 && !window.farm.busy(), 'Fern ready to go', 30); await c('send');
+      try { await H.until(() => window.farm.mode() !== 'teach', 'Fern sent', 20); break; } catch (e) { if (k >= 2) throw e; log(`Send Fern: press ${k + 1} not taken, pressing again`); } }
     await H.until(() => ['ask', 'end'].includes(window.farm.mode()), 'Fern asks', 30); await sleep(500); await shot(page, 'doctor-fern-asks');
     const row2 = await H.E(() => window.farm.row2()); for (const o of row2.out.filter((x) => !x.sure)) { await c(`row2:${o.letter}`); await sleep(700); await c('act:leave'); await sleep(600); }
     await H.until(() => window.farm.mode() === 'end', 'the end', 15); await sleep(2200); await shot(page, 'doctor-end'); },

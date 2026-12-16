@@ -434,7 +434,7 @@ s.tick = (t, dt) => { P.farm.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position)
   if (showStand) { const [lx, ly] = toScreen(LEAF_AT[0] - 0.115, 1.1, LEAF_AT[2]), [rx] = toScreen(LEAF_AT[0] + 0.115, 1.1, LEAF_AT[2]); turnBtn.style.left = `${lx - 18 - turnBtn.offsetWidth / 2}px`; turnBtn.style.top = `${ly - turnBtn.offsetHeight / 2}px`; wipeBtn.style.left = `${rx + 18 - wipeBtn.offsetWidth / 2}px`; wipeBtn.style.top = `${ly - wipeBtn.offsetHeight / 2}px`; }
   if (tagEls.length) placeTags(); layoutSpread(); layoutCards();
   for (const lab of labels) { const L = Object.keys(pageLeaves).find((k) => pageLeaves[k].label === lab); if (!L) continue; const b = pocketAt(pageLeaves[L].slot ?? 0); const [x, y] = toScreen(b.x, b.y - 0.13, b.z); lab.style.left = `${x}px`; lab.style.top = `${y}px`; }
-  if (sendBtn) { const [x, y] = toScreen(fern.position.x, 0.35, fern.position.z); sendBtn.style.left = `${Math.max(16, x - 80)}px`; sendBtn.style.top = `${Math.min(view.clientHeight - 70, y)}px`; }
+  if (sendBtn) { const [x, y] = toScreen(fern.position.x, 0.35, fern.position.z); sendBtn.style.left = `${Math.max(16, x - 80)}px`; sendBtn.style.top = `${Math.min(view.clientHeight - (sendBtn.offsetHeight || 56) - 14, y)}px`; }
   ansEls.forEach((a) => { a.hidden = !rowWide; const k = +a.dataset.at; const top = mode === 'end' && caneTop[k] != null ? caneTop[k] : BENCH.y + 0.72; const [x, y] = toScreen(ROW2.x0 + k * ROW2.dx, top, BENCH.z); a.style.left = `${x}px`; a.style.top = `${y}px`; });
 };
 // a click that misses everything gets a kind word from Florence
