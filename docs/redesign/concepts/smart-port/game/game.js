@@ -56,11 +56,11 @@ const TX = PLACES.tower.x, TZ = 12;
 export const LEVELS = [
   { id: '0-opening', name: 'One machine, every job', no: '0', needs: [], at: [-21, 0, 15.6], up: 1.2, replay: 'at=ride' },   /* up 2.6 to 1.2 and Agent Jobs' 4.0 to 6.5: apart in the new view (PROUD-PLAN item 6) */
   { id: '1-agent-jobs', name: 'Agent Jobs', no: '1', needs: [0], at: [PLACES.rollCall.x + 1, 0, PLACES.rollCall.z - 1], up: 6.5 },
-  { id: '2-container-sort', name: 'Container Sort', no: '2', needs: [1], at: [TURNTABLE.x + 6.2, 0, TURNTABLE.z - 1.5], up: 7.2 },   /* x + 4.2 to + 6.2: clear of Agent Jobs' board in the new view (PROUD-PLAN item 6) */
+  { id: '2-container-sort', name: 'Container Sort', no: '2', needs: [1], at: [TURNTABLE.x + 9.2, 0, TURNTABLE.z - 1.5], up: 10 },   /* x + 4.2 to + 9.2 and up 7.2 to 10: clear of the other boards in the new view (PROUD-PLAN item 6) */
   { id: '3-crane-scheduler', name: 'Crane Scheduler', no: '3', needs: [1], at: [CRANE_PLACES.M1.x + 3.5, 0, PLACES.quay.z0 + 1.2], up: 3.0 },   /* 4.2 to 3.0, and Hand-off Debugger's 4.2 to 6.5 (PROUD-PLAN item 6) */
-  { id: '4-hand-off-debugger', name: 'Hand-off Debugger', no: '4', needs: [2, 3], at: [PLACES.tallyHut.x + 8.0, 0, PLACES.tallyHut.z + 1.5], up: 6.5 },
+  { id: '4-hand-off-debugger', name: 'Hand-off Debugger', no: '4', needs: [2, 3], at: [PLACES.tallyHut.x + 14.0, 0, PLACES.tallyHut.z + 1.5], up: 10 },   /* x + 8 to + 14 and up 4.2 to 10: clear of the other boards in the new view (PROUD-PLAN item 6) */
   { id: '5-port-rush', name: 'Port Rush', no: '5', needs: [4], at: [TX + 3.4, 22, TZ - 3.0], up: 7.0 },   /* up 4.6 to 7.0, and Lights on the water's x - 1.0 to x - 3.0: apart in the new view (PROUD-PLAN item 6) */
-  { id: '6-closing', name: 'Lights on the water', no: '6', needs: [5], at: [TX - 3.0, 22, TZ + 4.2], up: 0.6 },
+  { id: '6-closing', name: 'Lights on the water', no: '6', needs: [5], at: [TX - 3.0, 22, TZ + 4.2], up: -1.4 },   /* up 0.6 to -1.4: on the balcony, below Port Rush's board (PROUD-PLAN item 6) */
 ];
 const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.id === part);
 const WORLD = '../../world/index.html?from=port';

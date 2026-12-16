@@ -53,10 +53,17 @@ async function poll(pics = []) { await step(['poll', 'all-go']); await pause(600
       const c = await state(); log('card after the fix', JSON.stringify(c.cards)); } }
   await step('all-go'); await pause(500); await shot('all-go'); }
 async function card(k, name) { await click(tm(`card-${k}`)); await pause(700); if (name) await shot(name); }
+// a wait for something that comes after the count or the lift-off has run: it waits as long as the level is still moving (its step, clock, view, time
+// of day or phase changes), so that a slow machine, on which the count's seconds take longer than real seconds, is not taken for a fault; it fails
+// only when nothing has changed for 90 seconds. kind 'step': one of the names; 'clock': the clock's figures match; 'mode': the view is that one.
+async function waitMoving(kind, arg) { let last = '', since = Date.now();
+  for (;;) { const [ok, sig] = await page.evaluate(([k, a]) => { const s = window.base.state(); const ok = k === 'step' ? [].concat(a).includes(window.base.step) : k === 'clock' ? new RegExp(a).test(s.clock) : s.mode === a;
+      return [ok, [window.base.step, s.clock, s.msg, s.mode, s.tod, s.phase].join('|')]; }, [kind, arg]);
+    if (ok) return; if (sig !== last) { last = sig; since = Date.now(); } else if (Date.now() - since > 90000) throw new Error(`nothing moved for 90 seconds while waiting for ${kind} ${arg}`); await pause(300); } }
 // the first count, the warning and the held place
 async function countAndWarning(o = {}) { await click(tm('start')); await step('count'); await pause(2500); await shot('count');
   if (o.pause) { await click(tm('pause')); const a = await state(); await pause(2500); const b2 = await state(); await shot('count-paused'); log(a.clock === b2.clock ? 'paused: the clock did not move' : `FAULT: the clock moved while paused (${a.clock} to ${b2.clock})`); if (a.clock !== b2.clock) errors++; await click(tm('pause')); }
-  await step('held', 60000); await pause(900); await shot('held'); const s = await state(); log('held: clock', s.clock, s.msg, '| tick', s.tickSign, '| imani', s.bubble); if (s.msg !== 'and holding') fault('the clock is not holding');
+  await waitMoving('step', 'held'); await pause(900); await shot('held'); const s = await state(); log('held: clock', s.clock, s.msg, '| tick', s.tickSign, '| imani', s.bubble); if (s.msg !== 'and holding') fault('the clock is not holding');
   if (o.wait) await waits('held'); await click('[data-instruct="hold"]'); await step('look'); await pause(600); await shot('look'); }
 async function look(k, name) { const sel = { balloon: tm('panel'), tick: tm('look-tick'), window: tm('look-window'), wen: tm('look-wen'), shake: tm('card-shake'), engine: tm('card-engine') }[k];
   await click(sel); await pause(900); await shot(name || `look-${k}`); }
@@ -69,17 +76,17 @@ async function pinTo(item, how = 'drag', name) { const [x, y] = await centre(tm(
   await pause(600); const s = await state(); if (s.pinned !== item) fault(`${item} is not in the tray (${s.pinned})`); if (name) await shot(name); await slips(); }
 async function decide(d, name) { await click(tm(`decide-${d}`)); await pause(700); if (name) await shot(name); }
 async function keep(name) { await click(tm('keep')); await pause(700); if (name) await shot(name); await slips(); }
-async function balloon(name) { await step('balloon', 60000); await pause(400); await shot(`${name}-ready`); await click(tm('balloon')); await pause(3000); await shot(`${name}-rising`);
-  await step(['decide'], 60000); await pause(800); await shot(name); const s = await state(); log('after the balloon: high', s.reading.high, '| clock', s.tod, '| says', s.say.slice(0, 160)); }
+async function balloon(name) { await waitMoving('step', 'balloon'); await pause(400); await shot(`${name}-ready`); await click(tm('balloon')); await pause(3000); await shot(`${name}-rising`);
+  await waitMoving('step', ['decide']); await pause(800); await shot(name); const s = await state(); log('after the balloon: high', s.reading.high, '| clock', s.tod, '| says', s.say.slice(0, 160)); }
 async function launchToEnd(o = {}) {
-  await step('last-count', 60000); await pause(1500); await shot('last-count');
+  await waitMoving('step', 'last-count'); await pause(1500); await shot('last-count');
   if (o.pause) { await click(tm('pause')); const a = await state(); await pause(2500); const b2 = await state(); await shot('last-count-paused'); log(a.clock === b2.clock ? 'paused: the last count did not move' : 'FAULT: the last count moved while paused'); if (a.clock !== b2.clock) errors++; await click(tm('pause')); }
-  await page.waitForFunction(() => { const s = window.base.state(); return /^[1-5]$/.test(s.clock); }, null, { timeout: 60000, polling: 100 }); await shot('last-ten');
-  await step('liftoff', 60000); await pause(2800); await shot('liftoff-room');
-  await page.waitForFunction(() => window.base.state().mode === 'lawn', null, { timeout: 30000, polling: 100 }); await pause(2400); await shot('liftoff-lawn');
-  await page.waitForFunction(() => window.base.state().mode === 'beach', null, { timeout: 30000, polling: 100 }); await pause(3000); await shot('liftoff-beach');
-  await step('in-space', 30000); await pause(1200); await shot('in-space'); if (o.wait) await waits('in-space'); await click('[data-instruct="hold"]');
-  await step('result', 30000); await pause(2200); await shot('result'); const s = await state(); log('result says', s.say); if (o.result) await expectSay(o.result, 'result'); }
+  await waitMoving('clock', '^[1-5]$'); await shot('last-ten');
+  await waitMoving('step', 'liftoff'); await pause(2800); await shot('liftoff-room');
+  await waitMoving('mode', 'lawn'); await pause(2400); await shot('liftoff-lawn');
+  await waitMoving('mode', 'beach'); await pause(3000); await shot('liftoff-beach');
+  await waitMoving('step', 'in-space'); await pause(1200); await shot('in-space'); if (o.wait) await waits('in-space'); await click('[data-instruct="hold"]');
+  await waitMoving('step', 'result'); await pause(2200); await shot('result'); const s = await state(); log('result says', s.say); if (o.result) await expectSay(o.result, 'result'); }
 const STATION_GO = (s) => ['gus', 'priya', 'crew', 'wen', 'imani'].every((st) => s.go[st] === true);
 async function finish() { await click(tm('finish')); await step('end'); await pause(2500); await shot('end'); }
 
