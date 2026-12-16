@@ -135,3 +135,23 @@ grep -n "layout()" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign
 ## Fake Out! (level 5)
 
 The Mac's safety check refused no command for the builder of Fake Out! (15 December 2026), so there is nothing to run here for this level.
+
+## The opening (level 0)
+
+The Mac's safety check refused this read-only search for the builder of the opening on 16 December 2026. It was not reworded or tried again. The builder read `ground/mats.js` with the file reader instead, and did not look up the Sky Routes fleet colour, so the balloon's stripes are coral and teal (QUESTIONS.md, the opening's items).
+
+```
+cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts && grep -rn "fleet" --include=*.js sky-routes/game sky-routes/levels/0-opening 2>/dev/null | grep -i "colou\?r\|localStorage\|skyroutes\." | head -8; grep -rn "localStorage.getItem\|KEY = " sky-routes/levels/*/record*.js sky-routes/*.js 2>/dev/null | head; grep -n "export" festival-frenzy/ground/mats.js | cut -c1-200
+```
+
+The Mac's safety check also refused this command for the builder of the opening on 16 December 2026. It was not reworded or tried again. It would have changed the wording of one line that the play script prints (not a word a child reads) and then checked the play script and level.js for mistakes in their writing. The play script was then run as it stood, which also shows whether it is well written.
+
+```
+sed -i '' -e "s/(the title and the map hide the band)/(the title screen hides the band)/" /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/0-opening/play.mjs && node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/0-opening/play.mjs && node --input-type=module --check < /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/0-opening/level.js && echo ok
+```
+
+The Mac's safety check refused this last whole play of the opening on 16 December 2026, after the gate places and the instruction ring were repaired. It was not reworded or tried again. The repairs were checked with shorter runs (`pictures/round-2/`, `pictures/at-1366/`, `pictures/round-3b-1366/`), but the whole play after them has not been run. Please run it:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/festival-frenzy/levels/0-opening/play.mjs play-3 --quick --back
+```

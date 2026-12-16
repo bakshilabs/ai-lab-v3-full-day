@@ -104,3 +104,19 @@ The builder of the shared ground made no design decisions. Where the plan was si
 77. **The source page and Pia's badge** are placed from where the charging post and Pia's face fall on the screen.
 78. **Posting the notice folds Tip's megaphone but is not a pause,** so a child who never presses "Pause Tip's boost" is recorded as `pausedAfter: 'never'`.
 79. **A round picture at the top right still lies over part of the yellow box round the "Programme" sign,** which stands in the same corner. Moving either one is a decision about the picture.
+
+## The opening (level 0): the level builder's small choices (16 December 2026)
+
+80. **The flag pole stands on its own at the right edge of the picture** and does not literally hang from Marlo's hand, because a pole in her hand covered her face or ran off the edge. The four flags are buttons on a wooden bar there.
+81. **The balloon is coral and teal.** The Sky Routes fleet colour could not be looked up (the Mac's safety check refused the read; see HANDOVER.md), so the balloon uses two colours of the festival ground. The tied balloon at the gate is recoloured to match while the level runs; the shared ground file is not changed.
+82. **Florence on the world map is drawn from her picture sheet** as a flat figure that plays her hello wave, with a shadow under her.
+83. **The light of the flight runs from night through dawn to afternoon,** ending at the ground's 14:30.
+84. **The opening has no corner map button,** like the other festival levels, because the child has not reached the festival yet when it begins.
+85. **The level's title shows after the landing,** with the kit's title, not on the world map.
+86. **The chapter words show from the start of the map, and the next words join them when the sign pops.**
+87. **The world map is built with the chapter world file,** not the older City Streets journey file.
+88. **After the fade the camera settles down from above** onto the gate, so that the balloon's landing is seen.
+89. **Marlo walks to the rope in step 4** and stands to the right of the rope's right post, behind it, so that she does not stand in front of the visitors.
+90. **The visitors' plate stands beside Tip,** and each visitor walks round behind Marlo to reach it.
+91. **The round picture of the stage is drawn from a second camera** standing in front of the Main Stage.
+92. **The play script uses port 8907,** not 8901 as in the brief, because the other levels' scripts may hold 8901.

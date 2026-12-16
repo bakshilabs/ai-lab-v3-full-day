@@ -1,0 +1,55 @@
+/* The opening (levels/0-opening/BRIEF.md): what lies over the picture. Yellow only on what can be pressed; words that only tell are white with a
+   thin dark edge and have no box; the flags are cloth on a wooden pole, each on its yellow plate. */
+html, body { background: #1b2340; }
+.band { height: 190px; min-height: 190px; }
+.say { font-size: 19px; line-height: 1.3; }
+.say p { animation: fadeUp .35s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#label { display: none !important; }
+#ov { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+#ov > * { position: absolute; }
+#ov [hidden] { display: none !important; }
+.told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font: 800 18px/1.25 var(--ui-body); pointer-events: auto; white-space: nowrap; }
+.act-sp { flex: 1 1 auto; }
+
+/* the words of the chapter at the top of the world map */
+.told.chap { left: 50%; top: 18px; transform: translateX(-50%); font: 800 30px/1.2 var(--ui-display, var(--ui-body)); letter-spacing: .01em; pointer-events: none; }
+body[data-world-title="on"] .told.chap { display: none; }
+
+/* the white fade while the balloon lands */
+.fade { inset: 0; background: #fffaf0; opacity: 0; pointer-events: none; z-index: 20; }
+
+/* a clear button laid over a person or a thing in the picture: it takes the click and carries the turning outline; the yellow is in the picture */
+.zone { background: transparent; border: none; padding: 0; border-radius: 18px; cursor: pointer; pointer-events: auto; }
+.zone:focus-visible { outline: 3px solid #1d2433; }
+
+/* the small white ring that passes over each empty jar */
+.jarring { border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px rgba(20,28,48,.6); pointer-events: none; opacity: 0; }
+.jarring.go { animation: jarring .42s ease-out both; }
+@keyframes jarring { 0% { opacity: 0; transform: scale(.6); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.25); } }
+
+/* "Tip suggests: the Main Stage": plain words over Tip that do not catch the mouse */
+.told.suggests { font-size: 20px; pointer-events: none; animation: fadeUp .3s ease both; }
+
+/* the pole of four flags: a wooden pole, and under it four cloth flags, each on a yellow plate that also holds its name */
+.pole { padding: 0 6px 6px; pointer-events: none; transform-origin: 50% 0; }
+.pole.up { animation: poleUp .5s cubic-bezier(.3,1.4,.5,1) both; }
+.pole.gone { transition: opacity .4s, transform .4s; opacity: 0; transform: translateY(-14px); }
+@keyframes poleUp { from { opacity: 0; transform: translateY(-30px) rotate(-2deg); } to { opacity: 1; transform: none; } }
+.pole .bar { height: 14px; margin: 0 -6px 4px; border-radius: 7px; background: linear-gradient(#c9a26a, #8a6440); box-shadow: 0 4px 8px rgba(20,24,40,.35); }
+.pole .flags { display: flex; gap: 8px; }
+.flagpick { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 104px; padding: 8px 4px 8px; border-radius: 14px; border: none; background: var(--ui-sun, #ffd257); box-shadow: 0 5px 0 #c9a12e, 0 8px 14px rgba(20,24,40,.3); cursor: pointer; pointer-events: auto; transform-origin: 50% 0; }
+.flagpick .cloth { display: flex; align-items: center; justify-content: center; width: 96px; height: 74px; background: #f6ecd6 linear-gradient(90deg, #f0705a 0 9px, transparent 9px); border-radius: 2px 6px 6px 2px; box-shadow: inset 0 -3px 0 rgba(160,130,90,.18); }
+.flagpick .cloth svg { width: 62px; height: 62px; margin-left: 9px; }
+.flagpick .nm { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font: 800 18px/1.1 var(--ui-body); }
+.flagpick.chosen { box-shadow: 0 2px 0 #c9a12e, 0 0 0 4px #1d2433, 0 8px 14px rgba(20,24,40,.3); transform: translateY(3px); }
+.flagpick:hover .cloth { animation: flap .5s ease-in-out; }
+@keyframes flap { 30% { transform: skewY(-3deg); } 70% { transform: skewY(2deg); } }
+
+/* the round picture of step 6 at the top right, and the three counts under it */
+.round { right: 18px; top: 16px; width: 300px; height: 300px; border-radius: 50%; overflow: hidden; background: #cfd8e6; box-shadow: 0 0 0 5px #fbf6ec, 0 10px 26px rgba(20,24,40,.35); pointer-events: none; }
+.round canvas { width: 300px; height: 300px; display: block; }
+.round.pop { animation: roundPop .45s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes roundPop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.counts { right: 18px; top: 330px; width: 300px; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; }
+.counts .told { pointer-events: auto; }
