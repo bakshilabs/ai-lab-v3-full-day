@@ -139,3 +139,15 @@ cd /Users/arpan.bakshi/Documents/AI-Lab/games-7-12 && sed -i '' -e 's/not the br
 ```
 
 What waits: commands 2 and 3 (or simply a new whole play, for example `--run=r7 --second`, and one at `--size=1366x768`). The level was last played whole in r5 (`levels/4-override-room/pictures/r5/sheet.jpg`), which ended with 6 problems whose names were not kept. See `levels/4-override-room/NOTES.md`.
+
+## Crisis Command (levels/5-crisis-command)
+
+A command that the Mac's safety check refused for the Crisis Command builder (16 Dec 2026), exactly as written. It was not reworded or retried, and no picture command was run after it.
+
+1. The key screens at 1366x768:
+
+```
+NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rescue-crew/levels/5-crisis-command/play.mjs --run=k1366 --size=1366x768 --at=start-3,station,room-call,slip-e,change,slip-g,slip-c,quarter-1615,look-back,last,marks,inspect,log,end
+```
+
+What waits: that command, and one whole play with the second visit, `play.mjs --run=r5 --second`, which also checks "Skip the instructions". The level was last played whole at 1280x720 in r4 (`levels/5-crisis-command/pictures/r4/sheet.jpg`), with no problems. After r4 only one line of level.css changed (the colours of the small window pictures on the earlier tries), so r4 still shows the level as it stands except for that.

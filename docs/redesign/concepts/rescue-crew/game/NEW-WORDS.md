@@ -58,3 +58,16 @@ Sentences the level needs that neither the brief nor WORDS-WRITTEN gives. Each p
 4. Florence's "why" after the bridge when the plan was changed. The brief gives the sentence after "Go ahead"; after "Change it" the level uses only its second half, "Snow Post 4 was stuck at 2 centimetres, and Tally believed it." The lane and Brook House use the same sentence after either answer.
 5. A caption for Brook House's round picture (Scout over Brook House). W48 and W49 give the bridge and Mill Lane; Brook House has none, so its picture opens without words.
 6. Florence's first sentence for the second and third decisions. The brief gives "Tally has a recommendation, and it is very sure." for the first; the others use only "A recommendation stands on the reports under it. Click a link to see where it came from."
+
+## Crisis Command (levels/5-crisis-command)
+
+Sentences the level needs that neither the brief nor WORDS-WRITTEN gives. Each place uses the nearest written sentence, or one made from the brief's own pattern, until the writer supplies one. In `level.js` they are in `W` and marked `NEW-WORDS`.
+
+1. What Florence says on entering a room. The level uses page 2's "Remember, Commander: go ahead, look first, or change it."
+2. What Florence says after each kind of answer. The brief gives "The plough will go out when the quarter passes." (used for the two plough slips); every other answer uses page 4's "When you are ready, the button under the clock lets a quarter of an hour pass.", and at 17:00 "When you are ready, the button under the clock takes you up to the tower."
+3. How many rooms have a slip, when it is not two: "One room has a slip from Tally. Click the room to go in." and "Three rooms have a slip from Tally. Click a room to go in." (made from page 3).
+4. The warning before a quarter passes, for rooms other than the bays: "The slip in the Call Room has not been answered. ..." and "The slips in the Call Room and the Map Room have not been answered. You can let the time pass anyway, and they will wait." (made from the brief's sentence for the bays).
+5. Captions for what a look brings back at the sound slips. The level shows the photograph without words.
+6. Florence's result sentence for results the brief does not give. The level says "<Number> of the twelve went as they should." and adds the brief's Pop Harris sentence only when he waited until 16:30 because of the snowman. "Twelve of the twelve went as they should." needs better words.
+7. Florence's sentence when a place is inspected, for the slips the brief gives no example for. The level repeats the result sentence. The bays' sentence "Everything in the bays agreed with Tally, and you let it go ahead. That was all it needed." is used for every sound slip, with the room's name in place of "the bays".
+8. The names the door plates give to a screen reader: "the Call Room", "the vehicle bays", "the Map Room", "the drone deck".

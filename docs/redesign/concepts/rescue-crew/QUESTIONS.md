@@ -101,3 +101,20 @@ Where the brief left a choice open or could not be met as written, the builder d
 8. **"Finish" twice.** The summary after the third decision has its own "Finish", so the sample path has five presses of a move-on button and not four.
 9. **The play uses port 8911,** not the brief's 8915, as levels 1 to 3 do.
 10. **The reason discovery** ("You changed Tally's plan and named the report that was wrong") is given at Brook House when the first link named is a broken one; on the bridge's second try in the sample path the first link named holds, so it is not given there.
+
+## Crisis Command (levels/5-crisis-command), from its builder
+
+Where the brief left a choice open or could not be met as written, the builder did the smallest thing and lists it here.
+
+1. **People in the whole-station view are about 95 pixels tall, not 150.** The view has to hold the four rooms and the tower's clock, so the camera cannot come nearer (this is the valley's question 11 again). In every room view and in the tower the people are 300 pixels or more.
+2. **A wall clock in every room.** The brief says the time is "seen through the window" in some rooms; no window there shows the tower's clock, so small digital wall clocks were added in the Call Room, the vehicle bays and on the drone deck's wall. They all show the same time as the tower.
+3. **Trundle charges in the hall beside the bays,** and the bay board was moved a little to the east, so that Trundle, its charger and the board can all be seen from the bays' camera.
+4. **Where the vehicles are.** `day.js` gives only the truck's trips to the snowman and Pop Harris's time. The level makes the other trips from the answers: a vehicle leaves when the quarter after its answer passes and comes back one quarter later (the plough on the bridge hill and the search are away for two quarters), and Scout lifts for every look.
+5. **A slip answered in a later quarter than the one it came in** is passed to `day.js` as a look: a sound slip becomes late, and so do the hen house with the truck crew and the bus by Mill Lane. The other slips do not change. "Send Scout to look first" on the hen house counts as "Look first". "Hold it back for now" and "Keep the children at school for now" leave the slip on its clip.
+6. **The result is seen from the valley's side, nearer than the valley camera,** aimed at the middle of the twelve places, after the tower view with Captain Ife. The end goes back to the tower.
+7. **Mr Finch's drive has no place of its own** in the valley, so its ring stands at the east end of Pine Row.
+8. **The road lamps come on together,** because the valley lets a level light all its lamps at once but not one by one.
+9. **The time beside a late place** comes from `day.js` where it gives one (Pop Harris, the bus); otherwise it is the end of the quarter after the slip's final answer.
+10. **The tower's quarter button sits on the roof just under the tower,** not at its foot in the yard, so that it does not hide the rooms' door plates or the Map Room's clock.
+11. **"Change it" without words.** The brief gives the bubble's question only for the sound slips; for the other slips the person's bubble holds only the two choices.
+12. **At 17:00 a slip still waiting** (the look at Brook House comes back at 17:00) gets the same warning as an unanswered quarter before the tower opens.

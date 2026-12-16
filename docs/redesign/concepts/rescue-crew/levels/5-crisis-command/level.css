@@ -1,0 +1,153 @@
+/* Crisis Command (BRIEF.md): the layer over Beacon Station. Everything lies in one box of 1280 by 528 picture pixels that level.js scales to the
+   picture. Pressable things are raised and yellow; paper that only tells is plain paper; words on the picture are white with a thin dark edge
+   (../../valley/click.css). */
+.cc-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.cc-box { position: absolute; left: 0; top: 0; width: 1280px; height: 528px; transform-origin: 0 0; pointer-events: none; }
+.cc-box > * { position: absolute; pointer-events: auto; }
+.cc-box > .cc-places, .cc-box > .cc-cards, .cc-box > .cc-marks, .cc-box > .cc-rings, .cc-box > .cc-row, .cc-box > .cc-big { pointer-events: none; }
+.cc-box > .cc-places > *, .cc-box > .cc-rings > *, .cc-box > .cc-row > *, .cc-box > .cc-big > * { pointer-events: auto; }
+.cc-box [hidden], .cc-layer [hidden], .cc-left [hidden] { display: none !important; }
+.cc-left { display: flex; flex-direction: column; align-items: stretch; gap: 8px; flex: none; max-width: 230px; }
+.cc-left:empty { display: none; }
+.cc-left .btn { white-space: normal; line-height: 1.2; text-align: center; }
+
+/* the station view: round yellow door plates, pale blue paper flags, the quarter button under the clock */
+.cc-plate { width: 64px; height: 64px; border-radius: 50%; border: 3px solid #1d2433; background: radial-gradient(circle at 35% 30%, #fff3a0, #ffdf3d 55%, #e8c21f); box-shadow: 0 5px 0 #1d2433, 0 9px 16px rgba(20, 28, 48, .35);
+  cursor: pointer; display: grid; place-items: center; z-index: 4; padding: 0; }
+.cc-plate svg { width: 34px; height: 34px; }
+.cc-plate:hover { transform: translateY(-2px); }
+.cc-plate:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d2433; }
+.cc-flag { width: 40px; height: 46px; z-index: 3; pointer-events: none !important; transform-origin: 6px 100%; transform: rotate(var(--f, 0deg)); }
+.cc-flag svg { width: 40px; height: 46px; overflow: visible; filter: drop-shadow(0 2px 0 rgba(20, 28, 48, .5)); }
+.cc-quarter { transform: translate(-50%, 0); z-index: 5; white-space: nowrap; font-size: 19px; }
+.cc-quarter.cc-still { filter: saturate(.85); }
+
+/* the room view: the row of things lying in the room, along the foot of the left half */
+.cc-row { left: 18px; top: 392px; width: 630px; height: 126px; display: flex; gap: 14px; align-items: flex-end; flex-wrap: nowrap; z-index: 4; }
+.cc-tok { position: relative; width: 104px; height: 104px; flex: none; padding: 6px; border-radius: 8px; border: 0; background: #fbf7ee; box-shadow: 0 3px 0 rgba(20, 28, 48, .3), 0 8px 14px rgba(20, 28, 48, .28);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; font: 700 13px/1.2 var(--ui-body, system-ui), sans-serif; color: #1d2433; overflow: visible; }
+.cc-tok .rc-time { font-size: 17px; }
+.cc-tok-note { background: #f8f0dc; transform: rotate(-2deg); }
+.cc-tok-photo { padding: 5px; background: #fff; transform: rotate(2.5deg); }
+.cc-tok-photo img { width: 92px; height: 92px; object-fit: cover; display: block; }
+.cc-tok-board { width: 150px; background: #20262e; color: #f4f0e4; font: 800 16px/1.3 ui-monospace, 'SF Mono', Menlo, monospace; align-items: flex-start; padding: 10px 12px; border: 4px solid #6a5a44; outline: 4px solid #ffdf3d; }
+.cc-tok-board span { color: #f4f0e4; }
+.cc-tok-gauge { width: 150px; }
+.cc-tok-tag { width: 160px; background: #fff7d8; font-size: 15px; text-align: left; justify-content: center; }
+.cc-tok-daybook { width: 210px; background: #f6efdc; background-image: repeating-linear-gradient(transparent 0 21px, rgba(90, 120, 160, .35) 21px 22px); font-size: 14px; text-align: left; align-items: flex-start; }
+.cc-db-words { display: block; }
+.cc-gauge { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.cc-gauge-bar { display: block; height: 18px; border-radius: 9px; background: #d6dde6; box-shadow: inset 0 0 0 2px #1d2433; overflow: hidden; }
+.cc-gauge-bar b { display: block; height: 100%; background: linear-gradient(#ff9a5a, #e2602e); border-right: 2px solid #1d2433; }
+.cc-gauge-words { font: 800 16px/1.2 var(--ui-body, system-ui), sans-serif; }
+
+/* a slip on its clip: a raised yellow plate holding a small pale blue slip; a slip waiting for a look carries the tag, and no turning outline */
+.cc-clip { position: relative; width: 104px; height: 116px; flex: none; border-radius: 14px; border: 3px solid #1d2433; background: #ffdf3d; box-shadow: 0 5px 0 #1d2433, 0 9px 16px rgba(20, 28, 48, .3); cursor: pointer; padding: 8px 10px 10px; }
+.cc-clip::before { content: ''; position: absolute; left: 50%; top: -9px; width: 36px; height: 14px; margin-left: -18px; border-radius: 4px; background: linear-gradient(#cfd6de, #8c97a6); box-shadow: 0 0 0 2px #1d2433; }
+.cc-clip:hover { transform: translateY(-2px); }
+.cc-mini { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 8px 8px 6px; background: #e4f1fb; border: 2px dotted #5a86b4; border-radius: 3px; box-sizing: border-box; }
+.cc-mini > i { display: block; height: 6px; border-radius: 3px; background: #8fa8c4; }
+.cc-mini > i:nth-child(2) { width: 80%; } .cc-mini > i:nth-child(3) { width: 60%; }
+.cc-mini-lamps { margin-top: auto; display: flex; gap: 4px; }
+.cc-mini-lamps b { width: 10px; height: 10px; border-radius: 50%; background: #c3ccd8; box-shadow: inset 0 0 0 1px rgba(20, 28, 48, .4); }
+.cc-mini-lamps b.on { background: #ffb43a; box-shadow: 0 0 6px #ffb43a, inset 0 0 0 1px rgba(20, 28, 48, .4); }
+.cc-waittag { position: absolute; left: -12px; right: -12px; bottom: -16px; padding: 3px 6px; background: #2aa6a0; color: #fff; border-radius: 4px; font: 800 13px/1.15 var(--ui-body, system-ui), sans-serif; text-align: center; box-shadow: 0 2px 0 rgba(20, 28, 48, .4); }
+
+/* the spike: answered slips sit on it with the stamp of their answer; while the quarter has not passed, a yellow ring says the answer can be taken back */
+.cc-spike { position: relative; width: 96px; height: 116px; flex: none; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; cursor: default; }
+.cc-spike-pin { position: absolute; left: 50%; bottom: 6px; width: 4px; height: 104px; margin-left: -2px; background: linear-gradient(90deg, #8c97a6, #e4e9ef, #8c97a6); border-radius: 2px 2px 0 0; }
+.cc-spike-pin::after { content: ''; position: absolute; left: -22px; right: -22px; bottom: -6px; height: 10px; border-radius: 5px; background: #4a5260; }
+.cc-spike .cc-stamp { position: relative; margin-bottom: 18px; }
+.cc-spike.ring { cursor: pointer; }
+.cc-spike.ring::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 4px solid #ffdf3d; box-shadow: 0 0 0 2px #1d2433; }
+.cc-spike.ring:hover .cc-stamp { transform: translateY(-3px) rotate(-6deg); }
+
+/* the stamps of the three answers */
+.cc-stamp { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 104px; min-height: 78px; padding: 6px; box-sizing: border-box; border-radius: 12px; border: 4px double currentColor; background: #fbf7ee;
+  font: 900 15px/1.1 var(--ui-body, system-ui), sans-serif; text-transform: uppercase; letter-spacing: .03em; transform: rotate(-6deg); box-shadow: 0 4px 10px rgba(20, 28, 48, .3); text-align: center; }
+.cc-stamp svg { width: 32px; height: 32px; }
+.cc-stamp.go { color: #1d6a3a; } .cc-stamp.look { color: #1d2433; } .cc-stamp.change { color: #a8362a; }
+.cc-stamp.small { width: 84px; min-height: 64px; font-size: 12px; border-width: 3px; }
+.cc-stamp.small svg { width: 24px; height: 24px; }
+
+/* a small still yellow ring on the people, the Snow Table, the bay board and the barrier */
+.cc-ring { width: 56px; height: 56px; border-radius: 50%; border: 5px solid #ffdf3d; background: transparent; box-shadow: 0 0 0 2px #1d2433, inset 0 0 0 2px #1d2433; cursor: pointer; padding: 0; z-index: 3; }
+.cc-ring:hover { transform: scale(1.08); background: rgba(255, 223, 61, .18); }
+
+/* the large thing on the left, and the open slip on the right */
+.cc-big { left: 24px; top: 14px; width: 600px; height: 368px; display: flex; align-items: center; justify-content: center; z-index: 6; }
+.cc-big.pop, .cc-panel.pop { animation: cc-pop .25s ease-out; }
+@keyframes cc-pop { from { transform: translateY(-8px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.cc-big .rc-note { max-width: 540px; padding: 14px 20px 16px; }
+.cc-big .rc-note-words { font-size: 21px; line-height: 1.35; }
+.cc-big .rc-photo { padding: 10px; max-width: 520px; }
+.cc-big .rc-photo-frame { width: 460px; height: 300px; }
+.cc-big .rc-photo-frame img { width: 460px; height: 330px; object-fit: cover; display: block; }
+.cc-big .rc-photo-words { font-size: 18px; padding: 8px 6px 2px; }
+.cc-big .rc-source { max-width: 560px; font-size: 18px; }
+.cc-board { display: flex; flex-direction: column; gap: 8px; padding: 22px 28px; background: #20262e; color: #f4f0e4; border: 8px solid #6a5a44; border-radius: 6px; font: 800 30px/1.3 ui-monospace, 'SF Mono', Menlo, monospace; box-shadow: 0 10px 24px rgba(20, 28, 48, .45); }
+.cc-big-gauge { background: #fbf7ee; border-radius: 8px; padding: 22px 26px; width: 380px; box-shadow: 0 10px 24px rgba(20, 28, 48, .35); }
+.cc-big-gauge .cc-gauge-bar { height: 34px; border-radius: 17px; }
+.cc-big-gauge .cc-gauge-words { font-size: 24px; }
+.cc-daybook { width: 480px; padding: 22px 24px; background: #f6efdc; background-image: repeating-linear-gradient(transparent 0 31px, rgba(90, 120, 160, .35) 31px 32px); border-radius: 4px; box-shadow: 0 10px 24px rgba(20, 28, 48, .35); }
+.cc-db-line { font: 600 21px/32px var(--ui-body, system-ui), sans-serif; }
+.cc-person { display: grid; place-items: center; width: 190px; height: 190px; border-radius: 50%; background: rgba(251, 247, 238, .92); box-shadow: 0 10px 24px rgba(20, 28, 48, .35); }
+.cc-panel { left: 664px; top: 8px; width: 600px; max-height: 512px; z-index: 6; }
+.cc-panel-in { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.cc-panel .rc-slip { font-size: 20px; line-height: 1.32; padding: 14px 18px 12px; }
+.cc-panel .rc-slip-words { font-size: 21px; }
+.cc-panel .cc-mark .rc-slip-words { font-size: 17px; }
+.cc-panel .cc-mark { transform: scale(.94); transform-origin: left top; margin-bottom: -6px; opacity: .95; }
+.cc-panel .cc-need { align-self: flex-start; }
+.cc-answers { display: flex; gap: 12px; }
+.cc-ans { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; font-size: 19px; white-space: normal; line-height: 1.15; }
+.cc-ans svg { width: 28px; height: 28px; flex: none; }
+
+/* the room's person says the choices of "Change it" in a bubble */
+.cc-bubble { z-index: 12; max-width: 340px; font-size: 18px; pointer-events: auto; }
+.cc-bubble::after { left: var(--tx, 24px); margin-left: -10px; }
+/* in a room the bubble stands to the right of the person, with its tail pointing left at the head */
+.cc-bubble.side::after { left: -10px; bottom: auto; top: var(--ty, 30px); margin: -10px 0 0; border: 10px solid transparent; border-left: 0; border-right-color: #fbf7ee; }
+.cc-bub-words { margin: 0 0 8px; }
+.cc-bub-words:last-child { margin: 0; }
+.cc-choices { display: flex; flex-direction: column; gap: 8px; }
+.cc-choice { white-space: normal; text-align: left; line-height: 1.2; min-height: 50px; font-size: 17px; }
+
+/* the evening from the tower: the twelve places, the cards, the marks */
+.cc-places { inset: 0; z-index: 4; }
+.cc-place { position: absolute; width: 56px; height: 56px; }
+.cc-place .cc-place-ring { position: absolute; left: 6px; top: 6px; width: 44px; height: 44px; border-width: 4px; }
+.cc-place.wrong .cc-place-ring { border-color: #ffdf3d; }
+.cc-place-time { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); white-space: nowrap; font-size: 19px; }
+.cc-place-flag { position: absolute; left: 34px; top: -36px; width: 40px; height: 46px; animation: cc-plant .4s cubic-bezier(.3, 1.5, .5, 1); }
+.cc-place-flag svg { width: 40px; height: 46px; filter: drop-shadow(0 2px 0 rgba(20, 28, 48, .55)); }
+@keyframes cc-plant { from { transform: translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.cc-place { animation: cc-placein .35s ease-out; }
+@keyframes cc-placein { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.cc-place.another::after { content: ''; position: absolute; inset: -10px; border-radius: 50%; border: 3px dashed #2aa6a0; pointer-events: none; }
+.cc-cards { left: 0; right: 0; top: 74px; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 6; }
+.cc-cardset { display: flex; gap: 14px; }
+.cc-card { background: #fbf7ee; border-radius: 6px; padding: 10px 18px; font: 800 21px/1.2 var(--ui-body, system-ui), sans-serif; box-shadow: 0 3px 0 rgba(20, 28, 48, .2), 0 8px 16px rgba(20, 28, 48, .28); animation: cc-pop .3s ease-out both; }
+.cc-card:nth-child(2) { animation-delay: .15s; } .cc-card:nth-child(3) { animation-delay: .3s; }
+.cc-cardset.small { opacity: .85; transform: scale(.72); transform-origin: top center; margin-top: -6px; }
+.cc-first-label:empty { display: none; }
+.cc-marks { left: 20px; right: 270px; top: 438px; display: flex; justify-content: center; gap: 36px; z-index: 6; }
+.cc-markline { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 22px; }
+.cc-markline .mark { width: 40px; height: 40px; font-size: 26px; }
+
+/* the earlier tries, small, at the right */
+.cc-tries { right: 14px; top: 196px; width: 236px; display: flex; flex-direction: column; gap: 8px; z-index: 7; }
+.cc-try { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; white-space: normal; text-align: left; font-size: 14px; line-height: 1.25; min-height: 0; }
+.cc-try.on { box-shadow: 0 1px 0 #1d2433, inset 0 3px 6px rgba(20, 28, 48, .3); transform: translateY(3px); }
+.cc-winpic { display: flex; gap: 3px; }
+.cc-winpic i { width: 14px; height: 14px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(20, 28, 48, .5); }
+.cc-try .cc-winpic i.onTime { background: #ff9a2a; } .cc-try .cc-winpic i.late { background: linear-gradient(135deg, #ff9a2a 50%, #3a4a68 50%); } .cc-try .cc-winpic i.wrong { background: #f4f0e4; box-shadow: inset 0 0 0 2px #a8362a; }
+
+/* inspecting one place, and the log of the three answers */
+.cc-sheet { left: 140px; top: 70px; width: 1000px; max-height: 360px; display: flex; gap: 18px; padding: 18px; border-radius: 10px; background: rgba(240, 244, 250, .96); box-shadow: 0 12px 30px rgba(20, 28, 48, .45); z-index: 9; animation: cc-pop .25s ease-out; overflow: auto; }
+.cc-col { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cc-col-ans { flex: 0 0 130px; align-items: center; justify-content: center; }
+.cc-col .rc-photo-frame img { width: 100%; height: 150px; object-fit: cover; display: block; }
+.cc-logcol { flex: 1; display: flex; flex-direction: column; gap: 8px; align-items: stretch; min-width: 0; }
+.cc-logcol .cc-stamp { align-self: center; margin-bottom: 6px; }
+.cc-logslip { background: #e4f1fb; border: 2px dotted #5a86b4; border-radius: 3px; padding: 6px 9px; font: 600 14px/1.3 var(--ui-body, system-ui), sans-serif; color: #1d2433; }
