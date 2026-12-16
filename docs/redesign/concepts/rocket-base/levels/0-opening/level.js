@@ -172,8 +172,10 @@ function placeBubble() { if (!bubWho || !L) return; const h = HEAD[bubWho](); h.
 function cover(b, obj, pad = 8, minW = 60, minH = 60) { if (b.hidden || !obj) return; const x = boxPx(obj), w = Math.max(minW, x.w + pad * 2), h = Math.max(minH, x.h + pad * 2); Object.assign(b.style, { left: `${x.cx - w / 2}px`, top: `${x.cy - h / 2}px`, width: `${w}px`, height: `${h}px` }); }
 function layout() { if (!L) return; placeBubble(); cover(plungerZone, L.foam.plunger, 10, 70, 56); for (const k of KINDS) cover(thingZones[k], L.things[k].g, 8, 70, 70);
   // the paint tins stand at the foot of the picture on its right, clear of Tick, the model and the plunger; the patches above them
-  tins.style.right = '14px'; tins.style.left = 'auto'; tins.style.bottom = '6px'; tins.style.gap = '6px';
-  patchRow.style.right = '14px'; patchRow.style.left = 'auto'; patchRow.style.bottom = '262px'; }
+  // (proud test, round 1, item O1: the tins stand in two rows and the patches in two rows in the lower right corner, so that Imani, Zara and Tomas,
+  // side by side between the plunger and the corner, are never behind them)
+  Object.assign(tins.style, { right: '14px', left: 'auto', bottom: '6px', gap: '6px', width: '264px', flexWrap: 'wrap', justifyContent: 'flex-end' });
+  Object.assign(patchRow.style, { right: '14px', left: 'auto', bottom: '228px', gap: '8px', width: '210px', flexWrap: 'wrap', justifyContent: 'flex-end' }); }
 
 function ensureLawn() { if (ST.lawnBuilt) return; ST.lawnBuilt = true;
   L = buildLawn(); CAM0 = { eye: L.CAM.eye.slice(), at: L.CAM.at.slice() }; L.tickers.push(() => layout());

@@ -118,3 +118,11 @@
 
 /* the wave badge Priya paints */
 .st-badge { position: absolute; width: 96px; height: 120px; transform: translate(-50%, -50%); z-index: 8; pointer-events: none !important; filter: drop-shadow(0 6px 8px rgba(10, 16, 30, .4)); }
+
+/* proud test, round 1, item S4: the two long buttons on the desk wrap their words and grow, so that every word shows */
+.btn.st-launch, .btn.st-change { white-space: normal; height: auto; min-height: 60px; line-height: 1.15; overflow: visible; text-overflow: clip; }
+/* item S3: each part's history is one row of its own, with symbols at least 22 pixels tall and figures of at least 14 pixels */
+.st-hist { flex-wrap: nowrap; max-width: none; gap: 6px 10px; align-items: flex-end; }
+.st-hist .h > svg { width: 26px !important; height: 26px !important; }
+.st-hist small { font-size: 15px; gap: 3px; }
+.st-hist small svg { width: 16px; height: 16px; }

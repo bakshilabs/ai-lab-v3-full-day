@@ -156,7 +156,7 @@ const stampEl = (kind, small = false) => { const s2 = el('span', `cc-stamp ${kin
 const plates = Object.fromEntries(ROOMS.map((r) => { const b = el('button', 'cc-plate'); b.type = 'button'; b.dataset.room = r; b.setAttribute('aria-label', ROOM_NAME[r]);
   b.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="4" width="16" height="25" rx="2" fill="#fff" stroke="#1d2433" stroke-width="2.6"/><circle cx="20" cy="17" r="1.8" fill="#1d2433"/></svg>';
   b.addEventListener('click', (e) => { e.stopPropagation(); enterRoom(r); }); box.append(b); return [r, b]; }));
-const flags = Object.fromEntries(ROOMS.map((r) => { const f = el('div', 'cc-flag'); f.innerHTML = '<svg viewBox="0 0 60 70" aria-hidden="true"><rect x="4" y="2" width="4" height="66" fill="#5a6478"/><path class="cc-cloth" d="M8 6 C24 2 34 12 54 8 L54 34 C34 38 24 28 8 32 Z" fill="#cfe6f8" stroke="#5a86b4" stroke-width="2.4" stroke-dasharray="3 3"/></svg>'; f.hidden = true; box.append(f); return [r, f]; }));
+const flags = Object.fromEntries(ROOMS.map((r) => { const f = el('div', 'cc-flag'); f.innerHTML = '<svg viewBox="0 0 60 70" aria-hidden="true"><rect x="4" y="2" width="4" height="66" fill="#5a6478"/><path class="cc-cloth" d="M8 6 C24 2 34 12 54 8 L54 34 C34 38 24 28 8 32 Z" fill="#cfe6f8" stroke="#5a86b4" stroke-width="2.6" stroke-dasharray="0.1 4.2" stroke-linecap="round"/></svg>'; f.hidden = true; box.append(f); return [r, f]; }));
 const quarterB = btn(W.quarter, 'sun cc-quarter', () => pressQuarter()); box.append(quarterB);
 // the room view: the things lying in the room, the clips with slips, the spikes; a large view on the left; the open slip on the right
 const row = el('div', 'cc-row'); row.hidden = true; box.append(row);
@@ -208,7 +208,7 @@ function drawStation() {
   quarterB.classList.toggle('cc-ready', allIn && on); quarterB.classList.toggle('cc-still', !allIn); }
 function placeStation() {
   if (ST.room) return; const A = { call: [-4.55, 0, 3.3], bays: [6.2, 0, 3.3], map: [-4.55, 3.42, 3.3], deck: [6.2, 3.42, 3.0] };
-  for (const r of ROOMS) { const [x, y] = proj(X.w(...A[r])); pos(plates[r], x - 32, y - 52); pos(flags[r], x + 36, y - 92); }
+  for (const r of ROOMS) { const [x, y] = proj(X.w(...A[r])); pos(plates[r], x - 32, y - 52); pos(flags[r], x + 36, y - 106); }
   const [qx, qy] = proj(X.w(0, 8.35, 2.0)); quarterB.style.left = `${Math.round(qx)}px`; quarterB.style.top = `${Math.round(qy)}px`; }
 
 // the things of a room, the clips and the spikes, laid along the foot of the room view's left half
@@ -400,12 +400,17 @@ function resultCam() { if (RC) return RC; const c = new THREE.Vector3(); for (co
   // the camera comes nearer along the same line until the twelve places fill the picture from 80 pixels inside the left edge to 80 inside the right,
   // keeping their rings clear of the counts at the top and the marks at the bottom (PROUD-PLAN item 10)
   const at = [c.x, c.y - 1.5, c.z], W0 = view.clientWidth || 1280, H0 = view.clientHeight || 528, tc = new THREE.PerspectiveCamera(40, W0 / H0, 0.1, 2000);
-  const fits = (dd) => { tc.position.copy(c).addScaledVector(d, dd); tc.lookAt(...at); tc.updateMatrixWorld(); tc.updateProjectionMatrix(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const span = (dd, lift = 0) => { tc.position.copy(c).addScaledVector(d, dd); tc.lookAt(...at); tc.updateMatrixWorld(); const up = new THREE.Vector3(0, 1, 0).applyQuaternion(tc.quaternion);
+    tc.position.addScaledVector(up, lift); tc.updateMatrixWorld(); tc.updateProjectionMatrix(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (const k of IDS) { const p = placeV(k).project(tc), [x, y] = toBox((p.x + 1) / 2 * W0, (1 - p.y) / 2 * H0); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    return { ok: x0 >= 80 && x1 <= 1200 && y0 >= 190 && y1 <= 430, x0, x1 }; };
-  let lo = far * 0.6, hi = far / Math.tan((40 / 2) * Math.PI / 180) * 0.95; if (fits(hi).ok) { for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (fits(m).ok) hi = m; else lo = m; } }
-  const eye = c.clone().addScaledVector(d, hi);
-  RC = { eye: eye.toArray(), at, fov: 40 }; return RC; }
+    return { x0, x1, y0, y1, up }; };
+  // the points of the places must lie between 182 (their rings then clear the counts at the top) and 440 (above the marks), and 80 inside each side
+  const fits = (dd) => { const q = span(dd); return q.x0 >= 80 && q.x1 <= 1200 && q.y1 - q.y0 <= 440 - 182; };
+  let lo = far * 0.4, hi = far / Math.tan((40 / 2) * Math.PI / 180) * 0.95; for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; if (fits(m)) hi = m; else lo = m; }
+  // then the camera moves up or down (not round), so that the places sit in the middle of that band
+  const q0 = span(hi), perPx = 2 * hi * Math.tan((40 / 2) * Math.PI / 180) / 528, lift = ((182 + 440) / 2 - (q0.y0 + q0.y1) / 2) * perPx;
+  const eye = c.clone().addScaledVector(d, hi).addScaledVector(q0.up, lift), at2 = new THREE.Vector3(...at).addScaledVector(q0.up, lift);
+  RC = { eye: eye.toArray(), at: at2.toArray(), fov: 40 }; return RC; }
 function lampRun() { [0, 1, 2, 3, 4].forEach((i) => setTimeout(() => beep(520 + i * 90, 0.09, 'triangle', 0.05), i * 140 / SPEED)); }
 async function showPlaces(r, quick) { places.replaceChildren(); const R = r.R; X.showSnowman(true, R.slips.c.end === 'wrong' ? 'rescue' : 'plain');
   const order = IDS.slice().sort((p, q) => SL[p].q - SL[q].q);

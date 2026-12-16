@@ -41,6 +41,12 @@ const WD = {
   },
   moment: 'The same trouble needed a different plan after lift-off. The moment matters.',
   offer: 'When your board is ready, Captain Imani will run all six drills one after another.',
+  // proud test, round 1 (WORDS-WRITTEN.md, P4-3): while a drill runs, and while the escape runs
+  // P4-4: the two lines of a chip for an earlier try
+  chipSafe: (n) => `${n} of 6 drills ended safely`, chipKept: (k) => `${k} of 6 flights went on`,
+  drillPad: 'This drill is on the pad, before the engines start, and Flop and Flump are sitting in the seats.',
+  drillAir: 'This drill is after lift-off, with Kestrel already up in the air.',
+  drillEscape: 'The escape tower is carrying the capsule away from Kestrel, and the parachutes will open to bring Flop and Flump down.',
   escapeImani: 'Both dummies safe. But that capsule is wet through, and Kestrel will not fly this month.',
   strip: (safe, kept) => [`${safe} of 6 drills ended safely.`, `${kept} of 6 flights went on.`],
   noneOne: 'One drill had no safe plan. Look at its socket and try a different post.',
@@ -185,7 +191,7 @@ const strip = el('div', 'ad-strip'); strip.dataset.ad = 'strip'; strip.hidden = 
 document.addEventListener('pointerdown', (e) => { if (!strip.hidden && S.phase !== 'printing' && S.phase !== 'result' && !e.target.closest('.ad-strip, .ad-chip')) strip.hidden = true; }, true);
 // everything over the picture is laid out in design pixels and scaled with the picture
 function placeDesign(e, x, y) { const [px, py] = DS(x, y), k = dsk(); e.style.left = `${px}px`; e.style.top = `${py}px`; e.style.transform = `scale(${k})`; }
-tickers.push(() => { placeDesign(board, FRAME.board.x, FRAME.board.y); placeDesign(rail, FRAME.board.x, 470); placeDesign(chips, 968, 4); placeDesign(strip, 342, 6); placeBubble();
+tickers.push(() => { placeDesign(board, FRAME.board.x, FRAME.board.y); placeDesign(rail, FRAME.board.x, 470); placeDesign(chips, 948, 4); placeDesign(strip, 342, 6); placeBubble();
   layer.classList.toggle('beach', VIEW.mode === 'beach'); });
 
 // ---- bubbles: one at a time, Imani's to the left of her head, Tick's on the rail by Tick ----------------------------------------------------------
@@ -269,7 +275,7 @@ async function propUp() { tomas.lean(0.6); tomas.pose('hold'); await pwait(0.25)
 // short: the full drill's form of about two seconds. Every wait runs on the picture's tick, so "Pause" stops it where it is.
 async function runDrill(s, { short = false } = {}) {
   const [t, w] = s.split('.'), resp = S.wiring[s], out = outcomeOf(t, w, resp), why = reasonOf(t, w, resp);
-  const spark = WIRE[s].sp, path = WIRE[s].a; setInset(false); S.lit = null; drawLamps(); for (const p of Object.values(POSTS)) p.classList.remove('lit');
+  const spark = WIRE[s].sp, path = WIRE[s].a; S.once = [w === 'pad' ? WD.drillPad : WD.drillAir]; florence(); setInset(false); S.lit = null; drawLamps(); for (const p of Object.values(POSTS)) p.classList.remove('lit');
   // the start: the clock runs to its moment; after lift-off a soft rumble and a shake stand for a pretend lift-off
   const from = w === 'pad' ? -32 : -1, to = w === 'pad' ? -30 : 5;
   if (!short) { dummies(0.15); let shown = null, lifted = false;
@@ -286,7 +292,7 @@ async function runDrill(s, { short = false } = {}) {
   let n = to; const runOn = (sec) => { const n0 = n; return ptw(sec, (q, tt) => { const m = n0 + Math.floor(tt); if (m !== n) { n = m; setClock(m); } }); };
   const stop = async (msg) => { liftShake(0); setClock(n, msg, true); dummies(1); sfx('fall'); sfx('flop'); await shake(imani); };
   const sec = short ? 0.5 : 1;
-  if (resp === 'escape') { await escapeRun(short); }
+  if (resp === 'escape') { S.once = [WD.drillEscape]; florence(); await escapeRun(short); }
   else if (resp === 'carryOn') { await runOn(2 * sec); await stop(WD.why[why]); }
   else if (resp === 'hold' && w === 'pad') { sfx('clunk'); setClock(n, WD.holding, true);
     if (t === 'hatch') { tomas.pose('point'); tomas.lean(0.7); tomas.look(hatchPt()); await pwait(0.8 * sec); tomas.lean(0.2); call(tomas, 'nod'); await pwait(0.7 * sec); tomas.pose('stick'); tomas.lean(0); tomas.look(null); }
@@ -301,7 +307,7 @@ async function runDrill(s, { short = false } = {}) {
   else { zara.pose('stick'); sfx('clack'); await ptw(0.9 * sec, (q) => zara.lean(-q * 0.7)); await pwait(0.4 * sec); zara.lean(0); await stop(WD.why[why]); zara.pose('hold'); }
   liftShake(0); tickSign.hidden = true; zara.look(camLook0); imani.look(camLook0);
   // the result picture under the socket
-  S.results[s] = out; S.undrilled.delete(s); drawResult(s); if (out === 'goesOn') sfx('note');
+  S.results[s] = out; S.undrilled.delete(s); drawResult(s); if (out === 'goesOn') sfx('note'); S.once = [];
   return { trouble: t, moment: w, response: resp, outcome: out }; }
 
 // the escape: in full the first time any drill is run with Escape (9 seconds, with the cut to the beach and back), then the short form of 3 seconds
@@ -396,7 +402,7 @@ async function result() {
 // earlier full drills stay listed and can be shown again without running (the first and the latest two; QUESTIONS.md)
 function addChip() { chips.innerHTML = ''; const list = S.fulls.map((f, i) => [f, i]); const show = list.length <= 3 ? list : [list[0], ...list.slice(-2)];
   for (const [f, i] of show) { const b = el('button', 'ad-chip'); b.type = 'button'; b.dataset.ad = `chip-${i + 1}`; b.dataset.pressOwn = ''; b.dataset.press = 'quiet';
-    b.innerHTML = `${miniBoard(f.results, f.wiring, SOCKETS, 30, 22)}<span><b>${WD.drillNames[i] || WD.drillNames[WD.drillNames.length - 1]}</b><small>${f.safe} of 6 · ${f.kept} of 6</small></span>`;
+    b.innerHTML = `${miniBoard(f.results, f.wiring, SOCKETS, 30, 22)}<span><b>${WD.drillNames[i] || WD.drillNames[WD.drillNames.length - 1]}</b><small>${WD.chipSafe(f.safe)}</small><small>${WD.chipKept(f.kept)}</small></span>`;
     b.addEventListener('click', (e) => { e.stopPropagation(); if (S.running) return; strip.innerHTML = stripHTML(f, true); strip.hidden = false; strip.classList.remove('printing'); sfx('note'); }); chips.append(b); } }
 
 // ---- the end (step 13) ----------------------------------------------------------------------------------------------------------------------------------

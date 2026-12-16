@@ -133,3 +133,8 @@ body.ad-paused .ad-layer *, body.ad-paused .ad-layer { animation-play-state: pau
 .ad-lamp:not(:disabled) { cursor: pointer; box-shadow: 0 0 0 5px var(--sun), 0 0 0 7px var(--ink), 0 6px 0 7px rgba(0, 0, 0, .25); }
 .ad-lamp:not(:disabled):hover { transform: translateY(-3px); }
 .ad-lamp:disabled, .ad-lamp.pressable:disabled { cursor: default; box-shadow: none; }
+/* proud test, round 1, item A5: each count on a chip in whole words, at the smallest size of 14 pixels; the chip grows to hold both lines */
+.ad-chips { width: 316px; }
+.ad-chip { height: auto; min-height: 38px; padding: 4px 10px; }
+.ad-chip b { font-size: 14px; line-height: 1.15; }
+.ad-chip small { font-size: 14px; line-height: 1.15; font-weight: 700; }

@@ -17,8 +17,9 @@
 .cc-plate svg { width: 34px; height: 34px; }
 .cc-plate:hover { transform: translateY(-2px); }
 .cc-plate:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d2433; }
-.cc-flag { width: 40px; height: 46px; z-index: 3; pointer-events: none !important; transform-origin: 6px 100%; transform: rotate(var(--f, 0deg)); }
-.cc-flag svg { width: 40px; height: 46px; overflow: visible; filter: drop-shadow(0 2px 0 rgba(20, 28, 48, .5)); }
+/* the flag on a room with a slip waiting: 60 pixels high, pale blue with the dotted edge of Tally's paper (PROUD-PLAN item 12) */
+.cc-flag { width: 52px; height: 60px; z-index: 3; pointer-events: none !important; transform-origin: 6px 100%; transform: rotate(var(--f, 0deg)); }
+.cc-flag svg { width: 52px; height: 60px; overflow: visible; filter: drop-shadow(0 2px 0 rgba(20, 28, 48, .5)); }
 .cc-quarter { transform: translate(-50%, 0); z-index: 5; white-space: nowrap; font-size: 19px; }
 .cc-quarter.cc-still { filter: saturate(.85); }
 

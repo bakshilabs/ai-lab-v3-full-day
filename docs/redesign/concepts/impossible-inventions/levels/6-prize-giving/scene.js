@@ -23,9 +23,9 @@ export const CAM = {
   tower: { eye: [11.0, 1.4, 0.6], at: [11.0, 7.4, -40], fov: 60, shift: 0.12 },
   // PROUD-PLAN item 2: before the press, Tower Court at the height of Nan Dot's shoulder, looking up the clear strip of wall, Nan Dot and Pickle in the
   // seat in the near third; during the ride the view follows the seat (as in Inventor Showdown); at the top it comes level with the loft balcony
-  court: { eye: [13.6, 1.6, -3.4], at: [10.6, 4.2, -12], fov: 46, shift: 0.2 },
+  court: { eye: [13.2, 1.6, -4.6], at: [10.2, 3.6, -10.4], fov: 46, shift: 0.15 },
   ride: { back: 5.6, side: 1.6, below: -0.6, fov: 36, minY: 2.2 },
-  loft: { eye: [1.2, 12.9, 5.6], at: [-0.6, 12.7, -0.2], fov: 36, shift: 0 },   // relative to the place where Pickle stops on the balcony
+  loft: { eye: [0.6, 12.9, 4.0], at: [-0.7, 12.6, -0.2], fov: 36, shift: 0 },   // relative to the place where Pickle stops on the balcony
   photo: { eye: [-7.2, 1.25, -2.2], at: [-5.4, 1.6, -9.4], fov: 46, shift: 0.1 },
   ...(TUNE.cam || {}) };
 // where the people stand: [x, y, z] in the world (y is the floor they stand on)
@@ -36,6 +36,7 @@ export const PLACE = {
   bao: [SX + 3.6, 0, FRONT + 1.9],
   // the photograph: everybody in a row in front of the stage, the name board in the middle
   pNan: [SX - 1.7, 0, FRONT + 1.0], pJuno: [SX - 0.75, 0, FRONT + 1.35], pFizz: [SX + 0.55, 0, FRONT + 1.0], pGus: [SX + 1.6, 0, FRONT + 1.15], pBao: [SX + 2.65, 0, FRONT + 0.85],
+  towerNan: [-1.3, 1.7, 2.3],   // at the tower: [x, z] from the invention's foot, and the way she faces
   pPopper: [SX - 2.95, 0, FRONT + 0.6], pPickle: [SX - 1.15, 0, FRONT + 1.75], pBoard: [SX - 0.15, 0, FRONT + 1.7], tripod: [SX - 1.45, 0, FRONT + 4.6],
   ...(TUNE.place || {}) };
 export const DUR = 6;   // the bedtime ride
@@ -146,7 +147,7 @@ export function makeWorld(o = {}) {
     TIN.root.position.set(0, -60, 0); }
   function towerCast() { // who stands at the foot of the tower for the ride
     const f = FOOT(); PK.at(f.x, 0, f.z).face(-2.4).sit(true); PK.root.rotation.x = 0; PK.root.visible = true;
-    F.gus.at(f.x + 1.3, 0, f.z + 0.4).face(-2.2).pose('stand'); F.nanDot.at(f.x + 0.4, 0, f.z + 1.6).face(Math.PI).pose('stand');
+    F.gus.at(f.x + 1.3, 0, f.z + 0.4).face(-2.2).pose('stand'); const r0 = invRoot.position, nd = PLACE.towerNan; F.nanDot.at(r0.x + nd[0], 0, r0.z + nd[1]).face(nd[2]).pose('stand');   // PROUD-PLAN item 2: beside the seat, turned to it and to the child
     for (const k of ['juno', 'fizz', 'bao']) F[k].at(0, -60, 0); }
   function pose(out, t) { restPose(); towerCast(); const f = FOOT(), P = out.rider === 'pickle';
     const put = (obj, p, face = Math.PI / 2) => { obj.root.position.copy(p); obj.root.rotation.set(0, face, 0); };
@@ -157,8 +158,8 @@ export function makeWorld(o = {}) {
       else { setCarrier(1); const top = sitPoint(); const edge = STAIRWAY(way) ? v3(ST.x2 - 0.6, 12.02, Z_WALK) : v3(top.x, 12.02, FACE + 0.12); const q = seg(t, T_UP, DUR);
         yard.tower.gate.rotation.y = -1.3 * seg(t, T_UP, T_UP + 0.4);
         let p; if (q < 0.35) { const r = q / 0.35; p = top.clone().lerp(edge, ease(r)); p.y = lerp(top.y, edge.y, r) + Math.sin(r * Math.PI) * 0.35; put(PK, p, Math.atan2(edge.x - top.x, edge.z - top.z)); }
-        // PROUD-PLAN item 2: he steps out onto the balcony, stops beside the loft door and turns to the child, and the loft window lights up
-        else { const stop = balcony(edge, door), r = cl((q - 0.35) / 0.4); p = edge.clone().lerp(stop, ease(r)); p.y += r < 1 ? Math.abs(Math.sin(r * 14)) * 0.04 : 0; put(PK, p, r < 1 ? Math.atan2(stop.x - edge.x, stop.z - edge.z) : lerp(Math.atan2(stop.x - edge.x, stop.z - edge.z), 0, ease(seg(q, 0.75, 0.9)))); }
+        // PROUD-PLAN item 2: he steps out onto the balcony and stops beside the loft door, side on to the child, and the loft window lights up
+        else { const stop = balcony(edge, door), r = cl((q - 0.35) / 0.4); p = edge.clone().lerp(stop, ease(r)); p.y += r < 1 ? Math.abs(Math.sin(r * 14)) * 0.04 : 0; put(PK, p, Math.atan2(stop.x - edge.x, stop.z - edge.z)); }
         PK.sit(false); if (q >= 0.8) loftLight.intensity = 6 * seg(q, 0.8, 0.95); }
       return; }
     // Tin Pickle goes up with a lantern on his back, and Gus carries Pickle up the stairs on a cushion

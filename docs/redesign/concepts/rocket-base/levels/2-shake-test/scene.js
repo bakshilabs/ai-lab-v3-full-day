@@ -118,7 +118,11 @@ for (let i = 0; i < DN; i++) { dustP[i * 3] = TC.x - 9 + Math.random() * 16; dus
 dustG.setAttribute('position', new THREE.BufferAttribute(dustP, 3));
 const dust = new THREE.Points(dustG, new THREE.PointsMaterial({ color: '#f2e8d4', size: 0.1, transparent: true, opacity: 0.85, depthWrite: false })); dust.frustumCulled = false; s.scene.add(dust);
 export const DUST = { k: 0 };
+// (proud test, round 1, item S5: the dust fades and is gone within two seconds of a shake ending; nothing hangs in the air while all is still)
+let dustQuiet = 0;
 function dustTick(dt) { let moved = false;
+  if (DUST.k > 0) { dustQuiet = 0; dust.material.opacity = 0.85; } else if (dustQuiet <= 2) { dustQuiet += dt; dust.material.opacity = 0.85 * Math.max(0, 1 - dustQuiet / 2);
+    if (dustQuiet > 2) { for (let i = 0; i < DN; i++) dustP[i * 3 + 1] = -5; dustG.attributes.position.needsUpdate = true; return; } }
   for (let i = 0; i < DN; i++) { let y = dustP[i * 3 + 1]; if (y > -1) { y -= dustV[i] * dt; dustP[i * 3] += Math.sin(y * 0.7 + i) * dt * 0.2; moved = true; if (y < 0) y = -5; dustP[i * 3 + 1] = y; }
     else if (DUST.k > 0 && Math.random() < DUST.k * dt * 0.5) { dustP[i * 3 + 1] = 20 + Math.random() * 24; moved = true; } }
   if (moved) dustG.attributes.position.needsUpdate = true; }

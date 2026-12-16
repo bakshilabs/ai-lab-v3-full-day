@@ -118,7 +118,7 @@ export function buildStation(parent, o = {}) {
   bx(tg, -1.8, 1.8, R2 + 0.3, T.floor, -1.8, 1.8, null, tmat(CORAL, 'board', [1, 3])); for (const x of [-1.8, 1.8]) for (const z of [-1.8, 1.8]) bx(tg, x - 0.12, x + 0.12, R2 + 0.3, T.floor, z - 0.12, z + 0.12, '#f4f2ec');
   // a digital clock on each face of the tower, under the lantern room
   const clocks = []; for (let i = 0; i < 4; i++) { const c = digitalClock(2.2, 0.82); const a = i * Math.PI / 2; c.mesh.position.set(Math.sin(a) * 1.84, T.floor - 1.25, Math.cos(a) * 1.84); c.mesh.rotation.y = a; tg.add(c.mesh); clocks.push(c);
-    const fr = box(tg, Math.sin(a) * 1.82, T.floor - 1.25, Math.cos(a) * 1.82, 2.4, 1.0, 0.06, '#f4f2ec'); fr.rotation.y = a; }
+    const fr = box(tg, Math.sin(a) * 1.79, T.floor - 1.25, Math.cos(a) * 1.79, 2.4, 1.0, 0.06, '#f4f2ec'); fr.rotation.y = a; }
   // the lantern room: an octagon of radius r with seven tall windows and one solid face (west) for the stair and the coat hooks
   const r = T.r, apo = r * Math.cos(Math.PI / 8), side = 2 * r * Math.sin(Math.PI / 8), y0 = T.floor, y1 = T.floor + T.height;
   const flo = cyl(tg, 0, y0 - 0.15, 0, r + 0.35, r + 0.35, 0.3, 8, null, tmat('#b08458', 'floor', [4, 4])); flo.rotation.y = Math.PI / 8; const under = cyl(tg, 0, y0 - 0.5, 0, r + 0.3, 1.9, 0.5, 8, null, coral); under.rotation.y = Math.PI / 8;
