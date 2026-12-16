@@ -45,6 +45,8 @@ if (ats) { // single steps
   await press(p, '[data-instruct="back"]'); if ((await say(p)) !== s1) bad('Back did not show page 1 again'); await press(p, '[data-instruct="next"]'); await press(p, '[data-instruct="next"]');
   note(`page 3 says ${words(await say(p))} words`); await shot(p, 'told3');
   await press(p, '[data-instruct="showme"]'); await p.waitForTimeout(1500); await shot(p, 'showme'); await p.waitForTimeout(4500);
+  // the demonstration runs on timers, which a slow machine stretches: wait until its drawn pointer has gone before the child's own try
+  await p.waitForFunction(() => !document.querySelector('.ins-ghost'), null, { timeout: 60000 }).catch(() => bad('the drawn pointer of "Show me" did not go'));
   const lastOff = await p.evaluate(() => { const b = document.querySelector('[data-instruct="last"]'); return b ? b.disabled || b.getAttribute('aria-disabled') === 'true' : null; }); note(`the last page button before the own try: ${lastOff ? 'waits' : 'open'}`);
   await drag(p, 1, 'nobody'); await shot(p, 'tried'); await press(p, '[data-instruct="last"]');
   await shot(p, 'row');

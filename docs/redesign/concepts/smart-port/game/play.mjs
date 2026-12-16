@@ -43,7 +43,7 @@ let pageErrors = 0; page.on('pageerror', (e) => { pageErrors++; fail(`page error
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
 page.on('response', (r) => { if (r.status() === 404) console.log('MISSING', r.url().replace(`http://localhost:${PORT}`, '')); });
 const sleep = (ms) => page.waitForTimeout(ms);
-let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(out, `${String(N).padStart(3, '0')}-${sub}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); shots.push(f); return f; };
+let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(out, `${String(N).padStart(3, '0')}-${sub}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82, timeout: 180000 }); shots.push(f); return f; };
 
 // ---- the game page ------------------------------------------------------------------------------------------------------------------------------
 const game = (fn, arg) => page.evaluate(fn, arg);
@@ -76,7 +76,7 @@ const lvlFrame = (id) => page.frames().find((f) => (id ? f.url().includes(`/leve
 async function levelReady(id, ms = 90000) { for (let i = 0; i < ms / 100; i++) { const f = lvlFrame(id); if (f) { const ok = await f.evaluate((six) => !!window.port && !!document.querySelector('#say') && document.readyState === 'complete' && (!six || !!(window.port.targets && window.port.targets.can)), id === LEVELS[6]).catch(() => false); if (ok) return f; } await sleep(100); } throw new Error(`the level ${id || ''} did not open in the game`); }
 // what a level's own script sees as its page "p": the page's mouse and pictures, and the level frame's elements and window
 function proxy(id) { const F = () => { const f = lvlFrame(id); if (!f) throw new Error(`the frame of ${id} has gone`); return f; };
-  return { mouse: page.mouse, keyboard: page.keyboard, screenshot: (o) => page.screenshot(o), waitForTimeout: (ms) => page.waitForTimeout(ms), close: async () => {},
+  return { mouse: page.mouse, keyboard: page.keyboard, screenshot: (o) => page.screenshot({ timeout: 180000, ...o }), waitForTimeout: (ms) => page.waitForTimeout(ms), close: async () => {},
     evaluate: (fn, arg) => F().evaluate(fn, arg), waitForFunction: (fn, arg, o) => F().waitForFunction(fn, arg, o), locator: (sel) => F().locator(sel), click: (sel, o) => F().click(sel, o), url: () => F().url() }; }
 // a level's own helpers and sample path, taken from its play.mjs and run against the frame
 const Fn = Object.getPrototypeOf(async function () {}).constructor;

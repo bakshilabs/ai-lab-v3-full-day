@@ -82,14 +82,15 @@
 @keyframes sc-tap { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
 
 /* the result: four small pictures of the child's own half hour in a row, each on a yellow plate, then the counts and the marks */
-.sc-row { position: absolute; left: 248px; right: 130px; top: 316px; z-index: 6; display: flex; gap: 12px; justify-content: center; align-items: flex-start; }
+/* the row and the two counts sit higher so that the counts and their marks cover neither the pictures nor the timetable (whole play, 16 Dec 2026) */
+.sc-row { position: absolute; left: 248px; right: 130px; top: 288px; z-index: 6; display: flex; gap: 12px; justify-content: center; align-items: flex-start; }
 .sc-pic { width: 176px; padding: 6px 6px 8px; border-radius: 12px; border: 3px solid #1f2a44; cursor: pointer; background: linear-gradient(#ffe97a, #ffdf3d 55%, #f2c21d); box-shadow: 0 5px 0 #1f2a44;
   display: flex; flex-direction: column; gap: 4px; color: #1f2a44; font: 800 14px/1.2 var(--font-ui, system-ui, sans-serif); text-align: left; }
 .sc-pic img { width: 158px; height: 104px; object-fit: cover; border-radius: 7px; display: block; background: #2b3b72; }
 .sc-pic:hover { transform: translateY(-2px); }
 .sc-pic.open { background: linear-gradient(#f2d040, #e6bd18); box-shadow: 0 2px 0 #1f2a44; transform: translateY(3px); }
 .sc-pic.dashed { outline: 3px dashed #12a5a0; outline-offset: 5px; }
-.sc-counts { position: absolute; left: 248px; right: 130px; top: 466px; z-index: 6; display: flex; gap: 34px; justify-content: center; pointer-events: none; }
+.sc-counts { position: absolute; left: 248px; right: 130px; top: 448px; z-index: 6; display: flex; gap: 34px; justify-content: center; pointer-events: none; }
 .sc-counts p { margin: 0; display: flex; align-items: center; gap: 10px; }
 .sc-mark { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fffaf0; color: #1f2a44; font: 900 20px/1 var(--font-ui, system-ui, sans-serif); box-shadow: 0 2px 0 rgba(20, 28, 48, .5); }
 .sc-mark.g { color: #1f7a44; } .sc-mark.f { color: #7a6a1f; } .sc-mark.p { color: #b0303a; }

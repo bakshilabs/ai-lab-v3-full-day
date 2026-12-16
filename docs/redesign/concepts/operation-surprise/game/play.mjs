@@ -56,7 +56,8 @@ async function levelPage(i) { let f = null; for (let k = 0; k < 600 && !f; k++) 
 const BAD = ['points', 'score', 'trial', 'placeholder', 'lens', 'solution', 'smoke'];
 async function shot(name) { const file = path.join(out, `${String(++n).padStart(3, '0')}-${name}.jpg`); await page.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file);
   let text = ''; for (const f of page.frames()) { try { text += ' ' + await f.evaluate(() => document.body ? document.body.innerText : ''); } catch (e) { /* a frame that is going away */ } }
-  const bad = BAD.filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(text)); if (bad.length) problem(`[${name}] forbidden words: ${bad.join(', ')}`);
+  // the questions' lead says "There is no score." (the party's level.js, as in the other games' question screens): that one sentence is the promise, not a score
+  const bad = BAD.filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(text.replace(/There is no score\./g, ''))); if (bad.length) problem(`[${name}] forbidden words: ${bad.join(', ')}`);
   console.log(`  ${((Date.now() - T0) / 1000).toFixed(0)}s picture ${path.basename(file)}`); }
 // a wait of s seconds of the level's own clock. The level kit's clock moves at most a tenth of a second for each picture drawn, so where pictures are
 // drawn slowly (one or two a second in the cloud copy) the level's clock runs slower than the wall clock; the frame counts that clock in window.__gc
@@ -322,7 +323,7 @@ async function straight() {
     if (i === 6) { const p = await playLevel(6); const goes = page.waitForURL(/world\/index\.html/, { timeout: 30000 }).then(() => true).catch(() => false);
       await lastPress(p, 6); const went = await goes; console.log(`  "Finish" went to the world map: ${went}`); if (!went) problem('"Finish" did not go to the world map');
       else { await sleep(7000); await shot('world-after'); const s = await page.evaluate(() => ({ ...localStorage })); console.log('  the finished list', s['opsurprise.game.v1']); await sleep(1); }
-      await page.goto(gameUrl()); await atMap('map-after-6'); }
+      await page.goto(gameUrl()); shown = 0; await atMap('map-after-6'); }   // a fresh page counts its maps from 0 again
     else await playLevel(i); }
   await keep(); }
 

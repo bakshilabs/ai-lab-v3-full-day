@@ -124,10 +124,11 @@
 
 /* ---- step 4: Nook's clue shelf slides out under the hat ------------------------------------------------------------------------------------- */
 /* it stands at the top of the picture between the slip of what was said (top left) and the hat (top right), so that neither covers it */
-.os6-shelfout { position: absolute; z-index: 5; left: 290px; right: 200px; top: 14px; pointer-events: none; animation: os6-slide .8s ease-out; }
+.os6-shelfout { position: absolute; z-index: 5; left: 440px; right: 124px; top: 14px; pointer-events: none; animation: os6-slide .8s ease-out; }
 @keyframes os6-slide { from { transform: translateY(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .os6-shelfcards { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 8px; padding: 0 10px; }
-.os6-shelfcards .os6-clue { width: 176px; font-size: 14px; }
+/* the said slip can be up to 420 pixels wide (house.css), so the shelf starts to its right and four narrower cards still fit in a row (whole play, 16 Dec 2026) */
+.os6-shelfcards .os6-clue { width: 166px; font-size: 14px; }
 .os6-shelfout .os6-brass { height: 14px; }
 .os6-shelfout.is-torn { animation: os6-torn 1s ease-in forwards; }
 @keyframes os6-torn { 30% { transform: scale(1.03); opacity: 1; } to { transform: translateY(20px) scale(.95); opacity: 0; } }
