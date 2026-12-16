@@ -41,6 +41,9 @@ body[data-ss-view="change"] .ct-wall { opacity: 1; }
 .ss-x svg { width: 100%; height: 100%; display: block; }
 .ticket { position: relative; }
 .ticket:has(.ss-x) { padding-right: 30px; }
+/* PROUD-PLAN round 2 item 8: the cross stands in its own column, 22 pixels wide, at the right end of the rule's row, and the rule's words wrap before it */
+.ii-brief .ticket > .ss-x { position: static; flex: 0 0 22px; width: 22px; height: 22px; margin: 0 0 0 auto; }
+.ii-brief .ticket > span { flex: 1 1 auto; min-width: 0; }
 .ticket.ss-tie { outline: 3px solid var(--ui-sun, #ffd23f); outline-offset: 1px; box-shadow: 0 0 0 5px #26355e; cursor: pointer; pointer-events: auto; }
 
 /* ---- the ribbons in the child's colour, with a yellow knot that unties ---- */

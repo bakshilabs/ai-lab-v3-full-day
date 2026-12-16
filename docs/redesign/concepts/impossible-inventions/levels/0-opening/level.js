@@ -126,7 +126,8 @@ function buildAll() {
   const pp = along(4.2, -0.5); put(yard.popper, pp[0], 0, pp[1]); yard.popper.face(toward(pp, EYE2) - 0.55); yard.popper.setHandle(false);
   const fp = along(4.6, 1.7); put(F.fizz, fp[0], 0, fp[1]).pose('fling');
   const jp = along(2.9, 1.9); put(F.juno, jp[0], 0, jp[1]).pose('lean'); F.juno.root.visible = false;
-  put(F.soupA, 9.4, 0, 5.2, -1.2).pose('stand'); put(F.soupB, 8.6, 0, 5.6, 1.9).pose('stand');
+  // PROUD-PLAN round 2 item 5: the Soup Twins stand clear of the board of maker's marks, each turned to look at the child's door
+  { const S = SHEDS.child, dx = S.x - 0.9, dz = S.z - S.d / 2 - 0.1; put(F.soupA, 7.9, 0, 5.2, toward([7.9, 5.2], [dx, dz])).pose('stand'); put(F.soupB, 7.1, 0, 5.6, toward([7.1, 5.6], [dx, dz])).pose('stand'); }
   yard.setClock('9:00');
   // Popper's stand: two red shelves to its left, with five places for the ideas (the level's own prop, like Crazy Brief's shelf)
   const RED = M('#b23a30', { shine: 30 }), CU = M(COL.copper, { shine: 80 });
@@ -300,7 +301,7 @@ function nobodyPages(from = 0) {
   return pages(list, { say: (p) => flo(p), tray: setTray, button: btn }).then(() => { ST.phase = 'found'; ST.step = 'nobody'; lever.classList.remove('off'); flo([W.nobody3]); setTray([btn(W.find, 'sun', findWorkshop)]); }); }
 
 // ---- the shed: the camera turns, Juno walks in, the colour and the maker's mark ------------------------------------------------------------------------
-const JUNO_SHED = [13.35, 2.6];
+const JUNO_SHED = [13.6, 4.4];   // PROUD-PLAN round 2 item 5 (was [13.35, 2.6])
 async function findWorkshop(o = {}) { if (ST.phase !== 'found') return; if (!o.direct) C.moveOn++; ST.phase = 'turning'; ST.step = 'shed'; setTray([]); closeBubble(); lever.hidden = true; yard.popper.setHandle(false);
   const from = { eye: s.eye.slice(), at: s.at.slice(), fov: s.fov }, J = F.juno, j0 = J.root.position.clone(), j1 = JUNO_SHED;
   J.root.rotation.y = Math.atan2(j1[0] - j0.x, j1[1] - j0.z); J.pose('step'); tins.forEach((q) => { q.g.visible = true; q.g.scale.setScalar(0.01); });
@@ -354,7 +355,9 @@ async function shedDone(o = {}) { if (ST.phase !== 'shed' || !ST.paint || !ST.st
   for (const t of tins) t.plateM.material = M('#b9ab92'); for (const q of stamps) q.pl.material = M('#8e6a48'); closeBubble();
   if (!o.fast) await wait(0.6);
   sound('whimper', { gain: 1 }); setTimeout(() => sound('whimper', { gain: 0.8 }), 650);
-  const J = F.juno; J.pose('stand'); J.look(new THREE.Vector3(TOWER.x, 6, TOWER.face));
+  // PROUD-PLAN round 2 item 5: at the call she stands turned to the camera by three quarters, towards the tower, and looks at the tower
+  const J = F.juno; J.pose('stand'); { const p = [J.root.position.x, J.root.position.z], toCam = toward(p, [SHEDCAM.eye[0], SHEDCAM.eye[2]]), toTow = toward(p, [TOWER.x, TOWER.face]); let d = toTow - toCam; d = Math.atan2(Math.sin(d), Math.cos(d)); J.face(toCam + Math.sign(d) * Math.min(Math.abs(d), Math.PI / 4)); }
+  J.look(new THREE.Vector3(TOWER.x, 6, TOWER.face));
   if (!o.fast) await wait(0.9);
   bubble(head(J, 0.5), W.junoCall); flo([W.call]); tell('end');
   setTray([btn(NEXT || W.goMap, 'sun', () => { C.moveOn++; ST.phase = 'left'; tell('next'); if (!FRAMED) location.href = '../../game/index.html'; })]); }

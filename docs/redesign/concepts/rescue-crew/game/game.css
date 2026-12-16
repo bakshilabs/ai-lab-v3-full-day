@@ -24,7 +24,7 @@ html body .trial, html body .top .trial, html body #label.trial { display: none 
 /* the names of the signboards: plain white words with a thin dark edge, without a box, standing just above each signboard (they only nod) */
 #names { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .rc-name { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font: 800 17px/1.1 var(--ui-display, system-ui); color: #fff;
-  text-shadow: 0 0 2px #1d2233, 0 0 2px #1d2233, 1px 1px 0 #1d2233, -1px -1px 0 #1d2233, 1px -1px 0 #1d2233, -1px 1px 0 #1d2233; pointer-events: auto; cursor: default; }
+  text-shadow: 0 1px 0 #1d2433, 0 -1px 0 #1d2433, 1px 0 0 #1d2433, -1px 0 0 #1d2433, 0 2px 4px rgba(20, 28, 48, .5); pointer-events: auto; cursor: default; }   /* round 2 item 10: the dark edge of Resource Board's "Still waiting" */
 .rc-name[hidden] { display: none; }
 /* the place on the screen of a signboard that can be played: it lies exactly over the yellow face drawn in the picture, has no fill of its own, and
    carries the shared pressable marks (the turning outline when it is the next press) */

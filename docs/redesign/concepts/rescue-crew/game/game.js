@@ -25,7 +25,7 @@ import { DISCOVERIES } from '../valley/discoveries.js';
 import { buildValley } from '../valley/valley.js';
 import { alive } from '../valley/alive.js';
 import { SOUND } from '../valley/valley-sound.js';
-import { PLACES, ROADS, COLOURS, STATION, heightAt } from '../valley/layout.js';
+import { PLACES, ROADS, COLOURS, STATION, heightAt, WATER } from '../valley/layout.js';
 import { flag as smallFlag } from '../valley/machines.js';
 import * as record from '../valley/record.js';
 
@@ -278,8 +278,10 @@ function glide(to, sec) { const s = S.s, from = { eye: [...s.eye], at: [...s.at]
   return tw(sec, (k) => { const e = ease(k); s.eye = mixV(from.eye, to.eye, e); s.at = mixV(from.at, to.at, e); s.fov = lerpN(from.fov, to.fov, e); fit(); }); }
 const wait = (sec) => tw(sec, () => {});
 let glides = 0;
+// round 2 item 10: a glide whose mark is not at the level's signboard aims at the mark the direction names (DIRECTION.md section 5)
+const GLIDE_AT = { 5: () => [PLACES.millPond.x + 1.5, WATER + 1.2, PLACES.millPond.z - 1] };   // Crisis Command: the snowman on Mill Pond and the lit road lamps
 async function glideTo(i) { busy = true; document.body.classList.add('rc-gliding'); const me = ++glides, T0 = performance.now(), C = S.C;
-  const p = S.signs[i].g.position, dir = [C.eye[0] - C.at[0], C.eye[1] - C.at[1], C.eye[2] - C.at[2]], len = Math.hypot(...dir), k = 42 / len, at = [p.x, p.y + 2, p.z];
+  const p = S.signs[i].g.position, dir = [C.eye[0] - C.at[0], C.eye[1] - C.at[1], C.eye[2] - C.at[2]], len = Math.hypot(...dir), k = 42 / len, at = GLIDE_AT[i] ? GLIDE_AT[i]() : [p.x, p.y + 2, p.z];
   await wait(0.5); if (me !== glides) return;
   await glide({ eye: [at[0] + dir[0] * k, at[1] + dir[1] * k, at[2] + dir[2] * k], at, fov: C.fov }, 1.1); if (me !== glides) return;
   const r = {}; for (const f of record.FIELDS) r[f] = field(f); const col = COLOURS[(r.crew || {}).colour] || COLOURS.teal;

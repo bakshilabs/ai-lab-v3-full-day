@@ -128,7 +128,7 @@
 .cc-place { animation: cc-placein .35s ease-out; }
 @keyframes cc-placein { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 .cc-place.another::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 3px dashed #2aa6a0; pointer-events: none; }
-.cc-cards { left: 0; right: 0; top: 74px; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 6; }
+.cc-cards { left: 0; right: 0; top: 40px; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 6; }
 .cc-cardset { display: flex; gap: 22px; flex-wrap: nowrap; }
 /* the three counts only tell: plain white words with the thin dark edge, 20 pixels, in one row (PROUD-PLAN item 3) */
 .cc-cardset .cc-card { background: none; color: #fff; padding: 0; white-space: nowrap; font: 800 20px/1.2 var(--ui-body, system-ui), sans-serif; box-shadow: none; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); animation: cc-pop .3s ease-out both; }
@@ -155,3 +155,5 @@
 .cc-logcol { flex: 1; display: flex; flex-direction: column; gap: 8px; align-items: stretch; min-width: 0; }
 .cc-logcol .cc-stamp { align-self: center; margin-bottom: 6px; }
 .cc-logslip { background: #e4f1fb; border: 2px dotted #5a86b4; border-radius: 3px; padding: 6px 9px; font: 600 14px/1.3 var(--ui-body, system-ui), sans-serif; color: #1d2433; }
+/* round 2 item 10: white words that can stand on snow have the firmer dark edge */
+.cc-cardset .cc-card, .cc-markline > span { text-shadow: 0 1px 0 #1d2433, 0 -1px 0 #1d2433, 1px 0 0 #1d2433, -1px 0 0 #1d2433, 0 2px 4px rgba(20, 28, 48, .5); }

@@ -22,7 +22,10 @@ const stripe = (colour) => { const m = new THREE.MeshLambertMaterial({ color: co
 // Tally's face, drawn on a canvas: a cream gauge (not a clock). Nine short marks along an arc across the top, from 60 degrees left of upright to
 // 60 degrees right, nothing in the lower half but a small brass boss at the lower middle, where the hand is pivoted (PROUD-PLAN.md item 1)
 function dialTex() { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#f4ecd8'; x.beginPath(); x.arc(64, 64, 62, 0, 7); x.fill(); x.strokeStyle = '#3a3a30'; x.lineWidth = 5; x.stroke();
-  const px = 64, py = 96; x.lineCap = 'round';
+  const px = 64, py = 96;
+  // round 2 item 9: a coloured band under the nine marks, so that the face reads as a gauge and not as a clock
+  x.lineWidth = 7; x.lineCap = 'butt'; ['#9fd0e8', '#6fb4dc', '#3f8fc4'].forEach((c, i) => { x.strokeStyle = c; x.beginPath(); x.arc(px, py, 44, (-150 + i * 40) * Math.PI / 180, (-110 + i * 40) * Math.PI / 180); x.stroke(); }); x.strokeStyle = '#3a3a30';
+  x.lineCap = 'round';
   for (let i = 0; i < 9; i++) { const a = (-60 + i * 15) * Math.PI / 180; x.lineWidth = i % 4 ? 3 : 5; const r0 = i % 4 ? 56 : 52; x.beginPath(); x.moveTo(px + Math.sin(a) * r0, py - Math.cos(a) * r0); x.lineTo(px + Math.sin(a) * 64, py - Math.cos(a) * 64); x.stroke(); }
   x.fillStyle = '#c89a4a'; x.beginPath(); x.arc(px, py, 8, 0, 7); x.fill(); x.strokeStyle = '#8a6a2a'; x.lineWidth = 2; x.stroke();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }

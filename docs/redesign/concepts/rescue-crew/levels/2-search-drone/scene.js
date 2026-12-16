@@ -119,8 +119,10 @@ export function makeScene() {
   const heatOnly = new THREE.Group(); ROOT.add(heatOnly); heatOnly.visible = false;
   const blob = (x, y, z, r, m, sx = 1, sy = 1, sz = 1) => { const b = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), m); b.position.set(x, y, z); b.scale.set(sx, sy, sz); heatOnly.add(b); return b; };
   { const c = V.compost.position; blob(c.x, c.y + 0.6, c.z, 0.95, WARM[0], 1, 0.7, 1); blob(c.x, c.y + 0.6, c.z, 0.6, WARM[1], 1, 0.7, 1); blob(c.x, c.y + 0.6, c.z, 0.3, WARM[2]); }
-  { const cw = hut.localToWorld(new THREE.Vector3(hw * 0.32, cy + 1.2, -hd * 0.15)); blob(cw.x, cw.y, cw.z, 0.5, WARM[1]); blob(cw.x, cw.y + 0.4, cw.z, 0.38, WARM[0], 1, 1.5, 1);
-    const ww = hut.localToWorld(new THREE.Vector3(-0.45, 1.3, fz + 0.2)); const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.95), SOFT); pane.position.copy(ww); pane.rotation.y = HUT_ROT; heatOnly.add(pane); }
+  // round 2 item 7: the window and the chimney are two separate soft glows, each three steps one inside another (deep orange, orange, pale yellow) at 0.8
+  const STEP3 = ['#c8501a', '#ff9a3a', '#fff0b0'].map((c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(1.4), transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }));
+  { const cw = hut.localToWorld(new THREE.Vector3(hw * 0.32, cy + 1.2, -hd * 0.15)); [0.42, 0.3, 0.18].forEach((r, i) => { const b = blob(cw.x, cw.y + 0.15, cw.z, r, STEP3[i], 1, 1.3, 1); b.renderOrder = 5 + i; });
+    const ww = hut.localToWorld(new THREE.Vector3(-0.45, 1.3, fz + 0.2)); [[1.2, 0.95], [0.9, 0.7], [0.5, 0.4]].forEach(([w, h], i) => { const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), STEP3[i]); pane.position.copy(ww); pane.rotation.y = HUT_ROT; pane.translateZ(0.01 * i); pane.renderOrder = 5 + i; heatOnly.add(pane); }); }
   { const d = V.drain.position; const st = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 4.6), WARM[0]); st.rotation.x = -Math.PI / 2; st.position.set(d.x, d.y + 0.1, d.z + 2.0); heatOnly.add(st); const st2 = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 3.2), WARM[1]); st2.rotation.x = -Math.PI / 2; st2.position.set(d.x, d.y + 0.12, d.z + 1.4); heatOnly.add(st2); }
   // what glows by itself in the heat picture: people who are out in the snow, Maple, the deer
   const warmRoots = () => [P.kofi.root, P.jas.root, P.ravi.root, P.bo.root, V.maple.root, ...deer.map((d) => d.root), ...(famOut ? [P.bea.root, P.tobi.root, P.lila.root] : [])];

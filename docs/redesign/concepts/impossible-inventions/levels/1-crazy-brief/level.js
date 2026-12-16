@@ -185,6 +185,9 @@ function place() {
   const vr = view.getBoundingClientRect();
   // the hooks stand one below another by the real heights of the tickets, so that a ticket of three lines never lies over the next (handover pass)
   let hookY = Math.max(84, by - 24);   // below the discovery slip, which rises at the top left
+  // PROUD-PLAN round 2 item 8: the column of loose tickets starts higher where needed, so that its lowest ticket ends at least 8 pixels above the band
+  { const st0 = Math.min(64, Math.max(54, bh / 6.4)), hs = TICKETS.map((r) => tickets[r].el.offsetHeight || 0); let colH = 0; hs.forEach((h, i) => { colH += i < hs.length - 1 ? Math.max(st0, h + 3) : h; });
+    hookY = Math.max(8, Math.min(hookY, view.clientHeight - 8 - colH)); }
   // PROUD-PLAN item 6: the tickets and their hooks are not shown until the step in which they can be clipped on
   const tkOff = ST.step === 'open' || ST.step === 'look'; for (const r of TICKETS) { tickets[r].el.hidden = tkOff; hooks[r].hidden = tkOff; }
   TICKETS.forEach((r, i) => { const t = tickets[r], ci = ST.rules.indexOf(r); let tx, ty;
@@ -203,6 +206,11 @@ function place() {
   // the samples: the label over each model, the ticket and tags under the shelf
   for (const k of ['before', 'now']) { const ui = shelfUi[k]; if (ui.card.hidden) continue; const m = Wd.anchors.model(k); const [x, y] = toView(m), top = toView(m.clone().setY(m.y + 1.25));
     ui.lab.style.left = `${Math.max(12, x - ui.lab.offsetWidth / 2)}px`; ui.lab.style.top = `${top[1] - 4}px`; ui.card.style.left = `${Math.max(12, x - 62)}px`;   /* PROUD-PLAN item 6: 12 px inside the left edge */ ui.card.style.top = `${y + 10}px`; }
+  // PROUD-PLAN round 2 item 8: the "Before" card and its chips sit wholly to the left of the "Now" card with 8 pixels between them; where the two do not fit
+  // side by side, the "Before" card shows its name and its three chips without its claim
+  { const B = shelfUi.before.card, N = shelfUi.now.card; if (!B.hidden && !N.hidden) { const nl = parseFloat(N.style.left), bw = B.offsetWidth; let bl = parseFloat(B.style.left);
+      if (bl + bw + 8 > nl) { bl = nl - 8 - bw; } const short = bl < 12; B.classList.toggle('short', short); B.style.left = `${Math.max(12, bl)}px`;
+      if (short && Math.max(12, bl) + bw + 8 > nl) B.style.left = `${Math.max(12, nl - 8 - bw)}px`; } }
   placeBubble();
   // the places of the targets, for the play scripts only
   const T = window.fair.targets; const mid = (e) => { const r = e.getBoundingClientRect(); return r.width ? [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] : null; };

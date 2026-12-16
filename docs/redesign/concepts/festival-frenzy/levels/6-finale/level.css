@@ -14,8 +14,10 @@ html, body { background: #141a33; }
 body[data-dq="on"] .disc-glass { visibility: hidden; }
 
 /* ---- step 1: Marlo's launch box, a wooden box with a big red button on a yellow plate, held out towards the child ---- */
-.launch { width: 150px; height: 104px; padding: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
-.launch svg { width: 150px; height: 104px; display: block; transition: transform .15s ease; }
+/* PROUD-PLAN round 2 item 3: the box stands on a round yellow plate, 120 pixels across, in the button yellow with the dark edge and the hard shadow;
+   the turning outline goes round the plate (it takes the plate's round shape); the button itself stays coral */
+.launch { width: 120px; height: 120px; padding: 0; border: 3px solid #1d2433; border-radius: 50%; background: var(--ui-sun, #ffd84a); box-shadow: 0 5px 0 #1d2433; display: grid; place-items: center; cursor: pointer; pointer-events: auto; }
+.launch svg { width: 100px; height: 69px; display: block; transition: transform .15s ease; }
 .launch:hover svg { transform: translateY(-3px) scale(1.04); }
 .launch:active svg { transform: translateY(2px) scale(.98); }
 
@@ -98,6 +100,8 @@ body[data-dq="on"] .disc-glass { visibility: hidden; }
 .ev-q2 .foodjar { position: absolute; left: 290px; top: 70px; display: flex; align-items: flex-end; gap: 6px; }
 .ev-q2 .foodjar b { font: 800 20px/1 var(--ui-display); }
 .ev-q2 .rail { position: absolute; left: 0; top: 208px; width: 360px; height: 44px; display: flex; gap: 4px; padding: 2px 6px; background: #c9965a; border-radius: 10px; }
+/* round 2 item 3: before the answer there is no bar; the tray comes with the eight faces when the picture opens */
+.ev-q2 .rail { transition: background-color .3s ease; } .ev-q2:not(.open) .rail { background: transparent; }
 .ev-q2 .rail i { opacity: 0; transform: translateY(-20px); transition: opacity .3s ease, transform .3s cubic-bezier(.3,1.5,.5,1); }
 .ev-q2 .rail i.in { opacity: 1; transform: none; }
 .ev-q2 .ines-line { position: absolute; left: 370px; top: 214px; width: 110px; margin: 0; font: 800 16px/1.2 var(--ui-body); opacity: 0; transition: opacity .4s ease; }

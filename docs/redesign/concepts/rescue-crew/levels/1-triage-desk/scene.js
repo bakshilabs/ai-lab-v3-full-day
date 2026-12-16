@@ -73,6 +73,7 @@ export function makeScene() {
 
   // ---- the two views and the vehicles ----
   const GLASS = { eye: st(-4.45, 1.55, 0.9), at: st(-4.0, 0.9, 16), fov: 58 };
+  const GLASS_CLOCK_Y = 2.58, MAPLE_GLASS = [1.6, 0.5, Math.PI / 4];   // round 2 item 5: the clock's height in the GLASS view; Maple's move (x, z) and turn there
   const vStart = { plough: [...V.plough.root.position.toArray()], truck: [...V.truck.root.position.toArray()] }, vFace = { plough: V.plough.root.rotation.y, truck: V.truck.root.rotation.y };
   // the way out of the yard: east along the drive to Beacon Cross (world x, z); the plough goes first and the truck follows
   const pathOf = (who) => { const p = vStart[who]; return [[p[0], p[2]], [p[0] + 3.5, p[2] - 0.2], [9, 7.5], [15, 6], [21, 3], [28, -1]]; };
@@ -141,6 +142,10 @@ export function makeScene() {
     sendAt: () => new THREE.Vector3(...st(-4.25, 0.9, 3.3)),
     tallyAt: () => V.tally.root.position.clone().add(new THREE.Vector3(0, 1.1, 0)),
     samHand: () => P.sam.root.position.clone().add(new THREE.Vector3(-0.4, 0.9, -0.2)),
-    setClock: (mins) => { clockNow = mins; S.setTime(Math.floor(mins / 60), mins % 60); } };
+    setClock: (mins) => { clockNow = mins; S.setTime(Math.floor(mins / 60), mins % 60); },
+    // round 2 item 5: while the camera is the GLASS view the wall clock is smaller and lower, so all four figures stand whole above the round pictures,
+    // and Maple sits further left and back, turned three quarters towards the yard, inside the left pane; at the desk both are as before
+    glass(on) { if (clockMesh) { clockMesh.position.y = on ? GLASS_CLOCK_Y : 2.62; clockMesh.scale.setScalar(on ? 0.66 : 1.06); }
+      const [mx, my, mz, ma] = SC.maple; if (on) put(V.maple, [mx + MAPLE_GLASS[0], my, mz + MAPLE_GLASS[1], MAPLE_GLASS[2]]); else put(V.maple, SC.maple); } };
   return api;
 }

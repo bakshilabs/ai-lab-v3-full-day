@@ -82,7 +82,7 @@ const launch = el('button', 'launch', `<svg viewBox="0 0 150 104" aria-hidden="t
   <rect x="34" y="18" width="82" height="34" rx="10" fill="var(--ui-sun, #ffd84a)" stroke="#1d2433" stroke-width="3"/><ellipse cx="75" cy="30" rx="30" ry="15" fill="#f0705a" stroke="#1d2433" stroke-width="3"/><ellipse cx="70" cy="25" rx="12" ry="5" fill="#ffb8a8"/>
   <circle cx="24" cy="70" r="5" fill="#3fe0d0"/><circle cx="126" cy="70" r="5" fill="#c08af0"/></svg>`); launch.type = 'button'; launch.setAttribute('aria-label', 'Marlo’s button'); launch.hidden = true;
 launch.onclick = () => { if (S.step !== 'start' || S.busy) return tooEarly(); C.moveOn++; if (C.firstAction === null) C.firstAction = Math.round((performance.now() - S.t0) / 100) / 10; lightShow(); };
-const placeLaunch = () => { if (launch.hidden) return; const p = worldOf(people.marlo.RA.hand); const [x, y] = scr(new THREE.Vector3(p.x + 0.25, p.y + 0.12, p.z + 0.2)); launch.style.left = `${Math.round(x - 75)}px`; launch.style.top = `${Math.round(Math.min(y - 52, view.clientHeight - 112))}px`; };
+const placeLaunch = () => { if (launch.hidden) return; const p = worldOf(people.marlo.RA.hand); const [x, y] = scr(new THREE.Vector3(p.x + 0.25, p.y + 0.12, p.z + 0.2)); launch.style.left = `${Math.round(x - 60)}px`; launch.style.top = `${Math.round(Math.min(y - 60, view.clientHeight - 128))}px`; };
 
 async function opening() { setStep('start'); sayNow(W.start); people.marlo.pose('hold'); for (const n of ['pia', 'tariq', 'wren', 'ines']) people[n].look([0, 3, -20]); people.bo.look([0, 4, -20]);
   launch.hidden = false; placeLaunch(); setTray([]); setNext(launch); S.ready = Math.round((performance.now() - S.t0) / 100) / 10; }
@@ -191,7 +191,9 @@ async function theEnd(quick = false) { setStep('end'); S.busy = true; busyFrom()
   // the friends turn towards the light, so that the camera sees them from behind and side on, all looking the same way
   // (round 2 item 2) every head upright: the body turns to the light, so the head needs no turn to the side, and the head's own order of turns is
   // turn first, then tip, so a tip up can never lean it over; look() tips it up by no more than 0.4 (23 degrees). Crumbs: no roll, nose up a little
-  for (const n of ['pia', 'tariq', 'wren', 'bo', 'marlo', 'ines']) { const p = people[n], q = p.root.position; p.face(Math.atan2(odd.x - q.x, odd.z - q.z)); p.head.rotation.order = 'YXZ'; p.head.rotation.z = 0; p.look([odd.x, odd.y, odd.z]); }
+  // (seen from behind, a head tipped up by the full 23 degrees reads as lying on its side, so each looks towards the light tipped up by 8 degrees)
+  for (const n of ['pia', 'tariq', 'wren', 'bo', 'marlo', 'ines']) { const p = people[n], q = p.root.position; p.face(Math.atan2(odd.x - q.x, odd.z - q.z)); p.head.rotation.order = 'YXZ'; p.head.rotation.z = 0;
+    const hp = new THREE.Vector3(); p.head.getWorldPosition(hp); const dx = odd.x - hp.x, dz = odd.z - hp.z, dl = Math.hypot(dx, dz) || 1; p.look([hp.x + dx / dl * 10, hp.y + Math.tan(8 * Math.PI / 180) * 10, hp.z + dz / dl * 10]); }
   crumbs.head.rotation.x = -0.1;
   sayNow(W.endSay); jingle();
   try { if (FRAMED) window.parent.postMessage({ festivalFrenzy: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }

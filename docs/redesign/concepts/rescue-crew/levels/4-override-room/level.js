@@ -42,7 +42,7 @@ const W = {
   go: 'Go ahead', look: 'Look first', change: 'Change it',
   oldNews: 'old news', post4: 'Snow Post 4', post3: 'Snow Post 3',
   posts: 'Post 4 has said 2 centimetres all day. Post 3 has gone up and up.',
-  fitted: 'Your answer fitted the evidence',
+  fitted: 'Using the evidence',
   again: 'Decide this one again', nextD: 'Next decision', finish: 'Finish', playAgain: 'Play again',
   back1: 'Let us go back to half past two. The slip and the notes are as they were. You may ask one question again.',
   back: 'The slip and the notes are as they were. You may ask one question again.',                                                  // NEW-WORDS

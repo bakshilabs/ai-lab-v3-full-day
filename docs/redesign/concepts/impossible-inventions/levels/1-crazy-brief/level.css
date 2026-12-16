@@ -95,3 +95,6 @@ html, body { background: #1b2340; }
 
 /* ---- the cream card that slides out of the board (step 6) ---- */
 .ii-card { transition: left .9s cubic-bezier(.3,.8,.3,1), top .9s cubic-bezier(.3,.8,.3,1), transform .9s; }
+
+/* PROUD-PLAN round 2 item 8: the "Before" card without its claim, where the two cards do not fit side by side */
+.ii-samp.short .ii-sticket > span { display: none; }

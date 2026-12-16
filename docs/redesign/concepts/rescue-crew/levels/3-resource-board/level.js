@@ -46,8 +46,9 @@ const W = {
   // the name under each piece (WORDS-WRITTEN.md, "Proud test, round 1", Part 4 item 2)
   pieceName: { plough: 'Plough', truck: 'Rescue truck', van: 'Medic van', trundle: 'Trundle', scout: 'Scout' },
   startHour: 'Start the hour', canStart: 'You can start the hour now, or place more pieces first.',
+  hourSay: 'Watch the pieces drive out across the Snow Table while the hour goes by.',   // WORDS-WRITTEN, proud test round 2, item 1
   pause: 'Pause', carryOn: 'Carry on', startOver: 'Start over',                                                                     // W3, W4, W84
-  mark1: 'People still waiting after the hour', mark2: 'Nobody waited twice',
+  mark1: 'People waiting', mark2: 'Fair turns',
   w5: 'The things with a dashed ring round them are worth another look, and you do not have to do anything about them.',             // W5
   tryAgain: 'Try the hour again', compare: 'Compare two plans', onward: 'On to the second hour', finish: 'Finish', playAgain: 'Play again',
   again1: 'Let us go back to noon. Your pieces are where you put them. This time the hour goes twice as fast.',
@@ -167,7 +168,7 @@ function bubbleHide() { bub.hidden = true; bubWho = null; }
 // the round picture of a real place, the facts, the mark, the overlay of the slip and of the comparison
 const round = el('div', 'rb-round'); const roundImg = el('img'); roundImg.alt = ''; round.append(roundImg); round.hidden = true; layer.append(round);
 const facts = el('div', 'rb-facts'); facts.hidden = true; layer.append(facts);
-const markRow = el('div', 'rb-mark rc-on-picture'); markRow.hidden = true; layer.append(markRow);
+const markRow = el('div', 'rb-mark rc-on-picture'); markRow.hidden = true; facts.append(markRow);   // round 2 item 3: the mark is the last line of the facts column
 const overlay = el('div', 'rb-overlay'); overlay.hidden = true; layer.append(overlay);
 // the sam portraits with a telephone beside the waiting cards
 const PHONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 h4 l1.5 5 -2.5 1.5 a11 11 0 0 0 5.5 5.5 l1.5 -2.5 5 1.5 v4 a2 2 0 0 1 -2 2 A17 17 0 0 1 4 5 a2 2 0 0 1 2 -2 z" fill="#1d2433"/></svg>';
@@ -212,13 +213,15 @@ function place() {
   if (!stand.hidden) { const [x, y] = proj(X.spots.charge); setXY(stand, x, y + 14); }
   if (!slipEl.hidden) { const [x, y] = proj(X.spots.slip); setXY(slipEl, Math.min(x, view.clientWidth - 92), y); }
   if (!startB.hidden) { const [x, y] = proj(X.spots.start); setXY(startB, Math.max(x, 100), Math.min(y, view.clientHeight - 30)); }
-  // the mark sentence on its own line 8 pixels above the tallest place card, and the facts above it (PROUD-PLAN item 8)
-  if (!markRow.hidden || !facts.hidden) { const L0 = layer.getBoundingClientRect(); let top = Infinity; for (const c of layer.querySelectorAll('.rb-card')) { const q = c.getBoundingClientRect(); if (q.width > 2 && !c.hidden) top = Math.min(top, q.top - L0.top); }
-    if (top < Infinity) { const mt = Math.max(4, top - 8 - (markRow.hidden ? 0 : markRow.offsetHeight)); markRow.style.top = `${mt}px`; facts.style.top = `${Math.max(4, mt - (markRow.hidden ? 0 : 6) - facts.offsetHeight)}px`; } }
+  // round 2 item 3: the facts and the mark stand in a column on the wall at the left; the shelf stands 10 pixels under that column while it shows
+  shelf.style.top = facts.hidden ? '112px' : `${facts.offsetTop + facts.offsetHeight + 10}px`;
   // "Still waiting" shows only while the shelf holds at least one card (PROUD-PLAN item 9)
   shelfWords.hidden = !shelfList.children.length;
   cmpB.hidden = !/^mark/.test(String(ST.step)); if (!cmpB.hidden) { const [x, y] = proj(X.spots.start); setXY(cmpB, Math.max(x, cmpB.offsetWidth / 2 + 12), Math.min(y, view.clientHeight - 30)); }
-  if (!standLine.hidden) { const [x, y] = dockPos('pine', 0); setXY(standLine, view.clientWidth / 2, y + 84); void x; }   // below the pieces' names (PROUD-PLAN item 7)   // handover pass: at 44 the pieces' turn-over tabs covered the sentence
+  if (!standLine.hidden) { const inTray = PIECES.every((q) => ST.at[q].kind === 'tray');
+    if (inTray) { const L0 = layer.getBoundingClientRect(); let top = Infinity; for (const q of PIECES) for (const e of [pieces[q], tabs[q]]) { if (e.hidden) continue; const b = e.getBoundingClientRect(); if (b.width > 2) top = Math.min(top, b.top - L0.top); }
+      setXY(standLine, view.clientWidth / 2, top - 12, 'b'); }   // round 2 item 3: 12 pixels above the tray's tiles while every piece lies in the tray
+    else { const [x, y] = dockPos('pine', 0); setXY(standLine, view.clientWidth / 2, y + 84); void x; } }   // below the pieces' names (PROUD-PLAN item 7)   // handover pass: at 44 the pieces' turn-over tabs covered the sentence
   // the dashed line from the held piece to the dock it would land on
   const target = ST.held ? nearestDock(ST.ptr, true) : null;
   if (target) { const [x, y] = dockPos(target.place, target.i); dash.setAttribute('x1', ST.ptr[0]); dash.setAttribute('y1', ST.ptr[1]); dash.setAttribute('x2', x); dash.setAttribute('y2', y); lineSvg.style.display = 'block'; }
@@ -334,7 +337,7 @@ function startHour() { if (ST.step !== 'place' || placedCount() < (ST.hour === 1
   for (const m of moves) ST.at[m.p] = { kind: 'front', place: m.place, i: m.i, k: 0 };
   const pops = Object.entries(hr.done).map(([place, d]) => ({ place, t: d.time, by: d.by, done: false }));
   ST.run = { h, t: 0, dur, t0, moves, pops, r, hr, end: null }; ST.paused = false;
-  setLeft([pauseB]); pauseB.textContent = W.pause; say([]); busy(true);
+  setLeft([pauseB]); pauseB.textContent = W.pause; say([W.hourSay]); busy(true);   // round 2 item 3: the writer's sentence (WORDS-WRITTEN, round 2, item 1)
   return new Promise((resolve) => { ST.run.end = resolve; }).then(() => afterHour()); }
 const pauseB = btn(W.pause, 'sun small rb-still rb-pause', () => { if (!ST.run) return; acted(); ST.paused = !ST.paused; pauseB.textContent = ST.paused ? W.carryOn : W.pause; SOUND.click(); });
 let rollT = 0;
@@ -359,7 +362,7 @@ async function afterHour() { const h = ST.hour, r = res(), hr = hourOf(r), waiti
   else { drawShelf(waiting, 2, r, true); X.builds.farm.set(r.hour2.farmRoof); cards.school.hidden = true; }
   for (const id of ORDER) { waits[id].classList.add('open'); flags[id].classList.add('open'); }
   const helped = Object.keys(hr.done).length; const tryRec = { h, plan: plan(), r, hr }; ST.tries[h].push(tryRec); ST.showing = ST.tries[h].length - 1;
-  facts.replaceChildren(el('div', 'rc-fact', W.factHelped(helped)), el('div', 'rc-fact', W.factWaiting(waiting))); facts.hidden = false;
+  facts.replaceChildren(el('div', 'rc-fact', W.factHelped(helped)), el('div', 'rc-fact', W.factWaiting(waiting)), markRow); facts.hidden = false;
   writeRecord();
   awardWaited(h, hr, waiting);
   await hold([W.result(helped, waiting)], HOLD);
@@ -397,7 +400,7 @@ function drawState(t) { const hr = t.hr, waiting = waitingOf(hr), done = t.h ===
   for (const id of ORDER) { flags[id].hidden = !done[id]; if (done[id]) flags[id].querySelector('.rb-flag-time').textContent = clock(done[id].time); waits[id].hidden = !waiting.includes(id); }
   for (const p of PIECES) { const pl = t.plan[p]; if (pl) { const i = PIECES.filter((q) => t.plan[q] === pl).indexOf(p); ST.at[p] = { kind: 'front', place: pl, i, k: 1 }; } else ST.at[p] = t.h === 2 && p === 'trundle' ? { kind: 'charge' } : { kind: 'tray' }; }
   X.builds.bridge.set(hr.done.bridge || (t.h === 2 && t.r.hour1.done.bridge) ? 'clear' : null); X.builds.farm.set(t.h === 2 ? t.r.hour2.farmRoof : null);
-  facts.replaceChildren(el('div', 'rc-fact', W.factHelped(Object.keys(hr.done).length)), el('div', 'rc-fact', W.factWaiting(waiting)));
+  facts.replaceChildren(el('div', 'rc-fact', W.factHelped(Object.keys(hr.done).length)), el('div', 'rc-fact', W.factWaiting(waiting)), markRow);
   for (const id of PLACES5) cards[id].hidden = t.h === 2 || waiting.includes(id); cards.school.hidden = true;
   drawShelf(waiting, t.h, t.r, true); }
 

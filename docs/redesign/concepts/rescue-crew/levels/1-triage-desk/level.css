@@ -122,3 +122,5 @@
 
 /* "Noted." by Tally at the end */
 .rc-noted { position: absolute; z-index: 10; animation: rc-print 1s ease-out; }
+/* round 2 item 10: white words that can stand on snow have the firmer dark edge */
+.rc-mark > span { text-shadow: 0 1px 0 #1d2433, 0 -1px 0 #1d2433, 1px 0 0 #1d2433, -1px 0 0 #1d2433, 0 2px 4px rgba(20, 28, 48, .5); }

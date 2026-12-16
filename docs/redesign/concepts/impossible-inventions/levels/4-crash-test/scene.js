@@ -18,7 +18,7 @@ const TUNE = (() => { try { return JSON.parse(new URLSearchParams(location.searc
 // the cameras, in the tower's frame: the rig view (low, at the height of the desk, looking a little up) and the change view (close to the invention)
 export const CAM = { rig: { eye: [1.45, 0.78, 7.6], at: [1.45, 2.95, 0], fov: 60 }, change: { dx: 1.25, eye: [1.25, 1.55, 3.6], at: [1.25, 1.35, 0], fov: 56 }, ...(TUNE.cam || {}) };
 // the places of the people and the desk, in the tower's frame
-export const PLACE = { gus: [-0.75, 4.75, 0.5], gusChange: [-1.25, 1.15, 0.55], nan: [4.0, 4.3], juno: [5.05, 3.7], pickle: [5.2, 4.5],   /* PROUD-PLAN round 2 item 4 */
+export const PLACE = { gus: [-0.75, 4.75, 0.5], gusChange: [-1.25, 1.15, 0.55], nan: [3.3, 4.3], juno: [4.2, 3.9], pickle: [4.6, 4.8],   /* PROUD-PLAN round 2 item 4; its starting places hid Juno behind Nan Dot and cut Pickle off, so the second try is kept */
    desk: [0.35, 3.05, 5.4], screen: [2.85, 6.6, 4.95], rest: [-1.95, 1.25], ...(TUNE.place || {}) };
 export const K = 0.85;            // the size of the invention on the practice tower
 const BEAM_UP = 1.4;              // the old beam is raised on a timber post, so that the rope hoist can bring the seat level with the landing
@@ -79,7 +79,7 @@ export function makeWorld(o = {}) {
 
   // PROUD-PLAN round 2 item 4: the low eye looks up through a wide lens, so each watcher is turned back about a level axis that runs from the point between
   // his feet (for Pickle, the foot of his stool) towards the camera's place on the ground, until he stands upright in the picture. Degrees, measured in the picture
-  const UPRIGHT = { gus: -12, nan: 12, juno: 15, pickle: 17, ...(TUNE.upright || {}) };
+  const UPRIGHT = { gus: 12, nan: -10.5, juno: -11.5, pickle: -17, ...(TUNE.upright || {}) };   // after two rounds of measuring: each within 1 degree of upright
   const tiltGroup = (objs) => { const G = group(R, 0, 0, 0); for (const o of objs) { o.parent.remove(o); G.add(o); } return G; };
   const TILT = { gus: [tiltGroup([F.gus.root]), F.gus.root], nan: [tiltGroup([F.nanDot.root]), F.nanDot.root], juno: [tiltGroup([F.juno.root]), F.juno.root], pickle: [tiltGroup([stool, F.pickle.root]), stool] };
   const tq = new THREE.Quaternion(), tp = new THREE.Vector3(), ta = new THREE.Vector3();

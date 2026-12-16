@@ -150,3 +150,7 @@
 
 /* Captain Ife's bubble */
 .ov-bubble { z-index: 12; max-width: 320px; font-size: 18px; pointer-events: none; }
+/* round 2 item 4: on the result and mark steps the fact card's words and the stamp are a little smaller, so the mark sentence has its own clear line */
+.ov-fact { font-size: 17px; line-height: 21px; padding: 10px 14px; }
+.ov-stamp:not(.small) .ov-stamp-in { width: 96px; height: 88px; }
+.ov-stamp:not(.small) .ov-stamp-in svg { width: 34px; height: 34px; }

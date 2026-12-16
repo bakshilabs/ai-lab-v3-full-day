@@ -68,6 +68,7 @@ const W = {
   next: (lv) => `Next is ${lv}. Click its banner.`,
   notReady: (inv) => `${inv} is not ready for Pickle yet. You can go back into any level to change it.`,
   all: 'The fair is over, and you can play any level again. The round button with the globe goes to the world map.',
+  closeBack: 'Click anywhere to go back to the map.',   // WORDS-WRITTEN.md, "Proud test, round 2", item 1
 };
 
 // ---- what is remembered ------------------------------------------------------------------------------------------------------------------------
@@ -174,7 +175,8 @@ function buildMarks(Mp, rec, list) {
   if (h(1)) { const nx = Math.sin(BRIEF_BOARD.ry), nz = Math.cos(BRIEF_BOARD.ry), cy = 1.3;
     close.push({ obj: yard.court.board, eye: [BRIEF_BOARD.x + nx * 4.2, cy + 0.15, BRIEF_BOARD.z + nz * 4.2], at: [BRIEF_BOARD.x, cy, BRIEF_BOARD.z], card: g1.userData.card, brief: rec.brief, paint: rec.mark && rec.mark.paint }); }
   close.push({ obj: yard.wall.group, eye: [(WALL_OF_FLOPS.x1 + WALL_OF_FLOPS.x2) / 2 - 3, 3.4, WALL_OF_FLOPS.z + 9], at: [(WALL_OF_FLOPS.x1 + WALL_OF_FLOPS.x2) / 2, 1.6, WALL_OF_FLOPS.z] });
-  if (g3.userData.inv) { const S0 = SHEDS.child; close.push({ obj: g3, eye: [S0.x - 4.6, 2.6, S0.z - S0.d / 2 - 5.6], at: [S0.x - 1.2, 0.8, S0.z - S0.d / 2 - 1.5] }); }
+  // PROUD-PLAN round 2 item 7: the eye comes much nearer the prototype (was [S0.x - 4.6, 2.6, S0.z - S0.d / 2 - 5.6] to [S0.x - 1.2, 0.8, ...])
+  if (g3.userData.inv) { const S0 = SHEDS.child; close.push({ obj: g3, eye: [S0.x - 2.6, 1.7, S0.z - S0.d / 2 - 3.2], at: [S0.x - 1.2, 1.0, S0.z - S0.d / 2 - 1.5] }); }
   if (g5.userData.inv) close.push({ obj: g5, eye: [TOWER.beam.x - 5, 12, TOWER.face + 12], at: [TOWER.beam.x, 10, TOWER.face] });
   return { groups, tick, close }; }
 
@@ -223,9 +225,13 @@ function finishShow() { busy = false; document.body.classList.remove('ii-gliding
 // ---- looking closely at the brief card, the Wall of Glorious Flops or the prototype: one click goes close, the next click anywhere comes back ----------
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 view.addEventListener('click', async (e) => { if (!map || playing >= 0 || busy || performance.now() < guardUntil) return; if (e.target.closest && e.target.closest('button, .plate, [data-press], .ask')) return;
-  if (look) { const back = look; look = null; closeCard(); busy = true; await glide({ eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov }, 0.9); busy = false; poles(true); showBanners(true); void back; return; }
+  if (look) { const back = look; look = null; closeCard(); busy = true; await glide({ eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov }, 0.9); busy = false; poles(true); showBanners(true);
+    for (const r of back.hid || []) r.visible = true; back.hid = []; say(florence(played, recNow())); return; }
   const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, cam);
-  for (const c of map.marks.close) { const hit = ray.intersectObject(c.obj, true)[0]; if (!hit) continue; look = c; busy = true; showBanners(false); poles(false); await glide({ eye: c.eye, at: c.at, fov: 40 }, 0.9); busy = false; if (c.card) openCard(c); window.game.looked++; return; } });
+  for (const c of map.marks.close) { const hit = ray.intersectObject(c.obj, true)[0]; if (!hit) continue; look = c; busy = true; showBanners(false); poles(false); say(W.closeBack);
+    // PROUD-PLAN round 2 item 7: at the Wall of Glorious Flops, every person of the yard who stands within 3.5 units south of the wall is put away during the look
+    c.hid = []; if (c.obj === map.yard.wall.group) for (const p of Object.values(map.yard.folk || {})) { if (!p || !p.root || !p.root.visible) continue; const v = p.root.getWorldPosition(new THREE.Vector3()), dz = v.z - WALL_OF_FLOPS.z;
+      if (dz >= 0 && dz <= 3.5 && v.x > WALL_OF_FLOPS.x1 - 1 && v.x < WALL_OF_FLOPS.x2 + 1) { p.root.visible = false; c.hid.push(p.root); } } await glide({ eye: c.eye, at: c.at, fov: 40 }, 0.9); busy = false; if (c.card) openCard(c); window.game.looked++; return; } });
 // PROUD-PLAN item 8: the real brief card (yard/brief-card.js), with the child's rules as they are in the record, laid over the board's card on the screen
 let lookCard = null;
 // PROUD-PLAN item 8: the banners' poles are put away during a close look, so that no post crosses the board (they come back with the banners)

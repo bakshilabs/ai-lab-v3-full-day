@@ -126,3 +126,5 @@
 .sd-insp-there .rc-photo-frame img { aspect-ratio: 1.6; object-fit: cover; }
 .sd-insp-flag { position: absolute; right: 14px; top: 14px; padding: 2px 10px; color: #fff; font-weight: 800; text-shadow: 0 2px 0 rgba(20, 28, 48, .85); }
 .sd-anchor { position: absolute; width: 1px; height: 1px; }
+/* round 2 item 10: white words that can stand on snow have the firmer dark edge */
+.sd-mark > span, .sd-sign > b, .sd-sign .rc-lamps-words { text-shadow: 0 1px 0 #1d2433, 0 -1px 0 #1d2433, 1px 0 0 #1d2433, -1px 0 0 #1d2433, 0 2px 4px rgba(20, 28, 48, .5); }

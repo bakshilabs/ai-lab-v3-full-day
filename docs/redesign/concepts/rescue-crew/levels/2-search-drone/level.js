@@ -62,7 +62,7 @@ const W = {
     if (!w.length) return `The team went straight to the hut. ${W.reached(t)}`;                                                    // NEW-WORDS
     if (w.length === 1) return `The team went to ${w[0]} first, and then to the hut. ${W.reached(t)}`;
     return `The team went to ${w.slice(0, -1).join(', then to ')} first, then to ${w[w.length - 1]}, and then to the hut. ${W.reached(t)}`; },   // NEW-WORDS
-  markLine: 'The sled team went only where it was needed',
+  markLine: 'Sled in the right places',
   w5: 'The things with a dashed ring round them are worth another look, and you do not have to do anything about them.',
   inspect: { 1: 'Scout was very sure about the allotments. The heap was warm and the scarecrows were shaped like people.',
     3: 'Scout was not sure about the hut. The snow on the roof hid most of the warmth. The boots by the door were something only you could notice.',
@@ -184,6 +184,11 @@ function place() {
     signs[n].hidden = !on || hideHere || !lit || sz >= 1 || sx < 0 || sx > w || sy < 0 || sy > h - 60; if (!signs[n].hidden) { const g = signs[n], gw = g.offsetWidth, gh = g.offsetHeight;
       // each label stays whole, 12 pixels inside the picture, clear of the map button at the top left and of Juno's portrait (PROUD-PLAN item 23)
       const gx = clamp(sx, 12 + gw / 2, w - 12 - gw / 2); let gy = Math.max(sy, 12 + gh); if (gx - gw / 2 < 76) gy = Math.max(gy, 76 + gh); if (gx - gw / 2 < 232 && gy > h - 144) gy = h - 144;
+      // round 2 item 11: a label also keeps 10 pixels clear of "Heat picture", "Camera picture", the battery line and "Go lower"; when it would touch one,
+      // it stands under its ring and not above it
+      { const L0 = layer.getBoundingClientRect(), hits = (yy) => [heatB, camB, battW, lowerB].some((e) => { if (e.hidden || e.closest('[hidden]')) return false; const q = e.getBoundingClientRect(); if (q.width < 2) return false;
+          const l = q.left - L0.left - 10, r = q.right - L0.left + 10, t = q.top - L0.top - 10, bt = q.bottom - L0.top + 10; return gx + gw / 2 > l && gx - gw / 2 < r && yy > t && yy - gh < bt; });
+        if (hits(gy)) gy = Math.min(y + 40 + 6 + gh, h - 12); }
       g.style.left = `${Math.round(gx)}px`; g.style.top = `${Math.round(gy)}px`; }
     arrows[n].hidden = !on || hideHere || inView; if (!arrows[n].hidden) { const v = baseOf(n).applyMatrix4(cam.matrixWorldInverse), ang = Math.atan2(v.x, -v.z); arrowsAt.push([n, ang]); }
     const f = flagBs[n], fon = ST.checked.has(n) && (on || ['result', 'mark', 'inspect'].includes(ST.step)) && !hideHere, [fx, fy, fz] = proj(flagAt(n));

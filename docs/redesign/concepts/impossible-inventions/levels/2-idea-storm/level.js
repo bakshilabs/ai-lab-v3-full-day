@@ -288,12 +288,18 @@ async function storm(fast) {
 
 // ---- the instruction pages after the storm (step 3) ----------------------------------------------------------------------------------------------
 const pg = (fn, r) => () => { const b = pxBox(fn()), vr = view.getBoundingClientRect(); return { x: vr.left + (b[0] + b[2]) / 2, y: vr.top + (b[1] + b[3]) / 2, w: b[2] - b[0] + (r || 0), h: b[3] - b[1] + (r || 0) }; };
+// PROUD-PLAN round 2 item 6: the ring of instruction pages 1 and 2 is a box inside the picture, at most 440 pixels across with the ring's own edge of 10,
+// centred on the thing it points at, and ending at least 8 pixels above Florence's band
+const inBox = (fn, max = 440) => () => { const b = pxBox(fn()), vr = view.getBoundingClientRect(), pad = 10, cap = max - 2 * pad;
+  const cx = vr.left + (b[0] + b[2]) / 2, top = vr.top + 8 + pad, bottom = vr.bottom - 8 - pad;
+  const w = Math.min(cap, b[2] - b[0] + 10), h = Math.min(cap, b[3] - b[1] + 10, bottom - top); let cy = vr.top + (b[1] + b[3]) / 2;
+  cy = Math.max(top + h / 2, Math.min(bottom - h / 2, cy)); return { x: cx, y: cy, w, h }; };
 function stormPages(from = 0) {
   const f = () => frontSl() || slots[0];
   const railRing = () => { const b = Wd.railBox(), vr = view.getBoundingClientRect(); return { x: vr.left + b.x + b.w / 2, y: vr.top + b.y + b.h / 2, w: b.w - 6, h: b.h - 24 }; };
   const list = [
-    { say: W.storm1, show: () => point(pg(() => Wd.modelBoxAll(), 10)), hide: () => point(null) },
-    { say: W.storm2, show: () => point([pg(() => Wd.modelBox(f()), 12), railRing, trapRing]), hide: () => point(null) },
+    { say: W.storm1, show: () => point(inBox(() => Wd.modelBoxAll())), hide: () => point(null) },
+    { say: W.storm2, show: () => point([inBox(() => Wd.modelBox(f())), railRing, trapRing]), hide: () => point(null) },
     { say: W.storm3, show: () => { ST.trying = true; ST.tryPicked = false; markTry(true); }, hide: () => { ST.trying = false; markTry(false); unpick(); },
       tryIt: { ready: () => ST.tryPicked, showMe: () => ghost([{ at: () => mid(rings.pod) && { x: mid(rings.pod)[0], y: mid(rings.pod)[1] }, ms: 700, press: true, then: () => pickPart('pod', { demo: true }) }, { at: () => ({ x: mid(rings.pod)[0] + 90, y: mid(rings.pod)[1] + 40 }), ms: 500, after: 900, then: () => unpick() }]) } },
   ].slice(from);

@@ -43,7 +43,7 @@ const W = {
   endTick: 'The people who could not wait were reached first. You found them by asking about the quiet reports.',
   endOther: 'Everyone has been reached, and everyone is well. The quiet reports hid the people who could not wait. You can come back and try the morning again at any time.',
   juno: 'Juno is on the roof. A family has not come back from the wood.',
-  noted: 'Noted.', nowKnow: 'Now we know', markLine: 'The people who could not wait were reached first',
+  noted: 'Noted.', nowKnow: 'Now we know', markLine: 'Urgent help first',
   hangBtn: 'Hang the cards', startOver: 'Start over', mapWords: 'Valley map',                       // W83, W84, W1
   calls: (n) => [`Sam has no ring-backs left.`, `Sam has 1 of 3 ring-backs left.`, `Sam has 2 of 3 ring-backs left.`, `Sam has all 3 ring-backs left.`][n],   // W82
   w7: ['Nothing happens there, but you can click a ringing telephone.', 'Nothing happens there, but you can click a blinking lamp.', 'Nothing happens there, but you can click a token or a card.'],
@@ -303,7 +303,7 @@ async function sendCrew() { if (ST.step !== 'ready') return; decide(); ST.step =
   const order = [...ST.hooks], R = triage(order), rungNow = [...ST.rung], sure = ST.known.has('D') && ST.known.has('B');
   for (const k of LETTERS) { cards[k].hidden = true; } rails.hidden = true; tslip.hidden = true; rack.hidden = true; firstSmall.hidden = true;
   const fast = ST.tries.length > 0, runSec = fast ? 5 : 10;
-  await glide(X.GLASS, 1.2); setClock(hm(8)); SOUND.purr(); later(0.6, () => SOUND.scrape());
+  X.glass(true); await glide(X.GLASS, 1.2); setClock(hm(8)); SOUND.purr(); later(0.6, () => SOUND.scrape());
   // the round pictures of this morning, taken now from the same result
   const shots = Object.fromEntries(R.reached.map((r) => [r.id, X.snap(r.id, 'after', (r.time) / 60, r)]));
   // the wait is counted from here, while "Pause" can be pressed, and not while the morning is paused
@@ -372,13 +372,13 @@ function writeRecord(res) { const R = res.R, one = { adeAt: clock(R.by.D.fitted)
 async function tryAgain() { if (ST.step !== 'mark') return; decide(); ST.step = 'again'; setTray([]); setLeft([]); markRow.hidden = true;
   const from = ST.clockM, to = hm(7, 45); tw(2, (k) => setClock(Math.round(from + (to - from) * k))); SOUND.creak();
   await hold([W.again], HOLD);
-  rounds.hidden = true; facts.hidden = true; known.hidden = true; X.home(); await glide(X.DESK, 1.6);
+  rounds.hidden = true; facts.hidden = true; known.hidden = true; X.home(); X.glass(false); await glide(X.DESK, 1.6);
   ST.tokens = 3; ST.rung = []; drawRack(); rack.hidden = false; rails.hidden = false; tslip.hidden = false; for (const k of LETTERS) { refreshCard(k); cards[k].hidden = false; } LETTERS.forEach(cardPlace);
   setClock(hm(7, 45)); ST.step = 'hang'; setLeft([startOver]); say([W.hang2]); afterHang(); }
 
 // ---- step 11: the end ------------------------------------------------------------------------------------------------------------------------------
 async function finish() { if (ST.step !== 'mark') return; C.moveOn++; acted(); ST.step = 'end'; setTray([]); setLeft([]); markRow.hidden = true; rounds.hidden = true; facts.hidden = true; known.hidden = true; firstSmall.hidden = true;
-  await glide(X.DESK, 1.6); P.sam.pose('stand'); P.sam.smile(6); P.sam.look(cam.position.toArray()); V.tally.print(1); SOUND.whirr(); notedSlip.hidden = false; placeNoted(); jingle();
+  X.glass(false); await glide(X.DESK, 1.6); P.sam.pose('stand'); P.sam.smile(6); P.sam.look(cam.position.toArray()); V.tally.print(1); SOUND.whirr(); notedSlip.hidden = false; placeNoted(); jingle();
   X.driveHome(5);
   try { if (FRAMED) window.parent.postMessage({ rescueCrew: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
   const last = ST.tries[ST.tries.length - 1];

@@ -36,6 +36,7 @@ const W = {
   rooms: (n) => (n === 1 ? 'One room has a slip from Tally. Click the room to go in.' : `${NUM[n]} rooms have a slip from Tally. Click a room to go in.`),   // NEW-WORDS (from p3)
   towerNow: 'When you are ready, the button under the clock takes you up to the tower.',                                                         // NEW-WORDS (from p4)
   w10: 'Nothing happens there, but a room with a fluttering flag has something waiting in it.',                                                  // W10
+  windowsSay: 'Now you can see the valley from the tower, and a window comes on for each of the twelve decisions.',   // WORDS-WRITTEN, proud test round 2, item 2
   back: 'Back to the whole station', quarter: 'Let a quarter of an hour pass', tower: 'See the evening from the tower',
   go: 'Go ahead', look: 'Look first', change: 'Change it', waiting: 'Waiting for a look',
   soundQ: 'Tally’s plan looks right to me. What would you change?', hold: 'Hold it back for now', goafter: 'Let it go ahead after all',
@@ -47,7 +48,7 @@ const W = {
     : `The slips in ${rooms.slice(0, -1).map((r) => ROOM_NAME[r]).join(', ')} and ${ROOM_NAME[rooms[rooms.length - 1]]} have not been answered. You can let the time pass anyway, and they will wait.`),   // the brief's sentence for the bays; the others are NEW-WORDS
   changed: 'Something has changed. Captain Ife has put something on the Snow Table.',
   cardOn: (n) => `On time: ${n} of 12.`, cardLate: (n) => `Late: ${n}.`, cardWrong: (n) => `A crew sent where it was not needed: ${n}.`,
-  mark1: 'Help arrived in good time', mark2: 'Crews went only where they were needed',
+  mark1: 'Help on time', mark2: 'Crews where needed',
   w5: 'The things with a dashed ring round them are worth another look, and you do not have to do anything about them.',                       // W5
   log: 'Your three answers', again: 'Run the evening again', finish: 'Finish', playAgain: 'Play again',
   backTo: 'Let us go back to half past three. The same slips will come. This time each quarter passes twice as fast.',
@@ -387,7 +388,7 @@ async function toTower() { if (ST.step !== 'last') return; C.moveOn++; acted(); 
   V.setSnowfall(0.35); P.ife.look([...X.CAMS.tower.eye]); await toCam(X.CAMS.tower, ST.repeat ? 1.2 : 2);
   if (!R.lampsLit) { P.ife.pose('point'); SOUND.clunk(); V.lamps(1, false); lampRun(); await sleep(1.4); P.ife.pose('stand'); } else { P.ife.nod(); await sleep(ST.repeat ? 0.8 : 1.4); }
   // the camera looks out over the valley in the blue evening, and the twelve places show what happened, in the order of the clock
-  busy(true); await toCam(resultCam(), ST.repeat ? 0.9 : 1.3); V.setCentre(resultCam().at ? [resultCam().at[0], resultCam().at[2]] : [0, 0], 70); ST.step = 'result';
+  busy(true); say([W.windowsSay]); await toCam(resultCam(), ST.repeat ? 0.9 : 1.3);   // round 2 item 6: the band while the windows come on V.setCentre(resultCam().at ? [resultCam().at[0], resultCam().at[2]] : [0, 0], 70); ST.step = 'result';
   const r = { R, answers: dayAnswers(), A: JSON.parse(JSON.stringify(ST.A)), counts: { onTime: R.onTime, late: R.late, wrong: R.wrong.length } }; ST.tries.push(r); ST.shown = ST.tries.length - 1;
   writeRecord(r); await showPlaces(r, false); busy(false);
   showCards(r); if (R.onTime >= 10 && R.wrong.length === 0) found(DISCOVERIES, 'command.evening', { at: cards });
@@ -412,14 +413,20 @@ function resultCam() { if (RC) return RC; const c = new THREE.Vector3(); for (co
   const eye = c.clone().addScaledVector(d, hi).addScaledVector(q0.up, lift), at2 = new THREE.Vector3(...at).addScaledVector(q0.up, lift);
   RC = { eye: eye.toArray(), at: at2.toArray(), fov: 40 }; return RC; }
 function lampRun() { [0, 1, 2, 3, 4].forEach((i) => setTimeout(() => beep(520 + i * 90, 0.09, 'triangle', 0.05), i * 140 / SPEED)); }
-async function showPlaces(r, quick) { places.replaceChildren(); const R = r.R; X.showSnowman(true, R.slips.c.end === 'wrong' ? 'rescue' : 'plain');
+// round 2 item 6: a flat square of light on the snow in front of each place as its window comes on: amber when it went as it should, blue-grey when
+// late or not needed (the flag for "not needed" stays, so colour is never alone)
+const pools = []; const clearPools = () => { for (const m of pools.splice(0)) { m.parent && m.parent.remove(m); m.material.dispose(); } }; const poolGeo = new THREE.PlaneGeometry(2.2, 2.2); poolGeo.rotateX(-Math.PI / 2);
+function addPool(k, end) { const p = PLACE[SL[k].place].at, e = resultCam().eye, dx = e[0] - p[0], dz = e[2] - p[1], L = Math.hypot(dx, dz) || 1, x = p[0] + dx / L * 2.0, z = p[1] + dz / L * 2.0;
+  const ok = end === 'onTime', m = new THREE.Mesh(poolGeo, new THREE.MeshBasicMaterial({ color: ok ? '#ffb060' : '#7f93b8', transparent: true, opacity: ok ? 0.5 : 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
+  m.position.set(x, V.groundAt(x, z) + 0.05, z); m.renderOrder = 3; V.root.add(m); pools.push(m); }
+async function showPlaces(r, quick) { places.replaceChildren(); clearPools(); const R = r.R; X.showSnowman(true, R.slips.c.end === 'wrong' ? 'rescue' : 'plain');
   const order = IDS.slice().sort((p, q) => SL[p].q - SL[q].q);
   for (const k of IDS) { const g = PLACE[SL[k].place].glow; if (g) V.light(g, 0, true); }
   for (const k of order) { const end = R.slips[k].end, m = el('div', `cc-place ${end}`); m.dataset.k = k;
     const ring = el('button', 'cc-ring cc-place-ring'); ring.type = 'button'; ring.setAttribute('data-rc-press', ''); ring.setAttribute('aria-label', SL[k].words); ring.addEventListener('click', (e) => { e.stopPropagation(); inspect(k); }); m.append(ring);
     if (end === 'late') m.append(el('span', 'cc-place-time rc-on-picture', lateTime(R, k)));
     if (end === 'wrong') { const f = el('span', 'cc-place-flag'); f.innerHTML = '<svg viewBox="0 0 40 46" aria-hidden="true"><rect x="3" y="2" width="3" height="42" fill="#3a3e48"/><path d="M6 4 H36 V24 H6 Z" fill="#f4f0e4" stroke="#1d2433" stroke-width="2"/><path d="M12 9 L30 19 M30 9 L12 19" stroke="#a8362a" stroke-width="3.2" stroke-linecap="round"/></svg>'; m.append(f); }
-    places.append(m); placePlaces();
+    places.append(m); placePlaces(); addPool(k, end);
     const g = PLACE[SL[k].place].glow; if (g) V.light(g, end === 'onTime' ? 1 : 0, false);   // amber when it went as it should, blue-grey when late or not needed (PROUD-PLAN item 10)
     if (end === 'onTime') beep(660, 0.06, 'triangle', 0.04); else if (end === 'late') beep(440, 0.08, 'triangle', 0.035); else SOUND.knock();
     if (k === 'c' && end === 'wrong') { SOUND.laugh(); }
@@ -437,6 +444,9 @@ function placePlaces() { const list = [...places.children].map((m) => { const [x
   // rings of different buildings that would still touch are moved apart sideways
   const all = list.slice().sort((a, b) => a.rx - b.rx); for (let pass = 0; pass < 4; pass++) for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j];
     if (Math.abs(a.ry - b.ry) < RING + GAP && Math.abs(a.rx - b.rx) < RING + GAP) { const push = (RING + GAP - Math.abs(a.rx - b.rx)) / 2 + 0.5, s2 = a.rx <= b.rx ? 1 : -1; a.rx -= push * s2; b.rx += push * s2; } }
+  // round 2 item 6: a late time at the station stands 8 pixels under the station's lowest ring, not over the station where the count line runs
+  const stationRings = list.filter((q) => q.key === 'station'), stationLow = stationRings.length ? Math.max(...stationRings.map((q) => q.ry + RING / 2)) : 0;
+  for (const q of stationRings) { const t = q.m.querySelector('.cc-place-time'); if (t) { t.style.top = `${Math.round(stationLow - (q.ry - RING / 2) + 8)}px`; t.style.zIndex = '2'; } }
   for (const q of list) { pos(q.m, q.rx - RING / 2, q.ry - RING / 2); const dx = q.bx - q.rx, dy = q.by - (q.ry + RING / 2); q.m.style.setProperty('--sx', `${dx.toFixed(1)}px`); q.m.style.setProperty('--sl', `${Math.hypot(dx, dy).toFixed(1)}px`); q.m.style.setProperty('--sa', `${Math.atan2(-dx, dy).toFixed(3)}rad`); } }
 const cap = (s2) => s2.charAt(0).toUpperCase() + s2.slice(1);
 function resultSentence(R) { let s2 = `${cap(NUM[R.onTime].toLowerCase())} of the twelve went as they should.`;
@@ -493,7 +503,7 @@ function writeDaybook() { const lines = []; for (const k of IDS) { const a = ST.
 async function runAgain() { if (!['marks', 'inspect', 'log'].includes(ST.step)) return; C.decisions++; acted(); ST.step = 'again'; closeSheet(); ST.step = 'again'; setTray([]); logB.hidden = true; marks.hidden = true; cards.hidden = true; triesEl.hidden = true; places.replaceChildren();
   await toCam(X.CAMS.station, 1.6); resetEvening(); const from = END, to = Q[0]; tw(1.6, (k) => X.setTime(Math.round(from + (to - from) * ease(k)))); SOUND.creak();
   await hold([W.backTo], HOLD); ST.step = 'station'; drawStation(); stationWords(); }
-function resetEvening() { ST.q = 0; ST.A = fresh(); ST.run++; ST.repeat = true; ST.warned = false; ST.room = null; ST.open = null; ST.big = null; X.barrier.visible = false; V.setSnowfall(0.55); V.lamps(0, true); V.lightAll(0, true);
+function resetEvening() { clearPools(); ST.q = 0; ST.A = fresh(); ST.run++; ST.repeat = true; ST.warned = false; ST.room = null; ST.open = null; ST.big = null; X.barrier.visible = false; V.setSnowfall(0.55); V.lamps(0, true); V.lightAll(0, true);
   for (const v of ['plough', 'truck', 'van', 'trundle', 'scout']) X.setVehicle(v, 0); X.showSnowman(false, 'plain'); X.tallyAt('call'); X._tallyRoom = 'call';
   for (const [n, p] of Object.entries(X.HOME)) { P[n].at(...X.st(p[0], p[1], p[2])).face(p[3]); P[n].pose(n === 'sam' ? 'write' : n === 'ife' ? 'point' : n === 'kofi' ? 'stand' : 'hold'); P[n].look(null); }
   X.setTime(Q[0]); }
