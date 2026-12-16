@@ -153,12 +153,12 @@ async function home(page, H, i) { const words = i === 0 ? NEXT0 : NEXT; const t0
   if ([1, 4, 5, 6].includes(i)) await measures(page, `map-after-${NAMES[i]}`);   // (closing the open items, A)
   // (proud plan M4) after Water Predictor (the last summer map, every robot at work) and on the finished night map: a second picture four seconds
   // later, with where each walker stood in both, so that the farm can be seen going about its work
-  if (i === 4 || i === 6) { const w0 = await page.evaluate(() => window.game.walkers()); await sleep(4000); const w1 = await page.evaluate(() => window.game.walkers()); await shot(page, `map-after-${NAMES[i]}-4-seconds-later`);
+  if (i === 4 || i === 6) { const w0 = await page.evaluate(() => window.game.walkers()); await sleep(4000 * SLOW);   /* the map moves its walkers by at most 0.1 s a frame, so a slow page needs SLOW times as long for 4 s of walking */ const w1 = await page.evaluate(() => window.game.walkers()); await shot(page, `map-after-${NAMES[i]}-4-seconds-later`);
     log('walkers (name, on, part of the path, screen place then and 4 s later):', w0.map((w, k) => `${w.name} ${w.on ? 'on' : 'off'} ${w.clip}${w.why ? ` (meets ${w.why})` : ''} [${w.at}] -> [${w1[k] ? w1[k].at : '?'}]`).join('; '));
     for (const [k, w] of w0.entries()) if (w.on && w.clip > 0 && !w.name.startsWith('hen') && w1[k] && Math.hypot(w.at[0] - w1[k].at[0], w.at[1] - w1[k].at[1]) < 1) log(`note: ${w.name} stood in the same place in both pictures`);
     // (closing the open items, A) on the map after Water Predictor: Fern clip 1 and Nell clip 0.9 or more, each with no sign named, each moved 3 pixels or more
     for (const nm of ['fern', 'nell']) { const a = w0.find((w) => w.name === nm), b = w1.find((w) => w.name === nm); if (!a || !b) continue; const mv = Math.round(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]));
-      log(`MEASURE ${nm} after ${NAMES[i]}: clip ${a.clip} why "${a.why}" moved ${mv} px in 4 s`); if (i === 4 && (a.clip < (nm === 'fern' ? 1 : 0.9) || a.why || mv < 3)) fail(`${nm} on the map after ${NAMES[i]}: clip ${a.clip}, why "${a.why}", moved ${mv} px`); }
+      log(`MEASURE ${nm} after ${NAMES[i]}: clip ${a.clip} why "${a.why}" moved ${mv} px in ${4 * SLOW} s`); if (i === 4 && (a.clip < (nm === 'fern' ? 1 : 0.9) || a.why || mv < 3)) fail(`${nm} on the map after ${NAMES[i]}: clip ${a.clip}, why "${a.why}", moved ${mv} px`); }
     await measures(page, `map-after-${NAMES[i]}-4-seconds-later`); }
   // (closing the open items, A) on the finished map, the pointer rests on the Harvest Supper tile so that its name opens
   if (i === 6) { const xy = (await G(page)).sign6; if (xy) { await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(700); await shot(page, 'map-finished-harvest-supper-tile-under-the-pointer', false); await page.mouse.move(40, 400, { steps: 8 }); await sleep(600); } }
@@ -468,9 +468,9 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
     for (const m of [1, 4, 5, 6]) { const ctx = await browser.newContext({ viewport: { width: w, height: h } }), page = await ctx.newPage(); page.on('pageerror', (e) => fail(`page error at ${w}x${h} map ${m}: ${e.message}`));
       await page.goto(`${GAME}?fx=on&map=${m}${xq}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); await mapReady(page); await page.mouse.move(Math.round(w / 2), h - 20); await sleep(5000);
       await pic(page, `map${m}`); await measures(page, `map${m}`);
-      if (m === 4) { const w0 = await page.evaluate(() => window.game.walkers()); await sleep(4000); const w1 = await page.evaluate(() => window.game.walkers()); await pic(page, `map${m}-4-seconds-later`); await measures(page, `map${m}-4-seconds-later`);
+      if (m === 4) { const w0 = await page.evaluate(() => window.game.walkers()); await sleep(4000 * SLOW);   /* at most 0.1 s of walking a frame: a slow page needs SLOW times as long */ const w1 = await page.evaluate(() => window.game.walkers()); await pic(page, `map${m}-4-seconds-later`); await measures(page, `map${m}-4-seconds-later`);
         for (const nm of ['fern', 'nell']) { const a = w0.find((x) => x.name === nm), b = w1.find((x) => x.name === nm); if (!a || !b) continue; const mv = Math.round(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]));
-          log(`MEASURE ${nm} map4 ${w}x${h}: clip ${a.clip} why "${a.why}" moved ${mv} px in 4 s`); if (a.clip < (nm === 'fern' ? 1 : 0.9) || a.why || mv < 3) fail(`${nm} on map 4 at ${w}x${h}: clip ${a.clip}, why "${a.why}", moved ${mv} px`); } }
+          log(`MEASURE ${nm} map4 ${w}x${h}: clip ${a.clip} why "${a.why}" moved ${mv} px in ${4 * SLOW} s`); if (a.clip < (nm === 'fern' ? 1 : 0.9) || a.why || mv < 3) fail(`${nm} on map 4 at ${w}x${h}: clip ${a.clip}, why "${a.why}", moved ${mv} px`); } }
       if (m === 6) { const xy = (await G(page)).sign6; if (xy) { await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(700); await pic(page, 'map6-harvest-supper-tile-under-the-pointer'); } }
       await ctx.close(); }
     // the end of New Season Harvest, opened by address at its send-off (the level's own ?at=truck), and the turning outline of its last button
