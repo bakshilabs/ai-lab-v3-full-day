@@ -1,4 +1,5 @@
-// The place of Go Viral! (levels/4-go-viral/BRIEF.md): the whole festival ground at 19:30, seen from the Lookout's platform five storeys up.
+// The place of Go Viral! (levels/4-go-viral/BRIEF.md): the whole festival ground at 19:30, seen from high above its south side, looking north and
+// steeply down (PROUD-PLAN round 3), with Marlo and Tip small at the south rail of the Lookout beside the Main Stage.
 // Everything is built from the shared ground (../../ground/): the attractions, the people, Tip and the crowd's figures (crowd.js draws them). The
 // shared crowd walks fixed loops only and "a level that needs a figure to turn a corner moves it itself" (ground/QUESTIONS.md item 10), so this file
 // moves the crowd's figures itself: each one walks the paths of layout.js from where it stands to its own standing place inside or outside a rope,
@@ -12,10 +13,8 @@ import { A, ATTRACTIONS, ROOMS, PATH_CELLS, cellX, cellZ, toCell, inPlot, CELL }
 import { viral, stageOf, LUNA_FANS } from '../../ground/tip.js';
 import { M, G, box, slab, cyl, group, T, hash } from '../../ground/mats.js';
 
-// ---- the camera: on the Lookout's platform, looking south-west and down over the whole ground. It never moves in this level ------------------------
-export const LH = 15.5;
-// PROUD-PLAN round 2 item 1: the same spot, looking more steeply down with a longer lens (the starting values tuned within the plan's limits)
-export const CAM = { eye: [12.6, LH + 2.8, -17.1], at: [-11.4, 0.0, -8.1], fov: 50 };
+// ---- the camera: high above the south side of the ground, looking north and steeply down. It never moves in this level ----------------------------
+export const LH = 15.5;   // the height of the Lookout's platform
 // PROUD-PLAN round 3: the view from high above the south side of the ground, looking north and steeply down, so that the whole ground and all five
 // places on the board are in the picture; Marlo and Tip stand side by side at the Lookout's south rail, facing the ground. FIG3 is how large the
 // crowd's figures are drawn in that view (each figure stands for ten visitors, so it may be larger than a person)
@@ -29,12 +28,10 @@ const V = (x, z) => new THREE.Vector2(x, z);
 export function buildPlace(s, o = {}) {
   const ground = buildGround(s, { hour: 19.5, emblem: o.emblem || 'kite' }), R = ground.root;
   const people = {};
-  // Marlo at the platform's rail at the left of the picture, seen from the side, with the radio; Tip beside him with its megaphone
-  const P = (x, z) => [x, z];
-  // (round 2 item 1: both moved along the west rail, inside it, so that their faces show at the left of the picture, turned to the camera)
-  people.marlo = named(R, 'marlo').pose('radio'); people.marlo.at(11.3, LH, -14.3); people.marlo.face(2.71); people.marlo.look([-6, 0, -6]);
-  const tip = tipBot(R, { emblem: o.emblem || 'kite', jars: { music: 8, games: 2, food: 2, sport: 1, making: 1 } }); tip.at(11.25, LH, -14.75); tip.face(2.62);
-  if (o.who) { const [mx, mz, mf] = o.who.marlo, [tx, tz, tf] = o.who.tip; people.marlo.at(mx, LH, mz); people.marlo.face(mf); people.marlo.look([mx - 6, 0, mz + 16]); tip.at(tx, LH, tz); tip.face(tf); }
+  // Marlo with the radio and Tip with its megaphone, side by side on the Lookout's platform (o.who, WHO3 in round 3), looking at the ground
+  people.marlo = named(R, 'marlo').pose('radio');
+  const tip = tipBot(R, { emblem: o.emblem || 'kite', jars: { music: 8, games: 2, food: 2, sport: 1, making: 1 } });
+  { const [mx, mz, mf] = (o.who || WHO3).marlo, [tx, tz, tf] = (o.who || WHO3).tip; people.marlo.at(mx, LH, mz); people.marlo.face(mf); people.marlo.look([mx - 6, 0, mz + 16]); tip.at(tx, LH, tz); tip.face(tf); }
   // the performers: Luna Loop on the Little Stage (the ground's own performer of the loop) and the four Brass Badgers on the Main Stage
   const little = ground.acts.littleStage; if (little.perf) little.perf.g.visible = false;
   people.luna = named(R, 'luna'); people.badgers = [1, 2, 3, 4].map((i) => named(R, `badger${i}`));

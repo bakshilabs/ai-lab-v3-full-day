@@ -609,7 +609,7 @@ function closerLines(entry, k) {
 }
 const gaveClue = (entry, k) => { const m = [['music'], ['balloons', 'guest'], ['early', 'lights'], ['teddy']][k]; return entry.result.clues.some((id) => m.includes(MOMENT_OF[id])); };
 async function result(entry, o = {}) {
-  if (SUNEND && sunOn) { sunView(false); people(); }
+  if (SUNEND && sunOn) { sunView(false); people(); close.show({ who: 'juno' }); }
   const my = ++S.gen; S.part = 'result'; S.shown = S.tries.indexOf(entry); S.entry = entry; S.opened = new Set(); closeChips(); hush(); said.hide(); clearResult(); hat.close();
   const dl = (sec) => (o.instant || S.ff ? Promise.resolve() : wait(sec));
   hat.set(entry.result.total); drawList(entry.result.boxes);
@@ -747,7 +747,7 @@ function hideSun(r) {
   const out = { juno: [[25, 17.4]], teddy: [[25, 17.4]], ravi: [[21.6, 16.6], [23.2, 17.4]], mabel: [[21.6, 17.0], [23.2, 17.4]], granny: [[23.2, 17.2]], pia: [[31.4, 13.4], [25.4, 17.2]], leo: [[31.4, 13.8], [25.4, 17.2]], okoro: [[31.4, 13.6], [25.4, 17.2]] };
   r.sunGone = true; let k = 0;
   for (const id of Object.keys(out)) { const f = folk[id]; if (!f || !f.root.visible || (id === 'okoro' && !(f.plan && f.plan[1] > 9))) continue; f.pose('tiptoe').expr('shh');
-    walk(id, [[f.plan[0], f.plan[1]], ...out[id], [24.4, 18.6]], 1.8 + (k++) * 0.18).then((done) => { if (done && S.part === 'run') f.show(false); }); }
+    walk(id, [[f.plan[0], f.plan[1]], ...out[id], [24.4, 18.6]], 1.8 + (k++) * 0.18).then((done) => { if (!done) return; if (S.part !== 'run') return f.show(false); const spot = sunCast({ guest: true }).find((x) => x[0] === id); if (!spot) return f.show(false); place(id, spot[1], spot[2], 0, { face: 0, pose: 'sit', expr: 'shh' }); }); }
   close.show({ sun: true });
 }
 async function endingSun(r) {
@@ -781,7 +781,7 @@ async function endingSun(r) {
   const nx = btn(SAY.next, 'sun', () => { COUNTS.moveOn++; said.hide(); hush(); result(entry); }); nx.dataset.sc = 'next'; setTray([gap(), nx]);
 }
 const dark = el('div', 'sc-dark'); view.append(dark);
-window.surprise.sun = { SUNSET, sunPose, sunView, faces: () => { const out = {}; for (const id of CAST) { const f = folk[id]; if (!f || !f.root.visible) continue; const D = f.hs * f.head.scale.x, c = f.facePoint();
+window.surprise.sun = { SUNSET, sunPose, sunView, faces: () => { const out = {}; for (const id of CAST) { const f = folk[id]; if (!f || !f.root.visible) continue; const D = f.hs, c = f.facePoint();   // the head's own width: localToWorld applies the large head's scale
   const l = new THREE.Vector3(-D / 2, f.hs * 0.5, f.hs * 0.47), r2 = new THREE.Vector3(D / 2, f.hs * 0.5, f.hs * 0.47); f.head.localToWorld(l); f.head.localToWorld(r2); const a = scr(l, 400), b2 = scr(r2, 400), m = scr(c, 400), t = scr(f.headTop(), 400);
   if (a && b2 && m) out[id] = { w: Math.round(Math.abs(a[0] - b2[0])), x: Math.round(m[0]), y: Math.round(m[1]), top: t ? Math.round(t[1]) : null }; } return out; } };
 
@@ -843,6 +843,7 @@ async function jump(at) {
   if (at === 'paused') { await runTo(17, { set: { music: 'speakers', peep: 'chime' } }); return togglePause(); }
   if (at === 'question' || at === 'question-tells') { if (at === 'question-tells') S.start = 11; return runTo(61.5, at === 'question' ? CAREFUL : { answers: { guest: 'ground' } }); }
   if (at === 'hide') return runTo(66.4, { ...CAREFUL, hide: false });
+  if (at === 'hide-done') { await runTo(66.4, { ...CAREFUL, hide: false }); S.preset.hide = true; return; }
   if (/^ending-|^result$|^closer$|^again$|^end$/.test(at)) {
     if (at === 'ending-knew') S.start = 13;
     const preset = at === 'ending-quiet' ? { answers: {} } : CAREFUL;

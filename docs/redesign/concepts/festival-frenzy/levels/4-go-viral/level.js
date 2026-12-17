@@ -18,7 +18,7 @@ import { makeAlive, aliveLabel } from '../../ground/alive.js';
 import { snd, ambience } from '../../ground/fest-sound.js';
 import { kindSvg } from '../../ground/signs.js';
 import { visitor, person } from '../../ground/folk.js';
-import { buildPlace, obstacles, places, buildRopes, buildFlock, CAM, CAM3, FIG3, WHO3, LH, SILVER, OTHERS } from './scene.js';
+import { buildPlace, obstacles, places, buildRopes, buildFlock, CAM3, FIG3, WHO3, LH, SILVER, OTHERS } from './scene.js';
 import { W, MEGA, NAME, KIND_OF, placeOf, resultOf, countLines, counterWords, whyWords, endWords, START, SURGE } from './words.js';
 
 const PART = 'viral', AT_ = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
@@ -27,14 +27,14 @@ $('label').hidden = true;
 
 // ---- the place --------------------------------------------------------------------------------------------------------------------------------
 const emblemOf = () => { const e = readField('emblem', null); return typeof e === 'string' ? e : e && typeof e === 'object' && typeof e.name === 'string' ? e.name : 'kite'; };
-// ?view=r3 is the arrangement of PROUD-PLAN round 3 (address only until a builder makes it the level's own view); ?who=mx_mz_mface_tx_tz_tface
-// moves Marlo and Tip on the Lookout (address only)
-const R3 = QS.get('view') === 'r3', WHOQ = (QS.get('who') || '').split(/[,_]/).map(Number);
-const WHO = WHOQ.length === 6 && WHOQ.every(isFinite) ? { marlo: WHOQ.slice(0, 3), tip: WHOQ.slice(3, 6) } : R3 ? WHO3 : null;
+// the view of PROUD-PLAN round 3 (the level's only view): from high above the south side of the ground, with Marlo and Tip small at the Lookout's
+// south rail; ?who=mx_mz_mface_tx_tz_tface moves Marlo and Tip on the Lookout (address only)
+const WHOQ = (QS.get('who') || '').split(/[,_]/).map(Number);
+const WHO = WHOQ.length === 6 && WHOQ.every(isFinite) ? { marlo: WHOQ.slice(0, 3), tip: WHOQ.slice(3, 6) } : WHO3;
 const s = newScene(40, { haze: 0 });
 const PL = buildPlace(s, { emblem: emblemOf(), full: W.full, who: WHO }), { ground, R, people, tip } = PL, marlo = people.marlo;
-const OBS = obstacles(ground), P = places(ground, OBS), ROPES = buildRopes(R, P, PL.signTex), flock = buildFlock(R, P, { obs: OBS, fig: +QS.get('fig') || (R3 ? FIG3 : 0) });   // ?fig=1.3 draws the crowd's figures larger (address only)
-{ const c = R3 ? CAM3 : CAM; Object.assign(s, { eye: [...c.eye], at: [...c.at], fov: c.fov, still: true, minAspect: R3 ? 2.4 : 1.7 }); }
+const OBS = obstacles(ground), P = places(ground, OBS), ROPES = buildRopes(R, P, PL.signTex), flock = buildFlock(R, P, { obs: OBS, fig: +QS.get('fig') || FIG3 });   // ?fig=1.3 draws the crowd's figures larger (address only)
+{ const c = CAM3; Object.assign(s, { eye: [...c.eye], at: [...c.at], fov: c.fov, still: true, minAspect: 2.4 }); }
 // address-only switches for trying a view (PROUD-PLAN round 3); none of them changes anything unless it is given in the address:
 //   ?cam=ex,ey,ez,ax,ay,az,fov   the camera (commas or underscores)     ?ui=off   hides the furniture over the picture     ?hideg=balloon,wheel   hides parts of the shared ground
 { const qc = QS.get('cam'); if (qc) { const v = qc.split(/[,_]/).map(Number); if (v.length >= 6 && v.every(isFinite)) { s.eye = v.slice(0, 3); s.at = v.slice(3, 6); if (v[6]) s.fov = v[6]; } }
@@ -144,24 +144,19 @@ function hidByPeople(p, pts) { const w = view.clientWidth, h = view.clientHeight
   for (const [sx, sy] of pts) { NDC.set(sx / w * 2 - 1, -(sy / h * 2 - 1)); RC.setFromCamera(NDC, cam); if (RC.intersectObjects([marlo.root, tip.root], true).length) return true; } return false; }
 function layout() { const w = view.clientWidth, h = view.clientHeight;
   L.deskX = w - 16 - 320; L.deskY = 8; Object.assign(desk.style, { left: `${L.deskX}px`, top: `${L.deskY}px` });
-  // the three round pictures stand in a row to the right of the top strip (which ends 520 pixels from the left), ending before the desk; they are as
-  // large as that room allows, up to 170 pixels; the three counts stand beneath them, at the right, above the lever
-  const R0 = 528, rr = L.deskX - 12; L.round = Math.min(170, Math.floor((rr - R0 - 2 * 8) / 3)); Object.assign(rounds.style, { left: `${rr - 3 * L.round - 2 * 8}px`, top: '8px' });
+  // (round 3) the three round pictures, 108 pixels across, in a row at the top ending 12 pixels left of the desk
+  const rr = L.deskX - 12; L.round = 108; Object.assign(rounds.style, { left: `${rr - 3 * L.round - 2 * 8}px`, top: '8px' });
   for (const c of roundC) Object.assign(c.style, { width: `${L.round}px`, height: `${L.round}px` });
-  // (PROUD-PLAN round 2 item 1) the three counts stand at the left of the open ground, left-aligned, each line's mark at its right end
-  Object.assign(countsEl.style, { left: '316px', right: 'auto', top: '84px' });
-  // the megaphone lever on Tip's side of the desk, where it stood when the counts were under the round pictures (three lines without marks)
-  L.leverX = L.deskX - 12 - 100; L.leverY = 8 + L.round + 8 + 74 + 8; Object.assign(lever.style, { left: `${L.leverX}px`, top: `${L.leverY}px` });
+  // (round 3) the three counts at the top left, to the right of the joined game's round map button; the sentence about the small figures directly under them
+  Object.assign(countsEl.style, { left: '74px', right: 'auto', top: '10px' }); Object.assign(scaleEl.style, { left: '74px', top: `${10 + countsEl.offsetHeight + 3}px` });
+  // the megaphone's buttons on Tip's side of the desk, 112 pixels left of it, at a fixed height (round 3)
+  L.leverX = L.deskX - 12 - 100; L.leverY = 230; Object.assign(lever.style, { left: `${L.leverX}px`, top: `${L.leverY}px` });
   Object.assign(holdBtn.style, { left: `${w - 16 - holdBtn.offsetWidth}px`, top: `${h - 10 - holdBtn.offsetHeight}px` });
   Object.assign(backBtn.style, { left: `${w - 16 - holdBtn.offsetWidth - 10 - backBtn.offsetWidth}px`, top: `${h - 10 - backBtn.offsetHeight}px` });
-  // the plans that have been held: a column under the top strip, right of Marlo, over the far end of the ground (there is no room left of the desk)
-  // (beneath the row of round pictures and clear of Marlo's face; shown only while the desk is the child's, so a return visit's old plans do not stand
-  // over the trend)
-  // (round 2 item 1: under the three counts, its heading at x 316, y 176, the cards one under another)
-  { Object.assign(heldEl.style, { left: '316px', top: '176px', width: '170px' });
-    heldEl.style.visibility = S.mode === 'desk' ? '' : 'hidden'; }
-  Object.assign(switches.style, { left: '16px', top: `${h - 10 - switches.offsetHeight}px` });
-  Object.assign(scaleEl.style, { left: '316px', top: `${h - 34}px` });
+  // (round 3) Marlo's two switches at the left edge, and under them the plans that have been held, one under another (shown only while the desk is the
+  // child's, so a return visit's old plans do not stand over the trend)
+  Object.assign(switches.style, { left: '16px', top: '116px' });
+  Object.assign(heldEl.style, { left: '16px', top: `${116 + switches.offsetHeight + 8}px`, width: '170px' }); heldEl.style.visibility = S.mode === 'desk' ? '' : 'hidden';
   // the counters of each roped space (PROUD-PLAN item 1): centred directly above the place it counts, above its rope, its crowd outside the rope and the
   // steward's raised sign; hidden when that place is outside the picture
   for (const [id, e] of Object.entries(ropeCount)) { const p = P[id]; if (!p.rope) continue; let behind = false;
@@ -175,18 +170,11 @@ function layout() { const w = view.clientWidth, h = view.clientHeight;
     const covered = behind ? false : COVERS().some((r) => r && (inRect(mid, r) || overlap(cb, r))) || hidByPeople(p, [mid, [x, y - eh / 2]]);
     const out = behind || covered || x - ew / 2 < 0 || x + ew / 2 > w || y < 24 || y > h - 4;
     e.style.visibility = out ? 'hidden' : ''; e.style.pointerEvents = out ? 'none' : ''; Object.assign(e.style, { left: `${x}px`, top: `${y}px` }); }
-  if (R3) { L.round = 108; Object.assign(rounds.style, { left: `${rr - 3 * L.round - 2 * 8}px`, top: '8px' }); for (const c of roundC) Object.assign(c.style, { width: `${L.round}px`, height: `${L.round}px` });
-    Object.assign(countsEl.style, { left: '74px', right: 'auto', top: '10px' }); Object.assign(scaleEl.style, { left: '74px', top: `${10 + countsEl.offsetHeight + 3}px` });
-    L.leverY = 230; Object.assign(lever.style, { left: `${L.leverX}px`, top: `${L.leverY}px` });
-    Object.assign(switches.style, { left: '16px', top: '116px' }); Object.assign(heldEl.style, { left: '16px', top: `${116 + switches.offsetHeight + 8}px`, width: '170px' }); }
-  if (!bub.hidden) { const f = marloFace(); Object.assign(bub.style, { left: `${f.x + f.w + 14}px`, top: `${Math.max(84, f.y - 10)}px` }); if (R3) { bub.style.top = `${Math.max(10, f.y - 6)}px`; bub.style.maxWidth = `${Math.max(180, L.deskX - 12 - (f.x + f.w + 14))}px`; } }
+  // Marlo's bubble to the right of Marlo, its top at his head, never wider than the room up to 12 pixels left of the desk (round 3)
+  if (!bub.hidden) { const f = marloFace(); Object.assign(bub.style, { left: `${f.x + f.w + 14}px`, top: `${Math.max(10, f.y - 6)}px`, maxWidth: `${Math.max(180, L.deskX - 12 - (f.x + f.w + 14))}px` }); }
+  // "Second show" directly above the counter of the stage Luna Loop is on, on either stage (round 3; .slip2 is anchored at its bottom middle)
   if (!secondSlip.hidden) { const ls = stageOf('luna', D.lunaStage), a = ls === 'mainStage' ? ground.acts.mainStage.g : ground.acts.littleStage.g; const b = boxPx(a);
-    // never over the board desk, the lever, the counts, the held plans or the stage itself: just below the Little Stage, or, for the Main Stage (whose box
-    // reaches under the desk), just left of the lever over the stage's roof
-    const sw = secondSlip.offsetWidth, sh = secondSlip.offsetHeight;
-    if (R3) { const c = ropeCount[ls], cx = parseFloat(c.style.left) || b.cx, cy = parseFloat(c.style.top) || b.y; Object.assign(secondSlip.style, { left: `${cx}px`, top: `${cy - (c.offsetHeight || 20) - 1}px` }); }   /* .slip2 is anchored at its bottom middle */
-    else if (ls === 'mainStage') Object.assign(secondSlip.style, { left: `${L.leverX - 10 - sw}px`, top: `${L.leverY + 110}px` });
-    else Object.assign(secondSlip.style, { left: `${b.cx - sw / 2 + 16}px`, top: `${b.y + b.h + 14}px` }); void sh; }
+    const c = ropeCount[ls], cx = parseFloat(c.style.left) || b.cx, cy = parseFloat(c.style.top) || b.y; Object.assign(secondSlip.style, { left: `${cx}px`, top: `${cy - (c.offsetHeight || 20) - 1}px` }); }
   if (whyEl) placeWhy(); }
 
 // ---- the slats: drawn in the desk's order; dragged, or clicked then clicked -----------------------------------------------------------------------
@@ -318,7 +306,7 @@ async function drawRounds(r) { const ls = stageOf('luna', D.lunaStage), luna = r
     return out; }); }
 
 // ---- step 9: the held plans, each shown again and set back on the desk ------------------------------------------------------------------------------
-function drawHeld() { heldRow.replaceChildren(); heldEl.hidden = !REC.tries.length; const list = REC.tries.map((t, i) => [t, i]).slice(R3 ? -3 : -4);
+function drawHeld() { heldRow.replaceChildren(); heldEl.hidden = !REC.tries.length; const list = REC.tries.map((t, i) => [t, i]).slice(-3);   // the last three held plans (round 3: four do not fit above the band)
   for (const [t, i] of list) { const r = resultOf(t), b = still(el('button', `held${S.shown === i ? ' now' : ''}`, `${miniDesk(t)}<span class="info"><b>${W.lever[MEGA.indexOf(t.megaphone)]}</b><span class="n">${[r.outside, r.missed, r.nobody].map((n, k) => `<i class="${r.marks[k]}">${n}</i>`).join('')}</span></span>`, heldRow));
     b.type = 'button'; b.setAttribute('aria-label', `${W.held} ${i + 1}`); b.onclick = (e) => { e.stopPropagation(); showHeld(i); }; } layout(); }
 function showHeld(i) { if (S.busy) return tooEarly(); pressed(); const t = REC.tries[i], moved = t.lunaStage !== D.lunaStage; D = copyDesk(t); S.lastHeld = copyDesk(t); drawSlats(); boardShow(); drawControls(); if (moved) actsCross();
@@ -401,7 +389,7 @@ window.fest = { counts: C, get step() { return S.step; }, get phase() { return S
   protect: () => ({ marlo: marloFace(), marloAll: boxPx(marlo.root), tipAll: boxPx(tip.root), desk: rectIn(desk), little: stagePx('littleStage'), main: stagePx('mainStage'), rounds: rectIn(rounds), counts: rectIn(countsEl), held: rectIn(heldEl), why: rectIn(whyEl), lever: rectIn(lever), switches: rectIn(switches), hold: rectIn(holdBtn), back: rectIn(backBtn), scale: rectIn(scaleEl) }) };
 
 // ---- starting the level, or one step of it (?at=) ---------------------------------------------------------------------------------------------
-setScene(s); start(); glass(DISCOVERIES, { slip: R3 ? 'left' : 'top' }); showTitle();
+setScene(s); start(); glass(DISCOVERIES, { slip: 'left' }); showTitle();
 drawSlats(); boardShow(); drawControls(); flock.setDesk(D, { instant: true }); flock.bandFans(true); live = flock.counted(D); drawCounts(null); drawHeld();
 ambience.set({ people: 200, evening: 0.7, stage: 'loop' });
 function skipToDesk(d = SURGE) { D = copyDesk(d); drawSlats(); boardShow(); drawControls(); PL.placeActs(D.lunaStage); flock.setDesk(D, { instant: true }); chalk.hidden = false; pauseBtn.hidden = false; holdBtn.hidden = false; S.mode = 'desk'; pagesLeftAt = performance.now(); stand(W.desk1); deskTray(); setStep('desk'); backBtn.hidden = sameDesk(D, SURGE); layout(); }

@@ -388,3 +388,108 @@ I have written no sentence that a child reads. The work above reuses the sentenc
 1. **Surprise Countdown now shows the house cut from the east.** The cost is larger than the owner's yes may have pictured: there are no upstairs rooms at all in the final challenge, the tower's lantern is not in its picture, and the kitchen, pantry and garage are seen only in the close-up window. People are about 70 to 90 pixels tall. I think the trade is right, because the hidden room is the point of the hour.
 2. **The ride (round 1's question 6) is still open,** and I still recommend shortening it to the last stretch.
 3. **Nobody has seen this game with a graphics card since round 1.** Light, soft shadows, movement, sound, music and the way the toys answer the pointer can only be judged by the owner playing it.
+
+# Round 3
+
+This section was written on 17 December 2026 by a design agent that did not build the game. It covers one part only: the ending of Surprise Countdown (level 5). Unlike rounds 1 and 2, every value below was proved with test pictures before it was written down. The arrangement already exists in the level's code behind an address switch, so the builder's work is to make it the level's own ending, to bring the play scripts and notes up to date, and to check the rest of the level. The builder makes no design decision.
+
+## Round 3, part 1. What a child will now see
+
+When the child presses Juno's button, everybody tiptoes out of the hall, the sitting room and the kitchen towards the library, and the front of the house is left empty. The close-up window shows the Sun Room. When Dad's key turns he comes in at the front door as before and, if he does not know, asks where everybody is. The picture then goes dark for half a second and opens again inside the Sun Room, seen through Dad's eyes from the library where the bookcase has slid aside. For a moment and a half the room is dim and looks empty: the long table with a party cloth down to the floor, the cake at its far end, the bunting, and Teddy's eyes peeping over the table. Then the lanterns come up, everybody springs up from behind the table, and "SURPRISE!" stands in large white letters across the top. The four children are in front and the four grown-ups behind them, all eight faces between 90 and 126 pixels wide with eyes and mouths showing, and nothing in front of any of them. Dad's back is at the left edge and his astonished face is in the close-up window, which sits at the bottom left in this picture.
+
+The three endings differ in what is seen. When Dad knew, the family springs up in the same way, Dad speaks his two lines from the close-up window in a bubble beside it, and Juno stands in the middle with her hands on her hips and a doubtful face. In the quiet ending the things that were missed are missing from the picture: there is no great net of balloons at the right and Teddy's arms are not raised if the balloons did not come, Mr Okoro is not in the back row if he was not let into the Sun Room, and if Juno's button was never pressed nobody is hidden, so the picture opens on everybody standing about with round mouths, looking the wrong way, before they shout. Missing music can only be heard, not seen.
+
+The fourth small picture of the result ("17:54") is now this picture of the child's own ending, and the level's last step ("The party has begun") shows the Sun Room again with everybody cheering.
+
+The proof pictures, at 1280 by 720 unless named otherwise, are in `game/pictures/r3-after/`, with one sheet of all of them, `game/pictures/r3-after/sheet.jpg`:
+
+- `5-sun-hid.jpg`: the dim room with Teddy peeping.
+- `5-ending-surprise.jpg`, `5-ending-knew.jpg` and `5-ending-quiet.jpg`: each ending, played through the level's own half hour to the moment "Next" appears.
+- `5-sun-caught.jpg`: nobody hidden.
+- `5-result.jpg` and `5-end.jpg`: the result with the new fourth picture, and the last step.
+- `5-sun-shout-1366.jpg`: the shout at 1366 by 768.
+- `5-unchanged-without-switch.jpg`: the old ending, which is what a child still sees until the builder has finished.
+
+The working pictures, with every camera that was tried and rejected, are in `game/pictures/r3-work/` (`a1` to `a8`, `b1` to `b6`). The first three show why round 2 failed: a camera inside the room is too close, so the faces are huge and the back row is lost.
+
+## Round 3, part 2. The exact arrangement
+
+Everything is in `levels/5-surprise-countdown/level.js`, in the block that begins "ROUND 3", and in the last lines of `levels/5-surprise-countdown/level.css`. Nothing in `house/` was changed. The values are the defaults of the object `SUNSET` in that block. Places are (plan east, plan south); heights are world heights, as the level's own cameras use.
+
+**The camera.** Eye at (25.0, 25.4), height 1.5, which is in the library, 1.6 north of the bookcase wall. It looks at (25.45, 33.0), height 2.4. The angle of view is 31. It does not move. The picture changes by going dark, never by gliding: a full dark cover (`.sc-dark`, colour `#0b1230`) fades in over 0.45 seconds, the camera is changed while it is dark, and it fades out again.
+
+**What changes in the Sun Room while the picture is inside it, and is put back when it leaves** (function `sunView`):
+
+- The bookcase is fully slid (`slideBookcase(1, 0)`).
+- All ten chairs at the long table are hidden.
+- A party cloth hangs to the floor on the table's north side and round both ends: cream `#fbf6ec`, from plan east 22.1 to 29.9 at plan south 30.0, from 0.04 to 1.13 above the floor, with one band in the child's party colour from 0.66 to 0.80 above the floor. It belongs to the level, not to the house.
+- The cake stands at (28.0, 31.0), the east end of the table. Its candles are not lit in this level.
+- The bunting is raised by 0.9 and the lanterns by 1.0, so that neither hangs across a head. The lanterns are out of the picture; their light stays.
+- Each loose balloon whose place is between plan east 21.5 and 31.5 and north of plan south 32.4 is hidden.
+- A warm lamp (point light `#ffb070`, distance 16, fall-off 1) stands at (25, 29.6), height 2.8, with brightness 3.2 when the room is bright and 0.5 when it is dim. The lantern lights are 3 when bright and 0.5 when dim.
+- Juno's list, the timetable, the Sensor Vision button, Nook's main switch and the hat's words are hidden (`body.sc-sun`). The hat itself and the round map button stay.
+- The close-up window moves to the bottom left, 10 pixels above Florence's band (`body.sc-sun-low`), and looks at Dad's face from 3.0 away, from a point 0.5 east, 0.1 above and 3 south of his face, with an angle of view of 30.
+
+**Where people stand.** Everybody faces north (`face: 0`) and looks at the camera. People keep the level's sizes (`BIG` 1.12, heads 1.7).
+
+- Front row, at plan south 33.0: Pia at east 22.9 with arms out, Teddy at 24.3 raised by 0.48 with arms up, Juno at 25.7 with arms out, Leo at 27.1 waving.
+- Back row, at plan south 33.9, each raised by 0.95: Granny Wren at east 22.2, Uncle Ravi at 23.6, Aunt Mabel at 25.0 and Mr Okoro at 26.4, all with arms up. Mr Okoro is there only when the result's `boxes.guest` is true.
+- Dad at (23.55, 27.6), facing south, standing with his arms down, so that only his back and shoulder show at the left edge. Mum at (21.9, 27.5), out of the picture.
+- The great net of balloons stands at (29.6, 33.6), height 3.9, only when `boxes.balloons` is true. When it is false, Teddy's pose is `hold`.
+- Nobody wears a party hat in this level except Dad in the ending where he knew.
+
+**The phases** (function `sunPose(phase, boxes, ending)`):
+
+- `hid`: nobody is shown except Teddy, who stands lowered by 0.2 so that his eyes are just above the table. The dim cover is at 0.55 and the lamps are low.
+- `caught` (Juno's button was never pressed, or Nook was switched off): everybody stands in place with a round mouth; Ravi, Pia and Leo are in the `run` pose; Pia is turned by -0.7, Leo by 0.8, Ravi and Mabel by 1.2. The room is bright.
+- `shout`: the poses given above, everybody laughing, the room bright, and the word "SURPRISE!" (the level's own `SAY.surprise`) as plain white words with a dark edge, 76 pixels high, 6 pixels from the top, between 250 pixels from the left and 130 from the right. When the family was hidden they rise from 1.5 below their places in 0.35 seconds (function `spring`).
+- `party` (the level's last step): as `shout` without the word, and Dad laughing in the window.
+
+**The order of the ending** (function `endingSun`, which replaces `ending`): the key and the front door as now (0.8 seconds, then Dad walks in for 1.6 seconds). If Dad does not know, he says his line in the hall for 2.2 seconds. Dark for 0.5 seconds. Then `hid` for 1.6 seconds, or `caught` for 1.4 seconds. Then the shout, with the cheer, and the music or Granny's singing as now. After 0.5 seconds the still picture for the result is taken from this camera. For the surprise and the quiet ending, "Next" appears 1.6 seconds later. When Dad knew, the word goes after 1.2 seconds, Dad says his first line for 2.4 seconds, Juno puts her hands on her hips with a worried face, and 0.9 seconds later Dad grins and says his second line, which stays, and "Next" appears at once. Dad's bubbles in this picture stand to the right of the close-up window, on the cloth, with the tail pointing left at him (class `sc-from-window`, anchored at 248, 410). No said slip is shown in this picture, because it would cover faces.
+
+**The hiding** (function `hideSun`, called from `hideAll`): each person still in the front of the house tiptoes to the library door at (24.4, 18.6) in 1.8 seconds, each 0.18 seconds after the one before, and is then placed crouching in the Sun Room, and the close-up window shows the Sun Room. If the key turns before a walk ends, that person is hidden. If Juno's button was never pressed, everybody runs to the same door in 1.6 seconds as the key turns.
+
+**After the ending.** `result()` puts the picture, the room and the furniture of the screen back as they were and shows Juno in the close-up window. `keep()` shows the `party` phase. `people()` always leaves the Sun Room picture first.
+
+**Address switches, which stay in the level for checking:**
+
+- `?sunend` turns the new ending on. Without it the level is exactly as it was.
+- `?sun={...}` replaces any value of `SUNSET`, written as JSON, for example `?sun={"fov":34}`.
+- `?at=sun-hid`, `sun-shout`, `sun-knew`, `sun-quiet`, `sun-caught` and `sun-party` pose the room at once without playing the half hour. `?boxes=music,balloons,guest,hidden` says which jobs were done (all four when it is left out).
+- `?at=hide-done` (with `?sunend`) runs to 17:52 and presses Juno's button.
+- `window.surprise.sun.faces()` gives, for each person shown, the width of the face in pixels and where it is.
+
+## Round 3, part 3. The builder's work, and how each piece is known to be done
+
+1. **Make the new ending the level's own.** Set `SUNEND` to true always, and remove the old `ending()` body and the old branch in `keep()` once the pictures below pass. Keep the other switches. Done when `?at=ending-surprise`, `ending-knew` and `ending-quiet` with no other switch give pictures that match `r3-after/5-ending-surprise.jpg`, `5-ending-knew.jpg` and `5-ending-quiet.jpg`.
+2. **The faces.** In the surprise picture at 1280 by 720, `window.surprise.sun.faces()` must give at least 90 for every one of the eight (the proof gave Juno 126, Pia 110, Leo 108, Ravi 104, Mr Okoro 101, Teddy 99, Granny Wren 99, Aunt Mabel 90), and in the picture no face is crossed by a hand, a balloon, the bunting, the word, the hat or the close-up window. Ravi's and Mr Okoro's hair may touch the bottom of the word.
+3. **The hiding.** Take two pictures of `?at=hide-done`, one second and five seconds after Juno's button. Done when the second shows nobody in the front of the house and the close-up window shows the Sun Room. On this machine walks run several times too slowly, so wait longer if somebody is still walking, and say so.
+4. **The dim moment.** `?at=sun-hid` must match `5-sun-hid.jpg`: only Teddy's hair and eyes above the table, no word.
+5. **Nobody hidden.** `?at=sun-caught` must match `5-sun-caught.jpg`.
+6. **The result and the last step.** `?at=result` must show the front of the house again with Juno's list, the timetable, the Sensor Vision button and the hat's words back, Juno in the close-up window, and the Sun Room picture as the fourth small picture. `?at=end` must match `5-end.jpg`. `?at=again` must show the house ready to be set again, with the people back in their rooms, the chairs back at the table and no party cloth.
+7. **1366 by 768.** The surprise picture must match `5-sun-shout-1366.jpg`, with all eight faces whole.
+8. **The longest wait.** On a machine where it can be measured, `counts.longestWait` stays at 12 seconds or less. By the times above the surprise ending waits about 9 seconds and the ending where Dad knew about 10. If it cannot be measured here, say so.
+
+## Round 3, part 4. What else the builder must check
+
+- The level's own `play.mjs` and the joined game's `game/play.mjs` still pass. The steps keep their names (`ending`, `ended`, `result`, `end`) and "Next", "Change the house and run it again" and "Go on to the party" keep their places, but any check in the scripts that looks for a person in the hall during or after the ending, or for the said slip at the ending, must be changed, and the pictures' names kept.
+- Play the level's sample path, `--idle` and `--off` once each. With Nook's main switch off the key turns at 17:52 and Juno's button never shows, so that play must end in the `caught` picture.
+- "Pause" still stops everything up to the key, and a second run after "Change the house and run it again" still ends in the Sun Room.
+- The discovery slip at the result and at the last step still appears at the top left and covers no face that matters; in `5-end.jpg` it covers only Dad's shoulder.
+- Bring up to date the first lines of `level.js` and `core.js` (which say that the camera never moves), the level's `BRIEF.md` where it describes the three endings, and `levels/5-surprise-countdown/NOTES.md` and `game/NOTES.md` with a section "Round 3 carried out".
+- Check `level.js` and `core.js` with `node --input-type=module --check`.
+- When all of this passes, play the whole joined game once at 1280 by 720 and make its contact sheet, `game/pictures/r3-whole-play-sheet.jpg`.
+
+## Round 3, part 5. Words needed from the writer
+
+While the Sun Room picture shows, Florence's band still holds the sentence from before the key turned ("Everybody is crouching behind the table, and the lanterns are dim. Now we wait for Dad.", or the sentence of the last job done). It is true until the shout and stale after it. The writer is asked for three sentences for Florence, one for each ending, to be shown from the moment of the shout until "Next" is pressed: one for the surprise that worked, one for the ending where Dad knew, and one for the quiet ending. Each is one short sentence about what can be seen in the room. None says how sure anybody was, and none repeats the result's sentences (`flSurprise`, `flKnew`, `flQuiet`). Until they are written, the builder leaves Florence's band as it is. No other new words are needed: "SURPRISE!" and Dad's lines are the level's own.
+
+## Round 3, part 6. Things for the owner
+
+1. The owner said yes to the final challenge's camera turning to hold the Sun Room. This round does not turn the whole level's camera. The half hour is still played from the front garden with every room in view, and only the ending goes into the Sun Room, by a short dark cut. The round 2 plan to rebuild the whole level from the east is dropped, because the ending is what a child remembers and this change is far smaller.
+2. The child sees the Sun Room through Dad's eyes. Dad is therefore a back at the left edge, and his face is in the round close-up window, which moves to the bottom left for this picture.
+3. The Sun Room is arranged a little differently here than at the party in level 6: the cake stands at the end of the table and not in the middle, the chairs are put away, the table has a cloth to the floor, and the back row stands higher than the floor allows, as if on a bench that cannot be seen. A child who looks closely may notice the cake's place change between the two levels. The party picture of level 6 was not part of this round.
+4. In the ending where Dad knew, the family now also shouts "SURPRISE!" before Dad owns up. Before, nobody shouted in that ending.
+5. The lines spoken at the ending are no longer kept on the said slip in the Sun Room picture, because the slip would cover faces. The direction asks for the slip after any scene of two bubbles.
+6. In the quiet ending, missing music can be heard but not seen, because the record player is outside the picture.
+7. Florence's sentence during the shout is stale until the writer supplies the three sentences of part 5.

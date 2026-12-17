@@ -12,7 +12,7 @@ import * as REC from '../../base/record.js';
 import { lines as cardLines, PART, list, cap } from '../../base/evidence.js';
 import { READINGS, NEXT_MORNING, TESTED_TO, covers } from '../../base/wind-model.js';
 import { THREE, view, QS, SPEED, sfx as sfx0, AT, B, K, gus, priya, wen, imani, tick, zara, tomas, layer, el, tickers, go, DS, dsk, PAUSE, probe, VIEW, TURN, turnTick,
-  beacon, WINDOW, clouds, balloonAt, setFlame, padSteam, rise, trail, scorch, setView, FLAME, CREW, crewWrap, amb, liftRoom, trailPoint, column } from './scene.js';
+  beacon, WINDOW, clouds, balloonAt, setFlame, padSteam, rise, trail, scorch, setView, FLAME, CREW, crewWrap, amb, liftRoom, trailPoint, column, plume } from './scene.js';
 
 // ---- the words (BRIEF.md and WORDS-WRITTEN.md) ------------------------------------------------------------------------------------------------
 const NUMW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
@@ -494,11 +494,12 @@ async function launch() { S.phase = 'launch'; setStep('go'); S.noPress = true; u
   await liftOff(); }
 // ?at=liftoff-room, liftoff-lawn and liftoff-beach play the lift-off up to two seconds into that view and stop there, for checking the three pictures
 const STEAM = (new URLSearchParams(location.search).get('liftsteam') || '2,0.8').split(',').map(Number); // (proud test, round 2, item 1b) less steam in the room view, so the flame is seen
-const QS3 = new URLSearchParams(location.search), LAWN_RISE = (QS3.get('lawnrise') || '2,10').split(',').map(Number), LAWN_STEAM = (QS3.get('lawnsteam') || '2,1.4').split(',').map(Number), ROOM_RISE = +(QS3.get('roomrise') || 48), ROOM_FLAME = +(QS3.get('roomflame') || 1), LAWN_FLAME = +(QS3.get('lawnflame') || 1), LAWN_COL = (QS3.get('lawncol') || '0,1').split(',').map(Number), LAWN_TRAIL = +(QS3.get('lawntrail') || 1), FREEZE_Q = +(QS3.get('freezeq') || 0.5), BEACH_T = (QS3.get('beacht') || '0.2,1').split(',').map(Number), BEACH_FLAME = +(QS3.get('beachflame') || 2.2); // (round 3) for trying in the address only
+const QS3 = new URLSearchParams(location.search), LAWN_RISE = (QS3.get('lawnrise') || '2,10').split(',').map(Number), LAWN_STEAM = (QS3.get('lawnsteam') || '2,1.4').split(',').map(Number), ROOM_RISE = +(QS3.get('roomrise') || 48), ROOM_FLAME = +(QS3.get('roomflame') || 1), LAWN_FLAME = +(QS3.get('lawnflame') || 1), LAWN_COL = (QS3.get('lawncol') || '0,1').split(',').map(Number), LAWN_TRAIL = +(QS3.get('lawntrail') || 1), FREEZE_Q = +(QS3.get('freezeq') || 0.5), BEACH_T = (QS3.get('beacht') || '0.2,1').split(',').map(Number), BEACH_FLAME = +(QS3.get('beachflame') || 2.2), BEACH_CLIMB = QS3.has('beachclimb') ? QS3.get('beachclimb').split(',').map(Number) : null;   // beachclimb: height at the start, at the end, how far east it leans by the end, puffs each frame, their size // (round 3) for trying in the address only
 const LIFT_AT = { 'liftoff-room': 0, 'liftoff-lawn': 1, 'liftoff-beach': 2 }, FREEZE = LIFT_AT[AT];
 function viewTw(v, sec, f) { if (FREEZE === undefined) return ptw(sec, f, true); if (v < FREEZE) { f(1); return Promise.resolve(); }
   return ptw(sec * FREEZE_Q, (q) => f(q * FREEZE_Q), true).then(() => new Promise(() => { tickers.push(() => f(FREEZE_Q)); })); }
-async function liftOff() { S.noPress = true; setStep('liftoff'); updateNext(); S.launched = { day: S.nextDay ? 4 : 3, time: S.nextDay ? '05:44' : (S.waits >= 2 ? '06:24' : timeOfDay()) };
+let PX0 = 0;
+async function liftOff() { PX0 = K.root.position.x; S.noPress = true; setStep('liftoff'); updateNext(); S.launched = { day: S.nextDay ? 4 : 3, time: S.nextDay ? '05:44' : (S.waits >= 2 ? '06:24' : timeOfDay()) };
   amb('engine', 0.22, 1); amb('hum', 0.05, 1); FLAME.size = ROOM_FLAME; setFlame(1);
   // first, from the room: the plume fills the lower window, its light floods every face, Kestrel rises past the window frame and the room stands
   says([WD.lift[0]]); TURN_TO.gus = 0; TURN_TO.priya = 0; VIEW.shake = 1;
@@ -508,12 +509,12 @@ async function liftOff() { S.noPress = true; setStep('liftoff'); updateNext(); S
   await viewTw(0, 4, (q) => { rise(ROOM_RISE * q * q); padSteam(STEAM[0], STEAM[1]); if (q > 0.3 && !stood) { stood = true; call(gus, 'cheer'); call(priya, 'cheer'); call(wen, 'cheer'); sfx('ring'); } }, true);
   // second, from the launch lawn among the crowd
   layer.classList.remove('lifting'); setView('lawn'); FLAME.size = LAWN_FLAME; setFlame(1); B.setWind(1); if (B.gulls) call(B.gulls, 'lift', 6); sfx('whoosh'); says([WD.lift[1]]); VIEW.shake = 0.6;
-  await viewTw(1, 4, (q) => { const h = LAWN_RISE[0] + q * (LAWN_RISE[1] - LAWN_RISE[0]); rise(h); padSteam(LAWN_STEAM[0], LAWN_STEAM[1]); if (LAWN_COL[0]) column(LAWN_COL[0], LAWN_COL[1]); trail(LAWN_TRAIL ? Math.max(0, h - 2) / 260 : 0); }, true);
+  await viewTw(1, 4, (q) => { const h = LAWN_RISE[0] + q * (LAWN_RISE[1] - LAWN_RISE[0]); rise(h); padSteam(LAWN_STEAM[0], LAWN_STEAM[1]); if (LAWN_COL[0]) column(LAWN_COL[0], LAWN_COL[1]); plume(true); trail(LAWN_TRAIL ? Math.max(0, h - 2) / 260 : 0); }, true);
   // third, from the beach, wide: the trail curves up and away over the sea, and the tracking dish follows it
   setView('beach'); FLAME.size = BEACH_FLAME; setFlame(1); says([WD.lift[2]]); VIEW.shake = 0;
-  await viewTw(2, 4, (q) => { const t = Math.min(1, BEACH_T[0] + q * (BEACH_T[1] - BEACH_T[0])); trail(t); const p = trailPoint(t), p2 = trailPoint(Math.min(1, t + 0.01)); K.root.position.copy(p); K.root.lookAt(p2); K.root.rotateX(Math.PI / 2); if (B.dishHead) B.dishHead.rotation.x = -q * 0.6; }, true);
+  await viewTw(2, 4, (q) => { if (BEACH_CLIMB) { const [h0, h1, lean, n, k] = BEACH_CLIMB; rise(h0 + (h1 - h0) * q); K.root.position.x = PX0 + lean * q * q; K.root.rotation.z = -Math.atan2(2 * lean * q, h1 - h0); trail(0); if (n) column(n, k || 2); plume(true); padSteam(1, 1.2); return; } const t = Math.min(1, BEACH_T[0] + q * (BEACH_T[1] - BEACH_T[0])); trail(t); const p = trailPoint(t), p2 = trailPoint(Math.min(1, t + 0.01)); K.root.position.copy(p); K.root.lookAt(p2); K.root.rotateX(Math.PI / 2); if (B.dishHead) B.dishHead.rotation.x = -q * 0.6; }, true);
   // back in the room: the pad is empty, blackened and steaming
-  FLAME.size = 1; setFlame(0); K.root.visible = false; scorch(true); setView('room'); amb('engine', 0.0001, 1.5); amb('hum', 0.0001, 1.5); sfx('ring');
+  FLAME.size = 1; setFlame(0); plume(false); K.root.visible = false; if (BEACH_CLIMB) { K.root.position.x = PX0; K.root.rotation.z = 0; } scorch(true); setView('room'); amb('engine', 0.0001, 1.5); amb('hum', 0.0001, 1.5); sfx('ring');
   TURN_TO.gus = 1; TURN_TO.priya = 0.6; call(gus, 'cheer'); call(imani, 'nod'); CREW.lean = 1; CREW.grin = 1; padSteam(12, 1); S.noPress = false;
   S.phase = 'held'; setStep('in-space'); updateNext(); bubble('crew', WD.inSpace);
   await H(WD.zaraCalls); bubbleOff(); await result(); }

@@ -192,12 +192,23 @@ export function setFlame(k) { flame.visible = k > 0.01; const z = FLAME.size; fl
 // steam from the water under the pad: k is how strong; it rolls out sideways
 export function padSteam(n, k = 1) { const s0 = VIEW.padK; for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2; B.steam.puff(PX + Math.cos(a) * 4 * s0, 2 * s0, PZ + Math.sin(a) * 4 * s0, 1, 3.2 * s0 * k, [Math.cos(a) * 5 * s0, 1.5 * s0, Math.sin(a) * 5 * s0]); } }
 // (round 3) a column of white steam that Kestrel leaves under its flame as it climbs, for the crowd's view: n puffs each frame, of size k
-export function column(n, k = 1) { const y0 = K.root.position.y; for (let i = 0; i < n; i++) B.steam.puff(PX, y0 - 14 * FLAME.size - Math.random() * 6, PZ, 1, 2.2 * k, [-1.6, -2.5, -0.8]); }
+export function column(n, k = 1) { const y0 = K.root.position.y; for (let i = 0; i < n; i++) B.steam.puff(K.root.position.x, y0 - 14 * FLAME.size - Math.random() * 6, K.root.position.z, 1, 2.2 * k, [-1.6, -2.5, -0.8]); }
+// (round 3, ?plume=top radius,bottom radius,opacity) the white trail Kestrel leaves in the two views from the grass: one plain white column from the pad
+// up to the end of the flame, which grows as Kestrel climbs. It is a shape of its own, not puffs, so it is the same on a fast and on a slow machine
+const PLUME = TUNE('plume', [0, 3.4, 0.9]); const plumeG = new THREE.Group(); B.g.add(plumeG); plumeG.visible = false;
+if (PLUME[0]) { for (const [k, o] of [[1, PLUME[2] || 0.9], [1.5, 0.35]]) { const g0 = new THREE.CylinderGeometry(PLUME[0] * k, (PLUME[1] || 3.4) * k, 1, 20, 1, true); g0.translate(0, 0.5, 0);
+  const m = new THREE.Mesh(g0, new THREE.MeshBasicMaterial({ color: '#f6f7fb', transparent: true, opacity: o, depthWrite: false, toneMapped: false, fog: false })); m.renderOrder = 30; plumeG.add(m); } }
+export function plume(on) { const y0 = 3, top = K.root.position.y - 15 * FLAME.size, dx = K.root.position.x - PX; if (!on || !PLUME[0] || top < y0 + 1) { plumeG.visible = false; return; }
+  plumeG.visible = true; plumeG.position.set(PX, y0, PZ); plumeG.rotation.z = -Math.atan2(dx, top - y0); plumeG.scale.set(1, Math.hypot(dx, top - y0), 1); }
 // how high Kestrel has climbed, in units of the full-size rocket (the room's view scales it with the pad)
 export function rise(h) { VIEW.lift = h; K.root.position.y = (rocketHome.pos.y + h) * VIEW.padK; }
 // the trail grows from the pad as Kestrel climbs (0 to 1)
 const trailCount = B.trail.geometry.index ? B.trail.geometry.index.count : 0;
-export function trail(q) { B.setTrail(q > 0); if (trailCount) { const n = Math.floor(trailCount * Math.min(1, q) / 6) * 6; B.trail.geometry.setDrawRange(0, n); } }
+// (round 3, ?trailfix) the trail's tube is laid out by its length and Kestrel flies by t, so the drawn part is found from the length up to t;
+// without this the trail's end runs on ahead of Kestrel's nose
+const TRAIL_LEN = (() => { const L = [0]; let p0 = trailPoint(0); for (let i = 1; i <= 200; i++) { const p1 = trailPoint(i / 200); L.push(L[i - 1] + p1.distanceTo(p0)); p0 = p1; } return L; })();
+const trailLen = (t) => { const x = Math.max(0, Math.min(1, t)) * 200, i = Math.min(199, Math.floor(x)); return (TRAIL_LEN[i] + (TRAIL_LEN[i + 1] - TRAIL_LEN[i]) * (x - i)) / TRAIL_LEN[200]; };
+export function trail(q) { if (QS.has('trailfix')) q = trailLen(q); B.setTrail(q > 0); if (trailCount) { const n = Math.floor(trailCount * Math.min(1, q) / 6) * 6; B.trail.geometry.setDrawRange(0, n); } }
 export function scorch(on) { if (B.padScorch) B.padScorch.material.opacity = on ? 0.82 : 0; }
 // the cut between views: the room's view keeps the small pad; outside, everything is at its full size
 // (proud test, round 1, item L1a) the first view of the lift-off: the room's lens is shifted so that the whole window shows below the clock, and the
@@ -207,7 +218,7 @@ export function liftRoom(on) { VIEW.lens = on ? LIFT_ROOM.lens : 0; padScale(on 
 // (round 3) the flame's warm light on the crowd's faces: a light a few steps in front of them, towards the pad, lit only in the crowd's view
 const LAWN_LIGHT = TUNE('lawnlight', [0, 5, 3]); const lawnLamp = new THREE.PointLight('#ffb878', 0, 22, 1.2); s.scene.add(lawnLamp);
 { const mid = LAWN_SPOTS.reduce((a0, b0) => a0 + b0, 0) / Math.max(1, LAWN_SPOTS.length); const c = lawnEye.clone().addScaledVector(lawnAim, LAWNV[3]).addScaledVector(lawnAimR, mid); lawnLamp.position.copy(c).addScaledVector(new THREE.Vector3(PX - c.x, 0, PZ - c.z).normalize(), LAWN_LIGHT[1] || 5); lawnLamp.position.y += LAWN_LIGHT[2] || 3; }
-export function setView(mode) { lawnLamp.intensity = mode === 'lawn' ? LAWN_LIGHT[0] : 0; VIEW.mode = mode; VIEW.lens = 0; padScale(mode === 'room' ? PAD_K : 1); K.root.rotation.copy(rocketRot0); lawnFolk.g.visible = mode === 'lawn' || (mode === 'beach' && QS.has('beachfolk'));   // (round 3) ?beachfolk keeps the five in the third view CAMFIT.w = 0; layer.classList.toggle('outside', mode !== 'room'); crewWrap.classList.toggle('outside', mode !== 'room'); }
+export function setView(mode) { lawnLamp.intensity = mode === 'lawn' ? LAWN_LIGHT[0] : 0; VIEW.mode = mode; VIEW.lens = 0; padScale(mode === 'room' ? PAD_K : 1); K.root.rotation.copy(rocketRot0); lawnFolk.g.visible = mode === 'lawn' || (mode === 'beach' && QS.has('beachfolk')); /* (round 3) ?beachfolk keeps the five in the third view */ CAMFIT.w = 0; layer.classList.toggle('outside', mode !== 'room'); crewWrap.classList.toggle('outside', mode !== 'room'); }
 
 // ---- the crew screen: Zara and Tomas in their white suits in the capsule, with Compass between them, drawn by a small second picture ---------------------
 export const crewWrap = document.createElement('div'); crewWrap.className = 'tm-crew';
