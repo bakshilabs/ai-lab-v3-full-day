@@ -133,7 +133,7 @@ The builder of round 2 carried out "Round 2" of `PROUD-PLAN.md` in the cloud cop
 - **4b, done.** Zara's two radio bubbles have a tail on their right side pointing at the capsule's round picture (`r2-check/2-radio.jpg`, `3-red-light.jpg`).
 - **4c, pictured; not met.** At the start of the look upward the trail rises from behind the tower and arches to the right for about 300 pixels, under half the width (`r2-check/4-mars.jpg`). Nothing else is to be changed for it.
 - **4d, already true in the code.** The trail sentence is put in the band when the camera begins to look up the trail, and the Mars sentence in the same line of code as the red point appears. The picture named "16-mars" by the play is taken 1.2 seconds into the step, before Mars is shown, and the band rightly holds the trail sentence then. Nothing was changed.
-- **4e, done.** Taken again at twice the wait, the picture half-way up the lift was still an empty pale sky (`r2-check/5-up-3_6s.jpg`; at twice the wait, `6-rising-twice-wait.jpg`, the sky has already turned to the dark starry sky with nothing in it). The lift's camera moves by the clock and not by the frame, so this is the same on any machine, and the next view now starts half a second earlier.
+- **4e, done.** Taken again at twice the wait, the picture half-way up the lift was still an empty pale sky (`r2-check/5-up-3_6s.jpg`; at twice the wait, `6-rising-twice-wait.jpg`, the sky has already turned to the dark starry sky with nothing in it). The lift's camera moves by the clock and not by the frame, so this is the same on any machine, and the next view now starts half a second earlier, as the plan says. In the whole play afterwards, `game/pictures/r2-whole/L6/17-rising.jpg`, taken at the play's own moment (3.6 seconds into the step), is still the empty pale sky, because that moment is half-way up the lift and not in its last half second. Removing it would need a change to the lift itself, which the plan does not give.
 
 ### 5. The base map
 
@@ -150,3 +150,11 @@ The builder of round 2 carried out "Round 2" of `PROUD-PLAN.md` in the cloud cop
 ### 8. The writer's sentence and the scripts
 
 - **Done.** R2-1 from `../WORDS-WRITTEN.md` is the string `best` in `levels/4-abort-drill/level.js`, word for word. No step, button or count changed, so no play script needed a change.
+
+### The whole play after the work
+
+The joined game was played whole at 1280 by 720 with `game/play.mjs --run=r2-whole`, in the cloud copy, in one run this time (63 minutes), and ended with "no problems" and no page errors; every level went back to the base map with its mark and the closing ended on the world map with Rocket Base done. The pictures are in `game/pictures/r2-whole/` and its contact sheet is `game/pictures/r2-whole/sheet.jpg` (279 pictures). One picture from each level shows that the new trail changed nothing else. A smaller contact sheet of this round's proof pictures is `game/pictures/r2-contact-sheet.jpg`.
+
+Seen in the whole play: from the last count to the result only "Run launch morning again", "Next" and "Finish" are yellow on T-Minus 60's desk and band (`L5/39-last-ten.jpg` to `44-result.jpg`); the window's new frame stays below the clock and above "Crew and navigation" (`L5/15-look.jpg`, `23-pin-balloon.jpg`); on the map after T-Minus 60 the closing's plate lies over part of the lawn clock's words "Lift-off 06:24" (`018-game-map-before-6.jpg`); the picture "29-fix-b-gus-at-the-stand" of Engine Fire is taken after Gus is back on this slow machine.
+
+Not tried in this round: the routes for going back, careless play, the questions and the closings (`--back`, `--careless`, `--questions`, `--closings`), pictures at 1366 by 768, and a play by a person for movement, sound and the toys. The work was not committed or pushed by the builder; that is left to the main session.
