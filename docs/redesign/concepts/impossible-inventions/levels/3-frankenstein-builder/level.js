@@ -202,7 +202,8 @@ const nearest = (x, y, kind) => { let best = null, bd = 1e9; for (const p of PLA
 function weighNow() { const f = facts(inv()); const w = f.weight; dial.querySelector('.fig').textContent = String(w);
   const peg = dial.querySelector('.peg'); if (ST.fit.way) { const a = (ang(f.carry) - 90) * Math.PI / 180; peg.setAttribute('transform', `translate(${60 + Math.cos(a) * 53} ${60 + Math.sin(a) * 53})`); peg.style.display = ''; } else peg.style.display = 'none';
   dialLine.textContent = ST.fit.way ? W.carry(w, nm(ST.fit.way), f.carry) : W.weight(w);
-  const heavy = !!ST.fit.way && !f.lifts; if (heavy && !ST.heavy) { sound('clank', { gain: 0.35 }); sound('whimper', { gain: 0.2 }); remark('heavy', W.juHeavy); } ST.heavy = heavy; Wd.setHeavy(heavy);
+  // the "Show me" demonstration (ST.demo) may put a way up on the stand that cannot lift Pickle (when the kept parts begin with the balloon bunch): it makes no clank and no remark of Juno's, so nothing of it stays after it is undone
+  const heavy = !!ST.fit.way && !f.lifts; if (heavy && !ST.heavy && !ST.demo) { sound('clank', { gain: 0.35 }); sound('whimper', { gain: 0.2 }); remark('heavy', W.juHeavy); } ST.heavy = heavy; Wd.setHeavy(heavy);
   const from = needle; tw(0.5, (q) => { needle = from + (w - from) * (1 - Math.pow(1 - q, 3)) + Math.sin(q * 14) * (1 - q) * 0.4; dial.querySelector('.needle').setAttribute('transform', `rotate(${ang(needle)} 60 60)`); }).then(() => { needle = w; dial.querySelector('.needle').setAttribute('transform', `rotate(${ang(w)} 60 60)`); }); }
 
 // ---- the standing sentence ------------------------------------------------------------------------------------------------------------------------
