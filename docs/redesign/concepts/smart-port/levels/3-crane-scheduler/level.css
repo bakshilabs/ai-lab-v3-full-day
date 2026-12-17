@@ -57,7 +57,7 @@
 .cr-mark .mk { font-style: normal; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; color: #fff; font-size: 22px; text-shadow: none; }
 .cr-mark .mk.g { background: #2f9a62; } .cr-mark .mk.f { background: #8a8f99; } .cr-mark .mk.p { background: #5a6478; }
 /* the earlier plans in Florence's band, each with its small strip */
-.cr-tries { display: flex; flex-direction: column; gap: 6px; }
+.cr-tries { display: flex; flex-direction: row; gap: 8px; }   /* (final-check repair, 17 Dec 2026) side by side, as in Agent Jobs, so that Florence's band stays low (it grew to 290 px with the two tries stacked) */
 .cr-tries:empty { display: none; }
 .btn.cr-try { min-height: 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 5px 10px; font-size: 14px; }
 .btn.cr-try.on { outline: 3px solid var(--ui-ink, #1f2a44); outline-offset: 1px; }

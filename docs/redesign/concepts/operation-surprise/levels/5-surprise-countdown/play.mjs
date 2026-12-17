@@ -126,8 +126,9 @@ async function off() {
   const ctx = await b.newContext(); const p = await open(ctx, '&at=ready&record=ready'); await sec(p, 1.5);
   await press(p, sc('lever')); await sec(p, 1.2); await shot(p, 'lever-off'); await press(p, sc('start')); await sec(p, 0.3); await press(p, sc('start')); await sec(p, 1);
   await atSec(p, 30); await shot(p, 'off-running');
-  // round 3: nobody hid, so the Sun Room opens bright on everybody standing about (the caught picture) before the shout
-  await until(p, () => document.body.classList.contains('sc-sun'), null, 240000); await shot(p, 'off-caught'); await waitEnded(p); await shot(p, 'off-ending'); await sunCheck(p, 'main switch off'); await press(p, `#tray ${sc('next')}`); await waitResult(p); await sec(p, 0.6); await shot(p, 'off-result');
+  // round 3: nobody hid, so the Sun Room opens bright on everybody standing about (the caught picture) before the shout; here the picture is
+  // drawn so slowly that it usually catches the shout that follows 1.4 seconds later, so it is named for the Sun Room, not for the caught pose
+  await until(p, () => document.body.classList.contains('sc-sun'), null, 240000); await shot(p, 'off-sun'); await waitEnded(p); await shot(p, 'off-ending'); await sunCheck(p, 'main switch off'); await press(p, `#tray ${sc('next')}`); await waitResult(p); await sec(p, 0.6); await shot(p, 'off-result');
   await agree(p, 'main switch off', { clues: [], home: '17:52', total: 4 }); await p.close(); await ctx.close();
 }
 async function twelve() {

@@ -33,6 +33,8 @@ body[data-ss-view="change"] .ct-wall { opacity: 1; }
 /* during the defence the request card is pressed on a yellow plate along its foot */
 .ss-card .plate { display: none; position: absolute; left: 50%; bottom: -34px; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; border: 3px solid #26355e; background: var(--ui-sun, #ffd23f); box-shadow: 0 3px 0 #26355e; pointer-events: none; }
 .ss-card.pick .plate { display: block; }
+/* final-check repair (17 Dec 2026): the level kit's .plate rule (translate(-50%, -100%)) also reached this small plate and lifted it onto the card's words; it stays under the card as written above */
+.ss-card .plate { transform: none; }
 .ss-card.pick .paper { cursor: pointer; border: 3px solid var(--ui-sun, #ffd23f); box-shadow: 0 0 0 2px #26355e, 0 5px 10px rgba(20,28,48,.32); }
 .ss-card.pick .paper:hover { transform: translateY(-2px); }
 

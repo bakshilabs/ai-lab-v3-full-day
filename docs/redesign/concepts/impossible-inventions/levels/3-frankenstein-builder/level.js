@@ -86,13 +86,25 @@ const flo = (lines) => { floNow = [].concat(lines).filter(Boolean); says(floNow)
 let bub = null, bubAt = 0, bubWho = null;
 function bubble(who, text) { closeBubble(); bub = el('div', 'ii-bub'); bub.textContent = text; layer.append(bub); bubAt = performance.now(); bubWho = who; placeBubble(); }
 function closeBubble() { if (bub) bub.remove(); bub = null; bubWho = null; }
-function placeBubble() { if (!bub) return; const [x, y] = toView(bubWho === 'nan' ? Wd.anchors.nanHead() : Wd.anchors.junoHead()), w = bub.offsetWidth, h = bub.offsetHeight;
+function placeBubble() { if (!bub) return; if (bubWho === 'juno' && bub.classList.contains('juno')) { bub.classList.remove('side', 'juno'); bub.style.maxWidth = ''; }
+  const [x, y] = toView(bubWho === 'nan' ? Wd.anchors.nanHead() : Wd.anchors.junoHead()), w = bub.offsetWidth, h = bub.offsetHeight;
   // Juno's bubble stands to the left of the dial, so that it never hides the weight; Nan Dot's is above her head
   // PROUD-PLAN round 2 item 3: Nan Dot's bubble opens to the right of her head, its tail on its left side, never over the brief card or the chalkboard
   if (bubWho === 'nan') { const sc = view.clientHeight / 520, hp = Wd.wpos(Wd.F.nanDot.head), r = hp.clone(), tp = hp.clone(); r.x += 0.28; r.y += 0.25; tp.y += 0.55;
     const [rx] = toView(r), [, ty] = toView(tp), tabsLow = tabsBox.offsetTop + tabsBox.offsetHeight + 10 * sc;
     const left = Math.min(view.clientWidth - w - 8, rx + 28 * sc), top = Math.max(ty, tabsLow); bub.classList.add('side'); bub.style.left = `${left}px`; bub.style.top = `${top}px`; return; }
-  const left = bubWho === 'juno' ? Math.max(8, Math.min(dial.offsetLeft, dialLine.offsetLeft) - w - 6) : Math.max(8, Math.min(view.clientWidth - w - 8, x - w / 2)); bub.style.left = `${left}px`; bub.style.top = `${Math.max(6, y - h - 12)}px`; bub.style.setProperty('--tail', `${Math.max(16, Math.min(w - 16, x - left))}px`); }
+  const left = bubWho === 'juno' ? Math.max(8, Math.min(dial.offsetLeft, dialLine.offsetLeft) - w - 6) : Math.max(8, Math.min(view.clientWidth - w - 8, x - w / 2)), top = Math.max(6, y - h - 12);
+  // final-check repair (17 Dec 2026): where Juno's bubble would lie over the brief card's rules, it opens to the right of her head instead, as Nan Dot's does,
+  // in the first free place it finds that touches neither the card, the dial and its line, nor any ring; it narrows a little if it must
+  const vr = view.getBoundingClientRect(), box = (e) => { const q = e.getBoundingClientRect(); return [q.left - vr.left, q.top - vr.top, q.right - vr.left, q.bottom - vr.top]; }, cb = box(card.el);
+  const meets = (a, c) => a[0] < c[2] + 4 && a[2] > c[0] - 4 && a[1] < c[3] + 4 && a[3] > c[1] - 4;
+  if (bubWho === 'juno' && meets([left, top, left + w, top + h], cb)) { bub.classList.add('side', 'juno');
+    const things = [cb, ...[dial, dialLine, ...layer.querySelectorAll('.ii-ring, .ii-tag')].filter((e) => e.offsetParent).map(box)], l0 = x + 34;
+    for (let mw = 270; mw >= 150; mw -= 20) for (let l2 = l0; l2 <= l0 + 80; l2 += 8) { bub.style.maxWidth = `${mw}px`; const w2 = bub.offsetWidth, h2 = bub.offsetHeight; if (l2 + w2 > view.clientWidth - 8) continue;
+      for (let d = 0; d <= 140; d += 4) for (const t2 of [y - h2 / 2 - d, y - h2 / 2 + d]) { if (t2 < 6 || t2 + h2 > view.clientHeight - 6) continue; const r = [l2, t2, l2 + w2, t2 + h2];
+        if (!things.some((c) => meets(r, c))) { bub.style.left = `${l2}px`; bub.style.top = `${t2}px`; return; } } }
+    bub.classList.remove('side', 'juno'); bub.style.maxWidth = ''; }
+  bub.classList.remove('side', 'juno'); bub.style.left = `${left}px`; bub.style.top = `${top}px`; bub.style.setProperty('--tail', `${Math.max(16, Math.min(w - 16, x - left))}px`); }
 const remark = (key, text) => { if (ST.juno.has(key)) return; ST.juno.add(key); bubble('juno', text); };
 // a remark stays until the child's next press on anything; the first press starts the shed's sounds
 document.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; if (C.firstAction === null) { C.firstAction = (performance.now() - C.t0) / 1000; ambience('shed'); }

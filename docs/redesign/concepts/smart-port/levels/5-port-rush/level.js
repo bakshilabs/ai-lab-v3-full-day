@@ -197,7 +197,9 @@ function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.1, (no
   spyglassNow(); layout(); }
 requestAnimationFrame(frame);
 function tickWorld() { Wd.setMin(ST.min, ST.plan); clockEl.textContent = hhmm(ST.min); windEl.textContent = W.wind(windAt(ST.min));
-  for (const [id, at] of Object.entries(SNAP_AT)) if (ST.min >= at && !ST.snapDone.has(id) && ST.done.has(id)) { ST.snapDone.add(id); ST.shots[id] = snapshot(id); }
+  for (const [id, at] of Object.entries(SNAP_AT)) if (ST.min >= at && !ST.snapDone.has(id) && ST.done.has(id)) { ST.snapDone.add(id); ST.shots[id] = snapshot(id);
+    // (final-check repair, 17 Dec 2026) a card opened before its picture was taken showed an empty grey pane: the picture is put in as soon as it is taken
+    if (ST.ev === id && !evCard.hidden) { const pane = evCard.querySelector('.pr-did'); if (pane && !pane.querySelector('img')) pane.innerHTML = `<img alt="" src="${ST.shots[id]}"><i class="pr-veil"></i>`; } }
   const T = medMin();
   for (const [k, at] of stripAt()) if (ST.min >= at && !ST.snapDone.has(k)) { ST.snapDone.add(k); ST.stripShots[k] = snapshot(...STRIP_VIEW[k]); }
   if (T !== null && ST.min >= T && !ST.medShown) { ST.medShown = true; medWords.textContent = `Medicine at the hospital ${ST.plan.medicine}`; medWords.hidden = false; if (!ST.quiet) { chime(); ST.spyView = 'hospital'; ST.spyUntil = performance.now() + 4500 / SPEED; } } }   /* 3000 to 4500: at least four seconds at the arrival (PROUD-PLAN item 2) */
@@ -258,9 +260,12 @@ function layout() { const vw = view.clientWidth, vh = view.clientHeight;
   // the board at the bottom left; the rack along the bottom at the right of it; the clock and the gauge at the top, clear of the spyglass
   const bw = board.offsetWidth, rw = rack.offsetWidth; setXY(board, 12, vh - board.offsetHeight - 10); setXY(rack, Math.max(bw + 20, vw - rw - 8), vh - rack.offsetHeight - 10);
   setXY(instrEl, vw - 16 - 220 - 18 - instrEl.offsetWidth, 12);
-  const rackL = rack.offsetLeft, rackT = rack.offsetTop, regionL = rackL, regionR = spyNow ? vw - 16 - 220 - 14 : vw - 12;
-  if (!qCard.hidden) setXY(qCard, regionL + Math.max(0, (regionR - regionL - qCard.offsetWidth) / 2), Math.max(70, rackT - qCard.offsetHeight - 8));
-  if (!evCard.hidden) { if (evCard.classList.contains('big')) setXY(evCard, regionL + Math.max(0, (vw - 12 - regionL - evCard.offsetWidth) / 2), Math.max(64, rackT - evCard.offsetHeight - 8)); else setXY(evCard, regionL + Math.max(0, (regionR - regionL - evCard.offsetWidth) / 2), Math.max(70, rackT - evCard.offsetHeight - 8)); }
+  // (final-check repair, 17 Dec 2026) the cards stand above the notes that are open over the canisters too, not only above the rack, so that they never cut a note, and
+  // they keep left of the spyglass (regionR) when they are wider than the room beside the rack
+  const lt = layer.getBoundingClientRect().top, notesT = [...rack.querySelectorAll('.pr-note.open')].reduce((m, n) => { const q = n.getBoundingClientRect(); return q.height > 2 ? Math.min(m, q.top - lt) : m; }, rack.offsetTop);
+  const rackL = rack.offsetLeft, rackT = Math.min(rack.offsetTop, notesT), regionL = rackL, regionR = spyNow ? vw - 16 - 220 - 14 : vw - 12;
+  if (!qCard.hidden) setXY(qCard, Math.max(12, Math.min(regionL + Math.max(0, (regionR - regionL - qCard.offsetWidth) / 2), regionR - qCard.offsetWidth)), Math.max(70, rackT - qCard.offsetHeight - 8));
+  if (!evCard.hidden) { if (evCard.classList.contains('big')) setXY(evCard, regionL + Math.max(0, (vw - 12 - regionL - evCard.offsetWidth) / 2), Math.max(64, rackT - evCard.offsetHeight - 8)); else setXY(evCard, Math.max(12, Math.min(regionL + Math.max(0, (regionR - regionL - evCard.offsetWidth) / 2), regionR - evCard.offsetWidth)), Math.max(70, rackT - evCard.offsetHeight - 8)); }
   if (!swCard.hidden) setXY(swCard, 12, board.offsetTop - swCard.offsetHeight - 8);
   /* beside the spyglass, at its left under the clock, and no longer over the board of switches or under a question (PROUD-PLAN item 2) */
   if (!medWords.hidden) setXY(medWords, vw - 16 - 220 - 14 - medWords.offsetWidth, instrEl.offsetTop + instrEl.offsetHeight + 10);

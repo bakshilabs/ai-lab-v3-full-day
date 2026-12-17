@@ -171,6 +171,11 @@ const logB = btn(W.log, 'sun cc-logb', () => showLog()); logB.hidden = true; lef
 // the result: the twelve places, the cards, the marks, the inspect and log sheets, the earlier tries
 const places = el('div', 'cc-places'); box.append(places);
 const cards = el('div', 'cc-cards'); cards.hidden = true; box.append(cards);
+// final-check repair (17 Dec 2026): while a discovery slip stands at the top left of the picture, the count line is centred in the room to the slip's right,
+// so that the slip never hides its first words; when the slip has gone the line slides back to the middle
+setInterval(() => { if (cards.hidden) { cards.style.paddingLeft = ''; return; } const sl = [...document.querySelectorAll('.disc-slip')].find((q) => !q.gone && q.getBoundingClientRect().width > 0);
+  let pad = 0; if (sl) { const sr = sl.getBoundingClientRect(), cr = cards.getBoundingClientRect(); if (sr.bottom > cr.top && sr.top < cr.bottom) pad = Math.max(0, Math.round(sr.right - cr.left + 12)); }
+  const want = pad ? `${pad}px` : ''; if (cards.style.paddingLeft !== want) cards.style.paddingLeft = want; }, 150);
 const marks = el('div', 'cc-marks'); marks.hidden = true; box.append(marks);
 const sheet = el('div', 'cc-sheet'); sheet.hidden = true; box.append(sheet);
 const triesEl = el('div', 'cc-tries'); triesEl.hidden = true; box.append(triesEl);

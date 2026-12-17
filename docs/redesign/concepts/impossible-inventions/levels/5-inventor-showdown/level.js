@@ -455,7 +455,7 @@ const defenceDone = () => { const D = ST.def; return !!D && ['juno', 'nan', 'fiz
 // the ribbons in the child's colour, from a knot under the request card to the middle of the ticket or the photograph
 function drawRibbons() { const D = ST.def; const list = D && ST.view === 'faces' ? D.ribs : []; const vr = view.getBoundingClientRect(); ribbons.setAttribute('width', vr.width); ribbons.setAttribute('height', vr.height);
   let html = ''; const kn = []; for (const r of list) { const c = reqEls[r.who]; if (!c || !shown(c)) continue; const cb = relBox(c.querySelector('.paper')); const tEl = r.kind === 'rule' ? card.el.querySelector(`.ticket[data-rule="${r.id}"]`) : rail.querySelector(`.ss-photo[data-key="${r.id}"]`); if (!tEl) continue; const tb = relBox(tEl);
-    const a = [cb.l + cb.w / 2, cb.b + 6], b = [tb.r - 6, tb.t + tb.h / 2]; const drop = r.slip ? Math.min(1, (performance.now() - r.slip) / 600) : 0; const midY = Math.max(a[1], b[1]) + 40;
+    const a = [cb.l + cb.w / 2, cb.b + 16], b = [tb.r - 6, tb.t + tb.h / 2];   /* final-check repair (17 Dec 2026): the knot starts just under the card (was + 6, which put the knot over the card's lower edge) */ const drop = r.slip ? Math.min(1, (performance.now() - r.slip) / 600) : 0; const midY = Math.max(a[1], b[1]) + 40;
     html += `<path d="M${a[0]},${a[1]} C${a[0]},${midY} ${b[0] + 80},${b[1] + drop * 160} ${b[0]},${b[1] + drop * 200}" class="${r.held ? 'held' : 'slip'}${r.demo ? ' demo' : ''}" style="opacity:${1 - drop}"/>`; if (r.held && !r.demo) kn.push({ who: r.who, x: a[0], y: a[1] }); }
   if (ribbons.innerHTML !== html) ribbons.innerHTML = html;
   const have = [...knots.children].map((k) => k.dataset.who).join(','), want = kn.map((k) => k.who).join(',');

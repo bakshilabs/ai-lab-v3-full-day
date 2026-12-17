@@ -29,3 +29,20 @@ How to run it: open `levels/5-surprise-countdown/index.html` through any local s
 - "Dad knew" shows Juno with her hands on her hips, because the people have no folded-arms pose.
 - When the ending plays, the people are not walked into the hall from the Sun Room; those who are already in the picture cheer.
 - The result pictures are stills taken by the close-up window's camera during the run; with `?at=` the run is fast-forwarded, so those pictures may catch people half-way.
+
+## Round 3 carried out (proud test, 17 December 2026, cloud copy)
+
+The Sun Room ending that the round 3 design agent proved behind `?sunend` is now the level's own ending. In `level.js` the constant `SUNEND` is
+always true, the old body of `ending()` (the ending in the hall) was removed and the Sun Room ending (formerly `endingSun`) took its name, and the old
+branch of `keep()` was removed, so the last step always shows the Sun Room. `?sun={...}`, `?at=sun-...` and `?boxes=` stay for checking; `?sunend`
+is accepted and does nothing. At the shout, Florence's band now holds the writer's sentence for the ending (`SAY_SUN`, from `WORDS-WRITTEN.md`,
+"Proud test, round 3: the Sun Room ending"), until "Next". The first lines of `level.js` and `core.js` and the ending in `BRIEF.md` were brought up to
+date. `node --input-type=module --check` passes for `level.js` and `core.js`.
+
+`play.mjs` now checks, at each ending of the sample path, `--idle` and `--off`, that the ending is inside the Sun Room, and at the sample path's
+second run (a surprise) that every face shown is at least 90 pixels wide. With `--off` it also takes a picture as the Sun Room opens (`off-sun`).
+`hide-done` is among the `?at=` names. Its wait for a second of the half hour is now 10 minutes, because the idle half hour, whose asks each stay
+open, did not reach 17:46 within 3 minutes on this machine; no check was weakened.
+
+The pictures are in `game/pictures/r3-built/` (contact sheet `sheet.jpg`), and the plays in `pictures/run-20261217-091448-sample/`,
+`run-20261217-094433-idle/` and `run-20261217-095953-off/`. What each showed is written in `game/NOTES.md`, "Round 3 carried out".

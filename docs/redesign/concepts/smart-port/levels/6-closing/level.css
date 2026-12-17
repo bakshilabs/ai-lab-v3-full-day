@@ -73,7 +73,7 @@
 .cl-board .dq-card .dq-pic > svg, .cl-board .dq-card .dq-pic .cl-slip { width: 100%; height: auto; max-height: 132px; }
 .cl-board .dq-card { min-width: 180px; }
 .cl-board .dq-text { font-size: 16px; }
-.cl-board .dq-note { font-size: 16px; }
+.cl-board .dq-note { font-size: 16px; margin-top: 18px; }   /* (final-check repair, 17 Dec 2026) 12 to 18 pixels: the cards' raised edge reaches 6 pixels below them, so the sentence touched it */
 /* the page of notes: three pictures in a row, each 200 pixels wide, and three plain lines under them */
 .cl-notes .dq-cols.dq-n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* PROUD-PLAN item 4: Hand-off Debugger's two cards (box 07 in the fog and the mended message) join the page as a fourth column */

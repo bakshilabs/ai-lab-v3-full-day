@@ -251,7 +251,9 @@ function placeResultBits() { if (!resBits) return; const vw = view.clientWidth, 
   // plates that would cover each other are pushed apart, so that every one can be clicked (with room for its name underneath)
   for (let it = 0; it < 12; it++) for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { let dx = P[j][0] - P[i][0], dy = P[j][1] - P[i][1], d = Math.hypot(dx, dy); if (d >= 84) continue; if (d < 0.5) { dx = 1; dy = 0; d = 1; } const k = (84 - d) / 2 / d; P[i][0] -= dx * k; P[i][1] -= dy * k; P[j][0] += dx * k; P[j][1] += dy * k; }
   resBits.plates.forEach((p, i) => { p.el.style.transform = `translate(${Math.max(70, Math.min(vw - 66, P[i][0] - 28))}px, ${Math.max(70, Math.min(vh - 140, P[i][1] - 28))}px)`; });
-  resBits.words.style.transform = 'translate(80px, 14px)';
+  // (final-check repair, 17 Dec 2026) while the discovery slip is up at the top left, the count and the mark stand just under it, so the slip never covers them
+  const sl = document.querySelector('.disc-slip'), v0 = view.getBoundingClientRect(), slipFoot = sl ? sl.getBoundingClientRect().bottom - v0.top + 8 : 0;
+  resBits.words.style.transform = `translate(80px, ${Math.max(14, Math.round(slipFoot))}px)`;
   const r = resBits.words.getBoundingClientRect(), v = view.getBoundingClientRect(); resBits.mark.style.transform = `translate(${r.left - v.left}px, ${r.bottom - v.top + 4}px)`; }
 function resultTray() { const { res } = ST.tries[ST.showing]; const good = res.reached === 6 && !res.warm && res.box05 === 'right';
   const change = btn(W.change, 'aj-change', () => changeJobs()); const keep = btn(W.keep, 'aj-keep', () => keepTeam());

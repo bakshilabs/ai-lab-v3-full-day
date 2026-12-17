@@ -36,7 +36,7 @@ export const PLACE = {
   soupA: [SX - 4.3, 0, FRONT + 3.4], soupB: [SX - 3.5, 0, FRONT + 3.9], inv1: [SX + 4.2, 0, FRONT + 1.0], inv2: [SX - 5.2, 0, FRONT + 1.6], inv3: [SX + 4.9, 0, FRONT - 0.4], inv4: [SX - 4.6, 0, FRONT + 4.8],
   bao: [SX + 3.6, 0, FRONT + 1.9],
   // the photograph: everybody in a row in front of the stage, the name board in the middle
-  pNan: [SX - 1.7, 0, FRONT + 1.0], pJuno: [SX - 0.75, 0, FRONT + 1.35], pFizz: [SX + 0.55, 0, FRONT + 1.0], pGus: [SX + 1.6, 0, FRONT + 1.15], pBao: [SX + 2.65, 0, FRONT + 0.85],
+  pNan: [SX - 1.7, 0, FRONT + 1.0], pJuno: [SX - 1.0, 0, FRONT + 1.35], pFizz: [SX + 0.55, 0, FRONT + 1.0], pGus: [SX + 1.6, 0, FRONT + 1.15], pBao: [SX + 2.65, 0, FRONT + 0.85],
   towerNan: [-0.8, 2.1, 0.7],   // at the tower: [x, z] from the invention's foot, and the way she faces
   pPopper: [SX - 2.95, 0, FRONT + 0.6], pPickle: [SX - 1.15, 0, FRONT + 1.75], pBoard: [SX - 0.15, 0, FRONT + 1.7], tripod: [SX - 1.31, 0, FRONT + 4.01],   // moved with the photograph's eye (round 2 item 2)
  

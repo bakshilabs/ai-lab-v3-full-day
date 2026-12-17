@@ -341,6 +341,7 @@ async function go() { applyState(0, [], START); stripNow(); await wait(0.3);
   if (AT === 'hour') { workHour(); return; }
   if (AT === 'lowwater') { instant(SAMPLE1, 4); flo([hourSay(simCranes(pad(ST.plan)).hours[3]), W.low(leftAfter(ST.plan, 4).star)]); markNext(); return; }
   if (AT === 'result' || AT === 'again') { instant(SAMPLE1); finishPlan(); if (AT === 'again') await planAgain(); return; }
+  if (AT === 'result2') { instant(SAMPLE1); finishPlan(); ST.plan = []; ST.h = 0; instant(SAMPLE2); finishPlan(); return; }   /* the second result with both tries (for checking; final-check repair 17 Dec 2026) */
   if (AT === 'board' || AT === 'end') { instant(SAMPLE1); finishPlan(); ST.plan = []; ST.h = 0; instant(SAMPLE2); finishPlan(); await putOnBoard(); return; }
   runPages1(0); }
 // for the play script: where each target is on the page now

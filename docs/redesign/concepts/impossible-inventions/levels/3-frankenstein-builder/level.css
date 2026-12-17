@@ -114,6 +114,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 
 /* PROUD-PLAN round 2 item 3: Nan Dot's bubble opens to the right of her head, with its tail on its left side */
 .ii-bub.side { max-width: 220px; }
+/* final-check repair (17 Dec 2026): Juno's bubble, when it opens to the side to keep off the brief card, keeps her usual width so that it stays short */
+.ii-bub.side.juno { max-width: 270px; }
 .ii-bub.side::after { left: -11px; top: 16px; bottom: auto; margin-left: 0; border: 11px solid transparent; border-left: 0; border-right-color: #fffdf7; }
 /* PROUD-PLAN round 2 item 3: the paper card of the finished invention over the empty pegboard; it only tells, so it has no outline and cannot be pressed */
 .ii-endcard { position: absolute; z-index: 6; width: calc(330px * var(--k, 1)); margin: 0; padding: 12px 12px 10px; background: #fff; box-shadow: 0 12px 22px rgba(10,16,40,.5); transform: rotate(2deg); pointer-events: none; animation: iiCard .6s ease-out both; }

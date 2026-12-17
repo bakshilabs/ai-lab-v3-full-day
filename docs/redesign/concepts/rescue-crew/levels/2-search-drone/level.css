@@ -128,3 +128,6 @@
 .sd-anchor { position: absolute; width: 1px; height: 1px; }
 /* round 2 item 10: white words that can stand on snow have the firmer dark edge */
 .sd-mark > span, .sd-sign > b, .sd-sign .rc-lamps-words { text-shadow: 0 1px 0 #1d2433, 0 -1px 0 #1d2433, 1px 0 0 #1d2433, -1px 0 0 #1d2433, 0 2px 4px rgba(20, 28, 48, .5); }
+/* final-check repair (17 Dec 2026): every white word on the snowy picture (the mark row, the stop times, "Checked", the pins' captions, the battery's words)
+   has the owner's thin dark edge all round, drawn at full strength in eight directions, so that it reads on bright snow */
+body .rc-on-picture, .sd-mark > span, .sd-sign > b, .sd-sign .rc-lamps-words, .sd-insp-flag { color: #fff; text-shadow: 1px 1px 0 #1d2433, -1px 1px 0 #1d2433, 1px -1px 0 #1d2433, -1px -1px 0 #1d2433, 0 1.5px 0 #1d2433, 0 -1.5px 0 #1d2433, 1.5px 0 0 #1d2433, -1.5px 0 0 #1d2433, 0 2px 5px rgba(20, 28, 48, .6); }

@@ -38,3 +38,14 @@ The last contact sheet is `pictures/play-sample-1280x720-20261216-005616/sheet.j
 5. Mars is a small red point to the right of the rocket; it has not been checked that a child can find it.
 6. The size 1366 by 768 has not been checked.
 7. The sentences listed in `../../game/NEW-WORDS.md` under "T-Minus 60 (level 5)" are still the nearest written ones.
+
+## Round 3 of the proud test (17 December 2026): the lift-off
+
+The design agent's arrangement for the lift-off (round 3 in `../../game/PROUD-PLAN.md`, part 2) is now the default, with no switch in the address. The switches stay in for checking, and each new default can be turned back: `flame3=0` gives the old flame, `beachfolk=0` hides the five people in the third view, `beacht` brings back the old flight along the leaning trail, and `lawntrail=1` draws the base's trail in the crowd's view again.
+
+- The flame is the three plain-coloured cones (`#fff3c0`, `#ffc21f`, `#ff5a14`), drawn over the steam.
+- In the room view Kestrel rises 60 units and its flame is 1.7 times as large.
+- The second view, from where the crowd stands, is on the open grass just south of the base (`LAWNV` = 5, 95, 1.1, 3.0, 0, 62, 0.40, 33). The five people stand at 0.1, 0.9, 1.7, 2.4 and 3.0 across, turned by 1.5, 0.3, 1.6, 0.5 and 1.5 radians; two point, one cheers and two stand, and they look at a point 18 units above the pad. A warm light of strength 14 lights their faces. Kestrel climbs from 4 to 34 units with a flame 1.3 times as large, the pad's steam is 3 and 1.4, the white column (1.4, 3.4, 0.9) is drawn under it, and the base's leaning trail is not drawn.
+- The third view is no longer from the beach. It is from the same place on the grass, looking up (`BEACHV` = 5, 95, 1.1, 50, 60, 0, 24). The five people stay in the picture and the warm light stays lit on them (the builder lit it in this view too, as the plan asks). Kestrel climbs straight on from 34 to 78 units and leans 3 units to the east, with its flame 1.3 times as large and the white column under it; the pad's steam is 1 and 1.2. When the view ends, Kestrel's place and lean are put back and the column is hidden.
+
+Pictures of the checks, taken with `look.mjs` and no switches: `pictures/look-20261217-090121/r3b-room.jpg` (the room), `look-20261217-090218/r3b-lawn.jpg` and `look-20261217-090314/r3b-lawn-09.jpg` (the crowd's view, early and late), `look-20261217-090410/r3b-up-03.jpg` and `look-20261217-090515/r3b-up-085.jpg` (looking up, early and late), `look-20261217-090620/r3b-lawn-1366.jpg` (the crowd's view at 1366 by 768) and `look-20261217-090724/r3b-room-noswitch.jpg` (the room before the count, with no switches at all). The sample path was played with `--short` in `pictures/play-sample-1280x720-20261217-091234/`; it ran to the end with no page error, and pictures 43, 44 and 45 show the three views.

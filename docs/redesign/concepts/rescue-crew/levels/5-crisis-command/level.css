@@ -129,6 +129,7 @@
 @keyframes cc-placein { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 .cc-place.another::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 3px dashed #2aa6a0; pointer-events: none; }
 .cc-cards { left: 0; right: 0; top: 40px; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 6; }
+.cc-cards { box-sizing: border-box; padding-right: 14px; transition: padding-left .35s ease; }   /* final-check repair (17 Dec 2026): room to the slip's right, see level.js */
 .cc-cardset { display: flex; gap: 22px; flex-wrap: nowrap; }
 /* the three counts only tell: plain white words with the thin dark edge, 20 pixels, in one row (PROUD-PLAN item 3) */
 .cc-cardset .cc-card { background: none; color: #fff; padding: 0; white-space: nowrap; font: 800 20px/1.2 var(--ui-body, system-ui), sans-serif; box-shadow: none; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); animation: cc-pop .3s ease-out both; }
