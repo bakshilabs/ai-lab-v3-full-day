@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { JOBS, TALK, PARTS } from '../js/series.js';
 test('every part has jobs and talk questions', () => {
-  for (const id of ['town', 'drone', 'robots', 'roads', 'film', 'power']) {
+  for (const id of PARTS.map((p) => p.id)) {
     const jobs = JOBS[id]; assert.ok(jobs && jobs.length >= 3 && jobs.length <= 4, id);
     for (const j of jobs) { assert.equal(j.length, 4, id); for (const s of j) assert.ok(typeof s === 'string' && s.length > 0, id); assert.ok(j[2].split(' ').length <= 14, `${id} junior line is short: ${j[2]}`); }
     assert.ok(TALK[id]?.j?.length >= 3 && TALK[id]?.s?.length >= 3, id);
@@ -14,7 +14,8 @@ test('the break screen names the next part for every part but the last of the da
   const { nextPart } = await import('../js/series.js');
   assert.equal(nextPart('roads')?.title, 'Sky Routes'); assert.equal(nextPart('robots')?.title, 'Wildlife Detective');
   assert.equal(nextPart('film')?.title, 'Power City');
-  assert.equal(nextPart('power'), null);
+  assert.equal(nextPart('power')?.title, 'Festival Frenzy', 'chapter 2 follows chapter 1');
+  assert.equal(nextPart('rescue')?.title, 'Rocket Base'); assert.equal(nextPart('rocket'), null);
 });
 
 test('every part has three or four talk-it-over questions for each age (docs/full-day-plan.md)', () => {

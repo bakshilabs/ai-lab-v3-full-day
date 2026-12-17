@@ -2,6 +2,35 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## Games 7 to 12 join the site as parts 7 to 12 (prepared 17 December 2026)
+
+The owner said on 17 December 2026: "can we save notes for future updates that can be made and get everything pushed to cloudflare and github, and get the new games added to the cloudflare landing page." This release puts the six games of chapter 2, "Bring the City to Life", on both sites, after the six games of chapter 1.
+
+- The start page has twelve cards. After Power City come Festival Frenzy (part 7, id `festival`), Impossible Inventions (part 8, `inventions`), Operation Surprise (part 9, `surprise`), Smart Port (part 10, `port`), Rescue Crew (part 11, `rescue`) and Rocket Base (part 12, `rocket`) in `games/ecotown/game/js/series.js`. Each card opens `eco-town/concepts/<game>/game/index.html`. Their icon, blurb, "how" lines, talk questions and jobs were written by the Sonnet 5.5 writer (`docs/redesign/START-PAGE-WORDS-PARTS-7-12.md`) and were copied in without change.
+- A card shows "✓ Done" when its game's closing level (level 6) has ended on this device, and "▶ Carry on" when at least one of its levels has ended. Each game's own record is read: `festival.game.v1`, `inventions.game.v1`, `opsurprise.game.v1`, `smartport.game.v1`, `rescuecrew.game.v1` and `rocketbase.game.v1`. These are the same tests the world map uses (`docs/redesign/concepts/world/state.js`).
+- `games/ecotown/build.mjs` copies each game as games 4 to 6 are copied: its `game` folder, its shared place (`ground`, `yard`, `house`, `port`, `valley`, `base`) and every level folder. Pictures, notes, plans, demonstration pages, scripts and hidden backup files are left out. The shared folders they also load (the level kit, the pressable effects, the debrief, the discoveries, the instructions, the world files, the music and City Streets' journey and district) were already published.
+- The island behind the start page has a camera view for parts 1 to 6 only. While a chapter 2 card is in the middle of the screen, the island keeps Power City's view (`js/home/hub.js`), so no missing picture is asked for.
+- The new games need a join code like every other page, because the Worker lets only the start page and its own files through without one. Nothing under `games/ecotown/worker/` was changed.
+
+What was checked. The unit tests pass (632 of 633; the one failure is the timing test "predict is fast" on a busy machine). On the built site, served locally, the start page showed all twelve cards in order at 1280 by 720 and at 1366 by 768, every card inside the window, with no page errors and no missing files. `games/ecotown/game/tools/done-ticks.mjs` passed for all twelve cards: none is Done with nothing stored, all twelve show "✓ Done" when every game is finished, and parts 2 to 12 show "▶ Carry on" when every game is part-way. For each of the six new games, its card on the start page opened the game, the opening level's title screen showed "Start", and a click on Start began the opening. The map was then opened by the game's own `?map=0` address (the opening counted as played, because playing each opening to its end was not part of this check), and a click on the first mini-game's sign on the map opened that level. There were no page errors and no missing files in any of the six games. The world map inside the games already opens the chapter 2 games at their built addresses (`docs/redesign/concepts/world/state.js`), so nothing there was changed. Each game had already passed its whole plays in the cloud copy before this release (`docs/redesign/GAMES-7-12-FINAL-CHECKS.md`), but Impossible Inventions, Smart Port and Rescue Crew were repaired after their checks and have not been played whole since.
+
+Still open:
+
+- Movement, sound and the turning outline round the next button have not been judged by a person in any of the six games. The cloud machine has no graphics card, so nobody has seen these games move at full speed or heard them.
+- The start page's opening sentence still names only the first six games, and nothing on the page says where chapter 2 begins. Both are listed for the writer in `docs/redesign/START-PAGE-WORDS-PARTS-7-12.md` under "Still needed".
+- The picture strip on the start page still shows only pictures of Eco Town's levels.
+- In Impossible Inventions, Smart Port and Rocket Base, the fact card after the three questions covers Florence's band, so her sentence is cut off ("Thank you. Those were my thre…").
+- Florence's band is empty while the world map's ticks pop in.
+- In Smart Port, the Port Board and box 07 cannot be clicked on the port map. The discovery slip covers a result line in Agent Jobs, Florence's band grows very tall in Agent Jobs and Crane Scheduler, a picture on a card in Port Rush is an empty grey box, and the sentences under the Mission Debrief's cards touch the cards' edges.
+- In Operation Surprise, the night map after the party still says "Nook has 0 clues. Nook tells Dad at 12.", one result sentence says "Nook tells at 12" without "Dad", and in one ending Florence speaks of Juno's hands on her hips while the table hides them.
+- In Rocket Base, the dashed ring round Kestrel in the opening runs through a speech bubble and the title, Kestrel leans strongly left and is cut off in the third view of the lift-off at 1366 by 768, and Florence's sentence about the white trail stays while the world map and the night sky show.
+- In Impossible Inventions, Juno's speech bubble covers the third rule on the brief card in Frankenstein Builder, and Juno stands behind the name board at the end.
+- In Rescue Crew, a close-up's caption lies over a result card in Triage Desk, white words over bright snow are faint in Search Drone, and a slip hides "On time: 12 of 12." in Crisis Command.
+- In Festival Frenzy, Ines's result block sits against the "Walk with Wren" button, and the label "3 in 4 new" reaches the right edge in The Bubble.
+- The title screens show large plain white clouds in the cloud copy; this is probably the missing graphics card.
+- Two play scripts are out of date: Rocket Base's careless route and T-Minus 60's `--again`. These are faults of the scripts, not of the games.
+- Each game's `QUESTIONS.md` holds what its builders could not decide. The full list of what the final checks saw is in `docs/redesign/GAMES-7-12-FINAL-CHECKS.md`.
+
 ## The improvement backlog for games 4 to 6 (released 16 December 2026)
 
 The owner supplied the improvement backlog for Robot Farm, Wildlife Detective and Power City on 12 December and said "You decide" to the plans' recommendations. This release carries those plans out (`docs/redesign/BACKLOG-4-6-SHARED-PLAN.md` and `BACKLOG-PLAN.md` in each game's `game` folder).
