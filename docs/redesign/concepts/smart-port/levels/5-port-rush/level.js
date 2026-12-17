@@ -251,8 +251,8 @@ function layout() { const vw = view.clientWidth, vh = view.clientHeight;
   if (!qCard.hidden) setXY(qCard, regionL + Math.max(0, (regionR - regionL - qCard.offsetWidth) / 2), Math.max(70, rackT - qCard.offsetHeight - 8));
   if (!evCard.hidden) { if (evCard.classList.contains('big')) setXY(evCard, regionL + Math.max(0, (vw - 12 - regionL - evCard.offsetWidth) / 2), Math.max(64, rackT - evCard.offsetHeight - 8)); else setXY(evCard, regionL + Math.max(0, (regionR - regionL - evCard.offsetWidth) / 2), Math.max(70, rackT - evCard.offsetHeight - 8)); }
   if (!swCard.hidden) setXY(swCard, 12, board.offsetTop - swCard.offsetHeight - 8);
-  /* beside the spyglass, under it, and no longer over the board of switches (PROUD-PLAN item 2) */
-  if (!medWords.hidden) setXY(medWords, vw - 16 - medWords.offsetWidth, 12 + 220 + 8);
+  /* beside the spyglass, at its left under the clock, and no longer over the board of switches or under a question (PROUD-PLAN item 2) */
+  if (!medWords.hidden) setXY(medWords, vw - 16 - 220 - 14 - medWords.offsetWidth, instrEl.offsetTop + instrEl.offsetHeight + 10);
   if (!res.hidden) setXY(res, regionL + Math.max(0, (vw - 12 - regionL - res.offsetWidth) / 2), rackT - res.offsetHeight - 8);
   if (!prev.hidden) setXY(prev, regionL + Math.max(0, (vw - 12 - regionL - prev.offsetWidth) / 2), Math.max(8, res.offsetTop - prev.offsetHeight - 6));
   if (!bub.hidden) { const [x, y, ok] = Wd.headOf(Wd.marla); if (ok) setXY(bub, Math.max(90, Math.min(bw - bub.offsetWidth, x - bub.offsetWidth / 2)), Math.max(70, Math.min(board.offsetTop - bub.offsetHeight - 10, y - bub.offsetHeight - 14))); }
