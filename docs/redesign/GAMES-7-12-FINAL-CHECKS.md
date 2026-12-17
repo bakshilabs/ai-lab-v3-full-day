@@ -4,7 +4,7 @@ These are the final checks of the games of chapter 2, run in the cloud copy on 1
 
 No `play.mjs` was changed, and no run was repeated. No game code, words or design were changed. The faults listed below were seen in the pictures and were not repaired.
 
-The owner has asked for a third round of rework on Festival Frenzy, Operation Surprise and Rocket Base, so their code will change in the next hours. **Those three games wait for round 3, and their final checks must be run after it.** This document therefore gives the final checks of Impossible Inventions, Smart Port and Rescue Crew. The runs of Festival Frenzy and Operation Surprise that had already been made are recorded at the end as "before round 3", because they no longer describe the game that will be released. Rocket Base was not run at all.
+The owner has asked for a third round of rework on Festival Frenzy, Operation Surprise and Rocket Base, so their code will change in the next hours. **Those three games waited for round 3; their final checks were run after it and are in the sections "after round 3" below.** This document therefore gives the final checks of Impossible Inventions, Smart Port and Rescue Crew. The runs of Festival Frenzy and Operation Surprise that had already been made are recorded at the end as "before round 3", because they no longer describe the game that will be released. Rocket Base was not run at all.
 
 Later on 17 December 2026, once Festival Frenzy's round 3 was built, its final checks were run in the same way, and they are recorded in the section "Festival Frenzy (after round 3)".
 
@@ -154,9 +154,33 @@ These things were seen in the pictures:
 
 The contact sheets are `docs/redesign/concepts/rocket-base/game/pictures/fc-1366-a/sheet.jpg` and `fc-1366-b/sheet.jpg` for the whole play, and `sheet.jpg` in each of `fc-back`, `fc-careless`, `fc-questions` and `fc-closings` in the same folder for the routes. The logs are `fc-1366-a.log`, `fc-1366-b.log` and `fc-<route>.log` in the same `pictures` folder.
 
-## Operation Surprise waits for round 3
+## Operation Surprise (after round 3)
 
-Operation Surprise is having a third round of rework, so its final checks must be run after that round is finished. Nothing more was run for it once the third round was announced. Festival Frenzy's and Rocket Base's round 3 are finished, and their final checks are in the sections above.
+These checks were run on 17 December 2026 after Operation Surprise's round 3 was built ("Round 3 carried out" in `docs/redesign/concepts/operation-surprise/game/NOTES.md`), in the same way as for the other games: the whole play at 1366 by 768 in two parts that carry the saved record forward, and then the four routes at 1280 by 720, one run at a time. This game's `play.mjs` names each run itself (`run-<time>-<kind>`) and has no `--run` or `--from 7`; its routes start from the record saved by the whole play (the careless route opens the map with only the opening done, as the script is written). Nothing in the game, its words or its scripts was changed. No run failed, so nothing was played again.
+
+| Run (folder in `docs/redesign/concepts/operation-surprise/game/pictures/`) | Flags | Finished | Problems | Minutes |
+|---|---|---|---|---|
+| `run-20261217-111808-straight-0-3-1366x768` | `--from 0 --to 3 --size 1366x768` | yes | 0 | 33 |
+| `run-20261217-115700-straight-4-6-1366x768` | `--from 4 --to 6 --size 1366x768` | yes | 0 | 28 |
+| `run-20261217-122709-back` | `--back` | yes | 0 | 4 |
+| `run-20261217-123038-careless` | `--careless` | yes | 0 | 2 |
+| `run-20261217-123636-questions` | `--questions` | yes | 0 | 8 |
+| `run-20261217-124420-closings` | `--closings` | yes | 0 | 4 |
+
+Every run finished with no problems and no page errors. The first part of the whole play made 44 pictures and the second part made 41. The levels took 4.0, 8.4, 10.9 and 6.9 minutes in the first part, and 8.0, 9.2 and 8.0 minutes in the second. Surprise Countdown ended in the Sun Room, a quiet ending with Nook holding 7 clues, "Finish" went to the world map, and the world map showed Operation Surprise as finished. In the back route, Cake Smuggler left half-way by the map button kept its mark, and Nook's Clue Chain and the party opened again and went back to the map. In the careless route, each locked tag made Florence say "The cake has to come in first. Please start with Cake Smuggler.", five quick presses opened only one level, and the map button inside the level went back to the map. In the questions route, the hint, another answer first and the answer meant worked for all three questions. In the closings route the card stayed face down, "Finish" asked for the world map, "My discoveries" opened the book, and "Start a new game" showed the title with an empty record. Each run's log is `run.log` in its folder, beside its contact sheet `sheet.jpg`. The saved record `pictures/state.json` was rewritten by the runs; it is not tracked by git.
+
+**The three endings at 1366 by 768.** The level's own `docs/redesign/concepts/operation-surprise/levels/5-surprise-countdown/play.mjs --at ending-surprise,ending-knew,ending-quiet` passed with no page errors (`levels/5-surprise-countdown/pictures/run-20261217-125141-at/`), but it did not give the pictures that were asked for, for two reasons. First, its pictures are 1280 by 720 although its header says `--at` uses 1366 by 768: the script gives the size to `newPage` of a context made without a size, and that size is not used. Second, it takes each picture 9 seconds after the level is ready, and on this slow machine that is too early: in its `01-ending-surprise.jpg` everybody except Teddy is still below the table, while "SURPRISE!" is already up and Florence already says "Everybody has sprung up from behind the table". The script was not changed. Instead the same `?at=` addresses (`index.html?speed=1&at=<ending>&record=ready`) were opened by a small separate script outside the repository at 1366 by 768, with pictures at 9, 25 and 45 seconds. They are in `docs/redesign/concepts/operation-surprise/levels/5-surprise-countdown/pictures/fc-endings-1366/`, with a contact sheet `sheet.jpg`. The pictures at 25 seconds are the three endings: `ending-surprise-25s.jpg` (everybody up, "SURPRISE!", Dad's open mouth in the close-up window), `ending-knew-25s.jpg` (everybody cheering, Dad saying "Nook told me. I have been practising my surprised face all the way home.") and `ending-quiet-25s.jpg` ("SURPRISE!" with the gap that Florence describes). Every face is whole in all three, and the pictures at 45 seconds are the same as at 25.
+
+**The map label at night.** After the party the house map is at night and the hat on Nook's hub still says "Nook has 0 clues. Nook tells Dad at 12." (`run-20261217-115700-straight-4-6-1366x768/041-map-after-6.jpg`, and every map picture of the back route, for example `run-20261217-122709-back/001-back-map.jpg`). The number is true, because Nook forgot the clues at the end of the party, but "Nook tells Dad at 12" no longer makes sense once Dad is home and the party is over. The party level hides these words while the party plays (item 1f in `levels/6-surprise/level.js`), but the map shows them again. This is for the design agent and the writer to decide.
+
+These things were also seen in the pictures:
+
+- In `levels/5-surprise-countdown/pictures/fc-endings-1366/ending-knew-25s.jpg`, Florence says Juno "has her hands on her hips", but Juno's hips are hidden by the table, so only her frown can be seen. Dad's speech bubble from the close-up window also lies over the lower half of Pia's face at the left. In `ending-knew-9s.jpg`, Florence's sentence about the hands on the hips is already in the band while Dad still says "Oh! My! What a surprise!"; `NOTES.md` says this order is meant.
+- In `run-20261217-115700-straight-4-6-1366x768/019-5-result.jpg` and in the Mission Debrief (`024-6-debrief.jpg`), the sentence "Dad was surprised even though something was missing, because Nook held only 7 clues when he asked, and Nook tells at 12." leaves out "Dad" in "Nook tells at 12", unlike the label beside it ("Nook held 7 clues when Dad asked. Nook tells Dad at 12."). The writer may want to look at it.
+- The title screen (`run-20261217-111808-straight-0-3-1366x768/001-0-title.jpg`, and `run-20261217-124420-closings/006-closings-new-game.jpg`) shows large plain white blocks, as on the other title screens in the cloud copy.
+- Nothing else was cut off or covered in the contact sheets of the six runs.
+
+## Before round 3
 
 Before the third round was announced, Festival Frenzy and Operation Surprise had already been checked. Those runs are kept here as a record, but they describe the games before round 3 (for Festival Frenzy, the checks after round 3 are in the section above). Rocket Base was not run before round 3.
 
