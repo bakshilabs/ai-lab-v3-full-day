@@ -6,6 +6,8 @@ No `play.mjs` was changed, and no run was repeated. No game code, words or desig
 
 The owner has asked for a third round of rework on Festival Frenzy, Operation Surprise and Rocket Base, so their code will change in the next hours. **Those three games wait for round 3, and their final checks must be run after it.** This document therefore gives the final checks of Impossible Inventions, Smart Port and Rescue Crew. The runs of Festival Frenzy and Operation Surprise that had already been made are recorded at the end as "before round 3", because they no longer describe the game that will be released. Rocket Base was not run at all.
 
+Later on 17 December 2026, once Festival Frenzy's round 3 was built, its final checks were run in the same way, and they are recorded in the section "Festival Frenzy (after round 3)".
+
 "The level's own checks" are extra checks written into each level's play script, for example that two things on the screen do not overlap or that a test does not take too long. The script reports them separately and does not count them as faults of the joined game, so a run can say "no problems" and still list them. They are given here so that the design agents can judge them.
 
 ## Impossible Inventions
@@ -88,11 +90,44 @@ These things were seen in the pictures at 1366 by 768:
 
 The contact sheets of the whole play are `docs/redesign/concepts/rescue-crew/game/pictures/fc-1366-a/sheet.jpg` and `docs/redesign/concepts/rescue-crew/game/pictures/fc-1366-b/sheet.jpg`.
 
-## Festival Frenzy, Operation Surprise and Rocket Base wait for round 3
+## Festival Frenzy (after round 3)
 
-These three games are having a third round of rework, so their final checks must be run after that round is finished. Nothing more was run for them once the third round was announced.
+Round 3 of Festival Frenzy (Go Viral!'s view) is built, so its final checks were run on 17 December 2026 in the same way as for the three games above, with new run names that begin with `fc3-`, one run at a time. The machine was shared with other agents' plays, so the levels took longer than on 16 December. No run failed, so nothing was played again.
 
-Before the third round was announced, Festival Frenzy and Operation Surprise had already been checked. Those runs are kept here as a record, but they describe the games before round 3. Rocket Base was not run at all.
+| Run | Finished | Problems | Page errors | Minutes |
+|---|---|---|---|---|
+| `--run fc3-1366-a --from 0 --to 3 --size 1366x768` | yes | 0 | 0 | 42 |
+| `--run fc3-1366-b --from 4 --to 6 --size 1366x768` | yes | 0 | 0 | 16 |
+| `--run fc3-back --from 7 --back` | yes | 0 | 0 | 1 |
+| `--run fc3-careless --from 7 --careless` | yes | 0 | 0 | 1 |
+| `--run fc3-questions --questions` | yes | 0 | 0 | 2 |
+| `--run fc3-closings --closings` | yes | 0 | 0 | 4 |
+
+Every run finished with no problems and no page errors. The first part of the whole play made 138 pictures and the second part made 87, all at 1366 by 768. The levels took 7.7, 14.5, 12.5 and 6.9 minutes in the first part, and 5.8, 6.6 and 3.1 minutes in the second. The second part ended on the world map with Festival Frenzy shown as finished. The levels' own checks reported nothing in either part.
+
+In the route of going back into a level, Pick the Line-up opened from its banner, "Skip the instructions" was offered and worked, and after going back to the home view every banner still showed as played. In the careless route the game was already finished, so no banner was locked and that part was skipped; "No, keep my game" kept the game; and a double click on a banner opened only one level. That banner was the opening, whose first picture is the map of the chapter, so the script did not try the round map button inside a level (it does that only for a later banner). In the questions route, "Skip the questions" recorded all three questions as skipped and no card appeared. In the closings route the three questions were answered, Florence said that one card in "My discoveries" is still face down, "My discoveries" opened the book on the home view, and "Start a new game" brought back the title screen.
+
+The runs rewrote the game's tracked `docs/redesign/concepts/festival-frenzy/game/pictures/state.json` again, as the earlier runs did; the main session may want to put it back before committing.
+
+These things were seen in the pictures:
+
+- The empty picture of the earlier play, `docs/redesign/concepts/festival-frenzy/game/pictures/r3-whole-b/L2/34-walk-wren-again-b.jpg`, is not empty in this play. The same moment, `docs/redesign/concepts/festival-frenzy/game/pictures/fc3-1366-a/L2/34-walk-wren-again-b.jpg`, shows Wren at the Noodle Cart with the walk's step dots, under the same sentence from Florence. So the empty picture was most likely taken while the slow page was changing scenes.
+- In `docs/redesign/concepts/festival-frenzy/game/pictures/fc3-1366-a/L3/03-hour-closed.jpg`, the left half of the picture is washed out in pale blue, as if it was taken in the middle of a fade. The same moment in the earlier play (`r3-whole-b/L3/03-hour-closed.jpg`) is clear, so this is probably a timing moment too, but it is worth a look.
+- In `docs/redesign/concepts/festival-frenzy/game/pictures/fc3-1366-a/L2/16-result-ines.jpg`, Ines's result block still sits right against the "Walk with Wren" button and its round icon, as before round 3.
+- In `docs/redesign/concepts/festival-frenzy/game/pictures/fc3-1366-a/L3/22-why.jpg`, the label "3 in 4 new" still reaches the right edge of the picture, as before round 3. Nothing is cut off.
+- The fault of before round 3 in Go Viral!, where the counter "Places with nobody watching" was crossed by a place label, is gone: in `docs/redesign/concepts/festival-frenzy/game/pictures/fc3-1366-b/L4/11-desk.jpg` the counts stand clear at the top left.
+- In `docs/redesign/concepts/festival-frenzy/game/pictures/fc3-1366-b/L4/21-result-room.jpg`, the discovery slip at the foot of the picture on the left lies over the third held plan, so that card's numbers are partly hidden. This is item 126 in the game's `QUESTIONS.md`.
+- In `docs/redesign/concepts/festival-frenzy/game/pictures/fc3-1366-b/L4/24-end.jpg`, only three of the five places show their "here, room for" count. The counts of the Main Stage and of the stage on the left, which show in `L4/21-result-room.jpg`, are not there at the end; "Second show" stands above the Main Stage. The design agent may want to check whether this is meant.
+- In `docs/redesign/concepts/festival-frenzy/game/pictures/fc3-1366-b/L5/11-programme.jpg`, a sign at the right edge of the picture is cut to "The fi". It is part of the scene behind the programme board.
+- The title screen (`fc3-1366-a/L0/01-title.jpg`, and `fc3-closings/004-game-closings-new-game.jpg` at the end of the closings route) shows large plain white blocks, as on the other title screens in the cloud copy.
+
+The contact sheets are `docs/redesign/concepts/festival-frenzy/game/pictures/fc3-1366-a/sheet.jpg` and `fc3-1366-b/sheet.jpg` for the whole play, and `sheet.jpg` in each of `fc3-back`, `fc3-careless`, `fc3-questions` and `fc3-closings` in the same folder for the routes.
+
+## Operation Surprise and Rocket Base wait for round 3
+
+These two games are having a third round of rework, so their final checks must be run after that round is finished. Nothing more was run for them once the third round was announced. Festival Frenzy's round 3 is finished, and its final checks are in the section above.
+
+Before the third round was announced, Festival Frenzy and Operation Surprise had already been checked. Those runs are kept here as a record, but they describe the games before round 3 (for Festival Frenzy, the checks after round 3 are in the section above). Rocket Base was not run at all.
 
 **Festival Frenzy, before round 3.** The whole play at 1366 by 768 passed in two parts, the first with 138 pictures in 37 minutes and the second with 87 pictures in 16 minutes, each with no problems and no page errors. The four routes at 1280 by 720 each passed with no problems, in 1, 1, 2 and 4 minutes. In the pictures, the counter "Places with nobody watching" in Go Viral! is crossed by the place label "110 here, room for 60" (`docs/redesign/concepts/festival-frenzy/game/pictures/fc-1366-b/L4/11-desk.jpg`, and the other desk pictures). Ines's result block is packed against the "Walk with Wren" button (`fc-1366-a/L2/16-result-ines.jpg`), the label "3 in 4 new" reaches the right edge (`fc-1366-a/L3/22-why.jpg`), and one picture is blank white (`fc-1366-a/L2/34-walk-wren-again-b.jpg`). The runs also rewrote the game's tracked `docs/redesign/concepts/festival-frenzy/game/pictures/state.json`, which the main session may want to put back before committing.
 
