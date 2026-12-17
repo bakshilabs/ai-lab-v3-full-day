@@ -10,7 +10,7 @@ for (const ev of allEvenings()) { n++; const r = rush(ev), f = rushFigures(r), s
   // the four lines
   if (!L[0].includes(r.medicine)) fail(`line 1 ${L[0]} for ${r.medicine}`);
   const w = /^Nothing/.test(L[1]) ? 0 : +L[1].match(/^(\d+)/)[1]; if (w !== f.wrong.length) fail(`line 2 ${L[1]} for ${f.wrong}`);
-  if (+L[2].match(/(\d+) of 30/)[1] !== f.moved) fail(`line 3 ${L[2]} for ${f.moved}`);
+  const mv = /^None of the 30/.test(L[2]) ? 0 : +((L[2].match(/^(\d+) of 30 boxes (were|was) moved$/) || [])[1] ?? NaN); if (mv !== f.moved) fail(`line 3 ${L[2]} for ${f.moved}`);
   const a = /did not need/.test(L[3]) ? 0 : +L[3].match(/(\d+) time/)[1]; if (a !== f.asks) fail(`line 4 ${L[3]} for ${f.asks}`);
   // Florence: every figure she gives must be the result's
   const moved = s.match(/moved (\d+) of 30/); if (!moved || +moved[1] !== f.moved) fail(`moved in "${s}" for ${f.moved}`);

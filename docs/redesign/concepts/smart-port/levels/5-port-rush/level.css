@@ -33,6 +33,13 @@
 .pr-end.on::before { content: ''; position: absolute; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #2f9a62; box-shadow: 0 0 0 2px #fff, 0 0 8px #49d18a; }
 .pr-end.pr-agents.on::before { left: 6px; } .pr-end.pr-ask.on::before { right: 6px; }
 .pr-sw.locked .pr-end { cursor: default; }
+/* the folded board while an hour runs (PROUD-PLAN round 2 item 1): one low row of the six pictures, each with its setting in plain words */
+.pr-state { display: none; margin: 4px 0 0; font: 700 14px/1.15 var(--ui-body, Inter, sans-serif); color: #fff; text-align: center; text-shadow: 0 1px 0 rgba(40,20,4,.8); }
+.pr-board.run { grid-template-columns: repeat(6, 72px); gap: 4px 6px; padding: 6px 8px 8px; }
+.pr-board.run .pr-swtop { display: block; min-height: 0; }
+.pr-board.run .pr-swtext, .pr-board.run .pr-rocker, .pr-board.run .pr-mug { display: none; }
+.pr-board.run .pr-pic { display: block; margin: 0 auto; pointer-events: none; cursor: default; border-color: transparent; box-shadow: none; }
+.pr-board.run .pr-state { display: block; }
 .pr-mug { position: absolute; right: -18px; top: -30px; width: 44px; height: 44px; pointer-events: none; }
 .pr-mug svg { width: 100%; height: 100%; }
 
@@ -51,8 +58,7 @@
 .pr-cups i { position: absolute; left: 50%; top: 50%; width: 22px; height: 3px; background: #1f2a44; transform-origin: 0 50%; }
 .pr-cups i::after { content: ''; position: absolute; right: -6px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: #e7e9ee; box-shadow: inset 0 0 0 2px #1f2a44; }
 .pr-cups i:nth-child(1) { transform: rotate(0deg); } .pr-cups i:nth-child(2) { transform: rotate(120deg); } .pr-cups i:nth-child(3) { transform: rotate(240deg); }
-.pr-wind { font: 800 30px/1 'Courier New', ui-monospace, monospace; color: #fff; padding: 2px 8px; border-radius: 4px; background: #14161c; box-shadow: inset 0 0 0 2px #3a3f48; justify-self: start; }
-.pr-safe { font: 700 14px/1.2 var(--ui-body, Inter, sans-serif); color: #1f2a44; padding: 3px 7px; margin-top: 4px; background: #e9edf2; border-radius: 2px; box-shadow: inset 0 0 0 1px #8a93a3; }
+.pr-windw { grid-row: 1 / span 2; margin: 0; font: 800 16px/1.2 var(--ui-body, Inter, sans-serif); white-space: nowrap; }
 
 /* ---- the brass rack of the message tube along the bottom of the window ---------------------------------------------------------------- */
 .pr-rack { width: 760px; pointer-events: none !important; }

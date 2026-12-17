@@ -18,6 +18,8 @@ export const START = 17.5;
 // (port/QUESTIONS.md 2: the terrace that the port's builder added on the east side stood in front of this camera and hid the port; this level
 //  draws the balcony as the direction's narrow ring, see narrowBalcony below)
 export const CAM = { eye: [-39.1, 24.38, 15.4], at: [20, 4, 10], fov: 52 };
+// while an hour runs the camera stands at the glass itself, with Marla and Finn behind it (PROUD-PLAN round 2 item 1)
+export const WORK = { eye: [-36.1, 25.2, 15.4], at: [22, -2, 8], fov: 58 };
 export const EV_MIN = { e1: 10, e2: 30, e3: 45, e4: 60, e5: 70, e6: 100, e7: 135, e8: 160 };
 const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return (h - 17) * 60 + m - 30; };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -30,6 +32,8 @@ export function makeWorld({ flag = 'stripes' } = {}) {
   portCamera(s, { eye: [...CAM.eye], at: [...CAM.at], fov: CAM.fov, near: 0.05, far: 2400 });
   const port = buildPort(s, { hour: START, flag, near: [-6, 4], lorries: 0, cranes: { A: CRANE_PLACES.W1.x, B: CRANE_PLACES.W2.x, C: CRANE_PLACES.E1.x } });
   port.board.set([]);
+  // crane A's frame (the apex, at y = 19 with two legs) and its four stays: not drawn while crane A stands at W1, right in front of the window
+  const aFrame = []; for (const o of port.cranes.A.group.children) { if (!o.isMesh && Math.abs(o.position.y - 19) < 0.01 && o.children.length === 2) aFrame.push(o); else if (o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.radiusTop === 0.06) aFrame.push(o); }
   const cast = [], extra = [];
   const faceTo = (o, x, z, add = 0) => { o.rotation.y = Math.atan2(x - o.position.x, z - o.position.z) + add; return o; };
   narrowBalcony(port.tower); lowWindow(port.tower);
@@ -108,7 +112,17 @@ export function makeWorld({ flag = 'stripes' } = {}) {
     steps: () => ({ eye: [-41.5, 6.0, -5.0], at: [-51, 0.6, 4], fov: 40 }),
     hospital: () => ({ eye: [-46, 4.0, 8], at: [-60.5, 3.2, -1], fov: 30 }),
     lofty: () => near(wp(lofty, 1.6), new THREE.Vector3(-14, 0, 2), 6.0, 0.8, 30, -0.6),
+    // two of the three pictures of the result's strip (PROUD-PLAN round 2 item 4): box 41 and its plug post, and pad 2 in the gust; the plan's view of
+    // Asha at the River Steps did not pass (NOTES.md, round 2 item 4), so the middle picture keeps the old view 'steps'
+    dinners: () => ({ eye: [-26.6, 2.4, 14.9], at: [-32.4, 1.4, 10.6], fov: 38 }),
+    gust: () => ({ eye: [-10.5, 2.6, 12.0], at: [-2.6, 1.6, 9.4], fov: 40 }),
   };
+  // the spyglass's views from the front, so that the agent's face is seen (PROUD-PLAN round 2 item 2); the hand-off cards keep VIEWS
+  const front = (o, dy, dist, up, fov) => { const t = wp(o, dy), q = new THREE.Quaternion(); o.getWorldQuaternion(q); const f = new THREE.Vector3(0, 0, 1).applyQuaternion(q).setY(0).normalize(); return { eye: [t.x + f.x * dist, t.y + up, t.z + f.z * dist], at: [t.x, t.y, t.z], fov }; };
+  // Only Bo (e4) passed. Rumble (e1, e8) stands inside the gatehouse, whose wall stands between any front view and his face; Tally's face
+  // (e2, e3, e6) and Lofty's (e5) sit too far above the aim for a whole face of 90 pixels within the plan's ranges, so they keep their old views
+  // (NOTES.md, "Round 2 carried out", item 2)
+  const FACES = { e4: () => front(bo, 1.55, 3.2, 0.1, 16) };
 
   // ---- the look of a time: the light every few minutes, the lamps and the tide every frame --------------------------------------------------
   let lookKey = -1;
@@ -152,6 +166,7 @@ export function makeWorld({ flag = 'stripes' } = {}) {
       else c.spreader.rotation.set(0, 0, 0);
       carried[L].visible = has && !lifting50; if (lifting50) { if (has && b50.parent !== c.spreader) { c.spreader.add(b50); b50.position.set(0, -2.55, 0); b50.rotation.set(0, Math.PI / 2, 0); } }
       c.lights(clamp((m - 110) / 40)); }
+    const aShow = craneX('A', m, p) > CRANE_PLACES.W1.x + 3; for (const o of aFrame) o.visible = aShow;
   }
   // a carrier's place on its stretch of the apron: back and forth, carrying on the way in
   const shuttle = (m, x0, x1, per, off = 0) => { const k = ((m + off) / per) % 1, f = k < 0.5 ? ez(k * 2) : ez(2 - k * 2); return { x: lerp(x0, x1, f), loaded: k < 0.5 }; };
@@ -217,7 +232,7 @@ export function makeWorld({ flag = 'stripes' } = {}) {
   const toView = (p) => { v3.set(p[0], p[1], p[2]).project(cam); return [(v3.x + 1) / 2 * view.clientWidth, (1 - v3.y) / 2 * view.clientHeight, v3.z < 1]; };
   const rectOf = (o) => { box3.setFromObject(o); const xs = [], ys = []; for (const x of [box3.min.x, box3.max.x]) for (const y of [box3.min.y, box3.max.y]) for (const z of [box3.min.z, box3.max.z]) { const [a, b] = toView([x, y, z]); xs.push(a); ys.push(b); } return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
   const headOf = (o) => { box3.setFromObject(o); const c = new THREE.Vector3(); box3.getCenter(c); return toView([c.x, box3.max.y, c.z]); };
-  return { s, port, cast, extra, AG, marla, finn, mg, jonah, priya, asha, bo, boat, puffin, kitti, crooked, b41, chip, salty, anchor, VIEWS, setMin, flags, turnPeople, sounds, toView, rectOf, headOf, faceTo, CAM };
+  return { s, port, cast, extra, AG, marla, finn, mg, jonah, priya, asha, bo, boat, puffin, kitti, crooked, b41, chip, salty, anchor, VIEWS, FACES, setMin, flags, turnPeople, sounds, toView, rectOf, headOf, faceTo, CAM };
 }
 
 // The port's builder widened the balcony into a terrace on the east side (port/QUESTIONS.md 1 and 2), which stands in front of this level's

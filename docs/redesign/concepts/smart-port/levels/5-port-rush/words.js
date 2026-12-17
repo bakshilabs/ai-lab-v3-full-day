@@ -42,7 +42,8 @@ export const W = {
   changed: 'What changed?',
   markTime: 'The medicine was in time', markWrong: 'Nothing went wrong',
   marlaGood: 'That is how I would have set them.', marlaHard: 'A hard evening. The board is yours to set again whenever you like.',
-  safe: 'Safe limit for lifting: 40',
+  // the wind gauge's one phrase (WORDS-WRITTEN.md, Proud test round 1, item 4)
+  wind: (n) => `Wind ${n}, safe for lifting up to 40`,
   title: { told: (a) => `What ${NAME[a]} was told`, did: (a) => `What ${NAME[a]} did`, next: (a, b) => `What ${NAME[a]} told ${b}` },
 };
 export const NEXT_OF = { e1: 'Priya', e2: 'Rumble', e3: 'Rumble', e4: 'Tally', e5: 'Tally', e6: 'Rumble', e7: 'Tally', e8: 'Priya' };
@@ -58,7 +59,8 @@ export function lines(r) {
   return [
     `Medicine at the hospital ${r.medicine}. Needed by 19:15.`,
     n === 0 ? 'Nothing went wrong.' : n === 1 ? '1 thing went wrong.' : `${n} things went wrong.`,
-    `Boxes moved: ${r.moved} of 30`,
+    // (WORDS-WRITTEN.md, Proud test round 1, item 5)
+    r.moved === 0 ? 'None of the 30 boxes were moved' : r.moved === 1 ? '1 of 30 boxes was moved' : `${r.moved} of 30 boxes were moved`,
     // (NEW-WORDS.md, Port Rush 4: the forms for 1 and 0)
     r.asks === 0 ? 'The port did not need to ask you' : r.asks === 1 ? 'The port waited for you 1 time' : `The port waited for you ${r.asks} times`,
   ];

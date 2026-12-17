@@ -18,8 +18,11 @@ const FL = 22.4;   // the terrace's floor
 // the three places of the camera (?cam=ex,ey,ez,ax,ay,az,fov tries another for the first, for checking only)
 export const VIEWS = {
   main: { eye: [-35.0, 24.75, 16.0], at: [-2, 9.4, 11.6], fov: 50 },
+  // the end is seen from the water off the river mouth (PROUD-PLAN round 2 item 3; ?lampcam= and ?endcam= try others, for checking only). The plan's
+  // view of the lamp from the water (eye -14, 3, 66, at -14, 9, 18, fov 50) passed at ?at=lamp but not in the real play, where the photograph's
+  // canister stands yellow in its sky beside the ring, so the lamp keeps its old view (NOTES.md, "Round 2 carried out", item 3)
   lamp: { eye: [-36.5, 25.6, 19.6], at: [-31, 0, 35], fov: 75 },
-  end: { eye: [-33.0, 25.2, 11.8], at: [-60, 10, -9], fov: 56 },
+  end: { eye: [-42, 3, 58], at: [-66, 2.5, -7.8], fov: 30 },
 };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ez = (k) => { k = clamp(k); return k * k * (3 - 2 * k); };

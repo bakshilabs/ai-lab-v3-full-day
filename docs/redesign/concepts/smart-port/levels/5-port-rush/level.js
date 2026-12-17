@@ -4,7 +4,7 @@
 // medicine reached the hospital, what went wrong, how many boxes moved, and how often the port waited. Every sentence comes from the brief or
 // ../../WORDS-WRITTEN.md through words.js; the missing ones are listed in ../../game/NEW-WORDS.md. What happens is decided by port/sim.js rush().
 import { $, btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
-import { setScene, start, QS, wait, view, SPEED, THREE } from '../../../level-kit/stage.js';
+import { setScene, start, QS, wait, view, SPEED, THREE, glide } from '../../../level-kit/stage.js';
 import { chime, jingle } from '../../../level-kit/sound.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
@@ -17,7 +17,7 @@ import { sound, ambience } from '../../port/port-sound.js';
 import { spyglass } from '../../port/tube.js';
 import { TRIM } from '../../port/agents.js';
 import { rush, RUSH } from '../../port/sim.js';
-import { makeWorld, EV_MIN } from './scene.js';
+import { makeWorld, EV_MIN, WORK as WORK0 } from './scene.js';
 import { KINDS, ENDS, NAME, Q, NOTE, W, NEXT_OF, lines, marks, florence, between, endFlorence, marlaEnd } from './words.js';
 
 const PART = '5-port-rush', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
@@ -36,6 +36,11 @@ const firstAct = () => { if (C.firstAction === null && C.leftPages !== null) C.f
 const flagRec = record.get('flag');
 const Wd = makeWorld({ flag: flagRec.flag });
 { const v = (QS.get('cam') || '').split(',').map(Number); if (v.length >= 6) { Wd.s.eye = v.slice(0, 3); Wd.s.at = v.slice(3, 6); if (v[6]) Wd.s.fov = v[6]; } }   // ?cam=ex,ey,ez,ax,ay,az,fov tries another camera, for checking only
+const WORK = { eye: [...WORK0.eye], at: [...WORK0.at], fov: WORK0.fov };
+{ const v = (QS.get('work') || '').split(',').map(Number); if (v.length >= 6) { WORK.eye = v.slice(0, 3); WORK.at = v.slice(3, 6); if (v[6]) WORK.fov = v[6]; } }   // ?work=ex,ey,ez,ax,ay,az,fov tries another working view, for checking only
+const ROOM = { eye: [...Wd.s.eye], at: [...Wd.s.at], fov: Wd.s.fov };
+// the camera between the room (CAM) and the glass (WORK): a glide in play, at once for single pictures (?at=)
+const camTo = (v, sec) => { if (AT) { Wd.s.eye = [...v.eye]; Wd.s.at = [...v.at]; Wd.s.fov = v.fov; } else glide(v, sec); };
 setScene(Wd.s); start(); ambience(19);
 const life = alive(Wd.s, { port: Wd.port, things: Wd.cast, holding: () => false });
 Wd.extra.push((t) => life.tick(t));
@@ -70,12 +75,13 @@ for (let k = 1; k <= 6; k++) { const cell = el('div', 'pr-sw'); cell.dataset.k =
   const pic = button('pr-pic', PIC[k], KINDS[k].switch, () => picClick(k), top); pic.dataset.k = k;
   top.append(el('p', 'pr-swtext', esc(KINDS[k].switch)));
   const rock = el('div', 'pr-rocker'); cell.append(rock); const bar = el('i', 'pr-bar'); rock.append(bar);
+  const state = el('p', 'pr-state'); cell.append(state);
   const ends = {}; for (const end of ['agents', 'ask']) { ends[end] = button(`pr-end pr-${end}`, `<span>${esc(ENDS[end])}</span>`, ENDS[end], () => endClick(k, end), rock); ends[end].dataset.k = k; ends[end].dataset.end = end; }
-  SW[k] = { cell, pic, rock, bar, ends }; }
+  SW[k] = { cell, pic, rock, bar, ends, state }; }
 const mugOnBoard = el('i', 'pr-mug'); mugOnBoard.innerHTML = '<svg viewBox="0 0 40 40"><path d="M8 10h20v22a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#f2ece0" stroke="#1f2a44" stroke-width="2"/><path d="M28 15h3a5 5 0 0 1 0 10h-3" stroke="#1f2a44" stroke-width="2.5" fill="none"/><path d="M14 4c-2 2 2 3 0 5M20 4c-2 2 2 3 0 5" stroke="#9aa7b8" stroke-width="2" fill="none"/></svg>'; mugOnBoard.hidden = true; board.append(mugOnBoard);
 // the card behind a switch's picture: one sentence about what the agents would do alone
 const swCard = el('div', 'pr-swcard'); swCard.hidden = true; layer.append(swCard);
-function drawSwitch(k, tilt = null) { const v = tilt ?? ST.sw[k], s = SW[k]; s.rock.dataset.v = v || 'level'; for (const end of ['agents', 'ask']) s.ends[end].classList.toggle('on', v === end); }
+function drawSwitch(k, tilt = null) { const v = tilt ?? ST.sw[k], s = SW[k]; s.rock.dataset.v = v || 'level'; s.state.textContent = ST.sw[k] ? ENDS[ST.sw[k]] : ''; for (const end of ['agents', 'ask']) s.ends[end].classList.toggle('on', v === end); }
 const canSetNow = () => ['board', 'between'].includes(ST.step) || (ST.step === 'pages' && instr() === 'try' && ST.tryPage === 3);
 function picClick(k) { if (instr() === 'on' || (instr() === 'try' && ST.tryPage !== 2)) return;
   if (ST.cardKind === k) { closeSwCard(); return; } openSwCard(k); if (!ST.demo) { ST.cardSeen = true; firstAct(); } sound('tick', { gain: 0.3 }); }
@@ -89,8 +95,8 @@ const allSet = () => [1, 2, 3, 4, 5, 6].every((k) => ST.sw[k]);
 // ---- the tower's own instruments: the digital clock on the window frame and the wind gauge ---------------------------------------------------
 const instrEl = el('div', 'pr-instr'); layer.append(instrEl);
 const clockEl = el('div', 'pr-clock'); instrEl.append(clockEl);
-const gauge = el('div', 'pr-gauge', '<div class="pr-cups"><i></i><i></i><i></i></div><b class="pr-wind">12</b><small class="pr-safe"></small>'); instrEl.append(gauge); gauge.querySelector('.pr-safe').textContent = W.safe;
-const cups = gauge.querySelector('.pr-cups'), windEl = gauge.querySelector('.pr-wind'); let cupA = 0;
+const gauge = el('div', 'pr-gauge', '<div class="pr-cups"><i></i><i></i><i></i></div><p class="pr-windw pr-white"></p>'); instrEl.append(gauge);   /* the three cups and one white phrase, no box (PROUD-PLAN round 2 item 5) */
+const cups = gauge.querySelector('.pr-cups'), windEl = gauge.querySelector('.pr-windw'); let cupA = 0; windEl.textContent = W.wind(12);
 const windAt = (m) => Math.round(m < 120 ? 12 + m * 0.15 : m < 135 ? 30 + (m - 120) : m < 150 ? 45 : 45 - (m - 150) * 0.3);
 const hhmm = (m) => { const t = 17 * 60 + 30 + Math.floor(m); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
 
@@ -110,13 +116,17 @@ function samples(on) { for (const e of rack.querySelectorAll('.pr-sample')) e.re
 
 // ---- the spyglass at the top right, and the pictures behind each event ---------------------------------------------------------------------------
 const spy = spyglass({ size: 220, right: 16, top: 12, into: view }); spy.el.classList.add('pr-spy'); Wd.extra.push(() => spy.render());
-let spyNow = null; function setSpy(key) { if (key === spyNow) return; spyNow = key; if (!key) { spy.hide(); return; } spy.show(Wd.s.scene, Wd.VIEWS[key]()); }
+let spyNow = null; function setSpy(key) { if (key === spyNow) return; spyNow = key; if (!key) { spy.hide(); return; } spy.show(Wd.s.scene, (Wd.FACES[key] || Wd.VIEWS[key])()); }
 let snapR = null; const SNAP_W = 480, SNAP_H = 270;
-function snapshot(key) { if (!snapR) { snapR = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); snapR.setPixelRatio(1); snapR.setSize(SNAP_W, SNAP_H, false); snapR.outputColorSpace = THREE.SRGBColorSpace; snapR.toneMapping = THREE.ACESFilmicToneMapping; snapR.shadowMap.enabled = true; }
-  const v = Wd.VIEWS[key](), c = new THREE.PerspectiveCamera(v.fov * 1.25, SNAP_W / SNAP_H, 0.05, 3000); c.position.set(...v.eye); c.lookAt(...v.at); c.updateMatrixWorld(); c.updateProjectionMatrix();
+function snapshot(key, exact = false) { if (!snapR) { snapR = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); snapR.setPixelRatio(1); snapR.setSize(SNAP_W, SNAP_H, false); snapR.outputColorSpace = THREE.SRGBColorSpace; snapR.toneMapping = THREE.ACESFilmicToneMapping; snapR.shadowMap.enabled = true; }
+  const v = Wd.VIEWS[key](), c = new THREE.PerspectiveCamera(exact ? v.fov : v.fov * 1.25, SNAP_W / SNAP_H, 0.05, 3000); c.position.set(...v.eye); c.lookAt(...v.at); c.updateMatrixWorld(); c.updateProjectionMatrix();
   snapR.render(Wd.s.scene, c); const img = document.createElement('canvas'); img.width = SNAP_W; img.height = SNAP_H; img.getContext('2d').drawImage(snapR.domElement, 0, 0); return img.toDataURL('image/jpeg', 0.86); }
 // the moment each event's picture is taken (a few minutes after it, when what happened can be seen), and the hour's most telling moment
 const SNAP_AT = { e1: 13, e2: 34, e3: 47, e4: 64, e5: 74, e6: 102, e7: 143, e8: 163 };
+// the strip's three pictures, each at its own moment (PROUD-PLAN round 2 item 4): the dinners at 18:04 and the gust at 19:56 in their own views;
+// the River Steps three minutes before the medicine reaches the hospital, in the old view, because the plan's view of Asha did not pass
+const STRIP_VIEW = { dinners: ['dinners', true], steps: ['steps', false], gust: ['gust', true] };
+const stripAt = () => { const T = medMin(); return [['dinners', 34], ...(T !== null ? [['steps', T - 3]] : []), ['gust', 146]]; };
 const medMin = () => (ST.plan.medicine ? (([h, m]) => (h - 17) * 60 + m - 30)(ST.plan.medicine.split(':').map(Number)) : null);
 
 // ---- the cards over the lower middle of the window: an agent's question, or the hand-off card behind a canister ------------------------------------
@@ -163,7 +173,7 @@ function markNext() { for (const e of document.querySelectorAll('.pr-next')) e.c
 // ---- the board step ------------------------------------------------------------------------------------------------------------------------------------
 function boardSay() { if (allSet()) flo([W.set]); else flo([W.told3]); boardTray(); }
 function boardTray() { const go = btn(W.start[0], 'pr-go', () => startShift()); go.hidden = !allSet(); setTray([go]); markNext(); }
-function toBoard() { ST.step = 'board'; res.hidden = true; prev.hidden = true; instrEl.hidden = false; rack.classList.remove('rolled'); closeEv(); point(null); medWords.hidden = true; for (let k = 1; k <= 6; k++) drawSwitch(k); boardSay(); }
+function toBoard() { ST.step = 'board'; board.classList.remove('run'); res.hidden = true; prev.hidden = true; instrEl.hidden = false; rack.classList.remove('rolled'); closeEv(); point(null); medWords.hidden = true; for (let k = 1; k <= 6; k++) drawSwitch(k); boardSay(); }
 
 // ---- running the shift ---------------------------------------------------------------------------------------------------------------------------------
 function resetShift() { ST.min = 0; ST.answers = {}; ST.plan = {}; ST.done = new Set(); ST.shots = {}; ST.medShown = false; ST.q = null; clearRack(); closeEv(); qCard.hidden = true; medWords.hidden = true; Wd.flags(null); Wd.turnPeople(false); ST.spyUntil = 0; ST.snapDone = new Set(); ST.stripShots = {}; Wd.setMin(0, ST.plan); }
@@ -172,6 +182,7 @@ async function startShift() { if (ST.step !== 'board' || !allSet()) return; firs
   runHour(1); }
 const hourOf = (m) => Math.min(3, Math.floor(m / 60) + 1);
 function runHour(h) { ST.step = 'hour'; ST.hour = h; ST.running = true; ST.paused = false; ST.hourAsked = 0; ST.hourAlone = 0; ST.hourT0 = performance.now(); ST.pauseMs = 0; for (let k = 1; k <= 6; k++) SW[k].cell.classList.add('locked');
+  board.classList.add('run'); camTo(WORK, 1.2);
   sound('flaps', { gain: 0.5 }); if (h > 1) flo([floNow[0]]); pauseTray(); markNext(); }
 function pauseTray() { const p = btn(ST.paused ? W.carry : W.pause, 'pr-pause small', () => togglePause()); setTray([p]); }
 function togglePause() { if (ST.step !== 'hour') return; ST.paused = !ST.paused; if (ST.paused) ST.pausedAt = performance.now(); else ST.pauseMs += performance.now() - ST.pausedAt; sound('tick', { gain: 0.4 }); pauseTray(); }
@@ -185,10 +196,10 @@ function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.1, (no
   cupA += dt * (60 + windAt(ST.min) * 12) * (ST.step === 'hour' && !ST.paused ? 1 : 0.4); cups.style.transform = `rotate(${cupA}deg)`;
   spyglassNow(); layout(); }
 requestAnimationFrame(frame);
-function tickWorld() { Wd.setMin(ST.min, ST.plan); clockEl.textContent = hhmm(ST.min); windEl.textContent = String(windAt(ST.min));
+function tickWorld() { Wd.setMin(ST.min, ST.plan); clockEl.textContent = hhmm(ST.min); windEl.textContent = W.wind(windAt(ST.min));
   for (const [id, at] of Object.entries(SNAP_AT)) if (ST.min >= at && !ST.snapDone.has(id) && ST.done.has(id)) { ST.snapDone.add(id); ST.shots[id] = snapshot(id); }
   const T = medMin();
-  if (T !== null && ST.min >= T - 3 && !ST.snapDone.has('steps')) { ST.snapDone.add('steps'); ST.stripShots.steps = snapshot('steps'); }
+  for (const [k, at] of stripAt()) if (ST.min >= at && !ST.snapDone.has(k)) { ST.snapDone.add(k); ST.stripShots[k] = snapshot(...STRIP_VIEW[k]); }
   if (T !== null && ST.min >= T && !ST.medShown) { ST.medShown = true; medWords.textContent = `Medicine at the hospital ${ST.plan.medicine}`; medWords.hidden = false; if (!ST.quiet) { chime(); ST.spyView = 'hospital'; ST.spyUntil = performance.now() + 4500 / SPEED; } } }   /* 3000 to 4500: at least four seconds at the arrival (PROUD-PLAN item 2) */
 function spyglassNow() { let k = null; const T = medMin();
   if (ST.step === 'result' || ST.step === 'end') k = null;
@@ -202,12 +213,12 @@ function event(id, quick = false) { ST.done.add(id); const k = kindOf(id), asked
   else { ST.hourAlone++; ST.plan[id] = RUSH.alone[k]; if (id === 'e5' || id === 'e4') planMedicine(); addCanister(id, false, quick); if (quick) return; flo([NOTE[id]]); ST.spyView = id; ST.spyUntil = performance.now() + 3000 / SPEED; sound(agentOf(id), { gain: 0.5 }); }
   if (id === 'e4') { Wd.kitti.horn && Wd.kitti.horn(); } }
 function endHour() { ST.running = false; const h = ST.hour; C.longestWait = Math.max(C.longestWait, Math.round(((performance.now() - ST.hourT0 - ST.pauseMs) / 1000) * SPEED * 10) / 10);
-  if (h < 3) { ST.step = 'between'; for (let k = 1; k <= 6; k++) SW[k].cell.classList.remove('locked'); flo([between(ST.hourAsked, ST.hourAlone)]); const go = btn(W.start[h], 'pr-go', () => { if (ST.step !== 'between') return; C.moveOn += 0; runHour(h + 1); }); setTray([go]); markNext(); sound('flaps', { gain: 0.4 }); return; }
+  if (h < 3) { ST.step = 'between'; board.classList.remove('run'); camTo(ROOM, 1.0); for (let k = 1; k <= 6; k++) SW[k].cell.classList.remove('locked'); flo([between(ST.hourAsked, ST.hourAlone)]); const go = btn(W.start[h], 'pr-go', () => { if (ST.step !== 'between') return; C.moveOn += 0; runHour(h + 1); }); setTray([go]); markNext(); sound('flaps', { gain: 0.4 }); return; }
   finishShift(); }
 
 // ---- the result, evidence first ---------------------------------------------------------------------------------------------------------------------
-function finishShift() { const r = rush({ switches: ST.sw, answers: ST.answers }); for (let k = 1; k <= 6; k++) SW[k].cell.classList.remove('locked');
-  const T = medMin(); const strip = [ST.shots.e2, T !== null && T <= 120 && ST.stripShots.steps ? ST.stripShots.steps : ST.shots.e5, ST.shots.e7];
+function finishShift() { const r = rush({ switches: ST.sw, answers: ST.answers }); for (let k = 1; k <= 6; k++) SW[k].cell.classList.remove('locked'); board.classList.remove('run'); camTo(ROOM, 1.0);
+  const T = medMin(); const strip = [ST.stripShots.dinners, T !== null && T <= 120 && ST.stripShots.steps ? ST.stripShots.steps : ST.shots.e5, ST.stripShots.gust];
   const tr = { r, sw: { ...ST.sw }, answers: { ...ST.answers }, strip, shots: { ...ST.shots }, cans: ST.cans.map((c) => ({ id: c.id, asked: c.asked, answer: c.answer })) };
   ST.tries.push(tr); if (ST.tries.length === 1) record.first('rush', { moved: r.moved, asks: r.asks, wrong: [...r.wrong], medicine: r.medicine, onTime: r.onTime });
   showTry(ST.tries.length - 1, true);
@@ -283,10 +294,12 @@ const setAll = (v) => { for (let k = 1; k <= 6; k++) { ST.sw[k] = typeof v === '
 const GOOD = { 1: 'agents', 2: 'agents', 3: 'ask', 4: 'ask', 5: 'ask', 6: 'ask' }, GOOD_ANS = { e2: 'open', e4: 'one', e5: 'first', e7: 'stop' };
 // plays a shift in an instant up to a minute, answering each question from a list; the pictures behind each event are taken on the way
 function fastTo(target, ans = {}, stopAtQuestion = false) { ST.quiet = true; ST.step = 'hour'; for (let k = 1; k <= 6; k++) SW[k].cell.classList.add('locked');
-  for (const e of EVENTS) { const m = EV_MIN[e.id]; if (m > target) break; for (const [id, at] of Object.entries(SNAP_AT)) if (at <= m && ST.done.has(id) && !ST.snapDone.has(id)) { ST.min = at; tickWorld(); }
+  const pending = (m) => [...Object.entries(SNAP_AT).filter(([id, at]) => at <= m && ST.done.has(id) && !ST.snapDone.has(id)).map(([, at]) => at), ...stripAt().filter(([k, at]) => at <= m && !ST.snapDone.has(k)).map(([, at]) => at)].sort((a, b) => a - b);
+  for (const e of EVENTS) { const m = EV_MIN[e.id]; if (m > target) break; for (const at of pending(m)) { ST.min = at; tickWorld(); }
     ST.min = m; tickWorld(); const asked = ST.sw[e.kind] === 'ask';
     if (asked && stopAtQuestion && m === target) { ST.done.add(e.id); addCanister(e.id, true, true); openQuestion(e.id); ST.quiet = false; return; }
     event(e.id, true); if (asked) { ST.answers[e.id] = ans[e.id] || e.answers[0]; ST.plan[e.id] = ST.answers[e.id]; ST.cans[ST.cans.length - 1].answer = ST.answers[e.id]; if (e.id === 'e5' || e.id === 'e4') planMedicine(); } }
+  for (const at of stripAt().filter(([k, a]) => a <= target && !ST.snapDone.has(k)).map(([, a]) => a).sort((a, b) => a - b)) { ST.min = at; tickWorld(); }
   for (let m = 0; m <= target; m += 1) { if (Object.values(SNAP_AT).includes(m) || (medMin() !== null && m === medMin() - 3) || m === target) { ST.min = m; tickWorld(); } }
   ST.min = target; tickWorld(); ST.quiet = false; }
 async function go() { Wd.setMin(0, {}); clockEl.textContent = hhmm(0); setTray([]); ST.snapDone = new Set(); ST.stripShots = {}; await wait(0.3);
@@ -304,6 +317,7 @@ async function go() { Wd.setMin(0, {}); clockEl.textContent = hhmm(0); setTray([
   if (AT === 'kittiwake') { setAll(GOOD); runHour(1); fastTo(60, GOOD_ANS, true); ST.step = 'hour'; ST.hour = 2; ST.running = true; pauseTray(); return; }
   if (AT === 'medicine') { setAll(GOOD); runHour(2); fastTo(92, GOOD_ANS); ST.step = 'hour'; ST.hour = 2; ST.running = false; ST.spyView = 'steps'; ST.spyUntil = performance.now() + 60000; pauseTray(); return; }
   if (AT === 'wind') { setAll('agents'); runHour(3); fastTo(140); ST.step = 'hour'; ST.hour = 3; ST.running = false; ST.spyView = 'e7'; ST.spyUntil = performance.now() + 60000; flo([NOTE.e7]); pauseTray(); return; }
+  if (AT === 'spy') { const k = QS.get('k') || 'e1'; setAll('agents'); ST.shiftNo = 1; runHour(hourOf(SNAP_AT[k] || 13)); fastTo(SNAP_AT[k] || 13); ST.step = 'hour'; ST.running = false; ST.spyView = k; ST.spyUntil = performance.now() + 600000; pauseTray(); return; }   // ?at=spy&k=<key> holds the spyglass on one event, for checking only
   if (AT === 'result') { setAll('agents'); fastTo(180); finishShift(); return; }
   if (AT === 'compare' || AT === 'end') { setAll('agents'); fastTo(180); finishShift(); runAgain(); setAll(GOOD); ST.tries.length && (ST.fast = true); resetShift(); fastTo(180, GOOD_ANS); finishShift(); if (AT === 'end') await keepShift(); return; }
   runPages(0); }

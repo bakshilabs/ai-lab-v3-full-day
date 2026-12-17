@@ -36,6 +36,7 @@ export function makeWorld({ flag = 'stripes' } = {}) {
   const s = portScene(HOUR, { half: 34, centre: [TX + 4, 0, TZ - 6] });
   portCamera(s, { eye: [...TURN_CAM.eye], at: [...TURN_CAM.at], fov: TURN_CAM.fov, near: 0.05 });
   const port = buildPort(s, { hour: HOUR, flag, near: [TX, TZ - 2], lorries: 2, puddles: true, cranes: { A: CRANE_PLACES.W1.x, B: CRANE_PLACES.M1.x, C: CRANE_PLACES.E2.x } });
+  for (const l of port.lorryLine) l.position.z -= 10;   // the waiting lorries stand 10 units further north, so that their wheels leave the gate's right corner (PROUD-PLAN round 2 item 7)
   port.setClock(9, 40); port.board.set([]);
   const cast = [], extra = [], tide = port.tide();
   const faceTo = (o, x, z, add = 0) => { o.rotation.y = Math.atan2(x - o.position.x, z - o.position.z) + add; return o; };

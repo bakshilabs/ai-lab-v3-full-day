@@ -50,6 +50,7 @@ const FLAG = REC.flag || record.READY.flag;   // the flag and box 07 of the pict
 
 // ---- the world ------------------------------------------------------------------------------------------------------------------------------------
 let camOver = null; { const v = (QS.get('cam') || '').split(',').map(Number); if (v.length >= 6 && v.every(Number.isFinite)) camOver = { eye: v.slice(0, 3), at: v.slice(3, 6), fov: v[6] || 54 }; }
+for (const [k, q] of [['lamp', 'lampcam'], ['end', 'endcam']]) { const v = (QS.get(q) || '').split(',').map(Number); if (v.length >= 6 && v.every(Number.isFinite)) VIEWS[k] = { eye: v.slice(0, 3), at: v.slice(3, 6), fov: v[6] || VIEWS[k].fov }; }   // ?lampcam= and ?endcam=, in the form of ?cam=, for checking only
 const Wd = makeWorld({ flag: FLAG.flag, flagColour: FLAG_COLOUR[FLAG.flag], cam: camOver });
 setScene(Wd.s); start(); ambience(21);
 const life = alive(Wd.s, { port: Wd.port, things: Wd.cast, holding: () => false });
