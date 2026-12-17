@@ -122,7 +122,7 @@ const closingMain = (MODE) => `
   else if (st2 === 'no-card') { await shot('no-card'); await click('[data-cl="cardnext"]'); }
   await step('jobs'); await pause(800); await shot('jobs-1'); await pause(2200); await centre('[data-cl="goon"]', 30000); await pause(400); await shot('jobs-all');
   await click('[data-cl="goon"]'); await step('red-light'); await pause(1500); await shot('red-light');
-  await click('[data-cl="hold"]'); await step('up'); await pause(1200); await shot('mars'); await pause(2400); await shot('rising'); await pause(2600); await shot('world'); await pause(2500); await shot('space');
+  await click('[data-cl="hold"]'); await step('up'); await pause(1200); await shot('mars'); await pause(1500); await shot('rising'); await pause(2600); await shot('world'); await pause(2500); await shot('space');
   await step('end', 60000); await pause(1500); await shot('end');
   log('record', JSON.stringify(await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('rocketbase.v1') || '{}').debrief || null; } catch (e) { return null; } })));`;
 

@@ -1,0 +1,99 @@
+# Final checks of games 7 to 12 (17 December 2026)
+
+These are the final checks of the games of chapter 2, run in the cloud copy on 17 December 2026 by a helper agent. For each game the plan was one whole play of levels 0 to 6 at 1366 by 768, and then the four short routes (going back into levels, a careless child, the questions, and the closings) at 1280 by 720, once each. Every run used the game's own `play.mjs`, started as `NODE_PATH=$(npm root -g) node <the game's game/play.mjs> <flags>`. The whole play was run in two parts that carry the saved record forward, levels 0 to 3 and then levels 4 to 6. The routes were started with `--from 7`, so that they began from the finished game without playing every level again.
+
+No `play.mjs` was changed, and no run was repeated. No game code, words or design were changed. The faults listed below were seen in the pictures and were not repaired.
+
+The owner has asked for a third round of rework on Festival Frenzy, Operation Surprise and Rocket Base, so their code will change in the next hours. **Those three games wait for round 3, and their final checks must be run after it.** This document therefore gives the final checks of Impossible Inventions, Smart Port and Rescue Crew. The runs of Festival Frenzy and Operation Surprise that had already been made are recorded at the end as "before round 3", because they no longer describe the game that will be released. Rocket Base was not run at all.
+
+"The level's own checks" are extra checks written into each level's play script, for example that two things on the screen do not overlap or that a test does not take too long. The script reports them separately and does not count them as faults of the joined game, so a run can say "no problems" and still list them. They are given here so that the design agents can judge them.
+
+## Impossible Inventions
+
+| Run | Finished | Problems | Page errors | Minutes |
+|---|---|---|---|---|
+| `--run fc-1366-a --from 0 --to 3 --size 1366x768` | yes | 0 | 0 | 27 |
+| `--run fc-1366-b --from 4 --to 6 --size 1366x768` | yes | 0 | 0 | 14 |
+| `--run fc-back --from 7 --back` | yes | 0 | 0 | 13 |
+| `--run fc-careless --from 7 --careless` | yes | 0 | 0 | 1 |
+| `--run fc-questions --questions` | yes | 0 | 0 | 3 |
+| `--run fc-closings --closings` | yes | 0 | 0 | 5 |
+
+Every run finished with no problems and no page errors. The first part of the whole play made 114 pictures and the second part made 76.
+
+The level's own checks found nine things in the second part. In Crash Test, four tests took longer than the 7 seconds the script allows (the weighing took 9.4 seconds, the ride 12.1, the wriggle 9.3 and the rain 9.7), and "Run all four again" took 20.9 seconds where the script allows 11. In Inventor Showdown, the first ride took 14.0 seconds where the script allows 9.3, and a card lay over the ribbon at three moments, when Juno tied, when Fizz tied and when the defence was done. The cloud copy has no graphics card and plays slowly, so the times may be longer here than on a classroom computer.
+
+In the careless route, the game was already finished, so no level was still locked and the script skipped the part that clicks a locked level. In the closings route, the card stayed face down, the record of the questions was `[0,0,0]`, and the world map showed Impossible Inventions as done.
+
+These things were seen in the pictures at 1366 by 768:
+
+- In `docs/redesign/concepts/impossible-inventions/game/pictures/fc-1366-a/L3/12-hoist-click.jpg`, Juno's speech bubble ("It is so slow…") lies over the third rule on the brief card, so that rule is hard to read.
+- In `docs/redesign/concepts/impossible-inventions/game/pictures/fc-1366-b/023-L6-16-after-questions.jpg`, the fact card covers Florence's band, and her sentence is cut off at "Thank you. Those were my thre". Smart Port shows the same thing.
+- In `docs/redesign/concepts/impossible-inventions/game/pictures/fc-1366-b/027-L6-20-end.jpg`, Juno stands behind the name board. This was already known.
+- In `docs/redesign/concepts/impossible-inventions/game/pictures/fc-1366-a/L0/01-title.jpg`, the title screen shows large plain white blocks. This is probably because the cloud copy has no graphics card, and it is seen on other games' title screens too.
+
+The contact sheets of the whole play are `docs/redesign/concepts/impossible-inventions/game/pictures/fc-1366-a/sheet.jpg` and `docs/redesign/concepts/impossible-inventions/game/pictures/fc-1366-b/sheet.jpg`.
+
+## Smart Port
+
+| Run | Finished | Problems | Page errors | Minutes |
+|---|---|---|---|---|
+| `--run fc-1366-a --from 0 --to 3 --size 1366x768` | yes | 0 | 0 | 67 |
+| `--run fc-1366-b --from 4 --to 6 --size 1366x768` | yes | 0 | 0 | 38 |
+| `--run fc-back --from 7 --back` | yes | 0 | 0 | 4 |
+| `--run fc-careless --from 7 --careless` | yes, but it failed | 1 | 0 | 3 |
+| `--run fc-questions --questions` | yes | 0 | 0 | 8 |
+| `--run fc-closings --closings` | yes | 0 | 0 | 9 |
+
+The whole play passed. The first part made 109 pictures and the second part made 99. At the end the last button said "Go to the map of the whole world", and the world map showed Smart Port as done.
+
+**The careless route failed with one problem: "the Port Board has no place on the map where a click reaches it".** The script looks on the port map for a point on the Port Board that a click can reach, so that it can check that one click brings the close look and the next click brings the camera back. It found none, and it also found no such point for box 07. This is not a slow page that had not answered yet: the same problem appears in an earlier run in the same folder (`docs/redesign/concepts/smart-port/game/pictures/cc1.log`), so it happens every time. Either the game's numbered boards now cover the Port Board, or the script's way of finding the point no longer fits the map. That is for the game's builder to decide, so the script was not changed. Every other part of the careless route passed: the locked board gave Florence's sentence "Crane Scheduler comes first, so this board is not open yet", "No, keep my game" kept the game, and the map button inside a level went back to the map. The careless route starts from the record saved after level 2, which is why a board was still locked.
+
+The level's own checks found these things. In the opening, Marla was 234 pixels tall where the script asks for at least 300, and Finn was 165 pixels where it asks for at least 220. In Container Sort, the frame lay over the box at five moments, the cards lay over the box once and the list lay over the box once. In Crane Scheduler, the strip lay over crane C's ring once. In Hand-off Debugger, there were six overlaps: the panel over Tally's spanner twice, Lofty's hook over Finn's bubble twice, and the tag over Lofty's hook and over Tally's bubble once each. In Port Rush, the large picture of the second shot went past the edge of the picture and lay over the strip and the earlier pictures. In the closing, the canister went past the edge of the picture at three moments (the lamp, the flash and the end).
+
+These things were seen in the pictures at 1366 by 768:
+
+- In `docs/redesign/concepts/smart-port/game/pictures/fc-1366-a/L1/18-try3-result-1366.jpg`, the discovery slip at the top left covers the result line under it, and Florence's band has grown so tall that the "Change the jobs" button sits above the band's top edge, over the picture. Pictures `L1/13`, `L1/14` and `L1/19` in the same folder have the same stacked layout.
+- In `docs/redesign/concepts/smart-port/game/pictures/fc-1366-a/L3/21-plan2-result-1366.jpg`, Florence's band grows to about 290 pixels with four items stacked on the right, so the picture above it shrinks to about 475 pixels. Nothing is cut off.
+- In `docs/redesign/concepts/smart-port/game/pictures/fc-1366-b/L4/34-mended-1366.jpg`, the whole picture is dark navy and Florence's band is empty. The picture was probably taken in the middle of a change of scene, but it is worth a look.
+- In `docs/redesign/concepts/smart-port/game/pictures/fc-1366-b/L5/17-shift1-card-e7-1366.jpg`, the middle picture on the card, "What Lofty did", is an empty grey box, and the card covers the labels of the canisters below it, so those labels are cut.
+- In `docs/redesign/concepts/smart-port/game/pictures/fc-1366-b/L6/02-debrief-1366.jpg`, the sentences under the cards of the Mission Debrief ("In the rush your port moved 24 of 30 boxes…" and "This is what you did today…") start right at the bottom edges of the cards and touch them.
+- In `docs/redesign/concepts/smart-port/game/pictures/fc-1366-b/L6/13-card-1366.jpg`, the fact card covers Florence's band, and her sentence is cut off at "Thank you. Those were m". Impossible Inventions shows the same thing.
+- The result screens of Port Rush (`L5/29-shift2-result-1366.jpg` and `L5/31-shot2-large-1366.jpg` in `fc-1366-b`) and the white result words over the bright sky in Crane Scheduler (`L3/16`, `L3/17` and `L3/24` in `fc-1366-a`) are busy, but nothing in them is cut off.
+
+The contact sheets of the whole play are `docs/redesign/concepts/smart-port/game/pictures/fc-1366-a/sheet.jpg` and `docs/redesign/concepts/smart-port/game/pictures/fc-1366-b/sheet.jpg`.
+
+## Rescue Crew
+
+| Run | Finished | Problems | Page errors | Minutes |
+|---|---|---|---|---|
+| `--run fc-1366-a --from 0 --to 3 --size 1366x768` | yes | 0 | 0 | 34 |
+| `--run fc-1366-b --from 4 --to 6 --size 1366x768` | yes | 0 | 0 | 40 |
+| `--run fc-back --from 7 --back` | yes | 0 | 0 | 1 |
+| `--run fc-careless --from 7 --careless` | yes | 0 | 0 | 1 |
+| `--run fc-questions --questions` | yes | 0 | 0 | 2 |
+| `--run fc-closings --closings` | yes | 0 | 0 | 5 |
+
+Every run finished with no problems, no page errors and no errors inside the levels' frames. The first part of the whole play made 147 pictures and the second part made 159. The world map showed Rescue Crew as done at the end.
+
+After going back into a level, every signboard on the map still showed as played. In the careless route the game was already finished, so only "Start a new game" and its question were tried. In the questions route and the closings route no fact card appeared at the closing, because it had already been kept in the whole play. In the closings route the three questions moved on with "Next question", "Next question" and "Go on", and after "Start a new game" the record was empty.
+
+These things were seen in the pictures at 1366 by 768:
+
+- In `docs/redesign/concepts/rescue-crew/game/pictures/fc-1366-a/L1/23-inspect-D.jpg`, the close-up's caption "3 Pine Row 10:00" and its round picture lie over the Brook House result card and the "Power cut" slip.
+- In `docs/redesign/concepts/rescue-crew/game/pictures/fc-1366-a/L2/23-mark.jpg`, and also in `L2/34` and `L2/35` in the same folder, the white words over the bright snow are faint and hard to read.
+- In `docs/redesign/concepts/rescue-crew/game/pictures/fc-1366-a/L3/13-mark1.jpg`, the buttons in Florence's band reach to about 10 pixels from the right edge. Nothing is cut off.
+- In `docs/redesign/concepts/rescue-crew/game/pictures/fc-1366-b/L5/68-slip-evening.jpg`, the slip "You gave each of Tally's plans the answer it needed" covers the start of the count line at the top, so "On time: 12 of 12." cannot be seen and only "Late: 0." and the rest show. Picture `L5/67-result-again.jpg` in the same folder is the same.
+- In the careless route, `docs/redesign/concepts/rescue-crew/game/pictures/fc-careless/003-game-careless-in-level.jpg` shows the world map with Florence's band empty, and the title screen at the end of the closings route shows large plain white blocks, as on the other title screens in the cloud copy.
+
+The contact sheets of the whole play are `docs/redesign/concepts/rescue-crew/game/pictures/fc-1366-a/sheet.jpg` and `docs/redesign/concepts/rescue-crew/game/pictures/fc-1366-b/sheet.jpg`.
+
+## Festival Frenzy, Operation Surprise and Rocket Base wait for round 3
+
+These three games are having a third round of rework, so their final checks must be run after that round is finished. Nothing more was run for them once the third round was announced.
+
+Before the third round was announced, Festival Frenzy and Operation Surprise had already been checked. Those runs are kept here as a record, but they describe the games before round 3. Rocket Base was not run at all.
+
+**Festival Frenzy, before round 3.** The whole play at 1366 by 768 passed in two parts, the first with 138 pictures in 37 minutes and the second with 87 pictures in 16 minutes, each with no problems and no page errors. The four routes at 1280 by 720 each passed with no problems, in 1, 1, 2 and 4 minutes. In the pictures, the counter "Places with nobody watching" in Go Viral! is crossed by the place label "110 here, room for 60" (`docs/redesign/concepts/festival-frenzy/game/pictures/fc-1366-b/L4/11-desk.jpg`, and the other desk pictures). Ines's result block is packed against the "Walk with Wren" button (`fc-1366-a/L2/16-result-ines.jpg`), the label "3 in 4 new" reaches the right edge (`fc-1366-a/L3/22-why.jpg`), and one picture is blank white (`fc-1366-a/L2/34-walk-wren-again-b.jpg`). The runs also rewrote the game's tracked `docs/redesign/concepts/festival-frenzy/game/pictures/state.json`, which the main session may want to put back before committing.
+
+**Operation Surprise, before round 3.** The whole play at 1366 by 768 passed in two parts, the first with 44 pictures in 32 minutes and the second with 40 pictures in 28 minutes, each with no problems. The four routes at 1280 by 720 each passed with no problems, in 4, 2, 8 and 4 minutes. In the closings route the card stayed face down, and "Start a new game" showed the title with an empty record. In the pictures, nothing was cut off; the last clue card in the kitchen result ends about 8 pixels from the right edge.

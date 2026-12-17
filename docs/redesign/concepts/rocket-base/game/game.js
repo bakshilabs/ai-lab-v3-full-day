@@ -132,7 +132,7 @@ watchPressable({ press: '.plate.rbs.open, .plate.rbs.played, #ask .btn, #corner 
 const MAPCAM = { eye: [-4, 36, 84], at: [-4, 10, 0], fov: 36 }; void CAMERAS;
 // each signboard's plate stands at a fixed small distance from the top of its board in the picture, in pixels to the plate's middle (right, up);
 // where it is more than 30 pixels away a thin dark line joins the two
-const PLATE_OFF = { engine: [0, 23], shake: [22, 23], abort: [30, 24], closing: [-15, -22], opening: [-79, -15], nav: [38, 13], count: [0, 15] };
+const PLATE_OFF = { engine: [0, 23], shake: [22, 23], abort: [30, 24], closing: [6, -46], opening: [-79, -15], nav: [38, 13], count: [0, 15] };
 { const v = (QS.get('plates') || '').split(';'); for (const q of v) { const [k, x, y] = q.split(','); if (PLATE_OFF[k] && Number.isFinite(+x) && Number.isFinite(+y)) PLATE_OFF[k] = [+x, +y]; } }
 // ?cam=ex,ey,ez,ax,ay,az,fov tries another map camera (for checking only)
 { const v = (QS.get('cam') || '').split(',').map(Number); if (v.length >= 6 && v.every(Number.isFinite)) Object.assign(MAPCAM, { eye: v.slice(0, 3), at: v.slice(3, 6), fov: v[6] || MAPCAM.fov }); }

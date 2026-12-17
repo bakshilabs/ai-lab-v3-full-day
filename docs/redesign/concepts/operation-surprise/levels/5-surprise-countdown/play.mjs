@@ -40,7 +40,7 @@ const sc = (name) => `[data-sc="${name}"]`;
 const next = (p, k = 'next') => press(p, `[data-instruct="${k}"]`, { after: 600 });
 const state = (p) => p.evaluate(() => window.surprise.state);
 const step = (p) => p.evaluate(() => window.surprise.step);
-const atSec = (p, s) => until(p, (v) => window.surprise.step === 'run' && window.surprise.state.sec >= v, s, 180000);
+const atSec = (p, s) => until(p, (v) => window.surprise.step === 'run' && window.surprise.state.sec >= v, s, 600000);   // 10 minutes: on a machine without a graphics card the idle half hour, whose asks each stay open, reaches 17:46 slowly
 const asking = (p, k) => until(p, (v) => window.surprise.state.asks.includes(v), k, 180000);
 const waitEnded = (p) => until(p, () => window.surprise.step === 'ended' && !!document.querySelector('#tray [data-sc="next"]'), null, 240000);
 const waitResult = (p) => until(p, () => window.surprise.step === 'result' && !!document.querySelector('#tray [data-sc="go-on"]') && !!document.querySelector('.sc-mark'), null, 120000);
@@ -125,7 +125,9 @@ async function idle() {
 async function off() {
   const ctx = await b.newContext(); const p = await open(ctx, '&at=ready&record=ready'); await sec(p, 1.5);
   await press(p, sc('lever')); await sec(p, 1.2); await shot(p, 'lever-off'); await press(p, sc('start')); await sec(p, 0.3); await press(p, sc('start')); await sec(p, 1);
-  await atSec(p, 30); await shot(p, 'off-running'); await waitEnded(p); await shot(p, 'off-ending'); await sunCheck(p, 'main switch off'); await press(p, `#tray ${sc('next')}`); await waitResult(p); await sec(p, 0.6); await shot(p, 'off-result');
+  await atSec(p, 30); await shot(p, 'off-running');
+  // round 3: nobody hid, so the Sun Room opens bright on everybody standing about (the caught picture) before the shout
+  await until(p, () => document.body.classList.contains('sc-sun'), null, 240000); await shot(p, 'off-caught'); await waitEnded(p); await shot(p, 'off-ending'); await sunCheck(p, 'main switch off'); await press(p, `#tray ${sc('next')}`); await waitResult(p); await sec(p, 0.6); await shot(p, 'off-result');
   await agree(p, 'main switch off', { clues: [], home: '17:52', total: 4 }); await p.close(); await ctx.close();
 }
 async function twelve() {

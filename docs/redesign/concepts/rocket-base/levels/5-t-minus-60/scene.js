@@ -67,24 +67,23 @@ export const FRAME = {
 };
 const C0 = TUNE('cam', [-0.4, 1.4, 5.3, 0.6, 3.2, -12, 48, 0.0]);
 export const EYE = RW(C0[0], C0[1], C0[2]), LOOK = RW(C0[3], C0[4], C0[5]);
-// (proud test, round 1, items L1b and L1c) the two outside views of the lift-off.
-// The lawn: at a child's eye height on the launch lawn, behind five of the crowd who look up, facing north-east to the pad between two flagpoles; the
-// camera is tipped up just enough to hold Kestrel, its flame and its column of steam over their heads.
-// The beach: wide and level from the beach in the south-east, with the sea's horizon low across the picture (a lens shift, so that nothing leans), the
-// empty pad and its tower small at the left, the tracking dish, and the trail curving up and across the sky.
-const LAWNV = TUNE('lawnv', [-17, 15, 1.1, 3.6, 25, 70]);  // (proud test, round 2, item 1d could not be met in its tuning range: see ../../QUESTIONS.md, so this is round 1's view)   // x, z, eye height, how far ahead the crowd stands, how far the camera tips up (degrees), lens
-const BEACHV = TUNE('beachv', [30, 36, 2.2, 22, 90, 0.46, 0]);  // (proud test, round 2, item 1e) level, with the lens shifted upward // x, z, eye height, the bearing east of north, lens, lens shift, how far the camera tips up (degrees)
+// (proud test, round 3, items 2c and 2d) the two outside views of the lift-off (named 'lawn' and 'beach' in the code, from earlier rounds).
+// The crowd's view: at a child's eye height on the open grass south of the base, among five of the crowd, with a level camera (a lens shift upward);
+// Kestrel stands whole left of the clock with the tower on its left, and climbs on its flame with a white column under it.
+// The third view: from the same place, tipped up 24 degrees; Kestrel climbs straight on and out of the top of the picture while the five watch.
+const LAWNV = TUNE('lawnv', [5, 95, 1.1, 3.0, 0, 62, 0.40, 33]);  // (proud test, round 3, item 2c) on the open grass south of the base   // x, z, eye height, how far ahead the crowd stands, how far the camera tips up (degrees), lens
+const BEACHV = TUNE('beachv', [5, 95, 1.1, 50, 60, 0, 24]);  // (proud test, round 3, item 2d) the crowd's place, looking up // x, z, eye height, the bearing east of north, lens, lens shift, how far the camera tips up (degrees)
 const lawnEye = new THREE.Vector3(LAWNV[0], groundAt(LAWNV[0], LAWNV[1]) + LAWNV[2], LAWNV[1]);
 const lawnDir = new THREE.Vector3(PX - LAWNV[0], 0, PZ - LAWNV[1]).normalize(), lawnRight = new THREE.Vector3(-lawnDir.z, 0, lawnDir.x);
-// (round 3, for trying in the address only) lawnv's 7th value is a lens shift upward with a level camera, its 8th turns the camera to the right (degrees),
+// (round 3, now the default; the switches stay for checking) lawnv's 7th value is a lens shift upward with a level camera, its 8th turns the camera to the right (degrees),
 // so that Kestrel stands left of the clock; lawnspots are the people's places across; lawnlook is how high above the pad they look
-const LAWN_SPOTS = TUNE('lawnspots', [-3.4, -2.0, 2.0, 3.3, 4.6]), LAWN_LOOK = TUNE('lawnlook', [45])[0], LAWN_TURN = TUNE('lawnturn', []);   // lawnturn: how far each person's body is turned from facing the pad (radians)
+const LAWN_SPOTS = TUNE('lawnspots', [0.1, 0.9, 1.7, 2.4, 3.0]), LAWN_LOOK = TUNE('lawnlook', [18])[0], LAWN_TURN = TUNE('lawnturn', [1.5, 0.3, 1.6, 0.5, 1.5]);   // lawnturn: how far each person's body is turned from facing the pad (radians)
 const lawnYaw = (LAWNV[7] || 0) * Math.PI / 180, lawnAim = lawnDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -lawnYaw), lawnAimR = new THREE.Vector3(-lawnAim.z, 0, lawnAim.x);
 export const lawnFolk = (() => { const spots = LAWN_SPOTS.map((o, i) => { const x = LAWNV[0] + lawnAim.x * (LAWNV[3] + (i % 2) * 0.7) + lawnAimR.x * o, z = LAWNV[1] + lawnAim.z * (LAWNV[3] + (i % 2) * 0.7) + lawnAimR.z * o;
   return [x, groundAt(x, z), z, Math.atan2(PX - x, PZ - z) + (LAWN_TURN[i] || 0)]; });
   const g = new THREE.Group(); B.g.add(g); const folk = crowd(g, spots); for (const p of folk) p.look([PX, LAWN_LOOK, PZ]); g.visible = false; return { g, folk }; })();
 // (round 3) lawnpose: what each of the five does in the crowd's view: 0 stands, 1 points up at Kestrel, 2 cheers with both arms
-const LAWN_POSE = TUNE('lawnpose', []); let lawnPosed = false;
+const LAWN_POSE = TUNE('lawnpose', [1, 0, 2, 0, 1]); let lawnPosed = false;
 function lawnTick(t, dt) { if (!lawnFolk.g.visible || !LAWN_POSE.length) return; if (!lawnPosed) { lawnPosed = true; lawnFolk.folk.forEach((p, i) => { if (LAWN_POSE[i] === 1) p.pose('point'); if (LAWN_POSE[i] === 2) p.cheer(30); }); } for (const p of lawnFolk.folk) p.tick(t, dt); }
 const beachEye = new THREE.Vector3(BEACHV[0], groundAt(BEACHV[0], BEACHV[1]) + BEACHV[2], BEACHV[1]), beachB = BEACHV[3] * Math.PI / 180;
 export const CAMS = {
@@ -181,9 +180,9 @@ const flame = new THREE.Group(); K.root.add(flame); flame.visible = false;
   // (proud test, round 2, item 1b) a third, outer cone so that the flame reads against the white steam
   const outer = new THREE.Mesh(new THREE.ConeGeometry(3.0, 20, 18, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff9a4a').multiplyScalar(1.4), transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide }));
   outer.rotation.x = Math.PI; outer.position.y = -10; flame.add(outer); flame.userData.parts = [core, blue, outer]; flame.userData.base = [0.95, 0.55, 0.4];
-  // (round 3, for trying in the address only: ?flame3=1) a flame that reads without glow: plain strong colours that the tone mapping does not wash out,
+  // (round 3, now the default; ?flame3=0 gives the old flame) a flame that reads without glow: plain strong colours that the tone mapping does not wash out,
   // drawn over the steam. Values: the outer, middle and inner opacity, and how much longer the whole flame is
-  if (QS.has('flame3')) { const F3 = TUNE('flame3', [1]); const cols = ['#fff3c0', '#ffc21f', '#ff5a14'], ops = [F3[1] || 1, F3[2] || 0.95, F3[3] || 0.9];
+  if (QS.get('flame3') !== '0') { const F3 = TUNE('flame3', [1]); const cols = ['#fff3c0', '#ffc21f', '#ff5a14'], ops = [F3[1] || 1, F3[2] || 0.95, F3[3] || 0.9];
     [core, blue, outer].forEach((m, i) => { m.material = new THREE.MeshBasicMaterial({ color: cols[i], transparent: true, opacity: ops[i], depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }); m.renderOrder = 40 - i; });
     flame.userData.base = ops; } }
 // (proud test, round 2, item 1e) in the beach view the flame is drawn larger, so that it is seen as a bright point at the head of the trail
@@ -195,7 +194,7 @@ export function padSteam(n, k = 1) { const s0 = VIEW.padK; for (let i = 0; i < n
 export function column(n, k = 1) { const y0 = K.root.position.y; for (let i = 0; i < n; i++) B.steam.puff(K.root.position.x, y0 - 14 * FLAME.size - Math.random() * 6, K.root.position.z, 1, 2.2 * k, [-1.6, -2.5, -0.8]); }
 // (round 3, ?plume=top radius,bottom radius,opacity) the white trail Kestrel leaves in the two views from the grass: one plain white column from the pad
 // up to the end of the flame, which grows as Kestrel climbs. It is a shape of its own, not puffs, so it is the same on a fast and on a slow machine
-const PLUME = TUNE('plume', [0, 3.4, 0.9]); const plumeG = new THREE.Group(); B.g.add(plumeG); plumeG.visible = false;
+const PLUME = TUNE('plume', [1.4, 3.4, 0.9]); const plumeG = new THREE.Group(); B.g.add(plumeG); plumeG.visible = false;
 if (PLUME[0]) { for (const [k, o] of [[1, PLUME[2] || 0.9], [1.5, 0.35]]) { const g0 = new THREE.CylinderGeometry(PLUME[0] * k, (PLUME[1] || 3.4) * k, 1, 20, 1, true); g0.translate(0, 0.5, 0);
   const m = new THREE.Mesh(g0, new THREE.MeshBasicMaterial({ color: '#f6f7fb', transparent: true, opacity: o, depthWrite: false, toneMapped: false, fog: false })); m.renderOrder = 30; plumeG.add(m); } }
 export function plume(on) { const y0 = 3, top = K.root.position.y - 15 * FLAME.size, dx = K.root.position.x - PX; if (!on || !PLUME[0] || top < y0 + 1) { plumeG.visible = false; return; }
@@ -216,9 +215,9 @@ export function scorch(on) { if (B.padScorch) B.padScorch.material.opacity = on 
 export const LIFT_ROOM = { lens: TUNE('liftlens', [0.085])[0], padk: TUNE('liftpadk', [0.255])[0] };
 export function liftRoom(on) { VIEW.lens = on ? LIFT_ROOM.lens : 0; padScale(on ? LIFT_ROOM.padk : PAD_K); if (VIEW.lift) rise(VIEW.lift); }
 // (round 3) the flame's warm light on the crowd's faces: a light a few steps in front of them, towards the pad, lit only in the crowd's view
-const LAWN_LIGHT = TUNE('lawnlight', [0, 5, 3]); const lawnLamp = new THREE.PointLight('#ffb878', 0, 22, 1.2); s.scene.add(lawnLamp);
+const LAWN_LIGHT = TUNE('lawnlight', [14, 5, 3]); const lawnLamp = new THREE.PointLight('#ffb878', 0, 22, 1.2); s.scene.add(lawnLamp);
 { const mid = LAWN_SPOTS.reduce((a0, b0) => a0 + b0, 0) / Math.max(1, LAWN_SPOTS.length); const c = lawnEye.clone().addScaledVector(lawnAim, LAWNV[3]).addScaledVector(lawnAimR, mid); lawnLamp.position.copy(c).addScaledVector(new THREE.Vector3(PX - c.x, 0, PZ - c.z).normalize(), LAWN_LIGHT[1] || 5); lawnLamp.position.y += LAWN_LIGHT[2] || 3; }
-export function setView(mode) { lawnLamp.intensity = mode === 'lawn' ? LAWN_LIGHT[0] : 0; VIEW.mode = mode; VIEW.lens = 0; padScale(mode === 'room' ? PAD_K : 1); K.root.rotation.copy(rocketRot0); lawnFolk.g.visible = mode === 'lawn' || (mode === 'beach' && QS.has('beachfolk')); /* (round 3) ?beachfolk keeps the five in the third view */ CAMFIT.w = 0; layer.classList.toggle('outside', mode !== 'room'); crewWrap.classList.toggle('outside', mode !== 'room'); }
+export function setView(mode) { lawnLamp.intensity = (mode === 'lawn' || (mode === 'beach' && QS.get('beachfolk') !== '0')) ? LAWN_LIGHT[0] : 0; VIEW.mode = mode; VIEW.lens = 0; padScale(mode === 'room' ? PAD_K : 1); K.root.rotation.copy(rocketRot0); lawnFolk.g.visible = mode === 'lawn' || (mode === 'beach' && QS.get('beachfolk') !== '0'); /* (round 3) the five stay in the third view; ?beachfolk=0 hides them */ CAMFIT.w = 0; layer.classList.toggle('outside', mode !== 'room'); crewWrap.classList.toggle('outside', mode !== 'room'); }
 
 // ---- the crew screen: Zara and Tomas in their white suits in the capsule, with Compass between them, drawn by a small second picture ---------------------
 export const crewWrap = document.createElement('div'); crewWrap.className = 'tm-crew';

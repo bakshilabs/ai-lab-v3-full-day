@@ -33,9 +33,9 @@ B.setRocket('flown'); B.setTime(6.58); B.setFlags(5, COLOUR); B.setWind(0.25); B
 const [PX, PZ] = ROCKET_AT.pad;
 const RW = (x, y, z) => { G.updateMatrixWorld(true); return G.localToWorld(new THREE.Vector3(x, y, z)); };
 if (B.controlWarmMesh) B.controlWarmMesh.visible = false;
-// (round 3, ?uptrail=lean east,height,lean north,radius) the closing's own white trail: it climbs steeply from the pad, so that the look upward can follow it
+// (round 3, now the default; ?uptrail=lean east,height,lean north,radius to try others, ?uptrail=0 for the old arch) the closing's own white trail: it climbs steeply from the pad, so that the look upward can follow it
 // all the way and it reads as the path Kestrel took up; the base's leaning trail, which from the terrace looks like an arch that comes down, is hidden
-if (QS.has('uptrail')) { const U = TUNE('uptrail', [60, 400, 20, 1.3]); const [le = 60, hi = 400, ln = 20, ra = 1.3] = U; B.setTrail(false);
+if (QS.get('uptrail') !== '0') { const U = TUNE('uptrail', [220, 900, 40, 1.6]); const [le = 220, hi = 900, ln = 40, ra = 1.6] = U; B.setTrail(false);
   const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push(new THREE.Vector3(PX + le * t * t, 6 + hi * t, PZ - ln * t * t)); }
   const curve = new THREE.CatmullRomCurve3(pts), geo = new THREE.TubeGeometry(curve, 120, ra, 12), pa = geo.attributes.position, c0 = new THREE.Vector3();
   for (let i = 0; i < pa.count; i++) { const k = Math.floor(i / 13) / 120, p = curve.getPointAt(Math.min(1, k)); c0.set(pa.getX(i), pa.getY(i), pa.getZ(i)).sub(p).multiplyScalar(1 + k * 4).add(p); pa.setXYZ(i, c0.x, c0.y, c0.z); }
@@ -47,8 +47,8 @@ if (QS.has('uptrail')) { const U = TUNE('uptrail', [60, 400, 20, 1.3]); const [l
 // C0: the eye in the terrace's own frame (x, y, z), then the turn to the right of the terrace's own "forward" in degrees, the tilt upward, and the fov
 const C0 = TUNE('cam', [-0.4, 1.0, -2.0, 40, 19, 64]);
 export const VIEW = { up: 0, mode: 'terrace' };
-// (round 3, for trying in the address only) ?upq holds the look upward at one moment (0 to 1); ?upv is the turn, the tilt and the lift of the eye at its end
-if (QS.has('upq')) VIEW.up = +QS.get('upq'); const UPV = TUNE('upv', [-22, 62, 3.5]);
+// (round 3; the values of upv are now the default, the switches stay for checking) ?upq holds the look upward at one moment (0 to 1); ?upv is the turn, the tilt and the lift of the eye at its end
+if (QS.has('upq')) VIEW.up = +QS.get('upq'); const UPV = TUNE('upv', [-26, 50, 3.5]);
 export const DESIGN = { w: 1280, h: 530 };
 export function dsk() { const W0 = view.clientWidth || 1280, H0 = view.clientHeight || 530; return Math.min(W0 / DESIGN.w, H0 / DESIGN.h); }
 export function DS(x, y) { const W0 = view.clientWidth || 1280, H0 = view.clientHeight || 530, k = dsk(); return [x * k + (W0 - DESIGN.w * k) / 2, y * k + (H0 - DESIGN.h * k)]; }
