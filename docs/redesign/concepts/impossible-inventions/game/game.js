@@ -176,7 +176,7 @@ function buildMarks(Mp, rec, list) {
     close.push({ obj: yard.court.board, eye: [BRIEF_BOARD.x + nx * 4.2, cy + 0.15, BRIEF_BOARD.z + nz * 4.2], at: [BRIEF_BOARD.x, cy, BRIEF_BOARD.z], card: g1.userData.card, brief: rec.brief, paint: rec.mark && rec.mark.paint }); }
   close.push({ obj: yard.wall.group, eye: [(WALL_OF_FLOPS.x1 + WALL_OF_FLOPS.x2) / 2 - 3, 3.4, WALL_OF_FLOPS.z + 9], at: [(WALL_OF_FLOPS.x1 + WALL_OF_FLOPS.x2) / 2, 1.6, WALL_OF_FLOPS.z] });
   // PROUD-PLAN round 2 item 7: the eye comes much nearer the prototype (was [S0.x - 4.6, 2.6, S0.z - S0.d / 2 - 5.6] to [S0.x - 1.2, 0.8, ...])
-  if (g3.userData.inv) { const S0 = SHEDS.child; close.push({ obj: g3, eye: [S0.x - 2.6, 1.7, S0.z - S0.d / 2 - 3.2], at: [S0.x - 1.2, 1.0, S0.z - S0.d / 2 - 1.5] }); }
+  if (g3.userData.inv) { const S0 = SHEDS.child; close.push({ obj: g3, eye: [S0.x - 3.1, 1.9, S0.z - S0.d / 2 - 3.8], at: [S0.x - 1.2, 0.75, S0.z - S0.d / 2 - 1.5] });   // round 2: the plan's start [-2.6, 1.7, -3.2] / at y 1.0 cut the trolley at the band }
   if (g5.userData.inv) close.push({ obj: g5, eye: [TOWER.beam.x - 5, 12, TOWER.face + 12], at: [TOWER.beam.x, 10, TOWER.face] });
   return { groups, tick, close }; }
 

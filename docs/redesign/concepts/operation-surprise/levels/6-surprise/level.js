@@ -5,7 +5,7 @@
 //        card card-closed end
 //   ?record=ready|none as in every level; ?disc=none|75|all from the discovery module; ?next=<words> names the last button in the joined game.
 import { THREE, view, QS, SPEED, says, setTray, btn, wait, tw, ease, glide, faceSVG, AT, NEXT_WORDS, PARTY_HEX, COLOUR, el, esc, s, house, folk, hat, said, dev,
-  CAM, CAM_DOOR, heightPx, scr, pageOf, lampPoint, libraryLamp, alive, ship, still, V3, confetti, snd, SFX, speak, hush, tickers, go, toyOff } from './core.js';
+  CAM, CAM_DOOR, heightPx, scr, pageOf, lampPoint, libraryLamp, alive, ship, still, V3, confetti, snd, SFX, speak, hush, tickers, go, toyOff, warmLamp, WARM } from './core.js';
 import * as PIC from './pics.js';
 import { CARDS, shelf } from '../../house/nook.js';
 import { DEVICES, ROOMS, H } from '../../house/layout.js';
@@ -175,7 +175,7 @@ async function candles(o = {}) {
   const my = ++S.gen; S.part = 'candles'; hush(); said.hide(); setTray([]); says([SAY.over]);
   house.cake.lit(true); folk.dad.pose('stand').expr('o');
   if (!o.instant) { snd('breath'); await wait(1.2); if (my !== S.gen) return; for (let k = 0; k < 3; k++) { SFX.blow(); await wait(1.15); if (my !== S.gen) return; } }
-  house.cake.lit(false); SFX.cheer(); for (const id of PEOPLE_UP) folk[id].pose(id === 'juno' ? 'clip' : 'up').expr(id === 'okoro' || id === 'mum' ? 'smile' : 'laugh');
+  house.cake.lit(false); warmLamp.intensity = WARM; SFX.cheer(); for (const id of PEOPLE_UP) folk[id].pose(id === 'juno' ? 'clip' : 'up').expr(id === 'okoro' || id === 'mum' ? 'smile' : 'laugh');
   folk.dad.pose(F.ending === 'knew' ? 'wave' : 'out').expr(F.ending === 'knew' ? 'blush' : 'laugh');
   if (!o.instant) await wait(0.4); if (my !== S.gen) return;
   speak('dad', SAY.dad[F.ending]);
@@ -322,12 +322,17 @@ async function quiz(o = {}) {
 // ============================================================================================================================================
 // Step 4: what should Nook do with today's clues?
 // ============================================================================================================================================
-// PROUD-PLAN item 1d: the shelf starts to the right of the said slip (or 14 pixels in, when there is none) and ends left of the hat, every frame
-function placeShelf() { const sh = S.shelfEl; if (!sh || !sh.isConnected) return; const vr = view.getBoundingClientRect(), slip = view.querySelector('.os-said'), hs = hat.el.hidden ? null : hat.el.querySelector('svg');
-  const l = slip ? slip.getBoundingClientRect().right - vr.left + 10 : 14, r = hs ? vr.right - hs.getBoundingClientRect().left + 8 : 14; sh.style.left = `${Math.round(l)}px`; sh.style.right = `${Math.round(r)}px`; }
-tickers.push(placeShelf);
-function shelfEl() { const sh = el('div', 'os6-shelfout'); const cards = SHELF.map((id) => ({ id, ...CARDS[id] })).filter((c) => c.text);
-  sh.innerHTML = `<div class="os6-shelfcards">${cards.map((c) => PIC.clueCard({ id: c.id, device: c.title || c.device, text: c.text })).join('')}</div><div class="os6-brass"></div>`; view.append(sh); return sh; }
+// PROUD-PLAN round 2, item 2b: the clue cards lie on the tablecloth in two rows (y 318 to 418 and 424 to 524, x 20 to 1260), each 150 pixels wide.
+// Up to sixteen fit side by side; with more, the step between cards becomes min(155, 1090 / (ceil(n / 2) - 1)) and the card under the pointer comes
+// to the front. The brass rail is not drawn. ?shelfn=<n> shows n cards, for checking only.
+const SHELF_SHOWN = (() => { const n = +QS.get('shelfn'); if (!n) return SHELF; const all = Object.keys(CARDS); return Array.from({ length: n }, (_, i) => (i < SHELF.length ? SHELF[i] : all[i % all.length])); })();
+function placeCards(sh) { const cs = [...sh.querySelectorAll('.os6-clue')], n = cs.length; if (!n) return; const per = Math.ceil(n / 2), step = n <= 16 ? 155 : Math.min(155, 1090 / (per - 1));
+  const vw = view.clientWidth; cs.forEach((c, i) => { const row = i < per ? 0 : 1, col = row ? i - per : i, inRow = row ? n - per : per, w = (inRow - 1) * step + 150, x0 = 20 + Math.max(0, (Math.min(vw, 1280) - 40 - w) / 2);
+    c.style.left = `${Math.round(x0 + col * step)}px`; c.style.top = `${row ? 424 : 318}px`; c.style.zIndex = String(1 + i); }); }
+function shelfEl() { const sh = el('div', 'os6-shelfout os6-ontable'); const cards = SHELF_SHOWN.map((id) => ({ id, ...CARDS[id] })).filter((c) => c.text);
+  sh.innerHTML = `<div class="os6-shelfcards">${cards.map((c) => PIC.clueCard({ id: c.id, device: c.title || c.device, text: c.text })).join('')}</div>`; view.append(sh); placeCards(sh);
+  sh.querySelectorAll('.os6-clue').forEach((c, i) => { c.addEventListener('pointerenter', () => { c.style.zIndex = '60'; }); c.addEventListener('pointerleave', () => { c.style.zIndex = String(1 + i); }); });
+  return sh; }
 async function clues(o = {}) {
   const my = ++S.gen; S.part = 'clues-1'; hush(); said.hide(); setTray([]); says([SAY.thanks]); hat.el.hidden = false; { const t = hat.el.querySelector('.os-tell'); if (t) t.hidden = true; }
   if (S.board) { S.board.close(); S.board = null; S.page2 = null; }
@@ -395,14 +400,31 @@ async function last(o = {}) {
   hat.el.style.transition = 'opacity 1.2s ease'; hat.el.style.opacity = '0'; setTimeout(() => { if (S.part === 'end') hat.el.hidden = true; }, 1300);
   ship.visible = true; const x0 = ship.position.x;
   tickers.push((t, dt) => { if (ship.visible) ship.position.z += dt * 0.7; });
+  lastScene();
   if (!o.instant) await glide(CAM_DOOR, 4); else { s.eye = [...CAM_DOOR.eye]; s.at = [...CAM_DOOR.at]; s.fov = CAM_DOOR.fov; }
-  if (my !== S.gen) return; SFX.horn();
+  if (my !== S.gen) return; SFX.horn(); for (const id of ['teddy', 'juno']) folk[id].look(ship.position);
   if (!o.instant) await wait(3.4); if (my !== S.gen) return;
-  speak('teddy', SAY.teddy, () => [view.clientWidth * 0.3, view.clientHeight * 0.32]); if (!o.instant) await wait(2.2); if (my !== S.gen) return;
-  speak('juno', SAY.juno, () => [view.clientWidth * 0.36, view.clientHeight * 0.32]); if (!o.instant) await wait(2.2); if (my !== S.gen) return;
+  // each bubble sits above its own speaker's head, and the two look at each other as they speak
+  folk.teddy.look(folk.juno.headTop()); folk.juno.look(folk.teddy.headTop());
+  speak('teddy', SAY.teddy); if (!o.instant) await wait(2.2); if (my !== S.gen) return;
+  speak('juno', SAY.juno); if (!o.instant) await wait(2.2); if (my !== S.gen) return;
   hush(); said.show([{ who: 'teddy', text: SAY.teddy }, { who: 'juno', text: SAY.juno }], { keep: true }); jingle();
   const f = mk(NEXT_WORDS || SAY.finish, () => { COUNTS.moveOn++; tell('next'); if (!FRAMED) { const u = new URL(location.href); u.searchParams.delete('at'); location.href = u.href; } }, 'finish');
   setTray([gap(), f]); void x0;
+}
+
+// PROUD-PLAN round 2, item 2c: Teddy and Juno stand at the two sides of the open garden door, turned three-quarters towards the camera; Leo (and anyone
+// else east of 29.4 between south 30 and 33) moves to the table's north side; the balloons and bunting east of 29.6 are hidden for this step; the
+// door's leaf stands fully open against the wall
+function lastScene() {
+  const eye = V3(CAM_DOOR.eye[0] + 27, 21 - CAM_DOOR.eye[2], 0), toward = (f) => Math.atan2(CAM_DOOR.eye[0] - f.root.position.x, CAM_DOOR.eye[2] - f.root.position.z); void eye;
+  const stand = (id, e, sv, turn) => { const f = folk[id]; if (!f) return; f.show().atPlan(e, sv, 0, 0); f.root.scale.setScalar(f.root.scale.x); f.face(toward(f) + turn); f.pose(id === 'juno' ? 'clip' : 'stand').expr('smile'); };
+  stand('teddy', 33.2, 29.8, -0.75); stand('juno', 33.2, 32.5, 0.75);
+  if (S.chair) S.chair.visible = false; try { const c = window.os6.chairOf; if (c) c.visible = false; } catch (e) { /* none */ }
+  const NORTH = [['leo', 31.0, 29.4]]; for (const [id, e, sv] of NORTH) { const f = folk[id]; if (f) { f.atPlan(e, sv, 0, 0); f.face(toward(f)); } }
+  for (const [id, , , o] of [['pia'], ['mum'], ['granny'], ['ravi'], ['mabel'], ['okoro'], ['dad']].map((x) => [x[0]])) { void o; const f = folk[id]; if (!f || !f.root.visible) continue; const e = f.root.position.x + 27, sv = 21 - f.root.position.z; if (e > 29.4 && sv > 30 && sv < 33) { f.atPlan(e, 29.4, 0, 0); f.face(toward(f)); } }
+  const x0 = 29.6 - 27; for (const g of [house.party.children[0], house.party.children[1]]) if (g) for (const m of g.children) if (m.position.x > x0) m.visible = false;
+  if (house.gardenDoor) house.gardenDoor.rotation.y = -Math.PI + 0.06;
 }
 
 // ============================================================================================================================================

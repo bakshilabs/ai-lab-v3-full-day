@@ -23,9 +23,9 @@ const TX = TURNTABLE.x, TZ = TURNTABLE.z;
 export const TURN_CAM = { eye: [TX - 0.6, 3.0, 16.3], at: [TX - 0.4, 0.85, 7.0], fov: 50 };
 // the gate view: beside Rumble's gatehouse, looking south down the yard, with the rows behind and the lorries stopping one at a time in front
 export const GATE_CAM = { eye: [6.2, 2.7, -27.6], at: [-2.2, 1.0, -13.0], fov: 52 };
-// the result at the gate (PROUD-PLAN item 7): from the east side of the apron, looking west, with the lorry at the barrier in the middle, a lorry
-// waiting on Port Road beyond the gate, the people whole by the barrier and the boxes that deserve another look standing clear at the left
-export const RESULT_CAM = { eye: [10, 3.4, -15], at: [-5, 1.2, -17], fov: 56 };
+// the result at the gate (PROUD-PLAN item 7). Views from the east and from inside the apron were tried (pictures/r1/i7): the yard's stacks stand
+// in front of every box there, so the result keeps the gate view and changes what stands in it
+export const RESULT_CAM = { eye: [6.2, 2.7, -27.6], at: [-2.2, 1.0, -13.0], fov: 52 };
 // the rows: where each track goes (port.js draws the rails the same way), and where a box stands in each row in the gate view
 const TRACK_TO = { cold: [PLACES.coldRow.x, PLACES.coldRow.z], safe: [PLACES.safeBay.x, PLACES.safeBay.z], fast: [PLACES.fastLane.x, PLACES.fastLane.z], ship: [PLACES.shipRow.x, PLACES.shipRow.z], long: [PLACES.longStay.x - 6, PLACES.longStay.z + 6] };
 export const TRACK = {}; for (const [r, [x, z]] of Object.entries(TRACK_TO)) { const d = new THREE.Vector2(x - TX, z - TZ), len = Math.min(d.length(), 9); d.normalize(); TRACK[r] = { u: [d.x, d.y], len, ang: Math.atan2(d.x, d.y) }; }
@@ -192,16 +192,15 @@ export function makeWorld({ flag = 'stripes' } = {}) {
   /* PROUD-PLAN item 7: the result is seen from RESULT_CAM. The boxes stand clear at the left, turned so that their doors and numbers face the
      camera, or, for a cold box that went warm, its fridge end with the plug lamp dark and a drip under it; the lorry at the barrier carries a box
      that went on in good order; the people stand whole by the barrier. gateHome() puts everyone back for the test. */
-  const RESULT_SPOT = [[0, -12.2], [-1.2, -6.2], [-4.6, -10.6], [-4.4, -4.0], [-7.6, -8.0], [-7.2, -2.4]];
-  const PEOPLE_HOME = { rumble: [2.2, 0, -23.6], marla: [3.75, 0, -24.3], priya: [1.05, 0, -22.2] }, PEOPLE_RESULT = { rumble: [0.8, 0, -20.2], marla: [2.8, 0, -21.4], priya: [2.2, 0, -18.6] };
+  const PEOPLE_HOME = { rumble: [2.2, 0, -23.6], marla: [3.75, 0, -24.3], priya: [1.05, 0, -22.2] }, PEOPLE_RESULT = { rumble: [2.2, 0, -23.6], marla: [3.0, 0, -22.6], priya: [1.05, 0, -22.2] };
   const PEOPLE_TURN = { rumble: 0.5, marla: -0.6, priya: 0.4 }, PEOPLE = { rumble, marla, priya };
   function placePeople(at, C) { for (const [k, o] of Object.entries(PEOPLE)) { o.position.set(...at[k]); faceTo(o, C.eye[0], C.eye[2], PEOPLE_TURN[k]); } }
   function standForResult(list, good = []) { gateHome(); placePeople(PEOPLE_RESULT, RESULT_CAM); const C = RESULT_CAM;
-    list.forEach((id, i) => { const b = BX[id], [x, z] = RESULT_SPOT[Math.min(i, RESULT_SPOT.length - 1)], c = Math.atan2(C.eye[2] - z, C.eye[0] - x), warm = !!(b.plugLamp && SORT.boxes[id].fridge && spoiledIds.has(id));
+    list.forEach((id, i) => { const b = BX[id], [x, , z] = GATE_SPOT(i, list.length), c = Math.atan2(C.eye[2] - z, C.eye[0] - x), warm = !!(b.plugLamp && SORT.boxes[id].fridge && spoiledIds.has(id));
       b.visible = true; b.rotation.set(0, warm ? 3 * Math.PI / 4 - c : -c + Math.PI / 4, 0); b.position.set(x, 0, z);
       if (b.plugLamp) b.plugLamp(!warm);
       if (warm) { dripOn = [x, 0.9, z]; puddle.visible = true; puddle.position.set(x, 0.06, z); puddle.scale.setScalar(1.6); } });
-    if (good.length) { lorryAt(lor, STOP); onBed(BX[good[0]], lor); } }
+    if (good.length) { lorryAt(lor, STOP); onBed(BX[good[0]], lor); lorryAt(van, [STOP[0], 0, STOP[2] + 7.4]); if (van.doors) van.doors(0); } }
   const spoiledIds = new Set(); const setSpoiled = (ids) => { spoiledIds.clear(); ids.forEach((i) => spoiledIds.add(i)); };
 
   return { gateHome, goodLorry, spoiled, unsafeRow, unsafeSlip, lateLorry, muddle, standForResult, setSpoiled,

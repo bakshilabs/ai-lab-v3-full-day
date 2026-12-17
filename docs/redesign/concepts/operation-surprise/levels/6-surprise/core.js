@@ -34,7 +34,9 @@ export const house = buildHouse(s, { hour: HOURS.party, open: 'none', colour: CO
 const EYE_Y = H.f0 + 1.45;
 export const CAM = { eye: V3(26.55, 33.7, H.f0 + 1.75).toArray(), at: V3(26.2, 29.4, H.f0 + 1.55).toArray(), fov: 44 };
 // the last moment: the camera turns, in 4 seconds, towards the Sun Room's garden door, which stands open on the blue night
-export const CAM_DOOR = { eye: V3(28.6, 32.4, H.f0 + 1.95).toArray(), at: V3(40, 31.2, H.f0 + 2.3).toArray(), fov: 48 };
+// PROUD-PLAN round 2, item 2c: composed afresh, from beside the table, looking out through the open garden door at the ship's light (world `at`)
+// ?doorfov= and ?dooreye=dE,dH,dS are for checking the plan's tuning only
+export const CAM_DOOR = (() => { const d = (QS.get('dooreye') || '0,0,0').split(',').map(Number); return { eye: V3(29.6 + d[0], 31.2 + d[2], H.f0 + 1.45 + d[1]).toArray(), at: [13, 2.6, -9.3], fov: +QS.get('doorfov') || 42 }; })();
 Object.assign(s, { eye: [...CAM.eye], at: [...CAM.at], fov: CAM.fov, still: true, minAspect: 1.7 });
 export const folk = buildFolk(house.root, { colour: COLOUR });
 // PROUD-PLAN item 1e: at the party Juno holds her clipboard lower, below her chin, so that her eyes and mouth can be seen
@@ -46,6 +48,9 @@ export const dev = house.devices;
 if (house.van) house.van.visible = false;
 s.viewH = view.clientHeight;
 house.dress({ bunting: true, balloons: true, plates: true, lanterns: true, cake: 10, candles: true });
+// PROUD-PLAN round 2, item 2a: one warm lamp near the camera for every step from the cheer onwards (off until then). ?lamp= is for checking only.
+export const warmLamp = new THREE.PointLight('#ffb070', 0, 14, 2); warmLamp.castShadow = false; warmLamp.position.copy(V3(26.5, 33.2, H.f0 + 2.4)); s.scene.add(warmLamp);
+export const WARM = +QS.get('lamp') || 2.2;
 for (const th of Object.values(house.threads || {})) th.set(false);
 // the bookcase stands open, so that the library and its Nook lamp can be seen at the back
 try { if (house.slideBookcase) house.slideBookcase(1, 0); } catch (e) { /* the bookcase is a nicety */ }

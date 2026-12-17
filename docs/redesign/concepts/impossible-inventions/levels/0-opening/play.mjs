@@ -78,8 +78,9 @@ async function straight(again) {
   await clickAt('tin:coral', 3600); await shot('coral'); await clickAt('tin:teal', 3600); await shot('teal');
   await clickAt('stamp:paw', 2600); await shot('paw'); await clickAt('stamp:cog', 2600); await shot('cog'); await sizes('mark');
   await bandText('My shed is ready', 2400); await shot('call');
+  const f = await fair();   // read before the last press: outside the game the press leaves the page for the yard map
   await bandText('Go to the yard map', 800);
-  const f = await fair(); console.log('  step', f.step, 'phase', f.phase, 'counts', JSON.stringify(f.counts)); console.log('  record mark', JSON.stringify(f.mark)); return f;
+  console.log('  step', f.step, 'phase', f.phase, 'counts', JSON.stringify(f.counts)); console.log('  record mark', JSON.stringify(f.mark)); return f;
 }
 async function returning() {
   // a first visit has read the arrival's page and seen the ride

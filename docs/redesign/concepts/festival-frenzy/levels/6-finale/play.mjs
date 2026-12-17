@@ -48,7 +48,7 @@ async function open(R, q = '') { const ctx = await b.newContext({ viewport: { wi
   await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on${R.q}${q}`); await p.waitForFunction(() => window.fest && (document.querySelector('#say p') || document.querySelector('.dq-q') || window.fest.step === 'card'), null, { timeout: 120000 }); await sleep(1500); return p; }
 async function shot(p, name) { n++; const file = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file);
   const words = await p.evaluate(() => document.querySelector('#say') ? document.querySelector('#say').innerText.replace(/\s+/g, ' ') : ''); console.log(path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB', '|', words.slice(0, 170)); }
-const until = async (p, fn, arg, ms = 90000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
+const until = async (p, fn, arg, ms = 180000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
 const T = (p) => p.evaluate(() => window.fest.targets());
 async function at(p, pt, what) { if (!pt) throw new Error(`nothing to click for ${what}`); await p.mouse.move(pt.x, pt.y, { steps: 6 }); await sleep(150); await p.mouse.click(pt.x, pt.y); await sleep(400); console.log('   click', what); }
 const stepIs = (p, re) => until(p, (s) => new RegExp(s).test(window.fest.step) && !window.fest.busy, re.source);
@@ -75,7 +75,7 @@ async function playOne(name, R) { console.log(`\n== ${name}`); const p = await o
       await sleep(2600); await shot(p, `${name}-q${i + 1}-answered`);
       const t = await T(p); await at(p, t.nextQ || t.goOn, i + 1 < asked.length ? 'Next question' : 'Go on'); await sleep(1200); } }
   // step 5: the fact card, or Florence's one sentence
-  await until(p, () => /^(card|card-closed|jobs)$/.test(window.fest.step), null, 30000); await sleep(1800);
+  await until(p, () => /^(card|card-closed|jobs)$/.test(window.fest.step), null, 180000); await sleep(1800);
   let t = await T(p); if (t.keep) { await shot(p, `${name}-fact-card`); await at(p, t.keep, 'Keep the card'); await sleep(1500); }
   else if (t.hold) { await shot(p, `${name}-card-face-down`); await at(p, t.hold, 'Next'); await sleep(800); }
   // steps 6 and 7: the jobs, and the question for the class
