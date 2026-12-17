@@ -91,3 +91,8 @@
 .gp-onpic .gp-plate:hover { transform: translateY(-2px); }
 .gp-onpic .gp-plate.held { transform: translateY(3px); box-shadow: 0 2px 0 #1f2a44; background: #f2c21d; }
 .gp-onpic .gp-plate[aria-disabled="true"] { filter: saturate(.25) brightness(.97); cursor: default; }
+/* the plates keep one line of words and a smaller band, so that they stand about 60 pixels tall and leave the porch clear */
+.gp-onpic { gap: 10px; }
+.gp-onpic .gp-plate { min-width: 0; padding: 3px 12px 4px; }
+.gp-onpic .gp-plate svg { height: 30px; width: auto; }
+.gp-onpic .gp-plate span { max-width: none; white-space: nowrap; }
