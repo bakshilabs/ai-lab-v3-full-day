@@ -159,3 +159,183 @@ I wrote none of these. Each line says where the words go and what they must say.
 1. **May three views stay high?** The trial hour in Agent Jobs, the evening in Port Rush and the port map are seen from above, which goes against "the camera is down among the people". My recommendation is yes, because the idea of this game is a team spread over a whole port, provided the spyglass always shows a face close up (items 2, 8 and 10) and every other scene stays at a child's height.
 2. **The hour may run over.** Three trial hours in Agent Jobs, two plans, three tries in the fog and two shifts make a careful first play longer than the 44 minutes planned, and the instruction pages add about four more. My recommendation is to leave the length alone and let the teacher stop at the port map, since any level can be played again.
 3. **Music.** The owner has not chosen music for Smart Port, and Hand-off Debugger has none because of its fog. My recommendation is to keep the four Eco Town pieces as they are used now and to keep the fog silent.
+
+---
+
+# Round 2
+
+Written on 17 December 2026 by a design agent who did not design or build the game, did not write the round 1 plan, and was given nobody else's opinion of the work. I judged round 1 from the contact sheet of the whole play after it (`pictures/pr2-whole-play-sheet.jpg`), from about seventy pictures at full size or at 1000 pixels wide (at least six from every level, from `pr2a` to `pr2e`), from every "after" and probe picture the builder names (`r1/i1`, `r1/i2`, `r1/i3`, `r1/i5b`, `r1/i7`, `r1-map6`), and from the scene files, so that the cameras below are reasoned from what was rendered and from where things really stand. Unless another folder is named, a picture is in `game/pictures/`.
+
+I could not judge, and do not guess at: how the movement and the glides feel, the sounds and music, whether things answer the pointer like toys, the game at 1366 by 768 apart from the map, and the "My discoveries" book open on the map (not pictured). I was told not to render, so **none of the cameras below has been seen**. Each one therefore has a range the builder may tune inside, conditions it must pass, and the instruction to put the old view back and stop if it does not pass. One picture, `pr2c/L4/34-mended.jpg`, is black; the builder says it caught a change of scene, the pictures on both sides are normal, and I take it to be the slow machine.
+
+## Round 2, part 1. Was each round 1 item done?
+
+| Round 1 item | Done? | What the pictures show |
+|---|---|---|
+| 1. Port Rush, let the child see the port (must) | **No** | `pr2e/L5/08-set.jpg` and `14-shift1-kittiwake.jpg` are as before: Marla's back, Finn's back, three window bars and crane A's stays fill the middle, and the board of switches covers the yard. The builder's reasons are right (question 125). |
+| 2. Port Rush, the moments that matter (must) | **A small part** | The medicine's time now stands under the clock, clear of the board and of a question (`pr2e/L5/26-shift2-hospital.jpg`, `r1/i2/q-med.jpg`). The spyglass still shows no face: it shows Tally's back, Lofty's back and Rumble's back (`pr2e/L5/21-shift2-q-e2.jpg`, `24-shift2-q-e5.jpg`, `r1/i2/q-med.jpg`), and Bo's face is about 22 pixels tall (`22-shift2-q-e4.jpg`). The three result pictures still cannot be read: a white block, a small white figure seen from behind, the top of a rust box (`19-shift1-result.jpg`, `29-shift2-result.jpg`). |
+| 3. The closing's last pictures (must) | **Half** | Done and good: the opening picture, with Marla upright, Finn's face clear and the portraits in a row (`pr2d/L6/01-open.jpg`); the three jobs with their words over the water (`14-jobs.jpg`); Finn's bubble outside the photograph (`16-photo.jpg`). Not done: the lamp step, the flash and the end are unchanged (`17-lamp.jpg`, `18-flash.jpg`, `19-end.jpg`). |
+| 4. Nothing says "placeholder", and the debrief fits (must) | **Yes** | The board ends above the band with no card on another (`pr2d/L6/02-debrief.jpg`, `r1/i3/a-debrief_record_poor.jpg`), and the two moved cards are on the page of notes (`05-notes.jpg`). The book open on the map was not pictured; I take the builder's search on trust. |
+| 5. Crane Scheduler, a view worth six hours (must) | **Mostly** | The cranes are large, the ships show between the legs, the people stand apart and the pale earlier strip has gone (`pr2c/L3/09-plan10.jpg`, `16-plan1-result.jpg`, `21-plan2-result.jpg`). Not met: the tide cannot be seen on the wall, the first result has seven rows of white words, and the band still grows at the second result. |
+| 6. The port map (must) | **Mostly** | Sky, sea, tower, cranes, yard and gate are in every light and no board touches another (`r1-map6/sheet.jpg`, `pr2d/003-game-map-after-5.jpg`). The dawn map is still hazy purple, and the plates and the three marks were not built. |
+| 7. Container Sort, the result at the gate (must) | **Partly** | Marla is whole, and the warm box shows a dark lamp and a drip (`r1/i7/d-result.jpg`). The lorry cannot be seen, because it stands exactly behind Rumble, the middle box stands exactly behind the gate post, and black wheels fill the right corner (`pr2b/L2/18-try1-result.jpg`). |
+| 8 to 12 (should) | **No** | Agent Jobs' spyglass still shows the side of a box (`pr2b/L1/12-try2-hour.jpg`) and two teal rings lie on each other (`13-try2-result.jpg`); the band grows at results in four levels; the plate of pad 3 is on Marla (`pr2c/L4/12-pad1.jpg`); the wind's "Safe limit for lifting: 40" is still a boxed label (`pr2e/L5/08-set.jpg`); the water bus is still a flat slab (`pr2a/L0/07-harbour.jpg`). |
+| Part 2, checks owed | **Mostly** | Checks 1 and 3 are proved. Check 2 is proved for question 1 only. Check 4 is proved before a card is opened, not after. |
+
+## Round 2, part 2. The four questions, answered afresh
+
+### The game as a whole
+
+1. **Is it long enough? Yes.** Nothing was removed. Every mini-game still has its second try with the first kept on the screen (`pr2b/L1/18-try3-result.jpg`, `pr2b/L2/25-try2-result.jpg`, `pr2c/L3/21-plan2-result.jpg`, `pr2c/L4/32-try3-result.jpg`, `pr2e/L5/29-shift2-result.jpg`).
+2. **Does it need more activities or scenes? No new activity. Three pictures still have to be made:** what the child looks at for three running hours in Port Rush, and the last two pictures of the whole hour (the lamp and the goodnight).
+3. **Would I be proud of this work? Of most of it now, but not of its final challenge or its ending.** Round 1 made three things I would show anyone: the balcony at night with Marla, Finn and the lit port (`pr2d/L6/01-open.jpg`), the Mission Debrief as a tidy board (`02-debrief.jpg`), and the port map (`pr2d/003-game-map-after-5.jpg`). Port Rush is still played looking at two backs and window bars, its spyglass shows the agents from behind, and the game ends on a view straight down on water and then on a dark lawn.
+4. **Am I impressed by the experience a child will have? Mostly, until the last fifteen minutes.** The idea of the hour is played truly in levels 0 to 4. The final challenge has good decisions (`pr2e/L5/22-shift2-q-e4.jpg`) and nothing to watch, and the goodnight does not feel like one.
+
+### Each level
+
+| Level | 1. Long enough | 2. More scenes | 3. Proud now | What still stands in the way |
+|---|---|---|---|---|
+| 0 Opening | Yes | No | Yes for the quay (`pr2a/L0/08-told1.jpg`, `18-result.jpg`) | The ride is a teal slab on a chequered sea (`07-harbour.jpg`), and the band is empty while the world map arrives (`02-map-arriving.jpg`). Not in this round. |
+| 1 Agent Jobs | Yes | No | Nearly (`pr2b/L1/06-row.jpg`, `18-try3-result.jpg`) | The spyglass shows no face and two rings lie on each other; item 6. Atlas has its back to the child at the end (`20-end.jpg`). |
+| 2 Container Sort | Yes | No | Yes for the turntable (`pr2b/L2/10-asked16.jpg`), partly for the gate | Black wheels fill the corner of the gate; item 7. The lorry and the middle box stay hidden (decision 129). |
+| 3 Crane Scheduler | Yes | No | Yes (`pr2c/L3/09-plan10.jpg`, `12-h10-lifting.jpg`) | The band grows at the second result (`21-plan2-result.jpg`). Not in this round. |
+| 4 Hand-off Debugger | Yes | No | Yes (`pr2c/L4/01-told1.jpg`, `26-message.jpg`, `40-end.jpg`) | The plate of pad 3 lies on Marla (`12-pad1.jpg`), and the result is seen from above with many lines (`29-try2-result.jpg`). Not in this round. |
+| 5 Port Rush | Yes | No new activity; the view must be made | **No** | Items 1, 2, 4 and 5. |
+| 6 Closing | Yes | No | Yes up to the photograph, **no** for the lamp and the end | Item 3. |
+| Port map | Yes | No | Yes | The Port Board and box 07 still cannot be clicked, and the marks are not built. Not in this round. |
+
+## Round 2, part 3. Decisions on the builder's questions 125 to 129
+
+**125, Port Rush's camera.** The round 1 camera could never have worked, and the reason is in the port's own layout: the tower stands at (2, 7), the crane rail runs along z = 15 straight through it, and crane A stands at W1, x = -30, only six units in front of the east window. Puffin lies at the tower's foot, more than 50 degrees below the eye. So no camera in the glass room can show crane A's ship, and crane A's own frame will always stand in the middle. My decision has three parts, and item 1 carries them out.
+
+- *Two views, not one.* The room view as it is now (`CAM`, with Marla and Finn) stays for the telling pages, for setting the switches, between the hours, at the result and at the end, where it is a good picture when they turn round (`pr2e/L5/32-end.jpg`). While an hour runs, the camera stands at the glass itself, and Marla and Finn are behind it and out of the picture. The builder's probe `r1/i1/cam-A-plan.jpg` is that view from 0.5 units further back: it already shows the yard, the row of cranes, the lighthouse and the sea, and its one bar at the left is the middle mullion, which the half unit forward removes.
+- *Crane A's frame and stays are not drawn while crane A stands at W1,* in this level only. They are the upright post and the two dark diagonals in the middle of `cam-A-plan.jpg`. Raising the boom was the wrong cure, because crane A lifts for two hours.
+- *The board of switches folds while an hour runs.* The switches cannot be set then, yet they stay yellow and cover the yard and the gate, which breaks the rule that yellow is only for things that can be pressed. Folded, the board is one low row of the six pictures, each with its setting in plain words.
+
+I accept that Puffin cannot be seen from the window: she is seen in the spyglass. Moving the whole evening one berth to the east would cure it properly, and it is too large for this round (part 6).
+
+**126, the closing's lamp step.** The builder is right that no place on the balcony can hold Beacon's lamp and a horizon together. The lamp step leaves the balcony: it is seen from the water of the harbour, looking north at the whole lit front of the port, with Beacon's mast and the tower at the left, the cranes in the middle, Kittiwake at her berth and the lighthouse at the right. When the lamp has flashed, Kittiwake sails out towards the child and passes on the left. Round 1's condition about a sea horizon no longer applies; the quay's edge is the level line of the picture. Item 3.
+
+**127, the end picture.** Finn is not in it, and nothing on the balcony is moved. The end is seen from the water off the river mouth, looking up the river: the water in front, the hospital with its lit windows and the turning blue lamp on the west bank, the second lamp far inland, and Beacon's mast at the right. Item 3.
+
+**128, the pennants.** They stay small as built. They are not in the balcony picture and need not be; from the water they are seen by the mast. Nothing to do.
+
+**129, the gate in Container Sort.** I checked the builder's camera against `r1/i7/d-result.jpg` by working out where each thing falls, and the figures agree with the picture to a few pixels: the east post at x = 998, Rumble at 785, Marla at 665, the three boxes at 837, 998 and 1161. The lorry at `STOP` falls at 785, exactly behind Rumble. I tried four arrangements on paper (boxes in the lorry park, boxes either side of the post, the people moved left, the camera moved through the arch). Each one puts a box inside the gatehouse, on the Fast Lane's own boxes, or too near the camera. A clean arrangement needs a different camera found by rendering, and that is not work for a last round. **Decision: the people, the boxes and the camera stay as built.** The numbered discs and rings already let a child find and open each box, and the cards say what went wrong. One certain repair is made: the line of lorries on Port Road starts further north, so that the black wheels leave the right corner. Item 7.
+
+## Round 2, part 4. The work, most important first
+
+Rules for the builder, as in round 1: build exactly what an item says; change only the numbers an item lets you tune, and only until its conditions are met; write no sentence a child reads; leave the shared folders alone; when a step or a camera changes, change the level's `play.mjs` and `game/play.mjs` in the same piece of work; take proof pictures as single page loads with `?at=`, one browser at a time, into the new folder `pictures/r2/`, and delete nothing. **Where an item says "put back and stop", restore the old values, write in `NOTES.md` which condition failed and name the probe pictures, and go on to the next item.** Allow at most four probe pictures for any one camera.
+
+### 1. Port Rush: the working view (must) — `levels/5-port-rush/scene.js`, `level.js`, `level.css`
+
+**a. The camera at the glass.** In `scene.js` add `export const WORK = { eye: [-36.1, 25.2, 15.4], at: [22, -2, 8], fov: 58 };`. Every part of the room, the balcony and the tower has x of -36.2 or less, so nothing of them can be in front of this eye. In `level.js` import `glide` from the stage. In `runHour`, glide to `WORK` in 1.2 seconds; in `endHour` when another hour follows, and in `finishShift`, glide back to `CAM` in 1.0 second. When the page was opened with `?at=`, set `Wd.s.eye`, `Wd.s.at` and `Wd.s.fov` at once with no glide, so that single pictures are right. Add `?work=ex,ey,ez,ax,ay,az,fov`, for checking only, in the same form as `?cam=`.
+
+**b. Crane A's frame.** In `scene.js`, after `buildPort`, collect from `port.cranes.A.group.children` the one child that is not a mesh, stands at y = 19 and has two children (the frame), and the four meshes whose geometry has `radiusTop` 0.06 (the stays). In `cranes(m, p)` set them all visible only when `craneX('A', m, p)` is more than `CRANE_PLACES.W1.x + 3`. Nothing else of any crane changes.
+
+**c. The folded board.** In `runHour` add the class `run` to `.pr-board`; remove it in `endHour`, `finishShift` and `toBoard`. Each `.pr-sw` cell gains `<p class="pr-state">`, whose words `drawSwitch` sets to `ENDS[ST.sw[k]]` (the words already on the switch). In `level.css`:
+
+```
+.pr-state { display: none; margin: 4px 0 0; font: 700 14px/1.15 var(--ui-body, Inter, sans-serif); color: #fff; text-align: center; text-shadow: 0 1px 0 rgba(40,20,4,.8); }
+.pr-board.run { grid-template-columns: repeat(6, 72px); gap: 4px 6px; padding: 6px 8px 8px; }
+.pr-board.run .pr-swtop { display: block; min-height: 0; }
+.pr-board.run .pr-swtext, .pr-board.run .pr-rocker, .pr-board.run .pr-mug { display: none; }
+.pr-board.run .pr-pic { display: block; margin: 0 auto; pointer-events: none; cursor: default; border-color: transparent; box-shadow: none; }
+.pr-board.run .pr-state { display: block; }
+```
+
+While folded, a picture has no yellow edge, no stripe of light and no lift, and cannot be pressed. `layout()` already places the board from its own height.
+
+**Tune only:** `WORK.at` y from -5 to 2, `WORK.at` z from 4 to 10, `WORK.fov` from 54 to 60, `WORK.eye` y from 24.6 to 25.4.
+
+**Done when,** in `?at=hour1`, `?at=medicine` and `?at=wind`:
+- nothing of the room, the tower, Marla or Finn is in the picture;
+- the sky fills the top 30 to 90 pixels all the way across;
+- crane B's cab with its letter, crane C, the lighthouse and at least three rows of the yard can each be found at a glance, and in `?at=medicine` Kittiwake lies whole at the Middle berth above the rack;
+- the gatehouse is in the picture and the folded board does not cover it;
+- no part of crane A stands higher in the picture than its boom;
+- the folded board is at most 96 pixels high and has no yellow in it;
+- `?at=set`, `?at=between`, `?at=result` and `?at=end` look as they do now, with the board unfolded;
+- the level's `play.mjs` plays both shifts. Its report of Marla's and Finn's heights is read in the room view only.
+
+**If it fails,** put all of item 1 back and stop.
+
+### 2. Port Rush: the spyglass shows faces (must) — `levels/5-port-rush/scene.js`, `level.js`
+
+The spyglass's cameras stand behind the agents. In `scene.js`, beside `near`, add a view from the front:
+
+```
+const front = (o, dy, dist, up, fov) => { const t = wp(o, dy), q = new THREE.Quaternion(); o.getWorldQuaternion(q); const f = new THREE.Vector3(0, 0, 1).applyQuaternion(q).setY(0).normalize(); return { eye: [t.x + f.x * dist, t.y + up, t.z + f.z * dist], at: [t.x, t.y, t.z], fov }; };
+const FACES = { e1: () => front(rumble, 1.3, 4, 0.3, 22), e8: () => front(rumble, 1.3, 4, 0.3, 22), e2: () => front(tally, 0.8, 4, 0.3, 22), e3: () => front(tally, 0.8, 4, 0.3, 22), e6: () => front(tally, 0.8, 4, 0.3, 22), e5: () => front(lofty, 1.6, 4, 0.3, 22), lofty: () => front(lofty, 1.6, 4, 0.3, 22), e4: () => front(bo, 1.55, 3.2, 0.1, 16) };
+```
+
+Return `FACES` from `makeWorld`. In `level.js`, `setSpy` shows `Wd.FACES[key]()` when there is one and `Wd.VIEWS[key]()` otherwise (`e7`, `steps` and `hospital` keep their views). `snapshot()` keeps using `VIEWS`, so the hand-off cards do not change. Add `?at=spy&k=<key>`, for checking only: all switches to "Agents decide", `fastTo` the minute in `SNAP_AT` for that key, and hold the spyglass on it.
+
+**Tune only,** for each key by itself: `dist` from 3 to 5.5, `fov` from 16 to 26, `dy` by up to 0.3 either way.
+
+**Done when,** in `?at=spy&k=e1`, `e2`, `e4` and `e5`: the agent's face with both eyes is whole inside the glass and at least 90 pixels tall (Bo's head at least 60), and nothing stands between the camera and the face. **If a key fails,** that key alone goes back to its old view; say which.
+
+### 3. The closing: goodnight from the water (must) — `levels/6-closing/scene.js`, `level.js`
+
+In `scene.js` change two of the three views and nothing else:
+
+```
+lamp: { eye: [-14, 3, 60], at: [-14, 6, 18], fov: 46 },
+end:  { eye: [-44, 3, 58], at: [-67.9, 3, -7.8], fov: 30 },
+```
+
+Where things should fall, worked out from the scene file (the picture is 1280 by 530). In the lamp view: the quay's edge is a level line near y = 355 with water below it; Beacon's lamp is near x = 235, y = 245, just left of the tower's shaft; the tower's top is near y = 40; cranes A and B stand near x = 585 and x = 750 with their booms coming over the camera and out of the top of the picture; Kittiwake lies between about x = 720 and x = 1050; the lighthouse is near x = 1060. When she leaves she comes towards the camera and passes about 12 units to its left. In the end view: the far bank is near y = 310 with water below it; the hospital is in the middle, about 90 pixels tall; the near blue lamp is just right of it near x = 740; the far lamp is near x = 135, y = 80; Beacon's mast is near the right edge.
+
+In `level.js` add `?lampcam=` and `?endcam=`, for checking only, in the same form as `?cam=`. The glides, the ring, the flashes, Kittiwake's path, the words and the order of the steps do not change. The ring stays on `lampWorld()`.
+
+**Tune only.** Lamp: eye x from -20 to -8, eye y from 2.5 to 5, eye z from 52 to 66, `at` y from 4 to 9, fov from 40 to 50. End: eye x from -50 to -40, eye z from 52 to 64, `at` x from -72 to -60, `at` y from 2 to 6, fov from 26 to 36.
+
+**Done when,** in `?at=lamp`: Beacon's lamp in its yellow ring, the glass room of the tower, two cranes, Kittiwake whole at her berth and the lighthouse are all in one picture; the quay's edge is level and between y = 320 and y = 400; nothing but water (and Kittiwake once she sails) is nearer than the quay; the ring is at least 70 pixels across, is the only yellow, and is at least 30 pixels from every edge. In a picture taken about four seconds after the lamp is clicked, Kittiwake is seen under way with her lamps lit. In `?at=end`: the hospital stands between x = 450 and x = 830 with lit windows and is at least 80 pixels tall; the near blue lamp and the far lamp are both in the picture and lit; Beacon's mast is in the right quarter; water fills between a quarter and a half of the picture; flat grass fills less than a fifth; no rail, post or wall of the tower crosses the picture. Neither picture is black. If one is dark and I cannot tell you whether that is the machine, say so and keep it. The closing's `play.mjs` and `game/play.mjs` still find and click the lamp's ring.
+
+**If the lamp view fails,** put `lamp` back and stop; the end view is judged by itself in the same way.
+
+### 4. Port Rush: three result pictures that can be read (should) — `levels/5-port-rush/scene.js`, `level.js`
+
+The strip's three pictures come from views that stand behind an agent or inside a stack. Add to `VIEWS` in `scene.js`:
+
+```
+dinners: () => ({ eye: [-26.6, 2.4, 13.4], at: [-32.4, 1.4, 10.6], fov: 38 }),
+ashore:  () => ({ eye: [-42.7, 1.9, 7.9], at: [-47.0, 1.4, 3.6], fov: 40 }),
+gust:    () => ({ eye: [-10.5, 2.6, 10.5], at: [-2.6, 1.6, 9.4], fov: 40 }),
+```
+
+In `level.js`: `snapshot(key, exact)` uses the view's own fov when `exact` is true, and `fov * 1.25` as now otherwise. Take `ST.stripShots.dinners = snapshot('dinners', true)` when `ST.min` reaches 34. Take `ST.stripShots.steps = snapshot('ashore', true)` when `ST.min` reaches `T - 9.5` (it is now `'steps'` at `T - 3`); at that minute the crate is on Asha's trolley and the boat is at the steps. Take `ST.stripShots.gust = snapshot('gust', true)` when `ST.min` reaches 146. In `finishShift` the strip is `[ST.stripShots.dinners, the steps picture when T is 120 or less and otherwise ST.shots.e5, ST.stripShots.gust]`. `fastTo` must pass through minutes 34, `T - 9.5` and 146, as it already does for the other moments. The cards behind the canisters keep `ST.shots`.
+
+**Tune only,** each view by itself: the eye by up to 1.5 units in x and z, fov from 34 to 46.
+
+**Done when,** in `?at=result` and `?at=compare`: the first picture shows box 41's side with its slip and the plug post, the lamp plainly green or plainly dark; the second shows Asha's face at least 60 pixels tall with the crate beside her, the boat behind her and water; the third shows pad 2, with the crooked box and Jonah when Lofty kept lifting, and nothing nearer than the pad covers more than a quarter of it. **If a view fails,** that picture alone goes back to what it was.
+
+### 5. Port Rush: the wind and the boxes moved (should) — `levels/5-port-rush/level.js`, `level.css`, `words.js`
+
+The writer's words are in `../WORDS-WRITTEN.md`, "Proud test, round 1", items 4 and 5; use them exactly. The gauge becomes the three cups and one phrase with the class `pr-white` at 16 pixels, with the figure filled in as the wind changes; the dark box of `.pr-wind` and the pale box of `.pr-safe` go. The result's third line uses item 5's three forms. **Done when** `?at=set` shows one plain white phrase with no box beside the clock, and `?at=result` shows the new line, with no colon in either.
+
+### 6. Agent Jobs: a face in the spyglass, and rings apart (should) — `levels/1-agent-jobs/level.js`
+
+- When the spyglass holds on the telling place (`spyFrom(tell)`), it looks at the agent who holds that place's job in this team, from the front, by the same rule as item 2: the eye 4.5 units in front of the agent's face and 0.3 above it, aimed at the face, fov 22. When nobody holds the job, it keeps the view it has now. The two fixed views (`marla05`, `atlas05`) do not change.
+- When a result has two teal rings, each has a radius of 40, not 62.
+
+**Tune only:** the distance from 3 to 6 and fov from 16 to 26. **Done when** a face at least 90 pixels tall is in the glass in the hour of the first and second teams, and no ring lies on another in the second result. **If it fails,** put back and stop.
+
+### 7. Container Sort: the wheels leave the corner (should) — `levels/2-container-sort/scene.js`
+
+After `buildPort`, move every lorry of `port.lorryLine` 10 units north (`position.z -= 10`). Nothing else at the gate changes (decision 129). **Done when** the right corner of `?at=` the gate test and the first result shows the gate post and no wheels.
+
+### Left out of this round on purpose
+
+So that one builder can finish in about three hours: the band's height at results (round 1 item 9), Hand-off Debugger's small repairs (item 10), the opening's ride (item 12), the port map's plates and marks, the dawn map's colour, and the tide on Crane Scheduler's wall. None of them stops a child, and I would sooner have items 1 to 3 done well.
+
+## Round 2, part 5. Words needed from the writer
+
+None are new. Item 1 uses the words already on the switches, and item 5 uses words the writer has already written. The lamp and goodnight sentences still fit the new pictures: Kittiwake is leaving on the tide, and something is stirring across the river.
+
+## Round 2, part 6. For the owner
+
+1. **In Port Rush, Marla and Finn are out of the picture while an hour runs.** They are there before, between the hours and after. I decided this because the other choice is two backs across the port for three hours. It leans against "the child is inside a small human story" for about a minute at a time.
+2. **The last two pictures of the game are seen from the water, not from the balcony,** and Finn is not in the last one. The direction puts the closing on the balcony; the balcony cannot show Beacon's lamp, which stands at the tower's foot.
+3. **Puffin cannot be seen from the tower in Port Rush.** The West berth lies under the tower's window. Moving that evening one berth east (Puffin to the Middle berth, Kittiwake to the East berth) would let the child watch the cranes work, and it changes a sign, some sentences and most of the level's movement. It is a piece of work for the director and not for a last round.
+4. **The band still grows at results** in Agent Jobs, Crane Scheduler, Hand-off Debugger and Port Rush, against the direction's fixed height. I left it out of this round because the cure touches every level's steps.
+5. Round 1's three questions (the three high views, the length of the hour, the music) are still the owner's.
