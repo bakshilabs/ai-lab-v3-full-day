@@ -1,4 +1,4 @@
-// Surprise Countdown's core: the whole house at 17:30, at blue dusk, opened like a doll's house, seen from the front garden (the camera never moves);
+// Surprise Countdown's core: the whole house at 17:30, at blue dusk, opened like a doll's house, seen from the front garden (the camera stays there for the half hour; only the ending cuts into the Sun Room, in level.js);
 // the people with large heads and how they walk; the close-up window; the hall clock over the front door; the layer of things drawn over the
 // picture (rings, chips, the lever, Juno's list, the timetable); bubbles, sounds and small helpers. level.js runs the steps.
 import '../../../level-kit/shell.js';

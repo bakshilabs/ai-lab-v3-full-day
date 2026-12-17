@@ -285,7 +285,9 @@ async function countdown(p) {
     await sleep(150); }
   console.log('  answered', JSON.stringify([...did]));
   await until(p, () => window.surprise.step === 'ending' || window.surprise.step === 'ended', null, 60000); await sec(p, 4.5); await shot('5-ending');
-  await until(p, () => window.surprise.step === 'ended' && !!document.querySelector('#tray [data-sc="next"]'), null, 240000);
+  await until(p, () => window.surprise.step === 'ended' && !!document.querySelector('#tray [data-sc="next"]'), null, 240000); await shot('5-ending-next');
+  // round 3: the ending is seen inside the Sun Room
+  if (!await p.evaluate(() => document.body.classList.contains('sc-sun'))) problem('Surprise Countdown: the ending is not in the Sun Room');
   await press(p, `#tray ${sc('next')}`); await until(p, () => window.surprise.step === 'result' && !!document.querySelector('#tray [data-sc="go-on"]'), null, 120000); await sec(p, 0.6); await shot('5-result');
   const a = await p.evaluate(() => window.surprise.agree && window.surprise.agree()); console.log('  the counts agree:', JSON.stringify(a)); if (a && !a.ok) problem('Surprise Countdown: the counts do not agree');
   await press(p, sc('go-on')); await sec(p, 1.0); await until(p, () => !!document.querySelector(`#tray button`), null, 60000); await sec(p, 1.5); await shot('5-end');

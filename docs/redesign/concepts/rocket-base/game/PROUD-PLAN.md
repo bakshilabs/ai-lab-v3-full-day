@@ -365,3 +365,80 @@ No other new sentence is needed. No item above changes a word that a child reads
 3. **The base map is to be seen from the south, not the south-west.** The direction names the south-west corner; from there the signboards hide one another. If the new view does not pass its checks, the map stays as it is now.
 4. **Three questions from round 1 are still the owner's and are unchanged:** the hour's length of about 64 minutes, the music for Rocket Base, and the world map's sign "12Rocket BaseNext", which belongs to the shared world module.
 5. **Not yet played after round 1:** going back into levels, careless play, the questions and the closings again, and the game at 1366 by 768. The whole play straight through passed, in three parts.
+
+---
+
+## Round 3 (17 December 2026): the lift-off and the pictures that follow it
+
+The owner allowed a third round on this one part. This time every value below was tried in pictures first, on the cloud machine, which has no graphics card and draws no glow. Every path starts at `docs/redesign/concepts/rocket-base/`. The builder makes no design decisions: where a value is given, use it; where "done when" cannot be met with the value given, stop and write what happened in `NOTES.md`.
+
+### Round 3, part 1. What a child will now see
+
+The lift-off is still three views of four seconds each, with the same three sentences from Florence and the same "Lift-off" clock.
+
+1. **From the room.** Kestrel lifts clear of the pad in the window with a long orange and yellow flame under it that can be seen above the consoles (`levels/5-t-minus-60/pictures/look-20261217-083137/r3-room-c.jpg`).
+2. **From where the crowd stands.** The camera is at a child's eye height on the open grass south of the base, among five of the crowd, with a level camera so that nothing leans. Kestrel stands whole to the left of the clock, with the launch tower on its left and the sea and the dawn behind. It climbs off the pad on an orange and yellow flame and leaves a white column behind it. A child in a cap points at it, and two grown-ups' faces are seen from the side as they look up (`levels/5-t-minus-60/pictures/look-20261217-084905/r3-lawn-j.jpg`, late in the view; the same view earlier at 1366 by 768, before the white column was added: `look-20261217-083029/r3-lawn-1366.jpg`).
+3. **Looking up from the same place.** The camera stays where it is and looks up. Kestrel climbs on up the sky and out of the top of the picture, with its flame and the white column reaching down to the pad, while the same five people watch (`levels/5-t-minus-60/pictures/look-20261217-084805/r3-sky-f.jpg`). This replaces the view from the beach, in which Kestrel flew sideways and downwards across the picture and looked as if it were coming down.
+4. **In the closing**, when the camera looks up from the faces, a white trail climbs steeply from the pad beside the tower and can be followed all the way up, so the sky is never empty (`levels/6-closing/pictures/look-20261217-085529/r3-upd-0.5.jpg` half-way, `look-20261217-085552/r3-upd-1.jpg` at the end).
+5. **On the last map** the closing's plate no longer lies over the lawn clock's words (`game/pictures/r3-plate-1/02-map=6_plates=closing_6_46.jpg`).
+
+### Round 3, part 2. The exact arrangement
+
+The reviewer added switches that work only when given in the address, so that a child sees no change until the builder makes them the rule. The builder's work is to make each value below the default (so that it holds with no switch in the address), and to leave the switches in for checking.
+
+**2a. The flame (`levels/5-t-minus-60/scene.js`, the block marked "round 3 ... ?flame3=1").** Make the `flame3` flame the only flame: three cones with plain colours `#fff3c0` (inner), `#ffc21f` (middle) and `#ff5a14` (outer), opacity 1, 0.95 and 0.9, `toneMapped: false`, `fog: false`, no depth write, `renderOrder` 40, 39 and 38, so that it is drawn over the steam. The sizes and places of the three cones stay as they are.
+
+**2b. The room view (`levels/5-t-minus-60/level.js`, `liftOff`).** `ROOM_RISE` becomes 60 (switch `roomrise`) and `ROOM_FLAME` becomes 1.7 (switch `roomflame`). The steam stays `2, 0.8` and `liftpadk` stays 0.255.
+
+**2c. The crowd's view (`scene.js` `LAWNV` and the lines after it; `level.js` second view).**
+- `LAWNV` becomes `[5, 95, 1.1, 3.0, 0, 62, 0.40, 33]`: x, z, eye height, how far ahead the people stand, tip (none), lens, lens shift upward, and how far the camera is turned to the right of the pad (degrees).
+- The five people's places across (`lawnspots`) become `[0.1, 0.9, 1.7, 2.4, 3.0]`; how far each body is turned from facing the pad (`lawnturn`) is `[1.5, 0.3, 1.6, 0.5, 1.5]` radians; what each does (`lawnpose`) is `[1, 0, 2, 0, 1]` (1 points, 2 cheers, 0 stands); they look at a point 18 units above the pad (`lawnlook`).
+- A warm light on their faces (`lawnlight`) of strength 14, 5 units in front of them towards the pad and 3 units up, lit only in the two views from the grass (the builder must also light it in the third view, see 2d).
+- Kestrel climbs from 4 to 34 units in this view (`lawnrise=4,34`), its flame is 1.3 times as large (`lawnflame`), the pad's steam is `3, 1.4` (`lawnsteam`), and the base's leaning trail is not drawn in this view (`lawntrail=0`).
+- The white column (`plume=1.4,3.4,0.9`: radius at the top, radius at the foot, opacity) is on. It is one plain shape and not puffs, so it is the same on a fast and a slow machine. The switch `lawncol` (puffs) stays off.
+
+**2d. The third view (`scene.js` `BEACHV`; `level.js` third view).**
+- `BEACHV` becomes `[5, 95, 1.1, 50, 60, 0, 24]`: the same place as the crowd's view, bearing 50 degrees east of north, lens 60, no lens shift, tipped up 24 degrees.
+- The five people stay in the picture (switch `beachfolk`), and the warm light stays lit.
+- Kestrel does not follow the base's leaning trail in this view. It climbs straight on from 34 to 78 units and leans 3 units to the east by the end (`beachclimb=34,78,3,0,0`), its flame stays 1.3 times as large (`beachflame=1.3`), the white column follows it, the base's trail is not drawn, and the pad's steam is `1, 1.2`.
+- When the view ends, Kestrel's place across and its lean are put back (the lines are already there for the switch; keep them) and the column is hidden.
+- The lines for the old flight along the trail may stay for the switch `beacht`, but are no longer the default. The switch `trailfix` (which stops the trail running ahead of Kestrel's nose) is only needed with that old flight.
+
+**2e. The closing's look upward (`levels/6-closing/scene.js`).**
+- The closing's own trail (switch `uptrail`) becomes the rule with the values `220, 900, 40, 1.6` (how far it leans east at its top, its height, how far it leans north, its radius at the foot), and the base's leaning trail is hidden in the closing.
+- The look upward (`UPV`) becomes `[-26, 50, 3.5]`: the turn, the tilt and the lift of the eye at its end.
+- In `levels/6-closing/play.mjs` the picture named "rising" is taken 1.5 seconds after the picture named "mars", not 2.4 seconds, so that it shows the look upward and not the fade to the world.
+
+**2f. The last map (`game/game.js`).** In `PLATE_OFF`, `closing` becomes `[6, -46]`.
+
+**Switches added, all address-only.** T-Minus 60: `flame3`, `roomrise`, `roomflame`, `lawnv` (two more values), `lawnspots`, `lawnturn`, `lawnpose`, `lawnlook`, `lawnlight`, `lawnrise`, `lawnsteam`, `lawnflame`, `lawncol`, `lawntrail`, `plume`, `beachfolk`, `beachclimb`, `beacht`, `beachflame`, `trailfix`, `freezeq` (which moment of a view `?at=liftoff-...` stops at, 0 to 1). The closing: `upq` (holds the look upward at one moment), `upv`, `uptrail`. The whole set for T-Minus 60, as used for the proof pictures:
+`flame3=1&plume=1.4,3.4,0.9&roomflame=1.7&roomrise=60&lawnv=5,95,1.1,3.0,0,62,0.40,33&lawnspots=0.1,0.9,1.7,2.4,3.0&lawnturn=1.5,0.3,1.6,0.5,1.5&lawnpose=1,0,2,0,1&lawnlook=18&lawnrise=4,34&lawnflame=1.3&lawnsteam=3,1.4&lawnlight=14,5,3&lawntrail=0&beachv=5,95,1.1,50,60,0,24&beachfolk=1&beachclimb=34,78,3,0,0&beachflame=1.3`
+
+### Round 3, part 3. How the builder knows each piece is done
+
+Take each picture with the level's own `look.mjs` and no switch but the ones named, after the values are the default. On the cloud machine allow 14 to 24 seconds of waiting.
+- `?at=liftoff-room&speed=4`: an orange and yellow flame at least 50 pixels long is seen under Kestrel above the consoles; Kestrel's tip is below the clock.
+- `?at=liftoff-lawn&speed=4` and the same with `&freezeq=0.9`: Kestrel is whole from tip to the end of its flame in both, left of the clock and not behind it; the tower is on its left; the flame is orange and yellow; in the second picture a white column joins the flame to the pad; at least four people are in the lower right, none in front of Kestrel, and at least two faces are seen from the side; the sea and the pink dawn show.
+- `?at=liftoff-beach&speed=4&freezeq=0.3` and `&freezeq=0.85`: Kestrel is higher in the second picture than the first and is leaving the top of the picture, left of the clock; the flame and the white column are seen in both; the five people are in the picture.
+- The crowd's view once at 1366 by 768.
+- The closing, `?at=red-light&record=sample&upq=0.5` and `&upq=1`: a white trail runs up the picture beside the tower in the first and ends as a fine point in the sky in the second; neither is an empty sky.
+- The map, `game/shot.mjs '--q=map=6'`: the words "Lift-off" and the time on the lawn clock are clear of every plate, and no two plates touch.
+
+### Round 3, part 4. What the builder must check besides
+
+- T-Minus 60's own `play.mjs` still runs to the end with no page error, and pictures 40, 41 and 42 show the three views. The longest wait stays 12 seconds.
+- "Run launch morning again" after a lift-off: Kestrel stands upright on the pad again in the window, with no white column and no flame.
+- The closing's own `play.mjs` runs to the end; the pictures of the people on the terrace now show the white trail beside the tower and not the arch.
+- `base/` was not changed in this round and must not be.
+- The whole joined game is played once at the end (`game/play.mjs`), and the contact sheet is looked at for pictures L5/40 to 42, L6/15 to 17 and the last map.
+
+### Round 3, part 5. Words needed from the writer
+
+None. Florence's three sentences during the lift-off and her sentence about the white trail in the closing fit the new pictures as they are.
+
+### Round 3, part 6. New for the owner
+
+- The third view of the lift-off is no longer from the beach with the tracking dish, as the level's brief has it. It is from the crowd's place, looking up. The reviewer judged that the beach view made Kestrel look as if it were falling.
+- The crowd stands on the open grass just south of the base's plot, about 100 units from the pad, and not on the launch lawn. From the lawn Kestrel is too near to be seen whole; this was the cause of both earlier failures.
+- In the closing the white trail is drawn steeper than the one on the base map, so that it reads as going up. The map keeps the leaning trail.
+- On the cloud machine the flame has no glow and the people's cheering was seen only as still pictures; how the climb moves, and the sound, have not been seen.

@@ -6,6 +6,7 @@
 //   node play.mjs --at all        the key screens by ?at= at 1366 by 768 (or --at ready,result for some of them)
 //   node play.mjs --test          one test picture (?at=ready) at 1280 by 720
 //   --size 1366x768 changes the size of a path; --speed 2 plays faster.
+// Round 3 (17 Dec 2026): every ending is checked to be inside the Sun Room, and at the surprise every face must be at least 90 pixels wide.
 // Each run writes its pictures to a new folder under pictures/ and makes a contact sheet there (sheet.jpg). Port 8909; if another level's script
 // already serves the same folder on that port, this one uses it.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -22,7 +23,7 @@ const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '').
 const kind = TEST ? 'test' : AT ? 'at' : IDLE ? 'idle' : OFF ? 'off' : TWELVE ? 'twelve' : 'sample';
 const out = path.join(here, 'pictures', `run-${stamp}-${kind}`); fs.mkdirSync(out, { recursive: true });
 const KEYS = ['twelve-1', 'twelve-2', 'told-1', 'told-2', 'told-3', 'told-4', 'ready', 'ready-set', 'nothing-set', 'music', 'music-ask', 'door', 'guest', 'early', 'early-ask', 'lights-ask', 'teddy',
-  'paused', 'main-off', 'question', 'question-tells', 'hide', 'ending-surprise', 'ending-knew', 'ending-quiet', 'result', 'closer', 'again', 'end'];
+  'paused', 'main-off', 'question', 'question-tells', 'hide', 'hide-done', 'ending-surprise', 'ending-knew', 'ending-quiet', 'result', 'closer', 'again', 'end'];
 const shots = []; let errors = 0, n = 0;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 const url = (q = '') => `http://localhost:${PORT}/${folder}/index.html?speed=${SPEED}${q}`;
@@ -49,6 +50,11 @@ async function agree(p, name, want = {}) { const a = await p.evaluate(() => wind
   if (!a || !r) { errors++; console.log(name, 'has no result'); return null; }
   let ok = a.ok; for (const [k, v] of Object.entries(want)) if (JSON.stringify(r[k]) !== JSON.stringify(v)) { ok = false; console.log(`  ${name}: ${k} is ${JSON.stringify(r[k])}, expected ${JSON.stringify(v)}`); }
   console.log(name, JSON.stringify({ ending: r.ending, total: r.total, clues: r.clues, boxes: r.boxes, home: r.home, hat: a.hat, said: r.said, florence: r.florence }), '\n  agree:', ok); if (!ok) errors++; return r; }
+// round 3: every ending is seen inside the Sun Room; at a surprise (the sample path's second run) every face shown (Dad's back and Mum aside) is at least 90 pixels wide
+async function sunCheck(p, name, surprise = false) { const r = await p.evaluate(() => ({ sun: document.body.classList.contains('sc-sun'), faces: window.surprise.sun.faces() }));
+  const small = surprise ? Object.entries(r.faces).filter(([id, f]) => id !== 'dad' && id !== 'mum' && f.w < 90).map(([id, f]) => `${id} ${f.w}`) : [];
+  console.log(name, 'ending in the Sun Room:', r.sun, JSON.stringify(Object.fromEntries(Object.entries(r.faces).map(([id, f]) => [id, f.w]))));
+  if (!r.sun) { errors++; console.log(`  ${name}: the ending is not in the Sun Room`); } if (small.length) { errors++; console.log(`  ${name}: faces under 90 pixels: ${small.join(', ')}`); } }
 // a band dragged onto Mr Okoro with the mouse held down all the way, or clicked and then Mr Okoro clicked
 async function dragBand(p, v) { const [x0, y0] = await mid(p, sc(`band-${v}`)); await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x0 + 10, y0 - 12, { steps: 3 });
   const [x1, y1] = await mid(p, sc('okoro')); for (let k = 1; k <= 14; k++) { await p.mouse.move(x0 + (x1 - x0) * k / 14, y0 + (y1 + 30 - y0) * k / 14); await p.waitForTimeout(25); } await p.mouse.up(); await p.waitForTimeout(450); }
@@ -82,7 +88,7 @@ async function samplePath() {
   await asking(p, 'teddy'); await sec(p, 0.3); await shot(p, 'teddy'); await press(p, sc('teddy')); await sec(p, 0.4);
   await atSec(p, 61.5); await shot(p, 'question');
   await until(p, () => !!document.querySelector('[data-sc="hide"]'), null, 60000); await sec(p, 0.4); await shot(p, 'hide-button'); await press(p, sc('hide')); await sec(p, 0.6); await shot(p, 'hidden');
-  await until(p, () => window.surprise.step === 'ending', null, 60000); await sec(p, 4.5); await shot(p, 'ending'); await waitEnded(p); await shot(p, 'ending-lines');
+  await until(p, () => window.surprise.step === 'ending', null, 60000); await sec(p, 4.5); await shot(p, 'ending'); await waitEnded(p); await shot(p, 'ending-lines'); await sunCheck(p, 'first run');
   await press(p, `#tray ${sc('next')}`); await waitResult(p); await sec(p, 0.6); await shot(p, 'result-1'); await agree(p, 'first run');
   await press(p, sc('pic-0')); await sec(p, 0.5); await shot(p, 'closer-music'); await press(p, sc('pic-1')); await sec(p, 1.0); await shot(p, 'closer-door');
   // change the house and run it again
@@ -94,7 +100,7 @@ async function samplePath() {
   await asking(p, 'teddy'); await press(p, sc('teddy'));
   await until(p, () => !!document.querySelector('[data-sc="hide"]'), null, 60000); await press(p, sc('hide'));
   await until(p, () => window.surprise.step === 'ending', null, 60000); console.log('the second run took', Math.round((Date.now() - t0) / 100) / 10, 'seconds to the key');
-  await waitEnded(p); await shot(p, 'ending-2'); await press(p, `#tray ${sc('next')}`); await waitResult(p); await sec(p, 0.6); await shot(p, 'result-2');
+  await waitEnded(p); await shot(p, 'ending-2'); await sunCheck(p, 'second run', true); await press(p, `#tray ${sc('next')}`); await waitResult(p); await sec(p, 0.6); await shot(p, 'result-2');
   await agree(p, 'second run', { ending: 'surprise', clues: [] });
   console.log('the next press is', await nextIs(p));
   await press(p, sc('go-on')); await sec(p, 1.0); await shot(p, 'end');
@@ -113,13 +119,13 @@ async function idle() {
   const ctx = await b.newContext(); const p = await open(ctx, '&at=ready&record=ready'); await sec(p, 1.5); await shot(p, 'ready');
   await press(p, sc('start')); await sec(p, 0.4); await shot(p, 'nothing-set'); await press(p, sc('start')); await sec(p, 1);
   await atSec(p, 40); await shot(p, 'idle-running');
-  await waitEnded(p); await shot(p, 'idle-ending'); await press(p, `#tray ${sc('next')}`); await waitResult(p); await sec(p, 0.6); await shot(p, 'idle-result');
+  await waitEnded(p); await shot(p, 'idle-ending'); await sunCheck(p, 'idle'); await press(p, `#tray ${sc('next')}`); await waitResult(p); await sec(p, 0.6); await shot(p, 'idle-result');
   await agree(p, 'idle', { ending: 'quiet', total: 8, home: '17:54' }); await p.close(); await ctx.close();
 }
 async function off() {
   const ctx = await b.newContext(); const p = await open(ctx, '&at=ready&record=ready'); await sec(p, 1.5);
   await press(p, sc('lever')); await sec(p, 1.2); await shot(p, 'lever-off'); await press(p, sc('start')); await sec(p, 0.3); await press(p, sc('start')); await sec(p, 1);
-  await atSec(p, 30); await shot(p, 'off-running'); await waitEnded(p); await shot(p, 'off-ending'); await press(p, `#tray ${sc('next')}`); await waitResult(p); await sec(p, 0.6); await shot(p, 'off-result');
+  await atSec(p, 30); await shot(p, 'off-running'); await waitEnded(p); await shot(p, 'off-ending'); await sunCheck(p, 'main switch off'); await press(p, `#tray ${sc('next')}`); await waitResult(p); await sec(p, 0.6); await shot(p, 'off-result');
   await agree(p, 'main switch off', { clues: [], home: '17:52', total: 4 }); await p.close(); await ctx.close();
 }
 async function twelve() {

@@ -1,5 +1,5 @@
 // Operation Surprise, level 5: Surprise Countdown, the final challenge (BRIEF.md). The whole house at 17:30 at blue dusk, opened like a doll's house,
-// seen from the front garden; the camera never moves. Part one: the child gets five things ready. Part two: the half hour runs live for 72 seconds and
+// seen from the front garden; the camera stays there for the half hour, and only the ending (round 3) cuts through the dark into the Sun Room. Part one: the child gets five things ready. Part two: the half hour runs live for 72 seconds and
 // each machine that was not set asks as it offers to help. Part three: four pictures of the child's own half hour, the counts, the marks.
 //   ?at= twelve-1 twelve-2 told-1 told-2 told-3 told-4 ready ready-set nothing-set music music-ask door guest early early-ask lights-ask teddy paused
 //        main-off question question-tells hide ending-surprise ending-knew ending-quiet result closer again end
@@ -537,48 +537,7 @@ function questionPic(lines) {
 // ============================================================================================================================================
 // The three endings, 10 seconds each, with the close-up window on Dad's face
 // ============================================================================================================================================
-async function ending(r) {
-  if (SUNEND) return endingSun(r);
-  const my = ++S.gen; S.part = 'ending'; S.paused = false; clockRate.k = 1; setTray([]); closeChips(); hush(); said.hide(); waitStart();
-  setClock(clockOf(r.keyAt / 3), { dark: !!r.dimmed, force: true }); placeMarker(r.keyAt / 3);
-  const res = resolvedRun(); r.result = res;
-  SFX.key(); if (r.musicOn) SFX.music(false); markTime(4, true);
-  place('dad', 27, 7.6, 0, { pose: 'stand', expr: 'smile' }); if (folk.mum) place('mum', 28.2, 7.4, 0, { pose: 'stand', expr: 'smile' }); close.show({ who: 'dad' });
-  if (res.ending === 'knew' && folk.dad.hat) folk.dad.hat(true);
-  setDoor(1); await wait(0.8); if (!live(my)) return;
-  const dadIn = walk('dad', [[27, 7.6], [27, 11.6]], 1.6); if (folk.mum) walk('mum', [[28.2, 7.4], [28.4, 11.0]], 1.6); await dadIn; if (!live(my)) return;
-  const lines = [];
-  const all = ['juno', 'teddy', 'ravi', 'mabel', 'pia', 'leo', 'granny'];
-  const cheer = (who) => { for (const id of all) if (folk[id] && folk[id].root.visible) folk[id].pose('up').expr('laugh'); };
-  const say = async (who, text, sec) => { lines.push({ who, text }); speak(who, text); await wait(sec); return live(my); };
-  if (res.ending === 'surprise') {
-    houseLamps(0.1); dim.style.opacity = '1';
-    if (!await say('dad', SAY.where, 2.2)) return;
-    if (house.slideBookcase) house.slideBookcase(1, 1.2); place('granny', 24.4, 15.6, 0, { pose: 'up', expr: 'laugh' });
-    dim.style.opacity = '0'; houseLamps(1); blaze.style.opacity = '1'; SFX.music(true, r.musicFrom || 'player'); cheer(); SFX.cheer();
-    if (!await say('juno', SAY.surprise, 2.0)) return; folk.dad.pose('out').expr('o'); close.show({ who: 'dad' }); snd('pat');
-    await wait(3.2); if (!live(my)) return;
-  } else if (res.ending === 'knew') {
-    dim.style.opacity = '0'; houseLamps(1); folk.dad.pose('out'); folk.dad.expr('o');
-    if (!await say('dad', SAY.knew1, 2.6)) return; if (folk.juno) folk.juno.pose('hips').expr('worried'); close.show({ who: 'juno' }); await wait(1.0); if (!live(my)) return;
-    close.show({ who: 'dad' }); folk.dad.pose('stand'); folk.dad.expr('grin'); if (!await say('dad', SAY.knew2, 3.4)) return; SFX.laugh(); cheer(); SFX.music(true, r.musicFrom || 'player'); await wait(1.4); if (!live(my)) return;
-  } else {
-    if (house.slideBookcase) house.slideBookcase(1, 1.2); dim.style.opacity = '0'; houseLamps(1); cheer(); SFX.cheer();
-    if (!await say('juno', SAY.surprise, 2.0)) return; folk.dad.pose('out').expr('o');
-    const b = res.boxes;
-    if (!b.music && folk.granny) { place('granny', 24.4, 15.6, 0, { pose: 'up', expr: 'smile' }); SFX.sing(); }
-    if (!b.balloons && folk.teddy) folk.teddy.pose('hold').expr('grin');
-    if (!b.guest && folk.okoro && folk.okoro.root.visible) { folk.okoro.pose('wave').expr('smile'); close.show({ who: 'okoro' }); }
-    if (!b.hidden) for (const id of ['ravi', 'pia', 'leo']) if (folk[id] && folk[id].root.visible) folk[id].pose('run').expr('o');
-    await wait(5.0); if (!live(my)) return;
-  }
-  hush(); r.shots.end = shot('door'); waitEnd();
-  if (lines.length >= 2) said.show(lines, { keep: true }); else if (lines.length) speak(lines[0].who, lines[0].text);
-  const entry = makeEntry(r); S.tries.push(entry); rec.tries = S.tries.length;
-  if (!rec.first) { rec.first = summary(entry.result); rec.set = setsOf(r); saveCount(); }
-  S.part = 'ended'; S.entry = entry;
-  const nx = btn(SAY.next, 'sun', () => { COUNTS.moveOn++; said.hide(); hush(); result(entry); }); nx.dataset.sc = 'next'; setTray([gap(), nx]);
-}
+// ending(): see the Sun Room block below (ROUND 3); the old ending in the hall was removed when it became the level's own.
 const summary = (res) => ({ boxes: res.filled, clues: [...res.clues], total: res.total, ending: res.ending });
 const setsOf = (r) => ({ music: r.R.music || null, peep: r.R.peep || null, blinds: r.R.blinds || null, meter: r.R.meter || null, speaker: r.R.speaker || null, band: r.R.band || null,
   dad: r.R.dad || null, teddy: !!r.R.teddy, hide: !!r.R.hide, mainOff: !!S.off });
@@ -665,22 +624,25 @@ async function keep(entry) {
   S.gen++; S.part = 'end'; clearResult(); hush(); said.hide();
   rec.kept = summary(entry.result); rec.set = { ...setsOf({ R: entry.R }), mainOff: !!entry.R.off.question }; rec.tries = S.tries.length; if (!rec.first) rec.first = summary(S.tries[0].result); saveCount();
   hat.set(entry.result.total); drawList(entry.result.boxes); says([begunWords(entry.result.boxes)]); jingle();
-  if (SUNEND) { sunPose('party', entry.result.boxes, entry.result.ending); } else {
-  houseLamps(1); blaze.style.opacity = '0.6'; for (const id of ['juno', 'teddy', 'dad', 'granny']) if (folk[id] && folk[id].root.visible) folk[id].pose('up').expr('laugh'); }
+  sunPose('party', entry.result.boxes, entry.result.ending);
   if (parent !== window) parent.postMessage({ operationSurprise: 'end', part: PART }, '*');
   const last = btn(NEXT_WORDS || SAY.play, 'sun', () => { COUNTS.moveOn++; if (parent !== window && NEXT_WORDS) parent.postMessage({ operationSurprise: 'next', part: PART }, '*'); else { const u = new URL(location.href); u.searchParams.delete('at'); location.href = u.href; } });
   last.dataset.sc = 'last'; setTray([gap(), last]);
 }
 
 // ============================================================================================================================================
-// ROUND 3 (PROUD-PLAN.md, "Round 3"): the ending inside the Sun Room. Everything here works only with ?sunend in the address, until the builder
-// makes it the level's own ending. The picture cuts through the dark from the front garden to a camera at a child's eye height just inside the
-// slid bookcase, where Dad stands: the family in two rows behind the long table, the cake at the table's west end, "SURPRISE!" large across the top.
-//   ?sunend            the ending, the hiding and the last step use the Sun Room
+// ROUND 3 (PROUD-PLAN.md, "Round 3"): the ending inside the Sun Room. It is the level's own ending (round 3 carried out, 17 Dec 2026); the switches
+// below stay for checking. The picture cuts through the dark from the front garden to a camera at a child's eye height just inside the
+// slid bookcase, where Dad stands: the family in two rows behind the long table, the cake at the table's east end, "SURPRISE!" large across the top.
+//   ?sunend            no longer needed: the ending, the hiding and the last step always use the Sun Room
 //   ?sun={...}         replaces any value of SUNSET below (JSON), for trying a camera or a standing place
 //   ?at=sun-hid | sun-shout | sun-knew | sun-quiet | sun-caught | sun-party   poses the room at once; ?boxes=music,balloons,guest,hidden says which jobs were done
 // ============================================================================================================================================
-const SUNEND = QS.has('sunend') || /^sun-/.test(AT);
+const SUNEND = true;   // the Sun Room ending is the level's own (round 3 carried out); ?sunend is no longer needed and does nothing
+// Florence's band from the shout until "Next" (the writer's words, WORDS-WRITTEN.md, "Proud test, round 3: the Sun Room ending")
+const SAY_SUN = { surprise: 'Everybody has sprung up from behind the table, and Dad is staring at the lanterns with his mouth wide open.',
+  knew: 'Everybody is cheering as before, but Juno has her hands on her hips, and Dad is grinning because he has owned up.',
+  quiet: 'Everybody is shouting, but there is a gap where something should be, and the room looks a little emptier than it was meant to.' };
 const SUNSET = { eye: [25.0, 25.4, 1.5], at: [25.45, 33.0, 2.4], fov: 31,   // plan east, plan south, world height (the ground floor stands a little above 0)
   front: [['pia', 22.9, 'out'], ['teddy', 24.3, 'up'], ['juno', 25.7, 'out'], ['leo', 27.1, 'wave']], frontS: 33.0,
   back: [['granny', 22.2, 'up'], ['ravi', 23.6, 'up'], ['mabel', 25.0, 'up'], ['okoro', 26.4, 'up']], backS: 33.9, backDy: 0.95,
@@ -700,7 +662,7 @@ function sunView(on) {
   if (on === sunOn) return; sunOn = on; document.body.classList.toggle('sc-sun', on); document.body.classList.toggle('sc-sun-low', on && SUNSET.win === 'low');
   const C = on ? { eye: W(SUNSET.eye[0], SUNSET.eye[1], SUNSET.eye[2]).toArray(), at: W(SUNSET.at[0], SUNSET.at[1], SUNSET.at[2]).toArray(), fov: SUNSET.fov } : MAINCAM;
   s.eye = [...C.eye]; s.at = [...C.at]; s.fov = C.fov;
-  // the chairs are put away, the bunting and the lanterns hang a little higher, the balloons between the camera and the faces are gone, the cake stands at the table's west end
+  // the chairs are put away, the bunting and the lanterns hang a little higher, the balloons between the camera and the faces are gone, the cake stands at the table's east end
   sunCloth.visible = on;
   const tb = house.things && house.things.partyTable; if (tb) for (const c of tb.children) if (c.isGroup) c.visible = !on;
   const [bunting, balloons, , lanterns] = house.party.children; bunting.position.y = on ? SUNSET.bunting : 0; lanterns.position.y = on ? SUNSET.lanterns : 0;
@@ -750,7 +712,7 @@ function hideSun(r) {
     walk(id, [[f.plan[0], f.plan[1]], ...out[id], [24.4, 18.6]], 1.8 + (k++) * 0.18).then((done) => { if (!done) return; if (S.part !== 'run') return f.show(false); const spot = sunCast({ guest: true }).find((x) => x[0] === id); if (!spot) return f.show(false); place(id, spot[1], spot[2], 0, { face: 0, pose: 'sit', expr: 'shh' }); }); }
   close.show({ sun: true });
 }
-async function endingSun(r) {
+async function ending(r) {
   const my = ++S.gen; S.part = 'ending'; S.paused = false; clockRate.k = 1; setTray([]); closeChips(); hush(); said.hide(); waitStart();
   setClock(clockOf(r.keyAt / 3), { dark: !!r.dimmed, force: true }); placeMarker(r.keyAt / 3);
   const res = resolvedRun(); r.result = res; const b = res.boxes;
@@ -767,7 +729,7 @@ async function endingSun(r) {
   hush(); dark.style.opacity = '1'; snd('bookcase'); await wait(0.5); if (!live(my)) return;
   const hidden = !!b.hidden;
   sunPose(hidden ? 'hid' : 'caught', b, res.ending); dark.style.opacity = '0'; await wait(hidden ? 1.6 : 1.4); if (!live(my)) return;
-  if (hidden) spring(b, res.ending); else sunPose('shout', b, res.ending); SFX.cheer(); if (b.music) SFX.music(true, r.musicFrom || 'player'); else SFX.sing(); snd('pat');
+  if (hidden) spring(b, res.ending); else sunPose('shout', b, res.ending); says([SAY_SUN[res.ending] || SAY_SUN.quiet]); SFX.cheer(); if (b.music) SFX.music(true, r.musicFrom || 'player'); else SFX.sing(); snd('pat');
   await wait(0.5); if (!live(my)) return; r.shots.end = sunStill(); lines.push({ who: 'juno', text: SAY.surprise });
   if (res.ending === 'knew') {
     await wait(1.2); if (!live(my)) return; shoutEl.hidden = true;

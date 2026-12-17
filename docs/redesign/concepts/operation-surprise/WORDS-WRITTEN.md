@@ -762,3 +762,19 @@ The answers of W32a and W32b already say “The top shelf” and “The bottom s
 - **The other items in `NEW-WORDS.md`** (the backs of Cake Smuggler’s clue cards, the sentence for choosing which run to keep, the sentences under the portraits, Florence for a machine that waits until six, the countdown chips’ short lines and result lines, the plate labels at the opening, the world map’s sign and the names under the bunting rolls) are not in the eight sets of this part and were not written.
 - **P3 and P2** rest on the brief giving no sentence of its own for these moments. If the brief of Nook’s Clue Chain or the opening supplies one, it wins.
 - **P4’s “time Dad comes home”** (plan item 2i) needs no new words, and none was written.
+
+## Proud test, round 3: the Sun Room ending
+
+Where: Florence's band under the Sun Room picture, from the moment everybody shouts "SURPRISE!" until the child presses "Next". One sentence for each ending. Each says only what can be seen in the room, and none repeats the result's sentences.
+
+**flSunSurprise** (the surprise worked)
+
+> Everybody has sprung up from behind the table, and Dad is staring at the lanterns with his mouth wide open.
+
+**flSunKnew** (Dad already knew)
+
+> Everybody is cheering as before, but Juno has her hands on her hips, and Dad is grinning because he has owned up.
+
+**flSunQuiet** (the quiet ending, some jobs were missed)
+
+> Everybody is shouting, but there is a gap where something should be, and the room looks a little emptier than it was meant to.
