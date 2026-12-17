@@ -97,11 +97,12 @@ function placeBubble() { if (!bub) return; if (bubWho === 'juno' && bub.classLis
   // final-check repair (17 Dec 2026): where Juno's bubble would lie over the brief card's rules, it opens to the right of her head instead, as Nan Dot's does,
   // in the first free place it finds that touches neither the card, the dial and its line, nor any ring; it narrows a little if it must
   const vr = view.getBoundingClientRect(), box = (e) => { const q = e.getBoundingClientRect(); return [q.left - vr.left, q.top - vr.top, q.right - vr.left, q.bottom - vr.top]; }, cb = box(card.el);
-  const meets = (a, c) => a[0] < c[2] + 4 && a[2] > c[0] - 4 && a[1] < c[3] + 4 && a[3] > c[1] - 4;
+  const meets = (a, c) => a[0] < c[2] + 2 && a[2] > c[0] - 2 && a[1] < c[3] + 2 && a[3] > c[1] - 2;
   if (bubWho === 'juno' && meets([left, top, left + w, top + h], cb)) { bub.classList.add('side', 'juno');
     const things = [cb, ...[dial, dialLine, ...layer.querySelectorAll('.ii-ring, .ii-tag')].filter((e) => e.offsetParent).map(box)], l0 = x + 34;
-    for (let mw = 270; mw >= 150; mw -= 20) for (let l2 = l0; l2 <= l0 + 80; l2 += 8) { bub.style.maxWidth = `${mw}px`; const w2 = bub.offsetWidth, h2 = bub.offsetHeight; if (l2 + w2 > view.clientWidth - 8) continue;
-      for (let d = 0; d <= 140; d += 4) for (const t2 of [y - h2 / 2 - d, y - h2 / 2 + d]) { if (t2 < 6 || t2 + h2 > view.clientHeight - 6) continue; const r = [l2, t2, l2 + w2, t2 + h2];
+    for (let mw = 270; mw >= 150; mw -= 10) for (let l2 = l0; l2 <= l0 + 120; l2 += 6) { bub.style.maxWidth = `${mw}px`; const w2 = bub.offsetWidth, h2 = bub.offsetHeight; if (l2 + w2 > view.clientWidth - 8) continue;
+      const mid = y - h2 / 2, tops = [...things.flatMap((c) => [c[3] + 3, c[1] - h2 - 3])]; for (let d = 0; d <= 140; d += 4) tops.push(mid - d, mid + d);
+      for (const t2 of tops.filter((t) => Math.abs(t - mid) <= 140).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))) { if (t2 < 6 || t2 + h2 > view.clientHeight - 6) continue; const r = [l2, t2, l2 + w2, t2 + h2];
         if (!things.some((c) => meets(r, c))) { bub.style.left = `${l2}px`; bub.style.top = `${t2}px`; return; } } }
     bub.classList.remove('side', 'juno'); bub.style.maxWidth = ''; }
   bub.classList.remove('side', 'juno'); bub.style.left = `${left}px`; bub.style.top = `${top}px`; bub.style.setProperty('--tail', `${Math.max(16, Math.min(w - 16, x - left))}px`); }

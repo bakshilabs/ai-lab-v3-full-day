@@ -205,7 +205,9 @@ function saveCloseSeen() { const c = record.get('close'); record.put('close', { 
 // ---- every frame: the overlays follow the 3D picture --------------------------------------------------------------------------------------------
 const setXY = (e, x, y) => { e.style.left = `${Math.round(x)}px`; e.style.top = `${Math.round(y)}px`; };
 function layout() { requestAnimationFrame(layout); const vw = view.clientWidth, vh = view.clientHeight;
-  if (!can.hidden) { const [x, y] = Wd.stationTop(); setXY(can, x - can.offsetWidth / 2, y - can.offsetHeight + 6); }
+  if (!can.hidden) { const [x, y] = Wd.stationTop(); setXY(can, x - can.offsetWidth / 2, y - can.offsetHeight + 6);
+    // (final-check repair, 17 Dec 2026) when the camera has turned away from the station (the lamp, the flash, the end), the canister is not drawn outside the picture
+    const inside = x > 0 && x < view.clientWidth && y > 0 && y < view.clientHeight + can.offsetHeight; can.style.visibility = inside ? '' : 'hidden'; }
   if (!ring.hidden) { const [x, y, ok] = Wd.toView(Wd.lampWorld()); ring.style.visibility = ok && x > 0 && x < vw && y > 0 && y < vh ? '' : 'hidden'; setXY(ring, x - ring.offsetWidth / 2, y - ring.offsetHeight / 2); }
   for (const [who, o] of [['marla', Wd.marla], ['finn', Wd.finn]]) { const b = bubs[who]; if (b.hidden) continue; const [x, y, ok] = Wd.headOf(o); if (!ok) continue; setXY(b, Math.max(70, Math.min(vw - b.offsetWidth - 12, x - b.offsetWidth / 2)), Math.max(64, y - b.offsetHeight - 16)); }
   // PROUD-PLAN item 3: the portraits stand in a row along the bottom edge at the right, clear of Finn and his crate
@@ -241,7 +243,7 @@ window.port.targets = { can: () => ctr(can), ring: () => ctr(ring), card: (id) =
   on: () => ctr(document.querySelector('.dq-on')), keep: () => ctr(document.querySelector('.disc-keep')), next: () => ctr(document.querySelector('#tray .ins-next, #tray .cl-jobsnext')), job: (k) => ctr(jobsRow.children[k]),
   portrait: (k) => ctr(faces[k]), photo: () => ctr(photo), empty: () => { const v = view.getBoundingClientRect(); return [v.left + v.width * 0.5, v.top + v.height * 0.16]; } };
 window.port.overlaps = () => { const R = {}; const add = (k, e) => { if (e && !e.hidden && e.offsetParent !== null && getComputedStyle(e).display !== 'none') { const r = e.getBoundingClientRect(); if (r.width) R[k] = r; } };
-  add('can', can); add('ring', ring); add('portraits', portraits); add('jobs', jobsRow); add('photo', photo); add('marlaSays', bubs.marla); add('finnSays', bubs.finn); add('board', document.querySelector('.dq-board .cl-flapsheet'));
+  if (can.style.visibility !== 'hidden') add('can', can); add('ring', ring); add('portraits', portraits); add('jobs', jobsRow); add('photo', photo); add('marlaSays', bubs.marla); add('finnSays', bubs.finn); add('board', document.querySelector('.dq-board .cl-flapsheet'));
   const out = [], v = view.getBoundingClientRect(), keys = Object.keys(R);
   for (let i = 0; i < keys.length; i++) { const a = R[keys[i]]; if (a.left < v.left - 1 || a.right > v.right + 1 || a.top < v.top - 1 || a.bottom > v.bottom + 1) out.push(`${keys[i]} leaves the picture`);
     for (let j = i + 1; j < keys.length; j++) { const b = R[keys[j]]; if (keys[i] === 'board' || keys[j] === 'board') continue; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push(`${keys[i]} overlaps ${keys[j]}`); } }

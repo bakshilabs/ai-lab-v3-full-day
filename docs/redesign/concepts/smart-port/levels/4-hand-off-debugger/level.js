@@ -255,7 +255,7 @@ function toMend() { ST.step = 'mend'; flo([W.mend]); mendTray(); markNext(); }
 function spannerClick(k) { if (ST.walking || ST.step !== 'mend') return; closeCard(); if (ST.panel === k) { closePanel(); return; } closePanel(); ST.panel = k; sound('tick', { gain: 0.4 });
   if (k === 'bl' || k === 'tr') { flo([W.enough]); panel.hidden = true; markNext(); return; }
   if (k === 'lt') { drawSlip(); panel.hidden = false; markNext(); return; }
-  panel.innerHTML = ''; panel.className = 'hd-panel paper sw'; const h = el('h3', '', esc(NAME[k])); const s = button(`hd-switch${ST.sw[k] ? ' on' : ''}`, `<i class="knob" aria-hidden="true"></i><span>${esc(W.sw[k])}</span>`, W.sw[k], () => toggle(k), panel); s.setAttribute('aria-pressed', ST.sw[k] ? 'true' : 'false'); panel.prepend(h); panel.hidden = false; markNext(); }
+  panel.innerHTML = ''; panel.className = 'hd-panel paper hd-swpanel';   /* (final-check repair, 17 Dec 2026) was 'sw', which is also the kit's colour-swatch button (42 by 42 pixels): the panel shrank to a small square and its heading and switch spilled out */ const h = el('h3', '', esc(NAME[k])); const s = button(`hd-switch${ST.sw[k] ? ' on' : ''}`, `<i class="knob" aria-hidden="true"></i><span>${esc(W.sw[k])}</span>`, W.sw[k], () => toggle(k), panel); s.setAttribute('aria-pressed', ST.sw[k] ? 'true' : 'false'); panel.prepend(h); panel.hidden = false; markNext(); }
 function closePanel() { if (!ST.panel) return; ST.panel = null; ST.stampHeld = null; panel.hidden = true; panel.replaceChildren(); markNext(); }
 function toggle(k) { ST.sw[k] = !ST.sw[k]; decide(); sound('lever', { gain: 0.5 }); const s = panel.querySelector('.hd-switch'); if (s) { s.classList.toggle('on', ST.sw[k]); s.setAttribute('aria-pressed', ST.sw[k] ? 'true' : 'false'); }
   const ag = Wd.AG[k]; ag && ag.nod && ag.nod(); afterChange(); }
@@ -464,9 +464,13 @@ function layout() { requestAnimationFrame(layout); const vw = view.clientWidth, 
   // the collars and their names during the tests; the spanner plates while mending
   for (const k of ['bl', 'lt', 'tr']) { const p = [COLLARS[k].at[0], TUBE_Y, COLLARS[k].at[1]]; const on = atStop() && ST.step === 'tests' && !ST.testing;
     placeAt(collars[k], p, 0, 0, on); placeAt(cnames[k], p, 0, 44, on || (atStop() && ST.step === 'mend')); }
+  // (final-check repair, 17 Dec 2026) two names of collars that lie close in the picture ("Beacon to Lofty" and "Lofty to Tally") were written over each other: a lower one steps down under the one above it
+  { const shown = ['bl', 'lt', 'tr'].map((k) => cnames[k]).filter((e) => !e.hidden).sort((a, c) => a.offsetTop - c.offsetTop);
+    for (let i = 1; i < shown.length; i++) for (let j = 0; j < i; j++) { const a = shown[j], c = shown[i];
+      if (c.offsetLeft < a.offsetLeft + a.offsetWidth && a.offsetLeft < c.offsetLeft + c.offsetWidth && c.offsetTop < a.offsetTop + a.offsetHeight + 2) c.style.top = `${a.offsetTop + a.offsetHeight + 2}px`; } }
   const spAt = { beacon: () => Wd.headOf(Wd.beacon), lofty: () => Wd.headOf(Wd.lofty), tally: () => Wd.headOf(Wd.tally), rumble: () => Wd.headOf(Wd.rumble) };
   for (const k of Object.keys(spanners)) { const s = spanners[k]; if (!(atStop() && ST.step === 'mend')) { s.hidden = true; continue; }
-    if (COLLARS[k]) placeAt(s, [COLLARS[k].at[0], TUBE_Y, COLLARS[k].at[1]], 0, 0); else { const [x, y, ok] = spAt[k](); const show = ok && x > 30 && x < vw - 30 && y > 30 && y < vh - 30; s.hidden = !show; if (show) setXY(s, x - s.offsetWidth / 2, y - s.offsetHeight - 6); } }
+    if (COLLARS[k]) placeAt(s, [COLLARS[k].at[0], TUBE_Y, COLLARS[k].at[1]], 0, 0); else { const [x, y, ok] = spAt[k](); const show = ok && x > 30 && x < vw - 30 && y > 30 && y < vh - 30; s.hidden = !show; if (show) setXY(s, x - s.offsetWidth / 2, Math.max(6, y - s.offsetHeight - 6)); } }   /* (final-check repair, 17 Dec 2026) never past the top of the picture */
   // the cards at the top of the picture, in the middle, clear of the caps and the signs on the tube below
   if (!card.hidden) setXY(card, Math.max(92, (vw - card.offsetWidth) / 2), 10);
   if (!panel.hidden) setXY(panel, Math.max(92, (vw - panel.offsetWidth) / 2), 10);
@@ -488,7 +492,11 @@ function layout() { requestAnimationFrame(layout); const vw = view.clientWidth, 
   if (ST.step === 'plug') { for (const who of ['lofty', 'tally', 'marla']) { const o = who === 'marla' ? Wd.marla : Wd.AG[who]; const R = Wd.rectOf(o); const h = hooks[who]; const show = R.x1 > 0 && R.x0 < vw; h.hidden = !show || (ST.tag === who);
       // (first pictures: Tally's hook sat at the top edge under Tally's bubble; a hook now stays inside the picture and below its agent's bubble)
       if (show) { const bb = bubbles.get(who), top = bb && !bb.hidden ? bb.offsetTop + bb.offsetHeight + 10 : 8;
-        setXY(h, Math.max(8, Math.min(vw - h.offsetWidth - 8, (R.x0 + R.x1) / 2 - h.offsetWidth / 2)), Math.max(top, Math.min(vh - h.offsetHeight - 120, R.y0 + (R.y1 - R.y0) * 0.42))); } } } }
+        const hx = Math.max(8, Math.min(vw - h.offsetWidth - 8, (R.x0 + R.x1) / 2 - h.offsetWidth / 2)); let hy = Math.max(top, Math.min(vh - h.offsetHeight - 120, R.y0 + (R.y1 - R.y0) * 0.42));
+        // (final-check repair, 17 Dec 2026) a hook also keeps clear of the other people's bubbles (Tally's hook lay on the corner of Finn's bubble)
+        for (const ob of bubbles.values()) { if (ob.hidden) continue; const l = ob.offsetLeft, t = ob.offsetTop, r = l + ob.offsetWidth, b = t + ob.offsetHeight + 10;
+          if (hx < r && hx + h.offsetWidth > l && hy < b && hy + h.offsetHeight > t) hy = Math.min(vh - h.offsetHeight - 8, b); }
+        setXY(h, hx, hy); } } } }
 requestAnimationFrame(layout);
 
 // ---- the instruction pages --------------------------------------------------------------------------------------------------------------------------------------

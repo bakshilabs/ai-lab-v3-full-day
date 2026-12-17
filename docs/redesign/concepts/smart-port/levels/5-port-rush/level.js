@@ -261,11 +261,11 @@ function layout() { const vw = view.clientWidth, vh = view.clientHeight;
   const bw = board.offsetWidth, rw = rack.offsetWidth; setXY(board, 12, vh - board.offsetHeight - 10); setXY(rack, Math.max(bw + 20, vw - rw - 8), vh - rack.offsetHeight - 10);
   setXY(instrEl, vw - 16 - 220 - 18 - instrEl.offsetWidth, 12);
   // (final-check repair, 17 Dec 2026) the cards stand above the notes that are open over the canisters too, not only above the rack, so that they never cut a note, and
-  // they keep left of the spyglass (regionR) when they are wider than the room beside the rack
+  // they keep left of the spyglass (regionR) when they are wider than the room beside the rack; the large card keeps inside the picture
   const lt = layer.getBoundingClientRect().top, notesT = [...rack.querySelectorAll('.pr-note.open')].reduce((m, n) => { const q = n.getBoundingClientRect(); return q.height > 2 ? Math.min(m, q.top - lt) : m; }, rack.offsetTop);
   const rackL = rack.offsetLeft, rackT = Math.min(rack.offsetTop, notesT), regionL = rackL, regionR = spyNow ? vw - 16 - 220 - 14 : vw - 12;
   if (!qCard.hidden) setXY(qCard, Math.max(12, Math.min(regionL + Math.max(0, (regionR - regionL - qCard.offsetWidth) / 2), regionR - qCard.offsetWidth)), Math.max(70, rackT - qCard.offsetHeight - 8));
-  if (!evCard.hidden) { if (evCard.classList.contains('big')) setXY(evCard, regionL + Math.max(0, (vw - 12 - regionL - evCard.offsetWidth) / 2), Math.max(64, rackT - evCard.offsetHeight - 8)); else setXY(evCard, Math.max(12, Math.min(regionL + Math.max(0, (regionR - regionL - evCard.offsetWidth) / 2), regionR - evCard.offsetWidth)), Math.max(70, rackT - evCard.offsetHeight - 8)); }
+  if (!evCard.hidden) { if (evCard.classList.contains('big')) setXY(evCard, Math.max(12, Math.min(regionL + Math.max(0, (vw - 12 - regionL - evCard.offsetWidth) / 2), vw - 12 - evCard.offsetWidth)), Math.max(64, rackT - evCard.offsetHeight - 8)); else setXY(evCard, Math.max(12, Math.min(regionL + Math.max(0, (regionR - regionL - evCard.offsetWidth) / 2), regionR - evCard.offsetWidth)), Math.max(70, rackT - evCard.offsetHeight - 8)); }
   if (!swCard.hidden) setXY(swCard, 12, board.offsetTop - swCard.offsetHeight - 8);
   /* beside the spyglass, at its left under the clock, and no longer over the board of switches or under a question (PROUD-PLAN item 2) */
   if (!medWords.hidden) setXY(medWords, vw - 16 - 220 - 14 - medWords.offsetWidth, instrEl.offsetTop + instrEl.offsetHeight + 10);
