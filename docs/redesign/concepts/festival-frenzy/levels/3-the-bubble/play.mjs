@@ -28,7 +28,7 @@ async function open(q = '') { const p = await ctx.newPage(); p.on('pageerror', (
   await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on${q}`); await p.waitForFunction(() => window.fest && document.querySelector('#say p'), null, { timeout: 180000 }); await sleep(1500); return p; }
 async function shot(p, name) { n++; const file = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file);
   const words = await p.evaluate(() => document.querySelector('#say') ? document.querySelector('#say').innerText.replace(/\s+/g, ' ') : ''); console.log(path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB', '|', words.slice(0, 170)); }
-const until = async (p, fn, arg, ms = 90000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
+const until = async (p, fn, arg, ms = 180000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
 const T = (p) => p.evaluate(() => window.fest.targets());
 async function press(p, sel) { const el = await p.waitForSelector(sel, { state: 'visible', timeout: 180000 }); await sleep(250); await el.click(); await sleep(300); }
 async function at(p, pt, what) { if (!pt) throw new Error(`nothing to click for ${what}`); await p.mouse.move(pt.x, pt.y, { steps: 6 }); await sleep(150); await p.mouse.click(pt.x, pt.y); await sleep(350); console.log('   click', what); }
@@ -40,7 +40,7 @@ async function turnWheel(p, from, to, mid) { const t = await T(p), c = t.wheelCe
   for (let k = 1; k <= steps; k++) { const q = pt(A[from] + (A[to] - A[from]) * k / steps); await p.mouse.move(q.x, q.y); await sleep(40); } if (mid) await shot(p, mid); await p.mouse.up(); await sleep(700); console.log('   wheel', from, '->', to, '| now', await p.evaluate(() => window.fest.wheel())); }
 // clicks a pale place, then "Open a window here" on its card
 async function openAt(p, id, cardShot) { await settled(p); await at(p, (await T(p)).places[id], id); await sleep(900); if (cardShot) await shot(p, cardShot); await at(p, (await T(p)).openHere, `Open a window here (${id})`); await sleep(900); }
-async function test(p, mid) { await settled(p); await at(p, (await T(p)).test, 'Give Bo his hour'); await heldIfAny(p, 'fair', 4000); if (mid) { await until(p, () => window.fest.hourAt() >= 3, null, 60000); await sleep(400); await shot(p, mid); }
+async function test(p, mid) { await settled(p); await at(p, (await T(p)).test, 'Give Bo his hour'); await heldIfAny(p, 'fair', 4000); if (mid) { await until(p, () => window.fest.hourAt() >= 3, null, 180000); await sleep(400); await shot(p, mid); }
   await until(p, () => window.fest.phase === 'result' && !window.fest.busy); await sleep(1400);
   const r = await p.evaluate(() => ({ result: window.fest.result(), lines: window.fest.lines(), wheel: window.fest.wheel(), windows: window.fest.windows() })); console.log('   result', r.result.smiles, 'of 24 |', r.lines.join(' / '), '| wheel', r.wheel, 'windows', r.windows.join('+')); return r; }
 

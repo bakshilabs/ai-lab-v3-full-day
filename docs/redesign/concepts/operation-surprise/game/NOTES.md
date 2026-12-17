@@ -85,3 +85,64 @@ The whole play at 1280 by 720 passed with no problems. It was run in two parts b
 `pictures/run-20261216-230745-straight-6-6/` played level 6 to the world map. The contact sheet of both is `pictures/r1-whole-play-sheet.jpg`
 (A is the first part, B the second). Cake Smuggler's Sun Room camera and the map's light were changed after the first part had passed those
 places; the single pictures named above show them.
+
+## Round 2 carried out (proud test, 17 December 2026, cloud copy)
+
+This round carried out the section "Round 2" at the end of `PROUD-PLAN.md`. Before item 1 began, the files of levels 5 and 6 were copied aside so
+that putting them back would be exact. The working pictures are in `pictures/r2-work/` and the pictures that prove each item are in
+`pictures/r2-after/`.
+
+**Item 1, Surprise Countdown seen from the east (must): stopped, and the level was put back as it was.** The first test picture passed the plan's
+first two conditions: at the ready step the front door, the hub, the cake and the record player all stood inside the picture and above Florence's
+band, and the people in the Sun Room were 93 to 110 pixels tall. Within the plan's limits the eye was lowered from 10 to 9, so that the balloons and
+the top rail of the Sun Room's east wall no longer hid the guests' faces. The meter's first place was hidden by the stairs, so the plan's second place
+in the library was used. Every ring then cleared every other ring, the clock and the lever by at least 12 pixels (condition 3). The close camera in the
+Sun Room, however, failed condition 6 at every setting inside the plan's limits. Five settings were tried (`pictures/r2-work/c0` to `c4`, each with a
+picture at "SURPRISE!" and one at the end). The cake stands almost in line between the camera and Teddy, so Teddy is half hidden in every one. The
+bunting and the lanterns hang across the heads. With the field of view at 46 degrees or less the top edge cuts heads (Juno's head top falls 8 to 26
+pixels above the picture, Ravi's 41); with 48 to 50 degrees the faces fall below 90 pixels (Teddy 88, Granny 81, Leo 79, Mabel 84, Mr Okoro 84).
+Mabel's and Mr Okoro's heads overlap, and so do Ravi's and Leo's. At the plan's own values the backs of the nearer chairs fill the lower middle of
+the picture. At best about two family faces met the condition, where five are needed. Condition 7 (a wait of at most 12 seconds) cannot be measured
+on this machine, because the walks run about ten times slower than on a machine with a graphics card. The level's files were put back and `git diff`
+shows no change in level 5; the changed files of the attempt are kept outside the repository in the helper's scratch folder (`item1-attempt/`).
+Two things seen in the attempt are for the design agent: in the section view a large bare grey plinth fills the middle front, and the hub's pole
+rises into empty sky once the upper floor is hidden.
+
+**Item 2a, the cheer (must): passes.** A warm lamp over the table lights the cake and the cloth at the cheer. With the fall-off of light the plan
+did not state set to 2 (the usual value), the cake's middle tier stayed too dark even at the top of the allowed brightness (red 151 at 3.0). With a
+fall-off of 1, at brightness 2.2, the middle tier measures red 175 and the cloth red 198, and no face is burnt out (`pictures/r2-after/6-cheer.jpg`).
+The fall-off of 1 is the builder's choice and is listed in `QUESTIONS.md`.
+
+**Item 2b, the clue cards on the table (must): passes.** The cards lie on the table in two rows, the second row standing on its bottom line, with
+the card under the pointer coming to the front. With seven cards and with sixteen cards every card lies between 318 and 524 pixels down and every
+face is clear (`pictures/r2-after/6-cards-7.jpg`, `6-cards-16.jpg`). With sixteen cards the top of the title of "Pop, the balloon drone" is covered
+by about 9 pixels and "Nook" is slightly overlapped; every word can still be read.
+
+**Item 2c, the last picture (must): passes.** Teddy and Juno stand at the two sides of the open garden door, turned three-quarters towards the
+camera; Leo moves to the table's north side, behind the camera; the balloons and bunting east of 29.6 are hidden; the door's leaf stands open against
+the wall. At the plan's values Teddy's face was 72 pixels across, so within the limits the eye was moved 0.6 towards Teddy (0.56 east and 0.22
+north) and the field of view set to 40. Teddy's face is then 91 pixels and Juno's 125 to 128, both with eyes and mouth; the ship's light, with its
+glow about 54 pixels across, travels in the opening between them; stars show (`pictures/r2-after/6-last-horn.jpg` and `6-last-juno.jpg`). When
+they speak they look at each other, so at Juno's line her face is turned partly away. A potted plant at the right edge, nearer than they are, covers
+about a sixteenth of the picture; it is neither a head, a hand nor a balloon, so it does not fail the condition, but the design agent may want to
+look at it.
+
+**Item 3, Cake Smuggler ends at the cabinet (should): stopped, and put back.** With the plan's camera the cabinet's open door hides its inside, and
+the old cold cabinet is built as one solid block with no inside, so the cake box cannot be seen in it whatever the door does. Juno's face is also half
+covered by the back of a Sun Room chair. Showing the box would need the house itself to change, which this builder may not touch. The test picture
+is `pictures/r2-work/1-end-a.jpg`, and the attempt is kept in the helper's scratch folder (`item3-attempt/`).
+
+**Item 4, Guest Pass Dash's band keeps one row (should): done.** While bands are given the three plates sit on the picture along the bottom
+centre, and Florence's band keeps one row with "Start again" and "Open the front door". To keep the porch clear the plates are about 60 pixels tall
+(the band picture is drawn smaller and the words stay on one line), and they span about x 322 to 958, a little wider than the plan's 373 to 907,
+because "The whole house and garden" needs one line (`pictures/r2-after/2-bands.jpg`). The level's own play passed with no page errors, dragging and
+clicking bands from the new place (`levels/2-guest-pass-dash/pictures/run-20261217-003151-sample/sheet.jpg`).
+
+**Item 5, three small marks (should): done for levels 1 to 4.** Juno's list at the end of Cake Smuggler, Guest Pass Dash, Nook's Clue Chain and
+Secret Spill! now carries the same five labels as the list on the house map beside its pictures, and the 18:00 clock picture is gone; the sheet is
+wider to hold the words. Surprise Countdown has no such five-line list at its end (its list is the half hour's own jobs), so nothing was changed
+there. The dash in Nook's Clue Chain is now the plain dash with no square and no edge. It is hard to see where it falls over Granny's green sleeve and
+hand (`pictures/r2-work/3-result-bell.jpg`, `crop-3-dash.jpg`). The slip part of item 5 belonged to item 1 and was not done.
+
+**Item 6, Juno's face on the garden walk (should): passes.** On the lawn Juno's head turns towards the camera as far as a head turns, and her eyes
+and mouth show (`pictures/r2-after/1-garden-lawn.jpg`).

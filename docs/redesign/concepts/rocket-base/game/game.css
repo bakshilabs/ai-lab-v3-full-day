@@ -29,12 +29,17 @@ html body .trial, html body .top .trial, html body #label.trial, html body #labe
    not open yet: a plain white board, flat, with no raised look and no hand; a click makes it rock and Florence says what has to be done first. */
 .plate.rbs { pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 7px 12px;
   font: 800 17px/1.15 var(--ui-display); color: var(--ui-ink); background: var(--ui-sun, #ffd257); border: 3px solid #4a3a28; border-radius: 6px;
-  box-shadow: 0 5px 0 #3a2c1c; z-index: 3; white-space: nowrap; transform-origin: 50% 100%; }
+  box-shadow: 0 5px 0 #3a2c1c; z-index: 3; white-space: nowrap; transform-origin: 50% 100%;
+  /* (proud test, round 2, item 5) the plate's middle stands at its own small distance from the top of its board */
+  transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - var(--dy, 0px))); }
+/* the thin dark line from the top of a board to its plate, where the plate is more than 30 pixels away; it is not pressable by itself */
+.plate.rbl { pointer-events: none !important; padding: 0; margin: 0; border: 0; border-radius: 1px; min-height: 0; height: 2px; background: #2a2f3a; box-shadow: none; z-index: 2; transform-origin: 0 50%; animation: none; }
+.plate.rbl.away { opacity: 0; transition: opacity 400ms; }
 .plate.rbs:hover { z-index: 6; background: #ffdc78; }
 .plate.rbs .nm { display: inline; }
 /* the launch lawn's signboard has the longest words and stands beside the roof of Launch Control: its words wrap onto two lines and its face stands a
    little to the west of its posts, so that it never covers the closing's signboard */
-.plate.rbs.op { white-space: normal; width: 190px; text-align: center; justify-content: center; margin-left: -80px; }
+.plate.rbs.op { white-space: normal; width: 190px; text-align: center; justify-content: center; }
 .plate.rbs.locked { background: #f4f2ec; color: #3a4150; border-color: #c8c4b8; box-shadow: none; cursor: default; font-weight: 700; }
 .plate.rbs.locked:hover { background: #f4f2ec; }
 .plate.rbs.rock { animation: rbrock 0.6s ease-in-out 1; }

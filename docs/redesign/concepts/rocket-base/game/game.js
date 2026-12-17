@@ -128,7 +128,12 @@ watchPressable({ press: '.plate.rbs.open, .plate.rbs.played, #ask .btn, #corner 
 // nearer and looks down more steeply from the same south-west corner, where the signboards stand apart (run m3; QUESTIONS.md, "The joined game").
 // (proud test, round 1, item M1) a lower view from the south-west with the sea horizon was tried (pictures r1-map-1 and r1-map-2), but from there
 // the signboards stand in one heap over the hall (item M2); which of the two to give up is a decision of direction (QUESTIONS.md), so this stays
-const MAPCAM = { eye: [-18, 72, 46], at: [-6, 0, 5], fov: 42 }; void CAMERAS;
+// (proud test, round 2, item 5) the base map is seen from the south, at the angle of the roll-out picture
+const MAPCAM = { eye: [-4, 36, 84], at: [-4, 10, 0], fov: 36 }; void CAMERAS;
+// each signboard's plate stands at a fixed small distance from the top of its board in the picture, in pixels to the plate's middle (right, up);
+// where it is more than 30 pixels away a thin dark line joins the two
+const PLATE_OFF = { engine: [0, 23], shake: [22, 23], abort: [30, 24], closing: [-15, -22], opening: [-79, -15], nav: [38, 13], count: [0, 15] };
+{ const v = (QS.get('plates') || '').split(';'); for (const q of v) { const [k, x, y] = q.split(','); if (PLATE_OFF[k] && Number.isFinite(+x) && Number.isFinite(+y)) PLATE_OFF[k] = [+x, +y]; } }
 // ?cam=ex,ey,ez,ax,ay,az,fov tries another map camera (for checking only)
 { const v = (QS.get('cam') || '').split(',').map(Number); if (v.length >= 6 && v.every(Number.isFinite)) Object.assign(MAPCAM, { eye: v.slice(0, 3), at: v.slice(3, 6), fov: v[6] || MAPCAM.fov }); }
 function makeMap(rec, list) {
@@ -149,9 +154,11 @@ function makeMap(rec, list) {
   applyMarks(Mp, rec, list);
   // a signboard's face as a plate over its posts
   for (let i = 0; i < N; i++) { const L = LEVELS[i], sg = B.signs[L.sign]; if (!sg) continue;
-    const p = plate(s, '', [sg.top[0], sg.top[1] + 0.6, sg.top[2]], 'rbs');
+    const p = plate(s, '', [sg.top[0], sg.top[1], sg.top[2]], 'rbs'); const [dx, dy] = PLATE_OFF[L.sign] || [0, 23];
+    p.el.style.setProperty('--dx', `${dx}px`); p.el.style.setProperty('--dy', `${dy}px`);
+    let line = null; const dist = Math.hypot(dx, dy); if (dist > 30) { line = plate(s, '', [sg.top[0], sg.top[1], sg.top[2]], 'rbl'); line.el.setAttribute('aria-hidden', 'true'); line.el.style.width = `${dist}px`; line.el.style.transform = `translateY(-50%) rotate(${Math.atan2(-dy, dx)}rad)`; }
     p.el.addEventListener('click', () => clickBoard(i)); p.el.addEventListener('pointerenter', () => { if (!p.el.classList.contains('away')) sfx('beep'); });
-    Mp.boards.push({ i, p, sg, key: '' }); }
+    Mp.boards.push({ i, p, sg, key: '', line }); }
   // the window of Launch Control opens the Evidence Wall (section 7): an unseen box over the building, which the pointer can reach
   const c = PLACES.control, hb = new THREE.Mesh(new THREE.BoxGeometry(c.w * 0.9, 7.5, c.d * 0.9), new THREE.MeshBasicMaterial({ visible: false }));
   hb.position.set(c.x, 3.75, c.z); s.g.add(hb); Mp.wallHit = hb;
@@ -188,13 +195,13 @@ function applyMarks(Mp, rec, list, o = {}) { const { B } = Mp, h = (i) => list.i
 function styleBoards(Mp) { const nx = nextOne();
   for (const b of Mp.boards) { const i = b.i, st = has(i) ? 'played' : isOpen(i) ? 'open' : 'locked', key = `${st}${i === nx ? '-next' : ''}${busy ? '-away' : ''}`;
     // the launch lawn's signboard shows only once the opening has been played (section 7)
-    const show = i > 0 || has(0); b.p.hide = !show; b.sg.root.visible = show;
+    const show = i > 0 || has(0); b.p.hide = !show; b.sg.root.visible = show; if (b.line) { b.line.hide = !show; b.line.el.classList.toggle('away', !!busy); }
     if (b.key === key) continue; b.key = key;
     b.p.el.className = `plate rbs ${st}${i === nx ? ' rb-next' : ''}${busy ? ' away' : ''}${i === 0 ? ' op' : ''}`;
     b.p.el.innerHTML = `<span class="nm">${esc(NAME(i))}</span>${st === 'played' && i > 0 ? '<i class="tick" aria-hidden="true"></i>' : ''}`;
     try { b.sg.set(st === 'locked' ? 'closed' : 'open'); } catch (e) { /* the face stays */ }
     b.p.el.setAttribute('aria-label', NAME(i)); b.p.el.setAttribute('role', st === 'locked' ? 'img' : 'button'); } }
-function showBoards(on) { if (!map) return; for (const b of map.boards) b.p.el.classList.toggle('away', !on); }
+function showBoards(on) { if (!map) return; for (const b of map.boards) { b.p.el.classList.toggle('away', !on); if (b.line) b.line.el.classList.toggle('away', !on); } }
 
 // ---- showing the map, and coming back from a level -------------------------------------------------------------------------------------------------
 function say(text, hold = 0) { clearTimeout(sayTimer); ui({ step: '', say: [text], tray: [], over: '' });
@@ -231,7 +238,8 @@ async function glideTo(i, rec) { busy = true; document.body.classList.add('rb-gl
   await wait(0.2); if (me !== glides) return;
   await glide({ eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov }, 1.1); if (me !== glides) return;
   window.game.lastGlide = (performance.now() - T0) / 1000; finishShow(); }
-const GLIDE_TO = { 1: { eye: [-2, 30, -42], at: [SIGNS.engine[0], 3, SIGNS.engine[1]] }, roll: { eye: [-3, 30, 55], at: [-3, 8, -3] }, 5: { eye: [10, 30, 50], at: [ROCKET_AT.pad[0], 14, ROCKET_AT.pad[1]] } };
+const GLIDE_TO = { 1: { eye: [-30, 7, 31], at: [-30, 6, 13.4] },   // (round 2, item 5) after Engine Fire: north across the lawn to the five flagpoles
+  roll: { eye: [-3, 30, 55], at: [-3, 8, -3] }, 5: { eye: [10, 30, 50], at: [ROCKET_AT.pad[0], 14, ROCKET_AT.pad[1]] } };
 // ?rollat=0.5 stops the roll-out at that part of the way, for checking its pictures only
 const ROLL_AT = QS.has('rollat') ? Math.max(0, Math.min(1, +QS.get('rollat'))) : -1;
 function rollOut() { const B = map.B, R = B.rocket.root, C = B.crawler.root, a = ROCKET_AT.hall, b = ROCKET_AT.pad; R.visible = true; C.rotation.y = 0;

@@ -52,7 +52,7 @@ export const leverFoot = () => [view.clientWidth * LX, view.clientHeight - 8], l
 export const beaconL = beacon(R.group, 1.7); beaconL.root.position.set(...TUNE('bea', [-0.45, 0.9, -2.95]));
 // the beacon's sweeping beam is left out here: so close to the eye it swept across the whole console as a red disc ("nothing glows"); the dome still turns and lights the room
 beaconL.root.traverse((o) => { if (o.isMesh && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; });
-{ const [ix, iz, ir] = TUNE('imani', [-3.25, -0.95, 3.1416]); R.people.imani.root.position.x = ix; R.people.imani.root.position.z = iz; R.people.imani.root.rotation.y = ir; }
+{ const [ix, iz, ir] = TUNE('imani', [-2.95, -0.95, 1.3]); R.people.imani.root.position.x = ix; R.people.imani.root.position.z = iz; R.people.imani.root.rotation.y = ir; }
 export const warn = {}; for (const k of PLUGS) { const w = warnSign(R.gauges[k].root.parent, 0.19); w.root.position.set(0.25, 0.16, 0.06); warn[k] = w; }
 // the heat picture's own drawing: an even glow, dimmer at Low, dark when out, and the cold white jet with a thin ring round it
 const heatShape = [[0, 0, 1, 1, 1, 1, 0, 0], [0, 0, 1, 1, 1, 1, 0, 0], [0, 1, 1, 1, 1, 1, 1, 0], [0, 1, 1, 1, 1, 1, 1, 0], [1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1]];
@@ -69,7 +69,7 @@ const flameLight = new THREE.PointLight('#ffd2a0', 0, 7, 1.8); flameLight.positi
 
 // ---- the people -------------------------------------------------------------------------------------------------------------------------------
 export const gus = R.people.gus, imani = R.people.imani, tick = B.tick_;
-export const GUS_HOME = new THREE.Vector3(...TUNE('gus', [2.72, 0, -0.62]));
+export const GUS_HOME = new THREE.Vector3(...TUNE('gus', [2.45, 0, -0.62]));
 gus.at(GUS_HOME.x, 0, GUS_HOME.z).face(TUNE('gusf', [-2.6])[0]).pose('stand'); gus.look(EYE.toArray());
 tick.root.position.set(...TUNE('tick', [3.55, 0, -2.05])); tick.root.rotation.y = -0.45; tick.follow(EYE.toArray());
 // Gus's torch: a small warm lamp in his hand, shown only when he walks out to the stand
@@ -87,6 +87,16 @@ export const E = B.engine;
 const pipeAt = () => { const v = new THREE.Vector3(1.75, -1.9, 1.02); E.root.localToWorld(v); return v; };
 const chute = B.chuteOut.clone();
 const dir = new THREE.Vector3(m.x - chute.x, 0, m.z - chute.z).normalize().multiplyScalar(-1);   // the flame turns out of the chute, over the sea
+// (proud test, round 2, item 2a) the engine's own flame half as wide again, and a tongue of flame out of the chute's mouth, over the sea
+E.flame.scale.set(1.5, 1, 1.5);
+const TONGUE = TUNE('tongue', [4.5, 0]);   // the tongue's height above the chute, and how far out of the mouth it starts
+const tongue = new THREE.Group(); tongue.position.set(chute.x + dir.x * TONGUE[1], chute.y + TONGUE[0], chute.z + dir.z * TONGUE[1]); B.g.add(tongue); tongue.visible = false;
+tongue.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+const tongueCones = [[9, 1.7, '#ff8a3a', 1.6, 0.55], [7, 1.2, '#9ad4ff', 2.2, 0.7], [4.5, 0.7, '#ffffff', 3.0, 0.9]].map(([h, r, hex, k, op]) => { const sg = new THREE.Group(); tongue.add(sg);
+  const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 32, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  c.position.y = h / 2; sg.add(c); return sg; });
+function setTongue(t) { const k = ENG.kFlame; tongue.visible = k >= 0.02; if (!tongue.visible) return; const full = Math.max(0, (k - 0.22) / 0.78), f = 0.94 + Math.sin(t * 41) * 0.03 + Math.sin(t * 17) * 0.03, L = (0.25 + 0.75 * full) * f;
+  tongueCones.forEach((sg, i) => { sg.scale.set(1, L, 1); sg.visible = i > 0 || full > 0.02; }); }
 export const ENG = { model: burn({ firing: 'A' }), lever: 'stop', rate: 1, paused: false, warned: false, kFlame: 0, quiv: true, snap: null, shown: {}, held: {}, hold: false };
 export function newBurn(firing, o = {}) { ENG.model = burn({ firing, ...o }); ENG.warned = false; ENG.snap = null; ENG.hold = false; return ENG.model; }
 
@@ -119,10 +129,11 @@ s.tick = (t, dt) => {
   if (!ENG.paused) { const sg = B.standGroup; sg.userData.x0 = sg.userData.x0 ?? sg.position.x; sg.position.x = sg.userData.x0 + (full ? Math.sin(T * 47) * 0.025 : 0); }
   E.setFlame(full ? 'full' : lit ? 'low' : 0);
   ENG.kFlame += ((full ? 1 : lit ? 0.22 : 0) - ENG.kFlame) * Math.min(1, d * 1.6);
+  setTongue(T);
   flameLight.intensity = ENG.kFlame * 5 * (0.93 + Math.sin(T * 37) * 0.04 + Math.sin(T * 13) * 0.03);
   const jet = !!(readings().jet && (lit || ENG.snap));
   // steam rolls out of the chute over the sea; a thin white jet at the side of the engine in firing B
-  if (!ENG.paused) { if (ENG.kFlame > 0.4 && Math.random() < ENG.kFlame * 0.9) B.steam.puff(chute.x + dir.x * 2, chute.y + 3, chute.z + dir.z * 2, 1, 2.6 * ENG.kFlame, [dir.x * 9, 1.2, dir.z * 9]);
+  if (!ENG.paused) { if (ENG.kFlame > 0.4 && Math.random() < ENG.kFlame * 0.9) B.steam.puff(chute.x + dir.x * (2 + 7 * ENG.kFlame), chute.y + 3, chute.z + dir.z * (2 + 7 * ENG.kFlame), 1, 2.6 * ENG.kFlame, [dir.x * 9, 1.2, dir.z * 9]);
     else if (ENG.kFlame > 0.05 && Math.random() < 0.12) B.steam.puff(chute.x, chute.y + 4, chute.z, 1, 0.8, [dir.x * 3, 0.6, dir.z * 3]);
     // the clean burn at twice the speed is the spectacle of the level: a second, larger roll of steam out over the sea
     if (full && ENG.rate >= 2 && ENG.model.clampFixed && Math.random() < 0.8) B.steam.puff(chute.x + dir.x * 4, chute.y + 4, chute.z + dir.z * 4, 1, 4.2, [dir.x * 12, 2.2, dir.z * 12]);
@@ -168,16 +179,17 @@ export function poke(k) { R.gauges[k].poke(); }
 
 // ---- Gus's movements ---------------------------------------------------------------------------------------------------------------------------
 // out of the bunker door on the right, then seen through the slot at the stand, and back
-const STAND_SPOT = () => { const sg = B.standGroup; sg.updateMatrixWorld(true); return sg.localToWorld(new THREE.Vector3(-2.4, 0, 3.6)); };
+const STAND_SPOT = () => { const sg = B.standGroup; sg.updateMatrixWorld(true); return sg.localToWorld(new THREE.Vector3(GUS_STAND[0], GUS_STAND[1], GUS_STAND[2])); };
+const GUS_STAND = TUNE('gusstand', [-4.5, 0, 3.6, 1.6]);   // (proud test, round 2, item 2b) where Gus stands at the stand, and his scale there
 export async function gusOut(what, sec = 3) {
   torch.visible = what === 'torch'; spanner.visible = what === 'spanner';
   gus.look(null); gus.face(-Math.PI / 2 - 1.2); const p0 = gus.root.position.clone();
   await tw(0.9, (q) => { gus.root.position.set(p0.x + (4.7 - p0.x) * ease(q), 0, p0.z + (0.6 - p0.z) * ease(q)); });
   // at the stand, small through the slot
-  g.remove(gus.root); B.g.add(gus.root); const sp = STAND_SPOT(); gus.root.position.set(sp.x, groundAt(sp.x, sp.z), sp.z); gus.face(Math.atan2(m.x - sp.x, m.z - sp.z)); gus.root.scale.setScalar(1);
+  g.remove(gus.root); B.g.add(gus.root); const sp = STAND_SPOT(); gus.root.position.set(sp.x, groundAt(sp.x, sp.z), sp.z); gus.face(Math.atan2(m.x - sp.x, m.z - sp.z)); gus.root.scale.setScalar(GUS_STAND[3]); torch.visible = true;   // (proud test, round 2, item 2b) larger at the stand, with his lamp lit
   if (what === 'spanner') { for (let i = 0; i < 3; i++) { gus.pose('hold'); await tw(0.6, (q) => { gus.RA.rotation.x = -1.1 - Math.sin(q * Math.PI) * 0.9; }); sfx('ratchet'); } await tw(Math.max(0.4, sec - 2.2), () => {}); }
   else { gus.pose('point'); await tw(sec, (q) => { gus.root.rotation.y = Math.atan2(m.x - sp.x, m.z - sp.z) + Math.sin(q * Math.PI * 2) * 0.5; }); }
-  B.g.remove(gus.root); g.add(gus.root); gus.pose('stand');
+  B.g.remove(gus.root); g.add(gus.root); gus.root.scale.setScalar(1); gus.pose('stand');
   gus.root.position.set(4.7, 0, 0.6); await tw(0.9, (q) => { gus.root.position.set(4.7 + (GUS_HOME.x - 4.7) * ease(q), 0, 0.6 + (GUS_HOME.z - 0.6) * ease(q)); });
   gus.face(-2.75); gus.look(EYE.toArray()); torch.visible = false; spanner.visible = false; }
 export function gusPose(n) { gus.pose(n); }

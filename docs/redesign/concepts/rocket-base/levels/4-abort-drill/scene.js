@@ -34,7 +34,7 @@ export function dsk() { const W0 = view.clientWidth || 1280, H0 = view.clientHei
 export function DS(x, y) { const W0 = view.clientWidth || 1280, H0 = view.clientHeight || 530, k = dsk(); return [x * k + (W0 - DESIGN.w * k) / 2, y * k + (H0 - DESIGN.h * k)]; }
 // where the brief's people stand in the design frame: the top of the head and the size (head to feet) in design pixels
 export const FRAME = {
-  imani: { head: [606, 112], size: 338 }, zara: { head: [1228, 150], size: 306 }, tomas: { head: [318, 292], foot: [334, 524], size: 232 }, tick: { head: [1228, 368], size: 164 },
+  imani: { head: [606, 112], size: 338 }, zara: { head: [1228, 150], size: 306 }, tomas: { head: [TUNE('tomasX', [448])[0], 250], foot: [TUNE('tomasX', [448])[0], 520], size: 270 }, tick: { head: [1228, 368], size: 164 },
   board: { x: 652, y: 96, w: 530, h: 368 },   // the fail-safe board (drawn by level.js), with its drill clock above it
 };
 
@@ -70,7 +70,7 @@ export const imani = R.people.imani, zara = R.people.zara, tomas = R.people.toma
 // Tomas kneels just outside the open hatch, between it and the camera, facing it; Flump fills the hatch's opening so that his face can be read
 { const hw = new THREE.Vector3(); K.hatch.getWorldPosition(hw); const d = new THREE.Vector3(EYE.x - hw.x, 0, EYE.z - hw.z).normalize(); const [tk, ts] = TUNE('tomasAt', [1.1, -0.7]);
   const side = new THREE.Vector3(-d.z, 0, d.x); const q = hw.clone().addScaledVector(d, tk).addScaledVector(side, ts); tomas.at(q.x, TY, q.z).face(Math.atan2(hw.x - q.x, hw.z - q.z)); tomas.look(hw.toArray()); }
-{ const [fs, fy] = TUNE('flump', [1.25, -1.35]); flump.root.scale.setScalar(fs); flump.root.position.y = fy; }
+{ const [fs, fy] = TUNE('flump', [0.8, -0.6]); flump.root.scale.setScalar(fs); flump.root.position.y = fy; }
 // Each person is fitted by calculation to their place in the design frame: their size from the top of the head to the feet, then their place
 // from the top of the head, a few times over, moving across the picture (along the camera's right and up), so that the brief's sizes come out.
 const _v = new THREE.Vector3();
@@ -101,7 +101,11 @@ function fitFolk(camera) {
   standAt(camera, imani.root, headTop(imani), A(F.imani.head), A([F.imani.head[0], F.imani.head[1] + F.imani.size]), eye);
   standAt(camera, zara.root, headTop(zara), A(F.zara.head), A([F.zara.head[0], F.zara.head[1] + F.zara.size]), eye);
   standAt(camera, tick.root, () => tick.root.localToWorld(_v.set(0, 2.0, 0)).clone(), A(F.tick.head), A([F.tick.head[0], F.tick.head[1] + F.tick.size]), eye);
-  { const hw = new THREE.Vector3(); K.hatch.getWorldPosition(hw); standAt(camera, tomas.root, headTop(tomas), A(F.tomas.head), A(F.tomas.foot), hw); tomas.root.rotation.y += TUNE('tomasTurn', [0.9])[0]; tomas.pose('stick'); tomas.look(null); }
+  { const hw = new THREE.Vector3(); K.hatch.getWorldPosition(hw); standAt(camera, tomas.root, headTop(tomas), A(F.tomas.head), A(F.tomas.foot), eye);
+    // (proud test, round 2, item 3) Tomas faces the child, turned 0.5 of a radian towards the hatch, and looks at the hatch
+    { const tp = new THREE.Vector3(); tomas.root.getWorldPosition(tp); const ac = tomas.root.rotation.y, ah = Math.atan2(hw.x - tp.x, hw.z - tp.z); let d = ah - ac; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      tomas.root.rotation.y = ac + Math.sign(d) * Math.min(Math.abs(d), TUNE('tomasTurn', [0.5])[0]); }
+    tomas.pose('stick'); tomas.look(hw.toArray()); }
   imani.look(eye.toArray()); zara.look(eye.toArray());
   // the practice stick's stand stays at Zara's side: it is moved with her, in front of her right hand
   if (stand) { const z = new THREE.Vector3(); zara.root.getWorldPosition(z); const right = new THREE.Vector3(), up = new THREE.Vector3(), f = new THREE.Vector3(); camera.matrixWorld.extractBasis(right, up, f);

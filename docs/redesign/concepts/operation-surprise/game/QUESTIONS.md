@@ -113,3 +113,26 @@ layout of those lists, so they were left as pictures.
 **The hung tag in Secret Spill!** The tag hanging on a device is drawn at 128 pixels, where "Ask the person first" is cut to "Ask the pers". The
 result notes now draw it at its full 158 pixels (item 9b). Whether the hung tag should also grow is left, because it hangs in the picture over the
 device and a larger tag covers more of the room.
+
+## Round 2 (17 December 2026)
+
+**Item 1, Surprise Countdown from the east, could not pass, so the level was put back as it was.** The close camera in the Sun Room fails
+condition 6 at every setting inside the plan's limits. The cake stands between the camera and Teddy; the bunting and lanterns hang across the heads;
+at 46 degrees or less heads are cut by the top edge, and at 48 to 50 degrees the faces are 79 to 88 pixels, below the 90 needed; Mabel and Mr Okoro
+overlap, and so do Ravi and Leo. At best two family faces pass, where five are needed. The camera, the seating or the decorations would have to be
+designed again, which is a decision for the design agent. Condition 7 could not be measured here. The probe pictures are in `pictures/r2-work/`
+(`5-ready-*`, `crop-*`, `c0` to `c4`).
+
+**Item 2a, the lamp's fall-off.** The plan gave the brightness of the warm lamp but not how quickly its light falls off. Only a fall-off of 1 makes
+the cake's middle tier bright enough (red 175 against 170 needed); the usual value of 2 fails even at the brightest allowed. The builder chose 1. The
+setting can be checked with `?decay=` and `?lamp=` on level 6.
+
+**Item 3, Cake Smuggler's end at the cabinet, could not be built.** The old cold cabinet in `house/rooms.js` is one solid block with a door on its
+front, so nothing inside it can be seen, and with the plan's camera the open door hides the front anyway. Juno's face is half covered by a Sun Room
+chair. The level's end was left as it was. Showing the box needs a cabinet with an inside (a change to the house) or another picture.
+
+**Item 4, the plates' width.** The plates span about 636 pixels, not the plan's 534, so that "The whole house and garden" stays on one line at a
+height of about 60 pixels.
+
+**Item 5, Surprise Countdown's list.** Surprise Countdown ends with the half hour's own list of jobs, not Juno's five-line party list, so the five
+labels were not added there. The plain dash in Nook's Clue Chain is hard to see against Granny's sleeve.

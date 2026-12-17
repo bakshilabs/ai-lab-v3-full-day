@@ -113,6 +113,12 @@
 .tm-decide.can:hover { transform: translateY(-2px); }
 .tm-decide.chosen { background: #e0b830; color: var(--ink); transform: translateY(5px); box-shadow: 0 1px 0 #1a1d24, inset 0 4px 8px rgba(0, 0, 0, .35); }
 .tm-decide.off { display: none; }
+/* (proud test, round 2, item 1c) from the last count to the result nothing on the desk can be pressed, so the kept decision is not yellow:
+   a white face, a teal edge and a small teal tick before its word */
+:is(body[data-tm-step="go"], body[data-tm-step="last-count"], body[data-tm-step="liftoff"], body[data-tm-step="in-space"], body[data-tm-step="result"], body[data-tm-step="end"]) .tm-decide.chosen:not(.can) {
+  background: #fff; color: var(--ink); border: 3px solid #1f9a96; transform: none; box-shadow: none; }
+:is(body[data-tm-step="go"], body[data-tm-step="last-count"], body[data-tm-step="liftoff"], body[data-tm-step="in-space"], body[data-tm-step="result"], body[data-tm-step="end"]) .tm-decide.chosen:not(.can)::before {
+  content: "\2713"; color: #1f9a96; font-size: 20px; margin-right: 6px; }
 .tm-desk .tm-main { position: absolute; right: 14px; top: 12px; min-width: 190px; max-width: 250px; min-height: 66px; padding: 4px 14px; font-size: 19px; line-height: 1.1; white-space: normal; }
 .tm-desk .tm-balloon { position: absolute; left: 922px; top: 12px; width: 150px; min-height: 66px; padding: 4px 10px; font-size: 17px; line-height: 1.1; white-space: normal; }
 .tm-fix { position: absolute; min-height: 44px; padding: 4px 14px; font-size: 17px; white-space: nowrap; z-index: 7; }

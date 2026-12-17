@@ -67,7 +67,7 @@
 @keyframes st-nudge { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 25% { transform: translate(-50%, -50%) scale(1.25); } 60% { transform: translate(-50%, -50%) scale(.95); } }
 
 /* the weighing dial in the front of the table, and the line "Too heavy to reach space" */
-.st-weigh { position: absolute; width: 86px; transform: translate(-50%, -50%); z-index: 3; pointer-events: none !important; text-align: center; }
+.st-weigh { position: absolute; width: 86px; transform: translate(-50%, calc(-50% - 22px)); /* (proud test, round 2, item 6) 22 pixels higher, so that "Weight" is whole above the band */ z-index: 3; pointer-events: none !important; text-align: center; }
 .st-weigh svg { display: block; width: 86px; height: 86px; filter: drop-shadow(0 4px 4px rgba(10, 16, 30, .4)); }
 .st-weigh .needle { transform-origin: 43px 47px; transition: transform .6s cubic-bezier(.3, 1.6, .5, 1); }
 .st-wname { display: block; margin-top: -4px; color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .9), 0 0 3px rgba(20, 28, 48, .85); font: 800 15px/1 var(--ui-body, system-ui, sans-serif); }

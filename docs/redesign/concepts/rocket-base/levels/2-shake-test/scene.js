@@ -7,6 +7,7 @@ import { newScene, setScene, start, QS, SPEED, cam, view, THREE, tw, ease } from
 import { buildBase } from '../../base/base.js';
 import { mat } from '../../base/mats.js';
 import { PARTS } from '../../base/shake-model.js';
+import { PLACES } from '../../base/layout.js';
 import { alive } from '../../base/alive.js';
 import { sfx, loop } from '../../base/base-sound.js';
 import * as REC from '../../base/record.js';
@@ -24,6 +25,15 @@ export const R = B.room, K = R.rocketTop, T = R.table, TOP = R.tableTop;
 B.setTime(9); B.setFlags(2, COLOUR);
 T.updateMatrixWorld(true); const TC = T.getWorldPosition(new THREE.Vector3());
 B.focus([TC.x - 3, TC.z - 4], 40);
+
+// ---- (proud test, round 2, item 6) the hall's west and north walls, just inside, so that no sky or grass shows at the picture's sides, and the eight
+// parts' own shapes made large enough to be known (the yellow rings keep their size and places)
+{ const HP = PLACES.hall, hx0 = HP.x - HP.w / 2, hx1 = HP.x + HP.w / 2, hz0 = HP.z - HP.d / 2, hz1 = HP.z + HP.d / 2, hh = HP.h || 60;
+  const wm = new THREE.MeshStandardMaterial({ color: '#5d6675', roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
+  const west = new THREE.Mesh(new THREE.PlaneGeometry(hz1 - hz0, hh), wm); west.rotation.y = Math.PI / 2; west.position.set(hx0 + 0.05, hh / 2, (hz0 + hz1) / 2); west.receiveShadow = true; R.group.add(west);
+  const north = new THREE.Mesh(new THREE.PlaneGeometry(hx1 - hx0, hh), wm); north.position.set((hx0 + hx1) / 2, hh / 2, hz0 + 0.05); north.receiveShadow = true; R.group.add(north); }
+{ const SC = { antennaDish: [2.0, 2.0, 2.0], cameraPod: [2.4, 2.4, 2.4], hatch: [1.4, 1.4, 1.4], solarHinge: [1.4, 1.4, 1.4], fin: [1.6, 1.6, 1.6], pipeBracket: [1.8, 1, 1.8], cableBundle: [2.6, 1, 2.6] };
+  if (!QS.has('noscale')) for (const [n, v] of Object.entries(SC)) if (K.parts[n]) K.parts[n].inner.scale.set(...v); }
 
 // ---- the camera: on the hall floor at a child's eye height, in the far corner of the hall, looking across at the table; it never moves -------------
 // The brief asks for the whole top half (24 units on a table 2 units high) at least 470 pixels tall. In a hall 18 units across that needs a wide lens.

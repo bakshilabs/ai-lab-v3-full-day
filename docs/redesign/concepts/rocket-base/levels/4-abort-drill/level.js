@@ -52,7 +52,7 @@ const WD = {
   noneOne: 'One drill had no safe plan. Look at its socket and try a different post.',
   noneMany: (n) => `${NUM[n]} drills had no safe plan. Look at their sockets and try a different post.`,
   gentler: 'Every drill ended safely. Some of these troubles have a gentler safe plan that keeps the flight as well. Escape is for when nothing else is safe.',
-  best: 'Every drill ended safely, and Kestrel only gave up the flight when nothing else was safe. For failing engines after lift-off, Escape was the best plan there was.',
+  best: 'Every drill ended safely. For failing engines after lift-off, Escape was the best plan there was.',
   endImani: 'Now Kestrel knows what to do when we do not have time to tell it.',
   end: 'The four tests are done. Launch is before dawn tomorrow.',
   // the names printed on the board and the drill clock (BRIEF.md)

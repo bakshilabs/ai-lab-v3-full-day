@@ -72,8 +72,8 @@ export const EYE = RW(C0[0], C0[1], C0[2]), LOOK = RW(C0[3], C0[4], C0[5]);
 // camera is tipped up just enough to hold Kestrel, its flame and its column of steam over their heads.
 // The beach: wide and level from the beach in the south-east, with the sea's horizon low across the picture (a lens shift, so that nothing leans), the
 // empty pad and its tower small at the left, the tracking dish, and the trail curving up and across the sky.
-const LAWNV = TUNE('lawnv', [-17, 15, 1.1, 3.6, 25, 70]);   // x, z, eye height, how far ahead the crowd stands, how far the camera tips up (degrees), lens
-const BEACHV = TUNE('beachv', [34, 38, 2.2, -10, 84, 0, 30]); // x, z, eye height, the bearing east of north, lens, lens shift, how far the camera tips up (degrees)
+const LAWNV = TUNE('lawnv', [-17, 15, 1.1, 3.6, 25, 70]);  // (proud test, round 2, item 1d could not be met in its tuning range: see ../../QUESTIONS.md, so this is round 1's view)   // x, z, eye height, how far ahead the crowd stands, how far the camera tips up (degrees), lens
+const BEACHV = TUNE('beachv', [30, 36, 2.2, 22, 90, 0.46, 0]);  // (proud test, round 2, item 1e) level, with the lens shifted upward // x, z, eye height, the bearing east of north, lens, lens shift, how far the camera tips up (degrees)
 const lawnEye = new THREE.Vector3(LAWNV[0], groundAt(LAWNV[0], LAWNV[1]) + LAWNV[2], LAWNV[1]);
 const lawnDir = new THREE.Vector3(PX - LAWNV[0], 0, PZ - LAWNV[1]).normalize(), lawnRight = new THREE.Vector3(-lawnDir.z, 0, lawnDir.x);
 export const lawnFolk = (() => { const spots = [-3.4, -2.0, 2.0, 3.3, 4.6].map((o, i) => { const x = LAWNV[0] + lawnDir.x * (LAWNV[3] + (i % 2) * 0.7) + lawnRight.x * o, z = LAWNV[1] + lawnDir.z * (LAWNV[3] + (i % 2) * 0.7) + lawnRight.z * o;
@@ -170,8 +170,13 @@ const flame = new THREE.Group(); K.root.add(flame); flame.visible = false;
 { const core = new THREE.Mesh(new THREE.ConeGeometry(1.3, 9, 18, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(2.4), transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }));
   core.rotation.x = Math.PI; core.position.y = -4.6; flame.add(core);
   const blue = new THREE.Mesh(new THREE.ConeGeometry(2.2, 14, 18, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color('#9fd4ff').multiplyScalar(1.6), transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
-  blue.rotation.x = Math.PI; blue.position.y = -7; flame.add(blue); flame.userData.parts = [core, blue]; }
-export function setFlame(k) { flame.visible = k > 0.01; flame.scale.set(0.4 + 0.6 * k, 0.2 + 0.8 * k, 0.4 + 0.6 * k); for (const m of flame.userData.parts) m.material.opacity = (m === flame.userData.parts[0] ? 0.95 : 0.55) * Math.min(1, k * 1.4); launchLight.intensity = VIEW.mode === 'room' ? k * 260 : 0; }
+  blue.rotation.x = Math.PI; blue.position.y = -7; flame.add(blue);
+  // (proud test, round 2, item 1b) a third, outer cone so that the flame reads against the white steam
+  const outer = new THREE.Mesh(new THREE.ConeGeometry(3.0, 20, 18, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff9a4a').multiplyScalar(1.4), transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide }));
+  outer.rotation.x = Math.PI; outer.position.y = -10; flame.add(outer); flame.userData.parts = [core, blue, outer]; flame.userData.base = [0.95, 0.55, 0.4]; }
+// (proud test, round 2, item 1e) in the beach view the flame is drawn larger, so that it is seen as a bright point at the head of the trail
+export const FLAME = { size: 1 };
+export function setFlame(k) { flame.visible = k > 0.01; const z = FLAME.size; flame.scale.set((0.4 + 0.6 * k) * z, (0.2 + 0.8 * k) * z, (0.4 + 0.6 * k) * z); flame.userData.parts.forEach((m, i) => { m.material.opacity = flame.userData.base[i] * Math.min(1, k * 1.4); }); launchLight.intensity = VIEW.mode === 'room' ? k * 260 : 0; }
 // steam from the water under the pad: k is how strong; it rolls out sideways
 export function padSteam(n, k = 1) { const s0 = VIEW.padK; for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2; B.steam.puff(PX + Math.cos(a) * 4 * s0, 2 * s0, PZ + Math.sin(a) * 4 * s0, 1, 3.2 * s0 * k, [Math.cos(a) * 5 * s0, 1.5 * s0, Math.sin(a) * 5 * s0]); } }
 // how high Kestrel has climbed, in units of the full-size rocket (the room's view scales it with the pad)

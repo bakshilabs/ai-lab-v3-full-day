@@ -12,7 +12,7 @@ import * as REC from '../../base/record.js';
 import { lines as cardLines, PART, list, cap } from '../../base/evidence.js';
 import { READINGS, NEXT_MORNING, TESTED_TO, covers } from '../../base/wind-model.js';
 import { THREE, view, QS, SPEED, sfx as sfx0, AT, B, K, gus, priya, wen, imani, tick, zara, tomas, layer, el, tickers, go, DS, dsk, PAUSE, probe, VIEW, TURN, turnTick,
-  beacon, WINDOW, clouds, balloonAt, setFlame, padSteam, rise, trail, scorch, setView, CREW, crewWrap, amb, liftRoom, trailPoint } from './scene.js';
+  beacon, WINDOW, clouds, balloonAt, setFlame, padSteam, rise, trail, scorch, setView, FLAME, CREW, crewWrap, amb, liftRoom, trailPoint } from './scene.js';
 
 // ---- the words (BRIEF.md and WORDS-WRITTEN.md) ------------------------------------------------------------------------------------------------
 const NUMW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
@@ -230,8 +230,8 @@ for (const st of STATIONS) { const a = AT_ST[st]; const r = el('button', `tm-rin
 function lamp(st, v) { NAME[st].querySelector('.lamp').innerHTML = v === 'go' ? TEAL(16) : v === 'no' ? OCT(16) : DIM(16); }
 // the rings of the things to look at closely: the window, Tick and Wen (the balloon panel and the cards are pressed themselves)
 const LOOKR = {};
-for (const [k, w, h] of [['window', 440, 170], ['tick', 104, 150], ['wen', 132, 132]]) { const r = el('button', 'tm-ring tm-d'); r.type = 'button'; r.dataset.tm = `look-${k}`; r.hidden = true; r.style.width = `${w}px`; r.style.height = `${h}px`;
-  if (k === 'window') r.style.borderRadius = '50%'; r.addEventListener('click', (e) => { e.stopPropagation(); lookAt(k === 'wen' ? 'wen' : k); }); layer.append(r); LOOKR[k] = r; }
+for (const [k, w, h] of [['window', 486, 132], ['tick', 104, 150], ['wen', 132, 132]]) { const r = el('button', 'tm-ring tm-d'); r.type = 'button'; r.dataset.tm = `look-${k}`; r.hidden = true; r.style.width = `${w}px`; r.style.height = `${h}px`;
+  if (k === 'window') r.style.borderRadius = '18px'; /* (proud test, round 2, item 7) a frame with rounded corners fitted to the middle panes, below the clock */ r.addEventListener('click', (e) => { e.stopPropagation(); lookAt(k === 'wen' ? 'wen' : k); }); layer.append(r); LOOKR[k] = r; }
 // the one place where a thing comes forward, in the upper middle of the picture
 const fwd = el('div', 'tm-fwd tm-d'); fwd.dataset.tm = 'forward'; fwd.hidden = true; layer.append(fwd);
 fwd.addEventListener('click', (e) => { e.stopPropagation(); closeFwd(); });
@@ -265,7 +265,7 @@ function placeAll() {
   placeDesign(crewWrap, 590, 282);
   for (const st of STATIONS) { const a = AT_ST[st]; if (st === 'crew') placeDesign(RING[st], 584, 276); else placeDesign(RING[st], a.ring[0] - a.ring[2], a.ring[1] - a.ring[2]);
     placeDesign(NAME[st], a.name[0], a.name[1]); NAME[st].style.transform += ' translateX(-50%)'; placeDesign(FIX[st], a.name[0] - 60, a.name[1] - 64); }
-  placeDesign(LOOKR.window, 380, 40); placeDesign(LOOKR.tick, 820, 296); placeDesign(LOOKR.wen, 980, 110);
+  placeDesign(LOOKR.window, 352, 110); placeDesign(LOOKR.tick, 820, 296); placeDesign(LOOKR.wen, 980, 110);
   for (const k of Object.keys(PLATE_AT)) placeDesign(PLATE[k], ...PLATE_AT[k]);
   if (bubbleEl) { const who = [...bubbleEl.classList].find((c) => BUB_AT[c]); placeDesign(bubbleEl, ...(BUB_AT[who] || [540, 104])); }
   for (const g of goMarks) { const a = AT_ST[g.dataset.at]; const [x, y] = g.dataset.at === 'imani' ? [1120, 120] : g.dataset.at === 'crew' ? [720, 252] : [a.ring[0], a.ring[1] - a.ring[2] - 4]; placeDesign(g, x, y); g.style.transform += ' translate(-50%, -100%)'; }
@@ -493,6 +493,7 @@ async function launch() { S.phase = 'launch'; setStep('go'); S.noPress = true; u
   setClock(WD.clock.lift); clockEl.classList.add('lift'); S.running = false; for (const g of goMarks.splice(0)) g.remove();
   await liftOff(); }
 // ?at=liftoff-room, liftoff-lawn and liftoff-beach play the lift-off up to two seconds into that view and stop there, for checking the three pictures
+const STEAM = (new URLSearchParams(location.search).get('liftsteam') || '2,0.8').split(',').map(Number); // (proud test, round 2, item 1b) less steam in the room view, so the flame is seen
 const LIFT_AT = { 'liftoff-room': 0, 'liftoff-lawn': 1, 'liftoff-beach': 2 }, FREEZE = LIFT_AT[AT];
 function viewTw(v, sec, f) { if (FREEZE === undefined) return ptw(sec, f, true); if (v < FREEZE) { f(1); return Promise.resolve(); }
   return ptw(sec / 2, (q) => f(q / 2), true).then(() => new Promise(() => { tickers.push(() => f(0.5)); })); }
@@ -503,15 +504,15 @@ async function liftOff() { S.noPress = true; setStep('liftoff'); updateNext(); S
   // (proud test, round 1, item L1a) the crew screen and the wind panel step aside for these four seconds, the whole window shows, and Imani looks up at it
   layer.classList.add('lifting'); liftRoom(true); { const kp = new THREE.Vector3(); K.root.getWorldPosition(kp); imani.look([kp.x, kp.y + 10, kp.z]); }
   let stood = false;
-  await viewTw(0, 4, (q) => { rise(q * q * 40); padSteam(3, 1.2); if (q > 0.3 && !stood) { stood = true; call(gus, 'cheer'); call(priya, 'cheer'); call(wen, 'cheer'); sfx('ring'); } }, true);
+  await viewTw(0, 4, (q) => { rise(48 * q * q); padSteam(STEAM[0], STEAM[1]); if (q > 0.3 && !stood) { stood = true; call(gus, 'cheer'); call(priya, 'cheer'); call(wen, 'cheer'); sfx('ring'); } }, true);
   // second, from the launch lawn among the crowd
   layer.classList.remove('lifting'); setView('lawn'); B.setWind(1); if (B.gulls) call(B.gulls, 'lift', 6); sfx('whoosh'); says([WD.lift[1]]); VIEW.shake = 0.6;
   await viewTw(1, 4, (q) => { const h = 2 + q * 8; rise(h); padSteam(2, 1.4); trail(Math.max(0, h - 2) / 260); }, true);
   // third, from the beach, wide: the trail curves up and away over the sea, and the tracking dish follows it
-  setView('beach'); says([WD.lift[2]]); VIEW.shake = 0;
-  await viewTw(2, 4, (q) => { const t = Math.min(1, 0.45 + q * 1.1); trail(t); const p = trailPoint(t), p2 = trailPoint(Math.min(1, t + 0.01)); K.root.position.copy(p); K.root.lookAt(p2); K.root.rotateX(Math.PI / 2); if (B.dishHead) B.dishHead.rotation.x = -q * 0.6; }, true);
+  setView('beach'); FLAME.size = 2.2; setFlame(1); says([WD.lift[2]]); VIEW.shake = 0;
+  await viewTw(2, 4, (q) => { const t = Math.min(1, 0.2 + q * 0.8); trail(t); const p = trailPoint(t), p2 = trailPoint(Math.min(1, t + 0.01)); K.root.position.copy(p); K.root.lookAt(p2); K.root.rotateX(Math.PI / 2); if (B.dishHead) B.dishHead.rotation.x = -q * 0.6; }, true);
   // back in the room: the pad is empty, blackened and steaming
-  setFlame(0); K.root.visible = false; scorch(true); setView('room'); amb('engine', 0.0001, 1.5); amb('hum', 0.0001, 1.5); sfx('ring');
+  FLAME.size = 1; setFlame(0); K.root.visible = false; scorch(true); setView('room'); amb('engine', 0.0001, 1.5); amb('hum', 0.0001, 1.5); sfx('ring');
   TURN_TO.gus = 1; TURN_TO.priya = 0.6; call(gus, 'cheer'); call(imani, 'nod'); CREW.lean = 1; CREW.grin = 1; padSteam(12, 1); S.noPress = false;
   S.phase = 'held'; setStep('in-space'); updateNext(); bubble('crew', WD.inSpace);
   await H(WD.zaraCalls); bubbleOff(); await result(); }

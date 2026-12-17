@@ -449,7 +449,8 @@ async function up() {
   await sleep(1.6); if (my !== S.gen) return; bubbleOff(); says([WD.upTrail]);
   // the camera lifts slowly from the faces, up the white trail, for 4 seconds
   document.body.dataset.clUp = '1';
-  await new Promise((res) => { const t0 = performance.now(); const f = () => { const q = Math.min(1, (performance.now() - t0) / (4000 / SPEED)); VIEW.up = q; CAMFIT.w = 0; if (q >= 1) { tickers.splice(tickers.indexOf(f), 1); res(); } }; tickers.push(f); });
+  // (proud test, round 2, item 4e) the picture half-way up the lift was an empty pale sky also at twice the wait, so the next view starts half a second earlier
+  await new Promise((res) => { const t0 = performance.now(); let done = false; const f = () => { const q = Math.min(1, (performance.now() - t0) / (4000 / SPEED)); VIEW.up = q; CAMFIT.w = 0; if (!done && q >= 0.875) { done = true; res(); } if (q >= 1) tickers.splice(tickers.indexOf(f), 1); }; tickers.push(f); });
   if (my !== S.gen) return;
   // the world of twelve games, far below, every place lit
   fade.classList.add('on'); sfx('whoosh'); await sleep(0.7); if (my !== S.gen) return;

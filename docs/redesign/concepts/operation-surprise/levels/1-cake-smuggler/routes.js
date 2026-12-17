@@ -123,7 +123,9 @@ export async function garden(o = {}) {
   const g = { scene: 'lawn', u: 0, walking: false, click: false, downAt: 0, held: 0, fence: !!o.pages, fork: false, gate: false, done: null, past: 0, side: 0, swerve: 0, munchStop: 0, splashT: 0, doorHold: [0, 0], crossed: {} };
   const sc = () => G[g.scene], dir = () => { const c = sc(); return [(c.b[0] - c.a[0]) / len(c), (c.b[1] - c.a[1]) / len(c)]; };
   const at = () => { const c = sc(), [dx, dz] = dir(); return [c.a[0] + dx * g.u, c.a[1] + dz * g.u]; };
-  const setScene = (name, u = 0) => { g.scene = name; g.u = u; cut(sc().cam); const [e0, s0] = at(); juno.atPlan(e0, s0, 0, 0); const [dx, dz] = dir(); const w = W(e0 + dx, s0 + dz); juno.face(Math.atan2(w.x - juno.root.position.x, w.z - juno.root.position.z)); juno.look(null); };
+  const setScene = (name, u = 0) => { g.scene = name; g.u = u; cut(sc().cam); const [e0, s0] = at(); juno.atPlan(e0, s0, 0, 0); const [dx, dz] = dir(); const w = W(e0 + dx, s0 + dz); juno.face(Math.atan2(w.x - juno.root.position.x, w.z - juno.root.position.z));
+    // PROUD-PLAN round 2, item 6: on the lawn Juno's head turns three-quarters towards the camera, so that her eyes and mouth show
+    juno.look(name === 'lawn' ? new THREE.Vector3(...s.eye) : null); };
   setScene('lawn', 0);
   // the dangers' names under the pointer are for part one; here the things themselves can be seen
   const arms = el('div', ''); arms.style.position = 'absolute';

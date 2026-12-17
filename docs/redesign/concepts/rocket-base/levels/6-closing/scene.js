@@ -85,9 +85,9 @@ function standAt(camera, root, topPt, headPx, footPx) {
 // and one arm of each shows beside the sheet; the others stand behind it.
 const FRAMES = {
   main: { flop: { head: [64, 318], foot: [66, 580] }, flump: { head: [170, 314], foot: [172, 578] }, tick: { head: [300, 262], foot: [300, 548] },
-    gus: { head: [462, 196], foot: [462, 536] }, imani: { head: [676, 150], foot: [676, 545] }, priya: { head: [868, 198], foot: [868, 536] }, wen: { head: [1160, 178], foot: [1160, 528] } },
+    gus: { head: [462, 196], foot: [462, 536] }, imani: { head: [676, 150], foot: [676, 545] }, priya: { head: [868, 198], foot: [868, 536] }, wen: { head: [1110, 178], foot: [1110, 528] } },
   side: { flop: { head: [130, 330], foot: [134, 600] }, flump: { head: [240, 326], foot: [244, 598] }, tick: { head: [360, 290], foot: [360, 570] },
-    gus: { head: [62, 196], foot: [62, 540] }, imani: { head: [676, 150], foot: [676, 545] }, priya: { head: [1176, 198], foot: [1176, 540] }, wen: { head: [1262, 168], foot: [1262, 528] } },
+    gus: { head: [62, 196], foot: [62, 540] }, imani: { head: [676, 150], foot: [676, 545] }, priya: { head: [1176, 198], foot: [1176, 540] }, wen: { head: [1212, 168], foot: [1212, 528] } },
 };
 export function jobFrame(who) { const M = FRAMES.main, f = JSON.parse(JSON.stringify(M)); if (f[who]) { f[who].head[1] -= 12; f[who].foot[1] += 46; } FRAMES[`job-${who}`] = f; return f; }
 export const LAYOUT = { key: 'main', from: null, to: 'main', k: 1 };
@@ -95,7 +95,7 @@ export function setLayout(key, sec = 0.9) { if (LAYOUT.to === key) return; LAYOU
 function curFrame() { const F = FRAMES[LAYOUT.to], P = LAYOUT.from; if (!P || LAYOUT.k >= 1) return F; const k = easeIO(LAYOUT.k), o = {};
   for (const n of Object.keys(F)) o[n] = { head: F[n].head.map((v, i) => P[n].head[i] + (v - P[n].head[i]) * k), foot: F[n].foot.map((v, i) => P[n].foot[i] + (v - P[n].foot[i]) * k) }; return o; }
 const chairOf = (p) => (p && p.root.parent && p.root.parent !== G ? p.root.parent : null);
-export const FACE = { imani: 1, gus: 1, priya: 1, wen: 0.72 };
+export const FACE = { imani: 1, gus: 1, priya: 1, wen: 1 };
 function faceAngle(p, toward) { const w = new THREE.Vector3(); p.root.getWorldPosition(w); const L = p.root.parent; const a = L.worldToLocal(toward.clone()), b = L.worldToLocal(w.clone()); return Math.atan2(a.x - b.x, a.z - b.z); }
 // k 1: turned to the camera; k 0: turned to the sea and the trail
 function turnTo(p, k) { const sea = RW(0, 1.5, -30), me = cam.position.clone(); const a0 = faceAngle(p, sea), a1 = faceAngle(p, me); let d = a1 - a0; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; p.root.rotation.y = a0 + d * k; }
@@ -108,9 +108,11 @@ function fitFolk(camera) {
   for (const p of [flop, flump]) { const c = chairOf(p); if (c) { c.rotation.y = 0; const a = faceAngle({ root: c }, cam.position.clone()); c.rotation.y = a; } }
   if (tick) turnTo(tick, 1);
   placeTable(camera); placeRadio(camera);
+  // (proud test, round 2, item 4a) Wen looks at the sky above the child: the camera's own place, 2 units to its right and 5 units up
+  if (wen) { camera.updateMatrixWorld(true); const r = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize(); wen.look(camera.position.clone().addScaledVector(r, 2).add(new THREE.Vector3(0, 5, 0)).toArray()); }
 }
 export function turnFace() { for (const [n, p] of [['gus', gus], ['imani', imani], ['priya', priya], ['wen', wen]]) if (p) turnTo(p, FACE[n]); }
-if (wen) wen.look(RW(30, 60, -60).toArray());
+// (round 2, item 4a) Wen's look is set in fitFolk, from the camera
 for (const p of [imani, gus, priya]) if (p) p.look(EYE().toArray());
 
 // ---- the folding table in front of Imani, with the four test cards and the row of pinned decision cards on it --------------------------------------
