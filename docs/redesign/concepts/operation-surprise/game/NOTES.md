@@ -150,3 +150,61 @@ and mouth show (`pictures/r2-after/1-garden-lawn.jpg`).
 **The whole play.** The joined game was played once at 1280 by 720, levels 0 to 6, in one run of 80 minutes with no problems:
 `pictures/run-20261217-005513-straight-0-6/`, whose contact sheet is also kept as `pictures/r2-whole-play-sheet.jpg`. The proof pictures of this
 round have their own sheet, `pictures/r2-after/sheet.jpg`. No new words were needed: the list labels are the house map's own.
+
+## Round 3 carried out (proud test, 17 December 2026, cloud copy)
+
+This round carried out parts 3 and 4 of the section "Round 3" at the end of `PROUD-PLAN.md`, for the ending of Surprise Countdown only. The design
+agent had proved the ending behind `?sunend`. The builder's pictures are in `pictures/r3-built/`, with a contact sheet `pictures/r3-built/sheet.jpg`.
+Copies of `level.js` and `level.css` as they were before round 3 are kept outside the repository in the main session's scratch folder (`r3-os/`).
+
+**Item 1, the new ending is the level's own: done.** `SUNEND` is always true; the old body of `ending()` and the old branch of `keep()` were removed,
+and the Sun Room ending now carries the name `ending()`. `?at=ending-surprise`, `ending-knew` and `ending-quiet`, with no other switch, give pictures
+that match the design agent's (`r3-built/5-ending-surprise.jpg`, `5-ending-knew.jpg`, `5-ending-quiet.jpg` against `r3-after/`). The one difference
+is Florence's band, which now holds the writer's sentence for each ending (below).
+
+**Item 2, the faces: passes.** In the surprise picture at 1280 by 720 `window.surprise.sun.faces()` gives Juno 126, Pia 110, Leo 108, Ravi 104,
+Mr Okoro 101, Teddy 99, Granny Wren 99 and Aunt Mabel 90, the same as the proof, and no face is crossed by a hand, a balloon, the bunting, the word,
+the hat or the close-up window.
+
+**Item 3, the hiding: passes, with slow walks.** Pictures at 1, 5 and 9 seconds after Juno's button (`r3-built/5-hide-done-1.jpg` to `-3.jpg`) and
+at 1, 9, 17 and 25 seconds (`5-hide-long-1.jpg` to `-4.jpg`). At 1 second one person is still walking in the hall. At 5 seconds the front of the
+house is empty except that Uncle Ravi is still tiptoeing through the sitting room behind Juno's list, and at 9 seconds he is still there; on this
+machine walks run several times too slowly. By 17 seconds (the key has turned and Dad and Mum come in) nobody else is in the front of the house.
+In normal play the said slip of Dad's question covers the close-up window during the hiding, so the window cannot be seen; with the slip hidden for
+checking only (`5-hide-window-check.jpg`) the window shows the Sun Room with the cake and the people.
+
+**Item 4, the dim moment: passes** (`5-sun-hid.jpg`: only Teddy's hair and eyes above the table, no word).
+
+**Item 5, nobody hidden: passes** (`5-sun-caught.jpg` matches the proof).
+
+**Item 6, the result, the last step and "again": passes.** `5-result.jpg` shows the front of the house with Juno's list, the timetable, Sensor
+Vision and the hat's words back, Juno in the close-up window, and the Sun Room picture as the fourth small picture. `5-end.jpg` matches the proof;
+the discovery slip at the top left covers only bunting and the edge of Dad's back. `5-again.jpg` shows the house ready to be set again with the
+people back in their rooms (the chairs and the cloth are in the Sun Room, which is not in this picture; `sunView(false)` puts them back).
+
+**Item 7, 1366 by 768: passes** (`5-sun-shout-1366.jpg`, all eight faces whole, 98 to 138 pixels).
+
+**Item 8, the longest wait: cannot be measured here.** The sample path measured `longestWait` 17.4 seconds and the `?at=` endings about 20, because
+walks and waits run several times too slowly without a graphics card. It must be measured on a machine with one.
+
+**Florence's three sentences.** From the shout until "Next", Florence's band now holds `flSunSurprise`, `flSunKnew` or `flSunQuiet`, exactly as
+written in `WORDS-WRITTEN.md` ("Proud test, round 3: the Sun Room ending"). As the plan says, they appear at the moment of the shout; in the ending
+where Dad knew, the sentence therefore speaks of Juno's hands on her hips and Dad's grin about 3.6 seconds before those happen.
+
+**Part 4.** The level's `play.mjs` now checks that every ending is in the Sun Room and, at the sample path's second run, that every face is at least
+90 pixels; `game/play.mjs` takes a picture when "Next" shows (`5-ending-next`) and checks that the ending is in the Sun Room. The steps and pictures
+keep their names. The sample path passed with no page errors (two runs, both surprises; "Pause" changed nothing; "Change the house and run it again"
+led to a second run that ended in the Sun Room; "Skip the instructions" works): `levels/5-surprise-countdown/pictures/run-20261217-091448-sample/`.
+`--idle` failed first only because its half hour did not reach 17:46 within 3 minutes; the wait was made 10 minutes and it then passed, a quiet
+ending in the Sun Room (`run-20261217-094433-idle/`). `--off` passed, a quiet ending with nobody hidden and the key at 17:52
+(`run-20261217-095953-off/`); its picture as the Sun Room opens caught the shout that follows the caught pose 1.4 seconds later, so the caught pose
+in a real play is shown only by the code path and by `?at=sun-caught`. `BRIEF.md`, the first lines of `level.js` and `core.js` and the level's
+`NOTES.md` were brought up to date, and `node --input-type=module --check` passes for both files.
+
+**The whole play.** The joined game was played once at 1280 by 720, levels 0 to 6, in 64 minutes with no problems:
+`pictures/run-20261217-100930-straight-0-6/`, contact sheet also kept as `pictures/r3-whole-play-sheet.jpg`. Surprise Countdown ended in the Sun
+Room (a quiet ending, Nook held 7, the counts agree).
+
+**For the design agent to look at.** On this slow machine one picture (`5-hide-long-4.jpg`) caught the moment of the shout with "SURPRISE!" already
+up while the family was still below the table in the 0.35-second spring; on a fast machine this lasts only a few frames. While the Sun Room picture
+shows in the ending where Dad knew, the picture is first entered through the dark without Dad having said anything in the hall, as the plan says.

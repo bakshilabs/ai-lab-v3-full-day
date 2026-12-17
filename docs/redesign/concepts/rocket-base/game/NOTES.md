@@ -158,3 +158,39 @@ The joined game was played whole at 1280 by 720 with `game/play.mjs --run=r2-who
 Seen in the whole play: from the last count to the result only "Run launch morning again", "Next" and "Finish" are yellow on T-Minus 60's desk and band (`L5/39-last-ten.jpg` to `44-result.jpg`); the window's new frame stays below the clock and above "Crew and navigation" (`L5/15-look.jpg`, `23-pin-balloon.jpg`); on the map after T-Minus 60 the closing's plate lies over part of the lawn clock's words "Lift-off 06:24" (`018-game-map-before-6.jpg`); the picture "29-fix-b-gus-at-the-stand" of Engine Fire is taken after Gus is back on this slow machine.
 
 Not tried in this round: the routes for going back, careless play, the questions and the closings (`--back`, `--careless`, `--questions`, `--closings`), pictures at 1366 by 768, and a play by a person for movement, sound and the toys. The work was not committed or pushed by the builder; that is left to the main session.
+
+## Round 3 carried out
+
+Round 3 covered one part only: the lift-off in T-Minus 60, the closing's look upward and the closing's plate on the last map ("Round 3", parts 2 to 4, of `PROUD-PLAN.md`). The design agent had proved every value in pictures behind address switches; the builder made those values the default and left the switches in for checking. No design decision was made and no words were written or changed. `base/` was not changed.
+
+### 2a. The flame
+
+- **Done.** The three plain-coloured cones are now the only flame (`levels/5-t-minus-60/scene.js`); `?flame3=0` gives the old flame back for checking.
+
+### 2b. The room view
+
+- **Done.** Kestrel rises 60 units and its flame is 1.7 times as large (`levels/5-t-minus-60/level.js`). In `levels/5-t-minus-60/pictures/look-20261217-090121/r3b-room.jpg` the orange and yellow flame under Kestrel is about 50 pixels long above the consoles, and Kestrel's tip is below the clock, as in the design agent's proof.
+
+### 2c. The crowd's view
+
+- **Done.** All the plan's values are the default: the camera, the five people's places, turns, poses and the point they look at, the warm light of strength 14, the climb from 4 to 34 units, the flame 1.3 times as large, the steam, the white column, and no leaning trail. In `look-20261217-090218/r3b-lawn.jpg` and `look-20261217-090314/r3b-lawn-09.jpg` Kestrel is whole, left of the clock, with the tower on its left; the flame is orange and yellow; four people stand in the lower right and none in front of Kestrel; two faces are seen from the side; the sea and the pink dawn show. The white column under the flame is fainter in the cloud pictures than in the design agent's proof. At 1366 by 768: `look-20261217-090620/r3b-lawn-1366.jpg`.
+
+### 2d. The third view
+
+- **Done.** It is now from the crowd's place, looking up (`BEACHV`), with the five people in the picture and Kestrel climbing straight from 34 to 78 units with a lean of 3 units to the east, its flame 1.3 times as large and the white column under it. The warm light on the crowd is now lit in this view too (in the design agent's proof it was lit only in the crowd's view). `?beachfolk=0` hides the people and the light, and `?beacht` brings back the old flight along the trail. In `look-20261217-090410/r3b-up-03.jpg` and `look-20261217-090515/r3b-up-085.jpg` Kestrel is higher in the second picture and is leaving the top of the picture left of the clock, with the flame and the white column in both.
+
+### 2e. The closing's look upward
+
+- **Done.** The closing's own steep trail (220, 900, 40, 1.6) is the default and the base's leaning trail is hidden in the closing (`?uptrail=0` gives the old arch); the look upward ends at -26, 50 and 3.5 (`levels/6-closing/scene.js`). In `levels/6-closing/pictures/look-20261217-090925/r3b-upq-05.jpg` the white trail runs up the picture beside the tower, and in `look-20261217-090957/r3b-upq-1.jpg` it ends high in the sky; neither sky is empty. The trail's top bends over a little like a hook, as in the proof. In these cloud pictures the sky is a deeper blue and has no glow round the tower, whereas the design agent's proof pictures, taken from the same address an hour earlier, have a lighter sky with a glow; the values are the same, so this looks like a difference in how the cloud machine drew the glow on that run.
+- **Done.** In `levels/6-closing/play.mjs` the picture "rising" is taken 1.5 seconds after "mars". The joined game's `game/play.mjs`, which has the same line for the closing, was given the same change so that its contact sheet shows the same moment. In both plays the "rising" picture shows the end of the look upward with the trail, with the fade just beginning to pale it.
+
+### 2f. The last map
+
+- **Done.** The closing's plate offset is `[6, -46]` (`game/game.js`). In `game/pictures/r3b-map/01-map=6.jpg` the words "Lift-off 06:24" on the lawn clock are clear of every plate, and `shot.mjs` found no plates touching.
+
+### Part 4. The other checks
+
+- T-Minus 60's own sample path (`play.mjs --short`, `levels/5-t-minus-60/pictures/play-sample-1280x720-20261217-091234/`) ran to the end with no page error; pictures 43, 44 and 45 show the three views (the numbers moved from 40 to 42 because of earlier pictures in the path). The lift-off is still three views of 4 seconds each in the code. The level's own count of the longest time with nothing to press read 52.9 seconds; it is measured by the wall clock, and on the cloud machine the 12 seconds of lift-off take much longer to draw.
+- "Run launch morning again" after a lift-off: the page was opened at `?at=liftoff`, played through the lift-off, and the button pressed. Kestrel stands upright on the pad in the window with no white column and no flame (`levels/5-t-minus-60/pictures/again-check-r3/2-after-again.jpg`). T-Minus 60's own `play.mjs --again` did not reach this point: it stopped long before the launch, at the step "know", because after looking at the balloon and the window the page asked for a look at Tick's checklist, which that path does not do (`pictures/play-again-1280x720-20261217-092847/`). That is a matter of the play script's path and was not changed in this round.
+- The closing's own `play.mjs --short` ran to the end with no errors (`levels/6-closing/pictures/play-sample-1280x720-20261217-095707/sheet.jpg`); the terrace pictures show the white trail beside the tower and no arch.
+- The whole joined game was played once at 1280 by 720 (`game/play.mjs --run=r3-whole`, 66.5 minutes) and ended with "no problems" and no page errors. Pictures L5/40 to 42 show the three lift-off views, L6/15 to 17 show the red light, the start of the look upward and the trail high in the sky, and the last map shows the closing's plate clear of the lawn clock's words. The contact sheet is `game/pictures/r3-whole/sheet.jpg`.

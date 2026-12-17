@@ -27,3 +27,7 @@
 - Every step alone, 1366 by 768: `pictures/play-ats-1366x768-20261216-042256/sheet.jpg`
 - The sample path whole, 1280 by 720: `pictures/play-sample-1280x720-20261216-041938/sheet.jpg`
 - The poor record's path, 1280 by 720: `pictures/play-poor-1280x720-20261216-042407/sheet.jpg`
+
+## Round 3 of the proud test (17 December 2026)
+
+The closing now draws its own steep white trail from the pad beside the tower (`uptrail` 220, 900, 40, 1.6, the default) and hides the base's leaning trail, which from the terrace looked like an arch coming down; `?uptrail=0` brings the arch back for checking. The look upward ends at a turn of -26 degrees, a tilt of 50 degrees and a lift of 3.5 (`upv`). `play.mjs` now takes the picture "rising" 1.5 seconds after "mars", so that it shows the look upward and not the fade. Pictures: `pictures/look-20261217-090925/r3b-upq-05.jpg`, `pictures/look-20261217-090957/r3b-upq-1.jpg`, and the sample path `pictures/play-sample-1280x720-20261217-095707/sheet.jpg`.
