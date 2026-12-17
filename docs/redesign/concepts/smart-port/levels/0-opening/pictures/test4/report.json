@@ -1,0 +1,11 @@
+{
+ "notes": [
+  "route: 264 units in 12 s; checkPath gives an empty list; compareCamera gives an empty list; the camera turns at most 32.3 degrees in a second",
+  "toy: Atlas 378 px, Marla 338 px, Finn 218 px; rings {\"mouth\":[1065,173,116],\"crane\":[786,66,116],\"yard\":[431,167,116],\"gate\":[158,185,116]}",
+  "01-toy.jpg  134 KB  outline on nothing"
+ ],
+ "problems": [
+  "toy: Finn is 218 px (at least 220)"
+ ],
+ "errors": 0
+}

@@ -1,4 +1,4 @@
-// Checks the start page's Done marks for all six parts on the built site (games/ecotown/dist, made by build.mjs).
+// Checks the start page's Done marks for all twelve parts on the built site (games/ecotown/dist, made by build.mjs).
 // It serves dist with a tiny static server on a free port, opens the start page once with nothing stored and once with each game's own
 // "finished" record stored (the same keys and values the games write at their end; js/series.js GAME_DONE), prints the state of every card,
 // and takes one picture of the cards in the finished state. A third state stores a part-way record for each game (js/series.js GAME_STARTED)
@@ -32,6 +32,12 @@ const FINISHED = {
   'robotfarm.game.v1': '[0,1,2,3,4,5,6]',
   'wildlife.game.v1': '{"done":[0,1,2,3,4,5,6,7]}',
   'powercity.v1': '{"colour":"mint","done":[0,1,2,3,4,5,6]}',
+  'festival.game.v1': '["opening",0,"lineup",1,"routes",2,"bubble",3,"viral",4,"fake",5,"finale",6]',
+  'inventions.game.v1': '{"done":[0,1,2,3,4,5,6]}',
+  'opsurprise.game.v1': '[0,1,2,3,4,5,6]',
+  'smartport.game.v1': '{"done":[0,1,2,3,4,5,6]}',
+  'rescuecrew.game.v1': '["opening",0,"triage",1,"search",2,"board",3,"override",4,"command",5,"closing",6]',
+  'rocketbase.game.v1': '{"done":[0,1,2,3,4,5,6]}',
 };
 // each game's record part-way through: at least one step or level ended, not finished (js/series.js GAME_STARTED)
 const PARTWAY = {
@@ -41,6 +47,12 @@ const PARTWAY = {
   'robotfarm.game.v1': '[0,1]',
   'wildlife.game.v1': '{"done":[0]}',
   'powercity.v1': '{"colour":"mint","done":[0,1]}',
+  'festival.game.v1': '["opening",0]',
+  'inventions.game.v1': '{"done":[0,1]}',
+  'opsurprise.game.v1': '[0,1]',
+  'smartport.game.v1': '{"done":[0]}',
+  'rescuecrew.game.v1': '["opening",0,"triage",1]',
+  'rocketbase.game.v1': '{"done":[0,1]}',
 };
 const { LABEL } = await import(new URL('../js/series.js', import.meta.url).href); const STARTED = LABEL.started;
 const PIC2 = path.join(path.dirname(PIC), 'started-ticks.jpg');
@@ -65,7 +77,7 @@ await p.waitForTimeout(800);
 await p.locator('[data-parts]').screenshot({ path: PIC, type: 'jpeg', quality: 82, timeout: 120000 });
 console.log(`Picture: ${PIC}`);
 
-// third state: every game part-way through (js/series.js GAME_STARTED; docs/redesign/START-PAGE-STARTED-STATE.md); parts 2 to 6 show LABEL.started
+// third state: every game part-way through (js/series.js GAME_STARTED; docs/redesign/START-PAGE-STARTED-STATE.md); parts 2 to 12 show LABEL.started
 await p.evaluate((kv) => { localStorage.clear(); for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); }, PARTWAY);
 await p.reload({ waitUntil: 'load', timeout: 120000 }); await p.waitForSelector('[data-parts] a.card', { timeout: 120000 });
 const partway = await cards(); show('Every game part-way:', partway);
@@ -75,7 +87,7 @@ await p.locator('[data-parts]').screenshot({ path: PIC2, type: 'jpeg', quality: 
 console.log(`Picture: ${PIC2}`);
 if (errors.length) console.log(`Page errors:\n  ${errors.join('\n  ')}`);
 
-const ok = before.every((c) => !c.done) && after.length === 6 && after.every((c) => c.done && c.label === '✓ Done')
-  && partway.length === 6 && partway.every((c) => !c.done) && partway.filter((c) => c.part !== 'town').every((c) => c.label === STARTED);
-console.log(ok ? `PASS: no card is Done with nothing stored, all six cards show "✓ Done" when every game is finished, and parts 2 to 6 show "${STARTED}" with none Done when every game is part-way.` : 'FAIL: see the lists above.');
+const ok = before.every((c) => !c.done) && after.length === 12 && after.every((c) => c.done && c.label === '✓ Done')
+  && partway.length === 12 && partway.every((c) => !c.done) && partway.filter((c) => c.part !== 'town').every((c) => c.label === STARTED);
+console.log(ok ? `PASS: no card is Done with nothing stored, all twelve cards show "✓ Done" when every game is finished, and parts 2 to 12 show "${STARTED}" with none Done when every game is part-way.` : 'FAIL: see the lists above.');
 await b.close(); server.close(); process.exit(ok ? 0 : 1);

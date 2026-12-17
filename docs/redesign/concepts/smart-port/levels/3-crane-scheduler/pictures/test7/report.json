@@ -1,0 +1,10 @@
+{
+ "notes": [
+  "lowwater eval: {\"vis\":true,\"pos\":[24,0,21.9],\"hullY\":-2.25,\"ag\":-2.25,\"loads\":[true,false,false,false,false,false],\"l0\":[18,0.808623103271902,21.808213769380362],\"rect\":{\"x0\":238.1446906145908,\"x1\":550.9338114763485,\"y0\":160.60287746669374,\"y1\":338.0764001659502}}",
+  "01-lowwater.jpg  193 KB  outline on 1"
+ ],
+ "problems": [
+  "lowwater: tide is cut by the edge"
+ ],
+ "errors": 0
+}

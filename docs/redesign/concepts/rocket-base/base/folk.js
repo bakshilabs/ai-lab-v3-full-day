@@ -106,13 +106,13 @@ export function person(parent, o = {}) {
   P.lean = (kk) => { P.leanK = kk; return P; }; P.flopK = 0; P.flop = (kk) => { P.flopK = kk; return P; };
   // the answer to a click (DIRECTION.md section 11): a wave, a two-fingered salute or a lifted spanner; Wen always looks up first
   let pokes = 0; P.poke = () => { pokes++; if (o.sack) { P.flopK = Math.min(1, P.flopK + 0.35); setTimeout(() => (P.flopK = 0.2), 900); return 'flop'; } if (P.name === 'wen') { fx('skyward', 0.9); setTimeout(() => P.wave(1.2), 700); return 'wave'; } if (pokes % 2) { P.wave(1.3); return 'wave'; } P.salute(1.1); return 'salute'; };
-  const wp = new THREE.Vector3(), hp = new THREE.Vector3(); let blinkT = 1 + Math.random() * 3, ph = Math.random() * 10;
+  const wp = new THREE.Vector3(), hp = new THREE.Vector3(), fd = new THREE.Vector3(); let blinkT = 1 + Math.random() * 3, ph = Math.random() * 10;
   P.tick = (t, dt) => {
     // breathing, and a little sway
     torso.position.y = 0.9 + Math.sin(t * 1.7 + ph) * 0.008; torso.rotation.x = (P.leanK || 0) * 0.25 + P.flopK * 0.35;
     blinkT -= dt; const bl = blinkT < 0.12; for (const e of eyes) e.scale.y = bl ? 0.15 : 1; if (blinkT < 0) blinkT = 2 + Math.random() * 4;
     // looking
-    let yaw = 0, pitch = 0; if (P.lookAt) { head.getWorldPosition(hp); wp.set(...P.lookAt); const dx = wp.x - hp.x, dz = wp.z - hp.z, dy = wp.y - (hp.y + 0.3); const ry = root.rotation.y + (root.parent ? 0 : 0); yaw = Math.atan2(dx, dz) - ry; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw = Math.max(-1.1, Math.min(1.1, yaw)); pitch = Math.max(-0.5, Math.min(0.7, Math.atan2(dy, Math.hypot(dx, dz)))); }
+    let yaw = 0, pitch = 0; if (P.lookAt) { head.getWorldPosition(hp); wp.set(...P.lookAt); const dx = wp.x - hp.x, dz = wp.z - hp.z, dy = wp.y - (hp.y + 0.3); root.getWorldDirection(fd); const ry = Math.atan2(fd.x, fd.z); yaw = Math.atan2(dx, dz) - ry; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw = Math.max(-0.95, Math.min(0.95, yaw)); pitch = Math.max(-0.5, Math.min(0.7, Math.atan2(dy, Math.hypot(dx, dz)))); }
     if (P.flopK) pitch -= P.flopK * 0.9;
     head.rotation.y += (yaw - head.rotation.y) * Math.min(1, dt * 5); head.rotation.x += (-pitch - head.rotation.x) * Math.min(1, dt * 5);
     for (const [n, f] of Object.entries(P.fx)) { f.t += dt; const q = f.t / f.s; if (q >= 1) { delete P.fx[n]; P.pose(P.poseName); continue; } const e = Math.sin(q * Math.PI);

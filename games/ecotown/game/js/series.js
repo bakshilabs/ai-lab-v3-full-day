@@ -1,4 +1,4 @@
-// The AI Lab series: one welcome and six parts. The start page (start.html, js/hub.js), the welcome film
+// The AI Lab series: one welcome and twelve parts (chapter 1, parts 1 to 6; chapter 2, parts 7 to 12). The start page (start.html, js/hub.js), the welcome film
 // (js/welcome.js) and the tests all read this one list. Pure: no page, no 3D. tests/series.test.mjs.
 export const WELCOME_KEY = 'ecotown.welcome'; export const SAVE_KEY = 'ecotown.save.v3';
 
@@ -28,6 +28,21 @@ export const PARTS = [
   { id: 'power', n: 6, icon: '⚡', title: 'Power City', time: 'about an hour', query: '?module=power', href: 'eco-town/concepts/power-city/game/index.html',
     blurb: 'Keep a future city lit for a day and a night with Florence, your AI helper. Plan with a forecast, then get through a storm.',
     how: ['Pick a level on the city map. Each level opens the next.', 'Click to set the sun, the wind and the jobs, then try your plan.', 'Compare the pale guess with what really happens, then change your plan.'] },
+  // Festival Frenzy, Impossible Inventions, Operation Surprise, Smart Port, Rescue Crew and Rocket Base are games 7 to 12, chapter 2 of the owner's world map
+  // (built 14 to 17 Dec 2026; added to the start page 17 Dec 2026). They are pages of their own (href), not modules of play.html, so they have no query.
+  // Their icon, blurb, how, TALK and JOBS words were written by a Sonnet 5.5 agent on 17 December 2026 at the owner's request (docs/redesign/START-PAGE-WORDS-PARTS-7-12.md).
+  { id: 'festival', n: 7, icon: '🎪', title: 'Festival Frenzy', time: 'about an hour', href: 'eco-town/concepts/festival-frenzy/game/index.html', blurb: 'Look after Tip, the festival’s guide machine, with Florence, your AI helper. Watch what Tip shows each visitor, then stop a clip that is not true.',
+    how: ['Click Start on the title screen. Then pick a level on the festival map. Each level opens the next.', 'Click to teach Tip what visitors like, then watch where they go.', 'Check where a clip came from before it is shared any further.'] },
+  { id: 'inventions', n: 8, icon: '💡', title: 'Impossible Inventions', time: 'about an hour', href: 'eco-town/concepts/impossible-inventions/game/index.html', blurb: 'Invent a way for a little dog to get home, with Florence, your AI helper. Ask the idea machine for ideas, then test them and build your own.',
+    how: ['Click Start on the title screen. Then pick a level on the yard map. Each level opens the next.', 'Click to write your brief, choose the best parts and build your invention.', 'Click to test it in the Crash Dome, then fix what the test shows.'] },
+  { id: 'surprise', n: 9, icon: '🎂', title: 'Operation Surprise', time: 'about an hour', href: 'eco-town/concepts/operation-surprise/game/index.html', blurb: 'Keep a birthday party secret in a clever house with Florence, your AI helper. Find out how the house helper can guess, then change what it collects.',
+    how: ['Click Start on the title screen. Then pick a level on the house map. Each level opens the next.', 'Click to choose what each machine in the house can collect and for how long.', 'Check how many clues the house helper holds before Dad comes home.'] },
+  { id: 'port', n: 10, icon: '🚢', title: 'Smart Port', time: 'about an hour', href: 'eco-town/concepts/smart-port/game/index.html', blurb: 'Run a busy harbour for a day with Florence, your AI helper. Give each job to the machine that suits it, then find out where the team went wrong.',
+    how: ['Click Start on the title screen. Then pick a level on the port map. Each level opens the next.', 'Click to give each job to a machine and to fill in its messages.', 'When a box goes missing, follow its message to find what was left out.'] },
+  { id: 'rescue', n: 11, icon: '🏔️', title: 'Rescue Crew', time: 'about an hour', href: 'eco-town/concepts/rescue-crew/game/index.html', blurb: 'Lead a rescue station through a great fall of snow with Florence, your AI helper. Look at where each machine’s answer came from before you decide.',
+    how: ['Click Start on the title screen. Then pick a level on the valley map. Each level opens the next.', 'Click on a machine’s answer to see which reports it used.', 'Choose to let it go ahead, to look first, or to change it.'] },
+  { id: 'rocket', n: 12, icon: '🚀', title: 'Rocket Base', time: 'about an hour', href: 'eco-town/concepts/rocket-base/game/index.html', blurb: 'Get a rocket ready to fly with Florence, your AI helper. Test it in strange conditions, then decide whether it is safe to go.',
+    how: ['Click Start on the title screen. Then pick a level on the base map. Each level opens the next.', 'Click to run each test and pin what you find on the Evidence Wall.', 'When a warning comes, look closer before you decide.'] },
 ];
 export const EVERYWHERE = ['“Back to my town” at the top left always takes you back.', 'The speaker button reads the words aloud.', 'Stuck? Tell your leader your badge name.'];
 
@@ -46,8 +61,8 @@ export const SCENES = [
 
 // What has been done, from the saved town (or null): for the ticks on the start page.
 // levelsDone: how many of the new Eco Town game's six levels are done on this device (null on a page that does not know); it decides the town's tick in place of the old game's save
-// partsDone: the ids of parts 2 to 6 that their own game on this device records as finished (gamesDone below); each counts as done like a finished module
-// partsStarted: the ids of parts 2 to 6 that their own game on this device records as part-way through (gamesStarted below); done wins over started
+// partsDone: the ids of parts 2 to 12 that their own game on this device records as finished (gamesDone below); each counts as done like a finished module
+// partsStarted: the ids of parts 2 to 12 that their own game on this device records as part-way through (gamesStarted below); done wins over started
 export function progress(save, welcomeSeen = false, levelsDone = null, partsDone = [], partsStarted = []) {
   const labs = save?.labs ? Object.values(save.labs).filter(Boolean).length : 0;
   const mods = { ...(save?.modules || {}) }; for (const id of partsDone || []) mods[id] = { ...(mods[id] || {}), done: true };
@@ -63,24 +78,40 @@ export function progress(save, welcomeSeen = false, levelsDone = null, partsDone
     next: PARTS.find((p) => !p.soon && state(p.id === 'town' ? townDone : !!mods[p.id]?.done, false) !== 'done')?.id || null,
   };
 }
-// Which of parts 2 to 6 are finished, read from each game's own record on this device (the same moment each game itself treats as finished).
+// Which of parts 2 to 12 are finished, read from each game's own record on this device (the same moment each game itself treats as finished).
 // get(key) returns the stored string or null (localStorage.getItem); nothing is written. A missing or broken record counts as not finished.
 //   roads  City Streets         "citystreets.game.v1"  the number of its seven steps that have ended: 7 when the closing has ended
 //   drone  Sky Routes           "skyroutes.game.v1"    the list of levels played: holds 6 (Your Rule Book) when finished
 //   robots Robot Farm           "robotfarm.game.v1"    the list of levels played: holds 6 (Harvest Supper) when finished
 //   film   Wildlife Detective   "wildlife.game.v1"     { done: [...] }: holds all of 0 to 7 (The River at Dawn is the last) when finished
 //   power  Power City           "powercity.v1"         the levels' record; its "done" holds 6 (Lights On) when finished
+//   chapter 2: each game keeps the levels that have ended in its own list; finished when its closing level, 6, has ended. Festival Frenzy and Rescue Crew
+//   write a list of level names and numbers (["opening", 0, ...]), Operation Surprise a list of numbers, the other three { done: [...] }; steps() reads all three.
+//   festival   Festival Frenzy        "festival.game.v1"     (ground/record.js GAME_KEY)    6 is Finale
+//   inventions Impossible Inventions  "inventions.game.v1"   (yard/record.js GAME_KEY)      6 is Prize Giving
+//   surprise   Operation Surprise     "opsurprise.game.v1"   (game/game.js GAME)            6 is Surprise!
+//   port       Smart Port             "smartport.game.v1"    (port/record.js GAME_KEY)      6 is the closing
+//   rescue     Rescue Crew            "rescuecrew.game.v1"   (valley/record.js GAME_KEY)    6 is Lanterns on the Hill
+//   rocket     Rocket Base            "rocketbase.game.v1"   (game/game.js GAME_KEY)        6 is the closing
+//   The same tests are in docs/redesign/concepts/world/state.js (DONE and STARTED), which the world map uses.
+const steps = (v) => (Array.isArray(v) ? v : Array.isArray(v?.done) ? v.done : []);
 export const GAME_DONE = {
   roads: ['citystreets.game.v1', (v) => Number.isInteger(v) && v >= 7],
   drone: ['skyroutes.game.v1', (v) => Array.isArray(v) && v.includes(6)],
   robots: ['robotfarm.game.v1', (v) => Array.isArray(v) && v.includes(6)],
   film: ['wildlife.game.v1', (v) => Array.isArray(v?.done) && [0, 1, 2, 3, 4, 5, 6, 7].every((i) => v.done.includes(i))],
   power: ['powercity.v1', (v) => Array.isArray(v?.done) && v.done.includes(6)],
+  festival: ['festival.game.v1', (v) => steps(v).includes(6)],
+  inventions: ['inventions.game.v1', (v) => steps(v).includes(6)],
+  surprise: ['opsurprise.game.v1', (v) => steps(v).includes(6)],
+  port: ['smartport.game.v1', (v) => steps(v).includes(6)],
+  rescue: ['rescuecrew.game.v1', (v) => steps(v).includes(6)],
+  rocket: ['rocketbase.game.v1', (v) => steps(v).includes(6)],
 };
 export function gamesDone(get) {
   return Object.entries(GAME_DONE).filter(([, [key, fin]]) => { try { return !!fin(JSON.parse(get(key) || 'null')); } catch { return false; } }).map(([id]) => id);
 }
-// Which of parts 2 to 6 are part-way through: at least one of its steps or levels has ended on this device, read from the same records as GAME_DONE
+// Which of parts 2 to 12 are part-way through: at least one of its steps or levels has ended on this device, read from the same records as GAME_DONE
 // (docs/redesign/START-PAGE-STARTED-STATE.md). Nothing is written. A missing or broken record counts as not started.
 export const GAME_STARTED = {
   roads: ['citystreets.game.v1', (v) => Number.isInteger(v) && v >= 1],
@@ -88,6 +119,12 @@ export const GAME_STARTED = {
   robots: ['robotfarm.game.v1', (v) => Array.isArray(v) && v.length >= 1],
   film: ['wildlife.game.v1', (v) => Array.isArray(v?.done) && v.done.length >= 1],
   power: ['powercity.v1', (v) => Array.isArray(v?.done) && v.done.length >= 1],
+  festival: ['festival.game.v1', (v) => steps(v).length >= 1],
+  inventions: ['inventions.game.v1', (v) => steps(v).length >= 1],
+  surprise: ['opsurprise.game.v1', (v) => steps(v).length >= 1],
+  port: ['smartport.game.v1', (v) => steps(v).length >= 1],
+  rescue: ['rescuecrew.game.v1', (v) => steps(v).length >= 1],
+  rocket: ['rocketbase.game.v1', (v) => steps(v).length >= 1],
 };
 export function gamesStarted(get) {
   return Object.entries(GAME_STARTED).filter(([, [key, fin]]) => { try { return !!fin(JSON.parse(get(key) || 'null')); } catch { return false; } }).map(([id]) => id);
@@ -109,6 +146,18 @@ export const TALK = {
     s: ['A machine can be very sure and still wrong. Where did you see that?', 'Why did you use several kinds of evidence and not just one?', 'What should you do when two pieces of evidence disagree?', 'In your final case, how did you keep what you saw apart from what you guessed?'] },
   power: { j: ['Why can a good forecast still turn out differently from the real day?', 'What does a battery do for a city?', 'What changed on the storm night when the real night was not the guessed night?', 'Which jobs did you ask to wait, and why those ones?'],
     s: ['Which reasons made the real day differ from the Forecaster’s guess: weather, people or a broken part?', 'How did keeping some power in reserve help when the forecast failed?', 'How did you work out that the battery gauge was stuck?', 'When did you balance several needs at once, rather than making one number as big as possible?'] },
+  festival: { j: ['What did Tip keep showing the little boy, and what did you do to help him find something new?', 'Why did everyone go to one stage when Tip shouted about one singer?', 'A clip was watched by thousands of people. Does that make it true? Why not?', 'How did you check where the clip came from?'],
+    s: ['How does a machine that learns from what you choose end up showing you more and more of the same?', 'What is the difference between something being recommended a lot, being popular and being true?', 'What happened to the other stages when Tip pushed one act to everybody, and how did you fix it?', 'Which sources did you trust to check the clip, and why those ones?'] },
+  inventions: { j: ['Which idea from the idea machine sounded brilliant but did not work when you tested it?', 'What did you write on your brief, and how did it change the ideas you got?', 'What did the Crash Dome show that nobody had thought of?', 'When people asked for different changes, how did you decide?'],
+    s: ['Why could the idea machine make ideas so fast but not tell which ones were any good?', 'What did the guesses under each ticket turn out to be, and which ones were wrong?', 'How did a real test change your design when an idea had looked finished?', 'How did going back to your brief help when people disagreed?'] },
+  surprise: { j: ['How did the house helper guess about the party when nobody told it?', 'Which clues did you stop each machine from collecting, and why was that enough?', 'Why did you give the visitors passes that run out?', 'The house still helped Dad and the family. What did you let it keep doing?'],
+    s: ['How can small, harmless clues add up to something nobody told the machine?', 'Why is it better to limit what a machine collects and how long than to switch everything off?', 'What went wrong when the helper used something it had learned for one job in another place?', 'Which clue added the most to the helper’s guess, and what could you have done about it?'] },
+  port: { j: ['Which jobs did you give to which machine, and why did that machine suit the job?', 'When the box went missing, whose fault was it, and what did you find?', 'What did a message between two machines leave out?', 'Which decisions did you tell the machines to bring to a person?'],
+    s: ['Why is a team of specialist machines better than one machine that does every job?', 'How did a missing detail in a hand-over cause a problem far down the line?', 'What does it mean for a job to have an owner, and what happened when one had none?', 'Which decisions should never be taken by a machine alone, and how did you decide?'] },
+  rescue: { j: ['What could you see on a machine’s “Where this came from” card that you could not see before?', 'Why did the machine give the wrong answer when its news was old?', 'When did you let a machine’s answer go ahead, and when did you look first?', 'Who was still in charge at the end of the day, and why?'],
+    s: ['Where did a machine give a wrong answer even though it sounded very sure?', 'How did you tell an old report from a new one, and a stuck sensor from a working one?', 'Why is letting everything go ahead, or checking everything, the wrong rule?', 'Who is responsible for an important decision when a machine has given its advice?'] },
+  rocket: { j: ['Why is one test that passes not enough to say a rocket is ready?', 'What does a warning mean, and what should you do first?', 'Which test found something that an ordinary test would have missed?', 'When you were not sure, what did you decide, and why was that a good decision?'],
+    s: ['Why did you test the rocket in strange conditions as well as ordinary ones?', 'How did you tell a sensor that was drifting from a real problem?', 'What should the rocket do by itself in an emergency, and what should it leave to a person?', 'How did the evidence from your four tests help you decide Go, Wait or No-Go?'] },
 };
 // The part after this one in the day, or null at the end (for the break screen).
 // "Jobs that use this" (docs/curriculum.md): the last screen before the talk. [icon, job, what the person does (8–12), (13–17)].
@@ -136,6 +185,24 @@ export const JOBS = {
     ['🌤️', 'Energy forecaster', 'Guesses how much power the weather will make and people will use.', 'Builds and checks forecasts of demand, wind and sun, and tells planners how far to trust them.'],
     ['🔋', 'Battery engineer', 'Designs and looks after the big batteries that store power.', 'Designs, tests and maintains batteries that store power when it is plentiful and release it when it is short.'],
     ['🌩️', 'Emergency planner', 'Plans what to do when a storm or a fault hits.', 'Plans who gets power first in an emergency and how to bring the city back safely.']],
+  festival: [['🎪', 'Festival organiser', 'Plans a festival and makes sure there is something for everyone.', 'Plans the programme and the crowds, and decides what visitors see and how they move around.'],
+    ['📲', 'Social media manager', 'Looks after what a team posts and what people say back.', 'Runs an organisation’s accounts and checks where a post came from before sharing it.'],
+    ['📰', 'News editor', 'Checks that a story is true before it is shared.', 'Checks sources and facts before a story is published, and corrects it when it is wrong.']],
+  inventions: [['💡', 'Product designer', 'Designs useful things for real people.', 'Works out who a product is for and what rules it must keep, then designs and refines it.'],
+    ['🔧', 'Engineer', 'Builds things and makes them strong and safe.', 'Designs and builds machines, and tests them to find where they fail.'],
+    ['🧪', 'Test engineer', 'Tests new inventions to find what goes wrong.', 'Plans tests that reveal problems nobody expected, before a product is sold.']],
+  surprise: [['🔐', 'Privacy officer', 'Makes sure a company only keeps the information it needs.', 'Decides what data an organisation may collect, how long it may keep it and what it may use it for.'],
+    ['🏠', 'Smart home installer', 'Fits clever machines into people’s homes.', 'Installs and sets up connected devices, and explains to families what each one collects.'],
+    ['🛡️', 'Security specialist', 'Keeps people’s information safe.', 'Finds weak points in systems that hold personal data, and fixes them.']],
+  port: [['⚓', 'Harbour master', 'Runs a port and keeps the ships and boxes moving.', 'Directs the whole port, from ships arriving to lorries leaving, and decides who is in charge of each job.'],
+    ['🏗️', 'Crane operator', 'Lifts heavy boxes on and off ships.', 'Operates the cranes that move containers, working to the plans and messages they are given.'],
+    ['🚚', 'Logistics manager', 'Plans how goods get from one place to another.', 'Plans routes, schedules and hand-overs so that goods arrive on time and nothing is lost.']],
+  rescue: [['🚒', 'Rescue coordinator', 'Decides who goes where when people need help.', 'Takes calls and reports, decides priorities and sends crews, and stays responsible for each decision.'],
+    ['🧑‍✈️', 'Drone pilot', 'Flies drones to look at places people cannot reach.', 'Flies search drones, reads what the camera shows and checks it against other evidence.'],
+    ['🌨️', 'Weather forecaster', 'Tells people what weather is coming.', 'Reads sensors and models to forecast storms, and says how old and how reliable the readings are.']],
+  rocket: [['🚀', 'Test director', 'Leads the checks before a rocket flies.', 'Leads launch tests, weighs the evidence and makes the final Go or No-Go decision.'],
+    ['🛰️', 'Flight engineer', 'Looks after the machines that steer a rocket.', 'Designs and tests the navigation and control systems, and decides what they do when something fails.'],
+    ['🔩', 'Launch technician', 'Checks and mends the parts of a rocket.', 'Inspects, tests and repairs rocket parts and sensors, and reports anything unusual.']],
 };
 // The part after this one, for the break screen (null after the last part of the day).
 // the address that opens a part: the new Eco Town game has its own page, the other parts open in the game page

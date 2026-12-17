@@ -1,0 +1,47 @@
+{
+ "results": {
+  "0-opening": {
+   "minutes": 1.6,
+   "levelChecks": 2
+  },
+  "1-agent-jobs": {
+   "minutes": 1.6,
+   "levelChecks": 0
+  },
+  "2-container-sort": {
+   "minutes": 1.5,
+   "levelChecks": 8
+  },
+  "3-crane-scheduler": {
+   "minutes": 1.5,
+   "levelChecks": 3
+  },
+  "4-hand-off-debugger": {
+   "minutes": 4.6,
+   "levelChecks": 6
+  },
+  "5-port-rush": {
+   "minutes": 1.6,
+   "levelChecks": 1
+  },
+  "6-closing": {
+   "minutes": 1.2,
+   "levelChecks": 7
+  }
+ },
+ "problems": [
+  "[after-1-agent-jobs] overlaps: One machine, every job and Container Sort",
+  "[before-2-container-sort] overlaps: One machine, every job and Container Sort",
+  "[after-3-crane-scheduler] overlaps: Container Sort and Hand-off Debugger",
+  "[before-4-hand-off-debugger] overlaps: Container Sort and Hand-off Debugger"
+ ],
+ "levelFindings": [
+  "0-opening: 2 things found by the level's own checks: told1: Marla is 214 px (at least 300) / told1: Finn is 152 px (at least 220)",
+  "2-container-sort: 8 things found by the level's own checks: showme: frame overlaps box / tried: frame overlaps box / told3: frame overlaps box / box11: frame overlaps box / box16-turned: frame overlaps box / asked16: frame overlaps box / full: cardsBox overlaps box / box17-stamped: list overlaps box",
+  "3-crane-scheduler: 3 things found by the level's own checks: plan2-13: strip overlaps ringB; strip overlaps ringC; ringA overlaps tide; tide overlaps bufAB / plan2-result: line1 overlaps line2 / try1-again: line1 overlaps line2",
+  "4-hand-off-debugger: 6 things found by the level's own checks: rumble-switch: panel overlaps spanner-tally; spanner-tally is cut by the edge / rumble-on: panel overlaps spanner-tally; spanner-tally is cut by the edge / mended: hook-lofty overlaps bubble-finn / plug: hook-lofty overlaps bubble-finn / tag-drag: tag overlaps hook-lofty / tag-tally: tag overlaps bubble-tally",
+  "5-port-rush: 1 things found by the level's own checks: shot2-large: card leaves the picture; card overlaps strip; card overlaps earlier",
+  "6-closing: 7 things found by the level's own checks: debrief: board leaves the picture / card-rush: board leaves the picture / card-moved: board leaves the picture / photo: can overlaps photo; photo overlaps finnSays / lamp: can leaves the picture / flash: can leaves the picture / end: can leaves the picture"
+ ],
+ "pageErrors": 0
+}

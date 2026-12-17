@@ -1,0 +1,49 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-3.jpg step told-3
+picture 04-told-4.jpg step told-4
+picture 05-told-4-low.jpg step told-4
+picture 06-second-visit-skip.jpg step told-1
+picture 07-warning-a-kept.jpg step warning-a
+picture 08-step-8.jpg step step-8
+picture 09-step-8-plug-2.jpg step step-8
+picture 10-was-sensor.jpg step step-8
+picture 11-result-a-dash.jpg step result-a
+picture 12-warning-b-kept.jpg step warning-b
+picture 13-cutout.jpg step cutout
+picture 14-clean-after-pipe.jpg step clean
+picture 15-result-dash.jpg step result
+picture 16-again-teal-rings.jpg step again
+picture 17-ready.jpg step ready
+picture 18-burn-a.jpg step ready
+picture 19-warning-a.jpg step warning-a
+picture 20-look-a.jpg step look-a
+picture 21-slip.jpg step look-a
+picture 22-look-a-heat.jpg step look-a
+picture 23-look-a-plug-2.jpg step action-a
+picture 24-look-a-gus.jpg step action-a
+picture 25-action-a.jpg step action-a
+picture 26-slip.jpg step swap-a
+picture 27-swap-a.jpg step swap-a
+picture 28-result-a.jpg step result-a
+picture 29-slip.jpg step ready-b
+picture 30-ready-b.jpg step ready-b
+picture 31-burn-b.jpg step ready-b
+picture 32-warning-b.jpg step warning-b
+picture 33-look-b.jpg step look-b
+picture 34-look-b-shake.jpg step look-b
+picture 35-look-b-heatpic.jpg step action-b
+picture 36-action-b.jpg step action-b
+picture 37-fix-b-gus-at-the-stand.jpg step fix-b
+picture 38-clean-ready.jpg step clean
+picture 39-clean-burn.jpg step clean
+picture 40-result.jpg step result
+picture 41-again.jpg step again
+picture 42-end.jpg step end
+picture 43-strip-read-again.jpg step end
+counts {"moveOn":1,"decisions":7,"nexts":6,"longestWait":17.3,"firstAction":0.9}
+record {"a":{"response":"low","looked":["heat","plug2","gus"],"action":"swap","heat2":86},"b":{"response":"low","looked":["shake","heatpic"],"action":"fix","triedSwap":false,"damage":false},"clean":true,"first":{"aLooked":false,"bFixedBeforeCrack":false,"damage":true},"last":{"aLooked":true,"bFixedBeforeCrack":true,"damage":false},"tries":2}
+stored instruct:seen:rocketbase.engine.told 1
+stored rocketbase.v1 {"engine":{"a":{"response":"low","looked":["heat","plug2","gus"],"action":"swap","heat2":86},"b":{"response":"low","looked":["shake","heatpic"],"action":"fix","triedSwap":false,"damage":false},"clean":true,"first":{"aLooked":false,"bFixedBeforeCrack":false,"damage":true},"last":{"aLooked":true,"bFixedBeforeCrack":true,"damage":false},"tries":2}}
+stored rocketbase.discovery.v1 {"v":1,"got":{"engine.inspect":1,"engine.test":1,"engine.safe":1},"card":0,"told":0}
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/1-engine-fire/pictures/play-again-1280x720-20261215-014314/sheet.jpg pictures 43 errors 0

@@ -1,0 +1,24 @@
+picture 01-radio.jpg step radio next hold | says That voice on the radio is Kestrel, calling from space.
+heights radio {"imani":413,"gus":350,"priya":345,"wen":325,"flop":262,"flump":265,"view":[1280,530]}
+picture 02-clipboard.jpg step clipboard next clipboard | says Captain Imani has the Mission Debrief on her clipboard. Click the clipboard to look at it with her.
+picture 03-debrief.jpg step debrief next questions | says Here is your mission debrief. It shows what happened, and what you did.
+picture 04-notes.jpg step notes next questions | says Here is your mission debrief. It shows what happened, and what you did.
+picture 05-q1.jpg step q1 next (none) | says 
+one sheet q1 {"bad":[],"band":110,"scale":1,"evNat":[588,334],"evMin":14}
+picture 06-q1-answered.jpg step q1 next (none) | says 
+picture 07-q2-answered.jpg step q2 next (none) | says 
+picture 08-q3-answered.jpg step q3 next (none) | says 
+picture 09-card.jpg step card next keep | says That was my last question for today.
+picture 10-jobs-1.jpg step jobs next (none) | says These are real jobs. People do them at every launch.
+picture 11-jobs-2.jpg step jobs next (none) | says These are real jobs. People do them at every launch.
+picture 12-jobs-all.jpg step jobs next goon | says These are real jobs. People do them at every launch.
+picture 13-red-light.jpg step red-light next hold | says That is Kestrel, calling again from space.
+picture 14-mars.jpg step up next (none) | says That is Kestrel, calling again from space.
+picture 15-rising.jpg step up next (none) | says That is Kestrel, calling again from space.
+picture 16-world.jpg step up next (none) | says That is Kestrel, calling again from space.
+picture 17-space.jpg step up next (none) | says That is Kestrel, calling again from space.
+picture 18-end.jpg step end next finish | says You built a city, you brought it to life, and you made its first rocket safe to fly. The next chapter is up there.
+counts {"moveOn":6,"nexts":2,"decisions":3,"longestWait":6,"firstAction":3.7}
+record {"notesRead":true,"quiz":[{"question":"engine","first":1},{"question":"shake","first":2},{"question":"count","first":0}],"seen":true}
+picture 19-back-to-step-1.jpg step radio next hold | says That voice on the radio is Kestrel, calling from space.
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/6-closing/pictures/play-poor-1280x720-20261216-042407/sheet.jpg pictures 19 errors 0

@@ -1,0 +1,90 @@
+/* Secret Spill's own look, on top of the level kit, the pressable kit and the house's sheet. Yellow fill is only on things that can be pressed; words
+   that only tell are white with a thin dark edge and have no box (docs/redesign/CLICKABLE-AND-CLUTTER.md). */
+#label, .top, .first, .fps { display: none !important; }
+[hidden] { display: none !important; }
+.ss-tell { color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7), 0 0 1px rgba(20, 28, 48, .9); font: 700 18px/1.25 var(--font-ui, system-ui, sans-serif); pointer-events: none; }
+
+/* the room's name beside the round map button, after each glide */
+.ss-room { position: absolute; left: 76px; top: 22px; z-index: 6; font-size: 22px; }
+.ss-room.ss-fade { animation: ss-fade 3.2s ease forwards; }
+@keyframes ss-fade { 0% { opacity: 0; transform: translateY(-4px); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+
+/* the layer of things laid over world points */
+.ss-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.ss-layer > * { position: absolute; }
+.ss-layer > button { pointer-events: auto; }
+
+/* a knot on the thread: a yellow ring, 60 pixels across, with a pink knot of thread in it */
+.ss-knot { width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: rgba(255, 140, 200, .28);
+  box-shadow: inset 0 0 0 7px #ffdf3d, inset 0 0 0 9px #c99a12, 0 0 0 2px #1f2a44, 0 4px 0 rgba(31, 42, 68, .5); display: grid; place-items: center; }
+.ss-knot svg { pointer-events: none; }
+.ss-knot:hover { background: rgba(255, 140, 200, .5); }
+
+/* a yellow ring over a device that can be pressed */
+.ss-ring { width: 66px; height: 66px; margin: -33px 0 0 -33px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: rgba(255, 223, 61, .14);
+  box-shadow: inset 0 0 0 7px #ffdf3d, inset 0 0 0 9px #c99a12, 0 0 0 2px #1f2a44, 0 4px 0 rgba(31, 42, 68, .5); }
+.ss-ring:hover, .ss-ring.ss-over { background: rgba(255, 223, 61, .42); }
+.ss-ring.ss-seen { background: rgba(255, 255, 255, .2); }
+
+/* a paper tag hanging on a device, and the small paper tag in the party colour on the welcome speaker */
+.ss-hung { transform: translate(-10px, 0) rotate(8deg); transform-origin: 10px 0; pointer-events: none; filter: drop-shadow(0 4px 4px rgba(20, 28, 48, .35)); animation: ss-swing 3.4s ease-in-out infinite; }
+@keyframes ss-swing { 0%, 100% { transform: translate(-10px, 0) rotate(8deg); } 50% { transform: translate(-10px, 0) rotate(2deg); } }
+
+/* the tag tray in Florence's band: three paper luggage tags on yellow plates */
+#tray .ss-tags { display: flex; gap: 10px; align-items: center; }
+.ss-tagplate { min-width: 170px; height: 66px; border-radius: 14px; border: 3px solid #1f2a44; padding: 0 6px; cursor: grab; display: grid; place-items: center;
+  background: linear-gradient(#ffe97a, #ffdf3d 55%, #f2c21d); box-shadow: 0 5px 0 #1f2a44; touch-action: none; }
+.ss-tagplate svg { pointer-events: none; display: block; }
+.ss-tagplate.ss-held { transform: translateY(3px); box-shadow: 0 2px 0 #1f2a44; background: #f2c21d; }
+.ss-tagplate.ss-off { filter: grayscale(.4) brightness(.92); cursor: default; }
+.ss-float { position: fixed; z-index: 40; transform: translate(-50%, -30%) rotate(-6deg); pointer-events: none; filter: drop-shadow(0 6px 6px rgba(20, 28, 48, .35)); }
+#tray .ss-gap { flex: 1 1 0; min-width: 8px; }
+#tray .ss-small { font-size: 15px; }
+#tray .ss-try { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 10px 6px; font-size: 14px; min-height: 56px; }
+#tray .ss-try.on { filter: saturate(.5); }
+#tray .ss-portrait { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 12px 6px; font-size: 15px; min-height: 64px; }
+#tray .ss-portrait svg { display: block; }
+
+/* the device card's yellow button, and the card moved clear of the rings and knots */
+.os-devcard.ss-card { left: 14px; top: 70px; width: 340px; }
+.os-devcard .ss-from { margin-top: 10px; display: block; width: 100%; font-size: 17px; }
+/* the said slip of this level keeps the tag beside the lines */
+.ss-said { top: 70px; }
+.ss-slip-tag { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e2d6bd; }
+
+/* the scroll inside the welcome box */
+.ss-scroll { position: absolute; right: 24px; top: 200px;   /* PROUD-PLAN item 9c: lower, clear of the hall clock (the plan said 60 pixels; at 60 the roller still covered the bottom of the figures, so 82) */
+   z-index: 6; width: 410px; padding: 14px 18px 16px; background: #fbf6ea; color: #1f2a44; border-radius: 4px;
+  box-shadow: 0 0 0 1px #e2d6bd, 0 10px 18px rgba(20, 28, 48, .28); font: 600 17px/1.35 var(--font-ui, system-ui, sans-serif); transform-origin: top center; pointer-events: none; }
+.ss-scroll::before, .ss-scroll::after { content: ''; position: absolute; left: -8px; right: -8px; height: 14px; border-radius: 7px; background: linear-gradient(#e6d6b4, #c9b28a); }
+.ss-scroll::before { top: -8px; } .ss-scroll::after { bottom: -8px; }
+.ss-scroll p { margin: 6px 0; padding-left: 4px; }
+.ss-scroll.ss-unroll { animation: ss-unroll 1.1s cubic-bezier(.3, 1.2, .5, 1); }
+@keyframes ss-unroll { from { transform: scaleY(.06); opacity: .4; } to { transform: none; opacity: 1; } }
+
+/* the dial: a brass dial and its three yellow studs, each with its words beside it */
+.ss-dial { position: absolute; z-index: 6; display: grid; grid-template-columns: 96px auto; gap: 8px 14px; align-items: center; pointer-events: none; }
+.ss-dial .ss-face { grid-row: 1 / span 3; width: 96px; height: 96px; }
+.ss-dial .ss-row { display: flex; align-items: center; gap: 10px; }
+.ss-stud { width: 46px; height: 46px; flex: none; border-radius: 50%; border: 3px solid #1f2a44; padding: 0; cursor: pointer; pointer-events: auto;
+  background: radial-gradient(circle at 35% 30%, #fff3a6, #ffdf3d 55%, #f2c21d); box-shadow: 0 4px 0 #1f2a44; display: grid; place-items: center; }
+.ss-stud.on::after { content: ''; width: 16px; height: 16px; border-radius: 50%; background: #1f2a44; }
+.ss-stud.on { box-shadow: 0 2px 0 #1f2a44; transform: translateY(2px); }
+.ss-dial .ss-tell { font-size: 18px; max-width: 330px; }
+.ss-dial.ss-locked .ss-stud { cursor: default; filter: grayscale(.3); }
+
+/* the evidence of the result: a paper note over each person greeted, the mark, and Juno's list */
+.ss-note { position: absolute; z-index: 6; width: 250px; transform: translate(-50%, -100%); padding: 9px 12px; background: #fbf6ea; color: #1f2a44; border-radius: 6px;
+  box-shadow: 0 0 0 1px #e2d6bd, 0 8px 14px rgba(20, 28, 48, .25); font: 600 15px/1.3 var(--font-ui, system-ui, sans-serif); pointer-events: none; }
+.ss-note p { display: flex; gap: 7px; align-items: flex-start; margin: 0; }
+.ss-note p svg { flex: none; }
+.ss-note .ss-by { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e2d6bd; display: flex; align-items: center; gap: 6px; }
+.ss-note.ss-bad { box-shadow: 0 0 0 3px #3a4a6a, 0 8px 14px rgba(20, 28, 48, .25); }
+.ss-note.ss-bad::before { content: ''; position: absolute; right: -12px; top: -12px; width: 28px; height: 28px; border-radius: 4px; background: #3a4a6a; transform: rotate(45deg); }
+.ss-mark { position: absolute; z-index: 6; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; transform: translate(-50%, -50%); font: 900 36px/1 var(--font-ui, system-ui, sans-serif);
+  color: #fff; border: 3px solid #fff; pointer-events: none; box-shadow: 0 6px 12px rgba(20, 28, 48, .3); }
+.ss-mark.g { background: #2f8a4a; } .ss-mark.f { background: #8a7a2f; border-radius: 12px; } .ss-mark.p { background: #3a4a6a; border-radius: 4px; transform: translate(-50%, -50%) rotate(45deg); }
+.ss-mark.p span { transform: rotate(-45deg); }
+.ss-list { position: absolute; right: 30px; top: 150px; transform: scale(.6) rotate(3deg); transform-origin: top right; z-index: 7; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(20, 28, 48, .35)); }
+.ss-tap { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .8); pointer-events: none; z-index: 6; animation: ss-tap .6s ease-out forwards; }
+@keyframes ss-tap { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }

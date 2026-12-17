@@ -1,0 +1,30 @@
+{
+ "notes": [
+  "01-told1.jpg  156 KB  outline on 1  {\"board\":[12,234,494,286],\"rack\":[514,428,760,92],\"clock\":[657,12,369,61]}",
+  "sizes at told1: {\"marla\":401,\"finn\":305}",
+  "02-board.jpg  136 KB  outline on 0  {\"board\":[12,234,494,286],\"rack\":[514,428,760,92],\"clock\":[657,12,369,61],\"swcard\":[12,161,470,65]}",
+  "sizes at board: {\"marla\":402,\"finn\":305}",
+  "03-question.jpg  154 KB  outline on 0  {\"board\":[12,234,494,286],\"rack\":[514,428,760,92],\"question\":[522,241,500,179],\"spy\":[1044,12,220,220],\"clock\":[657,12,369,61]}",
+  "sizes at question: {\"marla\":362,\"finn\":301}",
+  "04-note.jpg  143 KB  outline on 0  {\"board\":[12,234,494,286],\"rack\":[514,428,760,92],\"spy\":[1044,12,220,220],\"clock\":[657,12,369,61]}",
+  "sizes at note: {\"marla\":402,\"finn\":305}",
+  "05-between.jpg  150 KB  outline on 1  {\"board\":[12,234,494,286],\"rack\":[514,428,760,92],\"clock\":[657,12,369,61]}",
+  "sizes at between: {\"marla\":402,\"finn\":305}",
+  "06-kittiwake.jpg  162 KB  outline on 0  {\"board\":[12,234,494,286],\"rack\":[514,428,760,92],\"question\":[522,112,500,308],\"spy\":[1044,12,220,220],\"clock\":[657,12,369,61]}",
+  "sizes at kittiwake: {\"marla\":362,\"finn\":300}",
+  "07-medicine.jpg  155 KB  outline on 1  {\"board\":[12,234,494,286],\"rack\":[514,428,760,92],\"clock\":[657,12,369,61],\"medicine\":[18,203,326,25]}",
+  "sizes at medicine: {\"marla\":402,\"finn\":305}",
+  "08-wind.jpg  206 KB  outline on 1  {\"board\":[12,210,494,286],\"rack\":[514,404,760,92],\"strip\":[514,174,766,222],\"clock\":[657,12,369,61],\"medicine\":[18,179,327,25]}",
+  "sizes at wind: {\"marla\":384,\"finn\":291}",
+  "09-result.jpg  206 KB  outline on 1  {\"board\":[12,210,494,286],\"rack\":[514,404,760,92],\"strip\":[514,174,766,222],\"clock\":[657,12,369,61],\"medicine\":[18,179,327,25]}",
+  "sizes at result: {\"marla\":382,\"finn\":292}",
+  "10-compare.jpg  222 KB  outline on 1  {\"board\":[12,160,494,286],\"rack\":[514,354,760,92],\"strip\":[514,124,766,222],\"earlier\":[514,64,766,127],\"clock\":[657,12,369,61],\"medicine\":[18,129,326,25]}",
+  "sizes at compare: {\"marla\":344,\"finn\":264}",
+  "11-end.jpg  167 KB  outline on 1  {\"board\":[12,234,494,286],\"rack\":[514,428,760,92],\"clock\":[657,12,369,61],\"medicine\":[18,203,326,25]}",
+  "sizes at end: {\"marla\":361,\"finn\":301}"
+ ],
+ "problems": [
+  "compare: strip overlaps earlier; earlier overlaps clock"
+ ],
+ "errors": 0
+}

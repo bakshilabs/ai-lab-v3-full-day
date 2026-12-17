@@ -406,3 +406,142 @@ Each `why` begins "You" and is in the past tense. Each `clue` says where to look
 - Items 37 to 39 keep {Nan Dot} as a filled-in place, as the plan wrote it, although today it is always Nan Dot's change.
 - Item 41 is "Yard map", the briefs' own name.
 - Item 66 says "the trouble starts" and not "goes wrong", because the house rules keep "wrong" out of hints.
+
+## Proud test, round 1
+
+Written on 16 December 2026 for Part 3 of `game/PROUD-PLAN.md`. Every text in a block quote is final and is to be copied word for word. Sentences use the curly apostrophe ’.
+
+### Part 3, item A: the twelve sentences of the discoveries (WORDS-NEEDED.md items 53 to 64)
+
+Each goes in `yard/discoveries.js`, in the event with that id, in the field named. Each `why` begins "You" and says what the child did. Each `clue` says where to look again and does not give the answer.
+
+#### 53. `storm.assume`, field `why`
+
+> You read Popper’s small print and found the guesses behind his ideas.
+
+#### 54. `storm.assume`, field `clue`
+
+> Every idea has a flap on its ticket. Lift the flaps on more of Popper’s ideas.
+
+#### 55. `storm.combine`, field `why`
+
+> You kept parts from more than one of Popper’s ideas.
+
+#### 56. `storm.combine`, field `clue`
+
+> Before the rail is full, look at the parts of more than one idea.
+
+#### 57. `storm.reject`, field `why`
+
+> You found the rule that an idea breaks, and then you threw that idea out.
+
+#### 58. `storm.reject`, field `clue`
+
+> Point to the part that breaks a rule on your brief, and then throw the idea out.
+
+#### 59. `build.inspect`, field `why`
+
+> You looked at how two parts get on with one another.
+
+#### 60. `build.inspect`, field `clue`
+
+> Look for the small round tags that appear where parts join.
+
+#### 61. `build.test`, field `why`
+
+> You tried your invention on the chalkboard before anything real was built.
+
+#### 62. `build.test`, field `clue`
+
+> Put a way up and a seat on the stand. Then pull the cord by the chalkboard.
+
+#### 63. `build.revise`, field `why`
+
+> You built an invention with nothing in its way on the chalkboard, by choosing which parts to keep and which to change.
+
+- This is true for a child who changed a part after a cross, and for a child whose first try showed no cross, because the child chose the parts in both cases.
+
+#### 64. `build.revise`, field `clue`
+
+> Find the chalk line with a cross. Change the part that line is about, and then pull the cord again.
+
+### Part 3, item B: Idea Storm, instruction page 3
+
+Where it appears: `levels/2-idea-storm/level.js`, the sentence `storm3`, in place of "Click a part of the idea in front to pick it. Then Florence’s band shows what you can do with it." Florence is the one speaking, so the sentence does not name her.
+
+> Click a part of the idea in front to pick it. Then your choices for that part show here, at the bottom of the screen.
+
+### Part 3, item C: the names of the eighteen parts
+
+The writer chooses the form with "The" and a capital letter, which is the form already in `yard/judge.js` and the form used in the sentences above ("The rocket boosters are loud"). Every level takes the name from the one list in `yard/parts.js` and writes it exactly so on a label, a tab or a button. Where a name comes in the middle of a sentence, the game makes the first letter small ("the rope hoist"), as it does now. Crash Test therefore changes from "balloon bunch" to "The balloon bunch". The labels need room for "The", so the pegboard and the labels are made larger, and no name is shortened.
+
+The six ways up:
+
+> The balloon bunch
+> The rocket boosters
+> The giant spring
+> The stair crawler
+> The moving carpet
+> The rope hoist
+
+The five seats:
+
+> The wicker basket
+> The hammock
+> The bucket
+> The kennel pod
+> The tin tub
+
+The seven extras:
+
+> The cushion
+> The safety strap
+> The bell
+> The horn
+> The glitter trail
+> The umbrella
+> The low step
+
+- The name of a part with no "The" in these lists is never used anywhere, including Crash Test’s pegboard and the film’s labels.
+- "The bell", "The horn" and the others are used in the same form after "Failed in the rain" and in the question and hint sentences, with a small first letter in the middle of a sentence.
+
+### Part 3, item D: the chalkboard’s result lines in Frankenstein Builder
+
+The writer looked at the three headings and their sentences together. They do not stay. The game writes the heading and then the sentence on the same line, so a failed line read "Lifts him. Weight 17. The rope hoist can carry 16." beside a cross, and a line that passed said "He fits. He fits in the wicker basket." The heading said the same thing as the sentence, and for a cross it said the opposite of the sentence. Each heading becomes a question, and the sentence under it stays as the answer, so the tick or the cross answers the question and the sentence says why.
+
+Where it appears: `levels/3-frankenstein-builder/level.js`, the object `W`, in the fields `lifts`, `fits` and `where`. The sentences in `W.carry`, `W.fitsIn`, `W.bucket`, `W.noSeat`, `W.beside` and `W.onStairs` stay as they are. The two lines with no heading (the sparkle and the speed) stay as they are.
+
+#### D1. field `lifts`
+
+> Can it lift him?
+
+#### D2. field `fits`
+
+> Does he fit?
+
+#### D3. field `where`
+
+> Where does it go?
+
+For example, a line now reads "Can it lift him? Weight 13. The rope hoist can carry 16.", then "Does he fit? He fits in the kennel pod.", then "Where does it go? It goes up beside the stairs."
+
+### Part 3, item E: the words for the white square in Frankenstein Builder
+
+Not written. They are needed only if item 4 finds that the white square can be pressed, and the plan expects the square to be an empty slip that goes away with item 3. If the square proves to be pressable, the owner or the main session must say what it does first, because the words under the pointer have to say what a click on it does.
+
+### Choices the writer made in this round
+
+- The `why` of `build.test` says "on the chalkboard" and not "on paper", because the child sees a chalkboard and nothing on paper.
+- The `clue` of `storm.reject` does not say which rule or which part, so it never gives the answer.
+- The `clue` of `build.inspect` describes the tags by their shape and does not say what is on them.
+- Item B says "here, at the bottom of the screen" and not "in the band", because "band" is the builders’ word and not a word a child knows.
+
+## Proud test, round 2
+
+### Round 2, item 1: Florence's sentence during a close look on the yard map
+
+Where it goes: Florence's band on the yard map, for as long as a close look at one place is open. It replaces the empty band described in item 7 of the plan. It is shown in the same voice as the other standing sentences of the yard map.
+
+> Click anywhere to go back to the map.
+
+Why this wording: it is one full sentence, it uses "click" because the game is mouse only, it says what happens and not what to feel, and it needs no button name because nothing on the screen has to be found.

@@ -1,0 +1,436 @@
+[1s] == 0-opening
+[4s]   a new game opened the opening at "title"
+    01-title.jpg  58 KB  outline on Start
+    02-map-arriving.jpg  77 KB  outline on nothing
+    the map's arrival took 4.4 s at speed 2
+    03-map.jpg  95 KB  outline on nothing
+    04-dive.jpg  134 KB  outline on nothing
+    05-river.jpg  70 KB  outline on nothing
+    06-coast.jpg  65 KB  outline on nothing
+    07-harbour.jpg  58 KB  outline on nothing
+    the dive and the ride took 8.9 s at speed 2; the camera turned at most 82 degrees in a second
+    page 1 says 14 words
+    told1: Atlas 385 px, Marla 214 px, Finn 152 px; rings {"mouth":[1105,151,116],"crane":[802,6,116],"yard":[416,118,116],"gate":[116,129,116]}
+LEVEL PROBLEM told1: Marla is 214 px (at least 300)
+LEVEL PROBLEM told1: Finn is 152 px (at least 220)
+    08-told1.jpg  154 KB  outline on Next
+    page 2 says 7 words
+    09-told2.jpg  152 KB  outline on Next
+    page 3 says 8 words
+    10-told3.jpg  144 KB  outline on nothing
+    11-showme.jpg  140 KB  outline on nothing
+    12-tried.jpg  144 KB  outline on Next
+    13-toy-ready.jpg  158 KB  outline on nothing
+    14-crane-works.jpg  151 KB  outline on nothing
+    15-paused.jpg  149 KB  outline on nothing
+    16-puffin.jpg  145 KB  outline on nothing
+    at 06:21 the counts say: 9 boxes are still on the ship. / 3 boxes are waiting on the quay. / No boxes are waiting at the gate. / 8 lorries are waiting in the line.
+    17-toy-late.jpg  141 KB  outline on nothing
+    result 1: 0 of 12; Florence and the white words agree: "No box reached a lorry yet. 12 lorries are waiting. Even with a helper, one lamp is not enough."
+    18-result.jpg  144 KB  outline on Meet the team
+    result 2: 4 of 12; the words: 0 of 12 boxes reached a lorry /  / 4 of 12 boxes reached a lorry
+    19-again.jpg  149 KB  outline on Meet the team
+    20-team.jpg  123 KB  outline on nothing
+    21-flag-cross.jpg  127 KB  outline on Next
+    22-flag-stripes.jpg  127 KB  outline on Next
+    23-box.jpg  121 KB  outline on nothing
+    24-box-bicycles.jpg  124 KB  outline on Next
+    25-end.jpg  126 KB  outline on Give out the jobs
+    end says: First the team needs its jobs. Atlas is holding all of them.
+    record: {"flag":"stripes","inside":"bicycles","first":{"moved":0},"last":{"moved":4},"tries":2}
+    counts: {"moveOn":5,"decisions":4,"pages":6,"longestWait":8.9,"firstAction":1.8,"leftPages":26808.60000000894,"ride":7.7,"cam":{"maxTurn":82}}
+[97s]   0-opening: the level's own checks found 2 things
+[97s]   the last button says "Give out the jobs"
+[103s]   marks after 0-opening: {"0":30,"1":187,"2":0,"3":379,"4":0,"5":0,"6":0}; boards ["played","open sp-next","locked","locked","locked","locked","locked"]
+[103s]   map after-0-opening: next=["Agent Jobs"] say="First the team needs its jobs. Atlas is holding all of them."
+[103s]   0-opening took 1.7 minutes
+[103s] == 1-agent-jobs
+[108s]   map before-1-agent-jobs: next=["Agent Jobs"] say="First the team needs its jobs. Atlas is holding all of them."
+[112s]   1-agent-jobs opened from its board
+    page 1 says 14 words
+    01-told1.jpg  127 KB  outline on 1
+    page 2 says 12 words
+    02-told2.jpg  132 KB  outline on 1
+    page 3 says 15 words
+    03-told3.jpg  121 KB  outline on 0
+    04-showme.jpg  123 KB  outline on 0
+    the last page button before the own try: open
+    05-tried.jpg  122 KB  outline on 1
+    06-row.jpg  126 KB  outline on 0
+    07-card-beacon.jpg  128 KB  outline on 0
+    08-try1-hour.jpg  154 KB  outline on 0
+    try1: the hour took 6.2 s at speed 2
+       posts 2, box:0lift 1362, box:0carry 2226, box:0load 2808, box:1lift 4516, box:1carry 5103, box:1load 5690
+    try1: 2 of 6, Florence and the white words agree
+    09-try1-result.jpg  175 KB  outline on 1
+    10-handoff1.jpg  175 KB  outline on 1
+    11-team2.jpg  126 KB  outline on 1
+    12-try2-hour.jpg  155 KB  outline on 0
+    try2: the hour took 8.1 s at speed 2
+       posts 0, box:0lift 915, box:1lift 1456, box:2lift 1456, flag 1457, box:0carry 1458, box:3lift 1987, box:4lift 1987, atlas05 1987, box:1carry 1992, box:2carry 1993, box:0load 1993, box:5lift 2739, box:3carry 2764, box:4carry 2764, box:1load 2764, box:2load 2764, box:5carry 3327, box:3load 3327, box:5load 3890
+    try2: 5 of 6, Florence and the white words agree
+    13-try2-result.jpg  200 KB  outline on 1
+    14-handoff-rumble.jpg  200 KB  outline on 1
+    Marla is full: the sentence came
+    15-marla-full.jpg  126 KB  outline on 1
+    16-team3.jpg  134 KB  outline on 1
+    17-try3-hour.jpg  161 KB  outline on 0
+    try3: the hour took 8.8 s at speed 2
+       posts 0, box:0lift 967, box:1lift 967, box:2lift 1594, box:0carry 1594, box:1carry 1594, box:3lift 2204, box:4lift 2204, marla05 2204, box:2carry 2210, box:0load 2210, box:1load 2210, box:5lift 2268, box:3carry 3078, box:4carry 3078, box:2load 3103, box:5carry 3103, box:3load 3678, box:4load 3678, box:5load 3678
+    try3: 6 of 6, Florence and the white words agree
+    18-try3-result.jpg  192 KB  outline on 1
+    19-try1-again.jpg  184 KB  outline on 1
+    20-end.jpg  129 KB  outline on 1
+    end says: Your team has its jobs. 6 of 6 boxes got through. Now every agent knows what is its own.
+    discoveries: ["jobs.compare","jobs.inspect","jobs.boundary"]
+    record: {"owners":{"1":"beacon","2":"beacon","3":"lofty","4":"lofty","5":"tally","6":"tally","7":"rumble","8":"rumble","9":"marla"},"first":{"reached":2,"warm":false,"box05":"notMoved"},"last":{"reached":6,"warm":false,"box05":"right"},"tries":3}
+    counts: {"moveOn":1,"decisions":11,"pages":6,"longestWait":8.8,"firstAction":1.8,"leftPages":13590.70000000298,"t0":84.40000000596046}
+[181s]   the last button says "Go to the map of the port"
+[187s]   marks after 1-agent-jobs: {"0":30,"1":171,"2":0,"3":379,"4":0,"5":0,"6":0}; boards ["played","played","open sp-next","open","locked","locked","locked"]
+PROBLEM [after-1-agent-jobs] overlaps: One machine, every job and Container Sort
+[187s]   map after-1-agent-jobs: next=["Container Sort"] say="Next is Container Sort or Crane Scheduler. Click a board. You can choose the order."
+[187s]   1-agent-jobs took 1.4 minutes
+[187s] == 2-container-sort
+PROBLEM [before-2-container-sort] overlaps: One machine, every job and Container Sort
+[192s]   map before-2-container-sort: next=["Container Sort"] say="Next is Container Sort or Crane Scheduler. Click a board. You can choose the order."
+[196s]   2-container-sort opened from its board
+    page 1 says 7 words
+    01-told1.jpg  155 KB  outline on 1  box 508px wide
+    page 1 stayed the same for 30 seconds
+    page 2 says 18 words
+    02-told2.jpg  151 KB  outline on 0  box 508px wide
+    page 2 stayed the same for 30 seconds
+LEVEL PROBLEM showme: frame overlaps box
+    03-showme.jpg  149 KB  outline on 0  box 675px wide
+    Next after Show me and before the child's own turn: open
+LEVEL PROBLEM tried: frame overlaps box
+    04-tried.jpg  154 KB  outline on 1  box 282px wide
+    page 3 says 14 words
+LEVEL PROBLEM told3: frame overlaps box
+    05-told3.jpg  156 KB  outline on 1  box 282px wide
+    page 3 stayed the same for 30 seconds
+    sizes on box 11: {"tally":256,"finn":188,"rumble":25,"priya":27,"marla":26}
+LEVEL PROBLEM box11: frame overlaps box
+    06-box11.jpg  150 KB  outline on 1  box 282px wide
+    07-stamps-open.jpg  150 KB  outline on 1  box 508px wide
+    08-box16.jpg  149 KB  outline on 0  box 522px wide
+LEVEL PROBLEM box16-turned: frame overlaps box
+    09-box16-turned.jpg  162 KB  outline on 0  box 291px wide
+    box 16 after turning: This box has a fridge, and there is frost on its doors. Its slip says nothing about cold. You can ask the ship, and you can stamp the slip.
+LEVEL PROBLEM asked16: frame overlaps box
+    10-asked16.jpg  156 KB  outline on 0  box 291px wide
+    box 16 after asking: The ship’s list says none too. The mistake was made before the ship. The box itself is telling the truth.
+    11-box17.jpg  151 KB  outline on 0  box 508px wide
+    12-box18.jpg  157 KB  outline on 0  box 508px wide
+    13-box18-spring.jpg  154 KB  outline on 0  box 508px wide
+    box 18 on the Cold Row lever: That box has no fridge to plug in. The Cold Row is for boxes with a fridge.
+    14-box19-stamped.jpg  147 KB  outline on 0  box 508px wide
+LEVEL PROBLEM full: cardsBox overlaps box
+    15-full.jpg  149 KB  outline on 0  box 522px wide
+    16-lorries.jpg  150 KB  outline on 0
+    17-try1-gate.jpg  126 KB  outline on 0
+    try1: the test took 4.9 s at speed 2
+       03:good 1029, 15:good 1212, 17:late 1394, 12:good 2464, 19:good 2661, 13:good 2865, 14:good 3076, 16:spoiled 3273, 11:good 4327, 18:good 4512, 20:good 4696
+    try1: 9 of 11, Florence and the white words agree. Florence: 9 of 11 boxes went on in good order. The fish fingers went soft and the medicine was late.
+    18-try1-result.jpg  161 KB  outline on 1
+    19-card16.jpg  146 KB  outline on 1
+    20-card17.jpg  144 KB  outline on 1
+    21-again.jpg  157 KB  outline on 1
+    22-picks.jpg  157 KB  outline on 1
+LEVEL PROBLEM box17-stamped: list overlaps box
+    23-box17-stamped.jpg  145 KB  outline on 0  box 508px wide
+    box 17 after the stamp: Tally proposes fast
+    24-try2-gate.jpg  160 KB  outline on 1
+    try2: the test took 2.5 s at speed 2
+       03:good 532, 15:good 615, 17:good 698, 12:good 783, 19:good 890, 13:good 997, 14:good 1092, 16:good 1191, 11:good 1283, 18:good 1365, 20:good 1447
+    try2: 11 of 11, Florence and the white words agree. Florence: All 11 boxes went on in good order. You put three slips right, and every agent after Tally could trust them.
+    25-try2-result.jpg  160 KB  outline on 1
+    26-try1-again.jpg  162 KB  outline on 1
+    27-end.jpg  157 KB  outline on 1
+    end says: A wrong slip does its harm later, with a different agent. You checked the boxes against their slips and put 3 slips right.
+    discoveries: ["jobs.compare","jobs.inspect","jobs.boundary","sort.inspect","sort.test","sort.correct"]
+    record: {"boxes":{"11":{"care":"none","time":"16:00","row":"long"},"12":{"care":"cold","time":"12:00","row":"cold"},"13":{"care":"apart","time":"15:00","row":"safe"},"14":{"care":"none","time":"15:30","row":"ship"},"15":{"care":"none","time":"10:15","row":"fast"},"16":{"care":"cold","time":"15:30","row":"cold"},"17":{"care":"none","time":"10:30","row":"fast"},"18":{"care":"none","time":"16:00","row":"long
+    counts: {"moveOn":3,"decisions":16,"pages":8,"longestWait":4.9,"firstAction":0.6,"leftPages":19550.20000000298}
+[275s]   2-container-sort: the level's own checks found 8 things
+[275s]   the last button says "Go to the map of the port"
+[280s]   marks after 2-container-sort: {"0":30,"1":171,"2":0,"3":379,"4":0,"5":0,"6":0}; boards ["played","played","played","open sp-next","locked","locked","locked"]
+[281s]   map after-2-container-sort: next=["Crane Scheduler"] say="Next is Crane Scheduler. Click its board."
+[281s]   2-container-sort took 1.6 minutes
+[281s] == 3-crane-scheduler
+[286s]   map before-3-crane-scheduler: next=["Crane Scheduler"] say="Next is Crane Scheduler. Click its board."
+[290s]   3-crane-scheduler opened from its board
+    page 1 says 16 words
+    01-lists.jpg  189 KB  outline on 1
+    page 1 stayed the same for 30 seconds
+    02-muddle.jpg  167 KB  outline on 1
+    sizes in the muddle: {"craneA":414,"craneB":441,"craneC":464,"marla":229,"finn":251,"jonah":27,"lofty":26}
+    03-muddle-end.jpg  168 KB  outline on 1
+    page 2 stayed the same for 30 seconds
+    page 3 says 18 words
+    04-told3.jpg  188 KB  outline on 1
+    page 3 stayed the same for 30 seconds
+    page 4 says 24 words
+    05-plan1.jpg  176 KB  outline on 1
+    page 4 stayed the same for 30 seconds
+    06-plan2.jpg  176 KB  outline on 0
+    07-showme.jpg  171 KB  outline on 0
+    Next after Show me and before the child's own move: open
+    08-tried.jpg  178 KB  outline on 1
+    09-plan10.jpg  175 KB  outline on 1
+    sizes at 10:00: {"craneA":414,"craneB":430,"craneC":464,"marla":230,"finn":249,"jonah":27,"lofty":26}
+    10-card-tide.jpg  179 KB  outline on 1
+    11-buffer.jpg  176 KB  outline on 1
+    after sliding A past B: The cranes share one rail. They cannot pass each other.; A is at M1
+    12-h10-lifting.jpg  166 KB  outline on 0
+    hour to 11:00 took 2.1 s at speed 2; Florence: In that hour the cranes lifted 2 loads, and crane C was being oiled.
+    13-after10.jpg  176 KB  outline on 1
+    hour to 12:00 took 2.7 s at speed 2; Florence: In that hour the cranes lifted 3 loads.
+    14-moved-B.jpg  175 KB  outline on 1
+    hour to 13:00 took 2.1 s at speed 2; Florence: In that hour the cranes lifted 2 loads, and crane A had nothing to lift.
+    hour to 14:00 took 2.6 s at speed 2; Florence: In that hour the cranes lifted 2 loads, and crane A had nothing to lift.
+
+It is low water, and Northern Star still has 1 load on deck. It must wait for this evening’s tide.
+    15-lowwater.jpg  195 KB  outline on 1
+    hour to 15:00 took 2.7 s at speed 2; Florence: In that hour the cranes lifted 2 loads, and crane C had nothing to lift.
+    hour to 16:00 took 2.6 s at speed 2; Florence: 2 of 3 ships sailed on time. Northern Star missed the tide, because only one crane worked on it in the first hours.
+    plan1: 2 of 3 on time, idle 3; Florence and the white words agree. Florence: 2 of 3 ships sailed on time. Northern Star missed the tide, because only one crane worked on it in the first hours. | Northern Star is waiting for the evening tide | Sea Otter sailed at 12:00 | Puffin sailed at 16:00 | A crane stood with nothing to lift for 3 hours.
+    16-plan1-result.jpg  212 KB  outline on 1
+    17-plan1-marks.jpg  212 KB  outline on 1
+    18-again.jpg  183 KB  outline on 1
+    19-card-sign.jpg  189 KB  outline on 1
+    hour to 11:00 took 1.4 s at speed 2; Florence: In that hour the cranes lifted 2 loads, and crane C was being oiled.
+    hour to 12:00 took 1.7 s at speed 2; Florence: In that hour the cranes lifted 3 loads.
+    hour to 13:00 took 1.4 s at speed 2; Florence: In that hour the cranes lifted 3 loads.
+LEVEL PROBLEM plan2-13: strip overlaps ringB; strip overlaps ringC; ringA overlaps tide; tide overlaps bufAB
+    20-plan2-13.jpg  186 KB  outline on 1
+    hour to 14:00 took 1.7 s at speed 2; Florence: In that hour the cranes lifted 3 loads.
+    hour to 15:00 took 1.7 s at speed 2; Florence: All 3 ships sailed on time and no crane stood idle. Every agent got what it needed from one plan.
+    plan2: 3 of 3 on time, idle 0; Florence and the white words agree. Florence: All 3 ships sailed on time and no crane stood idle. Every agent got what it needed from one plan. | Northern Star sailed at 14:00 | Sea Otter sailed at 14:00 | Puffin sailed at 15:00 | No crane stood with nothing to lift.
+LEVEL PROBLEM plan2-result: line1 overlaps line2
+    21-plan2-result.jpg  196 KB  outline on 1
+    22-frame-11.jpg  177 KB  outline on 1
+    23-frame-13.jpg  178 KB  outline on 1
+LEVEL PROBLEM try1-again: line1 overlaps line2
+    24-try1-again.jpg  201 KB  outline on 1
+    25-board.jpg  199 KB  outline on 1
+    26-end.jpg  199 KB  outline on 1
+    end says: Your plan is on the Port Board, where every agent can see it. Nobody needs a list of their own now.
+    discoveries: ["jobs.compare","jobs.inspect","jobs.boundary","sort.inspect","sort.test","sort.correct","cranes.inspect","cranes.bottleneck","cranes.compare"]
+    record: {"plan":[{"A":"M1","B":"E1","C":"E2"},{"A":"M1","B":"E1","C":"E2"},{"A":"M1","B":"E1","C":"E2"},{"A":"W1","B":"M2","C":"E2"},{"A":"W1","B":"M2","C":"E2"},{"A":"W1","B":"M2","C":"E2"}],"first":{"onTime":2,"idle":3,"done":{"star":"15:00","otter":"12:00","puffin":"16:00"}},"last":{"onTime":3,"idle":0,"done":{"star":"14:00","otter":"14:00","puffin":"15:00"}},"tries":2}
+    counts: {"moveOn":1,"decisions":7,"pages":8,"longestWait":4.2,"firstAction":1.4,"leftPages":32856.60000000894}
+[375s]   3-crane-scheduler: the level's own checks found 3 things
+[375s]   the last button says "Go to the map of the port"
+[381s]   marks after 3-crane-scheduler: {"0":30,"1":171,"2":0,"3":0,"4":0,"5":0,"6":0}; boards ["played","played","played","played","open sp-next","locked","locked"]
+PROBLEM [after-3-crane-scheduler] overlaps: Container Sort and Hand-off Debugger
+[381s]   map after-3-crane-scheduler: next=["Hand-off Debugger"] say="Next is Hand-off Debugger. Click its board."
+[381s]   3-crane-scheduler took 1.7 minutes
+[381s] == 4-hand-off-debugger
+PROBLEM [before-4-hand-off-debugger] overlaps: Container Sort and Hand-off Debugger
+[386s]   map before-4-hand-off-debugger: next=["Hand-off Debugger"] say="Next is Hand-off Debugger. Click its board."
+[390s]   4-hand-off-debugger opened from its board
+    page 1 says 12 words
+    01-told1.jpg  104 KB  outline on 1
+    02-told2.jpg  98 KB  outline on 1
+    page 3 says 9 words
+    03-told3.jpg  94 KB  outline on 0
+    04-showme.jpg  121 KB  outline on 0
+    05-gate-card.jpg  123 KB  outline on 1
+    sizes at the gate: {"stop":0,"finn":229,"marla":429,"rumble":172,"tally":46,"lofty":13,"beacon":20}
+    06-gate.jpg  103 KB  outline on 0
+    walk "back" to stop 1 took 2.8 s at speed 2
+    07-hut.jpg  115 KB  outline on 0
+    sizes at the hut: {"stop":1,"finn":243,"marla":453,"rumble":83,"tally":274,"lofty":34,"beacon":32}
+    08-hut-card.jpg  135 KB  outline on 0
+    walk "back" to stop 2 took 2.5 s at speed 2
+    09-crane.jpg  94 KB  outline on 0
+    sizes at the crane foot: {"stop":2,"finn":263,"marla":441,"rumble":42,"tally":226,"lofty":303,"beacon":42}
+    10-crane-card.jpg  125 KB  outline on 0
+    11-pads.jpg  100 KB  outline on 0
+    12-pad1.jpg  99 KB  outline on 0
+    13-pad3.jpg  103 KB  outline on 1
+    walk "on" to stop 3 took 2.6 s at speed 2
+    14-mast.jpg  69 KB  outline on 0
+    sizes at the mast: {"stop":3,"finn":338,"marla":603,"rumble":21,"tally":35,"lofty":18,"beacon":48}
+    15-mast-card.jpg  99 KB  outline on 0
+    16-tests-say.jpg  86 KB  outline on 1
+    walk "fwd" to stop 2 took 2.5 s at speed 2
+    walk "fwd" to stop 1 took 2.5 s at speed 2
+    walk "fwd" to stop 0 took 2.5 s at speed 2
+    17-tests-gate.jpg  109 KB  outline on 0
+    18-test-tr.jpg  113 KB  outline on 0
+    walk "back" to stop 1 took 2.7 s at speed 2
+    walk "back" to stop 2 took 2.5 s at speed 2
+    19-test-lt.jpg  123 KB  outline on 0
+    20-mend.jpg  119 KB  outline on 0
+    walk "fwd" to stop 1 took 2.7 s at speed 2
+    walk "fwd" to stop 0 took 2.5 s at speed 2
+LEVEL PROBLEM rumble-switch: panel overlaps spanner-tally; spanner-tally is cut by the edge
+    21-rumble-switch.jpg  115 KB  outline on 0
+LEVEL PROBLEM rumble-on: panel overlaps spanner-tally; spanner-tally is cut by the edge
+    22-rumble-on.jpg  123 KB  outline on 1
+    23-try1-through.jpg  118 KB  outline on 0
+    the test took 4.8 s at speed 2
+    try1: 2 right, 0 stopped, 1 left. Florence: 1 wrong box left the port. Rumble no longer checks, so nobody caught Tally’s guess. The message is still too thin. | 2 of 3 boxes reached the right place | No wrong boxes were stopped at the gate. | 1 wrong box left the port.
+    24-try1-result.jpg  150 KB  outline on 1
+    25-again.jpg  122 KB  outline on 1
+    walk "fwd" to stop 1 took 2.6 s at speed 2
+    walk "fwd" to stop 0 took 2.5 s at speed 2
+    walk "back" to stop 1 took 2.6 s at speed 2
+    walk "back" to stop 2 took 2.5 s at speed 2
+    26-message.jpg  129 KB  outline on 0
+    27-colour-stamped.jpg  142 KB  outline on 1
+    28-try2-through.jpg  118 KB  outline on 0
+    the test took 3.3 s at speed 2
+    try2: 2 right, 1 stopped, 0 left. Florence: 2 of 3 boxes reached the right place. Two of the boxes were the same colour, so the colour did not tell Tally which was which. Rumble stopped the wrong one. | 2 of 3 boxes reached the right place | 1 wrong box was stopped at the gate. | No wrong boxes left the port. | small: 2 of 3 boxes reached the right place / No wrong boxes were stopped at the gate. / 1 wrong box left the port.
+    29-try2-result.jpg  176 KB  outline on 1
+    30-number-pad.jpg  140 KB  outline on 1
+    31-try3-through.jpg  120 KB  outline on 0
+    the test took 3.5 s at speed 2
+    try3: 3 right, 0 stopped, 0 left. Florence: All 3 boxes reached the right place, and Tally went straight to each one. The message says which box and where it stands. | 3 of 3 boxes reached the right place | No wrong boxes were stopped at the gate. | No wrong boxes left the port. | small: 2 of 3 boxes reached the right place / 1 wrong box was stopped at the gate. / No wrong boxes left the port.
+    32-try3-result.jpg  178 KB  outline on 1
+    33-try1-again.jpg  173 KB  outline on 1
+LEVEL PROBLEM mended: hook-lofty overlaps bubble-finn
+    34-mended.jpg  125 KB  outline on 1
+LEVEL PROBLEM plug: hook-lofty overlaps bubble-finn
+    35-plug.jpg  125 KB  outline on 1
+    36-tag-marla.jpg  117 KB  outline on 1
+LEVEL PROBLEM tag-drag: tag overlaps hook-lofty
+    37-tag-drag.jpg  117 KB  outline on 0
+    38-tag-lofty.jpg  118 KB  outline on 1
+LEVEL PROBLEM tag-tally: tag overlaps bubble-tally
+    39-tag-tally.jpg  120 KB  outline on 1
+    40-end.jpg  107 KB  outline on 1
+    end says: Your box is on its way to the city. Every agent did its own job. The trouble was in a message between two of them, and you mended the message.
+    discoveries: ["jobs.compare","jobs.inspect","jobs.boundary","sort.inspect","sort.test","sort.correct","cranes.inspect","cranes.bottleneck","cranes.compare","handoff.trace","handoff.test","handoff.repair"]
+    record: {"lines":["number","pad"],"switches":{"beacon":false,"lofty":false,"tally":false,"rumble":false},"plug":"tally","first":{"right":2,"stopped":0,"left":1},"last":{"right":3,"stopped":0,"left":0},"tries":3}
+    counts: {"moveOn":2,"decisions":13,"pages":6,"longestWait":10.8,"firstAction":4.8,"leftPages":14164.40000000596}
+[520s]   4-hand-off-debugger: the level's own checks found 6 things
+[520s]   the last button says "Go to the map of the port"
+[526s]   marks after 4-hand-off-debugger: {"0":0,"1":171,"2":0,"3":0,"4":3,"5":0,"6":0}; boards ["played","played","played","played","played","open sp-next","locked"]
+[526s]   map after-4-hand-off-debugger: next=["Port Rush"] say="Next is Port Rush. Click its board."
+[526s]   4-hand-off-debugger took 2.4 minutes
+[526s] == 5-port-rush
+[531s]   map before-5-port-rush: next=["Port Rush"] say="Next is Port Rush. Click its board."
+[535s]   5-port-rush opened from its board
+    page 1 says 20 words
+    01-told1.jpg  160 KB  outline on 1  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61]}
+    sizes at told1: {"marla":403,"finn":304}
+    02-told2.jpg  141 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61]}
+    03-showme.jpg  141 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61],"swcard":[12,161,470,65]}
+    04-card4.jpg  145 KB  outline on 1  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61],"swcard":[12,161,470,65]}
+    page 3 says 4 words
+    05-told3.jpg  135 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61]}
+    06-set1.jpg  135 KB  outline on 1  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61]}
+    07-card6.jpg  135 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61],"swcard":[12,161,470,65]}
+    08-set.jpg  139 KB  outline on 1  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61]}
+    09-held.jpg  149 KB  outline on 1  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61]}
+    held: The team is working. A canister with a flag is a question for you. A canister without one is something the agents settled alone.
+    10-shift1-early.jpg  142 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"spy":[1044,12,220,220],"clock":[657,12,369,61]}
+    11-shift1-paused.jpg  137 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61]}
+    12-shift1-hour1end.jpg  149 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"spy":[1044,12,220,220],"clock":[657,12,369,61]}
+    13-shift1-between1.jpg  157 KB  outline on 1  {"board":[12,234,494,286],"rack":[514,428,760,92],"spy":[1044,12,220,220],"clock":[657,12,369,61]}
+    14-shift1-kittiwake.jpg  156 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"spy":[1044,12,220,220],"clock":[657,12,369,61]}
+    15-shift1-between2.jpg  156 KB  outline on 1  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61]}
+    16-shift1-hour3.jpg  155 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61]}
+    17-shift1-card-e7.jpg  154 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"card":[514,242,604,178],"spy":[1044,12,220,220],"clock":[657,12,369,61]}
+    18-shift1-wind.jpg  157 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61]}
+    shift1: the shift took 33.9 s at speed 2
+    shift1: moved 25, asked 0, wrong [dinners,wind], medicine 20:10 late. Florence: The agents settled everything alone. They moved 25 of 30 boxes. But the medicine reached the hospital at 20:10, the school dinners went warm, and a box swung in the wind. Each agent looked after its own job. Nobody weighed one need against another. | Medicine at the hospital 20:10. Needed by 19:15. | 2 things went wrong. | Boxes moved: 25 of 30 | The port did not need to ask you
+    19-shift1-result.jpg  194 KB  outline on 1  {"board":[12,210,494,286],"rack":[514,404,760,92],"strip":[514,174,766,222]}
+    20-set2.jpg  140 KB  outline on 1  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61]}
+    21-shift2-q-e2.jpg  154 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"question":[522,241,500,179],"spy":[1044,12,220,220],"clock":[657,12,369,61]}
+    22-shift2-q-e4.jpg  162 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"question":[522,112,500,308],"spy":[1044,12,220,220],"clock":[657,12,369,61]}
+    23-shift2-between1.jpg  154 KB  outline on 1  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61]}
+    24-shift2-q-e5.jpg  163 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"question":[522,241,500,179],"spy":[1044,12,220,220],"clock":[657,12,369,61]}
+    25-shift2-medicine.jpg  148 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"spy":[1044,12,220,220],"clock":[657,12,369,61],"medicine":[18,203,326,25]}
+    26-shift2-hospital.jpg  152 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"spy":[1044,12,220,220],"clock":[657,12,369,61],"medicine":[18,203,326,25]}
+    27-shift2-between2.jpg  158 KB  outline on 1  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61],"medicine":[18,203,326,25]}
+    28-shift2-q-e7.jpg  167 KB  outline on 0  {"board":[12,234,494,286],"rack":[514,428,760,92],"question":[522,217,500,203],"spy":[1044,12,220,220],"clock":[657,12,369,61],"medicine":[18,203,326,25]}
+    shift2: the shift took 17.5 s at speed 2
+    shift2: moved 24, asked 4, wrong [], medicine 19:05 in time. Florence: The team asked you 4 things and settled 4 alone. The medicine reached the hospital at 19:05 and nothing went wrong. You moved 24 of 30 boxes, 1 fewer than the agents would have moved alone. That is what the safe choices cost. What changed? | Medicine at the hospital 19:05. Needed by 19:15. | Nothing went wrong. | Boxes moved: 24 of 30 | The port waited for you 4 times | small: Medicine at the hospital 20:10. Needed by 19:15.✕ / 2 things went wrong.✕ / Boxes moved: 25 of 30 / The port did not need to ask you
+    29-shift2-result.jpg  222 KB  outline on 1  {"board":[12,160,494,286],"rack":[514,354,760,92],"strip":[514,124,766,222],"earlier":[538,30,706,88]}
+    30-try1-again.jpg  225 KB  outline on 1  {"board":[12,160,494,286],"rack":[514,354,760,92],"strip":[514,124,766,222],"earlier":[539,30,705,88]}
+LEVEL PROBLEM shot2-large: card leaves the picture; card overlaps strip; card overlaps earlier
+    31-shot2-large.jpg  198 KB  outline on 1  {"board":[12,160,494,286],"rack":[514,354,760,92],"card":[514,96,884,250],"strip":[514,124,766,222],"earlier":[538,30,706,88]}
+    32-end.jpg  158 KB  outline on 1  {"board":[12,234,494,286],"rack":[514,428,760,92],"clock":[657,12,369,61]}
+    end says: Tonight the agents did the work, and you chose what they had to bring to a person. The medicine reached the hospital at 19:05.
+    discoveries: ["jobs.compare","jobs.inspect","jobs.boundary","sort.inspect","sort.test","sort.correct","cranes.inspect","cranes.bottleneck","cranes.compare","handoff.trace","handoff.test","handoff.repair","rush.inspect","rush.compare","rush.coordinate"]
+    record: {"switches":{"1":"agents","2":"agents","3":"ask","4":"ask","5":"ask","6":"ask"},"answers":{"e1":"yes","e2":"open","e3":"yes","e4":"one","e5":"first","e6":"yes","e7":"stop","e8":"yes"},"first":{"moved":25,"asks":0,"wrong":["dinners","wind"],"medicine":"20:10","onTime":false},"last":{"moved":24,"asks":4,"wrong":[],"medicine":"19:05","onTime":true},"tries":2}
+    counts: {"moveOn":2,"decisions":14,"pages":6,"longestWait":24.5,"firstAction":1.1,"leftPages":14019}
+[620s]   5-port-rush: the level's own checks found 1 things
+[620s]   the last button says "Go to the map of the port"
+[625s]   marks after 5-port-rush: {"0":0,"1":171,"2":0,"3":0,"4":3,"5":0,"6":140}; boards ["played","played","played","played","played","played","open sp-next"]
+[626s]   map after-5-port-rush: next=["Lights on the water"] say="Next is Lights on the water. Click its board."
+[626s]   5-port-rush took 1.7 minutes
+[626s] == 6-closing
+[630s]   map before-6-closing: next=["Lights on the water"] say="Next is Lights on the water. Click its board."
+[635s]   6-closing opened from its board
+    01-open.jpg  144 KB  outline on 1  {"can":[711,165,46,96],"portraits":[487,410,606,110],"marlaSays":[174,116,300,66]}
+    open Florence: The day is done. Let us look at what happened. Click the canister.
+LEVEL PROBLEM debrief: board leaves the picture
+    02-debrief.jpg  174 KB  outline on 1  {"portraits":[487,410,606,110],"board":[24,12,1232,688]}
+    board: The team asked you 4 things. The medicine reached the hospital at 19:05. | Your box 07 was lost in the fog. You added 2 lines to one message and 3 of 3 boxes got through. | The port moved 24 of 30 boxes in the shift you kept. | That shift got the medicine to the hospital in time, kept the school dinners cold and kept every box steady in the wind. | In the rush your port moved 24 of 30 boxes. The agents alone would have moved 25. You gave up 1 box so that the medicine was in time and nobody lifted in a dangerous wind. The quickest port is not always the best port. | You added which box and which pad to Lofty’s message. | You told the agents to ask you first about a slip that could not be read, wind over the safe limit, an urgent box and a late ship that wanted another ship’s cranes. | This is what you did today. The agents lifted, carried and loaded. You gave them their jobs, mended their message and chose what they had to ask.
+LEVEL PROBLEM card-rush: board leaves the picture
+    03-card-rush.jpg  159 KB  outline on 1  {"portraits":[487,410,606,110],"board":[24,12,1232,688]}
+LEVEL PROBLEM card-moved: board leaves the picture
+    04-card-moved.jpg  164 KB  outline on 1  {"portraits":[487,410,606,110],"board":[24,12,1232,688]}
+    05-notes.jpg  138 KB  outline on 1  {"portraits":[487,410,606,110],"board":[24,12,1232,471]}
+    notes: Atlas alone moved 4 of 12 boxes. Your team moved 6 of 6 in one hour. | 11 of 11 boxes went on in good order, after you put 3 slips right. | With one plan on the Port Board, 3 of 3 ships sailed on time. | Your flag was coral and white stripes, and box 07 was full of bicycles. | You gave the job of deciding about a box nobody can read to Marla. | You stamped the slips of box 16, box 17 and box 19.
+    06-card-sort.jpg  145 KB  outline on 1  {"portraits":[487,410,606,110],"board":[24,12,1232,471]}
+    07-q1.jpg  156 KB  outline on 0  {"portraits":[487,490,606,110]}
+    08-q1-after.jpg  149 KB  outline on 0  {"portraits":[487,490,606,110]}
+    q1 after Florence: 
+    09-q2.jpg  150 KB  outline on 0  {"portraits":[487,490,606,110]}
+    10-q2-after.jpg  150 KB  outline on 0  {"portraits":[487,490,606,110]}
+    q2 after Florence: 
+    11-q3.jpg  169 KB  outline on 0  {"portraits":[487,490,606,110]}
+    12-q3-after.jpg  174 KB  outline on 0  {"portraits":[487,490,606,110]}
+    q3 after Florence: 
+    after the questions the step is card
+    13-card.jpg  109 KB  outline on 1  {"portraits":[487,410,606,110]}
+    14-jobs.jpg  143 KB  outline on 1  {"portraits":[487,410,606,110],"jobs":[231,103,818,240]}
+    jobs Florence: These are real jobs in a real port. People do them alongside the machines.
+    15-photo-can.jpg  133 KB  outline on 1  {"can":[711,165,46,96],"portraits":[487,410,606,110]}
+LEVEL PROBLEM photo: can overlaps photo; photo overlaps finnSays
+    16-photo.jpg  128 KB  outline on 0  {"can":[711,165,46,96],"portraits":[487,410,606,110],"photo":[485,88,430,314],"finnSays":[437,171,194,43]}
+LEVEL PROBLEM lamp: can leaves the picture
+    17-lamp.jpg  125 KB  outline on 1  {"can":[-2209,1692,46,96],"ring":[667,418,84,84]}
+    lamp Florence: Kittiwake is leaving on the tide. Beacon will see her out. Click Beacon’s lamp to say goodnight.
+LEVEL PROBLEM flash: can leaves the picture
+    18-flash.jpg  126 KB  outline on 0  {"can":[-2209,1692,46,96],"ring":[667,414,84,84]}
+LEVEL PROBLEM end: can leaves the picture
+    19-end.jpg  94 KB  outline on 1  {"can":[1329,-438,46,96]}
+    end Florence: Goodnight, Smart Port. Something is stirring across the river, but that is for another day.
+    record: {"seen":true,"quiz":[0,0,0]}
+[700s]   6-closing: the level's own checks found 7 things
+[700s]   the last button says "Go to the map of the whole world"
+[706s]   world map: {"done":["eco","roads","sky","robot","wild","power","port"],"chapter":2}
+[706s]   6-closing took 1.3 minutes
+[706s] == back into finished levels
+[713s]   0-opening opened from its board
+[713s]   the opening again starts at "ride"
+[720s]   map back-after-opening: next=[] say="You can play any level again. The round button with the globe goes to the world map."
+[724s]   1-agent-jobs opened from its board
+[733s]   3-crane-scheduler opened from its board
+[740s]   after going back: boards ["played","played","played","played","played","played","played"]
+[740s]   map back: next=[] say="You can play any level again. The round button with the globe goes to the world map."
+[740s] == careless
+[746s]   a board not open: "Crane Scheduler comes first, so this board is not open yet."
+PROBLEM a click on the Port Board did not bring the close look (it opened level 0)
+[769s]   map careless: next=["Crane Scheduler"] say="Next is Crane Scheduler. Click its board."
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/smart-port/game/pictures/w6/sheet.jpg 220 pictures
+levels {"0-opening":{"minutes":1.6,"levelChecks":2},"1-agent-jobs":{"minutes":1.3,"levelChecks":0},"2-container-sort":{"minutes":1.5,"levelChecks":8},"3-crane-scheduler":{"minutes":1.6,"levelChecks":3},"4-hand-off-debugger":{"minutes":2.3,"levelChecks":6},"5-port-rush":{"minutes":1.6,"levelChecks":1},"6-closing":{"minutes":1.2,"levelChecks":7}}
+the levels' own checks (not faults of the joined game):
+- 0-opening: 2 things found by the level's own checks: told1: Marla is 214 px (at least 300) / told1: Finn is 152 px (at least 220)
+- 2-container-sort: 8 things found by the level's own checks: showme: frame overlaps box / tried: frame overlaps box / told3: frame overlaps box / box11: frame overlaps box / box16-turned: frame overlaps box / asked16: frame overlaps box / full: cardsBox overlaps box / box17-stamped: list overlaps box
+- 3-crane-scheduler: 3 things found by the level's own checks: plan2-13: strip overlaps ringB; strip overlaps ringC; ringA overlaps tide; tide overlaps bufAB / plan2-result: line1 overlaps line2 / try1-again: line1 overlaps line2
+- 4-hand-off-debugger: 6 things found by the level's own checks: rumble-switch: panel overlaps spanner-tally; spanner-tally is cut by the edge / rumble-on: panel overlaps spanner-tally; spanner-tally is cut by the edge / mended: hook-lofty overlaps bubble-finn / plug: hook-lofty overlaps bubble-finn / tag-drag: tag overlaps hook-lofty / tag-tally: tag overlaps bubble-tally
+- 5-port-rush: 1 things found by the level's own checks: shot2-large: card leaves the picture; card overlaps strip; card overlaps earlier
+- 6-closing: 7 things found by the level's own checks: debrief: board leaves the picture / card-rush: board leaves the picture / card-moved: board leaves the picture / photo: can overlaps photo; photo overlaps finnSays / lamp: can leaves the picture / flash: can leaves the picture / end: can leaves the picture
+page errors: 0; minutes: 12.9
+5 problems:
+- [after-1-agent-jobs] overlaps: One machine, every job and Container Sort
+- [before-2-container-sort] overlaps: One machine, every job and Container Sort
+- [after-3-crane-scheduler] overlaps: Container Sort and Hand-off Debugger
+- [before-4-hand-off-debugger] overlaps: Container Sort and Hand-off Debugger
+- a click on the Port Board did not bring the close look (it opened level 0)

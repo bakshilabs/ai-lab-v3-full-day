@@ -120,12 +120,24 @@ for (const page of ['leader.html', 'trailer.html']) if (fs.existsSync(path.join(
     'wildlife-detective': ['game', 'reserve', 'levels/0-the-quiet-river', 'levels/1-night-cameras', 'levels/2-follow-ripple', 'levels/3-rain-on-the-river', 'levels/4-the-whole-picture', 'levels/5-the-case-board', 'levels/6-the-rescue-plan', 'levels/7-the-river-at-dawn'],
     'power-city': ['game', 'city', 'levels/0-opening', 'levels/1-demand-detective', 'levels/2-weather-watch', 'levels/3-battery-boss', 'levels/4-grid-balancer', 'levels/5-blackout-challenge', 'levels/6-closing'] };
   for (const [g, dirs] of Object.entries(games46)) for (const d of dirs) want.push(...dirFiles(`concepts/${g}/${d}`, play));
+  // Chapter 2, games 7 to 12 (built 14 to 17 Dec 2026): Festival Frenzy, Impossible Inventions, Operation Surprise, Smart Port, Rescue Crew and Rocket Base.
+  // Carried exactly like games 4 to 6: each start page is eco-town/concepts/<game>/game/index.html, each has its own shared place (ground/, yard/, house/,
+  // port/, valley/, base/), and each level's page is opened in a frame from <game>/levels/. They also use the level kit, the pressable effects, the debrief,
+  // the discoveries, the instructions, the world files, the Eco Town music and City Streets' journey and district files (all copied here).
+  // Left out as for games 4 to 6: pictures, notes, plans, demonstration pages and scripts, and hidden files (a builder's backups start with a dot).
+  // Unlike City Streets, a file named scenes.js is part of the game here (Nook's Clue Chain loads its marble run's scenes from it), so only demo files are left out by name.
+  const play2 = (f) => (/\.(js|css)$/.test(f) || f === 'index.html') && !/^demo/.test(f) && !f.startsWith('.');
+  const games712 = { 'festival-frenzy': 'ground', 'impossible-inventions': 'yard', 'operation-surprise': 'house', 'smart-port': 'port', 'rescue-crew': 'valley', 'rocket-base': 'base' };
+  for (const [g, place] of Object.entries(games712)) {
+    const levels = fs.readdirSync(path.join(RD, `concepts/${g}/levels`), { withFileTypes: true }).filter((e) => e.isDirectory() && /^\d-/.test(e.name)).map((e) => `levels/${e.name}`);
+    for (const d of ['game', place, ...levels]) want.push(...dirFiles(`concepts/${g}/${d}`, play2));
+  }
   // The shared world files (the world map screen that each game's globe button opens, the title beat and the arrival), the instructions the child moves
   // through and the discoveries (docs/redesign/BACKLOG-4-6-SHARED-PLAN.md, sections 1 to 4). Left out: their demonstration pages, scripts and pictures.
   want.push(...dirFiles('concepts/world', (f) => (/\.(js|css)$/.test(f) || f === 'index.html') && !/^demo/.test(f)));
   for (const d of ['instruct', 'discovery']) want.push(...dirFiles(`concepts/${d}`, (f) => /\.(js|css)$/.test(f) && !/^demo/.test(f)));
   for (const rel of want) { fs.mkdirSync(path.dirname(path.join(NEW, rel)), { recursive: true }); fs.copyFileSync(path.join(RD, rel), path.join(NEW, rel)); }
-  console.log(`eco-town/: the new Eco Town game, City Streets, Sky Routes, Robot Farm, Wildlife Detective and Power City, ${want.length} files`);
+  console.log(`eco-town/: the twelve games (Eco Town to Power City, then Festival Frenzy to Rocket Base), ${want.length} files`);
 }
 
 // 5c2. the start page's background music (served from KV like the pictures, open to everyone like the start page): Land's piece

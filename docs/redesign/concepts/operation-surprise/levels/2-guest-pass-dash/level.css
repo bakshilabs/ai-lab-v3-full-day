@@ -1,0 +1,98 @@
+/* Guest Pass Dash's own look, on top of the level kit, the pressable kit and the house's sheet. Yellow fill is only on things that can be pressed;
+   words that only tell are white with a thin dark edge and have no box (docs/redesign/CLICKABLE-AND-CLUTTER.md). */
+#label, .top, .first, .fps { display: none !important; }
+
+.gp-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.gp-layer > * { pointer-events: auto; }
+.gp-layer > svg.gp-trails { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.gp-tell, .gp-close-says, .gp-night { color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .75), 0 0 1px rgba(20, 28, 48, .95); font: 700 17px/1.3 var(--font-ui, system-ui, sans-serif); }
+[hidden] { display: none !important; }
+
+/* the close-up window: a small round-cornered picture of one visitor's face and shoulders, at the top right; no frame */
+.gp-close { position: absolute; left: 16px; top: 76px; width: 200px; height: 200px; z-index: 5; border-radius: 50%; overflow: hidden; pointer-events: none; box-sizing: border-box;
+  background: #e9dcb4; box-shadow: inset 0 0 0 7px #e6cf8e, inset 0 0 0 9px #c9ac62, inset 0 3px 8px 9px rgba(120, 90, 30, .35); }
+.gp-close canvas { width: 200px; height: 200px; display: block; position: relative; z-index: -1; }
+.gp-close img { position: absolute; inset: 0; width: 200px; height: 200px; object-fit: cover; z-index: -1; }
+.gp-close::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 7px #e6cf8e, inset 0 0 0 9px #c9ac62; pointer-events: none; }
+.gp-close-says { position: absolute; left: 230px; top: 96px; width: 330px; z-index: 5; pointer-events: none; font-size: 19px; }
+
+/* a click on empty floor: a small pale ring */
+.gp-tap { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .8); pointer-events: none; z-index: 6; animation: gp-tap .6s ease-out forwards; }
+@keyframes gp-tap { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+
+/* the three bands on their yellow plates in the tray */
+.gp-bands { display: flex; gap: 12px; align-items: stretch; }
+#tray .gp-plate { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 12px 8px; min-width: 150px; border-radius: 14px; border: 3px solid #1f2a44; cursor: grab;
+  background: linear-gradient(#ffe97a, #ffdf3d 55%, #f2c21d); box-shadow: 0 5px 0 #1f2a44; color: #1f2a44; font: 800 15px/1.15 var(--font-ui, system-ui, sans-serif); text-align: center; touch-action: none; }
+#tray .gp-plate span { max-width: 170px; }
+#tray .gp-plate:hover { transform: translateY(-2px); }
+#tray .gp-plate.held { transform: translateY(3px); box-shadow: 0 2px 0 #1f2a44; background: #f2c21d; }
+#tray .gp-plate[aria-disabled="true"] { filter: saturate(.25) brightness(.97); cursor: default; }
+.gp-float { position: fixed; z-index: 40; transform: translate(-50%, -50%) rotate(-8deg); pointer-events: none; filter: drop-shadow(0 6px 6px rgba(20, 28, 48, .35)); }
+
+/* each visitor: a clear area over them that takes the press, and a yellow ring at their feet, raised like a button */
+.gp-who { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 30px; }
+.gp-ring { position: absolute; height: 24px; margin: -12px 0 0 0; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: rgba(255, 223, 61, .2);
+  box-shadow: inset 0 0 0 7px #ffdf3d, inset 0 0 0 9px #c99a12, 0 0 0 2px #1f2a44, 0 4px 0 rgba(31, 42, 68, .5); }
+.gp-ring:hover, .gp-ring.held { background: rgba(255, 223, 61, .45); }
+/* the room each visitor needs, as a small picture above their head; and the band they wear, once they have one */
+.gp-need, .gp-tag { position: absolute; transform: translate(-50%, -100%); pointer-events: none; filter: drop-shadow(0 2px 1px rgba(20, 28, 48, .55)); }
+.gp-need svg { width: 38px; height: 33px; }
+
+/* Trolley's ring while Sensor Vision is on */
+.gp-vring { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: transparent;
+  box-shadow: inset 0 0 0 9px #ffdf3d, inset 0 0 0 11px #c99a12, 0 0 0 2px #1f2a44, 0 5px 0 rgba(31, 42, 68, .55); }
+
+/* the three lengths, above the visitor's head: three yellow chips, each with its sand-glass */
+.gp-chips { position: absolute; transform: translate(-50%, -100%); display: flex; gap: 10px; z-index: 7; }
+.gp-chip { display: flex; align-items: center; gap: 8px; padding: 8px 14px 9px 10px; border-radius: 14px; border: 3px solid #1f2a44; cursor: pointer;
+  background: linear-gradient(#ffe97a, #ffdf3d 55%, #f2c21d); box-shadow: 0 5px 0 #1f2a44; color: #1f2a44; font: 800 17px/1.15 var(--font-ui, system-ui, sans-serif); white-space: nowrap; }
+.gp-chip:hover { transform: translateY(-2px); }
+.gp-chip svg { flex: none; }
+
+/* next Tuesday: the label in the middle of the hall */
+.gp-night { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 5; text-align: center; pointer-events: none; display: flex; flex-direction: column; gap: 6px; }
+.gp-night b { font: 900 34px/1.1 ui-monospace, Menlo, monospace; letter-spacing: 1px; }
+.gp-night span { font-size: 20px; }
+
+/* the result: six portraits in a row at the bottom of the picture, each with the evidence under it */
+.gp-row { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; gap: 10px; z-index: 6; align-items: flex-end; }
+.gp-card { width: 168px; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: opacity .3s ease; }
+.gp-face { width: 86px; height: 86px; border-radius: 50%; padding: 0; border: 4px solid #ffdf3d; overflow: hidden; cursor: pointer; background: #fbf6ea;
+  box-shadow: 0 0 0 2px #1f2a44, 0 5px 0 #1f2a44; position: relative; }
+.gp-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gp-face:hover { transform: translateY(-2px); }
+.gp-face.fault::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 4px dashed #19b3a6; pointer-events: none; }
+.gp-paper { background: rgba(251, 246, 234, .97); border-radius: 12px; padding: 6px 8px 7px; color: #1f2a44; width: 100%; box-sizing: border-box; pointer-events: none; }
+.gp-paper p { margin: 2px 0 0; font: 700 14px/1.25 var(--font-ui, system-ui, sans-serif); text-align: center; }
+.gp-ev { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.gp-ev-need svg { width: 30px; height: 26px; }
+.gp-mark { position: absolute; left: 236px; top: 150px; z-index: 6; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; font: 900 32px/1 var(--font-ui, system-ui, sans-serif); color: #fff; border: 3px solid #fff; pointer-events: none; }
+.gp-mark.g { background: #2f8a4a; } .gp-mark.f { background: #8a7a2f; } .gp-mark.p { background: #b03a3a; }
+
+/* the tries, each with a small plan of its trails */
+#tray .gp-try { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px 6px; font-size: 14px; }
+#tray .gp-try.on { filter: saturate(.5); }
+#tray .gp-small { font-size: 15px; }
+
+/* Before and After: one visitor's two trails side by side, under the close-up window */
+.gp-pair { position: absolute; right: 16px; top: 140px; z-index: 6; display: flex; gap: 10px; pointer-events: none; }
+.gp-pair figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+
+/* Juno's list */
+.gp-list { position: absolute; right: 40px; top: 150px; transform: scale(.72) rotate(3deg); transform-origin: top right; z-index: 7; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(20, 28, 48, .35)); }
+
+/* PROUD-PLAN round 2, item 4: the three plates on the picture, along the bottom centre (about x 373 to 907, bottom at y 525) */
+.gp-bands.gp-onpic { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 9; }
+.gp-bands.gp-onpic[hidden] { display: none; }
+.gp-onpic .gp-plate { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 3px 10px 4px; min-width: 150px; border-radius: 14px; border: 3px solid #1f2a44; cursor: grab;
+  background: linear-gradient(#ffe97a, #ffdf3d 55%, #f2c21d); box-shadow: 0 5px 0 #1f2a44; color: #1f2a44; font: 800 14px/1.1 var(--font-ui, system-ui, sans-serif); text-align: center; touch-action: none; }
+.gp-onpic .gp-plate span { max-width: 170px; }
+.gp-onpic .gp-plate:hover { transform: translateY(-2px); }
+.gp-onpic .gp-plate.held { transform: translateY(3px); box-shadow: 0 2px 0 #1f2a44; background: #f2c21d; }
+.gp-onpic .gp-plate[aria-disabled="true"] { filter: saturate(.25) brightness(.97); cursor: default; }
+/* the plates keep one line of words and a smaller band, so that they stand about 60 pixels tall and leave the porch clear */
+.gp-onpic { gap: 10px; }
+.gp-onpic .gp-plate { min-width: 0; padding: 3px 12px 4px; }
+.gp-onpic .gp-plate svg { height: 30px; width: auto; }
+.gp-onpic .gp-plate span { max-width: none; white-space: nowrap; }

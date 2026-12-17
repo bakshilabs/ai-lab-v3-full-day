@@ -1,0 +1,8 @@
+pictures/*
+!pictures/run-20261216-005557-keep/
+pictures/run-20261216-005557-keep/*
+!pictures/run-20261216-005557-keep/sheet.jpg
+!pictures/run-20261216-005259-quiz/
+pictures/run-20261216-005259-quiz/*
+!pictures/run-20261216-005259-quiz/sheet-one-sheet.jpg
+!pictures/run-20261216-005259-quiz/one-sheet.txt

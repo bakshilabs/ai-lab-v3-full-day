@@ -1,0 +1,125 @@
+/* Container Sort: the level's own looks. Yellow fill only on things the child can press (the lines of the slip that can be stamped, the stamps,
+   the levers' handles, the arrows, "Ask the ship", "Send the lorries", the three cards, the plates of the result). Words over the picture are white
+   with a thin dark edge. Paper (the slip, the ship's list, the hand-off card) has dark words. */
+#cs { position: absolute; inset: 0; pointer-events: none; z-index: 4; font-family: var(--ui-body, Inter, sans-serif); color: var(--ui-ink, #1f2a44); }
+#cs > * { position: absolute; left: 0; top: 0; pointer-events: auto; }
+#cs [hidden] { display: none !important; }
+.view.grab canvas { cursor: grab; } .view.turning canvas { cursor: grabbing; }
+.told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); pointer-events: none !important; }
+
+/* the slip: a paper slip on a brass clip, its number at the top and four lines, each with its picture */
+.cs-slip { width: 250px; box-sizing: border-box; padding: 18px 12px 10px; background: #fbf6ea; border-radius: 6px 6px 10px 10px; box-shadow: 0 8px 18px rgba(16,22,40,.35); pointer-events: none !important; }
+.cs-slip::before { content: ''; position: absolute; left: 50%; top: -10px; width: 64px; height: 20px; margin-left: -32px; border-radius: 5px; background: linear-gradient(180deg, #d8ad5c, #a87c34); box-shadow: 0 2px 3px rgba(16,22,40,.4); }
+.cs-slip .cs-num { font: 900 30px/1 var(--ui-display, 'Bricolage Grotesque', Georgia, serif); text-align: center; color: #2b3a55; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 3px solid #2b3a55; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.cs-slip .cs-num .pic { width: 30px; height: 30px; display: inline-block; }
+.cs-line { position: relative; display: grid; grid-template-columns: 30px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; width: 100%; box-sizing: border-box; padding: 5px 6px; margin: 3px 0; border: 0; border-radius: 8px; background: transparent; text-align: left; font: inherit; color: inherit; pointer-events: auto; }
+.cs-line .pic { grid-row: 1 / 3; width: 30px; height: 30px; } .cs-line .pic svg { width: 100%; height: 100%; display: block; }
+.cs-line .lab { font-size: 14px; font-weight: 600; color: #5a6478; line-height: 1.1; }
+.cs-line .val { font-size: 18px; font-weight: 800; line-height: 1.2; min-height: 22px; }
+.cs-line.blank .val::after { content: ''; display: inline-block; width: 90px; height: 3px; background: rgba(43,58,85,.35); vertical-align: middle; }
+/* a line that can be stamped has a yellow edge and is raised */
+.cs-line.can { cursor: pointer; border: 3px solid #f2bf3c; background: #fff6d6; box-shadow: 0 3px 0 #b88a1e; }
+.cs-line.can:hover { background: #ffefb8; }
+.cs-line.open { background: #ffe68f; }
+/* a stamped line is in violet ink, a little crooked, in a stamped frame, so that it always looks different from a printed line */
+.cs-line.stamped .val { color: #5b3f9a; font-family: 'Courier New', ui-monospace, monospace; font-weight: 900; letter-spacing: .5px; display: inline-block; padding: 0 6px; border: 2.5px solid #5b3f9a; border-radius: 5px; rotate: -3deg; justify-self: start; opacity: .92; }
+.cs-line.thump .val { animation: cs-thump .32s ease-out; }
+@keyframes cs-thump { 0% { scale: 1.6; opacity: 0 } 60% { scale: .92; opacity: 1 } 100% { scale: 1 } }
+/* the overlays below are placed with transform; the shared hover growth would scale that placement too and throw them sideways, so they only lift */
+#cs > [data-press]:hover, #cs > [data-press]:active { scale: none; }
+.cs-list { width: 228px; background: #eef4fb; padding-top: 14px; }
+.cs-list .cs-num { font-size: 24px; padding-bottom: 4px; }
+.cs-list .cs-line { padding: 2px 6px; margin: 1px 0; }
+.cs-list .val { font-size: 16px; }
+.cs-list::before { background: linear-gradient(180deg, #9fb6cf, #6f86a0); }
+.cs-peek { z-index: 9; }
+.cs-slip.small { position: relative; width: 230px; padding: 8px 8px 4px; box-shadow: none; transform: none; }
+.cs-slip.small::before { display: none; }
+.cs-slip.small .cs-num { font-size: 22px; }
+.cs-slip.small .cs-line { padding: 2px 4px; margin: 1px 0; }
+.cs-slip.small .val { font-size: 16px; }
+
+/* the stamps on Finn's desk: three rubber stamps on wooden handles, yellow because they can be pressed */
+.cs-stamps { display: flex; gap: 10px; }
+.cs-stamps.out .cs-stamp { animation: cs-slide .3s cubic-bezier(.3,1.4,.5,1) backwards; }
+.cs-stamps.out .cs-stamp:nth-child(2) { animation-delay: .05s; } .cs-stamps.out .cs-stamp:nth-child(3) { animation-delay: .1s; }
+@keyframes cs-slide { from { translate: 30px 10px; opacity: 0 } }
+.cs-stamp { min-width: 76px; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 8px 7px; border: 0; border-radius: 12px; cursor: pointer;
+  background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); box-shadow: 0 4px 0 #b88a1e, 0 8px 14px rgba(16,22,40,.4); font: 800 15px/1.1 var(--ui-body, Inter, sans-serif); color: #1f2a44; white-space: nowrap; }
+.cs-stamp .face { width: 34px; height: 34px; border-radius: 50%; background: #f7f2e6; display: grid; place-items: center; box-shadow: inset 0 0 0 2px rgba(91,63,154,.25); }
+.cs-stamp .face svg { width: 26px; height: 26px; }
+.cs-stamp:active { translate: 0 3px; box-shadow: 0 1px 0 #b88a1e, 0 4px 8px rgba(16,22,40,.4); }
+
+/* the frame of levers along the bottom of the picture, like a signal box: a dark painted frame, one bay for each row */
+.cs-frame { top: auto !important; bottom: 0; left: 50% !important; translate: -50% 0; display: flex; gap: 6px; padding: 0 12px; height: 124px; align-items: flex-end;
+  background: linear-gradient(180deg, transparent 0, transparent 46px, #2b3a55 46px, #233049 100%); border-radius: 12px 12px 0 0; }
+.cs-bay { position: relative; width: 112px; height: 124px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.cs-bay::after { content: ''; position: absolute; left: 6px; right: 6px; top: 46px; height: 5px; border-radius: 3px; background: var(--lane); }
+.cs-plaque { display: flex; align-items: center; gap: 6px; padding: 4px 2px 8px; color: #fff; font-weight: 800; font-size: 15px; white-space: nowrap; }
+.cs-plaque .pic { width: 26px; height: 26px; border-radius: 6px; background: #f7f4ee; padding: 2px; box-sizing: border-box; } .cs-plaque .pic svg { width: 100%; height: 100%; display: block; }
+.cs-lever { position: relative; width: 70px; height: 86px; border: 0; padding: 0; background: transparent; cursor: pointer; transform-origin: 50% 100%; }
+.cs-lever .stick { position: absolute; left: 50%; bottom: 0; width: 12px; height: 66px; margin-left: -6px; border-radius: 6px; background: linear-gradient(90deg, #8a919c, #d7dbe0 45%, #6f7680); transform-origin: 50% 100%; transition: rotate .25s; }
+.cs-lever .knob { position: absolute; left: 50%; top: 0; width: 70px; height: 34px; margin-left: -35px; border-radius: 17px; background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); box-shadow: 0 4px 0 #b88a1e, 0 6px 12px rgba(16,22,40,.45); transition: translate .25s; }
+.cs-lever:hover .knob { translate: 0 -3px; }
+.cs-lever.pulled .knob { animation: cs-pull .7s ease-in-out; } .cs-lever.pulled .stick { animation: cs-pullstick .7s ease-in-out; }
+@keyframes cs-pull { 40% { translate: 0 34px; } 100% { translate: 0 0; } } @keyframes cs-pullstick { 40% { scale: 1 .5; } 100% { scale: 1 1; } }
+.cs-lever.spring .knob { animation: cs-spring .6s ease-out; } .cs-lever.spring .stick { animation: cs-springstick .6s ease-out; }
+@keyframes cs-spring { 30% { translate: 0 22px; } 55% { translate: 0 -8px; } 75% { translate: 0 4px; } 100% { translate: 0 0; } }
+@keyframes cs-springstick { 30% { scale: 1 .66; } 55% { scale: 1 1.1; } 100% { scale: 1 1; } }
+
+/* the two arrows at the foot of the turntable */
+.cs-arrow { width: 60px; height: 60px; border: 0; border-radius: 50%; padding: 10px; cursor: pointer; background: radial-gradient(circle at 40% 35%, #ffe68f, #ffd257 60%, #e9b438); box-shadow: 0 3px 0 #b88a1e, 0 6px 14px rgba(16,22,40,.4); }
+.cs-arrow svg { width: 100%; height: 100%; display: block; }
+/* "Ask the ship" on the tube station's post */
+.cs-ask { display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 8px 14px 8px 10px; border: 0; border-radius: 14px; cursor: pointer; font: 800 17px/1.1 var(--ui-body, Inter, sans-serif); color: #1f2a44;
+  background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); box-shadow: 0 4px 0 #b88a1e, 0 8px 14px rgba(16,22,40,.4); white-space: nowrap; }
+.cs-ask .pic { width: 32px; height: 32px; } .cs-ask .pic svg { width: 100%; height: 100%; display: block; }
+.cs-ask.busy { opacity: .6; pointer-events: none; }
+/* Tally's bubble */
+.cs-bub { --tail: 50%; max-width: 330px; padding: 10px 14px; background: #fff; border-radius: 14px; font-size: 17px; line-height: 1.28; box-shadow: 0 6px 16px rgba(16,22,40,.35); pointer-events: none !important; z-index: 7; }
+.cs-bub::after { content: ''; position: absolute; left: var(--tail); bottom: -9px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: #fff; }
+/* "Send the lorries" on Rumble's barrier at the top of the picture */
+.cs-send { display: flex; align-items: center; gap: 0; min-height: 60px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 6; }
+.cs-send .bar { width: 64px; height: 16px; border-radius: 8px; background: repeating-linear-gradient(90deg, #f4f2ec 0 14px, #2b3a55 14px 28px); box-shadow: 0 2px 4px rgba(16,22,40,.4); }
+.cs-send .w { display: block; padding: 16px 22px; border-radius: 14px; font: 800 19px/1.1 var(--ui-body, Inter, sans-serif); color: #1f2a44; background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); box-shadow: 0 4px 0 #b88a1e, 0 8px 16px rgba(16,22,40,.45); white-space: nowrap; }
+/* the three cards when the Cold Row is full */
+.cs-cards { display: flex; gap: 12px; z-index: 7; }
+.cs-card { width: 220px; min-height: 96px; padding: 12px 14px; border: 0; border-radius: 14px; cursor: pointer; text-align: left; font: 700 16px/1.3 var(--ui-body, Inter, sans-serif); color: #1f2a44; background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); box-shadow: 0 4px 0 #b88a1e, 0 10px 18px rgba(16,22,40,.45); }
+/* the small plates with box numbers when a row holds more than one box */
+.cs-picks { display: flex; gap: 8px; z-index: 7; }
+.cs-pick { min-width: 58px; height: 58px; border: 0; border-radius: 12px; cursor: pointer; font: 900 22px/1 var(--ui-display, 'Bricolage Grotesque', Georgia, serif); color: #1f2a44; background: linear-gradient(180deg, #ffe07a, #ffd257 60%, #f2bf3c); box-shadow: 0 4px 0 #b88a1e, 0 8px 14px rgba(16,22,40,.45); }
+/* the clock of the test, in figures */
+.cs-clock { font: 900 34px/1 'Courier New', ui-monospace, monospace; letter-spacing: 2px; }
+
+/* the result */
+.cs-plate { width: 58px; height: 58px; border-radius: 50%; border: 0; cursor: pointer; background: radial-gradient(circle at 40% 35%, #ffe68f, #ffd257 60%, #e9b438); box-shadow: 0 3px 0 #b88a1e, 0 6px 14px rgba(16,22,40,.4); z-index: 5; }
+.cs-plate .num { font: 900 20px/1 var(--ui-display, 'Bricolage Grotesque', Georgia, serif); color: #1f2a44; }
+.cs-count, .cs-mark { font-weight: 800; font-size: 26px; line-height: 1.2; }
+.cs-count p { margin: 0; }
+.cs-mark { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+.cs-mark .mk { font-style: normal; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; color: #fff; font-size: 22px; text-shadow: none; }
+.cs-mark .mk.g { background: #2f9a62; } .cs-mark .mk.f { background: #8a8f99; } .cs-mark .mk.p { background: #5a6478; }
+.cs-mini { left: 12px !important; top: auto !important; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+.cs-minirow { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+.cs-minirow p { margin: 0; } .cs-minirow.first { opacity: .8; } .cs-minirow.first .cs-mb { width: 14px; height: 14px; }
+.cs-mrow { display: flex; gap: 3px; }
+.cs-mb { display: block; width: 20px; height: 20px; border-radius: 4px; background: var(--c); box-shadow: 0 1px 3px rgba(16,22,40,.5); box-sizing: border-box; }
+.cs-mb.no { outline: 2.5px dashed #2fd0d0; outline-offset: 1px; }
+.cs-mrow.s .cs-mb { width: 13px; height: 13px; }
+.cs-tries { display: flex; flex-direction: column; gap: 6px; }
+.cs-tries:empty { display: none; }
+.btn.cs-try { min-height: 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 5px 10px; font-size: 14px; }
+.btn.cs-try.on { outline: 3px solid var(--ui-ink, #1f2a44); outline-offset: 1px; }
+/* the hand-off card of one box */
+.cs-handoff { left: 50% !important; top: auto !important; bottom: 12px; translate: -50% 0; padding: 12px; background: var(--ui-paper, #fffaf0); border-radius: 14px; box-shadow: 0 12px 30px rgba(16,22,40,.45); z-index: 8; pointer-events: none !important; }
+.cs-ho3 { display: flex; align-items: stretch; gap: 8px; }
+.cs-handoff section { width: 250px; }
+.cs-handoff h3 { margin: 0 0 6px; font-family: var(--ui-display, inherit); font-size: 16px; }
+.cs-handoff .pane { min-height: 96px; background: #eef0f2; border-radius: 8px; padding: 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.cs-handoff .arrow { align-self: center; font-size: 26px; font-weight: 800; color: #6b7280; }
+.cs-did { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 18px; }
+.cs-did .pic.big { width: 70px; height: 70px; } .cs-did .pic svg { width: 100%; height: 100%; display: block; }
+.cs-holine { margin: 10px 4px 2px; max-width: 790px; font-size: 16px; line-height: 1.3; }
+#csfade { position: absolute; inset: 0; background: #0e1424; opacity: 0; pointer-events: none; transition: opacity .45s; z-index: 6; }
+#csfade.on { opacity: 1; }
+.cs-spy { z-index: 6; }

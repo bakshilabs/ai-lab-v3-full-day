@@ -1,0 +1,463 @@
+# Festival Frenzy: the proud test by an independent reviewer, and the plan of work
+
+Written on 16 December 2026 by a reviewer who did not design or build the game and was given nobody else's opinion of it. I judged it from the direction, the builders' rules and the joined game's notes, from the contact sheet of the last whole play (`pictures/cloud-05-whole/sheet.jpg`), from about ninety of its pictures at full size (at least seven from every level), from the contact sheets of the three other routes (`cloud-06-back-careless`, `cloud-07-questions`, `cloud-08-closings`), and from six pictures of the earlier whole play on the MacBook (`pictures/whole-1/`), which I used wherever a cloud picture was doubtful. Unless another folder is named, every picture named below is in `game/pictures/cloud-05-whole/`.
+
+I could not judge these things from still pictures, and I do not guess at them: how smooth the movement is (the fling, the drags, the balloon flight, the glides on the home view, the crowd walking); whether the sounds and the music are right; whether everything really answers the pointer like a toy; how long a real child takes; and how the game looks at 1366 by 768, which has not been played. The cloud pictures have flatter light and no glow. Where I name a fault of light or colour I checked it against `whole-1` first, and I say so.
+
+## How builders must use this plan
+
+- Build exactly what an item says. Where an item gives "pass conditions", you may change camera numbers, sizes and positions only until the pass conditions are met. Changing anything else is a design decision and is not yours. If an item cannot be built as written, stop and write why in `../QUESTIONS.md`.
+- Do not write or reword any sentence a child reads. Where words are missing, leave the place as it is and see Part 4.
+- Do not change `level-kit/`, `pressable/`, `instruct/`, `discovery/`, `debrief/` or `world/`. A change inside `festival-frenzy/ground/` affects every level, so one builder makes all of them (items 5 and 11) and proves with one picture from each level that nothing else moved.
+- Every proof picture is taken at 1280 by 720 from a single page load with the level's `?at=` address, one browser at a time, and is named in your notes beside the item's number. When a step, page or button changes, the level's `play.mjs` and `game/play.mjs` change in the same piece of work.
+- The owner's rules hold throughout: Florence is never wrong; no score, coins or stars; mouse only; yellow fill only on things that can be pressed; only the one most likely next press has the turning outline, with no glow or sparkles; words over the picture are white with the thin dark edge; things that only tell have no pill, box or outline; one round map button in a level's corner; nothing says "trial" or "placeholder"; clocks show figures; clear words come before space.
+
+## Part 1. The four questions
+
+### The game as a whole
+
+1. **Is it long enough? Yes.** Seven levels, each with a real second try that changes the result: the jars and the line in Pick the Line-up (`L1/13-queue.jpg`, `L1/21-start-again.jpg`), three visitors each walked at least once in For You Festival (`L2/16-result-ines.jpg`, `L2/36-learned.jpg`), three bubbles tried in The Bubble (`L3/20-result-sport.jpg`), three held plans in Go Viral! (`L4/21-result-room.jpg`), and in Fake Out! a check, a notice, a rule and a last hour (`L5/21-result.jpg`, `L5/31-last-result.jpg`). With reading, the home view and the class question this fills the hour. I could not measure a child's real minutes.
+2. **Does it need more activities or scenes? It needs no new activity. It needs a better picture in five places.** The activities are truly different from each other, which is the direction's promise: flinging acts off a turntable, swapping stops on a model and then walking beside a visitor, opening windows in a bubble and turning a wheel, re-ordering a board above a crowd, and collecting proof and pinning a notice. What is thin is the working view of Go Viral!, the moment the drones draw the emblem, the last picture of the game, the stops on the walks in For You Festival, and the endings of For You Festival and Fake Out!.
+3. **Would I be proud of this work? Not yet, but it is close.** I would be proud of the gate (`L0/08-arrive-1.jpg`, `L0/28-result.jpg`), of the turntable with its queue in the wings (`L1/13-queue.jpg`, `L1/27-end.jpg`), of Marlo's table with three faces round it (`L2/02-meet.jpg`, `L2/36-learned.jpg`), of Bo at arm's length (`L3/04-result-closed.jpg`, `L3/20-result-sport.jpg`) and of the home view in daylight and at sunset (`002-game-home-after-0.jpg`, `019-game-home-before-5.jpg`). These are among the best pictures in any of the games. I would not be proud of Go Viral!'s only view (`L4/11-desk.jpg`), where the crowd that the level is about is a small wedge between the back of Marlo's head, fourteen yellow controls and a roof; of the drones' emblem, which is small and behind the bunting (`whole-1/L6/02-game-show-drawing.jpg`, `L6/15-game-jobs.jpg`); of the last picture of the game (`L6/18-game-end.jpg`); or of a walk in which the visitor stops behind a post with her face hidden (`L2/14-walk-ines-a.jpg`, and the same on the MacBook).
+4. **Am I impressed by the experience a child will have? Yes in the first four levels, not yet from Go Viral! to the end.** The idea of the hour is shown truly and the child's own actions make it happen: marbles fly into jars and the queue turns violet (`L1/13`, `L1/14-why.jpg`), the same route suits one visitor and tires another (`L2/08-topfour-result.jpg`), and Bo's face goes flat at his eighth game tent (`L3/04`). Then the game climbs to its two biggest moments, the squashed stage and the finale, and both are the weakest pictures in it. The hour should end at its highest point and at present it ends below its middle.
+
+### Each level
+
+| Level | 1. Long enough | 2. More scenes | 3. Proud | 4. Impressed |
+|---|---|---|---|---|
+| 0 Opening | Yes (`L0/15`, `L0/22`, `L0/28`) | No | Yes for the gate (`L0/08`, `L0/28`). The flight is dark and heavy in the middle (`L0/06-flight-15s.jpg`) and Florence, who is said to be waving, cannot be found in it. The festival's sign on the world map reads "7Festival FrenzyNext" with no spaces (`L0/03-map.jpg`). | Yes (`L0/28`) |
+| 1 Pick the Line-up | Yes (`L1/08`, `L1/13`, `L1/26`) | No | Yes (`L1/13`, `L1/16-far-door.jpg`, `L1/27`). One small thing: a tent post stands across Marlo's face in every picture (`L1/02-page-2.jpg`). | Yes (`L1/14-why.jpg`) |
+| 2 For You Festival | Yes (`L2/16`, `L2/24`, `L2/36`) | No | Nearly. The table is very good (`L2/10-tip-routes.jpg`, `L2/13-jars-compare.jpg`). On the walks, Florence says "Watch their faces at each stop" while the visitor is seen from behind or behind a post (`L2/14`, `L2/22-walk-tariq-a.jpg`); only one stop I opened shows a face (`L2/07-topfour-walk.jpg`). The ending tells the child to look at Bo, who is about fifty pixels tall in the distance (`L2/41-end.jpg`). | Yes at the table, not yet on the walks |
+| 3 The Bubble | Yes (`L3/04`, `L3/16`, `L3/20`) | No | Nearly (`L3/04`, `L3/20`). In the hour itself Bo's face is cut by the right edge while Florence asks the child to watch it (`L3/15-hour-music-making.jpg`). The bubble does not look like a bubble from inside (`L3/02-bubble.jpg`, and the same in `whole-1`). The last picture says the bubble has a window and shows none (`L3/26-end.jpg`). | Yes (`L3/04`, `L3/20`) |
+| 4 Go Viral! | Yes (`L4/17`, `L4/21`, `L4/22`) | No new scene, but its one view must be recomposed | **No.** (`L4/01-page-1.jpg`, `L4/11-desk.jpg`, `L4/17-result-normal.jpg`; the same on the MacBook, `whole-1/L4/11-desk.jpg`.) The crowd fills about a tenth of the picture. The squash at the Little Stage, which is the point of the level, is a small clump at the top. Marlo is mostly the back of a head, Tip is under Marlo's arm, and the violet roof fills the right. | **No.** A child will read the three counts and not see the crowd. |
+| 5 Fake Out! | Yes (`L5/07`, `L5/11`, `L5/21`, `L5/31`) | No | Partly. The slowed clip and the notice are clear and good (`L5/07-odd-marked.jpg`, `L5/17-notice.jpg`, `L5/21-result.jpg`). The rule board has a label lying on top of a button's words (`L5/24-rule-chosen.jpg`). The level ends with the untrue clip playing large and unmarked on the Buzz Wall (`L5/34-end.jpg`). People setting off for the Boathouse are only a number until the result. | Partly (`L5/07`, `L5/21`) |
+| 6 Finale | Yes (`L6/03`, `L6/06`, `L6/12`, `L6/15`) | No | **Not yet.** The questions and the debrief are good (`L6/06-game-q1-wren.jpg`, `L6/12-game-q3-notices.jpg`, `L6/05-game-debrief-2.jpg`). The emblem in the sky is small and behind bunting and lanterns (`L6/15`, `L6/16`). The last picture is tilted, has no sky, is led by the Buzz Wall's play sign, and the "something over there" cannot be seen (`L6/18-game-end.jpg`, `whole-1/L6/18-game-end.jpg`). Marlo's button is red inside a white square (`L6/01-game-start.jpg`). | Not yet |
+| Home view | | | Yes by day and at sunset (`002`, `013-game-glide-3.jpg`, `019`). Two faults: the For You Festival banner is hidden behind the basket and the rope (`007-game-home-before-2.jpg`), and at night the banners are dark olive and the next one, the finale's, is a small pale flag (`023-game-home-before-6.jpg`). | Yes |
+
+## Part 2. The work, most important first
+
+### 1. Go Viral!: recompose the one view so that the crowd is the picture (must)
+
+Level 4, `levels/4-go-viral/scene.js` (camera, Marlo, Tip) and `level.css` (controls).
+
+What is wrong: see the table above. The direction says this is the one level seen from far above "because its subject is the crowd".
+
+Change:
+- Raise the camera and turn it so that it looks down across the ground from behind the Lookout's rail, with the rail along the bottom of the picture. Marlo and Tip stand at the rail at the left, turned three quarters towards the child so that Marlo's face and Tip's face and megaphone can be seen.
+- Keep the Big Board at the right and the megaphone's three buttons beside it. Keep the two tick-box buttons, but move them to sit under the megaphone's buttons or under the board, so that the left of the picture holds only Marlo and Tip.
+- Keep the three counts as white words, and move each "N here, room for N" line to stand directly above the place it counts.
+
+Pass conditions, at 1280 by 720:
+- The ground with its crowd fills at least 55 per cent of the picture's area, measured as the part not covered by Marlo, Tip, the rail, any roof or a control.
+- The Little Stage, the plaza of the Main Stage and at least three other attractions can each be seen whole, and the Little Stage with its ropes is at least 150 pixels wide.
+- A small figure of the crowd is at least 16 pixels tall at the Little Stage.
+- Marlo and Tip together cover no more than the left quarter of the picture, and both faces show. No roof covers more than a tenth of the picture.
+- The rail crosses no crowd.
+- The sky shows as a band at least 60 pixels high along the top, in the sunset's orange and pink.
+- No control covers the Little Stage, the plaza or a count.
+
+Done when: new pictures of `01-page-1`, `11-desk`, `17-result-normal` and `21-result-room` meet every condition, and in `11-desk` (megaphone at Loud) a person who has not been told can point to the squashed stage within two seconds. The level's `play.mjs` still passes.
+
+### 2. The finale: the emblem in the sky must be the biggest thing in the picture (must)
+
+Level 6, `levels/6-finale/scene.js` and `level.js` (the show step and every later step that shows the sky).
+
+Change: when the drones start to draw, the camera tilts up in one eased move so that the sky above the Main Stage fills the upper two thirds of the picture, with the faces of Marlo, Pia, Ines, Tariq, Wren, Bo and Tip along the bottom third, looking up. Move or lower the strings of bunting and lanterns in this level's scene so that none crosses the emblem.
+
+Pass conditions: the finished emblem is at least 320 pixels wide and wholly inside the picture; nothing in front of it (no bunting, lantern, beam's edge or roof); it can be told at a glance as the child's own emblem (try all four: kite, wave, leaf, drum); at least five named faces and Tip's face show whole, none cut by the bottom edge; the Lookout's clock reads 21:30 once and is not doubled (in `L6/02` it shows twice).
+
+Done when: pictures of the drawing half done and of the finished emblem, for each of the four emblems, meet the conditions.
+
+### 3. The finale: the last picture of the hour (must)
+
+Level 6, `levels/6-finale/level.js`, step 8 (around the lines that place `ground.beyond.oddLight`).
+
+Change: the last picture is level, not tilted. The camera stands behind the group at shoulder height and looks north past the Main Stage's side to the night sky over the hedge. The twelve drone lights can be seen flying away to the upper left as a string of points. The odd light blinks alone in a clear patch of sky. Crumbs stands in front, in profile, looking at it, and at least Bo and Wren look the same way. The Buzz Wall is not in this picture.
+
+Pass conditions: the odd light is at least 14 pixels across and at least 120 pixels from any other light, lantern or star cluster; Crumbs is at least 110 pixels tall; no head is turned on its side (in `L6/18` Ines's head lies sideways); the sky fills at least 40 per cent of the picture; "To the world map" covers neither the light nor Crumbs.
+
+Done when: pictures of `17-game-end-turning` and `18-game-end` meet the conditions, with the odd light lit in one and dark in the other.
+
+### 4. For You Festival: every stop on a walk shows the visitor's face (must)
+
+Level 2, `levels/2-for-you-festival/scene.js` (the walk camera).
+
+Change: between stops the camera may follow behind the visitor, as now. At each stop the visitor turns to face the camera, the camera comes round in one eased move to stand in front and a little to one side, and the picture holds for the length of the reaction. The attraction's own act and its sign stand behind the visitor.
+
+Pass conditions, at every one of the twenty attractions and for each of Ines, Tariq and Wren: the visitor's whole face shows and is at least 90 pixels wide; no post, sign, flag, arm or prop lies across it (Tariq's football and Ines's raised arm must not cover the face); the visitor is at least 300 pixels tall; the attraction's sign can be read; no post or the back of a sign fills more than 60 pixels of width in the foreground. A cheering arm goes up beside the head, not in front of it.
+
+Done when: one picture at a stop for each visitor at each kind of attraction (fifteen pictures) meets the conditions, and the level's `look.mjs` or a small new check proves the same for all twenty places by measuring the face's box on the screen.
+
+### 5. The home view: the next banner must always be found at once (must)
+
+`game/game.js` and `ground/ground.js` (`ground.banners`), one builder.
+
+- **For You Festival's banner** (`007-game-home-before-2.jpg`): move the banner's pole west and north by the smallest amount, or move the home camera, until the whole face of the banner and its name show, clear of the basket, the rope and Florence's band. Pass: the banner's face is at least 60 pixels wide and 90 high and wholly visible when it is the next banner and when it is finished.
+- **At dusk and at night** (`019`, `023-game-home-before-6.jpg`): a banner that can be pressed keeps its bright yellow face at every hour. Make its face unlit by the scene (it does not take the night's blue), so that it is the same yellow as the buttons at the top. A banner that is not open stays cream and takes the night's light.
+- **The finale's banner** on the Main Stage: make it as large on the screen as the others (at least 60 by 90 pixels), standing in front of the stage and not against its roof.
+- **The rope** of the balloon crosses the middle of the picture and passes in front of the opening's banner and name (`002`, `007`). Move the rope's top or the camera so that no rope crosses a banner or a name.
+
+Done when: nine pictures of the home view, `?map=-1` to `?map=6` and one with everything finished, show at each hour exactly one turning outline that can be seen clearly, every pressable banner yellow, and no banner or name touched by rope, basket, band or another name.
+
+### 6. Fake Out!: the rule board and the end of the level (must)
+
+Level 5, `levels/5-fake-out/level.css`, `level.js`, `scene.js`.
+
+- **The rule board** (`L5/24-rule-chosen.jpg`): the words "What Tip does now" with their arrow lie on top of the first button, whose own words can no longer be read, and the second button's words are faded although it is yellow. Put "What Tip does now" on its own line above the two buttons, as plain words on the wood, with the small arrow pointing down at the button that is Tip's present rule. Both buttons always show their full words in the dark ink of every yellow button. The chosen one is marked by a tick at its left and a dark ring; the other keeps its plain yellow face. Done when a picture of each of the two choices shows all words whole.
+- **The end** (`L5/34-end.jpg`): when the level ends, the Buzz Wall shows the first clip under its grey torn strip with the cross, and the crew's notice with the child's cards and the stamp of the child's emblem pinned beside it, as in `L5/21-result.jpg`. If the second clip is on show, it carries its own grey strip. No clip is ever shown without a strip after it has been found untrue. Done when `34-end` shows the strip, the notice and the stamp, and Pia's cheer does not cover them.
+
+### 7. For You Festival: the ending must show Bo (must)
+
+Level 2, `scene.js` and `level.js`, the last step (`L2/41-end.jpg`).
+
+Change: the last picture is taken close to the Pixel Tent. Bo runs towards its door in the foreground with his wristband glowing teal; Wren stands near, watching him, in three-quarter face; the tent's sign can be read; Ines and Tariq go by on their own ribbons behind. Pass: Bo is at least 220 pixels tall with his face showing, Wren at least 200, and the wristband's glow can be seen. Done when a picture of `?at=` the last step shows it. Wren's sentence here is still missing (Part 4).
+
+### 8. The Bubble: Bo's face in the hour, and a bubble that looks like one (should)
+
+Level 3, `levels/3-the-bubble/scene.js`, `level.css`.
+
+- **Bo's hour** (`L3/15-hour-music-making.jpg`, `L3/03-hour-closed.jpg`): at each of the eight visits Bo stands in the left or right third of the picture, turned three quarters to the camera, with his whole face inside the picture and at least 110 pixels wide, and the attraction's act beside him. Never cut by an edge, and no chess piece or post in front of him.
+- **The bubble's skin** (`L3/02-bubble.jpg`): from inside, draw a soft rainbow band, about 40 pixels wide, as a great arc near the edges of the picture, with one bright curved highlight at the upper left, so that the child sees they are inside a soap bubble. Keep the pale haze over what is outside. It must not cross Bo's face, Tip's jars or the wheel.
+- **The four pale places**: every ring lies wholly inside the picture (two are cut by the left and right edges now), and no ring lies under the map button (`L3/12-two-windows.jpg`, where the open window covers it).
+- **The labels of the open windows** ("making", "music" in `L3/12`) are white pills. Make them plain white words with the dark edge and the kind's picture sign, beside the window.
+- **The last picture** (`L3/26-end.jpg`): the bubble seen from outside shows each open window as a clear round hole with a bright rim, at least 50 pixels across, on the side towards the place it lets in. A bubble left closed shows none.
+
+Done when: pictures of all eight visits of one hour, of `02-bubble`, `12-two-windows` and `26-end` (once with a window and once without) meet these.
+
+### 9. Fake Out!: let the child see the people who believed the clip (should)
+
+Level 5, `scene.js`, `level.js`.
+
+- While the count "Set off for the Boathouse" is rising, show the same round picture that the result already uses (`L5/21-result.jpg`, top right) from the first instruction page on: the path to Mirror Pond with small figures carrying lanterns walking away, more of them as the count rises, and turning back after a notice. It sits at the top right above the notice sheet and never covers a ring, a card or a button. Pass: the round picture is at least 200 pixels across, at least one walker's lantern can be seen at each count above zero, and the number beside it always matches the figures in it at ten visitors to a figure.
+- **The last result** (`L5/31-last-result.jpg`): in the three round pictures the faces must show. Arms raised in a cheer go beside the head. The left one must show Bo's face at the Climbing Wall with no head in front of him. The three result lines are written twice, once under the pictures and once in Florence's band; keep them under the pictures and put one summing-up sentence in the band (Part 4). Until the writer supplies it, leave the band as it is.
+- **The programme board** (`L5/11-programme.jpg`): bring the camera square to the board so that it fills the middle of the picture, with Pia at the left no wider than a quarter of the picture and no blank magenta wall at the right.
+
+### 10. The finale: smaller repairs (should)
+
+Level 6.
+
+- **Marlo's button** (`L6/01-game-start.jpg`) is a red button in a white square. Stand it on a yellow plate with the turning outline, as every pressable thing in a picture is, and take away the white square. The button itself may stay coral.
+- **The opening picture of the finale**: no head is cut by the bottom edge (two are in `L6/01`).
+- **Question 2's evidence** (`L6/09-game-q2-ines.jpg`): a plain brown bar lies under Ines's bubble and shows nothing. If it is meant to carry something (her eight faces appear there after the answer, `Lc/11`), draw it before the answer as the empty wooden tray of eight hollows used in The Bubble, so that it reads as a thing. If it is not meant to be there, remove it.
+- **The jobs** (`L6/15-game-jobs.jpg`): each wooden plaque stands under the person whose job it is and covers no face.
+
+### 11. The discovery slip must fit (should)
+
+The shared ground's call to the discovery module, and each level's `level.css`.
+
+A slip of three lines is cut by the top of the picture (`L2/36-learned.jpg`). Give the slip room for three lines at 1280 by 720 in every level: it starts at least 8 pixels below the top edge and never covers the map button. A slip must also be gone before the scene changes: on the MacBook a slip from the table was still showing over the walk (`whole-1/L2/14-walk-ines-a.jpg`); clear any slip when a walk, an hour or a count begins. Done when a picture of the longest slip of each level shows it whole.
+
+### 12. Go Viral!: three small things (should)
+
+Level 4, `level.css`, `level.js`.
+
+- When Florence gives her two plans, her band holds four lines and her words reach the top edge of the band (`L4/19-plans.jpg`). Show the same sentences as two held pages with `hold()`: the first three sentences on the first, and the last two on the second, with the two "Try" buttons appearing with the second. No word changes.
+- The megaphone's chosen setting must be told at a glance: the chosen button is drawn pressed in, with a dark ring and a tick; the other two are raised.
+- "Second show" (`L4/24-end.jpg`) is a pale pill. Draw it as a small cloth sign on a pole at the stage, or as plain white words with the dark edge.
+
+### 13. The opening and Pick the Line-up: small things (should)
+
+- **The flight** (`L0/06-flight-15s.jpg`): at the moment Florence says she is waving, Florence must be findable: standing in her garden, at least 40 pixels tall, with her arm moving, and inside the middle half of the picture. In the cloud picture the land is dark and heavy red and green at this point; check on the MacBook that the dawn light has begun by then, and if it has not, start the dawn two seconds sooner.
+- **Marlo at the turntable** (`L1/02-page-2.jpg`): move the wing's front post or Marlo by the smallest amount so that no post crosses Marlo's face.
+
+### 14. Report to whoever looks after the shared world map (not this builder's work)
+
+- The festival's sign reads "7Festival FrenzyNext": the number, the name and the word "Next" need spaces between them (`L0/03-map.jpg`).
+- At the end the signs of Impossible Inventions and Rocket Base overlap, and Operation Surprise is cut by Rescue Crew (`024-world-world-map.jpg`). The child's very last picture of the hour is this map.
+
+## Part 3. Checks still owed
+
+- A whole play at 1366 by 768 has never been run.
+- The careless route never clicked a banner that is not open, because every level had been played. Run it from a new game after the opening.
+- After items 1 to 7, one whole play on the MacBook, with its contact sheet, and the four other routes.
+- `quiz-check.mjs --one-sheet` for the finale after item 10.
+- Someone must play it with the mouse and judge the fling, the drags, the crowd's movement, the toys and the sound. No picture can show these.
+
+## Part 4. Words needed from the writer
+
+1. Fake Out!, the last result: one sentence for Florence's band that sums up the last hour without repeating the three lines under the pictures (item 9). It must not say that anything was won or scored.
+2. For You Festival, the ending: what Wren says about Bo going to the Pixel Tent again (already listed as missing in `NEW-WORDS.md`). The picture of item 7 needs it.
+3. The Bubble: the two sentences that `NEW-WORDS.md` lists as missing (an hour in which something new was tried and nothing new was loved; the closing sentence for a bubble with a window in which nothing new was loved).
+4. The sentences that the levels make from patterns, listed in `NEW-WORDS.md` for levels 1, 2 and 3, should be confirmed or replaced by the writer; a builder made their forms.
+5. No other words are needed by this plan. The discovery book's title and closing button are already supplied.
+
+## Part 5. Questions only the owner can answer
+
+1. **Go Viral! shows about fourteen yellow controls at once** (five slats, three megaphone settings, two changes for Luna Loop, "Pause", "Put the desk back", "Hold this plan and count", "Ask Florence for two plans"). The owner's rule is one job for each screen. My recommendation: keep them all, because the level is the one "control desk" of the game and each control is used, but let item 1 gather them on the right so that the picture is clear. If the owner finds it too much after playing, the two changes for Luna Loop could wait until Florence's plans have been shown.
+2. **The name of level 1.** The documents say "Swipe the Line-up"; the game says "Pick the Line-up", because it is played with a mouse. My recommendation: keep "Pick the Line-up".
+3. **Music.** The game reuses the four pieces chosen for Eco Town. My recommendation: keep them until the owner has played it, and then choose one livelier piece for the home view if the festival feels too quiet.
+4. **The false stamp in Fake Out!** differs from the real one by its whole emblem (`L5/27`), which is easy. My recommendation: keep it easy, because the lesson is to look for the stamp at all, not to spot a small difference.
+5. **The last picture of the hour is the world map**, whose overlapping signs belong to the shared files. My recommendation: repair the shared map before Festival Frenzy is released, because it is the last thing every child sees.
+
+# Round 2
+
+Written on 16 December 2026 by a second reviewer who did not design or build the game and did not write the plan above. I judged the game from the contact sheet of the whole play after round 1 (`pictures/pp-r1-whole-3/sheet.jpg`, 225 pictures), from all seventeen of the builder's "after" pictures (`pictures/pp-r1-items/`), from forty-four pictures of the whole play at full size (at least four from every level), from the builder's notes ("Round 1 carried out" in `NOTES.md`), from items 118 to 123 of `../QUESTIONS.md`, and from the code where an item needed exact names. Unless another folder is named, every picture named below is in `game/pictures/pp-r1-whole-3/`. Positions "in the picture" are in pixels at 1280 by 720, where the picture above Florence's band is about 530 pixels high.
+
+As before, I cannot judge from still pictures how smooth the movement is, whether the sounds and the music are right, whether everything answers the pointer like a toy, or how long a real child takes. The pictures were made on a slow machine without a graphics card, so I have not counted flat light, missing glow or odd timing against the game. Where I was unsure whether a fault is the machine or the game, I say so.
+
+The rules at the top of this plan ("How builders must use this plan") hold for round 2 without change. Where an item below gives a different number from the plan above for the same thing, the number below is the one to build. This is the last round, so the plan is kept to what a child would notice and to about three hours of one builder's work. Do the items in order and stop when the time is used; items 1 to 4 are the ones that must be done.
+
+## Round 2, part 1. What round 1 did, item by item
+
+| Round 1 item | Done? | The picture that shows it |
+|---|---|---|
+| 1. Go Viral!'s one view | **No.** The camera did not change. Marlo, Tip and the two switches still fill the left third, the desk fills the right quarter, and the crowd is a strip in the middle. The counters are larger, but the three counts now lie on top of the Little Stage's counter ("150 here, room for 60" runs into "Fans who missed Luna Loop"), and one counter floats on Marlo's shoulder over a place that cannot be seen. | `pp-r1-items/item1-go-viral-counters.jpg`, `L4/11-desk.jpg`, `L4/17-result-normal.jpg` |
+| 2. The finale's emblem | **Yes for the show itself.** The sky fills the upper two thirds, nothing crosses the emblem, seven faces and Tip are whole along the bottom, and the clock shows 21:30 once. The wave, the leaf and the drum read at a glance. The finished kite does not: its tail and bows make a tangle under the diamond, although the half-drawn kite is clear. After the show the emblem goes back to its old place and is cut by the top edge. | `pp-r1-items/item2-finale-emblem-wave.jpg`, `-leaf.jpg`, `-drum.jpg`, `-kite.jpg`, `-kite-half.jpg`; `L6/15-game-jobs.jpg`, `L6/16-game-class.jpg` |
+| 3. The last picture of the hour | **Partly, and it is still not a picture to end on.** It is level, the Buzz Wall is gone and Crumbs is whole. But Bo's and Wren's heads lie on their sides, which was a pass condition; the odd light is a pale disc as large as a moon and never goes dark, so it reads as a moon or a balloon; two bamboo poles stand up the middle of the picture between Crumbs and the light; the dark outline of the faded emblem still hangs at the top left; and no drone lights can be seen flying away. | `pp-r1-items/item3-finale-end.jpg`, `L6/18-game-end.jpg` |
+| 4. For You Festival's walk stops | **Yes.** Every stop shows the visitor's whole face, large, with the attraction's sign beside it, and a cheering arm goes up beside the head. | `pp-r1-items/item4-walk-stops-ines.jpg`, `-tariq.jpg`, `-wren.jpg`; `L2/14-walk-ines-a.jpg`, `L2/23-walk-tariq-b.jpg` |
+| 5. The home view's banners | **Yes.** Every banner that can be pressed is bright yellow at every hour, none is touched by the rope or the basket, and the finale's banner is large. The banners of Go Viral! and Fake Out! are still small (41 by 51 and 28 by 47). | `pp-r1-items/item5-home-views.jpg`, `item5-home-finished.jpg`, `023-game-home-before-6.jpg` |
+| 6. Fake Out!'s rule board and end | **Yes.** All words on both buttons can be read, the chosen one has a tick and a ring, and the level ends with the clip under its grey "Not true" strip and the notice beside it. | `pp-r1-items/item6-rules-boost.jpg`, `item6-rules-check.jpg`, `L5/34-end.jpg` |
+| 7. For You Festival's ending | **Yes.** Bo is large with his face showing, Wren watches him and speaks, and the tent's sign can be read. Tariq behind them shows only the back of his head, which does not matter enough to spend time on. | `pp-r1-items/item7-for-you-end.jpg`, `L2/41-end.jpg` |
+| 8. The Bubble | **Words only.** Bo's face is still cut by the right edge, or hidden by his own arm and cap, while Florence says "Watch Bo's face each time". The window labels are still white pills and one pale ring still lies under the map button. | `L3/15-hour-music-making.jpg`, `L3/19-hour-sport.jpg`, `L3/12-two-windows.jpg` |
+| 9. Fake Out!, the people who believed the clip | **Words only, and only for one rule.** After "Pause it", the three result lines are still written twice, under the round pictures and in the band, and Bo is small behind two heads in the left round picture. | `L5/31-last-result.jpg` |
+| 10. The finale's smaller repairs | **No.** Marlo's button is still coral inside an outlined square with no yellow plate, two heads are cut by the bottom edge, and the brown bar is still under Ines's bubble in question 2. | `L6/01-game-start.jpg`, `L6/09-game-q2-ines.jpg` |
+| 11. The discovery slip | **Not done, and no longer needed.** Every slip I opened fits on two lines beside the map button and is whole (`L1/14-why.jpg`, `L4/21-result-room.jpg`, `L5/21-result.jpg`). I saw no slip left over a later scene. Dropped. |  |
+| 12. Go Viral!'s three small things | **No.** Florence's two plans still fill four lines of the band. The chosen megaphone setting is drawn pressed in with a ring, which is enough. "Second show" is still a pale pill. | `L4/19-plans.jpg`, `L4/24-end.jpg` |
+| 13. The flight and Marlo's post | **No.** Florence cannot be found when she says she is waving, and the land is dark at that moment (I cannot tell whether the darkness is the machine). The post no longer crosses Marlo's face in the pictures I opened. | `L0/06-flight-15s.jpg`, `L1/02-page-2.jpg` |
+| 14. The shared world map | Not this builder's work. The map at the end is now tidy (`024-world-world-map.jpg`). The festival's sign on the first map still reads "7Festival FrenzyNext" (`L0/03-map.jpg`). |  |
+
+## Round 2, part 2. The four questions, answered afresh
+
+1. **Is it long enough? Yes.** Nothing was taken away. Every level still has its second try (`L1/21-start-again.jpg`, `L2/36-learned.jpg`, `L3/20-result-sport.jpg`, `L4/21-result-room.jpg`, `L5/31-last-result.jpg`).
+2. **Does it need more activities or scenes? No.** The seven activities are still plainly different from each other. Nothing new is needed; two pictures need to be made right.
+3. **Would I be proud of it? Of five levels and the home view, yes. Not yet of Go Viral!, and not yet of the last picture.** Round 1 made four things I would show anyone: the walk stops with a face at every one (`L2/14`), the ending at the Pixel Tent (`L2/41`), the drones' emblem over seven upturned faces (`pp-r1-items/item2-finale-emblem-wave.jpg`) and the home view at night with its yellow banners (`023`). Go Viral! is unchanged and is still the weakest level in the game (`L4/11`). The last picture of the hour is better than it was and still looks like an accident (`L6/18`).
+4. **Am I impressed by the experience a child will have? Yes up to The Bubble, yes in Fake Out! and at the drones' show, and still no in Go Viral!.** The hour now rises to its finale as it should. It dips once, at the level whose whole subject is the crowd and in which the crowd can hardly be seen, and it stumbles on its very last picture.
+
+| Level | 1. Long enough | 2. More scenes | 3. Proud now | 4. Impressed | What still stands in the way |
+|---|---|---|---|---|---|
+| 0 Opening | Yes | No | Yes for the gate (`L0/15-emblem.jpg`, `L0/28-result.jpg`) | Yes | Florence cannot be found on the flight (`L0/06`); item 9. |
+| 1 Pick the Line-up | Yes | No | Yes (`L1/13-queue.jpg`, `L1/14-why.jpg`, `L1/27-end.jpg`) | Yes | Nothing. |
+| 2 For You Festival | Yes | No | Yes (`L2/14`, `L2/16-result-ines.jpg`, `L2/36`, `L2/41`) | Yes | Nothing a child would notice. |
+| 3 The Bubble | Yes | No | Nearly (`L3/02-bubble.jpg`, `L3/20`, `L3/26-end.jpg`) | Yes | Bo's face in the hour (`L3/15`, `L3/19`); item 4. |
+| 4 Go Viral! | Yes | No new scene | **No** (`L4/01`, `L4/11`, `L4/17`) | **No** | Its one view; item 1. |
+| 5 Fake Out! | Yes | No | Yes (`L5/07-odd-marked.jpg`, `L5/21-result.jpg`, `L5/34-end.jpg`) | Yes | The last result says everything twice (`L5/31`); item 6. |
+| 6 Finale | Yes | No | Yes for the show, the debrief and the questions (`L6/03-game-debrief.jpg`); **not yet** for the last picture | Yes for the show, not yet for the end | The last picture (`L6/18`), item 2; the emblem cut after the show and Marlo's button (`L6/15`, `L6/01`), item 3. |
+| Home view | | | Yes (`pp-r1-items/item5-home-views.jpg`, `023`) | Yes | Two small banners; item 7. |
+
+## Round 2, part 3. Decisions on the builder's questions 118 to 123
+
+Each decision is carried out in the item named.
+
+- **118 (Go Viral!'s one view).** The sky gives way, wholly. The sunset is carried by the colour of the light on the ground and needs no band of sky. "The whole plaza" also gives way: what must be seen whole is the place in front of the Main Stage where its watchers stand, not every paving stone. The Little Stage at 150 pixels and figures that can be told apart do not give way. The camera stays at the same spot on the Lookout, looks more steeply down and uses a longer lens; the exact values are in item 1. I also note for the owner (part 6) that the Pizza Wheel, the Pixel Tent and the Climbing Wall, three of the five places on the board, lie to the left of and behind this camera and have never been in the picture; no camera on the Lookout can show all five, and I do not ask the builder to try.
+- **119 (the emblem's width).** The narrower shapes are accepted and no emblem gets a wider drawing. The condition becomes: the finished emblem's longer side is at least 250 pixels, and it is wholly inside the picture with nothing in front of it. All four meet this now. The kite's tail is tidied (item 3), because it is the one emblem that cannot be told at a glance when finished.
+- **120 (the last picture).** Crumbs's height gives way first (at least 85 pixels, whole, in profile) and then the sky (at least 30 per cent). The heads being upright, the light being small and alone, and Crumbs looking at it do not give way. The light does go dark between blinks, and it becomes much smaller; the direction calls it "one small odd light" and at 32 pixels it reads as a moon. The exact pattern is in item 2.
+- **121 (Florence's band on Fake Out!'s last result).** The builder was right not to use the sentence after "Pause it and ask the crew to check". The band should hold one sentence then too, and the writer must supply it (part 5). Until it arrives, the band after "Pause it" keeps the three lines.
+- **122 (the home view's banners).** Moving the two banners and not the rope or the camera is accepted. The two far banners are made larger in item 7. A picture with `?map=-1` shows the title screen and no banner, which is right.
+- **123 (For You Festival's ending).** Accepted: no ribbons are drawn in the end scene.
+
+## Round 2, part 4. The work, most important first
+
+### 1. Go Viral!: the crowd becomes the picture (must; question 118)
+
+Level 4, `levels/4-go-viral/scene.js` (`CAM`, Marlo, Tip) and `level.css` and `level.js` (where the words stand).
+
+What to change:
+
+- **The camera.** Starting values: `CAM = { eye: [12.6, LH + 2.8, -17.1], at: [-8.4, 0.0, -11.1], fov: 50 }`. By my arithmetic this puts the Little Stage near x 560, y 195, about 158 pixels wide, with a figure there about 18 pixels tall; the watchers in front of the Main Stage near x 660, y 380; the rail and the platform's floor at or below the bottom edge; and no sky. I could not render it, so treat these as starting values.
+- **Marlo and Tip** stay on the Lookout's floor inside its rail. Move them along the rail, and up to 0.5 units back from it, until both faces show at the left of the picture, above the two switches, and the two of them cover nothing to the right of x 300. Marlo keeps the radio pose and is turned so that at least three quarters of his face is towards the camera; Tip's screen face is towards the camera.
+- **The two switches** ("Move Luna Loop to the Main Stage", "Add a second Luna Loop show") stay where they are, at the left. The desk, the megaphone's three buttons, "Pause", "Put the desk back" and "Hold this plan and count" stay where they are.
+- **The three counts** move from the right to the left of the open ground: the block's left edge is at x 316 and its top at y 84, the three lines are left-aligned (`align-items: flex-start`), and each line's mark stays at its right end. They no longer stand at y 145 to 215 on the right.
+- **"Plans you have held"** moves under them: its heading at x 316, y 176, and its cards below that, one under another.
+- **The line "Each small figure stands for ten visitors."** stays at y 505 and moves to x 316.
+- **The three round pictures** of a result stay at the top, from x 530 to x 930.
+- **The counters beside the places** ("N here, room for N") stay centred above their own place. A counter is hidden whenever its place is outside the picture, or behind Marlo, Tip, the switches, the desk or the megaphone's buttons, so that no counter ever floats over something that is not its place.
+- **"Second show"** (`.slip2`, round 1 item 12) loses its pale pill and becomes plain white words with the thin dark edge, as the counters are.
+
+How to tune if the starting values fail: move only `at` (its x and z by up to 3 units each) and `fov` (between 46 and 54), and Marlo's and Tip's places as said above. If words or a held card still lie on the Little Stage's roped space, on the rows outside its rope, or on the Main Stage's watchers, move `at` so that those places slide to the right, up to the megaphone's buttons, before moving any words. If Marlo and Tip cannot both be kept left of x 300 with their faces showing, Marlo may be cut by the left edge as long as his whole face shows, and Tip's body may be hidden by the switches as long as its face shows. Do not spend more than one hour on Marlo and Tip. Nothing else gives way.
+
+Pass conditions, at 1280 by 720:
+- The Little Stage with its roped space is at least 150 pixels wide and wholly in view, and a figure of the crowd there is at least 17 pixels tall.
+- The watchers in front of the Main Stage are wholly in view when 200 are there (`?at=` the result of "Give her room"), and no rail, floor or roof crosses them.
+- The ground not covered by Marlo, Tip, the rail, a roof, a control or a card fills at least 45 per cent of the picture. No roof covers more than a tenth of it. Sky is not required.
+- No words lie on other words anywhere, with the megaphone at Loud, at a result with three held plans, and while a discovery slip shows.
+- No words, card or round picture lie on the Little Stage's roped space, the rows outside its rope, or the Main Stage's watchers.
+- Both faces show, Marlo's and Tip's.
+
+Done when: new pictures of `01-page-1`, `11-desk` (megaphone at Loud), `17-result-normal`, `21-result-room` and `24-end` meet every condition, and in `11-desk` the squashed stage is the first thing the eye goes to. The level's `play.mjs` still passes; if a press in it was aimed by position at a thing that moved, aim it at the thing's new place and change nothing else.
+
+### 2. The finale: the last picture of the hour (must; question 120)
+
+Level 6, `levels/6-finale/level.js` (`theEnd` and the line in `s.tick` that begins `if (oddOn)`), `scene.js` (`END`).
+
+What to change:
+
+- **Heads upright.** In `theEnd`, Pia, Tariq, Wren, Bo, Marlo and Ines must look towards the light with their heads upright. After each one's `face(...)`, do not leave a look that rolls the head: every head's roll is 0, its turn to the side is within 30 degrees of the body, and it tips up by no more than 25 degrees. Use whatever the folk file already offers for a plain look; if `look()` is what rolls the heads, set the head's turn and tip directly in this step. The same for Crumbs: his nose tips up by no more than 25 degrees and his head does not roll. The line `crumbs.head.rotation.z += 0.35` in `s.tick` adds to itself on every frame; replace it with a fixed value set once in `theEnd` if it is what tilts him.
+- **The light is small and it blinks.** Set its scale to 2.2 in place of 4.2, so that it is 14 to 20 pixels across. It is lit for 0.3 seconds in green, dark for 0.3, lit for 0.3 in pink, and dark for 1.5, and then the same again (`visible` false while dark). It starts lit.
+- **Nothing between Crumbs and the light.** No pole, flag, signpost arm, lantern or board stands in the picture between Crumbs's head and the light, or within 80 pixels of the light. To get this, first move the camera sideways along its own right-hand direction by up to 2 units (`END.eye`), keeping `END.yaw`; if a pole is still in the way, hide in this step only up to two poles together with the strings of bunting and lanterns tied to them.
+- **The faded emblem is gone.** The dark outline of the emblem at the top left must not be in this picture: when the twelve lights leave, the trail fades to nothing within one second and is then hidden.
+- **The lights fly home.** The twelve drone lights can be seen as a string of small points going away to the upper left for at least three seconds after the camera settles. If the drones' flight is already built and only too faint or too quick, make each point at least 4 pixels across and slow the flight to six seconds. If no such flight exists in the code, leave this bullet and say so in the notes.
+
+Pass conditions: no head in the picture lies on its side; the light is 14 to 20 pixels across when lit, cannot be seen when dark, and is at least 120 pixels from any lantern; Crumbs is whole, in profile, at least 85 pixels tall, with his nose pointing at the light; the sky fills at least 30 per cent of the picture; "To the world map" covers neither the light nor Crumbs.
+
+Done when: three pictures of `?at=` the end, one with the light green, one with it dark and one with it pink, meet the conditions.
+
+### 3. The finale: the emblem after the show, Marlo's button, the kite (must for the first two bullets)
+
+Level 6, `levels/6-finale/level.js`, `scene.js`, `level.css`.
+
+- **The emblem after the show** (`L6/15-game-jobs.jpg`, `L6/16-game-class.jpg`). When the emblem drifts back for the steps after the show, it comes to rest at 0.85 of its present size and low enough that its top is at least 12 pixels below the top edge of the picture and its bottom is above the tops of the bunting's flags, centred between x 580 and x 700. Done when pictures of the jobs and of the class question show the whole emblem, for the kite and for the drum.
+- **Marlo's button** (`L6/01-game-start.jpg`). Take away the outlined square. Stand the button on a round yellow plate, 120 pixels across, in the button yellow with the dark edge and the hard shadow, and put the turning outline round the plate. The button itself stays coral. Raise the opening view, or move the people back, by the smallest amount that brings Bo's and Wren's whole heads inside the picture. Done when a picture of `01-game-start` shows the plate, one turning outline, and no head cut by the bottom edge.
+- **The kite** (should; `pp-r1-items/item2-finale-emblem-kite.jpg`). The finished kite must look like the kite on the flags: a diamond with a cross, and under it one tail that hangs as a single gentle curve with two small bows, each no more than 30 pixels wide, at least 40 pixels apart, and neither touching the diamond. The diamond does not change. Done when a picture of the finished kite can be told as a kite at a glance.
+- **Question 2** (should; `L6/09-game-q2-ines.jpg`). Before the answer, remove the plain brown bar under Ines's bubble. If the eight faces appear in that place after the answer, they appear with their tray then.
+
+### 4. The Bubble: Bo's face in his hour (must)
+
+Level 3, `levels/3-the-bubble/scene.js`.
+
+What is wrong: Florence says "Watch Bo's face each time", and at each visit Bo stands at the right edge with his face cut by it, or with his raised arm and his cap across his eyes (`L3/15`, `L3/19`).
+
+What to change: at each of the eight visits of an hour, Bo stands in the right third of the picture, turned three quarters towards the camera, and the camera or Bo is moved by the smallest amount that brings his whole head inside the picture with at least 24 pixels to spare on every side. When he cheers, his arms go up beside his head and not across his face, and his cap does not hide his eyes. Change nothing else in the visit: the attraction, its sign and its act stay where they are.
+
+Pass conditions, at every visit of an hour and for each of his four feelings: Bo's whole face shows and is at least 110 pixels wide; nothing lies across it; the attraction's sign can still be read.
+
+Done when: pictures of all eight visits of one hour with a window open meet the conditions.
+
+### 5. The Bubble: the labels and the ring (should)
+
+Level 3, `level.css`, `scene.js` (`L3/12-two-windows.jpg`).
+
+- The labels of the open windows ("making", "music") lose their white pills and become plain white words with the thin dark edge, each with its kind's picture sign, beside its window.
+- No pale ring and no open window lies under the round map button: move the leftmost pale place to the right until its ring is at least 12 pixels clear of the button, and keep every ring wholly inside the picture.
+
+### 6. Fake Out!: the last result says each thing once (should; question 121)
+
+Level 5, `levels/5-fake-out/level.js`, `scene.js` (`L5/31-last-result.jpg`).
+
+- When the writer's sentence for the hour after "Pause it and ask the crew to check" has arrived (part 5), the band holds that one sentence and the three lines stay under the round pictures only. Until then leave the band as it is.
+- In the left round picture Bo stands in front, his whole face showing and at least 60 pixels wide, with no head in front of him; his arms go up beside his head.
+
+### 7. The home view: two far banners (should; question 122)
+
+`ground/ground.js` (`ground.banners`), `game/game.js`.
+
+Draw Fake Out!'s banner 2.0 times its present size and Go Viral!'s 1.4 times, each on a pole shortened so that its name stays where it is now. Neither may touch the finale's banner, a name, the Lookout's clock or the buttons at the top. Done when the home view at night (`023`) and the finished one show both at least 56 pixels wide, and one picture from each level proves nothing else on the ground moved.
+
+### 8. Go Viral!: Florence's two plans as two pages (should)
+
+Level 4, `level.js` (`L4/19-plans.jpg`). This is round 1 item 12's first bullet, unchanged: show the same sentences as two held pages with `hold()`, the first three sentences on the first and the last two on the second, with the two "Try" buttons appearing with the second. No word changes.
+
+### 9. The flight: Florence can be found (should)
+
+Level 0, the route file of the flight (`L0/06-flight-15s.jpg`). This is round 1 item 13's first bullet, unchanged: at the moment her sentence says she is waving, Florence stands in her garden, at least 40 pixels tall, with her arm moving, inside the middle half of the picture. Whether the land is too dark at that moment cannot be judged from this machine's pictures; leave the light alone.
+
+### Dropped from round 1, and why
+
+The bubble's rainbow skin from inside and the window holes in the last picture of The Bubble (the last picture is already one of the best in the game, `L3/26-end.jpg`); the round picture of walkers during the count in Fake Out! and its programme board; the jobs' plaques; the megaphone's tick; the discovery slip. None of these is something a child would miss, and there is no time for them in a last round.
+
+## Round 2, part 5. Words needed from the writer
+
+1. **Fake Out!, the last result, after the rule "Pause it and ask the crew to check":** one sentence for Florence's band that sums up the last hour without repeating the three lines under the pictures. It must be true of an hour in which Tip paused the second clip and nobody set off, and it must not say that anything was won or scored. It is the partner of sentence P4-1, which is used after "Boost it straight away".
+2. No other words are needed by this plan. No item above changes or adds any other sentence a child reads.
+
+## Round 2, part 6. The checks the builder owes
+
+- For every item done, the proof pictures it names, each from one page load at 1280 by 720, named in `NOTES.md` beside the item's number.
+- The level play scripts of every level touched (4, 6, 3, and 5, 0 if reached), and then one whole play of the joined game with its contact sheet. If there is no time for the whole play, say so plainly; do not skip the level scripts.
+- A whole play at 1366 by 768 has still never been run. It is not part of this round; it stays owed.
+- Somebody must still play the game with the mouse and judge the fling, the drags, the crowd's movement, the toys and the sound.
+
+## Round 2, part 7. Things for the owner
+
+The five questions of Part 5 above still stand and are not decided here. These are new.
+
+1. **Go Viral! can never show all five places on its board from the Lookout.** The Pizza Wheel, the Pixel Tent and the Climbing Wall lie beside and behind the camera, so the child sees the Little Stage and the Main Stage and reads the rest as numbers. Item 1 makes the two stages large and clear, which is what the level's lesson needs. Showing all five would mean designing the level's view again, for example from the balloon, and that is more than a last round. My recommendation: release with item 1 done, and decide after playing whether it is enough.
+2. **The clip in Fake Out! spells its sign "Bothouse Stage"** while its caption says "Boathouse Stage" (`L5/07-odd-marked.jpg`). If this is one of the odd things a child is meant to find, it is a good one and should stay. If it is not, it is a spelling fault in a level about checking, and should be corrected. I could not tell from the pictures; the level's brief will say.
+3. **The festival's sign on the first world map still reads "7Festival FrenzyNext"** (`L0/03-map.jpg`). It belongs to the shared world files and is the first thing a child reads in this game.
+4. **If item 1 cannot be finished in this round,** Go Viral! is the one level I would not be proud to release as it stands. The other six, and the home view, I would.
+
+# Round 3: the view in Go Viral! (17 December 2026)
+
+This round covers one part only, the view in Go Viral! (`levels/4-go-viral`), and it closes the builders' questions 118 and 124. It was designed with test pictures, not by arithmetic: every value below was drawn at 1280 by 720, and the main pictures at 1366 by 768 as well. The arrangement is already in the level's code behind the address switch `?view=r3`, so a child sees no change until a builder makes it the level's own view.
+
+## Round 3, part 1. What a child will now see
+
+The picture no longer looks out from the Lookout's platform. It looks down from high above the south side of the ground, towards the north, as a tidy model of the whole festival at sunset. The Main Stage is at the top with the act on it facing the child and its watchers in rows in front of it; the Little Stage is at the left, the Pizza Wheel in the middle, the Climbing Wall at the right and the Pixel Tent at the lower right. All five places on the board, all fifteen other attractions, every path and all 300 figures are in the picture at once, and nothing stands in front of any crowd: no rail, no floor, no roof, no Tip and no Marlo. When Tip shouts at Loud, the child sees the Little Stage's ropes fill, 90 figures pile up outside them across the path, and the other places empty. When the child shares the board out, the figures walk the paths back to every place.
+
+Marlo and Tip stand side by side at the south rail of the Lookout, which rises beside the Main Stage at the top of the picture with its digital clock. They are small (about 40 pixels tall), because the subject of this level is the crowd. Marlo's bubble still comes from him.
+
+The furniture stands round the edge of the ground. The three counts and the sentence about the small figures are plain white words at the top left, over the land beyond the hedge. Marlo's two switches are under them at the left edge, and the plans that have been held are listed under the switches. The board desk, the megaphone's three buttons and "Hold this plan and count" are where they were. The three round pictures of a result open at the top right, between the Main Stage and the desk. Each counter still stands above its own place.
+
+The proof pictures are in `levels/4-go-viral/pictures/`:
+
+- `r3-b2/01-page-1&view=r3-1280x720.jpg`: the first page, the calm ground.
+- `r3-b3/01-loop&view=r3-1280x720.jpg`: the surge at Loud, with Marlo's bubble. The squashed Little Stage is the first thing the eye goes to.
+- `r3-b1/01-desk&view=r3-1280x720.jpg`: the desk at Loud.
+- `r3-b1/02-result&view=r3-1280x720.jpg`: a result with two held plans.
+- `r3-b5/01-again3&view=r3-1280x720.jpg`: a result with three held plans, Luna Loop on the Main Stage, both switches on and "Second show" above her counter.
+- `r3-b4/01-end&view=r3-1280x720.jpg`: the end, at dusk.
+- `r3-b3-1366/01-desk&view=r3-1366x768.jpg` and `r3-b3-1366/02-result&view=r3-1366x768.jpg`: the same at 1366 by 768.
+- The tries that were not used, kept as a record: `r3-a1` (a lower view from the south, with the tied balloon filling the foreground), `r3-a2` (from the south-west, from the south-south-west, the steep view that was chosen, and the low view with the balloon hidden).
+
+Measured in `r3-b6` at 1280 by 720 (left, top, right, bottom in pixels; the picture is 1280 by 530): the Main Stage 377, 12, 597, 155 and its watchers 428 to 567 by 148 to 211; the Little Stage 293, 230, 358, 278 and its crowd 258 to 366 by 274 to 367; the Pizza Wheel 507, 294, 561, 345; the Pixel Tent 649, 389, 728, 476; the Climbing Wall 732, 191, 776, 257; Marlo at 629, 19 and Tip at 650, 15. Everything on the ground lies left of x 832, where the megaphone's buttons begin.
+
+## Round 3, part 2. The exact arrangement
+
+All of this is in the code now, used only when the address has `view=r3`. The builder's work is to make it the level's only view and to take the old view out.
+
+**The camera** (`scene.js`, `CAM3`): `eye: [13, 58, 24]`, `at: [13, 0, -4.5]`, `fov: 39`. In `level.js` the scene is given `still: true` and `minAspect: 2.4` (not 1.7), so that a 1366 by 768 window shows the same width of ground. The camera never moves.
+
+**The crowd's figures** (`scene.js`, `FIG3`, passed to `buildFlock` as `fig`): drawn at 1.35 where they were drawn at 0.9. Each figure stands for ten visitors, so it may be larger than a person; their places and their walking do not change.
+
+**Marlo and Tip** (`scene.js`, `WHO3`, passed to `buildPlace` as `who`): Marlo at x 12.7, z -14.75 on the Lookout's floor, facing 0 (south), looking at the ground; Tip at x 14.3, z -14.75, facing 0.
+
+**The furniture** (`level.js`, in `layout()`, the block that begins `if (R3)`), at any window size:
+
+- The three counts: left 74, top 10 (to the right of the round map button of the joined game). The sentence about the small figures: left 74, directly under the counts (3 pixels below them).
+- Marlo's two switches: left 16, top 116.
+- "Plans you have held": left 16, 8 pixels under the switches, 170 wide, its cards one under another. It lists the last three held plans, not four (`drawHeld`, `slice(R3 ? -3 : -4)`), because four do not fit above the band.
+- The megaphone's buttons: left as before (112 pixels left of the desk), top 230, fixed.
+- The three round pictures: 108 pixels across (not up to 170), in a row ending 12 pixels left of the desk, top 8.
+- The desk, "Pause", "Hold this plan and count" and "Put the desk back": unchanged.
+- "Second show": anchored at its bottom middle directly above the counter of the stage Luna Loop is on, on either stage.
+- Marlo's bubble: to the right of Marlo, its top at his head, and never wider than the room up to 12 pixels left of the desk.
+- The discovery slip: `glass(DISCOVERIES, { slip: 'left' })`, at the foot of the picture on the left, because at the top it would lie on the counts.
+- The counters above the places, and the round 2 rule that hides a counter while a control or a person stands in front of its place, are unchanged.
+
+**Address switches added** (all in `level.js`, none changes anything unless it is in the address; underscores may stand for commas):
+
+- `view=r3`: the whole arrangement above.
+- `cam=ex,ey,ez,ax,ay,az,fov`: another camera.
+- `fig=1.35`: the size of the crowd's figures.
+- `who=mx,mz,mface,tx,tz,tface`: Marlo's and Tip's places on the Lookout.
+- `ui=off`: hides the furniture over the picture.
+- `hideg=balloon,wheel`: hides named parts of the shared ground (used only for the tries that were not chosen).
+- `at=again3`: opens a result with three held plans, the last with Luna Loop on the Main Stage and a second show.
+
+**What the builder changes:**
+
+1. In `level.js`, make `R3` always true (or remove the name and keep only its branches), and remove the old branches: the old camera `CAM`, the old places of the counts, the scale, the switches, the held list, the lever and the round pictures, the old two places of "Second show", and `slice(-4)`. Keep `cam`, `fig`, `who`, `ui`, `hideg` and `again3` as address-only switches.
+2. In `scene.js`, remove `CAM` and the old places of Marlo and Tip in `buildPlace`, and rename nothing else. The file's opening comment and the comment above the camera must say what the view now is.
+3. In the level's `BRIEF.md`, replace the paragraph that begins "The camera stands on the Lookout's platform" and the two bullets about Marlo's and Tip's sizes with a short statement of this arrangement, and say that it was decided in round 3. Change no words that a child reads.
+4. Leave `ground/` alone. `ground/layout.js` still holds an older camera for this level's postcard (`CAMERAS.viral`); if the joined game uses it for a picture of this level, tell the main session and change nothing.
+
+## Round 3, part 3. How the builder knows each piece is done
+
+Take single pictures with `NODE_PATH=$(npm root -g) node <full path>/levels/4-go-viral/play.mjs <new run name> --at page-1,loop,desk,result,again3,end` at 1280 by 720, and `--size 1366x768 --at desk,result`, with no `view=r3` in the address. They must look like the proof pictures named in part 1, and in each:
+
+- All five places on the board and the Lookout with Marlo and Tip on it are in the picture, and no rail, floor, roof or person stands in front of any crowd.
+- In `loop` and `desk` the crowd outside the Little Stage's ropes is plain to see, and the Main Stage's watchers stand in whole rows in front of the stage.
+- No control lies on a crowd, on a counter or on other words. The counts are whole and clear of the Main Stage's roof. In `again3` the third held card ends above the band, "Second show" stands above the Main Stage's counter, and the first round picture does not cover that counter's figures.
+- In `loop` Marlo's bubble does not touch the desk.
+- In `end` the desk, the switches and the buttons are gone and the counts keep their marks.
+- `window.fest.measure()` (the play script's `--js` flag can print it) gives every attraction's `act` box inside x 0 to 832 and y 0 to 545.
+
+## Round 3, part 4. What the builder must check afterwards
+
+- The level's own play (`levels/4-go-viral/play.mjs <new run name> --back`) passes with no errors, and its word check (`words-check.mjs`) passes. The play script presses by the targets the level gives, not by fixed positions, so no press should need a new aim; if one does, aim it at the thing's new place and change nothing else.
+- In that play, look at the pictures of the trend (`trend-1` to `trend-3`), the why card, the dragging of a slat, "Pause", Florence's two plans and a discovery slip. The slip now stands at the foot of the picture on the left for six seconds; it must not cover "Hold this plan and count" or the desk.
+- The pointing ring on the first page still finds the Big Board and the Little Stage.
+- Nothing else in the level changes: the numbers, the words, the order of the steps, the record and the discoveries are as they were.
+- At the end, the whole joined game (`game/play.mjs`) is played once at 1280 by 720 and its contact sheet is looked at, when no other play is using the machine.
+
+## Round 3, part 5. Words needed from the writer
+
+None. No sentence that a child reads names the Lookout, the rail or where the child is standing.
+
+## Round 3, part 6. Things for the owner
+
+- **The child no longer stands on the Lookout.** The direction and the level's brief put the camera on the Lookout's platform with Marlo and Tip large at the rail. Two rounds showed that no view from that platform can hold the whole crowd: the platform's own floor and rail, the Main Stage's roof, and Marlo and Tip themselves were in the way, and three of the board's five places were behind the camera. The view from high above the south side shows everything, and Marlo and Tip are now small figures on the Lookout. This is the one thing in round 3 that goes beyond what the direction said.
+- **There is no sky in the picture** (round 2 already accepted this). Sunset is carried by the warm light, the long shadows and the lanterns, and the end of the level turns to dusk.
+- **The list of held plans shows the last three, not the last four.** Every held plan is still kept in the record.
+- **The Big Wheel is mostly behind Marlo's switches and the held plans**, and the Kite Workshop at the bottom left is partly behind the third held card. Neither is a place on the board.
+- **Tip's megaphone can no longer be seen swinging up**, because Tip is small. The megaphone's button still clicks to "Loud" by itself and the three notes still sound. If the owner wants the shout itself to be seen, a later piece of work could draw rings spreading over the ground from the Lookout; it has not been designed or tried.
+- **Still not checked:** the level has not been played whole in this view, the discovery slip has not been pictured in its new place, and nobody has watched the crowd move at full speed on a machine with a graphics card.

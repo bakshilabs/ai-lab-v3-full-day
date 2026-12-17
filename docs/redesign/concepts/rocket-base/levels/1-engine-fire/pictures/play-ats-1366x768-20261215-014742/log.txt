@@ -1,0 +1,17 @@
+picture 01-at-told-1.jpg step told-1
+picture 02-at-told-2.jpg step told-2
+picture 03-at-told-3.jpg step told-3
+picture 04-at-told-4.jpg step told-4
+picture 05-at-ready.jpg step ready
+picture 06-at-warning-a.jpg step warning-a
+picture 07-at-look-a.jpg step look-a
+picture 08-at-action-a.jpg step action-a
+picture 09-at-result-a.jpg step result-a
+picture 10-at-warning-b.jpg step warning-b
+picture 11-at-look-b.jpg step look-b
+picture 12-at-action-b.jpg step action-b
+picture 13-at-cutout.jpg step cutout
+picture 14-at-clean.jpg step clean
+picture 15-at-result.jpg step result
+picture 16-at-end.jpg step end
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/1-engine-fire/pictures/play-ats-1366x768-20261215-014742/sheet.jpg pictures 16 errors 0

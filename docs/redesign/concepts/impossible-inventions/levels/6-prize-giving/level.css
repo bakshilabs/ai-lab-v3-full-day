@@ -1,0 +1,109 @@
+/* The Prize-Giving (levels/6-prize-giving/BRIEF.md). The Crash Dome's sheet (../4-crash-test/level.css) gives the band, the white words, the speech bubbles and
+   the layer over the picture; ../../../debrief/debrief.css lays the board and the question sheet. This sheet dresses them for the night at the fair.
+   Yellow only on what can be pressed: the lantern's ring, the camera's button, the evidence cards and the answers. Paper, rosettes and labels only tell. */
+
+/* ---- the lantern's ring on the invention: a yellow ring, at least 70 pixels across, round the lantern on the tower ---- */
+.pg-lantern { border-radius: 50%; border: 6px solid var(--ui-sun, #ffd23f); background: rgba(255,210,63,.08); padding: 0; cursor: pointer; pointer-events: auto; box-shadow: 0 0 0 2px #26355e, inset 0 0 0 2px #26355e; transition: transform .15s; }
+.pg-lantern:hover { transform: scale(1.08); }
+.pg-lantern:active { transform: scale(.96); }
+
+/* ---- the rosettes: ribbon discs with their words, pinned on the people and on the name board; they tell, so they are not yellow and have no button look ---- */
+.pg-ros { width: 0; height: 0; pointer-events: auto; }
+.pg-ros .disc { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle, #fbf3e4 0 30%, var(--ros) 32% 100%); filter: drop-shadow(0 2px 2px rgba(10,16,40,.5)); }
+.pg-ros .disc::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: repeating-conic-gradient(var(--ros) 0 10deg, #fbf3e4 10deg 14deg); z-index: -1; }
+.pg-ros .tails { position: absolute; left: -12px; top: 12px; width: 24px; height: 30px; background: linear-gradient(90deg, var(--ros) 0 42%, transparent 42% 58%, var(--ros) 58%); clip-path: polygon(0 0, 100% 0, 100% 100%, 78% 84%, 58% 100%, 42% 100%, 22% 84%, 0 100%); }
+/* the rosette's words are a label that only tells: white words with a thin dark edge, beside the rosette */
+.pg-ros span { position: absolute; left: 28px; top: -11px; white-space: nowrap; color: #fff; font: 800 16px/1.1 "Trebuchet MS", system-ui, sans-serif;
+  text-shadow: -1px -1px 0 #1d2747, 1px -1px 0 #1d2747, -1px 1px 0 #1d2747, 1px 1px 0 #1d2747, 0 2px 3px rgba(10,16,40,.6); }
+.pg-ros.left span { left: auto; right: 28px; }
+
+/* ---- the camera's yellow button on the tripod ---- */
+.pg-shutter { width: 60px; height: 60px; border-radius: 50%; padding: 0; cursor: pointer; pointer-events: auto; background: radial-gradient(circle at 40% 35%, #ffe27a, var(--ui-sun, #ffd23f) 60%);
+  border: 4px solid #26355e; box-shadow: 0 5px 0 #26355e; transition: transform .12s, box-shadow .12s; }
+.pg-shutter:hover { transform: translateY(-3px); box-shadow: 0 8px 0 #26355e; }
+.pg-shutter:active { transform: translateY(3px); box-shadow: 0 1px 0 #26355e; }
+
+/* ---- the flash, the photograph and the envelope ---- */
+.pg-flash { inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 12; }
+.pg-flash.go { animation: pgFlash .7s ease-out; }
+@keyframes pgFlash { 0% { opacity: 0; } 12% { opacity: .9; } 100% { opacity: 0; } }
+.pg-print { display: none; left: auto; right: 28px; top: 18px; z-index: 7; width: 380px; margin: 0; padding: 12px 12px 10px; background: #fff; box-shadow: 0 12px 22px rgba(10,16,40,.5); transform: rotate(3deg); pointer-events: auto; }
+.pg-print.on { display: block; animation: pgDevelop 1.2s ease-out; }
+.pg-print > img { display: block; width: 100%; height: 222px; object-fit: cover; }
+.pg-print figcaption { display: flex; align-items: center; gap: 10px; margin-top: 8px; color: var(--pg-paint, #1f9e96); font: 800 22px/1.1 "Trebuchet MS", system-ui, sans-serif; }
+.pg-print .mk { width: 34px; height: 34px; }
+@keyframes pgDevelop { 0% { filter: brightness(2.2) saturate(0); transform: rotate(0) scale(.9); } 100% { filter: none; transform: rotate(3deg) scale(1); } }
+.pg-envelope { display: none; width: 92px; height: 60px; margin: -30px 0 0 -46px; z-index: 6; background: #f6ecd6; border-radius: 4px; box-shadow: 0 6px 10px rgba(10,16,40,.45); pointer-events: auto; }
+.pg-envelope.on { display: block; animation: pgPass 1.6s ease-out both; }
+.pg-envelope .flap { position: absolute; inset: 0 0 auto 0; height: 34px; background: #ead9b6; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.pg-envelope .seal { position: absolute; left: 50%; top: 24px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #b8323a; }
+@keyframes pgPass { 0% { transform: translate(0, 0) rotate(-8deg) scale(.6); } 100% { transform: translate(120px, 150px) rotate(6deg) scale(1.15); } }
+
+/* ---- the Mission Debrief: a long paper banner hung from the three lanterns over the stage ---- */
+.dq-board.pg-board { top: 6px; left: 50%; right: auto; width: 1000px; max-width: calc(100% - 140px); transform: translateX(-50%); }
+.pg-banner { position: relative; width: 100%; padding: 14px 0 12px; }
+.pg-banner .dq-sheet { position: relative; padding: 10px 18px 12px; background: #fbf5e6; border-radius: 3px; box-shadow: 0 10px 22px rgba(10,16,40,.45); gap: 4px; }
+.pg-banner .pg-roll { position: absolute; left: -10px; right: -10px; height: 16px; border-radius: 8px; background: linear-gradient(#c99a62, #8a5a2e); z-index: 1; }
+.pg-banner .pg-roll.t { top: 4px; } .pg-banner .pg-roll.b { bottom: 2px; }
+.pg-banner .pg-string { position: absolute; top: -40px; width: 2px; height: 50px; background: #e8dcc0; z-index: 0; }
+.pg-banner .pg-string.l { left: 12%; } .pg-banner .pg-string.m { left: 50%; } .pg-banner .pg-string.r { left: 88%; }
+.pg-board .dq-title { font-size: 24px; }
+.pg-board .dq-head { margin-bottom: 8px; font-size: 18px; }
+.pg-board .dq-card { padding: 10px 8px 7px; gap: 4px; }
+.pg-board .dq-card .dq-pic { position: relative; }
+.pg-board .dq-card .dq-pic img { display: block; width: 100%; height: 108px; object-fit: cover; border-radius: 6px; }
+.pg-board .dq-text { font-size: 15px; line-height: 1.22; }
+.pg-board .dq-note { margin-top: 8px; font-size: 15px; }
+.pg-board .pg-lab { position: absolute; left: 6px; top: 5px; z-index: 1; color: #fff; font: 800 14px/1.1 "Trebuchet MS", system-ui, sans-serif;
+  text-shadow: 0 0 2px #1d2747, 0 0 2px #1d2747, 0 1px 2px #1d2747; }
+.dq-big .dq-pic { position: relative; } .dq-big .dq-pic img { display: block; width: 100%; border-radius: 8px; }
+.dq-big .pg-lab { position: absolute; left: 10px; top: 8px; color: #fff; font: 800 18px/1.1 "Trebuchet MS", system-ui, sans-serif; text-shadow: 0 0 2px #1d2747, 0 0 2px #1d2747, 0 1px 2px #1d2747; }
+.pg-page2 .dq-sheet { gap: 10px; }
+.pg-para { max-width: 860px; }
+.pg-para p { margin: 0; font: 700 18px/1.4 "Trebuchet MS", system-ui, sans-serif; color: #26355e; }
+
+/* ---- Florence's questions: the sheet is a page of the fair's programme, pegged to the lantern string ---- */
+.dq-q.pg-q { background: #fbf5e6; box-shadow: 0 10px 22px rgba(10,16,40,.45); }
+.dq-q.pg-q::before, .dq-q.pg-q::after { content: ''; position: absolute; top: -10px; width: 16px; height: 30px; border-radius: 4px; background: linear-gradient(#c99a62, #8a5a2e); box-shadow: 0 2px 2px rgba(0,0,0,.3); }
+.dq-q.pg-q::before { left: 18%; } .dq-q.pg-q::after { right: 18%; }
+.pg-q .ii-brief.pg-inbrief { position: relative; left: auto; top: auto; }
+.pg-ev { display: flex; gap: 12px; align-items: flex-start; }
+.pg-ev1 { flex-direction: row; }
+.pg-ev1-model { position: relative; width: 400px; }
+.pg-live { position: relative; background: linear-gradient(#f3ead6, #e9dcc2); border-radius: 8px; overflow: hidden; }
+.pg-live-c { display: block; width: 100%; height: 100%; }
+.pg-pname { position: absolute; color: #26355e; font: 800 15px/1.1 "Trebuchet MS", system-ui, sans-serif; white-space: nowrap; text-shadow: 0 0 3px #fbf5e6, 0 0 3px #fbf5e6, 0 0 3px #fbf5e6; }
+.pg-tags { display: flex; gap: 8px; justify-content: center; margin-top: 6px; min-height: 28px; }
+.pg-tag { visibility: hidden; opacity: 0; color: #26355e; font: 800 15px/1 "Trebuchet MS", system-ui, sans-serif; padding: 5px 8px; border-radius: 3px; background: #fffdf6; border: 1px dashed #c9b89a; }
+.pg-tag.broke { color: #b8323a; border-color: #b8323a; }
+.pg-tag.on { visibility: visible; animation: pgDrop .4s ease-out both; animation-delay: calc(var(--i) * .45s); }
+@keyframes pgDrop { 0% { opacity: 0; transform: translateY(-40px); } 100% { opacity: 1; transform: none; } }
+.pg-ev1-side { display: flex; flex-direction: column; gap: 10px; width: 210px; }
+.pg-ticket { padding: 8px 10px; background: #fffdf6; border: 1px dashed #c9b89a; border-radius: 3px; color: #26355e; transform: rotate(-1.5deg); }
+.pg-ticket b { display: block; font: 800 16px/1.15 "Trebuchet MS", system-ui, sans-serif; }
+.pg-ticket span { display: block; margin-top: 3px; font: 700 14px/1.25 "Trebuchet MS", system-ui, sans-serif; }
+.pg-ticketans { display: flex !important; align-items: center; gap: 10px; text-align: left; }
+.pg-ticketans svg { flex: 0 0 30px; width: 30px; height: 30px; }
+.pg-ev2 { gap: 10px; }
+.pg-paper { margin: 0; }
+.pg-chalk { width: 170px; padding: 12px; background: #2f3a36; border: 6px solid #8a5a2e; border-radius: 4px; }
+.pg-chalk p { margin: 0; color: #f4f1e6; font: 700 16px/1.35 "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif; border: 2px solid rgba(244,241,230,.75); padding: 6px; }
+.pg-photo2 { position: relative; width: 220px; padding: 8px 8px 6px; background: #fff; box-shadow: 0 4px 10px rgba(10,16,40,.3); transform: rotate(1.5deg); }
+.pg-photo2 img { display: block; width: 100%; height: 162px; object-fit: cover; }
+.pg-photo2 figcaption { margin-top: 5px; color: #26355e; font: 800 15px/1.2 "Trebuchet MS", system-ui, sans-serif; }
+.pg-photo2 .pg-rain { position: absolute; left: 8px; top: 8px; right: 8px; height: 162px; opacity: 0; pointer-events: none;
+  background: repeating-linear-gradient(105deg, transparent 0 9px, rgba(220,236,252,.85) 9px 11px, transparent 11px 22px); background-size: 40px 40px; }
+.pg-photo2.raining .pg-rain { animation: pgRain 2s linear; }
+@keyframes pgRain { 0% { opacity: 0; background-position: 0 0; } 10%, 85% { opacity: 1; } 100% { opacity: 0; background-position: -30px 160px; } }
+.pg-under { text-decoration: underline; text-decoration-color: #1f9e96; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.pg-p-brief .paper.pg-under { text-decoration: none; box-shadow: inset 0 -4px 0 #1f9e96; }
+.pg-ev3 { flex-direction: column; gap: 10px; }
+.pg-inv3 { width: 230px; padding: 6px; background: #fff; box-shadow: 0 4px 10px rgba(10,16,40,.3); }
+.pg-inv3 img { display: block; width: 100%; }
+.pg-x { position: absolute; right: 4px; top: 50%; width: 24px; height: 24px; margin-top: -12px; animation: pgDrop .3s ease-out; pointer-events: none;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M10 10l20 20M30 10L10 30' fill='none' stroke='%23b8323a' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='20' r='17' fill='none' stroke='%23b8323a' stroke-width='3'/%3E%3C/svg%3E"); }
+.pg-q .ticket { position: relative; padding-right: 30px; }
+.pg-asker { display: block; }
+.pg-asker img { display: block; width: 100%; height: 118px; object-fit: cover; border-radius: 6px; }
+.pg-asker[data-part="rockets"] img, .pg-asker[data-part="horn"] img { animation: pgBob 1.6s ease-in-out infinite; }
+@keyframes pgBob { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) rotate(-1deg); } }

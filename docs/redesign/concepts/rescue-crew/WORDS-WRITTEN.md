@@ -301,3 +301,105 @@ Sam rang back
 ---
 
 Report notes. Items written: 87 of 87. Replies W23 to W25, W34 to W36 and W44 to W47 do not begin with "Yes." because they are shown after any answer, not only the one Florence was looking for. Items I was least sure of: W7 (which three steps), W39 (the meaning of "newer than the person's news"), W15 (the exact clause for "what you did"), and W84, which is "Start over" and should be checked against the other games' reset button.
+
+## Proud test, round 1
+
+Written on 16 December 2026 by the Sonnet 5.5 writer for Part 4 of `game/PROUD-PLAN.md`. Part 4, item 4 (the items already in `game/NEW-WORDS.md`) is not repeated here.
+
+### Part 4, item 1 (plan item 24)
+Search Drone, in Florence's band, from the moment Scout is low over a mark until the child chooses. It gives no hint about what is there and says nothing about how sure Scout is.
+
+You can look at both pictures, the heat picture and the camera picture. Then decide what the sled team should do.
+
+### Part 4, item 2 (plan item 7)
+Resource Board, the name under each of the five pieces on the table, in plain white words. Five labels, in this order.
+- Plough: Plough
+- Rescue truck: Rescue truck
+- Medic van: Medic van
+- Trundle: Trundle
+- Scout: Scout
+
+### Part 4, item 3 (owner's question 1, plan Part 5)
+Override Room, the summary line (`sumLine` in `level.js`), replacing "Your answers fitted the evidence in 3 of 3 decisions." Written for the plan's recommended answer, which is a sentence with no count of the child's answers. If the owner does not agree, the old line stays and this one is not used.
+
+You looked under three of Tally’s plans and gave each one the answer it needed.
+
+### Not written
+- Plan item 18 to 29 and the other items need no new words; they use sentences that already exist.
+- Question 2 for the owner (the cross beside "Your answer fitted the evidence"): the plan recommends a mark sentence about the valley, "The medicine box arrived in time", but says it is "for the writer to word" and Part 4 does not list it. I did not write it, because I do not know which results the level shows (arrived in time, late, the longer way round) and it needs one sentence for each. If the owner agrees, send the list of results and I will write one sentence for each.
+
+## Proud test, round 2
+
+Written on 16 December 2026 by the Sonnet 5.5 writer for Round 2, part 5 of `game/PROUD-PLAN.md`, items 1 and 2. Item 3 (the Override Room's summary line and `game/NEW-WORDS.md`) was written in round 1 or is not repeated here. Both lines are Florence's, go in her band, and say nothing about how well the child did.
+
+### Round 2, part 5, item 1
+Resource Board, in Florence's band beside "Pause", from the moment the pieces start to drive out until the hour is over.
+
+Watch the pieces drive out across the Snow Table while the hour goes by.
+
+### Round 2, part 5, item 2
+Crisis Command, in Florence's band while the windows come on at the end.
+
+Now you can see the valley from the tower, and a window comes on for each of the twelve decisions.
+
+
+## Proud test, round 2: names of the checks
+
+In every mini-game's result, a short name of the check now stands beside the tick, the dash or the cross, in place of a sentence that says the aim was met. A name such as "Urgent help first" reads sensibly beside a tick, a dash and a cross alike. Each name is used wherever its check appears. These are labels, so they have no full stop.
+
+### Level 1, Triage Desk
+File: levels/1-triage-desk/level.js, `W.markLine`.
+Old: The people who could not wait were reached first
+New: Urgent help first
+
+### Level 2, Search Drone
+File: levels/2-search-drone/level.js, `W.markLine`.
+Old: The sled team went only where it was needed
+New: Sled in the right places
+
+### Level 3, Resource Board
+File: levels/3-resource-board/level.js, `W.mark1` (first hour).
+Old: People still waiting after the hour
+New: People waiting
+
+File: levels/3-resource-board/level.js, `W.mark2` (second hour).
+Old: Nobody waited twice
+New: Fair turns
+
+(The sentence "Nobody waited twice." inside `W.end` is a spoken line from Florence after a tick, not a label beside a mark, so it stays.)
+
+### Level 4, Override Room
+File: levels/4-override-room/level.js, `W.fitted`. It shows beside the mark after each decision, and the same check is the mark beside each earlier decision in the list.
+Old: Your answer fitted the evidence
+New: Using the evidence
+
+### Level 5, Crisis Command
+File: levels/5-crisis-command/level.js, `W.mark1`.
+Old: Help arrived in good time
+New: Help on time
+
+File: levels/5-crisis-command/level.js, `W.mark2`.
+Old: Crews went only where they were needed
+New: Crews where needed
+
+### Not named
+- Level 4, `W.sumLine`: "Your answers fitted the evidence in ${n} of 3 decisions." This is a spoken summary that reads like a score, and the owner has not yet decided it (PROUD-PLAN, Round 2, part 7, item 1). No mark stands beside it, so it is not renamed here. If the owner wants it reworded without a count, a possible line is "You used the evidence for your answers." but that would change what it says, so it is left for the owner.
+- Level 2, "Checked ✓" on the flag buttons and the inspect sheet: this is a status label on a button, not a result check, so it stays.
+- Level 6 was not part of this task.
+
+
+## Proud test, round 2: the Override Room summary
+
+Written on 16 December 2026 by the Sonnet 5.5 writer. The owner has agreed that the summary line gives no count. File: levels/4-override-room/level.js, `W.sumLine`, which takes `n`, the number of the three decisions that got a tick, and which can be 0, 1, 2 or 3. It shows in the summary box and is then spoken by Florence after her two lines `W.sumF` and `W.sumIfe`, so it comes last on the screen. It replaces "Your answers fitted the evidence in ${n} of 3 decisions." and also replaces the one-sentence proposal in round 1 (Part 4, item 3), which said "gave each one the answer it needed" and would not be true when a tick was missing. Each sentence is Florence's, gives no number or fraction, and says nothing about how well the child did. The slips in the summary can be pressed to look again, so the last sentence in the second and third lines points at that.
+
+### When n is 3 (all three fitted)
+Each time, the evidence showed what Tally’s plan needed, and your answers followed it.
+
+### When n is 1 or 2 (some fitted)
+Some of your answers followed the evidence. Press any slip to look at what it showed again.
+
+### When n is 0 (none fitted)
+This time the evidence said something different from your answers. Press any slip to look at it again before you agree with Tally.
+
+### Where it goes
+Replace the body of `W.sumLine` with a choice on `n`: the first sentence when `n === 3`, the third when `n === 0`, and the second otherwise. Nothing else in `level.js` changes, because the code already passes `n` and shows the result in the summary box and in Florence's band.

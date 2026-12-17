@@ -1,0 +1,128 @@
+/* Triage Desk (BRIEF.md): the layer over the picture of the Call Room. Pressable things are raised and yellow; paper that only tells is plain
+   paper; words on the picture are white with a thin dark edge (../../valley/click.css). Sizes are for the picture of 1280 by about 524. */
+.rc-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+/* dragging a token or a card must not select the words on the cards (blue highlight seen in run r7) */
+.rc-layer, .rc-layer * { -webkit-user-select: none; user-select: none; }
+.rc-layer > * { pointer-events: auto; }
+.rc-layer > .rc-line { pointer-events: none; }
+.rc-layer [hidden] { display: none !important; }
+
+/* the six ringing things: a round yellow plate under each, the thing itself in the picture above it */
+.rc-thing { position: absolute; width: 124px; height: 124px; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 50%; }
+.rc-thing .rc-plate { position: absolute; left: 22px; right: 22px; bottom: 8px; height: 30px; border-radius: 50%; background: radial-gradient(#ffe866, #ffd21f 70%); box-shadow: 0 0 0 3px #1d2433, 0 5px 0 #1d2433; transform: perspective(200px) rotateX(55deg); }
+.rc-thing:hover .rc-plate { background: radial-gradient(#fff0a0, #ffdf3d 70%); }
+.rc-thing[hidden] { display: none; }
+
+/* the need cards; a held card lifts and the hooks open */
+.rc-cardw { position: absolute; width: 150px; z-index: 8; cursor: grab; transition: left .32s ease, top .32s ease; touch-action: none; }
+.rc-cardw.drag { transition: none; cursor: grabbing; z-index: 20; transform: rotate(-2deg) scale(1.04); filter: drop-shadow(0 10px 12px rgba(20, 28, 48, .35)); }
+.rc-cardw.held { transform: translateY(-8px); filter: drop-shadow(0 10px 10px rgba(20, 28, 48, .3)); z-index: 15; }
+.rc-cardw.hung { transform: rotate(0.6deg); }
+.rc-cardw.rc-slide { animation: rc-slide .45s ease-out; }
+@keyframes rc-slide { from { transform: translateY(30px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.rc-pop { animation: rc-pop .5s ease-out; }
+@keyframes rc-pop { 0% { transform: scale(1); } 40% { transform: scale(1.1); } 100% { transform: scale(1); } }
+.rc-cardw .rc-need { width: 150px; }
+.rc-cardw .rc-need.rc-openable { outline-width: 4px; }
+
+/* the rails: a wooden frame by the right of the picture, three rails, two hooks each, the numbers 1 to 6 painted by the hooks */
+.rc-rails { position: absolute; z-index: 1; right: 8px; top: 6px; width: 400px; height: calc(100% - 14px); max-height: 512px; box-sizing: border-box; padding: 8px 10px; background: linear-gradient(#8a5a32, #74482a); border-radius: 8px; box-shadow: inset 0 0 0 4px #5a3820, 0 6px 14px rgba(20, 28, 48, .3); display: grid; grid-template-rows: repeat(3, 1fr); pointer-events: none; }
+.rc-rail { position: relative; }
+.rc-bar { position: absolute; left: 0; right: 0; top: 6px; height: 16px; background: linear-gradient(#c89a5a, #a8703e); border-radius: 4px; box-shadow: 0 2px 0 #5a3820; }
+.rc-railname { position: absolute; left: 6px; top: -1px; font: 800 15px/18px var(--ui-body, system-ui), sans-serif; color: #fff; text-shadow: 0 1px 0 #3a2010, 0 0 3px #3a2010; white-space: nowrap; }
+.rc-num { position: absolute; top: 24px; font: 800 22px/1 var(--ui-display, var(--ui-body)), sans-serif; color: #fbe8c8; text-shadow: 0 2px 0 #3a2010; }
+.rc-num.n0 { left: 190px; } .rc-num.n1 { left: 355px; }
+/* each hook is a wide place the size of a hanging card, so that a click below the hook finds it; only the hook itself is drawn */
+.rc-hook { position: absolute; top: 14px; width: 150px; height: 140px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.rc-hook::before { content: ''; position: absolute; left: 71px; top: 0; width: 8px; height: 22px; border: 4px solid #3a3e48; border-top: 0; border-radius: 0 0 10px 10px; box-sizing: border-box; }
+.rc-hook.h0 { left: 50px; } .rc-hook.h1 { left: 215px; }
+.rc-hook.on:not(.full)::after { content: ''; position: absolute; left: 58px; top: 22px; width: 34px; height: 12px; border-radius: 50%; background: #ffdf3d; box-shadow: 0 0 0 2px #1d2433; }
+
+/* Tally's slip, hanging to the left of the frame */
+.rc-tslip-w { position: absolute; left: 676px; top: 10px; width: 190px; z-index: 6; }
+.rc-tslip-w .rc-slip { min-width: 0; padding: 10px 12px; }
+.rc-tslip-w .rc-slip-words { font-size: 14px; line-height: 1.35; }
+.rc-tslip-w .rc-lamps-words { font-size: 14px; }
+.rc-print { animation: rc-print 1.3s ease-out; transform-origin: top; }
+@keyframes rc-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* the token rack under Sam's hand */
+.rc-rack { position: absolute; left: 112px; bottom: 14px; width: 226px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rc-count { font-size: 17px; text-align: center; }
+.rc-rackrow { display: flex; gap: 10px; padding: 8px 12px; background: linear-gradient(#a8703e, #84522c); border-radius: 10px; box-shadow: inset 0 0 0 3px #5a3820, 0 4px 0 #3a2010; min-height: 60px; min-width: 196px; justify-content: center; }
+.rc-token { width: 54px; height: 54px; padding: 6px; border-radius: 50%; background: #ffdf3d; border: 3px solid #1d2433; box-shadow: 0 4px 0 #1d2433; cursor: grab; touch-action: none; }
+.rc-token svg { width: 100%; height: 100%; display: block; }
+.rc-token.drag { position: relative; z-index: 30; cursor: grabbing; box-shadow: 0 12px 14px rgba(20, 28, 48, .4); }
+.rc-token.held { transform: translateY(-8px) scale(1.08); }
+.rc-token.rc-ghosted { position: relative; z-index: 30; transition: transform 1s ease; }
+.rc-token[hidden] { display: none; }
+.rc-line { position: absolute; inset: 0; width: 100%; height: 100%; display: none; overflow: visible; z-index: 25; }
+.rc-line line { stroke: #ffdf3d; stroke-width: 4; stroke-dasharray: 10 8; filter: drop-shadow(0 1px 0 #1d2433); }
+
+/* a report's bubble: the paper itself, with a small tail down towards the thing it came from */
+.rc-bubblew { position: absolute; z-index: 12; filter: drop-shadow(0 6px 10px rgba(20, 28, 48, .2)); }
+.rc-bubblew .rc-paper { min-width: 0; }
+.rc-bubblew .rc-tail { position: absolute; bottom: -14px; width: 0; height: 0; border: 14px solid transparent; border-bottom: 0; border-top-color: #f8f0dc; }
+.rc-bubblew .rc-slip + .rc-tail { border-top-color: #5a86b4; }
+.rc-sam { display: flex; gap: 10px; align-items: center; max-width: 330px; z-index: 13; }
+
+/* "Send the crew out" at the foot of the glass */
+.rc-send { position: absolute; white-space: nowrap; z-index: 14; }
+
+/* the band's left end: Pause, Start over and the earlier tries */
+.rc-left { display: flex; gap: 10px; align-items: center; flex: 0 0 auto; }
+.rc-left:empty { display: none; }
+.rc-trybtn { min-height: 52px; padding: 4px 8px; }
+.rc-trybtn svg { width: 44px; height: 36px; display: block; }
+.rc-trybtn.on { transform: translateY(2px); }
+
+/* the result: round pictures along the top, facts, the cards learned, the mark */
+.rc-rounds { position: absolute; left: 50%; top: 78px; transform: translateX(-50%); display: flex; gap: 18px; }
+.rc-round { display: flex; flex-direction: column; align-items: center; gap: 6px; animation: rc-slide .5s ease-out; }
+.rc-roundpic { position: relative; width: 118px; height: 118px; border-radius: 50%; overflow: visible; background: #dfe6f0; box-shadow: 0 0 0 4px #fff, 0 6px 14px rgba(20, 28, 48, .3); }
+.rc-roundpic img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.rc-roundpic.rc-openable { outline: 4px solid #ffdf3d; outline-offset: 2px; border-radius: 50%; }
+.rc-roundpic .rc-tab { top: -4px; right: -4px; }
+.rc-roundtime { font-size: 22px; font-variant-numeric: tabular-nums; }
+.rc-round.rc-another .rc-roundpic::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; border: 3px dashed #2ec4b6; pointer-events: none; }
+.rc-batt { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: 46px; height: 18px; border-radius: 3px; background: #1d2433; box-shadow: 0 0 0 2px #fff; }
+.rc-batt::after { content: ''; position: absolute; left: 3px; top: 3px; bottom: 3px; border-radius: 1px; }
+.rc-batt.fresh::after { width: 38px; background: #4ac060; } .rc-batt.justInTime::after { width: 6px; background: #e8a03a; } .rc-batt.neighbour::after { width: 38px; background: #4ac060; }
+.rc-batt.big { width: 90px; height: 32px; bottom: 18px; } .rc-batt.big::after { left: 5px; top: 5px; bottom: 5px; }
+.rc-batt.big.fresh::after, .rc-batt.big.neighbour::after { width: 78px; } .rc-batt.big.justInTime::after { width: 12px; }
+.rc-thermo { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 1px 8px; border-radius: 10px; background: #1d2433; color: #fff; font: 800 16px/1.3 var(--ui-body, system-ui), sans-serif; }
+.rc-thermo.big { font-size: 26px; bottom: 16px; }
+.rc-facts { position: absolute; left: 50%; top: 290px; transform: translateX(-50%); display: flex; gap: 14px; }
+.rc-fact { max-width: 380px; background: #fbf7ee; color: #1d2433; border-radius: 6px; padding: 10px 14px; font: 700 17px/1.35 var(--ui-body, system-ui), sans-serif; box-shadow: 0 2px 0 rgba(20, 28, 48, .18); }
+.rc-fact small { display: block; font-weight: 600; font-size: 15px; margin-top: 4px; color: #3a4a68; }
+.rc-known { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; }
+.rc-knowntitle { font-size: 18px; white-space: nowrap; }
+.rc-knownrow { display: flex; gap: 10px; }
+.rc-mark { position: absolute; left: 50%; top: 248px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; font-size: 22px; white-space: nowrap; }
+.rc-mark .mark { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-style: normal; font-weight: 900; font-size: 22px; color: #fff; text-shadow: none; box-shadow: 0 0 0 3px #fff; }
+.rc-mark .mark.g { background: #2f9a4c; } .rc-mark .mark.f { background: #c88a2a; } .rc-mark .mark.p { background: #c84a3a; }
+.rc-firstsmall { position: absolute; left: 14px; top: 64px; display: grid; grid-template-columns: repeat(3, 34px); gap: 4px; opacity: .9; }
+.rc-firstsmall img { width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+
+/* things opened over the picture: the source, two cards side by side, one round picture large */
+.rc-overlay { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(20, 28, 48, .45); }
+.rc-overlay[hidden] { display: none; }
+/* final-check repair (17 Dec 2026): behind the close-up the desk recedes further, so that its caption and the slip never stand on top of words that can still be read */
+.rc-overlay.rc-inspw { background: rgba(20, 28, 48, .74); backdrop-filter: blur(3px); }
+.rc-src .rc-source { max-width: 760px; max-height: 92%; overflow: auto; }
+.rc-source-why { margin: 0 0 10px; font: 600 17px/1.4 var(--ui-body, system-ui), sans-serif; max-width: 700px; }
+.rc-cmp { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.rc-cmp-pair { display: flex; gap: 24px; }
+.rc-cmp .rc-need.large { width: 400px; }
+.rc-cmp .rc-need.large .rc-need-pic { height: 100px; }
+.rc-cmp-btns { display: flex; gap: 24px; }
+.rc-insp { display: flex; gap: 26px; align-items: center; }
+.rc-insp-pic { position: relative; width: 380px; height: 380px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 6px #fff, 0 10px 24px rgba(20, 28, 48, .4); }
+.rc-insp-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rc-insp-side { display: flex; flex-direction: column; gap: 14px; max-width: 360px; }
+.rc-insp-time { font-size: 24px; }
+
+/* "Noted." by Tally at the end */
+.rc-noted { position: absolute; z-index: 10; animation: rc-print 1s ease-out; }
+/* round 2 item 10: white words that can stand on snow have the firmer dark edge */
+.rc-mark > span { text-shadow: 0 1px 0 #1d2433, 0 -1px 0 #1d2433, 1px 0 0 #1d2433, -1px 0 0 #1d2433, 0 2px 4px rgba(20, 28, 48, .5); }

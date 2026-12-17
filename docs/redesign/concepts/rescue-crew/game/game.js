@@ -1,0 +1,374 @@
+// Rescue Crew, the whole game (DIRECTION.md sections 6 to 10, BUILDER-RULES.md section 12, docs/redesign/GAMES-7-12-UPDATE.md). Its home is the valley
+// map: the snowy valley itself, seen from the shared valley's own camera 'valley' (a high corner above the sea, looking north-west), at the hour of how
+// far the child has got, with a tall marker post and a signboard at each level's own place and the marks of the child's work in the valley. The child
+// clicks a yellow signboard to play a level, comes back to the valley map when it ends, and the camera glides to that level's place while its mark
+// appears. Every level is opened from its own folder in a frame that fills the page, as it is. Where the direction is silent this page follows
+// Festival Frenzy's and Power City's joined games, and every such choice is written in ../QUESTIONS.md. No score, money, stars or timer.
+//
+// What is remembered: the levels write the record rescuecrew.v1 (../valley/record.js). This page keeps the list of finished steps, rescuecrew.game.v1,
+// as a plain list that holds each finished level twice, by its number (0 to 6, which ../../world/state.js reads: finished when 6 is in it) and by its
+// name. The discoveries are kept by ../../discovery/ under rescuecrew.discovery.v1.
+// A new game (no step finished) opens the opening at its title screen, which leads through the world map and the ride; a game part-way through opens
+// on the valley map. The closing's last press goes to the world map screen.
+//   ?step=N     opens level N inside the game with the ready-made record of the levels before it (for checking)
+//   ?map=N      shows the valley map as when levels 0 to N are done, with the ready-made record (add &keep to keep the device's record)
+//   ?closing=1  the leader's link: opens the closing from the valley map, whatever has been played
+//   ?stay       the closing's last press stays on the valley map instead of going to the world map (for checking)
+import { $, btn, ui, esc, setPlace } from '../../level-kit/shell.js';
+import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, project, fit, newScene } from '../../level-kit/stage.js';
+import { chime } from '../../level-kit/sound.js';
+import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+import { watchPressable, cornerButton } from '../../pressable/pressable.js';
+import { discoveries } from '../../discovery/discovery.js';
+import { forget } from '../../instruct/instruct.js';
+import { DISCOVERIES } from '../valley/discoveries.js';
+import { buildValley } from '../valley/valley.js';
+import { alive } from '../valley/alive.js';
+import { SOUND } from '../valley/valley-sound.js';
+import { PLACES, ROADS, COLOURS, STATION, heightAt, WATER } from '../valley/layout.js';
+import { flag as smallFlag } from '../valley/machines.js';
+import * as record from '../valley/record.js';
+
+// ---- music (DIRECTION.md section 10) ----------------------------------------------------------------------------------------------------------
+// The owner has not chosen music for Rescue Crew, and the summer pieces do not suit snow well. Until the owner chooses, the game plays the four pieces
+// the owner chose for Eco Town, through the same player as the other games (../../game/music.js), where the direction places them.
+export const MUSIC = {
+  home: { piece: 'flowerbed-fields', vol: 0.14 },
+  levels: [{ piece: 'flowerbed-fields', vol: 0.14 }, { piece: 'summer-sunday', vol: 0.09 }, { piece: 'summer-park', vol: 0.12 }, { piece: 'summer-park', vol: 0.12 },
+    { piece: 'summer-sunday', vol: 0.09 }, { piece: 'eight-bit-medium', vol: 0.07 }, { piece: 'flowerbed-fields', vol: 0.14 }],
+};
+
+// ---- the levels ------------------------------------------------------------------------------------------------------------------------------
+// id: the level's folder; key: its name in the list of finished steps; name: the name the level gives itself (DIRECTION.md section 13)
+export const LEVELS = [
+  { id: '0-the-big-snow', key: 'opening', name: 'The Big Snow' },
+  { id: '1-triage-desk', key: 'triage', name: 'Triage Desk' },
+  { id: '2-search-drone', key: 'search', name: 'Search Drone' },
+  { id: '3-resource-board', key: 'board', name: 'Resource Board' },
+  { id: '4-override-room', key: 'override', name: 'Override Room' },
+  { id: '5-crisis-command', key: 'command', name: 'Crisis Command' },
+  { id: '6-lanterns-on-the-hill', key: 'closing', name: 'Lanterns on the Hill' },
+];
+const N = LEVELS.length, KEYS = LEVELS.map((L) => L.key), page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.id === part);
+// the time on the valley map follows the levels done (DIRECTION.md section 7): the hour of the next level, and night after the closing
+const HOUR_AFTER = [7.5, 10, 12, 14.5, 15.6, 18, 20.5];
+const hourOf = (list) => { const top = list.length ? Math.max(...list) : -1; return top < 0 ? 6.5 : HOUR_AFTER[top]; };
+const WORLD = '../../world/index.html?from=resc';
+
+// the words: the direction's own names for the buttons ("Start a new game", section 7), the writer's W1 and W2, and sentences and button names that the
+// other joined games use, borrowed until the writer gives this game its own (all listed in NEW-WORDS.md)
+const W = {
+  title: 'Rescue Crew', world: 'World map', valley: 'Valley map',                       // W1
+  reset: 'Start a new game', resetAsk: 'Start again from the beginning?', resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
+  musicOn: 'Music on', musicOff: 'Music off',
+  locked: (first) => `${first} comes first, so this signboard is not open yet.`,
+  next: (lv) => `Next is ${lv}. Click its signboard.`,
+  all: 'Rescue Crew is finished. You can play any part again, and what you change will change the valley.',
+  goOn: 'Go on', toWorld: 'Go to the world map',                                          // W2
+};
+
+// ---- what is remembered ------------------------------------------------------------------------------------------------------------------------
+const GAME_KEY = record.GAME_KEY;
+const isObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
+const readDone = () => { try { const v = JSON.parse(localStorage.getItem(GAME_KEY) || 'null'); const d = Array.isArray(v) ? v : isObj(v) && Array.isArray(v.done) ? v.done : [];
+  const out = new Set(); for (const x of d) { if (Number.isInteger(x) && x >= 0 && x < N) out.add(x); else if (typeof x === 'string' && KEYS.includes(x)) out.add(KEYS.indexOf(x)); }
+  return [...out].sort((a, b) => a - b); } catch (e) { return []; } };
+const writeDone = (d) => { try { if (!d) { localStorage.removeItem(GAME_KEY); return; } const list = []; for (const i of d) list.push(KEYS[i], i); localStorage.setItem(GAME_KEY, JSON.stringify(list)); } catch (e) { /* the levels still play */ } };
+let played = readDone();
+const has = (i, list = played) => list.includes(i);
+const isOpen = (i, list = played) => { for (let k = 0; k < i; k++) if (!list.includes(k)) return false; return true; };
+const firstOpen = (list = played) => { for (let k = 0; k < N; k++) if (!list.includes(k)) return k; return -1; };
+const field = (f) => (record.has(f) ? record.get(f) : null);
+
+// ---- what Florence says on the valley map, made from the same record as the picture ----------------------------------------------------------------
+function florence(list) { const nx = firstOpen(list); return nx < 0 ? W.all : W.next(LEVELS[nx].name); }
+const whyLocked = (i, list) => { for (let k = 0; k < i; k++) if (!list.includes(k)) return W.locked(LEVELS[k].name); return ''; };
+
+let home = null, busy = false, guardUntil = 0, sayTimer = 0;
+let playing = -1, frame = null, ended = -1, watcher = 0;
+
+// ---- the page ------------------------------------------------------------------------------------------------------------------------------
+setPlace({ number: 11, town: W.title, level: '', label: '' });
+document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div id="hold"></div></div>');
+$('view').insertAdjacentHTML('beforeend', `<div id="names"></div><div id="signs"></div><div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div>`);
+const app = document.querySelector('.app');
+const musicBtn = btn(musicOn() ? W.musicOn : W.musicOff, 'quiet', () => { setMusic(!musicOn()); musicBtn.textContent = musicOn() ? W.musicOn : W.musicOff; music(); });
+const homeButtons = document.createElement('div'); homeButtons.className = 'corner'; homeButtons.id = 'corner';
+const resetBtn = btn(W.reset, 'quiet', () => askReset());
+homeButtons.append(resetBtn, musicBtn);
+$('view').append(homeButtons);
+// the discovery book: "My discoveries" joins the small buttons at the front of the row (DIRECTION.md section 7); the book lists the five mini-games
+const disc = discoveries(DISCOVERIES, { map: homeButtons, button: (label, kind, onClick) => btn(label, kind === 'sun' ? 'sun' : 'quiet', onClick), names: LEVELS.map((L) => L.name), finished: () => played.includes(6) });
+{ const mine = [...homeButtons.children].find((b) => b !== resetBtn && b !== musicBtn); if (mine) homeButtons.prepend(mine); }
+// "Start a new game" shows only when there is something to start again
+const showReset = () => { let any = false; try { any = !!localStorage.getItem(record.KEY); } catch (e) { /* nothing kept */ } resetBtn.hidden = !played.length && !any; };
+// the round globe button at the top left of the valley map goes to the world map screen; over a level the round map button goes back to the valley map
+cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { if (busy || performance.now() < guardUntil) return; location.href = WORLD; } });
+cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.valley, says: W.valley, map: () => leave() });
+// what can be pressed on the valley map: the small buttons, the answers of "Start again?" and the signboards that can be played; the signboard of the
+// first level that is not finished is the one next press (BUILDER-RULES.md section 12 item 3)
+watchPressable({ press: '#ask .btn, #corner .btn, #signs .rc-sign', next: '#signs .rc-sign.is-next', off: (el) => busy && (!!el.closest('#corner') || !!el.closest('#signs')) });
+
+// ---- the valley map scene: built once, and dressed again from the record each time it is shown ---------------------------------------------------------
+const CREAM = '#efe6d4';
+let S = null;
+function buildHome() {
+  if (S) return S;
+  const s = newScene(90, { haze: 0 });
+  const V = buildValley(s, { hour: 9, colour: CREAM, people: true, haze: 0.45 });
+  const C0 = V.cameras.valley; V.setCentre([(C0.eye[0] + C0.at[0]) / 2 - 20, (C0.eye[2] + C0.at[2]) / 2 - 20], 90);
+  // the valley map's camera stands NEAR times nearer than the postcards' valley camera, in the same direction, so that the plot fills the picture (PROUD-PLAN item 18)
+  const C = { ...C0, eye: C0.eye.map((v, k) => C0.at[k] + (v - C0.at[k]) / NEAR) };
+  Object.assign(s, { eye: [...C.eye], at: [...C.at], fov: C.fov, still: true, minAspect: 1.7 });
+  const life = alive(s, V, { footprints: true });
+  const marks = new THREE.Group(); V.root.add(marks);
+  S = { s, V, C, life, marks, groups: {}, signs: buildSigns(s, V, life), moving: [] };
+  s.tick = (t, dt) => { V.tick(t, dt, cam.position); for (const m of S.moving) if (m.tick) m.tick(t, dt); for (const sg of S.signs) sg.tick(t, dt); placeOverlay(); };
+  return S; }
+
+// ---- the signboards (DIRECTION.md section 7): a tall wooden post with a board at each level's own place ----------------------------------------------
+// Where each level's post stands. At the valley map's distance the station is only about 70 pixels wide, so posts that stood exactly at the Call Room,
+// the Map Room, the tower and the yard would hide one another's names. Each post therefore stands at a point of the snow chosen on the screen, on
+// the side of the station where its level is played (QUESTIONS.md): the tower's level above the station, the Map Room's to its upper left, the Call
+// Room's to its lower left, the yard's in front of it, the opening's to its upper right, Beacon Cross to the right and Larch Wood to the left.
+// base: the foot of the post as a share of the picture's width and height; h: the height of the post
+const SIGN_AT = [
+  { base: [0.62, 0.40], h: 6 },     // 0 The Big Snow
+  { base: [0.43, 0.56], h: 4.5 },   // 1 Triage Desk
+  { base: [0.33, 0.50], h: 5 },     // 2 Search Drone
+  { base: [0.42, 0.37], h: 6 },     // 3 Resource Board
+  { base: [0.63, 0.56], h: 4.5 },   // 4 Override Room
+  { base: [0.52, 0.27], h: 8 },     // 5 Crisis Command
+  { base: [0.53, 0.63], h: 4 },     // 6 Lanterns on the Hill
+];
+// the point of the snow under a place on the picture (the valley map's camera must be on the stage)
+const ground = new THREE.Raycaster(), NEAR = 1.5, BOARD = 1.0;   // the boards keep their size in the valley: seen 1.5 times nearer, they are 1.5 times larger on the picture (PROUD-PLAN item 18)
+// the shares in SIGN_AT were chosen on the picture of the postcards' valley camera; they are read through that camera, so each post keeps its own place on the snow
+const farCam = new THREE.PerspectiveCamera();
+function snowAt(V, fx, fy) { const C0 = V.cameras.valley; farCam.fov = C0.fov; farCam.aspect = cam.aspect; farCam.near = cam.near; farCam.far = cam.far; farCam.position.set(...C0.eye); farCam.lookAt(...C0.at); farCam.updateProjectionMatrix(); farCam.updateMatrixWorld();
+  ground.setFromCamera(new THREE.Vector2(fx * 2 - 1, -(fy * 2 - 1)), farCam); const h = ground.intersectObject(V.root.children[0], false)[0]; return h ? h.point : null; }
+function placeSigns() { if (!S || S.placed) return; S.placed = true; const { V } = S;
+  S.signs.forEach((sg, i) => { const p = snowAt(V, ...SIGN_AT[i].base); if (!p) return; sg.g.position.set(p.x, heightAt(p.x, p.z), p.z);
+    sg.g.rotation.y = Math.atan2(V.cameras.valley.eye[0] - p.x, V.cameras.valley.eye[2] - p.z); }); }
+const wood = new THREE.MeshLambertMaterial({ color: '#8a6a48' }), snowM = new THREE.MeshLambertMaterial({ color: '#f4f7fb' });
+function buildSigns(s, V, life) {
+  return LEVELS.map((L, i) => {
+    // placed on the snow by placeSigns() when the valley map is first shown; the board faces the map's camera, turned only about the upright
+    const g = new THREE.Group(), h = SIGN_AT[i].h; V.root.add(g);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, h, 8), wood); post.position.y = h / 2; post.castShadow = true; g.add(post);
+    const BW = 7.6 * BOARD, BH = 3.8 * BOARD, board = new THREE.Group(); board.position.y = h + BH / 2 - 0.3; g.add(board);
+    // the yellow face is drawn without shading, so that it reads as yellow at dawn and at night alike; a board not open yet is shaded wood
+    const yellowM = new THREE.MeshBasicMaterial({ color: '#ffd23f' }), woodFaceM = new THREE.MeshLambertMaterial({ color: '#a88a66' });
+    const face = new THREE.Mesh(new THREE.BoxGeometry(BW, BH, 0.34), yellowM); face.castShadow = true; board.add(face);
+    const rim = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.36, BH + 0.36, 0.2), new THREE.MeshLambertMaterial({ color: '#2a2218' })); rim.position.z = -0.12; board.add(rim);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.5, 0.36, 0.7), snowM); cap.position.y = BH / 2 + 0.3; board.add(cap);
+    // a band in the crew's colour along the foot of a finished level's board
+    const bandM = new THREE.MeshLambertMaterial({ color: COLOURS.teal }); const band = new THREE.Mesh(new THREE.BoxGeometry(BW, 0.5, 0.38), bandM); band.position.y = -BH / 2 + 0.25; board.add(band);
+    let state = 'locked', shake = 0;
+    const sign = { i, g, board, face, cap, band, BW, BH,
+      set(st2, colour) { state = st2; const lockedNow = st2 === 'locked'; face.material = lockedNow ? woodFaceM : yellowM;
+        cap.visible = lockedNow; band.visible = st2 === 'played'; if (colour) bandM.color.set(colour); },
+      get state() { return state; },
+      shakeSnow() { shake = 1; },
+      // the four corners of the board's face on the page
+      corners() { const out = []; board.updateMatrixWorld(true); for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const v = new THREE.Vector3(cx * BW / 2, cy * BH / 2, 0.2).applyMatrix4(board.matrixWorld); out.push(v); } return out; },
+      top() { board.updateMatrixWorld(true); return new THREE.Vector3(0, BH / 2 + 0.6, 0).applyMatrix4(board.matrixWorld); },
+      tick(t, dt) { if (shake > 0) { shake = Math.max(0, shake - dt * 1.6); board.rotation.z = Math.sin(t * 30) * 0.06 * shake; } else board.rotation.z = 0; } };
+    // a signboard that is not open yet is a toy: it shakes its snow off, the soft note plays and Florence says what has to be done first
+    life.add(board, 'thing', (ev) => { if (ev !== 'click' || state !== 'locked' || busy || playing >= 0) return; sign.shakeSnow(); try { SOUND.flump(); } catch (e) { /* no sound */ } say(whyLocked(i, played), 3500); });
+    return sign; }); }
+
+// the names over the signboards and the places to press, placed on the page every picture
+function placeOverlay() { if (!home) return; const r = canvas.getBoundingClientRect(), vr = view.getBoundingClientRect();
+  LEVELS.forEach((L, i) => { const sg = S.signs[i], nm = home.names[i], hs = home.hits[i];
+    const c = sg.corners().map((v) => project(v.x, v.y, v.z, r)); const xs = c.map((p) => p[0]), ys = c.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const inside = cx > vr.left + 10 && cx < vr.right - 10 && cy > vr.top + 10 && cy < vr.bottom - 10;
+    if (nm) { nm.hidden = !inside; nm.style.left = `${Math.round(cx - vr.left)}px`; nm.style.top = `${Math.round(y0 - vr.top - 19)}px`; /* 6 pixels above its board's turning outline, which is drawn 13 pixels past the board (4 for the place to press, 9 for the outline), so that no name lies across it (PROUD-PLAN item 18) */ }
+    if (hs) { hs.hidden = !inside || sg.state === 'locked'; const w = Math.max(64, x1 - x0 + 8), h = Math.max(48, y1 - y0 + 8);
+      hs.style.left = `${Math.round(cx - vr.left)}px`; hs.style.top = `${Math.round(cy - vr.top)}px`; hs.style.width = `${Math.round(w)}px`; hs.style.height = `${Math.round(h)}px`; } }); }
+
+// ---- the marks of the child's work (DIRECTION.md section 5), each level's own group, made from the record ----------------------------------------------
+const PLACE_OF = { pine: PLACES.pineRow, bridge: PLACES.bridgeHill, brook: PLACES.brookHouse, pavilion: PLACES.pavilion, farm: PLACES.farm, school: PLACES.schoolHall };
+const ribbon = (parent, pts, w, colour, lift = 0.09) => { // a flat strip on the snow along a line of [x, z] points
+  const pos = [], idx = []; const add = (x, z, k) => { pos.push(x, heightAt(x, z) + lift, z); return k; };
+  let k = 0; const step = 1.2;
+  for (let s2 = 0; s2 < pts.length - 1; s2++) { const [ax, az] = pts[s2], [bx, bz] = pts[s2 + 1], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(len / step)), nx = -(bz - az) / len, nz = (bx - ax) / len;
+    for (let j = 0; j <= n; j++) { if (s2 > 0 && j === 0) continue; const f = j / n, x = ax + (bx - ax) * f, z = az + (bz - az) * f; add(x + nx * w / 2, z + nz * w / 2); add(x - nx * w / 2, z - nz * w / 2); if (k > 0) idx.push(k * 2 - 2, k * 2 - 1, k * 2, k * 2 - 1, k * 2 + 1, k * 2); k++; } }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: colour, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 })); m.receiveShadow = true; parent.add(m); return m; };
+const lantern = (parent, x, z, lift = 1.1) => { const g = new THREE.Group(); g.position.set(x, heightAt(x, z), z); parent.add(g);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, lift, 6), wood); pole.position.y = lift / 2; g.add(pole);
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc46a').multiplyScalar(2.4) })); glow.position.y = lift + 0.2; g.add(glow); return g; };
+const bench = (parent, x, z, colour) => { const g = new THREE.Group(); g.position.set(x, heightAt(x, z), z); parent.add(g);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.14, 0.55), wood); seat.position.y = 0.5; seat.castShadow = true; g.add(seat);
+  for (const dx of [-0.75, 0.75]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.45), wood); l.position.set(dx, 0.25, 0); g.add(l); }
+  const back = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.5, 0.1), new THREE.MeshLambertMaterial({ color: colour })); back.position.set(0, 0.85, -0.25); g.add(back); return g; };
+const barrier = (parent, x, z, rot) => { const g = new THREE.Group(); g.position.set(x, heightAt(x, z), z); g.rotation.y = rot; parent.add(g);
+  for (let k = 0; k < 6; k++) { const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.3, 0.16), new THREE.MeshLambertMaterial({ color: k % 2 ? '#ffffff' : '#d65a48' })); b2.position.set(-1.75 + k * 0.7, 1.0, 0); b2.castShadow = true; g.add(b2); }
+  for (const dx of [-1.9, 1.9]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.1, 0.14), wood); l.position.set(dx, 0.55, 0); g.add(l); } return g; };
+
+// the plain state of the valley for an hour, before any level's mark: every level's mark is then added on top of it
+function plainValley(V, hour, list) {
+  V.setHour(hour); V.lightAll(0, true);
+  const lit = hour < 7 ? { bakery: 1, keeper: 0.7 } : hour >= 17 ? null : { bakery: 1, keeper: 1, school: 0.3, eco: 0.3, health: 0.6, port: 0.4 };
+  if (lit) for (const [k, v] of Object.entries(lit)) V.light(k, v, true); else V.lightAll(1, true);
+  V.lamps(hour >= 16.8 ? 1 : 0, true); V.setSnowfall(hour >= 15 && hour < 19 ? 0.25 : 0);
+  V.inBay(); for (const m of ['tally', 'scout', 'trundle', 'bus']) V[m].root.visible = false;
+  for (const P of Object.values(V.people)) P.root.visible = false; V.maple.root.visible = false; V.snowman.show(false);
+  V.station.beacon(false); V.station.brazierOn(false);
+  // a few of the crew in the yard and Maple, small figures going about the day
+  if (has(0, list)) { const yard = [[-1.8, 0, 8.6, 0.4, 'bo', 'mug'], [0.2, 0, 9.4, 0.1, 'kofi', 'stand'], [2.4, 0, 8.8, -0.3, 'juno', 'stand']];
+    for (const [px, py, pz, a, n, pose] of yard) { const P = V.people[n]; if (!P) continue; P.at(...V.st(px, py, pz)).face(a); P.root.visible = true; P.pose(pose); }
+    V.maple.at(...V.st(1.2, 0, 10.4)).face(0.3); V.maple.root.visible = true; } }
+
+// each level's mark, as one function: applied at once, or when the camera arrives at the level's place on coming back
+const MARKS = [
+  // 0 The Big Snow: the crew's colour and emblem on the flag, the vehicles and the scarves, and the beacon lit
+  (G, V, r) => { V.setColour(COLOURS[(r.crew || {}).colour] || COLOURS.teal); V.station.beacon(true); },
+  // 1 Triage Desk: ploughed tracks along the roads to the six places, and warm windows at Brook House
+  (G, V, r, col) => { for (const k of ['drive', 'mill', 'bridge', 'town', 'hillside', 'farm']) ribbon(G, ROADS[k].pts, ROADS[k].w * 0.62, '#dfe5ee');
+    for (const k of ['drive', 'mill', 'bridge']) ribbon(G, ROADS[k].pts, 0.22, col, 0.12); V.light('brook', 1); },
+  // 2 Search Drone: the sled's tracks across the fields to Heron Hut, a "Checked" flag in the crew's colour there, and the family's home warm
+  (G, V, r, col) => { const a = [PLACES.carPark.x, PLACES.carPark.z], hh = [PLACES.heronHut.x + 2, PLACES.heronHut.z - 2];
+    ribbon(G, [a, [(a[0] + hh[0]) / 2 + 2, (a[1] + hh[1]) / 2], hh], 0.9, '#d2dbe8'); const f = smallFlag(G, col, 2.2); f.at(hh[0] + 1.2, heightAt(hh[0] + 1.2, hh[1]), hh[1]); S.moving.push(f);
+    V.light('heron', 1); },
+  // 3 Resource Board: the vehicles standing where the child last sent them, and a bench in the crew's colour at the place that waited longest
+  (G, V, r, col) => { const b = r.board || {}, plan = { ...(b.hour1 || {}) }; for (const [k, v] of Object.entries(b.hour2 || {})) if (v) plan[k] = v;
+    let n = 0; for (const [piece, place] of Object.entries(plan)) { const P = PLACE_OF[place], m = V[piece]; if (!P || !m || !['plough', 'truck', 'van', 'trundle'].includes(piece)) continue;
+      const x = P.x + 3.2 + (n % 2) * 2.4, z = P.z + 3 + n * 0.6; m.at(x, heightAt(x, z), z).face(0.6); m.root.visible = true; n++; }
+    const w = PLACE_OF[b.waitedLongest]; if (w) bench(G, w.x - 3, w.z + 3.4, col); },
+  // 4 Override Room: a striped barrier on Bridge Road, Trundle on Mill Lane, and the school hall lit and full
+  (G, V) => { const bh = PLACES.bridgeHill; barrier(G, bh.x + 2.5, bh.z + 0.2, Math.PI / 2); const ml = ROADS.mill.pts[3]; V.trundle.at(ml[0], heightAt(ml[0], ml[1]), ml[1]).face(-Math.PI / 2); V.trundle.root.visible = true;
+    V.light('school', 1); },
+  // 5 Crisis Command: the road lamps lit, every window in the valley warm, and a snowman on Mill Pond wearing a rescue hat
+  (G, V) => { V.lamps(1); V.lightAll(1); V.snowman.show(true, 'rescue'); },
+  // 6 Lanterns on the Hill: a line of lanterns up the hill to the station, and the beacon in the crew's colour
+  (G, V, r, col) => { const pts = ROADS.hillside.pts; for (let k = 0; k < pts.length - 1; k++) for (let j = 0; j < 3; j++) { const f = j / 3, x = pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, z = pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f; lantern(G, x + 1.9, z); }
+    V.station.beacon(true, col); V.station.brazierOn(true); },
+];
+function dress(list, skip = -1) { const { V, marks } = S; marks.clear(); S.groups = {}; S.moving = [];
+  const r = {}; for (const f of record.FIELDS) r[f] = field(f); const col = COLOURS[(r.crew || {}).colour] || COLOURS.teal;
+  V.setColour(has(0, list) ? col : CREAM);
+  plainValley(V, hourOf(list), list);
+  for (let i = 0; i < N; i++) { const G = new THREE.Group(); marks.add(G); S.groups[i] = G; if (has(i, list) && i !== skip) { try { MARKS[i](G, V, r, col); } catch (e) { console.warn('mark', i, e); } } }
+  return { r, col }; }
+
+// ---- showing the valley map, and coming back from a level -----------------------------------------------------------------------------------------
+function say(text, holdMs = 0) { clearTimeout(sayTimer); ui({ step: '', say: [text], tray: [], over: '' });
+  if (holdMs) sayTimer = setTimeout(() => { if (playing < 0 && !busy) ui({ step: '', say: [florence(played)], tray: [], over: '' }); }, holdMs); }
+function styleSigns() { const nx = firstOpen(), col = COLOURS[((field('crew') || {}).colour)] || COLOURS.teal;
+  LEVELS.forEach((L, i) => { const sg = S.signs[i], st2 = has(i) ? 'played' : i === nx ? 'next' : isOpen(i) ? 'open' : 'locked'; sg.set(st2, col);
+    const hs = home.hits[i]; hs.classList.toggle('is-next', st2 === 'next'); hs.setAttribute('aria-label', L.name); }); }
+function showHome(from = -1) {
+  played = readDone(); buildHome();
+  app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren();
+  const box = $('names'), hits = $('signs'); box.replaceChildren(); hits.replaceChildren();
+  home = { names: [], hits: [] };
+  LEVELS.forEach((L, i) => { const e = document.createElement('div'); e.className = 'rc-name'; e.textContent = L.name; e.dataset.told = 'picture'; box.append(e); home.names.push(e);
+    e.addEventListener('pointerenter', () => { e.animate([{ transform: 'translate(-50%, -100%)' }, { transform: 'translate(-50%, calc(-100% - 2px))' }, { transform: 'translate(-50%, -100%)' }], { duration: 260 }); try { SOUND.tick('toy'); } catch (er) { /* no sound */ } });
+    const h = document.createElement('button'); h.type = 'button'; h.className = 'rc-sign'; h.hidden = true; h.addEventListener('click', () => clickSign(i)); hits.append(h); home.hits.push(h); });
+  dress(played, from); setScene(S.s); cam.far = 1400; Object.assign(S.s, { eye: [...S.C.eye], at: [...S.C.at], fov: S.C.fov }); fit(); placeSigns();
+  styleSigns(); showReset(); say(florence(played));
+  try { SOUND.ambience('valley'); } catch (e) { /* no sound */ }
+  if (from >= 0 && from < N && has(from)) glideTo(from); else finishShow(); }
+// the camera glides for about three seconds to the level's place while its mark appears, and then glides back; nothing can be clicked meanwhile
+const lerpN = (a, b, k) => a + (b - a) * k, mixV = (a, b, k) => a.map((v, j) => lerpN(v, b[j], k));
+function glide(to, sec) { const s = S.s, from = { eye: [...s.eye], at: [...s.at], fov: s.fov };
+  return tw(sec, (k) => { const e = ease(k); s.eye = mixV(from.eye, to.eye, e); s.at = mixV(from.at, to.at, e); s.fov = lerpN(from.fov, to.fov, e); fit(); }); }
+const wait = (sec) => tw(sec, () => {});
+let glides = 0;
+// round 2 item 10: a glide whose mark is not at the level's signboard aims at the mark the direction names (DIRECTION.md section 5)
+const GLIDE_AT = { 5: () => [PLACES.millPond.x + 1.5, WATER + 1.2, PLACES.millPond.z - 1] };   // Crisis Command: the snowman on Mill Pond and the lit road lamps
+async function glideTo(i) { busy = true; document.body.classList.add('rc-gliding'); const me = ++glides, T0 = performance.now(), C = S.C;
+  const p = S.signs[i].g.position, dir = [C.eye[0] - C.at[0], C.eye[1] - C.at[1], C.eye[2] - C.at[2]], len = Math.hypot(...dir), k = 42 / len, at = GLIDE_AT[i] ? GLIDE_AT[i]() : [p.x, p.y + 2, p.z];
+  await wait(0.5); if (me !== glides) return;
+  await glide({ eye: [at[0] + dir[0] * k, at[1] + dir[1] * k, at[2] + dir[2] * k], at, fov: C.fov }, 1.1); if (me !== glides) return;
+  const r = {}; for (const f of record.FIELDS) r[f] = field(f); const col = COLOURS[(r.crew || {}).colour] || COLOURS.teal;
+  const G = S.groups[i]; try { MARKS[i](G, S.V, r, col); } catch (e) { console.warn('mark', i, e); }
+  G.scale.set(1, 0.001, 1); chime(); await tw(0.8, (q) => { G.scale.set(1, Math.max(0.001, ease(q)), 1); }); G.scale.set(1, 1, 1); if (me !== glides) return;
+  window.game.halfway = true; await holdForPicture(); window.game.halfway = false;
+  await wait(0.2); if (me !== glides) return;
+  await glide({ eye: [...C.eye], at: [...C.at], fov: C.fov }, 1.1); if (me !== glides) return;
+  window.game.lastGlide = (performance.now() - T0) / 1000; finishShow(); }
+const holdForPicture = () => new Promise((go) => { if (!window.game.hold) return go(); const w = () => { if (!window.game.hold) go(); else setTimeout(w, 100); }; w(); });
+function finishShow() { busy = false; document.body.classList.remove('rc-gliding'); if (!home) return; for (const g of Object.values(S.groups)) g.scale.set(1, 1, 1);
+  styleSigns(); say(florence(played)); guardUntil = performance.now() + 600; window.game.homeShown++; music(); disc.refresh(); }
+
+// ---- "Start a new game" (DIRECTION.md section 6 item 5) --------------------------------------------------------------------------------------------
+function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, 'sun', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
+function newGame() { $('ask').hidden = true; played = []; writeDone(null); record.reset(); disc.reset();
+  try { for (let k = localStorage.length - 1; k >= 0; k--) { const n = localStorage.key(k); if (n && n.startsWith('instruct:seen:rescuecrew.')) forget(n.slice('instruct:seen:'.length)); } localStorage.removeItem('rescuecrew.opening.ride'); } catch (e) { /* nothing more to forget */ }
+  open(0, '', true); }
+
+// ---- clicking a signboard ------------------------------------------------------------------------------------------------------------------------
+const counts = { decisions: 0, signs: 0 };
+function clickSign(i) { if (playing >= 0 || busy || performance.now() < guardUntil || !home) return; counts.signs++;
+  if (!isOpen(i) && !has(i)) { S.signs[i].shakeSnow(); say(whyLocked(i, played), 3500); return; }
+  counts.decisions++; try { SOUND.clink(); } catch (e) { /* no sound */ } busy = true;
+  setTimeout(() => { busy = false; open(i); }, 350); }
+
+// ---- playing a level ------------------------------------------------------------------------------------------------------------------------
+// The level's own page in a frame that fills the page. Its address carries ?next= with the words of its last button (the closing's is W2, which leads
+// to the world map), and speed and fx from this page's address. whole: the opening of a new game, with its title screen, world map and ride, and no
+// round map button until the tower room appears.
+function open(i, extra = '', whole = false) { playing = i; ended = -1; try { SOUND.ambience(null); } catch (e) { /* no sound */ } home = null; $('names').replaceChildren(); $('signs').replaceChildren();
+  const q = new URLSearchParams(); q.set('next', i === 6 ? W.toWorld : W.goOn); for (const k of ['speed', 'fx', 'plain', 'fps', 'disc']) if (QS.has(k)) q.set(k, QS.get(k));
+  frame = document.createElement('iframe'); frame.title = LEVELS[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
+  const qs = [q.toString(), extra].filter(Boolean).join('&'); frame.src = `${page(i)}${qs ? `?${qs}` : ''}`; $('hold').replaceChildren(frame);
+  $('play').classList.toggle('whole', whole || i === 0); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music();
+  clearInterval(watcher); watcher = setInterval(watch, 250); }
+// while the opening shows its title screen, the world map or the ride, the page has no controls; the round map button comes when the tower room appears
+function watch() { if (playing !== 0 || !frame) return; try { const ph = frame.contentWindow.rescue && frame.contentWindow.rescue.phase;
+  $('play').classList.toggle('whole', !ph || ['boot', 'title', 'map', 'dive', 'ride', 'night', 'settle'].includes(ph)); } catch (e) { /* not yet loaded */ } }
+function levelEnded(i) { if (i < 0) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((a, b) => a - b)); else writeDone(d); played = readDone(); }
+// back to the valley map: the frame is taken away, and the valley map shows what the level added
+function leave() { if (playing < 0) return; const was = playing; playing = -1; clearInterval(watcher); frame = null; showHome(ended === was ? was : -1); music(); }
+addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.rescueCrew) return;
+  const i = byPart(e.data.part); if (i !== playing) return; const what = e.data.rescueCrew;
+  if (what === 'end') levelEnded(i);
+  else if (what === 'next') { levelEnded(i);
+    if (i === 6 && !QS.has('stay')) { window.game.toWorld = true; location.href = WORLD; return; }
+    leave(); } });
+// an empty scene that costs nothing to draw, behind a level while it is played
+const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
+
+// ---- music ------------------------------------------------------------------------------------------------------------------------------------------
+let heard = false;
+const tune = () => (playing < 0 ? MUSIC.home : MUSIC.levels[playing]);
+function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
+const first = () => { if (heard) return; heard = true; setTimeout(music, 50); };
+addEventListener('pointerdown', first, true);
+function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); } catch (e) { /* the music starts on the next press on the valley map */ } }
+document.addEventListener('visibilitychange', () => hush(document.hidden));
+
+// ---- what the play script reads ---------------------------------------------------------------------------------------------------------------------
+const rectMid = (el) => { if (!el || el.hidden || !el.offsetParent) return null; const q = el.getBoundingClientRect(); if (!q.width) return null; return [Math.round(q.left + q.width / 2), Math.round(q.top + q.height / 2)]; };
+const signScreen = (i) => { if (!home || !S) return null; const r = canvas.getBoundingClientRect(), b = S.signs[i].board, v = new THREE.Vector3(); b.updateMatrixWorld(true); v.setFromMatrixPosition(b.matrixWorld); return project(v.x, v.y, v.z, r).map(Math.round); };
+window.game = { LEVELS, counts, homeShown: 0, hold: false, halfway: false, lastGlide: 0, toWorld: false,
+  record: () => { try { return localStorage.getItem(record.KEY); } catch (e) { return 'cannot be read'; } },
+  steps: () => { try { return localStorage.getItem(GAME_KEY); } catch (e) { return null; } },
+  get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy; },
+  // true for the short moment after the valley map settles in which a click on it is ignored on purpose (guardUntil)
+  get guarded() { return performance.now() < guardUntil; },
+  say: () => ($('say') ? $('say').innerText.replace(/\s+/g, ' ').trim() : ''),
+  signState: () => (home ? S.signs.map((sg) => sg.state) : []),
+  hour: () => (S ? S.V.hour : null),
+  names: () => (home ? home.names.map((e) => (e.hidden ? null : (() => { const q = e.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.top), Math.round(q.right), Math.round(q.bottom)]; })())) : []),
+  targets: () => { const t = {}; if (home && playing < 0) LEVELS.forEach((L, i) => { t[`sign${i}`] = rectMid(home.hits[i]) || signScreen(i); });
+    for (const b of document.querySelectorAll('#play .press-corner-btn')) { const m = rectMid(b); if (m) t.home = m; }
+    for (const b of document.querySelectorAll('.view .press-corner-btn')) { const m = rectMid(b); if (m) t[W.world] = m; }
+    for (const b of document.querySelectorAll('#corner .btn, #ask .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
+    return t; },
+  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
+
+// ---- the beginning -------------------------------------------------------------------------------------------------------------------------
+// the ready-made record when levels 0 to n-1 are done (the briefs' ready-made values, ../valley/record.js), for ?map= and ?step=
+function readyBefore(n) { try { const all = record.sampleRecord('sample'), keep = {}; for (let k = 0; k < Math.min(n, 6); k++) keep[record.FIELDS[k]] = all[record.FIELDS[k]];
+  if (n > 5) keep.daybook = all.daybook; localStorage.setItem(record.KEY, JSON.stringify(keep)); } catch (e) { /* the ready-made values are used */ } writeDone(Array.from({ length: n }, (_, k) => k)); }
+const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
+if (jump >= 0 && jump < N) { readyBefore(jump); played = readDone(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
+else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1); showHome(); }
+else if (QS.get('closing') === '1') { played = readDone(); showHome(); setTimeout(() => { if (playing < 0) open(6); }, 1200); }
+else { played = readDone(); if (!played.includes(0)) { setScene(empty); open(0, '', true); } else showHome(); }
+start();

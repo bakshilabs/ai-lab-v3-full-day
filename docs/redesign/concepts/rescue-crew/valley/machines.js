@@ -1,7 +1,7 @@
 // The machines and vehicles of Rescue Crew (DIRECTION.md section 3 and "The vehicles"): Tally the planner, Scout the search drone, Trundle the
 // sled robot with its sled, the five snow posts, and the coral-red snowplough, rescue truck and medic van, and the school bus.
 // Each gives back { root, hit, kind, tick(t, dt), poke(), setColour(hex) } and its own small movements. Lamps blink slowly in orange; there are no sirens.
-//   tally(parent)   squat dark green enamel cabinet on four wheels, a round dial for a face, a paper slot, three pale blue lamps, a stripe in the
+//   tally(parent)   squat dark green enamel cabinet on four wheels, a gauge for a face (an arc of marks and a swinging hand, never a clock), a paper slot, three pale blue lamps, a stripe in the
 //                   crew's colour. lamps(n) lights n of the three; print(seconds) slides a pale blue slip out; dialTo([x, y, z]) turns the dial
 //   scout(parent)   a white drone the size of a tea tray: four rotors, one round camera eye underneath, a stripe in the crew's colour. fly(on), lamp(on)
 //   trundle(parent) the sled robot on runners, with its sled; cells(n) shows n of its four cells lit
@@ -19,10 +19,16 @@ const LAMP_BLUE = '#8fd0ff', AMBERL = '#ff9a3a';
 const stripeMats = new Set();
 const stripe = (colour) => { const m = new THREE.MeshLambertMaterial({ color: colour }); stripeMats.add(m); return m; };
 
-// a round face for Tally's dial, drawn on a canvas: cream with figures round the edge and one hand
+// Tally's face, drawn on a canvas: a cream gauge (not a clock). Nine short marks along an arc across the top, from 60 degrees left of upright to
+// 60 degrees right, nothing in the lower half but a small brass boss at the lower middle, where the hand is pivoted (PROUD-PLAN.md item 1)
 function dialTex() { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#f4ecd8'; x.beginPath(); x.arc(64, 64, 62, 0, 7); x.fill(); x.strokeStyle = '#3a3a30'; x.lineWidth = 5; x.stroke();
-  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; x.lineWidth = i % 3 ? 3 : 6; x.beginPath(); x.moveTo(64 + Math.sin(a) * 46, 64 - Math.cos(a) * 46); x.lineTo(64 + Math.sin(a) * 56, 64 - Math.cos(a) * 56); x.stroke(); }
-  x.fillStyle = '#2a5a48'; x.beginPath(); x.arc(64, 64, 10, 0, 7); x.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+  const px = 64, py = 96;
+  // round 2 item 9: a coloured band under the nine marks, so that the face reads as a gauge and not as a clock
+  x.lineWidth = 7; x.lineCap = 'butt'; ['#9fd0e8', '#6fb4dc', '#3f8fc4'].forEach((c, i) => { x.strokeStyle = c; x.beginPath(); x.arc(px, py, 44, (-150 + i * 40) * Math.PI / 180, (-110 + i * 40) * Math.PI / 180); x.stroke(); }); x.strokeStyle = '#3a3a30';
+  x.lineCap = 'round';
+  for (let i = 0; i < 9; i++) { const a = (-60 + i * 15) * Math.PI / 180; x.lineWidth = i % 4 ? 3 : 5; const r0 = i % 4 ? 56 : 52; x.beginPath(); x.moveTo(px + Math.sin(a) * r0, py - Math.cos(a) * r0); x.lineTo(px + Math.sin(a) * 64, py - Math.cos(a) * 64); x.stroke(); }
+  x.fillStyle = '#c89a4a'; x.beginPath(); x.arc(px, py, 8, 0, 7); x.fill(); x.strokeStyle = '#8a6a2a'; x.lineWidth = 2; x.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 
 export function tally(parent, colour = '#1fa39a') { const root = new THREE.Group(); parent.add(root); const g = new THREE.Group(); root.add(g); const green = '#1f5a45', brass = '#c89a4a';
   box(g, 0, 0.82, 0, 1.0, 1.1, 0.78, green); box(g, 0, 1.42, 0, 1.06, 0.1, 0.84, '#174a38'); box(g, 0, 0.26, 0, 0.96, 0.1, 0.74, '#174a38');
@@ -32,7 +38,7 @@ export function tally(parent, colour = '#1fa39a') { const root = new THREE.Group
   // the dial: a round face with a brass rim, turned towards whatever Tally attends to
   const dial = new THREE.Group(); dial.position.set(0, 1.0, 0.395); g.add(dial); const rim = cyl(dial, 0, 0, 0.02, 0.3, 0.05, brass); rim.rotation.x = Math.PI / 2;
   const face = new THREE.Mesh(new THREE.CircleGeometry(0.26, 32), new THREE.MeshLambertMaterial({ map: dialTex() })); face.position.z = 0.05; dial.add(face);
-  const hand = box(dial, 0, 0.08, 0.06, 0.03, 0.18, 0.01, '#2a2a30'); hand.castShadow = false; const handPivot = new THREE.Group(); dial.add(handPivot); handPivot.position.z = 0.06; dial.remove(hand); handPivot.add(hand); hand.position.set(0, 0.08, 0);
+  const hand = box(dial, 0, 0.08, 0.06, 0.03, 0.2, 0.01, '#2a2a30'); hand.castShadow = false; const handPivot = new THREE.Group(); dial.add(handPivot); handPivot.position.set(0, -0.13, 0.06); dial.remove(hand); handPivot.add(hand); hand.position.set(0, 0.1, 0); // pivoted at the boss, not at the centre
   // three small lamps in a row above the paper slot, pale blue, never yellow
   const lampM = [0, 1, 2].map(() => new THREE.MeshBasicMaterial({ color: '#4a5a66' })); lampM.forEach((m, i) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.05, 16), m); l.rotation.x = Math.PI / 2; l.position.set(-0.16 + i * 0.16, 0.66, 0.405); g.add(l); });
   box(g, 0, 0.58, 0.4, 0.5, 0.05, 0.02, '#0f2a20'); // the paper slot
@@ -43,7 +49,7 @@ export function tally(parent, colour = '#1fa39a') { const root = new THREE.Group
     lamps(n) { lampM.forEach((m, i) => m.color.set(i < n ? new THREE.Color(LAMP_BLUE).multiplyScalar(1.6) : new THREE.Color('#4a5a66'))); return T; },
     print(sec = 1.2) { printT = sec; printDur = sec; return T; }, poke() { tickT = 0.4; }, dialTo(p) { want = p ? new THREE.Vector3(...p) : null; },
     setColour(hex) { st.material.color.set(hex); }, at(x, y, z) { root.position.set(x, y, z); return T; }, face(a) { root.rotation.y = a; return T; },
-    tick(t, dt) { handPivot.rotation.z = -t * 0.6; if (tickT > 0) { tickT -= dt; g.rotation.z = Math.sin(t * 50) * 0.01; } else g.rotation.z = 0;
+    tick(t, dt) { handPivot.rotation.z = Math.sin(t * 0.9) * 0.9; /* swings to and fro inside the arc, never round */ if (tickT > 0) { tickT -= dt; g.rotation.z = Math.sin(t * 50) * 0.01; } else g.rotation.z = 0;
       if (want) { v.copy(want); root.worldToLocal(v); dialYaw += (Math.max(-0.5, Math.min(0.5, Math.atan2(v.x, v.z))) - dialYaw) * Math.min(1, dt * 4); } else dialYaw *= 0.95; dial.rotation.y = dialYaw;
       if (printT > 0) { printT -= dt; const k = 1 - printT / printDur; slip.scale.y = 1; slip.position.y = 0.58 - k * 0.28; slip.scale.set(1, 1 + k * 26, 1); slip.position.z = 0.42; } else { slip.scale.set(1, 1, 1); slip.position.y = 0.58; } } };
   return T.lamps(0);

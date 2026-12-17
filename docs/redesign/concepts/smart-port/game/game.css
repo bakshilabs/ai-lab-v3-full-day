@@ -1,0 +1,65 @@
+/* The look of the Smart Port port map and of the frame a level plays in, on top of the kit's style sheet and the shared pressable and discovery
+   sheets. No text is smaller than 14 pixels. Yellow fill is kept for things the child can click: the berth boards of the levels that can be played and
+   the yellow buttons (owner, 7 Dec 2026). Where the direction is silent this follows the joined games of Power City and Impossible Inventions. */
+.top .chip { display: none; }
+.top { right: 16px; }
+.top .step { margin: 0 auto 0 0; }
+/* the band keeps one height whatever Florence says, so that the picture never changes size */
+.band { height: 176px; min-height: 176px; }
+.say { flex: 1 1 100%; max-width: 980px; }
+/* Florence's sentence on the map is plain dark words on the band, as in the levels: no outline, fill or shadow (PROUD-PLAN item 6) */
+.band .say { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 4px 4px 4px 0; font-size: 22px; }
+/* the note that the words are placeholders is shown nowhere (owner, 8 Dec 2026) */
+html body .trial, html body .top .trial, html body #label.trial { display: none !important; }
+
+/* the map's small buttons at its top right: "My discoveries", "Start a new game" and the music button, in a row, the same in every game */
+.corner { position: absolute; right: 14px; top: 14px; z-index: 4; display: flex; flex-direction: row; align-items: flex-start; gap: 8px; }
+.btn.quiet { min-height: 40px; padding: 6px 14px; font: 700 15px/1.1 var(--ui-body); background: var(--ui-paper); box-shadow: 0 3px 0 var(--ui-ink); border-width: 2px; }
+#corner .btn, #corner .btn.quiet { background: var(--ui-sun); }
+#corner .btn:hover { background: #ffdc78; }
+.ask { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; width: min(460px, calc(100% - 32px)); padding: 18px 20px 16px;
+  background: var(--ui-paper); border: 2px solid #d8cdb4; border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.ask[hidden] { display: none; }
+.ask p { margin: 0 0 14px; font: 700 19px/1.3 var(--ui-body); color: var(--ui-ink); }
+.ask .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* ---- a level's enamel berth board (DIRECTION.md section 7) ----------------------------------------------------------------------------------
+   The board stands on two posts at the level's own place (the posts are drawn in the port; the board's face is an HTML plate, so that its figures and
+   words are always sharp and it can be clicked). The level's number in big figures, then its name.
+   open: a yellow face; the first one not yet played is the one next press and has the turning outline (data-press="next").
+   played: a yellow face with a green tick, still; it opens the level again.
+   not open yet: plain blue-grey enamel, no yellow, no shadow and no hand; a click makes it rattle and Florence says what has to be done first. */
+.plate.spb { pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 14px 8px 10px;
+  font: 800 17px/1.1 var(--ui-display); color: var(--ui-ink); background: var(--ui-sun, #ffd257); border: 3px solid #26355e; border-radius: 10px;
+  box-shadow: 0 5px 0 #18213d; z-index: 3; white-space: nowrap; transform-origin: 50% 100%; }
+.plate.spb:hover { z-index: 6; background: #ffdc78; }
+.plate.spb .no { font: 900 30px/1 var(--ui-display); min-width: 24px; text-align: center; }
+.plate.spb .nm { display: inline; }
+/* a played board or one not open yet shows only its number (and its tick) until the pointer is on it, so that the boards do not cover the port */
+.plate.spb.played .nm, .plate.spb.locked .nm { display: none; }
+.plate.spb.played:hover .nm, .plate.spb.locked:hover .nm { display: inline; }
+.plate.spb.played { padding: 5px 10px 6px 8px; gap: 8px; }
+.plate.spb.played .no { font-size: 24px; }
+.plate.spb.locked { background: #8ea0b4; color: #1d2a40; border-color: #5d6f86; box-shadow: none; cursor: default; }
+.plate.spb.locked:hover { background: #98aabd; }
+.plate.spb.rattle { animation: sprattle 0.5s ease-in-out 1; }
+.plate.spb.away { opacity: 0; pointer-events: none; transition: opacity 400ms; }
+@keyframes sprattle { 0%, 100% { translate: 0 0; } 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+.plate.spb .tick { width: 24px; height: 24px; border-radius: 50%; background: var(--ui-good, #2f9e5b); position: relative; flex: none; }
+.plate.spb .tick::after { content: ''; position: absolute; left: 8px; top: 3px; width: 5px; height: 11px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+
+/* While a level is played it fills the whole page, at the page's own top left, so that a level's pixels are the page's pixels; the map behind it
+   is put to sleep. The round map button stands over the level's frame, at the top left. */
+.play { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #0f1830; pointer-events: auto; }
+.play[hidden] { display: none; }
+#hold { flex: 1; min-height: 0; display: flex; position: relative; }
+.play iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block; }
+.app.asleep .view { flex: none; width: 4px; height: 4px; }
+.app.asleep #corner, .app.asleep #ask { display: none; }
+#play > .press-corner { position: absolute; z-index: 25; }
+.play.whole > .press-corner { display: none; }                  /* the opening's title screen, world map and ride have no controls */
+.app.asleep > .press-corner, .app.asleep .view .press-corner { display: none; }
+/* the round button is 48 by 48 pixels in every game: the kit's .btn would make it 56 pixels tall */
+.press-corner-btn.btn { min-height: 0; padding: 0; }
+/* nothing can be clicked on the map while the camera glides */
+body.sp-gliding .plates, body.sp-gliding #corner, body.sp-gliding .view .press-corner { pointer-events: none; }

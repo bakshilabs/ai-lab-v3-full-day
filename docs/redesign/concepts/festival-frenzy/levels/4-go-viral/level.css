@@ -1,0 +1,98 @@
+/* Go Viral! (levels/4-go-viral/BRIEF.md): what lies over the picture. Yellow only on what can be pressed; words that only tell are white with a thin
+   dark edge and have no box; the desk is wood lit by its own cool white lamp, the why card and the plan cards are paper, the loop is chalk. */
+html, body { background: #1b2340; }
+.band { height: 190px; min-height: 190px; }
+.say { font-size: 19px; line-height: 1.3; }
+.say p { animation: fadeUp .35s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#label { display: none !important; }
+#ov { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+#ov > * { position: absolute; }
+#ov [hidden] { display: none !important; }
+.told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font: 800 17px/1.25 var(--ui-body); pointer-events: auto; white-space: nowrap; }
+.act-sp { flex: 1 1 auto; }
+
+/* ---- the board desk: wood under a cool white lamp, five slats that can be dragged ---- */
+.desk { width: 320px; padding: 8px 10px 0; pointer-events: none; }
+.desk .wood { position: absolute; inset: 0; border-radius: 12px; background: linear-gradient(#8a6440, #6e4c2c); box-shadow: inset 0 2px 0 rgba(255,255,255,.18), 0 10px 22px rgba(10,14,30,.45); }
+.desk .wood::before { content: ''; position: absolute; inset: 0; border-radius: 12px; background: radial-gradient(120% 70% at 50% 0%, rgba(225,238,255,.38), rgba(225,238,255,0) 70%); }
+.desk > .pause { position: relative; display: block; margin: 0 0 8px auto; min-height: 40px; padding: 4px 14px; font-size: 17px; pointer-events: auto; }
+.desk > .pause[hidden] + .slats { margin-top: 48px; }
+.slats { position: relative; height: 332px; margin-left: 0; }
+.slats .num { position: absolute; left: 0; width: 18px; height: 64px; display: grid; place-items: center; font: 900 22px/1 var(--ui-body); color: #f4ead6; text-shadow: 0 1px 0 rgba(0,0,0,.5); }
+.slat { position: absolute; left: 0; top: 0; width: 300px; height: 64px; margin-left: 0; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 30px; border: 3px solid #1d2433; border-radius: 10px; background: var(--ui-sun); box-shadow: 0 4px 0 #1d2433; color: #1d2433; text-align: left; cursor: grab; pointer-events: auto; touch-action: none; transition: transform .2s cubic-bezier(.3,1.3,.5,1); }
+.slat .pic { flex: none; width: 40px; height: 40px; border-radius: 8px; background: #fbf6ec; display: grid; place-items: center; }
+.slat .nm { display: flex; flex-direction: column; } .slat .nm b { font: 800 19px/1.1 var(--ui-body); } .slat .nm i { font: 700 15px/1.2 var(--ui-body); font-style: normal; opacity: .82; }
+.slat.lift { transition: none; z-index: 5; cursor: grabbing; box-shadow: 0 10px 0 #1d2433, 0 16px 24px rgba(0,0,0,.35); }
+.slat.chosen { outline: 4px solid #1d2433; outline-offset: 2px; }
+.slats .slat { left: 20px; width: 280px; }
+.chalk { position: relative; height: 62px; margin: 6px -10px 0; padding: 0; border-radius: 0 0 12px 12px; background: #2e4a3a; box-shadow: inset 0 3px 6px rgba(0,0,0,.35); }
+.chalk svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chalk span { position: absolute; font: 700 15px/1 'Comic Sans MS', 'Chalkboard SE', var(--ui-body); color: #f4f1e6; white-space: nowrap; }
+.chalk .c1 { left: 8px; bottom: 5px; } .chalk .c2 { left: 50%; top: 4px; transform: translateX(-50%); } .chalk .c3 { right: 8px; bottom: 5px; }
+
+/* ---- the megaphone lever: three yellow plates; the one that is set is pressed in ---- */
+.lever { display: flex; flex-direction: column; gap: 6px; width: 100px; padding: 6px 5px; border-radius: 12px; background: linear-gradient(#7a5636, #5e4024); box-shadow: 0 8px 18px rgba(10,14,30,.4); pointer-events: none; }
+.lever .mplate { width: 90px; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; border: 3px solid #1d2433; border-radius: 9px; background: var(--ui-sun); box-shadow: 0 4px 0 #1d2433; color: #1d2433; font: 800 16px/1 var(--ui-body); cursor: pointer; pointer-events: auto; }
+.lever .mplate svg { width: 40px; height: 23px; }
+.lever .mplate.on { transform: translateY(3px); box-shadow: 0 1px 0 #1d2433, inset 0 0 0 3px #1d2433; background: #ffe27a; }
+
+/* ---- Marlo's two switches: yellow paddles hanging on the rail, with a tick when on ---- */
+.switches { display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.paddle { position: relative; width: 196px; min-height: 64px; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 3px solid #1d2433; border-radius: 10px; background: var(--ui-sun); box-shadow: 0 4px 0 #1d2433; color: #1d2433; font: 800 16px/1.2 var(--ui-body); text-align: left; cursor: pointer; pointer-events: auto; }
+.paddle::before { content: ''; position: absolute; left: 50%; top: -14px; width: 3px; height: 12px; background: #5a6070; }
+.paddle .tk { flex: none; width: 26px; height: 26px; border-radius: 6px; background: #fbf6ec; border: 2px solid #1d2433; }
+.paddle.on .tk { background: #fbf6ec url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 12 L10 18 L20 6' stroke='%231d2433' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/20px no-repeat; }
+.paddle.on { transform: translateY(3px); box-shadow: 0 1px 0 #1d2433; }
+
+/* ---- the three counts and the counters beside the ropes: plain white words ---- */
+.counts { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; pointer-events: none; }
+.counts .ln { display: flex; align-items: center; gap: 8px; color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font: 800 18px/1.25 var(--ui-body); pointer-events: auto; white-space: nowrap; }
+.counts .mark { width: 26px; height: 26px; font-size: 16px; }
+.counts .mark:empty { display: none; }
+.counter { font-size: 15px; transform: translate(-50%, -100%); }
+.scale { font-size: 15px; }
+
+/* ---- the three round pictures of a result ---- */
+.rounds { display: flex; gap: 8px; pointer-events: none; }
+.rounds canvas { position: relative; inset: auto; display: block; flex: none; width: 170px; height: 170px; border-radius: 50%; border: 4px solid #fbf6ec; box-shadow: 0 8px 20px rgba(10,14,30,.45); background: #2a3050; animation: popIn .4s cubic-bezier(.3,1.4,.5,1) both; }
+.rounds canvas:nth-child(2) { animation-delay: .15s; } .rounds canvas:nth-child(3) { animation-delay: .3s; }
+@keyframes popIn { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---- the plans that have been held ---- */
+.heldlist { display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.heldlist .head { font-size: 16px; }
+.heldlist .row { display: flex; flex-direction: column; gap: 6px; }
+.held { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 9px; border: 3px solid var(--ui-sun); background: #fbf6ec; box-shadow: 0 0 0 2px #1d2433; cursor: pointer; pointer-events: auto; color: #1d2433; }
+.held.now { background: #e3eaf5; }
+.held svg.mini { width: 30px; height: 32px; flex: none; }
+.held .info { display: flex; flex-direction: column; align-items: flex-start; font: 800 15px/1.15 var(--ui-body); }
+.held .n { display: flex; gap: 8px; } .held .n i { font-style: normal; display: flex; align-items: center; gap: 2px; }
+.held .n i::after { font-size: 13px; } .held .n i.g::after { content: '✓'; } .held .n i.f::after { content: '–'; } .held .n i.p::after { content: '✕'; }
+
+/* ---- the buttons under the desk ---- */
+.holdbtn, .putback { pointer-events: auto; }
+.putback.btn { min-height: 48px; padding: 6px 14px; font-size: 17px; }
+
+/* ---- Florence's plan cards in the band ---- */
+.pcard { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; background: #fbf6ec; box-shadow: 0 4px 10px rgba(20,24,40,.18); }
+.pcard svg.mini { width: 34px; height: 36px; } .pcard .lv { display: flex; flex-direction: column; align-items: center; font: 800 14px/1 var(--ui-body); color: #1d2433; position: relative; }
+.pcard .lv svg { width: 34px; height: 20px; } .pcard .two { position: absolute; right: -10px; top: -8px; font: 900 14px/1 var(--ui-body); font-style: normal; background: #1d2433; color: #fff; border-radius: 50%; width: 18px; height: 18px; display: grid; place-items: center; }
+.pcard .btn { min-height: 46px; padding: 6px 12px; font-size: 17px; }
+
+/* ---- the why card: paper with the sentence; Marlo's bubble; the second show slip ---- */
+.why { width: 300px; padding: 12px 14px; background: #fbf6ec; color: #1d2433; border-radius: 14px; box-shadow: 0 12px 30px rgba(20,24,40,.35); pointer-events: auto; z-index: 12; }
+.why p { margin: 0; font: 600 17px/1.32 var(--ui-body); }
+.why::after { content: ''; position: absolute; right: -16px; top: 50%; margin-top: -10px; border: 10px solid transparent; border-left-color: #fbf6ec; }
+.bub { max-width: 300px; padding: 10px 14px; background: #fffdf6; border-radius: 16px; font: 700 18px/1.3 var(--ui-body); color: #1d2433; box-shadow: 0 6px 16px rgba(20,24,40,.22); pointer-events: none; }
+.bub::after { content: ''; position: absolute; top: 22px; left: -18px; border: 10px solid transparent; border-right-color: #fffdf6; }
+/* round 2 item 1: plain white words with the thin dark edge, as the counters are (no pill) */
+.slip2 { transform: translate(-50%, -100%); color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font: 800 15px/1.2 var(--ui-body); white-space: nowrap; pointer-events: none; }
+body.locked .desk, body.locked .lever, body.locked .switches { filter: saturate(.7) brightness(.92); }
+
+/* the words that respond when the pointer is on them get the class "over"; the level kit's own .over rule (the row of result cards) must not turn
+   them into a wide box that catches the clicks meant for the lever and the desk */
+#ov .over { right: auto; bottom: auto; gap: normal; grid-template-columns: none; z-index: auto; }
+#ov > .told.over { display: block; }
+#ov .counts .ln.over { position: static; display: flex; gap: 8px; }
+#ov .heldlist .told.over { position: static; display: block; }

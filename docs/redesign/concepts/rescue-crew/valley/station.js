@@ -118,7 +118,7 @@ export function buildStation(parent, o = {}) {
   bx(tg, -1.8, 1.8, R2 + 0.3, T.floor, -1.8, 1.8, null, tmat(CORAL, 'board', [1, 3])); for (const x of [-1.8, 1.8]) for (const z of [-1.8, 1.8]) bx(tg, x - 0.12, x + 0.12, R2 + 0.3, T.floor, z - 0.12, z + 0.12, '#f4f2ec');
   // a digital clock on each face of the tower, under the lantern room
   const clocks = []; for (let i = 0; i < 4; i++) { const c = digitalClock(2.2, 0.82); const a = i * Math.PI / 2; c.mesh.position.set(Math.sin(a) * 1.84, T.floor - 1.25, Math.cos(a) * 1.84); c.mesh.rotation.y = a; tg.add(c.mesh); clocks.push(c);
-    const fr = box(tg, Math.sin(a) * 1.82, T.floor - 1.25, Math.cos(a) * 1.82, 2.4, 1.0, 0.06, '#f4f2ec'); fr.rotation.y = a; }
+    const fr = box(tg, Math.sin(a) * 1.79, T.floor - 1.25, Math.cos(a) * 1.79, 2.4, 1.0, 0.06, '#f4f2ec'); fr.rotation.y = a; }
   // the lantern room: an octagon of radius r with seven tall windows and one solid face (west) for the stair and the coat hooks
   const r = T.r, apo = r * Math.cos(Math.PI / 8), side = 2 * r * Math.sin(Math.PI / 8), y0 = T.floor, y1 = T.floor + T.height;
   const flo = cyl(tg, 0, y0 - 0.15, 0, r + 0.35, r + 0.35, 0.3, 8, null, tmat('#b08458', 'floor', [4, 4])); flo.rotation.y = Math.PI / 8; const under = cyl(tg, 0, y0 - 0.5, 0, r + 0.3, 1.9, 0.5, 8, null, coral); under.rotation.y = Math.PI / 8;
@@ -134,8 +134,10 @@ export function buildStation(parent, o = {}) {
   const beaconG = new THREE.Group(); beaconG.position.set(0, y1 + 1.06, 0); tg.add(beaconG); cyl(beaconG, 0, 0.1, 0, 0.75, 0.85, 0.2, 16, '#3a3e48'); const bglass = cyl(beaconG, 0, 0.62, 0, 0.6, 0.6, 0.85, 16, null, new THREE.MeshLambertMaterial({ color: '#e8f0f8', transparent: true, opacity: 0.3, depthWrite: false })); bglass.castShadow = false;
   cyl(beaconG, 0, 1.12, 0, 0.1, 0.72, 0.36, 16, '#3a3e48'); cyl(beaconG, 0, 1.36, 0, 0.06, 0.06, 0.3, 8, '#c89a4a');
   const beaconM = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffcf8a').multiplyScalar(2.8) }); const lampCore = cyl(beaconG, 0, 0.6, 0, 0.26, 0.26, 0.5, 12, null, beaconM); lampCore.castShadow = false;
-  const beamM = new THREE.MeshBasicMaterial({ color: '#ffe8c0', transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-  const beam = new THREE.Mesh(new THREE.ConeGeometry(2.2, 22, 18, 1, true), beamM); beam.rotation.z = Math.PI / 2; beam.position.set(11, 0.6, 0); const beamPivot = new THREE.Group(); beamPivot.position.y = 0; beamPivot.add(beam); beaconG.add(beamPivot);
+  const beamM = new THREE.MeshBasicMaterial({ color: '#ffe8c0', transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexColors: true });
+  // the beam is white at the lamp end (the cone's point, +y) and black at the far end, so with additive blending it fades to nothing (round 2 item 1)
+  const beamGeo = new THREE.ConeGeometry(2.2, 22, 18, 1, true); { const pos = beamGeo.attributes.position, col = new Float32Array(pos.count * 3); for (let i = 0; i < pos.count; i++) { const t = (pos.getY(i) + 11) / 22; col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = t; } beamGeo.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
+  const beam = new THREE.Mesh(beamGeo, beamM); beam.rotation.z = Math.PI / 2; beam.position.set(11, 0.6, 0); const beamPivot = new THREE.Group(); beamPivot.position.y = 0; beamPivot.add(beam); beaconG.add(beamPivot);
   // inside the lantern room: the brass telescope on its stand, a small iron stove, a row of coat hooks with coats on the west face, a rug
   const telescope = new THREE.Group(); telescope.position.set(0.6, y0, -0.4); tg.add(telescope); const brass = mat('#c8963c'), brassD = mat('#8a6428');
   for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3, l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.25, 0.06), brassD); l.position.set(Math.sin(a) * 0.32, 0.58, Math.cos(a) * 0.32); l.rotation.set(Math.cos(a) * 0.28, 0, -Math.sin(a) * 0.28); l.castShadow = true; telescope.add(l); }

@@ -1,0 +1,134 @@
+/* The closing's own look, on top of the level kit, the pressable kit, the discovery glass and the shared debrief. Yellow fill only on things that can be
+   pressed (the ring over the clipboard, the buttons and the answers); words that only tell are white with a thin dark edge and have no box, or are
+   printed on paper (the clipboard, Tick's curl, the job cards). Everything over the picture keeps its place in the design frame of scene.js. */
+#label, .top, .first, .fps { display: none !important; }
+.cl-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; --ink: #1f2a44; --sun: var(--ui-sun, #ffd257); font-family: var(--ui-body, system-ui, sans-serif); }
+.cl-layer > * { pointer-events: auto; }
+.cl-layer [hidden] { display: none !important; }
+.cl-gap { flex: 1 1 auto; }
+.cl-tell { color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .8), 0 0 1px rgba(20, 28, 48, .95); pointer-events: none !important; }
+
+/* ---- the capsule's round picture above the radio, and the bubbles ---- */
+.cl-capsule { position: absolute; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 6px #c9ced6, 0 0 0 9px var(--ink), 0 12px 24px rgba(10, 14, 30, .45); animation: cl-open .45s cubic-bezier(.2, 1.4, .4, 1) both; pointer-events: none !important; }
+.cl-capsule canvas { display: block; width: 100%; height: 100%; }
+@keyframes cl-open { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.cl-bubble { position: absolute; width: 320px; box-sizing: border-box; padding: 9px 14px; border-radius: 16px; background: #fff; color: var(--ink); font: 700 17px/1.28 var(--ui-body, system-ui, sans-serif);
+  transform-origin: 0 0; box-shadow: 0 0 0 2px var(--ink), 0 6px 12px rgba(0, 0, 0, .3); pointer-events: none !important; z-index: 8; }
+.cl-bubble .who { display: block; font-size: 14px; font-weight: 800; opacity: .65; }
+.cl-bubble.wen { width: 200px; }
+/* (proud test, round 2, item 4b) Zara's radio bubbles have a tail on their right side, pointing at the capsule's round picture */
+.cl-bubble.zara::after { content: ''; position: absolute; right: -9px; bottom: 18px; width: 18px; height: 18px; background: #fff; transform: rotate(45deg); box-shadow: 2px -2px 0 0 var(--ink); }
+
+/* ---- Tick's curl of paper: printed words on paper, a toy ---- */
+.cl-curl { position: absolute; width: 150px; height: 230px; transform-origin: 0 0; z-index: 3; cursor: pointer; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .25)); }
+.cl-curl svg { display: block; }
+.cl-curl.wiggle svg { animation: cl-wiggle .5s ease; transform-origin: 10px 6px; }
+@keyframes cl-wiggle { 0% { transform: rotate(0); } 30% { transform: rotate(4deg); } 60% { transform: rotate(-3deg); } 100% { transform: rotate(0); } }
+
+/* ---- the ring over Imani's clipboard: the one next press of step 2 ---- */
+.cl-cring { position: absolute; padding: 0; border: 0; background: transparent; border-radius: 18px; cursor: pointer; z-index: 5; }
+.cl-cring::after { content: ''; position: absolute; inset: 0; border-radius: 18px; border: 6px solid var(--sun); box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink); animation: cl-breathe 1.6s ease-in-out infinite; }
+.cl-cring:hover::after { border-width: 8px; }
+@keyframes cl-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+/* ---- the Mission Debrief: Imani's clipboard over the terrace, which is not dimmed ---- */
+.cl-board.dq-board { top: 22px; left: 50%; right: auto; width: 1180px; max-width: calc(100% - 40px); transform: translateX(-50%); }
+.cl-clip { position: relative; width: 100%; padding: 24px 14px 14px; border-radius: 14px; background: linear-gradient(160deg, #a8743e, #8a5a2c 60%, #7a4e24);
+  box-shadow: 0 6px 0 #5a3a1c, 0 18px 34px rgba(10, 14, 30, .45); box-sizing: border-box; }
+.cl-clip::before { content: ''; position: absolute; inset: 6px; border-radius: 10px; background: repeating-linear-gradient(95deg, rgba(255, 255, 255, .04) 0 3px, rgba(0, 0, 0, .04) 3px 7px); pointer-events: none; }
+.cl-clamp { position: absolute; left: 50%; top: -14px; width: 190px; height: 38px; transform: translateX(-50%); z-index: 2; border-radius: 10px 10px 16px 16px; cursor: pointer;
+  background: linear-gradient(#f4f6fa, #b8bec8 55%, #8e95a2); box-shadow: 0 3px 0 #646b78, 0 6px 10px rgba(0, 0, 0, .3); }
+.cl-clamp::after { content: ''; position: absolute; left: 50%; top: 8px; width: 44px; height: 14px; transform: translateX(-50%); border-radius: 8px; background: #8e95a2; box-shadow: inset 0 2px 3px rgba(0, 0, 0, .35); }
+.cl-clamp:active { transform: translateX(-50%) translateY(2px); }
+.cl-stamp { position: absolute; right: 26px; top: 30px; z-index: 2; width: 60px; height: 60px; transform: rotate(-12deg); opacity: .9; cursor: pointer; }
+.cl-stamp.wiggle { animation: cl-stamp .45s ease; }
+@keyframes cl-stamp { 0% { transform: rotate(-12deg) scale(1); } 40% { transform: rotate(-4deg) scale(1.15); } 100% { transform: rotate(-12deg) scale(1); } }
+.cl-clip .dq-sheet { position: relative; box-shadow: 0 2px 0 #d8ccb6, 4px 6px 0 -1px #efe6d4, 4px 6px 0 0 #cfc2a8; padding: 10px 14px 14px; gap: 4px; }
+.cl-clip .dq-title { font-size: 24px; }
+.cl-clip .dq-head { margin-bottom: 8px; font-size: 19px; }
+.cl-clip.cl-flip .dq-sheet:not([hidden]) { animation: cl-flip .45s ease-out; }
+@keyframes cl-flip { from { transform: perspective(900px) rotateX(-14deg) translateY(-14px); opacity: .3; } to { transform: none; opacity: 1; } }
+.cl-board .dq-cols.dq-n3 { grid-template-columns: minmax(0, 1fr) minmax(440px, 1.25fr) minmax(0, 1fr); }
+.cl-board .dq-cards { display: flex; flex-direction: column; gap: 8px; }
+.cl-board .dq-pair .dq-cards { flex-direction: row; align-items: stretch; }
+.cl-board .dq-card { min-width: 0; padding: 8px 8px 7px; gap: 4px; }
+.cl-board .dq-pair .dq-card { flex: 1 1 0; min-width: 0; }
+.cl-clip .dq-sheet[hidden] { display: none !important; }
+.cl-board .dq-text { font-size: 16px; line-height: 1.26; }
+.cl-pic { display: block; height: 56px; border-radius: 6px; overflow: hidden; background: #dfe7ef; }
+.cl-pic svg { display: block; width: 100%; height: 100%; }
+.cl-pic svg { object-fit: cover; }
+.dq-bigcard .cl-pic { height: auto; aspect-ratio: 3 / 2; }
+.cl-board .dq-note { margin-top: 8px; }
+.cl-turn { position: absolute; right: 18px; bottom: -18px; z-index: 3; min-height: 40px; padding: 4px 16px; font-size: 16px; }
+
+/* the notes page: plain dark sentences, each with its badge; no box round a sentence */
+.cl-page2 { gap: 6px; }
+.cl-notes { display: flex; flex-direction: column; gap: 5px; padding-right: 60px; }
+.cl-note { display: flex; align-items: center; gap: 10px; }
+.cl-note p { margin: 0; font: 700 16px/1.25 var(--ui-body, system-ui, sans-serif); color: var(--ink); }
+.cl-note .cl-nb { flex: none; width: 30px; height: 30px; }
+.cl-note.is-empty .cl-nb { opacity: .4; } .cl-note.is-empty p { color: var(--ui-ink-soft, #5a6272); }
+.cl-sign-name { position: absolute; right: 24px; bottom: 8px; width: 170px; height: 46px; }
+.cl-sign-name path { stroke-dasharray: 600; stroke-dashoffset: 600; }
+.cl-sign-name.draw path { animation: cl-sign 1.6s .4s ease-out forwards; }
+@keyframes cl-sign { to { stroke-dashoffset: 0; } }
+
+/* ---- Florence's questions: the shared one-sheet layout, dressed only ---- */
+.dq-q.cl-q { max-width: 1040px; }
+.cl-q1 { position: relative; display: block; }
+.cl-q1 .cl-eng { position: absolute; right: 0; top: -6px; opacity: 0; transition: opacity .4s; }
+.cl-q1 .cl-eng.on { opacity: 1; }
+.cl-q1 .cl-jet { opacity: 0; } .cl-q1 .cl-eng.on .cl-jet { opacity: 1; animation: cl-jet .3s linear infinite; }
+@keyframes cl-jet { 50% { transform: translateX(2px); } }
+.cl-sign { opacity: 0; transition: opacity .35s, transform .35s; transform-box: fill-box; transform-origin: center; transform: scale(.4); }
+.cl-sign.on { opacity: 1; transform: none; }
+.cl-book { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; background: repeating-linear-gradient(#fdfbf4 0 25px, #d9e4ef 25px 26px); border-radius: 4px; box-shadow: inset 4px 0 0 #e8a0a0; }
+.cl-row { display: flex; align-items: center; gap: 10px; }
+.cl-part svg { display: block; width: 100px; height: 70px; border-radius: 4px; }
+.cl-rcol { display: flex; flex-direction: column; gap: 2px; width: 290px; }
+.cl-bar { display: block; }
+.cl-cap, .cl-verdict { margin: 0; font: 700 15px/1.25 var(--ui-body, system-ui, sans-serif); color: var(--ink); }
+.cl-verdict { color: #145e5c; font-style: italic; }
+.cl-row.pulse .cl-limit { animation: cl-pulse .6s ease 2; transform-box: fill-box; transform-origin: center; }
+@keyframes cl-pulse { 50% { transform: scaleY(1.25); } }
+.cl-ap svg { display: block; width: 120px; height: 84px; border-radius: 4px; }
+.cl-q3 { display: flex; align-items: flex-start; gap: 12px; padding: 8px; background: #16203a; border-radius: 8px; }
+.cl-panel { display: block; }
+.cl-sock.flap { animation: cl-flap .3s linear infinite; }
+@keyframes cl-flap { 0% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } 100% { transform: rotate(-5deg); } }
+.cl-beyond { transition: opacity .6s; }
+.cl-tick { width: 200px; padding: 8px 10px; background: #fbf8f0; border-radius: 4px; display: flex; flex-direction: column; gap: 3px; }
+.cl-tick .ln { display: flex; align-items: center; gap: 6px; min-height: 16px; }
+.cl-tick .ln i { flex: 1; height: 5px; border-radius: 3px; background: #b8bcc4; }
+.cl-tick .ln b { flex: 1; font: 800 14px/1.1 var(--ui-body, system-ui, sans-serif); color: var(--ink); }
+.cl-tick .ln svg { flex: none; }
+.cl-tick .cl-ground { transition: transform .5s, box-shadow .5s; border-radius: 3px; }
+.cl-tick .cl-ground.lift { transform: translate(-6px, -4px) scale(1.06); background: #fff; box-shadow: 0 6px 10px rgba(0, 0, 0, .3); }
+
+/* ---- the three job cards: pale paper, dark words, no yellow and no dark outline; they stay up ---- */
+.cl-job { position: absolute; width: 250px; box-sizing: border-box; padding: 10px 14px; border-radius: 6px; background: #fbf8f0; color: var(--ink); font: 600 16px/1.3 var(--ui-body, system-ui, sans-serif);
+  box-shadow: 0 8px 16px rgba(10, 14, 30, .28); transform-origin: 0 0; cursor: pointer; }
+.cl-job b { display: block; font-size: 18px; font-weight: 800; margin-bottom: 2px; }
+.cl-job.rise { animation: cl-rise .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes cl-rise { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
+.cl-job.wiggle { animation: cl-jobw .45s ease; }
+@keyframes cl-jobw { 30% { rotate: 2deg; } 60% { rotate: -2deg; } }
+
+/* ---- step 8: the fade, the chapter's words over the world, and the dark sky with the red disc ---- */
+.cl-fade { position: absolute; inset: 0; z-index: 20; background: #eaf3fb; opacity: 0; transition: opacity .6s ease; pointer-events: none !important; }
+.cl-fade.on { opacity: 1; }
+.cl-chapter { position: absolute; left: 50%; top: 26px; z-index: 12; transform-origin: 50% 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; animation: cl-in .8s ease both; }
+.cl-chapter b { font: 900 38px/1.1 var(--ui-display, system-ui, sans-serif); white-space: nowrap; }
+.cl-chapter span { font: 800 24px/1.1 var(--ui-body, system-ui, sans-serif); }
+@keyframes cl-in { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+.cl-space { position: absolute; inset: 0; z-index: 11; opacity: 0; transition: opacity 2.2s ease; pointer-events: none !important;
+  background: linear-gradient(#03061a 0%, #0b1440 45%, #1d3474 80%, #3f6fb8 100%); }
+.cl-space.on { opacity: 1; }
+.cl-space .stars i { position: absolute; border-radius: 50%; background: #fff; opacity: .85; animation: cl-twinkle 2.6s ease-in-out infinite; }
+@keyframes cl-twinkle { 50% { opacity: .35; } }
+.cl-space .mars { position: absolute; left: 50%; top: 40%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; opacity: 0; transform: scale(.4);
+  background: radial-gradient(circle at 36% 32%, #ffb08a, #e2572c 45%, #8a2a14 85%); box-shadow: 0 0 18px 4px rgba(255, 110, 60, .55); transition: opacity 1.4s ease, transform 2.2s ease; }
+.cl-space.mars-on .mars { opacity: 1; transform: none; }
+.cl-ch3 { position: absolute; left: 0; right: 0; top: calc(40% + 40px); margin: 0; text-align: center; font: 800 26px/1.2 var(--ui-body, system-ui, sans-serif); animation: cl-in 1s ease both; }
+body[data-cl-step="up"] .disc-glass, body[data-cl-step="end"] .disc-glass { visibility: hidden; }

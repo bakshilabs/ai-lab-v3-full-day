@@ -1,4 +1,4 @@
-// The AI Lab start page (start.html): the six parts, with what has been done so far. The welcome film was removed for now (owner, 8 Dec 2026).
+// The AI Lab start page (start.html): the twelve parts (chapter 1, then chapter 2), with what has been done so far. The welcome film was removed for now (owner, 8 Dec 2026).
 // It reads the saved town on this device for the ticks. It sends nothing.
 // Motion: a live 3D island behind the page (js/home/island.js, loaded after the first paint), Florence as a sprite
 // that waves and points, a strip of the game's build films, and one screen per part that the island glides to.
@@ -14,7 +14,7 @@ let save = null, levels = 0;
 try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { /* storage off: everything shows as not started */ }
 // the new Eco Town game keeps the levels done in its own key (docs/redesign/concepts/game/game.js)
 try { const d = JSON.parse(localStorage.getItem('eco-town-game-1') || '[]'); levels = Array.isArray(d) ? new Set(d.filter((i) => Number.isInteger(i) && i >= 0 && i < 6)).size : 0; } catch { /* nothing remembered */ }
-// parts 2 to 6 are new games too, each keeping its own record on this device (series.js GAME_DONE): a finished game shows the same Done mark
+// parts 2 to 12 are new games too, each keeping its own record on this device (series.js GAME_DONE): a finished game shows the same Done mark
 let finished = []; try { finished = gamesDone((k) => localStorage.getItem(k)); } catch { /* storage off: nothing finished */ }
 // a game part-way through shows "Carry on" (series.js GAME_STARTED; docs/redesign/START-PAGE-STARTED-STATE.md)
 let started = []; try { started = gamesStarted((k) => localStorage.getItem(k)); } catch { /* storage off: nothing started */ }
@@ -54,8 +54,11 @@ function showStill(name) {
   for (const [n, img] of stills) img.classList.toggle('on', n === name);
 }
 const shiftFor = (s) => (tall() ? { x: 0, y: s === 'hero' ? 0.07 : -0.19, z: s === 'hero' ? 1.3 : 1.1 } : { x: s === 'hero' ? 0.22 : 0.24, y: 0, z: 1 });
+// the island has a camera shot and a still picture for the welcome and parts 1 to 6 only (js/home/island.js SHOTS, tools/stills.mjs);
+// the cards of parts 7 to 12 keep the last of them, Power City's, so no missing picture is asked for
+const ISLAND_SHOTS = ['hero', 'town', 'drone', 'robots', 'roads', 'film', 'power'];
 function setShot(s) {
-  if (!s) return; shot = s;
+  if (!s) return; if (!ISLAND_SHOTS.includes(s)) s = 'power'; shot = s;
   scene.classList.toggle('at-hero', s === 'hero');
   if (island) { island.setShot(s); const f = shiftFor(s); island.setShift(f.x, f.y, f.z); } else showStill(s);
 }

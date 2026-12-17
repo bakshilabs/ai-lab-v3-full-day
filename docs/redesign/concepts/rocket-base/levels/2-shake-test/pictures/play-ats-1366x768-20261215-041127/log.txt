@@ -1,0 +1,15 @@
+picture 01-at-told-1.jpg step told-1 next next
+picture 02-at-told-2.jpg step told-2 next last
+picture 03-at-ordinary.jpg step ordinary next shake
+picture 04-at-passed.jpg step passed next hold
+picture 05-at-dials.jpg step dials next handle-strength
+picture 06-at-explore.jpg step explore next ring-antennaDish
+picture 07-at-closeup.jpg step explore next ring-antennaDish
+picture 08-at-measure.jpg step measure next ring-antennaDish
+picture 09-at-brace-1.jpg step brace-1 next ring-antennaDish
+picture 10-at-brace-2.jpg step brace-2 next ring-antennaDish
+picture 11-at-braces.jpg step explore next ring-antennaDish
+picture 12-at-too-heavy.jpg step too-heavy next ring-antennaDish
+picture 13-at-result.jpg step result next change
+picture 14-at-end.jpg step end next end
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/2-shake-test/pictures/play-ats-1366x768-20261215-041127/sheet.jpg pictures 14 errors 0

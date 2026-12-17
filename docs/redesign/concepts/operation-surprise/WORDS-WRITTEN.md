@@ -475,3 +475,306 @@ Each `why` begins "You" and is in the past tense. Each `clue` says where to look
 - Items written: all 84 (W1 to W50 with W32 and W45 as three answers each, and the thirty discovery sentences).
 - Assumed, and marked above: W30 (first form says “hello and the name”; the brief’s pattern is kept as a note); W26 (the three forms differ only in the name of the way, as the brief gives no more); W29 (the single-device form is written as a pattern); W36 (the second half is the same sentence for both pairs); W42 (the Trolley form has no ending); W43 (labels are the card’s own).
 - Discovery clues (D1c to D15c) point to places and actions as named in `WORDS-NEEDED.md`; the writer has not seen the exact controls in the levels and used the plain names that the briefs and the direction give, so a builder should check each against its level.
+
+## Proud test, round 1
+
+Written on 16 December 2026 by the Sonnet 5.5 writer, for Part 4 of `game/PROUD-PLAN.md`. The numbers P1 to P8 are the numbers of the plan's Part 4. Every text in a block quote is final. A place in curly brackets is filled in by the game, and the line under it says what goes there. Where words depend on a question to the owner, they are written for the plan's recommended answer, and the note says so.
+
+### P1. The five lines of Juno's list (plan item 4e; Part 3 items 3, 4, 2h)
+
+Where: Juno's list on the house map and at the end of every level. The list has five lines, in this order, each beside its small picture. Each line has a short label, a form for when it is done well, and a form for when its result was a poor one. A line not yet done shows only its label.
+
+The labels (always shown):
+
+> The cake
+
+> The guests
+
+> The decorations
+
+> A polite welcome
+
+> The last half hour
+
+When the line is done well (shown under the label when the kept result earned a tick):
+
+> The cake is in the cabinet, and its flowers are safe.
+
+> Every guest has the right band.
+
+> The balloons and plates are ready, and every job still works.
+
+> Nook says hello, and each helper keeps its own job.
+
+> The party began, and the surprise worked.
+
+When its result was a poor one (the line is done, but the kept result earned a dash; it always says what to look at, and that the child can change it):
+
+> The cake is in, but it lost some sugar flowers. Try another way.
+
+> The guests are in, but some bands still need a closer look.
+
+> The decorations are ready, but some jobs stopped. Look at the five jobs again.
+
+> Nook said hello, but one helper is switched off. Look at your tags.
+
+> The party began, but something was missing. Look at the timetable.
+
+Notes:
+- The “17:30” picture on the fifth line goes, because the label “The last half hour” now says what the line is about. The picture of the digital clock may stay beside the label.
+- The poor forms have no “wrong” and no mark of failure, and they point to something the child can do. The sentence for “The decorations” says “some jobs stopped” because the kept result of Nook’s Clue Chain says which jobs did not get done.
+
+### P2. Florence at the arrival (plan item 5c; level 0, `006-0-arrive.jpg`)
+
+Where: Florence’s box in the opening, when the van reaches the house and Dad says “Thanks, Nook.” It takes the place of the sentence about the cake box (`ride2`), which stays on screen too long. The brief gives no arrival sentence, so this one is new.
+
+> Here we are at my house. The cake is safe in its box, so now we can get ready.
+
+### P3. Florence when the bell rings in Nook’s Clue Chain (plan item 7b; `040-3-guess.jpg`)
+
+Where: Florence’s box in Nook’s Clue Chain, when the bell rings and the pan holds few clues. One sentence says which joined clue rang it. The sentence for the visitors and the plates:
+
+> The bell rang, because Nook joined two clues: six visitors came, and twenty paper plates are on the list.
+
+The sentence for the song and the calendar:
+
+> The bell rang, because Nook joined two clues: somebody sang Happy Birthday, and Dad is out until six.
+
+When the bell rings and both pairs have joined:
+
+> The bell rang, because Nook joined two pairs of clues: the visitors with the plates, and the song with the calendar.
+
+Note: the bell in this level rings at three clues or more, and a joined pair counts as three. This is why one joined pair is enough to ring it.
+
+### P4. Surprise Countdown (plan items 2c and 2h; levels 5, `056` to `061`)
+
+**Florence as each job is done in the Sun Room.** Where: Florence’s box, one sentence for each job, shown as the job is done. These replace the single sentence that stays for the whole half hour.
+
+The music starts:
+
+> The record player is turning, and the Sun Room is filling with music.
+
+The balloons arrive:
+
+> The balloons have come, and the Sun Room looks like a party.
+
+The last guest walks in:
+
+> The last guest is in the Sun Room, and now everybody is here.
+
+The lanterns come on:
+
+> The lanterns are glowing. The Sun Room is the brightest room in the house.
+
+Everyone hides:
+
+> Everybody is crouching behind the table, and the lanterns are dim. Now we wait for Dad.
+
+**Florence when the party begins.** Where: Florence’s box, at the first picture of the result, instead of “The party has begun.” The first form is for when every job was done and the list is full.
+
+> The party has begun, and every job was done in time.
+
+When one job was missing, the game uses the form for that job:
+
+> The party has begun, but the music was missing.
+
+> The party has begun, but the balloons did not come.
+
+> The party has begun, but the last guest was not in the Sun Room.
+
+> The party has begun, but not everybody was hiding.
+
+When more than one job was missing:
+
+> The party has begun, but {number} of the four jobs were missing. You can change the half hour and run it again.
+
+- {number} is a figure, 2 or more.
+
+Notes:
+- The timetable, Juno’s small list and these sentences come from the one result, as plan item 2h asks. Each “but” form is written to match a dash on the list and the timetable, and the full form to match a tick. If the owner’s brief decides that the Sun Room band for the last guest earns a tick, only the full form is used on the sample path.
+- The word “missing” is the same word as in the three endings of W25, so the two read as one voice.
+
+### P5. The reply to question 2 about a machine (plan Part 4 item 5)
+
+Where: the reply shown after the child’s answer to question 2, where a machine went into rooms it did not need. At present it reads “Trolley went into rooms they did not need”. A machine is called “it”. The same rule holds wherever the writer’s forms of W28 and W42 name a machine (Trolley, Dot, Pop, the cousins’ drone, any other machine).
+
+> Trolley went into rooms it did not need.
+
+The other forms for a machine, in the same pattern:
+
+> {name} was sent away early.
+
+> {name}’s band still works next week.
+
+The form of W28 for a machine that went into rooms it did not need:
+
+> {name} went into rooms it did not need.
+
+The form of W42 for a machine (the first of the three in W42):
+
+> Yes. The band opens only what the visit needs, and it runs out when the visit is over. In the first test, {name} went into rooms it did not need. {ending}
+
+- {name} is the name of the machine (Trolley, Dot or Pop). The game uses the “it” forms when the visitor is a machine and the “they” forms when the visitor is a person.
+
+### P6. Counts with nought and one in Guest Pass Dash (plan Part 4 item 6; `031-2-result-2.jpg`)
+
+Where: Florence’s count sentences at the result. The old sentence, “0 visitors went into rooms they did not need. 0 bands still work next week. Nook collected 0 clues.”, is replaced in these cases.
+
+When every count is nought (the best result):
+
+> Every visitor got what they came for. Nobody went into a room they did not need, no band still works next week, and Nook collected no clues.
+
+When some counts are nought and some are not, each part uses its own form. A nought count:
+
+> Nobody went into rooms they did not need.
+
+> No band still works next week.
+
+> Nook collected no clues.
+
+A count of one:
+
+> One visitor went into rooms they did not need.
+
+> One band still works next week.
+
+> Nook collected one clue.
+
+A count of two or more keeps the figure:
+
+> {number} visitors went into rooms they did not need.
+
+> {number} bands still work next week.
+
+> Nook collected {number} clues.
+
+The count of those who got what they came for:
+
+> All {number} visitors got what they came for.
+
+- {number} is a figure, 2 or more. “One” is written as a word at the start of a sentence and in a count of one.
+- When the visitor is a machine, “they” becomes “it”, as in P5.
+
+### P7. The words still owed from `NEW-WORDS.md` (plan Part 4 item 7)
+
+**Secret Spill: Florence’s sentences.** These replace “Another one. You know what to do.”, which now stands in three different places.
+
+Where: after the spill about Teddy (step 6 of the brief), when Nook has said about the toothbrush:
+
+> That was another thing Nook said out loud. Follow the thread, and find which device really knew it.
+
+Where: during the chase for Teddy, when the child follows the thread up the stairs:
+
+> The thread goes up the stairs. Click each knot, and follow it to where it ends.
+
+Where: after Teddy’s check with “Use it only for its job”:
+
+> The stand still plays its brushing tune. What it knows about the brushing stays with that job.
+
+Where: after Teddy’s check with “Ask the person first”:
+
+> Nook asked Teddy first, and Teddy said no. The stand still plays its tune, and nothing was told to the hall.
+
+Where: after the telephone call with “Say anything Nook knows”:
+
+> Nook told Dad about the six coats. Look at the scroll again, and think about what each thing was collected for.
+
+Where: after the telephone call with “Say hello and the person’s name. Nothing else.”:
+
+> Nook said hello, and nothing more. What the house knows stayed in the house.
+
+Where: for the replay at twice the speed, after “Change a tag or the dial”:
+
+> Here is the greeting again, twice as fast, with your new tag.
+
+**Device cards that have no “It senses” lines.** Each card has the four labels the cards of Secret Spill already use. These are for the five devices of Nook’s Clue Chain. The words after each label are written in the card’s value style.
+
+Peep, the doorbell camera:
+
+> It senses: when somebody comes to the door.
+
+> It records: who came, and when.
+
+> It needs this for: ringing the chime.
+
+> It sends it to: Nook.
+
+The family calendar:
+
+> It senses: the plans the family has written down.
+
+> It records: what is on each day, and who it is for.
+
+> It needs this for: ringing a bell when something must be done.
+
+> It sends it to: Nook.
+
+The hall speaker:
+
+> It senses: what is said in the hall.
+
+> It records: the words, and who said them.
+
+> It needs this for: answering when somebody says “Nook”.
+
+> It sends it to: Nook.
+
+The light switches:
+
+> It senses: when somebody walks by.
+
+> It records: which lights were on, and for how long.
+
+> It needs this for: switching the lights on ahead of you, and off behind you.
+
+> It sends it to: Nook.
+
+The shopping list (this card’s own two lines are the brief’s: “Its job: ordering what runs out.” and “It collected: every single thing on the list.”):
+
+> It senses: what is running out.
+
+> It records: every single thing on the list.
+
+> It needs this for: ordering what runs out.
+
+> It sends it to: Nook.
+
+Notes:
+- Each “It records” and “It needs this for” line is built from the job and the marble that the brief of Nook’s Clue Chain gives for the device, and adds no fact that the brief does not give. A builder should check that each sentence agrees with the funnel’s own words for that device.
+- The cards of the welcome voice, the hub, the power meter, the music cupboard, Juno’s bedside light and Pop are not written here. The briefs that were read give only a job or a marble for each, and a card needs all four lines. See “Could not write”.
+
+### P8. Labels for the shelves in question 1 (plan Part 4 item 8; `067`)
+
+Where: beside the two shelves themselves in question 1, and in the three answers, so that the answers and the evidence use the same words in the same place. The labels are small and stay beside their own shelf.
+
+> Top shelf
+
+> Bottom shelf
+
+The answers of W32a and W32b already say “The top shelf” and “The bottom shelf”, so the labels match them word for word. No change is needed to the answers. If the shelf labels are drawn with the shelf, the hint of W33 can say:
+
+> Read the two cards on the top shelf together, and then the two on the bottom shelf. Ask yourself what each pair says, side by side.
+
+### Could not write without a decision
+
+- **P1 depends on plan item 2h.** If the brief decides that the last line earns a dash, not a tick, on the sample path, only the form shown above for a poor result is used there. The words are the same either way.
+- **The device cards of the welcome voice, the hub, the power meter, the music cupboard, Juno’s bedside light and Pop** (P7). The briefs that were read give no “It senses” or “It records” facts for them, and a card with a made-up fact would add a claim the game may not make. The builder should read the card’s facts from the brief of the level that holds the device and ask for the four lines once they are known.
+- **The other items in `NEW-WORDS.md`** (the backs of Cake Smuggler’s clue cards, the sentence for choosing which run to keep, the sentences under the portraits, Florence for a machine that waits until six, the countdown chips’ short lines and result lines, the plate labels at the opening, the world map’s sign and the names under the bunting rolls) are not in the eight sets of this part and were not written.
+- **P3 and P2** rest on the brief giving no sentence of its own for these moments. If the brief of Nook’s Clue Chain or the opening supplies one, it wins.
+- **P4’s “time Dad comes home”** (plan item 2i) needs no new words, and none was written.
+
+## Proud test, round 3: the Sun Room ending
+
+Where: Florence's band under the Sun Room picture, from the moment everybody shouts "SURPRISE!" until the child presses "Next". One sentence for each ending. Each says only what can be seen in the room, and none repeats the result's sentences.
+
+**flSunSurprise** (the surprise worked)
+
+> Everybody has sprung up from behind the table, and Dad is staring at the lanterns with his mouth wide open.
+
+**flSunKnew** (Dad already knew)
+
+> Everybody is cheering as before, but Juno has her hands on her hips, and Dad is grinning because he has owned up.
+
+**flSunQuiet** (the quiet ending, some jobs were missed)
+
+> Everybody is shouting, but there is a gap where something should be, and the room looks a little emptier than it was meant to.

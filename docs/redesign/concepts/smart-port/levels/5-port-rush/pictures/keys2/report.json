@@ -1,0 +1,18 @@
+{
+ "notes": [
+  "01-hour1.jpg  135 KB  outline on 0  {\"board\":[12,234,494,286],\"rack\":[514,428,760,92],\"clock\":[657,12,369,61]}",
+  "sizes at hour1: {\"marla\":401,\"finn\":305}",
+  "02-medicine.jpg  145 KB  outline on 0  {\"board\":[12,234,494,286],\"rack\":[514,428,760,92],\"spy\":[1044,12,220,220],\"clock\":[657,12,369,61]}",
+  "sizes at medicine: {\"marla\":402,\"finn\":305}",
+  "03-wind.jpg  157 KB  outline on 0  {\"board\":[12,234,494,286],\"rack\":[514,428,760,92],\"spy\":[1044,12,220,220],\"clock\":[657,12,369,61]}",
+  "sizes at wind: {\"marla\":402,\"finn\":305}",
+  "04-result.jpg  185 KB  outline on 1  {\"board\":[12,210,494,286],\"rack\":[514,404,760,92],\"strip\":[514,174,766,222]}",
+  "sizes at result: {\"marla\":382,\"finn\":292}",
+  "05-compare.jpg  213 KB  outline on 1  {\"board\":[12,160,494,286],\"rack\":[514,354,760,92],\"strip\":[514,124,766,222],\"earlier\":[538,64,706,88]}",
+  "sizes at compare: {\"marla\":345,\"finn\":264}"
+ ],
+ "problems": [
+  "compare: strip overlaps earlier"
+ ],
+ "errors": 0
+}

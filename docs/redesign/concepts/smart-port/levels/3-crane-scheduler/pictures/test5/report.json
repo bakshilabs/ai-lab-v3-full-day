@@ -1,0 +1,12 @@
+{
+ "notes": [
+  "01-plan10.jpg  171 KB  outline on 1",
+  "plan10: sizes {\"craneA\":424,\"craneB\":424,\"craneC\":424,\"marla\":290,\"finn\":266,\"jonah\":25,\"lofty\":26}",
+  "02-lowwater.jpg  186 KB  outline on 1"
+ ],
+ "problems": [
+  "plan10: tide is cut by the edge",
+  "lowwater: strip overlaps ringA; strip overlaps ringB; strip overlaps ringC; tide is cut by the edge"
+ ],
+ "errors": 0
+}

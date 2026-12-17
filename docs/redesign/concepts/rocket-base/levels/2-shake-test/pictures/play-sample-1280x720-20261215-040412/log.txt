@@ -1,0 +1,56 @@
+picture 01-title.jpg step told-1 next next
+picture 02-told-1.jpg step told-1 next next
+picture 03-told-1-after-wait.jpg step told-1 next next
+waited 3 s on told-1: the words did not change
+picture 04-told-2.jpg step told-2 next last
+picture 05-told-2-after-wait.jpg step told-2 next last
+waited 3 s on told-2: the words did not change
+picture 06-ordinary.jpg step ordinary next shake
+picture 07-ordinary-shaking.jpg step ordinary-shake next (none)
+picture 08-passed.jpg step passed next hold
+picture 09-passed-after-wait.jpg step passed next hold
+waited 3 s on passed: the words did not change
+picture 10-dials.jpg step dials next handle-strength
+picture 11-dials-after-wait.jpg step dials next handle-strength
+waited 3 s on dials: the words did not change
+picture 12-dials-moved.jpg step dials next last
+picture 13-explore.jpg step explore next shake
+picture 14-set-2-side.jpg step explore next shake
+picture 15-shake-1-shaking.jpg step shaking next (none)
+picture 16-shake-1-after.jpg step explore next ring-antennaDish
+picture 17-closeup-antenna.jpg step explore next ring-solarHinge
+picture 18-closeup-solar.jpg step explore next ring-pipeBracket
+picture 19-slip.jpg step explore next shake
+picture 20-closeup-pipe.jpg step explore next shake
+picture 21-closeup-cable.jpg step explore next shake
+picture 22-brace-1.jpg step brace-1 next shake | next
+picture 23-brace-2.jpg step brace-2 next shake | last
+picture 24-brace-held-antennaDish.jpg step braces next (none)
+picture 25-two-braces.jpg step braces next shake
+picture 26-shake-2-shaking.jpg step shaking next (none)
+picture 27-shake-2-after.jpg step explore next ring-antennaDish
+picture 28-slip.jpg step explore next ring-antennaDish
+picture 29-closeup-pipe-2.jpg step explore next ring-antennaDish
+picture 30-slip.jpg step measuring next ring-antennaDish
+picture 31-measure-pipe.jpg step measure next ring-antennaDish
+picture 32-measure-cable.jpg step measure next ring-antennaDish
+picture 33-brace-held-pipeBracket.jpg step measure next (none)
+picture 34-four-braces.jpg step braces next ring-antennaDish
+picture 35-result-1-shaking.jpg step launch next (none)
+picture 36-result-1.jpg step result next change
+board 6 of 8 parts held. Came loose: the fuel pipe bracket and the bolt ring. | Florence 6 of 8 parts held. Came loose: the fuel pipe bracket and the bolt ring.The bolt ring held when it was shaken up and down, and held when it was shaken side to side. It came loose only when both happened together.
+picture 37-change.jpg step braces next ring-antennaDish
+picture 38-brace-held-boltRing.jpg step braces next (none)
+picture 39-moved-brace.jpg step braces next ring-antennaDish
+picture 40-result-2-shaking.jpg step launch next (none)
+picture 41-result-2.jpg step result next change
+board 7 of 8 parts held. Came loose: the fuel pipe bracket. | Florence 7 of 8 parts held. Came loose: the fuel pipe bracket.
+picture 42-first-try-again.jpg step result next change
+picture 43-end.jpg step end next end
+counts {"moveOn":1,"decisions":9,"nexts":6,"longestWait":14.5,"firstAction":6.4}
+record {"tried":[{"strength":2,"way":"S"},{"strength":2,"way":"U"}],"seen":{"antennaDish":[{"strength":2,"way":"S","state":"loose"}],"solarHinge":[{"strength":2,"way":"S","state":"loose"}],"pipeBracket":[{"strength":2,"way":"S","state":"firm"},{"strength":2,"way":"U","state":"moved"}],"cableBundle":[{"strength":2,"way":"S","state":"moved"},{"strength":2,"way":"U","state":"moved"}]},"measured":["pipeBracket","cableBundle"],"braces":["antennaDish","solarHinge","boltRing"],"bothTried":false,"first":{"held":6,"loose":["pipeBracket","boltRing"]},"last":{"held":7,"loose":["pipeBracket"]},"tries":2}
+stored rocketbase.v1 {"shake":{"tried":[{"strength":2,"way":"S"},{"strength":2,"way":"U"}],"seen":{"antennaDish":[{"strength":2,"way":"S","state":"loose"}],"solarHinge":[{"strength":2,"way":"S","state":"loose"}],"pipeBracket":[{"strength":2,"way":"S","state":"firm"},{"strength":2,"way":"U","state":"moved"}],"cableBundle":[{"strength":2,"way":"S","state":"moved"},{"strength":2,"way":"U","state":"moved"}]},"measured":["pipeBracket","cableBundle"],"braces":["antennaDish","solarHinge","boltRing"],"bothTried":false,"first":{"held":6,"loose":["pipeBracket","boltRing"]},"last":{"held":7,"loose":["pipeBracket"]},"tries":2
+stored instruct:seen:rocketbase.shake.told 1
+stored rocketbase.discovery.v1 {"v":1,"got":{"shake.inspect":1,"shake.improve":1,"shake.compare":1},"card":0,"told":0}
+stored instruct:seen:rocketbase.shake.braces 1
+sheet /Users/arpan.bakshi/Documents/AI-Lab/games-7-12/docs/redesign/concepts/rocket-base/levels/2-shake-test/pictures/play-sample-1280x720-20261215-040412/sheet.jpg pictures 43 errors 0

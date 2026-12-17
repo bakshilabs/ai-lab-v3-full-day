@@ -1,0 +1,99 @@
+/* Idea Storm (levels/2-idea-storm/BRIEF.md): the things of this level that lie over the picture. Yellow only on what can be pressed;
+   words on the picture are white with a thin dark edge; paper (tickets, flaps, stamps, Juno's speech) is pale with no yellow and no button shadow. */
+html, body { background: #1b2340; }
+/* the band keeps one height in every step (three lines of Florence's words), so that the picture never changes size */
+.band { height: 200px; min-height: 200px; align-items: center; }
+.say { font-size: 19px; line-height: 1.28; max-width: 760px; }
+.say p { margin: 0 0 4px; }
+.tray { flex-wrap: nowrap; justify-content: flex-start; }
+.tray .ii-gap { flex: 0 0 96px; }
+.tray .ii-push { flex: 1 1 auto; }
+.trial { display: none !important; }
+
+/* ---- the layer over the picture ---- */
+#ii { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+#ii > * { position: absolute; }
+.ii-told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font-weight: 800; pointer-events: none; white-space: nowrap; }
+
+/* a yellow ring round a part of the idea in front: a ring with a dark edge, empty in the middle so the part shows through */
+.ii-ring { width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; border: 5px solid var(--ui-sun, #ffd23f); background: transparent; padding: 0;
+  box-shadow: 0 0 0 2px #26355e, inset 0 0 0 2px #26355e, 0 3px 0 rgba(20,28,48,.5); cursor: pointer; pointer-events: auto; transition: transform 120ms; }
+.ii-ring:hover { transform: scale(1.08); }
+.ii-ring:active { transform: scale(.96); }
+.ii-ring.small { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+.ii-ring.stand { width: 64px; height: 40px; margin: -20px 0 0 -32px; border-radius: 50%; }
+.ii-ring.rail { width: 58px; height: 58px; margin: -29px 0 0 -29px; }
+/* the plate under each idea that is not in front */
+.ii-plate { width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; padding: 0; background: transparent; border: 0;
+  box-shadow: none; cursor: pointer; pointer-events: auto; }
+.ii-plate:hover { box-shadow: 0 0 0 3px #ffd23f, 0 0 0 6px rgba(38,53,94,.55); }
+.ii-plate:active { transform: translateY(3px); }
+
+/* the brief card on its yellow plate on the rim of the table (step 1), and hanging at the top left (from step 2) */
+.ii-cardplate { padding: 8px; border: 3px solid #26355e; border-radius: 14px; background: var(--ui-sun, #ffd23f); box-shadow: 0 5px 0 #26355e; cursor: pointer; pointer-events: auto; transform: rotate(-8deg); transform-origin: 50% 50%; }
+.ii-cardplate .ii-brief { position: relative !important; }
+.ii-cardplate:hover { background: #ffdc78; }
+.ii-cardplate.flying { box-shadow: none; }
+#ii > .ii-hung { left: 14px; top: 86px; }
+/* the rule tickets of the hanging card: paper, and on a yellow plate while Florence asks which rule */
+.ii-brief .ticket.ii-rt { transition: background .15s; }
+.ii-brief .ticket.ii-rp { pointer-events: auto; cursor: pointer; background: var(--ui-sun, #ffd23f); border: 3px solid #26355e; box-shadow: 0 4px 0 #26355e; border-radius: 9px; padding: 6px 8px 6px 6px; }
+.ii-brief .ticket.ii-rp:hover { background: #ffdc78; }
+.ii-brief .ticket.ii-rp:active { box-shadow: 0 0 0 #26355e; transform: translateY(4px); }
+
+/* ---- the ticket of the idea in front, on a copper clip ---- */
+.ii-ticket { width: 236px; pointer-events: none; filter: drop-shadow(0 5px 6px rgba(20,28,48,.35)); transform: rotate(-2deg); }
+.ii-ticket .clip { position: absolute; left: 50%; top: -14px; width: 44px; height: 22px; margin-left: -22px; border-radius: 6px 6px 3px 3px; background: linear-gradient(#e0a070, #a85a2e); box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); z-index: 2; }
+.ii-ticket .paper { position: relative; background: #fbf3e2; border-radius: 4px; padding: 12px 12px 10px; color: #26355e; border-top: 6px solid #1f8f8a; }
+.ii-ticket .name { display: block; font: 800 18px/1.15 "Trebuchet MS", system-ui, sans-serif; }
+.ii-ticket .claim { margin: 5px 0 0; font: 700 15px/1.25 "Trebuchet MS", system-ui, sans-serif; }
+.ii-ticket .stamps { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.ii-ticket .stamps:empty { display: none; }
+.ii-stamp { display: flex; align-items: center; gap: 6px; color: #1f2c5c; font: 800 14px/1.15 "Trebuchet MS", system-ui, sans-serif; border: 2px solid #1f2c5c; border-radius: 3px; padding: 3px 6px; transform: rotate(-3deg); opacity: .9; align-self: flex-start;
+  background: transparent; letter-spacing: .2px; }
+.ii-stamp svg { flex: 0 0 14px; width: 14px; height: 14px; }
+/* the fold: the guess underneath, and the flap marked "Small print" over it with a yellow tab */
+.ii-ticket .fold { position: relative; margin-top: 8px; min-height: 44px; perspective: 500px; }
+.ii-ticket .guess { margin: 0; padding: 6px 2px 2px; font: 800 18px/1.25 "Trebuchet MS", system-ui, sans-serif; color: #7a2f26; visibility: hidden; }
+.ii-ticket .flap { position: absolute; inset: 0; background: #efe4cc; border: 1px dashed #b8a27c; border-radius: 3px; display: flex; align-items: center; padding-left: 10px; transform-origin: 50% 0; transition: transform .45s ease, opacity .45s; }
+.ii-ticket .flapwords { font: 800 15px/1 "Trebuchet MS", system-ui, sans-serif; color: #6e5a3e; letter-spacing: .3px; }
+.ii-tab { position: absolute; right: 8px; top: 50%; width: 60px; height: 40px; margin-top: -20px; padding: 0; border: 3px solid #26355e; border-radius: 10px; background: var(--ui-sun, #ffd23f); box-shadow: 0 4px 0 #26355e; cursor: pointer; pointer-events: auto; }
+.ii-tab::after { content: ''; position: absolute; left: 50%; top: 50%; margin: -7px 0 0 -9px; border: 9px solid transparent; border-top: 0; border-bottom: 12px solid #26355e; }
+.ii-tab:hover { background: #ffdc78; }
+.ii-tab:active { box-shadow: 0 0 0 #26355e; transform: translateY(4px); }
+.ii-ticket.up .flap { transform: rotateX(160deg); opacity: 0; pointer-events: none; }
+.ii-ticket.up .ii-tab { visibility: hidden; }
+.ii-ticket.up .guess { visibility: visible; }
+/* Popper's favourite: larger, printed in three colours, with a coral rosette */
+.ii-ticket.grand { width: 256px; }
+.ii-ticket.grand .paper { background: linear-gradient(#fff6e8, #fbecd6); border-top: 8px solid #ef6a55; box-shadow: inset 0 0 0 3px #1f8f8a; }
+.ii-ticket.grand .name { color: #c8402f; font-size: 21px; }
+.ii-ticket.grand .claim { color: #1f6f6c; font-size: 16px; }
+.ii-ticket .rosette { position: absolute; right: -16px; top: -22px; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; text-align: center;
+  background: radial-gradient(circle, #f58a72 0 52%, #d84a38 53% 58%, #ef6a55 59%); box-shadow: 0 3px 5px rgba(20,28,48,.35); transform: rotate(10deg); }
+.ii-ticket .rosette span { font: 800 14px/1.05 "Trebuchet MS", system-ui, sans-serif; color: #fff; text-shadow: 0 1px 0 rgba(100,20,10,.6); width: 58px; }
+.ii-ticket.grand .claim { padding-right: 40px; }
+.ii-ticket.grand .name { padding-right: 50px; }   /* handover pass: the rosette covered the end of "Rocket Kennel 3000" */
+/* the plainest: small and printed in grey */
+.ii-ticket.plain { width: 206px; }
+.ii-ticket.plain .paper { background: #eeece6; border-top-color: #9aa0a8; color: #5a5f68; }
+.ii-ticket.plain .name { font-size: 16px; }
+
+/* ---- the "Thrown out" string at the top right: plain white words, a string, the tickets on pegs (each on a yellow plate, to bring it back) ---- */
+.ii-strlab { font-size: 18px; }
+.ii-string { height: 0; border-top: 2px solid #f2e6cc; box-shadow: 0 1px 0 rgba(20,28,48,.5); pointer-events: none; }
+.ii-strtk { width: 116px; padding: 4px; border: 3px solid #26355e; border-radius: 9px; background: var(--ui-sun, #ffd23f); box-shadow: 0 4px 0 #26355e; cursor: pointer; pointer-events: auto; text-align: left; }
+.ii-strtk .peg { position: absolute; left: 50%; top: -12px; width: 8px; height: 18px; margin-left: -4px; background: #c0703f; border-radius: 2px; }
+.ii-strtk .paper { display: block; background: #fbf3e2; border-radius: 3px; padding: 4px 6px; color: #26355e; }
+.ii-strtk b { display: block; font: 800 14px/1.15 "Trebuchet MS", system-ui, sans-serif; }
+.ii-strtk .marks { display: flex; gap: 3px; margin-top: 2px; color: #1f2c5c; }
+.ii-strtk .marks .mk svg { width: 14px; height: 14px; display: block; }
+.ii-strtk:hover { background: #ffdc78; }
+.ii-counter { font-size: 18px; }
+.ii-name { font-size: 19px; }
+
+/* ---- Juno's speech: a pale ground with a small tail towards her, no outline ---- */
+.ii-bub { max-width: 280px; padding: 9px 13px; border-radius: 14px; background: #fffdf7; color: #26355e; font: 700 17px/1.28 "Trebuchet MS", system-ui, sans-serif;
+  box-shadow: 0 3px 8px rgba(20,28,48,.28); pointer-events: none; transform-origin: 50% 100%; animation: iiPop .22s ease-out; }
+.ii-bub::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -11px; margin-left: -10px; border: 11px solid transparent; border-bottom: 0; border-top-color: #fffdf7; }
+@keyframes iiPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }

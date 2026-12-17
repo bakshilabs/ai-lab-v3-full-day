@@ -1,0 +1,151 @@
+/* T-Minus 60's own look, on top of the level kit, the pressable kit and the discovery glass. Yellow fill only on things that can be pressed (the station
+   rings, the plates of the things that can be pinned, the decision buttons once they can be used, and the buttons); words that only tell are white with a
+   thin dark edge and have no box, or are printed on the console, the cork or the cards themselves (docs/redesign/CLICKABLE-AND-CLUTTER.md). Everything
+   over the picture is laid out in the design frame of scene.js (1280 by 530) and scaled with the picture by level.js. */
+#label, .top, .first, .fps { display: none !important; }
+.tm-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; --ink: #1f2a44; --sun: var(--ui-sun, #ffd257); --teal: #1f9a96; --red: #c8402c;
+  font-family: var(--ui-body, system-ui, sans-serif); }
+.tm-layer > * { pointer-events: auto; }
+.tm-layer [hidden] { display: none !important; }
+.tm-layer.outside > :not(.tm-keep) { visibility: hidden; }
+.tm-d { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.tm-tell { color: #fff; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .8), 0 0 1px rgba(20, 28, 48, .95); font: 800 16px/1.15 var(--ui-body, system-ui, sans-serif); pointer-events: none !important; white-space: nowrap; }
+.tm-fade { position: absolute; inset: 0; z-index: 20; background: #24407a; opacity: 0; pointer-events: none !important; transition: opacity 1.2s ease; }
+.tm-fade.on { opacity: 1; }
+
+/* ---- the countdown clock on the wall above the window: figures, with the time of day beside them ---- */
+.tm-clock { width: 420px; min-height: 70px; padding-top: 4px; padding-bottom: 4px; display: flex; align-items: center; gap: 10px; padding: 0 12px; box-sizing: border-box; border-radius: 8px; background: linear-gradient(#1a1f28, #0e1218);
+  border: 3px solid #3a404c; box-shadow: 0 8px 14px rgba(0, 0, 0, .45); pointer-events: none !important; }
+.tm-clock .oct { display: none; flex: none; } .tm-clock.stop .oct { display: block; }
+.tm-clock .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.tm-clock .time { color: #ffb84d; font: 800 26px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .01em; white-space: nowrap; }
+.tm-clock .msg { color: #fff; font: 700 14px/1.15 var(--ui-body, system-ui, sans-serif); white-space: nowrap; }
+.tm-clock .tod { flex: none; color: #9ff0e4; font: 800 22px/1 ui-monospace, 'SF Mono', Menlo, monospace; padding-left: 10px; border-left: 2px solid #3a404c; }
+.tm-clock.big { height: 96px; } .tm-clock.big .time { font-size: 60px; }
+.tm-clock.lift .time { color: #fff; }
+
+/* ---- the Evidence Wall: a cork board on the left wall with the four cards and, later, the rows of decisions ---- */
+.tm-wall { width: 330px; height: 328px; border-radius: 6px; background: radial-gradient(circle at 30% 20%, #c99a62, #b4884f 55%, #9c7342); border: 7px solid #5e4129;
+  box-shadow: inset 0 0 18px rgba(60, 35, 10, .45), 0 10px 20px rgba(0, 0, 0, .45); box-sizing: border-box;
+  background-image: radial-gradient(rgba(70, 40, 10, .22) 1px, transparent 1.6px), radial-gradient(circle at 30% 20%, #c99a62, #b4884f 55%, #9c7342); background-size: 7px 7px, auto; }
+.tm-shelf { position: absolute; left: -8px; right: -8px; bottom: -22px; height: 12px; border-radius: 3px; background: linear-gradient(#7a5638, #5e4129); box-shadow: 0 5px 8px rgba(0, 0, 0, .4); pointer-events: none; }
+.tm-tin { position: absolute; right: 26px; bottom: -14px; width: 22px; height: 16px; border-radius: 3px; background: linear-gradient(90deg, #9aa2ae, #e4e8ee 40%, #8a929e); pointer-events: none; }
+.tm-card { position: absolute; width: 150px; height: 104px; padding: 8px 8px 6px; box-sizing: border-box; border-radius: 4px; background: #fbf8f0; color: var(--ink); border: 0; text-align: left; cursor: pointer;
+  box-shadow: 0 3px 0 rgba(60, 40, 20, .35), 0 6px 10px rgba(0, 0, 0, .3); transition: transform .18s; display: flex; flex-direction: column; gap: 4px; font: inherit; }
+.tm-card::before { content: ''; position: absolute; left: 50%; top: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8a7a, #c8402c); box-shadow: 0 2px 2px rgba(0, 0, 0, .4); }
+.tm-card:hover { transform: translateY(-3px) rotate(-1deg); }
+.tm-card .bd { display: flex; align-items: center; gap: 6px; }
+.tm-card .bd svg { flex: none; }
+.tm-card b { font: 800 15px/1.1 var(--ui-body, system-ui, sans-serif); }
+.tm-card small { font: 700 14px/1.2 var(--ui-body, system-ui, sans-serif); opacity: .8; }
+.tm-card.gleam { animation: tm-gleam 1.1s ease-out; }
+@keyframes tm-gleam { 0% { transform: none; } 30% { transform: translateY(-6px) scale(1.04); background: #fffef8; } 100% { transform: none; } }
+.tm-card.out { visibility: hidden; }
+.tm-row { position: absolute; left: 6px; display: flex; gap: 5px; }
+.tm-rows { position: absolute; inset: 0; pointer-events: none; }
+.tm-rows > * { pointer-events: auto; }
+.tm-dec { width: 58px; height: 36px; padding: 2px 2px; border-radius: 3px; border: 0; background: #fbf8f0; color: var(--ink); font: 800 14px/1 var(--ui-body, system-ui, sans-serif); cursor: pointer;
+  box-shadow: 0 2px 0 rgba(60, 40, 20, .35); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; animation: tm-pin .3s ease-out; }
+.tm-dec small { font: 700 12px/1 ui-monospace, 'SF Mono', Menlo, monospace; opacity: .75; }
+.tm-panel.ringed, .tm-card.ringed { outline: 4px solid var(--sun); outline-offset: 2px; }
+.tm-out .disc-glass, .tm-out .disc-slip, .tm-out .disc-ring, .tm-out .disc-dot { visibility: hidden !important; }
+.tm-dec.another { outline: 3px dashed var(--teal); outline-offset: 1px; }
+
+/* the yellow plate on a thing that can be pinned, while the child is asked for evidence */
+.tm-plate { position: absolute; width: 34px; height: 34px; padding: 0; border-radius: 9px; border: 2px solid var(--ink); background: var(--sun); cursor: grab; display: grid; place-items: center;
+  box-shadow: 0 4px 0 var(--ink); z-index: 6; touch-action: none; transition: transform .15s; }
+.tm-plate:hover { transform: translateY(-2px); }
+.tm-plate.held { opacity: .35; }
+
+/* ---- the station rings, the names printed on the consoles, the lamps ---- */
+.tm-ring { position: absolute; padding: 0; border: 0; background: transparent; border-radius: 50%; cursor: pointer; z-index: 2; }
+.tm-ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 5px solid var(--sun); box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink); }
+.tm-ring.square { border-radius: 14px; } .tm-ring.square::after { border-radius: 14px; }
+.tm-ring:hover::after { border-width: 7px; }
+.tm-name { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; }
+.tm-name svg { flex: none; }
+
+/* ---- the crew screen, the balloon panel, Tick's paper ---- */
+.tm-crew { position: absolute; left: 0; top: 0; width: 260px; height: 148px; transform-origin: 0 0; border-radius: 6px; background: #0e1218; box-shadow: 0 0 0 5px #30343e, 0 0 0 7px #1a1d24, 0 10px 18px rgba(0, 0, 0, .5); }
+.tm-crew canvas { width: 100%; height: 100%; display: block; border-radius: 4px; }
+.tm-layer.outside .tm-crew, .tm-crew.outside { visibility: hidden; }
+.tm-panel { width: 150px; height: 228px; border-radius: 8px; background: linear-gradient(#18295a, #3b5a9a 70%, #6a80b8); border: 4px solid #30343e; box-shadow: 0 8px 14px rgba(0, 0, 0, .45);
+  box-sizing: border-box; color: #fff; overflow: visible; pointer-events: auto; }
+.tm-panel .lbl { position: absolute; left: 6px; right: 6px; top: 5px; color: #fff !important; font: 800 14px/1.12 var(--ui-body, system-ui, sans-serif); text-align: center; text-shadow: 0 1px 0 #0d1530, 0 0 2px #0d1530; }
+.tm-panel svg.scale { left: 0; top: 40px; }
+.tm-panel svg.scale { position: absolute; left: 4px; top: 44px; }
+.tm-panel .warn { position: absolute; right: -16px; top: -18px; display: none; }
+.tm-panel.warning .warn { display: block; }
+.tm-panel.big { width: 500px; height: 232px; }
+.tm-ticklist { width: 270px; padding: 8px 12px 10px; box-sizing: border-box; background: #fbf8f0; color: var(--ink); border-radius: 3px; box-shadow: 0 0 0 2px #c8ccd4, 0 10px 18px rgba(0, 0, 0, .4);
+  background-image: repeating-linear-gradient(#fbf8f0 0 21px, #e8e2d2 21px 22px); pointer-events: none !important; }
+.tm-ticklist .ln { display: flex; align-items: center; gap: 7px; height: 22px; font: 800 14px/1 var(--ui-body, system-ui, sans-serif); }
+.tm-ticklist .ln i { flex: 1; height: 6px; border-radius: 3px; background: #c4c8d0; }
+.tm-ticklist .ln svg { flex: none; }
+.tm-ticklist.small { width: 150px; padding: 4px 6px; transform-origin: 0 0; }
+.tm-ticklist.small .ln { height: 13px; font-size: 0; } .tm-ticklist.small .ln svg { width: 10px; height: 10px; }
+.tm-ticklist.big .ln b { white-space: nowrap; }
+
+/* ---- the one place where a thing comes forward, in the upper middle of the picture ---- */
+.tm-fwd { width: 464px; padding: 14px 18px 16px; box-sizing: border-box; border-radius: 6px; background: #fbf8f0; color: var(--ink); box-shadow: 0 0 0 3px var(--ink), 0 16px 30px rgba(0, 0, 0, .5); z-index: 9;
+  pointer-events: auto; cursor: pointer; animation: tm-fwd .28s ease-out; }
+@keyframes tm-fwd { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+.tm-fwd h3 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; font: 800 20px/1.1 var(--ui-body, system-ui, sans-serif); }
+.tm-fwd p { margin: 0 0 5px; font: 700 16px/1.3 var(--ui-body, system-ui, sans-serif); }
+.tm-fwd.plain { padding: 0; background: none; box-shadow: none; }
+
+/* ---- the decision desk, the child's own console across the foot of the picture ---- */
+.tm-desk { width: 1280px; height: 92px; background: linear-gradient(#5a6272, #3c4250 30%, #2a2f3a); border-top: 4px solid #7a8292; box-shadow: 0 -8px 18px rgba(0, 0, 0, .4); }
+.tm-tray { position: absolute; left: 14px; top: 10px; width: 290px; height: 72px; border-radius: 8px; background: linear-gradient(#1c212b, #262c38); box-shadow: inset 0 3px 6px rgba(0, 0, 0, .6), 0 0 0 2px #7a8292;
+  transition: transform .2s, box-shadow .2s; }
+.tm-tray .lbl { position: absolute; left: 0; right: 0; top: 24px; text-align: center; color: #c9d2e2; font: 800 15px/1.1 var(--ui-body, system-ui, sans-serif); pointer-events: none; }
+.tm-tray.lift { transform: translateY(-5px); box-shadow: inset 0 3px 6px rgba(0, 0, 0, .6), 0 0 0 4px #ffffff, 0 8px 0 #1a1d24; }
+.tm-tray.full .lbl { display: none; }
+.tm-pinned { position: absolute; left: 10px; top: 6px; right: 10px; bottom: 6px; display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 4px; background: #fbf8f0; color: var(--ink);
+  font: 800 15px/1.15 var(--ui-body, system-ui, sans-serif); pointer-events: none; animation: tm-pin .3s ease-out; }
+@keyframes tm-pin { from { transform: translateY(-14px) rotate(-4deg); opacity: 0; } }
+.tm-pinned .pin { width: 14px; height: 14px; flex: none; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8a7a, #c8402c); box-shadow: 0 2px 2px rgba(0, 0, 0, .4); }
+.btn.tm-takeback { position: absolute; left: 314px; top: 10px; width: 172px; height: 70px; min-height: 0; padding: 2px 10px; font-size: 15px; line-height: 1.15; white-space: normal; }
+.btn.tm-y { background: var(--sun); color: var(--ink); }
+.tm-decide { position: absolute; top: 10px; width: 132px; height: 70px; padding: 0; border-radius: 12px; border: 3px solid #1a1d24; font: 800 22px/1 var(--ui-body, system-ui, sans-serif); cursor: default;
+  background: #8a909c; color: #3a3f4a; box-shadow: none; }
+.tm-decide.can { background: var(--sun); color: var(--ink); cursor: pointer; box-shadow: 0 6px 0 #1a1d24; transition: transform .15s; }
+.tm-decide.can:hover { transform: translateY(-2px); }
+.tm-decide.chosen { background: #e0b830; color: var(--ink); transform: translateY(5px); box-shadow: 0 1px 0 #1a1d24, inset 0 4px 8px rgba(0, 0, 0, .35); }
+.tm-decide.off { display: none; }
+/* (proud test, round 2, item 1c) from the last count to the result nothing on the desk can be pressed, so the kept decision is not yellow:
+   a white face, a teal edge and a small teal tick before its word */
+:is(body[data-tm-step="go"], body[data-tm-step="last-count"], body[data-tm-step="liftoff"], body[data-tm-step="in-space"], body[data-tm-step="result"], body[data-tm-step="end"]) .tm-decide.chosen:not(.can) {
+  background: #fff; color: var(--ink); border: 3px solid #1f9a96; transform: none; box-shadow: none; }
+:is(body[data-tm-step="go"], body[data-tm-step="last-count"], body[data-tm-step="liftoff"], body[data-tm-step="in-space"], body[data-tm-step="result"], body[data-tm-step="end"]) .tm-decide.chosen:not(.can)::before {
+  content: "\2713"; color: #1f9a96; font-size: 20px; margin-right: 6px; }
+.tm-desk .tm-main { position: absolute; right: 14px; top: 12px; min-width: 190px; max-width: 250px; min-height: 66px; padding: 4px 14px; font-size: 19px; line-height: 1.1; white-space: normal; }
+.tm-desk .tm-balloon { position: absolute; left: 922px; top: 12px; width: 150px; min-height: 66px; padding: 4px 10px; font-size: 17px; line-height: 1.1; white-space: normal; }
+.tm-fix { position: absolute; min-height: 44px; padding: 4px 14px; font-size: 17px; white-space: nowrap; z-index: 7; }
+
+/* ---- bubbles: one at a time, beside the person who speaks ---- */
+.tm-bubble { position: absolute; width: 300px; box-sizing: border-box; padding: 8px 13px; border-radius: 16px; background: #fff; color: var(--ink); font: 700 16px/1.26 var(--ui-body, system-ui, sans-serif);
+  transform-origin: 0 0; box-shadow: 0 0 0 2px var(--ink), 0 6px 12px rgba(0, 0, 0, .3); pointer-events: none !important; z-index: 8; }
+.tm-bubble .who { display: block; font-size: 13px; font-weight: 800; opacity: .65; }
+.tm-bubble.wide { width: 380px; }
+.tm-go { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 4px; font-size: 22px; animation: tm-pin .25s ease-out; z-index: 8; }
+.tm-sign { white-space: normal; width: 300px; font-size: 17px; line-height: 1.22; }
+
+.btn.tm-pause { display: inline-flex; align-items: center; gap: 6px; background: var(--sun); color: var(--ink); min-height: 44px; padding: 4px 14px; font-size: 17px; }
+.btn.tm-pause svg { width: 16px; height: 16px; }
+body.tm-paused .tm-layer *, body.tm-paused .tm-layer { animation-play-state: paused !important; }
+.tm-held-card { position: fixed; z-index: 30; pointer-events: none; padding: 6px 10px; border-radius: 4px; background: #fbf8f0; color: #1f2a44; font: 800 15px/1.1 var(--ui-body, system-ui, sans-serif);
+  box-shadow: 0 0 0 2px #1f2a44, 0 10px 16px rgba(0, 0, 0, .45); transform: translate(-50%, -50%) rotate(-3deg); white-space: nowrap; }
+
+/* proud test, round 1, item L1a: for the four seconds of the lift-off seen from the room, the crew screen and the wind panel step aside */
+.tm-layer.lifting .tm-crew, .tm-layer.lifting .tm-panel, .tm-layer.lifting .tm-name { visibility: hidden; }
+/* proud test, round 1, item C4: the four cards of the Evidence Wall are tall enough for every line */
+.tm-card { height: 140px; }
+/* item C5: on the paper of the opened balloon reading the words and figures are plain dark words, and the empty bars can be seen */
+.tm-fwd svg.scale text { fill: #1f2a44 !important; stroke: none !important; }
+.tm-fwd svg.scale rect[fill^="rgba(255"] { fill: #dfe3ea; }
+
+/* (proud test, round 1, item C2) Tick's words stand in a bubble at Tick's left, its tail pointing at Tick; it goes when the child begins to look */
+.tm-bubble.tm-tickb { width: 230px; font-size: 16px; }
+.tm-bubble.tm-tickb::after { content: ''; position: absolute; right: -12px; top: 24px; border: 8px solid transparent; border-left: 12px solid #fff; filter: drop-shadow(2px 0 0 var(--ink)); }
+.tm-bubble.tm-tickb[hidden] { display: none; }

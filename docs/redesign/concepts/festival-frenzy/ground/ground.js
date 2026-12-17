@@ -93,9 +93,10 @@ function festFlag(g, x, z, h = 5.2, yaw = 0) { const p = group(g, x, 0, z); cyl(
 // played one carries the crew's stamp; 'next' is open and also has the turning outline: a thin band of colour that travels round its edge.
 const stampTex = (emblem) => T((x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = '#b2402e'; x.lineWidth = 10; x.beginPath(); x.arc(w / 2, h / 2, w / 2 - 10, 0, 7); x.stroke(); x.lineWidth = 4; x.beginPath(); x.arc(w / 2, h / 2, w / 2 - 24, 0, 7); x.stroke(); if (emblem) drawPath(x, EMBLEM[emblem], w / 2 - 50, h / 2 - 50, 100, '#b2402e'); }, 256, 256);
 function outlineTex() { return T((x, w, h) => { const g = x.createLinearGradient(0, 0, w, 0); [['#ff7a59', 0], ['#7b52c9', 0.25], ['#14a3a0', 0.5], ['#2f5fb8', 0.75], ['#ff7a59', 1]].forEach(([c, k]) => g.addColorStop(k, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); }, 256, 4, { repeat: true }); }
-function banner(g, x, z, o = {}) { const B = group(g, x, 0, z), H = o.h ?? 7.5, bw = 2.2, bh = 3.6; B.rotation.y = o.yaw || 0;
+function banner(g, x, z, o = {}) { const B = group(g, x, 0, z), H = o.h ?? 7.5, bw = 2.2, bh = 3.6; B.rotation.y = o.yaw || 0; if (o.k) B.scale.setScalar(o.k);
   cyl(B, 0, H / 2, 0, 0.09, 0.11, H, woodMat('#a07a4a'), 8); ball(B, 0, H + 0.12, 0, 0.16, M(CORAL), 10); box(B, bw / 2 + 0.05, H - 0.12, 0, bw + 0.3, 0.1, 0.1, woodMat('#a07a4a'));
-  const face = new THREE.MeshLambertMaterial({ color: CREAM, side: THREE.DoubleSide }), cloth = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh, 1, 6), face); cloth.position.set(bw / 2 + 0.1, H - 0.2 - bh / 2, 0.02); cloth.castShadow = true; B.add(cloth);
+  // a banner that can be pressed keeps its yellow at every hour (unlit, like the buttons); one not open yet is cream cloth that takes the light
+  const face = new THREE.MeshLambertMaterial({ color: CREAM, side: THREE.DoubleSide }), lit = new THREE.MeshBasicMaterial({ color: YELLOW, side: THREE.DoubleSide }), cloth = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh, 1, 6), face); cloth.position.set(bw / 2 + 0.1, H - 0.2 - bh / 2, 0.02); cloth.castShadow = true; B.add(cloth);
   const sm = new THREE.MeshBasicMaterial({ map: stampTex(o.emblem), transparent: true, depthWrite: false }), stamp = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), sm); stamp.position.set(bw / 2 + 0.1, H - 0.2 - bh * 0.62, 0.05); stamp.visible = false; B.add(stamp);
   // the kind of the level's picture: a plain mark in the top of the banner, drawn by the level if it wants one (o.mark is a canvas painter)
   if (o.mark) { const mk = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), new THREE.MeshBasicMaterial({ map: T(o.mark, 256, 256), transparent: true, depthWrite: false })); mk.position.set(bw / 2 + 0.1, H - 0.2 - bh * 0.3, 0.05); B.add(mk); }
@@ -106,7 +107,7 @@ function banner(g, x, z, o = {}) { const B = group(g, x, 0, z), H = o.h ?? 7.5, 
   const hit = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.6, bh + 0.6, 0.8), new THREE.MeshBasicMaterial({ visible: false })); hit.position.copy(cloth.position); B.add(hit);
   const base = cloth.geometry.attributes.position.array.slice(); let flapT = 0, state = 'cream';
   const me = { g: B, cloth, hit, id: o.id, top: () => B.localToWorld(new THREE.Vector3(bw / 2 + 0.1, H + 0.3, 0)),
-    state(s) { state = s; face.color.set(s === 'cream' ? CREAM : YELLOW); stamp.visible = s === 'played'; ring.visible = s === 'next'; return me; },
+    state(s) { state = s; cloth.material = s === 'cream' ? face : lit; stamp.visible = s === 'played'; ring.visible = s === 'next'; return me; },
     flap() { flapT = 1.2; return me; }, poke() { flapT = 1.2; return me; },
     tick(time, dt) { ot.offset.x = (time * 0.35) % 1; if (flapT > 0) flapT -= dt; const a = cloth.geometry.attributes.position.array, k = 0.05 + (flapT > 0 ? 0.25 * flapT : 0); for (let i = 0; i < a.length; i += 3) a[i + 2] = Math.sin(time * 3.4 + base[i + 1] * 1.6 + x) * k * (0.4 + (base[i] + bw / 2) / bw); cloth.geometry.attributes.position.needsUpdate = true; } };
   hit.userData.who = me; return me; }
@@ -304,8 +305,10 @@ export function buildGround(s, o = {}) {
   if (o.emblem) setEmblem(o.emblem);
 
   // ---- the level banners (shown on the home view only) ----
-  const BANNERS = { opening: [4.2, 14.5, 0], lineup: [ttx + 1.2, ttz - 3.2, 0], routes: [tx + 3.4, tz - 3.0, 0], bubble: [cellX(15) + 1.0, cellZ(10) - 0.2, 0], viral: [lkx - 2.6, lkz + 2.4, 0], fake: [bzx + 1.8, bzz + 2.6, 0], finale: [-5.6, cellZ(2) + 0.6, 0] };
-  const banners = {}; for (const [id, [x, z, yaw]] of Object.entries(BANNERS)) { const b = banner(root, x, z, { id, yaw, emblem: o.emblem, h: id === 'finale' ? 9.5 : id === 'viral' ? 8.5 : 7.5 }); b.g.visible = !!o.banners; banners[id] = b; }
+  const BANNERS = { opening: [4.2, 14.5, 0], lineup: [ttx + 1.2, ttz - 3.2, 0], routes: [tx - 1.1, tz - 7.0, 0], bubble: [cellX(15) - 1.6, cellZ(10) - 1.2, 0], viral: [lkx - 2.6, lkz + 2.4, 0], fake: [bzx + 1.8, bzz + 2.6, 0], finale: [-4.0, -11.0, 0] };
+  // the home view's checks (proud plan, item 5): For You Festival's banner stands clear of the basket and its rope, The Bubble's left of that rope,
+  // and the finale's stands in front of the Main Stage, drawn twice as large so that it is as large on the screen as the near ones
+  const banners = {}; for (const [id, [x, z, yaw]] of Object.entries(BANNERS)) { const b = banner(root, x, z, { id, yaw, emblem: o.emblem, h: id === 'finale' ? 5.2 : id === 'viral' ? 8.5 : 7.5, k: id === 'finale' ? 2.1 : 0 }); b.g.visible = !!o.banners; banners[id] = b; }
 
   // ---- moving ----
   const me = { s, root, groundTex, look: () => L, setHour, acts, stage, board, buzz, lookout, wheel, pond, boathouse, balloon, basket, turntable: ttMe, tent: tentMe, gate, homePost: hp, posts, benches, flags, setEmblem, banners, drones: droneApi, beyond, bunting, lanterns: lants, wind: 1, sky };

@@ -1,0 +1,37 @@
+/* The opening's own look, on top of the level kit, the pressable kit and the house's sheet. Yellow fill is only on things that can be pressed;
+   words that only tell are white with a thin dark edge and have no box (docs/redesign/CLICKABLE-AND-CLUTTER.md). */
+#label, .top, .first, .fps { display: none !important; }
+
+.o0-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.o0-layer > * { pointer-events: auto; }
+
+/* the rolls of bunting: a round, empty button over each yellow plate in the picture (the plate and the roll are the yellow; the button only takes
+   the click). The rolls are still until one is chosen, so they have no outline of their own */
+.o0-roll { position: absolute; width: 66px; height: 78px; margin: -46px 0 0 -33px; border: 0; padding: 0; border-radius: 40%; background: transparent; cursor: pointer; }
+.o0-roll:focus-visible { outline: 4px solid #2a6fdb; outline-offset: 2px; }
+.o0-name { position: absolute; transform: translate(-50%, 4px); white-space: nowrap; pointer-events: none; font-size: 16px; }
+/* PROUD-PLAN item 5d: the four names stand in two rows, so that no two cross; each roll has a still yellow ring while it can be clicked */
+.o0-name.low { transform: translate(-50%, 28px); }
+.o0-roll { box-sizing: border-box; border: 4px solid var(--ui-sun, #ffd257); box-shadow: 0 3px 0 #3a2312; }
+
+/* the rings on the devices while Sensor Vision is on: a ring, empty in the middle, raised like a button; the letterbox's is a grey outline */
+.o0-ring { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: transparent;
+  box-shadow: inset 0 0 0 9px #ffdf3d, inset 0 0 0 11px #c99a12, 0 0 0 2px #1f2a44, 0 5px 0 rgba(31, 42, 68, .55); transition: transform .15s ease; }
+.o0-ring:hover { transform: scale(1.1); }
+.o0-ring.done { box-shadow: inset 0 0 0 9px #ffeb8a, inset 0 0 0 11px #d6b23a, 0 0 0 2px #1f2a44, 0 3px 0 rgba(31, 42, 68, .45); }
+.o0-ring.grey { box-shadow: inset 0 0 0 4px #c9ccd4, 0 0 0 2px #6b7080; }
+.o0-ring.grey.done { box-shadow: inset 0 0 0 4px #dfe1e6, 0 0 0 2px #8a8f9c; }
+.o0-ring[hidden] { display: none; }
+.o0-ring.pulse { animation: o0-pulse .5s ease-out 4; }
+@keyframes o0-pulse { 0% { transform: scale(1); } 50% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+/* the two yellow plates of the small test, lying on the ground, each with its place in white words under it */
+.o0-plate { position: absolute; width: 132px; height: 96px; margin: -34px 0 0 -66px; border: 0; padding: 0; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.o0-plate i { display: block; width: 120px; height: 46px; border-radius: 50%; background: radial-gradient(ellipse at 45% 35%, #fff3a6, #ffdf3d 55%, #f2c21d);
+  box-shadow: 0 0 0 3px #1f2a44, 0 6px 0 #1f2a44; transition: transform .15s ease; }
+.o0-plate:hover i { transform: translateY(-3px); }
+.o0-plate .os-tell { margin-top: 10px; white-space: nowrap; }
+.o0-plate[hidden] { display: none; }
+
+/* "Try the other way" stands in the middle of the band; "Next" at its right end */
+#tray .btn.o0-mid { margin-left: auto; margin-right: auto; }
