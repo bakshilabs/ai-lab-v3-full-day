@@ -103,7 +103,7 @@ async function evening(first) {
   await room('map'); if (first) await shot('k-back'); await clickAt('clip:k', 700); if (first) await shot('k-back-slip'); await clickAt('ans:change', 700); await clickAt('choice:0', 900); await back();
   if (first) await shot('last');
   await clickAt('quarter', 900); await waitStep('tower', 6000); await sleep(first ? 2500 : 1500); if (first) await shot('tower');
-  await waitStep('result', 120000); await sleep(first ? 3000 : 2000); if (first) await shot('result-places');
+  await waitStep('result', 30000); await sleep(first ? 3000 : 2000); if (first) await shot('result-places');
   await waitHold(); await sleep(600); await shot(first ? 'result' : 'result-again');
 }
 

@@ -146,3 +146,7 @@ hand (`pictures/r2-work/3-result-bell.jpg`, `crop-3-dash.jpg`). The slip part of
 
 **Item 6, Juno's face on the garden walk (should): passes.** On the lawn Juno's head turns towards the camera as far as a head turns, and her eyes
 and mouth show (`pictures/r2-after/1-garden-lawn.jpg`).
+
+**The whole play.** The joined game was played once at 1280 by 720, levels 0 to 6, in one run of 80 minutes with no problems:
+`pictures/run-20261217-005513-straight-0-6/`, whose contact sheet is also kept as `pictures/r2-whole-play-sheet.jpg`. The proof pictures of this
+round have their own sheet, `pictures/r2-after/sheet.jpg`. No new words were needed: the list labels are the house map's own.

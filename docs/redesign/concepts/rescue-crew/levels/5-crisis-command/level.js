@@ -388,7 +388,7 @@ async function toTower() { if (ST.step !== 'last') return; C.moveOn++; acted(); 
   V.setSnowfall(0.35); P.ife.look([...X.CAMS.tower.eye]); await toCam(X.CAMS.tower, ST.repeat ? 1.2 : 2);
   if (!R.lampsLit) { P.ife.pose('point'); SOUND.clunk(); V.lamps(1, false); lampRun(); await sleep(1.4); P.ife.pose('stand'); } else { P.ife.nod(); await sleep(ST.repeat ? 0.8 : 1.4); }
   // the camera looks out over the valley in the blue evening, and the twelve places show what happened, in the order of the clock
-  busy(true); say([W.windowsSay]); await toCam(resultCam(), ST.repeat ? 0.9 : 1.3);   // round 2 item 6: the band while the windows come on V.setCentre(resultCam().at ? [resultCam().at[0], resultCam().at[2]] : [0, 0], 70); ST.step = 'result';
+  busy(true); say([W.windowsSay]); await toCam(resultCam(), ST.repeat ? 0.9 : 1.3); V.setCentre(resultCam().at ? [resultCam().at[0], resultCam().at[2]] : [0, 0], 70); ST.step = 'result';   // round 2 item 6: the band while the windows come on
   const r = { R, answers: dayAnswers(), A: JSON.parse(JSON.stringify(ST.A)), counts: { onTime: R.onTime, late: R.late, wrong: R.wrong.length } }; ST.tries.push(r); ST.shown = ST.tries.length - 1;
   writeRecord(r); await showPlaces(r, false); busy(false);
   showCards(r); if (R.onTime >= 10 && R.wrong.length === 0) found(DISCOVERIES, 'command.evening', { at: cards });
