@@ -99,7 +99,7 @@ const ftarget = async (k) => { for (let i = 0; i < 80; i++) { const p = await P.
 async function fromMap(i) { await mapReady(); await checkMap(`before-${LEVELS[i]}`); await pic(`map-before-${i}`);
   await mapReady(); const t = await gameTarget(`banner${i}`); await press(t, 300); const f = await levelReady(LEVELS[i]); log(`  ${LEVELS[i]} opened from its banner`); return f; }
 async function backToMap(i) { // the level's last button, if the level's script did not press it
-  for (let k = 0; k < 40; k++) { const g = await G(); if (g.playing < 0) break; if (await trayVisible('Go to the yard map')) { await pressTray('Go to the yard map', 300); } await sleep(300); }
+  for (let k = 0; k < 40; k++) { const g = await G(); if (g.playing < 0) break; if (await trayVisible('Go to the yard map')) { await pressTray('Go to the yard map', 300).catch(() => {}); } await sleep(300); }   // the button may go between seeing it and pressing it (the level's own press); the loop then waits for the map
   const g0 = await G(); if (g0.playing >= 0) { fail(`${LEVELS[i]}: the level did not go back to the yard map`); return; }
   await sleep(1500); await pic(`glide-${i}`); const g = await mapReady(); await sleep(400);
   if (!g.played.includes(i)) fail(`${LEVELS[i]}: the game did not count the level as played (${g.played})`);
