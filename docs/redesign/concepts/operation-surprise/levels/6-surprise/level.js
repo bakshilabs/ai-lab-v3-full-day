@@ -417,12 +417,12 @@ async function last(o = {}) {
 // else east of 29.4 between south 30 and 33) moves to the table's north side; the balloons and bunting east of 29.6 are hidden for this step; the
 // door's leaf stands fully open against the wall
 function lastScene() {
-  const eye = V3(CAM_DOOR.eye[0] + 27, 21 - CAM_DOOR.eye[2], 0), toward = (f) => Math.atan2(CAM_DOOR.eye[0] - f.root.position.x, CAM_DOOR.eye[2] - f.root.position.z); void eye;
-  const stand = (id, e, sv, turn) => { const f = folk[id]; if (!f) return; f.show().atPlan(e, sv, 0, 0); f.root.scale.setScalar(f.root.scale.x); f.face(toward(f) + turn); f.pose(id === 'juno' ? 'clip' : 'stand').expr('smile'); };
+  const toward = (f) => Math.atan2(CAM_DOOR.eye[0] - f.root.position.x, CAM_DOOR.eye[2] - f.root.position.z);
+  const stand = (id, e, sv, turn) => { const f = folk[id]; if (!f) return; f.show().atPlan(e, sv, 0, 0); f.face(toward(f) + turn); f.pose(id === 'juno' ? 'clip' : 'stand').expr('smile'); };
   stand('teddy', 33.2, 29.8, -0.75); stand('juno', 33.2, 32.5, 0.75);
-  if (S.chair) S.chair.visible = false; try { const c = window.os6.chairOf; if (c) c.visible = false; } catch (e) { /* none */ }
-  const NORTH = [['leo', 31.0, 29.4]]; for (const [id, e, sv] of NORTH) { const f = folk[id]; if (f) { f.atPlan(e, sv, 0, 0); f.face(toward(f)); } }
-  for (const [id, , , o] of [['pia'], ['mum'], ['granny'], ['ravi'], ['mabel'], ['okoro'], ['dad']].map((x) => [x[0]])) { void o; const f = folk[id]; if (!f || !f.root.visible) continue; const e = f.root.position.x + 27, sv = 21 - f.root.position.z; if (e > 29.4 && sv > 30 && sv < 33) { f.atPlan(e, 29.4, 0, 0); f.face(toward(f)); } }
+  if (folk.leo) { folk.leo.atPlan(31.0, 29.4, 0, 0); folk.leo.face(toward(folk.leo)); }
+  for (const id of ['pia', 'mum', 'granny', 'ravi', 'mabel', 'okoro', 'dad']) { const f = folk[id]; if (!f || !f.root.visible) continue; const e = f.root.position.x + 27, sv = 21 - f.root.position.z;
+    if (e > 29.4 && sv > 30 && sv < 33) { f.atPlan(e, 29.4, 0, 0); f.face(toward(f)); } }
   const x0 = 29.6 - 27; for (const g of [house.party.children[0], house.party.children[1]]) if (g) for (const m of g.children) if (m.position.x > x0) m.visible = false;
   if (house.gardenDoor) house.gardenDoor.rotation.y = -Math.PI + 0.06;
 }

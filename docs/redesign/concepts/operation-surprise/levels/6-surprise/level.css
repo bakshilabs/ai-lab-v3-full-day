@@ -138,3 +138,13 @@
 .os6-shelfout.is-back { animation: os6-back2 .8s ease-in forwards; }
 @keyframes os6-back2 { to { transform: translateY(-60px); opacity: 0; } }
 .os6-hatfly { z-index: 7; }
+
+/* PROUD-PLAN round 2, item 2b: the clue cards lie on the tablecloth in two rows (level.js places each card); no brass rail */
+.os6-shelfout.os6-ontable { left: 0; right: 0; top: 0; bottom: 0; }
+.os6-ontable .os6-shelfcards { position: absolute; inset: 0; display: block; }
+.os6-ontable .os6-shelfcards .os6-clue { position: absolute; pointer-events: auto; box-shadow: 0 4px 8px rgba(20, 28, 48, .3); }
+@keyframes os6-slide-table { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.os6-shelfout.os6-ontable { animation: os6-slide-table .8s ease-out; }
+.os6-shelfout.os6-ontable.is-torn { animation: os6-torn 1s ease-in forwards; }
+.os6-shelfout.os6-ontable.is-back { animation: os6-back3 .8s ease-in forwards; }
+@keyframes os6-back3 { to { transform: translateY(60px); opacity: 0; } }
