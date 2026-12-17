@@ -16,6 +16,10 @@ import { M, G, box, slab, cyl, group, T, hash } from '../../ground/mats.js';
 export const LH = 15.5;
 // PROUD-PLAN round 2 item 1: the same spot, looking more steeply down with a longer lens (the starting values tuned within the plan's limits)
 export const CAM = { eye: [12.6, LH + 2.8, -17.1], at: [-11.4, 0.0, -8.1], fov: 50 };
+// PROUD-PLAN round 3: the view from high above the south side of the ground, looking north and steeply down, so that the whole ground and all five
+// places on the board are in the picture; Marlo and Tip stand side by side at the Lookout's south rail, facing the ground. FIG3 is how large the
+// crowd's figures are drawn in that view (each figure stands for ten visitors, so it may be larger than a person)
+export const CAM3 = { eye: [13, 58, 24], at: [13, 0.0, -4.5], fov: 39 }, FIG3 = 1.35, WHO3 = { marlo: [12.7, -14.75, 0], tip: [14.3, -14.75, 0] };
 export const BOARD_PLACES = ['luna', 'badgers', 'pixelTent', 'pizzaWheel', 'climbingWall'];
 export const OTHERS = ATTRACTIONS.map((a) => a.id).filter((id) => !['mainStage', 'littleStage', 'pixelTent', 'pizzaWheel', 'climbingWall'].includes(id));
 export const SILVER = '#e8eef8', TEAL_BAND = '#3fe0d0';
@@ -30,6 +34,7 @@ export function buildPlace(s, o = {}) {
   // (round 2 item 1: both moved along the west rail, inside it, so that their faces show at the left of the picture, turned to the camera)
   people.marlo = named(R, 'marlo').pose('radio'); people.marlo.at(11.3, LH, -14.3); people.marlo.face(2.71); people.marlo.look([-6, 0, -6]);
   const tip = tipBot(R, { emblem: o.emblem || 'kite', jars: { music: 8, games: 2, food: 2, sport: 1, making: 1 } }); tip.at(11.25, LH, -14.75); tip.face(2.62);
+  if (o.who) { const [mx, mz, mf] = o.who.marlo, [tx, tz, tf] = o.who.tip; people.marlo.at(mx, LH, mz); people.marlo.face(mf); people.marlo.look([mx - 6, 0, mz + 16]); tip.at(tx, LH, tz); tip.face(tf); }
   // the performers: Luna Loop on the Little Stage (the ground's own performer of the loop) and the four Brass Badgers on the Main Stage
   const little = ground.acts.littleStage; if (little.perf) little.perf.g.visible = false;
   people.luna = named(R, 'luna'); people.badgers = [1, 2, 3, 4].map((i) => named(R, `badger${i}`));
@@ -200,7 +205,7 @@ export function buildFlock(R, P, o = {}) {
       if (blocked(o.obs, nx, nz) && !blocked(o.obs, f.x, f.z)) { nx = f.x + dx * sp * dt; nz = f.z + dz * sp * dt; }
       f.x = nx; f.z = nz; let want = Math.atan2(dx, dz), da = want - f.h; da = Math.atan2(Math.sin(da), Math.cos(da)); f.h += da * Math.min(1, dt * 9); }
     // drawing
-    for (const f of F) { const k = f.k * 0.9, walking = !f.stood && f.way, bob = walking ? Math.abs(Math.sin(t * 7 + f.i)) * 0.05 : f.tip ? Math.abs(Math.sin(t * 6 + f.i)) * 0.14 : (f.cheer ? Math.abs(Math.sin(t * 6 + f.i)) * 0.12 : 0);
+    for (const f of F) { const k = f.k * (o.fig || 0.9), walking = !f.stood && f.way, bob = walking ? Math.abs(Math.sin(t * 7 + f.i)) * 0.05 : f.tip ? Math.abs(Math.sin(t * 6 + f.i)) * 0.14 : (f.cheer ? Math.abs(Math.sin(t * 6 + f.i)) * 0.12 : 0);
       const put = (m, y) => { O.position.set(f.x, (y + bob) * k, f.z); O.rotation.set(0, f.h + (f.stood && !f.tip ? Math.sin(t * 0.7 + f.sway) * 0.12 : 0), 0); O.scale.setScalar(k); O.updateMatrix(); m.setMatrixAt(f.i, O.matrix); };
       put(draw.legs, 0.31); put(draw.body, 0.9); put(draw.head, 1.36); O.position.set(f.x + Math.cos(f.h) * 0.24 * k, (0.78 + bob) * k, f.z - Math.sin(f.h) * 0.24 * k); O.updateMatrix(); draw.band.setMatrixAt(f.i, O.matrix);
       if (f.tip) { O.position.set(f.x, (1.72 + bob) * k, f.z); O.scale.setScalar(k); O.updateMatrix(); } else { O.scale.setScalar(0.0001); O.updateMatrix(); } arms.setMatrixAt(f.i, O.matrix); }

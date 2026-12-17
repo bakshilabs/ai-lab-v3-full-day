@@ -3,7 +3,7 @@
 // drags the board desk's slats into a new order, sets Tip's megaphone and Marlo's two switches, and holds a plan to count it: how many stand outside
 // the ropes, how many of Luna Loop's fans missed her, and how many places have nobody watching. Every word comes from the brief or WORDS-WRITTEN.md;
 // sentences the brief gives only as examples are made in words.js in the same pattern and listed in ../../game/NEW-WORDS.md.
-// ?at=<name> opens one step (page-1, calm, trend-1, trend-2, trend-3, surge, loop, why, desk-1, desk-try, desk, paused, plans, hold, result, again, end);
+// ?at=<name> opens one step (page-1, calm, trend-1, trend-2, trend-3, surge, loop, why, desk-1, desk-try, desk, paused, plans, hold, result, again, again3, end);
 // ?speed=N plays faster; ?next=<words> names the last button inside the joined game.
 import { $, says, setTray, btn, setPlace, showTitle, MARK } from '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, QS, cam, view, canvas, tw, wait, renderer } from '../../../level-kit/stage.js';
@@ -18,7 +18,7 @@ import { makeAlive, aliveLabel } from '../../ground/alive.js';
 import { snd, ambience } from '../../ground/fest-sound.js';
 import { kindSvg } from '../../ground/signs.js';
 import { visitor, person } from '../../ground/folk.js';
-import { buildPlace, obstacles, places, buildRopes, buildFlock, CAM, LH, SILVER, OTHERS } from './scene.js';
+import { buildPlace, obstacles, places, buildRopes, buildFlock, CAM, CAM3, FIG3, WHO3, LH, SILVER, OTHERS } from './scene.js';
 import { W, MEGA, NAME, KIND_OF, placeOf, resultOf, countLines, counterWords, whyWords, endWords, START, SURGE } from './words.js';
 
 const PART = 'viral', AT_ = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
@@ -27,15 +27,23 @@ $('label').hidden = true;
 
 // ---- the place --------------------------------------------------------------------------------------------------------------------------------
 const emblemOf = () => { const e = readField('emblem', null); return typeof e === 'string' ? e : e && typeof e === 'object' && typeof e.name === 'string' ? e.name : 'kite'; };
+// ?view=r3 is the arrangement of PROUD-PLAN round 3 (address only until a builder makes it the level's own view); ?who=mx_mz_mface_tx_tz_tface
+// moves Marlo and Tip on the Lookout (address only)
+const R3 = QS.get('view') === 'r3', WHOQ = (QS.get('who') || '').split(/[,_]/).map(Number);
+const WHO = WHOQ.length === 6 && WHOQ.every(isFinite) ? { marlo: WHOQ.slice(0, 3), tip: WHOQ.slice(3, 6) } : R3 ? WHO3 : null;
 const s = newScene(40, { haze: 0 });
-const PL = buildPlace(s, { emblem: emblemOf(), full: W.full }), { ground, R, people, tip } = PL, marlo = people.marlo;
-const OBS = obstacles(ground), P = places(ground, OBS), ROPES = buildRopes(R, P, PL.signTex), flock = buildFlock(R, P, { obs: OBS });
-Object.assign(s, { eye: [...CAM.eye], at: [...CAM.at], fov: CAM.fov, still: true, minAspect: 1.7 });
+const PL = buildPlace(s, { emblem: emblemOf(), full: W.full, who: WHO }), { ground, R, people, tip } = PL, marlo = people.marlo;
+const OBS = obstacles(ground), P = places(ground, OBS), ROPES = buildRopes(R, P, PL.signTex), flock = buildFlock(R, P, { obs: OBS, fig: +QS.get('fig') || (R3 ? FIG3 : 0) });   // ?fig=1.3 draws the crowd's figures larger (address only)
+{ const c = R3 ? CAM3 : CAM; Object.assign(s, { eye: [...c.eye], at: [...c.at], fov: c.fov, still: true, minAspect: R3 ? 2.4 : 1.7 }); }
+// address-only switches for trying a view (PROUD-PLAN round 3); none of them changes anything unless it is given in the address:
+//   ?cam=ex,ey,ez,ax,ay,az,fov   the camera (commas or underscores)     ?ui=off   hides the furniture over the picture     ?hideg=balloon,wheel   hides parts of the shared ground
+{ const qc = QS.get('cam'); if (qc) { const v = qc.split(/[,_]/).map(Number); if (v.length >= 6 && v.every(isFinite)) { s.eye = v.slice(0, 3); s.at = v.slice(3, 6); if (v[6]) s.fov = v[6]; } }
+  for (const k of (QS.get('hideg') || '').split(/[,_]/).filter(Boolean)) { const o = ground[k]; const g = o && (o.isObject3D ? o : o.g || o.root); if (g) g.visible = false; } }
 const alive = makeAlive(s); alive.ground(ground); alive.add(tip, 'tip'); alive.add(marlo, 'person'); alive.add(people.luna, 'performer'); for (const b of people.badgers) alive.add(b, 'performer');
 let HOUR = 19.5; ground.setHour(HOUR);
 
 // ---- the overlay over the picture ----------------------------------------------------------------------------------------------------------------
-const ov = document.createElement('div'); ov.id = 'ov'; view.append(ov);
+const ov = document.createElement('div'); ov.id = 'ov'; view.append(ov); if (QS.get('ui') === 'off') ov.style.visibility = 'hidden';
 const el = (tag, cls, html = '', parent = ov) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; if (parent) parent.append(e); return e; };
 const told = (text, cls = '', parent = ov) => { const e = el('div', `told ${cls}`, '', parent); e.textContent = text; e.dataset.told = 'picture'; aliveLabel(e); return e; };
 const still = (b) => { b.dataset.pressOwn = ''; b.dataset.press = 'quiet'; b.dataset.pressShine = 'no'; b.dataset.pressRing = 'no'; b.classList.remove('next'); return b; };
@@ -167,12 +175,17 @@ function layout() { const w = view.clientWidth, h = view.clientHeight;
     const covered = behind ? false : COVERS().some((r) => r && (inRect(mid, r) || overlap(cb, r))) || hidByPeople(p, [mid, [x, y - eh / 2]]);
     const out = behind || covered || x - ew / 2 < 0 || x + ew / 2 > w || y < 24 || y > h - 4;
     e.style.visibility = out ? 'hidden' : ''; e.style.pointerEvents = out ? 'none' : ''; Object.assign(e.style, { left: `${x}px`, top: `${y}px` }); }
-  if (!bub.hidden) { const f = marloFace(); Object.assign(bub.style, { left: `${f.x + f.w + 14}px`, top: `${Math.max(84, f.y - 10)}px` }); }
+  if (R3) { L.round = 108; Object.assign(rounds.style, { left: `${rr - 3 * L.round - 2 * 8}px`, top: '8px' }); for (const c of roundC) Object.assign(c.style, { width: `${L.round}px`, height: `${L.round}px` });
+    Object.assign(countsEl.style, { left: '74px', right: 'auto', top: '10px' }); Object.assign(scaleEl.style, { left: '74px', top: `${10 + countsEl.offsetHeight + 3}px` });
+    L.leverY = 230; Object.assign(lever.style, { left: `${L.leverX}px`, top: `${L.leverY}px` });
+    Object.assign(switches.style, { left: '16px', top: '116px' }); Object.assign(heldEl.style, { left: '16px', top: `${116 + switches.offsetHeight + 8}px`, width: '170px' }); }
+  if (!bub.hidden) { const f = marloFace(); Object.assign(bub.style, { left: `${f.x + f.w + 14}px`, top: `${Math.max(84, f.y - 10)}px` }); if (R3) { bub.style.top = `${Math.max(10, f.y - 6)}px`; bub.style.maxWidth = `${Math.max(180, L.deskX - 12 - (f.x + f.w + 14))}px`; } }
   if (!secondSlip.hidden) { const ls = stageOf('luna', D.lunaStage), a = ls === 'mainStage' ? ground.acts.mainStage.g : ground.acts.littleStage.g; const b = boxPx(a);
     // never over the board desk, the lever, the counts, the held plans or the stage itself: just below the Little Stage, or, for the Main Stage (whose box
     // reaches under the desk), just left of the lever over the stage's roof
     const sw = secondSlip.offsetWidth, sh = secondSlip.offsetHeight;
-    if (ls === 'mainStage') Object.assign(secondSlip.style, { left: `${L.leverX - 10 - sw}px`, top: `${L.leverY + 110}px` });
+    if (R3) { const c = ropeCount[ls], cx = parseFloat(c.style.left) || b.cx, cy = parseFloat(c.style.top) || b.y; Object.assign(secondSlip.style, { left: `${cx}px`, top: `${cy - (c.offsetHeight || 20) - 1}px` }); }   /* .slip2 is anchored at its bottom middle */
+    else if (ls === 'mainStage') Object.assign(secondSlip.style, { left: `${L.leverX - 10 - sw}px`, top: `${L.leverY + 110}px` });
     else Object.assign(secondSlip.style, { left: `${b.cx - sw / 2 + 16}px`, top: `${b.y + b.h + 14}px` }); void sh; }
   if (whyEl) placeWhy(); }
 
@@ -305,7 +318,7 @@ async function drawRounds(r) { const ls = stageOf('luna', D.lunaStage), luna = r
     return out; }); }
 
 // ---- step 9: the held plans, each shown again and set back on the desk ------------------------------------------------------------------------------
-function drawHeld() { heldRow.replaceChildren(); heldEl.hidden = !REC.tries.length; const list = REC.tries.map((t, i) => [t, i]).slice(-4);
+function drawHeld() { heldRow.replaceChildren(); heldEl.hidden = !REC.tries.length; const list = REC.tries.map((t, i) => [t, i]).slice(R3 ? -3 : -4);
   for (const [t, i] of list) { const r = resultOf(t), b = still(el('button', `held${S.shown === i ? ' now' : ''}`, `${miniDesk(t)}<span class="info"><b>${W.lever[MEGA.indexOf(t.megaphone)]}</b><span class="n">${[r.outside, r.missed, r.nobody].map((n, k) => `<i class="${r.marks[k]}">${n}</i>`).join('')}</span></span>`, heldRow));
     b.type = 'button'; b.setAttribute('aria-label', `${W.held} ${i + 1}`); b.onclick = (e) => { e.stopPropagation(); showHeld(i); }; } layout(); }
 function showHeld(i) { if (S.busy) return tooEarly(); pressed(); const t = REC.tries[i], moved = t.lunaStage !== D.lunaStage; D = copyDesk(t); S.lastHeld = copyDesk(t); drawSlats(); boardShow(); drawControls(); if (moved) actsCross();
@@ -388,7 +401,7 @@ window.fest = { counts: C, get step() { return S.step; }, get phase() { return S
   protect: () => ({ marlo: marloFace(), marloAll: boxPx(marlo.root), tipAll: boxPx(tip.root), desk: rectIn(desk), little: stagePx('littleStage'), main: stagePx('mainStage'), rounds: rectIn(rounds), counts: rectIn(countsEl), held: rectIn(heldEl), why: rectIn(whyEl), lever: rectIn(lever), switches: rectIn(switches), hold: rectIn(holdBtn), back: rectIn(backBtn), scale: rectIn(scaleEl) }) };
 
 // ---- starting the level, or one step of it (?at=) ---------------------------------------------------------------------------------------------
-setScene(s); start(); glass(DISCOVERIES, { slip: 'top' }); showTitle();
+setScene(s); start(); glass(DISCOVERIES, { slip: R3 ? 'left' : 'top' }); showTitle();
 drawSlats(); boardShow(); drawControls(); flock.setDesk(D, { instant: true }); flock.bandFans(true); live = flock.counted(D); drawCounts(null); drawHeld();
 ambience.set({ people: 200, evening: 0.7, stage: 'loop' });
 function skipToDesk(d = SURGE) { D = copyDesk(d); drawSlats(); boardShow(); drawControls(); PL.placeActs(D.lunaStage); flock.setDesk(D, { instant: true }); chalk.hidden = false; pauseBtn.hidden = false; holdBtn.hidden = false; S.mode = 'desk'; pagesLeftAt = performance.now(); stand(W.desk1); deskTray(); setStep('desk'); backBtn.hidden = sameDesk(D, SURGE); layout(); }
@@ -410,6 +423,7 @@ async function begin() { await wait(0.1);
     case 'hold': skipToDesk({ ...SURGE, megaphone: 'normal' }); holdPlan(); return;
     case 'result': { skipToDesk(); await fastHold(SURGE); skipToDesk({ ...SURGE, megaphone: 'normal' }); S.lastHeld = copyDesk(SURGE); await holdPlan(); return; }
     case 'again': { skipToDesk(); await fastHold(SURGE); await fastHold({ ...SURGE, megaphone: 'normal' }); skipToDesk(PLANS.room); S.lastHeld = copyDesk({ ...SURGE, megaphone: 'normal' }); S.plansAsked = true; deskTray(); drawHeld(); showHeld(1); return; }
+    case 'again3': { skipToDesk(); await fastHold(SURGE); await fastHold({ ...SURGE, megaphone: 'normal' }); await fastHold({ ...PLANS.room, secondShow: true }); skipToDesk({ ...PLANS.room, secondShow: true }); S.lastHeld = copyDesk({ ...PLANS.room, secondShow: true }); S.plansAsked = true; deskTray(); drawHeld(); showHeld(2); return; }   // (round 3, for pictures only) three held plans, the last with Luna Loop on the Main Stage
     case 'end': { skipToDesk(); await fastHold(SURGE); await fastHold({ ...PLANS.room, secondShow: true }); drawHeld(); save(); await theEnd(); return; }
     case 'page-1': default: {
       if (REC.order && false) return;

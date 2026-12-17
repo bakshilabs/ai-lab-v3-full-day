@@ -107,3 +107,12 @@
 /* the ending: the whole house dims, and the lights blaze in the child's colour at the surprise */
 .sc-blaze { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .6s ease; mix-blend-mode: screen; }
 .sc-dim { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; background: radial-gradient(ellipse at 50% 60%, rgba(20, 30, 80, .35), rgba(10, 16, 50, .62)); }
+
+/* ROUND 3 (PROUD-PLAN.md, "Round 3"): the ending inside the Sun Room. body.sc-sun is set only while the picture is inside the Sun Room. */
+.sc-dark { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .45s ease; background: #0b1230; }
+.sc-shout { position: absolute; left: 250px; right: 130px; top: 8px; z-index: 5; text-align: center; font: 900 92px/1 var(--font-ui, system-ui, sans-serif); letter-spacing: .04em;
+  text-shadow: 0 4px 0 rgba(20, 28, 48, .9), 0 0 4px rgba(20, 28, 48, .8), 0 0 2px rgba(20, 28, 48, .95); }
+body.sc-sun .sc-list, body.sc-sun .sc-times, body.sc-sun .os-vision, body.sc-sun .os-hat .os-tell, body.sc-sun .sc-lever, body.sc-sun .sc-lever-words { display: none !important; }
+body.sc-sun-low .sc-close { top: auto; bottom: 10px; }
+.os-bubble.sc-from-window { transform: translate(0, -50%); max-width: 360px; }
+.os-bubble.sc-from-window::after { left: -9px; bottom: 50%; margin: 0 0 -9px 0; border: 9px solid transparent; border-left: 0; border-right-color: #fff; }

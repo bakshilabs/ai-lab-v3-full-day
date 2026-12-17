@@ -364,3 +364,100 @@ The five questions of Part 5 above still stand and are not decided here. These a
 2. **The clip in Fake Out! spells its sign "Bothouse Stage"** while its caption says "Boathouse Stage" (`L5/07-odd-marked.jpg`). If this is one of the odd things a child is meant to find, it is a good one and should stay. If it is not, it is a spelling fault in a level about checking, and should be corrected. I could not tell from the pictures; the level's brief will say.
 3. **The festival's sign on the first world map still reads "7Festival FrenzyNext"** (`L0/03-map.jpg`). It belongs to the shared world files and is the first thing a child reads in this game.
 4. **If item 1 cannot be finished in this round,** Go Viral! is the one level I would not be proud to release as it stands. The other six, and the home view, I would.
+
+# Round 3: the view in Go Viral! (17 December 2026)
+
+This round covers one part only, the view in Go Viral! (`levels/4-go-viral`), and it closes the builders' questions 118 and 124. It was designed with test pictures, not by arithmetic: every value below was drawn at 1280 by 720, and the main pictures at 1366 by 768 as well. The arrangement is already in the level's code behind the address switch `?view=r3`, so a child sees no change until a builder makes it the level's own view.
+
+## Round 3, part 1. What a child will now see
+
+The picture no longer looks out from the Lookout's platform. It looks down from high above the south side of the ground, towards the north, as a tidy model of the whole festival at sunset. The Main Stage is at the top with the act on it facing the child and its watchers in rows in front of it; the Little Stage is at the left, the Pizza Wheel in the middle, the Climbing Wall at the right and the Pixel Tent at the lower right. All five places on the board, all fifteen other attractions, every path and all 300 figures are in the picture at once, and nothing stands in front of any crowd: no rail, no floor, no roof, no Tip and no Marlo. When Tip shouts at Loud, the child sees the Little Stage's ropes fill, 90 figures pile up outside them across the path, and the other places empty. When the child shares the board out, the figures walk the paths back to every place.
+
+Marlo and Tip stand side by side at the south rail of the Lookout, which rises beside the Main Stage at the top of the picture with its digital clock. They are small (about 40 pixels tall), because the subject of this level is the crowd. Marlo's bubble still comes from him.
+
+The furniture stands round the edge of the ground. The three counts and the sentence about the small figures are plain white words at the top left, over the land beyond the hedge. Marlo's two switches are under them at the left edge, and the plans that have been held are listed under the switches. The board desk, the megaphone's three buttons and "Hold this plan and count" are where they were. The three round pictures of a result open at the top right, between the Main Stage and the desk. Each counter still stands above its own place.
+
+The proof pictures are in `levels/4-go-viral/pictures/`:
+
+- `r3-b2/01-page-1&view=r3-1280x720.jpg`: the first page, the calm ground.
+- `r3-b3/01-loop&view=r3-1280x720.jpg`: the surge at Loud, with Marlo's bubble. The squashed Little Stage is the first thing the eye goes to.
+- `r3-b1/01-desk&view=r3-1280x720.jpg`: the desk at Loud.
+- `r3-b1/02-result&view=r3-1280x720.jpg`: a result with two held plans.
+- `r3-b5/01-again3&view=r3-1280x720.jpg`: a result with three held plans, Luna Loop on the Main Stage, both switches on and "Second show" above her counter.
+- `r3-b4/01-end&view=r3-1280x720.jpg`: the end, at dusk.
+- `r3-b3-1366/01-desk&view=r3-1366x768.jpg` and `r3-b3-1366/02-result&view=r3-1366x768.jpg`: the same at 1366 by 768.
+- The tries that were not used, kept as a record: `r3-a1` (a lower view from the south, with the tied balloon filling the foreground), `r3-a2` (from the south-west, from the south-south-west, the steep view that was chosen, and the low view with the balloon hidden).
+
+Measured in `r3-b6` at 1280 by 720 (left, top, right, bottom in pixels; the picture is 1280 by 530): the Main Stage 377, 12, 597, 155 and its watchers 428 to 567 by 148 to 211; the Little Stage 293, 230, 358, 278 and its crowd 258 to 366 by 274 to 367; the Pizza Wheel 507, 294, 561, 345; the Pixel Tent 649, 389, 728, 476; the Climbing Wall 732, 191, 776, 257; Marlo at 629, 19 and Tip at 650, 15. Everything on the ground lies left of x 832, where the megaphone's buttons begin.
+
+## Round 3, part 2. The exact arrangement
+
+All of this is in the code now, used only when the address has `view=r3`. The builder's work is to make it the level's only view and to take the old view out.
+
+**The camera** (`scene.js`, `CAM3`): `eye: [13, 58, 24]`, `at: [13, 0, -4.5]`, `fov: 39`. In `level.js` the scene is given `still: true` and `minAspect: 2.4` (not 1.7), so that a 1366 by 768 window shows the same width of ground. The camera never moves.
+
+**The crowd's figures** (`scene.js`, `FIG3`, passed to `buildFlock` as `fig`): drawn at 1.35 where they were drawn at 0.9. Each figure stands for ten visitors, so it may be larger than a person; their places and their walking do not change.
+
+**Marlo and Tip** (`scene.js`, `WHO3`, passed to `buildPlace` as `who`): Marlo at x 12.7, z -14.75 on the Lookout's floor, facing 0 (south), looking at the ground; Tip at x 14.3, z -14.75, facing 0.
+
+**The furniture** (`level.js`, in `layout()`, the block that begins `if (R3)`), at any window size:
+
+- The three counts: left 74, top 10 (to the right of the round map button of the joined game). The sentence about the small figures: left 74, directly under the counts (3 pixels below them).
+- Marlo's two switches: left 16, top 116.
+- "Plans you have held": left 16, 8 pixels under the switches, 170 wide, its cards one under another. It lists the last three held plans, not four (`drawHeld`, `slice(R3 ? -3 : -4)`), because four do not fit above the band.
+- The megaphone's buttons: left as before (112 pixels left of the desk), top 230, fixed.
+- The three round pictures: 108 pixels across (not up to 170), in a row ending 12 pixels left of the desk, top 8.
+- The desk, "Pause", "Hold this plan and count" and "Put the desk back": unchanged.
+- "Second show": anchored at its bottom middle directly above the counter of the stage Luna Loop is on, on either stage.
+- Marlo's bubble: to the right of Marlo, its top at his head, and never wider than the room up to 12 pixels left of the desk.
+- The discovery slip: `glass(DISCOVERIES, { slip: 'left' })`, at the foot of the picture on the left, because at the top it would lie on the counts.
+- The counters above the places, and the round 2 rule that hides a counter while a control or a person stands in front of its place, are unchanged.
+
+**Address switches added** (all in `level.js`, none changes anything unless it is in the address; underscores may stand for commas):
+
+- `view=r3`: the whole arrangement above.
+- `cam=ex,ey,ez,ax,ay,az,fov`: another camera.
+- `fig=1.35`: the size of the crowd's figures.
+- `who=mx,mz,mface,tx,tz,tface`: Marlo's and Tip's places on the Lookout.
+- `ui=off`: hides the furniture over the picture.
+- `hideg=balloon,wheel`: hides named parts of the shared ground (used only for the tries that were not chosen).
+- `at=again3`: opens a result with three held plans, the last with Luna Loop on the Main Stage and a second show.
+
+**What the builder changes:**
+
+1. In `level.js`, make `R3` always true (or remove the name and keep only its branches), and remove the old branches: the old camera `CAM`, the old places of the counts, the scale, the switches, the held list, the lever and the round pictures, the old two places of "Second show", and `slice(-4)`. Keep `cam`, `fig`, `who`, `ui`, `hideg` and `again3` as address-only switches.
+2. In `scene.js`, remove `CAM` and the old places of Marlo and Tip in `buildPlace`, and rename nothing else. The file's opening comment and the comment above the camera must say what the view now is.
+3. In the level's `BRIEF.md`, replace the paragraph that begins "The camera stands on the Lookout's platform" and the two bullets about Marlo's and Tip's sizes with a short statement of this arrangement, and say that it was decided in round 3. Change no words that a child reads.
+4. Leave `ground/` alone. `ground/layout.js` still holds an older camera for this level's postcard (`CAMERAS.viral`); if the joined game uses it for a picture of this level, tell the main session and change nothing.
+
+## Round 3, part 3. How the builder knows each piece is done
+
+Take single pictures with `NODE_PATH=$(npm root -g) node <full path>/levels/4-go-viral/play.mjs <new run name> --at page-1,loop,desk,result,again3,end` at 1280 by 720, and `--size 1366x768 --at desk,result`, with no `view=r3` in the address. They must look like the proof pictures named in part 1, and in each:
+
+- All five places on the board and the Lookout with Marlo and Tip on it are in the picture, and no rail, floor, roof or person stands in front of any crowd.
+- In `loop` and `desk` the crowd outside the Little Stage's ropes is plain to see, and the Main Stage's watchers stand in whole rows in front of the stage.
+- No control lies on a crowd, on a counter or on other words. The counts are whole and clear of the Main Stage's roof. In `again3` the third held card ends above the band, "Second show" stands above the Main Stage's counter, and the first round picture does not cover that counter's figures.
+- In `loop` Marlo's bubble does not touch the desk.
+- In `end` the desk, the switches and the buttons are gone and the counts keep their marks.
+- `window.fest.measure()` (the play script's `--js` flag can print it) gives every attraction's `act` box inside x 0 to 832 and y 0 to 545.
+
+## Round 3, part 4. What the builder must check afterwards
+
+- The level's own play (`levels/4-go-viral/play.mjs <new run name> --back`) passes with no errors, and its word check (`words-check.mjs`) passes. The play script presses by the targets the level gives, not by fixed positions, so no press should need a new aim; if one does, aim it at the thing's new place and change nothing else.
+- In that play, look at the pictures of the trend (`trend-1` to `trend-3`), the why card, the dragging of a slat, "Pause", Florence's two plans and a discovery slip. The slip now stands at the foot of the picture on the left for six seconds; it must not cover "Hold this plan and count" or the desk.
+- The pointing ring on the first page still finds the Big Board and the Little Stage.
+- Nothing else in the level changes: the numbers, the words, the order of the steps, the record and the discoveries are as they were.
+- At the end, the whole joined game (`game/play.mjs`) is played once at 1280 by 720 and its contact sheet is looked at, when no other play is using the machine.
+
+## Round 3, part 5. Words needed from the writer
+
+None. No sentence that a child reads names the Lookout, the rail or where the child is standing.
+
+## Round 3, part 6. Things for the owner
+
+- **The child no longer stands on the Lookout.** The direction and the level's brief put the camera on the Lookout's platform with Marlo and Tip large at the rail. Two rounds showed that no view from that platform can hold the whole crowd: the platform's own floor and rail, the Main Stage's roof, and Marlo and Tip themselves were in the way, and three of the board's five places were behind the camera. The view from high above the south side shows everything, and Marlo and Tip are now small figures on the Lookout. This is the one thing in round 3 that goes beyond what the direction said.
+- **There is no sky in the picture** (round 2 already accepted this). Sunset is carried by the warm light, the long shadows and the lanterns, and the end of the level turns to dusk.
+- **The list of held plans shows the last three, not the last four.** Every held plan is still kept in the record.
+- **The Big Wheel is mostly behind Marlo's switches and the held plans**, and the Kite Workshop at the bottom left is partly behind the third held card. Neither is a place on the board.
+- **Tip's megaphone can no longer be seen swinging up**, because Tip is small. The megaphone's button still clicks to "Loud" by itself and the three notes still sound. If the owner wants the shout itself to be seen, a later piece of work could draw rings spreading over the ground from the Lookout; it has not been designed or tried.
+- **Still not checked:** the level has not been played whole in this view, the discovery slip has not been pictured in its new place, and nobody has watched the crowd move at full speed on a machine with a graphics card.
