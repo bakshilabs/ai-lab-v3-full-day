@@ -44,7 +44,7 @@ The builder of round 1 of the proud test carried out `PROUD-PLAN.md` in the clou
 ### 5. Things to click that are not yellow
 
 - **Navigation Malfunction, done.** The three switches stand on yellow plates while they can be flipped (`levels/3-navigation-malfunction/pictures/r1-check/at=choose.jpg`); the instruments, the tape and the two cards have a yellow rim or edge while they can be pressed, and "Fly" has the plain yellow fill (`levels/3-navigation-malfunction/pictures/r1-item5-6/`).
-- **Abort Drill, done in code, not seen.** The three trouble lamps have a yellow rim while they can be pressed; in the pictures taken they could not be pressed, so the rim was not seen.
+- **Abort Drill, done.** The three trouble lamps have a yellow rim while they can be pressed (`game/pictures/r1-whole-5/L4/12-wiring-start.jpg`) and none while they cannot.
 - **The opening:** see O2.
 
 ### 6. Navigation Malfunction: Zara's face
@@ -87,3 +87,19 @@ The builder of round 1 of the proud test carried out `PROUD-PLAN.md` in the clou
 ### 11. The closing
 
 - **K1 to K4, not done.** Only the words of item 10 were added.
+
+### The whole play after the work
+
+The joined game was played whole at 1280 by 720 with `game/play.mjs`, in the cloud copy, in three parts because the cloud machine is shared and slow: the opening in `game/pictures/r1-whole/` (no problems in the opening), Engine Fire to Abort Drill in `game/pictures/r1-whole-5/` (`--from 1`) and T-Minus 60 and the closing in `game/pictures/r1-whole-6/` (`--from 5`, which ended with "no problems" and no page errors). Each part carried the device's memory from the part before it. Every level went back to the base map with its mark.
+
+Three waits in the levels' own play scripts were too short for a slow machine and stopped the earlier tries (`r1-whole-2` to `r1-whole-4`, and the T-Minus 60 part of `r1-whole-5`). They were repaired without weakening any check:
+
+- `levels/1-engine-fire/play.mjs`, the second warning: the engine cuts out about three and a half burn seconds after the warning, and on this machine taking the picture took longer than that. The script now presses the level's own Pause button at once, takes the picture, and then moves the lever, which lets the burn go on (the level's own rule).
+- `levels/1-engine-fire/play.mjs`, the end of the clean burn: it now waits while the burn clock is still moving and fails only if the clock stands still for a whole minute, instead of a fixed minute in all.
+- `levels/5-t-minus-60/play.mjs`, the held count, the balloon, the last count, the lift-off views, Zara's call and the result: they now wait while the level is still moving (its step, clock, view, time of day or phase) and fail only if nothing changes for 90 seconds.
+
+Seen in the whole play and left for the director: in the closing, the picture `game/pictures/r1-whole-6/L6/16-mars.jpg` still has the trail sentence in the band when Mars comes into view (the Mars sentence follows a moment later); the beach view of the lift-off (`game/pictures/r1-whole-6/L5/42-liftoff-beach.jpg`) has a white glow of steam beside the pad; and the decision desk shows "Go" in yellow during the lift-off.
+
+One contact sheet of the main pictures of this round is `game/pictures/r1-contact-sheet.jpg`. The whole play's own sheets are `game/pictures/r1-whole/sheet.jpg`, `game/pictures/r1-whole-5/sheet.jpg` and `game/pictures/r1-whole-6/sheet.jpg`.
+
+Not tried in this round: the routes for going back, careless play, the questions and the closings (`--back`, `--careless`, `--questions`, `--closings`), pictures at 1366 by 768, and a play on the MacBook.
