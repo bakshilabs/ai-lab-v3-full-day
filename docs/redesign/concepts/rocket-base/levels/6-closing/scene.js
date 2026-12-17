@@ -234,4 +234,4 @@ export function probe() { const p = (v) => (v && scr(v) ? scr(v).map(Math.round)
     if (!cs.length) return null; return [Math.round(Math.min(...cs.map((c) => c[0]))), Math.round(Math.min(...cs.map((c) => c[1]))), Math.round(Math.max(...cs.map((c) => c[0]))), Math.round(Math.max(...cs.map((c) => c[1])))]; };
   const h = (pp) => (pp ? [p(headTop(pp)()), p(pp.root.getWorldPosition(new THREE.Vector3()))] : null);
   return { view: [view.clientWidth, view.clientHeight], k: dsk(), imani: h(imani), gus: h(gus), priya: h(priya), wen: h(wen), flop: h(flop), flump: h(flump), tick: tick ? p(tick.root.localToWorld(new THREE.Vector3(0, 2, 0))) : null,
-    radio: p(radioPoint()), clip: p(clipPoint()), pad: p(new THREE.Vector3(PX, 2, PZ)), trailTop: p(new THREE.Vector3(PX + 150, 236, PZ - 60)), trailMid: p(new THREE.Vector3(PX + 40, 100, PZ - 20)), table: table ? box(table) : null }; }
+    radio: p(radioPoint()), clip: p(clipPoint()), pad: p(new THREE.Vector3(PX, 2, PZ)), trailTop: p(new THREE.Vector3(PX + 460, 236, PZ - 60)), trailMid: p(new THREE.Vector3(PX + 100, 121, PZ - 26)), table: table ? box(table) : null }; }

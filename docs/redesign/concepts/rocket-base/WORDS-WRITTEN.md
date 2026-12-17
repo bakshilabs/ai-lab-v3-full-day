@@ -665,3 +665,20 @@ Assumed: the brief gives Florence only the one sentence W71 (“That is Kestrel,
 ### What I could not write without a decision from the owner
 
 Nothing. Every item of Part 4 is written for the plan's recommended answer. Two points are for the director and the builder, and are marked "Assumed:" above. First, P4-7 is written to fit about 40 letters a line, and a builder who finds the band narrower or wider than that should tell the director before changing a word. Second, P4-5 may be left out in favour of silence if the director prefers it.
+
+
+## Proud test, round 2
+
+**R2-1 (round 2, part 5, item 1: Abort Drill, Florence, at the last result when every drill ended safely).** Florence's band at the end of the second full drill, when all six drills ended safely and five flights went on. It replaces the present sentence, which is the string `best` in `levels/4-abort-drill/level.js` (and in the brief's step 11), and which runs to four lines:
+
+> Every drill ended safely, and Kestrel only gave up the flight when nothing else was safe. For failing engines after lift-off, Escape was the best plan there was.
+
+The new sentence is two short sentences of 97 letters and spaces in all, so that it fits three lines of the band and not four:
+
+> Every drill ended safely. For failing engines after lift-off, Escape was the best plan there was.
+
+Both meanings are kept: every drill ended safely, and Escape was the best plan there was for failing engines after lift-off. The clause "Kestrel only gave up the flight when nothing else was safe" is dropped because Escape's being the best plan for failing engines already says it, and the strip at the top of the picture already gives the two counts, so the band does not repeat them.
+
+Where it goes: the string `best` in the words of `levels/4-abort-drill/level.js`, shown only when all six drills ended safely and five flights went on. The other all-safe case (fewer than five flights went on) keeps its present sentence `gentler`, which is three lines already and is not changed. The sentence is true whichever plan the child chose for the other five troubles, because it says nothing about them, and it is never beside a cross, since six safe drills give a tick.
+
+Assumed: the band holds about 45 letters a line at 1280 by 720, as the plan's three-line target implies, so 97 letters make three lines at most. If the builder finds a line shorter, he tells the director before changing a word.

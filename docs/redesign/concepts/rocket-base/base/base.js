@@ -247,7 +247,7 @@ export function buildBase(s, o = {}) {
   B.setFlags(o.flags ?? 0, o.colour);
   B.wind = 1; B.setWind = (k) => { B.wind = k; return B; };
   // the launch trail: a white trail that curls up into the sky from the pad, after T-Minus 60
-  const tp = []; for (let i = 0; i <= 40; i++) { const t = i / 40; tp.push(new THREE.Vector3(ROCKET_AT.pad[0] + Math.pow(t, 2.2) * 150, 6 + t * 230, ROCKET_AT.pad[1] - Math.pow(t, 1.6) * 60)); }
+  const tp = []; for (let i = 0; i <= 40; i++) { const t = i / 40; tp.push(new THREE.Vector3(ROCKET_AT.pad[0] + Math.pow(t, 2.2) * 460, 6 + t * 230, ROCKET_AT.pad[1] - Math.pow(t, 1.6) * 60)); }
   const trailM = new THREE.MeshLambertMaterial({ color: '#f4f6fa', transparent: true, opacity: 0.72, emissive: '#ffffff', emissiveIntensity: 0.08, depthWrite: false }); B.trail = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tp), 120, 0.8, 12), trailM);
   { const pa = B.trail.geometry.attributes.position, c0 = new THREE.Vector3(); for (let i = 0; i < pa.count; i++) { const k = Math.floor(i / 13) / 120, p = new THREE.CatmullRomCurve3(tp).getPointAt(Math.min(1, k)); c0.set(pa.getX(i), pa.getY(i), pa.getZ(i)).sub(p).multiplyScalar(1 + k * 3.5).add(p); pa.setXYZ(i, c0.x, c0.y, c0.z); } B.trail.geometry.computeVertexNormals(); }
   B.trail.visible = false; g.add(B.trail);

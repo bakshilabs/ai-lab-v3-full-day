@@ -85,7 +85,7 @@ export const CAMS = {
   beach: () => ({ eye: beachEye, at: beachEye.clone().add(new THREE.Vector3(Math.sin(beachB) * 50, 50 * Math.tan((BEACHV[6] || 0) * Math.PI / 180), -Math.cos(beachB) * 50)), fov: BEACHV[4], shift: BEACHV[5] }),
 };
 // the trail's own curve (base.js), so that in the beach view Kestrel flies at the head of its trail
-export function trailPoint(t) { return new THREE.Vector3(PX + Math.pow(t, 2.2) * 150, 6 + t * 230, PZ - Math.pow(t, 1.6) * 60); }
+export function trailPoint(t) { return new THREE.Vector3(PX + Math.pow(t, 2.2) * 460, 6 + t * 230, PZ - Math.pow(t, 1.6) * 60); }
 export const CAMFIT = { w: 0, h: 0 };
 let shakeT = 0;
 function fitCam(camera) {
