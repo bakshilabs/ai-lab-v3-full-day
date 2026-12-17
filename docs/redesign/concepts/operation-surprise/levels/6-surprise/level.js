@@ -328,10 +328,11 @@ async function quiz(o = {}) {
 const SHELF_SHOWN = (() => { const n = +QS.get('shelfn'); if (!n) return SHELF; const all = Object.keys(CARDS); return Array.from({ length: n }, (_, i) => (i < SHELF.length ? SHELF[i] : all[i % all.length])); })();
 function placeCards(sh) { const cs = [...sh.querySelectorAll('.os6-clue')], n = cs.length; if (!n) return; const per = Math.ceil(n / 2), step = n <= 16 ? 155 : Math.min(155, 1090 / (per - 1));
   const vw = view.clientWidth; cs.forEach((c, i) => { const row = i < per ? 0 : 1, col = row ? i - per : i, inRow = row ? n - per : per, w = (inRow - 1) * step + 150, x0 = 20 + Math.max(0, (Math.min(vw, 1280) - 40 - w) / 2);
-    c.style.left = `${Math.round(x0 + col * step)}px`; c.style.top = `${row ? 424 : 318}px`; c.style.zIndex = String(1 + i); }); }
+    // the second row stands on its bottom line (524), so that a card of four or five lines is never cut by the band; the first row lies over it
+    c.style.left = `${Math.round(x0 + col * step)}px`; c.style.top = `${row ? Math.min(424, 524 - c.offsetHeight) : 318}px`; c.style.zIndex = String(row ? 1 + col : 40 + col); c.dataset.z = c.style.zIndex; }); }
 function shelfEl() { const sh = el('div', 'os6-shelfout os6-ontable'); const cards = SHELF_SHOWN.map((id) => ({ id, ...CARDS[id] })).filter((c) => c.text);
   sh.innerHTML = `<div class="os6-shelfcards">${cards.map((c) => PIC.clueCard({ id: c.id, device: c.title || c.device, text: c.text })).join('')}</div>`; view.append(sh); placeCards(sh);
-  sh.querySelectorAll('.os6-clue').forEach((c, i) => { c.addEventListener('pointerenter', () => { c.style.zIndex = '60'; }); c.addEventListener('pointerleave', () => { c.style.zIndex = String(1 + i); }); });
+  sh.querySelectorAll('.os6-clue').forEach((c, i) => { c.addEventListener('pointerenter', () => { c.style.zIndex = '90'; }); c.addEventListener('pointerleave', () => { c.style.zIndex = c.dataset.z; }); });
   return sh; }
 async function clues(o = {}) {
   const my = ++S.gen; S.part = 'clues-1'; hush(); said.hide(); setTray([]); says([SAY.thanks]); hat.el.hidden = false; { const t = hat.el.querySelector('.os-tell'); if (t) t.hidden = true; }
@@ -420,7 +421,7 @@ function lastScene() {
   const toward = (f) => Math.atan2(CAM_DOOR.eye[0] - f.root.position.x, CAM_DOOR.eye[2] - f.root.position.z);
   const stand = (id, e, sv, turn) => { const f = folk[id]; if (!f) return; f.show().atPlan(e, sv, 0, 0); f.face(toward(f) + turn); f.pose(id === 'juno' ? 'clip' : 'stand').expr('smile'); };
   stand('teddy', 33.2, 29.8, -0.75); stand('juno', 33.2, 32.5, 0.75);
-  if (folk.leo) { folk.leo.atPlan(31.0, 29.4, 0, 0); folk.leo.face(toward(folk.leo)); }
+  if (folk.leo) { folk.leo.atPlan(28.4, 29.4, 0, 0); folk.leo.face(toward(folk.leo)); }
   for (const id of ['pia', 'mum', 'granny', 'ravi', 'mabel', 'okoro', 'dad']) { const f = folk[id]; if (!f || !f.root.visible) continue; const e = f.root.position.x + 27, sv = 21 - f.root.position.z;
     if (e > 29.4 && sv > 30 && sv < 33) { f.atPlan(e, 29.4, 0, 0); f.face(toward(f)); } }
   const x0 = 29.6 - 27; for (const g of [house.party.children[0], house.party.children[1]]) if (g) for (const m of g.children) if (m.position.x > x0) m.visible = false;

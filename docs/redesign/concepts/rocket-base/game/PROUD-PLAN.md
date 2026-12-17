@@ -185,3 +185,183 @@ Files: `levels/6-closing/scene.js`, `level.js`. Pictures: `L6/02-radio.jpg`, `14
 2. **Engine Fire and T-Minus 60 have no music, by the direction's choice, and the owner has not chosen music for Rocket Base.** My recommendation is to keep those two levels without music, since the quiet suits a countdown, and to choose one new piece for the lift-off and the closing when the owner next picks music.
 3. **The world map sign for this game reads "12Rocket BaseNext" in the picture.** It comes from the shared world module, so the same fault may show in games 7 to 11. My recommendation is that the module's own builder repairs it once for all six games.
 4. **The base map is dark for two of its eight showings because it follows the story's time of day.** I have told the builder to keep the time of day but to light it so that everything can be read. If the owner would rather the map always showed daylight, that is simpler and I would not object.
+
+# Round 2
+
+Written on 17 December 2026 by a second reviewer who did not design or build the game, did not write the plan above and was given nobody else's opinion of it. I judged the game from the contact sheet of round 1 (`game/pictures/r1-contact-sheet.jpg`), from the three sheets of the whole play after round 1 (`game/pictures/r1-whole/sheet.jpg`, `r1-whole-5/sheet.jpg` and `r1-whole-6/sheet.jpg`), from about seventy of their pictures at full size (at least four from every level), from every "after" picture that the builder names in "Round 1 carried out" in `NOTES.md`, and from the code where an item needed exact names. Every path below starts at `docs/redesign/concepts/rocket-base/`. Positions "in the picture" are in pixels at 1280 by 720, where the picture above Florence's band is 530 pixels high (545 on the base map).
+
+The pictures were made in the cloud on a machine without a graphics card. I have not counted missing soft shadows or odd timings against the game. Two things I could not tell apart from the machine are named where they come up. As before, nobody can judge from still pictures how smooth the movement is, whether the sounds and the planned silences are right, or whether everything answers the pointer like a toy. I saw no picture at 1366 by 768, and the routes for going back, careless play, the questions and the closings were not played after round 1.
+
+The rules at the top of this plan ("How builders must use this plan") hold for round 2 without change, except that the work is done and pictured in the cloud copy. Where an item below gives a different number or arrangement from the plan above for the same thing, the one below is the one to build. This is the last round. It holds only what a child would notice, in the order in which it matters, and it is sized for one builder and about three hours on a slow machine: items 1 to 4 are "must" and come first, and the builder stops after item 4 if the time is gone.
+
+## Round 2, part 1. What round 1 did, item by item
+
+**12, the shared base.** B1 is done: Zara's face is whole wherever it shows (`levels/3-navigation-malfunction/pictures/r1-check/at=choose.jpg`, `game/pictures/r1-whole-5/L3/09-choose.jpg`). B2 is done: the bunker and Launch Control kept their light (`levels/1-engine-fire/pictures/r1-check/at=warning-a.jpg`, `levels/5-t-minus-60/pictures/r1-check/at=poll.jpg`). B3 is not done: the bunker's floor is still a smeared pattern (`game/pictures/r1-whole-5/L1/13-warning-a.jpg`). It is dropped from this round, because a child looks at the gauges and not the floor.
+
+**1, the lift-off.** L1a is half done. The window is clear and Imani is lit, but Kestrel is about 220 pixels tall, stands on the pad and shows no flame, so nothing in the picture says that it is leaving (`levels/5-t-minus-60/pictures/r1-liftoff-try4/at=liftoff-room_speed=4.jpg`, `game/pictures/r1-whole-6/L5/40-liftoff-room.jpg`). L1b is not met: a white striped wall leans across the left third, the launch tower stands in front of Kestrel, the crowd are dark stretched shapes and no rocket can be seen climbing (`levels/5-t-minus-60/pictures/r1-liftoff-try3/at=liftoff-lawn_speed=4.jpg`, `game/pictures/r1-whole-6/L5/41-liftoff-lawn.jpg`). L1c is not met: the buildings lean, the trail is a short arc that leaves the top of the picture, a white glow sits beside the pad and Kestrel is not in the picture (`r1-liftoff-try4/at=liftoff-beach_speed=4.jpg`, `game/pictures/r1-whole-6/L5/42-liftoff-beach.jpg`). L1d is done. This is item 1 below.
+
+**2, the base map.** M1 is not done and M2 was kept by going back to the steep camera (`game/pictures/r1-map-3/01-map=1.jpg`, `game/pictures/r1-whole-5/010-game-map-before-4.jpg`): the hall still leans across the picture and there is no sky. M3 is done: the dusk and dawn maps can be read (`game/pictures/r1-whole-5/004-game-map-before-2.jpg`, `game/pictures/r1-whole-6/004-game-map-before-6.jpg`). M4 cannot be seen: no person can be made out on any map picture. M5 is done. M6 is partly done: the roll-out is played and its half-way picture is the best picture of the base in the game (`game/pictures/r1-map-2/04-map=3_glide=3_rollat=0_5.jpg`, `game/pictures/r1-whole-5/008-game-glide-3.jpg`); the glide after T-Minus 60 shows the empty pad at dawn but the trail is hard to find (`game/pictures/r1-map-3/03-map=5_glide=5_holdglide.jpg`); the glide after Engine Fire ends on a dark tilted shape that shows no mark at all (`game/pictures/r1-map-3/02-map=1_glide=1_holdglide.jpg`). This is item 5 below.
+
+**3, Shake Test.** S1 and S2 are not done (`game/pictures/r1-whole-5/L2/13-explore.jpg`). S3 is done: the histories stand in rows that do not touch (`levels/2-shake-test/pictures/r1-check3/at=result.jpg`). S4 is half done: the two buttons show all their words, "Weight" is still cut by the band and "Too heavy to reach space" still lies over the people (`game/pictures/r1-whole-5/L2/28-measure-pipe.jpg`). S5 looks done: the specks are gone from the pictures after a shake has ended (`L2/40-end.jpg`), though a few show in `L2/33-result-1.jpg`, which may be taken within the two seconds. S6 is not done. This is item 6 below.
+
+**4, the opening.** O1 is done and it changes the level: three whole people stand beside the launcher (`game/pictures/r1-whole/L0/09-paint.jpg`, `14-ordinary.jpg`). O2 is met (`L0/14-ordinary.jpg`). O3 is done for the launcher; the model lying on the grass after the gust is small and easy to miss (`L0/21-gust-landed.jpg`), and I leave it. O4 was left, rightly. O5 is written for the shared module's builder.
+
+**5, things to click that are not yellow.** Done in Navigation Malfunction (`game/pictures/r1-whole-5/L3/13-gyro-freeze.jpg`, `31-route-plan.jpg`) and in Abort Drill (`L4/12-wiring-start.jpg`). One new breach of the same rule is in item 1: the decision the child has kept stays yellow on the desk while nothing can be pressed (`game/pictures/r1-whole-6/L5/39-last-ten.jpg` to `44-result.jpg`).
+
+**6, Zara's face.** Done, and the two cards keep their place (`levels/3-navigation-malfunction/pictures/r1-item5-6/`).
+
+**7, T-Minus 60's room.** C2, C4, C6 and C8 are done (`levels/5-t-minus-60/pictures/r1-check2/at=held.jpg`, `game/pictures/r1-whole-6/L5/06-poll.jpg`, `20-decide.jpg`). C5 is done and seen: the opened balloon reading has dark words on its paper (`L5/16-look-balloon.jpg`). C1 and C7 are not done and I withdraw them (decision 3 below). C3 is not done: the ring round the window is still a wide oval that crosses the clock (`L5/23-pin-balloon.jpg`); it is item 7 below.
+
+**8, Abort Drill.** A1 is not done (`game/pictures/r1-whole-5/L4/06-board.jpg`). A2, A3, A4 and A5 are done (`levels/4-abort-drill/pictures/r1-check/at=board.jpg`, `at=result.jpg`, `game/pictures/r1-whole-5/L4/24-first-escape-leap.jpg`). A6 was not checked; in `L4/29-first-full-drill.jpg` the slip covers no plug. A1 is item 3 below.
+
+**9, Engine Fire.** E1 is not done: at full power the only flame to be seen is a pale strip about 40 pixels wide between the engine bell and the tops of the gauges (`game/pictures/r1-whole-5/L1/31-clean-burn.jpg`). E2 is done (`L1/13-warning-a.jpg`). E3 is half done: the words are true, Gus cannot be seen at the stand. E4 is done and seen: the heat picture opens large with the pale jet plain in it (`L1/27-look-b-heatpic.jpg`); its foot runs under the band, which I leave. E5 is done and seen: rings already looked at are thin (`L1/16-look-a-plug-2.jpg`). E6 is done and seen (`L1/34-again.jpg`). E7 is not done. E1, E3 and E7 are item 2 below.
+
+**10, Florence's band.** Done in every place the plan named (`L1/29`, `L3/12-gyro-flying.jpg`, `L4/24`, `L5/39-last-ten.jpg`, `L5/43-in-space.jpg`, `L6/16-mars.jpg`).
+
+**11, the closing.** K1 to K4 are not done (`game/pictures/r1-whole-6/L6/14-jobs-all.jpg`, `16-mars.jpg`). They are item 4 below.
+
+## Round 2, part 2. The four questions, answered afresh
+
+1. **Is it long enough? Yes.** Nothing was taken away. Every test still has its second try, and the whole play shows between thirty-five and fifty real steps in each test.
+2. **Does it need more activities or scenes? No new activity and no new scene.** Round 1 added the one missing scene that mattered most on the map, the roll-out. Three sights that the direction promises are still not shown, and they are sights, not activities: Kestrel leaving the ground, the engine's flame, and Gus at the test stand.
+3. **Would I be proud of it? Of more than half of it now, and not yet of the whole.** I would show anyone the opening since round 1 (`L0/09-paint.jpg`), the whole of Navigation Malfunction (`L3/13-gyro-freeze.jpg`, `L3/46-zara-flying.jpg`), the decision in Launch Control with Tick's bubble and the opened balloon reading (`L5/13-held.jpg`, `L5/16-look-balloon.jpg`), the roof at sunrise (`L6/02-radio.jpg`), the question sheets (`L6/08-q2.jpg`) and the roll-out (`008-game-glide-3.jpg`). I would not be proud of five things. The lift-off, which is the reward of the game and of twelve games, shows a rocket standing still in the first view and no rocket in the second and third. Engine Fire is a level about a burning engine in which no flame can be found. In Abort Drill the left half of the picture is still a giant sack doll hugging the capsule and a person with no face. Shake Test is still a narrow post between grey walls with people 40 pixels tall at its foot. The base map still looks down a leaning wall with no sky.
+4. **Am I impressed by the experience a child will have? Partly, and more than before.** The thinking is as good as anything in the twelve games, and round 1 cleared away most of what stood between a child and that thinking: the words fit, the things to click are yellow, Florence's band is true at every moment. A child will still feel the hour sag at exactly the moment it should soar, because after saying "Go" the child watches twelve seconds in which Kestrel cannot be seen to fly.
+
+| Level | Proud now? | What still stands in the way |
+|---|---|---|
+| 0, the opening | Yes | The landed model is small (`L0/21-gust-landed.jpg`); left as it is. |
+| 1, Engine Fire | Not yet | No flame; Gus unseen at the stand; Gus's head and Captain Imani cut by the edges (`L1/31-clean-burn.jpg`, `L1/29-fix-b-gus-at-the-stand.jpg`); item 2. |
+| 2, Shake Test | No for the picture, yes for the play | The parts are smaller than their rings, sky shows at both edges, the people are specks (`L2/13-explore.jpg`); item 6 does what can be done, and decision 2 says what cannot. |
+| 3, Navigation Malfunction | Yes | Nothing. |
+| 4, Abort Drill | Not yet | The stage beside the board (`L4/06-board.jpg`); item 3. The two chips for earlier tries cover the clock and the heading "After lift-off" at the result (`L4/33-second-full-drill.jpg`); left as it is. |
+| 5, T-Minus 60 | Yes for the decision, no for the launch | The three views of lift-off, and the kept decision shown in yellow; item 1. The oval rings; item 7. |
+| 6, the closing | Nearly | Wen has no face under "Weather forecaster", and the look upward shows a short hook of trail (`L6/14-jobs-all.jpg`, `L6/16-mars.jpg`); item 4. |
+| The base map | No | The camera (`010-game-map-before-4.jpg`) and the glide after Engine Fire; item 5. |
+
+## Round 2, part 3. Decisions on the builder's five questions
+
+1. **The world map's sign.** This stays with the builder of the shared world module and with the owner (Part 5, question 3, above). Nothing is done here.
+2. **Shake Test's heights.** The brief's four heights cannot be true together, and the builder was right to stop. The decision is that the rocket's size wins, because size is this game's character: the camera, the table and the top half of Kestrel stay exactly as they are, and Priya stays at her true size in her lift, because she must stand beside the part she measures. The camera stands at a child's eye height, so the horizon lies 48 pixels above the band and nobody standing on the floor can ever rise far above it; bringing people nearer would only hide them behind the control desk. The brief's heights for Priya, Tick and Zara are therefore withdrawn for this level, and items S1 and S6 of the plan above are withdrawn with them. What is done instead is item 6: the two missing walls are closed, and the parts are made large enough to be known.
+3. **T-Minus 60's window.** Nothing in the room moves. During the decision Kestrel already stands whole in the middle pane above the crew screen, about 180 pixels tall (`L5/06-poll.jpg`), and the room view of the lift-off now clears the window, which is when the window matters. Items C1 and C7 of the plan above are withdrawn. Wen is seen whole, with a face, in the closing (item 4).
+4. **The base map's camera.** The map is seen from the south, not from the south-west, at the angle of the roll-out picture that round 1 already made (`008-game-glide-3.jpg`): from there the hall stands upright at the left, the pad and the sea are in the middle and at the right, the lawn and Launch Control are in front, and the seven signboards do not line up behind one another. The words on each board are a plate that stands at a fixed small distance from its board and is joined to it by a thin line, so no two plates touch. The exact camera and the seven distances are in item 5. This is still "a high view across the lawn and the hall to the pad and the sea"; only the corner has moved.
+5. **The flame badge after Engine Fire.** Kestrel is not turned, the hall gets no window and the badge is not moved. The direction gives Engine Fire a second mark, the second flag on the lawn. The glide after Engine Fire goes to the flagpoles and shows the second flag there (item 5). The flame badge is first seen when Kestrel rolls out, where it already shows well (`008-game-glide-3.jpg`).
+
+## Round 2, part 4. The work, most important first
+
+### 1. T-Minus 60: the lift-off, in three views that show Kestrel flying (must)
+
+Files: `levels/5-t-minus-60/scene.js`, `level.js`, `level.css`; `base/base.js` for the trail's curve; `levels/6-closing/scene.js` for one checking line.
+
+**1a. The trail leans out over the sea.** From inside the base the trail climbs so steeply that no level camera can hold it. In `base/base.js`, in the line that builds the trail's points, change `Math.pow(t, 2.2) * 150` to `Math.pow(t, 2.2) * 460`. Make the same change in `trailPoint` in `levels/5-t-minus-60/scene.js`, and in the checking line of `levels/6-closing/scene.js` change `trailTop` to `(PX + 460, 236, PZ - 60)` and `trailMid` to `(PX + 100, 121, PZ - 26)`. Height and the northward part do not change. This also serves item 4 and item 5.
+
+**1b. The room view.** What is wrong: Kestrel does not seem to move and no flame is seen.
+- In `liftOff`, the first view's climb becomes `rise(48 * q * q)`.
+- The flame under Kestrel gets a third, outer cone so that it reads against white steam: `ConeGeometry(3.0, 20, 18, 1, true)`, colour `#ff9a4a` multiplied by 1.4, opacity 0.4, no depth write, double-sided, turned like the other two, `position.y = -10`. `setFlame` fades it with the others.
+- During this view the steam is `padSteam(2, 0.8)` and not `padSteam(3, 1.2)`, so that the flame is not hidden in white.
+- Tuning allowed: the steam's count from 1 to 3 and its strength from 0.6 to 1.2; `liftpadk` from 0.22 to 0.27.
+- Done when, in `?at=liftoff-room&speed=4`: Kestrel's foot is at least 30 pixels above the place where it stood, at least 50 pixels of flame are seen under it above the consoles, Kestrel's tip is still inside the window and below the clock, the band of the child's colour can be seen, and Imani's lit face looks at the window.
+
+**1c. The kept decision is not yellow when it cannot be pressed.** From the last count to the result (`L5/38-last-count.jpg` to `44-result.jpg`) the desk shows the kept decision in dark yellow while nothing can be pressed. In those steps the kept decision has a white face, a 3-pixel edge in the base's teal (`#1f9a96`) and a small teal tick before its word; the other two stay grey and flat. Done when no yellow is on the desk in `39-last-ten`, `40-liftoff-room`, `43-in-space` and `44-result` except buttons that can be pressed ("Run launch morning again").
+
+**1d. The crowd's view.** What is wrong: from the west the tower stands in front of Kestrel and the hall's wall fills the left. The crowd now stands on the grass south of the pad, from where the tower is to the left of Kestrel and the sea and the dawn are behind it. The address stays `?at=liftoff-lawn`.
+- `LAWNV` becomes `[15, 26, 1.1, 3.0, 33, 70]` (x, z, eye height, how far ahead the crowd stands, degrees tipped up, lens).
+- The five people's places across become `[-2.6, -1.5, 1.5, 2.5, 3.5]` in place of `[-3.4, -2.0, 2.0, 3.3, 4.6]`, so that none is stretched at the picture's edge and the middle is clear.
+- The climb in this view becomes `const h = 4 + q * 20`.
+- Tuning allowed: x from 10 to 20, z from 24 to 32, the tip from 28 to 36 degrees, the lens from 62 to 72, the crowd's distance from 2.6 to 3.6.
+- Done when, in `?at=liftoff-lawn&speed=4`: Kestrel is whole from its tip to the end of its flame and at least 250 pixels tall; no tower, building or flagpole crosses it (a lightning mast thinner than 4 pixels may); the tower stands to its left; the heads and shoulders of at least four people are seen from behind or from the side in the lower third, each head at least 60 pixels wide and none in front of Kestrel or its flame; the sea or the pink band of dawn shows between them; no more than a fifth of the picture is pure white. Where two of these cannot both be met, the people's size gives way first; Kestrel whole with its flame does not give way.
+
+**1e. The beach view.** What is wrong: the camera is tipped up, so everything leans, and Kestrel has already left the picture when the view begins.
+- `BEACHV` becomes `[30, 34, 2.2, 15, 90, 0.415, 0]` (x, z, eye height, bearing east of north, lens, lens shift upward, tip). The camera is level and the lens is shifted, so nothing leans. If `CAMS.beach`'s `shift` is not yet applied in `fitCam`, apply it with `setViewOffset` as the hall's camera in Shake Test does.
+- Kestrel flies along the whole trail during the view: `const t = Math.min(1, 0.2 + q * 0.8)` in place of `0.45 + q * 1.1`.
+- In this view the flame is drawn 2.2 times as large, so that it is seen as a bright point at the head of the trail.
+- Tuning allowed: the bearing from 8 to 22 degrees, the shift from 0.36 to 0.46, the lens from 84 to 92, z from 30 to 36.
+- Done when, in `?at=liftoff-beach&speed=4`: the sea's horizon is level and lies in the lower quarter; the pad and its tower stand upright in the left third; the trail rises from the pad, passes under the "Lift-off" clock without touching it and comes down towards the right, crossing at least half the picture's width; Kestrel with its flame is at the head of the trail and at least 40 pixels long; the tracking dish can be pointed to; nothing is washed out.
+
+**1f. Proof.** The three `?at=` pictures, and pictures 40, 41 and 42 of the level's own play. The level's longest wait stays 12 seconds.
+
+### 2. Engine Fire: a flame to look at, and Gus at the stand (must for 2a, should for 2b and 2c)
+
+File: `levels/1-engine-fire/scene.js`. Pictures: `L1/31-clean-burn.jpg`, `L1/29-fix-b-gus-at-the-stand.jpg`.
+
+**2a. The flame (E1 again).** The engine's own flame points down into the chute behind the gauges, so little of it can ever be seen from the bunker. The chute turns the flame out over the sea, and that is where the child must see it.
+- The engine's own flame is made half as wide again: `E.flame.scale.set(1.5, 1, 1.5)`.
+- Add a tongue of flame out of the chute's mouth, in the level only: a group at `chute + dir * 1.0`, at height `chute.y + 3`, holding three open cones whose axes lie along `dir` with their wide ends at the mouth: lengths 9, 7 and 4.5 and radii 1.7, 1.2 and 0.7, in the engine's own three colours and strengths (`#ff8a3a` times 1.6 at opacity 0.55, `#9ad4ff` times 2.2 at 0.7, `#ffffff` times 3.0 at 0.9), additive, with no depth write. Its length is `0.25 + 0.75 * full` of those figures, where `full` is `(ENG.kFlame - 0.22) / 0.78` and not less than 0; it is hidden when `ENG.kFlame` is under 0.02; at Low only the blue and the white cones show; it flickers by the engine's own factor.
+- The steam begins beyond the tongue's tip: the puffs at full power start at `dir * (2 + 7 * ENG.kFlame)` in place of `dir * 2`.
+- Tuning allowed: the tongue's height from `chute.y + 3` to `chute.y + 5.5`, and its start from `dir * 0` to `dir * 2`, until it is seen above the gauges.
+- Done when, in the picture of the clean burn at full power: the tongue is at least 120 pixels long and 40 pixels thick, no more than a quarter of its length is behind a bar of the window or a gauge, its heart is white and brighter than the steam, and a child shown the picture would point to it first. At Low it is about half as long and blue. At Stop it is gone within a second. `base/model-check.mjs` still passes.
+
+**2b. Gus at the stand (E3 again).** In `gusOut`, while Gus is at the stand his scale is 1.6 in place of 1, his lamp is lit for the spanner as well as for the torch (`torch.visible = true`), and `STAND_SPOT` may move from `(-2.4, 0, 3.6)` to anywhere between `(-4.5, 0, 3.6)` and `(-2.4, 0, 3.6)` so that he stands clear of the window's bars. Done when a picture taken in the middle of the wait shows Gus whole in one pane, at least 55 pixels tall, with his lamp a bright point.
+
+**2c. Two faces at the edges (E7 again).** Gus's place in the bunker moves from x 2.72 to 2.45 (allowed: 2.3 to 2.6) so that his whole head is inside the picture with 8 pixels to spare, and his speech bubble stands with its lower edge at least 8 pixels above his hair (`L1/29` shows it over his face). Captain Imani at the left edge moves from x -3.25 to -2.95 and is turned until both her eyes are seen, looking at the gauges. Done when both faces are whole in `11-ready` and `31-clean-burn`.
+
+### 3. Abort Drill: two dummies in the capsule, and Tomas with a face (must; A1 again)
+
+File: `levels/4-abort-drill/scene.js`. Picture: `L4/06-board.jpg`.
+
+What is wrong: Flump is drawn larger than the hatch he sits in, so he seems to hug the capsule from outside, and Tomas stands between the child and the hatch with his back to the child.
+- **Flump** sits inside the hatch: `TUNE('flump', [1.25, -1.35])` becomes `[0.8, -1.0]`. Tuning allowed: the scale from 0.7 to 0.9 and the height until the top of his head is 10 to 25 pixels below the top of the dark opening.
+- **Tomas** stands to the right of the open hatch door and turns to the child: in `FRAME`, `tomas` becomes `{ head: [448, 250], foot: [448, 520], size: 270 }`. He is placed facing the camera and then turned 0.5 of a radian towards the hatch, in place of the turn of 0.9 away, and he looks at the hatch with his head (`tomas.look(hatch)`), keeping the pose with the stick. Tuning allowed: his head's x from 430 to 470.
+- **Flop's** face at the window stays as it is.
+- Done when: Flump's head, shoulders and both mittens are inside the dark opening and no part of him crosses the capsule's outer wall; his face is at least 70 pixels wide; Tomas is whole, at least 200 pixels tall, with both eyes seen, and covers neither dummy's face nor Imani's; a stranger shown the picture says that two dummies are sitting in the capsule. Proof: `?at=board`, and the pictures `06-board`, `24-first-escape-leap` and `33-second-full-drill` of the level's play.
+
+### 4. The closing: Wen's face, the radio's bubble and the trail (must for 4a, should for the rest; K1 to K4 again)
+
+File: `levels/6-closing/scene.js` and `level.js`. Pictures: `L6/14-jobs-all.jpg`, `L6/02-radio.jpg`, `L6/16-mars.jpg`, `L6/17-rising.jpg`.
+
+**4a. Wen (K1).** Wen looks at the sky above the child and not at the sky behind: `wen.look` takes the camera's own place moved 2 units to the camera's right and 5 units up, in place of `RW(30, 60, -60)`; `FACE.wen` becomes 1; and Wen's head in both frames of `FRAME` moves 50 pixels to the left (`[1110, 178]` and `[1212, 168]`, feet likewise). Done when both of Wen's eyes and the mouth are seen under the card "Weather forecaster" and the whole head is inside the picture.
+
+**4b. The bubble (K2).** The tail of Zara's two radio bubbles points at the round picture of the capsule, not at Captain Imani.
+
+**4c. The trail (K3).** After 1a, take the picture of the look upward again. Done when the trail rises from behind the tower and crosses the sky to the right for at least half the picture's width. If the tower still hides its foot, leave it.
+
+**4d. The order of two sentences.** In `L6/16-mars.jpg` the band still holds the sentence about the white trail when the picture has gone on. The sentence about the trail shows while the camera looks up the trail, and the sentence about Mars is put in the band at the same moment as the red point appears, not after it.
+
+**4e. One picture to look at.** `L6/17-rising.jpg` is an empty pale picture with only the band. Take it again at twice the wait. If it is still empty, the rise shows nothing for that moment on any machine: start the next view half a second earlier so that no empty picture is held. If it shows the sky and the trail, it was the slow machine, and nothing is changed.
+
+### 5. The base map: seen from the south, and the glide after Engine Fire (should; M1, M2, M4 and M6 again)
+
+File: `game/game.js`, `game/game.css`. Do this only after items 1 to 4.
+
+- **The camera.** `MAPCAM` becomes `{ eye: [-4, 36, 84], at: [-4, 10, 0], fov: 36 }`.
+- **The plates.** Each board's plate stands at this distance, in pixels, from the top of its board in the picture, measured to the plate's middle: Engine Fire 0 across and 23 up; Shake Test 22 to the right and 23 up; Abort Drill 30 to the right and 24 up; the closing 15 to the left and 22 down; the opening's plate 79 to the left and 15 down; Navigation Malfunction 38 to the right and 13 up; T-Minus 60 0 across and 15 up. Where a plate's middle is more than 30 pixels from its board, a dark line 2 pixels wide joins them. The line and the plate's place are not pressable by themselves; the plate is, as now.
+- **The glide after Engine Fire.** `GLIDE_TO[1]` becomes `{ eye: [-30, 7, 31], at: [-30, 6, 13.4] }`, which looks north across the lawn at the five flagpoles. The second flag appears when the camera arrives, with the chime, as the mark does now.
+- Tuning allowed: the camera's eye by up to 6 units in any direction and its lens from 32 to 40; each plate by up to 20 pixels; the glide's eye by up to 5 units.
+- Done when, in pictures of the map after the opening, after Engine Fire, after both middle tests and at the end: the sea's horizon and some sky show in the top sixth; the hall's walls are upright; no two plates touch and none is under the corner button or the row at the top right; each plate's line or edge meets its own board; the pad with its tower, Launch Control, the Sim Dome and the lawn with its flags can each be pointed to; at least five people can be counted; and the picture after Engine Fire is as easy to read as `r1-map-3/01-map=1.jpg` is now. One more picture shows the glide after Engine Fire held at the flags, and one the glide after T-Minus 60 with the new trail.
+- **If this fails.** If after two rounds of pictures two plates still touch or a board is hidden, put `MAPCAM` and the plates back exactly as they are now, keep the new glide after Engine Fire only if its own picture shows the flags, and write what happened in `NOTES.md`. The map as it stands can be used; a broken one cannot.
+
+### 6. Shake Test: close the hall and make the parts large enough to know (should; S2 and S4 again)
+
+Files: `levels/2-shake-test/scene.js`, `level.css`. Picture: `L2/13-explore.jpg`.
+
+- **The two missing walls.** The camera stands in the hall's north-west corner, and the hall's west and north walls are not drawn from inside, so sky and grass show left of x 140 and right of x 1070. Add, in the level only, two upright planes just inside those walls, the whole length and height of the hall, double-sided, in a flat blue-grey (`#5d6675`) that receives the hall's light. The great door and what is seen through it do not change. Done when no sky or grass shows left of x 140 or right of x 1070 in `06-ordinary` and `13-explore`.
+- **The parts.** In the level only, after the base has built Kestrel's top half, enlarge the parts' own shapes (`K.parts[name].inner.scale`): antenna dish 2.0; camera pod 2.4; hatch 1.4; solar panel hinge 1.4; fin 1.6; fuel pipe bracket 1.8 across and 1 along its length; cable bundle 2.6 across and 1 along its length; the bolt ring is not changed. The yellow rings keep their size and places. Done when a picture taken with the rings hidden, for checking only, lets a stranger name five of the eight parts, the loose antenna dish is seen drooping after a strength 2 side-to-side shake, and `base/model-check.mjs` still passes.
+- **"Weight".** Move the weighing dial's drawing up by 22 pixels so that the word "Weight" is whole above the band. "Too heavy to reach space" stays where it is.
+
+### 7. T-Minus 60: the ring round the window (should; C3 again)
+
+File: `levels/5-t-minus-60/level.css` or `level.js`. Picture: `L5/23-pin-balloon.jpg`. The ring that marks the sky in the window becomes a frame with rounded corners fitted to the middle panes, with its top edge at least 8 pixels below the clock and its sides clear of the Evidence Wall and the wind panel. The other rings stay. Done when no ring crosses the clock or any words in `15-look` and `23-pin-balloon`.
+
+### 8. Put in the writer's sentence, and keep the scripts true
+
+When the sentence of part 5 arrives, put it in exactly. Every level whose steps or buttons changed has its `play.mjs` and `game/play.mjs` kept true in the same piece of work; no step, button or count changes in this round, so only waits may need care.
+
+## Round 2, part 5. Words needed from the writer
+
+1. Abort Drill, Florence, at the last result when every drill ended safely: the sentence now runs to four lines of the band (`L4/33-second-full-drill.jpg`). It is needed in three lines, without losing either of its two meanings (every drill ended safely; Escape was the best plan there was for failing engines after lift-off).
+
+No other new sentence is needed. No item above changes a word that a child reads.
+
+## Round 2, part 6. The checks the builder owes
+
+1. The proof pictures named in each item, at 1280 by 720, each named in `NOTES.md` beside its item's number.
+2. One picture from each level after 1a, the one change to `base/`, to show that nothing else moved.
+3. One whole play of the joined game after the work, in as many parts as the machine needs, with a new contact sheet.
+4. Still owed from round 1 and not done: the routes for going back, careless play, the questions and the closings; pictures at 1366 by 768 of each level's busiest screen and of the map; and a play by a person for movement, sound, the planned silences and the toys.
+
+## Round 2, part 7. Things for the owner
+
+1. **Shake Test's people stay small.** The level's plan asked for a rocket section 470 pixels tall and for Priya 300 pixels tall beside it, and the two cannot be true together, because that section of the rocket is twelve times as tall as a person. I have kept the rocket's size and let the people stay small. If the owner would rather have large people in Shake Test, the level needs a new camera and a new staging from the game's director, which is more than a round of rework.
+2. **The trail of the launch now leans further out over the sea.** This is a change in the shared base, made so that the lift-off, the base map and the closing can each show the trail crossing the sky. It changes no words and no step.
+3. **The base map is to be seen from the south, not the south-west.** The direction names the south-west corner; from there the signboards hide one another. If the new view does not pass its checks, the map stays as it is now.
+4. **Three questions from round 1 are still the owner's and are unchanged:** the hour's length of about 64 minutes, the music for Rocket Base, and the world map's sign "12Rocket BaseNext", which belongs to the shared world module.
+5. **Not yet played after round 1:** going back into levels, careless play, the questions and the closings again, and the game at 1366 by 768. The whole play straight through passed, in three parts.

@@ -349,15 +349,17 @@ function panDiscovery(elx) { const e = S.entry; if (!e || !DEV.some((d) => e.fit
 // 8. Trying again: every fitting stays where the child put it
 function changeParts(entry) { decide(); S.gen++; hush(); S.fit = { ...entry.fittings }; fitting(entry.fittings); }
 // 9. The end
+// PROUD-PLAN round 2, item 5: the same five labels as Juno's list on the house map (game/game.js, LIST_WORDS); the 18:00 clock picture is dropped
+const LIST_LABELS = ['The cake', 'The guests', 'The decorations', 'A polite welcome', 'The last half hour'];
 const LIST = (cake, guests) => { const tick = (y) => `<path d="M38 ${y} l8 9 l16 -20" stroke="#2f8a4a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  return `<svg width="300" height="330" viewBox="0 0 300 330" aria-hidden="true"><rect x="10" y="10" width="280" height="310" rx="6" fill="#fffdf4" stroke="#c9bba6" stroke-width="3"/><rect x="120" y="2" width="60" height="18" rx="4" fill="#ff9cc6" opacity=".8"/>
-${[0, 1, 2, 3, 4].map((i) => `<line x1="34" y1="${80 + i * 52}" x2="266" y2="${80 + i * 52}" stroke="#d8e4f2" stroke-width="2"/><rect x="34" y="${42 + i * 52}" width="30" height="30" rx="6" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/>`).join('')}
+  return `<svg width="380" height="330" viewBox="0 0 380 330" aria-hidden="true"><rect x="10" y="10" width="360" height="310" rx="6" fill="#fffdf4" stroke="#c9bba6" stroke-width="3"/><rect x="160" y="2" width="60" height="18" rx="4" fill="#ff9cc6" opacity=".8"/>
+${[0, 1, 2, 3, 4].map((i) => `<line x1="34" y1="${80 + i * 52}" x2="346" y2="${80 + i * 52}" stroke="#d8e4f2" stroke-width="2"/><rect x="34" y="${42 + i * 52}" width="30" height="30" rx="6" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/>`).join('')}
 ${cake ? tick(58) : ''}${guests ? tick(110) : ''}${tick(162)}
 <g transform="translate(84 40)"><rect x="0" y="8" width="34" height="24" rx="3" fill="#fbfaf6" stroke="#1f2a44" stroke-width="2"/><rect x="6" y="16" width="22" height="10" rx="3" fill="#ffd6e4"/><circle cx="11" cy="15" r="3" fill="#ff6fae"/><circle cx="25" cy="15" r="3" fill="#9a6cf2"/></g>
 <g transform="translate(84 94)"><rect x="0" y="4" width="40" height="24" rx="4" fill="#9feff4" stroke="#1f2a44" stroke-width="2"/><circle cx="12" cy="16" r="5" fill="#1f2a44"/><path d="M22 12 h12 M22 20 h9" stroke="#1f2a44" stroke-width="2.5"/></g>
 <g transform="translate(84 146)"><circle cx="10" cy="16" r="9" fill="${PARTY_HEX}" stroke="#1f2a44" stroke-width="2"/><circle cx="30" cy="12" r="9" fill="${PARTY_HEX}" opacity=".8" stroke="#1f2a44" stroke-width="2"/><ellipse cx="54" cy="20" rx="12" ry="4" fill="#fff" stroke="#1f2a44" stroke-width="2"/></g>
 <g transform="translate(84 198)"><path d="M16 2 C8 14 6 18 6 22 a10 10 0 0 0 20 0 c0-4-2-8-10-20Z" fill="#4fb3ff" stroke="#1f2a44" stroke-width="2"/><path d="M34 26 h22" stroke="#1f2a44" stroke-width="3"/></g>
-<g transform="translate(84 250)"><rect x="0" y="4" width="56" height="26" rx="5" fill="#1f2a44"/><text x="28" y="23" text-anchor="middle" font-family="ui-monospace, monospace" font-size="16" fill="#9feff4">18:00</text></g></svg>`; };
+${LIST_LABELS.map((w, i) => `<text x="${i === 4 ? 84 : 176}" y="${66 + i * 52}" font-size="19" font-weight="700" fill="#1f2a44">${w}</text>`).join('')}</svg>`; };
 // Teddy carries the balloons and Granny Wren the paper plates through the library door to the Sun Room
 const carry = (() => { const g = new THREE.Group(); const cols = [PARTY_HEX, '#ffffff', PARTY_HEX];
   cols.forEach((c, i) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), new THREE.MeshLambertMaterial({ color: c })); b.position.set((i - 1) * 0.3, 1.05 + (i % 2) * 0.22, 0); g.add(b);

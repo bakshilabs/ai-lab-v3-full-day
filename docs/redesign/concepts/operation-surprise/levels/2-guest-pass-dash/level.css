@@ -81,3 +81,13 @@
 
 /* Juno's list */
 .gp-list { position: absolute; right: 40px; top: 150px; transform: scale(.72) rotate(3deg); transform-origin: top right; z-index: 7; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(20, 28, 48, .35)); }
+
+/* PROUD-PLAN round 2, item 4: the three plates on the picture, along the bottom centre (about x 373 to 907, bottom at y 525) */
+.gp-bands.gp-onpic { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 9; }
+.gp-bands.gp-onpic[hidden] { display: none; }
+.gp-onpic .gp-plate { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 3px 10px 4px; min-width: 150px; border-radius: 14px; border: 3px solid #1f2a44; cursor: grab;
+  background: linear-gradient(#ffe97a, #ffdf3d 55%, #f2c21d); box-shadow: 0 5px 0 #1f2a44; color: #1f2a44; font: 800 14px/1.1 var(--font-ui, system-ui, sans-serif); text-align: center; touch-action: none; }
+.gp-onpic .gp-plate span { max-width: 170px; }
+.gp-onpic .gp-plate:hover { transform: translateY(-2px); }
+.gp-onpic .gp-plate.held { transform: translateY(3px); box-shadow: 0 2px 0 #1f2a44; background: #f2c21d; }
+.gp-onpic .gp-plate[aria-disabled="true"] { filter: saturate(.25) brightness(.97); cursor: default; }

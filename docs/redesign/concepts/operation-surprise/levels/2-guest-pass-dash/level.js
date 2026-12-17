@@ -1,7 +1,7 @@
 // Operation Surprise, level 2: Guest Pass Dash (BRIEF.md). The ground floor at 13:30 from above. Trolley is heading for the bookcase; the child
 // gives Trolley and five visitors a paper band each (how much of the house, and for how long), opens the front door, and follows the footprints.
 //   ?at= trolley told-1 told-2 told-3 told-4 length porch porch-2 porch-3 ready run tuesday tuesday-quiet result closer again before-after end
-import { s, house, folk, hat, vision, said, dev, V, W, AT, NEXT_WORDS, COLOUR, PARTY_HEX, says, setTray, btn, el, layer, trailsSvg, scr, pagePt, place, show, faceCam,
+import { s, house, folk, hat, vision, said, dev, V, W, AT, NEXT_WORDS, COLOUR, PARTY_HEX, says, setTray as setTray0, btn, el, layer, trailsSvg, scr, pagePt, place, show, faceCam,
   headOf, feetOf, poseAll, DOORS, bookcase, front, setClock, clockAt, glowRooms, wearBand, close, speak, hush, holdSay, snd, SFX, toyOff, setHat, tickers, go, view, THREE, SPEED, CAM } from './core.js';
 import { afternoon, VISITORS, INFO, FIT, JUNO, opens, hasFault } from './passes.js';
 import { timetable, where, trailTo, pathBetween, lengthOf, along, SPOT, HUB, RUN, GREY, clockMin } from './walk.js';
@@ -78,7 +78,10 @@ const glassSVG = (length, sz = 30) => { const k = { short: 0.55, party: 0.78, al
   <path d="M${x + 1} ${y + 1} L${x + w - 1} ${y + 1} L${x + w / 2 + 1} ${y + h / 2} L${x + w - 1} ${y + h - 1} L${x + 1} ${y + h - 1} L${x + w / 2 - 1} ${y + h / 2}Z" fill="#eaf6fb" stroke="#1f2a44" stroke-width="1.2"/>
   <path d="M${x + w * 0.22} ${y + h - 2} L${x + w * 0.78} ${y + h - 2} L${x + w / 2} ${y + h * 0.62}Z" fill="#e0b060"/>${length === 'always' ? `<path d="M${x + w / 2} ${y + h * 0.3} v3" stroke="#e0b060" stroke-width="2"/>` : ''}</svg>`; };
 const plates = {};
-const bandsGroup = el('div', 'gp-bands');
+const bandsGroup = el('div', 'gp-bands gp-onpic'); bandsGroup.hidden = true; view.append(bandsGroup);
+// PROUD-PLAN round 2, item 4: while bands are being given, the three bands leave Florence's band and sit on the picture as three plates along the
+// bottom centre, so that Florence's band keeps one row; every tray that would hold them shows them on the picture instead
+function setTray(list = [], ...rest) { const on = list.includes(bandsGroup); bandsGroup.hidden = !on; return setTray0(list.filter((x) => x !== bandsGroup), ...rest); }
 for (const w of ['thin', 'middle', 'broad']) { const b = el('button', 'gp-plate', `${bandSVG(w, null, false, true)}<span>${PLATE[w]}</span>`); b.type = 'button'; b.dataset.gp = `band-${w}`; b.dataset.width = w; b.dataset.instructTry = '';
   b.addEventListener('pointerdown', (e) => beginHold(w, e)); b.addEventListener('click', (e) => e.preventDefault()); plates[w] = b; bandsGroup.append(b); }
 const againBtn = btn(SAY.startAgain, 'gp-small', () => startAgain()); againBtn.dataset.gp = 'start-again';
@@ -524,14 +527,16 @@ async function changeBands(entry) {
 // ============================================================================================================================================
 // Keeping a try, and the end of the level
 // ============================================================================================================================================
-const LIST = (cake) => `<svg width="300" height="330" viewBox="0 0 300 330" aria-hidden="true"><rect x="10" y="10" width="280" height="310" rx="6" fill="#fffdf4" stroke="#c9bba6" stroke-width="3"/><rect x="120" y="2" width="60" height="18" rx="4" fill="#ff9cc6" opacity=".8"/>
-${[0, 1, 2, 3, 4].map((i) => `<line x1="34" y1="${80 + i * 52}" x2="266" y2="${80 + i * 52}" stroke="#d8e4f2" stroke-width="2"/><rect x="34" y="${42 + i * 52}" width="30" height="30" rx="6" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/>`).join('')}
+// PROUD-PLAN round 2, item 5: the same five labels as Juno's list on the house map (game/game.js, LIST_WORDS); the 18:00 clock picture is dropped
+const LIST_LABELS = ['The cake', 'The guests', 'The decorations', 'A polite welcome', 'The last half hour'];
+const LIST = (cake) => `<svg width="380" height="330" viewBox="0 0 380 330" aria-hidden="true"><rect x="10" y="10" width="360" height="310" rx="6" fill="#fffdf4" stroke="#c9bba6" stroke-width="3"/><rect x="160" y="2" width="60" height="18" rx="4" fill="#ff9cc6" opacity=".8"/>
+${[0, 1, 2, 3, 4].map((i) => `<line x1="34" y1="${80 + i * 52}" x2="346" y2="${80 + i * 52}" stroke="#d8e4f2" stroke-width="2"/><rect x="34" y="${42 + i * 52}" width="30" height="30" rx="6" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/>`).join('')}
 ${cake ? '<path d="M38 58 l8 9 l16 -20" stroke="#2f8a4a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' : ''}<path d="M38 110 l8 9 l16 -20" stroke="#2f8a4a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <g transform="translate(84 40)"><rect x="0" y="8" width="34" height="24" rx="3" fill="#fbfaf6" stroke="#1f2a44" stroke-width="2"/><rect x="6" y="16" width="22" height="10" rx="3" fill="#ffd6e4"/><circle cx="11" cy="15" r="3" fill="#ff6fae"/><circle cx="18" cy="15" r="3" fill="#ffd84a"/><circle cx="25" cy="15" r="3" fill="#9a6cf2"/></g>
 <g transform="translate(84 94)"><rect x="0" y="4" width="40" height="24" rx="4" fill="#9feff4" stroke="#1f2a44" stroke-width="2"/><circle cx="12" cy="16" r="5" fill="#1f2a44"/><path d="M22 12 h12 M22 20 h9" stroke="#1f2a44" stroke-width="2.5"/></g>
 <g transform="translate(84 146)"><circle cx="10" cy="16" r="9" fill="none" stroke="#1f2a44" stroke-width="3"/><circle cx="28" cy="16" r="9" fill="none" stroke="#1f2a44" stroke-width="3"/><circle cx="46" cy="16" r="9" fill="none" stroke="#1f2a44" stroke-width="3"/></g>
 <g transform="translate(84 198)"><path d="M16 2 C8 14 6 18 6 22 a10 10 0 0 0 20 0 c0-4-2-8-10-20Z" fill="#4fb3ff" stroke="#1f2a44" stroke-width="2"/><path d="M34 26 h22" stroke="#1f2a44" stroke-width="3"/></g>
-<g transform="translate(84 250)"><rect x="0" y="4" width="56" height="26" rx="5" fill="#1f2a44"/><text x="28" y="23" text-anchor="middle" font-family="ui-monospace, monospace" font-size="16" fill="#9feff4">18:00</text></g></svg>`;
+${LIST_LABELS.map((w, i) => `<text x="${i === 4 ? 84 : 176}" y="${66 + i * 52}" font-size="19" font-weight="700" fill="#1f2a44">${w}</text>`).join('')}</svg>`;
 async function keep(entry) {
   S.gen++; const my = S.gen; S.part = 'end'; rec.kept = summary(entry.day, entry.bands); rec.bands = JSON.parse(JSON.stringify(entry.bands)); rec.tries = S.tries.length; savePasses();
   setTray([]); rowEl.hidden = true; markEl.hidden = true; pairEl.hidden = true; hush(); setHat(entry.day.clues.length, true);

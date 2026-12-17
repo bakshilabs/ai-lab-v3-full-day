@@ -116,3 +116,6 @@
 
 /* Juno's list at the end */
 .cc-list { right: 36px; top: 140px; transform: scale(.62) rotate(3deg); transform-origin: top right; z-index: 7; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(20, 28, 48, .35)); }
+
+/* PROUD-PLAN round 2, item 5: the dash is the plain dash that Surprise Countdown uses, with no square and no edge */
+.cc-mark.f { background: none; border: 0; border-radius: 0; color: #7a6a1f; font-size: 44px; }
