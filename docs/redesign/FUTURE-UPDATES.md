@@ -38,6 +38,7 @@ The record is in `docs/redesign/concepts/festival-frenzy/QUESTIONS.md` (items 11
 
 The record is in `docs/redesign/concepts/impossible-inventions/game/NOTES.md` and `QUESTIONS.md`.
 
+- In The Prize-Giving, the lantern ignores a click that comes while the scene is still busy, so a child may need to click it a second time. One whole play in the cloud stopped there and passed when it was played again.
 - At 1280 by 720, the print in the top right corner of the last picture covers the top of Gus's hat.
 - Pickle is seen side-on and small on the ride in Inventor Showdown.
 - The "Try" tabs lie over Nan Dot's glasses.
@@ -63,6 +64,8 @@ The record is in `docs/redesign/concepts/operation-surprise/game/QUESTIONS.md` a
 The record is in `docs/redesign/concepts/smart-port/QUESTIONS.md` (items 125 to 132).
 
 - **The Port Board and box 07 cannot be clicked on the map** (item 130). The Port Board is nearly edge-on from the map's camera and stands behind a ship, and box 07 lies under a level's name board. Neither is needed to finish the game. A repair means changing the map camera, the places of three name boards, or where the close looks are. The careless route of the play script fails on this every time.
+- In Hand-off Debugger, three whole plays have caught an all-dark picture with an empty band just after "Keep this change". It may be a real dark moment and not only the slow machine, and should be watched on a real laptop.
+- In Port Rush, the middle picture of the first shift's card, "What Lofty did", was still an empty grey box in the last whole play, although the repair was proved in a single picture.
 - In Hand-off Debugger, Florence's band stays empty for about three seconds at the start of the plug step (item 131).
 - The large result card in Port Rush covers the right column of the switch board while it is open.
 - In Port Rush's working view, a crane's boom still crosses the picture as two pale slabs.

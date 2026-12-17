@@ -180,6 +180,70 @@ These things were also seen in the pictures:
 - The title screen (`run-20261217-111808-straight-0-3-1366x768/001-0-title.jpg`, and `run-20261217-124420-closings/006-closings-new-game.jpg`) shows large plain white blocks, as on the other title screens in the cloud copy.
 - Nothing else was cut off or covered in the contact sheets of the six runs.
 
+## Impossible Inventions (after the repairs)
+
+Impossible Inventions was repaired after its final checks, so it was played whole once more on 17 December 2026 at 1280 by 720, with its own `play.mjs` and new run names that begin with `rel-`. The three repaired games were played at the same time, one run per game, on a machine that another agent was also using. Nothing in the game, its words or its play script was changed.
+
+| Run | Finished | Problems | Page errors | Minutes |
+|---|---|---|---|---|
+| `--run=rel-a --from 0 --to 3` | yes | 0 | 0 | 33 |
+| `--run=rel-b --from 4 --to 6` | no, it stopped in the closing | 1 | 0 | 13 |
+| `--run=rel-b2 --from 6 --to 6` (the closing played again once, unchanged) | yes | 0 | 0 | 5 |
+
+The first part passed with 114 pictures. The second part played Crash Test and Inventor Showdown to the end, and each came back to the yard map and was counted as played. It then stopped in The Prize-Giving: the script clicked the lantern, the ride did not start, and the script gave up after waiting 60 seconds for "Next" (`docs/redesign/concepts/impossible-inventions/game/pictures/rel-b/failed.jpg` still shows "One last ride. Click the lantern on your invention to send Pickle up to bed." with the lantern's ring waiting). This looked like the slow machine, because the notes already say that a click on the lantern while the level is still busy is ignored, so the closing was played again once with no change. In the replay the lantern started the ride after 15 seconds, the Mission Debrief, the three questions, the fact card and the photograph followed, and "Go to the world map" showed Impossible Inventions as done. Together `rel-a`, `rel-b` (levels 4 and 5) and `rel-b2` (level 6) are one whole play with no page errors. A child who clicks the lantern too early might also see nothing happen; whether the lantern should answer a click that comes too soon is for the builder to judge.
+
+The levels' own checks found 1 thing in Crazy Brief and 2 in Idea Storm, 6 in Crash Test (five slow timings and "Run all four again" taking 22.4 seconds) and 3 in Inventor Showdown (two slow rides and a bubble over the ribbon when Fizz tied). These are the same kinds of findings as before the repairs.
+
+These things were seen in the pictures:
+
+- In `docs/redesign/concepts/impossible-inventions/game/pictures/rel-b2/017-L6-16-after-questions.jpg` and `018-L6-17-card.jpg`, the fact card still covers Florence's band, so her sentence is cut off at "Thank you. Those were…". This is the open fault of the shared discovery module.
+- The title screen (`rel-a/L0/01-title.jpg`) shows large plain white blocks, as on the other title screens in the cloud copy.
+- Nothing else in the contact sheets was cut off or blocked a child's way.
+
+The contact sheets are `docs/redesign/concepts/impossible-inventions/game/pictures/rel-a/sheet.jpg`, `rel-b/sheet.jpg` and `rel-b2/sheet.jpg`, with the logs `rel-a.log`, `rel-b.log` and `rel-b2.log` in the same `pictures` folder.
+
+## Smart Port (after the repairs)
+
+Smart Port was played whole once more on 17 December 2026 at 1280 by 720, in the same way and at the same time as Impossible Inventions and Rescue Crew. The careless route was not run, because it is known to fail on the Port Board.
+
+| Run | Finished | Problems | Page errors | Minutes |
+|---|---|---|---|---|
+| `--run=rel-a --from 0 --to 3` | yes | 0 | 0 | 76 |
+| `--run=rel-b --from 4 --to 6` | yes | 0 | 0 | 35 |
+
+The whole play passed. The first part made 109 pictures and the second part 99. The last button said "Go to the map of the whole world", and the world map showed Smart Port as done. The levels' own checks found the opening's Marla (215 pixels) and Finn (151 pixels) below the brief's sizes, 7 overlaps of the frame or cards over the box in Container Sort, the strip over cranes B and C's rings once in Crane Scheduler, 4 overlaps in Hand-off Debugger (the panel over Tally's spanner twice, the tag over Lofty's hook and over Tally's bubble) and the large earlier picture over the strip and card in Port Rush.
+
+These things were seen in the pictures:
+
+- The repaired band in Agent Jobs is clear at 1280 by 720: in `docs/redesign/concepts/smart-port/game/pictures/rel-a/L1/18-try3-result.jpg` the three results sit in a row in Florence's band and "Change the jobs" and "Keep this team" stand inside the band.
+- In `docs/redesign/concepts/smart-port/game/pictures/rel-b/L4/34-mended.jpg`, the whole picture is again dark navy with an empty band, as in the final check. The next picture, `L4/35-plug.jpg`, is normal. This is now the third whole play that catches this moment dark, so it may be a real dark frame after "Keep this change" and not only the slow machine; the builder may want to look at it.
+- In `docs/redesign/concepts/smart-port/game/pictures/rel-b/L5/17-shift1-card-e7.jpg`, the middle picture of the card, "What Lofty did", is still an empty grey box.
+- In `docs/redesign/concepts/smart-port/game/pictures/rel-b/L6/13-card.jpg`, the fact card still covers Florence's band and cuts off "Thank you. Those were…", as in the other games.
+- The Mission Debrief (`rel-b/L6/02-debrief.jpg`) fits at 1280 by 720, and its sentences no longer touch the cards.
+- The title screen (`rel-a/L0/01-title.jpg`) shows large plain white blocks, as elsewhere in the cloud copy.
+
+The contact sheets are `docs/redesign/concepts/smart-port/game/pictures/rel-a/sheet.jpg` and `rel-b/sheet.jpg`, with the logs `rel-a.log` and `rel-b.log` in the same folder. The runs rewrote the tracked files `state.json` and `state-after-1.json` to `state-after-6.json` in that folder; the main session may want to put them back before committing.
+
+## Rescue Crew (after the repairs)
+
+Rescue Crew was played whole once more on 17 December 2026 at 1280 by 720, in the same way and at the same time as the other two.
+
+| Run | Finished | Problems | Page errors | Minutes |
+|---|---|---|---|---|
+| `--run=rel-a --from 0 --to 3` | yes | 0 | 0, and 0 inside the frames | 40 |
+| `--run=rel-b --from 4 --to 6` | yes | 0 | 0, and 0 inside the frames | 43 |
+
+The whole play passed. The first part made 147 pictures and the second part 159. The closing's three questions moved on with "Next question", "Next question" and "Go on", the fact card was shown, the world map showed Rescue Crew as done, and coming back showed the valley map at night (hour 20.5). All fifteen discoveries of levels 1 to 5 were found. The levels' own checks reported nothing.
+
+These things were seen in the pictures:
+
+- The two repaired faults are gone. In `docs/redesign/concepts/rescue-crew/game/pictures/rel-a/L1/23-inspect-D.jpg` the close-up's caption "3 Pine Row 10:00" stands clear beside the round picture, and in `rel-b/L5/68-slip-evening.jpg` the count line "On time: 12 of 12. Late: 0." can be read in full.
+- In `docs/redesign/concepts/rescue-crew/game/pictures/rel-b/021-L6-card.jpg`, the fact card stands over Florence's band, which is greyed and holds no sentence that can be read, as in the other games.
+- The title screen (`rel-a/L0/01-title.jpg`) shows large plain white blocks, as elsewhere in the cloud copy.
+- Nothing else in the contact sheets was cut off or blocked a child's way.
+
+The contact sheets are `docs/redesign/concepts/rescue-crew/game/pictures/rel-a/sheet.jpg` and `rel-b/sheet.jpg`, with the logs `rel-a.log` and `rel-b.log` in the same folder.
+
 ## Before round 3
 
 Before the third round was announced, Festival Frenzy and Operation Surprise had already been checked. Those runs are kept here as a record, but they describe the games before round 3 (for Festival Frenzy, the checks after round 3 are in the section above). Rocket Base was not run before round 3.
