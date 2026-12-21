@@ -112,7 +112,7 @@ if (JOURNEY) {
   // the balloon waits on the roof of the Grid Hall in Power City, at a size that can be seen from the height of the map; it is not pressable
   bal = makeBalloon(sm.g); bal.root.position.set(HALL[0], HALL[1], HALL[2]); bal.scale(TOKEN);
   // ?flo=dx_dz_height (address only) moves Florence from her garden by dx, dz and gives her a height, for trying where she can be seen from the balloon
-  { const q = (new URLSearchParams(location.search).get('flo') || '').split(/[,_]/).map(Number), ok = q.length === 3 && q.every(isFinite); flo = makeFlorence(sm.g, ok ? [GARDEN[0] + q[0], GARDEN[1], GARDEN[2] + q[1]] : GARDEN, ok ? q[2] : 7); }
+  { const q = (new URLSearchParams(location.search).get('flo') || '').split(/[,_]/).map(Number), ok = q.length === 3 && q.every(isFinite); flo = makeFlorence(sm.g, ok ? [GARDEN[0] + q[0], GARDEN[1], GARDEN[2] + q[1]] : GARDEN, ok ? q[2] : 12); }
   chap = told(W.chapter, 'chap'); chap.hidden = true;
 }
 

@@ -31,11 +31,10 @@ export const SKY = { c: [0, 10.45, -15.0], size: 10.2 };
 // the camera of the light show (PROUD-PLAN item 2): it sinks a little and steps back to a child's crouch so that the friends' faces are along the bottom
 // third and the sky with the emblem fills the rest; it tilts up 27.5 degrees
 export const SHOW_EYE = [0, 0.9, -3.5], SHOW_TILT = 27.5, SHOW_FOV = 55;
-// the last picture (PROUD-PLAN item 3): level, from behind the friends at shoulder height, looking north-north-east past the right side of the stage to
-// the sky over the hedge. yaw is degrees to the right of north; shift moves the picture's frame up by that part of its height (a lens shift), so the
-// camera stays level, its upright lines stay upright, and the sky fills the upper part. The odd light hangs in the clear sky to the right of the Lookout,
-// and Crumbs stands on the plaza in front, side on, looking at it.
-export const END = { eye: [2.4, 1.35, -2.6], yaw: 18, shift: 0.22, odd: [92.0, 50.0, -83.3], crumbs: [5.6, -1.3], fov: 50, crumbsTurn: 75 };
+// the last picture (PROUD-PLAN item 3, round 4): level, low on the Long Walk behind the friends, looking north-east past the Lookout to the open sky
+// over the Mirror Pond; the odd light hangs in that sky and Crumbs sits under it, side on, nose up. yaw is degrees to the right of north; shift moves
+// the picture's frame up by that part of its height (a lens shift), so the camera stays level and its upright lines stay upright.
+export const END = { eye: [-1.5, 1.0, -2.6], yaw: 30.5, shift: 0.22, fov: 50, odd: [139.0, 52.6, -55.1], crumbs: [4.1, 3.15], crumbsTurn: 91.5, crumbsHead: [0.45, 0.5], size: 3, halo: 2.4, haloOpacity: 0.25, dim: 0.6 };
 export const endCam = () => { const a = END.yaw * Math.PI / 180; return { eye: [...END.eye], at: [END.eye[0] + Math.sin(a) * 10, END.eye[1], END.eye[2] - Math.cos(a) * 10], fov: END.fov }; };
 // a spot d units ahead of the end camera and side units to its right
 export const endSpot = (d, side) => { const a = END.yaw * Math.PI / 180; return [END.eye[0] + Math.sin(a) * d + Math.cos(a) * side, END.eye[2] - Math.cos(a) * d + Math.sin(a) * side]; };
