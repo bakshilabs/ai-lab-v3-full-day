@@ -57,7 +57,7 @@ try {
     // the title: only the name and "Start"; the lawn has not been built behind it
     await shot(p, 'title'); if (await p.evaluate(() => window.base.lawnBuilt)) fail('the lawn is built behind the title'); await oneOutline(p, 'title');
     await at(p, (await T(p)).start, 'Start'); await sleep(2000); await shot(p, 'map-arriving');
-    await until(p, () => window.base.targets().sign, null, 30000); await sleep(800); await shot(p, 'map');
+    await until(p, () => window.base.targets().sign, null, 120000); await sleep(800); await shot(p, 'map');
     const mapPress = await p.evaluate(() => [...document.querySelectorAll('#plates .plate')].filter((e) => getComputedStyle(e).display !== 'none' && e.classList.contains('tap')).length); console.log('   pressable signs on the map:', mapPress); if (mapPress !== 1) fail('not exactly one pressable sign on the map');
     if (await p.evaluate(() => window.base.lawnBuilt)) fail('the lawn is built behind the map'); await oneOutline(p, 'map');
     // the dive and the ride: Florence's one sentence stays the whole way
@@ -92,7 +92,7 @@ try {
     if (!res.record || res.record.colour !== 'coral' || res.record.patch !== 'kestrel' || JSON.stringify(res.record.tried) !== '["gust","load"]') fail('the record is not { coral, kestrel, [gust, load] }');
     await press(p, '#tray .btn.sun'); await sleep(2500); await p.close();
     // --early: the second visit opens on the map; the sign is pressed the moment it shows, and "Skip the ride" is used
-    { const q = await open(); await sleep(400); console.log('   the second visit opens on:', await q.evaluate(() => window.base.step)); if ((await T(q)).start) await at(q, (await T(q)).start, 'Start'); await until(q, () => window.base.targets().signEarly, null, 30000); await at(q, (await T(q)).signEarly, 'the sign, at once'); await sleep(1200); await shot(q, 'early-ride');
+    { const q = await open(); await sleep(400); console.log('   the second visit opens on:', await q.evaluate(() => window.base.step)); if ((await T(q)).start) await at(q, (await T(q)).start, 'Start'); await until(q, () => { const d = document.querySelector('.plate.nexttown'); return !!(window.base.targets().signEarly && d && !d.getAnimations().some((a) => a.animationName === 'world-pop' && a.playState === 'running')); }, null, 120000); /* (21 Dec 2026) the sign shows only at the end of the arrival: wait until it is shown and its pop has finished */ await at(q, (await T(q)).signEarly, 'the sign, at once'); await sleep(1200); await shot(q, 'early-ride');
       const sk = await q.evaluate(() => !!document.querySelector('#tray .skip')); console.log('   "Skip the ride" offered:', sk); if (!sk) fail('no "Skip the ride"');
       await press(q, '#tray .skip'); await until(q, () => window.base.phase === 'pages', null, 60000); await sleep(2500); await shot(q, 'early-landed');
       const si = await q.evaluate(() => !!document.querySelector('[data-instruct="skip"]')); console.log('   "Skip the instructions" offered:', si); if (si) { await press(q, '[data-instruct="skip"]'); await sleep(900); await shot(q, 'early-skipped'); } await q.close(); }

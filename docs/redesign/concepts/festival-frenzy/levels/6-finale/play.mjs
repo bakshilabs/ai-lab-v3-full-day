@@ -76,6 +76,8 @@ async function playOne(name, R) { console.log(`\n== ${name}`); const p = await o
       const t = await T(p); await at(p, t.nextQ || t.goOn, i + 1 < asked.length ? 'Next question' : 'Go on'); await sleep(1200); } }
   // step 5: the fact card, or Florence's one sentence
   await until(p, () => /^(card|card-closed|jobs)$/.test(window.fest.step), null, 180000); await sleep(1800);
+  // (21 Dec 2026) the card lifts from the glass and turns face up; while it turns its button is edge-on and has no target, so wait until it has settled
+  await until(p, () => { const c = document.querySelector('.disc-fact'); return !c || !c.getAnimations().some((a) => a.playState === 'running'); }, null, 60000);
   let t = await T(p); if (t.keep) { await shot(p, `${name}-fact-card`); await at(p, t.keep, 'Keep the card'); await sleep(1500); }
   else if (t.hold) { await shot(p, `${name}-card-face-down`); await at(p, t.hold, 'Next'); await sleep(800); }
   // steps 6 and 7: the jobs, and the question for the class

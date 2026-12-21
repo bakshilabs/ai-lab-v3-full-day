@@ -49,6 +49,8 @@ async function check(name, o = {}) { const r = await page.evaluate(() => { const
   if (!r.say && !o.emptyOk) { console.log(`  [${name}] Florence's box is empty`); failed++; }
   if (o.unbuilt && r.built) { console.log(`  [${name}] the house has been built behind the ${name}`); failed++; }
   console.log(`  ${name}: step=${r.step} phase=${r.phase} next=${JSON.stringify(r.next)} say="${r.say.slice(0, 90)}"`); return r; }
+// (21 Dec 2026) the destination's sign shows only at the end of the arrival (world/arrive.js): wait until it is shown and its pop has finished before clicking it
+const signReady = async (ms = 120000) => { for (let i = 0; i < ms / 100; i++) { if (await page.evaluate(() => { const d = document.querySelector('.plate.nexttown'); return !!(window.surprise.targets.sign && d && d.style.display !== 'none' && !d.getAnimations().some((a) => a.animationName === 'world-pop' && a.playState === 'running')); })) return true; await sleep(100); } console.log('  the sign on the world map did not appear'); failed++; return false; };
 const target = async (k) => { for (let i = 0; i < 80; i++) { const p = await page.evaluate((key) => window.surprise && window.surprise.targets[key], k); if (p) return p; await sleep(100); } throw new Error(`no target ${k}`); };
 async function clickAt(k, wait = 350) { const [x, y] = await target(k); await page.mouse.move(x, y, { steps: 4 }); await sleep(60); await page.mouse.down(); await sleep(50); await page.mouse.up(); await sleep(wait); }
 async function band(sel, wait = 400) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 30000 }); await l.click({ force: true }); await sleep(wait); }
@@ -63,7 +65,7 @@ async function straight() {
   await page.goto(URL0); await sleep(2000); await shot('title', { emptyOk: true, unbuilt: true });
   await sleep(2500); const st = await page.evaluate(() => window.surprise.step); if (st !== 'title') { console.log('  the step moved behind the title:', st); failed++; }
   const t0 = Date.now(); await band('button.world-start', 300);
-  for (let i = 0; i < 160; i++) { if (await page.evaluate(() => !!document.querySelector('.plate.tap'))) break; await sleep(100); } console.log(`  the arrival on the map took ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  await signReady(); console.log(`  the arrival on the map took ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   await sleep(400); await shot('map', { unbuilt: true }); await clickAt('sign', 200);
   const r0 = Date.now(); for (const at of [1500, 3600, 6500, 9000, 11000]) { await sleep(Math.max(0, at - (Date.now() - r0))); if ((await page.evaluate(() => window.surprise.phase)) !== 'ride') break; await shot(`ride-${(at / 1000).toFixed(1)}s`); }
   await phaseIs('arrive', 20000); console.log(`  the ride took ${((Date.now() - r0) / 1000).toFixed(1)}s from the press; the camera turned at most ${(await info()).counts.cam.maxTurn} degrees a second`);
@@ -92,7 +94,7 @@ async function straight() {
 async function returning() {
   // the device remembers the first play: the title must not show, the ride offers its skip, and each run of pages offers "Skip the instructions"
   await page.goto(URL0); await sleep(2500); const title = await page.locator('button.world-start').count(); console.log(`  the title is ${title ? 'SHOWN again' : 'not shown again'}`); if (title) failed++;
-  for (let i = 0; i < 160; i++) { if (await page.evaluate(() => !!document.querySelector('.plate.tap'))) break; await sleep(100); } await shot('return-map');
+  await signReady(); await shot('return-map');
   await clickAt('sign', 900); await shot('return-ride');
   const skipRide = await page.locator('#tray button.skip').count(); console.log(`  "Skip the ride" ${skipRide ? 'is offered' : 'is NOT offered'}`); if (!skipRide) failed++;
   if (skipRide) await bandText('Skip the ride', 300); await phaseIs('told', 20000); await sleep(400); await shot('return-told-1');
