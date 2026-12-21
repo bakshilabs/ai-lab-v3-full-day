@@ -1,6 +1,8 @@
 {
- "smartport.v1": "{\"flag\":{\"flag\":\"stripes\",\"inside\":\"bicycles\",\"first\":{\"moved\":0},\"last\":{\"moved\":3},\"tries\":2}}",
+ "smartport.v1": "{\"flag\":{\"flag\":\"stripes\",\"inside\":\"bicycles\",\"first\":{\"moved\":0},\"last\":{\"moved\":3},\"tries\":2},\"jobs\":{\"owners\":{\"1\":\"beacon\",\"2\":\"beacon\",\"3\":\"lofty\",\"4\":\"lofty\",\"5\":\"tally\",\"6\":\"tally\",\"7\":\"rumble\",\"8\":\"rumble\",\"9\":\"marla\"},\"first\":{\"reached\":2,\"warm\":false,\"box05\":\"notMoved\"},\"last\":{\"reached\":6,\"warm\":false,\"box05\":\"right\"},\"tries\":3}}",
  "instruct:seen:smartport.opening.told": "1",
+ "instruct:seen:smartport.jobs.told": "1",
  "smartport.opening.ride": "1",
- "smartport.game.v1": "{\"done\":[0]}"
+ "smartport.discovery.v1": "{\"v\":1,\"got\":{\"jobs.compare\":1,\"jobs.inspect\":1,\"jobs.boundary\":1},\"card\":0,\"told\":0}",
+ "smartport.game.v1": "{\"done\":[0,1]}"
 }
