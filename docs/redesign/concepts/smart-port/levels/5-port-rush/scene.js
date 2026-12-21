@@ -119,10 +119,12 @@ export function makeWorld({ flag = 'stripes' } = {}) {
   };
   // the spyglass's views from the front, so that the agent's face is seen (PROUD-PLAN round 2 item 2); the hand-off cards keep VIEWS
   const front = (o, dy, dist, up, fov) => { const t = wp(o, dy), q = new THREE.Quaternion(); o.getWorldQuaternion(q); const f = new THREE.Vector3(0, 0, 1).applyQuaternion(q).setY(0).normalize(); return { eye: [t.x + f.x * dist, t.y + up, t.z + f.z * dist], at: [t.x, t.y, t.z], fov }; };
-  // Only Bo (e4) passed. Rumble (e1, e8) stands inside the gatehouse, whose wall stands between any front view and his face; Tally's face
-  // (e2, e3, e6) and Lofty's (e5) sit too far above the aim for a whole face of 90 pixels within the plan's ranges, so they keep their old views
-  // (NOTES.md, "Round 2 carried out", item 2)
-  const FACES = { e4: () => front(bo, 1.55, 3.2, 0.1, 16) };
+  // Bo (e4), Lofty (e5) and Tally (e2, e3, e6) show their faces; Lofty's and Tally's faces sit about 2.15 and 1.75 units above the point the views
+  // are measured from, and Tally's distance is 3.8 because at 5 a box stood in front of her (PROUD-PLAN round 4 item 9). Rumble (e1, e8) stands
+  // inside the gatehouse, whose wall stands between any front view and his face, so he keeps his view (NOTES.md, "Round 2 carried out", item 2)
+  const FACES = { e4: () => front(bo, 1.55, 3.2, 0.1, 16),
+    e5: () => front(lofty, 2.15, 3.4, 0.3, 22), lofty: () => front(lofty, 2.15, 3.4, 0.3, 22),
+    e2: () => front(tally, 1.75, 3.8, 0.2, 24), e3: () => front(tally, 1.75, 3.8, 0.2, 24), e6: () => front(tally, 1.75, 3.8, 0.2, 24) };
 
   // ---- the look of a time: the light every few minutes, the lamps and the tide every frame --------------------------------------------------
   let lookKey = -1;

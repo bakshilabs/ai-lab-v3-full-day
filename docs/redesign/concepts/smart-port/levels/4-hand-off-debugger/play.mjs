@@ -88,9 +88,11 @@ if (ats) { // single steps
   await at(p, 'spanner', 'lt'); await at(p, 'line', 0); await at(p, 'stamp', 'number'); await at(p, 'line', 0); await at(p, 'stamp', 'pad'); await at(p, 'line', 1); await shot(p, 'number-pad'); await elsewhere(p);
   r = await sendThree(p, 'try3'); if (!r.mended || r.slow) bad(`the number and the pad should give 3, 0, 0 and not slow: ${JSON.stringify(r)}`); if (!r.small.length) bad('the earlier result is not shown in small');
   if (await p.locator('.hd-try').count()) { await press(p, '.hd-try', 0); await p.waitForTimeout(900); await shot(p, 'try1-again'); await press(p, '.hd-try', 2); await p.waitForTimeout(900); }
+  await p.evaluate(() => { window.port.holdMended = true; });
   await button(p, 'Keep this change');
-  // (final-check repair, 17 Dec 2026) the picture waits for the end of the first fade; a fixed wait of 3.5 seconds caught the second fade on a slow machine (the whole picture dark)
-  await p.waitForFunction(() => window.port.step === 'mended' && !document.querySelector('#hdfade.on'), null, { timeout: 60000 }); await p.waitForTimeout(300); await shot(p, 'mended');
+  // (round 4 item 4) the level holds the mended scene while holdMended is true, so the picture is taken there and not in the second fade on a slow machine
+  await p.waitForFunction(() => window.port.atMended && parseFloat(getComputedStyle(document.querySelector('#hdfade')).opacity) < 0.05, null, { timeout: 90000 }); await shot(p, 'mended');
+  await p.evaluate(() => { window.port.holdMended = false; });
   // the plug tag: Marla, then Lofty (dragged), then Tally, then "Next"
   await p.waitForFunction(() => window.port.step === 'plug' && !document.querySelector('.hd-tag').hidden, null, { timeout: 60000 }); await p.waitForTimeout(800); await shot(p, 'plug');
   await at(p, 'tag'); await at(p, 'hook', 'marla'); await p.waitForTimeout(800); await shot(p, 'tag-marla');

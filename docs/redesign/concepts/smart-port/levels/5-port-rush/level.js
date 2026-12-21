@@ -37,8 +37,9 @@ const flagRec = record.get('flag');
 const Wd = makeWorld({ flag: flagRec.flag });
 // ?face=key,agent,dy,dist,up,fov tries a view of an agent's face from the front in the spyglass, as in ?at=spy&k=e5&face=e5,lofty,1.9,3,0.3,18 (for checking only; PROUD-PLAN round 4)
 for (const t of QS.getAll('face')) { const [k, who, ...v] = t.split(','), q = v.map(Number); if (Wd.AG[who] && q.length === 4 && q.every(Number.isFinite)) Wd.FACES[k] = () => Wd.front(Wd.AG[who], ...q); }
-// ?boom=open tries the cranes' booms as open frames of four rails, so that the port shows through them in the working view (for checking only; PROUD-PLAN round 4)
-if (QS.get('boom') === 'open') for (const L of ['A', 'B', 'C']) { const bm = Wd.port.cranes[L].boom, g0 = bm.children[0], P = g0.geometry.parameters; g0.visible = false;
+// in this level the cranes' booms are open frames of four rails, so that the port shows through them in the working view (PROUD-PLAN round 4 item 8);
+// the shared port is not changed, so the map and the other levels keep their solid booms
+for (const L of ['A', 'B', 'C']) { const bm = Wd.port.cranes[L].boom, g0 = bm.children[0], P = g0.geometry.parameters; g0.visible = false;
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, P.depth), g0.material); r.position.set(sx * (P.width / 2 - 0.11), sy * (P.height / 2 - 0.11), g0.position.z); r.castShadow = true; bm.add(r); } }
 { const v = (QS.get('cam') || '').split(',').map(Number); if (v.length >= 6) { Wd.s.eye = v.slice(0, 3); Wd.s.at = v.slice(3, 6); if (v[6]) Wd.s.fov = v[6]; } }   // ?cam=ex,ey,ez,ax,ay,az,fov tries another camera, for checking only
 const WORK = { eye: [...WORK0.eye], at: [...WORK0.at], fov: WORK0.fov };

@@ -57,7 +57,7 @@ export const LEVELS = [
   { id: '0-opening', name: 'One machine, every job', no: '0', needs: [], at: [-21, 0, 15.6], up: 1.2, replay: 'at=ride' },   /* up 2.6 to 1.2 and Agent Jobs' 4.0 to 6.5: apart in the new view (PROUD-PLAN item 6) */
   { id: '1-agent-jobs', name: 'Agent Jobs', no: '1', needs: [0], at: [PLACES.rollCall.x + 1, 0, PLACES.rollCall.z - 1], up: 6.5 },
   { id: '2-container-sort', name: 'Container Sort', no: '2', needs: [1], at: [TURNTABLE.x + 9.2, 0, TURNTABLE.z - 1.5], up: 10 },   /* x + 4.2 to + 9.2 and up 7.2 to 10: clear of the other boards in the new view (PROUD-PLAN item 6) */
-  { id: '3-crane-scheduler', name: 'Crane Scheduler', no: '3', needs: [1], at: [CRANE_PLACES.M1.x + 3.5, 0, PLACES.quay.z0 + 1.2], up: 3.0 },   /* 4.2 to 3.0, and Hand-off Debugger's 4.2 to 6.5 (PROUD-PLAN item 6) */
+  { id: '3-crane-scheduler', name: 'Crane Scheduler', no: '3', needs: [1], at: [15.5, 0, 13], up: 3.0 },   /* stands on the quay in front of the quay shed (Crane Scheduler's camera is on its roof), so that it no longer lies over box 07 on pad 2 (PROUD-PLAN round 4 item 2; it was at -2.5, 0, 13.2); up 4.2 to 3.0 (PROUD-PLAN item 6) */
   { id: '4-hand-off-debugger', name: 'Hand-off Debugger', no: '4', needs: [2, 3], at: [PLACES.tallyHut.x + 14.0, 0, PLACES.tallyHut.z + 1.5], up: 10 },   /* x + 8 to + 14 and up 4.2 to 10: clear of the other boards in the new view (PROUD-PLAN item 6) */
   { id: '5-port-rush', name: 'Port Rush', no: '5', needs: [4], at: [TX + 3.4, 22, TZ - 3.0], up: 7.0 },   /* up 4.6 to 7.0, and Lights on the water's x - 1.0 to x - 3.0: apart in the new view (PROUD-PLAN item 6) */
   { id: '6-closing', name: 'Lights on the water', no: '6', needs: [5], at: [TX - 3.0, 22, TZ + 4.2], up: -1.4 },   /* up 0.6 to -1.4: on the balcony, below Port Rush's board (PROUD-PLAN item 6) */
@@ -141,6 +141,8 @@ function makeMap(rec, list) {
   // the port's sea fog is made for views from inside the port; from the map's height, some 75 units away, it hid the whole port (run w1), so the map
   // keeps the fog's colour and lamps but thins it to a mist through which the port can still be seen (QUESTIONS.md item 121)
   if (s.scene.fog && s.scene.fog.density > MAP_FOG) s.scene.fog.density = MAP_FOG;
+  // the first map (dawn, 06:00) keeps its sky but its haze is thinned so that the land and the far bank are not washed lilac (PROUD-PLAN round 4 item 3)
+  if (k === 0 && s.scene.fog) s.scene.fog.density = Math.min(s.scene.fog.density, 0.003);
   // ?haze=0.003 tries another thickness of the map's haze (for checking only; PROUD-PLAN round 4)
   if (s.scene.fog && +QS.get('haze') > 0) s.scene.fog.density = +QS.get('haze');
   const h = (i) => list.includes(i), F = h(0) && rec.flag ? rec.flag.flag : null;
@@ -209,10 +211,12 @@ function buildMarks(Mp, rec, list) {
   const g6 = G(6); if (h(5) && !h(6)) shipAt(g6, 'kittiwake', 'Middle', { boxes: load(8, 11), lights: 1, steam: true });
   if (night) { try { port.room.light.intensity = 3; } catch (e) { /* the glass room has no lamp */ } }
   // the things that can be looked at closely on the map: the Port Board, and the child's box while it is in the port (DIRECTION.md section 7)
-  const close = [{ obj: port.board.group, eye: [TX + 16, 7, TZ + 4], at: [TX + 3, 3.2, TZ], name: 'board' }];
-  // ?hit=tower lets a click anywhere on the tower bring the Port Board's close look; ?lookcam=board,ex,ey,ez,ax,ay,az or box,... tries another close view (for checking only; PROUD-PLAN round 4)
+  // a click anywhere on the tower brings the Port Board's close look (the board alone is small and lies behind a ship), seen from eye height 12 so that
+  // Atlas's head does not cover the last row (PROUD-PLAN round 4 item 1)
+  const close = [{ obj: port.tower, eye: [-23, 12, 16], at: [-36, 3.2, 12], name: 'board' }];
+  // ?hit=tower is now the ordinary behaviour and does nothing more; ?lookcam=board,ex,ey,ez,ax,ay,az or box,... tries another close view (for checking only; PROUD-PLAN round 4)
   if (QS.get('hit') === 'tower') close[0].obj = port.tower;
-  const b07 = g0.children[0]; if (b07) close.push({ obj: b07, eye: [PADS[2].x + 6, 4.5, PADS[2].z + 9], at: [PADS[2].x, 1.2, PADS[2].z], name: 'box' });
+  const b07 = g0.children[0]; if (b07) close.push({ obj: b07, eye: [PADS[2].x + 8.2, 3.0, PADS[2].z + 1.8], at: [PADS[2].x, 1.3, PADS[2].z], name: 'box' });   /* from the door end, where 07 and the flag are (PROUD-PLAN round 4 item 2) */
   for (const t of QS.getAll('lookcam')) { const [n, ...v] = t.split(','), q = v.map(Number), c = close.find((k) => k.name === n); if (c && q.length >= 6 && q.every(Number.isFinite)) { c.eye = q.slice(0, 3); c.at = q.slice(3, 6); } }
   return { groups, close }; }
 
@@ -240,9 +244,9 @@ function showMap(from = -1) {
 const lerpN = (a, b, k) => a + (b - a) * k, mixV = (a, b, k) => a.map((v, j) => lerpN(v, b[j], k));
 function glide(to, sec, mid = null) { const s = map.s, from = { eye: [...s.eye], at: [...s.at], fov: s.fov }; let did = false;
   return tw(sec, (k) => { const e = ease(k); s.eye = mixV(from.eye, to.eye, e); s.at = mixV(from.at, to.at, e); s.fov = lerpN(from.fov, to.fov, e); fit(); if (mid && !did && k >= 0.5) { did = true; mid(); } }); }
-// ?clear=1: while the Port Board is looked at closely, a crane that stands in front of it (west of x = -22) is not drawn; it goes and comes back half-way through the glides (for checking only; PROUD-PLAN round 4)
+// while the Port Board is looked at closely, a crane that stands in front of it (west of x = -22) is not drawn; it goes and comes back half-way through the glides (PROUD-PLAN round 4 item 1)
 let cleared = [];
-const clearFor = (c) => { if (!QS.has('clear') || c.name !== 'board') return; cleared = Object.values(map.port.cranes).filter((cr) => cr.group.position.x < -22); for (const cr of cleared) cr.group.visible = false; };
+const clearFor = (c) => { if (c.name !== 'board') return; cleared = Object.values(map.port.cranes).filter((cr) => cr.group.position.x < -22); for (const cr of cleared) cr.group.visible = false; };
 const unclear = () => { for (const cr of cleared) cr.group.visible = true; cleared = []; };
 const wait = (sec) => tw(sec, () => {});
 let glides = 0;
