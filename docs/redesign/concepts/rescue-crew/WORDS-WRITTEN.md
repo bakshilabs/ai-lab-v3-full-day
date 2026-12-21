@@ -403,3 +403,28 @@ This time the evidence said something different from your answers. Press any sli
 
 ### Where it goes
 Replace the body of `W.sumLine` with a choice on `n`: the first sentence when `n === 3`, the third when `n === 0`, and the second otherwise. Nothing else in `level.js` changes, because the code already passes `n` and shows the result in the summary box and in Florence's band.
+
+## Round 4: small faults (Crisis Command result lines)
+
+Written on 21 December 2026 by the Sonnet 5.5 writer. File: levels/5-crisis-command/level.js, the keys `W.cardOn`, `W.cardLate` and `W.cardWrong`, each called with `n` from 0 to 12. They replace "On time: n of 12.", "Late: n." and "A crew sent where it was not needed: n.", which were labels joined to a number by a colon. Each is now one plain sentence about what happened this evening. None blames anyone and none sounds like a mark. The three show side by side on the result step (one line each, no wrapping), so they are kept short, and the earlier-try button joins the same three sentences with a space, which still reads well because each is a full sentence. No fourth sentence is needed.
+
+### `W.cardOn` (calls that got help in time)
+- When n === 0: No call got help in time.
+- When n === 1: 1 call got help in time.
+- Otherwise (2 to 12): ${n} calls got help in time.
+Why it is true: it states how many of the evening's calls were reached in time, and the "of 12" is dropped because the child has just seen the twelve windows.
+
+### `W.cardLate` (calls that got help late)
+- When n === 0: No call was late.
+- When n === 1: 1 call was late.
+- Otherwise: ${n} calls were late.
+Why it is true: it counts the calls whose crew arrived after the time was needed, and it names the call, not a person, as the thing that was late.
+
+### `W.cardWrong` (crews that went where they were not needed)
+- When n === 0: No crew went where it was not needed.
+- When n === 1: 1 crew went where it was not needed.
+- Otherwise: ${n} crews went where they were not needed.
+Why it is true: it counts the times a crew was sent to a place that did not need one, and says only what the crew did, so it does not blame the child, Tally or Florence.
+
+### Where it goes
+Replace each arrow function with a choice on `n` as above. Nothing else changes, because `cardsOf` and the earlier-try button already call the three keys and join them.

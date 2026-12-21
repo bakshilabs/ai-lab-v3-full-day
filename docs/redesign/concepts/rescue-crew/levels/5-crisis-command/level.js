@@ -47,7 +47,9 @@ const W = {
   warn: (rooms) => (rooms.length === 1 ? `The slip in ${ROOM_NAME[rooms[0]]} has not been answered. You can let the time pass anyway, and it will wait.`
     : `The slips in ${rooms.slice(0, -1).map((r) => ROOM_NAME[r]).join(', ')} and ${ROOM_NAME[rooms[rooms.length - 1]]} have not been answered. You can let the time pass anyway, and they will wait.`),   // the brief's sentence for the bays; the others are NEW-WORDS
   changed: 'Something has changed. Captain Ife has put something on the Snow Table.',
-  cardOn: (n) => `On time: ${n} of 12.`, cardLate: (n) => `Late: ${n}.`, cardWrong: (n) => `A crew sent where it was not needed: ${n}.`,
+  cardOn: (n) => (n === 0 ? 'No call got help in time.' : n === 1 ? '1 call got help in time.' : `${n} calls got help in time.`),
+  cardLate: (n) => (n === 0 ? 'No call was late.' : n === 1 ? '1 call was late.' : `${n} calls were late.`),
+  cardWrong: (n) => (n === 0 ? 'No crew went where it was not needed.' : n === 1 ? '1 crew went where it was not needed.' : `${n} crews went where they were not needed.`),
   mark1: 'Help on time', mark2: 'Crews where needed',
   w5: 'The things with a dashed ring round them are worth another look, and you do not have to do anything about them.',                       // W5
   log: 'Your three answers', again: 'Run the evening again', finish: 'Finish', playAgain: 'Play again',

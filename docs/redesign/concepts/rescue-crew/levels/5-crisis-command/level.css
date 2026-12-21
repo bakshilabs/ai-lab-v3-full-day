@@ -130,7 +130,7 @@
 .cc-place.another::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 3px dashed #2aa6a0; pointer-events: none; }
 .cc-cards { left: 0; right: 0; top: 40px; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 6; }
 .cc-cards { box-sizing: border-box; padding-right: 14px; transition: padding-left .35s ease; }   /* final-check repair (17 Dec 2026): room to the slip's right, see level.js */
-.cc-cardset { display: flex; gap: 22px; flex-wrap: nowrap; }
+.cc-cardset { display: flex; gap: 2px 22px; flex-wrap: wrap; justify-content: center; max-width: 100%; }   /* round 4 (21 Dec 2026): the writer's full sentences are longer; a line that has no room moves under the others, whole */
 /* the three counts only tell: plain white words with the thin dark edge, 20 pixels, in one row (PROUD-PLAN item 3) */
 .cc-cardset .cc-card { background: none; color: #fff; padding: 0; white-space: nowrap; font: 800 20px/1.2 var(--ui-body, system-ui), sans-serif; box-shadow: none; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); animation: cc-pop .3s ease-out both; }
 .cc-card:nth-child(2) { animation-delay: .15s; } .cc-card:nth-child(3) { animation-delay: .3s; }
@@ -141,7 +141,7 @@
 .cc-markline .mark { width: 40px; height: 40px; font-size: 26px; }
 
 /* the earlier tries, small, at the right */
-.cc-tries { right: 14px; top: 196px; width: 236px; display: flex; flex-direction: column; gap: 8px; z-index: 7; }
+.cc-tries { right: 14px; top: 138px; width: 330px; display: flex; flex-direction: column; gap: 8px; z-index: 7; }   /* round 4 (21 Dec 2026): higher and wider, so that three earlier tries with the full sentences stay above the band */
 .cc-try { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; white-space: normal; text-align: left; font-size: 14px; line-height: 1.25; min-height: 0; }
 .cc-try.on { box-shadow: 0 1px 0 #1d2433, inset 0 3px 6px rgba(20, 28, 48, .3); transform: translateY(3px); }
 .cc-winpic { display: flex; gap: 3px; }

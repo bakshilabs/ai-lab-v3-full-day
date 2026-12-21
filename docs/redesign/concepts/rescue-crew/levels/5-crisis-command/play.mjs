@@ -117,7 +117,7 @@ async function straight(second = false) {
   await evening(true);
   const res = await R(() => ({ cards: window.rescue.cards(), result: window.rescue.result() }));
   expect('the first evening: 10 on time, 1 late, 1 wrong, Pop at 16:30', res.result && res.result.onTime === 10 && res.result.late === 1 && res.result.wrong === 1 && res.result.pop === '16:30', JSON.stringify(res));
-  expect('the cards say the same', /On time: 10 of 12\./.test(res.cards) && /Late: 1\./.test(res.cards) && /not needed: 1\./.test(res.cards), res.cards);
+  expect('the cards say the same', /10 calls got help in time\./.test(res.cards) && /\b1 call was late\./.test(res.cards) && /\b1 crew went where it was not needed\./.test(res.cards), res.cards);
   await band('[data-instruct="hold"]', 900); await waitStep('marks'); await sleep(800); await shot('marks');
   await clickAt('place:c', 900); await shot('inspect-snowman'); await clickAt('place:e', 900); await shot('inspect-pop');
   await band('.cc-logb', 900); await shot('log');
