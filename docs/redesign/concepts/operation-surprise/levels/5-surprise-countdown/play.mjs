@@ -7,6 +7,8 @@
 //   node play.mjs --test          one test picture (?at=ready) at 1280 by 720
 //   --size 1366x768 changes the size of a path; --speed 2 plays faster.
 // Round 3 (17 Dec 2026): every ending is checked to be inside the Sun Room, and at the surprise every face must be at least 90 pixels wide.
+// Round 4 (21 Dec 2026): every page is given the size itself (--size now works on every path, and --at is 1366 by 768 as said above), and the
+// --at pictures of the endings, the result, "again" and the end wait for the level's own step, not for a number of seconds.
 // Each run writes its pictures to a new folder under pictures/ and makes a contact sheet there (sheet.jpg). Port 8909; if another level's script
 // already serves the same folder on that port, this one uses it.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';

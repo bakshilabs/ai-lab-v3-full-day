@@ -111,7 +111,8 @@ if (JOURNEY) {
   { const c = sm.sun.shadow.camera, half = 360, k = half / 62, x = -170 + OFF[0], z = 30 + OFF[1], d = mapLook(null).sun; sm.sun.target.position.set(x, 0, z); sm.sun.position.set(x + d[0] * k, d[1] * k, z + d[2] * k); Object.assign(c, { left: -half, right: half, top: half * 0.75, bottom: -half * 0.75, near: 1, far: 200 * k }); c.updateProjectionMatrix(); }
   // the balloon waits on the roof of the Grid Hall in Power City, at a size that can be seen from the height of the map; it is not pressable
   bal = makeBalloon(sm.g); bal.root.position.set(HALL[0], HALL[1], HALL[2]); bal.scale(TOKEN);
-  flo = makeFlorence(sm.g, GARDEN, 7);
+  // ?flo=dx_dz_height (address only) moves Florence from her garden by dx, dz and gives her a height, for trying where she can be seen from the balloon
+  { const q = (new URLSearchParams(location.search).get('flo') || '').split(/[,_]/).map(Number), ok = q.length === 3 && q.every(isFinite); flo = makeFlorence(sm.g, ok ? [GARDEN[0] + q[0], GARDEN[1], GARDEN[2] + q[1]] : GARDEN, ok ? q[2] : 7); }
   chap = told(W.chapter, 'chap'); chap.hidden = true;
 }
 
@@ -122,7 +123,8 @@ function setOff() { if (going || (title && !title.gone) || ST.phase !== 'map') r
   setStep('flight'); ST.phase = 'flight'; ST.flightT0 = performance.now(); if (dest) dest.el.classList.remove('tap'); for (const p of Object.values(signs)) p.hide = true; chap.hidden = true;
   snd.whoosh(); jT = 0; sayHalf = 1; sayNow([W.flight1]); setTray(store.get(FLIGHT_KEY) ? [skipBtn()] : [sp()]); }
 function skipBtn() { const b = still(btn(W.skipFlight, 'sun small skip', () => skipFlight())); return b; }
-function flightStep(dt) { jT += dt * SPEED; const t = jT, C0 = flightCam(0);
+const FU = new URLSearchParams(location.search).get('fu');   // ?fu=0.4 (address only) holds the flight at that part of its way, for a still picture
+function flightStep(dt) { jT += dt * SPEED; if (FU !== null && isFinite(+FU)) jT = T_FLY + (+FU) * TIMES.flight; const t = jT, C0 = flightCam(0);
   if (t < T_FLY) { const k = t / TIMES.dive, e = smooth(k); sm.eye = mix3(MAPV.eye, C0.eye, e); sm.at = mix3(MAPV.at, C0.at, smooth(clamp(k * 1.25))); sm.fov = lerp(MAPV.fov, C0.fov, e);
     bal.scale(lerp(TOKEN, 1, smooth(clamp((k - 0.15) / 0.85)))); cam.near = lerp(4, 0.5, e); light(e); sunAround(lerp(MAPV.at[0], HALL[0], e), lerp(MAPV.at[2], HALL[2], e), lerp(330, 70, e)); }
   else if (t < T_END) { const u = clamp((t - T_FLY) / TIMES.flight), F = flightCam(u); bal.scale(1); bal.root.position.set(F.p.x, F.y, F.p.z); bal.root.rotation.y = F.camH;

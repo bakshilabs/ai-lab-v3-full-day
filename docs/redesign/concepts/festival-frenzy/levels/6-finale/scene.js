@@ -41,9 +41,12 @@ export const endCam = () => { const a = END.yaw * Math.PI / 180; return { eye: [
 export const endSpot = (d, side) => { const a = END.yaw * Math.PI / 180; return [END.eye[0] + Math.sin(a) * d + Math.cos(a) * side, END.eye[2] - Math.cos(a) * d + Math.sin(a) * side]; };
 export const showCam = () => { const t = SHOW_TILT * Math.PI / 180; return { eye: [...SHOW_EYE], at: [SHOW_EYE[0], SHOW_EYE[1] + Math.tan(t) * 10, SHOW_EYE[2] - 10], fov: SHOW_FOV }; };
 
+// (round 4) the kite as the drones draw it: the flags' own diamond (its corners unchanged) and cross, drawn as one line without lifting, and under it one
+// tail in a gentle curve with two small bows. The flags' drawing is made of separate filled shapes, which one line of light joined into a knot.
+const SKY_PATH = { kite: 'M20 38L50 2L80 38L50 72L20 38L80 38L50 2L50 72Q57 76 53 81l4 -3l0 6l-4 -3l-4 -3l0 6l4 -3Q46 87 49 93l4 -3l0 6l-4 -3l-4 -3l0 6l4 -3Q51 96 50 99' };
 // samples the emblem's outline into n points spaced evenly along it, in the plane facing the camera (x across, y up), using the browser's own path maths
 export function emblemPath(name, n = 120) { const svgNS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(svgNS, 'svg'), p = document.createElementNS(svgNS, 'path');
-  p.setAttribute('d', EMBLEM[name] || EMBLEM.kite); svg.append(p); svg.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden'; document.body.append(svg);
+  p.setAttribute('d', SKY_PATH[name] || EMBLEM[name] || EMBLEM.kite); svg.append(p); svg.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden'; document.body.append(svg);
   const L = p.getTotalLength(), pts = []; for (let i = 0; i < n; i++) { const q = p.getPointAtLength(L * i / (n - 1)); pts.push([(q.x - 50) / 100 * SKY.size, (50 - q.y) / 100 * SKY.size]); } svg.remove(); return pts; }
 
 // ---- building the place -------------------------------------------------------------------------------------------------------------------------------

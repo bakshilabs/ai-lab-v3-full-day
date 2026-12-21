@@ -80,3 +80,8 @@ html, body { background: #1b2340; }
 .wipe.go { animation: wipe .5s ease-in-out both; } .wipe.fast { animation-duration: .3s; }
 @keyframes wipe { 0% { opacity: 1; background-position: 120% 0; } 50% { opacity: 1; background-position: 50% 0; } 100% { opacity: 0; background-position: -20% 0; } }
 .fade { inset: 0; background: #fff8ea; opacity: 0; pointer-events: none; z-index: 20; }
+
+/* (round 4) a window's name is plain white words with a thin dark edge and its kind's picture sign: it only tells, so it has no paper, no box and no shadow */
+.tag { background: transparent; box-shadow: none; padding: 0; color: #fff; font-size: 17px; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); animation: none; }
+.tag::before { display: none; }
+.tag svg { filter: drop-shadow(0 1px 0 rgba(20,28,48,.85)); }

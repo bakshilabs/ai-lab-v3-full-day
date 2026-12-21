@@ -35,6 +35,11 @@ const firstAct = () => { if (C.firstAction === null && C.leftPages !== null) C.f
 // ---- the world --------------------------------------------------------------------------------------------------------------------------------------
 const flagRec = record.get('flag');
 const Wd = makeWorld({ flag: flagRec.flag });
+// ?face=key,agent,dy,dist,up,fov tries a view of an agent's face from the front in the spyglass, as in ?at=spy&k=e5&face=e5,lofty,1.9,3,0.3,18 (for checking only; PROUD-PLAN round 4)
+for (const t of QS.getAll('face')) { const [k, who, ...v] = t.split(','), q = v.map(Number); if (Wd.AG[who] && q.length === 4 && q.every(Number.isFinite)) Wd.FACES[k] = () => Wd.front(Wd.AG[who], ...q); }
+// ?boom=open tries the cranes' booms as open frames of four rails, so that the port shows through them in the working view (for checking only; PROUD-PLAN round 4)
+if (QS.get('boom') === 'open') for (const L of ['A', 'B', 'C']) { const bm = Wd.port.cranes[L].boom, g0 = bm.children[0], P = g0.geometry.parameters; g0.visible = false;
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, P.depth), g0.material); r.position.set(sx * (P.width / 2 - 0.11), sy * (P.height / 2 - 0.11), g0.position.z); r.castShadow = true; bm.add(r); } }
 { const v = (QS.get('cam') || '').split(',').map(Number); if (v.length >= 6) { Wd.s.eye = v.slice(0, 3); Wd.s.at = v.slice(3, 6); if (v[6]) Wd.s.fov = v[6]; } }   // ?cam=ex,ey,ez,ax,ay,az,fov tries another camera, for checking only
 const WORK = { eye: [...WORK0.eye], at: [...WORK0.at], fov: WORK0.fov };
 { const v = (QS.get('work') || '').split(',').map(Number); if (v.length >= 6) { WORK.eye = v.slice(0, 3); WORK.at = v.slice(3, 6); if (v[6]) WORK.fov = v[6]; } }   // ?work=ex,ey,ez,ax,ay,az,fov tries another working view, for checking only
@@ -140,6 +145,9 @@ function answer(id, k) { if (ST.q !== id) return; C.decisions++; ST.answers[id] 
   if (id === 'e5' || id === 'e4') planMedicine(); ST.cans.find((c) => c.id === id).answer = k; flo([Q[id].answers[k]]); markNext(); }
 function capClick(id) { if (instr()) return; if (ST.ev === id) { closeEv(); return; } openEv(id); }
 function openEv(id, big = false) { const a = agentOf(id), c = ST.cans.find((x) => x.id === id) || ST.tries[ST.showing]?.cans.find((x) => x.id === id); if (!c) return; ST.ev = id; qCard.hidden = true;
+  // (PROUD-PLAN round 4) the clock stands still while a card is open, so a card opened before its picture's minute (SNAP_AT) never got its picture and showed
+  // an empty grey pane for as long as it was open. The picture is now taken at once, of the port as it will stand at that minute, and the port is put back.
+  if (ST.step === 'hour' && !ST.shots[id] && ST.done.has(id) && SNAP_AT[id] && !ST.snapDone.has(id) && ST.q !== id) { Wd.setMin(SNAP_AT[id], ST.plan); ST.shots[id] = snapshot(id); ST.snapDone.add(id); Wd.setMin(ST.min, ST.plan); }
   const did = ST.shots[id] || (ST.tries[ST.showing] && ST.tries[ST.showing].shots[id]) || '';
   const nextWords = c.asked ? Q[id].answers[c.answer || RUSH.alone[kindOf(id)]] : NOTE[id];
   evCard.className = `pr-evcard${big ? ' big' : ''}`;
@@ -323,6 +331,8 @@ async function go() { Wd.setMin(0, {}); clockEl.textContent = hhmm(0); setTray([
   if (AT === 'medicine') { setAll(GOOD); runHour(2); fastTo(92, GOOD_ANS); ST.step = 'hour'; ST.hour = 2; ST.running = false; ST.spyView = 'steps'; ST.spyUntil = performance.now() + 60000; pauseTray(); return; }
   if (AT === 'wind') { setAll('agents'); runHour(3); fastTo(140); ST.step = 'hour'; ST.hour = 3; ST.running = false; ST.spyView = 'e7'; ST.spyUntil = performance.now() + 60000; flo([NOTE.e7]); pauseTray(); return; }
   if (AT === 'spy') { const k = QS.get('k') || 'e1'; setAll('agents'); ST.shiftNo = 1; runHour(hourOf(SNAP_AT[k] || 13)); fastTo(SNAP_AT[k] || 13); ST.step = 'hour'; ST.running = false; ST.spyView = k; ST.spyUntil = performance.now() + 600000; pauseTray(); return; }   // ?at=spy&k=<key> holds the spyglass on one event, for checking only
+  // ?at=card&k=<key>&m=<minute> opens an event's card at a minute of a shift left to the agents, as a child who clicks the canister just after it arrives (for checking only; PROUD-PLAN round 4)
+  if (AT === 'card') { const k = QS.get('k') || 'e7', m = +QS.get('m') || EV_MIN[k] + 1; setAll('agents'); ST.shiftNo = 1; runHour(hourOf(m)); fastTo(m); ST.step = 'hour'; ST.running = true; pauseTray(); openEv(k); return; }
   if (AT === 'result') { setAll('agents'); fastTo(180); finishShift(); return; }
   if (AT === 'compare' || AT === 'end') { setAll('agents'); fastTo(180); finishShift(); runAgain(); setAll(GOOD); ST.tries.length && (ST.fast = true); resetShift(); fastTo(180, GOOD_ANS); finishShift(); if (AT === 'end') await keepShift(); return; }
   runPages(0); }

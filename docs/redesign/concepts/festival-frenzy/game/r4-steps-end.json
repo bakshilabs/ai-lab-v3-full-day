@@ -1,0 +1,4 @@
+[["document.querySelectorAll('.heldlist button')[0].click(); 1", 3000],
+ ["(()=>{const b=document.querySelectorAll('.heldlist button'); b[b.length-1].click(); return b.length})()", 3000],
+ ["(()=>{const b=[...document.querySelectorAll('#tray button')].find(x=>x.textContent.trim()==='Finish'); b.click(); return !!b})()", 6000],
+ ["window.fest.counters()", 0]]

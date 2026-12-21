@@ -232,7 +232,7 @@ export function makeWorld({ flag = 'stripes' } = {}) {
   const toView = (p) => { v3.set(p[0], p[1], p[2]).project(cam); return [(v3.x + 1) / 2 * view.clientWidth, (1 - v3.y) / 2 * view.clientHeight, v3.z < 1]; };
   const rectOf = (o) => { box3.setFromObject(o); const xs = [], ys = []; for (const x of [box3.min.x, box3.max.x]) for (const y of [box3.min.y, box3.max.y]) for (const z of [box3.min.z, box3.max.z]) { const [a, b] = toView([x, y, z]); xs.push(a); ys.push(b); } return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
   const headOf = (o) => { box3.setFromObject(o); const c = new THREE.Vector3(); box3.getCenter(c); return toView([c.x, box3.max.y, c.z]); };
-  return { s, port, cast, extra, AG, marla, finn, mg, jonah, priya, asha, bo, boat, puffin, kitti, crooked, b41, chip, salty, anchor, VIEWS, FACES, setMin, flags, turnPeople, sounds, toView, rectOf, headOf, faceTo, CAM };
+  return { front, s, port, cast, extra, AG, marla, finn, mg, jonah, priya, asha, bo, boat, puffin, kitti, crooked, b41, chip, salty, anchor, VIEWS, FACES, setMin, flags, turnPeople, sounds, toView, rectOf, headOf, faceTo, CAM };
 }
 
 // The port's builder widened the balcony into a terrace on the east side (port/QUESTIONS.md 1 and 2), which stands in front of this level's

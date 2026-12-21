@@ -1,0 +1,2 @@
+[["(async()=>{const m=await import('/concepts/discovery/discovery.js');const d=await import('/concepts/festival-frenzy/ground/discoveries.js');return m.found(d.DISCOVERIES,'viral.megaphone',{})})()", 1500],
+ ["(()=>{const r=(e)=>{if(!e)return null;const b=e.getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),Math.round(b.right),Math.round(b.bottom)]};return {slip:r(document.querySelector('.disc-slip')),held:[...document.querySelectorAll('.heldlist button')].map(r)}})()", 0]]

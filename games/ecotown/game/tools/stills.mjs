@@ -6,7 +6,7 @@ import { createRequire } from 'module'; import { execFileSync } from 'child_proc
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const [base = 'http://localhost:8765/', outArg] = process.argv.slice(2);
 const out = outArg || new URL('../img/home/', import.meta.url).pathname; const tmp = fs.mkdtempSync('/tmp/stills-');
-const SHOTS = ['hero', 'town', 'drone', 'robots', 'roads', 'film', 'power'];
+const SHOTS = ['hero', 'town', 'drone', 'robots', 'roads', 'film', 'power', 'festival', 'inventions', 'surprise', 'port', 'rescue', 'rocket'];
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const [kind, w, h] of [['wide', 1600, 1000], ['tall', 780, 1400]]) {
   const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });

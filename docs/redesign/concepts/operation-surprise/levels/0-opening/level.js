@@ -136,6 +136,7 @@ function sunAround(cx, cz, half, k, big = false) { const d = MAPDIR.clone().lerp
 // ---- the van: a copy of the house's van that rides from the map to the drive (the house's own van is hidden) -------------------------------------
 let van = null, vanBody = null, TOKEN = 5;
 function makeVan(src) { const v = src.clone(true); v.rotation.set(0, 0, 0); v.position.set(0, 0, 0); s.g.add(v);
+  if (new URLSearchParams(location.search).has('r4')) v.visible = true;   // PROUD-PLAN round 4, item 9: the house's own van is hidden just before this copy is made, and the copy was hidden with it; behind ?r4 until the builder makes it the level's own
   // the door of the cold cupboard is closed for the ride, and the van keeps its own wheels to turn
   for (const c of v.children) if (c.isGroup && Math.abs(c.rotation.y + 1.6) < 0.01) c.rotation.y = 0;
   v.userData.wheels = v.children.filter((c) => c.isMesh && c.geometry && c.geometry.type === 'CylinderGeometry' && Math.abs(c.rotation.z - Math.PI / 2) < 0.01);

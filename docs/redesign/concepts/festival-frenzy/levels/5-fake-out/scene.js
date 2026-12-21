@@ -170,4 +170,6 @@ export function buildPlace(s, o = {}) {
   const mainMat = ground.buzz.screens[0].m; mainMat.map = clipTex; mainMat.needsUpdate = true;
   // a point on the programme board's face (px, py on its 640 by 440 picture) in the world
   const progPoint = (px, py) => progM.localToWorld(new THREE.Vector3((px / 640 - 0.5) * 2.0, (0.5 - py / 440) * 1.375, 0.01));
-  return { ground, R, people, tip, crowd, clear, moving, stream, thread, bandAt, progG, progM, progLines, progPoint, VIEW_PROG, chargeG, cp, marlo, bo, roundFolk, arrivals, clipC, clipTex, PATH, along, piaScreen }; }
+  // (round 4) Ines, Tariq and Wren for the first round picture of the last result, whose line is about their routes; hidden until that picture is taken
+  const trio = ['ines', 'tariq', 'wren'].map((n) => { const v = named(R, n); v.root.visible = false; return v; });
+  return { trio, fin, ground, R, people, tip, crowd, clear, moving, stream, thread, bandAt, progG, progM, progLines, progPoint, VIEW_PROG, chargeG, cp, marlo, bo, roundFolk, arrivals, clipC, clipTex, PATH, along, piaScreen }; }

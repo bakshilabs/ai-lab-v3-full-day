@@ -110,8 +110,6 @@
     opacity: 0; transform: translateY(24px); transition: opacity .6s var(--ease), transform .8s var(--ease); }
   .chap span { display: block; margin-bottom: 7px; font: 800 .82rem/1 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--greend); -webkit-text-stroke-width: 4px; }
   .chapter.seen .chap { opacity: 1; transform: none; }
-  .chap.plain, .chap.plain span { -webkit-text-stroke: 0; }
-  .chap.white, .chap.white span { color: #fff; -webkit-text-stroke: 1px rgba(43, 58, 85, .9); paint-order: stroke fill; text-shadow: 0 2px 0 rgba(43, 58, 85, .35); }
 
   /* the card grows to fill the screen as a part opens (hub.js), then the game loads */
   .opening { position: fixed; z-index: 50; background: var(--paper); border-radius: 32px; pointer-events: none; transform-origin: 0 0; transition: transform .42s var(--ease), border-radius .42s var(--ease); }
