@@ -37,7 +37,7 @@ async function check(name) { const r = await page.evaluate(() => { const vis = (
   if (r.cut.length) { console.log(`  [${name}] cut by the edge:`, r.cut.join(', ')); failed++; }
   // PROUD-PLAN round 2 item 1: during a ride the band is empty on purpose; at every other step it must hold a sentence
   if (!r.say && !r.riding) { console.log(`  [${name}] Florence's box is empty`); failed++; }
-  if (r.say && r.riding) { console.log(`  [${name}] Florence's box is NOT empty during the ride`); failed++; }
+  if (r.say && r.riding && r.say !== 'This time it plays at double speed.') { console.log(`  [${name}] Florence's box holds something other than the double-speed sentence during the ride`); failed++; }   // round 4
   console.log(`  ${name}: next=${JSON.stringify(r.next)} say="${r.say.slice(0, 170).replace(/\n/g, ' / ')}"`); }
 const target = async (k) => { for (let i = 0; i < 120; i++) { const p = await page.evaluate((key) => window.fair && window.fair.targets[key], k); if (p) return p; await sleep(100); } throw new Error(`no target ${k}`); };
 async function clickAt(k, wait = 450) { const [x, y] = Array.isArray(k) ? k : await target(k); await page.mouse.move(x, y, { steps: 4 }); await sleep(80); await page.mouse.down(); await sleep(50); await page.mouse.up(); await sleep(wait); }

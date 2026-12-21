@@ -62,6 +62,8 @@ export const LEVELS = [
   { id: '5-port-rush', name: 'Port Rush', no: '5', needs: [4], at: [TX + 3.4, 22, TZ - 3.0], up: 7.0 },   /* up 4.6 to 7.0, and Lights on the water's x - 1.0 to x - 3.0: apart in the new view (PROUD-PLAN item 6) */
   { id: '6-closing', name: 'Lights on the water', no: '6', needs: [5], at: [TX - 3.0, 22, TZ + 4.2], up: -1.4 },   /* up 0.6 to -1.4: on the balcony, below Port Rush's board (PROUD-PLAN item 6) */
 ];
+// ?bd=i,x,y,z,up;i,x,y,z,up moves boards for a test picture (for checking only; PROUD-PLAN round 4)
+for (const t of (QS.get('bd') || '').split(';')) { const v = t.split(',').map(Number); if (v.length === 5 && v.every(Number.isFinite) && LEVELS[v[0]]) Object.assign(LEVELS[v[0]], { at: v.slice(1, 4), up: v[4] }); }
 const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.id === part);
 const WORLD = '../../world/index.html?from=port';
 // the light of the map follows how many levels are done: dawn, early morning, bright morning, cloud shadows, fog, sunset and night (section 7)
@@ -139,6 +141,8 @@ function makeMap(rec, list) {
   // the port's sea fog is made for views from inside the port; from the map's height, some 75 units away, it hid the whole port (run w1), so the map
   // keeps the fog's colour and lamps but thins it to a mist through which the port can still be seen (QUESTIONS.md item 121)
   if (s.scene.fog && s.scene.fog.density > MAP_FOG) s.scene.fog.density = MAP_FOG;
+  // ?haze=0.003 tries another thickness of the map's haze (for checking only; PROUD-PLAN round 4)
+  if (s.scene.fog && +QS.get('haze') > 0) s.scene.fog.density = +QS.get('haze');
   const h = (i) => list.includes(i), F = h(0) && rec.flag ? rec.flag.flag : null;
   // the marks that are options of the port itself: the lorries (Agent Jobs), how full the yard is (Container Sort), where the cranes stand (Crane Scheduler)
   const reached = h(1) && rec.jobs && rec.jobs.last ? rec.jobs.last.reached : null;
@@ -206,7 +210,10 @@ function buildMarks(Mp, rec, list) {
   if (night) { try { port.room.light.intensity = 3; } catch (e) { /* the glass room has no lamp */ } }
   // the things that can be looked at closely on the map: the Port Board, and the child's box while it is in the port (DIRECTION.md section 7)
   const close = [{ obj: port.board.group, eye: [TX + 16, 7, TZ + 4], at: [TX + 3, 3.2, TZ], name: 'board' }];
+  // ?hit=tower lets a click anywhere on the tower bring the Port Board's close look; ?lookcam=board,ex,ey,ez,ax,ay,az or box,... tries another close view (for checking only; PROUD-PLAN round 4)
+  if (QS.get('hit') === 'tower') close[0].obj = port.tower;
   const b07 = g0.children[0]; if (b07) close.push({ obj: b07, eye: [PADS[2].x + 6, 4.5, PADS[2].z + 9], at: [PADS[2].x, 1.2, PADS[2].z], name: 'box' });
+  for (const t of QS.getAll('lookcam')) { const [n, ...v] = t.split(','), q = v.map(Number), c = close.find((k) => k.name === n); if (c && q.length >= 6 && q.every(Number.isFinite)) { c.eye = q.slice(0, 3); c.at = q.slice(3, 6); } }
   return { groups, close }; }
 
 // ---- the boards: their state, and where they stand ------------------------------------------------------------------------------------------------
@@ -336,6 +343,10 @@ window.game = { LEVELS, counts, mapShown: 0, hold: false, halfway: false, lastGl
     t.nextCount = document.querySelectorAll('[data-press="next"]').length;
     if (map && playing < 0) for (const c of map.marks.close) { const m = closeAt(c); if (m) t[c.name] = m; }
     return t; },
+  // where each thing that can be looked at closely lies on the screen, as [left, top, right, bottom] (for checking only; PROUD-PLAN round 4)
+  closeRects: () => { const o = {}; if (!map) return o; const r = canvas.getBoundingClientRect(); for (const c of map.marks.close) { const bb = new THREE.Box3().setFromObject(c.obj); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) { const [px, py] = project(x, y, z, r); x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); }
+      o[c.name] = [x0, y0, x1, y1].map(Math.round); } return o; },
   music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
 
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------

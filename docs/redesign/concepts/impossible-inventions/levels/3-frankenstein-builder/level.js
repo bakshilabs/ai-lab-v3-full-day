@@ -194,7 +194,8 @@ function place() {
   // the chalk on the board, the cord's handle at its right, the rail of tries under it
   const cb = Wd.chalkBox(); CH.size(cb.w, cb.h); board.style.left = `${cb.x}px`; board.style.top = `${cb.y}px`;
   const [hx, hy] = Wd.handleXY(); cordBtn.style.left = `${hx}px`; cordBtn.style.top = `${hy}px`; vis(cordBtn, !!ST.fit.way && !ST.busy && !rolling && !ST.compare && ST.step !== 'open'); Wd.setCordHandle(!!ST.fit.way && !rolling);
-  tabsBox.style.left = `${cb.x}px`; tabsBox.style.top = `${cb.y + cb.h + 10 * sc}px`; tabsBox.style.width = `${cb.w}px`; vis(tabsBox, !rolling);
+  // round 4: the tabs stand in two columns at the board's right end, so that three or four tries never reach Nan Dot's glasses and face at its lower left
+  { const tw2 = 2 * 64 + 6; tabsBox.style.left = `${cb.x + cb.w - tw2}px`; tabsBox.style.top = `${cb.y + cb.h + 10 * sc}px`; tabsBox.style.width = `${tw2}px`; } vis(tabsBox, !rolling);
   // the dragged part stays exactly under the pointer; the dashed line runs from it to the nearest place it can go
   const line = dashSvg.firstChild; if (ST.drag && ST.drag.moved) { const near = nearest(ST.drag.x, ST.drag.y, PARTS[ST.drag.id].kind); if (near) { line.setAttribute('x1', ST.drag.x); line.setAttribute('y1', ST.drag.y); line.setAttribute('x2', placeXY[near][0]); line.setAttribute('y2', placeXY[near][1]); dashSvg.style.display = ''; } else dashSvg.style.display = 'none'; } else dashSvg.style.display = 'none';
   placeBubble(); placeCard(); placeSlate(); placeNameBoard();

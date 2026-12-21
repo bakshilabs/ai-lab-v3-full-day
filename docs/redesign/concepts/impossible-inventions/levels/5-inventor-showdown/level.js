@@ -98,7 +98,7 @@ const bubs = {};
 function bubble(who, text, o = {}) { closeBubble(who); const b = el('div', 'ii-bub'); b.textContent = text; b.dataset.who = who; b._at = performance.now(); b._stay = !!o.stay; layer.append(b); bubs[who] = b; placeBubbles(); }
 function closeBubble(who) { if (who) { if (bubs[who]) bubs[who].remove(); delete bubs[who]; return; } for (const k of Object.keys(bubs)) closeBubble(k); }
 const HEAD = { gus: () => Wd.anchors.gus(), nan: () => Wd.anchors.nan(), juno: () => Wd.anchors.juno(), fizz: () => Wd.anchors.fizz() };
-function placeBubbles() { const Wv = view.clientWidth, vr = view.getBoundingClientRect(); const keep = [card.el, ...cardEls(), rail, boardEl].filter((e) => e && e.offsetParent !== null && e.style.visibility !== 'hidden' && e.getBoundingClientRect().width > 0).map((e) => { const r = e.getBoundingClientRect(); return { l: r.left - vr.left - 6, r: r.right - vr.left + 6, t: r.top - vr.top - 6, b: r.bottom - vr.top + 8 }; });
+function placeBubbles() { const Wv = view.clientWidth, vr = view.getBoundingClientRect(); const keep = [card.el, ...cardEls(), rail, boardEl, ...knots.children, ...document.querySelectorAll('.ss-card .plate')].filter(   /* round 4: the ribbons' knots and the cards' plates too */(e) => e && e.offsetParent !== null && e.style.visibility !== 'hidden' && e.getBoundingClientRect().width > 0).map((e) => { const r = e.getBoundingClientRect(); return { l: r.left - vr.left - 6, r: r.right - vr.left + 6, t: r.top - vr.top - 6, b: r.bottom - vr.top + 8 }; });
   const taken = []; for (const [who, b] of Object.entries(bubs)) { const [x, y] = toView(HEAD[who]()), w = b.offsetWidth, h = b.offsetHeight; let left = Math.max(8, Math.min(Wv - w - 8, x - w / 2)), top = Math.max(6, y - h - 12);
     // PROUD-PLAN item 1: in the ride view the speaker can be out of the picture; the bubble then stands at the top right with no tail, clear of the map button and the card
     const far = !(x > 0 && x < Wv && y > 0 && y < view.clientHeight + 40); b.classList.toggle('far', far); if (far) { left = Wv - w - 16; top = 16 + taken.filter((k) => k.far).reduce((a, k) => a + k.b - k.t + 6, 0); b.style.left = `${left}px`; b.style.top = `${top}px`; taken.push({ l: left - 4, r: left + w + 4, t: top - 4, b: top + h + 4, far: true }); continue; }
@@ -302,7 +302,9 @@ function cues(o, t, fired, spd) { const at = (name, s, fn) => { if (t >= s && !f
   if (o.rider === 'pickle') { if (!o.dry) at('shake', 5.0, () => sound('splash', { gain: 0.4 * g })); at('bark', 5.6, () => sound('bark', { gain: 0.6 * g })); at('gate', 4.85, () => sound('clank', { gain: 0.25 * g })); } }
 async function ride(o = {}) { if (ST.busy) return; ST.busy = true; closeBig(); const repeat = ST.rides > 0, spd = o.speed || (repeat ? 2 : 1); const inv = clone(ST.inv); const out = result(inv);
   // PROUD-PLAN round 2 item 1: from the press until the result, Florence's band gives no order that has already been carried out
-  flo([]);   // PROUD-PLAN round 2 item 1: no sentence from the press until the result (the repeat's double-speed sentence W.double is no longer said here)
+  // round 4: a repeat ride at double speed keeps the level's own sentence about the ride in the band (W.double, unchanged); the first ride has no sentence
+  // about the ride itself in the level, so its band stays empty (the sentence before it is the order to press the starter, already carried out)
+  flo(spd === 2 ? [W.double] : []);
   if (out.rider === 'tin' && !o.final) { bubble('nan', W.notMine); }
   setTray([]); starter.classList.add('go'); const t0 = performance.now(); sound('tick', { gain: 1 });
   const pic = await playFilm(out, spd);

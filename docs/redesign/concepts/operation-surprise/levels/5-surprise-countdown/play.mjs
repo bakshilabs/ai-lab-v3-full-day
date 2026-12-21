@@ -29,7 +29,7 @@ const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 const url = (q = '') => `http://localhost:${PORT}/${folder}/index.html?speed=${SPEED}${q}`;
 // a record on the device in which the welcome dial says anything Nook knows, so that Nook asks about Dad (the rest is the ready-made record)
 const DIAL_ANYTHING = JSON.stringify({ spill: { dial: 'anything', kept: { clues: ['dad-coats'] } } });
-async function open(ctx, q) { const p = await ctx.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.type().toUpperCase(), m.text().slice(0, 2400)); });
+async function open(ctx, q) { const p = await ctx.newPage(); await p.setViewportSize({ width: W, height: H });   /* round 4: a page of a context takes no size of its own, so the size is set here */ p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.type().toUpperCase(), m.text().slice(0, 2400)); });
   await p.goto(url(q)); await p.waitForFunction(() => window.ready, null, { timeout: 180000 }); return p; }
 async function shot(p, name) { const file = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file); console.log('picture', path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB'); }
 const sec = (p, s) => p.waitForTimeout(s * 1000 / SPEED);
@@ -137,7 +137,14 @@ async function twelve() {
   console.log('counts', JSON.stringify(await p.evaluate(() => window.surprise.counts))); await p.close(); await ctx.close();
 }
 async function atScreens(list) { for (const name of list) { const ctx = await b.newContext(); for (let i = 0; i < 3; i++) { try { const p = await open(ctx, `&at=${name}&record=ready`);
-  const s = /^ending/.test(name) ? 9 : /result|closer|again|^end$/.test(name) ? 18 : /question|hide|teddy|lights|early|guest|door|music/.test(name) ? 6 : 3; await sec(p, s); await shot(p, name); await p.close(); break; } catch (e) { console.log(name, 'try', i + 1, 'failed:', e.message.split('\n')[0]); } } await ctx.close(); } }
+  // round 4: the late screens wait for the level's own step and not for a number of seconds, because a slow machine reaches them late
+  const stepIs = (st, extra = '') => until(p, `window.surprise.step === '${st}'${extra}`, null, 600000);
+  if (/^ending/.test(name)) { await stepIs('ended', " && !!document.querySelector('#tray [data-sc=\"next\"]')"); await sec(p, 1.5); }
+  else if (/^result$|^closer$/.test(name)) { await stepIs('result', " && !!document.querySelector('.sc-mark')"); await sec(p, 2.5); }
+  else if (name === 'again') { await stepIs('ready', ' && !!window.surprise.result'); await sec(p, 2.5); }
+  else if (name === 'end') { await stepIs('end'); await sec(p, 2.5); }
+  else await sec(p, /question|hide|teddy|lights|early|guest|door|music/.test(name) ? 6 : 3);
+  await shot(p, name); await p.close(); break; } catch (e) { console.log(name, 'try', i + 1, 'failed:', e.message.split('\n')[0]); } } await ctx.close(); } }
 try {
   if (TEST) await atScreens(['ready']);
   else if (IDLE) await idle();

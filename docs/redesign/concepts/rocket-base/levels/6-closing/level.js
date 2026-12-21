@@ -453,7 +453,9 @@ async function up() {
   await new Promise((res) => { const t0 = performance.now(); let done = false; const f = () => { const q = Math.min(1, (performance.now() - t0) / (4000 / SPEED)); VIEW.up = q; CAMFIT.w = 0; if (!done && q >= 0.875) { done = true; res(); } if (q >= 1) tickers.splice(tickers.indexOf(f), 1); }; tickers.push(f); });
   if (my !== S.gen) return;
   // the world of twelve games, far below, every place lit
-  fade.classList.add('on'); sfx('whoosh'); await sleep(0.7); if (my !== S.gen) return;
+  // (round 4: small faults) the sentence about the white trail belongs to the look upward: the band is cleared when it ends, and stays clear over the world
+  // of twelve games, because the level has no sentence for that view; the sentence about Mars comes with the night sky, as before
+  fade.classList.add('on'); sfx('whoosh'); says([]); await sleep(0.7); if (my !== S.gen) return;
   showWorld(); VIEW.mode = 'world'; chapterEl.hidden = false; await sleep(0.2); fade.classList.remove('on'); chime();
   await new Promise((res) => { const t0 = performance.now(); const f = () => { const q = Math.min(1, (performance.now() - t0) / (3600 / SPEED)); WORLDVIEW.k = q; if (q >= 1) { tickers.splice(tickers.indexOf(f), 1); res(); } }; tickers.push(f); });
   if (my !== S.gen) return;

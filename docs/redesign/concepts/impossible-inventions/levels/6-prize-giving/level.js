@@ -139,11 +139,13 @@ async function opening() { ST.step = 'open'; ST.view = 'stage'; Wd.stageView(); 
   // Pickle yawns
   await wait(1.2); const P = Wd.F.pickle; await tw(0.5, (q) => P.lookUp(q * 0.9)); sound('hm', { gain: 0.2, toy: true }); await wait(0.7); await tw(0.4, (q) => P.lookUp(0.9 * (1 - q)));
   // PROUD-PLAN item 2: then to Tower Court, where Nan Dot has put Pickle in the seat; the lantern on the invention is the thing to press there
-  ST.busy = true; await wait(0.6); closeBubble('fizz'); Wd.towerCast(); Wd.pose(BED, Wd.T_IN); await camTo(CAM.court, 2.0); ST.view = 'court'; ST.busy = false; }
+  ST.busy = true; await wait(0.6); closeBubble('fizz'); Wd.towerCast(); Wd.pose(BED, Wd.T_IN); await camTo(CAM.court, 2.0); ST.view = 'court'; ST.busy = false; if (ST.bedWanted) sendToBed(); }
 const BED = { rider: RIDER, lifts: FF.lifts };
 
 // ---- step 2: the bedtime ride, 6 seconds ----------------------------------------------------------------------------------------------------------
-async function sendToBed() { if (ST.busy || ST.step !== 'open') return; ST.busy = true; ST.step = 'bed'; closeBubble(); setTray([]); flo([]);   // PROUD-PLAN round 2 item 1: the band is empty during the ride
+async function sendToBed() { if (ST.step !== 'open') return;
+  // round 4: a click that comes while the scene is still busy is remembered and answered as soon as Tower Court is ready, never lost
+  if (ST.busy || ST.view !== 'court') { ST.bedWanted = true; return; } ST.bedWanted = false; ST.busy = true; ST.step = 'bed'; closeBubble(); setTray([]); flo([]);   // PROUD-PLAN round 2 item 1: the band is empty during the ride
   sound('tick', { gain: 0.9 });
   const out = BED; const t0 = performance.now(); ST.view = 'tower';
   Wd.towerCast();   // PROUD-PLAN item 2: the view follows the seat up and comes level with the loft balcony, where it stays until "Next"

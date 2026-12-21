@@ -162,10 +162,12 @@ export function makeWorld(o = {}) {
   const sitPoint = () => { const v = inv.seatAt.clone(); inv.carrier.updateWorldMatrix(true, false); inv.carrier.localToWorld(v); return v; };
   // PROUD-PLAN round 2 item 1: in the kennel pod the rider sits with the door open and his head out of the door at the pod's own +x end
   const POD_OUT = 0.57;
+  // round 4: the rider in the pod turns this far from the door's line towards the camera of the ride, so that his face shows and not only his side
+  const POD_TURN = (TUNE.podTurn ?? 1.0);
   const inPod = () => !!(inv && inv.inv.seat === 'pod' && inv.parts.pod);
   const podDir = () => { const pod = inv.parts.pod; pod.updateWorldMatrix(true, false); const a = pod.localToWorld(v3(0, 0, 0)), b = pod.localToWorld(v3(1, 0, 0)); return b.sub(a).setY(0).normalize(); };
   function podDoor(rider, seat) { if (!inPod()) return; const d = inv.parts.pod.userData.door; const on = rider.root.visible && rider.root.position.distanceTo(seat) < 0.03; if (d) d.rotation.z = on ? 1.2 : 0;
-    if (on) { const k = podDir(); rider.root.rotation.y = Math.atan2(k.x, k.z); } }
+    if (on) { const k = podDir(); rider.root.rotation.y = Math.atan2(k.x, k.z) - (rider === F.pickle ? POD_TURN : 0); } }
   const seatFront = () => { const v = v3(0, 0, 1.25); invRoot.localToWorld(v); v.y = 0; return v; };
 
   // ---- the resting picture between rides ------------------------------------------------------------------------------------------------

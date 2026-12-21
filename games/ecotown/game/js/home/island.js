@@ -176,6 +176,13 @@ export function createIsland(canvas, { reduced = false } = {}) {
     roads: { follow: 'car', r: 20, phi: 1.02, th: 1.4 },
     film: { t: [0, 0, 0], r: 31, phi: 0.78, th: 2.4 }, // a high crane shot over the whole town
     power: { t: [-6, 1.5, 0.5], r: 26, phi: 1.02, th: 0.1 }, // the wind turbines
+    // chapter 2 (parts 7 to 12): the whole island, further off, turned to a new side for each card (docs/redesign/START-PAGE-TWELVE-PLAN.md)
+    festival: { t: [0, -2.5, 0], r: 60, phi: 1.12, th: 1.6 },
+    inventions: { t: [0, -2.5, 0], r: 60, phi: 0.9, th: 2.2 },
+    surprise: { t: [0, -2.5, 0], r: 60, phi: 1.12, th: 2.8 },
+    port: { t: [0, -2.5, 0], r: 60, phi: 0.9, th: 3.4 },
+    rescue: { t: [0, -2.5, 0], r: 60, phi: 1.12, th: 4.0 },
+    rocket: { t: [0, -2.5, 0], r: 60, phi: 0.9, th: 4.6 },
   };
   let shot = 'hero'; const cam = { t: new THREE.Vector3(1.5, -1.5, 0.5), r: 70, phi: 1.2, th: 0.2, sx: 0, sy: 0 };
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 }; let heroP = 0, zoom = 1, shift = { x: 0, y: 0 }; let orbit = 0;

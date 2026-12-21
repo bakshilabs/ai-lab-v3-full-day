@@ -261,7 +261,9 @@ const goMarks = [];
 function goMark(st) { const e = el('div', 'tm-go tm-tell tm-d'); e.innerHTML = `${TEAL(22)}<span>${WD.choice.go}</span>`; e.dataset.at = st; layer.append(e); goMarks.push(e); placeAll(); }
 // everything over the picture keeps its place in the design frame at 1280 by 720 and at 1366 by 768
 function placeAll() {
-  placeDesign(clockEl, 430, 6); placeDesign(wall, 8, 100); placeDesign(panel, 852, 88); placeDesign(tickList, 904, 312); placeDesign(desk, 0, 438); placeDesign(fwd, 372, 96); placeDesign(tickSign, 668, 344);
+  placeDesign(clockEl, 430, 6); placeDesign(wall, 8, 100); placeDesign(panel, 852, 88); placeDesign(tickList, 904, 312); placeDesign(desk, 0, 438);
+  // (round 4: small faults) the opened balloon reading stands below the window's ring and between the Evidence Wall and Tick's ring, so that it covers no ring
+  placeDesign(fwd, ...(S.fwd === 'balloon' ? [348, 248] : [372, 96])); placeDesign(tickSign, 668, 344);
   placeDesign(crewWrap, 590, 282);
   for (const st of STATIONS) { const a = AT_ST[st]; if (st === 'crew') placeDesign(RING[st], 584, 276); else placeDesign(RING[st], a.ring[0] - a.ring[2], a.ring[1] - a.ring[2]);
     placeDesign(NAME[st], a.name[0], a.name[1]); NAME[st].style.transform += ' translateX(-50%)'; placeDesign(FIX[st], a.name[0] - 60, a.name[1] - 64); }

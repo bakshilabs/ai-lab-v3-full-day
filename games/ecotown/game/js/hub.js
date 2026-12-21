@@ -18,12 +18,19 @@ try { const d = JSON.parse(localStorage.getItem('eco-town-game-1') || '[]'); lev
 let finished = []; try { finished = gamesDone((k) => localStorage.getItem(k)); } catch { /* storage off: nothing finished */ }
 // a game part-way through shows "Carry on" (series.js GAME_STARTED; docs/redesign/START-PAGE-STARTED-STATE.md)
 let started = []; try { started = gamesStarted((k) => localStorage.getItem(k)); } catch { /* storage off: nothing started */ }
+// Trial switches, given only in the address (docs/redesign/START-PAGE-TWELVE-PLAN.md): start.html?try=chapters,strip,island (any of the three).
+// Without them the page is exactly as before. chapters: a quiet heading above the first card of each chapter (dark words with a paper edge); white or plain with it: that heading in white with a dark edge, or with no edge;
+// strip: the picture strip shows one picture of each of the twelve games; island: the island turns to a far view of its own for each card of chapter 2.
+const TRY = new Set((new URLSearchParams(location.search).get('try') || '').split(',').filter(Boolean));
+// the two chapters and the part each begins with (the names are the owner's)
+const CHAPTERS = { town: ['Chapter 1', 'Build the Future City'], festival: ['Chapter 2', 'Bring the City to Life'] };
 const P = progress(save, true, levels, finished, started); // no welcome film for now: the next thing is the first part not done
 
-document.querySelector('[data-parts]').innerHTML = PARTS.map((p, i) => `<section class="chapter" data-shot="${p.id}" style="--i:${i}"><a class="card part${p.soon ? ' soon' : ''}${P.next === p.id ? ' next' : ''}${P[p.id] === 'done' ? ' done' : ''}" data-part="${p.id}"${p.soon ? ' aria-disabled="true"' : ` href="${partHref(p, GAME)}"`}>
+const chapHead = (p) => (TRY.has('chapters') && CHAPTERS[p.id] ? `<div class="slot"><h2 class="chap${TRY.has('white') ? ' white' : TRY.has('plain') ? ' plain' : ''}"><span>${esc(CHAPTERS[p.id][0])}</span>${esc(CHAPTERS[p.id][1])}</h2>` : '');
+document.querySelector('[data-parts]').innerHTML = PARTS.map((p, i) => `<section class="chapter" data-shot="${p.id}" style="--i:${i}">${chapHead(p)}<a class="card part${p.soon ? ' soon' : ''}${P.next === p.id ? ' next' : ''}${P[p.id] === 'done' ? ' done' : ''}" data-part="${p.id}"${p.soon ? ' aria-disabled="true"' : ` href="${partHref(p, GAME)}"`}>
   <span class="num" aria-hidden="true">${p.n}</span><span class="nexttag">Next</span>
   <h3>${esc(p.title)}</h3>${p.time ? `<span class="time">${esc(p.time)}</span>` : ''}<div class="more"><div><p>${esc(p.blurb)}</p></div></div>
-  <div class="row2"><span class="state ${P[p.id]}" data-state="${p.id}">${esc(p.id === 'town' && P.town === 'started' && P.townNote ? `▶ ${P.townNote}` : p.id === 'town' && P.town === 'started' ? '▶ Carry on building' : LABEL[P[p.id]])}</span>${p.soon ? '' : '<span class="arrow" aria-hidden="true">→</span>'}</div></a></section>`).join('');
+  <div class="row2"><span class="state ${P[p.id]}" data-state="${p.id}">${esc(p.id === 'town' && P.town === 'started' && P.townNote ? `▶ ${P.townNote}` : p.id === 'town' && P.town === 'started' ? '▶ Carry on building' : LABEL[P[p.id]])}</span>${p.soon ? '' : '<span class="arrow" aria-hidden="true">→</span>'}</div></a>${chapHead(p) ? '</div>' : ''}</section>`).join('');
 document.querySelector('[data-version]').textContent = `Eco Town ${buildLabel()}`;
 // the learner's badge, when the site has groups (a static copy has no server: nothing is shown)
 if (!/^(localhost|127\.0\.0\.1)$|github\.io$/.test(location.hostname)) fetch('/api/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.badge) { const b = document.querySelector('[data-badge]'); b.innerHTML = `You are <b>${esc(d.badge)}</b>`; b.style.display = 'block'; } }).catch(() => {});
@@ -40,7 +47,9 @@ const scene = $('[data-scene]'), hero = $('.hero'), strip = $('[data-strip]'), c
 const flo = createFlorence($('[data-florence]'), { calm });
 
 // the picture strip: still pictures from the six levels of the new Eco Town game (owner, 25 Nov 2026; the old game's build films are no longer shown)
-const TILES = ['land-rain', 'paths-draw', 'homes-open', 'food-winter', 'power-night', 'school-crossing', 'land-town', 'paths-walk', 'homes-night', 'food-market', 'power-turbines', 'school-bell'];
+// with ?try=strip: one picture of each of the twelve games, chapter 1 in the first row and chapter 2 in the second (img/home/tiles/twelve/)
+const TILES12 = ['01-eco-town', '02-city-streets', '03-sky-routes', '04-robot-farm', '05-wildlife-detective', '06-power-city', '07-festival-frenzy', '08-impossible-inventions', '09-operation-surprise', '10-smart-port', '11-rescue-crew', '12-rocket-base'].map((f) => `twelve/${f}`);
+const TILES = TRY.has('strip') ? TILES12 : ['land-rain', 'paths-draw', 'homes-open', 'food-winter', 'power-night', 'school-crossing', 'land-town', 'paths-walk', 'homes-night', 'food-market', 'power-turbines', 'school-bell'];
 const rows = $$('.strip .row');
 TILES.forEach((f, i) => { rows[i < TILES.length / 2 ? 0 : 1].insertAdjacentHTML('beforeend', `<div class="tile" style="background-image:url(img/home/tiles/${f}.webp)"></div>`); });
 
@@ -56,7 +65,7 @@ function showStill(name) {
 const shiftFor = (s) => (tall() ? { x: 0, y: s === 'hero' ? 0.07 : -0.19, z: s === 'hero' ? 1.3 : 1.1 } : { x: s === 'hero' ? 0.22 : 0.24, y: 0, z: 1 });
 // the island has a camera shot and a still picture for the welcome and parts 1 to 6 only (js/home/island.js SHOTS, tools/stills.mjs);
 // the cards of parts 7 to 12 keep the last of them, Power City's, so no missing picture is asked for
-const ISLAND_SHOTS = ['hero', 'town', 'drone', 'robots', 'roads', 'film', 'power'];
+const ISLAND_SHOTS = ['hero', 'town', 'drone', 'robots', 'roads', 'film', 'power', ...(TRY.has('island') ? ['festival', 'inventions', 'surprise', 'port', 'rescue', 'rocket'] : [])];
 function setShot(s) {
   if (!s) return; if (!ISLAND_SHOTS.includes(s)) s = 'power'; shot = s;
   scene.classList.toggle('at-hero', s === 'hero');

@@ -189,13 +189,24 @@ function cardBox(D, makeBtn, onKeep) {
   box.innerHTML = `<div class="disc-fact-pic">${c.pic || ''}</div><h2 class="disc-fact-title">${esc(c.title)}</h2><p class="disc-fact-text">${esc(c.text)}</p><div class="disc-fact-row"></div><div class="disc-fact-back" aria-hidden="true"></div>`;
   // "Keep the card" is the next press (1.6); the level kit gives the class next the turning outline
   const b = makeBtn(words(D).keepCard, onKeep); b.classList.add('disc-keep', 'next'); box.querySelector('.disc-fact-row').append(b); return box; }
+// (21 Dec 2026) the card and its shade stand in the picture above Florence's band and never cover the band: the room is the space from the top of the
+// window to the top of the kit's band (each game's band has its own height, so it is measured); a band that is hidden or not at the bottom gives the
+// whole window. If the card is taller than that room, its picture is lowered (discovery.css) and then the whole card is made smaller in step, never
+// below 0.8, so that its words stay at 14 pixels or more; anything still too tall scrolls inside the shade rather than being cut off
+function roomAbove() { const b = document.querySelector('.band'), H = innerHeight; if (!b) return H; const r = b.getBoundingClientRect();
+  return r.height > 0 && r.top > H * 0.4 && r.top < H ? Math.floor(r.top) : H; }
+function fitCard(shade, box) { const room = roomAbove(); shade.style.bottom = `${innerHeight - room}px`; shade.style.setProperty('--disc-room', `${room}px`);
+  box.style.zoom = ''; const need = box.offsetHeight + 32, k = Math.max(0.8, Math.min(1, room / need)); if (k < 1) box.style.zoom = k.toFixed(3);
+  shade.style.overflow = need * k > room + 1 ? 'auto' : ''; }
 // shows the card large. fromGlass: it lifts from the glass and turns face up (the closing, or the map after a replay); otherwise it simply opens (from the book)
 function showCard(D, makeBtn, fromGlass) { return new Promise((res) => {
-  const shade = el('div', 'disc-shade disc-shade-card'), g = glassIn(), from = fromGlass && shown(g) ? lensOf(g) : null; let closing = false;
-  const close = async () => { if (closing) return; closing = true;
+  const shade = el('div', 'disc-shade disc-shade-card'), g = glassIn(), from = fromGlass && shown(g) ? lensOf(g) : null; let closing = false, watch = null;
+  const refit = () => fitCard(shade, box), stopFit = () => { removeEventListener('resize', refit); if (watch) watch.disconnect(); };
+  const close = async () => { if (closing) return; closing = true; stopFit();
     if (from && !reduced()) { const r = box.getBoundingClientRect(); await box.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${from.x - (r.left + r.width / 2)}px, ${from.y - (r.top + r.height / 2)}px) scale(.06)`, opacity: 0.2 }], { duration: 500, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {}); if (g) pop(g, D, null); }
     shade.remove(); res(); };
   const box = cardBox(D, makeBtn, close); shade.append(box); host().append(shade);
+  refit(); addEventListener('resize', refit); const band = document.querySelector('.band'); if (band && typeof ResizeObserver !== 'undefined') { watch = new ResizeObserver(refit); watch.observe(band); }
   shade.addEventListener('click', (e) => { if (e.target === shade && !from) close(); });
   if (!from || reduced()) { box.querySelector('.disc-fact-back').remove(); if (fromGlass) sound.card(); return; }
   if (g) g.classList.add('dg-give');

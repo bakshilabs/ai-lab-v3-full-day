@@ -222,6 +222,10 @@ function place() {
     if (inTray) { const L0 = layer.getBoundingClientRect(); let top = Infinity; for (const q of PIECES) for (const e of [pieces[q], tabs[q]]) { if (e.hidden) continue; const b = e.getBoundingClientRect(); if (b.width > 2) top = Math.min(top, b.top - L0.top); }
       setXY(standLine, view.clientWidth / 2, top - 12, 'b'); }   // round 2 item 3: 12 pixels above the tray's tiles while every piece lies in the tray
     else { const [x, y] = dockPos('pine', 0); setXY(standLine, view.clientWidth / 2, y + 84); void x; } }   // below the pieces' names (PROUD-PLAN item 7)   // handover pass: at 44 the pieces' turn-over tabs covered the sentence
+  // round 4: a piece's turned-over note never lies on "As it stands": if it would, it moves up to the nearest clear place, 8 pixels above the sentence
+  if (!standLine.hidden) { const c = standLine.getBoundingClientRect(), L0 = layer.getBoundingClientRect();
+    for (const p of PIECES) { const u = unders[p]; if (u.hidden) continue; const a = u.getBoundingClientRect();
+      if (a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top) setXY(u, clamp(homeOf(p)[0], 120, view.clientWidth - 120), c.top - L0.top - 8, 'b'); } }
   // the dashed line from the held piece to the dock it would land on
   const target = ST.held ? nearestDock(ST.ptr, true) : null;
   if (target) { const [x, y] = dockPos(target.place, target.i); dash.setAttribute('x1', ST.ptr[0]); dash.setAttribute('y1', ST.ptr[1]); dash.setAttribute('x2', x); dash.setAttribute('y2', y); lineSvg.style.display = 'block'; }

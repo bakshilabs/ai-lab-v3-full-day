@@ -138,7 +138,7 @@ const SIGN_AT = [
   { base: [0.33, 0.50], h: 5 },     // 2 Search Drone
   { base: [0.42, 0.37], h: 6 },     // 3 Resource Board
   { base: [0.63, 0.56], h: 4.5 },   // 4 Override Room
-  { base: [0.52, 0.27], h: 8 },     // 5 Crisis Command
+  { base: [0.52, 0.27], h: 5.5 },   // 5 Crisis Command (round 4: lower, so that its larger board and its turning outline stay inside the picture)
   { base: [0.53, 0.63], h: 4 },     // 6 Lanterns on the Hill
 ];
 // the point of the snow under a place on the picture (the valley map's camera must be on the stage)
@@ -149,7 +149,22 @@ function snowAt(V, fx, fy) { const C0 = V.cameras.valley; farCam.fov = C0.fov; f
   ground.setFromCamera(new THREE.Vector2(fx * 2 - 1, -(fy * 2 - 1)), farCam); const h = ground.intersectObject(V.root.children[0], false)[0]; return h ? h.point : null; }
 function placeSigns() { if (!S || S.placed) return; S.placed = true; const { V } = S;
   S.signs.forEach((sg, i) => { const p = snowAt(V, ...SIGN_AT[i].base); if (!p) return; sg.g.position.set(p.x, heightAt(p.x, p.z), p.z);
-    sg.g.rotation.y = Math.atan2(V.cameras.valley.eye[0] - p.x, V.cameras.valley.eye[2] - p.z); }); }
+    sg.g.rotation.y = Math.atan2(V.cameras.valley.eye[0] - p.x, V.cameras.valley.eye[2] - p.z);
+    // round 4: each board is made large enough for its name painted on it to be read: every board stands the same height on the map's picture
+    // (SIGN_H of the picture's height), whatever its distance from the map's camera, and its foot stays on the top of its post
+    const C = S.C, d = Math.hypot(C.eye[0] - p.x, C.eye[1] - (p.y + SIGN_AT[i].h), C.eye[2] - p.z), k = SIGN_H * 2 * d * Math.tan(C.fov * Math.PI / 360) / sg.BH;
+    sg.board.scale.setScalar(k); sg.board.position.y = SIGN_AT[i].h + sg.BH * k / 2 - 0.3; }); }
+// round 4 (the owner's rule that a yellow board must say what it is): the level's name is painted on its board in dark ink, so that it can be read on the
+// map and during the glides; the words wrap onto a second line and are never shortened; every board uses the same size of letters
+const SIGN_H = 0.105, inkTex = new Map();
+function nameSize(x, names, W, lines) { for (let f = 120; f > 20; f -= 2) { x.font = `800 ${f}px Bricolage, Inter, system-ui, sans-serif`; if (names.every((n) => wrapName(x, n, W).length <= lines)) return f; } return 20; }
+function wrapName(x, name, W) { const out = []; let line = ''; for (const w of name.split(' ')) { const t = line ? `${line} ${w}` : w; if (!line || x.measureText(t).width <= W) line = t; else { out.push(line); line = w; } } out.push(line); if (out.some((l) => x.measureText(l).width > W)) out.push('', '', ''); return out; }
+function paintNames() { const names = LEVELS.map((L) => L.name), cv0 = document.createElement('canvas').getContext('2d'), CW = 640, CH = 320, PAD = 40, size = nameSize(cv0, names, CW - 2 * PAD, 2);
+  LEVELS.forEach((L, i) => { let t = inkTex.get(i); if (!t) { const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; inkTex.set(i, t); }
+    const x = t.image.getContext('2d'); x.clearRect(0, 0, CW, CH); x.font = `800 ${size}px Bricolage, Inter, system-ui, sans-serif`; x.fillStyle = '#1d2233'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const lines = wrapName(x, L.name, CW - 2 * PAD), lh = size * 1.06, top = (CH - 40) / 2 - (lines.length - 1) * lh / 2;   // the band of the crew's colour takes the lowest 40 pixels
+    lines.forEach((l, j) => x.fillText(l, CW / 2, top + j * lh)); t.needsUpdate = true; }); return inkTex; }
+try { document.fonts.load('800 60px Bricolage').then(() => { paintNames(); }).catch(() => {}); } catch (e) { /* the fallback letters are used */ }
 const wood = new THREE.MeshLambertMaterial({ color: '#8a6a48' }), snowM = new THREE.MeshLambertMaterial({ color: '#f4f7fb' });
 function buildSigns(s, V, life) {
   return LEVELS.map((L, i) => {
@@ -158,12 +173,14 @@ function buildSigns(s, V, life) {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, h, 8), wood); post.position.y = h / 2; post.castShadow = true; g.add(post);
     const BW = 7.6 * BOARD, BH = 3.8 * BOARD, board = new THREE.Group(); board.position.y = h + BH / 2 - 0.3; g.add(board);
     // the yellow face is drawn without shading, so that it reads as yellow at dawn and at night alike; a board not open yet is shaded wood
-    const yellowM = new THREE.MeshBasicMaterial({ color: '#ffd23f' }), woodFaceM = new THREE.MeshLambertMaterial({ color: '#a88a66' });
+    const yellowM = new THREE.MeshBasicMaterial({ color: '#ffd23f' }), woodFaceM = new THREE.MeshBasicMaterial({ color: '#a88a66' });   // round 4: unshaded like the yellow, so that the name painted on it can be read at dusk
     const face = new THREE.Mesh(new THREE.BoxGeometry(BW, BH, 0.34), yellowM); face.castShadow = true; board.add(face);
     const rim = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.36, BH + 0.36, 0.2), new THREE.MeshLambertMaterial({ color: '#2a2218' })); rim.position.z = -0.12; board.add(rim);
     const cap = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.5, 0.36, 0.7), snowM); cap.position.y = BH / 2 + 0.3; board.add(cap);
     // a band in the crew's colour along the foot of a finished level's board
     const bandM = new THREE.MeshLambertMaterial({ color: COLOURS.teal }); const band = new THREE.Mesh(new THREE.BoxGeometry(BW, 0.5, 0.38), bandM); band.position.y = -BH / 2 + 0.25; board.add(band);
+    // the name in dark ink, just in front of the face (round 4)
+    const ink = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), new THREE.MeshBasicMaterial({ map: (inkTex.get(i) || paintNames().get(i)), transparent: true, depthWrite: false, toneMapped: false })); ink.position.z = 0.2; board.add(ink);
     let state = 'locked', shake = 0;
     const sign = { i, g, board, face, cap, band, BW, BH,
       set(st2, colour) { state = st2; const lockedNow = st2 === 'locked'; face.material = lockedNow ? woodFaceM : yellowM;
@@ -265,8 +282,8 @@ function showHome(from = -1) {
   app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren();
   const box = $('names'), hits = $('signs'); box.replaceChildren(); hits.replaceChildren();
   home = { names: [], hits: [] };
-  LEVELS.forEach((L, i) => { const e = document.createElement('div'); e.className = 'rc-name'; e.textContent = L.name; e.dataset.told = 'picture'; box.append(e); home.names.push(e);
-    e.addEventListener('pointerenter', () => { e.animate([{ transform: 'translate(-50%, -100%)' }, { transform: 'translate(-50%, calc(-100% - 2px))' }, { transform: 'translate(-50%, -100%)' }], { duration: 260 }); try { SOUND.tick('toy'); } catch (er) { /* no sound */ } });
+  // round 4: the names are painted on the boards themselves (paintNames), so no white name floats above a board any more
+  LEVELS.forEach((L, i) => {
     const h = document.createElement('button'); h.type = 'button'; h.className = 'rc-sign'; h.hidden = true; h.addEventListener('click', () => clickSign(i)); hits.append(h); home.hits.push(h); });
   dress(played, from); setScene(S.s); cam.far = 1400; Object.assign(S.s, { eye: [...S.C.eye], at: [...S.C.at], fov: S.C.fov }); fit(); placeSigns();
   styleSigns(); showReset(); say(florence(played));
@@ -368,7 +385,7 @@ function readyBefore(n) { try { const all = record.sampleRecord('sample'), keep 
   if (n > 5) keep.daybook = all.daybook; localStorage.setItem(record.KEY, JSON.stringify(keep)); } catch (e) { /* the ready-made values are used */ } writeDone(Array.from({ length: n }, (_, k) => k)); }
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
 if (jump >= 0 && jump < N) { readyBefore(jump); played = readDone(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
-else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1); showHome(); }
+else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1); if (QS.has('glide')) { window.game.hold = true; showHome(mapAt); } else showHome(); }   // ?map=N&glide: for pictures, the glide to level N's place, held at its mark (round 4)
 else if (QS.get('closing') === '1') { played = readDone(); showHome(); setTimeout(() => { if (playing < 0) open(6); }, 1200); }
 else { played = readDone(); if (!played.includes(0)) { setScene(empty); open(0, '', true); } else showHome(); }
 start();

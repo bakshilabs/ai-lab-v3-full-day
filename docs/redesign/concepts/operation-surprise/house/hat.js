@@ -6,7 +6,8 @@ import { PARTY } from './layout.js';
 
 export const STRIPES = 20, TELLS_AT = 12;
 // the words beside the hat, exactly as the direction gives them ("Nook has 5 clues. Nook tells Dad at 12."), with "1 clue" for one
-export const hatWords = (n) => `Nook has ${n} ${n === 1 ? 'clue' : 'clues'}. Nook tells Dad at ${TELLS_AT}.`;
+// Once Dad is home (home = true) only the count is said: "Nook tells Dad at 12." makes no sense after the party (PROUD-PLAN round 4, item 2).
+export const hatWords = (n, home = false) => `Nook has ${n} ${n === 1 ? 'clue' : 'clues'}.${home ? '' : ` Nook tells Dad at ${TELLS_AT}.`}`;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // the hat as SVG: a cone from (52,4) to a base from (14,104) to (90,104); stripes are bands of the cone from the bottom up
@@ -28,11 +29,13 @@ export function makeHat(into, o = {}) {
   const colour = PARTY[o.colour] || o.colour || PARTY.teal, el = document.createElement('div'); el.className = 'os-hat';
   el.innerHTML = `<p class="os-tell" aria-live="polite"></p>${hatSVG(colour)}`; into.append(el);
   const words = el.querySelector('.os-tell'), svg = el.querySelector('svg'), stripes = [...el.querySelectorAll('.os-stripe')];
-  let n = 0, cardEl = null;
+  let n = 0, cardEl = null, home = !!o.home;
   const hat = { el, svg, get n() { return n; },
     // fills one stripe for each clue (a full hat stays full) and says the count
     set(k, bump = false) { n = Math.max(0, k | 0); stripes.forEach((s, i) => { s.setAttribute('fill', i < Math.min(n, STRIPES) ? (i % 2 ? colour : shade(colour)) : '#fbf6ea'); });
-      words.textContent = hatWords(n); if (bump) { el.classList.remove('os-bump'); void el.offsetWidth; el.classList.add('os-bump'); } return hat; },
+      words.textContent = hatWords(n, home); if (bump) { el.classList.remove('os-bump'); void el.offsetWidth; el.classList.add('os-bump'); } return hat; },
+    // hat.home(true): Dad is home, so the words say only how many clues Nook has
+    home(v = true) { home = !!v; return hat.set(n); },
     // the point where a flying card lands, in the page's pixels
     target() { const r = svg.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.55]; },
     // a clue card flies from a point on the screen to the hat in 1.5 seconds, fills a stripe, and opens beside the hat (a pale card shows and is

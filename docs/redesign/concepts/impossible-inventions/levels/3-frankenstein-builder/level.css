@@ -76,7 +76,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .ii-cord { width: 56px; height: 64px; margin: -32px 0 0 -28px; border-radius: 28px; border: 0; background: transparent; padding: 0; cursor: pointer; pointer-events: auto; }
 .ii-cord:hover { box-shadow: 0 0 0 3px #ffd23f, 0 0 0 6px rgba(38,53,94,.55); }
 /* the tabs stand at the right end of the rail under the board, so that Nan Dot's head at the board's lower left corner stays clear */
-.ii-tabs { display: flex; justify-content: flex-end; gap: 6px; pointer-events: none; }
+.ii-tabs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; pointer-events: none; }
 .ii-trytab { position: relative !important; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; padding: 4px 2px 3px; border: 3px solid #26355e; border-radius: 11px; background: var(--ui-sun, #ffd23f);
   box-shadow: 0 4px 0 #26355e; cursor: pointer; pointer-events: auto; font: 800 15px/1.1 "Trebuchet MS", system-ui, sans-serif; color: #1d2433; white-space: nowrap; }
 .ii-trytab img { width: 56px; height: 38px; border-radius: 5px; display: block; }

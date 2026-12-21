@@ -104,6 +104,14 @@
   .state.soon { background: #2b3a55; color: #fff; }
   .chapter[data-shot="town"] { --accent: #2e9b5a; } .chapter[data-shot="drone"] { --accent: #3d7cc9; } .chapter[data-shot="robots"] { --accent: #9b4f96; } .chapter[data-shot="roads"] { --accent: #c9642f; }
   .chapter:nth-child(even) { justify-content: flex-start; }
+  /* the chapter's name: a quiet heading above the first card of each chapter (words only: it cannot be pressed, so no pill, box or outline) */
+  .slot { position: relative; width: min(500px, 100%); } .slot a.card.part { width: 100%; }
+  .chap { position: absolute; left: 32px; right: 0; bottom: calc(100% + 26px); margin: 0; font: 800 clamp(1.7rem, 2.6vw, 2.2rem)/1.05 Bricolage, Inter, sans-serif; letter-spacing: -.02em; color: var(--navy); -webkit-text-stroke: 5px #fffaf0; paint-order: stroke fill; /* a paper edge, so the words read over sky, cloud and island alike */
+    opacity: 0; transform: translateY(24px); transition: opacity .6s var(--ease), transform .8s var(--ease); }
+  .chap span { display: block; margin-bottom: 7px; font: 800 .82rem/1 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--greend); -webkit-text-stroke-width: 4px; }
+  .chapter.seen .chap { opacity: 1; transform: none; }
+  .chap.plain, .chap.plain span { -webkit-text-stroke: 0; }
+  .chap.white, .chap.white span { color: #fff; -webkit-text-stroke: 1px rgba(43, 58, 85, .9); paint-order: stroke fill; text-shadow: 0 2px 0 rgba(43, 58, 85, .35); }
 
   /* the card grows to fill the screen as a part opens (hub.js), then the game loads */
   .opening { position: fixed; z-index: 50; background: var(--paper); border-radius: 32px; pointer-events: none; transform-origin: 0 0; transition: transform .42s var(--ease), border-radius .42s var(--ease); }
@@ -149,12 +157,12 @@
     *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
     .hero header, .flo, .row.r1, .row.r2, .part .num { transform: none !important; opacity: 1 !important; }
     .row.r1, .row.r2 { transform: rotate(-2.5deg) !important; } .row.r2 { margin-left: -12%; }
-    a.card.part { opacity: 1; transform: none; }
+    a.card.part, .chap { opacity: 1; transform: none; }
     a.card:hover, a.card:active, .tile:hover, .part:hover .arrow { transform: none !important; }
     .part .more { grid-template-rows: 1fr; opacity: 1; }
   }
   /* no script: everything shows */
-  html:not(.js) a.card.part { opacity: 1; transform: none; } html:not(.js) .part .more { grid-template-rows: 1fr; opacity: 1; }
+  html:not(.js) a.card.part, html:not(.js) .chap { opacity: 1; transform: none; } html:not(.js) .part .more { grid-template-rows: 1fr; opacity: 1; }
 </style>
 </head>
 <body>
