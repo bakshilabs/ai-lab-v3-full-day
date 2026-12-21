@@ -123,7 +123,7 @@ function buildHome() {
   const life = alive(s, V, { footprints: true });
   const marks = new THREE.Group(); V.root.add(marks);
   S = { s, V, C, life, marks, groups: {}, signs: buildSigns(s, V, life), moving: [] };
-  s.tick = (t, dt) => { V.tick(t, dt, cam.position); for (const m of S.moving) if (m.tick) m.tick(t, dt); for (const sg of S.signs) sg.tick(t, dt); placeOverlay(); };
+  s.tick = (t, dt) => { V.tick(t, dt, cam.position); for (const m of S.moving) if (m.tick) m.tick(t, dt); for (const sg of S.signs) sg.tick(t, dt); fitSigns(); placeOverlay(); };
   return S; }
 
 // ---- the signboards (DIRECTION.md section 7): a tall wooden post with a board at each level's own place ----------------------------------------------
@@ -153,7 +153,14 @@ function placeSigns() { if (!S || S.placed) return; S.placed = true; const { V }
     // round 4: each board is made large enough for its name painted on it to be read: every board stands the same height on the map's picture
     // (SIGN_H of the picture's height), whatever its distance from the map's camera, and its foot stays on the top of its post
     const C = S.C, d = Math.hypot(C.eye[0] - p.x, C.eye[1] - (p.y + SIGN_AT[i].h), C.eye[2] - p.z), k = SIGN_H * 2 * d * Math.tan(C.fov * Math.PI / 360) / sg.BH;
-    sg.board.scale.setScalar(k); sg.board.position.y = SIGN_AT[i].h + sg.BH * k / 2 - 0.3; }); }
+    sg.kMap = k; sizeSign(sg, k); }); }
+// a board's size, with its foot kept on the top of its post
+function sizeSign(sg, k) { sg.board.scale.setScalar(k); sg.board.position.y = SIGN_AT[sg.i].h + sg.BH * k / 2 - 0.3; }
+// while the camera glides nearer a place, each board keeps the height it has on the map's picture and never grows larger, so that a board close
+// to the camera does not hide the mark the glide has come to show (round 4)
+function fitSigns() { if (!S || !S.placed || !S.s.eye) return; const e = S.s.eye, t = 2 * Math.tan((S.s.fov || S.C.fov) * Math.PI / 360);
+  for (const sg of S.signs) { if (!sg.kMap) continue; const p = sg.g.position, d = Math.hypot(e[0] - p.x, e[1] - (p.y + SIGN_AT[sg.i].h), e[2] - p.z), k = Math.min(sg.kMap, SIGN_H * t * d / sg.BH);
+    if (Math.abs(k - sg.board.scale.x) > 1e-4) sizeSign(sg, k); } }
 // round 4 (the owner's rule that a yellow board must say what it is): the level's name is painted on its board in dark ink, so that it can be read on the
 // map and during the glides; the words wrap onto a second line and are never shortened; every board uses the same size of letters
 const SIGN_H = 0.105, inkTex = new Map();

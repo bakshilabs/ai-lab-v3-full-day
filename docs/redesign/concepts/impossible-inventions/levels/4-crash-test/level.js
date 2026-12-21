@@ -204,7 +204,11 @@ function place() {
   // the card of what went wrong stands in the middle, just above the scrub bar
   // the card of what went wrong stands just above the scrub bar, to the right of the parts' rings
   if (foundCard) { const vl = view.getBoundingClientRect().left; const ringR = Math.max(Wv * 0.5 - foundCard.offsetWidth / 2, ...[...document.querySelectorAll('.ct-pring, .ct-label')].map((r) => r.getBoundingClientRect().right - vl + 18));
-    foundCard.style.left = `${Math.min(Wv - foundCard.offsetWidth - 16, ringR)}px`; foundCard.style.top = `${Hv - 62 * sc - foundCard.offsetHeight - 14}px`; }
+    foundCard.style.left = `${Math.min(Wv - foundCard.offsetWidth - 16, ringR)}px`; let fTop = Hv - 62 * sc - foundCard.offsetHeight - 14;
+    // round 4: a card that would touch a speech bubble above it drops by the overlap and a small gap, never lower than 4 pixels above the film's bar
+    { const fl = parseFloat(foundCard.style.left), fr = fl + foundCard.offsetWidth; const lowB = [...document.querySelectorAll('.ii-bub')].filter((b) => b.offsetParent !== null && b.offsetTop < fTop && b.offsetLeft < fr && b.offsetLeft + b.offsetWidth > fl).map((b) => b.offsetTop + b.offsetHeight);
+      const need = Math.max(fTop, ...lowB.map((bb) => bb + 8)); fTop = Math.min(need, Hv - 62 * sc - foundCard.offsetHeight - 4); }
+    foundCard.style.top = `${fTop}px`; }
   // the yellow plates over the tickets of the brief card, when a rule must make room
   for (const [r, b] of Object.entries(roomPlates)) { const t = card.el.querySelector(`.ticket[data-rule="${r}"]`); if (!t) continue; const tr = t.getBoundingClientRect(), vr = view.getBoundingClientRect(); b.style.left = `${tr.left - vr.left - 4}px`; b.style.top = `${tr.top - vr.top - 4}px`; b.style.width = `${tr.width + 8}px`; b.style.height = `${tr.height + 8}px`; }
   vis(card.el, !chg || true); placeBubbles(); placeHist();

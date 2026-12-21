@@ -64,7 +64,7 @@ async function toTheEnd(o = {}) {
   if (o.closed) { await step('no-card'); await pause(800); await shot('no-card'); await expectSay('face down', 'no-card'); await click('[data-cl="cardnext"]'); }
   await step('jobs'); await pause(800); await shot('jobs-1'); await pause(2200); await shot('jobs-2'); await centre('[data-cl="goon"]', 30000); await pause(400); await shot('jobs-all');
   await click('[data-cl="goon"]'); await step('red-light'); await pause(1500); await shot('red-light'); if (o.wait) await waits('red-light');
-  await click('[data-cl="hold"]'); await step('up'); await pause(1200); await shot('mars'); await pause(800); await shot('rising'); await pause(3300); await shot('world'); await pause(2500); await shot('space');
+  await click('[data-cl="hold"]'); await step('up'); const upT0 = await page.evaluate(() => performance.now()); await pause(1200); await shot('mars'); /* (round 4) "rising" is taken 4 seconds after the look upward's step began, by the page's own clock, before the fade at about 5.1 seconds */ { const now = await page.evaluate(() => performance.now()); await pause(Math.max(0, upT0 + 4000 - now)); } await shot('rising'); await pause(2600); await shot('world'); await pause(2500); await shot('space');
   await step('end', 60000); await pause(1500); await shot('end');
   const c = await page.evaluate(() => window.base.counts); log('counts', JSON.stringify(c));
   const r = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('rocketbase.v1') || '{}').debrief || null; } catch (e) { return null; } }); log('record', JSON.stringify(r));
