@@ -27,6 +27,7 @@ const W = {
   fizzOpen: 'And now, on the real tower, with the real dog!',
   open: 'This is the real thing. Press the starter and see how your invention does.',
   double: 'This time it plays at double speed.',
+  rideFirst: 'Your invention is setting off up the tower with its passenger.',
   notMine: 'Not with my Pickle in it. Tin Pickle first.',
   req1: 'Three people, three requests. You cannot please all of them.',
   req2: 'You can check any request against your brief, and you can try it on the tower before you decide.',
@@ -302,9 +303,9 @@ function cues(o, t, fired, spd) { const at = (name, s, fn) => { if (t >= s && !f
   if (o.rider === 'pickle') { if (!o.dry) at('shake', 5.0, () => sound('splash', { gain: 0.4 * g })); at('bark', 5.6, () => sound('bark', { gain: 0.6 * g })); at('gate', 4.85, () => sound('clank', { gain: 0.25 * g })); } }
 async function ride(o = {}) { if (ST.busy) return; ST.busy = true; closeBig(); const repeat = ST.rides > 0, spd = o.speed || (repeat ? 2 : 1); const inv = clone(ST.inv); const out = result(inv);
   // PROUD-PLAN round 2 item 1: from the press until the result, Florence's band gives no order that has already been carried out
-  // round 4: a repeat ride at double speed keeps the level's own sentence about the ride in the band (W.double, unchanged); the first ride has no sentence
-  // about the ride itself in the level, so its band stays empty (the sentence before it is the order to press the starter, already carried out)
-  flo(spd === 2 ? [W.double] : []);
+  // round 4: a repeat ride at double speed keeps the level's own sentence about the ride in the band (W.double, unchanged); a first ride at normal speed
+  // shows the writer's sentence about the ride setting off (W.rideFirst, WORDS-WRITTEN.md "Round 4: small faults")
+  ST.rideSpd = spd; flo([spd === 2 ? W.double : W.rideFirst]);
   if (out.rider === 'tin' && !o.final) { bubble('nan', W.notMine); }
   setTray([]); starter.classList.add('go'); const t0 = performance.now(); sound('tick', { gain: 1 });
   const pic = await playFilm(out, spd);

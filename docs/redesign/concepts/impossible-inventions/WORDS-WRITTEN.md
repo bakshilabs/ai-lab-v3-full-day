@@ -545,3 +545,9 @@ Where it goes: Florence's band on the yard map, for as long as a close look at o
 > Click anywhere to go back to the map.
 
 Why this wording: it is one full sentence, it uses "click" because the game is mouse only, it says what happens and not what to feel, and it needs no button name because nothing on the screen has to be found.
+
+## Round 4: small faults
+
+1. File: levels/5-inventor-showdown/level.js. Key: `W.rideFirst`. Sentence: "Your invention is setting off up the tower with its passenger." One variant is enough. Why it is true: the seat always carries a rider, either Pickle or Tin Pickle (`out.rider`), and the film always shows the invention setting off, whether or not it lifts or holds, so the sentence gives nothing of the result away and names neither rider.
+
+2. File: levels/6-prize-giving/level.js. Key: `W.bedRide`. Sentence: "The invention is carrying Pickle up the tower to bed." Why it is true: the film is the winch ride up the tower with Pickle in the seat. Note for the builder: `RIDER` in this file can be `tin` when the invention is not safe, and then the sentence would be untrue. If so, the builder should show it only when `RIDER === 'pickle'` and otherwise leave the band empty, because Nan Dot already speaks in that case. A second sentence for Tin Pickle can be written on request.

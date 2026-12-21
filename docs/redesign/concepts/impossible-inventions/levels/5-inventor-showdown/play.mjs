@@ -30,14 +30,16 @@ async function check(name) { const r = await page.evaluate(() => { const vis = (
       for (const e of press) { if (s.contains(e) || e.contains(s)) continue; if (hit(sr, e.getBoundingClientRect())) covers.push(`${sel} over ${e.getAttribute('aria-label') || e.textContent.trim().slice(0, 24) || e.className}`); } }
     const tellers = [...document.querySelectorAll('.ss-hung, .ss-card .paper, .ii-bub, .ss-big, .ss-board .sheet, .ss-rail')].filter(vis); for (let i = 0; i < tellers.length; i++) for (let j = i + 1; j < tellers.length; j++) { const a = tellers[i], c = tellers[j]; if (a.contains(c) || c.contains(a)) continue; if (hit(a.getBoundingClientRect(), c.getBoundingClientRect())) covers.push(`${a.className.split(' ')[0]} touches ${c.className.split(' ')[0]}`); }
     const v = document.getElementById('view').getBoundingClientRect(); const cut = [...document.querySelectorAll('#ii > *')].filter(vis).filter((e) => !e.classList.contains('ss-knots') && !e.classList.contains('ss-ribbons')).filter((e) => { const q = e.getBoundingClientRect(); return q.left < v.left - 1 || q.right > v.right + 1 || q.top < v.top - 1 || q.bottom > v.bottom + 1; }).map((e) => e.className);
-    return { next: nx.map((e) => e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30) || e.className), bad, covers, cut, say: document.getElementById('say').innerText.trim(), riding: typeof window.fair.state.filmT === 'number' }; });
+    return { next: nx.map((e) => e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30) || e.className), bad, covers, cut, say: document.getElementById('say').innerText.trim(), riding: typeof window.fair.state.filmT === 'number', spd: window.fair.state.rideSpd }; });
   if (r.next.length > 1) { console.log(`  [${name}] MORE THAN ONE next press:`, r.next); failed++; }
   if (r.bad.length) { console.log(`  [${name}] forbidden words:`, r.bad); failed++; }
   if (r.covers.length) { console.log(`  [${name}] overlaps:`, r.covers.join('; ')); failed++; }
   if (r.cut.length) { console.log(`  [${name}] cut by the edge:`, r.cut.join(', ')); failed++; }
-  // PROUD-PLAN round 2 item 1: during a ride the band is empty on purpose; at every other step it must hold a sentence
+  // PROUD-PLAN round 2 item 1: at every step but a ride the band must hold a sentence
   if (!r.say && !r.riding) { console.log(`  [${name}] Florence's box is empty`); failed++; }
-  if (r.say && r.riding && r.say !== 'This time it plays at double speed.') { console.log(`  [${name}] Florence's box holds something other than the double-speed sentence during the ride`); failed++; }   // round 4
+  // round 4: during a ride the band holds the ride's own sentence: the double-speed sentence on a repeat ride, the setting-off sentence on a first ride at normal speed
+  const rideSay = r.spd === 2 ? 'This time it plays at double speed.' : 'Your invention is setting off up the tower with its passenger.';
+  if (r.riding && r.say !== rideSay) { console.log(`  [${name}] Florence's box holds something other than "${rideSay}" during the ride`); failed++; }
   console.log(`  ${name}: next=${JSON.stringify(r.next)} say="${r.say.slice(0, 170).replace(/\n/g, ' / ')}"`); }
 const target = async (k) => { for (let i = 0; i < 120; i++) { const p = await page.evaluate((key) => window.fair && window.fair.targets[key], k); if (p) return p; await sleep(100); } throw new Error(`no target ${k}`); };
 async function clickAt(k, wait = 450) { const [x, y] = Array.isArray(k) ? k : await target(k); await page.mouse.move(x, y, { steps: 4 }); await sleep(80); await page.mouse.down(); await sleep(50); await page.mouse.up(); await sleep(wait); }
