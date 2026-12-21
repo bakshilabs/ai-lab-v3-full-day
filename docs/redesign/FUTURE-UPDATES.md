@@ -2,6 +2,26 @@
 
 The owner asked on 17 December 2026 for notes to be saved about updates that can be made later. This page lists them in one place. It is a list of possibilities and known faults, not a plan: nothing here is done until the owner asks for it. The full record behind each point is in the file named beside it.
 
+## Work done on 21 December 2026 (in the working copy, not released)
+
+The owner said "All" to the three kinds of work in these notes. The sections below still describe the games as they are on the live sites. This section says what has been repaired in the working copy since, and what is still open there. Each game's own account is the section "Round 4: small faults" in its `game/NOTES.md`.
+
+**The shared parts.** The fact card and its shade now stop above Florence's band, and this was seen in whole plays of Smart Port, Impossible Inventions and Rocket Base with Florence's sentence beside the card. In games 7 to 12 Florence's sentence is in her band from the start of the arrival on the world map, and the arrival takes at most four seconds. Still open: Florence asks for a click on the destination's sign up to four seconds before the sign appears; Robot Farm, Wildlife Detective and Power City still have an empty band until their ticks finish.
+
+**The start page.** It is built for twelve games in two chapters, with twelve pictures in the strip (`docs/redesign/START-PAGE-TWELVE-PLAN.md`). Still open: the status words on the cards and the yellow "Next" look pressable but are not; with card 1 in the middle the top of the Eco Town island is cut by the screen.
+
+**Festival Frenzy.** Round 4 of the plan is carried out and the whole game passed a play. Still open: Bo's face in the last result of Fake Out! is sometimes crossed by an arm or another climber; the rings of Tip's shout have been seen only as still pictures.
+
+**Impossible Inventions.** All six small faults are repaired, and Florence has a sentence during both rides. Still open: "is setting off" stays in the band for the whole first ride; single pictures of The Prize-Giving taken with `?at=photo` or `?at=end` can start very close up.
+
+**Operation Surprise.** Juno's button, the bakery's van, the night map and the Sun Room's sentences are repaired, and the joined game passed a play. Still open: the ending where only the music is missing has not been seen; "Dad has his mouth wide open" is a little strong for the picture; a close-up of Juno at 17:52 never shows because its line is inside a comment; balloons on sticks are still in the room in the ending without balloons; level 5's own plays need longer waits on a slow machine.
+
+**Smart Port.** The Port Board and box 07 can be clicked, the grey picture and the dawn haze are repaired, and the booms are open in Port Rush. Still open: in Hand-off Debugger the tag and hooks can be used before the three agents have spoken; the name "Container Sort" covers another board at 1366 by 768 when the pointer rests on it; the Rumble panel covers a spanner; the large card lies over the result strip in Port Rush.
+
+**Rescue Crew.** The signboards carry their names, Resource Board's note is clear, and Crisis Command's result is in full sentences. Still open: a fourth try in Crisis Command would not fit above Florence's band; Search Drone's chimney and the good-night faces need a new camera; the plough in the ride and the need cards in question 2 need a design decision.
+
+**Rocket Base.** The balloon reading, the opening's ring and bubble, the closing's band and trail, Gus's bubble and Tomas's eyes are repaired, and the whole game passed a play. Still open: the balloon reading lies over the top 20 pixels of "Go", "Wait" and "No-Go"; Tick's checklist still covers the window's ring; Gus at the stand is hidden below the shoulders; the lean in the look upward is a camera decision; "Firing 1" in Engine Fire has a yellow bar although it only tells.
+
 ## Things only a person can judge
 
 Every play of games 7 to 12 was made in the cloud, on a machine without a graphics card that draws one or two pictures a second. So nobody has yet judged these things in any of the six new games:
