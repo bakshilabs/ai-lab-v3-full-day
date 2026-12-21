@@ -35,7 +35,7 @@ const REC = {
   eat: { chain: { first: { clues: ['chain-visitors', 'chain-plates', 'joined-eat'] }, kept: { clues: ['chain-song', 'chain-lamp'] }, fittings: { peep: 'funnel', calendar: 'funnel', list: 'open', speaker: 'funnel', lights: 'open' } } },
   birthday: { chain: { first: { clues: ['chain-calendar', 'chain-song', 'joined-birthday'] }, kept: { clues: ['chain-plates', 'chain-lamp'] }, fittings: { peep: 'funnel', calendar: 'funnel', list: 'open', speaker: 'funnel', lights: 'open' } } },
 };
-async function open(ctx, q) { const p = await ctx.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.type().toUpperCase(), m.text().slice(0, 2400)); });
+async function open(ctx, q) { const p = await ctx.newPage(); await p.setViewportSize({ width: W, height: H }); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.type().toUpperCase(), m.text().slice(0, 2400)); });
   await p.goto(url(q)); await p.waitForFunction(() => window.ready, null, { timeout: 180000 }); return p; }
 async function shot(p, name) { const file = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file); console.log('picture', path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB'); }
 const sec = (p, s) => p.waitForTimeout(s * 1000 / SPEED);

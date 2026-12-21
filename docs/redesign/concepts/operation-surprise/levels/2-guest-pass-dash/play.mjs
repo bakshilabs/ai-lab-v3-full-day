@@ -21,7 +21,7 @@ const KEYS = ['trolley', 'told-1', 'told-2', 'told-3', 'told-4', 'length', 'porc
 const shots = []; let errors = 0, n = 0;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 const url = (q = '') => `http://localhost:${PORT}/${folder}/index.html?speed=${SPEED}${q}`;
-async function open(ctx, q) { const p = await ctx.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.type().toUpperCase(), m.text().slice(0, 2400)); });
+async function open(ctx, q) { const p = await ctx.newPage(); await p.setViewportSize({ width: W, height: H }); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.type().toUpperCase(), m.text().slice(0, 2400)); });
   await p.goto(url(q)); await p.waitForFunction(() => window.ready, null, { timeout: 180000 }); return p; }
 async function shot(p, name) { const file = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file); console.log('picture', path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB'); }
 const sec = (p, s) => p.waitForTimeout(s * 1000 / SPEED);

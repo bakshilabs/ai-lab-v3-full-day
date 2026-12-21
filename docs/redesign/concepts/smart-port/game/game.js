@@ -238,8 +238,12 @@ function showMap(from = -1) {
   if (from >= 0 && from < N) glideTo(from); else finishShow(); }
 // the camera glides for about three seconds to the level's place while its mark appears, and then glides back; nothing can be clicked meanwhile
 const lerpN = (a, b, k) => a + (b - a) * k, mixV = (a, b, k) => a.map((v, j) => lerpN(v, b[j], k));
-function glide(to, sec) { const s = map.s, from = { eye: [...s.eye], at: [...s.at], fov: s.fov };
-  return tw(sec, (k) => { const e = ease(k); s.eye = mixV(from.eye, to.eye, e); s.at = mixV(from.at, to.at, e); s.fov = lerpN(from.fov, to.fov, e); fit(); }); }
+function glide(to, sec, mid = null) { const s = map.s, from = { eye: [...s.eye], at: [...s.at], fov: s.fov }; let did = false;
+  return tw(sec, (k) => { const e = ease(k); s.eye = mixV(from.eye, to.eye, e); s.at = mixV(from.at, to.at, e); s.fov = lerpN(from.fov, to.fov, e); fit(); if (mid && !did && k >= 0.5) { did = true; mid(); } }); }
+// ?clear=1: while the Port Board is looked at closely, a crane that stands in front of it (west of x = -22) is not drawn; it goes and comes back half-way through the glides (for checking only; PROUD-PLAN round 4)
+let cleared = [];
+const clearFor = (c) => { if (!QS.has('clear') || c.name !== 'board') return; cleared = Object.values(map.port.cranes).filter((cr) => cr.group.position.x < -22); for (const cr of cleared) cr.group.visible = false; };
+const unclear = () => { for (const cr of cleared) cr.group.visible = true; cleared = []; };
 const wait = (sec) => tw(sec, () => {});
 let glides = 0;
 async function glideTo(i) { busy = true; document.body.classList.add('sp-gliding'); showBoards(false); const me = ++glides, T0 = performance.now(), L = LEVELS[i];
@@ -259,9 +263,9 @@ function finishShow() { busy = false; document.body.classList.remove('sp-gliding
 // ---- looking closely at the Port Board or the child's box: one click goes close, the next click anywhere comes back -------------------------------------
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 view.addEventListener('click', async (e) => { if (!map || playing >= 0 || busy || performance.now() < guardUntil) return; if (e.target.closest && e.target.closest('button, .plate, [data-press], .ask')) return;
-  if (look) { look = null; busy = true; await glide({ eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov }, 0.9); busy = false; showBoards(true); return; }
+  if (look) { look = null; busy = true; await glide({ eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov }, 0.9, unclear); unclear(); busy = false; showBoards(true); return; }
   const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, cam);
-  for (const c of map.marks.close) { const hit = ray.intersectObject(c.obj, true)[0]; if (!hit) continue; look = c; busy = true; showBoards(false); await glide({ eye: c.eye, at: c.at, fov: 40 }, 0.9); busy = false; window.game.looked++; return; } });
+  for (const c of map.marks.close) { const hit = ray.intersectObject(c.obj, true)[0]; if (!hit) continue; look = c; busy = true; showBoards(false); await glide({ eye: c.eye, at: c.at, fov: 40 }, 0.9, () => clearFor(c)); busy = false; window.game.looked++; return; } });
 
 // ---- "Start a new game" (DIRECTION.md section 7) ---------------------------------------------------------------------------------------------------
 function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, 'sun', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }

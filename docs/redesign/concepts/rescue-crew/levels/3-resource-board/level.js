@@ -222,18 +222,19 @@ function place() {
     if (inTray) { const L0 = layer.getBoundingClientRect(); let top = Infinity; for (const q of PIECES) for (const e of [pieces[q], tabs[q]]) { if (e.hidden) continue; const b = e.getBoundingClientRect(); if (b.width > 2) top = Math.min(top, b.top - L0.top); }
       setXY(standLine, view.clientWidth / 2, top - 12, 'b'); }   // round 2 item 3: 12 pixels above the tray's tiles while every piece lies in the tray
     else { const [x, y] = dockPos('pine', 0); setXY(standLine, view.clientWidth / 2, y + 84); void x; } }   // below the pieces' names (PROUD-PLAN item 7)   // handover pass: at 44 the pieces' turn-over tabs covered the sentence
-  // round 4: a piece's turned-over note never lies on "As it stands": if it would, it moves to the nearest clear place, which covers neither the
-  // sentence, nor a ring, nor a piece, nor a button (above the sentence, or beside the row of pieces, 12 pixels from it)
-  if (!standLine.hidden) { const L0 = layer.getBoundingClientRect(), R = (e) => { const b = e.getBoundingClientRect(); return [b.left - L0.left, b.top - L0.top, b.right - L0.left, b.bottom - L0.top]; };
-    const meet = (a, b, m = 4) => a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m, line = R(standLine);
-    for (const p of PIECES) { const u = unders[p]; if (u.hidden) continue; const a = R(u); if (!meet(a, line, 0)) continue;
-      const w = a[2] - a[0], h = a[3] - a[1], x0 = (a[0] + a[2]) / 2, y0 = a[3], keep = [line];
-      for (const q of PIECES) for (const e of [pieces[q], tabs[q]]) if (!e.hidden && e.getBoundingClientRect().width > 2) keep.push(R(e));
-      for (const e of layer.querySelectorAll('.rb-dock, .btn')) if (!e.hidden && !e.closest('[hidden]') && e.getBoundingClientRect().width > 2) keep.push(R(e));
-      const row = keep.slice(1, 1 + PIECES.length * 2).filter((r) => r[1] > line[1]), rl = Math.min(...row.map((r) => r[0])), rr = Math.max(...row.map((r) => r[2])), rb = Math.max(...row.map((r) => r[3]));
-      const tries = [[x0, line[1] - 8], [rr + 12 + w / 2, rb], [rl - 12 - w / 2, rb]].map(([x, y]) => [clamp(x, w / 2 + 8, view.clientWidth - w / 2 - 8), Math.max(h + 8, y)]);
-      const clear = tries.filter(([x, y]) => !keep.some((k) => meet([x - w / 2, y - h, x + w / 2, y], k))).sort((m, n) => Math.hypot(m[0] - x0, m[1] - y0) - Math.hypot(n[0] - x0, n[1] - y0));
-      const [x, y] = clear[0] || tries[0]; setXY(u, x, y, 'b'); } }
+  // round 4: a piece's turned-over note never lies on "As it stands": if it would, it moves to the nearest clear place on the picture, where it covers
+  // neither the sentence nor a ring, a piece, a place's card, Tally's slip or a button (found once for each layout, not in every picture)
+  if (!standLine.hidden) for (const p of PIECES) { const u = unders[p]; if (u.hidden) continue; const L0 = layer.getBoundingClientRect(), R = (e) => { const b = e.getBoundingClientRect(); return [b.left - L0.left, b.top - L0.top, b.right - L0.left, b.bottom - L0.top]; };
+    const meet = (a, b, m = 4) => a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m, line = R(standLine), a = R(u); if (!meet(a, line, 0)) { u.dataset.clear = ''; continue; }
+    const key = `${p}|${standLine.textContent}|${line.map(Math.round)}|${a.map(Math.round)}`;
+    if (u.dataset.clear && u.dataset.clearKey === key) { const [x, y] = u.dataset.clear.split(',').map(Number); setXY(u, x, y, 'b'); continue; }
+    const keep = [line], vis = (e) => !e.hidden && !e.closest('[hidden]') && e.getBoundingClientRect().width > 2;
+    for (const e of layer.querySelectorAll('.rb-piece, .rb-tab, .rb-dock, .rb-card, .rb-slip, .btn')) if (vis(e)) keep.push(R(e));
+    for (const e of document.querySelectorAll('.press-corner-btn')) if (vis(e)) keep.push(R(e));
+    const w = a[2] - a[0], h = a[3] - a[1], x0 = (a[0] + a[2]) / 2, y0 = a[3], VW = view.clientWidth, VH = view.clientHeight; let best = null, bd = Infinity;
+    for (let x = w / 2 + 8; x <= VW - w / 2 - 8; x += 4) for (let y = h + 8; y <= VH - 2; y += 4) { const d = Math.hypot(x - x0, y - y0); if (d >= bd) continue;
+      const r = [x - w / 2, y - h, x + w / 2, y]; if (!keep.some((k) => meet(r, k))) { best = [x, y]; bd = d; } }
+    if (best) { u.dataset.clear = best.map(Math.round).join(','); u.dataset.clearKey = key; setXY(u, best[0], best[1], 'b'); } }
   // the dashed line from the held piece to the dock it would land on
   const target = ST.held ? nearestDock(ST.ptr, true) : null;
   if (target) { const [x, y] = dockPos(target.place, target.i); dash.setAttribute('x1', ST.ptr[0]); dash.setAttribute('y1', ST.ptr[1]); dash.setAttribute('x2', x); dash.setAttribute('y2', y); lineSvg.style.display = 'block'; }

@@ -165,7 +165,7 @@ function setMarks(M, rec, list) {
   const { house, folk } = M, h = (i) => list.includes(i);
   const cake = isObj(rec.cake) && isObj(rec.cake.kept) && Number.isFinite(+rec.cake.kept.flowers) ? Math.max(0, Math.min(10, +rec.cake.kept.flowers)) : 10;
   house.dress({ bunting: h(0), balloons: h(3), plates: h(3), lanterns: h(5) || h(6), cake: h(1) ? cake : null, candles: h(6) });
-  const cards = shelfOf(rec); house.setShelf(cards.length); if (hatEl) { hatEl.home(h(6) && QS.has('r4')); hatEl.set(cards.length); }   // round 4 item 2, behind ?r4 until the builder makes it the game's own
+  const cards = shelfOf(rec); house.setShelf(cards.length); if (hatEl) { hatEl.home(h(6)); hatEl.set(cards.length); }   // round 4 item 5: once the party is done the hub's label says only how many clues Nook has
   if (house.clock) house.clock(CLOCK[Math.min(6, list.length - 1 < 0 ? 0 : list.length - 1)]);
   // the map's light follows the hall clock (PROUD-PLAN item 4c; the owner said yes on 16 Dec 2026): morning, golden hour after Secret Spill!, blue dusk after Surprise Countdown, night after the party
   house.look(CLOCK_HOURS[Math.min(6, list.length - 1 < 0 ? 0 : list.length - 1)]);

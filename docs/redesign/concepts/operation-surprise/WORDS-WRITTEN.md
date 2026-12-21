@@ -778,3 +778,81 @@ Where: Florence's band under the Sun Room picture, from the moment everybody sho
 **flSunQuiet** (the quiet ending, some jobs were missed)
 
 > Everybody is shouting, but there is a gap where something should be, and the room looks a little emptier than it was meant to.
+
+## Round 4: small faults
+
+Written on 21 December 2026 by the Sonnet 5.5 writer, for words A to F at the end of `game/PROUD-PLAN.md`. Every text in a block quote is final and is to be copied word for word. `{n}` is filled in by the game with the number of clues, as before. Nothing here uses points, a score, "wrong" or praise for an answer.
+
+### A. `SAY_SUN.knewShout` in `levels/5-surprise-countdown/level.js` (new)
+
+Where: Florence's band at the shout "SURPRISE!" in the ending where Dad knew, until Dad owns up. It is true whether or not the family hid in time, and it does not say that Dad is surprised.
+
+> Everybody is up and shouting, and Dad has his mouth wide open.
+
+### B. `SAY_SUN.knew` in `levels/5-surprise-countdown/level.js` (replacement)
+
+Where: Florence's band from the moment Dad owns up until "Next".
+
+Old:
+
+> Everybody is cheering as before, but Juno has her hands on her hips, and Dad is grinning because he has owned up.
+
+New:
+
+> Everybody else still has their arms up, but Juno’s arms have dropped and she is frowning, and Dad is grinning because he has owned up.
+
+### C. `SAY_SUN.quietMusic` in `levels/5-surprise-countdown/level.js` (new)
+
+Where: Florence's band in the quiet ending when the room is full but there is no music.
+
+> The room is full and everybody is shouting. There is no music, so Granny Wren is singing instead.
+
+### D. `SAY_SUN.quietCaught` in `levels/5-surprise-countdown/level.js` (new)
+
+Where: Florence's band in the quiet ending when nobody hid in time. It stays true if the music is also missing.
+
+> Everybody is shouting, but they were still standing about when Dad came in.
+
+### E. W25, three forms, now saying whom Nook tells
+
+Everything else in each sentence is as it was.
+
+`SAY.w25.surprise` in `levels/6-surprise/level.js`.
+
+Old:
+
+> Dad was surprised, because Nook held only {n} clues when he asked, and Nook tells at 12.
+
+New:
+
+> Dad was surprised, because Nook held only {n} clues when he asked, and Nook tells Dad at 12.
+
+`SAY.w25.knew` in `levels/6-surprise/level.js`.
+
+Old:
+
+> Nook told Dad, because Nook held {n} clues when he asked, and Nook tells at 12.
+
+New:
+
+> Nook told Dad, because Nook held {n} clues when he asked, and Nook tells him at 12.
+
+`SAY.w25.quiet` in `levels/6-surprise/level.js`, and the same sentence as `SAY.flQuiet` in `levels/5-surprise-countdown/level.js`.
+
+Old:
+
+> Dad was surprised even though something was missing, because Nook held only {n} clues when he asked, and Nook tells at 12.
+
+New:
+
+> Dad was surprised even though something was missing, because Nook held only {n} clues when he asked, and Nook tells Dad at 12.
+
+### F. `W.ride2` in `levels/0-opening/level.js`
+
+Old:
+
+> That tall white box is a birthday cake. It is a secret. Keep it in mind.
+
+New:
+
+> The birthday cake is in a tall white box inside this van. It is a secret. Keep it in mind.

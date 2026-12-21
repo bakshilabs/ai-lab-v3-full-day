@@ -45,7 +45,7 @@ const SAY = {
   change: 'Change the house and run it again', goOn: 'Go on to the party', begun: 'The party has begun.', play: 'Play again',
   flSurprise: 'The house helped with every job, and Nook never held enough to guess.', flKnew: 'Nook held enough to guess, so Nook told Dad. Nook was only being helpful.',
   // W25, the form for "Dad was surprised although something was missing", is the nearest written sentence for the quiet surprise (game/NEW-WORDS.md)
-  flQuiet: (n) => `Dad was surprised even though something was missing, because Nook held only ${n} clues when he asked, and Nook tells at 12.`,
+  flQuiet: (n) => `Dad was surprised even though something was missing, because Nook held only ${n} clues when he asked, and Nook tells Dad at 12.`,
   list: (n) => `Juno's list: ${n} of 4 jobs done.`, held: (n) => `Nook held ${n} ${n === 1 ? 'clue' : 'clues'} when Dad asked. Nook tells Dad at 12.`,
   lever: 'Nook\'s main switch',
   boxes: { music: 'Music', balloons: 'Balloons', guest: 'Last guest', hidden: 'Everyone hidden' },
@@ -441,21 +441,19 @@ const HANDLERS = {
     speak('dad', SAY.dadQ, closeSpot); await simWait(2.6);
     if (S.off) { lines.push({ who: 'dad', text: SAY.odd }); speak('dad', SAY.odd, closeSpot); r.keyAt = 66; }
     else { const ans = res.told ? SAY.party : SAY.fine; lines.push({ who: 'nook', text: ans }); snd('nook'); speak('nook', ans, closeSpot); }
-    await simWait(3.0); hush(); r.questionLines = lines; said.show(lines, R4 ? { beside: true } : {});
+    await simWait(3.0); hush(); r.questionLines = lines; said.show(lines, { beside: true });
     r.shots.question = questionPic(lines);
     S.hold = false; if (r.musicOn && !(S.off && r.musicFrom === 'speakers')) SFX.music(true, r.musicFrom);
   },
   // 17:52, a yellow button on Juno: "Lights down. Everyone hide!"
   hide(r) {
     const b = btn(SAY.hide, 'sun sc-on', () => { if (S.paused) return nope(); decide(); r.R.hide = true; hideBtn.remove(); hideBtn = null; hideAll(r); });
-    b.dataset.sc = 'hide'; hideBtn = b; layer.append(b); Object.assign(b.style, { left: 'auto', right: '16px', top: '150px', transform: 'none', ...(R4 ? { position: 'absolute' } : {}) });   // PROUD-PLAN item 2g: in the right-hand column, off Nook's main switch close.show({ who: 'juno' });
+    b.dataset.sc = 'hide'; hideBtn = b; layer.append(b); Object.assign(b.style, { position: 'absolute', left: 'auto', right: '16px', top: '150px', transform: 'none' });   // PROUD-PLAN item 2g: in the right-hand column, off Nook's main switch (round 4 item 1: position set here, because the shared .btn style's position: relative would otherwise win) close.show({ who: 'juno' });
   },
   // 17:54 (or 17:52 with Nook off), the key turns
   key(r) { if (hideBtn) { hideBtn.remove(); hideBtn = null; } forceAsks(); ending(r); },
 };
 let hideBtn = null;
-// ROUND 4 (PROUD-PLAN.md, "Round 4: small faults"): ?r4 turns the design agent's proved repairs on, for the builder to make the level's own
-const R4 = QS.has('r4');
 // PROUD-PLAN item 2c (Florence's part only): one sentence as each job is done, in place of the one sentence for the whole half hour
 // (the writer's words, WORDS-WRITTEN.md, Proud test, round 1, P4). The main picture's view of the Sun Room waits for the owner's answer on item 2a.
 const JOB_SAY = { music: 'The record player is turning, and the Sun Room is filling with music.', balloons: 'The balloons have come, and the Sun Room looks like a party.',
@@ -643,13 +641,18 @@ async function keep(entry) {
 const SUNEND = true;   // the Sun Room ending is the level's own (round 3 carried out); ?sunend is no longer needed and does nothing
 // Florence's band from the shout until "Next" (the writer's words, WORDS-WRITTEN.md, "Proud test, round 3: the Sun Room ending")
 const SAY_SUN = { surprise: 'Everybody has sprung up from behind the table, and Dad is staring at the lanterns with his mouth wide open.',
-  knew: 'Everybody is cheering as before, but Juno has her hands on her hips, and Dad is grinning because he has owned up.',
-  quiet: 'Everybody is shouting, but there is a gap where something should be, and the room looks a little emptier than it was meant to.' };
+  knewShout: 'Everybody is up and shouting, and Dad has his mouth wide open.',
+  knew: 'Everybody else still has their arms up, but Juno’s arms have dropped and she is frowning, and Dad is grinning because he has owned up.',
+  quiet: 'Everybody is shouting, but there is a gap where something should be, and the room looks a little emptier than it was meant to.',
+  quietMusic: 'The room is full and everybody is shouting. There is no music, so Granny Wren is singing instead.',
+  quietCaught: 'Everybody is shouting, but they were still standing about when Dad came in.' };
+// round 4 item 4: Florence's sentence at the shout fits what went wrong (only a missing guest or balloons leaves a gap in the picture)
+const sunSay = (res) => { const b = res.boxes; if (res.ending === 'surprise') return SAY_SUN.surprise; if (res.ending === 'knew') return SAY_SUN.knewShout; if (!b.balloons || !b.guest) return SAY_SUN.quiet; if (!b.hidden) return SAY_SUN.quietCaught; return SAY_SUN.quietMusic; };
 const SUNSET = { eye: [25.0, 25.4, 1.5], at: [25.45, 33.0, 2.4], fov: 31,   // plan east, plan south, world height (the ground floor stands a little above 0)
   front: [['pia', 22.9, 'out'], ['teddy', 24.3, 'up'], ['juno', 25.7, 'out'], ['leo', 27.1, 'wave']], frontS: 33.0,
   back: [['granny', 22.2, 'up'], ['ravi', 23.6, 'up'], ['mabel', 25.0, 'up'], ['okoro', 26.4, 'up']], backS: 33.9, backDy: 0.95,
   teddyDy: 0.48, peek: -0.2, cake: [28.0, 31.0], bunting: 0.9, lanterns: 1.0, dad: [23.55, 27.6], mum: [21.9, 27.5], net: [29.6, 33.6, 3.9], lamp: [25, 29.6, 2.8, 3.2],
-  word: { top: 6, size: 76 }, win: 'low', dadSpot: [248, 410], dadUp: 84, ...(QS.has('sun') ? JSON.parse(QS.get('sun')) : {}) };
+  word: { top: 6, size: 76 }, win: 'low', dadSpot: [248], dadUp: 84, ...(QS.has('sun') ? JSON.parse(QS.get('sun')) : {}) };
 const MAINCAM = { eye: [...s.eye], at: [...s.at], fov: s.fov };
 const sunLamp = new THREE.PointLight('#ffb070', 0, 16, 1); s.scene.add(sunLamp);
 const shoutEl = el('div', 'sc-shout sc-tell'); shoutEl.hidden = true; view.append(shoutEl);
@@ -704,7 +707,7 @@ function dadClose() { const f = folk.dad; if (!f) return; const h = f.facePoint(
 function spring(boxes, ending) { sunPose('shout', boxes, ending); const rows = sunCast(boxes).map(([id, , , dy]) => [folk[id], folk[id].root.position.y, dy]);
   return tw(0.35, (k) => { const u = 1 - Math.pow(1 - k, 3); for (const [f, y] of rows) f.root.position.y = y - 1.5 * (1 - u); }); }
 // Dad speaks from the close-up window: his bubble stands on the cloth to the window's right, with its tail towards him
-function dadSays(text) { const b = speak('dad', text, () => (R4 ? [SUNSET.dadSpot[0], view.clientHeight - SUNSET.dadUp] : SUNSET.dadSpot)); b.el.classList.add('sc-from-window'); return b; }
+function dadSays(text) { const b = speak('dad', text, () => [SUNSET.dadSpot[0], view.clientHeight - SUNSET.dadUp]); b.el.classList.add('sc-from-window'); return b; }
 const sunStill = () => close.still(V(s.eye), V(s.at), 30, 330, 216);
 // when Juno's button is pressed, everybody leaves for the library and is next seen crouching in the Sun Room, in the close-up window
 function hideSun(r) {
@@ -731,12 +734,12 @@ async function ending(r) {
   hush(); dark.style.opacity = '1'; snd('bookcase'); await wait(0.5); if (!live(my)) return;
   const hidden = !!b.hidden;
   sunPose(hidden ? 'hid' : 'caught', b, res.ending); dark.style.opacity = '0'; await wait(hidden ? 1.6 : 1.4); if (!live(my)) return;
-  if (hidden) spring(b, res.ending); else sunPose('shout', b, res.ending); if (!(R4 && res.ending === 'knew')) says([SAY_SUN[res.ending] || SAY_SUN.quiet]); SFX.cheer(); if (b.music) SFX.music(true, r.musicFrom || 'player'); else SFX.sing(); snd('pat');
+  if (hidden) spring(b, res.ending); else sunPose('shout', b, res.ending); says([sunSay(res)]); SFX.cheer(); if (b.music) SFX.music(true, r.musicFrom || 'player'); else SFX.sing(); snd('pat');
   await wait(0.5); if (!live(my)) return; r.shots.end = sunStill(); lines.push({ who: 'juno', text: SAY.surprise });
   if (res.ending === 'knew') {
     await wait(1.2); if (!live(my)) return; shoutEl.hidden = true;
     lines.push({ who: 'dad', text: SAY.knew1 }); dadSays(SAY.knew1); await wait(2.4); if (!live(my)) return; if (folk.juno) folk.juno.pose('hips').expr('worried'); await wait(0.9); if (!live(my)) return;
-    folk.dad.pose('stand').expr('grin'); dadClose(); lines.push({ who: 'dad', text: SAY.knew2 }); dadSays(SAY.knew2); SFX.laugh(); if (R4) says([SAY_SUN.knew]);
+    folk.dad.pose('stand').expr('grin'); dadClose(); lines.push({ who: 'dad', text: SAY.knew2 }); dadSays(SAY.knew2); SFX.laugh(); says([SAY_SUN.knew]);
   } else { await wait(1.6); if (!live(my)) return; }
   waitEnd();
   const entry = makeEntry(r); S.tries.push(entry); rec.tries = S.tries.length;

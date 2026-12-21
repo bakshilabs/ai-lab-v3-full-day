@@ -182,7 +182,12 @@ try {
     const g = await G(); log(`  after going back: signboards ${JSON.stringify(g.boards)}`); if (g.boards.some((s) => /locked/.test(s))) fail('a later signboard closed after going back'); await checkMap('back'); }
   if (CARELESS) { log('== careless'); let st0 = {}; try { st0 = JSON.parse(fs.readFileSync(STATE.replace('.json', '-after-2.json'), 'utf8')); } catch (e) { fail('--careless needs pictures/state-after-2.json'); }
     await restore(st0); await page.goto(GAME); let g = await mapReady(); await sleep(3000); await pic('careless-map');
-    const locked = g.boards.findIndex((s) => /locked/.test(s)); if (locked > 0) { await press(await gameTarget(`board${locked}`), 600); await pic('careless-locked'); const s = (await G()).say; log(`  a signboard not open: "${s}"`); if (!/comes first/.test(s)) fail('a signboard that is not open gave no sentence'); }
+    const locked = g.boards.findIndex((s) => /locked/.test(s)); if (locked > 0) {
+      // (round 4) the game shows the sentence for about 3.5 seconds, and its words say "comes first" or "both come first": it is read at once, before the
+      // picture, and any sentence of that kind that differs from the map's own sentence passes
+      const s0 = (await G()).say; await press(await gameTarget(`board${locked}`), 150); let s = '';
+      for (let k = 0; k < 30; k++) { s = (await G()).say || ''; if (s !== s0 && /\bcomes? first\./.test(s)) break; await sleep(100); }
+      log(`  a signboard not open: "${s}"`); await pic('careless-locked'); if (s === s0 || !/\bcomes? first\./.test(s)) fail('a signboard that is not open gave no sentence'); }
     const wl = await game(() => window.game.targets().wall).catch(() => null);
     if (wl) { await press(wl, 1200); await pic('careless-evidence-wall'); const gw = await G(); if (!gw.looking) fail(`a click on Launch Control did not open the Evidence Wall${gw.playing >= 0 ? ` (it opened level ${gw.playing})` : ''}`);
       if (gw.looking) { await press([VW / 2, 120], 900); await pic('careless-wall-closed'); if ((await G()).looking) fail('a click on the Evidence Wall did not close it'); } }

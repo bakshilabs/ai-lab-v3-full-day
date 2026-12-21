@@ -339,3 +339,177 @@ None are new. Item 1 uses the words already on the switches, and item 5 uses wor
 3. **Puffin cannot be seen from the tower in Port Rush.** The West berth lies under the tower's window. Moving that evening one berth east (Puffin to the Middle berth, Kittiwake to the East berth) would let the child watch the cranes work, and it changes a sign, some sentences and most of the level's movement. It is a piece of work for the director and not for a last round.
 4. **The band still grows at results** in Agent Jobs, Crane Scheduler, Hand-off Debugger and Port Rush, against the direction's fixed height. I left it out of this round because the cure touches every level's steps.
 5. Round 1's three questions (the three high views, the length of the hour, the music) are still the owner's.
+
+## Round 4: small faults (design agent, 21 December 2026)
+
+The owner asked for the small faults that are listed for Smart Port in `docs/redesign/FUTURE-UPDATES.md` to be closed. I went through every point, decided each one, and proved with single pictures every decision that moves a camera, a board, a card or a view. The proof pictures are in `game/pictures/r4-design/` (the folder is not kept by git; it is in the cloud copy). The builder makes no design decisions: where a "done when" cannot be met, that item alone is put back and the builder says exactly what was in the way.
+
+I added switches that work only when they are written in the address, so that each decision could be pictured before it was written into the game. They are listed in each item. The builder turns each proved switch into the ordinary behaviour, as the item says, and may leave the switch in place for checking.
+
+One change is already in the code and is not a switch: the repair of the grey picture in Port Rush (item 6), in `levels/5-port-rush/level.js`. I made it because the cause could only be proved by repairing it.
+
+### What was decided, in short
+
+| Point on the list | Decision |
+| --- | --- |
+| The Port Board cannot be clicked on the map | A click anywhere on the tower brings the Port Board's close look, and a crane that stands in front of the board is not drawn while the child looks (item 1). |
+| Box 07 cannot be clicked on the map | Crane Scheduler's board moves along the quay to the quay shed, so that it no longer lies over the box, and the box's close look is taken from its door end, where the number and the child's flag are (item 2). |
+| The map at dawn is hazy | The dawn map's haze is thinned to 0.003 (item 3). |
+| The all-dark picture in Hand-off Debugger | It is the second of two short fades and not a fault of the game. Only the play script changes, so that its picture is taken at the mended scene (item 4). |
+| Florence's band empty at the plug step | Florence says one new sentence while the three bubbles come (item 5, needs the writer). |
+| "What Lofty did" was an empty grey box | The true cause is found and repaired (item 6). |
+| The large result card covers the switch board | The large card is made narrower so that it stands beside the board (item 7). |
+| A crane's boom crosses the working view | In Port Rush the booms become open frames of four rails, so the port shows through them (item 8). |
+| The spyglass shows faces for Bo only | Lofty and Tally now show their faces. Rumble keeps his view, because he stands inside the gatehouse and its wall is in front of his face from every side (item 9). |
+| Three questions from the reviewer | They are the owner's to answer (the high views, the hour running over, the music) and nothing is changed for them. |
+
+### 1. The port map: the tower opens the Port Board's close look (`game/game.js`)
+
+**What a child will see.** The child clicks the tower on the port map. The camera glides to the Port Board on the tower's foot, with Atlas beside it and, after Crane Scheduler, the six rows of the child's own plan readable on it. If a crane stands in front of the board (crane A at the West berth), it is not drawn while the child looks, and it is back when the camera has returned. The next click anywhere brings the map back, as now.
+
+**Why.** The Port Board is 69 by 55 pixels on the map, behind a ship and beside two level boards. The tower is the tallest thing on the map and a child will click it. A click is tested against the thing itself and not against what stands in front of it, so the tower's shaft above the ship is a place that always works.
+
+**What to write.** In `buildMarks`:
+
+- The Port Board's close look takes the whole tower as the thing to click: `close[0].obj = port.tower` always, not only with `?hit=tower`.
+- Its view becomes `eye: [-23, 12, 16], at: [-36, 3.2, 12]` (it was `[TX + 16, 7, TZ + 4]` and `[TX + 3, 3.2, TZ]`, which is -23, 7, 16 and -36, 3.2, 12; only the eye's height changes). I pictured 7, 10 and 12: at 10 Atlas's head still covers the end of the last row, and at 12 every row is whole.
+- `clearFor` works always, not only with `?clear=1`: remove `!QS.has('clear') ||` from it. `glide`'s third argument, `unclear` and the two calls in the click handler are already written.
+
+**Tune only:** the eye's height from 10 to 13.
+
+**Switches I added:** `?hit=tower`, `?clear=1`, `?lookcam=board,ex,ey,ez,ax,ay,az`, and `window.game.closeRects()`, which gives where each close look's thing lies on the screen.
+
+**Proof.** `r4-design/1-port-board-look-before-plan-1280.jpg` (the tower clicked at 422, 213 after Container Sort; the look came, and a second click brought the map back), `1-port-board-look-crane-in-the-way-1366.jpg` (the fault this item avoids: crane A's legs across the board), `1-port-board-look-with-plan-crane-aside-1366.jpg` (eye height 10, the crane not drawn, the rows readable) and `1-port-board-look-with-plan-eye-12-1280.jpg` (eye height 12, the view to build: all six rows whole and Atlas below them). The real mouse clicks were made at 1280 by 720 after Container Sort and at 1366 by 768 after Agent Jobs and after Crane Scheduler; every one brought the look and the second click took it away.
+
+**Done when,** in `?map=2` and `?map=3` at both sizes: `window.game.targets().board` gives a point; a real mouse click there makes `window.game.looking` true and opens no level; in the picture of the look after `?map=3` all six rows of the board can be read from "10:00" to the last "C" entry, no crane leg or beam crosses the board, and Atlas stands beside the board; a second click brings the map back with every crane drawn.
+
+### 2. The port map: Crane Scheduler's board moves, and box 07 is seen from its door end (`game/game.js`)
+
+**What a child will see.** Crane Scheduler's board stands on the quay in front of the quay shed, to the right of where it was, between the Middle and East berths. (Crane Scheduler's own camera stands on that shed's roof, so it is the level's place.) Box 07 on pad 2 is no longer under any board. A click on the box brings a close look from its door end: the figures "07" and the child's flag fill the middle of the picture.
+
+**What to write.**
+
+- In `LEVELS`, level 3: `at: [15.5, 0, 13], up: 3.0` (it was `[CRANE_PLACES.M1.x + 3.5, 0, PLACES.quay.z0 + 1.2]`, which is -2.5, 0, 13.2). Change the comment to say why.
+- In `buildMarks`, the box's close look: `eye: [PADS[2].x + 8.2, 3.0, PADS[2].z + 1.8], at: [PADS[2].x, 1.3, PADS[2].z]` (that is 5.2, 3.0, 10.8 and -3, 1.3, 9; it was `+ 6, 4.5, + 9` and `1.2`, which looked at the box's long side past a crane leg).
+
+Nothing else moves: not the map's camera and not any other board.
+
+**Switches I added:** `?bd=i,x,y,z,up` (several, separated by `;`) and `?lookcam=box,...`.
+
+**Proof.** `r4-design/1-map-after-container-sort-1280.jpg` (board 3 with its name at 704 to 907 by 344 to 400; the box at 631 to 686 by 345 to 383), `1-map-after-agent-jobs-1366.jpg` (Container Sort and Crane Scheduler both showing their names, apart), `1-map-after-crane-scheduler-1366.jpg` (Hand-off Debugger's name showing above the small board 3, apart), `2-box-07-look-1280.jpg` and `2-box-07-look-1366.jpg`. `2-box-07-look-old-view-1280.jpg` is the old view, for comparison. Real mouse clicks on the box at 658, 362 (1280 by 720) and 703, 394 (1366 by 768) brought the look each time.
+
+**Done when,** in `?map=1`, `?map=2` and `?map=3` at both sizes: `game/shot.mjs` prints no overlap ("laps") between boards or with the buttons; every level's board is whole inside the picture; `window.game.targets().box` gives a point in `?map=1`, `2` and `3`, and a real click there brings the look; the look shows "07" and the flag whole, at least 80 pixels wide together, with nothing in front of them.
+
+### 3. The port map at dawn (`game/game.js`)
+
+**What a child will see.** The first map of the game (after the opening, at 06:00) keeps its orange dawn sky, but the land, the trees and the far city are no longer washed lilac, and the port is crisper.
+
+**What to write.** In `makeMap`, straight after the line that limits the sea fog with `MAP_FOG`: when `k === 0` and the scene has fog, its thickness is at most 0.003 (`s.scene.fog.density = Math.min(s.scene.fog.density, 0.003)`). The port's own dawn (0.0052 in `port/sky.js`) is not changed, because the levels use it.
+
+**Switch I added:** `?haze=0.003`.
+
+**Proof.** `r4-design/3-dawn-before-1280.jpg` and `3-dawn-haze-0.003-1280.jpg`.
+
+**Done when,** in `?map=0`: the grass beyond the river is green and not grey-lilac, the trees on the far bank can be told apart, and the sky is unchanged.
+
+### 4. Hand-off Debugger: the all-dark picture (`levels/4-hand-off-debugger/level.js`, `play.mjs`)
+
+**What I found in the code.** After "Keep this change" the level changes scene twice, and each change is hidden by a fade to dark navy (`blink`): 0.45 seconds going dark, about a tenth of a second dark, 0.45 seconds coming back. The first fade leads into the mended scene (Jonah, the collar, Tally carrying box 07 away, about three seconds), and the second into the plug step. So on a laptop a child sees two fades of about one second each, three seconds apart, and never a dark screen that stays. In the cloud a single frame takes one to two seconds, so the fades stretch, the three seconds of the mended scene pass while the play script waits and takes its picture, and the picture lands in the second fade. My own test caught the same thing (`r4-design/4-handoff-second-fade-caught-1280.jpg`). The band is empty in that picture because the plug step clears it; item 5 closes that.
+
+**Decision.** The game is not changed for this. The play script is, so that its picture shows the mended scene.
+
+**What to write.** In `keepIt` in `level.js`, after the line that puts the carrier back home (`car.rotation.y = car.userData.homeRot;`) and before `await wait(r.mended ? 0.4 : 1.2)`: set `window.port.atMended = true`, wait in steps of 0.1 seconds while `window.port.holdMended` is true, then set `window.port.atMended = false`. In `play.mjs`, before the press on "Keep this change", set `window.port.holdMended = true`; replace the wait for the end of the first fade by a wait for `window.port.atMended` and for `#hdfade` to have an opacity under 0.05; take the picture `mended`; then set `window.port.holdMended = false`. A child's game never sets `holdMended`, so nothing changes for a child.
+
+**Done when** the level's own play gives a `mended` picture that shows Jonah, the brass collar and Florence's result sentence, and the play goes on to the plug step.
+
+**For the owner's eyes on a real laptop:** two fades of one second so close together are worth one look. If they feel like a flicker, the cure would be to keep the camera where it is for the mended scene and so drop the first fade; that is a change of staging and I did not make it.
+
+### 5. Hand-off Debugger: Florence speaks at once in the plug step (`levels/4-hand-off-debugger/level.js`)
+
+**What a child will see.** As the plug scene appears, Florence already has one sentence in her band, while Finn, Lofty and Tally say their three bubbles. When the third bubble has come, her sentence changes to the one she says now ("Each agent thought this was the other one's job...") and the tag and the hooks appear, as now.
+
+**What to write.** In `toPlug`, `flo([])` becomes `flo([W.plugFirst])`. Nothing else changes: not the times of the bubbles and not when the tag appears. The sentence is in "Words needed" below. Until the writer has given it, leave `flo([])` as it is.
+
+**Done when** `?at=plug`, pictured within two seconds of loading, shows Florence's new sentence in the band with the first bubble in the picture, and four seconds later shows the present sentence with the tag and the hooks.
+
+### 6. Port Rush: "What Lofty did" was an empty grey box (`levels/5-port-rush/level.js`) — already repaired by me
+
+**The true cause.** An event's picture is taken a few game minutes after the event (`SNAP_AT`: the wind is at 19:45 and its picture at 19:53). The clock stands still while a card is open. So when a child opens a canister's card in those first minutes, the clock stops before the picture's minute and the picture is never taken while the card is open: the pane stays grey for as long as the child looks. The earlier repair put the picture into an open card "as soon as it is taken", which can never happen while the card holds the clock still; its proof picture was taken with the clock moved on by hand. In real time the gap is one to three seconds after a canister arrives, which is exactly when a child clicks it.
+
+**The repair.** In `openEv`: when a card is opened during an hour for an event that has happened, whose question (if any) is answered, and whose picture is not yet taken, the port is set to the picture's minute, the picture is taken, and the port is set back, all before the card is drawn. The clock does not move, so the play script's check that the clock stands still while a card is open still holds.
+
+**Switch I added:** `?at=card&k=<key>&m=<minute>` opens an event's card at a minute of a shift left to the agents.
+
+**Proof.** `r4-design/6-rush-card-grey-1280.jpg` (before: `?at=card&k=e7&m=141`, grey pane, clock at 19:51) and `6-rush-card-repaired-1280.jpg` (after: the same address, a picture in the pane, the clock still at 19:51 and the port behind unchanged).
+
+**The builder checks** `?at=card&k=e1&m=11` and `?at=card&k=e5&m=71` in the same way: a picture in the pane, and the port behind the card the same as before the card opened.
+
+### 7. Port Rush: the large result card stands beside the switch board (`levels/5-port-rush/level.css`)
+
+**What a child will see.** At the result, a click on one of the three small pictures opens the large card to the right of the board of switches. All six switches stay in view.
+
+**What to write.** `.pr-evcard.big section { width: 165px; }`, `.pr-evcard.big section.pr-didsec { width: 320px; }`, `.pr-evcard.big .pr-did { min-height: 180px; }` (they were 210, 360 and 200). The words keep their 17 pixels.
+
+**Proof.** `r4-design/7-rush-large-card-before-1280.jpg` (the card from x = 384, over the third column of switches) and `7-rush-large-card-narrow-1280.jpg` (the card from x = 514 to 1268; the board ends at 506).
+
+**Done when,** in `?at=result` with the middle picture clicked, at both sizes: the card's left edge is right of the board's right edge, its right edge is inside the picture, and no word in its two papers is cut.
+
+### 8. Port Rush: the booms become open frames (`levels/5-port-rush/level.js`)
+
+**What a child will see.** In the working view of a shift, the cranes' booms are frames of four thin rails with their rungs and lamps, as real crane booms are, and not solid slabs. Crane B's legs, its cab with the letter, the lighthouse and the apron show through them.
+
+**Why this and not the camera.** The view is from the tower along the quay, so every boom crosses it; rounds 1 and 2 could not find a camera that avoids them (decision 125).
+
+**What to write.** The block under the comment "?boom=open" runs always in this level, not only with the switch (remove the `if (QS.get('boom') === 'open')`). It hides each boom's solid girder and adds four rails of 0.22 by 0.22 along its edges in the same material. The shared port is not changed, so every other level and the map keep their solid booms.
+
+**Proof.** `r4-design/8-rush-booms-before-1280.jpg` and `8-rush-booms-open-1280.jpg` (`?at=hour1`).
+
+**Done when,** in `?at=hour1` and `?at=wind`: no solid pale slab crosses the picture; crane B's cab and letter are seen through its boom; each crane's trolley, wires and lamps are still there; and in `?at=result` the three pictures of the strip still show what they showed.
+
+### 9. Port Rush: Lofty and Tally show their faces in the spyglass (`levels/5-port-rush/scene.js`)
+
+**What a child will see.** When the spyglass holds on something Lofty or Tally did, it shows that agent's face from the front, with both eyes and the mouth, as it already does for Bo.
+
+**Why the earlier try failed.** The plan's aim was too low for both: their faces sit about 2.15 units (Lofty) and 1.75 units (Tally) above the point the views are measured from.
+
+**What to write.** `FACES` becomes:
+
+```
+const FACES = { e4: () => front(bo, 1.55, 3.2, 0.1, 16),
+  e5: () => front(lofty, 2.15, 3.4, 0.3, 22), lofty: () => front(lofty, 2.15, 3.4, 0.3, 22),
+  e2: () => front(tally, 1.75, 3.8, 0.2, 24), e3: () => front(tally, 1.75, 3.8, 0.2, 24), e6: () => front(tally, 1.75, 3.8, 0.2, 24) };
+```
+
+and the comment above it is brought up to date. Rumble (e1, e8), the wind (e7), the steps and the hospital keep their views. `snapshot()` keeps using `VIEWS`, so the hand-off cards do not change.
+
+**Switch I added:** `?face=key,agent,dy,dist,up,fov`, used with `?at=spy&k=<key>`; `makeWorld` now also returns `front`.
+
+**Proof.** `r4-design/9-spyglass-lofty-e5-1280.jpg`, `9-spyglass-tally-e2-1280.jpg`, and `9-spyglass-lofty-tally-e6-tally-e3.jpg` (the three glasses enlarged side by side). At a distance of 5 a box stood in front of Tally at two of her three moments, which is why the distance is 3.8.
+
+**Done when** `?at=spy&k=e5`, `e2`, `e3` and `e6`, without the `face` switch, each show a whole face with both eyes inside the glass and nothing in front of it. **If a key fails,** that key alone is taken out of `FACES`; say which.
+
+### Left as they are
+
+- **Rumble's face in the spyglass.** He stands inside the gatehouse, and a view from the front meets its wall; opening the gatehouse is a change to the shared port that a small fault does not earn.
+- **The two fades in Hand-off Debugger** (item 4), until someone has watched them on a real laptop.
+- **The reviewer's three questions** (the three high views, the hour running over, the music) are the owner's.
+
+### Words needed from the writer
+
+One sentence, for `levels/4-hand-off-debugger/level.js`, key `W.plugFirst`. Florence says it as the plug scene appears, while Finn, Lofty and Tally each say one bubble about a cold box that has gone warm because its plug lies on the ground. It should tell the child that there is one more thing wrong on the pads and ask the child to listen to what the three say. It must not say whose job the plug is or that anybody is to blame, because Florence's next sentence does that ("Each agent thought this was the other one's job, so nobody did it. A tag hangs on one hook. Give it to one of them."). It stays for about three seconds, so it should be one short sentence of at most about twelve words.
+
+### What the builder must check, so that the levels and the play script still work
+
+1. `game/shot.mjs` with `--q='map=0|map=1|map=2|map=3|map=4|map=6'` at 1280 by 720 and at 1366 by 768: no page errors, no "laps", every board whole in the picture.
+2. The careless route of `game/play.mjs` once (as it was run for `fcr-careless`). It must now pass: it finds a point for the Port Board and for box 07, each click brings the close look, and the click after it brings the map back. If the close look has not come within the script's 1.8 seconds on this slow machine, that is a timing miss: replay once unchanged and record both.
+3. Hand-off Debugger's own `play.mjs`, whole, once at 1280 by 720: no problems, and the `mended` picture as in item 4. Then `--at=plug,end` at 1366 by 768.
+4. Port Rush's own `play.mjs`, whole, once at 1280 by 720: no problems; the picture `shift1-card-e7` has a picture in its middle pane; "the clock ran while a card was open" is not reported. Then `--at=result,compare` at 1366 by 768.
+5. No other level's files change. The whole `game/play.mjs` is not run by the builder unless the main session says so.
+6. `QUESTIONS.md` items 130 and 131 get one line each saying how they were closed, and `game/NOTES.md` gets a section "Round 4 carried out".
+
+### For the owner
+
+1. On the port map, a click on the tower now brings the Port Board, and a crane that stands in front of it disappears while the child looks and comes back afterwards. I chose this over moving the map's camera, which would have moved every level's board.
+2. Crane Scheduler's board now stands by the quay shed and not under crane B.
+3. In Port Rush the cranes' booms are open frames and not solid girders. In the other levels and on the map they are still solid, so the cranes look a little different in that one level. If the open booms are liked, they could become the port's look everywhere; that would need every level's pictures taken again.
+4. Hand-off Debugger still has two short fades close together after "Keep this change". They should be watched once on a real laptop.

@@ -54,7 +54,7 @@ const W = {
   skip: 'Skip the ride',                                                                                                         // W2
   houseMap: 'Back to the map of the house',                                                                                      // W3
   ride1: 'Today you are riding in the Honeycrumb Bakery’s van. It will take us through Eco Town to my house.',                   // W13
-  ride2: 'That tall white box is a birthday cake. It is a secret. Keep it in mind.',
+  ride2: 'The birthday cake is in a tall white box inside this van. It is a secret. Keep it in mind.',
   arrive: 'Here we are at my house. The cake is safe in its box, so now we can get ready.',   // WORDS-WRITTEN.md, "Proud test, round 1", P2 (PROUD-PLAN item 5c)
   dad1: 'Anything I should know, Nook?', nook: 'Rain at four o’clock. The milk is running low. Have a lovely day!', dad2: 'Thanks, Nook.',
   told1: 'That is Dad. It is his birthday today.',
@@ -136,7 +136,7 @@ function sunAround(cx, cz, half, k, big = false) { const d = MAPDIR.clone().lerp
 // ---- the van: a copy of the house's van that rides from the map to the drive (the house's own van is hidden) -------------------------------------
 let van = null, vanBody = null, TOKEN = 5;
 function makeVan(src) { const v = src.clone(true); v.rotation.set(0, 0, 0); v.position.set(0, 0, 0); s.g.add(v);
-  if (new URLSearchParams(location.search).has('r4')) v.visible = true;   // PROUD-PLAN round 4, item 9: the house's own van is hidden just before this copy is made, and the copy was hidden with it; behind ?r4 until the builder makes it the level's own
+  v.visible = true;   // PROUD-PLAN round 4, item 8: the house's own van is hidden just before this copy is made, and the copy was hidden with it, so the copy is shown here
   // the door of the cold cupboard is closed for the ride, and the van keeps its own wheels to turn
   for (const c of v.children) if (c.isGroup && Math.abs(c.rotation.y + 1.6) < 0.01) c.rotation.y = 0;
   v.userData.wheels = v.children.filter((c) => c.isMesh && c.geometry && c.geometry.type === 'CylinderGeometry' && Math.abs(c.rotation.z - Math.PI / 2) < 0.01);
