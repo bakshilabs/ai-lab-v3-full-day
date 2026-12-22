@@ -140,3 +140,5 @@ ok   potato: N9 thins and ends at full water and feed, N10 ends with nothing to 
 
 All 71 passed.
 ```
+
+Changed on 22 December 2026 for Greenhouse Tuner: `click.js` keeps a button on the picture in its place while it is pressed; a lettuce with too little light stands on a long leaning stalk; small leaves are plainly purple and crisp edges have deeper teeth; the care card shows the figure of each setting at the end of its row.

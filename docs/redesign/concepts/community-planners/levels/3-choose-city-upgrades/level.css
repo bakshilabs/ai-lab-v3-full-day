@@ -46,3 +46,6 @@
 .bub::after { content: ''; position: absolute; border: 9px solid transparent; bottom: -15px; left: var(--tail, 100px); border-top: 15px solid #fffaf0; border-bottom: 0; }
 #greta.out { left: 236px; top: 10px; translate: none; width: 280px; } #greta.out::after { left: -13px; bottom: 14px; top: auto; border: 9px solid transparent; border-right: 15px solid #fffaf0; border-left: 0; }
 #fade { inset: 0; width: 100% !important; height: 100% !important; position: absolute !important; pointer-events: none; }
+
+/* a double click or a drag must never mark the words in blue */
+body { user-select: none; -webkit-user-select: none; }

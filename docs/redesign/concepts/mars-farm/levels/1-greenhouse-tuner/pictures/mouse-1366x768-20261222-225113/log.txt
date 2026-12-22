@@ -1,0 +1,19 @@
+passes: the grow button is there
+passes: ten seconds of "Pause": nothing moved (Sol 7 of 12)
+picture 01-careful-first.jpg, step read
+passes: the middle of the ring on the leaves opened its note
+passes: the middle of the ring on the stem opened its note
+passes: the middle of the ring on the fruit opened its note
+passes: the middle of the ring on the roots opened its note
+picture 02-careful-note.jpg, step read
+passes: ten seconds of "Pause": nothing moved (Sol 10 of 12)
+picture 03-careful-healthy.jpg, step read
+passes: ten seconds of "Pause": nothing moved (Sol 10 of 12)
+picture 04-careful-lettuce.jpg, step read
+picture 05-careful-result.jpg, step result
+picture 06-careful-end.jpg, step end
+counts {"moveOn":1,"decisions":3,"nexts":5,"longestWait":36.6,"firstAction":32.2}
+record {"tomato":{"tests":[{"W":4,"L":1,"H":1,"F":1,"health":0,"kg":3},{"W":2,"L":3,"H":3,"F":2,"health":8,"kg":12}],"kept":{"W":2,"L":3,"H":3,"F":2},"byKofi":false},"lettuce":{"tests":[{"W":3,"L":2,"H":1,"F":1,"health":8,"kg":10.4}],"kept":{"W":3,"L":2,"H":1,"F":1},"byKofi":false},"first":{"health":0},"last":{"health":8},"tries":1}
+discoveries {"v":1,"got":{"tuner.inspect":1,"tuner.test":1,"tuner.balance":1},"card":0,"told":0}
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/1-greenhouse-tuner/pictures/mouse-1366x768-20261222-225113/sheet.jpg

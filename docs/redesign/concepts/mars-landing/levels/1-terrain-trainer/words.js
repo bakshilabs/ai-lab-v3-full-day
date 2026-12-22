@@ -111,4 +111,4 @@ export const WD = {
   "Beady was right about all 6."
  ]
 };
-export const NM = {"N2":"Beady"};
+export const NM = {"N2":"Beady","N25":"Terrain Trainer"};

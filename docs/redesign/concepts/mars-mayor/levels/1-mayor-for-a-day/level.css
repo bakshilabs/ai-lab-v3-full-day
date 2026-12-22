@@ -1,0 +1,54 @@
+/* Mayor for a Day's own look, on top of the level kit, the pressable kit and the discovery glass. Yellow only on what can be pressed; words on the picture are white with a thin dark
+   edge and have no box (docs/redesign/CLICKABLE-AND-CLUTTER.md). Nothing a child reads is under 14 pixels. */
+html, body { margin: 0; height: 100%; overflow: hidden; } body { user-select: none; }
+.top, .first, .over, .fps, #label { display: none !important; }
+.app { position: fixed !important; inset: 0 !important; }
+#view { position: absolute !important; left: 0; right: 0; top: 0; bottom: 132px; height: auto !important; overflow: hidden; }
+/* the band: Florence and her glass in the first 200 pixels, 44 clear for the read-aloud button, her words, and the story button in a column of 240 at the right */
+.band { position: absolute !important; left: 0; right: 0; bottom: 0; height: 132px !important; min-height: 0 !important; max-height: none !important; box-sizing: border-box; padding: 0 !important; display: block !important; }
+.flo { position: absolute !important; left: 22px; bottom: 6px; width: 84px !important; height: 110px !important; margin: 0 !important; } .band .disc-glass { left: 128px !important; bottom: 12px !important; }
+.band .right { position: absolute; left: 250px; right: 14px; top: 5px; bottom: 5px; display: grid !important; grid-template-columns: minmax(0, 1fr) 240px; grid-template-rows: minmax(0, 1fr) auto; column-gap: 16px; padding: 0 !important; margin: 0 !important; }
+.band #say { grid-column: 1; grid-row: 1; align-self: center; margin: 0 !important; padding: 0 !important; font-size: 20px; line-height: 1.24; max-width: none; max-height: none; } .band #say p { margin: 0; }
+#smalls { grid-column: 1; grid-row: 2; display: flex; gap: 12px; align-items: center; min-height: 0; padding-bottom: 5px; } #smalls:empty { display: none; }
+.band #tray { grid-column: 2; grid-row: 1 / span 2; display: flex; justify-content: center; align-items: center; margin: 0 !important; padding: 0 !important; } #tray .btn { max-width: 230px; }
+#smalls .btn { min-height: 42px; padding: 4px 16px; font-size: 18px; line-height: 1.1; } #smalls .btn.mf-pause { margin-right: 0; min-height: 42px; }
+.press-corner { left: 16px !important; top: 16px !important; z-index: 9; } .press-corner-btn { width: 56px !important; height: 56px !important; }
+
+.layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; } .layer > * { position: absolute; box-sizing: border-box; } .layer button { pointer-events: auto; font-family: inherit; }
+.fade { position: absolute; inset: 0; z-index: 8; background: #2a2230; opacity: 0; pointer-events: none; }
+
+/* the trays stand in the picture; the button over each is only the place that is pressed */
+.trayhit { background: none; border: 0; padding: 0; cursor: default; } .trayhit.on { cursor: pointer; }
+
+/* the job card: pale paper, never larger than its box. The clock's tab stands on its top edge, inside the box */
+.jobcard { z-index: 5; cursor: grab; pointer-events: auto; touch-action: none; perspective: 1100px; transform-origin: 50% 50%; } .jobcard.held { cursor: grabbing; } .jobcard.still { cursor: default; }
+.jobcard .sheet { position: absolute; inset: 46px 0 0; transform-style: preserve-3d; transition: transform .42s cubic-bezier(.4,.1,.3,1); } .jobcard.turned .sheet { transform: rotateY(180deg); }
+.jobcard .face { position: absolute; inset: 0; box-sizing: border-box; padding: 14px 16px 12px; background: #fffaf0; border-radius: 12px; box-shadow: 0 10px 22px rgba(24,16,30,.34); backface-visibility: hidden; color: #1f2a44; } .jobcard .back { transform: rotateY(180deg); background: #eef5f2; }
+.jobcard .top { display: flex !important; position: static; align-items: center; gap: 14px; } .jobcard .job { flex: none; width: 84px; height: 84px; border-radius: 12px; display: grid; place-items: center; background: #d6ebe8; } .jobcard .job svg { width: 60px; height: 60px; }
+.jobcard h2 { margin: 0; font: 800 24px/1.12 var(--ui-display, 'Bricolage', system-ui, sans-serif); } .jobcard .front p { margin: 12px 46px 0 0; font: 600 18px/1.3 'Inter', system-ui, sans-serif; }
+.jobcard .back { display: grid; grid-template-rows: repeat(3, 1fr); gap: 4px; padding: 10px 50px 10px 14px; } .jobcard .row { display: grid; grid-template-columns: 104px 1fr; gap: 12px; align-items: center; font: 600 17px/1.22 'Inter', system-ui, sans-serif; }
+.jobcard .em { display: flex; gap: 2px; justify-content: center; align-items: center; } .jobcard .em svg { width: 25px; height: 25px; } .jobcard .em.one svg { width: 44px; height: 44px; } .jobcard .em.two svg { width: 38px; height: 38px; }
+.jobcard .tab { position: absolute; left: 50%; top: 0; translate: -50% 0; height: 58px; min-width: 158px; padding: 0 14px 8px; box-sizing: border-box; display: grid; place-items: center; background: #fffaf0; border-radius: 12px 12px 0 0; z-index: 1; } .jobcard .tab .mf-left { gap: 9px; }
+.jobcard .tab.last .fig { animation: beatclock 1s ease-in-out infinite; } @keyframes beatclock { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.18); } } .jobcard .tab .fig { display: inline-block; }
+/* the curled corner */
+.jobcard .corner { position: absolute; right: -2px; bottom: -2px; width: 56px; height: 56px; padding: 0; border: 0; background: none; z-index: 2; cursor: pointer; } .jobcard .corner svg { width: 100%; height: 100%; display: block; overflow: visible; } .jobcard .corner:hover svg { scale: 1.1; }
+
+/* the pinboard's eight places */
+.pin { padding: 0; border: 0; background: none; cursor: default; } .pin .ph { position: absolute; inset: 0; border-radius: 5px; background: rgba(255, 250, 240, .24); } .pin.full .ph { background: #fffaf0; box-shadow: 0 4px 8px rgba(24,16,30,.3); padding: 4px; display: grid; grid-template-rows: 1fr auto; gap: 3px; }
+.pin canvas { width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 3px; display: block; } .pin .foot { display: flex; align-items: center; justify-content: space-between; height: 25px; } .pin .foot svg { width: 22px; height: 22px; display: block; } .pin .foot .mk svg { width: 17px; height: 17px; } .pin .foot .mk { display: flex; gap: 1px; }
+.pin.full::before { content: ''; position: absolute; left: 50%; top: -6px; width: 13px; height: 13px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9c8c, #c8452f 60%); z-index: 1; box-shadow: 0 2px 3px rgba(20,16,30,.4); }
+.pin.on { cursor: pointer; } .pin.on .ph { background: #ffd257; box-shadow: 0 5px 0 #1f2a44, 0 9px 12px rgba(24,16,30,.3); } .pin.on:hover { animation: wob .5s ease-in-out infinite; } @keyframes wob { 0%, 100% { rotate: 0deg; } 25% { rotate: -5deg; } 75% { rotate: 5deg; } } .pin.pop { animation: popin .4s cubic-bezier(.2,1.4,.4,1); } @keyframes popin { from { scale: .2; } to { scale: 1; } }
+
+/* the held result: a photograph of the last moment, with the checks under it */
+.result { z-index: 4; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; background: #fffaf0; border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 22px rgba(24,16,30,.34); color: #1f2a44; } .result .photo { position: relative; min-height: 0; } .result canvas { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; }
+.result .which, .half .which { position: absolute; left: 8px; bottom: 8px; width: 48px; height: 48px; border-radius: 10px; background: #fffaf0; display: grid; place-items: center; } .which svg { width: 34px; height: 34px; }
+.checks { display: grid; gap: 4px; } .checks div { display: flex; align-items: center; justify-content: space-between; font: 700 18px/1.2 'Inter', system-ui, sans-serif; } .checks svg { width: 28px; height: 28px; display: block; }
+
+/* See another way: the middle half of two films side by side */
+.split { inset: 0; } .half { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; } .half.a { left: 0; } .half.b { right: 0; } .half canvas { position: absolute; left: -50%; top: 0; width: 200%; height: 100%; object-fit: cover; } .split::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 8px; margin-left: -4px; background: #fffaf0; }
+.half .which { left: 16px; bottom: 14px; width: 60px; height: 60px; } .half .which svg { width: 44px; height: 44px; } .half .checks { position: absolute; left: 92px; bottom: 14px; gap: 5px; color: #fff; text-shadow: -1px -1px 0 #1f2233, 1px -1px 0 #1f2233, -1px 1px 0 #1f2233, 1px 1px 0 #1f2233, 0 2px 3px rgba(20,16,30,.6); } .half .checks div { justify-content: flex-start; gap: 10px; flex-direction: row-reverse; }
+.filmclock { right: 22px; top: 18px; }
+/* the child's sash along the bottom left edge */
+.sash { pointer-events: auto; } .sash svg { width: 100%; height: 100%; display: block; overflow: visible; } .sash.poke svg { animation: ripple .7s ease-in-out; } @keyframes ripple { 0%, 100% { transform: none; } 30% { transform: skewX(4deg) translateX(3px); } 65% { transform: skewX(-3deg); } }
+/* the evidence first: the marks come a moment after the picture */
+.checks { animation: marks .35s ease-out .55s both; } @keyframes marks { from { opacity: 0; } to { opacity: 1; } }

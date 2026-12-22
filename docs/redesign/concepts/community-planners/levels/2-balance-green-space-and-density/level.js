@@ -95,6 +95,8 @@ function askAnother() { act(); G.guard = performance.now() + 400; G.way = (G.way
 function useHers() { act(); G.floors = [...G.plan.floors]; G.plan = null; G.used = true; G.guard = performance.now() + 500; sfx('up', { step: 3 }); sfx('cloth'); setStep('free'); after(true); }
 function keepMine() { act(); G.plan = null; G.shown = null; G.list = null; G.guard = performance.now() + 500; Y.rest(); setStep(G.again ? 'again' : 'free'); says([W.W48]); refresh(); }
 
+// the buttons of the pages and of a held sentence take no press in their first half second, so that a double click never turns two pages
+function calm(label, cls, fn) { const t = performance.now(); return btn(label, cls, (...a) => { if (performance.now() - t > 500) fn(...a); }); }
 // ---- Florence's band and the tray ----------------------------------------------------------------------------------------------------------------------------------------------------------
 const still = (b) => { b.dataset.pressOwn = ''; b.dataset.press = 'quiet'; b.dataset.pressShine = 'no'; return b; }, button = (label, cls, id, fn) => { const b = btn(label, cls, () => { if (G.held || performance.now() < G.guard) return; fn(); }); b.type = 'button'; b.dataset.id = id; return b; };
 function trayNow() { if (!G.free || G.only !== null) return; const t = [], up = G.floors.some((n) => n); if (G.step === 'flat') return;
@@ -104,7 +106,7 @@ function trayNow() { if (!G.free || G.only !== null) return; const t = [], up = 
   setTray(t); }
 // "Lay every frame flat" asks once: the same button again, or "Keep my plan"
 function askFlat() { shut(); const was = G.step; setStep('flat'); G.free = false; refresh(); G.guard = performance.now() + 500; const back = () => { G.free = true; setStep(was === 'result' ? 'free' : was); G.guard = performance.now() + 400; }; setTray([button(W.B.flat, 'small', 'flat-yes', () => { act(); back(); adopt(); G.floors = [...FLAT]; sfx('fold'); after(true); }), button(W.B.keepMine, 'small', 'flat-no', () => { back(); refresh(); })]); }
-const held = async (words) => { await hold([words], { say: says, tray: setTray, button: btn }); G.moveOn++; };
+const held = async (words) => { await hold([words], { say: says, tray: setTray, button: calm }); G.moveOn++; };
 
 // ---- Saturday: one object holds what happened, and every sentence, picture and mark is made from it ------------------------------------------------------------------------------------------------
 function resultOf(floors) { const LL = look(floors), m = moodsOf(LL); return { floors: [...floors], L: LL, moods: m, rows: WISHES.map((w) => ({ who: w, mood: m[w], text: W.RESULT[w][m[w]], mark: 'pfg'[m[w]] })) }; }
@@ -129,7 +131,7 @@ function see(i) { if (!G.free || G.held) return; act(); shut(); sfx('paper'); co
 // ---- "Keep this yard" and the hand-over ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 async function keepIt() { act(); shut(); G.wish = G.paper = null; adopt(); G.keeping = true; G.free = false; const R = resultOf(G.floors), sad = WISHES.filter((w) => R.moods[w] === 0); if (!AT) save('poles', fieldNow(R.moods)); keepYard(); refresh(); for (const w of WISHES) who(w).forEach((p) => p.mood(R.moods[w])); setTray([]); if (sad.length) { setStep('keep-unhappy'); await held(W.W67(sad)); } await over(); }
 async function over(rec = null, from = 'building') { const r = rec || { place: rec0.place || READY.place, poles: fieldNow() }; bedOn?.stop?.(); toys.stop(); G.free = false; [...lay.children].forEach((e) => { if (e.id !== 'marks') e.remove(); }); G.out = true;
-  await handover({ rec: r, from, setStep, say: says, pauseTray, setTray, bubble: (t) => { const e = el('div', 'greta', 'bub out'); e.textContent = t; lay.append(e); }, held: async () => { await hold([], { say: () => {}, tray: setTray, button: btn }); G.moveOn++; document.getElementById('greta')?.remove(); } });
+  await handover({ rec: r, from, setStep, say: says, pauseTray, setTray, bubble: (t) => { const e = el('div', 'greta', 'bub out'); e.textContent = t; lay.append(e); }, held: async () => { await hold([], { say: () => {}, tray: setTray, button: calm }); G.moveOn++; document.getElementById('greta')?.remove(); } });
   if (!AT) finish(2); setStep('end'); G.done = true; try { if (parent !== window) parent.postMessage({ planners: 'end', part: 'poles' }, '*'); } catch (e) { /* played alone */ } }
 
 // ---- the three pages ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -140,7 +142,7 @@ async function told() { let shown = null; const pt = (k = 0) => () => { const [x
     { say: [W.W48], show() { setStep('told-2'); G.free = true; G.only = TRY; G.tried = false; G.top = G.floors[TRY]; draw(); tabs(); G.onChange = () => { if (G.floors[TRY] > 0) G.up = true; else if (G.up) G.tried = true; tabs(); }; }, hide() { G.free = false; G.only = null; G.onChange = null; nextMark.remove(); G.floors = [...FLAT]; draw(); tabs(); },
       tryIt: { ready: () => !!G.tried && !G.held, showMe: async () => { G.free = false; nextMark.remove(); const drag = (n) => tw(0.9 * SPEED, (k) => { const v = Math.round(n * k), p = G.floors[TRY]; if (v !== p) setFloors(TRY, v); }); G.floors[TRY] = 0; Y.show(G.floors); Y.rings((k, i) => k === 'top' && i === TRY); await ghost([{ at: pt(), press: true, hold: 200, then: () => { drag(2); } }, { at: pt(0), ms: 900 }, { at: pt(0), press: true, hold: 200, ms: 200, then: () => { const a = 2; tw(0.9 * SPEED, (k) => { const v = Math.round(a * (1 - k)); if (v !== G.floors[TRY]) setFloors(TRY, v); }); } }, { at: pt(0), ms: 900 }]); setFloors(TRY, 0); G.tried = true; G.free = true; tabs(); } } },
     { say: [W.W49], show() { setStep('told-3'); G.notice = true; pin(); point([document.getElementById('notice'), slip]); }, hide() { point(null); } },
-  ], { say: says, tray: setTray, button: btn, seen: 'planners.poles.told' }); }
+  ], { say: says, tray: setTray, button: calm, seen: 'planners.poles.told' }); }
 
 function begin() { G.free = true; G.price0 = priceOfHome(look(G.floors).homes); setStep(G.again ? 'again' : 'free'); if (!G.again) says([G.asks ? W.W48 : W.W49]); refresh(); }
 // a point of the film is kept by the clock, so that a slow machine shows fewer pictures and not a longer film

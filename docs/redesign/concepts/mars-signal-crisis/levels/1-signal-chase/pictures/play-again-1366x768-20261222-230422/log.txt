@@ -1,0 +1,2 @@
+picture 01-show-me.jpg | try | next: last | Click a place to pull out its tape.
+picture 02-show-me-done.jpg | try | next: last | Click a place to pull out its tape.

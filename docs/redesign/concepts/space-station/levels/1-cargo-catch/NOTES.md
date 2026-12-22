@@ -14,7 +14,7 @@
 6. The two ways of catching never have the turning outline. The one in use looks pressed in and has a round mark (`nine`).
 7. The mouse script reads the crate's place and the right moment from the level, so it shows that a catch by the mouse is possible and not how hard it is for a child. `mouse.mjs` catches the three crates with the real mouse, one try for each, in the careful run and in the careless one.
 8. `station/model-check.mjs` prints "42 passed, 0 failed".
-9. The three measures can be read at both sizes, though the arm passes behind them as it carries a crate to the rack. The two rows at the rack match the record, and a crate behind the solar wing shows its marks on the wing (`again-hidden`).
+9. The three measures can be read at both sizes, though the arm passes behind them as it carries a crate to the rack. Since 22 December 2026 every word in the figures and in the look panel is 17 pixels or more, and the marks in the two rows are larger, by a wider panel and not by shorter words. The two rows at the rack match the record, and a crate behind the solar wing shows its marks on the wing (`again-hidden`).
 
 ## The proud test, one round, as a child of 10 or 11 would see the contact sheets
 
@@ -23,7 +23,7 @@
 - **Am I proud of it?** Yes for the pictures, after these repairs in the round: every one of the twelve tags can now be seen, the band keeps one height, the claw rests clear of the figures while everything waits, nothing is drawn over Tomas, the claw no longer lies over the crate on the told pages, and a missed crate in the harder row waits in front of the wing's edge and not behind it.
 - **Am I impressed by the experience a child will have?** Yes for what pictures can show: the claw closing on the upright handle above the turning Earth, and the pale copy of the same miss. The feel of the catch, the movement and the sounds have not been judged, because this machine draws about one picture a second.
 
-A design agent who did not build the level has still to judge it.
+A design agent who did not build the level has still to judge it. The length (about four minutes against the brief's seven) is left as it is on the coordinator's word, and that design agent judges it with the rest of the game.
 
 ## The pictures and the runs
 
@@ -31,14 +31,15 @@ All are in `pictures/`, and each folder has its own `sheet.jpg` and `log.txt`. E
 
 | Run | 1280 by 720 | 1366 by 768 |
 |---|---|---|
-| Every `?at=` name | `ats-1280x720-20261222-204804` | `ats-1366x768-20261222-203905` |
-| The story, with one bump and a second try | `play-sample-1280x720-20261222-214142` | `play-sample-1366x768-20261222-214620` |
-| Careless | `play-careless-1280x720-20261222-212011` | `play-careless-1366x768-20261222-210102` |
-| Catch again, harder row | `play-again-1280x720-20261222-212456` | `play-again-1366x768-20261222-210710` |
-| The mouse alone | `mouse-careful-1280x720-20261222-215135` | `mouse-careful-1366x768-20261222-213255` |
-| The mouse alone, careless | `mouse-careless-1280x720-20261222-203441` | `mouse-careless-1366x768-20261222-213617` |
+| The steps whose panel was changed | `ats-1280x720-20261222-220636` | |
+| Every `?at=` name, before the panel was enlarged | `ats-1280x720-20261222-204804` | `ats-1366x768-20261222-203905` |
+| The story, with one bump and a second try | `play-sample-1280x720-20261222-220749` | `play-sample-1366x768-20261222-221239` |
+| Careless | `play-careless-1280x720-20261222-221800` | `play-careless-1366x768-20261222-222348` |
+| Catch again, harder row | `play-again-1280x720-20261222-222943` | `play-again-1366x768-20261222-223723` |
+| The mouse alone, before the panel was enlarged | `mouse-careful-1280x720-20261222-215135` | `mouse-careful-1366x768-20261222-213255` |
+| The mouse alone, careless, before the panel was enlarged | `mouse-careless-1280x720-20261222-203441` | `mouse-careless-1366x768-20261222-213617` |
 
-The place of the claw on the told pages was repaired last. Only the two sample runs and the careful mouse run at 1280 by 720 were made after it; the careless and harder-row pictures still show the claw low on the right on pages 2 and 3. The careless mouse run at 1280 by 720 was made before the practice crate was made to come back sooner. The other folders are earlier tests.
+The sample pictures at 1280 by 720 were taken just before the figures were given a thicker dark edge; every later run has it. The other folders are earlier tests.
 
 Counts in the sample runs: 5 presses that only move on, 5 decisions, 7 presses of "Next", and the longest time with nothing to do was under one second.
 

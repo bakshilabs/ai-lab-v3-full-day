@@ -79,3 +79,5 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
 /* the opening title stands beside the map button, because Noor's bubble is in the middle of the top edge from the first moment */
 .press-title { left: 84px !important; right: auto !important; top: 12px !important; text-align: left !important; }
 .press-title b { font-size: 34px !important; }
+/* on a later visit "Skip the instructions" stands in the band too, so the words wrap a little earlier */
+body:has([data-instruct="skip"]) .say { width: 540px; }
