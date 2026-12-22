@@ -33,7 +33,7 @@ export const VIEWS = {
   orders: { look: 'evening', eye: [0, 15, 0], fov: 40, horizon: 150, at: {} },
   rover: { look: 'low', eye: [0, 2.6, 0], fov: 40, horizon: 128, at: {} },
   yard: { look: 'day', eye: [0, 1.5, 0], fov: 38, horizon: 230, at: {} },
-  dawn: { look: 'dawn', eye: [0, 1.15, 0], fov: 46, horizon: 365, rings: { line: [1010, 150], kite: [700, 130], earth: [380, 250], first: [520, 330], empty: [1150, 320] }, at: {} },
+  dawn: { look: 'dawn', eye: [0, 1.15, 0], fov: 46, horizon: 365, rings: { line: [1010, 150], kite: [700, 130], earth: [380, 250], first: [520, 330], empty: [560, 160] }, at: {} },
   studio: { look: 'morning', eye: [0, 17, 0], fov: 38, horizon: 95, plot: { sq: 13, west: -95, north: -165, mid: [0, -85] },
     at: { green: [250, 290], well: [470, 205], base: [860, 330], field: [980, 185], cliff: [1130, 235], garage: [560, 360] } },
   proof: { look: 'night', eye: [0, 2, 0], fov: 40, horizon: 380, at: {} },

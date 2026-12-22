@@ -42,3 +42,5 @@
 .say p { margin: 0; } .say p + p { margin-top: 3px; }
 .layer .tt-card canvas.pic { position: static; height: auto; } .layer .tt-card canvas.back { inset: 0; } .layer .tt-row canvas { position: static; } .layer .tt-side { height: 0; }
 .tt-card[data-mode="tray"] .tt-read img { width: 15px; height: 15px; } .tt-card[data-mode="tray"] .tt-read { gap: 1px; letter-spacing: -.3px; }
+/* the kit moves a button by its transform when it is pressed; Beady's plate is held in its place by the same property, so it keeps it */
+.layer .btn.b-plate, .layer .btn.b-plate:hover, .layer .btn.b-plate:active { transform: translate(-50%, -50%); }

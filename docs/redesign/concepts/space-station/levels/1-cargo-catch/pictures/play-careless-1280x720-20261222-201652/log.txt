@@ -1,0 +1,24 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-3.jpg step told-3
+picture 04-told-3-show-me.jpg step told-3
+picture 05-told-4.jpg step told-4
+first crate, tries: 2
+picture 06-one-on-the-rack.jpg step hand
+picture 07-slip-look.jpg step hand
+picture 08-looked.jpg step hand
+second crate, tries: 1
+third crate, tries: 1
+picture 09-asked.jpg step asked
+picture 10-asked-the-choice.jpg step asked
+picture 11-nine.jpg step nine
+picture 12-slip-modes.jpg step nine
+picture 13-strap.jpg step strap
+picture 14-missed.jpg step missed
+missed again, 3
+missed again, 4
+picture 15-missed-looked.jpg step missed
+picture 16-strap-by-hand.jpg step strap
+strap crate by hand, tries: 1
+picture 17-rest.jpg step rest
+by hand, tries: 1

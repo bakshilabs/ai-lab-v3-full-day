@@ -4,17 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mars Signal Crisis: the shared place</title>
-<!-- The demonstration page of the shared place: one of the thirteen sample pictures of BUILDER-RULES.md, section 10, without any words of a level.
+<!-- The demonstration page of the shared place: one of the fifteen sample pictures of BUILDER-RULES.md, section 10, without any words of a level.
      demo.html?n=2 chooses the picture. Florence's band keeps its 190 pixels and has no sentence, because the sentences belong to the levels. -->
 <link rel="stylesheet" href="../../../ui/tokens.css">
 <link rel="stylesheet" href="../../level-kit/kit.css">
 <link rel="stylesheet" href="../../pressable/pressable.css">
+<link rel="stylesheet" href="../../discovery/discovery.css">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; }
   .top, .first, .over, .fps, #label, .trial { display: none !important; }
   .app { position: fixed !important; inset: 0 !important; }
   #view { position: absolute !important; left: 0; right: 0; top: 0; bottom: 190px; height: auto !important; }
   .flo { width: 100px !important; height: 131px !important; }
+  /* sample 14: the clear 44 pixels for a speaker button stand between Florence and her words, which are three lines */
+  .w14 { position: absolute; left: 212px; top: 50%; transform: translateY(-50%); width: 660px; margin: 0; font: 600 21px/1.35 Inter, system-ui, sans-serif; color: #1f2a44; }
+  .n14 { position: absolute; right: 40px; top: 50%; margin-top: -30px; min-width: 128px; height: 60px; border: 3px solid #1f2a44; border-radius: 16px; background: #ffd257; color: #1f2a44; font: 800 22px/1 Bricolage, Inter, sans-serif; box-shadow: 0 5px 0 #1f2a44; cursor: pointer; }
   .told { position: absolute; color: #fff; font: 700 16px/1.15 Inter, system-ui, sans-serif; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none; z-index: 3; }
   .pressme { position: absolute; transform: translate(-50%, -50%); z-index: 5; min-height: 56px; padding: 0 18px; border: 3px solid #1f2a44; border-radius: 16px; background: #ffd257; color: #1f2a44; font: 800 20px/1.05 Bricolage, Inter, sans-serif; box-shadow: 0 5px 0 #1f2a44; cursor: pointer; }
   .band { position: absolute !important; left: 0; right: 0; bottom: 0; height: 190px !important; min-height: 0 !important; max-height: none !important; box-sizing: border-box; }

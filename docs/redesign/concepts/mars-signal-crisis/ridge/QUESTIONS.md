@@ -1,6 +1,6 @@
 # Questions and small decisions of the builder of the shared place
 
-Each point says what was done, so that no level waits for an answer.
+Each point says what was done, so that no level waits for an answer. The design agent has answered all sixteen in `ANSWERS.md`; points 3, 7, 9, 10 and 12 describe the first set of pictures and were changed as it says.
 
 ## The models
 
@@ -23,3 +23,9 @@ Each point says what was done, so that no level waits for an answer.
 14. **The ridge map.** The Big Dish stands at half its size there, so that it does not hide the fork of the road. The sign for Rover Rescue stands beside the ridge road where it can be seen, and not at the fork itself, which lies behind Crater Mast from this corner. Only the five names of N4 are shown; the signs for the opening, the final challenge, the creative activity and the closing are for the map's builder.
 15. **The levels' cameras are in this folder.** Direction section 14 says that the shared place makes no camera. The briefs give their places in pixels, and a pixel means nothing without its camera, so `VIEWS` holds one still view for each level. A level may move its own camera from there.
 16. **Files beyond the list of section 10:** `mats.js`, `sky.js`, `pics.js`, `machines.js`, `things.js` and `sets.js`. They keep each file short enough to read.
+
+## After the repairs of ANSWERS.md
+
+17. **The Big Dish at dawn.** The steps of 5 per cent ended at a rim about 417 pixels wide. The next step brought the dish within 12 pixels of a ring, a mark or a time. A wider dish passes only if its mount goes below the horizon, or if it is turned so far that its bowl is hidden behind the hut.
+18. **The clock on the map table's shelf** also moved 86 pixels to the left, because the wire that carries Kite crossed its figures.
+19. **The control lever.** At the middle notch the clip on the handle covers the left edge of the notch's picture.

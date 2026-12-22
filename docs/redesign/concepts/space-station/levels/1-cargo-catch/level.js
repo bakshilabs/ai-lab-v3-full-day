@@ -41,7 +41,7 @@ let T = 0, last = performance.now(), paused = false, held = false, frozen = null
 const at = (ts) => (stopped() ? T : T + (ts - last) / 1000 * SPEED), clocks = [];
 function advance(now = performance.now()) { const t = at(now), dt = Math.max(0, t - T); last = now; if (dt > 0) T = t; return dt; }
 const after = (sec, f) => { clocks.push({ t: T + sec, f }); }, sleep = (sec) => new Promise((r) => after(sec, r)), real = (ms) => new Promise((r) => setTimeout(r, ms / SPEED));
-const setHeld = (v) => { advance(); held = v; };
+const setHeld = (v) => { advance(); held = v; if (!v) aim = { ...clawNow() }; };
 
 // ---- the state ----
 const Q = { mode: 'hand', steady: false, saidSteady: false, i: 0, rows: [], measures: M.measures(), looked: false, strap: { misses: 0, bumps: 0, by: null }, strapsDone: [], first: null, hard: false, run: 1, practice: false, tags: [], modesOpen: false, wasBump: 0 };
@@ -58,7 +58,7 @@ function target(t) { if (Q.steady && K && K.state === 'free' && Q.mode === 'hand
 function runClaw(to) { let c = clawNow(); while (c.t < to - 1e-6) { const dt = Math.min(0.02, to - c.t), t = c.t + dt; const goal = target(t), beside = Q.steady && goal !== aim; const p = beside && Math.hypot(goal.x - c.x, goal.y - c.y) < 0.25 ? goal : M.follow(c, goal, dt); c = { t, x: p.x, y: p.y }; trail.push(c); } while (trail.length > 400) trail.shift(); }
 function clawAt(t) { let b = trail[0]; for (const p of trail) { if (p.t > t) break; b = p; } return b; }
 function rewind(t) { while (trail.length > 1 && clawNow().t > t) trail.pop(); }
-const inZone = (p) => ({ x: Math.max(-4.2, Math.min(4.7, p.x)), y: Math.max(-2.7, Math.min(2.1, p.y)) });   // the claw never leaves the catch zone, so it never lies over the evidence
+const inZone = (p) => ({ x: Math.max(-3.7, Math.min(4.7, p.x)), y: Math.max(-2.7, Math.min(2.1, p.y)) });   // the claw never leaves the catch zone, so it never lies over the evidence
 const setAim = (p, t) => { runClaw(t); rewind(t); aim = inZone(p); }; const putClaw = (x, y) => { trail = [{ t: T, x, y }]; };
 
 // ---- a crate's place at any moment ----
@@ -118,7 +118,9 @@ const over = document.createElement('canvas'); over.className = 'cc-over'; over.
 const line = (pts, w, col, dash = []) => { g.setLineDash(dash); g.lineWidth = w; g.strokeStyle = col; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.stroke(); };
 const TEAL = '#0a8f87', PAPER = '#ffffff';
 function drawOver() { const r = Math.min(2, devicePixelRatio || 1); if (ovW !== view.clientWidth * r || ovH !== view.clientHeight * r) { ovW = over.width = view.clientWidth * r; ovH = over.height = view.clientHeight * r; } g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, ovW, ovH); g.lineCap = 'round'; unit = Z.unitPx(); if (!K || !K.view.root.visible) return;
-  const pl = place(K, T), c = Z.viewPoint(pl.p), q = kt(), S = M.SIZES[K.c.size] * unit;
+  g.save(); g.beginPath(); g.rect(Z.viewPoint(Z.world(4.7, 0))[0], 0, view.clientWidth, view.clientHeight); g.clip();   // nothing is drawn over Tomas
+  overCrate(); g.restore(); }
+function overCrate() { const pl = place(K, T), c = Z.viewPoint(pl.p), q = kt(), S = M.SIZES[K.c.size] * unit;
   if (K.look && K.state === 'free' && q >= -0.2) { const pts = []; for (let t = Math.max(q, 0); t <= K.c.cross + 0.6; t += 0.2) pts.push(Z.viewPoint(Z.world(M.crateX(K.c, t), M.crateY(K.c, t)))); if (pts.length > 1) { line(pts, 7, 'rgba(20,28,48,.55)', [2, 15]); line(pts, 4, PAPER, [2, 15]); } }
   if (K.look) turnMarks(c, S * 0.86, pl.deg, K.c.strap);
   if (K.ring && (K.state === 'float')) { g.setLineDash([]); g.lineWidth = 11; g.strokeStyle = '#1f2a44'; g.beginPath(); g.arc(...c, S * 0.78 + Math.sin(performance.now() / 320) * 3, 0, 7); g.stroke(); g.lineWidth = 6; g.strokeStyle = '#ffd257'; g.stroke(); }
@@ -156,7 +158,7 @@ let tray = '';
 function live() { const s = K && K.c.strap; const want = Q.mode === 'hand' ? (s ? 'c10' : 'c6') : s && K.c.strap && Q.strap.misses >= 2 ? 'c11' : Q.hard || Q.run > 1 ? (s ? 'c10' : 'c9') : 'c9'; if (want !== saidNow && !(saidNow === 'c21' && Q.mode === 'hand' && Q.steady && !s)) { saidNow = want; says(W[want]); } }
 function setMode(k) { const was = Q.mode; Q.mode = k; if (choosing) { CN.decisions++; const f = choosing; choosing = null; drawTray(); drawMeasures(); live(); f(k); return; } if (was === k) return; CN.decisions++; runClaw(T); aim = { ...clawNow() }; if (K) K.plan = null; drawTray(); drawMeasures(); live(); }
 const choose = () => new Promise((r) => { choosing = r; drawTray('live'); });
-const H = async (words) => { setHeld(true); await hold([].concat(words), { say: says, tray: setTray, button: btn, next: 'Next' }); saidNow = ''; };
+const H = async (words, rest = HOME) => { setHeld(true); Q.restAt = rest; await hold([].concat(words), { say: says, tray: setTray, button: btn, next: 'Next' }); saidNow = ''; };
 
 // ---- the pointer ----
 canvas.addEventListener('pointermove', (e) => { if (stopped() || Q.mode !== 'hand') return; const t = Math.min(at(performance.now()), at(e.timeStamp)); setAim(Z.toModel(e.clientX, e.clientY), Math.max(trail[0].t, t)); });
@@ -172,7 +174,8 @@ function tick(t0, real) { const now = performance.now(), dt = advance(now); if (
     if (K.state === 'bumped' && T - K.hitAt > 2.6 && kt() > -K.arrive) { K.state = 'free'; K.plan = null; } if (K.state === 'stuck' && T >= K.hitAt) { K.state = 'bumped'; Z.dropPale(); } if (K.state === 'float') K.ft += Math.min(0.1, real) * SPEED; }
   if (station.holdMiss && act && act.pale && frozen === null && T - act.t0 > 0.3) frozen = 0;   // for the pictures only: the second miss, held still
   // where the claw is, and the crate it carries
-  let q = 0.12, claw = null, d = Z.CLAW_D(); if (Q.mode === 'repeat' && !held) runRepeat(); else if (!act && !held && Q.mode === 'hand') runClaw(T);
+  let q = 0.12, claw = null, d = Z.CLAW_D(); if (Q.mode === 'repeat' && !held) runRepeat(); else if (!act && !held && Q.mode === 'hand') runClaw(T); if (held && !act && Q.restAt) { const c = clawNow(), k = Math.min(1, real * 4); putClaw(c.x + (Q.restAt.x - c.x) * k, c.y + (Q.restAt.y - c.y) * k); }   // while everything waits, the claw waits too, clear of the figures
+ 
   if (act && act.kind === 'catch') { const k = act.k, u = T - act.t0, home = !Q.practice; q = 0.84;
     if (u < 0.3 || !home) { const p = u > 0.3 ? 0 : 0; void p; claw = [...Z.px(M.crateX(k.c, k.at) + (home ? 0 : 0), M.crateY(k.c, k.at))]; k.view.pose(act.p, act.deg); if (!home && u > 1.3) { act = null; k.start = T + 3.4; Object.assign(k, { state: 'bumped', hitAt: T, hx: M.crateX(k.c, k.at), hy: M.crateY(k.c, k.at), hdeg: k.view.deg || 0 }); putClaw(M.crateX(k.c, k.at) , M.crateY(k.c, k.at)); } }
     else { const e = smooth((u - 0.3) / 0.8), A = act.p, B = Z.rackPlace(k.i), D0 = 4 - A[2], mid = Math.sin(e * Math.PI) * 0.7, p = [A[0] + (B[0] - A[0]) * e, A[1] + (B[1] - A[1]) * e + mid, A[2] + (B[2] - A[2]) * e + mid]; void D0; const near = Math.round((act.deg + 90) / 180) * 180 - 90, deg = act.deg + (near - act.deg) * e; k.view.pose(p, deg, 1 + (Z.RACK_SIZE / k.view.size - 1) * e); claw = p;
@@ -207,7 +210,7 @@ async function knot(i) { Q.knotting = true; await real(1100); Z.knotOn(i); sfx('
 async function asked() { setStep('asked'); bubble(W.c8); await H(W.c9); bubble(null); Q.modesOpen = true; says(W.c9); saidNow = 'c9'; await choose(); setHeld(false); }
 async function rest() { setStep('rest'); await knot(7); Z.tomas.thumb(); await H(W.c12); says(W.c12); saidNow = 'c12'; await choose(); setHeld(false); lastStart = 0; }
 // held after Reach's second miss: the stop sign, the crate still turning in the picture with a yellow ring, and the choice
-missedNow = async () => { const k = K; if (!k || !k.c.strap) return; setStep('missed'); act = null; Z.dropPale(); Object.assign(k, { state: 'float', fx: 0.9, fy: -0.25, ft: 0, fdeg: 40, ring: true, look: false }); putClaw(-1.6, 1.35); aim = { x: -1.6, y: 1.35 }; Z.showStop(true); sfx('stop'); await H(W.c11); says(W.c11); saidNow = 'c11'; const m = await choose(); k.ring = false; k.look = false; closeCard(); Z.showStop(false);
+missedNow = async () => { const k = K; if (!k || !k.c.strap) return; setStep('missed'); act = null; Z.dropPale(); Object.assign(k, { state: 'float', fx: 0.9, fy: -0.25, ft: 0, fdeg: 40, ring: true, look: false }); putClaw(-1.6, 1.35); aim = { x: -1.6, y: 1.35 }; Z.showStop(true); sfx('stop'); await H(W.c11, { x: -1.6, y: 1.35 }); says(W.c11); saidNow = 'c11'; const m = await choose(); k.ring = false; k.look = false; closeCard(); Z.showStop(false);
   Object.assign(k, { state: 'bumped', hitAt: T, hx: k.fx, hy: k.fy, hdeg: 0, start: T + 5, arrive: 2.2, plan: null }); setHeld(false); setStep('strap'); void m; };
 
 // ---- the rack: the claw folds away, the measures stand side by side, the result lines come and then their marks ----
@@ -222,12 +225,12 @@ async function rack(quick = false) { setStep('rack'); Q.modesOpen = false; Q.idl
   if (!Q.at) { if (QS.get('record') !== 'none') result('cargo', R, { tags: [...Q.tags], looked: Q.looked }); if (R.strap.repeatMisses >= 1 && R.strap.caughtBy === 'hand' && R.repeat.caught >= 3) found(DISCOVERIES, 'cargo.choose', { at: Z.pagePoint(Z.rackPoint()) }); }
   try { parent.postMessage({ spaceStation: 'end', part: 'cargo' }, '*'); } catch (e) { /* played alone */ }
   if (!quick) await real(1100); sheet.classList.add('marked'); soundWon();
-  return new Promise((res) => { const again = btn(W.c17, 'cc-again', () => { CN.decisions++; res('again'); }); again.type = 'button'; again.dataset.cc = 'again'; again.dataset.pressOwn = ''; again.dataset.press = 'quiet'; again.dataset.pressShine = 'no'; const go = btn(W.goOn, 'sun next', () => { setStep('end'); try { parent.postMessage({ spaceStation: 'next', part: 'cargo' }, '*'); } catch (e) { /* played alone */ } if (parent === window) res('stay'); }); go.type = 'button'; go.dataset.cc = 'go'; PB.el.remove(); setTray([again, go]); if (!Q.first) Q.first = R; Q.lastR = R; }); }
+  return new Promise((res) => { const again = btn(W.c17, 'cc-again', () => { CN.decisions++; res('again'); }); again.type = 'button'; again.dataset.cc = 'again'; again.dataset.pressOwn = ''; again.dataset.press = 'quiet'; again.dataset.pressShine = 'no'; const go = btn(W.goOn, 'sun next', () => { setStep('end'); try { parent.postMessage({ spaceStation: 'next', part: 'cargo' }, '*'); } catch (e) { /* played alone */ } sfx('tick'); void res; }); go.type = 'button'; go.dataset.cc = 'go'; PB.el.remove(); setTray([again, go]); if (!Q.first) Q.first = R; Q.lastR = R; }); }
 async function again() { setStep('again'); const pick = await new Promise((res) => { const one = (t, k) => { const b = btn(t, 'cc-mode', () => res(k)); b.type = 'button'; b.dataset.cc = k; b.dataset.press = 'wait'; b.dataset.pressRing = 'no'; b.dataset.pressOwn = ''; return b; }; setTray([one(W.same, 'same'), one(W.harder, 'harder')]); }); CN.decisions++; startAgain(pick === 'harder'); return row2(pick === 'harder'); }
 function startAgain(hard) { if (sheet) sheet.remove(); sheet = null; col.classList.remove('done'); Q.first = Q.lastR || Q.first; Q.shownR = null; Q.run++; Q.hard = hard; blank(); Z.clearRack(); Z.showWing(hard); Q.folded = 0; Q.idle = false; Q.steady = false; Q.mode = 'hand'; Q.modesOpen = false; act = null; putClaw(HOME.x, HOME.y); pinFirst(); drawMeasures(); drawStrip(); drawTray('live'); saidNow = ''; }
 let pinned = null; function pinFirst() { if (pinned) pinned.remove(); if (!Q.first) return; const m = Q.first.measures; pinned = el('div', 'cc-pin', ['hand', 'repeat'].map((w) => `<div>${w === 'hand' ? HAND : CLAW}<span>${m[w].cm === null ? '–' : `${m[w].cm} ${W.cm(m[w].cm)}`}</span><span>${m[w].seconds === null ? '–' : `${m[w].seconds} ${W.sec}`}</span><span>${W.bumps} ${m[w].collisions}</span></div>`).join('')); layer.append(pinned); }
 async function row2(hard) { const open = () => { Q.modesOpen = true; drawTray('live'); }; if (hard) { await crates(HARD_ONE, 0); open(); await crates(HARD_TWO, 2); } else { await crates(M.PART_ONE, 0); open(); await crates(M.PART_TWO, 3); } if (pinned) { pinned.remove(); pinned = null; } return rackLoop(); }
-async function rackLoop(quick) { for (;;) { const r = await rack(quick); if (r === 'again') { await again(); return; } quick = true; if (sheet) sheet.remove(); await new Promise((r2) => setTimeout(r2, 300)); } }
+async function rackLoop(quick) { for (;;) { const r = await rack(quick); if (r === 'again') { await again(); return; } } }
 
 // ---- where a press goes, for the scripts only: the places of the buttons and of the crate, now and at the next moment its handle is upright ----
 function targets(lead = 1.5) { const out = { buttons: {}, crate: null, meet: null, now: Date.now() }; for (const b of document.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (r.width && !b.disabled && getComputedStyle(b).visibility !== 'hidden') out.buttons[b.dataset.cc || b.dataset.instruct || b.className] = [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }

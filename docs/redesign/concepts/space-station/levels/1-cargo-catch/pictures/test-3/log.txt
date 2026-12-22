@@ -4,3 +4,8 @@ picture 03-looked.jpg step hand
 picture 04-pale.jpg step strap
 picture 05-rack.jpg step rack
 picture 06-rack-figures.jpg step rack
+picture 07-again-hidden-3.5.jpg step hand
+picture 08-again-hidden-2.4.jpg step hand
+picture 09-steady.jpg step hand
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/1-cargo-catch/pictures/test-3/sheet.jpg
+no page errors

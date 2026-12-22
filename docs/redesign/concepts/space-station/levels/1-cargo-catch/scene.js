@@ -50,7 +50,7 @@ export function pic(x, kind, cx, cy, r, ink = '#1f2a44') { x.save(); x.translate
   else { x.lineWidth = 12; x.beginPath(); x.moveTo(0, -42); x.lineTo(0, -20); x.stroke(); x.beginPath(); x.roundRect(-25, -26, 50, 18, 6); x.fill(); for (const q of [-1, 1]) { x.beginPath(); x.moveTo(q * 19, -12); x.lineTo(q * 34, 10); x.lineTo(q * 13, 36); x.stroke(); } }
   x.restore(); }
 const TAGS = {}, tag = (by) => (TAGS[by] = TAGS[by] || canvasTex(128, 128, (x) => { x.fillStyle = '#fffaf0'; x.beginPath(); x.roundRect(4, 4, 120, 120, 18); x.fill(); x.strokeStyle = '#1f2a44'; x.lineWidth = 7; x.stroke(); pic(x, by === 'hand' ? 'hand' : 'claw', 64, 66, 46, by === 'hand' ? '#a4511f' : '#0c6f6b'); }));
-const rackG = new THREE.Group(); s.scene.add(rackG); rackG.position.set(...spot(C, 1078, 402, 13)); rackG.rotation.set(0.05, -0.1, 0); const RS = sizeAt(C, 256, 13) / 5.5; rackG.scale.setScalar(RS); const rackR = S.rack(rackG, { crates: 0 }), on = [];
+const rackG = new THREE.Group(); s.scene.add(rackG); rackG.position.set(...spot(C, 1114, 392, 13)); rackG.rotation.set(0.05, -0.06, 0); const RS = sizeAt(C, 218, 13) / 5.5; rackG.scale.setScalar(RS); const rackR = S.rack(rackG, { crates: 0 }), on = [];
 export const rackPlace = (i) => { rackG.updateMatrixWorld(true); return new THREE.Vector3(...rackR.place(i)).applyMatrix4(rackG.matrixWorld).toArray(); };
 export const RACK_SIZE = 1.08 * RS;
 export function putOnRack(i, by, strap = false, knot = false) { const A = crate(rackG, 1.08, { colour: COLOURS[i % 4], band: BANDS[i % 3], strap: strap && !knot }); A.root.position.set(...rackR.place(i)); A.handle.visible = false; plane(A.root, 0, -0.02, 0.5, 0.84, 0.84, picMat(tag(by), true)); on[i] = { A, by, strap, pop: 1 }; if (knot) knotOn(i); }
