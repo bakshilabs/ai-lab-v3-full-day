@@ -17,7 +17,7 @@ export const RAIL = [[-128, 6.6, 80], [-112, 6.4, 79], [-88, 3.4, 78], [-58, 2.4
 export const STOPS = { signal: [-124, 80], night: [-34, 74], square: [18.2, 1], green: [54, 4.6], far: [89.6, -37] };
 // the twelve places of City Crisis: where each plate's stalk stands (x, y, z). Places 11 and 12 are the two turn posts. The shortage's own places are in WATER
 export const PLACES = [null, [32.46, 8.17, -5.33], [-40.07, 12.39, 46.37], [79.4, 11.9, -42.72], [-28.2, 12.2, 84.96], [-41.97, 1.64, -17.7], [60.33, 8, -6.67], [-37.66, 12.33, 67.89], [71.97, 12.98, -50.09], [52.94, 11.03, 15.39], [6.33, 5.72, -4.54], [-45.69, -0.54, 3.46], [63.77, 0.8, -0.29]];
-export const WATER = [null, PLACES[1], [36, 8, -1], PLACES[5], PLACES[6], PLACES[7], PLACES[8], PLACES[9], [-10, 8, 6], PLACES[10], [-56, 9, 60], PLACES[11], PLACES[12]];
+export const WATER = [null, PLACES[1], [37.75, 8.18, 1.31], PLACES[5], PLACES[6], PLACES[7], PLACES[8], PLACES[9], [-12.61, -5.45, -3.06], PLACES[10], [-56, 9, 60], PLACES[11], PLACES[12]];
 // the old water tower of level 5's fourth look ahead, in the south-west of the Great Dome: the tank stands on four legs `leg` from the middle
 export const TOWER = { x: -9, z: 15, h: 7, leg: 2.35 };
 // where the marks of the child's choices stand (DIRECTION.md, section 5) and where the signboards of the city map stand (section 7)
@@ -37,6 +37,7 @@ export const CAMERAS = {
   // My Mars City: the three steps of nearer and further. The level opens on the middle one
   plot: cam([-6.5, 16, 39], [-6.5, 3.4, 0], 40, 'noon', [0, 0], 44, { plot: true }), plotFar: cam([-7, 28, 56], [-7, 8.5, -4], 44, 'noon', [0, 0], 50, { plot: true }), plotNear: cam([-6.5, 9, 24], [-6.5, 2.5, -4], 40, 'noon', [0, 0], 34, { plot: true }),
   terrace: cam([2.6, 11.95, -16.2], [-4.6, 11.45, -7.4], 42, 'sunset', [-2, -10], 14, { y: 8, room: 'terrace' }),
+  tower: cam([0.5, 1.9, 19.5], [-9, 3.7, 14.4], 46, 'gold', [-7, 14], 16),   // only for the proof of the old water tower: level 5 sets its own
   map: cam([-92, 74, 142], [12, -6, -4], 36, 'map', [0, 10], 110),
   wide: cam([-40, 30, 90], [6, 2, 0], 40, 'noon', [0, 10], 90) };
 // ---- the geometry of a picture: shares of its width (u) and height (v), in the frame of a camera ----

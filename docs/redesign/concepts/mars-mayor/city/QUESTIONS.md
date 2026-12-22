@@ -1,5 +1,7 @@
 # Questions from the first builder of the city
 
+**Points 1 to 14 have been answered in `ANSWERS.md`, and the city follows the answers. Points 15 to 19 came up while the repairs were made and are open.**
+
 Each point says what the plan leaves open and what the city does until somebody decides.
 
 1. The brief of level 3 and W149 say that 40 of 58 wait for the first gap's second choice, and the model's table gives 44, 42 and 48. The city uses the model's figures, as the writer's notes and W214 ask.
@@ -16,3 +18,8 @@ Each point says what the plan leaves open and what the city does until somebody 
 12. On the city map seven signboards belong to the Great Dome. They stand round it, each on a line that leads to its place, so that no two touch.
 13. The plan lists the files of the city. These were added because the listed ones would have become too long: `mats.js`, `sky.js`, `emblems.js`, `rooms.js`, `plot.js`, `city-words.js` and `earned.js`.
 14. Far Ridge was brought lower and nearer to the lookout than the first drawing had it, because its homes hid the rest of the city.
+15. The old water tower stands where `ANSWERS.md` puts it, 9 metres west and 15 metres south. The third market stall is one metre from that point, so the tower stands over the stall on its four legs. The stall was not changed. The plant bed near it was made shorter, so that nothing that grows is within 3 metres.
+16. With the first centres for the signboards of the city map, eight pairs of lines cross, because the places on the Town Hall lie close together and in another order than the boards. The pairs are: opening with level 1, with level 6 and with the closing; level 1 with the closing; level 3 with level 4; level 4 with level 5 and with level 6; and level 5 with level 6. The centres were left as they were given, for the picture that is to be judged.
+17. From the roof terrace the lamps of the square and the near rail lie below the rail of the terrace, and the solar field lies far to the left, behind Noor. Only one tram, far away on Signal Ridge, and the great dish can be seen between Arlo and Abacus.
+18. In the water shortage two pairs of plates came too near after the fountain's plate moved. The school's plate and the wash-house's plate were moved in `WATER`, so that the nearest two are 77 pixels apart.
+19. At the lookout both people now stand 5.6 and 6.1 metres from the camera, which is past the end of the old deck. Two small side platforms, a step lower, were built for them. Two lamp posts of the square were moved 1.7 metres outwards, because one of them stood in front of the easel's words.
