@@ -26,7 +26,7 @@ export const same = (p, a, b) => (p[0] === a && p[1] === b) || (p[0] === b && p[
 export const VIEWS = {
   table: { look: 'afternoon', eye: [0, 2.1, 0], top: 0.9, fov: 38, horizon: 40,
     at: { green: [373, 270], north: [501, 307], well: [543, 197], far: [714, 197], field: [842, 160], cliff: [970, 233], canyon: [885, 307], crater: [714, 380], garage: [633, 410], base: [799, 453], house: [586, 480] } },
-  relay: { look: 'sunset', eye: [0, 13, 0], fov: 36, horizon: 92,
+  relay: { look: 'sunset', eye: [0, 13, 0], fov: 36, horizon: 92, sunAt: [168, 66],
     at: { green: [215, 315], north: [400, 300], well: [470, 200], far: [760, 190], field: [960, 175], cliff: [1200, 215], canyon: [1090, 270], crater: [860, 340], garage: [700, 410], base: [930, 440], house: [640, 490] } },
   night: { look: 'night', eye: [0, 8, 0], fov: 36, horizon: 150, columns: [250, 440, 630, 820, 1010], notches: [368, 432, 496],
     at: { green: [150, 268], well: [330, 205], north: [420, 250], garage: [610, 292], far: [560, 200], crater: [760, 268], base: [905, 300], canyon: [830, 208], field: [985, 200] } },

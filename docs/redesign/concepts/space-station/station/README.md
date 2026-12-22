@@ -24,7 +24,7 @@ Every thing that moves has `tick(t, dt)`; the level calls it from its scene's ti
 | `layout.js` | the sizes of the station, the cameras, the plates of the map, `spot()` and `sizeAt()` |
 | `earth.js` | the Earth, its air, the stars, the Sun and the red point; `under()`, `frame()`, `turn()`, `sun()`, `sunOn()`, `swirl()`, `twinkle()` |
 | `station.js` | the Hub, the Dome, the Lab, the truss, the outside, the wide view, the Garden, the Crew Board; `fromRecord()` gives the state of the station from the record |
-| `folk.js` | Zara, Tomas and Noor, in clothes or in a suit, and the knitted robin |
+| `folk.js` | Zara, Tomas and Noor, in clothes or in a suit, and the knitted kestrel |
 | `machines.js` | Reach, Bobbin, the Sorter, Swift, the crates, the docking screen, the porthole, and the small pictures of jobs, kinds and plates |
 | `cargo-model.js`, `walk-model.js`, `dock-model.js`, `sample-model.js`, `crew-model.js`, `day-model.js`, `float.js` | the numbers of each level, with no pictures |
 | `record.js` | the record on the device: `result()` for a level's result, `ready()` for what an earlier level left or its ready-made value |

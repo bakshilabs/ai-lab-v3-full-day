@@ -91,7 +91,7 @@ function trayNow() { const t = []; if (!G.free) return; const p = cur(), down = 
   if (G.round === 2 && anyDown) t.push(still(button(W.B.clear, 'small', 'clear', askClear)));
   if (G.round === 2 && down) { const last = G.walks[G.walks.length - 1], walked = last && same(last.plan, p), fine = walked && WHO.every((w) => last.moods[w] > 0); if (G.walks.length) t.push(button(W.B.ask, '', 'ask', askNow), button(W.B.keep, fine ? 'sun' : '', 'keep', keepPlan)); t.push(button(W.B.watch, walked ? '' : 'sun', 'watch', walkNow)); }
   setTray(t); }
-const held = async (words, who) => { if (who === 'greta') greta(words); const say = who === 'greta' ? () => {} : says; await hold([words], { say, tray: setTray, button: btn }); G.moveOn++; greta(null); };
+const held = async (words, who) => { setTray([]); await sleep(0.5); /* the second half of a double click must not press the next "Next" */ if (who === 'greta') greta(words); const say = who === 'greta' ? () => {} : says; await hold([words], { say, tray: setTray, button: btn }); G.moveOn++; greta(null); };
 
 // ---- dragging: a piece follows the pointer exactly; a drag and a click and then a click both work ------------------------------------------------------------------------
 function adopt() { if (!G.shown) return; if (G.shown.kind === 'hers') G.used = 'mixed'; G.plan = copy(G.shown.plan); G.shown = null; }
@@ -133,7 +133,7 @@ async function walked(slow) { const R = resultOf(G.plan), before = G.walks[G.wal
 // ---- "Keep this plan" and the hand-over ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 async function keepPlan() { act(); greta(null); G.free = false; tabs(); const m = moods(G.plan), sad = WHO.filter((w) => m[w] === 0); save('place', fieldNow(m)); keepTable(); if (sad.length) { setStep('keep-unhappy'); await held(W.W39(sad)); } await over(); }
 async function over(rec = null, from = 'painting') { const place = rec || fieldNow(moods(G.plan)); bedOn?.stop?.(); toys?.stop(); greta(null); paperEl?.remove(); photos.forEach((e) => e.remove()); svg.remove(); lab.remove(); for (const w of WHO) tabEl[w].remove(); G.film = true;
-  await handover({ rec: { place }, from, setStep, say: says, pauseTray, setTray, sleep, bubble: (t) => { gb?.remove(); gb = null; if (t) { gb = el('div', 'greta', 'out'); gb.textContent = t; lay.append(gb); } }, held: async () => { await hold([], { say: () => {}, tray: setTray, button: btn }); G.moveOn++; } });
+  await handover({ rec: { place }, from, setStep, say: says, pauseTray, setTray, sleep, bubble: (t) => { gb?.remove(); gb = null; if (t) { gb = el('div', 'greta', 'out'); gb.textContent = t; lay.append(gb); } }, held: async () => { setTray([]); await sleep(0.5); await hold([], { say: () => {}, tray: setTray, button: btn }); G.moveOn++; } });
   if (!AT) finish(1); setStep('end'); G.done = true; try { if (parent !== window) parent.postMessage({ planners: 'end', part: 'place' }, '*'); } catch (e) { /* played alone */ } }
 
 // ---- the three pages ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

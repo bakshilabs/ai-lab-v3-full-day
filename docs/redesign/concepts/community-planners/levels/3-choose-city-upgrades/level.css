@@ -1,0 +1,49 @@
+/* Level 3, Choose City Upgrades. The layer #lay is the picture of the brief, 1280 by 570, laid over the 3D picture and scaled with it, so every place below is a place of the brief. */
+#lay { position: absolute; left: 0; top: 0; width: 1280px; height: 570px; transform-origin: 0 0; pointer-events: none; font-family: var(--ui-body, Inter, system-ui, sans-serif); color: #2a2430; }
+#lay > * { position: absolute; }
+#lay [hidden] { display: none !important; }
+#lay .hot { pointer-events: auto; }
+#lay canvas { position: static !important; display: block; flex: none; }
+.band .say { padding-left: 34px; }
+.band .say p:last-child { margin-bottom: 0; }
+.band .tray { max-width: 560px; align-items: center; justify-content: flex-end; }
+.band .btn { white-space: nowrap; }
+.band .btn.small { min-height: 44px; padding: 0 16px; font-size: 16px; }
+.band .btn.pause { display: inline-flex; align-items: center; gap: 10px; }
+.paper { background: #fffaf0; box-shadow: 0 3px 8px rgba(40, 34, 12, .35); box-sizing: border-box; border-radius: 3px; }
+.hd { display: block; font: 800 18px/22px var(--ui-body, Inter, sans-serif); color: #13706d; }
+.cap { font: 700 14px/16px var(--ui-body, Inter, sans-serif); text-align: center; white-space: nowrap; }
+.mt { display: block; box-sizing: border-box; border: 2px dashed #b7aa92; border-radius: 3px; flex: none; }
+/* the rack of six cards on its trestle */
+#rack { left: 352px; top: 561px; width: 656px; height: 9px; background: #7a5638; }
+#lay .card3 { width: 100px; height: 80px; padding: 3px 2px 2px; border: 4px solid var(--ui-sun, #ffd43b); border-radius: 5px; background: #fffaf0; box-shadow: 0 2px 5px rgba(30, 28, 10, .45); cursor: pointer; text-align: center; font: 700 14px/14px var(--ui-body, Inter, sans-serif); letter-spacing: -.3px; color: #2a2430; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; transition: translate .2s; }
+#lay .card3 span { flex: 1; display: flex; align-items: center; }
+#lay .card3 .tag { position: absolute; right: -5px; top: -11px; padding: 2px 5px 2px 7px; background: #fffaf0; border-radius: 10px 3px 3px 10px; box-shadow: 0 1px 3px rgba(40, 24, 10, .5); }
+#lay .card3.up { translate: 0 -13px; } #lay .card3:hover { translate: 0 -4px; } #lay .card3.up:hover { translate: 0 -16px; }
+#lay .card3.on { opacity: .001; pointer-events: none; }
+/* the places in the street that can be pressed: the yellow ring under each is the yard's */
+.need { padding: 0; border: 0; background: none; cursor: pointer; }
+/* Florence's forecast, and the short strip of the season before */
+#sheet { left: 800px; top: 95px; width: 450px; height: 300px; padding: 9px 16px 8px; }
+#sheet .top { display: flex; align-items: center; gap: 14px; margin-top: 3px; height: 60px; } #sheet .nm { flex: 1; } #sheet .nm b { display: block; font: 800 18px/22px var(--ui-body, Inter, sans-serif); margin-bottom: 4px; }
+#sheet .grid { display: grid; grid-template-columns: 118px 1fr; gap: 5px 8px; align-items: center; margin-top: 5px; }
+.bx { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; justify-items: center; } #sheet .side { font: 800 16px/19px var(--ui-body, Inter, sans-serif); color: #13706d; }
+.did .box:not(.mt) { animation: filled .5s ease-out; } @keyframes filled { from { opacity: 0; scale: .6; } }
+#sheet .also { position: absolute; left: 16px; right: 16px; bottom: 12px; height: 48px; display: flex; align-items: center; gap: 14px; } #sheet .also b { width: 104px; font: 800 16px/19px var(--ui-body, Inter, sans-serif); color: #13706d; }
+#sheet:has(.did) { height: 262px; } 
+#strip { left: 800px; top: 366px; width: 450px; height: 82px; padding: 7px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; } #strip .half .cap { display: block; color: #13706d; margin-bottom: 5px; } #strip .bx { justify-content: center; grid-template-columns: 42px 42px; }
+/* the year sheet */
+#year { left: 786px; top: 14px; width: 478px; padding: 8px 14px 9px; }
+.yr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 6px; justify-items: center; } .yr.tins { margin-top: 5px; padding-top: 6px; border-top: 1.5px solid #ddceb0; min-height: 22px; }
+#year .row { display: grid; grid-template-columns: 38px 1fr; gap: 9px; align-items: center; margin-top: 5px; font: 500 15px/18px var(--ui-body, Inter, sans-serif); } #year .row svg { display: block; } #year .nb { white-space: nowrap; }
+.mk { display: inline-block; font: 900 18px/14px Inter, system-ui, sans-serif; margin-left: 6px; } .mk.g { color: #17703c; } .mk.f { color: #6b5a1e; } .mk.p { color: #a8322a; }
+.tinsay { margin: 5px 0 0; font: 500 15px/18px var(--ui-body, Inter, sans-serif); }
+#winter { left: 152px; top: 378px; }
+/* years that have been seen: the yellow edge says that they can be clicked */
+.past { width: 82px; height: 80px; padding: 0; top: 482px; background: #fffaf0; border: 3px solid var(--ui-sun, #ffd43b); border-radius: 4px; box-shadow: 0 2px 5px rgba(50, 28, 10, .5); cursor: pointer; box-sizing: border-box; overflow: hidden; }
+.past:hover { translate: 0 -3px; } .past.on { border-color: #1f9a96; box-shadow: none; }
+/* what a neighbour or Greta says: a paper bubble */
+.bub { padding: 11px 13px 12px; background: #fffaf0; border-radius: 14px; font: 600 17px/22px var(--ui-body, Inter, sans-serif); box-shadow: 0 3px 8px rgba(40, 24, 10, .3); box-sizing: border-box; width: 256px; translate: 0 -100%; }
+.bub::after { content: ''; position: absolute; border: 9px solid transparent; bottom: -15px; left: var(--tail, 100px); border-top: 15px solid #fffaf0; border-bottom: 0; }
+#greta.out { left: 236px; top: 10px; translate: none; width: 280px; } #greta.out::after { left: -13px; bottom: 14px; top: auto; border: 9px solid transparent; border-right: 15px solid #fffaf0; border-left: 0; }
+#fade { inset: 0; width: 100% !important; height: 100% !important; position: absolute !important; pointer-events: none; }

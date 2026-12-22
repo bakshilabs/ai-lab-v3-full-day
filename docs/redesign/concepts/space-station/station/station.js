@@ -91,6 +91,9 @@ export function loadFlorence(url) { return new Promise((res) => { FLO = new Imag
 export const whenFlorence = (f) => { floWait.push(f); f(); };
 export function crewBoard(g, x, y, z, w = 3, h = 2, cards = []) { const b = group(g, x, y, z); box(b, 0, 0, -0.04, w + 0.16, h + 0.16, 0.08, mat('#1c3768')); const t = canvasTex(1200, Math.round(1200 * h / w), (c, W, H) => { c.fillStyle = '#f2ead9'; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(90,80,60,0.3)'; c.lineWidth = 3; for (const i of [1, 2]) { c.beginPath(); c.moveTo(i * W / 3, 24); c.lineTo(i * W / 3, H - 24); c.stroke(); } const r = Math.min(W / 9, H * 0.15); for (let i = 0; i < 3; i++) headPicture(c, i, (i + 0.5) * W / 3, r * 1.2, r); const n = [0, 0, 0]; for (const [i, draw] of cards) { const cw = W / 3 - 60, most = Math.max(...[0, 1, 2].map((q) => cards.filter((k) => k[0] === q).length)), ch = Math.min(H * 0.24, (H - r * 2.6 - 24) / most - 16), X = i * W / 3 + 30, Y = r * 2.6 + n[i]++ * (ch + 16); c.fillStyle = '#fffdf8'; c.fillRect(X, Y, cw, ch); c.strokeStyle = '#d5cbb4'; c.strokeRect(X, Y, cw, ch); c.save(); c.translate(X, Y); if (draw) draw(c, cw, ch); c.restore(); } }); const m = plane(b, 0, 0, 0.005, w, h, picMat(t, true)); whenFlorence(() => t.redraw()); return { root: b, face: m, tex: t }; }
 
+// the light of the docking screen on the near cheek of whoever sits at it: at is a place just before the cheek. Give the person glow: 0.24 as well
+export function screenLight(s, at, k = 0.9) { const l = new THREE.PointLight('#cfe4ff', k, 2.2, 1.4); l.position.set(...at); s.scene.add(l); return l; }
+
 // ---- the Hub, for the opening, Docking Duel and Crew Combo ----
 // o.view 'opening' | 'dock' | 'crew'; o.warm: supper lamps
 export function hub(s, o = {}) { const g = group(s.scene), H = { root: g, things: [] }, warm = o.warm, night = o.night, F = -1.95, C = 2.5, zb = -4.2, X = o.view === 'opening' ? 3.1 : 6, wm = wallMat(warm ? '#fbefe0' : PALE);

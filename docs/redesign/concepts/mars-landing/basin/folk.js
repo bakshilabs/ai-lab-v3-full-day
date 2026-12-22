@@ -1,4 +1,4 @@
-// Mars Landing: Zara, Tomas and Noor (DIRECTION.md section 4, "The people"; the looks of Zara and Tomas are those of Rocket Base, now in white suits).
+// Mars Landing: Zara, Tomas and Noor (DIRECTION.md section 4, "The people"; the looks of Zara and Tomas are those of Rocket Base and Space Station, now in white suits).
 // Block people with faces, arms and legs who look at what is happening and react. A grown-up is about 2 units tall and faces +z.
 //   crew(parent, 'zara' | 'tomas' | 'noor', { colour, helmet })   colour is the child's mission colour, on the shoulder patches; helmet: a large clear visor
 //   It gives back { root, head, torso, LA, RA, L, R, holds, hit, tick(t, dt), at(x, y, z), face(angle), look([x, y, z] | null), pose(name), wave(s), cheer(s), salute(s), wince(s), nod(s), lean(k), poke() }
@@ -10,7 +10,7 @@ const INK = '#1d2233', VISOR = new THREE.MeshBasicMaterial({ color: '#e9f4fb', t
 export const SKINS = ['#f2cba4', '#d9a679', '#b07a52', '#7d5238', '#f6dcc0', '#c48a5c'], HAIRS = ['#2a1d14', '#5a3720', '#8a5a2e'];
 const box = (g, x, y, z, w, h, d, hex, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m || mat(hex)); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
 const SUIT = { suit: COL.suit, trim: COL.teal, shoes: '#dfe3e8', gloves: '#e4e7ec' };
-export const NAMED = { zara: { k: 0.98, skin: SKINS[1], hair: HAIRS[0], style: 'curly', ...SUIT }, tomas: { k: 1.02, skin: SKINS[5], hair: HAIRS[2], style: 'short', ...SUIT }, noor: { k: 1.08, skin: SKINS[2], hair: '#1f1a20', style: 'plaits', fill: 0.24, jumper: '#a94e34', cord: true, glass: true, ...SUIT } };
+export const NAMED = { zara: { k: 0.98, skin: SKINS[1], hair: HAIRS[0], style: 'tail', ...SUIT }, tomas: { k: 1.02, skin: SKINS[5], hair: HAIRS[2], style: 'short', ...SUIT }, noor: { k: 1.08, skin: SKINS[2], hair: '#1f1a20', style: 'plaits', fill: 0.24, jumper: '#a94e34', cord: true, glass: true, ...SUIT } };
 export function crew(parent, name, o = {}) { const P = person(parent, { ...NAMED[name], ...o, patch: o.colour || COL.teal }); P.name = name; return P; }
 export const settle = (P) => { P.tick(0.5, 1); return P; };
 
@@ -41,6 +41,8 @@ function person(parent, o = {}) {
     { box(head, 0, 0.48, -0.02, 0.54, 0.12, 0.52, hair); box(head, 0, 0.31, -0.22, 0.54, 0.36, 0.08, hair); for (const s of [-1, 1]) box(head, s * 0.26, 0.37, -0.03, 0.04, 0.2, 0.42, hair); }
     if (st === 'long') { box(head, 0, 0.08, -0.22, 0.54, 0.5, 0.1, hair); for (const s of [-1, 1]) box(head, s * 0.27, 0.12, -0.05, 0.06, 0.42, 0.34, hair); }
     if (st === 'plaits') for (const s of [-1, 1]) for (let i = 0; i < 5; i++) box(head, s * (0.3 + (i % 2) * 0.012), 0.2 - i * 0.115, 0.03 + i * 0.012, 0.13 - i * 0.008, 0.115, 0.14 - (i % 2) * 0.02, i === 4 ? o.bobble || COL.teal : hair);   // two plaits, which show under the helmet's collar only as far as the visor
+    if (st === 'tail') { box(head, 0, 0.455, 0.23, 0.5, 0.07, 0.05, hair); for (const [x, z] of [[-0.18, 0.1], [0.16, 0.12], [-0.16, -0.14], [0.17, -0.12]]) box(head, x, 0.555, z, 0.16, 0.07, 0.16, hair);   // Zara's hair as in Space Station. There the ponytail floats straight up; here it hangs down behind her head. Under a helmet it is tucked away, as there
+      if (!o.helmet) { box(head, 0, 0.59, -0.16, 0.15, 0.07, 0.15, '#e2572c'); let g = new THREE.Group(); g.position.set(0, 0.6, -0.2); g.rotation.x = -1.35; head.add(g); for (let i = 0; i < 5; i++) { const w = 0.15 * (1 - i * 0.07); box(g, 0, 0.07, 0, w, 0.15, w, hair); const q = new THREE.Group(); q.position.y = 0.13; q.rotation.x = [-0.75, -0.65, -0.35, 0, 0][i]; g.add(q); g = q; } } }
     if (st === 'curly') for (const [x, z] of [[-0.2, 0.1], [0.2, 0.1], [0, -0.1], [-0.22, -0.15], [0.22, -0.15], [0, 0.12]]) box(head, x, 0.53, z, 0.2, 0.15, 0.2, hair); }
   const hit = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.1, 0.7), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 1.05 * k; root.add(hit);
   const P = { root, body, head, torso, LA, RA, L, R, hit, k, look: null, poseName: 'stand', fx: {}, eyes, mouth: mouthO.m, holds: new THREE.Group() };
