@@ -639,14 +639,10 @@ For the owner: the record says "confidence". These plainer words are used on the
 - iron grit, several results: The jar now has an iron grit label. {n} test results have gone from the card, and half of the sample has been used.
 - iron grit, one result: The jar now has an iron grit label. 1 test result has gone from the card, and half of the sample has been used.
 - iron grit, no results: The jar now has an iron grit label. No test results were on the card yet, and half of the sample has been used.
-- second time, added after either: That was half of what was left, so a quarter of the sample remains.
+- crystal, second known drawer: The jar now has a crystal label. Test results gone from the card this time: {n}. Only a quarter of the sample is left.
+- iron grit, second known drawer: The jar now has an iron grit label. Test results gone from the card this time: {n}. Only a quarter of the sample is left.
 
-Assumed: the second known drawer takes half of what was left, so the builder shows the first sentence of the form, then "{n} test results have gone from the card" as written, and replaces "and half of the sample has been used" with nothing before adding the last line. The whole sentences for that case are these.
-
-- crystal, second time: The jar now has a crystal label. Test results gone from the card this time: {n}. Only a quarter of the sample is left.
-- iron grit, second time: The jar now has an iron grit label. Test results gone from the card this time: {n}. Only a quarter of the sample is left.
-
-Assumed: the builder uses these last two whole sentences and does not use the line "second time, added after either".
+Assumed: the first six forms are for the first known drawer, and the last two are whole sentences for the second.
 
 **W-L28.**
 - all: Test results lost: {n}. Sample left: all of it.

@@ -36,7 +36,7 @@ export function fly(set, path){
 export const GATES = [800, 400, 150], HEIGHTS = [1000, 800, 400, 150, 30];
 // Beady's reading of the three spots at each gate, by set: [safe, confidence]. Set 3 gives no figure for spot 3 (QUESTIONS.md, number 2)
 export const READINGS = { early: { 1: [true, 97], 2: [true, 82], 3: [false, 80] }, blow: [true, 78],   // at gate 2 spot 1 drops to 78 for three seconds
-  1: { 1: [false, 96], 2: [false, 79], 3: [true, 98] }, 2: { 1: [false, 0], 2: [true, 98], 3: [false, 0] }, 3: { 1: [false, 95], 2: [true, 84], 3: null } };
+  1: { 1: [false, 96], 2: [false, 79], 3: [true, 98] }, 2: { 1: [true, 98], 2: [true, 98], 3: [true, 98] }, 3: { 1: [false, 95], 2: [true, 84], 3: null } };
 // what Ping's side view shows under each spot: the slope in degrees, the tallest rock in centimetres
 export const PING = { 1: { slope: 2, rock: 10 }, 2: { slope: 2, rock: 70 }, 3: { slope: 14, rock: 10 } }, SLOPE_MARK = 10;
 // the height after so many seconds of a leg
