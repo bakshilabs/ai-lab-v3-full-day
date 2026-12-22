@@ -20,3 +20,10 @@ picture 19-lettuce-bolted.jpg, step read
 picture 20-lettuce-bolted-no-colour.jpg, step read
 picture 21-lettuce-light-low.jpg, step read
 picture 22-lettuce-light-low-no-colour.jpg, step read
+picture 23-lettuce-healthy.jpg, step read
+picture 24-lettuce-healthy-no-colour.jpg, step read
+counts {"moveOn":0,"decisions":2,"nexts":0,"longestWait":0,"firstAction":null}
+record {"tomato":{"tests":[{"W":2,"L":3,"H":3,"F":2,"health":8,"kg":12}],"kept":{"W":2,"L":3,"H":3,"F":2},"byKofi":false},"lettuce":{"tests":[{"W":2,"L":3,"H":3,"F":2,"health":0,"kg":4.8},{"W":3,"L":2,"H":1,"F":1,"health":8,"kg":10.4}],"kept":{"W":3,"L":2,"H":1,"F":1},"byKofi":false},"first":null,"last":null,"tries":1}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/1-greenhouse-tuner/pictures/play-signs-1280x720-20261222-215559/sheet.jpg

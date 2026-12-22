@@ -251,6 +251,22 @@ For the owner: the record's words "precision" and "collisions" are written as "D
 - button, on: Steady the claw: on
 - Florence the first time: I am holding the claw beside the crate and moving with it. You still choose when to grip.
 
+**L1-1.** Florence's band beside Tomas's first sentence.
+> You are in the Dome on Lantern Station, and you are going to work the robot arm with Tomas.
+
+**L1-2.** The harder row, one result line for both strap crates. {x} and {y} are “once” or “{m} times”.
+- Reach missed neither: Both strap crates were caught by hand.
+- Reach missed both: Both strap crates were caught by hand. Before that, Reach missed the first one {x} and the second one {y}.
+- Reach missed only the first: Both strap crates were caught by hand. Reach missed the first one {x}, and it did not miss the second one.
+- Reach missed only the second: Both strap crates were caught by hand. Reach did not miss the first one, and it missed the second one {y}.
+
+**L1-3.** The harder row, Florence at the rack.
+- Reach caught some crates: All twelve crates are on the rack. Reach repeated its catch for {r} of them, and you caught {h} by hand, including both crates with loose straps.
+- Reach caught none: All twelve crates are on the rack, and you caught every one of them by hand, including both crates with loose straps.
+
+**L1-4.** The step `missed`, after a third or later miss.
+> Reach has made exactly the same move {m} times. This crate’s loose strap changes its turn each time it flaps.
+
 ## Spacewalk Fix (`levels/2-spacewalk-fix`)
 
 **W-S1.**
