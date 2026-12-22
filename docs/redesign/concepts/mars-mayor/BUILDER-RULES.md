@@ -1,0 +1,86 @@
+# Rules for every builder of Mars Mayor
+
+Mars Mayor is game 18 of the AI Lab for children aged 8 to 12, designed mainly for children of 10 and 11. One director made every design decision: the story, the place, the look, the cameras, the rules and the numbers. Builders build exactly what is written and make no design decisions of their own. These rules began as the rule files of Rocket Base and the games before it, and take in `docs/redesign/GAMES-7-12-UPDATE.md` and the faults listed in `docs/redesign/FUTURE-UPDATES.md`.
+
+Nothing is built until the owner has seen the plan and the main session says so.
+
+## 1. Read first
+
+Read, in this order: `DIRECTION.md`; your own `levels/<your level>/BRIEF.md`; `city/README.md` once the city exists; `../level-kit/README.md`; and the README of each shared module your level uses: `../instruct/README.md` and `../discovery/README.md` for every level, `../world/README.md` for the opening, the closing and the joined game, and `../debrief/README.md` for the closing. Read the last section of `../../CLICKABLE-AND-CLUTTER.md`, `../../GAMES-7-12-UPDATE.md`, and section 6 of `../../BACKLOG-4-6-SHARED-PLAN.md`. For how a level with its own steps is put together, look at one Rocket Base level, for example `../rocket-base/levels/4-abort-drill/`. Read the Rocket Base and Smart Port sections of `../../FUTURE-UPDATES.md`, so that you know the faults those games ended with.
+
+## 2. What you may and may not decide
+
+1. Build your level in your own folder, exactly as your brief says.
+2. **You write no word that a child reads.** The plan gives working names in square brackets. They are not words for the screen. Every sentence, name, label and button comes from the writer's file, `WORDS-WRITTEN.md`, by its W number. If the writer's file has not arrived, or you need a sentence that it does not give, list it in `game/NEW-WORDS.md` with its place and what it must say, leave the place empty, and carry on. Words that already exist in the shared modules are used as they are.
+3. Where the brief is silent, or a number does not come out, choose the smallest thing that keeps you moving, write it in `QUESTIONS.md` in your folder with what you did, and carry on. If pride in the work would need a change to the story, the steps or the rules, write that in `QUESTIONS.md` and report it; do not do it.
+4. Do not edit `city/`, any shared folder, `DIRECTION.md`, any brief or any other level's folder. If the shared city has a fault that blocks you, work round it in your own folder, write it in `QUESTIONS.md` and report it.
+5. Build no dome, building, person, animal, machine, tram, board, bell, plate or sound of your own. They come from `city/`. Every outcome comes from the model files in `city/`. Every discovery is one of the fifteen in `city/discoveries.js` and is made with the shared module's `found()`.
+
+## 3. The owner's rules
+
+- **Florence is never wrong, never incomplete and never unsure.** A mistake, a narrow view or an absurd result belongs to [Tally]. Florence reports what happened, lays evidence side by side and passes on what residents say. She never recommends a tray, a plan, a rule, a limit or a setting, and nothing says how sure she is. No screen puts Florence's name on the machine that goes too far or that is rebuilt.
+- There is no budget, coin, star, score, mark out of ten, failable timer or way to lose. The child never sees "points" or a number, fraction or total for discoveries. No meter shows trust, approval or happiness.
+- **No clock can run out.** Whenever time moves by itself, "Pause" stands at the left of Florence's band.
+- Mouse only, on laptop and computer screens of 1280 by 720 and 1366 by 768. Nothing is built, tested or adjusted for phones or for touch. Nothing says "swipe" or "tap". Every clock shows the time in figures.
+- Plain British English in full sentences. Words are never cut, covered or shortened: make the sign, button, card or bubble larger, or let it wrap. The smallest text is 14 pixels.
+- The words are "check", "plan", "pollution" and "click", never "lens", "solution", "smoke" or "tap".
+- The child can look, change and test again without limit. Earlier tries stay on show. Repeats play at twice the speed.
+- **Yellow means clickable.** The button yellow is used for things the child can click and for nothing else. No lamp, flag, sign, suit, dust, sunrise, warning or bead is that yellow. A button that cannot be used yet is grey and flat.
+- **Only the most likely next press has the turning outline**, and your brief names it for each step. A real decision has no outline. No glow, halo or sparkles anywhere. A thing that only tells has no pill, box, outline or shadow, and words on the picture are white with a thin dark edge.
+- **No menu.** A level's corner holds the one round map button and nothing else stands at the top of the screen.
+- **Instructions are pages** turned with "Next" and "Back". A sentence that must be read is held until "Next".
+- **A notice never covers a pressable thing.** Take a picture of every slip, bubble, card and strip at the moment it appears.
+- **Everything responds**, through `city/alive.js`, and what is only alive never looks like a button.
+- Nothing on any screen says "trial" or "placeholder". Put no model names in any file. Call no outside service.
+
+## 4. The order of building
+
+1. **The shared pieces this game needs from others** are named in `DIRECTION.md`, sections 6, 7 and 9: the map of Mars in the world module, the rewards module, the creative shell and the read-aloud control. The main session says which exist. A builder never builds one of them inside this game.
+2. **The city**, by one builder, in `city/`, with `model-check.mjs` and `discoveries-check.mjs` passing under plain Node.
+3. **The city's ten sample pictures**, at 1280 by 720 and again at 1366 by 768: one from each level's camera at that level's time and light, with the people standing where the brief puts them and with plain grey boxes drawn where the brief's arrangement puts each pressable thing, each label and the discovery slip; and one of the city map. They are judged against the owner's standard by somebody other than the builder, and the city is reworked until each is a picture to be proud of and each arrangement holds at both sizes. Only then are the level builders started.
+4. **The nine levels**, each by its own builder, each proved by `play.mjs` and by `mouse.mjs`.
+5. **The joined game and the city map**, with `game/play.mjs`.
+6. **The proud test**, judged from contact sheets by a design agent who did not build the game, who writes `game/PROUD-PLAN.md`; then a reviewer who plays the whole game with the mouse; then repairs; then the release check of section 7 of `../../BACKLOG-4-6-SHARED-PLAN.md`.
+
+## 5. Rules that belong to this game
+
+1. **Nobody is hurt, cold, thirsty, frightened or in danger, and nobody is angry with the child.** A bad result is a queue, a trickle, a long warm walk, a pile of slips, a hall of dust. Residents are cross with the rule, and say so with painted signs and folded arms, never with shouting faces.
+2. **[Tally] is never wicked and never mocked.** It is proud of its count and puzzled by the fuss. It never disobeys a rule.
+3. **Feelings are shown by what people do**, never by a meter, a number, a bar or floating hearts.
+4. **A neighbourhood is told by its emblem as well as its colour**, on doors, sleeves, stop boards and every card.
+5. **Every count is of real things** and says what it counts and what it is out of.
+6. **The inside of a dome is always brighter and greener than the outside**, and the garden, the fountain, the tram and the greenhouses are the most attractive things in every picture.
+7. **Dust is pink-brown and readable.** Take a picture of the dimmest moment of your level and check that every label, every face and the ground can be made out.
+8. **Size is shown by people.** In every wide picture keep at least one person near the camera.
+9. **Machines move believably.** A tram stays on its rail, moves one way along it and stops at stops. A runner rolls on the ground and never through a person. A capsule stays inside its tube.
+
+## 6. The rules of feel
+
+1. **People are close.** Meet the pixel sizes in your brief at 1280 by 720. If a face cannot be read, the picture is not finished.
+2. **The camera never moves while the child holds anything**, and a held thing stays exactly under the pointer.
+3. **Labels never cover targets**, never catch the mouse, and sit where the brief puts them. One bubble and one card are open at a time.
+4. **Nothing appears under a pointer that is being pressed.**
+5. **Florence's band is never empty**, in any step, wait, glide or repeat, except on a question screen.
+6. **Florence's words and the counts beside her always agree.** Make each result one object and make every sentence, strip and mark from it. Use the writer's whole sentence for each case and never drop a number into a gap in a sentence.
+7. **A click on the middle of a thing chooses that thing**, and a click or a drop that misses gets the soft note and one of the writer's sentences, not silence.
+8. **The first result is recorded when the first test ends**, once, and is never replaced.
+9. **Evidence first**: what happened, then the count, then the tick, dash or cross.
+10. **No camera ever ends inside a wall, a person, a dome rib or a machine**, for any choice the child can make.
+11. **Nothing of a level runs before it is shown.**
+12. **The ring that points at a thing rings it and stays wholly on the screen** at both sizes.
+
+## 7. Rendering and checking
+
+Use the pre-installed Playwright Chromium, as the house rules say, and do not install it. In the cloud, drawing is one or two pictures a second with no glow or soft shadows, so take single pictures of single page loads with `?at=`, one browser at a time, and run a whole game's play only where your message says so. Work out every timing from the clock and never from the number of pictures drawn. Never stop a process you did not start. Delete nothing: a new run goes to a new pictures folder. Check every module file with `node --input-type=module --check < file`.
+
+**`play.mjs` proves the story and is part of the level.** It plays the sample path in your brief from start to finish, saves a numbered picture of every step, and prints every page error, the record, the discoveries made and the counts. On every instruction page and held sentence it waits 30 seconds without touching the mouse and confirms that the words have not changed. When a level gains or loses a step, its `play.mjs` and `game/play.mjs` are changed in the same piece of work.
+
+**`mouse.mjs` proves the hand.** It calls no function of the game and uses only the mouse at pixel positions. It plays the level once carefully; once carelessly, clicking during every film and glide, double-clicking every button, clicking every label, dropping a held thing outside every target and starting every test with the least the level allows; does every drag as a click and then a click; clicks the dead middle of every target; hovers over ten toys and proves that each moved; plays carefully again at 1366 by 768; comes back and uses "Skip the instructions"; uses "Show me"; and presses "Pause" in the middle of every film, waits ten seconds and proves that nothing moved. The level must never stick, never show an empty band, never skip a step unseen, never make a discovery twice and never show words that are untrue.
+
+## 8. Before you report
+
+1. Both scripts run to the end with no page errors, at both sizes.
+2. Every picture your brief lists under "What a builder must picture" exists at both sizes, and you have looked at each one at full size for covered things, cut words and faint targets.
+3. `NOTES.md` says what you built, what is still weak, what you checked and what you did not.
+4. `QUESTIONS.md` holds everything you could not decide, and `game/NEW-WORDS.md` every sentence you still need.
+5. Report in plain British English in full sentences.
