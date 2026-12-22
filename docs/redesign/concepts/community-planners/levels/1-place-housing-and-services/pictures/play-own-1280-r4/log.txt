@@ -1,0 +1,25 @@
+ok    told-1: the words had not changed after 3 seconds
+ok    told-2: the words had not changed after 3 seconds
+ok    told-3: the words had not changed after 3 seconds
+ok    round 1: the tin shows 5, the model says 5, and tin and table together hold 6
+ok    greta: the words had not changed after 3 seconds
+ok    greta-coins: the words had not changed after 3 seconds
+ok    after Greta tipped ten coins in: the tin shows 11, the model says 11, and tin and table together hold 16
+ok    everything placed: the tin shows 0, the model says 0, and tin and table together hold 16
+ok    Pause holds the film at 5.0 of 10 seconds
+ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.✓
+ok    row novak agrees with the model (2): Bram and Esme had a short walk and got to school with time to play.✓
+ok    row amir agrees with the model (2): Every home was close to the bakery, and a loaf left Amir’s counter for all seven.✓
+ok    row halima agrees with the model (1): Halima got some sleep, but the school or the bakery was near enough for her to hear.–
+ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.✓
+ok    the tin's row agrees with 0 on the label: There are no spare coins left in the tin.
+ok    the result list ends 44 pixels above the band
+ok    the first example leaves Halima all right and the other four happy: {"wilf":2,"novak":2,"amir":2,"halima":1,"tovi":2}
+ok    Pause holds the film at 7.7 of 10 seconds
+ok    gate: the words had not changed after 3 seconds
+record {"placeTable":{"plan":{"shop":"D2","school":"C1","doctor":"A3","wilf":"B2","novak":"D1","halima":"E2","tovi":"C3","plain":["D3","E3","D4"]},"round":2,"walks":[{"shop":"D2","school":"C1","doctor":"A3","wilf":"B2","novak":"D1","halima":"E2","tovi":"C3","plain":["D3","E3","D4"]}],"asked":[],"used":"mine","first":{"W":2,"N":2,"A":2,"H":1,"T":2}},"place":{"walks":1,"asked":[],"used":"mine","plan":{"shop":"D2","school":"C1","doctor":"A3","wilf":"B2","novak":"D1","halima":"E2","tovi":"C3","plain":["D3","E3","D4"]},"spare":0,"first":{"W":2,"N":2,"A":2,"H":1,"T":2},"kept":{"W":2,"N":2,"A":2,"H":1,"T":2}}}
+steps finished [1]   discoveries 
+counts: decisions 12, first action after 156 seconds
+discoveries shown: none
+own at 1280 by 720: 17 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/1-place-housing-and-services/pictures/play-own-1280-r4/sheet.jpg

@@ -3,3 +3,15 @@ picture 02-told-2.jpg | told-2 | next: next | The strange order reached the Rove
 picture 03-try.jpg | try | next: place-garage | Click a place to pull out its tape.
 picture 04-tape.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
 picture 05-two-copies.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+picture 06-loop.jpg | loop | next: nothing | This copy has come back to a place it had already left, so it is the same message coming round again.
+picture 07-sky.jpg | sky | next: nothing | Kite, our own satellite, was not overhead at 14:30. The log does not show which satellite sent the message.
+picture 08-house-tape.jpg | house-tape | next: nothing | The Signal House received the message, and its sent drawer is empty for that hour.
+picture 09-flag.jpg | flag | next: play | The flag marks where the message came into the network.
+picture 10-test.jpg | test | next: nothing | The flag marks where the message came into the network.
+picture 11-result.jpg | result | next: again | 2 of the 11 places matched. This place’s own tape shows the message arriving from somewhere else.
+picture 12-result-all.jpg | result-all | next: finish | All 11 places matched.
+picture 13-end.jpg | end | next: end | Your flag at Canyon Mast matched every tape, so that is where the message came into the network. It came in through the sky bowl.
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"first":null,"t0":14509.699999999255}
+record null
+discoveries ["chase.compare","chase.inspect"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/1-signal-chase/pictures/play-ats-1366x768-20261222-232048

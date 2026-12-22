@@ -1,0 +1,19 @@
+/* What parts 2 to 8 have in common, on top of the level kit, the pressable kit and the discovery glass. Yellow is only on things that can be pressed; words that only tell are white
+   with a thin dark edge and have no box (docs/redesign/CLICKABLE-AND-CLUTTER.md; ANSWERS.md of part 1, the twelve rules for every later level). */
+#label, .top, .first, .fps { display: none !important; }
+#view { container-type: size; }
+.disc-slip { max-width: 370px !important; }
+.layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; } .layer > button, .layer .b-plate { pointer-events: auto; } .layer.busy button { pointer-events: none !important; } .layer canvas { position: static; }
+.bs-word, .bs-fig, .bs-name, .told { -webkit-text-stroke: 4px #1a2238; paint-order: stroke fill; text-shadow: none !important; color: #fff; }
+.told { position: absolute; font: 700 18px/1.15 var(--ui-body); white-space: nowrap; font-variant-numeric: tabular-nums; } .told.fig { font: 800 24px/1 var(--ui-display); }
+.m { display: block; width: 28px; height: 28px; animation: pop .25s ease both; } .lens { width: 24px; height: 24px; display: block; }
+.lamps { display: inline-flex; gap: 4px; } .lamps i { width: 9px; height: 9px; border-radius: 50%; background: #41566a; border: 1px solid #fff; } .lamps i.on { background: #d8fffa; box-shadow: 0 0 5px #8fe6df; }
+.bubble { position: absolute; z-index: 6; max-width: 25%; padding: 11px 16px 12px; background: #fffaf0; border-radius: 16px; font: 600 19px/1.28 var(--ui-body); color: #1f2a44; animation: pop .25s ease both; } .bubble::before { content: ''; position: absolute; top: 24px; border: 8px solid transparent; } .bubble.left::before { left: -13px; border-right: 14px solid #fffaf0; border-left: 0; } .bubble.right::before { right: -13px; border-left: 14px solid #fffaf0; border-right: 0; }
+.say p { margin: 0; } .say p + p { margin-top: 3px; }
+/* the kit moves a button by its transform when it is pressed; a plate on the picture is held in its place by the same property, so it keeps it */
+.layer .btn.b-plate, .layer .btn.b-plate:hover, .layer .btn.b-plate:active { transform: translate(-50%, -50%); }
+/* Florence's words have the room beside the buttons, so that three sentences stay in the band */
+.band .right .say { flex: 1 1 560px; max-width: 820px; } .band .right .tray { flex: 0 1 auto; margin-left: auto; }
+/* a place or a thing in the 3D picture that can be pressed: nothing is drawn but the yellow rim, which the thing itself may give */
+.hit { position: absolute; z-index: 3; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; } .hit::after { display: none !important; } .hit:hover, .hit:active { translate: none !important; scale: none !important; }
+.rim { border: 3px solid #ffd257; outline: 2px solid #1f2a44; border-radius: 7px; background: none; box-shadow: 0 3px 0 2px #1f2a44; }

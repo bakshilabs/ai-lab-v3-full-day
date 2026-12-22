@@ -17,3 +17,6 @@ picture 16-new.jpg step new
 picture 17-ask.jpg step ask
 picture 18-done.jpg step done
 picture 19-seventh-confidence.jpg step seventh
+picture 20-lost.jpg step lost
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/4-mystery-sample/pictures/ats-1280x720-20261222-231339/sheet.jpg
+no page errors

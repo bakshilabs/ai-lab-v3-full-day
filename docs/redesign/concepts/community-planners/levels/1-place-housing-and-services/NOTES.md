@@ -16,7 +16,15 @@ All need `NODE_PATH=$(npm root -g)`. They use port 9401 and run one at a time. E
 
 ## What was checked
 
-RESULTS
+- The careful path, with two second tries, at 1280 by 720 and at 1366 by 768: 34 pictures each, no faults, no page errors, with waits of 30 seconds on every page and every held sentence (`pictures/play-careful-1280-r2/`, `pictures/play-careful-1366-r2/`).
+- The careless path at both sizes: 22 pictures each, no faults (`pictures/play-careless-1280-r2/`, `pictures/play-careless-1366-r2/`), with waits of 3 seconds.
+- The brief's first example, by hand, at 1280 by 720: no faults (`pictures/play-own-1280-r4/`). It leaves Halima all right and the other four happy only when the plain homes stand on D3, E3 and D4.
+- `mouse.mjs`: no faults (`pictures/mouse-r4/`). It found four real faults on the way, all repaired: a double click skipped Greta's second sentence, opened "Clear the table", paused the film, and marked the words in blue. The last of these was repaired after that run and was seen only as a single page load.
+- Small changes were made after the careful and careless plays: a short guard against double clicks, and "Keep my plan" beside the faces in "Ask Florence". The mouse run and the `--own` run used the changed level.
+- At every result each row's mark was equal to the model, and the coins drawn were equal to the label, with sixteen in all in round 2.
+- The painted plan was looked at with the sample records two and three as well.
+- In the toy test the lorry and the bus moved. The people move by themselves, so the test does not prove their answer. The tin only sounds.
+- The mouse script does not do two things that section 8 asks: hover over ten different kinds of toy (the hut has fewer), and play the whole careful path again at 1366 by 768, which `play.mjs` does instead.
 
 - Not checked: movement, sound and glow by a person; the level inside the joined game (the messages `planners: 'map'` and `planners: 'end'` are sent, but nothing receives them yet).
 - The model's counts come from the yard's `model-check.mjs`, which belongs to the yard and was not run again here.

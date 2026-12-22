@@ -1,0 +1,9 @@
+// Copies the sentences of one part, word for word, from ../WORDS-WRITTEN.md into the part's words.js, so that nobody types a sentence twice.
+//   in a part's make-words.mjs:  import { makeWords } from '../shared/words-tool.mjs'; makeWords(import.meta.url, ['W2.'], ['N2', 'N9']);      node make-words.mjs --check  says whether words.js is still right
+// WD['W2.13'][3] is the fourth form of W2.13 in the order of the written file, NM.N9 is a name.
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+export function makeWords(url, parts, names = []) { const here = path.dirname(fileURLToPath(url)), text = fs.readFileSync(path.join(here, '../../WORDS-WRITTEN.md'), 'utf8'), WD = {}, NM = {};
+  for (const p of text.split(/\n(?=\*\*W[\w.-]+\*\*)/).slice(1)) { const id = p.match(/^\*\*(W[\w.-]+?)\.?\*\*/)[1]; if (!parts.some((q) => id.startsWith(q))) continue; const L = p.split('\n#')[0].split('\n').slice(1), quote = L.filter((l) => l.startsWith('> ')).map((l) => l.slice(2).trim()), cases = L.filter((l) => /^\s*- /.test(l)).map((l) => l.replace(/^\s*- [^:]*: /, '').trim()); WD[id] = quote.length && !cases.length ? [quote.join(' ')] : quote.length ? [...quote, ...cases] : cases; }
+  for (const m of text.matchAll(/^\| (N\d+) \| [^|]* \| ([^|]+) \|/gm)) if (names.includes(m[1])) NM[m[1]] = m[2].trim();
+  const out = `// Made by make-words.mjs from ../../WORDS-WRITTEN.md. Do not change a sentence here.\nexport const WD = ${JSON.stringify(WD, null, 1)};\nexport const NM = ${JSON.stringify(NM)};\n`, file = path.join(here, 'words.js');
+  if (process.argv.includes('--check')) { const same = fs.existsSync(file) && fs.readFileSync(file, 'utf8') === out; console.log(same ? 'words.js is as the written file' : 'words.js DIFFERS from the written file'); process.exit(same ? 0 : 1); } fs.writeFileSync(file, out); console.log(Object.keys(WD).length, 'items'); }
