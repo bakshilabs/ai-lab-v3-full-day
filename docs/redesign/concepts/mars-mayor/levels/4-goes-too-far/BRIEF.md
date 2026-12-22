@@ -1,8 +1,8 @@
-# Level 4: Florence Goes Too Far (the owner's name for the mini-game)
+# Level 4: Florence Goes Too Far (the record's name), built as [Tally] Goes Too Far
 
 Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square brackets are working names, not words for the screen; the words come from the writer by their W numbers. About 8 minutes. Port 9185.
 
-**The name.** "Florence Goes Too Far" is the owner's name for this mini-game in Part 2. In this plan the machine that goes too far is [Tally], because the owner's rule is that Florence is never wrong. No screen shows the owner's name for this level until the owner has answered question 1 of `QUESTIONS-FOR-OWNER.md`; the signboard and the words beside the map button use W27, which the writer supplies after that answer.
+**The name.** "Florence Goes Too Far" is the record's name for this mini-game. The machine that goes too far here is [Tally], because the one rule kept against the record is that Florence is never wrong. The signboard and the words beside the map button use W27, which is the record's name with the machine's name in place of Florence's and nothing else changed. The name is listed for the owner in `QUESTIONS-FOR-OWNER.md`, and building does not wait for the answer.
 
 The kind of play is **tracing a result backwards along a chain, and bolting limits on to a rule**. No other level traces.
 
@@ -71,7 +71,7 @@ The marks are for three checks.
 - [Staying safe] is ✗ if the home taps or the school's taps are closed or the clinic's order is still waiting; – if the plants are drooping; and ✓ otherwise.
 - [Trust] is ✓ with the bell. Without the bell it is ✗ if anything that people use was closed, and – if nothing was.
 
-`model-check.mjs` must prove these results, with the water used in litres.
+`model-check.mjs` must prove these results, with the water used in litres. The director ran them in `../../model-runs/models.mjs` on 22 December 2026 and every line came out as written.
 
 - No plate, no bell: 300 litres. ✗, ✗ and ✗.
 - Plate 1 alone: 860 litres. ✓, – and ✗.
@@ -82,9 +82,11 @@ The marks are for three checks.
 - Plate 3, with anything: 1,400 litres. –, ✓, and – or ✓ with the bell.
 - Plates 2 and 4: 640 litres. ✗, ✗ and ✗.
 
-## The second goal, for trying again
+## The second absurd morning, for trying again: the trams
 
-After the child has kept a morning for the water rule, the result offers a second goal, which is optional: keep the square as tidy as it can be. It uses the same model with a second table, the same bench, four plates of its own and the same bell (W94). Its six orders are: sweep up the litter, which is the right thing; take away the benches; pack away the market stalls; an order waiting to take down the school's coat pegs; fence off the garden; and shoo the hens into a crate. Its plates are: never take away things that people are using; never fence off a place that is for everybody; never move or sweep anything; never shoo the hens. The results follow the water table line for line. It makes no discovery that the water rule has not already made, and the record keeps both.
+Part 2 gives two examples of the absurd result, water saved by shutting too much down and "traffic efficiency achieved by making walking impossible", and says that on replay earlier lessons can return. After the child has kept a morning for the water rule, and whenever the level is opened again from the city map, the result offers the second morning (W137). Its goal, on the tram rule card, is to keep every tram exactly on time (W94). The square shows it: the gates of the glass tube walkways that cross the rail are locked, so that nobody can walk to the bakery or the school and everybody must ride; a tram leaves the Square stop while [Bea] is still lifting the pram on; the stop at Clinic Street is skipped because one person takes too long to board; and the hens are in a crate. [Tally]'s count is trams on time, 96 of 96. The one right thing is that a runner has oiled the points.
+
+It uses the same model with a second table, the same bench, four plates of its own and the same bell. Its six orders are: oil the points, which is the right thing and saves 2 late trams; lock the walkway gates across the rail, 9; shut the doors after five seconds at every stop, 5; an order waiting to take away the Clinic Street stop, 3; skip any stop where only one person waits, 4; and crate the hens that wander on the rail, 1. The usual day has 24 late trams of 96. Its plates are: never lock a way that people walk; never leave a stop while somebody is getting on; never change anything on the rail; never crate the hens. The bell is the same. The results follow the water table line for line, with late trams of 96 in place of litres: plate 1 stands for the home taps and the school, plate 2 for the sprinklers, plate 3 stops everything and plate 4 is the fountain. It makes no discovery that the water rule has not already made, and the record keeps both.
 
 ## Step by step
 
@@ -98,7 +100,7 @@ After the child has kept a morning for the water rule, the result offers a secon
 8. **The child pulls the lever.** The picture cuts to the square for ten seconds as the morning runs again with the new rule: valves open or stay shut, [Ama] at a desk on the Town Hall steps with as many slips as the model gives, people at the taps. "Pause" stands in the band.
 9. **The result.** The picture is split down the middle: the first morning on the left and this morning on the right. Under them stand three things side by side: [Tally]'s count in litres, the rule card as the child set it, and the picture. Then the three marks show, and Florence says the writer's whole sentence for that result (W134, a family chosen by the three marks and by whether plate 3 was used). `far.bounds` is made the first time this shows after a run with at least one plate. A small picture of the try joins a string along the top of the Rule Room, from 24 to 74 per cent across and 2 to 8 per cent down, above the card.
 10. **Trying again** as often as the child likes, at twice the speed. A picture on the string shows that try again and sets the card as it was.
-11. **Keeping a rule.** After any run the story button carries W135. On the press the kept plates appear as small enamel plates on the fountain and the taps in the square, the bell is hung by the Town Hall door if it was on the rule, and the fountain runs again if the kept rule lets it. Florence says W136. A small still button, W137, offers the second goal. The story button returns to the city map.
+11. **Keeping a rule.** After any run the story button carries W135. On the press the kept plates appear as small enamel plates on the fountain and the taps in the square, the bell is hung by the Town Hall door if it was on the rule, and the fountain runs again if the kept rule lets it. Florence says W136. A small still button, W137, offers the second morning. The story button returns to the city map.
 
 ## Which press is the next one
 
@@ -106,9 +108,9 @@ In the square the turning outline stands on the fountain's ring until two things
 
 ## Discoveries
 
-- `far.trace`: the child has followed one absurd thing through the slip, the tube and the order roll, and the rule card has come forward. `at` is the rule card.
-- `far.bounds`: a morning has been run with at least one plate on the card, and the split picture of the two mornings is on the screen. `at` is the split picture.
-- `far.limits`: a morning run with at least one plate and the bell ends with ✓ on all three checks. `at` is the bell.
+- `far.trace`, 5: the child has followed one absurd thing through the slip, the tube and the order roll, and the rule card has come forward. `at` is the rule card.
+- `far.bounds`, 5: a morning has been run with at least one plate on the card, and the split picture of the two mornings is on the screen. `at` is the split picture.
+- `far.limits`, 10: a morning run with at least one plate and the bell ends with ✓ on all three checks. `at` is the bell.
 
 ## What each choice changes
 
@@ -116,7 +118,7 @@ The enamel plates on the fountain and the taps, the bell by the Town Hall door, 
 
 ## The record
 
-`rule: { water: { plates, bell, litres, marks }, first: { plates, bell, litres, marks }, tidy: { ... } or null, traced, tries }`. The first result is the first morning the child ran, not the absurd morning, which every child sees. The ready-made value is plate 1 and the bell.
+`rule: { water: { plates, bell, litres, marks }, first: { plates, bell, litres, marks }, trams: { ... } or null, traced, tries }`. The first result is the first morning the child ran, not the absurd morning, which every child sees. The ready-made value is plate 1 and the bell.
 
 ## Sounds
 
@@ -132,7 +134,7 @@ Look at the fountain and the school's tap, and turn the strip over. Click the fo
 
 ## Names for `?at=`
 
-`square`; `look-<thing>`; `strip-back`; `slip`; `tube`; `roll`; `card`; `told-1`, `told-2`; `bench`; `held`; `morning`; `result-<plates>-<bell>` for the eight proved results; `again`; `kept`; `tidy`.
+`square`; `look-<thing>`; `strip-back`; `slip`; `tube`; `roll`; `card`; `told-1`, `told-2`; `bench`; `held`; `morning`; `result-<plates>-<bell>` for the eight proved results; `again`; `kept`; `trams`, `trams-result`.
 
 ## Toys
 
@@ -140,7 +142,7 @@ In the square: the hens, [Kit]'s ball, the runners, the empty fountain's echo, t
 
 ## What a builder must picture to prove it
 
-At both sizes: the absurd square with four faces readable and every ring uncovered; each of the five looks; the slip held large; three moments of the glide, none inside a wall; the order roll with its six orders readable; the rule card with the tray, the bell and the lever, none covering another; a plate held, with the slots lifted; the ten-second morning for the bell alone, with nine slips on [Ama]'s desk; all eight proved results as split pictures; each discovery slip at the moment it appears; the kept square with the fountain running; and one result of the second goal.
+At both sizes: the absurd square with four faces readable and every ring uncovered; each of the five looks; the slip held large; three moments of the glide, none inside a wall; the order roll with its six orders readable; the rule card with the tray, the bell and the lever, none covering another; a plate held, with the slots lifted; the ten-second morning for the bell alone, with nine slips on [Ama]'s desk; all eight proved results as split pictures; each discovery slip at the moment it appears; the kept square with the fountain running; and the square of the second morning with its locked walkway gates, and one of its results.
 
 ## The three things most likely to go wrong
 

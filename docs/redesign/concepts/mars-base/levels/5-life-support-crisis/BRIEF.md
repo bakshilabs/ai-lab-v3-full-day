@@ -96,6 +96,10 @@ The model's film of the first two responses supposes one flag set every 70 secon
 
 Set B: the air's fault is in the data (the air data arrives at the heat inlet, so the heater also runs hot); the heat's fault is in the brain (the storm setting's line stands at 8); the water's fault is in the sensor (it is stuck at 6 while the glass tube falls). Set C: the air's fault is in the brain (the line stands at 2); the heat's fault is in the sensor (it is stuck at 21); the water's fault is in the data (it runs round a coil and arrives late, so the pump overruns). `hab/crisis-model.js` holds all three sets in the form of the table above, and `model-check.mjs` proves for each set that three right repairs restore the base, and it proves the runs listed under "Finished when".
 
+## Further words of the revision
+
+Florence's sentence with the result of a lost storm is W269. The model's card for the third response carries W270. The look inside a jogged valve is W271. Switching Keeper off and on in the play brings W272 and W273. The pale sheet of "Pause" carries W274.
+
 ## The discoveries
 
 - `crisis.responses` (5): when the child has tried two different responses on the model. W162.

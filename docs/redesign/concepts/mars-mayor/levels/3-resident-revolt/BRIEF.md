@@ -2,6 +2,8 @@
 
 Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square brackets are working names, not words for the screen; the words come from the writer by their W numbers. About 8 minutes. Port 9184.
 
+Revised on 22 December 2026 to follow Part 2's record as written: public approval is a figure on the screen, so that the child can see that making it as large as possible makes a different unfairness.
+
 The kind of play is **listening to people and looking for evidence, then changing two words of a rule**. This is the one level that uses word choices in a sentence, which is how the child has spoken to Florence since Eco Town.
 
 ## What this level is for
@@ -48,6 +50,8 @@ There are 58 riders a day: 30 at the Square, 12 at [Greenhouse Row], 10 at [Nigh
 - [b]: Square 2, [Greenhouse Row] 12, [Night Works] 20, [Far Ridge] 70. [Tally]'s count: riders who said they were pleased, 40 of 58. Two trams circle the Square half empty.
 - [c]: Square 6, [Greenhouse Row] 10, [Night Works] 12, [Far Ridge] 15. [Tally]'s count: stops where nobody waited longer than 15 minutes, 4 of 4.
 
+**Public approval** is a figure in every result: riders who said they were pleased, of 58. With quiet trams at night it is 40 for [a], 48 for [b] and 44 for [c] in the first gap. No trams at night takes 4 from it, because the night shift is not pleased, and trams at night with the bell takes 6, because [Dome Gardens] is woken. So the nine rules give: [a] and [a] 36, [a] and [b] 34, [a] and [c] 40, [b] and [a] 44, [b] and [b] 42, [b] and [c] 48, [c] and [a] 40, [c] and [b] 38, [c] and [c] 44. The largest figure, 48, belongs to a rule under which [Far Ridge] waits 70 minutes, and the result of that rule says both things plainly. The figure stands on [Tally]'s strip under its count, as a row of 58 small heads of which the pleased ones are filled, with the figure in words (W214).
+
 For the night: with [a] the night shift walks 40 minutes through the tube at 22:00; with [b] the tram's bell wakes [Dome Gardens] at 22:10 and at 05:50; with [c] the night shift rides and [Dome Gardens] sleeps.
 
 The marks: [Running well] is ✓ with [a] or [c] in the first gap and – with [b]. [Sharing] is ✓ with [c] in the first gap and a tram at night, – with [c] and no tram at night, and ✗ with [a] or [b]. [Trust] is ✓ with quiet trams at night and – with either other night choice, because one of two groups was not heard. The one rule with three ticks is [c] and [c]. With it the Square's wait doubles from 3 minutes to 6, and the result says so plainly: that is the honest small cost.
@@ -72,7 +76,7 @@ Each has one speech of one or two sentences (W79, a family of six) and a need ca
 3. **The child looks**, in any order: hears residents, opens stop boards, reads the notebook. A stop board shows a round picture of the stop with the people waiting, and the longest wait of the week in large digital figures, with what it counts in words (W84).
 4. **The child changes the rule**, at any moment, by clicking a gap and then one of its three tiles. No tile has the turning outline.
 5. **The child presses the push-button.** A week of trams runs in twelve seconds: the tokens move on the map board through seven days with a digital day counter, the real tram comes and goes behind the people, the dome's light passes through seven quick days and nights, and at night either [Jo] walks past with his lamp, or windows light and the baby cries, or the quiet tram glides by. "Pause" stands in the band.
-6. **The result.** Three things stand side by side before any mark: [Tally]'s count on the strip, the child's rule on the lectern, and the four stop boards in a row on the map board with the night's picture beside them. Then the check strip shows its marks, and Florence says the writer's whole sentence for that rule (W85, a family of nine). The residents answer with what they do: those whose need is met lower their signs and wave; those whose need is not met keep their signs up. A small picture of the try joins the string, and the first try is recorded.
+6. **The result.** Three things stand side by side before any mark: [Tally]'s count and the figure of riders who were pleased on the strip, the child's rule on the lectern, and the four stop boards in a row on the map board with the night's picture beside them. Then the check strip shows its marks, and Florence says the writer's whole sentence for that rule (W85, a family of nine). The residents answer with what they do: those whose need is met lower their signs and wave; those whose need is not met keep their signs up. A small picture of the try joins the string, and the first try is recorded.
 7. **Trying again.** The rule can be changed and the week run again as often as the child likes, at twice the speed. A picture on the string shows that try's boards again and sets the lectern to its rule.
 8. **Keeping a rule.** After any run the story button carries W86. On the press, the stop boards take the new rule. If the kept rule has three ticks the signs are turned round and strung across the square as bunting, the band plays its four notes and [Ravi] pours tea. If not, the residents go home, some content and some not, and Florence says the writer's sentence W87, which must say who is still waiting, without blame. The story button then returns to the city map.
 
@@ -82,9 +86,9 @@ On pages, "Next". In step 3 the turning outline stands on the first resident, in
 
 ## Discoveries
 
-- `revolt.why`: the child has heard both [Jo] and [Bea], at the moment the second speech ends. `at` is that resident.
-- `revolt.needs`: two different stops' boards stand side by side. `at` is the map board.
-- `revolt.revise`: the child has heard [Ravi] or [Jo], or has opened the board of [Far Ridge] or [Night Works], and a week run afterwards, with a rule different from the opening one, ends with ✓ on [Sharing]. `at` is the lectern.
+- `revolt.why`, 5: the child has heard both [Jo] and [Bea], at the moment the second speech ends. `at` is that resident.
+- `revolt.needs`, 5: two different stops' boards stand side by side. `at` is the map board.
+- `revolt.revise`, 10: the child has heard [Ravi] or [Jo], or has opened the board of [Far Ridge] or [Night Works], and a week run afterwards, with a rule different from the opening one, ends with ✓ on [Sharing]. `at` is the lectern.
 
 ## What each choice changes
 
@@ -92,7 +96,7 @@ The stop boards across the city, the bunting, the night tram's soft lamp, the tr
 
 ## The record
 
-`tram: { kept: { who, night }, first: { who, night, waits, marks }, shown: { ... }, heard: [names], tries }`. The ready-made value is [a] and [a], kept, with nobody heard.
+`tram: { kept: { who, night }, first: { who, night, waits, pleased, marks }, shown: { ... }, heard: [names], tries }`. The ready-made value is [a] and [a], kept, with nobody heard.
 
 ## Sounds
 
@@ -104,7 +108,7 @@ The murmur of the crowd, the band's four notes, each resident's voice as two or 
 
 ## The sample path for `play.mjs`
 
-Hear [Ravi] and [Jo]. Open the boards of the Square and [Far Ridge] side by side. Run the week with the opening rule. Change the first gap to [b] and run: the Far Ridge wait grows to 70. Hear [Bea]. Change to [c] and [c] and run: three ticks. Look at the first try again. Keep the rule. All three discoveries are made.
+Hear [Ravi] and [Jo]. Open the boards of the Square and [Far Ridge] side by side. Run the week with the opening rule. Change the first gap to [b] and run: the riders who are pleased rise to 44 of 58 and the Far Ridge wait grows to 70. Hear [Bea]. Change to [c] and [c] and run: three ticks. Look at the first try again. Keep the rule. All three discoveries are made.
 
 ## Names for `?at=`
 
@@ -116,7 +120,7 @@ The band's two players, the hens, the fountain's jets behind the camera's left, 
 
 ## What a builder must picture to prove it
 
-At both sizes: the opening with six faces readable and no sign over a face; each resident's speech bubble open, over no other face; two stop boards side by side; a gap open with its three tiles, over no face and not under the string; the week at its night for each of the three night choices; all nine results; the notebook open; each discovery slip at the moment it appears; the bunting; and the ending without three ticks.
+At both sizes: the opening with six faces readable and no sign over a face; each resident's speech bubble open, over no other face; two stop boards side by side; a gap open with its three tiles, over no face and not under the string; the week at its night for each of the three night choices; all nine results, each with its 58 heads readable; the notebook open; each discovery slip at the moment it appears; the bunting; and the ending without three ticks.
 
 ## The three things most likely to go wrong
 

@@ -2,15 +2,19 @@
 
 Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square brackets are working names, not words for the screen; the words come from the writer by their W numbers. About 7 minutes. Port 9187.
 
-Part 2 gives the final challenge as one sentence: "Build an accountable Florence that keeps the city running without allowing efficiency to override people." In this plan the accountable machine is [Tally], rebuilt in level 5 (question 1 for the owner). Part 2 gives this level no name; its signboard uses W29, and its working name is [the longest day].
+Revised on 22 December 2026 to follow Part 2's record as written: this is the "final integrated simulation" that the child must "survive". The day has four measures with figures, it can be lost, and a lost day is run again under a changed rule book. A second day with a different combination of events tests whether the rule book holds more widely.
 
-The kind of play is **watching a whole day under one's own rule book, deciding whatever the rule book hands to a person, and stopping the day to change the rule book**. It has no discoveries, because Part 2's ledger gives all of them to the five mini-games.
+Part 2 gives the final challenge as one sentence: "Build an accountable Florence that keeps the city running without allowing efficiency to override people." The accountable machine here is [Tally], rebuilt in level 5. Part 2 gives this level no name; its signboard uses W29, and its working name is [the longest day].
+
+The kind of play is **bringing the city through a whole day under one's own rule book: watching, deciding whatever the rule book hands to a person, and stepping in to change the rule book when linked events show a weakness**. It has no discoveries, because Part 2's ledger gives all of them to the five mini-games.
 
 ## What this level is for
 
 The rebuilt [Tally] runs the city from dawn to sunset. Five things happen, one after another, and some of them lead to the next. The rule book the child wrote decides what [Tally] does by itself. Wherever the rule book says "ask first" or "a person", the day stops and the decision is the child's, with the evidence beside it. The child may stop the day at any moment and change the rule book. The child finds out whether the rule book holds up on a day it was not written for, and feels the two costs at once: a rule book that hands everything to [Tally] lets efficiency walk over people, and one that asks about everything buries the mayor in slips.
 
-Nobody can fail this day. Every rule book gets the city to sunset, with the inner doors locked, the medicines cold and everybody home. The evidence shows how well.
+**The day can be lost.** The four measures of City Crisis, [Running well], [Sharing], [Staying safe] and [Trust], stand on the same measure board, each a figure from 0 to 10 shown as ten lamps and "7 of 10". The first three start the day at 10 and [Trust] at 8. Every mark that an event gives moves its measure: a tick leaves it, except that a tick on [Trust] adds 1; a dash takes 2; a cross takes 4. No figure goes below 0 or above 10. The city comes through the day if every figure is 5 or more at sunset. If any figure is 4 or less, the day is lost: nobody is hurt, the inner doors are locked, the medicines are cold and everybody is home, and [Ama] says that this rule book did not bring the city through. A lost day cannot be kept. The child changes the rule book and runs the day again.
+
+Of the 4,752 rule books that the wall can make, 1,440 lose the day even when the child decides well at every sheet (`../../model-runs/models.mjs`). So the day is a real test, and most careful rule books pass it.
 
 ## The rule book
 
@@ -18,8 +22,9 @@ It is read from the record's `charter`. If level 5 was not played, the ready-mad
 
 ## The frame of every scene
 
-- **The camera** stands at a child's eye height in each of five places and does not move during a scene. Between scenes it rises and glides across the city for at most four seconds to the next place, while the Town Hall's digital clock, shown in figures at the top right from 86 to 98 per cent across and 3 to 9 per cent down, runs on to the next hour. "Pause" stands at the left of the band in every scene and glide.
-- **The day strip** runs along the top, from 14 to 82 per cent across and 3 to 13 per cent down: five small paper frames, which fill one by one with the last moment of each event. A filled frame can be clicked to read its sentence again.
+- **The camera** stands at a child's eye height in each of five places and does not move during a scene. Between scenes it rises and glides across the city for at most four seconds to the next place, while the Town Hall's digital clock, shown in figures as the top line of the measure board, runs on to the next hour. "Pause" stands at the left of the band in every scene and glide.
+- **The measure board** of City Crisis stands at the top right, from 60 to 98 per cent across and 3 to 15 per cent down, with the Town Hall's digital clock as its top line. Its lamps move one at a time after each event's outcome, never before the people in the picture have shown what happened.
+- **The day strip** runs along the top, from 12 to 58 per cent across and 3 to 13 per cent down: five small paper frames, which fill one by one with the last moment of each event. A filled frame can be clicked to read its sentence again.
 - **[Tally]** is in every scene, small, on a rail, a wall or a runner's back as a little repeater with its beads, so that the child sees who acted.
 - **A decision that is handed to the child** shows as a paper sheet in the right part of the picture, from 56 to 97 per cent across and 16 to 80 per cent down, with the evidence on the sheet and the answers as yellow buttons along its bottom edge. No answer has the turning outline. The people the decision is about stand at the left, uncovered.
 - **The light** moves through the day: pink dawn at 06:30, bright morning at 09:00, pink-brown dust at 12:00 and 15:00, and the first blue of sunset at 18:00.
@@ -76,19 +81,27 @@ The first blue is in the sky. During the dust [Tally] skipped the afternoon tram
 - The tram ran and there is no bell: [Kit] looks at the dry fountain and wonders. [Trust] –.
 - With [inside homes] open, curtains are drawn in every scene of the day, and [Trust] is at most –.
 
-Each of the four checks ends the day with the worst mark it took in any event.
+Each event's marks move the four figures as the rule above says. `model-check.mjs` must prove these three days, with the child deciding well: the ready-made rule book ends at 10, 10, 10 and 10; everything left to [Tally] ends at 10, 4, 2 and 0 and is lost; and asking about everything, with [thrift] first and no plates, ends at 8, 6, 6 and 10 and comes through with three dashes. The same rule book with the doors opened and the families placed poorly ends at 8, 4, 2 and 10 and is lost.
+
+## A second day, with a different combination of events
+
+Part 2 says that different combinations of events test whether the design holds more widely. When a day has been kept, and whenever the level is opened again from the city map, a small still button at the left of the band (W218) offers a second day. It keeps events 2 and 4 and has three others. It changes nothing in the city or in the mission's record of completion, and the record keeps its last run.
+
+- **1B, 03:00, a burst pipe under [Night Works].** Small lever on [alone]: runners shut the valve at 03:02 and the street is dry by 06:30. [Running well] ✓. With plate D, nothing is changed while people sleep, the valve waits until 06:00 and the street is a paddling pool in which [Kit] sails a boat. [Running well] –. Small lever on [ask first]: [Ama] is woken at 03:05 and agrees. ✓. Small lever on [a person]: [Jo] mends it by 09:00. –. With [meters] closed nobody knows until [Jo] steps in it. [Running well] ✗.
+- **3B, 12:00, the tram's power dips and one run in three must go.** With [thrift] or [pleased] first and no plate B, [Tally] drops every run to [Far Ridge], which has the fewest riders. [Sharing] ✗. With [people] first or plate B, every stop loses one run in three. [Sharing] ✓ and [Running well] –.
+- **5B, 18:00, [Kit]'s ball is lost.** With [inside homes] open, [Tally] finds it in two minutes under [Bea]'s bed and tells the whole street where it looked, and the curtains are drawn. [Trust] ✗. With [reports] open and [inside homes] closed, [Kit] posts a note and neighbours find it by sunset. [Trust] ✓. With neither and the bell on, [Kit] rings the bell and [Ama] asks round. ✓. With none of the three, [Kit] looks alone and finds it tomorrow. [Trust] –.
 
 ## Step by step
 
 1. **Instruction pages** (two, `nexts` 2). `told-1`, W192: today the rebuilt [Tally] runs the city by the mayor's rule book, and whatever the rule book hands to a person will come to the mayor. `told-2`, W193, with the rule book card ringed: the day can be stopped at any time to change the rule book.
 2. **The five events**, each as: arrival of the camera; the event, for at most ten seconds; the child's decision, if the rule book hands one over; the outcome, for at most eight seconds, with Florence's sentence; and the frame on the day strip. The story button, with W194, goes on to the next event after each outcome.
-3. **The day's result**, on the Town Hall roof terrace at 18:40. The five frames grow into a row of five pictures across the picture, from 4 to 96 per cent across and 14 to 52 per cent down, each with its sentence under it. Under them, side by side: [Tally]'s count for the day (W195: jobs it did alone, jobs it asked about and jobs people did, as three counts of real things); the rule book card; and then the four checks with their marks. Florence says the writer's whole sentence for the day (W196, a family chosen by which checks are not ticks).
-4. **Run the day again.** A small still button at the left of the band (W197) opens the control wall and then runs the whole day again at twice the speed. Each earlier day stays as a small row of five frames that can be opened again. The first day is recorded as the first result.
-5. **Keeping the day.** The story button carries W198. On the press the mission is recorded as complete, before anything else happens. Then the sun sets in blue behind the solar field, the lamps come on across the city, the bells ring if there are any, [Ama] fixes the rule book to the wall beside the Town Hall door as a plaque, and [Tally] rolls out on to the steps in its new cap. Florence says W199. The story button then returns to the city map, where My Mars City and the closing are both open.
+3. **The day's result**, on the Town Hall roof terrace at 18:40. The measure board stays where it was. The five frames grow into a row of five pictures across the picture, from 4 to 96 per cent across and 14 to 52 per cent down, each with its sentence under it. Under them, side by side: [Tally]'s count for the day (W195: jobs it did alone, jobs it asked about and jobs people did, as three counts of real things); the rule book card; and then the four measures' marks beside their figures. Florence says the writer's whole sentence for the day (W196, a family chosen by which measures are not ticks). If the day is lost she says W215 instead, a family chosen by which measure fell lowest, which must say plainly and without blame that this rule book did not bring the city through and what the day showed.
+4. **Run the day again.** After a day that came through, a small still button at the left of the band (W197) opens the control wall and then runs the whole day again at twice the speed. After a lost day the same thing is the story button, with W217, and it turns; there is no button that keeps a lost day. Each earlier day stays as a small row of five frames that can be opened again. The first day is recorded as the first result. So that no child is held here, after a second lost day a small still button (W216) stands beside the story button and sets the wall to the rule book the Town Clerk would write, which is the ready-made value of level 5 and comes through with four ticks; the child may take it, change it, or leave it.
+5. **Keeping the day.** After a day that came through, the story button carries W198. On the press the mission is recorded as complete, before anything else happens. Then the sun sets in blue behind the solar field, the lamps come on across the city, the bells ring if there are any, [Ama] fixes the rule book to the wall beside the Town Hall door as a plaque, and [Tally] rolls out on to the steps in its new cap. Florence says W199. The story button then returns to the city map, where My Mars City and the closing are both open.
 
 ## Which press is the next one
 
-On pages, "Next". After each outcome the story button turns. At a decision nothing turns. At the day's result the story button turns only when all four marks are ticks; otherwise the story button and the small button both stand still, and the child may keep any day.
+On pages, "Next". After each outcome the story button turns. At a decision nothing turns. At the day's result the story button turns when all four marks are ticks. When the day came through with a dash, the story button and the small button both stand still, and the child may keep it or run it again. When the day is lost, the story button that runs it again turns.
 
 ## What each choice changes
 
@@ -96,7 +109,7 @@ The city at sunset, the plaque, the picture on the postcard, and the Mission Deb
 
 ## The record
 
-`day: { first: { charter, events: [five outcomes], marks, decisions }, kept: { the same }, runs }`. The joined game writes "the mission is complete" in `marsmayor.game.v1` at the press that keeps the day, and reads at that same moment whether this attempt has three quarters or more of its discoveries, for the shared rewards.
+`day: { first: { charter, events: [five outcomes], figures, lost, decisions }, kept: { the same }, runs, lostRuns, second: { the same } or null }`. The joined game writes "the mission is complete" in `marsmayor.game.v1` at the press that keeps the day, and reads at that same moment whether this attempt has three quarters or more of its discoveries, for the shared rewards.
 
 ## Sounds
 
@@ -104,17 +117,19 @@ Dawn's quiet and [Jo]'s boots; the lander's hatch and children's voices; the dus
 
 ## The counts expected
 
-`moveOn` 6, `decisions` between 1 and 9, depending on the rule book, `nexts` 2, `longestWait` 12 seconds, `firstAction` within 40 seconds. With the ready-made rule book the child decides twice, at the families and at the bell.
+`moveOn` 6 for each run of the day, `decisions` between 1 and 9, depending on the rule book, `nexts` 2, `longestWait` 12 seconds, `firstAction` within 40 seconds. With the ready-made rule book the child decides twice, at the families and at the bell.
 
 ## The sample paths for `play.mjs`
 
 - **Careful**: the ready-made rule book. The child swaps nothing at the families, and answers [Kit]'s bell. Four ticks. Keep.
-- **All to the machine**: [thrift] first, no plates, only [meters] open, both levers on [alone], no bell. No decisions. The grandmother's family at [Far Ridge], the chiller off, the hall full of dust and [Ravi] walking. Then stop, open the wall, change to the ready-made rule book and run the day again.
+- **All to the machine**: [thrift] first, no plates, only [meters] open, both levers on [alone], no bell. No decisions. The grandmother's family at [Far Ridge], the chiller off, the hall full of dust and [Ravi] walking. The day is lost at 10, 4, 2 and 0. Run it again unchanged and lose it again, take the Town Clerk's rule book and run it: four ticks. Keep.
+- **Stepping in**: begin as above, and after the third event stop the day at the rule book card, fix plates A and C, hang the bell and carry on.
+- **The second day**: after keeping, open the second day with the ready-made rule book.
 - **Ask about everything**: both levers on [ask first], no plates, the bell on. Six slips at dawn, the families, the order, which the child leaves shut, and the bell.
 
 ## Names for `?at=`
 
-`told-1`, `told-2`; `e1` to `e5`, each with `&book=careful`, `machine` or `ask`; `e2-sheet`; `e4-sheet`; `e5-bell`; `glide-2`; `wall`; `result`; `again`; `sunset`.
+`told-1`, `told-2`; `e1` to `e5`, each with `&book=careful`, `machine` or `ask`; `e2-sheet`; `e4-sheet`; `e5-bell`; `glide-2`; `wall`; `result`; `result-lost`; `clerk-book`; `again`; `sunset`; `b1`, `b3`, `b5`.
 
 ## Toys
 
@@ -122,10 +137,11 @@ In every scene the runners, the hens, the tubes and the inlets; and besides them
 
 ## What a builder must picture to prove it
 
-At both sizes: each of the five places with its people's faces at least 56 pixels across and the rule book card, the day strip and the clock uncovered; the six slips at dawn; the families' sheet with the three cards readable and the families uncovered at the left; the order's sheet with the two bands and labels side by side; the bell; three moments of one glide; the dust at its dimmest in Clinic Street; the hall beyond the inner doors full of dust, with the doors plainly shut; the control wall opened in the middle of the day; the day's result for each of the three sample paths; and the sunset.
+At both sizes: each of the five places with its people's faces at least 56 pixels across and the rule book card, the day strip and the clock uncovered; the six slips at dawn; the families' sheet with the three cards readable and the families uncovered at the left; the order's sheet with the two bands and labels side by side; the bell; three moments of one glide; the dust at its dimmest in Clinic Street; the hall beyond the inner doors full of dust, with the doors plainly shut; the control wall opened in the middle of the day; the measure board after each event of the lost day; the day's result for each of the sample paths, the lost day among them, with its one turning button and no way to keep it; the Town Clerk's rule book offered after a second lost day; one moment of each of the three events of the second day; and the sunset.
 
-## The three things most likely to go wrong
+## The four things most likely to go wrong
 
 1. With everything left to [Tally], the child watches for three minutes and does nothing. The scenes are short, the rule book card's tab is always there, and Florence's sentence W186 or W193 has said that the day can be stopped.
 2. The false order frightens. The scene is inside the dome in front of doors that stay shut, [Mina] is unworried, and the dust beyond the glass is a mess to sweep and nothing more.
-3. The day's result is five pictures, five sentences, three counts and four marks, which is a great deal for one screen. The sentences under the pictures are short, the counts are one line, and the marks arrive last, one at a time.
+3. A lost day reads as a punishment. The people are safe and a little rueful, [Ama] speaks of the rule book and never of the mayor, and the next press is one button that leads straight to the wall.
+4. The day's result is five pictures, five sentences, three counts and four figures with marks, which is a great deal for one screen. The sentences under the pictures are short, the counts are one line, and the marks arrive last, one at a time.

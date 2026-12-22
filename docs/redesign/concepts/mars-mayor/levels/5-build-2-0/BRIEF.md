@@ -1,12 +1,12 @@
-# Level 5: Build Florence 2.0 (the owner's name for the mini-game)
+# Level 5: Build Florence 2.0 (the record's name), built as Build [Tally] 2.0
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square brackets are working names, not words for the screen; the words come from the writer by their W numbers. About 7 minutes. Port 9186.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square brackets are working names, not words for the screen; the words come from the writer by their W numbers. About 6 minutes. Port 9186.
 
-**The name.** "Build Florence 2.0" is the owner's name for this mini-game in Part 2. In this plan the machine that is rebuilt is [Tally]. No screen shows the owner's name for this level until the owner has answered question 1 of `QUESTIONS-FOR-OWNER.md`; the signboard and the words beside the map button use W28.
+**The name.** "Build Florence 2.0" is the record's name for this mini-game. The machine that is rebuilt here is [Tally]. The signboard and the words beside the map button use W28, which is the record's name with the machine's name in place of Florence's and nothing else changed. The name is listed for the owner in `QUESTIONS-FOR-OWNER.md`, and building does not wait for the answer.
 
 The kind of play is **setting a machine and trying each of its parts**. Part 2 asks for "a simple control framework feeding directly into a living Mars city, not a policy document", and that is what this level is: a wall of real controls beside a window, with the city changing through the glass as each control is moved.
 
-Part 2 puts the final simulation inside this mini-game and then lists a final challenge separately. Here this level builds the rule book and tries each part with one short look ahead, and the final challenge, which is the next level, runs the whole day.
+Part 2 puts the final simulation inside this mini-game and then lists a final challenge separately. The two are kept as two levels: this level builds the rule book and tries each part with one short look ahead, and the final challenge, which is the next level, is the final integrated simulation that the child must come through.
 
 ## What this level is for
 
@@ -71,7 +71,7 @@ Each is a look ahead of ten seconds: the picture cuts to the place, dims a littl
 1. **Instruction pages** (four, `nexts` 4). `told-1`, W140: [Tally] is being rebuilt and this wall is its whole rule book. `told-2`, W141: the five parts, each ringed in turn as the page is read. `told-3`, W142, the page to try: press a bay's round disc to look ahead; "Show me" runs the bell's look ahead. `told-4`, W143: change any part and look again, and switch [Tally] on when the rule book is ready.
 2. **The child sets controls and runs looks ahead**, in any order and as often as they like. Plates are fixed by dragging or by click and click. A repeat of a look ahead plays at twice the speed. A small still button at the left of the band (W144) puts the wall back to [Tally]'s old rule book.
 3. **After each look ahead** the picture returns to the gallery, the small paper picture hangs in the glass, and Florence's sentence for that outcome stays in the band.
-4. **Switching on.** The story button carries W145 and can be pressed once any one look ahead has been run. On the press the wall's cables light one after another, [Tally]'s back closes, its cap goes on in the flag's colour, its beads run from end to end, and the runners in the square below line up. If the bell is on, bells are hung in the square and in each neighbourhood, seen through the glass. Florence says W146, which must say that tomorrow the rebuilt [Tally] runs the city for a whole day, and that the rule book can still be changed. The story button then returns to the city map.
+4. **Switching on.** The story button carries W145 and can be pressed once any one look ahead has been run. On the press the wall's cables light one after another, [Tally]'s back closes, its cap goes on in the flag's colour, its beads run from end to end, and the runners in the square below line up. If the bell is on, bells are hung in the square and in each neighbourhood, seen through the glass. Florence says W146, which must say that tomorrow the rebuilt [Tally] runs the city for a whole day, that the day will test the rule book, and that the rule book can still be changed. The story button then returns to the city map.
 
 ## Which press is the next one
 
@@ -79,9 +79,9 @@ On pages, "Next". In play the turning outline stands on the round disc of the fi
 
 ## Discoveries
 
-- `charter.parts`: the looks ahead of three different bays have been run, at the moment the third result shows. `at` is that bay's disc.
-- `charter.test`: the look ahead of the limits bay or of the asking bay has been run twice with different settings in that bay, at the moment the second result shows. `at` is that bay's disc.
-- `charter.build`: the child switches [Tally] on with the bell on, at least one plate fixed, the big lever not on [alone], the small lever not on [a person] and [inside homes] closed, having changed at least one control after a look ahead. `at` is [Tally]'s cap.
+- `charter.parts`, 5: the looks ahead of three different bays have been run, at the moment the third result shows. `at` is that bay's disc.
+- `charter.test`, 5: the look ahead of the limits bay or of the asking bay has been run twice with different settings in that bay, at the moment the second result shows. `at` is that bay's disc.
+- `charter.build`, 10: the child switches [Tally] on with the bell on, at least one plate fixed, the big lever not on [alone], the small lever not on [a person] and [inside homes] closed, having changed at least one control after a look ahead. `at` is [Tally]'s cap.
 
 ## What each choice changes
 
@@ -119,4 +119,4 @@ At both sizes: the wall with every word on every tile, plate and shutter readabl
 
 1. The wall is a wall of words. Every control carries a picture first and its words second, the levers reuse the three tray pictures and need no new words, and the builder judges the wall at 1366 by 768 with the real words before building the looks ahead. If the words do not fit, the wall takes more of the picture and the people move right; no word is shortened.
 2. The looks ahead feel like the real city going wrong. The dimming and the teal frame must be plain, and the old water tower must be seen standing, through the glass, the moment the look ahead ends.
-3. A child presses the story button after one look ahead and misses the level. That is allowed, and the final challenge lets the rule book be changed, so nothing is lost.
+3. A child presses the story button after one look ahead and misses the level. That is allowed. The final challenge will then test a thin rule book, the day may be lost, and the child changes the rule book there.

@@ -1,73 +1,60 @@
 # Community Planners: questions for the owner
 
-Written on 22 December 2026 by the director. These are only the things that the owner alone can decide. Each has the director's recommendation. The plan is written so that work could begin on the recommendations, but nothing is built until the owner has seen it.
+Written on 22 December 2026 by the director, and revised the same day after the owner's answer.
 
-## 1. Where does the game sit in the order?
+## What the owner decided on 22 December 2026
 
-The main session recommended straight after Eco Town, and the director agrees. Part 2 ends this game with "setting up City Streets", and the child arrives already knowing Florence. The director recommends that no other game changes its number: Community Planners is shown as a game of its own between Eco Town and City Streets, and City Streets stays game 2.
+The owner said: "the only rule you should keep is Florence is never wrong. otherwise, follow the new brief. start building after writing a plan, based on the new brief. if the new plan says have a budget and badges, do what is says."
 
-One thing to weigh is that this puts two games about planning a place next to each other. The plan answers it by making this game feel different in every level (a table model, poles and cloth, a year of seasons, doorsteps, a meeting), but a child may still feel it. The other choice is to offer the game as an extra mission that a leader can open in any week.
+So Community Planners follows Part 2's record of its game 1 as written. It has the record's budget, shown as coins in a tin. It has the record's Discovery Points ledger, mission briefing, badge "Town Designer", career sentence, completion postcard, Discovery Stamp with the fact "The City That Drinks Rain", the creative mode "My Dream Neighbourhood" with "Continue Creating", "Replay Mission" and "My Discoveries", the three recap prompts and the time plan. The owner's earlier rules give way wherever the record disagrees with them. The one rule kept against the record is that Florence is never wrong, incomplete or unsure.
 
-## 2. Where does it sit on the world map, and may the shared map be changed?
+That answer settled four of the director's first eleven questions, and they are removed:
 
-The director recommends the empty land on the east bank of the river, between City Streets, Smart Port and Rescue Crew, reached from Eco Town by a short ride on a cargo tricycle over the lower bridge. It takes no land from any town. Lorries on their way to Smart Port pass along its south edge, which the game uses.
+- Question 3: the child may add a wish to Florence's goal and ask her again. The record asks for it.
+- Question 4: the forecast is compared with what happened, as the record says.
+- Question 5: no plan pleases everybody. The record says "there is no single perfect layout".
+- Question 6: the rewards of Part 2's game 1 all come to this game.
 
-This needs a thirteenth town in the shared world map and on the start page. Those files belong to all the games, so the main session would need the owner's word before an agent changes them.
+The questions below keep their first numbers. The owner has not answered them. Building has started on the director's recommendation for each, and each can still be changed.
 
-## 3. May the child add to Florence's goal and ask her again?
+## 1. Where does the game sit in the order? (Built on the recommendation.)
 
-In levels 2 and 5 the child drags a neighbour's wish card onto a slip of paper headed "Florence's goal" and presses "Ask Florence", and her plan changes in front of them. This is the heart of Part 2's lesson for this game: a plan is only as good as the goal behind it.
+The game follows Eco Town, and no other game changes its number: City Streets stays game 2. One thing to weigh is that this puts two games about planning a place next to each other. The plan makes this game feel different in every level, but a child may still feel it. The other choice is to offer the game as an extra mission that a leader can open in any week.
 
-On 21 November 2026 the owner removed the step "add to your sentence and ask again" from Eco Town as too advanced for this age group. The director believes this version is much simpler, because nothing is written or edited: it is one card, dragged once. The director recommends keeping it. If the owner says no, Florence would instead draw her fuller plan by herself once every neighbour has spoken, and the lesson about goals would be told and not done.
+## 2. Where does it sit on the world map, and may the shared map be changed? (Built on the recommendation, with a stand-in.)
 
-## 4. Is the forecast in level 3 simple enough?
+The director recommends the empty land on the east bank of the river, between City Streets, Smart Port and Rescue Crew, reached from Eco Town by a short ride on a cargo tricycle over the lower bridge. It takes no land from any town.
 
-Part 2 asks the child to "ask Florence to predict benefits, run the town and compare the prediction with what actually happens". The owner removed a prediction step from Eco Town on 23 November 2026 as too complex.
+This needs a thirteenth town in the shared world map and on the start page. Those files belong to all the games, and the builders of this game do not change them. Until an agent who is allowed to has added the town, the game opens from its title straight to the ride, and it does not appear on the world map or the start page. The owner's word is needed for that change to the shared files.
 
-The director kept it simple in three ways. The child never predicts anything. Florence's forecast is a short strip of small pictures of the real things in the street, not words or numbers. And because Florence is never wrong, the forecast always comes true: after each season the same strip is shown again with a second line of pictures under it for what happened, and the two lines match. What the child judges is whether the thing Florence forecast is what the neighbourhood needs first.
+## 7. Which neighbourhood is in the photograph on the postcard? (Built on the recommendation.)
 
-The director recommends accepting this. The other choice is to remove the forecast altogether and show only the street before and after each season, which would be simpler still but would lose Part 2's lesson that Florence's advice is evidence for the child's own decision.
+The postcard shows the neighbourhood as the child left it at the end of the final challenge. A child who has made a dream neighbourhood sees that one at the very end, at dusk with their own lights, but not on the postcard. Part 2 says that creative play has no effect on rewards.
 
-## 5. May there be no plan that makes everybody glad?
+## 8. May the ending take about four minutes? (Built to the record's two minutes as the target.)
 
-Part 2 says of this game that "there is no single perfect layout". On 21 November 2026 the owner decided, for Eco Town, that every level has at least one plan that is good on every check.
+Part 2 allows two minutes for the debrief, Florence's questions and the reveal together. With a photograph, a debrief, three questions and a postcard, the director expects about four. The closing is built to be as quick as it can be without cutting a question, and its real time will be measured in a whole play. If it is nearer four minutes, the director recommends accepting that and letting the nine minutes of creative play give way when a group is short of time.
 
-The director's plan sits between the two. Every neighbour has three states: glad, all right and not happy. In every level there are many plans in which nobody is not happy, and Florence can always draw one. In no level is there a plan in which everybody is glad: on First Street the baker wants every neighbour near his shop and the night nurse needs to live away from it; in the Top Yard six front doors on the ground and a green big enough for a game will not both fit in nine plots; in the Square there are five wishes and four places. So the child's real decision is who gets to be glad, which is what "you decide what makes it a great place to live" means. The director recommends accepting this. If the owner prefers a plan that makes everybody glad to exist in each level, the rules can be loosened so that one does, and the child's decision becomes a puzzle with an answer.
+## 9. Which names does a child see? (Built with Part 2's names and the director's working names.)
 
-## 6. Do Part 2's rewards for its game 1 come to this game?
+Part 2's names for the four mini-games ("Place Housing and Services", "Balance Green Space and Density", "Choose City Upgrades", "Resident Challenges") read as headings for adults. The director recommends that the writer proposes a short name for each that a child of 8 can read on a sign, and that the owner chooses. The neighbourhood's working name, Willowbank, and the neighbours' working names (Greta, Wilf, Marta, Bram, Esme, Amir, Halima and Tovi) are also for the owner to accept or change. The words for the coins and the tin are the writer's.
 
-Part 2 gives its game 1 a mission briefing, the badge "Town Designer", the career sentence about urban planners, the postcard topic "The City That Drinks Rain" and the creative mode "My Dream Neighbourhood". The director recommends that all five come to Community Planners, for three reasons. This game is Part 2's game 1. The career sentence, "Urban planners design towns and neighbourhoods around the needs of the people who live there", describes this game exactly. And "My Dream Neighbourhood" needs a place that remembers what the child chose, which this game has from its first level and the live Eco Town does not.
+## 10. Two of the neighbours (Built on the recommendation.)
 
-Two things follow. The live Eco Town would then have no badge, postcard or creative mode of its own until the owner gives it some; it would keep its present ending with the three jobs. And the approved briefing begins "Welcome to EcoTown!" and speaks of a town, so it cannot be used here word for word; the director has asked the writer for the same three sentences with only the place changed, for the owner to approve.
+Tovi, who is eleven, uses a wheelchair, and Halima is a nurse who works at night and sleeps in the daytime. Both were chosen because their needs are real, easy for a child to picture, and change what a good plan is. Each is shown as capable and cheerful, and neither is ever shown as a problem. The owner may wish to check how they are shown in the first sample pictures.
 
-## 7. Which neighbourhood is in the photograph on the postcard?
+## 11. The shared parts that do not exist yet (Built as stand-ins inside this game.)
 
-The closing takes a photograph of the neighbourhood, and the director proposes it as the postcard's picture. Part 2 says that creative play has no effect on rewards. The director recommends that the photograph shows the neighbourhood as the child left it at the end of the final challenge, and that a child who has made a dream neighbourhood sees that one at the very end, at dusk with their own lights, but not on the postcard.
+Part 2's postcard reveal, the Passport, the three choices on a finished mission and the shared creative frame are meant to be shared by all eighteen games, and none exists yet. So that this game can be built now, it has its own simple version of each: a postcard with a badge and a stamp, a "My Discoveries" sheet, and a sheet with the three choices. The badge and the stamp are drawn in the game's block style; Part 2 says their final artwork is a production task. When the shared parts are built, they take the place of these. The director recommends accepting the stand-ins until then.
 
-## 8. May the ending take about four minutes?
+## 12. Money in the other games (New.)
 
-Part 2 allows two minutes for the debrief, Florence's questions and the reward together. With a photograph, a debrief, three questions and a reward, the director expects about four. The director recommends accepting four minutes and letting the nine minutes of creative play give way when a group is short of time, because the creative level can be left at any moment and returned to later.
+This game now has coins, which no other built game has. The director has kept them small and plain: copper coins in an old ticket tin, prices of one, two or three coins, no debt, and no praise for saving. The owner may wish to say whether later games should show their budgets in the same way, so that a child meets one kind of money in the whole world.
 
-## 9. Which names does a child see?
+## What in Part 2's record the director still could not follow
 
-Part 2's names for the four mini-games ("Place Housing and Services", "Balance Green Space and Density", "Choose City Upgrades", "Resident Challenges") read as headings for adults. The director recommends that the writer proposes a short name for each that a child of 8 can read on a sign, and that the owner chooses. The neighbourhood's working name, Willowbank, and the neighbours' working names (Greta, Wilf, Marta, Bram, Esme, Amir, Halima and Tovi) are the director's and are also for the owner to accept or change.
-
-## 10. Two of the neighbours
-
-Tovi, who is eleven, uses a wheelchair, and Halima is a nurse who works at night and sleeps in the daytime. Both were chosen because their needs are real, easy for a child to picture, and change what a good plan is. Each is shown as capable and cheerful, and neither is ever shown as a problem. The director recommends keeping both, and asks because the owner may wish to check how they are shown before anything is built.
-
-## 11. Discoveries until the postcard exists
-
-The game has Part 2's twelve discovery events for its four mini-games. The shared reveal of the postcard, the badge and the stamp does not exist yet. The director recommends that, until it does, the game uses the discovery glass, the "My discoveries" book and the fact card exactly as games 4 to 12 do today.
-
-## What in Part 2 the director could not follow, in short
-
-Each of these is set out in section 3 of the direction.
-
-- The budget and the costs in mini-games 1 and 3 are replaced by limits of land, plots, floors, places and the crew's time.
-- Florence never overlooks a need. A narrow plan always comes from a narrow goal that somebody gave her, and she says so.
-- "Florence's first proposal" is always her faithful drawing of the first thing she was asked.
-- Her forecast always comes true.
-- "Heat-loss" in the ledger of mini-game 1 is left out, because heat belongs to Eco Town's Homes level.
-- The briefing names Eco Town.
-- Two minutes for the ending is not enough.
+- Florence never overlooks a need and is never wrong. A narrow plan always comes from a narrow goal that somebody gave her, her "first proposal" is her faithful drawing of the first thing she was asked, and her forecast always comes true.
+- "Heat-loss" and "housing types" each stand once, in the ledger of mini-game 1, beside other ways of earning the same discovery. The game uses the other ways, and models neither heat nor different types of home on the table.
+- Read-aloud is not built, because no voice exists for this game.
+- The briefing names Eco Town. The writer changes that one name.
+- Two minutes for the ending is the target and may not be reached.

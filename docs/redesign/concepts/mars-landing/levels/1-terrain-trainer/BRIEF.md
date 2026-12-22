@@ -132,7 +132,7 @@ Discovery slips rise at the top (`slip: 'top'`). The simulator screen starts at 
 
 ## What each choice changes
 
-The kept shelf stays on the wall for the rest of the game. If Beady's answer to t3 on the kept shelf is "not safe", Beady reads Kettle Rim as not safe in Landing Zone Scout; otherwise Beady reads it as safe with a confidence of 97 and makes it its own pick.
+The kept shelf stays on the wall for the rest of the game. If Beady's answer to t3 on the kept shelf is "not safe", Beady reads Kettle Rim as not safe in Landing Zone Scout; otherwise Beady reads it as safe with a confidence of 99 and makes it its own pick.
 
 ## The record
 

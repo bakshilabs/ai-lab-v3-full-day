@@ -24,7 +24,7 @@ The closing is reached from "I have finished" in level 6, from "Go to the photog
 
    After two other answers Florence shows the answer she meant and the evidence moves to show why: the second slip's cards pulse one by one; the row of front doors and the green are outlined in turn; the touched neighbour's row is outlined.
 6. **The reward,** from `game/reward.js`, the game's own stand-in for the shared reveal that does not exist yet. The section "The reward, exactly" below says what it shows. The shared module's `factCard()` is never called.
-7. **Goodbye.** The camera goes back to the deck at dusk. Lights come on in the windows, and in the child's own lamps if there is a dream neighbourhood. Greta waves from the hut's door. Florence's sentence W251 is the last, and the story button "Back to the world map" opens the shared world map with this game finished. The line for the leader's discussion, W252, is one question shown small under Florence's sentence; it is Part 2's own design that the facilitator asks one focused closing question.
+7. **Goodbye.** The camera goes back to the deck at dusk. Lights come on in the windows, and in the child's own lamps if there is a dream neighbourhood. Greta waves from the hut's door. Florence's sentence W251 is the last, and the story button "Back to the world map" opens the shared world map as it stands. This game is shown finished there only once an agent who is allowed to has added the town `plan` to the shared map; until then the map simply opens. The line for the leader's discussion, W252, is one question shown small under Florence's sentence; it is Part 2's own design that the facilitator asks one focused closing question.
 
 ## The reward, exactly: `game/reward.js`
 

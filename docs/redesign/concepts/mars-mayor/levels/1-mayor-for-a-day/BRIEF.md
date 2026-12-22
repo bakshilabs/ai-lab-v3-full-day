@@ -2,13 +2,17 @@
 
 Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square brackets are working names, not words for the screen; the words come from the writer by their W numbers. About 7 minutes. Port 9182.
 
-The kind of play is **sorting**. No other level sorts.
+Revised on 22 December 2026 to follow Part 2's record as written: the cards are rapid-fire, each is decided against a clock, and the later cards are more sensitive and are joined to the earlier ones.
+
+The kind of play is **sorting against a clock**. No other level sorts, and no other level has a clock on every choice.
 
 ## What this level is for
 
 The child decides, job by job, how much of the city [Tally] may run by itself. Every job goes into one of three trays: [Tally] does it alone, [Tally] asks a person first, or a person does it and [Tally] helps. The child sees at once, in the street, what each choice did. The child finds out that none of the three trays is always right: what matters is whom a job touches, whether it can be undone, and whether it must be quick. Four of the eight jobs go best when [Tally] does them alone, so the level never teaches that machines should be kept out.
 
-Part 2 calls this mini-game rapid-fire and says "decide quickly". There is no clock. The pace comes from short cards and consequences of eight seconds.
+**The card clock.** Part 2 calls this mini-game rapid-fire and says "decide quickly". Every card carries a digital clock that counts down in whole seconds from the moment the card has risen: 25 seconds for cards 1 to 4 and 20 seconds for cards 5 to 8. The clock keeps running while the card is turned over, so looking at whom a job touches costs a few seconds, and that is the tension of the level. If the clock reaches 0, the card files itself in the tray [alone], because the city's standing rule is that a job nobody has sorted is done by [Tally], and Florence says W200, which must say that nobody decided in time and so the job went to [Tally], with no word of blame. Not deciding is also a decision. There is no "Pause" while a card's clock runs. The two lengths are the constants `SECONDS_EARLY` and `SECONDS_LATE` in `city/sort-model.js`, so that they can be changed after children have played. When the level is played again from the city map, both are 15 seconds and the eight cards come in a shuffled order.
+
+**The cards are joined.** Every card filed in [ask first] puts one slip on [Ama]'s clipboard, where the slips can be counted. One person can only be asked so much: from the fourth card filed in [ask first] onwards, [Ama] is behind a heap of slips, that card's [ask first] outcome is one step worse on [Running well] (a tick becomes a dash, and a dash becomes a cross), its film shows her answering late, and Florence adds W201, which must say how many jobs [Ama] has now been asked about and that this one waited. If a card is later moved out of [ask first] from the pinboard, the slips are counted again and the outcomes follow.
 
 ## Place, camera, time and light
 
@@ -25,10 +29,10 @@ Part 2 calls this mini-game rapid-fire and says "decide quickly". There is no cl
 - The pinboard: 3 to 30 per cent across, 6 to 58 per cent down. Each place is at least 72 pixels wide.
 - The round window: 34 to 66 per cent across, 4 to 40 per cent down.
 - [Ama]: 70 to 92 per cent across, 6 to 64 per cent down.
-- The card being read is held up in the middle: 36 to 64 per cent across, 16 to 62 per cent down, at least 350 by 250 pixels. It covers the window while it is read.
+- The card being read is held up in the middle: 36 to 64 per cent across, 16 to 62 per cent down, at least 350 by 250 pixels. It covers the window while it is read. Its clock stands on a paper tab on the card's top edge, inside the card's box: figures at least 40 pixels tall with a small picture of a sand glass beside them. The tab has no yellow and cannot be clicked. In the last five seconds the figures grow and shrink once a second and a soft tick is heard; nothing flashes.
 - The three trays: 8 to 28, 32 to 52 and 56 to 76 per cent across, each 68 to 96 per cent down. Each tray has a picture on its front and its name (W24 to W26): a runner for [alone], a bell for [ask first] and a hand for [a person].
 - The tube's mouth: 80 to 97 per cent across, 62 to 96 per cent down.
-- Discovery slips rise on the right, above the tube's mouth, between 70 and 97 per cent across and 44 to 60 per cent down, over [Ama]'s clipboard and nothing pressable.
+- Discovery slips rise at the top, beside the map button, with the module's `'top'` place, so that they never cover the card, its clock or [Ama]'s clipboard with its slips.
 - The top left 104 by 104 pixels hold only the map button; the pinboard starts below it.
 
 ## The eight job cards
@@ -60,9 +64,9 @@ Each consequence is a film of eight seconds at street level, with faces, followe
 ## Step by step
 
 1. **Instruction pages** (four, `nexts` 4). `told-1`, W43: what the trays are for, with the three trays ringed in turn. `told-2`, W44: cards arrive by tube and each is a job in the city. `told-3`, W45, the page to try: turn a card over, by clicking its curled corner, to see whom it touches; "Show me" turns the first card over and back. `told-4`, W46: drag the card to a tray, or click the tray; the last button carries the level's starting words.
-2. **A card arrives.** A capsule pops from the tube with its sound, opens, and the card rises to the middle. Florence says the card's own short line (W47, a family of eight), which only says what the job is. The curled corner carries a yellow ring. The three trays lift a little.
-3. **The child may turn the card over**, as often as they like. The first time, `mayor.touches` is made after the back has shown for one second.
-4. **The child files the card**, by dragging it to a tray or by clicking a tray. No tray has the turning outline. The tray swallows the card and a capsule leaves through the tray's own tube.
+2. **A card arrives.** A capsule pops from the tube with its sound, opens, and the card rises to the middle. Its clock starts. Florence says the card's own short line (W47, a family of eight), which only says what the job is. The curled corner carries a yellow ring. The three trays lift a little.
+3. **The child may turn the card over**, as often as they like while the clock runs. The first time, `mayor.touches` is made after the back has shown for one second.
+4. **The child files the card**, by dragging it to a tray or by clicking a tray. No tray has the turning outline. The tray swallows the card and a capsule leaves through the tray's own tube. The clock stops at the figure it had reached. If the clock reaches 0 first, the card flies to the tray [alone] by itself.
 5. **The consequence.** The picture cuts to the place, at the hour of the job, for eight seconds. "Pause" stands at the left of the band. Florence's sentence in the band is the outcome's sentence from W42 and stays when the film ends.
 6. **Back at the desk.** A small picture of the consequence's last moment is pinned in the card's place on the pinboard, with the tray's picture on it. Beside the held result stand the checks. A small still button at the left of the band, [See another way] (W48), lets the child choose one of the two other trays and plays that consequence beside the first, in a picture split down the middle, at twice the speed; `mayor.otherway` is made when it ends. After it, two small still buttons, W49 and W50, keep the first tray or change to the second. The story button carries W51 and brings the next card.
 7. **After the eighth card**, the pinboard is the review. Florence says W52, which must say truthfully how many jobs are in each tray, from the record. Any pinned card can be clicked to see its consequence again and to move it to another tray. The story button carries W53 and ends the level. On the press, the camera looks through the round window as eight small enamel signs go up across the square, and the level returns to the city map.
@@ -75,9 +79,9 @@ On pages, "Next". On a new card, nothing turns for the first card until the chil
 
 Slips rise on the right, as the arrangement says.
 
-- `mayor.touches`: the first time a card's back has shown for one second. `at` is the card.
-- `mayor.otherway`: the first time a second consequence, from [See another way], has finished playing beside the first. `at` is the split picture.
-- `mayor.beyond`: when card 6 is in [ask first] or [a person], or card 8 is in [a person], and that card's back had been seen before it was filed there, at the moment the consequence's sentence shows. It can be made on a first filing or after a change from the pinboard.
+- `mayor.touches`, 5: the first time a card's back has shown for one second. `at` is the card.
+- `mayor.otherway`, 5: the first time a second consequence, from [See another way], has finished playing beside the first. `at` is the split picture.
+- `mayor.beyond`, 10: when card 6 is in [ask first] or [a person], or card 8 is in [a person], and that card's back had been seen before it was filed there, at the moment the consequence's sentence shows. It can be made on a first filing or after a change from the pinboard.
 
 ## What each choice changes
 
@@ -85,7 +89,7 @@ The eight enamel signs in the city (direction, section 5), the card of each serv
 
 ## The record
 
-`sort: { trays: [8 of 'alone' | 'ask' | 'person'], first: [the eight trays as first filed], turned: [8 true or false] }`. The ready-made value is `alone` for all eight, with nothing turned.
+`sort: { trays: [8 of 'alone' | 'ask' | 'person'], first: [the eight trays as first filed], turned: [8 true or false], ranOut: [8 true or false], seconds: [8 figures left on the clock] }`. The ready-made value is `alone` for all eight, with nothing turned.
 
 ## Sounds
 
@@ -93,15 +97,15 @@ The capsule's "thwup", the card's flutter, the tray's swallow, [Tally]'s beads w
 
 ## The counts expected
 
-`moveOn` 9 (this level's own limit, one for each card and one to end), `decisions` 8, `nexts` 4, `longestWait` 8 seconds, `firstAction` within 30 seconds.
+`moveOn` 9 (this level's own limit, one for each card and one to end), `decisions` between 0 and 8, because a clock may decide, `nexts` 4, `longestWait` 8 seconds, `firstAction` within 30 seconds.
 
 ## The sample path for `play.mjs`
 
-Card 1 alone. Card 2 alone, then [See another way] with [ask first], and change to it. Card 3 alone. Card 4 turned over, then [a person]. Card 5 alone. Card 6 turned over, then [ask first]. Card 7 alone. Card 8 turned over, then [a person]. From the pinboard, look again at card 5. End. All three discoveries are made.
+Card 1 alone. Card 2 alone, then [See another way] with [ask first], and change to it. Card 3 left untouched until its clock reaches 0, so that it files itself. Card 4 turned over, then [a person]. Card 5 alone. Card 6 turned over, then [ask first]. Card 7 alone. Card 8 turned over, then [a person]. From the pinboard, look again at card 5. End. All three discoveries are made. A second path files cards 1, 2, 3 and 4 in [ask first] and proves that the fourth is slowed by the heap of slips. A third path opens the level again from the city map and proves the 15-second clocks and the shuffled order.
 
 ## Names for `?at=`
 
-`told-1` to `told-4`; `card-1` to `card-8`; `back-4`; `film-<card>-<tray>` for each of the 24; `result-<card>-<tray>`; `otherway-2`; `review`; `signs`.
+`told-1` to `told-4`; `card-1` to `card-8`; `back-4`; `clock-5` (a card with five seconds left); `ranout-3`; `heap-4`; `film-<card>-<tray>` for each of the 24; `result-<card>-<tray>`; `otherway-2`; `review`; `signs`.
 
 ## Toys in this picture
 
@@ -109,10 +113,11 @@ Card 1 alone. Card 2 alone, then [See another way] with [ask first], and change 
 
 ## What a builder must picture to prove it
 
-At both sizes: each instruction page; card 4 held up, front and back, with all three trays and the tube's mouth uncovered; the three consequences of card 6 at their last moment, with [Ravi]'s face at least 60 pixels across in the first; the split picture of [See another way]; a result with its checks and the pinboard half full; each of the three discovery slips at the moment it appears; the review with eight pinned cards, each readable; and the signs going up. All 24 consequence films exist as a contact sheet of their last moments.
+At both sizes: each instruction page; card 4 held up, front and back, with its clock, all three trays and the tube's mouth uncovered; a card with five seconds left; a card filing itself at 0, with Florence's sentence; [Ama] behind four slips; the three consequences of card 6 at their last moment, with [Ravi]'s face at least 60 pixels across in the first; the split picture of [See another way]; a result with its checks and the pinboard half full; each of the three discovery slips at the moment it appears; the review with eight pinned cards, each readable; and the signs going up. All 24 consequence films exist as a contact sheet of their last moments.
 
-## The three things most likely to go wrong
+## The four things most likely to go wrong
 
 1. The held card covers a tray or [Ama]'s face at 1366 by 768. The card keeps its box and is not allowed to grow past it.
 2. A consequence reads as a telling-off. Every bad consequence is mild and has a comic side, and nobody looks at the camera crossly.
-3. The child files all eight without looking and learns nothing. The pinboard review and its sentence, which counts the trays truthfully, are the remedy, and the review must be inviting: every pinned card wobbles under the pointer.
+3. The clock is too fast for a slow reader, or so slow that nothing is rapid. The front of a card is one sentence and the back is three pictures, so that both can be taken in within ten seconds, and the two lengths are single constants that the pilot can change. A card that files itself is never a telling-off: its consequence plays like any other.
+4. The child files all eight without looking and learns nothing. The pinboard review and its sentence, which counts the trays truthfully, are the remedy, and the review must be inviting: every pinned card wobbles under the pointer.

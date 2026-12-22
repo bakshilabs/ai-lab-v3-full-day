@@ -111,7 +111,7 @@ The ice drill has broken. For three days there are six water wagons a day, which
 - The wash-houses without water: [Running well] loses 1.
 - The drill's cooling tank: if it has water on both the first evening and day 2, the drill is mended, and on day 3 every place has water whatever the barrels do. If not, on day 3 the shortage goes on and [Running well] loses 4, and loses 2 more if the sprinklers had no water on either of the first two days.
 - The fountain with water while any neighbourhood is dry: [Trust] loses 1 more.
-- [Tally]'s response is places 1, 2, 3, 4, 5 and 8, and its count is homes with full taps, 44 of 50. It gives 10, 4, 7, 6; then 10, 4, 7, 4; then 4, 4, 7, 2, and ends badly. [Ama]'s is places 1 to 6 and gives 9, 10, 10, 9; then 9, 10, 10, 10; then 3, 10, 10, 10, and ends badly, because nobody mended the drill. [Bea]'s is places 1, 2, 8, 9, 11 and 12 and ends at 4, 10, 10, 10. Places 1, 2, 7, 10, 11 and 12 give 9, 10, 10, 9; then 9, 10, 10, 10; then 10, 10, 10, 10.
+- [Tally]'s response is places 1, 2, 3, 4, 5 and 8, and its count is homes with full taps, 44 of 50. It gives 10, 4, 7, 6; then 10, 4, 7, 4; then 4, 4, 7, 2, and ends badly. [Ama]'s is places 1 to 6 and gives 9, 10, 10, 9; then 9, 10, 10, 10; then 3, 10, 10, 10, and ends badly, because nobody mended the drill. [Bea]'s is places 1, 2, 8, 9, 11 and 12 and ends at 4, 10, 10, 10, which is badly, for the same reason. Places 1, 2, 7, 10, 11 and 12 give 9, 10, 10, 9; then 9, 10, 10, 10; then 10, 10, 10, 10.
 
 ### The power failure
 

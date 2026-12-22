@@ -30,7 +30,7 @@ The base can be lost for a while, and nobody is ever hurt. The design brief of t
 
 **Florence is never wrong, never incomplete and never unsure.** Florence does not run the base. Keeper does. Florence came with the child, and her work in this game is to read out what each instrument shows and say which instrument said it, to lay two pieces of evidence side by side, and to say plainly when the evidence so far does not yet settle a question. She never states a sensor's reading as a fact about the room; she says which sensor shows it. She never names the faulty part before the child has found it, never recommends a repair, and never says how sure she is.
 
-Part 2 gives Florence the place that Keeper has here. It says "find the sensor misleading Florence", and its approved briefing says "Florence uses information from sensors to make decisions". A sensor that misleads Florence would make Florence wrong, which the owner has ruled out four times. In this direction every such place belongs to another machine. The briefing sentence is question 1 for the owner.
+Part 2 gives Florence the place that Keeper has here. It says "find the sensor misleading Florence", and its approved briefing says "Florence uses information from sensors to make decisions". A sensor that misleads Florence would make Florence wrong, which the owner has ruled out four times. In this direction every such place belongs to another machine. The briefing's second sentence goes to the writer for the smallest change that gives the deciding to the base's computer (item A1 of `WORDS-NEEDED.md`), and nothing else in the briefing is changed.
 
 - **The sensors.** Each is a small pale box on a wall with a round window that shows its reading in figures, a cap in the colour and shape of its system, and a glass pipe leaving its foot. A sensor can be **stuck** (it shows one figure whatever happens), **slow** (it shows what was true a while ago), **dusty** (it shows far too little), or **in the wrong place** (it is right about the spot where it sits and misleading about the room). A sensor has no face and is never mocked.
 - **The data pipes.** Glass pipes under the floor carry each sensor's readings as lit shapes that travel along them. A junction can be turned the wrong way, so that good data arrives at the wrong place, arrives late round a long loop, or arrives twice.
@@ -100,7 +100,7 @@ The block style of the built games with full lighting effects: soft shadows, glo
 | 7 Mars Base Studio | A clear morning | Bright, open, playful |
 | 8 Closing | Day 4, 18:30 | Sunset through the Common Room window, supper with the lights on |
 
-Clocks show the day and the time in figures. Whether the child reads "Day 2" or the real word "Sol 2" is question 6 for the owner.
+Clocks show the day and the time in figures. The clock says "Day 2", which is the director's recommendation; whether it should say "Sol 2" is a question the building does not wait for.
 
 ## 5. The arc of the hour and how the base changes
 

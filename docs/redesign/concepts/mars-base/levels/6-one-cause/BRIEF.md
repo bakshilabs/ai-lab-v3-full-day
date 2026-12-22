@@ -62,6 +62,10 @@ The violet line begins at the power sensor outside. Its glass face is caked with
 
 **The mast camera** has the power sensor in the middle with a yellow ring; a click opens its card at the right, from 930 to 1250 across and 100 to 400 down, with its figure and one sentence. **The Storeroom** has the battery at the right of the middle with a yellow ring on its glass tube; a click reads the tube. In both, the stamp is in the band and can be placed on the ringed thing, and "Back to the Control Room" is a still yellow button.
 
+## Further words of the revision
+
+When the board opens, Florence's sentence W278 gives the gauges' figures. W279 follows a changed brain card and W280 a restart of Keeper, each in place of the matching case of W181. The pale sheet of "Pause" carries W274 of level 5.
+
 ## Step by step
 
 1. **The dark.** A held sentence with Keeper's bubble (W171, W172): Keeper says that it has been told there is no power left, and that it is saving power in the heat, the water and the air. Florence's sentence says what is seen in the rooms and that all three systems changed in the same minute.

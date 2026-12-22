@@ -1,6 +1,6 @@
 # Level 1: Sensor Hunt
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W13 to W42 are in `../../WORDS-NEEDED.md`. About 8 minutes. Port 9331.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W13 to W42, W289 and W290 are in `../../WORDS-NEEDED.md`. About 8 minutes. Port 9331.
 
 ## What this level is for
 
@@ -54,7 +54,7 @@ The second hunt is in the Common Room at 07:40. Its air sensor is on the wall be
 
 A new sensor fitted beside the vent shows 9, as the old one did.
 
-Part 2: "The wrong diagnosis wastes time and may make the base less safe." The three glass gauges of section 13 of the direction stand at the top right of every picture of this level, from 1040 to 1250 across and 16 to 86 down. In the first hunt the heat gauge shows 7 and the others 10; in the second hunt the air gauge shows 7. Each repair moves the base's clock by 10 minutes. A repair that does not help also drops that hunt's gauge by 1, to no less than 4, and moves the room in trouble one step: in the Bunk Room the frost covers a third, then a half, then most of the window; in the Common Room Mei yawns, then Idris yawns too, then Kofi. At the third step Commander Noor walks the people of that room to the warm end of the Common Room or opens the hand-worked air bottle, and the hunt goes on. Her calm sentence is W42. This level has no running clock and cannot be lost; the gauge and the clock are the cost of a wrong diagnosis, and the result strip of step 6 shows the clock's time and the gauge's figure beside the child's tries. When the faulty sensor is replaced or the air sensor is well placed, the gauge climbs back to 10.
+Part 2: "The wrong diagnosis wastes time and may make the base less safe." The three glass gauges of section 13 of the direction stand at the top right of every picture of this level, from 1040 to 1250 across and 16 to 86 down. In the first hunt the heat gauge shows 7 and the others 10; in the second hunt the air gauge shows 7. Each repair moves the base's clock by 10 minutes. A repair that does not help also drops that hunt's gauge by 1, to no less than 4, and moves the room in trouble one step: in the Bunk Room the frost covers a third, then a half, then most of the window; in the Common Room Mei yawns, then Idris yawns too, then Kofi. At the third step Commander Noor walks the people of that room to the warm end of the Common Room or opens the hand-worked air bottle, and the hunt goes on. Her calm sentence is W42. Florence's sentence for the dropped gauge is W290, and the strip's line for the clock and the gauge is W289. This level has no running clock and cannot be lost; the gauge and the clock are the cost of a wrong diagnosis, and the result strip of step 6 shows the clock's time and the gauge's figure beside the child's tries. When the faulty sensor is replaced or the air sensor is well placed, the gauge climbs back to 10.
 
 ## Step by step
 

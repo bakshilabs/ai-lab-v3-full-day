@@ -1,13 +1,13 @@
 # Mars Base: the words needed from the writer
 
-Written on 22 December 2026 by the director. Every sentence a child or a leader reads is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of them. Each item below gives the place where the words appear and what they must say. The numbers are the ones the direction and the briefs use.
+Written on 22 December 2026 by the director, and revised the same day to `docs/redesign/MARS-REVISION-BRIEF.md`: the record of game 15 is now followed as written, and only "Florence is never wrong" is kept against it. Part N at the end lists the new items, and the items of Parts H, I and K that changed are marked. Every sentence a child or a leader reads is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of them. Each item below gives the place where the words appear and what they must say. The numbers are the ones the direction and the briefs use.
 
 ## Rules for every item
 
 - Florence is never wrong, never incomplete and never unsure. She does not run the base; Keeper does. Florence reads out what an instrument shows and says which instrument showed it ("the sensor shows", "your tester shows", "the glass tube shows"). She never says that a room is warm, cold, fresh or stale as her own statement before the evidence on the screen has shown it. She never names the faulty part before the child has found it, never recommends a repair or a response, and never says how sure she is.
 - A mistake belongs to a sensor, a pipe, a brain card in the wrong job, or a setting. Nobody and nothing is blamed: not Pip, not Keeper, not a brain, not Idris.
-- Nobody is in danger. No sentence says or hints that anyone could run out of air, freeze or be hurt. The worst words are "cold", "stuffy", "tired", "dark" and "a puddle".
-- Nothing says "points", a figure or a total for discoveries, and nothing sounds like a score, a prize or a telling-off. Nothing says "trial" or "placeholder".
+- The base can be lost to a storm, and nobody is hurt. A sentence may say that a gauge is low, that the base must be left if it reaches 0, and that the storm or the night was lost. No sentence says or hints that a person could die, choke, freeze or be hurt, and the rover is always called safe and warm.
+- Nothing gives a figure or a total for discoveries, because Part 2 keeps their meter without numbers. The figures of the gauges, the clock, the times and the counts on the result strips are stated plainly as facts. Nothing sounds like a grade or a telling-off. Nothing says "trial" or "placeholder".
 - The game is played with a mouse: "click", "drag" and "press", never "tap" or "swipe". Say "check" and "plan". Clocks are read as figures.
 - Plain British English in full sentences that a child of 8 understands at first reading. An instruction page is one or two sentences of about 30 words at most. A reply to a question is at most 60 words and a hint at most 30. A discovery's sentence is one sentence in the past tense beginning "You".
 - Where an item is called a form, the writer supplies each case as a whole sentence. No sentence is to be made by dropping a figure or a name into a gap, unless the item says that it takes one.
@@ -15,9 +15,11 @@ Written on 22 December 2026 by the director. Every sentence a child or a leader 
 
 ## Part A. The owner's approved words, used exactly
 
-- **A1. The mission briefing** (opening, the briefing sheet, item W3): "Something isn't working at your Mars base! Florence uses information from sensors to make decisions. Can you investigate the different parts of the base and discover what needs fixing?" Its second sentence is question 1 for the owner. It is used as it stands until the owner answers.
+- **A1. The mission briefing** (opening, the briefing sheet, item W3). The record's words are: "Something isn't working at your Mars base! Florence uses information from sensors to make decisions. Can you investigate the different parts of the base and discover what needs fixing?" The second sentence makes Florence the one who decides from sensors that mislead, which would make her wrong. The writer makes the smallest change that removes only that: the subject of the second sentence becomes the base's computer (for example the one word "Florence" becomes "Keeper", or "The base computer"), and its verb and the rest of the sentence stay as they are. The first and third sentences are used exactly.
 - **A2. The badge title:** Systems Architect.
 - **A3. The career sentence:** "Systems engineers make sure all the different parts of a complex system work together reliably."
+- **A6. The three choices on a finished mission,** used exactly: "Continue Creating", "Replay Mission", "My Discoveries".
+- **A7. The three recap prompts,** used exactly as the questions W227, W234 and W241: "What are the stages of an AI system?", "Where can an error begin?", "How did you trace the cause?"
 - **A4. The postcard's fact,** "A Home Inside a Cave", in the draft selected in Part 2. It is proofread, not rewritten.
 - **A5. The Passport's label:** "How AI systems work", which Part 2 calls a suggested short label.
 
@@ -25,7 +27,7 @@ Written on 22 December 2026 by the director. Every sentence a child or a leader 
 
 The director chose these as working names so that the plan could be written. The writer confirms each or proposes a clearer one, and the main session then changes the plan to match. A name is kept short, and its sign or label is made larger if the clearer name is longer.
 
-- **B1. The five stages of the Chain:** sensor, data, brain, decision, action. Part 2 says "model"; the plan shows a brain card and has Florence say once that engineers call it a model (question 5 for the owner).
+- **B1. The five stages of the Chain:** sensor, data, brain, decision, action. Part 2 says "model"; the plan shows a brain card and has Florence say once that engineers call it a model (a question the building does not wait for).
 - **B2. The rooms:** Bunk Room, Control Room, Common Room, Airlock, Water Room, Air Room, Storeroom, and the Crawl Way under the floor.
 - **B3. The people:** Commander Noor, Kofi, Mei, Idris. **The fern:** Gerald.
 - **B4. The machines:** Keeper (the base computer), Pip (the helper robot), the air maker, the ice melter, the heater, the pump, the battery, the power sensor.
@@ -39,7 +41,7 @@ The director chose these as working names so that the plan could be written. The
 - **B12. The buttons:** "That is my base"; "See the whole base"; "This sensor is misleading Keeper"; "Change it for a new one"; "Move it"; "Try another place"; "Keep this place"; "One more hunt"; "Send the data"; "Test the door alarm"; "Put the pipes back as Kofi left them"; "Try another way"; "Keep these pipes"; "Run the day"; "Keep this card here"; "Change a card"; "Older tries"; "Change this part"; "Put it back"; "Repair the stage I marked"; "Chase it again"; "Try it on the model"; "Choose this"; "Play another storm"; "Try another plan"; "See the battery"; "See the power sensor"; "Back to the Control Room"; "Repair what I marked"; "Play the night again"; "Undo"; "Clear my habitat"; "Take away"; "I have finished"; "Keep the postcard"; "Florence's three questions"; "Finish".
 - **B13. The studio's pieces:** dome room, bunk room, garden dome, water room, workshop, lookout tower, corridor tube, airlock, solar panels, battery, ice melter, heater, sensor lamp. **Its levers:** lights, water, heat, day and night. These names show only under the pointer.
 - **B14. The words on instruments:** "sensor" and "your tester" as the two small labels of Sensor Hunt; "fresh" on the air needle's scale from 7 upwards.
-- **B15. The clock's day:** "Day 2" or "Sol 2" (question 6 for the owner).
+- **B15. The clock's day:** "Day 2" or "Sol 2" (built as "Day 2"; question 3 of those that remain for the owner).
 
 ## Part C. The opening (`levels/0-opening`)
 
@@ -145,18 +147,18 @@ The director chose these as working names so that the plan could be written. The
 
 - **W133, W134.** Held sentence and Commander Noor's bubble: the storm is here, and air, heat and water have all gone wrong at once.
 - **W135.** One page: each response can be tried on the model before anything is done for real.
-- **W136, W137, W138.** What the model showed for each of the three responses, as the brief's table gives them. No recommendation.
+- **W136, W137, W138.** (Revised.) What the model showed for each of the three responses, with the gauges' figures and the time as the brief's revised table gives them. No recommendation.
 - **W139.** The page to try: open a room and click one stage of its line.
 - **W140 to W144.** Forms for the look inside each of the five stages in the crisis, each taking the system: what went in and what came out.
 - **W145.** The sensor shows one figure and the tester beside it shows another. Two cases: they differ, and they are the same.
 - **W146.** The glass tube shows a figure and the water sensor shows a figure. Two cases, as W145.
 - **W147.** Three forms, for a repair that found the fault: a sensor that was stuck, with its cause; a junction that had been turned; a line that was set wrongly.
-- **W148.** A repair that found nothing: the part was in order, and ten minutes have passed.
-- **W149.** A form for the knock that followed: working there disturbed another line for a moment. It takes the line.
+- **W148.** (Revised.) A repair that found nothing: the part was in order.
+- **W149.** (Revised.) A form for the new failure that followed: working there jogged the valve of another line's machine shut, and that line now needs a repair. One whole sentence for each of the three lines.
 - **W150, W151, W152.** The water brain's line: set at 3, 4 or 5, the pump has gone quiet; set higher, the pump still runs too much; set lower, the tank would run low.
-- **W153.** Commander Noor's bubble at step 3: she has taken that room's people to the Common Room.
-- **W154.** The strip's fact, which takes the minutes: how long it took.
-- **W155, W156, W157.** The strip's three check sentences: air, heat and water all came back; everybody stayed comfortable; no healthy part was changed.
+- **W153.** Not used after the revision.
+- **W154.** (Revised.) The strip's fact, which takes the minutes and seconds: how long the storm took.
+- **W155, W156, W157.** (Revised.) The strip's three check sentences, each a short name of the check that can stand beside a tick, a dash or a cross: air, heat and water back before any gauge reached 0; no healthy part changed; every repair sent to a stage that had been opened.
 - **W158.** The strip's last line, without a mark: the three faults were at three different stages. It names them from the record; one whole sentence for each of the three storms.
 - **W159, W160.** Florence's sentence with the result: where no repair was wasted, and where one or more was. No blame.
 - **W161.** The hand-over: the storm will blow all night.
@@ -175,8 +177,8 @@ The director chose these as working names so that the plan could be written. The
 - **W178.** The power sensor's card: it measures how much power the base has, and it shows 0.
 - **W179.** The battery's glass tube shows 7.
 - **W180.** Both seen: the power sensor shows 0 and the glass tube on the battery shows 7.
-- **W181.** A form for a repair that did not help. Whole sentences for a brain, for Keeper's decision, for a machine or a room's sensor or pipe, for the violet pipe and for the battery.
-- **W182.** The page to try: drag the brush across the glass.
+- **W181.** (Revised: each sentence also says what it cost, as the brief's table gives it.) A form for a repair that did not help. Whole sentences for a brain, for Keeper's decision, for a machine or a room's sensor or pipe, for the violet pipe and for the battery.
+- **W182.** (Revised: one sentence in the band, not a page.) Drag the brush across the glass.
 - **W183.** During the recovery: the power sensor shows 7, and Keeper has stopped saving power.
 - **W184.** At dawn: in order, what the child did, from the three brains to the brush.
 - **W185.** Commander Noor's bubble: how can the base make sure that one dusty sensor never does this again?
@@ -201,17 +203,17 @@ The director chose these as working names so that the plan could be written. The
 - **W214, W215.** The Data Pipes card: where the heat data was going, and where the child sent it; a second form that adds the wall the child chose.
 - **W216, W217, W218.** The Wrong Brain card: every job has the card that suits it, with the child's line; one job was kept with another card; the level was left before all three were kept.
 - **W219, W220.** The Fault Chase card: the child walked back along the Chain and found the crossed pipes; the child changed a healthy part first and then found them.
-- **W221 to W224.** The crisis card: one form for each response, each saying what it gave and what it cost; and W224, the three faults at three stages.
+- **W221 to W224.** (Revised.) The crisis card: one form for each response, each saying what it gave and what it cost, with the time the storm took and the lowest figure a gauge reached; and W224, the three faults at three stages.
 - **W225, W226.** The night's card: three troubles and one cause; and the backup the child chose, in three cases.
-- **W227.** Question 1: in which order do these five work, from first to last?
-- **W228, W229, W230.** Florence's replies to question 1, in the three cases of the brief.
-- **W231, W232, W233.** The hints of question 1, as the brief gives them.
-- **W234.** Question 2: where did this error begin?
-- **W235, W236, W237.** Florence's replies to question 2, in the three cases of the brief.
-- **W238, W239, W240.** The hints of question 2.
-- **W241.** Question 3: what showed that the night's three troubles had one cause?
-- **W242, W243, W244.** Florence's replies to question 3, in the three cases of the brief.
-- **W245, W246, W247.** The hints of question 3.
+- **W227.** Question 1, the record's words exactly: "What are the stages of an AI system?"
+- **W228, W229, W230.** (Revised.) Florence's replies to question 1: the five stages in order, tied to the child's morning in the Bunk Room, in the three cases of the brief.
+- **W231, W232, W233.** (Revised.) The hints of question 1, as the brief gives them.
+- **W234.** Question 2, the record's words exactly: "Where can an error begin?"
+- **W235, W236, W237.** (Revised.) Florence's replies to question 2: the child found errors that began at more than one stage, named from the record, in the three cases of the brief.
+- **W238, W239, W240.** (Revised.) The hints of question 2, as the brief gives them.
+- **W241.** Question 3, the record's words exactly: "How did you trace the cause?"
+- **W242, W243, W244.** (Revised.) Florence's replies to question 3: what the record shows the child did in the night, in the three cases of the brief. Supportive, with no blame for a lost night.
+- **W245, W246, W247.** (Revised.) The hints of question 3, as the brief gives them.
 - **W248.** Florence's closing sentence after the last question. It gives no count.
 - **W249.** Florence's sentence for a record with nothing played.
 - **W250.** The glad sentence with the postcard and the badge.
@@ -220,8 +222,8 @@ The director chose these as working names so that the plan could be written. The
 - **W253.** Florence's last sentence: the base is safe, and the next thing it needs is food.
 - **W254 to W259.** The six lines of the debrief's notes page, one for each of the five mini-games and one for the night. Each is one sentence that says what that level showed about the Chain.
 - **W260.** The small line under the postcard's picture, which Part 2 requires: the cave home is an idea for the future and not something that has been built.
-- **W261.** The three answers of question 2: in the sensor; in the data pipe; in the brain.
-- **W262.** The three answers of question 3, of the same form and length: all three began in the same minute; all three brains were told the same thing about power; the storm was blowing outside.
+- **W261.** (Revised.) The three answers of question 2, of the same form and length: only in the brain; only in a sensor; at any stage of the chain.
+- **W262.** (Revised.) The three answers of question 3, of the same form and length, each beginning "I": I changed parts until something worked; I looked at what each stage was told and followed it back; I started with the room that looked worst.
 
 ## Part L. The ledger's words (`hab/discoveries.js`)
 
@@ -234,3 +236,48 @@ Part 2 forbids any prompt about a missed discovery. The shared book shows clues 
 ## Part M. Read-aloud
 
 Part 2 asks that the briefing, the instructions, the feedback, the questions and the postcard's fact can each be read aloud when the child asks. No words are needed for this beyond those above. The writer should read every sentence aloud once, because a sentence that is heard cannot rely on a figure being seen: a sentence with two figures in it says which instrument each belongs to.
+
+## Part N. Items added by the revision of 22 December 2026
+
+### Working names
+
+- **N1. The three glass gauges:** a name for the rack ("the three glass gauges") and for each gauge (air, heat, water). Florence names them as the instrument whenever she gives one of their figures.
+- **N2. New buttons:** "Pause" and "Carry on"; "Try this storm again"; "Choose another response"; "Try the night again"; "Turn the postcard over"; "Turn it back"; "Back to the base".
+
+### Life-support Crisis
+
+- **W263.** Commander Noor's bubble when a gauge shows 2 or less: that gauge is very low, and if it reaches 0 everybody must leave the base for the rover. It takes the system: one whole sentence for each of air, heat and water. Calm.
+- **W264.** Commander Noor's order when a gauge reaches 0: suits on, everybody to the rover. It takes the system as W263 does.
+- **W265.** Florence's sentence in the rover: the storm was lost this time, everybody is safe and warm in the rover, and the stages already opened are still marked. No blame.
+- **W266.** Commander Noor's bubble on a third or later try: the storm is easing a little.
+- **W267.** The strip's fact for the gauges: the lowest figure each of the three glass gauges reached. A form that takes three figures.
+- **W268.** The strip's fact for repairs sent to healthy parts. Three whole sentences: none, one, and two or more (which takes the number).
+- **W269.** Florence's sentence with the result of a lost storm: which gauge reached 0 and at what time, with the glass gauge named as the source. It takes the system.
+- **W270.** The sentence on the model for the third response: while Keeper is off, nobody is free to mend anything.
+- **W271.** The jogged valve's look inside, two panes: the order to run went in, and nothing came out.
+- **W272.** Florence's sentence when the child switches Keeper off in the play, and W273 when the child switches it on again: what the gauges are doing now, with the gauges named as the source.
+- **W274.** The sentence under "Pause": the storm is waiting.
+
+### One Cause
+
+- **W275.** Commander Noor's order when a gauge reaches 0 in the night.
+- **W276.** Florence's sentence in the rover at night: the night was lost this time, everybody is safe, and the tiles already opened are still marked. No blame.
+- **W277.** Commander Noor's bubble on a third or later try: the wind is dropping a little.
+- **W278.** Florence's sentence when the board opens: the three glass gauges show 8, and all three are falling together.
+- **W279.** What changing a brain card cost: that system's gauge dropped by 2 while the new card learned the room. One whole sentence for each system.
+- **W280.** What restarting Keeper cost: every machine stopped for a moment and all three gauges dropped by 1.
+
+### The closing and the finished game
+
+- **W281.** The debrief's line for a crisis in which a storm was lost first. One form for one lost storm and one for more.
+- **W282.** The debrief's line for a night that was lost first. One form for one and one for more.
+- **W283, W284, W285.** The slip that "Replay Mission" opens: the question (play the mission again from the beginning; your badge, your postcard and your habitat are kept), and its two buttons.
+- **W286.** The words on the back of the postcard above the fact, if the shared layout has none: a short heading for the Discovery Stamp's fact.
+- **W287.** Florence's sentence on the sheet of the three choices.
+- **W288.** The label beside the badge in "My Discoveries": Part 2's short label "How AI systems work", proofread.
+- **W289.** Sensor Hunt's result strip: a form for the clock's time and the gauge's figure beside the child's tries.
+- **W290.** Florence's sentence in Sensor Hunt when a gauge drops after a repair that did not help: the glass gauge shows one less. It takes the system.
+
+### A name the building does not wait for
+
+No mini-game of this record is named after a fault of Florence's, so no level's name changes. The record's summary of the first mini-game, "Find sensor misleading Florence", is not shown to the child; in the game the sensor misleads Keeper.
