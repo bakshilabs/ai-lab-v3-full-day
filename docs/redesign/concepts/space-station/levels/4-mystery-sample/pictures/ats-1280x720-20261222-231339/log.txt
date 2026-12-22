@@ -7,3 +7,13 @@ picture 06-free.jpg step free
 picture 07-test-look.jpg step free
 picture 08-test-magnet.jpg step free
 picture 09-test-water.jpg step free
+picture 10-test-lamp.jpg step free
+picture 11-full.jpg step free
+picture 12-crystal.jpg step crystal
+picture 13-grit.jpg step grit
+picture 14-half.jpg step free
+picture 15-quarter.jpg step free
+picture 16-new.jpg step new
+picture 17-ask.jpg step ask
+picture 18-done.jpg step done
+picture 19-seventh-confidence.jpg step seventh

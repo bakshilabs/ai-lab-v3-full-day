@@ -48,3 +48,4 @@ body.holding #lay .hot { pointer-events: none; }
 #greta.out { left: 262px; top: 78px; width: 250px; font-size: 17px; line-height: 22px; }
 #greta.out::after { right: auto; left: -13px; top: 60px; border: 8px solid transparent; border-right: 14px solid #fffaf0; border-left: 0; }
 #spareLab { font-size: 14px; }
+body { user-select: none; -webkit-user-select: none; }   /* a double click never marks the words */

@@ -295,6 +295,17 @@ Assumed: the item asks for one sentence about fruit, but it also shows after a g
 **W39d.**
 > Tune both crops again
 
+### Added for `game/NEW-WORDS.md` (Greenhouse Tuner)
+
+**NEW-WORDS 1.**
+> Compare the two care cards
+
+**NEW-WORDS 2.**
+> I have set the controls to what red lettuces like, so that we have healthy lettuces to eat.
+
+**NEW-WORDS 3.**
+> The leaves are curled, because the plant is too hot.
+
 ## Level 2: Biggest Tomato Challenge
 
 **W40.**

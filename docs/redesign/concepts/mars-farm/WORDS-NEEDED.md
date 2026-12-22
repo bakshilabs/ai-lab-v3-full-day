@@ -311,3 +311,13 @@ For every prompt: the three answers are of about the same length, none is silly,
 ## The smallest changes to the record's approved words
 
 The revision brief asks for a list of every approved sentence of the record that says Florence can be wrong or incomplete, with the smallest change that removes only that. For game 16 there is none: the mission briefing, the badge, the career sentence and the fact say nothing of the kind and are used exactly. One recap prompt names Florence as the machine that optimised, and its one-word change is item W251. The record's descriptions of the mini-games say that Florence runs the greenhouse and games the score; they are descriptions for builders and not words for children, and in this plan those actions are Dibber's.
+
+## After the first build of Greenhouse Tuner (22 December 2026)
+
+`levels/1-greenhouse-tuner/ANSWERS.md` asks for five new items. Nothing already written is changed.
+
+- **W34b.** Florence, after a test that earns Yusuf's tick while one part of a plant still shows a small sign. Two forms, for tomatoes and for red lettuce. It must say that the plants have grown a good crop, that one part still shows a small sign, and that clicking that part shows Yusuf's note about it. It must not say "healthy" and must not name the control. One or two sentences, about the length of W35.
+- **W37e.** The story button that goes on from the red lettuce to the two care cards. At most five words, in the manner of W37a.
+- **W37f.** Yusuf's bubble when he sets the controls himself for the red lettuce. He says plainly that he has set them to what lettuce likes, so that there is lettuce to pick. One sentence, about the length of W37b.
+- **W38a.** Yusuf's note on the lettuce's spike when only the heat is too high. It must say that a lettuce that is too warm shoots up to flower and turns bitter, and name no other control.
+- **W38b.** The same note when only the light is too high. It must say that a lettuce that is too brightly lit shoots up to flower and turns bitter, and name no other control. W38 stays for a lettuce that is both too warm and too brightly lit.
