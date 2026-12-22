@@ -1,8 +1,8 @@
 # Mars Base: the direction
 
-Mars Base is game 15 of the AI Lab, for children aged 8 to 12, and it is designed mainly for children of 10 and 11. It is the third game of chapter 3, which is set on Mars. This document is the whole direction of the game. One director made every decision here: the story, the place, the cameras, the light, the activities, the numbers, the pace and the sound. Builders build what is written and make no design decisions of their own. The director has written no sentence for a child. Every sentence a child reads is written by the project's writer, and `WORDS-NEEDED.md` lists each one with its place and what it must say. Names of rooms, people, machines and buttons in this plan are working names, which the writer confirms or replaces. Nothing is built until the owner has seen this plan.
+Mars Base is game 15 of the AI Lab, for children aged 8 to 12, and it is designed mainly for children of 10 and 11. It is the third game of chapter 3, which is set on Mars. This document is the whole direction of the game. One director made every decision here: the story, the place, the cameras, the light, the activities, the numbers, the pace and the sound. Builders build what is written and make no design decisions of their own. The director has written no sentence for a child. Every sentence a child reads is written by the project's writer, and `WORDS-NEEDED.md` lists each one with its place and what it must say. Names of rooms, people, machines and buttons in this plan are working names, which the writer confirms or replaces.
 
-The plan was written on 22 December 2026 to `docs/redesign/MARS-DIRECTORS-BRIEF.md`. Its source is the record of game 15 in `docs/briefs/mini-game-design-bible-part-2.txt` (from line 2211), which this plan calls "Part 2". The five mini-games, the final challenge, the three recap prompts, the mission briefing, the badge, the career sentence, the creative direction and the postcard topic are the owner's and are used as given. Where Part 2 disagrees with the owner's standing rules, the standing rules win and the place is listed in `QUESTIONS-FOR-OWNER.md`.
+The plan was written on 22 December 2026 to `docs/redesign/MARS-DIRECTORS-BRIEF.md`. Its source is the record of game 15 in `docs/briefs/mini-game-design-bible-part-2.txt` (from line 2211), which this plan calls "Part 2". The five mini-games, the final challenge, the three recap prompts, the mission briefing, the badge, the career sentence, the creative direction and the postcard topic are the owner's and are used as given. **Revised on 22 December 2026** to `docs/redesign/MARS-REVISION-BRIEF.md`. The owner said of the Mars plans: keep only "Florence is never wrong" and otherwise follow the record as written. So the record of game 15 is followed as written. Put back are: play against a running clock in Life-support Crisis and in the final challenge, a storm and a night that can be lost and tried again, measures with figures (the three glass gauges, times and counts on the result strips), the record's three recap prompts in the record's own words, and the stamp at 75 Discovery Points. The one rule kept against the record is that Florence is never wrong, never incomplete and never unsure; the mistakes belong to Keeper's sensors, pipes and brain cards. Building starts when the six Mars plans have been brought into agreement, without the owner seeing this plan again, so wherever a question for the owner is still open, the builders build the director's recommendation.
 
 If you are a builder, read this document, then `BUILDER-RULES.md`, then the brief of your own level in `levels/<n>-<name>/BRIEF.md`.
 
@@ -20,7 +20,7 @@ The child is the base's systems engineer, newly arrived. The lander of the game 
 
 Over three Mars days the child finds the sensor that is misleading Keeper, puts the data pipes under the floor in order, tests Keeper's three brain cards and puts each into the job it suits, and chases one silly robot action backwards to where it really began. On the afternoon of the third day a dust storm arrives and air, heat and water go wrong together, each for a different reason. That night everything dims at once, and the child finds that this time three troubles have one cause. The child repairs it with their own hand and watches the base come back to life, room by room, as the storm clears at dawn.
 
-Nobody is ever in danger. The base has a safe room, the Common Room, with a heater, an air bottle and a water barrel that are worked by hand, and the commander moves everyone there whenever a room becomes uncomfortable. A failure in this game is a cold room, a yawn, a puddle, a dark supper or a robot doing something daft. It is never a person who cannot breathe.
+The base can be lost for a while, and nobody is ever hurt. The design brief of the record is "keep a Mars base alive", so in the storm and in the night the base's reserves of air, heat and water are real measures that fall. If one of them reaches 0, Commander Noor orders everyone into their suits and out to the rover, which is warm and has its own air, and the child tries again. In the calmer levels a failure is a cold room, a yawn, a puddle, a dark supper or a robot doing something daft. No picture ever shows a person who cannot breathe, who is hurt or who is afraid.
 
 **The thing that repeats is the Chain.** In every level the same five pictures stand in the same order from left to right: an eye for the sensor, a glass pipe with a dot in it for the data, a card with a brain on it for the model, a signpost for the decision and a robot hand for the action. The Chain is not only a diagram. In the base it is real: each of the three systems is a line of its own colour and shape that the child can follow with their eyes from a sensor box on a wall, down a glass pipe under the floor, up into a brain card in Keeper's rack, across Keeper's decision window, and out to the machine that acts. By the last level the child reads any trouble in the base by walking that line.
 
@@ -43,6 +43,7 @@ Part 2 gives Florence the place that Keeper has here. It says "find the sensor m
 - **Things the child can see.** Frost on a window, breath in the air, a steaming mug, the ribbons on an air vent (they flutter when air moves), the glass tube on the side of the water tank (it shows the real level), the glass tube on the battery, and Gerald. Gerald is the crew's fern in a red pot, who is carried from room to room, droops in stale air and perks up in fresh air.
 - **The hand tester.** It is the child's own tool: a chunky handheld dial with a clip, which the child drags to a place in a room. Its needle and figure show the heat or the air at that exact place. It works by itself, with no pipe and no Keeper, and in this game it is always right. It is the one instrument Florence calls "your tester".
 - **The people.** The crew say how they feel, and they are the experts on that. They put on hats, yawn, wrap up in blankets, or take their jumpers off.
+- **The three glass gauges.** A rack of three glass tubes stands in the Control Room beside Keeper and is not joined to Keeper: the dial of the spare air bottles, a glass thermometer and the sight tube of the reserve water barrel. Each shows the base's true reserve of air, heat or water as a whole figure from 0 to 10, with its system's shape. They are always right. Section 13 says how they are used.
 
 **How trouble looks, the same in every level.** A room in trouble shows it in the room first: frost, breath, drooping, a puddle, darkness. Keeper's alarm is a red-orange lamp with black stripes that turns slowly, with a triangle holding an exclamation mark beside the thing concerned and a two-note chime. It is never yellow, because yellow means clickable, and nothing flashes faster than twice a second. A healthy stage carries a teal circle with a dot. A faulty stage carries a red-orange triangle. A stage not yet looked at carries nothing. These marks are told apart by shape as well as by colour.
 
@@ -103,7 +104,7 @@ Clocks show the day and the time in figures. Whether the child reads "Day 2" or 
 
 ## 5. The arc of the hour and how the base changes
 
-Part 2 gives the hour as 2 minutes of briefing, 45 minutes of mini-games and final challenge, 9 minutes of creative exploration, 2 minutes of debrief and recap, and 2 minutes of discussion. This plan gives the opening 2 minutes, Sensor Hunt 8, Data Pipes 8, Wrong Brain 9, Fault Chase 8, Life-support Crisis 8, the final challenge 4, the studio 9 and the closing 2. These are aims and no clock enforces them.
+Part 2 gives the hour as 2 minutes of briefing, 45 minutes of mini-games and final challenge, 9 minutes of creative exploration, 2 minutes of debrief and recap, and 2 minutes of discussion. This plan gives the opening 2 minutes, Sensor Hunt 8, Data Pipes 8, Wrong Brain 9, Fault Chase 8, Life-support Crisis 8, the final challenge 4, the studio 9 and the closing 2. These are aims and no clock enforces them, as Part 2 says of its time plan. The clocks inside Life-support Crisis and the final challenge are part of the play and are a different thing.
 
 Each level is a different kind of play, and no two share a main action.
 
@@ -113,8 +114,8 @@ Each level is a different kind of play, and no two share a main action.
 | 2 Data Pipes | A turning puzzle | Clicks junctions to turn them, sends the data and watches it flow |
 | 3 Wrong Brain | An experiment at a bench | Slots a brain card into a job, runs a day, drags the line |
 | 4 Fault Chase | Detective work, backwards | Opens each stage from the action back, stamps it healthy or faulty |
-| 5 Life-support Crisis | Triage across the whole base | Chooses a response, moves between rooms and the three lines, sends a crew member to one stage |
-| 6 One Cause | One deduction and one physical repair | Follows one shared signal out of the base and brushes the dust from a sensor |
+| 5 Life-support Crisis | Triage across the whole base, against a running clock | Chooses a response, moves between rooms and the three lines, sends a crew member to one stage while the gauges fall |
+| 6 One Cause | One deduction and one physical repair, against a running clock | Follows one shared signal out of the base and brushes the dust from a sensor before a gauge reaches 0 |
 | 7 Mars Base Studio | Free building | Places and joins modules, paints them, switches water, lights and heat on |
 
 Every level leaves a mark on the base, and the base view, which is the game's home screen, is drawn from the child's record each time it is shown.
@@ -131,13 +132,21 @@ Every level leaves a mark on the base, and the base view, which is the game's ho
 
 The game begins as every game does since 14 December: a title screen with the game's name and one "Start" button, then the chapter's map with the earlier games marked as finished, then a press on this game's sign and a journey that can be skipped. Nothing of a level runs behind the title screen.
 
-The shared world module (`docs/redesign/concepts/world/`) knows the twelve towns of Earth and has no land for Mars. Chapter 3 needs a map of its own, which is a shared piece that no single director owns; it is question 8 for the owner and a note for the main session. What Mars Base needs from it is small: a place for the base at the foot of a cliff, east of the landing site of Mars Landing, with a track between them. If no Mars map exists when the opening is built, the opening goes from the title screen straight to the journey.
+The shared world module (`docs/redesign/concepts/world/`) knows the twelve towns of Earth and has no land for Mars. Chapter 3 needs a map of its own, which is a shared piece that no single director owns; the design agent who brings the six Mars plans into agreement decides it. What Mars Base needs from it is small: a place for the base at the foot of a cliff, east of the landing site of Mars Landing, with a track between them. If no Mars map exists when the opening is built, the stand-in is to have none: the opening goes from the title screen straight to the journey, the base view shows no globe button, and "Finish" at the end of the closing returns to the base view.
 
 The hand-over from the game before is taken from Part 2: "Landing succeeds, but the permanent Mars base introduces whole AI systems rather than one model." So the journey begins beside the lander. The child and Florence ride in the open rover with Idris driving, east across the plain for about twenty seconds, as the sun goes down behind them. The lander grows small, the cliff grows large and turns red-gold, and the base's windows come on one by one as the rover arrives. The lander is drawn by Mars Landing's shared place if that exists when the opening is built; if it does not, a plain four-legged block lander is drawn. The journey reuses the journey engine in `docs/redesign/concepts/city-streets/journey/` with a route file of its own.
 
-The approved mission briefing is then shown, as Part 2 asks, on one briefing sheet in the picture with Florence beside it, before any play. Its words are the owner's, subject to question 1.
+The approved mission briefing is then shown, as Part 2 asks, on one briefing sheet in the picture with Florence beside it, before any play. Its words are the owner's, with the one smallest change that item A1 of `WORDS-NEEDED.md` asks of the writer, so that the base's computer and not Florence is the one that decides from the sensors.
 
-Part 2 also asks that a child who opens a finished mission is offered "Continue Creating", "Replay Mission" and "My Discoveries", and that a new player is offered Game 0. Both are shared parts that do not exist yet (`docs/redesign/part-2-audit/SHARED-SYSTEMS.md`, sections 5 and 7). This game uses them when they exist and builds none of its own.
+Part 2 also asks that a child who opens a finished mission is offered "Continue Creating", "Replay Mission" and "My Discoveries", and that a new player is offered Game 0. Both are shared parts that do not exist yet (`docs/redesign/part-2-audit/SHARED-SYSTEMS.md`, sections 5 and 7). Game 0 is left to the shared work and this game builds nothing for it.
+
+The three choices have a stand-in that the builder of the joined game builds, in `game/finished.js`. When the game is opened with a record in which the mission is complete, the base view is shown at dusk with one pale paper sheet in the middle of the picture, from 340 to 940 across and 150 to 430 down, holding three yellow buttons one above another, each 520 wide and 64 high, with the record's own words: "Continue Creating", "Replay Mission" and "My Discoveries". None has the turning outline, because the choice is the child's own.
+
+- **"Continue Creating"** opens Mars Base Studio with the saved habitat.
+- **"Replay Mission"** asks once on a small paper slip with two yellow buttons (W283 to W285). On yes it starts a new attempt: the levels' records and the discoveries of the attempt are cleared, and the badge, the postcard, a stamp already earned and the studio's habitat are all kept. A stamp not yet earned can be earned by the new attempt.
+- **"My Discoveries"** opens the reveal of the closing (the postcard, the badge with its career sentence, the stamp and the fact if earned, and the label "How AI systems work"), with a still yellow button to the shared "My discoveries" book.
+
+The sheet has a small still yellow button "Back to the base" at its foot, which shows the base view with every plate open.
 
 ## 7. The base view as home
 
@@ -155,7 +164,7 @@ The game keeps one record on the device under `marsbase.v1`, the list of finishe
 
 ### What the child sees
 
-The child sees discoveries in Florence's discovery glass and in the "My discoveries" book, made with the shared module `docs/redesign/concepts/discovery/`. The child never sees or hears "points", a figure or a total. The game counts in code only. A discovery's slip appears with `slip: 'top'`, beside the map button, and every brief requires a picture of each slip at the moment it appears, to prove that it covers nothing pressable.
+The child sees discoveries in Florence's discovery glass and in the "My discoveries" book, made with the shared module `docs/redesign/concepts/discovery/`. Part 2 keeps the "subtle non-numeric progress meter" for Discovery Points, so the child sees no figure or total for them, and the game counts in code only. The count matters at one moment: 75 or more at the end of the final challenge earns the Discovery Stamp. A discovery's slip appears with `slip: 'top'`, beside the map button, and every brief requires a picture of each slip at the moment it appears, to prove that it covers nothing pressable.
 
 ### The ledger: `hab/discoveries.js`
 
@@ -177,11 +186,11 @@ Part 2 gives fifteen events, three for each mini-game, worth 5, 5 and 10. Each i
 | `chase.sequence` | 10 | The child stamps the faulty stage "Fault here" after opening that stage and at least two others, and before changing any healthy part in that case. |
 | `crisis.sources` | 5 | In the crisis, the child first clips the tester beside a sensor, or clicks a glass tube, in a room whose line has not yet had a repair sent to it. |
 | `crisis.responses` | 5 | The child has tried two of the three emergency responses on the model base before choosing one. |
-| `crisis.evidence` | 10 | All three systems are back, every repair the child sent was to a stage the child had opened first, and no healthy part was changed. |
+| `crisis.evidence` | 10 | All three systems are back before any gauge reached 0, every repair the child sent in that storm was to a stage the child had opened first, and no healthy part was changed in that storm. |
 
 The final challenge and the studio earn nothing, as Part 2 says. A child can finish the game with no discoveries at all.
 
-Part 2 scopes points to one mission attempt and keeps earned rewards through any replay. The shared module does not yet do either (audit, section 3). This game's ledger is written so that it needs no change when the module gains attempts.
+Part 2 scopes points to one mission attempt and keeps earned rewards through any replay. The shared module does not yet do either (audit, section 3). The stand-in is in the game: `game/finished.js` keeps the number of the attempt and the earned rewards under `marsbase.rewards.v1`, and "Replay Mission" clears `marsbase.discovery.v1` after the rewards have been written there. A level played again inside one attempt never earns an event twice, which the shared module already ensures.
 
 ### The Mission Debrief
 
@@ -189,19 +198,19 @@ The debrief is one sheet made from the record, on the Chain board in the Control
 
 ### Florence's three questions
 
-Part 2 gives three prompts. Each is made into a question that meets the standard of `docs/redesign/QUIZ-RETHINK-BRIEF.md`: it is answered by reasoning from the evidence on its own screen, and its three answers are a real decision. The closing's brief gives each in full.
+The record gives three recap prompts, and they are used in the record's own words: "What are the stages of an AI system?", "Where can an error begin?" and "How did you trace the cause?". The questions this plan first wrote in their place are withdrawn. As the record says, they are supportive, they never block, and they reflect the child's experience: the evidence on each sheet is made from the child's own record. Each has three answers of the same form and a "Give me a hint" button, as every game's questions have. The closing's brief gives each in full.
 
-1. **"What are the stages of an AI system?"** is a picture question. The evidence is a small new system the child has not mended: Pip watering Gerald. Three rows each show the five pictures in a different order, and the child chooses the order in which the base really works. The tempting row puts the brain first.
-2. **"Where can an error begin?"** is a word question. The evidence is the look inside three stages of one small case, each with what went in and what came out. The child says where this error began. The tempting answer is the brain, which did the wrong thing for the right reason.
-3. **"How did you trace the cause?"** is a word question from the child's own record. The evidence is the storm afternoon and the storm night side by side, each with three troubles. The child says what showed that the night had one cause and not three.
+1. **"What are the stages of an AI system?"** The evidence is the heat line of the Bunk Room, which the child mended first, as five loose picture cards. The three answers are three orders of the five pictures.
+2. **"Where can an error begin?"** The evidence is the Chain with the child's own finds under its stages. The three answers are: only in the brain; only in a sensor; at any stage of the chain.
+3. **"How did you trace the cause?"** The evidence is the child's own night: the tiles in the order the child opened them and the places the child marked. The three answers are three ways of tracing, and Florence's reply says what the record shows the child did.
 
 ### The postcard, the badge and the career sentence
 
-Every child who finishes receives the completion postcard and the badge **Systems Architect**, with the approved career sentence beside it: "Systems engineers make sure all the different parts of a complex system work together reliably." With enough discovered at completion, the Discovery Stamp lands on the same postcard and shows the approved fact, "A Home Inside a Cave". The fact's draft in Part 2 is the owner's and goes to proofreading, not to rewriting.
+Every child who finishes receives the completion postcard and the badge **Systems Architect**, with the approved career sentence beside it: "Systems engineers make sure all the different parts of a complex system work together reliably." With 75 or more Discovery Points at the end of the final challenge, the Discovery Stamp lands on the same postcard and shows the approved fact, "A Home Inside a Cave". The fact's draft in Part 2 is the owner's and goes to proofreading, not to rewriting.
 
 The postcard's picture is made from the game's own scene: the base at dusk seen from the plain, with the cave room lit inside the cliff, the cliff red-gold, and the child's stripe and flag. This is the eighth sample picture of section 14. Part 2 asks that an illustration of a cave habitat is "clearly labelled as a concept"; the label is a sentence for the writer.
 
-The shared reveal, the stamp and the Passport do not exist yet (audit, section 4). Until they do, the closing ends with the shared `factCard()` as the built games do, and the game changes to the shared reveal when it is built. The older fact about two-out-of-three sensor voting is replaced by Part 2 and is not used.
+The shared reveal, the stamp and the Passport do not exist yet (audit, section 4). The stand-in for the reveal is `game/reveal.js`, which section 3 of `BUILDER-RULES.md` specifies: the postcard 560 pixels wide, the badge as a round paper badge 200 pixels across, the stamp in copper-coloured ink that is not the button yellow, and the fact on the postcard's back. The shared `factCard()` is not used. Nothing is built for the Passport; the rewards are written under `marsbase.rewards.v1` as `{ attempt, complete, badge: 'systems-architect', postcard: true, stamp: true or false }` so that a Passport can read them later. The older fact about two-out-of-three sensor voting is replaced by Part 2 and is not used.
 
 ## 10. Sound and music
 
@@ -240,21 +249,66 @@ In every level the child can try again without limit, earlier tries stay on show
 
 ### Clocks and "Pause"
 
-No clock in this game can run out and no level is played against a moving clock. Part 2 asks for time pressure in Life-support Crisis; section 13 says how the game gives it without a countdown. Films of data flowing or a day running can be stopped with a small "Pause" button at the left end of the band while they play.
+The base's own clock is digital and shows the day and the time in figures. In Sensor Hunt and Fault Chase it moves only when a repair is made. In Life-support Crisis and the final challenge it runs in real time, and section 13 says how. Wherever a clock runs or a film plays, a small still yellow "Pause" button stands at the left end of Florence's band; while it is on, nothing in the picture can be opened.
 
-## 13. How "time matters" without a timer, a score or a way to lose
+## 13. Time, the three gauges, and a mission that can go badly
 
-Part 2 says of Sensor Hunt that a wrong diagnosis "wastes time and may make the base less safe", and of the crisis that "time matters, but guessing creates cascading failures". The owner's rules allow no failing timer, no score and nobody in danger. The game keeps both in this way.
+The record says of Sensor Hunt that a wrong diagnosis "wastes time and may make the base less safe", of Fault Chase that "changing a healthy component can make the problem worse", of the crisis that "time matters, but guessing creates cascading failures", and that the finale is played "under time pressure". This plan first softened all of these. They are now built as written.
 
-Looking is free and acting costs time. Opening a card, clipping the tester, opening the look inside a stage and following a pipe take no time on the base's clock. A repair takes ten minutes on the base's clock, shown in figures, because a person has to walk there and do it. With each repair the rooms in trouble move one step: a little more frost, one more yawn, a little less water in the glass tube. So a child who guesses and swaps a healthy part sees the clock move, sees the room get a step worse, and sees the new trouble that the swap caused. A child who looks first acts once.
+**The three glass gauges are the measure.** Air, heat and water each show a whole figure from 0 to 10. They stand at the top right of the picture, from 1040 to 1250 across and 16 to 86 down at 1280 by 720, in Sensor Hunt, Life-support Crisis and the final challenge, drawn as three small glass tubes with the system's shape above each and its figure below. They have no box, pill or outline. A figure of 4 or less turns red-orange and gains a triangle, so that it is told by shape as well as colour.
 
-A room never passes its third step. At the third step Commander Noor walks everyone in it to the Common Room, where it is warm, and the child carries on. The level cannot be lost, and the record keeps the steps as plain facts for the debrief, never as a mark.
+**In Sensor Hunt** nothing runs in real time. A repair that does not help moves the clock by ten minutes and drops that hunt's gauge by 1, to no less than 4. The level cannot be lost.
+
+**In Fault Chase** there are no gauges. Changing a healthy part costs ten minutes and can make the trouble visibly worse, as its brief says. The level cannot be lost.
+
+**In Life-support Crisis** the clock runs. Each gauge starts at 10. While a system has a fault, its gauge falls by 1 every 30 seconds. A repair takes 15 seconds. A repair sent to a healthy stage finds nothing and starts a new failure in the next line: that line's gauge drops by 2 and its machine's valve is jogged shut, which needs a repair of its own. If any gauge reaches 0, the storm is lost, the crew go to the rover, and the child tries the same storm again with the marks of the stages already opened kept. With nothing mended the storm is lost at 5 minutes. The level's brief gives every number.
+
+**In the final challenge** the clock runs. Each gauge starts at 8 and all three fall by 1 every 30 seconds while Keeper is saving power. Changing a brain card drops that system's gauge by 2, and restarting Keeper drops all three by 1. If any gauge reaches 0, the night is lost and tried again, with the child's marks kept. With nothing done the night is lost at 4 minutes. The clock stops for good when the power sensor's figure reaches 7.
+
+**Failure is always recoverable,** as Part 2's catalogue rules ask: the child can inspect, revise and test again. A lost storm or night is followed by one story button that tries it again. After two losses in one visit the gauges fall by 1 every 45 seconds. Nothing is taken away by a loss: no discovery, no mark on the base and no earlier result. The mission is complete only when the night has been won, and the storm must be survived before the night opens.
+
+**Figures the child sees.** The gauges' figures; the base's clock; the time a storm or a night took, in minutes and seconds; the lowest figure each gauge reached; the number of repairs sent to healthy parts; and the number of storms or nights lost before the one that was won. They stand on the result strips and on the Mission Debrief as plain facts. There is no total, no grade and no comparison with other children, which Part 2 rules out. Discovery Points have no figure, as Part 2 says.
 
 ## 14. The technical frame
 
 - **Folders.** `hab/` is the shared place. `levels/0-opening` to `levels/8-closing` are the levels. `game/` is the joined game. Ports 9330 to 9338 for the levels in order and 9339 for the joined game; if one is taken, the builder uses the next free port and writes it in `NOTES.md`.
 - **`hab/` holds:** `hab.js` (the base, inside and out, in three weathers), `rooms.js`, `folk.js` (the four people, Gerald), `machines.js` (Keeper, Pip, the heater, pump, air maker, sensors, cards, the tester), `pipes.js` (glass pipes and travelling shapes), `chain.js` (the five pictures, the look inside a stage, the marks), `sky.js`, `mats.js`, `layout.js`, `alive.js`, `click.js`, `hab-sound.js`, `record.js`, `discoveries.js` and the models.
-- **The models,** each plain code with no drawing in it: `sensor-model.js`, `pipes-model.js`, `brain-model.js`, `chain-model.js`, `crisis-model.js` and `studio-model.js`. `model-check.mjs` proves every "result that must come out" in every brief. `discoveries-check.mjs` checks the ledger.
-- **The eight sample pictures,** judged by the main session before any level is started: (1) the base view on Day 1 at 16:40 with the child's stripe; (2) the Bunk Room at 07:10 with frost, breath and Idris in a blanket, from inside; (3) the Crawl Way with three glowing lines and light through the grilles; (4) Keeper and its rack under the dome at noon; (5) the Common Room at supper by lamplight with all four people; (6) the base view in the storm; (7) the power sensor outside at night with Pip; (8) the base at dusk with the cave room lit, which is the postcard. Each is taken at 1280 by 720 and 1366 by 768.
+- **The models,** each plain code with no drawing in it: `sensor-model.js`, `pipes-model.js`, `brain-model.js`, `chain-model.js`, `crisis-model.js` and `studio-model.js`. `crisis-model.js` and the night case of `chain-model.js` are functions of a list of the child's actions with the second at which each was made, and return every gauge's figure at any second, so that they can be proved without a browser. `hab/gauges.js` draws the three glass gauges and `hab/clock.js` keeps the running clock from the machine's time of day, with "Pause" and with `?clock=<seconds>` for pictures. `model-check.mjs` proves every "result that must come out" in every brief. `discoveries-check.mjs` checks the ledger.
+- **The nine sample pictures,** judged by the main session before any level is started: (1) the base view on Day 1 at 16:40 with the child's stripe; (2) the Bunk Room at 07:10 with frost, breath and Idris in a blanket, from inside; (3) the Crawl Way with three glowing lines and light through the grilles; (4) Keeper and its rack under the dome at noon; (5) the Common Room at supper by lamplight with all four people; (6) the base view in the storm with the three glass gauges at the top right showing 8, 6 and 3; (7) the power sensor outside at night with Pip; (8) the base at dusk with the cave room lit, which is the postcard. A ninth was added by the revision: (9) the rover at the foot of the cliff in the storm with its lamps on and the four people in suits and Pip inside it, safe, with the dark base behind, which is the picture of a lost storm. Each is taken at 1280 by 720 and 1366 by 768.
 - **Shared modules used and not changed:** `level-kit`, `pressable`, `instruct`, `discovery`, `debrief`, `world`, and the journey engine of City Streets.
 - **Checks.** Whole plays are run only by the main session. Builders take single pictures of single page loads, one browser at a time. A level's `play.mjs` and `mouse.mjs` are part of the level.
+
+## 15. For agreement with the other Mars games
+
+This section is for the design agent who brings the six Mars plans into agreement. Every name is a working name and may be changed to agree with the other games.
+
+### The people and machines this game names
+
+- **Commander Noor** leads the base and asks for the evidence. She wears a white jumper with the base's stripe.
+- **Kofi** is the water and heating engineer, in blue overalls, with a wrench and a mug of tea.
+- **Mei** is the doctor and looks after the air. She wears a green cardigan and carries the fern.
+- **Idris** is a trainee of about seventeen in an orange hoodie, who unpacked the base and drives the rover.
+- **Gerald** is the crew's fern in a red pot, which droops in stale air.
+- **Keeper** is the base computer, a low console with two lamp eyes, which runs air, heat and water and makes this game's mistakes when its sensors, pipes or brain cards mislead it.
+- **Pip** is a knee-high helper robot on three wheels with one arm, which does what Keeper decides.
+- **Florence** came with the child, reads out what instruments show and is never wrong.
+
+### The place and what is in it
+
+- The first permanent base, on a flat rust-red plain at the foot of a low banded cliff that rises on its east side, with a cave mouth in the cliff's foot.
+- A two-floor white base with a clear front: the Bunk Room, the Control Room under a dome and the Common Room above; the Airlock, the Water Room, the Air Room and the Storeroom, which is inside the cave, below; and a Crawl Way under the floor.
+- Outside: a solar field of three rows of panels to the south, a power sensor on a post at its edge, a mast with a dish on the cliff top, and an open rover that seats five on the west side.
+- The base carries one stripe of colour and a flag that the child chooses.
+- Four people live there. The game covers Day 1 at 16:40 to Day 4 at 18:30, with a dust storm from the afternoon of Day 3 to dawn on Day 4.
+
+### How the child arrives and leaves
+
+- **Arrival from Mars Landing.** The record's hand-over is that the landing succeeds. This game needs the lander standing on the plain, visible small on the western horizon, about twenty seconds' rover ride west of the base, on the afternoon of the landing. Idris drives the child and Florence from the lander to the base.
+- **Leaving for Mars Farm.** The record's hand-over is that the base survives but still needs a reliable food system. The last picture is from the Common Room's window at sunset on Day 4: a stack of unopened crates with a leaf on each and the frame of a greenhouse lying flat in the dust beside the base. Mei says that the fern will not feed four people.
+
+### What this game needs from the other games
+
+1. From Mars Landing: the look of the lander and the place and time of day of the landing, so that the opening ride starts beside the right lander. Until then a plain four-legged block lander is drawn.
+2. From Mars Farm: where the greenhouse stands in relation to the base, what it looks like packed, and whether Mei and the fern go on into that game.
+3. From all six: one map of Mars with this base at the foot of a cliff east of the landing site, the names of the crew or settlers if they are to be the same people across games, whether a day is called "Day" or "Sol", and whether Keeper and Pip exist in the later games.
+4. From the shared work: the postcard reveal, the three choices on a finished mission, the Passport, read-aloud and Game 0. This game builds its own stand-ins for the first two only.

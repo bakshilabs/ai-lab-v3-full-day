@@ -6,7 +6,7 @@ Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred
 
 The Sorter puts six jars of samples into the right drawers in six seconds, which no person could do. The seventh jar holds something it has never been shown, and it reaches for the nearest of its five drawers all the same. The child tests the sample with a magnet, water and a lamp, finds that it fits none of the five kinds, and either forces it into a drawer and sees what that costs, or makes a new drawer and sends a new question to the scientists on Earth. The child finds out that a machine is quick with what it knows, and that something truly new has to be handed to a person.
 
-Part 2: "Investigate specimen outside known categories", "Unknown inputs require escalation". The machine that classifies is the Sorter, not Florence, as section 3 of the direction says. Nothing on the screen says how sure Florence is. The Sorter's own counts, such as "3 of 4", are counts of the features it can see.
+Part 2: "Investigate specimen outside known categories", "Unknown inputs require escalation". The machine that classifies is the Sorter, not Florence, as section 3 of the direction says. Nothing on the screen says how sure Florence is. The record's "pattern matches and confidence" are the Sorter's: its screen shows its counts, such as "3 of 4", and its confidence as a percentage.
 
 ## Place, camera, time and light
 
@@ -43,7 +43,7 @@ Each kind has four features that can be seen and three test results.
 - **A test** takes 2 seconds to play and fills one cell of the test card with a small picture and one or two words.
 - **The crystal drawer's next step** is that Noor puts each of its samples in water to grow larger crystals. The two crystals dissolve. The unknown sample does not; it bubbles.
 - **The iron grit drawer's next step** is that Noor hangs its samples on a magnet board under the lamp to count them. The grit stays dull. The unknown sample glints.
-- **Other unknown samples for a second play** are made from the same features: one that looks exactly like moss (4 of 4) and sticks to the magnet, and one that looks exactly like a glass bead (4 of 4) and swells in water.
+- **Other unknown samples for a second play** are generated from combinations of the familiar properties, as the record asks. `makeUnknown(n)` takes the four seen features of one kind, swaps one of them for another kind's when n is odd, and takes its magnet, water and lamp results from three kinds chosen in turn; it keeps a combination only if the sample differs from every one of the five kinds on at least one test. The first six that pass, in the fixed order of the table, are the six samples of [another sample]. The first two are one that looks exactly like moss (4 of 4, 99 per cent) and sticks to the magnet, and one that looks exactly like a glass bead (4 of 4, 99 per cent) and swells in water, which shows the child that a confident machine can still be looking at something new.
 
 **Results that must come out** (`model-check.mjs`): the six labelled jars go to their own drawers with 4 of 4; the unknown sample's counts are as given; for every kind there is at least one test on which the unknown sample differs from it; bubbles belong to the unknown sample alone.
 
@@ -54,7 +54,7 @@ Each kind has four features that can be seen and three test results.
 3. **`seventh`, held.** The Sorter looks at the torn-label jar. Its screen shows all five kinds with their counts as five short rows of small squares with the figures beside them, and the crystal drawer slides open. Noor puts a hand on the drawer and says, in a bubble, to wait a moment (W-L6). Florence states the fact that the Sorter gave every other jar 4 of 4 and gives this one 3 of 4 at most (W-L7). "Next".
 4. **`free`.** The unknown sample floats in the bulb. The four tools and the seven jars can be pressed, and the three drawer buttons stand in the tray. Nothing has the outline, because testing first or choosing a drawer at once is the decision. Florence's sentence says what can be done (W-L8).
 5. **`test`.** The child clicks a tool, or drags it to the bulb, and the test plays on whichever jar is in the box: the magnifier opens a round close view with the four seen features as four small pictures; the magnet swings in on an arm and the sample jumps to it or stays; a blob of water closes round the sample; the lamp warms it for two seconds. The cell fills. Florence states what the cell shows and, once a second cell in the same column is filled, whether the two are the same (W-L9, chosen by the test and the result). A click on another jar brings it into the box in under a second, so that the same test can be made on it.
-6. **`crystal`.** On [crystal drawer], the Sorter files the jar. Noor takes the drawer's three samples and puts each in water. Two dissolve and one bubbles. Noor says that crystals do not do that (W-L10). Florence states what happened to the three (W-L11), held. The sample comes back to the bulb, the water cell of its row fills if it was empty, and step 4 returns with a small picture of this try pinned at the top of the evidence column.
+6. **`crystal`.** On [crystal drawer], the Sorter files the jar. Noor takes the drawer's three samples and puts each in water. Two dissolve and one bubbles. Noor says that crystals do not do that (W-L10). Florence states what happened to the three (W-L11), held. The sample comes back to the bulb, the water cell of its row fills if it was empty, and step 4 returns with a small picture of this try pinned at the top of the evidence column, and with the losses that the section on the record below gives.
 7. **`grit`.** On [iron grit drawer], Noor hangs the drawer's samples on the magnet board under the lamp. One stays dull and one glints. Noor says that grit does not glint (W-L12). Florence states it (W-L13), held. The sample comes back, the lamp cell fills, and step 4 returns with this try pinned.
 8. **`new`.** On [new drawer], Noor clips a sixth drawer to the Sorter. Four picture stickers show on yellow plates above it: bubbles, a spiral, a star and a small comet. The child clicks one, and Noor fixes it to the drawer, which makes `sample.escalate`. Florence says that Noor will ask the scientists on Earth, and that the child chooses what to ask (W-L14).
 9. **`ask`.** Three question cards show in the evidence column's place, over the test card, each a yellow card with one sentence (W-L15 to W-L17): one asks which of the two nearest kinds the sample is; one says what the sample did in the tests and asks what it could be; one asks whether the Sorter is broken. None has the outline. A click selects a card, which lifts; [send it] then shows with the outline (W-L18). The test card slides back when the question has gone, and a small picture of a dish aerial turns.
@@ -115,6 +115,22 @@ The pages with "Show me"; the sort; the seventh jar; the magnifier and the magne
 2. The seven jars are small. Give each a full 60-pixel click area and a clear lift under the pointer.
 3. A child may press [new drawer] at once, with no tests. That is allowed, and the level then ends quickly; the result line about tests says "0 of 4" plainly, and nothing scolds.
 
+## Confidence, and what is lost by choosing too quickly (Part 2's record)
+
+The record shows "pattern matches and confidence" and says that "choosing the closest known label too quickly loses information". These are in the level as follows, and they win over anything above that disagrees.
+
+- **The Sorter's confidence.** Beside each kind's count the Sorter's screen shows a percentage with its word (W-L26), from one fixed table in `station/sample-model.js`: 4 of 4 is 99 per cent, 3 of 4 is 61 per cent, 2 of 4 is 34 per cent, 1 of 4 is 12 per cent and 0 of 4 is 2 per cent. For each of the six labelled jars it shows one row, "4 of 4" and "99%". For the seventh jar it shows all five rows: crystal 3 of 4 and 61 per cent, iron grit and glass bead 2 of 4 and 34 per cent each, seed 1 of 4 and 12 per cent, moss 0 of 4 and 2 per cent. Florence's sentence at `seventh` (W-L7) states these as the Sorter's figures.
+- **What filing in a known drawer loses.** When the child presses [crystal drawer] or [iron grit drawer], the Sorter prints that kind's label and sticks it over the jar's torn one, and the sample's own row on the test card folds into that kind's row with a paper sound, so that every result the child had found for it is gone from the card. Then the drawer's next step uses the sample as that kind would be used, and half of it is used up: the bulb shows it at half its size when it comes back. Its row on the test card is back, empty, and the pinned picture of the try shows how many results were lost, as a figure. Florence states what was lost (W-L27), held with "Next".
+- **A second known drawer** halves the sample again, to a quarter. After that the two known-drawer buttons go flat and plain, Noor says in a bubble that there is only just enough left for one more look (W-L29), and only [new drawer] can be pressed. The sample is never used up entirely.
+- **At `done`** a fourth result line gives the number of test results lost and how much of the sample is left, as "all of it", "half of it" or "a quarter of it" (W-L28), with a tick, a dash or a cross.
+- **The word "escalation"** is explained once, by Noor, at `new` (W-L30), because the closing's second prompt uses it.
+
+**More results that must come out** (`model-check.mjs`): the confidence table gives the figures above for all seven jars; each of the six generated samples differs from every kind on at least one test; a sample filed twice is at a quarter and can still be given every test.
+
+**More names for `?at=`:** `seventh-confidence`, `lost`, `half`, `quarter`.
+
+**Also finished when:** the five rows of the Sorter's screen show their counts and percentages readably at both sizes; the row folding away is seen in three pictures; the half-size and quarter-size samples can still be seen clearly in the bulb.
+
 ## Words this level needs
 
 - **W-L1.** Page `told-1`, with Noor's bubble. It must name Noor, say that Swift brought a box of samples, and say that the Sorter has been shown five kinds and puts each jar in its drawer.
@@ -123,7 +139,7 @@ The pages with "Show me"; the sort; the seventh jar; the magnifier and the magne
 - **W-L4.** The button [sort the jars].
 - **W-L5.** Florence at `sort`. It must say that the Sorter placed six jars in six seconds and that each matched its kind in 4 of 4 ways.
 - **W-L6.** Noor's bubble at `seventh`. It must ask to wait a moment, because she has not seen this one before.
-- **W-L7.** Florence at `seventh`, held. It must state that every other jar was 4 of 4, that this one is 3 of 4 for crystal and less for the rest, and that the Sorter has only five drawers.
+- **W-L7.** Florence at `seventh`, held. It must state that every other jar was 4 of 4, that this one is 3 of 4 for crystal and less for the rest, that the Sorter's own confidence is 61 per cent where it was 99, and that the Sorter has only five drawers. The figures are the Sorter's; Florence reads them out and is sure of what they are.
 - **W-L8.** Florence at `free`. It must say that the child can test the sample with the four tools, test any other jar the same way, or choose a drawer.
 - **W-L9.** Florence after a test: one sentence for each of the sixteen results that the unknown sample and the crystal can give, and one pattern for "the same as" and "different from" another jar in that column. The writer may give these as a small table of whole sentences.
 - **W-L10.** Noor's bubble at `crystal`. It must say that crystals do not do that.
@@ -139,3 +155,8 @@ The pages with "Show me"; the sort; the seventh jar; the magnifier and the magne
 - **W-L24.** The names of the five kinds on the drawers, the four tools on their plates and the three drawer buttons.
 - **W-L25.** The button [another sample].
 - **W-B7 and W-B8.** Two cards for the Crew Board, in the cases of the record: what the Sorter did with six jars, and what happened with the seventh.
+- **W-L26.** The Sorter's word for its confidence, to stand beside a percentage on its screen.
+- **W-L27.** Florence after a known drawer, held, two cases (crystal, iron grit). Each must state that the jar now carries that kind's label, that a number of test results are gone from the card, and that half of the sample has been used.
+- **W-L28.** The fourth result line: test results lost, and how much of the sample is left, with the three phrases "all of it", "half of it" and "a quarter of it".
+- **W-L29.** Noor's bubble when a quarter is left. It must say that there is only just enough for one more look.
+- **W-L30.** Noor's bubble at `new`. It must use the word "escalation" once and say what it means here: when a machine meets something it does not know, the question is handed up to a person who can find out.

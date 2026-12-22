@@ -240,13 +240,9 @@ The order is the record's: briefing, mini-games, final challenge (where the miss
 
 **"My Discoveries".** A sheet of pale paper, 900 by 520 pixels, centred in the picture above the band, opened from the three choices and from the map. Its left half is the list of the twelve discoveries under the four mini-games' names: one found is its sentence with a small leaf mark; one not yet found is the writer's clue in paler words. Its right half is empty until the mission is finished, with no outline or place kept for anything. Once the mission is finished the right half holds the postcard (with the stamp and the fact if earned), the badge, the career sentence and the label "Working with AI". If the stamp has been earned since the reveal was last shown, it lands on the postcard once when the sheet opens. "Close" is the one yellow button.
 
-### The reward
-
-Part 2 gives its game 1 a briefing, the badge "Town Designer", a career sentence, the postcard topic "The City That Drinks Rain" and the creative mode "My Dream Neighbourhood". The owner has not said whether these stay with the live Eco Town or come to this game (question 6). The plan is written so that either answer works: the closing has one place for a postcard, a badge and a career sentence, and names what this game would put in each. The shared reveal, the Passport, the three choices on a finished mission, attempts in the discovery module, Game 0 and read-aloud do not exist yet and are not built by this game's builders.
-
 ## 10. Sound and music
 
-The yard as found is quiet: wind in a loose fence, a far lorry, one crow. Every level adds a layer that stays: pencils and the stove in the hut; cloth flapping on poles and children's voices; a different birdsong for each season; doors, bicycle bells and a bakery bell; a Saturday crowd. By the closing the same wind is still there, under everything, so that a child who listens hears how far the place has come. Pieces click onto plots like wooden blocks. A frame stretched up a floor gives a rising note, one note for each floor. A neighbour who becomes glad gives two rising notes; one who becomes not happy gives one low soft note, never a buzzer. The lorry is a low rumble, never a horn.
+The yard as found is quiet: wind in a loose fence, a far lorry, one crow. Every level adds a layer that stays: pencils and the stove in the hut; cloth flapping on poles and children's voices; a different birdsong for each season; doors, bicycle bells and a bakery bell; a Saturday crowd. By the closing the same wind is still there, under everything, so that a child who listens hears how far the place has come. Pieces click onto plots like wooden blocks. A coin leaving the tin gives one soft clink, and a coin coming back gives the same clink lower; there is never a cash-register sound or a fanfare for money. A frame stretched up a floor gives a rising note, one note for each floor. A neighbour who becomes glad gives two rising notes; one who becomes not happy gives one low soft note, never a buzzer. The lorry is a low rumble, never a horn.
 
 Music: until the owner chooses new pieces, the four pieces chosen for Eco Town are reused, a calmer one for levels 1, 3 and 6 and a livelier one for levels 2, 4 and 5.
 
@@ -261,6 +257,7 @@ At 1280 by 720, Florence's band is the paper strip along the bottom, 150 pixels 
 - **Florence's band** holds, from the left: her face, the place kept empty for the read-aloud button, her sentence in up to three lines, the discovery glass, and the tray of buttons. The yellow button that moves the story on is always the last thing on the right. The band is never empty.
 - **The round map button** is in the top left corner of the picture, 48 pixels across. Nothing else stands along the top, and the top left 220 by 80 pixels is kept clear for the discovery slip.
 - **Evidence is part of the scene:** a board on the hut's wall, a list on the gate, a calendar on an easel, a card in a neighbour's hand. Where a paper card must open over the picture, the brief gives its place so that it covers no target. One card, one bubble and one slip at most are open at a time.
+- **Coins and prices** look as section 4 says, and are never yellow, never raised like a button and never clickable.
 - **Pressable things** are yellow and raised. In the 3D picture a pressable thing stands on a yellow ring or a yellow base plate, and the ring is the only yellow in the picture. Only the one most likely next press has the turning outline; each brief names it for each step.
 - **Dragging** is always with the mouse button held down, and every drag also works as a click on the thing and then a click on the place. The camera never moves while the child holds anything.
 - **Instructions are pages** from `../instruct/`, turned with "Next" and "Back"; a page that asks the child to try something offers "Show me"; a child who comes back is offered "Skip the instructions".
@@ -270,10 +267,10 @@ At 1280 by 720, Florence's band is the paper strip along the bottom, 150 pixels 
 
 | Level | The hand does this | Camera | Not like |
 |---|---|---|---|
-| 1 | Drags different buildings onto a table model and reads footstep trails | Indoors, across a table, faces opposite | Land, where six identical homes were clicked onto places outdoors |
+| 1 | Drags different buildings onto a table model, pays for them from a tin and reads footstep trails | Indoors, across a table, faces opposite | Land, where six identical homes were clicked onto places outdoors |
 | 2 | Stretches frames up and down and folds them flat | Outdoors from the deck, among poles and cloth | Homes, where one dollhouse was built floor by floor |
-| 3 | Pins cards to a calendar and lays two paper strips side by side | Low on the river path, looking up the street through four seasons | Power, which was one winter night; Food, which was three farms |
-| 4 | Visits doors, asks the neighbour next door, changes a fix | Eye level at a doorstep | School's walking bus and Getting around's path drawing |
+| 3 | Chooses what the tin can pay for, pins cards to a calendar and lays two paper strips side by side | Low on the river path, looking up the street through four seasons | Power, which was one winter night; Food, which was three farms |
+| 4 | Visits doors, asks the neighbour next door, adds their card to Florence's slip, changes a fix | Eye level at a doorstep | School's walking bus and Getting around's path drawing |
 | 5 | Lays wish cards on Florence's slip and sets four pieces round the bus | A meeting on benches, then the Square from the bus's steps | Everything before it in this game is used once more, together |
 
 No level draws paths, places identical homes, builds a home's inside, compares farms, runs a night without power or walks a line of children to school.
@@ -282,17 +279,17 @@ No level draws paths, places identical homes, builds a home's inside, compares f
 
 Three.js scenes with an HTML layer, on the shared kit and modules: `../level-kit/` for the stage, the band and the buttons; `../pressable/` for the corner button and the turning outline; `../instruct/` for pages; `../discovery/` for the glass, the slips and the book; `../world/` for the title and the world map; `../debrief/` for the debrief and the questions. Design tokens come from `docs/redesign/ui/tokens.css`.
 
-The shared place `yard/` holds the site, the people, every building and piece at table size and at full size from one description, the four models (`place-model.js`, `poles-model.js`, `year-model.js`, `doors-model.js`, with the Square's rules in `square-model.js`), `model-check.mjs`, the ledger, `alive.js`, `click.js` and the sounds.
+The shared place `yard/` holds the site, the people, every building and piece at table size and at full size from one description, the four models (`place-model.js`, `poles-model.js`, `year-model.js`, `doors-model.js`, with the Square's rules in `square-model.js`), `model-check.mjs`, the coins, tags and tin (`coins.js`), the ride (`ride.js`), the ledger, `alive.js`, `click.js` and the sounds.
 
-The director ran rough versions of the models before writing the briefs (they are kept in `model-runs/`), and the results are in the briefs: in First Street about 10.8 million arrangements of the seven named things leave nobody not happy and none makes all five neighbours glad; in the Top Yard 37,374 of 1,953,125 arrangements leave no group not happy and none makes all five groups glad; and of the 120 orders of three upgrades, 48 end the year with bins, cars and power all fine, six of them with no side effect; and in the Square each of the five neighbours can be the one whose wish waits while nobody is not happy. `model-check.mjs` must prove all of this again on the built models.
+The director ran rough versions of the models, with the budget in, before the briefs were revised (they are kept in `model-runs/`), and the results are in the briefs: in First Street, with two spare coins for the three sloping plots, about 9.4 million arrangements of the seven named things leave nobody not happy and none makes all five neighbours glad; in the Top Yard 37,374 of 1,953,125 arrangements leave no group not happy and none makes all five groups glad; of the 120 orders of three upgrades, 42 can be paid for by the tin, 18 of those end the year with bins, cars and power all fine, and six of those touch nobody; and in the Square each of the five neighbours can be the one whose wish waits while nobody is not happy. `model-check.mjs` must prove all of this again on the built models.
 
 **The eight sample pictures,** at both sizes, judged by the main session before any level is started:
 
 1. The grey yard from the deck on the winter morning, with Greta at the rail and the neighbours' boxes.
-2. The table in the hut with all five neighbours behind it and three pieces placed.
+2. The table in the hut with all five neighbours behind it, three pieces placed with their coins beside them, one of them on sloping ground with its wall, and the tin with its label.
 3. The Top Yard as poles and cloth at midday, with one four-floor frame and its shadow on the green.
 4. The built neighbourhood from the deck in spring, from a ready-made record.
-5. The street from the river path in autumn with three upgrades built.
+5. The street from the river path in autumn with three upgrades built, the calendar on its easel and the tin with one coin.
 6. Halima's doorstep at 14:00 with a lorry on the Port Road.
 7. The Square with four pieces and all five neighbours on a Saturday.
 8. The photograph at the closing, in evening light.

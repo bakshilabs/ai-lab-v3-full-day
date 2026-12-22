@@ -1,10 +1,12 @@
 # Level 8: the closing
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first, then `../../../debrief/README.md`, `docs/redesign/DEBRIEF-AND-QUIZ.md` and `docs/redesign/QUIZ-RETHINK-BRIEF.md`. Every sentence a child reads comes from the writer's file; the numbers W209 to W262 are in `../../WORDS-NEEDED.md`. About 2 minutes, and 2 more for the class discussion. Port 9338.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first, then `../../../debrief/README.md`, `docs/redesign/DEBRIEF-AND-QUIZ.md` and `docs/redesign/QUIZ-RETHINK-BRIEF.md`. Every sentence a child reads comes from the writer's file; the numbers W209 to W262 and W281 to W290 are in `../../WORDS-NEEDED.md`. About 2 minutes, and 2 more for the class discussion. Port 9338.
 
 ## What this level is for
 
-Part 2's order after creative exploration: the Mission Debrief and Florence's three questions, then the postcard and badge, then the teacher's discussion. The child sees what they did laid along the Chain, answers three questions by reasoning from evidence, receives the postcard and the badge Systems Architect, and is handed on to Mars Farm.
+This brief was revised on 22 December 2026 to `docs/redesign/MARS-REVISION-BRIEF.md`. The three questions are now the record's three recap prompts in the record's own words, each answered from the child's own play, and the postcard, the badge and the stamp have a stand-in that is built with the game.
+
+Part 2's order after creative exploration: the Mission Debrief and Florence's three questions, then the postcard and badge, then the teacher's discussion. The child sees what they did laid along the Chain, answers the record's three recap prompts from their own play, receives the postcard and the badge Systems Architect, and is handed on to Mars Farm.
 
 This level can always be reached, whether the child used the studio, skipped it, or left it and came back later. The base view offers it on the Common Room's floor plate as soon as the final challenge is done.
 
@@ -24,47 +26,41 @@ All four people are at supper, 300 pixels tall, with Gerald in the middle of the
    - Data Pipes, under the data: where the heat data was going and where the child sent it (W214, W215).
    - Wrong Brain, under the brain: which card the child kept in each job, and the line they set (W216 to W218).
    - Fault Chase, across the whole Chain: the order in which the child opened the stages, drawn as small figures (W219, W220).
-   - Life-support Crisis, with its three marks at three stages: the response the child chose, and the time it took (W221 to W224). This is the card that carries the trade-off: the response that keeps everybody comfortable starts later.
-   - The night, with one mark at the sensor: one cause, and the backup the child chose (W225, W226).
+   - Life-support Crisis, with its three marks at three stages: the response the child chose, the time the storm took, the lowest figure a gauge reached and whether a storm was lost first (W221 to W224, W281). This is the card that carries the trade-off: the response that makes the gauges fall more slowly starts later and makes every repair slower.
+   - The night, with one mark at the sensor: one cause, the backup the child chose, and whether a night was lost first (W225, W226, W282).
    A card for a level that was not played is left out. Nothing compares the child with Florence, because Florence suggested no plan in this game. "Turn the page" shows the longer notes, six lines (W254 to W259), and that page also offers the way on.
 3. **Florence's three questions,** each on the shared one sheet, with the question at the top, the evidence at the left and the answers at the right. Florence's opening sentence is the one already written for every game. The questions are given in full below.
-4. **The postcard and the badge.** When the shared reveal exists, it is called here: the postcard of the base at dusk with the cave room lit and its small line saying that a cave home is an idea for the future (W260), the badge Systems Architect beside it with the approved career sentence, one glad sentence (W250), and, with enough discovered when the final challenge was finished, the stamp and the approved fact on the same postcard. A child without the stamp sees the postcard and the badge with no empty place and no word about anything missed. Until the shared reveal exists, the level shows the badge and the career sentence on one paper card and then calls `factCard()` as the built games do. There is no jobs screen, because Part 2 approves one career sentence.
+4. **The postcard and the badge.** The reveal is `game/reveal.js`, the stand-in that section 3 of `BUILDER-RULES.md` specifies, until a shared reveal exists. First the postcard of the base at dusk with the cave room lit stands in the middle with its small line saying that a cave home is an idea for the future (W260), the badge Systems Architect beside it with the approved career sentence, and one glad sentence (W250). Then, if the child had 75 or more Discovery Points when the final challenge was finished, the Discovery Stamp lands on the top right corner of the same postcard in 1.2 seconds, and "Turn the postcard over" shows the approved fact, "A Home Inside a Cave", on its back. "Skip" is offered during the stamp's landing. A child without the stamp sees the postcard and the badge with no empty place and no word about anything missed. `factCard()` is not called. There is no jobs screen, because Part 2 approves one career sentence.
 5. **The question for the class** (W251) stands on the window as white words with a dark edge, for the teacher: where did the error start?
 6. **The hand-over to Mars Farm.** Part 2: "The base survives, but the colony still needs a reliable food system." Mei carries Gerald to the windowsill. The camera turns a little to look out with her. Beside the base, on the plain, stands a stack of unopened crates with a picture of a leaf on each, and the frame of a greenhouse lying flat in the dust. Mei's bubble (W252) says that Gerald will not feed four people. Florence's last sentence is W253. "Finish" returns to the chapter's map with Mars Base shown as finished.
 
 ## The three questions
 
-Each is checked with `game/quiz-check.mjs --one-sheet`. No tick, cross or mark that would give an answer away shows before the child has answered. After two other answers Florence shows the one she meant and the evidence makes its movement. "Give me a hint" shows the first hint before answering. The first answer clicked is kept in the record.
+The three questions are the record's three recap prompts, and each question's sentence is the record's own, used exactly: "What are the stages of an AI system?", "Where can an error begin?" and "How did you trace the cause?". They are supportive and never block: the child may skip them, any answer leads on, and nothing is counted. Each is shown on the shared one sheet with the question at the top, evidence from the child's own play at the left and three answers at the right. Each is checked with `game/quiz-check.mjs --one-sheet`. No tick, cross or mark shows before the child has answered. After two other answers Florence shows the one she meant and the evidence makes its movement. "Give me a hint" shows the first hint before answering. The first answer clicked is kept in the record.
 
-### Question 1, a picture question, from Part 2's "What are the stages of an AI system?"
+### Question 1: "What are the stages of an AI system?" (W227, the record's words exactly)
 
-- **Why it is worth asking.** The wrong idea of the hour is that the brain comes first and does everything. This question makes the child place the brain in the middle of a chain, for a system they did not mend with these pictures in order.
-- **The evidence** is Gerald's watering, as five loose picture cards scattered on the sheet: the probe in Gerald's soil, a glass pipe with a leaf in it, the small Line brain card, Keeper's window with the watering-can card, and Pip with the can. It is the same for every child.
-- **What it must ask** (W227): in which order do these five work, from first to last?
-- **The three answers** are three rows, each of the same five small pictures joined by arrows. The first row begins with the brain, then the sensor, the data, the decision and the action. The second row is sensor, data, brain, decision, action, and is the one Florence is looking for. The third row is sensor, brain, data, decision, action. The first row is the tempting one.
-- **Florence's reply** (W228 to W230) uses the Sensor Hunt record: in the Bunk Room, Keeper's brain knew nothing about the room until a sensor had measured it, and what the sensor said was what the brain worked from. One form is for a child who tested the sensor first, one for a child who did not, and one for a record without Sensor Hunt.
-- **The hints.** Before answering (W231): find the picture that touches Gerald's soil. After the first row (W232): a brain cannot work on a number that nothing has measured yet. After the third row (W233): the brain is in the Control Room, so something must carry the number to it.
-- **The movement.** The five loose cards slide into the order of the second row, and a leaf travels along them.
+- **The evidence** is the child's own first repair. A small picture of the Bunk Room stands at the top left, with the child's stripe on the wall, and under it lie five loose picture cards of that room's heat line: the heat sensor on the wall, a glass pipe with a triangle in it, the Line brain card, Keeper's window with the heater card, and the heater. For a record without Sensor Hunt the same cards are shown without the stripe.
+- **The three answers** are three rows, each of the same five small pictures joined by arrows. The first row begins with the brain, then the sensor, the data, the decision and the action. The second row is sensor, data, brain, decision, action, and is the one Florence is looking for. The third row is sensor, brain, data, decision, action.
+- **Florence's reply** (W228 to W230) names the five stages in order and ties them to the child's own morning: Keeper's brain knew nothing about the Bunk Room until a sensor had measured it. One form is for a child who tested the sensor first, one for a child who did not, and one for a record without Sensor Hunt.
+- **The hints.** Before answering (W231): find the picture that touches the room itself. After the first row (W232): a brain cannot work on a number that nothing has measured yet. After the third row (W233): the brain is in the Control Room, so something must carry the number to it.
+- **The movement.** The five loose cards slide into the order of the second row, and a triangle travels along them.
 
-### Question 2, a word question, from "Where can an error begin?"
+### Question 2: "Where can an error begin?" (W234, the record's words exactly)
 
-- **Why it is worth asking.** The child should leave able to read the look inside a stage and say that a stage which answered rightly for what it was told is not where the error began.
-- **The evidence** is one small case the child has not seen, with a picture of Pip opening the tap on a tank whose glass tube shows 8, and under it the look inside three stages, each with its two panes. The sensor: the tube at 8 went in, and 8 came out. The data: 8 went in at the sensor's end, and 2 came out at Keeper's end. The brain: 2 went in, and "the tank is nearly empty, fill it" came out. It is the same for every child.
-- **What it must ask** (W234): where did this error begin?
-- **The three answers** (W261) are word buttons of the same form: in the sensor; in the data pipe; in the brain. Florence is looking for the data pipe, which stands second or third and not first. The brain is the tempting answer, because it gave the order.
-- **Florence's reply** (W235 to W237) says that the brain gave the right answer to what it was told, and ties it to the child's own chase: one form for a child who found the crossed pipes without changing a healthy part, one for a child who changed a healthy part first, and one for a record without Fault Chase.
-- **The hints.** Before answering (W238): for each stage, compare what went in with what came out. After the sensor (W239): the tube shows 8 and the sensor said 8. After the brain (W240): 2 would mean nearly empty, so look at how the 2 got there.
-- **The movement.** The data stage's two figures pulse in turn, and the pipe between them is seen running round a wrong bend.
+- **The evidence** is the Chain drawn across the sheet with the child's own finds under its stages, taken from the record: under the sensor, the Bunk Room's stuck sensor; under the data, the crossed or turned pipe the child mended; under the brain, the card the child took out of a job in Wrong Brain. A stage for which the record has no find shows its plain picture. For the sample record three stages carry a find.
+- **The three answers** (W261) are word buttons of the same form and length: only in the brain; only in a sensor; at any stage of the chain. Florence is looking for the third, which stands second or third and not first. "Only in the brain" is the idea the hour set out to change.
+- **Florence's reply** (W235 to W237) says that the child found errors that began at more than one stage, and names them from the record: one form for a record with finds at three stages, one for a record with finds at one or two, and one for a record with none, which uses the night's sensor.
+- **The hints.** Before answering (W238): look under each stage for what you found there. After "only in the brain" (W239): look at what you found under the sensor. After "only in a sensor" (W240): look at what you found under the pipe.
+- **The movement.** Each find lights in turn from left to right, with its own red-orange triangle.
 
-### Question 3, a word question, from "How did you trace the cause?"
+### Question 3: "How did you trace the cause?" (W241, the record's words exactly)
 
-- **Why it is worth asking.** It is the turn of the whole game: three troubles at once can have three causes or one, and only the evidence inside the stages tells which.
-- **The evidence** comes from the child's own record. It is two rows. The upper row is the storm afternoon: three small rooms in trouble, and under each the stage where its fault was, with its picture, taken from `crisis.repairs`. The lower row is the storm night: the same three rooms dimmed, and under each what its brain was told, taken from the night case, which is the room's own reading and "power: 0" with the star, three times. The clock of each row shows that its three troubles began in the same minute, and dust streams past both.
-- **What it must ask** (W241): what showed that the night's three troubles had one cause?
-- **The three answers** (W262) are word buttons of the same form and length: all three began in the same minute; all three brains were told the same thing about power; the storm was blowing outside. Florence is looking for the second. The first is tempting, and the upper row rules it out, because the afternoon's three also began together and had three causes. The upper row rules out the third in the same way.
-- **Florence's reply** (W242 to W244) names what the child did in the night: one form for a child who opened two or more brains before marking the sensor, one for a child who marked other places first, and one that is used when the afternoon's record is the ready-made one.
-- **The hints.** Before answering (W245): find something that is true of the night and not of the afternoon. After the first answer (W246): look at the two clocks. After the third (W247): look for the dust in both rows.
-- **The movement.** In the lower row the three stars light together and a violet line draws from them to one small sensor at the side.
+- **The evidence** comes from the child's own night. The board of the final challenge is drawn small, with the tiles the child opened numbered in the order they were opened, the violet line as far as the child followed it, and the places the child marked, in order, from `night.opened` and `night.marks`. Beside it stand the power sensor's 0 and the battery tube's 7.
+- **The three answers** (W262) are word buttons of the same form and length: I changed parts until something worked; I looked at what each stage was told and followed it back; I started with the room that looked worst. Florence is looking for the second.
+- **Florence's reply** (W242 to W244) says what the record shows the child did and why following the evidence back found the one cause: one form for a child who opened two or more brains and marked the sensor first, one for a child who marked other places first or lost a night first, which says kindly that the second way found it, and one that is used when the night's record is the ready-made one.
+- **The hints.** Before answering (W245): look at the numbers on the tiles and where they lead. After the first answer (W246): look at what happened each time a healthy part was changed. After the third (W247): all three rooms looked the same that night.
+- **The movement.** A violet star runs from the three brains along the line to the sensor, and the 0 and the 7 pulse in turn.
 - **When it is left out.** If the record has no night, this question is not asked, and the sheet counts two questions.
 
 After the last question Florence says one closing sentence that gives no count of answers (W248). "Skip the questions" leads straight to step 4.
@@ -95,25 +91,26 @@ Presses that only move on: at most 6. "Next" presses: 1. Decisions: up to 3. Lon
 
 ## The sample path for `play.mjs`
 
-Press "Next"; turn the page and back; start the questions; answer question 1 with Florence's row; use the hint on question 2, answer "in the brain", read the hint, then answer the data pipe; give two other answers to question 3; keep the postcard with `?disc=all`; go on; finish. Further paths: `--skip` skips the questions; `--none` uses `?record=none` and `?disc=none`; `--poor` uses `?record=poor`.
+Press "Next"; turn the page and back; start the questions; answer question 1 with Florence's row; use the hint on question 2, answer "in the brain", read the hint, then answer the data pipe; give two other answers to question 3; keep the postcard with `?disc=all`, watch the stamp land and turn the postcard over; go on; finish. Further paths: `--skip` skips the questions; `--none` uses `?record=none` and `?disc=none`; `--poor` uses `?record=poor`.
 
 ## Names for `?at=`
 
-`supper`, `debrief`, `notes`, `q1`, `q2`, `q3`, `reveal`, `reveal-plain`, `class`, `window`, `end`.
+`supper`, `debrief`, `notes`, `q1`, `q2`, `q3`, `reveal`, `reveal-stamp`, `reveal-back`, `reveal-plain`, `class`, `window`, `end`.
 
 ## Finished when
 
 - Every sentence on the debrief and its notes page is true of the record it was made from, for the sample, poor and empty records and for a record in which one level was played again with a different choice.
 - Each debrief card stands under its own stage of the Chain.
-- Every question can be answered from its own sheet, its three answers have the same form and length, Florence's answer is not first, and no mark shows before the child answers.
+- Each question's sentence is exactly the record's, its evidence is made from the child's own record, its three answers have the same form and length, Florence's answer is not first, and no mark shows before the child answers.
+- The stamp lands only for a record with 75 or more Discovery Points at the end of the final challenge, in copper-coloured ink that is not the button yellow, and it does not flash.
 - `quiz-check.mjs --one-sheet` passes for every form of every question at both sizes, and no word is smaller than 14 pixels.
 - The badge's title and the career sentence are exactly the approved words, and the fact is the approved draft after proofreading.
 - A child without the stamp sees no empty place, no padlock and no word about a missed discovery.
-- No picture shows a figure for discoveries, the word "points", a count of answers, or the words "score", "right" or "wrong".
+- No picture shows a figure for Discovery Points or a count of answers. The meter for discoveries has no figure, as Part 2 says. The times and gauge figures on the debrief are facts of the play and stand without a mark.
 - The four people are not hidden by any sheet, and the last picture at the window shows Mei, Gerald, the crates and the sunset together.
 
 ## The three things most likely to go wrong
 
 1. The debrief becomes a page of small text. Keep it to the Chain and six picture cards, and put everything longer on the notes page.
-2. Question 3's two rows are too small to read. Give each room 150 pixels and each stage picture 56, and let the sheet use its full width.
+2. Question 3's small board is too small to read. Give each tile 56 pixels and each number 18, and let the sheet use its full width.
 3. A sentence made from the record reads oddly for an unusual record. The writer supplies each case as a whole sentence; never drop a figure into a gap.

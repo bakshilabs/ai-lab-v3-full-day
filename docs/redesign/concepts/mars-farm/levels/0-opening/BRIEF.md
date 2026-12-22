@@ -16,7 +16,7 @@ These are built with the shared world module and follow section 6 of the directi
 4. The ride of 12 seconds on the seedling trolley through the tube, with W2 in the band for the whole ride and the skip button W3 for a child who has seen it before. The builder writes a route file for the journey engine in `../../../city-streets/journey/`, runs `checkPath()` and `compareCamera()` on it under Node, and reports the result.
 5. Nothing of the scene below is built or started until the trolley has arrived.
 
-If chapter 3 has not been added to the shared world module, stop and say so in `QUESTIONS.md`. For checking only, `?at=arrive` starts at step 1 below without the module.
+If chapter 3 has not been added to the shared world module, use the stand-in in section 10 of `../../BUILDER-RULES.md`: the shared title screen, then the briefing as a held sentence over the trolley waiting at the mouth of the tube, then the ride. `?at=arrive` starts at step 1 below without the module.
 
 ## Place, camera, time and light
 

@@ -38,7 +38,7 @@ Pip keeps switching the Common Room's lights off while four people are eating in
 | Data | At the sensor's end of the pipe: movement in the Common Room | At Keeper's end of the pipe, on the Common Room's inlet: no movement | The fault. Two pipes are crossed under the floor, the Common Room's and the Storeroom's. |
 | Sensor | The room itself: four people at supper | The sensor's window: movement | Healthy |
 
-**What "Change this part" does.** Each change takes ten minutes on the clock, and the supper cools one step (the soup's steam thins; then Mei puts a lid on the pot; then Noor's lantern is lit on the supper table).
+**What "Change this part" does.** Part 2: "Changing a healthy component can make the problem worse." This level has no running clock and no gauges, and it cannot be lost. Each change takes ten minutes on the clock, and the supper cools one step (the soup's steam thins; then Mei puts a lid on the pot; then Noor's lantern is lit on the supper table).
 
 | Stage changed | What is seen |
 |---|---|

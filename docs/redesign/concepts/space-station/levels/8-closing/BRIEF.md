@@ -1,10 +1,10 @@
 # Level 8: the closing, "Another sunrise"
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred to by their numbers in `../../WORDS-NEEDED.md` (W-CL1 and so on) and come from the writer. Names in square brackets are working names of buttons. About 4 minutes. Port 9309.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred to by their numbers in `../../WORDS-NEEDED.md` (W-CL1 and so on) and come from the writer. Names in square brackets are working names of buttons. Planned at 2 to 3 minutes against the record's 2 minutes for debrief, recap and reveal; only the debrief, the reveal and the class question wait for the child. Port 9309.
 
 ## What this level is for
 
-The child sees what the week added up to. The reply about the unknown sample comes from Earth. The Mission Debrief is read from the Crew Board. Florence asks up to three questions, each from a piece of the child's own evidence. The child receives the postcard and the badge of Station Commander, and the stamp with its fact if it was earned. Then the crew look out towards a small red light, and the game hands on to Mars Landing.
+The child sees what the week added up to. The reply about the unknown sample comes from Earth. The Mission Debrief is read from the Crew Board. Florence asks the record's three recap prompts, in the record's own words, each beside a piece of the child's own evidence. The child receives the postcard and the badge of Station Commander, and the stamp with its fact if it was earned. Then the crew look out towards a small red light, and the game hands on to Mars Landing.
 
 Part 2's order is kept: debrief and recap, then the postcard and achievement, then the teacher's question. The closing can be reached from the station map whether or not the Studio was opened.
 
@@ -23,48 +23,42 @@ Part 2's order is kept: debrief and recap, then the postcard and achievement, th
 
 ## Step by step
 
-1. **`sunrise`, held.** The Sun rises. The music and the hum fall away for two seconds. Florence says that the Sun is rising again, and that up here it rises about sixteen times in every day (W-CL1). "Next".
-2. **`reply`, held.** Only if Mystery Sample was played. A message from Earth arrives, and Noor reads it aloud in a bubble. It depends on the question the child sent (W-CL2 to W-CL4): to the question that named what the sample did, the scientists say that they have never seen it either, thank the crew for the tests, and ask for the sample to be kept safe in its own drawer; to the question that asked which of two kinds it is, they say that it is neither and ask what else was seen, and Noor sends the test card; to the question about the Sorter, they say that the Sorter is working and has only ever been shown five kinds. In every case Florence states where the sample is now (W-CL5). "Next". Nobody says what the sample is. It is still unknown, and the story says so gladly.
+1. **`sunrise`.** The Sun rises, which takes 5 seconds and does not wait. The music and the hum fall away for two seconds. Florence says that the Sun is rising again, and that up here it rises about sixteen times in every day (W-CL1). The scene goes on by itself to step 2.
+2. **`reply`.** A message from Earth arrives, and Noor reads it aloud in a bubble. It depends on the question the child sent (W-CL2 to W-CL4): to the question that named what the sample did, the scientists say that they have never seen it either, thank the crew for the tests, and ask for the sample to be kept safe in its own drawer; to the question that asked which of two kinds it is, they say that it is neither and ask what else was seen, and Noor sends the test card; to the question about the Sorter, they say that the Sorter is working and has only ever been shown five kinds. In every case Florence states where the sample is now (W-CL5), and the story button [see the debrief] has the outline. Nobody says what the sample is. It is still unknown, and the story says so gladly.
 3. **`debrief`.** The Mission Debrief, made with `board()`. The board is the Crew Board. Under "What happened": a picture of Lantern with the Garden fitted, with one sentence from the record of Station Expansion Day (W-CL6, cases by the orbit and the number of stops); and a picture of the cargo rack with its tags, with one sentence from the record of Cargo Catch (W-CL7). Under "The important trade-off": a picture of Zara at the hose, by lamp or in daylight, with one sentence that says what the child chose and what it meant for Zara and for the day (W-CL8, four cases), with no judgement. Under "What you did": the child's rehearsal strip with one sentence (W-CL9), and the sixth drawer with its sticker with one sentence (W-CL10). Each card can be clicked to be seen large. "Turn the page" shows one line for each mini-game from the record (W-CL11, five lines in the cases of the record), and that page also has the way on.
 4. **`q1`, `q2`, `q3`.** Florence's questions, below.
-5. **`reveal`.** The shared reveal: the postcard, large, with the badge "Station Commander" beside it and the approved career sentence under the badge, and one line of celebration (W-CL12). If the mission was completed with three quarters of the ledger, the stamp lands on the same postcard and the fact "Sixteen Sunrises" appears on it; if not, the postcard is whole as it is, with no empty place and no word about anything missed. One yellow button keeps it (the shared module's own words). If the shared reveal has not been built, the discovery module's `factCard()` is called here as in the twelve built games.
+5. **`reveal`.** The postcard, large, with the badge "Station Commander" beside it and the approved career sentence under the badge, and one line of celebration (W-CL12). Every child receives the postcard and the badge. If the mission was completed with at least 75 of the ledger's 100 Discovery Points, the Discovery Stamp lands on the same postcard with a soft thump and the fact "Sixteen Sunrises" appears on it; if not, the postcard is whole as it is, with no empty place and no word about anything missed. No figure for points is shown. One yellow button keeps it (W-CL31). The shared module for this reveal does not exist yet, so this step calls the stand-in `station/reveal.js`, which `BUILDER-RULES.md`, section 12, specifies.
 6. **`class`, held.** A plain sheet with the teacher's question for the class (W-CL14), for the two minutes of discussion. "Next".
 7. **`red`.** Zara points past the edge of the Earth, and says in a bubble that the small red light is where they are going (W-CL15). Noor says that the Garden is ready to feed them on the way (W-CL16). Florence's sentence hands on (W-CL17). The camera turns for 4 seconds from the faces to the window: the bright rim of the Earth below, the dark sky, and the small steady red point, which the last second holds in the middle of the picture. The story button [finish] returns to the world map screen.
 
 ## The three questions
 
-They are made with `question()` on the shared one-sheet layout: the question at the top, the evidence on the left at its natural size, the answers on the right, and Florence's reply beside them. Each was designed against `docs/redesign/QUIZ-RETHINK-BRIEF.md`: it can be answered from the evidence on its own screen, its answers are a real decision of the same form and length, and it asks what the child learned and not what they remember. The answer Florence is looking for is not always first; the order of answers is fixed and is given here.
+They are made with `question()` on the shared one-sheet layout: the prompt at the top, the evidence on the left at its natural size, three answers on the right, and Florence's reply beside them. **The three prompts are the record's and are shown word for word; the writer does not reword them.** All three are always asked, in this order, because the station map's order means that every level has been played before the closing opens. Each has three answers written by the writer, which are all true-sounding kinds of work or reasons, so that choosing is a real decision, and the answer Florence is looking for can be found from the evidence on the same screen. The order of the answers is fixed and is given here.
 
-### Question 1, from Cargo Catch: what automation is good at
+### Prompt 1: "What is automation good at?"
 
-- **Asked only if** Reach's repeat caught at least four crates in the child's record. The row of crates in Cargo Catch is fixed so that any four of them have at least two sizes and two speeds.
-- **The evidence** is the catch strip of the nine crates of part two, drawn large: each crate as a small picture at its own size, with the seconds it took to cross as a figure, a small mark and a word for a steady or a changing turn, and whether Reach's repeat caught it. The crates the child caught by hand in part two are shown with the hand tag and are not counted in the question. The strip is the child's own.
-- **The question** (W-CL18) asks what the crates that Reach's repeat caught had in common.
-- **The answers**, as words: they were all the same size; they all turned steadily; they all crossed at the same speed (W-CL19). The strip shows three sizes and three speeds among the caught crates, and a steady turn on every one.
-- **After two other answers**, Florence shows the second, and on the strip the steady marks pulse one after another and then the strap crate's changing mark pulses.
+- **The evidence** is the child's catch strip from Cargo Catch, drawn large: each crate of part two with whether its turn was steady, who caught it and any collisions, and under it the two rows of figures, by hand and Reach's repeat, with precision, seconds a crate and collisions. With the ready-made record, the repeat's row reads 0 centimetres, 4 seconds and 0 collisions on the eight steady crates, and the strap crate shows Reach's two misses.
+- **The answers** (W-CL19), in this order: jobs where something strange has turned up; jobs that are the same every time and have to be exact; jobs where somebody has to decide what is kind. These are the three kinds of work of the final challenge. Florence is looking for the second.
+- **After two other answers**, Florence shows the second, and on the strip the eight steady crates' marks pulse one after another, and then the strap crate's two misses pulse.
 - **Florence's reply** to each answer states what the strip shows (W-CL20, three replies).
 
-### Question 2, from Mystery Sample: what has to be handed to a person
+### Prompt 2: "What needs escalation?"
 
-- **Asked only if** Mystery Sample was played.
-- **The evidence** is the whole test card, seven rows by four columns, filled in completely, with a small line saying that Noor finished the card where the child's own tests left gaps (W-CL21), shown only if there were gaps.
-- **The question** (W-CL22) asks which one result showed that the sample belonged in none of the five drawers.
-- **The answers** are three rows of pictures with their words, each a cell of the unknown sample's row: it sticks to the magnet; it gives off bubbles in water; it glints under the lamp. The card shows that iron grit also sticks, that crystal and glass bead also glint, and that nothing else bubbles.
-- **After two other answers**, Florence shows the second, and on the card the water column lifts and its seven cells pulse from top to bottom.
-- **Florence's reply** to each (W-CL23, three replies) names the other jar that gave the same result, or says that no other jar did.
+- **The evidence** is the Sorter's screen for the seventh jar, with its five counts and percentages, beside the screen for one labelled jar ("4 of 4", "99%"), and under them the unknown sample's row of the child's test card, with a small line saying that Noor finished the row where the child's own tests left gaps (W-CL21), shown only if there were gaps.
+- **The answers** (W-CL23), in this order: something that fits none of the kinds a machine has been shown; something that a machine sorts with all four features matching; something that a machine can sort in a second. Florence is looking for the first.
+- **After two other answers**, Florence shows the first, and on the evidence the "3 of 4" and "61%" pulse, and then the bubbles cell of the test row pulses.
+- **Florence's reply** to each (W-CL22, three replies) states what the screens and the row show.
 
-### Question 3, from Crew Combo: why a team
+### Prompt 3: "Why use a team of people and machines?"
 
-- **Asked only if** Crew Combo was played.
-- **The evidence** is two rehearsal strips, one above the other. The upper is a ready-made strip, plainly headed as a plan with five jobs on the robots' lane (W-CL24): the crates and the jars are finished by 30:00, the path and the latch show stop signs, the odd jar's bar is hatched, the robots' lane is empty from 31:00 to 90:00, and the astronauts' lane is empty all orbit. The lower is the child's own plan if it finished six of six, and the ready-made plan of six of six if it did not, headed to say which (W-CL25).
-- **The question** (W-CL26) asks why the upper plan left three jobs undone.
-- **The answers**, as words: the robots ran out of time; three jobs were ones the robots had never been shown; there were too few robots (W-CL27). The strip shows the robots idle for an hour and three jobs with a stop sign or hatching.
-- **After two other answers**, Florence shows the second, and on the upper strip the empty hour of the robots' lane pulses and then the two stop signs and the hatching pulse.
-- **Florence's reply** to each (W-CL28, three replies) states what the strip shows.
+- **The evidence** is two strips, one above the other. The upper is a ready-made rehearsal strip, plainly headed as a plan with five jobs on the robots' lane (W-CL24): the crates and the jars are finished by 30:00, the path and the latch show stop signs, the odd jar's bar is hatched, the robots' lane is idle from 31:00 to 90:00, and the astronauts' lane is idle all orbit. The lower is the child's own day from Station Expansion Day, headed to say so (W-CL25), with its stops, its waits and the time the Garden was bolted on.
+- **The answers** (W-CL27), in this order: because machines are too slow to work alone; because there were too few robots for the jobs; because each is good at jobs the others cannot do. Florence is looking for the third. The upper strip shows the robots idle for an hour beside three jobs they could not do.
+- **After two other answers**, Florence shows the third, and on the upper strip the idle hour of the robots' lane pulses and then the two stop signs and the hatching pulse, and on the lower strip one job from each lane pulses in turn.
+- **Florence's reply** to each (W-CL28, three replies) states what the strips show.
 
 ### What is the same for all three
 
-"Question 1 of 3" counts the questions really asked, as plain words. There is no "Try again". "Give me a hint" (W-CL29, one hint for each question, which says where on the evidence to look and never gives the answer) and "Skip the questions" stand at the left of the band, and "Next question" or "Go on" at the right. Nothing is counted or marked. The child's first answers are kept in `debrief` in the record; nothing reads them and nothing is sent anywhere. Every state is checked with the game's `quiz-check.mjs --one-sheet`.
+"Question 1 of 3" is plain words. There is no "Try again". "Give me a hint" (W-CL29, one hint for each prompt, which says where on the evidence to look and never gives the answer) and "Skip the questions" stand at the left of the band, and "Next question" or "Go on" at the right. Nothing is counted or marked. The child's first answers are kept in `debrief` in the record; nothing reads them and nothing is sent anywhere. Every state is checked with the game's `quiz-check.mjs --one-sheet`.
 
 ## Which press is the next one
 
@@ -92,11 +86,11 @@ Summer Sunday, quietly, from step 3. The two-second quiet at the sunrise. The sh
 
 ## The counts expected
 
-`moveOn` 6, `decisions` 3 (the questions), `nexts` 4, `longestWait` at most 12 seconds.
+`moveOn` 5, `decisions` 3 (the prompts), `nexts` 2, `longestWait` at most 12 seconds.
 
 ## The sample path for `play.mjs`
 
-The sunrise; the reply to the second question card; the debrief, one card opened large, the page turned; question 1 answered with the second answer; question 2 answered with the first and then the third, so that Florence shows hers; question 3 with a hint and then the second answer; the reveal with the stamp (`?disc=all`) and, in a second run, without it (`?disc=none`); the class question; the red light; [finish].
+The sunrise; the reply to the second question card; the debrief, one card opened large, the page turned; prompt 1 answered with the second answer; prompt 2 answered with the second and then the third, so that Florence shows hers; prompt 3 with a hint and then the third answer; the reveal with the stamp (`?disc=all`) and, in a second run, without it (`?disc=none`); the class question; the red light; [finish].
 
 ## Names for `?at=`
 
@@ -109,13 +103,13 @@ The sunrise; the reply to the second question card; the debrief, one card opened
 3. The debrief's cards are made from the record, proved with two different records, and the board stops above Florence's band.
 4. Each question's evidence is whole and readable at its natural size at 1280 by 720, and the answers are beside it and not under it.
 5. Each question's "shown" state moves the evidence as written.
-6. With a record that lacks a level, that level's question is left out and the count of questions is right.
+6. With an empty record every prompt still shows whole evidence from the ready-made values, and all three are asked.
 7. The reveal with the stamp and without it, with no empty place in the second.
 8. The last picture holds the red point in the middle, with the Earth's rim below, at both sizes, and it is not cut by a corner.
 
 ## The three things most likely to go wrong
 
-1. The test card of question 2 has 28 cells and may be too small at 1280 by 720. If a cell's words cannot be read at 14 pixels, the card shows pictures in the cells and words only on the row and column heads, and the builder says so.
+1. The evidence of prompt 2 is two screens and a row, and may crowd the left of the sheet at 1280 by 720. If a figure cannot be read at 14 pixels, the labelled jar's screen is drawn at half size, and the builder says so.
 2. The closing is all reading if it is built carelessly. The faces, the sunrise and the reply from Earth must carry it, and each held place has one short sentence.
 3. The last turn of the camera failed in Rocket Base at the larger size, where the rocket leant and was cut by a corner. Take the last picture at both sizes before anything else is built.
 
@@ -136,10 +130,13 @@ The sunrise; the reply to the second question card; the debrief, one card opened
 - **W-CL15.** Zara's bubble. It must say that the small red light is where they are going.
 - **W-CL16.** Noor's bubble. It must say that the Garden is ready to grow food for the way.
 - **W-CL17.** Florence's last sentence. It must say that the team is ready to leave orbit for Mars, and that Mars will be a place none of them has seen before.
-- **W-CL18 to W-CL20.** Question 1, its three answers of the same length, and Florence's three replies.
-- **W-CL21.** The small line saying that Noor finished the test card.
-- **W-CL22 and W-CL23.** Question 2 and Florence's three replies. The answers use the words of the test card's cells.
-- **W-CL24 and W-CL25.** The headings of the two strips of question 3.
-- **W-CL26 to W-CL28.** Question 3, its three answers of the same length, and Florence's three replies.
+- **W-CL18.** Not for the writer: the three prompts are the record's and are used word for word. "What is automation good at?" "What needs escalation?" "Why use a team of people and machines?"
+- **W-CL19 and W-CL20.** Prompt 1: its three answers, of the same length and form, as given in the brief, and Florence's three replies.
+- **W-CL21.** The small line saying that Noor finished the row of the test card.
+- **W-CL22 and W-CL23.** Prompt 2: Florence's three replies, and its three answers, of the same length and form, as given in the brief.
+- **W-CL24 and W-CL25.** The headings of the two strips of prompt 3.
+- **W-CL26.** Not used.
+- **W-CL27 and W-CL28.** Prompt 3: its three answers, of the same length and form, as given in the brief, and Florence's three replies.
 - **W-CL29.** One hint for each question.
 - **W-CL30.** The button [finish].
+- **W-CL31.** The button that keeps the postcard, and the button [see the debrief].

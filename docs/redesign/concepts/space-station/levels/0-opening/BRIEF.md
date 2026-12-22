@@ -1,6 +1,6 @@
 # Level 0: the opening, "Three small jobs"
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred to by their numbers in `../../WORDS-NEEDED.md` (W-O1 and so on) and come from the writer; a builder writes none. Names in square brackets are working names of buttons. About 4 minutes with the ride. Port 9301.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred to by their numbers in `../../WORDS-NEEDED.md` (W-O1 and so on) and come from the writer; a builder writes none. Names in square brackets are working names of buttons. The ride, the hatch and the pages are the 2 minutes of introduction and briefing in the record's time plan; the first tries and the Garden, from `jobs` onward, are 2 and a half minutes of the core. Port 9301.
 
 ## What this level is for
 
@@ -8,7 +8,7 @@ The child arrives, hears the owner's mission briefing, and in two minutes tries 
 
 ## Before the level's own scene
 
-The title screen, the world map with twelve finished towns, the sign in the sky and the 12-second ride up from Rocket Base are section 6 of the direction and are made with the shared world module. Florence's band holds W-O1 from the first moment of the arrival, W-O2 from the moment the sign pops, and W-O3 for the whole ride. Nothing of the Hub is built or run until the capsule has latched.
+The title screen, the world map with twelve finished towns, the sign in the sky and the 12-second ride up from Rocket Base are section 6 of the direction and are made with the shared world module. Until that module has chapter 3, the builder makes the stand-in of `BUILDER-RULES.md`, section 12: the title screen and the picture of the sky above the launch pad with the sign in it, with no world map. Florence's band holds W-O1 from the first moment of the arrival, W-O2 from the moment the sign pops, and W-O3 for the whole ride. Nothing of the Hub is built or run until the capsule has latched.
 
 ## Place, camera, time and light
 

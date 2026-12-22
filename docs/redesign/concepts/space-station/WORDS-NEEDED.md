@@ -1,15 +1,15 @@
 # Space Station: the words needed from the writer
 
-Written on 22 December 2026 by the director of game 13. Every sentence a child or a leader reads is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of them. Each item below gives the place where the words appear and what they must say. The numbers are the ones the direction and the briefs use; the same lists stand at the end of each level's brief, and this file is the one the writer works from.
+Written on 22 December 2026 by the director of game 13, and revised the same day to `docs/redesign/MARS-REVISION-BRIEF.md`: the game follows its record in Part 2 as written, and the one rule kept against the record is that Florence is never wrong. Every sentence a child or a leader reads is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of them. Each item below gives the place where the words appear and what they must say. The numbers are the ones the direction and the briefs use; the same lists stand at the end of each level's brief, and this file is the one the writer works from.
 
 ## Rules for every item
 
 - Florence is never wrong, never incomplete and never unsure. She states facts and measurements. She never says that she cannot tell, never says how sure she is, and never tells the child which answer to choose. The one thing she says she cannot do is use hands, because she has none, and that is said as a plain fact.
 - A mistake, a stop or a narrow view belongs to Reach, Bobbin, the Sorter or Autodock. None of them is mocked. A machine that stops and says so is doing the right thing.
-- No budget, coins, stars or score. Nothing says "points", and no figure or total is given for discoveries. The counts that are given are counts of real things: crates, bumps, puffs, minutes, jobs, orbits.
+- The record's measures are shown as figures and need their words: precision, speed and collisions; accuracy, time and gas; the Sorter's matches and confidence; the orbit clock and minutes waited. A run can go badly, and the words for that are plain and blame nobody. Nothing says "points", and no figure or total is given for discoveries, because the record asks for a meter without numbers.
 - The game is played with a mouse, so the words are "click", "drag" and "press", never "swipe" or "tap".
 - Say "check" and "plan". Clocks are read as figures.
-- The child never reads "automation", "complementary", "escalation", "teleoperation" or "human factors". The plain words of the station are used and each is explained once: "dock", "hatch", "tether", "orbit", "spacewalk".
+- The child never reads "complementary", "teleoperation" or "human factors". "Automation" and "escalation" are each used and explained once (W-C9 and W-L30), because the record's recap prompts use them. The plain words of the station are used and each is explained once: "dock", "hatch", "tether", "orbit", "spacewalk".
 - Plain British English in full sentences. A sentence in Florence's band is at most about 30 words. No word is shortened to fit; the place is made larger.
 - A result line that stands beside a tick, a dash or a cross is a short name of the check with its count, never a sentence that states the aim.
 - Where an item lists cases, a whole sentence is needed for each case. No sentence is joined from pieces round a number, except where the item says "a pattern".
@@ -17,12 +17,14 @@ Written on 22 December 2026 by the director of game 13. Every sentence a child o
 
 ## Words that are the owner's and are used exactly
 
-- The mission briefing (W-O4), the badge title "Station Commander", the career sentence, and the topic and selected draft of the fact "Sixteen Sunrises", all from Part 2, lines 1923, 2055 and 2059 of the plain-text copy. None of them says that Florence can be wrong, so none is questioned here.
+- The mission briefing (W-O4), the badge title "Station Commander", the career sentence, and the topic and selected draft of the fact "Sixteen Sunrises", all from Part 2, lines 1923, 2055 and 2059 of the plain-text copy. None of them says that Florence can be wrong or incomplete, so none needs any change.
+- The three recap prompts, word for word: "What is automation good at?" "What needs escalation?" "Why use a team of people and machines?"
+- The three choices on a finished mission, word for word: "Continue Creating", "Replay Mission" and "My Discoveries".
 - The names of the game, the five mini-games and "Space Station Studio".
 
 ## Words that already exist in the shared modules and are not listed here
 
-"Start", "Skip the ride", "Next", "Back", "Show me", "Skip the instructions", "Pause", the discovery glass and book, "Give me a hint", "Skip the questions", "Next question", "Go on", "Turn the page", "My discoveries", "Start a new game", and the words of the shared reveal when it exists.
+"Start", "Skip the ride", "Next", "Back", "Show me", "Skip the instructions", "Pause", the discovery glass and book, "Give me a hint", "Skip the questions", "Next question", "Go on", "Turn the page", "My discoveries", "Start a new game". The reveal is a stand-in inside this game until the shared one exists, so its two lines are listed with the closing (W-CL12 and W-CL31).
 
 ## Names that the director proposes
 
@@ -76,7 +78,7 @@ These are names, not sentences, and the direction uses them throughout. The writ
 - **W-C6.** Step `hand`, the live instruction. It must say the same as W-C3 in fewer words and that a crate that gets away comes round again.
 - **W-C7.** The look card. Three short labels with their values: size, seconds to cross, and whether the turn is steady or changing.
 - **W-C8.** Tomas's bubble at `asked`. It must say that nine more are coming and that Reach can do the same catch again and again.
-- **W-C9.** Florence at `asked`. It must say that every crate she has measured turns once every 4 seconds, and that she can give Reach that move to repeat.
+- **W-C9.** Florence at `asked`. It must say that every crate she has measured turns once every 4 seconds, and that she can give Reach that move to repeat. It must also use the word "automation" once and say in the same sentence or the next what it means: a machine doing a job by itself, the same way each time.
 - **W-C10.** Florence at the strap crate, by hand. It must state that this crate has a loose strap and that its turn changes each time the strap flaps. It must be a fact and must not say that she cannot do something.
 - **W-C11.** Florence at `missed`. It must say that Reach has made exactly the same move twice, and state the same fact about the strap.
 - **W-C12.** Florence at `rest`. It must say that four crates are left and that each one turns steadily.
@@ -86,6 +88,8 @@ These are names, not sentences, and the direction uses them throughout. The writ
 - **W-C18.** The choice of the same crates or harder ones. Two short labels.
 - **W-C19.** The two mode buttons. Working names [by hand] and [repeat]. The words must be short and must not use the word "automatic".
 - **W-B1 and W-B2.** Two cards for the Crew Board, in the cases of the record: what Reach's repeat did, and what happened with the strap crate.
+- **W-C20.** The words for the three measures and their units, for the figures in the evidence column and the two rows at `rack`: precision in centimetres, speed in seconds, and collisions.
+- **W-C21.** The button [steady the claw], with its words for on and off, and Florence's sentence the first time it is pressed. The sentence must say that she is holding the claw beside the crate and that the grip is still the child's.
 
 ## Spacewalk Fix (`levels/2-spacewalk-fix`)
 
@@ -125,7 +129,7 @@ These are names, not sentences, and the direction uses them throughout. The writ
 - **W-K5.** The button [fly it by hand].
 - **W-K6.** One word or two on the trainer's frame that says it is the trainer.
 - **W-K7.** Zara's line at a bump on the trainer. It must be kind and say that the bumper is soft and the craft will come round again.
-- **W-K8.** Zara's line when she brings it in after three bumps. It must say that she will fly the last metres and ask the child to watch her puffs, with no blame.
+- **W-K8.** Zara's line when a run ends not docked, two cases: after a third bump, and with the tank empty. Each must say plainly what happened and that it happens to every pilot in training, with no blame.
 - **W-K9.** Florence at `asked`, chosen from the record. It must give the number of puffs, the number of approaches and how far from the middle the probe touched.
 - **W-K10.** Zara's bubble. It must say that she trained for months to do that by hand, and that Florence can work out each correction exactly.
 - **W-K11.** The button [fly it with Florence].
@@ -137,12 +141,14 @@ These are names, not sentences, and the direction uses them throughout. The writ
 - **W-K17.** Florence at 20 metres. It must state that the station's laser puts the middle of the port 40 centimetres to the right of where Autodock is aiming. It must not tell the child to take over.
 - **W-K18.** Florence after the second bump, held. It must say that Autodock made the same approach twice, touched 40 centimetres from the middle both times, and is now holding.
 - **W-K19 to W-K21.** Three result lines, each a short name of a check with places for its counts: by hand, with Florence's corrections, and Autodock.
-- **W-K22.** Florence at `docked`, three cases: the child took over before a bump; the child took over after a bump; Zara flew it in. Each must say what Autodock did, what the watcher saw and what happened.
+- **W-K22.** Florence at `docked`, three cases: the child took over before a bump; the child took over after a bump; the child took over, ended not docked and flew it again. Each must say what Autodock did, what the watcher saw and what happened.
 - **W-K23.** Tomas's bubble. It must say that Swift has brought a box of samples for Noor.
 - **W-K24.** [practise again] and its three choices of approach: the same, a stronger drift, an approach at an angle.
-- **W-K25.** The buttons [guide me], [take over], [let Zara fly] and [go on]. [guide me] must show whether it is on or off in words as well as by its look.
+- **W-K25.** The buttons [guide me], [take over], [fly it again] and [go on]. [guide me] must show whether it is on or off in words as well as by its look.
 - **W-K26.** The words for "metres" and "puffs" on the screen's frame.
 - **W-B5 and W-B6.** Two cards for the Crew Board, in the cases of the record: Florence's corrections, and the take-over.
+- **W-K27.** The words for the three measures and their units: accuracy in centimetres, time in seconds, and gas in puffs, with the word for the tank and for "not docked".
+- **W-K28.** Florence when the child's own flying of the real approach ends not docked, two cases: a third bump, and an empty tank. Each must state what happened and that Swift is backing out with a full tank to come in again.
 
 ## Mystery Sample (`levels/4-mystery-sample`)
 
@@ -152,7 +158,7 @@ These are names, not sentences, and the direction uses them throughout. The writ
 - **W-L4.** The button [sort the jars].
 - **W-L5.** Florence at `sort`. It must say that the Sorter placed six jars in six seconds and that each matched its kind in 4 of 4 ways.
 - **W-L6.** Noor's bubble at `seventh`. It must ask to wait a moment, because she has not seen this one before.
-- **W-L7.** Florence at `seventh`, held. It must state that every other jar was 4 of 4, that this one is 3 of 4 for crystal and less for the rest, and that the Sorter has only five drawers.
+- **W-L7.** Florence at `seventh`, held. It must state that every other jar was 4 of 4, that this one is 3 of 4 for crystal and less for the rest, that the Sorter's own confidence is 61 per cent where it was 99, and that the Sorter has only five drawers. The figures are the Sorter's; Florence reads them out and is sure of what they are.
 - **W-L8.** Florence at `free`. It must say that the child can test the sample with the four tools, test any other jar the same way, or choose a drawer.
 - **W-L9.** Florence after a test: one sentence for each of the sixteen results that the unknown sample and the crystal can give, and one pattern for "the same as" and "different from" another jar in that column. The writer may give these as a small table of whole sentences.
 - **W-L10.** Noor's bubble at `crystal`. It must say that crystals do not do that.
@@ -168,6 +174,11 @@ These are names, not sentences, and the direction uses them throughout. The writ
 - **W-L24.** The names of the five kinds on the drawers, the four tools on their plates and the three drawer buttons.
 - **W-L25.** The button [another sample].
 - **W-B7 and W-B8.** Two cards for the Crew Board, in the cases of the record: what the Sorter did with six jars, and what happened with the seventh.
+- **W-L26.** The Sorter's word for its confidence, to stand beside a percentage on its screen.
+- **W-L27.** Florence after a known drawer, held, two cases (crystal, iron grit). Each must state that the jar now carries that kind's label, that a number of test results are gone from the card, and that half of the sample has been used.
+- **W-L28.** The fourth result line: test results lost, and how much of the sample is left, with the three phrases "all of it", "half of it" and "a quarter of it".
+- **W-L29.** Noor's bubble when a quarter is left. It must say that there is only just enough for one more look.
+- **W-L30.** Noor's bubble at `new`. It must use the word "escalation" once and say what it means here: when a machine meets something it does not know, the question is handed up to a person who can find out.
 
 ## Crew Combo (`levels/5-crew-combo`)
 
@@ -194,7 +205,7 @@ These are names, not sentences, and the direction uses them throughout. The writ
 - **W-E1.** Page `told-1`. It must say that it is Expansion Day, that the Sun is rising, that the Garden will arrive, and that the child is the Station Commander who decides who does each job.
 - **W-E2.** Page `told-2`, the page to try. It must ask the child to click a job's ring and then choose who does it.
 - **W-E3.** The button [begin the day].
-- **W-E4.** Florence at `morning`. It must say that three jobs have arisen and that the orbit waits until each has somebody.
+- **W-E4.** Florence at `morning`. It must say that three jobs have arisen, that the clock is running, and that "Pause" stops it.
 - **W-E5.** A robot's bubble when it has no diagram for a job (the latch, the hose).
 - **W-E6.** Reach's bubble when a job is not a move it has been given (the path, the spilled bag).
 - **W-E7.** Bobbin's bubble when the spilled things are not where its diagram puts them.
@@ -213,6 +224,9 @@ These are names, not sentences, and the direction uses them throughout. The writ
 - **W-E20 to W-E22.** Three result lines: jobs that stopped and were handed on; the orbit in which the Garden was bolted on; the hose, joined at once or after a sleep.
 - **W-E23.** The names of the seven jobs and of the spill, for the rings, and one line of what each needs for the cards. Where a job is the same as in Crew Combo, the same words are used.
 - **W-E24.** The buttons [run the day again] and [go on], and the question on the practice ring of page `told-2`.
+- **W-E25.** The button [grip], and Florence's sentence when the grip is the child's. It must say that the Garden's pin is turning, and to press when the two ticks meet.
+- **W-E26.** Florence when a job has waited 5 minutes of the clock. One pattern of whole sentences that names the job and says that it has nobody yet.
+- **W-E27.** The words for the day's figures: the time the Garden was bolted on, minutes that jobs waited, and minutes with nothing to do for each lane.
 
 ## Space Station Studio (`levels/7-station-studio`)
 
@@ -240,16 +254,20 @@ These are names, not sentences, and the direction uses them throughout. The writ
 - **W-CL15.** Zara's bubble. It must say that the small red light is where they are going.
 - **W-CL16.** Noor's bubble. It must say that the Garden is ready to grow food for the way.
 - **W-CL17.** Florence's last sentence. It must say that the team is ready to leave orbit for Mars, and that Mars will be a place none of them has seen before.
-- **W-CL18 to W-CL20.** Question 1, its three answers of the same length, and Florence's three replies.
-- **W-CL21.** The small line saying that Noor finished the test card.
-- **W-CL22 and W-CL23.** Question 2 and Florence's three replies. The answers use the words of the test card's cells.
-- **W-CL24 and W-CL25.** The headings of the two strips of question 3.
-- **W-CL26 to W-CL28.** Question 3, its three answers of the same length, and Florence's three replies.
+- **W-CL18.** Not for the writer: the three prompts are the record's and are used word for word. "What is automation good at?" "What needs escalation?" "Why use a team of people and machines?"
+- **W-CL19 and W-CL20.** Prompt 1: its three answers, of the same length and form, as given in the brief, and Florence's three replies.
+- **W-CL21.** The small line saying that Noor finished the row of the test card.
+- **W-CL22 and W-CL23.** Prompt 2: Florence's three replies, and its three answers, of the same length and form, as given in the brief.
+- **W-CL24 and W-CL25.** The headings of the two strips of prompt 3.
+- **W-CL26.** Not used.
+- **W-CL27 and W-CL28.** Prompt 3: its three answers, of the same length and form, as given in the brief, and Florence's three replies.
 - **W-CL29.** One hint for each question.
 - **W-CL30.** The button [finish].
+- **W-CL31.** The button that keeps the postcard, and the button [see the debrief].
 
 ## The station map (`game/`)
 
+- **W-M0.** For the stand-in arrival, until the shared world map has chapter 3: W-O1 and W-O2 are shown over the picture of the sky above the launch pad, and need no other words. The question that confirms "Replay Mission" on the title screen needs one sentence and two answers; it must say that the mission starts again and that the postcard, the badge and the Studio are kept.
 - **W-M1.** Florence on the station map when the child first arrives from the opening. It must say that this is Lantern, seen from outside, and that each yellow plate is a place where there is work to do.
 - **W-M2.** Florence on the map at any later time when nothing else applies. One sentence that invites the child to choose a plate.
 - **W-M3 to W-M9.** Florence when a plate that is not open yet is clicked, one full sentence for each of Cargo Catch, Spacewalk Fix, Docking Duel, Mystery Sample, Crew Combo, Station Expansion Day, and the Studio and the closing together. Each must say what has to be done first, by the name of that level.

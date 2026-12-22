@@ -59,7 +59,7 @@ The game always gives the checks, and the child never picks them. Their names ar
 - **[Running well]**: the lamps, water, trams and doors did their work.
 - **[Sharing]**: no neighbourhood went without while another had plenty.
 - **[Staying safe]**: the clinic, the air and the water that people need were never put at risk.
-- **[Having a say]**: the people a decision touched were asked, or could ask for it to be looked at again.
+- **[Trust]**: the people a decision touched were asked, or could ask for it to be looked at again.
 
 Results are evidence first. The child sees what happened in the city, with faces, then reads a sentence with a count of real things, and only then sees a tick, a dash or a cross beside the name of each check that the level uses. A tick, a dash and a cross are three different shapes, so nothing depends on colour. No level shows a meter, a bar or a figure for trust, approval or happiness. How people feel is shown by what they do: they wave, gather, picnic, queue, fold their arms, draw their curtains, or stand in the square with signs.
 
@@ -331,7 +331,7 @@ That is 45 minutes of mini-games and final challenge, as Part 2 asks, with 2 for
 2. **Florence does not recommend.** Part 2 has the child "choose or modify Florence's response" and inspect "the evidence behind Florence's recommendation" in City Crisis. Here the efficient plan is [Tally]'s, two other plans come from [Ama] and [Bea], and Florence reports what each test showed.
 3. **Nothing is decided against a clock**, although Part 2 says "decide quickly" and "rapid-fire".
 4. **Nobody can fail to "survive" the final simulation.** Every rule book gets the city through the day, and the evidence shows how well.
-5. **"Public trust" is not a meter.** It is the check [Having a say], shown by what residents do.
+5. **"Public trust" is not a meter.** It is the check [Trust], shown by what residents do.
 6. **Mini-game 5 and the final challenge are two levels.** Part 2 puts the final simulation inside mini-game 5 and then lists the final challenge separately. Here mini-game 5 builds the rule book and tries each part, and the final challenge runs the whole day.
 7. **The time for the debrief, recap and reveal** is about 4 minutes and not 2.
 8. **The postcard, the badge, the stamp, the Passport, the three choices on a finished game, read-aloud and the map of Mars** are shared pieces that do not exist yet. The plan says what this game supplies to each.

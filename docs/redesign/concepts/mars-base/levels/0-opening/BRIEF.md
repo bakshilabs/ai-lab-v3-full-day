@@ -28,9 +28,9 @@ Idris drives. Commander Noor, Kofi and Mei stand in the open Airlock door as the
 ## Step by step
 
 1. **Title.** The child presses "Start".
-2. **Map, if there is one.** The sign "Mars Base" pops and is the next press. Florence's sentence W1 is in the band from the start of the arrival.
+2. **Map, if there is one.** If `../../../world/` has no map of Mars when this level is built, this step is left out and the title leads straight to the ride; nothing else stands in for the map. The sign "Mars Base" pops and is the next press. Florence's sentence W1 is in the band from the start of the arrival.
 3. **The ride,** 20 seconds, with "Skip the ride" in the band. Florence's sentence W2 is in the band for the whole ride. The windows of the base come on one at a time, from the Common Room westward, each with one note of the base's chord.
-4. **The briefing.** The sheet stands in the picture with the approved mission briefing (W3, the owner's words). Florence's band holds W4, which tells the child who she is in this game. The child presses "Next".
+4. **The briefing.** The sheet stands in the picture with the approved mission briefing (W3: the owner's words with the one change of item A1 in `WORDS-NEEDED.md`, which gives the deciding to the base's computer so that Florence is never the one misled). Florence's band holds W4, which tells the child who she is in this game. The child presses "Next".
 5. **The stripe.** Five tins: teal, coral, sky blue, leaf green and violet. A click on a tin paints the base's stripe at once, with a roller's squeak. The child may change it as often as they like, and then presses "That is my base".
 6. **The flag.** Four emblems: a fern, two moons, a rover wheel and a mountain. A click raises that flag on the dome. The child presses "Go on".
 7. **The Chain, once.** Commander Noor's bubble (W5) says that Keeper looks after the air, the heat and the water. The heat line lights up along its five places, one place for each "Next" the child presses, with the picture and the stage's name above each place and Florence's one sentence for each (W6 to W10). These are five held sentences. At the third, Florence says once that engineers call a brain a model.
@@ -72,7 +72,7 @@ Press "Start"; press the sign if the map is there; ride; wait 30 seconds on the 
 
 - The title shows only the name and "Start", and the ride has not started behind it.
 - The ride never reverses, jumps or changes scale, and ends in the base view without a cut.
-- The briefing sheet's words are whole at both sizes and are exactly the words the owner approved or their replacement after question 1.
+- The briefing sheet's words are whole at both sizes and are exactly the words of item A1 as the writer returns them.
 - The stripe and the flag change on the real base at once and can be seen plainly behind the tins and cards.
 - Each of the five places of the heat line is inside the picture and is not covered by a bubble, and each picture of the Chain stands over its own place.
 - In the Bunk Room, Idris's face, his breath, the frost on the window and the figure 21 can all be read in one picture, at both sizes.

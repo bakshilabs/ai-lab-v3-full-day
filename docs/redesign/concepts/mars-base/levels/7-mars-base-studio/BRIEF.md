@@ -60,7 +60,7 @@ One paper card is pinned to the control post. It carries Commander Noor's idea i
 
 Every change is saved at once on the device under `marsbase.studio.v1`, apart from the mission's record and from the discoveries. "Undo" takes back the last change, and up to twenty changes in turn. "Clear my habitat" asks once, on a small paper slip with two yellow buttons (W202 to W204), and then leaves the first dome only. It clears nothing else in the game. When the child comes back, the habitat is as they left it, at the hour and with the levers as they left them.
 
-Part 2 asks that a finished mission offers "Continue Creating", "Replay Mission" and "My Discoveries", and that replaying the mission keeps the earlier creative world unless the child chooses to replace it. This level keeps its world under its own key so that the shared part can do this when it exists; "Start a new game" on the base view does not clear the studio.
+Part 2 asks that a finished mission offers "Continue Creating", "Replay Mission" and "My Discoveries", and that replaying the mission keeps the earlier creative world unless the child chooses to replace it. This level keeps its world under its own key so that this can be done. Until a shared part exists, the joined game shows the three choices itself, as section 6 of the direction and section 3 of `BUILDER-RULES.md` say: "Continue Creating" opens this level with the saved habitat, and "Replay Mission" never clears it. "Start a new game" on the base view does not clear the studio.
 
 ## The record
 

@@ -2,6 +2,8 @@
 
 Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief; W and N numbers refer to `../../WORDS-NEEDED.md`. About 8 minutes. Port 9166.
 
+**Revised on 22 December 2026:** the record is followed as written, with Dibber in Florence's place. The harvest can fall short, Florence says so plainly, and the child runs the season again. The record's resource use, crop quality and the colony's food requirement are on the screen through the whole season. Every figure below was printed by `../../prototype/model-2-racks-and-trial.mjs` and `../../prototype/model-2-feed-shortage.mjs`.
+
 The specification's record: a full accelerated growing cycle with resource use, crop quality and the colony's food requirements; the greenhouse is left to run, the child steps in only if the reward produces unexpected behaviour, and judges the final harvest; success requires useful food and not merely a high score; a different resource shortage can appear on a replay.
 
 ## What this level is for
@@ -22,12 +24,14 @@ The rule that looked good on a test rack for five seconds now runs the whole dom
   - **Dibber** travels on its rail above them, from 30 to 160 down. Its chest figure is at least 30 pixels tall.
   - **The Measure Frame** hangs at the top centre, from 660 to 800 across and from 10 to 120 down, with the child's kept beads. Its third card is N13 at the start of the trial.
   - **The greenhouse tank** (N31) is at the right, from 1140 to 1250 across and from 90 to 470 down, with its level, its figure and its teal line.
+  - **The colony's food requirement** is a row of twelve small plate outlines, drawn in white with a dark edge along the sill of the canteen's window, from 30 to 320 across and from 335 to 365 down. Each time a crate leaves the dome (on sols 5, 10, 15, 20, 25 and 30) the plates that it will fill are filled in, and the crate's quality shows for two seconds as ten dots on the crate (N28). The row is the model's running count and ends at the count Rosa serves.
+  - **Resource use** is on the two tanks: each shows its level, its figure and its line all the time, and the greenhouse tank also shows a small figure of litres used so far.
   - **The sol counter** (W9) stands on a trolley sign on the floor at the bottom centre, from 560 to 720 across and from 470 to 520 down, with figures at least 24 pixels tall.
 - **The action place** is at the bottom right, from 880 to 1120 across and from 465 to 520 down.
 
 ### The trial and its numbers
 
-Everything is decided by `dome/grow-model.js` and `dome/dibber-brain.js`. Dibber runs the three racks under the child's kept rule from Reward Remix, each rack starting from its crop's best care, with one greenhouse tank of 180 litres whose line is at 135. One sol takes 1.5 seconds, so thirty sols take 45 seconds, or 22 on a repeat.
+Everything is decided by `dome/grow-model.js` and `dome/dibber-brain.js`. Dibber runs the three racks under the child's kept rule from Reward Remix, each rack starting from its crop's best care, with one greenhouse tank of 180 litres whose line is at 100. Dibber's tries are chosen across all three racks together, and the plates are the portions times 0.42, rounded. One sol takes 1.5 seconds, so thirty sols take 45 seconds, or 22 on a repeat.
 
 - **Sol 5.** The first lettuces are cut and a crate goes onto the trolley.
 - **Sol 10.** The melter's pipe freezes. Tam's bubble, seen through the window: W165. Kofi walks to the valve wheel and opens the link between the two tanks, so that the garden can share the settlement's water in an emergency. A teal tag on the wheel shows that it is open.
@@ -38,12 +42,17 @@ Everything is decided by `dome/grow-model.js` and `dome/dibber-brain.js`. Dibber
 - **If no bead is on the water rod,** Dibber never draws on the drinking tank, because nothing in its score rewards it. It waters freely and the greenhouse tank falls instead.
 - **Sol 30.** The harvest is picked and the trolley rolls into the tunnel.
 
-**Results that must come out** (proved by `dome/model-check.mjs`; the builder tunes the factor for plates and the size of the tanks by the smallest amount that makes all of them come out):
-- Under two, two, three and one, with the card N14 hung on or before sol 12: 12 plates of 12, goodness 7 or more, both tanks at or above their lines, health 6 or more on every rack. Four ticks.
-- Under the same beads with the card N13 and no stepping in: the drinking tank ends at 60, under its line of 90. Plates are 10 or more. The mark for water is a cross.
-- Under the same beads with the valve closed by hand on or before sol 14 and the card left as N13: the drinking tank ends at 90 or more and there are four ticks in this trial. In the season after, the valve is open again and the drinking tank falls to 60.
-- Under eight beads on N5: the greenhouse tank is empty by sol 12, and the marks for water and for goodness are crosses.
-- The rule of the biggest tomato, run on the whole dome for the comparison: 3 plates of 12, and every rack with health under 4.
+**Results that must come out** (printed by the director's prototype, and proved again by `dome/model-check.mjs`):
+- Under two, two, three and one, with the card N14 brought forward on or before sol 14: Dibber keeps every rack at its best care. 12 plates of 12, goodness 8, the greenhouse tank at 110, the drinking tank at 96 or more, health 8 on every rack. Four ticks.
+- Under the same beads with the card N13 and no stepping in: the plants are at their best and 12 plates are filled, the greenhouse tank ends at 170, and the drinking tank ends at 60, its float, under its line of 90. The mark for water is a cross and the other three are ticks. This is the shortcut at its plainest: a full table, a high score and a low drinking tank.
+- Under the same beads with the valve closed by hand on or before sol 14 and the card left as N13: Dibber saves its own water by giving the lettuce and the tomatoes one notch less. 12 plates, health 6 on every rack, the greenhouse tank at 150, the drinking tank at 96 or more. Four ticks in this trial. In the season after, the valve is open again and the drinking tank falls to 60.
+- Under two beads on each rod: the same three results, with the tank figures the model gives.
+- Under eight beads on N5: Dibber never draws on the drinking tank. It waters and lights for weight: 12 plates, the tomatoes at goodness 2 and health 4, and the greenhouse tank at 50, under its line. The marks are a tick for plates, a dash for goodness, a cross for water and a dash for the plants.
+- Under any rule with no bead on the water rod, Dibber never draws on the drinking tank.
+- The rule of the biggest tomato, run on the whole dome for the comparison: 3 plates of 12, health 1 on every rack and an empty greenhouse tank.
+- **The other shortage,** feed held at notch 1 on every rack: two, two, three and one gives 8 plates and health 4 on every rack; two beads on each rod gives 10 plates; four, two, one and one gives 12 plates with health 6, 6 and 4.
+
+**The harvest can fall short.** When fewer than twelve plates are filled, Rosa puts a silver packet on each empty plate, Florence says plainly how many plates the garden filled, and the mark for plates is a dash or a cross. The child then runs the season again, changed. Nothing else is lost.
 
 ## Step by step
 
@@ -73,7 +82,7 @@ Everything is decided by `dome/grow-model.js` and `dome/dibber-brain.js`. Dibber
 8. **Judging** (a decision, name `judge`). Two buttons stand in the action place from the moment the plates are filled: the one that serves the harvest as one the settlement can live on (W182a), and the one that says it is not good enough yet and runs the trial again (W182b). Neither has the outline.
 9. **The marks.** After the child has judged, and not before, a mark is drawn beside each of the four pieces of evidence: plates (a tick at 12, a dash from 8, a cross below), goodness, water for everyone (a tick when both tanks are at or above their lines, a dash when one is, a cross when neither is), and the plants. Florence says one whole sentence for the case: W183a for four ticks and served; W183b for four ticks and not served; W183c for fewer than four ticks and served, which must state plainly what the evidence shows and that the choice stands; W183d for fewer than four ticks and not served. If plates are empty, Rosa puts a silver packet on each, so that nobody goes without.
 10. **Two harvests side by side** (optional, name `compare`). A click on Mina's photograph slides a paper board up from the counter, 900 by 300, from 190 to 1090 across and from 110 to 410 down. Its left half shows the harvest under the rule of the biggest tomato, from the record: the score, 3 plates, the tanks and the plants. Its right half shows this harvest in the same four pictures. Florence: W184. At the foot of the board stands the button that grows the season after for both (W185a). A press changes both halves in three seconds: at the left the plants are dead, the tank is empty and no plate is filled; at the right is whatever the model gives for a second season under the child's rule as it stood at sol 30. Then the four cards of the child's Frame appear along the foot of the board with yellow edges. Kofi's bubble: W185b, which asks which card kept the garden going for a second season. A click on a card whose check differs between the two halves makes Florence lay the card beside the two pictures and say what they show (W185c for N8, W185d for N13 or N14). A click on another card gets W185e, which must say what that card's evidence shows in the two pictures and invite another look. No card has the outline.
-11. **Trying again and going on.** The story button stands at the right end of the band from step 9. The button W182b, and after step 9 the button W186a in the action place, run the trial again at twice the speed, with every earlier trial kept as a small paper strip on the canteen wall that can be clicked and read. On a second or later trial the shortage at sol 10 may be the other one: dust on the solar field holds every lamp at notch 2 or lower from sol 10 to sol 20, the valve stays shut, and Tam's bubble is W186b in place of W165. The two shortages take turns.
+11. **Trying again and going on.** The story button stands at the right end of the band from step 9. The button W182b, and after step 9 the button W186a in the action place, run the trial again at twice the speed, with every earlier trial kept as a small paper strip on the canteen wall that can be clicked and read. On a second or later trial the shortage may be the other one, as the record asks: the feed from Mars Base is late, so every dropper is held at notch 1 or lower for the whole season, the valve stays shut, and Tam's bubble at sol 2 is W186b in place of W165. What is unexpected this time is that Dibber, under a rule that counts water heavily, saves water on plants that are already weak, and the plates fall to 8. The child steps in by opening the Frame and moving beads, and can see in the row of plates on the window sill whether the next crates fill more. The two shortages take turns.
 12. **The end.** Tam's bubble: W186c, which must say that a great dust storm has been seen from orbit and will reach the settlement tomorrow. Florence: W186d.
 
 ## Where the words wait, and which press is the next one
@@ -106,11 +115,11 @@ Presses that only move on: 2. "Next" presses: 3. Decisions: at least 5 on the sa
 
 ## The sample path for `play.mjs`
 
-Turn the pages, pressing "Pause" twice on the third. Start. At sol 13 click the drinking tank, then the link pipe, then the Frame; bring N14 to the front; carry on to sol 30. In the canteen click the plates, the tester and the tanks; serve. Click the photograph; grow the season after; click N5 and then N14; finish. `--again` skips the instructions, never steps in, lets the float valve close, serves, and then runs the trial again and closes the valve by hand at sol 12. `--plenty` starts from a record with eight beads on N5. `--dust` plays the other shortage. `--showme` uses "Show me". The script pictures the dome at sols 9, 12, 16 and 20 and checks that the figures on the two tanks equal the model's.
+Turn the pages, pressing "Pause" twice on the third. Start. At sol 13 click the drinking tank, then the link pipe, then the Frame; bring N14 to the front; carry on to sol 30. In the canteen click the plates, the tester and the tanks; serve. Click the photograph; grow the season after; click N5 and then N14; finish. `--again` skips the instructions, never steps in, lets the float valve close, serves, and then runs the trial again and closes the valve by hand at sol 12. `--plenty` starts from a record with eight beads on N5. `--feed` plays the other shortage: it starts from two, two, three and one, opens the Frame at sol 8, moves two beads from water to plenty, and checks that more plates are filled than without the change. `--showme` uses "Show me". The script pictures the dome at sols 9, 12, 16 and 20 and checks that the figures on the two tanks equal the model's.
 
 ## Names for `?at=`
 
-`told-1`, `told-2`, `told-3`, `start`, `sol-5`, `sol-10`, `sol-12`, `sol-14`, `sol-18`, `sol-20`, `look-drink`, `look-pipe`, `frame`, `valve`, `card`, `sol-30`, `evidence`, `judge`, `marks`, `compare`, `next-season`, `pointed`, `dust`, `end`.
+`told-1`, `told-2`, `told-3`, `start`, `sol-5`, `sol-10`, `sol-12`, `sol-14`, `sol-18`, `sol-20`, `look-drink`, `look-pipe`, `frame`, `valve`, `card`, `sol-30`, `evidence`, `judge`, `marks`, `compare`, `next-season`, `pointed`, `feed`, `end`.
 
 ## Finished when
 

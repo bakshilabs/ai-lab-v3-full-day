@@ -320,7 +320,7 @@ Built with the shared module `docs/redesign/concepts/instruct/` (`pages()`, `hol
 - Every number says what it counts and what it is out of, in a full phrase. One thing keeps one name in Florence's words, on its label and in the questions.
 - The camera never moves while the child is holding something. A held thing stays exactly under the pointer.
 
-### Clocks, and "Pause"
+### Measures, clocks and "Pause"
 
 The record measures the child's work, and this game shows those measures as figures with their words, in the evidence column, while the work goes on and in the result.
 

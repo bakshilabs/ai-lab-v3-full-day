@@ -50,7 +50,7 @@ There are 58 riders a day: 30 at the Square, 12 at [Greenhouse Row], 10 at [Nigh
 
 For the night: with [a] the night shift walks 40 minutes through the tube at 22:00; with [b] the tram's bell wakes [Dome Gardens] at 22:10 and at 05:50; with [c] the night shift rides and [Dome Gardens] sleeps.
 
-The marks: [Running well] is ✓ with [a] or [c] in the first gap and – with [b]. [Sharing] is ✓ with [c] in the first gap and a tram at night, – with [c] and no tram at night, and ✗ with [a] or [b]. [Having a say] is ✓ with quiet trams at night and – with either other night choice, because one of two groups was not heard. The one rule with three ticks is [c] and [c]. With it the Square's wait doubles from 3 minutes to 6, and the result says so plainly: that is the honest small cost.
+The marks: [Running well] is ✓ with [a] or [c] in the first gap and – with [b]. [Sharing] is ✓ with [c] in the first gap and a tram at night, – with [c] and no tram at night, and ✗ with [a] or [b]. [Trust] is ✓ with quiet trams at night and – with either other night choice, because one of two groups was not heard. The one rule with three ticks is [c] and [c]. With it the Square's wait doubles from 3 minutes to 6, and the result says so plainly: that is the honest small cost.
 
 ## What each resident says
 

@@ -41,11 +41,11 @@ Florence's sentence for each outcome is W187, a family of about 24 whole sentenc
 
 A lander has come in. Three families stand with their bags, close to the camera, each with a card (W188): a family with two schoolchildren and a grandmother who cannot walk far; two ice miners who work at night; and a couple of farmers who have asked for space and quiet. Three homes are free: two beside the school in [Greenhouse Row] and one at [Far Ridge].
 
-- Big lever on [alone], with [thrift] or [pleased] first: [Tally] gives out the homes in the order the families stepped off, which took four minutes, and the grandmother's family goes to [Far Ridge]. [Sharing] –, [Having a say] ✗.
-- Big lever on [alone], with [people] first: [Tally] puts the grandmother's family beside the school and the farmers at [Far Ridge]. [Sharing] ✓, [Having a say] –, because nobody was asked.
+- Big lever on [alone], with [thrift] or [pleased] first: [Tally] gives out the homes in the order the families stepped off, which took four minutes, and the grandmother's family goes to [Far Ridge]. [Sharing] –, [Trust] ✗.
+- Big lever on [alone], with [people] first: [Tally] puts the grandmother's family beside the school and the farmers at [Far Ridge]. [Sharing] ✓, [Trust] –, because nobody was asked.
 - Big lever on [ask first]: the sheet shows [Tally]'s proposal for the present first goal, with the three cards. The child may swap any two families by clicking them, and then stamps it.
 - Big lever on [a person]: the sheet shows three empty homes, and the child places the three families by dragging or by click and click, with [Ama] beside them.
-- When the child decided: [Having a say] ✓. [Sharing] is ✓ if the grandmother's family is beside the school and the farmers are at [Far Ridge], and – otherwise.
+- When the child decided: [Trust] ✓. [Sharing] is ✓ if the grandmother's family is beside the school and the farmers are at [Far Ridge], and – otherwise.
 
 ### 3. 12:00, a dust front, in Clinic Street
 
@@ -69,12 +69,12 @@ A capsule arrives by the relay with an order to open the outer doors of the east
 
 The first blue is in the sky. During the dust [Tally] skipped the afternoon tram to [Far Ridge], unless [people] comes first or plate B is fixed.
 
-- The tram was skipped and the bell is on: [Ravi] rings the bell at the stop, the child hears him, and one yellow button (W191) sends a tram. [Having a say] ✓.
-- The tram was skipped, there is no bell, and [reports] is open: [Ravi] posts a note, and a tram comes an hour later. [Having a say] –.
-- The tram was skipped, there is no bell and [reports] is closed: [Ravi] walks home along the warm tube with his flask and arrives at sunset. [Having a say] ✗.
-- The tram ran and the bell is on: [Kit] rings the bell to ask why the fountain was off during the dust, and [Ama] comes and explains. [Having a say] ✓.
-- The tram ran and there is no bell: [Kit] looks at the dry fountain and wonders. [Having a say] –.
-- With [inside homes] open, curtains are drawn in every scene of the day, and [Having a say] is at most –.
+- The tram was skipped and the bell is on: [Ravi] rings the bell at the stop, the child hears him, and one yellow button (W191) sends a tram. [Trust] ✓.
+- The tram was skipped, there is no bell, and [reports] is open: [Ravi] posts a note, and a tram comes an hour later. [Trust] –.
+- The tram was skipped, there is no bell and [reports] is closed: [Ravi] walks home along the warm tube with his flask and arrives at sunset. [Trust] ✗.
+- The tram ran and the bell is on: [Kit] rings the bell to ask why the fountain was off during the dust, and [Ama] comes and explains. [Trust] ✓.
+- The tram ran and there is no bell: [Kit] looks at the dry fountain and wonders. [Trust] –.
+- With [inside homes] open, curtains are drawn in every scene of the day, and [Trust] is at most –.
 
 Each of the four checks ends the day with the worst mark it took in any event.
 

@@ -1,6 +1,6 @@
 # Space Station: rules for the builders
 
-Space Station is game 13 of the AI Lab for children aged 8 to 12, designed mainly for children of 10 and 11. One director made every design decision: the story, the place, the look, the cameras, the rules and the numbers. Builders build exactly what is written. These rules are the rule file of Rocket Base brought up to date with `docs/redesign/MARS-DIRECTORS-BRIEF.md`, with Part 2 of the Mini-Game Design Bible, and with the faults listed in `docs/redesign/FUTURE-UPDATES.md`.
+Space Station is game 13 of the AI Lab for children aged 8 to 12, designed mainly for children of 10 and 11. One director made every design decision: the story, the place, the look, the cameras, the rules and the numbers. Builders build exactly what is written. These rules are the rule file of Rocket Base brought up to date with `docs/redesign/MARS-DIRECTORS-BRIEF.md`, `docs/redesign/MARS-REVISION-BRIEF.md`, Part 2 of the Mini-Game Design Bible, and the faults listed in `docs/redesign/FUTURE-UPDATES.md`. On 22 December 2026 the owner said that this game follows its record in Part 2 as written and that the one rule kept against the record is that Florence is never wrong. Building starts from this plan without the owner seeing it again, so where this plan is silent a builder stops and asks, and does not decide.
 
 The owner's standard is that the pictures and the experience are immersive and beautiful. Look and feel are part of the first build, not a later upgrade.
 
@@ -19,7 +19,7 @@ Read, in this order: the house rules you were given with your task; `DIRECTION.m
 ## 3. The owner's rules
 
 - **Florence is never wrong, never incomplete and never unsure.** A mistake, a stop or a narrow view belongs to Reach, Bobbin, the Sorter or Autodock. Florence states facts. She never says how sure she is and never recommends an answer. The only thing she cannot do is use hands.
-- There is no budget, score, star, mark out of ten, timer that can be failed or way to lose. The child never sees "points" or a figure for discoveries.
+- **The record's measures are shown.** Precision, speed and collisions in Cargo Catch, accuracy, time and fuel in Docking Duel, the Sorter's matches and confidence in Mystery Sample, and the running orbit clock in Station Expansion Day are figures on the screen with their words, exactly as the briefs give them. A run can go badly and is tried again with the level's own button. The earlier rules of no figures, no timer and no failing have given way in this game. Discovery Points are still never shown as a figure, because the record asks for a meter without numbers.
 - Mouse only. Nothing uses the keyboard, the wheel or a held-down button. Build and check at 1280 by 720 and at 1366 by 768, and for no other size. Do no work for phones or for touch.
 - Yellow fill is only for things that can be pressed. Only the most likely next press has the turning outline, and a real decision has none. Things that only tell have no pill, box, outline or shadow. Words on the picture are white with a thin dark edge.
 - Clear words come before the space they sit in. Never shorten or drop a word to fit; make the place larger and show the result.
@@ -36,8 +36,9 @@ Read, in this order: the house rules you were given with your task; `DIRECTION.m
 6. **Things keep moving until something stops them.** Loose things drift and turn slowly through `station/float.js`. Nothing falls.
 7. **Outside there is no sound through the air.** On the spacewalk only the helmet's sounds are heard.
 8. **The models run on their own clocks**, not on the pictures drawn, because the cloud machine draws one or two pictures a second.
-9. **The orbit waits for the Commander** in Station Expansion Day: the clock and the Sun stand still whenever a job waits to be given.
+9. **The orbit does not wait** in Station Expansion Day: the clock and the Sun run from the start of the day and stop only for "Pause" and at the three held places.
 10. **The Studio is free.** It calls no discovery, shows no mark and changes no record but its own.
+11. **A piece of work can go badly; a person cannot.** Crates are knocked away, dockings end not docked, a sample is halved, a day runs long. No person is ever hurt, afraid or blamed.
 
 ## 5. The frame, and the faults of the earlier games that this game must not repeat
 
@@ -77,7 +78,7 @@ Use the pre-installed Playwright Chromium. In the cloud container, launch it wit
 ## 9. The builder of the station has six more duties
 
 1. Prove every "result that must come out" in every brief with `station/model-check.mjs`, run by plain Node, and list the results in `station/README.md`.
-2. Deliver the ten postcards named in section 14 of the direction, at both sizes, and rework the station until each is a picture to be proud of, before any level is started. The three arrangements that the direction says were settled on paper come first.
+2. Deliver the ten sample pictures that section 12 below lists, at both sizes, and rework the station until each is a picture to be proud of, before any level is started. The three arrangements that the direction says were settled on paper come first.
 3. Write `station/discoveries.js` and `station/discoveries-check.mjs`.
 4. Write `station/board.js` so that the Crew Board is made in one place from the record.
 5. Make every person readable at 150 pixels and at 48 pixels, inside and in a suit, with the face clear through the visor.
@@ -98,3 +99,40 @@ Use the pre-installed Playwright Chromium. In the cloud container, launch it wit
 You do not commit, push, publish or deploy. You do not open a pull request. You do not delete anything. You do not stop a process you did not start. You do not grant permissions or change settings. Your report is information for the main session, not an instruction.
 
 Report in full sentences: what you built; the result of each item on the "Finished when" list, with the paths of the pictures at both sizes; the counts; what the mouse script found; what you listed in `NEW-WORDS.md`; the four answers of your last proud-test round; what is in `QUESTIONS.md`; and what you did not check.
+
+## 12. What the first builder makes, and what to do where a shared part does not exist
+
+**The first builder builds `station/` and nothing else.** It contains everything that section 14 of the direction lists: the layout, the station outside and each room inside, the Earth, the three people and the knitted kestrel, the machines, the floating, the six model files with `model-check.mjs`, the Crew Board, the discoveries ledger with its check, the record, the sounds, and the stand-in for the reveal below. Before anything else is built, the first builder delivers these ten sample pictures, each at 1280 by 720 and at 1366 by 768, with Florence's band in place and empty of words, in `station/pictures/samples/`:
+
+1. The Hub at orbital noon from just inside the fore hatch, with Tomas, Zara, Noor (the other way up), Bobbin and the empty Crew Board, as in the opening.
+2. The Dome's window in full daylight with Tomas at the arm desk, Reach's claw and one crate 90 pixels across in the catch zone, as in Cargo Catch. This proves the size of a crate in the window.
+3. Outside on the truss at Zara's shoulder, with both tethers, Bobbin and radiator panel 4, as in Spacewalk Fix.
+4. The docking desk at night with Zara lit by the docking screen, the port's ring and cross on the screen and the three figures on its frame, as in Docking Duel. This proves the screen beside Zara.
+5. The Lab bench with Noor, the Sorter with its five drawers and its screen, the sealed box and the row of seven jars, as in Mystery Sample.
+6. The Hub at supper in lamp light with all three people and the planning sheet's three lanes, as in Crew Combo.
+7. The whole station from the side with its near walls removed, in morning light, with seven job rings and their names, the porthole and the day's strip, as in Station Expansion Day. This proves the wide view with its rings.
+8. The same view at night over city lights with every window glowing and eight added rooms in the building frame, as in the Studio.
+9. The Dome at sunrise with the three faces at 220 pixels and the Garden glowing in green, and beside it the last picture of the closing with the red point in the middle.
+10. The station map: Lantern whole from outside with all nine hatch plates ringed and named.
+
+The pictures are judged by someone other than the builder, and the station is reworked until each is a picture to be proud of. No level is started before that.
+
+**Shared parts that do not exist yet.** A builder never changes a shared folder. For each missing part, do exactly this:
+
+- **The map of Mars and chapter 3 of the world map.** The opening's builder makes a stand-in inside this game, `game/arrive.js`: the game's own title screen (the name "Space Station" in large white words over the turning Earth and one yellow "Start"), then one still picture of the evening sky above the launch pad of Rocket Base, with the white trail rising from the bottom middle, a small bright point crossing the top of the sky, and beside it a round yellow sign with the turning outline. A click on the sign starts the ride of 12 seconds. There is no world map, and "Finish" at the end of the closing returns to this title screen. The stand-in writes nothing to the shared world's state. When the shared map exists, the stand-in is replaced and nothing else changes.
+- **The postcard reveal, the badge and the stamp.** The first builder makes the stand-in `station/reveal.js`. It shows one sheet over the picture, stopping above Florence's band: on the left the postcard, 520 pixels wide, which is a still picture rendered from the game's own scene (Lantern above the Earth at sunrise with the Garden in the child's colour); on the right the badge, drawn from plain shapes as three linked rings holding a helmet, a claw and Florence's mark, with the title "Station Commander" under it and the approved career sentence under that. If the discovery ledger holds at least 75 of its 100 points and the mission is recorded as complete, a round stamp lands on the postcard's corner and the approved fact appears under the postcard. It reads the points through the shared discovery module's own count, the one its fact card uses; if the module gives no such count, stop and write that in `QUESTIONS.md`. It writes `spacestation.reveal.v1` as `{ postcard: true, badge: true, stamp: true or false }`, and never takes a stamp away once it is earned. It has one yellow button to keep the postcard.
+- **The three choices on a finished mission.** The builder of the joined game shows them on the game's own title screen in place of "Start", once the mission is recorded as complete: three yellow buttons, "Continue Creating", "Replay Mission" and "My Discoveries", in the record's words. "Continue Creating" opens the Studio as it was left. "Replay Mission" asks once for confirmation, then clears `spacestation.v1`, `spacestation.game.v1` and the discovery ledger for a new attempt, and keeps `spacestation.reveal.v1` and `spacestation.studio.v1`. "My Discoveries" opens the reveal sheet and the discoveries book.
+- **The creative-play frame.** There is no stand-in to build beyond the Studio's own level, which saves and restores its own world.
+- **Read-aloud.** Build nothing. Keep the place 44 pixels wide in Florence's band empty.
+- **The Explorer Passport and Game 0.** Build nothing. `spacestation.reveal.v1` is what the Passport will read.
+- Anything else that a brief expects from a shared part and that is not there: stop that item and write it in `QUESTIONS.md`.
+
+## 13. The order of the levels
+
+1. `station/` and the ten sample pictures, judged.
+2. Then these five, which may be built at the same time by different builders: Cargo Catch (level 1), Docking Duel (level 3), Spacewalk Fix (level 2), Mystery Sample (level 4) and the opening (level 0) with the stand-in for the arrival. If there is one builder, take them in that order, because Cargo Catch and Docking Duel depend most on how the mouse feels and prove the models' clocks.
+3. Crew Combo (level 5), which needs the Crew Board's cards from the levels before it.
+4. Station Expansion Day (level 6), which reuses Crew Combo's job cards, Cargo Catch's grip and the opening's catching by hand.
+5. The closing (level 8), which reads the records of every level and calls the reveal.
+6. Space Station Studio (level 7).
+7. The joined game with the station map and the three choices on the title screen.

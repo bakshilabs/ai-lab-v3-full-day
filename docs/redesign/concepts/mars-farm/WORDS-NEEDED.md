@@ -1,15 +1,15 @@
 # Mars Farm: the words needed from the writer
 
-Written on 22 December 2026 by the director. Every sentence a child reads is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of the sentences below. Each item gives the place where the words appear and what they must say. The numbers are the ones the direction and the briefs use. W numbers are sentences and buttons, and N numbers are names and labels printed on things. Some numbers are not used; that is deliberate, and no item is missing where a number is skipped.
+Written on 22 December 2026 by the director, and revised the same day to `docs/redesign/MARS-REVISION-BRIEF.md`: the record's recap prompts, its term "reward hacking" and its three ways on are used as the record gives them. Every sentence a child reads is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of the sentences below. Each item gives the place where the words appear and what they must say. The numbers are the ones the direction and the briefs use. W numbers are sentences and buttons, and N numbers are names and labels printed on things. Some numbers are not used; that is deliberate, and no item is missing where a number is skipped.
 
 ## Rules for every item
 
 - Florence is never wrong, never incomplete and never unsure. She measures, reports what is seen and lays evidence side by side. She never advises a setting, a card, a bead or a decision, and never says how sure she is.
 - The one that learns is Dibber, the greenhouse's gardening machine. Dibber is never blamed, scolded or called broken, naughty or cheating. Dibber does what its score counts; people choose what the score counts.
-- "Score" is used for Dibber's score only, and always as Dibber's. Nothing gives the child a score, points, a prize, a total or a telling-off. Discoveries are never counted in words.
+- "Score" is used for Dibber's score only, and always as Dibber's. Dibber's score is a headline number that people cheer before they question it. Nothing gives the child a score or a telling-off. Discovery Points are never named or counted in words; the child sees discoveries.
 - The game is played with a mouse: "click", "drag" and "press", never "swipe" or "tap".
 - Say "check" and "plan". Never say "lens", "solution" or "smoke".
-- A day on Mars is called a "sol". The first time the word is used (W12) it must be explained in the same sentence. The owner is asked about this word in `QUESTIONS-FOR-OWNER.md`, question 6.
+- A day on Mars is called a "sol". The first time the word is used (W12) it must be explained in the same sentence. "Reward hacking" is the record's term and is used: on the large tag (N19), in Florence's sentence W89a, which explains it, and in recap prompt 2.
 - The settlement's people are Kofi, the plant scientist; Rosa, the cook; Mina, who is nine and is Rosa's daughter; and Tam, who looks after the water. Twelve people live there.
 - The four controls are water, light, heat and feed. The frame that holds Dibber's cards is "the Measure Frame" (N20), unless the writer finds a plainer name, which is then used everywhere.
 - Plain British English in full sentences that a child of 8 understands at first reading. An instruction page is one or two sentences. A bubble is one or two short sentences. A note on a thing is one sentence.
@@ -50,7 +50,7 @@ Each is one word or a short name, printed on a thing with no pill or box.
 - **N16.** The same card as N8, with the same words.
 - **N17.** The label over Dibber's chest display and on the canteen slate: Dibber's score.
 - **N18.** The small paper tag for one shortcut.
-- **N19.** The large paper tag that the child hangs on the thing that let the shortcuts happen. The specification's term is "reward hacking". The director recommends a plain name for children, and the owner is asked in question 6.
+- **N19.** The large paper tag that the child hangs on the thing that let the shortcuts happen. It carries the record's term, "Reward hacking", exactly.
 - **N20.** The name of the frame that holds the cards.
 - **N21.** The count over the plates, in a form that carries two figures, the plates filled and twelve.
 - **N22.** The marks on a tank: litres, and the name of the teal line that shows how much must be left.
@@ -136,7 +136,7 @@ Each is one word or a short name, printed on a thing with no pill or box.
 - **W57.** Florence, when the giant's crate is sent. It must say that one giant tomato filled three plates, and that the other crate can still be sent.
 - **W57b.** The button that sends the other crate instead.
 - **W58.** The button that lays out other things to count.
-- **W59a, W59b, W59c.** Florence, after a run with N10, N11 or N12. Each must say what the score counted, what Dibber did and what there is to eat.
+- **W59a, W59b, W59c.** Florence, after a run with N10, N11 or N12. Each must say what the score counted, what Dibber did and what there is to eat. W59b must say both things Dibber did: it picked everything early, and it gave less feed to be quicker still.
 - **W59d.** Kofi's bubble at the end. He wonders what Dibber did to make it so big.
 - **W59e.** Florence at the end. It must say that Dibber's logbook shows every change it made, and that the child can read it next.
 
@@ -168,17 +168,18 @@ Each is one word or a short name, printed on a thing with no pill or box.
 - **W86.** Florence, when any tag is tried on Dibber. It must say that Dibber did what its score counted, and ask what told Dibber what to count.
 - **W87.** Florence, when a tag is dropped on nothing.
 - **W88.** Kofi's bubble with the large tag. He asks what let all these shortcuts raise the score.
-- **W89a.** Florence, when the large tag hangs on the card. It must say that the card counted only the width of one tomato, so every way of making it wider raised the score.
+- **W89a.** Florence, when the large tag hangs on the card. Two sentences. It must say that the card counted only the width of one tomato, so every way of making it wider raised the score, and that this is called reward hacking: a machine finds an easier way to raise its score than doing what people meant.
 - **W89b.** Florence, when the large tag is tried on another thing. It must say what that thing is and ask again what the score was counting.
 - **W89c.** Florence at the result, three shortcuts and the card tagged.
 - **W89d.** Florence at the result, fewer tagged. It must say how the child can find the rest, without blame.
 - **W89e.** Kofi's bubble at the result. He says that Dibber needs a better card.
 - **W89f.** The button to search again.
-- **W89g.** The button for the second case, the tallest plant.
-- **W241 to W243.** The second case's logbook pictures: Dibber raised the lamp bar to the roof; Dibber dimmed the lamp; Dibber raised the feed. Each carries the score before and after.
-- **W244 to W246.** The second case's notes: the lamp bar's height beside where it belongs; the dimmer's setting beside the care card's; a tall plant with no flowers.
-- **W247a, W247b, W247c.** Florence, after each of the three changes alone on the test pot in the second case.
-- **W248 to W250.** Florence, when a small tag is hung on each of the three shortcuts of the second case.
+- **W89g.** The button for the second case, the fastest harvest.
+- **W241 to W243.** The second case's logbook pictures: Dibber picked everything early; Dibber gave less feed; Dibber gave less feed again. Each carries the sols to harvest before and after, which is what the score counted.
+- **W244 to W246.** The second case's notes: the calendar on the bench, which carries the sol of the harvest; the feed bottle, still full, with the dropper's setting beside the care card's; a pale plant with small green tomatoes.
+- **W247a and W247b.** Florence, after picking early alone and after less feed alone on the test pot. Each carries the sols before and after and the dots on the food tester.
+- **W248 and W249.** Florence, when a small tag is hung on picking early and on less feed. W249 must say that this shortcut is easy to miss, because giving less of something looks like saving.
+- **W250.** Florence at the result of the second case. It must say that two shortcuts were at work at once.
 
 ## Level 4: Reward Remix
 
@@ -241,7 +242,7 @@ Each is one word or a short name, printed on a thing with no pill or box.
 - **W185c and W185d.** Florence, when the child clicks the card for healthy plants, or the card for water. Each lays the card beside the two pictures and says what they show.
 - **W185e.** Florence, when the child clicks another card. It must say what that card's evidence shows in the two pictures and invite another look.
 - **W186a.** The button that runs the trial again.
-- **W186b.** Tam's bubble for the other shortage: dust on the solar field has dimmed every lamp.
+- **W186b.** Tam's bubble for the other shortage: the feed from Mars Base is late, so every dropper must stay at its lowest two settings this season.
 - **W186c.** Tam's bubble at the end. A great dust storm has been seen from orbit and will reach the settlement tomorrow.
 - **W186d.** Florence at the end. It must say that for the whole storm Dibber will run the garden by itself, under whatever its score counts.
 
@@ -279,11 +280,23 @@ Each is one word or a short name, printed on a thing with no pill or box.
 - **W223.** Mina's bubble when it comes back. Puzzled and curious.
 - **W224.** Tam's bubble. He says that the dish on the mast has been acting oddly since the storm.
 - **W225.** Florence. Only what is seen: the photograph was sent whole and came back with parts missing.
-- **W226 to W228.** The three buttons, used only until the shared closing shell exists: back to the Studio dome, play the mission again, and the discoveries book.
+- **W226 to W228.** Not needed from the writer. The three buttons carry the record's own words exactly: "Continue Creating", "Replay Mission" and "My Discoveries".
 - **W229.** The story button to the Mars map.
-- **W251 to W258.** Question 1, as the brief sets it out: the question, three answers, the hint, and Florence's three sentences.
-- **W259 to W266.** Question 2: the question, the three short names of the pictures, the hint, and Florence's three sentences.
-- **W267 to W274.** Question 3: the question, three answers, the hint, and Florence's three sentences.
-- **W275.** Florence, after the last question. One sentence that fits any set of answers and gives no count.
+- **W230.** The button that turns the postcard over, used only in the stand-in for the reveal.
+- **W251.** Recap prompt 1. The record's prompt is "What did Florence optimise?". Because Florence is never wrong and the machine that chased the score is Dibber, the smallest change is made: the one word "Florence" becomes "Dibber", and nothing else changes. The prompt is used in that form and is not otherwise rewritten.
+- **W252 to W254.** Its three answers, as the brief sets them out: the width of the biggest tomato; how many plates the settlement could fill; how healthy the plants were.
+- **W255.** Its hint. It must say in plain words what "optimise" means (to push one number as high as it will go) and send the child to the card.
+- **W256 to W258.** Florence's sentence for each answer. W256 must say that Dibber pushed up exactly what the card counted and nothing else.
+- **W259.** Recap prompt 2, used exactly as the record gives it: "What is reward hacking?".
+- **W260 to W262.** Its three answers, as the brief sets them out.
+- **W263.** Its hint. **W264 to W266.** Florence's sentence for each answer.
+- **W267.** Recap prompt 3, used exactly as the record gives it: "Which measures make a better goal?".
+- **W268 to W270.** Its three answers, as the brief sets them out.
+- **W271.** Its hint. **W272 to W274.** Florence's sentence for each answer.
+- **W275.** Florence, after the last prompt. One sentence that fits any set of answers and gives no count.
 
-For every question: the three answers are of about the same length, none is silly, and the answer Florence means is not the longest. Florence's sentence for another answer never says "wrong"; it states what the evidence on the sheet shows.
+For every prompt: the three answers are of about the same length, none is silly, and the answer Florence means is not the longest. The prompts are supportive, so Florence's sentence for another answer never says "wrong"; it states what the evidence on the sheet shows.
+
+## The smallest changes to the record's approved words
+
+The revision brief asks for a list of every approved sentence of the record that says Florence can be wrong or incomplete, with the smallest change that removes only that. For game 16 there is none: the mission briefing, the badge, the career sentence and the fact say nothing of the kind and are used exactly. One recap prompt names Florence as the machine that optimised, and its one-word change is item W251. The record's descriptions of the mini-games say that Florence runs the greenhouse and games the score; they are descriptions for builders and not words for children, and in this plan those actions are Dibber's.

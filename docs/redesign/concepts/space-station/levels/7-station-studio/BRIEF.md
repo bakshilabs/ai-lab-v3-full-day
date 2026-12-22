@@ -6,7 +6,7 @@ Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred
 
 After the mission is recorded as complete, the child is given the station to make their own. They add rooms, colour them, furnish them, put astronauts and robots in them, and watch the station live through day and night. Nothing is asked, nothing is marked and nothing here changes the mission's result, the discoveries or the postcard. Part 2's approved direction: "Space Station Studio. Combine visual module customisation, furnishing and layout with functional assignments to astronauts and robots; watch station activity. Optional: design a station with work, exploration and rest spaces."
 
-The owner's rule of 18 November 2026 was "No free play" in the redesigned levels. Part 2 asks for this activity in every game. That is a question for the owner on the shared parts (`SHARED-SYSTEMS.md`, question 6), and this level is built only when the owner has answered it.
+On 22 December 2026 the owner said that this game follows its record, so the Studio is built as the record describes it, and the earlier rule of no free play has given way here.
 
 ## Place, camera, time and light
 
@@ -62,7 +62,7 @@ None, and none can be made here. The glass is hidden. `found()` is never called.
 
 ## What it gives the shared shell
 
-The shared shell for creative exploration and the three choices on a finished mission does not exist yet. When it does, this level gives it: the Studio's world as plain data, `{ v: 1, rooms: [{ kind, place, colour, things }], crew: [{ who, room }], card }`; a function that builds the starting world from the mission's record; and the key under which the world is saved. "Replay Mission" does not touch this key. If the child finishes a replay with a different colour or emblem for the Garden, the shell asks once whether the Studio should start again from the new station, and the Studio does so only on a yes.
+The shared shell for creative exploration and the three choices on a finished mission does not exist yet. Until it does, the joined game offers the record's three choices itself, on its own title screen, once the mission is recorded as complete: "Continue Creating" opens this level at `build` with the saved world, "Replay Mission" starts the mini-games again as a new attempt after one question of confirmation, and "My Discoveries" opens the badge, the postcard and the discoveries book (`BUILDER-RULES.md`, section 12). The three names are the record's approved words and are used exactly. When the shared shell exists, this level gives it: the Studio's world as plain data, `{ v: 1, rooms: [{ kind, place, colour, things }], crew: [{ who, room }], card }`; a function that builds the starting world from the mission's record; and the key under which the world is saved. "Replay Mission" does not touch this key. If the child finishes a replay with a different colour or emblem for the Garden, the shell asks once whether the Studio should start again from the new station, and the Studio does so only on a yes.
 
 ## Sounds
 

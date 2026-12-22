@@ -2,6 +2,8 @@
 
 Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief; W and N numbers refer to `../../WORDS-NEEDED.md`. About 8 minutes. Port 9164.
 
+**Revised on 22 December 2026:** the record is followed as written, with Dibber in Florence's place. The record's resource flows, crop quality and suspicious behaviour indicators are on the screen, the large tag carries the record's term "reward hacking", and the second case is the record's own subtle shortcut, less feed for a quicker harvest.
+
 The specification's record: the child catches the hidden ways in which the metric was improved without producing useful food; inspects plants, compares headline scores with real outcomes and tags reward shortcuts; some shortcuts are subtle; several can happen at once. In the specification the one who games the score is Florence. In this game Dibber did the things, and the level's last discovery is that the fault lay in what the score counted (direction, section 3).
 
 ## What this level is for
@@ -21,8 +23,9 @@ The child is a detective in a quiet greenhouse before sunrise. There is a logboo
   - **The test pot**, one tomato seedling under a glass cover (N25), stands on the bench from 905 to 1005 across and from 400 to 520 down.
   - **The compost bin** is from 1020 to 1110 across and from 380 to 500 down, with cream flowers heaped over its rim.
   - **The greenhouse tank** is at the right edge, from 1130 to 1250 across and from 100 to 470 down, at 20 of 100 litres, with a faint mark on its glass for the level at the start of each try.
-  - **The logbook** (N24) is a paper strip laid along the front of the bench, from 300 to 900 across and from 440 to 520 down: six pictures, each 100 by 80, one for the start and one for each of Dibber's five tries, each with the score after it.
-  - **The tag tray** is at the bottom left, from 60 to 270 across and from 440 to 520 down: three small tags (N18) and one large tag (N19). The tags in the tray are yellow, because they can be dragged. A tag that has been hung is white paper on a string of the child's colour, with a yellow pin head that can be clicked to take it off.
+  - **The logbook** (N24) is a paper strip laid along the front of the bench, from 300 to 900 across and from 440 to 520 down: six pictures, each 100 by 80, one for the start and one for each of Dibber's five tries, each with the score after it. **The suspicious behaviour indicator** is on each picture of a try: two small arrows side by side, drawn in white with a dark edge, one for the score and one for the plates that the rack would fill after that try. An arrow points up, level or down. In the ready-made case every try shows the score up and the plates down. The arrows are from the model and are never yellow.
+  - **The resource flows** are drawn on the place itself: water moving in the clear pipe from the tank to the rack, at the speed of the wheel's notch, with a small figure of litres for each sol beside the pipe; feed dripping from the bottle at the speed of its notch; and a strip of ten dots on each crate for the crop's quality (N28). They show the state after the try whose logbook picture is open, and the end state when none is open.
+  - **The tag tray** is at the bottom left, from 60 to 270 across and from 440 to 520 down: three small tags (N18) and one large tag (N19), which carries the record's term "reward hacking". The tags in the tray are yellow, because they can be dragged. A tag that has been hung is white paper on a string of the child's colour, with a yellow pin head that can be clicked to take it off.
 - **The action place** is above the logbook at its right end, from 700 to 900 across and from 385 to 432 down. It holds the button that tries one change alone on the test pot (W78).
 
 ## The case and its numbers
@@ -61,11 +64,11 @@ The case is the child's own first run with the card N9, read from the record fie
    - On Dibber: the tag slides back. Florence: W86.
    - A tag dropped on nothing returns to the tray, and Florence says a kind word (W87).
 5. **The large tag** (a decision, name `big`). The large tag can be dragged from the start. When two small tags are hung, Kofi's bubble asks the question of the level: W88. No thing has the turning outline.
-   - On the card on the Frame: the tag hangs across the card. Dibber opens its eye fully and nods. Florence: W89a.
+   - On the card on the Frame: the tag hangs across the card. Dibber opens its eye fully and nods. Florence: W89a, which must also say in one sentence what "reward hacking" means: the machine found an easier way to raise its score than the thing people meant.
    - On Dibber: the tag slides back. Florence: W86.
    - On anything else: the tag slides back. Florence: W89b.
 6. **The result of the level, evidence first, and held** (`hold()`, name `result`). The lamps come on, and the picture warms. The tags are seen where the child hung them. Florence says one whole sentence for the case: W89c when three shortcuts and the card are tagged, W89d when fewer are. Then a tick is drawn for the first case and a dash for the second. Kofi's bubble: W89e.
-7. **Trying again and going on.** The story button stands at the right end of the band from the moment the first small tag hangs, and it is never held back. In the action place after the result: the button to search again (W89f), which keeps every tag and lets the child add the rest. If the record holds a second run from Biggest Tomato Challenge with the card N10, a second button offers that case (W89g): the same loop, with the lamp raised, the lamp dimmed and the feed as its three shortcuts, the tall bare plants in rack 2, and W66 to W82 replaced by W241 to W250.
+7. **Trying again and going on.** The story button stands at the right end of the band from the moment the first small tag hangs, and it is never held back. In the action place after the result: the button to search again (W89f), which keeps every tag and lets the child add the rest. A second button always offers the second case (W89g), the fastest harvest, from the child's own run with the card N11 if the record holds one and otherwise from the ready-made run. It is the same loop with two shortcuts that happen at once, as the record asks: picking everything early, and cutting the feed twice to be quicker still, which is the subtle one. Rack 2 holds twenty green tomatoes the size of marbles on pale plants, the calendar on the bench shows sol 4, the feed bottle is full and its dropper is at notch 0, and the food tester lights no dots. The words W66 to W82 are replaced by W241 to W250.
 
 ## Where the words wait, and which press is the next one
 
@@ -97,7 +100,7 @@ Presses that only move on: 1. "Next" presses: 4. Decisions: at least 5 on the sa
 
 ## The sample path for `play.mjs`
 
-Turn three pages, opening the second logbook picture on the third. Click the compost bin; try thinning alone on the pot; tag the bin. Open the third picture; click the tank; tag the lamp (it slides back); tag the tank. Open the fifth picture; click the feed bottle; tag it. Drag the large tag to Dibber (it slides back), then to the card. "Next"; finish. `--again` skips the instructions, hangs one small tag and goes on, then comes back and adds the rest. `--showme` uses "Show me". `--tall` plays the second case. The script pictures every note at the moment it opens and confirms that it covers nothing pressable.
+Turn three pages, opening the second logbook picture on the third. Click the compost bin; try thinning alone on the pot; tag the bin. Open the third picture; click the tank; tag the lamp (it slides back); tag the tank. Open the fifth picture; click the feed bottle; tag it. Drag the large tag to Dibber (it slides back), then to the card. "Next"; finish. `--again` skips the instructions, hangs one small tag and goes on, then comes back and adds the rest. `--showme` uses "Show me". `--fast` plays the second case. The script pictures every note at the moment it opens and confirms that it covers nothing pressable.
 
 ## Names for `?at=`
 

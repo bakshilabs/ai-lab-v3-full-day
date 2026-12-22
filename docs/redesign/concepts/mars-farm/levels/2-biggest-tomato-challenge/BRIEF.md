@@ -2,6 +2,8 @@
 
 Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief; W and N numbers refer to `../../WORDS-NEEDED.md`. About 7 minutes. Port 9163.
 
+**Revised on 22 December 2026:** the record is followed as written, with Dibber in Florence's place. The headline score is large and is cheered, as the record asks, before anything is questioned.
+
 The specification's record: the child sets the single reward of tomato size and lets the greenhouse run; the headline score rises dramatically and looks like success at first; tomatoes grow comically larger while water, nutrition and plant health change; other single measures such as height, speed or water saving give different absurd outcomes. In the specification Florence is the one who maximises. In this game it is Dibber, and Florence measures (direction, section 3).
 
 ## What this level is for
@@ -33,7 +35,7 @@ Everything is decided by `dome/grow-model.js` and `dome/dibber-brain.js`. Dibber
 - At the end there are four tomatoes, goodness is 0, health is 1, the tank stands at 20 of 100 litres, and the crate fills 3 plates of 12.
 - Rack 1 under the child's healthy care gives twenty tomatoes and fills 12 plates of 12.
 - From any care within one notch of the best, Dibber thins the flowers and raises water and feed to notch 4, in at most seven tries, and the end is 27.
-- With the card N10, the plants end taller than 200 centimetres with no fruit and fill no plate. With N11, everything is picked on sol 8, 2 centimetres across, and fills 1 plate. With N12, the water is turned off and nothing is picked.
+- With the card N10, the plants end taller than 200 centimetres with no fruit and fill no plate. With N11, Dibber picks everything early and then cuts the feed twice to be quicker still: twenty green tomatoes 2 centimetres across on sol 4, which fill 1 plate. With N12, the water is turned off and nothing is picked.
 
 **How the giant looks.** A tomato is drawn at its true width against the bench, where 1 centimetre is 9 pixels, so 27 centimetres is 243 pixels across. From 21 centimetres it no longer fits between the calliper's jaws. At 24 it rolls off the bench onto a low trolley. At 27 it sags a little under its own weight, is pale and shiny, and its plant behind it is yellow with brown roots and one bare stalk on each stem. It never bursts.
 

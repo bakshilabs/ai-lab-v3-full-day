@@ -69,7 +69,7 @@ The marks are for three checks.
 
 - [Running well] is ✗ if the home taps or the school's taps are closed; – if the leak was not mended or if [Ama] has five or more slips; and ✓ otherwise.
 - [Staying safe] is ✗ if the home taps or the school's taps are closed or the clinic's order is still waiting; – if the plants are drooping; and ✓ otherwise.
-- [Having a say] is ✓ with the bell. Without the bell it is ✗ if anything that people use was closed, and – if nothing was.
+- [Trust] is ✓ with the bell. Without the bell it is ✗ if anything that people use was closed, and – if nothing was.
 
 `model-check.mjs` must prove these results, with the water used in litres.
 

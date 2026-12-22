@@ -6,7 +6,7 @@ Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred
 
 It is the evening before Expansion Day, and the crew rehearse it. The child lays six jobs on three lanes, one for the astronauts, one for the robots and one for Florence, and runs the rehearsal through one orbit. A plan that gives everything to the robots stops at three jobs. A plan that gives everything to the astronauts runs out of orbit long before the work is done. The child changes the plan and runs it again until all six jobs are done before the Sun rises again, and finds that this only happens when each teammate has the jobs that suit it.
 
-Part 2: "Coordinate astronaut, robot and Florence", "Systems combine strengths". Part 2 gives this mini-game a second name, "Station Expansion Day"; in this plan that name belongs to the final challenge, which is level 6 (question 1 for the owner).
+Part 2: "Coordinate astronaut, robot and Florence", "Systems combine strengths". Part 2 gives this mini-game a second name, "Station Expansion Day"; in this plan, as the revision brief allows, that name belongs to the final challenge, which is level 6.
 
 ## Place, camera, time and light
 
@@ -72,7 +72,7 @@ Named in each step. While the child is laying cards nothing has the outline. Whe
 
 ## What each choice changes
 
-The plan on show when the child goes on is pinned to the Crew Board for the rest of the game, with its count of jobs finished. It is evidence for question 3 of the closing. Station Expansion Day does not depend on it.
+The plan on show when the child goes on is pinned to the Crew Board for the rest of the game, with its count of jobs finished. Its ready-made robots-only strip is evidence for prompt 3 of the closing. Station Expansion Day does not depend on it.
 
 ## How the child tries again
 

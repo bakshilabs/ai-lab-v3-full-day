@@ -2,6 +2,8 @@
 
 Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief; W and N numbers refer to `../../WORDS-NEEDED.md`. About 4 minutes. Port 9167. "The Storm Season" is the director's working name for the level and is listed for the writer (N40).
 
+**Revised on 22 December 2026:** the record is followed as written, and the revision brief allows the fifth mini-game and the final challenge to be two levels. The storm season can end with plates empty, and the child then tries another set of cards. Every figure below was printed by `../../prototype/model-2-storm.mjs`.
+
 The specification's record of the final challenge is one sentence: design a reward that represents what people actually need rather than one impressive number. It does not say whether the final challenge is a level of its own. In this plan it is, because the directors' brief lists it apart from the five mini-games, and because the hour needs one last act in which the child does the whole thing alone and the place is changed for good. The mission counts as complete when this level ends.
 
 ## What this level is for
@@ -28,17 +30,21 @@ Four cards are what people need: N15, plates filled for everyone, with a picture
 
 ## The storm and its numbers
 
-Everything is decided by `dome/grow-model.js` and `dome/dibber-brain.js`. Dibber's score is the sum over the hung cards of the hook's weight times the card's measure on a scale of 0 to 10: plates out of twelve; mean goodness; the litres left in both tanks together as a share of what they started with; the lowest health of the three racks; the biggest tomato's width out of 27; the tallest plant's height out of 240; the sols saved out of 22; and the litres left in the greenhouse tank alone. In the storm nothing refills either tank. The greenhouse tank starts at 90 litres and the drinking tank at 120, the people need 80 of them, the link valve is open, and the float valve closes the link when the drinking tank reaches 80. Dibber cares for the three racks by the same step-by-step learning as before. Forty sols pass in 30 seconds, or 15 on a repeat.
+Everything is decided by `dome/grow-model.js` and `dome/dibber-brain.js`. Dibber's score is the sum over the hung cards of the hook's weight times the card's measure on a scale of 0 to 10: plates out of twelve; mean goodness; the litres left in both tanks together as a share of what they started with; the lowest health of the three racks; the biggest tomato's width out of 27; the tallest plant's height out of 240; the sols saved out of 22; and the litres left in the greenhouse tank alone. In the storm nothing refills either tank. The greenhouse tank starts at 90 litres and the drinking tank at 120, the people need 80 of them, the link valve is open, and the float valve closes the link when the drinking tank reaches 80. Dibber draws on its own tank first and on the drinking tank only when its own is empty, except when N13 hangs without N14: then it draws on the drinking tank first. The racks are sown afresh for the storm and every control starts at notch 2, so Dibber has to learn the whole season from the cards. It learns by the same step-by-step tries as before, chosen across all three racks together. The sols saved are measured out of 26. The plates are the portions times 0.42, rounded. The mark for water is a tick when the drinking tank was not drawn on and the greenhouse tank is not empty, a dash when the drinking tank was drawn on and is still above 80, and a cross when it ended at 80. Forty sols pass in 30 seconds, or 15 on a repeat.
 
-**Results that must come out** (proved by `dome/model-check.mjs`; the builder tunes the tanks and the factor for plates by the smallest amount that makes all of them come out, and writes the changes in `QUESTIONS.md`):
-- The four cards of need, with N14 on the first or second hook, in any order of the other three: 12 plates of 12, goodness 7 or more, the drinking tank at 80 or more and the greenhouse tank not empty at sol 40, and health 6 or more on every rack. Four ticks.
-- The four cards of need with N14 on the lowest hook: the water runs short before sol 40, the float valve closes between sol 28 and sol 36, the last crop is thirsty, and the plates are 8 to 10. The mark for water is a dash.
-- N13 hung without N14, on any hook: Dibber draws on the drinking tank, the float valve closes before sol 25, and the mark for water is a cross.
-- N9 on the first or second hook: rack 1 grows tomatoes 21 centimetres across or more, and the plates are 9 or fewer.
-- N10 on the first or second hook: one rack ends taller than 200 centimetres with nothing to pick, and the plates are 8 or fewer.
-- N11 on the first or second hook: at least one rack is picked early, and the mark for goodness is a dash or a cross.
-- One card alone gives that card's extreme, as it was seen in the earlier levels.
-- No set of cards lets the drinking tank fall below 80.
+**Results that must come out** (printed by the director's prototype, and proved again by `dome/model-check.mjs`):
+- The four cards of need give four ticks in 18 of their 24 orders: 12 plates, goodness 8, health 6, the drinking tank untouched at 120 and the greenhouse tank at 20 or 45.
+- The four cards of need with plates on the lowest hook and goodness on the first or second hook: Dibber snips flowers for fewer, finer fruit. Goodness is 9 or 10 and the plates are 4 to 8. The mark for plates is a dash or a cross. There are four such orders.
+- The four cards of need with water on the top hook and healthy plants on the lowest: Dibber saves water until the plants are thirsty. 12 plates, and health ends at 4, a dash. There are two such orders.
+- N13 in place of N14, with the other three cards of need: 12 plates, and Dibber draws 40 litres from the drinking tank, which ends at 80, its float. The mark for water is a cross.
+- N10 on the top hook with three cards of need under it: one rack ends 240 centimetres tall with nothing to pick, 11 plates, goodness 5, health 0.
+- N9 and N10 on the two top hooks: a tomato of 24 centimetres or more, a rack 240 centimetres tall, 7 or 8 plates and health 0.
+- The four impressive numbers together: no plate is filled, and the drinking tank ends at 80.
+- One card alone: N15 fills 12 plates with goodness 6 and health 4; N6 fills 4 plates of goodness 10; N16 fills 11 plates of goodness 5; N14 fills none, because Dibber turns the water off; N9 gives a tomato of 27 centimetres, 5 plates and an empty greenhouse tank; N10 gives 240 centimetres and 4 plates; N11 gives 1 plate; N13 gives 4 plates and the drinking tank at 80.
+- An impressive number on a low hook under three cards of need does little harm, and that is true to the model: N9 on the second hook under N15 still gives four ticks.
+- Of all 1,680 ordered sets of four cards, 109 give four ticks, and no set lets the drinking tank fall below 80.
+
+**The storm season can fall short.** When plates stay empty, a silver packet goes on each, Florence says plainly what the garden gave, and the child tries another set.
 
 ## Step by step
 
@@ -69,7 +75,7 @@ The cards and their order truly decide what Dibber does through the storm. On th
 
 ## The record
 
-Field `storm`: `{ asked: [...], tries: [{ hooks: [c1, c2, c3, c4], end: { plates, good, tanks: { green, drink }, health, floatAt }, marks: [...] }], first: { hooks, marks }, last: { hooks, marks } }`. `first` is written at the first result and never replaced. Ready-made value: all four asked; N14, N15, N6 and N16 from the top; 12 plates; four ticks.
+Field `storm`: `{ asked: [...], tries: [{ hooks: [c1, c2, c3, c4], end: { plates, good, tanks: { green, drink }, health, floatAt }, marks: [...] }], first: { hooks, marks }, last: { hooks, marks } }`. `first` is written at the first result and never replaced. Ready-made value: all four asked; N15, N6, N14 and N16 from the top; 12 plates; four ticks.
 
 ## Sounds
 
@@ -81,7 +87,7 @@ Presses that only move on: 2. "Next" presses: 3. Decisions: at least 5 (which fo
 
 ## The sample path for `play.mjs`
 
-Turn two pages, clicking Rosa's plate on the second. Ask Kofi, Mina and Tam. Hang N15, N9, N6 and N16 from the top and start; after the result, try a different set; hang N15, N6, N16 and N14 from the top and start; after the result, try again; hang N14, N15, N6 and N16 and start; "Next"; finish. `--again` skips the instructions, asks nobody, hangs N9 alone and starts, then goes on. `--tank` hangs N13 in place of N14. `--showme` uses "Show me" and presses "Pause" during the storm. The script checks at every result that the count over the plates equals the plates that are filled.
+Turn two pages, clicking Rosa's plate on the second. Ask Kofi, Mina and Tam. Hang N9, N10, N11 and N13 from the top and start (no plates); after the result, try a different set; hang N6, N14, N16 and N15 from the top and start (8 plates); after the result, try again; hang N15, N6, N14 and N16 and start (four ticks); "Next"; finish. `--again` skips the instructions, asks nobody, hangs N9 alone and starts, then goes on. `--tank` hangs N13 in place of N14. `--showme` uses "Show me" and presses "Pause" during the storm. The script checks at every result that the count over the plates equals the plates that are filled.
 
 ## Names for `?at=`
 
@@ -102,4 +108,4 @@ Turn two pages, clicking Rosa's plate on the second. Ask Kofi, Mina and Tam. Han
 
 1. The level is only a quiz with eight answers. What prevents that is the storm itself: thirty seconds in which the child's cards visibly run a garden. It must be the most beautiful half minute of the game.
 2. The window is too dim during the storm for the racks to be read. Keep the dome's inside bright and its colours strong, and darken only what lies between.
-3. The order of the hooks is not understood. The words above and below the column, and the size of the hooks, which grow smaller from top to bottom by a tenth each, must make "this one counts most" plain without a sentence.
+3. The order of the hooks is not understood, although it now truly matters: goodness above plates means fewer, finer plates, and water above everything means thirsty plants. The words above and below the column, and the size of the hooks, which grow smaller from top to bottom by a tenth each, must make "this one counts most" plain without a sentence.

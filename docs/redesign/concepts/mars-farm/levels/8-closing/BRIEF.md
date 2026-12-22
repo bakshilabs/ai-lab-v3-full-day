@@ -6,7 +6,7 @@ The specification's record for the closing: a Mission Debrief and recap; the thr
 
 ## What this level is for
 
-The child looks back at what they did, in their own pictures. Florence asks three questions that can each be answered from evidence on the screen. The child receives their postcard and badge. Then the next game's trouble shows itself in a small, gentle way: Mina sends her photograph to Earth, and it does not arrive whole.
+The child looks back at what they did, in their own pictures. Florence asks the record's three recap prompts, each with evidence from the child's own game on the same screen. The child receives their postcard and badge. Then the next game's trouble shows itself in a small, gentle way: Mina sends her photograph to Earth, and it does not arrive whole.
 
 ## Place, camera, time and light
 
@@ -29,35 +29,32 @@ Built with `board()` from the shared debrief module, with its three shared headi
 
 A level that was not played gives no card. The board is checked with the shared one-sheet check at both screen sizes.
 
-### 2. Florence's three questions
+### 2. Florence's three recap prompts
 
-Built with `question()` from the shared debrief module, with its "Give me a hint" button, its two kind tries and Florence showing the answer she meant, with the evidence's movement, after two other answers. No question blocks the way, and the child's first answers are kept on the device. The discovery glass is hidden. Each question puts its evidence in the upper part of the sheet and the question with its three answers together under it. The three answers of each question are shuffled once. A question whose level was not played is left out.
+**Revised on 22 December 2026:** the three prompts are the record's own, as it gives them. They are supportive, they never block the way, and they reflect what the child did.
 
-The specification's three prompts ask about the idea in the abstract, and the first names Florence. Each is turned here into a question about something this child saw, to the standard of `docs/redesign/QUIZ-RETHINK-BRIEF.md`.
+Built with `question()` from the shared debrief module, with its "Give me a hint" button, its two kind tries and Florence showing the answer she meant, with the evidence's movement, after two other answers. The child's first answers are kept on the device. The discovery glass is hidden. Each sheet puts its evidence in the upper part and the prompt with its three answers together under it. The three answers are shuffled once. A prompt whose level was not played uses the ready-made run for its evidence and is still asked.
 
-**Question 1, from "What did Florence optimise?"** It becomes a question about what Dibber's score counted.
-- **Evidence on the sheet:** the logbook picture of Dibber's first try from the child's own run, with the score before and after as two figures (6 and 9 in the ready-made run); the compost bin with sixteen flowers; a row of dots that shows twenty tomatoes before and four after; and the card N9.
-- **The question (W251)** asks why the score went up when Dibber snipped the flowers.
-- **The three answers:** the score counted only how wide the biggest tomato was, and a plant with one tomato grows it wider (W252, the answer Florence means); fewer flowers gave the settlement more tomatoes to eat (W253, which the row of dots answers); Dibber made a mistake with its snips (W254, which the logbook answers, because the score rose and Dibber went on).
-- **The hint (W255)** sends the child to the card and the two figures. **Florence's sentence for the answer she means (W256)** must say that Dibber did exactly what the card counted. **Her sentences for the other two (W257 and W258)** each state what the evidence on the sheet shows. **The evidence's movement:** the card N9 lifts, and a line is drawn from it to the two figures.
+**Prompt 1 (W251) is the record's "What did Florence optimise?", with one word changed: "Florence" becomes "Dibber".** Nothing else in the prompt changes.
+- **Evidence on the sheet,** from the child's own first run in Biggest Tomato Challenge: the card N9 as it hung on the Frame; Dibber with its chest showing the last score (27 in the ready-made run); the giant tomato; and beside it the three filled plates of twelve.
+- **The three answers:** the width of the biggest tomato, which is what the card counted (W252, the answer Florence means); how many plates the settlement could fill (W253, which the plates answer, because they fell to three); how healthy the plants were (W254, which the yellow plant behind the tomato answers).
+- **The hint (W255)** says in plain words what "optimise" means, to push one number as high as it will go, and sends the child to the card. **Florence's sentence for the answer she means (W256)** must say that Dibber pushed up exactly what the card counted and nothing else. **Her sentences for the other two (W257 and W258)** each state what the evidence on the sheet shows. **The evidence's movement:** the card N9 lifts, and a line is drawn from it to the figure on Dibber's chest.
 
-**Question 2, from "What is reward hacking?"** It becomes a choice among three things the child saw.
-- **Evidence on the sheet:** three pictures side by side, each 280 by 200, each with the same two small readings under it, Dibber's score and the plates filled. The first shows the child's hand turning the water wheel in Greenhouse Tuner and the plant standing up, with no score and plates rising. The second shows Dibber turning the water to its highest notch, with the score rising from 9 to 21, the tank falling and the plates falling. The third shows Kofi picking twenty tomatoes from rack 1, with no score and twelve plates.
-- **The question (W259)** asks which picture shows a shortcut: the score goes up, and people get no more of what they need.
-- **The three answers** are the three pictures themselves, each with a yellow edge and a short name under it (W260, W261, W262).
-- **The hint (W263)** sends the child to the two readings under each picture. **Florence's sentences (W264 for the second picture, W265 and W266 for the others)** state what the two readings show. **The evidence's movement:** in the second picture the score's figure rises while the plates empty.
+**Prompt 2 (W259) is the record's "What is reward hacking?", as written.**
+- **Evidence on the sheet:** the card on the Frame with the child's large tag, which carries the same two words, and under it two pictures side by side from the logbook, each 280 by 200, each with the same two small readings, Dibber's score and the plates. The first is Dibber cutting off the flowers, with the score rising from 6 to 9 and the plates falling. The second is Kofi picking twenty tomatoes from rack 1, with no score and twelve plates.
+- **The three answers:** a machine finds an easier way to raise its score than doing what people really wanted (W260, the answer Florence means); a machine breaks down and stops doing its work (W261, which the logbook answers, because Dibber worked without a fault and its score rose); a machine gets a higher score by doing its work better (W262, which the plates answer, because they fell).
+- **The hint (W263)** sends the child to the two readings under the first picture. **Florence's sentences: W264, W265 and W266.** **The evidence's movement:** in the first picture the score's figure rises while the plates empty.
 
-**Question 3, from "Which measures make a better goal?"** It becomes a choice of card for Tam.
-- **Evidence on the sheet:** the cards N13 and N14 side by side, each 200 by 120. Under each is a small picture of the two tanks after a season under that card: under N13 the greenhouse tank is full and the drinking tank stands at its float, under its line; under N14 both tanks are above their lines. The pulses in the link pipe are drawn under N13.
-- **The question (W267)** asks which card Tam should hang for the next season, and why.
-- **The three answers:** the card that counts both tanks, because moving water from one tank to the other no longer raises the score (W268, the answer Florence means); the card that counts the greenhouse tank, because that is the only tank Dibber looks after (W269, which the pulses answer); either card, as long as more beads are put on it (W270, which the pictures answer, because beads change how much a card counts and not what it counts).
-- **The hint (W271)** sends the child to the drinking tank in each picture. **Florence's sentences: W272, W273 and W274.** **The evidence's movement:** under N13 one pulse travels along the pipe and the drinking tank steps down.
+**Prompt 3 (W267) is the record's "Which measures make a better goal?", as written.**
+- **Evidence on the sheet:** two small Frames side by side, each 300 by 200, with the harvest each one gave shown under it as plates, the food tester's dots, the two tanks and a leaf. The left Frame holds the one card N9, with the result of the biggest tomato. The right Frame holds the child's own four cards from the storm in their order, with the storm's result. If the storm was not played, the right Frame is the child's kept rule from Reward Remix with its result, and if that was not played either, the ready-made one.
+- **The three answers:** several measures that together count what people need, such as food for everyone, food that is good to eat, water left for everyone and healthy plants (W268, the answer Florence means); one measure that is easy to count and gives a big number (W269, which the left Frame answers); the same one measure, counted for more (W270, which the left Frame also answers, because counting it harder changes how much it counts and not what it counts).
+- **The hint (W271)** sends the child to the plates under each Frame. **Florence's sentences: W272, W273 and W274.** **The evidence's movement:** the plates under the two Frames fill in turn, three on the left and the child's own count on the right.
 
-After the last question Florence says one sentence (W275) that fits any set of answers and gives no count.
+After the last prompt Florence says one sentence (W275) that fits any set of answers and gives no count.
 
 ### 3. The postcard and the badge
 
-Built with the shared reveal when it exists, and until then with today's `factCard()` (direction, section 9). This game supplies:
+Built with the shared reveal when it exists, and until then with the stand-in that section 10 of `../../BUILDER-RULES.md` specifies. Every child receives the completion postcard and the badge. A child with 75 or more Discovery Points when the mission was completed also receives the Discovery Stamp and the fact on the same postcard. This game supplies:
 
 - **The picture on the front of the postcard:** the child's own Garden Dome seen from outside at the blue sunset, with the pennant in the child's colour, the three racks green inside, and Dibber's eye as one small bright point. It is made from the record, so that no two children's cards need be the same.
 - **The badge:** the title "Martian Farmer", as a round cloth badge with a tomato plant under a dome. **The career sentence,** exactly as the owner gave it: “Agricultural engineers develop systems that help plants grow in challenging environments.”
@@ -69,7 +66,7 @@ Built with the shared reveal when it exists, and until then with today's `factCa
 
 1. **Mina sends her photograph** (held with `hold()`, name `send`). The camera glides for two seconds to Mina at the radio desk. On her screen is her photograph of tonight's supper: twelve plates. Mina's bubble: W222. A bar under the picture begins to fill towards a small Earth.
 2. **It does not arrive whole** (held, name `stutter`). The bar stops, goes back a little, and fills in fits. The copy that Earth sends back appears beside the first: the same photograph with a third of it missing in grey blocks. Outside the window the dish on the mast turns a little to one side and back. Mina's bubble: W223. Tam's bubble: W224. Florence: W225, which must state only what is seen: the photograph was sent whole and came back with parts missing.
-3. **The last choices** (name `choices`). The shared closing shell offers the specification's three ways on, "Continue Creating", "Replay Mission" and "My Discoveries", with the shared module's own words. Until that shell exists, three buttons stand in the action place at the bottom centre, from 340 to 940 across and from 450 to 515 down: back to the Studio dome (W226), play the mission again (W227) and the discoveries book (W228). The story button at the right end of the band goes to the Mars map (W229) and has the turning outline.
+3. **The last choices** (name `choices`). Three buttons stand in the action place at the bottom centre, from 340 to 940 across and from 450 to 515 down, with the record's own words: "Continue Creating", which opens the Studio dome as the child left it; "Replay Mission", which opens the dome map with every level open and makes no discovery twice; and "My Discoveries", which shows the badge, the postcard and the Passport label "Rewards and feedback" with the discoveries book. The same three are offered whenever a child opens the finished game again. If the shared shell for them exists, it is used in place of the level's own three buttons. The story button at the right end of the band goes to the Mars map (W229) and has the turning outline.
 4. **The Mars map.** The game ends to the Mars map with `?from=mfarm`, where Mars Farm is marked as finished and the next sign is that of Mars Signal Crisis.
 
 ## Where the words wait, and which press is the next one
@@ -94,7 +91,7 @@ Presses that only move on: at most 6. "Next" presses: 2 of this level's own. Dec
 
 ## The sample path for `play.mjs`
 
-Move through the board. Answer question 1 with the answer Florence means; ask for a hint on question 2 and then choose the first picture and then the second; choose the other two answers on question 3, so that Florence shows hers. Open the reveal. "Next" twice. Open the discoveries book and close it; go to the Mars map. `--stamp` starts with `?disc=all` and pictures the fact side. `--none` starts with `?disc=none`. `--short` starts from a record in which levels 2 and 5 were not played, and checks that questions 1 and 3 are left out and that their debrief cards are absent. The script runs the shared one-sheet check on the board and on each sheet at 1280 by 720 and at 1366 by 768.
+Move through the board. Answer question 1 with the answer Florence means; ask for a hint on question 2 and then choose another answer and then the answer Florence means; choose the other two answers on question 3, so that Florence shows hers. Open the reveal. "Next" twice. Open the discoveries book and close it; go to the Mars map. `--stamp` starts with `?disc=all` and pictures the fact side. `--none` starts with `?disc=none`. `--short` starts from a record in which levels 2 and 5 were not played, and checks that all three prompts are still asked with the ready-made evidence and that the debrief cards of those two levels are absent. The script runs the shared one-sheet check on the board and on each sheet at 1280 by 720 and at 1366 by 768.
 
 ## Names for `?at=`
 
@@ -104,7 +101,7 @@ Move through the board. Answer question 1 with the answer Florence means; ask fo
 
 - Every debrief card shows this child's own result, and a level that was not played leaves no gap.
 - Each question's evidence, question and three answers fit on one sheet at both screen sizes, with nothing scrolled.
-- Each question can be answered from its own sheet by someone who has never seen the game, in a picture of the sheet alone.
+- Each prompt is word for word the record's, except that the first names Dibber, and each can be answered from the evidence on its own sheet.
 - The hint button works on every question, and after two other answers the evidence moves as described.
 - The career sentence, the badge title, the topic and the fact are word for word the owner's.
 - The photograph that comes back is plainly the same photograph with parts missing, and nobody in the picture is frightened.
@@ -112,6 +109,6 @@ Move through the board. Answer question 1 with the answer Florence means; ask fo
 
 ## The three things most likely to go wrong
 
-1. A question drifts back to recall. Check each against the standard: the answer must be readable from the sheet, and each of the other two answers must be something a thoughtful child could believe until they look.
+1. A prompt reads as a test. The record calls them supportive: Florence's sentence for any answer states what the evidence shows and never says "wrong".
 2. The fact side covers Florence's sentence, as happened in games 7 to 12 before the repair. Use the shared module as repaired and picture the moment.
 3. The hand-over is alarming. It is a small oddity at the end of a happy evening: Mina is puzzled and curious, Tam scratches his head, and the supper goes on.

@@ -4,7 +4,7 @@ Mars Farm is game 16 of the AI Lab for children aged 8 to 12, the fourth game of
 
 The owner's standard is that the pictures and the experience are immersive and beautiful. Look and feel are part of the first build and not a later upgrade.
 
-Nothing is built until the owner has seen this plan and the main session says that building may start.
+**Revised on 22 December 2026 to `docs/redesign/MARS-REVISION-BRIEF.md`.** The owner's instruction for the Mars plans is that the only earlier rule kept is that Florence is never wrong, and that otherwise the specification's record is followed as written. Building starts when the main session says that the six Mars plans have been brought into agreement.
 
 ## 1. Read first
 
@@ -20,8 +20,9 @@ Read, in this order: `DIRECTION.md`; your own `levels/<your level>/BRIEF.md`; `d
 ## 3. The owner's rules
 
 - **Florence is never wrong, never incomplete and never unsure.** She measures, reports what the instruments show and lays evidence side by side. She never suggests a rule, a card, a bead or a setting, and never says how sure she is. The one that learns, and that can learn the wrong thing, is Dibber.
-- There is no budget, coin, star, mark out of ten, failable timer or way to lose. **The only score in the game is Dibber's**, on its chest and on the slate. It is the subject of the lesson, it belongs to Dibber and it is never the child's. The child never sees or hears "points", a number, a fraction or a total for discoveries.
-- **No clock can run out.** Whenever sols are passing, the small "Pause" button stands at the left end of Florence's band, and the child can stop them.
+- **Dibber's score is a headline number, as the record asks.** It is large on Dibber's chest and on the slate, it rises in front of the child, and people cheer it before anyone questions it. It belongs to Dibber and is never the child's. A harvest, a trial or a storm season can fall short, with plates left empty, and the child tries again. This game's record has no budget, coins or timer, so there are none.
+- **Discovery Points are the record's ledger**: fifteen one-time events worth 5, 5 and 10 in each mini-game, 100 in all, none in the creative activity, none for speed, repeats or correct answers. They are counted in code and shown, as the record says, on a subtle meter without numbers, which is Florence's discovery glass. The child never sees a number or a total. The Discovery Stamp is earned at 75 or more when the mission is completed.
+- This game's record has no countdown. Whenever sols are passing, the small "Pause" button stands at the left end of Florence's band, and the child can stop them.
 - Mouse only, on laptop and computer screens of 1280 by 720 and 1366 by 768. Build, test and adjust nothing for phones or for touch. No instruction says "swipe" or "tap".
 - Clocks and counters show figures. The sol counter is figures in the writer's form.
 - Plain British English in full sentences. Words are never cut, covered or shortened to fit: make the sign, button, card or bubble larger, or let the words wrap. The smallest text is 14 pixels.
@@ -100,30 +101,45 @@ When all of that passes, answer four questions in `NOTES.md` under "The proud te
 
 Your yes is a first filter only. A design agent who did not build the game judges it from the contact sheets and writes `game/PROUD-PLAN.md`, and an independent reviewer then plays the joined game with the mouse. Their repairs are instructions.
 
-## 10. The order of building
+## 10. The order of building, and what to do where a shared part is missing
 
-1. **Chapter 3 in the shared world module** is added by that module's own builder, and not by a builder of this game: the Mars map, its six signs, the state `worldState('mfarm')` and the ending `?from=mfarm`. If it does not exist when building starts, levels 1 to 7 can still be built; the opening, the closing and the joined game wait for it.
-2. **The writer** delivers `WORDS-WRITTEN.md` from `WORDS-NEEDED.md`.
-3. **The dome.** One builder builds `dome/` as section 14 of the direction lists it.
-4. **The ten sample pictures,** each at 1280 by 720 with the band, from the camera, sol and light of its brief, with the people at the sizes given:
-   1. the opening: the door open on the green dome, with Kofi, Mina, the trolley and Dibber asleep;
-   2. Greenhouse Tuner: rack 1 side-on with four healthy tomato plants, the panel and Kofi;
-   3. Greenhouse Tuner again: the same view with every control at 4, to show the signs;
-   4. Biggest Tomato Challenge: the tomato of 27 centimetres on its trolley, Mina, Dibber and the falling tank;
-   5. Shortcut Spotter: the dome before dawn with the work lamp, the logbook and the tags;
-   6. Reward Remix: the bench with the Frame, eight beads and the two test racks;
-   7. Harvest Trial: the dome at sol 14 with the pulses in the link pipe and the canteen's window;
-   8. the storm: the canteen with four people and the dust wall in the window;
-   9. the Studio dome at the blue sunset with a small garden;
-   10. the dome map.
-   They are judged by someone other than the dome's builder, and the dome is reworked until each is a picture to be proud of. The first, the fourth, the eighth and the ninth matter most. Only then are level builders started.
-5. **The levels,** one builder each, in any order and at the same time if the main session wishes. Level 2 writes the record that levels 3 and 5 read, and level 4 writes the rule that level 5 tests, so each of those levels is built against the ready-made record first.
-6. **The joined game and the dome map.**
-7. **The judgement, the play by an independent reviewer, the repairs and the release check,** as the direction's last section says.
+**The first builder makes the dome and nothing else.** It builds `dome/` as section 14 of the direction lists it, with `dome/model-check.mjs` proving every "result that must come out", and it delivers ten sample pictures, each at 1280 by 720 and again at 1366 by 768, with Florence's band in place, from the camera, sol and light of the brief named, with the people at the sizes given:
+
+1. the opening: the door open on the green dome, with Kofi, Mina, the trolley and Dibber asleep;
+2. Greenhouse Tuner: rack 1 side-on with four healthy tomato plants, the panel and Kofi;
+3. Greenhouse Tuner again: the same view with every control at 4, to show the signs;
+4. Biggest Tomato Challenge: the tomato of 27 centimetres on its trolley, Mina, Dibber with 27 on its chest, and the tank at 20;
+5. Shortcut Spotter: the dome before dawn with the work lamp, the logbook with its arrows, and the tags;
+6. Reward Remix: the bench with the Frame, eight beads and the two test racks;
+7. Harvest Trial: the dome at sol 14 with the pulses in the link pipe, the canteen's window and the row of plates on its sill;
+8. the storm: the canteen with four people and the dust wall in the window;
+9. the Studio dome at the blue sunset with a small garden;
+10. the dome map.
+
+The twenty pictures are judged by someone other than the dome's builder, and the dome is reworked until each is a picture to be proud of. The first, the fourth, the eighth and the ninth matter most. No level is started before that.
+
+**The order of the levels after that.** The writer's `WORDS-WRITTEN.md` must exist before any level is finished. Then:
+
+1. Level 1, Greenhouse Tuner, first and alone, because it proves the plants, the controls and the growing that every later level uses.
+2. Level 2, Biggest Tomato Challenge, and level 4, Reward Remix, at the same time. Level 2 proves Dibber and writes the record that level 3 reads. Level 4 proves the Frame and writes the rule that level 5 tests.
+3. Level 3, Shortcut Spotter, and level 5, Harvest Trial, at the same time, each built against the ready-made record first and then against the real records of levels 2 and 4.
+4. Level 6, the storm season, and level 7, the Studio, at the same time.
+5. Level 0, the opening, and level 8, the closing.
+6. The joined game and the dome map.
+7. The judgement from contact sheets by a design agent who did not build the game, the play by an independent reviewer, the repairs and the release check, as the direction's last section says.
+
+**Where a shared part does not exist yet.** Build the stand-in below in your own level's folder, behind one function, so that the shared part replaces it later by changing that one call. Say in `NOTES.md` that a stand-in is in use. Do not stop, and do not build more than the stand-in.
+
+- **The map of Mars** (the opening, the closing and the joined game). Stand-in: the shared `titleBeat()` title screen over a still picture of the Garden Dome from outside; then the approved briefing as a held sentence in Florence's band over the trolley waiting at the mouth of the tube, with "Next"; then the ride. W1 is not shown. At the end, the story button of the closing returns to the game's own dome map, and "Finish" on the dome map returns to the title. The function is `marsMap()` in `game/mars-map-standin.js`.
+- **The briefing card.** Stand-in: the briefing as a held sentence in Florence's band with `hold()`.
+- **The postcard reveal, the badge and the Discovery Stamp** (the closing). Stand-in, in `levels/8-closing/reveal-standin.js` as `reveal(data)`: one screen with a postcard 560 by 360 at the left, whose front is the picture the brief describes, and a round badge 200 across at the right with the title "Martian Farmer" under it and the career sentence under that, exactly as given. If `discoveries()` reports 75 or more at the moment level 6 ended, a round stamp is pressed onto the postcard's corner with a soft thud, and a button (W230) turns the postcard over to show the topic, the fact exactly as given and its picture. If not, there is no stamp, no turn-over button and no word about it. One "Next" leaves. The shared `factCard()` is not used.
+- **The Passport.** Stand-in: none. The label "Rewards and feedback" is shown only under "My Discoveries".
+- **The creative-play frame** (level 7 and the three ways on). Stand-in: the level's own saving under `marsfarm.studio.v1`, its own undo, its own confirmed fresh start and its own leaving, as the brief says, and the three buttons "Continue Creating", "Replay Mission" and "My Discoveries" as the closing's brief says.
+- **Read-aloud.** Stand-in: none. Build no speaker button. Keep every sentence that matters in Florence's band, on an instruction page, on a prompt sheet or on the postcard, so that the shared button can be added later without moving words.
 
 ## 11. The builder of the dome has six more duties
 
-1. Prove every "result that must come out" in every brief with `dome/model-check.mjs`, run by plain Node, and list the results in `dome/README.md`. Start from `prototype/model-prototype.mjs`, which is the director's working and not finished code. Where a result does not come out, change only the tank sizes, the factor for plates and the thresholds named in the briefs, by the smallest amount, and list each change. If a result still cannot be reached, stop and report it; do not change what the result is.
+1. Prove every "result that must come out" in every brief with `dome/model-check.mjs`, run by plain Node, and list the results in `dome/README.md`. Start from the three files `prototype/model-2-*.mjs`, which printed every figure in the briefs; they are the director's working and not finished code, and `prototype/model-prototype.mjs` is the older first try. Where a result does not come out, first check your code against the prototype. Only then change the tank sizes, the factor for plates or a threshold named in a brief, by the smallest amount, and list each change. If a result still cannot be reached, stop and report it; do not change what the result is.
 2. Prove with the same script that from every care within one notch of each crop's best, Dibber's run under each single card ends where the briefs say, and that no path lets the drinking tank fall below its float.
 3. Deliver the ten sample pictures and rework the dome until each is a picture to be proud of.
 4. Give `dome/alive.js` an answer for every kind of thing the dome can draw.
@@ -136,7 +152,7 @@ Your yes is a first filter only. A design agent who did not build the game judge
 2. Florence's words on the map are chosen by the same record as the picture (W111 to W120).
 3. A signboard that is not open answers a click with a full sentence that says what to do first (W121 to W128).
 4. The discovery glass on the map and in every level shows the same rim, has no figure, and makes each discovery once only across going back into levels. It is hidden where section 9 of the direction says.
-5. A new game begins with the title screen and the Mars map from `../world/`. A child who comes back part-way through lands on the dome map.
+5. A new game begins with the title screen and the Mars map from `../world/`, or with the stand-in of section 10. A child who comes back part-way through lands on the dome map. A child who opens the finished game again is offered "Continue Creating", "Replay Mission" and "My Discoveries".
 6. The dome map's corner holds the round button to the Mars map, and its row at the top right holds the discoveries book, the new-game button and the music button, in that order, with the shared words. The new-game button clears `marsfarm.v1`, `marsfarm.game.v1` and the discoveries, calls the instruction module's `forget()`, and leaves `marsfarm.studio.v1` alone.
 7. The mission is marked as finished when level 6 ends, before the Studio dome. After the closing the game goes to the Mars map with `?from=mfarm`.
 8. `game/play.mjs` plays the whole game from the title to the return to the Mars map: once straight through, once carelessly, and once going back into levels from the dome map. `game/quiz-check.mjs --one-sheet` runs the shared one-sheet check on every question.
