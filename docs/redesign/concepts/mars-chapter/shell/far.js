@@ -23,7 +23,7 @@ const drumX = (g, x, y, z, len, r, c, o) => { B(g, x, z, len, r * 2, y - r * 0.5
 const drumZ = (g, x, y, z, len, r, c, o) => { B(g, x, z, r * 2, len, y - r * 0.55, r * 1.1, c, o); B(g, x, z, r * 1.1, len, y - r, r * 2, c, o); };
 const drumY = (g, x, z, y, h, r, c, o) => { B(g, x, z, r * 2, r * 1.1, y, h, c, o); B(g, x, z, r * 1.1, r * 2, y, h, c, o); };
 // a glass dome in steps: each step is a round of panes between white ribs, and each is smaller than the one below, like the stepped roofs of the start page island
-function glassDome(g, x, z, r, h, { y = 0, n = 4, glass = '#bfe9dc', op = 0.42, rib = WHITE } = {}) {
+function glassDome(g, x, z, r, h, { y = 0, n = 4, glass = '#bfe9dc', op = 0.24, rib = WHITE } = {}) {
   let at = y; const hs = Array.from({ length: n }, (_, i) => Math.cos((i / n) * 0.9)), sum = hs.reduce((a, b) => a + b, 0);
   B(g, x, z, r * 2.08, r * 1.2, y, 0.35, rib); B(g, x, z, r * 1.2, r * 2.08, y, 0.35, rib);
   for (let i = 0; i < n; i++) { const dh = (h * hs[i]) / sum, a = r * Math.sqrt(1 - (i / n) ** 2 * 0.94), b = a * 0.56, t = Math.max(0.16, r * 0.035);

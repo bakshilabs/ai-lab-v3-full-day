@@ -77,7 +77,25 @@ export const CAMERAS = {
   storm: { eye: [0, 1.75, 3.6], at: [0, 1.38, 0], fov: 44 }, touchdown: { eye: [0, 0.55, 12.4], at: [0, 2.3, 0], fov: 44 },
   ground: { eye: [0.4, 1.75, 11.2], at: [0, 1.9, 0], fov: 40 }, closing: { eye: [0, 1.6, 8.2], at: [0, 1.75, 0], fov: 42 },
   chart: { eye: [0, 62, 56], at: [0, 0, 5.5], fov: 40 } };
-// Final Descent: the camera at each height, worked out so that no ground ring lies under Petrel, under a screen or in the corner (proved in model-check.mjs).
-// Heights and places in metres; the picture is drawn at UNIT units for one metre
+// Final Descent. The land is drawn at UNIT units for one metre. Above 150 metres the drawn height is pressed together, because from the true height three
+// places 300 metres apart would be one small dot; the figure on the screen is always the model's height (QUESTIONS.md, number 3).
+// eye is in metres from spot 1 (east, up, south); yaw and pitch in radians; ring is the radius of a ground ring in metres
 export const UNIT = 0.2;
-export const DESCENT_CAMERAS = { 1000: null, 800: null, 400: null, 150: null, 30: null };
+export const DESCENT_CAMERAS = [
+  { height: 1000, eye: [72, 424, 678], yaw: 0.035, pitch: 0.35, fov: 44, ring: 30 }, { height: 800, eye: [78, 362, 572], yaw: 0.032, pitch: 0.35, fov: 44, ring: 27 },
+  { height: 400, eye: [89, 237, 372], yaw: 0.028, pitch: 0.346, fov: 44, ring: 20 }, { height: 150, eye: [96, 159, 294], yaw: 0.023, pitch: 0.29, fov: 44, ring: 17 },
+  { height: 60, eye: [60, 66, 190], yaw: 0.02, pitch: 0.16, fov: 44, ring: 15 }, { height: 30, eye: [34, 36, 120], yaw: 0.02, pitch: 0.12, fov: 44, ring: 15 }];
+export function descentCamera(h) { const L = DESCENT_CAMERAS; if (h >= L[0].height) return L[0]; if (h <= L[L.length - 1].height) return L[L.length - 1];
+  const i = L.findIndex((q) => q.height <= h), a = L[i - 1], b = L[i], k = (a.height - h) / (a.height - b.height), m = (x, y) => x + (y - x) * k;
+  return { height: h, eye: a.eye.map((v, j) => m(v, b.eye[j])), yaw: m(a.yaw, b.yaw), pitch: m(a.pitch, b.pitch), fov: 44, ring: m(a.ring, b.ring) }; }
+// where a place on the ground (metres east and south of spot 1) falls on the picture, as shares of its width and height
+export function onPicture(cam, [px, pz], aspect = ASPECT) { const dx = px - cam.eye[0], dy = -cam.eye[1], dz = pz - cam.eye[2], fx = Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), f = dx * fx + dz * fz, r = dx * Math.cos(cam.yaw) + dz * Math.sin(cam.yaw), c = Math.cos(cam.pitch), s = Math.sin(cam.pitch), d = f * c - dy * s, y = dy * c + f * s, t = Math.tan(cam.fov * Math.PI / 360); return { x: 0.5 + r / d / t / aspect / 2, y: 0.5 - y / d / t / 2, d, perMetre: 1 / (d * t * 2) }; }
+// the parts of the picture that no ground ring may touch: Petrel, the two screens, the corner (levels/5-final-descent/BRIEF.md)
+export const DESCENT_KEEP = { petrel: [0.58, 0.10, 0.92, 0.60], beady: [0.02, 0.20, 0.24, 0.50], ping: [0.02, 0.54, 0.24, 0.90], corner: [0, 0, 0.07, 0.16] };
+
+// ---- the expedition country: three kilometres south and west of the landing place (levels/7-expedition-studio/BRIEF.md) ----
+// Places in metres from Dawdle's first place in the middle of the northern edge: x east, z south. drive is false where wheels cannot go
+export const COUNTRY = { size: 1200, start: [0, 0], things: [
+  { id: 'crystals', at: [-420, 170], r: 34, name: 'N14' }, { id: 'rock', at: [-470, 610], r: 60, name: 'N15' }, { id: 'step', at: [470, 330], r: 46, name: 'N16' }, { id: 'lip', at: [-120, -10], r: 40, name: 'N20' },
+  { id: 'rover', at: [60, 860], r: 16, name: 'N17' }, { id: 'mast', at: [0, 420], r: 10, name: 'N18' }, { id: 'marbles', at: [380, 700], r: 40, name: 'N19' }, { id: 'devil', at: [180, 220], r: 14, name: null }, { id: 'bouncer', at: [-130, 1000], r: 8, name: null }] };
+export const canDrive = (x, z) => Math.abs(x) < 600 && z > -90 && z < 1090 && !COUNTRY.things.some((t) => ['rock', 'step', 'lip'].includes(t.id) && Math.hypot(x - t.at[0], z - t.at[1]) < t.r * 0.8);
