@@ -17,7 +17,7 @@ Written on 22 December 2026 by the director of game 13. Every sentence a child o
 
 ## Words that are the owner's and are used exactly
 
-- The mission briefing (W-O4), the badge title "Station Commander", the career sentence, and the topic and selected draft of the fact "Sixteen Sunrises", all from Part 2, lines 1923, 2051 and 2055 of the plain-text copy. None of them says that Florence can be wrong, so none is questioned here.
+- The mission briefing (W-O4), the badge title "Station Commander", the career sentence, and the topic and selected draft of the fact "Sixteen Sunrises", all from Part 2, lines 1923, 2055 and 2059 of the plain-text copy. None of them says that Florence can be wrong, so none is questioned here.
 - The names of the game, the five mini-games and "Space Station Studio".
 
 ## Words that already exist in the shared modules and are not listed here
