@@ -237,6 +237,8 @@ No sentence in this activity judges, counts or praises what the child built.
 
 - **W9.1.** The creative activity's name on its signboard. The working name is "Network Builder".
 - **W9.2 to W9.8.** Florence's full sentence when a signboard that is not open is clicked, one for each of Signal Chase, Rover Rescue, Relay Repair, False Orders, Colony Blackout, the final challenge, and the pair of the creative activity and the closing. Each says what has to be done first.
+- **W9.18.** The opening's name on its signboard on the ridge map: a name of two to four words for the part in the yard where the child makes their own signal. (Asked for by `ridge/ANSWERS.md`, section 6.)
+- **W9.19.** The closing's name on its signboard on the ridge map: a name of two to four words for the morning in the yard, where the child looks back at the mission.
 - **W9.9 to W9.17.** Florence's words on the ridge map, chosen from the record: before anything is played; after each of the opening, the five mini-games and the final challenge, each saying one true thing the child did there and pointing to the next signboard; and when everything is done.
 
 ## The discovery ledger (D)

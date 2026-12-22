@@ -44,7 +44,7 @@ The clocks, gauges, "Pause", the mark of a failed try, the reveal and the three 
 - The names over the picture are white words of 18 pixels with a dark edge and no plate behind them (`NAME` in `click.js`).
 - Zara and Tomas have the face, skin and hair of Rocket Base, and its white suit with teal trim and the patch. Zara has short curly hair and no ponytail.
 - A card on the board on the wall is a picture only. It is at least 40 pixels high on a board at least 330 pixels high with five cards in a column.
-- Three sentences of W-B6 (`zara-0`, `zara-1`, `zara-2`) are not written yet. `cards(rec)` leaves that card out while they are missing; `cards(rec, { unwritten: true })` shows the item number in square brackets.
+- Every sentence of the board is written, the three of W-B6 for a child who asked Zara to fly among them. If a sentence were only its item number in square brackets, `cards(rec)` would leave its card out, and `cards(rec, { unwritten: true })` would show it.
 - The Sorter's front is `SORTER.w` wide and stands `SORTER.front` before its middle. Its sixth drawer hangs at the right side of the casing, so a level leaves 40 pixels free there while the drawer is shown.
 - `person(..., { glow: 0.24 })` and `screenLight()` keep a face readable at the docking screen.
 

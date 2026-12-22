@@ -91,7 +91,7 @@ function trayNow() { const t = []; if (!G.free) return; const p = cur(), down = 
   if (G.round === 2 && anyDown) t.push(still(button(W.B.clear, 'small', 'clear', askClear)));
   if (G.round === 2 && down) { const last = G.walks[G.walks.length - 1], walked = last && same(last.plan, p), fine = walked && WHO.every((w) => last.moods[w] > 0); if (G.walks.length) t.push(button(W.B.ask, '', 'ask', askNow), button(W.B.keep, fine ? 'sun' : '', 'keep', keepPlan)); t.push(button(W.B.watch, walked ? '' : 'sun', 'watch', walkNow)); }
   setTray(t); }
-const held = async (words, who) => { setTray([]); await sleep(0.5); /* the second half of a double click must not press the next "Next" */ if (who === 'greta') greta(words); const say = who === 'greta' ? () => {} : says; await hold([words], { say, tray: setTray, button: btn }); G.moveOn++; greta(null); };
+const held = async (words, who) => { setTray([]); await sleep(0.5); /* the second half of a double click must not press the next "Next" */ if (who === 'greta') greta(words); const say = who === 'greta' ? () => {} : says; await hold([words], { say, tray: setTray, button: btn }); G.moveOn++; greta(null); G.guard = performance.now() + 600; };
 
 // ---- dragging: a piece follows the pointer exactly; a drag and a click and then a click both work ------------------------------------------------------------------------
 function adopt() { if (!G.shown) return; if (G.shown.kind === 'hers') G.used = 'mixed'; G.plan = copy(G.shown.plan); G.shown = null; }
@@ -152,7 +152,7 @@ const placed = (n) => new Promise((r) => { const go = () => { if (ROUND1.every((
 async function round1() { G.free = true; setStep('round-1'); says([W.W254]); trayNow(); refresh(); await placed(); await T.settled(); await sleep(1.6); while (G.held) await sleep(0.1); }
 async function gretaTips(show = true) { G.free = false; tabs(); setStep('greta'); const rest = IDS.filter((id) => !ROUND1.includes(id)); G.round = T.round = 2; T.deal(rest, show); T.show(G.plan, { now: true }); const t = purse(G.plan, 2); if (show) { H.tin.set(t.large - 9, t.small - 1); H.people.greta.wave(2); const from = H.people.greta.root.position, make = (n, dx) => Array.from({ length: n }, (_, i) => { const d = coinDisc(0.055); d.position.set(from.x + 0.3 + dx + (i % 3) * 0.12, from.y + 1.5, from.z + 0.5); s.scene.add(d); return d; }); await sleep(0.5); sfx('coinLow'); await Promise.all([H.tin.back(make(9, 0), 'large'), H.tin.back(make(1, 0.4), 'small')]); sfx('coinLow'); } refresh(); }
 async function gretaSays(from = 0) { says([W.W18]); if (from < 1) await held(W.W19, 'greta'); setStep('greta-coins'); await held(W.W255[Math.max(1, spare(G.plan, 2))], 'greta'); }
-function round2() { G.free = true; setStep(allDown() ? 'all-placed' : 'round-2'); says([W.W18]); trayNow(); refresh(); keepTable(); }
+function round2() { G.free = true; G.guard = performance.now() + 600; setStep(allDown() ? 'all-placed' : 'round-2'); says([W.W18]); trayNow(); refresh(); keepTable(); }
 
 const toys = makeAlive(s, H.things.filter((t) => t.kind !== 'building'), { busy: () => G.film || !!G.held || document.body.classList.contains('holding') });
 { const old = s.tick; s.tick = (t, dt) => { old?.(t, dt); H.tick(t, dt); T.tick(); }; }

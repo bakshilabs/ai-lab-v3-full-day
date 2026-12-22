@@ -1,7 +1,6 @@
 // Terrain Trainer: the picture. The practice corner of the chart room at 07:00, all of it from ../../basin/ (nothing here is a new machine or a new person), with the
 // people and Beady at the shares of BRIEF.md, the drawer, and the places (anchors) at which level.js puts its cards. An anchor gives { x, y, w } in per cent of the picture.
-import { view } from '../../../level-kit/shell.js';
-import { setScene, start, cam, canvas, tw, ease, THREE } from '../../../level-kit/stage.js';
+import { setScene, start, cam, canvas, view, tw, ease, THREE } from '../../../level-kit/stage.js';
 import { CAMERAS, onWall, onFloor, camera } from '../../basin/layout.js';
 import { box, group, canvasTex, picture, COL } from '../../basin/mats.js';
 import { marsScene } from '../../basin/basin.js';

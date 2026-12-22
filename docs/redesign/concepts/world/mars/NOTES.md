@@ -1,6 +1,6 @@
 # The map of Mars: notes for builders
 
-The map was built to `../../mars-chapter/AGREEMENT.md`, section 4. No existing file of `../` was changed. `CHANGES-NEEDED.md` holds the changes that join it to the map of Earth and to the site.
+The map was built to `../../mars-chapter/AGREEMENT.md`, section 4. `ANSWERS.md` holds the design agent's answers, which were carried out on 22 December 2026. `CHANGES-NEEDED.md` says which changes to the shared files are made and which wait.
 
 ## How a game opens the map
 
@@ -20,12 +20,18 @@ The rule of section 4.4 was used: 20 pixel steps along the leader line, at most 
 
 | Sign | Moved | Reason |
 |---|---|---|
-| Mars Farm | 60 pixels | It covered its own landmark. |
+| Mars Farm | Not moved | Its place is the one in `ANSWERS.md`, on Signal Ridge. |
 | Mars Signal Crisis | 60 pixels | It covered its own landmark when the sign carried its longest word. |
-| Mars Mayor | 60 pixels | It covered its own landmark. |
-| Space Station, on the map of Earth | 40 pixels up | It was 129 pixels from the tick of Impossible Inventions and 150 are asked for. |
+| Mars Mayor | 60 pixels, and 80 in its own opening | It covered its own landmark. In the opening the tall flag of the city stands below the board. |
+| Space Station, on the map of Earth | 40 pixels up | It was too near the tick of Impossible Inventions. The test is now 60 pixels of clear picture below it. |
 
 On the map of Earth in chapter 3 two of the small ticks also stand elsewhere: Rocket Base's is at its own foot and Wildlife Detective's is further north, because the picture cut it off after the camera tipped up.
+
+## Figures settled by the tests of ANSWERS.md
+
+- The camera of the map of Earth tips by 2.5 degrees. At 3 degrees Wildlife Detective had 7 pixels left above Florence's band, and 12 are asked for.
+- Space Station's tick on the map of Mars stands 84 pixels from the end of its line and not 44, because Lantern passed under it.
+- Lantern's oval lies 8 pixels lower than the Earth's middle, because its solar wings left the top of the picture.
 
 ## Choices the agreement left open
 
@@ -35,7 +41,7 @@ On the map of Earth in chapter 3 two of the small ticks also stand elsewhere: Ro
 
 ## The checks
 
-Run these from `docs/redesign/concepts` with `NODE_PATH=$(npm root -g)`, one at a time: `state3-check.mjs`, `signs-try.mjs`, `map-shots.mjs`, `demo-shots.mjs`, `earth-shots.mjs` and `far-shots.mjs`. `sheet.py` makes a contact sheet.
+Run these from `docs/redesign/concepts` with `NODE_PATH=$(npm root -g)`, one at a time: `state3-check.mjs`, `signs-try.mjs`, `map-shots.mjs`, `demo-shots.mjs`, `earth-shots.mjs`, `lantern-check.mjs` and `far-shots.mjs`. `sheet.py` makes a contact sheet.
 
 ## The changes in CHANGES-NEEDED.md, as tried in a scratch copy
 

@@ -12,7 +12,7 @@ It is built from the shared modules as they stand on the day it is built: `board
 
 - **The yard of the Signal House at 07:00**, in clear morning light, as in the opening, with everything the child changed in place: the flag in the child's colour, the three shapes on the door, the rule plate beside them, the child's field dishes on the masts beyond, Pebble and Tumble parked with their pennants, and a steady lamp on every machine.
 - **The camera** stands in the yard at a child's eye height, looking at the Signal House door, with the plain beyond at the right. It does not move.
-- **Noor, Rafi and Idris** sit on the bench and the crate at the left with breakfast, which is the salad from the Greenhouse that came on the buggy in the opening. Dr Ilse waves from a small screen propped on the crate. Mop sweeps round their feet. Each of them can be clicked as a toy.
+- **Noor, Rafi and Idris** sit on the bench at the left in their helmets with lidded mugs. The crate of salad from the Greenhouse, which came on the buggy in the opening, stands closed beside them for breakfast indoors, and nobody eats or drinks through a visor. (Changed by `ridge/ANSWERS.md`, 22 December 2026.) Dr Ilse waves from a small screen propped on the crate. Mop sweeps round their feet. Each of them can be clicked as a toy.
 - **Noor's clipboard** is the Mission Debrief's board, laid over the middle of the picture by the shared module.
 
 ## Step by step

@@ -40,3 +40,4 @@
 /* ---- a person's words ---- */
 .tt-bubble { position: absolute; z-index: 6; max-width: 25%; padding: 11px 16px 12px; background: #fffaf0; border-radius: 16px; font: 600 19px/1.28 var(--ui-body); color: #1f2a44; animation: pop .25s ease both; } .tt-bubble::before { content: ''; position: absolute; left: -13px; top: 24px; border: 8px solid transparent; border-right: 14px solid #fffaf0; border-left: 0; }
 .say p { margin: 0; } .say p + p { margin-top: 3px; }
+.layer .tt-card canvas.pic { position: static; height: auto; } .layer .tt-card canvas.back { inset: 0; } .layer .tt-row canvas { position: static; } .layer .tt-side { height: 0; }

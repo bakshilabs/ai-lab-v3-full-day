@@ -1,8 +1,6 @@
 # Changes needed in shared files for chapter 3
 
-The map of Mars is finished in this folder without touching any existing file. The changes below join it to the rest. None of them has been made. The first three were made in a scratch copy of the redesign and tried there; `mars/NOTES.md` says what was tried.
-
-Make changes 1, 2 and 3 together. Each block can be given to `git apply` from the top of the repository.
+**Where this stands (22 December 2026).** Changes 1, 3 and 5 are made, and `NEW-WORDS.md` of `world/` has its one line. Changes 2 and 6 are not made in the repository: they were made together in a scratch copy, where every check of `ANSWERS.md`, section 7, passed, and they are ready as one file, `changes-2-and-6.patch`. From the top of the repository, `git apply docs/redesign/concepts/world/mars/changes-2-and-6.patch` makes both at once. They must never be made one without the other. The words stay in `mars/words3.js`.
 
 ## 1. `world/state.js`: the six games of chapter 3 (AGREEMENT.md, section 4.2)
 
@@ -229,9 +227,9 @@ The three new words are in `mars/words3.js` as numbers in square brackets, and `
 
 The text to add is in `mars/NOTES.md` under "How a game opens the map".
 
-## 6. `games/ecotown/build.mjs`: publishing the map, only when games 13 to 18 are released
+## 6. `games/ecotown/build.mjs`: publishing the map, in the same commit as change 2
 
-The build copies the files directly in `concepts/world` and does not look inside `mars/`. After change 2 the map of Earth would not load on the site without this. **So changes 2 and 6 must be released together.** After the line that begins `want.push(...dirFiles('concepts/world',` add:
+The build copies the files directly in `concepts/world` and does not look inside `mars/`. After change 2 the map of Earth would not load on the site without this. After the line that begins `want.push(...dirFiles('concepts/world',` add:
 
 ```js
   want.push(...dirFiles('concepts/world/mars', (f) => (/\.(js|css)$/.test(f) || f === 'index.html') && !/^(demo|far-sheet)/.test(f)));   // the map of Mars (chapter 3)

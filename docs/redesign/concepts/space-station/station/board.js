@@ -30,7 +30,10 @@ export const SAYS = {
  "W-B6": {
   "0": "You took over from Autodock before it touched, and Swift docked.",
   "1": "You took over from Autodock after one bump, and Swift docked.",
-  "2": "You took over from Autodock after two bumps, and Swift docked."
+  "2": "You took over from Autodock after two bumps, and Swift docked.",
+  "zara-0": "Zara took over from Autodock before it touched, and Swift docked.",
+  "zara-1": "Zara took over from Autodock after one bump, and Swift docked.",
+  "zara-2": "Zara took over from Autodock after two bumps, and Swift docked."
  },
  "W-B7": "The Sorter put six jars in their drawers in 6 seconds.",
  "W-B8": {
@@ -44,8 +47,7 @@ export const SAYS = {
   "later": "The crew bolted the Garden on in orbit {n}."
  }
 };
-// the three sentences for a child who asked Zara to fly are not written yet (WORDS-NEEDED.md). While a sentence is only its number, its card is left out; cards(rec, { unwritten: true }) shows it, for a test
-for (const n of [0, 1, 2]) SAYS['W-B6'][`zara-${n}`] = SAYS['W-B6'][`zara-${n}`] || `[W-B6 zara-${n}]`;
+// a card whose sentence is still only its item number in square brackets is left out; cards(rec, { unwritten: true }) shows it, for a test. Every sentence is written now
 export const HEADINGS = ['Astronauts', 'Robots', 'Florence'], JOBS = {"unload": ["Unload the crates", "This is the same move, twelve times over."], "path": ["Plan the Garden’s path", "The path has to be worked out from many numbers."], "jars": ["Sort the jars", "There are twenty jars, all of kinds the Sorter knows."], "carry": ["Bring the Garden in", "The Garden has to be guided along its path and docked."], "latch": ["Free the stuck latch", "The latch is stuck in a way that nobody has seen before."], "bolt": ["Bolt the Garden on", "Sixteen bolts each have to be turned in the same way."], "hose": ["Join the air hose", "A soft hose that carries air has to be joined outside."], "spill": ["Gather the spilled things", "Ten small things are floating about, each in a different place."]};
 // which case of the record each card is in: [the case or null, the figures]
 export const CASE = {
