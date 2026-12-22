@@ -262,6 +262,12 @@ For the owner: these two names are new. The alternatives are “The First Seedli
 
 Assumed: the item asks for one sentence about fruit, but it also shows after a good lettuce test, and lettuces carry no fruit. The second form is for the lettuces.
 
+**W34b.**
+- tomatoes: Your tomatoes have grown a good crop, but they still show a small sign of trouble. Click a part with a ring to read Yusuf’s note about it.
+- red lettuce: Your lettuces have grown a good crop, but they still show a small sign of trouble. Click a part with a ring to read Yusuf’s note about it.
+
+For the owner: the item says that one part shows a small sign, but a tomato with a little too much water shows signs on both its roots and its fruit, so the sentence does not count the parts.
+
 **W35.**
 > Your plants are growing, but they show some signs of trouble. Click a part of a plant to read Yusuf’s note about it.
 
@@ -280,8 +286,20 @@ Assumed: the item asks for one sentence about fruit, but it also shows after a g
 **W37d.**
 > Oh dear! A lettuce is not a tomato.
 
+**W37e.**
+> Compare the two care cards
+
+**W37f.**
+> I have set the controls to what red lettuce likes, so that there is lettuce to pick.
+
 **W38.**
 > A lettuce that is too warm or too brightly lit shoots up to flower, and it turns bitter.
+
+**W38a.**
+> A lettuce that is too warm shoots up to flower, and it turns bitter.
+
+**W38b.**
+> A lettuce that is too brightly lit shoots up to flower, and it turns bitter.
 
 **W39a.**
 > The two care cards have different numbers, because the two crops need different things.
@@ -294,17 +312,6 @@ Assumed: the item asks for one sentence about fruit, but it also shows after a g
 
 **W39d.**
 > Tune both crops again
-
-### Added for `game/NEW-WORDS.md` (Greenhouse Tuner)
-
-**NEW-WORDS 1.**
-> Compare the two care cards
-
-**NEW-WORDS 2.**
-> I have set the controls to what red lettuces like, so that we have healthy lettuces to eat.
-
-**NEW-WORDS 3.**
-> The leaves are curled, because the plant is too hot.
 
 ## Level 2: Biggest Tomato Challenge
 
