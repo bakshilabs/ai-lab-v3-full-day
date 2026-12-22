@@ -49,7 +49,7 @@ As found: the Pattern brain is in the heat job, the Line brain is in the power j
 |---|---|---|
 | Pattern brain | The heater is switched on and off 14 times. The room swings between 12 and 24 degrees. Idris wakes four times. | Cross |
 | Tomorrow brain | The heater comes on early and goes off late. The room swings between 15 and 25. | Dash |
-| Line brain, line at 8 | The heater first comes on at 8 degrees. The room stays between 8 and 10 all night. | Cross |
+| Line brain, line at 6 to 14 | The heater first comes on at the line (at 8 degrees as found). The room stays within two degrees above the line all night, which is too cold. | Cross |
 | Line brain, line at 15 to 17 | The room stays within two degrees above the line. Idris sleeps in a hat. | Dash |
 | Line brain, line at 18, 19 or 20 | The room stays within two degrees above the line. The heater is on for 5, 6 or 7 hours. Idris sleeps. | Tick |
 | Line brain, line at 21 to 24 | The room is too hot. Idris kicks his covers off. | Dash |
@@ -58,7 +58,9 @@ As found: the Pattern brain is in the heat job, the Line brain is in the power j
 
 | Card | "A sunny day" | "A calm night" | "Today" (the sun fades from 13:00, and the battery starts the night at 6) |
 |---|---|---|---|
-| Line brain, line at 3 | Passes | It starts saving at 02:00 and has a little left at dawn. Passes | It starts saving at 22:00. The battery is empty at 04:00. The lights are out for two and a half hours before dawn and the crew find their torches. Cross |
+| Line brain, line at 2 to 5 (3 as found) | Passes | It starts saving at 02:00 and has a little left at dawn. Passes | It starts saving at 22:00. The battery is empty at 04:00. The lights are out for two and a half hours before dawn and the crew find their torches. Cross |
+| Line brain, line at 6 to 10 | Passes | It starts saving at 23:00 or earlier, hours before it is needed, and it would do so every ordinary night: the rooms are dim all evening. Dash | It starts saving at 19:00 and has a little left at dawn. Tick |
+| Line brain, line at 1 | Passes | It starts saving too late and the battery is empty before dawn. Cross | The battery is empty before dawn. Cross |
 | Pattern brain | Passes | It saves from 02:00, as on every ordinary night it has seen. Passes | Today looks like no day it has seen, so it does nothing. The battery is empty at 01:00. Cross |
 | Tomorrow brain | Passes | Passes | At 15:00 it works out that the battery would be empty by 01:00, and starts saving at 19:00. There is a little left at dawn and no light goes out. Tick |
 

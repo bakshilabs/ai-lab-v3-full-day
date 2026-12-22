@@ -16,7 +16,7 @@ Along the top of the picture runs the underside of the floor, 60 pixels deep, wi
 
 ## Who is there
 
-Emeka lies on a low wheeled board at the bottom left with a torch, his face towards the pipes, 150 pixels from boot to cap, and looks at whatever the child turns. Scoot's lamp on its stalk hangs down through an open grille at the top left and follows the pointer.
+Emeka half sits on a low wheeled board at the bottom left with a torch: his legs lie along the board, his back is raised about 50 degrees on one elbow, and his head is upright and turned three-quarters towards the pipes, so that both eyes and his mouth are seen. He is 170 pixels from boot to cap, stands wholly inside the picture between 24 and 250 across, and looks at whatever the child turns. Scoot's lamp on its stalk hangs down through an open grille at the top left and follows the pointer.
 
 ## The pipes, and how they look
 

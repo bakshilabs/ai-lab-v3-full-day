@@ -283,3 +283,11 @@ Part 2 asks that the briefing, the instructions, the feedback, the questions and
 ### A name the building does not wait for
 
 No mini-game of this record is named after a fault of Florence's, so no level's name changes. The record's summary of the first mini-game, "Find sensor misleading Florence", is not shown to the child; in the game the sensor misleads Keeper.
+
+## Part O. Items added by the answers on the shared place (`hab/ANSWERS.md`, 22 December 2026)
+
+- **W291.** Wrong Brain, the battery job, the Line brain with its line at 6 to 10, after "A calm night": Florence says what the day strip shows. The card started saving power at the hour the strip shows (23:00 or earlier), hours before it was needed, and the rooms were dim all evening. It takes the hour. One whole sentence, with the day strip named as the source. No blame.
+- **W292.** The same card and line after "Today": the day strip shows that it started saving at 19:00 and that a little was left at dawn. One whole sentence.
+- **W293.** The same job, the Line brain with its line at 1, after "A calm night" or "Today": the day strip shows that it started saving too late and the hour at which the battery was empty. It takes the hour. One whole sentence.
+
+**Items no longer needed.** The two panes of the look inside hold pictures and figures only (Fault Chase, Life-support Crisis and One Cause), so the sentences that the writer's file lists as "not written" for the panes are not wanted. W271 becomes one sentence of Florence's in the band and not words in the panes. B8, the two headings, is still needed.

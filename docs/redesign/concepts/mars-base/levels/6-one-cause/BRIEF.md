@@ -53,10 +53,10 @@ The violet line begins at the power sensor outside. Its glass face is caked with
 
 - **The board** behind the table shows the three lines as three rows of five tiles, each tile 130 wide and 70 high. The columns' middles are at 330, 480, 630, 780 and 930 across (sensor, data, brain, decision, action) and the rows' middles are at 135, 220 and 305 down (heat, water, air), each row in its system's colour and shape. Every tile has a yellow ring.
 - **The violet line** comes onto the board at 250 across and 350 down, runs right along 350 to 630, and rises behind the three brain tiles, with a small star where it enters each. Its end at 250, 350 is a round outlet with a yellow ring.
-- **The look inside** lies on the light table as two lit panes, from 300 to 980 across and 380 to 540 down, each 310 wide and 150 high, with the arrow between them and one sentence in each.
+- **The look inside** lies on the light table as two lit panes, from 300 to 980 across and 380 to 540 down, each 310 wide and 150 high, with the arrow between them. The panes hold pictures and the figures on their instruments only, and no sentence; Florence's sentence in the band says what went in and what came out.
 - **The people** stand between 20 and 230 across and between 1030 and 1260 across, clear of the board.
 - **Florence's band** has, at the left of its tray, the triangle stamp with a yellow ring, and the still yellow buttons "See the battery" and, once the outlet has been followed, "See the power sensor". At the right end is the story button "Repair what I marked", drawn only when the triangle has been placed.
-- **The three glass gauges** are at the top right of the picture, from 1040 to 1250 across and 16 to 86 down, in every view of this level, drawn as in level 5. The people at the right stand with their heads below 110 down.
+- **The three glass gauges** are at the top right of the picture, from 1040 to 1250 across and 16 to 98 down, in every view of this level, drawn as in level 5. The people at the right stand with their heads below 110 down.
 - **"Pause"** is at the left end of the band and works as in level 5.
 - The top left 220 by 80 pixels is kept clear.
 

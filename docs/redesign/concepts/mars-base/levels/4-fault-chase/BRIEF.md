@@ -17,7 +17,7 @@ Commander Noor and Idris stand at the left end of the table, seen from the knees
 ## The arrangement of the screen at 1280 by 720
 
 - **The five tiles** of the Chain lie on the light table in a row, lit from beneath, each 150 pixels wide and 120 high, with their middles at 300, 470, 640, 810 and 980 across and 460 down. From left to right they are the sensor, the data, the brain, the decision and the action, each with its picture and its name in dark words on the glass. A line of light joins them, with small arrowheads that point to the right, the way the data flows. Each tile has a yellow ring.
-- **The look inside** stands on Keeper's wall board behind the table, from 210 to 910 across and 90 to 385 down. It is two framed panes side by side, each 330 wide and 270 high, with a broad arrow between them. The left pane is headed with the words for "what went in" and the right pane with the words for "what came out". Each pane holds a small live picture and one sentence of at least 18 pixels. Before any tile is opened the board is dark.
+- **The look inside** stands on Keeper's wall board behind the table, from 210 to 910 across and 90 to 385 down. It is two framed panes side by side, each 330 wide and 270 high, with a broad arrow between them. The left pane is headed with the words for "what went in" and the right pane with the words for "what came out". Each pane holds a small live picture with the figures on its instruments, at least 18 pixels high, and no sentence; Florence's sentence in the band says what went in and what came out. Before any tile is opened the board is dark.
 - **The window on the base** is at the right, from 930 to 1250 across and 90 to 330 down. Under it, from 340 to 385 down, are two round yellow buttons with pictures of two rooms; a click shows that room in the window.
 - **The stamps** lie in a tray on the table at the left, from 40 to 190 across and 400 to 520 down: a teal stamp with a circle and a dot, and a red-orange stamp with a triangle. The tray has a yellow ring. The child drags a stamp to a tile, or clicks a stamp and then a tile. A stamped tile shows the mark in its corner, 44 pixels. A second stamp replaces the first.
 - **Noor and Idris** stand between 20 and 200 across and 90 and 390 down, above the tray.
@@ -115,7 +115,7 @@ Turn the pages; open the action; show the Storeroom; open the decision, the brai
 ## Finished when
 
 - Every pane of both tables is drawn from `hab/chain-model.js`, and Florence's sentence for a stage is made from the same two things that the panes show.
-- In every look inside, both panes and their sentences can be read at both sizes, and the arrow between them points from what went in to what came out.
+- In every look inside, both panes and the figures in them can be read at both sizes, and the arrow between them points from what went in to what came out.
 - The fault at the data stage can be seen in the panes without reading: the same pipe, with movement at one end and none at the other.
 - The probe lying on the saucer's rim can be seen plainly in the sensor stage's left pane.
 - The three marks (teal circle with a dot, red-orange triangle, small spanner) differ in shape, and no tile is ever yellow.
