@@ -1,0 +1,9 @@
+// Terrain Trainer: single pictures of ?at= names, one page load each, for looking at one thing quickly.
+//   NODE_PATH=$(npm root -g) node shot.mjs --size=1280x720 --out=try1 told-1 "row-again&added=d1,d2,d3" …      pictures/<out>/<name>.jpg, with the pressable places beside it for basin/colour-check.py
+//   --wait=ms   how long to wait after the page is ready (3000)      --speed=n
+import fs from 'fs'; import path from 'path'; import { serve, browser, here, press } from './tools.mjs';
+const args = process.argv.slice(2), opt = (k, d) => (args.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).split('=').slice(1).join('='), [w, h] = opt('size', '1280x720').split('x').map(Number), out = path.join(here, 'pictures', opt('out', 'shot')); fs.mkdirSync(out, { recursive: true });
+const url = await serve(9422), b = await browser(); let bad = 0;
+for (const n of args.filter((a) => !a.startsWith('--'))) { let done = false; for (let k = 0; k < 3 && !done; k++) { const p = await b.newPage({ viewport: { width: w, height: h } }); p.on('pageerror', (e) => { bad++; console.log('ERR', n, e.message, (e.stack || '').split('\n')[1]); }); p.on('console', (m) => { if (m.type() === 'error') { bad++; console.log('CONSOLE', n, m.text().slice(0, 200)); } });
+  try { await p.goto(`${url}?at=${n}&record=none&speed=${opt('speed', '1')}`, { timeout: 180000 }); await p.waitForFunction(() => window.ready, null, { timeout: 180000 }); await p.waitForTimeout(+opt('wait', 3000)); const f = path.join(out, `${n.replace(/[^\w-]+/g, '_')}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86, timeout: 180000 }); fs.writeFileSync(f.replace('.jpg', '.json'), JSON.stringify(await press(p))); console.log(f); done = true; } catch (e) { console.log('retry', n, e.message.split('\n')[0]); } await p.close(); } if (!done) bad++; }
+await b.close(); console.log(bad ? `${bad} faults` : 'no faults'); process.exit(bad ? 1 : 0);

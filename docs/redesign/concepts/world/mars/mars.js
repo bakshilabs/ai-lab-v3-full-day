@@ -126,10 +126,10 @@ export function buildMars(s, { stands = [], marks = {}, albatross = false } = {}
   placeSky(W, HH); alba.visible = albatross;
   { const a0 = at(skyAt.earth[0] * W + 30, skyAt.earth[1] * HH + 26, 300), b0 = V3(14.5, 15.3, 14), pts = []; for (let i = 0; i <= 24; i++) { const u = i / 24, p = a0.clone().lerp(b0, u); p.y += Math.sin(u * Math.PI) * 9; pts.push(p); } way.mland = track(pts, 6.5, 1.1); }
   for (const w of Object.values(way)) w.grow(0);
-  const orbit = (t) => { const a = (t * Math.PI * 2) / 40; lant.position.set(Math.cos(a) * 52, Math.sin(a) * 14, 46);   // a flat oval, always in front of the Earth, once round in 40 seconds
+  const orbit = (t) => { const a = (t * Math.PI * 2) / 40; lant.position.set(Math.cos(a) * 52, Math.sin(a) * 14 - 8, 46);   // a flat oval, always in front of the Earth, once round in 40 seconds. The oval lies 8 pixels lower than the Earth's middle, or the solar wings would leave the top of the picture
     lant.rotation.set(0.95, 0.2, -0.14); };
   const api = { root, places, way, crates, sky: placeSky, eye: eyeC, at,
-    earth: { g: earth, show(v) { lant.visible = v; }, px: () => [skyAt.earth[0] * W, skyAt.earth[1] * HH] }, albatross: (v) => { alba.visible = v; },
+    earth: { g: earth, show(v) { lant.visible = v; }, lantern: lant, orbit, px: () => [skyAt.earth[0] * W, skyAt.earth[1] * HH] }, albatross: (v) => { alba.visible = v; },
     stand(id, k) { places[id].rise(k); if (id === 'mbase') crates.visible = k < 0.5; if (id === 'mland') { landUp = k > 0; padPetrel.visible = !mayorUp; } if (id === 'mayor') { mayorUp = k > 0; padPetrel.visible = !mayorUp; oldGH.forEach((g) => { g.visible = !mayorUp; }); } },
     day: (k) => setSun(s, k),
     tick(t, dt = 0, over = null) { for (const m of movers) m(t, dt, over); orbit(t); E.rotation.y = Math.sin(t * 0.05) * 0.4; moons.forEach((m, i) => { const u = (t * (i ? 0.006 : 0.01) + 0.42 + i * 0.2) % 1; m.position.copy(at((0.36 + 0.3 * u) * W, (0.05 + i * 0.045) * HH)); });

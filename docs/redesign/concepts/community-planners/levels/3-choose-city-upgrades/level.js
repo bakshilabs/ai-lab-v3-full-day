@@ -74,7 +74,7 @@ function tray() { if (!G.free) return; const t = [];
   if (pinned()) { setTray([still(button(W.B.back, '', 'put-back', unpin)), button(W.B.come[G.built], 'sun', 'come', come)]); return; }
   if (G.sheet) { t.push(still(button(W.B.back, '', 'put-back', putBack))); if (canPay(G.order, G.sheet.id)) t.push(button(W.B.pin[G.built], 'sun', 'pin', pin)); setTray(t); return; }
   if (G.built > 0) t.push(goBack()); setTray(t); }
-const held = async () => { await hold([], { say: () => {}, tray: setTray, button: btn }); G.moveOn++; };
+const held = async () => { await sleep(0.45); await hold([], { say: () => {}, tray: setTray, button: btn }); G.moveOn++; };
 
 // ---- a season begins ---------------------------------------------------------------------------------------------------------------------------------------------------------
 async function begin(words) { const k = G.built; G.sheet = null; G.need = null; G.show = null; G.free = false; show(k); G.coins = k ? tinAfter(G.order) : 0; G.coinsIn = k; X.rest(); setStep(`${SEASONS[k + 1]}-coins`); if (words) say(words); setTray([]); refresh(); G.greta = W.W265[k]; drawPapers(); await sleep(0.35); G.coinsIn = k + 1; X.T.calendar.redraw(); await dropCoins(INCOME[k]); G.free = true; setStep(`${SEASONS[k + 1]}-ask`); refresh(); keepDraft(); }
