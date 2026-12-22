@@ -1,0 +1,16 @@
+/* Final Descent's own look, on top of ../shared/part.css. */
+.hit[hidden] { display: none !important; } .hit.spot, .hit.ring { border-radius: 50%; }
+.secs { display: grid; justify-items: center; gap: 4px; } .secs i { display: block; width: 180px; height: 8px; background: rgba(74,47,63,.2); } .secs i b { display: block; height: 100%; background: #4a2f3f; }
+.band .tray { gap: 10px; } .band .tray .btn { white-space: nowrap; }
+.told.line { font-size: 16px; }
+.fu { width: 22px; height: 22px; flex: none; }
+.fd-end { position: absolute; z-index: 4; display: grid; gap: 4px; justify-items: start; color: #fff; } .fd-end span { display: flex; align-items: center; gap: 6px; } .fd-end b { font: 800 26px/1 var(--ui-display); -webkit-text-stroke: 4px #1a2238; paint-order: stroke fill; } .fd-end .p canvas { width: 116px; height: 65px; border-radius: 4px; border: 2px solid #8fe6df; }
+.layer .fd-end canvas { width: 116px; height: 65px; }
+.fd-warn { position: absolute; z-index: 5; left: 2%; top: 54%; width: 8%; height: 14%; }
+.fd-cross { position: absolute; z-index: 5; } .fd-cross .m { width: 38px; height: 38px; }
+.told.way { display: flex; align-items: center; gap: 6px; font-size: 26px; } .told.way i { font-style: normal; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #4a2f3f; border: 2px solid #fff; font-size: 19px; -webkit-text-stroke: 0; }
+/* the rows of the result, on a plain dark screen like the two instrument screens */
+.fd-rows { position: absolute; z-index: 4; left: 2%; top: 17%; width: 45%; padding: 8px 14px; background: rgba(23,38,58,.93); border: 2px solid #8fa6b4; border-radius: 8px; display: grid; gap: 4px; color: #fff; } .fd-row { display: grid; grid-template-columns: 128px 104px 110px 1fr 32px; align-items: center; gap: 10px; min-height: 52px; animation: pop .2s ease both; } .fd-row.last { grid-template-columns: 128px 1fr; min-height: 34px; } .fd-row .nm { font: 700 18px/1.1 var(--ui-body); } .fd-row span { display: flex; align-items: center; gap: 6px; } .fd-row b { font: 800 26px/1 var(--ui-display); font-variant-numeric: tabular-nums; } .fd-row img { width: 28px; height: 28px; } .layer .fd-row canvas { width: 96px; height: 52px; border-radius: 3px; }
+.layer .fd-track { position: absolute; z-index: 4; left: 2%; bottom: 2%; width: 45%; height: auto; }
+/* a practice descent is drawn with thin teal edges, and its picture has a teal edge too */
+#view.practice::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border: 6px solid #2fd0c6; box-shadow: inset 0 0 60px rgba(47,208,198,.45); }

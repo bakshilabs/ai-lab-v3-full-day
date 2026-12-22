@@ -198,3 +198,14 @@ The record's changes to earlier items:
 - M8. The sign's name on the world map and the card on the start page: the game's name and two sentences. These are needed only when the owner has decided where the game sits.
 - M9. The twelve discoveries' short titles and clues for the "My Discoveries" sheet, and the names of the four mini-games as its headings.
 - M10. Florence's sentence on the game's map after the mission is finished and the closing has been seen.
+
+## Part E. Level 1 after the designer's answers (W273 to W277)
+
+Asked for on 22 December 2026 in `levels/1-place-housing-and-services/ANSWERS.md`. The level's own `NEW-WORDS.md` still stands as well.
+
+- W273. Greta in level 1, kindly, when a piece is dropped on a plot where another piece already stands: one piece to a plot, and this one has gone back to where it was. One sentence, about the length of W21. Key `MISS.taken` in the level's `words.js`.
+- W274. Greta in level 1, kindly, when a piece is dropped on the Port Road: the lorries need the road, so the piece has gone back. One sentence, about the length of W21. Key `MISS.road`.
+- W275. The titles of the two photographs of plans in level 1, two short phrases: one for the child's own plan and one for Florence's. The child's must not use "my", because Florence says "my plan" in her band beside it. Each at most three words. The buttons "Keep my plan" and "Use Florence's plan" stay as they are unless the writer finds that they clash with the new titles.
+- W276. The one word on the sixth button at "Ask Florence" in level 1, for a plan for all five neighbours; it must agree with W28, which says "the button for everyone". It replaces the working label "everyone" in `NEW-WORDS.md`.
+- W277. Florence in level 1 during a morning walk: what the child can watch for (the small people leaving each home, a loaf for each visit to the bakery, Halima's shutter), with no advice and nothing about how the plan will turn out. One sentence of at most two lines of 44 letters. A second form for a repeated walk is not needed.
+- The change to earlier items: W30 and W31 no longer carry the clause about spare coins in Florence's band, because W257 on each photograph says it. Nothing in them is reworded.

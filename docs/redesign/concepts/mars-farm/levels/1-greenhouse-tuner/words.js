@@ -22,13 +22,21 @@ export const WD = {
     "tomatoes": "These plants are healthy and are carrying fruit.",
     "red lettuce": "These lettuces are healthy and growing well."
   },
+  "W34b": {
+    "tomatoes": "Your tomatoes have grown a good crop, but they still show a small sign of trouble. Click a part with a ring to read Yusuf’s note about it.",
+    "red lettuce": "Your lettuces have grown a good crop, but they still show a small sign of trouble. Click a part with a ring to read Yusuf’s note about it."
+  },
   "W35": "Your plants are growing, but they show some signs of trouble. Click a part of a plant to read Yusuf’s note about it.",
   "W36": "These plants are struggling. Click a part of a plant to read Yusuf’s note about it.",
   "W37a": "Grow red lettuce next",
   "W37b": "I have set the controls to what tomatoes like, so that we have tomatoes to pick.",
   "W37c": "These are red lettuces, and the controls are set as on the tomato care card. Now grow them.",
   "W37d": "Oh dear! A lettuce is not a tomato.",
+  "W37e": "Compare the two care cards",
+  "W37f": "I have set the controls to what red lettuce likes, so that there is lettuce to pick.",
   "W38": "A lettuce that is too warm or too brightly lit shoots up to flower, and it turns bitter.",
+  "W38a": "A lettuce that is too warm shoots up to flower, and it turns bitter.",
+  "W38b": "A lettuce that is too brightly lit shoots up to flower, and it turns bitter.",
   "W39a": "The two care cards have different numbers, because the two crops need different things.",
   "W39b": "Yusuf helped with the settings. The two care cards have different numbers, because the two crops need different things.",
   "W39c": "A good harvest is a balance. More is not always better.",

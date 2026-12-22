@@ -1,0 +1,1 @@
+picture 01-after-double-clicks.jpg | try | next: place-garage | Click a place to pull out its tape.

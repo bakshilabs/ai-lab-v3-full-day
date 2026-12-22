@@ -9,3 +9,11 @@ picture 08-jobs.jpg step jobs
 picture 09-bolts.jpg step bolts
 picture 10-bolts-asked.jpg step bolts-asked
 picture 11-bolts-robot.jpg step bolts-robot
+picture 12-bolts-astronaut.jpg step bolts-astronaut
+picture 13-bolts-florence.jpg step bolts-florence
+picture 14-bag.jpg step bag
+picture 15-bag-asked.jpg step bag-asked
+picture 16-bag-astronaut.jpg step bag-astronaut
+picture 17-bag-robot.jpg step bag-robot
+picture 18-gauges.jpg step gauges-asked
+picture 19-gauges-asked.jpg step gauges-asked
