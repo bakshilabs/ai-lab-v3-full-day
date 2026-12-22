@@ -79,7 +79,7 @@ None, and no question makes one.
 
 ## The record
 
-Field `closing`: `{ answers: [a1, a2, a3], hints: [h1, h2, h3], seen }`, where each answer is the child's first answer to that question, or nothing when the question was left out. The joined game marks the mission as finished at the end of level 6, not here.
+Field `closing`: `{ answers: [a1, a2, a3], hints: [h1, h2, h3], seen }`, where each answer is the child's first answer to that question. The joined game marks the mission as finished at the end of level 6, not here.
 
 ## Sounds
 

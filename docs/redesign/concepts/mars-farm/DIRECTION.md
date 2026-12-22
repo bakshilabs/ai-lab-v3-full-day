@@ -297,7 +297,7 @@ No two levels share a camera, a time of day or a verb. The same Frame appears in
 - **A play script is part of the level** and is changed in the same piece of work as the level, with the game's `game/play.mjs`.
 - The counts are kept on `window.dome.counts`: presses that only move the story on (at most 6), real decisions (at least 5, or what the brief says), the longest wait (at most 12 seconds), the first action (within 30 seconds of the level's own scene starting) and the number of "Next" presses, which each brief gives.
 - The ports proposed are 9160 for the dome, 9161 to 9169 for levels 0 to 8, and 9170 for the joined game, unless the main session gives others.
-- The order of work is: chapter 3 in the shared world module, by its own builder; the dome; the sample pictures and their judgement; the nine levels; each level's proof by real mouse; the joined game and dome map; a design agent who did not build the game judging it from contact sheets and writing `PROUD-PLAN.md`; an independent reviewer who plays the whole game with the mouse; repairs; and the release check of section 7 of `docs/redesign/BACKLOG-4-6-SHARED-PLAN.md`.
+- The order of work is in section 10 of `BUILDER-RULES.md`: the dome and its sample pictures first, then level 1, then levels 2 and 4, then 3 and 5, then 6 and 7, then the opening and the closing, then the joined game, the judgement, the independent play, the repairs and the release check of section 7 of `docs/redesign/BACKLOG-4-6-SHARED-PLAN.md`.
 
 ## 15. For agreement with the other Mars games
 

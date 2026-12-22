@@ -6,7 +6,7 @@ Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. The words are W197
 
 Part 2's approved direction: "My Dream Neighbourhood. Continue customising the child's own completed town, including houses, trees, parks, street decoration and lighting. Optional: make a cosy street where people can walk to everything. Keep a separate editable creative snapshot." It is a change of pace after forty-five minutes of deciding: nothing is tested, nothing is judged, nobody is ever not happy, and the child can leave at any moment. It earns no discoveries, and the discovery glass is hidden.
 
-Whether this creative mode belongs to this game or to the live Eco Town is question 6 for the owner. The level is planned for this game, where the neighbourhood already remembers everything the child chose.
+The creative mode belongs to this game (owner, 22 December 2026). It has no coins: everything here is free, and nothing in it changes the badge, the postcard, the stamp or the discoveries.
 
 ## Place, camera and light
 
@@ -14,7 +14,7 @@ The child's finished neighbourhood, copied from the record into a separate creat
 
 ## The arrangement of the screen at 1280 by 720
 
-The picture is the neighbourhood and nothing else. All tools are in Florence's band, whose sentence shortens to one line here so that the tray has room: six round yellow tool buttons, each 56 pixels with a picture and its name under the pointer, then "Undo", then at the right end the story button "I have finished". The two view buttons and "Start my dream neighbourhood again" are small still buttons at the left of the tray. When a tool is chosen, its choices stand in a row just above the band, from 240 to 1040 across and 500 to 562 down, as yellow-ringed pictures.
+The picture is the neighbourhood and nothing else. All tools are in Florence's band, whose sentence shortens to one line here so that the tray has room: six round yellow tool buttons, each 56 pixels with a picture and its name under the pointer, then "Undo", then at the right end the story button "I have finished". The two view buttons and "Start my dream neighbourhood again" are small still buttons at the left of the tray. A child who came here from "Continue Creating" also has "To the neighbourhood" there, which opens the game's map. When a tool is chosen, its choices stand in a row just above the band, from 240 to 1040 across and 500 to 562 down, as yellow-ringed pictures.
 
 ## The six tools
 
@@ -44,19 +44,17 @@ Florence makes no proposals and gives no ratings here. Her band holds one senten
 
 ## Saving
 
-The creative copy is saved under `planners.dream.v1` after every change, as a plain list of things, each with its kind, its spot and its colour, together with the record it was copied from. Opening the level again resumes it. "Start a new game" on the map does not clear it. If the child plays the mission again and finishes it, the level asks once whether to keep the dream neighbourhood or to start a new one from the new plan (W212, two buttons).
+The creative copy is saved under `planners.dream.v1` after every change, as a plain list of things, each with its kind, its spot and its colour, together with the record it was copied from. Opening the level again resumes it. "Replay Mission" does not clear it. If the child plays the mission again and finishes it, the level asks once, the next time it opens, whether to keep the dream neighbourhood or to start a new one from the new plan (W212, two buttons), as the record asks: replaying the mission keeps the earlier creative world unless the child chooses to replace it.
 
-## What this level hands to the shared parts that Part 2 will add
+## The shared parts that do not exist yet, and what stands in for them
 
-None of these exists yet, and no builder of this game builds them. The level is written so that each can be joined later.
-
-- **The three choices on a finished mission.** "Continue Creating" opens this level with the saved copy; "Replay Mission" starts level 1 with the record cleared and the copy kept; "My Discoveries" opens the game's book.
-- **The shared creative shell,** if one is built: this level's undo, its creative-only reset with a confirmation, its automatic saving and its hidden glass are the four things the shell would give, and the level would hand over its list of things as plain data.
-- **The postcard.** The picture for the postcard is taken in the closing, not here; if the owner wishes, the closing's photograph can be taken of the dream neighbourhood when one exists (question 7).
+- **The three choices on a finished mission** are built by the builder of the joined game in `game/finished.js`, as section 9b of the direction says. "Continue Creating" opens this level with the saved copy.
+- **A shared creative frame** does not exist. This level is complete without one: its undo, its creative-only reset with a confirmation, its automatic saving and its hidden glass are its own. It keeps its list of things as plain data under `planners.dream.v1`, so that a shared frame could take them over later.
+- **The postcard's picture** is taken from the record of the mission, not from this level (question 7, built on the director's recommendation). The dream neighbourhood is seen at the goodbye, at dusk, with the child's own lights.
 
 ## Where the next press is
 
-The Paint tool has the turning outline until the child has used any tool once. After that nothing has it, because every next step is the child's own, until the child has been here for nine minutes, when "I have finished" gains it. No clock is shown.
+The Paint tool has the turning outline until the child has used any tool once. After that nothing has it, because every next step is the child's own, until the child has been here for nine minutes, which is the record's time for creative exploration, when "I have finished" gains it. No clock is shown and nothing ends by itself.
 
 ## What a builder must picture to prove it
 
