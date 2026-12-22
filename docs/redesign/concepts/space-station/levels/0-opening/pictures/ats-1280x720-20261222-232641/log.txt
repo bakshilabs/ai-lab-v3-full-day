@@ -17,3 +17,4 @@ picture 16-bag-astronaut.jpg step bag-astronaut
 picture 17-bag-robot.jpg step bag-robot
 picture 18-gauges.jpg step gauges-asked
 picture 19-gauges-asked.jpg step gauges-asked
+picture 20-gauges-florence.jpg step gauges-florence

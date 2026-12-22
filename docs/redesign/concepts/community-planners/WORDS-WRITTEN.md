@@ -255,7 +255,7 @@ The game is built with Part 2’s names (item A6). These shorter names are offer
 - First button: Yes, clear it
 - Second button: No, leave it
 
-**W30.** Each time, Florence says one of the sentences below and then one of the three coin sentences. {name} is the neighbour’s name, and for the Novaks it is “Marta and the twins”. {n} is written as a word and is two or more.
+**W30.** Each time, Florence says one of the sentences below. Assumed: after `ANSWERS.md` in level 1, none of the three coin sentences at the end of this item is added in her band, because W257 on each photograph gives the spare coins. {name} is the neighbour’s name, and for the Novaks it is “Marta and the twins”. {n} is written as a word and is two or more.
 - Nobody else changed: You asked me to think about {name}, so I moved {n} pieces, and nobody else has changed.
 - Nobody else changed, one piece: You asked me to think about {name}, so I moved one piece, and nobody else has changed.
 - Somebody is worse off: You asked me to think about {name}, so I moved {n} pieces. Look at the other faces before you decide.
@@ -266,7 +266,7 @@ The game is built with Part 2’s names (item A6). These shorter names are offer
 - One spare coin: My plan leaves one spare coin in the tin.
 - No spare coins: My plan leaves no spare coins in the tin.
 
-**W31.** Followed by one of the three coin sentences of W30.
+**W31.** Assumed: no coin sentence follows it, because W257 on each photograph gives the spare coins.
 > In this plan everybody is happy or all right. Amir and Halima cannot both be happy on this street, because he wants every home near his bakery and she needs to live away from it. Who is happy is for you to decide.
 
 **W32.** Wilf’s result row.
@@ -341,7 +341,7 @@ The game is built with Part 2’s names (item A6). These shorter names are offer
 
 **W43.** `place.compare`.
 - Sentence: You looked at a second plan and compared it with the one on the table.
-- Clue: The pictures on the cork board can show you more than one plan.
+- Clue: The pictures on the wall can show you more than one plan.
 
 **W44.** `place.improve`.
 - Sentence: You changed your plan and made a morning better for a neighbour, without making it worse for anyone.
@@ -1334,3 +1334,22 @@ Assumed: this form is used only when the kept Square has more pieces than Floren
 
 **M10.**
 > Your mission is finished, and your neighbourhood is here to visit whenever you like.
+
+
+## Part E. Level 1 after the designer’s answers
+
+**W273.** Greta, kindly, when a piece is dropped on a plot where another piece already stands. `MISS.taken`.
+> Each plot holds only one piece, so that one has gone back to where it was.
+
+**W274.** Greta, kindly, when a piece is dropped on the Port Road. `MISS.road`.
+> The lorries need the road clear, so that piece has gone back to where it was.
+
+**W275.** The titles of the two photographs of plans. The buttons “Keep my plan” and “Use Florence’s plan” stay as they are.
+- The child’s plan: Your plan
+- Florence’s plan: Florence’s plan
+
+**W276.** The word on the sixth button at “Ask Florence”.
+> Everyone
+
+**W277.** Florence, during a morning walk. It takes two lines.
+> Watch the small people, count Amir’s loaves, and keep an eye on Halima’s shutter.
