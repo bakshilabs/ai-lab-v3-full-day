@@ -20,5 +20,5 @@ export const CAMERAS = {
   chase: { eye: [0, F + 1.5, 2.2], at: [0, F + 1.45, -5], fov: 34, room: 'control' },
   common: { eye: [6.67, F + 1.5, 3.0], at: [6.67, F + 1.42, -5], fov: 32, room: 'common' },
   airlock: { eye: [-7.5, L + 1.5, 3.2], at: [-7.5, L + 1.5, -5], fov: 30, room: 'airlock' }, water: { eye: [-2.5, L + 1.5, 3.2], at: [-2.5, L + 1.5, -5], fov: 30, room: 'water' }, air: { eye: [2.5, L + 1.5, 3.2], at: [2.5, L + 1.5, -5], fov: 30, room: 'air' }, store: { eye: [7.5, L + 1.5, 3.2], at: [7.5, L + 1.5, -5], fov: 30, room: 'store' },
-  mast: { eye: [7.0, 3.0, 9.6], at: [9.0, 0.7, 4.0], fov: 30 }, sensor: { eye: [7.3, 1.5, 8.2], at: [9.5, 0.95, 3.6], fov: 32 }, rover: { eye: [-12.6, 1.6, 17.5], at: [-14.4, 1.75, 7.5], fov: 30 },
+  mast: { eye: [7.0, 3.0, 9.6], at: [9.0, 0.7, 4.0], fov: 30 }, sensor: { eye: [12.6, 0.95, 8.6], at: [8.3, 1.35, 3.7], fov: 34 }, rover: { eye: [17.6, 1.0, 17.0], at: [10.4, 1.9, 4.0], fov: 30 },
 };

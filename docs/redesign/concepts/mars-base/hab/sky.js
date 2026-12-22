@@ -4,10 +4,10 @@ import { THREE, canvasTex, flat } from './mats.js';
 // sky: [top, middle, horizon]; sun: [colour, power, direction it comes from]; hemi: [from the sky, from the ground, power]; fog: thickness; glow: [colour, strength] round the low sun, which is cool and blue on Mars; stars and moons from 0 to 1; lamps: how strongly the rooms are lit; dust: the storm
 const day = { stars: 0, moons: 0, dust: 0, lamps: 0.7 };
 export const LOOKS = {
-  late: { ...day, sky: ['#b98a62', '#dfae7e', '#f5d2a8'], sun: ['#ffdcb8', 2.5, [-0.62, 0.30, 0.72]], hemi: ['#ece0dc', '#9a5f45', 1.2], fog: 0.0030, glow: ['#9cc4e0', 0.45], lamps: 0.9 },
+  late: { ...day, sky: ['#b98a62', '#dfae7e', '#f5d2a8'], sun: ['#ffe8d2', 2.4, [-0.62, 0.30, 0.72]], hemi: ['#ece0dc', '#9a5f45', 1.2], fog: 0.0030, glow: ['#9cc4e0', 0.45], lamps: 0.9 },
   morning: { ...day, sky: ['#9b87a6', '#d9a9a4', '#f6cdbf'], sun: ['#ffd8c4', 1.7, [-0.5, 0.42, 0.55]], hemi: ['#dcd8ee', '#a98a8a', 1.35], fog: 0.004, glow: ['#a8cce8', 0.6], lamps: 0.16 },
   noon: { ...day, sky: ['#c1946a', '#dfb184', '#f3d6b2'], sun: ['#fff0dc', 3.4, [-0.32, 0.86, 0.42]], hemi: ['#f8e6d2', '#b08466', 1.5], fog: 0.0026, glow: ['#c8dcea', 0.2], lamps: 0.4 },
-  dusk: { ...day, sky: ['#38406e', '#a8707c', '#f0b088'], sun: ['#ff9d62', 3.0, [-0.80, 0.24, 0.55]], hemi: ['#a8a4d0', '#8a4a3c', 1.05], fog: 0.0036, glow: ['#8cc6f0', 0.75], stars: 0.12, moons: 0.25, lamps: 1.35 },
+  dusk: { ...day, sky: ['#38406e', '#a8707c', '#f0b088'], sun: ['#ffb68c', 2.0, [-0.80, 0.24, 0.55]], hemi: ['#a8a4d0', '#8a4a3c', 1.05], fog: 0.0036, glow: ['#8cc6f0', 0.75], stars: 0.12, moons: 0.25, lamps: 1.35 },
   evening: { ...day, sky: ['#0c1230', '#1c2650', '#3c4270'], sun: ['#8fa4e0', 0.25, [-0.4, 0.7, 0.5]], hemi: ['#6474ac', '#3a2c36', 0.62], fog: 0.004, glow: ['#6a7ab8', 0.15], stars: 1, moons: 1, lamps: 1.25 },
   night: { ...day, sky: ['#0b1130', '#1a2550', '#38426e'], sun: ['#a9bcf2', 1.15, [-0.5, 0.62, 0.62]], hemi: ['#6c7cba', '#3a3040', 1.15], fog: 0.006, glow: ['#6a7ab8', 0.15], stars: 0.8, moons: 1, lamps: 0.35 },
   storm: { sky: ['#8a5230', '#b87342', '#cf8c56'], sun: ['#ffbe80', 1.55, [-0.55, 0.62, 0.55]], hemi: ['#eab488', '#7c4630', 1.35], fog: 0.0125, glow: ['#e8b080', 0.2], stars: 0, moons: 0, lamps: 0.75, dust: 1 },
