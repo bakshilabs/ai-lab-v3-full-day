@@ -1,0 +1,53 @@
+/* The paper sheets of the Mars chapter: the postcard, badge and stamp, the three choices, and the slip with a question (AGREEMENT.md, sections 5.2, 5.3 and 5.5).
+   slip.js loads this file by itself. Paper has no outline, no hard shadow and no button look; yellow is only on what can be pressed. */
+.ms-cover { position: absolute; inset: 0; z-index: 70; cursor: default; }
+.ms-cover * { box-sizing: border-box; }
+/* what stands in the picture behind a sheet cannot be pressed, so nothing there looks as if it could */
+body[data-mars-sheet] #view [data-press]:not(.ms-cover *), body[data-mars-sheet] #view .press-corner { visibility: hidden; }
+body[data-mars-ask] #tray > * { visibility: hidden; }
+body[data-mars-ask] .ms-cover:not(.ms-asking) .btn { visibility: hidden; }
+
+.ms-sheet { position: absolute; left: 50%; top: 50%; translate: -50% -50%; background: #fffaf0; color: #1f2a44; border-radius: 10px; box-shadow: 0 10px 34px rgba(20, 28, 48, .28); font-family: 'Inter', system-ui, sans-serif; }
+.ms-slip { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 520px; background: #fffdf7; color: #1f2a44; border-radius: 8px; padding: 26px 30px 26px; box-shadow: 0 10px 34px rgba(20, 28, 48, .4); }
+.ms-slip p { margin: 0 0 20px; font: 600 21px/1.35 'Inter', system-ui, sans-serif; text-align: center; }
+.ms-row { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+.btn.ms-yes, .btn.ms-no, .btn.ms-choice { background: var(--ui-sun, #ffd257); cursor: pointer; }
+.btn.ms-yes::before, .btn.ms-yes::after, .btn.ms-no::before, .btn.ms-no::after, .btn.ms-choice::before, .btn.ms-choice::after { content: none; }
+
+/* ---- the three choices ---- */
+.ms-choices { width: 600px; padding: 30px 40px 24px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.btn.ms-choice { width: 520px; height: 64px; font: 800 24px/1 var(--ui-display, 'Bricolage', system-ui, sans-serif); }
+.ms-choices .ms-small { margin-top: 6px; }
+
+/* ---- the postcard, the badge and the stamp ---- */
+.ms-reveal { width: 88%; height: 90%; }
+.ms-left { position: absolute; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ms-card { position: relative; flex: none; perspective: 1700px; rotate: -2deg; }
+.ms-turn { position: absolute; inset: 0; transform-style: preserve-3d; }
+.ms-turn.moving { transition: transform .6s cubic-bezier(.45, .05, .35, 1); }
+.ms-turn.over { transform: rotateY(180deg); }
+.ms-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ms-face.back { transform: rotateY(180deg); }
+.ms-face .paper { position: absolute; inset: 0; background: #fff; border: 6px solid #fff; box-shadow: 0 5px 16px rgba(20, 28, 48, .3); overflow: hidden; }
+.ms-front .paper > * { position: static; display: block; width: 100%; height: 100%; object-fit: cover; }
+.ms-back .paper { background: #fffdf6; padding: 14px 16px 12px; }
+.ms-back h3 { margin: 0 66px 10px 0; font: 800 23px/1.12 'Bricolage', 'Inter', sans-serif; }
+.ms-back .fact { display: grid; grid-template-columns: var(--fp, 40%) 1fr; gap: 16px; }
+.ms-back .fact-pic { aspect-ratio: 4 / 3; } .ms-back .fact-pic > * { position: static; display: block; width: 100%; height: 100%; object-fit: cover; }
+.ms-back .hole { float: right; width: 66px; height: 42px; }   /* the words go round the stamp */
+.ms-back p { margin: 0; font: 500 18px/1.36 'Inter', system-ui, sans-serif; }
+.ms-stamp { position: absolute; width: 112px; height: 112px; right: -26px; top: -26px; rotate: -12deg; cursor: default; opacity: 0; }
+.ms-stamp.on { opacity: 1; } .ms-stamp svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ms-stamp.landing { animation: ms-land .9s cubic-bezier(.5, 0, .8, .5) both; }
+@keyframes ms-land { 0% { opacity: 0; transform: scale(2.3) translate(14px, -30px); } 25% { opacity: .85; } 78% { opacity: 1; transform: scale(1); } 86% { transform: scale(1.035); } 100% { opacity: 1; transform: scale(1); } }
+.ms-gleam { transform: translateX(-34px); opacity: 0; } .gleaming .ms-gleam { animation: ms-gleam .6s linear both; }
+@keyframes ms-gleam { from { transform: translateX(-34px); opacity: 1; } 99% { opacity: 1; } to { transform: translateX(126px); opacity: 0; } }
+.ms-left .ms-title { flex: none; margin: calc(var(--rise, 10px) + 7px) 0 0; font: 800 24px/1.15 'Bricolage', 'Inter', sans-serif; text-align: center; }
+.ms-under { height: 50px; margin-top: 7px; flex: none; } .ms-under.none { display: none; }
+.ms-right { position: absolute; top: 0; bottom: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.ms-right .ms-badge { position: static; inset: auto; width: 200px; height: 200px; flex: none; display: block; }
+.ms-right h2 { margin: 10px 0 0; font: 800 27px/1.12 'Bricolage', 'Inter', sans-serif; }
+.ms-right p { margin: 10px 0 0; font: 500 18px/1.38 'Inter', system-ui, sans-serif; }
+.ms-right .ms-passport { margin-top: 8px; font: 800 18px/1.3 'Inter', system-ui, sans-serif; color: #0b6f69; }
+.ms-right .ms-small { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .ms-turn.moving { transition: none; } .ms-stamp.landing, .gleaming .ms-gleam { animation: none; } }

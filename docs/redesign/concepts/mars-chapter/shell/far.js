@@ -23,7 +23,7 @@ const drumX = (g, x, y, z, len, r, c, o) => { B(g, x, z, len, r * 2, y - r * 0.5
 const drumZ = (g, x, y, z, len, r, c, o) => { B(g, x, z, r * 2, len, y - r * 0.55, r * 1.1, c, o); B(g, x, z, r * 1.1, len, y - r, r * 2, c, o); };
 const drumY = (g, x, z, y, h, r, c, o) => { B(g, x, z, r * 2, r * 1.1, y, h, c, o); B(g, x, z, r * 1.1, r * 2, y, h, c, o); };
 // a glass dome in steps: each step is a round of panes between white ribs, and each is smaller than the one below, like the stepped roofs of the start page island
-function glassDome(g, x, z, r, h, { y = 0, n = 4, glass = '#bfe9dc', op = 0.24, rib = WHITE } = {}) {
+export function glassDome(g, x, z, r, h, { y = 0, n = 4, glass = '#bfe9dc', op = 0.24, rib = WHITE } = {}) {
   let at = y; const hs = Array.from({ length: n }, (_, i) => Math.cos((i / n) * 0.9)), sum = hs.reduce((a, b) => a + b, 0);
   B(g, x, z, r * 2.08, r * 1.2, y, 0.35, rib); B(g, x, z, r * 1.2, r * 2.08, y, 0.35, rib);
   for (let i = 0; i < n; i++) { const dh = (h * hs[i]) / sum, a = r * Math.sqrt(1 - (i / n) ** 2 * 0.94), b = a * 0.56, t = Math.max(0.16, r * 0.035);
@@ -92,7 +92,7 @@ export const mast = (o = {}) => make([6, 21, 6], o, (g, c) => { B(g, 0, 0, 5, 5,
   const d = group(g, 0, top - 1.6, 0), f = dish(1.9); f.position.z = 1.5; d.add(f); drumZ(f, 0, 0, 0.32, 0.2, 0.55, c, NOS); d.rotation.x = -0.15; g.userData.dish = d; });
 
 // The Signal House with the Big Dish beside it on its east. userData.dish is the turning part. colour paints the flag. house: false or dish: false leaves one of them out.
-export const signalHouse = (o = {}) => make([40, 24, 18], o, (g, c) => { const both = o.house !== false && o.dish !== false, hx = both ? -11 : 0, dx = both ? 9 : 0;
+export const signalHouse = (o = {}) => make([33, 24, 18], o, (g, c) => { const both = o.house !== false && o.dish !== false, hx = both ? -9 : 0, dx = both ? 7 : 0;
   if (o.house !== false) { B(g, hx, 0, 14, 10, 0, 5, WHITE); B(g, hx, 0, 12.4, 11, 0, 4.6, WHITE); B(g, hx, 0, 14.5, 10.6, 4.7, 0.7, TEAL); B(g, hx, 0, 12, 8.6, 5.4, 4.4, WHITE); B(g, hx, 0.3, 12.8, 9.6, 9.6, 0.7, TEAL); B(g, hx, 0, 9, 6, 10.3, 0.6, PALE);
     B(g, hx, 4.4, 10.4, 0.3, 6.3, 2.5, GLASS, NOS); B(g, hx, -4.4, 10.4, 0.3, 6.3, 2.5, GLASS, NOS); B(g, hx + 2.8, 5.55, 4.6, 0.2, 1.4, 1.9, GLASS, NOS); B(g, hx - 3.6, 5.6, 2.2, 0.3, 0, 3.1, DARK, NOS); flag(g, hx - 4.6, 10.3, 0, 5.4, c, 3); }
   if (o.dish !== false) { B(g, dx, 0, 9, 9, 0, 0.8, GREY); for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const l = group(g, dx + a * 2.7, 0.8, b * 2.7); l.rotation.set(-b * 0.2, 0, a * 0.2); B(l, 0, 0, 0.7, 0.7, 0, 8.4, WHITE); } for (const y of [3.4, 6.2]) B(g, dx, 0, 5.4 - y * 0.42, 5.4 - y * 0.42, y, 0.5, PALE);

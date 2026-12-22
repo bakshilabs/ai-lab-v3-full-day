@@ -30,7 +30,7 @@ export function cell(c, r) {
 // moved: how far the builder moved the sign along its leader line, in pixels, by the agreement's rule for a sign that fails (NOTES.md says why)
 export const PLACES = {
   station: { sky: true, sign: [0.12, 0.12] }, mland: { at: [14, 15], sign: [0.30, 0.60] }, mbase: { at: [26, 15], sign: [0.78, 0.50] },
-  mfarm: { at: [22, 15], sign: [0.57, 0.64] }, signal: { at: [17, 19], sign: [0.42, 0.84] }, mayor: { at: [19, 10], sign: [0.52, 0.30] } };
+  mfarm: { at: [22, 15], sign: [0.57, 0.64], moved: [-46, 39] }, signal: { at: [17, 19], sign: [0.42, 0.84], moved: [-54, 26] }, mayor: { at: [19, 10], sign: [0.52, 0.30], moved: [-16, -58] } };
 export const CRATES = [[7, 10.4], [8.6, 11.8], [9.4, 9.8]], PANFLAG = [34, 10], MASTS = [[16, 10], [21, 12], [26, 10], [21, 7]], BEAMS = [[0, 1], [1, 2], [0, 3], [3, 2]], FARRIDGE = [30, 5];
 // the ways of the rover tracks, in squares, from each place to the next in the order of the games; the first comes down out of the sky (mars.js draws it)
 export const WAYS = { mbase: [[14.6, 16.1], [16, 16.8], [24.4, 16.9], [25.6, 16.4]], mfarm: [[25.4, 16.4], [24.6, 16.9], [22.2, 16.7]], signal: [[21.8, 16.7], [19.6, 17.2], [18, 17.9], [17.6, 18.45]], mayor: [[17.2, 18.45], [16.2, 17.2], [16.4, 14.4], [18.2, 13.1]] };

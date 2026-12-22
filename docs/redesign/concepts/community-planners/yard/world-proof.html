@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en-GB" data-press-kit>
+<head><meta charset="utf-8"><title>Community Planners: the land kept free on the world map</title>
+<!-- One proof picture (BUILDER-RULES.md section 1, item 3). The shared buildWorld() is called unchanged; a pale marker lies over the plot and the lane that section 6 of DIRECTION.md recommends. It holds nothing up. -->
+<link rel="stylesheet" href="../../../ui/tokens.css"><link rel="stylesheet" href="../../level-kit/kit.css"><link rel="stylesheet" href="yard.css"></head>
+<body><script type="module">
+import '../../level-kit/shell.js';
+import { newScene, setScene, start, cam } from '../../level-kit/stage.js';
+import { buildWorld, wx, wz, SQ } from '../../city-streets/journey/world.js';
+import { THREE, flat } from './mats.js';
+cam.far = 2000; const s = newScene(190), at = [wx(19.5), 0, wz(6)]; Object.assign(s.sun.shadow.camera, { near: 1, far: 900 }); s.sun.position.set(at[0] - 120, 260, at[2] + 120); s.sun.target.position.set(...at); s.scene.fog = null; buildWorld(s.g, { streets: true });
+const m = flat('#ffffff', 0.72), e = new THREE.Mesh(new THREE.CircleGeometry(1, 48), m); e.rotation.x = -Math.PI / 2; e.scale.set(4 * SQ, 2.8 * SQ, 1); e.position.set(wx(19.5), 1.2, wz(7.5)); s.g.add(e); const l = new THREE.Mesh(new THREE.PlaneGeometry(SQ * 0.6, 2 * SQ), m); l.rotation.x = -Math.PI / 2; l.position.set(wx(19.5), 1.3, wz(10.5)); s.g.add(l);
+Object.assign(s, { eye: [at[0] - 40, 150, at[2] + 170], at, fov: 42, still: true, ao: 0 }); let n = 0; s.tick = () => { if (++n === 10) window.ready = true; }; setScene(s); start();
+</script></body></html>

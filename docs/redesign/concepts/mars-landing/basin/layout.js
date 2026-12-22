@@ -99,3 +99,13 @@ export const COUNTRY = { size: 1200, start: [0, 0], things: [
   { id: 'crystals', at: [-420, 170], r: 34, name: 'N14' }, { id: 'rock', at: [-470, 610], r: 60, name: 'N15' }, { id: 'step', at: [470, 330], r: 46, name: 'N16' }, { id: 'lip', at: [-120, -10], r: 40, name: 'N20' },
   { id: 'rover', at: [60, 860], r: 16, name: 'N17' }, { id: 'mast', at: [0, 420], r: 10, name: 'N18' }, { id: 'marbles', at: [380, 700], r: 40, name: 'N19' }, { id: 'devil', at: [180, 220], r: 14, name: null }, { id: 'bouncer', at: [-130, 1000], r: 8, name: null }] };
 export const canDrive = (x, z) => Math.abs(x) < 600 && z > -90 && z < 1090 && !COUNTRY.things.some((t) => ['rock', 'step', 'lip'].includes(t.id) && Math.hypot(x - t.at[0], z - t.at[1]) < t.r * 0.8);
+
+// ---- placing things at shares of the picture, for a camera { eye, at, fov } of CAMERAS. The width shares hold at both screen sizes because camera() below keeps the width ----
+//   onWall(C, u, v, z)   the point at depth z seen at share u of the width and v of the height      onFloor(C, u, v, y)   the point at height y seen there
+//   wide(C, z)           how many units the whole width of the picture holds at depth z              camera(C)            the camera function for a scene of the kit's stage
+const basis = (C) => { const f = C.at.map((q, i) => q - C.eye[i]), n = Math.hypot(...f), F = f.map((q) => q / n), rl = Math.hypot(F[0], F[2]), R = [-F[2] / rl, 0, F[0] / rl], U = [R[1] * F[2] - R[2] * F[1], R[2] * F[0] - R[0] * F[2], R[0] * F[1] - R[1] * F[0]]; return { F, R, U, t: Math.tan(C.fov * Math.PI / 360) }; };
+const ray = (C, u, v) => { const { F, R, U, t } = basis(C), a = (u - 0.5) * 2 * t * ASPECT, b = (0.5 - v) * 2 * t; return F.map((q, i) => q + R[i] * a + U[i] * b); };
+export const onWall = (C, u, v, z) => { const d = ray(C, u, v), k = (z - C.eye[2]) / d[2]; return d.map((q, i) => C.eye[i] + q * k); };
+export const onFloor = (C, u, v, y = 0) => { const d = ray(C, u, v), k = (y - C.eye[1]) / d[1]; return d.map((q, i) => C.eye[i] + q * k); };
+export const wide = (C, z) => Math.abs(onWall(C, 1, 0.5, z)[0] - onWall(C, 0, 0.5, z)[0]);
+export const camera = (C) => (cam) => { cam.position.set(...C.eye); cam.up.set(0, 1, 0); cam.lookAt(...C.at); cam.near = C.near || 0.1; cam.far = C.far || 600; cam.fov = 2 * Math.atan(Math.tan(C.fov * Math.PI / 360) * ASPECT / cam.aspect) * 180 / Math.PI; };

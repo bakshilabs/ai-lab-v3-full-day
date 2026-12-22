@@ -47,3 +47,5 @@
 .btn.mf-pause { order: -1; margin-right: auto; display: inline-flex; align-items: center; gap: 9px; } .btn.mf-pause svg { width: 16px; height: 16px; }
 .mf-dim { position: absolute; inset: 0; z-index: 60; background: rgba(20, 26, 44, .58); cursor: default; }
 body[data-mars-paused] #tray > :not(.mf-pause) { visibility: hidden; }      /* while everything is stopped, no other button in the band can be pressed, so none is shown */
+/* red-orange on the red ground of Mars: the dark edge goes all the way round, so that the figures stay clear */
+.mf.danger:not(.on-paper):not(.on-dark) .fig, .mf.danger:not(.on-paper):not(.on-dark) .unit { text-shadow: 0 2px 0 rgba(20,28,48,.95), 0 0 2px #141c30, 0 0 2px #141c30, 0 0 3px #141c30, 0 0 4px rgba(20,28,48,.9); }
