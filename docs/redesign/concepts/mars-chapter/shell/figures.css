@@ -1,0 +1,49 @@
+/* The figures of the Mars chapter: clocks, time left, gauges, a machine's confidence, "Pause" and the mark of a failed try (AGREEMENT.md, section 6).
+   figures.js loads this file by itself. Nothing here is yellow except "Pause", which can be pressed. No figure has a pill, a box or an outline. */
+.mf { --mf-ink: #1f2a44; --mf-danger: #e8552d; --mf-edge: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.8), 0 0 1px rgba(20,28,48,.9);
+  font-family: 'Bricolage', 'Inter', system-ui, sans-serif; font-weight: 800; color: #fff; text-shadow: var(--mf-edge); pointer-events: none; user-select: none; white-space: nowrap; box-sizing: border-box; }
+.mf.placed { position: absolute; z-index: 3; }
+.mf.on-paper { color: var(--mf-ink); text-shadow: none; }
+.mf.on-dark { color: #fff; text-shadow: none; }
+.mf .d { display: inline-block; width: .6em; text-align: center; }          /* every figure has the same width, so that a running clock does not shake */
+.mf .c { display: inline-block; width: .3em; text-align: center; }
+
+/* ---- clocks: 38 pixels of type, whose figures stand 27 pixels high ---- */
+.mf-time { display: inline-flex; align-items: center; gap: 8px; font-size: 38px; line-height: 1; }
+.mf-time .sol { margin-right: 6px; }
+.mf-time .unit { font-size: .66em; align-self: flex-end; line-height: 1.25; }
+.mf svg.sand { width: .56em; height: .8em; flex: none; } .mf svg.warn { width: .72em; height: .68em; flex: none; }
+.mf:not(.on-paper):not(.on-dark) svg { filter: drop-shadow(0 1.5px 0 rgba(20,28,48,.85)) drop-shadow(0 0 1px rgba(20,28,48,.9)); }
+.mf svg.warn { display: none; } .mf.danger svg.warn { display: block; }
+.mf.danger .fig, .mf.danger .unit { color: var(--mf-danger); }
+
+/* ---- gauges ---- */
+.mf-gauge { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+.mf-gauge .shape { flex: none; display: block; } .mf-gauge .shape svg { display: block; width: 100%; height: 100%; }
+.mf-gauge .glass { flex: 1 1 0; min-height: 0; display: block; position: relative; }
+.mf-gauge .glass svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mf-gauge .glass .liq { transition: y .55s ease-in-out, height .55s ease-in-out; }
+.mf-gauge .num { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 32px; line-height: .8; padding-bottom: 2px; }
+.mf-gauge .num .unit { font-size: .72em; }
+.mf-gauge .name { flex: none; font: 700 16px/1.15 'Inter', system-ui, sans-serif; }
+.mf-gauge .line-shape { position: absolute; left: calc(100% + 7px); width: 20px; height: 20px; translate: 0 -50%; } .mf-gauge .line-shape svg { width: 100%; height: 100%; }
+
+/* ---- a machine's confidence: a small round glass with the machine's name beside it ---- */
+.mf-sure { display: inline-flex; align-items: center; gap: 9px; }
+.mf-sure .lens { flex: none; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 0 8%, #e2f0f3 30%, #b9d3da 100%); box-shadow: inset 0 0 0 3px #7f97a3, inset 0 0 0 5px rgba(255,255,255,.7); color: var(--mf-ink); text-shadow: none; font-size: 27px; line-height: 1; }
+.mf-sure .lens .d { width: .56em; } .mf-sure .lens small { font-size: .7em; font-weight: 800; }
+.mf-sure .who { font-size: 22px; line-height: 1.1; }
+
+/* ---- the mark of a failed try: dark ink on paper, and one whole sentence ---- */
+.mf-lost { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; color: #1f2a44; font: 600 19px/1.35 'Inter', system-ui, sans-serif; }
+.mf-lost svg { width: 34px; height: 34px; display: block; } .mf-lost p { margin: 4px 0 0; }
+.mf-lost.on-picture { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.8); }
+
+/* ---- "Pause": a small still yellow button, and the dimmed picture ---- */
+.btn.mf-pause, .btn.ms-small { background: var(--ui-sun, #ffd257); min-height: 46px; padding: 6px 16px; font: 800 18px/1.1 var(--ui-display, 'Bricolage', system-ui, sans-serif); box-shadow: 0 4px 0 var(--ui-ink, #1f2a44); cursor: pointer; }
+.btn.mf-pause::before, .btn.mf-pause::after, .btn.ms-small::before, .btn.ms-small::after { content: none; }
+.btn.mf-pause:hover, .btn.ms-small:hover:not(:disabled) { translate: 0 -2px; scale: 1; transform: none; box-shadow: 0 6px 0 var(--ui-ink, #1f2a44); background: #ffdc78; }
+.btn.mf-pause:active, .btn.ms-small:active:not(:disabled) { translate: 0 3px; box-shadow: 0 1px 0 var(--ui-ink, #1f2a44); }
+.btn.mf-pause { order: -1; margin-right: auto; display: inline-flex; align-items: center; gap: 9px; } .btn.mf-pause svg { width: 16px; height: 16px; }
+.mf-dim { position: absolute; inset: 0; z-index: 60; background: rgba(20, 26, 44, .58); cursor: default; }
+body[data-mars-paused] #tray > :not(.mf-pause) { visibility: hidden; }      /* while everything is stopped, no other button in the band can be pressed, so none is shown */
