@@ -24,15 +24,17 @@ export const same = (p, a, b) => (p[0] === a && p[1] === b) || (p[0] === b && p[
 // eye: above the plain at y 0. fov is the upright angle for a picture of 1280 by 530. horizon: the y of the horizon in that picture; the camera is then level with its picture moved up or down, so that upright things stay upright
 // The table's Rover Garage stands 4 pixels right of and 7 above the brief's place, because the brief's own two places for it and the Signal House are 76 pixels apart and it asks for 84.
 export const VIEWS = {
-  table: { look: 'afternoon', eye: [0, 1.75, 2.95], look3: [0, 0.86, 0], fov: 38,
+  table: { look: 'afternoon', eye: [0, 2.1, 0], top: 0.9, fov: 38, horizon: 40,
     at: { green: [373, 270], north: [501, 307], well: [543, 197], far: [714, 197], field: [842, 160], cliff: [970, 233], canyon: [885, 307], crater: [714, 380], garage: [633, 410], base: [799, 453], house: [586, 480] } },
   relay: { look: 'sunset', eye: [0, 13, 0], fov: 36, horizon: 92,
     at: { green: [215, 315], north: [400, 300], well: [470, 200], far: [760, 190], field: [960, 175], cliff: [1200, 215], canyon: [1090, 270], crater: [860, 340], garage: [700, 410], base: [930, 440], house: [640, 490] } },
-  night: { look: 'night', eye: [0, 15, 0], fov: 36, horizon: 168, sills: [250, 440, 630, 820, 1010], notches: [368, 432, 496],
-    at: { green: [150, 268], well: [330, 205], north: [420, 250], garage: [610, 292], far: [560, 200], crater: [760, 268], base: [930, 300], canyon: [860, 212], field: [1080, 205], cliff: [1240, 215] } },
+  night: { look: 'night', eye: [0, 8, 0], fov: 36, horizon: 150, columns: [250, 440, 630, 820, 1010], notches: [368, 432, 496],
+    at: { green: [150, 268], well: [330, 205], north: [420, 250], garage: [610, 292], far: [560, 200], crater: [760, 268], base: [905, 300], canyon: [830, 208], field: [985, 200] } },
   orders: { look: 'evening', eye: [0, 15, 0], fov: 40, horizon: 150, at: {} },
   rover: { look: 'low', eye: [0, 2.6, 0], fov: 40, horizon: 128, at: {} },
-  yard: { look: 'day', eye: [0, 1.75, 0], fov: 38, horizon: 200, at: {} },
-  dawn: { look: 'dawn', eye: [0, 1.7, 0], fov: 46, horizon: 330, rings: { line: [1010, 150], kite: [700, 130], earth: [380, 250], first: [520, 330], empty: [1150, 320] }, at: {} },
-  studio: { look: 'morning', eye: [0, 17, 0], fov: 38, horizon: 95, at: {} },
-  map: { look: 'day', fov: 30, at: {} } };
+  yard: { look: 'day', eye: [0, 1.5, 0], fov: 38, horizon: 230, at: {} },
+  dawn: { look: 'dawn', eye: [0, 1.15, 0], fov: 46, horizon: 365, rings: { line: [1010, 150], kite: [700, 130], earth: [380, 250], first: [520, 330], empty: [1150, 320] }, at: {} },
+  studio: { look: 'morning', eye: [0, 17, 0], fov: 38, horizon: 95,
+    at: { green: [250, 290], well: [470, 205], base: [860, 330], field: [980, 185], cliff: [1130, 235], garage: [560, 360] } },
+  proof: { look: 'night', eye: [0, 2, 0], fov: 40, horizon: 380, at: {} },
+  map: { look: 'day', eye: [0, 0, 0], fov: 30, horizon: 100, at: {} } };

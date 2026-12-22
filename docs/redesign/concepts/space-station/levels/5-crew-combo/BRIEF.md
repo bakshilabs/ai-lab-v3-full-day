@@ -19,8 +19,8 @@ Part 2: "Coordinate astronaut, robot and Florence", "Systems combine strengths".
 
 **The planning view.**
 - The three people take the left from 10 to 280 across, and none of them is in the top left corner.
-- The planning sheet is from 290 to 930 across and 100 to 420 down. Each lane is 100 pixels high. At the left end of each lane is its head, a round picture 80 pixels across with a yellow ring: an astronaut's helmet, a claw, and Florence's mark. The rest of the lane, 540 pixels long, takes job cards.
-- The six job cards stand in a row under the sheet from 290 to 930 across and 432 to 512 down. Each is a yellow card 100 pixels wide and 80 high with a picture and its name.
+- The planning sheet is from 290 to 930 across and 96 to 396 down. Each lane is 92 pixels high (`../../station/ANSWERS.md`, fault 3). At the left end of each lane is its head, a round picture 76 pixels across with a yellow ring: an astronaut's helmet, a claw, and Florence's mark. The rest of the lane, 540 pixels long, takes job cards.
+- The six job cards stand in a row under the sheet from 290 to 930 across and 404 to 516 down. Each is a yellow card 100 pixels wide and 112 high, with a picture 40 pixels high above its name in dark words of 14 pixels in up to three lines. A card in the row always shows its name; a card laid in a lane shows its picture, and its name when the pointer is on it.
 - The evidence column on the right, from 950 across and 100 to 504 down, shows a column of the Crew Board when a lane's head is clicked, and the rehearsal strips after a run, one above the other, each 190 pixels high.
 - The tray in Florence's band holds [clear the plan], [run the rehearsal] and the story button at the right end.
 

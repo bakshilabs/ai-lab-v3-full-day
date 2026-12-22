@@ -90,6 +90,8 @@ Lantern is small enough to understand at a glance and it is built from drums. A 
 
 `station/station.js` draws the station whole from outside, and each room from inside with its near wall removed.
 
+The Garden's emblem stands above its middle window on the band of the child's colour, on both sides of the Garden (`station/ANSWERS.md`).
+
 ### Weightlessness
 
 Nothing on the station is up or down. People float at a slight tilt with one foot hooked under a rail, hair and sleeves drift, and small things hang in the air where they were let go and turn slowly. Noor likes to work the other way up from everybody else. The camera always keeps one way up within a level, so that the child is never confused. Things move slowly and keep moving until something stops them, which is what the first two mini-games are about.
@@ -171,7 +173,7 @@ The joined game's home is Lantern itself, seen whole from outside and a little a
 
 Each level has a round **hatch plate** at its own place on the station: the opening at the fore port, Cargo Catch at the cargo rack, Spacewalk Fix at radiator panel 4, Docking Duel at the aft port, Mystery Sample at the Lab's window, Crew Combo at the Hub, Station Expansion Day at the striped cover of the Bunkhouse port, Station Studio at the Garden once it is fitted, and the closing at the Dome.
 
-- A plate that can be played is a yellow, raised disc at least 72 pixels across with a small picture of its level on it. Its name stands beside it as white words with a dark edge, always, and not only under the pointer, because blank boards without names were a fault of Rescue Crew's map.
+- A plate that can be played is a yellow, raised disc at least 72 pixels across with a small picture of its level on it. Its name stands beside it as white words of 18 pixels with a dark edge that holds on white (`-webkit-text-stroke: 5px #141c30; paint-order: stroke fill`; `station/ANSWERS.md`, fault 1), and a click on the name does the same as a click on the plate. The name is there always, and not only under the pointer, because blank boards without names were a fault of Rescue Crew's map.
 - Only one plate has the turning outline: the first open level that has not been played. A plate that is not open yet is a plain white disc, flat; when clicked it rocks as a toy does, and Florence says in a full sentence what has to be done first (W-M3 to W-M9).
 - **The order is a line.** Each level opens the next: the opening, Cargo Catch, Spacewalk Fix, Docking Duel, Mystery Sample, Crew Combo, Station Expansion Day, then Station Studio and the closing together. Part 2's hand-overs make it a line, because the sample arrives in the craft that was docked. Any level that has been played can be played again at any time.
 - **The closing never waits for the Studio.** When Station Expansion Day is done, both the Studio and the closing are open, and the turning outline is on the Studio. A child who leaves the Studio, or never opens it, can always go to the closing.
@@ -281,7 +283,7 @@ Every level uses the level kit in `docs/redesign/concepts/level-kit/` without ch
 
 ### The frame that every brief is designed in
 
-Florence's paper band lies under the picture. With the kit as it stands, the band is about 196 pixels high on both laptop sizes, so the picture above it is 1280 by 524 at 1280 by 720, and 1366 by 572 at 1366 by 768. Every position in the briefs is given for the picture of 1280 by 524, measured from its top left corner, and is scaled and checked at the larger size. The first builder measures the band on the built page and writes the true sizes in `station/README.md`; if they differ from these by more than 12 pixels, the builder says so before any level is built.
+Florence's paper band lies under the picture. With the kit as it stands, the band is about 196 pixels high on both laptop sizes, so the picture above it is 1280 by 524 at 1280 by 720, and 1366 by 572 at 1366 by 768. Every position in the briefs is given for the picture of 1280 by 524, measured from its top left corner, and is scaled and checked at the larger size. Measured on the built page, the empty band is 190 pixels, so the picture is 1280 by 530 and 1366 by 578, and `spot()` in `station/layout.js` shares the briefs' positions out over it. The first builder measures the band on the built page and writes the true sizes in `station/README.md`; if they differ from these by more than 12 pixels, the builder says so before any level is built.
 
 Four parts of the frame are kept for the same things in every level, so that nothing can cover anything:
 

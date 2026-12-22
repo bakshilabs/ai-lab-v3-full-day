@@ -6,7 +6,7 @@ export const ROOMS = {
   airlock: { x0: -10, x1: -5, y: LOW, h: MID - LOW, soft: '#8d97a8' }, water: { x0: -5, x1: 0, y: LOW, h: MID - LOW, soft: '#3a7fc0' }, air: { x0: 0, x1: 5, y: LOW, h: MID - LOW, soft: '#4c9b62' }, store: { x0: 5, x1: 10, y: LOW, h: MID - LOW, soft: '#b06b42' },
 };
 export const mid = (r) => (ROOMS[r].x0 + ROOMS[r].x1) / 2;
-export const ROVER_AT = [-24.2, -42, 1.35], PETREL_AT = [-108, -330], SENSOR_AT = [9.35, 4.4], MAST_AT = [12.6, 13.6, -10];
+export const ROVER_AT = [-29.6, -60, 1.35], PETREL_AT = [-108, -330], SENSOR_AT = [9.35, 4.4], MAST_AT = [12.6, 13.6, -10];
 export const SOLAR = [[6.3, [-7.2, -3.8, -0.4, 3.0, 6.4]], [9.2, [-7.6, -4.2, -0.8, 2.6, 6.0]], [12.2, [-7.2, -3.8, -0.4, 3.0, 6.4]]];
 // the plain in front of the base falls away a little to the south, so that the Crawl Space's strip is seen above the panels
 export const groundY = (x, z) => (z > 1.5 ? -Math.min(1.7, (z - 1.5) * 0.135) : 0) + (z < -30 ? Math.sin(x * 0.03) * 0.3 : 0);

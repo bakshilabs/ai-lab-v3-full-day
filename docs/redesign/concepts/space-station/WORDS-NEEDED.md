@@ -149,6 +149,7 @@ These are names, not sentences, and the direction uses them throughout. The writ
 - **W-K25.** The buttons [guide me], [take over], [fly it again] and [go on]. [guide me] must show whether it is on or off in words as well as by its look.
 - **W-K26.** The words for "metres" and "puffs" on the screen's frame.
 - **W-B5 and W-B6.** Two cards for the Crew Board, in the cases of the record: Florence's corrections, and the take-over.
+- **W-B6, three more cases (asked for by `station/ANSWERS.md`, decision 4).** For `station/board.js`, key `W-B6`, cases `zara-0`, `zara-1` and `zara-2`: one sentence each for the card under the astronaut when Zara, and not the child, flew Swift in after Autodock was stopped, before a bump, after one bump and after two bumps. Each must say that Zara took over from Autodock and that Swift docked, in the same form and about the same length as the three sentences already written for W-B6 (about 65 letters). Until they are written the card is not shown in that case.
 - **W-K27.** The words for the three measures and their units: accuracy in centimetres, time in seconds, and gas in puffs, with the word for the tank and for "not docked".
 - **W-K28.** Florence when the child's own flying of the real approach ends not docked, two cases: a third bump, and an empty tank. Each must state what happened and that Swift is backing out with a full tank to come in again.
 
