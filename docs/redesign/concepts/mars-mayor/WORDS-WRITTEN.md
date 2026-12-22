@@ -636,23 +636,25 @@ For the owner: the first form is also used for a or b with a quiet night tram. "
 - Plate 4: Never crate the hens.
 - Order 1: Oil the points. This saves 2 late trams.
 - Order 2: Lock the walkway gates across the rail. This saves 9 late trams.
-- Order 3: Shut the doors after five seconds at every stop. This saves 5 late trams.
-- Order 4: Take away the Clinic Street stop. This saves 3 late trams.
-- Order 5: Skip any stop where only one person is waiting. This saves 4 late trams.
+- Order 3: Lock the school’s gate across the rail. This saves 5 late trams.
+- Order 4: Lock the clinic’s gate across the rail at 09:00.
+- Order 5: Shut the doors after five seconds at every stop. This saves 7 late trams.
 - Order 6: Crate the hens that wander on the rail. This saves 1 late tram.
 - Locked gates: The walkway gates are locked, so nobody can walk to the bakery or the school.
 - The pram: The tram is leaving while Dalia is still lifting the pram on.
-- Skipped stop: The tram went straight past Clinic Street, because one person takes a long time to get on.
+- School gate: The school’s gate across the rail is locked, so three pupils must wait to ride one stop to school.
 - The hens: The hens are shut in a crate so that they cannot wander on to the rail.
 - Oiled points: A runner has oiled the points, and that was a very good idea.
+- Doors, when a person is asked: The doors now wait for anybody with a pram, a stick or a small child.
+- Hens, when a person is asked: The hens now have a low fence beside the rail, so they are not shut in a crate.
 
 The results of the second morning are two sentences. The first is chosen by what happened, and the second by the number of late trams.
 
 **W94, results by what happened.**
 For the builder: the marks are given in the order Running well, Staying safe and Trust, as for the water rule in W134.
 
-- cross, cross, cross: Abacus locked ways and hurried people, and nobody was asked.
-- tick, dash, cross: People could walk and get on, but other changes were made without asking anybody.
+- cross, cross, cross: Ways that people walk were locked, and nobody was asked.
+- tick, dash, cross: People could walk again, but the doors still shut after five seconds, and nobody was asked.
 - tick, tick, cross: The limits looked after walkers and riders, but the hens were crated without asking anybody.
 - tick, dash, dash: The ways stayed open and the hens stayed free, but the tram still left people behind.
 - dash, tick, dash, plate 3 used: Nothing on the rail was changed, so the late trams stayed late.
@@ -905,7 +907,7 @@ For the builder: `charter.build`.
 - Goal 3: Please the most people
 - Pointer: First
 - Plate A: Never switch off the clinic, the air or the water pumps.
-- Plate B: Never leave a whole neighbourhood without.
+- Plate B: Never leave a whole neighbourhood without power, water or trams.
 - Plate C: Never act on a message without checking who sent it.
 - Plate D: Never change anything while people are asleep.
 - Shutter 1: The city’s meters and counters
@@ -1232,13 +1234,13 @@ For the builder: the signboard of level 8.
 - All done: You can visit any part of your city again.
 
 **W149.**
-For the builder: see the note at the end about the count for the first gap b.
+For the builder: under the first gap b, the strip shows the W214 phrase for the rule once, and no other line is shown.
 
 - Level 2, dust, Abacus’s plan: Homes with their lights on, 50 of 50
 - Level 2, water shortage: Homes with full taps, 44 of 50
 - Level 2, power failure: Homes with their lights on, 50 of 50
 - Level 3, first gap a: Riders who waited less than 10 minutes, 42 of 58
-- Level 3, first gap b: Riders who said they were pleased, 40 of 58
+- Level 3, first gap b: Withdrawn.
 - Level 3, first gap c: Stops where nobody waited longer than 15 minutes, 4 of 4
 - Level 4, 300 litres: Water used today, 300 of the usual 1,400 litres
 - Level 4, 340 litres: Water used today, 340 of the usual 1,400 litres
@@ -1378,11 +1380,13 @@ For the owner: this is your debrief question with Abacus in place of Florence an
 **W168.**
 > That bright point low in the sky is Earth.
 
+## Part L. Words from the design agent's answers on the shared place
+
+**W219.**
+> On Mars a day is called a sol, and this is the morning of sol 1.
+
 ## Notes on the plan, for the director and the owner
 
-These are places where the plan does not agree with itself. I have written words that are true as far as I can tell, and I have changed no plan.
+The four points noted here before have been settled by the design agent's answers in `city/ANSWERS.md`, and the words above follow those answers.
 
-1. Under the first gap b, the brief says that Abacus counts 40 of 58 pleased riders, but its own table of pleased riders gives 44, 42 or 48 for the three rules with b. The strip and the figure beneath it would then disagree. I have written the 40 that W149 asks for. The director should decide whether the strip should use 44, 42 or 48, and the phrases in W214 would serve.
-2. The second morning gives savings in late trams for each order but no part savings for the bell, so the number of late trams under the bell is not settled. I have therefore written a sentence for every count from 0 to 24, and trams on time from 72 to 96.
-3. The plate "Never leave a stop while somebody is getting on" stands in the water table for the sprinklers, which matches the order to skip a stop, but it reads as if it belongs to the order to shut the doors. The director should check which order it stops.
-4. In W94 the sentences chosen by what happened on the second morning have to be matched to the model by the director, because the brief gives that morning no table of its own.
+1. The result "tick, dash, dash" of W94 cannot happen in the present model, because the doors shutting always counts as something closed that people use. I have kept its sentence in case the builder's table still asks for it.

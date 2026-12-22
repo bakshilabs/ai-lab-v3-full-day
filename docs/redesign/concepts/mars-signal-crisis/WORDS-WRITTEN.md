@@ -88,7 +88,7 @@ Two more senders appear on order cards: **Weather post** and **Mission Control**
 
 > Colony Blackout
 
-These five are the record’s names and do not change. The other two names are at W6.0 and W9.1.
+These five are the record’s names and do not change. The other names are at W6.0, W9.1, W9.18 and W9.19.
 
 ### N5. The words on every order card
 
@@ -687,7 +687,7 @@ Small signs on the desk: **Sent log**, **Not ours**, **No picture**, **Usual** (
 **W5.b5.**
 > If the shutters fail, dust covers the panels and there is less power.
 
-**W5.r.** Assumed: the rovers are never sent a real order, so they have no “failed” form.
+**W5.r.** Assumed: the rovers are never sent a real order, so they have no “failed” form. For the builder: if a false order to a service was carried out in the night, show its “false order” sentence; if not, and the service has failed, show its “failed” sentence; and otherwise show its “running” sentence.
 - Lamps, running: The greenhouse lamps stayed on as they should.
 - Lamps, failed: The lamp fault was not put right, so the greenhouse lamps failed.
 - Lamps, false order: The greenhouse lamps did what a false order told them, and the Greenhouse went dark.
@@ -921,7 +921,7 @@ The buttons that keep earlier nights are labelled **First night**, **Second try*
 **W8.9h.** Hint.
 > Resilience means that a network keeps working when one part of it fails. Look at your extra beams.
 
-**W8.9f.** Florence says one beams sentence and then one services sentence. {beams} is a list such as “the Signal House to Crater Mast and from Far Mast to the Cliff Station”. The services are written as “the water”, “the heating”, “the rovers”, “the greenhouse lamps” and “the shutters”, with a capital only where the grammar needs it.
+**W8.9f.** Florence says one beams sentence and then one services sentence. {beams} is a list such as “the Signal House to Crater Mast and from Far Mast to the Cliff Station”. The services are written as “the water”, “the heating”, “the rovers”, “the greenhouse lamps” and “the shutters”, with a capital only where the grammar needs it. For the builder: a service that carried out a false order during the night is left out of the services sentence, even if it is running at dawn.
 - With field dishes: Yes. Your field dishes made new beams from {beams}, so messages had another way to travel.
 - With no field dishes: Yes. Another way for messages to travel keeps a network working when one part of it fails.
 - Then, one service running: On your last night, {service} kept working.
@@ -965,6 +965,12 @@ The buttons that keep earlier nights are labelled **First night**, **Second try*
 
 **W9.8.** Network Builder and the closing.
 > Finish The Rule at Dawn first, and then this will open.
+
+**W9.18.** The opening’s name on its signboard. For the owner: the alternative is “Make Your Signal”.
+> Your Own Signal
+
+**W9.19.** The closing’s name on its signboard. For the owner: the alternative is “Looking Back”.
+> Morning in the Yard
 
 **W9.9.** Before anything is played.
 > Start in the yard, where you can make your own signal.

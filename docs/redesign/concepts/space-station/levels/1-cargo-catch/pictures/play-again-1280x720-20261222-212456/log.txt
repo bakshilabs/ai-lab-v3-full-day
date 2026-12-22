@@ -20,3 +20,10 @@ picture 16-missed-looked.jpg step missed
 picture 17-strap-by-hand.jpg step strap
 strap crate by hand, tries: 1
 picture 18-rest.jpg step rest
+picture 19-slip-choose.jpg step rack
+picture 20-rack.jpg step rack
+picture 21-again.jpg step again
+harder, by hand, tries: 1
+picture 22-harder.jpg step hand
+harder, by hand, tries: 1
+picture 23-harder-repeat.jpg step nine

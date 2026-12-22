@@ -14,3 +14,10 @@ picture 11-result.jpg, step result
 passes: both cards carry Yusuf's numbers
 picture 12-end.jpg, step end
 picture 13-tune-again.jpg, step set
+picture 14-tune-again-healthy.jpg, step read
+passes: the first result is still 0 and the last is 8
+counts {"moveOn":2,"decisions":4,"nexts":3,"longestWait":22.8,"firstAction":52.6}
+record {"tomato":{"tests":[{"W":2,"L":3,"H":3,"F":2,"health":8,"kg":12}],"kept":{"W":2,"L":3,"H":3,"F":2},"byKofi":false},"lettuce":{"tests":[],"kept":{"W":3,"L":2,"H":1,"F":1},"byKofi":false},"first":{"health":0},"last":{"health":8},"tries":2}
+discoveries {"v":1,"got":{"tuner.balance":1},"card":0,"told":0}
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/1-greenhouse-tuner/pictures/play-again-1280x720-20261222-212240/sheet.jpg
