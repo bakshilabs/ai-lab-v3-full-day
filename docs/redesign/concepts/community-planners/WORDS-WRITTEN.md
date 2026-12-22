@@ -156,6 +156,8 @@ The game is built with Part 2’s names (item A6). These shorter names are offer
 - Florence’s plan: Florence’s plan
 - The goal slip: Florence’s goal
 - The forecast sheet: Florence’s forecast
+- The second box on the forecast sheet: After that
+- Under the split box, on the bike shelter’s sheet: when Willowbank makes its own power
 - The second line of the sheet: What happened
 - The neighbour row on the sheet: Also
 - The faces row on a level 4 card (in place of “Touches”): Also changes things for
@@ -504,21 +506,24 @@ The game is built with Part 2’s names (item A6). These shorter names are offer
 **W84.** Recycling shed.
 > The recycling shed takes three coins and will sort out the bins this season, but its lorry will rattle Wilf’s window every week.
 
-**W85.** Compost corner.
-> The compost corner takes one coin, makes the bins better this season and has them tidy from next season, and it bothers no neighbour.
+**W85.** Compost corner. Assumed: the second form is used when the recycling shed is already built, so both boxes show the bins as tidy.
+- The bins are not yet tidy: The compost corner takes one coin, makes the bins better this season and has them tidy after that, and it bothers no neighbour.
+- The bins are tidy already: The compost corner takes one coin and bothers no neighbour, and the bins, which are tidy already, will stay tidy this season and after that.
 
 **W86.** Bus stop.
 > The bus stop takes three coins and will clear the cars this season, but the bus will pass Halima’s window in the daytime.
 
-**W87.** Bike shelter.
-- The neighbourhood makes some of its own power: The bike shelter takes two coins, means fewer cars this season and a clear pavement from next season, and it bothers no neighbour.
-- It makes none yet: The bike shelter takes two coins and means fewer cars, but the pavement will only clear further once the neighbourhood makes some of its own power.
+**W87.** Bike shelter. Assumed: the third form is used when the bus stop is already built. Otherwise the form depends on whether the wind turbine or the solar panels are already built.
+- The neighbourhood makes some of its own power: The bike shelter takes two coins, means fewer cars this season and a clear pavement after that, and it bothers no neighbour.
+- It makes none yet: The bike shelter takes two coins and means fewer cars this season, and after that the pavement will be clear when Willowbank makes its own power.
+- The pavement is clear already: The bike shelter takes two coins and bothers no neighbour, and the pavement, which is clear already, will stay clear this season and after that.
 
 **W88.** Wind turbine.
 > The wind turbine takes three coins and will quieten the town’s power line this season, but Marta will hear it humming at night.
 
-**W89.** Solar panels.
-> The solar panels take two coins, mean less power from the town this season and leave the town’s line quiet from next season, and they bother no neighbour.
+**W89.** Solar panels. Assumed: the second form is used when the wind turbine is already built, so both boxes show the line as quiet.
+- The line is not yet quiet: The solar panels take two coins, mean less power from the town this season and leave the town’s line quiet after that, and they bother no neighbour.
+- The line is quiet already: The solar panels take two coins and bother no neighbour, and the town’s line, which is quiet already, will stay quiet this season and after that.
 
 **W90.** The need is put right now.
 - Bins: The bins are tidy now, just as the forecast showed.
