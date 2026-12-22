@@ -184,8 +184,8 @@ The record's changes to earlier items:
 - W61, the families' bubble in level 2, says that they need a home their purse can pay for.
 - W74, the gate's list, gains the price of one home.
 - W79, the first page of level 3, also says that the tin gets three coins, then two, then one.
-- W84 to W89, Florence reading each forecast sheet, each begin with how many coins the upgrade takes. Each speaks only of the season the upgrade is built in and of "after that", never of a named later season. The bike dock's second form says that the cars will be better at once, and fine when the neighbourhood makes its own power.
-- Two more headings on the forecast sheet need the writer's words: "After that", and "when Willowbank makes its own power". "Spare coins for walls", on the tin in level 1, is a third.
+- W84 to W89, Florence reading each forecast sheet, each begin with how many coins the upgrade takes. Each speaks only of the season the upgrade is built in and of "after that", never of a named later season. After the second round of answers on the shared place (`yard/ANSWERS.md`, point 12): W87, the bike shelter, has one plain form and a second form for when the wind turbine or the solar panels are already built, which adds that its lamps will light and bikes can charge there; its forms "it makes none yet" and "the bus stop is already built" are withdrawn. W88 and W89 each gain a form for when the bike shelter is already built, which adds the same. The result sentence for the cars "with the bike shelter and no power of its own" is withdrawn.
+- One more heading on the forecast sheet needs the writer's words: "After that". The heading "when Willowbank makes its own power" is withdrawn. "Spare coins for walls", on the tin in level 1, also needs the writer's words.
 - W103 to W108, the upgrades' cards, need no words for the price: it is a tag of coins.
 - W116 now says only that the card is what the neighbour asked for and that the faces on it show whom it would touch.
 - W153, Florence after door 3, has a third form: the child asked Florence again at every door.

@@ -56,3 +56,35 @@ The eight samples are approved as the look of the game. The grey yard is plain a
 ## The order of the repairs
 
 Points 10 and 6, the frames and `doorTable()` come first, because the builders of levels 2, 3 and 4 need them. The cars, Tovi, the signs on posts, the photograph's crowd, Greta's hands and the paper look follow. After each repair take the sample again at both sizes and make the two contact sheets again.
+
+# Second round: points 12 to 17 and the builder's second report
+
+Written on 22 December 2026 by the director, after looking at the second contact sheet at 1280 by 720, the autumn street at full size in two states of the cars, and the check of the six signs. The repairs of the first round are accepted: the frames now read as poles and cloth, one card stands at Halima's door, the slips are paper, Greta's hands rest on the rail and the photograph shows First Street above the heads.
+
+12. **The bike shelter's forecast. Repair, by changing the model.** A forecast about the state of a need can always be overtaken by a later upgrade for the same need, so the rule that made one upgrade's working depend on another is taken out of the states altogether.
+    - **The bike shelter no longer depends on power.** In `year-model.js` it works like the compost corner and the solar panels: "better" in the season it is built and "fine" from the next season, whatever else is built. Remove `power: true` from it, the `ownPower` argument, `split()`, `unless` and `half`.
+    - **Every sheet has one row of two whole boxes.** There is no split box anywhere, and the words "when Willowbank makes its own power" are no longer shown.
+    - **Upgrades still reinforce each other, in the "Also" row and in the street, never in a need's state.** When the bike shelter and either the wind turbine or the solar panels are both built, the shelter's lamps light and two bikes stand charging at it, with a small plug sign. It is shown in the "Also" row of whichever of the two cards is chosen second, because Florence's sheet is always made from what is built at that moment, and it is seen in the street from the day the second one is built. It changes no need and no neighbour's mood. The compost corner's flower beds stay as they are.
+    - **The second "cars" row** that the model added to the wind turbine's and the solar panels' sheets is removed with this. Those sheets have their one row for power, and the "Also" row as above.
+    - **The model check must now pass in full:** for every order the tin can pay for and every upgrade in it, both boxes agree with what happened in the two seasons they speak of. The counts of the level 3 brief do not change: 42 orders can be paid for, 18 end with all three needs fine, and 6 of those touch nobody (I ran the director's own model with this change and those counts stayed the same). If any figure differs, stop and report it.
+    - **For the writer:** W87, the bike shelter, loses its form "it makes none yet" and its form for the bus stop already built; it keeps one plain form (two coins, fewer cars this season, a clear pavement after that, and it bothers no neighbour) and gains a second form for when the wind turbine or the solar panels are already built, which adds that the shelter's lamps will light and bikes can charge there. W88 and W89 each gain a form for when the bike shelter is already built, which adds the same thing. The heading "when Willowbank makes its own power" is withdrawn. The result sentence "Cars, with the bike shelter and no power of its own" (in the writer's file under the sentences after a season) is withdrawn. The level 3 brief and `WORDS-NEEDED.md` are changed to match.
+
+13. **Where the one waste point stands. Confirm the pavement in front of plots A4 and B4, with one change.** Move `WASTE` along the pavement away from the street camera until the feet of the bins are at 470 down or higher at 1280 by 720, so that they stand clear above the rack of cards, whose top is at 480. Expect them between 640 and 720 across. The level 3 brief now says "about 670 across".
+
+14. **The compost corner and the recycling shed in the street. Repair.** Neither ever stands inside a plot. Both stand on the verge at the waste point: the compost corner is three open wooden bays on the grass on the camera's side of the bins, and the recycling shed is a small shed 2 units wide and 2.2 units tall, with orange doors, on the far side of the bins. Each is at least 90 pixels across in the street picture and neither covers the bins or stands behind a card. The same two things stand in the same places on the site and at the gate of level 4's third door.
+
+15. **The parked cars. The `street` camera at eye height 2.4 is accepted; two changes.**
+    - The row of cars begins further from the camera, so that the nearest car is no wider than 260 pixels at 1280 by 720. In both states I looked at, the nearest car fills a third of the picture and is the most striking thing in it, which a harmful thing must not be.
+    - Six cars need not be counted in a box of 44 pixels. The small picture of each state is drawn for the box and not shrunk from the street: as found is three cars nose to tail with one of them up on the pavement; better is two cars at the kerb; fine is one car and a clear pavement. The three must differ at a glance with the colours taken away. The level 3 brief now asks for counting in the street only.
+
+16. **Tovi in the Square. Leave him where he stands,** level with the front kerb of place 4 at 1190 across. The result list moves instead: it is pinned from 960 to 1265 across and from 95 to 285 down, so that it ends above his cap. The level 5 brief is changed to match.
+
+17. **The Top Yard's sign at 700 across. Leave it.** One change to all six signs: in the check picture they are far too large and cover the buildings. A sign is 56 pixels across on the screen at 1280 by 720 and never more than 64, whatever its distance, and its post is thin. A sign that is not open is not drawn, so a child sees one or two at a time and never six.
+
+## The builder's second report, where it is not answered above
+
+- **Most of the families in the photograph are hidden behind the neighbours. Repair.** Nobody stands behind the five neighbours. Six families stand in two groups of three beside them, from 250 to 400 across and from 880 to 1030 across, each person about 120 pixels tall with feet at 562 down. The other six families wave from the doors and windows of their own homes in the Top Yard and First Street. The closing brief is changed to match.
+
+## What may now start
+
+Levels 2, 4, 5 and 6 and the opening with the closing do not wait for anything above. Level 3 waits for point 12 and for the model check to pass in full, and should have points 13 to 15 before its first pictures.
