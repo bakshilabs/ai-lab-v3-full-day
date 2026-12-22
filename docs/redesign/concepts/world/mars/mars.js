@@ -51,6 +51,8 @@ function land(g) { const L = [], put = (x, z, w, d, y, h, c, dl) => L.push([x, z
 function riser(g) { g.updateWorldMatrix(true, true); const list = [], v = new THREE.Vector3(); let hi = 1; g.traverse((m) => { if (m.isMesh && m.material.visible !== false) { m.getWorldPosition(v); const y = v.y - (m.scale.y * 0.5 || 0) * 0.5; list.push({ m, y, p: m.position.y }); hi = Math.max(hi, y); } });
   const lo = Math.min(...list.map((e) => e.y)), span = Math.max(1, hi - lo); let last = -1;
   return (k) => { if (k === last) return; last = k; g.visible = k > 0; for (const e of list) { const at = ((e.y - lo) / span) * 0.78, u = Math.max(0, Math.min(1, (k - at) / 0.22)); e.m.visible = u > 0; e.m.position.y = e.p - (1 - u) * (1 - u) * 2.2; } }; }
+// the city rises part by part, in the order its parts were built below: the two domes of Dome Gardens, Greenhouse Row, Night Works, Far Ridge, the solar field and the rail. The Great Dome is last
+function city(g) { const [dome, ...rest] = g.children, up = rest.map(riser), last = riser(dome), n = rest.length; return (k) => { g.visible = k > 0; up.forEach((r, i) => r(Math.max(0, Math.min(1, (k - (i / n) * 0.5) / 0.14)))); last(Math.max(0, Math.min(1, (k - 0.56) / 0.44))); }; }
 const bar = (g, a, b, w, h, c, o) => { const d = new THREE.Vector3().subVectors(b, a), p = group(g, a.x, a.y, a.z); p.rotation.order = 'YZX'; p.rotation.y = Math.atan2(-d.z, d.x); p.rotation.z = Math.atan2(d.y, Math.hypot(d.x, d.z)); return B(p, d.length() / 2, 0, d.length(), w, -h / 2, h, c, o); };
 const V3 = (c, r, y) => new THREE.Vector3(X(c), y, Zz(r));
 
@@ -67,7 +69,7 @@ export function buildMars(s, { stands = [], marks = {}, albatross = false } = {}
   movers.push((t, dt, over) => { devil.position.set(wx(6.4 + Math.sin(t * 0.13) * 3.2), 0, wz(12.6 + Math.sin(t * 0.21 + 1) * 2.2)); if (over === box && tip <= 0) tip = 1; tip = Math.max(0, tip - dt / 1.8); devil.rotation.z = Math.sin(Math.min(1, tip) * Math.PI) * 1.25; devil.children.forEach((m, i) => { if (m.isMesh && m !== box.mesh) { m.rotation.y = t * (3 - i * 0.3) + i; m.position.x = Math.sin(t * 2.2 + i * 0.8) * 0.12 * i; } }); });
 
   // ---- the places ----
-  const place = (id, build, tall) => { const g = tag(group(root), 'structure'); build(g); const [c, r] = PLACES[id].at, y = top(c, r), rise = riser(g); places[id] = { g, rise, top: new THREE.Vector3(wx(c), y + tall, wz(r)), foot: new THREE.Vector3(wx(c), y + 1, wz(r) + 14) }; };   // foot: where the small round tick hangs, so that its mark lies at the place's near edge
+  const place = (id, build, tall) => { const g = tag(group(root), 'structure'); build(g); const [c, r] = PLACES[id].at, y = top(c, r), rise = id === 'mayor' ? city(g) : riser(g); places[id] = { g, rise, top: new THREE.Vector3(wx(c), y + tall, wz(r)), foot: new THREE.Vector3(wx(c), y + 1, wz(r) + 14) }; };   // foot: where the small round tick hangs, so that its mark lies at the place's near edge
   let padPetrel; const flagAt = marks.mland && marks.mland.place === 'pan' ? PANFLAG : [15.15, 14.3];
   place('mland', (g) => { const [x, z] = [wx(14), wz(15)]; for (const [w, d] of [[14, 8], [8, 14], [12, 12]]) B(g, x, z, w, d, 0, 0.5, '#d9cabb'); B(g, x, z, 9, 9, 0.5, 0.12, '#efe6da', { shadow: false }); padPetrel = group(g); add(padPetrel, F.petrel({ colour: col('mland'), k: 0.95 }), 14, 15, 0.5);
     const f = group(g, wx(flagAt[0]), 0, wz(flagAt[1])); B(f, 0, 0, 0.4, 0.4, 0, 9, '#efe9e0'); B(f, 2.6, 0, 5, 0.35, 5.8, 3.1, col('mland'));

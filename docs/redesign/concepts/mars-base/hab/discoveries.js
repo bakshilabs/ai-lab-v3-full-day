@@ -1,0 +1,38 @@
+// Mars Base: the ledger of Florence's discovery glass (DIRECTION.md, section 9), for the shared module ../../discovery/, which is not changed here.
+// Fifteen events, three for each of the five mini-games, worth 5, 5 and 10. `for` says to a builder what earns it; `why` (the slip) and `clue` (the book) are copied
+// word for word from ../WORDS-WRITTEN.md. Ids are never renamed after release. The shell's reveal() shows the fact; factCard() is never called.
+//   import { found, glass } from '../../../discovery/discovery.js';  import { DISCOVERIES } from '../../hab/discoveries.js';  found(DISCOVERIES, 'sensor.compare', { at, slip: 'top' })
+export const DISCOVERIES = { game: 'mars-base', key: 'marsbase.discovery.v1', events: [
+  { id: 'sensor.measure', level: 1, points: 5, kind: 'notice', for: "the child has opened the card of two sensors of different systems",
+    why: "You looked at what two different kinds of sensor measure.", clue: "The sensors in different rooms each have a card you can open." },
+  { id: 'sensor.compare', level: 1, points: 5, kind: 'test', for: "the child first clips the hand tester beside a sensor, so that the two readings stand side by side",
+    why: "You put your tester beside a sensor and compared the two figures.", clue: "Your tester can be clipped close to a sensor." },
+  { id: 'sensor.source', level: 1, points: 10, kind: 'improve', for: "the child names the Bunk Room heat sensor, having first clipped the tester in that room or held the mug to that sensor",
+    why: "You tested before you chose, and you found the sensor that was misleading Keeper.", clue: "Try testing a sensor before you decide about it." },
+  { id: 'pipes.trace', level: 2, points: 5, kind: 'notice', for: "the child first presses 'Follow it' and the tracer has run to the end of that signal’s present path",
+    why: "You followed one signal all the way to the end of its path.", clue: "Under the floor, a signal can be followed from where it starts." },
+  { id: 'pipes.fail', level: 2, points: 5, kind: 'test', for: "the child first sends the data while a signal arrives at the wrong funnel or at none, and the porthole has shown what that did",
+    why: "You saw what happened upstairs when a signal did not reach its own funnel.", clue: "Watch the round window when you send the data." },
+  { id: 'pipes.verify', level: 2, points: 10, kind: 'improve', for: "after a send that went wrong, the child turns junctions, sends again, and every signal arrives at its own funnel and no other",
+    why: "You changed the junctions, sent the data again and checked that every signal reached its own funnel.", clue: "After a send, change the pipes and send again to check." },
+  { id: 'brain.assume', level: 3, points: 5, kind: 'notice', for: "the child first turns a brain card over and its rule has been shown",
+    why: "You lifted a card and read the rule on its back.", clue: "The back of a brain card is worth reading." },
+  { id: 'brain.real', level: 3, points: 5, kind: 'test', for: "in the power job, the child first runs 'Today' with a card already run on a sample day, so that the two strips stand together",
+    why: "You ran today with a card that you had already tried on an easier day.", clue: "Compare how a card does on an easy day and on today." },
+  { id: 'brain.revise', level: 3, points: 10, kind: 'improve', for: "after a run of a real day that ended with a cross, the child changes the card or drags the line, runs the same day again, and it ends with a tick",
+    why: "You changed a card or its line after a cross, and the same day then ended with a tick.", clue: "A day that ends with a cross can be run again with a change." },
+  { id: 'chase.symptoms', level: 4, points: 5, kind: 'notice', for: "the child has looked at both symptoms of the first case: the dark Common Room and the lit Storeroom",
+    why: "You looked at both of the rooms where something was wrong.", clue: "The window can show you more than one room." },
+  { id: 'chase.two', level: 4, points: 5, kind: 'test', for: "the child has opened the look inside two different stages of one case",
+    why: "You opened two different stages in one chase.", clue: "Open more than one stage of the chain." },
+  { id: 'chase.sequence', level: 4, points: 10, kind: 'improve', for: "the child stamps the faulty stage 'Fault here' after opening that stage and at least two others, and before changing any healthy part in that case",
+    why: "You checked at least three stages and marked the faulty one before you changed any healthy part.", clue: "Look at several stages before you change anything." },
+  { id: 'crisis.sources', level: 5, points: 5, kind: 'notice', for: "the child first clips the tester beside a sensor, or clicks a glass tube, in a room whose line has not yet had a repair sent to it",
+    why: "You checked a room for yourself before you sent a repair there.", clue: "A room in trouble can be checked with something other than its sensor." },
+  { id: 'crisis.responses', level: 5, points: 5, kind: 'test', for: "the child has tried two of the three emergency responses on the little base before choosing one",
+    why: "You tried two different ways of starting on the little base.", clue: "The little base lets you try more than one way of starting." },
+  { id: 'crisis.evidence', level: 5, points: 10, kind: 'improve', for: "all three systems are back before any gauge reached 0, every repair in that storm went to a stage opened first, and no healthy part was changed in it",
+    why: "You opened each stage before you repaired it, changed no healthy part and got all three systems back in time.", clue: "In a storm, open a stage before you send a repair to it." },
+  ],
+  card: { title: 'A Home Inside a Cave', text: "Scientists are investigating whether future astronauts could use natural underground caves on Mars. The rock above them might provide protection from harmful radiation and harsh surface conditions, making caves an interesting possibility for future space habitats.",
+    pic: '<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><path fill="#d99a72" d="M0 0h400v300H0z"/><path fill="#8f452f" d="M0 60h60V30h260v40h80v230H0z"/><path fill="#a9563a" d="M0 110h400v26H0zM0 176h400v20H0z"/><path fill="#3a2430" d="M90 130h30v-24h160v24h30v130H90z"/><path fill="#ffdcb4" d="M120 160h160v100H120z"/><path fill="#f4f2ec" d="M112 150h176v14H112zM196 164h8v96h-8z"/><path fill="#1f9e98" d="M112 254h176v10H112z"/><path fill="#b5603e" d="M0 260h400v40H0z"/></svg>' } };

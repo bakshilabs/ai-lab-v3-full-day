@@ -14,10 +14,10 @@ The Square on an early summer Saturday at 10:00, with bunting on the Old Bus. Th
 
 - **The Old Bus** stands across the back of the picture, from 330 to 950 across and 130 to 300 down, clean now, with flower boxes.
 - **The four places** lie in a shallow arc in front of it, numbered 1 to 4 from west to east, centred at 250, 500, 750 and 1000 across and 400 down, each about 200 wide and 150 deep, drawn as pale paving with a low kerb. Places 1 and 4 are beside the paths where people pass.
-- **The neighbours** stand between the bus and the places, each about 200 pixels tall with a face about 55 pixels high: Wilf at 200 across, Marta with the twins at 420, Amir at 640, Halima at 860 and Tovi at 1080, their heads between 190 and 250 down. Each holds a wish card with a yellow tab.
+- **The neighbours** stand between the bus and the places, each about 200 pixels tall with a face about 55 pixels high: Wilf at 200 across, Marta with the twins at 420, Amir at 640, Halima at 860 and Tovi at 1190, their heads between 190 and 250 down. Tovi alone stands level with the front kerb of place 4, a little nearer the camera, so that no piece in place 4 can cover him. Each holds a wish card with a yellow tab.
 - **Florence's goal slip** is at the top, from 420 to 960 across and 20 to 110 down, where it was in level 2.
 - **The cart of pieces** stands at the bottom, from 300 to 980 across and 505 to 565 down, with five small models on yellow base plates.
-- **The result list** is pinned to a post at the right, from 1010 to 1265 across and 95 to 330 down; while it is open, Tovi steps left to 960.
+- **The result list** is pinned to a post at the right, from 1010 to 1265 across and 95 to 330 down; Tovi stands below it and does not move.
 - The story button is "Let Saturday happen". "Ask Florence" stands to its left whenever the slip has changed.
 
 ## The wishes and the rules: `yard/square-model.js`
