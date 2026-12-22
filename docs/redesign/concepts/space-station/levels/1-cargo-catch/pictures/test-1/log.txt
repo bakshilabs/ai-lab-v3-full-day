@@ -1,0 +1,3 @@
+picture 01-hand.jpg step hand
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/1-cargo-catch/pictures/test-1/sheet.jpg
+no page errors

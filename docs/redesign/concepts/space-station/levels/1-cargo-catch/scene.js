@@ -16,7 +16,7 @@ setPlace({ number: 13, town: 'Space Station', level: 'Cargo Catch', label: '' })
 const s = newScene(9, { haze: 0, sun: [3, 5, 4] }); s.eye = C.eye; s.at = C.at; s.fov = C.fov; s.still = true; s.minAspect = 1; s.bloom = 0.42; s.ao = 0.6;
 const ticks = [], use = (t) => { ticks.push(t); return t; };
 const E = use(earth(s, {})); E.under(C, 0.42, 0.88).turn(0.6); E.sun([-0.35, 0.75, 0.6]).showSun(0);
-S.indoor(s, { sun: [-4, 7, 9], power: 3.0, sky: '#b8cdf4', ground: '#5c9be8', fill: 1.0, half: 9 }); S.dome(s, { z: -1.6 });
+S.indoor(s, { sun: [-4, 7, 9], power: 3.0, sky: '#b8cdf4', ground: '#5c9be8', fill: 1.0, half: 9 }); S.dome(s, { z: -1.6, cx: 0.5 });   // half a unit to the right, so that no strut crosses the rack's twelve places
 { const f = new THREE.DirectionalLight('#dfe8ff', 1.1); f.position.set(1, 0.6, -2.2); s.scene.add(f); }
 
 // ---- Tomas at the arm desk ----
@@ -41,7 +41,7 @@ export const crateSize = (c) => SIZES[c.size] * W1;
 export function makeCrate(c, i = 0) { const g = new THREE.Group(), size = crateSize(c), A = crate(g, size, { colour: COLOURS[i % 4], band: BANDS[i % 3], strap: c.strap }); A.root.position.z = -(0.43 + 0.16) * size; A.handle.scale.x = W1 * 0.98 / (size * 0.66); s.scene.add(g); let dead = false;
   return { root: g, size, crate: A, gone: () => dead, pose(p, deg, scale = 1, tilt = 0) { g.position.set(...p); g.rotation.set(tilt, 0, (deg + 90) * Math.PI / 180); g.scale.setScalar(scale); }, show(on) { g.visible = on; }, flap: (t) => A.flap && A.flap(t), remove() { dead = true; s.scene.remove(g); } }; }
 // two or three crates still far off, so that the week's cargo is a row and not one box
-const farOff = [[842, 118, 34, 0], [905, 74, 40, 1], [776, 70, 46, 2]].map(([x, y, d, i]) => { const A = crate(s.scene, 1.9, { colour: COLOURS[i], band: BANDS[i] }); A.root.position.set(...spot(C, x, y, d)); return { A, i, x, y, d }; });
+const farOff = [[704, 104, 34, 0], [762, 60, 40, 1], [642, 52, 46, 2]].map(([x, y, d, i]) => { const A = crate(s.scene, 1.9, { colour: COLOURS[i], band: BANDS[i] }); A.root.position.set(...spot(C, x, y, d)); return { A, i, x, y, d }; });
 export const farCrates = (n) => farOff.forEach((f, i) => { f.A.root.visible = i < n; });
 
 // ---- the rack: twelve places at the lower right, each crate with a small tag that shows a hand or a claw ----
@@ -50,10 +50,10 @@ export function pic(x, kind, cx, cy, r, ink = '#1f2a44') { x.save(); x.translate
   else { x.lineWidth = 12; x.beginPath(); x.moveTo(0, -42); x.lineTo(0, -20); x.stroke(); x.beginPath(); x.roundRect(-25, -26, 50, 18, 6); x.fill(); for (const q of [-1, 1]) { x.beginPath(); x.moveTo(q * 19, -12); x.lineTo(q * 34, 10); x.lineTo(q * 13, 36); x.stroke(); } }
   x.restore(); }
 const TAGS = {}, tag = (by) => (TAGS[by] = TAGS[by] || canvasTex(128, 128, (x) => { x.fillStyle = '#fffaf0'; x.beginPath(); x.roundRect(4, 4, 120, 120, 18); x.fill(); x.strokeStyle = '#1f2a44'; x.lineWidth = 7; x.stroke(); pic(x, by === 'hand' ? 'hand' : 'claw', 64, 66, 46, by === 'hand' ? '#a4511f' : '#0c6f6b'); }));
-const rackG = new THREE.Group(); s.scene.add(rackG); rackG.position.set(...spot(C, 1100, 432, 13)); rackG.rotation.set(0.1, -0.3, 0); const RS = sizeAt(C, 318, 13) / 5.5; rackG.scale.setScalar(RS); const rackR = S.rack(rackG, { crates: 0 }), on = [];
+const rackG = new THREE.Group(); s.scene.add(rackG); rackG.position.set(...spot(C, 1078, 402, 13)); rackG.rotation.set(0.05, -0.1, 0); const RS = sizeAt(C, 256, 13) / 5.5; rackG.scale.setScalar(RS); const rackR = S.rack(rackG, { crates: 0 }), on = [];
 export const rackPlace = (i) => { rackG.updateMatrixWorld(true); return new THREE.Vector3(...rackR.place(i)).applyMatrix4(rackG.matrixWorld).toArray(); };
 export const RACK_SIZE = 1.08 * RS;
-export function putOnRack(i, by, strap = false, knot = false) { const A = crate(rackG, 1.08, { colour: COLOURS[i % 4], band: BANDS[i % 3], strap: strap && !knot }); A.root.position.set(...rackR.place(i)); A.handle.visible = false; plane(A.root, 0, -0.04, 0.5, 0.76, 0.76, picMat(tag(by), true)); on[i] = { A, by, strap, pop: 1 }; if (knot) knotOn(i); }
+export function putOnRack(i, by, strap = false, knot = false) { const A = crate(rackG, 1.08, { colour: COLOURS[i % 4], band: BANDS[i % 3], strap: strap && !knot }); A.root.position.set(...rackR.place(i)); A.handle.visible = false; plane(A.root, 0, -0.02, 0.5, 0.84, 0.84, picMat(tag(by), true)); on[i] = { A, by, strap, pop: 1 }; if (knot) knotOn(i); }
 export function knotOn(i) { const o = on[i]; if (!o) return; if (o.A.strap) o.A.strap.visible = false; const m = mat('#2c4f9a'), g = new THREE.Group(); o.A.root.add(g); box(g, 0, 0.56, 0, 0.13, 0.04, 0.96, m); box(g, 0, 0.0, 0.47, 0.13, 1.1, 0.03, m).visible = false; ball(g, 0, 0.6, 0.42, 0.13, m); for (const q of [-1, 1]) { const b = box(g, q * 0.17, 0.62, 0.44, 0.24, 0.13, 0.05, m); b.rotation.z = q * 0.5; } o.pop = 1; }
 export function clearRack() { for (const o of on) if (o) rackG.remove(o.A.root); on.length = 0; }
 export const rackPoint = () => rackPlace(5);

@@ -65,6 +65,9 @@ function rings() { const on = choosing() && !G.sheet; X.rings(on); for (const n 
 let past = []; function drawPast() { past.forEach((e) => e.remove()); past = []; if (!G.free || !G.years.length) return; G.years.slice(-3).forEach((o, i) => { const e = el('button', '', `past hot${G.show && G.shown === i ? ' on' : ''}`); e.type = 'button'; e.style.left = `${1014 + i * 87}px`; e.dataset.id = `past-${i + 1}`; e.dataset.sound = 'own'; e.setAttribute('aria-label', o.map((id) => W.NAME[id]).join(', ')); e.append(little(o, year(o))); e.onclick = () => seeYear(i); past.push(e); lay.append(e); }); }
 function refresh() { calendar(); drawPapers(); drawCards(); rings(); folk(); drawPast(); tray(); }
 
+// the second half of a double click presses nothing: after the first half another button may stand in the same place
+addEventListener('click', (e) => { if (e.detail > 1 && e.target.closest?.('button')) { e.stopPropagation(); e.preventDefault(); } }, true);
+
 // ---- the tray --------------------------------------------------------------------------------------------------------------------------------------------------------------
 const still = (b) => { b.dataset.pressOwn = ''; b.dataset.press = 'quiet'; b.dataset.pressShine = 'no'; return b; }, button = (label, cls, id, fn) => { const b = btn(label, cls, () => { if (performance.now() < G.guard) return; G.guard = performance.now() + 450; fn(); }); b.type = 'button'; b.dataset.id = id; return b; };
 const goBack = () => still(button(W.B.goBack, 'small', 'go-back', back));

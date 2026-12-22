@@ -1,0 +1,35 @@
+/* Cargo Catch's own look, on top of the level kit, the pressable kit and the discovery glass. Yellow fill only on things that can be pressed; words that only tell
+   are white with a thin dark edge, or ink on a plain sheet of paper with no outline (docs/redesign/CLICKABLE-AND-CLUTTER.md). */
+#label, .top, .first, .fps { display: none !important; }
+.cc-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.cc-col { position: absolute; left: 74.4%; right: 14px; top: 0; bottom: 0; }
+.cc-meas { position: absolute; left: 0; right: 0; top: 11.6%; display: grid; grid-template-columns: 1.25fr 1.1fr .7fr; gap: 0 8px; color: #fff; pointer-events: auto;
+  text-shadow: 0 2px 0 rgba(20, 28, 48, .9), 0 0 3px rgba(20, 28, 48, .9), 0 0 1px #141c30, 0 0 6px rgba(20, 28, 48, .5); font: 700 15px/1.12 var(--ui-body); }
+.cc-meas p { grid-column: 1 / -1; display: flex; justify-content: space-between; margin: 0 0 3px; font: 800 18px/1.1 var(--ui-display); }
+.cc-watch { display: inline-flex; gap: 6px; align-items: center; } .cc-watch svg { filter: drop-shadow(0 1px 1px #141c30) drop-shadow(0 0 1px #141c30); } .cc-watch b { min-width: 34px; text-align: left; font: 800 22px/1 var(--ui-display); font-variant-numeric: tabular-nums; }
+.cc-meas div { display: flex; flex-direction: column; } .cc-meas i { font-style: normal; min-height: 34px; display: flex; align-items: flex-end; } .cc-meas div > b { font: 800 27px/1.05 var(--ui-display); font-variant-numeric: tabular-nums; } .cc-meas u { text-decoration: none; }
+.cc-strip, .cc-card { position: absolute; left: 0; right: 0; top: 34.6%; height: 21.6%; min-height: 118px; background: #fffaf0; border-radius: 6px; box-shadow: 0 6px 16px rgba(10, 16, 30, .38); color: #1f2a44; padding: 8px 12px; }
+.cc-strip { pointer-events: auto; } .cc-strip p { margin: 0; font: 800 15px/18px var(--ui-body); }
+.cc-strip div { display: grid; grid-template-columns: repeat(12, 1fr); height: 34px; } .cc-slot { position: relative; display: flex; flex-direction: column; align-items: center; } .cc-slot > i { width: 8px; height: 8px; margin: 7px 0; border-radius: 50%; background: #d5cdbd; } .cc-slot.now > i { background: #1f2a44; }
+.cc-slot em { display: flex; gap: 1px; height: 7px; } .cc-slot em b { width: 6px; height: 6px; border-radius: 50%; background: #c2452a; } .cc-slot s { position: absolute; right: -2px; top: -4px; width: 9px; height: 9px; background: #0a8f87; transform: rotate(45deg); border: 1.5px solid #fffaf0; }
+.cc-card { z-index: 2; display: grid; align-content: space-around; } .cc-card[hidden] { display: none; } .cc-card div { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; font: 700 18px/1.1 var(--ui-body); } .cc-card b { font: 800 20px/1.1 var(--ui-display); }
+.cc-bubble { position: absolute; left: 20.6%; top: 25%; width: 300px; padding: 12px 17px 13px; background: #fff; border-radius: 18px; font: 700 19px/1.32 var(--ui-body); color: #1f2a44; box-shadow: 0 6px 16px rgba(10, 16, 30, .35); }
+.cc-bubble::after { content: ''; position: absolute; left: -11px; top: 46px; border: 9px solid transparent; border-right: 14px solid #fff; border-left: 0; }
+
+/* the band: the two ways of catching and the small still button keep their places, and the way in use looks pressed in and has a mark */
+.btn.cc-mode { background: var(--ui-sun, #ffd257); display: inline-flex; align-items: center; gap: 8px; min-height: 54px; padding: 6px 16px 6px 12px; font: 800 20px/1.1 var(--ui-display); }
+.btn.cc-mode i { display: none; width: 26px; height: 26px; border-radius: 50%; background: #1f2a44; color: #fff; font: 900 16px/26px var(--ui-display); text-align: center; font-style: normal; }
+.btn.cc-mode.on, .btn.cc-mode.on:hover { background: #f3ead6; transform: translateY(5px); box-shadow: inset 0 4px 0 rgba(31, 42, 68, .28); cursor: default; } .btn.cc-mode.on i { display: inline-block; }
+.btn.cc-steady, .btn.cc-again { background: var(--ui-sun, #ffd257); min-height: 46px; padding: 6px 14px; font: 800 17px/1.1 var(--ui-display); box-shadow: 0 4px 0 var(--ui-ink); }
+.btn.cc-steady::before, .btn.cc-steady::after, .btn.cc-again::before, .btn.cc-again::after { content: none; } .btn.cc-steady[aria-pressed="true"] { background: #ffe9a6; box-shadow: 0 2px 0 var(--ui-ink); translate: 0 2px; }
+.btn.gone { visibility: hidden; } .right { flex-wrap: nowrap; justify-content: space-between; } .say { flex: 1 1 0; } .tray { flex: 0 0 auto; flex-wrap: nowrap; }
+.tray:has(> .cc-steady) { display: grid; grid-template-columns: auto auto auto; gap: 14px 12px; justify-items: start; } .tray > .cc-steady { grid-column: 2 / 4; } .tray > .mf-pause { margin-right: 0; }   /* two rows, so that Florence's longest sentence fits beside them and the band keeps its height */
+.cc-col.told .cc-meas, .cc-col.told .cc-strip { display: none; }
+
+/* the rack's sheet: plain paper in the empty catch zone */
+.cc-sheet { position: absolute; left: 23.6%; width: 49.4%; top: 18.5%; padding: 14px 20px 14px; background: #fffaf0; border-radius: 8px; box-shadow: 0 10px 26px rgba(10, 16, 30, .42); color: #1f2a44; }
+.cc-sheet table { width: 100%; border-collapse: collapse; margin-bottom: 8px; } .cc-sheet th { text-align: left; font: 800 17px/1.15 var(--ui-body); padding: 3px 6px 5px 0; } .cc-sheet thead th { font-size: 15px; vertical-align: bottom; } .cc-sheet td { font: 700 17px/1.15 var(--ui-body); padding: 3px 6px 5px 0; } .cc-sheet td b { font: 800 23px/1 var(--ui-display); font-variant-numeric: tabular-nums; } .cc-sheet tbody th img { vertical-align: -9px; margin-right: 8px; }
+.cc-sheet tr.was { background: #efe6d2; } .cc-sheet tr.was th, .cc-sheet tr.was td { font-size: 15px; padding-left: 6px; } .cc-sheet tr.was td b { font-size: 18px; } .cc-sheet tr.was th img { width: 22px; height: 22px; vertical-align: -6px; } .cc-plus { margin-left: 8px; white-space: nowrap; } .cc-plus svg { vertical-align: -4px; margin-right: 4px; }
+.cc-sheet p { display: grid; grid-template-columns: 34px 1fr; align-items: center; margin: 7px 0 0; font: 700 18px/1.25 var(--ui-body); } .cc-sheet .mark { font-style: normal; opacity: 0; transform: scale(.4); transition: opacity .25s, transform .3s; } .cc-sheet.marked .mark { opacity: 1; transform: none; } .cc-sheet.marked p:nth-of-type(2) .mark { transition-delay: .3s; } .cc-sheet.marked p:nth-of-type(3) .mark, .cc-sheet.marked p:nth-of-type(4) .mark { transition-delay: .6s; }
+/* the first run's figures, pinned as a small strip while the second run plays */
+.cc-pin { position: absolute; left: 44%; top: 10px; padding: 6px 12px; background: #fffaf0; border-radius: 4px; box-shadow: 0 4px 12px rgba(10, 16, 30, .35); color: #1f2a44; font: 700 15px/1.25 var(--ui-body); } .cc-pin div { display: grid; grid-template-columns: 26px 128px 92px auto; align-items: center; }

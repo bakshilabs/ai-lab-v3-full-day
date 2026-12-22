@@ -10,7 +10,7 @@ import { THREE, mat, glow, flat, COL, box, cyl, ball, torus, plane, round, empty
 import { pic, say, crestOn, rr, bead as beadOn, shapeOn, INK, PAPER, GREY, PALE, TEAL, BAND, BLUE } from './pics.js';
 import * as FAR from '../../mars-chapter/shell/far.js';
 export const YELLOW = '#ffcf3d', YELLOW_EDGE = '#d99f1e';
-const W = COL.white, DUST = '#c08468', G = () => new THREE.Group();
+const W = COL.white, DUST = '#b5553a', G = () => new THREE.Group();
 // a strut between two points
 export const strut = (g, a, b, t, hex, o = {}) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.BoxGeometry(t, A.distanceTo(B), t), hex && hex.isMaterial ? hex : mat(hex)); m.position.copy(A).lerp(B, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); m.castShadow = o.shadow !== false; m.receiveShadow = true; g.add(m); return m; };
 export const lampOn = (g, x, y, z, r, hex = '#ffe6c4', k = 1.9) => { const m = ball(g, x, y, z, r, glow(hex, k), { shadow: false }); return m; };

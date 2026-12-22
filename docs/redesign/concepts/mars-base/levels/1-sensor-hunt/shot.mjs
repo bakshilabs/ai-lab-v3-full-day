@@ -1,0 +1,10 @@
+// Sensor Hunt: single pictures of single page loads.
+//   node shot.mjs [--size WxH] [--out folder] name="query" ...     e.g. node shot.mjs bunk="at=bunk&clip=beside&card=1"
+//   node shot.mjs --all [--size WxH]     every ?at= name, with a contact sheet
+// Port 9441. Each run writes to a new folder under pictures/. The machine that renders may draw one picture in several seconds: every wait is long.
+import { open, sheet, here, ATS } from './serve.mjs'; import fs from 'fs'; import path from 'path';
+const a = process.argv.slice(2), val = (k, d) => (a.includes(k) ? a[a.indexOf(k) + 1] : d), size = val('--size', '1280x720'), list = a.includes('--all') ? ATS.map(([n, q]) => [n, q]) : a.filter((q) => /^[\w-]+=/.test(q)).map((q) => [q.slice(0, q.indexOf('=')), q.slice(q.indexOf('=') + 1)]);
+const out = val('--out', '') ? path.resolve(here, 'pictures', val('--out')) : path.join(here, 'pictures', `shot-${size}-${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}`); fs.mkdirSync(out, { recursive: true });
+const S = await open(size); let bad = 0; const files = [];
+for (const [name, q] of list) for (let tryN = 1; tryN <= 3; tryN++) { const t = Date.now(); let p; try { p = await S.page(`corner=1&record=sample&${q}`); await p.waitForFunction(() => window.ready && window.hab && window.hab.step && !window.hab.busy, null, { timeout: 420000, polling: 500 }); await p.waitForTimeout(3500); const f = path.join(out, `${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 88, timeout: 240000 }); files.push([f, name]); console.log('picture', f, `${Math.round((Date.now() - t) / 1000)} s`, JSON.stringify(await p.evaluate(() => ({ step: window.hab.step, say: document.getElementById('say').textContent, people: window.hab.people() })))); await p.close(); break; } catch (e) { console.log('RETRY', name, tryN, e.message.split('\n')[0]); if (tryN === 3) bad++; try { await p.close(); } catch (q2) { /* closed */ } } }
+if (files.length > 1) await sheet(S, files, path.join(out, 'sheet.jpg')); await S.close(); console.log(`errors ${S.errors.length}, failed ${bad}`); process.exit(S.errors.length || bad ? 1 : 0);

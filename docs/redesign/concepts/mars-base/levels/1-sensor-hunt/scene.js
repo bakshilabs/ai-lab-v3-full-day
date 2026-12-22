@@ -4,6 +4,7 @@
 import { $ } from '../../../level-kit/shell.js';
 import { newScene, setScene, start, QS, SPEED, cam, canvas, view, tw, ease } from '../../../level-kit/stage.js';
 import { THREE, box, cyl, round, torus, plane, mat, flat, empty } from '../../hab/mats.js';
+import { tester as makeTester } from '../../hab/machines.js';
 import { buildHab } from '../../hab/hab.js';
 import { CAMERAS, ROOMS as BOUNDS, DEPTH } from '../../hab/layout.js';
 import { breath, mug, settle } from '../../hab/folk.js';
@@ -21,7 +22,6 @@ export const el = (tag, cls = '', text = '') => { const e = document.createEleme
 // ---- the base, with the child's own stripe and flag ----------------------------------------------------------------------------------------------
 const given = REC.from(QS.get('record')) || REC.read(), mk = given.mark || REC.READY.mark;
 export const s = newScene(40), H = buildHab(s, { stripe: mk.stripe, flag: mk.flag, look: 'morning' }), R = H.rooms;
-H.lines.forEach(() => {});
 
 // ---- the camera: the whole base, or inside one room. It goes from one to the other in 1.2 seconds and never moves at any other time -------------------
 export let where = 'base'; const V = { eye: [...CAMERAS.base.eye], at: [...CAMERAS.base.at], fov: CAMERAS.base.fov };
@@ -59,6 +59,7 @@ export const CLIP = {
 };
 export const BESIDE_VENT = [[772, 122], -4.9];
 export const testers = {}, shelf = {}; for (const r of ['bunk', 'common', 'air']) { const T = H.tester(r, r === 'air' ? 8 : r === 'common' ? 16 : 9); s.g.attach(T.root); testers[r] = T; shelf[r] = { pos: T.root.position.clone(), k: T.root.scale.x, rot: T.root.rotation.clone() }; }
+{ const T = makeTester(s.g, 4, { max: 10 }), c = shelf.common; T.root.position.copy(c.pos); T.root.scale.setScalar(c.k); T.root.rotation.copy(c.rot); T.root.visible = false; testers.vent = T; shelf.vent = c; }   // the same tester measuring air, for the second hunt: its needle runs from 0 to 10
 const sizeAt = (room, z) => DIAL / 0.6 / pxPer(room, z);
 export const clipAt = (room, place, hunt2) => { const [px, z] = place === 'beside' && hunt2 ? BESIDE_VENT : CLIP[room][place]; return { pos: pt(room, px, z), k: sizeAt(room, z), px }; };
 // a thin cord from the lamp holds the tester in the middle of a room that has no table there
@@ -70,7 +71,7 @@ export const heldSize = (d) => DIAL / 0.6 * Math.tan(V.fov * Math.PI / 360) * d 
 const makeThing = { mug(g) { const m = mug(g, 0, -0.14, 0); m.scale.setScalar(1.65); }, bucket(g) { cyl(g, 0, -0.2, 0, 0.16, 0.34, '#3a7fc0', { r2: 0.22 }); cyl(g, 0, 0.125, 0, 0.2, 0.01, '#8fd0ee'); torus(g, 0, 0.15, 0, 0.2, 0.014, '#8d97a8', { r: [0.5, 0, 0] }); }, fan(g) { const n = 7; for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * 0.3, q = empty(g, 0, -0.2, i * 0.004); q.rotation.z = a; box(q, 0, 0.05, 0, 0.115, 0.42, 0.012, i % 2 ? '#f4efe4' : '#4c9b62'); } box(g, 0, -0.36, 0.01, 0.06, 0.22, 0.05, '#b06b42'); } };
 export const THINGS = {}; for (const n in makeThing) { const g = empty(s.g); makeThing[n](g); g.visible = false; THINGS[n] = g; }
 const steam = breath(THINGS.mug, 0.02, 0.24, 0, 0.22);
-export const EMEKA_AT = { bunk: [[226, 0], -2.75], water: [[226, 0], -2.75], air: [[226, 0], -2.75], common: [[312, 0], -3.95] };
+export const EMEKA_AT = { bunk: [[226, 0], -3.2], water: [[226, 0], -3.2], air: [[226, 0], -3.2], common: [[312, 0], -3.95] };
 export const thingHome = (room) => { const [[px], z] = EMEKA_AT[room]; return pt(room, [px, room === 'common' ? 330 : 332], z + 0.62); };
 
 // ---- the people -------------------------------------------------------------------------------------------------------------------------------------

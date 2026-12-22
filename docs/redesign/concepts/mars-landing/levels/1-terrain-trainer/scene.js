@@ -44,20 +44,20 @@ const inFrame = [null, null, null]; export function fillFrame(i, id) { if (inFra
 // ---- Noor at the end, with a real picture from the window ----
 let noor = null, real = null;
 export async function noorComes(sec = 1.6) { noor = person('noor', { u: 0.315, v: 0.4, hh: 0.145, d: 4.6, pose: 'stand', look: [beady.root.position.x, 1.5, beady.root.position.z], face: -0.35 }); const x = noor.root.position.x, hold = at(0.225, 0.5, 4.1);
-  real = group(S.g, 0, 0, 0); box(real, 0, 0, -0.02, 0.56, 0.44, 0.03, COL.white); const tx = canvasTex(320, 250, (c, w, h) => { tile(c, w, h, { pale: 0.4, smooth: 0.3, shade: 0.55, kind: 'slope', seed: 41, sun: 32 }); c.fillStyle = 'rgba(178,58,30,.34)'; c.fillRect(0, 0, w, h); }); picture(real, 0, 0, 0.01, 0.5, 0.39, tx); real.position.copy(hold); real.lookAt(E.x - 0.8, E.y, E.z);
+  if (noor.magnifier) noor.magnifier.visible = false; real = group(S.g, 0, 0, 0); box(real, 0, 0, -0.02, 0.56, 0.44, 0.03, COL.white); const tx = canvasTex(320, 250, (c, w, h) => { tile(c, w, h, { pale: 0.4, smooth: 0.3, shade: 0.55, kind: 'slope', seed: 41, sun: 32 }); c.fillStyle = 'rgba(178,58,30,.34)'; c.fillRect(0, 0, w, h); }); picture(real, 0, 0, 0.01, 0.5, 0.39, tx); real.position.copy(hold); real.lookAt(E.x - 0.8, E.y, E.z);
   things.push({ obj: noor.root, poke: () => noor.poke() }); const from = -3.2, rx = real.position.x; const put = (k) => { const e = (1 - k) * from; noor.root.position.x = x + e; real.position.x = rx + e; noor.root.position.y += 0; }; put(0); noor.reach([rx, hold.y - 0.16, hold.z], -1); if (sec) await tw(sec, (k) => put(ease(k))); put(1); noor.reach([rx, hold.y - 0.16, hold.z], -1); noor.look([beady.root.position.x, 1.5, beady.root.position.z + 0.4]); beady.lookAt([rx, hold.y, hold.z]); }
 export const NOOR_HEAD = { x: 31.5, y: 40 };
 
 // ---- the places of the cards, as { x, y, w } in per cent of the picture ----
 const v3 = new THREE.Vector3(); export const pct = (o, x, y, z) => { v3.set(x, y, z); if (o) o.localToWorld(v3); v3.project(cam); return [(v3.x + 1) * 50, (1 - v3.y) * 50]; };
 export const rectOf = (o, hw, hh, z = 0) => { const a = pct(o, -hw, hh, z), b = pct(o, hw, -hh, z); return { x0: a[0], y0: a[1], x1: b[0], y1: b[1] }; };
-const TRAY = { safe: [[-0.24, 0.2], [0.24, 0.2], [0, -0.3]], unsafe: [[-0.24, 0.2], [0.24, 0.2], [0, -0.3]] };
+// (the cards in a tray lie side by side in its front half, clear of the two side views that open under the compare stand)
 export const trayBox = (k) => { const g = P.trays[k], q = g.children[1].geometry.parameters, dz = g.children[3].geometry.parameters.depth; return { g, w: q.width, d: dz }; };
 export const ANCHOR = {
   deal: () => ({ x: 50, y: 80, w: 12 }), fan: (i, n) => ({ x: 84.5 + (i - (n - 1) / 2) * 2.7, y: 65 + Math.abs(i - (n - 1) / 2) * 1.3, w: 4.4, r: (i - (n - 1) / 2) * 9 }),
   judged: (k) => ({ x: k === 'safe' ? 32.4 : 67.6, y: 79.5, w: 10.4 }),
-  tray: (k, i) => { const t = trayBox(k), [u, v] = TRAY[k][i], [x, y] = pct(t.g, u * t.w, 0.12, DRAWER.k > 0.5 ? -0.44 * t.d : v * t.d); return DRAWER.k > 0.5 ? { x: (k === 'safe' ? 38.6 : 61.6) + (k === 'safe' ? -1 : 1) * i * 4.4, y: 68.6, w: 4 } : { x, y: y - 2.5, w: i === 2 ? 5.0 : 5.5 }; },
-  slot: (i) => { const r = slotRect(i); return { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2, w: (r.x1 - r.x0) * 0.98 }; },
+  tray: (k, i) => (DRAWER.k > 0.5 ? { x: k === 'safe' ? 39.2 - i * 5.1 : 60.8 + i * 5.1, y: 68.4, w: 4.7 } : { x: k === 'safe' ? 35.6 - i * 5 : 62.2 + i * 5, y: 77, w: 4.8 }),
+  stand: (i) => { const r = slotRect(i); return { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2, w: (r.x1 - r.x0) * 0.98 }; },
   drawer: (i) => ({ x: 6.6 + i * 6.85, y: 84.6, w: 5.9 }), frame: (i) => { const r = frameRect(i); return { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2, w: r.x1 - r.x0 }; } };
 export const slotRect = (i) => rectOf(P.slots[i], P.slotW * 0.5, P.slotW * 0.41, 0.03);
 export const frameRect = (i) => { const cw = P.shelf[1].position.x - P.shelf[0].position.x; return rectOf(frames[i], cw * 0.44, cw * 0.38, 0.02); };

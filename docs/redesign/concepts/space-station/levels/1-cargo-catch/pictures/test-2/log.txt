@@ -1,0 +1,16 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-3.jpg step told-3
+picture 04-told-4.jpg step told-4
+picture 05-looked.jpg step hand
+picture 06-asked.jpg step asked
+picture 07-nine.jpg step nine
+picture 08-pale.jpg step strap
+picture 09-missed.jpg step missed
+picture 10-rest.jpg step rest
+picture 11-rack.jpg step rack
+picture 12-again.jpg step again
+picture 13-again-hidden-3.5.jpg step hand
+picture 14-again-hidden-2.4.jpg step hand
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/1-cargo-catch/pictures/test-2/sheet.jpg
+no page errors

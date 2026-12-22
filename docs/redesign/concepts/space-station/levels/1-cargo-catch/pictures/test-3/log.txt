@@ -1,0 +1,6 @@
+picture 01-told-1.jpg step told-1
+picture 02-nine.jpg step nine
+picture 03-looked.jpg step hand
+picture 04-pale.jpg step strap
+picture 05-rack.jpg step rack
+picture 06-rack-figures.jpg step rack

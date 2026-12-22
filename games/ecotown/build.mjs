@@ -135,6 +135,8 @@ for (const page of ['leader.html', 'trailer.html']) if (fs.existsSync(path.join(
   // The shared world files (the world map screen that each game's globe button opens, the title beat and the arrival), the instructions the child moves
   // through and the discoveries (docs/redesign/BACKLOG-4-6-SHARED-PLAN.md, sections 1 to 4). Left out: their demonstration pages, scripts and pictures.
   want.push(...dirFiles('concepts/world', (f) => (/\.(js|css)$/.test(f) || f === 'index.html') && !/^demo/.test(f)));
+  want.push(...dirFiles('concepts/world/mars', (f) => (/\.(js|css)$/.test(f) || f === 'index.html') && !/^(demo|far-sheet)/.test(f)));   // the map of Mars (chapter 3)
+  want.push(...dirFiles('concepts/mars-chapter/shell', (f) => /\.(js|css)$/.test(f) && !/^demo/.test(f)));   // the Mars chapter's shared shell; the map uses far.js
   for (const d of ['instruct', 'discovery']) want.push(...dirFiles(`concepts/${d}`, (f) => /\.(js|css)$/.test(f) && !/^demo/.test(f)));
   for (const rel of want) { fs.mkdirSync(path.dirname(path.join(NEW, rel)), { recursive: true }); fs.copyFileSync(path.join(RD, rel), path.join(NEW, rel)); }
   console.log(`eco-town/: the twelve games (Eco Town to Power City, then Festival Frenzy to Rocket Base), ${want.length} files`);

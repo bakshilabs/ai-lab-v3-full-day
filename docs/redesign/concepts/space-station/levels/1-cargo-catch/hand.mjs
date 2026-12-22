@@ -1,0 +1,14 @@
+// The child's hand, for play.mjs and mouse.mjs: a real mouse at pixel places. It reads only window.station.targets (where the buttons and the crate are, and where
+// the crate will be the next time its handle is upright, with the time of day) and then moves and clicks. It calls no function of the game.
+// The browser stamps a press with the moment it arrives, and the level judges it at that moment, so this works on a machine that draws one picture a second.
+export function hand(X) { const p = () => X.page, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const see = (lead = 3.5) => p().evaluate((l) => ({ ...window.station.targets(l), step: window.station.step }), lead);
+  async function step(names, limit = 240000) { const N = [].concat(names), t0 = Date.now(); while (Date.now() - t0 < limit) { const s = (await see()).step; if (N.includes(s)) return s; await sleep(250); } throw new Error(`the step ${N.join(' or ')} did not come; the level is at ${(await see()).step}`); }
+  async function click(key, limit = 120000) { const t0 = Date.now(); while (Date.now() - t0 < limit) { const b = (await see()).buttons[key]; if (b) { await p().mouse.move(...b, { steps: 3 }); await p().mouse.click(...b); await sleep(350); return true; } await sleep(200); } throw new Error(`no button ${key}`); }
+  // one try at a catch: go to where the crate will be and click as the handle is upright; early: so many milliseconds too soon, which makes a bump
+  async function grab({ early = 0, lead = 3.6, off = [6, 5] } = {}) { for (let a = 0; a < 200; a++) { const s = await see(lead); if (s.meet && s.meet.at - Date.now() > 1500) { const [x, y] = [s.meet.p[0] + off[0], s.meet.p[1] + off[1]]; p().mouse.move(x, y).catch(() => {}); await sleep(Math.max(0, s.meet.at - early - Date.now())); const d = p().mouse.down(), u = p().mouse.up(); await d; await u; return s; } await sleep(200); } throw new Error('no crate came'); }
+  const racked = () => p().evaluate(() => window.station.state.tags.length);
+  async function catchOne(o = {}) { const n = await racked(); for (let a = 1; a <= 8; a++) { await grab(a === 1 ? o : {}); const t0 = Date.now(); while (Date.now() - t0 < 4000) { if (await racked() > n) return a; await sleep(200); } if (o.once) return 0; } throw new Error('eight tries and no catch'); }
+  // a look: the pointer rests far from the crate, so that the claw is far too, and then goes to the crate and clicks at once
+  async function glance() { for (let a = 0; a < 120; a++) { const s = await see(); if (s.crate) { if (s.step !== 'missed') { await p().mouse.move(840, 130); await sleep(1800); const q = await see(); if (!q.crate) continue; s.crate = q.crate; } const m = p().mouse.move(...s.crate), d = p().mouse.down(), u = p().mouse.up(); await Promise.all([m, d, u]); return; } await sleep(200); } throw new Error('no crate to look at'); }
+  return { see, step, click, grab, catchOne, glance, racked, sleep }; }

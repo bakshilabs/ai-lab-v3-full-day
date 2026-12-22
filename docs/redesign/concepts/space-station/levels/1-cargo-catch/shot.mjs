@@ -1,0 +1,10 @@
+// Pictures of Cargo Catch by their ?at= names, one after another, and a contact sheet.
+//   NODE_PATH=$(npm root -g) node shot.mjs [--size=1366] [--out=name] [names]
+import { setup, args } from './tools.mjs';
+// name: [address, seconds into the crate's pass (null: as it comes), seconds to wait first, more pictures at these seconds]
+const L = { 'told-1': ['told-1', null, 3], 'told-2': ['told-2', null, 3], 'told-3': ['told-3', 3.4, 3], 'told-4': ['told-4', null, 4], hand: ['hand', 3.4, 5], meet: ['hand', 4.5, 5, [4.75, 5]], steady: ['steady', 3.6, 5], looked: ['hand', 3.2, 5, [], true], asked: ['asked', null, 3], nine: ['nine', 2.6, 5], strap: ['strap', 3.4, 5], pale: ['strap', null, -1], missed: ['missed', null, 6], rest: ['rest', null, 7], rack: ['rack', null, 9], 'rack-figures': ['rack-figures', null, 5], again: ['again', null, 4], 'again-hidden': ['again-hidden', 3.5, 5, [2.4]] };
+const names = args.filter((a) => !a.startsWith('--')), X = await setup('ats');
+try { for (const n of names.length ? names : Object.keys(L)) { const [at, t, wait, more = [], look = false] = L[n]; const p = await X.open(`at=${at}&record=none`);
+  if (wait === -1) { await p.evaluate(() => { window.station.holdMiss = true; }); await p.waitForFunction(() => window.station.crate && window.station.crate.state === 'stuck', null, { polling: 100 }); await p.waitForTimeout(2500); await X.shot(n); await p.close(); continue; }
+  if (look) await p.evaluate(() => { document.body.dataset.shotLook = '1'; }); await p.waitForTimeout(wait * 1000); if (t === null) await X.shot(n); else for (const q of [t, ...more]) { await p.waitForFunction(() => window.station.crate); await p.evaluate((x) => { const k = window.station.crate; k.state = 'free'; window.station.freeze(x); if (document.body.dataset.shotLook) window.station.look(); }, q); await p.waitForTimeout(2500); await X.shot(more.length ? `${n}-${q}` : n); }
+  await p.close(); } await X.sheet(); } finally { await X.close(); } X.log(X.errors ? `${X.errors} page errors` : 'no page errors'); process.exit(X.errors ? 1 : 0);

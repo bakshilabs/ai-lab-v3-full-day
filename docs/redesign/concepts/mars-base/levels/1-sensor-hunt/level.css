@@ -1,0 +1,38 @@
+/* Sensor Hunt's own look, on top of the level kit, the pressable kit and the discovery glass. Yellow only on what can be pressed; words that only tell are white with a
+   thin dark edge and have no box (docs/redesign/CLICKABLE-AND-CLUTTER.md). Sizes are the brief's at 1280 by 720 and grow a little with the window. */
+#label, .top, .first, .fps { display: none !important; }
+/* the band is 150 pixels, so that the picture is 1280 by 570. The 44 pixels at the left of Florence's sentence are kept empty for the read-aloud button */
+.band { min-height: 150px; height: 150px; box-sizing: border-box; padding: 4px 16px 6px 8px; grid-template-columns: 104px minmax(0, 1fr); } .flo { width: 104px; height: 136px; } .band .say { margin-left: 52px; font-size: 21px; line-height: 1.28; }
+.sh-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.sh-layer > * { position: absolute; }
+.sh-layer button { pointer-events: auto; touch-action: none; }
+.sh-layer.busy .hab-ring, .sh-layer.has-strip .hab-ring { display: none; }
+
+.hab-ring.taken { visibility: hidden; }
+.hab-ring[data-sh^="clip-"] { z-index: 5; }
+.hab-ring[data-sh="tester"], .hab-ring[data-sh="thing"], .hab-ring[data-sh="lift"] { cursor: grab; z-index: 6; }
+.hab-ring.held { cursor: grabbing; }
+.hab-ring.picked { border-width: 8px; background: rgba(255, 207, 61, .16); }
+.aim-tester .hab-ring[data-sh^="clip-"], .aim-thing .hab-ring[data-sh="sensor"], .aim-put .hab-ring[data-sh^="put-"] { border-width: 9px; }
+
+.sh-tell { transform: translate(-50%, -50%); display: flex; align-items: center; gap: 4px; color: #fff; white-space: nowrap; z-index: 7;
+  text-shadow: 0 2px 0 rgba(20, 28, 48, .9), 0 0 3px rgba(20, 28, 48, .9), 0 0 2px rgba(20, 28, 48, 1); font: 800 16px/1 var(--ui-body, system-ui, sans-serif); }
+.sh-tell.base { transform: translate(0, -50%); font-size: 30px; } .sh-tell i { width: 24px; height: 24px; display: block; filter: drop-shadow(0 0 1px #141c30) drop-shadow(0 1px 1px #141c30); } .sh-tell .alarm { width: 28px; height: 28px; margin-left: 4px; }
+.sh-tell svg { width: 100%; height: 100%; display: block; }
+
+/* the sensor's card: pale paper with no dark edge */
+.sh-card { right: 30px; top: 108px; width: 25%; min-width: 320px; box-sizing: border-box; padding: 16px 18px 18px; background: #fbfaf5; border-radius: 14px; box-shadow: 0 8px 22px rgba(10, 16, 30, .3); color: #1d2433; z-index: 8; pointer-events: auto; display: flex; flex-direction: column; gap: 12px; }
+.sh-card .pic { display: flex; align-items: center; justify-content: center; gap: 22px; height: 92px; border-radius: 10px; background: #e7ebef; } .sh-card .pic svg { width: 66px; height: 66px; }
+.sh-card .fig { min-width: 78px; padding: 6px 8px; border-radius: 10px; background: #1b2233; color: #f4fbff; text-align: center; font: 800 46px/1.1 var(--ui-body, system-ui, sans-serif); }
+.sh-card p { margin: 0; font: 600 19px/1.32 var(--ui-body, system-ui, sans-serif); } .sh-card .card-btn { width: 100%; font-size: 19px; line-height: 1.2; min-height: 50px; padding: 8px 12px; }
+
+.sh-bubble { transform: translate(-50%, -100%); width: max-content; max-width: 330px; box-sizing: border-box; padding: 10px 15px 12px; background: #fff; border-radius: 16px; box-shadow: 0 6px 16px rgba(10, 16, 30, .3); font: 600 18px/1.3 var(--ui-body, system-ui, sans-serif); color: #1d2433; z-index: 9; }
+.sh-bubble::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -9px; width: 20px; height: 20px; margin-left: -10px; background: #fff; transform: rotate(45deg); } .sh-bubble.plain::after { display: none; } .sh-bubble .who { display: block; font-weight: 800; font-size: 15px; color: #3f5f7a; margin-bottom: 2px; }
+
+/* the result strip: a sheet of paper on the table, with one picture for each place tried */
+.sh-strip { left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); box-sizing: border-box; padding: 12px 14px 10px; background: #fbfaf5; border-radius: 12px; box-shadow: 0 8px 22px rgba(10, 16, 30, .35); color: #1d2433; z-index: 8; }
+.sh-strip .row { display: flex; gap: 12px; } .sh-strip .try { width: 286px; padding: 7px; border: 4px solid #ffcf3d; border-radius: 12px; background: #fff; box-shadow: 0 3px 0 #b27d12; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 7px; color: inherit; font: 600 16px/1.28 var(--ui-body, system-ui, sans-serif); }
+.sh-strip .try.on { border-color: #cfd5dd; box-shadow: none; cursor: default; } .sh-strip .pict { position: relative; display: block; } .sh-strip canvas { width: 100%; height: auto; display: block; border-radius: 7px; }
+.sh-strip .fig { position: absolute; left: 6px; bottom: 6px; display: flex; align-items: center; gap: 4px; padding: 2px 9px 2px 3px; border-radius: 16px; background: #fffdf6; } .sh-strip .fig svg { width: 28px; height: 28px; } .sh-strip .fig b { font-size: 24px; line-height: 1; }
+.sh-strip .txt { display: flex; gap: 8px; align-items: center; justify-content: space-between; } .sh-strip .mk { flex: none; width: 34px; height: 34px; } .sh-strip .mk svg { width: 100%; height: 100%; display: block; } .sh-strip .cost { margin: 9px 2px 0; font: 700 17px/1.25 var(--ui-body, system-ui, sans-serif); }
+.tray .sh-still { font-size: 19px; } .tray [data-sh="whole"] { margin-right: auto; }
