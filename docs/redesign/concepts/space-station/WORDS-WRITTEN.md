@@ -499,6 +499,9 @@ Assumed: when {d} is 1, the builder writes "1 centimetre" in both lines.
 - before a bump: You took over from Autodock before it touched, and Swift docked.
 - after one bump: You took over from Autodock after one bump, and Swift docked.
 - after two bumps: You took over from Autodock after two bumps, and Swift docked.
+- zara-0, Zara flew before a bump: Zara took over from Autodock before it touched, and Swift docked.
+- zara-1, Zara flew after one bump: Zara took over from Autodock after one bump, and Swift docked.
+- zara-2, Zara flew after two bumps: Zara took over from Autodock after two bumps, and Swift docked.
 
 ## Mystery Sample (`levels/4-mystery-sample`)
 

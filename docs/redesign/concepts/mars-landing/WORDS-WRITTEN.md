@@ -51,6 +51,17 @@ For the owner: each line gives the name chosen and then one alternative.
 | N23 | The opening | A Red Light Grows | Arriving at Mars |
 | N24 | The game's own map | Landing Map | Landing Chart |
 
+N25 to N30 are the names on the chart's signs. Each is the specification's own name of the part, copied unchanged.
+
+| Number | What it is | Name |
+|---|---|---|
+| N25 | The sign of part 1 | Terrain Trainer |
+| N26 | The sign of part 2 | Landing Zone Scout |
+| N27 | The sign of part 3 | Sensor Fusion |
+| N28 | The sign of part 4 | Dust Storm |
+| N29 | The sign of part 5 | Final Descent |
+| N30 | The sign of part 7 | Mars Expedition Studio |
+
 ## The map of the game (`game/`)
 
 For the owner: the list asks for W-chart.1 to W-chart.9 but names ten states, so there are ten sentences.

@@ -1,6 +1,6 @@
 # Mars Base: the words written
 
-Written on 22 December 2026 for `WORDS-NEEDED.md`. The numbers (A1 to A7, B1 to B15, W1 to W290, N1, N2 and L1 to L15) are the numbers of that file, and the items keep its order and its headings. The numbers W43, W44, W166 to W170, W190 to W192 and W205 to W208 do not exist in that file. Every text in a block quote, or on a line that begins with a dash and a form name, is final and is to be copied word for word.
+Written on 22 December 2026 for `WORDS-NEEDED.md`. The numbers (A1 to A7, B1 to B15, W1 to W293, N1, N2 and L1 to L15) are the numbers of that file, and the items keep its order and its headings. The numbers W43, W44, W166 to W170, W190 to W192 and W205 to W208 do not exist in that file. Every text in a block quote, or on a line that begins with a dash and a form name, is final and is to be copied word for word.
 
 ## How to read this file
 
@@ -480,8 +480,10 @@ Note: these are names and not sentences, so that a sentence stating an aim never
 **W86.** {card} is the card's name, with "brain", and {day} is the day's name.
 > The {card} passed the day called “{day}”.
 
-**W87.**
-> The Line brain started saving power at 22:00. The battery was empty at 04:00, and the crew had to find their torches.
+**W87.** {saves} is the time on the day strip at which the card started saving power, and {empty} is the time at which the battery was empty.
+> The Line brain started saving power at {saves}. The battery was empty at {empty}, and the crew had to find their torches.
+
+Assumed: {saves} is the `saves` value and {empty} is the `empty` value that `power('line', 'today', line)` in `hab/brain-model.js` gives for the line the child drew, and each is shown with `hourText()` from the same file.
 
 **W88.**
 > Today did not look like any day the Pattern brain had seen, so it did nothing. The battery was empty at 01:00.
@@ -1137,9 +1139,8 @@ For the owner: these are the writer's names. The alternative is "the glass air t
 **W270.**
 > While Keeper is off, nobody is free to mend anything.
 
-**W271.** The two panes of a bumped valve.
-- What went in: The order to run went in.
-- What came out: Nothing came out.
+**W271.** Florence, at the look inside a bumped valve. The two forms that were written for the panes are withdrawn, because the panes hold pictures and figures only.
+> The order to run went in, but nothing came out.
 
 **W272.**
 > You have switched Keeper off. The glass gauges will fall for a few more seconds while the crew reach the machines, and then they will hold.
@@ -1204,6 +1205,17 @@ For the owner: these are the writer's names. The alternative is "the glass air t
 - Air: That repair did not help, and the glass air gauge now shows one less.
 - Water: That repair did not help, and the glass water gauge now shows one less.
 
+## Part O. Items added by the answers on the shared place
+
+**W291.** {hour} is the time on the day strip at which the card started saving power.
+> The day strip shows that the Line brain started saving power at {hour}, hours before it needed to, so the rooms were dim for much longer than they had to be.
+
+**W292.**
+> The day strip shows that the Line brain started saving power at 19:00, and there was still a little power left at dawn.
+
+**W293.** {hour} is the time on the day strip at which the battery was empty.
+> The day strip shows that the Line brain started saving power too late, and the battery was empty at {hour}.
+
 ## Words the briefs use that have no number
 
 These are needed by the briefs or the direction and are not listed in `WORDS-NEEDED.md`.
@@ -1216,4 +1228,4 @@ These are needed by the briefs or the direction and are not listed in `WORDS-NEE
 
 For the owner: the postcard title is the writer's choice. The alternative is "A Home Under the Cliff".
 
-Not written: the two panes of the look inside (Fault Chase, Life-support Crisis and The Night Fault) each hold "one sentence" in the briefs, and `WORDS-NEEDED.md` lists no items for them except W271. The director needs to list those sentences, or say that the panes hold pictures and figures only.
+Withdrawn: the sentences for the two panes of the look inside (Fault Chase, Life-support Crisis and The Night Fault) are not wanted, because the panes hold pictures and figures only. The two headings (B8) are still used, and W271 is now one sentence of Florence’s in her band.

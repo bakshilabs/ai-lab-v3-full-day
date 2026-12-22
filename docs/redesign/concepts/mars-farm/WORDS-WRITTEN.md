@@ -877,7 +877,7 @@ Assumed: the item asks for one sentence about fruit, but it also shows after a g
 > The storm has passed, and all four checks have a tick.
 
 **W197b.** Every check form that applies is said, in this order, and then the closing form.
-- plates: Some plates were left empty.
+- plates: Not every plate was filled.
 - good to eat: The food was not as good to eat as it could be.
 - water, drinking water used: The garden used some of the drinking water.
 - water, float valve shut: The garden used drinking water until the float valve shut the pipe.
