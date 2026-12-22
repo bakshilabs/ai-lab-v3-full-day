@@ -53,7 +53,7 @@ body.holding #lay .hot { pointer-events: none; }
 .bub.left { left: 14px; width: 262px; } .bub.left::after { bottom: -15px; left: var(--tail, 100px); border-top: 15px solid #fffaf0; border-bottom: 0; }
 .bub.right { left: 1000px; top: 176px; width: 264px; } .bub.right::after { bottom: -15px; left: var(--tail, 60px); border-top: 15px solid #fffaf0; border-bottom: 0; }
 #greta { left: 984px; top: 180px; width: 250px; } #greta::after { left: -13px; bottom: 24px; border-right: 15px solid #fffaf0; border-left: 0; }
-#greta.out { left: 262px; top: 78px; } #greta.out::after { left: -13px; bottom: auto; top: 50px; }
+#greta.out { left: 236px; top: 10px; } #greta.out::after { left: -13px; bottom: 14px; top: auto; }
 /* the measuring pole: five yellow marks, none to four */
 .mark { width: 46px; height: 30px; margin: -15px 0 0 -52px; padding: 0; background: var(--ui-sun, #ffd43b); border: 2.5px solid #1f2a44; border-radius: 7px; box-shadow: 0 3px 0 #1f2a44; font: 900 18px/1 var(--ui-display, Inter, sans-serif); color: #1f2a44; cursor: pointer; }
 .mark:hover { background: #ffdc78; } .mark.on { translate: 0 3px; box-shadow: none; }
