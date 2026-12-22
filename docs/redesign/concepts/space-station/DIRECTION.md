@@ -98,7 +98,7 @@ Nothing on the station is up or down. People float at a slight tilt with one foo
 
 ### The people, by name and role
 
-- **Zara** is the pilot and the spacewalker. She was the pilot of Kestrel in Rocket Base. She wears a pale blue flight suit inside and a white suit with teal trim outside, and her dark ponytail floats straight up. She is steady and funny, and she says honestly how a job feels.
+- **Zara** is the pilot and the spacewalker. She was the pilot of Kestrel in Rocket Base. She looks as she does in Rocket Base: short dark curly hair and no ponytail, and the white suit with teal trim and the mission patch, inside as well as outside. Tomas wears the same suit. She is steady and funny, and she says honestly how a job feels.
 - **Tomas** is the flight engineer and works the arm desk in the Dome. He also came up in Kestrel. He is patient, likes machines, and talks to Reach as to a colleague.
 - **Noor** is the station's scientist. She has lived on Lantern for six months, is tall, wears her dark hair in two plaits, a green jumper with the sleeves pushed up and round reading glasses on a cord, and is delighted by anything she cannot explain. She travels on to Mars and is in games 14, 15, 17 and 18, always with the plaits and the glasses on a cord (`../mars-chapter/AGREEMENT.md`, section 1.2).
 - **Florence** is with the child throughout, in her band.

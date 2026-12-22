@@ -16,7 +16,7 @@ Zara and Tomas are the same persons in both games: the colours of their skin and
 
 1. **Noor's colours.** In `station/folk.js` set Noor's skin to `#b07a52` and her hair to `#1f1a20`, which are Mars Landing's figures.
 2. **The ties on Noor's plaits.** They are red-orange here and teal in Mars Landing. Make them teal here (`COL.teal`). The cord of her glasses stays red-orange.
-3. **Zara's ponytail.** Leave it here; it is right. Mars Landing draws her with short curly hair and no ponytail when her helmet is off. That is for the main session to pass to Mars Landing: on Mars the same ponytail should hang down behind her head. Nothing changes in this game.
+3. **Zara's hair, and the suits.** Zara has Rocket Base's short curly hair and no ponytail, here as in Mars Landing. She and Tomas wear the white suit with teal trim and the mission patch. The chapter's agreement wins over the ponytail that was first drawn here.
 
 Noor wears her glasses on her nose here and round her neck in Mars Landing. Leave it: she is working at the bench here, and the cord shows in both.
 
@@ -42,7 +42,7 @@ Noor wears her glasses on her nose here and round her neck in Mars Landing. Leav
 
 ### For the director to decide
 
-1. **Zara in front of the claw's picture in the opening.** Change it. Zara's middle stands at 583 across, which is the line between the astronaut's column and the robot's column. The top of her head is no higher than 272 down, she is at least 200 pixels tall, and her ponytail rises straight up between the two round pictures without touching either. The net bag stays where it is, at about 640 across and 380 down. All three round pictures at the head of the board are whole in every picture of the opening. `levels/0-opening/BRIEF.md` now says this.
+1. **Zara in front of the claw's picture in the opening.** Change it. Zara's middle stands at 583 across, which is the line between the astronaut's column and the robot's column. The top of her head is no higher than 272 down, and she is at least 200 pixels tall. She has short curly hair and no ponytail. The net bag stays where it is, at about 640 across and 380 down. All three round pictures at the head of the board are whole in every picture of the opening. `levels/0-opening/BRIEF.md` now says this.
 2. **Cards 40 pixels high on the wall.** Leave the size. On the wall a card is its picture only, with no words, never smaller than 56 wide by 40 high. The sentence is read on the opened board, which shows one column at a time in the evidence column: each card is a row 76 pixels high, with its picture 96 by 64 on the left and its sentence on the right, 200 pixels wide, in dark words of 15 pixels on lines of 19, in up to four lines. Five rows are 380 pixels and fit between 100 and 504 down. The longest sentence written so far needs three lines. A click on a row shows that card large, as DIRECTION.md already says.
 3. **Three job names on the other side of their ring or above it.** Leave it. A name may stand on any side of its ring. It never covers a person's face, another ring or another name, and it is never further than 12 pixels from its own ring.
 4. **The docking card for a child who asked Zara to fly.** New words are needed (W-B6, three more cases, in `WORDS-NEEDED.md`). Until they are written, `board.js` shows no W-B6 card when `real.by` is not the child, because the board must never say something that did not happen. The card W-B5 still shows.
