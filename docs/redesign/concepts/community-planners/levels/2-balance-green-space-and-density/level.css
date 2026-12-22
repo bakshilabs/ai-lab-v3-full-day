@@ -59,3 +59,5 @@ body.holding #lay .hot { pointer-events: none; }
 .mark:hover { background: #ffdc78; } .mark.on { translate: 0 3px; box-shadow: none; }
 #fig { transform: translate(-50%, -50%); font: 900 34px/1 var(--ui-display, Inter, sans-serif); color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.9), 0 0 4px rgba(20,28,48,.9); }
 #cloth { inset: auto; }
+/* the words of a discovery stand between the map button and Florence's slip, and cover neither */
+.disc-slip[data-side="top"] { max-width: 322px !important; top: 8px !important; translate: none !important; }

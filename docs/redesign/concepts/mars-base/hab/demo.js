@@ -10,7 +10,7 @@ import { crew, breath, settle, mug } from './folk.js';
 import { scoot } from './machines.js';
 import { gauges } from './gauges.js';
 import { alive } from './alive.js';
-const n = +(QS.get('n') ?? 1), s = newScene(40), extra = []; let H = null, V = null, A = null; const tick = (f) => extra.push(f);
+const n = +(QS.get('n') ?? 1), s = newScene(40), extra = []; Math.random = () => 0.97; /* nobody blinks while a still picture is taken */ let H = null, V = null, A = null; const tick = (f) => extra.push(f);
 if (n === 3) { // the Crawl Space has its own small scene, because its camera looks straight at the pipe wall
   const { scene, sun, hemi } = s; scene.background = new THREE.Color('#1c2440'); scene.fog = null; sun.color.set('#ffeedd'); sun.intensity = 1.1; sun.position.set(-3, 9, 12); sun.target.position.set(0, 0, 0); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 6, bottom: -6 }); sun.shadow.camera.updateProjectionMatrix(); hemi.color.set('#8fa6dc'); hemi.groundColor.set('#4a4a70'); hemi.intensity = 1.0;
   const C = buildCrawl(s.g, { round: 1 }); const e = crew(C.board, 'emeka', { holds: 'torch' }); e.root.scale.setScalar(0.82); e.root.position.set(0.02, 0.21, 0); e.face(0.95).pose('prop').mood('calm').look([-2.4, 0.5, 5]);

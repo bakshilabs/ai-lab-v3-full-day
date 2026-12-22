@@ -6,7 +6,7 @@
 #lay canvas { position: static !important; display: block; flex: none; }
 .band .say { padding-left: 34px; }
 .band .say p:last-child { margin-bottom: 0; }
-.band .tray { max-width: 560px; align-items: center; justify-content: flex-end; }
+.band .tray { max-width: 680px; align-items: center; justify-content: flex-end; }
 .band .btn { white-space: nowrap; }
 .band .btn.small { min-height: 44px; padding: 0 16px; font-size: 16px; }
 .band .btn.pause { display: inline-flex; align-items: center; gap: 10px; }
@@ -25,7 +25,7 @@
 .need { padding: 0; border: 0; background: none; cursor: pointer; }
 /* Florence's forecast, and the short strip of the season before */
 #sheet { left: 800px; top: 95px; width: 450px; height: 300px; padding: 9px 16px 8px; }
-#sheet .top { display: flex; align-items: center; gap: 14px; margin-top: 3px; height: 60px; } #sheet .nm { flex: 1; } #sheet .nm b { display: block; font: 800 18px/22px var(--ui-body, Inter, sans-serif); margin-bottom: 4px; }
+#sheet .fh { display: flex; align-items: center; gap: 14px; margin-top: 3px; height: 60px; } #sheet .nm { flex: 1; } #sheet .nm b { display: block; font: 800 18px/22px var(--ui-body, Inter, sans-serif); margin-bottom: 4px; }
 #sheet .grid { display: grid; grid-template-columns: 118px 1fr; gap: 5px 8px; align-items: center; margin-top: 5px; }
 .bx { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; justify-items: center; } #sheet .side { font: 800 16px/19px var(--ui-body, Inter, sans-serif); color: #13706d; }
 .did .box:not(.mt) { animation: filled .5s ease-out; } @keyframes filled { from { opacity: 0; scale: .6; } }
@@ -37,7 +37,7 @@
 #year .row { display: grid; grid-template-columns: 38px 1fr; gap: 9px; align-items: center; margin-top: 5px; font: 500 15px/18px var(--ui-body, Inter, sans-serif); } #year .row svg { display: block; } #year .nb { white-space: nowrap; }
 .mk { display: inline-block; font: 900 18px/14px Inter, system-ui, sans-serif; margin-left: 6px; } .mk.g { color: #17703c; } .mk.f { color: #6b5a1e; } .mk.p { color: #a8322a; }
 .tinsay { margin: 5px 0 0; font: 500 15px/18px var(--ui-body, Inter, sans-serif); }
-#winter { left: 152px; top: 378px; }
+#winter { left: 148px; top: 376px; }
 /* years that have been seen: the yellow edge says that they can be clicked */
 .past { width: 82px; height: 80px; padding: 0; top: 482px; background: #fffaf0; border: 3px solid var(--ui-sun, #ffd43b); border-radius: 4px; box-shadow: 0 2px 5px rgba(50, 28, 10, .5); cursor: pointer; box-sizing: border-box; overflow: hidden; }
 .past:hover { translate: 0 -3px; } .past.on { border-color: #1f9a96; box-shadow: none; }

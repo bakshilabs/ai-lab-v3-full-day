@@ -34,11 +34,11 @@ Paths depend on where the level's page stands. The first lines of every file say
 | `discoveries.js` | The fifteen discoveries, copied word for word from `../WORDS-WRITTEN.md`. |
 | `sensor-model.js`, `pipes-model.js`, `brain-model.js`, `chain-model.js`, `crisis-model.js`, `studio-model.js` | The numbers of levels 1 to 7, with no drawing in them. |
 
-Two things need care. The Crawl Space has its own small scene, because its camera looks straight at the pipe wall, so a level that shows it makes a second scene with `newScene`. The porthole in it is an empty dark glass until the level gives it a picture with `see(texture)`.
+Two things need care. The Crawl Space has its own small scene, because its camera looks straight at the pipe wall, so a level that shows it makes a second scene with `newScene`. The porthole in it shows a still picture of the Bunk Room (`porthole-bunk.jpg`) until the level calls `C.watch(H, 'common')`, which draws that room of the base `H` live. `watch()` calls `H.view(room)`, so the level calls `H.view()` again before it shows the base itself.
 
 ## The checks
 
-`node model-check.mjs` checks the six models against the figures in the briefs. It printed "All 127 passed."
+`node model-check.mjs` checks the six models against the figures in the briefs. It printed "All 143 passed."
 
 `node discoveries-check.mjs` checks the discoveries' points and compares their sentences with `WORDS-WRITTEN.md`. It printed "All passed."
 
@@ -52,11 +52,29 @@ node shoot.mjs --size=1280            all nine into pictures/
 node shoot.mjs --size=1366 --out=t9 2 5    two of them into pictures/t9/
 ```
 
-The finished pictures are `pictures/sample-<n>-<width>.png`, with `pictures/sheet-1280.jpg` and `pictures/sheet-1366.jpg`. The folders `pictures/t1` to `pictures/t5` hold earlier tries.
+The finished pictures are in `pictures/round-2/`, with `sheet-1280.jpg` and `sheet-1366.jpg` beside them. The first set is kept in `pictures/`, and every other folder there holds earlier tries. `python3 yellow-check.py pictures/round-2` counts the pixels near the button yellow and printed "All passed." `demo.html?n=0` shows the tabletop model, `&tester=common` puts the tester in another room and `?n=3&watch=common` shows the porthole's live view.
+
+## What the second round added
+
+- `H.tester(room, value)` gives the hand tester on its low shelf at the same place of the picture in every room, and `H.modelBase()` gives the tabletop model of level 5 on a longer workbench in the Airlock.
+- `MOONS` in `sky.js` says where the two moons stand in a view, in pixels at 1280 by 570.
+- `pose('prop')` is Emeka half sitting on his wheeled board.
+- The gauges are drawn 82 pixels high.
+
+These light and colour figures came out of the tests and differ from the starting values in `ANSWERS.md`:
+
+| Thing | Starting value | Value now |
+|---|---|---|
+| Streaks in the storm | opacity 0.3, 70 pieces | opacity 0.34, 110 pieces, so that the storm is still plain |
+| The supper lamp's light | `#ffb07a` | `#ffa87a`, at 5.6 and not 9 |
+| The supper lamp's shade | `#ff8f4a` | lit `#a8401c` that gives off `#ff8f4a` |
+| The heaters' bars | `#ff9350` | lit `#a8431c` that gives off `#ff9350` at 0.55 |
+| The box beside the battery | `#f08a3c` | `#d4703c`, because the cave's lamps turned it yellow |
+| The cave's lamps | not named | `#ffb490` |
+| The ground's three colours | `#6a443b`, `#cf9f8c`, `#7a4a3c` | the same three, made 2 to 4 times stronger, because this place's light darkens them |
+| The cliff's bands | not named | a third of the way to `#b07f7a`, to sit with the ground |
 
 ## What is still weak
 
-- The storm lays an even amber haze over the base in picture 6, so the people are harder to see than in clear weather.
-- In the postcard view the Common Room's window shows the dark rock of the cliff, because the cliff stands behind that room from that side.
-- In the night picture the second moon is cut by the left edge of the picture at 1280 and is out of it at 1366.
+- The answers put the small moon at 215 across and 150 down in the `sensor` view, but the base stands there, so it is at 92 across and 222 down.
 - Movement, sound and the toys have not been watched by anybody. This machine draws one or two pictures a second, and only still pictures were looked at.

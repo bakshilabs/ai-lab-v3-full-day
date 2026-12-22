@@ -299,6 +299,15 @@ Each is one word or a short name, printed on a thing with no pill or box.
 
 For every prompt: the three answers are of about the same length, none is silly, and the answer Florence means is not the longest. The prompts are supportive, so Florence's sentence for another answer never says "wrong"; it states what the evidence on the sheet shows.
 
+## After the dome's sample pictures (22 December 2026)
+
+`dome/ANSWERS.md` asks for **no new sentence**. The writer is asked only to check four things against sentences already written, and to change nothing unless one of them fails.
+
+- **The mark for water in Harvest Trial has no dash now** (a tick when both tanks are at or above their lines, a cross otherwise). The three water forms of W183c and W183d already fit a cross. No sentence for this level may speak of a tank being "nearly" at its line.
+- **The arrows in Dibber's logbook compare each try with the start.** W264, W265 and W266 fit this as they stand. No sentence may say that the plates went down from one try to the next, because after the second try they are higher than after the first (4 and then 8).
+- **The names of the storm's eight cards (N6, N9, N10, N11, N13, N14, N15, N16) are shown whole**, in at most two lines of 16 pixels on a card 176 pixels wide. No name is shortened. If the writer ever changes one of these names, it must still fit in two lines of at most 18 letters and spaces each, or the builder is told so that the card can grow.
+- **A level that is not open on the dome map shows its name as plain white words**, and the name over a small card of a small Frame is shown under the pointer. Both use the names already written, unchanged.
+
 ## The smallest changes to the record's approved words
 
 The revision brief asks for a list of every approved sentence of the record that says Florence can be wrong or incomplete, with the smallest change that removes only that. For game 16 there is none: the mission briefing, the badge, the career sentence and the fact say nothing of the kind and are used exactly. One recap prompt names Florence as the machine that optimised, and its one-word change is item W251. The record's descriptions of the mini-games say that Florence runs the greenhouse and games the score; they are descriptions for builders and not words for children, and in this plan those actions are Dibber's.
