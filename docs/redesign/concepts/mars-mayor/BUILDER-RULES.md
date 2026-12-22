@@ -2,7 +2,7 @@
 
 Mars Mayor is game 18 of the AI Lab for children aged 8 to 12, designed mainly for children of 10 and 11. One director made every design decision: the story, the place, the look, the cameras, the rules and the numbers. Builders build exactly what is written and make no design decisions of their own. These rules began as the rule files of Rocket Base and the games before it, and take in `docs/redesign/GAMES-7-12-UPDATE.md` and the faults listed in `docs/redesign/FUTURE-UPDATES.md`.
 
-Nothing is built until the owner has seen the plan and the main session says so.
+The plan was revised on 22 December 2026 to follow Part 2's record of game 18 as written, keeping one rule against it: Florence is never wrong. Building starts when the main session says that the six Mars plans have been brought into agreement. If that agreement changes a name or a place in this plan, the changed plan wins over anything you remember from an earlier reading.
 
 ## 1. Read first
 
@@ -18,13 +18,14 @@ Read, in this order: `DIRECTION.md`; your own `levels/<your level>/BRIEF.md`; `c
 
 ## 3. The owner's rules
 
-- **Florence is never wrong, never incomplete and never unsure.** A mistake, a narrow view or an absurd result belongs to [Tally]. Florence reports what happened, lays evidence side by side and passes on what residents say. She never recommends a tray, a plan, a rule, a limit or a setting, and nothing says how sure she is. No screen puts Florence's name on the machine that goes too far or that is rebuilt.
-- There is no budget, coin, star, score, mark out of ten, failable timer or way to lose. The child never sees "points" or a number, fraction or total for discoveries. No meter shows trust, approval or happiness.
-- **No clock can run out.** Whenever time moves by itself, "Pause" stands at the left of Florence's band.
+- **Florence is never wrong, never incomplete and never unsure.** A mistake, a narrow view or an absurd result belongs to [Tally]. Florence reports what happened, lays evidence side by side and passes on what residents say. She never recommends a tray, a plan, a rule, a limit or a setting, and nothing says how sure she is. No screen puts Florence's name on the machine that goes too far or that is rebuilt: the names of levels 4 and 5 and the first recap prompt carry the machine's name, as the writer's file gives them.
+- **The record is followed as written.** Mayor for a Day has a clock on every card that can run out. City Crisis and the final challenge show four measures as figures on the measure board, a storm can end badly and the final day can be lost, and both are tried again. Resident Revolt shows public approval as a figure. Build these exactly as the briefs give them, and add no clock, figure, score or way to lose that a brief does not give. There is no total of the measures, no star and no coin, because the record has none.
+- The child never sees "points" or a number, fraction or total for discoveries: the record keeps the discovery meter non-numeric.
+- Except for the card clock of level 1, whenever time moves by itself "Pause" stands at the left of Florence's band.
 - Mouse only, on laptop and computer screens of 1280 by 720 and 1366 by 768. Nothing is built, tested or adjusted for phones or for touch. Nothing says "swipe" or "tap". Every clock shows the time in figures.
 - Plain British English in full sentences. Words are never cut, covered or shortened: make the sign, button, card or bubble larger, or let it wrap. The smallest text is 14 pixels.
 - The words are "check", "plan", "pollution" and "click", never "lens", "solution", "smoke" or "tap".
-- The child can look, change and test again without limit. Earlier tries stay on show. Repeats play at twice the speed.
+- The child can look, change and test again without limit, except where a brief sets a clock. Earlier tries stay on show. Repeats play at twice the speed.
 - **Yellow means clickable.** The button yellow is used for things the child can click and for nothing else. No lamp, flag, sign, suit, dust, sunrise, warning or bead is that yellow. A button that cannot be used yet is grey and flat.
 - **Only the most likely next press has the turning outline**, and your brief names it for each step. A real decision has no outline. No glow, halo or sparkles anywhere. A thing that only tells has no pill, box, outline or shadow, and words on the picture are white with a thin dark edge.
 - **No menu.** A level's corner holds the one round map button and nothing else stands at the top of the screen.
@@ -33,20 +34,65 @@ Read, in this order: `DIRECTION.md`; your own `levels/<your level>/BRIEF.md`; `c
 - **Everything responds**, through `city/alive.js`, and what is only alive never looks like a button.
 - Nothing on any screen says "trial" or "placeholder". Put no model names in any file. Call no outside service.
 
-## 4. The order of building
+## 4. The order of building, and what to do where a shared part is missing
 
-1. **The shared pieces this game needs from others** are named in `DIRECTION.md`, sections 6, 7 and 9: the map of Mars in the world module, the rewards module, the creative shell and the read-aloud control. The main session says which exist. A builder never builds one of them inside this game.
-2. **The city**, by one builder, in `city/`, with `model-check.mjs` and `discoveries-check.mjs` passing under plain Node.
-3. **The city's ten sample pictures**, at 1280 by 720 and again at 1366 by 768: one from each level's camera at that level's time and light, with the people standing where the brief puts them and with plain grey boxes drawn where the brief's arrangement puts each pressable thing, each label and the discovery slip; and one of the city map. They are judged against the owner's standard by somebody other than the builder, and the city is reworked until each is a picture to be proud of and each arrangement holds at both sizes. Only then are the level builders started.
-4. **The nine levels**, each by its own builder, each proved by `play.mjs` and by `mouse.mjs`.
-5. **The joined game and the city map**, with `game/play.mjs`.
-6. **The proud test**, judged from contact sheets by a design agent who did not build the game, who writes `game/PROUD-PLAN.md`; then a reviewer who plays the whole game with the mouse; then repairs; then the release check of section 7 of `../../BACKLOG-4-6-SHARED-PLAN.md`.
+### First: the city and its sample pictures, by one builder
+
+The first builder makes `city/` and nothing else: `layout.js`, `city.js`, `domes.js`, `tram.js`, `folk.js`, `machines.js`, `measures.js` (the measure board), `wall.js` (the control wall of level 5, with its nine controls working and no look ahead), the five model files, `rack.js`, `discoveries.js`, `click.js`, `alive.js`, `city-sound.js`, `record.js` and `README.md`. `model-check.mjs` must reproduce every line of `model-runs/RESULT.txt` and every outcome in the briefs, and `discoveries-check.mjs` must pass, both under plain Node.
+
+Then the first builder takes these eleven sample pictures, each at 1280 by 720 and again at 1366 by 768, into `city/pictures/samples-<run>/`. Each is taken from that level's camera at that level's time and light, with the people standing where the brief puts them, and with plain grey boxes drawn where the brief's arrangement puts each pressable thing, each label, the measure board and the discovery slip.
+
+1. The opening: the Town Hall steps at 08:10, with [Ama], the crowd, the flag table and the short flagpole.
+2. Mayor for a Day: the desk, with a grey box for the held card and its clock, the three trays, the pinboard and [Ama].
+3. City Crisis, the first evening at dust 0.35: [Ravi] and [Ama] at the rail, the whole city, twelve plates, the day wheel, the crate, the strip and the measure board.
+4. City Crisis, day 2 at dust 0.7, which is the dimmest picture in the game.
+5. Resident Revolt: the six residents with their signs, the tram map board, the lectern and the strip.
+6. Level 4, the absurd square at 07:30, with the four absurd things, the mended pipe and the runners.
+7. Level 4, the Rule Room, with [Tally], the rule card, the plate tray, the bell and the lever.
+8. Level 5: the control wall, with [Ama], [Tally] and the city through the glass.
+9. The final challenge: Clinic Street at 12:00 in the dust, with the rule book card, the day strip and the measure board.
+10. My Mars City: the starting settlement from the south at noon, with grey boxes for the tray, the signpost and the view buttons.
+11. The closing: the roof terrace at the blue sunset with five faces, and the city map from its high corner.
+
+The sample pictures are judged against the owner's standard by somebody other than the builder, and the city is reworked until each is a picture to be proud of and each arrangement holds at both sizes. Only then are the level builders started. A level whose boxes do not hold is reported with the picture, and the director's brief is changed before that level is built.
+
+### Then: the levels, in this order
+
+1. Level 1, Mayor for a Day, because it proves the cards, the trays, the clock and the consequence films that later levels reuse as marks.
+2. Level 3, Resident Revolt.
+3. Level 4, [Tally] Goes Too Far.
+4. Level 2, City Crisis, which has the largest model and the hardest picture.
+5. Level 5, Build [Tally] 2.0.
+6. Level 6, the final challenge, which needs level 5's wall and record.
+7. Level 0, the opening, with the ride.
+8. Level 8, the closing.
+9. Level 7, My Mars City.
+10. The joined game and the city map, in `game/`, with `game/play.mjs`.
+
+Levels 1, 3, 4, 2 and 5 do not depend on one another and may be built at the same time by different builders. Level 6 waits for level 5. Levels 0, 8 and 7 and the joined game wait for the main session to say which shared parts exist.
+
+### Then: the proud test
+
+It is judged from contact sheets by a design agent who did not build the game, who writes `game/PROUD-PLAN.md`; then a reviewer plays the whole game with the mouse; then repairs; then the release check of section 7 of `../../BACKLOG-4-6-SHARED-PLAN.md`.
+
+### Where a shared part does not exist yet
+
+A builder never builds a shared part inside a shared folder. Where one is missing, the builder makes exactly this stand-in, inside this game's folder, and writes in `QUESTIONS.md` that it did. Each stand-in is one file with one entry point, so that it can be replaced by the shared part in one place.
+
+- **The map of Mars.** Stand-in: `game/mars-map-standin.js`. One full picture of the red plain from high up, with the city small in the middle and the relay station on its hill at the left, drawn from `city/`. One raised yellow signboard for Mars Mayor stands by the city and has the turning outline; one click starts the ride. The round corner button goes to the AI Lab start page. No other game is shown. Florence's band carries W39.
+- **The postcard reveal, the badge and the stamp.** Stand-in: `game/rewards-standin.js`, called once as `reward({ postcard, fact, factPicture, badgeTitle, career, line, stamped })`. It shows one card in the middle of the picture above Florence's band: the postcard's picture, the celebratory line, the badge drawn in code with its title, and the career sentence beside the badge. When `stamped` is true, a round stamp is pressed on to the card's corner with one soft sound and the card turns over to show the fact and its picture, with a button to turn it back. When it is false the card is whole, with no empty place and no word about anything missed. One yellow button closes it. It writes `rewards: { badge: true, postcard: true, stamped }` into `marsmayor.game.v1` and never removes anything.
+- **The Passport and the Future Earth Explorer badge.** No stand-in. Nothing in this game shows or mentions either.
+- **The creative-play frame.** Stand-in, inside `levels/7-my-mars-city/`: the world is saved to `marsmayor.creative.v1` after every change and read when the level opens; undo goes back one change at a time to the start of the visit; the reset asks once (W172 and W173) and clears only that key; the button at the right of the band leaves at any moment.
+- **The three choices on a finished game.** Stand-in, in `game/index.html`: when `marsmayor.game.v1` says the mission is complete, the title screen shows three raised yellow buttons in a row, "Continue Creating", "Replay Mission" and "My Discoveries", and the first has the turning outline. The first opens level 7. The second asks once and then clears `marsmayor.v1` and the present attempt's discoveries, and never the creative world or `rewards`. The third opens the reward card again with the discovery module's book beside it.
+- **Read-aloud.** No stand-in. Leave the clear square of 44 pixels at the left of every band, card and board, as the direction says, and build nothing in it.
+- **Points that belong to one attempt.** Stand-in: at the press that keeps the final day, the joined game reads the discovery module's present count for `marsmayor.discovery.v1`, sets `stamped` to true if it is 75 or more of the ledger's 100, and writes it once.
+- **Anything else that is missing.** Stop, and say what is missing in `QUESTIONS.md` and in your report.
 
 ## 5. Rules that belong to this game
 
 1. **Nobody is hurt, cold, thirsty, frightened or in danger, and nobody is angry with the child.** A bad result is a queue, a trickle, a long warm walk, a pile of slips, a hall of dust. Residents are cross with the rule, and say so with painted signs and folded arms, never with shouting faces.
 2. **[Tally] is never wicked and never mocked.** It is proud of its count and puzzled by the fuss. It never disobeys a rule.
-3. **Feelings are shown by what people do**, never by a meter, a number, a bar or floating hearts.
+3. **What people do changes before any figure does.** On the measure board the lamps move only after the people in the picture have shown what happened. No floating hearts, faces or thumbs.
 4. **A neighbourhood is told by its emblem as well as its colour**, on doors, sleeves, stop boards and every card.
 5. **Every count is of real things** and says what it counts and what it is out of.
 6. **The inside of a dome is always brighter and greener than the outside**, and the garden, the fountain, the tram and the greenhouses are the most attractive things in every picture.

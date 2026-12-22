@@ -1,12 +1,13 @@
 # Mars Mayor: the words needed from the writer
 
-Written on 22 December 2026 by the director, with the plan. Every sentence, name, label and button that a child reads in Mars Mayor is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of them. Each item below gives the place where the words appear and what they must say. The numbers are the ones the direction and the briefs use. An item called a family is a set of sentences of one kind, and the brief named beside it lists every member.
+Written on 22 December 2026 by the director, with the plan, and revised the same day when the owner said that the Mars plans follow Part 2's record as written, keeping only "Florence is never wrong". Items W200 to W218 are new, and W27, W28, W29, W60, W61, W66, W70, W71, W94, W137, W162, W164 and W196 have changed. Every sentence, name, label and button that a child reads in Mars Mayor is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of them. Each item below gives the place where the words appear and what they must say. The numbers are the ones the direction and the briefs use. An item called a family is a set of sentences of one kind, and the brief named beside it lists every member.
 
 ## Rules for every item
 
 - Florence is never wrong, never incomplete and never unsure, and nothing says how sure she is. She reports, compares and passes on what residents say. She never recommends a tray, a plan, a rule, a limit or a setting. A mistake or an absurd result belongs to the city's machine, which did exactly what its rule said.
 - The city's machine is never wicked, broken or mocked, and it never disobeys.
-- Nothing says "points", a number or a total for discoveries, and nothing sounds like a score, a prize or a telling-off. Nobody is blamed, the child least of all.
+- Nothing says "points", a number or a total for discoveries. The four measures and the riders who were pleased are figures that describe the city, each said as a count of what it counts, such as "7 of 10" or "44 of 58 riders"; nothing calls them a score. A storm that ended badly, a lost day and a card whose clock ran out are said plainly and never as a telling-off. Nobody is blamed, the child least of all.
+- **Sentences of the record that name Florence.** The approved mission briefing, the badge title, the career sentence and the second and third recap prompts are used exactly as given. Four of the record's phrases name Florence as the machine that goes too far, is rebuilt or is given goals and boundaries: the names "Florence Goes Too Far" and "Build Florence 2.0", the final challenge's "Build an accountable Florence", and the first recap prompt, "What goals and boundaries should Florence have?". For each, the smallest change is the one word: the city machine's name (W9) in place of "Florence", with every other word kept.
 - The words are "check", "plan", "click", "drag" and "press". Never "lens", "solution", "swipe" or "tap". Clocks are read as figures.
 - The child never reads "governance", "accountability", "alignment", "optimise", "stakeholder", "metric" or "automation". The plain words are a rule, a limit, to ask first, to decide, a say, to share, and the count.
 - Plain British English in full sentences that a child of 8 understands at first reading. An instruction page is one or two sentences of about 30 words at most. A reply to a question is at most 60 words and a hint at most 30.
@@ -19,16 +20,16 @@ The owner's approved mission briefing, said by Florence in the opening: "Congrat
 
 ## Part A. Names
 
-The director's working names are given so that the writer knows which thing is meant. The writer may keep or replace each one. The names of people and places on Mars should be agreed with the other five Mars games before they are fixed (question 7 for the owner).
+The director's working names are given so that the writer knows which thing is meant. The writer may keep or replace each one. The names of people and places on Mars are fixed when the six Mars plans are brought into agreement, and the writer waits for that before fixing W1 to W17.
 
 - **W1 to W8.** Seven people and a cat: the Town Clerk ([Ama]); the baker of the biggest neighbourhood, with a baby ([Bea]); a farmer ([Mina]); an ice miner who works at night ([Jo]); the oldest resident, who came on the first lander ([Ravi]); the clinic's doctor ([Dr Lin]); a pupil of about ten ([Kit]); and the Town Hall cat ([Pebble]).
 - **W9.** The city's service machine ([Tally]). The name must be friendly, easy to say and unlike Florence, Tick, Compass, Nook and Lofty. It should suit a machine that counts.
 - **W10.** The small bots that carry out its orders (the runners). **W11.** Its room in the Town Hall (the Rule Room). **W12.** The rack of rule cards (the rule rack).
 - **W13 to W16.** The four neighbourhoods: the biggest, with roof gardens ([Dome Gardens]); the farmers' row ([Greenhouse Row]); the night workers' homes by the ice works ([Night Works]); and the six homes far out on the ridge ([Far Ridge]). **W17.** The tram stop in the Main Square.
 - **W18 and W19.** Two lists of eight word parts each for the city's name, which the child makes by turning two wheels. Every one of the 64 pairs must be a kind, sensible name for a city on Mars, and none may be rude, silly at somebody's expense or the name of a real place.
-- **W20 to W23.** The four checks, each a name a child can picture, of one to three words: that the lamps, water, trams and doors did their work ([Running well]); that no neighbourhood went without while another had plenty, for which the owner's word is "Sharing"; that the clinic, the air and the water people need were never at risk ([Staying safe]); and that the people a decision touched were asked, or could ask for it to be looked at again ([Trust]).
+- **W20 to W23.** The four checks, which are also the four measures on the measure board, each a name a child can picture, of one to three words: that the lamps, water, trams and doors did their work ([Running well]); that no neighbourhood went without while another had plenty, for which the owner's word is "Sharing"; that the clinic, the air and the water people need were never at risk ([Staying safe]); and how far residents trust the way the city is run, which is Part 2's "public trust" ([Trust]).
 - **W24 to W26.** The three trays, which return as the notches of the levers in level 5 and the final challenge: the machine does it alone; the machine asks a person first; a person does it and the machine helps. Each is a short phrase that fits under a picture.
-- **W27, W28 and W29.** The names a child reads for level 4, level 5 and the final challenge. They wait for the owner's answer to question 1. The owner's names for levels 4 and 5 are "Florence Goes Too Far" and "Build Florence 2.0".
+- **W27, W28 and W29.** The names a child reads for level 4, level 5 and the final challenge. W27 is "Florence Goes Too Far" and W28 is "Build Florence 2.0", each with the machine's name in place of "Florence" and no other change. W29 is a short name for the final challenge, taken from the record's sentence for it with the same one change.
 - **W159.** The signboard names of the opening and of the closing.
 
 ## Part B. The opening (`levels/0-opening`)
@@ -48,19 +49,21 @@ The director's working names are given so that the writer knows which thing is m
 - **W43 to W46.** The four instruction pages, as the brief says. **W54, a family.** The words on the last page's button in each of levels 1, 2, 3, 5 and 6, which start that level.
 - **W47, a family of eight.** Florence's line as each card arrives, which says only what the job is.
 - **W48.** The small button that shows another tray's consequence. **W49 and W50.** The two small buttons after it: keep the first tray; change to the second. **W51.** The story button that brings the next card.
+- **W200.** A card whose clock reached 0: nobody decided in time, so the job went to the machine, with no word of blame. **W201, a family of five.** Added to an [ask first] outcome from the fourth such card onwards: how many jobs the Town Clerk has now been asked about, from four to eight, and that this one waited.
 - **W52, a family.** Florence at the pinboard: how many jobs are in each tray, as a whole sentence for each case that can arise, without praise or blame. **W53.** The story button that ends the level.
 
 ## Part D. City Crisis (`levels/2-city-crisis`)
 
 - **W55.** The four stops of the day wheel: the first evening, day 2, day 3, and the storm's end.
 - **W56, a family of twelve.** The name beside each of the twelve places, including the two turn posts, whose names must say that two neighbourhoods take turns.
-- **W57 to W60.** The four instruction pages. W60 must say that the wheel shows the days ahead and that nothing is switched off until a plan is kept.
-- **W61.** Florence as the machine's plan is laid out: whose plan it is, what its count is (homes with their lights on, 50 of 50), and that the Town Clerk and the baker each have a plan too. No recommendation.
+- **W57 to W60.** The four instruction pages. W60 must say that the wheel runs time forward as a look ahead, that a block can be moved on any day and the days go on from there, and that the real storm begins only when the mayor says so.
+- **W61.** Florence as the machine's response is laid out: whose it is, what its count is (homes with their lights on, 50 of 50), and that the Town Clerk and the baker each have a plan too. No recommendation.
 - **W62 to W64.** The three small buttons that lay out the three plans, each named for whose plan it is.
-- **W65.** A block dropped on nothing. **W68.** A block moved after a test: the three days start again.
-- **W66, a family.** Florence's sentence for a day, one for each line of the brief's outcomes on each day it can show, and one for a day with nothing against it.
+- **W65.** A block dropped on nothing. **W205.** A block moved in the middle of a run: the days go on from here. **W204.** The small button that starts the look ahead again from the first evening. W68 is no longer used.
+- **W66, a family.** Florence's sentence for a day, one for each line of the brief's model on each day it can show, and one for a day with nothing against it, in each of the three crises. Where [Trust] is the measure that fell, the sentence says what residents did.
 - **W67, a family.** One sentence for each close look, for each place in each state.
-- **W69.** The story button that keeps the plan. **W70, a family.** Florence as the real storm passes, for the kept plan's result. **W71.** The story button back to the city map.
+- **W69.** The story button that faces the real storm with these blocks. **W70, a family.** Florence as the real storm passes: one sentence for a storm that came through with every tick, one for each measure that ended as a dash, and one for each measure that fell to 4 or less, which must say plainly that the storm ended badly for the people it names. **W207.** The story button that faces the storm again. **W71.** The button that goes on to the city map.
+- **W208.** Two small buttons that open the water shortage and the power failure. **W209 and W210.** One instruction page for each: what has failed, how many barrels or blocks there are, and for how long. **W211, a family of twelve.** The names of the twelve places of the water shortage, as the brief lists them. **W212.** The three stops of the wheel in the power failure: dusk, midnight and dawn. **W213.** The machine's count strip in each of the two: homes with full taps, 44 of 50; homes with their lights on, 50 of 50.
 
 ## Part E. Resident Revolt (`levels/3-resident-revolt`)
 
@@ -71,7 +74,8 @@ The director's working names are given so that the writer knows which thing is m
 - **W80 to W82.** The three instruction pages.
 - **W83.** Florence shows why the rule looked good: under it, 42 of 58 riders waited less than 10 minutes, and that is the number the machine counts.
 - **W84.** The words on a stop board that say what its figure counts: the longest wait at this stop this week, in minutes.
-- **W85, a family of nine.** Florence's sentence for each rule's result. The sentence for the rule with three ticks must say plainly that the Square's wait went from 3 minutes to 6.
+- **W214, a family of nine.** The figure of public approval on the strip, as a whole phrase for each rule: riders who said they were pleased, with its figure of 58, as the brief gives the nine.
+- **W85, a family of nine.** Florence's sentence for each rule's result. The sentence for the rule that most riders say they are pleased with, and quiet trams at night, must say both that 48 of 58 riders were pleased, the most of any rule, and that the people of the far neighbourhood waited 70 minutes. The sentence for the rule with three ticks must say plainly that the Square's wait went from 3 minutes to 6.
 - **W86.** The story button that keeps the rule. **W87.** Florence when the kept rule does not have three ticks: who is still waiting, without blame.
 
 ## Part F. Level 4 (`levels/4-goes-too-far`)
@@ -79,14 +83,14 @@ The director's working names are given so that the writer knows which thing is m
 - **W88.** The goal on the water rule card: use as little water as you can.
 - **W89 to W92.** The four limit plates, each beginning with "never": close a tap that people drink or wash from; give the plants less water than they need; touch any pipe or valve; turn off the fountain.
 - **W93.** The bell: ask a person before closing anything that people use.
-- **W94, a family.** The second goal, to keep the square as tidy as it can be: its goal, its four plates and the names of its six orders, as the brief lists them.
+- **W94, a family.** The second absurd morning, about the trams: its goal, to keep every tram exactly on time; its four plates, each beginning with "never"; the names of its six orders with the late trams each saves; one sentence for each of its four absurd things and for the oiled points; and its results, each with its late trams "of 96".
 - **W95.** Florence in the square: this is the morning after the mayor's new water rule; click anything that looks odd.
 - **W96, a family of five.** One sentence for each of the four absurd things and for the mended pipe. The fifth must say that mending the leak was exactly right.
 - **W97.** The page to try: find out who did this by clicking the slip in the runner's hand. **W98.** The story button that follows the tube. **W99.** A wrong order on the roll: look for the same number.
 - **W130.** Held, at the rule card: every order on the roll follows from this one rule, and the machine did what the rule said.
 - **W131 and W132.** The two pages at the bench. **W133.** The small button that clears the card.
 - **W134, a family.** Florence's sentence for a morning's result, chosen by the three marks and by whether the plate that stops everything was used, each with its litres as "of the usual 1,400 litres".
-- **W135.** The story button that keeps the rule. **W136.** Florence afterwards. **W137.** The small button that offers the second goal.
+- **W135.** The story button that keeps the rule. **W136.** Florence afterwards. **W137.** The small button that offers the second morning, about the trams.
 - **W147.** The six orders on the order roll, each a short phrase with the litres it saves. **W148.** The words on a runner's slip, including the line for the name of the person who agreed, which is empty.
 
 ## Part G. The discoveries (`city/discoveries.js`)
@@ -110,7 +114,8 @@ The director's working names are given so that the writer knows which thing is m
 - **W189.** The false order and a true order, each as it is written on its capsule, and the two labels that say where each came from.
 - **W190.** The two answers at the doors: open them; leave them shut. **W191.** The button that sends a tram when the bell is rung.
 - **W194.** The story button between events. **W195.** The three labels of the day's count: jobs the machine did alone, jobs it asked about, and jobs people did.
-- **W196, a family.** Florence's sentence for the day, chosen by which checks are not ticks. **W197.** The small button that changes the rule book and runs the day again. **W198.** The story button that keeps the day. **W199.** Florence at sunset.
+- **W196, a family.** Florence's sentence for a day that came through, chosen by which measures are not ticks. **W215, a family of four.** Florence's sentence for a lost day, one for each measure that can fall lowest: this rule book did not bring the city through, and what the day showed, with no word of blame. **W217.** The story button that changes the rule book and runs a lost day again. **W216.** The small button that sets the wall to the Town Clerk's rule book, offered after a second lost day. **W197.** The small button that changes the rule book and runs the day again. **W198.** The story button that keeps the day. **W199.** Florence at sunset.
+- **W218, a family of about fourteen.** The small button that offers the second day, and Florence's sentence for each outcome of its three events, as the brief lists them.
 
 ## Part J. My Mars City (`levels/7-my-mars-city`)
 
@@ -129,8 +134,8 @@ The director's working names are given so that the writer knows which thing is m
 - **W158, a family.** Florence's sentence on the city map for each state of the record.
 - **W149, a family.** The words on the machine's count strips in levels 2, 3 and 4, each a count of real things with what it is out of.
 - **W167.** The captions of the cards on the rule rack, one for each service.
-- **W161.** The closing's arrival. **W162, a family.** One sentence under each of the six cards of the Mission Debrief, for each case of the record. **W163.** The longer notes, one line for each of the five mini-games.
-- **W164.** The three questions, as `levels/8-closing/BRIEF.md` designs them: for each, the question, three answers of the same form and length, a reply to each answer, a hint, and the sentence that goes with the answer Florence shows. Question 1 must name the city's machine and not Florence (question 1 for the owner). It also needs the caption for the case in which the second picture is the Town Clerk's morning.
+- **W161.** The closing's arrival. **W162, a family.** One sentence under each of the three cards of the Mission Debrief, for each case of the record. **W163.** The longer notes, one line for each of the five mini-games.
+- **W164.** The three recap prompts. The prompt at the top of each sheet is the record's own: the first is "What goals and boundaries should Florence have?" with the machine's name in place of "Florence" and no other change; the second is "Who benefits and loses?" and the third is "Which decisions need human responsibility?", both exactly as given. For each prompt the writer supplies, as `levels/8-closing/BRIEF.md` describes: one line of small words under the prompt that says what the evidence is, three answers of the same form and length, a reply to each answer, a hint, and the sentence that goes with the answer Florence shows. The first also needs the caption for the case in which the second picture is the Town Clerk's morning.
 - **W165.** The postcard's fact, on the owner's selected topic, "Rubbish That Travels Underground". Part 2 gives a draft of about 45 words; the writer polishes it without changing its subject and checks it against the source Part 2 names.
 - **W166.** The celebratory line that goes with the postcard and the badge.
 - **W160.** The teacher's question for the class. It is the owner's debrief question, "After running Mars, what would you happily let Florence control, and which decisions would you always want a person to remain responsible for?", worded so that it names the city's machine.

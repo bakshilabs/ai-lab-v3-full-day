@@ -1,12 +1,12 @@
 # Mars Mayor: the direction
 
-Mars Mayor is game 18 of the AI Lab, for children aged 8 to 12, and it is designed mainly for children of 10 and 11. It is the last game of chapter 3, on Mars, and the last of all eighteen. This document is the whole direction of the game. One director made every decision here: the story, the place, the cameras, the light, the activities, the numbers, the pace and the sound. Builders build what is written and make no design decisions of their own. It was written on 22 December 2026 to `docs/redesign/MARS-DIRECTORS-BRIEF.md`. It is a plan only: nothing is built until the owner has seen it.
+Mars Mayor is game 18 of the AI Lab, for children aged 8 to 12, and it is designed mainly for children of 10 and 11. It is the last game of chapter 3, on Mars, and the last of all eighteen. This document is the whole direction of the game. One director made every decision here: the story, the place, the cameras, the light, the activities, the numbers, the pace and the sound. Builders build what is written and make no design decisions of their own. It was written on 22 December 2026 to `docs/redesign/MARS-DIRECTORS-BRIEF.md` and revised the same day to `docs/redesign/MARS-REVISION-BRIEF.md`, after the owner said of the Mars plans: "the only rule you should keep is Florence is never wrong. otherwise, follow the new brief." Building starts when the six Mars plans have been brought into agreement, without the owner seeing this plan again, so it is written to be built from as it stands.
 
 The director has written no sentence for a child. Every name in square brackets in this plan, such as [Run the three days], is a working name that tells builders and the writer which thing is meant. It is not a word for the screen. The real words come from the project's writer and are listed, each with its place and what it must say, in `WORDS-NEEDED.md`. The names of people, of the city's machine and of the neighbourhoods are working names too, and are in that list. Words that already exist in the shared parts ("Start", "Next", "Back", "Show me", "Skip the instructions", "Pause", "Give me a hint", "Skip the questions", "Next question", "Go on", "Turn the page") are used as they are.
 
 If you are a builder, read this document, then `BUILDER-RULES.md`, then the brief of your own level in `levels/<n>-<name>/BRIEF.md`.
 
-The newest design reference is "Mini-Game Design Bible, Part 2" (`docs/briefs/mini-game-design-bible-part-2.txt`, the record of game 18 from line 2655). Its five mini-games, its final challenge, its three recap prompts, its approved mission briefing, its badge title, its career sentence, its creative direction and its postcard topic are the owner's, and this plan keeps all of them. Where that document goes against one of the owner's standing rules, the standing rule wins, and section 15 lists each such place.
+The newest design reference is "Mini-Game Design Bible, Part 2" (`docs/briefs/mini-game-design-bible-part-2.txt`, the record of game 18 from line 2655). Its five mini-games, its final challenge, its three recap prompts, its approved mission briefing, its badge title, its career sentence, its creative direction and its postcard topic are the owner's, and this plan follows the record as written: its clock in the first mini-game, its live simulation with four moving measures, its crises that can end badly, its final simulation that must be come through, its three recap prompts in its own words, its rewards and its time plan. The owner's earlier rules against budgets, scores, timers that run out, asking again and free play give way to the record wherever they disagree with it. One rule is kept against the record: Florence is never wrong, never incomplete and never unsure. Section 15 lists what that one rule changes, and what the record asks for that could not be followed.
 
 ## 1. The idea of the hour
 
@@ -29,7 +29,7 @@ The child arrives by tram from the relay station of Mars Signal Crisis and is sw
 3. After the storm, residents stand in the square with signs. The tram rule has been leaving the same few people waiting for most of an hour. The mayor walks among them, hears them, reads the stop boards, changes the rule and runs the week again.
 4. The mayor gives the machine a sensible new goal, to save water. The next morning the fountain is dry, the showers are locked and the lettuces are drooping, and the machine is proud of its count. The mayor follows the orders back to the rule and bolts limits on to it.
 5. The mayor rebuilds the machine's whole rule book: what comes first, what it must never do, what it may look at, when it must ask, and a bell that anybody can ring.
-6. The rebuilt machine runs the city through its longest day, with five things happening one after another. The mayor watches, decides what the rule book hands to a person, and may stop the day and change the rule book.
+6. The rebuilt machine runs the city through its longest day, with five things happening one after another. The mayor watches, decides what the rule book hands to a person, and may stop the day and change the rule book. The day can be lost, and a lost day is run again under a better rule book.
 
 Then the child builds a small settlement of their own, as they like, for as long as they like. The hour ends at sunset on the Town Hall roof. A sunset on Mars is blue, and after it Earth shows as a bright point low in the sky.
 
@@ -48,20 +48,22 @@ The owner's documents give Florence the part of the system that runs the city, t
 - **[Tally]'s count is always on show.** Whenever [Tally] has chosen something, a paper strip from its chest shows the one thing it counted and the figure, as a count of real things, for example homes with their lights on, 50 of 50. Clicking the strip turns it over to show, in pictures, the things it did not count. This is how the child sees why an efficient plan looked good.
 - **[Tally] can be fooled by a message.** In the final challenge a false order arrives over the relay. Whether [Tally] acts on it depends on the child's rule book.
 
-The approved mission briefing says that "Florence can help run many services". It is used exactly as the owner gave it, and it stays true in this plan: Florence helps the mayor run the services by carrying the mayor's rules to [Tally] and by reporting what [Tally] did. The names of mini-games 4 and 5, the first recap prompt and the sentence of the final challenge all name Florence as the machine that goes too far or is rebuilt. Those are questions for the owner (`QUESTIONS-FOR-OWNER.md`, question 1). Until the owner answers, this plan calls the two levels by the owner's names in its headings, and no builder puts either name on a screen.
+The approved mission briefing says that "Florence can help run many services". It is used exactly as the owner gave it, and it stays true in this plan: Florence helps the mayor run the services by carrying the mayor's rules to [Tally] and by reporting what [Tally] did. The names of mini-games 4 and 5, the first recap prompt and the sentence of the final challenge all name Florence as the machine that goes too far or is rebuilt. The one rule kept against the record decides them: each is used as the record gives it with the machine's name in place of Florence's and nothing else changed (W27, W28, W29 and W164). They are listed in `QUESTIONS-FOR-OWNER.md` as a question that building does not wait for.
 
 The human who gives the true answer where one is needed is **[Ama], the Town Clerk**. She has lived in the city since it was six huts, knows every resident, and swears the mayor in. The child is never asked to know how a water works or a tramway runs. The child's work is to look, to listen, to compare, to test and to decide.
 
 ### The four checks (the same in every level)
 
-The game always gives the checks, and the child never picks them. Their names are needed from the writer (W20 to W23); "Sharing" is already the owner's word for fairness.
+The game always gives the checks, and the child never picks them. They are Part 2's efficiency, fairness, safety and public trust. Their names are needed from the writer (W20 to W23); "Sharing" is already the owner's word for fairness.
 
 - **[Running well]**: the lamps, water, trams and doors did their work.
 - **[Sharing]**: no neighbourhood went without while another had plenty.
 - **[Staying safe]**: the clinic, the air and the water that people need were never put at risk.
-- **[Trust]**: the people a decision touched were asked, or could ask for it to be looked at again.
+- **[Trust]**: how far the residents trust the way the city is run. It is Part 2's "public trust". It rises when the people a decision touched were asked, or could ask for it to be looked at again, and when things are shared and safe; it falls when a group is left out or surprised, and it comes back slowly.
 
-Results are evidence first. The child sees what happened in the city, with faces, then reads a sentence with a count of real things, and only then sees a tick, a dash or a cross beside the name of each check that the level uses. A tick, a dash and a cross are three different shapes, so nothing depends on colour. No level shows a meter, a bar or a figure for trust, approval or happiness. How people feel is shown by what they do: they wave, gather, picnic, queue, fold their arms, draw their curtains, or stand in the square with signs.
+Results are evidence first. The child sees what happened in the city, with faces, then reads a sentence with a count of real things, and only then sees a tick, a dash or a cross beside the name of each check that the level uses. A tick, a dash and a cross are three different shapes, so nothing depends on colour.
+
+**In City Crisis and in the final challenge the four checks are measures with figures**, as Part 2 asks when it says that efficiency, fairness, safety and public trust move differently. Each is a figure from 0 to 10 on the measure board, shown as ten lamps and as "7 of 10", and each moves while the city runs; [Trust] moves last and comes back most slowly. A figure of 8 to 10 gives a tick, 5 to 7 a dash and 0 to 4 a cross. In Resident Revolt public approval is a figure too: riders who said they were pleased, of 58. There is no total of the four, no star and no score for the child: the figures describe the city. What people do always changes before the figures do: they wave, gather, picnic, queue, fold their arms, draw their curtains, or stand in the square with signs.
 
 ### How a warning looks
 
@@ -73,7 +75,7 @@ What the child chooses truly changes what happens, because each level is decided
 
 ### What can never happen
 
-Nobody is hurt, frightened, cold, thirsty or in danger on the screen. Every failure in this game is an inconvenience with a comic side, caught by a person or by a lock that needs no machine: a tap that gives a trickle, a queue, a long walk through a warm glass tube, a clinic that moves to the Town Hall for an evening, a hall full of dust that the runners sweep up. The air inside the domes is never at risk in any outcome. Nobody is ever angry at the child; residents are cross with the rule. A protest in this game is a friendly crowd with painted signs and a brass band of two. Nothing breaks that cannot be mended by the next morning.
+Nobody is hurt, frightened, cold, thirsty or in danger on the screen. Every failure in this game is an inconvenience with a comic side, caught by a person or by a lock that needs no machine: a tap that gives a trickle, a queue, a long walk through a warm glass tube, a clinic that moves to the Town Hall for an evening, a hall full of dust that the runners sweep up. The air inside the domes is never at risk in any outcome. A storm in City Crisis can end badly and the final day can be lost, as Part 2 asks, and both are tried again; even then nobody is hurt, and what the child sees is a city that did not work well for some of its people. Nobody is ever angry at the child; residents are cross with the rule. A protest in this game is a friendly crowd with painted signs and a brass band of two. Nothing breaks that cannot be mended by the next morning.
 
 ## 4. The place: one city, built once
 
@@ -81,7 +83,7 @@ The city is built once, in `city/`, by one builder before any level is started, 
 
 ### The scale and the grid
 
-The city stands on a plot of 40 by 28 squares of the same size as the squares of the earlier games' maps, on a rust-red plain with a low ridge to the north-east and a dry channel to the south. `city/layout.js` holds the plot as plain data that a Node script can read. Whether this plot is a continuation of the place that the directors of Mars Landing, Mars Base and Mars Farm are planning cannot be settled from here, because those plans are being written at the same time. This plan therefore describes the city as it must be for this game, and the main session should bring the six Mars plans into agreement before a builder starts (`QUESTIONS-FOR-OWNER.md`, question 7).
+The city stands on a plot of 40 by 28 squares of the same size as the squares of the earlier games' maps, on a rust-red plain with a low ridge to the north-east and a dry channel to the south. `city/layout.js` holds the plot as plain data that a Node script can read. Whether this plot is a continuation of the place that the directors of Mars Landing, Mars Base and Mars Farm are planning cannot be settled from here, because those plans are being written at the same time. This plan therefore describes the city as it must be for this game, and section 16 gives the one design agent who brings the six Mars plans into agreement what it needs.
 
 ### The landmarks
 
@@ -143,18 +145,18 @@ Each choice leaves a mark that the child can see on the city map and in every la
 
 - **The opening** puts the child's flag on the Town Hall, on the trams and on the mayor's sash, and the city's name over the door.
 - **Mayor for a Day** puts a small enamel sign on each of the eight things that were sorted: a runner for "the machine alone", a bell for "ask first" and a hand for "a person". The eight signs stay on the lamps, the tube inlets, the outer doors, the Far Ridge stop, Clinic Street, the three new homes, the empty dome and the air tanks.
-- **City Crisis** leaves the storm plan painted on the battery store as six bright squares in the places the child kept on, and a small shelter over whichever pump the child protected.
+- **City Crisis** leaves the plan the child faced the storm with painted on the battery store as six bright squares, and a small shelter over whichever pump the child protected.
 - **Resident Revolt** changes the tram stop boards to the child's rule, turns the protest signs into bunting across the square if every stop is within its limit, and gives the night tram its quiet lamp if the child chose it.
 - **Florence Goes Too Far** fixes the child's limit plates to the fountain and the taps, and hangs the bell by the Town Hall door if the child hung it on the rule.
 - **Build Florence 2.0** repaints [Tally]'s cap in the flag's colour and hangs a bell in the square, and in each neighbourhood, if the child switched the bell on.
 - **The final challenge** leaves the city lit at sunset and the child's rule book as a plaque beside the Town Hall door.
 
-The city is never worse at the end of a level than at its beginning. A plan that tested badly is put right by the next morning, and the mark is always of the plan the child kept.
+A storm that ended badly and a lost day are mended by the next morning, and the mark is always of the plan the child kept or last faced.
 
 ## 6. How the game begins: the title, the map of Mars and the journey in from Mars Signal Crisis
 
 1. **The title screen**: the game's name and one "Start" button, made with `titleBeat()` of the shared world module in `docs/redesign/concepts/world/`. Nothing else is on the screen.
-2. **The map of Mars.** The shared world module knows the twelve towns of Earth. Chapter 3 needs a map of the six places on Mars, which no game has built. It is a shared piece of work and belongs to the world module's own builder, not to any one game; `QUESTIONS-FOR-OWNER.md`, question 7, asks who designs it. This game needs from it: the id `mayor`, the test that says the game is finished on this device, a sign for Mars Mayor, and the route from the relay station of game 17 to the city. If it does not exist, the builder of the opening stops and says so in `QUESTIONS.md`. Every game can be opened in any order, so the map never treats this game as locked.
+2. **The map of Mars.** The shared world module knows the twelve towns of Earth. Chapter 3 needs a map of the six places on Mars, which no game has built. It is a shared piece of work and belongs to the design agent who brings the six Mars games into agreement, not to any one game. This game needs from it: the id `mayor`, the test that says the game is finished on this device, a sign for Mars Mayor, and the route from the relay station of game 17 to the city. If it does not exist when the opening is built, the builder makes the stand-in that `BUILDER-RULES.md`, section 4, specifies. Every game can be opened in any order, so the map never treats this game as locked.
 3. **One press starts the journey**, and it lasts 12 seconds. The child and Florence board the white tram at the relay station on its hill, where the dish that the child mended in Mars Signal Crisis is turning. A teal point of light, the signal, runs along the tube beside the rail ahead of the tram, carrying the news that the city has a mayor. The tram glides down the hill, across the red plain past the solar field, and in through the glass of the Great Dome to the Square stop, where a small crowd is waiting. The travel rules T1 to T9 of `docs/redesign/BACKLOG-4-6-SHARED-PLAN.md` hold. A child who has seen the ride before gets a small still yellow button to skip it. One sentence of Florence's stays in her band for the whole ride.
 4. **Nothing of the level runs behind the title.** The opening's own scene on the steps is not built or started until the tram arrives.
 5. **The approved mission briefing** is said by Florence, exactly as the owner gave it, on the Town Hall steps (the opening's brief). It is the whole introduction: the role, the problem and the one practical question. Nothing before play explains the answer.
@@ -169,7 +171,7 @@ The joined game's home is the city itself, seen from a high corner in the south-
 - Each level has a signboard on two posts at its own place: Mayor for a Day at the Town Hall's office window, City Crisis at the battery store, Resident Revolt at the bandstand, level 4 at the fountain, level 5 at the Rule Room door, the final challenge at the flagpole, My Mars City on the plain beyond the landing pad, where a small new settlement can be seen, and the closing on the roof terrace. The opening has a signboard on the steps, which opens it again at the flag without the journey.
 - A signboard that can be played is yellow and raised. Only the first open level that has not been played has the turning outline. A signboard that is not open yet is a plain white flat board, rocks as a toy when clicked, and Florence says in a full sentence what has to be done first (W150 to W157).
 - **The order.** After the opening, Mayor for a Day opens, and each level opens the next, because the story of the week runs in order. Any level that has been played can be played again at any time. My Mars City opens when the final challenge has been kept, and stays open for ever. The closing opens at the same moment, so that a child who skips or leaves the creative play can still reach the debrief and the rewards.
-- **A finished game.** When the record says the final challenge has been kept and the child opens the game again, the three choices of Part 2 are offered before the map: "Continue Creating", "Replay Mission" and "My Discoveries". They belong to the shared shell that Part 2 will add (`docs/redesign/part-2-audit/SHARED-SYSTEMS.md`, section 7). This game supplies what each one opens: the creative world, a new attempt from the title, and the game's page of the shared rewards.
+- **A finished game.** When the record says the final challenge has been kept and the child opens the game again, the three choices of Part 2 are offered before the map: "Continue Creating", "Replay Mission" and "My Discoveries". They belong to the shared shell that Part 2 will add (`docs/redesign/part-2-audit/SHARED-SYSTEMS.md`, section 7). This game supplies what each one opens: the creative world, a new attempt from the title, and the game's page of the shared rewards. Until the shell exists, the joined game shows the three choices itself, as `BUILDER-RULES.md`, section 4, specifies.
 - The map is built from the record every time it is shown. The time of day on the map follows how many levels are done, and the digital clock on the Town Hall shows it.
 - **The rule rack** can be opened from the map by clicking the Rule Room's window.
 - **The corner and the row.** At the top left stands the one round yellow button with a globe, made by `cornerButton()`, which goes to the map of Mars. At the top right stands a row of small still yellow buttons: "My discoveries", the button that starts a new game (shown only when there is something to start again) and the music button. No signboard stands under either.
@@ -187,7 +189,7 @@ Three other records are kept apart, so that none can damage another. The shared 
 
 ### What the child sees
 
-The child never sees "points", a number, a fraction or a total. A discovery is kept in Florence's discovery glass in her band and in the "My discoveries" book, both from the shared module `docs/redesign/concepts/discovery/`. A level calls `found(DISCOVERIES, id, { at })`; the module shows a teal ring at the thing, a dot that flies to the glass and a slip with the discovery's sentence. A discovery never stops the child from clicking, nothing waits for it and nothing depends on it. The glass is hidden on the title, the map of Mars, the ride, every question screen and the whole of My Mars City, where there are no discoveries at all.
+Part 2 keeps the Discovery Points as a "subtle non-numeric progress meter", so the child never sees "points", a number, a fraction or a total. A discovery is kept in Florence's discovery glass in her band and in the "My discoveries" book, both from the shared module `docs/redesign/concepts/discovery/`. A level calls `found(DISCOVERIES, id, { at })`; the module shows a teal ring at the thing, a dot that flies to the glass and a slip with the discovery's sentence. A discovery never stops the child from clicking, nothing waits for it and nothing depends on it. The glass is hidden on the title, the map of Mars, the ride, every question screen and the whole of My Mars City, where there are no discoveries at all.
 
 ### The ledger: `city/discoveries.js`
 
@@ -201,7 +203,7 @@ Fifteen events, three for each of the five mini-games, counted in code only as 5
 **City Crisis.**
 4. `crisis.count`, noticing. Part 2: "inspect evidence behind Florence's recommendation", which here is [Tally]'s plan. Made when the child has turned [Tally]'s count strip over and the things it did not count are on the screen. `at` is the strip.
 5. `crisis.other`, testing. Part 2: "test a different response". Made when a second plan, different from the first in at least one place, has been run to the third day and its result is on the screen. `at` is the day wheel.
-6. `crisis.stepin`, improving. Part 2: "intervene when the efficient-looking option creates an unfair or unsafe consequence". Made when the child has seen a cross or a dash on [Sharing] or [Staying safe] at any day of a run, has then moved at least one battery block, and a later run ends its third day with a tick on both. `at` is the block that was moved.
+6. `crisis.stepin`, improving. Part 2: "intervene when the efficient-looking option creates an unfair or unsafe consequence". Made when the child has seen a cross or a dash on [Sharing] or [Staying safe] on any day of a run, has then moved at least one battery block, in the middle of that run or before a new one, and a run ends its third day with a tick on both. `at` is the block that was moved.
 
 **Resident Revolt.**
 7. `revolt.why`, noticing. Part 2: "inspect why residents disagree". Made when the child has heard both [Jo] and [Bea], who want opposite things at night, at the moment the second of the two finishes. `at` is that person.
@@ -220,15 +222,15 @@ Fifteen events, three for each of the five mini-games, counted in code only as 5
 
 **Rules the builders keep.** No discovery is made by a question in the closing, by speed, by doing the same thing again or by clicking round the picture. Every one can be made on a second play of its level from the city map. A "testing" discovery is made when the result is on the screen. The builder of the city writes `city/discoveries-check.mjs`, which plays each level's shortest path to each of its three discoveries and confirms that `found()` gave true once and false ever after.
 
-Part 2 asks for points that belong to one attempt, for earned rewards that are never taken away, and for a decision about the stamp at the moment the mission is complete. The shared discovery module does not yet do these things (`SHARED-SYSTEMS.md`, section 3). This game is planned for the module as Part 2 will make it. It asks one thing of it: the test "this attempt has three quarters or more" must be read when the child keeps the final challenge's result.
+Part 2 asks for points that belong to one attempt, for earned rewards that are never taken away, and for a decision about the stamp at the moment the mission is complete. The shared discovery module does not yet do these things (`SHARED-SYSTEMS.md`, section 3). This game is planned for the module as Part 2 will make it. It asks one thing of it: the test "this attempt has 75 points or more" must be read when the child keeps the final challenge's day. Until the module does this, the joined game reads the module's present count at that press and writes the answer once into `marsmayor.game.v1`, where nothing ever takes it away.
 
 ### The Mission Debrief and Florence's three questions
 
-They are in the closing, after My Mars City, in the order Part 2 gives, and are built with the shared debrief module. The board is [Ama]'s clipboard, laid over the roof terrace. The closing's brief gives every card and the full design of the three questions. They carry the owner's three recap prompts, and each is built from the child's own record and can be answered from the evidence on its own screen.
+They are in the closing, after My Mars City, in the order Part 2 gives, and are built with the shared debrief module. The board is [Ama]'s clipboard, laid over the roof terrace, with one card under each of the three shared headings. The three recap prompts are the record's own, asked in the record's words and order. Under each prompt stand evidence from the child's own record and three answers, so that it reflects the child's experience.
 
-1. **What goals and boundaries should the machine have?** From level 4, with word answers. The evidence is the child's first absurd morning beside the child's kept morning, each with its rule card.
-2. **Who benefits and loses?** From Resident Revolt, with word answers. The evidence is the four stop boards under the first rule beside the same four under the child's kept rule.
-3. **Which decisions need human responsibility?** From Mayor for a Day, with picture answers. The evidence is three of the child's own job cards, each turned to its back.
+1. **"What goals and boundaries should Florence have?"**, with the machine's name in place of Florence's as the writer's one change. The evidence is the child's first absurd morning of level 4 beside the child's kept morning, each with its rule card.
+2. **"Who benefits and loses?"**, exactly as given. The evidence is the four stop boards of Resident Revolt under the first rule beside the same four under the child's kept rule.
+3. **"Which decisions need human responsibility?"**, exactly as given. The evidence is three of the child's own job cards from Mayor for a Day, each turned to its back.
 
 A question whose level was not played is left out. Nothing is counted or marked, and the questions never block the way.
 
@@ -242,7 +244,7 @@ Part 2 replaces the separate fact card with one completion postcard for every ch
 - **The career sentence** is used exactly as approved: "Public service designers develop services that consider the needs of different people in a community." It replaces the jobs screen of earlier games.
 - The selected fact draft is production content that the writer polishes without changing its subject (W165).
 
-If the shared rewards module has not been built when this game is, the closing shows the postcard picture and the fact with the discovery module's `factCard()` as the built games do, and says so in `QUESTIONS.md`.
+If the shared rewards module has not been built when this game is, the closing uses the stand-in that `BUILDER-RULES.md`, section 4, specifies.
 
 ### Read-aloud
 
@@ -252,7 +254,7 @@ Part 2 asks for child-started read-aloud beside essential briefings, instruction
 
 - **Recordings.** The kit's three recorded sounds are used as everywhere: the note for a press or a placement, the ding for a good result and the short tune at the end of a level.
 - **City sounds**, made in the browser with no sound files, in `city/city-sound.js`. Mars is quiet, and the quiet is the game's sound: a thin high wind outside the glass, a soft hum inside the domes, the long glide of a tram and its two-note bell, the "thwup" of a capsule in a message tube, the clicking of [Tally]'s beads, which speed up when it is pleased, [Tally]'s voice of three wooden notes, the patter of the runners' wheels, water in the fountain, hens, a baby's short laugh, the hiss of dust against glass, the two-note chime of a warning, and the city bell, which is round and warm. A crowd in the square is a murmur and a brass band of two playing four cheerful notes. No sound is harsh or frightening, and sounds start only after the child's first press.
-- **Music.** The owner has chosen four pieces for the whole AI Lab and has said more may come. Until then this game reuses them: the calmest piece under the city map and My Mars City, a brighter one under levels 1, 3 and 5, and none under the dust of level 2 or the absurd morning of level 4, where the city's own sounds carry the scene, with the music returning when the result shows. Whether Mars should have music of its own is a question for the owner (question 9).
+- **Music.** The owner has chosen four pieces for the whole AI Lab and has said more may come. Until then this game reuses them: the calmest piece under the city map and My Mars City, a brighter one under levels 1, 3 and 5, and none under the dust of level 2 or the absurd morning of level 4, where the city's own sounds carry the scene, with the music returning when the result shows. Whether Mars should have music of its own is a question for the owner that building does not wait for.
 
 ## 11. Aliveness: everything responds
 
@@ -293,7 +295,7 @@ None of the arrangements in this plan has been rendered. They were worked out on
 
 ### Clocks, and "Pause"
 
-No clock in this game can run out, and nothing is decided "quickly" in the sense of a timer, although Part 2 calls the first mini-game rapid-fire: its pace comes from short cards and short consequences. Whenever time is moving by itself (a consequence in the window, a week of trams, a morning, a trial, the final day), "Pause" stands at the left of the band. Where the child moves time by hand, as on the day wheel of City Crisis, there is no "Pause". Every clock is digital.
+One clock in this game runs out: the card clock of Mayor for a Day, which Part 2 calls rapid-fire and in which the child must "decide quickly". Its brief gives its seconds and what happens at 0. It has no "Pause". Everywhere else, whenever time is moving by itself (a consequence, a day of the storm, a week of trams, a morning, a look ahead, the final day), "Pause" stands at the left of the band. Every clock is digital.
 
 ### Words and screens
 
@@ -304,34 +306,67 @@ The smallest text is 14 pixels. No word is shortened to fit: the sign, button, c
 Each mini-game is a different kind of play, with a different camera, light and thing in the hand.
 
 - **0, the opening.** On the Town Hall steps at a child's height, in clear morning light, close to [Ama] and a small crowd. The child chooses the city's flag and name and hears the approved briefing. About 2 minutes after the ride.
-- **1, Mayor for a Day: sorting.** At the mayor's desk, indoors, close to [Ama], with a round window on to the square. Job cards arrive by tube and the child files each in one of three trays, then the picture cuts to the street to show what happened. About 7 minutes.
-- **2, City Crisis: placing and moving time.** At the lookout beside the old lander at [Far Ridge] as the dust comes in, looking back across the whole city, with [Ravi] and [Ama] close at the rail and the homes of the smallest neighbourhood just below. The child places six battery blocks on twelve places in the real city and turns a day wheel through three days. About 8 minutes.
+- **1, Mayor for a Day: sorting against a clock.** At the mayor's desk, indoors, close to [Ama], with a round window on to the square. Job cards arrive by tube, each with a clock of 25 or 20 seconds, and the child files each in one of three trays, then the picture cuts to the street to show what happened. A card nobody files in time goes to the machine. About 7 minutes.
+- **2, City Crisis: placing and moving time.** At the lookout beside the old lander at [Far Ridge] as the dust comes in, looking back across the whole city, with [Ravi] and [Ama] close at the rail and the homes of the smallest neighbourhood just below. The child places six battery blocks on twelve places in the real city and runs three days forward, stepping in on any day, while four measures move. The storm can end badly and be faced again, and a water shortage and a power failure wait for a second play. About 9 minutes.
 - **3, Resident Revolt: listening and looking for evidence.** At street level in the Main Square among residents with signs. The child clicks people to hear them, opens tram stop boards, changes two words of the tram rule and runs a week. About 8 minutes.
 - **4, Florence Goes Too Far: tracing backwards and bolting on.** Close up in the square on an absurd morning, then along a message tube into the lamplit Rule Room. The child follows one absurd thing back through three links to the rule and fixes limit plates and a bell to it. About 8 minutes.
-- **5, Build Florence 2.0: setting a machine.** On the glass gallery in afternoon gold, at the control wall of the rebuilt machine, with the living city through the glass. The child sets nine controls in five bays and tries each bay with a short trial. About 7 minutes.
-- **6, the final challenge: one whole day.** A day from dawn to the blue sunset in five street-level scenes joined by glides across the city. The rule book decides what the machine does alone, and whatever it hands to a person is the child's to decide. The child may stop the day and change the rule book. About 7 minutes.
+- **5, Build Florence 2.0: setting a machine.** On the glass gallery in afternoon gold, at the control wall of the rebuilt machine, with the living city through the glass. The child sets nine controls in five bays and tries each bay with a short trial. About 6 minutes.
+- **6, the final challenge: one whole day.** A day from dawn to the blue sunset in five street-level scenes joined by glides across the city. The rule book decides what the machine does alone, and whatever it hands to a person is the child's to decide. Four measures move through the day, the day is lost if any ends at 4 or less, and a lost day is run again under a changed rule book. About 7 minutes.
 - **7, My Mars City: building freely.** A small settlement of the child's own on the plain, seen from a gentle height that the child can turn. Placing, painting, naming, three simple service rules, and residents who answer. About 9 minutes, and longer on return visits.
-- **8, the closing.** The roof terrace at blue sunset, close to faces. The Mission Debrief, the three questions, the postcard and badge, and a last look at Earth. About 4 minutes.
+- **8, the closing.** The roof terrace at blue sunset, close to faces. The Mission Debrief, the three recap prompts, the postcard and badge, and a last look at Earth. Planned for the record's 2 minutes.
 
-That is 45 minutes of mini-games and final challenge, as Part 2 asks, with 2 for the opening, 9 for My Mars City and about 4 for the closing, and about 2 on the city map between levels. Part 2 allows 2 minutes for the debrief, the recap and the reveal together. In the built games the same three things take about 4 minutes, so this plan expects the hour to run about four minutes over, and says so to the owner (question 8).
+That is the record's time plan: 2 minutes for the briefing, which is the ride, the approved briefing and the flag; 45 for the five mini-games and the final challenge, with the visits to the city map between them counted inside each level's time; 9 for My Mars City; 2 for the debrief, the recap and the reveal; and 2 for the teacher's discussion, which begins at the closing's question for the class. The closing was cut to one page of three cards and three one-click prompts to fit its 2 minutes. No timing here has been measured with a child, and Part 2 itself asks that the real times be measured in the pilot.
 
 ## 14. The technical frame
 
 - Everything is under `docs/redesign/concepts/mars-mayor/`. The shared city is in `city/`, each level is built in the folder that holds its brief, and the joined game is in `game/`.
 - The shared modules that every game uses are used here and are not changed here: `../level-kit/`, `../pressable/`, `../world/`, `../instruct/`, `../discovery/` and `../debrief/`, and the rewards module, the creative shell and the read-aloud control when they exist.
-- `city/` gives: `layout.js`, `city.js` (builds the city and applies the look for a day and time, with dust as a number from 0 to 1), `domes.js`, `tram.js`, `folk.js` (the people, the hens and [Pebble]), `machines.js` ([Tally], the runners, the tubes and capsules, the stop boards, the warning beacon, the limit plates, the bells), the five model files and `model-check.mjs`, `rack.js`, `discoveries.js` and `discoveries-check.mjs`, `click.js`, `alive.js`, `city-sound.js` and `record.js`. It makes no camera, no activity and no interface.
+- `city/` gives: `layout.js`, `city.js` (builds the city and applies the look for a day and time, with dust as a number from 0 to 1), `domes.js`, `tram.js`, `folk.js` (the people, the hens and [Pebble]), `machines.js` ([Tally], the runners, the tubes and capsules, the stop boards, the warning beacon, the limit plates, the bells), the five model files and `model-check.mjs`, `wall.js` (the control wall of level 5, which the final challenge also opens), `measures.js` (the measure board of City Crisis and the final challenge), `rack.js`, `discoveries.js` and `discoveries-check.mjs`, `click.js`, `alive.js`, `city-sound.js` and `record.js`. It makes no camera, no activity and no interface.
 - A level has `index.html`, its scripts, `play.mjs`, `mouse.mjs`, `pictures/` and `NOTES.md`. It puts `window.city` on its page with `step`, `record()`, `counts` and what its brief lists. It honours `?speed=N`, `?at=<name>` and `?next=<words>`, and sends `{ marsMayor: 'end', part }` and `{ marsMayor: 'next', part }` to the page that holds it.
-- The counts are kept on `window.city.counts`: `moveOn` at most 6, `decisions` at least 5 unless a brief says otherwise, `longestWait` at most 12 seconds, `firstAction` within 30 seconds of the level's own scene starting, and `nexts` as each brief gives.
+- The counts are kept on `window.city.counts`: `moveOn` at most 6, `decisions` at least 5 unless a brief says otherwise, `longestWait` at most 12 seconds (the card clock of level 1 is not a wait), `firstAction` within 30 seconds of the level's own scene starting, and `nexts` as each brief gives.
 - The ports are: the city 9180, the opening 9181, levels 1 to 5 from 9182 to 9186, the final challenge 9187, My Mars City 9188, the closing 9189 and the joined game 9190. If another Mars game has taken any of these, the main session gives new ones.
+- The director's own run of the models' figures is `model-runs/models.mjs`, with its output in `model-runs/RESULT.txt`. It is a proof of the briefs' numbers and not game code; the builder of the city writes the real models and must reproduce every line of it.
 - The order of work is in `BUILDER-RULES.md`, section 4.
 
-## 15. Where this plan does not follow Part 2, and why
+## 15. The one rule kept against the record, and what could not be followed
 
-1. **Florence is not the machine that goes too far or that is rebuilt.** [Tally] is. The owner's rule that Florence is never wrong wins over the document. The names of mini-games 4 and 5, the sentence of the final challenge and the first recap prompt name Florence, and are a question for the owner.
-2. **Florence does not recommend.** Part 2 has the child "choose or modify Florence's response" and inspect "the evidence behind Florence's recommendation" in City Crisis. Here the efficient plan is [Tally]'s, two other plans come from [Ama] and [Bea], and Florence reports what each test showed.
-3. **Nothing is decided against a clock**, although Part 2 says "decide quickly" and "rapid-fire".
-4. **Nobody can fail to "survive" the final simulation.** Every rule book gets the city through the day, and the evidence shows how well.
-5. **"Public trust" is not a meter.** It is the check [Trust], shown by what residents do.
-6. **Mini-game 5 and the final challenge are two levels.** Part 2 puts the final simulation inside mini-game 5 and then lists the final challenge separately. Here mini-game 5 builds the rule book and tries each part, and the final challenge runs the whole day.
-7. **The time for the debrief, recap and reveal** is about 4 minutes and not 2.
-8. **The postcard, the badge, the stamp, the Passport, the three choices on a finished game, read-aloud and the map of Mars** are shared pieces that do not exist yet. The plan says what this game supplies to each.
+**What "Florence is never wrong" changes, and nothing else.**
+
+1. The machine that runs the city's services, that follows a rule too literally and that is rebuilt is [Tally], not Florence. The names of mini-games 4 and 5, the sentence of the final challenge and the first recap prompt are used as the record gives them with the machine's name in place of Florence's.
+2. In City Crisis the record has the child "choose or modify Florence's response" and inspect "the evidence behind Florence's recommendation". The response and its evidence are [Tally]'s. Florence shows the look ahead and reports what each run did, and her look ahead is always exactly what then happens.
+3. The approved mission briefing, the badge title, the career sentence, the postcard topic and the other two recap prompts are used exactly as given. None of them says that Florence can be wrong.
+
+**What the record asks for that this plan still does not do, and why.**
+
+1. The record's handoff into mini-game 4 says that "the revised rule", which is the tram rule of Resident Revolt, is then followed too literally. A child may have kept any of nine tram rules, and each would need its own absurd morning. So the first absurd morning comes from a new water rule, which is the record's own first example, and the trams' absurd morning, which is its second example, is the second morning of the same level.
+2. The record says the finale "reuses systems from transport, energy, privacy, agents, reliability and Mars infrastructure". The final day and its second day have events for each of the six (the trams, the dust and the power, the cameras inside homes, the runners, the false order, and the doors, pumps and chiller), but they are this city's own versions. Nothing is copied from another game's code, because the other Mars games do not exist yet and Part 2 says assets need not be identical.
+3. The debrief, recap and reveal are planned for the record's 2 minutes, and the director doubts that a child of 8 who reads every word will finish them in 2. Nothing has been cut further to hide that; the builder measures it.
+4. The postcard reveal, the badge, the Passport, the three choices on a finished game, read-aloud, points that belong to one attempt and the map of Mars are shared parts that do not exist. `BUILDER-RULES.md`, section 4, gives a stand-in for each, or says to leave room.
+
+## 16. For agreement with the other Mars games
+
+This section is for the one design agent who brings the six Mars plans into agreement. Every name here is a working name and may be changed to a shared one without changing the design.
+
+**People and machines.**
+
+- [Tally]: the city's service machine, a white drum with a teal cap and counting beads, which does exactly what its rule says. It makes this game's mistakes. It need not appear in any other game.
+- The runners: small white bots with teal caps that carry out [Tally]'s orders.
+- [Ama]: the Town Clerk, the human expert, tall, grey plaits, green sash, clipboard. She could be a settler met in an earlier Mars game.
+- [Ravi]: the oldest resident, who came on the first lander, with a stick and a flask. He should be the same person as any first settler of Mars Landing or Mars Base.
+- [Bea]: the baker of the biggest neighbourhood, with a baby. [Mina]: a greenhouse farmer, who could be a farmer of Mars Farm. [Jo]: an ice miner who works at night. [Dr Lin]: the clinic's doctor. [Kit]: a pupil of about ten with a ball.
+- [Pebble]: the Town Hall cat. Four hens.
+- Florence: the mayor's companion, who reports and never recommends.
+
+**The place.** One domed city on a plot of 40 by 28 squares on a rust-red plain: the Great Dome with the Main Square, fountain, bandstand and Town Hall (mayor's office, glass gallery, roof terrace, Rule Room); four neighbourhoods, [Dome Gardens] with 24 homes, [Greenhouse Row] with 10 homes and six greenhouses, [Night Works] with 10 homes beside the ice works and the main water tank, and [Far Ridge] with 6 homes, its own tank and pump and the old lander kept as a monument, on a ridge to the north-east; a school and a clinic on Clinic Street; one raised tram rail with four stops; glass tube walkways; a solar field and battery store to the south; a landing pad with a lander and a rover to the north-west; a relay mast with a dish on a hill to the west; and teal message tubes with rubbish inlets along every street. The sky is butterscotch by day and blue round the setting sun.
+
+**Arriving.** The child and Florence ride a white tram for 12 seconds from the relay station of Mars Signal Crisis, on its hill to the west, down across the plain past the solar field and into the Great Dome. This needs the relay station of game 17 to have, or to be given, a tram stop, and the dish there to be turning at the end of game 17.
+
+**Leaving.** Mars Mayor is the last game. Its last picture is Earth as a bright point above the solar field, and it returns to the map of Mars. It hands on to nothing and assumes no other game was played.
+
+**What this game needs from the others.**
+
+- One map of Mars with a sign for Mars Mayor, the id `mayor` and the route from the relay station.
+- The shapes of six familiar pieces for My Mars City, which need only be recognisable: the landing pad and rover of Mars Landing, the habitat of Mars Base, the greenhouse of Mars Farm, the relay mast and dish of Mars Signal Crisis, and, from Earth, the solar field, wind mast and battery store of Power City and the public spaces of Eco Town.
+- A shared answer on whether this city is the base of Mars Base and Mars Farm grown large, in which case the old lander at [Far Ridge] is the lander of Mars Landing, the ice works is Mars Base's water source and the greenhouses are Mars Farm's.
+- Shared names for anybody above who is also in another game, and for the settlement itself. In this game the child names the city on two word wheels, so no other game should give it a fixed name; the other games can call it the settlement or the base.
+- Ports 9180 to 9190, or others if another game has them.

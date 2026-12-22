@@ -15,7 +15,7 @@ The glide is the reason this part can fail and be flown again honestly: a wing c
 - **Petrel's cabin at 12:40**, under the glide wing, from 6,000 metres down to 1,000.
 - **The camera** sits inside the cabin behind and between the two front seats and never moves.
 - **The bubble window** fills the picture from 22 to 82 per cent of the width and from 4 to 62 per cent of the height. Through it lies Copper Basin, seen forward and down, with a slightly curved horizon near the window's top, the crates, both flags and both blinking beacons, and every Bouncer where it stopped.
-- **Zara** sits in the left seat, from 3 to 20 per cent of the width, and **Tomas** in the right, from 84 to 98 per cent. The seats are turned a little inward, so both are seen in three-quarter view through large clear visors, heads at least 10 per cent of the picture's height and below the corner kept for the map button. Zara holds the two glide bars. They look out while Petrel glides and turn to the child at each stage. **Dr Amina** sits behind the camera; her speech bubble rises from the bottom middle of the window with its tail pointing down.
+- **Zara** sits in the left seat, from 3 to 20 per cent of the width, and **Tomas** in the right, from 84 to 98 per cent. The seats are turned a little inward, so both are seen in three-quarter view through large clear visors, heads at least 10 per cent of the picture's height and below the corner kept for the map button. Zara holds the two glide bars. They look out while Petrel glides and glance at the child whenever Florence's sentence changes. **Dr Amina** sits behind the camera; her speech bubble rises from the bottom middle of the window with its tail pointing down.
 - **The console** runs under the window, from 64 to 96 per cent of the height. On it: **Beady's screen** from 24 to 41 per cent of the width, **the guide lever** from 44 to 56 per cent, and **Ping's screen** from 59 to 76 per cent.
   - Beady's screen shows the basin as Beady sees it, with Beady's mark, confidence figure and lamps beside each of the places it can see. A figure that changes counts up or down to its new value over one second, so that the change is seen.
   - Ping's screen shows the same basin as a plain grey-green picture of bumps and flats that the dust does not change, with each beacon as a bright blinking dot.
@@ -23,7 +23,7 @@ The glide is the reason this part can fail and be flown again honestly: a wing c
 - **Three weather pictures** from the ship are clipped above the window at the right, from 60 to 82 per cent of the width and 4 to 15 per cent of the height: the basin from orbit at 12:40, 12:50 and 13:00, each with its time in figures. They are paper cards with a yellow edge and can be opened.
 - **In the window**: the place the child is aiming at carries the **aim ring**, a white dashed circle with a small pennant in the child's colour, which is not a button. The first choice and the second choice each carry a yellow ring and can be pressed to aim at them. The glide's track is a dotted line in the child's colour on the ground.
 - **The height** stands as a white figure with a dark edge at the window's top middle, at least 22 pixels high at 1280 by 720, and counts down all through the glide, with the mission clock beside it. Under it a thin white scale of the glide from 6,000 to 1,000 metres shows where Petrel is and where the dust will reach the first choice.
-- **The light**: a clear salmon sky at the start. As the dust arrives, the part of the basin under it turns milk-tea pink and loses every shadow, and by the last stage the whole window is pale and flat with only the nearest ground showing through. The dust is never yellow or orange, and the window is never a blank: the horizon line, the nearest ridge and the aim ring can always be made out.
+- **The light**: a clear salmon sky at the start. As the dust arrives, the part of the basin under it turns milk-tea pink and loses every shadow, and by 1,500 metres the whole window is pale and flat with only the nearest ground showing through. The dust is never yellow or orange, and the window is never a blank: the horizon line, the nearest ridge and the aim ring can always be made out.
 
 ## The storm and the rules of the glide
 
@@ -61,7 +61,7 @@ Some glides that `model-check.mjs` must reproduce, for a first choice under dust
 |---|---|---|
 | Nothing | 1,333 m off the aim | Fails |
 | Lever to Beady alone at the start | 2,667 m off | Fails |
-| Lever to Ping at any time before 173 seconds | On the aim | Good |
+| Lever to Ping at any time before 180 seconds | On the aim | Good |
 | Lever to Ping at 185 seconds (the ring is 1,083 m off) | 333 m off | Fails |
 | Aim at the second choice at any time above 2,000 m | On the second choice | Good |
 

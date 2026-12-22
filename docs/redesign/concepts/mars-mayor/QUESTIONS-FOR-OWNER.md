@@ -1,73 +1,60 @@
 # Mars Mayor: questions for the owner
 
-These are the decisions that belong to the owner. Each has the director's recommendation. Nothing of Mars Mayor is built until the owner has seen the plan. The first two questions matter most, because they change what the child reads on almost every screen.
+## What the owner decided on 22 December 2026
 
-## 1. May the machine that goes too far, and that is rebuilt, be a city machine and not Florence?
+Of Community Planners the owner said: "the only rule you should keep is Florence is never wrong. otherwise, follow the new brief. start building after writing a plan, based on the new brief. if the new plan says have a budget and badges, do what is says." Asked whether this also holds for the Mars plans, the owner said: "yes, apply the same instruction to the mars plans".
 
-Part 2 names two mini-games "Florence Goes Too Far" and "Build Florence 2.0". Its final challenge is "Build an accountable Florence", and its first recap prompt is "What goals and boundaries should Florence have?". You have said three times that Florence is never wrong, and on 30 November 2026 that in Mars Mayor the mistake belongs to a different machine. So this plan gives the city a service machine of its own, with the working name Tally, which runs the lamps, the water and the trams and does exactly what its rule says. Florence stays at the child's side, reports what happened and never advises.
+So Mars Mayor now follows Part 2's record of game 18 as written, and the plan was revised to it the same day. Building starts when the six Mars plans have been brought into agreement, without the owner seeing this plan again.
 
-This leaves four of your own phrases that cannot be shown as they stand, because they would put Florence's name on the machine that makes the absurd morning. They are the two mini-game names, the sentence of the final challenge, and the first recap prompt.
+That answer settled five of the eleven questions this file used to ask, and they have been removed.
 
-**Recommendation:** the child reads the two mini-games as "Tally Goes Too Far" and "Build Tally 2.0", with whatever name the machine is finally given, and the first question asks what goals and limits Tally should have. Your approved mission briefing is used exactly as you wrote it, because it stays true: Florence helps the mayor run the services, and people choose the rules. The other three recap prompts, the badge title and the career sentence are also used exactly as approved.
+- The first mini-game has a clock on every card, because the record says "rapid-fire" and "decide quickly".
+- The final day can be lost and is then run again, because the record says "survive a final integrated simulation".
+- Public trust is a measure with a figure, beside efficiency, fairness and safety, because the record says the four "move differently".
+- The time plan is the record's: 2, 45, 9, 2 and 2 minutes.
+- The second absurd morning of level 4 is the record's own second example, the trams that make walking impossible.
 
-If you would rather keep Florence as the machine in this one game, as Part 2 has it, the game can be built that way with small changes: Florence would follow the mayor's rule to the letter, and the absurd morning would be shown as the fault of the rule. Please say which you want.
+The questions below remain. None of them holds up building: each is being built on the director's recommendation, and each can be changed afterwards without rebuilding a level.
 
-## 2. Is the city machine's name yours to choose?
+## 1. The four phrases of the record that put Florence's name on the machine. Built on the recommendation.
 
-Tally is a working name. The writer can propose names, but a character who appears in every level of the last game is something you may wish to name yourself.
+The record names two mini-games "Florence Goes Too Far" and "Build Florence 2.0". Its final challenge is "Build an accountable Florence", and its first recap prompt is "What goals and boundaries should Florence have?". The one rule you kept is that Florence is never wrong, and on 30 November 2026 you said that in Mars Mayor the mistake belongs to a different machine. So the city has a service machine of its own, with the working name Tally, which does exactly what its rule says, and Florence stays at the child's side and reports.
 
-**Recommendation:** let the writer propose three names and choose one.
+**Recommendation, and what is being built:** each of the four phrases is used exactly as the record gives it with the machine's name in place of "Florence" and no other word changed, for example "Tally Goes Too Far" and "What goals and boundaries should Tally have?". Your approved mission briefing, the badge title, the career sentence and the other two recap prompts are used exactly as approved.
 
-## 3. May the first mini-game have no clock?
+If you would rather the four phrases kept Florence's name, they are four entries in the writer's file and can be changed in a few minutes. The story on the screen would then need one sentence that explains whose machine it is.
 
-Part 2 calls Mayor for a Day "rapid-fire" and says "decide quickly". Your rule is that no timer can be failed. In this plan there is no clock at all in that level. Its pace comes from eight short job cards and consequences of eight seconds each.
+## 2. The city machine's name. Built on the recommendation.
 
-**Recommendation:** keep it without a clock.
+Tally is a working name. A character who appears in every level of the last game is something you may wish to name yourself.
 
-## 4. May every rule book get the city through the final day?
+**Recommendation, and what is being built:** the writer proposes three names and uses the first until you choose.
 
-Part 2 says the child must "survive a final integrated simulation". In this plan nobody can fail the final day. A careless rule book gives a messy day: a family housed far from the school, medicines carried to another cold store, an entry hall full of dust behind doors that stay locked, and an old man walking home. The four checks show it, the child can stop the day and change the rule book, and the child can run the day again. A child may also keep a messy day and go on.
+## 3. May the child agree to a false order? Built on the recommendation.
 
-**Recommendation:** keep it. Stopping a child at the end of eighteen games would be the wrong ending.
+In the final challenge an order arrives that looks like the mayor's and asks for a dome's outer doors to be opened. If the child's rule book says a person must be asked, the child sees the order beside a true one and decides. A child who says yes sees a hall full of dust behind inner doors that stay shut, the safety measure falls by 4, and Florence says plainly, without blame, that the order did not come from the Town Hall and that the mayor agreed to it. This is the game's one moment where the mayor, and not a machine, is answerable for a poor result. Nobody is hurt.
 
-## 5. May the child agree to a false order?
+**Recommendation, and what is being built:** keep it. If you think it too sharp, the alternative is that the Town Clerk stops the doors and explains.
 
-In the final challenge an order arrives that looks like the mayor's and asks for a dome's outer doors to be opened. If the child's rule book says a person must be asked, the child sees the order beside a true one and decides. A child who says yes sees a hall full of dust behind inner doors that stay shut, and Florence says plainly, without blame, that the order did not come from the Town Hall and that the mayor agreed to it. This is the game's one moment where the mayor, and not a machine, is answerable for a poor result. It is the point of the lesson on human responsibility, and nobody is hurt.
+## 4. Who brings the six Mars games into one place, and who designs the map of Mars? Built on a stand-in.
 
-**Recommendation:** keep it. If you think it too sharp, the alternative is that the Town Clerk stops the doors and explains.
+The six Mars directors wrote their plans at the same time and could not read one another's. The last section of this game's direction, "For agreement with the other Mars games", lists its people, its place, how the child arrives and leaves, and what it needs. Until the one map of Mars exists, the opening uses a plain stand-in with a single sign.
 
-## 6. Is "public trust" rightly shown without a meter?
+**Recommendation:** one design agent reads the six sections together and fixes the shared place, the shared names and the map of Mars, as the main session has already planned.
 
-Part 2 says that efficiency, fairness, safety and public trust move differently. This plan has four checks with working names: Running well, Sharing, Staying safe and Having a say. None is a meter or a number. How residents feel is shown by what they do: they wave, queue, draw their curtains or stand in the square with painted signs.
+## 5. Should Mars have music of its own? Built on the recommendation.
 
-**Recommendation:** keep it, and let the writer name the four checks.
+All twelve built games reuse the four pieces you chose for Eco Town, and you have said more may come.
 
-## 7. Who brings the six Mars games into one place, and who designs the map of Mars?
+**Recommendation, and what is being built:** the four pieces are reused, with no music under the dust storm and the absurd morning. One new calm piece for the Mars chapter can be added whenever you next choose music.
 
-The six Mars directors wrote their plans at the same time and could not read one another's. This plan describes its city as this game needs it: a Great Dome with a Town Hall, four neighbourhoods, a tram, a solar field, a landing pad and a relay mast. It takes its hand-over from Mars Signal Crisis from Part 2's record alone: the child rides a tram from the relay station to the city. Three things now need one decision for all six games: whether the city of Mars Mayor is the same place that grows through Mars Landing, Mars Base and Mars Farm; the names of people and places that appear in more than one game; and the map of Mars that every Mars game opens with, which no game has and which belongs with the shared world map.
+## 6. Shared parts that do not exist yet. Built on stand-ins.
 
-**Recommendation:** ask one design agent to read the six plans together, write one page that fixes the shared place, the shared names and the map of Mars, and name the changes each plan needs. This game's levels do not depend on the answer, except for the ride in the opening and the look of the city.
+The postcard reveal with the badge and the Discovery Stamp, the Passport, the frame for creative play with the three choices on a finished game, child-started read-aloud, and discovery points that belong to one attempt are shared parts that Part 2 asks for and that no game has. This game is built with a small stand-in for each, kept in its own folder so that the shared part can replace it in one place; the builders' rules describe each one. Read-aloud and the Passport have no stand-in: room is left for the first, and nothing shows the second.
 
-## 8. The hour runs about four minutes over.
+**Recommendation:** build the shared parts once for all eighteen games, as Part 2's own stage 2 says, and then replace the stand-ins.
 
-Part 2 gives 2 minutes to the briefing, 45 to the mini-games and the final challenge, 9 to creative play, 2 to the debrief, recap and reveal, and 2 to the teacher's discussion. This plan keeps the 45 and the 9. The debrief, the three questions and the postcard take about 4 minutes in the games that are built, not 2, and the child spends about 2 minutes on the city map between levels.
+## 7. Two things the director wants you to know, which need no answer
 
-**Recommendation:** accept about 64 minutes on paper and measure it with children, as Part 2 itself asks, before cutting anything.
-
-## 9. Should Mars have music of its own?
-
-All twelve built games reuse the four pieces you chose for Eco Town, and you have said more may come. Mars is a quieter and stranger place than the towns of Earth.
-
-**Recommendation:** reuse the four pieces for now, with no music under the dust storm and the absurd morning, and choose one new calm piece for the Mars chapter when you next choose music.
-
-## 10. Things this game needs that do not exist yet in the shared parts
-
-These are not decisions about this game, but nothing here can be finished without them, and each needs your word before it is built for every game: the postcard, badge and Discovery Stamp with the Passport; the frame for creative play, with saving, undo, a reset and the three choices on a finished game; child-started read-aloud; discoveries that belong to one attempt; and the map of Mars. The stage 1 audit, `docs/redesign/part-2-audit/SHARED-SYSTEMS.md`, describes each. This plan says what Mars Mayor supplies to each of them and leaves room on every screen for the read-aloud control.
-
-**Recommendation:** build those shared parts first, as Part 2's own stage 2 says, and build the Mars games on them.
-
-## 11. The second goal in level 4
-
-Part 2 says that on replay "different earlier lessons can return". This plan gives level 4 one full rule, about saving water, and one optional second rule, about keeping the square tidy, which a child may try afterwards. A third and fourth would each need their own pictures.
-
-**Recommendation:** build the water rule and the tidy rule only.
+- The record allows 2 minutes for the Mission Debrief, the three recap prompts and the postcard reveal together. The closing was cut to fit, and the director still doubts that a child of 8 who reads every word will finish in 2. The builder measures it, and Part 2 itself asks for the real times to be measured with children.
+- The card clock of the first mini-game is 25 seconds for the first four cards and 20 for the last four. These are the director's judgement and have not been tried with a child. Each is one number that can be changed after the pilot.
