@@ -12,7 +12,7 @@ The mistaken machine is Beady. The record's "Florence's confidence" is Beady's c
 
 - **The chart table in the chart room at 08:30.** The table top is a live model of Copper Basin made of small blocks that rise out of the glass, lit from above with long morning shadows.
 - **The camera** looks down at the table at about 55 degrees from its near edge and never moves. What changes is the model on the table.
-- **The table top** fills the picture from 14 to 86 per cent of the width and from 30 to 92 per cent of the height.
+- **The table top** fills the picture from 14 to 86 per cent of the width and from 30 to 92 per cent of the height. The basin keeps square squares and lies in the middle of the table top, with an equal pale edge to its left and right (`basin/ANSWERS.md`, 22 December 2026).
 - **Zara and Noor** lean on the far edge of the table, facing the child: Zara's head from 40 to 50 per cent of the width, Noor's from 66 to 76 per cent, both in the top 28 per cent of the picture, heads at least 10 per cent of its height. Noor points with her magnifying glass at whatever the child is looking at; Zara follows the flags with her eyes.
 - **Beady** stands on its stand at the left edge of the table, from 2 to 13 per cent of the width and 40 to 86 per cent of the height, below the corner kept for the map button.
 - **The flag holder** stands on the right edge of the table, from 88 to 97 per cent of the width and 46 to 78 per cent of the height, with four flags in the child's colour marked with the figures 1, 2, 3 and 4.

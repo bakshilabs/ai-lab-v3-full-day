@@ -37,6 +37,8 @@ N1 the lander (working name Petrel). N2 the terrain reader (Beady). N3 the radar
 
 ## The Landing Chart (`game/`)
 
+New on 22 December 2026 (`basin/ANSWERS.md`, point 11): N25 to N30, the names on the chart's signs of parts 1, 2, 3, 4, 5 and 7. Each is the specification's own name of that part, used exactly: Terrain Trainer, Landing Zone Scout, Sensor Fusion, Dust Storm, Final Descent and Mars Expedition Studio. Nothing new is to be written; the writer only gives them their numbers in `WORDS-WRITTEN.md`. The signs of the opening, Touchdown and the closing use N23, N21 and N22. The chart's builder reads the nine signs from these numbers and no longer out of the sentences W-chart.2 to W-chart.9.
+
 W-chart.1 to W-chart.9: Florence's one sentence under the chart, one for each state of the mission: nothing played yet; after the opening; after each of parts 1 to 6; after the creative exploration; after the closing. Each says where the mission has got to and names what comes next, without telling the child what to choose.
 
 ## Part 0, the opening

@@ -13,7 +13,7 @@ The mistaken machine is Beady, and through Beady the landing guide. The record's
 - **Above the landing place at 16:20**, which is Pale Pan or Striped Shelf by `storm.aim`. A thin pink haze hangs in the air and the sun is low on the left, small and white.
 - **The camera** flies beside Petrel, a little above and behind it, and comes down with it smoothly. Nothing that can be pressed lies in the moving picture: every pressable thing is on the two instrument screens, which are fixed to the screen's left edge, or in Florence's band, except the three ground rings after [Take over], and while those are shown the camera holds still.
 - **Petrel** fills the right of the picture, from 58 to 92 per cent of the width and from 10 to 60 per cent of the height, engine bell down, pale blue-white flame below it. Through its bubble window **Zara, Tomas and Noor** can be seen in their helmets, heads at least 6 per cent of the picture's height. During the instruction pages and at the result the picture pushes in on the window so that their heads are at least 11 per cent. It does not push in during the live descent.
-- **The ground** fills the left and the bottom of the picture and comes nearer through the part. On it are three spots, each 30 metres across:
+- **The ground** fills the left and the bottom of the picture and comes nearer through the part. Above 150 metres the drawn height is pressed together so that the three spots can be told apart; the height figure is always the true height, and the ground comes visibly nearer in every leg. On it are three spots, each 30 metres across:
   - **Spot 1** at the flag: flat, with a slope of 2 degrees and no rock above 10 centimetres. On Striped Shelf it lies on the widest pale stripe.
   - **Spot 2**, 300 metres north: a pale, smooth, pretty patch. It is a hollow filled with fine dust over rocks 70 centimetres high.
   - **Spot 3**, 250 metres east: the foot of a low bank. It is smooth and slopes at 14 degrees.
@@ -38,7 +38,7 @@ On the first attempt (`?set=1`, long shadows):
 
 Ping's side view never changes, because the ground has not changed.
 
-On a later attempt the condition that Beady never practised on is different, as the record asks, and gates 1 and 2 are unchanged. With `?set=2`, the storm has left a thin sheet of fresh pale dust over everything: at gate 3 Beady reads all three spots as safe 98 and the guide heads for the nearest to Petrel's drift, which is spot 2. With `?set=3`, dark twisting tracks left by dust devils cross spot 1: at gate 3 Beady reads spot 1 as not safe 95 and spot 2 as safe 84, and the guide heads for spot 2. The attempts use the sets in the order 1, 2, 3, 1 and so on.
+On a later attempt the condition that Beady never practised on is different, as the record asks, and gates 1 and 2 are unchanged. With `?set=2`, the storm has left a thin sheet of fresh pale dust over everything: at gate 3 Beady reads all three spots as safe 98 and the guide heads for the nearest to Petrel's drift, which is spot 2. With `?set=3`, dark twisting tracks left by dust devils cross spot 1: at gate 3 Beady reads spot 1 as not safe 95, spot 2 as safe 84 and spot 3 as not safe 80, as it did at gates 1 and 2, and the guide heads for spot 2 (spot 3 added by `basin/ANSWERS.md`, 22 December 2026). The attempts use the sets in the order 1, 2, 3, 1 and so on.
 
 ## The rules of the descent
 

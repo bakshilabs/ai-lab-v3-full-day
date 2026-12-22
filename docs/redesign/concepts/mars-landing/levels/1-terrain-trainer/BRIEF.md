@@ -12,7 +12,7 @@ The mistaken machine is Beady: the record's "what Florence was trained to recogn
 
 - **The practice corner of the chart room at 07:00.** A wide table runs across the front of the picture. Behind it, Mars turns in the window.
 - **The camera** sits at the table at a child's eye height and never moves.
-- **Beady** sits on its stand at the left end of the table, from 5 to 20 per cent of the width and from 34 to 86 per cent of the height. Its lens is at least 7 per cent of the picture's height across. Its chest carries the confidence glass (a figure in per cent at least 22 pixels high at 1280 by 720, with a bar under it), the three lamps and a round yellow plate (step 4).
+- **Beady** sits on its stand at the left end of the table, from 5 to 20 per cent of the width and from 34 to 86 per cent of the height. Its lens is at least 7 per cent of the picture's height across. The confidence glass of the shared shell (a round glass with a figure in per cent at least 22 pixels high at 1280 by 720, and no bar) stands beside its chest, its edge within 2 per cent of the picture's width of Beady's outline, with Beady's name (N2) beside it. Its chest carries the three lamps and one round plate, which has the chest's own cream and no rim until step 4 and is yellow from step 4 (changed by `basin/ANSWERS.md`, 22 December 2026).
 - **Tomas** sits behind the right end of the table, from 76 to 96 per cent of the width, head at least 10 per cent of the picture's height, elbows on the table. He deals the cards and works the simulator.
 - **Beady's shelf** hangs on the wall behind Beady, from 4 to 30 per cent of the width and from 18 to 32 per cent of the height: two rows of six small pictures, with three empty frames at the right end of the upper row. The upper row is under a small picture of a lander standing level and the lower row under a lander tilted, so the rows can be told apart without words or colour.
 - **The simulator screen** hangs on the wall in the middle, from 36 to 72 per cent of the width and from 6 to 34 per cent of the height: a dark glass that shows a side view of a piece of ground with a small outline lander on it.
@@ -34,6 +34,8 @@ The five cards of the sort, in order:
 | e1 | Pale smooth flat plain | Safe | Safe 99 |
 | e2 | Dark rock field | Not safe | Not safe 99 |
 | e3 | Dark crater edge with shadow | Not safe | Not safe 99 |
+
+Card e1 has the features of t1, card e2 those of t2 and card e3 those of shelf picture u4, as `basin/beady-model.js` now holds them (`basin/ANSWERS.md`, point 1).
 | t3 | Pale smooth slope, which at midday shows only faint shading | Not safe | Safe 99 |
 | t4 | Dark smooth flat plain | Safe | Not safe 73 |
 

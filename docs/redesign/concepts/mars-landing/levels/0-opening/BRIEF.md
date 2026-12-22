@@ -10,7 +10,7 @@ The child arrives at Mars, meets the crew and the lander, hears the mission brie
 
 - **The chart room of the ship at 06:10.** The great round window fills the far wall and curves into the floor. Mars fills two thirds of it, half in shadow, with the line of morning creeping across Copper Basin.
 - **The camera** stands inside the room at a child's eye height, four paces from the window, and does not move after it settles.
-- **The people** stand between the camera and the window, turned three quarters towards the child: Zara at 30 per cent of the width, Tomas at 52 per cent, Noor at 72 per cent with her magnifying glass up to the glass. Their heads are at least 9 per cent of the picture's height. Beady sits on its stand at 12 per cent of the width, low, and looks at Mars.
+- **The people** stand between the camera and the window, turned three quarters towards the child: Zara at 30 per cent of the width, Tomas at 52 per cent, Noor at 72 per cent with her arm stretched towards the window and her magnifying glass at arm's length against it, clear of her face. Their heads are at least 9 per cent of the picture's height. Beady sits on its stand at 12 per cent of the width, low, and looks at Mars.
 - **Petrel** can be seen through the lower part of the window, docked under the ship: white, with its teal band, at least 16 per cent of the picture's width.
 - The room is lit by warm lamps; the brightest thing in the picture is the sunlit edge of the planet.
 
