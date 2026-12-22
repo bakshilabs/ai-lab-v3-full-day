@@ -12,7 +12,7 @@ After an hour of deciding carefully, the child makes a place that is simply thei
 
 ## The shared shell
 
-Part 2's creative play needs a frame that every game shares: the invitation, leaving at any moment, undo, a confirmed reset of the creative world only, saving after every change under its own key, resuming, and the three choices on a finished game. That shell does not exist yet (`docs/redesign/part-2-audit/SHARED-SYSTEMS.md`, section 7). When it exists this level uses it and builds none of those things. If it does not exist when this level is built, the builder stops and says so, because a creative world that cannot be saved and resumed is not what the owner approved.
+Part 2's creative play needs a frame that every game shares: the invitation, leaving at any moment, undo, a confirmed reset of the creative world only, saving after every change under its own key, resuming, and the three choices on a finished game. That shell does not exist yet (`docs/redesign/part-2-audit/SHARED-SYSTEMS.md`, section 7). When it exists this level uses it and builds none of those things. If it does not exist when this level is built, the builder makes the stand-in that `BUILDER-RULES.md`, section 4, specifies, in this level's own folder, so that the creative world is saved after every change and resumed, and writes in `QUESTIONS.md` that this was done.
 
 This level supplies its world as plain data: the list of placed pieces with square, turn and paint; the flag, emblem and name; the three service rules; the two priorities; and the time of day. It is saved in `marsmayor.creative.v1` and is never touched by the mission's record, by replaying the mission or by starting a new game.
 

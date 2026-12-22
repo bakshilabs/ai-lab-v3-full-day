@@ -8,7 +8,7 @@ The child arrives, becomes the mayor, and makes the city their own before any wo
 
 ## Before the scene: the title, the map of Mars and the ride
 
-These are section 6 of the direction and are made with the shared world module. The level file does not build or start the steps scene until the tram has arrived. The ride is 12 seconds from one press on the game's sign on the map of Mars: the relay station on its hill with the dish turning, a teal point of light running along the tube beside the rail, the plain and the solar field, and the glide in through the glass of the Great Dome to the Square stop. The camera rides beside the tram on its left and never turns by more than 40 degrees in a second. Florence's one sentence for the ride is W30. A child who has seen the ride gets the small still button to skip it.
+These are section 6 of the direction and are made with the shared world module. If the world module has no map of Mars when this level is built, the builder makes the stand-in that `BUILDER-RULES.md`, section 4, specifies. The level file does not build or start the steps scene until the tram has arrived. The ride is 12 seconds from one press on the game's sign on the map of Mars: the relay station on its hill with the dish turning, a teal point of light running along the tube beside the rail, the plain and the solar field, and the glide in through the glass of the Great Dome to the Square stop. The camera rides beside the tram on its left and never turns by more than 40 degrees in a second. Florence's one sentence for the ride is W30. A child who has seen the ride gets the small still button to skip it.
 
 ## Place, camera, time and light
 

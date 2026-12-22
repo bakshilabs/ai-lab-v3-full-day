@@ -50,7 +50,7 @@ On the first play:
 | 2 | The second Bouncer, to the second choice, at 3,000 m | Ping: a spike 40 m tall straight below; Ping's arrow points away. Camera: smooth ground with a small pale disc on it; Beady reads the ground as it did in part 2. Gauge: 3,000. | The disc does not swing with the Bouncer; it grows smaller. | The second echo's spike is lower and to one side of the first. | Ping: the echo comes from the Bouncer's own shell, which is falling below it |
 | 3 | The second Bouncer, at 300 m on the gauge | Gauge: 300. Ping: 120. Camera: plain ground with nothing to measure by. | Nothing changes. | 120, then 119. | The gauge has drifted, and nothing shows it until [Hold and check] |
 
-At moment 3, [Hold and check] makes the puff jets hold the Bouncer still for five seconds: Ping reads 120, 120, 120, the camera's picture stops growing, and the gauge goes on counting, 300, 290, 280, a fall that is not happening.
+At moment 3, [Hold and check] makes the puff jets hold the Bouncer still for five seconds: Ping's figure stops changing, the camera's picture stops growing, and the gauge goes on counting down by half a metre each second, a fall that is not happening.
 
 On a replay (`?set=2`) the fooled instruments change: moment 1 is Ping's echo from the shell; moment 2 is a camera picture that has stuck, which [Swing] shows because nothing on the camera screen swings at all while Ping's dot does; moment 3 is Ping reading 60 against the gauge's 150, and the hold shows the gauge steady at 150 while Ping flickers 60, 150, 60, because a thin layer of blown dust is sending a second echo.
 
@@ -69,7 +69,7 @@ A Bouncer always lands whole, opens and raises its beacon, wherever it stops. **
 
 ## Step by step
 
-1. **Four instruction pages** (`pages()`, `seen: 'marslanding.fusion.told'`). Tomas lifts a Bouncer from the rack, in the child's colour, and drops it into a chute.
+1. **Five instruction pages** (`pages()`, `seen: 'marslanding.fusion.told'`). Tomas lifts a Bouncer from the rack, in the child's colour, and drops it into a chute.
    - `told-1`. `point()` rings the porthole. Florence W3.4 (a Bouncer goes down first to put a landing beacon on each flag).
    - `told-2`. `point()` rings the three screens in turn. Florence W3.5 (it carries three instruments, and each tells us about the ground in its own way).
    - `told-3`. The first Bouncer falls from 9,000 to 6,000 with the three instruments in step. `point()` rings Ping's figure and the gauge's figure together. Florence W3.6 (while they agree, there is nothing to do).
@@ -82,7 +82,7 @@ A Bouncer always lands whole, opens and raises its beacon, wherever it stops. **
    - **The doubt peg** (W3.15 is the name on its rest). It is a plum-coloured wooden peg with a paper tag that carries a question mark. It is carried to a hook by a drag or by two clicks, and can be moved to another hook or back.
 4. **[Carry on down]** (W3.16) appears at the right of the band as soon as the peg hangs on a hook, with the turning outline. Florence, before the press, says only which instrument is set aside for now (W3.17, three cases). On the press the screen above the peg dims a little, the Bouncer follows the other two, and the fall goes on.
 5. **The landing of the first Bouncer** (`?at=land-1`). The porthole's picture swells: the shell drops away, the bags blow up in the child's colour, the Bouncer bounces and rolls to a stop on the flag or 600 metres from it, opens like a flower, and its beacon mast rises with a blinking teal lamp. Tomas laughs or winces. The distance from the flag stands in figures of metres beside the Bouncer, and half a second later a tick (on the flag) or a cross (off it). Florence reports where it stopped and why, from one result object (W3.18: on the flag after setting the camera aside; off the flag after following Beady's arrow away from a shadow; off the flag because the decision height came with nothing set aside). If the drop failed, [Send another Bouncer] (W3.19) is the only way on: it stands at the right of the band with the turning outline, and moment 1 comes again as the rules above say.
-6. **Moment 2** (`?at=m2`), with the second Bouncer to the second choice, runs as steps 2 to 4, with held sentence W3.20.
+6. **Moment 2** (`?at=m2`), with the second Bouncer to the second choice, runs as steps 2 to 4, with Florence's sentence W3.20 and its own window of 60 seconds.
 7. **Moment 3** (`?at=m3`). The triangle appears between Ping's screen and the gauge. Florence's sentence W3.21 (the gauge says 300 and Ping says 120, and the camera cannot help here) stands in the band; the window of 40 seconds is running. Now a fifth control is shown: the button **[Hold and check]** (W3.22) in the band, to the left of the way on. It does not carry the turning outline; nothing does until the peg hangs.
    - If the child presses [Hold and check], the hold of the table plays, and Florence reports the three readings during the hold (W3.23). If the peg is not yet on a hook, this earns `sf-hold`. After the hold the button is not shown again for this Bouncer.
    - If the child hangs the peg without holding, nothing stops them. [Carry on down] appears as before.

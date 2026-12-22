@@ -1,29 +1,30 @@
 # Community Planners: the words needed from the writer
 
-Written on 22 December 2026 by the director. Every sentence a child or a leader reads is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of them. Each item says where the words appear and what they must say. The numbers are the ones the direction and the briefs use; a number that no brief uses is marked as spare.
+Written on 22 December 2026 by the director, and revised the same day after the owner's answer that the game follows Part 2's record as written, with its budget and rewards, keeping only the rule that Florence is never wrong. New items are numbered from W253, so that no earlier number changes. Every sentence a child or a leader reads is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of them. Each item says where the words appear and what they must say. The numbers are the ones the direction and the briefs use; a number that no brief uses is marked as spare.
 
 ## Rules for every item
 
 - Florence is never wrong, never incomplete and never unsure. She draws a plan for the goal she was given and always says which goal that was. She never says that a plan of hers was a mistake, that she missed or forgot somebody, or how sure she is. A narrow plan is narrow because the goal was: the notice on the fence, one neighbour's wish, or a neighbour's own quick fix.
 - Florence never tells the child which plan to choose, never ranks her cards and never calls a neighbour's idea wrong. She says what was seen and who was touched.
 - Nobody is blamed: not a neighbour for asking for a quick fix, not a child for kicking a ball, not the child who is playing.
-- There is no money in this game. No sentence says "cost", "pay", "afford", "cheap", "budget" or "price". Limits are land, plots, floors, places, and the crew's time.
+- The game has a budget, shown only as coins in Greta's tin, in levels 1, 2 and 3. The writer chooses the plain words a child of 8 uses for it; the director's working words are "coins", "the tin", "spare coins" and "takes two coins". A sentence about coins says what is seen: how many coins a thing takes and how many are left. No sentence praises saving, blames spending, calls anything or anybody cheap or poor, or speaks of owing. Levels 4, 5 and 6 never mention coins.
 - Nothing says "points", a figure or a total for discoveries, and nothing sounds like a score or a telling-off. Nothing says "trial" or "placeholder".
 - The game is played with a mouse: "click", "drag" and "press", never "tap" or "swipe". Say "check" and "plan", never "lens" or "solution". Say "pollution", never "smoke". Clocks are read as figures.
 - Plain British English in full sentences that a child of 8 understands at first reading. An instruction page is one or two sentences of about 30 words at most. A neighbour's bubble is one sentence of at most 20 words. A reply to a question is at most 60 words and a hint at most 30. A discovery's sentence is one sentence in the past tense beginning "You".
 - Where an item is called a form, the writer supplies each case as a whole sentence. No sentence is made by dropping a name or a figure into a gap unless the item says that it takes one.
 - The three states of a neighbour need three plain words that are used everywhere in the game. The director's working words are "glad", "all right" and "not happy".
-- Words that already exist in the shared modules are not listed: the instruction buttons, the discovery glass and book, the world map's own words, "Give me a hint", "Skip the questions", "Next question", "Go on", "Turn the page".
+- Words that already exist in the shared modules are not listed: the instruction buttons, the discovery glass and its slip, the world map's own words, "Give me a hint", "Skip the questions", "Next question", "Go on", "Turn the page".
 
 ## Part A. The owner's approved words
 
-These are Part 2's for its game 1. Whether they belong to this game is question 6 for the owner; until the owner answers, they are used here as working words.
+These are Part 2's for its game 1, and they belong to this game (owner, 22 December 2026). They are used exactly as given, and the writer does not reword them.
 
-- **A1. The mission briefing** (item W10): "Welcome to EcoTown! Florence can help you design a town, but you decide what makes it a great place to live. Try her ideas and see how your town responds." It names Eco Town and speaks of a town. The writer is asked for the same three sentences with the place changed to this neighbourhood and nothing else changed, for the owner to approve.
+- **A1. The mission briefing** (item W10): "Welcome to EcoTown! Florence can help you design a town, but you decide what makes it a great place to live. Try her ideas and see how your town responds." The smallest change that fits this game is one name: "Welcome to EcoTown!" becomes "Welcome to" and the neighbourhood's name, which is "Welcome to Willowbank!" with the working name. Nothing else in the three sentences changes; "town" stays.
 - **A2. The badge:** Town Designer.
 - **A3. The career sentence:** "Urban planners design towns and neighbourhoods around the needs of the people who live there."
-- **A4. The postcard's fact,** "The City That Drinks Rain", in the draft selected in Part 2. It is proofread, not rewritten.
+- **A4. The postcard's fact,** "The City That Drinks Rain", in the draft selected in Part 2: "Imagine a city that works like a giant sponge! Some cities use special pavements, parks and wetlands to soak up rainwater instead of letting it flood the streets. They can even collect some of that water and use it later to help plants grow." It is proofread, not rewritten.
 - **A5. The Passport's label:** "Working with AI".
+- **A7. The three choices on a finished mission:** "Continue Creating", "Replay Mission" and "My Discoveries".
 - **A6. The names of the four mini-games** as Part 2 gives them: "Place Housing and Services", "Balance Green Space and Density", "Choose City Upgrades" and "Resident Challenges". They read as headings for adults. Question 9 for the owner asks whether a child sees these or shorter names from the writer.
 
 ## Part B. Working names for the writer to confirm or replace
@@ -34,7 +35,8 @@ The director chose these so that the plan could be written. A sign or label is m
 - The people: Greta; Wilf; Marta Novak and the twins Bram and Esme; Amir; Halima; Tovi.
 - The six upgrades: sorting shed, compost corner, bus stop, bike dock, wind mast, sun roofs. The three needs: bins, cars, power.
 - The eleven fixes of level 4 and the five pieces of level 5, as the briefs name them.
-- The buttons of each level, as the briefs name them: "Come inside", "Begin", "Skip the ride", "See the arrival again", "Walk a morning", "Ask Florence", "Use Florence's plan", "Keep my plan", "Keep this plan", "Clear the table", "Let Saturday happen", "Show me another", "Keep this yard", "Lay every frame flat", "Pin it to spring" and its two fellows, "Put it back", "Let spring come" and its three fellows, "Go back a season", "Try a different year", "Keep this year", "See it happen", "Back to the door", "Build it", "Try another way", "Keep it", "Keep this Square", "Make it my own", "Go to the photograph", "Undo", "From the deck", "In the street", "Start my dream neighbourhood again", "I have finished", "Take the photograph", "Back to the world map".
+- The buttons of each level, as the briefs name them: "Come inside", "Begin", "Skip the ride", "See the arrival again", "Walk a morning", "Ask Florence", "Use Florence's plan", "Keep my plan", "Keep this plan", "Clear the table", "Let Saturday happen", "Show me another", "Keep this yard", "Lay every frame flat", "Pin it to spring" and its two fellows, "Put it back", "Let spring come" and its three fellows, "Go back a season", "Try a different year", "Keep this year", "See it happen", "Back to the door", "Build it", "Try another way", "Keep it", "Keep this Square", "Make it my own", "Go to the photograph", "Undo", "From the deck", "In the street", "Start my dream neighbourhood again", "I have finished", "Take the photograph", "Back to the world map", "To the neighbourhood", "Turn the card over", "Close".
+- The coins: "coins", "the tin", "spare coins"; the words on the tin's label and on the price board at the gate.
 - Headings on paper: "My plan", "Florence's plan", "Florence's goal", "Florence's forecast", "What happened", "Also", "Touches", "What [name] asked for", "Two other ways".
 
 ## Part C. The sentences, level by level
@@ -109,7 +111,7 @@ The director chose these so that the plan could be written. A sign or label is m
 ### Level 4 (W113 to W168)
 
 - For each door, the neighbour's problem and their own idea (W113, W114; W127, W128; W141, W142); Florence on what was seen (W115, W129, W143); what each touched neighbour says when asked (W117 to W119; W130 to W132; W144 to W146); and the result rows for everyone involved in every row of the door's table (W120 to W124; W133 to W138; W147 to W152).
-- W116. Florence on the three cards, used at every door: the first is what the neighbour asked for, the others are two more ways, and the faces show whom each would touch.
+- W116. Florence on her first card, used at every door: this is what the neighbour asked for, and the faces on it show whom it would touch.
 - W125. Florence when a door is kept with somebody not happy.
 - W126, W139. Greta between doors, held.
 - W140. Greta, kindly, when the straight ramp is dragged to a place where it would be too steep.
@@ -150,8 +152,48 @@ The director chose these so that the plan could be written. A sign or label is m
 - W223 to W250. The questions, answers, replies and hints, as the closing brief sets them out, to the standard of `docs/redesign/QUIZ-RETHINK-BRIEF.md`.
 - W251. Florence's last sentence. W252. One closing question for the leader to ask the group, which is Part 2's "focused closing question".
 
+### The budget, the slip at the doors and the reward (W253 to W272)
+
+- W253. Greta in level 1, kindly, when a piece is dropped on sloping ground and no spare coin is left: both spare coins are holding up walls already, and a piece can be moved off the slope to free one.
+- W254. Florence in round 1 of level 1, once, when the first coins leave the tin: every piece takes coins from Greta's tin, and its tag shows how many.
+- W255. Greta in level 1, held, after W19: the three plots under the bank slope, a piece there needs a wall that takes one coin more, and the tin has two coins to spare for walls.
+- W256. The result row for the tin in level 1, three forms: two spare coins are left; one is left; none is left. It says only what is in the tin.
+- W257. A phrase for each photograph on the cork board in level 1, three forms, for the spare coins that plan leaves.
+- W258. Florence at the three choices on a finished mission: the neighbourhood is still here, and the child can go on making it their own, play the mission again or look at what they found.
+- W259. The question before "Replay Mission" acts, with its two buttons: the mission starts again from the beginning; the badge, the postcard and the dream neighbourhood are kept.
+- W260. Florence in level 2, once, when the price board first changes from two coins: the yard's price is shared between its homes, so with fewer homes each one takes more coins.
+- W261. The words on the price board at the gate: the price of one home.
+- W262. Spare.
+- W263. Greta in level 3, kindly, when the tin cannot pay for a card: the tin does not hold enough coins for this yet, and another card can be chosen.
+- W264. The year sheet's row for the tin in level 3: which upgrade took how many coins, and how many are left, as whole forms. No form praises a coin left over.
+- W265. Greta in level 3 as she drops each season's coins into the tin, three forms: three coins for spring, two for summer, one for autumn.
+- W266. Spare.
+- W267. Florence in level 4 when she has been asked again with a second card on her slip, used at every door: she has now been asked to think of both neighbours, who are named, and here are two more ways.
+- W268. Florence in level 4, once, when a touched neighbour's card first waits beside the slip: the card can be put on her slip, and she can be asked again.
+- W269, W270. Spare.
+- W271. Florence at the reward: one short celebratory line for every child who finished, naming the badge.
+- W272. Florence when the stamp has landed and the postcard has turned over: one sentence that this stamp is for looking closely, and that the card tells of a city that drinks rain.
+
+The record's changes to earlier items:
+
+- W10 is A1, with the one name changed.
+- W19 keeps what it said and no longer needs to cover the sloping ground, which is W255.
+- W23 to W27, the need cards, are unchanged; none mentions coins.
+- W30 and W31, Florence on her plans in level 1, each gain a clause for how many spare coins the plan uses.
+- W56, the result row for the families on the list in level 2, has these three forms: every family has a home and one coin left in the purse; a home takes all three coins and one or two families still wait; a home would take four coins, which no purse holds, so the families wait at the gate.
+- W61, the families' bubble in level 2, says that they need a home their purse can pay for.
+- W74, the gate's list, gains the price of one home.
+- W79, the first page of level 3, also says that the tin gets three coins, then two, then one.
+- W84 to W89, Florence reading each forecast sheet, each begin with how many coins the upgrade takes.
+- W103 to W108, the upgrades' cards, need no words for the price: it is a tag of coins.
+- W116 now says only that the card is what the neighbour asked for and that the faces on it show whom it would touch.
+- W153, Florence after door 3, has a third form: the child asked Florence again at every door.
+- M8 is not needed until the town is on the shared map and the start page.
+- The twelve discoveries keep their sentences. W72's clue and sentence may now speak of the price of a home as one of the things a child checked.
+
 ## Part D. The map, the world and the start page
 
 - M1 to M7. Florence's sentence on the game's map for each state of the neighbourhood: after the opening and after each of levels 1 to 6. Each says what is new in the picture and which sign to click next.
 - M8. The sign's name on the world map and the card on the start page: the game's name and two sentences. These are needed only when the owner has decided where the game sits.
-- M9. The twelve discoveries' short titles for the "My discoveries" book.
+- M9. The twelve discoveries' short titles and clues for the "My Discoveries" sheet, and the names of the four mini-games as its headings.
+- M10. Florence's sentence on the game's map after the mission is finished and the closing has been seen.
