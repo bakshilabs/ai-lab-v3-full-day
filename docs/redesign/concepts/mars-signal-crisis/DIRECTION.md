@@ -2,7 +2,18 @@
 
 Mars Signal Crisis is game 17 of the AI Lab, for children aged 8 to 12, designed mainly for children of 10 and 11. It is the fifth game of chapter 3, "Build on Mars". This document is the whole direction of the game. One director made every decision here: the story, the place, the cameras, the light, the activities, the numbers, the pace and the sound. Builders build what is written and make no design decisions of their own. It was written on 22 December 2026 to `docs/redesign/MARS-DIRECTORS-BRIEF.md` and to the record of game 17 in `docs/briefs/mini-game-design-bible-part-2.txt` (called "Part 2" below, lines 2507 to 2653).
 
-**It is a plan only. Nothing is built until the owner has seen it.**
+**Revised on 22 December 2026 to the owner's instruction for the Mars plans** (`docs/redesign/MARS-REVISION-BRIEF.md`): Part 2's record of game 17 is followed as written, and the one rule kept against it is that Florence is never wrong, never incomplete and never unsure. Building starts from this plan once the six Mars plans have been brought into agreement; the owner does not see it again first.
+
+What the revision put back, each as the record gives it:
+
+1. **Real time.** Rover Rescue and Colony Blackout run in real time with no "Pause". The record says "acting too slowly is risky" and calls the night a "live simulation".
+2. **Rounds that can be failed and tried again.** A rover that reaches the hazard, a rover left stranded, a night in which a service fails or a false order is obeyed, and a dawn in which a false order passes the gate are failures, said plainly, and the child tries again. Part 2's shared rule is that failure must be recoverable and that a slow player must be able to finish, so each brief says after how many failed tries the way on opens.
+3. **Services fail.** In Colony Blackout a service whose real order is not carried out has failed, in the record's word, and is no longer described as resting comfortably on a backup.
+4. **The three recap prompts are the record's own**, word for word, and replace the three questions this plan had written.
+5. **The record's time plan**: 2 minutes for the introduction and briefing, 45 for the five mini-games and the final challenge, 9 for creative exploration, 2 for the debrief, the prompts and the reveal, and 2 for the leader. The opening and the closing were cut to fit.
+6. **Discovery Points** follow the record's ledger with its own events and values, 5, 5 and 10 in each mini-game, scoped to one attempt at the mission, with the Discovery Stamp at 75 or more. Part 2 itself says that the meter is quiet and has no figures, so the child still sees no number.
+
+Where an older sentence further down this document or in a brief disagrees with this list, the list wins.
 
 The director has written no sentence for a child. Every sentence that a child reads is written by the project's writer, and `WORDS-NEEDED.md` lists each one with its place and what it must say. In this plan and in the briefs a sentence is named by its number (for example W2.7) and described, never quoted. The only words in quotation marks are the ones the owner has approved in Part 2 (the mission briefing, the badge title, the career sentence and the postcard draft), the names of the levels, and the shared modules' existing buttons ("Start", "Next", "Back", "Show me", "Skip the instructions", "Skip the ride", "Give me a hint", "Skip the questions", "Next question", "Go on", "Turn the page", "Continue Creating", "Replay Mission", "My Discoveries"). The names of people, machines and places in this plan are the director's proposals; they are names, not sentences, and the writer may ask for a change.
 
@@ -65,7 +76,7 @@ What the child chooses truly changes what happens, because each level is decided
 
 ### What can never happen
 
-Nobody is hurt, frightened or in danger, on screen or off it. No rover that goes the wrong way carries a person. No home loses its air. A service that stops overnight is shown as dim windows, people in blankets with warm drinks, and a backup lamp that is plainly on; the game says that every dome has a backup that lasts until morning. Nobody attacks the settlement: there is no hacker, no enemy and no trick played by a person. The game never shows how to get past a check, never asks the child to type or compose a message, and has no open chat. Every order is a ready-made card.
+Nobody is hurt, frightened or in danger, on screen or off it. No rover that goes the wrong way carries a person. No home loses its air. A service that fails overnight is shown as dark windows, people in blankets with warm drinks and one emergency lamp; the game calls it a failure and does not soften the word, and the picture shows that nobody is hurt. Nobody attacks the settlement: there is no hacker, no enemy and no trick played by a person. The game never shows how to get past a check, never asks the child to type or compose a message, and has no open chat. Every order is a ready-made card.
 
 ## 4. The place: Signal Ridge and the plain, built once
 
@@ -164,7 +175,7 @@ Where a child's choices went badly and were left that way, the place shows it ho
 
 ## 6. How the game begins and ends
 
-The beginning is built with the shared world module in `docs/redesign/concepts/world/`. That module knows chapters 1 and 2 only. **Before this game's opening is built, the module's own builder must add chapter 3**: a map of Mars with the six Mars games as places, an id for each (this plan uses `signal` for this game and `mfarm` for Mars Farm until the module gives its own), the test that says each is finished on this device, and signs for the chapter being played. The builder of this game does not change the shared module, and stops and says so in `QUESTIONS.md` if chapter 3 is not there.
+The beginning is built with the shared world module in `docs/redesign/concepts/world/`. That module knows chapters 1 and 2 only. **Before this game's opening is built, the module's own builder must add chapter 3**: a map of Mars with the six Mars games as places, an id for each (this plan uses `signal` for this game and `mfarm` for Mars Farm until the module gives its own), the test that says each is finished on this device, and signs for the chapter being played. The builder of this game does not change the shared module; if chapter 3 is not there, the builder uses the stand-in that `BUILDER-RULES.md` section 10 specifies.
 
 1. **The title screen.** `titleBeat({ name: 'Mars Signal Crisis', onStart })`: the name in large white words with a dark edge over Mars seen from high above, and one large yellow button, "Start". Nothing else is on the screen.
 2. **The Mars map, with the earlier Mars games finished.** `arrive()` shows the chapter's map with Space Station, Mars Landing, Mars Base and Mars Farm marked as finished, and the sign "Mars Signal Crisis" pops last and becomes the next press. Part 2 says that every mission can be played by itself and that the story's hand-overs are not conditions, so the map shows earlier games as finished only in the way the shared module already does for a child who starts a later game.
@@ -172,7 +183,7 @@ The beginning is built with the shared world module in `docs/redesign/concepts/w
 4. **The mission briefing.** When the buggy stops, the approved briefing is shown exactly as the owner gave it in Part 2: "Your Mars communication network is experiencing some strange signals. Investigate what is happening and help Florence keep important information flowing." It is shown with the shared briefing card that Part 2's stage 2 will add; until that exists it is the first instruction page of the opening. The builder does not change a word of it.
 5. **Nothing of a level runs behind the title or the map.**
 6. **How the game ends.** Part 2's order is kept: the final challenge records the mission as complete; then the creative activity, which the child leaves when ready or skips; then the Mission Debrief and Florence's questions; then the postcard and the badge; then the return to the Mars map (`../../world/index.html?from=signal`), where this game shows as finished.
-7. **A child who opens the finished game again** is offered "Continue Creating", "Replay Mission" and "My Discoveries" by the shared shell that Part 2's stage 2 will add. This game builds none of that for itself.
+7. **A child who opens the finished game again** is offered "Continue Creating", "Replay Mission" and "My Discoveries" by the shared shell that Part 2's stage 2 will add, or by the stand-in of `BUILDER-RULES.md` section 10 until then. Beyond that stand-in this game builds none of that for itself.
 
 ## 7. The ridge map as home
 
@@ -233,19 +244,19 @@ Part 2 gives each of the five mini-games three one-time events: one of inspectin
 
 It is in the closing, built with `board()` from `docs/redesign/concepts/debrief/`: "What happened", "The important trade-off" and "What you did", each with one or two evidence cards made from the child's record. The board is Noor's clipboard, laid over the morning yard. The closing's brief gives every card.
 
-### Florence's questions
+### Florence's three recap prompts
 
-Part 2 gives three recap prompts: "What makes a signal trustworthy?", "Why can official-looking messages be unsafe?" and "How did you preserve resilience?". As they stand they are abstract and could not be answered from evidence on the screen, which is the standard of `docs/redesign/QUIZ-RETHINK-BRIEF.md`. This plan keeps the three subjects and turns each into a question about a piece of the child's own evidence, on the shared one-sheet layout. The closing's brief gives the full design.
+They are Part 2's, word for word, and the builder does not change them:
 
-1. **Trustworthy, from False Orders.** The evidence is two of the child's own cards side by side with their route histories: the plain one from the Ice Well and the polished urgent one from the sky. The question asks what shows that the plain one could be trusted.
-2. **Official-looking, from Rover Rescue.** The evidence is Pebble's board with its two orders, both with the crest. The question asks what the crest on the false order tells us.
-3. **More than one way, from Relay Repair.** The evidence is the child's own network as they left it, with their field dishes. The question asks which place would still get its messages if North Mast stopped, and the answers are three places as pictures in rows.
+1. "What makes a signal trustworthy?"
+2. "Why can official-looking messages be unsafe?"
+3. "How did you preserve resilience?"
 
-A question whose level was not played is left out. The answers are a real decision of the same form and length, nothing is counted, and the questions never block the way.
+Each is shown on the shared one-sheet layout with a piece of the child's own evidence beside it and three answers from the writer, as the closing's brief gives them. They are supportive and never block the way: nothing is counted, there is "Give me a hint", and the child can pass them. A prompt whose level was not played is still asked, with the ready-made evidence.
 
 ### The postcard, the Discovery Stamp, the badge and the career sentence
 
-These are Part 2's and are used exactly. They are shown by the shared rewards module that Part 2's stage 2 will add (`SHARED-SYSTEMS.md`, section 4); this game builds no reveal of its own and, until that module exists, ends with the shared module's present card.
+These are Part 2's and are used exactly. They are shown by the shared rewards module that Part 2's stage 2 will add (`SHARED-SYSTEMS.md`, section 4); until that module exists, the closing's builder builds the stand-in reveal that `BUILDER-RULES.md` section 10 specifies.
 
 - **The badge:** "Communications Engineer".
 - **The career sentence:** "Network engineers design and maintain the connections that allow computers to communicate."
@@ -283,7 +294,7 @@ The level kit's band under the picture is at least 190 pixels tall, so the pictu
 
 - **The top left corner**, 96 by 96 pixels, belongs to the round map button.
 - **The top strip**, from the map button to the right edge and 96 pixels tall, is kept clear of every target, close-up and board, because a discovery's slip rises there (`slip: 'top'`) unless a brief says otherwise.
-- **Florence's band** holds, from left to right: Florence's face with the discovery glass at her feet and the place for the speaker button; her words, with room for three lines always; and at the right end the one button that moves the story on. "Pause", where a level has it, stands at the left end of the words. Buttons that cause something in the place stand in the picture, on the thing they work.
+- **Florence's band** holds, from left to right: Florence's face with the discovery glass at her feet and the place for the speaker button; her words, with room for three lines always; and at the right end the one button that moves the story on. Buttons that cause something in the place stand in the picture, on the thing they work.
 - **Nothing in the picture that can be pressed is smaller than 56 pixels across, and no two pressable things are closer than 64 pixels from centre to centre**, at 1280 by 720. Places on the map table and on the plain are at least 84 pixels apart.
 - **A close-up, a tape, a board or a card that opens** opens in the one fixed place its brief gives and nowhere else, one at a time.
 
@@ -303,10 +314,11 @@ The level kit's band under the picture is at least 190 pixels tall, so the pictu
 - After every test three things stand side by side before any tick, dash or cross: what came in, what the child chose, and what happened.
 - Every step has an address (`?at=<name>`), so that one step can be pictured alone.
 
-### Clocks and "Pause"
+### Clocks, real time and failing
 
-- **No clock in this game can be failed.** Two levels have something that moves while the child decides: the rovers in Rover Rescue and the night in Colony Blackout. In both, "Pause" stands in Florence's band whenever the clock moves, a paused scene can still be looked at and set, and the worst that the passing of time can do is a rover that stops itself safely or a service that rests on its backup, both of which the child can try again.
-- There is no score, money, star or way to lose. Repeats play at twice the speed and Florence says so.
+- **Two levels run in real time with no "Pause"**: the rovers in Rover Rescue and the night in Colony Blackout. The clock does not wait while the child reads a card. It is held only by an instruction page or a held sentence, where a brief says so.
+- **A round can be failed.** Each brief lists exactly which endings are failures. A failure is shown as evidence first, then named in a whole sentence from the writer, then marked with a cross. The child then tries the round again; the button that goes on is not shown until a try has passed, or until the number of failed tries the brief gives, so that a slow player can always finish the mission.
+- There is no score, money or star. Repeats play at twice the speed and Florence says so.
 
 ### Words and screens
 
@@ -319,17 +331,17 @@ The level kit's band under the picture is at least 190 pixels tall, so the pictu
 
 Part 2 asks that the mini-games of one game be different kinds of play. These are: choosing and watching a toy; tracing backwards on a model; cutting in on something that is moving; building routes across a landscape; sorting cards with tools at a desk; setting levers and living through a night; writing one rule and watching it work; and building freely.
 
-- **0, the opening.** The title, the Mars map, the ride and the approved briefing. Then the yard in the afternoon, close to Mop the sweeping robot. The child chooses a colour and a call sign of three shapes, sends Mop a harmless order and watches it obey, and then watches Mop obey an order that nobody sent. About 3 minutes with the ride.
+- **0, the opening.** The title, the Mars map, the ride and the approved briefing. Then the yard in the afternoon, close to Mop the sweeping robot. The child chooses a colour and a call sign of three shapes, and then watches Mop obey an order that nobody sent. About 2 minutes with the ride.
 - **1, "Signal Chase".** At the map table in the Signal House, elbow to elbow with Noor and Rafi, over a model of the plain with beads of light on it. The child pulls the log tape out of each place, chooses which copy of the message to follow backwards, pins the trail, plants a flag where the message came in and plays it forward to prove it. About 7 minutes.
-- **2, "Rover Rescue".** In the chase buggy beside Mei, out on the plain, a few lengths behind a rover that is rolling towards a fork. The child reads the two orders on the rover's back, stamps the false one and sends the message, and learns in a second round that a message takes time to arrive, so the plan has to fit where the rover will be by then. About 8 minutes.
+- **2, "Rover Rescue".** In the chase buggy beside Mei, out on the plain, a few lengths behind a rover that is rolling towards a fork. The child reads the two orders on the rover's back, stamps the false one and sends the message, and learns in a second round that a message takes time to arrive, so the plan has to fit where the rover will be by then. It runs in real time, and a rover that reaches the hazard is a failed round. About 8 minutes.
 - **3, "Relay Repair".** On the edge of the ridge at the blue sunset, beside Rafi and a crate of three field dishes, with the whole plain below. The child puts up field dishes to make new beams from place to place, switches off the mast that damages messages, sends the three-shape test pattern to prove each route, and proves the mended mast before trusting it again. About 9 minutes.
 - **4, "False Orders".** At the desk in the order room at night, with order cards hanging from a rail. The child puts each card under the route lamp, looks it up in the sent log, looks at a gauge that can agree or disagree, and hangs it on one of three rails: carry out, do not carry out, or ask a person. About 8 minutes.
-- **5, "Colony Blackout".** On the night deck, behind a console of five big levers, looking out over the lit domes. Each service can act by itself, act only on checked orders, or be stopped, and only two can be checked by hand at once. The child reads what is known, sets the levers, and lives through the night. About 8 minutes.
+- **5, "Colony Blackout".** On the night deck, behind a console of five big levers, looking out over the lit domes. Each service can act by itself, act only on checked orders, or be stopped, and only two can be checked by hand at once. The child reads what is known, sets the levers, and lives through the night in real time, moving levers as it goes. A night in which a service fails or a false order is obeyed is failed and lived again. About 8 minutes.
 - **6, the final challenge, "The rule at dawn"** (working name). At the foot of the Big Dish at dawn. The child turns the dish to where the trail of pins points and finds Old Echo, then writes the one rule that every machine will follow, from four possible checks into two places, and watches the dawn's messages meet it. About 5 minutes. This is where the mission is recorded as complete.
 - **7, the creative activity, "Network Builder"** (working name; Part 2's approved direction is "Interplanetary Network Builder"). The yard's workbench and then the whole plain and the sky. The child builds a network of their own, paints it, sends signals through it, and looks at it from the surface and from space. About 9 minutes, with no aim, no discoveries and no way to do it wrongly.
-- **8, the closing.** The morning yard. The Mission Debrief on Noor's clipboard, Florence's questions, the postcard, the badge and its career sentence, and the return to the Mars map. About 3 minutes.
+- **8, the closing.** The morning yard. The Mission Debrief on Noor's clipboard, the three recap prompts, the postcard, the badge and its career sentence, and the return to the Mars map. About 2 minutes.
 
-**The time.** Part 2 gives 2 minutes to the introduction and briefing, 45 to the mini-games and the final challenge, 9 to creative play, 2 to the debrief, questions and reveal and 2 to the facilitator. This plan's mini-games and final challenge come to about 45 minutes and its opening to about 3. The closing is planned at 3 minutes and may not fit in 2; `QUESTIONS-FOR-OWNER.md` says so.
+**The time** is Part 2's: 2 minutes for the opening with the briefing, 45 for the five mini-games and the final challenge (7, 8, 9, 8, 8 and 5), 9 for creative exploration, 2 for the closing and 2 for the leader.
 
 ## 14. The technical frame
 
@@ -341,3 +353,32 @@ Part 2 asks that the mini-games of one game be different kinds of play. These ar
 - The counts on `window.ridge.counts` are those of the earlier games: presses that only move the story on (at most 6 a level), real decisions (at least 5, or what the brief says), the longest wait (at most 12 seconds), the first action (within 30 seconds) and the number of "Next" presses.
 - The ports, unless the main session gives others: the shared place 9170, the opening 9171, Signal Chase 9172, Rover Rescue 9173, Relay Repair 9174, False Orders 9175, Colony Blackout 9176, the final challenge 9177, the creative activity 9178, the closing 9179 and the joined game 9180.
 - The order of work is in `BUILDER-RULES.md`.
+
+## 15. For agreement with the other Mars games
+
+This section is for the design agent who brings the six Mars plans into agreement. Everything in it may be renamed or moved to fit the chapter, except what is marked as needed.
+
+**People I name.**
+- Noor: chief of signals at the Signal House; she speaks for the settlement in this game.
+- Rafi: mast engineer; mends dishes and masts.
+- Mei: rover handler; drives the chase buggy.
+- Dr Ilse: scientist at the Cliff Station; appears on a screen and by voice radio only.
+- Any of the four may be replaced by a person from another Mars game who has the same job. This game needs four people at most and no astronaut by name.
+
+**Machines I name.**
+- Old Echo: a forgotten survey relay satellite that replays old orders with a copied crest. It is this game's mistaken machine and is needed.
+- Kite: the settlement's own relay satellite, reliable.
+- Pebble and Tumble: two cargo rovers that obey any order with the crest. Needed as two rovers; the names are free.
+- Mop: a small sweeping robot, the clown.
+- The keepers: five small robots, one for each of heating, water, greenhouse lamps, rovers and panel shutters.
+- The gate: the arch on the Big Dish's hut that applies the child's rule.
+
+**My place.** Signal Ridge, a ridge on the south edge of a plain 18 squares by 12, with the Signal House, the Big Dish and a yard on it. On the plain, as this game needs them: a greenhouse, an ice well with two pumps, the main base of domes where people live, a rover garage, a landing field with solar panels that have shutters and two pads, a research station on a cliff beyond a canyon, and four relay masts between them. If Mars Base, Mars Farm or Mars Landing has drawn any of these, this game uses theirs and only needs to see each from the ridge. What this game needs fixed: the research station can be reached by one mast only, a canyon track is closed by a rockfall, and one road has a cut through soft sand.
+
+**Facts I state that others must not contradict.** A message between Earth and Mars takes 20 minutes each way on this day. The settlement's orders carry one crest. The game runs from 14:20 on one Mars day to 07:00 on the next.
+
+**How the child arrives.** From Mars Farm, by Part 2's hand-over ("The colony's food system works, but its communications become vulnerable"): a 12-second ride in a supply buggy from the greenhouse door to the yard, with a crate of salad for the signal crew. I need from Mars Farm only what its greenhouse looks like from outside and whether a named person should drive.
+
+**How the child leaves.** For Mars Mayor, by Part 2's hand-over ("The crisis prepares the child for the final challenge: governing an entire AI-enabled city"): one checked message arrives from the base asking for the child, and the last button leads to the Mars map. I need from Mars Mayor the name of its city and who sends for the child.
+
+**What I need from the chapter.** A map of Mars in the shared world module with an id for this game (this plan uses `signal`) and for Mars Farm (`mfarm`); the crest of the settlement as one shared drawing; and a decision on whether night music exists for Mars.

@@ -1,6 +1,6 @@
 # Mars Signal Crisis: the words needed from the writer
 
-Written on 22 December 2026 by the director of game 17. Every sentence that a child or a leader reads is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of them. Each item below says where the sentence shows and what it must say. The level briefs say more about each place and should be read beside this list.
+Written on 22 December 2026 by the director of game 17, and revised the same day to the owner's instruction that Part 2's record is followed as written, with Florence never wrong. Every sentence that a child or a leader reads is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of them. Each item below says where the sentence shows and what it must say. The level briefs say more about each place and should be read beside this list.
 
 ## Rules for every item
 
@@ -9,7 +9,7 @@ Written on 22 December 2026 by the director of game 17. Every sentence that a ch
 - Nothing says "points", a number or a total for discoveries, and nothing sounds like a score, a prize or a telling-off.
 - The game is played with a mouse: "click" and "drag", never "tap" or "swipe". Say "check" and "plan". Times are written as figures, for example 14:30.
 - Full, plain sentences in British English, short enough for a child of 8 to read aloud. Where a place is small, the place will be made larger; the sentence is not shortened.
-- Nobody is in danger in this game, and no sentence should make it sound as if they were. A dome without heating is resting on its backup.
+- Nobody is hurt in this game. A round, a night or a dawn can be failed, and the sentence that says so names plainly what went wrong and what the child can do next, without blame. A service whose real order was not carried out has failed, and the word is used.
 - A sentence that goes with a result has one form for each case that the brief lists, each a whole sentence. No figure is dropped into a gap.
 
 ## Texts that are approved and must be used exactly
@@ -19,11 +19,14 @@ These come from Part 2 and are not to be changed. The writer only proofreads the
 - **The mission briefing** (opening, page `told-1`): "Your Mars communication network is experiencing some strange signals. Investigate what is happening and help Florence keep important information flowing."
 - **The badge:** "Communications Engineer".
 - **The career sentence:** "Network engineers design and maintain the connections that allow computers to communicate."
-- **The postcard**, topic "The World's Slowest Conversation": the selected draft in Part 2's record of game 17.
+- **The postcard**, topic "The World's Slowest Conversation", with its fact: "Even though radio signals travel at the speed of light, a message between Earth and Mars can take several minutes to arrive. Depending on how far apart the planets are, a question and its reply could take around forty minutes!"
+- **The three recap prompts:** "What makes a signal trustworthy?", "Why can official-looking messages be unsafe?" and "How did you preserve resilience?"
+
+None of the approved texts of this game says that Florence can be wrong or incomplete, so the writer has nothing to change in them.
 
 ## Words that already exist and are not listed
 
-The shared words of the discovery glass and book, "Next", "Back", "Show me", "Skip the instructions", "Start", "Skip the ride", "Pause", "Give me a hint", the buttons of the question sheet, "Play again", "Finish", and the shared shell's "Continue Creating", "Replay Mission" and "My Discoveries".
+The shared words of the discovery glass and book, "Next", "Back", "Show me", "Skip the instructions", "Start", "Skip the ride", "Give me a hint", the buttons of the question sheet, "Play again", "Finish", and the shared shell's "Continue Creating", "Replay Mission" and "My Discoveries".
 
 ## Names and labels (N)
 
@@ -48,12 +51,12 @@ Short labels, each to be confirmed or replaced by the writer. They are working n
 - **W0.5a.** Florence asks the child to choose a colour for their signal.
 - **W0.5b.** Florence asks for three shapes, in any order the child likes.
 - **W0.6.** A small button. It wipes the three shapes off.
-- **W0.7.** Page `try`, Florence. Mop does whatever order it is sent; click a card to send Mop an order.
+- **W0.7.** Florence, with the one order card. Mop does whatever order it is sent; click the card to send Mop an order.
 - **W0.8.** Held place `strange`, Noor's bubble. Nobody here sent that order.
 - **W0.9.** The same place, Florence. The order carries the crest and says it is from the Signal House; Mop obeyed it as it obeys every order with the crest; the log does not show who sent it.
 - **W0.10.** Rafi's bubble. The same kind of order has just reached the Rover Garage.
 - **W0.11.** Florence. The map table in the Signal House shows where every message has been.
-- **W0.12 to W0.14.** The three order cards for Mop, a few words each, as the opening's brief describes them.
+- **W0.12.** Not needed: Mop's one order card is a picture with no words.
 
 ## Signal Chase (`levels/1-signal-chase`)
 
@@ -82,7 +85,7 @@ Short labels, each to be confirmed or replaced by the writer. They are working n
 - **W2.2.** Florence. Pebble is carrying a lens to the Cliff Station and has two orders on its board.
 - **W2.3.** A rover obeys the newest order that carries the crest; a click on an order shows where it came from.
 - **W2.4.** Page `try`. The stamp cancels an order; drag it onto a card, or click it and then the card; nothing reaches Pebble until the message is sent.
-- **W2.5.** Florence's words while paused. Everything has stopped, and the cards can still be looked at.
+- **W2.5.** Not needed since the revision: there is no "Pause".
 - **W2.6.** The send button's words.
 - **W2.7.** Standing instruction. The message takes time to reach Pebble, and the ring on the road shows where Pebble will be when it arrives.
 - **W2.8.** Once. Where each of Pebble's two orders entered the network. Nothing about which to cancel.
@@ -102,6 +105,9 @@ Short labels, each to be confirmed or replaced by the writer. They are working n
 - **W2.22a to W2.22d.** Round two's result: Tumble came back to the fork and took the marked road; Tumble could not do what it was told and waited, then came back; Tumble was left standing and was towed; Tumble stopped itself in the sand and was towed.
 - **W2.23.** Rafi, by radio. The gust has blown Crater Mast's dishes out of line, and the Base and the garage have gone quiet.
 - **W2.24.** Florence, from the record: what the child did for the two rovers.
+- **W2.25.** A failed round: the rover reached the soft sand and is stuck; it will be towed back, and the road can be run again.
+- **W2.26.** A failed round: the rover was left with no order it could carry out, so its load did not arrive; the road can be run again.
+- **W2.27.** The label of the readout of posts left before the soft sand.
 
 ## Relay Repair (`levels/3-relay-repair`)
 
@@ -153,7 +159,7 @@ Short labels, each to be confirmed or replaced by the writer. They are working n
 
 ## Colony Blackout (`levels/5-colony-blackout`)
 
-- **W5.1.** Noor. Five services keep the settlement going through the night, each has a keeper that carries out its orders, and every dome has a backup that lasts until morning.
+- **W5.1.** Noor. Five services keep the settlement going through the night, and each has a keeper that carries out its orders.
 - **W5.2.** Florence. What each of the three notches makes a keeper do, one sentence each.
 - **W5.3.** An order is checked by hand, by Noor or by Florence; the two of them can check the orders of two services at a time; a lever needs a clip to stand in the middle notch.
 - **W5.4.** Page `try`. Move a lever, by dragging its handle or clicking a notch.
@@ -161,9 +167,9 @@ Short labels, each to be confirmed or replaced by the writer. They are working n
 - **W5.6.** Both clips are in use; taking another lever out of the middle notch frees one.
 - **W5.7.** Button. It puts every lever back to "acts by itself".
 - **W5.9.** Button. Begin the night.
-- **W5.10.** During the night. The levers can still be moved, and Pause stops the night.
+- **W5.10.** During the night. The levers can still be moved while the night runs.
 - **W5.11.** Held. This order came in at a sky bowl while Kite was not overhead, and the rovers' keeper will do whatever its lever lets it.
-- **W5.12a to W5.12c.** The whole night: all five services running and no false order carried out; no false order carried out and some services resting on backups; a false order carried out.
+- **W5.12a to W5.12c.** The whole night: all five services running and no false order carried out; no false order carried out and one or more services failed, which is a failed night; a false order carried out, which is a failed night. The second and third say that the night can be lived again.
 - **W5.13.** Button. Live this night again.
 - **W5.14.** Repeats run at twice the speed.
 - **W5.15.** Button. Try a different night.
@@ -172,8 +178,8 @@ Short labels, each to be confirmed or replaced by the writer. They are working n
 - **W5.18.** Rafi. The night's false orders all came from the same line across the sky, and the Big Dish could look along it.
 - **W5.19a to W5.19c.** Florence, from the record, by the mark on show.
 - **W5.s1 to W5.s5.** One line for each service's card: what it does for people.
-- **W5.b1 to W5.b5.** One line for each: what its backup is.
-- **W5.r.** The morning sheet's rows: for each of the five services, one sentence for each way it can end (running; resting on its backup; having done what a false order told it), about 14 in all, since water is sent no false order on the first night but is on the second.
+- **W5.b1 to W5.b5.** One line for each: what people go without if it fails.
+- **W5.r.** The morning sheet's rows: for each of the five services, one sentence for each way it can end (running; failed; having done what a false order told it), about 14 in all, since water is sent no false order on the first night but is on the second.
 - **W5.20.** The lines on the two clipboards for each of the three nights: four lines for Old Echo's orders so far and three for tonight's reports.
 
 ## The final challenge (`levels/6-final-challenge`)
@@ -192,7 +198,7 @@ Short labels, each to be confirmed or replaced by the writer. They are working n
 - **W6.t1 to W6.t4.** The four check tokens, a few words each: it carries the crest; it is marked urgent; its route begins at a place we know; a second source agrees with it.
 - **W6.10.** Button. Run the dawn.
 - **W6.11.** Florence. The gate will apply the child's rule to every order by itself, so that nobody has to check by hand; drag a check to a socket, or click it and then the socket.
-- **W6.12a to W6.12c.** The result strip: all four real orders passed and all four of Old Echo's were stopped; none of Old Echo's passed and some real orders were stopped; some of Old Echo's passed.
+- **W6.12a to W6.12c.** The result strip: all four real orders passed and all four of Old Echo's were stopped; none of Old Echo's passed and some real orders were stopped; some of Old Echo's passed, which is a failed dawn, and the rule can be changed and the dawn run again.
 - **W6.13.** Button. Change the rule and run the dawn again.
 - **W6.14.** Repeats run at twice the speed.
 - **W6.15.** Button. Fix this rule to the door.
@@ -214,17 +220,15 @@ No sentence in this activity judges, counts or praises what the child built.
 
 ## The closing (`levels/8-closing`)
 
-- **W8.1.** Noor. Thanks for the child's work, and she has written the night down.
-- **W8.2, W8.3.** "What happened": a forgotten satellite woke and sent old orders again with a copied crest; the machines now check each order for themselves.
-- **W8.4.** "The important trade-off": stopping everything keeps false orders out and leaves real faults unanswered; letting everything act answers real faults and obeys false orders.
+- **W8.2.** "What happened": a forgotten satellite woke and sent old orders again with a copied crest.
+- **W8.4.** "The important trade-off": stopping everything keeps false orders out and makes real services fail; letting everything act answers real faults and obeys false orders.
 - **W8.5a to W8.5c.** "What you did", the rule: it let every real order through and stopped every one of Old Echo's; it stopped a real order; it let one of Old Echo's through.
-- **W8.6a to W8.6d.** "What you did", the second card: the child changed a decision after testing (a form for each of the six levels); asked a person about the order that the desk could not settle; tested Canyon Mast before switching it on; the child's own colour and call sign carried the network's messages.
-- **W8.7, W8.7a to W8.7c, W8.7h, W8.7f.** Question 1 with its three answers, hint and Florence's sentence after, as the closing's brief gives them.
-- **W8.8, W8.8a to W8.8c, W8.8h, W8.8f.** Question 2, the same.
-- **W8.9, W8.9h, W8.9f, W8.9x.** Question 3, whose answers are pictures with place names; W8.9x says that this is a network like the child's.
+- **W8.7a to W8.7c, W8.7h, W8.7f.** For the prompt "What makes a signal trustworthy?": three answers, a hint and Florence's sentence after, as the closing's brief gives them. The prompt itself is not rewritten.
+- **W8.8a to W8.8c, W8.8h, W8.8f.** For "Why can official-looking messages be unsafe?", the same.
+- **W8.9a to W8.9c, W8.9h, W8.9f.** For "How did you preserve resilience?", the same. The hint says what the word means.
 - **W8.10.** Noor. The settlement has grown into a city that needs someone to decide for all of it, and the message asks for the child.
-- **W8.11.** Florence. One sentence looking forward, without naming a task.
 - **W8.12.** The last button, which leads to the Mars map.
+- **W8.13.** The short celebratory line that Part 2 asks for with the postcard and badge.
 - **W8.20.** The Passport's label for this game's idea. Part 2 suggests "Verifying information"; the child's words are needed.
 
 ## The ridge map (`game/`)
@@ -245,4 +249,4 @@ For each of the fifteen discoveries the writer gives `why` (one sentence in the 
 
 ## For the leader
 
-- **L1.** One or two sentences for the facilitator's two minutes after the game, from Part 2's three recap prompts ("What makes a signal trustworthy?", "Why can official-looking messages be unsafe?", "How did you preserve resilience?"), which may be used there as they stand if the owner agrees.
+- **L1.** One or two sentences for the leader's two minutes of talk after the game, which may point back to the three recap prompts.

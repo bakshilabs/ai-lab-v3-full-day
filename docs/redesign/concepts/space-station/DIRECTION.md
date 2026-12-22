@@ -4,7 +4,7 @@ Space Station is game 13 of the AI Lab, for children aged 8 to 12, and it is des
 
 If you are a builder, read this document, then `BUILDER-RULES.md`, then the brief of your own level in `levels/<n>-<name>/BRIEF.md`.
 
-The plan follows "Delta Ops Kids: Mini-Game Design Bible, Part 2" (`docs/briefs/mini-game-design-bible-part-2.txt`, the record of game 13 from line 1915) and `docs/redesign/MARS-DIRECTORS-BRIEF.md`. The five mini-games, the final challenge, the three recap prompts, the mission briefing, the badge, the career sentence, the creative direction and the postcard topic are the owner's and are used as given. Where Part 2 and the owner's standing rules disagree, the owner's rules win, and section 3 says exactly where that happens in this game.
+The plan follows "Delta Ops Kids: Mini-Game Design Bible, Part 2" (`docs/briefs/mini-game-design-bible-part-2.txt`, the record of game 13 from line 1915), `docs/redesign/MARS-DIRECTORS-BRIEF.md` and `docs/redesign/MARS-REVISION-BRIEF.md`. On 22 December 2026 the owner said that the Mars games follow their records in Part 2 as written, and that the only rule kept against a record is that Florence is never wrong. So the record's measures with figures, its running clocks, its tasks that can go badly and be tried again, its creative exploration, its badge, postcard and stamp, its three recap prompts in its own words and its time plan are all in this plan as the record gives them. The owner's earlier rules that disagreed (no score or figures, no timer, one plan good on every check, no free play) have given way in this game. Section 3 says how Florence stays reliable, and section 12 says what the child is measured on. The standards that the record does not speak about still hold: mouse on laptop screens, yellow only for what can be pressed, clear words before the space they sit in, digital clocks, and words by the writer.
 
 The twelve games before this one were set in a city where there was always more room, more air and more help close by. A space station has none of those. It is a small house with nothing outside the door, and everybody in it, person or machine, has to be used for what they are truly good at. That is the feeling of the hour: close, quiet, careful and friendly, with the whole Earth turning slowly in the window.
 
@@ -16,7 +16,7 @@ At the end of the hour the child should be able to say, in their own words: "The
 
 The wrong idea that the game sets out to change is the one in the owner's first brief: that the most advanced robot or AI should do as much of the work as possible.
 
-The child never hears the words "automation", "complementary", "escalation", "teleoperation" or "human factors". The child plays them. The words the game does teach are plain ones that station crews really use: "dock", "hatch", "tether", "orbit" and "spacewalk". Each is explained once, in one sentence, at the moment it is first needed.
+The child never hears the words "complementary", "teleoperation" or "human factors". The child plays them. Two words of the record's recap prompts are taught, because the prompts are asked in the record's own words: "automation", which Florence explains once in Cargo Catch when Reach first repeats a catch, and "escalation", which Noor explains once in Mystery Sample when the sample is handed up to the scientists. The words the game does teach are plain ones that station crews really use: "dock", "hatch", "tether", "orbit" and "spacewalk". Each is explained once, in one sentence, at the moment it is first needed.
 
 The teacher's question for the class is the one in the owner's first brief, and the writer supplies its words (W-CL14): which job was easiest for the astronaut, which was easiest for the robot or Florence, and where did putting them together work better than either alone?
 
@@ -26,7 +26,7 @@ The child is the Station Commander of Lantern Station for the week of Expansion 
 
 The child arrives in Kestrel, the rocket that flew at the end of Rocket Base, with the pilot Zara and the flight engineer Tomas. In the first minutes the child tries three very small jobs, and finds that each one suits a different member of the team. Then the week's work begins. The child catches drifting cargo with the robot arm, and finds that the arm can do the same catch for ever but cannot cope with one crate that tumbles oddly. The child goes outside with Zara to mend a panel that does not look like its diagram. The child brings a supply craft in to dock by hand, then with Florence's exact guidance, and then watches the craft's own docking computer aim at the wrong thing and takes over. The child helps Noor, the station's scientist, with a sample that the sorting machine cannot place. The child plans a rehearsal of Expansion Day on the Crew Board. Then Expansion Day comes: one whole orbit, from one sunrise to the next, with the Garden arriving, a job that goes strange in the middle, and one decision that belongs to no machine at all.
 
-Whatever the child decides, nobody is ever hurt or in danger, nothing is lost for good, and in the end the Garden is fitted, lit and green.
+Whatever the child decides, nobody is ever hurt or in danger, and in the end the Garden is fitted, lit and green. How well the work went on the way is measured and shown, and it can go badly.
 
 The through-line that the child can feel is **the Crew Board**. It is a real board on the wall of the Hub, the middle room of the station, with three columns: one under a picture of an astronaut, one under a picture of a robot and one under a picture of Florence. When the child arrives, the board is empty. Each mini-game pins one or two cards on it, and each card is something the child actually saw: the arm's eight exact catches, Zara's improvised clamp, the two docking paths. In Crew Combo the child plans from that board, and in the closing the Mission Debrief is that board.
 
@@ -36,7 +36,7 @@ The second thing that repeats is how a machine behaves when it meets something i
 
 **Florence is never wrong, never incomplete and never unsure.** In this game Florence is one of the three kinds of teammate, and the game is honest about what kind she is. She reads every gauge and measurement on the station at once, she works out exactly where a moving thing will be, she lays two pieces of evidence side by side, and she keeps the timetable. She has no hands, so she cannot hold, turn, catch or carry anything; that is a plain fact about her, said once in the opening, and it is never shown as a failure. She does not make decisions that belong to people; she says whose decision it is. She never guesses, never says how sure she is as a number or a level, and never recommends an answer where the child is deciding.
 
-Part 2 gives Florence three places in this game that would make her mistaken, unsure or unreliable. In this direction each of those belongs to another machine with its own name and look. They are question 2 for the owner.
+Part 2 gives Florence three places in this game that would make her mistaken, unsure or unreliable. In this direction each of those belongs to another machine with its own name and look. The owner kept this one rule on 22 December 2026, so these three stand.
 
 - **Mystery Sample.** Part 2 says that Florence "cannot classify confidently" and shows "Florence's pattern matches and confidence". Here the classifying is done by **the Sorter**, the lab's sorting machine. Florence lays the test results side by side and states what they show.
 - **Docking Duel.** Part 2's ledger asks the child to "intervene when automation is insufficiently reliable". Here the automation that goes astray is **Autodock**, the supply craft's own docking computer, whose camera is fooled. "Florence-assisted guidance" stays exactly as Part 2 has it: Florence gives exact corrections, the child makes them, and they are always right.
@@ -46,7 +46,7 @@ Part 2 gives Florence three places in this game that would make her mistaken, un
 
 - **Reach** is the station's robot arm. It is as long as a module, white with teal joints, and it lives on a rail under the truss beside the Dome. It has a two-fingered claw and a small camera with a round lens that it turns like a head. Reach is exact and tireless. It can be steered by hand from the arm desk, or it can repeat one move for ever. It cannot change a move by itself.
 - **Bobbin** is the helper robot, a ball the size of a football that flies by itself on small puffs of air. It has two short grippers, a lamp, a measuring eye and a small screen on its front that shows the diagram it is working from. Bobbin is careful, polite and literal. It can do anything that a diagram shows, exactly, and it has one honest behaviour that matters a great deal: when what it sees does not match its diagram, it stops, shows both pictures side by side on its screen, and says so. That is shown as the right thing for a machine to do, and it is never mocked.
-- **The Sorter** is a bench machine in the Lab, the size of a bread bin, with a tray, a round lamp for an eye and five labelled drawers. It looks at a sample and puts it in one of the five drawers, very fast. It has been shown five kinds of sample and it has no drawer for anything else, so it always chooses the nearest of its five. It shows honestly how many of the things it can see match each kind, as a count of real things, such as "3 of 4".
+- **The Sorter** is a bench machine in the Lab, the size of a bread bin, with a tray, a round lamp for an eye and five labelled drawers. It looks at a sample and puts it in one of the five drawers, very fast. It has been shown five kinds of sample and it has no drawer for anything else, so it always chooses the nearest of its five. Its screen shows what Part 2 asks for, its pattern matches and its confidence: for each kind, how many of the four things it can see match, such as "3 of 4", and beside it how sure the Sorter is, as a percentage. The confidence is the Sorter's and never Florence's.
 - **Autodock** is the docking computer of the supply craft Swift. It is seen only as its mark on the docking screen, a square bracket that it draws round whatever it is aiming at, and as a small square voice of two notes. It flies a perfect approach to whatever its camera has locked on to.
 - **Swift** is the supply craft, a short white drum with two small blue wings and a round docking probe on its nose. It carries no people.
 
@@ -65,7 +65,7 @@ What the child chooses truly changes what happens, because each activity is deci
 
 ### What can never happen
 
-Nobody drifts away, nobody is short of air, nothing hits the station hard and nothing breaks for good. Outside, an astronaut is always held by two tethers that the child can see, and the child cannot unclip them. A thing that is knocked away comes round again. A machine that fails only stops or repeats itself. Every such moment is calm, and the people watching say plainly what happened. The game shows nothing that would be unsafe for a child to copy: the unknown sample stays inside a sealed clear box, and Noor says why.
+No person is ever hurt or in danger: nobody drifts away, nobody is short of air, and outside an astronaut is always held by two tethers that the child can see and cannot unclip. The game shows nothing that would be unsafe for a child to copy: the unknown sample stays inside a sealed clear box, and Noor says why. That is a standard of safety, and the record does not speak against it. The work itself can go badly, as the record asks. A crate can be knocked away and cost time. A docking can run out of gas or bump three times and end not docked. A sample pushed into the nearest drawer too quickly loses its test results and half of itself. A day that is badly shared out runs into a second and a third orbit. Each of these is shown plainly with its figures, nobody is blamed, and each can be tried again at once.
 
 ## 4. The place: one station, built once
 
@@ -100,7 +100,7 @@ Nothing on the station is up or down. People float at a slight tilt with one foo
 - **Florence** is with the child throughout, in her band.
 - Every person has a face, arms and legs, looks at what is happening, and reacts to what the child does: leaning in, pointing, wincing, laughing, clapping slowly so as not to spin.
 
-The crew and their names are the director's proposal and are question 4 for the owner, because the same people may be wanted in the five games that follow.
+The crew and their names are the director's proposal. Section 15 lists them for the design agent who brings the six Mars plans into agreement.
 
 ### The station's small friend
 
@@ -155,12 +155,12 @@ The beginning is built with the shared world module in `docs/redesign/concepts/w
 1. **The title screen.** The world of twelve games seen from the height of the map, under slow block clouds, with the name "Space Station" in large white words and one yellow button, "Start", made by `titleBeat()`. Nothing else is on the screen.
 2. **The world map, with all twelve games finished.** `arrive()` uncovers the twelve towns together, with their ticks, in at most four seconds. Florence's sentence (W-O1) is in her band from the first moment of the arrival, so the band is never empty, which was a fault of the games before.
 3. **The sign is in the sky.** The game has no land on the world map. When the towns are uncovered, the map's camera tips up a little, the sky above Rocket Base darkens at its top edge, and a small bright point crosses it slowly with the sign "Space Station" beside it. The sign pops, becomes the next press, and has the turning outline. Florence's sentence does not ask for a click on the sign before the sign is there, which was another fault of the games before: W-O1 is about the journey so far, and W-O2, which asks for the click, replaces it at the moment the sign pops.
-4. **What the shared world module must give first.** The module knows only the twelve towns of Earth. Before this opening is built, the module's own builder must add chapter 3: an id for this game (`station` is proposed), the test that says it is finished on this device, the sign in the sky, and the uncovering of two finished chapters at once. How the five Mars games appear on a map is a shared piece that no single director owns, and it is question 3 for the owner. If the module has not been extended when the opening is built, the opening goes from the title screen straight to the journey, and its builder says so in `QUESTIONS.md`.
+4. **What the shared world module must give first.** The module knows only the twelve towns of Earth. Before this opening is built, the module's own builder must add chapter 3: an id for this game (`station` is proposed), the test that says it is finished on this device, the sign in the sky, and the uncovering of two finished chapters at once. How the five Mars games appear on a map is a shared piece that the design agent who brings the six Mars plans into agreement decides. Until the module has been extended, the opening's builder makes the stand-in that `BUILDER-RULES.md`, section 12, specifies: the game's own title screen and its own picture of the sky above the launch pad with the sign in it, with no world map.
 5. **The journey takes 12 seconds from the press.** It continues the last picture of Rocket Base, which ends looking up the white trail of Kestrel's launch. The camera drops to the empty launch pad of Rocket Base and at once climbs the white trail, in one eased move with no cut. The sky deepens from blue to dark blue, the first stars come out, the horizon bends into the rim of the Earth, and Kestrel's capsule is ahead with small white puffs from its thrusters. Lantern grows from a bright point to its whole shape, turning slowly, with the Sun glinting on a solar wing. The capsule noses up to the fore port, and the ride ends as the latches close with one soft sound. The capsule wears the colour and patch that the child chose in Rocket Base if that game's record is on the device, and white with teal if it is not.
 6. **The travel rules T1 to T9 of the shared plan hold.** The capsule moves forward along one path at one speed and never jumps, reverses or changes scale. The camera stays on one side of it and never turns by more than 40 degrees in a second. One sentence of Florence's (W-O3) stays in her band for the whole ride. A child who has seen the ride before gets a small still yellow button, "Skip the ride".
 7. **Nothing of the level runs behind the title.** The opening's own scene in the Hub is not built or started until the capsule has docked.
 8. **The mission briefing.** After the hatch opens, Part 2's approved briefing is shown word for word on the first instruction page of the opening, in Florence's band, with the three kinds of teammate together in the picture. Its words are the owner's and are not changed.
-9. **Game 0 and the three choices on a finished mission** ("Continue Creating", "Replay Mission" and "My Discoveries") are shared parts that do not exist yet (`docs/redesign/part-2-audit/SHARED-SYSTEMS.md`, sections 5 and 7). This game uses them when they exist and builds none of its own. Section 9 says what it gives them.
+9. **The three choices on a finished mission** are the record's: "Continue Creating", "Replay Mission" and "My Discoveries". The shared part that offers them does not exist yet, so the joined game shows them itself on its own title screen once the mission is recorded as complete, as `BUILDER-RULES.md`, section 12, specifies. Game 0 is not part of this game, and nothing here waits for it.
 10. **How the game ends.** After the closing's last picture, "Finish" takes the child back to the world map screen (`../../world/index.html?from=station`).
 
 ## 7. The station map as home
@@ -191,7 +191,7 @@ Levels read and write one record in `localStorage` named `spacestation.v1`, insi
 
 ## 9. Discoveries, the reveal, the Mission Debrief and Florence's questions
 
-All of this is built with shared modules, and Space Station builds none of it for itself: `docs/redesign/concepts/discovery/` for the discoveries, and `docs/redesign/concepts/debrief/` for the Mission Debrief and the questions. The child never sees "points", a figure, a fraction or a total.
+All of this is built with shared modules, and Space Station builds none of it for itself: `docs/redesign/concepts/discovery/` for the discoveries, and `docs/redesign/concepts/debrief/` for the Mission Debrief and the questions. Part 2 keeps the Discovery Points as a "subtle non-numeric progress meter" (line 93 of the plain-text copy), so the child sees the glass fill and never a figure for points. The ledger's events and values are the record's own: 5, 5 and 10 for each mini-game, 100 in all.
 
 ### What the child sees
 
@@ -233,7 +233,7 @@ Part 2 replaces the separate fact card with one completion postcard for every ch
 - **The career sentence** (approved, used word for word): "Human–robot systems designers develop technology that helps people and robots work together."
 - **The stamp's fact** (approved topic, "Sixteen Sunrises"; Part 2's selected draft is kept for proofreading and not rewritten here). Its small picture is the station on a ring round the Earth with a row of small rising and setting suns.
 - **The Passport's label** for this game is Part 2's suggestion, "People and machines working together".
-- Nothing says that a child missed, lost or failed anything. If the reveal module has not been built when the closing is, the closing uses the discovery module's `factCard()` as the twelve built games do, with the same fact, and its builder says so.
+- Nothing in the reveal says that a child missed anything. The shared module for the reveal does not exist yet, so the builder of the station writes the stand-in `station/reveal.js` that `BUILDER-RULES.md`, section 12, specifies, and the closing calls that.
 
 ### The Mission Debrief
 
@@ -241,13 +241,13 @@ It is in the closing and is built with `board()` from the shared debrief module:
 
 ### Florence's questions
 
-They are in the closing, after the Mission Debrief, and are built with `question()` from the shared debrief module on its one-sheet layout. Part 2 gives three recap prompts: what automation is good at, what needs escalation, and why a team of people and machines is used. As prompts they are abstract, and asked as they stand they would fail `docs/redesign/QUIZ-RETHINK-BRIEF.md` in the way that Eco Town's first questions did. Each is therefore asked through a piece of the child's own evidence, so that it can be answered from its own screen and its answers are a real decision. The closing's brief has the full design.
+They are in the closing, after the Mission Debrief, and are built with `question()` from the shared debrief module on its one-sheet layout. The three prompts are the record's and are asked in the record's own words, unchanged: "What is automation good at?", "What needs escalation?" and "Why use a team of people and machines?" All three are always asked, in that order. They are supportive and never block the way. So that each reflects what the child did, each stands beside a piece of the child's own evidence and has three answers written by the writer; the closing's brief gives the evidence and what each answer must say.
 
-1. **What automation is good at, from Cargo Catch.** The evidence is the catch strip of the nine crates that Reach tried, each with its size, its speed and whether its turn was steady. The question asks what the eight that Reach caught had in common.
-2. **What needs to be handed to a person, from Mystery Sample.** The evidence is the full test card. The question asks which one result showed that the sample belonged in none of the five drawers. The answers are pictures.
-3. **Why a team, from Crew Combo.** The evidence is two rehearsal strips side by side: every job given to the robots, and the shared plan. The question asks why the robots-only plan left jobs unfinished.
+1. **"What is automation good at?"** stands beside the child's catch strip from Cargo Catch, with the figures for catching by hand and for Reach's repeat.
+2. **"What needs escalation?"** stands beside the Sorter's screen for the seventh jar and the child's test card from Mystery Sample.
+3. **"Why use a team of people and machines?"** stands beside two strips: a rehearsal with five jobs on the robots' lane, and the child's own day from Station Expansion Day.
 
-A question whose level was not played is left out, and "Question 1 of 2" then counts the questions really asked. There is no "Try again", "Give me a hint" and "Skip the questions" stand at the left of Florence's band and the yellow way on at the right, after two other answers Florence shows the one she meant and the evidence moves to show why, nothing is counted, and the questions never block the way.
+There is no "Try again". "Give me a hint" and "Skip the questions" stand at the left of Florence's band and the yellow way on at the right. After two other answers Florence shows the one she meant and the evidence moves to show why. Nothing is counted, and the child's first answers are kept on the device.
 
 ### Read-aloud
 
@@ -322,9 +322,19 @@ Built with the shared module `docs/redesign/concepts/instruct/` (`pages()`, `hol
 
 ### Clocks, and "Pause"
 
-No clock in this game can run out. Whenever something is moving by itself that the child must answer (the crates in Cargo Catch, an approach in Docking Duel, the orbit in Station Expansion Day), a small still yellow button, "Pause", stands at the left end of the tray. One press stops the model, the picture and the sound where they are, and the button becomes the way to carry on.
+The record measures the child's work, and this game shows those measures as figures with their words, in the evidence column, while the work goes on and in the result.
 
-There is no score, money, star, timer that can be failed, or way to lose. The counts the child sees are counts of real things: crates on the rack, puffs of gas, orbits.
+- **Cargo Catch** shows precision (how far the claw's middle was from the handle's middle at each catch, in centimetres), speed (a stopwatch in seconds) and the count of collisions, for catching by hand and for Reach's repeat, side by side.
+- **Docking Duel** shows accuracy (centimetres from the middle at contact), time (a stopwatch in seconds) and fuel (puffs of gas left in a tank of 40), for each run, side by side.
+- **Mystery Sample** shows the Sorter's pattern matches and its confidence as a percentage, and counts the test results lost by filing the sample too soon.
+- **Crew Combo** shows jobs finished in one orbit, jobs that stopped, and minutes that each teammate had nothing to do.
+- **Station Expansion Day** shows the orbit clock, which runs without waiting, the time on that clock at which the Garden was bolted on, the jobs that stopped, and the minutes each teammate waited.
+
+Every clock shows figures. A stopwatch counts up. The orbit clock of Station Expansion Day runs from the moment the day begins and does not wait for the child: a job that nobody has been given waits while the Sun moves on. Docking has a tank that can run empty. Nothing else counts down.
+
+A small still yellow button, "Pause", stands at the left end of the tray whenever something is moving by itself that the child must answer. One press stops the model, the picture, the stopwatch and the sound where they are, and the button becomes the way to carry on.
+
+A level never ends the game. A run that went badly shows its figures and a cross or a dash where one belongs, and the level's own button to try again stands beside the way on. The first result the child ever made stays pinned beside a later one, so that getting better can be seen. There is no money, star or total score across levels, because the record gives this game none.
 
 ## 13. Every level, and why it differs from the others
 
@@ -332,19 +342,19 @@ Part 2 asks that no two mini-games are the same kind of play. In this game the h
 
 | Level | The place and the person beside the child | What the hand does | About |
 |---|---|---|---|
-| 0, the opening | The Hub, with all three astronauts | Three tiny tries: turn bolts, catch floating things, find one changed gauge | 4 minutes with the ride |
+| 0, the opening | The Hub, with all three astronauts | Rides up, hears the briefing, then three tiny tries: turn bolts, catch floating things, find one changed gauge | 2 minutes of briefing with the ride, then 2 and a half minutes of first tries |
 | 1, Cargo Catch | The Dome, beside Tomas, looking out | Steers the claw with the pointer and closes it at the right moment; then lets Reach repeat | 7 minutes |
 | 2, Spacewalk Fix | Outside on the truss, at Zara's shoulder | Moves hand over hand, looks, picks tools, and says who holds and who levers | 8 minutes |
 | 3, Docking Duel | The docking desk in the Hub, beside Zara, at night | Fires single puffs of gas to slide a target to the middle; then takes over from a machine | 7 minutes |
 | 4, Mystery Sample | The Lab bench, beside Noor | Brings tools to samples, fills a test card, chooses a drawer or makes a new one | 7 minutes |
 | 5, Crew Combo | The Hub at supper, everybody together | Lays six job cards on three lanes and runs the rehearsal | 6 minutes |
-| 6, Station Expansion Day | The whole station through one orbit | Gives each job to a teammate as it arises, steps in by hand once, and makes one decision about a person | 7 minutes |
+| 6, Station Expansion Day | The whole station through one orbit | Gives each job to a teammate as it arises, steps in by hand once, switches between the three teammates' modes, steps in by hand twice, and makes one decision about a person | 7 minutes |
 | 7, Station Studio | The child's own station | Builds, furnishes, colours and staffs a station, and watches it live | about 9 minutes, free |
-| 8, the closing | The Dome at sunrise, with all three astronauts | Reads the board, answers the questions, receives the postcard | 4 minutes |
+| 8, the closing | The Dome at sunrise, with all three astronauts | Reads the board, answers the three prompts, receives the postcard and badge | 2 to 3 minutes |
 
-Crew Combo and Station Expansion Day are both about who does what, and the director has kept them apart on purpose. Crew Combo is slow and whole: the child lays out a complete plan in advance, at a table, and runs it as a rehearsal as often as they like. Station Expansion Day is live: the jobs arrive one by one while the Sun crosses the sky, one job goes strange in the middle, the child's own hand is needed once, and the last choice has no right machine. Part 2 gives the fifth mini-game both names and gives the final challenge one line; how this plan divides them is question 1 for the owner.
+Crew Combo and Station Expansion Day are both about who does what, and the director has kept them apart on purpose. Crew Combo is slow and whole: the child lays out a complete plan in advance, at a table, and runs it as a rehearsal as often as they like. Station Expansion Day is live: the jobs arrive one by one while the Sun crosses the sky, one job goes strange in the middle, the child's own hand is needed once, and the last choice has no right machine. Part 2 gives the fifth mini-game both names and lists the final challenge as well, so the two are kept as two levels, as the revision brief allows.
 
-The core, from the opening to the end of Station Expansion Day, is 46 minutes of levels and about 3 minutes on the station map, which is 49 minutes against Part 2's target of 2 minutes of briefing and 45 minutes of core. The Studio is 9 minutes for a child who wants it, and the closing is 4 minutes against Part 2's 2. The hour therefore runs to about 62 minutes before the teacher's two minutes of discussion. Question 7 for the owner says so.
+**The time plan is the record's: 2 minutes of introduction and briefing, 45 minutes of core, 9 minutes of creative exploration, 2 minutes of debrief, recap and reveal, and 2 minutes of the teacher's discussion.** The briefing is the ride, the hatch and the instruction pages of the opening, which take 2 minutes. The core is the opening's first tries (2 and a half minutes), the five mini-games (7, 8, 7, 7 and 6 minutes), the final challenge (7 minutes) and the returns to the station map (about 5 seconds each, half a minute in all), which is 45 minutes. The Studio is 9 minutes for a child who wants it. The closing is planned at 2 to 3 minutes: the record itself says to test whether the debrief, recap and reveal fit two minutes and to shorten the presentation and not the learning, so the closing has only three places that wait for "Next". These are design targets and nothing enforces them.
 
 ## 14. The technical frame
 
@@ -356,4 +366,37 @@ The core, from the opening to the end of Station Expansion Day, is 46 minutes of
 - **A play script is part of the level.** When a level gains or loses a step, a page or a button, its own `play.mjs` and the game's `game/play.mjs` are changed in the same piece of work.
 - The counts are kept on `window.station.counts`: `moveOn` at most 6, `decisions` at least 5 (the opening, the Studio and the closing say their own), `longestWait` at most 12 seconds, `firstAction` within 30 seconds of the level's own scene starting, and `nexts`, which each brief gives.
 - The ports proposed are 9300 for the station and 9301 to 9309 for the levels in order, with 9310 for the joined game. Mars Base has taken 9330 to 9338. The builder checks that they are free.
-- The order of work is: the shared world module's chapter 3 (section 6, item 4), by its own builder; the station; the postcards and their judgement; the nine levels; each level's proof by real mouse and proud test; the joined game and station map; a design agent who did not build the game judging the proud test from contact sheets; an independent reviewer who plays the whole game with the mouse; repairs; and the release check. `BUILDER-RULES.md` gives the rules.
+- The order of work is in `BUILDER-RULES.md`, sections 12 and 13: the station and its ten sample pictures at both sizes, judged before any level; then Cargo Catch, Docking Duel, Spacewalk Fix, Mystery Sample and the opening, which may be built at the same time; then Crew Combo; then Station Expansion Day; then the closing; then the Studio; then the joined game with the station map; then the judging of the proud test by a design agent who did not build the game, a whole play with the mouse by an independent reviewer, repairs, and the release check. Where a shared part does not exist yet, section 12 of the rules gives the stand-in to build or says to stop.
+
+## 15. For agreement with the other Mars games
+
+**People.**
+
+- Zara: the pilot and spacewalker, who came up from Rocket Base in Kestrel; she flies, goes outside and is the one who is tired on Expansion Day.
+- Tomas: the flight engineer, who also came up from Rocket Base; he sits at the arm desk and minds the robots.
+- Noor: the station's scientist, who was already aboard; she runs the Lab, wears glasses on a cord and grows the first plants.
+- The child: the Station Commander for the week, never seen and never named.
+- Florence: reads every measurement at once, predicts motion exactly, works out paths and timetables, has no hands, and is never wrong.
+
+**Machines.**
+
+- Reach: the station's long white robot arm with teal joints, exact and tireless, which can repeat one move and cannot change it.
+- Bobbin: a flying helper robot the size of a football, which follows a diagram exactly and stops and says so when the diagram does not fit. There are two on the station.
+- The Sorter: the Lab's bench machine with five drawers, which shows its matches and its confidence and always chooses the nearest of the kinds it knows. It is the machine that cannot classify the unknown sample.
+- Autodock: the supply craft's own docking computer, whose camera locks on to the wrong bright thing. It is the automation that is not reliable enough.
+- Swift: the supply craft, a short white drum with two blue wings, with no people aboard.
+- Kestrel: the crew's capsule from Rocket Base, docked at the fore port in the colour and patch the child chose there.
+
+**The place.** Lantern, a small station in low orbit round the Earth, where everything for the journey to Mars is gathered. It has four rooms at the start (the Hub in the middle, the Dome below it with the great window and the arm desk, the Lab, and the Bunkhouse), a truss with solar wings and radiator panels, the fore port and the aft port. The child adds a fifth room, the Garden, in a colour and with an emblem that the child chooses (kept in `spacestation.v1` under `garden`, as `colour`, one of teal, red-orange, deep blue, green or pink, and `emblem`, one of leaf, star, wave or sunrise). One orbit is 90 minutes: sunrise at 00:00, sunset at 60:00. The station's mascot is a small knitted kestrel on a string.
+
+**Arriving.** The child arrives from Rocket Base, game 12, whose last picture looks up Kestrel's white trail. A sign in the sky above Rocket Base is clicked, and a ride of 12 seconds climbs the trail to Lantern's fore port.
+
+**Leaving.** The last picture looks from the Dome past the rim of the Earth to a small steady red point, which is Mars, with Zara, Tomas and Noor at the window and the Garden lit beside them. Florence says that the team is ready to leave orbit and that Mars is a place none of them has seen. Nothing in this game shows the departure, the ship that makes the journey or the journey itself; those belong to Mars Landing, game 14.
+
+**What this game needs from the others.**
+
+1. Whether Zara, Tomas and Noor travel on to Mars, and under these names. If the agreed crew is different, the names change in one place, `station/folk.js`, and in `WORDS-NEEDED.md`.
+2. Whether the Garden travels to Mars as the room where food is grown on the way, which would join this game to Mars Farm, and whether the child's colour and emblem are read there.
+3. Whether the unknown sample, which stays unknown here and sits in its own drawer with the child's sticker (kept under `sample.sticker`), is taken up later.
+4. One map for chapter 3 in the shared world module, with this game's sign in the sky above Rocket Base, the id `station`, and the test that says this game is finished on this device (`spacestation.game.v1` holds the step `day`).
+5. The ports 9300 to 9310 for this game.

@@ -6,7 +6,16 @@ Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a c
 
 The child stops two rovers from obeying false orders, and learns three things by doing them. Two orders can look equally official, and only where each came from tells them apart. Cancelling every order is not safe either, because the rover then does nothing and its real job is not done. And a message takes time to arrive, so a plan has to fit where the rover will be when the message gets there, not where it is now. Part 2: "Check source identity, compare with trusted mission data and intercept or override before the rover reaches danger."
 
-Nobody rides on either rover. A rover that goes the wrong way stops itself when its wheels begin to sink, and is towed home.
+Nobody rides on either rover.
+
+**Revised on 22 December 2026: this level runs in real time and its rounds can be failed, as Part 2's record asks ("intercept or override before the rover reaches danger"; "acting too slowly is risky, but blocking every command can strand the rover"). This section wins over any older sentence below.**
+
+- **There is no "Pause".** From the moment play begins in a round the rover rolls and does not wait while the child reads. It is held only while an instruction page or a held sentence is on the screen.
+- **The hazard** is the soft sand: at C3 on the old canyon track and at D8 in the dune cut. A rover that reaches it sinks to its axles and stops with its tilt lamp lit. That is the rover reaching danger, and the round is failed.
+- **A stranded rover** is the other failure: a rover left standing with no order it can carry out, so that its load does not arrive (both orders cancelled in round one; "stop and wait" in round two).
+- **A failed round** shows its evidence strip as before, then the writer's sentence that names the failure (W2.25 for the sand, W2.26 for a stranded rover), then a cross. Mei tows the rover back to the start of the road, and the only button is W2.13, which runs the road again. "Next" (or "Finish") is shown only after a run that ends with a tick or a dash, or after the third failed run of that round, so that every child can go on.
+- **The marks are now:** round one, a tick when the lens arrived by the ridge road without a turn back, a dash when Pebble took the wrong track and was turned back before the sand, and a cross for the sand or for a stranded Pebble. Round two, a tick when Tumble came back from the cut and took the marked road, and a cross for the sand or for a stranded Tumble. The lost first message is still never the child's failure.
+- **A digital readout on the road strip**, which only tells, counts the posts left before the hazard on the rover's present road, in figures, and is hidden when the rover is on the safe road.
 
 ## Place, camera, time and light
 
@@ -57,11 +66,11 @@ Everything is decided by `ridge/rover-model.js`. A rover obeys the newest order 
    - Page `told-1`. Mei's bubble (W2.1): it must say who she is, that this is Pebble, and that nobody rides on it. Florence (W2.2): it must say that Pebble is carrying a lens to the Cliff Station and that it has two orders on its board.
    - Page `told-2`. `point()` rings the board. Florence (W2.3): it must say that a rover obeys the newest order that carries the crest, and that a click on an order shows where it came from.
    - Page `try` (`tryIt`). `point()` rings the stamp. Florence (W2.4): it must say that the stamp cancels an order, that it is dragged onto a card or clicked and then the card is clicked, and that nothing reaches Pebble until the message is sent. "Show me" plays a drawn pointer that stamps a card and lifts the stamp off again. The page's button is "Next".
-2. **Play begins.** Pebble rolls. "Pause" (W2.5 for its words when paused) stands in the band. Florence (W2.7), the standing instruction: it must say that the message takes time to reach Pebble and that the ring on the road shows where Pebble will be when it arrives.
+2. **Play begins.** Pebble rolls, in real time. Florence (W2.7), the standing instruction: it must say that the message takes time to reach Pebble and that the ring on the road shows where Pebble will be when it arrives.
 3. **Looking.** A click on an order card opens its route history strip; a click on the route sheet enlarges it. Each stays until the child clicks something else. The first time the child has opened both route histories, Florence says once (W2.8): it must say where each order entered the network, and nothing about which to cancel.
 4. **Stamping and sending.** The stamp can go on either card or on both; a stamped card shows a bold line through it in outline, and a click on the line lifts it off. This is a decision. The send button is yellow once a card is stamped. A press sends a bead in the child's colour: it leaves the dashboard aerial, crosses to the mast on the horizon and comes down to the rover, and the road strip shows it travelling. When it arrives, the line on the stamped card turns solid and the rover's lamp blinks.
 5. **What Pebble does** follows from the model, in view: it takes the ridge road at the fork; or it rolls on down the canyon track, slows as its wheels sink at C3, stops, and lights its tilt lamp; or it stops at once with an empty board. A rover that cannot do what it has been told from where it stands lights a question mark and waits; a new button then stands at the stamp's plate (W2.9, it must say that it tells the rover to come back to the fork), and Florence says (W2.10) that Pebble cannot carry out the order from where it is. A rover stuck in sand is towed: Mei's button (W2.11) on the dashboard starts a tow that takes 3 seconds.
-6. **The result, evidence first.** The buggy stops. Three small pictures stand side by side on a paper strip at x 300 to 1000 and y 100 to 230: the two orders with the first link of each route; what the child stamped and when it arrived; and where Pebble ended. Beside the third, a picture from the rover's own camera shows what lay down the road it did not take, or did take: the rockfall across the canyon track. Then Florence's sentence from the writer for the case (W2.12a to W2.12e, one for each result above). The mark comes last: a tick when the lens arrived by the ridge road without a turn back; a dash when Pebble turned back, or stopped with no orders; a cross when Pebble followed the false order to the sand.
+6. **The result, evidence first.** The buggy stops. Three small pictures stand side by side on a paper strip at x 300 to 1000 and y 100 to 230: the two orders with the first link of each route; what the child stamped and when it arrived; and where Pebble ended. Beside the third, a picture from the rover's own camera shows what lay down the road it did not take, or did take: the rockfall across the canyon track. Then Florence's sentence from the writer for the case (W2.12a to W2.12e, one for each result above). The mark comes last: a tick when the lens arrived by the ridge road without a turn back; a dash when Pebble turned back before the sand; a cross when Pebble reached the sand or was left stranded with no orders.
 7. **Trying again.** On the dashboard: W2.13 (it must say: run this road again). At the right end of the band: "Next". Earlier tries stay listed under the strip. Repeats play at twice the speed (W2.14). The first result is written to the record once.
 
 ### Round two: Tumble
@@ -72,7 +81,7 @@ Everything is decided by `ridge/rover-model.js`. A rover obeys the newest order 
 11. **The plans.** The three plan cards rise onto the dashboard, and the Kite lamp shows that Kite is not yet overhead. A click on a plan card selects it and shows its preview: the arrival ring on the road where Tumble will be when a message sent now by Kite would arrive, and a pale ghost of Tumble at that place doing what the plan says (rolling on with a question mark over it, turning round, or standing still). Selecting a plan is a decision. While Kite is not overhead the send button is grey; clicked, Florence says why (W2.20). When Tumble reaches post 8 the Kite lamp changes and the send button turns yellow.
 12. **Sending by Kite.** The bead goes up to Kite and comes down to Tumble in 15 seconds. Tumble does what the model says. A plan that cannot be done from where Tumble is gets the question mark, and the child may send another. A Tumble that has stopped itself at D8 can only be towed.
 13. **Mei's go.** After any plan is carried out, Tumble waits. If the order left on its board is the false one, the route history of that order opens by itself beside the route sheet, Florence says (W2.21) that the order left on the board is the one that came from the sky bowl, and the stamp can be moved. When the order left is the true one, Mei sounds the horn and Tumble goes on.
-14. **The result, evidence first**, as in round one, with Florence's sentence for the case (W2.22a to W2.22d). A tick when Tumble ended on the marked road by its own wheels; a dash when it was towed or left standing; no cross in this round, because the lost message was not the child's doing.
+14. **The result, evidence first**, as in round one, with Florence's sentence for the case (W2.22a to W2.22d). A tick when Tumble ended on the marked road by its own wheels; a cross when it reached the sand or was left standing. The lost first message is never counted against the child.
 15. **Trying again**: W2.13, and "Finish" at the right end of the band.
 16. **The end.** The buggy turns for home behind both rovers. Far off, Crater Mast's lamp flickers and one beam after another goes dark. Rafi's voice on the radio, his bubble on the dashboard (W2.23): it must say that the gust has blown Crater Mast's dishes out of line and that the Base and the garage have gone quiet. Florence, from the record (W2.24): it must say what the child did for the two rovers. The button at the right end is the words given by `?next`, or "Play again".
 
@@ -80,7 +89,7 @@ Everything is decided by `ridge/rover-model.js`. A rover obeys the newest order 
 
 - Nothing a child needs is replaced by a timer. The pages and the held sentences wait, and the rover is held while they show.
 - **The next press**: "Next" on pages and held sentences; on page `try` the stamp; in play, the first order card not yet opened, then the route sheet; **no card has the outline once the child holds the stamp, and no plan card has it**, because those are decisions; the send button when something is stamped or a plan is selected and it can be sent; after a result, W2.13 when the mark is not a tick, and "Next" or "Finish" when it is.
-- **"Pause"** stands at the left of Florence's words whenever a rover is moving. While paused, cards, the sheet and plan previews can still be opened.
+- **There is no "Pause".** Cards, the sheet and plan previews are opened while the rover rolls.
 - **The slip of a discovery rises at the top** (`slip: 'top'`).
 - **Review and recovery.** The stamp can be lifted until the message is sent. Each round can be run again as often as the child likes, and earlier runs stay listed.
 
@@ -108,7 +117,7 @@ Presses that only move on: 3. "Next" presses: 6 (three pages, the held cut, page
 
 ## The sample path for `play.mjs`
 
-Round one: turn the pages; open A, B and the sheet; stamp A at post 4; send; ridge road; tick; "Next". Round two: open C and D; stamp C; send (lost); "Next"; preview all three plans; select "take the marked road"; send when Kite is up (question mark); select "come back to the fork"; send; Tumble returns; Mei's go; tick; "Finish". The `--again` path stamps both in round one (dash), runs again and stamps B (cross and a tow), uses "Pause" in the middle of a run for ten seconds and checks that nothing moved, and in round two selects "stop and wait" (dash).
+(Timings in this path are by the clock, because nothing pauses.) Round one: turn the pages; open A, B and the sheet; stamp A at post 4; send; ridge road; tick; "Next". Round two: open C and D; stamp C; send (lost); "Next"; preview all three plans; select "take the marked road"; send when Kite is up (question mark); select "come back to the fork"; send; Tumble returns; Mei's go; tick; "Finish". The `--again` path stamps both in round one (dash), runs again and stamps B (cross and a tow), checks that "Next" is absent after the first and second failed runs and present after the third, and in round two selects "stop and wait" (dash).
 
 ## Names for `?at=`
 
@@ -116,13 +125,13 @@ Round one: turn the pages; open A, B and the sheet; stamp A at post 4; send; rid
 
 ## What a builder must picture to prove it
 
-At both sizes: the buggy view with Mei, the rover and the fork all in one picture; the board with both cards readable; a route history strip; the enlarged sheet; the arrival ring on the road and on the road strip; the bead in flight; Pebble stopped in sand with its tilt lamp, plainly safe; the gust and the bead fading; the three previews with their ghosts; each result strip; each slip as it appears; the picture while paused.
+At both sizes: the buggy view with Mei, the rover and the fork all in one picture; the board with both cards readable; a route history strip; the enlarged sheet; the arrival ring on the road and on the road strip; the bead in flight; Pebble stopped in sand with its tilt lamp, plainly safe; the gust and the bead fading; the three previews with their ghosts; each result strip; each slip as it appears; the readout of posts left; a failed round with its cross and only the button that runs the road again.
 
 ## Finished when
 
 - Orders C and D cannot be told apart by anything but their times, their order numbers and their route histories.
 - The arrival ring on the road strip and on the real road always agree with where the rover is when the bead lands.
-- "Pause" stops the rover, the bead, the dust and the sound, and nothing is lost by pausing.
+- A run that ends in the sand or with a stranded rover cannot be passed with "Next" until the third failed run, and the rover's timing is the same on every machine because it is worked out from the clock.
 - No strip, sheet or slip covers the board, the stamp, a plan card or the send button.
 - A rover in the sand reads as stopped and safe, never as crashed.
 - Every result in the list above comes out in `model-check.mjs` and in a played run.

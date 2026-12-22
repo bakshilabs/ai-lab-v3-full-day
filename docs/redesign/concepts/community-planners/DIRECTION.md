@@ -1,10 +1,10 @@
 # Community Planners: the direction
 
-Written on 22 December 2026 by the game's director. This is a plan only. Nothing is built until the owner has seen it, and the main session says so.
+Written on 22 December 2026 by the game's director, and revised the same day after the owner's answer. The owner said: "the only rule you should keep is Florence is never wrong. otherwise, follow the new brief. start building after writing a plan, based on the new brief. if the new plan says have a budget and badges, do what is says." Building starts from this plan without the owner seeing it again, so builders make no design decisions: everything they need is here, in `BUILDER-RULES.md` and in the briefs.
 
 Community Planners is the game that the Mini-Game Design Bible, Part 2, describes as "Game 1. EcoTown" (`docs/briefs/mini-game-design-bible-part-2.txt`, lines 157 to 281): four mini-games and a final challenge. On 22 December 2026 the owner decided to keep the live six-level Eco Town as it is and to build these four mini-games as a separate game under this name. The four mini-games and the final challenge are the owner's. Everything else in this file is the director's.
 
-Where this file and Part 2 disagree, the owner's standing rules decide, and section 3 lists every such place.
+Part 2's record of game 1 is followed as written: its budget, its ledger of Discovery Points, its briefing, badge, career sentence, postcard, Discovery Stamp, creative mode, recap prompts and time plan. One rule is kept against it: Florence is never wrong, incomplete or unsure. Section 3 says how each part of the record is carried out, and lists the few places where it could not be.
 
 ## 1. The idea of the hour
 
@@ -17,24 +17,46 @@ The AI idea, in Part 2's words, is "Human–AI collaboration, goals, iteration a
 The fantasy is "I am the planner, and people will really live in what I plan."
 
 1. **Arrival.** Greta, who leads the building crew, fetches the child from Eco Town on a cargo tricycle. They cross the lower bridge to an empty bus yard: grey concrete, weeds, one old bus that will not start, and a ticket hut on a loading deck. Five neighbours are waiting at the hut with their boxes.
-2. **Place Housing and Services.** Indoors, round a table model of the yard, the child drags homes, a school, a shop and a doctor's onto plots while the neighbours watch from the far side of the table. Afterwards the plan is painted on the real ground outside.
+2. **Place Housing and Services.** Indoors, round a table model of the yard, the child drags homes, a school, a shop and a doctor's onto plots while the neighbours watch from the far side of the table. Greta's tin of coins pays for each piece, and has two coins to spare for the sloping ground. Afterwards the plan is painted on the real ground outside.
 3. **Balance Green Space and Density.** Twelve more families want to come, and there is one terrace left, the Top Yard. The crew puts up poles and cloth to show how tall each block would be. The child stretches the frames up and down and watches a Saturday happen among them. Then the crew builds the whole neighbourhood.
-4. **Choose City Upgrades.** People have moved in. There is time to build one upgrade in each of three seasons. The child chooses what comes first, reads Florence's forecast, lets the season come and lays the forecast beside what happened.
+4. **Choose City Upgrades.** People have moved in. The tin gets a few coins each season, fewer each time, and the crew can build one upgrade in each of three seasons. The child chooses what comes first and what the tin can pay for, reads Florence's forecast, lets the season come and lays the forecast beside what happened.
 5. **Resident Challenges.** A year on, three neighbours each come with a problem and with their own quick fix. The child stands at their doors, finds out whom each fix would touch, and changes the fix.
 6. **The final challenge.** All five neighbours meet at the Old Bus. There are five wishes for the Square and four places. Florence's first proposal answers only the first wish she is given; the child keeps adding wishes, and decides whose wish has to wait.
 7. **My Dream Neighbourhood.** The child goes on decorating and planting the finished neighbourhood for as long as they like.
 8. **The photograph.** Everyone gathers for a photograph of the neighbourhood, and the debrief, the questions and the reward follow.
 
-## 3. Where Part 2 could not be followed as written, and what this plan does instead
+## 3. How Part 2's record is carried out, and the one rule kept against it
 
-1. **Budget and cost** (Part 2's mini-games 1 and 3). There is no money anywhere. The limits are things a child can see: the yard has a fixed number of plots; the ground by the river is too soft for buildings; the Top Yard has nine plots and no more than four floors; the crew can build one upgrade each season; the Square has four places.
-2. **"Florence may optimise one need while overlooking another."** Florence never overlooks anything. She answers the goal she was given, says which goal that was, and shows on every proposal the faces of everyone it touches. A narrow plan comes from a narrow goal: the child asked about one neighbour, or the notice on the fence asks only for "as many homes as will fit", or a neighbour asked for a quick fix. Florence draws exactly that, and says so.
-3. **"Rather than Florence's first suggestion" and "Florence's first proposal".** In this game the "first proposal" is always Florence's faithful drawing of the first thing she was asked: one neighbour's own quick fix in Resident Challenges, and the first wish card in the final challenge. It is correct for what was asked. It stops being the final answer because more people speak, not because Florence erred.
-4. **"Ask Florence to predict benefits … compare the prediction with what actually happens."** Florence's forecast always comes true. The child does not predict anything. Section 3 of the level 3 brief and question 4 for the owner say how this was kept simple.
-5. **"The child can revise the instruction and try again."** The owner removed the step "add to your sentence and ask again" from Eco Town on 21 November 2026 as too advanced. Here the same idea is one physical act: the child drags a neighbour's wish card onto Florence's goal slip, and her proposal changes in front of them. No sentence is edited. This is question 3 for the owner.
-6. **No machine is mistaken in this game.** The brief allowed a mistaken machine if one was needed. None is. The tension comes from the neighbours and from the place.
-7. **"No single perfect layout."** On 21 November 2026 the owner decided, for Eco Town, that every level has a plan that is good on every check. This plan keeps the spirit of both: in every mini-game there are many plans in which nobody is unhappy, and none in which everybody has everything. Every neighbour has three states (glad, all right, not happy), so the real decision is who gets to be glad. This is question 5 for the owner.
-8. **"Heat-loss"** appears once, in the ledger of mini-game 1. Heat and insulation are the subject of Eco Town's Homes level, so this game uses the "access" and "service" consequences only.
+### The one rule kept against the record
+
+**Florence is never wrong, never incomplete and never unsure.** The record says "Florence may optimise one need while overlooking another", "rather than Florence's first suggestion" and "Florence's first proposal". In this game Florence never overlooks anything. She answers the goal she was given, says which goal that was, and shows on every proposal the face of everyone it touches. A narrow plan comes from a narrow goal: the child asked about one neighbour, or the notice on the fence asks only for "as many homes as will fit", or a neighbour asked for a quick fix, or only one wish card is on her slip. Her "first proposal" is always her faithful drawing of the first thing she was asked. It stops being the final answer because more people speak, not because Florence erred. Her forecast in level 3 always comes true. No machine is mistaken in this game.
+
+### What the record asks for, and where it is
+
+| The record | In this game |
+|---|---|
+| "A small budget" and "cost" in mini-game 1; "tighter budgets" and "awkward terrain" later | Greta's tin of coins pays for every piece on the table. Round 1 has six coins for three pieces. Round 2 adds ten coins for seven pieces, and the three plots under the bank are sloping ground that takes one coin more each, so only two of them can be used. Section 4 gives the look of the coins. |
+| "Florence offering suggestions"; "compare them with the child's own plan" | "Ask Florence" for one neighbour or for everyone, and two photographs on the cork board. Her plans always fit the tin. |
+| "Unaffordable" in mini-game 2 | The Top Yard's price is shared between its homes. A board at the gate shows the price of one home in coins, and each family on the list carries a purse of three coins. |
+| "Improve the goal they give Florence rather than accepting 'maximise homes'" | The notice card is on Florence's goal slip at the start; the child drags wish cards onto the slip and asks her again. |
+| "No single perfect layout" | In every mini-game many plans leave nobody not happy, and none makes everybody glad. The owner's earlier rule of one plan that is good on every check gives way here. |
+| "Upgrade cards, a limited budget"; "budget becomes tighter" | In level 3 the tin gains three coins in spring, two in summer and one in autumn. The three upgrades that work at once take three coins each; the three that take a season to work take one or two. |
+| "Ask Florence to predict benefits, run the town and compare the prediction with what actually happens" | Florence's forecast strip, then the season, then the strip of what happened laid under it. The child does not predict; the record does not ask it. |
+| "Solve one problem and create another cost"; "delayed effects" | Each of the three fast upgrades touches one neighbour. Each of the three slow ones is only "better" in its first season. |
+| "Ask Florence for help, choose or modify a suggestion ... The child can revise the instruction and try again" | At each door Florence's slip holds what the neighbour asked for, and her card is that quick fix. The child puts the touched neighbour's card on the slip and asks again, and can also change a built fix by dragging it. |
+| "Later challenges involve two residents whose needs conflict" | Each door's quick fix touches a second neighbour, and at the bank the same ramp touches Wilf on one side and the twins on the other. |
+| The ledger: four mini-games at 5, 5 and 15 | Section 9, with the record's own twelve events and values. |
+| The time plan: 2, 45, 9, 2 and 2 minutes | Section 9a. |
+| Briefing, badge, career sentence, postcard, Discovery Stamp and fact, creative mode with its three choices, recap prompts | Sections 9 and 9b, the level 6 brief and the closing brief. |
+
+### What in the record still could not be followed
+
+1. **"Heat-loss"** stands once, in the ledger of mini-game 1: "after seeing an access, heat-loss or service consequence". The event is earned by an access or a service consequence. No heat is modelled, because nothing else in the record's mini-game 1 speaks of it.
+2. **"Housing types"** stands once, in the same ledger: "compare two valid placements or housing types". The event is earned by comparing two placements. All homes on the table are one type; the types of home are the subject of mini-game 2.
+3. **Read-aloud.** Part 2 asks that essential words can be heard when the child asks. No voice exists for this game and no shared part plays one. The place of the speaker button is kept empty in Florence's band, and nothing is built.
+4. **The Explorer Passport and Game 0** are shared parts for all games and are not built by this game. "My Discoveries" is a sheet of this game's own until the Passport exists.
+5. **The briefing names Eco Town.** The writer is asked for the smallest change: the name in the first sentence, and nothing else.
+6. **Two minutes for the debrief, the recap and the reveal** is the record's target and the plan's target. The director expects nearer four; the closing's builder measures it in the whole play, and shortens showing, never the three questions.
 
 ## 4. The place: one neighbourhood, built once
 
@@ -46,7 +68,7 @@ The working name of the neighbourhood is **Willowbank**; the writer confirms or 
 
 The shared place is built once, in `yard/`, and every level uses it. North is away from the Port Road.
 
-- **First Street** is a grid of five columns (A to E, west to east) and four rows (1 to 4, north to south). Row 4 lies beside the Port Road. Plots A1, A2 and B1, at the bend of the river, are soft ground where nothing heavy can stand; they are always green. The Old Bus stands on C2 and cannot be moved. That leaves sixteen plots for building.
+- **First Street** is a grid of five columns (A to E, west to east) and four rows (1 to 4, north to south). Row 4 lies beside the Port Road. Plots A1, A2 and B1, at the bend of the river, are soft ground where nothing heavy can stand; they are always green. The Old Bus stands on C2 and cannot be moved. That leaves sixteen plots for building. Plots C1, D1 and E1, under the bank, are sloping ground: a building there needs a low stone wall behind it, which takes one coin more.
 - **The bank** is a grassy step, about one and a half metres high, along the north side of First Street. Steps climb it in the middle. A ramp climbs it at its far east end.
 - **The Top Yard** is a terrace above the bank, three columns (a to c, west to east) by three rows (1 to 3, north to south). West of it is the river meadow, which joins the soft ground below.
 - **The Square** is the open ground round the Old Bus, with four places: north, east, south and west of the bus. The south place faces the street.
@@ -58,19 +80,31 @@ All are in the block style and proportions of the family in Eco Town's kit, with
 
 | Who | How they look | What they need, all through the game |
 |---|---|---|
-| **Greta**, who leads the crew | Dungarees, a red neckerchief, a pencil behind her ear | She is not a neighbour. She says what the place allows: soft ground, four floors at most, how long a ramp must be. |
+| **Greta**, who leads the crew | Dungarees, a red neckerchief, a pencil behind her ear | She is not a neighbour. She says what the place allows: soft ground, sloping ground, four floors at most, how long a ramp must be. She keeps the tin of coins and says, kindly, when it cannot pay for something. |
 | **Wilf**, about seventy | A flat cap, a walking stick, binoculars round his neck | Short walks to the doctor's and the shop. Birds. A seat. |
 | **Marta Novak** and her twins **Bram** and **Esme**, aged eight | Marta in a green coat; the twins in matching striped jumpers, one with a football | The school close by. Room to play. |
 | **Amir**, the baker | A white apron, flour on his sleeves, a tray of buns | Neighbours close to his shop, and people who pass his door. |
 | **Halima**, a nurse who works at night | Blue tunic, a thermos, a sleep mask pushed up on her forehead | Quiet in the daytime, away from the school, the bakery and the lorries. |
 | **Tovi**, aged eleven | A bright orange wheelchair with a flag on the back | To get to the school, the shop, the Old Bus and his friends by himself. |
-| **The twelve families on the list** | Small groups with suitcases at the gate | A home in the Top Yard. Six of them asked for a front door on the ground. |
+| **The twelve families on the list** | Small groups with suitcases at the gate | A home in the Top Yard at a price their purse of three coins can pay. Six of them asked for a front door on the ground. |
 
 A neighbour's state is always shown three ways in this order: first in what they do in the scene (glad: a wave and a bounce; all right: a nod with hands in pockets; not happy: arms folded, looking down), then in a sentence, and only then as a tick, a dash or a cross. It is never told by colour alone.
 
+### The coins
+
+The record gives the game a budget, and a child of 8 must be able to read it at a glance. So money is always a thing that can be seen and counted, and never a sum to work out.
+
+- **A coin** is a thick copper-brown disc with a leaf pressed into it. It is never button yellow and never gold, it has no outline, and it cannot be clicked. On paper (a tag, a sheet, a board) a coin is a filled copper circle with the same leaf.
+- **A price** is a paper tag tied to the thing with string, with its coins drawn in a row: one, two or three, never more. No price needs a figure to be read.
+- **The tin** is Greta's old ticket tin from the bus yard: teal, a little dented, its lid open, with the coins lying in a wooden tray inside it in rows so that they can be counted. A paper label on its front shows how many coins are left as a figure at least 22 pixels high. The tin holds sixteen coins at most in level 1 and four at most in level 3.
+- **Paying is seen.** When a thing is paid for, its coins hop from the tin to the thing in half a second with a soft clink, and stay beside it. When the thing is taken up again, the coins hop back. The figure on the label changes at the same moment.
+- **The tin never goes below nothing.** A thing the tin cannot pay for is not placed or pinned: it slides back, the coins that are missing show for one second as pale dents in the tray, and Greta says one kind sentence. Nothing is owed, nothing is lost and nothing ends.
+- **Coins are not a score.** No sentence praises saving or blames spending, coins left over are never counted up at the end, and no result row for the tin carries a tick, a dash or a cross.
+- **Where coins appear:** on the table in level 1, on the price board and in the families' purses in level 2, and on the easel in level 3. The record gives levels 4 and 5 no budget, so no coin appears in them, and everything in My Dream Neighbourhood is free.
+
 ### The look
 
-The block style of the built games: big plain blocks, few colours, hard-edged shadows, stepped roofs, soft haze in the distance. The yard as found is grey concrete with cracks, pale weeds and a rusty fence; it must look plain, not ugly and not frightening. Everything the child adds is warmer and brighter than what was there: brick red, cream, teal doors, leaf green, timber. The old bus is faded teal with a cream roof, and gets cleaner and gains flower boxes as the hour goes on. Nothing in any picture is button yellow unless it can be pressed: sunlight is pale cream, lamps are warm white, the sorting shed's doors are orange, the crossing's stripes are white.
+The block style of the built games: big plain blocks, few colours, hard-edged shadows, stepped roofs, soft haze in the distance. The yard as found is grey concrete with cracks, pale weeds and a rusty fence; it must look plain, not ugly and not frightening. Everything the child adds is warmer and brighter than what was there: brick red, cream, teal doors, leaf green, timber. The old bus is faded teal with a cream roof, and gets cleaner and gains flower boxes as the hour goes on. Nothing in any picture is button yellow unless it can be pressed: sunlight is pale cream, lamps are warm white, the sorting shed's doors are orange, the crossing's stripes are white, the coins are copper-brown and the Discovery Stamp is deep bronze.
 
 ### Time and light through the hour
 
@@ -92,7 +126,7 @@ Any clock a child reads is a digital clock: the hut has one on its wall and the 
 | After | What the game's map shows from the deck |
 |---|---|
 | The opening | Grey yard, weeds, the Old Bus, the neighbours' boxes by the hut. |
-| Level 1 | The child's plan painted on the ground in white outlines, with a signboard on each plot and the three services as timber frames. The soft ground has its first long grass. |
+| Level 1 | The child's plan painted on the ground in white outlines, with a signboard on each plot and the three services as timber frames. A low stone wall stands behind each sloping plot the child paid for. The soft ground has its first long grass. |
 | Level 2 | The whole neighbourhood built: the child's First Street, and the Top Yard with the child's blocks at the heights the child chose and the child's green. Families at the windows. |
 | Level 3 | The child's three upgrades in the order they were built, and whatever they brought: flower beds in bloom, a mast on the green, a bus at the stop, bikes at the dock. |
 | Level 4 | What the child kept at each of the three doors: a wall, a hedge or a crossing; a ramp; a bin store or moved bins. |
@@ -103,14 +137,13 @@ The map is made from the record every time it is shown. A child who goes back in
 
 ## 6. How the game begins, and the journey in
 
-This is a recommendation; the owner has not decided where the game sits in the order or on the map (questions 1 and 2).
+The owner has not decided where the game sits in the order or on the map (questions 1 and 2). Building starts on the director's recommendations, which are these.
 
-- **On the world map.** The plot lies east of the river between City Streets, Smart Port and Rescue Crew, on land that no town uses. In the squares of `../city-streets/journey/world.js` the director recommends a small plot with its middle at `[19.5, 7.5]` and radii `[4, 2.8]`, and a short lane from the Port Road at `[19.5, 11.5]` north to `[19.5, 9.5]`. A count of the squares from that file's own town list shows rows 5 to 8 free from column 13 to column 26; the river and City Streets' real plot come from other code, so the builder of the shared place proves the plot in one picture of the world map before anything else. The town's id is `plan`. Its landmark is the Old Bus in teal and cream, the hut on its deck with a flag, and four tall poles with coloured cloth.
-- **In the order.** The director recommends that it follows Eco Town without changing the number of any other game: it is shown on the map and the start page as a game of its own between Eco Town and City Streets, and City Streets stays game 2.
-- **The title screen** shows the game's name and one "Start" button over the cloud-covered world, from `../world/title.js`. No level's scene starts behind it.
-- **The world map** arrives with Eco Town finished. Florence's sentence is in her band from the first moment. The child clicks the sign of this game.
-- **The ride** takes twelve seconds and can be skipped. Greta pedals a cargo tricycle with the child's seat in front and a roll of plans beside it, from Eco Town's east road, down to the Port Road and over the lower bridge. The camera rides low beside the front wheel. A lorry for Smart Port passes on the other side of the road, plain and grey. Florence has a sentence for the whole ride.
-- The shared files of `../world/` and the start page belong to other agents. Adding a thirteenth town to them (the order in `state.js`, the plot and lane in `world.js`, a landmark, a sign, a start page card) is work for the agent whose message says it may change them. Builders of this game do not.
+- **In the order.** The game follows Eco Town without changing the number of any other game: City Streets stays game 2.
+- **On the world map.** The plot lies east of the river between City Streets, Smart Port and Rescue Crew, on land that no town uses. In the squares of `../city-streets/journey/world.js` the director recommends a small plot with its middle at `[19.5, 7.5]` and radii `[4, 2.8]`, and a short lane from the Port Road at `[19.5, 11.5]` north to `[19.5, 9.5]`. The town's id is `plan`. Its landmark is the Old Bus in teal and cream, the hut on its deck with a flag, and four tall poles with coloured cloth.
+- **The thirteenth place does not exist yet.** The files of `../world/`, `../city-streets/journey/world.js` and the start page belong to all the games, and no builder of this game changes them. Until an agent who is allowed to has added the town `plan`, the game stands in for it like this: the opening goes from the title screen straight to the ride, with no world map; and "Back to the world map" at the very end opens the shared world map as it is. The joined game looks once, when it starts, for a town with the id `plan` in the shared list; when one is there, the world map step of the opening brief is played. Nothing else changes.
+- **The title screen** shows the game's name and one "Start" button over the cloud-covered world, from `../world/title.js`. No level's scene starts behind it. A child who has finished the mission on this device does not see the title; they see the three choices of section 9b.
+- **The ride** takes twelve seconds and can be skipped. Greta pedals a cargo tricycle with the child's seat in front and a roll of plans beside it, along Eco Town's east road, down to the Port Road and over the lower bridge. It is a scene of this game's own, drawn by `yard/ride.js`, and needs nothing from the shared map. A lorry for Smart Port passes on the other side of the road, plain and grey. Florence has a sentence for the whole ride.
 
 ## 7. The game's own map
 
@@ -118,17 +151,30 @@ The camera stands on the loading deck at the height of a person's chest and look
 
 The levels are opened by yellow plates in the picture: the table plate on the hut's door (1150, 300), the poles plate on the Top Yard (620, 170), the calendar plate on an easel in First Street's near corner (300, 470), the doorstep plate at a door in the east of First Street (880, 400), the Square's plate at the Old Bus (590, 330), and the paint cart's plate at the foot of the deck (1000, 520). A plate that is not open yet is not drawn. Only the next level's plate has the turning outline. Every plate and every toy is proved by a click on its middle from this camera at both sizes, because that fault ended Smart Port.
 
-On the map screen there is no corner button. "Start a new game", "World map" and the music control are small still buttons at the left of the band's tray; "My discoveries" stands beside them.
+On the map screen there is no corner button. "Replay Mission", "World map" and the music control are small still buttons at the left of the band's tray; "My Discoveries" stands beside them and opens the sheet of section 9b. "Replay Mission" asks once before it acts (section 8).
 
 ## 8. The record
 
-The joined game keeps its list of finished steps under `planners.game.v1` (a plain list of level numbers; the game is finished when 5 is in the list, and the closing is offered again until 7 is). The record of what the child did is `planners.record.v1`, with one field for each level; each brief gives its field and a ready-made value. The creative copy is `planners.dream.v1` and is never cleared by "Start a new game". The first answers to Florence's questions are `planners.quiz.v1`. No name is asked or kept.
+Everything is kept on the device and no name is asked or kept.
+
+| Key | What it holds | Cleared by "Replay Mission" |
+|---|---|---|
+| `planners.game.v1` | The list of finished steps. The core mission is finished when 5 is in the list; the closing is offered again until 7 is. | Yes |
+| `planners.record.v1` | What the child did, one field for each level; each brief gives its field and a ready-made value. | Yes |
+| `planners.discovery.v1` | The shared discovery module's entry for this attempt. | Yes |
+| `planners.quiz.v1` | The first answers to Florence's questions. | Yes |
+| `planners.rewards.v1` | `{ done, stamp, shown, postcard }`: the badge and postcard once earned, the Discovery Stamp once earned, whether the reveal has been shown, and the copy of the record the postcard's photograph is made from. | Never |
+| `planners.dream.v1` | The creative copy of the neighbourhood. | Never; the child is asked once, after a replayed mission, whether to keep it |
+
+**An attempt** is one play of the mission from the title to "Keep this Square". Going back into a level from the map is the same attempt: discoveries already made are not made again, and new ones count. "Replay Mission" asks once and then starts a new attempt with no discoveries. A stamp, a badge and a postcard that were earned are never taken away, whatever a later attempt reaches. The stamp is earned whenever the mission is finished and the attempt's discoveries reach three quarters of the glass, at the end of level 5 or later from the map.
 
 ## 9. Discoveries, the debrief, the questions and the reward
 
 ### What the child sees
 
-"Discoveries", kept in Florence's discovery glass in her band and in the "My discoveries" book on the map, made with `../discovery/`. The child never sees the word "points", a figure or a total. The glass is hidden in My Dream Neighbourhood and on the question sheets.
+"Discoveries", kept in Florence's discovery glass in her band, made with `glass()` and `found()` of `../discovery/`. The child never sees the word "points", a figure or a total; the record asks for a "subtle non-numeric progress meter", and the glass is that. Each discovery is acknowledged at once by the shared module's slip in the top left corner. The glass is hidden in My Dream Neighbourhood and on the question sheets.
+
+The shared module's own discovery book and fact card are **not** used in this game, because the record replaces the fact card with the postcard and asks that a child who has not earned the stamp sees no empty place for it. The game never calls `factCard()`, `book()` or `refresh()`, and gives `discoveries()` no `map` element. The list of discoveries is shown on this game's own "My Discoveries" sheet (section 9b).
 
 ### The ledger: `yard/discoveries.js`
 
@@ -137,17 +183,17 @@ Part 2 gives four mini-games 5, 5 and 15 each. The final challenge and the creat
 | Id | Points in code | Part 2's event | The action, in short |
 |---|---|---|---|
 | `place.needs` | 5 | Inspect resident needs before building | Two neighbours' cards opened before the first piece of a round is dropped |
-| `place.compare` | 5 | Compare two valid placements | The first turn of the wall board from one plan to another |
-| `place.improve` | 15 | Improve the plan after an access or service consequence | A morning walk in which somebody is better and nobody is worse than in an earlier walk |
+| `place.compare` | 5 | Compare two valid placements or housing types | The first turn of the wall board from one plan to another |
+| `place.improve` | 15 | Improve the plan after seeing an access, heat-loss or service consequence | A morning walk in which somebody is better and nobody is worse than in an earlier walk |
 | `poles.both` | 5 | Check both green-space and housing indicators | The list at the gate and the bird post both opened |
 | `poles.mix` | 5 | Test a different mix | A second Saturday with a different number of home plots or floors |
 | `poles.weak` | 15 | Address the weaker outcome | A Saturday in which the group that was worst last time is better and nobody is not happy |
-| `year.look` | 5 | Inspect what an upgrade changes | A forecast opened before any card is pinned |
+| `year.look` | 5 | Inspect what an upgrade changes | A forecast sheet, with its price, opened before any card is pinned |
 | `year.other` | 5 | Compare an alternative upgrade | The forecasts of both cards for one need opened |
 | `year.need` | 15 | Choose from a stated need and observe the effect | A season in which the upgrade built serves the need the child pointed to, watched to its end |
-| `door.look` | 5 | Inspect the problem and town evidence | "See it happen" watched and one touched neighbour asked, before anything is built at that door |
-| `door.other` | 5 | Test an alternative response | A second fix tried at the same door |
-| `door.earlier` | 15 | Resolve it with evidence rather than the first suggestion | A door kept with nobody not happy, by something other than the quick fix as first drawn, after the child had seen whom it touched |
+| `door.look` | 5 | Inspect the resident's problem and town evidence | "See it happen" watched and one touched neighbour asked, before anything is built at that door |
+| `door.other` | 5 | Test an alternative response | A second fix built at the same door |
+| `door.earlier` | 15 | Resolve it using evidence from earlier choices rather than Florence's first suggestion | A door kept with nobody not happy, by something other than the quick fix as first drawn, after the child had put a touched neighbour's card on Florence's slip |
 
 ### The Mission Debrief
 
@@ -155,7 +201,44 @@ The shared module's three headings, filled from the record. "What happened": the
 
 ### Florence's questions
 
-Part 2's three prompts are "How did Florence help?", "Which town needs conflicted?" and "How did you improve a suggestion?". Each is built to the standard of `docs/redesign/QUIZ-RETHINK-BRIEF.md`: answerable from the evidence on its own sheet, with three answers that are a real decision, built from the child's record where it can be. The closing brief gives each question's evidence, its three answers and the form used when the record does not hold what the question needs. A question that fits neither is left out.
+The record's three prompts are "How did Florence help?", "Which town needs conflicted?" and "How did you improve a suggestion?". Each is built to the standard of `docs/redesign/QUIZ-RETHINK-BRIEF.md`: answerable from the evidence on its own sheet, with three answers that are a real decision, built from the child's record where it can be. They never block, and there is no score. The closing brief gives each question's evidence, its three answers and the form used when the record does not hold what the question needs.
+
+### The reward
+
+Everything the record gives its game 1 comes to this game (owner, 22 December 2026).
+
+| The record | Exactly |
+|---|---|
+| Mission briefing | "Welcome to EcoTown! Florence can help you design a town, but you decide what makes it a great place to live. Try her ideas and see how your town responds." The writer changes only the name in the first sentence to this neighbourhood's. |
+| Badge | "Town Designer", given to every child who finishes the mission. |
+| Career sentence | "Urban planners design towns and neighbourhoods around the needs of the people who live there." |
+| Completion postcard | One postcard for every child who finishes. Its picture is the photograph of the child's own neighbourhood as it stood at the end of level 5 (question 7, built on the director's recommendation). |
+| Discovery Stamp and fact | Earned when the mission is finished with three quarters of the glass or more (75 of the ledger's 100). The stamp lands on the same postcard and the fact "The City That Drinks Rain" is shown with it. A child who has not earned it sees no empty place, no padlock and no word about it. |
+| Passport label | "Working with AI". |
+| Creative mode | "My Dream Neighbourhood", level 6. It earns nothing and changes no reward. |
+| Three choices on a finished mission | "Continue Creating", "Replay Mission" and "My Discoveries". |
+
+The shared reveal, the Passport and the shared creative frame do not exist yet. This game builds its own stand-ins for them, each in one file with one way in, so that the shared part can take its place later: `game/reward.js` (the postcard, the badge and the stamp), `game/my-discoveries.js` (the sheet) and `game/finished.js` (the three choices). The closing brief, the level 6 brief and `BUILDER-RULES.md` say exactly what each shows.
+
+## 9a. The time plan
+
+The record's plan for the hour, and where each part is. These are targets and nothing is timed against the child.
+
+| The record | Minutes | In this game |
+|---|---|---|
+| Introduction and mission briefing | 2 | Level 0: the ride, the neighbours and the briefing sheet |
+| Core mini-games and final challenge | 45 | Level 1, 10 minutes; level 2, 10; level 3, 9; level 4, 9; level 5, 7 |
+| Creative exploration | 9 | Level 6, which the child may leave at any moment |
+| Florence's debrief, recap and reveal | 2 | Level 7 up to the reward (the director expects nearer four; section 3, point 6) |
+| Facilitator discussion | 2 | The one question for the leader at the goodbye |
+
+The order is the record's: briefing, mini-games, final challenge (where the mission's result and rewards are recorded), creative exploration, debrief and recap, postcard and badge, discussion. A child who skips or leaves the creative level still gets the debrief and the reward.
+
+## 9b. A finished mission: the three choices and "My Discoveries"
+
+**The three choices.** When the game is opened on a device where the mission is finished (`planners.rewards.v1.done`), the title screen is not shown. The picture is the deck view at dusk with the child's neighbourhood, and a sheet of pale paper, 620 by 300 pixels, centred at 640 across and 270 down, holds three large yellow buttons side by side, each 180 by 150 with a small picture above its words: "Continue Creating" (the paint cart), "Replay Mission" (the roll of plans) and "My Discoveries" (the postcard). The words are the record's, exactly. Florence's band has one sentence (W258). "Continue Creating" has the turning outline. "Continue Creating" opens level 6 with the saved copy, or makes the copy if there is none. "Replay Mission" asks once (W259, with two buttons) and then starts a new attempt at the title screen. "My Discoveries" opens the sheet. A small still button "To the neighbourhood" at the left of the tray opens the deck view as the game's map, from which any level can be entered again in the same attempt.
+
+**"My Discoveries".** A sheet of pale paper, 900 by 520 pixels, centred in the picture above the band, opened from the three choices and from the map. Its left half is the list of the twelve discoveries under the four mini-games' names: one found is its sentence with a small leaf mark; one not yet found is the writer's clue in paler words. Its right half is empty until the mission is finished, with no outline or place kept for anything. Once the mission is finished the right half holds the postcard (with the stamp and the fact if earned), the badge, the career sentence and the label "Working with AI". If the stamp has been earned since the reveal was last shown, it lands on the postcard once when the sheet opens. "Close" is the one yellow button.
 
 ### The reward
 

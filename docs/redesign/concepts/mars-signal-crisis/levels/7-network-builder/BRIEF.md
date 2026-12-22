@@ -8,7 +8,7 @@ Part 2's approved direction is: "Interplanetary Network Builder. Build and perso
 
 This brief carries that out and adds nothing to it. There is no aim, no result, no mark, no tick, dash or cross, no discovery, no question and no sentence that judges what the child built. The discovery glass is hidden. Florence says very little. Nothing the child does here changes the mission's record, the badge, the postcard or the stamp. Every piece comes from `ridge/`; this level draws nothing new except the wide view of the two planets.
 
-It is built inside the shared creative shell that Part 2's stage 2 will add (`docs/redesign/part-2-audit/SHARED-SYSTEMS.md`, section 7), which gives the invitation, undo, the reset with a confirmation, saving after every change, and coming back to it with "Continue Creating". If that shell does not exist when this level is built, the builder stops and says so in `QUESTIONS.md`.
+It is built inside the shared creative shell that Part 2's stage 2 will add (`docs/redesign/part-2-audit/SHARED-SYSTEMS.md`, section 7), which gives the invitation, undo, the reset with a confirmation, saving after every change, and coming back to it with "Continue Creating". If that shell does not exist when this level is built, the builder builds the stand-in that `BUILDER-RULES.md` section 10 specifies and nothing more.
 
 ## Place, camera, time and light
 

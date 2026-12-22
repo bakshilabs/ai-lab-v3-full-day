@@ -6,6 +6,8 @@ Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a c
 
 Part 2's final challenge is: "Separate real emergencies from false commands while keeping useful communication alive." The child has done that by hand for one rover, one rack of cards and one night. Here the child finds where the false orders have been coming from, and then writes the one rule that every machine in the settlement will apply for itself from now on. The rule is built from four possible checks. Two of them are about how an order looks, and two are about where it came from and whether anything else agrees. The child sees the dawn's real emergencies and false orders meet the rule, and can change it and run the dawn again.
 
+**Revised on 22 December 2026: a dawn can be failed.** A run in which any of Old Echo's orders passes the gate is a failed dawn, named as such by the writer's sentence W6.12c and marked with a cross, and the plate cannot be fixed to the door on it. The button W6.15 is shown only after a run in which none of Old Echo's orders passed (a tick or a dash), or after the fourth failed run, so that every child can finish; in that last case the rule fixed is the child's own, and Florence's sentence W6.17c says truthfully what it lets through. This paragraph wins over any older sentence below.
+
 This level uses no new kind of evidence. Everything in it was met in the five mini-games. It makes no discovery. It is where the mission is recorded as complete.
 
 ## Place, camera, time and light
@@ -75,13 +77,13 @@ This level uses no new kind of evidence. Everything in it was met in the five mi
 7. **Running the dawn.** When at least one socket is filled, the button W6.10 (it must say: run the dawn) is yellow and is the next press. The run takes 12 seconds. The eight orders come in one after another along the beam, as white beads, in a mixed order. At the gate each bead's card stands up small for a moment, the gate's lamps show each check as met or not met (a filled lamp or an empty one), and the bead goes on with a ring or sinks hollow. Out on the plain, small and far, each order that passes does its work: a pump lamp steadies, shutters close, a rover sets off, a pad is cleared; or rovers wander to the canyon, the Greenhouse goes dark, Far Mast's lamp goes out, the Base's windows dim.
 8. **The result, evidence first.** The plain stays as the run left it. Then the result strip shows two rows of four small cards: the four real orders above and Old Echo's four below, each with a small sign for passed or stopped that is a shape and not only a colour. Then one whole sentence from the writer for the case (W6.12a when all four real orders passed and all four of Old Echo's were stopped; W6.12b when none of Old Echo's passed and some real orders were stopped; W6.12c when some of Old Echo's passed), and Florence says the strip's own words. A click on any small card enlarges it on the listening screen with its four checks shown as met or not met. The mark comes last.
 9. **Trying again.** On the easel's foot: W6.13 (it must say: change the rule and run the dawn again). Earlier rules stay listed under the strip as small buttons, each showing its tokens, and each can be shown again. Repeats run at twice the speed (W6.14). The first result is written to the record once.
-10. **Fixing the plate.** A second button on the easel's foot, W6.15 (it must say: fix this rule to the door), is shown after every result. It is the child's own word that the rule is final, and it can be pressed with any rule. Rafi stamps the child's three shapes under the two checks and carries the plate to the Signal House wall at the left edge of the picture, where he screws it on.
+10. **Fixing the plate.** A second button on the easel's foot, W6.15 (it must say: fix this rule to the door), is shown after a result with a tick or a dash, or after the fourth failed run. It is the child's own word that the rule is final. Rafi stamps the child's three shapes under the two checks and carries the plate to the Signal House wall at the left edge of the picture, where he screws it on.
 11. **The end.** The sun comes up, small, with its blue glow. Across the plain a small steady lamp lights on each machine in turn, from the nearest to the farthest. Noor's bubble (W6.16): it must say that the machines will check for themselves now and that the people can sleep. Florence, from the record (W6.17a for a rule with a tick, W6.17b for a dash, W6.17c for a cross): each must say truthfully what the rule on the door lets through and what it stops, without blame, and W6.17b and W6.17c must say that the rule can be changed from the ridge map at any time. The mission is written to the record as complete at this moment. The button at the right end is the words given by `?next`, or "Play again".
 
 ## Where the words wait, and which press is the next one
 
 - Nothing moves on by itself. The pages and the two held sentences wait.
-- **The next press**: "Next" on pages and held sentences; **no ring in the sky, no token and no socket ever has the outline**; W6.10 when a socket is filled; after a result, W6.13 unless the mark is a tick, and W6.15 when it is.
+- **The next press**: "Next" on pages and held sentences; **no ring in the sky, no token and no socket ever has the outline**; W6.10 when a socket is filled; after a result, W6.13 when the mark is a cross or a dash, and W6.15 when it is a tick.
 - No "Pause": the 12-second run is watched.
 - **The slip place is not used**, because this level makes no discovery. The discovery glass still shows in the band.
 - **Review and recovery.** Any place in the sky can be looked at again. Tokens come out as easily as they go in. Earlier rules stay listed. The level can be opened again from the ridge map, where it begins at part two, and a new plate replaces the old one.
@@ -104,7 +106,7 @@ Presses that only move on: 2. "Next" presses: 5. Decisions: at least 4 (a place 
 
 ## The sample path for `play.mjs`
 
-Turn the pages; look at Kite; look at the place along the line; "Next" twice; "Next"; put checks 1 and 3 on the plate; run (a cross); change: take out check 1, put in check 4; run (a tick); fix the plate; finish. The `--again` path looks at Earth and at the empty sky first, runs check 2 alone, enlarges two small cards, and fixes a rule with a dash.
+Turn the pages; look at Kite; look at the place along the line; "Next" twice; "Next"; put checks 1 and 3 on the plate; run (a cross); change: take out check 1, put in check 4; run (a tick); fix the plate; finish. The `--again` path looks at Earth and at the empty sky first, runs check 1 alone (a failed dawn), checks that W6.15 is absent, runs checks 2 and 3, enlarges two small cards, and fixes that rule with a dash.
 
 ## Names for `?at=`
 
@@ -121,7 +123,7 @@ At both sizes: the dish at dawn with the three people, the three marks and the f
 - A token can be placed and removed by drag and by click, and a token dropped anywhere else returns to its plate with a soft sound and a sentence from Florence (W6.18).
 - The strip, the gate's lamps, the plain and Florence's sentence always agree, because all are made from one result, and `model-check.mjs` proves every result above.
 - Florence never says which checks to choose.
-- The mission is recorded as complete whichever rule is fixed.
+- The mission is recorded as complete when the plate is fixed, and the plate cannot be fixed on a failed dawn before the fourth.
 
 ## The three things most likely to go wrong
 

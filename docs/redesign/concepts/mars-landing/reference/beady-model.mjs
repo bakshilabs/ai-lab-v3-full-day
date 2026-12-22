@@ -16,12 +16,13 @@ export function read(model,x){
   let best=[9,9];
   for(const r of model.shelf){ let d=0; for(let f=0;f<3;f++) d+=(model.w[f]*(x[f]-r[f+1]))**2; d=Math.sqrt(d); if(d<best[r[4]]) best[r[4]]=d; }
   const safe = best[1]<best[0]; const margin=Math.abs(best[0]-best[1])/(best[0]+best[1]+1e-9);
-  const lamps = margin>=.45?3:margin>=.25?2:margin>=.10?1:0;
-  return { safe, lamps, margin:+margin.toFixed(2) };
+  const confidence = Math.round(50 + 100*Math.min(margin,.49)); // per cent, 50 to 99
+  const lamps = confidence>=95?3:confidence>=75?2:confidence>=60?1:0; // the lamps are bands of the figure
+  return { safe, lamps, confidence, margin:+margin.toFixed(2) };
 }
-if (process.argv[1].endsWith('beady.mjs')) {
+if (process.argv[1].endsWith('beady-model.mjs') || process.argv[1].endsWith('beady.mjs')) {
   const show=(adds)=>{ const shelf=[...SHELF,...adds.map(k=>[k,...DRAWER[k]])]; const m=train(shelf);
-    const out=Object.entries(ROW).map(([k,x])=>{const r=read(m,x); return `${k}:${r.safe?'S':'U'}${r.lamps}${r.safe==!!x[3]?'':'!'}`}).join(' ');
+    const out=Object.entries(ROW).map(([k,x])=>{const r=read(m,x); return `${k}:${r.safe?'S':'U'}${r.confidence}/${r.lamps}${r.safe==!!x[3]?'':'!'}`}).join(' ');
     console.log(adds.join('+').padEnd(10), 'w', m.w.map(v=>v.toFixed(2)).join(' '), '|', out); };
   show([]);
   const ks=Object.keys(DRAWER);

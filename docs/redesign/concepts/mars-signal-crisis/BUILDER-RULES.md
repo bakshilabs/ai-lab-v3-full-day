@@ -1,6 +1,6 @@
 # Rules for every builder of Mars Signal Crisis
 
-Mars Signal Crisis is game 17 of the AI Lab for children aged 8 to 12. One director made every design decision: the story, the place, the look, the cameras, the rules and the numbers. Builders build exactly what is written and make no design decisions of their own. These rules follow the rule files of Rocket Base and the games before it, and take in `docs/redesign/GAMES-7-12-UPDATE.md`, `docs/redesign/CLICKABLE-AND-CLUTTER.md` and the owner's answers on Part 2 of 22 December 2026.
+Mars Signal Crisis is game 17 of the AI Lab for children aged 8 to 12. One director made every design decision: the story, the place, the look, the cameras, the rules and the numbers. Builders build exactly what is written and make no design decisions of their own. The plan was revised on 22 December 2026 to the owner's instruction that Part 2's record is followed as written and that the one rule kept against it is that Florence is never wrong. These rules follow the rule files of Rocket Base and the games before it, and take in `docs/redesign/GAMES-7-12-UPDATE.md`, `docs/redesign/CLICKABLE-AND-CLUTTER.md` and the owner's answers on Part 2 of 22 December 2026.
 
 The standard is the one the owner gave for the earlier games: the pictures and the experience must be immersive and stunning. Look and feel are part of the first build and not a later upgrade.
 
@@ -15,13 +15,14 @@ Read, in this order: `DIRECTION.md`; your own `levels/<your level>/BRIEF.md`; `r
 3. Where the brief is silent, or a number does not come out, choose the smallest thing that keeps you moving, write it in `QUESTIONS.md` in your folder with what you did, and carry on. If pride in the work would need a change to the story, the steps, the words, the rules or the numbers, write that in `QUESTIONS.md` and report it; do not do it.
 4. You do not edit `ridge/` (unless you are its builder), `../level-kit/`, `../pressable/`, `../world/`, `../instruct/`, `../discovery/`, `../debrief/`, any other shared module, `DIRECTION.md`, any brief or any other level's folder. If a shared part has a fault that blocks you, work round it in your own folder, write it in `QUESTIONS.md` and report it.
 5. You build no mast, dish, dome, person, rover, satellite, card, tape, bead, sound or model of your own. They come from `ridge/`. Every outcome comes from the model files in `ridge/`. Every discovery is one of the fifteen in `ridge/discoveries.js` and is made with the shared module's `found()`. The title, the Mars map and the arrival come from `../world/`, pages and held sentences from `../instruct/`, the Mission Debrief and the questions from `../debrief/`, the corner button and the turning outline from `../pressable/`.
-6. **Where a brief names a shared part that Part 2's stage 2 has not yet built** (the briefing card, the read-aloud button, the creative shell, the rewards module, chapter 3 of the world module), you do what the brief says to do meanwhile, build no substitute of your own, and say so in `QUESTIONS.md`. The builder of the creative activity does not start until the creative shell exists.
+6. **Where a brief names a shared part that does not exist yet**, you do exactly what section 10 says for that part: build the stand-in specified there, or stop. You build no other substitute.
 
 ## 3. The owner's rules
 
 - **Florence is never wrong, never incomplete and never unsure.** A mistake belongs to Old Echo, to a rover, to Canyon Mast, to a keeper or to the gate. Florence reads logs, lays evidence side by side and says plainly what a log does not show. She never says which order is false before the child has tested, never recommends a rail, a lever, a plan or a check, and never says how sure she is.
-- There is no budget, coin, score, star, mark out of ten, failable timer or way to lose. The child never sees or hears "points", a number, a fraction or a total for discoveries.
-- **No clock can run out on the child.** Wherever something moves on a clock (Rover Rescue and Colony Blackout), the small "Pause" button stands at the left of Florence's words, pausing costs nothing, and the worst that the clock can bring is a rover that stops itself or a dome on its backup.
+- **Part 2's record of game 17 is followed as written** (owner, 22 December 2026). The owner's earlier rules against timers, failing and asking again give way to it. There is still no budget, coin or star in this game, because the record has none.
+- **Real time and failing.** Rover Rescue and Colony Blackout run in real time and have no "Pause". A round, a night or a dawn can be failed, exactly where its brief says, and is then tried again; the button that goes on appears after a passed try, or after the number of failed tries the brief gives. Work out all movement from the clock, so that a round takes the same time on every machine.
+- **Discovery Points** are counted in code exactly as the ledger gives them (5, 5 and 10 in each mini-game), once each in one attempt at the mission. Part 2 says the meter is quiet and has no figures, so the child sees no number, fraction or total, and the acknowledgement of a discovery is the shared module's slip.
 - Mouse only, on laptop and computer screens of 1280 by 720 and 1366 by 768. Do not build, test or adjust anything for phones or for touch. No instruction says "swipe" or "tap". The word is "click". Every clock a child reads shows figures.
 - Plain British English in full sentences. Words are never cut, covered or shortened to fit: make the sign, card, button or bubble larger, or let it wrap. The smallest text is 14 pixels.
 - Say "check" and "plan", never "lens" or "solution". Say "pollution" and never "smoke"; what blows across Mars in this game is dust.
@@ -36,7 +37,7 @@ Read, in this order: `DIRECTION.md`; your own `levels/<your level>/BRIEF.md`; `r
 
 ## 4. Rules that belong to this game
 
-1. **Nobody is ever in danger.** No person rides a rover. A rover that goes wrong stops itself and is towed. A dome that loses a service rests on a backup that lasts until morning, with a warm lamp lit and people in blankets with mugs. Nothing crashes, breaks, burns or alarms. Faces show concern, puzzlement and relief, never fear.
+1. **Nobody is ever hurt.** No person rides a rover. A rover that reaches the hazard sinks in soft sand, stops and is towed; that is a failed round, and it is shown as stuck and never as wrecked. A service that fails is shown as the briefs say, with an emergency lamp lit and people in blankets with mugs, and is called a failure. Nothing crashes, burns or explodes. Faces show concern, puzzlement and relief, never fear.
 2. **There is no villain.** Old Echo is an old machine doing what it was built to do, drawn worn and a little sad, never wicked. No picture, sound or word suggests an attacker, a hacker, a break-in, a virus or a password. Nothing in the game shows how to get round a check.
 3. **A false message looks exactly like a true one.** A false bead has the same colour, size, speed and sound as a real one until it has been checked; only then does a real one gain its ring and a false one go hollow. A false order card has the same crest, type and layout as a real one. If a child could tell them apart by looking, the level has failed. The one extra clue allowed is Old Echo's three faint notes, at the loudness the briefs give.
 4. **A warning is white with black stripes, a triangle and the two-note chime.** It is never yellow, amber or orange. The urgent band on a card is dark red with white letters.
@@ -81,7 +82,7 @@ Use the pre-installed Playwright Chromium and do not install Playwright. In the 
 6. Do the careful play again at 1366 by 768.
 7. Come back a second time, press "Skip the instructions", and check that play starts at once.
 8. On the page that asks the child to try, press "Show me" without doing the thing, and check that "Next" then appears.
-9. Where the level has "Pause", press it while a rover or a bead is moving, wait ten seconds, check that nothing moved, and carry on.
+9. In Rover Rescue, Colony Blackout and the final challenge, fail on purpose as many times as the brief allows and check that the button that goes on is absent until the brief says it appears, and that a passed try shows it at once.
 
 If the level came through any of these only because the script waited for the right moment, it has not passed.
 
@@ -102,27 +103,62 @@ Your yes is a first filter only. A design agent who did not build the game judge
 
 ## 10. The order of building
 
-1. **Chapter 3 of the shared world module** is added by that module's own builder, with the Mars map and an id for each Mars game. Nobody on this game changes the module.
-2. **The shared place `ridge/` is built first, by one builder, and judged before any level is started.** That builder:
-   - writes `layout.js` and the six model files, and proves every "result that must come out" in every brief with `ridge/model-check.mjs`, run by plain Node, before drawing anything; where a result does not come out, the builder stops and reports it, because the numbers are the director's;
-   - builds the place, the people, the machines, the beads, the cards and the sounds;
-   - delivers the nine postcards named in section 14 of the direction, at both sizes: one from each level's camera at that level's time with the people where the brief puts them, and the ridge map. They are judged by someone other than the builder, and the place is reworked until each is a picture to be proud of. The four that matter most are the plain at the blue sunset, the night deck with the domes lit, the Big Dish at dawn and the map table with faces round it;
-   - delivers one more test picture for each of these, because each is a risk named in a brief: the console of Colony Blackout with its fifteen notches at 1280 by 720; a real bead and a false bead side by side; the warning lamp beside a yellow plate; the four child colours as beams against the night;
-   - gives `ridge/alive.js` an answer for every kind of thing the place can draw;
-   - writes the ledger `ridge/discoveries.js` exactly as section 9 of the direction lists it, with the writer's sentences, and `ridge/discoveries-check.mjs`;
-   - writes `ridge/click.js`, which marks what can be pressed and chooses the one next press for the turning outline, and `ridge/record.js`.
-3. **The levels** are then built, one builder each, in any order and at the same time if the main session wishes: the opening, the five mini-games and the final challenge. Each builder starts from one test picture of its own camera and does not go on until that picture matches its postcard.
-4. **The creative activity** is built when the shared creative shell exists, and **the closing** when the shared rewards module exists or the main session says to build it with what there is.
-5. **The joined game** in `game/` is built last, by one builder, who has these duties:
-   - the ridge map is made from the record every time it is shown and always shows each level's newest result and every mark listed under "What each choice changes" in the briefs; this is proved by changing each field of the record in turn and taking a picture before and after;
-   - Florence's words on the map are made from the same record as the picture;
-   - signboards that are not open answer a click with the writer's full sentence;
-   - the discovery glass shows the same rim on the map and in every level, and each discovery is made once only across going back into levels;
-   - a new game begins with the title screen and the Mars map from `../world/`, with no level running behind them, and a child who comes back part-way lands on the ridge map;
-   - the corner and the row at the top right are exactly as section 7 of the direction says;
-   - the order of the ending is Part 2's: the final challenge records the mission as complete, then the creative activity, then the closing, then the Mars map with `?from=signal`;
-   - `game/play.mjs` plays the whole game from the title to the return to the Mars map and is kept up with every level, and `game/quiz-check.mjs --one-sheet` runs the shared check on every form of every question.
-6. **Judging and release.** The independent judge and the independent reviewer follow, as in section 9. The game is released only on the owner's word and only after it passes the release check of section 7 of `../../BACKLOG-4-6-SHARED-PLAN.md`.
+### The first builder makes the shared place and its sample pictures
+
+One builder makes `ridge/` and nothing else, in this order:
+
+1. `layout.js` and the six model files (`net-model.js`, `rover-model.js`, `route-model.js`, `orders-model.js`, `night-model.js`, `rule-model.js`), and `model-check.mjs`, which proves every "result that must come out" in every brief by plain Node before anything is drawn. Where a result does not come out with the brief's numbers, the builder stops and reports it, because the numbers are the director's.
+2. The place, the people, the machines, the beads, the cards, the sounds, `alive.js`, `click.js`, `record.js`, the ledger `discoveries.js` exactly as section 9 of the direction lists it, and `discoveries-check.mjs`.
+3. **Thirteen sample pictures, each at 1280 by 720 and at 1366 by 768**, in `ridge/pictures/samples/`, with one contact sheet for each size:
+   - nine postcards, one from each level's camera at that level's time with the people where the brief puts them: the yard at 14:20; the map table with faces round it; the chase buggy behind Pebble with the fork ahead; the plain at the blue sunset from the ridge edge; the order room desk at night; the night deck with the domes lit; the Big Dish at dawn; the empty plain of the creative activity; and the ridge map;
+   - the console of Colony Blackout with its fifteen notches, to prove the spacing;
+   - a real bead and a false bead side by side, and a real order card and a false one side by side, to prove they look the same;
+   - the white striped warning lamp beside a yellow plate;
+   - beams in the child's four colours against the night sky.
+4. The pictures are judged by someone other than the builder, and the place is reworked until each is a picture to be proud of. **No level is started before that.** The four that matter most are the plain at the blue sunset, the night deck, the Big Dish at dawn and the map table.
+
+### The levels, in this order
+
+Each level has one builder, who starts from one test picture of its own camera and does not go on until it matches its sample picture. The levels may be built at the same time where the main session wishes, but if they are taken one after another the order is:
+
+1. Signal Chase (level 1), because it proves the network, the tapes and the beads that every later level uses.
+2. Relay Repair (level 3), which proves beams, field dishes and the wide plain.
+3. Rover Rescue (level 2), which proves real time, the arrival ring and a failed round.
+4. False Orders (level 4).
+5. Colony Blackout (level 5).
+6. The final challenge (level 6).
+7. The opening (level 0), which needs the journey and the Mars map or its stand-in.
+8. The creative activity (level 7).
+9. The closing (level 8), which needs every record field and the reveal.
+10. The joined game in `game/`.
+
+### What to do where a shared part does not exist yet
+
+- **The map of Mars (chapter 3 of `../world/`).** Stand-in: the game uses `titleBeat()` from the world module as it stands, and then goes straight to the ride with no map screen. The ridge map's corner button and the closing's last button go to `../../world/index.html?from=signal`, whatever that page then shows. The builder does not change the world module and does not draw a map of Mars.
+- **The briefing card.** Stand-in: the approved briefing is the first instruction page of the opening, built with `pages()`, as the opening's brief says.
+- **Read-aloud.** No stand-in. The builder leaves a clear space 44 pixels square at the left of Florence's words in the band and builds no speaker button.
+- **The postcard and badge reveal.** Stand-in, built once by the closing's builder in `game/reveal.js` and used only until the shared rewards module exists: one screen over the morning yard, with nothing else pressable. It shows a postcard 560 pixels wide in the proportion 4 to 3, whose picture is rendered from this game's own scene as section 9 of the direction describes; under it the title "The World's Slowest Conversation"; beside it a round badge 160 pixels across with a dish drawn on it and the words "Communications Engineer"; and under the badge the career sentence, word for word. When the attempt that completed the mission made 75 or more Discovery Points, a round golden stamp 110 pixels across drops onto the postcard's top right corner in about one second, and the selected fact appears under the title, word for word. When it did not, neither appears and nothing is said. One yellow button at the right end of the band goes on. The golden stamp is not the button yellow and has no button look. The stand-in keeps what was earned under `marssignal.rewards.v1` and never takes a stamp away.
+- **Discovery Points scoped to one attempt.** If the shared discovery module does not yet do this, the builder of the joined game calls `disc.reset()` when "Replay Mission" is confirmed, keeps the stamp once earned in `marssignal.rewards.v1`, and changes nothing in the module.
+- **The creative-play frame.** Stand-in, built by the creative activity's builder inside its own level folder: Florence's one sentence of invitation; an undo button and a reset button with one confirming question, both small and still, at the right of the shelf; saving to `marssignal.creative.v1` after every change; and the exit button of the brief. Nothing more.
+- **"Continue Creating", "Replay Mission" and "My Discoveries".** Stand-in, built by the builder of the joined game: when the record says the mission is complete, opening the game shows the title screen with these three yellow buttons in place of "Start". "Continue Creating" opens level 7 with the saved network, "Replay Mission" asks once and then begins a new attempt without touching the saved network or anything earned, and "My Discoveries" opens the shared discovery book with the badge and postcard from the reveal's stand-in beside it.
+- **Anything else that is missing**: stop, and report it.
+
+### The joined game
+
+The builder of `game/` has these duties:
+
+- the ridge map is made from the record every time it is shown and always shows each level's newest result and every mark listed under "What each choice changes" in the briefs; this is proved by changing each field of the record in turn and taking a picture before and after;
+- Florence's words on the map are made from the same record as the picture;
+- signboards that are not open answer a click with the writer's full sentence;
+- the discovery glass shows the same rim on the map and in every level, and each discovery is made once only in one attempt;
+- a new game begins with the title screen, with no level running behind it, and a child who comes back part-way lands on the ridge map;
+- the corner and the row at the top right are exactly as section 7 of the direction says;
+- the order of the ending is Part 2's: the final challenge records the mission as complete, then the creative activity, then the closing, then the Mars map;
+- `game/play.mjs` plays the whole game from the title to the return to the Mars map, including one failed round in each of Rover Rescue, Colony Blackout and the final challenge, and is kept up with every level.
+
+### Judging and release
+
+The independent judge and the independent reviewer follow, as in section 9. The game is released only on the owner's word.
 
 ## 11. What you never do
 
