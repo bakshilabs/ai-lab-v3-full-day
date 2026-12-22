@@ -36,3 +36,7 @@ On the map of Earth in chapter 3 two of the small ticks also stand elsewhere: Ro
 ## The checks
 
 Run these from `docs/redesign/concepts` with `NODE_PATH=$(npm root -g)`, one at a time: `state3-check.mjs`, `signs-try.mjs`, `map-shots.mjs`, `demo-shots.mjs`, `earth-shots.mjs` and `far-shots.mjs`. `sheet.py` makes a contact sheet.
+
+## The changes in CHANGES-NEEDED.md, as tried in a scratch copy
+
+`state3-check.mjs` and `../path-check.mjs` passed. The map of Earth opened in chapter 1, chapter 2 and chapter 3 at 1280 by 720 with no page errors, the red disc opened the map of Mars, and `?from=mbase` was sent on to it.
