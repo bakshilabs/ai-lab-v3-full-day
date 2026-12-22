@@ -1,4 +1,4 @@
-# Level 8: the closing, "Sunrise number sixteen"
+# Level 8: the closing, "Another sunrise"
 
 Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred to by their numbers in `../../WORDS-NEEDED.md` (W-CL1 and so on) and come from the writer. Names in square brackets are working names of buttons. About 4 minutes. Port 9309.
 
@@ -23,7 +23,7 @@ Part 2's order is kept: debrief and recap, then the postcard and achievement, th
 
 ## Step by step
 
-1. **`sunrise`, held.** The Sun rises. The music and the hum fall away for two seconds. Florence says that this is the sixteenth sunrise since the crew last slept (W-CL1). "Next".
+1. **`sunrise`, held.** The Sun rises. The music and the hum fall away for two seconds. Florence says that the Sun is rising again, and that up here it rises about sixteen times in every day (W-CL1). "Next".
 2. **`reply`, held.** Only if Mystery Sample was played. A message from Earth arrives, and Noor reads it aloud in a bubble. It depends on the question the child sent (W-CL2 to W-CL4): to the question that named what the sample did, the scientists say that they have never seen it either, thank the crew for the tests, and ask for the sample to be kept safe in its own drawer; to the question that asked which of two kinds it is, they say that it is neither and ask what else was seen, and Noor sends the test card; to the question about the Sorter, they say that the Sorter is working and has only ever been shown five kinds. In every case Florence states where the sample is now (W-CL5). "Next". Nobody says what the sample is. It is still unknown, and the story says so gladly.
 3. **`debrief`.** The Mission Debrief, made with `board()`. The board is the Crew Board. Under "What happened": a picture of Lantern with the Garden fitted, with one sentence from the record of Station Expansion Day (W-CL6, cases by the orbit and the number of stops); and a picture of the cargo rack with its tags, with one sentence from the record of Cargo Catch (W-CL7). Under "The important trade-off": a picture of Zara at the hose, by lamp or in daylight, with one sentence that says what the child chose and what it meant for Zara and for the day (W-CL8, four cases), with no judgement. Under "What you did": the child's rehearsal strip with one sentence (W-CL9), and the sixth drawer with its sticker with one sentence (W-CL10). Each card can be clicked to be seen large. "Turn the page" shows one line for each mini-game from the record (W-CL11, five lines in the cases of the record), and that page also has the way on.
 4. **`q1`, `q2`, `q3`.** Florence's questions, below.
@@ -37,7 +37,7 @@ They are made with `question()` on the shared one-sheet layout: the question at 
 
 ### Question 1, from Cargo Catch: what automation is good at
 
-- **Asked only if** Reach's repeat caught at least one crate in the child's record.
+- **Asked only if** Reach's repeat caught at least four crates in the child's record. The row of crates in Cargo Catch is fixed so that any four of them have at least two sizes and two speeds.
 - **The evidence** is the catch strip of the nine crates of part two, drawn large: each crate as a small picture at its own size, with the seconds it took to cross as a figure, a small mark and a word for a steady or a changing turn, and whether Reach's repeat caught it. The crates the child caught by hand in part two are shown with the hand tag and are not counted in the question. The strip is the child's own.
 - **The question** (W-CL18) asks what the crates that Reach's repeat caught had in common.
 - **The answers**, as words: they were all the same size; they all turned steadily; they all crossed at the same speed (W-CL19). The strip shows three sizes and three speeds among the caught crates, and a steady turn on every one.
@@ -121,7 +121,7 @@ The sunrise; the reply to the second question card; the debrief, one card opened
 
 ## Words this level needs
 
-- **W-CL1.** Florence at `sunrise`, held. One sentence: this is the sixteenth sunrise the station has seen since the crew last slept.
+- **W-CL1.** Florence at `sunrise`, held. One or two sentences: the Sun is rising again, and on the station it rises about sixteen times in every day, because the station goes round the Earth that often. It must be true whatever the child chose, so it gives no count of today's sunrises.
 - **W-CL2 to W-CL4.** The message from Earth, read by Noor, one for each question card of Mystery Sample, as described in step 2. None may say what the sample is.
 - **W-CL5.** Florence after the message. It must say where the sample is now and that it is still not known what it is.
 - **W-CL6.** Debrief card, the Garden: cases by the orbit in which it was bolted on (first, second, third) and whether any job stopped.

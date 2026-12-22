@@ -340,7 +340,7 @@ Part 2 asks that no two mini-games are the same kind of play. In this game the h
 | 5, Crew Combo | The Hub at supper, everybody together | Lays six job cards on three lanes and runs the rehearsal | 6 minutes |
 | 6, Station Expansion Day | The whole station through one orbit | Gives each job to a teammate as it arises, steps in by hand once, and makes one decision about a person | 7 minutes |
 | 7, Station Studio | The child's own station | Builds, furnishes, colours and staffs a station, and watches it live | about 9 minutes, free |
-| 8, the closing | The Dome at sunrise | Reads the board, answers the questions, receives the postcard | 4 minutes |
+| 8, the closing | The Dome at sunrise, with all three astronauts | Reads the board, answers the questions, receives the postcard | 4 minutes |
 
 Crew Combo and Station Expansion Day are both about who does what, and the director has kept them apart on purpose. Crew Combo is slow and whole: the child lays out a complete plan in advance, at a table, and runs it as a rehearsal as often as they like. Station Expansion Day is live: the jobs arrive one by one while the Sun crosses the sky, one job goes strange in the middle, the child's own hand is needed once, and the last choice has no right machine. Part 2 gives the fifth mini-game both names and gives the final challenge one line; how this plan divides them is question 1 for the owner.
 
