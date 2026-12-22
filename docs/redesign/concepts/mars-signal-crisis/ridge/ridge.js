@@ -12,7 +12,7 @@ import * as T from './things.js';
 import { beam } from './beads.js';
 export { LOOKS };
 const TEAL = COL.teal, rnd = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
-export const ROCK = { dark: '#5a3b3c', mid: '#74493f', pale: '#8f5e4c', far: '#c48a74' }, SAND = ['#b4705a', '#a3604c', '#c08470', '#aa6852'];
+export const ROCK = { dark: '#5a3b3c', mid: '#74493f', pale: '#8f5e4c', far: '#c48a74' }, SAND = ['#b67c69', '#a66d5c', '#c4937f', '#ad7866'];
 export function lens(name, more = {}) { const v = { ...VIEWS[name], ...more }, f = (PIC.h / 2) / Math.tan(v.fov * Math.PI / 360), p = Math.atan((PIC.h / 2 - v.horizon) / f), E = new THREE.Vector3(...v.eye), F = new THREE.Vector3(0, -Math.sin(p), -Math.cos(p)), U = new THREE.Vector3(0, Math.cos(p), -Math.sin(p));
   const ray = (x, y) => new THREE.Vector3((x - PIC.w / 2) / f, 0, 0).addScaledVector(U, (PIC.h / 2 - y) / f).add(F), L = { v, f, eye: E, pitch: p, F, U, ray, near: (x, y, d) => E.clone().addScaledVector(ray(x, y), d), depth: (q) => q.clone().sub(E).dot(F), size: (q) => f / L.depth(q),
     on(x, y, h = 0) { const r = ray(x, y), t = (h - E.y) / r.y; if (!(t > 0)) throw new Error(`the pixel ${x}, ${y} of the view ${name} does not look down on height ${h}`); return E.clone().addScaledVector(r, t); },

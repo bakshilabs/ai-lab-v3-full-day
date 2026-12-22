@@ -28,10 +28,11 @@ Every thing that moves has `tick(t, dt)`; the level calls it from its scene's ti
 | `machines.js` | Reach, Bobbin, the Sorter, Swift, the crates, the docking screen, the porthole, and the small pictures of jobs, kinds and plates |
 | `cargo-model.js`, `walk-model.js`, `dock-model.js`, `sample-model.js`, `crew-model.js`, `day-model.js`, `float.js` | the numbers of each level, with no pictures |
 | `record.js` | the record on the device: `result()` for a level's result, `ready()` for what an earlier level left or its ready-made value |
-| `board.js` | the cards of the Crew Board with their sentences; `SAYS`, `JOBS` and `HEADINGS` hold the writer's words |
+| `plan.js` | Crew Combo's planning sheet, its three lane heads and its six job cards (100 by 112), with `CARDS`, the names and backs from the writer |
+| `board.js` | the cards of the Crew Board with their sentences; `openBoard()` shows one column with its sentences; `strip()` draws the bars of a day; `SAYS`, `JOBS` and `HEADINGS` hold the writer's words |
 | `discoveries.js` | the ledger for the shared discovery module, and `MADE`, the exact condition of each discovery |
 | `rewards-art.js` | the badge, the fact with its picture, and `postcardPicture(garden)` for the shared shell's `reveal()` |
-| `click.js`, `alive.js`, `station-sound.js` | what can be pressed, what only answers, and the sounds |
+| `click.js`, `alive.js`, `station-sound.js` | what can be pressed (`plates()` for the map, `ring()` and `name()`: a click on a name acts as its plate), what only answers, and the sounds |
 
 The clocks, gauges, "Pause", the mark of a failed try, the reveal and the three choices come from `../../mars-chapter/shell/`. Nothing here copies them.
 
@@ -40,7 +41,12 @@ The clocks, gauges, "Pause", the mark of a failed try, the reveal and the three 
 - Yellow is only on things that can be pressed. The Sun is white, and sunrise is pink and pale copper.
 - Outside, call `outside(true)` in `station-sound.js`: only the sounds inside Zara's helmet are then heard.
 - `P.set` in `folk.js` puts a person in place at once and holds the eyes open, for still pictures.
-- The labels over the picture are white words with a thin dark edge.
+- The names over the picture are white words of 18 pixels with a dark edge and no plate behind them (`NAME` in `click.js`).
+- Zara and Tomas have the face, skin and hair of Rocket Base, and its white suit with teal trim and the patch. Zara has short curly hair and no ponytail.
+- A card on the board on the wall is a picture only. It is at least 40 pixels high on a board at least 330 pixels high with five cards in a column.
+- Three sentences of W-B6 (`zara-0`, `zara-1`, `zara-2`) are not written yet. `cards(rec)` leaves that card out while they are missing; `cards(rec, { unwritten: true })` shows the item number in square brackets.
+- The Sorter's front is `SORTER.w` wide and stands `SORTER.front` before its middle. Its sixth drawer hangs at the right side of the casing, so a level leaves 40 pixels free there while the drawer is shown.
+- `person(..., { glow: 0.24 })` and `screenLight()` keep a face readable at the docking screen.
 
 ## Measured on the built page
 
