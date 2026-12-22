@@ -102,7 +102,7 @@ The thin evening wind; a page turning; a soft note for each answer and a warmer 
 
 ## The sample path for `play.mjs`
 
-"Next"; the debrief, "Turn the page", "Go on"; question 1, the shell answer, the hint, the shadow answer, "Next question"; question 2, "Give me a hint", the right answer; question 3, two other answers so that Florence shows the answer she meant; the reveal; "Next"; "Next"; "Finish". With `--skip`: "Skip the questions". With `--bare`: a record that holds only Terrain Trainer, so that the board has one line and each question shows the model's pictures and the "not played" reply. With `--failed`: a record with two failed plans, three failed drops, one failed approach, one descent called off and a feeler strike, so that every debrief line shows its failed-try variant.
+"Next"; the debrief, "Turn the page", "Go on"; question 1, the broken screen answer, the hint, the shadow answer, "Next question"; question 2, "Give me a hint", the right answer; question 3, two other answers so that Florence shows the answer she meant; the reveal; "Next"; "Next"; "Finish". With `--skip`: "Skip the questions". With `--bare`: a record that holds only Terrain Trainer, so that the board has one line and each question shows the model's pictures and the "not played" reply. With `--failed`: a record with two failed plans, three failed drops, one failed approach, one descent called off and a feeler strike, so that every debrief line shows its failed-try variant.
 
 ## Names for `?at=`
 

@@ -1,6 +1,6 @@
 # Part 7: Mars Expedition Studio, the creative exploration
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads is listed in `../../WORDS-NEEDED.md` under the numbers given here and comes from the writer. A name in square brackets is a working name for a button and is not its label. About 9 minutes, and as long or as short as the child likes. Port 9148.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads is listed in `../../WORDS-NEEDED.md` under the numbers given here and comes from the writer. A name in square brackets is a working name for a button and is not its label. About 9 minutes, and as long or as short as the child likes. Port 9148. Checked on 22 December 2026 against `docs/redesign/MARS-REVISION-BRIEF.md`: this part already follows the record's approved direction and is unchanged, except that the record's "Replay Mission" is named below.
 
 ## What this part is for
 
@@ -54,7 +54,7 @@ After every change the creative world is written to `marslanding.creative.v1`, a
 
 A photograph is saved as the view it was taken from (Trundle's place, the direction and tilt of the view, the step of nearness, the light and which things had already answered), not as a picture, and it is drawn again from that when the album opens. This keeps the saved world small. If drawing twelve small prints is too slow on the day, the builder keeps each print as a small picture of at most 320 by 180 instead and says so in `NOTES.md`.
 
-When the child comes back, by the creative sign on the Landing Chart or by "Continue Creating", the expedition is as it was left. "Start a new game" on the chart and a replay of the mission do not touch it.
+When the child comes back, by the creative sign on the Landing Chart or by "Continue Creating", the expedition is as it was left. "Replay Mission" and "Start a new game" on the chart do not touch it.
 
 ## Where things sit
 
