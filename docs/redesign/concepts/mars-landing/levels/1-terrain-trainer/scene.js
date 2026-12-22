@@ -2,7 +2,7 @@
 // people and Beady at the shares of BRIEF.md, the drawer, and the places (anchors) at which level.js puts its cards. An anchor gives { x, y, w } in per cent of the picture.
 import { setScene, start, cam, canvas, view, tw, ease, THREE } from '../../../level-kit/stage.js';
 import { CAMERAS, onWall, onFloor, camera } from '../../basin/layout.js';
-import { box, group, canvasTex, picture, COL } from '../../basin/mats.js';
+import { mat, box, group, canvasTex, picture, COL } from '../../basin/mats.js';
 import { marsScene } from '../../basin/basin.js';
 import { crew, settle } from '../../basin/folk.js';
 import * as SHIP from '../../basin/ship.js';
@@ -16,6 +16,8 @@ const V = (a) => new THREE.Vector3(...a), E = V(C.eye), F = V(C.at).sub(E).norma
 const at = (u, v, d) => { const a = V(onWall(C, u, v, C.eye[2] - 1)).sub(E); return a.multiplyScalar(d / a.dot(F)).add(E); };
 export const S = marsScene('07:00', { indoors: true, half: 8 }), ROOM = SHIP.chartRoom(S.g, 'practice'); S.scene.background = new THREE.Color('#0b0b18'); ticks.push(ROOM.tick);
 export const P = SHIP.practice(S.g, C);
+// the table top is darker and browner than the wall, so that the cards and Beady stand out on it (ANSWERS.md F1); its front edge is one shade darker
+const TOP = P.root.children[0]; TOP.material = mat('#a0675c');
 function person(name, { u, v, hh, d, pose, look, face = 0 }) { const Q = crew(S.g, name, { colour: C0 }), k = Q.k, sc = hh * 2 * T * d / (0.54 * k), h = at(u, v, d); Q.root.scale.setScalar(sc); Q.pose(pose); Q.at(h.x, h.y - 1.8 * k * sc, h.z); Q.face(Math.atan2(C.eye[0] - h.x, C.eye[2] - h.z) + face); if (look) Q.look(look); settle(Q); ticks.push((t, dt) => Q.tick(t, dt)); return Q; }
 export const tomas = person('tomas', { u: 0.86, v: 0.42, hh: 0.15, d: 4.7, pose: 'elbows', face: -0.3, look: [0, 1.4, 3] });
 // Beady, from 34 to 86 per cent of the height at 12.5 per cent of the width

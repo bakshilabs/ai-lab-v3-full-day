@@ -218,8 +218,8 @@ Assumed: the last two forms after the first are needed so that the sentence stay
 > This time the row runs twice as fast.
 
 **W1.20.** When nothing changed.
-- One picture added: The row is unchanged. The picture you added looks like ones that are already on the shelf.
-- Two or three pictures added: The row is unchanged. The pictures you added look like ones that are already on the shelf.
+- One picture added: Beady’s answers on the test pictures are the same as at the start. The picture you added looks like ones that are already on the shelf.
+- Two or three pictures added: Beady’s answers on the test pictures are the same as at the start. The pictures you added look like ones that are already on the shelf.
 
 **W1.21.** Buttons.
 - Keep the shelf: Keep this shelf
@@ -247,6 +247,16 @@ Assumed: the last two forms after the first are needed so that the sentence stay
 - 4: Beady was right about 4 of 6.
 - 5: Beady was right about 5 of 6.
 - 6: Beady was right about all 6.
+
+**W1.26.** After a training with fewer ticks than the one before.
+- 2: With this shelf, Beady is right about 2 of 6 pictures. That is fewer than it got right with the shelf before.
+- 3: With this shelf, Beady is right about 3 of 6 pictures. That is fewer than it got right with the shelf before.
+- 4: With this shelf, Beady is right about 4 of 6 pictures. That is fewer than it got right with the shelf before.
+- 5: With this shelf, Beady is right about 5 of 6 pictures. That is fewer than it got right with the shelf before.
+
+**W1.27.** At the compare stand, when both side views show the same kind of ground.
+- Both flat: From above, these two pictures are not quite the same. From the side, both of them are flat ground.
+- Both not flat: From above, these two pictures are not quite the same. From the side, neither of them is flat ground.
 
 ## Part 2, Landing Zone Scout
 
