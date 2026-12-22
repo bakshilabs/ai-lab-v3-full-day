@@ -22,7 +22,7 @@ body.holding #lay .hot { pointer-events: none; }
 /* paper: pale, with a pin, no outline */
 .paper { background: #fffaf0; box-shadow: 0 3px 8px rgba(60, 34, 12, .35); box-sizing: border-box; }
 .paper::before { content: ''; position: absolute; left: 50%; top: -5px; width: 11px; height: 11px; margin-left: -5px; background: #c8372e; border-radius: 2px; }
-#need { left: 1000px; top: 262px; width: 270px; padding: 12px 14px 10px; text-align: center; }
+#need { left: 1020px; top: 258px; width: 252px; padding: 10px 13px 8px; text-align: center; }
 #need p { margin: 6px 0 8px; font: 600 16px/1.3 var(--ui-body, Inter, sans-serif); text-align: left; }
 #list { left: 984px; top: 254px; width: 291px; padding: 8px 8px 5px 8px; }
 #list .row { display: grid; grid-template-columns: 26px 1fr; gap: 6px; align-items: center; margin: 0 0 3px; font: 500 14px/16px var(--ui-body, Inter, sans-serif); letter-spacing: -.18px; opacity: 0; transition: opacity .25s; }

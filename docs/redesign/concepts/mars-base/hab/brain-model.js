@@ -28,7 +28,7 @@ export function power(card, day, line = FOUND_LINE.power) {
   const wants = (h, v) => (card === 'line' ? v <= line : card === 'pattern' ? day === 'calm' && h >= 26 : empties < DAWN);   // the Pattern brain saves from 02:00, as on every night it has seen; today looks like none of them. The Tomorrow brain has worked out when the battery would be empty
   const reckoned = card === 'tomorrow' && empties < DAWN ? { at: 15, empties } : null;
   for (let h = DUSK; h < DAWN; h += 0.5) { if (saves === null && b > 0 && wants(h, b)) { saves = h; decisions.push([h, 'save']); } b = Math.max(0, b - (saves === null ? 0.5 : 0.25)); trace.push([h + 0.5, b]); if (b <= 0 && empty === null) empty = h + 0.5; }
-  const dark = empty === null ? 0 : DAWN - empty; return { card, day, trace, decisions, saves, reckoned, empty, left: b, dark, mark: dark > 0 ? 'cross' : 'tick' }; }
+  const dark = empty === null ? 0 : DAWN - empty; return { card, day, trace, decisions, saves, reckoned, empty, left: b, dark, mark: dark > 0 ? 'cross' : card === 'line' && day === 'calm' && saves !== null && saves <= 23 ? 'dash' : 'tick' }; }   // a line so high that the card saves by 23:00 on an ordinary night leaves the rooms dim all evening: a dash
 
 export const KNOCK = 4, KNOCK_LINE = 7;                     // three knocks and a pause, every minute, none of them growing
 export function pump(card) { const knocks = []; for (let m = 0; m < 60; m++) for (const s of [0, 5, 10]) knocks.push([m + s / 60, KNOCK]);

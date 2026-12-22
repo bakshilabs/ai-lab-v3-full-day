@@ -9,14 +9,14 @@
 import { THREE, mat, shiny, Merged, C3, mixc, group } from './mats.js';
 import { signs, bestCare } from './grow-model.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, A = (v) => [v.x, v.y, v.z];
-const BROWN = '#7b4a30', CRISP = '#94603c', PALE = '#d3dcb0', BURNT = '#3f2b25', PURPLE = '#7a4d8a', FLOWER = '#fbf6ea';
+const BROWN = '#7b4a30', CRISP = '#94603c', PALE = '#d3dcb0', BURNT = '#3d2a34', PURPLE = '#7a4d8a', FLOWER = '#fbf6ea';
 // a stalk from a to b, with four sides
 function tube(M, a, b, r1, r2, c) { const d = b.clone().sub(a).normalize(), s = Math.abs(d.y) > 0.9 ? V(1, 0, 0) : UP.clone(), x = s.cross(d).normalize(), y = d.clone().cross(x), q = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([i, j]) => [x.clone().multiplyScalar(i * 0.7).addScaledVector(y, j * 0.7)].flatMap((o) => [a.clone().addScaledVector(o, r1), b.clone().addScaledVector(o, r2)])); const col = typeof c === 'string' ? C3(c) : c; for (let i = 0; i < 4; i++) { const p = q[i], n = q[(i + 1) % 4]; M.quad(A(p[0]), A(n[0]), A(n[1]), A(p[1]), col); } }
 // one blade: base point, direction, length, half width, and the state. prof(t) is the outline
 function blade(M, o, dir, len, wid, L, k = 0) { const n = L.n || 6, d = dir.clone().normalize(), side = d.clone().cross(UP).normalize(); if (side.lengthSq() < 0.01) side.set(1, 0, 0); let p = o.clone(), rows = [];
   for (let i = 0; i <= n; i++) { const t = i / n, w = wid * L.prof(t) * (L.teeth ? (i % 2 ? 1 + L.teeth : 1 - L.teeth * 0.7) : 1), up = side.clone().cross(d).normalize(), fold = L.fold || 0.18, out = (q) => p.clone().addScaledVector(side, q * w * (1 - Math.max(0, fold - 0.3) * 0.5)).addScaledVector(up, Math.abs(q) ** 1.6 * w * fold + (L.wave ? Math.sin(t * 13 + q * 3 + k * 5) * w * L.wave * Math.abs(q) : 0));
     rows.push({ t, l: [-1, -L.edge, -0.1].map(out), m: p.clone().addScaledVector(up, -0.03 * w), r: [0.1, L.edge, 1].map(out) }); d.applyAxisAngle(side, -(L.droop || 0) / n - (L.tipCurl || 0) * t * t * 1.3 / n * 3).normalize(); p = p.clone().addScaledVector(d, len / n); }
-  const tone = 0.9 + 0.2 * hash(k * 3.1), c = (h, q = 1) => C3(h).clone().multiplyScalar(tone * q);
+  const tone = 0.9 + 0.2 * hash(k * 3.1), c = (h, q = 1) => { const e = C3(h).clone().multiplyScalar(tone * q); e.r *= 0.92; e.b *= 1.14; return e; };
   for (let i = 0; i < n; i++) { const a = rows[i], b = rows[i + 1], tip = L.burnt && a.t > 1 - 0.22 - 0.08 * L.burnt, tipB = tip || (L.burnt && b.t > 0.98), bl = tip ? c(BURNT) : c(L.blade), br = tip ? c(BURNT, 1.1) : c(L.blade, 1.1), v = tip ? c(BURNT) : c(L.vein), el = tipB ? c(BURNT) : c(L.rim, 0.97), er = tipB ? c(BURNT) : c(L.rim, 1.08);
     M.quad(A(a.l[0]), A(a.l[1]), A(b.l[1]), A(b.l[0]), el); M.quad(A(a.l[1]), A(a.l[2]), A(b.l[2]), A(b.l[1]), bl); M.quad(A(a.l[2]), A(a.r[0]), A(b.r[0]), A(b.l[2]), v); M.quad(A(a.r[0]), A(a.r[1]), A(b.r[1]), A(b.r[0]), br); M.quad(A(a.r[1]), A(a.r[2]), A(b.r[2]), A(b.r[1]), er);
     // the side veins, seen when the leaf is pale between them
