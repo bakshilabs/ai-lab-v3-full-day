@@ -17,3 +17,4 @@ Each point says what the brief left open or what did not come out, and what was 
 13. **The yawn has no sound,** because `hab/hab-sound.js` has none. The running water of the frost uses the sound "gurgle".
 14. **Going back after "Keep this place".** An earlier try on the strip can still be clicked. The child can then keep that one instead.
 15. **Changing a healthy sensor twice** is allowed and costs the same again. The gauge never goes under 4.
+16. **The air bottle.** When the Common Room reaches its third step, Commander Noor says that she is opening the air bottle by hand. She waves, but no bottle is drawn, because the shared place has none.

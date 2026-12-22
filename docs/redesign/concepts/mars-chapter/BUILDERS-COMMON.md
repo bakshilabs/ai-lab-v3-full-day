@@ -22,3 +22,7 @@ You are an Opus builder of the AI Lab for children aged 8 to 12, working in `/ho
 ## Report
 
 Twelve sentences or fewer, in plain full sentences: what exists, what any model check printed, the paths of the contact sheets, anything in the pictures that you judge wrong against the plan, and anything you could not do.
+
+## Scratch files (added 22 Dec 2026, after one builder stopped another's plays)
+
+The scratchpad folder is shared by every builder. Keep every scratch file in a folder of your own inside it, named after your game and task, and never write a file directly in the shared folder. Stop only a process whose id you recorded when you started it; never match a process by a file name.

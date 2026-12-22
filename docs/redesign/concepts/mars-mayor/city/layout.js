@@ -16,8 +16,10 @@ export const RAIL = [[-128, 6.6, 80], [-112, 6.4, 79], [-88, 3.4, 78], [-58, 2.4
 // stops, as a share of the rail that tram.js works out from the nearest point
 export const STOPS = { signal: [-124, 80], night: [-34, 74], square: [18.2, 1], green: [54, 4.6], far: [89.6, -37] };
 // the twelve places of City Crisis: where each plate's stalk stands (x, y, z). Places 11 and 12 are the two turn posts. The shortage's own places are in WATER
-export const PLACES = [null, [32.5, 8.2, -5.3], [-40, 12.3, 46.3], [79.4, 11.9, -42.7], [-28.3, 12.3, 84.9], [-42, 9.6, -14.4], [60.3, 8, -6.6], [-37.6, 12.4, 67.9], [72, 13, -50.1], [52.9, 11, 15.4], [4.8, 13, -3.4], [-46.2, 9.9, 7.3], [63.8, 0.8, -0.3]];
+export const PLACES = [null, [32.46, 8.17, -5.33], [-40.07, 12.39, 46.37], [79.4, 11.9, -42.72], [-28.2, 12.2, 84.96], [-41.97, 1.64, -17.7], [60.33, 8, -6.67], [-37.66, 12.33, 67.89], [71.97, 12.98, -50.09], [52.94, 11.03, 15.39], [6.33, 5.72, -4.54], [-45.69, -0.54, 3.46], [63.77, 0.8, -0.29]];
 export const WATER = [null, PLACES[1], [36, 8, -1], PLACES[5], PLACES[6], PLACES[7], PLACES[8], PLACES[9], [-10, 8, 6], PLACES[10], [-56, 9, 60], PLACES[11], PLACES[12]];
+// the old water tower of level 5's fourth look ahead, in the south-west of the Great Dome: the tank stands on four legs `leg` from the middle
+export const TOWER = { x: -9, z: 15, h: 7, leg: 2.35 };
 // where the marks of the child's choices stand (DIRECTION.md, section 5) and where the signboards of the city map stand (section 7)
 export const MARKS = { lamps: [7.5, 0, -6.2], water: [27, 0, -9.6], rubbish: [5.6, 0, -7.4], homes: [48, 0, -7], doors: [34, 0, 21], stop: [88, 8.5, -37], air: [-40, 0, 42], dome: [34, 0, 39.5], squares: [-3, 0, 42], bunting: [8, 0, 4], plates: [0, 0, 5.5], bell: [2.2, 1, -7.8], plaque: [-1.9, 1.9, -7.9] };
 export const SIGNS = { opening: [4.5, 0, -3.6], sort: [-3.5, 0, -7], storm: [-3, 0, 45], tram: [14.5, 0, 9], rule: [-3.4, 0, 6.4], charter: [-7.5, 0, -7], day: [3.6, 10.3, -9], creative: [-78, 0, -58], closing: [-3.6, 10.3, -9] };
@@ -32,8 +34,9 @@ export const CAMERAS = {
   rule: cam([-8.3, 1.95, -11.5], [-1.5, 1.72, -11.6], 41, 'rule', [-5, -12], 9, { room: 'rule' }),
   gallery: cam([-4.3, 8.72, -15.6], [3.2, 8.55, -13.3], 43, 'gold', [6, -10], 24, { room: 'gallery', y: 5 }),
   clinic: cam([24.6, 1.6, -4.4], [34, 2.0, -7.2], 42, 'noonDust', [33, -6], 15),
-  plot: cam([-6.5, 18.5, 47], [-6.5, 4.1, 0], 40, 'noon', [0, 0], 44, { plot: true }),
-  terrace: cam([2.6, 11.95, -16.2], [-4.6, 12.35, -7.4], 42, 'evening', [-2, -10], 14, { y: 8, room: 'terrace' }),
+  // My Mars City: the three steps of nearer and further. The level opens on the middle one
+  plot: cam([-6.5, 16, 39], [-6.5, 3.4, 0], 40, 'noon', [0, 0], 44, { plot: true }), plotFar: cam([-7, 28, 56], [-7, 8.5, -4], 44, 'noon', [0, 0], 50, { plot: true }), plotNear: cam([-6.5, 9, 24], [-6.5, 2.5, -4], 40, 'noon', [0, 0], 34, { plot: true }),
+  terrace: cam([2.6, 11.95, -16.2], [-4.6, 11.45, -7.4], 42, 'sunset', [-2, -10], 14, { y: 8, room: 'terrace' }),
   map: cam([-92, 74, 142], [12, -6, -4], 36, 'map', [0, 10], 110),
   wide: cam([-40, 30, 90], [6, 2, 0], 40, 'noon', [0, 10], 90) };
 // ---- the geometry of a picture: shares of its width (u) and height (v), in the frame of a camera ----

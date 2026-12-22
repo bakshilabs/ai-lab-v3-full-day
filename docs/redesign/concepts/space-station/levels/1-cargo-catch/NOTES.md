@@ -12,15 +12,36 @@
 4. The pale copy of Reach's first miss lies over the second for one and a half seconds (`pale`).
 5. The catch strip and the look card stay in the evidence column, and the top strip is free for the slip. A crate slides out from behind the catch strip as it enters.
 6. The two ways of catching never have the turning outline. The one in use looks pressed in and has a round mark (`nine`).
-7. `mouse.mjs` catches the three crates with the real mouse, one try for each, in the careful run and in the careless one.
+7. The mouse script reads the crate's place and the right moment from the level, so it shows that a catch by the mouse is possible and not how hard it is for a child. `mouse.mjs` catches the three crates with the real mouse, one try for each, in the careful run and in the careless one.
 8. `station/model-check.mjs` prints "42 passed, 0 failed".
 9. The three measures can be read at both sizes, though the arm passes behind them as it carries a crate to the rack. The two rows at the rack match the record, and a crate behind the solar wing shows its marks on the wing (`again-hidden`).
 
 ## The proud test, one round, as a child of 10 or 11 would see the contact sheets
 
-- **Is it long enough?** Yes. The script needs about five minutes without stopping to read, and a child who reads, looks and bumps a few crates needs six or seven. The harder row adds about four.
+- **Is it long enough?** Not shown, and probably no. The brief asks for about seven minutes. The level's own clock read 229 and 253 seconds at the end of the last two sample runs, with the held pages left out, and those runs were slowed by the taking of pictures. A child who reads every page may take four to five minutes. That is an estimate, because no child has played it. The harder row is there for a child who wants more, but it is a free choice.
 - **Does it need more activities or scenes?** No. Catching by hand, letting Reach repeat, finding the crate that cannot be repeated and giving the rest back are four different things to do in one place, and the harder row changes the picture with the wing.
-- **Am I proud of it?** Yes, after these repairs in the round: every one of the twelve tags can now be seen, the band keeps one height, the claw rests clear of the figures while everything waits, nothing is drawn over Tomas, and a missed crate in the harder row waits in front of the wing's edge and not behind it.
+- **Am I proud of it?** Yes for the pictures, after these repairs in the round: every one of the twelve tags can now be seen, the band keeps one height, the claw rests clear of the figures while everything waits, nothing is drawn over Tomas, the claw no longer lies over the crate on the told pages, and a missed crate in the harder row waits in front of the wing's edge and not behind it.
 - **Am I impressed by the experience a child will have?** Yes for what pictures can show: the claw closing on the upright handle above the turning Earth, and the pale copy of the same miss. The feel of the catch, the movement and the sounds have not been judged, because this machine draws about one picture a second.
 
 A design agent who did not build the level has still to judge it.
+
+## The pictures and the runs
+
+All are in `pictures/`, and each folder has its own `sheet.jpg` and `log.txt`. Every run ended at the last step with no page errors.
+
+| Run | 1280 by 720 | 1366 by 768 |
+|---|---|---|
+| Every `?at=` name | `ats-1280x720-20261222-204804` | `ats-1366x768-20261222-203905` |
+| The story, with one bump and a second try | `play-sample-1280x720-20261222-214142` | `play-sample-1366x768-20261222-214620` |
+| Careless | `play-careless-1280x720-20261222-212011` | `play-careless-1366x768-20261222-210102` |
+| Catch again, harder row | `play-again-1280x720-20261222-212456` | `play-again-1366x768-20261222-210710` |
+| The mouse alone | `mouse-careful-1280x720-20261222-215135` | `mouse-careful-1366x768-20261222-213255` |
+| The mouse alone, careless | `mouse-careless-1280x720-20261222-203441` | `mouse-careless-1366x768-20261222-213617` |
+
+The place of the claw on the told pages was repaired last. Only the two sample runs and the careful mouse run at 1280 by 720 were made after it; the careless and harder-row pictures still show the claw low on the right on pages 2 and 3. The careless mouse run at 1280 by 720 was made before the practice crate was made to come back sooner. The other folders are earlier tests.
+
+Counts in the sample runs: 5 presses that only move on, 5 decisions, 7 presses of "Next", and the longest time with nothing to do was under one second.
+
+## Not checked
+
+The smoothness of the movement, the sounds, the feel of the catch, the length with a real child, "The same crates" played to its end, and "Pause" pressed in the middle of a catch.

@@ -4,7 +4,7 @@
 .layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; } .layer > button, .layer > .gt-ctl { pointer-events: auto; } .layer.busy > button, .layer.busy > .gt-ctl { pointer-events: none !important; }
 .bubble, .gt-note { position: absolute; z-index: 6; box-sizing: border-box; padding: 11px 15px; background: #fffdf8; color: #1f2a44; font: 700 18px/1.3 var(--ui-font, 'Nunito', system-ui); border-radius: 14px; }
 .bubble { width: max-content; max-width: 268px; } .bubble::after { content: ''; position: absolute; left: -13px; top: 26px; border: 7px solid transparent; border-right-color: #fffdf8; }
-.bubble.down { max-width: 226px; } .bubble.down::after { left: 110px; top: auto; bottom: -15px; border: 8px solid transparent; border-top-color: #fffdf8; }
+.bubble.down { max-width: 226px; } .bubble.down.wide { max-width: 272px; } .bubble.down::after { left: 110px; top: auto; bottom: -15px; border: 8px solid transparent; border-top-color: #fffdf8; }
 .gt-note { width: 300px; padding-left: 62px; min-height: 60px; } .gt-note::after { content: ''; position: absolute; left: var(--tail, 50%); margin-left: -8px; bottom: -15px; border: 8px solid transparent; border-top-color: #fffdf8; } .gt-note.under::after { bottom: auto; top: -15px; border-top-color: transparent; border-bottom-color: #fffdf8; }
 .gt-note svg { position: absolute; left: 11px; top: 11px; width: 40px; height: 40px; }
 .sol { position: absolute; transform: translateX(-50%); color: #fff; font: 800 26px/1 var(--ui-font, 'Nunito', system-ui); paint-order: stroke fill; -webkit-text-stroke: 5px #1f2a44; white-space: nowrap; }
@@ -18,3 +18,5 @@
 .gt-ring.read { background: radial-gradient(circle closest-side, rgba(255,255,255,0) 80%, #1f2a44 81%, #1f2a44 85%, #ffd257 86%, #ffd257 95%, #1f2a44 96%, #1f2a44 99%, transparent 100%) !important; }
 .gt-ring:hover { scale: 1.1; } .gt-ring::after { display: none !important; }
 .gt-strip { position: absolute; z-index: 3; padding: 0; border: 0; background: transparent !important; box-shadow: none !important; border-radius: 6px; cursor: pointer; } .gt-strip::after { display: none !important; }
+
+body { user-select: none; -webkit-user-select: none; }   /* a double press must not mark the words blue */

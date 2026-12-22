@@ -161,7 +161,8 @@ const choose = () => new Promise((r) => { choosing = r; drawTray('live'); });
 const H = async (words, rest = HOME) => { setHeld(true); Q.restAt = rest; await hold([].concat(words), { say: says, tray: setTray, button: btn, next: 'Next' }); saidNow = ''; };
 
 // ---- the pointer ----
-canvas.addEventListener('pointermove', (e) => { if (stopped() || Q.mode !== 'hand') return; const t = Math.min(at(performance.now()), at(e.timeStamp)); setAim(Z.toModel(e.clientX, e.clientY), Math.max(trail[0].t, t)); });
+canvas.addEventListener('pointerleave', () => { if (Q.practice && !stopped()) { runClaw(T); aim = { ...HOME }; } });   // on the told pages the claw goes back to its place when the pointer goes to a button
+canvas.addEventListener('pointermove', (e) => { if (stopped() || Q.mode !== 'hand') return; if (Q.practice && station.step !== 'told-3') return; const t = Math.min(at(performance.now()), at(e.timeStamp)); setAim(Z.toModel(e.clientX, e.clientY), Math.max(trail[0].t, t)); });
 canvas.addEventListener('pointerdown', (e) => { if (paused || Q.idle) return; if (held) { if (!look(e.clientX, e.clientY, T)) empty(); return; } const t = Math.min(at(performance.now()), at(e.timeStamp)); if (Q.mode === 'hand') setAim(Z.toModel(e.clientX, e.clientY), t); grip(t, e.clientX, e.clientY); });
 canvas.addEventListener('pointermove', (e) => { let on = false; if (K && K.view.root.visible && (K.state === 'free' || K.state === 'float')) { const [x, y] = Z.pagePoint(place(K, T).p); on = Math.hypot(e.clientX - x, e.clientY - y) < M.SIZES[K.c.size] * unit * 0.62; } view.classList.toggle('can', on); });
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); if (!b) return; const k = b.dataset.instruct; if (k === 'next' || k === 'last' || k === 'hold') CN.nexts++; if (k === 'last' || k === 'hold' || b.dataset.cc === 'go') CN.moveOn++; }, true); let lastPage = performance.now();

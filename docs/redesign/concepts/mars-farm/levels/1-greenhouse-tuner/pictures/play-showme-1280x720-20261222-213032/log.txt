@@ -1,0 +1,30 @@
+picture 01-told-1.jpg, step told-1
+picture 02-told-2.jpg, step told-2
+picture 03-told-3.jpg, step told-3
+FAULT: "Show me" turned the wheel from 1 to 2
+picture 04-told-3-done.jpg, step told-3
+picture 05-set-to-4.jpg, step set
+picture 06-paused.jpg, step growing
+passes: "Pause" held the sols at 0.688
+picture 07-all-4.jpg, step read
+passes: the roots, the leaves and the fruit carry a ring
+picture 08-note-roots.jpg, step read
+picture 09-note-leaves.jpg, step read
+picture 10-note-fruit.jpg, step read
+picture 11-second-try.jpg, step read
+picture 12-second-try-note.jpg, step read
+picture 13-strip-read-again.jpg, step read
+picture 14-healthy-tomatoes.jpg, step read
+picture 15-care-card.jpg, step lettuce
+picture 16-lettuce.jpg, step lettuce
+picture 17-bolted.jpg, step read
+picture 18-note-spike.jpg, step read
+picture 19-healthy-lettuce.jpg, step read
+picture 20-result.jpg, step result
+passes: both cards carry the child's own numbers
+picture 21-end.jpg, step end
+counts {"moveOn":1,"decisions":5,"nexts":5,"longestWait":34.2,"firstAction":41.6}
+record {"tomato":{"tests":[{"W":4,"L":4,"H":4,"F":4,"health":0,"kg":7.2},{"W":2,"L":3,"H":2,"F":2,"health":6,"kg":12},{"W":2,"L":3,"H":3,"F":2,"health":8,"kg":12}],"kept":{"W":2,"L":3,"H":3,"F":2},"byKofi":false},"lettuce":{"tests":[{"W":2,"L":3,"H":3,"F":2,"health":0,"kg":4.8},{"W":3,"L":2,"H":1,"F":1,"health":8,"kg":10.4}],"kept":{"W":3,"L":2,"H":1,"F":1},"byKofi":false},"first":{"health":0},"last":{"health":8},"tries":1}
+discoveries {"v":1,"got":{"tuner.inspect":1,"tuner.test":1,"tuner.balance":1},"card":0,"told":0}
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/1-greenhouse-tuner/pictures/play-showme-1280x720-20261222-213032/sheet.jpg
