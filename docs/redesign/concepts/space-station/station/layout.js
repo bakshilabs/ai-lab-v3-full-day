@@ -22,7 +22,10 @@ export function spot(cam, px, py, depth) { const n = (v) => { const d = Math.hyp
 export const sizeAt = (cam, px, depth) => px / FRAME.h * 2 * Math.tan(cam.fov * Math.PI / 360) * depth;   // how many units `px` pixels are at that distance
 // the camera of each level, as its brief describes it. A level may use it as it is; the station itself makes no camera
 // Inside a room the level's camera always looks along -z, and the room is turned to suit it: in the Hub that is aft, in the Dome it is out through the window, in the Lab it is towards the round window.
+// where the nine hatch plates of the station map stand, in pixels of 1280 by 524: at least 110 apart, and clear of the corner button and of the small buttons at the top right.
+// A thin white line runs from a plate to its place on the station (outside().places) where the two are more than 40 pixels apart
+export const PLATES = { opening: [716, 300], cargo: [470, 384], walk: [610, 62], dock: [524, 160], sample: [388, 268], crew: [652, 178], day: [826, 236], studio: [946, 170], closing: [606, 398] };
 export const CAMERAS = {
   opening: { eye: [0, 0.1, 3.7], at: [0, -0.1, -4], fov: 46 }, cargo: { eye: [0, 0, 4], at: [0, 0, -10], fov: 42 }, walk: { eye: [0, 0, 6], at: [0, 0, 0], fov: 40 }, dock: { eye: [0, 0, 4], at: [0, 0, -4], fov: 38 },
-  sample: { eye: [0, 0.2, 4], at: [0, 0, -2], fov: 40 }, crew: { eye: [0, 0, 4], at: [0, 0, -4], fov: 40 }, house: { eye: [8.53, 0.16, 100], at: [8.53, 0.16, 0], fov: 15.9 }, closing: { eye: [0, 0, 4], at: [0, 0.1, -4], fov: 40 }, map: { eye: [30, 17, -52], at: [-1.5, -2.2, 0], fov: 38 },
+  sample: { eye: [0, 0.2, 4], at: [0, 0, -2], fov: 40 }, crew: { eye: [0, 0, 4], at: [0, 0, -4], fov: 40 }, house: { eye: [8.53, 0.16, 100], at: [8.53, 0.16, 0], fov: 15.9 }, closing: { eye: [0, 0, 4], at: [0, 0.1, -4], fov: 40 }, map: { eye: [30, 17, -52], at: [-1.5, -0.2, 0], fov: 29 },
   postcard: { eye: [-34, 5, -46], at: [-6, 1.5, 0], fov: 36 } };

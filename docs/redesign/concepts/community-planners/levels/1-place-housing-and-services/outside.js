@@ -1,0 +1,27 @@
+// Level 1, the hand-over: the crew paints the child's plan on the real ground, and twelve families walk up to the gate. The site, the deck, the people and the painted outlines are the yard's; this file only moves them.
+import { group } from '../../yard/mats.js';
+import { setScene, SPEED } from '../../../level-kit/stage.js';
+import { lightScene, clouds } from '../../yard/light.js';
+import { CAMERAS, pic } from '../../yard/cam.js';
+import { buildSite, buildDeck, standAt, asThings, at } from '../../yard/site.js';
+import { building } from '../../yard/pieces.js';
+import { person } from '../../yard/folk.js';
+import { makeAlive } from '../../yard/alive.js';
+import { sfx } from '../../yard/sounds.js';
+import { IDS, get, where } from '../../yard/place-model.js';
+import { W40, W41 } from './words.js';
+const CREW = [{ skin: '#b57d54', hair: '#1b1b22', style: 'short', shirt: '#f2ead8', dungarees: '#1f9a96', legs: '#1f9a96', cap: '#13706d' }, { skin: '#f3cda8', hair: '#8d5d32', style: 'bun', shirt: '#f2ead8', dungarees: '#1f9a96', legs: '#1f9a96' }, { skin: '#80543a', hair: '#2a1d16', style: 'short', shirt: '#f2ead8', dungarees: '#1f9a96', legs: '#1f9a96', cap: '#13706d' }];
+export async function handover({ rec, from, setStep, say, pauseTray, setTray, bubble, held }) {
+  const V = pic(CAMERAS.map), s = V.use(lightScene('winterMorning', { half: 46, focus: [0, 0, 0] })), S = buildSite(s, { stage: 1, rec, hide: IDS, folk: false }), D = buildDeck(s, V), sky = clouds(s, [[-22, 17.5, -110, 0.6], [22, 20, -112, 0.75], [60, 17, -110, 0.5]], { hex: '#e9eaec', op: 0.7 }), root = group(s.g), plan = rec.place.plan;
+  // the same description as the pieces on the table: homes in white paint with a signboard, the three services as timber frames, and the low wall on the slope
+  const ids = IDS.filter((id) => get(plan, id)).sort((a, c) => get(plan, a)[1] - get(plan, c)[1] || get(plan, a).localeCompare(get(plan, c))), plots = ids.map((id, i) => { const p = get(plan, id), [x, , z] = at(p), svc = ['shop', 'school', 'doctor'].includes(id), B = building(root, id, { x, z, form: svc ? 'timber' : 'outline', wall: where(p) === 'slope', season: 'found', clock: '08:50' }); return { B, svc, x, z, who: i % 3, turn: Math.floor(i / 3) }; }), turns = Math.ceil(ids.length / 3);
+  const crew = CREW.map((o, i) => person(root, o).size(1.05).at(-3 + i * 3, 0, 9)), show = (q, k) => { q.B.visible = k > 0; if (q.svc) { q.B.scale.y = Math.max(0.02, k); return; } for (const c of q.B.children) { if (c.isMesh) c.scale.set(k, 1, k); else c.scale.y = Math.max(0.02, Math.min(1, (k - 0.6) / 0.4)); } };
+  const fams = standAt(root, V, [[0, 330, 470, 88], [1, 410, 500, 96], [2, 480, 466, 88], [3, 560, 504, 98], [4, 628, 468, 88], [5, 700, 502, 96], [6, 770, 466, 88], [7, 850, 500, 96], [8, 372, 556, 112], [9, 520, 562, 114], [10, 665, 560, 114], [11, 808, 560, 114]]), homes = fams.map((f) => f.root.position.clone()); fams.forEach((f) => { f.root.visible = false; });
+  let film = null; const play = (sec, frame) => new Promise((res) => { film = { t: 0, sec, frame, res, last: performance.now(), paused: false }; });
+  s.tick = (t, dt) => { S.tick(t, dt); sky.tick(t); D.greta?.tick(t, dt); crew.forEach((c) => c.tick(t, dt)); fams.forEach((f) => f.root.visible && f.tick(t, dt)); if (film && !film.paused) { const now = performance.now(), d = (now - film.last) / 1000 * SPEED; film.last = now; film.t = Math.min(film.sec, film.t + d); const f = film; f.frame(f.t / f.sec, t); if (f.t >= f.sec) { film = null; f.res(); } } else if (film) film.last = performance.now(); };
+  const paint = (k, t) => { crew.forEach((c, i) => { const mine = plots.filter((q) => q.who === i), u = Math.min(0.999, k / 0.96) * turns, j = Math.min(mine.length - 1, Math.floor(u)), f = Math.min(1, u - j), q = mine[j], prev = j ? mine[j - 1] : { x: -3 + i * 3, z: 5 }; mine.forEach((m, a) => show(m, a < j ? 1 : a > j ? 0 : Math.max(0, Math.min(1, (f - 0.3) / 0.65)))); if (!q) return; const w = Math.min(1, f / 0.3), a = Math.max(0, (f - 0.3) / 0.7) * Math.PI * 2, sx = q.x + 2.3, sz = q.z + 2.2, x = w < 1 ? prev.x + 2.3 + (sx - prev.x - 2.3) * w : q.x + 2.3 * Math.cos(a), z = w < 1 ? prev.z + 2.2 + (sz - prev.z - 2.2) * w : q.z + 2.2 * Math.cos(a * 0.5) ** 2 * Math.cos(a) + 0.2; c.at(x, Math.abs(Math.sin(t * 9 + i)) * 0.05, z).face(Math.sin(a) * 0.6); c.pose('carry'); }); };
+  plots.forEach((q) => show(q, 0)); setStep('painting'); setScene(s); makeAlive(s, [...S.things, ...asThings([D.greta].filter(Boolean))], { busy: () => !!film }); say([W40]);
+  if (from !== 'gate') { pauseTray((v) => { if (film) film.paused = v; }); let n = -1; await play(10, (k, t) => { paint(k, t); const m = Math.floor(k * 8); if (m !== n) { n = m; sfx(m % 2 ? 'trowel' : 'peg'); } }); } plots.forEach((q) => show(q, 1)); setTray([]); setStep('painted');
+  // the families come along the road to the gate
+  crew.forEach((c, i) => c.at(-9 + i * 1.6, 0, 9.6).pose('stand').face(0.3)); fams.forEach((f, i) => { f.root.visible = true; f.root.position.x = homes[i].x + 30; }); setStep('coming'); await play(from === 'gate' ? 0.4 : 6, (k, t) => fams.forEach((f, i) => { const q = Math.min(1, k * 1.25 - (i % 4) * 0.05), e = Math.max(0, 1 - q); f.root.position.x = homes[i].x + 30 * e * e; f.root.position.y = homes[i].y + (e > 0.02 ? Math.abs(Math.sin(t * 8 + i)) * 0.06 : 0); })); fams.forEach((f, i) => f.root.position.copy(homes[i]));
+  setStep('gate'); D.greta?.wave(1.5); sfx('hello'); bubble(W41); await held(); }

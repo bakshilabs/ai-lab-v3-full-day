@@ -13,3 +13,12 @@ The first builder could not find these in the plan, or found two parts of the pl
 9. **The word above the small part of the tin.** "Spare coins for walls" is set as white words on the picture over the front part of the tin, because the tin's paper label has room for one line only.
 10. **The forecast in level 3.** In nine cases an upgrade built later makes a need better than an earlier forecast sheet said. The model check lists them. Florence's forecast is made from what is built at that moment, so she is not wrong, but a child could ask about it.
 11. **Marta's place in the Square.** The five neighbours stand a little to the left or right of the brief's pixels, so that no tree or stall covers a face. Tovi is still partly behind the stall when the stall is in the fourth place.
+
+## After the director's answers
+
+12. **The bike shelter's split box can still disagree.** The tin can pay for two years in which the bike shelter comes first and the bus stop straight after it, with no power of the neighbourhood's own: compost corner, bike shelter, bus stop; and bike shelter, bus stop, compost corner. In the season after the bike shelter the cars are fine because of the bus stop, although the sheet said "better", and "fine" only when Willowbank makes its own power. The model check fails on these two cases and is left failing.
+13. **Where the one waste point stands.** The old place of the bins in the street picture was inside plot B4, so the bins could not be seen when a building stood there. `WASTE` is now on the pavement just in front of plots A4 and B4, the gate stands at its end, and the lamp that stood there moved. The bins are at about 670 across in level 3, not 470, and their feet are partly behind the "Bus stop" card.
+14. **The compost corner in the street** still stands inside plot B4 in level 3, so a building there hides it. The recycling shed is not drawn in the street at all.
+15. **The parked cars.** The `street` camera's eye was raised to 2.4, because the nearest car hid the others at 1.75. One, three and six cars can then be counted at 1280 by 720. Six cannot be counted in a box of 44 pixels.
+16. **Tovi in the Square.** 0.8 units nearer the camera and level with the front kerb of place 4 are two different places. He stands level with the kerb, at 1190 across. The top of his cap is at about 300 down, so the result list, which ends at 330, would cover his cap.
+17. **The signs.** The Top Yard's sign stands at 700 across and not 620, because the sign for the Square covered it there.

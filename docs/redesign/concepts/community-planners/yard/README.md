@@ -12,12 +12,12 @@ To look at it, open `demo.html?shot=grey` (also `table`, `poles`, `spring`, `aut
 ## The functions
 | File | What a level may call |
 |---|---|
-| `cam.js` | `CAMERAS` (map, table, tower, path, door, square). `pic(camera)` gives `use(scene)`, `ground(px, py, y)`, `deep(px, py, d)`, `tall(point, pixels)`, `turn(point)`, `px(point)` and `rig(parent)`, so that a thing stands where a brief gives its pixels. |
+| `cam.js` | `CAMERAS` (map, table, tower, path, street, door, square). `street` is the path camera with its eye at 2.4, for level 3 only. `pic(camera)` gives `use(scene)`, `ground(px, py, y)`, `deep(px, py, d)`, `tall(point, pixels)`, `turn(point)`, `px(point)` and `rig(parent)`, so that a thing stands where a brief gives its pixels. |
 | `light.js` | `LOOKS`, `lightScene(name, { half, focus })`, `setLook(scene, name, share, from)` to move from one light to another, `clouds(scene, places)`. |
-| `site.js` | `buildSite(scene, { stage, rec, season, year, top, near, folk })`: stage 0 is the yard as found, 1 the painted plan, 2 built, 3 with the upgrades, 4 with the three doors, 5 with the Square. It gives `at(plot)`, `top(plot)`, `buildings`, `blocks`, `things`, `tick`. Also `buildDeck(scene, view, { greta, night })`, `standAt(group, view, list)`, `asThings(people)`, `SPOTS`. `near: true` leaves out what `streetSet()` draws itself. |
+| `site.js` | `buildSite(scene, { stage, rec, season, year, top, near, folk })`: stage 0 is the yard as found, 1 the painted plan, 2 built, 3 with the upgrades, 4 with the three doors, 5 with the Square. It gives `at(plot)`, `top(plot)`, `buildings`, `blocks`, `things`, `tick`. Also `buildDeck(scene, view, { greta, night })`, `standAt(group, view, list)`, `asThings(people)`, `SPOTS`. `signPost(name, { site, V, parent })` draws one of the round yellow signs that open the levels and gives `mid`, the pixel of its middle; `SIGNS` holds their places. `WASTE`, `GATE` and `BIN_HOME` are the one waste point, the gate it stands across, and the place beside the gate for the store or the rack; `carSpots(state)` says where the parked cars stand. `near: true` leaves out what `streetSet()` draws itself. |
 | `hut.js` | `buildHut(scene, view, { round, plan, tray, states, photos })` gives `spot(plot)`, `put(id, plot)`, `setPlan(plan)`, `tin`, `tray`, `plots`, `people`. `planPicture()` draws a plan as a small photograph. |
-| `sets.js` | `towerSet` (level 2), `streetSet` (level 3), `doorSet`, `stepsSet` and `gateSet` (level 4), `squareSet` (level 5), `slip`, `icon`, `ring`, `wishCard`, `doorTable`. |
-| `paper.js` | `paper(rig, x0, y0, x1, y1, d, draw, { edge, pin })`. A yellow edge only on paper that can be pressed. |
+| `sets.js` | `towerSet` (level 2), `streetSet` (level 3), `doorSet`, `stepsSet` and `gateSet` (level 4), `squareSet` (level 5), `slip`, `icon`, `ring`, `wishCard`, `doorTable`. The sets of level 4 give `table.show(asked)`: one card until Florence has been asked again, and three afterwards. |
+| `paper.js` | `paper(rig, x0, y0, x1, y1, d, draw, { edge, pin, curl })`. A yellow edge only on paper that can be pressed. |
 | `pieces.js` | `building(parent, id, { form, s, wall, season, lit, sun, paint })` with the forms full, timber and outline; `TABLE` is the size on the table. `block(parent, floors, { form, i })` with the forms full and poles. `piece(parent, kind, o)`; `KINDS` lists every kind for levels 3 to 6. `tree`, `flowers`, `hedge`, `bus`, `string`, `lamp`, `car`, `lorry`, `crow`, `bird`, `bike`. |
 | `folk.js` | `who(parent, name)`, `family(parent, 0 to 11)`, `twins`, `suitcase`. A person has `mood(2, 1, 0 or null)`, `pose(name)`, `at`, `face`, `look`, `wave`, `tick`. |
 | `coins.js` | `coinHTML`, `coinDisc`, `drawCoin`, `priceTag`, and `tin()` with `set`, `out`, `back`, `missing`, `total`. |
@@ -31,7 +31,7 @@ To look at it, open `demo.html?shot=grey` (also `table`, `poles`, `spring`, `aut
 The models hold the rules and have no picture in them: `place-model.js`, `poles-model.js`, `year-model.js`, `doors-model.js`, `square-model.js`.
 
 ## The checks
-`node model-check.mjs` takes about six seconds. It printed 55 passed and 0 failed, and every figure agrees with the briefs:
+`node model-check.mjs` takes about six seconds. It prints 56 passed and 1 failed. The one that fails is the check on the two boxes of the forecast, in two orders of the year; point 12 of `QUESTIONS.md` explains them. Every figure agrees with the briefs:
 - Level 1 has 9,435,768 arrangements with nobody not happy. None has all five neighbours glad; 42,232 have everybody glad but Halima, and 198,562 everybody glad but Amir.
 - Level 2 has 37,374 of 1,953,125 arrangements with nobody not happy. None has all five groups glad, and four are glad in two ways.
 - Level 3 has 42 of 120 orders that the coins can pay for. In 18 all three needs are fine at the end, and 6 of those touch no neighbour and leave one coin.
@@ -41,4 +41,7 @@ The models hold the rules and have no picture in them: `place-model.js`, `poles-
 `node discoveries-check.mjs` passes: the shared module accepts 5, 5 and 15 points for each mini-game, and every event has its sentences.
 
 ## The pictures
-The sixteen samples and the two contact sheets are in `pictures/samples/`. The proof for the world map is in `pictures/proof/`; `world-proof.html` makes it with the shared `buildWorld()` unchanged. The other folders hold earlier tries and checks.
+The sixteen samples after the director's repairs, with their two contact sheets, are in `pictures/samples-2/`. The first sixteen are in `pictures/samples/`. The proof for the world map is in `pictures/proof/`; `world-proof.html` makes it with the shared `buildWorld()` unchanged. The other folders hold earlier tries and checks.
+
+## The forecast of level 3
+`forecast(order, id)` in `year-model.js` gives one row with two boxes, `{ when: 'now' }` and `{ when: 'after' }`. `unless: 'power'` marks the bike shelter's split box. `happened(order, id, upTo)` gives the same two boxes with `state` empty until a season has ended, and `half` says which half of a split box to fill. No sheet is drawn here; level 3 draws it.

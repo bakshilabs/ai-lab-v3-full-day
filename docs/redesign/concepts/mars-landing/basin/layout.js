@@ -63,7 +63,7 @@ export const STORM = { C: { from: 'west', neighbour: 'B', neighbourAt: ZONES.B.a
 // ---- the levels, their times, their ports and where their signs stand on the Landing Chart (a share of the picture's width and height) ----
 export const LEVELS = [
   { id: 'opening', n: 0, time: '06:10', port: 9421, sign: [0.42, 0.13], chart: 'ship' }, { id: 'trainer', n: 1, time: '07:00', port: 9422, sign: [0.55, 0.13], chart: 'ship' },
-  { id: 'scout', n: 2, time: '08:30', port: 9423, sign: [0.68, 0.13], chart: 'ship' }, { id: 'fusion', n: 3, time: '10:15', port: 9424, sign: [0.49, 0.36], chart: 'fall' },
+  { id: 'scout', n: 2, time: '08:30', port: 9423, sign: [0.68, 0.13], chart: 'ship' }, { id: 'fusion', n: 3, time: '10:15', port: 9424, sign: [0.43, 0.27], chart: 'fall' },
   { id: 'storm', n: 4, time: '12:40', port: 9425, sign: [0.24, 0.36], chart: 'sky' }, { id: 'descent', n: 5, time: '16:20', port: 9426, sign: null, chart: 'above' },
   { id: 'touchdown', n: 6, time: '16:50', port: 9427, sign: null, chart: 'ground' }, { id: 'studio', n: 7, time: null, port: 9428, sign: [0.24, 0.74], chart: 'table' },
   { id: 'closing', n: 8, time: '18:30', port: 9429, sign: [0.07, 0.56], chart: 'west' }];

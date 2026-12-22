@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-GB" data-press-kit>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mars Base: the shared place</title>
+<!-- The demonstration page of the shared place: one of the nine sample pictures of BUILDER-RULES.md, section 2, without any words of a level.
+     demo.html?n=2 chooses the picture. Florence's band keeps its 150 pixels and has no sentence, because the sentences belong to the levels. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<link rel="stylesheet" href="../../pressable/pressable.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  .top, .first, .over, .fps, #label, .trial { display: none !important; }
+  .app { position: fixed !important; inset: 0 !important; }
+  #view { position: absolute !important; left: 0; right: 0; top: 0; bottom: 150px; height: auto !important; }
+  .band { position: absolute !important; left: 0; right: 0; bottom: 0; height: 150px !important; min-height: 0 !important; max-height: none !important; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<script type="module" src="demo.js"></script>
+</body>
+</html>
