@@ -18,7 +18,7 @@ These are section 6 of the direction and are made with the shared world module. 
 - **A crowd of nine residents** stands in two loose groups at the left and right edges, half turned towards the camera, each at least 220 pixels tall: [Dalia] with the baby, [Jo] yawning and [Arlo] with the ball on the left; [Tomas] with his stick and flask, [Leila] with a tray of seedlings and [Dr Mei] on the right; three others behind.
 - **[Abacus]** can be seen through the Rule Room's long window to the left of the door, its beads clicking, with two runners on the bottom step.
 - **The flagpole** stands on the roof terrace, and its bare pole rises to the top edge of the picture. A second, short flagpole stands on a stand beside [Noor], at the right of the steps, so that the child sees the flag close.
-- The fountain is behind the camera and is heard, not seen. A tram waits at the stop at the far left.
+- The fountain is behind the camera and is heard, not seen. No tram is in the picture, because the rail runs behind the Town Hall and the Square stop is behind the camera; the tram's two-note bell is heard once as it glides away (`city/ANSWERS.md`).
 
 ## The arrangement
 
@@ -26,13 +26,13 @@ Shares are of the picture's width and height.
 
 - [Noor] stands between 40 and 58 per cent across, from 12 to 74 per cent down.
 - The short flagpole and its flag fill 60 to 76 per cent across and 8 to 60 per cent down.
-- The **flag table** stands in front of the steps, between 22 and 78 per cent across and 72 to 97 per cent down. On it lie five colour discs on the left and five emblem discs on the right, each 64 pixels across.
+- The **flag table** stands in front of the steps, between 27 and 77 per cent across and 72 to 97 per cent down, so that no resident stands in front of it. On it lie ten discs in two rows, the five colour discs above the five emblem discs, each 64 pixels across (`city/ANSWERS.md`).
 - The **name board** hangs over the Town Hall door, between 34 and 66 per cent across and 2 to 10 per cent down. During the naming step two wheels stand on the flag table in place of the discs.
 - The crowd keeps to the outer 20 per cent at each side. Nothing pressable and no label lies in the top left 104 by 104 pixels.
 
 ## Step by step
 
-1. **Arrival.** The tram's doors open and the camera settles. Florence says W31, which must say where they are and who is waiting. The story button, at the right of the band, carries W32.
+1. **Arrival.** The tram's doors open and the camera settles. Florence says W31, which must say where they are and who is waiting, and then, on a second page turned with "Next", W219, which must say that a day on Mars is called a sol and that this is the morning of sol 1 (`city/ANSWERS.md`). The story button, at the right of the band, carries W32.
 2. **The briefing.** [Noor] holds out the sash. Florence says the approved mission briefing exactly as the owner gave it: "Congratulations, you're the mayor of a city on Mars! Florence can help run many services, but people still need to choose the rules. Can you build a city that works for everyone?" It is held with `hold()` until "Next". The sash crosses the bottom of the picture as if it were put over the child's shoulder, and the crowd claps twice.
 3. **The flag's colour.** Florence says W33. Five colour discs on the table can be clicked: leaf green, teal, deep blue, coral red and white with a wide stripe. None is the button yellow; each disc stands on a yellow plate, as every pressable thing in the picture does. A click runs that colour up the short flagpole at once. The child may click as many as they like. No disc has the turning outline, because this is the child's own choice.
 4. **The flag's emblem.** Florence says W34. Five emblem discs: a dome, a star, a sprout, a wheel and a mountain. A click puts the emblem on the flag.

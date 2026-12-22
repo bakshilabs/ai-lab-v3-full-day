@@ -46,7 +46,7 @@ export const SENSOR = { bunk: R.bunk.parts.sensor, water: R.water.parts.sensor, 
   put(SENSOR.common.root, [850, 246], W0).scale.setScalar(1); put(SENSOR.vent.root, [850, 138], W0); put(c.parts.vent.root, [950, 126], -DEPTH + 0.1);
   c.parts.pillar.position.x = pt('common', [722, 200], -3.75).x; SENSOR.bunk.set(21); }
 // where the air sensor may hang in the second hunt: beside the vent, on the wall by the door, on the pillar by the table, above the sofa
-export const AIR_AT = { vent: { px: [850, 138], z: -DEPTH + 0.14, turn: 0 }, door: { px: [1074, 232], z: -4.35, turn: -0.85 }, pillar: { px: [722, 214], z: -3.52, turn: 0 }, sofa: { px: [140, 206], z: -3.0, turn: 0.9 } };
+export const AIR_AT = { vent: { px: [850, 138], z: -DEPTH + 0.14, turn: 0 }, door: { px: [1048, 226], z: -4.35, turn: -0.95 }, pillar: { px: [722, 214], z: -3.52, turn: 0 }, sofa: { px: [140, 206], z: -3.0, turn: 0.9 } };
 export const airWorld = (p) => pt('common', AIR_AT[p].px, AIR_AT[p].z);
 export function airPut(p) { const o = SENSOR.vent.root; o.position.copy(airWorld(p)); o.rotation.set(0, AIR_AT[p].turn, 0); }
 

@@ -142,3 +142,23 @@ The director's working names are given so that the writer knows which thing is m
 - **W166.** The celebratory line that goes with the postcard and the badge.
 - **W160.** The teacher's question for the class. It is the owner's debrief question, "After running Mars, what would you happily let Florence control, and which decisions would you always want a person to remain responsible for?", worded so that it names the city's machine.
 - **W168.** Florence at the last picture: the bright point is Earth. It must not say or assume that the child has played any other game.
+
+## Part L. Words from the design agent's answers on the shared place (22 December 2026)
+
+These follow `city/ANSWERS.md`. Nothing here has been written; each item says where the words stand and what they must say.
+
+- **W219.** The opening, step 1, a second page in Florence's band after W31, one sentence. It must say that a day on Mars is called a sol and that this is the morning of sol 1. It must not say or assume that the child has played any other game.
+- **W149, the line "Level 3, first gap b", is withdrawn.** Under that choice the strip shows the W214 phrase for the rule (44, 42 or 48 of 58) as its count, once. No new words are needed.
+- **W94, the second morning of level 4, changes with its table.** The file is `city/city-words.js`, key W94.
+  - Order 3 must say: lock the school's gate across the rail, which saves 5 late trams.
+  - Order 4 must say: lock the clinic's gate across the rail at 09:00. It is an order that is waiting, so it gives no figure of late trams saved, as the waiting order of the water rule gives none.
+  - Order 5 must say: shut the doors after five seconds at every stop, which saves 7 late trams.
+  - Order 6 keeps its words. The old orders "Take away the Clinic Street stop" and "Skip any stop where only one person is waiting" are withdrawn.
+  - "Skipped stop" is withdrawn. In its place, one sentence for the school's gate: the gate across the rail is locked, so three pupils must wait to ride one stop to school.
+  - Two sentences for what happens when a person is asked, each one sentence: the doors now wait for anybody with a pram, a stick or a small child; and the hens now have a low fence beside the rail and are not crated.
+  - The result for "cross, cross, cross" must be true whether or not the doors were stopped by plate 2: it must say that ways people walk were locked and that nobody was asked, and must not say that people were hurried.
+  - The result for "tick, dash, cross" must be true when only plate 1 is fixed: people could walk, the doors still shut after five seconds, and nobody was asked.
+  - The other results of W94 are to be read again against the new table and kept where they are still true.
+- **W138, plate B of the control wall.** As written it ends at "without". It must be a complete sentence that says no whole neighbourhood is ever left without power, water or trams. It stands on a plate 440 pixels wide and may take two lines.
+- **W138, the five tabs of the control wall.** The five bay names that W138 already gives are used on the tabs as they are. No new words are needed.
+

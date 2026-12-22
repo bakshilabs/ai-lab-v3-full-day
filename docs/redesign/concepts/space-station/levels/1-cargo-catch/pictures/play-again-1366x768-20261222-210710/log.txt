@@ -27,3 +27,17 @@ harder, by hand, tries: 1
 picture 22-harder.jpg step hand
 harder, by hand, tries: 1
 picture 23-harder-repeat.jpg step nine
+picture 24-harder-missed.jpg step missed
+harder strap crate, tries: 1
+picture 25-harder-missed.jpg step missed
+harder strap crate, tries: 1
+picture 26-rack-again.jpg step rack
+step after Go on: end
+picture 27-end.jpg step end
+counts {"moveOn":7,"decisions":13,"nexts":9,"firstAction":6.7,"longestWait":0.4}
+record {"hand":{"caught":2,"bumps":0},"repeat":{"caught":8,"misses":0},"strap":{"repeatMisses":4,"caughtBy":"hand","crates":2},"measures":{"hand":{"cm":5,"seconds":8,"collisions":0},"repeat":{"cm":0,"seconds":4,"collisions":0},"strap":{"collisions":4}},"harder":true}
+stored {"cargo":{"tags":["hand","hand","repeat","repeat","repeat","hand","repeat","repeat","repeat","hand","repeat","repeat"],"looked":true,"first":{"hand":{"caught":3,"bumps":1},"repeat":{"caught":8,"misses":0},"strap":{"repeatMisses":2,"caughtBy":"hand"},"measures":{"hand":{"cm":5,"seconds":18,"collisions":1},"repeat":{"cm":0,"seconds":4,"collisions":0},"strap":{"collisions":2}}},"shown":{"hand":{"caught":2,"bumps":0},"repeat":{"caught":8,"misses":0},"strap":{"repeatMisses":4,"caughtBy":"hand","crates":2},"measures":{"hand":{"cm":5,"seconds":8,"collisions":0},"repeat":{"cm":0,"seconds":4,"collisions":0},"strap":{"collisions":4}},"harder":true}}}
+discoveries {"v":1,"got":{"cargo.look":1,"cargo.modes":1,"cargo.choose":1},"card":0,"told":0}
+played to the end at 1366
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/1-cargo-catch/pictures/play-again-1366x768-20261222-210710/sheet.jpg
+no page errors

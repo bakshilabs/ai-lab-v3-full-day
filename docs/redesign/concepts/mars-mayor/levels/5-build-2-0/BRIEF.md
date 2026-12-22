@@ -4,7 +4,9 @@ Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square br
 
 **The name.** "Build Florence 2.0" is the record's name for this mini-game. The machine that is rebuilt here is [Abacus]. The signboard and the words beside the map button use W28, which is the record's name with the machine's name in place of Florence's and nothing else changed. The name is listed for the owner in `QUESTIONS-FOR-OWNER.md`, and building does not wait for the answer.
 
-The kind of play is **setting a machine and trying each of its parts**. Part 2 asks for "a simple control framework feeding directly into a living Mars city, not a policy document", and that is what this level is: a wall of real controls beside a window, with the city changing through the glass as each control is moved.
+The kind of play is **setting a machine and trying each of its parts**. Part 2 asks for "a simple control framework feeding directly into a living Mars city, not a policy document", and that is what this level is: a wall of real controls beside a window, with the machine itself changing as each control is moved, and the city shown in each look ahead.
+
+**Changed on 22 December 2026 by `city/ANSWERS.md`, section 4, after the sample picture:** one bay of the wall is open at a time, [Abacus] itself shows every setting at once, the camera looks east, and nothing through the glass has to be read.
 
 Part 2 puts the final simulation inside this mini-game and then lists a final challenge separately. The two are kept as two levels: this level builds the rule book and tries each part with one short look ahead, and the final challenge, which is the next level, is the final integrated simulation that the child must come through.
 
@@ -14,20 +16,20 @@ After the storm, the trams and the water, the city has agreed that [Abacus]'s wh
 
 ## Place, camera, time and light
 
-- **The glass gallery on the second floor of the Town Hall, at 16:00 on sol 6.** Afternoon gold comes through the glass from the left.
+- **The glass gallery on the second floor of the Town Hall, at 16:00 on sol 6.** The camera looks east along the gallery, and afternoon gold comes through the glass from the right.
 - **The camera** stands at a child's eye height, facing the control wall with the gallery's glass to its right. It does not move, except for the cut to each look ahead.
 - **The control wall** fills the left of the picture: a white panel on legs with five bays, wired by thick teal cables to [Abacus].
 - **[Abacus]** stands at the right in its old casing with its cap off and its back open. **[Noor]** stands beside it with her clipboard, at least 330 pixels tall.
-- **Through the glass**, behind and above them, the living city: the square below, [Dome Gardens] beyond, and [Far Ridge] on its hill.
+- **Through the glass**, behind them: the dome's ribs, the sky, Clinic Street and the east dome. It is a backdrop, and nothing in it has to be read.
 
 ## The arrangement
 
-- The control wall: 3 to 58 per cent across, 6 to 94 per cent down. At 1280 by 720 that is 704 by 517 pixels.
-  - Top row, 6 to 48 per cent down. **The goals bay**, 3 to 24 per cent across: three goal tiles one above another, each at least 250 by 58 pixels, and a brass pointer marked [first] that stands beside one of them. **The limits bay**, 26 to 58 per cent across: two slots side by side at the top, each at least 190 by 60 pixels, and four limit plates below in two rows of two.
-  - Bottom row, 52 to 94 per cent down. **The data bay**, 3 to 24 per cent across: three shutters one above another, each at least 250 by 58 pixels, each with a picture, and open or closed. **The asking bay**, 26 to 46 per cent across: two levers side by side, each with three notches that carry the three tray pictures of level 1, a runner, a bell and a hand. **The bell bay**, 48 to 58 per cent across: a hook and a bell.
-  - Each bay has a round yellow disc, at least 56 pixels across, at its top right corner, which runs that bay's look ahead.
+- The control wall: 3 to 58 per cent across, 6 to 94 per cent down. At 1280 by 720 that is 704 by 517 pixels. One bay is open at a time.
+  - **Five tabs**, one for each bay, stand down the wall's left side, from 3 to 19 per cent across, starting 104 pixels down so that the map button's corner is clear. Each is 205 by 80 pixels with 12 pixels between them, and carries the bay's picture, the bay's name (W138) at 16 pixels, and under the name the bay's present setting as ink pictures of 22 pixels. A tab is yellow and raised. The open bay's tab is paper, flat and joined to the workspace.
+  - **The workspace** fills 21 to 58 per cent across and 6 to 94 per cent down, 474 by 517 pixels, on pale paper: the open bay's name at 20 pixels, its controls at full size, and at the bottom right its one round yellow disc, 72 pixels across, which runs that bay's look ahead.
+  - Every control is at least 440 by 56 pixels, or 215 by 64 for a notch, with a picture of 36 to 40 pixels first and its words at 16 pixels. **The goals bay**: three goal tiles one above another, and a brass pointer marked [first] beside one of them. **The limits bay**: two slots at the top and four limit plates under them, each the full width. **The data bay**: three shutters one above another, each with a picture, drawn open or closed, with its word. **The asking bay**: two levers side by side, each with its heading and three notches that carry the tray pictures and names of level 1 (W24 to W26), with the lever's knob on the chosen notch. **The bell bay**: a hook and a bell, 120 pixels, with its words.
+  - A chosen control keeps its yellow, lies flat with no hard shadow and has an ink edge of 3 pixels; one that is not chosen is raised. With one bay open, at most eleven things on the wall are yellow.
 - [Noor]: 60 to 74 per cent across, 28 to 94 per cent down. [Abacus]: 76 to 92 per cent across, 40 to 94 per cent down.
-- The city through the glass: 60 to 98 per cent across, 6 to 44 per cent down, above their heads.
 - After a look ahead, a small paper picture of its last moment hangs in the glass area, from 62 to 96 per cent across and 6 to 26 per cent down, until the next one replaces it.
 - Discovery slips rise at the top, beside the map button, over the wall's blank top edge.
 - The top left 104 by 104 pixels hold only the map button; the goals bay starts below it.
@@ -44,15 +46,15 @@ The words are W138 (a family for every tile, plate, shutter and name).
 
 The level opens with [Abacus]'s old rule book: [thrift] first, no plates, [meters] open and the other two shutters closed, both levers on [alone], and no bell.
 
-## What the city shows at once
+## What [Abacus] shows at once
 
-Within a fifth of a second of any change, the city through the glass answers, so that the control and what it controls are joined.
+Within a fifth of a second of any change, [Abacus] itself answers, so that the control and what it controls are joined. [Abacus] stands with its cap off and its back open, and every setting is fixed to it where the child can see it. The city's own answers are seen in the looks ahead and at the switching on.
 
 - Moving the pointer changes the picture on [Abacus]'s chest and the rows of its beads.
-- A plate in a slot paints a small white lock on the things it protects, seen through the glass.
-- Opening [inside homes] makes small camera eyes rise on the homes of [Dome Gardens], and the curtains of those homes are drawn. Opening [reports] raises a small post box at each tram stop. Closing [meters] puts a cloth cover over the meter on the Town Hall wall.
-- A lever on [ask first] sends a capsule along the tube to [Noor]'s clipboard, and she looks up. On [a person], a resident with a tool bag appears in the square.
-- The bell, when on, hangs in the square below.
+- A plate in a slot is bolted to one of two brackets on [Abacus]'s casing, with its picture.
+- Three small lenses stand on [Abacus]'s head, one for each shutter, each with the shutter's picture. An open shutter uncovers its lens, and a closed one puts a cloth cover over it.
+- Two small enamel signs on [Abacus]'s side carry the tray pictures of the two levers' notches. A lever on [ask first] also sends a capsule along the tube to [Noor]'s clipboard, and she looks up.
+- The bell, when on, hangs as a small bell on a hook at [Abacus]'s shoulder.
 
 ## The five looks ahead (from `city/charter-model.js`)
 
@@ -68,14 +70,14 @@ Each is a look ahead of ten seconds: the picture cuts to the place, dims a littl
 
 ## Step by step
 
-1. **Instruction pages** (four, `nexts` 4). `told-1`, W140: [Abacus] is being rebuilt and this wall is its whole rule book. `told-2`, W141: the five parts, each ringed in turn as the page is read. `told-3`, W142, the page to try: press a bay's round disc to look ahead; "Show me" runs the bell's look ahead. `told-4`, W143: change any part and look again, and switch [Abacus] on when the rule book is ready.
+1. **Instruction pages** (four, `nexts` 4). `told-1`, W140: [Abacus] is being rebuilt and this wall is its whole rule book. `told-2`, W141: the five parts, with the five tabs ringed in turn as the page is read. `told-3`, W142, the page to try: press a bay's round disc to look ahead; "Show me" runs the bell's look ahead. `told-4`, W143: change any part and look again, and switch [Abacus] on when the rule book is ready.
 2. **The child sets controls and runs looks ahead**, in any order and as often as they like. Plates are fixed by dragging or by click and click. A repeat of a look ahead plays at twice the speed. A small still button at the left of the band (W144) puts the wall back to [Abacus]'s old rule book.
 3. **After each look ahead** the picture returns to the gallery, the small paper picture hangs in the glass, and Florence's sentence for that outcome stays in the band.
-4. **Switching on.** The story button carries W145 and can be pressed once any one look ahead has been run. On the press the wall's cables light one after another, [Abacus]'s back closes, its cap goes on in the flag's colour, its beads run from end to end, and the runners in the square below line up. If the bell is on, bells are hung in the square and in each neighbourhood, seen through the glass. Florence says W146, which must say that tomorrow the rebuilt [Abacus] runs the city for a whole day, that the day will test the rule book, and that the rule book can still be changed. The story button then returns to the city map.
+4. **Switching on.** The story button carries W145 and can be pressed once any one look ahead has been run. On the press the wall's cables light one after another, [Abacus]'s back closes, its cap goes on in the flag's colour, its beads run from end to end, and then the picture cuts to the square for four seconds, where the runners line up and, if the bell is on, a bell is hung by the Town Hall door; "Pause" stands in the band. Florence says W146, which must say that tomorrow the rebuilt [Abacus] runs the city for a whole day, that the day will test the rule book, and that the rule book can still be changed. The story button then returns to the city map.
 
 ## Which press is the next one
 
-On pages, "Next". In play the turning outline stands on the round disc of the first bay, in the order goals, limits, data, asking, bell, whose look ahead has not been run; when three have been run it moves to the story button. No tile, plate, shutter, notch or bell ever turns.
+On pages, "Next". The level opens with the goals bay open. In play the turning outline stands on the open bay's disc while that bay's look ahead has not been run; otherwise it stands on the tab of the first bay, in the order goals, limits, data, asking, bell, whose look ahead has not been run; when three have been run it moves to the story button. No tile, plate, shutter, notch or bell ever turns.
 
 ## Discoveries
 
@@ -109,14 +111,14 @@ Run the goals' look ahead with the old rule book. Move the pointer to [people] a
 
 ## Toys in this picture
 
-[Abacus]'s open back, with its beads and a cuckoo-clock gear; the teal cables, which hum; [Noor]'s clipboard; [Moth] on the wall's top edge; the trams through the glass; the flag; the old water tower with its mural; the hens in the square; the gallery's potted fig; the screws of the wall; and the runners below.
+[Abacus]'s open back, with its beads and a cuckoo-clock gear; the teal cables, which hum; [Noor]'s clipboard; [Moth] on the wall's top edge; [Abacus]'s three lenses and their cloth covers; its cap, lying beside it; the message tube and its capsule; the gallery's lamp; the gallery's potted fig; the screws of the wall; and a tram far off through the glass.
 
 ## What a builder must picture to prove it
 
-At both sizes: the wall with every word on every tile, plate and shutter readable and nothing cut, with the writer's real words in place; a plate held, with the slots lifted; the city through the glass with [inside homes] open and with it closed; the last moment of each of the five looks ahead for two settings each; the small paper picture hanging in the glass, over neither face; each discovery slip at the moment it appears; and the switching on with the cap in two different flag colours.
+At both sizes: the wall with each of the five bays open, every word readable and nothing cut, with the writer's real words in place; a plate held, with the slots lifted; [Abacus] with [inside homes] open and with it closed; the last moment of each of the five looks ahead for two settings each; the small paper picture hanging in the glass, over neither face; each discovery slip at the moment it appears; and the switching on with the cap in two different flag colours.
 
 ## The three things most likely to go wrong
 
 1. The wall is a wall of words. Every control carries a picture first and its words second, the levers reuse the three tray pictures and need no new words, and the builder judges the wall at 1366 by 768 with the real words before building the looks ahead. If the words do not fit, the wall takes more of the picture and the people move right; no word is shortened.
-2. The looks ahead feel like the real city going wrong. The dimming and the teal frame must be plain, and the old water tower must be seen standing, through the glass, the moment the look ahead ends.
+2. The looks ahead feel like the real city going wrong. The dimming and the teal frame must be plain, and the look ahead's last picture must show the old water tower standing. The tower is built once in the city, in the south-west of the Great Dome (`city/ANSWERS.md`, section 4).
 3. A child presses the story button after one look ahead and misses the level. That is allowed. The final challenge will then test a thin rule book, the day may be lost, and the child changes the rule book there.

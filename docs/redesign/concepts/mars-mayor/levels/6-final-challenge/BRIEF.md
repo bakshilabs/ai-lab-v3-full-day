@@ -81,7 +81,7 @@ The first blue is in the sky. During the dust [Abacus] skipped the afternoon tra
 - The tram ran and there is no bell: [Arlo] looks at the dry fountain and wonders. [Trust] –.
 - With [inside homes] open, curtains are drawn in every scene of the day, and [Trust] is at most –.
 
-Each event's marks move the four figures as the rule above says. `model-check.mjs` must prove these three days, with the child deciding well: the ready-made rule book ends at 10, 10, 10 and 10; everything left to [Abacus] ends at 10, 4, 2 and 0 and is lost; and asking about everything, with [thrift] first and no plates, ends at 8, 6, 6 and 10 and comes through with three dashes. The same rule book with the doors opened and the families placed poorly ends at 8, 4, 2 and 10 and is lost.
+Each event's marks move the four figures as the rule above says. `model-check.mjs` must prove these three days, with the child deciding well: the ready-made rule book ends at 10, 10, 10 and 10; everything left to [Abacus] ends at 10, 4, 2 and 0 and is lost; and asking about everything, with [thrift] first and no plates, ends at 8, 6, 6 and 10 and comes through with two dashes, on [Sharing] and [Staying safe] (`city/ANSWERS.md`). The same rule book with the doors opened and the families placed poorly ends at 8, 4, 2 and 10 and is lost.
 
 ## A second day, with a different combination of events
 

@@ -1,0 +1,30 @@
+picture 01-water-low.jpg, step read
+picture 02-water-low-no-colour.jpg, step read
+picture 03-water-high.jpg, step read
+picture 04-water-high-no-colour.jpg, step read
+picture 05-light-low.jpg, step read
+picture 06-light-low-no-colour.jpg, step read
+picture 07-light-high.jpg, step read
+picture 08-light-high-no-colour.jpg, step read
+picture 09-heat-low.jpg, step read
+picture 10-heat-low-no-colour.jpg, step read
+picture 11-heat-high.jpg, step read
+picture 12-heat-high-no-colour.jpg, step read
+picture 13-feed-low.jpg, step read
+picture 14-feed-low-no-colour.jpg, step read
+picture 15-feed-high.jpg, step read
+picture 16-feed-high-no-colour.jpg, step read
+FAULT: page error: Cannot read properties of undefined (reading 'dataset')
+picture 17-healthy.jpg, step read
+picture 18-healthy-no-colour.jpg, step read
+picture 19-lettuce-bolted.jpg, step read
+picture 20-lettuce-bolted-no-colour.jpg, step read
+picture 21-lettuce-light-low.jpg, step read
+picture 22-lettuce-light-low-no-colour.jpg, step read
+picture 23-lettuce-healthy.jpg, step read
+picture 24-lettuce-healthy-no-colour.jpg, step read
+counts {"moveOn":0,"decisions":2,"nexts":0,"longestWait":0,"firstAction":null}
+record {"tomato":{"tests":[{"W":2,"L":3,"H":3,"F":2,"health":8,"kg":14}],"kept":{"W":2,"L":3,"H":3,"F":2},"byKofi":false},"lettuce":{"tests":[{"W":2,"L":3,"H":3,"F":2,"health":0,"kg":4.8},{"W":3,"L":2,"H":1,"F":1,"health":8,"kg":10.4}],"kept":{"W":3,"L":2,"H":1,"F":1},"byKofi":false},"first":null,"last":null,"tries":1}
+discoveries {"v":1,"got":{"tuner.balance":1,"tuner.test":1},"card":0,"told":0}
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/1-greenhouse-tuner/pictures/play-signs-1280x720-20261222-211511/sheet.jpg

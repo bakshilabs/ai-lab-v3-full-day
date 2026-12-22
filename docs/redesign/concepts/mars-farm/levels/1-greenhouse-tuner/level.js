@@ -4,7 +4,7 @@ import { $, btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
 import { wait, tw, ease, view, canvas, QS, SPEED } from '../../../level-kit/stage.js';
 import { showTitle, cornerButton, markPressable } from '../../../pressable/pressable.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
-import { glass, found } from '../../../discovery/discovery.js';
+import { glass, found as award } from '../../../discovery/discovery.js';
 import { pauseButton, soundWon, soundLost } from '../../../mars-chapter/shell/figures.js';
 import { DISCOVERIES } from '../../dome/discoveries.js';
 import { onPicture } from '../../dome/click.js';
@@ -16,6 +16,7 @@ import * as Z from './scene.js';
 const KEEP = QS.get('record') !== 'none', AT = QS.get('at') || '', KEYS = ['W', 'L', 'H', 'F'], SOLS = 10, FIRST_SOL = 2;
 const ORDER = ['told-1', 'told-2', 'told-3', 'set', 'grow', 'result-1', 'read', 'healthy', 'lettuce', 'bolt', 'lettuce-healthy', 'result', 'end'], at = ORDER.includes(AT) ? ORDER.indexOf(AT) : -1;
 const GIVEN = (d) => { const c = QS.get('care'); return /^[0-4]{4}$/.test(c || '') ? Object.fromEntries(KEYS.map((k, i) => [k, +c[i]])) : d; };
+const found = (...a) => KEEP && award(...a);   // a picture taken with ?record=none makes no discovery
 const four = ({ W, L, H, F }) => ({ W, L, H, F }), same = (a, b) => KEYS.every((k) => a[k] === b[k]), ONE = { W: 1, L: 1, H: 1, F: 1 };
 const layer = document.createElement('div'); layer.className = 'layer'; view.append(layer); setPlace({ number: 16, town: '', level: '', label: '' });
 const el = (cls, t = '') => { const e = document.createElement('div'); e.className = cls; e.textContent = t; return e; };
@@ -105,7 +106,7 @@ async function test(quick, byKofi = false) { const s = S(), crop = st.crop, care
 // ---- one crop: set, grow, read, and as often as the child likes, until the child goes on ----
 async function crop(name, start) { st.crop = name; st.tested = null; st.moved = false; st.read = new Set(); st.phase = 'play'; busy(false); sol(0); const s = S(); step(name === 'tomato' ? 'set' : 'lettuce'); says([name === 'tomato' ? WD.W23c : WD.W37c]); setTray([]); G.hidden = false; after();
   const offer = () => { STORY = story(name === 'tomato' ? WD.W37a : 'Next', name === 'tomato' ? 'story' : 'next'); setTray([STORY]); after(); };
-  if (start) { for (const c of start.runs) { await setAll(c); await test(true); } offer(); step('read'); if (start.open) openNote(rings[0].dataset.part); } else if (start === 0) { await setAll(GIVEN({ W: 2, L: 3, H: 2, F: 2 })); setTimeout(() => fire('grow'), 0); }
+  if (start) { for (const c of start.runs) { await setAll(c); await test(true); } offer(); step('read'); if (start.open && rings[0]) openNote(rings[0].dataset.part); } else if (start === 0) { await setAll(GIVEN({ W: 2, L: 3, H: 2, F: 2 })); setTimeout(() => fire('grow'), 0); }
   for (;;) { const what = await asked(); if (what === 'grow') { st.moved = false; await test(false); offer(); step('read'); continue; } break; }
   // going on: the child's own numbers when the plants on show are healthy, and Yusuf's when they are not
   busy(true); next(null); setTray([]); noteOff(); closeStrip();
@@ -143,7 +144,7 @@ async function main() { sol(0); requestAnimationFrame(ready); const best = { W: 
   if (at < 0 && !AT) showTitle(view, 'Mars Farm', 'Greenhouse Tuner', 3000);
   if (at < 3) await told(Math.max(0, at)); let i = at;
   for (let first = true; ; first = false) { const go = first ? i : -1;
-    if (go < 8) { await crop('tomato', !first || go < 4 ? undefined : go === 4 ? 0 : { runs: go === 7 ? [X4, GIVEN(best)] : [GIVEN(X4)], open: go === 6 }); await toLettuce(false); } else { R.tomato.kept = best; R.tomato.tests = [{ ...best, health: 8, kg: 14 }]; Z.stations().tomato.set(best); Z.stations().tomato.grow(best, 1); await clip('tomato', true); st.runs = 1; if (go < 11) await toLettuce(true); }
+    if (go < 8) { await crop('tomato', !first || go < 4 ? undefined : go === 4 ? 0 : { runs: go === 7 ? [X4, GIVEN(best)] : [GIVEN(X4)], open: go === 6 }); await toLettuce(false); } else { R.tomato.kept = best; R.tomato.tests = [{ ...best, health: 8, kg: 12 }]; Z.stations().tomato.set(best); Z.stations().tomato.grow(best, 1); await clip('tomato', true); st.runs = 1; if (go < 11) await toLettuce(true); }
     if (go < 11) await crop('lettuce', !first || go < 9 ? undefined : { runs: go === 9 ? [GIVEN(best)] : [best, GIVEN(lb)] }); else { R.lettuce.kept = lb; const s = Z.stations().lettuce; s.set(lb); s.grow(lb, 1); await clip('lettuce', true); }
     if (go < 12) await result(go === 11); else { solEl.hidden = true; st.phase = 'result'; Z.showCards(['tomato', 'lettuce'].map((n) => [titleOf(n), R[n].kept])); await Z.view('both', 0); harvest(); } if (!(await end())) return; } }
 main();

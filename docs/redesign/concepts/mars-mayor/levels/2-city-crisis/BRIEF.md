@@ -24,18 +24,18 @@ Every run before the child commits is a look ahead: Florence shows what the thre
 
 ## The arrangement
 
-- [Tomas]: 2 to 18 per cent across, 28 to 96 per cent down. [Noor]: 84 to 99 per cent across, 26 to 96 per cent down.
-- The rail crosses the picture from 78 to 96 per cent down. On it: the **day wheel**, 22 to 38 per cent across, a wheel at least 150 pixels across with four stops marked [the first evening], [sol 2], [sol 3] and [sol 4, the storm ends] (W55, four labels), and a digital window showing the day and the hour; the **battery crate**, 42 to 64 per cent across, holding six teal battery blocks, each on a yellow plate at least 56 pixels across; and **[Abacus]'s strip**, 66 to 82 per cent across and 70 to 96 per cent down, held up by a runner.
+- [Tomas]: 2 to 18 per cent across, 28 to 96 per cent down. [Noor]: 84 to 99 per cent across, 26 to 96 per cent down. Neither is wider than this, so that the city has the middle two thirds of the picture (`city/ANSWERS.md`).
+- The rail crosses the picture from 78 to 96 per cent down. On it: the **day wheel**, 22 to 38 per cent across, a wheel at least 150 pixels across with four stops marked [the first evening], [sol 2], [sol 3] and [sol 4, the storm ends] (W55, four labels), and a digital window showing the sol and the hour on one line, as "Sol 2 14:00"; the **battery crate**, 42 to 64 per cent across, holding six teal battery blocks, each on a yellow plate at least 56 pixels across; and **[Abacus]'s strip**, 66 to 82 per cent across and 70 to 96 per cent down, held up by a runner.
 - [Far Ridge]'s homes, tank and pump: 54 to 80 per cent across, 50 to 74 per cent down.
 - The rest of the city: 6 to 82 per cent across, 16 to 50 per cent down.
-- **The measure board**, a paper board with the four measures: 58 to 98 per cent across, 3 to 15 per cent down. Each measure is one row: its name (W20 to W23), a row of ten small round lamps of which as many are lit as its figure, the figure itself as "7 of 10", and at the right end its mark. A lit lamp is warm white and an unlit lamp is a dark ring, so nothing depends on colour, and no lamp is the button yellow. The board has no outline and cannot be clicked.
+- **The measure board**, a paper board with the four measures, hung from the top edge on two short strings: 58 to 98 per cent across, 3 to 25.5 per cent down, 512 by 132 pixels at 1280 by 720. Each measure is one row 28 pixels high: its own small picture, 20 pixels; its name (W20 to W23) at 16 pixels; a row of ten round lamps at least 15 pixels across, of which as many are lit as its figure; the figure itself as "7 of 10" at 22 pixels; and at the right end its mark. A figure of 4 or less is red-orange with the small triangle of the agreement (`city/ANSWERS.md`). A lit lamp is warm white and an unlit lamp is a dark ring, so nothing depends on colour, and no lamp is the button yellow. The board has no outline and cannot be clicked.
 - **Earlier tries** hang as small pictures on a string along the top, from 12 to 56 per cent across and 3 to 13 per cent down, newest on the right, at most five.
 - Discovery slips rise at the top, beside the map button, with the module's `'top'` place.
-- **The twelve places** each carry a round yellow plate at least 56 pixels across, drawn standing up so that it faces the camera. No two plates' centres are nearer than 72 pixels at 1280 by 720, and none lies behind the rail, a person or the measure board. If the real geometry of the city puts two plates too near, the builder moves the plate, not the building, along a short teal stalk, and says so in `NOTES.md`.
+- **The twelve places** each carry a round yellow plate 64 pixels across, drawn standing up so that it faces the camera, with the picture of its place on it in ink and no number. The plates stand at the centres given in the table of `city/ANSWERS.md`, section 4. No two plates' centres are nearer than 72 pixels at 1280 by 720, and none lies behind the rail, a person or the measure board. If the real geometry of the city puts two plates too near, the builder moves the plate, not the building, along a short teal stalk, and says so in `NOTES.md`.
 
 ## The twelve places and the six blocks
 
-Each place takes one block. A picture and a name stand beside each plate (W56, a family of twelve).
+Each place takes one block. The picture of the place stands on its plate. Its name (W56, a family of twelve) stands beside the plate, in white words with a thin dark edge at 16 pixels, only while the pointer is over the plate, while a block is held over it and while Florence is speaking of that place (`city/ANSWERS.md`).
 
 1. The clinic.
 2. The main water pump, which fills the taps of the three lower neighbourhoods.

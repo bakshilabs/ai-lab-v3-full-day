@@ -1,0 +1,54 @@
+// Signal Chase: the picture. The map table at 14:40, all of it from ../../ridge/ (no person, machine, bead or beam is made here), with what this level lays on it:
+// the child's threads, the loop, the lamps of the places, the flag that can be moved, Kite's timetable, the card with a question mark, and the beads of the test.
+import { newScene, setScene, start, view, cam, canvas } from '../../../level-kit/stage.js';
+import { THREE, empty } from '../../ridge/mats.js';
+import * as sets from '../../ridge/sets.js';
+import * as T from '../../ridge/things.js';
+import * as M from '../../ridge/machines.js';
+import { beam, bead } from '../../ridge/beads.js';
+import { panel } from '../../ridge/ridge.js';
+import { alive } from '../../ridge/alive.js';
+import { say, pic } from '../../ridge/pics.js';
+import { NET } from '../../ridge/layout.js';
+import { KITE, hm, neighbours } from '../../ridge/net-model.js';
+export { view, canvas };
+export function table({ colour, busy }) {
+  const s = newScene(40); Object.assign(s, { bloom: 0.45, ao: 0.75 });
+  const S = sets.tableRoom(s, { colour }), { V, parts: P } = S, AT = V.v.at, top = V.v.top, Z = { S, V, P, AT, s };
+  const rafi = S.person('rafi', { helmet: false }).at(-2.62, -0.3, -4.15).face(0.8).pose('lean'); rafi.look([0.2, 1, -3.6]);
+  const noor = S.person('noor', { holds: 'board' }).at(2.72, -0.34, -4).face(-0.5).pose('hold'); noor.look([-1.6, 1.35, -1.6]); Object.assign(Z, { rafi, noor });
+  const mop = S.add(M.mop(s.g, { asleep: true, k: 0.9 })), q = V.near(890, 128, 8.9); mop.root.position.set(q.x, q.y - 0.02, -9.15); mop.root.rotation.y = 0.1;
+  P.kiteAt(0.1);   // Kite is not overhead at this hour, so its model hangs low at the end of the wire
+  const A = alive(S, { camera: cam, canvas, busy }); let time = 0; const ticks = new Set(); Z.ticks = ticks;
+  s.tick = (t, dt) => { time = t; S.tick(t, Math.min(dt, 0.1)); A.tick(t, dt); for (const f of ticks) f(t, Math.min(dt, 0.1)); };
+  const width = (a, b, k = 0.95) => k / V.size(a.clone().lerp(b, 0.5)), size = (p, px) => px / V.size(p), up = (id) => P.tops[id];
+  const link = (a, b) => P.beams.find((k) => k.pair.includes(a) && k.pair.includes(b));
+  Z.pixel = (v) => V.pixel(v); Z.top = (id) => V.pixel(up(id));
+
+  // ---- the child's threads -----------------------------------------------------------------------------------------------------------------
+  const sky = (id) => up(id).clone().add(new THREE.Vector3(0, 0.62, -0.1));
+  Z.thread = (from, to) => { const a = up(to), b = from === 'sky' ? sky(to) : up(from), k = beam(s.g, a, b, { colour, strength: 0.95, width: width(a, b, 2.1) }); const f = (t, dt) => k.tick(dt); ticks.add(f); k.wake(); return { off() { ticks.delete(f); s.g.remove(k.root); } }; };
+  Z.loop = (a, b) => { const A1 = up(a), B1 = up(b), d = A1.distanceTo(B1), ks = [d * 0.42, -d * 0.2].map((sag) => beam(s.g, A1, B1, { colour, strength: 0.95, width: width(A1, B1, 2.1), sag })), g = bead(s.g, { colour, size: size(A1, 5) }); let u = 0; const f = (t, dt) => { u = (u + dt * 0.7) % 2; g.at(u < 1 ? ks[0].at(u) : ks[1].at(2 - u)); g.tick(t, dt); for (const k of ks) k.tick(dt); }; ticks.add(f); return { off() { ticks.delete(f); g.dispose(); for (const k of ks) s.g.remove(k.root); } }; };
+
+  // ---- the lamp of a place: a light at the top of its model. 'open' while its tape is out, 'on' steady when the test matched it ----------------
+  const lamps = Object.fromEntries(NET.map((id) => { const b = bead(s.g, { colour: '#ffe3b0', size: size(up(id), 5.2), halo: 1 }); b.at(up(id)); b.root.visible = false; return [id, b]; })), state = {};
+  Z.lamp = (id, how = null) => { state[id] = how; const b = lamps[id]; b.root.visible = !!how; b.root.scale.setScalar(how === 'on' ? 1.55 : 1.1); }; Z.lamps = (how = null) => NET.forEach((id) => Z.lamp(id, how)); Z.lit = () => NET.filter((id) => state[id] === 'on');
+  ticks.add((t) => { for (const id of NET) if (state[id] === 'wait') lamps[id].root.scale.setScalar(0.5 + 0.28 * Math.max(0, Math.sin(t * 6))); });
+  // the strange order: a white bead that blinks on the place it reached
+  const strange = bead(s.g, { size: size(up('garage'), 6.5) }); strange.at(up('garage').clone().add(new THREE.Vector3(0, 0.05, 0))); ticks.add((t, dt) => { strange.tick(t, dt); strange.root.scale.setScalar(0.75 + 0.35 * Math.sin(t * 4)); }); Z.strange = (on) => { strange.root.visible = on; };
+
+  // ---- the flag on its yellow plate: it moves as one thing, and keeps nearly the same size on the screen wherever it stands -------------------
+  const home = P.flagPlate.position.clone(), HOME = [1090, 456], unit = V.size(home); Z.HOME = HOME; Z.flagShown = (on) => { P.flagPlate.visible = on; };
+  Z.flagTo = (x, y, k = 1, lift = 0) => { const p = V.on(x, y, top + 0.03); P.flagPlate.position.copy(p); P.flagPlate.position.y += lift; P.flagPlate.scale.setScalar(k * unit / V.size(p)); }; Z.flagHome = () => { P.flagPlate.position.copy(home); P.flagPlate.scale.setScalar(1); };
+
+  // ---- the clock, the timetable and the question mark ----------------------------------------------------------------------------------------
+  let shown = ''; Z.clock = (text) => { if (text === shown) return; shown = text; P.time = text; P.clock.userData.redraw(); };
+  const pn = panel(s.g, V, 5.2); let table2 = null, ask = null;
+  Z.timetable = (on = true) => { if (table2) table2.visible = on; else if (on) { table2 = T.sheet((x, w, h) => { const u = w / 150; x.scale(u, u); x.fillStyle = '#fbf6ea'; x.fillRect(0, 0, 150, 112); x.strokeStyle = '#8d97a8'; x.lineWidth = 3; x.strokeRect(2, 2, 146, 108); pic(x, 'kite', 75, 24, 46); KITE.forEach(([a, b], i) => say(x, `${hm(a)}–${hm(b)}`, 75, 70 + i * 29, { size: 23, weight: 800, face: 'Bricolage', align: 'center' })); }, 126, 94, { px: 600, d: 2, back: '#cfc6b0', lit: true }); const [x, y] = pn.userData.at(1030, 68); table2.position.set(x, y, 0); table2.rotation.z = 0.04; pn.add(table2); } if (on) { noor.pose('point'); noor.look([1.2, 1.7, -4.6]); } else { noor.pose('hold'); noor.look([-1.6, 1.35, -1.6]); } };
+  Z.question = (id) => { const x0 = AT[id][0]; let best = 0.5, bd = 1e9; const keep = P.kite.root.position.clone(), p = new THREE.Vector3(); for (let k = 0.16; k <= 0.96; k += 0.01) { P.kiteAt(k); const d = Math.abs(V.pixel(P.kite.root.position)[0] - x0); if (d < bd) { bd = d; best = k; p.copy(P.kite.root.position); } } P.kite.root.position.copy(keep); if (ask) s.g.remove(ask); const u = 1 / V.size(p); ask = T.sheet((x, w, h) => { x.fillStyle = '#fbf6ea'; x.fillRect(0, 0, w, h); x.strokeStyle = '#1d2433'; x.lineWidth = w * 0.04; x.strokeRect(w * 0.02, w * 0.02, w * 0.96, h - w * 0.04); say(x, '?', w / 2, h * 0.79, { size: h * 0.78, weight: 800, face: 'Bricolage', align: 'center' }); }, 46 * u, 56 * u, { px: 256, d: 2 * u, lit: true }); ask.position.copy(p).add(new THREE.Vector3(0, -31 * u, 0.04)); s.g.add(ask); let k = 0; ticks.add((t, dt) => { k = Math.min(1, k + dt / 1.2); ask.rotation.z = Math.sin(t * 5) * 0.16 * (1 - k); }); A.add(ask, () => { k = 0; return 'card'; }); };
+
+  // ---- the beads of the test: one along each beam that carries a copy, at the model's own speed ------------------------------------------------
+  Z.beads = (flag, run) => { const list = []; for (const id of NET) for (const c of run.tapes[id]) if (c.from !== 'flag' && c.from !== 'sky') { const k = link(id, c.from), b = bead(s.g, { size: size(up(id), 5) }); b.root.visible = false; list.push({ b, k, back: k.pair[0] !== c.from, a: run.first[c.from], z: c.at, woke: false }); } const home2 = bead(s.g, { size: size(up(flag), 7) }); home2.at(up(flag));
+    return { at(m) { for (const o of list) { const u = (m - o.a) / (o.z - o.a), on = u >= 0 && u < 1; o.b.root.visible = on; if (on) { if (!o.woke) { o.woke = true; o.k.wake(); } o.b.at(o.k.at(o.back ? 1 - u : u)); o.b.tick(time, 0); } } }, off() { for (const o of list) o.b.dispose(); home2.dispose(); } }; };
+  Z.neighbours = neighbours; Z.go = () => { setScene(s); start(); }; Z.stop = () => A.stop(); return Z;
+}
