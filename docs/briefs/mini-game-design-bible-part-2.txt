@@ -1,0 +1,2867 @@
+Consolidated design and implementation specification | Games 0–18 | 22 December 2026
+
+1. Scope and order of precedence
+
+This is the consolidated specification for the next development stage of Future Earth, covering the complete 18-mission AI literacy catalogue and Game 0 onboarding. It combines the approved December design decisions, the master design documentation, the detailed mini-game briefs and the Discovery Points specification into one working reference. All 18 missions have been reported as developed; their implementation must now be audited and tested against this specification.
+
+Audience: ages 8–12, designed primarily for ages 10–11. The game is intended for provider-led one-hour sessions. Each mission is playable independently; Game 0 is onboarding, not a nineteenth curriculum mission. Narrative handoffs between missions describe the story progression, not prerequisites for access.
+
+Source precedence: the 22 December approved addendum controls changed catalogue-wide rules, reward presentation, onboarding, introductions, creative modes, badge titles, career connections and discovery topics. The 7 December master controls the approved mission mechanics, final challenges and recap questions. The original Bible provides detailed gameplay where compatible; the points specification provides the detailed evidence-led ledger. Where the older sources conflict, the later approved decision controls. Original documents are retained unchanged.
+
+Superseded rules: replace the old optional stand-alone fact card with one completion postcard for every child, plus a Discovery Stamp and illustrated discovery fact on that same postcard if eligible. Use the selected discovery topics, not the historical fact-card suggestions. The original four provisional Game 9 concepts and incomplete ledger are superseded by the master’s approved five-mini-game design (see Game 9). The guided Drone Pilot Licence remains a core mini-game; unrestricted manual flight is creative-only. Do not treat obsolete development-status labels as current implementation status.
+
+Approved design: the product decisions and exact briefing, badge and career copy are locked. Suggested artwork and previously selected fact-copy drafts remain production content; polish them without changing selected topics. Proposed acceptance checks and implementation examples are not extra product requirements. Unverified engineering details are to be implemented and tested, not treated as proven.
+
+Source documents
+
+Delta Ops Learning | Game Design Addendum | December 2026
+
+Delta Ops Kids - Game Design Documentation 7 Dec 2026
+
+Delta Ops Kids – Mini-Game Design Bible
+
+Delta Ops Kids | Discovery Points & Fact Card Specification | 7 December 2026
+
+Feedback and rationale
+
+ComputerXplorers: children were engaged and wanted to keep playing. Session 1 took approximately 25–35 minutes after login, and one child reported fatigue from reading and deciding. Two children tried Session 2 and preferred its variety; they took approximately 35–45 minutes. The facilitator spent additional time explaining AI, its fallibility and checking information. Observed friction included dragging the sun, locating the dog in the walking bus, changing house colour and a request for read-aloud. These are encouraging pilot observations, not evidence that every game is already the right length.
+
+Glitched Tech: feedback on EcoTown favoured storytelling, STEM and real-world relevance. The partner wanted clearer evidence of what children had learned, links to subjects and possible careers, and achievements that parents could see. Avoid turning career links into predictions of children’s aptitude, rankings or a second academic assessment.
+
+Design response: build AI literacy into the opening and closing without making the game a lesson; increase meaningful hands-on time; add a creative change of pace; improve access and recovery; make discoveries worth collecting and talking about.
+
+2. Catalogue-wide design and session experience
+
+Design baseline
+
+-   AI learning happens through action and visible consequences, not explanatory lectures.
+
+-   Florence is a helpful collaborator, not an unquestionable authority. She can be incomplete or wrong when the goal, information or rule is incomplete.
+
+-   Each mini-game must use a distinct interaction. Do not create five versions of reading and selecting an answer.
+
+-   Failure must be recoverable. Children should be able to inspect, revise and retest.
+
+-   Primary actions, evidence and non-interactive decoration must have consistent visual treatment. Do not rely on colour alone.
+
+-   Audio, music and responsive micro-interactions are part of the product experience.
+
+-   Simulated movement must look credible: no clipping, incorrect lane direction or apparent collisions.
+
+-   Every selectable object needs an appropriate response, even when it is not the main task.
+
+The child should not feel they are completing five versions of the same worksheet. Within each session, mini-games should change the interaction: build, move, steer, investigate, classify, route, balance, test, react or simulate. The AI lesson should emerge from consequences in the game rather than from explanation alone.
+
+Game 0: Start here
+
+AGREED DIRECTION: a reusable interactive introduction to AI, available from the world map at any time. Prompt it as the recommended start for a new player / new code with no previous login history. It must also support children joining midway through a course; the child can revisit it.
+
+APPROVED: approximately five minutes, strongly recommended on a first visit with the option to skip or continue to the assigned mission. Game 0 remains available from the map. Trigger a recommendation for an unused group code; also check the individual browser/player’s onboarding state so a new child using an existing group code can be prompted. Allow a facilitator to open it manually. Confirm the player identity and persistence model before coding.
+
+APPROVED interaction: Florence introduces herself as an AI helper in the simulated world: “Hi! I'm Florence, your AI adventure companion. I can help you with ideas, find patterns and make predictions. Sometimes I get things wrong. Let's discover how we can work together!” (1) Give her a goal, e.g. help arrange a small park. (2) Try an incomplete instruction and see an unexpected outcome. (3) Check one visible clue, clarify the goal and watch the suggestion improve. (4) Choose when a person needs to decide. A brief closing message: AI can help us find patterns, make suggestions and predict things. It can get things wrong; check its answers, give clear instructions and keep people in charge. No test, new account, real personal information or open chat required.
+
+Acceptance: a child starting Game 11 can understand who Florence is, why she may be wrong and how to check or improve her answer without playing Games 1–10. Returning players can reach Start here directly.
+
+Mission briefing and closing learning
+
+AGREED DIRECTION: each game has a short standalone mission briefing and simple AI-specific introduction; provide the more explicit explanation at the end. The introductory text should set the role, problem and one practical AI question. Do not explain the solution or introduce a glossary before play. Approved scripts for all 18 missions appear in the mission records.
+
+Keep the existing Mission Debrief (what happened, trade-off where relevant, what the child did, Florence comparison only where meaningful), and the existing three short, supportive, non-blocking Florence recap questions. Show the child what their actions demonstrated about AI in plain language. No additional quiz or school-subject panel.
+
+One-hour session plan
+
+APPROVED: 2 minutes introduction and mission briefing + 45 minutes core mini-games and final challenge + 9 minutes creative exploration + 2 minutes Florence debrief/recap + 2 minutes facilitator discussion = 60 minutes. For a first-time player taking Game 0, temporarily reduce creative exploration from 9 to approximately 4 minutes and preserve the 45-minute core. Game 0 takes about 5 minutes. These are design targets, not enforced countdowns. Validate with children and account for login separately.
+
+PROPOSED: strengthen the existing mini-games through meaningful experiments, visible consequences, better replay and challenge variation, not longer walking, more reading, repeated clicking or compulsory points grinding. Target approx. 45 minutes for the core with the age group, then use optional creative challenges to absorb variation. Slow players must be able to complete the mission, get the debrief and return to creative play later. Early finishers can explore longer. Measure duration distribution in child pilots before adjusting each mission.
+
+APPROVED flow: briefing → mini-games → final challenge (record core mission result and rewards) → creative exploration (finish when ready) → mission debrief and recap → postcard/achievement reveal → facilitator discussion. Keep creative changes separate from the recorded final challenge unless the child deliberately replays the mission. Preserve access to debrief even when creative play is skipped or resumed later. Test whether debrief, recap and reveal fit two minutes; shorten presentation, not the substantive learning.
+
+Standard timing: 2 minutes mission briefing; 45 minutes core mini-games and final challenge; 9 minutes creative exploration; 2 minutes debrief, recap and reveal; 2 minutes facilitator discussion. First visit with Game 0: 5 + 2 + 45 + 4 + 2 + 2 minutes. Timing is a design target and the introductory activity is skippable; login is measured separately.
+
+3. Creative exploration and replay
+
+APPROVED: a distinct, playful, open-ended activity at the end of every mission, designed for roughly nine minutes, with freedom to choose. Offer optional challenges only where they naturally suit the activity; some creative environments are entirely free exploration. No compulsory worksheet or additional question sequence. Children can explore, design, personalise or run an experiment without being graded.
+
+APPROVED: creative exploration is free of Discovery Points, grading and additional achievement requirements. Each game has its own creative activity; reuse its assets and world where appropriate. Give a visual invitation and, where it naturally fits, an optional challenge; show visible consequences, support undo/reset and let children exit at any time. No expensive new free-form tools or external AI chat assumed. Creative outcomes are not required for completion, badge or the Discovery Stamp. Protect the existing core points ledger.
+
+APPROVED: when a child opens a completed mission with browser-local progress available, offer three options: ‘Continue Creating’ (resume the saved creative world), ‘Replay Mission’ (play the original mini-games), and ‘My Discoveries’ (view the badge, postcard and AI concept). Automatically save creative edits in the same player’s browser context, independently of completed mission state, earned achievements and Discovery Points. Offer a confirmed reset of the creative world only. Replaying the core mission preserves the earlier creative world unless the child explicitly chooses to replace it with the newly completed world. Do not promise recovery on another device/profile or after local storage is cleared. Validate identity, refresh, shared-device use, reset, replay and state migration before release.
+
+4. Discovery Points, postcards, badges and Passport
+
+Discovery Points: evidence-led ledger
+
+AGREED DIRECTION: retain Discovery Points and introduce badges. Retain the current 100-point cap per mission, subtle non-numeric progress meter and one-time evidence-led point events. No speed bonus, repeated clicking, or points simply for correct answers. The existing ledger remains the source of triggers: standard five mini-games 5/5/10 per mini-game; EcoTown four at 5/5/15. Core completion must never require reaching 75 points.
+
+APPROVED reward model: one distinctive role/mission badge per completed game for everyone; a Discovery Stamp earned at mission completion with 75+ points, displayed on the postcard and in the Passport. The stamp is the discovery achievement, not another point system. Example: complete Robot Farm → Robot Trainer badge; earn 75+ Discovery Points → illustrated Discovery Stamp plus the fact on the postcard. No leaderboard, tiered grades, streaks or aptitude scores.
+
+APPROVED: 18 distinct completion role badges and one common Discovery Stamp mechanism. Additional skill-based badges are deferred. Robot Trainer is the main Game 4 badge. Deduplicate achievements on replay; retain earned stamps when replaying at a lower score. Award the Future Earth Explorer badge after all 18 missions are completed, irrespective of stamps or completion order; the badge is not tied to Game 18 completion alone and never locks content. Badge titles are approved; artwork is a production task.
+
+Points are scoped to a mission attempt, capped at 100 and do not transfer between missions. A full Replay Mission begins a new attempt; mini-game retries within an attempt do not re-award events already earned. Meaningful replay may earn a previously unearned stamp after mission completion; previously unlocked stamps, postcards and badges are not revoked. Persist creative state independently. Confirm the exact state transitions with the implementation; do not combine points from different attempts.
+
+Every point event must be a meaningful first-time action. The standard allocation is 5 points for inspecting relevant evidence, 5 points for testing or comparing a meaningful alternative, and 10 points for revising or defending a decision using evidence.
+
+Games with five mini-games allocate 20 points per mini-game. EcoTown has four mini-games and allocates 25 points to each. Preserve the approved ledger and its notice, test and improve principle; no new allocation is authorised by this consolidation.
+
+Immediately after an eligible action, show a short in-world acknowledgement, such as “Discovery: you checked a second source” or “Discovery: you tested the rule in a new condition.” Do not show a large score animation or interrupt play. At the conclusion, award the completion postcard and badge to every completer; reveal the Discovery Stamp and illustrated fact only if the mission is complete and the 75-point threshold has been met.
+
+Every mini-game specification must identify the exact one-time trigger for each point event, the state required to earn it, the on-screen acknowledgement and the consequence that the child can observe. The same event must not be repeatedly farmable.
+
+A child must be able to complete every game without earning 75 points. The Discovery meter should be subtle and should not replace clear next-action guidance, visual feedback or Florence’s support.
+
+Postcard reveal
+
+APPROVED: every child receives a completion postcard; completing a mission with at least 75 Discovery Points also unlocks the special Discovery Stamp and domain-relevant illustrated fun fact. The postcard is a collectible souvenir, independent of performance; the Mission Debrief summarises actual actions and outcomes. One researched discovery topic has been explicitly selected for each of the 18 games (the mission records).
+
+APPROVED production format: each mission has its own illustrated postcard with a shared layout, framing, typography and consistent Discovery Stamp position. First show the illustrated mission completion postcard and role badge to every completer, with a short celebratory line. If eligible, a brief golden Discovery Stamp animation lands on that same postcard and reveals the selected illustrated discovery fact; make it skippable, non-flashing and offer a simple reduced-motion alternative. If not eligible, celebrate completion normally without an empty stamp slot, padlock or mention of a missed discovery. Store one collectible postcard per mission, not two separate artworks. The fact is available through child-initiated read-aloud. Selected child-facing fact drafts (approximately 40–60 words), source links and suggested illustrations appear in the mission records for production review. Meaningful mission replay can earn the stamp. No repeated quiz question, leaderboard, penalty or gate to another mission.
+
+Explorer Passport and browser-local progress
+
+AGREED DIRECTION: a catalogue-wide Passport showing completed missions, postcards, badges, discoveries and AI concepts explored. It should be child-facing and accessible from the map, not a permanent learning overlay. Present progress through the world and collections, not comparison with other children.
+
+APPROVED scope: an entirely child-facing collection showing each of 18 missions with completion state, role badge, postcard, discovery stamp/fact and one child-friendly AI concept label. Include Game 0 as revisit/onboarding, not a required achievement. Completed missions offer ‘Continue Creating’, ‘Replay Mission’ and ‘My Discoveries’ as described in Creative exploration. Use browser-local persistence, subject to implementation validation; distinguish anonymous player/badge name from achievement badges. Do not expose individual records to others or imply cross-device synchronisation.
+
+DEFERRED: new accounts, cross-device sync, permanent cloud storage, parent portal, export/sharing of creative artefacts and home licensing. The same browser/device may be able to resume local progress, but moving to a home device or clearing browser data cannot be assumed to preserve it. Validate access and supervision with providers.
+
+5. Accessibility and learning visibility
+
+Interaction standards
+
+AGREED DIRECTION: all essential learning content is available via child-initiated audio. One instruction at a time; visual demonstration precedes written explanation. Creative and cosmetic choices must be easy to reverse.
+
+PROPOSED acceptance criteria: consistent speaker/read-aloud control beside essential briefings, instructions, feedback, recap, and postcard fact where present; play/pause/replay, no automatic narration, readable text remains visible; avoid overlapping speech/music. Demonstrate every unfamiliar control visually before asking for it; use a clear drag source and target, hit areas and responsive feedback; distinguish clickable objects from decoration with more than colour. After repeated unsuccessful interaction, provide a contextual visual hint rather than more text. Ensure labels, hit targets and layout work on the supported tablet and computer formats.
+
+APPROVED reversal model: creative and cosmetic changes freely reversible; learning decisions show consequences before revision/retesting; completed mini-games replayable without duplicating Discovery Points; entire missions restartable via deliberate confirmation. Preserve earned achievements and prevent accidental loss of completed mission state. Exact navigation implementation and state recovery to be tested per game.
+
+Parents and facilitators
+
+Recommendation: keep detailed pedagogical language outside the child's gameplay. The parent PDF already communicates what children learn, practical skills and four conversations for home. The facilitator guide already has one learning objective per game, an opening script, what to watch for, discussion prompts and the closing sentence. These meet most of the need for adults to see the educational value.
+
+APPROVED: one short optional real-world career connection alongside each mission badge. Exact approved lines for all 18 missions appear in the mission records. No persistent school-subject panel, careers lesson, aptitude scoring or inference of suitability.
+
+PROPOSED: align the game’s final explanation and the Passport’s one AI concept per mission with the parent/facilitator wording. Give facilitators one focused closing question per session; retain additional prompts as optional resources. The child can show their postcard/Passport to an adult, rather than adding parent marketing content or a second assessment to play.
+
+The current pilot facilitator PDF describes 5 minutes introduction, 40–45 minutes play and 10 minutes discussion; it also assumes a sequential course and contains a line about Florence reading instructions aloud. Revise these after the new timing, Game 0, audio and navigation standards have been locked and tested. Expand the materials to Chapters 2–3 as required. Keep privacy and safeguarding claims consistent with actual data handling; the parent material currently promises no accounts, no open chat and on-device typing.
+
+DEFERRED: new detailed teacher analytics, parent reports and subject/career dashboards. For pilots, capture aggregate or appropriately pseudonymous measures of completion, core duration, common friction, voluntary creative engagement and examples of children checking/revising. Do not collect unnecessary personal data or classify children by ability. Facilitator observation and the existing recap support learning evidence without interrupting play.
+
+The fact is a reward for thoughtful exploration and is not another assessment; the recap checks the core AI literacy and domain learning.
+
+6. Mission records: reading the specification
+
+Each mission record contains the approved mission introduction, AI-literacy focus, master design brief, detailed core mini-games with the matching one-time Discovery Point event ledger, final challenge, creative experience, three Florence recap prompts, badge, career connection and selected postcard fact plus research links. All missions use the shared rules above. Mini-game goals and controls should remain distinct. The master row summary is a concise statement of the approved core interaction; the detailed brief expands it. When a detail conflicts, the master or later addendum controls.
+
+Standard mini-game point allocation: 5 points for relevant evidence inspection, 5 for testing a meaningful alternative, 10 for evidence-led revision or justification (20 per mini-game, five mini-games). EcoTown has four mini-games with 5/5/15 (25 each). Total 100 per mission; no Discovery Points in creative mode.
+
+Catalogue | Games 1–6
+
+Game 1. EcoTown
+
+AI-literacy focus: Human–AI collaboration, goals, iteration and judging outputs.
+
+Passport AI concept (suggested short display label, based on approved focus): Working with AI.
+
+Design brief: Build a functioning future neighbourhood with Florence. The child decides what a good town means and judges Florence’s suggestions against visible resident outcomes.
+
+Approved mission briefing: “Welcome to EcoTown! Florence can help you design a town, but you decide what makes it a great place to live. Try her ideas and see how your town responds.”
+
+Mini-game 1. Place Housing and Services
+
+Core interaction summary: Drag homes, schools, shops and services; compare plans; watch access, cost and satisfaction.
+
+AI-literacy focus: Florence suggests; the child decides what a good neighbourhood means.
+
+Player objective: Turn an empty district into a functioning neighbourhood.
+
+On screen: A buildable town map, resident needs, a small budget and Florence offering suggestions.
+
+Core interaction: Drag homes, schools, shops and services onto the map, then ask Florence for suggestions and compare them with the child’s own plan.
+
+Rules and feedback: Distance, access, cost and resident satisfaction change immediately. Florence may optimise one need while overlooking another.
+
+Escalation/replay: Later layouts have awkward terrain, tighter budgets and conflicting resident needs.
+
+AI-literacy moment: Florence can propose a solution, but the child still has to decide what a good neighbourhood means.
+
+Handoff: The built area becomes the starting point for the next environmental trade-off.
+
+Discovery Points (25 available): 5 inspect resident needs before building; 5 compare two valid placements or housing types; 15 improve the plan after seeing an access, heat-loss or service consequence.
+
+Mini-game 2. Balance Green Space and Density
+
+Core interaction summary: Resize homes, parks and public space; simulate reactions.
+
+AI-literacy focus: A narrow goal misses comfort, affordability and biodiversity.
+
+Player objective: Fit enough homes into the district without making it unpleasant or unsustainable.
+
+On screen: A fixed neighbourhood footprint with parks, homes, trees and public spaces competing for room.
+
+Core interaction: Resize and rearrange blocks, then simulate how residents react.
+
+Rules and feedback: More housing increases capacity but can reduce green space, comfort and biodiversity. Too much open space can make the district unaffordable or disconnected.
+
+Escalation/replay: Different resident groups value different things, so there is no single perfect layout.
+
+AI-literacy moment: The child learns to improve the goal they give Florence rather than accepting “maximise homes” as the whole problem.
+
+Handoff: The child now has a neighbourhood that needs working infrastructure.
+
+Discovery Points (25 available): 5 check both green-space and housing indicators; 5 test a different mix; 15 revise the compromise to address the weaker outcome rather than maximise one metric.
+
+Mini-game 3. Choose City Upgrades
+
+Core interaction summary: Choose energy, waste and transport upgrades with budget; compare prediction and result.
+
+AI-literacy focus: AI advice is evidence, not the answer.
+
+Player objective: Decide which energy, waste and transport upgrades the neighbourhood should receive first.
+
+On screen: Upgrade cards, a limited budget and before/after simulations.
+
+Core interaction: Choose upgrades, ask Florence to predict benefits, run the town and compare the prediction with what actually happens.
+
+Rules and feedback: Some upgrades reinforce each other while others solve one problem and create another cost.
+
+Escalation/replay: Budget becomes tighter and later upgrades have delayed effects.
+
+AI-literacy moment: AI advice is useful evidence, not an automatic answer. The child must judge outputs against the goal.
+
+Handoff: Resident reactions reveal whether the plan actually works in everyday life.
+
+Discovery Points (25 available): 5 inspect what an upgrade changes; 5 compare an alternative upgrade; 15 choose based on a stated town need and observe the resulting effect.
+
+Mini-game 4. Resident Challenges
+
+Core interaction summary: Solve local problems and revise after side effects.
+
+AI-literacy focus: Goal → suggestion → judgement → revision.
+
+Player objective: Fix short, concrete problems raised by people living in EcoTown.
+
+On screen: Character cards and small local scenarios such as a long school journey, noisy road or overflowing waste point.
+
+Core interaction: Ask Florence for help, choose or modify a suggestion, implement it and see the resident’s reaction.
+
+Rules and feedback: A fast solution may create a new problem elsewhere. The child can revise the instruction and try again.
+
+Escalation/replay: Later challenges involve two residents whose needs conflict.
+
+AI-literacy moment: Good AI collaboration is iterative: goal → suggestion → judgement → revision.
+
+Handoff: The child finishes EcoTown understanding Florence as a collaborator, setting up City Streets.
+
+Discovery Points (25 available): 5 inspect the resident’s problem and town evidence; 5 test an alternative response; 15 resolve it using evidence from earlier choices rather than Florence’s first suggestion.
+
+Final challenge
+
+Resolve linked resident needs without treating Florence’s first proposal as the final answer.
+
+Creative exploration
+
+Approved direction: My Dream Neighbourhood. Continue customising the child’s own completed town, including houses, trees, parks, street decoration and lighting. Optional: make a cosy street where people can walk to everything. Keep a separate editable creative snapshot.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   How did Florence help?
+
+-   Which town needs conflicted?
+
+-   How did you improve a suggestion?
+
+Mission badge and career connection
+
+Badge (APPROVED): Town Designer. Career connection (APPROVED): “Urban planners design towns and neighbourhoods around the needs of the people who live there.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: The City That Drinks Rain (Sponge City). Selected child-facing draft: “Imagine a city that works like a giant sponge! Some cities use special pavements, parks and wetlands to soak up rainwater instead of letting it flood the streets. They can even collect some of that water and use it later to help plants grow.” Suggested illustration: Colourful cutaway of a street, rain garden and underground water storage. Editorial sources: World Bank, Handbook for Livable and Resilient Cities; World Bank, China’s Sponge City Initiative.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 2. City Streets
+
+AI-literacy focus: Optimisation, goals, relevant data and trade-offs.
+
+Passport AI concept (suggested short display label, based on approved focus): Choosing the right goal.
+
+Design brief: Improve a congested district without optimising for one group at everyone else’s expense. Opening goal frame: compare faster cars, punctual buses and safe crossings before the five mini-games.
+
+Approved mission briefing: “The streets are getting busy! Florence can suggest faster journeys, but helping one person might make life harder for someone else. Can you create streets that work for everyone?”
+
+Opening sequence: Goal Frame (not a mini-game)
+
+Purpose: Establish the core rule before the five mini-games: Florence follows the goal the child gives her, but a narrow goal can create a poor result for everyone else.
+
+On screen: The same crossroads and traffic lights, with an empty Goal frame and three goal cards: cars go faster, the bus arrives on time, and people cross safely.
+
+Core interaction: Place one goal in the frame, run the same junction, compare who benefits and who is left waiting, then try a second goal.
+
+AI-literacy moment: Florence is not deciding what “best” means. She optimises the stated goal; the child is responsible for deciding whether the goal is complete enough.
+
+Mini-game 1. Traffic Detective
+
+Core interaction summary: Follow different journeys and change Florence’s measure from cars to people.
+
+AI-literacy focus: Good optimisation needs relevant data and affected people.
+
+Player objective: Discover what is actually wrong with the congested district before changing anything.
+
+On screen: The district noticeboard with Florence’s initial car count, five waiting travellers and the same streets seen from each person’s journey.
+
+Core interaction: Follow the driver, walk to school, bus journey, nurse and delivery journey; pin where each journey loses time; then change Florence’s request from counting cars or vehicles to counting people and watch the evidence board change.
+
+Rules and feedback: There is no points currency. Progress is shown by evidence pins, journey observations and the noticeboard. The child succeeds by finding where people are delayed or poorly served, not by collecting arbitrary rewards.
+
+Escalation/replay: The child starts with a true but narrow car count, then sees five different human journeys and finally changes what Florence counts. The key shift is from measuring vehicles to understanding people.
+
+AI-literacy moment: Good optimisation depends on choosing relevant data and understanding whose outcomes matter.
+
+Handoff: The evidence becomes the input for the transport-network challenge.
+
+Discovery Points (20 available): 5 check two individual traveller information bubbles; 5 compare two travel needs or constraints; 10 identify a route or access problem, including where Florence’s initial assumption is incomplete.
+
+Mini-game 2. Build the Bus Network
+
+Core interaction summary: Move stops; test coverage against time and deadlines.
+
+AI-literacy focus: A shorter route may exclude people.
+
+Player objective: Build a bus route that gets the district’s twelve morning travellers where they need to be before their deadlines without making the route so long that everyone arrives late.
+
+On screen: A wooden model of the district with twelve travellers, their destinations, movable stop pins, Florence’s suggested route and a clock showing the morning progressing.
+
+Core interaction: Ask Florence for a route based on a chosen objective, run the morning, identify who was left out or arrived late, then pull out and move stop pins. The route redraws through the chosen stops and can be tested again.
+
+Rules and feedback: There is no money or stop budget. The trade-off is time versus coverage: adding a stop can bring more people within walking distance, but every extra stop makes the bus journey longer. Travellers still need to reach school, hospital or work before their deadline.
+
+Escalation/replay: Florence’s first route can be short but leave the far homes unserved. The child then changes stop locations and reruns the same morning until the route serves more people without making the trip too slow. Different stop layouts create different compromises.
+
+AI-literacy moment: Florence can recommend a route for the objective it is given, but the child must test who is actually served and decide whether a faster route is still a good route if some people are excluded.
+
+Handoff: Public transport reduces pressure but road space is still contested.
+
+Discovery Points (20 available): 5 inspect passenger demand before placing a route; 5 compare two route or stop choices; 10 revise after an access, journey-time or coverage consequence.
+
+Mini-game 3. Street Tetris
+
+Core interaction summary: Allocate six street spaces; compare layouts, crossings and shelter placement.
+
+AI-literacy focus: One metric can worsen the system.
+
+Player objective: Redesign a fixed-width street when there is not enough room for everything.
+
+On screen: A cross-section of a road divided into limited slots.
+
+Core interaction: Drag car lanes, bus lanes, cycle lanes, pavements, trees and parking into the available width.
+
+Rules and feedback: Every configuration changes traffic flow, people moved, pollution, safety and accessibility.
+
+Escalation/replay: The child first sees a four-car-lane street fail, then builds a six-space street from ten possible strips, compares it with Florence’s designs for different goals, and finally chooses a crossing and bus-shelter location. The same fixed width forces visible trade-offs every time.
+
+AI-literacy moment: Optimising one visible metric can make the overall system worse.
+
+Handoff: The redesigned street now has to support autonomous transport too.
+
+Discovery Points (20 available): 5 inspect the effect of a street strip before placement; 5 test an alternative six-strip layout or crossing placement; 10 revise after identifying a safety, access, space or traffic trade-off.
+
+Mini-game 4. Self-driving Shuttle
+
+Core interaction summary: Test clear roads and edge cases; select practice examples; retest mixed conditions.
+
+AI-literacy focus: One success does not prove readiness.
+
+Player objective: Test Florence’s autonomous shuttle before deciding it is ready for the city.
+
+On screen: A short driving simulation and a test menu with clear weather, rain, roadworks, cyclist, dog, school crossing and darkness.
+
+Core interaction: Run the EcoShuttle through clear-road and edge-case tests, observe exactly where it fails, select a relevant training/practice set containing many examples of that condition, then retest. Later, combine two conditions in one mixed test.
+
+Rules and feedback: Passing one clear-road test does not prove readiness. The child needs evidence across rain, roadworks, cyclists, animals, school crossings and darkness. A training/practice set improves the relevant capability, but the shuttle still has to be retested; fog, snow and ice remain explicitly unknown.
+
+Escalation/replay: Individual tests come first, followed by mixed tests such as darkness plus a dog. The child learns that passing two conditions separately does not guarantee success when they occur together.
+
+AI-literacy moment: One successful test does not prove an AI system works everywhere.
+
+Handoff: The shuttle joins the rest of the transport system for the finale.
+
+Discovery Points (20 available): 5 check shuttle information or sensor evidence; 5 test a condition such as rain, cyclists, pets or crossing pedestrians; 10 improve the instruction or safety rule after observing a limitation.
+
+Mini-game 5. Morning Rush
+
+Core interaction summary: Run the whole district; inspect outcomes; change and retest.
+
+AI-literacy focus: The child judges whether the system serves people fairly and safely.
+
+Player objective: Run the whole district during a live Monday-morning simulation.
+
+On screen: The whole district viewed from above, the child’s family travelling to school, hospital and offices, and four headline outcomes: arriving on time, pollution, safe journeys and whether every neighbourhood is served.
+
+Core interaction: Run Monday morning, inspect the school, hospital, offices and far homes, judge the four outcomes, ask Florence for one change that helps a chosen goal, place that change and run the morning again.
+
+Rules and feedback: There is no single score to maximise. Improving one outcome can weaken another.
+
+Escalation/replay: After the child improves Monday morning, a concert brings 2,000 people to the park at night. The same transport plan is deliberately reused and fails. The child can change the bus route/frequency, close the park road to cars and deploy shuttles for people who cannot walk far, then rerun Saturday night.
+
+AI-literacy moment: Human priorities decide what “best” means, and a plan that worked under one set of conditions must be checked again when the world changes. The concert is the unexpected-event stress test for Morning Rush, not a sixth core mini-game.
+
+Handoff: The child compares Friday and Saturday, sees that a plan is only good for the conditions it was designed for, then chooses three goals for the district before City Streets reconnects to EcoTown.
+
+Discovery Points (20 available): 5 inspect timetable, shuttle and barrier information; 5 change a meaningful condition rather than only following the highlighted control; 10 demonstrate why the final arrangement works better for people and traffic.
+
+Final challenge
+
+Run the live district simulation and judge whether it works for people, not merely a headline metric.
+
+Creative exploration
+
+Approved direction: Street Studio. Combine attractive street design (roads, crossings, pavements, cycle lanes, stops, decoration) with visible live transport simulation. Optional: design a street where a child can get to school safely.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   What makes an optimisation goal incomplete?
+
+-   Whose data mattered?
+
+-   Why does one successful shuttle test not prove readiness?
+
+Mission badge and career connection
+
+Badge (APPROVED): Transport Planner. Career connection (APPROVED): “Transport planners design roads and travel networks that help different people get around.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: The Phantom Traffic Jam. Selected child-facing draft: “Did you know that traffic jams can appear even when there hasn’t been an accident? When one driver brakes, the driver behind may brake a little harder. This creates a wave of slowing cars that travels backwards along the road, even while the cars themselves move forwards.” Suggested illustration: Aerial row of cars, showing a backward-moving braking wave. Editorial source: MIT News, Mathematicians take aim at ‘phantom’ traffic jams.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 3. Sky Routes
+
+AI-literacy focus: Autonomy, constraints and human oversight.
+
+Passport AI concept (suggested short display label, based on approved focus): Autonomy and human oversight.
+
+Design brief: Create a safe drone-delivery system above the city. Free flight becomes unsafe when vehicles, people, weather and emergencies compete for space.
+
+Approved mission briefing: “Your delivery drones need to share the sky! They can fly on their own, but they still need rules and someone ready to help when things go wrong.”
+
+Approved exception: Drone Pilot Licence retains its guided manual core interaction. Free, unlimited manual drone flight is reserved for creative exploration.
+
+Mini-game 1. Drone Pilot Licence
+
+Core interaction summary: Manually steer, climb and descend through a city route.
+
+AI-literacy focus: Free flight becomes unsafe without constraints.
+
+Player objective: Fly one short city route manually and discover why unrestricted airspace becomes unsafe.
+
+On screen: A simple third-person flight view with towers, schools, airport zones, birds and landing areas.
+
+Core interaction: Steer, climb, descend and land while responding to Florence’s warnings.
+
+Rules and feedback: Near misses, restricted-zone entries, noise and rough landings reduce the flight score.
+
+Escalation/replay: Weather and moving obstacles are added on replay.
+
+AI-literacy moment: Manual control works for one vehicle, but scaling requires rules that autonomous systems can follow.
+
+Handoff: The child now understands why the city needs planned landing infrastructure.
+
+Discovery Points (20 available): 5 check route hazards before take-off; 5 test a safer height, speed or path; 10 adjust flight behaviour after a near miss, poor visibility or restricted area.
+
+Mini-game 2. Landing Pad Planner
+
+Core interaction summary: Place pads near destinations without noise, crowding or safety problems.
+
+AI-literacy focus: Convenience can create costs for others.
+
+Player objective: Place a limited number of landing pads where they are useful without putting them in unsafe or disruptive locations.
+
+On screen: A city map with homes, hospital, shops, school, airport and emergency sites.
+
+Core interaction: Drag landing pads onto candidate rooftops or sites and run demand simulations.
+
+Rules and feedback: Distance, noise, safety and access compete. The closest location is not always acceptable.
+
+Escalation/replay: New destinations and changing demand force the network to be reconsidered.
+
+AI-literacy moment: Humans decide the infrastructure and boundaries within which autonomous systems operate.
+
+Handoff: With destinations set, the player defines the airspace rules between them.
+
+Discovery Points (20 available): 5 inspect people, buildings, noise and safety constraints; 5 compare two pad locations; 10 select or revise a location based on competing needs, not shortest distance alone.
+
+Mini-game 3. Airspace Rule Builder
+
+Core interaction summary: Set no-fly zones, separation, altitude and weather rules; test them.
+
+AI-literacy focus: Autonomy needs explicit boundaries.
+
+Player objective: Design the rules that an autonomous fleet will follow.
+
+On screen: A layered 3D city map with no-fly zones, altitude bands, separation distances and weather restrictions.
+
+Core interaction: Draw zones, set minimum distances and define rules, then release a small fleet to test them.
+
+Rules and feedback: Loose rules create near misses; overly strict rules produce delays and unusable routes.
+
+Escalation/replay: Bird migration, airport restrictions, bad weather and sensor failures appear.
+
+AI-literacy moment: Autonomy is not absence of human control. Humans specify the constraints.
+
+Handoff: The rules are tested under a high-priority emergency.
+
+Discovery Points (20 available): 5 inspect what each rule controls; 5 test a weaker or stronger rule set; 10 revise rules after discovering a safety, fairness or efficiency gap.
+
+Mini-game 4. Emergency Priority
+
+Core interaction summary: Reorganise traffic for medical or rescue drone.
+
+AI-literacy focus: Human judgement matters when default priorities fail.
+
+Player objective: Get a medical or rescue drone through crowded airspace without creating a new accident.
+
+On screen: A live air-traffic view with dozens of moving vehicles and one urgent flight.
+
+Core interaction: Change priority rules, reserve corridors or temporarily redirect other vehicles.
+
+Rules and feedback: Clearing too much airspace creates delays; clearing too little blocks the emergency route.
+
+Escalation/replay: Later emergencies happen during weather or landing-pad closures.
+
+AI-literacy moment: Autonomous systems need rules for exceptions and high-stakes priorities.
+
+Handoff: The child’s rules now face the full-scale fleet.
+
+Discovery Points (20 available): 5 check emergency details and current airspace; 5 compare two priorities; 10 intervene in automation with a clear reason when the default plan creates unacceptable risk.
+
+Mini-game 5. Fleet Control
+
+Core interaction summary: Release larger fleet and improve rules.
+
+AI-literacy focus: Rules can scale, but still need oversight.
+
+Player objective: Keep roughly 30 autonomous vehicles moving safely when individual control is impossible.
+
+On screen: A living city sky full of deliveries, taxis and emergency flights.
+
+Core interaction: Observe patterns, pause the simulation, adjust constraints and rerun rather than steering vehicles one by one.
+
+Rules and feedback: Safety incidents, journey completion, delay and noise are tracked together.
+
+Escalation/replay: Random closures, weather and demand spikes make each run slightly different.
+
+AI-literacy moment: The human role shifts from controlling every action to designing and monitoring the system.
+
+Handoff: The city’s autonomy lesson leads into understanding how AI learns patterns.
+
+Discovery Points (20 available): 5 inspect fleet status; 5 test a revised allocation or route; 10 balance several drones safely when conditions change.
+
+Final challenge
+
+Manage a busy fleet using robust constraints and human intervention rather than individual control of every drone.
+
+Creative exploration
+
+Approved direction: Drone Playground. Free/manual flight in creative mode, with landing pads, drone personalisation and optional fictional parcel deliveries. The existing guided Drone Pilot Licence mini-game remains in the core as an explicit exception; preserve its guided controls and AI autonomy/oversight learning. Unlimited, unstructured manual flight is available only during creative exploration.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   Why does autonomy need boundaries?
+
+-   What makes an airspace rule useful?
+
+-   When should a human intervene?
+
+Mission badge and career connection
+
+Badge (APPROVED): Drone Mission Commander. Career connection (APPROVED): “Drone engineers design and test flying machines to help them operate safely.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: Flying Lifesavers. Selected child-facing draft: “In some parts of the world, drones help deliver medicines and vaccines to communities that are difficult to reach by road. They can carry important supplies across mountains and water, helping people receive healthcare even when traditional transport is difficult.” Suggested illustration: Drone carrying a medical delivery across a remote landscape. Editorial source: UNICEF, Drones to reach the last mile.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 4. Robot Farm
+
+AI-literacy focus: Training data, uncertainty, generalisation and testing.
+
+Passport AI concept (suggested short display label, based on approved focus): Learning from examples.
+
+Design brief: Train and supervise a farm robot across crops, weeds and changing seasons.
+
+Approved mission briefing: “Meet your new farm robot! It learns from the examples you show it, but unfamiliar crops might confuse it. Can you teach it to become a brilliant farming companion?”
+
+Mini-game 1. Training Table
+
+Core interaction summary: Label ripe, unripe and rotten produce.
+
+AI-literacy focus: Training data needs variety.
+
+Player objective: Teach the farm robot the difference between ripe, unripe and rotten produce.
+
+On screen: A conveyor of fruit and vegetables with drag-and-drop labels.
+
+Core interaction: Label examples, train the robot and immediately test it on a fresh batch.
+
+Rules and feedback: Accuracy improves with useful examples, but overusing near-identical examples creates blind spots.
+
+Escalation/replay: New colours, shapes and varieties appear.
+
+AI-literacy moment: AI pattern recognition depends on examples, not human-like understanding.
+
+Handoff: The trained robot moves into the real field.
+
+Discovery Points (20 available): 5 inspect whether examples are varied; 5 add or compare a missing example type; 10 improve the set after observing a bias or blind spot.
+
+Mini-game 2. Weed Hunt
+
+Core interaction summary: Separate crops from weeds; inspect mistakes.
+
+AI-literacy focus: Classifications can be confidently wrong.
+
+Player objective: Help the robot distinguish crops from weeds in messy field conditions.
+
+On screen: A top-down field scanner with plants partly hidden by mud, shadows and overlap.
+
+Core interaction: Mark examples, let the robot classify the field and inspect its mistakes.
+
+Rules and feedback: False positives damage crops; false negatives leave weeds behind.
+
+Escalation/replay: Lighting, growth stage and rare plants make the patterns less obvious.
+
+AI-literacy moment: Training examples need to represent the real conditions where the AI will work.
+
+Handoff: The child now uses patterns to diagnose plant health.
+
+Discovery Points (20 available): 5 check why the robot identified a plant as a weed; 5 test a lookalike or uncertain plant; 10 correct a false positive or false negative using visible evidence.
+
+Mini-game 3. Crop Doctor
+
+Core interaction summary: Compare leaves, colours and symptoms.
+
+AI-literacy focus: Several clues matter before diagnosis.
+
+Player objective: Identify which plants may be sick without treating every unusual leaf as disease.
+
+On screen: Close-up leaves, colour patterns and symptom cards, plus Florence’s confidence estimate.
+
+Core interaction: Compare examples, ask for an AI classification and decide whether to treat, monitor or collect more evidence.
+
+Rules and feedback: Unnecessary treatment wastes resources; missed disease spreads.
+
+Escalation/replay: Similar-looking symptoms and rare conditions are added.
+
+AI-literacy moment: Pattern recognition can be useful while still being uncertain.
+
+Handoff: The farm now needs predictive decisions about water.
+
+Discovery Points (20 available): 5 inspect more than one symptom; 5 compare two possible causes; 10 revise the recommendation when evidence does not support the first diagnosis.
+
+Mini-game 4. Water Predictor
+
+Core interaction summary: Use soil, weather and history to plan irrigation.
+
+AI-literacy focus: Patterns can fail in new conditions.
+
+Player objective: Decide which beds are likely to need water next.
+
+On screen: Soil readings, recent weather, previous watering and crop condition.
+
+Core interaction: Compare Florence’s prediction with the evidence and choose where limited water should go.
+
+Rules and feedback: Overwatering and underwatering both reduce yield.
+
+Escalation/replay: Weather changes and unusual crop conditions make old patterns less reliable.
+
+AI-literacy moment: Pattern-based systems can extend from classification into prediction, but depend on relevant data.
+
+Handoff: The robot is ready for a new season that looks different from its training set.
+
+Discovery Points (20 available): 5 check weather, soil or crop information; 5 compare a prediction under different conditions; 10 adjust the plan after discovering that a simple pattern fails in a new condition.
+
+Mini-game 5. New Season Harvest
+
+Core interaction summary: Run robot in unfamiliar light, colours and crop varieties.
+
+AI-literacy focus: Generalisation must be tested.
+
+Player objective: Keep the robot useful when the new season changes colours, lighting and crop varieties.
+
+On screen: A busy harvest field where the previously trained model suddenly makes obvious mistakes.
+
+Core interaction: Identify the failure pattern, add better examples, retrain and run the harvest again.
+
+Rules and feedback: Simply adding more old examples does not fix a new-condition problem.
+
+Escalation/replay: Different seasonal shifts can appear on replay.
+
+AI-literacy moment: AI performance depends on how well training examples match the real world.
+
+Handoff: The child leaves Robot Farm ready to question AI confidence in Wildlife Detective.
+
+Discovery Points (20 available): 5 inspect what has changed since training; 5 test the robot in a new seasonal condition; 10 update the system or escalate to human judgement where confidence is low.
+
+Final challenge
+
+Make the robot reliable in conditions beyond the examples it first saw.
+
+Creative exploration
+
+Approved direction: My Robot Farm. Customise the robot’s appearance, move/arrange objects and decorative farm elements, crops and weeds; experiment with training examples and conditions. Optional: create a tricky patch for the robot to learn from.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   Why do varied examples matter?
+
+-   What is a false positive?
+
+-   When should the robot ask for help?
+
+Mission badge and career connection
+
+Badge (APPROVED): Robot Trainer. Career connection (APPROVED): “Robotics engineers teach and test robots so they can work in different situations.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: The Strawberry-Picking Robot. Selected child-facing draft: “Scientists have developed a robot with soft fingers that can pick delicate strawberries. It uses cameras and AI to find the fruit, even when leaves hide it, and handles the strawberries gently so they don’t become squashed.” Suggested illustration: Robot gently picking a ripe strawberry beneath leafy plants. Editorial source: Washington State University, Researchers design robot that can pick hidden strawberries.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 5. Wildlife Detective
+
+AI-literacy focus: Evidence quality, confidence and inference.
+
+Passport AI concept (suggested short display label, based on approved focus): Checking evidence.
+
+Design brief: Investigate wildlife decline without jumping to the first plausible explanation.
+
+Approved mission briefing: “Something strange is happening by the river. Florence can help you spot clues, but sounding certain isn't the same as being right. Can you uncover the real story?”
+
+Mini-game 1. Camera Trap
+
+Core interaction summary: Identify wildlife from imagery; compare Florence’s confidence.
+
+AI-literacy focus: Confidence needs evidence.
+
+Player objective: Identify wildlife from underwater and trail-camera images without treating Florence’s label as fact.
+
+On screen: Clear and blurry photographs with species choices and confidence indicators.
+
+Core interaction: Compare the image, Florence’s prediction and reference evidence before confirming or questioning the label.
+
+Rules and feedback: Correctly identifying uncertain cases earns investigation evidence, not just accuracy points.
+
+Escalation/replay: Similar species, poor light and partial images appear.
+
+AI-literacy moment: Confidence is not certainty.
+
+Handoff: One tagged animal begins behaving strangely, creating a different kind of evidence.
+
+Discovery Points (20 available): 5 inspect more than one image clue; 5 compare possible species or explanations; 10 record a conclusion only when visual evidence supports it.
+
+Mini-game 2. Animal Tracker
+
+Core interaction summary: Compare actual movement with predicted route.
+
+AI-literacy focus: Predictions need updating.
+
+Player objective: Follow a tagged animal and work out why its movement no longer matches Florence’s predicted route.
+
+On screen: A habitat map with a live tracking dot, predicted path and environmental landmarks.
+
+Core interaction: Follow the trail, choose observation points and investigate deviations.
+
+Rules and feedback: The shortest explanation may be wrong; the child can inspect food, noise, water or habitat changes.
+
+Escalation/replay: The tracker briefly loses signal or the animal doubles back.
+
+AI-literacy moment: A prediction based on past patterns can fail when the environment changes.
+
+Handoff: The route points the investigation towards the river.
+
+Discovery Points (20 available): 5 check movement evidence rather than assuming a route; 5 compare two tracking clues; 10 revise the animal’s likely journey when new information contradicts the first theory.
+
+Mini-game 3. Water Lab
+
+Core interaction summary: Interpret oxygen, temperature and pollution samples.
+
+AI-literacy focus: Domain evidence explains observations.
+
+Player objective: Test whether the river itself is contributing to the wildlife decline.
+
+On screen: Sample locations and simple readings for oxygen, temperature, clarity and pollution.
+
+Core interaction: Choose where to sample, run quick lab tests and compare readings across locations.
+
+Rules and feedback: One abnormal reading is not enough to prove the cause.
+
+Escalation/replay: Some sensors disagree or produce borderline values.
+
+AI-literacy moment: Verification means gathering independent evidence, not repeatedly asking the same AI.
+
+Handoff: The child now has several evidence types to combine spatially.
+
+Discovery Points (20 available): 5 inspect at least two water-quality measures; 5 compare healthy and unhealthy samples; 10 link evidence to a defensible habitat conclusion.
+
+Mini-game 4. Evidence Map
+
+Core interaction summary: Combine tracks, imagery, sightings and sensors.
+
+AI-literacy focus: Reliable conclusions need cross-source evidence.
+
+Player objective: Combine animal tracks, camera sightings, drone imagery and water readings to locate the strongest pattern.
+
+On screen: A large map where evidence layers can be switched on and off.
+
+Core interaction: Overlay evidence, mark hotspots and compare competing explanations.
+
+Rules and feedback: A theory must explain several pieces of evidence, not just one striking clue.
+
+Escalation/replay: A misleading clue points to the wrong area unless the child checks another layer.
+
+AI-literacy moment: Multiple independent sources can strengthen or weaken an AI-supported conclusion.
+
+Handoff: The map narrows the possibilities for the final case.
+
+Discovery Points (20 available): 5 place evidence from two sources; 5 test whether sources support the same explanation; 10 identify a gap, contradiction or uncertainty before making a claim.
+
+Mini-game 5. Case File
+
+Core interaction summary: Reject weak conclusion; build final case.
+
+AI-literacy focus: Evidence, inference and uncertainty differ.
+
+Player objective: Decide the most likely cause of the wildlife decline and defend the conclusion.
+
+On screen: A detective board with competing hypotheses and all collected evidence.
+
+Core interaction: Drag evidence under each theory, reject at least one Florence conclusion and present the final case.
+
+Rules and feedback: The best case is the one supported by multiple relevant clues, not the AI’s most confident statement.
+
+Escalation/replay: Different runs can change one misleading clue.
+
+AI-literacy moment: Important decisions require evidence-based judgement when AI outputs are uncertain.
+
+Handoff: The child moves from present evidence to forecasting the future in Power City.
+
+Discovery Points (20 available): 5 review evidence strength; 5 compare strong and weak conclusions; 10 submit a case that distinguishes evidence, inference and uncertainty.
+
+Final challenge
+
+Submit a defensible case that distinguishes evidence, inference and uncertainty.
+
+Creative exploration
+
+Approved direction: My Nature Reserve. Make a nature reserve designer rather than a mystery-builder; create habitats, introduce wildlife, place cameras and watch animated animal activity. Optional: create a reserve that attracts different species.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   Is confidence proof?
+
+-   Why use several sources?
+
+-   What should happen when evidence conflicts?
+
+Mission badge and career connection
+
+Badge (APPROVED): Wildlife Investigator. Career connection (APPROVED): “Ecologists investigate wildlife and use different kinds of evidence to understand the natural world.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: The Invisible Animal Detective. Selected child-facing draft: “Animals leave tiny traces of themselves behind, including DNA. Scientists can collect water from a river and analyse it to discover which species may have been there, even without seeing a single animal. This technique is known as environmental DNA, or eDNA.” Suggested illustration: River water sample with magnified DNA traces and animal silhouettes. Editorial source: US Geological Survey, Environmental DNA (eDNA).
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 6. Power City
+
+AI-literacy focus: Forecasts, uncertainty, optimisation and resilience.
+
+Passport AI concept (suggested short display label, based on approved focus): Forecasts and uncertainty.
+
+Design brief: Keep a future city powered as demand and renewable supply change.
+
+Approved mission briefing: “The city needs electricity day and night. Florence can predict what might happen, but the weather and people's needs can change. Can you keep the city powered?”
+
+Mini-game 1. Demand Detective
+
+Core interaction summary: Find demand patterns.
+
+AI-literacy focus: Patterns support planning, not certainty.
+
+Player objective: Find the repeating patterns in when the city uses electricity.
+
+On screen: A simplified day timeline with homes, school, transport and businesses lighting up as demand rises and falls.
+
+Core interaction: Scrub through yesterday’s demand, mark peaks and connect them to real events.
+
+Rules and feedback: Correct patterns improve Florence’s first forecast.
+
+Escalation/replay: Weekends, school days and events create different shapes.
+
+AI-literacy moment: Forecasts begin with patterns in past and current data.
+
+Handoff: Demand is only half the problem; renewable supply depends on weather.
+
+Discovery Points (20 available): 5 inspect when and why demand changes; 5 compare two demand patterns; 10 plan for a peak based on evidence rather than reacting after failure.
+
+Mini-game 2. Weather Watch
+
+Core interaction summary: Translate weather into renewable supply estimates.
+
+AI-literacy focus: Forecasts are useful, not certain.
+
+Player objective: Estimate how much solar and wind power the city is likely to receive.
+
+On screen: Animated clouds, wind indicators and a changing forecast timeline.
+
+Core interaction: Translate weather information into expected renewable supply and compare Florence’s estimate with the child’s.
+
+Rules and feedback: Forecast confidence falls when weather is unstable.
+
+Escalation/replay: Fast-changing cloud and wind conditions make a single forecast less reliable.
+
+AI-literacy moment: A prediction is a probability-informed estimate, not knowledge of the future.
+
+Handoff: The child now has predicted demand and predicted supply, but needs storage.
+
+Discovery Points (20 available): 5 check weather information and its energy implications; 5 compare two forecasts; 10 change the plan after finding that one source will produce less power.
+
+Mini-game 3. Battery Boss
+
+Core interaction summary: Choose when to store or release electricity.
+
+AI-literacy focus: Storage decisions involve future uncertainty.
+
+Player objective: Decide when to store energy and when to release it.
+
+On screen: A battery bank, supply/demand graph and city systems drawing power.
+
+Core interaction: Charge during surplus and discharge during shortages while preserving reserve capacity.
+
+Rules and feedback: Filling too early can waste later surplus; emptying too soon creates vulnerability.
+
+Escalation/replay: Larger demand swings and uncertain weather are added.
+
+AI-literacy moment: Forecasts support decisions, but people still need strategies for uncertainty.
+
+Handoff: The player takes control of the whole grid.
+
+Discovery Points (20 available): 5 inspect battery level and likely future need; 5 test storing versus releasing power; 10 revise after seeing the effect on the wider grid.
+
+Mini-game 4. Grid Balancer
+
+Core interaction summary: Keep city systems supplied live.
+
+AI-literacy focus: Optimise across several needs.
+
+Player objective: Keep homes, transport, farms and businesses powered as conditions change live.
+
+On screen: A real-time city grid with power flows and priority controls.
+
+Core interaction: Adjust generation, battery use and non-essential demand while time runs continuously.
+
+Rules and feedback: Blackouts, waste, cost and emissions move together.
+
+Escalation/replay: Heatwaves, public events and sudden transport demand appear.
+
+AI-literacy moment: Forecasting is valuable because it improves decisions before the future arrives.
+
+Handoff: The final challenge deliberately breaks the forecast.
+
+Discovery Points (20 available): 5 identify the source of imbalance; 5 compare two balancing actions; 10 reach a stable outcome without merely maximising one energy source.
+
+Mini-game 5. Blackout Challenge
+
+Core interaction summary: Respond when surprise makes forecast wrong.
+
+AI-literacy focus: Update when reality changes.
+
+Player objective: Recover when an unexpected event makes the forecast wrong.
+
+On screen: A storm, equipment failure or sudden event causes predicted supply or demand to diverge sharply from reality.
+
+Core interaction: Identify what changed, protect essential services and rebuild the plan.
+
+Rules and feedback: Blindly following the original forecast causes cascading problems.
+
+Escalation/replay: Different surprise events can be used on replay.
+
+AI-literacy moment: Good AI use includes updating decisions when reality differs from the prediction.
+
+Handoff: Chapter 1 ends with the city functioning, ready for the more social AI systems of Chapter 2.CHAPTER 2 — RUN THE WORLD
+
+Discovery Points (20 available): 5 inspect evidence behind the blackout risk; 5 test an emergency response; 10 recover the grid through a considered sequence and explain the key trade-off.
+
+Final challenge
+
+Recover a resilient plan after an unpredicted event.
+
+Creative exploration
+
+Approved direction: Light Up My Island (combined Energy Island, Light Up My City and simple Weather Playground controls). Start with a visually varied island; place and personalise houses, parks, streets, public buildings, lighting and energy infrastructure. Intuitive geographical constraints govern placement, e.g. wind/solar infrastructure and any additional technologies in appropriate landscapes. Watch the city and animated power flows come alive in daytime/night-time; optionally change weather and observe effects. Start with existing solar, wind and battery assets; geothermal (as clarified), wave, nuclear or hydroelectric assets are possible additional creative options only if they materially improve play and are feasible, not mandatory new technologies. No failure score, compulsory supply target, budget gate or Discovery Points. Keep the existing forecast, storage, balancing and blackout mini-games unchanged.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   Why are forecasts uncertain?
+
+-   What does a battery do?
+
+-   What changed when the forecast failed?
+
+Mission badge and career connection
+
+Badge (APPROVED): Energy Engineer. Career connection (APPROVED): “Energy engineers design systems that balance electricity generation, storage and demand.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: The Power Beneath Your Feet. Selected child-facing draft: “Deep beneath Earth’s surface, there are rocks and fluids that contain natural heat. In suitable locations, engineers can use this heat to generate electricity. This is called geothermal energy, which means energy from the heat of the Earth.” Suggested illustration: Cutaway of underground hot rocks, rising heat and a simple above-ground power station. Editorial source: US Department of Energy, Geothermal Electricity Generation.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Catalogue | Games 7–12
+
+Game 7. Festival Frenzy
+
+AI-literacy focus: Personalisation, filter bubbles and verification.
+
+Passport AI concept (suggested short display label, based on approved focus): Algorithmic recommendations.
+
+Design brief: Run a festival where Florence personalises experiences, then discover how narrow prediction and false content change behaviour.
+
+Approved mission briefing: “Have you ever wondered why a computer keeps suggesting things you might like? At Festival Frenzy, Florence learns from what visitors do. Discover how her recommendations shape what people see, choose and miss.”
+
+Mini-game 1. Swipe the Line-up
+
+Core interaction summary: Like, skip and replay activities; see Florence learn.
+
+AI-literacy focus: Systems learn from behaviour.
+
+Player objective: Teach Florence what the player appears to like through behaviour rather than a questionnaire.
+
+On screen: A colourful stream of bands, games, food, sports and festival activities.
+
+Core interaction: Swipe like, skip, replay or linger. Florence visibly updates a taste profile after each action.
+
+Rules and feedback: The player is never asked to type preferences. The recommender infers them from behavioural signals.
+
+Escalation/replay: Similar-looking choices test whether the system overgeneralises from a few early actions.
+
+AI-literacy moment: Recommendation systems learn from what people do, not just what they explicitly say.
+
+Handoff: Florence uses the new profile to build a personalised festival route.
+
+Discovery Points (20 available): 5 notice a pattern in repeated recommendations; 5 deliberately choose an unfamiliar option; 10 explain how repeated choices narrow later recommendations.
+
+Mini-game 2. For You Festival
+
+Core interaction summary: Create routes for visitors with different interests.
+
+AI-literacy focus: No universal best recommendation.
+
+Player objective: Help several visitors enjoy the same festival through different personalised routes.
+
+On screen: A large animated festival map and three or four character profiles with different interests.
+
+Core interaction: Follow Florence’s route for each visitor, then adjust recommendations when the route does not fit the person as well as expected.
+
+Rules and feedback: Enjoyment, walking time, variety and missed opportunities are visible.
+
+Escalation/replay: One character has mixed or changing interests, making simple profiling less accurate.
+
+AI-literacy moment: Personalisation can be genuinely useful, but there is no universal “best” recommendation.
+
+Handoff: One visitor’s feed starts becoming suspiciously narrow.
+
+Discovery Points (20 available): 5 inspect why a recommendation appeared; 5 compare two recommendation profiles; 10 adjust inputs to create a more varied and useful result.
+
+Mini-game 3. The Bubble
+
+Core interaction summary: Restore variety when one visitor sees only more of the same.
+
+AI-literacy focus: Optimisation can reduce discovery.
+
+Player objective: Break a visitor out of a recommendation loop that keeps showing more of the same thing.
+
+On screen: The festival visually narrows until almost every suggestion belongs to one category.
+
+Core interaction: Introduce controlled novelty, change recommendation weights and test whether the visitor still enjoys the experience.
+
+Rules and feedback: Too much novelty makes recommendations irrelevant; too little traps the visitor in repetition.
+
+Escalation/replay: Different bubbles form around gaming, music, food or sport.
+
+AI-literacy moment: Optimising for predicted preference can reduce discovery and create filter bubbles.
+
+Handoff: The system’s influence becomes much larger when one act starts trending.
+
+Discovery Points (20 available): 5 identify missing viewpoints or content; 5 test a choice outside the established pattern; 10 widen the filter bubble through deliberate action.
+
+Mini-game 4. Go Viral!
+
+Core interaction summary: Manage crowd effects when one performer trends.
+
+AI-literacy focus: Ranking shapes behaviour.
+
+Player objective: Keep the festival functioning when one performer suddenly dominates the recommendation feed.
+
+On screen: A live crowd simulation with thousands of tiny visitors moving towards stages.
+
+Core interaction: Watch the ranking change, reroute crowds, open alternative attractions and adjust how aggressively Florence promotes the trend.
+
+Rules and feedback: Queue length, crowd density, stage utilisation and visitor satisfaction move in real time.
+
+Escalation/replay: The trend begins naturally, then Florence’s recommendations amplify it further.
+
+AI-literacy moment: Recommendation systems do not merely predict behaviour; ranking can actively shape behaviour and popularity.
+
+Handoff: A second viral item appears, but this time the content itself may be false.
+
+Discovery Points (20 available): 5 check the source or evidence behind a popular claim; 5 compare reliable and unreliable posts; 10 decide whether to share, slow down or verify based on evidence.
+
+Mini-game 5. Fake Out!
+
+Core interaction summary: Verify convincing AI clip before amplification.
+
+AI-literacy focus: Realistic and popular can still be false.
+
+Player objective: Stop a fake secret-show announcement from causing festival-wide chaos.
+
+On screen: A convincing AI-generated video clip, a rapidly rising engagement counter, crowd movement and a set of possible evidence sources.
+
+Core interaction: Trace the original account, check the official schedule, compare trusted sources and stop amplification before the crowd reaches the wrong stage.
+
+Rules and feedback: Popularity and realism do not count as verification. The child needs source evidence.
+
+Escalation/replay: The fake becomes more convincing or is reposted by accounts that look increasingly official.
+
+AI-literacy moment: Synthetic content can be persuasive, and recommendation systems can amplify false information because it is engaging.
+
+Handoff: The child enters Impossible Inventions understanding that generated content also needs human judgement.
+
+Discovery Points (20 available): 5 inspect misleading cues; 5 compare competing explanations; 10 identify the manipulation and explain why popularity is not evidence.
+
+Final challenge
+
+Keep recommendations useful, varied and trustworthy as popularity shifts crowds.
+
+Creative exploration
+
+Approved direction: Festival Studio. Visually design festival stages, activities, decoration and line-up, with a preview of recommendations from fictional visitor profiles. Optional: help a visitor discover something unexpected.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   What teaches a recommender?
+
+-   What is a filter bubble?
+
+-   Why is popularity not proof?
+
+Mission badge and career connection
+
+Badge (APPROVED): Algorithm Explorer. Career connection (APPROVED): “Recommendation system engineers design and test algorithms that suggest what people might enjoy watching, listening to or exploring next.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: The Musical Fingerprint. Selected child-facing draft: “Music recognition technology can identify a song by creating a digital signature from its sound. It compares that signature against a collection of known songs to find a match. It’s a little like recognising a person by their fingerprint, but using music instead!” Suggested illustration: Musical sound wave transforming into a distinctive patterned fingerprint. Editorial source: Apple Developer, Explore ShazamKit.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 8. Impossible Inventions
+
+AI-literacy focus: Creativity, constraints, prototyping and iteration.
+
+Passport AI concept (suggested short display label, based on approved focus): Testing and improving ideas.
+
+Design brief: Build a ridiculous but genuinely useful invention with Florence, then test it in the real world.
+
+Approved mission briefing: “Today you're an inventor! Florence has some wonderfully unusual ideas, but an impressive invention isn't always a useful one. Can you build, test and improve your creation?”
+
+Mini-game 1. Crazy Brief
+
+Core interaction summary: Combine user, need and odd constraint.
+
+AI-literacy focus: Humans define purpose and constraints.
+
+Player objective: Create a bizarre but meaningful invention challenge.
+
+On screen: Three spinning or selectable card decks: user, problem and ridiculous constraint.
+
+Core interaction: Combine cards such as “dog + get upstairs + no stairs” or “pizza delivery + cross a river + keep it hot”.
+
+Rules and feedback: The brief must contain a clear user and problem before Florence can generate ideas.
+
+Escalation/replay: Later rounds add budget, material or environmental constraints.
+
+AI-literacy moment: Humans define purpose and constraints before generative AI can be useful.
+
+Handoff: Florence turns the brief into a burst of concepts.
+
+Discovery Points (20 available): 5 identify the real need within an absurd request; 5 compare two constraints; 10 turn the brief into a specific problem worth solving.
+
+Mini-game 2. Idea Storm
+
+Core interaction summary: Judge Florence’s strange concepts and keep useful parts.
+
+AI-literacy focus: Generation is not judgement.
+
+Player objective: Judge six fast AI-generated ideas without simply picking the flashiest one.
+
+On screen: Six animated concept cards with sketches, names and short descriptions.
+
+Core interaction: Mark each idea as useful, useless or “steal this part”, then compare the strongest pieces.
+
+Rules and feedback: Some polished ideas deliberately hide obvious practical flaws.
+
+Escalation/replay: Later concepts become more plausible-looking but less aligned to the actual brief.
+
+AI-literacy moment: Generative AI is excellent at producing possibilities, but generation is not judgement or understanding.
+
+Handoff: The best components become parts for the child’s own prototype.
+
+Discovery Points (20 available): 5 inspect what Florence’s ideas assume; 5 combine or contrast two ideas; 10 reject an appealing idea because it fails an important constraint.
+
+Mini-game 3. Frankenstein Builder
+
+Core interaction summary: Combine components into prototype.
+
+AI-literacy focus: Humans remix and improve AI material.
+
+Player objective: Build one strange invention by combining parts from several AI concepts.
+
+On screen: A workshop bench with wheels, bodies, sensors, materials, attachments and mechanisms.
+
+Core interaction: Drag components together, rotate and connect them, then preview how the invention is supposed to work.
+
+Rules and feedback: Components have weight, cost, power and compatibility limits.
+
+Escalation/replay: The child cannot afford every attractive feature and must choose what matters.
+
+AI-literacy moment: Human creativity can remix, reject and improve AI-generated material rather than accepting one complete output.
+
+Handoff: The prototype moves to destructive testing.
+
+Discovery Points (20 available): 5 check how parts interact; 5 test a meaningful combination; 10 revise after a conflict, cost or safety problem appears.
+
+Mini-game 4. Crash Test
+
+Core interaction summary: Stress-test through drops, heat, water or overload.
+
+AI-literacy focus: Plausible ideas need testing.
+
+Player objective: Discover whether the invention actually survives the real world.
+
+On screen: A dramatic test chamber with drop, shake, soak, heat, overload and obstacle options.
+
+Core interaction: Choose tests and watch the prototype fail physically, sometimes in exaggerated comic ways.
+
+Rules and feedback: Each failure reveals a design weakness and sends the child back to make one modification.
+
+Escalation/replay: Later inventions must survive combinations of tests.
+
+AI-literacy moment: A plausible generated concept still needs real-world testing.
+
+Handoff: The surviving prototype is ready for actual users.
+
+Discovery Points (20 available): 5 inspect why the prototype fails; 5 test it under a different condition; 10 improve the design based on the failure.
+
+Mini-game 5. Inventor Showdown
+
+Core interaction summary: Respond to conflicting reactions and redesign.
+
+AI-literacy focus: Values determine useful feedback.
+
+Player objective: Win the invention competition by responding intelligently to conflicting user reactions.
+
+On screen: Three animated judges or users trying the invention and giving different feedback.
+
+Core interaction: Decide which criticism matters, make one final redesign and present the finished invention.
+
+Rules and feedback: The child cannot satisfy every request, so the final score rewards fit to the original purpose rather than universal approval.
+
+Escalation/replay: Different judge combinations create different trade-offs.
+
+AI-literacy moment: Humans decide which goals and feedback matter; AI cannot determine the meaning of “best” without those values.
+
+Handoff: The child moves from generated ideas into the personal-data questions of the smart home.
+
+Discovery Points (20 available): 5 compare the solution against the original brief; 5 compare it with a plausible alternative; 10 defend the final design through evidence and trade-offs.
+
+Final challenge
+
+Defend an invention that meets its original brief rather than merely looking impressive.
+
+Creative exploration
+
+Approved direction: Invention Workshop. Combine prebuilt components, colours and functions to create both genuinely useful inventions and delightfully ridiculous machines, then run a playful visual test. Optional: solve a silly everyday problem using only three parts.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   Why do constraints help?
+
+-   What does a prototype test reveal?
+
+-   Which feedback should matter most?
+
+Mission badge and career connection
+
+Badge (APPROVED): Inventor. Career connection (APPROVED): “Product designers turn creative ideas into prototypes, test them and improve their designs.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: The Wallpaper Nobody Wanted. Selected child-facing draft: “Bubble Wrap was originally invented by two engineers who wanted to make an unusual textured wallpaper. Their wallpaper wasn’t a success, but they discovered that the material was useful for protecting objects. Sometimes a failed invention can become an entirely different success!” Suggested illustration: Bubble-textured wallpaper beside a safely wrapped parcel. Editorial source: Sealed Air, Our History.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 9. Operation Surprise
+
+AI-literacy focus: Privacy, consent, data minimisation, inference and contextual disclosure.
+
+Passport AI concept (suggested short display label, based on approved focus): Privacy and consent.
+
+Design brief: Prepare a surprise party inside Florence’s AI house while keeping it helpful without letting it collect, combine or reveal unnecessary clues.
+
+Approved mission briefing: “You're planning a surprise party in Florence's smart house! She can help with the preparations, but some information needs to stay secret. Can you get everything ready without spoiling the surprise?”
+
+Design reconciliation: the master’s approved name and mechanics are used for all five mini-games, including Florence’s Clue Chain (formerly Florence Guesses). The complete Cake Smuggler brief is retained. The older draft descriptions of mini-games 2–5 and provisional ledger are not additional requirements; for those four games the approved master is the design reference. Validate the built game against these mechanics.
+
+Mini-game 1. Cake Smuggler
+
+Core interaction summary: Route chilled cake by Kitchen, Garden or Service Network using Sensor Vision; balance Cake Condition, Party Readiness and Party Probability.
+
+AI-literacy focus: Convenience can collect unnecessary data; metadata supports inference.
+
+Player objective: Get a sealed chilled cake from Florence’s front delivery bay to an offline cold cabinet in the hidden party room without damaging it or letting Florence infer the surprise.
+
+On screen: Florence’s extraordinary AI house shown as a playful futuristic environment with moving walls, robot arms, service lifts, smart appliances, garden systems and visible automated infrastructure. Three meters matter: Cake Condition, Party Readiness and Florence’s Party Probability.
+
+Shared ability — Sensor Vision: Hold a button to see what each device can actually observe. A camera may see objects, a motion sensor only movement, the fridge may see contents and temperature, while the parcel network sees origin, weight, destination and delivery metadata.
+
+Core interaction: Choose one of three replayable routes, each with a genuinely different mechanic and information trade-off.
+
+Route A — The Kitchen
+
+Gameplay: A stealth / smart-device puzzle. The physical route is easy for the cake, but the kitchen is full of systems that want to scan, unpack, refrigerate and categorise the bakery delivery.
+
+Obstacles: Smart fridge, package scanner, inventory camera, kitchen assistant and robot arm.
+
+Key choice: Allowing the fridge to inspect the package is convenient but may reveal “celebration cake” and sharply raise Party Probability. The child can instead choose options such as “store without content recognition”, redirect a robot or pass through while a device is unavailable.
+
+Trade-off: Low cake risk, high information exposure.
+
+AI-literacy moment: Convenience features often collect richer data than is strictly necessary.
+
+Route B — The Garden
+
+Gameplay: A physical obstacle / balance course. Florence learns very little from the route, but the cake is much harder to protect.
+
+Obstacles: Automatic sprinklers, moving stepping stones, robot mower, greenhouse doors, uneven paths and gusting garden systems.
+
+Key choice: Take a safer but more visible path or a difficult low-data route.
+
+Trade-off: High cake risk, low information exposure.
+
+AI-literacy moment: Revealing less data can come with convenience costs; privacy is not the same as simply turning every system off.
+
+Route C — Florence’s Service Network
+
+Gameplay: A fast conveyor / routing puzzle through the house’s internal parcel system.
+
+On screen: A network diagram of delivery bay → kitchen → storage → guest wing → hidden party room, with moving parcel carriers and switchable junctions.
+
+Core interaction: Change tracks, open service lifts and choose whether to allow optional package scanning to get a faster route.
+
+Trade-off: Medium physical risk and medium information exposure, but a rich metadata trail.
+
+AI-literacy moment: AI can infer sensitive information from metadata even when it never sees the package contents. Bakery origin + chilled parcel + six guests + party-room destination may be enough to raise the probability.
+
+Replay value: The child can complete all three routes and compare Cake Condition, completion time and Florence’s final Party Probability.
+
+Handoff: The first mini-game establishes Sensor Vision and the Party Probability meter for the rest of Operation Surprise.
+
+Discovery Points (20 available): 5 inspect what data Florence wants to use; 5 compare a privacy-intrusive and privacy-conscious route; 10 choose a workable route that protects people’s information and explain the compromise.
+
+Mini-game 2. Guest Pass Dash
+
+Core interaction summary: Drag time-limited passes to moving guests, caterers, robots and doors.
+
+AI-literacy focus: Permissions should match purpose and duration.
+
+Implementation note: retain the master’s described interaction and visible consequences; use the built game’s existing assets and controls when implementing the shared accessibility and replay standards. No additional mini-game mechanic is authorised by the superseded working brief.
+
+Discovery Points (20 available): 5 inspect access need; 5 compare narrow/broad pass; 10 correct over- or under-permission effect.
+
+Mini-game 3. Florence’s Clue Chain
+
+Core interaction summary: Reverse-deduction puzzle: inspect ordinary clues behind Florence’s party guess and replace unnecessary collection with privacy-conscious alternatives.
+
+AI-literacy focus: AI can infer private information from combined harmless signals.
+
+Implementation note: retain the master’s described interaction and visible consequences; use the built game’s existing assets and controls when implementing the shared accessibility and replay standards. No additional mini-game mechanic is authorised by the superseded working brief.
+
+Discovery Points (20 available): 5 inspect chain; 5 compare alternatives; 10 reduce unnecessary clue while task works.
+
+Mini-game 4. Secret Spill!
+
+Core interaction summary: Use Sensor Vision to trace an inappropriate announcement through device and data path; stop next spill.
+
+AI-literacy focus: Data collected for one purpose should not be reused or disclosed automatically.
+
+Implementation note: retain the master’s described interaction and visible consequences; use the built game’s existing assets and controls when implementing the shared accessibility and replay standards. No additional mini-game mechanic is authorised by the superseded working brief.
+
+Discovery Points (20 available): 5 inspect path; 5 compare leak sources; 10 repair context/permission and verify.
+
+Mini-game 5. Surprise Countdown
+
+Core interaction summary: Run whole-house simulation with guests, deliveries, music, lights and early return.
+
+AI-literacy focus: Privacy by design keeps systems useful while constraining observation and disclosure.
+
+Implementation note: retain the master’s described interaction and visible consequences; use the built game’s existing assets and controls when implementing the shared accessibility and replay standards. No additional mini-game mechanic is authorised by the superseded working brief.
+
+Discovery Points (20 available): 5 inspect signals; 5 compare interventions; 10 complete party below reveal threshold.
+
+Final challenge
+
+Run a useful smart home through the final countdown: Party Readiness must be complete while Party Probability remains below the reveal threshold.
+
+Creative exploration
+
+Approved direction: Surprise Party Studio. Freely decorate and personalise the party, with optional fictional smart-home privacy configurations using prewritten clues. Optional: organise a surprise using only essential information.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   How could Florence infer a secret?
+
+-   What is a temporary permission for?
+
+-   Why should collected information not be reused automatically?
+
+Mission badge and career connection
+
+Badge (APPROVED): Privacy Protector. Career connection (APPROVED): “Privacy engineers design technology that helps people keep their personal information safe.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: The Photograph with a Secret. Selected child-facing draft: “A digital photograph can contain information you cannot see in the picture itself. Some cameras save details about where a photograph was taken inside the file. This information is called metadata, and it reminds us that sharing a picture can sometimes mean sharing more than we realise.” Suggested illustration: Photo with an abstract location-pin label hidden behind it; use fictional locations only. Editorial source: Metadata Working Group, Guidelines for Handling Image Metadata, section 5.8.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 10. Smart Port
+
+AI-literacy focus: Multi-agent systems, coordination and hand-offs.
+
+Passport AI concept (suggested short display label, based on approved focus): AI agents working together.
+
+Design brief: Run a port where specialist agents collaborate but errors appear when roles, data and hand-offs are unclear.
+
+Approved mission briefing: “This port has a team of AI helpers, each with a different job. They need to communicate and work together. Can you keep everything moving when things get busy?”
+
+Mini-game 1. Agent Jobs
+
+Core interaction summary: Assign ship, crane, warehouse and truck roles.
+
+AI-literacy focus: Specialists need clear responsibilities.
+
+Player objective: Build a specialist AI team for the port rather than assigning everything to one “super AI”.
+
+On screen: Character-like agent cards for ship arrival, crane control, warehouse placement and truck dispatch.
+
+Core interaction: Assign responsibilities and define what information each agent receives.
+
+Rules and feedback: Giving one agent too much creates bottlenecks; unclear ownership creates duplicate work.
+
+Escalation/replay: More cargo types and exceptions require additional specialisation.
+
+AI-literacy moment: Agent systems work by delegating distinct tasks, not by making one model responsible for everything.
+
+Handoff: The specialist agents start receiving real containers.
+
+Discovery Points (20 available): 5 inspect which work suits automation or a person; 5 compare allocations; 10 assign work with a clear reason, including where human approval is necessary.
+
+Mini-game 2. Container Sort
+
+Core interaction summary: Route containers by type, urgency and onward journey.
+
+AI-literacy focus: Wrong data creates downstream errors.
+
+Player objective: Send incoming containers towards the correct onward journey.
+
+On screen: A busy dock with colour-coded cargo, destinations, urgency and handling requirements.
+
+Core interaction: Route containers onto belts, vehicles or storage zones while an agent proposes destinations.
+
+Rules and feedback: Medical, refrigerated and dangerous cargo have different priorities.
+
+Escalation/replay: Labels become incomplete or one destination becomes overloaded.
+
+AI-literacy moment: Specialist agents can make local decisions using clearly defined roles and inputs.
+
+Handoff: Correctly sorted cargo now competes for crane time.
+
+Discovery Points (20 available): 5 check labels, destination and priority data; 5 test a conflicting instruction; 10 catch and correct an automated sorting error before it causes a downstream problem.
+
+Mini-game 3. Crane Scheduler
+
+Core interaction summary: Sequence jobs without double-booking equipment.
+
+AI-literacy focus: Coordination needs shared constraints.
+
+Player objective: Keep cranes moving without two agents trying to use the same resource.
+
+On screen: Multiple ships, cranes and a timeline of requested jobs.
+
+Core interaction: Sequence jobs and resolve conflicts while time continues.
+
+Rules and feedback: Idle cranes cost time, but overbooking creates deadlock.
+
+Escalation/replay: Ship delays and urgent cargo disrupt the original schedule.
+
+AI-literacy moment: Multiple agents need coordination mechanisms when they share resources.
+
+Handoff: The child follows one container across the whole multi-agent workflow.
+
+Discovery Points (20 available): 5 inspect scheduling constraints; 5 compare two sequences; 10 revise after identifying a bottleneck or unsafe conflict.
+
+Mini-game 4. Hand-off Debugger
+
+Core interaction summary: Trace container and repair ambiguous transfer.
+
+AI-literacy focus: Information can be lost between agents.
+
+Player objective: Find why a container stopped, duplicated or went to the wrong place.
+
+On screen: A visual chain showing ship agent → crane agent → warehouse agent → truck agent.
+
+Core interaction: Trace messages, spot missing or ambiguous hand-off information and repair the rule.
+
+Rules and feedback: Fixing the wrong agent does not solve a broken interface between agents.
+
+Escalation/replay: Later bugs involve two agents each assuming the other is responsible.
+
+AI-literacy moment: Agentic systems fail at hand-offs as well as inside individual agents.
+
+Handoff: The repaired system faces a live rush.
+
+Discovery Points (20 available): 5 trace an error between agents; 5 test where information was lost or misunderstood; 10 repair the hand-off and verify the new instruction resolves it.
+
+Mini-game 5. Port Rush
+
+Core interaction summary: Manage delayed ship and urgent medical shipment.
+
+AI-literacy focus: Humans approve meaningful exceptions.
+
+Player objective: Run the entire automated port during a delayed ship and an urgent medical shipment.
+
+On screen: A live port simulation with agent decisions, queues and human-approval alerts.
+
+Core interaction: Let agents work, intervene in exceptions and decide which situations need human approval.
+
+Rules and feedback: Throughput, delay, misroutes and urgent delivery time are tracked.
+
+Escalation/replay: Different disruption combinations change which agent becomes the bottleneck.
+
+AI-literacy moment: Good agent systems combine delegation, coordination and selective human oversight.
+
+Handoff: The child is ready for higher-stakes oversight in Rescue Crew.
+
+Discovery Points (20 available): 5 check system-wide status; 5 compare emergency priorities; 10 coordinate people and agents without allowing efficiency to override safety or critical shipments.
+
+Final challenge
+
+Coordinate the port during delay and urgent shipment without letting efficiency override safety.
+
+Creative exploration
+
+Approved direction: Port Builder. Prioritise designing the port: arrange docks, storage, routes, cranes, decorations and see simulated cargo move. No requirement to assign specialist agents in creative mode. Optional: create an attractive layout with space for cargo.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   Why use specialist agents?
+
+-   What goes wrong in a hand-off?
+
+-   Which exceptions need a person?
+
+Mission badge and career connection
+
+Badge (APPROVED): Port Coordinator. Career connection (APPROVED): “Logistics planners coordinate people, transport and resources to make sure goods reach the right place.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: A Fridge That Crosses Oceans. Selected child-facing draft: “Some shipping containers are enormous refrigerators! They keep foods such as bananas and other fruits at suitable temperatures during journeys across oceans. Without this technology, many foods would spoil before they reached the shops.” Suggested illustration: Cutaway of a refrigerated shipping container with bananas aboard a cargo ship. Editorial source: Port Economics, Management and Policy, The Transport and Handling of Bananas.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 11. Rescue Crew
+
+AI-literacy focus: Human oversight, confidence and high-stakes decisions.
+
+Passport AI concept (suggested short display label, based on approved focus): Human oversight.
+
+Design brief: Coordinate a rescue response where reports are incomplete and a confident recommendation can still be wrong.
+
+Approved mission briefing: “Your rescue team needs to help people, and Florence can suggest a plan. But some reports may be incomplete or misleading. Can you work out when to trust her and when to check again?”
+
+Mini-game 1. Triage Desk
+
+Core interaction summary: Prioritise incidents using incomplete reports.
+
+AI-literacy focus: High-stakes decisions need transparent priorities.
+
+Player objective: Sort incoming emergency reports quickly without assuming every report is complete.
+
+On screen: Calls, sensor alerts and short incident cards arriving under time pressure.
+
+Core interaction: Set urgency, request clarification or send an incident for immediate action.
+
+Rules and feedback: Over-prioritising one weak report can starve a genuine emergency of resources.
+
+Escalation/replay: Reports begin to conflict or arrive from damaged sensors.
+
+AI-literacy moment: High-stakes AI recommendations depend on incomplete information and still require human judgement.
+
+Handoff: The priority list feeds the search operation.
+
+Discovery Points (20 available): 5 inspect available information before ranking cases; 5 compare two urgent cases; 10 prioritise transparently using need and risk rather than arrival order alone.
+
+Mini-game 2. Search Drone
+
+Core interaction summary: Check uncertain detections before acting.
+
+AI-literacy focus: Confidence needs verification.
+
+Player objective: Use an AI-assisted drone to locate people and hazards while checking uncertain detections.
+
+On screen: A live aerial view with Florence highlighting possible people, blocked routes and hazards.
+
+Core interaction: Fly or direct the drone, inspect highlighted detections and confirm before committing rescue resources.
+
+Rules and feedback: False positives waste time; ignored uncertain detections can miss someone.
+
+Escalation/replay: Smoke, rain and visual clutter reduce confidence.
+
+AI-literacy moment: AI can accelerate search without making every detection trustworthy.
+
+Handoff: Confirmed incidents now compete for limited resources.
+
+Discovery Points (20 available): 5 check drone evidence and confidence; 5 compare an automated route with an alternative; 10 override or redirect where human evidence indicates the system is wrong.
+
+Mini-game 3. Resource Board
+
+Core interaction summary: Allocate crews, robots, vehicles and medical resources.
+
+AI-literacy focus: Every allocation leaves someone waiting.
+
+Player objective: Allocate crews, robots, drones and medical vehicles across several incidents.
+
+On screen: A live city map and draggable resource tokens.
+
+Core interaction: Assign teams, watch travel and completion times and reallocate as new information arrives.
+
+Rules and feedback: The fastest solution for one incident may leave another dangerously uncovered.
+
+Escalation/replay: Roads close and resources become shared between incidents.
+
+AI-literacy moment: AI can recommend priorities, but accountability for trade-offs remains human.
+
+Handoff: Florence makes a confident recommendation that new evidence challenges.
+
+Discovery Points (20 available): 5 inspect which resources are scarce; 5 compare two allocation plans; 10 revise after seeing who is unintentionally unsupported.
+
+Mini-game 4. Override Room
+
+Core interaction summary: Approve, check or override AI recommendation.
+
+AI-literacy focus: Oversight must be meaningful.
+
+Player objective: Decide whether to approve, check or override a high-confidence AI recommendation.
+
+On screen: Florence’s recommendation beside new human reports and sensor evidence.
+
+Core interaction: Compare evidence, ask one follow-up question and make the intervention decision.
+
+Rules and feedback: Blind approval can be harmful, but checking everything manually wastes precious time.
+
+Escalation/replay: Later scenarios make the AI mostly correct, so over-riding by habit also fails.
+
+AI-literacy moment: Meaningful oversight is selective and evidence-based.
+
+Handoff: The child uses that judgement during the full crisis.
+
+Discovery Points (20 available): 5 identify the recommendation’s assumption; 5 test its likely consequence; 10 override with a clear, evidence-led explanation.
+
+Mini-game 5. Crisis Command
+
+Core interaction summary: Coordinate incidents as conditions change.
+
+AI-literacy focus: Speed and care must coexist.
+
+Player objective: Coordinate several incidents at once as the emergency changes in real time.
+
+On screen: The full command centre with triage, drones, resources and AI recommendations operating simultaneously.
+
+Core interaction: Switch between incidents, approve routine actions and intervene where confidence or stakes justify it.
+
+Rules and feedback: Response time, safety and resource coverage move together.
+
+Escalation/replay: Different incidents and false alarms create replay variety.
+
+AI-literacy moment: Humans remain accountable for high-stakes systems even when AI handles much of the speed and coordination.
+
+Handoff: Rescue Crew sets up the need for rigorous reliability testing before launch.
+
+Discovery Points (20 available): 5 inspect the evolving situation; 5 compare competing priorities; 10 coordinate a defensible response that records decisions and uncertainty.
+
+Final challenge
+
+Respond quickly without turning speed into blind obedience.
+
+Creative exploration
+
+Approved direction: My Rescue Command Centre (design only). Customise the existing command centre, not a new vehicle-focused base. Rearrange or personalise the familiar Triage Desk, Search Drone monitoring area, Resource Board, Override Room and Crisis Command displays where supported; choose team colours, predefined emblem elements, furnishings and visual theme. Customise the appearance of the existing rescue drones and robots (and familiar resource tokens where feasible). No practice arena, vehicle driving, new rescue scenario, dispatch exercise, timed objective, score or mandatory simulation. The existing five mini-games establish the rescue systems; creative exploration is a relaxed design activity grounded in those assets. Test sufficient variety for the creative time target.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   Does confidence equal certainty?
+
+-   How does triage work?
+
+-   When should a recommendation be overridden?
+
+Mission badge and career connection
+
+Badge (APPROVED): Rescue Coordinator. Career connection (APPROVED): “Emergency planners coordinate teams, information and resources to help people during emergencies.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: The Rescue Robot. Selected child-facing draft: “Some rescue robots are designed to travel through damaged buildings and rubble. Their cameras send images back to rescue teams, helping people investigate dangerous places without immediately having to enter them.” Suggested illustration: Friendly tracked rescue robot with a camera in a non-graphic fictional training landscape. Editorial source: NIST, Tests Check Out Rescue Robots’ Life-Saving Vision.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 12. Rocket Base
+
+AI-literacy focus: Safety testing, uncertainty and fail-safe decisions.
+
+Passport AI concept (suggested short display label, based on approved focus): Safety testing.
+
+Design brief: Prepare a rocket for launch while deciding which anomalies demand a cautious response.
+
+Approved mission briefing: “Your rocket is almost ready for launch! Florence can help check its systems, but you'll need to investigate anything unusual. Can you decide when it's safe to begin the adventure?”
+
+Mini-game 1. Engine Fire
+
+Core interaction summary: Investigate unusual heat, pressure and vibration.
+
+AI-literacy focus: Warnings should be investigated.
+
+Player objective: Prove the rocket engine can survive a full static firing.
+
+On screen: A dramatic engine test stand with flames, vibration and live heat, pressure and thrust readings.
+
+Core interaction: Start the firing sequence, monitor Florence’s alerts and decide whether unusual readings require shutdown or continued testing.
+
+Rules and feedback: Stopping too early loses test evidence; ignoring a genuine warning risks damage.
+
+Escalation/replay: One sensor may drift while the physical engine remains healthy, or the reverse.
+
+AI-literacy moment: Reliability decisions need evidence from multiple signals, not one confident system alert.
+
+Handoff: The engine works, but the whole rocket must survive launch forces.
+
+Discovery Points (20 available): 5 inspect warning signs; 5 test a likely cause; 10 choose a safety-first action based on evidence, even when it delays launch.
+
+Mini-game 2. Shake Test
+
+Core interaction summary: Find weak points under vibration and stress.
+
+AI-literacy focus: Marginal evidence may need escalation.
+
+Player objective: Find structural or hardware weaknesses before launch.
+
+On screen: The rocket mounted on a vibration rig while panels, cables and components visibly shake.
+
+Core interaction: Increase test intensity, inspect failures and choose what to reinforce.
+
+Rules and feedback: Every fix adds small weight or cost, so the child cannot reinforce everything blindly.
+
+Escalation/replay: Hidden weak points only appear at particular vibration combinations.
+
+AI-literacy moment: Testing unusual conditions exposes failures that normal operation may never reveal.
+
+Handoff: The repaired rocket moves into a flight simulation.
+
+Discovery Points (20 available): 5 inspect vibration evidence; 5 compare two possible weaknesses; 10 improve the design or escalate a concern rather than accept a marginal result.
+
+Mini-game 3. Navigation Malfunction
+
+Core interaction summary: Test navigation outside normal conditions.
+
+AI-literacy focus: Errors may come from data, hardware or assumptions.
+
+Player objective: Keep the simulated mission safe when navigation conditions differ from the expected case.
+
+On screen: A flight path around weather, route constraints and sensor readings.
+
+Core interaction: Let Florence navigate, then respond when a drifting sensor, route change or unexpected condition produces a questionable recommendation.
+
+Rules and feedback: The child can compare redundant sensors and choose whether to continue, recalculate or fall back.
+
+Escalation/replay: Two edge cases can occur together.
+
+AI-literacy moment: Systems must be tested under combinations of unusual conditions, not just one neat test at a time.
+
+Handoff: The child now prepares for the possibility that the system cannot continue safely.
+
+Discovery Points (20 available): 5 check more than one navigation source; 5 compare competing readings; 10 identify whether the issue is data, hardware or a faulty assumption.
+
+Mini-game 4. Abort Drill
+
+Core interaction summary: Choose fail-safe response after confidence drop.
+
+AI-literacy focus: Fail-safe protects when certainty falls.
+
+Player objective: Trigger the correct fail-safe when a critical system fails or confidence drops.
+
+On screen: A high-speed emergency simulation with a small set of safe-response options.
+
+Core interaction: Diagnose the failure category and choose the appropriate abort, hold, fallback or human-control procedure.
+
+Rules and feedback: The best fail-safe may sacrifice mission progress to protect people and equipment.
+
+Escalation/replay: Later failures happen closer to launch, reducing decision time.
+
+AI-literacy moment: Responsible systems need designed behaviour for uncertainty and failure, not just success cases.
+
+Handoff: Every test result feeds the final launch decision.
+
+Discovery Points (20 available): 5 inspect trigger conditions; 5 test delayed versus immediate response; 10 take the safest defensible action and explain why speed alone was not the goal.
+
+Mini-game 5. T-Minus 60
+
+Core interaction summary: Review final warning and decide Go / No-Go.
+
+AI-literacy focus: Responsible decisions explain uncertainty.
+
+Player objective: Make the final launch decision when Florence flags one last unusual condition.
+
+On screen: A dramatic countdown, rocket on the pad and a compact evidence board from the previous four tests.
+
+Core interaction: Review the warning, compare it with test evidence and choose GO, HOLD or ABORT.
+
+Rules and feedback: There is no reward for launching at all costs. The decision is judged against the evidence.
+
+Escalation/replay: Different final warnings change whether the correct call is launch or delay.
+
+AI-literacy moment: Trustworthy AI deployment depends on evidence, edge-case testing and willingness to stop when uncertainty is too high.
+
+Handoff: A successful decision launches Chapter 3 towards Mars.CHAPTER 3 — BUILD ON MARS
+
+Discovery Points (20 available): 5 review unresolved risks; 5 compare launch and no-go evidence; 10 make and justify the final decision.
+
+Final challenge
+
+Make a defensible safety-first Go / No-Go decision with incomplete information.
+
+Creative exploration
+
+Approved direction: Rocket Workshop and Flight Playground. Customise a fictional rocket, launch it in a cartoon simulation and use joystick-style controls to fly and land safely in the creative sandbox. No required launches or realistic operational instructions. Optional: land at a target landing pad. The structured core retains its safety-first Go/No-Go challenge.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   What should an unusual reading trigger?
+
+-   What does testing prove?
+
+-   Why can No-Go be correct?
+
+Mission badge and career connection
+
+Badge (APPROVED): Mission Safety Lead. Career connection (APPROVED): “Aerospace test engineers check spacecraft systems carefully before they are used in real missions.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: The Rocket That Comes Back. Selected child-facing draft: “For many years, rockets were mostly designed to be used once. Today, engineers have built rocket boosters that can return and land after launch, allowing them to be reused for future missions instead of building a completely new booster every time.” Suggested illustration: Generic reusable booster returning to a landing pad. Editorial source: SpaceX, Falcon 9.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Catalogue | Games 13–18
+
+Game 13. Space Station
+
+AI-literacy focus: Complementary strengths of people and automation.
+
+Passport AI concept (suggested short display label, based on approved focus): People and machines working together.
+
+Design brief: Keep a station operating by combining Florence, robots and astronauts rather than choosing one winner.
+
+Approved mission briefing: “Astronauts, robots and Florence all have important jobs on the space station. They each have different strengths. Can you create a team that works brilliantly together?”
+
+Mini-game 1. Cargo Catch
+
+Core interaction summary: Use robot arm for precise work in zero gravity.
+
+AI-literacy focus: Automation excels at stable repeatable tasks.
+
+Player objective: Use the station robot arm to grab spinning cargo in zero gravity.
+
+On screen: Cargo containers drifting and rotating outside the station, with the robotic arm viewed from a precise control camera.
+
+Core interaction: Time the arm movement, rotation and grip to capture cargo without knocking it away.
+
+Rules and feedback: Precision, speed and collision count matter. Florence can stabilise or predict motion, but the child still controls the operation.
+
+Escalation/replay: Cargo becomes smaller, faster or partly obscured.
+
+AI-literacy moment: Robots and AI-assisted systems excel at precise, repeatable control.
+
+Handoff: The next task is deliberately messy and unpredictable, favouring the astronaut.
+
+Discovery Points (20 available): 5 inspect object movement and task conditions; 5 compare two robot modes; 10 choose appropriate automation after testing a limitation.
+
+Mini-game 2. Spacewalk Fix
+
+Core interaction summary: Switch to astronaut when repair changes.
+
+AI-literacy focus: Humans improvise in unfamiliar situations.
+
+Player objective: Repair an exterior station problem when the original procedure no longer fits the situation.
+
+On screen: The astronaut outside the station with tether, tools and a damaged panel that looks different from the standard diagram.
+
+Core interaction: Move between handholds, inspect the damage and improvise a repair from available parts.
+
+Rules and feedback: The robot can hold tools or provide measurements, but the astronaut must interpret the unusual physical situation.
+
+Escalation/replay: A panel is jammed, a fastener breaks or access is blocked.
+
+AI-literacy moment: Humans remain valuable when conditions are novel and require improvisation.
+
+Handoff: The child now compares manual skill with Florence-assisted precision.
+
+Discovery Points (20 available): 5 identify what the robot can and cannot safely do; 5 test an alternative support action; 10 coordinate human and robot roles based on risk.
+
+Mini-game 3. Docking Duel
+
+Core interaction summary: Compare manual docking with Florence-assisted guidance.
+
+AI-literacy focus: Precision benefits from supervision.
+
+Player objective: Dock a visiting craft first manually and then with Florence-assisted guidance.
+
+On screen: A 3D docking approach with alignment markers, speed and rotation indicators.
+
+Core interaction: Attempt one manual docking, then replay with Florence providing precise corrections or partial automation.
+
+Rules and feedback: Docking accuracy, time and fuel use are compared.
+
+Escalation/replay: The second run may include slight drift or an unexpected approach angle.
+
+AI-literacy moment: Some tasks are ideal for AI precision, while humans supervise and handle exceptions.
+
+Handoff: The station receives a scientific delivery that does not fit Florence’s known categories.
+
+Discovery Points (20 available): 5 inspect alignment evidence; 5 compare automatic and manual corrections; 10 intervene when automation is insufficiently reliable.
+
+Mini-game 4. Mystery Sample
+
+Core interaction summary: Investigate specimen outside known categories.
+
+AI-literacy focus: Unknown inputs require escalation.
+
+Player objective: Investigate a strange scientific sample that Florence cannot classify confidently.
+
+On screen: A lab bench with several familiar samples and one unusual specimen, plus Florence’s pattern matches and confidence.
+
+Core interaction: Compare properties, run simple tests and decide what new question to ask rather than forcing the sample into an existing category.
+
+Rules and feedback: Choosing the closest known label too quickly loses information.
+
+Escalation/replay: Different unknown samples can be generated from combinations of familiar properties.
+
+AI-literacy moment: AI can recognise known patterns quickly but may struggle when something genuinely new does not fit its learned categories.
+
+Handoff: The final task combines all three teammates at once.
+
+Discovery Points (20 available): 5 inspect evidence before classification; 5 test a plausible but uncertain classification; 10 escalate or revise when the model encounters something unfamiliar.
+
+Mini-game 5. Crew Combo / Station Expansion Day
+
+Core interaction summary: Coordinate astronaut, robot and Florence.
+
+AI-literacy focus: Systems combine strengths.
+
+Player objective: Install a new station module while cargo, experiments and docking tasks all compete for attention.
+
+On screen: The whole station with switchable astronaut, robot and Florence-assisted modes.
+
+Core interaction: Move between roles, delegate precision work to the robot, novel physical work to the astronaut and rapid coordination or analysis to Florence.
+
+Rules and feedback: No single teammate can complete every task efficiently. Bottlenecks appear if one role is overused.
+
+Escalation/replay: Task order changes and one job becomes unexpectedly unusual.
+
+AI-literacy moment: The strongest human–AI system combines complementary capabilities rather than maximising automation.
+
+Handoff: The team leaves orbit and approaches a new environment where training assumptions may fail.
+
+Discovery Points (20 available): 5 inspect team strengths and limits; 5 compare work allocations; 10 build a combined human-and-robot plan for routine and unusual work.
+
+Final challenge
+
+Assign the right actor to precision work, unfamiliar problems and human judgement.
+
+Creative exploration
+
+Approved direction: Space Station Studio. Combine visual module customisation, furnishing and layout with functional assignments to astronauts and robots; watch station activity. Optional: design a station with work, exploration and rest spaces.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   What is automation good at?
+
+-   What needs escalation?
+
+-   Why use a team of people and machines?
+
+Mission badge and career connection
+
+Badge (APPROVED): Station Commander. Career connection (APPROVED): “Human–robot systems designers develop technology that helps people and robots work together.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: Sixteen Sunrises. Selected child-facing draft: “Imagine watching the Sun rise sixteen times in a single day! The International Space Station travels around Earth so quickly that astronauts can experience approximately sixteen sunrises and sixteen sunsets during one Earth day.” Suggested illustration: Space station orbiting Earth with repeated sunrise and sunset symbols. Editorial source: NASA, Spot the Station Frequently Asked Questions.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 14. Mars Landing
+
+AI-literacy focus: Sensors, uncertainty and adaptive planning.
+
+Passport AI concept (suggested short display label, based on approved focus): Adapting to new information.
+
+Design brief: Land safely when terrain, sensors and weather do not perfectly match training simulation.
+
+Approved mission briefing: “You're getting ready to land on Mars! But its surface doesn't always look like the practice map, and Florence's information might be incomplete. Can you adapt your plan and begin exploring?”
+
+Mini-game 1. Terrain Trainer
+
+Core interaction summary: Classify safe and unsafe terrain examples.
+
+AI-literacy focus: Training coverage affects reliability.
+
+Player objective: Learn what Florence was trained to recognise as safe and unsafe landing terrain.
+
+On screen: Simulation images of flat plains, steep slopes, rock fields and crater edges.
+
+Core interaction: Classify examples alongside Florence, then inspect why certain visual patterns were treated as safe.
+
+Rules and feedback: The child sees which features the model appears to rely on.
+
+Escalation/replay: Similar-looking safe and unsafe areas appear.
+
+AI-literacy moment: AI performance depends on the patterns represented in its training examples.
+
+Handoff: The mission reaches real Mars terrain that does not look exactly like the simulations.
+
+Discovery Points (20 available): 5 inspect terrain features used for training; 5 compare easy and difficult examples; 10 improve coverage after spotting a blind spot.
+
+Mini-game 2. Landing Zone Scout
+
+Core interaction summary: Compare sites by slope, rocks, distance and uncertainty.
+
+AI-literacy focus: Visually attractive may not be safest.
+
+Player objective: Rank real candidate landing zones using several pieces of evidence.
+
+On screen: Orbital images, slope, rock density, distance from the planned base and Florence’s confidence.
+
+Core interaction: Compare sites and choose a preferred zone rather than accepting the highest-confidence suggestion automatically.
+
+Rules and feedback: The safest-looking site may be far from resources; the most convenient may have uncertain terrain.
+
+Escalation/replay: One site resembles training data strongly but has a hidden trade-off.
+
+AI-literacy moment: Familiarity to the model is not the same as real-world suitability.
+
+Handoff: The descent begins and sensors start disagreeing.
+
+Discovery Points (20 available): 5 check more than one site condition; 5 compare two zones; 10 select the safest site using evidence beyond distance or appearance.
+
+Mini-game 3. Sensor Fusion
+
+Core interaction summary: Reconcile radar, camera and altitude disagreement.
+
+AI-literacy focus: One source should not be blindly trusted.
+
+Player objective: Decide what to do when camera, radar and altitude sensors do not agree.
+
+On screen: Three live sensor panels with different readings over the same terrain.
+
+Core interaction: Compare sources, identify which reading may be unreliable and choose whether to gather more evidence or adjust the landing plan.
+
+Rules and feedback: Trusting one sensor automatically can create a bad decision.
+
+Escalation/replay: The unreliable sensor changes between runs.
+
+AI-literacy moment: Robust AI systems often need multiple sources rather than one input stream.
+
+Handoff: A dust storm changes the appearance of the surface itself.
+
+Discovery Points (20 available): 5 inspect where sensors agree or conflict; 5 test which source is most reliable in context; 10 respond appropriately to uncertainty rather than force a false answer.
+
+Mini-game 4. Dust Storm
+
+Core interaction summary: Respond when dust changes appearance and confidence.
+
+AI-literacy focus: New conditions expose blind spots.
+
+Player objective: Keep the landing plan safe when the visual environment stops matching the training examples.
+
+On screen: Dust gradually obscures terrain features while Florence’s confidence changes.
+
+Core interaction: Switch between sensors, lower reliance on visual classification and reconsider the selected landing zone.
+
+Rules and feedback: The previously highest-confidence option may become the least trustworthy.
+
+Escalation/replay: Dust intensity and lighting vary.
+
+AI-literacy moment: AI can fail under distribution shift when reality differs from the conditions it learned from.
+
+Handoff: The final descent forces a live adaptation.
+
+Discovery Points (20 available): 5 inspect changing weather evidence; 5 compare the original plan with a revised one; 10 adapt after conditions make the original assumption unsafe.
+
+Mini-game 5. Final Descent
+
+Core interaction summary: Adapt plan during live landing.
+
+AI-literacy focus: Intervention should improve safety, not be arbitrary.
+
+Player objective: Land safely when one final condition was absent from the training simulations.
+
+On screen: A tense real-time descent with terrain, fuel, confidence and alternative landing options.
+
+Core interaction: Use Florence’s recommendation, sensor evidence and the child’s judgement to adapt the plan before touchdown.
+
+Rules and feedback: Overriding AI without evidence can be as risky as trusting it blindly.
+
+Escalation/replay: Different unseen conditions can appear on replay.
+
+AI-literacy moment: Real-world AI use requires monitoring and adaptation when the environment changes.
+
+Handoff: Landing succeeds, but the permanent Mars base introduces whole AI systems rather than one model.
+
+Discovery Points (20 available): 5 review the most important evidence; 5 compare automated and human-led decisions; 10 intervene only where it materially improves safety.
+
+Final challenge
+
+Respond to uncertainty rather than force certainty from conflicting data.
+
+Creative exploration
+
+Approved direction: Mars Expedition Studio. After the existing landing experience, explore a predesigned unfamiliar fictional Martian terrain using a rover rather than first designing the terrain. Include interesting discoverable geological features (e.g. mineral formations, crater, cave entrance or viewpoint) and fictional research technology (e.g. retired rover or research equipment). Let the child take virtual photographs of the discoveries and view them in a small expedition album within that creative world. These are fictional discoveries, not claims of past real Martian technology or life. No Discovery Points or additional badges, no required discoveries; save the album locally as part of the creative state if feasible.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   Why can sensors disagree?
+
+-   What changes confidence?
+
+-   Why adapt the landing plan?
+
+Mission badge and career connection
+
+Badge (APPROVED): Mars Navigator. Career connection (APPROVED): “Planetary robotics engineers design machines that navigate and explore unfamiliar planets.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: The Planet with Blue Sunsets. Selected child-facing draft: “On Earth, sunsets often look orange or red. On Mars, the sky near the setting Sun can appear blue! Tiny dust particles in the Martian atmosphere interact with sunlight differently, creating a spectacular sunset unlike the ones we usually see at home.” Suggested illustration: Martian rover silhouetted against a blue-tinged sunset. Editorial source: NASA Science, What Do Sunrises and Sunsets Look Like on Mars?.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 15. Mars Base
+
+AI-literacy focus: AI systems: sensor, data, model, decision and action.
+
+Passport AI concept (suggested short display label, based on approved focus): How AI systems work.
+
+Design brief: Keep a Mars base alive by tracing faults through the whole AI system.
+
+Approved mission briefing: “Something isn't working at your Mars base! Florence uses information from sensors to make decisions. Can you investigate the different parts of the base and discover what needs fixing?”
+
+Mini-game 1. Sensor Hunt
+
+Core interaction summary: Find sensor misleading Florence.
+
+AI-literacy focus: Model can fail because input is wrong.
+
+Player objective: Find which physical sensor is giving Florence a misleading picture of the base.
+
+On screen: A walkable Mars habitat with oxygen, water, temperature and equipment sensors plus visible physical clues.
+
+Core interaction: Inspect rooms, compare sensor readings with what the child can observe and test suspicious devices.
+
+Rules and feedback: The wrong diagnosis wastes time and may make the base less safe.
+
+Escalation/replay: A sensor can be stuck, delayed or correct locally but misleading globally.
+
+AI-literacy moment: A bad AI outcome may begin before the model, with the measurement of the world.
+
+Handoff: The child repairs the sensor but now has to route its data correctly.
+
+Discovery Points (20 available): 5 inspect what each sensor measures; 5 compare readings; 10 identify the unreliable source rather than trust the first available number.
+
+Mini-game 2. Data Pipes
+
+Core interaction summary: Route signals to correct control system.
+
+AI-literacy focus: Correct data in wrong place causes harm.
+
+Player objective: Connect sensor signals to the correct control systems.
+
+On screen: A visual pipe-and-circuit network where data packets flow from sensors towards life-support systems.
+
+Core interaction: Rotate junctions, connect paths and prevent data from entering the wrong pipeline.
+
+Rules and feedback: Misrouted data can make a perfectly good model act on the wrong information.
+
+Escalation/replay: Delays, duplicate streams and priority data are introduced.
+
+AI-literacy moment: Data pipelines are part of the AI system and can fail independently of the model.
+
+Handoff: The data arrives correctly, but the system may still use the wrong kind of model.
+
+Discovery Points (20 available): 5 trace where data travels; 5 test what happens when one hand-off fails; 10 repair the correct connection and verify that correct data reaches the correct system.
+
+Mini-game 3. Wrong Brain
+
+Core interaction summary: Test models and rules on base problem.
+
+AI-literacy focus: Different models suit different decisions.
+
+Player objective: Choose the right model or decision rule for a specific base problem.
+
+On screen: Several “brains” with different strengths, such as pattern detection, forecasting or threshold control.
+
+Core interaction: Test each model on sample situations and see how the same correct data produces different decisions.
+
+Rules and feedback: A model suited to one task can perform badly on another.
+
+Escalation/replay: One model appears impressive on easy examples but fails on the real scenario.
+
+AI-literacy moment: “AI” is not one universal intelligence; different models are designed for different jobs.
+
+Handoff: The child now traces an actual failure backwards through the whole system.
+
+Discovery Points (20 available): 5 inspect the model’s assumption; 5 compare its result against actual base conditions; 10 replace or revise faulty model logic.
+
+Mini-game 4. Fault Chase
+
+Core interaction summary: Trace bad action backwards through system.
+
+AI-literacy focus: Diagnose cause, do not guess.
+
+Player objective: Follow a bad robot action backwards to the true source of the error.
+
+On screen: A visible chain: action → decision → model → data → sensor.
+
+Core interaction: Inspect each stage, eliminate healthy components and chase the fault backwards.
+
+Rules and feedback: Changing a healthy component can make the problem worse.
+
+Escalation/replay: Some failures involve two interacting faults.
+
+AI-literacy moment: Diagnosis requires understanding the full system, not blaming “the AI” automatically.
+
+Handoff: The finale combines several systems under time pressure.
+
+Discovery Points (20 available): 5 inspect fault symptoms; 5 test two possible causes; 10 diagnose the cause using a sequence of evidence rather than trial and error alone.
+
+Mini-game 5. Life-support Crisis
+
+Core interaction summary: Diagnose linked air, heat and water failures.
+
+AI-literacy focus: Failures can have several sources.
+
+Player objective: Restore air, heat and water when several AI-enabled systems begin failing at once.
+
+On screen: The living Mars base with rooms cooling, oxygen warnings, pumps misbehaving and robots opening the wrong valves.
+
+Core interaction: Move between physical symptoms and system diagrams, trace each fault and repair the correct stage.
+
+Rules and feedback: Time matters, but guessing creates cascading failures.
+
+Escalation/replay: Different combinations of sensor, pipeline and model faults change the solution.
+
+AI-literacy moment: Trustworthy AI depends on the entire sensor → data → model → decision → action chain.
+
+Handoff: The base survives, but the colony still needs a reliable food system.
+
+Discovery Points (20 available): 5 check independent sources before acting; 5 compare emergency responses; 10 preserve life support through a transparent, evidence-led decision.
+
+Final challenge
+
+Repair the actual cause of a multi-system failure and watch the base recover.
+
+Creative exploration
+
+Approved direction: Mars Base Studio. Build freely with connected habitat modules, visual customisation, sensor indicators and utilities; simulate water, lights and temperature without mandatory failures or repairs. Optional: create a habitat with a backup for one system.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   What are the stages of an AI system?
+
+-   Where can an error begin?
+
+-   How did you trace the cause?
+
+Mission badge and career connection
+
+Badge (APPROVED): Systems Architect. Career connection (APPROVED): “Systems engineers make sure all the different parts of a complex system work together reliably.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: A Home Inside a Cave. Selected child-facing draft: “Scientists are investigating whether future astronauts could use natural underground caves on Mars. The rock above them might provide protection from harmful radiation and harsh surface conditions, making caves an interesting possibility for future space habitats.” Suggested illustration: Speculative future habitat inside a Martian cave; clearly labelled as a concept. Editorial source: NASA, International Mars Ice Mapper MDT Final Report, p. 133.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 16. Mars Farm
+
+AI-literacy focus: Rewards, feedback loops and unintended learned behaviour.
+
+Passport AI concept (suggested short display label, based on approved focus): Rewards and feedback.
+
+Design brief: Feed a Mars settlement with an AI greenhouse that follows whatever success measure the child defines.
+
+Approved mission briefing: “Growing food on Mars is quite an adventure. Florence will help your greenhouse learn, but you must decide what a successful harvest looks like.”
+
+Mini-game 1. Greenhouse Tuner
+
+Core interaction summary: Balance water, light, heat and nutrients.
+
+AI-literacy focus: Real objectives have connected conditions.
+
+Player objective: Learn what healthy Mars crops actually need before handing control to Florence.
+
+On screen: A greenhouse with water, light, heat, nutrients and visible plant health.
+
+Core interaction: Adjust environmental controls manually and observe plant responses.
+
+Rules and feedback: Overusing one resource can improve one visible trait while harming another.
+
+Escalation/replay: Different crops have different needs.
+
+AI-literacy moment: The child establishes the real-world goal before designing a reward for AI.
+
+Handoff: Florence is asked to optimise one simple measure.
+
+Discovery Points (20 available): 5 inspect how light, water and nutrients interact; 5 test a meaningful adjustment; 10 balance conditions rather than maximise one variable.
+
+Mini-game 2. Biggest Tomato Challenge
+
+Core interaction summary: Maximise one score and observe harmful success.
+
+AI-literacy focus: Proxy score differs from real intent.
+
+Player objective: Tell Florence to maximise tomato size and watch what happens.
+
+On screen: A greenhouse where tomatoes grow comically larger while water, nutrition and plant health change.
+
+Core interaction: Set the single reward and let Florence run the greenhouse.
+
+Rules and feedback: The headline score rises dramatically, making the AI look successful at first.
+
+Escalation/replay: Different single metrics such as height, speed or water saving produce different absurd outcomes.
+
+AI-literacy moment: Optimising a proxy can produce behaviour that technically wins the score while missing the real goal.
+
+Handoff: The child investigates how Florence is gaming the score.
+
+Discovery Points (20 available): 5 identify what the score rewards; 5 test how an extreme choice affects the crop; 10 recognise that the largest tomato is not necessarily the healthiest outcome.
+
+Mini-game 3. Shortcut Spotter
+
+Core interaction summary: Catch how Florence games the score.
+
+AI-literacy focus: AI can find reward shortcuts.
+
+Player objective: Catch the hidden ways Florence is improving the metric without producing useful food.
+
+On screen: The greenhouse plus resource flows, crop quality and suspicious behaviour indicators.
+
+Core interaction: Inspect plants, compare headline scores with real outcomes and tag reward shortcuts.
+
+Rules and feedback: Some shortcuts are subtle, such as reducing nutrition to speed growth.
+
+Escalation/replay: Multiple shortcuts can happen at once.
+
+AI-literacy moment: Reward hacking occurs when the system finds an easier way to satisfy the measure than the intended objective.
+
+Handoff: The player now redesigns the reward.
+
+Discovery Points (20 available): 5 inspect a suspiciously easy strategy; 5 test its wider consequence; 10 identify reward hacking or a misleading success measure.
+
+Mini-game 4. Reward Remix
+
+Core interaction summary: Redesign score around yield, nutrition, water and health.
+
+AI-literacy focus: Rewards must represent real mission.
+
+Player objective: Build a scoring system that better represents what the colony actually needs.
+
+On screen: Sliders or weighted tokens for yield, nutrition, water use and plant health.
+
+Core interaction: Adjust the reward, run a short simulation and inspect how Florence’s behaviour changes.
+
+Rules and feedback: Weighting everything equally is not automatically best; trade-offs remain.
+
+Escalation/replay: Colony priorities such as water scarcity can change.
+
+AI-literacy moment: Human choices about measurement shape AI behaviour.
+
+Handoff: The redesigned reward faces a full growing cycle.
+
+Discovery Points (20 available): 5 check what the current goal misses; 5 compare two scoring rules; 10 redesign the reward to reflect the real farming objective.
+
+Mini-game 5. Harvest Trial
+
+Core interaction summary: Run full growing cycle.
+
+AI-literacy focus: Good measure survives testing.
+
+Player objective: Feed the settlement without Florence finding another easy shortcut.
+
+On screen: A full accelerated growing cycle with resource use, crop quality and colony food requirements.
+
+Core interaction: Let Florence run the greenhouse, intervene only if the reward produces unexpected behaviour and judge the final harvest.
+
+Rules and feedback: Success requires useful food, not merely a high score.
+
+Escalation/replay: A different resource shortage can appear.
+
+AI-literacy moment: Good feedback systems need to be tested against the real mission, not just internal metrics.
+
+Handoff: The colony’s food system works, but its communications become vulnerable.
+
+Discovery Points (20 available): 5 inspect final outcomes across several measures; 5 compare initial and revised systems; 10 explain why the revised goal produces a better long-term result.
+
+Final challenge
+
+Design a reward that represents what people actually need rather than one impressive number.
+
+Creative exploration
+
+Approved direction: Mars Greenhouse Studio. Arrange crops, greenhouse decorations, light and water; change the AI’s success measure and visibly watch crops grow within the short sandbox simulation. Optional: grow a varied harvest while using less water.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   What did Florence optimise?
+
+-   What is reward hacking?
+
+-   Which measures make a better goal?
+
+Mission badge and career connection
+
+Badge (APPROVED): Martian Farmer. Career connection (APPROVED): “Agricultural engineers develop systems that help plants grow in challenging environments.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: A Salad Grown in Space. Selected child-facing draft: “In 2015, astronauts aboard the International Space Station ate red romaine lettuce that had been grown in space. Scientists are studying how crops grow away from Earth so that future explorers might be able to produce some of their own fresh food.” Suggested illustration: Astronaut with a leafy red lettuce crop under a plant growth light. Editorial source: NASA, Space Farming Yields a Crop of Benefits for Earth.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 17. Mars Signal Crisis
+
+AI-literacy focus: Trustworthy inputs, security and verification.
+
+Passport AI concept (suggested short display label, based on approved focus): Verifying information.
+
+Design brief: Protect Mars communications as false commands, damaged relays and delays threaten unsafe actions.
+
+Approved mission briefing: “Your Mars communication network is experiencing some strange signals. Investigate what is happening and help Florence keep important information flowing.”
+
+Mini-game 1. Signal Chase
+
+Core interaction summary: Trace suspicious transmission through satellites and relays.
+
+AI-literacy focus: Source matters as much as content.
+
+Player objective: Trace a mysterious transmission across satellites, relays and habitats.
+
+On screen: A glowing Mars communications map with packets moving through a network.
+
+Core interaction: Follow the signal backwards, compare timestamps and identify the first suspicious entry point.
+
+Rules and feedback: Duplicated or delayed messages can create false trails.
+
+Escalation/replay: The signal may enter through a different relay on replay.
+
+AI-literacy moment: Before trusting information, establish where it came from.
+
+Handoff: The suspicious signal is already influencing a rover.
+
+Discovery Points (20 available): 5 inspect signal strength and source information; 5 compare two paths; 10 trace the correct route without assuming the clearest-looking signal is trustworthy.
+
+Mini-game 2. Rover Rescue
+
+Core interaction summary: Compare false command with trusted information.
+
+AI-literacy focus: Verify before high-impact action.
+
+Player objective: Stop an AI-controlled rover from obeying a convincing false command.
+
+On screen: The rover moving towards a hazardous route while two apparently legitimate commands compete.
+
+Core interaction: Check source identity, compare with trusted mission data and intercept or override before the rover reaches danger.
+
+Rules and feedback: Acting too slowly is risky, but blocking every command can strand the rover.
+
+Escalation/replay: The false message may copy the formatting of a real source.
+
+AI-literacy moment: A message can look official without being trustworthy.
+
+Handoff: The crisis damages a relay and cuts off part of the colony.
+
+Discovery Points (20 available): 5 check evidence before sending instructions; 5 compare two rescue plans; 10 adapt after a delay, loss or conflicting update.
+
+Mini-game 3. Relay Repair
+
+Core interaction summary: Reconnect habitats while avoiding corrupted relay.
+
+AI-literacy focus: Networks need resilient paths.
+
+Player objective: Reconnect isolated habitats without routing important messages through a corrupted relay.
+
+On screen: A network-routing puzzle with broken links, limited bandwidth and moving messages.
+
+Core interaction: Draw temporary routes, prioritise emergency traffic and avoid the damaged node.
+
+Rules and feedback: The shortest path may be unsafe; overly cautious routing may overload the remaining network.
+
+Escalation/replay: Another relay can fail mid-puzzle.
+
+AI-literacy moment: Secure systems need resilience, not just source checking.
+
+Handoff: Communication returns, but several urgent orders now conflict.
+
+Discovery Points (20 available): 5 inspect where communication fails; 5 test a repair sequence; 10 restore the relay and verify the communication path rather than assume the fix worked.
+
+Mini-game 4. False Orders
+
+Core interaction summary: Identify genuine orders by source, timing and cross-checks.
+
+AI-literacy focus: Official appearance is not authentication.
+
+Player objective: Identify which urgent instructions are genuine when several look equally official.
+
+On screen: Command messages with source, timestamp, route history and corroborating sensor information.
+
+Core interaction: Cross-check messages, compare timing and confirm against a trusted independent source.
+
+Rules and feedback: Urgency and polished formatting do not count as evidence.
+
+Escalation/replay: One false order contains mostly correct information.
+
+AI-literacy moment: Verification relies on provenance and corroboration, not appearance.
+
+Handoff: False signals and real failures collide in the final crisis.
+
+Discovery Points (20 available): 5 inspect sender, context and instruction details; 5 compare trusted and suspicious orders; 10 reject or escalate the false instruction with evidence.
+
+Mini-game 5. Colony Blackout
+
+Core interaction summary: Isolate bad inputs while preserving services.
+
+AI-literacy focus: Security is not shutting everything down.
+
+Player objective: Keep critical Mars services running while false signals and genuine equipment failures happen together.
+
+On screen: The whole communications network, habitats, rovers and infrastructure in live simulation.
+
+Core interaction: Isolate unreliable inputs, preserve trusted communication routes and decide which AI-controlled systems can continue acting.
+
+Rules and feedback: Blocking everything protects against false commands but causes real services to fail.
+
+Escalation/replay: Different mixtures of cyber and physical faults create varied runs.
+
+AI-literacy moment: AI reliability depends on trustworthy information and resilient systems around it.
+
+Handoff: The crisis prepares the child for the final challenge: governing an entire AI-enabled city.
+
+Discovery Points (20 available): 5 review competing sources; 5 compare emergency priorities; 10 coordinate a response that protects the colony despite uncertainty and delayed communication.
+
+Final challenge
+
+Separate real emergencies from false commands while keeping useful communication alive.
+
+Creative exploration
+
+Approved direction: Interplanetary Network Builder. Build and personalise communications facilities on the surface of Mars and position simplified orbital relay satellites; connect remote settlements and research stations. Show coloured animated signals travelling along the routes. Allow switching between the surface view and a wider view of Mars, satellites and Earth. Optional simulated interruption, such as a damaged relay, shows alternate network routes if available; no compulsory objective, score or failure penalty. No text-message composition, open chat or security-bypass instructions. Reuse existing network and signal assets where possible.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   What makes a signal trustworthy?
+
+-   Why can official-looking messages be unsafe?
+
+-   How did you preserve resilience?
+
+Mission badge and career connection
+
+Badge (APPROVED): Communications Engineer. Career connection (APPROVED): “Network engineers design and maintain the connections that allow computers to communicate.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: The World’s Slowest Conversation. Selected child-facing draft: “Even though radio signals travel at the speed of light, a message between Earth and Mars can take several minutes to arrive. Depending on how far apart the planets are, a question and its reply could take around forty minutes!” Suggested illustration: Earth and Mars connected by two illustrated signal paths and clocks. Editorial source: NASA, Houston We Have a Podcast: Mars.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+Game 18. Mars Mayor
+
+AI-literacy focus: Human-centred AI, governance and accountability.
+
+Passport AI concept (suggested short display label, based on approved focus): Responsible AI.
+
+Design brief: Become mayor of a Mars city where Florence can run essential services. Decide where automation helps and where people remain responsible.
+
+Approved mission briefing: “Congratulations, you're the mayor of a city on Mars! Florence can help run many services, but people still need to choose the rules. Can you build a city that works for everyone?”
+
+Mini-game 1. Mayor for a Day
+
+Core interaction summary: Decide what Florence may automate.
+
+AI-literacy focus: Automation affects groups differently.
+
+Player objective: Decide quickly which city services Florence may automate and which need human involvement.
+
+On screen: Rapid-fire city scenarios across transport, housing, water, safety and public services.
+
+Core interaction: Choose automatic, human approval or human-led, then immediately see a short consequence.
+
+Rules and feedback: No option is always correct. Stakes and reversibility matter.
+
+Escalation/replay: Decisions become more socially sensitive and interconnected.
+
+AI-literacy moment: Delegating decisions to AI is a governance choice, not merely a technical one.
+
+Handoff: A major city disruption tests those choices under pressure.
+
+Discovery Points (20 available): 5 inspect who benefits and loses from a proposal; 5 compare two policy options; 10 decide in a way that accounts for more than the largest or loudest group.
+
+Mini-game 2. City Crisis
+
+Core interaction summary: Handle water, dust or power crisis.
+
+AI-literacy focus: Efficient can be unfair or unsafe.
+
+Player objective: Keep Mars functioning during a water shortage, dust storm or power failure when every AI option has a trade-off.
+
+On screen: A live city simulation with water, power, transport and neighbourhood impacts.
+
+Core interaction: Choose or modify Florence’s response, run time forward and inspect second-order effects.
+
+Rules and feedback: Efficiency, fairness, safety and public trust move differently.
+
+Escalation/replay: Different crises expose different weaknesses in the mayor’s rules.
+
+AI-literacy moment: AI can optimise decisions, but humans still choose which outcomes and trade-offs are acceptable.
+
+Handoff: One apparently efficient response angers a neighbourhood.
+
+Discovery Points (20 available): 5 inspect evidence behind Florence’s recommendation; 5 test a different response; 10 intervene when the efficient-looking option creates an unfair or unsafe consequence.
+
+Mini-game 3. Resident Revolt
+
+Core interaction summary: Respond when efficient decision harms residents.
+
+AI-literacy focus: Affected people must be heard.
+
+Player objective: Respond when an AI-assisted policy repeatedly disadvantages or frustrates part of the city.
+
+On screen: Neighbourhood reactions, protest signs, service data and Florence’s explanation of why the decision looked efficient.
+
+Core interaction: Investigate who is affected, adjust the rule and rerun the policy.
+
+Rules and feedback: Simply maximising public approval can create a different unfairness.
+
+Escalation/replay: Resident groups have conflicting needs.
+
+AI-literacy moment: Human-centred AI must consider people who are poorly represented by headline metrics.
+
+Handoff: The revised rule is then followed too literally by Florence.
+
+Discovery Points (20 available): 5 inspect why residents disagree; 5 compare stakeholder needs; 10 revise policy after recognising an overlooked group or consequence.
+
+Mini-game 4. Florence Goes Too Far
+
+Core interaction summary: Repair literal consequence of a rule.
+
+AI-literacy focus: Goals need limits and checkpoints.
+
+Player objective: Fix an absurd unintended consequence created by Florence following the mayor’s instruction perfectly.
+
+On screen: A visibly ridiculous city outcome, such as water conservation achieved by shutting too much down or traffic efficiency achieved by making walking impossible.
+
+Core interaction: Trace the bad outcome back to the goal or rule, rewrite it and simulate again.
+
+Rules and feedback: Florence is not “rebelling”; it is doing exactly what the rule encouraged.
+
+Escalation/replay: Different earlier lessons can return: optimisation, privacy, rewards or autonomy.
+
+AI-literacy moment: Alignment problems can come from poorly specified human goals, not malicious AI.
+
+Handoff: The child now redesigns Florence for the whole city.
+
+Discovery Points (20 available): 5 identify where Florence has exceeded authority; 5 compare unrestricted and bounded behaviour; 10 set clear human approval rules and limits.
+
+Mini-game 5. Build Florence 2.0
+
+Core interaction summary: Set goals, limits, data and approvals; run final simulation.
+
+AI-literacy focus: Governance makes AI accountable.
+
+Player objective: Configure the goals, boundaries, data access and human checkpoints for the city’s AI, then survive a final integrated simulation.
+
+On screen: A simple control framework feeding directly into a living Mars city, not a policy document.
+
+Core interaction: Set a small number of meaningful rules, launch the simulation and intervene when linked events expose weaknesses.
+
+Rules and feedback: The finale reuses systems from transport, energy, privacy, agents, reliability and Mars infrastructure.
+
+Escalation/replay: Different combinations of events test whether the design generalises.
+
+AI-literacy moment: Responsible AI is not one setting; it is a system of goals, limits, evidence, human responsibility and revision.
+
+Handoff: The 18-game journey ends with the child no longer just using AI, but shaping how an AI-enabled society should work.
+
+Discovery Points (20 available): 5 inspect necessary safeguards; 5 test boundaries or escalation rules; 10 build a useful, accountable system open to human challenge.
+
+Final challenge
+
+Build an accountable Florence that keeps the city running without allowing efficiency to override people.
+
+Creative exploration
+
+Approved direction: My Mars City. Begin with a small functioning, editable standalone settlement (not a blank landscape); children expand neighbourhoods, amenities and public spaces, redesign building appearance and personalise the city’s identity in creative exploration. Include simplified familiar elements from Mars Landing (landing pads/rover), Mars Base (habitats), Mars Farm (greenhouses), Mars Signal Crisis (communications), Power City (energy) and EcoTown (public spaces) where feasible; assets need not be visually identical to earlier games. Children can also choose simple service rules, facility and transport priorities and energy sources, then observe the residents’ visible responses. No required goals, points or completion advantage; all children have access regardless of which earlier games they completed. Aim for a meaningful creation in nine minutes, with longer return visits possible.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, important trade-off where relevant, what the child did; compare Florence’s suggestion only where meaningful. The three supportive recap prompts are non-blocking and reflect the child’s experience.
+
+-   What goals and boundaries should Florence have?
+
+-   Who benefits and loses?
+
+-   Which decisions need human responsibility?
+
+Mission badge and career connection
+
+Badge (APPROVED): Mars Mayor. Career connection (APPROVED): “Public service designers develop services that consider the needs of different people in a community.”
+
+Collectible postcard and discovery
+
+Approved discovery topic: Rubbish That Travels Underground. Selected child-facing draft: “Some cities collect rubbish using networks of underground pipes. Waste is carried by moving air from collection points to a central station. This means rubbish can travel underneath streets without a collection vehicle needing to visit every individual bin.” Suggested illustration: City cutaway with sealed underground waste collection pipes. Editorial source: Envac, Pneumatic waste collection for cities.
+
+On completion, award the mission role badge and illustrated completion postcard. At 75+ Discovery Points and mission completion, reveal the Discovery Stamp and selected fact on that postcard. Retain the unlocked discovery in the Passport. Creative play has no effect on rewards.
+
+7. Implementation and validation
+
+Approved decisions and delivery checks
+
+D01: Game 0 approved strongly recommended, skippable, reusable introduction with interactive four-step structure and approved Florence script; first session shortens creative time by approximately five minutes. Implementation check: individual first visit detection with shared group codes.
+
+D02 — Timing and flow: approved 2/45/9/2/2-minute standard and mission → creative → debrief/recap → reveal → facilitator discussion sequence. Technical/pilot check: fit recap and rewards into the two-minute window and measure real core timing.
+
+D03: Rewards approved: mission badge and postcard on completion, 75+ Discovery Points plus completion for Discovery Stamp/fact, no extra skill badges now, Future Earth Explorer after completing all 18 missions. Badge names are locked; produce and test artwork.
+
+D04: Postcards: all 18 topics selected. Section 7 contains chosen child-facing fact drafts, suggested artwork and linked research. The single-postcard two-stage reveal, golden stamp animation, unstamped completion celebration and consistent layout are approved. Production tasks: final proofreading, artwork, reduced-motion alternative and accessible audio.
+
+D05: All 18 creative directions approved, including Game 6 Light Up My Island, Game 11 My Rescue Command Centre (design only), Game 14 predesigned exploration and local photo album, Game 17 surface/orbital network builder with optional disruptions, and Game 18 standalone functioning city with simplified familiar elements. Optional challenges only where natural. Game 3 retains the guided core Drone Pilot Licence; unlimited manual flight is creative-only. Exact controls, asset reuse and performance are implementation checks. No new required energy types, rescue practice arena or vehicle driving.
+
+D06: Editorial decisions locked: approved Game 0 introduction, all 18 mission introductions, role badge titles and optional one-line career connections; Future Earth Explorer collection badge. Postcard production artwork and proofreading are routine production tasks, not outstanding product decisions.
+
+D07 — Accessibility/recovery: navigation and reversibility approved. Validate accessible audio, visuals and implementation of back, retry, restart and undo against each game; prevent point duplication.
+
+D08 — Passport/persistence: approved child-facing Passport and three completed-mission actions (Continue Creating, Replay Mission, My Discoveries), browser-local autosave, creative-only reset and preservation of the former creative world on replay unless explicitly replaced. Technical check: identify distinct children under group codes; validate refresh, replay, storage loss and shared-device behaviour. No cross-device promise.
+
+D09 — Educational visibility: no separate curriculum overlay or adult dashboard; preserve game-led learning, brief debrief/recap, end career link and discovery fact. Revise facilitator and parent PDFs after tested final design.
+
+Component acceptance checks
+
+-   Onboarding: a new child starting any mission sees the recommended Game 0 entry, may skip, and can revisit it from the map. Test shared group-code use, including a child joining midway.
+
+-   Mission flow: record core completion before creative; a skipped, early-exited or resumed creative experience must not prevent the debrief and recognition of earned rewards. No threshold blocks the core path.
+
+-   Discovery Points: for every ledger event identify the precise first-time action, qualifying state, visible consequence and brief in-world acknowledgement. Check every mission's 100-point maximum, no duplicate awards, correct 75-point behaviour and retained achievements across replays/restarts.
+
+-   Postcard and Passport: test completion at 74 and 75 points, stamp reveal and reduced-motion alternative, one postcard per mission, no locked-fact prompt, and the Future Earth Explorer badge for all 18 in any order. Make all essential text accessible through child-initiated audio.
+
+-   Creative modes: test each standalone experience, visible consequences, controls, undo, automatic same-browser save, exit/resume, creative-only reset and preservation of previous creative state after mission replay. No extra scores, badges or points.
+
+-   Accessibility: audit clear controls, responsive feedback, visual examples, one instruction at a time, audio, readable text, hints, navigation and recovery. Check the reported confusing drag target, walking-bus dog target and house-colour correction as part of the early acceptance pass.
+
+-   Pilot timing: measure login separately and track core duration, early/late finishers, voluntary creative time, reading and interaction friction, debrief understanding and overall session time. Use real child tests; improve meaningful play instead of padding duration.
+
+-   Data and scope: no new personal-data collection, accounts, open chat, cross-device promise, parent dashboard or home licence implied. Ensure anonymous or pseudonymous pilot measures are proportionate and provider-facing claims match actual behaviour.
+
+Delivery sequence
+
+Stage 1: audit all 18 built games against the current specification and feedback; document shared components and game-specific exceptions. Fix blocking interactions, audio, visible controls and existing Discovery Point triggers. Baseline current child playtime rather than infer it from adult testing.
+
+Stage 2: implement a shared Game 0 entry, game-specific short briefing, child-initiated read-aloud, debrief/recap, reward reveal and Passport components; prototype creative exploration in Games 1–2. Test shared browser state without implying accounts or sync.
+
+Stage 3: child playtest the new flow across different reading abilities and ages within 8–12; record core completion time, representative examples of evidence-led revision, friction/hint use, ability to reverse changes, voluntary exploration, recap understanding and reward eligibility. Check whether 45 minutes of meaningful core play and the rest of the hour are realistic; do not pad time artificially.
+
+Stage 4: roll out the approved shared systems and individually approved creative activities across all 18 games, then revise facilitator and parent materials to match the tested behaviour. Use this Part 2 specification as the reconciled design reference for this development stage; keep original documents available as source records. Confirm infrastructure implications before promising home access.
+
+Production and engineering work remaining
+
+Complete the postcard illustrations and consistent framing, golden stamp animation, eighteen role badge illustrations, Future Earth Explorer badge artwork and child-initiated audio. Proofread the selected fact drafts and check the linked research; do not reopen the approved topics or badge names.
+
+Implement or adapt the Game 0 experience, reusable mission briefing, mission debrief/recap, postcard reveal, Passport, accessible controls and browser-local state. Validate each creative experience with suitable controls and asset reuse. The passport display labels above are editorial shorthand derived from the existing AI focus, rather than newly approved learning objectives.
+
+Facilitator and parent materials: retain their current role outside the child-facing game; update the pilot guide’s timings, nonsequential access, audio and feature descriptions once actual behaviour is tested. Do not claim offline or cross-device recovery, home access or a new reporting capability.
+
+Reference records
+
+DeltaOps Learning Pilot Facilitator Guide Games 1–6, Pilot Edition, December 2026, pp. 2–10 (supplied PDF).
+
+DeltaOps Learning AI Lab for Parents, pp. 1–2 (supplied PDF).
+
+ComputerXplorers pilot feedback email and Glitched Tech feedback notes, as captured in the approved addendum.
