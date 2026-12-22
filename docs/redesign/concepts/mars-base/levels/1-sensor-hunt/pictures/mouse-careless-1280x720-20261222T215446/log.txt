@@ -1,0 +1,18 @@
+the second half of the double click on "Next" pressed "Show me", which showed the demonstration
+picture 01-tester-dropped-outside.jpg | Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+clicked 2 times during the film
+picture 02-named-other.jpg | The old sensor showed 16, and the new sensor shows 16 too.That repair did not help, and the glass heat gauge now shows one less.
+clicked 4 times during the film
+picture 03-named-right.jpg | The new sensor shows 9 degrees, and the old one showed 21. Holding the warm mug to the old sensor would have shown you that it was stuck.
+picture 04-hunt-2-told.jpg | It is breakfast time in the Common Room, and Mei cannot stop yawning.
+picture 05-slip.jpg | The sensor shows 9, and your tester beside it shows 9 too.
+the slip covers nothing that can be pressed
+picture 06-sensor-dropped-outside.jpg | The sensor shows 9, and your tester beside it shows 9 too.
+clicked 4 times during the film
+picture 07-place-door.jpg | The air sensor by the door shows 6, so Keeper turned the air maker up a little.
+picture 08-handover.jpg | The new sensor in the Bunk Room shows 9 degrees on its own window. Nothing from it is reaching Keeper.
+counts {"nexts":3,"moveOn":3,"decisions":7,"tests":0,"firstAction":141.7398999999985,"longest":23.885099999997763,"seconds":961.4693000000008}
+record {"named":["common-heat","bunk-heat"],"testedFirst":false,"steps":1,"airPlaces":["door"],"airKept":"door","third":false}
+steps told-1 told-2 base common named-other base bunk named-right hunt-2-told hunt-2 move place-door kept handover
+on the device {"hunt":{"named":["common-heat","bunk-heat"],"testedFirst":false,"steps":1,"airPlaces":["door"],"airKept":"door","third":false}} | {"done":[1],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.measure":1},"card":0,"told":0}
+No faults.

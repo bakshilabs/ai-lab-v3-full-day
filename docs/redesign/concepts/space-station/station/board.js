@@ -14,12 +14,16 @@ export const SAYS = {
   "one": "Reach repeated one catch exactly and put 1 steady crate on the rack.",
   "more": "Reach repeated one catch exactly and put {n} steady crates on the rack.",
   "strap-only": "Reach made the same move on the strap crate each time, and it missed.",
-  "none": "All the crates were caught by hand, so Reach did not repeat a catch."
+  "none": "All the crates were caught by hand, so Reach did not repeat a catch.",
+  "hard-strap-only": "Reach made the same move on the crates with loose straps each time, and it missed."
  },
  "W-B2": {
   "none": "You caught the crate with the loose strap by hand.",
   "one": "You caught the crate with the loose strap by hand, after Reach had missed it once.",
-  "more": "You caught the crate with the loose strap by hand, after Reach had missed it {m} times."
+  "more": "You caught the crate with the loose strap by hand, after Reach had missed it {m} times.",
+  "hard-none": "You caught both crates with loose straps by hand.",
+  "hard-one": "You caught both crates with loose straps by hand, after Reach had missed one of them once.",
+  "hard-more": "You caught both crates with loose straps by hand, after Reach had missed them {m} times altogether."
  },
  "W-B3": {
   "clamp": "Zara mended what was not on the diagram, and she held the bent corner with a clamp.",
@@ -52,7 +56,7 @@ export const HEADINGS = ['Astronauts', 'Robots', 'Florence'], JOBS = {"unload": 
 // which case of the record each card is in: [the case or null, the figures]
 export const CASE = {
   'W-O23': () => [null], 'W-O24': () => [null], 'W-O25': () => [null],
-  'W-B1': (r) => { const c = r.cargo.shown, n = c.repeat.caught; return [n === 1 ? 'one' : n > 1 ? 'more' : c.strap.repeatMisses > 0 ? 'strap-only' : 'none', { n }]; }, 'W-B2': (r) => { const m = r.cargo.shown.strap.repeatMisses; return [m === 0 ? 'none' : m === 1 ? 'one' : 'more', { m }]; },
+  'W-B1': (r) => { const c = r.cargo.shown, n = c.repeat.caught; return [n === 1 ? 'one' : n > 1 ? 'more' : c.strap.repeatMisses > 0 ? `${c.harder ? 'hard-' : ''}strap-only` : 'none', { n }]; }, 'W-B2': (r) => { const m = r.cargo.shown.strap.repeatMisses; return [`${r.cargo.shown.harder ? 'hard-' : ''}${m === 0 ? 'none' : m === 1 ? 'one' : 'more'}`, { m }]; },
   'W-B3': (r) => [r.walk.shown.corner.fastening], 'W-B4': () => [null], 'W-B5': (r) => [null, { h: r.dock.shown.hand.puffs, g: r.dock.shown.guided.puffs }], 'W-B6': (r) => { const q = r.dock.shown.real; return [`${q.by === 'child' ? '' : 'zara-'}${Math.min(2, q.bumps)}`]; },
   'W-B7': () => [null], 'W-B8': (r) => [r.sample.shown.drawers.length > 1 ? 'known' : 'new'], 'W-B9': (r) => { const o = r.day.shown.boltedBefore; return [['first', 'second', 'third'].includes(o) ? o : 'later', { n: o }]; } };
 export function sentence(item, r) { const [k, figures = {}] = CASE[item](r), t = k === null ? SAYS[item] : SAYS[item][k]; return t.replace(/\{(\w+)\}/g, (all, q) => (q in figures ? String(figures[q]) : all)); }

@@ -48,7 +48,7 @@ The first lines of every file say how to call it, and `demo.js` shows every call
 
 `node discoveries-check.mjs` checks the points and the words of the ledger, and plays each level's shortest path to its three discoveries. It printed "All 74 passed."
 
-`python3 yellow-check.py <a folder of pictures>` counts pixels near the button yellow in the picture above Florence's band. It leaves out the corner that holds the round map button. The control wall is yellow because everything on it can be pressed.
+`python3 yellow-check.py <a folder of pictures>` counts pixels near the button yellow in the picture above Florence's band. It leaves out the corner that holds the round map button. The control wall and the twelve plates of City Crisis are yellow because they can be pressed, so those pictures are listed as failing.
 
 ## The pictures
 

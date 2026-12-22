@@ -10,6 +10,7 @@ const { view, canvas } = Z;
 
 // ---- the words ----
 const plural = (n, one, more) => (n === 1 ? one : more.replace('{b}', n)), W = {
+  l1: 'You are in the Dome on Lantern Station, and you are going to work the robot arm with Tomas.',
   c1: 'This week’s cargo is drifting past, and every crate is turning. Reach will catch them.',
   c2: 'Nothing stops by itself up here, so each crate keeps drifting and turning. The claw has to close on the striped handle.',
   c3: 'Move the claw over the crate. When the two marks meet, click to close the claw.',
@@ -21,10 +22,14 @@ const plural = (n, one, more) => (n === 1 ? one : more.replace('{b}', n)), W = {
   c9: 'Every crate I have measured turns once every 4 seconds, so I can give Reach that move to repeat. That is automation, which means a machine doing a job by itself, the same way each time.',
   c10: 'This crate has a loose strap. Each time the strap flaps, the way the crate turns changes.',
   c11: 'Reach has made exactly the same move twice. This crate’s loose strap changes its turn each time it flaps.',
+  c11more: (m) => `Reach has made exactly the same move ${m} times. This crate’s loose strap changes its turn each time it flaps.`,
   c12: 'Four crates are left, and each one turns steadily.',
-  c13: (n) => `Steady crates Reach caught by repeating: ${n} of 8`,
+  c13: (n, s) => `Steady crates Reach caught by repeating: ${n} of ${s}`,
   c14: (n, b) => `Crates you caught by hand: ${n} of 12, with ${b === 0 ? 'no bumps' : b === 1 ? '1 bump' : `${b} bumps`}`,
   c15: (m) => (m === 0 ? 'The strap crate was caught by hand.' : `The strap crate was caught by hand after ${m === 1 ? '1 miss' : `${m} misses`} by Reach.`),
+  straps2: (a, b) => { const t = (m) => (m === 1 ? 'once' : `${m} times`); return a === 0 && b === 0 ? 'Both strap crates were caught by hand.' : a > 0 && b > 0 ? `Both strap crates were caught by hand. Before that, Reach missed the first one ${t(a)} and the second one ${t(b)}.` : a > 0 ? `Both strap crates were caught by hand. Reach missed the first one ${t(a)}, and it did not miss the second one.` : `Both strap crates were caught by hand. Reach did not miss the first one, and it missed the second one ${t(b)}.`; },
+  hardSome: (r, h) => `All twelve crates are on the rack. Reach repeated its catch for ${r} of them, and you caught ${h} by hand, including both crates with loose straps.`,
+  hardNone: 'All twelve crates are on the rack, and you caught every one of them by hand, including both crates with loose straps.',
   both: (r, h) => `All twelve crates are on the rack. Reach repeated its catch for ${r} of them, and you caught ${h} by hand, including the one with the loose strap.`,
   allHand: (b) => `You caught all twelve crates by hand, with ${plural(b, '1 bump', b === 0 ? 'no bumps' : '{b} bumps')}.`,
   kept: (m) => `Reach made the same miss on the strap crate ${m} times. Then you caught it by hand, and now all twelve crates are on the rack.`,
@@ -33,8 +38,8 @@ const plural = (n, one, more) => (n === 1 ? one : more.replace('{b}', n)), W = {
   gap: 'Distance from the middle', cm: (n) => (n === 1 ? 'centimetre' : 'centimetres'), each: 'Time for each crate', sec: 'seconds', bumps: 'Bumps',
   steadyOff: 'Steady the claw: off', steadyOn: 'Steady the claw: on', c21: 'I am holding the claw beside the crate and moving with it. You still choose when to grip.',
   goOn: QS.get('next') || 'Go on' };
-const HARD_ONE = [{ size: 'small', cross: 7, strap: false }, { size: 'small', cross: 6.5, strap: false }], h = (size, cross, strap = false) => ({ size, cross, strap });
-const HARD_TWO = [h('small', 6.5), h('mid', 6), h('small', 6), h('mid', 7, true), h('small', 6.5), h('small', 6), h('mid', 6), h('mid', 7, true), h('small', 6), h('small', 6)];
+const h = (size, cross, strap = false) => ({ size, cross, strap });
+const HARD = [h('small', 7), h('small', 6.5), h('small', 6.5), h('mid', 6), h('small', 6), h('mid', 7, true), h('small', 6.5), h('small', 6), h('mid', 6), h('mid', 7, true), h('small', 6), h('small', 6)];
 
 // ---- the clock ----
 let T = 0, last = performance.now(), paused = false, held = false, frozen = null; const stopped = () => paused || held || frozen !== null;
@@ -155,7 +160,7 @@ function drawTray(kind = tray) { tray = kind; const show = (b, v) => { b.classLi
   const modes = Q.modesOpen; for (const [b, k] of [[HB, 'hand'], [RB, 'repeat']]) { show(b, modes); const on = !choosing && Q.mode === k && modes; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.dataset.press = on ? 'off' : 'wait'; b.dataset.pressRing = 'no'; b.dataset.pressOwn = ''; }
   show(SB, !choosing && Q.mode === 'hand'); SB.textContent = Q.steady ? W.steadyOn : W.steadyOff; SB.setAttribute('aria-pressed', Q.steady ? 'true' : 'false'); SB.dataset.press = 'quiet'; SB.dataset.pressOwn = ''; SB.dataset.pressShine = 'no'; if (kind === 'live') setTray([PB.el, HB, RB, SB]); }
 let tray = '';
-function live() { const s = K && K.c.strap; const want = Q.mode === 'hand' ? (s ? 'c10' : 'c6') : s && K.c.strap && Q.strap.misses >= 2 ? 'c11' : Q.hard || Q.run > 1 ? (s ? 'c10' : 'c9') : 'c9'; if (want !== saidNow && !(saidNow === 'c21' && Q.mode === 'hand' && Q.steady && !s)) { saidNow = want; says(W[want]); } }
+function live() { const s = K && K.c.strap; const want = Q.mode === 'hand' ? (s ? 'c10' : 'c6') : s && K.c.strap && Q.strap.misses >= 2 ? 'c11' : Q.hard || Q.run > 1 ? (s ? 'c10' : 'c9') : 'c9'; if (want !== saidNow && !(saidNow === 'c21' && Q.mode === 'hand' && Q.steady && !s)) { saidNow = want; says(want === 'c11' && Q.strap.misses > 2 ? W.c11more(Q.strap.misses) : W[want]); } }
 function setMode(k) { const was = Q.mode; Q.mode = k; if (choosing) { CN.decisions++; const f = choosing; choosing = null; drawTray(); drawMeasures(); live(); f(k); return; } if (was === k) return; CN.decisions++; runClaw(T); aim = { ...clawNow() }; if (K) K.plan = null; drawTray(); drawMeasures(); live(); }
 const choose = () => new Promise((r) => { choosing = r; drawTray('live'); });
 const H = async (words, rest = HOME) => { setHeld(true); Q.restAt = rest; await hold([].concat(words), { say: says, tray: setTray, button: btn, next: 'Next' }); saidNow = ''; };
@@ -196,7 +201,7 @@ function tick(t0, real) { const now = performance.now(), dt = advance(now); if (
 // ---- the steps ----
 const DEMO = { size: 'mid', cross: 9, strap: false };
 async function told(n = 1) { Q.practice = true; col.classList.add('told'); Q.practised = false; Q.mode = 'hand'; K = newCrate(DEMO, 0, T + 0.4, 1.2); K.start = T - 2; Z.farCrates(3); drawStrip(); const handle = () => { if (!K || !K.view.root.visible) return null; const [x, y] = Z.pagePoint(K.view.root.position.toArray()); return { x, y, r: 0.78 * unit }; }; Q.idle = true;
-  const list = [{ say: [W.c1], show() { setStep('told-1'); bubble(W.c1); }, hide() { bubble(null); } }, { say: [W.c2], show() { setStep('told-2'); point(handle); }, hide() { point(null); } },
+  const list = [{ say: [W.l1], show() { setStep('told-1'); bubble(W.c1); }, hide() { bubble(null); } }, { say: [W.c2], show() { setStep('told-2'); point(handle); }, hide() { point(null); } },
     { say: [W.c3], show() { setStep('told-3'); Q.idle = false; Q.practised = false; }, hide() { Q.idle = true; aim = { ...HOME }; }, tryIt: { ready: () => Q.practised, showMe } },
     { say: [W.c4], show() { setStep('told-4'); aim = { ...HOME }; const iv = setInterval(() => { if (station.step !== 'told-4') return clearInterval(iv); if (K && K.state === 'free' && kt() > 0.6 && kt() < K.c.cross - 1 && !K.look) lookAt(true); }, 200); }, hide() { closeCard(); if (K) K.look = false; } }];
   const run = pages(list, { say: says, tray: setTray, button: btn, last: W.c5, seen: 'spacestation.cargo.told' }); for (let i = 1; i < n; i++) { const b = document.querySelector('[data-instruct="next"]'); if (b) b.click(); else { Q.practised = true; await real(400); const c = document.querySelector('[data-instruct="next"]'); if (c) c.click(); } } if (n > 1) CN.nexts = 0;
@@ -205,13 +210,13 @@ async function showMe() { Q.idle = true; const good = () => K && K.state === 'fr
   await ghost([{ at: () => { const [a, b] = Z.pagePoint(Z.world(x, y)); return { x: a, y: b }; }, ms: Math.max(300, (n - kt()) * 1000 / SPEED - 100), press: true, then: () => { if (k.state === 'free') { T = k.start + n; last = performance.now(); putClaw(x, y); caught('hand', n, 0); } }, after: 900 }]); Q.idle = station.step !== 'told-3'; }
 
 let lastStart = 0;
-async function crates(list, offset, o = {}) { for (let j = o.skip || 0; j < list.length; j++) { const c = list[j], i = offset + j; setStep(c.strap ? 'strap' : offset === 0 ? 'hand' : j > list.findIndex((x) => x.strap) ? 'rest-row' : 'nine'); const was = Q.mode; Z.farCrates(Math.min(3, 11 - i)); const k = await runCrate(c, i, { after: was === 'repeat' && lastStart > T - 4.2 ? lastStart : 0, on: () => live() }); lastStart = k.start; if (k.i === 4 && offset) void 0;
+async function crates(list, offset, o = {}) { for (let j = o.skip || 0; j < list.length; j++) { const c = list[j], i = offset + j; setStep(c.strap ? 'strap' : offset === 0 && !Q.hard ? 'hand' : j > list.findIndex((x) => x.strap) ? 'rest-row' : 'nine'); const was = Q.mode; Z.farCrates(Math.min(3, 11 - i)); const k = await runCrate(c, i, { after: was === 'repeat' && lastStart > T - 4.2 ? lastStart : 0, on: () => live() }); lastStart = k.start; if (k.i === 4 && offset) void 0;
     if (c.strap) { Z.showStop(false); Z.dropPale(); await sleep(1.4); if (!Q.hard) await rest(); else knot(i); lastStart = 0; } } await sleep(1.5); }
 async function knot(i) { Q.knotting = true; await real(1100); Z.knotOn(i); sfx('latch'); Q.knotting = false; Z.tomasRest(); }
 async function asked() { setStep('asked'); bubble(W.c8); await H(W.c9); bubble(null); Q.modesOpen = true; says(W.c9); saidNow = 'c9'; await choose(); setHeld(false); }
 async function rest() { setStep('rest'); await knot(7); Z.tomas.thumb(); await H(W.c12); says(W.c12); saidNow = 'c12'; await choose(); setHeld(false); lastStart = 0; }
 // held after Reach's second miss: the stop sign, the crate still turning in the picture with a yellow ring, and the choice
-missedNow = async () => { const k = K; if (!k || !k.c.strap) return; setStep('missed'); act = null; Z.dropPale(); Object.assign(k, { state: 'float', fx: Q.hard ? 3.0 : 0.9, fy: -0.25, ft: 0, fdeg: 40, ring: true, look: false }); putClaw(-1.6, 1.35); aim = { x: -1.6, y: 1.35 }; Z.showStop(true); sfx('stop'); await H(W.c11, { x: -1.6, y: 1.35 }); says(W.c11); saidNow = 'c11'; const m = await choose(); k.ring = false; k.look = false; closeCard(); Z.showStop(false);
+missedNow = async () => { const k = K; if (!k || !k.c.strap) return; setStep('missed'); act = null; Z.dropPale(); Object.assign(k, { state: 'float', fx: Q.hard ? 3.0 : 0.9, fy: -0.25, ft: 0, fdeg: 40, ring: true, look: false }); putClaw(-1.6, 1.35); aim = { x: -1.6, y: 1.35 }; Z.showStop(true); sfx('stop'); const says11 = Q.strap.misses > 2 ? W.c11more(Q.strap.misses) : W.c11; await H(says11, { x: -1.6, y: 1.35 }); says(says11); saidNow = 'c11'; const m = await choose(); k.ring = false; k.look = false; closeCard(); Z.showStop(false);
   Object.assign(k, { state: 'bumped', hitAt: T, hx: k.fx, hy: k.fy, hdeg: 0, start: T + 5, arrive: 2.2, plan: null }); setHeld(false); setStep('strap'); void m; };
 
 // ---- the rack: the claw folds away, the measures stand side by side, the result lines come and then their marks ----
@@ -219,9 +224,9 @@ let sheet = null; const cell = (v, u) => (v === null ? '–' : `<b>${v}</b> ${u}
 function measureRows(R, cls = '') { const a = R.measures; return ['hand', 'repeat'].map((w) => { const m = a[w], none = m.cm === null; return `<tr class="${cls}"><th>${w === 'hand' ? HAND_B : CLAW_B}${W[w]}</th><td>${none ? '–' : cell(m.cm, W.cm(m.cm))}</td><td>${none ? '–' : cell(m.seconds, W.sec)}</td><td><b>${m.collisions}</b>${w === 'repeat' && a.strap.collisions ? ` <span class="cc-plus">${STRAP}<b>${a.strap.collisions}</b></span>` : ''}</td></tr>`; }).join(''); }
 function recordValue() { const S = Q.measures, a = S.show('hand'), b = S.show('repeat'), all = [...new Set([...Q.strapsDone, Q.strap])]; return { hand: { caught: Q.tags.filter((x) => x === 'hand').length - Q.strapsDone.length, bumps: a.collisions }, repeat: { caught: Q.tags.filter((x) => x === 'repeat').length, misses: S.S.repeat.bumps }, strap: { repeatMisses: totalMisses(), caughtBy: all[0].by, ...(Q.hard ? { crates: 2 } : {}) }, measures: { hand: { cm: a.precision, seconds: a.each, collisions: a.collisions }, repeat: { cm: b.precision, seconds: b.each, collisions: b.collisions }, strap: { collisions: totalMisses() } }, ...(Q.hard ? { harder: true } : {}) }; }
 const byHand = (R) => R.hand.caught + (R.strap.crates || 1);   // the record counts the strap crate by itself; the child's sentences count it with the crates caught by hand
-const say16 = (R) => { const r = R.repeat.caught, hh = byHand(R), m = R.strap.repeatMisses; if (r === 0 && m === 0) return W.allHand(R.hand.bumps); if (Q.hard) return W.mixture(r, hh); if (m >= 3) return W.kept(m); if (r >= 3) return W.both(r, hh); return W.mixture(r, hh); };
+const say16 = (R) => { const r = R.repeat.caught, hh = byHand(R), m = R.strap.repeatMisses; if (Q.hard) return r > 0 ? W.hardSome(r, hh) : W.hardNone; if (r === 0 && m === 0) return W.allHand(R.hand.bumps);  if (m >= 3) return W.kept(m); if (r >= 3) return W.both(r, hh); return W.mixture(r, hh); };
 async function rack(quick = false) { setStep('rack'); Q.modesOpen = false; Q.idle = true; setTray([PB.el]); closeCard(); Q.foldFrom = { ...clawNow() }; Q.folded = T; if (!quick) await sleep(1.3); Z.tomas.cheer(); const R = Q.shownR || recordValue(), straps = Q.shownR ? [{ misses: R.strap.repeatMisses }] : Q.strapsDone; col.classList.add('done');
-  const lines = [[W.c13(R.repeat.caught), R.repeat.caught === 8 ? 'g' : 'f'], [W.c14(byHand(R), R.hand.bumps), R.hand.bumps === 0 ? 'g' : 'f'], ...straps.map((s) => [W.c15(s.misses), 'g'])];
+  const steadyN = Q.hard ? HARD.filter((c) => !c.strap).length : M.PART_TWO.filter((c) => !c.strap).length, lines = [[W.c13(R.repeat.caught, steadyN), R.repeat.caught === steadyN ? 'g' : 'f'], [W.c14(byHand(R), R.hand.bumps), R.hand.bumps === 0 ? 'g' : 'f'], ...(Q.hard ? [[W.straps2(straps[0].misses, straps[1].misses), 'g']] : straps.map((s) => [W.c15(s.misses), 'g']))];
   sheet = el('div', 'cc-sheet', `<table><thead><tr><th></th><th>${W.gap}</th><th>${W.each}</th><th>${W.bumps}</th></tr></thead><tbody>${Q.first ? measureRows(Q.first, 'was') : ''}${measureRows(R)}</tbody></table>${lines.map(([t, m]) => `<p><i class="mark ${m}">${MARK[m]}</i><span>${t}</span></p>`).join('')}`); layer.append(sheet); says(say16(R));
   if (!Q.at) { if (QS.get('record') !== 'none') result('cargo', R, { tags: [...Q.tags], looked: Q.looked }); if (R.strap.repeatMisses >= 1 && R.strap.caughtBy === 'hand' && R.repeat.caught >= 3) found(DISCOVERIES, 'cargo.choose', { at: Z.pagePoint(Z.rackPoint()) }); }
   try { parent.postMessage({ spaceStation: 'end', part: 'cargo' }, '*'); } catch (e) { /* played alone */ }
@@ -230,7 +235,7 @@ async function rack(quick = false) { setStep('rack'); Q.modesOpen = false; Q.idl
 async function again() { setStep('again'); const pick = await new Promise((res) => { const one = (t, k) => { const b = btn(t, 'cc-mode', () => res(k)); b.type = 'button'; b.dataset.cc = k; b.dataset.press = 'wait'; b.dataset.pressRing = 'no'; b.dataset.pressOwn = ''; return b; }; setTray([one(W.same, 'same'), one(W.harder, 'harder')]); }); CN.decisions++; startAgain(pick === 'harder'); return row2(pick === 'harder'); }
 function startAgain(hard) { if (sheet) sheet.remove(); sheet = null; col.classList.remove('done'); Q.first = Q.lastR || Q.first; Q.shownR = null; Q.run++; Q.hard = hard; blank(); Z.clearRack(); Z.showWing(hard); Q.folded = 0; Q.idle = false; Q.steady = false; Q.mode = 'hand'; Q.modesOpen = false; act = null; putClaw(HOME.x, HOME.y); pinFirst(); drawMeasures(); drawStrip(); drawTray('live'); saidNow = ''; }
 let pinned = null; function pinFirst() { if (pinned) pinned.remove(); if (!Q.first) return; const m = Q.first.measures; pinned = el('div', 'cc-pin', ['hand', 'repeat'].map((w) => `<div>${w === 'hand' ? HAND : CLAW}<span>${m[w].cm === null ? '–' : `${m[w].cm} ${W.cm(m[w].cm)}`}</span><span>${m[w].seconds === null ? '–' : `${m[w].seconds} ${W.sec}`}</span><span>${W.bumps} ${m[w].collisions}</span></div>`).join('')); layer.append(pinned); }
-async function row2(hard) { const open = () => { Q.modesOpen = true; drawTray('live'); }; if (hard) { await crates(HARD_ONE, 0); open(); await crates(HARD_TWO, 2); } else { await crates(M.PART_ONE, 0); open(); await crates(M.PART_TWO, 3); } if (pinned) { pinned.remove(); pinned = null; } return rackLoop(); }
+async function row2(hard) { const open = () => { Q.modesOpen = true; drawTray('live'); }; if (hard) { open(); await crates(HARD, 0); } else { await crates(M.PART_ONE, 0); open(); await crates(M.PART_TWO, 3); } if (pinned) { pinned.remove(); pinned = null; } return rackLoop(); }
 async function rackLoop(quick) { for (;;) { const r = await rack(quick); if (r === 'again') { await again(); return; } } }
 
 // ---- where a press goes, for the scripts only: the places of the buttons and of the crate, now and at the next moment its handle is upright ----

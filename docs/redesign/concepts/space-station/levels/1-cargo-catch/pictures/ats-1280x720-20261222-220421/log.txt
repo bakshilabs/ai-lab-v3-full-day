@@ -1,1 +1,5 @@
 picture 01-rack.jpg step rack
+picture 02-looked.jpg step hand
+picture 03-nine.jpg step nine
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/1-cargo-catch/pictures/ats-1280x720-20261222-220421/sheet.jpg
+no page errors

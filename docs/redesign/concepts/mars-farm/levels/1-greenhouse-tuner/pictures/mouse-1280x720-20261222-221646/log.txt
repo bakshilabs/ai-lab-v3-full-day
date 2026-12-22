@@ -1,0 +1,22 @@
+passes: "Next" is there after "Show me", without the child turning the wheel
+passes: the grow button is there
+passes: ten seconds of "Pause": nothing moved (Sol 7 of 12)
+picture 01-careful-first.jpg, step read
+passes: the middle of the ring on the leaves opened its note
+passes: the middle of the ring on the stem opened its note
+passes: the middle of the ring on the fruit opened its note
+passes: the middle of the ring on the roots opened its note
+picture 02-careful-note.jpg, step read
+passes: ten seconds of "Pause": nothing moved (Sol 10 of 12)
+picture 03-careful-healthy.jpg, step read
+passes: 12 of 12 things that are only alive moved under the pointer
+passes: ten seconds of "Pause": nothing moved (Sol 10 of 12)
+picture 04-careful-lettuce.jpg, step read
+picture 05-careful-result.jpg, step result
+picture 06-careful-end.jpg, step end
+passes: a second visit starts at once after "Skip the instructions"
+passes: a wheel let go far away stands on a setting (3)
+passes: a double press on the grow button ran one test, not two (1)
+picture 07-careless-first.jpg, step read
+picture 08-careless-yusuf.jpg, step yusuf-set
+picture 09-careless-lettuce.jpg, step read

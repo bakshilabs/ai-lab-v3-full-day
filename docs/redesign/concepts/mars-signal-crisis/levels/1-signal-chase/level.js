@@ -146,7 +146,7 @@ const dress = (b, id) => { b.dataset.sc = `place-${id}`; b.dataset.instructTry =
 // ---- speech bubbles, the instruction pages and the end -------------------------------------------------------------------------------------------------------------
 let bub = null; const bubble = (text, side, x, y, w = 330) => { if (bub) bub.remove(); bub = null; if (!text) return; bub = el('div', `sc-bubble ${side}`); bub.textContent = text; bub.style.maxWidth = `${w}px`; bub.style.top = `${y}px`; if (side === 'right') bub.style.right = `${1280 - x}px`; else bub.style.left = `${x}px`; };
 const PAGES = [
-  { say: [W.w0], show() { step('told-1'); bubble(W.w1, 'right', 1066, 34, 330); Z.noor.look([-1, 1.3, -1]); const p = page(655, 320); point({ ...p, w: 690 * page(1, 0).x - 690 * page(0, 0).x, h: 370 * page(1, 0).x - 370 * page(0, 0).x }); }, hide() { point(null); bubble(null); } },
+  { say: [W.w0], show() { step('told-1'); bubble(W.w1, 'right', 1066, 8, 410); Z.noor.look([-1, 1.3, -1]); const p = page(655, 320); point({ ...p, w: 690 * page(1, 0).x - 690 * page(0, 0).x, h: 370 * page(1, 0).x - 370 * page(0, 0).x }); }, hide() { point(null); bubble(null); } },
   { say: [PLAY === 2 ? W.w2.replace('14:34', hm(REAL.first.garage)) : W.w2], show() { step('told-2'); point({ ...page(633, 400), r: 46 }); }, hide() { point(null); } },
   { say: [W.w3], show() { step('try'); st.phase = 'try'; paint(); }, hide() { st.phase = 'told'; paint(); }, tryIt: { ready: () => st.read.length > 0, showMe: () => ghost([{ at: page(633, 410), press: true, then: () => open('garage') }]) } },
 ];
@@ -160,6 +160,8 @@ function targets() { const out = {}; for (const e of document.querySelectorAll('
 window.ridge = { step: 'start', counts: C, record: () => (KEEP ? REC.read().chase : null), targets, st, Z, places: Object.fromEntries(Object.keys(AT0).map((id) => [id, () => page(...AT0[id])])) };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-instruct]'); if (!b || b === document.body) return; const k = b.dataset.instruct; firstAct(k); if ((k === 'next' || k === 'last') && e.isTrusted) C.next++; }, true);
 addEventListener('pointerdown', () => { if (!room.on) { room.on = true; room.level(1); } });
+// a double click counts as one press: its second half never presses the thing that has just taken the first one's place (taking pins off one after another is free)
+addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button, .sc-catch'); if (b && e.detail > 1 && b.dataset.sc !== 'pin-off') { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 const room = ambience('inside');
 
 async function main() { if (document.fonts) await document.fonts.ready; await PICS; Z.go(); Z.flagShown(false); Z.strange(true); Z.clock(NOW); glass(DISCOVERIES, { slip: 'top' }); cornerButton({ into: view, icon: 'map', map: () => { try { parent.postMessage({ marsSignal: 'map', part: 'chase' }, '*'); } catch (e) { /* played alone */ } } }); tell(W.w0); setTray([]);

@@ -1,5 +1,6 @@
 /* Sensor Hunt's own look, on top of the level kit, the pressable kit and the discovery glass. Yellow only on what can be pressed; words that only tell are white with a
    thin dark edge and have no box (docs/redesign/CLICKABLE-AND-CLUTTER.md). Sizes are the brief's at 1280 by 720 and grow a little with the window. */
+body { user-select: none; }   /* a double click marks no words */
 #label, .top, .first, .fps { display: none !important; }
 /* the band is 150 pixels, so that the picture is 1280 by 570. The 44 pixels at the left of Florence's sentence are kept empty for the read-aloud button */
 .band { min-height: 150px; height: 150px; box-sizing: border-box; padding: 4px 16px 6px 8px; grid-template-columns: 104px minmax(0, 1fr); } .flo { width: 104px; height: 136px; } .band .say { margin-left: 52px; font-size: 21px; line-height: 1.28; }

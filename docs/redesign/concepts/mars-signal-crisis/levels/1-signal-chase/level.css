@@ -70,9 +70,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
 
 /* speech bubbles: white, they only tell */
 .sc-bubble { position: absolute; width: max-content; max-width: 330px; padding: 10px 14px 11px; background: #fff; border: 3px solid #1f2a44; border-radius: 18px; font: 700 18px/1.3 Inter, system-ui, sans-serif; color: #1f2a44; z-index: 7; pointer-events: none; box-shadow: 0 5px 14px rgba(10,16,30,.3); }
-.sc-bubble::after { content: ''; position: absolute; top: 42px; width: 16px; height: 16px; background: #fff; transform: rotate(45deg); }
+.sc-bubble::after { content: ''; position: absolute; top: 38px; width: 16px; height: 16px; background: #fff; transform: rotate(45deg); }
 .sc-bubble.right::after { right: -11px; border-right: 3px solid #1f2a44; border-top: 3px solid #1f2a44; }
 .sc-bubble.left::after { left: -11px; border-left: 3px solid #1f2a44; border-bottom: 3px solid #1f2a44; }
 /* the kit lays every canvas of the view over the whole of it; the small pictures of this level keep their own place */
 .sc-layer canvas { position: static; inset: auto; }
 .sc-layer canvas.sc-drawer { position: absolute; inset: auto; left: 0; width: 286px; height: 62px; }
+/* the opening title stands beside the map button, because Noor's bubble is in the middle of the top edge from the first moment */
+.press-title { left: 84px !important; right: auto !important; top: 12px !important; text-align: left !important; }
+.press-title b { font-size: 34px !important; }

@@ -1,0 +1,6 @@
+FAULT stopped: page.waitForFunction: Timeout 90000ms exceeded.
+picture 01-stopped.jpg | try | next: place-garage | Click a place to pull out its tape.
+counts {"moveOn":0,"next":2,"decisions":0,"longestWait":0,"repeats":0,"first":{"what":"next","ms":83664},"t0":18191.300000000745}
+record null
+discoveries []
+1 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/1-signal-chase/pictures/play-careless-1280x720-20261222-221030
