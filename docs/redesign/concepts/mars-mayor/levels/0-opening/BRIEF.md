@@ -1,6 +1,6 @@
 # Level 0: the opening, the swearing-in
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square brackets are working names, not words for the screen; the words come from the writer by their W numbers in `../../WORDS-NEEDED.md`. About 2 minutes after the ride. Port 9181.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square brackets are working names, not words for the screen; the words come from the writer by their W numbers in `../../WORDS-NEEDED.md`. About 2 minutes after the ride. Port 9501.
 
 ## What this level is for
 
@@ -8,23 +8,23 @@ The child arrives, becomes the mayor, and makes the city their own before any wo
 
 ## Before the scene: the title, the map of Mars and the ride
 
-These are section 6 of the direction and are made with the shared world module. If the world module has no map of Mars when this level is built, the builder makes the stand-in that `BUILDER-RULES.md`, section 4, specifies. The level file does not build or start the steps scene until the tram has arrived. The ride is 12 seconds from one press on the game's sign on the map of Mars: the relay station on its hill with the dish turning, a teal point of light running along the tube beside the rail, the plain and the solar field, and the glide in through the glass of the Great Dome to the Square stop. The camera rides beside the tram on its left and never turns by more than 40 degrees in a second. Florence's one sentence for the ride is W30. A child who has seen the ride gets the small still button to skip it.
+These are section 6 of the direction and are made with the shared world module. The map of Mars is built by the map builder first (`../../../mars-chapter/AGREEMENT.md`, section 4), and this level builds no stand-in. The level file does not build or start the steps scene until the tram has arrived. The ride is 12 seconds from one press on the game's sign on the map of Mars: the tram stop beside the Big Dish on Signal Ridge with the dish turning and the Signal House beside it, a teal point of light running along the tube beside the rail, the plain and the solar field, and the glide in through the glass of the Great Dome to the Square stop. The camera rides beside the tram on its left and never turns by more than 40 degrees in a second. Florence's one sentence for the ride is W30. A child who has seen the ride gets the small still button to skip it.
 
 ## Place, camera, time and light
 
-- **The foot of the Town Hall steps at 08:10 on day 1**, under the Great Dome. Clear pink morning light comes from the right through the glass, and the steps throw long hard shadows.
+- **The foot of the Town Hall steps at 08:10 on sol 1**, under the Great Dome. Clear pink morning light comes from the right through the glass, and the steps throw long hard shadows.
 - **The camera** stands in the square at a child's eye height, six paces from the steps, looking north at the Town Hall door. It does not move.
-- **[Ama]** stands on the third step in the middle of the picture, at least 340 pixels tall at 1280 by 720, holding the mayor's sash over one arm. Her face is at least 70 pixels across.
-- **A crowd of nine residents** stands in two loose groups at the left and right edges, half turned towards the camera, each at least 220 pixels tall: [Bea] with the baby, [Jo] yawning and [Kit] with the ball on the left; [Ravi] with his stick and flask, [Mina] with a tray of seedlings and [Dr Lin] on the right; three others behind.
-- **[Tally]** can be seen through the Rule Room's long window to the left of the door, its beads clicking, with two runners on the bottom step.
-- **The flagpole** stands on the roof terrace, and its bare pole rises to the top edge of the picture. A second, short flagpole stands on a stand beside [Ama], at the right of the steps, so that the child sees the flag close.
+- **[Noor]** stands on the third step in the middle of the picture, at least 340 pixels tall at 1280 by 720, holding the mayor's sash over one arm. Her face is at least 70 pixels across.
+- **A crowd of nine residents** stands in two loose groups at the left and right edges, half turned towards the camera, each at least 220 pixels tall: [Dalia] with the baby, [Jo] yawning and [Arlo] with the ball on the left; [Tomas] with his stick and flask, [Leila] with a tray of seedlings and [Dr Mei] on the right; three others behind.
+- **[Abacus]** can be seen through the Rule Room's long window to the left of the door, its beads clicking, with two runners on the bottom step.
+- **The flagpole** stands on the roof terrace, and its bare pole rises to the top edge of the picture. A second, short flagpole stands on a stand beside [Noor], at the right of the steps, so that the child sees the flag close.
 - The fountain is behind the camera and is heard, not seen. A tram waits at the stop at the far left.
 
 ## The arrangement
 
 Shares are of the picture's width and height.
 
-- [Ama] stands between 40 and 58 per cent across, from 12 to 74 per cent down.
+- [Noor] stands between 40 and 58 per cent across, from 12 to 74 per cent down.
 - The short flagpole and its flag fill 60 to 76 per cent across and 8 to 60 per cent down.
 - The **flag table** stands in front of the steps, between 22 and 78 per cent across and 72 to 97 per cent down. On it lie five colour discs on the left and five emblem discs on the right, each 64 pixels across.
 - The **name board** hangs over the Town Hall door, between 34 and 66 per cent across and 2 to 10 per cent down. During the naming step two wheels stand on the flag table in place of the discs.
@@ -33,7 +33,7 @@ Shares are of the picture's width and height.
 ## Step by step
 
 1. **Arrival.** The tram's doors open and the camera settles. Florence says W31, which must say where they are and who is waiting. The story button, at the right of the band, carries W32.
-2. **The briefing.** [Ama] holds out the sash. Florence says the approved mission briefing exactly as the owner gave it: "Congratulations, you're the mayor of a city on Mars! Florence can help run many services, but people still need to choose the rules. Can you build a city that works for everyone?" It is held with `hold()` until "Next". The sash crosses the bottom of the picture as if it were put over the child's shoulder, and the crowd claps twice.
+2. **The briefing.** [Noor] holds out the sash. Florence says the approved mission briefing exactly as the owner gave it: "Congratulations, you're the mayor of a city on Mars! Florence can help run many services, but people still need to choose the rules. Can you build a city that works for everyone?" It is held with `hold()` until "Next". The sash crosses the bottom of the picture as if it were put over the child's shoulder, and the crowd claps twice.
 3. **The flag's colour.** Florence says W33. Five colour discs on the table can be clicked: leaf green, teal, deep blue, coral red and white with a wide stripe. None is the button yellow; each disc stands on a yellow plate, as every pressable thing in the picture does. A click runs that colour up the short flagpole at once. The child may click as many as they like. No disc has the turning outline, because this is the child's own choice.
 4. **The flag's emblem.** Florence says W34. Five emblem discs: a dome, a star, a sprout, a wheel and a mountain. A click puts the emblem on the flag.
 5. **The city's name.** Florence says W35. Two wheels stand on the table, each as wide as 22 per cent of the picture, each showing one word part at a time from the writer's two lists of eight (W18 and W19). A click on a wheel turns it one step and plays a soft click. The name board over the door shows the two parts joined as the wheels turn. Nothing is typed, and every one of the 64 names must be a kind and sensible name.
@@ -49,7 +49,7 @@ In steps 1, 2 and 6 the story button has the turning outline. In steps 3, 4 and 
 
 ## What each choice changes
 
-The flag's colour and emblem appear on the Town Hall, the trams, the mayor's sash at the bottom edge of every indoor scene, [Tally]'s cap after level 5, the postcard and the plaque. The name appears over the Town Hall door and on the postcard.
+The flag's colour and emblem appear on the Town Hall, the trams, the mayor's sash at the bottom edge of every indoor scene, [Abacus]'s cap after level 5, the postcard and the plaque. The name appears over the Town Hall door and on the postcard.
 
 ## The record
 
@@ -69,7 +69,7 @@ The tram's glide and bell, the murmur of the crowd, the click of a wheel, the fl
 
 ## Toys in this picture
 
-The hens, [Kit]'s ball, [Pebble] on a step, the baby, [Ravi]'s flask, [Mina]'s seedlings, the runners, [Tally]'s beads through the window, the tram's bell, the rubbish inlet by the steps, the message tube along the wall and the band.
+The hens, [Arlo]'s ball, [Moth] on a step, the baby, [Tomas]'s flask, [Leila]'s seedlings, the runners, [Abacus]'s beads through the window, the tram's bell, the rubbish inlet by the steps, the message tube along the wall and the band.
 
 ## What a builder must picture to prove it
 
@@ -78,5 +78,5 @@ At 1280 by 720 and at 1366 by 768: the arrival with the band's words; the held b
 ## The three things most likely to go wrong
 
 1. The name board is cut by the top of the picture, or the longest of the 64 names does not fit. The board is made wider or the name wraps to two lines; no name is shortened.
-2. The flag table hides [Ama]'s feet and the bottom step so that she seems to float. The table is lowered until two steps show.
+2. The flag table hides [Noor]'s feet and the bottom step so that she seems to float. The table is lowered until two steps show.
 3. The scene starts behind the title or the ride.

@@ -1,6 +1,6 @@
 # Level 1: Sensor Hunt
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W13 to W42, W289 and W290 are in `../../WORDS-NEEDED.md`. About 8 minutes. Port 9331.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W13 to W42, W289 and W290 are in `../../WORDS-NEEDED.md`. About 8 minutes. Port 9441.
 
 ## What this level is for
 
@@ -10,14 +10,14 @@ There are two hunts. In the first, a sensor is stuck. In the second, a sensor is
 
 ## Place, camera, time and light
 
-Day 2, 07:10. Pale pink light comes through the round windows.
+Sol 2, 07:10. Pale pink light comes through the round windows.
 
 - **The whole base** is the base view of section 7 of the direction. Four rooms carry a yellow ring on their floor: the Bunk Room, the Common Room, the Water Room and the Air Room. Beside each room's sensor stands, in white figures with a dark edge and the system's shape, what Keeper is told by that sensor. Beside the Common Room's figure turns Keeper's alarm lamp with its triangle.
 - **A room view.** The camera is inside the room at a child's eye height and looks at the back wall, and the room fills the picture. People in a room view are 280 to 320 pixels tall. The camera goes from the whole base into a room in 1.2 seconds through the open front, and never moves while the child holds anything.
 
 ## Who is there
 
-Idris is in the Bunk Room in his blanket. Kofi is in the Water Room at 07:10 and comes to whichever room the child is in when a test thing or a repair is needed. Mei is in the Common Room with Gerald. Commander Noor stands in the Common Room's doorway. Pip follows the child's view from room to room and waits by the door.
+Idris is in the Bunk Room in his blanket. Emeka is in the Water Room at 07:10 and comes to whichever room the child is in when a test thing or a repair is needed. Mei is in the Common Room with Gerald. Commander Noor stands in the Common Room's doorway. Scoot follows the child's view from room to room and waits by the door.
 
 ## The arrangement of a room view at 1280 by 720
 
@@ -25,7 +25,7 @@ Idris is in the Bunk Room in his blanket. Kofi is in the Water Room at 07:10 and
 - **The sensor's card** opens at the right, from 930 to 1250 across and 90 to 400 down. It is pale paper with no dark edge. It shows a picture of what the sensor measures, one sentence that says so, and the sensor's figure, large. Its one yellow button, "This sensor is misleading Keeper", is at its foot. The card never covers the sensor or a clip place.
 - **The tester** rests on a low shelf at the bottom left, at about 110 across and 470 down, 90 pixels long, with a yellow ring. Its dial shows a needle and a figure of at least 24 pixels.
 - **Three clip places** are yellow rings of 56 pixels: beside the sensor at 780 across and 200 down, in the middle of the room at 560 across and 330 down, and by the window at 330 across and 220 down. A drag of the tester, or a click on the tester and then a click on a place, clips it there. When the tester is clipped beside the sensor, the two figures stand side by side at the same size.
-- **The test thing** is one object with a yellow ring, held out by Kofi at the left of the picture at about 210 across and 300 down: his mug of tea in the Bunk Room and the Common Room, a bucket of water in the Water Room, and a hand fan in the Air Room. The child drags it to the sensor, or clicks it and then the sensor.
+- **The test thing** is one object with a yellow ring, held out by Emeka at the left of the picture at about 210 across and 300 down: his mug of tea in the Bunk Room and the Common Room, a bucket of water in the Water Room, and a hand fan in the Air Room. The child drags it to the sensor, or clicks it and then the sensor.
 - **People** stand between 380 and 700 pixels across, in front of the back wall, and never in front of the sensor, a clip place or the card.
 - **Florence's band** has "See the whole base" as a still yellow button at the left of its tray, and the story's button at the right end.
 - The top left 220 by 80 pixels is kept clear for the discovery slip.
@@ -54,22 +54,22 @@ The second hunt is in the Common Room at 07:40. Its air sensor is on the wall be
 
 A new sensor fitted beside the vent shows 9, as the old one did.
 
-Part 2: "The wrong diagnosis wastes time and may make the base less safe." The three glass gauges of section 13 of the direction stand at the top right of every picture of this level, from 1040 to 1250 across and 16 to 86 down. In the first hunt the heat gauge shows 7 and the others 10; in the second hunt the air gauge shows 7. Each repair moves the base's clock by 10 minutes. A repair that does not help also drops that hunt's gauge by 1, to no less than 4, and moves the room in trouble one step: in the Bunk Room the frost covers a third, then a half, then most of the window; in the Common Room Mei yawns, then Idris yawns too, then Kofi. At the third step Commander Noor walks the people of that room to the warm end of the Common Room or opens the hand-worked air bottle, and the hunt goes on. Her calm sentence is W42. Florence's sentence for the dropped gauge is W290, and the strip's line for the clock and the gauge is W289. This level has no running clock and cannot be lost; the gauge and the clock are the cost of a wrong diagnosis, and the result strip of step 6 shows the clock's time and the gauge's figure beside the child's tries. When the faulty sensor is replaced or the air sensor is well placed, the gauge climbs back to 10.
+Part 2: "The wrong diagnosis wastes time and may make the base less safe." The three glass gauges of section 13 of the direction stand at the top right of every picture of this level, from 1040 to 1250 across and 16 to 86 down. In the first hunt the heat gauge shows 7 and the others 10; in the second hunt the air gauge shows 7. Each repair moves the base's clock by 10 minutes. A repair that does not help also drops that hunt's gauge by 1, to no less than 4, and moves the room in trouble one step: in the Bunk Room the frost covers a third, then a half, then most of the window; in the Common Room Mei yawns, then Idris yawns too, then Emeka. At the third step Commander Noor walks the people of that room to the warm end of the Common Room or opens the hand-worked air bottle, and the hunt goes on. Her calm sentence is W42. Florence's sentence for the dropped gauge is W290, and the strip's line for the clock and the gauge is W289. This level has no running clock and cannot be lost; the gauge and the clock are the cost of a wrong diagnosis, and the result strip of step 6 shows the clock's time and the gauge's figure beside the child's tries. When the faulty sensor is replaced or the air sensor is well placed, the gauge climbs back to 10.
 
 ## Step by step
 
 1. **Two pages of instructions** (W13, W14). The first says that each room has a sensor and that Keeper only knows what its sensors tell it. The second is a page to try: the child clips the tester to a place, with "Show me".
 2. **The whole base.** Florence's sentence W15 says what Keeper is told for the Bunk Room and for the Common Room, names each sensor as the source, and says that Keeper's alarm is on the Common Room. She gives no verdict. The next press is the Bunk Room's ring.
 3. **The child explores** in any order. A click on a sensor opens its card (W16 to W18, one for each kind of sensor). Florence reads out each figure the child produces and says which instrument showed it (forms W20 to W23). When two figures stand side by side, Florence says both and stops there.
-4. **The child names a sensor** with the card's button. Kofi comes and changes it for a new one.
-   - If it is the Bunk Room's sensor, the new one shows 9. Kofi turns the Bunk Room's heater on by hand, the frost runs off the window, the breath stops, and Idris drops his blanket on a bunk. The low note returns to the chord. Florence's sentence is W24 if the child had tested that sensor first and W25 if not; W25 says what the new sensor shows and that the mug would have shown the same thing, with no blame.
-   - If it is any other sensor, the new one shows what the old one did. The clock moves, the heat gauge drops by 1, the frost grows a step, and Florence lays the old figure and the new figure side by side (W26). Kofi's bubble (W27) says cheerfully that this one was fine.
+4. **The child names a sensor** with the card's button. Emeka comes and changes it for a new one.
+   - If it is the Bunk Room's sensor, the new one shows 9. Emeka turns the Bunk Room's heater on by hand, the frost runs off the window, the breath stops, and Idris drops his blanket on a bunk. The low note returns to the chord. Florence's sentence is W24 if the child had tested that sensor first and W25 if not; W25 says what the new sensor shows and that the mug would have shown the same thing, with no blame.
+   - If it is any other sensor, the new one shows what the old one did. The clock moves, the heat gauge drops by 1, the frost grows a step, and Florence lays the old figure and the new figure side by side (W26). Emeka's bubble (W27) says cheerfully that this one was fine.
 5. **The second hunt.** A held sentence (W28) moves the story to the Common Room at breakfast. Mei yawns, Gerald droops, and Keeper's bubble (W29) says the air is fresh. The child tests as before. The air sensor's card now has two buttons at its foot: "Change it for a new one" and "Move it".
    - "Change it" fits a new sensor that also shows 9, the clock moves, the air gauge drops by 1, and one more person yawns (W30).
    - "Move it" shows four yellow rings on the walls. The child clicks one or drags the sensor to it. The result of the table above plays for about eight seconds. Florence's sentence is W31 to W34, one for each place.
 6. **The result strip** stands on the Common Room's table as paper: one small picture of the room for each place the child has tried, with the tester's figure at the table under each, then a sentence, then a tick, a dash or a cross. Earlier tries stay on the strip and a click on one shows that picture again. "Try another place" and "Keep this place" are in the band.
 7. **The third hunt, offered.** "One more hunt" stands beside "Go on". In the Water Room the tank has run over a little, because the pump kept going. The bucket test shows that the sensor is slow. Naming it brings a quick new sensor (W35 to W37).
-8. **The hand-over.** In the whole base, Keeper's figure for the Bunk Room is now a dash. Florence's sentence W38 says that the new sensor shows 9 on its own window and that nothing from it is reaching Keeper. Kofi lifts the hatch of the Crawl Way.
+8. **The hand-over.** In the whole base, Keeper's figure for the Bunk Room is now a dash. Florence's sentence W38 says that the new sensor shows 9 on its own window and that nothing from it is reaching Keeper. Emeka lifts the hatch of the Crawl Way.
 
 ## The discoveries
 
@@ -97,7 +97,7 @@ Field `hunt`: `{ named: [ ids in order ], testedFirst: true or false, steps, air
 
 ## Sounds
 
-The chord without its low note until the heater is on. The tester's spring. The mug's small clink, the bucket's slosh, the fan's flutter. Kofi's ratchet for a repair. Running water for the frost. Mei's yawn is a soft sigh, never a groan.
+The chord without its low note until the heater is on. The tester's spring. The mug's small clink, the bucket's slosh, the fan's flutter. Emeka's ratchet for a repair. Running water for the frost. Mei's yawn is a soft sigh, never a groan.
 
 ## The counts expected
 

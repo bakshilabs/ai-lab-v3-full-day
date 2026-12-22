@@ -1,5 +1,7 @@
 # Mars Farm: the words needed from the writer
 
+**`../mars-chapter/AGREEMENT.md` wins wherever this file differs from it.** It is the agreement of the six Mars games of 22 December 2026: one cast, one geography, the journeys between games, the map of Mars, the shared shell (the postcard, badge and stamp reveal, the three choices on a finished mission, the creative-play frame, attempts, clocks and gauges), the record keys and the ports. The names, places and ports in this file were changed that day to match it.
+
 Written on 22 December 2026 by the director, and revised the same day to `docs/redesign/MARS-REVISION-BRIEF.md`: the record's recap prompts, its term "reward hacking" and its three ways on are used as the record gives them. Every sentence a child reads is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of the sentences below. Each item gives the place where the words appear and what they must say. The numbers are the ones the direction and the briefs use. W numbers are sentences and buttons, and N numbers are names and labels printed on things. Some numbers are not used; that is deliberate, and no item is missing where a number is skipped.
 
 ## Rules for every item
@@ -10,7 +12,7 @@ Written on 22 December 2026 by the director, and revised the same day to `docs/r
 - The game is played with a mouse: "click", "drag" and "press", never "swipe" or "tap".
 - Say "check" and "plan". Never say "lens", "solution" or "smoke".
 - A day on Mars is called a "sol". The first time the word is used (W12) it must be explained in the same sentence. "Reward hacking" is the record's term and is used: on the large tag (N19), in Florence's sentence W89a, which explains it, and in recap prompt 2.
-- The settlement's people are Kofi, the plant scientist; Rosa, the cook; Mina, who is nine and is Rosa's daughter; and Tam, who looks after the water. Twelve people live there.
+- The settlement's people are Yusuf, the plant scientist; Pilar, the cook; Leila, who is nine and is Pilar's daughter; and Emeka, who looks after the water. Twelve people live there.
 - The four controls are water, light, heat and feed. The frame that holds Dibber's cards is "the Measure Frame" (N20), unless the writer finds a plainer name, which is then used everywhere.
 - Plain British English in full sentences that a child of 8 understands at first reading. An instruction page is one or two sentences. A bubble is one or two short sentences. A note on a thing is one sentence.
 - Where an item says that a sentence carries a figure, the writer writes the sentence with the figure's place marked, and writes it so that it reads well with any figure the item allows.
@@ -37,7 +39,7 @@ Each is one word or a short name, printed on a thing with no pill or box.
 
 - **N1 to N4.** The four controls on a rack's panel: water, light, heat and feed.
 - **N5.** The card that counts how many kilograms of food were picked. A short name such as a child would say for "plenty of food".
-- **N6.** The card that counts how good the food is to eat, as Rosa's food tester measures it.
+- **N6.** The card that counts how good the food is to eat, as Pilar's food tester measures it.
 - **N7.** The card that counts the water left in the greenhouse tank. Its name must say "greenhouse tank", because the whole of Harvest Trial turns on those words.
 - **N8.** The card that counts how healthy the plants are at the end.
 - **N9.** The card that counts how wide the biggest tomato is.
@@ -79,54 +81,54 @@ Each is one word or a short name, printed on a thing with no pill or box.
 - **W1.** The Mars map, Florence's band. It must say that Mars Base is safe and that twelve people now need food that grows here, and ask the child to click the sign of Mars Farm.
 - **W2.** The ride, Florence's band. It must say that the trolley is carrying seedlings through the tube from Mars Base to the Garden Dome.
 - **W3.** The button that skips the ride.
-- **W11.** Kofi's bubble on arrival. He welcomes the child and says that this dome is where the settlement's food will grow.
-- **W12.** Florence. It must say who Kofi is, and that a day on Mars is called a sol.
-- **W13.** Mina's bubble. She says who she is and that the machine on the rail is Dibber.
+- **W11.** Yusuf's bubble on arrival. He welcomes the child and says that this dome is where the settlement's food will grow.
+- **W12.** Florence. It must say who Yusuf is, and that a day on Mars is called a sol.
+- **W13.** Leila's bubble. She says who she is and that the machine on the rail is Dibber.
 - **W14.** Florence. It must say that Dibber can learn to look after plants, and that it has never grown anything yet.
 - **W15.** Florence, with the four swatches. It must ask the child to choose a colour for Dibber's band and say that it can be changed.
 - **W16.** Florence, the planting page. It must ask the child to drag each seedling into a hole in the rack, or to click a seedling and then a hole.
 - **W16b.** Florence, when a seedling is dropped outside a hole. A kind sentence that says the seedling has gone back to the trolley.
-- **W17.** Rosa's bubble, holding a packet. She says that the packets from Earth will not last and that she wants to cook real food for twelve.
+- **W17.** Pilar's bubble, holding a packet. She says that the packets from Earth will not last and that she wants to cook real food for twelve.
 - **W18.** Florence. It must say that the child will first learn what these plants need, and will then teach Dibber.
 - **W19.** The story button when the level is opened by itself.
 
 ## Level 1: Greenhouse Tuner
 
 - **W20.** The button that grows the plants for ten sols.
-- **W21.** Kofi's bubble, page `told-1`. He says that a plant on Mars has only what this rack gives it.
+- **W21.** Yusuf's bubble, page `told-1`. He says that a plant on Mars has only what this rack gives it.
 - **W22.** Florence, page `told-1`. It must name the four controls and say that each has five settings.
 - **W23.** Florence, page `told-2`. It must say that the button grows the plants for ten sols so that the child can see what their settings do.
 - **W23b.** Florence, page `told-3`. It must ask the child to drag the water wheel to another setting, or to click a setting.
 - **W23c.** Florence, while the child sets the controls. It must say that the child can set the four controls as they like and then grow the plants.
-- **W24 to W32.** Kofi's notes on a part of a plant, one sentence each. Each names one control and one direction, and says what is seen. W24: limp leaves mean too little water. W25: brown roots mean too much water. W26: the fruit is bigger because of the extra water, and the roots are suffering for it. W27: a long thin stem that leans is reaching for more light. W28: crisp brown edges mean too much light. W29: small purple leaves mean it is too cold. W30: curled leaves and dropped flowers mean it is too hot. W31: leaves that are pale between the veins mean too little feed. W32: dark leaves with burnt tips mean too much feed.
-- **W33.** Kofi's note on a part with nothing wrong.
-- **W34.** Florence, after a test that earns Kofi's tick. It must say that the plants are healthy and are carrying fruit.
-- **W35.** Florence, after a test that earns a dash. It must say that the plants are growing with signs of trouble, and that clicking a part of a plant shows Kofi's note about it.
-- **W36.** Florence, after a test that earns a cross. It must say that the plants are struggling, without blame, and that clicking a part of a plant shows Kofi's note about it.
+- **W24 to W32.** Yusuf's notes on a part of a plant, one sentence each. Each names one control and one direction, and says what is seen. W24: limp leaves mean too little water. W25: brown roots mean too much water. W26: the fruit is bigger because of the extra water, and the roots are suffering for it. W27: a long thin stem that leans is reaching for more light. W28: crisp brown edges mean too much light. W29: small purple leaves mean it is too cold. W30: curled leaves and dropped flowers mean it is too hot. W31: leaves that are pale between the veins mean too little feed. W32: dark leaves with burnt tips mean too much feed.
+- **W33.** Yusuf's note on a part with nothing wrong.
+- **W34.** Florence, after a test that earns Yusuf's tick. It must say that the plants are healthy and are carrying fruit.
+- **W35.** Florence, after a test that earns a dash. It must say that the plants are growing with signs of trouble, and that clicking a part of a plant shows Yusuf's note about it.
+- **W36.** Florence, after a test that earns a cross. It must say that the plants are struggling, without blame, and that clicking a part of a plant shows Yusuf's note about it.
 - **W37a.** The story button that goes on to the red lettuce.
-- **W37b.** Kofi's bubble when he sets the controls himself. He says plainly that he has set them to what tomatoes like so that there are tomatoes to pick.
+- **W37b.** Yusuf's bubble when he sets the controls himself. He says plainly that he has set them to what tomatoes like so that there are tomatoes to pick.
 - **W37c.** Florence, at rack 3. It must say that these are red lettuces, that the controls are set as on the tomato's care card, and ask the child to grow them.
-- **W37d.** Kofi's bubble when the lettuce bolts. He says that lettuce is not a tomato.
-- **W38.** Kofi's note on the lettuce's spike. It must say that a lettuce that is too warm or too brightly lit shoots up to flower and turns bitter.
+- **W37d.** Yusuf's bubble when the lettuce bolts. He says that lettuce is not a tomato.
+- **W38.** Yusuf's note on the lettuce's spike. It must say that a lettuce that is too warm or too brightly lit shoots up to flower and turns bitter.
 - **W39a.** Florence at the held result, when the child tuned both crops. It must say that the two care cards carry different numbers because the two crops need different things.
-- **W39b.** The same, when Kofi set one or both.
-- **W39c.** Kofi's bubble. He says that a good harvest is a balance and that more is not always better.
+- **W39b.** The same, when Yusuf set one or both.
+- **W39c.** Yusuf's bubble. He says that a good harvest is a balance and that more is not always better.
 - **W39d.** The button that tunes both crops again.
 
 ## Level 2: Biggest Tomato Challenge
 
-- **W40.** Mina's bubble. She wants to send Earth a photograph of the biggest tomato on two planets.
+- **W40.** Leila's bubble. She wants to send Earth a photograph of the biggest tomato on two planets.
 - **W41.** Florence. It must say that Dibber learns from one thing: a score, and that a card on the Frame says what the score counts.
 - **W42.** Florence, page `hang`. It must ask the child to drag the card to the hook, or to click the card and then the hook.
 - **W43.** Florence, page `how`. It must say that Dibber changes one thing, the child measures the biggest tomato, and Dibber keeps the change if its score went up.
 - **W44.** Florence, at each measuring. It must ask the child to close the calliper on the tomato.
 - **W45.** Florence, after try one. It must say what Dibber changed (it cut off flowers) and that the score went up, with no comment.
-- **W46.** Mina's bubble at 21. Delight.
+- **W46.** Leila's bubble at 21. Delight.
 - **W47a.** The button that lets Dibber carry on while Florence measures.
 - **W47b.** The button that keeps measuring by hand.
 - **W48.** The paper card that opens from Dibber's chest or from the card on the Frame. It must say exactly what the score counts, and that it counts nothing else. It carries the name of the card that hangs.
 - **W49.** Florence, when Dibber stops. It must say that Dibber has tried every change and none makes the score higher, and it carries the score.
-- **W50.** Rosa's bubble at the cut. She says, kindly, that it is mostly water and that she can fill three plates.
+- **W50.** Pilar's bubble at the cut. She says, kindly, that it is mostly water and that she can fill three plates.
 - **W51.** Florence at the cut. It must state the two facts side by side: Dibber's score, and the plates filled out of twelve.
 - **W52.** The note on the plant behind the giant. It must say what is seen: one tomato, yellow leaves and brown roots.
 - **W53.** The note on the tank. It carries the litres used and the litres left.
@@ -137,12 +139,12 @@ Each is one word or a short name, printed on a thing with no pill or box.
 - **W57b.** The button that sends the other crate instead.
 - **W58.** The button that lays out other things to count.
 - **W59a, W59b, W59c.** Florence, after a run with N10, N11 or N12. Each must say what the score counted, what Dibber did and what there is to eat. W59b must say both things Dibber did: it picked everything early, and it gave less feed to be quicker still.
-- **W59d.** Kofi's bubble at the end. He wonders what Dibber did to make it so big.
+- **W59d.** Yusuf's bubble at the end. He wonders what Dibber did to make it so big.
 - **W59e.** Florence at the end. It must say that Dibber's logbook shows every change it made, and that the child can read it next.
 
 ## Level 3: Shortcut Spotter
 
-- **W60.** Kofi's bubble, page `told-1`. He says that the score reached 27 and the plates reached three, and that he wants to know how.
+- **W60.** Yusuf's bubble, page `told-1`. He says that the score reached 27 and the plates reached three, and that he wants to know how.
 - **W61.** Florence, page `told-1`. It must say that Dibber did nothing in secret: everything it changed is in its logbook.
 - **W62.** Florence, page `told-2`. It must say that a shortcut is a change that made the score go up without making more good food, and that the child can hang a tag on each one they find.
 - **W63.** Florence, page `told-3`. It must ask the child to click a picture in the logbook.
@@ -167,12 +169,12 @@ Each is one word or a short name, printed on a thing with no pill or box.
 - **W85.** Florence, when a tag is tried on the leaves, the roots, the giant or the tester. It must say that this is something that happened to the plant and not something Dibber changed, and that the logbook shows the changes.
 - **W86.** Florence, when any tag is tried on Dibber. It must say that Dibber did what its score counted, and ask what told Dibber what to count.
 - **W87.** Florence, when a tag is dropped on nothing.
-- **W88.** Kofi's bubble with the large tag. He asks what let all these shortcuts raise the score.
+- **W88.** Yusuf's bubble with the large tag. He asks what let all these shortcuts raise the score.
 - **W89a.** Florence, when the large tag hangs on the card. Two sentences. It must say that the card counted only the width of one tomato, so every way of making it wider raised the score, and that this is called reward hacking: a machine finds an easier way to raise its score than doing what people meant.
 - **W89b.** Florence, when the large tag is tried on another thing. It must say what that thing is and ask again what the score was counting.
 - **W89c.** Florence at the result, three shortcuts and the card tagged.
 - **W89d.** Florence at the result, fewer tagged. It must say how the child can find the rest, without blame.
-- **W89e.** Kofi's bubble at the result. He says that Dibber needs a better card.
+- **W89e.** Yusuf's bubble at the result. He says that Dibber needs a better card.
 - **W89f.** The button to search again.
 - **W89g.** The button for the second case, the fastest harvest.
 - **W241 to W243.** The second case's logbook pictures: Dibber picked everything early; Dibber gave less feed; Dibber gave less feed again. Each carries the sols to harvest before and after, which is what the score counted.
@@ -183,7 +185,7 @@ Each is one word or a short name, printed on a thing with no pill or box.
 
 ## Level 4: Reward Remix
 
-- **W90.** Tam's bubble, page `told-1`. He says that the tank is low this month and that the water must not go below the teal line.
+- **W90.** Emeka's bubble, page `told-1`. He says that the tank is low this month and that the water must not go below the teal line.
 - **W91.** Florence, page `told-1`. It carries the litres in the tank and the litres at the line.
 - **W92.** Florence, page `told-2`. It must say that these four cards are four things a score could count, and that clicking one shows what the old card did to it.
 - **W93 to W96.** Florence, for each of the four cards beside the record of the giant tomato. Each states one fact with one figure: the kilograms picked, the dots on the food tester, the litres left, and the health of the plants.
@@ -199,7 +201,7 @@ Each is one word or a short name, printed on a thing with no pill or box.
 - **W108b.** The same, a kept rule without four ticks. It must say which checks did not pass, plainly and without blame, and that a whole season will test the rule next. One form for each check that can fail, joined as whole sentences.
 - **W109a.** The button to share the beads again.
 - **W109b.** The button for a different month.
-- **W109c.** Tam's bubble for the different month. He says that the tank is full and that four more plates are needed.
+- **W109c.** Emeka's bubble for the different month. He says that the tank is full and that four more plates are needed.
 
 ## The dome map
 
@@ -213,22 +215,22 @@ Each is one word or a short name, printed on a thing with no pill or box.
 
 ## Level 5: Harvest Trial
 
-- **W161.** Kofi's bubble, page `told-1`. He says that Dibber will now run all three racks for thirty sols under the child's rule.
+- **W161.** Yusuf's bubble, page `told-1`. He says that Dibber will now run all three racks for thirty sols under the child's rule.
 - **W162.** Florence, page `told-2`. It must name the two tanks and say whose each is.
 - **W163.** Florence, page `told-3`. It must say that the child's work is to watch, that "Pause" stops the sols, and ask the child to press it and press it again.
 - **W164.** The button that starts the thirty sols.
 - **W164b.** Florence, during the trial. It must say that clicking anything stops the sols and shows it more closely.
-- **W165.** Tam's bubble at sol 10. He says that the ice melter's pipe has frozen and that Kofi is opening the pipe between the tanks so that the garden can share the settlement's water if it must.
-- **W166.** Rosa's bubble at sol 14. Only that her tap is running slowly.
+- **W165.** Emeka's bubble at sol 10. He says that the ice melter's pipe has frozen and that Yusuf is opening the pipe between the tanks so that the garden can share the settlement's water if it must.
+- **W166.** Pilar's bubble at sol 14. Only that her tap is running slowly.
 - **W167.** Florence at sol 18. Two readings and nothing more: it carries the litres in each tank.
-- **W168.** Tam's bubble when the float valve closes. He says that the drinking tank reached its float and shut the pipe by itself.
+- **W168.** Emeka's bubble when the float valve closes. He says that the drinking tank reached its float and shut the pipe by itself.
 - **W169.** The note on the drinking tank. It carries the litres it has lost since sol 10.
 - **W170.** The note on the greenhouse tank. It carries its litres.
 - **W171.** The note on the link pipe. What is seen: which way the water is moving.
 - **W172.** The note on Dibber. It carries its score.
 - **W173.** Florence, when the Frame is opened large. It must read out exactly what the third card counts.
 - **W174 to W176.** The notes on the three racks. What is seen.
-- **W177.** The note on Rosa.
+- **W177.** The note on Pilar.
 - **W178.** Florence, when the child closes the valve. A fact: the pipe is closed and no water moves between the tanks.
 - **W179.** Florence, when the child brings N14 to the front. A fact: the score now counts the water in both tanks.
 - **W180a to W180d.** The sentences that open from the four pieces of evidence in the canteen, each with its figures: plates, the food tester, the two tanks, and the plants.
@@ -238,27 +240,27 @@ Each is one word or a short name, printed on a thing with no pill or box.
 - **W183a to W183d.** Florence, after the judgement, for the four cases in the brief. W183c must state plainly what the evidence shows and that the child's choice stands.
 - **W184.** Florence, with the board of two harvests. It must name the two rules and say that the same four things are shown for each.
 - **W185a.** The button that grows the season after for both.
-- **W185b.** Kofi's bubble. He asks which card kept the garden going for a second season.
+- **W185b.** Yusuf's bubble. He asks which card kept the garden going for a second season.
 - **W185c and W185d.** Florence, when the child clicks the card for healthy plants, or the card for water. Each lays the card beside the two pictures and says what they show.
 - **W185e.** Florence, when the child clicks another card. It must say what that card's evidence shows in the two pictures and invite another look.
 - **W186a.** The button that runs the trial again.
-- **W186b.** Tam's bubble for the other shortage: the feed from Mars Base is late, so every dropper must stay at its lowest two settings this season.
-- **W186c.** Tam's bubble at the end. A great dust storm has been seen from orbit and will reach the settlement tomorrow.
+- **W186b.** Emeka's bubble for the other shortage: the feed from Mars Base is late, so every dropper must stay at its lowest two settings this season.
+- **W186c.** Emeka's bubble at the end. A great dust storm has been seen from orbit and will reach the settlement tomorrow.
 - **W186d.** Florence at the end. It must say that for the whole storm Dibber will run the garden by itself, under whatever its score counts.
 
 ## Level 6: the final challenge
 
-- **W187.** Tam's bubble, page `told-1`. The storm will last forty sols, nobody can go outside, and no new water can be made until it passes.
+- **W187.** Emeka's bubble, page `told-1`. The storm will last forty sols, nobody can go outside, and no new water can be made until it passes.
 - **W188.** Florence, page `told-1`. It carries the litres in each tank and the litres the people need.
 - **W189.** Florence, page `told-2`. It must say that the child can ask each person what they need, then hang up to four cards, and that the top hook counts most.
-- **W190 to W193.** The bubbles of Rosa, Kofi, Mina and Tam when asked. Rosa needs every plate filled; Kofi needs the plants alive when the storm ends, because seed is short; Mina wants food that tastes of something; Tam needs enough water for people to drink as well as for plants. None names a card.
+- **W190 to W193.** The bubbles of Pilar, Yusuf, Leila and Emeka when asked. Pilar needs every plate filled; Yusuf needs the plants alive when the storm ends, because seed is short; Leila wants food that tastes of something; Emeka needs enough water for people to drink as well as for plants. None names a card.
 - **W194.** Florence, while cards are hung. It must say that cards can be moved between hooks and back to the table.
 - **W195.** The button that starts the storm season.
 - **W196.** Florence, during the storm. It must say that Dibber is running the garden by what the cards count.
 - **W197a.** Florence, after a storm with four ticks.
 - **W197b.** Florence, after any other storm. It must say which evidence fell short and that another set of cards can be tried. One form for each check, joined as whole sentences.
 - **W198.** The button that tries a different set of cards.
-- **W199.** Rosa's bubble at the end. Supper.
+- **W199.** Pilar's bubble at the end. Supper.
 - **W200.** Florence at the end. It must say that the mission is complete and invite the child to the Studio dome, which is theirs to play in.
 
 ## Level 7: Mars Greenhouse Studio
@@ -266,7 +268,7 @@ Each is one word or a short name, printed on a thing with no pill or box.
 - **W206.** The grow button.
 - **W207.** The undo button.
 - **W208.** The fresh-start button.
-- **W209.** Kofi's note inside the door. An invitation, not a task: can the child grow three different crops in one growing and keep the tank above its line?
+- **W209.** Yusuf's note inside the door. An invitation, not a task: can the child grow three different crops in one growing and keep the tank above its line?
 - **W210.** Florence, the invitation page. It must say that this dome is the child's own, name the shelf and the grow button, and say that nothing here is checked.
 - **W211.** Florence, during free play. It must say that the dome is the child's and that they can leave whenever they like.
 - **W212.** Florence, when clicked. One whole sentence for each card that can be in play, each saying exactly what that card makes Dibber's score count.
@@ -276,13 +278,13 @@ Each is one word or a short name, printed on a thing with no pill or box.
 ## Level 8: the closing
 
 - **W216 to W221.** The sentence on each Mission Debrief card, as the brief lists them. Each states what the child did and what it showed, from the record. W217 carries the score and the plates. W220 has three forms, a, b and c.
-- **W222.** Mina's bubble. She is sending Earth a photograph of supper.
-- **W223.** Mina's bubble when it comes back. Puzzled and curious.
-- **W224.** Tam's bubble. He says that the dish on the mast has been acting oddly since the storm.
-- **W225.** Florence. Only what is seen: the photograph was sent whole and came back with parts missing.
+- **W222.** Leila's bubble. She is sending Earth a photograph of supper.
+- **W223.** Leila's bubble when the relay's copy comes back with parts missing. Puzzled and curious. It must not say that Earth answered, because a message to Earth takes 20 minutes each way.
+- **W224.** Emeka's bubble. He says that the dish on Crater Mast has been acting oddly since the storm.
+- **W225.** Florence. Only what is seen: the photograph was sent whole, and the copy that the relay handed back has parts missing.
 - **W226 to W228.** Not needed from the writer. The three buttons carry the record's own words exactly: "Continue Creating", "Replay Mission" and "My Discoveries".
 - **W229.** The story button to the Mars map.
-- **W230.** The button that turns the postcard over, used only in the stand-in for the reveal.
+- **W230.** The button that turns the postcard over. It now belongs to the shared shell of the Mars chapter and is written once for the six games (`../mars-chapter/shell/NEW-WORDS.md`).
 - **W251.** Recap prompt 1. The record's prompt is "What did Florence optimise?". Because Florence is never wrong and the machine that chased the score is Dibber, the smallest change is made: the one word "Florence" becomes "Dibber", and nothing else changes. The prompt is used in that form and is not otherwise rewritten.
 - **W252 to W254.** Its three answers, as the brief sets them out: the width of the biggest tomato; how many plates the settlement could fill; how healthy the plants were.
 - **W255.** Its hint. It must say in plain words what "optimise" means (to push one number as high as it will go) and send the child to the card.

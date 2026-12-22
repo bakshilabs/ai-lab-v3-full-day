@@ -1,6 +1,6 @@
 # Level 0: the opening
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; this brief names each by its number in `../../WORDS-NEEDED.md` and says what it must say. Nothing on the screen says "trial" or "placeholder". About 2 minutes, which is Part 2's time for the introduction and briefing; the title, the Mars map and the ride take about half a minute of it. The level was shortened on 22 December 2026 to fit: the child now sends Mop one order and not three, and the page that asked the child to try is gone. Port 9171.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; this brief names each by its number in `../../WORDS-NEEDED.md` and says what it must say. Nothing on the screen says "trial" or "placeholder". About 2 minutes, which is Part 2's time for the introduction and briefing; the title, the Mars map and the ride take about half a minute of it. The level was shortened on 22 December 2026 to fit: the child now sends Mop one order and not three, and the page that asked the child to try is gone. Port 9481.
 
 ## What this level is for
 
@@ -8,7 +8,7 @@ The child arrives, is given the mission in the owner's approved words, makes the
 
 ## Place, camera, time and light
 
-- **The title screen, the Mars map and the ride** come first, as section 6 of the direction says, built with the shared world module. The yard below is not built or started until the buggy arrives.
+- **The title screen, the Mars map and the ride** come first, as section 6 of the direction says, built with the shared world module. In the ride Idris drives, and Leila's photograph of supper with its grey blocks, a picture with no words, is clipped to the salad crate and stays clipped to it in the yard. The yard below is not built or started until the buggy arrives.
 - **Then the yard on Signal Ridge at 14:20**, a bright afternoon with a butterscotch sky. The camera stands in the yard at a child's eye height, looking north-east, and never moves after the arrival.
 - **Behind everything**, filling the top right of the picture, the Big Dish turns slowly against the sky. The plain and two far masts show under it, pale and pink.
 - **At the left** is the south-west wall of the Signal House with its door. The door has a blank white panel, 80 pixels wide and 150 tall, at x 80 to 160 and y 150 to 300, where the call sign will be painted. **Rafi** stands beside it with a paint pen, at least 280 pixels tall. The flag flies above, plain white at first.
@@ -17,13 +17,13 @@ The child arrives, is given the mission in the owner's approved words, makes the
   - four paint pots (sky blue, rose pink, leaf green, violet) at x 80, 170, 260 and 350, y 410;
   - six shape tiles (circle, triangle, square, star, moon, drop) at x 80, 165, 250, 335, 420 and 505, y 500;
   - one order card at x 770, y 470, 110 pixels wide, a picture with no sentence: Mop sweeping the step.
-- **Mop** stands on the ground at the right, at about x 1040 and y 420, at least 150 pixels wide. An open tool crate with a hinged lid stands beside it at x 1160. **Mei** lifts the salad crate off the buggy at the far right edge, at least 240 pixels tall.
+- **Mop** stands on the ground at the right, at about x 1040 and y 420, at least 150 pixels wide. An open tool crate with a hinged lid stands beside it at x 1160. **Idris** lifts the salad crate off the buggy at the far right edge, at least 240 pixels tall.
 - A small aerial on the Signal House roof and a thin beam from it towards North Mast show at the top left, below the top strip.
 
 ## Step by step
 
 1. **Two instruction pages** (`pages()`, `seen: 'marssignal.opening.told'`).
-   - Page `told-1` is the mission briefing, exactly as the owner approved it: "Your Mars communication network is experiencing some strange signals. Investigate what is happening and help Florence keep important information flowing." When the shared briefing card exists it replaces this page.
+   - Page `told-1` is the mission briefing, exactly as the owner approved it: "Your Mars communication network is experiencing some strange signals. Investigate what is happening and help Florence keep important information flowing." When a shared briefing card exists it replaces this page.
    - Page `told-2`. Noor's bubble opens above her (W0.3): it must say who she is and that every message in the settlement passes through this house. Florence (W0.4): it must say that the child needs a signal of their own, a colour and a call sign, so that their messages can be told from everybody else's. The page's button is "Next".
 2. **The colour.** The four paint pots rise onto the bench. Florence (W0.5a) asks the child to choose a colour for their signal. A click on a pot is a decision: the flag, the field dishes in the crate by the door and a sample bead of light that hangs over the bench all take the colour within a fifth of a second. The child may click another pot at any time until the end of the level. No pot has the turning outline.
 3. **The call sign.** When a colour is chosen the six shape tiles rise. Florence (W0.5b) asks for three shapes, in any order the child likes. Each click on a tile is a decision; the shape appears in the next of three places on the door panel as Rafi draws it with a squeak. A tile already used stays on the bench and may be used again. A small still yellow button beside the tiles (W0.6, it must say that it wipes the three shapes off) appears once a shape is drawn. When three are drawn, Rafi caps his pen and steps back, and the bead over the bench shows the three shapes inside it.

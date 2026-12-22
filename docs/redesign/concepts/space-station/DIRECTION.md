@@ -1,5 +1,7 @@
 # Space Station: the direction
 
+**`../mars-chapter/AGREEMENT.md` wins wherever this file differs from it.** It is the agreement of the six Mars games of 22 December 2026: one cast, one geography, the journeys between games, the map of Mars, the shared shell (the postcard, badge and stamp reveal, the three choices on a finished mission, the creative-play frame, attempts, clocks and gauges), the record keys and the ports. The names, places and ports in this file were changed that day to match it.
+
 Space Station is game 13 of the AI Lab, for children aged 8 to 12, and it is designed mainly for children of 10 and 11. It is the first game of chapter 3, which leaves Earth for Mars. This document is the whole direction of the game. One director made every decision here: the story, the place, the cameras, the light, the activities, the numbers, the pace and the sound. Builders build what is written and make no design decisions of their own. The director has written no sentence for a child. Every sentence a child reads is written by the project's writer; `WORDS-NEEDED.md` lists each one with its place and what it must say, and the briefs refer to those items by their numbers. Names of buttons in square brackets, such as [by hand], are working names for the builders and are not words for the screen. Nothing on any screen says "trial" or "placeholder". This is a plan only. Nothing is built until the owner has seen it.
 
 If you are a builder, read this document, then `BUILDER-RULES.md`, then the brief of your own level in `levels/<n>-<name>/BRIEF.md`.
@@ -96,7 +98,7 @@ Nothing on the station is up or down. People float at a slight tilt with one foo
 
 - **Zara** is the pilot and the spacewalker. She was the pilot of Kestrel in Rocket Base. She wears a pale blue flight suit inside and a white suit with teal trim outside, and her dark ponytail floats straight up. She is steady and funny, and she says honestly how a job feels.
 - **Tomas** is the flight engineer and works the arm desk in the Dome. He also came up in Kestrel. He is patient, likes machines, and talks to Reach as to a colleague.
-- **Noor** is the station's scientist. She has lived on Lantern for six months, wears a green jumper with the sleeves pushed up and round glasses on a cord, and is delighted by anything she cannot explain.
+- **Noor** is the station's scientist. She has lived on Lantern for six months, is tall, wears her dark hair in two plaits, a green jumper with the sleeves pushed up and round reading glasses on a cord, and is delighted by anything she cannot explain. She travels on to Mars and is in games 14, 15, 17 and 18, always with the plaits and the glasses on a cord (`../mars-chapter/AGREEMENT.md`, section 1.2).
 - **Florence** is with the child throughout, in her band.
 - Every person has a face, arms and legs, looks at what is happening, and reacts to what the child does: leaning in, pointing, wincing, laughing, clapping slowly so as not to spin.
 
@@ -155,12 +157,12 @@ The beginning is built with the shared world module in `docs/redesign/concepts/w
 1. **The title screen.** The world of twelve games seen from the height of the map, under slow block clouds, with the name "Space Station" in large white words and one yellow button, "Start", made by `titleBeat()`. Nothing else is on the screen.
 2. **The world map, with all twelve games finished.** `arrive()` uncovers the twelve towns together, with their ticks, in at most four seconds. Florence's sentence (W-O1) is in her band from the first moment of the arrival, so the band is never empty, which was a fault of the games before.
 3. **The sign is in the sky.** The game has no land on the world map. When the towns are uncovered, the map's camera tips up a little, the sky above Rocket Base darkens at its top edge, and a small bright point crosses it slowly with the sign "Space Station" beside it. The sign pops, becomes the next press, and has the turning outline. Florence's sentence does not ask for a click on the sign before the sign is there, which was another fault of the games before: W-O1 is about the journey so far, and W-O2, which asks for the click, replaces it at the moment the sign pops.
-4. **What the shared world module must give first.** The module knows only the twelve towns of Earth. Before this opening is built, the module's own builder must add chapter 3: an id for this game (`station` is proposed), the test that says it is finished on this device, the sign in the sky, and the uncovering of two finished chapters at once. How the five Mars games appear on a map is a shared piece that the design agent who brings the six Mars plans into agreement decides. Until the module has been extended, the opening's builder makes the stand-in that `BUILDER-RULES.md`, section 12, specifies: the game's own title screen and its own picture of the sky above the launch pad with the sign in it, with no world map.
+4. **What the shared world module gives.** Chapter 3 of the world module is built by the map builder before this opening is built (`../mars-chapter/AGREEMENT.md`, sections 4.2, 4.3 and 7): the id `station`, the test that says the game is finished on this device, the sign in the sky above Rocket Base (`world/sky3.js`) and the uncovering of the twelve towns together. This game builds no stand-in for it. If the opening's turn comes before the map builder has delivered, the builder takes its next level and comes back.
 5. **The journey takes 12 seconds from the press.** It continues the last picture of Rocket Base, which ends looking up the white trail of Kestrel's launch. The camera drops to the empty launch pad of Rocket Base and at once climbs the white trail, in one eased move with no cut. The sky deepens from blue to dark blue, the first stars come out, the horizon bends into the rim of the Earth, and Kestrel's capsule is ahead with small white puffs from its thrusters. Lantern grows from a bright point to its whole shape, turning slowly, with the Sun glinting on a solar wing. The capsule noses up to the fore port, and the ride ends as the latches close with one soft sound. The capsule wears the colour and patch that the child chose in Rocket Base if that game's record is on the device, and white with teal if it is not.
 6. **The travel rules T1 to T9 of the shared plan hold.** The capsule moves forward along one path at one speed and never jumps, reverses or changes scale. The camera stays on one side of it and never turns by more than 40 degrees in a second. One sentence of Florence's (W-O3) stays in her band for the whole ride. A child who has seen the ride before gets a small still yellow button, "Skip the ride".
 7. **Nothing of the level runs behind the title.** The opening's own scene in the Hub is not built or started until the capsule has docked.
 8. **The mission briefing.** After the hatch opens, Part 2's approved briefing is shown word for word on the first instruction page of the opening, in Florence's band, with the three kinds of teammate together in the picture. Its words are the owner's and are not changed.
-9. **The three choices on a finished mission** are the record's: "Continue Creating", "Replay Mission" and "My Discoveries". The shared part that offers them does not exist yet, so the joined game shows them itself on its own title screen once the mission is recorded as complete, as `BUILDER-RULES.md`, section 12, specifies. Game 0 is not part of this game, and nothing here waits for it.
+9. **The three choices on a finished mission** are the record's: "Continue Creating", "Replay Mission" and "My Discoveries". The joined game shows them with `finishedChoices()` of the shared shell, over the station map, once the mission is recorded as complete (`../mars-chapter/AGREEMENT.md`, section 5.3). Game 0 is not part of this game, and nothing here waits for it.
 10. **How the game ends.** After the closing's last picture, "Finish" takes the child back to the world map screen (`../../world/index.html?from=station`).
 
 ## 7. The station map as home
@@ -233,7 +235,7 @@ Part 2 replaces the separate fact card with one completion postcard for every ch
 - **The career sentence** (approved, used word for word): "Human–robot systems designers develop technology that helps people and robots work together."
 - **The stamp's fact** (approved topic, "Sixteen Sunrises"; Part 2's selected draft is kept for proofreading and not rewritten here). Its small picture is the station on a ring round the Earth with a row of small rising and setting suns.
 - **The Passport's label** for this game is Part 2's suggestion, "People and machines working together".
-- Nothing in the reveal says that a child missed anything. The shared module for the reveal does not exist yet, so the builder of the station writes the stand-in `station/reveal.js` that `BUILDER-RULES.md`, section 12, specifies, and the closing calls that.
+- Nothing in the reveal says that a child missed anything. The reveal is the shared shell's `reveal()` (`../mars-chapter/AGREEMENT.md`, section 5.2), which the shell builder makes for all six Mars games, and the closing calls that.
 
 ### The Mission Debrief
 
@@ -365,38 +367,25 @@ Crew Combo and Station Expansion Day are both about who does what, and the direc
 - A level has `index.html`, its scripts, `play.mjs`, `mouse.mjs`, `pictures/` and `NOTES.md`. It puts `window.station` on its page with `step`, `record()`, `counts` and what its brief lists. It honours `?speed=N`, `?at=<name>` and `?next=<words>`, and sends `{ spaceStation: 'end', part }` and `{ spaceStation: 'next', part }` to the page that holds it.
 - **A play script is part of the level.** When a level gains or loses a step, a page or a button, its own `play.mjs` and the game's `game/play.mjs` are changed in the same piece of work.
 - The counts are kept on `window.station.counts`: `moveOn` at most 6, `decisions` at least 5 (the opening, the Studio and the closing say their own), `longestWait` at most 12 seconds, `firstAction` within 30 seconds of the level's own scene starting, and `nexts`, which each brief gives.
-- The ports proposed are 9300 for the station and 9301 to 9309 for the levels in order, with 9310 for the joined game. Mars Base has taken 9330 to 9338. The builder checks that they are free.
+- The ports proposed are 9400 for the station and 9401 to 9409 for the levels in order, with 9410 for the joined game. These are this game's block of ports, 9400 to 9419, in the agreement's section 6.6.
 - The order of work is in `BUILDER-RULES.md`, sections 12 and 13: the station and its ten sample pictures at both sizes, judged before any level; then Cargo Catch, Docking Duel, Spacewalk Fix, Mystery Sample and the opening, which may be built at the same time; then Crew Combo; then Station Expansion Day; then the closing; then the Studio; then the joined game with the station map; then the judging of the proud test by a design agent who did not build the game, a whole play with the mouse by an independent reviewer, repairs, and the release check. Where a shared part does not exist yet, section 12 of the rules gives the stand-in to build or says to stop.
 
-## 15. For agreement with the other Mars games
+## 15. As agreed with the other Mars games
 
-**People.**
+This section was rewritten on 22 December 2026 when the six Mars plans were brought into agreement. `../mars-chapter/AGREEMENT.md` holds the whole agreement; this is what it means for Space Station.
 
-- Zara: the pilot and spacewalker, who came up from Rocket Base in Kestrel; she flies, goes outside and is the one who is tired on Expansion Day.
-- Tomas: the flight engineer, who also came up from Rocket Base; he sits at the arm desk and minds the robots.
-- Noor: the station's scientist, who was already aboard; she runs the Lab, wears glasses on a cord and grows the first plants.
-- The child: the Station Commander for the week, never seen and never named.
-- Florence: reads every measurement at once, predicts motion exactly, works out paths and timetables, has no hands, and is never wrong.
+**People.** Zara, Tomas and Noor keep their names. All three travel on to Mars in the ship Albatross. Zara and Tomas are in Mars Landing; Tomas is seen again, old, in Mars Mayor. Noor is in Mars Landing, Mars Base, Mars Signal Crisis and Mars Mayor, so her look here (tall, dark hair in two plaits, reading glasses on a cord) is the look the later games copy. The child is never seen and never named.
 
-**Machines.**
+**Machines.** Reach, Bobbin, the Sorter, Autodock, Swift and Kestrel keep their names and belong to this game only. The Sorter and Autodock are this game's mistaken machines.
 
-- Reach: the station's long white robot arm with teal joints, exact and tireless, which can repeat one move and cannot change it.
-- Bobbin: a flying helper robot the size of a football, which follows a diagram exactly and stops and says so when the diagram does not fit. There are two on the station.
-- The Sorter: the Lab's bench machine with five drawers, which shows its matches and its confidence and always chooses the nearest of the kinds it knows. It is the machine that cannot classify the unknown sample.
-- Autodock: the supply craft's own docking computer, whose camera locks on to the wrong bright thing. It is the automation that is not reliable enough.
-- Swift: the supply craft, a short white drum with two blue wings, with no people aboard.
-- Kestrel: the crew's capsule from Rocket Base, docked at the fore port in the colour and patch the child chose there.
+**The place.** Lantern is as this plan gives it. Albatross, the ship that makes the journey to Mars, is not shown in this game; Mars Landing shows it docked at Lantern's aft port at the start of its ride.
 
-**The place.** Lantern, a small station in low orbit round the Earth, where everything for the journey to Mars is gathered. It has four rooms at the start (the Hub in the middle, the Dome below it with the great window and the arm desk, the Lab, and the Bunkhouse), a truss with solar wings and radiator panels, the fore port and the aft port. The child adds a fifth room, the Garden, in a colour and with an emblem that the child chooses (kept in `spacestation.v1` under `garden`, as `colour`, one of teal, red-orange, deep blue, green or pink, and `emblem`, one of leaf, star, wave or sunrise). One orbit is 90 minutes: sunrise at 00:00, sunset at 60:00. The station's mascot is a small knitted kestrel on a string.
+**The Garden travels.** When the Garden is fitted, the game writes the child's colour and emblem with `mark('station', { colour, emblem })` of the shared shell (`mars.marks.v1`), as well as in `spacestation.v1`. Mars Landing draws the Garden on the side of Albatross from that mark, and the map of Mars draws it on Lantern. Mars Farm does not read it. The unknown sample is not taken up in any later game.
 
-**Arriving.** The child arrives from Rocket Base, game 12, whose last picture looks up Kestrel's white trail. A sign in the sky above Rocket Base is clicked, and a ride of 12 seconds climbs the trail to Lantern's fore port.
+**Arriving.** From the map of Earth, with all twelve towns finished, by the sign in the sky above Rocket Base and the ride of 12 seconds up Kestrel's trail. The map builder builds the sign (`world/sky3.js`).
 
-**Leaving.** The last picture looks from the Dome past the rim of the Earth to a small steady red point, which is Mars, with Zara, Tomas and Noor at the window and the Garden lit beside them. Florence says that the team is ready to leave orbit and that Mars is a place none of them has seen. Nothing in this game shows the departure, the ship that makes the journey or the journey itself; those belong to Mars Landing, game 14.
+**Leaving.** The last picture is as this plan gives it. "Finish" goes to `../../world/index.html?from=station`.
 
-**What this game needs from the others.**
+**Shared parts.** The postcard, badge and stamp reveal, the three choices on a finished mission, the Studio's frame, attempts, clocks, gauges and the sounds of a failed try come from `../mars-chapter/shell/`. The rewards are kept under `spacestation.rewards.v1`, and the list of finished steps under `spacestation.game.v1` in the shape `{ done, complete }`, with `complete` written at the end of Station Expansion Day.
 
-1. Whether Zara, Tomas and Noor travel on to Mars, and under these names. If the agreed crew is different, the names change in one place, `station/folk.js`, and in `WORDS-NEEDED.md`.
-2. Whether the Garden travels to Mars as the room where food is grown on the way, which would join this game to Mars Farm, and whether the child's colour and emblem are read there.
-3. Whether the unknown sample, which stays unknown here and sits in its own drawer with the child's sticker (kept under `sample.sticker`), is taken up later.
-4. One map for chapter 3 in the shared world module, with this game's sign in the sky above Rocket Base, the id `station`, and the test that says this game is finished on this device (`spacestation.game.v1` holds the step `day`).
-5. The ports 9300 to 9310 for this game.
+**Ports.** 9400 to 9419: the station 9400, levels 0 to 8 from 9401 to 9409, and the joined game 9410.

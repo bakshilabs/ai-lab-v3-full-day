@@ -1,11 +1,13 @@
 # Mars Base: the words needed from the writer
 
+**`../mars-chapter/AGREEMENT.md` wins wherever this file differs from it.** It is the agreement of the six Mars games of 22 December 2026: one cast, one geography, the journeys between games, the map of Mars, the shared shell (the postcard, badge and stamp reveal, the three choices on a finished mission, the creative-play frame, attempts, clocks and gauges), the record keys and the ports. The names, places and ports in this file were changed that day to match it.
+
 Written on 22 December 2026 by the director, and revised the same day to `docs/redesign/MARS-REVISION-BRIEF.md`: the record of game 15 is now followed as written, and only "Florence is never wrong" is kept against it. Part N at the end lists the new items, and the items of Parts H, I and K that changed are marked. Every sentence a child or a leader reads is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of them. Each item below gives the place where the words appear and what they must say. The numbers are the ones the direction and the briefs use.
 
 ## Rules for every item
 
 - Florence is never wrong, never incomplete and never unsure. She does not run the base; Keeper does. Florence reads out what an instrument shows and says which instrument showed it ("the sensor shows", "your tester shows", "the glass tube shows"). She never says that a room is warm, cold, fresh or stale as her own statement before the evidence on the screen has shown it. She never names the faulty part before the child has found it, never recommends a repair or a response, and never says how sure she is.
-- A mistake belongs to a sensor, a pipe, a brain card in the wrong job, or a setting. Nobody and nothing is blamed: not Pip, not Keeper, not a brain, not Idris.
+- A mistake belongs to a sensor, a pipe, a brain card in the wrong job, or a setting. Nobody and nothing is blamed: not Scoot, not Keeper, not a brain, not Idris.
 - The base can be lost to a storm, and nobody is hurt. A sentence may say that a gauge is low, that the base must be left if it reaches 0, and that the storm or the night was lost. No sentence says or hints that a person could die, choke, freeze or be hurt, and the rover is always called safe and warm.
 - Nothing gives a figure or a total for discoveries, because Part 2 keeps their meter without numbers. The figures of the gauges, the clock, the times and the counts on the result strips are stated plainly as facts. Nothing sounds like a grade or a telling-off. Nothing says "trial" or "placeholder".
 - The game is played with a mouse: "click", "drag" and "press", never "tap" or "swipe". Say "check" and "plan". Clocks are read as figures.
@@ -29,8 +31,8 @@ The director chose these as working names so that the plan could be written. The
 
 - **B1. The five stages of the Chain:** sensor, data, brain, decision, action. Part 2 says "model"; the plan shows a brain card and has Florence say once that engineers call it a model (a question the building does not wait for).
 - **B2. The rooms:** Bunk Room, Control Room, Common Room, Airlock, Water Room, Air Room, Storeroom, and the Crawl Way under the floor.
-- **B3. The people:** Commander Noor, Kofi, Mei, Idris. **The fern:** Gerald.
-- **B4. The machines:** Keeper (the base computer), Pip (the helper robot), the air maker, the ice melter, the heater, the pump, the battery, the power sensor.
+- **B3. The people:** Commander Noor, Emeka, Mei, Idris. **The fern:** Gerald.
+- **B4. The machines:** Keeper (the base computer), Scoot (the helper robot), the air maker, the ice melter, the heater, the pump, the battery, the power sensor.
 - **B5. The three brain cards:** the Line brain, the Pattern brain, the Tomorrow brain.
 - **B6. The systems:** heat, water, air, power.
 - **B7. The child's tool:** "your tester".
@@ -38,10 +40,10 @@ The director chose these as working names so that the plan could be written. The
 - **B9. The levels:** Sensor Hunt, Data Pipes, Wrong Brain, Fault Chase and Life-support Crisis are the owner's names. "One Cause" for the final challenge is the director's working name. "Mars Base Studio" is the owner's name.
 - **B10. The jobs in Wrong Brain:** "Warm the Bunk Room", "Make the battery last the night", "Look after the pump". **The days:** "Last night", "A sunny day", "A calm night", "Today", "This morning".
 - **B11. The three emergency responses:** "Start tracing at once", "Everybody to the Common Room first", "Switch Keeper off and work by hand".
-- **B12. The buttons:** "That is my base"; "See the whole base"; "This sensor is misleading Keeper"; "Change it for a new one"; "Move it"; "Try another place"; "Keep this place"; "One more hunt"; "Send the data"; "Test the door alarm"; "Put the pipes back as Kofi left them"; "Try another way"; "Keep these pipes"; "Run the day"; "Keep this card here"; "Change a card"; "Older tries"; "Change this part"; "Put it back"; "Repair the stage I marked"; "Chase it again"; "Try it on the model"; "Choose this"; "Play another storm"; "Try another plan"; "See the battery"; "See the power sensor"; "Back to the Control Room"; "Repair what I marked"; "Play the night again"; "Undo"; "Clear my habitat"; "Take away"; "I have finished"; "Keep the postcard"; "Florence's three questions"; "Finish".
+- **B12. The buttons:** "That is my base"; "See the whole base"; "This sensor is misleading Keeper"; "Change it for a new one"; "Move it"; "Try another place"; "Keep this place"; "One more hunt"; "Send the data"; "Test the door alarm"; "Put the pipes back as Emeka left them"; "Try another way"; "Keep these pipes"; "Run the day"; "Keep this card here"; "Change a card"; "Older tries"; "Change this part"; "Put it back"; "Repair the stage I marked"; "Chase it again"; "Try it on the model"; "Choose this"; "Play another storm"; "Try another plan"; "See the battery"; "See the power sensor"; "Back to the Control Room"; "Repair what I marked"; "Play the night again"; "Undo"; "Clear my habitat"; "Take away"; "I have finished"; "Keep the postcard"; "Florence's three questions"; "Finish".
 - **B13. The studio's pieces:** dome room, bunk room, garden dome, water room, workshop, lookout tower, corridor tube, airlock, solar panels, battery, ice melter, heater, sensor lamp. **Its levers:** lights, water, heat, day and night. These names show only under the pointer.
 - **B14. The words on instruments:** "sensor" and "your tester" as the two small labels of Sensor Hunt; "fresh" on the air needle's scale from 7 upwards.
-- **B15. The clock's day:** "Day 2" or "Sol 2" (built as "Day 2"; question 3 of those that remain for the owner).
+- **B15. The clock's day:** "Sol 2" (the director first recommended "Day 2"; the agreement of the six Mars plans chose "sol" for the whole chapter, and the writer confirms the word once for all six games).
 
 ## Part C. The opening (`levels/0-opening`)
 
@@ -68,7 +70,7 @@ The director chose these as working names so that the plan could be written. The
 - **W24.** After naming the Bunk Room's sensor, tested first. The new sensor shows 9, the old one was stuck at 21, and the child's test had shown it.
 - **W25.** The same, not tested first. The new sensor shows 9, the old one showed 21, and holding the mug to it would have shown the same thing. No blame.
 - **W26.** After naming a healthy sensor. A form that takes the figure: the old sensor showed it and the new sensor shows it too.
-- **W27.** Kofi's bubble, cheerful: that one was fine.
+- **W27.** Emeka's bubble, cheerful: that one was fine.
 - **W28.** Held sentence for the second hunt. It is breakfast in the Common Room, and Mei cannot stop yawning.
 - **W29.** Keeper's bubble: the Common Room's air is at 9, fresh.
 - **W30.** After "Change it for a new one". The new sensor beside the vent shows 9, as the old one did.
@@ -90,7 +92,7 @@ The director chose these as working names so that the plan could be written. The
 - **W55.** After a send in which a signal reached no inlet. It takes the signal.
 - **W56.** After a copy of the heat reached the air inlet: the air brain was told two different numbers in turn.
 - **W57.** Round 1 is done. The Bunk Room's heater has come on by itself, because the right data reached the right brain.
-- **W58, W59.** Held sentence and Kofi's bubble for round 2. He has added the door alarm, which must reach Keeper before anything else, and a copier so that people can read the heat on a wall.
+- **W58, W59.** Held sentence and Emeka's bubble for round 2. He has added the door alarm, which must reach Keeper before anything else, and a copier so that people can read the heat on a wall.
 - **W60.** One page: a coil makes data late, the wide pipe is the quick way, and a copier sends the same data to two places.
 - **W61, W62, W63.** After an alarm test: Keeper's lamp turned after 2 seconds; after 5 seconds, because the bells shared the quick pipe with the water; after 8 or 11 seconds, because the bells went round the coil.
 - **W64.** The heat is now shown on a wall. Two cases: the Bunk Room's wall and the Control Room's board.
@@ -117,30 +119,30 @@ The director chose these as working names so that the plan could be written. The
 - **W93, W94, W95.** Results for "Look after the pump": the Line brain; the Tomorrow brain; the Pattern brain.
 - **W96.** Keeper's bubble, which reads out its three cards and their jobs. A form for each arrangement the child can leave; the six arrangements are whole sentences.
 - **W97.** When a job is kept with a card that earned no tick: Florence names that job's strip and the best strip the child ran, side by side, and gives no advice.
-- **W98.** The hand-over: the lights have gone out on supper, and Pip is at the switch.
+- **W98.** The hand-over: the lights have gone out on supper, and Scoot is at the switch.
 - **W99, W100, W101.** The slips for `brain.assume`, `brain.real` and `brain.revise`.
 
 ## Part G. Fault Chase (`levels/4-fault-chase`)
 
-- **W102.** Page 1. Pip only does what Keeper's decision card says, so the place to begin is the action and the way to go is backwards.
+- **W102.** Page 1. Scoot only does what Keeper's decision card says, so the place to begin is the action and the way to go is backwards.
 - **W103.** Page 2, the page to try: open the action.
 - **W104.** The symptoms: the Common Room is dark with four people in it, and the second round button shows another room.
 - **W105 to W109.** The first case, one sentence for each stage, each saying what went in and what came out, as the brief's table gives them: action, decision, brain, data, sensor. No verdict.
 - **W110.** After a change that did not help: Florence gives that stage's two panes again.
 - **W111.** Commander Noor's bubble: she asks what the evidence was.
-- **W112.** Kofi's bubble from under the floor: two pipes were crossed, the Common Room's and the Storeroom's.
+- **W112.** Emeka's bubble from under the floor: two pipes were crossed, the Common Room's and the Storeroom's.
 - **W113.** After the repair: Florence says in order which stages the child looked at. Whole forms for a chase that walked straight back, and for one that did not.
-- **W114, W115.** Held sentence and Mei's bubble for the second case: Pip has watered Gerald five times this evening.
+- **W114, W115.** Held sentence and Mei's bubble for the second case: Scoot has watered Gerald five times this evening.
 - **W116 to W120.** The second case, one sentence for each stage as first seen: action, decision, brain (1 went in), data, sensor (the probe is lying on the rim of the saucer).
-- **W121.** After the first repair of the second case, whichever it was: Pip has watered Gerald again all the same.
+- **W121.** After the first repair of the second case, whichever it was: Scoot has watered Gerald again all the same.
 - **W122.** The brain stage opened again: 8 went in and "Gerald is thirsty" came out, and the card's line is at 9.
-- **W123.** The line set at 2, 3 or 4: Pip has stopped.
-- **W124.** The line set from 5 to 8: Pip still waters too often.
+- **W123.** The line set at 2, 3 or 4: Scoot has stopped.
+- **W124.** The line set from 5 to 8: Scoot still waters too often.
 - **W125.** The hand-over: supper is finished at last, and a line of dust is crossing the moons.
 - **W126, W127, W128.** The slips for `chase.symptoms`, `chase.two` and `chase.sequence`.
 - **W129.** Mei's bubble when the line is set at 0 or 1: Gerald would be left dry.
 - **W130.** After changing the healthy sensor: the new one shows movement, as the old one did.
-- **W131.** Two forms, after changing the healthy brain and after sending Pip to its mat: what is now seen, and that the part can be put back.
+- **W131.** Two forms, after changing the healthy brain and after sending Scoot to its mat: what is now seen, and that the part can be put back.
 - **W132.** After restarting Keeper: Keeper has made the same decision again.
 
 ## Part H. Life-support Crisis (`levels/5-life-support-crisis`)
@@ -182,7 +184,7 @@ The director chose these as working names so that the plan could be written. The
 - **W183.** During the recovery: the power sensor shows 7, and Keeper has stopped saving power.
 - **W184.** At dawn: in order, what the child did, from the three brains to the brush.
 - **W185.** Commander Noor's bubble: how can the base make sure that one dusty sensor never does this again?
-- **W186, W187, W188.** What each backup adds: a second sensor on the battery's glass tube; a roof over the power sensor; Pip's evening round with the brush.
+- **W186, W187, W188.** What each backup adds: a second sensor on the battery's glass tube; a roof over the power sensor; Scoot's evening round with the brush.
 - **W189.** Held sentence: the base is safe, and every part of it is working together.
 
 ## Part J. Mars Base Studio (`levels/7-mars-base-studio`)

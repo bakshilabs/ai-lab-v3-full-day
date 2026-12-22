@@ -1,5 +1,7 @@
 # Rules for every builder of Mars Mayor
 
+**`../mars-chapter/AGREEMENT.md` wins wherever this file differs from it.** It is the agreement of the six Mars games of 22 December 2026: one cast, one geography, the journeys between games, the map of Mars, the shared shell (the postcard, badge and stamp reveal, the three choices on a finished mission, the creative-play frame, attempts, clocks and gauges), the record keys and the ports. The names, places and ports in this file were changed that day to match it.
+
 Mars Mayor is game 18 of the AI Lab for children aged 8 to 12, designed mainly for children of 10 and 11. One director made every design decision: the story, the place, the look, the cameras, the rules and the numbers. Builders build exactly what is written and make no design decisions of their own. These rules began as the rule files of Rocket Base and the games before it, and take in `docs/redesign/GAMES-7-12-UPDATE.md` and the faults listed in `docs/redesign/FUTURE-UPDATES.md`.
 
 The plan was revised on 22 December 2026 to follow Part 2's record of game 18 as written, keeping one rule against it: Florence is never wrong. Building starts when the main session says that the six Mars plans have been brought into agreement. If that agreement changes a name or a place in this plan, the changed plan wins over anything you remember from an earlier reading.
@@ -18,7 +20,7 @@ Read, in this order: `DIRECTION.md`; your own `levels/<your level>/BRIEF.md`; `c
 
 ## 3. The owner's rules
 
-- **Florence is never wrong, never incomplete and never unsure.** A mistake, a narrow view or an absurd result belongs to [Tally]. Florence reports what happened, lays evidence side by side and passes on what residents say. She never recommends a tray, a plan, a rule, a limit or a setting, and nothing says how sure she is. No screen puts Florence's name on the machine that goes too far or that is rebuilt: the names of levels 4 and 5 and the first recap prompt carry the machine's name, as the writer's file gives them.
+- **Florence is never wrong, never incomplete and never unsure.** A mistake, a narrow view or an absurd result belongs to [Abacus]. Florence reports what happened, lays evidence side by side and passes on what residents say. She never recommends a tray, a plan, a rule, a limit or a setting, and nothing says how sure she is. No screen puts Florence's name on the machine that goes too far or that is rebuilt: the names of levels 4 and 5 and the first recap prompt carry the machine's name, as the writer's file gives them.
 - **The record is followed as written.** Mayor for a Day has a clock on every card that can run out. City Crisis and the final challenge show four measures as figures on the measure board, a storm can end badly and the final day can be lost, and both are tried again. Resident Revolt shows public approval as a figure. Build these exactly as the briefs give them, and add no clock, figure, score or way to lose that a brief does not give. There is no total of the measures, no star and no coin, because the record has none.
 - The child never sees "points" or a number, fraction or total for discoveries: the record keeps the discovery meter non-numeric.
 - Except for the card clock of level 1, whenever time moves by itself "Pause" stands at the left of Florence's band.
@@ -42,14 +44,14 @@ The first builder makes `city/` and nothing else: `layout.js`, `city.js`, `domes
 
 Then the first builder takes these eleven sample pictures, each at 1280 by 720 and again at 1366 by 768, into `city/pictures/samples-<run>/`. Each is taken from that level's camera at that level's time and light, with the people standing where the brief puts them, and with plain grey boxes drawn where the brief's arrangement puts each pressable thing, each label, the measure board and the discovery slip.
 
-1. The opening: the Town Hall steps at 08:10, with [Ama], the crowd, the flag table and the short flagpole.
-2. Mayor for a Day: the desk, with a grey box for the held card and its clock, the three trays, the pinboard and [Ama].
-3. City Crisis, the first evening at dust 0.35: [Ravi] and [Ama] at the rail, the whole city, twelve plates, the day wheel, the crate, the strip and the measure board.
-4. City Crisis, day 2 at dust 0.7, which is the dimmest picture in the game.
+1. The opening: the Town Hall steps at 08:10, with [Noor], the crowd, the flag table and the short flagpole.
+2. Mayor for a Day: the desk, with a grey box for the held card and its clock, the three trays, the pinboard and [Noor].
+3. City Crisis, the first evening at dust 0.35: [Tomas] and [Noor] at the rail, the whole city, twelve plates, the day wheel, the crate, the strip and the measure board.
+4. City Crisis, sol 2 at dust 0.7, which is the dimmest picture in the game.
 5. Resident Revolt: the six residents with their signs, the tram map board, the lectern and the strip.
 6. Level 4, the absurd square at 07:30, with the four absurd things, the mended pipe and the runners.
-7. Level 4, the Rule Room, with [Tally], the rule card, the plate tray, the bell and the lever.
-8. Level 5: the control wall, with [Ama], [Tally] and the city through the glass.
+7. Level 4, the Rule Room, with [Abacus], the rule card, the plate tray, the bell and the lever.
+8. Level 5: the control wall, with [Noor], [Abacus] and the city through the glass.
 9. The final challenge: Clinic Street at 12:00 in the dust, with the rule book card, the day strip and the measure board.
 10. My Mars City: the starting settlement from the south at noon, with grey boxes for the tray, the signpost and the view buttons.
 11. The closing: the roof terrace at the blue sunset with five faces, and the city map from its high corner.
@@ -60,9 +62,9 @@ The sample pictures are judged against the owner's standard by somebody other th
 
 1. Level 1, Mayor for a Day, because it proves the cards, the trays, the clock and the consequence films that later levels reuse as marks.
 2. Level 3, Resident Revolt.
-3. Level 4, [Tally] Goes Too Far.
+3. Level 4, [Abacus] Goes Too Far.
 4. Level 2, City Crisis, which has the largest model and the hardest picture.
-5. Level 5, Build [Tally] 2.0.
+5. Level 5, Build [Abacus] 2.0.
 6. Level 6, the final challenge, which needs level 5's wall and record.
 7. Level 0, the opening, with the ride.
 8. Level 8, the closing.
@@ -75,23 +77,25 @@ Levels 1, 3, 4, 2 and 5 do not depend on one another and may be built at the sam
 
 It is judged from contact sheets by a design agent who did not build the game, who writes `game/PROUD-PLAN.md`; then a reviewer plays the whole game with the mouse; then repairs; then the release check of section 7 of `../../BACKLOG-4-6-SHARED-PLAN.md`.
 
-### Where a shared part does not exist yet
+### The shared parts of the Mars chapter
 
-A builder never builds a shared part inside a shared folder. Where one is missing, the builder makes exactly this stand-in, inside this game's folder, and writes in `QUESTIONS.md` that it did. Each stand-in is one file with one entry point, so that it can be replaced by the shared part in one place.
+A builder never builds a shared part, and never changes a shared folder. The shared parts of the Mars chapter are built by two other builders before they are needed here (`../mars-chapter/AGREEMENT.md`, sections 4, 5 and 7), and this game builds no stand-in for any of them. If one has not been delivered when you reach it, take your next duty and come back.
 
-- **The map of Mars.** Stand-in: `game/mars-map-standin.js`. One full picture of the red plain from high up, with the city small in the middle and the relay station on its hill at the left, drawn from `city/`. One raised yellow signboard for Mars Mayor stands by the city and has the turning outline; one click starts the ride. The round corner button goes to the AI Lab start page. No other game is shown. Florence's band carries W39.
-- **The postcard reveal, the badge and the stamp.** Stand-in: `game/rewards-standin.js`, called once as `reward({ postcard, fact, factPicture, badgeTitle, career, line, stamped })`. It shows one card in the middle of the picture above Florence's band: the postcard's picture, the celebratory line, the badge drawn in code with its title, and the career sentence beside the badge. When `stamped` is true, a round stamp is pressed on to the card's corner with one soft sound and the card turns over to show the fact and its picture, with a button to turn it back. When it is false the card is whole, with no empty place and no word about anything missed. One yellow button closes it. It writes `rewards: { badge: true, postcard: true, stamped }` into `marsmayor.game.v1` and never removes anything.
-- **The Passport and the Future Earth Explorer badge.** No stand-in. Nothing in this game shows or mentions either.
-- **The creative-play frame.** Stand-in, inside `levels/7-my-mars-city/`: the world is saved to `marsmayor.creative.v1` after every change and read when the level opens; undo goes back one change at a time to the start of the visit; the reset asks once (W172 and W173) and clears only that key; the button at the right of the band leaves at any moment.
-- **The three choices on a finished game.** Stand-in, in `game/index.html`: when `marsmayor.game.v1` says the mission is complete, the title screen shows three raised yellow buttons in a row, "Continue Creating", "Replay Mission" and "My Discoveries", and the first has the turning outline. The first opens level 7. The second asks once and then clears `marsmayor.v1` and the present attempt's discoveries, and never the creative world or `rewards`. The third opens the reward card again with the discovery module's book beside it.
-- **Read-aloud.** No stand-in. Leave the clear square of 44 pixels at the left of every band, card and board, as the direction says, and build nothing in it.
-- **Points that belong to one attempt.** Stand-in: at the press that keeps the final day, the joined game reads the discovery module's present count for `marsmayor.discovery.v1`, sets `stamped` to true if it is 75 or more of the ledger's 100, and writes it once.
+- **The map of Mars.** Use `titleBeat()`, `worldState('mayor')` and the arrival of `../world/mars/arrive3.js`. There is no `game/mars-map-standin.js`. Florence's band carries W39. The round world button on the city map, and the closing's last button, go to `../../world/mars/index.html?from=mayor`.
+- **The postcard reveal, the badge and the stamp.** Call `reveal()` of `../mars-chapter/shell/rewards.js`; there is no `game/rewards-standin.js`. Hand it the postcard's picture, the celebratory line, `badge.draw` with the badge's title and the career sentence, the fact with its picture, and `stamped`. The shell gives the layout, the stamp, the turning of the card and "Skip", and writes `marsmayor.rewards.v1`.
+- **The Passport and the Future Earth Explorer badge.** Nothing. Nothing in this game shows or mentions either.
+- **The creative-play frame.** `levels/7-my-mars-city/` calls `creativeFrame()` of `../mars-chapter/shell/creative.js` with the key `marsmayor.creative.v1`: saving after every change, undo one change at a time, the reset that asks once (W172 and W173) and clears only that key, and leaving at any moment.
+- **The three choices on a finished game.** The joined game calls `finishedChoices()` of `../mars-chapter/shell/finished.js` over the city map when `marsmayor.game.v1` says the mission is complete. "Replay Mission" calls `newAttempt()`, which clears `marsmayor.v1` and the present attempt's discoveries, and never the creative world or the rewards.
+- **Read-aloud.** Nothing. Leave the clear square of 44 pixels at the left of every band, card and board, as the direction says, and build nothing in it.
+- **Points that belong to one attempt.** At the press that keeps the final day, the joined game calls `stampEarned()` of `../mars-chapter/shell/attempt.js` once.
+- **Clocks, the card clock, the figures, "Pause" and the sounds of a failed try.** Draw them with `../mars-chapter/shell/figures.js` and follow section 6 of the agreement.
+- **The familiar pieces and the child's mark.** Petrel, the buggy, the base, the Garden Dome, the mast and the Signal House come from `../mars-chapter/shell/far.js`. Call `mark('mayor', { colour, name })` when the flag is raised.
 - **Anything else that is missing.** Stop, and say what is missing in `QUESTIONS.md` and in your report.
 
 ## 5. Rules that belong to this game
 
 1. **Nobody is hurt, cold, thirsty, frightened or in danger, and nobody is angry with the child.** A bad result is a queue, a trickle, a long warm walk, a pile of slips, a hall of dust. Residents are cross with the rule, and say so with painted signs and folded arms, never with shouting faces.
-2. **[Tally] is never wicked and never mocked.** It is proud of its count and puzzled by the fuss. It never disobeys a rule.
+2. **[Abacus] is never wicked and never mocked.** It is proud of its count and puzzled by the fuss. It never disobeys a rule.
 3. **What people do changes before any figure does.** On the measure board the lamps move only after the people in the picture have shown what happened. No floating hearts, faces or thumbs.
 4. **A neighbourhood is told by its emblem as well as its colour**, on doors, sleeves, stop boards and every card.
 5. **Every count is of real things** and says what it counts and what it is out of.

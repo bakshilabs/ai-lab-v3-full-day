@@ -15,7 +15,7 @@ These five questions of the first plan are answered by that decision and are no 
 - **The briefing that has Florence deciding from the sensors.** The base is run by its own computer, Keeper, and the writer makes the smallest change to the briefing's second sentence so that the base's computer, and not Florence, uses the sensors to decide. Nothing else in the briefing changes.
 - **Time pressure and a base that becomes less safe.** These are built as the record describes. Life-support Crisis and the final challenge are played against a running clock, the base's reserves of air, heat and water are shown as figures that fall, and a storm or a night can be lost and tried again. Nobody is shown hurt or afraid: when a reserve reaches 0, the crew put on their suits and wait in the rover.
 - **The fifth mini-game and the final challenge.** The record lists both, so they stay two levels: the storm afternoon with three causes, and the storm night with one.
-- **The shared parts that do not exist yet.** The game builds its own stand-in for the postcard, badge and stamp and for the three choices on a finished mission, and builds nothing for read-aloud, the Passport or Game 0.
+- **The shared parts.** The postcard, badge and stamp, the three choices on a finished mission and the map of Mars are shared pieces for the six Mars games (`../mars-chapter/AGREEMENT.md`, sections 4 and 5). Nothing is built for read-aloud, the Passport or Game 0.
 - **One career sentence.** The record is followed: one approved sentence beside the badge and no jobs screen.
 
 The record's three recap prompts are also back in the record's own words, in place of the three questions this plan first wrote.
@@ -24,9 +24,9 @@ The record's three recap prompts are also back in the record's own words, in pla
 
 The building does not wait for any of these. Each is built on the director's recommendation, and an answer from the owner would change only what the question names.
 
-## 1. Is the name "Keeper" for the base computer acceptable, and may the helper robot be called "Pip"?
+## 1. Is the name "Keeper" for the base computer acceptable, and may the helper robot be called "Scoot"?
 
-The game needs a machine that is not Florence to run the base, and a robot whose actions the child traces backwards. I have given them the working names Keeper and Pip, and the people the working names Commander Noor, Kofi, Mei and Idris. The crew's fern is called Gerald.
+The game needs a machine that is not Florence to run the base, and a robot whose actions the child traces backwards. I have given them the working names Keeper and Scoot, and the people the working names Commander Noor, Emeka, Mei and Idris. The crew's fern is called Gerald.
 
 **Built on this recommendation: I recommend** these names. They are short, easy to read aloud and unlike the names in the twelve built games. The writer may propose clearer ones.
 
@@ -40,7 +40,7 @@ Part 2 names the stages of an AI system as sensor, data, model, decision and act
 
 A day on Mars is called a sol, and it is a real word that children enjoy.
 
-**Built on this recommendation: I recommend** "Day 2" on the clock, with the word "sol" kept for the postcard or the teacher's material, because the game already teaches five new words.
+**The director recommended** "Day 2" on the clock, with the word "sol" kept for the postcard or the teacher's material, because the game already teaches five new words. **What is built:** "Sol 2", because the agreement of the six Mars plans (`../mars-chapter/AGREEMENT.md`, section 1.2) uses one word for a day on Mars in all five games on Mars, and Mars Farm counts in sols throughout. If you prefer "Day", it changes in all five games at once.
 
 ## 4. May the studio open with one dome already built, and may its habitat survive "Start a new game"?
 

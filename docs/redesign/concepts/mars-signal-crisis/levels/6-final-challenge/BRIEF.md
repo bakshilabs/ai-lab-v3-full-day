@@ -1,6 +1,6 @@
 # Level 6: the final challenge, "The rule at dawn" (working name)
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; this brief names each by its number in `../../WORDS-NEEDED.md` and says what it must say. The level's name on its signboard is W6.0. About 5 minutes. Port 9177.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; this brief names each by its number in `../../WORDS-NEEDED.md` and says what it must say. The level's name on its signboard is W6.0. About 5 minutes. Port 9487.
 
 ## What this level is for
 
@@ -14,7 +14,7 @@ This level uses no new kind of evidence. Everything in it was met in the five mi
 
 - **The foot of the Big Dish at 06:10.** The sky is deep blue overhead with a cool blue glow low in the east, on the right. The dish is lit from below by two work lamps and fills the top half of the picture. Earth is a point of blue-white light low in the sky at the left.
 - **The camera** stands on the ridge at a child's eye height, looking north-east and up. It moves once, slowly, when the dish turns (step 3), and never while the child holds anything.
-- **Noor, Rafi and Mei** stand in a loose group at the left, wrapped up, with mugs, between x 20 and 300 and below y 220; the nearest is at least 300 pixels tall. Mop sits on Rafi's boot.
+- **Noor, Rafi and Idris** stand in a loose group at the left, wrapped up, with mugs, between x 20 and 300 and below y 220; the nearest is at least 300 pixels tall. Mop sits on Rafi's boot.
 - **The sky arc.** Across the sky from the lower left to the upper right runs a row of three small marks, each a pale cross with a digital time under it: the places in the sky that the night's false orders came from. The first is the one from Signal Chase. **Five yellow rings** stand in the sky, each 56 pixels across: one a step further along the line of the three marks, at (1010, 150); one on Kite, whose dot and thin track cross the sky higher up, at (700, 130); one on Earth, which is low in the sky just to the right of the people, at (380, 250); one at the first mark's own place, at (520, 330); and one in an empty part of the sky at (1150, 320).
 - **The listening screen** is a round screen on the dish's control hut at the bottom right, at x 1000 to 1260 and y 340 to 520, which shows what the dish hears and sees where it points.
 - **The rule plate** (part two) stands on a low easel in the bottom middle, at x 430 to 930 and y 360 to 520: a pale metal plate with one line of engraved words from the writer (W6.9, it must say that a machine carries out an order only when both of these are true) and **two sockets**, each 110 pixels wide, at (600, 470) and (760, 470).

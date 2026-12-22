@@ -1,11 +1,13 @@
 # Mars Signal Crisis: the words needed from the writer
 
+**`../mars-chapter/AGREEMENT.md` wins wherever this file differs from it.** It is the agreement of the six Mars games of 22 December 2026: one cast, one geography, the journeys between games, the map of Mars, the shared shell (the postcard, badge and stamp reveal, the three choices on a finished mission, the creative-play frame, attempts, clocks and gauges), the record keys and the ports. The names, places and ports in this file were changed that day to match it.
+
 Written on 22 December 2026 by the director of game 17, and revised the same day to the owner's instruction that Part 2's record is followed as written, with Florence never wrong. Every sentence that a child or a leader reads is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of them. Each item below says where the sentence shows and what it must say. The level briefs say more about each place and should be read beside this list.
 
 ## Rules for every item
 
 - Florence is never wrong, never incomplete and never unsure. She says what a log, a gauge or a test showed, and says plainly when a log does not show something. She never says which order is false before the child has tested, and never advises a choice.
-- A mistake belongs to a machine: Old Echo, a rover, Canyon Mast, a keeper or the gate. Nobody is blamed, and Old Echo is an old machine, never an enemy. No sentence uses the words attack, hacker, enemy, virus or password.
+- A mistake belongs to a machine: Old Echo, a rover, Canyon Mast, a minder or the gate. Nobody is blamed, and Old Echo is an old machine, never an enemy. No sentence uses the words attack, hacker, enemy, virus or password.
 - Nothing says "points", a number or a total for discoveries, and nothing sounds like a score, a prize or a telling-off.
 - The game is played with a mouse: "click" and "drag", never "tap" or "swipe". Say "check" and "plan". Times are written as figures, for example 14:30.
 - Full, plain sentences in British English, short enough for a child of 8 to read aloud. Where a place is small, the place will be made larger; the sentence is not shortened.
@@ -33,8 +35,8 @@ The shared words of the discovery glass and book, "Next", "Back", "Show me", "Sk
 Short labels, each to be confirmed or replaced by the writer. They are working names in the plan.
 
 - **N1.** The places: Signal House, Big Dish, North Mast, Crater Mast, Canyon Mast, Far Mast, Greenhouse, Ice Well, the Base, Rover Garage, Cliff Station, Landing Field, and "sky bowl" for the upward dish on a mast. A child must be able to say each aloud.
-- **N2.** The machines: Kite, Old Echo (its name plate says "Echo"), Pebble, Tumble, Mop, and "keeper" for a service's robot.
-- **N3.** The people: Noor, Rafi, Mei and Dr Ilse, with the few words that say what each does.
+- **N2.** The machines: Kite, Old Echo (its name plate says "Echo"), Pebble, Tumble, Mop, and "minder" for a service's robot.
+- **N3.** The people: Noor, Rafi, Idris and Dr Ilse, with the few words that say what each does.
 - **N4.** The level names on the signboards: Signal Chase, Rover Rescue, Relay Repair, False Orders and Colony Blackout are Part 2's and stay. The final challenge's name is W6.0 and the creative activity's is W9.1.
 - **N5.** The words on an order card that are the same on every card: "from", "time", and the word on the urgent band.
 - **N6.** The five services of Colony Blackout: greenhouse lamps, water, rovers, heating, shutters; and the three notches: acts by itself, acts on checked orders only, stopped.
@@ -45,7 +47,7 @@ Short labels, each to be confirmed or replaced by the writer. They are working n
 
 ## The journey and the opening (`levels/0-opening`)
 
-- **W0.2.** Florence's band for the whole buggy ride. It must say that the Greenhouse is growing well and that they are taking fresh salad to the crew of the Signal House, where every message of the settlement passes.
+- **W0.2.** Florence's band for the whole buggy ride. It must say that the greenhouses are growing well and that they are taking fresh salad to the crew of the Signal House, where every message of the settlement passes.
 - **W0.3.** Page `told-2`, Noor's bubble. Who she is, and that every message in the settlement passes through this house.
 - **W0.4.** Page `told-2`, Florence. The child needs a signal of their own, a colour and a call sign, so that their messages can be told from everybody else's.
 - **W0.5a.** Florence asks the child to choose a colour for their signal.
@@ -81,7 +83,7 @@ Short labels, each to be confirmed or replaced by the writer. They are working n
 
 ## Rover Rescue (`levels/2-rover-rescue`)
 
-- **W2.1.** Mei. Who she is, that this is Pebble, and that nobody rides on it.
+- **W2.1.** Idris. Who he is, that this is Pebble, and that nobody rides on it.
 - **W2.2.** Florence. Pebble is carrying a lens to the Cliff Station and has two orders on its board.
 - **W2.3.** A rover obeys the newest order that carries the crest; a click on an order shows where it came from.
 - **W2.4.** Page `try`. The stamp cancels an order; drag it onto a card, or click it and then the card; nothing reaches Pebble until the message is sent.
@@ -91,14 +93,14 @@ Short labels, each to be confirmed or replaced by the writer. They are working n
 - **W2.8.** Once. Where each of Pebble's two orders entered the network. Nothing about which to cancel.
 - **W2.9.** Button. It tells the rover to come back to the fork.
 - **W2.10.** Pebble cannot carry out the order from where it is, so it is waiting.
-- **W2.11.** Mei's button. It tows the rover out.
+- **W2.11.** Idris's button. It tows the rover out.
 - **W2.12a to W2.12e.** Round one's result: the false order was cancelled in time and the lens arrived; it was cancelled late and Pebble turned back; the true order was cancelled and Pebble stopped itself in the sand; both were cancelled and Pebble stopped with no orders, so the lens did not arrive; nothing was sent and Pebble stopped itself in the sand.
 - **W2.13.** Button. Run this road again.
 - **W2.14.** Repeats play at twice the speed.
-- **W2.15.** Mei. Tumble, on the north road, has a new order too.
+- **W2.15.** Idris. Tumble, on the north road, has a new order too.
 - **W2.16.** Tumble's two orders look the same in every way.
 - **W2.17.** Once. Where each of Tumble's two orders entered the network.
-- **W2.18.** Mei. The message never got there.
+- **W2.18.** Idris. The message never got there.
 - **W2.19.** Florence. A gust knocked North Mast's road dish, the ground beam is down, and Kite can carry a message when it is overhead.
 - **W2.20.** Why the send button is grey: Kite is not overhead yet.
 - **W2.21.** The order left on Tumble's board is the one that came from the sky bowl.
@@ -159,8 +161,8 @@ Short labels, each to be confirmed or replaced by the writer. They are working n
 
 ## Colony Blackout (`levels/5-colony-blackout`)
 
-- **W5.1.** Noor. Five services keep the settlement going through the night, and each has a keeper that carries out its orders.
-- **W5.2.** Florence. What each of the three notches makes a keeper do, one sentence each.
+- **W5.1.** Noor. Five services keep the settlement going through the night, and each has a minder that carries out its orders.
+- **W5.2.** Florence. What each of the three notches makes a minder do, one sentence each.
 - **W5.3.** An order is checked by hand, by Noor or by Florence; the two of them can check the orders of two services at a time; a lever needs a clip to stand in the middle notch.
 - **W5.4.** Page `try`. Move a lever, by dragging its handle or clicking a notch.
 - **W5.5.** Standing instruction. The clipboards show what is known about tonight, and the night begins when the child is ready.
@@ -168,7 +170,7 @@ Short labels, each to be confirmed or replaced by the writer. They are working n
 - **W5.7.** Button. It puts every lever back to "acts by itself".
 - **W5.9.** Button. Begin the night.
 - **W5.10.** During the night. The levers can still be moved while the night runs.
-- **W5.11.** Held. This order came in at a sky bowl while Kite was not overhead, and the rovers' keeper will do whatever its lever lets it.
+- **W5.11.** Held. This order came in at a sky bowl while Kite was not overhead, and the rovers' minder will do whatever its lever lets it.
 - **W5.12a to W5.12c.** The whole night: all five services running and no false order carried out; no false order carried out and one or more services failed, which is a failed night; a false order carried out, which is a failed night. The second and third say that the night can be lived again.
 - **W5.13.** Button. Live this night again.
 - **W5.14.** Repeats run at twice the speed.
@@ -226,7 +228,7 @@ No sentence in this activity judges, counts or praises what the child built.
 - **W8.7a to W8.7c, W8.7h, W8.7f.** For the prompt "What makes a signal trustworthy?": three answers, a hint and Florence's sentence after, as the closing's brief gives them. The prompt itself is not rewritten.
 - **W8.8a to W8.8c, W8.8h, W8.8f.** For "Why can official-looking messages be unsafe?", the same.
 - **W8.9a to W8.9c, W8.9h, W8.9f.** For "How did you preserve resilience?", the same. The hint says what the word means.
-- **W8.10.** Noor. The settlement has grown into a city that needs someone to decide for all of it, and the message asks for the child.
+- **W8.10.** Noor. The settlers have decided to build a city on the plain; it will need someone to decide for all of it, and the message asks for the child. It must not say that the city already stands.
 - **W8.12.** The last button, which leads to the Mars map.
 - **W8.13.** The short celebratory line that Part 2 asks for with the postcard and badge.
 - **W8.20.** The Passport's label for this game's idea. Part 2 suggests "Verifying information"; the child's words are needed.

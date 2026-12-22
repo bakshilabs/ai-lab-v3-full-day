@@ -1,10 +1,10 @@
 # Level 8: the closing
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first, then `../../../debrief/README.md`, `docs/redesign/DEBRIEF-AND-QUIZ.md` and `docs/redesign/QUIZ-RETHINK-BRIEF.md`. Every sentence a child reads comes from the writer's file; the numbers W209 to W262 and W281 to W290 are in `../../WORDS-NEEDED.md`. About 2 minutes, and 2 more for the class discussion. Port 9338.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first, then `../../../debrief/README.md`, `docs/redesign/DEBRIEF-AND-QUIZ.md` and `docs/redesign/QUIZ-RETHINK-BRIEF.md`. Every sentence a child reads comes from the writer's file; the numbers W209 to W262 and W281 to W290 are in `../../WORDS-NEEDED.md`. About 2 minutes, and 2 more for the class discussion. Port 9448.
 
 ## What this level is for
 
-This brief was revised on 22 December 2026 to `docs/redesign/MARS-REVISION-BRIEF.md`. The three questions are now the record's three recap prompts in the record's own words, each answered from the child's own play, and the postcard, the badge and the stamp have a stand-in that is built with the game.
+This brief was revised on 22 December 2026 to `docs/redesign/MARS-REVISION-BRIEF.md`. The three questions are now the record's three recap prompts in the record's own words, each answered from the child's own play, and the postcard, the badge and the stamp are shown by the shared shell of the Mars chapter.
 
 Part 2's order after creative exploration: the Mission Debrief and Florence's three questions, then the postcard and badge, then the teacher's discussion. The child sees what they did laid along the Chain, answers the record's three recap prompts from their own play, receives the postcard and the badge Systems Architect, and is handed on to Mars Farm.
 
@@ -12,16 +12,16 @@ This level can always be reached, whether the child used the studio, skipped it,
 
 ## Place, camera, time and light
 
-Day 4, 18:30, in the Common Room. The lights are on. Through the big window the sun is setting over the plain, with the cool blue glow round it, and the cleaned power sensor glints at the edge of the solar field. The camera stands at the near side of the round table at a child's eye height and does not move until the last step.
+Sol 4, 18:30, in the Common Room. The lights are on. Through the big window the sun is setting over the plain, with the cool blue glow round it, and the cleaned power sensor glints at the edge of the solar field. The camera stands at the near side of the round table at a child's eye height and does not move until the last step.
 
 ## Who is there
 
-All four people are at supper, 300 pixels tall, with Gerald in the middle of the table and Pip beside Kofi's chair with a tray. They are warm, lit and at ease, which is the picture the whole hour has been working towards. Each one reacts when a question is about what they saw.
+All four people are at supper, 300 pixels tall, with Gerald in the middle of the table and Scoot beside Emeka's chair with a tray. They are warm, lit and at ease, which is the picture the whole hour has been working towards. Each one reacts when a question is about what they saw.
 
 ## Step by step
 
 1. **Supper.** A held sentence with Commander Noor's bubble (W209, W210): she says that this is the first supper with the lights on from beginning to end. The child presses "Next".
-2. **The Mission Debrief,** made with the shared module's `board()` from the record. Kofi unrolls a paper sheet on the table. Along its top are the five pictures of the Chain. Under them are at most six cards, each a small picture with one sentence of at least 16 pixels, and each stands under the stage of the Chain where the child found that fault:
+2. **The Mission Debrief,** made with the shared module's `board()` from the record. Emeka unrolls a paper sheet on the table. Along its top are the five pictures of the Chain. Under them are at most six cards, each a small picture with one sentence of at least 16 pixels, and each stands under the stage of the Chain where the child found that fault:
    - Sensor Hunt, under the sensor: which sensor the child named, and whether they had tested it first (W211 to W213).
    - Data Pipes, under the data: where the heat data was going and where the child sent it (W214, W215).
    - Wrong Brain, under the brain: which card the child kept in each job, and the line they set (W216 to W218).
@@ -30,7 +30,7 @@ All four people are at supper, 300 pixels tall, with Gerald in the middle of the
    - The night, with one mark at the sensor: one cause, the backup the child chose, and whether a night was lost first (W225, W226, W282).
    A card for a level that was not played is left out. Nothing compares the child with Florence, because Florence suggested no plan in this game. "Turn the page" shows the longer notes, six lines (W254 to W259), and that page also offers the way on.
 3. **Florence's three questions,** each on the shared one sheet, with the question at the top, the evidence at the left and the answers at the right. Florence's opening sentence is the one already written for every game. The questions are given in full below.
-4. **The postcard and the badge.** The reveal is `game/reveal.js`, the stand-in that section 3 of `BUILDER-RULES.md` specifies, until a shared reveal exists. First the postcard of the base at dusk with the cave room lit stands in the middle with its small line saying that a cave home is an idea for the future (W260), the badge Systems Architect beside it with the approved career sentence, and one glad sentence (W250). Then, if the child had 75 or more Discovery Points when the final challenge was finished, the Discovery Stamp lands on the top right corner of the same postcard in 1.2 seconds, and "Turn the postcard over" shows the approved fact, "A Home Inside a Cave", on its back. "Skip" is offered during the stamp's landing. A child without the stamp sees the postcard and the badge with no empty place and no word about anything missed. `factCard()` is not called. There is no jobs screen, because Part 2 approves one career sentence.
+4. **The postcard and the badge.** The reveal is `reveal()` of the shared shell (`../../../mars-chapter/shell/rewards.js`), as section 3 of `BUILDER-RULES.md` says. First the postcard of the base at dusk with the cave room lit stands in the middle with its small line saying that a cave home is an idea for the future (W260), the badge Systems Architect beside it with the approved career sentence, and one glad sentence (W250). Then, if the child had 75 or more Discovery Points when the final challenge was finished, the Discovery Stamp lands on the top right corner of the same postcard in 1.2 seconds, and "Turn the postcard over" shows the approved fact, "A Home Inside a Cave", on its back. "Skip" is offered during the stamp's landing. A child without the stamp sees the postcard and the badge with no empty place and no word about anything missed. `factCard()` is not called. There is no jobs screen, because Part 2 approves one career sentence.
 5. **The question for the class** (W251) stands on the window as white words with a dark edge, for the teacher: where did the error start?
 6. **The hand-over to Mars Farm.** Part 2: "The base survives, but the colony still needs a reliable food system." Mei carries Gerald to the windowsill. The camera turns a little to look out with her. Beside the base, on the plain, stands a stack of unopened crates with a picture of a leaf on each, and the frame of a greenhouse lying flat in the dust. Mei's bubble (W252) says that Gerald will not feed four people. Florence's last sentence is W253. "Finish" returns to the chapter's map with Mars Base shown as finished, or to the base view if no map of Mars exists yet.
 
@@ -67,7 +67,7 @@ After the last question Florence says one closing sentence that gives no count o
 
 ## The arrangement of the screen at 1280 by 720
 
-The debrief sheet and the question sheet are the shared module's, at most 1040 pixels wide and starting 16 pixels from the top. Noor and Kofi sit at the left of the table and Mei and Idris at the right, so that the head and one arm of each shows beside the sheet. The postcard stands in the middle, 560 pixels wide, with the badge to its right at 200 pixels and the career sentence beneath the badge in words of at least 18 pixels. In Florence's band, "Skip the questions" and "Give me a hint" are at the left and the yellow way on is at the right, as in every game. The round speaker button for read-aloud has its place kept beside the fact when the shared part exists.
+The debrief sheet and the question sheet are the shared module's, at most 1040 pixels wide and starting 16 pixels from the top. Noor and Emeka sit at the left of the table and Mei and Idris at the right, so that the head and one arm of each shows beside the sheet. The postcard stands in the middle, 560 pixels wide, with the badge to its right at 200 pixels and the career sentence beneath the badge in words of at least 18 pixels. In Florence's band, "Skip the questions" and "Give me a hint" are at the left and the yellow way on is at the right, as in every game. The round speaker button for read-aloud has its place kept beside the fact when the shared part exists.
 
 ## Where the words wait, and which press is the next one
 

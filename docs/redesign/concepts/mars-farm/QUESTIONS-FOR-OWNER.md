@@ -20,13 +20,13 @@ The specification asks for a moment in Harvest Trial where the reward "produces 
 
 ## 2. May a child of nine live in the Mars settlement, and what are the settlers called? (Built on the recommendation: yes, with the names the agreed list gives.)
 
-The story has four people: Kofi, a plant scientist; Rosa, the cook; Mina, who is nine and is Rosa's daughter; and Tam, who looks after the water. Mina gives the child a friend of their own age and a reason for the biggest tomato, which she wants to photograph for Earth. The six Mars plans were written at the same time, so the names will be made to agree by one design agent, and this game takes whatever names that gives.
+The story has four people: Yusuf, a plant scientist; Pilar, the cook; Leila, who is nine and is Pilar's daughter; and Emeka, who looks after the water. Leila gives the child a friend of their own age and a reason for the biggest tomato, which she wants to photograph for Earth. The six Mars plans were written at the same time, so the names will be made to agree by one design agent, and this game takes whatever names that gives.
 
 **Recommendation:** yes to a child in the settlement.
 
-## 3. Where does Mars Farm sit on the map of Mars? (Built on the recommendation, with a stand-in until the map exists.)
+## 3. Where does Mars Farm sit on the map of Mars? (Decided by the agreement of the six Mars plans.)
 
-The Mars chapter needs its own map with six places, and it does not exist yet. This plan needs only three things from it: Mars Farm stands beside Mars Base and is joined to it by a tube; Mars Base shows as finished when the child arrives; and the sign of Mars Farm is the press that starts the ride. Until the map exists, the game starts from its own title screen and ends at its own dome map.
+The Mars chapter needs its own map with six places, and it does not exist yet. This plan needs only three things from it: Mars Farm stands beside Mars Base and is joined to it by a tube; Mars Base shows as finished when the child arrives; and the sign of Mars Farm is the press that starts the ride. The agreement of the six Mars plans gives one drawn map of Mars for games 14 to 18 (`../mars-chapter/AGREEMENT.md`, section 4), built before this game's opening, with the Garden Dome beside Mars Base on the base's west side.
 
 **Recommendation:** one design agent draws the map of Mars for all six games, as was done for the world of twelve.
 

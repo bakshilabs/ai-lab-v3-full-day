@@ -1,6 +1,6 @@
 # Level 8: the closing, the blue sunset
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square brackets are working names, not words for the screen; the words come from the writer by their W numbers. Port 9189.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square brackets are working names, not words for the screen; the words come from the writer by their W numbers. Port 9509.
 
 Revised on 22 December 2026 to follow Part 2's record as written: the three recap prompts are the record's own, asked in the record's words, and the debrief, the recap and the reveal are planned for the record's two minutes, with the teacher's two minutes of discussion after them.
 
@@ -12,17 +12,17 @@ It has no discoveries, no checks and nothing that can be got wrong.
 
 ## Place, camera, time and light
 
-- **The Town Hall's roof terrace at 18:50 on day 7.** The sun is going down behind the solar field, and on Mars the sky round a setting sun is blue. The Great Dome's ribs frame the sky. Lamps are coming on below.
+- **The Town Hall's roof terrace at 18:50 on sol 7.** The sun is going down behind the solar field, and on Mars the sky round a setting sun is blue. The Great Dome's ribs frame the sky. Lamps are coming on below.
 - **The camera** stands on the terrace at a child's eye height, looking south-west over the rail, and does not move until the last step.
-- **Close to the camera**, in a half circle, stand [Ama] at the left with her clipboard, at least 380 pixels tall; [Ravi] seated on a bench with his flask; [Bea] with the baby; [Kit]; and at the right [Tally], in its new cap if level 5 was played, with two runners. Every face is at least 64 pixels across.
+- **Close to the camera**, in a half circle, stand [Noor] at the left with her clipboard, at least 380 pixels tall; [Tomas] seated on a bench with his flask; [Dalia] with the baby; [Arlo]; and at the right [Abacus], in its new cap if level 5 was played, with two runners. Every face is at least 64 pixels across.
 - **The flag** the child chose flies on the pole at the right edge.
 - **Below and beyond**: the square with the fountain, a tram gliding, the marks of the child's levels, the solar field and the plain.
 
 ## The arrangement
 
-- [Ama]: 3 to 20 per cent across, 20 to 96 per cent down. [Ravi]: 20 to 34 per cent across, from 44 per cent down. [Bea]: 34 to 46. [Kit]: 46 to 56, from 40 per cent down. [Tally]: 76 to 90 per cent across, 36 to 94 per cent down. The flagpole: 92 to 98 per cent across.
+- [Noor]: 3 to 20 per cent across, 20 to 96 per cent down. [Tomas]: 20 to 34 per cent across, from 44 per cent down. [Dalia]: 34 to 46. [Arlo]: 46 to 56, from 40 per cent down. [Abacus]: 76 to 90 per cent across, 36 to 94 per cent down. The flagpole: 92 to 98 per cent across.
 - The sky and the sun: the top 40 per cent of the picture, with the sun at 62 per cent across.
-- The Mission Debrief board is [Ama]'s clipboard grown large, laid over the middle of the picture from 14 to 86 per cent across and 6 to 92 per cent down. The terrace behind it is not dimmed, and [Ama]'s face and [Tally] stay uncovered at its sides.
+- The Mission Debrief board is [Noor]'s clipboard grown large, laid over the middle of the picture from 14 to 86 per cent across and 6 to 92 per cent down. The terrace behind it is not dimmed, and [Noor]'s face and [Abacus] stay uncovered at its sides.
 - The question sheet is the shared one-sheet layout of the debrief module, in the same box.
 - The postcard is shown by the shared rewards module, in the middle of the picture, above the band.
 
@@ -30,7 +30,7 @@ It has no discoveries, no checks and nothing that can be got wrong.
 
 ### 1. Arrival
 
-The residents turn to the camera. Florence says W161, which must say only that the day is ending and that [Ama] has written down what the mayor did. The story button turns.
+The residents turn to the camera. Florence says W161, which must say only that the day is ending and that [Noor] has written down what the mayor did. The story button turns.
 
 ### 2. The Mission Debrief
 
@@ -40,7 +40,7 @@ So that the board can be read in about half a minute, it has one card under each
 
 - **"What happened"**: the row of five pictures of the child's kept day, with the four figures the day ended on.
 - **"The important trade-off"**: the Square's stop board and the Far Ridge stop board, before and after the child's kept tram rule, with the waits in figures.
-- **"What you did"**: the child's rule book, with [Tally]'s three counts for the kept day, which show how much the mayor was asked.
+- **"What you did"**: the child's rule book, with [Abacus]'s three counts for the kept day, which show how much the mayor was asked.
 
 The way on stands on this one page. The longer notes, one line for each of the five mini-games (W163), with the storm plan and the two mornings of level 4 as small pictures, are on a second page that a child may open with "Turn the page" and need not.
 
@@ -48,10 +48,10 @@ The way on stands on this one page. The longer notes, one line for each of the f
 
 Built with `question()` on the one-sheet layout: the question at the top, the evidence on the left at its natural size, the answers on the right and Florence's reply beside them. "Skip the questions" and "Give me a hint" stand at the left of the band and the yellow way on at the right. There is no "try again", nothing is counted, and after two other answers Florence shows the answer she meant while the evidence moves to show why. A question whose level was not played is left out, and the line that counts the questions counts those really asked. The words of each question, its three answers, a reply for each answer, a hint and the sentence that goes with the shown answer are W164.
 
-**The three prompts are the record's own, in the record's words and in the record's order.** The sentence at the top of each sheet is the prompt exactly as Part 2 gives it: "What goals and boundaries should Florence have?", "Who benefits and loses?" and "Which decisions need human responsibility?". The first names Florence as the machine that is given goals and boundaries, which in this game is [Tally]; the writer's one change is the machine's name in place of Florence's (W164), and that change is listed for the owner without building waiting for it. Under each prompt the sheet shows evidence from the child's own play and three answers, so that the prompt reflects the child's experience and can be answered by a click. A prompt never blocks the way.
+**The three prompts are the record's own, in the record's words and in the record's order.** The sentence at the top of each sheet is the prompt exactly as Part 2 gives it: "What goals and boundaries should Florence have?", "Who benefits and loses?" and "Which decisions need human responsibility?". The first names Florence as the machine that is given goals and boundaries, which in this game is [Abacus]; the writer's one change is the machine's name in place of Florence's (W164), and that change is listed for the owner without building waiting for it. Under each prompt the sheet shows evidence from the child's own play and three answers, so that the prompt reflects the child's experience and can be answered by a click. A prompt never blocks the way.
 
 **Prompt 1, "What goals and boundaries should Florence have?", with the machine's name. From level 4, with word answers.**
-The evidence is two pictures side by side: the first morning, with its rule card that carries the goal and nothing else and its count of 300 litres, and the child's own kept morning, with its rule card, its plates, its bell and its litres. If the child's kept morning did not end with three ticks, the second picture is the morning of plate 1 and the bell, and its caption says that this is how [Ama] set it. Under the prompt, one line of small words (part of W164) says that these are the mayor's two mornings. The three answers must say what [Tally] should have: a different goal, which asks for less; the same goal, with limits fixed to it and a person to ask; and no goal, with people doing every job. Florence means the second. The evidence moves by ringing the goal's sentence on both cards, which is the same, and then the plates and the bell.
+The evidence is two pictures side by side: the first morning, with its rule card that carries the goal and nothing else and its count of 300 litres, and the child's own kept morning, with its rule card, its plates, its bell and its litres. If the child's kept morning did not end with three ticks, the second picture is the morning of plate 1 and the bell, and its caption says that this is how [Noor] set it. Under the prompt, one line of small words (part of W164) says that these are the mayor's two mornings. The three answers must say what [Abacus] should have: a different goal, which asks for less; the same goal, with limits fixed to it and a person to ask; and no goal, with people doing every job. Florence means the second. The evidence moves by ringing the goal's sentence on both cards, which is the same, and then the plates and the bell.
 
 **Prompt 2, "Who benefits and loses?", exactly as given. From Resident Revolt, with word answers.**
 The evidence is two rows of four stop boards with their longest waits in figures: under the first rule, 3, 9, 14 and 55 minutes, and under the rule that nobody waits longer than 15 minutes, 6, 10, 12 and 15. If the child kept that rule, the second row is headed as the child's own. Under the prompt, one line of small words says that these are the tram waits under the two rules. The three answers must say: every stop gained; [Far Ridge] gained a great deal and the Square gave up a little; and the Square gained and [Far Ridge] gave something up. Florence means the second. The evidence moves by ringing the Square's 3 and 6, and then [Far Ridge]'s 55 and 15.
@@ -71,11 +71,11 @@ The closing calls the shared rewards module once. This level supplies:
 - the career sentence, exactly as approved: "Public service designers develop services that consider the needs of different people in a community.";
 - the selected fact, on the topic "Rubbish That Travels Underground", as the writer has polished Part 2's draft (W165), shown on the same postcard only when the attempt that was completed had three quarters or more of its discoveries.
 
-Every child gets the postcard and the badge. A child without the stamp sees a whole postcard with no empty place, no padlock and no word about anything missed. The reveal can be skipped, never flashes, and has a still form for reduced motion. While it shows, [Kit] drops a paper cup into the rubbish inlet on the terrace, and it is heard going down the tube.
+Every child gets the postcard and the badge. A child without the stamp sees a whole postcard with no empty place, no padlock and no word about anything missed. The reveal can be skipped, never flashes, and has a still form for reduced motion. While it shows, [Arlo] drops a paper cup into the rubbish inlet on the terrace, and it is heard going down the tube.
 
 The Future Earth Explorer badge is not shown or mentioned here. It belongs to the Passport and is given for all eighteen games in any order.
 
-If the shared rewards module does not exist when this level is built, the builder makes the stand-in that `BUILDER-RULES.md`, section 4, specifies, in `game/rewards-standin.js`, and writes in `QUESTIONS.md` that this was done.
+The reveal is `reveal()` of the shared shell of the Mars chapter (`../../../mars-chapter/shell/rewards.js`), as `BUILDER-RULES.md`, section 4, says.
 
 ### 5. The teacher's question
 
@@ -97,7 +97,7 @@ In step 1 the story button. On the board, the button that turns the page, and th
 
 ## Sounds
 
-The evening's quiet, the baby, [Ravi]'s flask, the city's bells far below, the rewards module's own sounds, the paper cup in the tube, and for the last picture the calmest of the owner's pieces, fading to the hum of the lamps.
+The evening's quiet, the baby, [Tomas]'s flask, the city's bells far below, the rewards module's own sounds, the paper cup in the tube, and for the last picture the calmest of the owner's pieces, fading to the hum of the lamps.
 
 ## The counts expected
 
@@ -113,11 +113,11 @@ With the record of the careful path of every level: read the board, answer promp
 
 ## Toys
 
-[Ravi]'s flask, the baby, [Kit]'s ball, [Pebble] on the rail, the runners, [Tally]'s beads, the flag, the terrace's rubbish inlet, the trams below, the fountain and the lamps of the city.
+[Tomas]'s flask, the baby, [Arlo]'s ball, [Moth] on the rail, the runners, [Abacus]'s beads, the flag, the terrace's rubbish inlet, the trams below, the fountain and the lamps of the city.
 
 ## What a builder must picture to prove it
 
-At both sizes: the arrival with five faces readable against the blue sunset; the board with [Ama]'s face and [Tally] uncovered; each card seen large; every state of each question with the one-sheet check; the postcard with and without its stamp, above the band and over no sentence of Florence's; the teacher's question; the last picture at its darkest, with every face still readable and Earth plainly seen; and the closing opened with an empty record.
+At both sizes: the arrival with five faces readable against the blue sunset; the board with [Noor]'s face and [Abacus] uncovered; each card seen large; every state of each question with the one-sheet check; the postcard with and without its stamp, above the band and over no sentence of Florence's; the teacher's question; the last picture at its darkest, with every face still readable and Earth plainly seen; and the closing opened with an empty record.
 
 ## The four things most likely to go wrong
 

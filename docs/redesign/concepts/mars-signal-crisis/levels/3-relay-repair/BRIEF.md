@@ -1,6 +1,6 @@
 # Level 3: "Relay Repair"
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; this brief names each by its number in `../../WORDS-NEEDED.md` and says what it must say. About 9 minutes. Port 9174.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; this brief names each by its number in `../../WORDS-NEEDED.md` and says what it must say. About 9 minutes. Port 9484.
 
 ## What this level is for
 

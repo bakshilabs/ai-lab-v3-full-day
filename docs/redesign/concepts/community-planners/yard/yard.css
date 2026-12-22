@@ -1,0 +1,16 @@
+/* Community Planners: what the page of every level adds to the kit (level-kit/kit.css). Mouse only, laptop screens only (1280 by 720 and 1366 by 768).
+   The band is 150 px high, so that the picture above it is 1280 by 570. Nothing here has a pill, a box or an outline unless it can be pressed. */
+.app { background: var(--ui-paper); }
+.view { min-height: 0; }
+.band { min-height: 150px !important; height: 150px; box-sizing: border-box; grid-template-columns: 104px minmax(0, 1fr); padding: 6px 20px 8px 8px; }
+.flo { width: 104px !important; height: 135px !important; }
+.say p { font-size: 20px; line-height: 1.35; margin: 0 0 6px; max-width: 900px; }
+.band .right { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 26px; }
+.band .tray { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.band .btn { min-height: 52px; padding: 0 24px; font-size: 19px; }
+/* words set straight on the picture: white with a thin dark edge, never a box. data-told="picture" (pressable.css) does the same */
+.told { position: absolute; transform: translate(-50%, -50%); color: #fff; font: 800 17px/1.2 var(--ui-display, Bricolage, sans-serif); text-align: center; text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .9), 0 0 3px rgba(20, 28, 48, .7); pointer-events: none; }
+.top, .trial, #label { display: none !important; }
+.coins svg { vertical-align: middle; margin-right: 2px; }
+/* a sign at a level's own place on the map: a yellow board that can be pressed; the level still to come is a plain board that cannot */
+.sign { position: absolute; transform: translate(-50%, -100%); min-height: 44px; padding: 8px 16px; border: 3px solid var(--ui-ink); border-radius: 12px; background: var(--ui-sun); color: var(--ui-ink); font: 800 17px/1.2 var(--ui-display); box-shadow: 0 5px 0 var(--ui-ink); cursor: pointer; }

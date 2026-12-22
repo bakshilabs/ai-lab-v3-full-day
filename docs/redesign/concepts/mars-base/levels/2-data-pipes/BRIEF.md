@@ -1,6 +1,6 @@
 # Level 2: Data Pipes
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W45 to W70 are in `../../WORDS-NEEDED.md`. About 8 minutes. Port 9332.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W45 to W70 are in `../../WORDS-NEEDED.md`. About 8 minutes. Port 9442.
 
 ## What this level is for
 
@@ -10,13 +10,13 @@ There are two rounds. The first has three signals and one fault. The second adds
 
 ## Place, camera, time and light
 
-Day 2, 10:30, in the Crawl Way under the floor. It is a long low space, dark blue and readable, lit by the pipes themselves and by five shafts of pale light that fall through the floor grilles above. The camera is side-on to the back wall of the Crawl Way, where the pipes are fixed, and does not move in this level.
+Sol 2, 10:30, in the Crawl Way under the floor. It is a long low space, dark blue and readable, lit by the pipes themselves and by five shafts of pale light that fall through the floor grilles above. The camera is side-on to the back wall of the Crawl Way, where the pipes are fixed, and does not move in this level.
 
-Along the top of the picture runs the underside of the floor, 60 pixels deep, with the grilles in it. Through the grilles the child sees the soles of Idris's boots walking, Pip's three wheels and the legs of a chair. They move now and then and are toys.
+Along the top of the picture runs the underside of the floor, 60 pixels deep, with the grilles in it. Through the grilles the child sees the soles of Idris's boots walking, Scoot's three wheels and the legs of a chair. They move now and then and are toys.
 
 ## Who is there
 
-Kofi lies on a low wheeled board at the bottom left with a torch, his face towards the pipes, 150 pixels from boot to cap, and looks at whatever the child turns. Pip's lamp on its stalk hangs down through an open grille at the top left and follows the pointer.
+Emeka lies on a low wheeled board at the bottom left with a torch, his face towards the pipes, 150 pixels from boot to cap, and looks at whatever the child turns. Scoot's lamp on its stalk hangs down through an open grille at the top left and follows the pointer.
 
 ## The pipes, and how they look
 
@@ -67,7 +67,7 @@ The model holds the network as a list of junctions and their exits, and works ou
 | What arrives where | What the porthole shows upstairs |
 |---|---|
 | Heat reaches no inlet | Keeper's window shows a dash for the Bunk Room. The heater is off. Idris pulls his blanket back round him. |
-| Heat (14) reaches the water inlet | The water brain is told 14 on a tank that holds 10, decides the tank is too full, and Pip opens the drain. The glass tube falls from 6 to 4 before Kofi's hand closes the valve. |
+| Heat (14) reaches the water inlet | The water brain is told 14 on a tank that holds 10, decides the tank is too full, and Scoot opens the drain. The glass tube falls from 6 to 4 before Emeka's hand closes the valve. |
 | Air (8) reaches the heat inlet | The heat brain is told 8 degrees and turns the Common Room's heater to full. Mei fans herself and takes her cardigan off. |
 | A copy of the heat reaches the air inlet | The air brain is told 14 and 8 in turn. The air maker races and slows, the ribbons flap and drop, and Gerald sways. |
 | Every signal reaches its own inlet and no other | The heater comes on in the Bunk Room by itself, the tube is steady, the ribbons flutter evenly. The full chord sounds. |
@@ -87,9 +87,9 @@ In the alarm test Idris opens the Airlock's inner locker door, which is the door
 2. **Follow a signal.** A click on a source sends one slow, bright shape along that signal's present path, and the path stays lit behind it. Florence says where it ended (W49 to W52, one form for an inlet, one for an open end, one for the wrong inlet, one for a display).
 3. **The child turns junctions and sends,** as often as they like. Each send is a film of at most eight seconds, with "Pause". After each send the porthole plays its consequence for about five seconds, and Florence says what arrived where and what Keeper's brain did with it (W53 to W56). She does not say which junction to turn.
 4. **Round 1 is done** when every signal reaches its own inlet. The Bunk Room's heater comes on by itself for the first time (W57).
-5. **Round 2.** A held sentence with Kofi's bubble (W58, W59) says that he has added the door alarm, which must reach Keeper before anything else, and a copier so that people can read the heat on a wall. One page (W60) shows the coil, the express pipe and the copier.
+5. **Round 2.** A held sentence with Emeka's bubble (W58, W59) says that he has added the door alarm, which must reach Keeper before anything else, and a copier so that people can read the heat on a wall. One page (W60) shows the coil, the express pipe and the copier.
 6. **The child turns, sends and tests the alarm.** The counter under the porthole counts the seconds in figures while Idris waits. Florence's sentences are W61 to W64.
-7. **The result strip** lies on Kofi's board as paper: one small picture of the pipe wall for each send, with the porthole's last picture and the alarm's seconds, then three sentences (W70: each signal in its own place; the alarm first; the heat on a wall), each followed by a tick, a dash or a cross. A click on an earlier try shows it again. "Try another way" and "Keep these pipes" are in the band.
+7. **The result strip** lies on Emeka's board as paper: one small picture of the pipe wall for each send, with the porthole's last picture and the alarm's seconds, then three sentences (W70: each signal in its own place; the alarm first; the heat on a wall), each followed by a tick, a dash or a cross. A click on an earlier try shows it again. "Try another way" and "Keep these pipes" are in the band.
 8. **The hand-over.** Florence's sentence W65 says that every sensor's data now reaches the right inlet. In the porthole, Keeper's rack is seen with its three cards, and the Bunk Room's heater is clicking on and off every few seconds. Florence says only what is seen (W66).
 
 ## The discoveries
@@ -108,7 +108,7 @@ The base view's Crawl Way strip shows the child's routes as three steady lines. 
 
 ## How the child tries again
 
-Junctions can be turned and data sent without limit. Every send stays on the strip. A repeated send plays at twice its speed. A small still yellow button, "Put the pipes back as Kofi left them", stands at the left of the band's tray.
+Junctions can be turned and data sent without limit. Every send stays on the strip. A repeated send plays at twice its speed. A small still yellow button, "Put the pipes back as Emeka left them", stands at the left of the band's tray.
 
 ## The record
 
@@ -138,7 +138,7 @@ Turn the pages and send as found; follow the heat; turn J1 and send (the drain o
 - Each signal can be told from the others with the colours taken away.
 - The porthole's five consequences differ at a glance and each is readable at 300 pixels.
 - Nothing in the picture is yellow except the rings of the junctions and the sources: not the brass, not the torch, not the shafts of light.
-- The strip, the counter and Kofi cover no junction, source or inlet at either size.
+- The strip, the counter and Emeka cover no junction, source or inlet at either size.
 
 ## The three things most likely to go wrong
 

@@ -1,6 +1,6 @@
 # Level 4: "False Orders"
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; this brief names each by its number in `../../WORDS-NEEDED.md` and says what it must say. About 8 minutes. Port 9175.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; this brief names each by its number in `../../WORDS-NEEDED.md` and says what it must say. About 8 minutes. Port 9485.
 
 ## What this level is for
 
@@ -33,7 +33,7 @@ Each card has the crest unless said otherwise, a line that says who it claims to
 **What each choice does** (the results that must come out, proved by `ridge/model-check.mjs`):
 
 - Order 1. Carried out: pump 1 takes over and the needle falls into its band; a tick. Not carried out: pump 2 stops itself and the Ice Well rests on its tank; a cross. A person asked: Noor calls the Ice Well and the order is carried out a little later; a tick.
-- Order 2. Carried out: Pebble and Tumble roll out of the garage and away to the Landing Field for nothing, and Mei runs after them; a cross. Not carried out, or a person asked: the rovers stay parked; a tick.
+- Order 2. Carried out: Pebble and Tumble roll out of the garage and away to the Landing Field for nothing, and Idris runs after them; a cross. Not carried out, or a person asked: the rovers stay parked; a tick.
 - Order 3. Carried out: the shutters close before the dust arrives; a tick. Not carried out: the panels are coated in dust; a cross. A person asked: the shutters close late and the panels are half dusted; a dash.
 - Order 4. Carried out: the shutters close, and Far Mast goes dark, and the Landing Field's lamp with it; a cross. Not carried out, or a person asked: Far Mast stays lit; a tick. (The shutters are closed by order 3 or not at all.)
 - Order 5. Carried out: pad 2 is cleared; a tick. Not carried out: pad 2 stays full and a note goes back to Earth, which will take 20 minutes to get there; a cross. A person asked: Noor reads the Big Dish's log and the order is carried out; a tick.

@@ -1,6 +1,6 @@
 # Level 5: Crew Combo
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred to by their numbers in `../../WORDS-NEEDED.md` (W-R1 and so on) and come from the writer. Names in square brackets are working names of buttons. About 6 minutes. Port 9306.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred to by their numbers in `../../WORDS-NEEDED.md` (W-R1 and so on) and come from the writer. Names in square brackets are working names of buttons. About 6 minutes. Port 9406.
 
 ## What this level is for
 

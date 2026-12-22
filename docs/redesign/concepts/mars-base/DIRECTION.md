@@ -1,5 +1,7 @@
 # Mars Base: the direction
 
+**`../mars-chapter/AGREEMENT.md` wins wherever this file differs from it.** It is the agreement of the six Mars games of 22 December 2026: one cast, one geography, the journeys between games, the map of Mars, the shared shell (the postcard, badge and stamp reveal, the three choices on a finished mission, the creative-play frame, attempts, clocks and gauges), the record keys and the ports. The names, places and ports in this file were changed that day to match it.
+
 Mars Base is game 15 of the AI Lab, for children aged 8 to 12, and it is designed mainly for children of 10 and 11. It is the third game of chapter 3, which is set on Mars. This document is the whole direction of the game. One director made every decision here: the story, the place, the cameras, the light, the activities, the numbers, the pace and the sound. Builders build what is written and make no design decisions of their own. The director has written no sentence for a child. Every sentence a child reads is written by the project's writer, and `WORDS-NEEDED.md` lists each one with its place and what it must say. Names of rooms, people, machines and buttons in this plan are working names, which the writer confirms or replaces.
 
 The plan was written on 22 December 2026 to `docs/redesign/MARS-DIRECTORS-BRIEF.md`. Its source is the record of game 15 in `docs/briefs/mini-game-design-bible-part-2.txt` (from line 2211), which this plan calls "Part 2". The five mini-games, the final challenge, the three recap prompts, the mission briefing, the badge, the career sentence, the creative direction and the postcard topic are the owner's and are used as given. **Revised on 22 December 2026** to `docs/redesign/MARS-REVISION-BRIEF.md`. The owner said of the Mars plans: keep only "Florence is never wrong" and otherwise follow the record as written. So the record of game 15 is followed as written. Put back are: play against a running clock in Life-support Crisis and in the final challenge, a storm and a night that can be lost and tried again, measures with figures (the three glass gauges, times and counts on the result strips), the record's three recap prompts in the record's own words, and the stamp at 75 Discovery Points. The one rule kept against the record is that Florence is never wrong, never incomplete and never unsure; the mistakes belong to Keeper's sensors, pipes and brain cards. Building starts when the six Mars plans have been brought into agreement, without the owner seeing this plan again, so wherever a question for the owner is still open, the builders build the director's recommendation.
@@ -16,7 +18,7 @@ The teacher's question for the class discussion comes from the owner's brief: wh
 
 ## 2. The child's fantasy and the story
 
-The child is the base's systems engineer, newly arrived. The lander of the game before has set down safely on the plain, and the first permanent base on Mars has just been unpacked beside a low cliff. It was unpacked in a hurry before the cold of the night. Four people live in it. A base computer called Keeper runs the air, the heat and the water for them, and a small robot called Pip does the fetching and turning. Things are not right: one room is cold although Keeper is sure it is warm.
+The child is the base's systems engineer, newly arrived. The lander of the game before has set down safely on the plain, and the first permanent base on Mars has just been unpacked beside a low cliff. It was unpacked in a hurry before the cold of the night. Four people live in it. A base computer called Keeper runs the air, the heat and the water for them, and a small robot called Scoot does the fetching and turning. Things are not right: one room is cold although Keeper is sure it is warm.
 
 Over three Mars days the child finds the sensor that is misleading Keeper, puts the data pipes under the floor in order, tests Keeper's three brain cards and puts each into the job it suits, and chases one silly robot action backwards to where it really began. On the afternoon of the third day a dust storm arrives and air, heat and water go wrong together, each for a different reason. That night everything dims at once, and the child finds that this time three troubles have one cause. The child repairs it with their own hand and watches the base come back to life, room by room, as the storm clears at dawn.
 
@@ -36,7 +38,7 @@ Part 2 gives Florence the place that Keeper has here. It says "find the sensor m
 - **The data pipes.** Glass pipes under the floor carry each sensor's readings as lit shapes that travel along them. A junction can be turned the wrong way, so that good data arrives at the wrong place, arrives late round a long loop, or arrives twice.
 - **Keeper, the base computer.** Keeper is a wide, low console in the Control Room, about as tall as a child, with a digital clock, two round lamps for eyes, a glass-fronted rack that holds three brain cards, and a decision window in which a picture card drops to show what Keeper has decided. Keeper is exact, kind and literal. Keeper believes what its pipes bring it and uses whichever brain card is in the slot. Keeper says what it has decided and what it was told; it never claims to know what is true in a room. The crew like Keeper and rely on it.
 - **The three brain cards.** Each is the size of a book, with a picture on the front and its one rule on the back. The **Line brain** acts when a number crosses a line that somebody has set. The **Pattern brain** acts when the readings make a shape it has seen before. The **Tomorrow brain** looks at how a number has been moving and works out where it will be later. Each is very good at its own job and poor at the others. None is "the clever one".
-- **Pip, the helper robot.** Pip is knee-high, on three wheels, with one long arm, a lamp on a stalk and a tray. Pip does exactly what Keeper's decision window says and nothing else. When Pip does something daft, Pip is the last link of a chain, and the game never lets the child settle for blaming Pip.
+- **Scoot, the helper robot.** Scoot is knee-high, on three wheels, with one long arm, a lamp on a stalk and a tray. Scoot does exactly what Keeper's decision window says and nothing else. When Scoot does something daft, Scoot is the last link of a chain, and the game never lets the child settle for blaming Scoot.
 
 **The honest witnesses.** The child needs evidence that does not come through the sensors. The base gives it in three ways, the same in every level.
 
@@ -55,14 +57,14 @@ The base is built once, in `hab/`, by one builder before any level is started, a
 
 ### The setting
 
-The base stands on a wide, flat, rust-red plain at the foot of a low cliff of darker, banded rock, which rises on the east side of every outdoor picture. A cave mouth opens in the foot of the cliff, and the base's last room is built inside it. This matters twice: the rock gives every picture a strong shape and a place for long shadows, and the cave is the subject of the game's postcard, "A Home Inside a Cave". Far to the west, small on the horizon, stands the lander of Mars Landing with its legs in the dust, and a line of rover tracks runs from it to the base. To the south, in front of the base, is the solar field: three rows of blue-black panels on low frames. A thin mast with a dish stands on the cliff top.
+The base stands on a wide, flat, rust-red plain at the foot of a low cliff of darker, banded rock, which rises on the east side of every outdoor picture. A cave mouth opens in the foot of the cliff, and the base's last room is built inside it. This matters twice: the rock gives every picture a strong shape and a place for long shadows, and the cave is the subject of the game's postcard, "A Home Inside a Cave". Far to the west, small on the horizon, stands Petrel, the lander of Mars Landing, on its pad with its legs in the dust, and a line of rover tracks runs from it to the base. The cliff is the lowest terrace of Longridge, and the plain is Striped Shelf of Copper Basin, the ground of Mars Landing; the low dark spur of Signal Ridge lies behind the camera to the south (`../mars-chapter/AGREEMENT.md`, section 2). To the south, in front of the base, is the solar field: three rows of blue-black panels on low frames. A thin mast with a dish stands on the cliff top; it is the base's own aerial.
 
 ### The base
 
 The base is a dolls' house on Mars. It is seen from the plain in front of it with its whole front wall of clear panels, so that every room is open to the camera, as the family's home is in Eco Town and Florence's house is in Operation Surprise. It has two floors and a low space beneath them.
 
 - **Upper floor, from west to east:** the **Bunk Room** (four bunks, a round window, a striped rug), the **Control Room** in the middle under a clear dome (Keeper, the Chain board on the back wall, a long light table, a wide window to the solar field), and the **Common Room** (a round table, a kitchen corner, a sofa, a shelf of games, a big window). The Common Room is the safe room.
-- **Lower floor, from west to east:** the **Airlock** (two doors, four suits on pegs, Pip's charging mat), the **Water Room** (the round tank with its glass tube, the pump, the ice melter), the **Air Room** (the air maker, which is a tall drum with a fan, vents with ribbons, a workbench), and the **Storeroom** inside the cave (crates, the battery with its glass tube, rough rock walls with lamps).
+- **Lower floor, from west to east:** the **Airlock** (two doors, four suits on pegs, Scoot's charging mat), the **Water Room** (the round tank with its glass tube, the pump, the ice melter), the **Air Room** (the air maker, which is a tall drum with a fan, vents with ribbons, a workbench), and the **Storeroom** inside the cave (crates, the battery with its glass tube, rough rock walls with lamps).
 - **Beneath the floor:** the **Crawl Way**, a low service space as long as the base, where the glass data pipes run. In the base view it shows as a glowing strip under the lower floor.
 - **Outside:** the rover on the west side with its cover off, the solar field, and on a post at the edge of the field the **power sensor**, a box with a small dark glass face that looks at the sky.
 
@@ -72,12 +74,12 @@ The rooms are white and pale grey inside with light floors, so that people and c
 
 Each system has a colour and a shape, so that it can be told with the colours taken away. **Heat** is orange with a triangle. **Water** is blue with a drop. **Air** is green with a ring. **Power**, which appears only in Wrong Brain and the final challenge, is violet with a star. The button yellow is used by no system, no lamp and no pipe.
 
-Each line runs the same way: a sensor in a room, a pipe down to the Crawl Way and along it to the Control Room, a brain card in Keeper's rack, Keeper's decision window, and a machine. The heat line ends at the heater in each upper room, the water line at the pump, and the air line at the air maker. Pip acts for all three where a valve or a vent must be turned by hand.
+Each line runs the same way: a sensor in a room, a pipe down to the Crawl Way and along it to the Control Room, a brain card in Keeper's rack, Keeper's decision window, and a machine. The heat line ends at the heater in each upper room, the water line at the pump, and the air line at the air maker. Scoot acts for all three where a valve or a vent must be turned by hand.
 
 ### The people, by name and role
 
-- **Commander Noor** leads the base. She wears a white jumper with the base's stripe and has a pencil behind her ear. She is calm and curious, and she is the person who asks "what is the evidence?".
-- **Kofi** is the water and heating engineer. He is broad and cheerful, wears blue overalls, carries a wrench and is never far from a mug of tea. The mug is used in the game as a small source of warmth.
+- **Commander Noor** leads the base. She is the Noor of Space Station and Mars Landing: tall, with dark hair in two plaits and reading glasses on a cord. She wears a white jumper with the base's stripe and has a pencil behind her ear. She is calm and curious, and she is the person who asks "what is the evidence?".
+- **Emeka** is the water and heating engineer. He is broad and cheerful, wears blue overalls, carries a wrench and is never far from a mug of tea. The mug is used in the game as a small source of warmth.
 - **Mei** is the base's doctor and looks after the air. She wears a green cardigan and carries Gerald.
 - **Idris** is the youngest of the crew, a trainee of about seventeen in an orange hoodie. He unpacked the base, goes with the child from room to room, and feels the cold first.
 - Every person has a face, arms and legs, looks at what is happening and reacts to what the child does. Nobody is blamed for the hurried unpacking; Idris says cheerfully that the slots had no labels.
@@ -90,17 +92,17 @@ The block style of the built games with full lighting effects: soft shadows, glo
 
 | Level | When | Light |
 |---|---|---|
-| 0 Opening | Day 1, 16:40 | Low sun from the west, long shadows from the cliff, the base's windows just lit |
-| 1 Sensor Hunt | Day 2, 07:10 | Pale pink morning through the round windows, frost, breath in the air |
-| 2 Data Pipes | Day 2, 10:30 | The dark Crawl Way lit by its own glowing pipes and by shafts of light through floor grilles |
-| 3 Wrong Brain | Day 2, 13:00 | Bright noon under the dome, a thin band of dust haze on the far horizon |
-| 4 Fault Chase | Day 2, 19:20 | Supper by lamplight, torches, a dark window with two moons |
-| 5 Life-support Crisis | Day 3, 15:00 | Storm: amber light, dust streaming past the windows, teal emergency strips along the floors |
-| 6 One Cause (final) | Day 3 to 4, 02:10 to 06:30 | Blue night in the storm, then a clear dawn with a blue glow round the sun |
+| 0 Opening | Sol 1, 16:40 | Low sun from the west, long shadows from the cliff, the base's windows just lit |
+| 1 Sensor Hunt | Sol 2, 07:10 | Pale pink morning through the round windows, frost, breath in the air |
+| 2 Data Pipes | Sol 2, 10:30 | The dark Crawl Way lit by its own glowing pipes and by shafts of light through floor grilles |
+| 3 Wrong Brain | Sol 2, 13:00 | Bright noon under the dome, a thin band of dust haze on the far horizon |
+| 4 Fault Chase | Sol 2, 19:20 | Supper by lamplight, torches, a dark window with two moons |
+| 5 Life-support Crisis | Sol 3, 15:00 | Storm: amber light, dust streaming past the windows, teal emergency strips along the floors |
+| 6 One Cause (final) | Sol 3 to 4, 02:10 to 06:30 | Blue night in the storm, then a clear dawn with a blue glow round the sun |
 | 7 Mars Base Studio | A clear morning | Bright, open, playful |
-| 8 Closing | Day 4, 18:30 | Sunset through the Common Room window, supper with the lights on |
+| 8 Closing | Sol 4, 18:30 | Sunset through the Common Room window, supper with the lights on |
 
-Clocks show the day and the time in figures. The clock says "Day 2", which is the director's recommendation; whether it should say "Sol 2" is a question the building does not wait for.
+Clocks show the day and the time in figures. The clock says "Sol 2". The director first recommended "Day 2", so as not to teach one more new word; the agreement of the six Mars plans chose "sol" for the whole chapter, because Mars Farm counts in sols throughout, and the writer confirms the word once for all six games.
 
 ## 5. The arc of the hour and how the base changes
 
@@ -132,15 +134,15 @@ Every level leaves a mark on the base, and the base view, which is the game's ho
 
 The game begins as every game does since 14 December: a title screen with the game's name and one "Start" button, then the chapter's map with the earlier games marked as finished, then a press on this game's sign and a journey that can be skipped. Nothing of a level runs behind the title screen.
 
-The shared world module (`docs/redesign/concepts/world/`) knows the twelve towns of Earth and has no land for Mars. Chapter 3 needs a map of its own, which is a shared piece that no single director owns; the design agent who brings the six Mars plans into agreement decides it. What Mars Base needs from it is small: a place for the base at the foot of a cliff, east of the landing site of Mars Landing, with a track between them. If no Mars map exists when the opening is built, the stand-in is to have none: the opening goes from the title screen straight to the journey, the base view shows no globe button, and "Finish" at the end of the closing returns to the base view.
+The map of Mars for chapter 3 is one shared piece, built in the shared world module by the map builder before this game's opening is built (`../mars-chapter/AGREEMENT.md`, sections 4 and 7). The opening uses `titleBeat()`, `worldState('mbase')` and the map's arrival, in which Mars Landing shows as finished and the base rises under the cliff; one press on the sign of Mars Base starts the journey. The base view has the round world button in its top left corner, and "Finish" at the end of the closing goes to `../../world/mars/index.html?from=mbase`. This game builds no stand-in for the map.
 
-The hand-over from the game before is taken from Part 2: "Landing succeeds, but the permanent Mars base introduces whole AI systems rather than one model." So the journey begins beside the lander. The child and Florence ride in the open rover with Idris driving, east across the plain for about twenty seconds, as the sun goes down behind them. The lander grows small, the cliff grows large and turns red-gold, and the base's windows come on one by one as the rover arrives. The lander is drawn by Mars Landing's shared place if that exists when the opening is built; if it does not, a plain four-legged block lander is drawn. The journey reuses the journey engine in `docs/redesign/concepts/city-streets/journey/` with a route file of its own.
+The hand-over from the game before is taken from Part 2: "Landing succeeds, but the permanent Mars base introduces whole AI systems rather than one model." So the journey begins beside the lander, some sols after the first landing; nothing says how many. Petrel stands on its pad on Striped Shelf, 2 kilometres west of the base. The child and Florence ride in the open rover, which the later games call the buggy, with Idris driving, east across the plain for about twenty seconds, as the sun goes down behind them. The lander grows small, the cliff grows large and turns red-gold, and the base's windows come on one by one as the rover arrives. The lander is Petrel, drawn from Mars Landing's `basin/petrel.js` if that exists when the opening is built, and otherwise from `petrel()` of the shared shell's `far.js`. The journey reuses the journey engine in `docs/redesign/concepts/city-streets/journey/` with a route file of its own.
 
 The approved mission briefing is then shown, as Part 2 asks, on one briefing sheet in the picture with Florence beside it, before any play. Its words are the owner's, with the one smallest change that item A1 of `WORDS-NEEDED.md` asks of the writer, so that the base's computer and not Florence is the one that decides from the sensors.
 
 Part 2 also asks that a child who opens a finished mission is offered "Continue Creating", "Replay Mission" and "My Discoveries", and that a new player is offered Game 0. Both are shared parts that do not exist yet (`docs/redesign/part-2-audit/SHARED-SYSTEMS.md`, sections 5 and 7). Game 0 is left to the shared work and this game builds nothing for it.
 
-The three choices have a stand-in that the builder of the joined game builds, in `game/finished.js`. When the game is opened with a record in which the mission is complete, the base view is shown at dusk with one pale paper sheet in the middle of the picture, from 340 to 940 across and 150 to 430 down, holding three yellow buttons one above another, each 520 wide and 64 high, with the record's own words: "Continue Creating", "Replay Mission" and "My Discoveries". None has the turning outline, because the choice is the child's own.
+The three choices are shown by `finishedChoices()` of the shared shell of the Mars chapter (`../mars-chapter/AGREEMENT.md`, section 5.3), which took its arrangement from this plan. When the game is opened with a record in which the mission is complete, the base view is shown at dusk with one pale paper sheet in the middle of the picture holding three yellow buttons one above another, each 520 wide and 64 high, with the record's own words: "Continue Creating", "Replay Mission" and "My Discoveries". None has the turning outline, because the choice is the child's own. There is no `game/finished.js`.
 
 - **"Continue Creating"** opens Mars Base Studio with the saved habitat.
 - **"Replay Mission"** asks once on a small paper slip with two yellow buttons (W283 to W285). On yes it starts a new attempt: the levels' records and the discoveries of the attempt are cleared, and the badge, the postcard, a stamp already earned and the studio's habitat are all kept. A stamp not yet earned can be earned by the new attempt.
@@ -190,7 +192,7 @@ Part 2 gives fifteen events, three for each mini-game, worth 5, 5 and 10. Each i
 
 The final challenge and the studio earn nothing, as Part 2 says. A child can finish the game with no discoveries at all.
 
-Part 2 scopes points to one mission attempt and keeps earned rewards through any replay. The shared module does not yet do either (audit, section 3). The stand-in is in the game: `game/finished.js` keeps the number of the attempt and the earned rewards under `marsbase.rewards.v1`, and "Replay Mission" clears `marsbase.discovery.v1` after the rewards have been written there. A level played again inside one attempt never earns an event twice, which the shared module already ensures.
+Part 2 scopes points to one mission attempt and keeps earned rewards through any replay. The shared shell does both for the six Mars games (`../mars-chapter/shell/attempt.js`; agreement, section 5.4): `gameRecord()` keeps the number of the attempt, `stampEarned()` is called once at the end of the final challenge, the earned rewards are kept under `marsbase.rewards.v1`, and "Replay Mission" calls `newAttempt()`, which clears `marsbase.discovery.v1` after the rewards have been written. A level played again inside one attempt never earns an event twice, which the shared discovery module already ensures.
 
 ### The Mission Debrief
 
@@ -210,7 +212,7 @@ Every child who finishes receives the completion postcard and the badge **System
 
 The postcard's picture is made from the game's own scene: the base at dusk seen from the plain, with the cave room lit inside the cliff, the cliff red-gold, and the child's stripe and flag. This is the eighth sample picture of section 14. Part 2 asks that an illustration of a cave habitat is "clearly labelled as a concept"; the label is a sentence for the writer.
 
-The shared reveal, the stamp and the Passport do not exist yet (audit, section 4). The stand-in for the reveal is `game/reveal.js`, which section 3 of `BUILDER-RULES.md` specifies: the postcard 560 pixels wide, the badge as a round paper badge 200 pixels across, the stamp in copper-coloured ink that is not the button yellow, and the fact on the postcard's back. The shared `factCard()` is not used. Nothing is built for the Passport; the rewards are written under `marsbase.rewards.v1` as `{ attempt, complete, badge: 'systems-architect', postcard: true, stamp: true or false }` so that a Passport can read them later. The older fact about two-out-of-three sensor voting is replaced by Part 2 and is not used.
+The reveal is `reveal()` of the shared shell of the Mars chapter (`../mars-chapter/shell/rewards.js`; agreement, section 5.2): the postcard 560 pixels wide, the badge as a round paper badge 200 pixels across, the stamp as an old-gold postmark in line that is not the button yellow, and the fact on the postcard's back. There is no `game/reveal.js`. The shared `factCard()` is not used. Nothing is built for the Passport; the rewards are written under `marsbase.rewards.v1` as `{ attempt, complete, badge: 'systems-architect', postcard: true, stamp: true or false }` so that a Passport can read them later. The older fact about two-out-of-three sensor voting is replaced by Part 2 and is not used.
 
 ## 10. Sound and music
 
@@ -218,13 +220,13 @@ Mars is nearly silent, so the outdoors has only a thin, high wind and the crunch
 
 **The base hums a chord.** The heater ticks and gives a low note, the pump thumps softly like a slow heartbeat and gives a middle note, and the air maker breathes and gives a high note. When all three systems run, the three notes make a warm chord under every indoor scene. When a system stops, its note falls out of the chord. The child hears that something is missing before they find it, and in the final challenge the chord returns one note at a time as the base recovers. This is the most important sound in the game.
 
-Keeper speaks in two soft wooden notes. Pip trundles and gives a rising chirp when it has done a job. A data shape travelling in a pipe gives a small glassy tick, pitched by its system. A junction turns with a click and a seat. The hand tester's needle settles with a small spring sound. The alarm is two gentle notes, never a siren. The storm is a steady rushing hiss with sand ticking on the windows, and it is never sudden.
+Keeper speaks in two soft wooden notes. Scoot trundles and gives a rising chirp when it has done a job. A data shape travelling in a pipe gives a small glassy tick, pitched by its system. A junction turns with a click and a seat. The hand tester's needle settles with a small spring sound. The alarm is two gentle notes, never a siren. The storm is a steady rushing hiss with sand ticking on the windows, and it is never sudden.
 
 The owner has chosen four pieces of music and no new ones, so the game reuses them: the two calmer pieces for the base view, the studio and the closing, at low volume, and no music in the levels, where the chord of the base takes its place. The main session chooses which two. The final challenge has no music until the recovery begins.
 
 ## 11. Aliveness: everything responds
 
-Everything the child sees answers the pointer with a small movement and a sound, through `hab/alive.js`, and what is only alive feels like a toy and never looks like a button. Gerald's fronds bounce. A bunk's blanket rumples. The kettle rattles. A suit on its peg swings and its visor glints. The tank gurgles. A ribbon flicks. Pip's lamp turns to look at the pointer. Keeper's eyes follow it. A moon gives a tiny chime. Outside, a pebble rolls and a panel tilts and settles. No toy has a ring, a plate, an edge or any yellow.
+Everything the child sees answers the pointer with a small movement and a sound, through `hab/alive.js`, and what is only alive feels like a toy and never looks like a button. Gerald's fronds bounce. A bunk's blanket rumples. The kettle rattles. A suit on its peg swings and its visor glints. The tank gurgles. A ribbon flicks. Scoot's lamp turns to look at the pointer. Keeper's eyes follow it. A moon gives a tiny chime. Outside, a pebble rolls and a panel tilts and settles. No toy has a ring, a plate, an edge or any yellow.
 
 ## 12. Buttons and the furniture of the screen
 
@@ -271,44 +273,29 @@ The record says of Sensor Hunt that a wrong diagnosis "wastes time and may make 
 
 ## 14. The technical frame
 
-- **Folders.** `hab/` is the shared place. `levels/0-opening` to `levels/8-closing` are the levels. `game/` is the joined game. Ports 9330 to 9338 for the levels in order and 9339 for the joined game; if one is taken, the builder uses the next free port and writes it in `NOTES.md`.
-- **`hab/` holds:** `hab.js` (the base, inside and out, in three weathers), `rooms.js`, `folk.js` (the four people, Gerald), `machines.js` (Keeper, Pip, the heater, pump, air maker, sensors, cards, the tester), `pipes.js` (glass pipes and travelling shapes), `chain.js` (the five pictures, the look inside a stage, the marks), `sky.js`, `mats.js`, `layout.js`, `alive.js`, `click.js`, `hab-sound.js`, `record.js`, `discoveries.js` and the models.
+- **Folders.** `hab/` is the shared place. `levels/0-opening` to `levels/8-closing` are the levels. `game/` is the joined game. Ports 9440 to 9448 for the levels in order and 9449 for the joined game; if one is taken, the builder uses the next free port and writes it in `NOTES.md`.
+- **`hab/` holds:** `hab.js` (the base, inside and out, in three weathers), `rooms.js`, `folk.js` (the four people, Gerald), `machines.js` (Keeper, Scoot, the heater, pump, air maker, sensors, cards, the tester), `pipes.js` (glass pipes and travelling shapes), `chain.js` (the five pictures, the look inside a stage, the marks), `sky.js`, `mats.js`, `layout.js`, `alive.js`, `click.js`, `hab-sound.js`, `record.js`, `discoveries.js` and the models.
 - **The models,** each plain code with no drawing in it: `sensor-model.js`, `pipes-model.js`, `brain-model.js`, `chain-model.js`, `crisis-model.js` and `studio-model.js`. `crisis-model.js` and the night case of `chain-model.js` are functions of a list of the child's actions with the second at which each was made, and return every gauge's figure at any second, so that they can be proved without a browser. `hab/gauges.js` draws the three glass gauges and `hab/clock.js` keeps the running clock from the machine's time of day, with "Pause" and with `?clock=<seconds>` for pictures. `model-check.mjs` proves every "result that must come out" in every brief. `discoveries-check.mjs` checks the ledger.
-- **The nine sample pictures,** judged by the main session before any level is started: (1) the base view on Day 1 at 16:40 with the child's stripe; (2) the Bunk Room at 07:10 with frost, breath and Idris in a blanket, from inside; (3) the Crawl Way with three glowing lines and light through the grilles; (4) Keeper and its rack under the dome at noon; (5) the Common Room at supper by lamplight with all four people; (6) the base view in the storm with the three glass gauges at the top right showing 8, 6 and 3; (7) the power sensor outside at night with Pip; (8) the base at dusk with the cave room lit, which is the postcard. A ninth was added by the revision: (9) the rover at the foot of the cliff in the storm with its lamps on and the four people in suits and Pip inside it, safe, with the dark base behind, which is the picture of a lost storm. Each is taken at 1280 by 720 and 1366 by 768.
+- **The nine sample pictures,** judged by the main session before any level is started: (1) the base view on Sol 1 at 16:40 with the child's stripe; (2) the Bunk Room at 07:10 with frost, breath and Idris in a blanket, from inside; (3) the Crawl Way with three glowing lines and light through the grilles; (4) Keeper and its rack under the dome at noon; (5) the Common Room at supper by lamplight with all four people; (6) the base view in the storm with the three glass gauges at the top right showing 8, 6 and 3; (7) the power sensor outside at night with Scoot; (8) the base at dusk with the cave room lit, which is the postcard. A ninth was added by the revision: (9) the rover at the foot of the cliff in the storm with its lamps on and the four people in suits and Scoot inside it, safe, with the dark base behind, which is the picture of a lost storm. Each is taken at 1280 by 720 and 1366 by 768.
 - **Shared modules used and not changed:** `level-kit`, `pressable`, `instruct`, `discovery`, `debrief`, `world`, and the journey engine of City Streets.
 - **Checks.** Whole plays are run only by the main session. Builders take single pictures of single page loads, one browser at a time. A level's `play.mjs` and `mouse.mjs` are part of the level.
 
-## 15. For agreement with the other Mars games
+## 15. As agreed with the other Mars games
 
-This section is for the design agent who brings the six Mars plans into agreement. Every name is a working name and may be changed to agree with the other games.
+This section was rewritten on 22 December 2026 when the six Mars plans were brought into agreement. `../mars-chapter/AGREEMENT.md` holds the whole agreement; this is what it means for Mars Base.
 
-### The people and machines this game names
+**People.** Commander Noor is the Noor of Space Station and Mars Landing, with her plaits and her reading glasses on a cord. The water and heating engineer is **Emeka**, because Kofi is a person of Rescue Crew; he is also the keeper of the water in Mars Farm. Mei and Idris keep their names. Mei is the clinic's doctor in Mars Mayor, and Idris is the rover handler in Mars Signal Crisis, so Idris's orange and Mei's green are kept. Gerald the fern goes on to the canteen table of Mars Farm. Zara and Tomas, who fly Petrel, are not seen in this game.
 
-- **Commander Noor** leads the base and asks for the evidence. She wears a white jumper with the base's stripe.
-- **Kofi** is the water and heating engineer, in blue overalls, with a wrench and a mug of tea.
-- **Mei** is the doctor and looks after the air. She wears a green cardigan and carries the fern.
-- **Idris** is a trainee of about seventeen in an orange hoodie, who unpacked the base and drives the rover.
-- **Gerald** is the crew's fern in a red pot, which droops in stale air.
-- **Keeper** is the base computer, a low console with two lamp eyes, which runs air, heat and water and makes this game's mistakes when its sensors, pipes or brain cards mislead it.
-- **Pip** is a knee-high helper robot on three wheels with one arm, which does what Keeper decides.
-- **Florence** came with the child, reads out what instruments show and is never wrong.
+**Machines.** Keeper keeps its name and is this game's mistaken machine; its two lamp eyes are the two lamps that come on at the end of Mars Landing. The helper robot is **Scoot**, because Pip is the star robot of Robot Farm. The open rover that seats five is the buggy of the later games. Keeper and Scoot are not seen or named in any later game.
 
-### The place and what is in it
+**The place.** The base stands on Striped Shelf of Copper Basin, under the lowest terrace of Longridge, which is the banded cliff on its east side; Signal Ridge is behind the camera to the south. Petrel's pad is 2 kilometres to the west. The Garden Dome of Mars Farm will stand beside the base on its west side, joined to the Airlock by a tube, so the Airlock's outer door is the door that Mars Farm's ride leaves by. A numbered day is "Sol", and the game counts its own sols from 1.
 
-- The first permanent base, on a flat rust-red plain at the foot of a low banded cliff that rises on its east side, with a cave mouth in the cliff's foot.
-- A two-floor white base with a clear front: the Bunk Room, the Control Room under a dome and the Common Room above; the Airlock, the Water Room, the Air Room and the Storeroom, which is inside the cave, below; and a Crawl Way under the floor.
-- Outside: a solar field of three rows of panels to the south, a power sensor on a post at its edge, a mast with a dish on the cliff top, and an open rover that seats five on the west side.
-- The base carries one stripe of colour and a flag that the child chooses.
-- Four people live there. The game covers Day 1 at 16:40 to Day 4 at 18:30, with a dust storm from the afternoon of Day 3 to dawn on Day 4.
+**The child's mark.** When the stripe is chosen in the opening, the game also calls `mark('mbase', { colour })` of the shared shell, and the map of Mars paints the base's stripe from it.
 
-### How the child arrives and leaves
+**Arriving.** From the map of Mars, where the base has just risen under the cliff, by the ride of about 20 seconds in the buggy from Petrel's pad east to the base, some sols after the first landing.
 
-- **Arrival from Mars Landing.** The record's hand-over is that the landing succeeds. This game needs the lander standing on the plain, visible small on the western horizon, about twenty seconds' rover ride west of the base, on the afternoon of the landing. Idris drives the child and Florence from the lander to the base.
-- **Leaving for Mars Farm.** The record's hand-over is that the base survives but still needs a reliable food system. The last picture is from the Common Room's window at sunset on Day 4: a stack of unopened crates with a leaf on each and the frame of a greenhouse lying flat in the dust beside the base. Mei says that the fern will not feed four people.
+**Leaving.** The last picture is as this plan gives it: from the Common Room's window at sunset on Sol 4, a stack of unopened crates with a leaf on each and the frame of a greenhouse lying flat in the dust beside the base, on its west side. Mei says that the fern will not feed four people. "Finish" goes to `../../world/mars/index.html?from=mbase`.
 
-### What this game needs from the other games
+**Shared parts.** The reveal, the three choices on a finished mission, the Studio's frame, attempts, the three glass gauges' look, the clock, "Pause" and the sounds of a failed try come from `../mars-chapter/shell/`. The positions and the numbers of the gauges and the clock are this plan's own (section 13). The list of finished steps is `marsbase.game.v1` in the shape `{ done, complete }`, with `complete` written when the night of the final challenge is won.
 
-1. From Mars Landing: the look of the lander and the place and time of day of the landing, so that the opening ride starts beside the right lander. Until then a plain four-legged block lander is drawn.
-2. From Mars Farm: where the greenhouse stands in relation to the base, what it looks like packed, and whether Mei and the fern go on into that game.
-3. From all six: one map of Mars with this base at the foot of a cliff east of the landing site, the names of the crew or settlers if they are to be the same people across games, whether a day is called "Day" or "Sol", and whether Keeper and Pip exist in the later games.
-4. From the shared work: the postcard reveal, the three choices on a finished mission, the Passport, read-aloud and Game 0. This game builds its own stand-ins for the first two only.
+**Ports.** 9440 to 9459: levels 0 to 8 from 9440 to 9448 and the joined game 9449, as this plan gave them; the shared place uses 9450.

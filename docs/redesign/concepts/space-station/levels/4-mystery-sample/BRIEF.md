@@ -1,6 +1,6 @@
 # Level 4: Mystery Sample
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred to by their numbers in `../../WORDS-NEEDED.md` (W-L1 and so on) and come from the writer. Names in square brackets are working names of buttons. About 7 minutes. Port 9305.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred to by their numbers in `../../WORDS-NEEDED.md` (W-L1 and so on) and come from the writer. Names in square brackets are working names of buttons. About 7 minutes. Port 9405.
 
 ## What this level is for
 

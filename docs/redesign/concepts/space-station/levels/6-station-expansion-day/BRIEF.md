@@ -1,6 +1,6 @@
 # Level 6: Station Expansion Day, the final challenge
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred to by their numbers in `../../WORDS-NEEDED.md` (W-E1 and so on) and come from the writer. Names in square brackets are working names of buttons. About 7 minutes. Port 9307.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred to by their numbers in `../../WORDS-NEEDED.md` (W-E1 and so on) and come from the writer. Names in square brackets are working names of buttons. About 7 minutes. Port 9407.
 
 ## What this level is for
 

@@ -20,7 +20,7 @@ The questions below are still the owner's. Building does not wait for any of the
 
 The world map has twelve towns on Earth and no place for the six games of the Mars chapter. For this game the plan is a sign in the sky above Rocket Base, which the child clicks to ride up Kestrel's white trail to the station. The five games on Mars need a map of Mars, which nobody has drawn; the design agent who brings the six Mars plans into agreement will propose one.
 
-**Recommendation, and what is built now:** the game opens with its own title screen and its own picture of the sky with the sign in it, and joins the shared map when that exists.
+**Recommendation, and what is built now:** the agreement of the six Mars plans (`../mars-chapter/AGREEMENT.md`, section 4) decided it. Space Station's sign stands in the sky above Rocket Base on the map of Earth, games 14 to 18 share one drawn map of Mars, and both are built in the shared world module before this game's opening.
 
 ## 2. Is it the same crew all the way to Mars? (Built on the recommendation.)
 
@@ -51,4 +51,4 @@ The director has named the station Lantern, the supply craft Swift, the new room
 - The record says that all eighteen games have been built. Space Station has not; this is its first plan.
 - The record gives 2 minutes for the debrief, the three prompts and the reveal together, and itself says to test whether they fit. The closing is planned at 2 to 3 minutes, with only three places that wait for the child.
 - The record's second recap prompt uses the word "escalation" and its first uses "automation". Both prompts are asked word for word, so each word is explained once earlier in the game, by Florence in Cargo Catch and by Noor in Mystery Sample.
-- The postcard reveal, the badge, the Passport, read-aloud, Game 0 and the three choices on a finished mission are shared parts that do not exist yet. `BUILDER-RULES.md`, section 12, gives a stand-in inside this game for the arrival, the reveal and the three choices, and says to build nothing for the others.
+- The postcard reveal, the badge, the Passport, read-aloud, Game 0 and the three choices on a finished mission are shared parts that do not exist yet. The agreement of the six Mars plans makes the arrival, the reveal and the three choices shared pieces for all six Mars games (`../mars-chapter/AGREEMENT.md`, sections 4 and 5), and nothing is built for the others.

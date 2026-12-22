@@ -1,6 +1,6 @@
 # Part 3: Sensor Fusion
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads is listed in `../../WORDS-NEEDED.md` under the numbers given here and comes from the writer. A name in square brackets is a working name for a button and is not its label. About 9 minutes. Port 9144. Revised on 22 December 2026 to `docs/redesign/MARS-REVISION-BRIEF.md`: the instruments are live and the Bouncer keeps falling, each moment has a decision height, and a drop can fail and is then sent again.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads is listed in `../../WORDS-NEEDED.md` under the numbers given here and comes from the writer. A name in square brackets is a working name for a button and is not its label. About 9 minutes. Port 9424. Revised on 22 December 2026 to `docs/redesign/MARS-REVISION-BRIEF.md`: the instruments are live and the Bouncer keeps falling, each moment has a decision height, and a drop can fail and is then sent again.
 
 ## What this part is for
 

@@ -1,6 +1,6 @@
 # Part 0: the opening, "A red light grows"
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads is listed in `../../WORDS-NEEDED.md` under the numbers given here and comes from the writer. A name in square brackets is a working name for a button and is not its label. About 2 minutes. Port 9141.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads is listed in `../../WORDS-NEEDED.md` under the numbers given here and comes from the writer. A name in square brackets is a working name for a button and is not its label. About 2 minutes. Port 9421.
 
 ## What this part is for
 
@@ -10,14 +10,14 @@ The child arrives at Mars, meets the crew and the lander, hears the mission brie
 
 - **The chart room of the ship at 06:10.** The great round window fills the far wall and curves into the floor. Mars fills two thirds of it, half in shadow, with the line of morning creeping across Copper Basin.
 - **The camera** stands inside the room at a child's eye height, four paces from the window, and does not move after it settles.
-- **The people** stand between the camera and the window, turned three quarters towards the child: Zara at 30 per cent of the width, Tomas at 52 per cent, Dr Amina at 72 per cent with her magnifying glass up to the glass. Their heads are at least 9 per cent of the picture's height. Beady sits on its stand at 12 per cent of the width, low, and looks at Mars.
+- **The people** stand between the camera and the window, turned three quarters towards the child: Zara at 30 per cent of the width, Tomas at 52 per cent, Noor at 72 per cent with her magnifying glass up to the glass. Their heads are at least 9 per cent of the picture's height. Beady sits on its stand at 12 per cent of the width, low, and looks at Mars.
 - **Petrel** can be seen through the lower part of the window, docked under the ship: white, with its teal band, at least 16 per cent of the picture's width.
 - The room is lit by warm lamps; the brightest thing in the picture is the sunlit edge of the planet.
 
 ## Step by step
 
-1. **The title, the chapter's map and the journey** are those of section 6 of the direction and come from the shared world module when the map of Mars exists; until then the builder makes the stand-in that section 6 specifies (a title over one still of Mars in the window, no map step, and a 12 second ride built from `basin/` parts). This part's own scene does not start until the journey ends or is skipped. Florence's band holds W0.1 for the whole ride.
-2. **Arrival** (`?at=arrive`). The ride ends inside the chart room with Mars in the window. Dr Amina presses her glove to the glass. Held sentence W0.2 (Florence says where they are and who is here). "Next".
+1. **The title, the chapter's map and the journey** are those of section 6 of the direction and come from the shared world module's map of Mars, which the map builder makes first; this part builds no stand-in. The ride shows Albatross, from the shared shell's `far.js`, leaving Lantern with the child's Garden on its side. This part's own scene does not start until the journey ends or is skipped. Florence's band holds W0.1 for the whole ride.
+2. **Arrival** (`?at=arrive`). The ride ends inside the chart room with Mars in the window. Noor presses her glove to the glass. Held sentence W0.2 (Florence says where they are and who is here). "Next".
 3. **The mission briefing** (`?at=briefing`). The approved mission briefing is shown as one held sentence in Florence's band, W0.3, while `point()` rings Copper Basin in the window and then Petrel. Its words are the record's approved briefing, used exactly, with one change that the rule "Florence is never wrong, never incomplete and never unsure" requires and that goes no further than it must: the two words "Florence's information" are replaced by the lander's instruments, and every other word stays (W0.3). "Next".
 4. **The three crates** (`?at=crates`). The window's picture pushes in a little on the basin (the planet turns; the camera does not move), and three tiny white squares with red-and-white specks can be seen west of the middle. Zara points. Zara's speech bubble W0.4 (the crates are why we land here). Florence W0.5 (we must set down on safe ground, near enough to reach them). "Next".
 5. **Beady** (`?at=beady`). Beady turns its lens from the window to the child and its three lamps click on. Tomas pats its stand. Tomas's bubble W0.6 (this is Beady; it has learned what safe ground looks like from practice pictures, and the figure on its chest is how confident it is). Beady's glass shows 99. Florence W0.7 (Beady, Ping and the height gauge will each tell us something, and I will show you what each one says). "Next".

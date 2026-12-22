@@ -1,5 +1,7 @@
 # Mars Landing: the direction
 
+**`../mars-chapter/AGREEMENT.md` wins wherever this file differs from it.** It is the agreement of the six Mars games of 22 December 2026: one cast, one geography, the journeys between games, the map of Mars, the shared shell (the postcard, badge and stamp reveal, the three choices on a finished mission, the creative-play frame, attempts, clocks and gauges), the record keys and the ports. The names, places and ports in this file were changed that day to match it.
+
 Mars Landing is game 14 of the AI Lab, for children aged 8 to 12, and it is designed mainly for children of 10 and 11. It is the second game of chapter 3, "Build on Mars". This document is the whole direction of the game. One director made every decision in it: the story, the place, the cameras, the light, the activities, the numbers, the pace and the sound. Builders build what is written and make no design decisions of their own.
 
 This plan was written on 22 December 2026 to the brief `docs/redesign/MARS-DIRECTORS-BRIEF.md` and revised the same day to `docs/redesign/MARS-REVISION-BRIEF.md`, after the owner said of the Mars plans: "the only rule you should keep is Florence is never wrong. otherwise, follow the new brief." So the record of game 14 in `docs/briefs/mini-game-design-bible-part-2.txt` (it starts at line 2063) is followed as written: its five mini-games, its final challenge, its real-time descent, its fuel and confidence shown as figures, its attempts that can fail and be tried again, its Discovery Points ledger, its three recap prompts, its mission briefing, badge, career sentence, postcard, creative exploration and time plan. The owner's earlier rules of no budget, no score, no timer that can run out, one plan good on every check, no asking again, no prediction step and no free play give way wherever the record asks for something else.
@@ -35,7 +37,7 @@ The ship has arrived in orbit round Mars. Below it lies Copper Basin, where thre
 5. **Dust Storm.** Petrel leaves the ship and glides down under its wing. A wall of dust arrives early. Beady's lamps swing, and the child changes who guides Petrel and where it is going.
 6. **Final Descent.** Petrel comes down on its engine in real time, with its fuel falling. Its landing guide chooses the spot, and the child decides, at three gates, whether to let it carry on or to take over. A descent that runs short of fuel is called off, Petrel climbs back to the ship, and the child flies it again.
 7. **Touchdown** (the final challenge). In the last thirty metres the instruments disagree and nothing can settle it at once. The child chooses what to do, Petrel lands, and the crew climbs down the ladder.
-8. **Mars Expedition Studio** (creative exploration). The child drives the rover Trundle over country nobody has seen and takes photographs for an album.
+8. **Mars Expedition Studio** (creative exploration). The child drives the rover Dawdle over country nobody has seen and takes photographs for an album.
 9. **The closing.** At sunset the crew looks back over the day: the Mission Debrief, Florence's three questions, the postcard and the badge. The three crates wait to be opened, and that is game 15.
 
 ## 3. Florence, and the machines that can be mistaken
@@ -76,19 +78,20 @@ Copper Basin is a block landscape 96 squares wide and 64 deep, in the island's b
 
 ### The landmarks of the basin
 
-- **The three crates** stand a little west of the middle: white boxes the size of a garden shed with a teal band, each with a collapsed red-and-white parachute beside it and a thin weather mast with spinning cups. They are the goal of the day and the beginning of game 15.
+- **The three crates** stand a little west of the middle: white boxes the size of a garden shed with a teal band, each with a collapsed red-and-white parachute beside it and a thin weather mast with spinning cups. They are the goal of the day. The first base of game 15 is built from them, 4 kilometres to the east on Striped Shelf, under Longridge.
 - **Crate Flats** (zone B) surround the crates: flat ground scattered with rocks from the size of a football to the size of a wheelbarrow. From high up the rocks cannot be seen.
 - **Striped Shelf** (zone C) lies 4 kilometres and one hour's drive east of the crates: dark cocoa-brown flat ground crossed by ragged pale wind stripes. It looks like nothing on Beady's shelf, and it is excellent ground.
-- **Longridge** crosses the basin from north to south, east of Striped Shelf: a stepped ridge of four terraces with one gap.
+- **Longridge** crosses the basin from north to south, east of Striped Shelf: a stepped ridge of four terraces with one gap. The gap is the mouth of a canyon that cuts through the ridge towards Pale Pan. The lowest terrace is a low cliff of darker, banded rock with a cave in its foot; the base of game 15 will stand under it.
+- **A long, low spur of dark basalt** runs west from Longridge along the south edge of Striped Shelf: 3 kilometres long, 500 metres deep and one terrace high. It has no name and no sign in this game and is seen only from far away. It is the Signal Ridge of game 17. It is not a landing zone and Beady never looks at it.
 - **Pale Pan** (zone A) lies beyond Longridge in the east: a wide, smooth, pale pink plain that looks exactly like a practice picture. It is two days' drive from the crates, 22 kilometres by the track.
-- **Kettle Crater** lies in the north-west, 12 kilometres and three hours' drive from the crates. (Trundle drives at 4 kilometres an hour and 12 kilometres on one charge, so 22 kilometres take two days.) Its inner slope, **Kettle Rim** (zone D), is smooth and pale and slopes at 19 degrees. From straight above at midday it looks like Pale Pan.
+- **Kettle Crater** lies in the north-west, 12 kilometres and three hours' drive from the crates. (Dawdle drives at 4 kilometres an hour and 12 kilometres on one charge, so 22 kilometres take two days.) Its inner slope, **Kettle Rim** (zone D), is smooth and pale and slopes at 19 degrees. From straight above at midday it looks like Pale Pan.
 - **The Ribbon** is a dry winding channel in the south. **Table Rock** is a flat-topped hill in the south-west with a cave in its side. **Glitter Bank** is a low bank of blue-green crystal blocks. **High Step** is a ledge on Longridge with a view of the whole basin. **Old Dusty** is a small old research rover, half buried, in the Ribbon. These five belong to the creative exploration and are seen only from far away before it.
 
 The names of the places are working names; builders use them until the agreement of the six Mars plans or the writer gives others.
 
 ### The ship
 
-Levels 0 to 3 happen in one round room of the ship in orbit, the **chart room**. It has a great round window in the floor and far wall through which Mars turns slowly, a chart table in the middle whose top is a live picture of the basin, a practice corner on the left with Beady's stand, Beady's shelf of pictures and a drawer, and an instrument console on the right with three screens. The room is warm cream and teal with soft lamp light, so that the cold red planet in the window is the brightest thing in the picture. The ship has no name in this plan; it takes the name that game 13 gives it.
+Levels 0 to 3 happen in one round room of the ship in orbit, the **chart room**. It has a great round window in the floor and far wall through which Mars turns slowly, a chart table in the middle whose top is a live picture of the basin, a practice corner on the left with Beady's stand, Beady's shelf of pictures and a drawer, and an instrument console on the right with three screens. The room is warm cream and teal with soft lamp light, so that the cold red planet in the window is the brightest thing in the picture. The ship is **Albatross**, a long white ship with two blue wings like Swift's and one room on its side, which is the child's Garden from Space Station (`../mars-chapter/AGREEMENT.md`, sections 1.4 and 3). After the landing it stays in orbit round Mars.
 
 ### Petrel
 
@@ -97,14 +100,14 @@ Petrel is a squat white lander with a teal band, a large bubble window at the fr
 ### The small machines
 
 - **The Bouncers** are probes the size of a beach ball. Each falls under a small parachute, drops its outer shell, blows up a cluster of pale bags, bounces to a stop, opens like a flower and raises a beacon mast with a slow blinking teal lamp. The ship has a rack of them that never runs out. Each Bouncer's bags carry the child's colour, and every Bouncer the child sends stays where it stopped for the rest of the game.
-- **Trundle** is the rover of the creative exploration: six wheels, a flat back, a mast with two round camera eyes and a small pennant in the child's colour.
+- **Dawdle** is the rover of the creative exploration: six wheels, a flat back, a mast with two round camera eyes and a small pennant in the child's colour.
 
 ### The people
 
 - **Zara** is the pilot and **Tomas** is the flight engineer, the two astronauts of Rocket Base, now in white suits with teal trim and the mission patch. Zara is steady and funny and flies Petrel. Tomas runs the practice corner and the instruments, and he still enjoys causing trouble for machines. In the cabin they wear helmets with large clear visors so that their faces can be read.
-- **Dr Amina** is the mission's geologist. She wears a rust-coloured jumper under her suit, carries a magnifying glass on a cord and loves rocks without limit. She speaks for the crates and for interesting ground, and she rides down in Petrel's third seat.
+- **Noor** is the mission's scientist, the same Noor who ran the Lab on Lantern in Space Station, and on this trip she studies the rocks. She is tall, with dark hair in two plaits and reading glasses on a cord, wears a rust-coloured jumper under her suit, carries a magnifying glass in her hand and loves rocks without limit. She speaks for the crates and for interesting ground, and she rides down in Petrel's third seat. She goes on to lead the first base in Mars Base.
 - Every person has a face, arms and legs, looks at what is happening and reacts to what the child does: leaning in, pointing, wincing, laughing, clapping a glove on a shoulder.
-- The crew's names are those of Rocket Base. The agreement of the six Mars plans decides which names stand (section 16).
+- The crew's names are settled by the agreement of the six Mars plans: Zara and Tomas of Rocket Base, and Noor of Space Station (section 16).
 
 There are no animals on Mars. The game's creatures are Beady, the Bouncers and one small dust devil that wanders the basin and tips over when the pointer touches it.
 
@@ -139,27 +142,27 @@ The mission clock is digital and shows the hour and minute.
 
 Every choice leaves something that can be seen later, on the Landing Chart (section 7) and in the scenes.
 
-- **The mission colour**, chosen in the opening from teal, violet, leaf green and sky blue. It is on Petrel's pennant and hatch band, on the crew's shoulder patches, on every Bouncer's bags, on Trundle's pennant, on the flags of level 2 and on the flag planted after touchdown.
+- **The mission colour**, chosen in the opening from teal, violet, leaf green and sky blue. It is on Petrel's pennant and hatch band, on the crew's shoulder patches, on every Bouncer's bags, on Dawdle's pennant, on the flags of level 2 and on the flag planted after touchdown.
 - **Beady's shelf.** The pictures the child added in level 1 stay on the shelf in the chart room, and whether a slope picture is among them changes what Beady says about Kettle Rim in level 2.
 - **The ranking** of level 2 stays as four numbered flags on the chart, and the first and second choice decide where every later level happens.
-- **Every Bouncer** stays where it stopped, with its blinking beacon, the failed drops too, and a Bouncer that rolled away can be found again by Trundle.
+- **Every Bouncer** stays where it stopped, with its blinking beacon, the failed drops too, and a Bouncer that rolled away can be found again by Dawdle.
 - **The track of the glide** in level 4 and **the track of the descent** in level 5 are drawn on the chart as dotted lines in the child's colour, with a small mark wherever the child changed the plan.
 - **The landing place**: Petrel stands there for the rest of the game with its ring of blown dust, its bootprints and the flag, and the drive from there to the crates is as long as the child's choice made it.
 - **The album** of the creative exploration.
 
 ## 6. How the game begins and ends on the world map
 
-Chapter 3 has no world map yet. The shared world module (`docs/redesign/concepts/world/`) knows the twelve towns of Earth and nothing else, and the six games of Mars need one shared picture that all of them travel on. This plan does not build one; the design agent who brings the six Mars plans into agreement decides it. This game needs the following from it, whatever its final shape. **Until the map of Mars exists, builders use the stand-in at the end of this section and do not wait.**
+The map of Mars for chapter 3 is one shared piece, built in the shared world module by the map builder before this game's opening is built (`../mars-chapter/AGREEMENT.md`, sections 4 and 7). This game builds no stand-in for it. This game uses it as follows.
 
 1. **The title screen**: the name "Mars Landing" and one "Start" button over the chapter's map, made with `titleBeat()`. Nothing else is on the screen.
 2. **The chapter's map with Space Station shown as finished**, and Mars Landing's sign as the one thing to press. The list of finished games comes from `worldState()` with this game's id, `mland`, and is never written by hand.
-3. **The journey in, 12 seconds, which can be skipped.** The game before, Space Station, ends with the team leaving orbit. So the child presses the sign, and the ship pulls away from the station, the Earth falls behind, and a small red light ahead grows steadily until Mars fills the picture and the ship swings into orbit over Copper Basin. The ship moves forward along one path at one speed and never jumps or reverses, by the travel rules T1 to T9 of `docs/redesign/BACKLOG-4-6-SHARED-PLAN.md`. Florence has one sentence in her band from the first second of the ride (W0.1), because an empty band during a ride was a fault of four earlier games.
+3. **The journey in, 12 seconds, which can be skipped.** The game before, Space Station, ends with the team leaving orbit. So the child presses the sign, and Albatross, drawn from the shared shell's `far.js` with the child's Garden on its side, pulls away from the station Lantern, the Earth falls behind, and a small red light ahead grows steadily until Mars fills the picture and the ship swings into orbit over Copper Basin. The ship moves forward along one path at one speed and never jumps or reverses, by the travel rules T1 to T9 of `docs/redesign/BACKLOG-4-6-SHARED-PLAN.md`. Florence has one sentence in her band from the first second of the ride (W0.1), because an empty band during a ride was a fault of four earlier games.
 4. **Nothing of the opening's scene runs behind the title or the map.**
 5. **The end.** After the closing, "Finish" returns the child to the chapter's map, where Mars Landing shows as finished and the next sign is Mars Base.
 
 A game is playable by itself. A child who has never played Space Station sees the same journey and needs nothing from it.
 
-**The stand-in until the map of Mars exists.** The title screen is `titleBeat()` over one still picture rendered from this game's own opening: Mars filling the chart room's window at 06:10, with nobody in the room. There is no chapter map step; "Start" goes straight to the journey. The journey is built in the opening's own folder from `basin/` parts only: the ship, seen from behind, flying towards a red light that grows into Mars over 12 seconds. "Finish" in the closing returns to the Landing Chart, and the chart's top right row holds the existing button "AI Lab start page". The joined game's builder keeps these three stand-ins in one file, `game/standin-world.js`, so that they can be taken out in one piece when the map of Mars arrives.
+**No stand-in.** The title screen is `titleBeat()` over the map of Mars under its dust haze. The map is bare except for the three crates on Crate Flats, with Space Station ticked in its sky. "Finish" in the closing, and the round world button on the Landing Chart, go to `../../world/mars/index.html?from=mland`. If the opening's turn comes before the map builder has delivered, the builder takes its next duty and comes back.
 
 ## 7. The Landing Chart as home
 
@@ -168,9 +171,9 @@ The game's own map is the **Landing Chart**: Copper Basin seen from the south at
 - The signs of the nine parts stand where they happen: the opening, Terrain Trainer and Landing Zone Scout hang from the ship; Sensor Fusion stands on the dotted line of the first Bouncer's fall; Dust Storm stands in the sky to the west; Final Descent stands above the chosen place; Touchdown stands on the ground there; Mars Expedition Studio stands by Table Rock; the closing stands at the sunset edge in the west. A sign is a yellow board on a short post and can be pressed. The next part to play carries the turning outline. Parts already played can be opened again.
 - The chart shows every mark of section 5 as it stands now.
 - Florence's band is under the chart with one sentence about where the mission has got to (W-chart.1 to W-chart.9).
-- There is no corner button on the chart. In a row at the top right stand the ordinary small buttons that the shared plan gives every game's map: "My discoveries", the way to the chapter's map, the music control and "Start a new game", with their existing words.
+- At the top left of the chart stands the one round yellow button with a small planet, `cornerButton({ icon: 'world', says, map })`, which goes to the map of Mars, as in every Mars game. In a row at the top right stand the ordinary small buttons that the shared plan gives every game's map: "My discoveries", the music control and "Start a new game", with their existing words. No sign stands under the corner button or the row.
 - In a level, the top left corner holds the one round map button, which returns here.
-- **When a finished mission is opened again** (the record holds `mission.complete`), the record's three choices are offered: "Continue Creating", "Replay Mission" and "My Discoveries", with exactly those words. They belong to a shared frame that does not exist yet (`docs/redesign/part-2-audit/SHARED-SYSTEMS.md`, section 7). **The stand-in:** the Landing Chart opens with three yellow buttons side by side in Florence's band, carrying those three labels and no turning outline. "Continue Creating" opens Mars Expedition Studio with the saved expedition. "Replay Mission" asks once, with the shared words of "Start a new game", then clears the mission record and the list of finished parts, keeps the album, the earned postcard, badge and stamp, and starts a new attempt for Discovery Points. "My Discoveries" opens the discovery book, with the postcard and the badge on its first page.
+- **When a finished mission is opened again** (the record holds `mission.complete`), the record's three choices are offered: "Continue Creating", "Replay Mission" and "My Discoveries", with exactly those words. They belong to a shared frame that does not exist yet (`docs/redesign/part-2-audit/SHARED-SYSTEMS.md`, section 7). They are shown by `finishedChoices()` of the shared shell, on one paper sheet over the Landing Chart (`../mars-chapter/AGREEMENT.md`, section 5.3). "Continue Creating" opens Mars Expedition Studio with the saved expedition. "Replay Mission" asks once, then clears the mission record and the list of finished parts, keeps the album, the earned postcard, badge and stamp, and starts a new attempt for Discovery Points. "My Discoveries" opens the postcard and the badge again, with a button to the discovery book.
 
 ## 8. The record
 
@@ -219,8 +222,8 @@ Both are built with `docs/redesign/concepts/debrief/` and are described in `leve
 
 - The badge is **"Mars Navigator"** and the career sentence is **"Planetary robotics engineers design machines that navigate and explore unfamiliar planets."** Both are the owner's and are used exactly.
 - The postcard topic is **The Planet with Blue Sunsets**, with the specification's selected draft as the starting text for the project's proofreading.
-- The reveal (postcard and badge for every child who completes the mission; the Discovery Stamp and the fact on the same postcard at 75 points or more; no empty stamp place and no mention of anything missed) needs the shared rewards module that `SHARED-SYSTEMS.md` proposes in its section 4. It does not exist yet. The closing's brief gives the stand-in that the builder makes until it exists, and what this game hands the module when it does.
-- The postcard's picture is rendered from this game's own closing scene: Petrel and Trundle dark against the sunset with the blue glow, and the flag in the child's colour.
+- The reveal (postcard and badge for every child who completes the mission; the Discovery Stamp and the fact on the same postcard at 75 points or more; no empty stamp place and no mention of anything missed) is the shared shell's `reveal()` (`../mars-chapter/AGREEMENT.md`, section 5.2), built once for the six Mars games. The closing's brief says what this game hands it.
+- The postcard's picture is rendered from this game's own closing scene: Petrel and Dawdle dark against the sunset with the blue glow, and the flag in the child's colour.
 
 ### Read-aloud
 
@@ -240,7 +243,7 @@ The specification asks for a speaker button that the child presses to hear essen
 
 ## 11. Aliveness: everything responds
 
-Everything the child sees answers the pointer with a small movement and a sound, through `basin/alive.js`, and what is only alive feels like a toy and never looks like a button. Beady turns its lens to follow the pointer and blinks its shutter. Mars in the window turns a little faster. A practice picture on the shelf tips forward. The chart table's ridge casts a longer shadow. A crate's weather cups spin. A parachute ruffles. A Bouncer on the ground blinks faster and wobbles. Zara's visor flips. Dr Amina's magnifying glass swings. The dust devil tips over and stands up again. The engine bell rings like a small gong. Toys have no ring, plate, edge or yellow.
+Everything the child sees answers the pointer with a small movement and a sound, through `basin/alive.js`, and what is only alive feels like a toy and never looks like a button. Beady turns its lens to follow the pointer and blinks its shutter. Mars in the window turns a little faster. A practice picture on the shelf tips forward. The chart table's ridge casts a longer shadow. A crate's weather cups spin. A parachute ruffles. A Bouncer on the ground blinks faster and wobbles. Zara's visor flips. Noor's magnifying glass swings. The dust devil tips over and stands up again. The engine bell rings like a small gong. Toys have no ring, plate, edge or yellow.
 
 ## 12. Buttons and the furniture of the screen
 
@@ -286,45 +289,34 @@ The record's time plan is kept: 2 minutes of introduction and briefing (part 0),
 
 - Everything is under `docs/redesign/concepts/mars-landing/`. The shared place is in `basin/`, each level is built in the folder that holds its brief, and the joined game is in `game/`.
 - The shared modules that every game uses are used here and are not changed here: `../level-kit/`, `../pressable/`, `../world/`, `../instruct/`, `../discovery/` and `../debrief/`.
-- `basin/` gives: `layout.js` (the basin, the four zones, the landing spots and the creative country as plain data that a Node script can read); `basin.js` (builds the ground and applies the look for a time of day and an amount of dust); `ship.js` (the chart room); `petrel.js` (Petrel, the glide wing, the feelers, the Bouncers, Trundle); `folk.js` (Zara, Tomas, Dr Amina); `machines.js` (Beady with its confidence glass and lamps, Ping's screen, the height gauge, the camera screen, the fuel figure with its bar and landing line, the seconds of a gate's window, the warning mark); `tiles.js` (draws a picture of a piece of ground as seen from above, from its tone, relief and sun height, for the practice pictures and the camera screens); the model files `beady-model.js`, `zones-model.js`, `bouncer-model.js`, `glide-model.js`, `descent-model.js` and `touchdown-model.js`, with `model-check.mjs`, which runs every table in the briefs under Node (`beady-model.js` and `descent-model.js` must give exactly the answers of the two checked scripts in `reference/`); `discoveries.js` and `discoveries-check.mjs`; `click.js` (what can be pressed, the next press and the `instructOff` rule); `alive.js`; `basin-sound.js`; and `record.js`.
+- `basin/` gives: `layout.js` (the basin, the four zones, the landing spots and the creative country as plain data that a Node script can read); `basin.js` (builds the ground and applies the look for a time of day and an amount of dust); `ship.js` (the chart room); `petrel.js` (Petrel, the glide wing, the feelers, the Bouncers, Dawdle); `folk.js` (Zara, Tomas, Noor); `machines.js` (Beady with its confidence glass and lamps, Ping's screen, the height gauge, the camera screen, the fuel figure with its bar and landing line, the seconds of a gate's window, the warning mark); `tiles.js` (draws a picture of a piece of ground as seen from above, from its tone, relief and sun height, for the practice pictures and the camera screens); the model files `beady-model.js`, `zones-model.js`, `bouncer-model.js`, `glide-model.js`, `descent-model.js` and `touchdown-model.js`, with `model-check.mjs`, which runs every table in the briefs under Node (`beady-model.js` and `descent-model.js` must give exactly the answers of the two checked scripts in `reference/`); `discoveries.js` and `discoveries-check.mjs`; `click.js` (what can be pressed, the next press and the `instructOff` rule); `alive.js`; `basin-sound.js`; and `record.js`.
 - **The shared place is judged before any level starts.** Its builder delivers the sample pictures listed in section 10 of `BUILDER-RULES.md`, each at both screen sizes. They are judged by someone other than the builder. Four things are judged above all: that no part of Mars reads as yellow beside a yellow button; that the faces can be read at the sizes the briefs give; that the dusty scenes are pale and flat without becoming a blank screen; and that every figure a child must read while something moves (height, fuel, confidence, the seconds of a window) is at least 22 pixels high at 1280 by 720 and can be read at a glance.
 - A level has `index.html`, its scripts, `play.mjs`, `mouse.mjs`, `pictures/` and `NOTES.md`. It puts `window.basin` on its page with `step`, `record()`, `counts` and what its brief lists. It honours `?speed=N`, `?at=<name>`, `?next=<words>`, `?colour=`, `?first=A` or `C` and the other settings its brief names, so that every branch can be pictured alone, and sends `{ marsLanding: 'end', part }` and `{ marsLanding: 'next', part }` to the page that holds it.
 - **A play script is part of the level** and is changed in the same piece of work as the level.
 - The counts kept on `window.basin.counts` are: `moveOn` at most 6, `decisions` as each brief says, `longestWait` at most 12 seconds, `firstAction` within 30 seconds of the level's scene starting, `nexts` as each brief says, and `failed` (how many tries failed, by kind).
-- The ports are: the basin 9140, the opening 9141, Terrain Trainer 9142, Landing Zone Scout 9143, Sensor Fusion 9144, Dust Storm 9145, Final Descent 9146, Touchdown 9147, Expedition Studio 9148, the closing 9149 and the joined game 9150. If another game already uses them, the main session gives others.
+- The ports are: the basin 9420, the opening 9421, Terrain Trainer 9422, Landing Zone Scout 9423, Sensor Fusion 9424, Dust Storm 9425, Final Descent 9426, Touchdown 9427, Expedition Studio 9428, the closing 9429 and the joined game 9430. If another game already uses them, the main session gives others.
 - The order of work is the one in section 10 of `BUILDER-RULES.md`: the basin; its sample pictures and their judgement; the nine parts in the order given there; each part's proof by real mouse and its proud test; the joined game and the Landing Chart; a design agent who did not build the game judging the proud test from contact sheets and writing `PROUD-PLAN.md`; an independent reviewer who plays the whole game with the mouse; repairs; and the release check of section 7 of `docs/redesign/BACKLOG-4-6-SHARED-PLAN.md`.
 
 ## 15. What this plan did not check
 
 No picture was rendered for this plan. The arrangements were worked out on paper as shares of the picture at both screen sizes. Two models were run under Node for this revision and come out as the briefs say: Beady's (`reference/beady-model.mjs`, the tables of level 1 with their confidence figures) and the fuel of Final Descent and Touchdown (`reference/descent-model.mjs`, the table of paths in level 5 and the costs in level 6). The other models' tables are written by hand and are small enough to check by reading; `model-check.mjs` must prove them before any level uses them. No child has played anything, so the lengths of the windows (60 seconds at a Bouncer's moment, 20 seconds at a gate) and the fuel costs are a director's estimate, and they are the first numbers to measure with children. The risks that only pictures can settle are named in section 14 and are the first job of the builder of the basin.
 
-## 16. For agreement with the other Mars games
+## 16. As agreed with the other Mars games
 
-**People.**
-- Zara: the pilot, carried on from Rocket Base; steady and funny; flies Petrel.
-- Tomas: the flight engineer, carried on from Rocket Base; runs the practice corner and the instruments.
-- Dr Amina: the geologist, new in this game; rust-coloured jumper, magnifying glass on a cord; speaks for the supply crates and for interesting ground.
-- Florence: reports what each instrument shows; never wrong, incomplete or unsure.
+This section was rewritten on 22 December 2026 when the six Mars plans were brought into agreement. `../mars-chapter/AGREEMENT.md` holds the whole agreement; this is what it means for Mars Landing.
 
-**Machines.**
-- Beady: the lander's terrain reader, trained on practice pictures, with a confidence figure and three lamps; the machine that was trained and can be mistaken.
-- Ping: the radar; sees through dust; can be fooled by an echo from something that is not the ground.
-- The height gauge: counts height from release; can drift.
-- Petrel's landing guide: the automatic pilot, which heads for Beady's most confident spot.
-- Petrel: the white lander with a teal band, four feelers, a glide wing, one landing engine and four climb engines.
-- The Bouncers: bouncing beacon probes in the child's colour; every one stays on Mars where it stopped.
-- Trundle: the six-wheeled rover of the creative exploration, 4 kilometres an hour, 12 kilometres on a charge.
-- The ship: unnamed here; it takes the name game 13 gives it.
+**People.** Zara and Tomas of Rocket Base, and Noor, the scientist of Space Station, who was Dr Amina in the first version of this plan. Noor's plaits and her reading glasses on a cord are the same in every game she is in. After this game Zara and Tomas fly Petrel between Albatross and the ground, and Noor leads the first base.
 
-**The place.** Copper Basin, 24 kilometres by 16: three white supply crates with red-and-white parachutes and a weather mast, a little west of the middle; Crate Flats (rocky) round them; Striped Shelf (dark, striped, excellent ground) 4 kilometres east; Longridge, a stepped ridge with one gap, east of that; Pale Pan beyond it, 22 kilometres from the crates by the track; Kettle Crater in the north-west, 12 kilometres away; in the south and west the Ribbon (a dry channel with the old rover Old Dusty), Table Rock with a cave, Glitter Bank, High Step, an old weather mast and a marble field. The child lands on Striped Shelf or on Pale Pan and plants a flag in one of four colours (teal, violet, leaf green, sky blue). The sky is salmon and mauve, the sunset is blue round the sun, and nothing on Mars is yellow.
+**Machines.** Beady, Ping, the height gauge, Petrel's landing guide, Petrel and the Bouncers keep their names. The rover of the creative exploration is **Dawdle**, because Trundle is a robot of Rescue Crew. The ship is **Albatross**. Old Dusty keeps its name.
 
-**How the child arrives.** From the record's hand-over of Space Station: the team leaves orbit round Earth and travels to Mars. This game opens with the ship pulling away from the station and a red light growing into Mars; it needs nothing from game 13 except the ship's name and look, and the crew's names if they differ.
+**The place.** Copper Basin is the land of all five games on Mars, and its natural places never move. The settlement of games 15 to 18 is built on Striped Shelf, under Longridge, and not at the crates; the low dark spur south of Striped Shelf is added to the basin as a far landmark. Petrel's pad for the later games is on Striped Shelf. The child's flag stays where the child landed.
 
-**How the child leaves.** At sunset on landing day the crew sit on Petrel's ramp, the three unopened crates wait to the west, and a lamp comes on by itself on the nearest crate. Florence says that a base is more than one machine. Mars Base may begin the next morning with the crates being opened.
+**The child's marks.** The game writes `mark('mland', { colour, place })` of the shared shell when the colour is chosen and again at touchdown, with `place` either `shelf` or `pan`. It reads `marks().station` once, for the Garden on Albatross in the opening's ride, and draws the Garden in teal with a leaf if there is none. No single mission colour is carried through the chapter; each game keeps its own choice.
 
-**What this game needs from others.**
-- One map of Mars for the six games, with this game's id `mland`, on which Copper Basin can be the region of games 15 to 18 if the others agree.
-- The ship's name and look from game 13, and agreement on the crew's names.
-- From Mars Base: whether its base stands at the crates (this game assumes so) and whether the landing place, one hour or two days from the crates, may be mentioned there.
-- The shared rewards frame (postcard, badge, stamp, Passport), the frame for "Continue Creating", "Replay Mission" and "My Discoveries", and read-aloud; this game gives a stand-in for each of the first two and none for read-aloud.
-- One mission colour kept through the chapter, if the other games want the child's colour to carry on (stored as `colour` in `marslanding.v1`).
+**Arriving.** From the map of Mars, bare except for the crates, by the ride of 12 seconds in which Albatross leaves Lantern and Mars grows ahead.
+
+**Leaving.** At sunset on landing day the crew sit on Petrel's ramp, the three unopened crates wait to the west, and two small lamps side by side come on by themselves on the nearest crate. They are the eyes of Keeper, the base computer of game 15, and nobody remarks on them. Nothing says when the crates will be opened. "Finish" goes to `../../world/mars/index.html?from=mland`.
+
+**Shared parts.** The reveal, the three choices on a finished mission, the Studio's frame, attempts, the clocks, the fuel and confidence figures, "Pause" and the sounds of a failed try come from `../mars-chapter/shell/`. The list of finished parts is `marslanding.game.v1` in the shape `{ done, complete }`, with `complete` written at the end of Touchdown.
+
+**Ports.** 9420 to 9439: the basin 9420, parts 0 to 8 from 9421 to 9429, and the joined game 9430.

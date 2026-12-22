@@ -1,5 +1,7 @@
 # Rules for every builder of Mars Farm
 
+**`../mars-chapter/AGREEMENT.md` wins wherever this file differs from it.** It is the agreement of the six Mars games of 22 December 2026: one cast, one geography, the journeys between games, the map of Mars, the shared shell (the postcard, badge and stamp reveal, the three choices on a finished mission, the creative-play frame, attempts, clocks and gauges), the record keys and the ports. The names, places and ports in this file were changed that day to match it.
+
 Mars Farm is game 16 of the AI Lab for children aged 8 to 12, the fourth game of the Mars chapter. One director made every design decision: the story, the place, the look, the cameras, the steps, the rules and the numbers. Builders build exactly what is written. These rules follow the rule files of Rocket Base and of games 4 to 12, and take in `docs/redesign/GAMES-7-12-UPDATE.md` and `docs/redesign/CLICKABLE-AND-CLUTTER.md`.
 
 The owner's standard is that the pictures and the experience are immersive and beautiful. Look and feel are part of the first build and not a later upgrade.
@@ -105,10 +107,10 @@ Your yes is a first filter only. A design agent who did not build the game judge
 
 **The first builder makes the dome and nothing else.** It builds `dome/` as section 14 of the direction lists it, with `dome/model-check.mjs` proving every "result that must come out", and it delivers ten sample pictures, each at 1280 by 720 and again at 1366 by 768, with Florence's band in place, from the camera, sol and light of the brief named, with the people at the sizes given:
 
-1. the opening: the door open on the green dome, with Kofi, Mina, the trolley and Dibber asleep;
-2. Greenhouse Tuner: rack 1 side-on with four healthy tomato plants, the panel and Kofi;
+1. the opening: the door open on the green dome, with Yusuf, Leila, the trolley and Dibber asleep;
+2. Greenhouse Tuner: rack 1 side-on with four healthy tomato plants, the panel and Yusuf;
 3. Greenhouse Tuner again: the same view with every control at 4, to show the signs;
-4. Biggest Tomato Challenge: the tomato of 27 centimetres on its trolley, Mina, Dibber with 27 on its chest, and the tank at 20;
+4. Biggest Tomato Challenge: the tomato of 27 centimetres on its trolley, Leila, Dibber with 27 on its chest, and the tank at 20;
 5. Shortcut Spotter: the dome before dawn with the work lamp, the logbook with its arrows, and the tags;
 6. Reward Remix: the bench with the Frame, eight beads and the two test racks;
 7. Harvest Trial: the dome at sol 14 with the pulses in the link pipe, the canteen's window and the row of plates on its sill;
@@ -128,14 +130,17 @@ The twenty pictures are judged by someone other than the dome's builder, and the
 6. The joined game and the dome map.
 7. The judgement from contact sheets by a design agent who did not build the game, the play by an independent reviewer, the repairs and the release check, as the direction's last section says.
 
-**Where a shared part does not exist yet.** Build the stand-in below in your own level's folder, behind one function, so that the shared part replaces it later by changing that one call. Say in `NOTES.md` that a stand-in is in use. Do not stop, and do not build more than the stand-in.
+**The shared parts of the Mars chapter.** They are built by two other builders before they are needed here (`../mars-chapter/AGREEMENT.md`, sections 4, 5 and 7), and this game builds no stand-in for any of them. If one has not been delivered when you reach it, take your next duty and come back.
 
-- **The map of Mars** (the opening, the closing and the joined game). Stand-in: the shared `titleBeat()` title screen over a still picture of the Garden Dome from outside; then the approved briefing as a held sentence in Florence's band over the trolley waiting at the mouth of the tube, with "Next"; then the ride. W1 is not shown. At the end, the story button of the closing returns to the game's own dome map, and "Finish" on the dome map returns to the title. The function is `marsMap()` in `game/mars-map-standin.js`.
-- **The briefing card.** Stand-in: the briefing as a held sentence in Florence's band with `hold()`.
-- **The postcard reveal, the badge and the Discovery Stamp** (the closing). Stand-in, in `levels/8-closing/reveal-standin.js` as `reveal(data)`: one screen with a postcard 560 by 360 at the left, whose front is the picture the brief describes, and a round badge 200 across at the right with the title "Martian Farmer" under it and the career sentence under that, exactly as given. If `discoveries()` reports 75 or more at the moment level 6 ended, a round stamp is pressed onto the postcard's corner with a soft thud, and a button (W230) turns the postcard over to show the topic, the fact exactly as given and its picture. If not, there is no stamp, no turn-over button and no word about it. One "Next" leaves. The shared `factCard()` is not used.
-- **The Passport.** Stand-in: none. The label "Rewards and feedback" is shown only under "My Discoveries".
-- **The creative-play frame** (level 7 and the three ways on). Stand-in: the level's own saving under `marsfarm.studio.v1`, its own undo, its own confirmed fresh start and its own leaving, as the brief says, and the three buttons "Continue Creating", "Replay Mission" and "My Discoveries" as the closing's brief says.
-- **Read-aloud.** Stand-in: none. Build no speaker button. Keep every sentence that matters in Florence's band, on an instruction page, on a prompt sheet or on the postcard, so that the shared button can be added later without moving words.
+- **The map of Mars** (the opening, the closing and the joined game). Use `titleBeat()`, `worldState('mfarm')` and the arrival of `../world/mars/arrive3.js`. There is no `game/mars-map-standin.js`. The story button of the closing, and the round world button on the dome map, go to `../../world/mars/index.html?from=mfarm`.
+- **The briefing card.** It is still not built by anybody. The briefing is a held sentence in Florence's band with `hold()`, on the map, before the ride.
+- **The postcard reveal, the badge and the Discovery Stamp** (the closing). Call `reveal()` of `../mars-chapter/shell/rewards.js` and build no `reveal-standin.js`. Hand it the postcard's picture that the brief describes, the badge's drawing and its title "Martian Farmer", the career sentence exactly as given, and the topic, the fact exactly as given and its picture. The shell gives the layout, the stamp, the turning of the postcard and what is kept. The shared `factCard()` is not used.
+- **The Passport.** None. The label "Rewards and feedback" is shown only under "My Discoveries".
+- **The creative-play frame** (level 7). Call `creativeFrame()` of `../mars-chapter/shell/creative.js` with the key `marsfarm.studio.v1`, for saving, undo, the confirmed fresh start and leaving.
+- **The three choices on a finished mission and the attempts** (the joined game). Call `finishedChoices()`, `gameRecord()`, `stampEarned()` and `newAttempt()` of the shared shell.
+- **Clocks, the sol counter, the tank figures, "Pause" and the sounds of a failed try.** Draw them with `../mars-chapter/shell/figures.js` and follow section 6 of the agreement.
+- **The base, Crater Mast and the child's mark.** Draw the base and the mast from `../mars-chapter/shell/far.js`, and call `mark('mfarm', { colour })` when the colour is chosen.
+- **Read-aloud.** None. Build no speaker button. Keep every sentence that matters in Florence's band, on an instruction page, on a prompt sheet or on the postcard, so that the shared button can be added later without moving words.
 
 ## 11. The builder of the dome has six more duties
 
@@ -152,7 +157,7 @@ The twenty pictures are judged by someone other than the dome's builder, and the
 2. Florence's words on the map are chosen by the same record as the picture (W111 to W120).
 3. A signboard that is not open answers a click with a full sentence that says what to do first (W121 to W128).
 4. The discovery glass on the map and in every level shows the same rim, has no figure, and makes each discovery once only across going back into levels. It is hidden where section 9 of the direction says.
-5. A new game begins with the title screen and the Mars map from `../world/`, or with the stand-in of section 10. A child who comes back part-way through lands on the dome map. A child who opens the finished game again is offered "Continue Creating", "Replay Mission" and "My Discoveries".
+5. A new game begins with the title screen and the Mars map from `../world/`, . A child who comes back part-way through lands on the dome map. A child who opens the finished game again is offered, by the shared shell's `finishedChoices()`, "Continue Creating", "Replay Mission" and "My Discoveries".
 6. The dome map's corner holds the round button to the Mars map, and its row at the top right holds the discoveries book, the new-game button and the music button, in that order, with the shared words. The new-game button clears `marsfarm.v1`, `marsfarm.game.v1` and the discoveries, calls the instruction module's `forget()`, and leaves `marsfarm.studio.v1` alone.
 7. The mission is marked as finished when level 6 ends, before the Studio dome. After the closing the game goes to the Mars map with `?from=mfarm`.
 8. `game/play.mjs` plays the whole game from the title to the return to the Mars map: once straight through, once carelessly, and once going back into levels from the dome map. `game/quiz-check.mjs --one-sheet` runs the shared one-sheet check on every question.

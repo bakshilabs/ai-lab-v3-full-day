@@ -1,6 +1,6 @@
 # Level 0: the opening
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief. Every sentence, label and button has a number (W for sentences and buttons, N for names and labels) and is listed in `../../WORDS-NEEDED.md` with what it must say; the words come from the writer's file. About 3 minutes, of which about 1 is the title, the map, the briefing and the ride. Port 9161.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief. Every sentence, label and button has a number (W for sentences and buttons, N for names and labels) and is listed in `../../WORDS-NEEDED.md` with what it must say; the words come from the writer's file. About 3 minutes, of which about 1 is the title, the map, the briefing and the ride. Port 9461.
 
 ## What this level is for
 
@@ -16,22 +16,22 @@ These are built with the shared world module and follow section 6 of the directi
 4. The ride of 12 seconds on the seedling trolley through the tube, with W2 in the band for the whole ride and the skip button W3 for a child who has seen it before. The builder writes a route file for the journey engine in `../../../city-streets/journey/`, runs `checkPath()` and `compareCamera()` on it under Node, and reports the result.
 5. Nothing of the scene below is built or started until the trolley has arrived.
 
-If chapter 3 has not been added to the shared world module, use the stand-in in section 10 of `../../BUILDER-RULES.md`: the shared title screen, then the briefing as a held sentence over the trolley waiting at the mouth of the tube, then the ride. `?at=arrive` starts at step 1 below without the module.
+Chapter 3 of the shared world module, with the map of Mars, is built by the map builder first (`../../../mars-chapter/AGREEMENT.md`, section 4), and this level builds no stand-in for it. `?at=arrive` starts at step 1 below without the module.
 
 ## Place, camera, time and light
 
 - **Just inside the dome's west door, on sol 1 in the middle of the afternoon.** The sky through the glass is clear salmon, and the shadows of the ribs lie long across the tiled floor.
 - **The camera** stands at a child's eye height one square inside the door and looks north-east across the dome. It does not move in this level after the arrival.
-- **In the 1280 by 530 picture:** Kofi stands at the left, from 110 to 330 pixels across, at least 360 pixels tall, turned half towards the child. Mina stands in front of him and to the right, from 380 to 520 across, at least 250 pixels tall, with her camera. Dibber hangs from its rail at the top centre, from 600 to 800 across and from 40 to 260 down, grey, with its eye closed and its chest display dark. Rack 1 runs across the lower right, from 700 to 1240 across and from 300 to 470 down, empty, with four planting holes that can each be seen clearly. The trolley with four seedlings in a row stands at the bottom centre, from 480 to 700 across and from 400 to 520 down. The Measure Frame hangs above the right, from 900 to 1060 across and from 30 to 170 down, with no card and no beads. The greenhouse tank is at the right edge behind the rack. Rosa stands in the tunnel door at the far left, small, at least 150 pixels tall, until she walks in. Through the glass behind everything are the rust plain, the solar field and the far mesas.
+- **In the 1280 by 530 picture:** Yusuf stands at the left, from 110 to 330 pixels across, at least 360 pixels tall, turned half towards the child. Leila stands in front of him and to the right, from 380 to 520 across, at least 250 pixels tall, with her camera. Dibber hangs from its rail at the top centre, from 600 to 800 across and from 40 to 260 down, grey, with its eye closed and its chest display dark. Rack 1 runs across the lower right, from 700 to 1240 across and from 300 to 470 down, empty, with four planting holes that can each be seen clearly. The trolley with four seedlings in a row stands at the bottom centre, from 480 to 700 across and from 400 to 520 down. The Measure Frame hangs above the right, from 900 to 1060 across and from 30 to 170 down, with no card and no beads. The greenhouse tank is at the right edge behind the rack. Pilar stands in the tunnel door at the far left, small, at least 150 pixels tall, until she walks in. Through the glass behind everything are the rust plain, the solar field and the far mesas.
 - **The action place** is a strip above the band from 440 to 840 across and from 450 to 515 down. It holds the four colour swatches and nothing else.
 
 ## Step by step
 
-1. **Arrival** (held with `hold()`, name `arrive`). The trolley stops. Kofi lifts a hand. Kofi's bubble: W11. Florence: W12. The next press is "Next".
-2. **Meeting Dibber** (a page, name `dibber`). Dibber glides down a little, its eye opens, it looks at the child and then at the seedlings, and its chest shows a dash. Mina's bubble: W13. Florence: W14. `point()` rings Dibber.
+1. **Arrival** (held with `hold()`, name `arrive`). The trolley stops. Yusuf lifts a hand. Yusuf's bubble: W11. Florence: W12. The next press is "Next".
+2. **Meeting Dibber** (a page, name `dibber`). Dibber glides down a little, its eye opens, it looks at the child and then at the seedlings, and its chest shows a dash. Leila's bubble: W13. Florence: W14. `point()` rings Dibber.
 3. **The child's colour** (a decision, name `colour`). Four swatches appear in the action place: teal, coral, violet and leaf green. None is yellow; each sits on a yellow raised tile so that it reads as pressable. A click paints Dibber's band in that colour with one spin, and the pennant seen through the glass at the airlock changes to match. The child can change the colour as often as they like. Florence: W15. No swatch has the turning outline, because this is the child's own choice. After the first choice the story button "Next" appears at the right end of the band and takes the outline.
-4. **Planting** (a page that asks the child to try, name `plant`). `point()` rings the first seedling and then the first hole. Florence: W16. The child drags a seedling from the trolley to a hole in rack 1, or clicks a seedling and then a hole. The seedling drops in with a small bounce, white roots show in the clear pipe, and water starts to run past them. "Show me" plays a drawn pointer that carries the first seedling to the first hole. The page is complete when all four are planted, or when "Show me" has been watched and the child presses "Next", in which case Kofi plants the rest.
-5. **Why it matters** (held, name `why`). Rosa walks in from the tunnel with one silver packet in her hand and holds it up. Rosa's bubble: W17. Kofi clips a blank care card to rack 1. Florence: W18.
+4. **Planting** (a page that asks the child to try, name `plant`). `point()` rings the first seedling and then the first hole. Florence: W16. The child drags a seedling from the trolley to a hole in rack 1, or clicks a seedling and then a hole. The seedling drops in with a small bounce, white roots show in the clear pipe, and water starts to run past them. "Show me" plays a drawn pointer that carries the first seedling to the first hole. The page is complete when all four are planted, or when "Show me" has been watched and the child presses "Next", in which case Yusuf plants the rest.
+5. **Why it matters** (held, name `why`). Pilar walks in from the tunnel with one silver packet in her hand and holds it up. Pilar's bubble: W17. Yusuf clips a blank care card to rack 1. Florence: W18.
 6. **The end.** The story button at the right end of the band carries the words given by `?next`, or W19 when the level is opened by itself.
 
 ## Where the words wait, and which press is the next one
@@ -68,7 +68,7 @@ Start, wait for the map, read the briefing and press "Next", press the sign, rid
 
 ## Finished when
 
-- The door opening on the green dome is a picture to be proud of: red outside, white light and strong green inside, with Kofi large at the left.
+- The door opening on the green dome is a picture to be proud of: red outside, white light and strong green inside, with Yusuf large at the left.
 - Each of the four people and Dibber is at the size given, and no bubble covers a face that is speaking.
 - The colour changes Dibber's band and the pennant at the same moment, and can be changed again.
 - A seedling follows a drag exactly, a drop outside a hole returns it to the trolley with a kind sentence from Florence (W16b), and click-then-click works as well.

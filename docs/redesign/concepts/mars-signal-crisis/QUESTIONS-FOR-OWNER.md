@@ -28,4 +28,4 @@ None of these holds up the building.
 
 ## For the agreement between the six Mars games
 
-The settlement's map, the names of its places and people, and the journeys in from Mars Farm and out to Mars Mayor are for the design agent who brings the six plans into agreement. What this game needs from that is the last section of `DIRECTION.md`.
+The settlement's map, the names of its places and people, and the journeys in from Mars Farm and out to Mars Mayor were settled by the design agent who brought the six plans into agreement, in `../mars-chapter/AGREEMENT.md`. What it means for this game is the last section of `DIRECTION.md`.

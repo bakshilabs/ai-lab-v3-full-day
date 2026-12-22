@@ -1,6 +1,6 @@
 # Level 7: the creative activity, Mars Greenhouse Studio
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief; W and N numbers refer to `../../WORDS-NEEDED.md`. Designed for about 9 minutes, and the child may stay for less or for longer. Port 9168.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief; W and N numbers refer to `../../WORDS-NEEDED.md`. Designed for about 9 minutes, and the child may stay for less or for longer. Port 9468.
 
 The specification's approved direction, which is the owner's: "Mars Greenhouse Studio. Arrange crops, greenhouse decorations, light and water; change the AI's success measure and visibly watch crops grow within the short sandbox simulation. Optional: grow a varied harvest while using less water." Its rules for every creative activity also hold: no Discovery Points, no grading, no badge and no completion depend on it; changes can be undone; the world is saved by itself in the same browser, apart from the mission; the child can leave at any time; and a confirmed fresh start clears the creative world only.
 
@@ -19,7 +19,7 @@ After forty-five minutes of careful thought, the child gets a dome of their own 
   - **The small tank** with its level and its line stands at the foot of the rule board, from 1100 to 1150 across and from 330 to 430 down.
   - **The grow button** (W206) is at the bottom right, from 1100 to 1260 across and from 445 to 515 down.
   - **Two small still buttons** are at the top right, from 1090 to 1266 across and from 14 to 62 down: undo (W207) and the fresh start (W208).
-  - **Mina** wanders about the floor as company, at least 150 pixels tall, and steps off any tile the child is about to use. **Dibber** hangs small under the roof. Both are toys here: they answer the pointer, and neither is needed.
+  - **Leila** wanders about the floor as company, at least 150 pixels tall, and steps off any tile the child is about to use. **Dibber** hangs small under the roof. Both are toys here: they answer the pointer, and neither is needed.
 
 ## What the child can do
 
@@ -29,7 +29,7 @@ After forty-five minutes of careful thought, the child gets a dome of their own 
 - **Water:** three ways of watering (mist, drip and off) and three amounts. The fountain and the mist are seen at once.
 - **Dibber's rule:** beads on the four short rods and the two extra cards, changed with a click.
 - **Growing.** The grow button runs a short growing of six seconds. Every crop grows by the same model as the mission, with the light and water the child set and the rule on the board, and Dibber flits about doing what the rule rewards. With N9 switched on, tomatoes and pumpkins swell. With N10 switched on, beans and sunflowers climb to the roof and press against the glass. With all beads on N7, everything stays small and the tank stays full. With a balanced rule, there is a little of everything. Afterwards baskets stand by the door, one for each crop that gave something, with a pictured heap and a figure, and the small tank shows what is left. The next press of the grow button starts the plants again as seedlings; the garden's layout and decorations stay.
-- **The optional challenge.** A paper note in Kofi's writing is pinned inside the door, from 200 to 290 across and from 120 to 200 down, with a yellow pin. A click opens it: W209, which invites the child to grow three different crops in one growing with the small tank still above its line. Nothing else mentions it. When a growing meets it, the bees fly a ring round the garden, Mina claps, and a paper garland appears over the door. Nothing is counted, nothing is awarded, and the garland goes with a fresh start.
+- **The optional challenge.** A paper note in Yusuf's writing is pinned inside the door, from 200 to 290 across and from 120 to 200 down, with a yellow pin. A click opens it: W209, which invites the child to grow three different crops in one growing with the small tank still above its line. Nothing else mentions it. When a growing meets it, the bees fly a ring round the garden, Leila claps, and a paper garland appears over the door. Nothing is counted, nothing is awarded, and the garland goes with a fresh start.
 
 ## Step by step
 
@@ -67,7 +67,7 @@ This level says its own: "Next" presses 1; presses that only move on 1; no count
 
 ## The sample path for `play.mjs`
 
-"Next". Plant a tomato, a lettuce and a bean; string lights between two ribs; set pink light; set drip at the middle amount; put one bead on each rod; grow. Switch N10 on; grow; undo twice. Open Kofi's note. Leave by the story button. Open the level again and check that the garden is as it was left. `--fresh` uses the fresh start and both of its buttons. `--challenge` meets the optional challenge and pictures the garland. The script confirms that the mission's record is byte for byte the same before and after.
+"Next". Plant a tomato, a lettuce and a bean; string lights between two ribs; set pink light; set drip at the middle amount; put one bead on each rod; grow. Switch N10 on; grow; undo twice. Open Yusuf's note. Leave by the story button. Open the level again and check that the garden is as it was left. `--fresh` uses the fresh start and both of its buttons. `--challenge` meets the optional challenge and pictures the garland. The script confirms that the mission's record is byte for byte the same before and after.
 
 ## Names for `?at=`
 
@@ -86,4 +86,4 @@ This level says its own: "Next" presses 1; presses that only move on 1; no count
 
 1. The floor is too flat to the eye and tiles at the back cannot be hit. Keep the 25 degrees and the sizes given, and check the back row at 1280 by 720.
 2. There is too little to do for nine minutes. Seven crops, ten decorations, four lights, three waters and a rule give enough, provided each crop really looks different under each rule; check a picture of every crop under N9, under N10 and under a balanced rule.
-3. It turns into a second lesson. Florence stays quiet, Kofi's note is the only task, and it is optional.
+3. It turns into a second lesson. Florence stays quiet, Yusuf's note is the only task, and it is optional.

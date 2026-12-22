@@ -1,6 +1,6 @@
 # Level 5: Life-support Crisis
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W133 to W165 and W263 to W274 are in `../../WORDS-NEEDED.md`. About 8 minutes. Port 9335.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W133 to W165 and W263 to W274 are in `../../WORDS-NEEDED.md`. About 8 minutes. Port 9445.
 
 This brief was revised on 22 December 2026 to `docs/redesign/MARS-REVISION-BRIEF.md`. The level is now played in real time against the three glass gauges, and a storm can be lost and tried again, as Part 2's record asks ("Time matters, but guessing creates cascading failures").
 
@@ -12,7 +12,7 @@ The level is played against a running clock, as section 13 of the direction says
 
 ## Place, camera, time and light
 
-Day 3, 15:00. The storm fills the sky. The light is amber and dim, dust streams past every window from left to right, and teal emergency strips glow along the floors, so that every room is readable.
+Sol 3, 15:00. The storm fills the sky. The light is amber and dim, dust streams past every window from left to right, and teal emergency strips glow along the floors, so that every room is readable.
 
 - **The whole base** is the base view of section 7 of the direction, in the storm.
 - **A line view** is a room view arranged so that the five stages of that room's line can be seen at once, from left to right. The camera is inside the room at a child's eye height and does not move while the child holds anything.
@@ -20,15 +20,15 @@ Day 3, 15:00. The storm fills the sky. The light is amber and dim, dust streams 
 
 ## Who is there
 
-Commander Noor is at the Airlock's bench at the start, 300 pixels tall, and afterwards in the Control Room in a woolly hat. Idris is in the Bunk Room, Mei in the Common Room with Gerald, and Kofi in the Water Room. Pip is at the Water Room's drain valve.
+Commander Noor is at the Airlock's bench at the start, 300 pixels tall, and afterwards in the Control Room in a woolly hat. Idris is in the Bunk Room, Mei in the Common Room with Gerald, and Emeka in the Water Room. Scoot is at the Water Room's drain valve.
 
 ## The three troubles of the first storm (`hab/crisis-model.js`, set A)
 
 | System and room | What is seen | What Keeper is told | The faulty stage | The honest witness | The repair |
 |---|---|---|---|---|---|
 | Air, Bunk Room | Idris yawns, the ribbons hang limp | The air sensor shows 9 | The sensor. Dust has blocked its intake and it is stuck. | The tester beside it shows 4. Gerald droops if Mei brings him in. | Mei brushes the intake clear. The sensor shows 4, the air maker speeds up, the ribbons lift. |
-| Heat, Control Room | Frost creeps up the dome, Noor is in a hat | A dash: no heat data arrives | The data. The storm's shaking has turned a junction, and the triangles run out of an open pipe end. | The sensor's own window shows 11, and so does the tester. | Kofi turns the junction back. Keeper is told 11 and the heater comes on. |
-| Water, Water Room | The pump shudders and bangs, a joint drips, Pip opens and shuts the drain | The water sensor shows 6 | The brain. Keeper has gone over to its storm settings, and in them the Line brain's line for filling the tank stands at 9. | The glass tube shows 6, and so does the sensor. | The line's handle appears, and the child drags it. At 3, 4 or 5 the pump goes quiet. |
+| Heat, Control Room | Frost creeps up the dome, Noor is in a hat | A dash: no heat data arrives | The data. The storm's shaking has turned a junction, and the triangles run out of an open pipe end. | The sensor's own window shows 11, and so does the tester. | Emeka turns the junction back. Keeper is told 11 and the heater comes on. |
+| Water, Water Room | The pump shudders and bangs, a joint drips, Scoot opens and shuts the drain | The water sensor shows 6 | The brain. Keeper has gone over to its storm settings, and in them the Line brain's line for filling the tank stands at 9. | The glass tube shows 6, and so does the sensor. | The line's handle appears, and the child drags it. At 3, 4 or 5 the pump goes quiet. |
 
 Each line's other four stages are healthy, and the look inside each shows what went in and what came out, as in Fault Chase.
 
@@ -46,7 +46,7 @@ Each line's other four stages are healthy, and the look inside each shows what w
 
 **How the rooms look as a gauge falls.** At 7 and below the room shows a hat, a yawn or a puddle. At 4 and below it shows a blanket, a second yawn or a bigger puddle, and the gauge's figure turns red-orange with a triangle beside it. At 2 and below Commander Noor's bubble (W263) warns that the base will have to be left if that gauge reaches 0.
 
-**The storm is lost** when any gauge reaches 0. The clock stops. Commander Noor gives the order (W264). A film of 8 seconds follows: the four people put on their suits in the Airlock, walk out to the rover with Pip, and sit in it with its lamps on, safe and warm, while the base's windows go dark one by one. The result strip is then shown with a cross beside its first sentence. The story button is "Try this storm again" (W265). It plays the same set from the whole base, without the page to try, with the same response, the gauges at their starting figures and no fault mended. Every stage the child had opened keeps its small mark of a teal circle or a red-orange triangle, so that the child's work is kept. "Choose another response" is a still yellow button beside it and goes back to step 2.
+**The storm is lost** when any gauge reaches 0. The clock stops. Commander Noor gives the order (W264). A film of 8 seconds follows: the four people put on their suits in the Airlock, walk out to the rover with Scoot, and sit in it with its lamps on, safe and warm, while the base's windows go dark one by one. The result strip is then shown with a cross beside its first sentence. The story button is "Try this storm again" (W265). It plays the same set from the whole base, without the page to try, with the same response, the gauges at their starting figures and no fault mended. Every stage the child had opened keeps its small mark of a teal circle or a red-orange triangle, so that the child's work is kept. "Choose another response" is a still yellow button beside it and goes back to step 2.
 
 **After two lost storms** in one visit, the third and later tries are easier without the child being told a rule: every gauge falls by 1 every 45 seconds, and Commander Noor's bubble (W266) says that the storm is easing a little.
 
@@ -146,7 +146,7 @@ Read the alarm; try the first and the second response on the model; choose the f
 - The clock is worked out from the time of day of the machine and never from the number of pictures drawn, and `?clock=<seconds>` sets it for a picture.
 - The three gauges can be read in every view at both sizes and are covered by nothing, and each figure equals the model's at that second.
 - A lost storm can always be tried again, the child's marks are kept on the next try, and the level cannot be left as finished without a survived storm.
-- In the film of the lost storm all four people and Pip are seen whole, in suits, walking and then sitting in the lit rover. Nobody gasps, falls, cries or looks afraid.
+- In the film of the lost storm all four people and Scoot are seen whole, in suits, walking and then sitting in the lit rover. Nobody gasps, falls, cries or looks afraid.
 - "Pause" stops the clock, the gauges and every film, and nothing can be opened while it is on.
 - In every line view all five stages, the tester, the flag, the clock and every face can be seen at once at both sizes, with the look inside open and closed.
 - Each recovery can be seen without reading a word, and each returns its own note to the chord.

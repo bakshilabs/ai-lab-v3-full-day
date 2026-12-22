@@ -1,6 +1,6 @@
 # Level 7: the creative activity, "Network Builder" (working name)
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every word a child reads comes from the writer's file; this brief names each by its number in `../../WORDS-NEEDED.md`. The activity's name on its signboard is W9.1. It is designed for about 9 minutes and the child may leave it at any moment. Port 9178.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every word a child reads comes from the writer's file; this brief names each by its number in `../../WORDS-NEEDED.md`. The activity's name on its signboard is W9.1. It is designed for about 9 minutes and the child may leave it at any moment. Port 9488.
 
 ## What this is, and what it is not
 

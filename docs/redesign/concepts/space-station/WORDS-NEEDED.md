@@ -1,5 +1,7 @@
 # Space Station: the words needed from the writer
 
+**`../mars-chapter/AGREEMENT.md` wins wherever this file differs from it.** It is the agreement of the six Mars games of 22 December 2026: one cast, one geography, the journeys between games, the map of Mars, the shared shell (the postcard, badge and stamp reveal, the three choices on a finished mission, the creative-play frame, attempts, clocks and gauges), the record keys and the ports. The names, places and ports in this file were changed that day to match it.
+
 Written on 22 December 2026 by the director of game 13, and revised the same day to `docs/redesign/MARS-REVISION-BRIEF.md`: the game follows its record in Part 2 as written, and the one rule kept against the record is that Florence is never wrong. Every sentence a child or a leader reads is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of them. Each item below gives the place where the words appear and what they must say. The numbers are the ones the direction and the briefs use; the same lists stand at the end of each level's brief, and this file is the one the writer works from.
 
 ## Rules for every item
@@ -267,7 +269,7 @@ These are names, not sentences, and the direction uses them throughout. The writ
 
 ## The station map (`game/`)
 
-- **W-M0.** For the stand-in arrival, until the shared world map has chapter 3: W-O1 and W-O2 are shown over the picture of the sky above the launch pad, and need no other words. The question that confirms "Replay Mission" on the title screen needs one sentence and two answers; it must say that the mission starts again and that the postcard, the badge and the Studio are kept.
+- **W-M0.** W-O1 and W-O2 are shown on the map of Earth with the sign in the sky, and need no other words. The question that confirms "Replay Mission" belongs to the shared shell (`../mars-chapter/shell/NEW-WORDS.md`) and is written once for the six Mars games; it needs one sentence and two answers; it must say that the mission starts again and that the postcard, the badge and the Studio are kept.
 - **W-M1.** Florence on the station map when the child first arrives from the opening. It must say that this is Lantern, seen from outside, and that each yellow plate is a place where there is work to do.
 - **W-M2.** Florence on the map at any later time when nothing else applies. One sentence that invites the child to choose a plate.
 - **W-M3 to W-M9.** Florence when a plate that is not open yet is clicked, one full sentence for each of Cargo Catch, Spacewalk Fix, Docking Duel, Mystery Sample, Crew Combo, Station Expansion Day, and the Studio and the closing together. Each must say what has to be done first, by the name of that level.

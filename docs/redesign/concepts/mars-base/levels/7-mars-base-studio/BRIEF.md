@@ -1,6 +1,6 @@
 # Level 7: Mars Base Studio (creative exploration)
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W193 to W204 are in `../../WORDS-NEEDED.md`. About 9 minutes, and the child may leave at any moment. Port 9337.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W193 to W204 are in `../../WORDS-NEEDED.md`. About 9 minutes, and the child may leave at any moment. Port 9447.
 
 ## What this level is for
 
@@ -14,7 +14,7 @@ A clear, bright morning on the open plain west of the base. The base and the cli
 
 ## Who is there
 
-Idris and Pip are on the building ground from the start. As the habitat grows, Kofi, Mei with Gerald, and Commander Noor walk over from the base and move in: they walk through the joined modules, sit in a dome, look out of the lookout and wave. They are toys in this level. Each is about 70 pixels tall.
+Idris and Scoot are on the building ground from the start. As the habitat grows, Emeka, Mei with Gerald, and Commander Noor walk over from the base and move in: they walk through the joined modules, sit in a dome, look out of the lookout and wave. They are toys in this level. Each is about 70 pixels tall.
 
 ## The ground and the pieces
 

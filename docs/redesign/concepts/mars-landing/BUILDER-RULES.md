@@ -1,5 +1,7 @@
 # Rules for every builder of Mars Landing
 
+**`../mars-chapter/AGREEMENT.md` wins wherever this file differs from it.** It is the agreement of the six Mars games of 22 December 2026: one cast, one geography, the journeys between games, the map of Mars, the shared shell (the postcard, badge and stamp reveal, the three choices on a finished mission, the creative-play frame, attempts, clocks and gauges), the record keys and the ports. The names, places and ports in this file were changed that day to match it.
+
 Mars Landing is game 14 of the AI Lab for children aged 8 to 12, designed mainly for children of 10 and 11. One director made every design decision: the story, the place, the look, the cameras, the rules and the numbers. Builders build exactly what is written. These rules follow those of Rocket Base and `docs/redesign/GAMES-7-12-UPDATE.md`, and take in the faults that games 7 to 12 ended with (`docs/redesign/FUTURE-UPDATES.md`). They were revised on 22 December 2026 to `docs/redesign/MARS-REVISION-BRIEF.md`: this game follows its record in the specification as written, so it has real time, fuel and confidence in figures, and tries that fail. Where an older shared document says "no timer", "no failing" or "no figures", this file and the briefs win for this game. Section 10 says what is built first and in what order, and section 11 says what to do where a shared part does not exist yet.
 
 Look and feel are part of the first build, not a later upgrade. This is the game in which a child first stands on another world.
@@ -42,7 +44,7 @@ Read, in this order: `DIRECTION.md`; your own `levels/<your part>/BRIEF.md`; `WO
 5. **Dust is pale, flat and never blank.** In the thickest dust the horizon or the nearest ground, every face and every word can still be made out. Picture the dustiest moment of your part and check each.
 6. **Evidence before marks.** A tick, dash or cross appears at least half a second after the evidence it belongs to, and never beside a sentence that states an aim. A cross is used for a failed try and is never colour alone.
 7. **Practice looks like practice.** The practice landing of part 2, and parts 5 and 6 when they are opened again after the landing, are drawn with thin teal edges, and the real Petrel never is. A descent flown again after being called off is real and is not drawn as practice.
-8. **Machines move believably.** Petrel never passes through the ground or its own wing; a Bouncer's bounces get lower; the feelers touch before the feet; Trundle's wheels turn at the speed it drives; no ring, line or label slides without a cause.
+8. **Machines move believably.** Petrel never passes through the ground or its own wing; a Bouncer's bounces get lower; the feelers touch before the feet; Dawdle's wheels turn at the speed it drives; no ring, line or label slides without a cause.
 9. **The quiet matters.** Where a brief gives a number of seconds of quiet or of slow movement, keep it; it cannot be skipped by clicking.
 10. **The numbers are the models'.** Every fuel figure, second, distance and confidence figure on the screen comes from a model file in `basin/`, and `model-check.mjs` reproduces every table in the briefs. If a number in a brief does not come out, stop and report; do not adjust either.
 
@@ -100,10 +102,10 @@ Answer the four questions honestly: is the part long enough; does it need more a
    9. Final Descent called off: Petrel rising on its climb engines.
    10. Touchdown in the engine dust from the low camera, with the two cards and the fuel.
    11. The crew on the ground after the landing, with the flag, in clear light.
-   12. Trundle in the expedition country at sunset, with at least three things on the skyline.
+   12. Dawdle in the expedition country at sunset, with at least three things on the skyline.
    13. The closing at 18:30 with the blue glow and the three faces.
    14. The Landing Chart with every sign and a full day's marks.
-   15. One picture of each of the four mission colours on Petrel, a Bouncer, Trundle, a flag and a shoulder patch, each beside a yellow button.
+   15. One picture of each of the four mission colours on Petrel, a Bouncer, Dawdle, a flag and a shoulder patch, each beside a yellow button.
 6. Run the colour check on all of them and deliver its output.
 
 **No level is started until someone other than the first builder has judged the sample pictures** against the four points of section 14 of the direction.
@@ -115,7 +117,7 @@ Answer the four questions honestly: is the part long enough; does it need more a
 3. Sensor Fusion and Dust Storm, which reuse the live clock and "Pause" that Final Descent proved.
 4. Touchdown, which needs Final Descent's fuel and Petrel's low-camera pictures.
 5. Mars Expedition Studio.
-6. The opening and the closing, which need the finished look of everything else and the stand-ins of section 11.
+6. The opening and the closing, which need the finished look of everything else and the shared parts of section 11.
 7. The joined game and the Landing Chart.
 
 ## 11. Where a shared part does not exist yet
@@ -124,15 +126,18 @@ Do not wait for any of these, and do not build more than is written here.
 
 | The shared part | What the builder does |
 |---|---|
-| The map of Mars for chapter 3 | The stand-in of section 6 of the direction: a title over one still of Mars in the chart room's window, no map step, a 12 second ride built from `basin/` parts, and "Finish" returning to the Landing Chart, all in `game/standin-world.js`. |
-| The postcard reveal, the role badge and the Discovery Stamp | The stand-in of step 5 of `levels/8-closing/BRIEF.md`, in `levels/8-closing/reveal-standin.js`, storing under `marslanding.rewards.v1`. |
+| The map of Mars for chapter 3 | It is built first by the map builder in `../world/mars/` (agreement, section 4). Build no stand-in and no `game/standin-world.js`. Use `titleBeat()`, `worldState('mland')` and the arrival of `world/mars/arrive3.js`; "Finish" and the chart's round world button go to `../../world/mars/index.html?from=mland`. |
+| The postcard reveal, the role badge and the Discovery Stamp | Call `reveal()` of `../mars-chapter/shell/rewards.js` (agreement, section 5.2) with what step 5 of `levels/8-closing/BRIEF.md` hands it. Build no `reveal-standin.js`. It stores under `marslanding.rewards.v1`. |
 | The Explorer Passport | Nothing. Build no Passport and no link to one. |
-| The frame for "Continue Creating", "Replay Mission" and "My Discoveries" | The stand-in of section 7 of the direction: three yellow buttons with exactly those labels in the band of the Landing Chart when the mission is complete. |
+| The frame for "Continue Creating", "Replay Mission" and "My Discoveries" | Call `finishedChoices()` of `../mars-chapter/shell/finished.js` over the Landing Chart when the mission is complete (agreement, section 5.3). The Studio calls `creativeFrame()` with the key `marslanding.creative.v1`. |
 | Read-aloud | Nothing. Build no speaker button and leave no empty place for one. |
-| Points that belong to one attempt, and rewards that are never taken away | Use the shared discovery module as it stands. "Replay Mission" clears this game's discovery record so that a new attempt starts at nothing; `marslanding.rewards.v1` is never cleared. |
+| Points that belong to one attempt, and rewards that are never taken away | Use `gameRecord()`, `stampEarned()` and `newAttempt()` of `../mars-chapter/shell/attempt.js` (agreement, section 5.4), with the shared discovery module as it stands. `marslanding.rewards.v1` is never cleared. |
+| Clocks, the fuel figure, Beady's confidence, "Pause" and the sounds of a failed try | Take them from `../mars-chapter/shell/figures.js` and follow section 6 of the agreement. Build none of your own. |
+| The far models of other games' things (Albatross, Lantern) and the child's marks | Take Albatross and Lantern from `../mars-chapter/shell/far.js`, and call `mark('mland', …)` and `marks()` of `shell/marks.js` as section 16 of the direction says. |
+| A shared part that has not been delivered when you reach it | Take your next duty and come back. Do not build a stand-in. |
 | Anything else shared that a brief names and you cannot find | Stop that step, write it in `QUESTIONS.md` and report. Do not invent it. |
 
-Each stand-in is marked as a stand-in in the level's `NOTES.md`, with the name of the shared part that will replace it.
+No stand-in for a shared part is built in this game.
 
 ## 11a. The builder of the joined game has eight more duties
 
@@ -141,7 +146,7 @@ Each stand-in is marked as a stand-in in the level's `NOTES.md`, with the name o
 3. Show every mark of section 5 of the direction on the chart from the record, the failed tries too, and picture the chart after each part for both landing places.
 4. Write core completion at the end of Touchdown, and make the closing reachable from the chart whether or not the creative exploration was opened.
 5. Keep `marslanding.creative.v1` and `marslanding.rewards.v1` untouched by "Replay Mission" and by "Start a new game".
-6. Put no corner button on the chart; put the ordinary small buttons in the row at the top right.
+6. Put the one round world button at the top left of the chart, which goes to the map of Mars, and put the ordinary small buttons in the row at the top right.
 7. Write `game/play.mjs` with a straight route, a careless route in which every kind of try fails once, and a route that goes back into parts from the chart, and keep it up with every part.
 8. Run the release check of section 7 of `docs/redesign/BACKLOG-4-6-SHARED-PLAN.md` when the main session asks.
 

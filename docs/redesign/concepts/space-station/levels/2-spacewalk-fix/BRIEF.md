@@ -1,6 +1,6 @@
 # Level 2: Spacewalk Fix
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred to by their numbers in `../../WORDS-NEEDED.md` (W-S1 and so on) and come from the writer. Names in square brackets are working names of buttons. About 8 minutes. Port 9303.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Words are referred to by their numbers in `../../WORDS-NEEDED.md` (W-S1 and so on) and come from the writer. Names in square brackets are working names of buttons. About 8 minutes. Port 9403.
 
 ## What this level is for
 

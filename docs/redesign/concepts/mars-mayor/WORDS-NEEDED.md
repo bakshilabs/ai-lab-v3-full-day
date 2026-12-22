@@ -1,5 +1,7 @@
 # Mars Mayor: the words needed from the writer
 
+**`../mars-chapter/AGREEMENT.md` wins wherever this file differs from it.** It is the agreement of the six Mars games of 22 December 2026: one cast, one geography, the journeys between games, the map of Mars, the shared shell (the postcard, badge and stamp reveal, the three choices on a finished mission, the creative-play frame, attempts, clocks and gauges), the record keys and the ports. The names, places and ports in this file were changed that day to match it.
+
 Written on 22 December 2026 by the director, with the plan, and revised the same day when the owner said that the Mars plans follow Part 2's record as written, keeping only "Florence is never wrong". Items W200 to W218 are new, and W27, W28, W29, W60, W61, W66, W70, W71, W94, W137, W162, W164 and W196 have changed. Every sentence, name, label and button that a child reads in Mars Mayor is written by the project's writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. The director has written none of them. Each item below gives the place where the words appear and what they must say. The numbers are the ones the direction and the briefs use. An item called a family is a set of sentences of one kind, and the brief named beside it lists every member.
 
 ## Rules for every item
@@ -22,8 +24,8 @@ The owner's approved mission briefing, said by Florence in the opening: "Congrat
 
 The director's working names are given so that the writer knows which thing is meant. The writer may keep or replace each one. The names of people and places on Mars are fixed when the six Mars plans are brought into agreement, and the writer waits for that before fixing W1 to W17.
 
-- **W1 to W8.** Seven people and a cat: the Town Clerk ([Ama]); the baker of the biggest neighbourhood, with a baby ([Bea]); a farmer ([Mina]); an ice miner who works at night ([Jo]); the oldest resident, who came on the first lander ([Ravi]); the clinic's doctor ([Dr Lin]); a pupil of about ten ([Kit]); and the Town Hall cat ([Pebble]).
-- **W9.** The city's service machine ([Tally]). The name must be friendly, easy to say and unlike Florence, Tick, Compass, Nook and Lofty. It should suit a machine that counts.
+- **W1 to W8.** Seven people and a cat. The names Noor, Tomas, Leila and Dr Mei are fixed, because they are people of the earlier Mars games (`../mars-chapter/AGREEMENT.md`, section 1); the writer confirms the others: the Town Clerk ([Noor]); the baker of the biggest neighbourhood, with a baby ([Dalia]); a farmer ([Leila]); an ice miner who works at night ([Jo]); the oldest resident, who came on the first lander ([Tomas]); the clinic's doctor ([Dr Mei]); a pupil of about ten ([Arlo]); and the Town Hall cat ([Moth]).
+- **W9.** The city's service machine ([Abacus]). The name must be friendly, easy to say and unlike Florence, Tick, Compass, Nook and Lofty. It should suit a machine that counts.
 - **W10.** The small bots that carry out its orders (the runners). **W11.** Its room in the Town Hall (the Rule Room). **W12.** The rack of rule cards (the rule rack).
 - **W13 to W16.** The four neighbourhoods: the biggest, with roof gardens ([Dome Gardens]); the farmers' row ([Greenhouse Row]); the night workers' homes by the ice works ([Night Works]); and the six homes far out on the ridge ([Far Ridge]). **W17.** The tram stop in the Main Square.
 - **W18 and W19.** Two lists of eight word parts each for the city's name, which the child makes by turning two wheels. Every one of the 64 pairs must be a kind, sensible name for a city on Mars, and none may be rude, silly at somebody's expense or the name of a real place.
@@ -35,7 +37,7 @@ The director's working names are given so that the writer knows which thing is m
 ## Part B. The opening (`levels/0-opening`)
 
 - **W39.** The map of Mars, Florence's band. It must ask the child to click the game's sign to ride the tram to the city.
-- **W30.** The ride, Florence's band, one sentence for all twelve seconds. It must say that the tram is running from the relay station to the city and that people are waiting there.
+- **W30.** The ride, Florence's band, one sentence for all twelve seconds. It must say that the tram is running from the Big Dish to the city and that people are waiting there.
 - **W31.** Arrival. It must say where they are and that the Town Clerk and the residents have come to meet their new mayor.
 - **W32.** The story button after the arrival.
 - **W33, W34 and W35.** The three steps of the flag: choose the flag's colour; choose its emblem; turn the two wheels to name the city. Each one sentence.
@@ -54,7 +56,7 @@ The director's working names are given so that the writer knows which thing is m
 
 ## Part D. City Crisis (`levels/2-city-crisis`)
 
-- **W55.** The four stops of the day wheel: the first evening, day 2, day 3, and the storm's end.
+- **W55.** The four stops of the day wheel: the first evening, sol 2, sol 3, and the storm's end.
 - **W56, a family of twelve.** The name beside each of the twelve places, including the two turn posts, whose names must say that two neighbourhoods take turns.
 - **W57 to W60.** The four instruction pages. W60 must say that the wheel runs time forward as a look ahead, that a block can be moved on any day and the days go on from there, and that the real storm begins only when the mayor says so.
 - **W61.** Florence as the machine's response is laid out: whose it is, what its count is (homes with their lights on, 50 of 50), and that the Town Clerk and the baker each have a plan too. No recommendation.

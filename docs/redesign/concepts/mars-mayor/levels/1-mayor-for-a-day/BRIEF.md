@@ -1,6 +1,6 @@
 # Level 1: Mayor for a Day
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square brackets are working names, not words for the screen; the words come from the writer by their W numbers. About 7 minutes. Port 9182.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square brackets are working names, not words for the screen; the words come from the writer by their W numbers. About 7 minutes. Port 9502.
 
 Revised on 22 December 2026 to follow Part 2's record as written: the cards are rapid-fire, each is decided against a clock, and the later cards are more sensitive and are joined to the earlier ones.
 
@@ -8,31 +8,31 @@ The kind of play is **sorting against a clock**. No other level sorts, and no ot
 
 ## What this level is for
 
-The child decides, job by job, how much of the city [Tally] may run by itself. Every job goes into one of three trays: [Tally] does it alone, [Tally] asks a person first, or a person does it and [Tally] helps. The child sees at once, in the street, what each choice did. The child finds out that none of the three trays is always right: what matters is whom a job touches, whether it can be undone, and whether it must be quick. Four of the eight jobs go best when [Tally] does them alone, so the level never teaches that machines should be kept out.
+The child decides, job by job, how much of the city [Abacus] may run by itself. Every job goes into one of three trays: [Abacus] does it alone, [Abacus] asks a person first, or a person does it and [Abacus] helps. The child sees at once, in the street, what each choice did. The child finds out that none of the three trays is always right: what matters is whom a job touches, whether it can be undone, and whether it must be quick. Four of the eight jobs go best when [Abacus] does them alone, so the level never teaches that machines should be kept out.
 
-**The card clock.** Part 2 calls this mini-game rapid-fire and says "decide quickly". Every card carries a digital clock that counts down in whole seconds from the moment the card has risen: 25 seconds for cards 1 to 4 and 20 seconds for cards 5 to 8. The clock keeps running while the card is turned over, so looking at whom a job touches costs a few seconds, and that is the tension of the level. If the clock reaches 0, the card files itself in the tray [alone], because the city's standing rule is that a job nobody has sorted is done by [Tally], and Florence says W200, which must say that nobody decided in time and so the job went to [Tally], with no word of blame. Not deciding is also a decision. There is no "Pause" while a card's clock runs. The two lengths are the constants `SECONDS_EARLY` and `SECONDS_LATE` in `city/sort-model.js`, so that they can be changed after children have played. When the level is played again from the city map, both are 15 seconds and the eight cards come in a shuffled order.
+**The card clock.** Part 2 calls this mini-game rapid-fire and says "decide quickly". Every card carries a digital clock that counts down in whole seconds from the moment the card has risen: 25 seconds for cards 1 to 4 and 20 seconds for cards 5 to 8. The clock keeps running while the card is turned over, so looking at whom a job touches costs a few seconds, and that is the tension of the level. If the clock reaches 0, the card files itself in the tray [alone], because the city's standing rule is that a job nobody has sorted is done by [Abacus], and Florence says W200, which must say that nobody decided in time and so the job went to [Abacus], with no word of blame. Not deciding is also a decision. There is no "Pause" while a card's clock runs. The two lengths are the constants `SECONDS_EARLY` and `SECONDS_LATE` in `city/sort-model.js`, so that they can be changed after children have played. When the level is played again from the city map, both are 15 seconds and the eight cards come in a shuffled order.
 
-**The cards are joined.** Every card filed in [ask first] puts one slip on [Ama]'s clipboard, where the slips can be counted. One person can only be asked so much: from the fourth card filed in [ask first] onwards, [Ama] is behind a heap of slips, that card's [ask first] outcome is one step worse on [Running well] (a tick becomes a dash, and a dash becomes a cross), its film shows her answering late, and Florence adds W201, which must say how many jobs [Ama] has now been asked about and that this one waited. If a card is later moved out of [ask first] from the pinboard, the slips are counted again and the outcomes follow.
+**The cards are joined.** Every card filed in [ask first] puts one slip on [Noor]'s clipboard, where the slips can be counted. One person can only be asked so much: from the fourth card filed in [ask first] onwards, [Noor] is behind a heap of slips, that card's [ask first] outcome is one step worse on [Running well] (a tick becomes a dash, and a dash becomes a cross), its film shows her answering late, and Florence adds W201, which must say how many jobs [Noor] has now been asked about and that this one waited. If a card is later moved out of [ask first] from the pinboard, the slips are counted again and the outcomes follow.
 
 ## Place, camera, time and light
 
-- **The mayor's office on the first floor of the Town Hall at 09:00 on day 1.** Bright morning light comes through the round window behind the desk.
+- **The mayor's office on the first floor of the Town Hall at 09:00 on sol 1.** Bright morning light comes through the round window behind the desk.
 - **The camera** sits in the mayor's chair, at a child's eye height, looking across the desk. It does not move. The child's own sash, in the flag's colour, shows along the bottom left edge.
-- **[Ama]** stands at the right of the desk, turned towards the camera, at least 330 pixels tall, with her clipboard.
+- **[Noor]** stands at the right of the desk, turned towards the camera, at least 330 pixels tall, with her clipboard.
 - **The desk** fills the bottom 36 per cent of the picture. On it stand the three trays, and at its right end the brass mouth of the message tube, from which cards arrive in capsules.
 - **The pinboard** hangs on the left wall with eight empty places in two rows of four.
 - **The round window** behind the desk shows the square, alive, as part of the room.
-- [Pebble] sleeps on the window sill. A small model of the Great Dome stands on a shelf.
+- [Moth] sleeps on the window sill. A small model of the Great Dome stands on a shelf.
 
 ## The arrangement
 
 - The pinboard: 3 to 30 per cent across, 6 to 58 per cent down. Each place is at least 72 pixels wide.
 - The round window: 34 to 66 per cent across, 4 to 40 per cent down.
-- [Ama]: 70 to 92 per cent across, 6 to 64 per cent down.
+- [Noor]: 70 to 92 per cent across, 6 to 64 per cent down.
 - The card being read is held up in the middle: 36 to 64 per cent across, 16 to 62 per cent down, at least 350 by 250 pixels. It covers the window while it is read. Its clock stands on a paper tab on the card's top edge, inside the card's box: figures at least 40 pixels tall with a small picture of a sand glass beside them. The tab has no yellow and cannot be clicked. In the last five seconds the figures grow and shrink once a second and a soft tick is heard; nothing flashes.
 - The three trays: 8 to 28, 32 to 52 and 56 to 76 per cent across, each 68 to 96 per cent down. Each tray has a picture on its front and its name (W24 to W26): a runner for [alone], a bell for [ask first] and a hand for [a person].
 - The tube's mouth: 80 to 97 per cent across, 62 to 96 per cent down.
-- Discovery slips rise at the top, beside the map button, with the module's `'top'` place, so that they never cover the card, its clock or [Ama]'s clipboard with its slips.
+- Discovery slips rise at the top, beside the map button, with the module's `'top'` place, so that they never cover the card, its clock or [Noor]'s clipboard with its slips.
 - The top left 104 by 104 pixels hold only the map button; the pinboard starts below it.
 
 ## The eight job cards
@@ -52,14 +52,14 @@ Each card has a front with a picture of the job, the job's name and one sentence
 
 Each consequence is a film of eight seconds at street level, with faces, followed by one sentence and one or two checks. The sentences are W42, a family of 24, one for each card in each tray. A tick is ✓, a dash is –, a cross is ✗.
 
-1. Lamps. Alone: all 60 lamps come on at 18:40. [Running well] ✓, [Sharing] ✓. Ask first: [Ama] stamps a slip for each street and the last street is lit at 19:25. [Running well] –, [Sharing] ✓. A person: [Jo] goes round with a pole and [Far Ridge] is lit last, at 20:10. [Running well] –, [Sharing] –.
-2. Clinic Street. Alone: the water goes off at 10:00 in the middle of the morning clinic and [Dr Lin] stands with soapy hands; the pipe is mended. [Running well] ✓, [Trust] ✗. Ask first: [Dr Lin] asks for after 18:00 and the pipe is mended that evening. ✓ and ✓. A person: nobody books the work and the pipe drips for four days. [Running well] –, [Trust] ✓.
-3. Rubbish. Alone: all sorted by 07:00. [Running well] ✓. Ask first: 200 slips bury [Ama]'s desk. [Running well] –. A person: three residents sort all morning. [Running well] –.
-4. New homes. Alone: [Tally] gives the homes to the three families who work nearest, which is what it counted, and the family of five that has waited longest is left out. [Sharing] ✗, [Trust] ✗. Ask first: [Ama] reads [Tally]'s list and moves the waiting family in, without meeting anybody. [Sharing] ✓, [Trust] –. A person: [Ama] and the neighbours meet the families, with [Tally]'s list of how long each has waited on the table. ✓ and ✓.
-5. Dust doors. Alone: the doors shut in 4 seconds. [Staying safe] ✓, [Running well] ✓. Ask first: [Ama] is at lunch, the doors shut after 3 minutes, and the runners sweep dust from the entry hall. [Staying safe] –, [Running well] ✓. A person: [Ama] runs to the lever and the doors shut after 6 minutes. [Staying safe] –, [Running well] –. In every case the inner doors stay shut and nobody is in the hall.
-6. Far Ridge stop. Alone: the stop is closed, [Tally]'s strip shows the power saved, and [Ravi] sets off along the tube on foot. [Running well] ✓, [Sharing] ✗. Ask first: [Ama] rides out to ask, and [Far Ridge] keeps two trams a day at the hours its people chose, which saves most of the power. ✓ and ✓. A person: nobody looks at the counts and every tram still runs out nearly empty. [Running well] –, [Sharing] ✓.
-7. Air gauges. Alone: 24 of 24 readings are made. [Staying safe] ✓, [Running well] ✓. Ask first: [Ama] is woken eight times. [Staying safe] ✓, [Running well] –. A person: [Jo] nods off at 03:00 and 22 of 24 readings are made; the tanks' own alarm was never needed. [Staying safe] –, [Running well] –.
-8. Empty dome. Alone: [Tally] makes it a store for spare parts, the best use of the floor by its count. [Running well] ✓, [Trust] ✗. Ask first: [Ama] refuses the store twice and then picks the market, because most slips asked for it. [Trust] –, [Sharing] –. A person: a meeting in the square hears every neighbourhood, and the dome becomes a playground with a market on Saturdays and a quiet corner. ✓ and ✓.
+1. Lamps. Alone: all 60 lamps come on at 18:40. [Running well] ✓, [Sharing] ✓. Ask first: [Noor] stamps a slip for each street and the last street is lit at 19:25. [Running well] –, [Sharing] ✓. A person: [Jo] goes round with a pole and [Far Ridge] is lit last, at 20:10. [Running well] –, [Sharing] –.
+2. Clinic Street. Alone: the water goes off at 10:00 in the middle of the morning clinic and [Dr Mei] stands with soapy hands; the pipe is mended. [Running well] ✓, [Trust] ✗. Ask first: [Dr Mei] asks for after 18:00 and the pipe is mended that evening. ✓ and ✓. A person: nobody books the work and the pipe drips for four days. [Running well] –, [Trust] ✓.
+3. Rubbish. Alone: all sorted by 07:00. [Running well] ✓. Ask first: 200 slips bury [Noor]'s desk. [Running well] –. A person: three residents sort all morning. [Running well] –.
+4. New homes. Alone: [Abacus] gives the homes to the three families who work nearest, which is what it counted, and the family of five that has waited longest is left out. [Sharing] ✗, [Trust] ✗. Ask first: [Noor] reads [Abacus]'s list and moves the waiting family in, without meeting anybody. [Sharing] ✓, [Trust] –. A person: [Noor] and the neighbours meet the families, with [Abacus]'s list of how long each has waited on the table. ✓ and ✓.
+5. Dust doors. Alone: the doors shut in 4 seconds. [Staying safe] ✓, [Running well] ✓. Ask first: [Noor] is at lunch, the doors shut after 3 minutes, and the runners sweep dust from the entry hall. [Staying safe] –, [Running well] ✓. A person: [Noor] runs to the lever and the doors shut after 6 minutes. [Staying safe] –, [Running well] –. In every case the inner doors stay shut and nobody is in the hall.
+6. Far Ridge stop. Alone: the stop is closed, [Abacus]'s strip shows the power saved, and [Tomas] sets off along the tube on foot. [Running well] ✓, [Sharing] ✗. Ask first: [Noor] rides out to ask, and [Far Ridge] keeps two trams a day at the hours its people chose, which saves most of the power. ✓ and ✓. A person: nobody looks at the counts and every tram still runs out nearly empty. [Running well] –, [Sharing] ✓.
+7. Air gauges. Alone: 24 of 24 readings are made. [Staying safe] ✓, [Running well] ✓. Ask first: [Noor] is woken eight times. [Staying safe] ✓, [Running well] –. A person: [Jo] nods off at 03:00 and 22 of 24 readings are made; the tanks' own alarm was never needed. [Staying safe] –, [Running well] –.
+8. Empty dome. Alone: [Abacus] makes it a store for spare parts, the best use of the floor by its count. [Running well] ✓, [Trust] ✗. Ask first: [Noor] refuses the store twice and then picks the market, because most slips asked for it. [Trust] –, [Sharing] –. A person: a meeting in the square hears every neighbourhood, and the dome becomes a playground with a market on Saturdays and a quiet corner. ✓ and ✓.
 
 ## Step by step
 
@@ -93,7 +93,7 @@ The eight enamel signs in the city (direction, section 5), the card of each serv
 
 ## Sounds
 
-The capsule's "thwup", the card's flutter, the tray's swallow, [Tally]'s beads when a job is its own, the city sounds of each consequence, the ding with a result that has only ticks.
+The capsule's "thwup", the card's flutter, the tray's swallow, [Abacus]'s beads when a job is its own, the city sounds of each consequence, the ding with a result that has only ticks.
 
 ## The counts expected
 
@@ -109,15 +109,15 @@ Card 1 alone. Card 2 alone, then [See another way] with [ask first], and change 
 
 ## Toys in this picture
 
-[Pebble], the model dome, the round window's view, [Ama]'s clipboard, the tube's brass mouth, the desk lamp, the sash, a bowl of Mars pebbles, the inkstand, the three tray pictures before a card is held, the pinboard's pins and the wall clock, which is digital.
+[Moth], the model dome, the round window's view, [Noor]'s clipboard, the tube's brass mouth, the desk lamp, the sash, a bowl of Mars pebbles, the inkstand, the three tray pictures before a card is held, the pinboard's pins and the wall clock, which is digital.
 
 ## What a builder must picture to prove it
 
-At both sizes: each instruction page; card 4 held up, front and back, with its clock, all three trays and the tube's mouth uncovered; a card with five seconds left; a card filing itself at 0, with Florence's sentence; [Ama] behind four slips; the three consequences of card 6 at their last moment, with [Ravi]'s face at least 60 pixels across in the first; the split picture of [See another way]; a result with its checks and the pinboard half full; each of the three discovery slips at the moment it appears; the review with eight pinned cards, each readable; and the signs going up. All 24 consequence films exist as a contact sheet of their last moments.
+At both sizes: each instruction page; card 4 held up, front and back, with its clock, all three trays and the tube's mouth uncovered; a card with five seconds left; a card filing itself at 0, with Florence's sentence; [Noor] behind four slips; the three consequences of card 6 at their last moment, with [Tomas]'s face at least 60 pixels across in the first; the split picture of [See another way]; a result with its checks and the pinboard half full; each of the three discovery slips at the moment it appears; the review with eight pinned cards, each readable; and the signs going up. All 24 consequence films exist as a contact sheet of their last moments.
 
 ## The four things most likely to go wrong
 
-1. The held card covers a tray or [Ama]'s face at 1366 by 768. The card keeps its box and is not allowed to grow past it.
+1. The held card covers a tray or [Noor]'s face at 1366 by 768. The card keeps its box and is not allowed to grow past it.
 2. A consequence reads as a telling-off. Every bad consequence is mild and has a comic side, and nobody looks at the camera crossly.
 3. The clock is too fast for a slow reader, or so slow that nothing is rapid. The front of a card is one sentence and the back is three pictures, so that both can be taken in within ten seconds, and the two lengths are single constants that the pilot can change. A card that files itself is never a telling-off: its consequence plays like any other.
 4. The child files all eight without looking and learns nothing. The pinboard review and its sentence, which counts the trays truthfully, are the remedy, and the review must be inviting: every pinned card wobbles under the pointer.

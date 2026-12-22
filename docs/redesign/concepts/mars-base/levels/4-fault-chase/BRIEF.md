@@ -1,18 +1,18 @@
 # Level 4: Fault Chase
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W102 to W132 are in `../../WORDS-NEEDED.md`. About 8 minutes. Port 9334.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W102 to W132 are in `../../WORDS-NEEDED.md`. About 8 minutes. Port 9444.
 
 ## What this level is for
 
-Part 2: "Follow a bad robot action backwards to the true source of the error." Pip does something daft, and the child walks the Chain backwards from the action, opens each stage, and decides from what went in and what came out whether that stage is healthy. The child finds that a stage can do its job perfectly and still pass a mistake along, that changing a healthy part makes things worse, and, in the second case, that one fault can hide behind another. The kind of play is detective work, slow and careful, one stage at a time.
+Part 2: "Follow a bad robot action backwards to the true source of the error." Scoot does something daft, and the child walks the Chain backwards from the action, opens each stage, and decides from what went in and what came out whether that stage is healthy. The child finds that a stage can do its job perfectly and still pass a mistake along, that changing a healthy part makes things worse, and, in the second case, that one fault can hide behind another. The kind of play is detective work, slow and careful, one stage at a time.
 
 ## Place, camera, time and light
 
-Day 2, 19:20, in the Control Room. The room is lit by one warm lamp on the light table, with a dark window behind it showing the night sky and two small moons. It is dim, warm and readable. The camera stands at the near side of the table at a child's eye height and does not move in this level.
+Sol 2, 19:20, in the Control Room. The room is lit by one warm lamp on the light table, with a dark window behind it showing the night sky and two small moons. It is dim, warm and readable. The camera stands at the near side of the table at a child's eye height and does not move in this level.
 
 ## Who is there
 
-Commander Noor and Idris stand at the left end of the table, seen from the knees up, 300 pixels tall, lit by the lamp. Idris holds a torch. Kofi and Mei are seen in the window on the base, at the supper table in the Common Room. Pip is seen there too, at the light switch.
+Commander Noor and Idris stand at the left end of the table, seen from the knees up, 300 pixels tall, lit by the lamp. Idris holds a torch. Emeka and Mei are seen in the window on the base, at the supper table in the Common Room. Scoot is seen there too, at the light switch.
 
 ## The arrangement of the screen at 1280 by 720
 
@@ -26,13 +26,13 @@ Commander Noor and Idris stand at the left end of the table, seen from the knees
 
 ## The first case: the lights at supper
 
-Pip keeps switching the Common Room's lights off while four people are eating in it. The second symptom is that the Storeroom's lights are on and nobody is there. The line concerned is the one that watches whether a room has people in it, drawn in white with a footprint for its shape.
+Scoot keeps switching the Common Room's lights off while four people are eating in it. The second symptom is that the Storeroom's lights are on and nobody is there. The line concerned is the one that watches whether a room has people in it, drawn in white with a footprint for its shape.
 
 **What each stage shows when it is opened (`hab/chain-model.js`).**
 
 | Stage | What went in | What came out | The truth |
 |---|---|---|---|
-| Action | Keeper's decision card: lights off in the Common Room | Pip at the Common Room's switch, and the lights off | Healthy |
+| Action | Keeper's decision card: lights off in the Common Room | Scoot at the Common Room's switch, and the lights off | Healthy |
 | Decision | The brain's answer: the Common Room is empty | The decision card: lights off in the Common Room | Healthy |
 | Brain | The data at Keeper's inlet for the Common Room: no movement for ten minutes | The answer: the Common Room is empty | Healthy |
 | Data | At the sensor's end of the pipe: movement in the Common Room | At Keeper's end of the pipe, on the Common Room's inlet: no movement | The fault. Two pipes are crossed under the floor, the Common Room's and the Storeroom's. |
@@ -43,35 +43,35 @@ Pip keeps switching the Common Room's lights off while four people are eating in
 | Stage changed | What is seen |
 |---|---|
 | Sensor | The new sensor shows movement, as the old one did. Nothing else changes. |
-| Data | Kofi goes under the floor and uncrosses the two pipes. The Common Room's lights come on and stay on, the Storeroom goes dark, and supper begins again. This is the repair. |
+| Data | Emeka goes under the floor and uncrosses the two pipes. The Common Room's lights come on and stay on, the Storeroom goes dark, and supper begins again. This is the repair. |
 | Brain | A different card is put in. The lights in both rooms go on and off by turns. It is worse. "Put it back" appears. |
 | Decision | Keeper is restarted. The chord of the base stops for five seconds and returns. The lights go off again as before. |
-| Action | Pip is sent to its mat and Kofi holds the switch on by hand. The lights stay on only while he stands there, and his supper sits on the table. "Put it back" appears. |
+| Action | Scoot is sent to its mat and Emeka holds the switch on by hand. The lights stay on only while he stands there, and his supper sits on the table. "Put it back" appears. |
 
 ## The second case: Gerald's watering
 
-Pip has watered Gerald five times this evening. The saucer is full and Mei is holding Gerald out of the way. Gerald's line is green with a leaf for its shape, and its brain is a small Line brain of its own in Keeper's side slot.
+Scoot has watered Gerald five times this evening. The saucer is full and Mei is holding Gerald out of the way. Gerald's line is green with a leaf for its shape, and its brain is a small Line brain of its own in Keeper's side slot.
 
 | Stage | What went in | What came out | The truth |
 |---|---|---|---|
-| Action | The decision card: water Gerald | Pip pouring | Healthy |
+| Action | The decision card: water Gerald | Scoot pouring | Healthy |
 | Decision | The brain's answer: Gerald is thirsty | The decision card: water Gerald | Healthy |
 | Brain | The data: soil at 1 | The answer: Gerald is thirsty | It looks healthy, because 1 is dry. Its line is set at 9, where it should be at 3, and that cannot be seen while the data says 1. |
 | Data | At the probe's end: soil at 1 | At Keeper's end: soil at 1 | Healthy |
 | Sensor | Gerald's pot: the soil is soaking, and the probe is lying on the rim of the saucer, out of the soil | The probe's window: 1 | The first fault. The probe has been knocked out of the soil. |
 
-When the sensor stage is repaired, Mei pushes the probe back into the soil, and it shows 8. Pip waters Gerald once more all the same. The tiles' stamps are cleared except the sensor's, which shows a small spanner. Opened again, the brain stage now shows 8 going in and "Gerald is thirsty" coming out, and the brain card is seen with its line at 9. Repairing the brain stage puts the line's yellow handle on the pane, and the child drags it. At 2, 3 or 4 Pip stops and Gerald's saucer is emptied. At 5 to 8 Pip still waters too often. At 0 or 1 Gerald would be left dry, and Mei says so (W129).
+When the sensor stage is repaired, Mei pushes the probe back into the soil, and it shows 8. Scoot waters Gerald once more all the same. The tiles' stamps are cleared except the sensor's, which shows a small spanner. Opened again, the brain stage now shows 8 going in and "Gerald is thirsty" coming out, and the brain card is seen with its line at 9. Repairing the brain stage puts the line's yellow handle on the pane, and the child drags it. At 2, 3 or 4 Scoot stops and Gerald's saucer is emptied. At 5 to 8 Scoot still waters too often. At 0 or 1 Gerald would be left dry, and Mei says so (W129).
 
-If the child repairs the brain first, the line is set as above, and Pip still waters, because the data still says 1. The chase then leads to the sensor. Either order is a good chase.
+If the child repairs the brain first, the line is set as above, and Scoot still waters, because the data still says 1. The chase then leads to the sensor. Either order is a good chase.
 
 ## Step by step
 
-1. **Two pages** (W102, W103). The first says that Pip only does what Keeper's decision card says, so the place to begin is the action, and the way to go is backwards. The second is a page to try: the child opens the action tile, with "Show me".
+1. **Two pages** (W102, W103). The first says that Scoot only does what Keeper's decision card says, so the place to begin is the action, and the way to go is backwards. The second is a page to try: the child opens the action tile, with "Show me".
 2. **The symptoms.** The window shows the dark Common Room. Florence's sentence W104 says what is seen there and that the second round button shows another room.
 3. **The child opens stages** in any order. For each, Florence reads the two panes: this went in, and this came out, naming the stage (W105 to W109 for the first case). She gives no verdict. The child stamps each tile as they judge it.
-4. **The child repairs the stage they marked,** or presses "Change this part" on any open stage. The films of the table above play, each about six seconds. After a change that did not help, Florence says what is now seen (W130 for the sensor, W131 for the brain and for Pip, W132 for Keeper) and lays that stage's two panes on the board again (W110), and Noor's bubble asks what the evidence was (W111). After the repair, Kofi's bubble (W112) says from under the floor what he found, and Florence's sentence W113 says in order what the child looked at.
+4. **The child repairs the stage they marked,** or presses "Change this part" on any open stage. The films of the table above play, each about six seconds. After a change that did not help, Florence says what is now seen (W130 for the sensor, W131 for the brain and for Scoot, W132 for Keeper) and lays that stage's two panes on the board again (W110), and Noor's bubble asks what the evidence was (W111). After the repair, Emeka's bubble (W112) says from under the floor what he found, and Florence's sentence W113 says in order what the child looked at.
 5. **The trail.** A paper strip on the table shows the five small pictures of the Chain with the child's stamps and the order in which the stages were opened, as small figures 1 to 5. It is the record of the chase and it carries no mark.
-6. **The second case.** A held sentence with Mei's bubble (W114, W115) brings Gerald in. The child chases again. Florence's sentences are W116 to W124, which include the moment when the first repair has not stopped Pip (W121) and a sentence for each range of the line.
+6. **The second case.** A held sentence with Mei's bubble (W114, W115) brings Gerald in. The child chases again. Florence's sentences are W116 to W124, which include the moment when the first repair has not stopped Scoot (W121) and a sentence for each range of the line.
 7. **The hand-over.** Supper is finished at last in the window, with Gerald on the table. Commander Noor looks at the dark window. A line of dust is crossing the moons (W125).
 
 ## The discoveries
@@ -98,7 +98,7 @@ Field `chase`: `{ case1: { opened: [ stages in order ], changed: [ stages ], fou
 
 ## Sounds
 
-The lamp's quiet hum and the missing high note of nobody moving. A soft glass note as each tile lights, a step lower for each stage further back, so that walking backwards is heard as a falling scale. The stamps: a wooden knock. Pip's switch and its puzzled chirp. Kofi's voice from under the floor is a muffled murmur before his bubble opens. Water pouring, and Gerald's saucer.
+The lamp's quiet hum and the missing high note of nobody moving. A soft glass note as each tile lights, a step lower for each stage further back, so that walking backwards is heard as a falling scale. The stamps: a wooden knock. Scoot's switch and its puzzled chirp. Emeka's voice from under the floor is a muffled murmur before his bubble opens. Water pouring, and Gerald's saucer.
 
 ## The counts expected
 
@@ -106,7 +106,7 @@ Presses that only move on: at most 5. "Next" presses: 3. Decisions: at least 7 (
 
 ## The sample path for `play.mjs`
 
-Turn the pages; open the action; show the Storeroom; open the decision, the brain and the data, stamping each; stamp the data with the triangle; repair; second case: open from the action back to the sensor, stamp the sensor with the triangle, repair; see Pip water again; open the brain; stamp it; repair; drag the line to 3; go on. A second path, `--careless`, presses "Change this part" on the brain and on the action in the first case, puts each back, and then repairs the data. A third, `--brain-first`, repairs the brain before the sensor in the second case.
+Turn the pages; open the action; show the Storeroom; open the decision, the brain and the data, stamping each; stamp the data with the triangle; repair; second case: open from the action back to the sensor, stamp the sensor with the triangle, repair; see Scoot water again; open the brain; stamp it; repair; drag the line to 3; go on. A second path, `--careless`, presses "Change this part" on the brain and on the action in the first case, puts each back, and then repairs the data. A third, `--brain-first`, repairs the brain before the sensor in the second case.
 
 ## Names for `?at=`
 
@@ -121,10 +121,10 @@ Turn the pages; open the action; show the Storeroom; open the decision, the brai
 - The three marks (teal circle with a dot, red-orange triangle, small spanner) differ in shape, and no tile is ever yellow.
 - The dim room is readable: every face, every tile's name and the table's edge can be made out in the darkest picture.
 - A drag and a click-then-click both work for the stamps and for the line's handle.
-- No sentence, bubble or film blames Pip, Keeper, a brain or Idris.
+- No sentence, bubble or film blames Scoot, Keeper, a brain or Idris.
 
 ## The three things most likely to go wrong
 
-1. The two panes look alike for a healthy stage and the child sees nothing in them. Give every pane a picture that shows the thing itself (Pip at the switch, the decision card, the brain's answer as a picture of an empty room), so that "it matches" is a thing the child sees.
+1. The two panes look alike for a healthy stage and the child sees nothing in them. Give every pane a picture that shows the thing itself (Scoot at the switch, the decision card, the brain's answer as a picture of an empty room), so that "it matches" is a thing the child sees.
 2. The child stamps at random and repairs. The story button is drawn only when one triangle stands on the table, and Noor's question after a change that did not help is the only prompt; do not add more.
 3. The board, the window and the people crowd the picture. Keep the board dark except for the two lit panes, and keep Noor and Idris in the lamp's light at the left where nothing opens over them.

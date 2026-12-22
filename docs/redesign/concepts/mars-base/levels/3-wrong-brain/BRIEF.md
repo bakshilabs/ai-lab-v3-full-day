@@ -1,6 +1,6 @@
 # Level 3: Wrong Brain
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W71 to W101 are in `../../WORDS-NEEDED.md`. About 9 minutes. Port 9333.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W71 to W101 are in `../../WORDS-NEEDED.md`. About 9 minutes. Port 9443.
 
 ## What this level is for
 
@@ -8,11 +8,11 @@ Part 2: "Choose the right model or decision rule for a specific base problem." K
 
 ## Place, camera, time and light
 
-Day 2, 13:00, in the Control Room under the clear dome, in bright noon light. Through the wide window behind the table are the solar field and, on the far horizon, a thin brown band of dust haze. The camera stands at the long light table at a child's eye height and looks across it at Keeper, and does not move in this level.
+Sol 2, 13:00, in the Control Room under the clear dome, in bright noon light. Through the wide window behind the table are the solar field and, on the far horizon, a thin brown band of dust haze. The camera stands at the long light table at a child's eye height and looks across it at Keeper, and does not move in this level.
 
 ## Who is there
 
-Keeper is the left third of the picture. Commander Noor and Idris lean on the far side of the table at the right, seen from the waist up, 170 pixels tall. Idris winces and grins at each result. Pip waits by the door with its lamp turned towards the bench.
+Keeper is the left third of the picture. Commander Noor and Idris lean on the far side of the table at the right, seen from the waist up, 170 pixels tall. Idris winces and grins at each result. Scoot waits by the door with its lamp turned towards the bench.
 
 ## The three brain cards
 
@@ -66,9 +66,9 @@ As found: the Pattern brain is in the heat job, the Line brain is in the power j
 
 | Card | What happens | Mark |
 |---|---|---|
-| Line brain | No knock is big enough to cross its line. The pump jams and Kofi frees it with his wrench. | Cross |
+| Line brain | No knock is big enough to cross its line. The pump jams and Emeka frees it with his wrench. | Cross |
 | Tomorrow brain | The shaking is not growing, so it expects no trouble. The pump jams. | Cross |
-| Pattern brain | It knows the three knocks and the pause, and sends Pip with the oil can after ten minutes. The pump runs on. | Tick |
+| Pattern brain | It knows the three knocks and the pause, and sends Scoot with the oil can after ten minutes. The pump runs on. | Tick |
 
 Nobody is in any danger in any of these: a cold night, a dark hour with torches and a jammed pump are the worst that happens, and the window shows each as a small comedy.
 
@@ -80,7 +80,7 @@ Nobody is in any danger in any of these: a cold night, a dark hour with torches 
 4. **Make the battery last the night.** Commander Noor's bubble (W85) points at the haze and says that a dust storm is on its way. The three days are offered, with "A sunny day" first. Florence's sentences are W86 to W91. The first time a card that passed both easy days fails "Today", the two passing strips and the failing strip are held together on the table for the child to look at, with a held sentence (W92).
 5. **Look after the pump.** One card and one slot are left. The child may simply keep them, and may also run "This morning" with any card (W93 to W95).
 6. **The rack as the child leaves it.** Keeper's bubble (W96) reads out its three cards and jobs. If any job is kept with a card that did not earn a tick, nothing blocks the child: Florence lays that job's strip beside the best strip the child ran (W97) and the band offers "Change a card" and "Go on".
-7. **The hand-over.** The window shows the Common Room at supper time. The lights go out on the crew, and Pip's lamp is seen at the switch (W98).
+7. **The hand-over.** The window shows the Common Room at supper time. The lights go out on the crew, and Scoot's lamp is seen at the switch (W98).
 
 ## The discoveries
 
@@ -106,7 +106,7 @@ Field `brains`: `{ heat: { card, line, runs }, power: { card, runs, sawEasyFail 
 
 ## Sounds
 
-Each card has its own two notes when it seats. The marker's soft tick along the strip. The heater's tick in the window; a small "pop" when the lights go out; the pump's three knocks and a pause, which is a real rhythm the child can hear; Pip's oil can.
+Each card has its own two notes when it seats. The marker's soft tick along the strip. The heater's tick in the window; a small "pop" when the lights go out; the pump's three knocks and a pause, which is a real rhythm the child can hear; Scoot's oil can.
 
 ## The counts expected
 

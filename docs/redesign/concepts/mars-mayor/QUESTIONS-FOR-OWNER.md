@@ -18,15 +18,15 @@ The questions below remain. None of them holds up building: each is being built 
 
 ## 1. The four phrases of the record that put Florence's name on the machine. Built on the recommendation.
 
-The record names two mini-games "Florence Goes Too Far" and "Build Florence 2.0". Its final challenge is "Build an accountable Florence", and its first recap prompt is "What goals and boundaries should Florence have?". The one rule you kept is that Florence is never wrong, and on 30 November 2026 you said that in Mars Mayor the mistake belongs to a different machine. So the city has a service machine of its own, with the working name Tally, which does exactly what its rule says, and Florence stays at the child's side and reports.
+The record names two mini-games "Florence Goes Too Far" and "Build Florence 2.0". Its final challenge is "Build an accountable Florence", and its first recap prompt is "What goals and boundaries should Florence have?". The one rule you kept is that Florence is never wrong, and on 30 November 2026 you said that in Mars Mayor the mistake belongs to a different machine. So the city has a service machine of its own, with the working name Abacus, which does exactly what its rule says, and Florence stays at the child's side and reports.
 
-**Recommendation, and what is being built:** each of the four phrases is used exactly as the record gives it with the machine's name in place of "Florence" and no other word changed, for example "Tally Goes Too Far" and "What goals and boundaries should Tally have?". Your approved mission briefing, the badge title, the career sentence and the other two recap prompts are used exactly as approved.
+**Recommendation, and what is being built:** each of the four phrases is used exactly as the record gives it with the machine's name in place of "Florence" and no other word changed, for example "Abacus Goes Too Far" and "What goals and boundaries should Abacus have?". Your approved mission briefing, the badge title, the career sentence and the other two recap prompts are used exactly as approved.
 
 If you would rather the four phrases kept Florence's name, they are four entries in the writer's file and can be changed in a few minutes. The story on the screen would then need one sentence that explains whose machine it is.
 
 ## 2. The city machine's name. Built on the recommendation.
 
-Tally is a working name. A character who appears in every level of the last game is something you may wish to name yourself.
+Abacus is a working name. A character who appears in every level of the last game is something you may wish to name yourself.
 
 **Recommendation, and what is being built:** the writer proposes three names and uses the first until you choose.
 
@@ -36,9 +36,9 @@ In the final challenge an order arrives that looks like the mayor's and asks for
 
 **Recommendation, and what is being built:** keep it. If you think it too sharp, the alternative is that the Town Clerk stops the doors and explains.
 
-## 4. Who brings the six Mars games into one place, and who designs the map of Mars? Built on a stand-in.
+## 4. Who brings the six Mars games into one place, and who designs the map of Mars? Settled by the agreement.
 
-The six Mars directors wrote their plans at the same time and could not read one another's. The last section of this game's direction, "For agreement with the other Mars games", lists its people, its place, how the child arrives and leaves, and what it needs. Until the one map of Mars exists, the opening uses a plain stand-in with a single sign.
+The six Mars directors wrote their plans at the same time and could not read one another's. The last section of this game's direction, "For agreement with the other Mars games", lists its people, its place, how the child arrives and leaves, and what it needs. The agreement is `../mars-chapter/AGREEMENT.md`: it gives one cast, one place and one map of Mars, and this city is the settlement of the earlier games about fifteen years on.
 
 **Recommendation:** one design agent reads the six sections together and fixes the shared place, the shared names and the map of Mars, as the main session has already planned.
 
@@ -48,9 +48,9 @@ All twelve built games reuse the four pieces you chose for Eco Town, and you hav
 
 **Recommendation, and what is being built:** the four pieces are reused, with no music under the dust storm and the absurd morning. One new calm piece for the Mars chapter can be added whenever you next choose music.
 
-## 6. Shared parts that do not exist yet. Built on stand-ins.
+## 6. Shared parts. Built once for the six Mars games.
 
-The postcard reveal with the badge and the Discovery Stamp, the Passport, the frame for creative play with the three choices on a finished game, child-started read-aloud, and discovery points that belong to one attempt are shared parts that Part 2 asks for and that no game has. This game is built with a small stand-in for each, kept in its own folder so that the shared part can replace it in one place; the builders' rules describe each one. Read-aloud and the Passport have no stand-in: room is left for the first, and nothing shows the second.
+The postcard reveal with the badge and the Discovery Stamp, the Passport, the frame for creative play with the three choices on a finished game, child-started read-aloud, and discovery points that belong to one attempt are shared parts that Part 2 asks for and that no game has. The agreement of the six Mars plans has them built once, as one shared shell for the Mars chapter, with nothing for the Passport or read-aloud; the first version of this plan had a small stand-in for each, kept in its own folder so that the shared part could replace it in one place; the builders' rules describe each one. Read-aloud and the Passport have no stand-in: room is left for the first, and nothing shows the second.
 
 **Recommendation:** build the shared parts once for all eighteen games, as Part 2's own stage 2 says, and then replace the stand-ins.
 

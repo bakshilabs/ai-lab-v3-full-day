@@ -1,6 +1,6 @@
 # Part 1: Terrain Trainer
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads is listed in `../../WORDS-NEEDED.md` under the numbers given here and comes from the writer. A name in square brackets is a working name for a button and is not its label. About 8 minutes. Port 9142. Revised on 22 December 2026 to `docs/redesign/MARS-REVISION-BRIEF.md`: Beady's confidence is shown as a figure, and the test row is counted in figures.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads is listed in `../../WORDS-NEEDED.md` under the numbers given here and comes from the writer. A name in square brackets is a working name for a button and is not its label. About 8 minutes. Port 9422. Revised on 22 December 2026 to `docs/redesign/MARS-REVISION-BRIEF.md`: Beady's confidence is shown as a figure, and the test row is counted in figures.
 
 ## What this part is for
 
@@ -109,7 +109,7 @@ The three bars of "what Beady looked at" are the model's three weights. At the s
 10. **[Train again]** stands in the band, to the left of the way on, and is shown as soon as one frame is filled; it carries the turning outline. On the press Beady's lens sweeps along the shelf for three seconds, the three bars slide to their new lengths, and the test row is run again exactly as in step 3. The earlier row shrinks into a strip above the new one so that both can be seen; up to three earlier rows are kept, and the first row is always one of them. The count beside the row changes to the new figure, and the earlier strip keeps its own. Florence reports which pictures changed and which did not, and Beady's confidence on them, from one result object (W1.18, cases by how many of the four became right: none, some, all). The first time that at least one of t3, t4, t5 and t6 becomes right earns `tt-shelf`.
 11. **Trying again.** The child may empty frames, choose other pictures and press [Train again] without limit. A repeat runs the row at twice the speed, and Florence says so (W1.19). If the child has trained with a picture that mends nothing, Florence reports only what happened: the row is unchanged, and that picture looks like ones already on the shelf (W1.20).
 12. **[Keep this shelf]** (W1.21) appears at the right of the band after the first training and takes the turning outline from [Train again]. On the press Tomas slides the drawer shut and taps the shelf. Florence W1.22 reports the kept shelf and the row it gave, in the cases all six right, some wrong.
-13. **The end** (`?at=end`). Dr Amina leans in at the door with a real picture from the window, redder and rougher than any card, and holds it up to Beady. Beady tilts its head and shows no lamps. Dr Amina's bubble W1.23 (the real ground does not look quite like any of these). Florence W1.24 (so we will check each real place in more than one way). "Next" goes to Landing Zone Scout.
+13. **The end** (`?at=end`). Noor leans in at the door with a real picture from the window, redder and rougher than any card, and holds it up to Beady. Beady tilts its head and shows no lamps. Noor's bubble W1.23 (the real ground does not look quite like any of these). Florence W1.24 (so we will check each real place in more than one way). "Next" goes to Landing Zone Scout.
 
 ## Where the words wait, and which press is the next one
 

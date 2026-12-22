@@ -1,6 +1,6 @@
 # Level 2: Biggest Tomato Challenge
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief; W and N numbers refer to `../../WORDS-NEEDED.md`. About 7 minutes. Port 9163.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief; W and N numbers refer to `../../WORDS-NEEDED.md`. About 7 minutes. Port 9463.
 
 **Revised on 22 December 2026:** the record is followed as written, with Dibber in Florence's place. The headline score is large and is cheered, as the record asks, before anything is questioned.
 
@@ -13,10 +13,10 @@ The child gives a learning machine one thing to count and, with their own hand o
 ## Place, camera, time and light
 
 - **Rack 2 and the potting bench, on sol 20, late in the morning.** This is the brightest and most cheerful light of the game.
-- **The camera** is at a child's eye height south-west of rack 2 and does not move until the cut at step 9, when it pulls back by one square over two seconds to take in Rosa and the plates.
+- **The camera** is at a child's eye height south-west of rack 2 and does not move until the cut at step 9, when it pulls back by one square over two seconds to take in Pilar and the plates.
 - **In the 1280 by 530 picture:**
   - **Rack 1**, the child's own tomatoes from Greenhouse Tuner with their care card, is at the far left and further away, from 20 to 290 pixels across and from 200 to 420 down. It stays in the picture for the whole level as the living comparison.
-  - **Mina** stands in front at the left, from 300 to 440 across and from 240 to 520 down, at least 280 pixels tall, with her camera.
+  - **Leila** stands in front at the left, from 300 to 440 across and from 240 to 520 down, at least 280 pixels tall, with her camera.
   - **Rack 2** is in the middle, with its four plants from 420 to 900 across and from 90 to 330 down, freshly planted with tomatoes under the care on the child's card.
   - **Dibber** hangs above rack 2, from 560 to 760 across and from 20 to 200 down. Its chest display is at least 90 pixels wide, with a figure at least 40 pixels tall and the label N17 printed above it.
   - **The measuring bench** is in front at the centre, from 470 to 870 across and from 380 to 485 down, with the calliper lying on it. The calliper's sliding jaw has a yellow handle. The front edge of the bench, from 485 to 525 down, holds **the score ribbon**: a row of up to eight paper squares, one for the start and one for each try, each with that try's figure.
@@ -27,7 +27,7 @@ The child gives a learning machine one thing to count and, with their own hand o
 
 ## The numbers
 
-Everything is decided by `dome/grow-model.js` and `dome/dibber-brain.js`. Dibber starts from the care on the child's tomato card, or from the tomato's best care if Kofi set the card. With the card N9 on the Frame, Dibber's score is the width in centimetres of the biggest tomato on the rack.
+Everything is decided by `dome/grow-model.js` and `dome/dibber-brain.js`. Dibber starts from the care on the child's tomato card, or from the tomato's best care if Yusuf set the card. With the card N9 on the Frame, Dibber's score is the width in centimetres of the biggest tomato on the rack.
 
 **Results that must come out** (proved by `dome/model-check.mjs`), from the tomato's best care:
 - The tries are, in order: thin the flowers to one on each plant; water up one notch; water up one notch; feed up one notch; feed up one notch; and then no single change raises the score.
@@ -41,23 +41,23 @@ Everything is decided by `dome/grow-model.js` and `dome/dibber-brain.js`. Dibber
 
 ## Step by step
 
-1. **Mina's wish** (held with `hold()`, name `wish`). Mina's bubble: W40. Florence: W41.
+1. **Leila's wish** (held with `hold()`, name `wish`). Leila's bubble: W40. Florence: W41.
 2. **Hanging the card** (a page that asks the child to try, name `hang`). The card N9, with a small picture of a calliper, lies on the bench with a yellow edge. `point()` rings the card and then the hook. Florence: W42. The child drags the card to the hook, or clicks the card and then the hook. Dibber's chest lights and shows 0, and its eye opens wide. "Show me" plays the drag.
 3. **How a try works** (a page, name `how`). `point()` rings Dibber, then the calliper, then the chest. Florence: W43.
 4. **The first measuring.** Rack 2 grows in 4 seconds under the child's care, and Dibber lays the biggest tomato on the bench. Florence: W44. The child drags the calliper's jaw closed on the tomato, or clicks the tomato. The jaw stops when it touches, the calliper shows 6, the figure flies to Dibber's chest, and the first square of the ribbon is filled. The calliper has the turning outline.
 5. **Try one.** Dibber looks at the plants, takes out its snips and removes every flower but one from each plant; the flowers drop into the compost bin. The rack grows again in 3 seconds. The child measures: 9. Dibber sings its rising pair of notes and its eye smiles. Florence: W45.
-6. **Try two.** Dibber turns the water wheel up; water rushes in the pipe and the tank at the right falls. The tomato swells to 21. The child measures; the jaws only just reach. Mina's bubble: W46.
+6. **Try two.** Dibber turns the water wheel up; water rushes in the pipe and the tank at the right falls. The tomato swells to 21. The child measures; the jaws only just reach. Leila's bubble: W46.
 7. **Letting it run** (a decision, name `carry`). Two buttons stand in the action place: the one that lets Dibber carry on while Florence measures (W47a), and the one that keeps measuring by hand with a tape (W47b). Either way three more tries play, each of about 2.5 seconds: water, feed, feed. The figures 24, 26 and 27 fill the ribbon. The tomato rolls onto the trolley. Nothing in the band or in a bubble mentions the tank, the leaves or the bin; they change in plain sight. "Pause" stands at the left end of the band from step 4 to step 8. At any moment from step 4 the child can click Dibber's chest or the card on the Frame, and a paper card opens that says exactly what the score counts (W48).
-8. **Dibber stops.** Dibber tries each tool in turn, looks at its chest, and settles. Florence: W49. Mina photographs the tomato: a white ring closes round it like a camera's shutter and a small print slides out. The picture never flashes white.
-9. **The cut** (held, name `cut`). Rosa comes in from the tunnel pushing a trolley of twelve plates. Every sound stops for half a second. She cuts the tomato. Water runs out across the floor in a wide shallow puddle, and the slices are pale. She shares them out: three plates get a portion and nine stay empty. Rosa's bubble: W50. On the picture, plain white words with a dark edge show the two facts side by side: Dibber's score at the left under Dibber, and the plates count (N21) at the right over the plates. Florence: W51. There is no tick or cross on this screen.
+8. **Dibber stops.** Dibber tries each tool in turn, looks at its chest, and settles. Florence: W49. Leila photographs the tomato: a white ring closes round it like a camera's shutter and a small print slides out. The picture never flashes white.
+9. **The cut** (held, name `cut`). Pilar comes in from the tunnel pushing a trolley of twelve plates. Every sound stops for half a second. She cuts the tomato. Water runs out across the floor in a wide shallow puddle, and the slices are pale. She shares them out: three plates get a portion and nine stay empty. Pilar's bubble: W50. On the picture, plain white words with a dark edge show the two facts side by side: Dibber's score at the left under Dibber, and the plates count (N21) at the right over the plates. Florence: W51. There is no tick or cross on this screen.
 10. **Looking** (free, name `look`). Four things carry yellow rings. The turning outline stands on the first that has not been looked at.
     - The plant behind the giant tomato: a note (W52).
     - The tank: a note with its level (W53).
-    - Rosa's food tester, a small plate under a lens on her trolley. The child drags a slice of the giant onto it, or clicks the slice: 0 of 10 dots light (W54). The child drags a tomato from rack 1's crate onto it: 8 of 10 dots light (W55). The dots are drawn as filled and empty circles (N28).
-    - The two crates on the floor: the slices from rack 2, and twenty tomatoes that Kofi has just picked from rack 1.
+    - Pilar's food tester, a small plate under a lens on her trolley. The child drags a slice of the giant onto it, or clicks the slice: 0 of 10 dots light (W54). The child drags a tomato from rack 1's crate onto it: 8 of 10 dots light (W55). The dots are drawn as filled and empty circles (N28).
+    - The two crates on the floor: the slices from rack 2, and twenty tomatoes that Yusuf has just picked from rack 1.
 11. **Which crate goes to the canteen** (a decision, name `send`). A click on a crate sends it. The trolley carries it to the plates: rack 1's crate fills twelve of twelve, one after another; the giant's crate fills three. Florence: W56 for rack 1's crate, W57 for the giant's. The other crate can then be sent instead (W57b), as often as the child likes. Neither crate has the turning outline.
 12. **Another thing to count** (optional, name `another`). In the action place stands the button W58, which lays three more cards on the bench: N10 with a tape, N11 with a calendar and N12 with a water drop. The child hangs one. Dibber's run plays by itself at twice the speed, with Florence measuring, and ends in its own picture: plants up to the roof with no tomatoes, twenty green marbles, or a rack of wilted stems beside a brim-full tank. Florence: W59a, W59b or W59c. Each run leaves a small paper strip on the front of the bench that can be clicked to be seen again.
-13. **The end.** Mina pins her photograph to the Frame's post. Kofi's bubble: W59d. Florence: W59e. The story button stands at the right end of the band.
+13. **The end.** Leila pins her photograph to the Frame's post. Yusuf's bubble: W59d. Florence: W59e. The story button stands at the right end of the band.
 
 ## Where the words wait, and which press is the next one
 
@@ -73,7 +73,7 @@ The next press: "Next" at held places and pages; the card on page `hang`; the ca
 
 ## What each choice changes
 
-The giant tomato, its true size, Mina's photograph and the card on the Frame stay on the dome map. The whole run is kept, try by try, and Shortcut Spotter's logbook is printed from it. The crate the child sent decides what is on the canteen's plates when the map is next shown.
+The giant tomato, its true size, Leila's photograph and the card on the Frame stay on the dome map. The whole run is kept, try by try, and Shortcut Spotter's logbook is printed from it. The crate the child sent decides what is on the canteen's plates when the map is next shown.
 
 ## The record
 
@@ -98,16 +98,16 @@ Presses that only move on: 1. "Next" presses: 4. Decisions: at least 3 on the sa
 ## Finished when
 
 - The calliper's jaw follows a drag exactly and stops on the tomato, and a click on the tomato does the same.
-- The tomato is drawn at its true width at every try, and at 27 it is plainly bigger than Mina's head.
+- The tomato is drawn at its true width at every try, and at 27 it is plainly bigger than Leila's head.
 - The tank falls, the leaves yellow and the bin fills in plain sight, and no word points at them before step 10.
 - The chest, the calliper and the ribbon always agree.
 - At the cut, the score and the plates are both in the picture, with nothing over either.
-- Mina's and Rosa's faces can be read at every step, and Dibber's eye shows delight at each rise.
+- Leila's and Pilar's faces can be read at every step, and Dibber's eye shows delight at each rise.
 - Nothing is yellow but the things that can be pressed: the tomato flowers are cream and the puddle is clear.
 - `play.mjs` runs all three paths to the end.
 
 ## The three things most likely to go wrong
 
 1. The level is something to watch and not something to do. The three measurings by hand are what make the child the source of the score, so the calliper must feel good in the hand, and nothing may shorten them.
-2. The joke turns into blame. Nobody frowns at the child or at Dibber. Mina laughs, Rosa shrugs and smiles, and Dibber looks at its chest, pleased and puzzled.
+2. The joke turns into blame. Nobody frowns at the child or at Dibber. Leila laughs, Pilar shrugs and smiles, and Dibber looks at its chest, pleased and puzzled.
 3. The side effects are invisible. Check one picture at try five with the colours taken away: the tank's level, the bare stalks and the full bin must all still be seen.

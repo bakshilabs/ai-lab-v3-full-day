@@ -1,18 +1,18 @@
 # Level 8: the closing
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief; W and N numbers refer to `../../WORDS-NEEDED.md`. About 2 minutes of play, followed by the discussion with the teacher. Port 9169.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief; W and N numbers refer to `../../WORDS-NEEDED.md`. About 2 minutes of play, followed by the discussion with the teacher. Port 9469.
 
 The specification's record for the closing: a Mission Debrief and recap; the three recap prompts "What did Florence optimise?", "What is reward hacking?" and "Which measures make a better goal?"; the completion postcard and the role badge "Martian Farmer" with its career sentence; the Discovery Stamp and the fact "A Salad Grown in Space" on the same postcard for a child with 75 or more Discovery Points; and the hand-over to Mars Signal Crisis, which is that the colony's food system works but its communications become vulnerable.
 
 ## What this level is for
 
-The child looks back at what they did, in their own pictures. Florence asks the record's three recap prompts, each with evidence from the child's own game on the same screen. The child receives their postcard and badge. Then the next game's trouble shows itself in a small, gentle way: Mina sends her photograph to Earth, and it does not arrive whole.
+The child looks back at what they did, in their own pictures. Florence asks the record's three recap prompts, each with evidence from the child's own game on the same screen. The child receives their postcard and badge. Then the next game's trouble shows itself in a small, gentle way: Leila sends her photograph to Earth, and it does not arrive whole.
 
 ## Place, camera, time and light
 
 - **The canteen at night, after supper on the first clear evening after the storm.** The lamps are warm and low. Through the long window are the Garden Dome, glowing, the Studio dome, lit if the child has been there, a sky full of stars and one small blue point that is Earth.
 - **The camera** is at a child's eye height at the end of the long table and does not move until the hand-over.
-- **In the 1280 by 530 picture, behind the debrief board and the question sheets:** the Measure Frame hangs on the wall at the left, from 80 to 240 pixels across and from 60 to 420 down, with the child's four cards from the storm. Mina's photograph of the giant tomato hangs beside it. Rosa, Kofi and Tam sit at the table, from 300 to 760 across, each at least 200 pixels tall. Mina sits at a small radio desk under the window at the right, from 900 to 1040 across and from 220 to 480 down, with a screen from 1050 to 1230 across and from 200 to 340 down. Dibber is seen through the window, asleep on its post.
+- **In the 1280 by 530 picture, behind the debrief board and the question sheets:** the Measure Frame hangs on the wall at the left, from 80 to 240 pixels across and from 60 to 420 down, with the child's four cards from the storm. Leila's photograph of the giant tomato hangs beside it. Pilar, Yusuf and Emeka sit at the table, from 300 to 760 across, each at least 200 pixels tall. Leila sits at a small radio desk under the window at the right, from 900 to 1040 across and from 220 to 480 down, with a screen from 1050 to 1230 across and from 200 to 340 down. Dibber is seen through the window, asleep on its post.
 
 ## Step by step
 
@@ -41,7 +41,7 @@ Built with `question()` from the shared debrief module, with its "Give me a hint
 - **The hint (W255)** says in plain words what "optimise" means, to push one number as high as it will go, and sends the child to the card. **Florence's sentence for the answer she means (W256)** must say that Dibber pushed up exactly what the card counted and nothing else. **Her sentences for the other two (W257 and W258)** each state what the evidence on the sheet shows. **The evidence's movement:** the card N9 lifts, and a line is drawn from it to the figure on Dibber's chest.
 
 **Prompt 2 (W259) is the record's "What is reward hacking?", as written.**
-- **Evidence on the sheet:** the card on the Frame with the child's large tag, which carries the same two words, and under it two pictures side by side from the logbook, each 280 by 200, each with the same two small readings, Dibber's score and the plates. The first is Dibber cutting off the flowers, with the score rising from 6 to 9 and the plates falling. The second is Kofi picking twenty tomatoes from rack 1, with no score and twelve plates.
+- **Evidence on the sheet:** the card on the Frame with the child's large tag, which carries the same two words, and under it two pictures side by side from the logbook, each 280 by 200, each with the same two small readings, Dibber's score and the plates. The first is Dibber cutting off the flowers, with the score rising from 6 to 9 and the plates falling. The second is Yusuf picking twenty tomatoes from rack 1, with no score and twelve plates.
 - **The three answers:** a machine finds an easier way to raise its score than doing what people really wanted (W260, the answer Florence means); a machine breaks down and stops doing its work (W261, which the logbook answers, because Dibber worked without a fault and its score rose); a machine gets a higher score by doing its work better (W262, which the plates answer, because they fell).
 - **The hint (W263)** sends the child to the two readings under the first picture. **Florence's sentences: W264, W265 and W266.** **The evidence's movement:** in the first picture the score's figure rises while the plates empty.
 
@@ -54,7 +54,7 @@ After the last prompt Florence says one sentence (W275) that fits any set of ans
 
 ### 3. The postcard and the badge
 
-Built with the shared reveal when it exists, and until then with the stand-in that section 10 of `../../BUILDER-RULES.md` specifies. Every child receives the completion postcard and the badge. A child with 75 or more Discovery Points when the mission was completed also receives the Discovery Stamp and the fact on the same postcard. This game supplies:
+Built with `reveal()` of the shared shell of the Mars chapter (`../../../mars-chapter/shell/rewards.js`). Every child receives the completion postcard and the badge. A child with 75 or more Discovery Points when the mission was completed also receives the Discovery Stamp and the fact on the same postcard. This game supplies:
 
 - **The picture on the front of the postcard:** the child's own Garden Dome seen from outside at the blue sunset, with the pennant in the child's colour, the three racks green inside, and Dibber's eye as one small bright point. It is made from the record, so that no two children's cards need be the same.
 - **The badge:** the title "Martian Farmer", as a round cloth badge with a tomato plant under a dome. **The career sentence,** exactly as the owner gave it: “Agricultural engineers develop systems that help plants grow in challenging environments.”
@@ -64,8 +64,8 @@ Built with the shared reveal when it exists, and until then with the stand-in th
 
 ### 4. The hand-over
 
-1. **Mina sends her photograph** (held with `hold()`, name `send`). The camera glides for two seconds to Mina at the radio desk. On her screen is her photograph of tonight's supper: twelve plates. Mina's bubble: W222. A bar under the picture begins to fill towards a small Earth.
-2. **It does not arrive whole** (held, name `stutter`). The bar stops, goes back a little, and fills in fits. The copy that Earth sends back appears beside the first: the same photograph with a third of it missing in grey blocks. Outside the window the dish on the mast turns a little to one side and back. Mina's bubble: W223. Tam's bubble: W224. Florence: W225, which must state only what is seen: the photograph was sent whole and came back with parts missing.
+1. **Leila sends her photograph** (held with `hold()`, name `send`). The camera glides for two seconds to Leila at the radio desk. On her screen is her photograph of tonight's supper: twelve plates. Leila's bubble: W222. A bar under the picture begins to fill towards a small Earth.
+2. **It does not arrive whole** (held, name `stutter`). The bar stops, goes back a little, and fills in fits. The relay hands back its own copy of what it passed on, and it appears beside the first: the same photograph with a third of it missing in grey blocks. Outside the window the dish on Crater Mast turns a little to one side and back. It is the relay's copy and not an answer from Earth, which would take 40 minutes. Leila's bubble: W223. Emeka's bubble: W224. Florence: W225, which must state only what is seen: the photograph was sent whole and came back with parts missing.
 3. **The last choices** (name `choices`). Three buttons stand in the action place at the bottom centre, from 340 to 940 across and from 450 to 515 down, with the record's own words: "Continue Creating", which opens the Studio dome as the child left it; "Replay Mission", which opens the dome map with every level open and makes no discovery twice; and "My Discoveries", which shows the badge, the postcard and the Passport label "Rewards and feedback" with the discoveries book. The same three are offered whenever a child opens the finished game again. If the shared shell for them exists, it is used in place of the level's own three buttons. The story button at the right end of the band goes to the Mars map (W229) and has the turning outline.
 4. **The Mars map.** The game ends to the Mars map with `?from=mfarm`, where Mars Farm is marked as finished and the next sign is that of Mars Signal Crisis.
 
@@ -111,4 +111,4 @@ Move through the board. Answer question 1 with the answer Florence means; ask fo
 
 1. A prompt reads as a test. The record calls them supportive: Florence's sentence for any answer states what the evidence shows and never says "wrong".
 2. The fact side covers Florence's sentence, as happened in games 7 to 12 before the repair. Use the shared module as repaired and picture the moment.
-3. The hand-over is alarming. It is a small oddity at the end of a happy evening: Mina is puzzled and curious, Tam scratches his head, and the supper goes on.
+3. The hand-over is alarming. It is a small oddity at the end of a happy evening: Leila is puzzled and curious, Emeka scratches his head, and the supper goes on.

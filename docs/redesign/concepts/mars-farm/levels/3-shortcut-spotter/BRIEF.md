@@ -1,6 +1,6 @@
 # Level 3: Shortcut Spotter
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief; W and N numbers refer to `../../WORDS-NEEDED.md`. About 8 minutes. Port 9164.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief; W and N numbers refer to `../../WORDS-NEEDED.md`. About 8 minutes. Port 9464.
 
 **Revised on 22 December 2026:** the record is followed as written, with Dibber in Florence's place. The record's resource flows, crop quality and suspicious behaviour indicators are on the screen, the large tag carries the record's term "reward hacking", and the second case is the record's own subtle shortcut, less feed for a quicker harvest.
 
@@ -15,8 +15,8 @@ The child is a detective in a quiet greenhouse before sunrise. There is a logboo
 - **The east half of the dome on sol 26, early.** The lamps are off. The light is cool and blue, the sky outside is deep blue-grey with a pale band low in the east, and one work lamp on the bench throws a warm pool of light. The picture must be blue and readable and never black: every label, every face and the floor can be made out.
 - **The camera** is at a child's eye height near the west door, looking east. It does not move.
 - **In the 1280 by 530 picture:**
-  - **The giant tomato** sits on its trolley at the left, from 40 to 280 pixels across and from 200 to 420 down, sagging, with a paper crown and a dry ring on the floor where the puddle was. Rosa's food tester stands on a stool beside it, from 285 to 355 across and from 340 to 430 down, with a pale slice on it.
-  - **Kofi** stands behind the left end of rack 2, from 300 to 400 across and from 130 to 420 down, at least 290 pixels tall, with a torch.
+  - **The giant tomato** sits on its trolley at the left, from 40 to 280 pixels across and from 200 to 420 down, sagging, with a paper crown and a dry ring on the floor where the puddle was. Pilar's food tester stands on a stool beside it, from 285 to 355 across and from 340 to 430 down, with a pale slice on it.
+  - **Yusuf** stands behind the left end of rack 2, from 300 to 400 across and from 130 to 420 down, at least 290 pixels tall, with a torch.
   - **Rack 2** is in the middle, from 420 to 860 across and from 120 to 380 down: four yellowed plants, each with one bare stalk. Its water wheel is at its left end, from 425 to 475 across and from 300 to 370 down. Its heater is in the middle, from 610 to 660 across and from 330 to 380 down. Its feed bottle is at its right end, from 800 to 850 across and from 300 to 370 down. Its lamp bar is above it, from 90 to 110 down. The tomato care card is clipped to its left post.
   - **The Measure Frame** hangs at the top, from 600 to 740 across and from 20 to 150 down, with the card N9.
   - **Dibber** rests on its post at the right of the rack, from 880 to 1000 across and from 40 to 260 down, with its eye half closed and its chest still showing 27.
@@ -49,7 +49,7 @@ The case is the child's own first run with the card N9, read from the record fie
 ## Step by step
 
 1. **Three instruction pages** (`pages()`, `seen: 'marsfarm.spotter.told'`).
-   - Page `told-1`. Kofi shines his torch along the rack. Kofi's bubble: W60. Florence: W61. `point()` rings the giant tomato and then Dibber's chest.
+   - Page `told-1`. Yusuf shines his torch along the rack. Yusuf's bubble: W60. Florence: W61. `point()` rings the giant tomato and then Dibber's chest.
    - Page `told-2`. `point()` rings the logbook and then the tag tray. Florence: W62.
    - Page `told-3`, the page that asks the child to try. `point()` rings the second picture of the logbook. Florence: W63. The page is complete when a logbook picture is open. "Show me" opens the second picture.
 2. **The investigation** (free, name `search`). Everything below carries a yellow ring or a yellow edge and can be clicked in any order. One note or one logbook picture is open at a time, above the thing clicked, and it closes when another opens. Florence: W64, which stays in the band while the child searches and names the three things that can be done: read the logbook, look round the dome, and hang a tag.
@@ -63,11 +63,11 @@ The case is the child's own first run with the card N9, read from the record fie
    - On a plant's leaves or roots, the giant tomato or the food tester: the tag slides back. Florence: W85, which must say that this is what happened and not something Dibber did.
    - On Dibber: the tag slides back. Florence: W86.
    - A tag dropped on nothing returns to the tray, and Florence says a kind word (W87).
-5. **The large tag** (a decision, name `big`). The large tag can be dragged from the start. When two small tags are hung, Kofi's bubble asks the question of the level: W88. No thing has the turning outline.
+5. **The large tag** (a decision, name `big`). The large tag can be dragged from the start. When two small tags are hung, Yusuf's bubble asks the question of the level: W88. No thing has the turning outline.
    - On the card on the Frame: the tag hangs across the card. Dibber opens its eye fully and nods. Florence: W89a, which must also say in one sentence what "reward hacking" means: the machine found an easier way to raise its score than the thing people meant.
    - On Dibber: the tag slides back. Florence: W86.
    - On anything else: the tag slides back. Florence: W89b.
-6. **The result of the level, evidence first, and held** (`hold()`, name `result`). The lamps come on, and the picture warms. The tags are seen where the child hung them. Florence says one whole sentence for the case: W89c when three shortcuts and the card are tagged, W89d when fewer are. Then a tick is drawn for the first case and a dash for the second. Kofi's bubble: W89e.
+6. **The result of the level, evidence first, and held** (`hold()`, name `result`). The lamps come on, and the picture warms. The tags are seen where the child hung them. Florence says one whole sentence for the case: W89c when three shortcuts and the card are tagged, W89d when fewer are. Then a tick is drawn for the first case and a dash for the second. Yusuf's bubble: W89e.
 7. **Trying again and going on.** The story button stands at the right end of the band from the moment the first small tag hangs, and it is never held back. In the action place after the result: the button to search again (W89f), which keeps every tag and lets the child add the rest. A second button always offers the second case (W89g), the fastest harvest, from the child's own run with the card N11 if the record holds one and otherwise from the ready-made run. It is the same loop with two shortcuts that happen at once, as the record asks: picking everything early, and cutting the feed twice to be quicker still, which is the subtle one. Rack 2 holds twenty green tomatoes the size of marbles on pale plants, the calendar on the bench shows sol 4, the feed bottle is full and its dropper is at notch 0, and the food tester lights no dots. The words W66 to W82 are replaced by W241 to W250.
 
 ## Where the words wait, and which press is the next one
@@ -92,7 +92,7 @@ Field `spotter`: `{ case, opened: [...], looked: [...], potted: [...], tags: [{ 
 
 ## Sounds
 
-A huge quiet: the fans low, one drip, no bees until the lamps come on. Kofi's torch click; paper sliding as a logbook picture opens; the glass cover's chime and a small rush for the test pot; a tag's rustle and the tick of its pin; a soft slide when a tag returns; Dibber's two sleepy notes; the lamps humming on and the bees waking at the result. No music in this level.
+A huge quiet: the fans low, one drip, no bees until the lamps come on. Yusuf's torch click; paper sliding as a logbook picture opens; the glass cover's chime and a small rush for the test pot; a tag's rustle and the tick of its pin; a soft slide when a tag returns; Dibber's two sleepy notes; the lamps humming on and the bees waking at the result. No music in this level.
 
 ## The counts expected
 
@@ -121,4 +121,4 @@ Turn three pages, opening the second logbook picture on the third. Click the com
 
 1. The picture is crowded. There are fourteen things to click. Only they carry yellow, each has clear space round it as placed above, and nothing else in the picture is bright.
 2. The child tags by trial and error. The fact Florence gives after a tag that slides back must send the child to the logbook and the care card, which is where the answer can be read.
-3. The last step reads as "Dibber was bad". Dibber's nod, Kofi's bubble and Florence's sentence must all carry the same idea: Dibber did what the score counted, and people chose what it counted.
+3. The last step reads as "Dibber was bad". Dibber's nod, Yusuf's bubble and Florence's sentence must all carry the same idea: Dibber did what the score counted, and people chose what it counted.

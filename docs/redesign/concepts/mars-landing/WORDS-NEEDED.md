@@ -1,5 +1,7 @@
 # Mars Landing: the words needed from the writer
 
+**`../mars-chapter/AGREEMENT.md` wins wherever this file differs from it.** It is the agreement of the six Mars games of 22 December 2026: one cast, one geography, the journeys between games, the map of Mars, the shared shell (the postcard, badge and stamp reveal, the three choices on a finished mission, the creative-play frame, attempts, clocks and gauges), the record keys and the ports. The names, places and ports in this file were changed that day to match it.
+
 Revised on 22 December 2026 to `docs/redesign/MARS-REVISION-BRIEF.md`. The numbers marked "changed" or "new" below differ from the first list; every other number stands.
 
 The director wrote no words for children. This file lists every sentence, label and name that the game needs, with its number, where it shows and what it must say. The writer writes them to the house rules in `tools/text/prompt.md` and the owner's word rules. A builder uses the writer's file word for word and leaves a place empty until its words arrive.
@@ -31,7 +33,7 @@ The director wrote no words for children. This file lists every sentence, label 
 
 ## Names needed (each one to three words)
 
-N1 the lander (working name Petrel). N2 the terrain reader (Beady). N3 the radar (Ping). N4 the height gauge. N5 Petrel's landing guide. N6 the bouncing probes (Bouncers). N7 the rover (Trundle). N8 the basin (Copper Basin). N9 to N12 the four places (Pale Pan, Crate Flats, Striped Shelf, Kettle Rim). N13 the ridge (Longridge). N14 to N20 the things of the expedition country (Glitter Bank, Table Rock, High Step, Old Dusty, the old weather mast, the marble field, the crater's lip). N21 the final challenge's name on its sign (working name Touchdown). N22 the closing's name on its sign. N23 the opening's name on its sign. N24 the name of the game's own map (the Landing Chart).
+N1 the lander (working name Petrel). N2 the terrain reader (Beady). N3 the radar (Ping). N4 the height gauge. N5 Petrel's landing guide. N6 the bouncing probes (Bouncers). N7 the rover (Dawdle). N8 the basin (Copper Basin). N9 to N12 the four places (Pale Pan, Crate Flats, Striped Shelf, Kettle Rim). N13 the ridge (Longridge). N14 to N20 the things of the expedition country (Glitter Bank, Table Rock, High Step, Old Dusty, the old weather mast, the marble field, the crater's lip). N21 the final challenge's name on its sign (working name Touchdown). N22 the closing's name on its sign. N23 the opening's name on its sign. N24 the name of the game's own map (the Landing Chart).
 
 ## The Landing Chart (`game/`)
 
@@ -40,7 +42,7 @@ W-chart.1 to W-chart.9: Florence's one sentence under the chart, one for each st
 ## Part 0, the opening
 
 - W0.1 Florence, during the ride: we have left the station behind, and the red light ahead is Mars. Stays for 12 seconds.
-- W0.2 Florence, held: we are in orbit round Mars; this is Zara, Tomas and Dr Amina.
+- W0.2 Florence, held: we are in orbit round Mars; this is Zara, Tomas and Noor.
 - W0.3 (changed) The mission briefing. The record's approved words are: "You're getting ready to land on Mars! But its surface doesn't always look like the practice map, and Florence's information might be incomplete. Can you adapt your plan and begin exploring?" The only change allowed is the smallest one that stops the sentence saying that Florence can be incomplete: the two words "Florence's information" are replaced by a short name for the lander's instruments (for example "the lander's information" or "Beady's information"), and every other word, the punctuation and the order stay exactly as they are. May be split into two held sentences at a full stop.
 - W0.4 Zara's bubble: those three crates are our supplies, and they are why we land here.
 - W0.5 Florence: we need safe ground, near enough to reach the crates.
@@ -69,7 +71,7 @@ W-chart.1 to W-chart.9: Florence's one sentence under the chart, one for each st
 - W1.20 Florence: the row is unchanged, and the picture you added looks like ones already on the shelf.
 - W1.21 Button: keep this shelf. Also the button: train again.
 - W1.22 Florence on the kept shelf, two cases: all six right; some still not right, named by kind.
-- W1.23 Dr Amina's bubble: the real ground does not look quite like any of these.
+- W1.23 Noor's bubble: the real ground does not look quite like any of these.
 - W1.24 Florence: so we will check each real place in more than one way.
 - W1.25 (new) The count beside a test row, six cases, each a whole phrase with its figure: Beady was right about 2 of 6, and so on for 3, 4, 5 and 6, and for a row with fewer than 2.
 - W1.6, W1.14, W1.18 and W1.22 (changed) may each give Beady's confidence figure where the brief's tables give one.
@@ -125,7 +127,7 @@ W-chart.1 to W-chart.9: Florence's one sentence under the chart, one for each st
 - W4.5 (changed) Florence: from here Petrel keeps sinking and nothing waits; you can change the guide or the aim at any time on the way down.
 - W4.6 (changed) Button: begin the glide.
 - W4.7 (changed; live) Florence at 4,500 metres, two cases by the storm's direction: Beady's confidence that the rock field, or the ridge, is safe has risen to 97, and Ping shows the same bumps as before.
-- W4.8 Dr Amina's bubble, two cases: those are the rocks, or that is the ridge, that we looked at this morning.
+- W4.8 Noor's bubble, two cases: those are the rocks, or that is the ridge, that we looked at this morning.
 - W4.9 Florence on a weather picture: three cards by two directions (six): where the dust is at that time.
 - W4.10 Florence on the lever, three cases: Beady guides; both guide; Ping guides.
 - W4.11 Florence on the aim, two cases.
@@ -183,16 +185,16 @@ W-chart.1 to W-chart.9: Florence's one sentence under the chart, one for each st
 - W6.11 Florence: choose where your flag will stand. W6.12 Button: the flag stands here.
 - W6.13 The result row's short name: looked before landing.
 - W6.14 (changed) Florence on the result, six cases by choice and truth, each with the fuel it used. None blames; the feeler strike and the dip are called a failed set-down and a failed move, and those cases and the lucky set-down say what was not yet known at the moment of the choice.
-- W6.15 Dr Amina's bubble: there is a whole world out there that nobody has seen.
+- W6.15 Noor's bubble: there is a whole world out there that nobody has seen.
 - W6.16 Florence: this is a practice touchdown.
 
 ## Part 7, Mars Expedition Studio
 
-- W7.1 Florence: this is yours to explore; click the ground and Trundle will drive there.
+- W7.1 Florence: this is yours to explore; click the ground and Dawdle will drive there.
 - W7.2 to W7.6, W7.10 Buttons: camera; take the photograph; back to driving; album; take it out; close.
 - W7.7 The question before a photograph is taken out; W7.8, W7.9 its two answers.
 - W7.11 Florence: the album is full; take one out if you want to add another.
-- W7.12 to W7.20 Florence, the first time Trundle is near each of the nine things: what it is, in one sentence. Each must make plain that it belongs to this story: Old Dusty and the mast are old equipment of an earlier pretend expedition, and nothing suggests that anything lived here.
+- W7.12 to W7.20 Florence, the first time Dawdle is near each of the nine things: what it is, in one sentence. Each must make plain that it belongs to this story: Old Dusty and the mast are old equipment of an earlier pretend expedition, and nothing suggests that anything lived here.
 - W7.21 Florence after the first photograph: it is in the album.
 - W7.22 Florence after forty quiet seconds: there is something on the skyline; nine variants, one for each thing, none of which says how many there are.
 - W7.23 The album's first page: an invitation to fill it with what the child most wants to show someone.
@@ -206,7 +208,7 @@ W-chart.1 to W-chart.9: Florence's one sentence under the chart, one for each st
 - W8.9 to W8.11 (changed) The second page's three statements of what the day showed: Beady is confident about ground that looks like its practice pictures; when Mars stopped looking like them, Beady's confidence stopped meaning what it had meant; more than one instrument, and a person who looks at the evidence, kept the landing safe.
 - W8.12 Florence at the postcard: one celebratory sentence that names the badge.
 - W8.13 The question for the whole group: what changed between the pictures Beady learned from and the real Mars?
-- W8.14 Dr Amina's bubble: tomorrow we open those.
+- W8.14 Noor's bubble: soon we open those. It must not say "tomorrow", because the next game begins some sols later.
 - W8.15 Florence: a base is more than one machine, and that is the next story.
 - W8.16 Zara's bubble: that pale blue star is home.
 - W8.q1, q2, q3 (changed) are not written: the three questions are the record's three prompts, used exactly. W8.q1a to c, q2a to c, q3a to c (changed) Their answers, three of the same form and length for each, as `levels/8-closing/BRIEF.md` now gives them. W8.q1r, q2r, q3r (changed) Florence's replies, with four, five and five variants. W8.q1c1, q2c1, q3c1 The clue for "Give me a hint" before answering. W8.q1h, q2h, q3h The hint after each of the two other answers (six).

@@ -1,6 +1,6 @@
 # Level 6: One Cause (the final challenge)
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W171 to W189 and W275 to W280 are in `../../WORDS-NEEDED.md`. About 4 minutes. Port 9336. "One Cause" is a working name.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads comes from the writer's file; the numbers W171 to W189 and W275 to W280 are in `../../WORDS-NEEDED.md`. About 4 minutes. Port 9446. "One Cause" is a working name.
 
 This brief was revised on 22 December 2026 to `docs/redesign/MARS-REVISION-BRIEF.md`. The night is now played in real time against the three glass gauges, and it can be lost and tried again.
 
@@ -12,17 +12,17 @@ No discovery is made here, as Part 2 says. When this level ends, the game record
 
 ## Place, camera, time and light
 
-Day 3 into Day 4, from 02:10 to 06:30. The storm is still blowing. Every scene is deep blue and readable, with torchlight and the teal floor strips.
+Sol 3 into Sol 4, from 02:10 to 06:30. The storm is still blowing. Every scene is deep blue and readable, with torchlight and the teal floor strips.
 
 - **The Control Room** is seen as in Fault Chase, with the camera at the near side of the light table. It does not move.
 - **The mast camera** is a view from the base's own mast, looking down at the power sensor on its post at the edge of the solar field, 240 pixels tall, with the dark panels behind it and dust streaming across. A thin dark frame with rounded corners shows that it is a camera's view.
-- **The Storeroom** is seen from its doorway: rough rock walls, two warm lamps, crates, and the battery, a block as tall as Kofi with a glass tube up its side.
-- **The close view** of the repair is at the power sensor itself: its glass face fills a circle 300 pixels across in the middle of the picture, with Pip's arm and brush coming in from the right and Pip's lamp lighting it.
+- **The Storeroom** is seen from its doorway: rough rock walls, two warm lamps, crates, and the battery, a block as tall as Emeka with a glass tube up its side.
+- **The close view** of the repair is at the power sensor itself: its glass face fills a circle 300 pixels across in the middle of the picture, with Scoot's arm and brush coming in from the right and Scoot's lamp lighting it.
 - **The recovery** is seen from the base view of section 7 of the direction, at night and then at dawn.
 
 ## Who is there
 
-All four people are in the Control Room in pyjamas, jumpers and blankets, with torches: Noor and Idris at the left, 300 pixels tall from the knees up, and Kofi and Mei, who holds Gerald, at the right. Keeper's eyes are dimmed. Pip is by the door, and later outside.
+All four people are in the Control Room in pyjamas, jumpers and blankets, with torches: Noor and Idris at the left, 300 pixels tall from the knees up, and Emeka and Mei, who holds Gerald, at the right. Keeper's eyes are dimmed. Scoot is by the door, and later outside.
 
 ## What is true (`hab/chain-model.js`, the night case)
 
@@ -35,17 +35,17 @@ The violet line begins at the power sensor outside. Its glass face is caked with
 | Where the child puts the triangle | What happens when it is repaired |
 |---|---|
 | The power sensor | The repair. See step 6. |
-| A brain | Kofi changes that card in 20 seconds. Keeper still saves power in all three systems, that system's gauge drops by 2, and the crew pull their blankets closer. |
+| A brain | Emeka changes that card in 20 seconds. Keeper still saves power in all three systems, that system's gauge drops by 2, and the crew pull their blankets closer. |
 | Keeper's decision | Keeper is restarted, the chord stops for five seconds, all three gauges drop by 1, and the same three cards drop into its window again. |
 | A machine, a room's sensor or a room's pipe | That part is opened and found in order. It takes 20 seconds. |
-| The violet pipe | Kofi looks under the floor and finds it sound. It takes 20 seconds. |
-| The battery | Kofi reads its glass tube aloud: 7. Nothing is changed. |
+| The violet pipe | Emeka looks under the floor and finds it sound. It takes 20 seconds. |
+| The battery | Emeka reads its glass tube aloud: 7. Nothing is changed. |
 
 **The clock and the gauges.** The three glass gauges of section 13 of the direction stand at the top right of every picture of this level, and each begins the night at 8. The clock begins to run when the child closes the page of step 2. While Keeper is saving power, every gauge falls by 1 at every full 30 seconds, so with nothing done all three reach 0 at 4 minutes. The clock runs in every view, also in the mast camera, the Storeroom and the close view. It stops while "Pause" is on, and for good when the power sensor's figure reaches 7. The base's digital clock shows 02:10 at the start and moves one minute for every 6 seconds of play.
 
 **What a repair that did not help costs.** The table's "ten minutes" are replaced by these. A repair to a machine, a room's sensor, a room's pipe or the violet pipe takes 20 seconds of the running clock and changes nothing. Changing a brain card takes 20 seconds and drops that system's gauge by 2 at once, because the new card must learn the room again; "Put it back" appears and costs nothing. Restarting Keeper stops every machine for 5 seconds and drops all three gauges by 1. Reading the battery's tube costs nothing but the seconds it takes.
 
-**The night is lost** when any gauge reaches 0. The clock stops, Commander Noor gives the order (W275), and the film of the lost storm of level 5 plays in the night's blue: the crew in suits walk to the rover with Pip and sit in it with its lamps on, safe and warm. The story button is "Try the night again" (W276). It plays the level from the board of step 3 with the gauges at 8. Every tile the child had opened keeps its teal circle, and the violet line stays lit as far as the child had followed it. After two lost nights in one visit, the gauges fall by 1 every 45 seconds, and Noor's bubble (W277) says that the wind is dropping a little. The level is finished only when the sensor has been cleaned.
+**The night is lost** when any gauge reaches 0. The clock stops, Commander Noor gives the order (W275), and the film of the lost storm of level 5 plays in the night's blue: the crew in suits walk to the rover with Scoot and sit in it with its lamps on, safe and warm. The story button is "Try the night again" (W276). It plays the level from the board of step 3 with the gauges at 8. Every tile the child had opened keeps its teal circle, and the violet line stays lit as far as the child had followed it. After two lost nights in one visit, the gauges fall by 1 every 45 seconds, and Noor's bubble (W277) says that the wind is dropping a little. The level is finished only when the sensor has been cleaned.
 
 ## The arrangement of the screen at 1280 by 720
 
@@ -73,10 +73,10 @@ When the board opens, Florence's sentence W278 gives the gauges' figures. W279 f
 3. **The child opens tiles.** Florence reads the two panes of each (W174 for a healthy stage of any line, in a form that takes the stage and the system; W175 for a brain, which names both things that went in). When the child has opened two brains, Florence lays their panes side by side on the table for four seconds and says what both were told (W176). She does not say what it means.
 4. **Following the violet line.** A click on the outlet sends a slow violet star back along the pipe, out through the wall, and the picture cuts to the mast camera as the star reaches the sensor (W177). The sensor's card shows 0 (W178).
 5. **The witness.** In the Storeroom, a click on the glass tube reads 7 (W179). When the child has seen both, Florence says the two figures and where each came from (W180).
-6. **The mark and the repair.** The child places the triangle and presses "Repair what I marked". For any place but the power sensor, the film of the table plays and Florence says what was found there (W181, in a form that takes the place). For the power sensor, Pip rolls out through the Airlock into the storm, and the close view opens.
+6. **The mark and the repair.** The child places the triangle and presses "Repair what I marked". For any place but the power sensor, the film of the table plays and Florence says what was found there (W181, in a form that takes the place). For the power sensor, Scoot rolls out through the Airlock into the storm, and the close view opens.
 7. **The child brushes the glass.** One sentence in the band (W182), not held, with "Show me" as a still yellow button; the clock is still running. The child holds the mouse button and moves across the glass, and the dust comes away under the brush. Six clicks on the glass do the same, a patch for each. The sensor's figure climbs in whole steps as the glass clears, from 0 to 7, and at 7 the glass gleams once, the clock stops and the gauges stop falling.
 8. **The recovery,** which the child watches and which takes about 25 seconds. Violet stars run in along the pipe. In Keeper's window the three cards turn over one by one. From the base view at night the lights come up room by room from west to east, each with its note; the heater's bars glow; the ribbons lift; the pump thumps; Gerald stands up; the crew cheer under the dome; the three glass gauges climb back to 10 one figure at a time; and the chord is whole. Then the night runs on to 06:30 in eight seconds: the dust thins, the sky clears, and the sun rises over the plain with a cool blue glow round it while every window shines gold. Florence's sentence W183 is in the band throughout, and W184 follows at dawn: it says in order what the child did, from the three brains to the brush.
-9. **A backup, which is the child's own mark.** Commander Noor's bubble (W185) asks how the base can make sure that one dusty sensor never does this again. Three paper cards with pictures stand in front of the base at dawn, each with a yellow ring: a second sensor clipped to the battery's glass tube; a small roof over the power sensor; and Pip brushing the sensor on an evening round. All three are good and each is seen in the base from now on. Florence says what the chosen one adds (W186 to W188).
+9. **A backup, which is the child's own mark.** Commander Noor's bubble (W185) asks how the base can make sure that one dusty sensor never does this again. Three paper cards with pictures stand in front of the base at dawn, each with a yellow ring: a second sensor clipped to the battery's glass tube; a small roof over the power sensor; and Scoot brushing the sensor on an evening round. All three are good and each is seen in the base from now on. Florence says what the chosen one adds (W186 to W188).
 10. **The end of the core mission.** A held sentence (W189) says that the base is safe. The game writes that the mission is complete. "Go on" leads to the base view, where the builder's table beside the rover is the next press.
 
 ## Where the words wait, and which press is the next one
@@ -97,7 +97,7 @@ Field `night`: `{ opened: [ 'heat.brain' ... ], brains, followed, sawSensor, saw
 
 ## Sounds
 
-The chord reduced to three faint, slow notes. The storm. Torches clicking. The violet star's tick is the highest in the game. Outside, Pip's wheels in the dust and the wind loud for the first time. The brush on glass, pitched higher as the glass clears. Then the recovery: one note for each room, building the chord; the heater, the pump and the air maker each joining in; the cheer; and, as the dawn comes, the first music since the base view, quietly.
+The chord reduced to three faint, slow notes. The storm. Torches clicking. The violet star's tick is the highest in the game. Outside, Scoot's wheels in the dust and the wind loud for the first time. The brush on glass, pitched higher as the glass clears. Then the recovery: one note for each room, building the chord; the heater, the pump and the air maker each joining in; the cheer; and, as the dawn comes, the first music since the base view, quietly.
 
 ## The counts expected
 

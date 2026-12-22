@@ -1,19 +1,19 @@
 # Level 4: Reward Remix
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief; W and N numbers refer to `../../WORDS-NEEDED.md`. About 8 minutes. Port 9165.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. No sentence for a child is written in this brief; W and N numbers refer to `../../WORDS-NEEDED.md`. About 8 minutes. Port 9465.
 
 The specification's record: the child builds a scoring system that better represents what the colony needs, with sliders or weighted tokens for yield, nutrition, water use and plant health; adjusts the reward, runs a short simulation and inspects how behaviour changes; weighting everything equally is not automatically best; colony priorities such as water scarcity can change.
 
 ## What this level is for
 
-The child rebuilds what Dibber's score counts. Four cards replace the one, and eight beads say how much each counts. The child shares out the beads, runs the rule on a small test rack in five seconds, reads four pieces of evidence, changes the beads, runs a second rule beside the first and compares. The level's real decision comes from the place: this month the tank is low, so a rule that treats everything alike leaves too little water. A child can reason that out from what Tam says and what the tank shows, before running anything.
+The child rebuilds what Dibber's score counts. Four cards replace the one, and eight beads say how much each counts. The child shares out the beads, runs the rule on a small test rack in five seconds, reads four pieces of evidence, changes the beads, runs a second rule beside the first and compares. The level's real decision comes from the place: this month the tank is low, so a rule that treats everything alike leaves too little water. A child can reason that out from what Emeka says and what the tank shows, before running anything.
 
 ## Place, camera, time and light
 
 - **The potting bench by the south wall, on sol 27 at midday.** The light is clear and even, with Mars bright behind the glass.
 - **The camera** is at a child's eye height facing the bench and does not move.
 - **In the 1280 by 530 picture:**
-  - **Tam** stands at the left, from 20 to 150 pixels across and from 180 to 530 down, at least 350 pixels tall, with his dipstick.
+  - **Emeka** stands at the left, from 20 to 150 pixels across and from 180 to 530 down, at least 350 pixels tall, with his dipstick.
   - **The Measure Frame** stands large on the bench, from 170 to 600 across and from 60 to 430 down. Its four rods are at 220, 330, 440 and 550 across. A card hangs at the top of each rod, 96 by 72, from 70 to 142 down, with a picture and a name: a scale for N5, the food tester for N6, the tank for N7 and a leaf for N8. Each rod, from 150 to 420 down, holds up to eight beads, each 30 pixels tall and 56 wide.
   - **The bead tray** is under the Frame, from 180 to 590 across and from 440 to 505 down, and holds the beads that are not on a rod. Every bead is yellow, because every bead can be dragged.
   - **Two test racks**, each with four small tomato plants under a glass cover, stand at the right: rack A (N26) from 660 to 930 across, and rack B from 960 to 1230 across, both from 110 to 330 down.
@@ -41,8 +41,8 @@ Everything is decided by `dome/grow-model.js` and `dome/dibber-brain.js`, for on
 ## Step by step
 
 1. **Three instruction pages** (`pages()`, `seen: 'marsfarm.remix.told'`). At the start the Frame holds only the old card N9 with the child's large tag across it, on the first rod. The four new cards lie in a row on the bench in front of the Frame, from 190 to 580 across and from 440 to 505 down, where the bead tray will be.
-   - Page `told-1`. Tam taps the small tank under rack A with his dipstick. Tam's bubble: W90. Florence: W91. `point()` rings the teal line.
-   - Page `told-2`. `point()` rings the four cards. Florence: W92. Each card has a yellow edge and can be clicked on this page. A click lifts the card, and Florence lays it beside the record of the giant tomato and says what the old rule did to that thing: W93 for N5, W94 for N6, W95 for N7 and W96 for N8. The page's "Next" can be pressed at any time. On "Next", Kofi's hand unhooks the old card and pins it to the bench's post with its tag, the four cards rise to the tops of the four rods in one and a half seconds, and eight beads roll into the tray.
+   - Page `told-1`. Emeka taps the small tank under rack A with his dipstick. Emeka's bubble: W90. Florence: W91. `point()` rings the teal line.
+   - Page `told-2`. `point()` rings the four cards. Florence: W92. Each card has a yellow edge and can be clicked on this page. A click lifts the card, and Florence lays it beside the record of the giant tomato and says what the old rule did to that thing: W93 for N5, W94 for N6, W95 for N7 and W96 for N8. The page's "Next" can be pressed at any time. On "Next", Yusuf's hand unhooks the old card and pins it to the bench's post with its tag, the four cards rise to the tops of the four rods in one and a half seconds, and eight beads roll into the tray.
    - Page `told-3`, the page that asks the child to try. `point()` rings a bead and then the first rod. Florence: W97. The page is complete when a bead is on a rod. "Show me" plays a drawn pointer that carries one bead to the first rod.
 2. **Sharing the beads** (a decision, name `beads`). The child drags beads between the tray and the rods, or clicks a bead and then a rod. A bead dropped on a rod slides down it with a click. Florence: W98, which stays while the child works. The run button under rack A has the turning outline once at least one bead is on a rod. No rod and no bead has the outline.
 3. **The first run.** The child presses the button under rack A. In 5 seconds Dibber makes its tries: for each try a small picture of the change (a snip, a drop, a bottle, a lamp, a flame) rises above the rack and fades, the plants change, and the figure on Dibber's chest moves. "Pause" stands at the left end of the band.
@@ -50,8 +50,8 @@ Everything is decided by `dome/grow-model.js` and `dome/dibber-brain.js`, for on
 5. **A second rule beside the first.** The beads stay where they are. The child moves what they like and presses the button under rack B. The same happens there, while rack A and its row stay exactly as they were. Florence then asks what changed (W106). From the second run on, a run takes 2.5 seconds and Florence says so once (W10).
 6. **More rules.** Either button can be pressed again. A rack that is run again first sends its old rule up to the glass as a small paper frame. A click on a small frame puts its beads back on the Frame.
 7. **Keeping a rule** (a decision, name `keep`). From the end of the first run, the story button W107 stands at the right end of the band. It keeps the rule that is on the Frame at that moment, and it is never held back. If the rule on the Frame has not been run, the press runs it on rack A first.
-8. **The result of the level, held** (`hold()`, name `result`). The Frame is carried up by Dibber and hung from its rail, with the child's beads on it. The row of the kept rule is shown large under it. Florence: W108a when the kept rule has four ticks, W108b when it has not, which must say plainly which checks did not pass and that a whole season will test the rule next. Kofi starts planting potatoes in rack 2 behind.
-9. **Trying again.** In the action place under rack A after the result: the button to share the beads again (W109a). On a second visit to the level, Tam's first page also offers, in the same place, a different month (W109b): the full tank and the four extra plates of the second set of priorities, with Tam's bubble W109c in place of W90.
+8. **The result of the level, held** (`hold()`, name `result`). The Frame is carried up by Dibber and hung from its rail, with the child's beads on it. The row of the kept rule is shown large under it. Florence: W108a when the kept rule has four ticks, W108b when it has not, which must say plainly which checks did not pass and that a whole season will test the rule next. Yusuf starts planting potatoes in rack 2 behind.
+9. **Trying again.** In the action place under rack A after the result: the button to share the beads again (W109a). On a second visit to the level, Emeka's first page also offers, in the same place, a different month (W109b): the full tank and the four extra plates of the second set of priorities, with Emeka's bubble W109c in place of W90.
 
 ## Where the words wait, and which press is the next one
 
@@ -101,6 +101,6 @@ Turn the pages, clicking N7 and N5 on the second and carrying a bead on the thir
 
 ## The three things most likely to go wrong
 
-1. The level becomes a hunt for the one right sharing. It is not: at least twenty sharings pass, and the thing to reason about is that water is short this month. Tam's page and the teal line must make that plain before the first run.
+1. The level becomes a hunt for the one right sharing. It is not: at least twenty sharings pass, and the thing to reason about is that water is short this month. Emeka's page and the teal line must make that plain before the first run.
 2. The evidence is four small figures that nobody reads. Each piece is a picture first (a full or thin crate, lit or unlit dots, a level against a line, a green or yellow leaf) and a figure second.
 3. Beads are fiddly. A bead's target is the whole rod, 100 pixels wide, and a drop anywhere on the Frame goes to the nearest rod.

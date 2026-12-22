@@ -1,6 +1,6 @@
 # Level 7: My Mars City, the creative exploration
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square brackets are working names, not words for the screen; the words come from the writer by their W numbers. About 9 minutes on the first visit, and as long as the child likes on later visits. Port 9188.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Names in square brackets are working names, not words for the screen; the words come from the writer by their W numbers. About 9 minutes on the first visit, and as long as the child likes on later visits. Port 9508.
 
 This level carries out the owner's approved creative direction, "My Mars City", from Part 2: a small settlement that already works and can be changed, not an empty plain; neighbourhoods, amenities and public spaces to add; the look of buildings and the city's identity to make one's own; simple familiar pieces from Mars Landing, Mars Base, Mars Farm, Mars Signal Crisis, Power City and Eco Town; simple service rules, priorities for facilities and transport, and energy sources, with the residents' answers seen at once. It has no goals that must be met, no checks, no ticks or crosses, no discoveries, no score and nothing that helps or hinders the mission's completion or rewards. Every child has all of it, whichever games they have played.
 
@@ -12,7 +12,7 @@ After an hour of deciding carefully, the child makes a place that is simply thei
 
 ## The shared shell
 
-Part 2's creative play needs a frame that every game shares: the invitation, leaving at any moment, undo, a confirmed reset of the creative world only, saving after every change under its own key, resuming, and the three choices on a finished game. That shell does not exist yet (`docs/redesign/part-2-audit/SHARED-SYSTEMS.md`, section 7). When it exists this level uses it and builds none of those things. If it does not exist when this level is built, the builder makes the stand-in that `BUILDER-RULES.md`, section 4, specifies, in this level's own folder, so that the creative world is saved after every change and resumed, and writes in `QUESTIONS.md` that this was done.
+Part 2's creative play needs a frame that every game shares: the invitation, leaving at any moment, undo, a confirmed reset of the creative world only, saving after every change under its own key, resuming, and the three choices on a finished game. That shell is the shared shell of the Mars chapter (`../../../mars-chapter/shell/`; agreement, sections 5.3 and 5.5): this level calls `creativeFrame()` and builds none of those things itself, so that the creative world is saved after every change and resumed.
 
 This level supplies its world as plain data: the list of placed pieces with square, turn and paint; the flag, emblem and name; the three service rules; the two priorities; and the time of day. It is saved in `marsmayor.creative.v1` and is never touched by the mission's record, by replaying the mission or by starting a new game.
 

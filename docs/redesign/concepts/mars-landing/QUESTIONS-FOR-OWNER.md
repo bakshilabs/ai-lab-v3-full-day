@@ -40,7 +40,7 @@ The record asks for a golden stamp on the postcard. The plan builds it golden, s
 
 ### 6. The names (built on the working names)
 
-Petrel, Beady, Ping, the Bouncers, Trundle, Copper Basin, Pale Pan, Crate Flats, Striped Shelf, Kettle Rim, and Touchdown for the final challenge are working names. **Recommendation:** the writer proposes and the owner chooses whenever convenient; the agreement of the six Mars plans may change some first.
+Petrel, Beady, Ping, the Bouncers, Dawdle, Copper Basin, Pale Pan, Crate Flats, Striped Shelf, Kettle Rim, and Touchdown for the final challenge are working names. **Recommendation:** the writer proposes and the owner chooses whenever convenient; the agreement of the six Mars plans may change some first.
 
 ### 7. The blue sunset is seen by every child (built on the recommendation)
 
@@ -56,5 +56,5 @@ The window at a gate is 20 seconds, a probe's moment lasts 60, the glide lasts 2
 
 ## For the main session, not the owner
 
-- Chapter 3 has no shared map of Mars. The plan gives a stand-in so that building need not wait, and section 16 of `DIRECTION.md` says what this game needs from the agreement of the six plans.
-- The postcard, the badge, the stamp, the three choices on a completed mission, the Passport and read-aloud do not exist as shared parts. Section 11 of `BUILDER-RULES.md` says what a builder does for each: a stand-in for the first four, and nothing for the Passport and read-aloud.
+- The map of Mars is decided in `../mars-chapter/AGREEMENT.md`, section 4, and is built in the shared world module before this game's opening; this game builds no stand-in.
+- The postcard, the badge, the stamp, the three choices on a completed mission, the creative-play frame and attempts are one shared shell for the six Mars games (`../mars-chapter/AGREEMENT.md`, section 5). The Passport and read-aloud are still not built by anybody.

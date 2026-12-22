@@ -1,6 +1,6 @@
 # Part 2: Landing Zone Scout
 
-Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads is listed in `../../WORDS-NEEDED.md` under the numbers given here and comes from the writer. A name in square brackets is a working name for a button and is not its label. About 8 minutes. Port 9143. Revised on 22 December 2026 to `docs/redesign/MARS-REVISION-BRIEF.md`: the child ranks all four places, the evidence is in figures, Beady's confidence is shown, and a plan can fail.
+Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. Every sentence a child reads is listed in `../../WORDS-NEEDED.md` under the numbers given here and comes from the writer. A name in square brackets is a working name for a button and is not its label. About 8 minutes. Port 9423. Revised on 22 December 2026 to `docs/redesign/MARS-REVISION-BRIEF.md`: the child ranks all four places, the evidence is in figures, Beady's confidence is shown, and a plan can fail.
 
 ## What this part is for
 
@@ -13,7 +13,7 @@ The mistaken machine is Beady. The record's "Florence's confidence" is Beady's c
 - **The chart table in the chart room at 08:30.** The table top is a live model of Copper Basin made of small blocks that rise out of the glass, lit from above with long morning shadows.
 - **The camera** looks down at the table at about 55 degrees from its near edge and never moves. What changes is the model on the table.
 - **The table top** fills the picture from 14 to 86 per cent of the width and from 30 to 92 per cent of the height.
-- **Zara and Dr Amina** lean on the far edge of the table, facing the child: Zara's head from 40 to 50 per cent of the width, Dr Amina's from 66 to 76 per cent, both in the top 28 per cent of the picture, heads at least 10 per cent of its height. Dr Amina points with her magnifying glass at whatever the child is looking at; Zara follows the flags with her eyes.
+- **Zara and Noor** lean on the far edge of the table, facing the child: Zara's head from 40 to 50 per cent of the width, Noor's from 66 to 76 per cent, both in the top 28 per cent of the picture, heads at least 10 per cent of its height. Noor points with her magnifying glass at whatever the child is looking at; Zara follows the flags with her eyes.
 - **Beady** stands on its stand at the left edge of the table, from 2 to 13 per cent of the width and 40 to 86 per cent of the height, below the corner kept for the map button.
 - **The flag holder** stands on the right edge of the table, from 88 to 97 per cent of the width and 46 to 78 per cent of the height, with four flags in the child's colour marked with the figures 1, 2, 3 and 4.
 - **The compare strip** is a shallow rail along the right part of the table's near edge, from 60 to 86 per cent of the width and 84 to 96 per cent of the height, with two clips.
@@ -44,7 +44,7 @@ The data are in `basin/zones-model.js`. Petrel stands level on a slope of up to 
    - **[Beady's confidence]**: Beady's lens turns to the model, it chirps, and its mark, its confidence figure and its lamps appear on a small card that stands on the table beside Beady. For Striped Shelf Beady tilts its head, plays its questioning note and shows 55 with no lamps. Florence reports the reading and the figure and, for Striped Shelf, that nothing on Beady's shelf looks like this (W2.13, four places, with the two cases for Kettle Rim).
    - **[Slope]**: a sheet of glass rises through the middle of the model and shows the ground cut through from the side. A small outline of Petrel stands on the cut at the measured tilt. A plumb line hangs from it, the angle is written in figures of degrees, and a fixed mark shows the 10 degrees up to which Petrel stands level. Florence reports the figure and which side of the mark it is (W2.14, four places).
    - **[Rocks]**: a strip of the model, 100 metres long, is lifted towards the camera and made larger still. Each rock stands on it, with one of Petrel's feet drawn beside the strip for size. Rocks higher than the foot clears carry the red-orange triangle. The count is written in figures. Florence reports the two counts (W2.15, four places).
-   - **[Distance]**: the place shrinks back into the whole basin for this check only, and a dotted track is drawn from the place to the crates with its length in figures of kilometres. A small Trundle rolls along it while a digital clock beside the track runs forward, and the sun's shadow sweeps the basin once for each day that passes. Florence reports the distance and the time (W2.16, four places).
+   - **[Distance]**: the place shrinks back into the whole basin for this check only, and a dotted track is drawn from the place to the crates with its length in figures of kilometres. A small Dawdle rolls along it while a digital clock beside the track runs forward, and the sun's shadow sweeps the basin once for each day that passes. Florence reports the distance and the time (W2.16, four places).
    - Opening a second different check at one place earns `zs-two`.
 4. **[Try a practice landing]** (W2.17) stands in the band while a place is close up. On the press an outline of Petrel, drawn in thin teal lines so that it reads as practice and not as the real lander, comes down on the model over three seconds: it stands, or it tilts and slides, or one foot finds a rock. Where it does not stand level it rises again and hangs above the model. Florence reports what happened (W2.18, four places). Zara reacts: a nod, or a sharp breath and then a grin.
 5. **[Pin this place]** (W2.19) stands in the band while a place is close up. It clips that place's card to the compare strip. The card is a paper card with the place's picture from above and one small drawing with its figure for each check the child has opened there (Beady's confidence, the tilted outline with its degrees, the rock count, the kilometres); checks not yet opened are blank spaces, not question marks. When both clips hold cards, the two cards rise to stand side by side in the middle of the table for as long as the pointer is on either. The first time two cards stand together earns `zs-pair`. A third pin replaces the older card.
@@ -88,7 +88,7 @@ The first choice is where the first Bouncer goes, where the glide aims and where
 
 ## Sounds
 
-The model rising and sinking with a soft rush of small blocks; Beady's chirps; a glassy note for the slope sheet; a pebble rattle for the rock strip; Trundle's small motor; a soft thud or a creak for the practice landing; a flag's snap.
+The model rising and sinking with a soft rush of small blocks; Beady's chirps; a glassy note for the slope sheet; a pebble rattle for the rock strip; Dawdle's small motor; a soft thud or a creak for the practice landing; a flag's snap.
 
 ## The counts expected
 
