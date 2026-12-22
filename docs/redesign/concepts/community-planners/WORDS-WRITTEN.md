@@ -157,7 +157,7 @@ The game is built with Part 2’s names (item A6). These shorter names are offer
 - The goal slip: Florence’s goal
 - The forecast sheet: Florence’s forecast
 - The second box on the forecast sheet: After that
-- Under the split box, on the bike shelter’s sheet: when Willowbank makes its own power
+- Under the split box: WITHDRAWN. There is no split box and no words under one.
 - The second line of the sheet: What happened
 - The neighbour row on the sheet: Also
 - The faces row on a level 4 card (in place of “Touches”): Also changes things for
@@ -513,17 +513,20 @@ The game is built with Part 2’s names (item A6). These shorter names are offer
 **W86.** Bus stop.
 > The bus stop takes three coins and will clear the cars this season, but the bus will pass Halima’s window in the daytime.
 
-**W87.** Bike shelter. Assumed: the third form is used when the bus stop is already built. Otherwise the form depends on whether the wind turbine or the solar panels are already built.
-- The neighbourhood makes some of its own power: The bike shelter takes two coins, means fewer cars this season and a clear pavement after that, and it bothers no neighbour.
-- It makes none yet: The bike shelter takes two coins and means fewer cars this season, and after that the pavement will be clear when Willowbank makes its own power.
+**W87.** Bike shelter. Assumed: the third form, “The pavement is clear already”, is used when the bus stop was built in an earlier season and the cars are already fine. Otherwise the second form is used when the wind turbine or the solar panels are already built, and the plain form when they are not.
+- Plain: The bike shelter takes two coins, means fewer cars this season and a clear pavement after that, and it bothers no neighbour.
+- The neighbourhood makes power already: The bike shelter takes two coins, means fewer cars this season and a clear pavement after that, bothers no neighbour, and its lamps will light so that bikes can charge there.
+- It makes none yet: WITHDRAWN. Do not use.
 - The pavement is clear already: The bike shelter takes two coins and bothers no neighbour, and the pavement, which is clear already, will stay clear this season and after that.
 
-**W88.** Wind turbine.
-> The wind turbine takes three coins and will quieten the town’s power line this season, but Marta will hear it humming at night.
+**W88.** Wind turbine. Assumed: the second form is used when the bike shelter is already built.
+- Plain: The wind turbine takes three coins and will quieten the town’s power line this season, but Marta will hear it humming at night.
+- The bike shelter is already built: The wind turbine takes three coins, will quieten the town’s power line this season and light the bike shelter’s lamps so that bikes can charge there, but Marta will hear it humming at night.
 
-**W89.** Solar panels. Assumed: the second form is used when the wind turbine is already built, so both boxes show the line as quiet.
+**W89.** Solar panels. Assumed: the second form is used when the wind turbine is already built, so both boxes show the line as quiet. The third is used when the bike shelter is already built. The tin can never pay for all three upgrades together, so the second and third never both apply.
 - The line is not yet quiet: The solar panels take two coins, mean less power from the town this season and leave the town’s line quiet after that, and they bother no neighbour.
 - The line is quiet already: The solar panels take two coins and bother no neighbour, and the town’s line, which is quiet already, will stay quiet this season and after that.
+- The bike shelter is already built: The solar panels take two coins, bother no neighbour and mean less power from the town this season and a quiet line after that, and the bike shelter’s lamps will light so that bikes can charge there.
 
 **W90.** The need is put right now.
 - Bins: The bins are tidy now, just as the forecast showed.
@@ -533,7 +536,7 @@ The game is built with Part 2’s names (item A6). These shorter names are offer
 **W91.** The need is better now.
 - Bins: The bins are better now, and they will be tidy from next season, as the forecast showed.
 - Cars: There are fewer cars now, and the pavement will be clear from next season, as the forecast showed.
-- Cars, with the bike shelter and no power of its own: There are fewer cars now, and there will be fewer still only when the neighbourhood makes some of its own power.
+- Cars, with the bike shelter and no power of its own: WITHDRAWN. Do not use. The bike shelter now uses the ordinary “Cars” sentence above.
 - Power: Less power comes from the town now, and the line will be quiet from next season, as the forecast showed.
 
 **W92.** No change.
