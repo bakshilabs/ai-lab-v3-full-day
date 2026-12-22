@@ -14,3 +14,4 @@ picture 13-house-tape.jpg | house-tape | next: nothing | The Signal House receiv
 picture 14-flag-held.jpg | flag | next: hold | The flag marks where the message came into the network.
 picture 15-flag-sentence.jpg | flag | next: hold | The flag marks where the message came into the network.
 picture 16-flag-on-north.jpg | flag | next: play | The flag marks where the message came into the network.
+picture 17-test-north.jpg | test | next: nothing | The flag marks where the message came into the network.

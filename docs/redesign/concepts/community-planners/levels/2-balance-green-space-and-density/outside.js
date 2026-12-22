@@ -28,4 +28,5 @@ export async function handover({ rec, from, setStep, say, pauseTray, setTray, bu
     fams.forEach((f, i) => { const u = S01((k - 0.42 - i * 0.03) / 0.34); f.root.visible = u > 0; const p = path(i, u), n = path(i, Math.min(1, u + 0.01)); f.at(p[0], p[1] + (u < 1 ? Math.abs(Math.sin(t * 8 + i)) * 0.06 : 0), p[2]); f.face(u < 1 ? Math.atan2(n[0] - p[0], n[2] - p[2]) : (i % 2 ? -0.2 : 0.2)); const st = u >= 1 ? 2 : null; if (f.state !== st) { f.state = st; f.mood(st); } }); };
   build(0, 0); setStep('building'); setScene(s); makeAlive(s, [...S.things, ...asThings([D.greta, ...crew].filter(Boolean))], { busy: () => !!film }); say([W68]);
   if (from !== 'moved-in') { pauseTray((v) => { if (film) film.paused = v; }); let n = -1; window.yardFilm = () => film && { t: film.t, sec: film.sec, paused: film.paused }; await play(15, (k, t) => { build(k, t); const m = Math.floor(k * 14); if (m !== n) { n = m; sfx(k > 0.5 && m % 3 === 0 ? 'wheels' : m % 2 ? 'hammer' : 'wood'); } }); } build(1, 0); setTray([]);
-  setStep('moved-in'); D.greta?.wave(1.5); sfx('hello'); bubble(W69); await held(); }
+  setStep('moved-in'); D.greta?.wave(1.5); sfx('hello'); bubble(W69); await new Promise((r) => setTimeout(r, 1000)); await held();   // "Next" comes a second after "Pause" has gone, so that a late press on "Pause" does not turn the words away
+  }

@@ -192,7 +192,9 @@ For the owner: these are the names used in this file. Each has one alternative.
 > Four crates are left, and each one turns steadily.
 
 **W-C13.**
-> Steady crates Reach caught by repeating: {n} of 8
+> Steady crates Reach caught by repeating: {n} of {s}
+
+{s} is the number of steady crates in the row, which is 8 in the first row and 10 in the harder row. The line holds when {n} is 0 or 1.
 
 **W-C14.**
 - no bumps: Crates you caught by hand: {n} of 12, with no bumps
@@ -228,11 +230,15 @@ For the owner: these are the names used in this file. Each has one alternative.
 - more crates: Reach repeated one catch exactly and put {n} steady crates on the rack.
 - only the strap crate was tried: Reach made the same move on the strap crate each time, and it missed.
 - never used: All the crates were caught by hand, so Reach did not repeat a catch.
+- harder row, only the strap crates were tried: Reach made the same move on the crates with loose straps each time, and it missed.
 
 **W-B2.**
 - Reach never tried it: You caught the crate with the loose strap by hand.
 - Reach missed once: You caught the crate with the loose strap by hand, after Reach had missed it once.
 - Reach missed more often: You caught the crate with the loose strap by hand, after Reach had missed it {m} times.
+- harder row, Reach never tried either: You caught both crates with loose straps by hand.
+- harder row, Reach missed once in total: You caught both crates with loose straps by hand, after Reach had missed one of them once.
+- harder row, Reach missed more often: You caught both crates with loose straps by hand, after Reach had missed them {m} times altogether.
 
 **W-C20.**
 - precision label: Distance from the middle
