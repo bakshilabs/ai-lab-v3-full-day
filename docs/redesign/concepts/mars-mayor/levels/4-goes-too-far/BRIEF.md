@@ -50,7 +50,7 @@ The words are W89 to W93.
 - **Plate 4**: never turn off the fountain.
 - **The bell**: ask a person before closing anything that people use.
 
-There are four plates and two slots.
+There are four plates and two slots. The six orders on the order roll are W147, the words on a runner's slip are W148, and the words on [Tally]'s strip are part of W149.
 
 ## The outcomes (from `city/rule-model.js`)
 
