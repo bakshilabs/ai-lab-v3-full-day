@@ -29,4 +29,4 @@ let lastT = 0; s.tick = (t) => { const dt = lastT ? Math.min(0.25, t - lastT) : 
 cornerButton({ into: $('view'), label: 'Map', buttonClass: 'btn', icon: map ? 'home' : 'map', map: () => {} }); ui({ say: map ? W.world : [], tray: [] });
 if (map) { const d = document.createElement('div'); d.className = 'world-tools'; d.append(btn(W.musicOn, 'small', () => {})); $('view').append(d); }
 const title = map ? null : titleBeat({ name: NAMES3.station[1], onStart: () => a.begin() });
-window.demo = { arrive: a, sky: k, signs, start: () => title && title.press(), pressed: null, cam }; setScene(s); start();
+window.demo = { THREE, world, eco: [wx(0), wz(0), 15 * 6, 11 * 6], arrive: a, sky: k, signs, start: () => title && title.press(), pressed: null, cam }; setScene(s); start();

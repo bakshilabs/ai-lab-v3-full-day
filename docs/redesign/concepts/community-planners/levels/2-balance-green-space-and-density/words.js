@@ -29,3 +29,4 @@ export const W75 = { head: 'Wilf’s bird post', plain: 'Grass', joined: 'Grass 
 export const W76 = 'Homes wanted. Please build as many as will fit.';
 export const CARD = { list: 'Homes for twelve families', doors: 'Six front doors', play: 'A big green', birds: 'Birds by the river', sun: 'Sun on every home', notice: 'As many homes as will fit' };   // W77
 export const PEOPLE = { list: 'Families on the list', doors: 'Six front doors', play: 'A big green', birds: 'Birds by the river', sun: 'Sun on every home' };   // what a screen reader calls each tab: the writer's card names
+export const W260 = 'The price of the yard is shared between its homes, so with fewer homes each one takes more coins.';

@@ -2,9 +2,25 @@
 //   import { DISCOVERIES, MADE } from '../../station/discoveries.js'; import { found } from '../../../discovery/discovery.js';
 //   if (MADE['cargo.look'](L)) found(DISCOVERIES, 'cargo.look', { at })
 // MADE holds, for each event, the exact condition from the ledger as a plain test of what the level has seen so far (L). Each level's builder keeps an L with the fields named beside its events.
-// The sentences W-D1 to W-D30 come from the writer. Until WORDS-WRITTEN.md exists each shows as its number in square brackets.
+// The sentences W-D1 to W-D30 are copied word for word from WORDS-WRITTEN.md.
 import { fact } from './rewards-art.js';
-let n = 0; const w = () => `[W-D${++n}]`, ev = (level, id, points, kind) => ({ id, level, points, kind, why: w(), clue: w() });
+const SAYS = {
+  'cargo.look': ["You looked at how a crate was moving before you reached for it.", "Try clicking a crate while it is still drifting free and the claw is well away."],
+  'cargo.modes': ["You caught a crate by hand, and you let Reach repeat a catch.", "There are two ways to work the arm."],
+  'cargo.choose': ["You saw Reach miss the strap crate, caught it yourself and let Reach repeat on steady crates.", "One crate in the row is not like the others, and the arm can be worked in two ways."],
+  'walk.limits': ["You found out what Bobbin does and does not do when its diagram does not fit.", "When Bobbin stops, try clicking on it."],
+  'walk.support': ["You tried a second way for Bobbin to help.", "Bobbin has three kinds of help for you to try."],
+  'walk.roles': ["You gave the sharp panel to Bobbin to hold and the bar to Zara.", "Look closely at the edge of the panel before you decide who holds it."],
+  'dock.align': ["You looked closely at where the craft was really aimed.", "Try clicking the mark left at the middle of the port, or Autodock’s square bracket."],
+  'dock.compare': ["You put the two flight paths side by side.", "Fly the trainer both ways, and then compare them."],
+  'dock.takeover': ["You saw that Autodock was aiming at the wrong thing, and you took over.", "Watch what Autodock’s square bracket is round."],
+  'sample.evidence': ["You tested the mystery sample twice before you chose a drawer.", "The tools under the clear box can tell you more."],
+  'sample.check': ["You gave the same test to the mystery sample and to a crystal, and the results did not match.", "Give a jar that the Sorter is sure of the same test as the mystery sample."],
+  'sample.escalate': ["You gave the mystery sample a drawer of its own and a question for the scientists.", "The Sorter has only five drawers. Does this sample belong in any of them?"],
+  'crew.strengths': ["You looked at what each kind of teammate had done all week.", "There is a picture at the start of each of the three lanes."],
+  'crew.compare': ["You ran two different plans and compared them.", "Change your plan, run it again and look at both results."],
+  'crew.combined': ["You gave each teammate the jobs that suit it, and all six jobs were done in one orbit.", "Every lane can be used, and each job card has something on its back."] };
+const ev = (level, id, points, kind) => ({ id, level, points, kind, why: SAYS[id][0], clue: SAYS[id][1] });
 export const DISCOVERIES = { game: 'space-station', key: 'spacestation.discovery.v1', events: [
   ev(1, 'cargo.look', 5, 'notice'), ev(1, 'cargo.modes', 5, 'test'), ev(1, 'cargo.choose', 10, 'improve'),
   ev(2, 'walk.limits', 5, 'notice'), ev(2, 'walk.support', 5, 'test'), ev(2, 'walk.roles', 10, 'improve'),

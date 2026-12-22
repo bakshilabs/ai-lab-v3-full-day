@@ -1,0 +1,61 @@
+/* Level 2, Balance Green Space and Density. The layer #lay is the picture of the brief, 1280 by 570, laid over the 3D picture and scaled with it, so every place below is a place of the brief. */
+#lay { position: absolute; left: 0; top: 0; width: 1280px; height: 570px; transform-origin: 0 0; pointer-events: none; font-family: var(--ui-body, Inter, system-ui, sans-serif); color: #2a2430; }
+#lay > * { position: absolute; }
+#lay [hidden] { display: none !important; }
+#lay .hot { pointer-events: auto; }
+body.holding #lay .hot { pointer-events: none; }
+#marks { left: 0; top: 0; width: 1280px; height: 570px; overflow: visible; }
+#marks .gw { fill: none; stroke: #fff; stroke-width: 6; stroke-linejoin: round; opacity: .9; }
+#marks .gd { fill: none; stroke: #0f6f6b; stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 9 6; }
+#marks .pole { stroke: #fffdf2; stroke-width: 8; } #marks .pole2 { stroke: #7a5638; stroke-width: 3; }
+.band .say { padding-left: 34px; }
+.band .say p:last-child { margin-bottom: 0; }
+.band .tray { max-width: 500px; align-items: center; justify-content: flex-end; }
+.band .btn { white-space: nowrap; }
+.band .btn.small { min-height: 44px; padding: 0 16px; font-size: 16px; }
+.band .btn.pause { display: inline-flex; align-items: center; gap: 10px; }
+.paper { background: #fffaf0; box-shadow: 0 3px 8px rgba(40, 34, 12, .35); box-sizing: border-box; border-radius: 3px; }
+.hd { display: block; font: 800 16px/19px var(--ui-body, Inter, sans-serif); color: #13706d; }
+/* the yellow tab: the person or the sign that it stands on can be clicked, and the tab shows that it can */
+.tab { width: 58px; height: 50px; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, -50%); }
+.tab i { position: absolute; left: 17px; top: 14px; width: 24px; height: 20px; background: var(--ui-sun, #ffd43b); border: 2.5px solid #1f2a44; border-radius: 4px; box-shadow: 0 2.5px 0 #1f2a44; box-sizing: border-box; }
+.tab:hover i { translate: 0 -2px; } .tab.on i { translate: 0 2px; box-shadow: none; }
+/* Florence's goal slip and the rack of wish cards */
+#slip { left: 408px; top: 6px; width: 562px; height: 103px; }
+#slip .hd { position: absolute; left: 0; right: 0; top: 1px; text-align: center; font-size: 15px; }
+#slip.want { cursor: pointer; }
+#rack { left: 330px; top: 556px; width: 620px; height: 13px; background: #9a7350; border-radius: 3px; box-shadow: 0 3px 0 #6e5138; }
+#lay .card2 { width: 90px; height: 80px; padding: 1px 2px 0; border: 3px solid var(--ui-sun, #ffd43b); border-radius: 6px; background: #fffaf0; box-shadow: 0 2px 5px rgba(30, 28, 10, .45); cursor: grab; text-align: center; font: 700 14px/14px var(--ui-body, Inter, sans-serif); letter-spacing: -.35px; color: #2a2430; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding-bottom: 2px; touch-action: none; user-select: none; }
+#lay .card2 canvas { position: static !important; display: block; }
+#lay .card2:hover { translate: 0 -2px; }
+#lay .card2.held { pointer-events: none !important; cursor: grabbing; rotate: -3deg; z-index: 9; box-shadow: 0 9px 14px rgba(30, 28, 10, .4); translate: 0 0; }
+/* the fence: one paper at a time in the place of the list */
+#notice { left: 1000px; top: 96px; width: 250px; padding: 14px 16px 16px; text-align: center; font: 800 20px/25px var(--ui-body, Inter, sans-serif); }
+.pin { position: absolute; left: 50%; top: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #c8372e; box-shadow: 0 2px 2px rgba(0,0,0,.35); }
+#list { left: 978px; top: 5px; width: 298px; padding: 6px 6px 4px 6px; }
+#list .row { display: grid; grid-template-columns: 40px 1fr; gap: 6px; align-items: center; margin: 0 0 3px; font: 500 14px/16px var(--ui-body, Inter, sans-serif); letter-spacing: -.18px; opacity: 0; transition: opacity .25s; }
+#list .row svg { display: block; } #list .row.in { opacity: 1; } #list .row:last-child { margin: 0; }
+#list .mk { display: inline-block; font: 900 17px/14px Inter, system-ui, sans-serif; margin-left: 5px; opacity: 0; transition: opacity .2s; } #list .mk.in { opacity: 1; }
+.mk.g { color: #17703c; } .mk.f { color: #6b5a1e; } .mk.p { color: #a8322a; } #list .nb { white-space: nowrap; }
+#open { left: 992px; top: 20px; width: 276px; padding: 12px 14px 12px; }
+#open .fams { display: grid; grid-template-columns: repeat(12, 19px); gap: 1px; margin: 8px 0 8px; }
+#open .ln { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; font: 600 15px/19px var(--ui-body, Inter, sans-serif); } #open .drs { display: flex; gap: 2px; flex: none; }
+.coins { white-space: nowrap; display: inline-flex; gap: 3px; flex: none; }
+#open.bird { left: 12px; top: 84px; width: 290px; } #open .bp { display: flex; gap: 11px; margin-top: 8px; align-items: center; } #open .lg { display: grid; grid-template-columns: 18px 1fr; gap: 7px; align-items: center; margin: 0 0 8px; font: 600 14px/17px var(--ui-body, Inter, sans-serif); }
+#price { left: 1112px; top: 337px; width: 160px; height: 58px; padding: 5px 8px; } #price .hd { font-size: 15px; white-space: nowrap; letter-spacing: -.2px; } #price div { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 3px; } #price > div > svg { flex: none; }
+#sign { left: 990px; top: 337px; width: 112px; height: 58px; padding: 4px 6px; } #sign .hd { font-size: 14px; line-height: 16px; } #sign svg.m { position: absolute; left: 7px; bottom: 5px; }
+/* photographs of the Saturdays: the yellow edge says that they can be clicked */
+.photo { width: 66px; height: 43px; padding: 0; background: #cfe6f2; border: 3px solid var(--ui-sun, #ffd43b); border-radius: 3px; box-shadow: 0 2px 5px rgba(50, 28, 10, .5); cursor: pointer; box-sizing: border-box; overflow: hidden; } .photo svg { display: block; }
+.photo.on { border-color: #1f9a96; cursor: default; box-shadow: none; }
+/* what a neighbour or Greta says: a paper bubble */
+.bub { padding: 11px 13px 12px; background: #fffaf0; border-radius: 14px; font: 600 17px/22px var(--ui-body, Inter, sans-serif); box-shadow: 0 3px 8px rgba(40, 24, 10, .3); box-sizing: border-box; }
+.bub::after { content: ''; position: absolute; border: 9px solid transparent; }
+.bub.left { left: 14px; width: 262px; } .bub.left::after { bottom: -15px; left: var(--tail, 100px); border-top: 15px solid #fffaf0; border-bottom: 0; }
+.bub.right { left: 1000px; top: 176px; width: 264px; } .bub.right::after { bottom: -15px; left: var(--tail, 60px); border-top: 15px solid #fffaf0; border-bottom: 0; }
+#greta { left: 984px; top: 180px; width: 250px; } #greta::after { left: -13px; bottom: 24px; border-right: 15px solid #fffaf0; border-left: 0; }
+#greta.out { left: 262px; top: 78px; } #greta.out::after { left: -13px; bottom: auto; top: 50px; }
+/* the measuring pole: five yellow marks, none to four */
+.mark { width: 46px; height: 30px; margin: -15px 0 0 -52px; padding: 0; background: var(--ui-sun, #ffd43b); border: 2.5px solid #1f2a44; border-radius: 7px; box-shadow: 0 3px 0 #1f2a44; font: 900 18px/1 var(--ui-display, Inter, sans-serif); color: #1f2a44; cursor: pointer; }
+.mark:hover { background: #ffdc78; } .mark.on { translate: 0 3px; box-shadow: none; }
+#fig { transform: translate(-50%, -50%); font: 900 34px/1 var(--ui-display, Inter, sans-serif); color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.9), 0 0 4px rgba(20,28,48,.9); }
+#cloth { inset: auto; }

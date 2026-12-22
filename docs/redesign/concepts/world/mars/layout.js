@@ -21,16 +21,16 @@ export function cell(c, r) {
   const t = terrace(c, r); if (t) return { h: t, c: C.band1, kind: 'ridge' };
   if (r >= 19 && r <= 20 && c >= 8 && c <= 29) return { h: 1, c: C.basalt, kind: 'signal' };
   if (inRibbon(c, r)) return { h: -1, c: C.ribbon, kind: 'ribbon' };
-  if (ring(c, r)) return { h: 0.7, c: C.ground, kind: 'crater' }; if (Math.hypot(c - 3, r - 3) <= 1.5) return { h: -0.35, c: C.band1, kind: 'crater' };
+  if (ring(c, r)) return { h: 1.2, c: C.band1, kind: 'crater' }; if (Math.hypot(c - 3, r - 3) <= 1.5) return { h: -0.35, c: C.band2, kind: 'crater' };
   if (Math.abs(c - 3) <= 1 && Math.abs(r - 20) <= 1) return { h: 1.5, c: C.band1, kind: 'table' };
   if (inShelf(c, r)) return { h: 0, c: C.shelf, kind: 'shelf' };
   if (c >= 33 && c <= 36 && r >= 0 && r <= 18) return { h: 0, c: C.pan, kind: 'pan' };
   return { h: 0, c: blob(c, r) > 1.25 ? C.ochre : C.ground, kind: 'ground' }; }
-// where each place stands and where the middle of its sign stands, as shares of the picture above Florence's band. at: the landmark's square. sign: the agreement's figures.
+// where each place stands and where the middle of its sign stands, as shares of the picture above Florence's band. at: the landmark's square. sign: the agreement's figures, and for Mars Farm those of ANSWERS.md.
 // moved: how far the builder moved the sign along its leader line, in pixels, by the agreement's rule for a sign that fails (NOTES.md says why)
 export const PLACES = {
   station: { sky: true, sign: [0.12, 0.12] }, mland: { at: [14, 15], sign: [0.30, 0.60] }, mbase: { at: [26, 15], sign: [0.78, 0.50] },
-  mfarm: { at: [22, 15], sign: [0.57, 0.64], moved: [-46, 39] }, signal: { at: [17, 19], sign: [0.42, 0.84], moved: [-54, 26] }, mayor: { at: [19, 10], sign: [0.52, 0.30], moved: [-16, -58] } };
+  mfarm: { at: [22, 15], sign: [0.625, 0.78] }, signal: { at: [17, 19], sign: [0.42, 0.84], moved: [-54, 26] }, mayor: { at: [19, 10], sign: [0.52, 0.30], moved: [-16, -58], movedOpening: [-21, -77] } };   // movedOpening: in the game's own opening the city and its tall flag stand below the board, so it goes on to the rule's limit of 80
 export const CRATES = [[7, 10.4], [8.6, 11.8], [9.4, 9.8]], PANFLAG = [34, 10], MASTS = [[16, 10], [21, 12], [26, 10], [21, 7]], BEAMS = [[0, 1], [1, 2], [0, 3], [3, 2]], FARRIDGE = [30, 5];
 // the ways of the rover tracks, in squares, from each place to the next in the order of the games; the first comes down out of the sky (mars.js draws it)
 export const WAYS = { mbase: [[14.6, 16.1], [16, 16.8], [24.4, 16.9], [25.6, 16.4]], mfarm: [[25.4, 16.4], [24.6, 16.9], [22.2, 16.7]], signal: [[21.8, 16.7], [19.6, 17.2], [18, 17.9], [17.6, 18.45]], mayor: [[17.2, 18.45], [16.2, 17.2], [16.4, 14.4], [18.2, 13.1]] };

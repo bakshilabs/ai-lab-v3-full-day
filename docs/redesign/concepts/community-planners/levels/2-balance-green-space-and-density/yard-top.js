@@ -12,7 +12,7 @@ import { IDS, get, where } from '../../yard/place-model.js';
 import { look, moodsOf, moveIn } from '../../yard/poles-model.js';
 const S01 = (v) => Math.max(0, Math.min(1, v)), ease = (t) => t * t * (3 - 2 * t), part = (k, a, c) => ease(S01((k - a) / (c - a))), mixN = (a, c, k) => a + (c - a) * k;
 // a frame that stands in shadow: the same materials, darker
-const darks = new Map(), dark = (m) => { if (!darks.has(m)) { const d = m.clone(); d.color.multiplyScalar(0.4); if (d.emissive) d.emissive.multiplyScalar(0.4); darks.set(m, d); } return darks.get(m); };
+const darks = new Map(), dark = (m) => { if (!darks.has(m)) { const d = m.clone(); d.color.multiplyScalar(0.5); if (d.emissive) d.emissive.multiplyScalar(0.5); darks.set(m, d); } return darks.get(m); };
 const drop = (o) => { o.traverse((m) => { if (m.isMesh) m.geometry.dispose(); }); o.removeFromParent(); };
 export function makeYard(plan) {
   const V = pic(CAMERAS.tower), s = V.use(lightScene('springSaturday', { half: 26, focus: [0, 0, -21] }));

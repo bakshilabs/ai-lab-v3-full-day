@@ -95,7 +95,7 @@ export const DESCENT_KEEP = { petrel: [0.58, 0.10, 0.92, 0.60], beady: [0.02, 0.
 
 // ---- the expedition country: three kilometres south and west of the landing place (levels/7-expedition-studio/BRIEF.md) ----
 // Places in metres from Dawdle's first place in the middle of the northern edge: x east, z south. drive is false where wheels cannot go
-export const COUNTRY = { size: 1200, start: [0, 0], things: [
+export const COUNTRY = { size: 1200, start: [120, 470], face: -Math.PI / 2, things: [
   { id: 'crystals', at: [-420, 170], r: 34, name: 'N14' }, { id: 'rock', at: [-470, 610], r: 60, name: 'N15' }, { id: 'step', at: [470, 330], r: 46, name: 'N16' }, { id: 'lip', at: [-120, -10], r: 40, name: 'N20' },
   { id: 'rover', at: [60, 860], r: 16, name: 'N17' }, { id: 'mast', at: [0, 420], r: 10, name: 'N18' }, { id: 'marbles', at: [380, 700], r: 40, name: 'N19' }, { id: 'devil', at: [180, 220], r: 14, name: null }, { id: 'bouncer', at: [-130, 1000], r: 8, name: null }] };
 export const canDrive = (x, z) => Math.abs(x) < 600 && z > -90 && z < 1090 && !COUNTRY.things.some((t) => ['rock', 'step', 'lip'].includes(t.id) && Math.hypot(x - t.at[0], z - t.at[1]) < t.r * 0.8);

@@ -95,6 +95,20 @@ dest.el.onclick = () => { if (!a.over) a.finish(); /* the dive and the ride */ }
 
 **Not done, and left to the owner or the directors.** Festival Frenzy's direction asks for the words "Chapter 2: Bring the City to Life" at the top of the map; they are not shown, because they are words a child reads that are not a town's name (`NEW-WORDS.md`). The directions differ on whether later towns are shown at all: Festival Frenzy wants towns 8 to 12 as pale landmarks without names, Rocket Base wants signs only on the towns of chapter 2; this module follows its brief (later towns shown as not yet open, with a grey number). On the world map screen in chapter 2 the six large signs of chapter 2 are crowded and cover each other and some ticks of chapter 1 (seen in a test picture at 1280 by 720 on 14 December 2026); in the openings the one yellow sign also covers a neighbouring tick in places (Festival Frenzy and City Streets, Operation Surprise and Wildlife Detective, Rescue Crew and Wildlife Detective). How to lay them out is a design question. The chapter 2 games' pages do not exist yet, so a press on a town of chapter 2 on the world map screen opens a page that is not there.
 
+## Chapter 3: games 13 to 18 (22 December 2026)
+
+`state.js` knows the six ids of chapter 3: `station`, `mland`, `mbase`, `mfarm`, `signal` and `mayor`. `ORDER3` lists them, `EVERY` lists all eighteen games, `worldState(id)` or `worldState(null, { chapter: 3 })` gives the state, and `chapter3Reached()` says whether a game of chapter 3 has been started or finished on this device. `ALL` is still the twelve towns of Earth. The map of Mars has its own folder, `mars/`, and its notes are in `mars/NOTES.md`.
+
+`mars/demo.js` is the pattern for the openings of games 14 to 18. In short:
+
+1. `worldState3(id)` from `mars/state3.js` gives the state.
+2. `marsLook(s, renderer)` and `VIEW` give the scene its sky, sun and camera. `buildMars(s, { stands: [], marks: readMarks(), albatross: true })` builds the land.
+3. `marsSigns({ s, plate, mars, state, map: false, into })` makes the signs. Its `place(w, h)` and `mars.sky(w, h)` are called whenever the picture or the sign changes size.
+4. `arrive3({ s, mars, signs, state, wait: true, note, done })` plays the arrival. `titleBeat` calls `begin()`. `done` is called as the arrival begins, so that Florence's first sentence is in her band from the first second.
+5. When the sign is pressed, the game takes over the camera and makes its own ride down.
+
+Space Station opens on the map of Earth with `mars/sky3.js`; `mars/demo-earth.js` is its pattern. `mars/index.html` is the map to come back to.
+
 ## `state.js`
 
 ```js

@@ -1,7 +1,7 @@
 // Mars Landing: the ground, the sky, the light and the dust of Copper Basin (DIRECTION.md section 4). Everything is made from the numbers of layout.js.
 //   const s = marsScene('16:20', { dust: 0.3 })        a scene of the kit's stage with the sky, sun and air of that time. Give it to setScene() as any other. s.air(k) changes the dust, 0 to 1
 //   LOOKS                                              the times: '06:10' '07:00' '08:30' '10:15' '12:40' '16:20' '16:50' 'landed' '18:30', and the Studio's 'morning' 'afternoon' 'sunset'
-//   buildBasin(parent, { u, up, crates, far })         the whole basin, 96 by 64 squares of u units; .at(column, row, y) gives a place on it, .top(column, row) the height there
+//   buildBasin(parent, { u, up, crates, far })         the whole basin, 96 by 64 squares of u units; .at(column, row, y) gives a place on it, .top(column, row) the height there, .over(column, row, r) the height that clears everything within r squares
 //   buildLanding(parent)                               the landing place from the air (Final Descent), UNIT units to a metre; .shadows(k) .gate3() .at(east, south)
 //   buildGround(parent, { place })                     the landing place to stand on (Touchdown, the crew on the ground, the closing), 1.1 units to a metre
 //   buildCountry(parent)                               the expedition country, one unit to a metre; .y(x, z), .things
@@ -54,11 +54,13 @@ export function buildBasin(parent, o = {}) { const u = o.u || 1, up = (o.up || 1
   const mesh = blocks(root, list); const at = (c, r, y = 0) => V(X(c), top(c, r) + y, Z(r));
   // the cave in the foot of Longridge and the dark doorway of Table Rock
   { const q = at(...L.CAVE); box(root, q.x - u * 0.52, q.y - up * 0.55, q.z, u * 0.1, up * 0.6, u * 0.7, '#2a1c24', { shadow: false }); const t = at(9, 55); box(root, t.x, t.y - up * 2.4, t.z + u * 0.5, u * 0.8, up * 1.1, u * 0.1, '#2a1c24', { shadow: false }); }
+  // the height at which a ring of r squares lies above everything inside it, so that the ground never cuts it
+  const over = (c, r, q) => { let y = -1e9; for (let i = Math.floor(-q - 1); i <= q + 1; i++) for (let j = Math.floor(-q - 1); j <= q + 1; j++) if (Math.hypot(i, j) <= q + 1) y = Math.max(y, top(c + i, r + j)); return y; };
   const crates = group(root); if (o.crates !== false) for (const [i, [dc, dr]] of [[0, 0], [2.1, 1.0], [-0.6, 2.3]].entries()) { const q = at(L.CRATES[0] + dc, L.CRATES[1] + dr), e = crate(crates, q.x, q.y, q.z, u * (o.crateK || 0.4)); e.rotation.y = [0.2, -0.5, 0.9][i]; }
   // the ground beyond the basin, paler and pinker, with low mesas on the skyline
   if (o.far) { const F = [], R = o.far; for (let i = 0; i < 620; i++) { const a = hash(i, 7) * 6.28, q = 48 * u + Math.pow(hash(i, 8), 0.7) * (R - 48 * u), x = Math.cos(a) * q * 1.12, z = Math.sin(a) * q; if (Math.abs(x) < 49 * u && Math.abs(z) < 33 * u) continue; const w = (3 + 11 * hash(i, 9)) * u, h = (0.3 + 1.6 * hash(i, 10) * hash(i, 11)) * up * 2; F.push({ x, z, y: h / 2 + curve(x, z) - 0.2 * u, w, d: w * (0.5 + hash(i, 12)), h, c: ['#b4604a', '#a3604f', '#bf7a64', '#b4502f', '#c98a74'][i % 5] }); }
     blocks(root, F, { cast: false }); const g = new THREE.CircleGeometry(R * 1.35, 96, 0, Math.PI * 2); const pg = new THREE.RingGeometry(0.5, R * 1.35, 72, 36); pg.rotateX(-Math.PI / 2); const pa = pg.attributes.position; for (let i = 0; i < pa.count; i++) pa.setY(i, curve(pa.getX(i), pa.getZ(i)) - 0.35 * u - up); pg.computeVertexNormals(); g.dispose(); const p = new THREE.Mesh(pg, mat('#b57a6a')); p.receiveShadow = true; root.add(p); }
-  return { root, mesh, u, up, at, top, X, Z, crates, rim: () => { const e = u * 0.5; box(root, 0, -deep - e / 2, 0, L.COLS * u + e * 2, e, L.ROWS * u + e * 2, COL.plum); } }; }
+  return { root, mesh, u, up, at, top, over, X, Z, crates, rim: () => { const e = u * 0.5; box(root, 0, -deep - e / 2, 0, L.COLS * u + e * 2, e, L.ROWS * u + e * 2, COL.plum); } }; }
 
 // ---- marks that only tell ----
 export function dashedRing(r, colour = '#ffffff', o = {}) { const g = new THREE.Group(), n = o.n || 18, m = flat(colour, undefined, { nofog: true, side: true }); for (let i = 0; i < n; i++) { const e = new THREE.Mesh(new THREE.RingGeometry(r * (1 - (o.t || 0.1)), r, 8, 1, i / n * Math.PI * 2, Math.PI * 2 / n * 0.6), m); e.rotation.x = -Math.PI / 2; g.add(e); } g.renderOrder = 2; return g; }

@@ -22,3 +22,13 @@ The first builder could not find these in the plan, or found two parts of the pl
 15. **The parked cars.** The `street` camera's eye was raised to 2.4, because the nearest car hid the others at 1.75. One, three and six cars can then be counted at 1280 by 720. Six cannot be counted in a box of 44 pixels.
 16. **Tovi in the Square.** 0.8 units nearer the camera and level with the front kerb of place 4 are two different places. He stands level with the kerb, at 1190 across. The top of his cap is at about 300 down, so the result list, which ends at 330, would cover his cap.
 17. **The signs.** The Top Yard's sign stands at 700 across and not 620, because the sign for the Square covered it there.
+
+## After the director's second round of answers
+
+Points 12 to 17 are answered in `ANSWERS.md` and carried out. These points are left.
+
+18. **The bins stand at about 750 across and not 640 to 720.** The nearest bin's feet are above the cards only from there on, and that was the first condition.
+19. **The compost corner stands to the right of the bins in the street picture,** on the side of the road. On the left of the bins there is only the front of plot A4 or ground that the cards cover.
+20. **What moved to make room.** The gate is at x -5.9, the bus stop at x -0.3, and the wall, the hedge and the crossing of the first door at x 4.1; the wall is 7 units long and the hedge 6.8. One street lamp is left out of the level 3 picture, because it would stand in front of plot B4.
+21. **At the gate of the third door** the baker's shop hides most of the recycling shed, which keeps its place on the verge.
+22. **The photograph.** The rail of the deck covers part of the first and last family, and Greta and Tovi each cover part of a child. Twelve people do not fit side by side in two spaces of 150 pixels.

@@ -2,6 +2,7 @@
 // Yellow fill only on things that can be pressed; the one most likely next press has the turning outline and every other pressable thing stays still; mouse only.
 //   const P = pressables(root, { off: (el) => pagesOpen })     P.next(el) one next press     P.none() no next press (while a test runs)     P.update()     P.stop()
 //   ring3(parent, r, o)     a yellow ring on the ground that can be pressed. Give its .hit to the stage's hitBox, or to the level's own ray
+//   chestPlate(into, says, fn)   the round yellow plate on Beady's chest (use beady().plate(true, …) of machines.js, which keeps it in its place)
 //   plate(into, label, { at: [x, y] }, fn)     a yellow button straight on the picture, at shares of it in per cent. The label may be a drawing: { html, says }
 import { markPressable, watchPressable } from '../../pressable/pressable.js';
 import { THREE } from './mats.js';
@@ -12,3 +13,5 @@ export function ring3(parent, r, o = {}) { const g = new THREE.Group(), m = new 
   const hit = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.1, r * 1.1, r * 0.3, 20), new THREE.MeshBasicMaterial({ visible: false })); g.add(hit); parent.add(g); return { root: g, hit, on(v) { g.visible = v; } }; }
 if (!document.querySelector('style[data-basin-plate]')) { const st = document.createElement('style'); st.dataset.basinPlate = ''; st.textContent = '.b-plate { position: absolute; z-index: 4; transform: translate(-50%, -50%); white-space: nowrap; min-width: 48px; min-height: 44px; } .b-plate svg, .b-plate canvas { display: block; }'; document.head.append(st); }
 export function plate(into, label, { at }, fn = () => {}) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sun b-plate'; if (label.html) { b.innerHTML = label.html; b.setAttribute('aria-label', label.says); } else b.textContent = label; b.style.left = `${at[0]}%`; b.style.top = `${at[1]}%`; b.addEventListener('click', fn); into.append(b); return b; }
+export function chestPlate(into, says, fn = () => {}) { const b = plate(into, { html: ' ', says }, { at: [0, 0] }, fn); Object.assign(b.style, { borderRadius: '50%', padding: 0, minWidth: 0, minHeight: 0 });
+  b.place = (at) => { const X = (v) => (v.x + 1) * 50, Y = (v) => (1 - v.y) * 50, c = at(0, 0), l = at(-1, 0), r = at(1, 0), t = at(0, 1), d = at(0, -1); Object.assign(b.style, { left: `${X(c)}%`, top: `${Y(c)}%`, width: `${X(r) - X(l)}%`, height: `${Y(d) - Y(t)}%` }); }; return b; }
