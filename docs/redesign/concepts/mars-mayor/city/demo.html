@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-GB" data-press-kit>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mars Mayor: the shared place</title>
+<!-- The sample pictures of the shared place (BUILDER-RULES.md, section 4). demo.html?shot=opening chooses the picture; the names are listed in demo.js. Nothing here is a level.
+     Plain grey boxes stand where a brief's arrangement puts each pressable thing, each label, the measure board and the discovery slip. &boxes=0 leaves them out. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<link rel="stylesheet" href="../../pressable/pressable.css">
+<link rel="stylesheet" href="../../discovery/discovery.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  .top, .first, .over, .fps, #label, .trial { display: none !important; }
+  .app { position: fixed !important; inset: 0 !important; }
+  #view { position: absolute !important; left: 0; right: 0; top: 0; bottom: 132px; height: auto !important; }
+  .band { position: absolute !important; left: 0; right: 0; bottom: 0; height: 132px !important; min-height: 0 !important; max-height: none !important; box-sizing: border-box; padding: 0 !important; display: block !important; }
+  .flo { position: absolute !important; left: 22px; bottom: 6px; width: 84px !important; height: 110px !important; margin: 0 !important; }
+  .band .disc-glass { left: 128px !important; bottom: 12px !important; }
+  .band .right { position: absolute; left: 256px; right: 16px; top: 0; bottom: 0; display: grid !important; grid-template-columns: 1fr 240px; align-items: center; gap: 20px; padding: 0 !important; margin: 0 !important; }
+  .band #say { margin: 0 !important; padding: 0 !important; font-size: 21px; line-height: 1.32; max-width: 760px; max-height: none; }
+  .band #tray { display: flex; justify-content: center; margin: 0 !important; padding: 0 !important; }
+  .press-corner { left: 16px !important; top: 16px !important; } .press-corner-btn { width: 56px !important; height: 56px !important; }
+  .layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; } .layer button { pointer-events: auto; }
+  .grey { position: absolute; box-sizing: border-box; background: rgba(150, 154, 162, .80); border: 1px solid rgba(62, 66, 78, .8); display: grid; place-items: center; font: 600 14px/1.15 Inter, sans-serif; color: #15192a; text-align: center; }
+  .grey.round { border-radius: 50%; } .grey.stalk::after { content: ''; position: absolute; left: 50%; top: 100%; width: 4px; margin-left: -2px; height: var(--h, 14px); background: #1f9e98; }
+</style>
+</head>
+<body>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

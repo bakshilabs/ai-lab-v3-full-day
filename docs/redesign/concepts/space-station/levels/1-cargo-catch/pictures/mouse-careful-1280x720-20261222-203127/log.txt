@@ -1,0 +1,4 @@
+practice caught by the mouse on try 1
+picture 01-hand.jpg step hand
+three crates caught by the real mouse, tries for each: 1, 1, 1
+picture 02-three-caught.jpg step asked

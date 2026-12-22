@@ -37,7 +37,7 @@ export const slideDrawer = (open, sec = 0.9) => { const a = DRAWER.k, b = open ?
 // ---- the shelf, which comes forward when it is clicked ----
 export const shelf = P.shelf[0].parent, frames = P.shelf.slice(12); const sh0 = { p: shelf.position.clone(), k: 0 };
 { const b = new THREE.Box3().setFromObject(shelf), s = new THREE.Vector3(), m = new THREE.Vector3(); b.getSize(s); b.getCenter(m); sh0.size = s; sh0.mid = m; sh0.local = m.clone().sub(shelf.position); }
-export function setShelf(k) { sh0.k = k; const d = 2.0, want = 0.66 * 2 * T * d * (1280 / 530) / sh0.size.x, sc = 1 + (want - 1) * k, m = sh0.mid.clone().lerp(at(0.5, 0.5, d), k); shelf.scale.setScalar(sc); shelf.position.copy(m).addScaledVector(sh0.local, -sc); shelf.rotation.x = 0; S.g.updateMatrixWorld(true); }
+export function setShelf(k) { sh0.k = k; const d = 2.0, want = 0.56 * 2 * T * d * (1280 / 530) / sh0.size.x, sc = 1 + (want - 1) * k, m = sh0.mid.clone().lerp(at(0.5, 0.5, d), k); shelf.scale.setScalar(sc); shelf.position.copy(m).addScaledVector(sh0.local, -sc); shelf.rotation.x = 0; S.g.updateMatrixWorld(true); }
 export const moveShelf = (on) => { const a = sh0.k, b = on ? 1 : 0; return tw(0.45, (k) => { setShelf(a + (b - a) * ease(k)); relayout(); }); };
 const inFrame = [null, null, null]; export function fillFrame(i, id) { if (inFrame[i]) { frames[i].remove(inFrame[i]); inFrame[i] = null; } if (id) { const w = sh0.cw || (sh0.cw = P.shelf[1].position.x - P.shelf[0].position.x); inFrame[i] = SHIP.card(id, { w: w * 0.8 }); inFrame[i].position.z = 0.02; frames[i].add(inFrame[i]); } }
 
@@ -55,7 +55,7 @@ export const rectOf = (o, hw, hh, z = 0) => { const a = pct(o, -hw, hh, z), b = 
 export const trayBox = (k) => { const g = P.trays[k], q = g.children[1].geometry.parameters, dz = g.children[3].geometry.parameters.depth; return { g, w: q.width, d: dz }; };
 export const ANCHOR = {
   deal: () => ({ x: 50, y: 80, w: 12 }), fan: (i, n) => ({ x: 84.5 + (i - (n - 1) / 2) * 2.7, y: 65 + Math.abs(i - (n - 1) / 2) * 1.3, w: 4.4, r: (i - (n - 1) / 2) * 9 }),
-  judged: (k) => ({ x: k === 'safe' ? 32.4 : 67.6, y: 79.5, w: 10.4 }),
+  judged: (k) => ({ x: k === 'safe' ? 32.4 : 67.6, y: 76.5, w: 10.4 }),
   tray: (k, i) => (DRAWER.k > 0.5 ? { x: k === 'safe' ? 39.2 - i * 5.1 : 60.8 + i * 5.1, y: 68.4, w: 4.7 } : { x: k === 'safe' ? 35.6 - i * 5 : 62.2 + i * 5, y: 77, w: 4.8 }),
   stand: (i) => { const r = slotRect(i); return { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2, w: (r.x1 - r.x0) * 0.98 }; },
   drawer: (i) => ({ x: 6.6 + i * 6.85, y: 84.6, w: 5.9 }), frame: (i) => { const r = frameRect(i); return { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2, w: r.x1 - r.x0 }; } };

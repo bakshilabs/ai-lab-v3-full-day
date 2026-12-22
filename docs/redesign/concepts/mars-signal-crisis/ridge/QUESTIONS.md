@@ -26,6 +26,6 @@ Each point says what was done, so that no level waits for an answer. The design 
 
 ## After the repairs of ANSWERS.md
 
-17. **The Big Dish at dawn.** The steps of 5 per cent ended at a rim about 417 pixels wide. The next step brought the dish within 12 pixels of a ring, a mark or a time. A wider dish passes only if its mount goes below the horizon, or if it is turned so far that its bowl is hidden behind the hut.
+17. **The Big Dish at dawn.** The steps of 5 per cent ended at a rim about 417 pixels wide. The next step brought the dish within 12 pixels of a ring, a mark or a time. In a search on paper a dish up to about 540 pixels wide passed only with its mount sunk below the horizon, where the mount would not be seen.
 18. **The clock on the map table's shelf** also moved 86 pixels to the left, because the wire that carries Kite crossed its figures.
 19. **The control lever.** At the middle notch the clip on the handle covers the left edge of the notch's picture.

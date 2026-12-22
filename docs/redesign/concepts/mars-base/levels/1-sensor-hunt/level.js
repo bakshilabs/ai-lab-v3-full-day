@@ -12,7 +12,7 @@ import { sysPic, check, mark } from '../../hab/chain.js';
 import * as MODEL from '../../hab/sensor-model.js';
 import { ROOMS as BOUNDS } from '../../hab/layout.js';
 import { THREE, view, QS, SPEED, AT, tw, ease, REC, sfx, el, H, R, where, place3, go, pxPer, pt, scr, under, wpos, SENSOR, airPut, airWorld, CLIP, testers, shelf, clipAt, cord, heldSize,
-  THINGS, thingHome, P, gerald, cold, tired, people, bunkLook, noorCalls, walk, spill, hatch, layer, track, untrack, ring, px, onTick, draggable, bubble, bubbleOff, headOf, G, clock, hum, timeText,
+  THINGS, thingHome, EMEKA_AT, P, gerald, cold, tired, people, bunkLook, noorCalls, walk, spill, hatch, layer, track, untrack, ring, px, onTick, draggable, bubble, bubbleOff, headOf, G, clock, hum, timeText,
   snap, live, breathK, begin } from './scene.js';
 import { W, B, ROOM, PLACE, NAME, LABEL, TITLE, fill } from './words.js';
 
@@ -33,9 +33,9 @@ const busy = async (f) => { live.busy = true; layer.classList.add('busy'); const
 // a still yellow button of the band, which never takes the turning outline
 const still = (label, id, fn) => { const b = btn(label, 'sh-still', fn); b.type = 'button'; b.dataset.sh = id; b.dataset.pressOwn = ''; b.dataset.press = 'quiet'; b.dataset.pressShine = 'no'; return b; };
 const story = (label, id, fn) => { const b = btn(label, 'sun', fn); b.type = 'button'; b.dataset.sh = id; return b; };
-const once = (f) => { let gone = false; return (...a) => { if (gone || live.busy) return; gone = true; f(...a); }; };
+const once = (f) => { let gone = false; const t0 = performance.now(); return (...a) => { if (gone || live.busy || performance.now() - t0 < 500) return; gone = true; f(...a); }; };
 // waits for one of the band's buttons: list of [label, id, 'next' | 'still']
-const ask = (list) => new Promise((ok) => { let gone = false; setTray(list.map(([label, id, kind]) => (kind === 'next' ? story : still)(label, id, () => { if (gone || live.busy) return; gone = true; setTray([]); ok(id); }))); });
+const ask = (list) => new Promise((ok) => { let gone = false; const t0 = performance.now(); setTray(list.map(([label, id, kind]) => (kind === 'next' ? story : still)(label, id, () => { if (gone || live.busy || performance.now() - t0 < 500) return; gone = true; setTray([]); ok(id); }))); });
 const wholeTray = () => setTray([still(B.whole, 'whole', () => { if (!live.busy) toBase(); })]);
 const setNext = (id) => { for (const e of layer.querySelectorAll('.next')) e.classList.remove('next'); const e = id && layer.querySelector(`[data-sh="${id}"]`); if (e) e.classList.add('next'); };
 
@@ -48,6 +48,7 @@ const FOUR = ['bunk', 'common', 'water', 'air'];
 function baseTells(dash) { for (const r of FOUR) { const v = r === 'bunk' && dash ? '–' : SENS[r]; tell('base', `<i>${sysPic(MODEL.ROOMS[r].system)}</i><b>${v}</b>${r === 'common' ? `<i class="alarm">${mark('fault')}</i>` : ''}`, () => { const q = scr(wpos(SENSOR[r].root)); return [q[0] + 24 * k0(), q[1] - 2]; }); } }
 function clearRoom() { ringsOff(); tellsOff(); cardOff(); bubbleOff(); pickOff(); cord('', false); for (const n in THINGS) THINGS[n].visible = false; for (const r in testers) toShelf(r); }
 function showBase(dash = false) { clearRoom(); people('base', hunt); bunkLook(); baseTells(dash); }
+const clockTo = (m) => { clock.set(m, 2); try { R.control.parts.keeper.clock(`Sol 2 ${timeText(m)}`); } catch (e) { /* Keeper's own clock stays */ } };
 const alarmOn = () => R.alarms.forEach((a, i) => a.set(i === 3 ? 1 : 0));
 let leave = null;   // a story button (Go on) ends the exploring
 async function toBase() { if (where === 'base') return; await busy(async () => { clearRoom(); await go('base'); showBase(); }); baseStep(); }
@@ -117,11 +118,11 @@ function refresh() { if (where === 'base') return; for (const n of ['beside', 'm
   if (live.busy || moving) return; setNext(!F.cards.has(hunt === 2 ? 'vent2' : TS.room) && !cardEl ? 'sensor' : !F.clipped && rings.tester ? 'tester' : ''); if (hunt === 2 && cardEl) { F.cards.add('vent2'); setNext(F.clipped ? '' : 'tester'); } }
 
 // ---- a repair: Emeka walks to the sensor and changes it for a new one --------------------------------------------------------------------------------------
-async function repair(r, key, shows) { const S = SENSOR[key], q = scr(wpos(S.root)), sx = 640 + (q[0] - view.clientWidth / 2) / k0(), home = [640 + (scr(wpos(P.emeka.root))[0] - view.clientWidth / 2) / k0(), P.emeka.root.position.z]; if (THING.name) THINGS[THING.name].visible = false; if (TS.place === 'beside') toShelf(testerKey(r));
+async function repair(r, key, shows) { const S = SENSOR[key], q = scr(wpos(S.root)), sx = 640 + (q[0] - view.clientWidth / 2) / k0(), home = [EMEKA_AT[r][0][0], EMEKA_AT[r][1]]; if (THING.name) THINGS[THING.name].visible = false; if (TS.place === 'beside') toShelf(testerKey(r));
   await walk(P.emeka, r, sx - 88, -4.35, 1.1); P.emeka.face(0.7).pose('point'); sfx('repair'); const k = S.root.scale.x; await tw(0.9, (e) => { S.root.scale.setScalar(k * (e < 0.45 ? 1 - e * 2 : 0.1 + (e - 0.45) / 0.55 * 0.9)); if (e >= 0.45 && S.v !== shows) S.set(shows); }); S.root.scale.setScalar(k); setSens(key, shows); return home; }
 const testerKey = (r) => (r === 'common' && hunt === 2 ? 'vent' : r in testers ? r : 'air');
 async function emekaBack(r, home) { await walk(P.emeka, r, home[0], home[1], 0.9); P.emeka.face(0.12).pose('tray'); if (THING.name) { const g = THINGS[THING.name]; g.visible = true; g.position.copy(thingHome(r)); } }
-const cost = (n) => { const was = h.gauges[h.system]; h = n; G.set(h.gauges); clock.set(h.clock, 2); return h.gauges[h.system] < was; };
+const cost = (n) => { const was = h.gauges[h.system]; h = n; G.set(h.gauges); clockTo(h.clock); return h.gauges[h.system] < was; };
 
 async function nameIt(r) { C.decisions++; cardOff(); bubbleOff(); const right = r === 'bunk' && hunt === 1; F.named.push(`${r}-${sysOf(r)}`);
   if (hunt === 3) { await busy(async () => { const back = await repair(r, r, 6); F.quick = true; cost(MODEL.name(h, 'water')); await emekaBack(r, back); }); setStep('named-third'); F.third = true; say(W.W37); await testQuick(); return endThird(); }
@@ -133,10 +134,10 @@ async function nameIt(r) { C.decisions++; cardOff(); bubbleOff(); const right = 
 async function warm() { const H0 = R.bunk.parts.heater, q = scr(wpos(H0.root)), hx = 640 + (q[0] - view.clientWidth / 2) / k0(); const f0 = MODEL.FROST[cold.step]; if (cold.step >= 2) { P.idris.root.visible = true; people('bunk', 1); P.idris.root.visible = true; P.idris.at(R.bunk.x + 0.17, BOUNDS.bunk.y, -3.5).pose('stand'); }
   await walk(P.emeka, 'bunk', hx + 86, -4.2, 0.9); P.emeka.face(-0.7).pose('point'); sfx('heat'); hum.set({ heat: true, water: true, air: true }); H0.set(1); let half = false; const b0 = R.bunk.k ?? 0.16; sfx('gurgle');
   await tw(3.2, (k) => { R.frost('bunk', f0 * (1 - ease(Math.min(1, k * 1.15)))); breathK(1 - Math.min(1, k * 2)); R.bunk.set(b0 + (0.6 - b0) * k); if (k > 0.72 && !half) { half = true; cold.on = false; bunkLook(); sfx('blanket'); } }); cold.on = false; bunkLook(); breathK(0); P.idris.cheer(); }
-async function endOne() { const go1 = await ask([[B.go, 'go', 'next']]); if (go1) startTwo(); }
+async function endOne() { layer.classList.add('busy'); cardOff(); pickOff(); const go1 = await ask([[B.go, 'go', 'next']]); if (go1) startTwo(); }
 
 // ---- the second hunt ------------------------------------------------------------------------------------------------------------------------------------------
-async function startTwo(o = {}) { await busy(async () => { clearRoom(); hunt = 2; h = MODEL.newHunt(2); F.clipped = false; tired.list = ['mei']; gerald.droop(1); R.common.parts.vent.set(1); G.set(h.gauges); clock.set(h.clock, 2); setSens('vent', 9); if (o.now) place3('common'); else { if (where !== 'base') await go('base'); await go('common'); } people('common', 2); setSens('bunk', 9); });
+async function startTwo(o = {}) { await busy(async () => { clearRoom(); hunt = 2; h = MODEL.newHunt(2); F.clipped = false; tired.list = ['mei']; gerald.droop(1); R.common.parts.vent.set(1); G.set(h.gauges); clockTo(h.clock); setSens('vent', 9); if (o.now) place3('common'); else { if (where !== 'base') await go('base'); await go('common'); } people('common', 2); setSens('bunk', 9); });
   setStep('hunt-2-told'); layer.classList.add('busy'); if (!o.skip) await hold([W.W28], { say: says, tray: setTray, button: btn }); layer.classList.remove('busy');
   inRoom('common', { quiet: true }); const c = spotOf('common', 'beside'); TS.T.root.position.copy(c.pos); TS.T.root.scale.setScalar(c.k); TS.T.root.rotation.set(0, 0, 0); TS.place = 'beside'; TS.T.set(9); F.cards.delete('vent2'); setTray([]); readOut(); sfx('keeper'); bubble(NAME.keeper, W.W29, px(380, 170), { plain: true, wide: 280 * k0() }); refresh(); }
 async function refitAir() { C.decisions++; cardOff(); bubbleOff(); let less = false; await busy(async () => { const back = await repair('common', 'vent', 9); less = cost(MODEL.refit(h)); await emekaBack('common', back); tired.list = [...MODEL.YAWNERS[h.step]]; }); setStep('changed-air'); say(W.W30, less ? W.W290.air : ''); await noorAir(); }
@@ -150,7 +151,7 @@ function moveAir() { C.decisions++; cardOff(); bubbleOff(); stripOff(); moving =
     pick() { rings.lift.classList.toggle('picked'); layer.classList.toggle('aim-put', rings.lift.classList.contains('picked')); sfx('click'); } });
   const unpick = () => layer.classList.remove('aim-put'); rings.lift.addEventListener('lostpointercapture', () => { if (!rings.lift) unpick(); }); }
 // how the room looks with the sensor at a place: used by the film's end, by the strip and by ?at=
-function lookAir(p) { const a = MODEL.airAt(p); F.air = p; airPut(p); SENSOR.vent.root.scale.setScalar(1); setSens('vent', a.then); testers.vent.set(a.table); tired.rub = a.mei === 'rubs her eyes'; tired.list = a.mark === 'tick' ? [] : MODEL.YAWNERS[h.helped ? 0 : h.step].filter((n) => n !== 'mei' || !tired.rub); if (!tired.rub) P.mei.pose('tray'); P.mei.mood(a.mark === 'tick' ? 'smile' : 'cold'); gerald.droop({ up: 0, half: 0.5, droops: 1 }[a.gerald]); R.common.parts.vent.set(a.ribbons ? 2 : a.keeper === 'nothing' ? 0.7 : 1.1); return a; }
+function lookAir(p) { const a = MODEL.airAt(p); F.air = p; airPut(p); SENSOR.vent.root.scale.setScalar(1); setSens('vent', a.then); testers.vent.set(a.table); tired.rub = a.mei === 'rubs her eyes'; tired.list = a.mark === 'tick' ? [] : MODEL.YAWNERS[h.helped ? 0 : h.step].filter((n) => n !== 'mei' || !tired.rub); if (!tired.rub) P.mei.pose('tray'); P.mei.mood(a.mark === 'tick' ? 'smile' : 'tired'); gerald.droop({ up: 0, half: 0.5, droops: 1 }[a.gerald]); R.common.parts.vent.set(a.ribbons ? 2 : a.keeper === 'nothing' ? 0.7 : 1.1); return a; }
 async function placeAir(p, o = {}) { moving = false; layer.classList.remove('aim-put'); C.decisions++; ringsOff(); bubbleOff(); const again = F.airPlaces.includes(p), f = again ? 2 : 1, a = MODEL.airAt(p); let less = false, pict;
   await busy(async () => { const S = SENSOR.vent, T = testers.vent; const c = clipAt('common', 'middle', true); const v = airWorld(p), turn = new THREE.Euler(0, { vent: 0, door: -0.85, pillar: 0, sofa: 0.9 }[p], 0); await Promise.all([glideTo(S.root, v, 1, 0.8 / f, turn), glideTo(T.root, c.pos, c.k, 0.8 / f)]); TS.place = 'middle'; airPut(p); F.air = p; sfx('repair'); S.set(a.shows); T.set(4); tired.list = ['mei']; tired.rub = false; gerald.droop(1);
     await sleep(1.4 / f); if (a.keeper !== 'nothing') { sfx('fan'); R.common.parts.vent.set(a.ribbons ? 2 : 1.1); } const d0 = 1, d1 = { up: 0, half: 0.5, droops: 1 }[a.gerald];
@@ -167,9 +168,9 @@ function stripTray() { const q = F.strip[F.shown], good = q.a.mark === 'tick'; c
 async function keepIt() { F.airKept = F.strip[F.shown].p; bubbleOff(); C.decisions++; sfx('stamp'); lookAir(F.airKept); setStep('kept'); say(W.place[F.airKept][0]); save(); const a = await ask([[B.third, 'third', 'still'], [B.go, 'go', 'next']]); stripOff(); if (a === 'third') startThree(); else handover(); }
 
 // ---- the third hunt, which is offered --------------------------------------------------------------------------------------------------------------------------------
-async function startThree(o = {}) { C.decisions++; await busy(async () => { clearRoom(); stripOff(); hunt = 3; tired.list = []; tired.rub = false; const g = MODEL.newHunt(3); h = { ...g, clock: Math.max(h.clock, g.clock) }; G.set(h.gauges); clock.set(h.clock, 2); F.quick = false; F.cards.delete('water'); tested.water = false; spill(true); if (o.now) place3('water'); else { await go('base'); await go('water'); } inRoom('water'); }); sfx('gurgle'); refresh(); }
+async function startThree(o = {}) { C.decisions++; await busy(async () => { clearRoom(); stripOff(); hunt = 3; tired.list = []; tired.rub = false; const g = MODEL.newHunt(3); h = { ...g, clock: Math.max(h.clock, g.clock) }; G.set(h.gauges); clockTo(h.clock); F.quick = false; F.cards.delete('water'); tested.water = false; spill(true); if (o.now) place3('water'); else { await go('base'); await go('water'); } inRoom('water'); }); sfx('gurgle'); refresh(); }
 async function testQuick() { await sleep(1.0); await testWith('water'); spill(false); }
-async function endThird() { const g = await ask([[B.go, 'go', 'next']]); if (g) handover(); }
+async function endThird() { layer.classList.add('busy'); const g = await ask([[B.go, 'go', 'next']]); if (g) handover(); }
 
 // ---- the hand-over ------------------------------------------------------------------------------------------------------------------------------------------------------
 async function handover(o = {}) { spill(false); await busy(async () => { clearRoom(); stripOff(); tired.list = []; tired.rub = false; cold.on = false; hunt = 1; F.done1 = true; if (o.now) place3('base'); else await go('base'); setSens('bunk', 9); showBase(true); hum.set({ heat: true, water: true, air: true }); }); setStep('handover'); say(W.W38); setTray([]); save(); await hatch(); try { gameRecord('marsbase').finish(1); } catch (e) { /* the device keeps nothing */ }
@@ -194,9 +195,9 @@ window.hab = { get step() { return step; }, get targets() { return targets(); },
 
 // ---- the order of the level, and the names for ?at= ----------------------------------------------------------------------------------------------------------------------------
 async function main() {
-  glass(DISCOVERIES, { slip: 'top' }); setSens('bunk', 21); alarmOn(); G.set(h.gauges); clock.set(h.clock, 2); bunkLook(); place3('base'); begin(); hum.set({ water: true, air: true });
+  glass(DISCOVERIES, { slip: 'top' }); setSens('bunk', 21); alarmOn(); G.set(h.gauges); clockTo(h.clock); bunkLook(); place3('base'); begin(); hum.set({ water: true, air: true });
   if (QS.get('corner')) cornerButton({ into: view, buttonClass: 'btn sun', map: () => {} });
-  const sample = () => { F.done1 = true; cold.on = false; F.named = ['bunk-heat']; F.testedFirst = true; SENS.bunk = 9; SENSOR.bunk.set(9); };
+  const sample = () => { F.done1 = true; cold.on = false; F.named = ['bunk-heat']; F.testedFirst = true; SENS.bunk = 9; SENSOR.bunk.set(9); h = MODEL.move(MODEL.newHunt(2), 'pillar'); G.set(h.gauges); clockTo(h.clock); };
   if (!AT || AT.startsWith('told')) { if (!AT) showTitle(view, ...TITLE, 3000); return told(AT === 'told-2' ? 1 : 0); }
   if (AT === 'base') { showBase(); return baseStep(); }
   if (FOUR.includes(AT)) { place3(AT); inRoom(AT); if (QS.get('clip')) await clipTo(QS.get('clip'), false, 0.01); if (QS.get('card')) openCard(AT); return; }

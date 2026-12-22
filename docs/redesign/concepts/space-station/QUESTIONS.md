@@ -27,3 +27,15 @@ This file is for the director. Nothing in it is shown to a child.
 3. **The names of the seven jobs** are longer than the brief's picture assumed. Three names stand on the other side of their ring or above it in the sample picture, so that they do not cover a person or a room.
 4. **The docking score cards.** A count of approaches for the take-over is in the record, but W-B6 has no form for the child who asked Zara to fly. The board then says that the child took over.
 5. **W-B2 and the ready-made record.** The sentence for more than one miss reads "missed it 2 times", as written.
+
+## Level 1, Cargo Catch (added by its builder)
+
+1. **The catch by hand is left at the first setting,** 22 degrees and 0.6 units. A reckoning with ordinary errors of the hand (the click 0.12 seconds out and the claw 20 pixels out) catches about 86 of 100 steady crates and 83 of 100 strap crates; with a slower hand (0.18 seconds and 28 pixels) it is about 55 of 100, and about 82 of 100 with "Steady the claw" on. No child has tried it yet, and the cloud machine cannot show the movement smoothly, so the feel has still to be judged by a person.
+2. **The press is judged at the moment the button goes down,** and at the time the browser gives it, so a computer that draws slowly does not spoil a good catch.
+3. **The harder row has two crates to be caught by hand first and then ten.** The written line W-C13 counts "of 8", so the harder row keeps exactly eight steady crates in the part where Reach can repeat. Its crossing times are 6 to 7 seconds and its crates are small or medium. The numbers are at the top of `level.js`.
+4. **Two strap crates have no sentences of their own.** In the harder row the line about the strap crate (W-C15) shows twice, once for each, and Florence says the "mixture" form of W-C16, which is true for any row.
+5. **W-C11 says "twice".** If the child lets Reach repeat again, the step returns after the third, fourth and later misses with the same sentence, because no other is written.
+6. **The marks at the rack.** The brief says that each result line has its mark but not the rule. The builder used a tick for eight of eight repeated and a dash for fewer, a tick for no bumps and a dash for any, and a tick for the strap crate, because the child always catches it in the end. No line gets a cross.
+7. **The dome's window stands half a unit to the right and the rack is 218 pixels wide,** not about 310, because the dome's struts and the edge of the picture hid three of the twelve tags at the larger size.
+8. **The record counts the strap crate by itself,** as the ready-made record does (3 by hand, 8 repeated and the strap crate). The sentences the child reads count it with the crates caught by hand, so that the sum is twelve.
+9. **The longest wait** counts only the time in which nothing can be done: no crate is free and no button is offered. While Reach repeats its catch four times, about 16 seconds pass with no press needed, which is the brief's own four seconds for each crate.

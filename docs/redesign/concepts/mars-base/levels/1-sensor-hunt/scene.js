@@ -43,10 +43,10 @@ export const wpos = (o) => { o.updateWorldMatrix(true, false); return new THREE.
 // ---- the sensors, and what this level moves: in the Common Room the heat sensor hangs on the back wall, the air sensor over it beside the vent, and the pillar stands by the table ---
 export const SENSOR = { bunk: R.bunk.parts.sensor, water: R.water.parts.sensor, air: R.air.parts.sensor, common: R.common.parts.heat, vent: R.common.parts.sensor };
 { const c = R.common, put = (o, px, z, turn = 0) => { const v = pt('common', px, z); s.g.attach(o); o.position.copy(v); o.rotation.set(0, turn, 0); return o; }, W0 = -DEPTH + 0.14;
-  put(SENSOR.common.root, [860, 236], W0).scale.setScalar(1); put(SENSOR.vent.root, [860, 122], W0); put(c.parts.vent.root, [950, 126], -DEPTH + 0.1);
+  put(SENSOR.common.root, [850, 246], W0).scale.setScalar(1); put(SENSOR.vent.root, [850, 138], W0); put(c.parts.vent.root, [950, 126], -DEPTH + 0.1);
   c.parts.pillar.position.x = pt('common', [722, 200], -3.75).x; SENSOR.bunk.set(21); }
 // where the air sensor may hang in the second hunt: beside the vent, on the wall by the door, on the pillar by the table, above the sofa
-export const AIR_AT = { vent: { px: [860, 122], z: -DEPTH + 0.14, turn: 0 }, door: { px: [1074, 232], z: -4.35, turn: -0.85 }, pillar: { px: [722, 214], z: -3.52, turn: 0 }, sofa: { px: [140, 206], z: -3.0, turn: 0.9 } };
+export const AIR_AT = { vent: { px: [850, 138], z: -DEPTH + 0.14, turn: 0 }, door: { px: [1074, 232], z: -4.35, turn: -0.85 }, pillar: { px: [722, 214], z: -3.52, turn: 0 }, sofa: { px: [140, 206], z: -3.0, turn: 0.9 } };
 export const airWorld = (p) => pt('common', AIR_AT[p].px, AIR_AT[p].z);
 export function airPut(p) { const o = SENSOR.vent.root; o.position.copy(airWorld(p)); o.rotation.set(0, AIR_AT[p].turn, 0); }
 
@@ -54,10 +54,10 @@ export function airPut(p) { const o = SENSOR.vent.root; o.position.copy(airWorld
 const DIAL = 74;   // how wide the dial is on the picture when it is clipped or held, so that its figure is as large as the sensor's
 export const CLIP = {
   bunk: { beside: [[762, 200], -4.8], middle: [[560, 330], -2.2], window: [[330, 220], -2.86] },
-  common: { beside: [[772, 236], -4.9], middle: [[560, 338], -2.25], window: [[470, 226], -4.9] },
+  common: { beside: [[776, 246], -4.4], middle: [[560, 338], -2.25], window: [[516, 206], -4.9] },
   air: { beside: [[630, 240], -4.8], middle: [[560, 330], -2.2] },
 };
-export const BESIDE_VENT = [[772, 122], -4.9];
+export const BESIDE_VENT = [[776, 138], -4.4];
 export const testers = {}, shelf = {}; for (const r of ['bunk', 'common', 'air']) { const T = H.tester(r, r === 'air' ? 8 : r === 'common' ? 16 : 9); s.g.attach(T.root); testers[r] = T; shelf[r] = { pos: T.root.position.clone(), k: T.root.scale.x, rot: T.root.rotation.clone() }; }
 { const T = makeTester(s.g, 4, { max: 10 }), c = shelf.common; T.root.position.copy(c.pos); T.root.scale.setScalar(c.k); T.root.rotation.copy(c.rot); T.root.visible = false; testers.vent = T; shelf.vent = c; }   // the same tester measuring air, for the second hunt: its needle runs from 0 to 10
 const sizeAt = (room, z) => DIAL / 0.6 / pxPer(room, z);
@@ -68,10 +68,10 @@ export const cord = (room, on) => { for (const r in cords) cords[r].visible = on
 export const heldSize = (d) => DIAL / 0.6 * Math.tan(V.fov * Math.PI / 360) * d / 285;
 
 // ---- the test things: Emeka's mug, the bucket and the hand fan ---------------------------------------------------------------------------------------
-const makeThing = { mug(g) { const m = mug(g, 0, -0.14, 0); m.scale.setScalar(1.65); }, bucket(g) { cyl(g, 0, -0.2, 0, 0.16, 0.34, '#3a7fc0', { r2: 0.22 }); cyl(g, 0, 0.125, 0, 0.2, 0.01, '#8fd0ee'); torus(g, 0, 0.15, 0, 0.2, 0.014, '#8d97a8', { r: [0.5, 0, 0] }); }, fan(g) { const n = 7; for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * 0.3, q = empty(g, 0, -0.2, i * 0.004); q.rotation.z = a; box(q, 0, 0.05, 0, 0.115, 0.42, 0.012, i % 2 ? '#f4efe4' : '#4c9b62'); } box(g, 0, -0.36, 0.01, 0.06, 0.22, 0.05, '#b06b42'); } };
+const makeThing = { mug(g) { const m = mug(g, 0, -0.14, 0); m.scale.setScalar(1.65); }, bucket(g) { cyl(g, 0, -0.2, 0, 0.16, 0.34, '#eef0f2', { r2: 0.22 }); cyl(g, 0, 0.125, 0, 0.2, 0.01, '#8fd0ee'); torus(g, 0, 0.15, 0, 0.2, 0.014, '#8d97a8', { r: [0.5, 0, 0] }); }, fan(g) { const n = 7; for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * 0.3, q = empty(g, 0, -0.2, i * 0.004); q.rotation.z = a; box(q, 0, 0.05, 0, 0.115, 0.42, 0.012, i % 2 ? '#f4efe4' : '#4c9b62'); } box(g, 0, -0.36, 0.01, 0.06, 0.22, 0.05, '#b06b42'); } };
 export const THINGS = {}; for (const n in makeThing) { const g = empty(s.g); makeThing[n](g); g.visible = false; THINGS[n] = g; }
 const steam = breath(THINGS.mug, 0.02, 0.24, 0, 0.22);
-export const EMEKA_AT = { bunk: [[226, 0], -3.2], water: [[226, 0], -3.2], air: [[226, 0], -3.2], common: [[312, 0], -3.95] };
+export const EMEKA_AT = { bunk: [[226, 0], -2.75], water: [[290, 0], -2.85], air: [[290, 0], -2.85], common: [[306, 0], -3.95] };
 export const thingHome = (room) => { const [[px], z] = EMEKA_AT[room]; return pt(room, [px, room === 'common' ? 330 : 332], z + 0.62); };
 
 // ---- the people -------------------------------------------------------------------------------------------------------------------------------------
@@ -86,22 +86,22 @@ export const tired = { list: [], rub: false };   // the second hunt: who yawns, 
 export function people(room, hunt) { const cosy = cold.step >= 2 && cold.on;
   for (const n in THINGS) THINGS[n].visible = false; puff.root.visible = false;
   H.scoot.root.rotation.y = -0.7;
-  if (room === 'base') { at(P.emeka, 'water', 0.4, -2.0, -0.1, 'hold'); at(P.mei, 'common', 0.2, -1.2, -0.15, 'tray'); at(P.noor, 'common', 2.35, -1.8, -0.35, 'arms'); cosy ? at(P.idris, 'common', -1.5, -1.0, 0.3, 'stand') : at(P.idris, 'bunk', 0.25, -2.0, 0.25, 'stand'); H.scoot.root.position.set(...R.airlock.parts.mat); return; }
+  if (room === 'base') { at(P.emeka, 'water', 0.4, -2.0, -0.1, 'hold'); at(P.mei, 'common', 0.2, -1.2, -0.15, 'tray'); at(P.noor, 'common', -1.15, -1.9, 0.2, 'arms'); cosy ? at(P.idris, 'common', -2.3, -1.0, 0.3, 'stand') : at(P.idris, 'bunk', 0.25, -2.0, 0.25, 'stand'); H.scoot.root.position.set(...R.airlock.parts.mat); return; }
   const [[ex], ez] = EMEKA_AT[room]; onPx(P.emeka, room, ex, ez, 0.12, 'tray');
-  if (hunt === 2) { onPx(P.mei, 'common', 632, -3.95, 0, 'tray'); onPx(P.noor, 'common', 1118, -3.1, -0.45, 'arms'); at(P.idris, 'common', -2.45, -2.15, 1.05, 'sit'); }
-  else { onPx(P.mei, 'common', 632, -3.95, 0, 'tray'); onPx(P.noor, 'common', 1118, -3.1, -0.45, 'arms'); if (cosy) at(P.idris, 'common', -2.45, -2.15, 1.05, 'sit'); else at(P.idris, 'bunk', 0.17, -3.5, 0.06, 'stand'); }
+  if (hunt === 2) { onPx(P.mei, 'common', 632, -3.95, 0, 'tray'); onPx(P.noor, 'common', 428, -4.35, 0.08, 'arms'); at(P.idris, 'common', -2.45, -2.15, 1.05, 'sit'); }
+  else { onPx(P.mei, 'common', 632, -3.95, 0, 'tray'); onPx(P.noor, 'common', 428, -4.35, 0.08, 'arms'); if (cosy) at(P.idris, 'common', -2.45, -2.15, 1.05, 'sit'); else at(P.idris, 'bunk', 0.17, -3.5, 0.06, 'stand'); }
   if (room === 'water' || room === 'air') { P.noor.root.visible = false; }
   if (room === 'bunk' && cold.on && !cosy) { puff.root.visible = true; }
   const sc = { bunk: [1.95, -1.9], common: [2.35, -2.3], water: [2.0, -1.0], air: [1.95, -1.5] }[room]; H.scoot.root.position.set(X(room) + sc[0], Y(room), sc[1]); }
 export function bunkLook() { R.frost('bunk', cold.on ? [1 / 3, 1 / 2, 0.8][cold.step] : 0); R.bunk.parts.heater.set(cold.on ? 0 : 1); R.bunk.set(cold.on ? 0.16 : 0.6); P.idris.blanket(cold.on).hat(cold.on).mood(cold.on ? 'cold' : 'smile'); P.idris.shiver(cold.on ? 1 : 0); quilt.visible = !cold.on; }
 // Noor comes to the room when a room reaches its third step
 export function noorCalls(room) { if (room !== 'common') onPx(P.noor, room, 432, -3.9, 0.15, 'stand'); else P.noor.pose('stand'); P.noor.wave(); }
-const quilt = round(R.bunk.root, X('bunk') - 2.62, Y('bunk') + 0.62, -3.4, 0.7, 0.2, 0.5, 0.07, mat('#4fa39d', { tex: 'quilt', rep: [2, 2] })); quilt.visible = false;
+const quilt = round(R.bunk.root, X('bunk') + 2.45, Y('bunk') + 0.62, -3.05, 0.9, 0.24, 0.6, 0.07, mat('#4fa39d', { tex: 'quilt', rep: [2, 2] })); quilt.visible = false;
 // a person walks along the floor, swinging arms and legs
 export async function walk(p, r, px, z, sec = 1.3) { const a = p.root.position.clone(), b = pt(r, [px, 285], z), y = p.root.position.y; p.pose('stand').face(Math.atan2(b.x - a.x, b.z - a.z)); const f = p.root.rotation.y; await tw(sec, (k) => { p.root.position.set(a.x + (b.x - a.x) * k, y, a.z + (b.z - a.z) * k); const w = Math.sin(k * sec * 9) * 0.5 * Math.min(1, (1 - k) * 6); p.L.rotation.x = w; p.R.rotation.x = -w; p.LA.rotation.x = -w; p.RA.rotation.x = w; }); p.pose('stand'); return f; }
 
 // ---- the water room's puddle, and the hatch of the Crawl Space in the hand-over ---------------------------------------------------------------------------
-const puddle = empty(R.water.root, X('water') - 0.35, Y('water') + 0.02, -1.95); puddle.visible = false; for (const [a, b, r] of [[0, 0, 0.62], [0.55, 0.1, 0.4], [-0.55, 0.16, 0.36], [0.1, 0.3, 0.44]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 32), flat('#5aa7dc', 0.55)); m.rotation.x = -Math.PI / 2; m.scale.y = 0.55; m.position.set(a, 0, b); m.renderOrder = 2; puddle.add(m); } export const spill = (on) => { puddle.visible = on; };
+const puddle = empty(R.water.root, X('water') + 0.45, Y('water') + 0.02, -3.15); puddle.visible = false; for (const [a, b, r] of [[0, 0, 0.62], [0.55, 0.1, 0.4], [-0.55, 0.16, 0.36], [0.1, 0.3, 0.44]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 32), flat('#5aa7dc', 0.55)); m.rotation.x = -Math.PI / 2; m.scale.y = 0.55; m.position.set(a, 0, b); m.renderOrder = 2; puddle.add(m); } export const spill = (on) => { puddle.visible = on; };
 const lid = empty(s.g, -2.5, Y('water') + 0.01, -0.95); const lidP = round(lid, 0, 0, 0.35, 1.0, 0.06, 0.7, 0.02, '#c2c8d1'); box(lid, 0, 0.05, 0.55, 0.3, 0.04, 0.06, '#5a6478'); const hole = plane(s.g, -2.5, Y('water') + 0.012, -0.6, 1.0, 0.7, new THREE.MeshBasicMaterial({ color: '#1c2648' }), { r: [-Math.PI / 2, 0, 0] }); lid.visible = hole.visible = false; lidP.castShadow = true;
 export async function hatch() { lid.visible = hole.visible = true; at(P.emeka, 'water', -0.95, -1.0, 0.7, 'kneel', [-2.5, Y('water') + 0.3, -0.4]); sfx('panel'); await tw(1.4, (k) => { lid.rotation.x = -1.25 * ease(k); }); }
 
