@@ -1,0 +1,44 @@
+# Community Planners: the shared place
+
+Everything that more than one level needs is in this folder. A level uses it and does not change it. All people, buildings, pieces, coins, prices, sounds and rules come from here.
+
+To look at it, open `demo.html?shot=grey` (also `table`, `poles`, `spring`, `autumn`, `door`, `square`, `photo`, and for checking `ride`, `steps`, `gate`, `pieces`, `dusk`, `winter`, `painted`). Add `&rec=two` or `&rec=three` for another ready-made record, and `&walk=1` to press the toys. `shoot.mjs` saves the pictures; its first lines say how.
+
+## The page
+- `yard.css` is loaded after the kit's style sheets. It makes the band 150 pixels high, so that the picture is 1280 by 570. The class `told` is for white words on the picture.
+- Call `setPlace({ ..., label: '' })` so that the kit's old label is empty.
+- Wait for the fonts before drawing paper: `await document.fonts.load('800 20px Bricolage')` and the same for `'700 20px Inter'`.
+
+## The functions
+| File | What a level may call |
+|---|---|
+| `cam.js` | `CAMERAS` (map, table, tower, path, door, square). `pic(camera)` gives `use(scene)`, `ground(px, py, y)`, `deep(px, py, d)`, `tall(point, pixels)`, `turn(point)`, `px(point)` and `rig(parent)`, so that a thing stands where a brief gives its pixels. |
+| `light.js` | `LOOKS`, `lightScene(name, { half, focus })`, `setLook(scene, name, share, from)` to move from one light to another, `clouds(scene, places)`. |
+| `site.js` | `buildSite(scene, { stage, rec, season, year, top, near, folk })`: stage 0 is the yard as found, 1 the painted plan, 2 built, 3 with the upgrades, 4 with the three doors, 5 with the Square. It gives `at(plot)`, `top(plot)`, `buildings`, `blocks`, `things`, `tick`. Also `buildDeck(scene, view, { greta, night })`, `standAt(group, view, list)`, `asThings(people)`, `SPOTS`. `near: true` leaves out what `streetSet()` draws itself. |
+| `hut.js` | `buildHut(scene, view, { round, plan, tray, states, photos })` gives `spot(plot)`, `put(id, plot)`, `setPlan(plan)`, `tin`, `tray`, `plots`, `people`. `planPicture()` draws a plan as a small photograph. |
+| `sets.js` | `towerSet` (level 2), `streetSet` (level 3), `doorSet`, `stepsSet` and `gateSet` (level 4), `squareSet` (level 5), `slip`, `icon`, `ring`, `wishCard`, `doorTable`. |
+| `paper.js` | `paper(rig, x0, y0, x1, y1, d, draw, { edge, pin })`. A yellow edge only on paper that can be pressed. |
+| `pieces.js` | `building(parent, id, { form, s, wall, season, lit, sun, paint })` with the forms full, timber and outline; `TABLE` is the size on the table. `block(parent, floors, { form, i })` with the forms full and poles. `piece(parent, kind, o)`; `KINDS` lists every kind for levels 3 to 6. `tree`, `flowers`, `hedge`, `bus`, `string`, `lamp`, `car`, `lorry`, `crow`, `bird`, `bike`. |
+| `folk.js` | `who(parent, name)`, `family(parent, 0 to 11)`, `twins`, `suitcase`. A person has `mood(2, 1, 0 or null)`, `pose(name)`, `at`, `face`, `look`, `wave`, `tick`. |
+| `coins.js` | `coinHTML`, `coinDisc`, `drawCoin`, `priceTag`, and `tin()` with `set`, `out`, `back`, `missing`, `total`. |
+| `ride.js` | `buildRide(scene, { sec })` with `pose(share)`, `play()`, `stop()` and `BRIDGE`, the share at which the sentence changes. |
+| `alive.js` | `makeAlive(scene, things, { busy })`: every thing answers the mouse with a movement or a sound. |
+| `click.js` | `pressables(root)` with `next(element)` and `none()`; `drag(canvas, { can, start, move, drop })`. |
+| `sounds.js` | `sfx(name)`, `bed(name)`, `setSound(on)`, `NAMES`. |
+| `record.js` | `field(name)`, `save(name, value)`, `finish(level)`, `replay()`, and the three ready-made records `RECORDS`. |
+| `discoveries.js` | `DISCOVERIES`, the ledger for `../../discovery/`, with the writer's sentences. |
+
+The models hold the rules and have no picture in them: `place-model.js`, `poles-model.js`, `year-model.js`, `doors-model.js`, `square-model.js`.
+
+## The checks
+`node model-check.mjs` takes about six seconds. It printed 55 passed and 0 failed, and every figure agrees with the briefs:
+- Level 1 has 9,435,768 arrangements with nobody not happy. None has all five neighbours glad; 42,232 have everybody glad but Halima, and 198,562 everybody glad but Amir.
+- Level 2 has 37,374 of 1,953,125 arrangements with nobody not happy. None has all five groups glad, and four are glad in two ways.
+- Level 3 has 42 of 120 orders that the coins can pay for. In 18 all three needs are fine at the end, and 6 of those touch no neighbour and leave one coin.
+- Level 4 has at least two fixes at every door that leave nobody not happy.
+- Level 5 has at most four neighbours glad, and three when Wilf's bench waits.
+
+`node discoveries-check.mjs` passes: the shared module accepts 5, 5 and 15 points for each mini-game, and every event has its sentences.
+
+## The pictures
+The sixteen samples and the two contact sheets are in `pictures/samples/`. The proof for the world map is in `pictures/proof/`; `world-proof.html` makes it with the shared `buildWorld()` unchanged. The other folders hold earlier tries and checks.
