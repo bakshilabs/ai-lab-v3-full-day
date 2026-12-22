@@ -8,7 +8,7 @@ body.holding #lay .hot { pointer-events: none; }
 .band .say { padding-left: 34px; }
 .band .say p:last-child { margin-bottom: 0; }
 .band .tray { max-width: 470px; align-items: center; }
-.band .tray.faces { max-width: none; flex-wrap: nowrap; gap: 9px; }
+.band .tray.faces { max-width: 470px; flex-wrap: wrap; justify-content: flex-end; gap: 6px 9px; }
 .band .btn.small { min-height: 44px; padding: 0 16px; font-size: 16px; }
 .band .btn.face { width: 62px; min-height: 66px; padding: 4px; display: grid; place-items: center; }
 .band .btn.face.all { width: 92px; }

@@ -45,4 +45,8 @@
 /* the kit moves a button by its transform when it is pressed; Beady's plate is held in its place by the same property, so it keeps it */
 .layer .btn.b-plate, .layer .btn.b-plate:hover, .layer .btn.b-plate:active { transform: translate(-50%, -50%); }
 /* Florence's words have the room beside the buttons, so that three sentences stay in the band */
-.band .right .say { flex: 1 1 560px; max-width: 820px; } .band .right .tray { flex: 0 1 auto; }
+.band .right .say { flex: 1 1 560px; max-width: 820px; } .band .right .tray { flex: 0 1 auto; margin-left: auto; }
+/* every confidence figure is at least 22 pixels high at 1280 by 720: in the small places Beady's mark stands on the picture's lower left corner, and the figure has the line to itself */
+.tt-card[data-mode="tray"] .tt-read, .tt-row .tt-read { position: relative; font-size: 22px; letter-spacing: -.9px; gap: 4px; padding: 1px 0 0; } .tt-row .tt-read { height: 22px; } .tt-card[data-mode="tray"] .tt-read { padding: 0; }
+.tt-card[data-mode="tray"] .tt-read img, .tt-row .tt-read img { position: absolute; left: 1px; top: -19px; width: 19px; height: 19px; } .tt-row .tt-read img { left: 3px; top: -22px; } .tt-count { font-size: 22px; }
+.tt-card[data-mode="stand"] .tt-read { font-size: 22px; } .tt-card[data-mode="tray"] .lamps { display: flex; flex-direction: column; gap: 2px; } .tt-card[data-mode="tray"] .tt-read { gap: 2px; margin: 0 -3px; } .tt-card[data-mode="tray"] .lamps i { width: 5px; height: 5px; }

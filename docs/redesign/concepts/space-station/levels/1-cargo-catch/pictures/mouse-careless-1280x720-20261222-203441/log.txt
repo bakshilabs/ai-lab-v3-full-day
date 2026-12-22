@@ -1,0 +1,12 @@
+picture 01-hand.jpg step hand
+three crates caught by the real mouse, tries for each: 1, 1, 1
+picture 02-three-caught.jpg step asked
+picture 03-missed.jpg step missed
+the strap crate, tries: 1
+picture 04-rack.jpg step rack
+picture 05-end.jpg step end
+counts {"moveOn":6,"decisions":11,"nexts":7,"firstAction":5.8,"longestWait":0.7}
+record {"hand":{"caught":3,"bumps":1},"repeat":{"caught":8,"misses":0},"strap":{"repeatMisses":2,"caughtBy":"hand"},"measures":{"hand":{"cm":6,"seconds":11,"collisions":1},"repeat":{"cm":0,"seconds":4,"collisions":0},"strap":{"collisions":2}}}
+played to the end by the mouse alone
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/1-cargo-catch/pictures/mouse-careless-1280x720-20261222-203441/sheet.jpg
+no page errors

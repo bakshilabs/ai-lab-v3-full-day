@@ -37,7 +37,7 @@ export const slideDrawer = (open, sec = 0.9) => { const a = DRAWER.k, b = open ?
 // ---- the shelf, which comes forward when it is clicked ----
 export const shelf = P.shelf[0].parent, frames = P.shelf.slice(12); const sh0 = { p: shelf.position.clone(), k: 0 };
 { const b = new THREE.Box3().setFromObject(shelf), s = new THREE.Vector3(), m = new THREE.Vector3(); b.getSize(s); b.getCenter(m); sh0.size = s; sh0.mid = m; sh0.local = m.clone().sub(shelf.position); }
-export function setShelf(k) { sh0.k = k; const d = 2.0, want = 0.56 * 2 * T * d * (1280 / 530) / sh0.size.x, sc = 1 + (want - 1) * k, m = sh0.mid.clone().lerp(at(0.5, 0.5, d), k); shelf.scale.setScalar(sc); shelf.position.copy(m).addScaledVector(sh0.local, -sc); shelf.rotation.x = 0; S.g.updateMatrixWorld(true); }
+export function setShelf(k) { sh0.k = k; const d = 2.0, want = 0.53 * 2 * T * d * (1280 / 530) / sh0.size.x, sc = 1 + (want - 1) * k, m = sh0.mid.clone().lerp(at(0.5, 0.5, d), k); shelf.scale.setScalar(sc); shelf.position.copy(m).addScaledVector(sh0.local, -sc); shelf.rotation.x = 0; S.g.updateMatrixWorld(true); }
 export const moveShelf = (on) => { const a = sh0.k, b = on ? 1 : 0; return tw(0.45, (k) => { setShelf(a + (b - a) * ease(k)); relayout(); }); };
 const inFrame = [null, null, null]; export function fillFrame(i, id) { if (inFrame[i]) { frames[i].remove(inFrame[i]); inFrame[i] = null; } if (id) { const w = sh0.cw || (sh0.cw = P.shelf[1].position.x - P.shelf[0].position.x); inFrame[i] = SHIP.card(id, { w: w * 0.8 }); inFrame[i].position.z = 0.02; frames[i].add(inFrame[i]); } }
 

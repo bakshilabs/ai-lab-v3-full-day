@@ -1,5 +1,5 @@
 // Mars Mayor: the sky, the light and the dust of every hour (DIRECTION.md, "Days, weather and light through the hour"). The sky's shader follows mars-base/hab/sky.js, so that both games stand under one sky.
-//   LOOKS    opening, office, dust, washed, early, rule, gold, dawn, noon, noonDust, evening (the blue sunset), night
+//   LOOKS    opening, office, dust, washed, early, rule, gold, dawn, noon, noonDust, evening (the blue sunset), night, and map (gold in clear air, because the map is seen from far away)
 //   makeSky(s) gives { set(look), focus([x, z], half, y), dust(k), tick(t, dt), earth }.   dust(k): 0 is clear air, 0.35 the first evening of the storm, 0.7 its days
 import { THREE, canvasTex, flat } from './mats.js';
 // sky: [top, middle, horizon]; sun: [colour, power, direction it comes from]; hemi: [from the sky, from the ground, power]; fog: thickness; glow: [colour, strength] round the sun; lamps: how strongly the lamps and windows shine
@@ -7,15 +7,16 @@ const D = { stars: 0, lamps: 0.5, dust: 0, earth: 0 };
 export const LOOKS = {
   opening: { ...D, sky: ['#b08a96', '#e0ab92', '#f8d8c0'], sun: ['#ffe2cc', 3.3, [0.66, 0.42, 0.50]], hemi: ['#f0dfe0', '#b08a78', 1.5], fog: 0.0030, glow: ['#c8dcea', 0.45] },
   office: { ...D, sky: ['#b08a96', '#e0ab92', '#f8d8c0'], sun: ['#fff0e0', 2.9, [0.35, 0.8, 0.46]], hemi: ['#f6ebe6', '#c09c88', 1.55], fog: 0.0030, glow: ['#c8dcea', 0.3], lamps: 0.6 },
-  dust: { ...D, sky: ['#7c5a5e', '#b98274', '#dca588'], sun: ['#ffc8a4', 1.7, [-0.60, 0.34, 0.55]], hemi: ['#dcb8a8', '#7c5648', 1.25], fog: 0.0040, glow: ['#e8c0a8', 0.3], lamps: 1.5, dust: 0.35 },
+  dust: { ...D, sky: ['#7c5a5e', '#b98274', '#dca588'], sun: ['#ffc8a4', 1.7, [-0.60, 0.34, 0.55]], hemi: ['#dcc4bc', '#7c6258', 1.35], fog: 0.0040, glow: ['#e8c0a8', 0.3], lamps: 1.5, dust: 0.35 },
   washed: { ...D, sky: ['#a898ae', '#dcb8ac', '#f8e2d0'], sun: ['#fff2e2', 3.3, [-0.45, 0.72, 0.50]], hemi: ['#f4ecec', '#b8947e', 1.6], fog: 0.0024, glow: ['#d0e0ea', 0.35], lamps: 0.3 },
   early: { ...D, sky: ['#9c8ca8', '#dcb0a2', '#fbdcc4'], sun: ['#ffe4cc', 3.3, [0.62, 0.40, 0.66]], hemi: ['#ece2ea', '#b48c7a', 1.55], fog: 0.0028, glow: ['#c4dcee', 0.5], lamps: 0.4 },
   gold: { ...D, sky: ['#a88088', '#e2a686', '#fbd4ae'], sun: ['#ffd2a6', 3.2, [-0.78, 0.42, 0.40]], hemi: ['#f2dccc', '#b0846c', 1.45], fog: 0.0028, glow: ['#cfdde6', 0.4], lamps: 0.6 },
   dawn: { ...D, sky: ['#5a6494', '#b890a4', '#f8c8b0'], sun: ['#ffd8c0', 2.4, [0.8, 0.24, 0.3]], hemi: ['#c8cce8', '#9a7468', 1.3], fog: 0.0030, glow: ['#a4d0f0', 0.7], lamps: 1.0 },
   noon: { ...D, sky: ['#b58c90', '#dfb090', '#f4d6bc'], sun: ['#fff4e6', 3.5, [-0.34, 0.84, 0.44]], hemi: ['#f8eadc', '#b88c72', 1.55], fog: 0.0022, glow: ['#d0e0ea', 0.25], lamps: 0.3 },
-  noonDust: { ...D, sky: ['#94686a', '#c88f7c', '#e0ac90'], sun: ['#ffd4b4', 1.9, [-0.34, 0.80, 0.50]], hemi: ['#ecc8b4', '#94685a', 1.45], fog: 0.0060, glow: ['#e8c0a8', 0.2], lamps: 1.2, dust: 0.55 },
+  noonDust: { ...D, sky: ['#94686a', '#c88f7c', '#e0ac90'], sun: ['#ffd4b4', 1.9, [-0.34, 0.80, 0.50]], hemi: ['#f0dcd0', '#94746a', 1.7], fog: 0.0060, glow: ['#e8c0a8', 0.2], lamps: 1.2, dust: 0.55 },
   evening: { ...D, sky: ['#2c3a68', '#6a86b4', '#c0c4cc'], sun: ['#c4d8f4', 1.3, [-0.62, 0.12, 0.62]], hemi: ['#a4b8e0', '#6a5866', 1.25], fog: 0.0030, glow: ['#7cc4ff', 1.15], stars: 0.25, lamps: 1.5 },
   night: { ...D, sky: ['#0b1130', '#1a2550', '#38426e'], sun: ['#a9bcf2', 1.0, [-0.5, 0.62, 0.62]], hemi: ['#6c7cba', '#3a3040', 1.1], fog: 0.0040, glow: ['#6a7ab8', 0.1], stars: 1, lamps: 1.6, earth: 1 } };
+LOOKS.map = { ...LOOKS.gold, sun: ['#ffe4c8', 3.2, LOOKS.gold.sun[2]], fog: 0.0013 };
 LOOKS.rule = { ...LOOKS.early, lamps: 1.2 };
 const V = 'varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p; gl_Position.z = p.w * 0.99995; }';
 const FR = `uniform vec3 top; uniform vec3 mid; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 glowCol; uniform float glowK; varying vec3 vDir;
@@ -34,7 +35,7 @@ export function makeSky(s) { const { scene, sun, hemi } = s, u = { top: { value:
     set(name) { const L = typeof name === 'string' ? LOOKS[name] : name; S.look = L; S.name = name; u.top.value.set(L.sky[0]); u.mid.value.set(L.sky[1]); u.hor.value.set(L.sky[2]); u.sunDir.value.set(...L.sun[2]); u.glowCol.value.set(L.glow[0]); u.glowK.value = L.glow[1]; sm.opacity = L.stars * 0.9; earth.material.opacity = L.earth; scene.background = null; scene.fog = new THREE.FogExp2(L.sky[2], L.fog); sun.color.set(L.sun[0]); sun.intensity = L.sun[1]; hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2]; S.focus(S.at, S.half, S.y || 0); S.dust(L.dust); return S; },
     // the sun's shadows are drawn round one place, `half` units each way
     focus(at, half = 40, y = 0) { S.at = at; S.half = half; S.y = y; const d = new THREE.Vector3(...S.look.sun[2]).normalize(), far = Math.max(90, half * 1.7); sun.target.position.set(at[0], y, at[1]); sun.position.copy(sun.target.position).addScaledVector(d, far * 0.6 + 30); Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: far * 1.6 + 60 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.radius = 2.2; sun.shadow.bias = -0.0004 * Math.max(1, half / 40); sun.shadow.normalBias = 0.03 * Math.max(1, half / 24); sun.target.updateMatrixWorld(); wind.position.set(at[0], y, at[1]); wind.scale.setScalar(Math.max(0.35, half / 60)); return S; },
-    dust(k) { S.k = k; const L = S.look; wind.visible = k > 0.02; sMat.opacity = 0.30 * k; cMat.opacity = 0.42 * k; scene.fog.density = L.fog + k * 0.0042; return S; },
+    dust(k) { S.k = k; const L = S.look, f = Math.max(0.45, 1 - Math.max(0, k - (L.dust || 0)) * 1.15); sun.intensity = L.sun[1] * f; hemi.intensity = L.hemi[2] * (0.35 + 0.65 * f); for (const [q, i] of [['top', 0], ['mid', 1], ['hor', 2]]) u[q].value.set(L.sky[i]).multiplyScalar(0.3 + 0.7 * f); scene.fog.color.copy(u.hor.value); wind.visible = k > 0.02; sMat.opacity = 0.30 * k; cMat.opacity = 0.42 * k; scene.fog.density = L.fog + k * 0.0042; return S; },
     turn(ry) { wind.rotation.y = ry; return S; },   // so that the streaks cross the picture of a camera that looks another way
     tick(t, dt) { if (!wind.visible) return; for (const m of streaks) { const d = m.userData; m.position.x += d.v * dt; if (m.position.x > 84) m.position.x -= 168; m.position.y = d.y + Math.sin(t * 1.1 + d.x) * 0.7; } } };
   return S; }

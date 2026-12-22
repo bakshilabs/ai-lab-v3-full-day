@@ -1,0 +1,49 @@
+picture 01-title.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 03-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 04-told-3.jpg | step told-3 | outline on BUTTON tt-card can next e1
+picture 05-told-3-show-me.jpg | step told-3 | outline on nothing
+picture 06-told-3-done.jpg | step told-3 | outline on BUTTON btn sun ins-next Next
+picture 07-sort-1-beady-says.jpg | step sort-1 | outline on nothing
+picture 08-sort-1-result.jpg | step sort-1 | outline on BUTTON btn sun ins-next Next
+Florence: You and Beady both said safe, with Beady’s confidence at 99. The side view shows the lander standing level.
+picture 09-sort-2-beady-says.jpg | step sort-2 | outline on nothing
+picture 10-sort-2-result.jpg | step sort-2 | outline on BUTTON btn sun ins-next Next
+Florence: You and Beady both said not safe, with Beady’s confidence at 99. The side view shows the lander rocking on a boulder.
+picture 11-sort-3-beady-says.jpg | step sort-3 | outline on nothing
+picture 12-sort-3-result.jpg | step sort-3 | outline on BUTTON btn sun ins-next Next
+Florence: You and Beady both said not safe, with Beady’s confidence at 99. The side view shows the lander tipping on the crater edge.
+picture 13-sort-4-beady-says.jpg | step sort-4 | outline on nothing
+picture 14-sort-4-result.jpg | step sort-4 | outline on BUTTON btn sun ins-next Next
+Florence: You and Beady both said safe, with Beady’s confidence at 99. The side view shows a slope, so this ground is not safe.From straight above at midday, a slope hardly shows.
+picture 15-sort-5-beady-says.jpg | step sort-5 | outline on nothing
+picture 16-sort-5-result.jpg | step sort-5 | outline on BUTTON btn sun ins-next Next
+Florence: You and Beady both said not safe, with Beady’s confidence at 73. The side view shows flat ground, so this ground is safe.Dark ground can be flat and firm.
+picture 17-row-first-running.jpg | step row-first | outline on BUTTON btn sun ins-next Next
+picture 18-row-first.jpg | step row-first | outline on BUTTON btn sun ins-next Next
+count: 2 ticks, and the words say "Beady was right about 2 of 6."
+picture 19-look.jpg | step look | outline on BUTTON btn sun b-plate next plate
+picture 20-slip.jpg | step look | outline on BUTTON btn sun b-plate next plate
+picture 21-pair.jpg | step look | outline on BUTTON btn sun b-plate next plate
+picture 22-slip.jpg | step look | outline on BUTTON btn sun ins-next Next
+picture 23-looked.jpg | step look | outline on BUTTON btn sun ins-next Next
+picture 24-shelf-forward.jpg | step look | outline on BUTTON btn sun ins-next Next
+picture 25-drawer.jpg | step drawer | outline on nothing
+picture 26-drawer-tipped-up.jpg | step drawer | outline on nothing
+picture 27-frames-full.jpg | step drawer | outline on BUTTON btn sun train Train again
+picture 28-row-d1-d2-d3-training.jpg | step training | outline on nothing
+picture 29-row-d1-d2-d3.jpg | step row-again | outline on BUTTON btn sun keep Keep this shelf
+count: 2 ticks, and the words say "Beady was right about 2 of 6."
+Florence: Beady’s answers on those four pictures have not changed.The row is unchanged. The pictures you added look like ones that are already on the shelf.
+picture 30-row-d4-d6-d7-training.jpg | step training | outline on nothing
+picture 31-row-d4-d6-d7.jpg | step row-again | outline on BUTTON btn sun keep Keep this shelf
+count: 6 ticks, and the words say "Beady was right about all 6."
+Florence: Beady is now right about all 6 pictures.
+picture 32-kept.jpg | step kept | outline on BUTTON btn sun ins-next Next
+Florence: You have kept this shelf. With it, Beady was right about all 6 test pictures.
+picture 33-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from a side view to its marks [["e1",2473],["e2",2305],["e3",2481],["t3",2876],["t4",2301],["row t1",741],["row t2",731],["row t3",797],["row t4",778],["row t5",638],["row t6",906],["row t1",665],["row t2",797],["row t3",806],["row t4",971],["row t5",712],["row t6",713],["row t1",639],["row t2",639],["row t3",821],["row t4",821],["row t5",1169],["row t6",671]]
+counts {"moveOn":1,"decisions":13,"nexts":11,"longestWait":14.7,"firstAction":54.5}
+record {"trainer":{"sort":{"e1":{"child":true,"beady":true,"truth":true},"e2":{"child":false,"beady":false,"truth":false},"e3":{"child":false,"beady":false,"truth":false},"t3":{"child":true,"beady":true,"truth":false},"t4":{"child":false,"beady":false,"truth":true}},"first":null,"tries":[{"added":["d1","d2","d3"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":72,"ok":false},{"id":"t5","safe":true,"confidence":97,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2},{"added":["d4","d6","d7"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":false,"confidence":99,"ok":true},{"id":"t4","safe":true,"confidence":99,"ok":true},{"id":"t5","safe":false,"confidence":97,"ok":true},{"id":"t6","safe":true,"confidence":99,"ok":true}],"right":6}],"kept":["d4","d6","d7"],"knowsSlopes":true,"looked":true,"paired":true}}
+the longest wait was 14.7 s on this machine
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/1-terrain-trainer/pictures/play-sample-1280x720-20261222-203143/sheet.jpg | pictures 33 | slips 2 | faults 0

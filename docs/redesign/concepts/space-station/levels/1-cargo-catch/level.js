@@ -76,7 +76,7 @@ const newCrate = (c, i, start, arrive = 2.2) => ({ c, i, start: start, arrive, s
 // ---- a catch, a bump and a look ----
 function grip(t, X, Y) { if (!K || Q.mode === 'repeat' || act) return look(X, Y, t) || empty(); const q = t - K.start; if (K.state !== 'free' || q < 0 || q > K.c.cross) return look(X, Y, t) || empty();
   const claw = clawAt(t), gap = Math.hypot(claw.x - M.crateX(K.c, q), claw.y - M.crateY(K.c, q)); if (gap > 1.5) return look(X, Y, t) || empty();
-  if (CN.firstAction === null) CN.firstAction = Math.round((performance.now() - lastPage) / 100) / 10; const r = M.close(K.c, q, claw, { from: from(K), bumps: K.bumps }); if (r.caught) caught('hand', q, r.precision); else bumped('hand', q); }
+  if (CN.firstAction === null && !Q.practice) CN.firstAction = Math.round((performance.now() - lastPage) / 100) / 10; const r = M.close(K.c, q, claw, { from: from(K), bumps: K.bumps }); if (r.caught) caught('hand', q, r.precision); else bumped('hand', q); }
 const empty = () => { snap = T; sfx('tick'); };
 function caught(by, q, cm) { const k = K; k.state = 'caught'; k.steadied = by === 'hand' && Q.steady; k.at = q; sfx('claw'); const p = place({ ...k, state: 'free' }, k.start + q); act = { kind: 'catch', t0: T, k, p: p.p, deg: p.deg, by }; k.look = false; closeCard();
   if (Q.practice) { Q.practised = true; return; }
@@ -170,7 +170,7 @@ document.addEventListener('pointerdown', () => { if (!motor) { hum(true); motor 
 // ---- every picture drawn ----
 let idle = 0, look2 = 0;
 function tick(t0, real) { const now = performance.now(), dt = advance(now); if (!stopped()) for (const c of [...clocks]) if (T >= c.t) { clocks.splice(clocks.indexOf(c), 1); c.f(); }
-  if (K) { if (K.state === 'free' && Q.mode === 'hand' && !Q.practice && T > Math.max(K.t0, K.start - M.BACK) && T > K.t0) K.spent += dt; if (K.state === 'free' && kt() > K.c.cross + 2) { K.start = T + 2.4; K.arrive = 2.2; K.plan = null; if (K.c.strap) K.tries++; K.look = false; closeCard(); }
+  if (K) { if (K.state === 'free' && Q.mode === 'hand' && !Q.practice && T > Math.max(K.t0, K.start - M.BACK) && T > K.t0) K.spent += dt; if (K.state === 'free' && kt() > K.c.cross + (Q.practice ? 0.6 : 2)) { K.start = T + (Q.practice ? 1.2 : 2.4); K.arrive = Q.practice ? 1.2 : 2.2; K.plan = null; if (K.c.strap) K.tries++; K.look = false; closeCard(); }
     if (K.state === 'bumped' && T - K.hitAt > 2.6 && kt() > -K.arrive) { K.state = 'free'; K.plan = null; } if (K.state === 'stuck' && T >= K.hitAt) { K.state = 'bumped'; Z.dropPale(); } if (K.state === 'float') K.ft += Math.min(0.1, real) * SPEED; }
   if (station.holdMiss && act && act.pale && frozen === null && T - act.t0 > 0.3) frozen = 0;   // for the pictures only: the second miss, held still
   // where the claw is, and the crate it carries
@@ -210,7 +210,7 @@ async function knot(i) { Q.knotting = true; await real(1100); Z.knotOn(i); sfx('
 async function asked() { setStep('asked'); bubble(W.c8); await H(W.c9); bubble(null); Q.modesOpen = true; says(W.c9); saidNow = 'c9'; await choose(); setHeld(false); }
 async function rest() { setStep('rest'); await knot(7); Z.tomas.thumb(); await H(W.c12); says(W.c12); saidNow = 'c12'; await choose(); setHeld(false); lastStart = 0; }
 // held after Reach's second miss: the stop sign, the crate still turning in the picture with a yellow ring, and the choice
-missedNow = async () => { const k = K; if (!k || !k.c.strap) return; setStep('missed'); act = null; Z.dropPale(); Object.assign(k, { state: 'float', fx: 0.9, fy: -0.25, ft: 0, fdeg: 40, ring: true, look: false }); putClaw(-1.6, 1.35); aim = { x: -1.6, y: 1.35 }; Z.showStop(true); sfx('stop'); await H(W.c11, { x: -1.6, y: 1.35 }); says(W.c11); saidNow = 'c11'; const m = await choose(); k.ring = false; k.look = false; closeCard(); Z.showStop(false);
+missedNow = async () => { const k = K; if (!k || !k.c.strap) return; setStep('missed'); act = null; Z.dropPale(); Object.assign(k, { state: 'float', fx: Q.hard ? 3.0 : 0.9, fy: -0.25, ft: 0, fdeg: 40, ring: true, look: false }); putClaw(-1.6, 1.35); aim = { x: -1.6, y: 1.35 }; Z.showStop(true); sfx('stop'); await H(W.c11, { x: -1.6, y: 1.35 }); says(W.c11); saidNow = 'c11'; const m = await choose(); k.ring = false; k.look = false; closeCard(); Z.showStop(false);
   Object.assign(k, { state: 'bumped', hitAt: T, hx: k.fx, hy: k.fy, hdeg: 0, start: T + 5, arrive: 2.2, plan: null }); setHeld(false); setStep('strap'); void m; };
 
 // ---- the rack: the claw folds away, the measures stand side by side, the result lines come and then their marks ----
