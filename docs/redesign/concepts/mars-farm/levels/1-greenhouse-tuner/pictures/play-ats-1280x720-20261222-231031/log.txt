@@ -4,3 +4,15 @@ picture 03-told-3.jpg, step told-3
 picture 04-set.jpg, step set
 picture 05-grow.jpg, step growing
 picture 06-result-1.jpg, step read
+picture 07-read.jpg, step read
+picture 08-healthy.jpg, step read
+picture 09-lettuce.jpg, step lettuce
+picture 10-bolt.jpg, step read
+picture 11-lettuce-healthy.jpg, step read
+picture 12-result.jpg, step result
+picture 13-end.jpg, step end
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {"tomato":{"tests":[{"W":2,"L":3,"H":3,"F":2,"health":8,"kg":12}],"kept":{"W":2,"L":3,"H":3,"F":2},"byKofi":false},"lettuce":{"tests":[],"kept":{"W":3,"L":2,"H":1,"F":1},"byKofi":false},"first":null,"last":null,"tries":1}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/1-greenhouse-tuner/pictures/play-ats-1280x720-20261222-231031/sheet.jpg

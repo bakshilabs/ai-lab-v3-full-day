@@ -80,8 +80,8 @@ export const WD = {
   "This time the row runs twice as fast."
  ],
  "W1.20": [
-  "The row is unchanged. The picture you added looks like ones that are already on the shelf.",
-  "The row is unchanged. The pictures you added look like ones that are already on the shelf."
+  "Beady’s answers on the test pictures are the same as at the start. The picture you added looks like ones that are already on the shelf.",
+  "Beady’s answers on the test pictures are the same as at the start. The pictures you added look like ones that are already on the shelf."
  ],
  "W1.21": [
   "Keep this shelf",
@@ -109,6 +109,16 @@ export const WD = {
   "Beady was right about 4 of 6.",
   "Beady was right about 5 of 6.",
   "Beady was right about all 6."
+ ],
+ "W1.26": [
+  "With this shelf, Beady is right about 2 of 6 pictures. That is fewer than it got right with the shelf before.",
+  "With this shelf, Beady is right about 3 of 6 pictures. That is fewer than it got right with the shelf before.",
+  "With this shelf, Beady is right about 4 of 6 pictures. That is fewer than it got right with the shelf before.",
+  "With this shelf, Beady is right about 5 of 6 pictures. That is fewer than it got right with the shelf before."
+ ],
+ "W1.27": [
+  "From above, these two pictures are not quite the same. From the side, both of them are flat ground.",
+  "From above, these two pictures are not quite the same. From the side, neither of them is flat ground."
  ]
 };
 export const NM = {"N2":"Beady","N25":"Terrain Trainer"};

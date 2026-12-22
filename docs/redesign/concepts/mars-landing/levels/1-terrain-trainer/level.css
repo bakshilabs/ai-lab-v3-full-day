@@ -50,3 +50,11 @@
 .tt-card[data-mode="tray"] .tt-read, .tt-row .tt-read { position: relative; font-size: 22px; letter-spacing: -.9px; gap: 4px; padding: 1px 0 0; } .tt-row .tt-read { height: 22px; } .tt-card[data-mode="tray"] .tt-read { padding: 0; }
 .tt-card[data-mode="tray"] .tt-read img, .tt-row .tt-read img { position: absolute; left: 1px; top: -19px; width: 19px; height: 19px; } .tt-row .tt-read img { left: 3px; top: -22px; } .tt-count { font-size: 22px; }
 .tt-card[data-mode="stand"] .tt-read { font-size: 22px; } .tt-card[data-mode="tray"] .lamps { display: flex; flex-direction: column; gap: 2px; } .tt-card[data-mode="tray"] .tt-read { gap: 2px; margin: 0 -3px; } .tt-card[data-mode="tray"] .lamps i { width: 5px; height: 5px; }
+/* ---- ANSWERS.md: the empty slots, the three bars, the older rows ---- */
+.tt-slot.stand { border-width: 3px; outline-width: 2px; background: transparent; box-shadow: 0 3px 0 2px #1f2a44; } .tt-slot.stand.full { border-color: transparent; outline: 0; box-shadow: none; } .tt-slot.stand.tt-over { background: rgba(255,210,87,.4); }
+.tt-bars { left: 17.66%; top: 34.34%; width: 20%; height: 17%; display: block; } .tt-bar { position: absolute; left: 0; height: 28px; width: 100%; display: block; } .tt-bar:nth-child(2) { top: 33.4%; } .tt-bar:nth-child(3) { top: 66.8%; }
+#view { container-type: size; }
+.tt-bar svg { position: absolute; left: 0; top: 3px; width: 20px; height: 20px; } .tt-bar span { left: 26px; top: 0; transform: none; font: 700 16px/18px var(--ui-body); color: #fff; -webkit-text-stroke: 4px #1a2238; paint-order: stroke fill; text-shadow: none; }
+.tt-bar b { position: absolute; left: 26px; top: 19px; margin: 0; box-sizing: border-box; height: 9px; border: 1px solid #123c46; border-radius: 0; background: #1f9e96; } .tt-bar i { position: absolute; top: 17px; width: 2px; height: 13px; background: #1a2238; }
+.tt-old { height: 18px; } .tt-old img, .tt-old svg { width: 16px; height: 16px; }
+.tt-count { -webkit-text-stroke: 4px #1a2238; paint-order: stroke fill; text-shadow: none; } .tt-count.old { font-size: 16px; font-weight: 700; }
