@@ -8,6 +8,8 @@ The director has written no sentence for a child. Every sentence that a child re
 
 If you are a builder, read this document, then `BUILDER-RULES.md`, then the brief of your own level in `levels/<n>-<name>/BRIEF.md`.
 
+Where a level's brief gives a detail more exactly than this direction does (a coordinate, a number, the name of a control), the brief is the one to build from, and the builder notes the place in `QUESTIONS.md`.
+
 ## 1. The idea of the hour
 
 A machine does what its orders tell it to do. If a wrong order reaches it, a perfectly good machine does a wrong thing, perfectly. So before anything important is done on an order, somebody has to find out where the order came from and whether anything else agrees with it. How official an order looks, and how urgent it says it is, are not evidence. And the answer to bad messages is not to stop listening to every message, because then the real ones are lost too.
