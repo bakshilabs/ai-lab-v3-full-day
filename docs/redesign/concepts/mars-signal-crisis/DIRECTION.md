@@ -153,8 +153,8 @@ The network starts whole, plain and trusted: white beams, white beads, machines 
 2. Signal Chase leaves a line of the child's numbered pins along the trail on the map table, a flag on the place where the message came in, and a question mark in the sky above it.
 3. Rover Rescue leaves Pebble and Tumble parked at the garage, each with a pennant in the child's colour on its aerial, and the false orders pinned on the garage door with a line through them.
 4. Relay Repair leaves the child's field dishes standing where the child put them, beams in the child's colour, and Canyon Mast wearing a striped collar that shows it has been tested.
-5. False Orders leaves the sorted cards on the three hooks in the order room window.
-6. Colony Blackout leaves the five switches as the child set them, shown as five small lamps along the edge of the Signal House roof, and the domes lit or dim as the night ended.
+5. False Orders leaves the sorted cards on the three rails in the order room window.
+6. Colony Blackout leaves the five levers as the child set them, shown as five small lamps along the edge of the Signal House roof, and the domes lit or dim as the night ended.
 7. The final challenge fixes the rule plate to the Signal House door with the child's two checks and three shapes on it, gives every machine on the plain a small steady lamp that shows it now follows the rule, and replaces the question mark in the sky with Old Echo's own small sign.
 8. The closing sends the child back to the Mars map.
 
@@ -216,12 +216,12 @@ Part 2 gives each of the five mini-games three one-time events: one of inspectin
 **False Orders.** Part 2: "5 inspect sender, context and instruction details; 5 compare trusted and suspicious orders; 10 reject or escalate the false instruction with evidence."
 10. `orders.inspect`. Made when one card has been under the route lamp and the child has also made one other check for the same card (the sent log or a gauge). `at` is the card.
 11. `orders.compare`. Made when two cards lie under the route lamp together, one whose route begins at a known place and one whose route begins in the sky. `at` is the lamp.
-12. `orders.reject`. Made when a false order hangs on the hook for orders not to be carried out, or on the hook for asking a person, and the child had made the check that shows its fault before hanging it. Made at the moment the results of the rack show. `at` is that card.
+12. `orders.reject`. Made when a false order hangs on the rail for orders not to be carried out, or on the rail for asking a person, and the child had made the check that shows its fault before hanging it. Made at the moment the results of its batch show. `at` is that card.
 
 **Colony Blackout.** Part 2: "5 review competing sources; 5 compare emergency priorities; 10 coordinate a response that protects the colony despite uncertainty and delayed communication."
 13. `night.sources`. Made when the child has opened both clipboards, the list of Old Echo's orders so far and tonight's reports, before a night or during one. `at` is the second clipboard.
 14. `night.priorities`. Made when the child has opened the card of two different services and has then moved one of the two checking clips from one service to another. `at` is the clip.
-15. `night.protect`. Made when a night ends with all five services running and no false order carried out, on a board on which the child moved at least one switch. Made when the dawn result shows. `at` is the window.
+15. `night.protect`. Made when a night ends with all five services running and no false order carried out, on a board on which the child moved at least one lever. Made when the dawn result shows. `at` is the window.
 
 **Rules the builders keep.** No discovery is made by a question, by speed, by doing the same thing again or by clicking round the picture. Every one can be made on a second play of its level. `ridge/discoveries-check.mjs` plays the shortest path to each and confirms that `found()` gave true once and false ever after.
 
@@ -288,7 +288,7 @@ The level kit's band under the picture is at least 190 pixels tall, so the pictu
 ### What can be pressed and what only tells
 
 - Only the most likely next press has the turning outline, and each brief names it for each step. Every other pressable thing is yellow, raised and still. Nothing glows.
-- **A real decision has no outline.** Where the child is choosing between answers that the evidence should decide (which copy to follow, where the flag goes, which order to cancel, which plan to send, where a field dish goes, which hook a card hangs on, where a switch stands, which checks go in the rule, an answer to a question), none of the answers has the turning outline, because the outline would be advice.
+- **A real decision has no outline.** Where the child is choosing between answers that the evidence should decide (which copy to follow, where the flag goes, which order to cancel, which plan to send, where a field dish goes, which rail a card hangs on, where a lever stands, which checks go in the rule, an answer to a question), none of the answers has the turning outline, because the outline would be advice.
 - Things in the picture that can be clicked or picked up stand on a yellow plate or carry a yellow ring. While the child holds a thing, the places it can go lift and their rings thicken.
 - A thing that only tells has no pill, box, outline or shadow. A button that cannot be used yet is grey and flat, and when clicked Florence says in a full sentence why.
 - A notice never covers a pressable thing.
@@ -315,14 +315,14 @@ The level kit's band under the picture is at least 190 pixels tall, so the pictu
 
 ## 13. Every level, and why it differs from the others
 
-Part 2 asks that the mini-games of one game be different kinds of play. These are: choosing and watching a toy; tracing backwards on a model; cutting in on something that is moving; building routes across a landscape; sorting cards with tools at a desk; setting switches and living through a night; writing one rule and watching it work; and building freely.
+Part 2 asks that the mini-games of one game be different kinds of play. These are: choosing and watching a toy; tracing backwards on a model; cutting in on something that is moving; building routes across a landscape; sorting cards with tools at a desk; setting levers and living through a night; writing one rule and watching it work; and building freely.
 
 - **0, the opening.** The title, the Mars map, the ride and the approved briefing. Then the yard in the afternoon, close to Mop the sweeping robot. The child chooses a colour and a call sign of three shapes, sends Mop a harmless order and watches it obey, and then watches Mop obey an order that nobody sent. About 3 minutes with the ride.
 - **1, "Signal Chase".** At the map table in the Signal House, elbow to elbow with Noor and Rafi, over a model of the plain with beads of light on it. The child pulls the log tape out of each place, chooses which copy of the message to follow backwards, pins the trail, plants a flag where the message came in and plays it forward to prove it. About 7 minutes.
 - **2, "Rover Rescue".** In the chase buggy beside Mei, out on the plain, a few lengths behind a rover that is rolling towards a fork. The child reads the two orders on the rover's back, stamps the false one and sends the message, and learns in a second round that a message takes time to arrive, so the plan has to fit where the rover will be by then. About 8 minutes.
-- **3, "Relay Repair".** On the edge of the ridge at the blue sunset, beside Rafi and a crate of three field dishes, with the whole plain below. The child draws new beams from place to place, switches off the mast that damages messages, sends the three-shape test pattern to prove each route, and proves the mended mast before trusting it again. About 9 minutes.
-- **4, "False Orders".** At the desk in the order room at night, with order cards hanging from a rail. The child puts each card under the route lamp, looks it up in the sent log, looks at a gauge that can agree or disagree, and hangs it on one of three hooks: carry out, do not carry out, or ask a person. About 8 minutes.
-- **5, "Colony Blackout".** On the night deck, behind a console of five big switches, looking out over the lit domes. Each service can act by itself, act only on checked orders, or be stopped, and only two can be checked by hand at once. The child reads what is known, sets the switches, and lives through the night. About 8 minutes.
+- **3, "Relay Repair".** On the edge of the ridge at the blue sunset, beside Rafi and a crate of three field dishes, with the whole plain below. The child puts up field dishes to make new beams from place to place, switches off the mast that damages messages, sends the three-shape test pattern to prove each route, and proves the mended mast before trusting it again. About 9 minutes.
+- **4, "False Orders".** At the desk in the order room at night, with order cards hanging from a rail. The child puts each card under the route lamp, looks it up in the sent log, looks at a gauge that can agree or disagree, and hangs it on one of three rails: carry out, do not carry out, or ask a person. About 8 minutes.
+- **5, "Colony Blackout".** On the night deck, behind a console of five big levers, looking out over the lit domes. Each service can act by itself, act only on checked orders, or be stopped, and only two can be checked by hand at once. The child reads what is known, sets the levers, and lives through the night. About 8 minutes.
 - **6, the final challenge, "The rule at dawn"** (working name). At the foot of the Big Dish at dawn. The child turns the dish to where the trail of pins points and finds Old Echo, then writes the one rule that every machine will follow, from four possible checks into two places, and watches the dawn's messages meet it. About 5 minutes. This is where the mission is recorded as complete.
 - **7, the creative activity, "Network Builder"** (working name; Part 2's approved direction is "Interplanetary Network Builder"). The yard's workbench and then the whole plain and the sky. The child builds a network of their own, paints it, sends signals through it, and looks at it from the surface and from space. About 9 minutes, with no aim, no discoveries and no way to do it wrongly.
 - **8, the closing.** The morning yard. The Mission Debrief on Noor's clipboard, Florence's questions, the postcard, the badge and its career sentence, and the return to the Mars map. About 3 minutes.

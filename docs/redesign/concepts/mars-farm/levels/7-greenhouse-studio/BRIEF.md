@@ -41,7 +41,7 @@ After forty-five minutes of careful thought, the child gets a dome of their own 
 
 - The garden is saved after every change under `marsfarm.studio.v1`: `{ v: 1, items: [{ k, x, z }], strings: [{ k, a, b }], light: { colour, level, night }, water: { kind, amount }, rule: { beads: [p, g, w, h], big, tall }, garland }`. A broken or missing save gives the empty dome with its one tomato.
 - Undo takes back the last change, up to twenty changes, and is shown only when there is something to take back.
-- The fresh start asks once, with two buttons (W214 to keep the garden and W215 to clear it), and clears only this key.
+- The fresh start asks once (W215b), with two buttons (W214 to keep the garden and W215 to clear it), and clears only this key.
 - Nothing in the mission reads this key, and "Replay Mission" and the game's own new-game button leave it alone.
 - If the shared shell for creative activities exists when this level is built, its saving, undo, fresh start and leaving are used in place of the level's own, with the same key.
 
