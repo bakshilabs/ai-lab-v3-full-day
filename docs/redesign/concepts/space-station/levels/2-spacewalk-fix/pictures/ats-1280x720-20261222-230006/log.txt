@@ -14,3 +14,12 @@ picture 13-bolt-bar.jpg step bolt
 picture 14-panel.jpg step panel
 picture 15-tried-zara-both.jpg step tried
 picture 16-tried-bobbin-both.jpg step panel
+picture 17-tried-bobbin-bar.jpg step panel
+picture 18-tried-works.jpg step panel
+picture 19-corner.jpg step corner
+picture 20-corner-tape.jpg step corner
+picture 21-corner-strap.jpg step corner
+picture 22-corner-clamp.jpg step corner
+picture 23-done.jpg step done
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/2-spacewalk-fix/pictures/ats-1280x720-20261222-230006/sheet.jpg
+no page errors

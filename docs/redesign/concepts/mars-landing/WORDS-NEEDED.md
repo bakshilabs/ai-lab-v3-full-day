@@ -76,6 +76,9 @@ W-chart.1 to W-chart.9: Florence's one sentence under the chart, one for each st
 - W1.23 Noor's bubble: the real ground does not look quite like any of these.
 - W1.24 Florence: so we will check each real place in more than one way.
 - W1.25 (new) The count beside a test row, six cases, each a whole phrase with its figure: Beady was right about 2 of 6, and so on for 3, 4, 5 and 6, and for a row with fewer than 2.
+- W1.26 (new, asked for by `levels/1-terrain-trainer/ANSWERS.md`, 22 December 2026) Florence after a training whose row has fewer ticks than the row before it. She reports, without blame, that Beady is now right about fewer pictures than with the shelf before, and gives the new count. One or two sentences, at most 30 words. Cases by the new count (2, 3, 4 or 5 of 6), each a whole sentence. It must not say the child was wrong, and must not say how sure Florence is.
+- W1.27 (new, the same source) A fourth case of W1.15 at the compare stand: the stand holds one picture Beady got right and one it got wrong, and their side views are the same kind of ground (for example two flat ones). She says what differs from above and that from the side both are flat (a second form for both not flat). One or two sentences, at most 30 words.
+- W1.18 (a possible later change, not needed now): a joined form of the "some changed" case, so that Florence does not say three sentences in a row that begin the same way.
 - W1.6, W1.14, W1.18 and W1.22 (changed) may each give Beady's confidence figure where the brief's tables give one.
 
 ## Part 2, Landing Zone Scout
