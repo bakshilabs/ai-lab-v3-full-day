@@ -1,0 +1,83 @@
+// Mars Landing: the place as plain data (DIRECTION.md sections 4 and 14). Nothing here draws anything and nothing here needs a browser,
+// so a level, a picture and a Node script all read the same numbers.
+//   The basin is 96 squares from west to east and 64 from north to south. A square is 250 metres. Squares are written [column, row]
+//   from the north-west corner, and north is at the top, as on every map of the chapter (AGREEMENT.md, section 2.1).
+export const COLS = 96, ROWS = 64, SQUARE_M = 250;
+export const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+
+// ---- the child's four colours (DIRECTION.md section 5). None is yellow, and none is a colour of the ground ----
+export const COLOURS = { teal: '#1fa6a0', violet: '#8a62c8', green: '#4caf4f', blue: '#4ea4e6' };
+
+// ---- the landmarks ----
+export const CRATES = [44, 34];
+export const ZONES = {   // the four places of Landing Zone Scout; `at` is where the ring and the flag stand
+  A: { id: 'pan', at: [88, 52], name: 'N9' }, B: { id: 'flats', at: [45, 33], name: 'N10' },
+  C: { id: 'shelf', at: [60, 34], name: 'N11' }, D: { id: 'rim', at: [9, 6], name: 'N12' } };
+export const CRATER = { at: [9, 10], lip: 6.5 };
+export const RIDGE = { west: 70, gapRow: 14 };               // Longridge runs from north to south; its terraces rise to the east
+export const SPUR = { cols: [56, 68], rows: [42, 43] };      // the low dark basalt spur (Signal Ridge of game 17): no name, no sign
+export const TABLE_ROCK = { cols: [7, 12], rows: [51, 55] }, GLITTER = { cols: [14, 18], rows: [44, 45] };
+export const HIGH_STEP = [73, 36], OLD_DUSTY = [48, 57], CAVE = [67, 37];
+export const ribbonRow = (c) => 56 + 3 * Math.sin(c * 0.16) + 1.2 * Math.sin(c * 0.41);
+// the canyon: the one way through Longridge, from the plain on the west to Pale Pan
+export const CANYON = [[66, 14], [71, 13], [74, 17], [78, 19], [82, 17]];
+// Dawdle's track from each place to the crates. The lengths are the distances of the briefs (0.3, 4, 12 and 22 km)
+export const TRACKS = {
+  A: [ZONES.A.at, [90, 44], [87, 34], [89, 25], [84, 18], [82, 17], [78, 19], [74, 17], [71, 13], [66, 14], [58, 21], [50, 28], CRATES],
+  B: [ZONES.B.at, CRATES], C: [ZONES.C.at, [56, 33], [50, 35], CRATES],
+  D: [ZONES.D.at, [16, 8], [20, 13], [27, 17], [31, 24], [38, 27], CRATES] };
+export const lengthKm = (t) => t.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - t[i][0], p[1] - t[i][1]), 0) * SQUARE_M / 1000;
+
+const distToLine = (c, r, L) => { let best = 1e9; for (let i = 1; i < L.length; i++) { const [ax, ay] = L[i - 1], [bx, by] = L[i], dx = bx - ax, dy = by - ay, t = clamp(((c - ax) * dx + (r - ay) * dy) / (dx * dx + dy * dy)); best = Math.min(best, Math.hypot(c - ax - dx * t, r - ay - dy * t)); } return best; };
+const inBox = (c, r, b) => c >= b.cols[0] && c <= b.cols[1] && r >= b.rows[0] && r <= b.rows[1];
+// what the ground is at a square: { k: kind, y: height in terraces (one terrace is 125 metres) }
+export function ground(c, r) {
+  const dc = Math.hypot(c - CRATER.at[0], r - CRATER.at[1]);
+  if (dc < 8.6) { if (dc < 2.2) return { k: 'bowl', y: -1 }; if (dc < CRATER.lip) return { k: 'rim', y: -1 + 3 * Math.round((dc - 2.2) / (CRATER.lip - 2.2) * 4) / 4 }; return { k: 'lip', y: dc < 7.5 ? 2 : 1 }; }
+  if (inBox(c, r, TABLE_ROCK)) return { k: 'mesa', y: 3 }; if (inBox(c, r, GLITTER)) return { k: 'crystal', y: 0.6 + 0.5 * hash(c, r) };
+  const L = RIDGE.west + Math.round(1.2 * Math.sin(r * 0.33) + 0.8 * Math.sin(r * 0.9)), foot = r >= 32 && r <= 44 ? 3 : 0;
+  if (c > 64 && c < 84 && distToLine(c, r, CANYON) < 1.1) return { k: 'canyon', y: 0 };
+  if (inBox(c, r, SPUR)) return { k: 'basalt', y: 1 };
+  if (c >= L - foot && c < L + 13) { const up = c < L ? 1 : Math.min(4, 1 + Math.floor((c - L) / 2)), down = Math.min(4, Math.ceil((L + 13 - c) / 1)); return { k: 'ridge', y: Math.min(up, down) }; }
+  const rr = ribbonRow(c); if (Math.abs(r - rr) < 1.1 && c > 2 && c < 86) return { k: 'ribbon', y: -1 };
+  if (c >= L + 13) return { k: 'pan', y: 0 };
+  const sx = (c - 60) / 8.4, sz = (r - 33) / 8.2; if (sx * sx + sz * sz < 1 + 0.12 * Math.sin(Math.atan2(sz, sx) * 7)) return { k: stripeAt(c, r) ? 'stripe' : 'shelf', y: 0 };
+  if (Math.hypot(c - CRATES[0], (r - CRATES[1]) * 1.05) < 6.6) return { k: 'flats', y: 0 };
+  // the open plain: rust ground with low steps here and there, and terracotta drifts
+  const n = Math.sin(c * 0.21 + 1.7) * Math.sin(r * 0.27 + 0.4) + 0.5 * Math.sin(c * 0.47 + r * 0.31);
+  return { k: n > 0.95 ? 'step' : n < -0.55 ? 'drift' : 'plain', y: n > 0.95 ? 1 : n > 0.72 ? 0.5 : 0 }; }
+// the ragged pale wind stripes of Striped Shelf, running from south-west to north-east
+export const stripeAt = (c, r) => { const v = (c * 0.55 + r) / 3.1 + 0.28 * Math.sin(c * 0.9) + 0.14 * Math.sin(r * 1.7); return v - Math.floor(v) < 0.34; };
+
+// ---- the landing places, close: 1 unit is one metre in `at`; x is east and z is south of spot 1 (levels/5-final-descent/BRIEF.md) ----
+export const SPOTS = { 1: { at: [0, 0], size: 30 }, 2: { at: [0, -300], size: 30 }, 3: { at: [250, 0], size: 30 } };
+export const LANDING = { squares: 48, square: 2 };          // the finest piece of ground, 48 by 48 squares of two metres
+
+// where a Bouncer that went aside lies from its flag, as a direction in squares east and south (levels/3-sensor-fusion/BRIEF.md)
+export const BOUNCER_WAY = { aside: [0.6, -0.8], long: [-0.8, 0.6] };
+export const bouncerAt = (place, metres, way = 'aside') => { const [c, r] = ZONES[place].at, w = BOUNCER_WAY[way], k = metres / SQUARE_M; return [c + w[0] * k, r + w[1] * k]; };
+// the storm comes from the west if the first choice is Striped Shelf and from the east if it is Pale Pan (levels/4-dust-storm/BRIEF.md)
+export const STORM = { C: { from: 'west', neighbour: 'B', neighbourAt: ZONES.B.at, second: 'A', front: [51, 26] }, A: { from: 'east', neighbour: 'ridge', neighbourAt: [76, 40], second: 'C', front: [81, 40] } };
+
+// ---- the levels, their times, their ports and where their signs stand on the Landing Chart (a share of the picture's width and height) ----
+export const LEVELS = [
+  { id: 'opening', n: 0, time: '06:10', port: 9421, sign: [0.42, 0.13], chart: 'ship' }, { id: 'trainer', n: 1, time: '07:00', port: 9422, sign: [0.55, 0.13], chart: 'ship' },
+  { id: 'scout', n: 2, time: '08:30', port: 9423, sign: [0.68, 0.13], chart: 'ship' }, { id: 'fusion', n: 3, time: '10:15', port: 9424, sign: [0.49, 0.36], chart: 'fall' },
+  { id: 'storm', n: 4, time: '12:40', port: 9425, sign: [0.24, 0.36], chart: 'sky' }, { id: 'descent', n: 5, time: '16:20', port: 9426, sign: null, chart: 'above' },
+  { id: 'touchdown', n: 6, time: '16:50', port: 9427, sign: null, chart: 'ground' }, { id: 'studio', n: 7, time: null, port: 9428, sign: [0.24, 0.74], chart: 'table' },
+  { id: 'closing', n: 8, time: '18:30', port: 9429, sign: [0.07, 0.56], chart: 'west' }];
+export const PORTS = { basin: 9420, game: 9430 };
+
+// ---- the cameras. A level gives one of these to the stage; `min` is the shape of the picture at which the shares of the briefs are exact ----
+export const ASPECT = 1280 / 530;
+export const CAMERAS = {
+  opening: { eye: [0, 1.55, 4.2], at: [0, 1.72, -4], fov: 40 }, trainer: { eye: [0, 1.62, 3.3], at: [0, 1.12, -0.4], fov: 40 },
+  scout: { eye: [0, 6.6, 5.1], at: [0, 0.35, 0.35], fov: 44 }, fusion: { eye: [0, 1.5, 3.4], at: [0, 1.32, 0], fov: 40 },
+  storm: { eye: [0, 1.75, 3.6], at: [0, 1.38, 0], fov: 44 }, touchdown: { eye: [0, 0.55, 12.4], at: [0, 2.3, 0], fov: 44 },
+  ground: { eye: [0.4, 1.75, 11.2], at: [0, 1.9, 0], fov: 40 }, closing: { eye: [0, 1.6, 8.2], at: [0, 1.75, 0], fov: 42 },
+  chart: { eye: [0, 62, 56], at: [0, 0, 5.5], fov: 40 } };
+// Final Descent: the camera at each height, worked out so that no ground ring lies under Petrel, under a screen or in the corner (proved in model-check.mjs).
+// Heights and places in metres; the picture is drawn at UNIT units for one metre
+export const UNIT = 0.2;
+export const DESCENT_CAMERAS = { 1000: null, 800: null, 400: null, 150: null, 30: null };
