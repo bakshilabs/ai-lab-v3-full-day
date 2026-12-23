@@ -231,8 +231,8 @@ These five are the record’s names and do not change. The other names are at W6
 **W1.15.**
 > Take off every pin and the flag
 
-**W1.16.** Rafi’s bubble.
-> The garage has just called. Pebble left with that order ten minutes ago.
+**W1.16.** Rafi’s bubble. Changed on 23 December 2026: the table clock at the end now shows six minutes after the order reached the garage, so “ten minutes ago” would not be true.
+> The garage has just called. Pebble left with that order a few minutes ago.
 
 **W1.17a.** {place} is Canyon Mast, or Far Mast on the later play.
 > Your flag at {place} matched every tape, so that is where the message came into the network. It came in through the sky bowl.
@@ -242,6 +242,15 @@ These five are the record’s names and do not change. The other names are at W6
 
 **W1.18.**
 > A flag cannot stand there. Put it on one of the places with a ring.
+
+**W1.19.** The finishing button.
+> End the chase
+
+**W1.20.** The label on the sent drawer.
+> Sent drawer
+
+**W1.2b.** The later play’s form of W1.2.
+> The strange order reached the Rover Garage at 09:16, and its heading says it is from the Signal House.
 
 ## Rover Rescue (`levels/2-rover-rescue`)
 
