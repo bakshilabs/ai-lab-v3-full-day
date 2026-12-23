@@ -38,7 +38,7 @@ Two things need care. The Crawl Space has its own small scene, because its camer
 
 ## The checks
 
-`node model-check.mjs` checks the six models against the figures in the briefs. It printed "All 143 passed."
+`node model-check.mjs` checks the six models against the figures in the briefs. It printed "All 148 passed."
 
 `node discoveries-check.mjs` checks the discoveries' points and compares their sentences with `WORDS-WRITTEN.md`. It printed "All passed."
 
@@ -73,6 +73,17 @@ These light and colour figures came out of the tests and differ from the startin
 | The cave's lamps | not named | `#ffb490` |
 | The ground's three colours | `#6a443b`, `#cf9f8c`, `#7a4a3c` | the same three, made 2 to 4 times stronger, because this place's light darkens them |
 | The cliff's bands | not named | a third of the way to `#b07f7a`, to sit with the ground |
+
+## What Sensor Hunt changed (23 December 2026)
+
+These changes come from section 3 of `../levels/1-sensor-hunt/ANSWERS.md`.
+
+- In the Common Room the heat sensor hangs on the back wall under the air sensor, the vent is at its right, and the pillar stands beside the table.
+- `H.bucket(parent)` and `H.handFan(parent)` give the test things. `R.common.parts.bottle` is the bottle of spare air, and its `turn(k)` turns the hand wheel.
+- A plain grey hook stands at each place where the tester can be clipped and no cord hangs.
+- The tank's glass tube has the figures 2, 4, 6, 8 and 10 beside its marks.
+- `sensor-model.js`: the warm Bunk Room shows 19 (`warmed.bunk`, and `read()` with `warm`); a move to the door costs ten minutes and leaves the gauge as it was; `read('water', t, test, 3)` begins at 9 and goes to 10.
+- `hab-sound.js` has the sound `yawn`.
 
 ## What is still weak
 

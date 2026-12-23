@@ -14,6 +14,8 @@ Sol 2, 10:30, in the Crawl Way under the floor. It is a long low space, dark blu
 
 Along the top of the picture runs the underside of the floor, 60 pixels deep, with the grilles in it. Through the grilles the child sees the soles of Idris's boots walking, Scoot's three wheels and the legs of a chair. They move now and then and are toys.
 
+At 10:25, before the level begins, Emeka turned the Bunk Room's hand switch off again, so that Keeper alone works that room's heater. The heater is therefore off when the level opens, and it stays off until the heat data reaches the heat inlet.
+
 ## Who is there
 
 Emeka half sits on a low wheeled board at the bottom left with a torch: his legs lie along the board, his back is raised about 50 degrees on one elbow, and his head is upright and turned three-quarters towards the pipes, so that both eyes and his mouth are seen. He is 170 pixels from boot to cap, stands wholly inside the picture between 24 and 250 across, and looks at whatever the child turns. Scoot's lamp on its stalk hangs down through an open grille at the top left and follows the pointer.

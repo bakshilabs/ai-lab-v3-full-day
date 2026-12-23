@@ -1,0 +1,7 @@
+picture 01-dibber.jpg, step dibber
+picture 02-why.jpg, step why
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/0-opening/pictures/shot-1280x720-20261223-033013/sheet.jpg

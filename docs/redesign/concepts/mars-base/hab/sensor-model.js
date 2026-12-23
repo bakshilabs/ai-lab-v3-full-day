@@ -11,10 +11,13 @@ export const ROOMS = {
   water: { system: 'water', sensor: 6, truth: 6, kind: 'slow', thing: 'bucket', seen: ['tube'] },
   air: { system: 'air', sensor: 9, truth: 9, middle: 8, kind: 'healthy', thing: 'fan', seen: ['ribbons'] },
 };
-export function read(room, t = 0, test = false) { const R = ROOMS[room], s = test ? t : 0;
+export const warmed = { bunk: 19 };                        // what the Bunk Room's new sensor climbs to once the heater has been turned on by hand
+// hunt 3 starts the Water Room at 9; o.warm: the Bunk Room with its new sensor and its heater on, where the sensor and the tester agree
+export function read(room, t = 0, test = false, hunt = 1, o = {}) { const R = ROOMS[room], s = test ? t : 0;
+  if (room === 'bunk' && o.warm) { const v = Math.round(warmed.bunk + 3 * ramp(s, 4, 4)); return { sensor: v, beside: v, middle: warmed.bunk }; }
   if (room === 'bunk') return { sensor: 21, beside: Math.round(9 + 3 * ramp(s, 4, 4)), middle: 9 };          // stuck: the mug moves the tester, never the sensor
   if (room === 'common') { const v = Math.round(16 + 3 * ramp(s, 3, 3)); return { sensor: v, beside: v, middle: 16 }; }
-  if (room === 'water') return { tube: test && t > 0 ? 7 : 6, sensor: test && t >= 6 ? 7 : 6 };               // slow: right, and six seconds late
+  if (room === 'water') { const v = hunt === 3 ? 9 : 6; return { tube: test && t > 0 ? v + 1 : v, sensor: test && t >= 6 ? v + 1 : v }; }               // slow: right, and six seconds late
   return { sensor: Math.round(9 - ramp(s, 1.5, 1.5)), beside: 9, middle: R.middle }; }
 export const alarmRoom = () => Object.keys(ROOMS).find((r) => ROOMS[r].system === 'heat' && ROOMS[r].sensor < KEEPER_LINE);   // the tempting one
 export const afterChange = (room) => ({ bunk: 9, common: 16, water: 6, air: 9 }[room]);                       // what a new sensor in that room shows
@@ -30,4 +33,4 @@ export const newHunt = (n) => ({ hunt: n, clock: n === 1 ? 430 : 460, gauges: { 
 const cost = (h, helped) => { const g = { ...h.gauges }; g[h.system] = helped ? 10 : Math.max(4, g[h.system] - 1); const step = helped ? h.step : Math.min(2, h.step + 1); return { ...h, clock: h.clock + 10, gauges: g, step, helped, moved: !helped && step === 2 }; };   // moved: Commander Noor brings the people to the warm end, or opens the air bottle
 export const name = (h, sensor) => cost(h, h.hunt === 1 ? sensor === 'bunk' : h.hunt === 3 ? sensor === 'water' : false);
 export const refit = (h) => cost(h, false);                                // the second hunt: a new sensor beside the vent shows 9 too
-export const move = (h, place) => cost(h, airAt(place).mark === 'tick');
+export const move = (h, place) => (airAt(place).mark === 'dash' ? { ...h, clock: h.clock + 10 } : cost(h, airAt(place).mark === 'tick'));   // by the door the room got a little better, so nothing is lost but ten minutes
