@@ -219,3 +219,10 @@ Asked for on 23 December 2026 in `levels/2-balance-green-space-and-density/ANSWE
 - W280. The question before "Lay every frame flat" acts, with its two buttons, in the form of W29 in level 1.
 - W49, the third page of level 2, speaks of Florence as "she" ("Florence's slip shows the goal that she is working to") although it stands in Florence's own band, where her next sentences say "my plan". The writer decides whether the page is hers, and if so gives it in her voice; what it must say does not change.
 - W60's form for two or more blocks in shade ("Marta pulled on her cardigan") is kept as written, because the cardigan is being built. Only if the builder reports that it cannot be built does that form come back to the writer, to say the same without the cardigan.
+
+## Part G. Level 3 after the designer's answers (W281 and W282)
+
+Asked for on 23 December 2026 in `levels/3-choose-city-upgrades/ANSWERS.md`.
+
+- W281. Florence in level 3 when a year is kept with a neighbour not happy: who, plainly and kindly, and that the year can be changed later from the map. It takes the names of Wilf, Marta and Halima, alone or together, in the form of W39 in level 1 and W67 in level 2.
+- W282. The word on the button that puts away an earlier year's sheet in level 3. The working word is "Close".
