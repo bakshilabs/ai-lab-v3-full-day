@@ -1,0 +1,7 @@
+picture 01-invite.jpg step invite
+picture 02-rooms.jpg step rooms
+picture 03-held-room.jpg step rooms
+FAULT Cannot read properties of null (reading 'evaluate')
+picture 04-fault.jpg step rooms
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/7-station-studio/pictures/play-sample-1280x720-20261223-035829/sheet.jpg
+no page errors

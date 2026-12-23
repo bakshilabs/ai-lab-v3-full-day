@@ -1,0 +1,24 @@
+ok    told-1: the words had not changed after 3 seconds
+ok    told-2: the words had not changed after 3 seconds
+ok    told-3: the words had not changed after 3 seconds
+ok    Pause holds the film at 10.6 of 12 seconds
+ok    row list agrees with the model (0): A home would take four coins, which no purse holds, so the families are waiting at the gate. ✕
+ok    row doors agrees with the model (2): There are enough front doors on the ground for all six families who asked for one. ✓
+ok    row play agrees with the model (1): The children found a sunny green, but it was a bit small for their game. –
+ok    row birds agrees with the model (2): The birds came up from the river meadow, and Wilf watched them through his binoculars. ✓
+ok    row sun agrees with the model (2): Every home got the sun, and Marta’s washing dried nicely. ✓
+ok    the price board shows 4 coins for 6 homes
+ok    the list ends 40 pixels above the photographs
+ok    six frames of one floor: {"list":0,"doors":2,"play":1,"birds":2,"sun":2}
+ok    the price is four coins
+ok    six homes, and nobody moves in
+ok    keep-unhappy: the words had not changed after 3 seconds
+ok    Pause holds the film at 5.0 of 15 seconds
+ok    Pause holds the film at 12.0 of 15 seconds
+ok    moved-in: the words had not changed after 3 seconds
+field poles {"saturdays":1,"slips":[],"asked":0,"used":false,"floors":[1,1,1,1,0,1,0,0,1],"first":{"list":0,"doors":2,"play":1,"birds":2,"sun":2},"kept":{"list":0,"doors":2,"play":1,"birds":2,"sun":2}}
+steps finished [2]   discoveries 
+counts: decisions 8, first action after 173 seconds
+discoveries shown: none
+few at 1280 by 720: 14 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/2-balance-green-space-and-density/pictures/play-few-1280-r2-0302/sheet.jpg

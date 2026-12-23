@@ -1,0 +1,17 @@
+pass  15 living things can be reached
+pass  toy 0 at 184, 296: thing 0 nodded
+pass  toy 1 at 1229, 305: thing 1 nodded
+pass  toy 2 at 481, 161: thing 2 nodded
+pass  toy 3 at 965, 125: thing 3 nodded
+pass  toy 4 at 536, 278: thing 4 nodded
+pass  toy 5 at 767, 341: thing 5 nodded
+pass  toy 6 at 954, 278: thing 6 nodded
+pass  toy 7 at 767, 161: thing 7 nodded
+pass  toy 8 at 360, 278: thing 8 nodded
+pass  toy 9 at 547, 206: thing 9 nodded
+pass  toy 10 at 855, 170: thing 10 nodded
+pass  toy 11 at 998, 242: thing 11 nodded
+pass  toy 12 at 668, 404: thing 12 nodded
+pass  toy 13 at 855, 458: thing 13 nodded
+pass  toy 14 at 613, 467: thing 14 nodded
+pass  15 living things answered the pointer

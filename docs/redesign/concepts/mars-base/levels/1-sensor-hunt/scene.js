@@ -91,7 +91,7 @@ export function people(room, hunt) { const cosy = cold.step >= 2 && cold.on;
   else { onPx(P.mei, 'common', 632, -3.95, 0, 'tray'); onPx(P.noor, 'common', 428, -4.35, 0.08, 'arms'); if (cosy) at(P.idris, 'common', -2.45, -2.15, 1.05, 'sit'); else at(P.idris, 'bunk', 0.17, -3.5, 0.06, 'stand'); }
   if (room === 'water' || room === 'air') { P.noor.root.visible = false; }
   if (room === 'bunk' && cold.on && !cosy) { puff.root.visible = true; }
-  const sc = { bunk: [1.95, -1.9], common: [2.35, -2.3], water: [2.0, -1.0], air: [1.95, -1.5] }[room]; H.scoot.root.position.set(X(room) + sc[0], Y(room), sc[1]); }
+  const sc = { bunk: [1.95, -1.9], common: [1.62, -2.3], water: [2.0, -1.0], air: [1.95, -1.5] }[room]; H.scoot.root.position.set(X(room) + sc[0], Y(room), sc[1]); }
 export function bunkLook() { R.frost('bunk', cold.on ? [1 / 3, 1 / 2, 0.8][cold.step] : 0); R.bunk.parts.heater.set(cold.on ? 0 : 1); R.bunk.set(cold.on ? 0.16 : 0.6); P.idris.blanket(cold.on).hat(cold.on).mood(cold.on ? 'cold' : 'smile'); P.idris.shiver(cold.on ? 1 : 0); quilt.visible = !cold.on; }
 // Noor comes to the room when a room reaches its third step
 export function noorCalls(room) { if (room !== 'common') onPx(P.noor, room, 432, -3.9, 0.15, 'stand'); else P.noor.pose('stand'); P.noor.wave(); }
@@ -136,7 +136,7 @@ export const G = gauges(view, { air: 10, heat: 7, water: 10 }), clock = baseCloc
 export const timeText = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
 // ---- a close picture of the table as it is now, with Mei, Gerald and the tester, for the strip ------------------------------------------------------------------------------------------------------
-export const snap = () => new Promise((ok) => { let n = 0; const f = () => { if (++n < 3) return requestAnimationFrame(f); const c = document.createElement('canvas'); c.width = 496; c.height = 218; try { const u = canvas.height / view.clientHeight, [x, y] = px(470, 180)(), [x2, y2] = px(790, 320)(); c.getContext('2d').drawImage(canvas, x * u, y * u, (x2 - x) * u, (y2 - y) * u, 0, 0, 496, 218); } catch (e) { /* no picture */ } ok(c); }; requestAnimationFrame(f); });
+export const snap = () => new Promise((ok) => { let n = 0; const f = () => { if (++n < 3) return requestAnimationFrame(f); const c = document.createElement('canvas'); c.width = 496; c.height = 218; try { const u = canvas.height / view.clientHeight, [x, y] = px(442, 202)(), [x2, y2] = px(823, 369)(); c.getContext('2d').drawImage(canvas, x * u, y * u, (x2 - x) * u, (y2 - y) * u, 0, 0, 496, 218); } catch (e) { /* no picture */ } ok(c); }; requestAnimationFrame(f); });
 
 // ---- what runs in every picture --------------------------------------------------------------------------------------------------------------------------------
 export const live = { busy: false }; let A = null, yawnT = 1.2;

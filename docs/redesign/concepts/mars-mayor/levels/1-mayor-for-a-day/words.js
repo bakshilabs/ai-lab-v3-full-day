@@ -19,6 +19,7 @@ export const W = {
  "W53": "Put up the signs",
  "W200": "Nobody decided in time, so the job went to Abacus.",
  "W54": "Start sorting",
+ "W220": "See what happened",
  "W40": [
   null,
   {
@@ -187,11 +188,11 @@ export const W = {
   ]
  },
  "W201": {
-  "4": "Noor has now been asked about four jobs, so this one had to wait.",
-  "5": "Noor has now been asked about five jobs, so this one had to wait.",
-  "6": "Noor has now been asked about six jobs, so this one had to wait.",
-  "7": "Noor has now been asked about seven jobs, so this one had to wait.",
-  "8": "Noor has now been asked about eight jobs, so this one had to wait."
+  "4": "Noor has now been asked about four jobs, so this job had to wait.",
+  "5": "Noor has now been asked about five jobs, so this job had to wait.",
+  "6": "Noor has now been asked about six jobs, so this job had to wait.",
+  "7": "Noor has now been asked about seven jobs, so this job had to wait.",
+  "8": "Noor has now been asked about eight jobs, so this job had to wait."
  },
  "title": "Mayor for a Day"
 };

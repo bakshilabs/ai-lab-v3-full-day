@@ -1,0 +1,10 @@
+clicks on floating things: 6 the clock at the hose 132.3
+picture 01-hose.jpg step hose
+picture 02-result.jpg step result
+counts {"moveOn":3,"decisions":15,"nexts":5,"firstAction":30.1,"longestWait":12.2}
+seconds on the level clock, held places left out 261
+stored {"day":{"first":{"given":[["unload","robots"],["path","florence"],["jars","robots"],["carry","robots"],["latch","astronauts"],["spill","astronauts"],["bolt","robots"]],"stops":1,"spill":{"by":"astronauts","caught":6},"boltedBefore":"second","asked":false,"hose":"now","dark":false},"shown":{"given":[["unload","robots"],["path","florence"],["jars","robots"],["carry","robots"],["latch","astronauts"],["spill","astronauts"],["bolt","robots"]],"stops":1,"spill":{"by":"astronauts","caught":6},"boltedBefore":"second","asked":false,"hose":"now","dark":false}}}
+discoveries 
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/6-station-expansion-day/pictures/mouse-careless-1280x720-20261223-034638/sheet.jpg
+no page errors

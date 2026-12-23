@@ -1,0 +1,7 @@
+picture 01-told-1.jpg, step told-1
+picture 02-result.jpg, step result
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/4-reward-remix/pictures/shot-1280x720-20261223-034112/sheet.jpg

@@ -1,0 +1,6 @@
+before {"x":888.4296875,"y":406.59375,"width":194.328125,"height":56,"top":406.59375,"right":1082.7578125,"bottom":462.59375,"left":888.4296875}
+step camera {"x":888.4296875,"y":406.59375,"width":194.328125,"height":56,"top":406.59375,"right":1082.7578125,"bottom":462.59375,"left":888.4296875} ["pointerdown  640,408.09375","pointerup  640,408.09375","click view 640,408","pointerdown btn st-back 985.59375,434.59375","pointerup  985.59375,434.59375","click view 985,434"]
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":1,"nexts":0,"longestWait":0,"firstAction":45.8,"failed":0}
+record {"at":[120,470,-1.571],"tracks":[],"light":"afternoon","seen":[],"told":false,"album":[]}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/7-expedition-studio/pictures/diag-sample-1280x720-20261223-040240/sheet.jpg | pictures 0 | slips 0 | faults 0

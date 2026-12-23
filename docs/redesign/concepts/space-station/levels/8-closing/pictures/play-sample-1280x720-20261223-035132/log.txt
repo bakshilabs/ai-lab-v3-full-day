@@ -1,0 +1,4 @@
+FAULT the step sunrise did not come; the level is at reply-b
+picture 01-fault.jpg step reply-b
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/8-closing/pictures/play-sample-1280x720-20261223-035132/sheet.jpg
+no page errors

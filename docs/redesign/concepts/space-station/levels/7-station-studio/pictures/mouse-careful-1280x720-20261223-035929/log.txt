@@ -1,0 +1,2 @@
+rooms bunk gym view workshop lab green
+things bag table run scope bench plants lamps

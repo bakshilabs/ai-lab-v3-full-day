@@ -1,0 +1,20 @@
+picture 01-told-1.jpg, step told-1
+picture 02-told-2.jpg, step told-2
+picture 03-told-3.jpg, step told-3
+picture 04-told-3-paused.jpg, step told-3
+picture 05-start.jpg, step start
+sol 10.2: drinking tank 120.0, greenhouse tank 176.6, valve open
+passes: the drinking tank equals the model at sol 10.2
+passes: the drinking tank is not under 60
+FAULT: sol-9: bubble left over hot gt-ring tomato
+picture 06-sol-9.jpg, step watch
+sol 27.4: drinking tank 60.0, greenhouse tank 170.9, valve float
+passes: the drinking tank is not under 60
+picture 07-sol-12.jpg, step to-canteen
+FAULT: stopped: nothing to press: drink, and there are plates, good, water, plants, serve, not
+picture 08-stopped.jpg, step evidence
+counts {"moveOn":0,"decisions":1,"nexts":3,"longestWait":19.5,"firstAction":60.5}
+record {}
+discoveries null
+2 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/5-harvest-trial/pictures/play-sample-1280x720-20261223-035518/sheet.jpg

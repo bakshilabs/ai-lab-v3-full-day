@@ -1,6 +1,5 @@
 // The dome map (../DIRECTION.md, sections 5 and 7): the Garden Dome, the canteen and the Studio dome from outside, drawn from the real place of ../dome/, with every mark of the record. It is made anew each time it is shown.
 //   domeMap(record, done, hex) → { s, C, at(id) → [x, y] in the 1280 by 530 picture, glide(id) → a promise, count }
-import { V, cam } from '../../level-kit/stage.js';
 import * as D from '../dome/dome.js';
 import * as L from '../dome/layout.js';
 import * as T from '../dome/tools.js';
@@ -8,7 +7,6 @@ import { tomato, studioPlant } from '../dome/plants.js';
 import { bestCare } from '../dome/grow-model.js';
 import { crew } from '../dome/folk.js';
 import { frame, fromRecord } from '../dome/frame.js';
-import { alive } from '../dome/alive.js';
 import { group, box, cyl, glow, flat } from '../dome/mats.js';
 import { WD, NAMES } from './words.js';
 export const LINE = { opening: 2.4, tuner: 2.4, tomato: 3.4, spotter: 0.8, remix: 1.0, trial: 3.4, storm: 2.0, studio: 2.4, closing: 1.4 };
@@ -28,6 +26,6 @@ export function domeMap(r, done, hex) { const has = (i) => done.includes(i), C =
   if (big) { const f = frame(g, { ...big, names: NAMES, pics: true }); f.root.position.set(L.CANTEEN.x + L.CANTEEN.w / 2 - 1.3, 2.35, L.CANTEEN.z + L.CANTEEN.d / 2 + 0.22); f.root.scale.setScalar(0.66); const full = Math.round((((r.storm || {}).last || {}).end || {}).plates ?? 12); for (let i = 0; i < 12; i++) { const p = T.plate(g, i < full ? 1 : 0, 0.24); p.position.set(L.CANTEEN.x - 2.4 + (i % 6) * 0.66, 1.0, L.CANTEEN.z + L.CANTEEN.d / 2 + 1.1 + Math.floor(i / 6) * 0.62); } const tb = box(g, L.CANTEEN.x - 0.75, 0.88, L.CANTEEN.z + L.CANTEEN.d / 2 + 1.4, 4.4, 0.14, 1.5, '#b98a72'); void tb; count.cards = big.cards.filter(Boolean).length; }
   if (has(8)) { cyl(g, L.CANTEEN.x - 4.2, 1.1, L.CANTEEN.z + 5, 0.06, 0.06, 2.2, '#f3f4f2'); box(g, L.CANTEEN.x - 4.2, 2.3, L.CANTEEN.z + 5, 0.5, 0.4, 0.5, glow('#ffe0b0', 1.2)); } void flat;
   for (const [n, x, z, f, pose] of [['yusuf', -4.4, 3.2, 0.5, 'stand'], ['leila', 3.2, 6.6, -0.5, 'photo'], ['pilar', L.CANTEEN.x + 1.4, L.CANTEEN.z + 6.4, 0.3, 'stand'], ['emeka', -11.5, 5.2, 0.6, 'stand']]) { const p = crew(g, n, { colour: hex }); p.at(x, 0, z).pose(pose).face(f); tick.push((q, dt) => p.tick && p.tick(q, dt)); toys[n] = p.root; }
-  const hung = s.scene; hung.updateMatrixWorld(true); if (M.out.toys.pennant) tick.push((q) => { M.out.toys.pennant.root.rotation.y = Math.sin(q * 1.4) * 0.2; }); tick.push((q, dt) => M.dibber.tick && M.dibber.tick(q, dt)); void alive; void cam; void V;
+  const hung = s.scene; hung.updateMatrixWorld(true); if (M.out.toys.pennant) tick.push((q) => { M.out.toys.pennant.root.rotation.y = Math.sin(q * 1.4) * 0.2; }); tick.push((q, dt) => M.dibber.tick && M.dibber.tick(q, dt));
   let k = 0, to = null, end_ = null, clock = 0; s.camera = (c) => { const e = to ? Math.sin(Math.min(1, k) * Math.PI) : 0, a = to ? to : C.at, eye = C.eye.map((v, i) => v + (a[i] - v) * 0.42 * e), at = C.at.map((v, i) => v + (a[i] - v) * e); L.camera({ eye, at, fov: C.fov })(c); }; s.tick = (q, dt) => { clock += dt; for (const f of tick) f(q, dt); if (to) { k += Math.min(0.1, dt) / 3 * api.speed; if (k >= 1) { to = null; k = 0; const d = end_; end_ = null; d(); } } };
   const spot = (id) => { const q = L.LEVELS.find((e) => e.id === id); return [q.at[0], LINE[id], q.at[1]]; }, api = { s, C, count, speed: 1, toys, at: (id) => L.seen(C, spot(id)), frameAt: () => L.seen(C, [0.85, 3.2, 1.8]), rule: big || fr, glide: (id) => new Promise((go) => { to = spot(id); k = 0; end_ = go; }), get gliding() { return !!to; } }; return api; }

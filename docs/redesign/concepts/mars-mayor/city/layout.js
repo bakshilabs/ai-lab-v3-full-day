@@ -21,7 +21,8 @@ export const WATER = [null, PLACES[1], [37.75, 8.18, 1.31], PLACES[5], PLACES[6]
 // the old water tower of level 5's fourth look ahead, in the south-west of the Great Dome: the tank stands on four legs `leg` from the middle
 export const TOWER = { x: -9, z: 15, h: 7, leg: 2.35 };
 // where the marks of the child's choices stand (DIRECTION.md, section 5) and where the signboards of the city map stand (section 7)
-export const MARKS = { lamps: [7.5, 0, -6.2], water: [27, 0, -9.6], rubbish: [5.6, 0, -7.4], homes: [48, 0, -7], doors: [34, 0, 21], stop: [88, 8.5, -37], air: [-40, 0, 42], dome: [34, 0, 39.5], squares: [-3, 0, 42], bunting: [8, 0, 4], plates: [0, 0, 5.5], bell: [2.2, 1, -7.8], plaque: [-1.9, 1.9, -7.9] };
+// sort: the eight pairs of plates of Mayor for a Day, in two rows round the fountain, card 1 first: [x, z, size, height of the lower plate]
+export const MARKS = { sort: [[4.5, -3.2, 1, 0.94], [1.5, -3.2, 1, 0.94], [-1.5, -3.2, 1, 0.94], [-4.5, -3.2, 1, 0.94], [5.85, 1.8, 1.25, 0.7], [1.95, 1.8, 1.25, 0.7], [-1.95, 1.8, 1.25, 0.7], [-5.85, 1.8, 1.25, 0.7]], squares: [-3, 0, 42], bunting: [8, 0, 4], plates: [0, 0, 5.5], bell: [2.2, 1, -7.8], plaque: [-1.9, 1.9, -7.9] };
 export const SIGNS = { opening: [4.5, 0, -3.6], sort: [-3.5, 0, -7], storm: [-3, 0, 45], tram: [14.5, 0, 9], rule: [-3.4, 0, 6.4], charter: [-7.5, 0, -7], day: [3.6, 10.3, -9], creative: [-78, 0, -58], closing: [-3.6, 10.3, -9] };
 // the cameras: eye, at, fov, the look of the hour (sky.js), the place the shadows are drawn round and half its width
 const cam = (eye, at, fov, look, focus, half, o = {}) => ({ eye, at, fov, look, focus, half, y: 0, minAspect: ASPECT, still: true, ...o });

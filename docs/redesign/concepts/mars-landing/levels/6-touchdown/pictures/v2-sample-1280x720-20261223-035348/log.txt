@@ -1,0 +1,32 @@
+picture 01-title.jpg | step start | outline on BUTTON btn sun ins-next Next
+picture 02-start.jpg | step start | outline on BUTTON btn sun ins-next Next
+picture 03-conflict.jpg | step conflict | outline on BUTTON btn sun ins-next Next
+picture 04-choice.jpg | step choice | outline on nothing
+picture 05-rise-1.jpg | step ring | outline on BUTTON hit ring next ring
+picture 06-rise-2.jpg | step ring | outline on BUTTON hit ring next ring
+picture 07-rise-3.jpg | step ring | outline on BUTTON hit ring next ring
+picture 08-rise-4.jpg | step ring | outline on BUTTON hit ring next ring
+picture 09-the-ring.jpg | step ring | outline on BUTTON hit ring next ring
+Florence: The rock can be seen now, and there is a clear place beside it. Click the ring.
+picture 10-landing-1.jpg | step land | outline on nothing
+picture 11-landing-2.jpg | step ladder-coming | outline on nothing
+picture 12-landing-3.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 13-landing-4.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 14-quiet.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 15-ladder-1.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 16-ladder-2.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 17-ladder-3.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 18-ladder-4.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 19-ladder-5.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+seconds from the ring to "Next" on the ladder 140
+picture 20-on-the-ground.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 21-flag.jpg | step flag | outline on nothing
+picture 22-flag-rise.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 23-flag-foot.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 24-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You chose to rise and wait. The look showed a rock under the first place, so this time the dust had fooled Beady. This used 8 per cent of the fuel, and 22 per cent is left.
+picture 25-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark [["the look",2904]]
+counts {"moveOn":1,"decisions":3,"nexts":5,"longestWait":35,"firstAction":62,"failed":0}
+record {"touchdown":{"truth":"rock","order":["aside","set","rise"],"choice":"rise","failed":false,"used":8,"left":22,"first":{"choice":"rise","truth":"rock","used":8,"left":22,"failed":false,"mark":"tick","fooled":"beady","place":"right","level":true},"flag":"foot"},"mission":{"complete":"2026-12-23T04:01:53.210Z"}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/6-touchdown/pictures/v2-sample-1280x720-20261223-035348/sheet.jpg | pictures 25 | slips 0 | faults 0

@@ -1,0 +1,10 @@
+picture 01-told-1.jpg, step told-1
+picture 02-told-2.jpg, step told-2
+picture 03-ask-pilar.jpg, step told-2
+picture 04-ask-yusuf.jpg, step hang
+picture 05-ask-leila.jpg, step hang
+picture 06-ask-emeka.jpg, step hang
+passes: on the hooks from the top: N9 N10 N11 N13
+picture 07-machine-wall.jpg, step storm
+picture 08-machine-storm-10.jpg, step marks
+picture 09-machine-storm-25.jpg, step marks

@@ -1,0 +1,22 @@
+pass  the middle of green opens the tape of green
+pass  the middle of north opens the tape of north
+pass  the middle of well opens the tape of well
+pass  the middle of far opens the tape of far
+pass  the middle of field opens the tape of field
+pass  the middle of cliff opens the tape of cliff
+pass  the middle of canyon opens the tape of canyon
+pass  the middle of crater opens the tape of crater
+pass  the middle of garage opens the tape of garage
+pass  the middle of base opens the tape of base
+pass  the middle of house opens the tape of house
+pass  the middle of the line from well answers (well)
+pass  the middle of the line from crater answers (north)
+pass  the middle of the line from house answers (house)
+pass  the pointer on a line thickens the ring of the place it came from
+pass  the middle of the flag picks it up
+pass  after a result the pointer on garage shows its two times
+pass  and they leave with the pointer
+pass  after a result the pointer on far shows its two times
+pass  and they leave with the pointer
+pass  after a result the pointer on green shows its two times
+pass  and they leave with the pointer
