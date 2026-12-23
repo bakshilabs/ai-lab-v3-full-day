@@ -21,3 +21,5 @@ the clock at the hose 154 {"caught":6,"by":"astronauts","dark":true,"worked":35}
 picture 19-hose-choice.jpg step hose
 picture 20-hose-asked.jpg step hose-asked
 picture 21-sleep.jpg step sleep
+picture 22-five-sunrises.jpg step five-sunrises
+picture 23-lit.jpg step result

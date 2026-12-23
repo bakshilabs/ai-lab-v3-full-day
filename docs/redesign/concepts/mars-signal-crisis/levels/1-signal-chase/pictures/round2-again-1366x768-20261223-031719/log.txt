@@ -11,3 +11,5 @@ two times: side by side, moved 0
 picture 09-side-by-side.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
 picture 10-all-off.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
 picture 11-sky.jpg | sky | next: nothing | Kite, our own satellite, was not overhead at 09:12. The log does not show which satellite sent the message.
+picture 12-result-well.jpg | result | next: again | 7 of the 11 places matched. This place’s own tape shows the message arriving from somewhere else.
+test from well: "7 of the 11 places matched." –, 7 steady lamps, 4 dashed rings

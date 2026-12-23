@@ -242,7 +242,10 @@ For the owner: the writer confirms "sol" as the word for a day on Mars, as the a
 > Each room has a sensor. Keeper only knows what its sensors tell it.
 
 **W14.**
-> Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+- The page to try, where the yellow ring is already shown: Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+- The tester was let go away from every place: Pick up your tester again, and yellow rings will show you where you can put it.
+
+Note: in the level the yellow rings are shown only while the tester is in the hand, so the first form is for the instruction page only.
 
 **W15.**
 > The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
@@ -259,17 +262,19 @@ For the owner: the writer confirms "sol" as the word for a day on Mars, as the a
 **W19.** Not used.
 
 **W20.** {room} is the room's name and {figure} is the sensor's figure.
-- A heat sensor: The heat sensor in the {room} shows {figure} degrees.
-- An air sensor: The air sensor in the {room} shows {figure}.
-- A water sensor: The sensor in the {room} shows {figure}.
+- A heat sensor: When you looked, the heat sensor in the {room} showed {figure} degrees.
+- An air sensor: When you looked, the air sensor in the {room} showed {figure}.
+- A water sensor: When you looked, the sensor in the {room} showed {figure}.
+
+Note: W20, W21 and W22 are in the past tense because they stay on the screen while a test moves the figures.
 
 **W21.** {place} is one of "beside the sensor", "in the middle of the room", "by the window" or "at the table".
-- Heat: Your tester shows {figure} degrees {place}.
-- Air: Your tester shows that the air {place} is at {figure}.
+- Heat: Your tester {place} showed {figure} degrees.
+- Air: Your tester {place} showed that the air was at {figure}.
 
 **W22.** {sensor} and {tester} are the two figures.
-- The figures differ: The sensor shows {sensor}, but your tester beside it shows {tester}.
-- The figures are the same: The sensor shows {sensor}, and your tester beside it shows {tester} too.
+- The figures differ: With your tester beside it, the sensor showed {sensor}, but your tester showed {tester}.
+- The figures are the same: With your tester beside it, the sensor showed {sensor}, and your tester showed {tester} too.
 
 **W23.** {figure} is the sensor's figure.
 - The mug, the figure moved: You held the warm mug to the sensor, and the sensor’s figure went up and came back down.
@@ -287,7 +292,7 @@ For the owner: the writer confirms "sol" as the word for a day on Mars, as the a
 > The old sensor showed {figure}, and the new sensor shows {figure} too.
 
 **W27.** Emeka.
-> That one was fine after all. Never mind, I like fitting new sensors!
+> The old one was showing the right figure after all. Never mind, I like fitting new sensors!
 
 **W28.**
 > It is breakfast time in the Common Room, and Mei cannot stop yawning.
@@ -300,11 +305,11 @@ For the owner: the writer confirms "sol" as the word for a day on Mars, as the a
 
 **W31.** Beside the vent.
 - What happened: The air sensor beside the vent shows 9, so Keeper did nothing.
-- The strip: Mei kept yawning, and your tester at the table showed 4.
+- The strip: Mei was yawning, and your tester at the table showed 4.
 
 **W32.** By the door.
 - What happened: The air sensor by the door shows 6, so Keeper turned the air maker up a little.
-- The strip: Mei still rubbed her eyes, and your tester at the table showed 6.
+- The strip: Mei was rubbing her eyes, and your tester at the table showed 6.
 
 **W33.** On the pillar.
 - What happened: The air sensor on the pillar showed 4, so Keeper turned the air maker up. Now the sensor shows 8.
@@ -315,16 +320,17 @@ For the owner: the writer confirms "sol" as the word for a day on Mars, as the a
 - The strip: Mei stopped yawning, and your tester at the table showed 8.
 
 **W35.**
-> The water tank has run over a little, because the pump kept running.
+> Some water has spilled out of the tank onto the floor, because the pump kept running.
 
 **W36.**
-> The glass tube on the tank rose at once, and the sensor showed the change 6 seconds later.
+- The tube rose: The glass tube on the tank rose at once, and the sensor showed the change 6 seconds later.
+- A later test, when the tube already shows 10: The tank is already full, so the glass tube stayed at 10, and the sensor shows 10 too.
 
 **W37.**
-> The quick new sensor follows the glass tube at once.
+> The quick new sensor shows what the glass tube shows, with no waiting.
 
-**W38.**
-> The new sensor in the Bunk Room shows 9 degrees on its own window. Nothing from it is reaching Keeper.
+**W38.** {figure} is the figure that the new sensor in the Bunk Room shows, which is 19.
+> The new sensor in the Bunk Room shows {figure} degrees on its own window. Nothing from it is reaching Keeper.
 
 **W39.**
 > You looked at what two different kinds of sensor measure.
@@ -1215,6 +1221,38 @@ For the owner: these are the writer's names. The alternative is "the glass air t
 
 **W293.** {hour} is the time on the day strip at which the battery was empty.
 > The day strip shows that the Line brain started saving power too late, and the battery was empty at {hour}.
+
+## Part P. Items added by the answers on Sensor Hunt
+
+W38, which this part changes, is written under its own number in Part D. W14, W20, W21, W22, W27, the strip lines of W31 and W32, and W35, W36 and W37 were also corrected there, so that each is true while it shows.
+
+**W294.** {room} is the room's name.
+> Emeka is changing the sensor in the {room} for a new one.
+
+**W295.** {figure} is the new sensor's figure, which is 19.
+> Emeka has turned the heater on by hand, and the new sensor now shows {figure} degrees.
+
+**W296.**
+> Put the air sensor in one of the yellow places. You can drag it there, or click the sensor and then click a place.
+
+**W297.**
+- The mug: Take the warm mug all the way to the sensor, or click the mug and then click the sensor.
+- The bucket: Take the bucket all the way to the sensor, or click the bucket and then click the sensor.
+- The fan: Take the fan all the way to the sensor, or click the fan and then click the sensor.
+
+**W298.**
+> Put the air sensor on one of the yellow places, and it will stay there.
+
+**W299.** Names for a screen reader.
+- The mug: Warm mug of tea
+- The bucket: Bucket of water
+- The hand fan: Small hand fan
+- Beside the vent: Place beside the vent
+- By the door: Place by the door
+- On the pillar: Place on the pillar
+- Above the sofa: Place above the sofa
+
+Note: once the Bunk Room's heater is on, the tester there must show 19 wherever it is clipped, as the new sensor does, and a mug test must start from 19. The level's code still gives 9, which would make W22, W21 and W23 untrue of the warm room.
 
 ## Words the briefs use that have no number
 
