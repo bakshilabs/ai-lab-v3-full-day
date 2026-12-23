@@ -359,7 +359,7 @@ The game is built with Part 2’s names (item A6). These shorter names are offer
 > Drag a yellow ring up to add floors, and then drag it down to take them away.
 
 **W49.**
-> The notice on the fence asks for as many homes as will fit. Florence’s slip shows the goal that she is working to.
+> The notice on the fence asks for as many homes as will fit. My slip shows the goal that I am working to.
 
 **W50.**
 > The notice asks for as many homes as will fit, and this plan has as many as will fit.
@@ -1353,3 +1353,18 @@ Assumed: this form is used only when the kept Square has more pieces than Floren
 
 **W277.** Florence, during a morning walk. It takes two lines.
 > Watch the small people, count Amir’s loaves, and keep an eye on Halima’s shutter.
+
+
+## Part F. Level 2 after the designer’s answers
+
+**W278.** Florence, during a Saturday. It takes two lines.
+> Watch the sun, the shadows, the families, the children, the birds and Marta’s washing.
+
+**W279.** Florence, after a first Saturday in which the yard is not her plan for the notice.
+> The list on the fence shows what happened to each group this Saturday.
+
+**W280.** The question before “Lay every frame flat” acts.
+> Do you want to lay every frame flat?
+
+- First button: Yes, lay them flat
+- Second button: No, leave them

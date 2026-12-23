@@ -6,3 +6,5 @@ picture 05-try-tape.jpg | try | next: last | Click a place to pull out its tape.
 picture 06-trace.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
 picture 07-two-copies.jpg | two-copies | next: nothing | More than one copy reached this place. The strongest copy came from North Mast, and the earliest copy came from Canyon Mast.
 picture 08-canyon-first.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+picture 09-slip.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+picture 10-side-by-side.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
