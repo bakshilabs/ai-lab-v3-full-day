@@ -1,4 +1,4 @@
-// ["W9","W10","W40","W41","W42","W43","W44","W45","W46","W47a","W47b","W48","W49","W50","W51","W52","W53","W54","W55","W56","W57","W57b","W58","W59a","W59b","W59c","W59d","W59e","N17","N21","N22","N23","N28"]
+// ["W9","W10","W40","W41","W42","W43","W44","W45","W46","W47a","W47b","W48","W49","W50","W51","W52","W53","W54","W55","W56","W57","W57b","W58","W59a","W59b","W59c","W59d","W59e","N17","N21","N22","N23","N28","W56b"]
 // Made by ../shared/words.mjs from ../../WORDS-WRITTEN.md. Do not change a sentence here.
 export const WD = {
   "W9": "Sol {sol} of {total}",
@@ -41,7 +41,8 @@ export const WD = {
     "teal line": "Keep water above here"
   },
   "N23": "{Crop} care card",
-  "N28": "Food tester"
+  "N28": "Food tester",
+  "W56b": "{count} tomatoes from rack 1 filled {filled} of the 12 plates."
 };
 export const NAMES = {"N1":"Water","N2":"Light","N3":"Heat","N4":"Feed","N5":"Plenty of food","N6":"Good to eat","N7":"Water left in the greenhouse tank","N8":"Healthy plants","N9":"Biggest tomato","N10":"Tallest plant","N11":"Fastest harvest","N12":"Least water used","N13":"Water left in the greenhouse tank","N14":"Water left for everyone","N15":"Plates filled for everyone","N16":"Healthy plants"};
 export const fill = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => (k in v ? v[k] : `{${k}}`));

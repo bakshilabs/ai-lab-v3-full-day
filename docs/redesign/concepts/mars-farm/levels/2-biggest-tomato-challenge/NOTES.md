@@ -29,7 +29,7 @@ The words wait at the pages of instructions, the page after Dibber stops, the cu
 
 ## What is still weak
 
-- In the wide view at the end the faces are small and the plates are seen from the side.
+- In the wide view at the end the faces are small.
 - The figure of the sols stays at 20 while the season runs, because the brief gives no other counter.
 
 ## The proud test, round 1
@@ -38,3 +38,11 @@ The words wait at the pages of instructions, the page after Dibber stops, the cu
 - **Does it need more activities or scenes?** No.
 - **Are you proud of your work?** Yes. The tomato that grows until it hides the bench is the picture I would show first.
 - **Are you impressed by the experience a child will have?** Yes. The score goes up while the plates empty, and the child has done it.
+
+## The round after the review (`../../game/PROUD-PLAN.md`)
+
+- The rings are 30 pixels across. The tank's ring stands on the tank's rim, away from its figures.
+- The twelve plates lean on a white rack on the trolley and are seen from the front.
+- After the other crate is sent, Florence says W56b with the crate's own numbers. She says W56 only when the crate holds 20 tomatoes and fills 12 plates.
+
+@@CHECKED@@

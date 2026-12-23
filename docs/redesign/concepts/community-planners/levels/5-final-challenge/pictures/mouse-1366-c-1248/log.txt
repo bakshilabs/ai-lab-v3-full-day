@@ -1,0 +1,28 @@
+ok    a double click on "Next" does nothing more
+ok    clicks on nothing change nothing
+note  9 toys can be met: bus,building,tree,building,building,building,tree,tree,tree
+note  a neighbour stands in front of a toy and was asked
+ok    tovi says the wish and the card for bikes is on the slip
+ok    the band is empty while a neighbour speaks
+ok    wish-tovi: the papers cover no face, tab, place or photograph 
+ok    a double click on "Ask Florence" does not also use the plan
+ok    the plan is used once: bikes,-,-,-
+ok    bikes from 0 to away with two clicks: bikes,-,-,- became -,-,-,-
+ok    stall from stall to 3 with two clicks: -,-,-,- became -,-,-,stall
+ok    bench from bench to 3: -,-,-,stall became -,-,-,bench
+ok    play from play to 0: -,-,-,bench became play,-,-,bench
+ok    play from 0 to 3: play,-,-,bench became bench,-,-,play
+ok    the Square is as the child left it after a reload: bench,-,-,play
+ok    Pause holds the film at 7.0 of 12 seconds
+ok    a double click starts one Saturday
+ok    Pause holds the film at 4.8 of 6 seconds
+ok    the list has five rows
+ok    row wilf agrees with the model (2): Wilf sat on his bench in the shade and watched a bird. ✓
+ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+ok    row amir agrees with the model (1): There was no stall yet, so Amir stood at the edge and watched. –
+ok    row halima agrees with the model (1): There was no quiet garden yet, so Halima stood at the edge of the Square. –
+ok    row tovi agrees with the model (1): There were no bike stands yet, so Tovi waited at the edge with his bike. –
+ok    saturday-2: the papers cover no face, tab, place or photograph 
+ok    "Skip the instructions" goes to the Square
+mouse at 1366 by 768: 11 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/5-final-challenge/pictures/mouse-1366-c-1248/sheet.jpg

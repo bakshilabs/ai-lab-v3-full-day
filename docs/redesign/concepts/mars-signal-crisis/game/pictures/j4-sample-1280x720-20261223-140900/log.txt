@@ -1,0 +1,207 @@
+== 0-opening
+picture 01-title.jpg | title | next: start | 
+picture 02-map.jpg | map | next: nothing | [W0.1a]
+missing words shown [W0.1a]
+picture 03-sign.jpg | sign | next: nothing | [W0.1b]
+missing words shown [W0.1b]
+picture 04-ride-0.08.jpg | ride | next: nothing | The greenhouses are growing well, and we are taking fresh salad to the crew of the Signal House, where every message in the settlement passes through.
+picture 05-ride-0.42.jpg | ride | next: nothing | The greenhouses are growing well, and we are taking fresh salad to the crew of the Signal House, where every message in the settlement passes through.
+picture 06-ride-0.55.jpg | ride | next: nothing | The greenhouses are growing well, and we are taking fresh salad to the crew of the Signal House, where every message in the settlement passes through.
+picture 07-ride-0.85.jpg | ride | next: nothing | The greenhouses are growing well, and we are taking fresh salad to the crew of the Signal House, where every message in the settlement passes through.
+picture 08-told-1.jpg | told-1 | next: next | Your Mars communication network is experiencing some strange signals. Investigate what is happening and help Florence keep important information flowing.
+picture 09-told-2.jpg | told-2 | next: last | You need a signal of your own, with a colour and a call sign. Then your messages can be told apart from everybody else’s.
+picture 10-colour.jpg | colour | next: nothing | Choose a colour for your signal.
+picture 11-rose.jpg | shapes | next: nothing | Now choose three shapes. You can pick them in any order you like.
+picture 12-sky.jpg | shapes | next: nothing | Now choose three shapes. You can pick them in any order you like.
+picture 13-circle-star-moon.jpg | card | next: card | Mop does whatever order it is sent. Click the card to send Mop an order.
+picture 14-wiped.jpg | shapes | next: nothing | Now choose three shapes. You can pick them in any order you like.
+picture 15-card.jpg | card | next: card | Mop does whatever order it is sent. Click the card to send Mop an order.
+picture 16-bead.jpg | sent | next: nothing | Mop does whatever order it is sent. Click the card to send Mop an order.
+picture 17-sweeping.jpg | sent | next: nothing | Mop does whatever order it is sent. Click the card to send Mop an order.
+picture 18-strange.jpg | strange | next: hold | The order carries the crest and says it is from the Signal House. Mop obeyed it, as it obeys every order with the crest. The log does not show who sent it.
+picture 19-lid.jpg | lid | next: lid | The order carries the crest and says it is from the Signal House. Mop obeyed it, as it obeys every order with the crest. The log does not show who sent it.
+picture 20-end.jpg | end | next: end | The map table in the Signal House shows where every message has been.
+ok: the record holds the sign
+home | 1 done | next: Signal Chase | You made your own signal. Now try Signal Chase.
+picture 21-home-after-sign.jpg | undefined | next: rm-sign btn sun | You made your own signal. Now try Signal Chase.
+picture 22-home-before.jpg | undefined | next: rm-sign btn sun | You made your own signal. Now try Signal Chase.
+== 1-signal-chase
+picture 23-title.jpg | told-1 | next: next | The map table in the Signal House shows where every message has been.
+picture 24-slip.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+picture 25-side-by-side.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+picture 26-result-1.jpg | result | next: again | 2 of the 11 places matched. This place’s own tape shows the message arriving from somewhere else.
+the slip had not come in fully
+picture 27-slip.jpg | result-all | next: finish | All 11 places matched.
+picture 28-result-2.jpg | result-all | next: finish | All 11 places matched.
+home | 2 done | next: Rover Rescue | You followed the trail of the strange order. Now try Rover Rescue.
+picture 29-home-after-chase.jpg | undefined | next: rm-sign btn sun | You followed the trail of the strange order. Now try Rover Rescue.
+== 2-rover-rescue
+picture 30-title.jpg | told-1 | next: next | Pebble is carrying a new camera lens to the Cliff Station, and it has two orders on its board.
+picture 31-told-1.jpg | told-1 | next: next | Pebble is carrying a new camera lens to the Cliff Station, and it has two orders on its board.
+picture 32-told-2.jpg | told-2 | next: next | A rover obeys the newest order that carries the crest. Click an order to see where it came from.
+picture 33-try.jpg | try | next: stamp | The stamp cancels an order. Drag it onto a card, or click the stamp and then the card. Nothing reaches Pebble until you send the message.
+picture 34-try-stamped.jpg | try | next: last | The stamp cancels an order. Drag it onto a card, or click the stamp and then the card. Nothing reaches Pebble until you send the message.
+ok: the line is lifted off again
+picture 35-strip-A.jpg | r1-strip | next: order-1 | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 36-strip-B.jpg | r1-strip | next: sheet | The order to take the old canyon track came in at the sky bowl on Canyon Mast. The order to take the ridge road came from the Signal House.
+picture 37-sheet.jpg | r1-sheet | next: nothing | The order to take the old canyon track came in at the sky bowl on Canyon Mast. The order to take the ridge road came from the Signal House.
+picture 38-stamped.jpg | r1-sheet | next: send | The order to take the old canyon track came in at the sky bowl on Canyon Mast. The order to take the ridge road came from the Signal House.
+picture 39-slip.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 40-message-in-flight.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 41-message-arrived.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 42-near-the-fork.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 43-ridge-road.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 44-result.jpg | r1-result | next: finish | You cancelled the false order in time. Pebble took the ridge road, and the camera lens arrived.
+missing words shown [W2.28]
+ok: the round ends with ridge
+ok: the mark is a tick
+picture 45-second.jpg | second | next: hold | You cancelled the false order in time. Pebble took the ridge road, and the camera lens arrived.
+picture 46-told-3.jpg | told-3 | next: last | Tumble’s two orders have the same crest, the same heading and the same style. Neither of them is marked urgent.
+picture 47-round-two-strip.jpg | r2-strip | next: sheet | The order to take the dune cut came in at the sky bowl on Far Mast. The order to take the marked road came from the Signal House.
+picture 48-gust.jpg | r2-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 49-fading.jpg | r2-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 50-lost.jpg | lost | next: hold | A gust of dust knocked the road dish on North Mast, so the ground beam is down. Kite, our satellite, can carry a message when it is overhead.
+picture 51-preview-wait.jpg | r2-preview | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 52-slip.jpg | r2-preview | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 53-preview-back.jpg | r2-preview | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 54-preview-marked.jpg | r2-preview | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 55-kite.jpg | r2-kite | next: send | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 56-question.jpg | r2-question | next: nothing | Tumble cannot carry out that order from where it is, so it is waiting.
+picture 57-coming-back.jpg | r2-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 58-go.jpg | r2-go | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 59-slip.jpg | r2-result | next: finish | Tumble could not do what it was first told, so it waited. Then it came back to the fork and took the marked road.
+missing words shown [W2.29]
+picture 60-result-2.jpg | r2-result | next: finish | Tumble could not do what it was first told, so it waited. Then it came back to the fork and took the marked road.
+missing words shown [W2.29]
+ok: the round ends with back
+ok: the mark is a tick
+picture 61-end.jpg | end | next: end | Pebble took the ridge road and delivered the camera lens.Tumble came back from the dune cut and took the marked road.
+home | 3 done | next: Relay Repair | You looked after Pebble and Tumble on the road. Now try Relay Repair.
+picture 62-home-after-rover.jpg | undefined | next: rm-sign btn sun | You looked after Pebble and Tumble on the road. Now try Relay Repair.
+== 3-relay-repair
+picture 63-title.jpg | told-1 | next: next | Your call sign is your test pattern. Send it to a place, and you can see what really arrives there.
+picture 64-told-1.jpg | told-1 | next: next | Your call sign is your test pattern. Send it to a place, and you can see what really arrives there.
+picture 65-told-2.jpg | told-2 | next: next | Your call sign is your test pattern. Send it to a place, and you can see what really arrives there.
+picture 66-try.jpg | try | next: test | Send the test pattern.
+picture 67-sending.jpg | sending | next: nothing | Send the test pattern.
+picture 68-boards.jpg | boards | next: last | Nothing arrived at the Base and the Rover Garage. A changed pattern arrived at the Cliff Station.
+ok: the boards are {"base":null,"garage":null,"cliff":"changed","green":"whole"}
+picture 69-build.jpg | build | next: place-canyon | Nothing arrived at the Base and the Rover Garage. A changed pattern arrived at the Cliff Station.
+picture 70-closeup-crater.jpg | closeup-crater | next: place-canyon | Nothing arrived at the Base and the Rover Garage. A changed pattern arrived at the Cliff Station.
+picture 71-slip.jpg | closeup-canyon | next: dish-0 | The pattern that goes into Canyon Mast is not the pattern that comes out. The mast’s lamp shows nothing wrong.
+picture 72-closeup-canyon.jpg | closeup-canyon | next: dish-0 | The pattern that goes into Canyon Mast is not the pattern that comes out. The mast’s lamp shows nothing wrong.
+picture 73-dish-1.jpg | dish-1 | next: next | A field dish makes a new beam between two places that can see each other. Drag from one place to the other, or click one and then the other.
+picture 74-dish-2.jpg | dish-2 | next: last | You have three field dishes. A place uses its own beam first. It uses a field dish only when its own beam is down or switched off.
+picture 75-dish-held.jpg | holding | next: nothing | A field dish makes a new beam between two places that can see each other. Drag from one place to the other, or click one and then the other.
+picture 76-canyon-to-crater.jpg | beams | next: test | You have three field dishes. A place uses its own beam first. It uses a field dish only when its own beam is down or switched off.
+picture 77-slip.jpg | boards | next: evening | Changed patterns arrived at the Base, the Rover Garage and the Cliff Station.One test pattern is not the same as a whole evening of messages. The evening run sends everything that every place has to say.
+picture 78-boards-2.jpg | boards | next: evening | Changed patterns arrived at the Base, the Rover Garage and the Cliff Station.One test pattern is not the same as a whole evening of messages. The evening run sends everything that every place has to say.
+ok: the boards are {"base":"changed","garage":"changed"}
+ok: the dish is home
+picture 79-dish-in-hand.jpg | holding | next: nothing | A field dish makes a new beam between two places that can see each other. Drag from one place to the other, or click one and then the other.
+picture 80-canyon-off.jpg | canyon-off | next: test | You have three field dishes. A place uses its own beam first. It uses a field dish only when its own beam is down or switched off.
+picture 81-all-whole.jpg | boards | next: evening | Your test pattern arrived whole at all six places.
+ok: the boards are {"base":"whole","garage":"whole","cliff":"whole"}
+picture 82-waiting.jpg | waiting | next: hold | More messages are being sent through this mast than its beam can carry. The lever chooses which go first, and another way in would share the load.
+picture 83-lever.jpg | lever | next: again | Every place’s messages arrived whole, but some had to wait.
+missing words shown [W3.25]
+picture 84-result-dash.jpg | lever | next: again | Every place’s messages arrived whole, but some had to wait.
+missing words shown [W3.25]
+ok: the evening ends with a dash
+the slow machine had ended the run before the lever was pressed, so that evening kept the order they came in
+picture 85-again.jpg | build | next: evening | When you run the evening again, it goes at twice the speed.
+picture 86-all-whole-2.jpg | boards | next: evening | Your test pattern arrived whole at all six places.
+picture 87-result-tick.jpg | result-tick | next: finish | Every place’s messages arrived whole, and none had to wait.
+missing words shown [W3.25]
+ok: the evening ends with a tick
+picture 88-earlier-run.jpg | result | next: again | Every place’s messages arrived whole, but some had to wait.
+missing words shown [W3.25]
+picture 89-lamp-on-the-way.jpg | mended | next: hold | You can switch the mast on again from its round window. You can also send a pattern through it first.
+picture 90-mended.jpg | mended | next: hold | You can switch the mast on again from its round window. You can also send a pattern through it first.
+picture 91-mend.jpg | mended | next: through | You can switch the mast on again from its round window. You can also send a pattern through it first.
+picture 92-through-1.jpg | through-1 | next: through | The pattern that goes into Canyon Mast is not the pattern that comes out.
+picture 93-through-2.jpg | through-2 | next: switch | You can switch the mast on again from its round window. You can also send a pattern through it first.
+picture 94-slip.jpg | end | next: end | You tested the mended mast before you switched it on.
+picture 95-end.jpg | end | next: end | You tested the mended mast before you switched it on.
+home | 4 done | next: False Orders | You got messages moving through Canyon Mast again. Now try False Orders.
+picture 96-home-after-relay.jpg | undefined | next: rm-sign btn sun | You got messages moving through Canyon Mast again. Now try False Orders.
+== 4-false-orders
+picture 97-title.jpg | told-1 | next: next | The lamp, the sent log and the gauges on this desk can each check an order.
+picture 98-told-1.jpg | told-1 | next: next | The lamp, the sent log and the gauges on this desk can each check an order.
+picture 99-try.jpg | try | next: card-1 | Lay a card on the lamp. You can drag it there, or click the card and then the lamp.
+picture 100-tried.jpg | lamp | next: last | Lay a card on the lamp. You can drag it there, or click the card and then the lamp.
+picture 101-batch-1.jpg | batch-1 | next: log | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 102-slip.jpg | gauge-pump | next: card-2 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 103-pump.jpg | gauge-pump | next: card-2 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 104-in-the-hand.jpg | gauge-pump | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+ok: order 1 is at rail
+picture 105-hung.jpg | hung | next: card-2 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 106-log-none.jpg | log-none | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 107-all-hung.jpg | hung | next: carry | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 108-result-picture.jpg | carrying | next: nothing | The Ice Well changed to pump 1, and the needle fell back into its usual band.
+picture 109-slip.jpg | result-1 | next: finish | Pebble and Tumble stayed parked in the garage.
+missing words shown [W4.18]
+picture 110-result-1.jpg | result-1 | next: finish | Pebble and Tumble stayed parked in the garage.
+missing words shown [W4.18]
+ok: order 1 is marked tick
+ok: order 2 is marked tick
+picture 111-earth.jpg | earth | next: hold | The Earth clock on the wall shows how long a message from Earth takes to reach us today.
+picture 112-batch-2.jpg | batch-2 | next: card-3 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 113-slip.jpg | lamp-two | next: log | The two routes are side by side. One begins at the Landing Field, and the other begins at the sky bowl on Canyon Mast.
+picture 114-lamp-two.jpg | lamp-two | next: log | The two routes are side by side. One begins at the Landing Field, and the other begins at the sky bowl on Canyon Mast.
+picture 115-wind.jpg | gauge-wind | next: card-5 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 116-far.jpg | gauge-far | next: card-5 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 117-dish-log.jpg | dish-log | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 118-result-2.jpg | result-2 | next: finish | Noor read the Big Dish’s log, and the order was carried out.
+missing words shown [W4.18]
+ok: order 3 is marked tick
+ok: order 4 is marked cross
+ok: order 5 is marked tick
+picture 119-evidence-again.jpg | result-2 | next: finish | Noor read the Big Dish’s log, and the order was carried out.
+missing words shown [W4.18]
+picture 120-sorted-again.jpg | again | next: nothing | When you sort the cards again, the results play at twice the speed.
+ok: order 4 is marked tick
+picture 121-result-2-again.jpg | result-2 | next: finish | Noor read the Big Dish’s log, and the order was carried out.
+missing words shown [W4.18]
+picture 122-earlier-sorting.jpg | result-2 | next: finish | Noor read the Big Dish’s log, and the order was carried out.
+missing words shown [W4.18]
+picture 123-batch-3.jpg | batch-3 | next: card-6 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 124-door-dark.jpg | door-dark | next: nothing | This order’s route begins at the Cliff Station, and the camera shows no picture. Nothing else on this desk can agree or disagree with this order.
+picture 125-call.jpg | call | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 126-result-3.jpg | result-3 | next: finish | Dr Ilse said on the radio that she sent the order, and the door was sealed.
+missing words shown [W4.18]
+ok: order 6 is marked tick
+picture 127-end.jpg | end | next: end | At least one false order was carried out.
+home | 5 done | next: Colony Blackout | You sorted all six orders. Now try Colony Blackout.
+picture 128-home-after-orders.jpg | undefined | next: rm-sign btn sun | You sorted all six orders. Now try Colony Blackout.
+== 5-colony-blackout
+picture 129-title.jpg | told-1 | next: next | [W5.22]
+missing words shown [W5.22]
+picture 130-told-1.jpg | told-1 | next: next | [W5.22]
+missing words shown [W5.22]
+picture 131-told-2.jpg | told-2 | next: next | A minder that acts by itself carries out every order straight away. One that acts on checked orders only waits for each order to be checked. A stopped minder does nothing.
+picture 132-told-3.jpg | told-3 | next: next | Noor or I can check an order by hand. Between us we can check the orders of two services at a time. A lever needs a clip to stay in the middle notch.
+picture 133-try.jpg | try | next: lever-rovers-stopped | Move a lever. You can drag its handle or click a notch.
+ok: rovers stands at stopped
+picture 134-tried.jpg | try | next: last | Move a lever. You can drag its handle or click a notch.
+picture 135-clipboard-1.jpg | clipboard-1 | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+picture 136-slip.jpg | clipboard-2 | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+picture 137-clipboard-2.jpg | clipboard-2 | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+picture 138-card-heating.jpg | card-heating | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+picture 139-card-rovers.jpg | card-rovers | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+picture 140-ready.jpg | card-rovers | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+picture 141-false-bead.jpg | first-bead | next: hold | This order came in at a sky bowl while Kite was not overhead. The rovers’ minder will do whatever its lever lets it do.
+picture 142-first-bead.jpg | first-bead | next: hold | This order came in at a sky bowl while Kite was not overhead. The rovers’ minder will do whatever its lever lets it do.
+picture 143-lid.jpg | night | next: nothing | You can still move the levers while the night goes on.
+picture 144-heating-off.jpg | night | next: nothing | You can still move the levers while the night goes on.
+picture 145-heating-dark.jpg | night | next: nothing | You can still move the levers while the night goes on.
+picture 146-heating-fault.jpg | night | next: nothing | You can still move the levers while the night goes on.
+picture 147-storm.jpg | night | next: nothing | You can still move the levers while the night goes on.
+picture 148-dawn.jpg | dawn | next: nothing | You can still move the levers while the night goes on.
+picture 149-sheet-cross.jpg | sheet-cross | next: again | A false order was carried out, so the night has failed. You can live this night again.
+ok: the mark is a cross
+ok: no button leaves the first failed night
+picture 150-evidence-again.jpg | sheet-cross | next: again | A false order was carried out, so the night has failed. You can live this night again.
+picture 151-two-clips.jpg | board | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+ok: heating stands at self
+picture 152-no-clip.jpg | no-clip | next: begin | Both clips are in use. Take another lever out of the middle notch to free one.

@@ -1,4 +1,4 @@
-// ["W216","W217","W218","W219","W220a","W220b","W220c","W221","W222","W223","W224","W225","W229","W251","W252","W253","W254","W255","W256","W257","W258","W259","W260","W261","W262","W263","W264","W265","W266","W267","W268","W269","W270","W271","W272","W273","W274","W275","N17","N18","N19","N26"]
+// ["W216","W217","W218","W219","W220a","W220b","W220c","W221","W222","W223","W224","W225","W229","W251","W252","W253","W254","W255","W256","W257","W258","W259","W260","W261","W262","W263","W264","W265","W266","W267","W268","W269","W270","W271","W272","W273","W274","W275","N17","N18","N19","N26","W216a"]
 // Made by ../shared/words.mjs from ../../WORDS-WRITTEN.md. Do not change a sentence here.
 export const WD = {
   "W216": "You set the controls and grew plants, and you saw that healthy plants need a balance.",
@@ -51,7 +51,8 @@ export const WD = {
   "N26": {
     "rack A": "Rack A",
     "rack B": "Rack B"
-  }
+  },
+  "W216a": "These cards show what you did in Mars Farm, and you can click one to see it larger."
 };
 export const NAMES = {"N1":"Water","N2":"Light","N3":"Heat","N4":"Feed","N5":"Plenty of food","N6":"Good to eat","N7":"Water left in the greenhouse tank","N8":"Healthy plants","N9":"Biggest tomato","N10":"Tallest plant","N11":"Fastest harvest","N12":"Least water used","N13":"Water left in the greenhouse tank","N14":"Water left for everyone","N15":"Plates filled for everyone","N16":"Healthy plants"};
 export const fill = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => (k in v ? v[k] : `{${k}}`));

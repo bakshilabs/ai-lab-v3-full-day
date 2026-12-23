@@ -1,0 +1,110 @@
+  15 more have a button in front of them
+passes: 11 of 11 things that are only alive moved under the pointer
+passes: the 24 tiles are found at their middles and near their corners
+passes: three plants stand one behind the other
+passes: a click on the sky keeps the thing in the hand
+passes: a full tile does not take a second thing
+passes: the basket takes the thing out of the hand
+picture 01-tab-decor.jpg, step decor
+picture 02-tab-light.jpg, step light
+picture 03-tab-water.jpg, step water
+picture 04-tab-rule.jpg, step rule
+passes: a click on a rod changes its beads (1111, then 1121)
+passes: a rod can be empty
+passes: an empty rod can be filled again
+picture 05-lifted.jpg, step crops
+passes: the lifted plant stands on another tile
+picture 06-grown-big-and-tall.jpg, step tall
+[["tomato",1,86,167],["tomato",1,94,170],["potato",2,99,108],["sunflower",0,235,519]]
+picture 07-leila-walks.jpg, step tall
+  careless: play
+  careless: decor
+  careless: play
+  careless: fresh
+  careless: play
+  careless: growing
+  careless: grown
+  careless: growing
+  careless: grown
+  careless: growing
+  careless: play
+  careless: rule
+  careless: growing
+  careless: grown
+  careless: growing
+  careless: grown
+  careless: fresh
+  careless: play
+  careless: note
+  careless: growing
+  careless: water
+  careless: play
+  careless: fresh
+  careless: play
+picture 08-careless-24-play.jpg, step play
+  careless: growing
+  careless: grown
+  careless: note
+  careless: growing
+  careless: grown
+  careless: play
+  careless: growing
+  careless: grown
+  careless: growing
+  careless: grown
+  careless: play
+  careless: growing
+  careless: light
+  careless: growing
+  careless: tall
+  careless: crops
+  careless: play
+picture 09-careless-41-play.jpg, step rule
+  careless: rule
+  careless: growing
+  careless: tall
+  careless: growing
+  careless: tall
+  careless: growing
+  careless: tall
+  careless: decor
+  careless: play
+  careless: growing
+  careless: tall
+  careless: play
+  careless: growing
+  careless: tall
+  careless: growing
+  careless: play
+  careless: note
+  careless: play
+  careless: growing
+picture 10-careless-60-growing.jpg, step tall
+  careless: tall
+  careless: play
+  careless: growing
+  careless: play
+  careless: crops
+  careless: decor
+  careless: growing
+  careless: big
+  careless: play
+  careless: growing
+  careless: big
+  careless: growing
+  careless: fresh
+  careless: play
+  careless: rule
+  careless: growing
+picture 11-careless-76-growing.jpg, step big
+  careless: big
+passes: Florence's box was never empty (0 times)
+steps seen by the careless hand: play, decor, play, fresh, play, growing, grown, growing, grown, growing, play, rule, growing, grown, growing, grown, fresh, play, note, growing, water, play, fresh, play, growing, grown, note, growing, grown, play, growing, grown, growing, grown, play, growing, light, growing, tall, crops, play, rule, growing, tall, growing, tall, growing, tall, decor, play, growing, tall, play, growing, tall, growing, play, note, play, growing, tall, play, growing, play, crops, decor, growing, big, play, growing, big, growing, fresh, play, rule, growing, big
+careless for 411 seconds
+picture 12-careless-end.jpg, step big
+passes: the careless garden is kept (1 things, then 1)
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":21}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/7-greenhouse-studio/pictures/mouse-1280x720-20261223-145947/sheet.jpg

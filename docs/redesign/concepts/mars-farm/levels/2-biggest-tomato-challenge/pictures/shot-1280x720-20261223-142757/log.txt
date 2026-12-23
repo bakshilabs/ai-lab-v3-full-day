@@ -1,0 +1,9 @@
+FAULT: cut: words over words: "Dibber’s score" and "Oh! It is mostly water. "
+picture 01-cut.jpg, step cut
+picture 02-look.jpg, step look
+picture 03-send.jpg, step send
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/2-biggest-tomato-challenge/pictures/shot-1280x720-20261223-142757/sheet.jpg

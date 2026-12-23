@@ -1,0 +1,3 @@
+picture 01-invite.jpg, step invite
+picture 02-play.jpg, step play
+picture 03-crops.jpg, step crops

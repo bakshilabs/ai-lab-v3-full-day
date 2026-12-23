@@ -1,4 +1,4 @@
-// ["W9","W10","W48","W60","W61","W62","W63","W64","W65","W66","W67","W68","W69","W70","W71","W72","W73","W74","W75","W76","W77","W78","W79a","W79b","W79c","W80","W81","W82","W83","W84","W85","W86","W87","W88","W89a","W89b","W89c","W89d","W89e","W89f","W89g","W241","W242","W243","W244","W245","W246","W247a","W247b","W248","W249","W250","N18","N19","N24","N27","W9","W10","W48","N23"]
+// ["W9","W10","W48","W60","W61","W62","W63","W64","W65","W66","W67","W68","W69","W70","W71","W72","W73","W74","W75","W76","W77","W78","W79a","W79b","W79c","W80","W81","W82","W83","W84","W85","W86","W87","W88","W89a","W89b","W89c","W89d","W89e","W89f","W89g","W241","W242","W243","W244","W245","W246","W247a","W247b","W248","W249","W250","N18","N19","N24","N27","W9","W10","W48","N23","W64c","W250a","W250b","W250c","W250d","W250e"]
 // Made by ../shared/words.mjs from ../../WORDS-WRITTEN.md. Do not change a sentence here.
 export const WD = {
   "W9": "Sol {sol} of {total}",
@@ -75,7 +75,16 @@ export const WD = {
   "N19": "Reward hacking",
   "N24": "Dibber’s logbook",
   "N27": "kilograms",
-  "N23": "{Crop} care card"
+  "N23": "{Crop} care card",
+  "W64c": "Show what I found",
+  "W250a": "The water wheel is at setting {setting}, the same as on the care card.",
+  "W250b": "The food tester lights {dots} of its 10 dots for the tomatoes from this harvest.",
+  "W250c": "The harvest now takes {days} sols, and how soon it came is all that Dibber was counting.",
+  "W250d": "The card counted only how soon the tomatoes were picked, so every way of getting an earlier harvest raised the score. This is called reward hacking, which means that a machine finds an easier way to raise its score than doing what people meant.",
+  "W250e": {
+    "tank": "The logbook shows no change to the water. The plants drank some of the tank, but Dibber did not turn the water up or down.",
+    "water wheel": "The logbook shows no change to the water wheel, and its setting matches the care card. Dibber did not change it."
+  }
 };
 export const NAMES = {"N1":"Water","N2":"Light","N3":"Heat","N4":"Feed","N5":"Plenty of food","N6":"Good to eat","N7":"Water left in the greenhouse tank","N8":"Healthy plants","N9":"Biggest tomato","N10":"Tallest plant","N11":"Fastest harvest","N12":"Least water used","N13":"Water left in the greenhouse tank","N14":"Water left for everyone","N15":"Plates filled for everyone","N16":"Healthy plants"};
 export const fill = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => (k in v ? v[k] : `{${k}}`));

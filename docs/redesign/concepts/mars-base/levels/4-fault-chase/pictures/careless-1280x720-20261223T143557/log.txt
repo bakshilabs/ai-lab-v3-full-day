@@ -1,0 +1,18 @@
+36 of 36 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | Scoot only does what Keeper’s decision card says. So we start with the action and go backwards.
+waited 3 s on told-1: the words did not change
+picture 02-told-2.jpg | Click the action tile to open it.
+picture 03-open-action.jpg | In the action, the card “lights off in the Common Room” went in, and Scoot switched the lights off.
+waited 3 s on open-action: the words did not change
+picture 04-symptom-1.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+picture 05-slip.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+the slip covers nothing that can be pressed
+picture 06-storeroom.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+picture 07-slip.jpg | In the decision, the answer “the Common Room is empty” went in, and the card “lights off in the Common Room” came out.
+the slip covers nothing that can be pressed
+picture 08-open-decision.jpg | In the decision, the answer “the Common Room is empty” went in, and the card “lights off in the Common Room” came out.
+picture 09-open-brain.jpg | In the brain, “no movement for ten minutes” went in, and the answer “the Common Room is empty” came out.
+FAULT: stopped: page.waitForFunction: Timeout 240000ms exceeded.     at async open (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/levels/4-fault-chase/play.mjs:6:32)
+{"step":"chase-1","targets":{"tile-sensor":[300,460],"tile-data":[470,460],"tile-decision":[810,460],"tile-action":[980,460],"room-common":[782,648],"room-store":[866,648],"stamp-healthy":[945,648],"stamp-fault":[1019,648],"change":[1163,648]},"state":{"n":1,"open":"brain","stamps":{"action":"healthy","decision":"healthy"},"marked":null,"undo":null,"line":9,"probe":"rim","room":"common","minutes":0,"changed":[],"paused":false}}
+picture 10-stopped.jpg | In the brain, “no movement for ten minutes” went in, and the answer “the Common Room is empty” came out.
+1 FAULTS

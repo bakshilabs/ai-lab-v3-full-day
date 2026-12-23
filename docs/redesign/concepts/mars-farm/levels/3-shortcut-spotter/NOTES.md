@@ -31,7 +31,6 @@ The words wait at the three pages of instructions, the way on after the first ta
 
 - It is the fullest picture of the game: the logbook, the tags, the rack, the pot, the bin and the tank are all there at the same time. Nothing lies over anything that can be pressed, but there is little empty space.
 - The room is dusky, so the plants look grey-green beside those of the other levels.
-- The second case has fewer things to click, because five sentences are missing (`../../game/NEW-WORDS.md`).
 
 ## The proud test, round 1
 
@@ -39,3 +38,13 @@ The words wait at the three pages of instructions, the way on after the first ta
 - **Does it need more activities or scenes?** No.
 - **Are you proud of your work?** Nearly. The search works and every sentence is true, but the picture is crowded, and that belongs to the arrangement in the brief.
 - **Are you impressed by the experience a child will have?** Yes when the large tag is hung on the card. The search before it asks for patience.
+
+## The round after the review (`../../game/PROUD-PLAN.md`)
+
+- The rings are 30 pixels across and each stands beside the thing it is about, at least 34 pixels from a figure, a name or a face.
+- Yusuf's care card hangs whole on the rack's left post. While a note speaks of the card, a larger copy of it stands beside the note.
+- In the pictures of the logbook the small chest is a plain dark screen.
+- When the large tag hangs on the card, every ring is hidden until the result. The story button then says "Show what I found" and has the turning outline.
+- The second case has rings on the water wheel, the food tester, the card and Dibber, with W250a to W250e.
+
+@@CHECKED@@

@@ -1,0 +1,62 @@
+picture 001-base-before-studio.jpg | There were three troubles in the night, and they had one cause.
+plates hunt pipes chase crisis night studio closing opening
+---- 7-mars-base-studio
+24 of 24 sentences are in WORDS-WRITTEN.md letter for letter
+picture 02-told-1.jpg | This ground is yours, and there is nothing to mend here. Click “I have finished” whenever you like.
+waited 3 s on told-1: the words did not change
+picture 03-told-2.jpg | Drag a room beside the dome.
+picture 04-first-room.jpg | Drag a room beside the dome.
+waited 3 s on first-room: the words did not change
+picture 05-build.jpg | Click a room, and I will tell you what reaches it.
+picture 06-sources.jpg | Click a room, and I will tell you what reaches it.
+picture 07-painted.jpg | Click a room, and I will tell you what reaches it.
+picture 08-sensor-lamp.jpg | Click a room, and I will tell you what reaches it.
+picture 09-lever-lights.jpg | Click a room, and I will tell you what reaches it.
+lights: what every room receives is the model's own answer
+picture 10-lever-water.jpg | Click a room, and I will tell you what reaches it.
+water: what every room receives is the model's own answer
+picture 11-lever-heat.jpg | Click a room, and I will tell you what reaches it.
+heat: what every room receives is the model's own answer
+picture 12-lever-night.jpg | Click a room, and I will tell you what reaches it.
+night: what every room receives is the model's own answer
+picture 13-one-array-off.jpg | Click a room, and I will tell you what reaches it.
+one array off: what every room receives is the model's own answer
+after three times "Undo": 7 pieces, then 6
+picture 14-undone.jpg | Click a room, and I will tell you what reaches it.
+picture 15-clear-ask.jpg | Click a room, and I will tell you what reaches it.
+picture 16-cleared.jpg | Click a room, and I will tell you what reaches it.
+picture 17-brought-back.jpg | Click a room, and I will tell you what reaches it.
+picture 018-base-before-closing.jpg | There were three troubles in the night, and they had one cause.
+plates hunt pipes chase crisis night studio closing opening
+---- 8-closing
+75 of 75 sentences are in WORDS-WRITTEN.md letter for letter
+picture 19-supper.jpg | It is supper time, and every light in the base is on.
+waited 3 s on supper: the words did not change
+picture 20-debrief.jpg | You tested the stuck sensor and then you named it.
+waited 3 s on debrief: the words did not change
+picture 21-notes.jpg | A bad decision can begin with what a sensor measures.
+picture 22-q1.jpg | 
+picture 23-q1-answered.jpg | 
+picture 24-q2.jpg | 
+picture 25-q2-clue.jpg | 
+picture 26-q2-hint.jpg | 
+picture 27-q2-answered.jpg | 
+picture 28-q3.jpg | 
+picture 29-q3-hint-1.jpg | 
+picture 30-q3-shown.jpg | 
+picture 31-postcard.jpg | You kept the base alive, so here are your postcard and your badge!
+waited 3 s on postcard: the words did not change
+picture 32-for-the-class.jpg | That was my last question. You looked carefully at your base today.
+waited 3 s on for-the-class: the words did not change
+picture 33-to-the-window.jpg | The base is safe, and the next thing it needs is food.
+picture 34-window.jpg | The base is safe, and the next thing it needs is food.
+FAULT: stopped: frame.evaluate: Execution context was destroyed, most likely because of a navigation     at Object.evaluate (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/game/play.mjs:9:378)
+1 faults in 8-closing
+the closing ends on the map of Mars
+picture 035-the-map-of-mars.jpg | [MM1]
+picture 036-finished-choices.jpg | The base is safe, and the next thing it needs is food.
+{"marsbase.v1":"{\"mark\":{\"stripe\":\"teal\",\"flag\":\"fern\"},\"hunt\":{\"named\":[\"bunk-heat\"],\"testedFirst\":true,\"steps\":0,\"airPlaces\":[\"pillar\"],\"airKept\":\"pillar\",\"third\":false},\"pipes\":{\"sends1\":3,\"failed\":[\"open\",\"water\"],\"round1\":true,\"j2\":\"A\",\"j5\":\"A\",\"j6\":\"A\",\"alarm\":2,\"sends2\":3},\"brains\":{\"heat\":{\"card\":\"line\",\"line\":19,\"runs\":4},\"power\":{\"card\":\"tomorrow\",\"runs\":5,\"sawEasyFail\":true},\"pump\":{\"card\":\"pattern\",\"runs\":1}},\"chase\":{\"case1\":{\"opened\":[\"action\",\"decision\",\"brain\",\"data\"],\"changed\":[],\"found\":true},\"case2\":{\"opened\":[\"action\",\"decision\",\"brain\",\"data\",\"sensor\",\"brain\"],\"changed\":[],\"first\":\"sensor\",\"line\":3}},\"crisis\":{\"set\":\"A\",\"response\":\"trace\",\"tried\":[\"trace\",\"common\"],\"repairs\":[{\"system\":\"air\",\"stage\":\"sensor\",\"right\":true,\"opened\":true,\"at\":60},{\"system\":\"heat\",\"stage\":\"data\",\"right\":true,\"opened\":true,\"at\":130},{\"system\":\"water\",\"stage\":\"brain\",\"right\":true,\"opened\":true,\"at\":200}],\"seconds\":220,\"lowest\":{\"air\":8,\"heat\":6,\"water\":3},\"wrong\":0,\"blind\":0,\"lost\":0,\"survived\":true},\"night\":{\"opened\":[\"heat.action\",\"heat.decision\",\"heat.brain\",\"water.brain\"],\"brains\":2,\"followed\":true,\"sawSensor\":true,\"sawBattery\":true,\"marks\":[\"power.sensor\"],\"wasted\":0,\"seconds\":95,\"lowest\":{\"air\":5,\"heat\":5,\"water\":5},\"lost\":0,\"bac
+picture 037-replay-ask.jpg | The base is safe, and the next thing it needs is food.
+after "Replay Mission" {"marsbase.v1":null,"marsbase.game.v1":"{\"done\":[],\"complete\":false,\"attempt\":2}","marsbase.discovery.v1":null,"marsbase.rewards.v1":"{\"attempt\":1,\"complete\":true,\"badge\":\"systems-architect\",\"postcard\":true,\"stamp\":false}","marsbase.studio.v1":"{\"v\":1,\"pieces\":[{\"kind\":\"dome\",\"col\":3,\"row\":2,\"colour\":\"teal\"},{\"kind\":\"bunk\",\"col\":4,\"row\":2,\"colour\":\"coral\"},{\"kind\":\"solar\",\"col\":2,\"row\":1},{\"kind\":\"battery\",\"col\":2,\"row\":2},{\"kind\":\"melter\",\"col\":4,\"row\":1},{\"kind\":\"heater\",\"col\":5,\"row\":2}],\"lamps\":[1],\"levers\":{\"lights\":true,\"water\":true,\"heat\":false,\"night\":false},\"off\":[],\"card\":true,\"flag\":\"m
+picture 038-replay-opening.jpg | The base is safe, and the next thing it needs is food.
+1 FAULTS

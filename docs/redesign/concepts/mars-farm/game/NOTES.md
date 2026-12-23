@@ -7,14 +7,15 @@
 
 ## What was checked (23 December 2026)
 
-- The map with 1, 3, 5, 7 and 9 parts done, at 1280 by 720: no sign, line or button lies over another.
-- `join.mjs` at 1280 by 720 and at 1366 by 768: with a finished record the three choices stand on the map, each of the eight built parts opens from its sign and shows in the frame, and its map button leads back. The first run of this check found that the frame did not take the pointer at all, so no part could be played inside the game. It was repaired.
+@@CHECKED@@
+
+## The dome map
+
+- The two domes' ribs are drawn at 60 per cent of their thickness and the planted racks at 1.5 times their size, on the map only (`../levels/shared/outside.js`).
+- The far plain is painted `#995f53` on the map only, because the map's light turned the shared ground's `#b5553a` into `#d54c28`. With that paint the plain is seen as `#b5553a`.
+- The small yellow button with the picture of the Frame shows its name under the pointer.
+- The Studio opens straight after The Storm Season, and its own sign opens it again from the map.
 
 ## What was not checked
 
-- **The whole joined game has not been played from the title to the map of Mars.** The rules ask for that play when every part exists, and Mars Greenhouse Studio does not.
-- Movement, sound and glow have not been judged by a person.
-
-## Mars Greenhouse Studio, the stop case
-
-`dome/ANSWERS.md` says that the builder of the Studio takes one test picture at each size first, and stops if the farthest tiles are under 36 pixels deep. The test pictures are in `../levels/7-greenhouse-studio/pictures/camera/`. With the horizon at row 110 and the near edge at row 500, the farthest tile is at most 21.7 pixels deep with five rows of tiles, 28 pixels with four rows and 39 pixels with three rows. With the near edge at row 530 the first two become 23.4 and 30. The farthest tiles also cannot be 70 pixels wide between 200 and 1080 across.
+- Movement, sound and glow have not been judged by a person, and the speed on a real laptop has not been measured.

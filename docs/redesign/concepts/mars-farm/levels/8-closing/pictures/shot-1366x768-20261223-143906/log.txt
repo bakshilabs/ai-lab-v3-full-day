@@ -1,0 +1,6 @@
+picture 01-postcard.jpg, step postcard
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/8-closing/pictures/shot-1366x768-20261223-143906/sheet.jpg

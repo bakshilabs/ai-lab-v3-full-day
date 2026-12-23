@@ -1,4 +1,4 @@
-// ["W9","W10","W161","W162","W163","W164","W164b","W165","W166","W167","W168","W169","W170","W171","W172","W173","W174 to W176","W177","W178","W179","W180a","W180b","W180c","W180d","W181","W182a","W182b","W183a","W183b","W183c","W183d","W184","W185a","W185b","W185c","W185d","W185e","W186a","W186b","W186c","W186d","N17","N21","N22","N23","N28","N30","N31"]
+// ["W9","W10","W161","W162","W163","W164","W164b","W165","W166","W167","W168","W169","W170","W171","W172","W173","W174 to W176","W177","W178","W179","W180a","W180b","W180c","W180d","W181","W182a","W182b","W183a","W183b","W183c","W183d","W184","W185a","W185b","W185c","W185d","W185e","W186a","W186b","W186c","W186d","N17","N21","N22","N23","N28","N30","N31","W184a","W184b"]
 // Made by ../shared/words.mjs from ../../WORDS-WRITTEN.md. Do not change a sentence here.
 export const WD = {
   "W9": "Sol {sol} of {total}",
@@ -80,7 +80,9 @@ export const WD = {
   "N23": "{Crop} care card",
   "N28": "Food tester",
   "N30": "Drinking tank",
-  "N31": "Greenhouse tank"
+  "N31": "Greenhouse tank",
+  "W184a": "Your first rule",
+  "W184b": "Your new rule"
 };
 export const NAMES = {"N1":"Water","N2":"Light","N3":"Heat","N4":"Feed","N5":"Plenty of food","N6":"Good to eat","N7":"Water left in the greenhouse tank","N8":"Healthy plants","N9":"Biggest tomato","N10":"Tallest plant","N11":"Fastest harvest","N12":"Least water used","N13":"Water left in the greenhouse tank","N14":"Water left for everyone","N15":"Plates filled for everyone","N16":"Healthy plants"};
 export const fill = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => (k in v ? v[k] : `{${k}}`));

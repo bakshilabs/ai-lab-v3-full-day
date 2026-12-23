@@ -29,8 +29,6 @@ The words wait at the board, every answered question, Florence's thanks, the pos
 
 ## What is still weak
 
-- On the board Florence's box is empty, because no sentence is written for it.
-- The room behind the board and the questions shows only the legs of the people.
 - The shared map of Mars reports two missing files and shows [MM1] and [MM3] where its own words are still missing. It belongs to another builder.
 
 ## The proud test, round 1
@@ -39,3 +37,12 @@ The words wait at the board, every answered question, Florence's thanks, the pos
 - **Does it need more activities or scenes?** No.
 - **Are you proud of your work?** Yes.
 - **Are you impressed by the experience a child will have?** Yes at the postcard and at the photograph that comes back with a part missing.
+
+## The round after the review (`../../game/PROUD-PLAN.md`)
+
+- The postcard is taken by day. For this one picture the tomato rack stands at the back at 4.65 times its size and the two others in front at 2.15 times, all facing the camera, the ribs are thinner and the pennant is larger. A quarter of the area inside the dome's outline is leaf green.
+- The plan asks for the camera of the step `after` behind the board and the questions. That camera was already the one in use, and it is what showed the legs. So the same camera is let down until the table stands under the board; at `after` it goes up again.
+- Florence says W216a on the board.
+- The grey sentence on the board was a shine that was passing when the picture was taken. The picture is now taken 1.5 seconds after the last card.
+
+@@CHECKED@@

@@ -17,6 +17,10 @@ The game opens straight into the opening. After each level the station map is sh
 1. No level could be clicked inside the game, because the frame inherited "no pointer" from the shared kit's layer. The frame now takes the pointer.
 2. The Mission Debrief's board lay under the round map button. It now begins to the right of it.
 3. The level's title lay on the speech bubble at the start of Docking Duel. Bubbles now wait until the title has gone, in every level.
+4. A finished game opened with the discovery book's separate fact card on top of the three choices. The fact stands on the back of the postcard in this game, so the separate card is no longer dealt.
+5. In Spacewalk Fix, Bobbin's yellow ring and a part of its body hid the figure that it had measured. The figure can now be read inside the ring.
+6. In Crew Combo, the words "minutes" and "Night" lay on each other when the strip ran over several orbits. They have a row of their own then.
+7. In Station Expansion Day, the first day's strip was cut off at the top after a second day. It now stands to the left of the other papers.
 
 ## What the play script does that a child does not
 
@@ -24,7 +28,15 @@ This machine draws about one picture a second. Docking Duel and Crew Combo run o
 
 ## The plays
 
-{RUNS}
+| Run | Folder in `pictures/` |
+|---|---|
+| The whole game, unbroken, 1280 by 720 | `play-straight-1280x720-20261223-134819` |
+| The whole game, unbroken, 1366 by 768 | `play-straight-1366x768-20261223-064142` |
+| Careless, from the title to the postcard | `play-careless-1280x720-20261223-103611` (its script then looked for a button that is only there with the stamp) |
+| Careless, the closing again to the world map | the later `play-careless-1280x720` folder |
+| A finished game: the three choices, "My Discoveries", every level opened from the map and closed by its round button, and Mystery Sample played again | the last `play-back-1280x720` folder |
+
+Two earlier folders named `play-straight-1280x720` hold plays that stopped at a fault of the script, and they went on from the saved record in the next folder. Each folder has its own `sheet.jpg` and `log.txt`.
 
 ## Not checked
 

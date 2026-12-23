@@ -39,3 +39,14 @@ The words wait at the three pages of instructions and the last screen. The sols 
 - **Does it need more activities or scenes?** No.
 - **Are you proud of your work?** Yes.
 - **Are you impressed by the experience a child will have?** Yes. The tank goes down while the score goes up, and the child is the one who sees it.
+
+## The round after the review (`../../game/PROUD-PLAN.md`)
+
+- Pilar speaks at sol 12 and Florence gives the two readings at sol 14. Sols 11 to 20 take 2.5 seconds each on a first trial and 1.25 on a repeat, and the others 1.5 and 0.75. The model is unchanged.
+- The sol of the child's click is the one that is recorded, and no more water leaves the drinking tank while the sols are stopped.
+- "Drinking tank" stands under the tank's figure, Emeka's bubble has a tail, and the opened Frame has names on its cards.
+- A tap stands above the drinking tank and a leaf above the greenhouse tank on every board and card.
+- The four marks stand beside their evidence, the twelve plates lean on a rack, and the people's faces fit the marks.
+- While the comparing board is open, nothing has the turning outline until a card with a tick has been clicked. The two halves have the titles W184a and W184b.
+
+@@CHECKED@@

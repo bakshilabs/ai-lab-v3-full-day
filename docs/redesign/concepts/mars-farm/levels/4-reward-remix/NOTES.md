@@ -30,7 +30,6 @@ The words wait at the three pages of instructions and the last screen.
 ## What is still weak
 
 - The two racks of healthy plants look alike from a distance, so the difference between two rules is read in the rows of evidence and hardly in the plants.
-- The names under the pictures on the four cards are small at 1280 by 720.
 
 ## The proud test, round 1
 
@@ -38,3 +37,11 @@ The words wait at the three pages of instructions and the last screen.
 - **Does it need more activities or scenes?** No.
 - **Are you proud of your work?** Yes.
 - **Are you impressed by the experience a child will have?** Yes. One bead moved from one rod to another changes the tank, and the two rows can be compared.
+
+## The round after the review (`../../game/PROUD-PLAN.md`)
+
+- The Score Frame stands from 166 to 622 across. Each card is 112 by 104 with its name in 14 pixels. "Water left in the greenhouse tank" needs four lines at that size, and not three.
+- "litres" stands under each water figure.
+- The old card with its tag stands lower than before, so that it does not lie over the fourth rod.
+
+@@CHECKED@@

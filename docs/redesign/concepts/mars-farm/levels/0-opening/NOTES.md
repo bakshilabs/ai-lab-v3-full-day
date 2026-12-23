@@ -39,3 +39,9 @@ The words wait at the briefing, Yusuf's and Leila's words, the colour, the plant
 - **Does it need more activities or scenes?** No.
 - **Are you proud of your work?** Yes, after Pilar was moved in front of Dibber and Leila's bubble was moved off the machine.
 - **Are you impressed by the experience a child will have?** Yes at the first planting and at the colours. The ride is only pleasant.
+
+## The round after the review (`../../game/PROUD-PLAN.md`)
+
+- While the child plants, Yusuf looks at the rack at the height of his own head. His head does not tilt.
+
+@@CHECKED@@

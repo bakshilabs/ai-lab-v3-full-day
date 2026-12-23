@@ -8,4 +8,4 @@ In each case the level does the smallest thing that works, and that thing is wri
 4. **The care that the other three cards start from.** The four controls stand on the bench for a moment, in grey, and turn to 2, 3, 3 and 2. They are grey because the child cannot turn them here.
 5. **The two crates.** They have yellow rims while they can be sent and lose them on the way.
 6. **The food tester's dots.** They stand large in the note as well, because the dots on the tester are small in the wide picture.
-7. **W56 after rack 1's crate.** It is used for every number of plates that a child's own care from Greenhouse Tuner can give.
+7. **The sentence after rack 1's crate.** W56 is said only when the crate holds 20 tomatoes and fills 12 plates. Otherwise W56b is said with the crate's own numbers.

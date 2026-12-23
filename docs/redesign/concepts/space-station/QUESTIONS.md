@@ -97,4 +97,5 @@ This file is for the director. Nothing in it is shown to a child.
 
 1. **Music.** The owner has not chosen pieces for this game, so it reuses the ones chosen for Eco Town.
 2. **When the game opens and everything is finished,** the three choices stand over the station map. The plan does not say whether they come back on every visit.
-3. **A question about starting again inside the Studio** (G-1) is not asked. "Start again" in the Studio works at once.
+3. **After a replay that changes the Garden's colour or picture,** the Studio does not ask whether to start from the new station (G-1), because the sentence is not written. "Start again" inside the Studio does ask first.
+4. **The separate fact card of the discovery book is not dealt in this game,** because the fact stands on the back of the postcard. The fact can still be opened from "My discoveries".

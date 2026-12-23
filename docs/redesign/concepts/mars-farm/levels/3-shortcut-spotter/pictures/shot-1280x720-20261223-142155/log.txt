@@ -1,0 +1,11 @@
+picture 01-search.jpg, step search
+picture 02-wheel.jpg, step wheel
+picture 03-lamp.jpg, step lamp
+picture 04-heater.jpg, step heater
+picture 05-tag-1.jpg, step tag-1
+picture 06-big.jpg, step big
+counts {"moveOn":0,"decisions":3,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/3-shortcut-spotter/pictures/shot-1280x720-20261223-142155/sheet.jpg

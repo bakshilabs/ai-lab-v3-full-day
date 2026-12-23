@@ -21,3 +21,5 @@ This is part 7 of Mars Landing, the creative part, built from `BRIEF.md` on the 
 - **Is the builder impressed by the experience?** Partly. The open ground between the things is wide and plain, and the drives take time.
 
 These answers are a first filter only. A design agent who did not build the part judges it. Nobody has judged the movement or the sound, because the building machine draws one or two pictures a second.
+
+**Found by playing.** The search for a way round the rocks could go round for ever and freeze the page, because its costs were kept in short numbers that were rounded up. They are kept exactly now, each square is looked at once, and 500 random places are reached with no search longer than an eighth of a second. The careless play checks this.

@@ -1,7 +1,7 @@
 /* Harvest Trial: the row of plates on the sill, a crate's ten dots, the marks, the paper board with the two harvests and the four cards at its foot. */
-.sill { position: absolute; z-index: 2; left: 13.9%; top: 66%; transform: translate(-50%, -50%); line-height: 0; pointer-events: none; }
+.sill { position: absolute; z-index: 2; left: 13.9%; top: 67.6%; transform: translate(-50%, -50%); line-height: 0; pointer-events: none; }
 .tell { position: absolute; z-index: 2; transform: translate(-50%, -50%); line-height: 0; pointer-events: none; }
 .tell.paper { background: #fffdf8; border-radius: 10px; padding: 3px 6px; }
-.mk { position: absolute; z-index: 4; transform: translate(-50%, -50%); line-height: 0; background: #fffdf8; border-radius: 50%; padding: 5px; pointer-events: none; }
-.board { position: absolute; z-index: 5; left: 50%; top: 56%; width: 70.4%; transform: translate(-50%, -50%); line-height: 0; background: #fffdf8; border-radius: 14px; overflow: hidden; } .board canvas { width: 100% !important; height: auto !important; }
+.mk { position: absolute; z-index: 4; transform: translate(-50%, -50%); line-height: 0; background: #fffdf8; border-radius: 50%; box-sizing: border-box; width: 44px; height: 44px; padding: 5px; pointer-events: none; }
+.board { position: absolute; z-index: 5; left: 50%; top: 53%; width: 70.4%; transform: translate(-50%, -50%); line-height: 0; background: #fffdf8; border-radius: 14px; overflow: hidden; } .board canvas { width: 100% !important; height: auto !important; }
 .bcard { position: absolute; z-index: 6; transform: translate(-50%, -50%); width: 9.4%; padding: 0; border: 4px solid #ffd257; border-radius: 12px; background: #fffdf8; box-shadow: 0 0 0 2px #1f2a44, 0 5px 0 2px #1f2a44; cursor: pointer; pointer-events: auto; line-height: 0; } .bcard canvas { width: 100% !important; height: auto !important; border-radius: 8px; } .bcard:hover { background: #fff4d0; } .layer.busy .bcard { pointer-events: none; }

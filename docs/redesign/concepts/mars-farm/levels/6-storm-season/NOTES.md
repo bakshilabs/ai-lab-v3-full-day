@@ -30,8 +30,7 @@ The words wait at the two pages of instructions and the last screen.
 ## What is still weak
 
 - The plants in the window are far away and simple. The evidence is read from the plates, the tanks and the crates.
-- The four people stand in a row and do little while the storm runs.
-- The names on the cards are small.
+- The four people stand in a row while the storm runs.
 
 ## The proud test, round 1
 
@@ -39,3 +38,13 @@ The words wait at the two pages of instructions and the last screen.
 - **Does it need more activities or scenes?** No.
 - **Are you proud of your work?** Yes, after the wall of dust was rebuilt.
 - **Are you impressed by the experience a child will have?** Yes when the dust covers the window and when the supper is on the table.
+
+## The round after the review (`../../game/PROUD-PLAN.md`)
+
+- The people cheer after four ticks. After a storm that fell short they are sad for one second and then look at the slate, and the turning outline stands on "Try a different set of cards".
+- The four hung cards are the same size. The stand was made taller for them.
+- While the storm runs, the slate counts up, the dome in the window is larger with its three racks growing in it, and four crates arrive on the shelves.
+- At the supper the arms are raised on the side away from Leila and Pilar.
+- The papers of the earlier tries are 96 by 60 and show their cards' names under the pointer.
+
+@@CHECKED@@
