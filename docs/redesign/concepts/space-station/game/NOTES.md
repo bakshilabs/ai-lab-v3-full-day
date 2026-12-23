@@ -105,3 +105,16 @@ These came from looking at the plays' pictures, and the whole game has not been 
 1. The yellow ring cut the first figure on Bobbin's screen when it measured the corner. The ring there is larger and in the middle (`levels/2-spacewalk-fix/pictures/plan-walk-4`).
 2. When the Garden was bolted on in the fourth orbit or later, the Mission Debrief said "the third orbit". It now uses the writer's form "in orbit {n}", taken from W-E21 (`levels/8-closing/pictures/late-orbit-1280x720-20261223-213010`). The writer has no form of W-CL6 for this case and should confirm it.
 3. The Crew Board's sentence for the same case (W-B9) would have said "in orbit orbit 4". It was repaired in `station/board.js` and has not been seen in a picture.
+
+## Round 2 carried out
+
+This follows the section "Round 2" at the end of `PROUD-PLAN.md`.
+
+| Item | What was done |
+|---|---|
+| 1, the air hose | Done. The hose at night takes the same figure as by day in `station/day-model.js`, 15 minutes, and Florence's two sentences now take their number from the same place. The words on the screen are the same as before. `model-check.mjs` printed "42 passed, 0 failed". |
+| 2, the tray at the corner job | Done, in the corner job only. The first row holds "Hold", "Lamp" and "Measure", and the second holds "Pause" and the story button. At `?at=corner-clamp` the sentence has two lines at both sizes. A button that rests keeps its place, so nothing moves between the fitting and the shake. Pictures: `levels/2-spacewalk-fix/pictures/plan-walk-5` and `plan-walk-5-1366`. |
+| 3, the whole play | @@PLAY@@ |
+| 3, the Crew Board's sentence for the fourth orbit | The card reads "The crew bolted the Garden on in orbit 4." @@CARD@@ No screen of the game opens this card: the board on the map and the one in Crew Combo open only the three columns of the teammates, and the card for the day belongs to none of them. The picture was therefore made by opening the card with the game's own board over the map. |
+| R2-1, W-CL6 | The writer's form is in use, word for word. |
+| R2-2, W-B9 | The written form is in use. The writer has been asked to confirm it. |

@@ -1,0 +1,26 @@
+the same map a little later differs in 6.0 of a hundred points
+ok    the map with another "place" differs in 13.2 of a hundred points
+ok    the map with another "poles" differs in 6.1 of a hundred points
+FAULT the map with another "year" differs in 4.3 of a hundred points
+ok    the map with another "doors" differs in 6.1 of a hundred points
+FAULT the map with another "square" differs in 4.8 of a hundred points
+ok    23 of 23 things on the map were clicked at their middle (tree, bus, flag, building, block, lamp, bench, waste, car, piece, ebus, tower, person, bird, cloud) and the map stands
+ok    the sign of place opens its level: told-1
+ok    the round map button of place comes back to the map
+ok    the sign of poles opens its level: again-told
+ok    the level holds the plan the child left
+ok    the round map button of poles comes back to the map
+ok    the sign of year opens its level: year-sheet
+ok    the round map button of year comes back to the map
+ok    the sign of doors opens its level: three-doors
+ok    the round map button of doors comes back to the map
+ok    the sign of square opens its level: again-told
+ok    the round map button of square comes back to the map
+ok    the sign of paint opens its level: invite
+ok    the round map button of paint comes back to the map
+ok    playing again clears the discoveries and keeps the stamp
+ok    a second attempt part-way opens on the map, not on the three choices
+ok    after a second attempt with one discovery the stamp of the first attempt is still there
+ok    the discoveries of the two attempts are not added together: place.needs
+15 pictures, 2 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/game/pictures/proofs-map-1280-a1/sheet.jpg

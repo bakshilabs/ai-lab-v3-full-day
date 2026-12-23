@@ -226,3 +226,61 @@ Florence says: Petrel is thirty metres above the ground. Touchdown is next. | ma
    picture 148-touchdown-conflict.jpg | step conflict | outline on BUTTON btn sun ins-next Next
    picture 149-touchdown-choice.jpg | step choice | outline on nothing
    picture 150-touchdown-aside-1.jpg | step aside | outline on nothing
+   picture 151-touchdown-aside-2.jpg | step ring | outline on BUTTON hit ring next ring
+   picture 152-touchdown-aside-3.jpg | step ring | outline on BUTTON hit ring next ring
+   picture 153-touchdown-aside-4.jpg | step ring | outline on BUTTON hit ring next ring
+   picture 154-touchdown-aside-5.jpg | step ring | outline on BUTTON hit ring next ring
+   picture 155-touchdown-aside-6.jpg | step ring | outline on BUTTON hit ring next ring
+   picture 156-touchdown-the-ring.jpg | step ring | outline on BUTTON hit ring next ring
+   Florence: The rock can be seen now, and there is a clear place beside it. Click the ring.
+   picture 157-touchdown-landing-1.jpg | step land | outline on nothing
+   picture 158-touchdown-landing-2.jpg | step ladder-coming | outline on nothing
+   picture 159-touchdown-landing-3.jpg | step ladder-coming | outline on nothing
+   picture 160-touchdown-landing-4.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   picture 161-touchdown-quiet.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   picture 162-touchdown-ladder-1.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   picture 163-touchdown-ladder-2.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   picture 164-touchdown-ladder-3.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   picture 165-touchdown-ladder-4.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   picture 166-touchdown-ladder-5.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   seconds from the ring to "Next" on the ladder 126
+   picture 167-touchdown-on-the-ground.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   picture 168-touchdown-flag.jpg | step flag | outline on nothing
+   picture 169-touchdown-flag-sent.jpg | step flag | outline on BUTTON btn sun The flag stands here
+   picture 170-touchdown-flag-rise.jpg | step flag | outline on BUTTON btn sun The flag stands here
+   picture 171-touchdown-flag-foot.jpg | step flag | outline on BUTTON btn sun The flag stands here
+   picture 172-touchdown-flag-sent.jpg | step flag | outline on BUTTON btn sun The flag stands here
+   picture 173-touchdown-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+   Florence: You chose to move aside at once, and the move failed over a dip. The dust then showed that Beady had been fooled, which was not yet known when you chose. This used 17 per cent of the fuel, and 9 per cent is left.
+   picture 174-touchdown-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+   no counts Cannot read properties of null (reading 'times')
+   minutes on the wall clock 9.0
+picture 175-chart-before-studio.jpg
+Florence says: We have landed on Mars. Mars Expedition Studio is next, where you can explore with Dawdle. | marks {"flags":4,"bouncers":5,"glides":3,"descents":1,"changes":3,"petrel":1,"flag":1,"dawdle":0}
+== studio
+   picture 176-studio-a-click-on-the-sky.jpg | step open | outline on nothing
+   picture 177-studio-the-view-turned.jpg | step open | outline on nothing
+   picture 178-studio-hurrying.jpg | step drive | outline on nothing
+   speed while the button is held 0.6
+   picture 179-studio-cave-sets-off.jpg | step drive | outline on nothing
+   Dawdle did not come to rock in the 90 seconds that this drive has inside the joined game; the part played by itself drives there
+   picture 180-studio-cave.jpg | step drive | outline on nothing
+   Florence: A leaning mast is standing on the skyline.
+   picture 181-studio-high-step-sets-off.jpg | step drive | outline on nothing
+   Dawdle did not come to step in the 90 seconds that this drive has inside the joined game; the part played by itself drives there
+   picture 182-studio-high-step.jpg | step drive | outline on nothing
+   Florence: A leaning mast is standing on the skyline.
+   places 20 bad 0 longest search in milliseconds 109
+   places 140 bad 0 longest search in milliseconds 109
+   places 260 bad 0 longest search in milliseconds 109
+   places 380 bad 0 longest search in milliseconds 109
+   places 500 bad 0 longest search in milliseconds 109
+   500 random places, not reached or not free on the way: 0
+   milliseconds from the evidence to its mark []
+   counts {"moveOn":0,"decisions":8,"nexts":0,"longestWait":0,"firstAction":13.6,"failed":0}
+   record {"at":[15.5,462.7,-2.812],"tracks":[[120,470],[118.1,471.6],[116.8,474],[115.7,476.3],[114.6,478.7],[113.5,481],[111.5,482.7],[108.8,484.2],[106.5,485.4],[104.2,486.6],[102,487.8],[99.6,489.1],[97.3,490.1],[94.7,489.7],[91.9,489.3],[89.3,488.9],[86.6,488.5],[83.8,488],[81.2,487.6],[78.6,487.5],[75.7,487.7],[73.2,487.8],[70.5,487.9],[67.8,488],[65.1,488.1],[62.4,488.2],[59.8,488.3],[57.1,488.5],[54.4,488.6],[51.7,488.7],[49,488.8],[46.3,488.9],[43.6,489],[41,489.1],[38.3,489.3],[35.8,489.4],[33.4,487.7],[31.1,486.1],[28.9,484.6],[26.7,483.1],[24.3,481.5],[22.1,480],[20.7,477.7],[19.7,474.8],[18.8,472.4],[18,469.8],[17.2,467.5],[16.3,464.9]],"light":"afternoon","seen":[],"told":false,"album":[]}
+   minutes on the wall clock 7.2
+FAULT Error: the chart did not come back after studio
+    at file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/game/play.mjs:24:254
+picture 183-studio-fault.jpg
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/game/pictures/play-careless-1366x768-20261223-194444/sheet.jpg | pictures 183 | slips 2 | faults 1

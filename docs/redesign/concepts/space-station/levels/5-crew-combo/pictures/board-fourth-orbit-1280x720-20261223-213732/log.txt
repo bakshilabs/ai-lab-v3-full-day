@@ -1,0 +1,12 @@
+{"buttons":{"head0":[337,150],"head1":[337,249],"head2":[337,348],"jobA":[340,465],"jobB":[448,465],"jobC":[556,465],"jobD":[664,465],"jobE":[772,465],"jobF":[880,465],"pause":[1028,627],"clear":[1181,627]},"now":1798061873576,"lanes":[[654,149.6946564885496],[654,248.81679389312978],[654,347.9389312977099]],"plan":{"astronauts":[],"robots":[],"florence":[]},"back":null,"step":"plan"}
+button head0
+button head1
+button head2
+picture 01-column-0.jpg step plan
+no such sentence
+picture 02-column-1.jpg step plan
+no such sentence
+picture 03-column-2.jpg step plan
+no such sentence
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/5-crew-combo/pictures/board-fourth-orbit-1280x720-20261223-213732/sheet.jpg
+0 page errors

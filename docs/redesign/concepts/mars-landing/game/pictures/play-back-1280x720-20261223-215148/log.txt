@@ -1,0 +1,9 @@
+picture 001-chart-three-choices.jpg
+picture 002-chart-my-discoveries.jpg
+picture 003-chart-chart.jpg
+picture 004-opening-opened-again.jpg
+picture 005-trainer-opened-again.jpg
+picture 006-scout-opened-again.jpg
+picture 007-fusion-opened-again.jpg
+picture 008-storm-opened-again.jpg
+picture 009-descent-opened-again.jpg

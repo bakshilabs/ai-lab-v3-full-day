@@ -6,3 +6,43 @@
   6 ok    lamp is put down at -6.2, 9.3, edge
   6 ok    the tool "paint" is chosen
 level 6: 2 pictures, 0 faults, 244 seconds; finished 0,1,2,3,4,5,6
+ok    step 6 is kept, because the child put something into the neighbourhood
+ok    the closing follows
+FAULT before-the-photograph: the map fits the sentence is cut
+ok    before-the-photograph: Florence says "Your own touches are all around the neighbourhood. Click “Go to the photograph” when you are ready."
+ok    before-the-photograph: the turning outline is on photo
+  7       gather: outline on photo
+  7 ok    gather: the words had not changed after 2 seconds
+  7       then-and-now: outline on on
+  7 ok    then-and-now: the words had not changed after 2 seconds
+  7       debrief: outline on on
+  7       debrief-card: outline on on
+  7       debrief-page-2: outline on on
+  7 ok    debrief-page-2: the words had not changed after 2 seconds
+  7       showed-goal: outline on Next
+  7 ok    showed-goal: the words had not changed after 2 seconds
+  7       q1: outline on nothing
+  7       q1-hint: outline on nothing
+  7       q1-answered: outline on Next question
+  7       q2: outline on nothing
+  7       q2-other: outline on Go on
+  7       q2-answered: outline on Next question
+  7       q3: outline on nothing
+  7       q3-shown: outline on Go on
+  7       reward: outline on on
+  7       reward-fact: outline on on
+  7 ok    reward-fact: the words had not changed after 2 seconds
+  7       reward-front: outline on on
+  7       goodbye: outline on world
+  7 ok    goodbye: the words had not changed after 2 seconds
+  7 ok    the world map opens
+level 7: 18 pictures, 0 faults, 851 seconds; finished 
+ok    the world map opens: http://localhost:19411/concepts/world/index.html?from=plan
+ok    a finished mission opens with the three choices 
+ok    "Close" is there
+ok    the dream neighbourhood opened from the choices shows "To my neighbourhood"
+ok    after-the-end: the map fits 
+ok    after-the-end: Florence says "Your mission is finished, and your neighbourhood is here to visit whenever you like."
+ok    playing again clears the record and keeps the rewards and the dream neighbourhood
+careful at 1280 by 720 from-6: 16 pictures on the sheet, 1 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/game/pictures/play-careful-1280-a1/sheet-from-6.jpg

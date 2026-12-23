@@ -41,3 +41,19 @@ picture 27-power-tomorrow-today-running.jpg | At 15:00 the Tomorrow brain worked
 picture 28-power-tomorrow-today.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
 power-tomorrow-today: tomorrow on today gives tick, as the model says
 picture 29-earlier.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+picture 30-power-again-running.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+picture 31-power-again.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+power-again: tomorrow on today gives tick, as the model says
+picture 32-pump-job.jpg | Engineers call each of these brains a model, and a model is built for one kind of job.
+picture 33-pump-running.jpg | The Pattern brain knew the three knocks and the pause. After ten minutes it sent Scoot with the oil can, and the pump ran on.
+picture 34-pump.jpg | The Pattern brain knew the three knocks and the pause. After ten minutes it sent Scoot with the oil can, and the pump ran on.
+pump: pattern on morning gives tick, as the model says
+picture 35-rack.jpg | The Pattern brain knew the three knocks and the pause. After ten minutes it sent Scoot with the oil can, and the pump ran on.
+waited 3 s on rack: the words did not change
+picture 36-handover-film.jpg | The lights have gone out on supper, and Scoot is at the switch.
+picture 37-handover.jpg | The lights have gone out on supper, and Scoot is at the switch.
+counts {"nexts":5,"moveOn":1,"decisions":8,"tests":14,"firstAction":140.6733999999985,"longest":14.56989999999851,"seconds":1580.590799999997}
+record {"heat":{"card":"line","line":19,"runs":3},"power":{"card":"tomorrow","runs":5,"sawEasyFail":true},"pump":{"card":"pattern","runs":1}}
+steps start told-1 told-2 told-3 bench-heat running bench-heat bench-heat running model bench-heat running bench-heat jobs bench-power bench-power running bench-power bench-power running bench-power bench-power running power-held bench-power bench-power running bench-power earlier bench-power bench-power running bench-power jobs bench-pump running bench-pump rack handover
+on the device {"brains":{"heat":{"card":"line","line":19,"runs":3},"power":{"card":"tomorrow","runs":5,"sawEasyFail":true},"pump":{"card":"pattern","runs":1}}} | {"done":[3],"complete":false,"attempt":1} | {"v":1,"got":{"brain.assume":1,"brain.revise":1,"brain.real":1},"card":0,"told":0}
+No faults.

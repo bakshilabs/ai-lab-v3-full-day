@@ -1,0 +1,10 @@
+picture 01-map-before-remix.jpg
+Florence says: Welcome back. Click the sign with the moving edge to carry on. | marks {"racks":2,"tags":4,"cards":1,"crates":0,"beads":0,"garden":0}
+== remix
+picture 02-told-1.jpg, step told-1
+picture 03-told-2.jpg, step told-2
+picture 04-told-2-water.jpg, step told-2
+picture 05-told-2-food.jpg, step told-2
+picture 06-told-3.jpg, step told-3
+picture 07-told-3-done.jpg, step told-3
+passes: the beads stand at 2, 2, 2, 2

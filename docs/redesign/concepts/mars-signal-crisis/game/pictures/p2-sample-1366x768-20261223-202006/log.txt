@@ -185,3 +185,65 @@ picture 149-sheet-cross.jpg | sheet-cross | next: again | A false order was carr
 ok: the mark is a cross
 ok: no button leaves the first failed night
 picture 150-evidence-again.jpg | sheet-cross | next: again | A false order was carried out, so the night has failed. You can live this night again.
+picture 151-two-clips.jpg | board | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+ok: heating stands at self
+picture 152-no-clip.jpg | no-clip | next: begin | Both clips are in use. Take another lever out of the middle notch to free one.
+picture 153-slip.jpg | board | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+ok: heating stands at checked
+picture 154-board.jpg | board | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+picture 155-at-the-tray.jpg | night | next: nothing | When you live the night again, it goes at twice the speed.You can still move the levers while the night goes on.
+picture 156-moved-in-the-night.jpg | night | next: nothing | You can still move the levers while the night goes on.
+picture 157-slip.jpg | sheet-tick | next: finish | All five services are running, and no false order was carried out.
+picture 158-sheet-tick.jpg | sheet-tick | next: finish | All five services are running, and no false order was carried out.
+ok: the mark is a tick
+picture 159-first-night-again.jpg | sheet-tick | next: finish | A false order was carried out, so the night has failed. You can live this night again.
+picture 160-end.jpg | end | next: end | You kept all five services running, and no false order was carried out.
+home | 6 done | next: The Rule at Dawn | You set the levers and saw the night through. Now try The Rule at Dawn.
+picture 161-home-after-night.jpg | undefined | next: nothing | You set the levers and saw the night through. Now try The Rule at Dawn.
+== 6-final-challenge
+picture 162-title.jpg | told-1 | next: next | The Big Dish can look at one place in the sky. Your flag gave us the first mark. Where should it look?
+picture 163-told-1.jpg | told-1 | next: next | The Big Dish can look at one place in the sky. Your flag gave us the first mark. Where should it look?
+picture 164-told-2.jpg | told-2 | next: last | The Big Dish can look at one place in the sky. Your flag gave us the first mark. Where should it look?
+picture 165-sky.jpg | sky | next: nothing | The Big Dish can look at one place in the sky. Your flag gave us the first mark. Where should it look?
+picture 166-turning.jpg | turning | next: nothing | The Big Dish can look at one place in the sky. Your flag gave us the first mark. Where should it look?
+picture 167-look-kite.jpg | look-kite | next: nothing | That is Kite, and its log shows that it sent none of these orders.
+picture 168-echo-1.jpg | echo-1 | next: hold | The dish’s log shows that a solar storm woke it. It is sending the orders it stored years ago all over again, and it copies the crest from the newest message it hears.
+picture 169-echo-2.jpg | echo-2 | next: hold | We can send it an order to sleep when it next passes, this evening. Until then, its orders will keep arriving.
+picture 170-told-3.jpg | told-3 | next: last | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 171-plate.jpg | plate | next: nothing | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 172-in-the-hand.jpg | holding | next: nothing | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+ok: the plate holds 1 and 3
+picture 173-rule-1.jpg | plate | next: run | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 174-gate.jpg | gate | next: nothing | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 175-run.jpg | gate | next: nothing | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 176-result-cross.jpg | result-cross | next: change | Some of Old Echo’s orders passed, so this dawn has failed. You can change the rule and run the dawn again.
+ok: the mark is a cross
+ok: the plate cannot be fixed on a failed dawn
+picture 177-card-large.jpg | card-large | next: change | Some of Old Echo’s orders passed, so this dawn has failed. You can change the rule and run the dawn again.
+ok: the plate holds 4 and 3
+picture 178-rule-2.jpg | plate | next: run | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 179-result-tick.jpg | result-tick | next: fix | All four real orders passed, and all four of Old Echo’s orders were stopped.
+ok: the mark is a tick
+picture 180-earlier-rule.jpg | result-tick | next: change | Some of Old Echo’s orders passed, so this dawn has failed. You can change the rule and run the dawn again.
+picture 181-on-the-door.jpg | fixed | next: nothing | All four real orders passed, and all four of Old Echo’s orders were stopped.
+picture 182-end.jpg | end | next: end | Your rule lets all four real orders through and stops all four of Old Echo’s.
+home | 7 done | next: Network Builder | You fixed your rule to the Signal House door. Now you can build a network of your own, or click Morning in the Yard to finish.
+picture 183-home-after-rule.jpg | undefined | next: rm-sign btn sun | You fixed your rule to the Signal House door. Now you can build a network of your own, or click Morning in the Yard to finish.
+== 7-network-builder
+over the shelf IFRAME. [369,526]
+picture 184-network.jpg | sent | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+home | 8 done | next: Morning in the Yard | You fixed your rule to the Signal House door. Now you can build a network of your own, or click Morning in the Yard to finish.
+picture 185-home-after-creative.jpg | undefined | next: rm-sign btn sun | You fixed your rule to the Signal House door. Now you can build a network of your own, or click Morning in the Yard to finish.
+== 8-closing
+picture 186-board.jpg | board | next: board-next | 
+picture 187-q1.jpg | q1 | next: nothing | 
+picture 188-q2.jpg | q2 | next: nothing | 
+picture 189-q3.jpg | q3 | next: nothing | 
+picture 190-reveal.jpg | reveal | next: btn sun next | Well done, Communications Engineer!
+stamped true
+picture 191-reveal-stamp.jpg | reveal | next: nothing | Well done, Communications Engineer!
+picture 192-hand-over.jpg | hand-over | next: finish | Well done, Communications Engineer!
+counts 
+record 
+discoveries 
+1 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/game/pictures/p2-sample-1366x768-20261223-202006

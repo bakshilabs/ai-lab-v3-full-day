@@ -1,0 +1,27 @@
+36 of 36 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | Scoot only does what Keeper’s decision card says. So we start with the action and go backwards.
+waited 3 s on told-1: the words did not change
+picture 02-told-2.jpg | Click the action tile to open it.
+picture 03-open-action.jpg | In the action, the card “lights off in the Common Room” went in, and Scoot switched the lights off.
+waited 3 s on open-action: the words did not change
+picture 04-symptom-1.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+picture 05-slip.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+the slip covers nothing that can be pressed
+picture 06-storeroom.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+picture 07-slip.jpg | In the decision, the answer “the Common Room is empty” went in, and the card “lights off in the Common Room” came out.
+the slip covers nothing that can be pressed
+picture 08-open-decision.jpg | In the decision, the answer “the Common Room is empty” went in, and the card “lights off in the Common Room” came out.
+picture 09-open-brain.jpg | In the brain, “no movement for ten minutes” went in, and the answer “the Common Room is empty” came out.
+picture 10-open-data.jpg | At the sensor’s end of the data pipe there is movement in the Common Room. At Keeper’s end there is no movement.
+picture 11-slip.jpg | At the sensor’s end of the data pipe there is movement in the Common Room. At Keeper’s end there is no movement.
+the slip covers nothing that can be pressed
+picture 12-data-marked.jpg | At the sensor’s end of the data pipe there is movement in the Common Room. At Keeper’s end there is no movement.
+picture 13-repairing.jpg | You went back one stage at a time, from the action to the decision, the brain and the data. That is where the fault was.
+picture 14-lights-on.jpg | You went back one stage at a time, from the action to the decision, the brain and the data. That is where the fault was.
+picture 15-trail-1.jpg | You went back one stage at a time, from the action to the decision, the brain and the data. That is where the fault was.
+waited 3 s on trail-1: the words did not change
+picture 16-case-2.jpg | Scoot has found something new to do this evening, and it involves Gerald.
+waited 3 s on case-2: the words did not change
+picture 17-gerald-action.jpg | In the action, the card “water Gerald” went in, and Scoot poured water.
+picture 18-gerald-decision.jpg | In the decision, the answer “Gerald is thirsty” went in, and the card “water Gerald” came out.
+picture 19-gerald-brain.jpg | In the brain, soil at 1 went in, and the answer “Gerald is thirsty” came out.

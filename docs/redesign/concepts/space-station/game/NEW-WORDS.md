@@ -10,6 +10,8 @@ The writer supplies these. Until then the level does what the last column says.
 | L2-1 | Spacewalk Fix, "Mend it again" | Written, and in use since 23 December 2026. | The written sentence. |
 | G-1 | The Studio, after a replay that changes the Garden | Written, and in use since 23 December 2026. | The written question. |
 | PP-S1 to PP-CL2 | The proud plan's sentences | Written, and in use since 23 December 2026. | The written sentences. |
+| W-CL6, fourth orbit or later (R2-1) | The Mission Debrief's first card, when the Garden was bolted on in the fourth orbit or later | Written, and in use since 23 December 2026. | "in orbit {o}", with the number of the orbit. |
+| W-B9, fourth orbit or later (R2-2) | The Crew Board's card for the same case | Its written form is "The crew bolted the Garden on in orbit {n}." The writer has been asked to confirm it again. | The written form, with the number of the orbit only. |
 
 Nothing on this list is still missing.
 

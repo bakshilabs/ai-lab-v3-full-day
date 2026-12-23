@@ -78,7 +78,7 @@ This file is for the director. Nothing in it is shown to a child.
 3. **The clock stands still** only for "Pause" and for the places where the child is asked to read or choose.
 4. **The five sunrises** are shown as five small Suns on the clock strip.
 5. **Florence's sentence after the choice about the hose** is only the name of the choice, "Do it now" or "After a sleep", while Zara does the job or the crew sleeps. This was the case until 23 December 2026. Decided on 23 December 2026 by `game/PROUD-PLAN.md` and carried out: the band now has a sentence for each of them (PP-D3 and PP-D4).
-6. **The hose at night takes 15 minutes in the level.** The brief and `station/day-model.js` allow 20 minutes at night, but the written sentences W-E14 and PP-D3 say fifteen. Florence is never wrong, so the level uses 15 minutes in both cases. The model file was not changed. The director may prefer 20 minutes and other sentences.
+6. **The hose takes 15 minutes by day and by night.** Decided on 23 December 2026 in round 2 of `game/PROUD-PLAN.md`: the model, the level and Florence's sentences now use one figure. The brief still says 20 minutes in the dark.
 
 ## Level 7, Space Station Studio (added by its builder)
 
@@ -103,4 +103,5 @@ This file is for the director. Nothing in it is shown to a child.
 2. **When the game opens and everything is finished,** the three choices stand over the station map. The plan does not say whether they come back on every visit.
 3. **After a replay that changes the Garden's colour or picture,** the Studio asks whether to start from the new station (G-1, in use since 23 December 2026). A yes removes everything the child made in the Studio, and a no keeps it and does not ask again for the same Garden.
 4. **The separate fact card of the discovery book is not dealt in this game,** because the fact stands on the back of the postcard. The fact can still be opened from "My discoveries".
-5. **The Mission Debrief's card about the Garden (W-CL6) has no written form for a fourth or later orbit.** It now uses "in orbit {n}", the form of W-E21. The writer should confirm it.
+5. **The Mission Debrief's card about the Garden (W-CL6) has no written form for a fourth or later orbit.** It now uses "in orbit {n}", the form of W-E21. The writer confirmed it on 23 December 2026.
+6. **No screen opens the Crew Board's card for the day (W-B9).** `DIRECTION.md` says that the board gains it, but the board on the map and the one in Crew Combo have only the columns of the astronauts, the robots and Florence. A child therefore never sees this card. The director decides where it goes, or whether it is needed.

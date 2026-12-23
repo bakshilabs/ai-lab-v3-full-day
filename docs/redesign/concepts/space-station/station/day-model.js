@@ -6,7 +6,7 @@ export const TIMES = {
   unload: { astronauts: 70, robots: 20, florence: 'hands' }, path: { astronauts: 60, robots: 'stop', florence: 5 }, jars: { astronauts: 50, robots: 10, florence: 'hands' },
   carry: { astronauts: 'stop', robots: 25, florence: 'hands' }, latch: { astronauts: 25, robots: 'stop', florence: 'hands' }, bolt: { astronauts: 45, robots: 15, florence: 'hands' },
   hose: { astronauts: 15, robots: 'stop', florence: 'hands' }, spill: { astronauts: 10, robots: 'stop', florence: 'hands' } };
-export const HOSE_DARK = 20, SPILL_AFTER = 12;   // the seventh crate comes out after 12 minutes of the robots' unloading
+export const HOSE_DARK = TIMES.hose.astronauts, SPILL_AFTER = 12;   // the seventh crate comes out after 12 minutes of the robots' unloading
 export const BEST = { unload: 'robots', path: 'florence', jars: 'robots', carry: 'robots', latch: 'astronauts', bolt: 'robots', hose: 'astronauts', spill: 'astronauts' };
 export const night = (t) => (t % ORBIT) >= SUNSET;
 export const secondsFor = (t) => (t >= ORBIT ? SECONDS_A_MINUTE / 2 : SECONDS_A_MINUTE);

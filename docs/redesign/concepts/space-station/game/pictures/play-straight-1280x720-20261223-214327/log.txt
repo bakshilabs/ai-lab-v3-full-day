@@ -1,0 +1,81 @@
+== opening
+picture 001-opening-title.jpg
+picture 002-opening-map.jpg
+picture 003-opening-sign.jpg
+picture 004-opening-ride-1.jpg
+picture 005-opening-ride-2.jpg
+picture 006-opening-ride-3.jpg
+picture 007-opening-hatch.jpg
+picture 008-opening-told-1.jpg
+picture 009-opening-told-2.jpg
+picture 010-opening-told-3.jpg
+picture 011-opening-told-4.jpg
+picture 012-opening-jobs.jpg
+picture 013-opening-bolts.jpg
+picture 014-opening-bolts-asked.jpg
+picture 015-opening-bolts-robot.jpg
+picture 016-opening-bolts-done.jpg
+picture 017-opening-bag.jpg
+picture 018-opening-bag-asked.jpg
+picture 019-opening-bag-robot-stops.jpg
+picture 020-opening-bag-again.jpg
+picture 021-opening-bag-astronaut.jpg
+picture 022-opening-bag-done.jpg
+picture 023-opening-gauges.jpg
+picture 024-opening-gauges-asked.jpg
+picture 025-opening-gauges-florence.jpg
+picture 026-opening-gauges-done.jpg
+picture 027-opening-board.jpg
+picture 028-opening-card-replay.jpg
+picture 029-opening-garden.jpg
+picture 030-opening-garden-chosen.jpg
+picture 031-opening-end.jpg
+   opening: the record {"garden":{"colour":"blue","emblem":"wave"},"opening":{"tried":{"bolts":["robot"],"bag":["robot","astronaut"],"gauges":["florence"]}}}
+   opening: counts null
+   opening: seconds on the level clock, held places left out 
+   opening: stored 
+   opening: discoveries 
+   minutes of the clock on the wall: 7.6
+picture 032-map-before-cargo.jpg
+Florence says: Kestrel is joined to the front of the station. Choose any yellow plate and click it.
+== cargo
+picture 033-cargo-told-1.jpg
+picture 034-cargo-told-2.jpg
+picture 035-cargo-told-3.jpg
+picture 036-cargo-told-3-show-me.jpg
+picture 037-cargo-told-4.jpg
+   cargo: first crate, tries: 2
+picture 038-cargo-one-on-the-rack.jpg
+picture 039-cargo-slip-look.jpg
+picture 040-cargo-looked.jpg
+   cargo: second crate, tries: 1
+   cargo: third crate, tries: 1
+picture 041-cargo-asked.jpg
+picture 042-cargo-asked-the-choice.jpg
+picture 043-cargo-nine.jpg
+picture 044-cargo-slip-modes.jpg
+picture 045-cargo-strap.jpg
+picture 046-cargo-missed.jpg
+picture 047-cargo-missed-looked.jpg
+picture 048-cargo-strap-by-hand.jpg
+   cargo: strap crate by hand, tries: 1
+picture 049-cargo-rest.jpg
+picture 050-cargo-slip-choose.jpg
+picture 051-cargo-rack.jpg
+   cargo: step after Go on: end
+picture 052-cargo-end.jpg
+   cargo: counts null
+   cargo: seconds on the level clock, held pages left out NaN
+   cargo: record 
+   cargo: stored 
+   cargo: discoveries 
+   cargo: played to the end at 1280
+   cargo: no page errors
+   minutes of the clock on the wall: 4.0
+picture 053-map-before-walk.jpg
+Florence says: Twelve crates are on the cargo rack. Choose any yellow plate and click it.
+== walk
+picture 054-walk-told-1.jpg
+picture 055-walk-told-2.jpg
+picture 056-walk-told-3.jpg
+picture 057-walk-bobbin-turns.jpg
