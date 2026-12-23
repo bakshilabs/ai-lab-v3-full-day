@@ -1,0 +1,9 @@
+15 of 15 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-title.jpg | 
+picture 02-map.jpg | Click the sign “Mars Base” and we will ride to the base.
+waited 3 s on map: the words did not change
+picture 03-ride.jpg | The lander is behind us now. The base under the cliff is the first home on Mars that was built to stay.
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.     at /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/levels/0-opening/play.mjs:7:13
+{"step":"stripe","targets":{"stripe-teal":[432,470],"stripe-coral":[536,470],"stripe-sky":[640,470],"stripe-leaf":[744,470],"stripe-violet":[848,470]},"state":{"stripe":null,"flag":null,"ride":1,"paused":false}}
+picture 04-stopped.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+1 FAULTS

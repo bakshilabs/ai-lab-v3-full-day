@@ -1,0 +1,8 @@
+passes: a double click on the button of the board does not run past the first question
+picture 01-careful-q1.jpg, step q1
+picture 02-careful-postcard.jpg, step postcard
+counts {"moveOn":1,"decisions":0,"nexts":1,"longestWait":0,"firstAction":17.6}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/8-closing/pictures/mouse-1280x720-20261223-182132/sheet.jpg

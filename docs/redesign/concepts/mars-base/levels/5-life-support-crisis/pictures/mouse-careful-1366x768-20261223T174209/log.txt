@@ -1,0 +1,47 @@
+clicked 5 times during the film
+picture 01-after-the-model.jpg | On the little base, the crew went to the faults at once. After 3 minutes and 45 seconds the air gauge showed 8, the heat gauge 5 and the water gauge 3.
+picture 02-slip.jpg | The sensor shows 9, but your tester beside it shows 4.
+the slip covers nothing that can be pressed
+picture 03-flag-in-hand.jpg | The sensor shows 9, but your tester beside it shows 4.
+picture 04-paused.jpg | The sensor was stuck because dust had blocked its opening. It is clear now.
+the clock stood at 20 while the game was paused
+toy panel: lifted, answered the click
+toy panel: lifted, answered the click
+toy panel: lifted, answered the click
+toy panel: lifted, answered the click
+toy panel: lifted, answered the click
+toy powerSensor: answered the click
+toy scoot: something that can be pressed or read lies over its middle
+toy rover: lifted, answered the click
+toy heater: something that can be pressed or read lies over its middle
+toy sensor: something that can be pressed or read lies over its middle
+toy tester: something that can be pressed or read lies over its middle
+toy keeper: something that can be pressed or read lies over its middle
+toy vent: answered the click
+toy sensor: answered the click
+toy sensor: answered the click
+toy airBottle: answered the click
+toy heater: answered the click
+toy tank: something that can be pressed or read lies over its middle
+toy pump: something that can be pressed or read lies over its middle
+toy melter: something that can be pressed or read lies over its middle
+toy sensor: something that can be pressed or read lies over its middle
+toy air: answered the click
+toy vent: answered the click
+toy vent: answered the click
+toy sensor: answered the click
+toy battery: answered the click
+toy person: something that can be pressed or read lies over its middle
+toy person: something that can be pressed or read lies over its middle
+toy person: something that can be pressed or read lies over its middle
+toy person: answered the click
+18 toys answered
+18 of 30 toys were in the open
+picture 05-result.jpg | Every repair you sent found a fault.
+picture 06-another-plan.jpg | Before you do anything for real, you can try each way of starting on the little base.
+counts {"nexts":4,"moveOn":0,"decisions":5,"tests":6,"firstAction":54.12010000000149,"longest":7.03779999999702,"seconds":802.9473000000045}
+record {"set":"A","response":"trace","tried":["trace"],"repairs":[],"seconds":null,"lowest":{"air":10,"heat":10,"water":10},"wrong":0,"blind":0,"lost":0,"survived":false}
+steps start alarm told-1 responses model responses base told-2 line-air line-air line-air line-air line-air line-air base line-heat line-heat line-heat line-heat line-heat line-heat base line-water line-water line-water line-water line-water line-water won result alarm responses
+on the device {"crisis":{"set":"A","response":"trace","tried":["trace"],"repairs":[{"system":"air","stage":"sensor","right":true,"opened":true,"at":0},{"system":"heat","stage":"data","right":true,"opened":true,"at":20},{"system":"water","stage":"brain","right":true,"opened":true,"at":45}],"seconds":70,"lowest":{"air":10,"heat":9,"water":8},"wrong":0,"blind":0,"lost":0,"survived":true}} | {"done":[5],"complete":false,"attempt":1} | {"v":1,"got":{"crisis.sources":1,"crisis.evidence":1},"card":0,"told":0}
+picture 07-second-visit.jpg | Before you do anything for real, you can try each way of starting on the little base.
+No faults.

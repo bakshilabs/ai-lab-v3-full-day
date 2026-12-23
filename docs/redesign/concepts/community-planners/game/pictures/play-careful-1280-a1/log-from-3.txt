@@ -1,0 +1,4 @@
+FAULT STOPPED page.evaluate: SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+STOPPED page.evaluate: SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+careful at 1280 by 720 from-3: 0 pictures on the sheet, 1 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/game/pictures/play-careful-1280-a1/sheet-from-3.jpg

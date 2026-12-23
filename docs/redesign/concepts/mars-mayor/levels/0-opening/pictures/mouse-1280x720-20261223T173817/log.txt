@@ -1,0 +1,17 @@
+picture 01-skip-ride.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+right: the pictures cannot be pressed in the colour step
+picture 02-leaf.jpg | Click a colour for the city’s flag.
+picture 03-teal.jpg | Click a colour for the city’s flag.
+picture 04-blue.jpg | Click a colour for the city’s flag.
+picture 05-coral.jpg | Click a colour for the city’s flag.
+picture 06-white.jpg | Click a colour for the city’s flag.
+Starry Haven
+picture 07-name.jpg | Click each wheel to turn it until you like the name of your city.
+right: 15 toys answered (abacus cat person person person person person person person person person person flag runner runner)
+picture 08-toys.jpg | Click each wheel to turn it until you like the name of your city.
+picture 09-sworn.jpg | Congratulations, Mayor. Your desk is waiting for you inside the Town Hall.
+counts {"moveOn":2,"decisions":24,"nexts":5,"longestWait":2.7,"firstAction":18.2,"seconds":393.6}
+record {"flag":{"colour":"white","emblem":"mountain","nameA":3,"nameB":1}}
+steps title mars sign ride arrive sol briefing colour emblem name swearing sworn end
+on the device {"flag":{"colour":"white","emblem":"mountain","nameA":3,"nameB":1}} | 
+No faults.

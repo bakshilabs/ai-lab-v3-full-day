@@ -1424,3 +1424,38 @@ Assumed: this form is used only when the kept Square has more pieces than Floren
 - Halima: Halima was not happy on Saturday, and you can change the Square later from the map.
 - Tovi: Tovi was not happy on Saturday, and you can change the Square later from the map.
 - The twins and Halima: The twins and Halima were not happy on Saturday, and you can change the Square later from the map.
+
+
+## Part J. Sentences the builder found missing in level 4
+
+**W288 (N1).** Florence, while “See it happen” waits at a door and during the film of the problem.
+> Let us see for ourselves what goes wrong at this door.
+
+**W289 (N2).** Florence, while a fix is being built.
+> The fix is being built, so we can see what changes, and for whom.
+
+**W290 (N3).** Florence, after a result, beside “Try another way” and “Keep it”.
+> The paper shows what happened to each neighbour, and the choice is yours.
+
+**W291 (N4).** Florence, below N3 at the first door.
+> You can drag the yellow ring in the middle of the wall to open or close a gateway.
+
+**W292 (N5).** Florence, below N3 at the second door.
+> You can drag the yellow ring at the foot of the ramp to the other side of the steps.
+
+**W293 (N6).** Florence, at the third door, while the pale bins show the three places.
+> Before you click “Build it”, you can drag the yellow ring to move the bins to another of the three places.
+
+**W294 (N7).** Florence, with three cards, as the general form of W267.
+> Now you have asked me to think about these neighbours, so here are two more ways.
+
+**W295 (N8).** Florence on the map, for a child who comes back to the level.
+> All three doors are open again, so you can choose which one to visit.
+
+**W296.** This is the item that `ANSWERS.md` in level 4, and Part J of `WORDS-NEEDED.md`, call W288. It has the number W296 here because W288 to W295 are the sentences N1 to N8 above. It is the row on the result paper, before a tick, for a neighbour on Florence’s slip for whom the built fix changed nothing. The keys asked for (`W288.d1.amir` and so on) should take these sentences.
+- Door 1, Amir (`d1.amir`): Amir’s sign could still be seen from the road.
+- Door 2, Wilf (`d2.wilf`): Wilf’s flower border stayed just as he planted it.
+- Door 2, the twins (`d2.novak`): The twins’ chalk game was still there on the ground.
+- Door 3, Marta (`d3.novak`): The place beside the play gate stayed clear, so nothing smelly stood next to the twins.
+- Door 3, Wilf (`d3.wilf`): Wilf’s bench was still a nice place to sit and watch the birds.
+- Door 3, Halima (`d3.halima`): Nothing was put under Halima’s window, so the bins did not disturb her.

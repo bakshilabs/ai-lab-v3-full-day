@@ -1,0 +1,44 @@
+ok    told: the words had not changed after 3 seconds
+ok    bikes from bikes to 0: -,-,-,- became bikes,-,-,-
+ok    bench from bench to 1: bikes,-,-,- became bikes,bench,-,-
+ok    play from play to 2: bikes,bench,-,- became bikes,bench,play,-
+ok    stall from stall to 3: bikes,bench,play,- became bikes,bench,play,stall
+ok    Pause holds the film at 11.1 of 12 seconds
+ok    the list has five rows
+ok    row wilf agrees with the model (2): Wilf sat on his bench in the shade and watched a bird. ✓
+ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+ok    row amir agrees with the model (2): Amir sold buns from his stall, and people stopped as they passed. ✓
+ok    row halima agrees with the model (1): There was no quiet garden yet, so Halima stood at the edge of the Square. –
+ok    row tovi agrees with the model (2): Tovi and his friends parked their bikes beside the path. ✓
+ok    saturday-1: the papers cover no face, tab, place or photograph 
+ok    four are happy: {"wilf":2,"novak":2,"amir":2,"halima":1,"tovi":2}
+ok    bench from 1 to 2: bikes,bench,play,stall became bikes,play,bench,stall
+ok    Pause holds the film at 4.8 of 6 seconds
+ok    the list has five rows
+ok    row wilf agrees with the model (2): Wilf sat on his bench in the shade and watched a bird. ✓
+ok    row novak agrees with the model (0): Bikes swerved through the chalk squares, and the twins’ game kept stopping. ✕
+ok    row amir agrees with the model (2): Amir sold buns from his stall, and people stopped as they passed. ✓
+ok    row halima agrees with the model (1): There was no quiet garden yet, so Halima stood at the edge of the Square. –
+ok    row tovi agrees with the model (2): Tovi and his friends parked their bikes beside the path. ✓
+ok    saturday-2: the papers cover no face, tab, place or photograph 
+ok    bikes swerve through the play corner: {"wilf":2,"novak":0,"amir":2,"halima":1,"tovi":2}
+ok    bench from 2 to 1: bikes,play,bench,stall became bikes,bench,play,stall
+ok    Pause holds the film at 3.9 of 6 seconds
+ok    the list has five rows
+ok    row wilf agrees with the model (2): Wilf sat on his bench in the shade and watched a bird. ✓
+ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+ok    row amir agrees with the model (2): Amir sold buns from his stall, and people stopped as they passed. ✓
+ok    row halima agrees with the model (1): There was no quiet garden yet, so Halima stood at the edge of the Square. –
+ok    row tovi agrees with the model (2): Tovi and his friends parked their bikes beside the path. ✓
+ok    saturday-3: the papers cover no face, tab, place or photograph 
+ok    the turning outline is on keep
+ok    keep: the words had not changed after 3 seconds
+ok    the turning outline is on own
+ok    cart: the words had not changed after 3 seconds
+field square {"saturdays":3,"order":[],"first":null,"places":["bikes","bench","play","stall"],"waits":"halima","moods":{"wilf":2,"novak":2,"amir":2,"halima":1,"tovi":2}}
+steps finished [5]   discoveries 
+ok    the reward is written: done true, stamp false, a copy of the record
+counts: decisions 10, move-on presses 2, first action after 64 seconds, chosen at the end: paint
+ok    Florence was never asked, and Halima waits
+own at 1366 by 768: 13 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/5-final-challenge/pictures/play-own-1366-r2-1857/sheet.jpg

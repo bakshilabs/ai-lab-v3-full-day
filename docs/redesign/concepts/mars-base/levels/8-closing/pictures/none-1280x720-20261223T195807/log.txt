@@ -1,0 +1,23 @@
+75 of 75 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-supper.jpg | It is supper time, and every light in the base is on.
+waited 3 s on supper: the words did not change
+picture 02-debrief.jpg | You have not played the levels yet, so there are no cards to show here.
+waited 3 s on debrief: the words did not change
+picture 03-q1.jpg | 
+picture 04-q1-answered.jpg | 
+picture 05-q2.jpg | 
+picture 06-q2-clue.jpg | 
+picture 07-q2-hint.jpg | 
+picture 08-q2-answered.jpg | 
+picture 09-postcard.jpg | You kept the base alive, so here are your postcard and your badge!
+waited 3 s on postcard: the words did not change
+picture 10-for-the-class.jpg | That was my last question. You looked carefully at your base today.
+waited 3 s on for-the-class: the words did not change
+picture 11-to-the-window.jpg | The base is safe, and the next thing it needs is food.
+picture 12-window.jpg | The base is safe, and the next thing it needs is food.
+counts {"nexts":2,"moveOn":1,"decisions":0,"tests":0,"firstAction":109.54589999999851,"longest":1.951,"seconds":460.368799999997}
+record {"notesRead":false,"quiz":[{"question":1,"first":1},{"question":2,"first":0}],"seen":true}
+steps start supper debrief q1 q2 asked reveal class window end
+on the device  | {"done":[8],"complete":false,"attempt":1} | 
+answers [{"question":1,"first":1},{"question":2,"first":0}]
+No faults.

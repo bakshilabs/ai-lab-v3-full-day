@@ -55,4 +55,4 @@ body.holding #lay .hot { pointer-events: none; }
 #lay .card2 { position: absolute; } #lay .card2 .own { position: absolute; left: 5px; top: 5px; } #lay .card2.fly { transition: left .55s ease-in-out, top .55s ease-in-out; pointer-events: none; }
 
 /* the two or three sentences after "Keep this Square" have the whole band beside "Next" */
-.keeping .band .say p { max-width: none; margin: 0 0 5px; font-size: 19px; line-height: 24px; } .keeping .band .say { flex: 1; }
+.keeping .band .say p { max-width: none; margin: 0 0 5px; font-size: 19px; line-height: 24px; } .keeping .band .say { flex: 1; max-width: 960px; }

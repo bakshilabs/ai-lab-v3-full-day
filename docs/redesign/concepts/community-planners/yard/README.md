@@ -45,3 +45,6 @@ The sixteen samples after the director's second round of answers, with their two
 
 ## The forecast of level 3
 `forecast(order, id)` in `year-model.js` gives one row with two boxes, `{ when: 'now' }` and `{ when: 'after' }`. No upgrade's boxes depend on another upgrade. `charge` is true on the sheet of the second card when the bike shelter and either the wind turbine or the solar panels are both built, for the "Also" row; `charges(order, season)` says the same for the street. `happened(order, id, upTo)` gives the same two boxes with `state` empty until a season has ended. No sheet is drawn here; level 3 draws it.
+
+## The ramps at the grass steps (23 December 2026)
+`stepsSet` in `sets.js` now places the straight ramp and the zigzag ramp as level 4 does, so that both can be seen in front of the grass bank. The pictures are in `pictures/ramps-1/`.

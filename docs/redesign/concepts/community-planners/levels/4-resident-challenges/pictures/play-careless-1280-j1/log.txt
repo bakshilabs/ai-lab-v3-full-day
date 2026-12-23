@@ -1,0 +1,114 @@
+ok    clicks on the picture skip nothing
+ok    a double click on "Next" skipped no bubble
+note  only 1.2 seconds of the film d1-see-film were left, so Pause was not checked here
+ok    a double click on a card leaves it chosen
+ok    Pause holds the film d1-film at 6.1 of 8 seconds
+ok    d1 wall, halima now: The wall kept the noise out, and Halima slept soundly. (mark 2, model 2)
+ok    d1 wall, amir now: Nobody on the road could see Amir’s sign, and his loaves stayed on the counter. (mark 0, model 0)
+ok    the result shows everybody on the slip: halima
+ok    "Keep it" is not the next press after wall
+ok    result of wall: Florence says "The paper shows what happened to each neighbour, and the choice is yours. You can drag the yellow ring in the middle of the wall to open or close a gateway."
+ok    result of wall: nothing lies over anything else 
+ok    result of wall: the turning outline is on nothing
+ok    the slip "You built a second, different fix at a door to see what would happen." covers nothing that can be pressed 
+ok    d1 gateway, halima now: Some rumble came through the gateway, but Halima still got some sleep. (mark 1, model 1)
+ok    d1 gateway, amir now: People could see Amir’s sign through the gateway, and some of them came in. (mark 1, model 1)
+ok    the result shows everybody on the slip: halima
+ok    "Keep it" is the next press after gateway
+ok    result of gateway: Florence says "The paper shows what happened to each neighbour, and the choice is yours. You can drag the yellow ring in the middle of the wall to open or close a gateway."
+ok    result of gateway: nothing lies over anything else 
+ok    result of gateway: the turning outline is on keep
+ok    d1 wall, halima now: The wall kept the noise out, and Halima slept soundly. (mark 2, model 2)
+ok    d1 wall, amir now: Nobody on the road could see Amir’s sign, and his loaves stayed on the counter. (mark 0, model 0)
+ok    the result shows everybody on the slip: halima
+ok    "Keep it" is not the next press after wall
+ok    result of wall: Florence says "The paper shows what happened to each neighbour, and the choice is yours. You can drag the yellow ring in the middle of the wall to open or close a gateway."
+ok    result of wall: nothing lies over anything else 
+ok    result of wall: the turning outline is on nothing
+ok    kept with somebody not happy: Florence says "Amir is not happy yet. You can come back to this door later from the map."
+ok    keep-unhappy: the words had not changed after 3 seconds
+ok    d1-greta: the band is empty while somebody says "Tovi has a problem too, so let’s go and see him at the steps."
+ok    d1-greta: the words had not changed after 3 seconds
+ok    d2-speaks: the band is empty while somebody says "My friends and the big green are up there, and the ramp is right at the far end."
+ok    d2-speaks: the words had not changed after 3 seconds
+ok    d2-idea: the band is empty while somebody says "Could you build a ramp straight down, right here by the steps?"
+ok    d2-idea: the words had not changed after 3 seconds
+ok    d2-see: nothing lies over anything else 
+ok    d2-see: the turning outline is on see
+ok    Pause holds the film d2-see-film at 3.6 of 6 seconds
+ok    d2-first-card: Florence says "Tovi had to go all the way along to the far ramp, and you can count the long way in dots. This card is what Tovi asked for, and the faces on it show who else it would change things for."
+ok    d2-first-card: nothing lies over anything else 
+ok    d2-first-card: the turning outline is on face-left-wilf
+ok    the next press at d2 is the tabbed face
+ok    d2-first-card: the words had not changed after 3 seconds
+ok    the card left is chosen and its ghost stands in the street
+ok    ghost of left: nothing lies over anything else 
+ok    ghost of left: the turning outline is on build
+ok    Pause holds the film d2-film at 5.4 of 8 seconds
+ok    d2 left, tovi now: Tovi rolled straight down the new ramp, just where he asked for it. (mark 2, model 2)
+ok    d2 left, wilf now: The ramp went through Wilf’s flower border, and some of his flowers are gone. (mark 0, model 0)
+ok    the result shows everybody on the slip: tovi
+ok    "Keep it" is not the next press after left
+ok    result of left: Florence says "The paper shows what happened to each neighbour, and the choice is yours. You can drag the yellow ring at the foot of the ramp to the other side of the steps."
+ok    result of left: nothing lies over anything else 
+ok    result of left: the turning outline is on nothing
+ok    the bank is too steep: the band is empty while somebody says "A ramp there would be too steep to be safe, so it has gone back to where it was."
+ok    d2-steep: the words had not changed after 3 seconds
+ok    the ramp slid back: left stands
+ok    d2 right, tovi now: Tovi rolled straight down the new ramp on the other side of the steps. (mark 2, model 2)
+ok    d2 right, novak now: The ramp covered the chalk game, so the twins had nowhere to play it. (mark 0, model 0)
+ok    the result shows everybody on the slip: tovi
+ok    "Keep it" is not the next press after right
+ok    result of right: Florence says "The paper shows what happened to each neighbour, and the choice is yours. You can drag the yellow ring at the foot of the ramp to the other side of the steps."
+ok    result of right: nothing lies over anything else 
+ok    result of right: the turning outline is on nothing
+ok    kept with somebody not happy: Florence says "The twins are not happy yet. You can come back to this door later from the map."
+ok    keep-unhappy: the words had not changed after 3 seconds
+ok    d2-greta: the band is empty while somebody says "Amir is waiting at the gate, because it is bin day."
+ok    d2-greta: the words had not changed after 3 seconds
+ok    d3-speaks: the band is empty while somebody says "The bins block the gate, my bread cart can’t get out, and crows are pecking my trays."
+ok    d3-speaks: the words had not changed after 3 seconds
+ok    d3-idea: the band is empty while somebody says "Could you please move the bins away from the gate?"
+ok    d3-idea: the words had not changed after 3 seconds
+ok    d3-see: nothing lies over anything else 
+ok    d3-see: the turning outline is on see
+ok    Pause holds the film d3-see-film at 2.9 of 6 seconds
+ok    d3-first-card: Florence says "The bins blocked the gate, so the cart was stuck, and a crow landed on a tray. This card is what Amir asked for, and the faces on it show who else it would change things for."
+ok    d3-first-card: nothing lies over anything else 
+ok    d3-first-card: the turning outline is on face-moved-novak
+ok    the next press at d3 is the tabbed face
+ok    d3-first-card: the words had not changed after 3 seconds
+ok    asking halima: the band is empty while somebody says "Bins under my window would clatter while I am trying to sleep."
+note  the slip had gone before it could be measured
+ok    the card of halima waits: nothing lies over anything else 
+ok    the card of halima waits: the turning outline is on nothing
+ok    halima is not on the slip (drag)
+ok    d3-slip: nothing lies over anything else 
+ok    d3-slip: the turning outline is on nothing
+ok    halima is not on the slip (click)
+ok    d3-slip: nothing lies over anything else 
+ok    d3-slip: the turning outline is on nothing
+ok    dragged outside, the bins are at window
+ok    Pause holds the film d3-film at 5.4 of 8 seconds
+ok    d3 window, amir now: The bins were moved away from the gate, and Amir wheeled his bread cart straight out. (mark 2, model 2)
+ok    d3 window, halima now: The bins now stand under Halima’s window, and their clatter woke her. (mark 0, model 0)
+ok    the result shows everybody on the slip: amir
+ok    "Keep it" is not the next press after window
+ok    result of window: Florence says "The paper shows what happened to each neighbour, and the choice is yours."
+ok    result of window: nothing lies over anything else 
+ok    result of window: the turning outline is on nothing
+ok    kept with somebody not happy: Florence says "Halima is not happy yet. You can come back to this door later from the map."
+ok    keep-unhappy: the words had not changed after 3 seconds
+ok    hand-over: Florence says "You kept all three quick fixes, and they changed things for Amir, the twins and Halima too."
+ok    handover: the words had not changed after 3 seconds
+ok    Greta at the end: the band is empty while somebody says "Everyone is meeting at the Old Bus on Saturday, to talk about the Square."
+ok    handover-greta: the words had not changed after 3 seconds
+field doors {"d1":{"tries":["wall","gateway"],"asked":[],"kept":"wall","changed":true,"moods":{"halima":2,"amir":0},"again":false},"d2":{"tries":["left","right"],"asked":[],"kept":"right","changed":true,"moods":{"tovi":2,"novak":0},"again":false},"d3":{"tries":["window"],"asked":["halima"],"kept":"window","changed":false,"moods":{"amir":2,"halima":0},"again":false}}
+steps finished [4]   discoveries {"v":1,"got":{"door.other":1,"door.look":1},"card":0,"told":0}
+ok    the record holds the three doors and the level is finished
+counts: moving on 15, decisions 26, first action after 55 seconds of this slow machine
+ok    kept with somebody not happy
+discoveries shown: You built a second, different fix at a door to see what would happen. | You watched a problem happen and asked a neighbour about it before you built anything.
+ok    no discovery was made twice
+careless at 1280 by 720: 47 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/4-resident-challenges/pictures/play-careless-1280-j1/sheet.jpg

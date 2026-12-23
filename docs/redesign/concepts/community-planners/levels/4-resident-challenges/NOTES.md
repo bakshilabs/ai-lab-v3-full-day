@@ -42,3 +42,14 @@ Each play uses only the mouse, compares every mark on the result paper with the 
 | The hand | `mouse-1280-final` | `mouse-1366-final` |
 
 `shots-films-1280` holds still pictures from the films, because on this slow machine a play seldom catches the middle of one. In `play-careful-1280-final`, `play-by-hand-1280-final` and `play-no-compost-1280-final` some neighbours' cards still show the moved bins where they now show a window, a bench or a play corner. Movement and sound were not judged by a person.
+
+## The design agent's answers carried out (23 December 2026)
+
+- **The result paper has a row for every neighbour on Florence's slip.** A neighbour for whom nothing changed has a calm figure, a tick and the sentence of W296, and the row carries `data-when="still"`.
+- **The ghosts are stronger.** They are white, at least half as strong as the finished thing, and a dashed line of four pixels stands round their place on the ground.
+- **The faces on a card are 38 pixels** and the yellow tab on each is 24 pixels. A tab hops once every eight seconds while its neighbour has not been asked. At the third door the three tabs cover the lower right corner of each face.
+- **The headings over the cards are white words with a thin dark edge** and have no box.
+- **W288 to W295 stand where the numbers N1 to N8 stood.**
+- **`stepsSet` in `yard/sets.js` was given this level's two ramps.** The pictures are in `yard/pictures/ramps-1/`, and the closing's question about the second door was pictured again in `levels/7-closing/pictures/shots-ramps1-1280/`.
+
+The test pictures are in `pictures/shots-fixes-1-1280/`. The plays made afterwards carry the name `j1`.

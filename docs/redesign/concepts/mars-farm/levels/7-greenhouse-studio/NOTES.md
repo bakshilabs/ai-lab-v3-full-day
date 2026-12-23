@@ -6,6 +6,10 @@
 - `NODE_PATH=$(npm root -g) node play.mjs` plays the sample path. `--fresh` plants, asks for the fresh start, keeps the garden, clears it and takes that back. `--challenge` plays Yusuf's note. `--ats` opens every named place. Add `--size 1366x768` for the other laptop. `node mouse.mjs` plays with the mouse only, first carefully and then carelessly; `--careful` leaves the second part out.
 - `../../levels/shared/words.mjs 7-greenhouse-studio --check` compares the words with the writer's file.
 
+## What was checked (23 December 2026)
+
+The sample path at 1280 by 720 and at 1366 by 768, `--fresh`, `--challenge` and `--ats` at 1280 by 720, and the mouse, carefully and carelessly at 1280 by 720 and carefully at 1366 by 768. The last run of each found no faults. The words are the same as the writer's file. The heights of the seven crops, as seedlings and as grown plants, meet the figures of `ANSWERS.md`; the grown lettuce measures 129 pixels in the near row where 130 are asked for.
+
 ## The files
 
 - `level.js` is the picture and the play, `things.js` holds the crops, the decorations and the drawings on the shelf, and `growing.js` says how a garden grows. `growing.js` has no picture in it, so a Node script can read it.

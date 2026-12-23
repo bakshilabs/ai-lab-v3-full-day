@@ -47,7 +47,7 @@ The words wait at the three pages of instructions, the way on after the first ta
 - When the large tag hangs on the card, every ring is hidden until the result. The story button then says "Show what I found" and has the turning outline.
 - The second case has rings on the water wheel, the food tester, the card and Dibber, with W250a to W250e.
 
-@@CHECKED@@
+The runs after these changes were the sample path at 1280 by 720 and at 1366 by 768, the `--fast` path and the careful play with the mouse at 1280 by 720. The last run of each found no fault in this level. The scripts check at each picture that nothing is cut off, that at most one thing has the turning outline, that no note, bubble or button lies over a ring, and that every ring grows under the pointer.
 
 ## Pictures above 0.10 per cent in the colour check
 

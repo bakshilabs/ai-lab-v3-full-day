@@ -10,3 +10,9 @@
 8. **The number of presses that only move the child on** is written in the log of each play. The brief allows nine. Two bubbles at each door, two Gretas and the two pages of the hand-over already make ten, before any "Back to the door".
 9. **Which form of W153 is read.** A straight ramp on the other side of the steps is still the quick fix, and the twins are not happy with it. So a child who keeps the wall, a straight ramp on either side and the moved bins hears "You kept all three quick fixes". The wall with a gateway leaves nobody unhappy, so it counts as another way.
 10. **While a pale ghost stands in the street the two cards that are not chosen stand lower and the headings are away.** At their full height they covered the ghosts of the rack, the bin store and the zigzag ramp.
+
+## Answered (23 December 2026)
+
+The design agent accepted all ten points in `ANSWERS.md`. Point 1 is settled in `yard/sets.js`, where `stepsSet` now places both ramps as this level does. For point 8 the brief's figure becomes at most ten presses on the careful path.
+
+One new point: Tovi's card can be on Florence's slip at the first door while the wall, the gateway or the hedge is built. The writer has a row for every other neighbour in W296, and none for this case, so the result shows `[W296.d1.tovi]`. It is listed in `NEW-WORDS.md`.

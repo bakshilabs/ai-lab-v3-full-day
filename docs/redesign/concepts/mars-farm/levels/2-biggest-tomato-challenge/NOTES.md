@@ -45,7 +45,7 @@ The words wait at the pages of instructions, the page after Dibber stops, the cu
 - The twelve plates lean on a white rack on the trolley and are seen from the front.
 - After the other crate is sent, Florence says W56b with the crate's own numbers. She says W56 only when the crate holds 20 tomatoes and fills 12 plates.
 
-@@CHECKED@@
+The runs after these changes were the sample path at 1280 by 720 and at 1366 by 768, and the careful play with the mouse at 1280 by 720. The last run of each found no fault in this level. The scripts check at each picture that nothing is cut off, that at most one thing has the turning outline, that no note, bubble or button lies over a ring, and that every ring grows under the pointer.
 
 ## Pictures above 0.10 per cent in the colour check
 

@@ -80,3 +80,7 @@ Written on 23 December 2026 after looking at `pictures/contact-sheet-1280-across
 5. **The recycling lorry stops partly on the far pavement and hides most of the cars for a few seconds. Leave it;** the lorry is the thing the child should be looking at in those seconds.
 6. **Florence's sentence about a card the tin cannot pay for is no longer seen, because Greta's bubble empties the band. Repair.** Greta's bubble for this case closes by itself after five seconds, or at once on any click, and Florence's sentence about the card then stands in the band for as long as the sheet is open.
 7. **The compared sheet hangs at 14 from the top; the calendar's three small pictures stay at 44 pixels; the panels are narrow blue strips. All accepted.**
+
+## Round 3
+
+**The turbine.** Putting the turbine and the river-path flag back stands; the turbine at 1.5 times its size is withdrawn, because its blades were cut by the top of the picture. No other change is asked for. One thing to check without a design decision: in the designer's test picture (`pictures/designer-camera-test/D-autumn-order-wind-sun.jpg`) the turbine at its shared size has its hub at about 345 across and 45 down, with every blade inside the picture and the flag beside it. In `pictures/shots-r2-1280/autumn-order-wind-sun.jpg` the tower runs off the top of the picture and no flag is seen, which looks like the larger turbine. If that picture was made after the turbine was put back, its size is not yet 1 and the flag is still hidden; set the size to exactly 1, show the flag, and make the picture again.

@@ -1,0 +1,120 @@
+== opening
+   picture 001-opening-title.jpg | step  | outline on BUTTON btn sun big next world-start Start
+   picture 002-opening-the-map.jpg | step  | outline on I plate town wsign ch2 tap world-pop sign
+   picture 003-opening-ride-1.jpg | step ride | outline on nothing
+   picture 004-opening-ride-2.jpg | step ride | outline on nothing
+   picture 005-opening-ride-3.jpg | step ride | outline on nothing
+   picture 006-opening-ride-4.jpg | step ride | outline on nothing
+   picture 007-opening-ride-5.jpg | step ride | outline on nothing
+   seconds from the sign to the chart room 30
+   picture 008-opening-arrive.jpg | step arrive | outline on BUTTON btn sun ins-next Next
+   Florence: We are in orbit round Mars. This is Zara, our pilot, Tomas, our flight engineer, and Noor, our scientist.
+   picture 009-opening-briefing.jpg | step briefing | outline on BUTTON btn sun ins-next Next
+   Florence: You’re getting ready to land on Mars! But its surface doesn’t always look like the practice map, and the lander’s information might be incomplete.
+   picture 010-opening-briefing-2.jpg | step briefing-2 | outline on BUTTON btn sun ins-next Next
+   Florence: Can you adapt your plan and begin exploring?
+   picture 011-opening-crates.jpg | step crates | outline on BUTTON btn sun ins-next Next
+   Florence: We need to set down on safe ground that is near enough for us to reach the crates.
+   picture 012-opening-beady.jpg | step beady | outline on BUTTON btn sun ins-next Next
+   Florence: Beady, Ping and the height gauge will each tell us something, and I will show you exactly what each one says.
+   picture 013-opening-colour.jpg | step colour | outline on nothing
+   picture 014-opening-colour-violet.jpg | step colour | outline on BUTTON btn sun next This is my colour
+   picture 015-opening-colour-teal.jpg | step colour | outline on BUTTON btn sun next This is my colour
+   picture 016-opening-colour-violet.jpg | step colour | outline on BUTTON btn sun next This is my colour
+   picture 017-opening-colour-green.jpg | step colour | outline on BUTTON btn sun next This is my colour
+   picture 018-opening-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+   no counts Cannot read properties of null (reading 'times')
+   minutes on the wall clock 7.1
+picture 019-chart-before-trainer.jpg
+Florence says: You have met the crew and chosen your colour. Terrain Trainer is next, where you find out what Beady knows. | marks {"flags":0,"bouncers":0,"glides":0,"descents":0,"changes":0,"petrel":0,"flag":0,"dawdle":0}
+picture 020-chart-start-again-asked.jpg
+== trainer
+   picture 021-trainer-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+   picture 022-trainer-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+   picture 023-trainer-told-3.jpg | step told-3 | outline on BUTTON tt-card can next e1
+   picture 024-trainer-told-3-done.jpg | step told-3 | outline on BUTTON btn sun ins-next Next
+   picture 025-trainer-sort-1-beady-says.jpg | step sort-1 | outline on nothing
+   picture 026-trainer-sort-1-result.jpg | step sort-1 | outline on BUTTON btn sun ins-next Next
+   Florence: You and Beady both said safe, with Beady’s confidence at 99. The side view shows the lander standing level.
+   picture 027-trainer-missed.jpg | step sort-2 | outline on BUTTON tt-card can next e2
+   Florence: Put the picture on one of the two trays, and then we can look at it from the side.
+   picture 028-trainer-missed-by-clicks.jpg | step sort-2 | outline on BUTTON tt-card can next e2
+   picture 029-trainer-sort-2-wrong-beady-says.jpg | step sort-2 | outline on nothing
+   picture 030-trainer-sort-2-wrong-result.jpg | step sort-2 | outline on BUTTON btn sun ins-next Next
+   Florence: Beady said not safe, with a confidence of 99. The side view shows the lander rocking on a boulder, so this ground is not safe.
+   picture 031-trainer-sort-3-wrong-beady-says.jpg | step sort-3 | outline on nothing
+   picture 032-trainer-sort-3-wrong-result.jpg | step sort-3 | outline on BUTTON btn sun ins-next Next
+   Florence: Beady said not safe, with a confidence of 99. The side view shows the lander tipping on the crater edge, so this ground is not safe.
+   picture 033-trainer-sort-4-wrong-beady-says.jpg | step sort-4 | outline on nothing
+   picture 034-trainer-sort-4-wrong-result.jpg | step sort-4 | outline on BUTTON btn sun ins-next Next
+   Florence: You and Beady both said safe, with Beady’s confidence at 99. The side view shows a slope, so this ground is not safe.From straight above at midday, a slope hardly shows.
+   picture 035-trainer-sort-5-beady-says.jpg | step sort-5 | outline on nothing
+   picture 036-trainer-sort-5-result.jpg | step sort-5 | outline on BUTTON btn sun ins-next Next
+   Florence: You were right and Beady was not. Beady said not safe, with a confidence of 73, but the side view shows flat ground.Dark ground can be flat and firm.
+   picture 037-trainer-row-first-running.jpg | step row-first | outline on BUTTON btn sun ins-next Next
+   picture 038-trainer-row-first.jpg | step row-first | outline on BUTTON btn sun ins-next Next
+   count: 2 ticks, and the words say "Beady was right about 2 of 6."
+   picture 039-trainer-slip.jpg | step look | outline on BUTTON btn sun ins-next Next
+   picture 040-trainer-pair-from-the-row.jpg | step look | outline on BUTTON btn sun ins-next Next
+   picture 041-trainer-dark-pair.jpg | step look | outline on BUTTON btn sun ins-next Next
+   picture 042-trainer-slip.jpg | step look | outline on BUTTON btn sun ins-next Next
+   picture 043-trainer-dark-pair-looked.jpg | step look | outline on BUTTON btn sun ins-next Next
+   picture 044-trainer-taken-back.jpg | step drawer | outline on nothing
+   picture 045-trainer-one-for-another.jpg | step drawer | outline on BUTTON btn sun train Train again
+   picture 046-trainer-row-d5-training.jpg | step training | outline on nothing
+   picture 047-trainer-row-d5.jpg | step row-again | outline on BUTTON btn sun keep Keep this shelf
+   count: 4 ticks, and the words say "Beady was right about 4 of 6."
+   Florence: Beady is now right about more pictures than it was at the start. It is now right about the pale slope. It is now right about the pale crater rim.
+   picture 048-trainer-row-d5-d7-training.jpg | step training | outline on nothing
+   picture 049-trainer-row-d5-d7.jpg | step row-again | outline on BUTTON btn sun keep Keep this shelf
+   count: 6 ticks, and the words say "Beady was right about all 6."
+   Florence: Beady is now right about all 6 pictures.
+   picture 050-trainer-row-d8-training.jpg | step training | outline on nothing
+   picture 051-trainer-row-d8.jpg | step row-again | outline on nothing
+   count: 2 ticks, and the words say "Beady was right about 2 of 6."
+   Florence: With this shelf, Beady is right about 2 of 6 pictures. That is fewer than it got right with the shelf before.
+   picture 052-trainer-row-d4-d6-training.jpg | step training | outline on nothing
+   picture 053-trainer-row-d4-d6.jpg | step row-again | outline on BUTTON btn sun keep Keep this shelf
+   count: 5 ticks, and the words say "Beady was right about 5 of 6."
+   Florence: Beady is now right about more pictures than it was at the start. It is now right about the pale slope. It is now right about the dark flat plain. It is now right about the pale crater rim.
+   picture 054-trainer-kept.jpg | step kept | outline on BUTTON btn sun ins-next Next
+   Florence: You have kept this shelf. Beady is not right yet about the dark striped ground.
+   picture 055-trainer-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+   milliseconds from a side view to its marks [["e1",2851],["e2",2234],["e3",2364],["t3",2970],["t4",2231],["row t1",712],["row t2",712],["row t3",738],["row t4",738],["row t5",738],["row t6",578],["row t1",1187],["row t2",1190],["row t3",817],["row t4",913],["row t5",913],["row t6",774],["row t1",956],["row t2",959],["row t3",963],["row t4",1064],["row t5",1064],["row t6",592],["row t1",731],["row t2",731],["row t3",731],["row t4",1180],["row t5",1180],["row t6",1180],["row t1",699],["row t2",700],["row t3",700],["row t4",1132],["row t5",1132],["row t6",1132]]
+   counts {"moveOn":1,"decisions":16,"nexts":11,"longestWait":11.7,"firstAction":46.3}
+   record {"colour":"green","trainer":{"sort":{"e1":{"child":true,"beady":true,"truth":true},"e2":{"child":true,"beady":false,"truth":false},"e3":{"child":true,"beady":false,"truth":false},"t3":{"child":true,"beady":true,"truth":false},"t4":{"child":true,"beady":false,"truth":true}},"tries":[{"added":["d5"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":false,"confidence":60,"ok":true},{"id":"t4","safe":false,"confidence":71,"ok":false},{"id":"t5","safe":false,"confidence":99,"ok":true},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":4},{"added":["d5","d7"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":false,"confidence":62,"ok":true},{"id":"t4","safe":true,"confidence":82,"ok":true},{"id":"t5","safe":false,"confidence":99,"ok":true},{"id":"t6","safe":true,"confidence":99,"ok":true}],"right":6},{"added":["d8"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":74,"ok":false},{"id":"t5","safe":true,"confidence":92,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2},{"added":["d4","d6","d8"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":false,"confidence":99,"ok":true},{"id":"t4","safe":true,"confidence":99,"ok":true},{"id":"t5","safe":false,"confidence":96,"ok":true},{"id":"t6","safe":false,"confidence":66,"ok":false}],"right":5}],"kept":["d4","d6","d8"],"knowsSlopes":true,"looked":true,"paired":true,"first":{"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":73,"ok":false},{"id":"t5","safe":true,"confidence":95,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2}}}
+   minutes on the wall clock 18.2
+picture 056-chart-before-scout.jpg
+Florence says: Beady has new practice pictures. Landing Zone Scout is next, where we look at the real places. | marks {"flags":0,"bouncers":0,"glides":0,"descents":0,"changes":0,"petrel":0,"flag":0,"dawdle":0}
+== scout
+   picture 057-scout-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+   picture 058-scout-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+   picture 059-scout-told-3.jpg | step told-3 | outline on nothing
+   picture 060-scout-told-3-done.jpg | step zone-B | outline on BUTTON btn sun ins-next Next
+   picture 061-scout-missed.jpg | step basin | outline on nothing
+   picture 062-scout-flags-at-once.jpg | step flags | outline on BUTTON btn sun set Set the plan
+   picture 063-scout-one-taken-back.jpg | step flags | outline on nothing
+   picture 064-scout-failed-1-coming-down.jpg | step testing | outline on nothing
+   picture 065-scout-failed-1.jpg | step failed | outline on BUTTON btn sun again Rank again
+   Florence: The plan failed at Kettle Rim. There is a slope of 19 degrees, and the lander tilted and slid.
+   picture 066-scout-back-1.jpg | step flags | outline on nothing
+   picture 067-scout-failed-2-coming-down.jpg | step testing | outline on nothing
+   picture 068-scout-failed-2.jpg | step failed | outline on BUTTON btn sun again Rank again
+   Florence: The plan failed at Kettle Rim. There is a slope of 19 degrees, and the lander tilted and slid.
+   picture 069-scout-the-sheet-opens-by-itself.jpg | step zone-A | outline on nothing
+   picture 070-scout-ranked.jpg | step flags | outline on BUTTON btn sun set Set the plan
+   picture 071-scout-result-coming-down.jpg | step testing | outline on nothing
+   picture 072-scout-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+   Florence: You chose Striped Shelf first. The checks show it is flat, clear of big rocks and 4 kilometres from the crates. Beady called it not safe, with a confidence of 55. Beady’s pick was Pale Pan.Two or more plans failed before this one.
+   picture 073-scout-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+   milliseconds from the evidence to its mark [["plan B",2712],["plan D",3524],["plan D",2745],["row slope",1179],["row rocks",1377],["row drive",936]]
+   counts {"moveOn":1,"decisions":8,"nexts":4,"longestWait":25.6,"firstAction":75.1,"failed":2}
+   record {"colour":"green","trainer":{"sort":{"e1":{"child":true,"beady":true,"truth":true},"e2":{"child":true,"beady":false,"truth":false},"e3":{"child":true,"beady":false,"truth":false},"t3":{"child":true,"beady":true,"truth":false},"t4":{"child":true,"beady":false,"truth":true}},"tries":[{"added":["d5"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":false,"confidence":60,"ok":true},{"id":"t4","safe":false,"confidence":71,"ok":false},{"id":"t5","safe":false,"confidence":99,"ok":true},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":4},{"added":["d5","d7"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":false,"confidence":62,"ok":true},{"id":"t4","safe":true,"confidence":82,"ok":true},{"id":"t5","safe":false,"confidence":99,"ok":true},{"id":"t6","safe":true,"confidence":99,"ok":true}],"right":6},{"added":["d8"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":74,"ok":false},{"id":"t5","safe":true,"confidence":92,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2},{"added":["d4","d6","d8"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":false,"confidence":99,"ok":true},{"id":"t4","safe":true,"confidence":99,"ok":true},{"id":"t5","safe":false,"confidence":96,"ok":true},{"id":"t6","safe":false,"confidence":66,"ok":false}],"right":5}],"kept":["d4","d6","d8"],"knowsSlopes":true,"looked":true,"paired":true,"first":{"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":73,"ok":false},{"id":"t5","safe":true,"confidence":95,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2}},"scout":{"opened":{"A":[],"B":[],"C":[],"D":[]},"tried":[],"pinned":[],"failed":[{"rank":["B","D","A","C"],"place":"B"},{"rank":["A","D","B","C"],"place":"D"}],"rank":["C","A","B","D"],"first":"C","second":"A","beadyPick":"A","plans":[["C","A","B","D"]]}}
+   minutes on the wall clock 19.7
+picture 074-chart-before-fusion.jpg
+Florence says: Your landing plan is set. Sensor Fusion is next, where small Bouncers go down ahead of us. | marks {"flags":4,"bouncers":0,"glides":0,"descents":0,"changes":0,"petrel":0,"flag":0,"dawdle":0}
+== fusion
+   picture 075-fusion-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+   picture 076-fusion-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+   picture 077-fusion-told-3.jpg | step told-3 | outline on BUTTON btn sun ins-next Next
+   picture 078-fusion-told-4.jpg | step told-4 | outline on nothing

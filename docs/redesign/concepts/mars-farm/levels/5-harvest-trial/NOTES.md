@@ -49,7 +49,7 @@ The words wait at the three pages of instructions and the last screen. The sols 
 - The four marks stand beside their evidence, the twelve plates lean on a rack, and the people's faces fit the marks.
 - While the comparing board is open, nothing has the turning outline until a card with a tick has been clicked. The two halves have the titles W184a and W184b.
 
-@@CHECKED@@
+The runs after these changes were the sample path at 1280 by 720 and at 1366 by 768, and the `--again` and `--feed` paths and the careful play with the mouse at 1280 by 720. The last run of each found no fault in this level. The scripts check at each picture that nothing is cut off, that at most one thing has the turning outline, that no note, bubble or button lies over a ring, and that every ring grows under the pointer.
 
 ## Pictures above 0.10 per cent in the colour check
 

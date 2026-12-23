@@ -1,0 +1,30 @@
+passes: on the hooks from the top: N9   
+picture 01-one-card.jpg, step hang
+picture 02-one-wall.jpg, step storm
+picture 03-one-storm-10.jpg, step storm
+picture 04-one-storm-25.jpg, step storm
+passes: the evidence is there
+picture 05-one-marks.jpg, step marks
+result {"hooks":["N9",null,null,null],"end":{"plates":5,"good":3,"tanks":{"green":0,"drink":90},"health":0,"floatAt":null},"marks":["cross","cross","dash","cross"]}
+passes: the drinking tank is not under 80
+passes: the count over the plates is the plates that are filled, 5
+passes: after a storm that fell short the outline stands on "Try a different set of cards"
+picture 06-again.jpg, step hang
+passes: on the hooks from the top: N15 N6 N14 N16
+picture 07-four-wall.jpg, step storm
+picture 08-four-storm-10.jpg, step storm
+picture 09-four-storm-25.jpg, step storm
+passes: the evidence is there
+picture 10-four-marks.jpg, step marks
+result {"hooks":["N15","N6","N14","N16"],"end":{"plates":12,"good":8,"tanks":{"green":45,"drink":120},"health":6,"floatAt":null},"marks":["tick","tick","tick","tick"]}
+passes: the drinking tank is not under 80
+passes: the count over the plates is the plates that are filled, 12
+passes: 12 plates are filled (12)
+passes: the outline stands on the way on
+passes: the marks are tick,tick,tick,tick (tick,tick,tick,tick)
+picture 11-end.jpg, step end
+counts {"moveOn":1,"decisions":8,"nexts":0,"longestWait":10.9,"firstAction":23.1}
+record {"storm":{"asked":[],"tries":[{"hooks":["N9",null,null,null],"end":{"plates":5,"good":3,"tanks":{"green":0,"drink":90},"health":0,"floatAt":null},"marks":["cross","cross","dash","cross"]},{"hooks":["N15","N6","N14","N16"],"end":{"plates":12,"good":8,"tanks":{"green":45,"drink":120},"health":6,"floatAt":null},"marks":["tick","tick","tick","tick"]}],"first":{"hooks":["N9",null,null,null],"marks":["cross","cross","dash","cross"]},"last":{"hooks":["N15","N6","N14","N16"],"marks":["tick","tick","tick","tick"],"end":{"plates":12,"good":8,"tanks":{"green":45,"drink":120},"health":6,"floatAt":null}}}}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/6-storm-season/pictures/play-again-1280x720-20261223-183951/sheet.jpg

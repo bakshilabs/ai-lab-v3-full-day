@@ -14,3 +14,24 @@ two times: side by side, moved 0
 picture 11-loop.jpg | loop | next: nothing | This copy has come back to a place it had already left, so it is the same message coming round again.
 picture 12-slip.jpg | house-tape | next: nothing | The Signal House received the message, and its sent drawer is empty for that hour.
 picture 13-house-tape.jpg | house-tape | next: nothing | The Signal House received the message, and its sent drawer is empty for that hour.
+picture 14-flag-held.jpg | flag | next: hold | The flag marks where the message came into the network.
+picture 15-flag-sentence.jpg | flag | next: hold | The flag marks where the message came into the network.
+picture 16-flag-on-north.jpg | flag | next: play | The flag marks where the message came into the network.
+picture 17-test-north.jpg | test | next: nothing | The flag marks where the message came into the network.
+picture 18-result-north.jpg | result | next: again | 2 of the 11 places matched. This place’s own tape shows the message arriving from somewhere else.
+test from north: "2 of the 11 places matched." –, 2 steady lamps, 9 dashed rings
+picture 19-again.jpg | trace | next: nothing | When you play it again, it runs at twice the speed.
+picture 20-far.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+picture 21-sky.jpg | sky | next: nothing | Kite, our own satellite, was not overhead at 14:30. The log does not show which satellite sent the message.
+picture 22-flag-in-hand.jpg | flag | next: nothing | Kite, our own satellite, was not overhead at 14:30. The log does not show which satellite sent the message.
+picture 23-flag-on-canyon.jpg | flag | next: play | The flag marks where the message came into the network.
+picture 24-test-canyon.jpg | test | next: nothing | When you play it again, it runs at twice the speed.
+picture 25-slip.jpg | result-all | next: finish | All 11 places matched.
+picture 26-result-canyon.jpg | result-all | next: finish | All 11 places matched.
+test from canyon: "All 11 places matched." ✓, 11 steady lamps, 0 dashed rings
+picture 27-earlier-try.jpg | result | next: again | 2 of the 11 places matched. This place’s own tape shows the message arriving from somewhere else.
+picture 28-end.jpg | end | next: end | Your flag at Canyon Mast matched every tape, so that is where the message came into the network. It came in through the sky bowl.
+counts {"moveOn":1,"next":4,"decisions":13,"longestWait":28493,"repeats":1,"first":{"what":"next","ms":117720},"t0":15660.80000000447,"runs":2}
+record {"play":1,"read":["garage","crater","canyon","north","well","house","far"],"pins":["crater","canyon","north","well","far"],"loops":1,"flag":"canyon","last":{"flag":"canyon","matched":11},"tries":2,"first":{"flag":"north","matched":2}}
+discoveries ["chase.compare","chase.inspect","chase.trace"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/1-signal-chase/pictures/pp-13-sample-1366x768-20261223-173117

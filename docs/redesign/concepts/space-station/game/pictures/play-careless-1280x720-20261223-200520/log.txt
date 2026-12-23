@@ -1,0 +1,128 @@
+== opening
+picture 001-opening-title.jpg
+picture 002-opening-map.jpg
+picture 003-opening-sign.jpg
+picture 004-opening-ride-1.jpg
+picture 005-opening-ride-2.jpg
+picture 006-opening-ride-3.jpg
+picture 007-opening-hatch.jpg
+picture 008-opening-told-1.jpg
+picture 009-opening-told-2.jpg
+picture 010-opening-told-3.jpg
+picture 011-opening-told-4.jpg
+picture 012-opening-jobs.jpg
+picture 013-opening-gauges.jpg
+picture 014-opening-gauges-asked.jpg
+picture 015-opening-gauges-robot.jpg
+picture 016-opening-gauges-done.jpg
+picture 017-opening-bag.jpg
+picture 018-opening-bag-asked.jpg
+picture 019-opening-bag-florence.jpg
+picture 020-opening-bag-astronaut.jpg
+picture 021-opening-bag-done.jpg
+picture 022-opening-bolts.jpg
+picture 023-opening-bolts-asked.jpg
+picture 024-opening-bolts-florence.jpg
+picture 025-opening-bolts-astronaut.jpg
+picture 026-opening-bolts-done.jpg
+picture 027-opening-two-rows.jpg
+picture 028-opening-board.jpg
+picture 029-opening-card-replay.jpg
+picture 030-opening-garden.jpg
+picture 031-opening-garden-chosen.jpg
+picture 032-opening-end.jpg
+   opening: the record {"garden":{"colour":"pink","emblem":"star"},"opening":{"tried":{"bolts":["florence","astronaut","robot"],"bag":["florence","astronaut"],"gauges":["robot"]}}}
+   opening: counts null
+   opening: seconds on the level clock, held places left out 
+   opening: stored 
+   opening: discoveries 
+   minutes of the clock on the wall: 9.1
+picture 033-map-before-cargo.jpg
+Florence says: Kestrel is joined to the front of the station. Choose any yellow plate and click it.
+picture 034-map-not-open.jpg
+not open: Finish Crew Combo first, and then Station Expansion Day will open.
+picture 035-map-sure.jpg
+== cargo
+picture 036-cargo-told-1.jpg
+picture 037-cargo-told-2.jpg
+picture 038-cargo-told-3.jpg
+picture 039-cargo-told-3-show-me.jpg
+picture 040-cargo-told-4.jpg
+   cargo: first crate, tries: 2
+picture 041-cargo-one-on-the-rack.jpg
+picture 042-cargo-slip-look.jpg
+picture 043-cargo-looked.jpg
+   cargo: second crate, tries: 1
+   cargo: third crate, tries: 1
+picture 044-cargo-asked.jpg
+picture 045-cargo-asked-the-choice.jpg
+picture 046-cargo-nine.jpg
+picture 047-cargo-slip-modes.jpg
+picture 048-cargo-strap.jpg
+picture 049-cargo-missed.jpg
+   cargo: missed again, 3
+   cargo: missed again, 4
+picture 050-cargo-missed-looked.jpg
+picture 051-cargo-strap-by-hand.jpg
+   cargo: strap crate by hand, tries: 1
+picture 052-cargo-rest.jpg
+   cargo: by hand, tries: 1
+   cargo: by hand, tries: 2
+   cargo: by hand, tries: 1
+   cargo: by hand, tries: 1
+picture 053-cargo-slip-choose.jpg
+picture 054-cargo-rack.jpg
+   cargo: step after Go on: end
+picture 055-cargo-end.jpg
+   cargo: counts null
+   cargo: seconds on the level clock, held pages left out NaN
+   cargo: record 
+   cargo: stored 
+   cargo: discoveries 
+   cargo: played to the end at 1280
+   cargo: no page errors
+   minutes of the clock on the wall: 5.0
+picture 056-map-before-walk.jpg
+Florence says: Twelve crates are on the cargo rack. Choose any yellow plate and click it.
+== walk
+picture 057-walk-told-1.jpg
+picture 058-walk-told-2.jpg
+picture 059-walk-told-3.jpg
+picture 060-walk-bobbin-turns.jpg
+picture 061-walk-bobbin-stops.jpg
+picture 062-walk-look-stub.jpg
+picture 063-walk-look-bracket.jpg
+picture 064-walk-bolt.jpg
+picture 065-walk-bolt-bar.jpg
+picture 066-walk-pliers-slip.jpg
+picture 067-walk-panel.jpg
+picture 068-walk-both-chosen.jpg
+picture 069-walk-tried-zara-both.jpg
+picture 070-walk-bobbin-bar-chosen.jpg
+picture 071-walk-tried-bobbin-bar.jpg
+picture 072-walk-works-chosen.jpg
+picture 073-walk-tried-works.jpg
+picture 074-walk-corner-bolts.jpg
+picture 075-walk-strap-fitted.jpg
+picture 076-walk-strap-shaken.jpg
+picture 077-walk-done.jpg
+picture 078-walk-end.jpg
+   walk: counts null
+   walk: seconds on the level clock, held places left out 
+   walk: stored 
+   walk: discoveries 
+   minutes of the clock on the wall: 4.6
+loaded again at speed 0.5
+picture 079-map-before-dock.jpg
+Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it.
+== dock
+picture 080-dock-told-1.jpg
+picture 081-dock-told-2.jpg
+picture 082-dock-told-3.jpg
+picture 083-dock-told-3-show-me.jpg
+picture 084-dock-told-4.jpg
+picture 085-dock-hand.jpg
+picture 086-dock-hand-not-docked.jpg
+picture 087-dock-asked.jpg
+picture 088-dock-asked-2.jpg
+picture 089-dock-guided.jpg

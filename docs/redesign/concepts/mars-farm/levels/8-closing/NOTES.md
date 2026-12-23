@@ -45,7 +45,7 @@ The words wait at the board, every answered question, Florence's thanks, the pos
 - Florence says W216a on the board.
 - The grey sentence on the board was a shine that was passing when the picture was taken. The picture is now taken 1.5 seconds after the last card.
 
-@@CHECKED@@
+The runs after these changes were the sample path at 1280 by 720 and at 1366 by 768, and the careful play with the mouse at 1280 by 720. The last run of each found no fault in this level. The scripts check at each picture that nothing is cut off, that at most one thing has the turning outline, that no note, bubble or button lies over a ring, and that every ring grows under the pointer. The shared map of Mars, which opens at the end, reports two missing files; it belongs to another builder.
 
 ## Pictures above 0.10 per cent in the colour check
 

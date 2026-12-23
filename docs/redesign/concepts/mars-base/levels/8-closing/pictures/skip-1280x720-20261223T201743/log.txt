@@ -1,0 +1,21 @@
+75 of 75 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-supper.jpg | It is supper time, and every light in the base is on.
+waited 3 s on supper: the words did not change
+picture 02-debrief.jpg | You tested the stuck sensor and then you named it.
+waited 3 s on debrief: the words did not change
+picture 03-notes.jpg | A bad decision can begin with what a sensor measures.
+picture 04-q1.jpg | 
+picture 05-postcard.jpg | You kept the base alive, so here are your postcard and your badge!
+waited 3 s on postcard: the words did not change
+picture 06-stamp.jpg | You kept the base alive, so here are your postcard and your badge!
+picture 07-postcard-turned.jpg | You kept the base alive, so here are your postcard and your badge!
+picture 08-for-the-class.jpg | That was my last question. You looked carefully at your base today.
+waited 3 s on for-the-class: the words did not change
+picture 09-to-the-window.jpg | The base is safe, and the next thing it needs is food.
+picture 10-window.jpg | The base is safe, and the next thing it needs is food.
+counts {"nexts":1,"moveOn":1,"decisions":0,"tests":0,"firstAction":122.20920000000298,"longest":3.0378999999985097,"seconds":371.7493000000045}
+record {"notesRead":true,"quiz":[{"question":1,"first":"skipped"}],"seen":true}
+steps start supper debrief notes debrief q1 reveal class window end
+on the device  | {"done":[8],"complete":false,"attempt":1} | 
+answers [{"question":1,"first":"skipped"}]
+No faults.

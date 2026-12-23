@@ -30,7 +30,7 @@ The changes of `ANSWERS.md`, each as written:
 2. W169 is said only on the instruction page. In the free step the band says W284.
 3. The cart and Greta stand on the pale paving of the near pavement, between about 520 and 830 across, and Greta walks in along the pavement. The deck rail hides nothing of them.
 4. The piece on the cart is half as large again and stands clear of the young tree and the seed boxes. The bikes are about 160 pixels wide, the stall about 190.
-5. The yellow strips are hidden while a Saturday plays, while a photograph is on show, and from "Keep this Square" onwards.
+5. The yellow strips are hidden while a Saturday plays, while a photograph is on show, and from "Keep this Square" onwards. After rule 27 the yellow plates under the pieces on the cart are hidden with them while a photograph is on show, because nothing can be picked up then.
 6. The name "Let Saturday happen" stands under a photograph while the pointer is on it.
 7. W287 follows the sentences of W182 when a neighbour was not happy, in the form for that neighbour, or in the form for the twins and Halima together. Three sentences need the whole width of the band beside "Next" and letters of 19 pixels, so the band is set that way in this one step.
 

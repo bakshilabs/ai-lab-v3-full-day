@@ -1,0 +1,19 @@
+ok    the tool "park" is chosen
+ok    a click with no choice puts nothing down
+ok    slide is put down at -13.45, -30.6, grass
+ok    a click on a taken place puts nothing on top (1)
+ok    a double click puts down one thing on one place
+ok    the tool "lights" is chosen
+ok    a line let go in the sky is forgotten
+ok    the tool "paint" is chosen
+ok    a change of tool forgets the line
+ok    paint on the sky does nothing
+ok    the tool "away" is chosen
+ok    the tool "street" is chosen
+ok    "Yes, start again" clears only the dream
+ok    the record of the mission is unchanged
+ok    the tool "plant" is chosen
+ok    pine is put down at 28.3, -19.85, grass
+ok    leaving by the map loses nothing
+careless at 1366 by 768: 6 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/6-my-dream-neighbourhood/pictures/play-careless-1366-r2-1658/sheet.jpg

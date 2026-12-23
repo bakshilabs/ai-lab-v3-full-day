@@ -1,0 +1,16 @@
+passes: "Next" is there after "Show me"
+passes: "Pause" for 10 seconds: nothing moved
+picture 01-paused.jpg, step run
+picture 02-careful-stops.jpg, step stops
+passes: the middle of the card opened its note
+passes: the middle of the ring on the plant opened its note
+passes: the middle of the ring on the tank opened its note
+picture 03-careful-tested.jpg, step tester
+picture 04-careful-sent.jpg, step sent
+picture 05-careful-dry.jpg, step dry
+picture 06-careful-end.jpg, step end
+counts {"moveOn":1,"decisions":3,"nexts":5,"longestWait":6.6,"firstAction":15}
+record {"tomato":{"runs":[{"card":"N9","start":{"W":2,"L":3,"H":3,"F":2},"path":["thin+","W+","W+","F+","F+"],"scores":[6,9,21,24,25.5,27],"end":{"size":27,"count":4,"good":0,"health":1,"tankLeft":20,"plates":3}},{"card":"N12","start":{"W":2,"L":3,"H":3,"F":2},"path":["W-","W-"],"scores":[20,5,0],"end":{"size":4,"count":0,"good":0,"health":0,"tankLeft":100,"plates":0}}],"byHand":3,"tested":{"giant":true,"own":true},"sent":"own","first":{"score":27,"plates":3},"last":{"score":27,"plates":3},"tries":1}}
+discoveries {"v":1,"got":{"tomato.rewards":1,"tomato.extreme":1,"tomato.healthiest":1},"card":0,"told":0}
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/2-biggest-tomato-challenge/pictures/mouse-1280x720-20261223-180359/sheet.jpg

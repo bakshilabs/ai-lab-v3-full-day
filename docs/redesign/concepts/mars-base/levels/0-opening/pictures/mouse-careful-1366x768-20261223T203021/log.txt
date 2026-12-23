@@ -1,0 +1,18 @@
+toy panel: lifted, answered the click
+toy panel: lifted, answered the click
+toy panel: lifted, answered the click
+toy panel: lifted, answered the click
+toy panel: lifted, answered the click
+toy powerSensor: answered the click
+toy scoot: lifted, answered the click
+toy heater: answered the click
+toy sensor: answered the click
+toy tester: lifted, answered the click
+toy keeper: lifted, answered the click
+toy vent: answered the click
+toy sensor: answered the click
+toy sensor: answered the click
+toy airBottle: answered the click
+toy heater: answered the click
+toy tank: answered the click
+toy pump: lifted, answered the click

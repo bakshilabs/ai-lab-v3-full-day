@@ -35,9 +35,12 @@ body.holding { cursor: grabbing; }
 .fix .fh { display: flex; gap: 8px; align-items: center; } .fix .leaf { position: relative; flex: 1; padding: 11px 2px 4px; background: #fff; border: 1.500px solid #b7aa92; text-align: center; font: 700 14px/14px var(--ui-body, Inter, sans-serif); letter-spacing: -.4px; min-height: 28px; display: grid; place-items: center; } .fix .leaf i { position: absolute; left: 0; right: 0; top: 0; height: 7px; background: #b8453c; }
 .fix .al { position: absolute; left: 5px; bottom: 50px; color: #13706d; font-size: 14px; line-height: 14px; letter-spacing: -.35px; right: 3px; }
 #lay .fix .al.n1 { bottom: 12px; right: 48px; }
-.hdg { padding: 3px 9px 2px; font: 800 14px/17px var(--ui-body, Inter, sans-serif); color: #13706d; background: #fffaf0; box-shadow: 0 2px 4px rgba(40, 34, 12, .3); white-space: nowrap; }
-#lay .face { width: 36px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; }
-#lay .face svg { display: block; margin: 2px auto 0; } #lay .face i { position: absolute; right: -4px; top: -4px; width: 15px; height: 12px; background: var(--ui-sun, #ffd43b); border: 1.500px solid #6b5312; border-radius: 2px; box-sizing: border-box; } #lay .face:hover { translate: 0 -2px; }
+/* the headings over the cards only tell: white words with a thin dark edge and no box */
+.hdg { padding: 3px 0 2px; font: 800 14px/17px var(--ui-body, Inter, sans-serif); color: #fff; text-shadow: 1px 0 0 #1d2233, -1px 0 0 #1d2233, 0 1px 0 #1d2233, 0 -1px 0 #1d2233, 1px 1px 0 #1d2233, -1px -1px 0 #1d2233, 1px -1px 0 #1d2233, -1px 1px 0 #1d2233, 0 0 4px rgba(20, 28, 48, .7); white-space: nowrap; }
+#lay .face { width: 38px; height: 38px; padding: 0; border: 0; background: none; cursor: pointer; }
+#lay .face svg { display: block; margin: 0 auto; } #lay .face i { position: absolute; right: -5px; bottom: -6px; width: 24px; height: 24px; background: var(--ui-sun, #ffd43b); border: 1.500px solid #6b5312; border-radius: 2px; box-sizing: border-box; } #lay .face:hover { translate: 0 -2px; }
+/* a tab hops once every eight seconds while its face has not been asked */
+#lay .face.new i { animation: tabhop 8s ease-in-out infinite; } @keyframes tabhop { 0%, 91%, 100% { translate: 0 0; } 95% { translate: 0 -7px; } }
 /* the result paper, pinned at the top right */
 #res { left: 900px; top: 95px; width: 365px; padding: 16px 13px 11px; display: grid; gap: 10px; } #res::before { content: ''; position: absolute; left: 50%; top: 5px; width: 9px; height: 9px; background: #c8372e; }
 #res .row { display: grid; grid-template-columns: 46px 1fr 18px; gap: 10px; align-items: center; font: 500 16px/20px var(--ui-body, Inter, sans-serif); } #res .when { display: block; font: 800 14px/17px var(--ui-body, Inter, sans-serif); color: #13706d; } .mk svg, #res .row > svg { display: block; }

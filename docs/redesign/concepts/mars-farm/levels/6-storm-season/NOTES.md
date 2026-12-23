@@ -47,7 +47,7 @@ The words wait at the two pages of instructions and the last screen.
 - At the supper the arms are raised on the side away from Leila and Pilar.
 - The papers of the earlier tries are 96 by 60 and show their cards' names under the pointer.
 
-@@CHECKED@@
+The runs after these changes were the sample path at 1280 by 720 and at 1366 by 768, and the `--again` path and the careful play with the mouse at 1280 by 720. The last run of each found no fault in this level. The scripts check at each picture that nothing is cut off, that at most one thing has the turning outline, that no note, bubble or button lies over a ring, and that every ring grows under the pointer.
 
 ## Pictures above 0.10 per cent in the colour check
 

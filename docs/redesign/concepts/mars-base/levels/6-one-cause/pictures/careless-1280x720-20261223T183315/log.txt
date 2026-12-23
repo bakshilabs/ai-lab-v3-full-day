@@ -1,0 +1,45 @@
+35 of 35 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-dark.jpg | It is 02:10, and the lights, the heat, the air and the water all changed in the same minute.
+waited 3 s on dark: the words did not change
+picture 02-told-1.jpg | The board shows all three lines. You can click any tile to open it.
+waited 3 s on told-1: the words did not change
+picture 03-board.jpg | The three glass gauges show 8, and all three are falling together.
+at the start: second 0, gauges {"air":"8","heat":"8","water":"8"}, as the model says
+picture 04-triangle-in-hand.jpg | The three glass gauges show 8, and all three are falling together.
+picture 05-wrong-repair.jpg | This is the brain stage of the heat line. Look at what went in and what came out.
+picture 06-wrong-brain-changed.jpg | Emeka changed that card, which took 20 seconds. Keeper is still saving power, and that system’s glass gauge dropped by 2.The heat gauge dropped by 2 while the new card learned the room.
+after the wrong brain: second 30, gauges {"air":"7","heat":"5","water":"7"}, as the model says
+picture 07-triangle-in-hand.jpg | Emeka changed that card, which took 20 seconds. Keeper is still saving power, and that system’s glass gauge dropped by 2.The heat gauge dropped by 2 while the new card learned the room.
+picture 08-keeper-off.jpg | This is the decision stage of the water line. Look at what went in and what came out.
+picture 09-keeper-back.jpg | Keeper was restarted and every machine stopped for a moment. All three glass gauges dropped by 1, and Keeper chose to save power again.
+picture 10-to-the-rover.jpg | The night was lost this time. Everybody is safe, and the tiles you opened are still marked.
+picture 11-lost.jpg | The night was lost this time. Everybody is safe, and the tiles you opened are still marked.
+waited 3 s on lost: the words did not change
+picture 12-try-again-marks.jpg | The three glass gauges show 8, and all three are falling together.
+picture 13-heat-brain.jpg | Two things went into the heat brain, the reading from the room and the message “power: 0”. What came out was “save power”.
+picture 14-two-brains.jpg | Both of these brains were told that the power is at 0.
+picture 15-following-the-line.jpg | This pipe brings the power message from a sensor outside.
+picture 16-mast.jpg | This pipe brings the power message from a sensor outside.
+picture 17-sensor-card.jpg | This sensor measures how much power the base has. Its window shows 0.
+picture 18-storeroom.jpg | [W300]
+picture 19-tube.jpg | The power sensor shows 0, and the glass tube on the battery shows 7.
+both seen: second 52, gauges {"air":"7","heat":"7","water":"7"}, as the model says
+picture 20-triangle-in-hand.jpg | This sensor measures how much power the base has. Its window shows 0.
+picture 21-marked.jpg | This sensor measures how much power the base has. Its window shows 0.
+picture 22-scoot-rolls-out.jpg | Hold the mouse button and brush across the glass, or click on the glass.
+picture 23-brush.jpg | Hold the mouse button and brush across the glass, or click on the glass.
+picture 24-three-clicks.jpg | Hold the mouse button and brush across the glass, or click on the glass.
+picture 25-recover-1.jpg | The power sensor shows 7, and Keeper has stopped saving power.
+picture 26-recover-2.jpg | The power sensor shows 7, and Keeper has stopped saving power.
+picture 27-recover-3.jpg | You saw what the brains had been told, you followed the violet line outside, and you brushed the dust from the sensor.
+picture 28-dawn.jpg | You saw what the brains had been told, you followed the violet line outside, and you brushed the dust from the sensor.
+picture 29-backup-roof.jpg | A roof over the power sensor will help to keep dust off its glass.
+picture 30-backup-pip.jpg | Scoot will brush the sensor every evening, so that dust does not build up.
+picture 31-backup-tube.jpg | A second sensor on the battery’s glass tube gives Keeper another reading to compare.
+picture 32-end-words.jpg | The base is safe, and every part of it is working together.
+waited 3 s on end-words: the words did not change
+counts {"nexts":2,"moveOn":1,"decisions":10,"tests":4,"firstAction":72.80289999999852,"longest":46.49129999999702,"seconds":797.2301999999955}
+record {"opened":["heat.brain","water.brain"],"brains":2,"followed":true,"sawSensor":true,"sawBattery":true,"marks":["heat.brain","water.decision","power.sensor"],"wasted":0,"seconds":60,"lowest":{"heat":6,"water":6,"air":6},"lost":1,"backup":"tube","complete":true}
+steps start dark told-1 control control control lost lost-end control control control two-brains control follow mast sensor-card store tube mast scoot-out brush recover backup end-words
+on the device {"nightLost":{"opened":[],"brains":0,"followed":false,"sawSensor":false,"sawBattery":false,"marks":["heat.brain","water.decision"],"wasted":2,"seconds":150,"lowest":{"heat":0,"water":2,"air":2},"lost":0,"backup":null,"complete":false},"night":{"opened":["heat.brain","water.brain"],"brains":2,"followed":true,"sawSensor":true,"sawBattery":true,"marks":["heat.brain","water.decision","power.sensor"],"wasted":0,"seconds":60,"lowest":{"heat":6,"water":6,"air":6},"lost":1,"backup":"tube","complete":true}} | {"done":[6],"complete":true,"attempt":1} | 
+No faults.

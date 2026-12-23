@@ -64,3 +64,7 @@ These are the builder's answers and only a first filter.
 - **Greta's bubble about a card that the tin cannot pay for** closes after five seconds, or at once on any click, and Florence's sentence about the card then stands in the band for as long as the sheet is open. The picture is `pictures/shots-r2-1280/cannot-pay-secs-9.jpg`. `hand.mjs` now checks both ways of closing.
 - **The wind turbine at 1.5 times its size was tried and put back.** The level can reach both the turbine and the pennant without changing `yard/`, but at that size on the same spot the hub stands above the top of the picture and two of the three blades are cut off (`pictures/shots-r2-1280/autumn-order-wind-sun.jpg`). Both things are therefore left as they were.
 - **The button "Pause"** reads "Carry on" (W283) while a film is held.
+
+## Round 3 (23 December 2026)
+
+- **The wind turbine is at the shared size, which is exactly 1,** and the river-path flag is shown. No code of this level changes either of them. The older picture in `shots-r2-1280` was made while the larger turbine was being tried. The new picture is `pictures/shots-r3-1280/autumn-order-wind-sun.jpg`: the hub is at about 344 across and 55 down, every blade is inside the picture, and the flag hangs in front of the upper blade.

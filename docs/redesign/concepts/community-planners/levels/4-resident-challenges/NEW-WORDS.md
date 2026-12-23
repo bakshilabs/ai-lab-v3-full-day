@@ -1,6 +1,14 @@
 # Sentences that level 4 still needs
 
-None of these is written yet. The game shows the number in square brackets in its place. Rows N1 to N3 matter most, because each of them stands alone in Florence's band.
+The writer has written N1 to N8. They are W288 to W295 in `../../WORDS-WRITTEN.md`, in the same order, and the game uses them unchanged. The rows of the result paper for a neighbour for whom nothing changed are W296.
+
+One sentence is still missing, and the game shows `[W296.d1.tovi]` in its place:
+
+| Number | Where it is shown | What it has to say |
+|---|---|---|
+| W296.d1.tovi | The result paper at the first door, before a tick, when Tovi's card is on Florence's slip and the wall, the gateway or the hedge is built | What stayed as it was for Tovi. He had asked for a crossing to the river path, and none of these three fixes gives him one, so the sentence must also be true beside a tick. |
+
+The requests as they were made:
 
 | Number | Where it is shown | What it has to say |
 |---|---|---|

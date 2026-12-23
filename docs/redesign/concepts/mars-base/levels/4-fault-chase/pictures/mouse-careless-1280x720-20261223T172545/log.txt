@@ -4,3 +4,12 @@ clicked 3 times during the film
 picture 02-trail.jpg | You looked at the action and the data. You found the fault in the data.
 clicked 3 times during the film
 picture 03-wrong-part.jpg | Scoot has watered Gerald again all the same.Here is what went into that stage and what came out of it.
+clicked 0 times during the film
+clicked 4 times during the film
+picture 04-trail-2.jpg | Scoot has stopped watering, and Gerald’s saucer has been emptied.
+picture 05-handover.jpg | Supper is finished at last, and a line of dust is crossing the two moons.
+counts {"nexts":6,"moveOn":0,"decisions":5,"tests":5,"firstAction":94.68529999999701,"longest":15.24879999999702,"seconds":979.4561999999955}
+record {"case1":{"opened":["action","data"],"changed":[],"found":true},"case2":{"opened":["action","brain","brain","sensor"],"changed":["action"],"first":"brain","line":3}}
+steps start told-1 told-2 symptom-1 chase-1 repairing trail-1 case-2 chase-2 chase-2 changing chase-2 chase-2 line line-result still-watering chase-2 changing line-result trail-2 handover
+on the device {"chase":{"case1":{"opened":["action","data"],"changed":[],"found":true},"case2":{"opened":["action","brain","brain","sensor"],"changed":["action"],"first":"brain","line":3}}} | {"done":[4],"complete":false,"attempt":1} | {"v":1,"got":{"chase.two":1},"card":0,"told":0}
+No faults.

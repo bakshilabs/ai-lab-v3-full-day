@@ -1,0 +1,12 @@
+picture 01-after-a-double-click.jpg | told-2 | next: last | The Big Dish can look at one place in the sky. Your flag gave us the first mark. Where should it look?
+ok: a check dropped on nothing goes home
+picture 02-dropped-on-nothing.jpg | plate | next: nothing | A check cannot go there. Put it in one of the two sockets.
+ok: the plate holds null and 3
+ok: the plate holds null and 4
+picture 03-fourth-failed-dawn.jpg | result-cross | next: change | Some of Old Echo’s orders passed, so this dawn has failed. You can change the rule and run the dawn again.
+ok: the plate can be fixed after the fourth
+picture 04-end.jpg | end | next: end | Your rule stops the Ice Well’s real order, and it lets through Old Echo’s order to switch off Far Mast. You can change the rule from the ridge map at any time.
+counts {"moveOn":0,"next":5,"decisions":13,"longestWait":41875,"repeats":3,"runs":0,"first":{"what":"next","ms":29172},"t0":10711.89999999851}
+record null
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/6-final-challenge/pictures/pp-careless-careless-1280x720-20261223-182804

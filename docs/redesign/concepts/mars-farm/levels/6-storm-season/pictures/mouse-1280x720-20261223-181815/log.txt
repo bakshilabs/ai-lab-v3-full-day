@@ -1,0 +1,20 @@
+passes: "Next" is there after "Show me"
+passes: the button above yusuf was answered
+passes: the button above leila was answered
+passes: the button above emeka was answered
+picture 01-careful-asked.jpg, step hang
+passes: a card let go on nothing goes back to the table (N6 N15 N14 -)
+passes: two cards change places (N15 N6 N14 -)
+passes: a card goes back to the table
+picture 02-careful-full.jpg, step hang
+passes: "Pause" for 10 seconds: nothing moved
+picture 03-paused.jpg, step storm
+picture 04-careful-marks.jpg, step marks
+passes: an earlier try is put back with one click
+picture 05-careful-try-back.jpg, step hang
+picture 06-careful-end.jpg, step end
+counts {"moveOn":1,"decisions":9,"nexts":2,"longestWait":12.2,"firstAction":15.3}
+record {"storm":{"asked":["pilar","yusuf","leila","emeka"],"tries":[{"hooks":["N15","N6","N14","N16"],"end":{"plates":12,"good":8,"tanks":{"green":45,"drink":120},"health":6,"floatAt":null},"marks":["tick","tick","tick","tick"]}],"first":{"hooks":["N15","N6","N14","N16"],"marks":["tick","tick","tick","tick"]},"last":{"hooks":["N15","N6","N14","N16"],"marks":["tick","tick","tick","tick"],"end":{"plates":12,"good":8,"tanks":{"green":45,"drink":120},"health":6,"floatAt":null}}}}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/6-storm-season/pictures/mouse-1280x720-20261223-181815/sheet.jpg

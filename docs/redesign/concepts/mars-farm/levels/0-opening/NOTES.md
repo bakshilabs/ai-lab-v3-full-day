@@ -44,7 +44,7 @@ The words wait at the briefing, Yusuf's and Leila's words, the colour, the plant
 
 - While the child plants, Yusuf looks at the rack at the height of his own head. His head does not tilt.
 
-@@CHECKED@@
+The runs after these changes were the sample path at 1280 by 720 and at 1366 by 768. The last run of each found no fault in this level. The scripts check at each picture that nothing is cut off, that at most one thing has the turning outline, that no note, bubble or button lies over a ring, and that every ring grows under the pointer.
 
 ## Pictures above 0.10 per cent in the colour check
 

@@ -1,0 +1,32 @@
+/* Community Planners, the joined game: the game's own map, the three choices and the frame a level plays in. #lay is the brief's picture, 1280 by 570, laid over the 3D picture and scaled with it. */
+#lay { position: absolute; left: 0; top: 0; width: 1280px; height: 570px; transform-origin: 0 0; pointer-events: none; }
+#lay > * { position: absolute; }
+/* a sign: the round yellow button lies exactly over the round board that the yard draws on its teal post */
+.app .mapsign { width: 56px; height: 56px; min-height: 0; padding: 0; border: 3px solid #1f2a44; border-radius: 50%; background: var(--ui-sun, #ffd43b); box-shadow: 0 4px 0 #1f2a44; translate: -50% -50%; pointer-events: auto; cursor: pointer; display: grid; place-items: center; color: #1f2a44; }
+.app .mapsign:hover { translate: -50% calc(-50% - 2px); }
+.mapsign svg { display: block; }
+.mapsign .tick { position: absolute; right: -8px; bottom: -8px; }
+/* the name of a level, only while the pointer is on its sign: white words with a thin dark edge */
+.signname { translate: -50% 0; white-space: nowrap; font: 800 17px/20px var(--ui-display, Bricolage, sans-serif); color: #fff; text-shadow: 1px 0 0 #1d2233, -1px 0 0 #1d2233, 0 1px 0 #1d2233, 0 -1px 0 #1d2233, 1px 1px 0 #1d2233, -1px -1px 0 #1d2233, 1px -1px 0 #1d2233, -1px 1px 0 #1d2233, 0 0 4px rgba(20, 28, 48, .7); opacity: 0; }
+.mapsign:hover + .signname, .mapsign:focus-visible + .signname { opacity: 1; }
+/* the band of the map: the small still buttons in two rows, and at the right end the button that goes on */
+.band .say { padding-left: 34px; }
+.band .say p { margin: 0; }
+.band .tray { flex-wrap: nowrap !important; align-items: center; justify-content: flex-end; gap: 22px !important; }
+.band .btn { white-space: nowrap; }
+.minis { display: flex; flex-wrap: wrap; gap: 10px; width: 524px; justify-content: flex-start; }
+.minis.one { width: auto; }
+.band .btn.mini { min-height: 40px; padding: 0 13px; font-size: 16px; line-height: 1; border-radius: 10px; box-shadow: 0 3px 0 #1f2a44; }
+.band .btn.even { min-width: 190px; }
+/* the three choices on a finished mission */
+.cp-three { pointer-events: none; }
+.cp-sheet3 { position: absolute; left: 330px; top: 120px; width: 620px; height: 300px; box-sizing: border-box; background: #fffaf0; border-radius: 6px; box-shadow: 0 12px 30px rgba(30, 16, 10, .4); display: flex; align-items: center; justify-content: center; gap: 18px; pointer-events: auto; }
+.cp-sheet3 .cp-choice { width: 180px; height: 150px; padding: 0 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font: 800 18px/21px var(--ui-display, Bricolage, sans-serif); background: var(--ui-sun, #ffd43b); color: #1f2a44; }
+.cp-sheet3 .cp-choice svg { display: block; flex: none; }
+/* while a level is played it fills the page. The old picture stays until the new one is ready to be seen, so that the page is never empty */
+.play { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.play.on { pointer-events: auto; }
+.play iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; }
+.play iframe.on { opacity: 1; pointer-events: auto; }
+/* a double click must never mark the words in blue */
+body { user-select: none; -webkit-user-select: none; }
