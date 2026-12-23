@@ -1258,3 +1258,8 @@ Assumed: only the place of the broken bolt changes on a second play, so no sente
 
 **G-1.** The buttons are the two buttons of W-ST8.
 > Your new Garden has a different colour or picture. Do you want to start the Studio again from your new station? The changes you made in the Studio will be lost.
+
+**W-CL6, fourth orbit or later.** {o} is the number of the orbit, and {n} is the number of jobs that stopped.
+- no stops: The Garden was bolted on in orbit {o}, and no job stopped on the way.
+- one stop: The Garden was bolted on in orbit {o}, after 1 job stopped and was handed on.
+- more stops: The Garden was bolted on in orbit {o}, after {n} jobs stopped and were handed on.

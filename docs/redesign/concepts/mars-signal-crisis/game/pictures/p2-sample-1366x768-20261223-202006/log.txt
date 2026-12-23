@@ -178,3 +178,9 @@ picture 142-first-bead.jpg | first-bead | next: hold | This order came in at a s
 picture 143-lid.jpg | night | next: nothing | You can still move the levers while the night goes on.
 picture 144-heating-off.jpg | night | next: nothing | You can still move the levers while the night goes on.
 picture 145-heating-dark.jpg | night | next: nothing | You can still move the levers while the night goes on.
+picture 146-heating-fault.jpg | night | next: nothing | You can still move the levers while the night goes on.
+picture 147-storm.jpg | night | next: nothing | You can still move the levers while the night goes on.
+picture 148-dawn.jpg | dawn | next: nothing | You can still move the levers while the night goes on.
+picture 149-sheet-cross.jpg | sheet-cross | next: again | A false order was carried out, so the night has failed. You can live this night again.
+ok: the mark is a cross
+ok: no button leaves the first failed night

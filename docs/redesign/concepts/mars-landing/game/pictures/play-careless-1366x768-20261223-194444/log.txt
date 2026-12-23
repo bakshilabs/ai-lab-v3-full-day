@@ -223,3 +223,5 @@ picture 146-chart-before-touchdown.jpg
 Florence says: Petrel is thirty metres above the ground. Touchdown is next. | marks {"flags":4,"bouncers":5,"glides":3,"descents":1,"changes":3,"petrel":1,"flag":0,"dawdle":0}
 == touchdown
    picture 147-touchdown-start.jpg | step start | outline on BUTTON btn sun ins-next Next
+   picture 148-touchdown-conflict.jpg | step conflict | outline on BUTTON btn sun ins-next Next
+   picture 149-touchdown-choice.jpg | step choice | outline on nothing

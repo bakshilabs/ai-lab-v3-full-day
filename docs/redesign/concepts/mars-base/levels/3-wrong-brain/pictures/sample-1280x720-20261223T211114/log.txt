@@ -37,3 +37,6 @@ picture 25-power-line-today.jpg | This card passed both easy days, but it did no
 power-line-today: line on today gives cross, as the model says
 picture 26-three-strips.jpg | This card passed both easy days, but it did not pass the real one.
 waited 3 s on three-strips: the words did not change
+picture 27-power-tomorrow-today-running.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+picture 28-power-tomorrow-today.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+power-tomorrow-today: tomorrow on today gives tick, as the model says
