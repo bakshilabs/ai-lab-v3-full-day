@@ -14,3 +14,21 @@ picture 09-dibber.jpg, step dibber
 passes: dibber: the words have not changed after 30 seconds without the mouse
 picture 10-colour.jpg, step colour
 passes: the band is coral
+picture 11-colour-coral.jpg, step colour
+passes: the colour can be changed again
+picture 12-colour-violet.jpg, step colour
+picture 13-plant.jpg, step plant
+FAULT: a seedling dropped outside a hole: That seedling has gone back to the trolley, so you can try again.
+picture 14-plant-missed.jpg, step plant
+picture 15-plant-carried.jpg, step plant
+picture 16-plant-done.jpg, step plant
+picture 17-why.jpg, step why
+passes: why: the words have not changed after 30 seconds without the mouse
+picture 18-end.jpg, step end
+kept {"colour":"violet","planted":4}
+passes: the colour is kept in the record
+counts {"moveOn":2,"decisions":1,"nexts":6,"longestWait":12,"firstAction":39.2}
+record {"band":{"colour":"violet","planted":4}}
+discoveries null
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/0-opening/pictures/play-sample-1280x720-20261223-031418/sheet.jpg

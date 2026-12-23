@@ -1,0 +1,7 @@
+picture 01-send.jpg, step send
+picture 02-stutter.jpg, step stutter
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/8-closing/pictures/shot-1280x720-20261223-032231/sheet.jpg

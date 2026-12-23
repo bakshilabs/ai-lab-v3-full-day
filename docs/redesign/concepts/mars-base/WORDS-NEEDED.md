@@ -291,3 +291,13 @@ No mini-game of this record is named after a fault of Florence's, so no level's 
 - **W293.** The same job, the Line brain with its line at 1, after "A calm night" or "Today": the day strip shows that it started saving too late and the hour at which the battery was empty. It takes the hour. One whole sentence.
 
 **Items no longer needed.** The two panes of the look inside hold pictures and figures only (Fault Chase, Life-support Crisis and One Cause), so the sentences that the writer's file lists as "not written" for the panes are not wanted. W271 becomes one sentence of Florence's in the band and not words in the panes. B8, the two headings, is still needed.
+
+## Part P. Items added by the answers on Sensor Hunt (`levels/1-sensor-hunt/ANSWERS.md`, 23 December 2026)
+
+- **W294.** Florence, in the band while Emeka changes any sensor. A form that takes the room's name: Emeka is changing that room's sensor for a new one. One short sentence. It gives no figure and no verdict, and it is on the screen for about three seconds.
+- **W295.** Florence, after Emeka has turned the Bunk Room's heater on by hand and the frost has run off the window. A form that takes the figure (19): Emeka turned the heater on by hand, and the new sensor now shows that many degrees. The new sensor is named as the source of the figure. One sentence, at most two lines of the band.
+- **W38, changed.** The hand-over. It becomes a form that takes the figure the Bunk Room's new sensor then shows (19, and no longer 9). It still says that the figure is on the sensor's own window and that nothing from the sensor is reaching Keeper.
+- **W296.** Florence, after "Move it" and after "Try another place", while three yellow squares, each holding a pale drawing of the sensor, stand on the walls. It asks the child to put the air sensor in one of the yellow places, by dragging it or by clicking the sensor and then a place. It gives no hint of which place is best. At most two lines.
+- **W297.** Florence, when the mug, the bucket or the fan is let go away from the sensor and goes back to Emeka. A form that takes the thing's name, or three sentences. Kind, like W14: it asks the child to take the thing to the sensor. One sentence.
+- **W298.** Florence, when the air sensor is let go away from every yellow place and goes back to where it hung. Kind: it asks the child to put the sensor on a yellow place. One sentence.
+- **W299.** Seven names for a screen reader, which are not seen on the screen: the mug, the bucket, the hand fan, and the four places for the air sensor (beside the vent, by the door, on the pillar, above the sofa). Two to four words each.
