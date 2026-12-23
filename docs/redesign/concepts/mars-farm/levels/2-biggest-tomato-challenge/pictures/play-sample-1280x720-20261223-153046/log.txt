@@ -3,3 +3,6 @@ picture 02-hang.jpg, step hang
 picture 03-hung.jpg, step hang
 picture 04-how.jpg, step how
 picture 05-measure-0.jpg, step measure-0
+passes: the first try: the chest, the calliper and the ribbon agree (6, 6, 6)
+picture 06-measured-0.jpg, step try-1
+picture 07-try-1.jpg, step try-1

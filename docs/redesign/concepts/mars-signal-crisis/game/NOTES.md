@@ -11,7 +11,11 @@ After the closing the child goes to the map of Mars, which belongs to `docs/rede
 `base.js`, `base.css` and `play-base.mjs` are the code that levels 0 and 2 to 8 share: the band, the buttons, the bubbles, the drag surface and the play script's checks. They stand here because the builders' rules allow writing only in the level folders and in this one.
 
 ## What was checked
-@@
+- One whole play from the title to the map of Mars at 1280 by 720, with no faults: `pictures/j4-sample-1280x720-…/`.
+- One whole play at 1366 by 768: `pictures/jw-sample-1366x768-…/`. It went to the end. The script reported one fault, in Signal Chase: a line of the tape was under a picture for a moment, just after "Move the flag and play it again" was pressed. The play went on, and the same step passed at 1280 by 720.
+- Both plays earned the Discovery Stamp, went to the map of Mars, came back, and found the three choices.
+- Two real faults were found by these plays and repaired: the frame could not be pressed inside the home screen, and False Orders took its last button away.
+- The pictures of both plays were sorted into `levels/<level>/pictures/final-1280x720/` and `final-1366x768/`, each with a `sheet.jpg`.
 
 ## What was not checked
 Movement, sound, music and glow have not been judged by a person, and no child has played the game. Smoothness cannot be judged here, because this machine draws one or two pictures a second.

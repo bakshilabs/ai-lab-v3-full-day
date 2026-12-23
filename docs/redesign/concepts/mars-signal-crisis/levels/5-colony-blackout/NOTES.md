@@ -5,7 +5,7 @@
 
 ## What was checked
 - Plays at 1280 by 720 with no faults: the sample path (a failed night, then a night with a tick), the careless route (levers thrown about by night) and the pointer check: every notch, every service, both clipboards, and 16 living things.
-- The later play (three failed nights until the button appears, then the second night) is played with its result in the log of the pictures folder `pictures/again2-…`.
+- The later play (three failed nights until the button appears, then the second night) also has no faults.
 - Levers work by drag and by click. The pointer check was done at both sizes, and one set of pictures was made without colour.
 - `node ../../game/words-check.mjs .`: every sentence is the writer's, or is a listed gap in `../../game/NEW-WORDS.md`.
 - The level was played again, whole, inside the joined game at both sizes; the pictures of those plays are in `pictures/final-1280x720/` and `pictures/final-1366x768/`, each with a `sheet.jpg`.

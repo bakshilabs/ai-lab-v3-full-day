@@ -193,3 +193,4 @@ Florence says: The beacons are down on Mars. Dust Storm is next, and Petrel leav
    picture 131-storm-t100.jpg | step glide-dust-1 | outline on nothing
    picture 132-storm-dust-over-the-aim.jpg | step glide-dust-2 | outline on nothing
    picture 133-storm-the-ring-slides.jpg | step glide-dust-2 | outline on nothing
+   picture 134-storm-lever-to-the-dish.jpg | step glide-dust-2 | outline on nothing
