@@ -1114,3 +1114,15 @@ These are listed in part 6 of `game/PROUD-PLAN.md`.
 
 **PW2.** This replaces W9.16. The flagpole cannot be clicked, so the sentence now names the sign that the child clicks.
 > You fixed your rule to the Signal House door. Now you can build a network of your own, or click Morning in the Yard to finish.
+
+## Part: proud plan, round 2
+
+These are listed in section R6 of “Round 2” in `game/PROUD-PLAN.md`.
+
+**W2.30.** Pebble’s result, before W2.25, when a message was sent but it was too late.
+> Your message reached Pebble too late, after Pebble had taken the old canyon track.
+
+**W2.31.** Tumble’s result, before W2.26, when Tumble is left standing at the fork. In the model, this happens when Tumble has come back from the dune cut and the order for the marked road has been cancelled.
+> Tumble came back to the fork, but the order to take the marked road had been cancelled.
+
+**PW1.** The words “Start a new game” are the writer’s own sentence. They are final and are not a stand-in.

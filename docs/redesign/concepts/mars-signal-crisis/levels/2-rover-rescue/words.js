@@ -12,5 +12,6 @@ export const W = {
   w25: 'The rover reached the soft sand and is stuck. It will be towed back, and you can run the road again.', w26: 'The rover was left with no order that it could carry out, so its load did not arrive. You can run the road again.', w27: 'Posts left before the soft sand',
   marked: 'Take the marked road at the fork', back: 'Stop, turn round and come back to the fork', wait: 'Stop and wait', kite: 'Kite is overhead', noKite: 'Kite is not overhead yet',
   w28: 'Go to the north road',   // the button that leaves Pebble's result for the north road
+  w30: 'Your message reached Pebble too late, after Pebble had taken the old canyon track.', w31: 'Tumble came back to the fork, but the order to take the marked road had been cancelled.',
   w29: 'Start the drive home',   // the button that leaves Tumble's result for the way home
 };

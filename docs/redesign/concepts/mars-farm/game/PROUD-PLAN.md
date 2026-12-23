@@ -201,3 +201,50 @@ Every picture is new; nothing is ticked off from an older one.
 ## 6. What this review could not judge
 
 Movement, sound and the turning outline in motion; how long the levels really take on a laptop; the paths and mouse runs that were not opened; the second case of Shortcut Spotter; the model's figures, which were taken from the briefs and the logs; and whether 2.5 seconds a sol gives a real child time enough in Harvest Trial, which only a child's play can show.
+
+# Round 2: the judgment of the round that was carried out (23 December 2026)
+
+Written by an independent design reviewer who did not design or build the game. No game code was changed and nothing was rendered for it; the only files made are six cut pieces of the whole-play sheet in `game/review-round2/`. This is the second and last round. The builder carries out section 3 and 4 below, decides nothing, and the main session checks the new pictures. All places are in the 1280 by 530 picture and are scaled by the width at 1366 by 768.
+
+## 1. What this was judged from
+
+The side-by-side sheet `game/pictures/side-by-side-20261223-1280.jpg`; the whole of the play sheet `play-1280x720-20261223-190506/sheet.jpg`, read in six pieces so that all 179 pictures could be seen; the Studio's sample sheet `-144618`; and fifteen pictures at full size: `70-search`, `117-sol-12`, `122-card`, `128-marks`, `143-machine-storm-25`, `144-machine-marks`, `155-end`, `159-board`, `171-postcard` and `109-result` of the whole play, `08-grown` and `10-florence` of the Studio, and `16-result` of Reward Remix at 1366 by 768. The builder's notes and the Studio's questions were read. The other paths, the mouse runs and the other pictures at 1366 by 768 were not opened.
+
+## 2. The four questions, for the whole game
+
+- **Is it long enough?** Yes. The Studio now exists and opens after the storm, so the hour is filled.
+- **Does it need more activities or scenes?** No. The storm now has a score that rises on the slate and a dome in the window that shows what the cards made Dibber grow, and that was the one scene that lacked something to watch.
+- **Am I proud of it?** Yes, when the five small changes of section 4 are made. The three things that stood in the way are mended: the rings are small and sit beside what they are about, the Harvest Trial's sample play ends with four ticks beside their evidence, and the postcard is now one of the brightest pictures of the game. The failed storm, with nobody smiling, a slate that says 90 and four crosses, is still the best picture of the lesson, and the supper that follows a good storm is the warmest.
+- **Am I impressed by the experience a child will have?** Yes. A child grows the giant tomato, finds the shortcuts in the logbook, shares the beads, saves the drinking water, chooses the cards for the storm and then gets a dome of their own. Each step is done by hand and each has its own picture.
+
+Movement, sound, the turning outline in motion and the real length on a laptop cannot be judged from pictures. Whether 2.5 seconds a sol is time enough in Harvest Trial is still something only a child's play can show.
+
+## 3. Decisions on the builder's points
+
+1. **The grown lettuce measures 129 pixels where 130 were asked.** Accepted. One pixel cannot be seen.
+2. **The opened Frame in Harvest Trial is about 385 pixels high, not 360.** Accepted. In `122-card.jpg` it stands from about 55 to 445 down, all four names are read, and it covers neither Yusuf nor the sol sign. It must not grow past 450 down.
+3. **Reward Remix, "Water left in the greenhouse tank" in four lines.** Accepted at 14 pixels on a card 112 by 104. The words stay whole; nothing is shortened.
+4. **Reward Remix, "kilograms" touches the edge of its small tile.** Changed. In each row of four small tiles under a rack, the food tile is 84 pixels wide and the other three are 62 pixels wide each, so the row keeps its length. "kilograms" keeps its size and has at least 6 pixels clear on each side. The large card on the left stays as it is.
+5. **The closing's board is let down in front of the after-supper view.** Accepted. The strip under the board shows the table and the plates, which is what was asked. One change: while the board or a question is open, the child's figure, which now stands without a head under the board's right-hand corner, is hidden, and it is shown again at the step `after`.
+6. **The postcard's tomato rack at 4.65 times its size.** Accepted, for the postcard only. The picture is right.
+7. **The lost click in Reward Remix at 1366 by 768.** Not accepted as proved. The script waits up to 8 seconds for a dragged bead to be in its new place before the next click. Reward Remix's sample play is then run three times one after another at 1366 by 768, with no other play running. If all three pass, it was the machine. If one stops, a child could lose a click too: the level then takes a click on a rack's button from the moment the bead is let go, without waiting for the bead to settle, and the three runs are made again.
+
+The Studio's `QUESTIONS.md`: point 1 (seven crops from a model of three), point 2 (ten decorations in two columns of five), point 3 (the tab and the board change the same rule), point 4 ("Undo" without a limit of twenty) and point 5 (the sun drawn by the level) all stand. Point 6 stands with the change in section 4, point 2.
+
+## 4. What still stands in the way, each with its change
+
+1. **Florence speaks five sentences at once in small letters in the Studio** (`10-florence.jpg`: "Dibber's score counts ..." five times over, in three lines of about 16 pixels). When the child changes Dibber's rule, Florence says only the one sentence of the card that was hung or moved last, in the band's usual 22 pixels. No sentence in Florence's band is ever drawn smaller than 22 pixels in any level; if words do not fit, the band shows fewer sentences, not smaller ones.
+2. **The Studio's figures have no unit** ("6", "2.6", "3" over the baskets and "74" at the tank). The word "kilograms" stands under each basket's figure and "litres" under the tank's figure, in white with a thin dark edge at 13 pixels in bold. Both words are already written.
+3. **The grown red lettuce in the Studio is about 250 pixels wide** and lies over the fountain and the gnome beside it (`08-grown.jpg`). No grown crop is drawn wider than 150 pixels in the near row or 110 in the far row. The lettuce is made narrower by its scale across only; its height stays.
+4. **Two tags are cut off in Shortcut Spotter** (`70-search.jpg`: "Shortcu" at 265 across, under the logbook's edge). The four tags are drawn in front of the logbook, and each tag is whole, with at least 4 pixels between a tag and the picture's left edge.
+5. **In Harvest Trial's marks the words "Water left for everyone" touch the slate** (`128-marks.jpg`). The slate "Dibber's score" stands 20 pixels lower, with its top at 325 down.
+
+Left as they are: the people smile while a storm that will fail is still running, because they do not know yet; Yusuf's hands are in front of his mouth in the one picture of the cheer, which is a moment of a movement; the Studio is in dusk light and its child is small, which suits a place for making and not for a story. The map of Mars still shows [MM1] and reports two missing files; that belongs to the builder of the map of Mars and the main session is told.
+
+## 5. Words for the writer
+
+No new sentence is needed for this round. Sections 3 and 4 use only words that are already written. I did not check whether every item of round 1 (W56b, W64c, W184a, W184b, W216a, N36 and the five sentences of Shortcut Spotter's second case) has been delivered: "litres", the two titles of the comparing board and a sentence of Florence's on the board are seen in the pictures; the others lie on paths I did not open, and the main session should check them against `../WORDS-NEEDED.md`.
+
+## 6. What is proved when this is done
+
+New pictures at both sizes of: the Studio after a growing and after a change of rule; Reward Remix's result; Shortcut Spotter's search; Harvest Trial's marks; the closing's board. Three runs of Reward Remix at 1366 by 768. Then one whole play at 1366 by 768 without a stop. The main session looks at these; no further judgment by a reviewer is planned.

@@ -1,6 +1,6 @@
 /* False Orders: its own things over the shared look of the later levels (../../game/base.css). */
 .fo-card { position: absolute; transform: translate(-50%, -50%); padding: 0; margin: 0; border: 0; background: none; cursor: grab; z-index: 6; touch-action: none; transition: left .5s ease-out, top .3s ease-out; }
-.fo-card.wire { width: 120px; height: 120px; box-shadow: inset 0 0 0 60px #ffcf3d, 0 4px 0 #d99f1e; border-radius: 10px; padding: 6px; } .fo-card.lamp { width: 104px; height: 104px; border-radius: 8px; box-shadow: inset 0 0 0 52px #ffcf3d, 0 3px 0 #d99f1e; padding: 4px; } .fo-card.rail { width: 96px; height: 84px; border-radius: 8px; box-shadow: inset 0 0 0 48px #ffcf3d, 0 3px 0 #d99f1e; padding: 4px; }
+.fo-card.wire { width: 120px; height: 120px; box-shadow: inset 0 0 0 60px #ffcf3d, 0 4px 0 #d99f1e; border-radius: 10px; padding: 6px; } .fo-card.lamp { width: 104px; height: 104px; border-radius: 8px; box-shadow: inset 0 0 0 52px #ffcf3d, 0 3px 0 #d99f1e; padding: 4px; } .fo-card.rail { width: 96px; height: 90px; border-radius: 8px; box-shadow: inset 0 0 0 48px #ffcf3d, 0 3px 0 #d99f1e; padding: 4px; }
 .fo-card.still { box-shadow: none; cursor: default; background: none; } .fo-card.held { z-index: 40; transition: none; pointer-events: none; filter: drop-shadow(0 10px 10px rgba(0,0,0,.45)); }
 .fo-ticks { position: absolute; right: -9px; bottom: -9px; display: flex; gap: 2px; } .fo-ticks canvas { border-radius: 50%; box-shadow: 0 0 0 2px #1f9e98; background: #fff; }
 .fo-card .b-mark { position: absolute; left: -12px; top: -12px; width: 32px; height: 32px; font-size: 22px; border: 3px solid #f7f1e2; animation: b-pop .25s ease-out; }
@@ -12,5 +12,6 @@
 .fo-clock { position: absolute; left: 1146px; top: 30px; z-index: 4; pointer-events: none; }
 .b-hot.edge { border-radius: 9px; }
 /* the card that lies in the lamp's tray while its result shows only tells; the names of the rails stand over the cards' plates */
-.fo-lain { pointer-events: none; transition: none; } .fo-rail { z-index: 9; }
-.fo-card.rail > .b-mark { left: auto !important; right: -3px !important; top: -6px !important; }
+.fo-lain { pointer-events: none; transition: none; } .fo-rail { z-index: 9; white-space: normal !important; transform: translateY(-50%) !important; }
+/* the middle of the round mark stands 4 pixels to the right of the paper's right edge and 2 above its top edge */
+.fo-card.rail > .b-mark { left: 96px !important; right: auto !important; top: 2px !important; transform: translate(-50%, -50%); }

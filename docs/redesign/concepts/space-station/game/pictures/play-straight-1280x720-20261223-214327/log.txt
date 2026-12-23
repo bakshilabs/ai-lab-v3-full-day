@@ -109,3 +109,13 @@ picture 082-walk-end.jpg
    walk: stored 
    walk: discoveries 
    minutes of the clock on the wall: 5.1
+loaded again at speed 0.5
+picture 083-map-before-dock.jpg
+Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it.
+== dock
+picture 084-dock-told-1.jpg
+picture 085-dock-told-2.jpg
+picture 086-dock-told-3.jpg
+picture 087-dock-told-3-show-me.jpg
+picture 088-dock-told-4.jpg
+picture 089-dock-hand.jpg

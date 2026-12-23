@@ -30,3 +30,4 @@ picture 21-gerald-sensor.jpg | The soil in Gerald’s pot is soaking, but the so
 picture 22-mending-sensor.jpg | Scoot has watered Gerald again all the same.
 picture 23-still-watering.jpg | Scoot has watered Gerald again all the same.
 picture 24-brain-again.jpg | This time 8 went into the brain, and “Gerald is thirsty” came out. The line on this card is at 9.
+picture 25-line.jpg | This time 8 went into the brain, and “Gerald is thirsty” came out. The line on this card is at 9.
