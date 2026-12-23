@@ -12,7 +12,7 @@ Five neighbours have a wish for the Square and there are four places. The child 
 - "Let Saturday happen", whenever there is a piece in the Square and it has changed since the last Saturday.
 - "Keep this Square", when nothing has changed since a Saturday in which nobody was unhappy.
 - "Make it my own" at the hand-over.
-- Nothing while a plan or an old photograph is on show, because using it is the child's choice, and nothing on "Pause".
+- Nothing while a plan or an old photograph is on show, because using it is the child's choice, and nothing on "Pause". After "Use this old Square" the outline is on "Let Saturday happen", because the Square has changed.
 
 **Hand-over to the game.** The level sends `{ planners: 'end', part: 'square', ... }` when the child leaves, writes `square` in the record, and step 5 as finished. `rewards.done` becomes true, `rewards.postcard` is a copy of the record, and `rewards.stamp` is true when three quarters of the discoveries have been made.
 
@@ -21,3 +21,17 @@ Five neighbours have a wish for the Square and there are four places. The child 
 **The proud test, as far as a builder can answer it.** Long enough: yes, a careful child sees three Saturdays. More activities or scenes: no, the Saturdays differ with each arrangement. Proud: yes. Impressed: yes for the Saturdays and for the clash of the stall and the play corner. Movement and sound have not been judged on a fast machine. These answers are a first filter only.
 
 **Checks.** `play.mjs` (careful), `play.mjs --careless`, `play.mjs --own` and `mouse.mjs`, each with `--size`. This machine drew few pictures a second, so the film was paused where the page allowed it.
+
+## Round 2 carried out
+
+The changes of `ANSWERS.md`, each as written:
+
+1. An old photograph shows two buttons of the same size, "Keep my plan" and "Use this old Square", with no outline. The second puts that Square in the places and starts no Saturday. Florence says W286 while the photograph is on show. Nothing else changes the child's own Square there: a piece in the photograph cannot be picked up, and clicking a neighbour goes back to the child's own Square first.
+2. W169 is said only on the instruction page. In the free step the band says W284.
+3. The cart and Greta stand on the pale paving of the near pavement, between about 520 and 830 across, and Greta walks in along the pavement. The deck rail hides nothing of them.
+4. The piece on the cart is half as large again and stands clear of the young tree and the seed boxes. The bikes are about 160 pixels wide, the stall about 190.
+5. The yellow strips are hidden while a Saturday plays, while a photograph is on show, and from "Keep this Square" onwards.
+6. The name "Let Saturday happen" stands under a photograph while the pointer is on it.
+7. W287 follows the sentences of W182 when a neighbour was not happy, in the form for that neighbour, or in the form for the twins and Halima together. Three sentences need the whole width of the band beside "Next" and letters of 19 pixels, so the band is set that way in this one step.
+
+Left as the answers say: the stall that hides the twins to the chin, the smaller tree, the two hand-over buttons and the place of the list.

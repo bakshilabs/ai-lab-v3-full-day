@@ -12,5 +12,5 @@ export const W = {
   'W4.r6a': 'Dr Ilse said on the radio that she sent the order, and the door was sealed.', 'W4.r6b': 'The door was sealed. The order was real, although nothing on the desk showed it.', 'W4.r6c': 'Sand blew into the porch, and Dr Ilse had to sweep it out.',
   gauge: { pump: 'Ice Well pumps', wind: 'Wind at the Landing Field', far: 'Far Mast lamp', door: 'Cliff Station door camera', dish: 'Big Dish log and Earth clock', lander: 'Lander timetable' }, log: 'Sent log', notOurs: 'Not ours', noPicture: 'No picture', usual: 'Usual', each: '20 minutes each way',
   rails: { do: 'Carry out', dont: 'Do not carry out', ask: 'Ask a person' }, who: { post: 'Weather post', earth: 'Mission Control' },
-  w18: '[W4.18]',   // the button that leaves a batch's results
+  w18: 'Carry on with the evening',   // the button that leaves a batch's results
 };

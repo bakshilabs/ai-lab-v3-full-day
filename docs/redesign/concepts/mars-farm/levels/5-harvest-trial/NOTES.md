@@ -50,3 +50,31 @@ The words wait at the three pages of instructions and the last screen. The sols 
 - While the comparing board is open, nothing has the turning outline until a card with a tick has been clicked. The two halves have the titles W184a and W184b.
 
 @@CHECKED@@
+
+## Pictures above 0.10 per cent in the colour check
+
+The run is `pictures/play-sample-1280x720-20261223-165638/`. The cut-outs are in `pictures/colour-cut-outs/`. The review said to repair none of them in this round.
+
+| Picture | Per cent | Place | Cut-out |
+|---|---|---|---|
+| 01-told-1.jpg | 0.22 | near 220 across and 180 down | `01-told-1.jpg` |
+| 02-told-2.jpg | 0.24 | near 220 across and 180 down | `02-told-2.jpg` |
+| 03-told-3.jpg | 0.23 | near 220 across and 180 down | `03-told-3.jpg` |
+| 05-start.jpg | 0.23 | near 220 across and 180 down | `05-start.jpg` |
+| 06-sol-9.jpg | 0.12 | near 220 across and 140 down | `06-sol-9.jpg` |
+| 07-sol-12.jpg | 0.13 | near 220 across and 140 down | `07-sol-12.jpg` |
+| 08-ring-under-the-pointer.jpg | 0.15 | near 220 across and 140 down | `08-ring-under-the-pointer.jpg` |
+| 10-look-pipe.jpg | 0.14 | near 220 across and 140 down | `10-look-pipe.jpg` |
+| 11-frame.jpg | 0.37 | near 220 across and 180 down | `11-frame.jpg` |
+| 12-card.jpg | 0.37 | near 220 across and 180 down | `12-card.jpg` |
+| 13-sol-16.jpg | 0.14 | near 220 across and 140 down | `13-sol-16.jpg` |
+| 14-sol-20.jpg | 0.14 | near 220 across and 140 down | `14-sol-20.jpg` |
+| 15-evidence.jpg | 0.19 | near 900 across and 60 down | `15-evidence.jpg` |
+| 16-note-water.jpg | 0.16 | near 900 across and 60 down | `16-note-water.jpg` |
+| 17-note-plants.jpg | 0.14 | near 940 across and 60 down | `17-note-plants.jpg` |
+| 18-marks.jpg | 0.10 | near 620 across and 180 down | `18-marks.jpg` |
+| 19-compare.jpg | 0.14 | near 900 across and 60 down | `19-compare.jpg` |
+| 20-next-season.jpg | 0.14 | near 900 across and 60 down | `20-next-season.jpg` |
+| 21-pointed-food.jpg | 0.14 | near 900 across and 60 down | `21-pointed-food.jpg` |
+| 22-pointed.jpg | 0.14 | near 900 across and 60 down | `22-pointed.jpg` |
+| 23-end.jpg | 0.15 | near 900 across and 60 down | `23-end.jpg` |

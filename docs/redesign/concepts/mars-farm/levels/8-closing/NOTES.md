@@ -46,3 +46,27 @@ The words wait at the board, every answered question, Florence's thanks, the pos
 - The grey sentence on the board was a shine that was passing when the picture was taken. The picture is now taken 1.5 seconds after the last card.
 
 @@CHECKED@@
+
+## Pictures above 0.10 per cent in the colour check
+
+The run is `pictures/play-sample-1280x720-20261223-164115/`. The cut-outs are in `pictures/colour-cut-outs/`. The review said to repair none of them in this round.
+
+| Picture | Per cent | Place | Cut-out |
+|---|---|---|---|
+| 03-q1.jpg | 1.58 | near 500 across and 140 down | `03-q1.jpg` |
+| 04-q1-yes.jpg | 1.41 | near 500 across and 140 down | `04-q1-yes.jpg` |
+| 05-q2.jpg | 0.40 | near 260 across and 340 down | `05-q2.jpg` |
+| 06-q2-hint.jpg | 0.40 | near 260 across and 340 down | `06-q2-hint.jpg` |
+| 07-q2-other.jpg | 0.41 | near 260 across and 340 down | `07-q2-other.jpg` |
+| 08-q2-yes.jpg | 0.35 | near 260 across and 340 down | `08-q2-yes.jpg` |
+| 09-q3.jpg | 0.28 | near 460 across and 460 down | `09-q3.jpg` |
+| 10-q3-other.jpg | 0.22 | near 460 across and 460 down | `10-q3-other.jpg` |
+| 11-q3-shown.jpg | 0.25 | near 460 across and 460 down | `11-q3-shown.jpg` |
+| 12-after.jpg | 1.58 | near 700 across and 260 down | `12-after.jpg` |
+| 14-send.jpg | 1.79 | near 220 across and 300 down | `14-send.jpg` |
+| 15-stutter.jpg | 1.92 | near 220 across and 300 down | `15-stutter.jpg` |
+| 16-stutter-2.jpg | 1.81 | near 220 across and 300 down | `16-stutter-2.jpg` |
+| 17-choices.jpg | 2.10 | near 220 across and 300 down | `17-choices.jpg` |
+| 18-my-discoveries.jpg | 0.18 | near 20 across and 300 down | `18-my-discoveries.jpg` |
+| 19-choices-again.jpg | 2.27 | near 220 across and 300 down | `19-choices-again.jpg` |
+| 20-mars-map.jpg | 4.08 | near 180 across and 60 down | `20-mars-map.jpg` |

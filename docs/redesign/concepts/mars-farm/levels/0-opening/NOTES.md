@@ -45,3 +45,14 @@ The words wait at the briefing, Yusuf's and Leila's words, the colour, the plant
 - While the child plants, Yusuf looks at the rack at the height of his own head. His head does not tilt.
 
 @@CHECKED@@
+
+## Pictures above 0.10 per cent in the colour check
+
+The run is `pictures/play-sample-1280x720-20261223-152309/`. The cut-outs are in `pictures/colour-cut-outs/`. The review said to repair none of them in this round.
+
+| Picture | Per cent | Place | Cut-out |
+|---|---|---|---|
+| 04-sign.jpg | 1.15 | near 780 across and 420 down | `04-sign.jpg` |
+| 05-ride-a.jpg | 0.15 | near 660 across and 220 down | `05-ride-a.jpg` |
+| 06-ride-b.jpg | 0.21 | near 620 across and 260 down | `06-ride-b.jpg` |
+| 11-colour-coral.jpg | 0.10 | near 900 across and 420 down | `11-colour-coral.jpg` |

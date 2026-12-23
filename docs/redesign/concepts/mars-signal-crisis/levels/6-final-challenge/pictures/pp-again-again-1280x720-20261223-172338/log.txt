@@ -1,0 +1,16 @@
+picture 01-look-earth.jpg | look-earth | next: nothing | A question to Earth and its answer take 40 minutes. Earth’s messages come through the Big Dish, not through a sky bowl.
+picture 02-look-empty.jpg | look-empty | next: nothing | Nothing is there now.
+picture 03-look-first.jpg | look-first | next: nothing | Nothing is there now.
+picture 04-one-check.jpg | result-cross | next: change | Some of Old Echo’s orders passed, so this dawn has failed. You can change the rule and run the dawn again.
+ok: the mark is a cross
+ok: no plate on a failed dawn
+ok: the plate holds 2 and 3
+picture 05-result-dash.jpg | result-dash | next: change | None of Old Echo’s orders passed, but some real orders were stopped.
+ok: the mark is a dash
+picture 06-large-pump.jpg | card-large | next: change | None of Old Echo’s orders passed, but some real orders were stopped.
+picture 07-large-farmast.jpg | card-large | next: change | None of Old Echo’s orders passed, but some real orders were stopped.
+picture 08-end.jpg | end | next: end | Your rule stops all of Old Echo’s orders, but it also stops three real ones. You can change the rule from the ridge map at any time.
+counts {"moveOn":0,"next":5,"decisions":11,"longestWait":51691,"repeats":1,"runs":0,"first":{"what":"next","ms":14039},"t0":10095.29999999702}
+record null
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/6-final-challenge/pictures/pp-again-again-1280x720-20261223-172338

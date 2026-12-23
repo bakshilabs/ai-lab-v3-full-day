@@ -48,3 +48,11 @@ The words wait at the three pages of instructions, the way on after the first ta
 - The second case has rings on the water wheel, the food tester, the card and Dibber, with W250a to W250e.
 
 @@CHECKED@@
+
+## Pictures above 0.10 per cent in the colour check
+
+The run is `pictures/play-sample-1280x720-20261223-162407/`. The cut-outs are in `pictures/colour-cut-outs/`. The review said to repair none of them in this round.
+
+| Picture | Per cent | Place | Cut-out |
+|---|---|---|---|
+| 28-result.jpg | 0.12 | near 460 across and 300 down | `28-result.jpg` |

@@ -1,0 +1,16 @@
+picture 01-title.jpg | told-1 | next: next | The map table in the Signal House shows where every message has been.
+picture 02-told-1.jpg | told-1 | next: next | The map table in the Signal House shows where every message has been.
+picture 03-told-2.jpg | told-2 | next: next | The strange order reached the Rover Garage at 14:34, and its heading says it is from the Signal House.
+picture 04-try.jpg | try | next: place-garage | Click a place to pull out its tape.
+picture 05-try-tape.jpg | try | next: last | Click a place to pull out its tape.
+picture 06-trace.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+picture 07-two-copies.jpg | two-copies | next: nothing | More than one copy reached this place. The strongest copy came from North Mast, and the earliest copy came from Canyon Mast.
+picture 08-canyon-first.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+two times: side by side, moved 0
+picture 09-slip.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+two times: side by side, moved 0
+picture 10-side-by-side.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+two times: side by side, moved 0
+picture 11-loop.jpg | loop | next: nothing | This copy has come back to a place it had already left, so it is the same message coming round again.
+picture 12-slip.jpg | house-tape | next: nothing | The Signal House received the message, and its sent drawer is empty for that hour.
+picture 13-house-tape.jpg | house-tape | next: nothing | The Signal House received the message, and its sent drawer is empty for that hour.

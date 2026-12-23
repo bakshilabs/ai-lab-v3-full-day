@@ -1,0 +1,33 @@
+picture 01-show-me-done.jpg | try | next: stamp | The stamp cancels an order. Drag it onto a card, or click the stamp and then the card. Nothing reaches Pebble until you send the message.
+picture 02-both-cancelled.jpg | r1-result | next: again | You cancelled both orders. Pebble stopped with no orders, so the camera lens did not arrive.The rover was left with no order that it could carry out, so its load did not arrive. You can run the road again.
+ok: the round ends with stranded
+ok: the mark is a cross
+ok: no button leaves the first failed run
+picture 03-slip.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 04-sand.jpg | r1-sand | next: nothing | You cancelled the true order, so Pebble followed the false one and stopped itself in the soft sand.The rover reached the soft sand and is stuck. It will be towed back, and you can run the road again.
+picture 05-sand-result.jpg | r1-sand | next: tow | You cancelled the true order, so Pebble followed the false one and stopped itself in the soft sand.The rover reached the soft sand and is stuck. It will be towed back, and you can run the road again.
+ok: the round ends with sand
+ok: the mark is a cross
+ok: no button leaves the second failed run
+picture 06-tow.jpg | r1-sand | next: nothing | You cancelled the true order, so Pebble followed the false one and stopped itself in the soft sand.The rover reached the soft sand and is stuck. It will be towed back, and you can run the road again.
+picture 07-question.jpg | r1-question | next: back | Pebble cannot carry out that order from where it is, so it is waiting.
+picture 08-coming-back.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 09-dash.jpg | r1-result | next: again | Your message arrived after Pebble had turned down the old canyon track. Pebble came back to the fork, took the ridge road and delivered the camera lens.
+FAULT a button of the band touches the words
+ok: the round ends with turned
+ok: the mark is a dash
+picture 10-earlier-run.jpg | r1-result | next: again | Your message arrived after Pebble had turned down the old canyon track. Pebble came back to the fork, took the ridge road and delivered the camera lens.
+FAULT a button of the band touches the words
+picture 11-third-failed-run.jpg | r1-sand | next: again | No message was sent, so Pebble followed the false order and stopped itself in the soft sand.The rover reached the soft sand and is stuck. It will be towed back, and you can run the road again.
+FAULT a button of the band touches the words
+ok: the third failed run can be left
+picture 12-kite-not-up.jpg | r2-plans | next: nothing | You cannot send the message yet, because Kite is not overhead.
+picture 13-stop-and-wait.jpg | r2-result | next: again | Tumble was left standing in the dune cut, so the filters did not arrive. It had to be towed back.The rover was left with no order that it could carry out, so its load did not arrive. You can run the road again.
+ok: the round ends with stranded
+ok: the mark is a cross
+picture 14-sand-2.jpg | r2-sand | next: nothing | Tumble reached the soft sand and stopped itself, and it had to be towed out.The rover reached the soft sand and is stuck. It will be towed back, and you can run the road again.
+ok: the round ends with sand
+counts {"moveOn":1,"next":6,"decisions":14,"longestWait":12000,"repeats":4,"runs":0,"first":{"what":"next","ms":11773},"t0":9226.10000000149}
+record null
+discoveries ["rover.check"]
+3 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/2-rover-rescue/pictures/pp-again-again-1280x720-20261223-170830

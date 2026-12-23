@@ -44,10 +44,13 @@ This file is for the director. Nothing in it is shown to a child.
 ## Level 2, Spacewalk Fix (added by its builder)
 
 1. **The diagram's bolts.** `station/walk-model.js` lists eight bolts and the brief asks for four corner bolts. The level follows the brief and shows four. Bobbin's count is then six: three old bolts out and three new ones in.
-2. **"Mend it again"** changes only the place of the broken bolt, as L2-1 says. The bracket and the bent corner stay as they are.
+2. **"Mend it again"** changes only the place of the broken bolt, as L2-1 says, and it goes to and fro between two corners. The bracket and the bent corner stay as they are.
 3. **Florence's sentence "after several stops"** (W-S29) is used when two or more pairings stopped.
 4. **Zara is drawn a little smaller at the right and top handholds** than at the left one, because at full size she covers the corner she works on.
 5. **"Try it" and "Shake it"** have the turning outline, because each is the only next step once the choice is made. They are not counted among the presses that only move on.
+
+6. **The close look of the corner stands at the foot of the evidence column.** The proud plan does not say where in the column it goes. At the top it hid half of Zara's helmet.
+7. **When Bobbin measures the corner** it stands at the plan's place for "Hold" (700, 286). At its old place on Zara's right the new card hid its figure. The plan does not speak about "Measure".
 
 ## Level 3, Docking Duel (added by its builder)
 
@@ -66,7 +69,7 @@ This file is for the director. Nothing in it is shown to a child.
 
 1. **"One orbit" (W-R24) is not shown.** The strip already carries "Night" and "90:00", and a third word did not fit beside them at a readable size.
 2. **The first run of the day lasts 18 seconds and later ones 9 seconds,** so that the child does not wait as long for a second try.
-3. **A card that lies in a lane shows only its picture.** Its name is on the card in the row and on its back.
+3. **A card in a lane.** Decided on 23 December 2026 by `game/PROUD-PLAN.md` and carried out: it keeps its picture and its name.
 
 ## Level 6, Station Expansion Day (added by its builder)
 
@@ -74,11 +77,12 @@ This file is for the director. Nothing in it is shown to a child.
 2. **"Run the day again"** has the same order of jobs and the same jars as the first time. WORDS-WRITTEN.md has no sentences for another order.
 3. **The clock stands still** only for "Pause" and for the places where the child is asked to read or choose.
 4. **The five sunrises** are shown as five small Suns on the clock strip.
-5. **Florence's sentence after the choice about the hose** is only the name of the choice, "Do it now" or "After a sleep", while Zara does the job or the crew sleeps. WORDS-WRITTEN.md has no sentence for those moments.
+5. **Florence's sentence after the choice about the hose** is only the name of the choice, "Do it now" or "After a sleep", while Zara does the job or the crew sleeps. This was the case until 23 December 2026. Decided on 23 December 2026 by `game/PROUD-PLAN.md` and carried out: the band now has a sentence for each of them (PP-D3 and PP-D4).
+6. **The hose at night takes 15 minutes in the level.** The brief and `station/day-model.js` allow 20 minutes at night, but the written sentences W-E14 and PP-D3 say fifteen. Florence is never wrong, so the level uses 15 minutes in both cases. The model file was not changed. The director may prefer 20 minutes and other sentences.
 
 ## Level 7, Space Station Studio (added by its builder)
 
-1. **Rooms that can be clicked in the picture have no yellow on them,** because a yellow ring on every room hid the child's own colours. The pointer changes over them. This departs from the rule that everything pressable stands out, so the director should decide.
+1. **Rooms that can be clicked in the picture have no yellow on them,** because a yellow ring on every room hid the child's own colours. The pointer changes over them. This departs from the rule that everything pressable stands out, so the director should decide. Decided on 23 December 2026 by `game/PROUD-PLAN.md` and carried out: a small yellow plate with a paint brush stands on every room in the "Rooms" tool.
 2. **Taking away a room** also takes away any room that would then touch nothing.
 3. **The Lab and the "Second lab" hold a Sorter already,** and the child can place another.
 
@@ -89,7 +93,7 @@ This file is for the director. Nothing in it is shown to a child.
 
 ## The closing (added by its builder)
 
-1. **While the Mission Debrief is shown the band keeps W-CL5,** because no sentence is written for it.
+1. **The band during the Mission Debrief.** Decided on 23 December 2026 by `game/PROUD-PLAN.md` and carried out: it shows PP-CL1 and PP-CL2.
 2. **The second question's row** describes the child's first way of sorting the mystery sample, even when a later try went differently. The cargo cards also use the first row when the last one played was the harder row.
 3. **The crystal's screen in the second question** is drawn 174 pixels wide, so that every word on it is at least 14 pixels.
 
@@ -97,5 +101,5 @@ This file is for the director. Nothing in it is shown to a child.
 
 1. **Music.** The owner has not chosen pieces for this game, so it reuses the ones chosen for Eco Town.
 2. **When the game opens and everything is finished,** the three choices stand over the station map. The plan does not say whether they come back on every visit.
-3. **After a replay that changes the Garden's colour or picture,** the Studio does not ask whether to start from the new station (G-1), because the sentence is not written. "Start again" inside the Studio does ask first.
+3. **After a replay that changes the Garden's colour or picture,** the Studio asks whether to start from the new station (G-1, in use since 23 December 2026). A yes removes everything the child made in the Studio, and a no keeps it and does not ask again for the same Garden.
 4. **The separate fact card of the discovery book is not dealt in this game,** because the fact stands on the back of the postcard. The fact can still be opened from "My discoveries".

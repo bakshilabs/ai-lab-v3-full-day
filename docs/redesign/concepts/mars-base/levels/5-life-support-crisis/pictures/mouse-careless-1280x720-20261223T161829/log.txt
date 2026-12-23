@@ -1,0 +1,12 @@
+clicked 4 times during the film
+picture 01-after-the-model.jpg | On the little base, the crew went to the faults at once. After 3 minutes and 45 seconds the air gauge showed 8, the heat gauge 5 and the water gauge 3.
+picture 02-flag-double-click.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 03-wrong-stage.jpg | That part was in order, so there was nothing to mend.The work there bumped the pump’s valve shut, so the water line needs a repair too.
+clicked 4 times during the film
+picture 04-lost.jpg | The storm was lost this time. Everybody is safe and warm in the rover, and the stages you opened are still marked.
+picture 05-other-response.jpg | The storm was lost this time. Everybody is safe and warm in the rover, and the stages you opened are still marked.
+counts {"nexts":4,"moveOn":0,"decisions":3,"tests":3,"firstAction":56.46210000000149,"longest":15.18870000000298,"seconds":307.501200000003}
+record {"set":"A","response":"trace","tried":["trace"],"repairs":[{"system":"air","stage":"sensor","right":true,"opened":false,"at":0},{"system":"heat","stage":"brain","right":false,"opened":true,"at":16}],"seconds":240,"lowest":{"air":10,"heat":2,"water":0},"wrong":1,"blind":1,"lost":1,"survived":false}
+steps start alarm told-1 responses model responses base told-2 line-air line-air line-air line-air line-air line-air line-air line-air line-air line-air base line-heat line-heat line-heat line-heat line-heat line-heat base lost result responses
+on the device {"crisisLost":{"set":"A","response":"trace","tried":["trace"],"repairs":[{"system":"air","stage":"sensor","right":true,"opened":false,"at":0},{"system":"heat","stage":"brain","right":false,"opened":true,"at":16}],"seconds":240,"lowest":{"air":10,"heat":2,"water":0},"wrong":1,"blind":1,"lost":0,"survived":false}} |  | 
+No faults.

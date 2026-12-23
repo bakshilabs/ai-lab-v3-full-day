@@ -48,3 +48,15 @@ The words wait at the two pages of instructions and the last screen.
 - The papers of the earlier tries are 96 by 60 and show their cards' names under the pointer.
 
 @@CHECKED@@
+
+## Pictures above 0.10 per cent in the colour check
+
+The run is `pictures/play-sample-1280x720-20261223-163337/`. The cut-outs are in `pictures/colour-cut-outs/`. The review said to repair none of them in this round.
+
+| Picture | Per cent | Place | Cut-out |
+|---|---|---|---|
+| 14-order-storm-25.jpg | 0.13 | near 580 across and 180 down | `14-order-storm-25.jpg` |
+| 15-order-marks.jpg | 0.15 | near 500 across and 500 down | `15-order-marks.jpg` |
+| 16-full.jpg | 0.14 | near 780 across and 220 down | `16-full.jpg` |
+| 18-needs-storm-10.jpg | 0.12 | near 620 across and 180 down | `18-needs-storm-10.jpg` |
+| 20-needs-marks.jpg | 0.11 | near 500 across and 500 down | `20-needs-marks.jpg` |

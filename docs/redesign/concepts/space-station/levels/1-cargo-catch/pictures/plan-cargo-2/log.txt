@@ -1,0 +1,3 @@
+picture 01-nine.jpg step nine
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/1-cargo-catch/pictures/plan-cargo-2/sheet.jpg
+no page errors

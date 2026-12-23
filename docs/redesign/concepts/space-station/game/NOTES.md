@@ -41,3 +41,49 @@ Two earlier folders named `play-straight-1280x720` hold plays that stopped at a 
 ## Not checked
 
 Smooth movement, sound and music have not been judged by a person. The length with a real child has not been measured.
+
+## Proud plan carried out
+
+This is the round of 23 December 2026. It follows `PROUD-PLAN.md`, item by item. The words are the writer's, unchanged.
+
+| Item | What was done |
+|---|---|
+| 1, Spacewalk Fix, the corner repair | Done, with two differences. The close look of the corner stands at the foot of the evidence column, because at the top it hid half of Zara's helmet. When Bobbin measures the corner it stands at the plan's place for "Hold", because the new close look hid its figure at the old place. Half of Zara's face is still in shadow, and her eyes and mouth can be seen. |
+| 2, Station Expansion Day, names, clock, bubbles and orbit number | Done. While Reach carries the Garden along its path, the Garden passes close under the clock's label for a moment. |
+| 3, Station Expansion Day, sentences during the hose and the sleep | Done, with one difference. PP-D3 and W-E14 say that the hose takes 15 minutes, but the brief and the model allow 20 at night. Florence is never wrong, so the level always takes 15 minutes. `station/day-model.js` was not changed. |
+| 4.1, Crew Combo, the band during a run | Done. |
+| 4.2, the closing, the band during the debrief | Done. A click on a card does make it larger, as PP-CL1 says. |
+| 4.3, the opening | Left as it was, as the plan says. |
+| 5, Crew Combo, cards, Tomas and the larger run | Done with the first figure, 13.5, because nothing is cut. One difference: the orbit clock moved up to 4.2 per cent from the top, because the larger station lay behind its words. |
+| 6, the Studio, the tray in two rows and the plates on the rooms | Done. With twelve rooms no plate covers a face. |
+| 7, Cargo Catch, the figures on paper | Done, with one difference. The two rows of marks are in `.cc-strip` and not in `.cc-card`, which is the look panel of a clicked crate. The new paper `.cc-paper` has the plan's place and size and lies under both the figures and the marks. |
+| 8, the closing, the shade | Done. It goes away before the question for the class. |
+| 9.1, Spacewalk Fix, larger pictures of the tries | Done. |
+| 9.2, Station Expansion Day, larger figures | Done. |
+| 9.3, Station Expansion Day, the pink light in the last picture | Done and kept. The three faces measured as bright as before. The picture before is `plan-day/08-lit.jpg` and the one after is `plan-day-3/06-lit.jpg`. |
+| L6-1 to L6-3, CL8-1, CL8-2 | In use. |
+| L2-1 | In use as Florence's first sentence after "Mend it again". The broken bolt now goes to and fro between two corners, so that the sentence is true each time. |
+| G-1 | In use. A yes removes everything that the child made in the Studio, so the sentence is true. A no keeps the station and does not ask again for the same Garden. Both were tried with the mouse. |
+
+### Repaired on the way
+
+1. In Station Expansion Day Florence went on saying that nobody had a job after the child had given it, when the Garden was being carried or bolted on. She now returns to the sentence about the rings.
+2. In Spacewalk Fix the old bolts did not come back into the frame at "Mend it again".
+
+### The pictures that the plan asked for
+
+They are in the levels' `pictures/` folders. Spacewalk Fix: `plan-walk-3` (Bobbin's place for measuring was moved after it) and `play-sample-1280x720-20261223-162505`. Station Expansion Day: `plan-day` and `plan-day-3`. Crew Combo: `plan-crew`, `plan-crew-2` and `plan-crew-3`. The Studio: `plan-studio`, and the question in `garden-changed-1280x720-20261223-161136`. Cargo Catch: `plan-cargo` and `plan-cargo-2`. The closing: `plan-closing`.
+
+### The plays
+
+| Run at 1280 by 720 | Folder |
+|---|---|
+| Cargo Catch | `play-sample-1280x720-20261223-170441` |
+| Spacewalk Fix | `play-sample-1280x720-20261223-162505` |
+| Crew Combo | `play-sample-1280x720-20261223-164123` |
+| Station Expansion Day | `play-sample-1280x720-20261223-163130` |
+| The Studio | `play-sample-1280x720-20261223-165204` |
+| The closing | `play-sample-1280x720-20261223-170143` |
+| Spacewalk Fix, played again after the end | `play-again-1280x720-20261223-170857` |
+| Station Expansion Day, played again after the end | `play-again-1280x720-20261223-171901` |
+@@GAME@@

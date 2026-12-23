@@ -12,3 +12,4 @@ Each point says what the brief left open, and the smallest thing that was done. 
 8. **W8.15 stands in the band during the last two steps.** The brief gives it for the hand-over, and no other sentence is written for the rise of the camera.
 9. **The gap in Longridge** is built from plain blocks in this folder, because the ground of the landing place has no ridge.
 10. **At Pale Pan the sun stands a little higher,** because the brown cliff of Longridge is on that side and hid it. The brief gives its place across the picture and not its height.
+11. **The lit ground beside the ramp is as light as the sky.** The hatch lamp that the brief asks for lights it (measured `#d08d7e`, lightness 65, beside a sky of 56 to 66). The ground outside the lamp is 19 points or more darker than the sky at the same side. The lamp is left as it is, because it also lights the three faces.

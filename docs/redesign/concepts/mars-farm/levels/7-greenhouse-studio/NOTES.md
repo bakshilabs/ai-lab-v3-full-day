@@ -27,3 +27,7 @@ The garden is kept by the shared frame for creative activities under `marsfarm.s
 - The dome is one light place, and the red ground outside is behind its ribs, so the picture is paler than those of the levels.
 - Leila is behind the far edge of the grid for part of her walk and is then less than 150 pixels tall.
 - Movement, sound and glow have not been judged by a person, and the speed on a real laptop has not been measured.
+
+## Pictures above 0.10 per cent in the colour check
+
+None in `pictures/play-sample-1280x720-20261223-144618/`.

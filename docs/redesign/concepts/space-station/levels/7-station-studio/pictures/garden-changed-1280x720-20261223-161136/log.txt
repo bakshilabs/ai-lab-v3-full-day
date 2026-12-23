@@ -1,0 +1,10 @@
+saved {"v":1,"from":{"colour":"pink","emblem":"leaf"},"rooms":[{"kind":"hub","place":[3,1],"colour":null,"things":[null,null,null]},{"kind":"dome","place":[3,2],"colour":null,"things":[null,null,null]},{"kind":"lab","place":[4,1],"colour":null,"things":[null,null,null]},{"kind":"bunk","place":[2,1],"colour":null,"things":[null,null,null]},{"kind":"garden","place":[1,1],"colour":"pink","things":[null,null,null]},{"kind":"gym","place":[2,0],"colour":"teal","things":[null,null,null]}],"crew":[],"card":true}
+picture 01-question.jpg step garden-changed
+picture 02-kept.jpg step invite
+after no {"v":1,"from":{"colour":"blue","emblem":"star"},"rooms":[{"kind":"hub","place":[3,1],"colour":null,"things":[null,null,null]},{"kind":"dome","place":[3,2],"colour":null,"things":[null,null,null]},{"kind":"lab","place":[4,1],"colour":null,"things":[null,null,null]},{"kind":"bunk","place":[2,1],"colour":null,"things":[null,null,null]},{"kind":"garden","place":[1,1],"colour":"pink","things":[null,null,null]},{"kind":"gym","place":[2,0],"colour":"teal","things":[null,null,null]}],"crew":[],"card":true}
+asked again after no: invite
+step garden-changed
+picture 03-started-again.jpg step invite
+after yes  {"v":1,"from":{"colour":"orange","emblem":"star"},"rooms":[{"kind":"hub","place":[3,1],"colour":null,"things":[null,null,null]},{"kind":"dome","place":[3,2],"colour":null,"things":[null,null,null]},{"kind":"lab","place":[4,1],"colour":null,"things":[null,null,null]},{"kind":"bunk","place":[2,1],"colour":null,"things":[null,null,null]},{"kind":"garden","place":[1,1],"colour":"orange","things":[null,null,null]}],"crew":[],"card":true}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/7-station-studio/pictures/garden-changed-1280x720-20261223-161136/sheet.jpg
+0

@@ -14,6 +14,6 @@ export const W = {
   sofar: { 1: ['rovers', 'lamps', 'heating', 'shutters'].map((q) => [FO[q], q]), 2: ['rovers', 'lamps', 'heating', 'shutters'].map((q) => [FO[q], q]), 3: ['rovers', 'lamps', 'heating', 'water'].map((q) => [FO[q], q]) },
   tonight: { 1: [[PUMP, 'water'], ['A dust storm is due at the Landing Field before dawn.', 'shutters'], [FILTER, 'heating']], 2: [['A lamp in the Greenhouse has started to flicker.', 'lamps'], [CALM, 'shutters'], [FILTER, 'heating']], 3: [[PUMP, 'water'], ['A heater at the Base is making a rattling noise.', 'heating'], [CALM, 'shutters']] },
   tries: ['First night', 'Second try', 'Third try', 'Try {n}'], names: { lamps: 'Greenhouse lamps', water: 'Water', rovers: 'Rovers', heating: 'Heating', shutters: 'Shutters' }, notch: { self: 'Acts by itself', checked: 'Acts on checked orders only', stopped: 'Stopped' },
-  w21: '[W5.21]',   // the button that leaves a night's result
-  w22: '[W5.22]',   // Florence's sentence beside Noor's bubble on the first page
+  w21: 'Go on to the morning',   // the button that leaves a night's result
+  w22: 'The five pictures on the window sill show these five services.',   // Florence's sentence beside Noor's bubble on the first page
 };

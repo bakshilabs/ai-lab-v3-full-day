@@ -43,3 +43,7 @@ Counts in the last story: 5 presses that only move on, 25 decisions and 5 presse
 ## Not checked
 
 The smoothness of the movement, the sounds, and the length with a real child.
+
+## Changed on 23 December 2026
+
+The proud plan's changes to this level are listed in `../../game/NOTES.md`, "Proud plan carried out". Where the text above differs, that list holds. The play after the changes is `play-sample-1280x720-20261223-162505`, which reached the last step with no page errors.

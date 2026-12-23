@@ -46,3 +46,7 @@ Counts in the sample runs: 5 presses that only move on, 5 decisions, 7 presses o
 ## Not checked
 
 The smoothness of the movement, the sounds, the feel of the catch, the length with a real child, "The same crates" played to its end, and "Pause" pressed in the middle of a catch.
+
+## Changed on 23 December 2026
+
+The proud plan's changes to this level are listed in `../../game/NOTES.md`, "Proud plan carried out". Where the text above differs, that list holds. The play after the changes is `play-sample-1280x720-20261223-170441`, which reached the last step with no page errors.

@@ -1,0 +1,19 @@
+toy rover: lifted, answered the click
+1 toys answered
+1 of 1 toys were in the open
+picture 01-toys.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+picture 02-slip.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+the slip covers nothing that can be pressed
+picture 03-slip.jpg | In the decision, the answer “the Common Room is empty” went in, and the card “lights off in the Common Room” came out.
+the slip covers nothing that can be pressed
+picture 04-stamp-in-hand.jpg | In the decision, the answer “the Common Room is empty” went in, and the card “lights off in the Common Room” came out.
+picture 05-slip.jpg | At the sensor’s end of the data pipe there is movement in the Common Room. At Keeper’s end there is no movement.
+the slip covers nothing that can be pressed
+picture 06-first-case-again.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+{"n":1,"open":null,"stamps":{},"marked":null,"undo":null,"line":3,"probe":"soil","room":"common","minutes":0,"changed":[],"paused":false}
+counts {"nexts":5,"moveOn":0,"decisions":6,"tests":5,"firstAction":91.99360000000149,"longest":20.33479999999702,"seconds":1293.5711000000015}
+record {"case1":{"opened":[],"changed":[],"found":true},"case2":{"opened":["sensor","brain","brain"],"changed":[],"first":"sensor","line":3}}
+steps start told-1 told-2 symptom-1 chase-1 chase-1 chase-1 chase-1 repairing trail-1 case-2 chase-2 chase-2 changing still-watering chase-2 line line-result trail-2 handover again chase-1
+on the device {"chase":{"case1":{"opened":["action","decision","data"],"changed":[],"found":true},"case2":{"opened":["sensor","brain","brain"],"changed":[],"first":"sensor","line":3}}} | {"done":[4],"complete":false,"attempt":1} | {"v":1,"got":{"chase.symptoms":1,"chase.two":1,"chase.sequence":1},"card":0,"told":0}
+picture 07-second-visit.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+No faults.

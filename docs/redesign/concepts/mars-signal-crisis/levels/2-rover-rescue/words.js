@@ -11,6 +11,6 @@ export const W = {
   w24: { ridge: 'Pebble took the ridge road and delivered the camera lens.', turned: 'Pebble turned back from the old canyon track and delivered the camera lens.', towed: 'Pebble did not deliver the camera lens, and it had to be towed back.', back: 'Tumble came back from the dune cut and took the marked road.', towed2: 'Tumble did not reach the marked road, and it had to be towed back.' },
   w25: 'The rover reached the soft sand and is stuck. It will be towed back, and you can run the road again.', w26: 'The rover was left with no order that it could carry out, so its load did not arrive. You can run the road again.', w27: 'Posts left before the soft sand',
   marked: 'Take the marked road at the fork', back: 'Stop, turn round and come back to the fork', wait: 'Stop and wait', kite: 'Kite is overhead', noKite: 'Kite is not overhead yet',
-  w28: '[W2.28]',   // the button that leaves Pebble's result for the north road
-  w29: '[W2.29]',   // the button that leaves Tumble's result for the way home
+  w28: 'Go to the north road',   // the button that leaves Pebble's result for the north road
+  w29: 'Start the drive home',   // the button that leaves Tumble's result for the way home
 };

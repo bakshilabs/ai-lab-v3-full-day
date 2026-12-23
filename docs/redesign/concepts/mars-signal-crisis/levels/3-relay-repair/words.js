@@ -30,5 +30,5 @@ export const W = {
   w22b: 'You switched the mended mast on first, and you tested it afterwards.',
   w23: 'A beam cannot go there. Choose one of the places whose ring is raised.',
   w24a: 'In the order they came', w24b: 'Emergency messages first',
-  w25: '[W3.25]',   // the button that leaves an evening's result for the rest of the evening
+  w25: 'Carry on with the evening',   // the button that leaves an evening's result for the rest of the evening
 };

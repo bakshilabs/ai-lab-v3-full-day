@@ -1104,3 +1104,13 @@ These are listed in `game/NEW-WORDS.md`.
 
 **W5.22.**
 > The five pictures on the window sill show these five services.
+
+## Part: proud plan
+
+These are listed in part 6 of `game/PROUD-PLAN.md`.
+
+**PW1.** The button on the ridge map that starts the mission again. These are the words the other games already use on their maps, so the button keeps them. It does not use “Replay Mission”, because the child may click it before the mission is finished.
+> Start a new game
+
+**PW2.** This replaces W9.16. The flagpole cannot be clicked, so the sentence now names the sign that the child clicks.
+> You fixed your rule to the Signal House door. Now you can build a network of your own, or click Morning in the Yard to finish.

@@ -7,3 +7,4 @@
 5. A piece shows its name only under the pointer, as the brief asks. The two views' button and the turning buttons have words or a plain picture.
 6. The question before everything is cleared is the shared shell's own sentence.
 7. Pieces and places keep a small distance from one another when they are put down, but on a plain with twelve pieces the places to press can still overlap in the picture. The nearer one answers.
+8. Mop sits at (150, 482), which is just past the left end of the bench's shelf, so the shelf has a short lower board there for Mop to sit on.

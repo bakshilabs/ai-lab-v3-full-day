@@ -1,5 +1,5 @@
 // Mars Signal Crisis: the sky, the light and the air of every hour (DIRECTION.md, "Time and light through the hour"). The same sky as Mars Base's, with this game's own hours.
-//   LOOKS    one entry for each time of the hour;  makeSky(scene) gives { set(look), tick(t, dt), moons, dust(k) }.  dust(k): 0 is still air, 1 is the storm, streaming from left to right
+//   LOOKS    one entry for each time of the hour;  makeSky(scene) gives { set(look), blend(from, to, k), tick(t, dt), moons, dust(k) }.  dust(k): 0 is still air, 1 is the storm, streaming from left to right
 import { THREE, canvasTex, flat } from './mats.js';
 // sky: [top, middle, horizon]; sun: [colour, power, direction it comes from]; hemi: [from the sky, from the ground, power]; fog: thickness; glow: [colour, strength] round the low sun, which is cool and blue on Mars; stars and moons from 0 to 1; lamps: how strongly the rooms are lit; dust: the storm
 const day = { stars: 0, moons: 0, dust: 0, lamps: 0.7 };
@@ -11,6 +11,7 @@ export const LOOKS = {
   evening: { ...day, sky: ['#141c44', '#2a3768', '#56608f'], sun: ['#a9bcf2', 0.9, [-0.5, 0.6, 0.6]], hemi: ['#7484c0', '#463a50', 1.15], fog: 0.005, glow: ['#6a7ab8', 0.15], stars: 1, moons: 1, lamps: 1 },
   night: { ...day, sky: ['#131a42', '#28346a', '#5b669c'], sun: ['#a9bcf2', 1.0, [-0.5, 0.62, 0.5]], hemi: ['#7688c8', '#4a3f5a', 1.2], fog: 0.005, glow: ['#7c8cc8', 0.12], stars: 1, moons: 1, lamps: 1 },
   dawn: { ...day, sky: ['#1b2a5e', '#3f67a6', '#9cc6de'], sun: ['#c8dcff', 1.5, [0.55, 0.5, 0.62]], hemi: ['#a2b6e2', '#6c5262', 1.3], fog: 0.0036, glow: ['#a8e0fa', 0.85], stars: 0.6, moons: 0.5, lamps: 1, sunSky: [0.62, 0.02, -0.78] },
+  sunrise: { ...day, sky: ['#3a5a9c', '#7fb0d8', '#d6ecf5'], sun: ['#c8dcff', 1.5, [0.55, 0.5, 0.62]], hemi: ['#a2b6e2', '#6c5262', 1.8], fog: 0.0036, glow: ['#a8e0fa', 1.0], stars: 0.1, moons: 0.2, lamps: 1, sunSky: [0.62, 0.02, -0.78] },   // dawn, four seconds later (../game/PROUD-PLAN.md, P2)
   morning: { ...day, sky: ['#b48a72', '#dfb193', '#f6d6bd'], sun: ['#fff0dc', 3.1, [0.6, 0.52, 0.55]], hemi: ['#f2e4dc', '#a87660', 1.45], fog: 0.0040, glow: ['#b8dcf0', 0.5], sunSky: [0.7, 0.2, -0.7] },
   room: { ...day, sky: ['#141c44', '#2a3768', '#56608f'], sun: ['#ffdcb0', 1.2, [-0.4, 0.8, 0.6]], hemi: ['#a9b2dc', '#6a5560', 1.0], fog: 0.005, glow: ['#6a7ab8', 0.1], stars: 1, moons: 1, lamps: 1 },
 };
@@ -34,6 +35,8 @@ export function makeSky(s) { const { scene, sun, hemi } = s, u = { top: { value:
   const S = { dome, moons, stars, wind, look: null, at: [0, 0],
     set(L) { S.look = L; u.top.value.set(L.sky[0]); u.mid.value.set(L.sky[1]); u.hor.value.set(L.sky[2]); u.sunDir.value.set(...L.sunSky || L.sun[2]); u.glowCol.value.set(L.glow[0]); u.glowK.value = L.glow[1]; sm.opacity = L.stars * 0.9; for (const m of moons) m.material.opacity = L.moons; scene.fog = new THREE.FogExp2(L.sky[2], L.fog); scene.background = null;
       sun.color.set(L.sun[0]); sun.intensity = L.sun[1]; hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2]; S.focus(S.at, S.half || 24); S.dust(L.dust || 0, L.moons > 0.1); },
+    // a straight blend of every figure and colour from one look to another, 0 to 1; the haze keeps its object
+    blend(A, B, k) { const c = (a, b, to) => to.set(a).lerp(new THREE.Color(b), k), n = (a, b) => a + (b - a) * k; [u.top, u.mid, u.hor].forEach((q, i) => c(A.sky[i], B.sky[i], q.value)); c(A.glow[0], B.glow[0], u.glowCol.value); u.glowK.value = n(A.glow[1], B.glow[1]); sm.opacity = n(A.stars, B.stars) * 0.9; for (const m of moons) m.material.opacity = n(A.moons, B.moons); if (scene.fog) { c(A.sky[2], B.sky[2], scene.fog.color); scene.fog.density = n(A.fog, B.fog); } c(A.sun[0], B.sun[0], sun.color); sun.intensity = n(A.sun[1], B.sun[1]); c(A.hemi[0], B.hemi[0], hemi.color); c(A.hemi[1], B.hemi[1], hemi.groundColor); hemi.intensity = n(A.hemi[2], B.hemi[2]); },
     sunAt(d) { u.sunDir.value.copy(d).normalize(); },
     // the sun's shadows are drawn round one place, half as wide as `half`
     focus(at, half = 24, y = 0) { S.at = at; S.half = half; const d = new THREE.Vector3(...S.look.sun[2]).normalize(); sun.target.position.set(at[0], y, at[1]); sun.position.copy(sun.target.position).addScaledVector(d, 70); Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 160 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.radius = 3; sun.target.updateMatrixWorld(); },

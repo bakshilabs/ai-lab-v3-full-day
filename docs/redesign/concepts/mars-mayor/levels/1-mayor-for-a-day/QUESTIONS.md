@@ -17,3 +17,4 @@
 ## After the design agent's answers
 
 Every point above was answered in `ANSWERS.md` and carried out as it says there. Points 2 and 3 no longer describe the level: the two sentences stand on a page of their own, and the signs belong to the city. In the film of card 6 with a person, the notice moved to the left so that no post stands before a face; the design agent has not seen that yet.
+- **The outline on a card the child decided.** ANSWERS.md, repair 8, moves the outline to "See another way" only when the clock ran out, and it is built so. Rule 11 for the later levels gives it for every result with a cross. Should level 1 follow rule 11 for the cards that the child decided as well?

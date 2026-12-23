@@ -5,4 +5,4 @@
 .cr-lane { all: unset; position: absolute; box-sizing: border-box; border: 5px solid #ffd257; border-radius: 10px; box-shadow: 0 0 0 2px #1f2a44, inset 0 0 0 2px #1f2a44; cursor: pointer; pointer-events: auto; background: rgba(255, 210, 87, .16); }
 .st-job .cr-back { display: none; font: 700 14px/15.5px var(--ui-body); color: #1f2a44; padding: 0 1px; } .st-job.back > canvas, .st-job.back > span:not(.cr-back) { display: none !important; } .st-job.back .cr-back { display: block; } .st-job.back { height: auto !important; min-height: 112px; padding: 5px 3px !important; z-index: 6; background: #fffaf0 !important; width: 118px !important; } .st-job { z-index: 2; }
 .cr-chip { position: absolute; transform: translate(-50%, -100%); width: 64px; height: 52px; } .cr-chip canvas { width: 64px; height: 52px; }
-.cr-clock { position: absolute; left: 0; right: 26%; top: 14.5%; text-align: center; } .cr-clock > span { display: block; }
+.cr-clock { position: absolute; left: 0; right: 26%; top: 4.2%; text-align: center; } .cr-clock > span { display: block; }

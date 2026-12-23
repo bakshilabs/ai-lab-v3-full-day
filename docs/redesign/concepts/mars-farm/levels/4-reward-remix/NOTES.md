@@ -45,3 +45,7 @@ The words wait at the three pages of instructions and the last screen.
 - The old card with its tag stands lower than before, so that it does not lie over the fourth rod.
 
 @@CHECKED@@
+
+## Pictures above 0.10 per cent in the colour check
+
+None in `pictures/play-sample-1280x720-20261223-154607/`.

@@ -280,3 +280,47 @@ Florence says: We have landed on Mars. Mars Expedition Studio is next, where you
    picture 195-studio-mast.jpg | step drive | outline on nothing
    Florence: This is an old weather mast from an earlier expedition in our story, and its cups still turn.
    picture 196-studio-camera-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 197-studio-camera-1-nearer.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 198-studio-photograph-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 199-studio-sunset.jpg | step drive | outline on nothing
+   picture 200-studio-high-step-sets-off.jpg | step drive | outline on nothing
+   Dawdle did not come to step in the 90 seconds that this drive has inside the joined game; the part played by itself drives there
+   picture 201-studio-high-step.jpg | step drive | outline on nothing
+   Florence: A little whirl of dust is moving on the skyline.
+   picture 202-studio-camera-2.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 203-studio-camera-2-nearer.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 204-studio-photograph-2.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 205-studio-album.jpg | step album | outline on nothing
+   picture 206-studio-print.jpg | step print | outline on nothing
+   picture 207-studio-take-it-out.jpg | step print | outline on nothing
+   picture 208-studio-album-after.jpg | step album | outline on nothing
+   picture 209-studio-after-a-reload.jpg | step drive | outline on nothing
+   no counts Cannot read properties of null (reading 'times')
+   minutes on the wall clock 12.5
+picture 210-chart-before-closing.jpg
+Florence says: Your album is saved. Blue at Sunset is next, where we look back at landing day. | marks {"flags":4,"bouncers":2,"glides":1,"descents":1,"changes":2,"petrel":1,"flag":1,"dawdle":1}
+== closing
+   picture 211-closing-arrive.jpg | step arrive | outline on BUTTON btn sun ins-next Next
+   picture 212-closing-debrief.jpg | step debrief | outline on BUTTON btn sun next Go on
+   picture 213-closing-debrief-2.jpg | step debrief-2 | outline on BUTTON btn sun next Go on
+   picture 214-closing-ask.jpg | step ask | outline on BUTTON btn sun ins-next Next
+   picture 215-closing-q1.jpg | step q1 | outline on nothing
+   picture 216-closing-q1-hint.jpg | step q1 | outline on BUTTON btn dq-on Go on
+   picture 217-closing-q1-yes.jpg | step q1 | outline on BUTTON btn sun next dq-on Next question
+   picture 218-closing-q2-clue.jpg | step q2 | outline on nothing
+   picture 219-closing-q2-yes.jpg | step q2 | outline on BUTTON btn sun next dq-on Next question
+   picture 220-closing-q3.jpg | step q3 | outline on nothing
+   picture 221-closing-q3-b.jpg | step q3 | outline on BUTTON btn dq-on Go on
+   picture 222-closing-q3-shown.jpg | step q3 | outline on BUTTON btn sun next dq-on Go on
+   picture 223-closing-reveal.jpg | step reveal | outline on BUTTON btn sun next Go on
+   picture 224-closing-reveal-2.jpg | step reveal | outline on BUTTON btn sun next Keep the postcard
+   picture 225-closing-class.jpg | step class | outline on BUTTON btn sun ins-next Next
+   picture 226-closing-handover.jpg | step handover | outline on BUTTON btn sun ins-next Next
+   picture 227-closing-end.jpg | step end | outline on BUTTON btn sun ins-next Finish
+   kept on the device ["{\"answers\":{\"q1\":\"c\",\"q2\":\"a\",\"q3\":\"b\"}}","{\"attempt\":1,\"complete\":true,\"badge\":\"mars-navigator\",\"postcard\":true,\"stamp\":true}",36135]
+   Finish leads to http://localhost:9430/concepts/world/mars/index.html?from=mland
+   no counts Cannot read properties of null (reading 'times')
+   minutes on the wall clock 10.0
+after "Finish" the page is /world/mars/index.html?from=mland
+picture 228-chart-map-of-mars.jpg
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/game/pictures/play-straight-1366x768-20261223-142511/sheet.jpg | pictures 228 | slips 7 | faults 0

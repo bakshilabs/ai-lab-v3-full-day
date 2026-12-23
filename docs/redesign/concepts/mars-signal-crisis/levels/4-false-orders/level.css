@@ -11,6 +11,6 @@
 .fo-log { position: absolute; left: 25px; top: 108px; width: 200px; height: 44px; background: #fbf6ea; z-index: 5; pointer-events: none; animation: b-pop .2s ease-out; }
 .fo-clock { position: absolute; left: 1146px; top: 30px; z-index: 4; pointer-events: none; }
 .b-hot.edge { border-radius: 9px; }
-/* the lamp's glass is dark while a result shows, because no card lies on it */
-.fo-off { position: absolute; left: -366px; top: 223px; width: 588px; height: 210px; background: rgba(18,22,40,.72); border-radius: 4px; }
+/* the card that lies in the lamp's tray while its result shows only tells; the names of the rails stand over the cards' plates */
+.fo-lain { pointer-events: none; transition: none; } .fo-rail { z-index: 9; }
 .fo-card.rail > .b-mark { left: auto !important; right: -3px !important; top: -6px !important; }

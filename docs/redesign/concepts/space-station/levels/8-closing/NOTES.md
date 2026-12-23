@@ -43,3 +43,7 @@ Counts in the last story: 4 presses that only move on, 3 decisions and 2 presses
 ## Not checked
 
 The second and third questions with an empty record, the movement of the sunrise, the sounds, and the length with a real child.
+
+## Changed on 23 December 2026
+
+The proud plan's changes to this level are listed in `../../game/NOTES.md`, "Proud plan carried out". Where the text above differs, that list holds. The play after the changes is `play-sample-1280x720-20261223-170143`, which reached the last step with no page errors.

@@ -1,0 +1,4 @@
+picture 01-run-stop.jpg step run
+picture 02-run.jpg step run
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/5-crew-combo/pictures/plan-crew-3/sheet.jpg
+no page errors

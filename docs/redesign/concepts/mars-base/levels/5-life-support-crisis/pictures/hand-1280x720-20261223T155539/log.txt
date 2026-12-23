@@ -17,3 +17,7 @@ picture 12-air-inside-sensor.jpg | This is the air sensor. One side shows what i
 picture 13-slip.jpg | The sensor shows 9, but your tester beside it shows 4.
 the slip covers nothing that can be pressed
 picture 14-air-second-source.jpg | The sensor shows 9, but your tester beside it shows 4.
+FAULT: stopped: page.waitForFunction: Timeout 240000ms exceeded.     at async flagOn (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/levels/5-life-support-crisis/play.mjs:10:43)
+{"step":"line-air","targets":{"stage-data":[418,479],"stage-brain":[492,172],"stage-decision":[622,172],"stage-action":[735,300],"pause":[881,648],"base":[1066,648],"tester":[1228,648]},"state":{"sys":"air","open":"sensor","clock":0,"flag":false,"response":"hand","set":"A","lost":0,"gauges":{"air":10,"heat":10,"water":10},"shown":{"air":"10","heat":"10","water":"10"},"faults":{"air":["sensor"],"heat":["data"],"water":["brain"]},"busy":{"air":null,"heat":null,"water":null},"tried":["hand"],"paused":false}}
+picture 15-stopped.jpg | The sensor shows 9, but your tester beside it shows 4.
+1 FAULTS

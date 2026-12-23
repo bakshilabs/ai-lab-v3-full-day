@@ -46,3 +46,11 @@ The words wait at the pages of instructions, the page after Dibber stops, the cu
 - After the other crate is sent, Florence says W56b with the crate's own numbers. She says W56 only when the crate holds 20 tomatoes and fills 12 plates.
 
 @@CHECKED@@
+
+## Pictures above 0.10 per cent in the colour check
+
+The run is `pictures/play-sample-1280x720-20261223-155213/`. The cut-outs are in `pictures/colour-cut-outs/`. The review said to repair none of them in this round.
+
+| Picture | Per cent | Place | Cut-out |
+|---|---|---|---|
+| 22-sent-own.jpg | 0.10 | near 500 across and 380 down | `22-sent-own.jpg` |

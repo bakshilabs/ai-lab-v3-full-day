@@ -45,3 +45,7 @@ Counts in the last story: 2 presses that only move on, 18 decisions and 5 presse
 ## Not checked
 
 The pace of the day at 60 pictures a second, the sounds, and the length with a real child.
+
+## Changed on 23 December 2026
+
+The proud plan's changes to this level are listed in `../../game/NOTES.md`, "Proud plan carried out". Where the text above differs, that list holds. The play after the changes is `play-sample-1280x720-20261223-163130`, which reached the last step with no page errors.

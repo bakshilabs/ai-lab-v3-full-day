@@ -1,0 +1,43 @@
+== opening
+picture 001-opening-title.jpg
+picture 002-opening-map.jpg
+picture 003-opening-sign.jpg
+picture 004-opening-ride-1.jpg
+picture 005-opening-ride-2.jpg
+picture 006-opening-hatch.jpg
+picture 007-opening-told-1.jpg
+picture 008-opening-told-2.jpg
+picture 009-opening-told-3.jpg
+picture 010-opening-told-4.jpg
+picture 011-opening-jobs.jpg
+picture 012-opening-bolts.jpg
+picture 013-opening-bolts-asked.jpg
+picture 014-opening-bolts-robot.jpg
+picture 015-opening-bolts-done.jpg
+picture 016-opening-bag.jpg
+picture 017-opening-bag-asked.jpg
+picture 018-opening-bag-robot-stops.jpg
+picture 019-opening-bag-again.jpg
+picture 020-opening-bag-astronaut.jpg
+picture 021-opening-bag-done.jpg
+picture 022-opening-gauges.jpg
+picture 023-opening-gauges-asked.jpg
+picture 024-opening-gauges-florence.jpg
+picture 025-opening-gauges-done.jpg
+picture 026-opening-board.jpg
+picture 027-opening-card-replay.jpg
+picture 028-opening-garden.jpg
+picture 029-opening-garden-chosen.jpg
+picture 030-opening-end.jpg
+   opening: the record {"garden":{"colour":"blue","emblem":"wave"},"opening":{"tried":{"bolts":["robot"],"bag":["robot","astronaut"],"gauges":["florence"]}}}
+   opening: counts null
+   opening: seconds on the level clock, held places left out 
+   opening: stored 
+   opening: discoveries 
+   minutes of the clock on the wall: 7.3
+picture 031-map-before-cargo.jpg
+Florence says: Kestrel is joined to the front of the station. Choose any yellow plate and click it.
+== cargo
+picture 032-cargo-told-1.jpg
+picture 033-cargo-told-2.jpg
+picture 034-cargo-told-3.jpg
