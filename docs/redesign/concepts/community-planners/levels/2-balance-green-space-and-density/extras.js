@@ -1,0 +1,40 @@
+// Level 2: the small objects that the sentences name (ANSWERS.md, faults 7 to 10) and the building of the Top Yard seen from the crew's tower (fault 1). Plain blocks, and the shared place's own block, trees and people; nothing in ../../yard/ is changed.
+import { THREE, b, group, bake, COL } from '../../yard/mats.js';
+import { top, TOPS, TOPY } from '../../yard/site.js';
+import { block, FLOOR } from '../../yard/pieces.js';
+const S01 = (v) => Math.max(0, Math.min(1, v)), RED = '#8e2b34', RED2 = '#741f29', WICKER = '#c79a5e', WICKER2 = '#a87c42';
+
+// not happy, with a face that can be seen: the arms lie folded low on the chest, or hang down, and the head bows only a little
+export function openFace(P, wilf = false) { const pose = P.pose, mood = P.mood, y0 = P.LA.position.y, low = () => { for (const [A, s] of [[P.LA, 1], [P.RA, -1]]) { A.rotation.set(-0.3, 0, s * 0.4); A.f.rotation.set(-1.2, 0, s * 0.9); } };
+  P.pose = (n) => { if (n === 'fold' && wilf) { pose('stand'); P.poseName = 'fold'; } else { pose(n); if (n === 'fold') { low(); if (P.things.ball) P.things.ball.position.set(0, -0.62, 0.6); } } if (wilf) for (const A of [P.LA, P.RA]) A.position.y = n === 'fold' ? y0 - 0.08 : y0; return P; };
+  P.mood = (s) => { mood(s); if (s === 0) { P.pitch = 0.08; P.head.rotation.x = 0.08; } return P; }; return P; }
+
+// Marta's cardigan. wear(0) it hangs on the end post of the line, wear(1) she has it on, and between them it is carried from the one to the other
+export function cardigan(marta) { const body = [], T = marta.torso, box = (p, x, y, z, w, h, d, hex) => { const m = b(p, x, y - h / 2, z, w, h, d, hex, { tex: 'cloth' }); body.push(m); return m; };
+  for (const s of [-1, 1]) box(T, s * 0.225, 0.27, 0, 0.33, 0.88, 0.54, RED); box(T, 0, 0.27, -0.03, 0.2, 0.88, 0.47, RED2); for (const y of [0.45, 0.25, 0.05]) body.push(b(T, 0.09, y, 0.275, 0.05, 0.05, 0.02, '#f0dcc0', { sh: false })); for (const A of [marta.LA, marta.RA]) box(A, 0, -0.18, 0, 0.25, 0.42, 0.28, RED);
+  const hung = new THREE.Group(); hung.userData.live = true; b(hung, 0, -0.95, 0, 0.62, 0.9, 0.16, RED, { tex: 'cloth' }); b(hung, 0, -0.95, 0.085, 0.05, 0.8, 0.02, RED2); for (const s of [-1, 1]) b(hung, s * 0.4, -0.85, 0, 0.18, 0.72, 0.14, RED2, { tex: 'cloth' });
+  const C = { hung, from: [0, 0, 0], u: -1, wear(u) { C.u = u; const on = u >= 0.8; body.forEach((m) => { m.visible = on; m.scale.setScalar(on ? 0.9 + 0.1 * S01((u - 0.8) / 0.2) : 1); }); hung.visible = !on; const k = S01(u / 0.8), e = k * k * (3 - 2 * k), to = [0, 0, 0]; if (k) { const v = marta.torso.getWorldPosition(new THREE.Vector3()), q = marta.root.scale.x; to[0] = v.x; to[1] = v.y + 0.7 * q; to[2] = v.z; } hung.position.set(...C.from.map((v, i) => v + (to[i] - v) * e)); hung.position.y += Math.sin(e * Math.PI) * 0.35; hung.rotation.y = -Math.PI / 2 * (1 - e) + marta.root.rotation.y * e; } };
+  C.wear(0); return C; }
+
+// the washing basket at Marta's feet: a low wicker box with two cloths in it. It rocks when it is clicked
+export function basket(marta) { const g = group(marta.root, 0.62, 0, 0.3); g.userData.live = true; b(g, 0, 0, 0, 0.5, 0.2, 0.36, WICKER, { tex: 'board' }); for (const y of [0.05, 0.12]) b(g, 0, y, 0, 0.52, 0.025, 0.38, WICKER2); b(g, 0, 0.2, 0, 0.54, 0.05, 0.4, WICKER2); b(g, -0.11, 0.22, 0.02, 0.22, 0.1, 0.26, '#ffffff', { rz: 0.15 }); b(g, 0.12, 0.21, -0.02, 0.2, 0.12, 0.26, '#4fb5b0', { rz: -0.2 }); for (const s of [-1, 1]) b(g, s * 0.27, 0.2, 0, 0.03, 0.14, 0.16, WICKER2);
+  return { kind: 'piece', obj: g, p: { seesaw: g } }; }
+
+// the pair who would love a front door: a pram 0.8 long in front of the one with the purse, and a walking frame 0.8 tall held by the other
+export function pramAndFrame(fam) { const [A, C] = fam.people, g = group(fam.root, -0.34, 0, 0.45, -0.3); C.root.position.set(0.56, 0, 0.2); b(g, 0, 0.26, 0, 0.8, 0.28, 0.4, '#3f6fa8'); b(g, 0.02, 0.52, 0, 0.7, 0.05, 0.36, '#fdf3e2'); b(g, 0.27, 0.54, 0, 0.26, 0.26, 0.42, '#2f5583'); b(g, 0.12, 0.7, 0, 0.12, 0.1, 0.42, '#2f5583'); b(g, 0.02, 0.56, 0, 0.13, 0.12, 0.16, '#f3cda8'); b(g, -0.45, 0.52, 0, 0.14, 0.04, 0.04, '#8d939c', { rz: -0.6 }); b(g, -0.52, 0.6, 0, 0.05, 0.05, 0.4, '#2c2f38');
+  for (const x of [-0.28, 0.28]) for (const z of [-0.2, 0.2]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 14), b(g, x, 0.1, z * 0.9, 0.05, 0.2, 0.03, '#8d939c').material.clone()); w.material.color.set('#2c2f38'); w.rotation.x = Math.PI / 2; w.position.set(x, 0.13, z); w.castShadow = true; g.add(w); }
+  const f = group(fam.root, C.root.position.x, 0, C.root.position.z + 0.36); for (const x of [-0.24, 0.24]) for (const z of [-0.14, 0.14]) { b(f, x, 0, z, 0.045, 0.8, 0.045, '#e4e8ee'); b(f, x, 0, z, 0.07, 0.05, 0.07, '#2c2f38'); } for (const x of [-0.24, 0.24]) b(f, x, 0.76, 0, 0.06, 0.05, 0.36, '#2c2f38'); b(f, 0, 0.5, 0.14, 0.5, 0.045, 0.045, '#e4e8ee'); b(f, 0, 0.72, 0.14, 0.5, 0.045, 0.045, '#e4e8ee');
+  g.userData.live = f.userData.live = true; const hold = () => { if (C.poseName !== 'fold') { for (const [H, s] of [[C.LA, -1], [C.RA, 1]]) { H.rotation.set(-0.35, 0, s * 0.02); H.f.rotation.set(-0.75, 0, 0); } } }, mood = C.mood, pose = C.pose; C.pose = (n) => { pose(n === 'wave' ? 'stand' : n); hold(); return C; }; C.mood = (s) => { mood(s); hold(); return C; }; C.pose(C.poseName); return { pram: g, frame: f, A, C }; }
+
+// a flight of five plain steps beside a frame, whose foot is where that pair waits when there is no front door for them
+export function flight(parent) { const g = group(parent); g.userData.live = true; for (let i = 0; i < 5; i++) b(g, 0, 0, -i * 0.42, 1.0, (i + 1) * FLOOR / 5, 0.44, i % 2 ? COL.timber : COL.timberDark, { tex: 'board' }); g.visible = false; return g; }
+
+// the building of the Top Yard: the cloth comes off, brick walls rise floor by floor at the child's heights, and the stepped roof comes last. crew are three people who stand on the planks
+export function rising(parent, floors, crew) { const list = floors.map((n, i) => { if (!n) return null; const [x, y, z] = top(TOPS[i]), g = group(parent, x, y + 0.05, z), full = block(g, n, { i, form: 'full', season: 'spring', lit: 0 }), kids = [...full.children], steps = []; g.userData.live = true;
+      // the shared block is a base, six parts for each floor and three for the roof
+      const take = (from, to, y0) => { const q = group(g, 0, y0, 0); for (const c of kids.slice(from, to)) { c.position.y -= y0; q.add(c); } bake(q); return q; }; take(0, 1, 0); for (let f = 0; f < n; f++) steps.push(take(1 + f * 6, 7 + f * 6, f * FLOOR + 0.05)); const roof = take(1 + n * 6, kids.length, n * FLOOR + 0.05);
+      const pg = group(g), P = block(pg, n, { i, form: 'poles' }), cloth = P.userData.parts.cloth || []; bake(pg); return { i, n, x, y: y + 0.05, z, steps, roof, poles: pg, cloth }; }).filter(Boolean);
+  const gap = list.length > 1 ? 0.36 / (list.length - 1) : 0, DUR = 0.58, now = crew.map(() => null);
+  return { list, pose(k, t = 0) { list.forEach((q, j) => { const u = q.u = S01((k - 0.02 - j * gap) / DUR), m = q.m = S01((u - 0.16) / 0.64) * q.n, r = S01((u - 0.82) / 0.12); q.cloth.forEach((c, f) => { const v = S01(u / 0.16 * 1.6 - (q.n - 1 - f) * 0.6 / Math.max(1, q.n - 1)); c.visible = v < 1; c.scale.y = Math.max(0.02, 1 - v); }); q.steps.forEach((g, f) => { const v = S01(m - f); g.visible = v > 0; g.scale.y = Math.max(0.02, v); }); q.roof.visible = r > 0; q.roof.scale.y = Math.max(0.02, r); q.poles.visible = r < 1; });
+      crew.forEach((c, i) => { const mine = list.filter((q, j) => j % 3 === i), q = mine.filter((v) => v.u > 0).pop() || mine[0] || list[0]; if (!q) { c.root.visible = false; return; } const h = q.u >= 0.94 ? q.n * FLOOR + 0.6 : Math.max(1, Math.min(q.n, Math.floor(q.m) + 1)) * FLOOR + 0.1, to = [q.x - 1.5, q.y + h, q.z + (i - 1) * 0.5], a = now[i]; now[i] = a ? a.map((v, n) => v + (to[n] - v) * 0.4) : to; c.at(now[i][0], now[i][1] + Math.abs(Math.sin(t * 8 + i)) * 0.06, now[i][2]).face(-1.4 + i * 0.3); }); },
+    done() { crew.forEach((c) => c.root.removeFromParent()); } }; }

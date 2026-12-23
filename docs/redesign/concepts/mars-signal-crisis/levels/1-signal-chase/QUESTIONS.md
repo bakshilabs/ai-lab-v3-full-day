@@ -15,3 +15,5 @@ Each point says what the brief left open and what was built, which is the smalle
 11. **Kite's model.** Kite is not overhead at this hour, so its model hangs low at the left end of the wire and not at the middle as in the sample picture.
 12. **The faces.** The people of the shared place look at the pointer, and could turn their backs to the child. This level keeps their look on the near side of the table. The other levels at a table may want the same in `ridge/`.
 13. **A finish without a flag.** The finishing button appears only after a result, so the form of W1.17b for a child who planted no flag is in the code but cannot be reached.
+14. **Double clicks.** A double click on "Next" passed two pages, the second unseen. Built: the second half of a double click does nothing in this level, except on "Take off the last pin". The other levels may want the same in the shared code.
+15. **The opening title.** Noor's bubble stands where the shared title usually stands. Built: the title stands beside the map button for its short time.

@@ -1,0 +1,12 @@
+FAULT: cut: {plates} is on the screen
+picture 01-cut.jpg, step cut
+FAULT: tester: gt-note plain over hot gt-ring tank
+picture 02-tester.jpg, step tester
+picture 03-sent.jpg, step sent
+picture 04-another.jpg, step another
+picture 05-end.jpg, step end
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+2 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/2-biggest-tomato-challenge/pictures/shot-1280x720-20261223-002438/sheet.jpg

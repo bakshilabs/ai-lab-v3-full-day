@@ -1,0 +1,14 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-3.jpg step told-3
+picture 04-told-3-show-me.jpg step told-3
+picture 05-told-4.jpg step told-4
+picture 06-hand.jpg step hand
+picture 07-hand-bump.jpg step hand
+puffs by hand 8
+picture 08-asked.jpg step asked
+picture 09-slip-align.jpg step asked
+picture 10-print-large.jpg step asked
+picture 11-asked-2.jpg step asked
+picture 12-guided.jpg step guided
+diamonds clicked 15

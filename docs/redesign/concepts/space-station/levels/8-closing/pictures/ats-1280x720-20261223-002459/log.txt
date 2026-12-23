@@ -1,0 +1,5 @@
+picture 01-up.jpg step up
+picture 02-reply-b.jpg step reply-b
+picture 03-debrief.jpg step debrief
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/8-closing/pictures/ats-1280x720-20261223-002459/sheet.jpg
+no page errors
