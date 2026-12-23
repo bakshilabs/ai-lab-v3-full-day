@@ -1,0 +1,49 @@
+// Fault Chase's picture: the Control Room by lamplight with the light table in front, Commander Noor and Idris at its left, and the window on the base at the right with the supper, Scoot and Gerald in it.
+// level.js runs the steps. Nothing here writes a sentence.
+import { newScene, setScene, start } from '../../../level-kit/stage.js';
+import { THREE, empty, round, box, plane, cyl, flat, mat } from '../../hab/mats.js';
+import { buildHab } from '../../hab/hab.js';
+import { ROOMS, LOW, HIGH, DEPTH } from '../../hab/layout.js';
+import { alive } from '../../hab/alive.js';
+import { gerald, breath } from '../../hab/folk.js';
+import { sfx, cam, canvas, wpos, ease, REC, QS, pt, liveWindow } from '../kit/kit.js';
+const given = REC.from(QS.get('record')) || REC.read(), mk = given.mark || REC.READY.mark, Y = HIGH, cx = (r) => (ROOMS[r].x0 + ROOMS[r].x1) / 2;
+export const s = newScene(40), H = buildHab(s, { stripe: mk.stripe, flag: mk.flag, look: 'evening' }), R0 = H.rooms.control;
+export const CAM = { eye: [0, Y + 1.5, 2.2], at: [0, Y + 1.45, -5], fov: 34 }; H.view('chase'); Object.assign(s, { ...CAM, minAspect: 2.2, still: true, bloom: 0.5, ao: 0.7 });
+// the light table comes to the front, with the lamp at its right end; Keeper stands out of the picture behind the child
+R0.parts.keeper.root.visible = false; { const t = R0.parts.table; t.position.set(0.05, Y, -1.75); t.scale.set(1.28, 1, 1.1); R0.parts.tiles.forEach((q) => { q.root.visible = false; }); R0.parts.lamp.position.set(2.05, Y + 0.79, -2.1); R0.parts.lamp.scale.setScalar(1.3); R0.parts.shade.emissiveIntensity = 0.9; const l = new THREE.PointLight('#ffb46e', 9, 8, 1.1); l.position.set(1.7, Y + 1.5, -1.6); const l2 = new THREE.PointLight('#ffc48c', 5, 5, 1.2); l2.position.set(-1.35, Y + 1.7, -1.2); s.g.add(l, l2); } R0.set(0.34);
+H.scoot.root.visible = false; export const P = { noor: H.person('noor'), idris: H.person('idris', { holds: 'torch' }) };
+export function crewStand() { const n = pt(CAM, [72, 285], -2.95), i = pt(CAM, [172, 285], -2.7), to = [0.6, Y + 1.3, -1]; P.noor.at(n.x, Y, -2.95).face(0.4).pose('stand').mood('calm').look(to); P.idris.at(i.x, Y, -2.7).face(0.35).pose('torch').mood('calm').look(to); }
+// the line of dust that crosses the two moons in the dark window at the end
+const dust = plane(s.g, 0.6, Y + 2.1, -40, 60, 2.6, new THREE.MeshBasicMaterial({ color: '#a5633f', transparent: true, opacity: 0.0, depthWrite: false }), { order: 2 }); export const dustLine = (k) => { dust.material.opacity = 0.8 * k; dust.position.x = -34 + 34 * k; };
+
+// ---- the window on the base ------------------------------------------------------------------------------------------------------------------------------------------------------
+const s2 = newScene(40); export const H2 = buildHab(s2, { stripe: mk.stripe, flag: mk.flag, look: 'evening' }); const R = H2.rooms, W = liveWindow(H2, 640, 480), C2 = cx('common'); { const z = -2.9, c = pt(CAM, [1090, 210], z), k = 285 / (Math.tan(CAM.fov * Math.PI / 360) * (CAM.eye[2] - z)), g = empty(s.g, c.x, c.y, z), w = 320 / k, h = 240 / k; round(g, 0, -h / 2 - 0.04, -0.05, w + 0.1, h + 0.08, 0.07, 0.04, '#8d97a8'); const f = plane(g, 0, 0, 0, w, h, new THREE.MeshBasicMaterial({ map: W.texture })); f.castShadow = false; s.frame = f; }
+export const SEE = { common: { eye: [C2 + 0.1, Y + 1.75, 1.3], at: [C2 + 0.1, Y + 1.15, -5], fov: 38 }, store: { eye: [cx('store') + 0.1, LOW + 1.6, 2.4], at: [cx('store') + 0.1, LOW + 1.4, -5], fov: 34 }, gerald: { eye: [C2 + 0.35, Y + 1.5, 0.2], at: [C2 + 0.4, Y + 1.05, -5], fov: 34 } };
+export const show = { room: 'common', see(r) { show.room = r; const cam2 = r === 'gerald' ? 'common' : r; W.see(cam2, SEE[r]); }, hold: () => W.hold() };
+const D = { noor: H2.person('noor'), emeka: H2.person('emeka'), mei: H2.person('mei'), idris: H2.person('idris') }; const seat = [[-1.05, -3.45, 0.5], [-0.35, -3.9, 0.15], [0.42, -3.9, -0.15], [1.1, -3.45, -0.5]];
+// four at supper: the people in the window are the four who sat there when the lights went off. Noor and Idris have come up to the child since, so two seats are taken by the figures the sensor saw
+const plate = empty(R.common.root, C2 + 0.72, HIGH + 1.5, -DEPTH + 0.1); round(plate, 0, -0.14, 0, 0.2, 0.28, 0.05, 0.03, '#ffffff'); const tog = round(plate, 0, -0.02, 0.04, 0.09, 0.1, 0.04, 0.02, '#5a6478');
+const pot = empty(R.common.root, C2 + 0.05, HIGH + 0.955, -2.19), lid = empty(pot); cyl(lid, 0, 0, 0, 0.21, 0.04, '#8d97a8'); cyl(lid, 0, 0.04, 0, 0.03, 0.05, '#454c5a'); lid.visible = false; const steam = breath(s2.g, C2 + 0.05, HIGH + 1.1, -2.15, 0.34); const lantern = empty(R.common.root, C2 - 0.32, HIGH + 0.79, -2.1); cyl(lantern, 0, 0, 0, 0.09, 0.05, '#39404e'); cyl(lantern, 0, 0.05, 0, 0.07, 0.16, flat('#ffd9a0', 0.9)); cyl(lantern, 0, 0.21, 0, 0.09, 0.04, '#39404e'); lantern.visible = false; const glowL = new THREE.PointLight('#ffb878', 0, 5, 1.2); glowL.position.set(C2 - 0.1, HIGH + 1.35, -1.6); s2.g.add(glowL);
+export const cool = (n) => { steam.root.visible = n < 1; lid.visible = n >= 2; lantern.visible = n >= 3; };
+let turns = false, light = { common: 0, store: 1 };
+export function lights(common, store) { light = { common, store }; turns = common === 'by turns'; if (!turns) { apply(common, store); } } function apply(c, st) { R.common.set(c ? 0.5 : 0.07); R.common.supperLight(c ? 1 : 0.02); glowL.intensity = c ? 0 : 2.4; tog.position.y = c ? 0.03 : -0.05; R.store.set(st ? 1 : 0.06); }
+export const G2 = gerald(R.common.root); G2.root.visible = false;
+const jug = empty(H2.scoot.hand); round(jug, 0, 0.0, 0.05, 0.16, 0.2, 0.14, 0.05, '#3a7fc0'); const sp = box(jug, 0, 0.12, 0.17, 0.04, 0.04, 0.16, '#3a7fc0'); sp.rotation.x = -0.5; jug.visible = false; const stream = box(R.common.root, C2 + 0.55, HIGH + 1.25, -2.05, 0.03, 0.34, 0.03, flat('#7fc0ea', 0.9)); stream.visible = false;
+const saucer = cyl(R.common.root, C2 + 0.62, HIGH + 0.79, -2.25, 0.3, 0.03, flat('#5aa7dc', 0.75)); saucer.visible = false;
+const probe = empty(R.common.root); cyl(probe, 0, 0, 0, 0.016, 0.34, '#c2c8d1'); round(probe, 0, 0.32, 0, 0.12, 0.12, 0.06, 0.03, '#f7f5ee'); box(probe, 0, 0.35, 0.032, 0.08, 0.05, 0.01, '#1b2233'); probe.visible = false;
+export function probeAt(where) { probe.visible = true; if (where === 'soil') { probe.position.set(C2 + 0.72, HIGH + 1.02, -2.12); probe.rotation.set(0, 0, -0.12); } else { probe.position.set(C2 + 0.98, HIGH + 0.83, -2.05); probe.rotation.set(0, 0, 1.35); } }
+export function supper() { ['noor', 'emeka', 'mei', 'idris'].forEach((n, i) => { const [x, z, f] = seat[i]; D[n].root.visible = true; D[n].at(C2 + x, HIGH, z).face(f).pose('sit').mood('oh').look([C2 + 0.1, HIGH + 1.5, 0]); }); H2.scoot.root.visible = true; H2.scoot.root.position.set(C2 + 1.35, HIGH, -4.35); H2.scoot.root.rotation.y = 2.7; H2.scoot.reach(-0.1, 0.35); jug.visible = stream.visible = saucer.visible = G2.root.visible = probe.visible = false; }
+export const cheerAll = () => { for (const n in D) if (D[n].root.visible) D[n].mood('smile').cheer(1.3); };
+export function plant() { lights(1, 0); cool(0); lid.visible = false; lantern.visible = false; for (const n in D) D[n].root.visible = n === 'mei' || n === 'emeka'; D.mei.at(C2 - 0.35, HIGH, -3.75).face(0.25).pose('stand').mood('oh').look([C2 + 0.6, HIGH + 1, -2.2]); D.emeka.at(C2 - 1.15, HIGH, -3.6).face(0.4).pose('stand').mood('calm').look([C2 + 0.6, HIGH + 1, -2.2]); G2.root.visible = true; G2.root.position.set(C2 + 0.62, HIGH + 0.82, -2.25); G2.root.scale.setScalar(0.95); saucer.visible = true; H2.scoot.root.visible = true; jug.visible = true; H2.scoot.root.position.set(C2 + 1.5, HIGH + 0.0, -3.4); H2.scoot.root.rotation.y = -0.9; H2.scoot.reach(0.1, 0.9); }
+export async function pour(tw) { sfx('scoot'); stream.visible = false; await tw(0.8, (k) => { H2.scoot.root.position.x = C2 + 1.5 - 0.35 * ease(k); }); sfx('gurgle'); stream.visible = true; await tw(1.5, (k) => { stream.scale.y = 1 + 0.06 * Math.sin(k * 40); G2.b = 0.5; }); stream.visible = false; await tw(0.6, (k) => { H2.scoot.root.position.x = C2 + 1.15 + 0.35 * ease(k); }); }
+export async function pushProbe(tw) { D.mei.look([C2 + 0.7, HIGH + 1.1, -2.1]); await tw(0.8, (k) => { D.mei.root.position.x = C2 - 0.35 + 0.55 * k; }); D.mei.pose('lean'); await tw(0.6, () => {}); probeAt('soil'); sfx('clip'); await tw(0.6, () => {}); D.mei.root.position.x = C2 - 0.35; D.mei.pose('stand'); }
+export const emptied = () => { saucer.visible = false; D.mei.mood('smile').cheer(1.2); jug.visible = false; H2.scoot.root.position.set(C2 + 1.75, HIGH, -4.0); };
+export const droop = (k) => G2.droop(k);
+export const emekaGone = (v) => { D.emeka.root.visible = !v; }, emekaAtSwitch = (on) => { if (on) { D.emeka.root.visible = true; D.emeka.at(C2 + 1.25, HIGH, -4.35).face(-0.2).pose('stand'); D.emeka.LA.rotation.set(0, 0, -2.0); D.emeka.look([C2, HIGH + 1.5, 1]); H2.scoot.root.position.set(C2 + 2.6, HIGH, -2.2); } else supper(); };
+export const flick = () => { sfx('click'); H2.scoot.poke(); };
+export function finished() { supper(); lights(1, 0); for (const n in D) D[n].mood('smile'); D.noor.root.visible = D.idris.root.visible = false; G2.root.visible = true; G2.root.position.set(C2 + 0.62, HIGH + 0.8, -2.35); H2.scoot.root.position.set(C2 + 1.75, HIGH, -3.6); H2.scoot.root.rotation.y = -0.4; }
+
+let A = null, tt = 0; s.tick = (t, dt0) => { const dt = Math.min(dt0, 0.1); H.tick(t, dt); if (W.on) { H2.tick(t, dt); G2.tick(t, dt); steam.tick(t); if (turns) { tt += dt0; const k = Math.floor(tt / 0.9) % 2; apply(k ? 1 : 0, k ? 0 : 1); } } W.tick(t); if (A) A.tick(dt); };
+export function begin(busy) { setScene(s); start(); crewStand(); supper(); lights(0, 1); cool(0); A = alive(H, { camera: cam, canvas, busy: () => busy() || !!document.body.dataset.instruct }); A.add(s.frame, () => 'glass'); H.settle(); H2.settle(); show.see('common'); }
+void wpos; void mat;

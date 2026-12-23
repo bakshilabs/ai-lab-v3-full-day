@@ -1,0 +1,7 @@
+/* Life-support Crisis: what this level adds to ../kit/kit.css */
+.lc-card { width: 340px; height: 190px; box-sizing: border-box; background: #fbfaf5; border-radius: 14px; box-shadow: 0 8px 22px rgba(10, 16, 30, .35); color: #1d2433; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; font: 800 19px/1.22 var(--ui-body, system-ui, sans-serif); } .lc-card .top { display: flex; gap: 12px; align-items: center; } .lc-card svg { width: 116px; height: 92px; flex: none; }
+.lc-card button { pointer-events: auto; align-self: flex-start; font-size: 17px; }
+.mb-layer.busy .lc-card button, .mb-layer.held .lc-card button { visibility: hidden; }
+.lc-mark { width: 34px; height: 34px; } .lc-mark svg { width: 34px; height: 34px; }
+.lc-spanner svg { width: 40px; height: 40px; filter: drop-shadow(0 0 3px #fff); }
+.hab-look h3 { font-size: 17px; }

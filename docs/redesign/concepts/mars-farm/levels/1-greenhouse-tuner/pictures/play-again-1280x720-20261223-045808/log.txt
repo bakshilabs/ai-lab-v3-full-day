@@ -1,0 +1,12 @@
+picture 01-told-1.jpg, step told-1
+picture 02-told-2.jpg, step told-2
+picture 03-told-3.jpg, step told-3
+passes: the handle of Water is under the pointer in the middle of a drag (1.5 pixels away)
+picture 04-told-3-done.jpg, step told-3
+picture 05-second-visit.jpg, step told-1
+passes: play starts at once after the skip
+picture 06-poor-tomatoes.jpg, step read
+picture 07-yusuf-set-tomatoes.jpg, step yusuf-set
+picture 08-lettuce.jpg, step lettuce
+picture 09-bolted.jpg, step read
+FAULT: stopped: page.evaluate: Target page, context or browser has been closed

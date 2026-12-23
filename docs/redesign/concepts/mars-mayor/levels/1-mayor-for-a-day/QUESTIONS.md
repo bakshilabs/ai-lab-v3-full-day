@@ -13,3 +13,7 @@
 11. **The film of a card that had to wait** begins with about two seconds of Noor behind her slips, and the same film then follows a little faster, so that the whole still lasts eight seconds.
 12. **The two trams a day of card 6.** No hours were written, so the board shows two trams with the sign for people beside each, and no times.
 13. **Card 2, asked first, happens at 18:30.** The sentence says "after 18:00"; the clock on the picture runs from 18:00 to 18:30.
+
+## After the design agent's answers
+
+Every point above was answered in `ANSWERS.md` and carried out as it says there. Points 2 and 3 no longer describe the level: the two sentences stand on a page of their own, and the signs belong to the city. In the film of card 6 with a person, the notice moved to the left so that no post stands before a face; the design agent has not seen that yet.

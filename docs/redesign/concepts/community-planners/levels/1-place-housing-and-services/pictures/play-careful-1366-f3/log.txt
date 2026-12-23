@@ -1,0 +1,48 @@
+ok    told-1: the words had not changed after 30 seconds
+ok    told-2: the words had not changed after 30 seconds
+ok    told-3: the words had not changed after 30 seconds
+ok    round 1: the tin shows 5, the model says 5, and tin and table together hold 6
+ok    greta: the words had not changed after 30 seconds
+ok    greta-coins: the words had not changed after 30 seconds
+ok    after Greta tipped ten coins in: the tin shows 11, the model says 11, and tin and table together hold 16
+ok    the slip "You found out what two neighbours needed before you put a piece down." covers nothing that can be pressed 
+ok    everything placed: the tin shows 2, the model says 2, and tin and table together hold 16
+ok    Pause holds the film at 6.0 of 10 seconds
+ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.
+ok    row novak agrees with the model (0): The school was so far away that the twins were still walking when the bell rang.
+ok    row amir agrees with the model (2): Every home was close to the bakery, and a loaf left Amir’s counter for all seven.
+ok    row halima agrees with the model (0): The noise outside was too close, and it woke Halima up.
+ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.
+ok    the tin's row agrees with 2 on the label: There are two spare coins left in the tin.
+ok    the result list ends 33 pixels above the band
+ok    after the walk the buttons are ask,watch,keep and the outline is on "ask" (it should be on "ask")
+ok    a click on Florence's ghost took the move of halima
+ok    after one ghost: the tin shows 1, the model says 1, and tin and table together hold 16
+ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.
+ok    row novak agrees with the model (0): The school was so far away that the twins were still walking when the bell rang.
+ok    row amir agrees with the model (1): More than half the homes were close to the bakery, but some loaves stayed on Amir’s counter.
+ok    row halima agrees with the model (2): Halima’s shutter stayed closed, and nothing woke her.
+ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.
+ok    the tin's row agrees with 1 on the label: There is one spare coin left in the tin.
+ok    the result list ends 50 pixels above the band
+ok    after the walk the buttons are ask,watch,keep and the outline is on "" (it should be on "")
+ok    the slip "You looked at a second plan and compared it with the one on the table." covers nothing that can be pressed 
+ok    Florence's plan shown on the table: the tin shows 1, the model says 1, and tin and table together hold 16
+ok    Florence's plan used: the tin shows 1, the model says 1, and tin and table together hold 16
+ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.
+ok    row novak agrees with the model (2): Bram and Esme had a short walk and got to school with time to play.
+ok    row amir agrees with the model (1): More than half the homes were close to the bakery, but some loaves stayed on Amir’s counter.
+ok    row halima agrees with the model (2): Halima’s shutter stayed closed, and nothing woke her.
+ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.
+ok    the tin's row agrees with 1 on the label: There is one spare coin left in the tin.
+ok    the result list ends 67 pixels above the band
+ok    after the walk the buttons are ask,watch,keep and the outline is on "keep" (it should be on "keep")
+ok    the slip "You changed your plan and made a morning better for a neighbour, without making it worse for anyone." covers nothing that can be pressed 
+ok    Pause holds the film at 6.8 of 10 seconds
+ok    gate: the words had not changed after 30 seconds
+record {"placeTable":{"plan":{"shop":"D3","school":"A3","doctor":"D2","wilf":"C3","novak":"B2","halima":"C1","tovi":"C4","plain":["D4","E3","E2"]},"round":2,"walks":[{"shop":"D3","school":"A3","doctor":"D2","wilf":"C3","novak":"E4","halima":"B3","tovi":"C4","plain":["D4","E3","E2"]},{"shop":"D3","school":"A3","doctor":"D2","wilf":"C3","novak":"E4","halima":"C1","tovi":"C4","plain":["D4","E3","E2"]},{"shop":"D3","school":"A3","doctor":"D2","wilf":"C3","novak":"B2","halima":"C1","tovi":"C4","plain":["D4","E3","E2"]}],"asked":["halima","all"],"used":"mixed","first":{"W":2,"N":0,"A":2,"H":0,"T":2}},"place":{"walks":3,"asked":["halima","all"],"used":"mixed","plan":{"shop":"D3","school":"A3","doctor":"D2","wilf":"C3","novak":"B2","halima":"C1","tovi":"C4","plain":["D4","E3","E2"]},"spare":1,"first":{"W":2,"N":0,"A":2,"H":0,"T":2},"kept":{"W":2,"N":2,"A":1,"H":2,"T":2}}}
+steps finished [1]   discoveries {"v":1,"got":{"place.needs":1,"place.compare":1,"place.improve":1},"card":0,"told":0}
+counts: decisions 26, first action after 205 seconds
+discoveries shown: You found out what two neighbours needed before you put a piece down. | You looked at a second plan and compared it with the one on the table. | You changed your plan and made a morning better for a neighbour, without making it worse for anyone.
+careful at 1366 by 768: 34 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/1-place-housing-and-services/pictures/play-careful-1366-f3/sheet.jpg

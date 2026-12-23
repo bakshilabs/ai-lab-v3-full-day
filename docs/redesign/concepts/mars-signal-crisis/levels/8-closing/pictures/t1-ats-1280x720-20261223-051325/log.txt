@@ -1,0 +1,8 @@
+picture 01-board.jpg | board | next: board-next | 
+FAULT the band is empty
+picture 02-q1.jpg | q1 | next: nothing | 
+FAULT the band is empty
+picture 03-q2.jpg | q2 | next: nothing | 
+FAULT the band is empty
+picture 04-q3.jpg | q3 | next: nothing | 
+FAULT the band is empty

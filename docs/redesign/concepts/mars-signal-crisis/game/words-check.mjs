@@ -1,0 +1,4 @@
+// Proves that every sentence of a level's words.js stands word for word in ../WORDS-WRITTEN.md:  node words-check.mjs ../levels/3-relay-repair
+import fs from 'fs'; import path from 'path'; const plain = (t) => t.replace(/[’‘]/g, "'").replace(/[“”]/g, '"'), f = plain(fs.readFileSync(new URL('../WORDS-WRITTEN.md', import.meta.url), 'utf8')); let bad = 0, n = 0;
+for (const d of process.argv.slice(2)) { const { W } = await import(path.resolve(d, 'words.js')); const walk = (k, v) => { if (typeof v === 'string') { n++; if (/^\[/.test(v)) console.log('a gap, listed in NEW-WORDS.md:', k, v); else if (!f.includes(plain(v))) { bad++; console.log('not in the writer’s file:', k, v); } } else if (v) for (const [a, b] of Object.entries(v)) walk(`${k}.${a}`, b); }; walk(path.basename(d), W); }
+console.log(bad ? `${bad} missing` : `All ${n} sentences are the writer's or listed gaps.`); process.exit(bad ? 1 : 0);

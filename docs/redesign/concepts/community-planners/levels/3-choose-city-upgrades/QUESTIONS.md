@@ -24,3 +24,16 @@ These points are for the director or the main session. None of them stopped the 
 15. The second half of a double click presses nothing, because "Go back a season" stands where "Put it back" stood a moment before.
 16. "Pause" keeps its word while the film is held, and only its small picture changes, because no word for going on was supplied.
 17. The small sheets of earlier years are not kept after the level is finished and opened again.
+
+## After the designer's answers of 23 December 2026
+
+Points 1, 3, 10 and 11 above are answered and carried out (`ANSWERS.md`). These points are new.
+
+18. When the bus stop is built, the parked bus stands in front of a part of the cars' ring. The rest of the ring and the car can be seen and pressed.
+19. Halima stands to the left of the pole and not to its right. Only 55 pixels are free to the right of the pole, and a bubble above her there would cover it. She stands beside the pole and covers none of the three things.
+20. The sheet that compares the forecast with what happened is a row taller than the forecast sheet, so it hangs at 14 from the top and not at 95. Otherwise the strip of the season before would have no room under it.
+21. When a neighbour speaks for the cars, the two cards for the cars rise in the rack, and the price tag of the bike shelter then touches the near edge of the cars' ring.
+22. When a card cannot be paid for, Greta speaks in a bubble, so the band is empty (fault 15) and Florence's sentence about that card is not shown.
+23. The flag of the river path flies in front of the wind turbine's upper blade. The hub is clear of the easel at both sizes, so the camera was not moved. The turbine is about 65 pixels across.
+24. The lorry of the recycling shed stands beside the shed, partly on the far pavement, because the parked cars fill the road. While it stands there it hides most of the cars, and the bins can be seen.
+25. The three small pictures of the finished year on the calendar stay at 44 pixels, because the calendar's row has no room for larger ones.

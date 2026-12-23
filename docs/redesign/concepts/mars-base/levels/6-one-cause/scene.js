@@ -1,0 +1,33 @@
+// The Night Fault's picture: the Control Room by torchlight, the mast's own camera on the power sensor, the Storeroom with the battery, the sensor close by, and the base coming back to life. level.js runs the steps. Nothing here writes a sentence.
+import { newScene, setScene, start } from '../../../level-kit/stage.js';
+import { THREE, plane, round, empty, flat } from '../../hab/mats.js';
+import { buildHab } from '../../hab/hab.js';
+import { ROOMS, LOW, HIGH, SENSOR_AT, CAMERAS, groundY } from '../../hab/layout.js';
+import { alive } from '../../hab/alive.js';
+import { storm as stormSound } from '../../hab/hab-sound.js';
+import { sfx, cam, canvas, REC, QS, pt, scr, wpos, ease } from '../kit/kit.js';
+const given = REC.from(QS.get('record')) || REC.read(), mk = given.mark || REC.READY.mark;
+export const s = newScene(40), H = buildHab(s, { stripe: mk.stripe, flag: mk.flag, look: 'stormNight' }), R = H.rooms, hiss = stormSound(); H.strips(0.7); H.sensor.dust(1).set(0);
+export const P = { noor: H.person('noor', { holds: 'torch' }), idris: H.person('idris', { holds: 'torch', blanket: false }), emeka: H.person('emeka', { holds: 'torch' }), mei: H.person('mei', { holds: 'gerald' }) };
+export const CAM = { eye: [0, HIGH + 1.5, 2.2], at: [0, HIGH + 1.45, -5], fov: 34 }; const cut = s.cut = (v) => { Object.assign(s, v, { minAspect: 2.2, still: true, bloom: 0.45, ao: 0.75 }); if (v.camera) { v.camera(cam); cam.updateProjectionMatrix(); } };
+{ const t = R.control.parts.table; t.userData.p = t.position.clone(); } const LOWLIT = { bunk: 0.14, control: 0.2, common: 0.12, airlock: 0.1, water: 0.12, air: 0.12, store: 0.45 };
+const torch = [new THREE.PointLight('#ffe0b8', 0, 7, 1.1), new THREE.PointLight('#ffe0b8', 0, 7, 1.1)]; torch[0].position.set(-2.2, HIGH + 1.6, -0.9); torch[1].position.set(2.2, HIGH + 1.6, -0.9); s.g.add(...torch);
+let where = ''; export const place = () => where;
+export function machines(on) { const p = R; for (const n of ['bunk', 'common']) p[n].parts.heater.set(on ? 1 : 0.12); p.air.parts.maker.set(on ? 1.3 : 0.15); for (const v of [p.air.parts.vent0, p.air.parts.vent1, p.common.parts.vent]) v.set(on ? 1 : 0.1); p.water.parts.pump.set(on ? 1 : 0.15); H.lines.forEach((l) => { l.run.off = !on; }); }
+export function control() { where = 'control'; H.scoot.root.visible = false; for (const n in P) P[n].root.visible = true; R.control.parts.keeper.root.visible = false; const t = R.control.parts.table; t.position.set(0.05, HIGH, -1.75); t.scale.set(1.28, 1, 1.1); R.control.parts.tiles.forEach((q) => { q.root.visible = false; }); R.control.parts.lamp.visible = false; torch.forEach((l) => { l.intensity = 7; }); const st = (n, X, z, f) => { const q = pt(CAM, [X, 300], z); P[n].at(q.x, HIGH, z).face(f).pose(n === 'mei' ? 'tray' : 'torch').look([0, HIGH + 1.7, -4]); }; st('noor', 72, -2.95, 0.45); st('idris', 178, -2.6, 0.4); st('emeka', 1195, -2.95, -0.45); st('mei', 1092, -2.6, -0.4); H.lit(LOWLIT); cut(H.view('chase')); }
+const leave = () => { torch.forEach((l) => { l.intensity = 0; }); const K0 = R.control.parts, t = K0.table; t.position.copy(t.userData.p); t.scale.set(1, 1, 1); K0.keeper.root.visible = true; K0.tiles.forEach((q) => { q.root.visible = true; }); K0.lamp.visible = true; };
+export function mast() { leave(); where = 'mast'; cut(H.view('mast')); } export function store() { leave(); where = 'store'; R.store.set(0.75); P.emeka.at(ROOMS.store.x0 + 1.9, LOW, -2.9).face(0.5).pose('torch').look([ROOMS.store.x0 + 3.4, LOW + 1.2, -4]); cut(H.view('store')); }
+export const sensorAt = () => scr(new THREE.Vector3(SENSOR_AT[0], groundY(...SENSOR_AT) + 1.3, SENSOR_AT[1])), tubeAt = () => { const b = R.store.parts.battery, p = wpos(b.tube || b.root); if (!b.tube) p.y += 1.0; return scr(p); };
+// Scoot rolls out to the sensor, and the camera stands close beside him
+export function close() { leave(); where = 'close'; const c = H.scoot, x = SENSOR_AT[0] - 1.25, z = SENSOR_AT[1] + 0.35; for (const n in P) P[n].root.visible = false; c.root.visible = true; H.sensor.root.rotation.y = 0.55; c.root.position.set(x, groundY(x, z), z); c.root.rotation.y = 1.35; c.brush().light(3); c.reach(-0.1, 0.95, -0.2).watch(0); cut(H.view('sensor', { focus: [9, 4], half: 9 })); }
+export async function rollOut(F) { leave(); where = 'mast'; const c = H.scoot; for (const n in P) P[n].root.visible = true; c.root.visible = true; const x1 = SENSOR_AT[0] - 1.25, z1 = SENSOR_AT[1] + 0.35; cut(H.view('mast')); sfx('scoot'); c.root.rotation.y = 1.35; await F.tw(2.6, (k) => { const x = x1 - 4.5 * (1 - ease(k)); c.root.position.set(x, groundY(x, z1), z1); c.roll?.(0.08); }); }
+// ---- the recovery ----
+export const ORDER = [['bunk', 'airlock'], ['water'], ['control'], ['air'], ['common'], ['store']];
+export function baseDark() { leave(); where = 'base'; H.scoot.root.visible = true; H.sensor.root.rotation.y = 0; for (const [n, r, x, f] of [['noor', 'control', -0.5, 0.1], ['idris', 'control', 0.5, -0.1], ['emeka', 'control', 1.5, -0.3], ['mei', 'control', -1.5, 0.3]]) P[n].root.visible = true, P[n].at(R[r].x + x, ROOMS[r].y, -1.5).face(f).pose(n === 'mei' ? 'tray' : 'stand').look(null).mood('calm'); H.lit(LOWLIT); cut(H.view('base')); }
+export function roomOn(i) { for (const n of ORDER[i]) R[n].set({ store: 1, control: 0.9 }[n] || 0.85); if (i === 0) R.bunk.parts.heater.set(1); if (i === 1) R.water.parts.pump.set(1); if (i === 3) { R.air.parts.maker.set(1.3); R.air.parts.vent0.set(1); R.air.parts.vent1.set(1); } if (i === 4) { R.common.parts.heater.set(1); R.common.parts.vent.set(1); R.common.supperLight(1); } if (i === 5) H.lines.forEach((l) => { l.run.off = false; }); }
+export function sky(k) { if (k === 0) { H.sky.dust(0.45, true); return; } H.set(k === 1 ? 'night' : 'dawn'); H.strips(k === 1 ? 0.4 : 0); H.lit({ bunk: 0.9, control: 1, common: 0.95, airlock: 0.8, water: 0.85, air: 0.85, store: 1.1 }); R.common.supperLight(1); if (k === 2) { for (const n of ['bunk', 'control', 'common']) R.frost(n, 0); hiss.level(0); } }
+export const cheer = () => { for (const n in P) P[n].mood('smile').cheer(1.6); if (P.mei.gerald) P.mei.gerald.poke(); };
+export const backups = (kind) => { H.backup(kind); if (kind !== 'pip') H.scoot.root.position.set(...R.airlock.parts.mat); };
+let A = null; s.tick = (t, dt0) => { const dt = Math.min(dt0, 0.1); H.tick(t, dt); if (A) A.tick(dt); };
+export function begin(busy) { setScene(s); start(); machines(false); H.lit(LOWLIT); for (const n of ['bunk', 'control', 'common']) R.frost(n, 0.4); control(); A = alive(H, { camera: cam, canvas, busy: () => busy() || !!document.body.dataset.instruct }); H.settle(); hiss.level(0.6); }
+void plane; void round; void empty; void flat; void CAMERAS;

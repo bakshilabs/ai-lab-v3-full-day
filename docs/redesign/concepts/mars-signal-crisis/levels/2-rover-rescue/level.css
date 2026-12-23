@@ -1,0 +1,14 @@
+/* Rover Rescue: its own things over the shared look of the later levels (../../game/base.css). */
+.ro-line { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); pointer-events: none; z-index: 4; }
+.ro-route, .ro-end { position: absolute; background: #f7f1e2; z-index: 7; pointer-events: none; box-shadow: 0 3px 8px rgba(10,16,30,.35); animation: b-pop .2s ease-out; }
+.ro-route { left: 300px; top: 92px; width: 700px; height: 80px; } .ro-end { left: 300px; top: 100px; width: 700px; height: 130px; }
+.ro-end .b-mark { position: absolute; right: -14px; top: -14px; width: 40px; height: 40px; font-size: 27px; border: 3px solid #f7f1e2; animation: b-pop .25s ease-out; }
+.ro-sheet { padding: 3px !important; min-height: 0 !important; } .ro-sheet canvas { margin: 0; border-radius: 8px; }
+.ro-big { left: 175px; top: 245px; width: 310px; height: 292px; z-index: 9; } .ro-big canvas { width: 298px; height: 280px; }
+.ro-plan { width: 134px; height: 90px; min-height: 90px !important; font: 700 16px/1.08 Inter, system-ui, sans-serif !important; padding: 2px 3px !important; } .ro-plan canvas { margin: 0 auto; width: 73px !important; height: 28px !important; } .ro-plan.on { background: #fbf6ea; box-shadow: inset 0 0 0 3px #1f9e98; transform: translate(-50%, calc(-50% + 3px)); }
+.ro-road { position: absolute; left: 600px; top: 399px; z-index: 5; pointer-events: none; }
+.ro-kite { position: absolute; left: 1136px; top: 436px; width: 132px; text-align: center; color: #1f2a44; font: 700 16px/1.05 Inter, system-ui, sans-serif; pointer-events: none; z-index: 5; } .ro-kite canvas { margin: 0 auto 3px !important; }
+.ro-left b { font: 800 26px/1 Bricolage, Inter, sans-serif; margin-left: 6px; vertical-align: -3px; }
+.ro-veil { position: absolute; inset: 0; background: #d59a6e; opacity: 0; pointer-events: none; z-index: 12; transition: opacity .35s; } .ro-veil.on { opacity: 1; }
+.ro-hand { position: absolute; transform: translate(-50%, -60%); pointer-events: none; z-index: 31; }
+.b-btn.grey { background: #c9cdd6; color: #4b5468; border-color: #8a93a6; box-shadow: 0 3px 0 #8a93a6; }

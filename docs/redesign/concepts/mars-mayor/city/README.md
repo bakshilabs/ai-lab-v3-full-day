@@ -25,6 +25,7 @@ The first lines of every file say how to call it, and `demo.js` shows every call
 | `city.js` | The whole city, with its light, lamps, homes, dust, tank, solar field, crowd, trams and every mark that the child's record leaves on it. |
 | `rooms.js` | The Town Hall with its steps, Rule Room, office, glass gallery and roof terrace. |
 | `sky.js` | The looks of every hour and the dust. |
+| `evening.js` | The lights of the roof terrace in the closing: the lamps on the dome's ribs, the lanterns on the rail, the far tram's windows and the red lamp on the dish. |
 | `domes.js`, `tram.js`, `machines.js` | The glass, the trams on their one rail, and Abacus, the runners, the pipes, the bell, the plates, the fountain and the other fittings. |
 | `folk.js` | The seven named people, thirty other residents, the hens and the cat. |
 | `measures.js` | The measure board: a sheet of paper on two strings, with four rows of 28 pixels, ten lamps for each check and its figure at 22 pixels. `measureBoard(view)` stands where City Crisis needs it, and `measureBoard(view, { clock: true })` where the final challenge needs it. It opens with Trust at 8. |

@@ -1,0 +1,21 @@
+picture 01-told-1.jpg | told-1 | next: next | [W5.22]
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+missing words shown [W5.22]
+picture 02-no-clip.jpg | no-clip | next: clipboard-1 | Both clips are in use. Take another lever out of the middle notch to free one.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 03-night-0110.jpg | night-0110 | next: nothing | You can still move the levers while the night goes on.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 04-strip.jpg | strip | next: nothing | You can still move the levers while the night goes on.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 05-sheet-cross.jpg | sheet-cross | next: again | A false order was carried out, so the night has failed. You can live this night again.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 06-end.jpg | end | next: end | You kept all five services running, and no false order was carried out.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 07-card-heating.jpg | card-heating | next: clipboard-1 | The two clipboards show what we know about tonight. Begin the night when you are ready.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 08-clipboard-2.jpg | clipboard-2 | next: clipboard-1 | The two clipboards show what we know about tonight. Begin the night when you are ready.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":{"what":"clipboard","ms":1},"t0":11423.300000000745}
+record null
+discoveries ["night.protect"]
+8 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/5-colony-blackout/pictures/t1-ats-1280x720-20261223-050236

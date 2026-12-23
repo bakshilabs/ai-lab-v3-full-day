@@ -47,7 +47,7 @@ export function makeKit(o) {
   K.story = (label, id, fn) => { const b = btn(label, 'sun', fn); b.type = 'button'; b.dataset.sh = id; return b; };
   K.once = (f) => { let gone = false; const t0 = performance.now(); return (...a) => { if (gone || live.busy || performance.now() - t0 < 500) return; gone = true; f(...a); }; };
   // tray([[label, id, 'next' | 'still', fn], ...]) puts buttons in the band; one press of one of them empties it, unless the entry ends with 'stay'
-  K.tray = (list) => { let gone = false; const t0 = performance.now(); setTray(list.filter(Boolean).map(([label, id, kind, fn, stay]) => (kind === 'next' ? K.story : K.still)(label, id, () => { if (gone || live.busy || performance.now() - t0 < 500) return; K.act(); if (!stay) { gone = true; setTray([]); } fn(id); }))); };
+  K.tray = (list) => { let gone = false; const t0 = performance.now(); setTray(list.filter(Boolean).map((q) => (q instanceof Element ? q : ((label, id, kind, fn, stay) => (kind === 'next' ? K.story : K.still)(label, id, () => { if (gone || live.busy || performance.now() - t0 < 500) return; K.act(); if (!stay) { gone = true; setTray([]); } fn(id); }))(...q)))); };
   K.ask = (list) => new Promise((ok) => K.tray(list.map(([label, id, kind]) => [label, id, kind, ok])));
   K.hold = async (words) => { layer.classList.add('held'); K.sync(); await hold([].concat(words), { say: says, tray: setTray, button: btn }); layer.classList.remove('held'); K.sync(); };
   K.setNext = (id) => { for (const e of layer.querySelectorAll('.next')) e.classList.remove('next'); const e = id && layer.querySelector(`[data-sh="${id}"]`); if (e) e.classList.add('next'); };
@@ -66,6 +66,10 @@ export function makeKit(o) {
     b.addEventListener('pointerdown', (e) => { if (e.button || live.busy) return; e.preventDefault(); K.act(); from = xy(e); held = false; const r = b.getBoundingClientRect(), v = view.getBoundingClientRect(), c = [r.left + r.width / 2 - v.left, r.top + r.height / 2 - v.top]; b.off0 = [from[0] - c[0], from[1] - c[1]]; try { b.setPointerCapture(e.pointerId); } catch (x) { /* the mouse is followed anyway */ } });
     b.addEventListener('pointermove', (e) => { if (!from) return; const p = xy(e); if (!held && Math.hypot(p[0] - from[0], p[1] - from[1]) > 6) { held = true; b.classList.add('held'); q.start(); } if (held) q.move(p[0] - b.off0[0], p[1] - b.off0[1]); });
     const end = (e) => { if (!from) return; const p = xy(e), was = held; from = null; held = false; b.classList.remove('held'); if (was) q.drop(p[0] - b.off0[0], p[1] - b.off0[1]); else q.pick(); }; b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('click', (e) => e.stopPropagation()); return b; };
+  // papers and boards laid out in the brief's pixels at 1280 by 570 and scaled as one thing: B.put(element, x, y)
+  K.bench = () => { const e = el('div', 'mb-bench'), B = { el: e, put(q, x, y) { q.style.left = `${x}px`; q.style.top = `${y}px`; e.append(q); return q; } }; layer.append(e); const f = () => { const k = k0(); e.style.transform = `translate(${view.clientWidth / 2 - 640 * k}px, 0) scale(${k})`; requestAnimationFrame(f); }; f(); return B; };
+  // a button that is a picture, for the band or the bench: still and yellow
+  K.picBtn = (svg, id, label, fn, cls = '') => { const b = K.still('', id, fn); b.className += ` pic ${cls}`; b.innerHTML = svg; b.setAttribute('aria-label', label); return b; };
   // ---- discoveries, the record, the end
   glass(DISCOVERIES, { slip: 'top' });
   K.award = (id, at) => { if (AT && !QS.get('slip')) return; const p = typeof at === 'function' ? at() : at, b = view.getBoundingClientRect(); found(DISCOVERIES, id, { at: [b.left + p[0], b.top + p[1]], slip: 'top' }); };
@@ -80,7 +84,11 @@ export function makeKit(o) {
     toys: () => (K.toys ? K.toys() : H ? H.things.filter((t) => { for (let q = t.hit; q; q = q.parent) if (q !== t.hit && q.visible === false) return false; return !!t.hit; }).map((t) => ({ kind: t.kind, at: scr(wpos(t.hit)) })) : []), pose: (kind) => (H ? H.things.filter((t) => t.kind === kind).map((t) => t.root.position.y.toFixed(3)).join() : '') };
   K.sync = () => {};
   // the pages, in the form of the shared instruct module: K.told(PAGES, from)
-  K.told = async (list, from = 0) => { const run = pages(list, { say: says, tray: setTray, button: btn, seen: `marsbase.${o.part}.told` }); for (let i = 0; i < from; i++) { const b = document.querySelector('[data-instruct="next"]'); if (b) b.click(); } await run; point(null); };
+  K.told = async (list, from = 0, key = 'told') => { const run = pages(list, { say: says, tray: setTray, button: btn, seen: `marsbase.${o.part}.${key}` }); for (let i = 0; i < from; i++) { const b = document.querySelector('[data-instruct="next"]'); if (b) b.click(); } await run; point(null); };
   K.ready = () => { let n = 0; const f = () => { if (++n > 5) window.ready = true; else requestAnimationFrame(f); }; requestAnimationFrame(f); };
   return K;
 }
+
+// a small live picture of a room of a second base H2: see(room, camera) looks, hold() keeps the last picture; tick(t) from the level's tick draws it at most ten times a second
+import { renderer } from '../../../level-kit/stage.js';
+export function liveWindow(H2, w = 640, h = 520) { const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 }), c = new THREE.PerspectiveCamera(30, w / h, 0.3, 420), L = { texture: rt.texture, on: false, at: -1, room: '', see(room, K) { H2.view(room); c.fov = K.fov; c.position.set(...K.eye); c.lookAt(...K.at); c.updateProjectionMatrix(); L.on = true; L.at = -1; L.room = room; }, hold() { L.once = true; }, tick(t) { if (!L.on || (L.at >= 0 && t - L.at < 0.1)) return; L.at = t; const was = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(H2.scene, c); renderer.setRenderTarget(was); if (L.once) { L.once = false; L.on = false; } } }; return L; }

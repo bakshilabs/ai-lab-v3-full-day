@@ -1,0 +1,45 @@
+/* Mars Signal Crisis: the look that every later level shares over the kit, the pressable kit and the discovery glass. Yellow only on things that can be pressed. */
+html, body { margin: 0; height: 100%; overflow: hidden; }
+#label, .top, .first, .fps, .over, .trial { display: none !important; }
+.app { position: fixed !important; inset: 0 !important; }
+#view { position: absolute !important; left: 0; right: 0; top: 0; bottom: 190px; height: auto !important; overflow: hidden; }
+.band { position: absolute !important; left: 0; right: 0; bottom: 0; height: 190px; min-height: 0 !important; box-sizing: border-box; display: block !important; }
+.flo { position: absolute !important; left: 8px; bottom: 8px; width: 100px !important; height: 131px !important; }
+/* 44 clear pixels for a speaker button stand between Florence and her words */
+.say { position: absolute !important; left: 212px; top: 50%; transform: translateY(-50%); width: 660px; max-width: 660px !important; padding: 0 !important; font: 600 21px/1.35 Inter, system-ui, sans-serif !important; color: #1f2a44; }
+.say p + p { margin-top: 0 !important; }
+.tray { position: absolute !important; right: 40px; top: 50%; transform: translateY(-50%); max-width: 560px; flex-wrap: nowrap !important; justify-content: flex-end; gap: 12px !important; }
+@media (min-width: 1340px) { .say { width: 720px; max-width: 720px !important; } }
+body:has([data-instruct="skip"]) .say { width: 540px; }
+.app.b-narrow .say { width: 590px; max-width: 590px !important; }
+/* the picture's own pixels, 1280 by 530, laid over the view and scaled with it */
+.b-layer { position: absolute; left: 0; width: 1280px; height: 530px; transform-origin: 0 0; z-index: 4; pointer-events: none; }
+.b-layer button { pointer-events: auto; }
+/* the kit lays every canvas of the view over the whole of it; small pictures keep their own place */
+.b-layer canvas { position: static; inset: auto; display: block; }
+.b-tell { position: absolute; transform: translate(-50%, 0); color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.9), 0 0 3px rgba(20,28,48,.85), 0 0 1px rgba(20,28,48,.95); font: 800 16px/1.15 Inter, system-ui, sans-serif; white-space: nowrap; pointer-events: none; z-index: 5; text-align: center; }
+.b-tell.left { transform: none; text-align: left; }
+.b-btn { position: absolute; transform: translate(-50%, -50%); margin: 0; border: 3px solid #1f2a44; border-radius: 14px; background: #ffd257; color: #1f2a44; box-shadow: 0 4px 0 #1f2a44; cursor: pointer; z-index: 6; min-height: 56px; padding: 4px 8px 5px; font: 800 17px/1.12 Bricolage, Inter, sans-serif !important; }
+.b-btn.small { min-height: 44px; font: 700 16px/1.12 Inter, system-ui, sans-serif !important; border-width: 2px; border-radius: 10px; box-shadow: 0 3px 0 #1f2a44; padding: 3px 6px; }
+.b-btn.off { background: #c9cdd6 !important; color: #4b5468 !important; border-color: #8a93a6 !important; box-shadow: none !important; cursor: default; }
+.b-btn canvas { margin: 3px auto 0; }
+.b-hot { position: absolute; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer; transform: translate(-50%, -50%); border-radius: 12px; z-index: 5; touch-action: none; }
+.b-hot:hover { background: rgba(255, 255, 255, .14); }
+.b-catch { position: absolute; inset: -80px 0; z-index: 30; pointer-events: auto; cursor: grabbing; }
+.b-strip { position: absolute; box-sizing: border-box; background: #f7f1e2; color: #1d2433; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 5px 12px; font: 800 19px/1.2 Bricolage, Inter, sans-serif; pointer-events: none; z-index: 7; box-shadow: 0 3px 8px rgba(10,16,30,.35); animation: b-pop .25s ease-out; text-align: center; }
+.b-strip i, .b-mark { flex: none; display: inline-grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; font: 900 17px/1 Inter, sans-serif; background: #c9cdd6; color: #1f2a44; }
+.b-strip i.tick, .b-mark.tick { background: #2f9c58; color: #fff; } .b-strip i.cross, .b-mark.cross { background: #b8374a; color: #fff; }
+@keyframes b-pop { from { opacity: 0; } to { opacity: 1; } }
+.b-bubble { position: absolute; width: max-content; max-width: 330px; padding: 10px 14px 11px; background: #fff; border: 3px solid #1f2a44; border-radius: 18px; font: 700 18px/1.3 Inter, system-ui, sans-serif; color: #1f2a44; z-index: 7; pointer-events: none; box-shadow: 0 5px 14px rgba(10,16,30,.3); animation: b-pop .2s ease-out; }
+.b-bubble::after { content: ''; position: absolute; top: 30px; width: 16px; height: 16px; background: #fff; transform: rotate(45deg); }
+.b-bubble.right::after { right: -11px; border-right: 3px solid #1f2a44; border-top: 3px solid #1f2a44; }
+.b-bubble.left::after { left: -11px; border-left: 3px solid #1f2a44; border-bottom: 3px solid #1f2a44; }
+.b-bubble.down::after { top: auto; bottom: -11px; left: 40px; border-right: 3px solid #1f2a44; border-bottom: 3px solid #1f2a44; }
+.b-tries { display: grid; grid-auto-flow: column; grid-auto-columns: 64px; gap: 8px; direction: rtl; }
+.b-try { width: 64px; height: 58px; padding: 2px; border: 2px solid #1f2a44; border-radius: 10px; background: #ffd257; box-shadow: 0 3px 0 #1f2a44; cursor: pointer; }
+.b-try canvas { display: block; border-radius: 7px; }
+.b-try.on { background: #e8e2d2; box-shadow: none; border-color: #9aa3b5; cursor: default; transform: translateY(3px); }
+.b-finish { white-space: nowrap; }
+.b-finish.small { min-height: 0 !important; height: 44px !important; padding: 0 14px !important; font-size: 17px !important; border-radius: 12px !important; }
+.press-title { left: 84px !important; right: auto !important; top: 12px !important; text-align: left !important; }
+.press-title b { font-size: 34px !important; }

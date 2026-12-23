@@ -1,0 +1,29 @@
+ok    told-1: the words had not changed after 3 seconds
+ok    told-2: the words had not changed after 3 seconds
+ok    told-3: the words had not changed after 3 seconds
+ok    Greta says that the ground carries four
+ok    the ring at the foot of frame 4 is there while the pointer is on the frame
+ok    the frames of plots 4 and 0 changed places: 044434440 became 344404440
+ok    the ring at the foot of frame 1 is there while the pointer is on the frame
+ok    the frames of plots 1 and 8 changed places: 344404440 became 304404444
+ok    every frame lies flat
+ok    presses during the film change nothing
+ok    row list agrees with the model (2): Every family has a home, and each one still has a coin in its purse. ✓
+ok    row doors agrees with the model (2): There are enough front doors on the ground for all six families who asked for one. ✓
+ok    row play agrees with the model (0): There was no sunny green big enough, so the children stood holding their ball. ✕
+ok    row birds agrees with the model (0): The birds stayed down on the meadow, and Wilf had very little to watch. ✕
+ok    row sun agrees with the model (0): Two or more blocks stood in the shade, and Marta pulled on her cardigan while the washing stayed damp. ✕
+ok    the price board shows 2 coins for 36 homes
+ok    the list ends 9 pixels above the photographs
+ok    the card "play" is off the slip
+ok    the card "play" is off the slip
+ok    keep-unhappy: the words had not changed after 3 seconds
+ok    Pause holds the film at 6.0 of 15 seconds
+ok    Pause holds the film at 13.0 of 15 seconds
+ok    moved-in: the words had not changed after 3 seconds
+field poles {"saturdays":1,"slips":[["notice"]],"asked":1,"used":true,"floors":[4,4,4,4,4,4,4,4,4],"first":{"list":2,"doors":2,"play":0,"birds":0,"sun":0},"kept":{"list":2,"doors":2,"play":0,"birds":0,"sun":0}}
+steps finished [2]   discoveries 
+counts: decisions 26, first action after 113 seconds
+discoveries shown: none
+careless at 1366 by 768: 20 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/2-balance-green-space-and-density/pictures/play-careless-1366-r2-0302/sheet.jpg

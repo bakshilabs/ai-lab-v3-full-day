@@ -1,0 +1,8 @@
+picture 01-invite.jpg step invite
+picture 02-rooms.jpg step rooms
+picture 03-held-room.jpg step rooms
+picture 04-colours.jpg step rooms
+FAULT Cannot read properties of undefined (reading 'at-1,0/2')
+picture 05-fault.jpg step things
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/7-station-studio/pictures/play-sample-1280x720-20261223-042404/sheet.jpg
+no page errors

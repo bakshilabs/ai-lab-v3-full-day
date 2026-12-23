@@ -85,6 +85,14 @@ These changes come from section 3 of `../levels/1-sensor-hunt/ANSWERS.md`.
 - `sensor-model.js`: the warm Bunk Room shows 19 (`warmed.bunk`, and `read()` with `warm`); a move to the door costs ten minutes and leaves the gauge as it was; `read('water', t, test, 3)` begins at 9 and goes to 10.
 - `hab-sound.js` has the sound `yawn`.
 
+The later levels asked for these shared things, and they were drawn here too.
+
+- `H.backup(kind)` draws the child's own backup of the power reading, where `kind` is `'tube'`, `'roof'`, `'pip'` or `null`. The Night Fault and the base view use it.
+- `P.asleep = true` keeps a person's eyes closed. Wrong Brain uses it for the night in the Bunk Room.
+- In `pipes.js` the long way of the door alarm is a coil of five turns in the second round of Data Pipes.
+- `buildCrawl` returns `watch(H, room, cam0)`, which shows a room upstairs in the round window, and `above`.
+- Sample 5 of `demo.js` has the crew seated on the chairs and not on the floor.
+
 ## What is still weak
 
 - The answers put the small moon at 215 across and 150 down in the `sensor` view, but the base stands there, so it is at 92 across and 222 down.

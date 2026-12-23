@@ -52,7 +52,16 @@ All need `NODE_PATH=$(npm root -g)`. They use port 9401 and run one at a time. E
 
 **In `yard/`** two things changed. `pieces.js` has `OWNERS` and `ownerFlag()` at its end, and nothing in that file uses them by itself. `discoveries.js` has the new clue of W43, and `discoveries-check.mjs` passes. The table looked the same before and after the flags moved (`pictures/shots-before-flags-1280/`, `pictures/shots-after-flags-1280/`).
 
-RESULTS_HERE
+## The final plays
+
+| Play | 1280 by 720 | 1366 by 768 |
+|---|---|---|
+| Careful | `pictures/play-careful-1280-f1/`, 34 pictures | `pictures/play-careful-1366-f3/`, 34 pictures |
+| Careless, short | `pictures/play-careless-1280-f1/`, 24 pictures | `pictures/play-careless-1366-f2/`, 24 pictures |
+| `--own`, short | `pictures/play-own-1280-f2/`, 17 pictures | `pictures/play-own-1366-f2/`, 17 pictures |
+| Mouse | `pictures/mouse-1280-f1/`, 18 pictures | `pictures/mouse-1366-f2/`, 18 pictures |
+
+Every play in this table reached the last step with no faults and no page errors, and each folder holds `sheet.jpg`. One line was added to `level.js` after the mouse play at 1280 and while the careful play at 1280 was running: the level now remembers across a reload that Florence has been asked. The other plays had it. The folders `play-own-1280-f1/` and `play-careful-1366-f2/` were cut short and prove nothing.
 
 ## What is still weak
 

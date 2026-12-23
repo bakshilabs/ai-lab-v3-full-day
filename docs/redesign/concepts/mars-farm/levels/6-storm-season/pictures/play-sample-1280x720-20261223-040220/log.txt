@@ -8,3 +8,10 @@ passes: on the hooks from the top: N9 N10 N11 N13
 picture 07-machine-wall.jpg, step storm
 picture 08-machine-storm-10.jpg, step marks
 picture 09-machine-storm-25.jpg, step marks
+FAULT: stopped: waited for "after", and the step is "marks"
+picture 10-stopped.jpg, step marks
+counts {"moveOn":0,"decisions":5,"nexts":2,"longestWait":6.6,"firstAction":49.7}
+record {"storm":{"asked":["pilar","yusuf","leila","emeka"],"tries":[{"hooks":["N9","N10","N11","N13"],"end":{"plates":0,"good":0,"tanks":{"green":50,"drink":80},"health":0,"floatAt":28},"marks":["cross","cross","cross","cross"]}],"first":{"hooks":["N9","N10","N11","N13"],"marks":["cross","cross","cross","cross"]},"last":{"hooks":["N9","N10","N11","N13"],"marks":["cross","cross","cross","cross"],"end":{"plates":0,"good":0,"tanks":{"green":50,"drink":80},"health":0,"floatAt":28}}}}
+discoveries null
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/6-storm-season/pictures/play-sample-1280x720-20261223-040220/sheet.jpg

@@ -1,0 +1,9 @@
+# The joined game of Mars Mayor: notes for whoever works on it next
+
+- **What it is made of.** `game.js` is the page, the signboards and the frame in which a part plays. `map.js` builds the city for the map again from the child's record every time the map is shown. `rewards-data.js` holds the badge, the postcard and the fact. `words.js` is made by `words.mjs` from the writer's files, so no sentence is changed there.
+- **The city map.** The nine signboards stand at the centres that Round 2 of `../city/ANSWERS.md` gives, and each is joined by a line to the ring at its own place. A signboard that can be opened is yellow, and only the first one that has not been played has the turning outline. A shut signboard is plain white; it rocks when it is clicked, and Florence says what opens it. The Town Hall's clock and the light follow what the child has done.
+- **The rule rack** opens when the child clicks the window of the Rule Room, which is the ring of Build Abacus 2.0.
+- **A part** opens in a frame that fills the page. It tells the game when its record is kept (`end`), when the child leaves by the round map button (`map`) and when the last button is pressed (`next`). My Mars City and the closing open when a day of the final challenge has been kept.
+- **A finished game** that is opened again shows the shared three choices before the map. A new game keeps the badge, the postcard and My Mars City.
+- **Music** reuses the four pieces that the owner chose for Eco Town. There is none in City Crisis, and none in the odd morning of Abacus Goes Too Far.
+- **Checking.** `node shot.mjs --all --both` makes a picture of the map after each part. `node play.mjs 1280x720` plays the whole game with the mouse alone, and `--back` opens and closes every part of a finished game. `--from=N --state=<run>/state-<N - 1>.json` goes on from part N after a run that stopped. The port is 9510.

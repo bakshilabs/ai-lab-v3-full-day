@@ -1,2 +1,12 @@
 rooms bunk gym view workshop lab green
 things bag table run scope bench plants lamps
+crew zara tomas noor reach sorter bob1 bob2
+every kind went down by click and by drag
+picture 01-all.jpg step crew
+counts {"moveOn":0,"decisions":42,"nexts":0,"firstAction":21.1,"longestWait":0}
+seconds on the level clock, held places left out 1241
+stored 
+discoveries 
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/7-station-studio/pictures/mouse-careful-1280x720-20261223-035929/sheet.jpg
+no page errors

@@ -1,0 +1,27 @@
+picture 01-sunrise.jpg step reply-b
+picture 02-reply.jpg step reply-b
+picture 03-debrief.jpg step debrief
+picture 04-card-large.jpg step debrief
+picture 05-debrief-page.jpg step debrief-page
+picture 06-q1.jpg step q1
+picture 07-q1-yes.jpg step q1
+picture 08-q2.jpg step q2
+picture 09-q2-other.jpg step q2
+picture 10-q2-shown.jpg step q2
+picture 11-q3.jpg step q3
+picture 12-q3-hint.jpg step q3
+picture 13-q3-yes.jpg step q3
+picture 14-reveal.jpg step reveal
+picture 15-reveal-stamp.jpg step reveal
+picture 16-class.jpg step class
+picture 17-red.jpg step red
+picture 18-garden-ready.jpg step up
+picture 19-up.jpg step up
+the record ["{\"debrief\":{\"answers\":[1,1,2],\"seen\":true}}","{\"attempt\":1,\"complete\":true,\"badge\":\"station-commander\",\"postcard\":true,\"stamp\":true}"]
+counts {"moveOn":4,"decisions":3,"nexts":2,"firstAction":null,"longestWait":10.2}
+seconds on the level clock, held places left out 223
+stored {"debrief":{"answers":[1,1,2],"seen":true}}
+discoveries 
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/8-closing/pictures/play-sample-1280x720-20261223-042015/sheet.jpg
+no page errors

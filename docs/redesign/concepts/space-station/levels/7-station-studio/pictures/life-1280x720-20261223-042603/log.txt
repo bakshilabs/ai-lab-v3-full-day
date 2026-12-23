@@ -1,0 +1,27 @@
+picture 01-bobbin-plants-1.jpg step things
+picture 02-bobbin-plants-2.jpg step things
+picture 03-bobbin-plants-3.jpg step things
+bobbin-plants {"zara":"scope","tomas":"bag","noor":"plants"}
+picture 04-noor-garden-1.jpg step things
+picture 05-noor-garden-2.jpg step things
+picture 06-noor-garden-3.jpg step things
+noor-garden {"zara":"scope","tomas":"bag","noor":"plants"}
+picture 07-zara-telescope-1.jpg step things
+picture 08-zara-telescope-2.jpg step things
+picture 09-zara-telescope-3.jpg step things
+zara-telescope {"zara":"scope","tomas":"table","noor":"plants"}
+picture 10-tomas-bed-1.jpg step things
+picture 11-tomas-bed-2.jpg step things
+picture 12-tomas-bed-3.jpg step things
+tomas-bed {"zara":"scope","tomas":"bag","noor":"plants"}
+picture 13-sorter-1.jpg step things
+picture 14-sorter-2.jpg step things
+picture 15-sorter-3.jpg step things
+sorter {"zara":"scope","tomas":"bag","noor":"plants"}
+picture 16-empty-bunk-1.jpg step things
+picture 17-empty-bunk-2.jpg step things
+picture 18-empty-bunk-3.jpg step things
+empty-bunk {"zara":"scope","tomas":"table","noor":"plants"}
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/7-station-studio/pictures/life-1280x720-20261223-042603/sheet.jpg
+no page errors
