@@ -23,3 +23,4 @@ These points are for the director or the main session. None of them stopped the 
 14. A child who comes back after finishing sees the sheet of the year that was kept.
 15. The second half of a double click presses nothing, because "Go back a season" stands where "Put it back" stood a moment before.
 16. "Pause" keeps its word while the film is held, and only its small picture changes, because no word for going on was supplied.
+17. The small sheets of earlier years are not kept after the level is finished and opened again.

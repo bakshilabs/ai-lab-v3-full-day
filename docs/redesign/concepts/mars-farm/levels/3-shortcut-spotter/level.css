@@ -1,5 +1,5 @@
 /* Shortcut Spotter: the opened logbook picture, the test pot's two readings, and the small figures of what flows. They only tell, so they have no yellow and no shadow. */
-.log-big { position: absolute; z-index: 3; left: 37.7%; top: 28.9%; width: 23.44%; line-height: 0; background: #fffdf8; border-radius: 12px; overflow: hidden; } .log-big canvas { width: 100% !important; height: auto !important; }
+.log-big { position: absolute; z-index: 3; left: 37.7%; top: 25%; width: 23.44%; line-height: 0; background: #fffdf8; border-radius: 12px; overflow: hidden; } .log-big canvas { width: 100% !important; height: auto !important; }
 .pot-say { position: absolute; z-index: 3; left: 75.2%; top: 60.5%; width: 12.2%; transform: translate(-50%, -50%); line-height: 0; background: #fffdf8; border-radius: 10px; overflow: hidden; } .pot-say canvas { width: 100% !important; height: auto !important; }
 .flow { position: absolute; z-index: 2; transform: translate(-50%, -50%); line-height: 0; pointer-events: none; }
-.mark-big { position: absolute; z-index: 4; left: 50%; top: 47%; transform: translate(-50%, -50%); line-height: 0; background: #fffdf8; border-radius: 50%; padding: 10px; }
+.mark-big { position: absolute; z-index: 4; left: 61%; top: 47%; transform: translate(-50%, -50%); line-height: 0; background: #fffdf8; border-radius: 50%; padding: 10px; }

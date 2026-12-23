@@ -57,3 +57,4 @@ body.holding #lay .hot { pointer-events: none; }
 #greta.out::after { right: auto; left: -13px; top: 60px; border: 8px solid transparent; border-right: 14px solid #fffaf0; border-left: 0; }
 #spareLab { font-size: 14px; }
 body { user-select: none; -webkit-user-select: none; }   /* a double click never marks the words */
+body.holding .nx { visibility: hidden; }   /* the frame round Wilf's place goes while the home is in the hand */

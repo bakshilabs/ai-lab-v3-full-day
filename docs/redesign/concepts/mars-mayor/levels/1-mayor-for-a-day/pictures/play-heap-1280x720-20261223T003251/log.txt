@@ -1,0 +1,9 @@
+picture 01-film-4-behind-the-slips.jpg | Noor read the list from Abacus and moved the waiting family in, but she did not meet anybody. Noor has now been asked about four jobs, so this one had to wait.
+picture 02-result-4.jpg | Noor read the list from Abacus and moved the waiting family in, but she did not meet anybody. Noor has now been asked about four jobs, so this one had to wait.
+right: the fourth card asked about had to wait and is one step worse
+right: four slips are on the clipboard
+counts {"moveOn":3,"decisions":4,"nexts":4,"longestWait":31.6,"firstAction":54.6,"seconds":377.6}
+record {"trays":["ask","ask","ask","ask","alone","alone","alone","alone"],"first":["ask","ask","ask","ask","alone","alone","alone","alone"],"turned":[false,false,false,false,false,false,false,false],"ranOut":[false,false,false,false,false,false,false,false],"seconds":[25,24,25,25,0,0,0,0]}
+steps told-1 told-2 told-3 told-4 card-1 filed-1 film-1-ask result-1-ask card-2 filed-2 film-2-ask result-2-ask card-3 filed-3 film-3-ask result-3-ask card-4 filed-4 film-4-ask result-4-ask
+on the device  | 
+No faults.

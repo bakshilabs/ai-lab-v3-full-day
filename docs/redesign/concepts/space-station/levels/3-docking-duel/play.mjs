@@ -1,7 +1,7 @@
 // Docking Duel: the sample path of BRIEF.md, with a picture at each step and a contact sheet.
 //   NODE_PATH=$(npm root -g) node play.mjs [--size=1366]        --careless   never clicks on the trainer, lets Autodock bump twice, empties the tank, and then docks with the marks        --again   practises again after the end
 import { run, has } from '../../station/level-tools.mjs'; import { pilot } from './pilot.mjs'; const mode = has('careless') ? 'careless' : has('again') ? 'again' : 'sample';
-await run(import.meta.url, 9404, `play-${mode}`, async (X, M) => { const { step, click, until, slip, at, see, sleep } = M, { shot, log } = X, P = pilot(X, M); await X.open('');
+await run(import.meta.url, 9404, `play-${mode}`, async (X, M) => { const { step, click, until, slip, at, see, sleep } = M, { shot, log } = X, P = pilot(X, M); await X.open('speed=0.5');
   await sleep(1500); await shot('told-1'); await click('next'); await step('told-2'); await sleep(800); await shot('told-2'); await click('next'); await step('told-3'); await sleep(600); await shot('told-3'); await click('showme'); await sleep(1500); await shot('told-3-show-me'); await click('next'); await step('told-4'); await shot('told-4'); await click('last'); await step('hand'); await sleep(1500); await shot('hand');
   if (mode === 'careless') { await step('hand-not-docked'); await sleep(800); await shot('hand-not-docked'); await click('next'); }
   else { await until((s) => s.fly && s.fly.bumps === 1, 'the bump'); await sleep(300); await shot('hand-bump'); log('puffs by hand', await P.byHand((s) => s.step !== 'hand')); if ((await see()).step === 'hand-not-docked') { log('the hand run ended without docking'); await click('next'); } }

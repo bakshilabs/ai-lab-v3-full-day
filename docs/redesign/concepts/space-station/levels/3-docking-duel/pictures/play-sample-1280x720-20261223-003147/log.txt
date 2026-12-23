@@ -12,3 +12,22 @@ picture 10-print-large.jpg step asked
 picture 11-asked-2.jpg step asked
 picture 12-guided.jpg step guided
 diamonds clicked 15
+picture 13-compare-button.jpg step compare
+picture 14-slip-compare.jpg step compare
+picture 15-compare.jpg step compare
+picture 16-real.jpg step real
+picture 17-aim.jpg step real
+picture 18-twenty-metres.jpg step bump
+picture 19-took.jpg step took
+diamonds clicked on the real approach 4
+picture 20-slip-takeover.jpg step docked
+picture 21-docked.jpg step docked
+step after Go on: end
+picture 22-end.jpg step end
+counts {"moveOn":5,"decisions":5,"nexts":5,"firstAction":61,"longestWait":10}
+seconds on the level clock, held places left out 425
+stored {"dock":{"first":{"hand":{"puffs":7,"approaches":3,"offset":4,"seconds":98,"docked":true,"zara":false},"guided":{"puffs":15,"approaches":3,"offset":1,"seconds":98,"docked":true,"marks":true},"real":{"bumps":1,"tookOverAt":1,"guided":true,"by":"child","tries":1}},"shown":{"hand":{"puffs":7,"approaches":3,"offset":4,"seconds":98,"docked":true,"zara":false},"guided":{"puffs":15,"approaches":3,"offset":1,"seconds":98,"docked":true,"marks":true},"real":{"bumps":1,"tookOverAt":1,"guided":true,"by":"child","tries":1}}}}
+discoveries {"v":1,"got":{"dock.align":1,"dock.compare":1,"dock.takeover":1},"card":0,"told":0}
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/3-docking-duel/pictures/play-sample-1280x720-20261223-003147/sheet.jpg
+no page errors

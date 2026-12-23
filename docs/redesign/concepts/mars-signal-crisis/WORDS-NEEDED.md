@@ -81,6 +81,12 @@ Short labels, each to be confirmed or replaced by the writer. They are working n
 - **W1.17a, W1.17b.** Florence, from the record: what the child's trail showed, where the entry point was found, and where it was not.
 - **W1.18.** A kind sentence for a flag dropped where it cannot stand.
 
+Added on 23 December 2026 from the designer's answers (`levels/1-signal-chase/ANSWERS.md`):
+
+- **W1.19.** Button, at the right end of Florence's band after every test result. One to three words. It must say that the child is ending the chase here, and it must not be "Next". It shows both after a test that matched all 11 places and after one that did not, so it must not claim that the place was found. Until it is written the game shows the shared word "Finish".
+- **W1.20.** A label on the Signal House's sent drawer, drawn on its tape in the tray. One word, or two at most, that a child will match to "sent drawer" in W1.8.
+- **W1.2b.** Florence, page `told-2`, on the later play. The same as W1.2 with the later play's time, 09:16. The writer confirms that W1.2 may take the time as a figure, or writes this form.
+
 ## Rover Rescue (`levels/2-rover-rescue`)
 
 - **W2.1.** Idris. Who he is, that this is Pebble, and that nobody rides on it.
