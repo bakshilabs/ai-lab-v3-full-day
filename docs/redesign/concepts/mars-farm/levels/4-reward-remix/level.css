@@ -1,0 +1,2 @@
+/* Reward Remix: nothing more than ../shared/kit.css needs, but the bubble that stands low beside Emeka. */
+.bubble.low::after { left: -15px; top: 34px; border-right-color: #fffdf8; }

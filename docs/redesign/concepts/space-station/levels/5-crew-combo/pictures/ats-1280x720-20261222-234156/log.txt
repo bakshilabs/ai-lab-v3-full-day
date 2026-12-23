@@ -1,0 +1,37 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-3.jpg step told-3
+picture 04-told-4.jpg step told-4
+picture 05-plan.jpg step plan
+picture 06-plan-full.jpg step plan
+ERR TypeError: Cannot read properties of undefined (reading 'click')
+    at Object.f (http://localhost:9406/concepts/space-station/levels/5-crew-combo/level.js:66:156)
+    at Object.run (http://localhost:9406/concepts/space-station/station/level.js:24:250)
+    at Object.catchUp (http://localhost:9406/concepts/space-station/station/level.js:26:92)
+    at Object.hold (http://localhost:9406/concepts/space-station/station/level.js:28:17)
+    at planning (http://localhost:9406/concepts/space-station/leve
+picture 07-card-back.jpg step plan
+ERR TypeError: Cannot read properties of undefined (reading 'click')
+    at Object.f (http://localhost:9406/concepts/space-station/levels/5-crew-combo/level.js:66:238)
+    at Object.run (http://localhost:9406/concepts/space-station/station/level.js:24:250)
+    at Object.catchUp (http://localhost:9406/concepts/space-station/station/level.js:26:92)
+    at Object.hold (http://localhost:9406/concepts/space-station/station/level.js:28:17)
+    at planning (http://localhost:9406/concepts/space-station/leve
+picture 08-column.jpg step plan
+picture 09-run.jpg step six
+picture 10-run-45.jpg step six
+picture 11-run-75.jpg step six
+picture 12-run-stop.jpg step result
+picture 13-result.jpg step result
+picture 14-change.jpg step change
+picture 15-two-strips.jpg step six
+picture 16-six.jpg step six
+ERR TypeError: Cannot read properties of null (reading 'click')
+    at Object.f (http://localhost:9406/concepts/space-station/levels/5-crew-combo/level.js:66:987)
+    at Object.run (http://localhost:9406/concepts/space-station/station/level.js:24:250)
+    at Object.beat (http://localhost:9406/concepts/space-station/station/level.js:25:131)
+    at s.tick (http://localhost:9406/concepts/space-station/levels/5-crew-combo/level.js:62:137)
+    at loop (http://localhost:9406/concepts/level-kit/stage.js:95
+picture 17-end.jpg step six
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/5-crew-combo/pictures/ats-1280x720-20261222-234156/sheet.jpg
+3 page errors

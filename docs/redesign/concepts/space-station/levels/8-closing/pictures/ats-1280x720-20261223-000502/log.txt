@@ -1,0 +1,19 @@
+picture 01-up.jpg step up
+picture 02-sunrise.jpg step reply-b
+picture 03-reply-a.jpg step reply-a
+picture 04-reply-b.jpg step reply-b
+picture 05-reply-c.jpg step reply-c
+picture 06-debrief.jpg step debrief
+picture 07-debrief-page.jpg step debrief-page
+picture 08-q1.jpg step q1
+picture 09-q1-shown.jpg step q1
+picture 10-q2.jpg step q2
+picture 11-q2-shown.jpg step q2
+picture 12-q3.jpg step q3
+picture 13-q3-shown.jpg step q3
+picture 14-reveal.jpg step reveal
+picture 15-class.jpg step class
+picture 16-red.jpg step red
+picture 17-reveal-stamp.jpg step reveal
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/8-closing/pictures/ats-1280x720-20261223-000502/sheet.jpg
+no page errors

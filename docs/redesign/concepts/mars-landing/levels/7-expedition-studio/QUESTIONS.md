@@ -1,0 +1,10 @@
+# Mars Expedition Studio: what the builder had to choose, and what is still a question
+
+Each point says what the brief left open, and the smallest thing that was done. The design agent may change any of them.
+
+1. **The three light buttons** carry the words Morning, Afternoon and Sunset, which stand in the written file among the words that were not on the list.
+2. **W7.22 is said after forty seconds without a press,** and it speaks of the nearest of the nine things that the child has not seen.
+3. **The large stones of the country** are no more than 0.9 metres high, so that they never hide Dawdle.
+4. **The crystals are entered only from the edge,** as the shared place was built.
+5. **When the album is full** the camera is replaced by the way back to the album (W7.11).
+6. **A photograph is kept as a view and as a small print** of at most 320 by 180. The large print is drawn again from the view, so that twelve photographs fit on the device.

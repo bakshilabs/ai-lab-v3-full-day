@@ -1,0 +1,5 @@
+picture 01-told-1.jpg, step told-1
+picture 02-told-2.jpg, step told-2
+picture 03-told-3.jpg, step told-3
+picture 04-beads.jpg, step beads
+picture 05-result-b.jpg, step result-b

@@ -1,0 +1,9 @@
+FAULT: wish: the words do not fit in Next
+picture 01-wish.jpg, step wish
+picture 02-measure-0.jpg, step measure-0
+picture 03-try-2.jpg, step try-2
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/2-biggest-tomato-challenge/pictures/shot-1280x720-20261223-001254/sheet.jpg

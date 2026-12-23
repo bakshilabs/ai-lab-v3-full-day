@@ -1,5 +1,7 @@
 # Terrain Trainer: what the builder had to choose, and what is still a question
 
+The design agent answered the first thirteen points in `ANSWERS.md` on 22 December 2026, and the repairs it asked for are made. Points 1, 2, 5 and 8 are settled by it: the writer gave W1.26 and W1.27 and a new form of W1.20, [Keep this shelf] is hidden while the frames differ from the shelf Beady was trained on, and the older counts have their size. Points 14 to 18 are new.
+
 Each point says what the brief left open, and the smallest thing that was done. The design agent may change any of them.
 
 1. **A row that falls back.** If a child trains a good shelf and then trains a poor one, none of W1.18 or W1.20 is true, because the row did change. Florence then says the count sentence W1.25. A sentence of its own is not written.
@@ -15,3 +17,8 @@ Each point says what the brief left open, and the smallest thing that was done. 
 11. **Noor's magnifying glass** is not shown while she holds up the real picture, because it lay over the picture.
 12. **`moveOn`.** The brief expects 3. This part counts one press of [Keep this shelf] and one of the last "Next".
 13. **The trays and the drawer cannot both be used at once,** as the brief says, so while the drawer is open the small cards in the trays only show and cannot be carried.
+14. **A training with no picture added** says only the count sentence, because no written sentence fits it better.
+15. **The slide of the tray** is half as long as before, and the corners of the cards pass the slanted rim.
+16. **The shared drawing of Beady's confidence** has no empty glass for an unused lamp. It was left as it is.
+17. **Noor and her bubble** stand farther to the right, so that they do not cover the frames.
+18. **The slots and the foot of the compare stand** are drawn darker, as `ANSWERS.md` asks, and nothing else of the stand was changed.

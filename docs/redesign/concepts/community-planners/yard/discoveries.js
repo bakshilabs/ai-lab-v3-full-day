@@ -4,7 +4,7 @@
 // The writer's sentences, word for word (WORDS-WRITTEN.md, W42 to W44, W70 to W72, W100 to W102, W155 to W157 and M9): [title, why, clue]
 const WORDS = {
   'place.needs': ["Needs first", "You found out what two neighbours needed before you put a piece down.", "Think about what you could find out before you place your first piece."],
-  'place.compare': ["Two plans side by side", "You looked at a second plan and compared it with the one on the table.", "The pictures on the cork board can show you more than one plan."],
+  'place.compare': ["Two plans side by side", "You looked at a second plan and compared it with the one on the table.", "The pictures on the wall can show you more than one plan."],
   'place.improve': ["A better morning", "You changed your plan and made a morning better for a neighbour, without making it worse for anyone.", "After a walk, see whether a change could help somebody."],
   'poles.both': ["Homes and grass", "You checked the list on the gate and the sign on the bird post, to find out about homes and grass.", "There are two paper signs in the yard that are worth opening."],
   'poles.mix': ["A different mix", "You tried a different mix of homes and green space, and watched another Saturday.", "Try a Saturday with the blocks set out in a different way."],

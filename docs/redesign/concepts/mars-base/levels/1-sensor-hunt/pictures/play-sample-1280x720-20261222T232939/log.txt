@@ -1,0 +1,54 @@
+42 of 42 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | Each room has a sensor. Keeper only knows what its sensors tell it.
+waited 30 s on told-1: the words did not change
+picture 02-told-2.jpg | Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+waited 30 s on told-2: the words did not change
+picture 03-told-2-done.jpg | Your tester shows that the air in the middle of the room is at 8.
+picture 04-base.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+figures at base agree with the instruments: 21, 16
+picture 05-bunk.jpg | The heat sensor in the Bunk Room shows 21 degrees.
+figures at bunk agree with the instruments: 21
+picture 06-bunk-card.jpg | The heat sensor in the Bunk Room shows 21 degrees.
+picture 07-tester-in-the-hand.jpg | The heat sensor in the Bunk Room shows 21 degrees.
+picture 08-slip.jpg | The sensor shows 21, but your tester beside it shows 9.
+the slip covers nothing that can be pressed
+picture 09-bunk-beside.jpg | The sensor shows 21, but your tester beside it shows 9.
+figures at bunk-beside agree with the instruments: 21, 9
+picture 10-bunk-mug-film.jpg | The sensor shows 21, but your tester beside it shows 9.
+picture 11-bunk-mug.jpg | You held the warm mug to the sensor, and the sensor’s figure stayed at 21.
+figures at bunk-mug agree with the instruments: 21
+picture 12-base-again.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+picture 13-common.jpg | The heat sensor in the Common Room shows 16 degrees.
+figures at common agree with the instruments: 16
+picture 14-common-card.jpg | The heat sensor in the Common Room shows 16 degrees.
+picture 15-common-mug-film.jpg | You held the warm mug to the sensor, and the sensor’s figure went up and came back down.
+picture 16-common-mug.jpg | You held the warm mug to the sensor, and the sensor’s figure went up and came back down.
+picture 17-slip.jpg | The air sensor in the Air Room shows 9.
+the slip covers nothing that can be pressed
+picture 18-air-card.jpg | The air sensor in the Air Room shows 9.
+picture 19-film-new-sensor.jpg | The new sensor shows 9 degrees. The old one was stuck at 21, and your test showed it.
+picture 20-film-heater.jpg | The new sensor shows 9 degrees. The old one was stuck at 21, and your test showed it.
+picture 21-named-right.jpg | The new sensor shows 9 degrees. The old one was stuck at 21, and your test showed it.
+figures at named-right agree with the instruments: 9, 21
+picture 22-hunt-2-told.jpg | It is breakfast time in the Common Room, and Mei cannot stop yawning.
+waited 30 s on hunt-2-told: the words did not change
+picture 23-hunt-2.jpg | The sensor shows 9, and your tester beside it shows 9 too.
+figures at hunt-2 agree with the instruments: 9, 9
+picture 24-hunt-2-card.jpg | The sensor shows 9, and your tester beside it shows 9 too.
+picture 25-hunt-2-table.jpg | Your tester shows that the air at the table is at 4.
+figures at hunt-2-table agree with the instruments: 4
+picture 26-move.jpg | Your tester shows that the air at the table is at 4.
+picture 27-film-door.jpg | Your tester shows that the air at the table is at 4.
+picture 28-place-door.jpg | The air sensor by the door shows 6, so Keeper turned the air maker up a little.
+picture 29-place-pillar.jpg | The air sensor on the pillar showed 4, so Keeper turned the air maker up. Now the sensor shows 8.
+picture 30-strip-door-again.jpg | The air sensor by the door shows 6, so Keeper turned the air maker up a little.
+picture 31-kept.jpg | The air sensor on the pillar showed 4, so Keeper turned the air maker up. Now the sensor shows 8.
+picture 32-handover.jpg | The new sensor in the Bunk Room shows 9 degrees on its own window. Nothing from it is reaching Keeper.
+figures at handover agree with the instruments: 9
+counts {"nexts":3,"moveOn":2,"decisions":13,"tests":4,"firstAction":284.8173999999985,"longest":30.780699999999253,"seconds":2004.7605}
+record {"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false}
+steps told-1 told-2 base bunk base common base air base bunk named-right hunt-2-told hunt-2 move place-door move place-pillar kept handover
+on the device {"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false}} | {"done":[1],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.measure":1,"sensor.source":1},"card":0,"told":0}
+picture 33-second-visit.jpg | Each room has a sensor. Keeper only knows what its sensors tell it.
+picture 34-second-visit-base.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+No faults.

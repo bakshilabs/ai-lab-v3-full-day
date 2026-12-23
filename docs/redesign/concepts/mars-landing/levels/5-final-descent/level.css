@@ -1,8 +1,8 @@
 /* Final Descent's own look, on top of ../shared/part.css. */
 .hit[hidden] { display: none !important; } .hit.spot, .hit.ring { border-radius: 50%; }
-.secs { display: grid; justify-items: center; gap: 4px; } .secs i { display: block; width: 180px; height: 8px; background: rgba(74,47,63,.2); } .secs i b { display: block; height: 100%; background: #4a2f3f; }
+.secs { margin: 0 6px; display: grid; justify-items: center; gap: 4px; } .secs i { display: block; width: 180px; height: 8px; background: rgba(74,47,63,.2); } .secs i b { display: block; height: 100%; background: #4a2f3f; }
 .band .tray { gap: 10px; } .band .tray .btn { white-space: nowrap; }
-.told.line { font-size: 16px; }
+.told.line { font-size: 16px; translate: 0 -50%; }
 .fu { width: 22px; height: 22px; flex: none; }
 .fd-end { position: absolute; z-index: 4; display: grid; gap: 4px; justify-items: start; color: #fff; } .fd-end span { display: flex; align-items: center; gap: 6px; } .fd-end b { font: 800 26px/1 var(--ui-display); -webkit-text-stroke: 4px #1a2238; paint-order: stroke fill; } .fd-end .p canvas { width: 116px; height: 65px; border-radius: 4px; border: 2px solid #8fe6df; }
 .layer .fd-end canvas { width: 116px; height: 65px; }

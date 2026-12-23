@@ -98,6 +98,7 @@ export const DESCENT_KEEP = { petrel: [0.58, 0.10, 0.92, 0.60], beady: [0.02, 0.
 export const COUNTRY = { size: 1200, start: [120, 470], face: -Math.PI / 2, things: [
   { id: 'crystals', at: [-420, 170], r: 34, name: 'N14' }, { id: 'rock', at: [-470, 610], r: 60, name: 'N15' }, { id: 'step', at: [470, 330], r: 46, name: 'N16' }, { id: 'lip', at: [-120, -10], r: 40, name: 'N20' },
   { id: 'rover', at: [60, 860], r: 16, name: 'N17' }, { id: 'mast', at: [0, 420], r: 10, name: 'N18' }, { id: 'marbles', at: [380, 700], r: 40, name: 'N19' }, { id: 'devil', at: [180, 220], r: 14, name: null }, { id: 'bouncer', at: [-130, 1000], r: 8, name: null }] };
+export const SUNSET = [-1, 0.053, -0.06];                  // where the sun stands at sunset, just above the skyline in the west
 export const canDrive = (x, z) => Math.abs(x) < 600 && z > -90 && z < 1090 && !COUNTRY.things.some((t) => ['rock', 'step', 'lip'].includes(t.id) && Math.hypot(x - t.at[0], z - t.at[1]) < t.r * 0.8);
 
 // ---- placing things at shares of the picture, for a camera { eye, at, fov } of CAMERAS. The width shares hold at both screen sizes because camera() below keeps the width ----
@@ -107,5 +108,8 @@ const basis = (C) => { const f = C.at.map((q, i) => q - C.eye[i]), n = Math.hypo
 const ray = (C, u, v) => { const { F, R, U, t } = basis(C), a = (u - 0.5) * 2 * t * ASPECT, b = (0.5 - v) * 2 * t; return F.map((q, i) => q + R[i] * a + U[i] * b); };
 export const onWall = (C, u, v, z) => { const d = ray(C, u, v), k = (z - C.eye[2]) / d[2]; return d.map((q, i) => C.eye[i] + q * k); };
 export const onFloor = (C, u, v, y = 0) => { const d = ray(C, u, v), k = (y - C.eye[1]) / d[1]; return d.map((q, i) => C.eye[i] + q * k); };
+export const shareOf = (C, p) => { const { F, R, U, t } = basis(C), d = p.map((q, i) => q - C.eye[i]), dot = (a) => a[0] * d[0] + a[1] * d[1] + a[2] * d[2], f = dot(F); return [0.5 + dot(R) / f / t / ASPECT / 2, 0.5 - dot(U) / f / t / 2]; };
+// where Petrel stands on the ground of Touchdown, and in the closing, where its hold faces the three on the ramp
+export const TOUCH_Z = -7.4, CLOSE_PETREL = { at: [9.5, 0, -3.4], turn: -2.697, ramp: 11 };
 export const wide = (C, z) => Math.abs(onWall(C, 1, 0.5, z)[0] - onWall(C, 0, 0.5, z)[0]);
 export const camera = (C) => (cam) => { cam.position.set(...C.eye); cam.up.set(0, 1, 0); cam.lookAt(...C.at); cam.near = C.near || 0.1; cam.far = C.far || 600; cam.fov = 2 * Math.atan(Math.tan(C.fov * Math.PI / 360) * ASPECT / cam.aspect) * 180 / Math.PI; };

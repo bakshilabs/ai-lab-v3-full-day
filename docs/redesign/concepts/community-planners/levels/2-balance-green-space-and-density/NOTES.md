@@ -47,3 +47,8 @@
 2. Does it need more activities or scenes? No. Stretching, swapping, changing the goal and watching are four different things to do.
 3. Am I proud of it? Yes for the yard, the Saturday and the price that people pay at the gate; not yet for the darkness of nine tall frames.
 4. Am I impressed by the experience a child will have? Yes, chiefly because the notice plan looks like a success until Saturday shows who it left out.
+
+## Two small things to know
+
+- "Next", "Pause" and the other buttons of the pages take no press in their first half second, because the mouse script showed that a double click skipped a page and stopped the Saturday film.
+- The mouse script met only seven toys in the open part of the picture, and it did not measure that each one moved. `mouse.mjs` was not run at 1366 by 768.

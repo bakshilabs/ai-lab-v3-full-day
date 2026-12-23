@@ -116,3 +116,15 @@ const K = {
 const o2 = (o) => ({ season: o.season, night: o.night, cool: o.cool, light: o.light });
 export const KINDS = Object.keys(K);
 export function piece(parent, kind, o = {}) { const g = group(parent, o.x || 0, o.y || 0, o.z || 0, o.ry || 0); g.scale.setScalar(o.s || 1); g.userData = { kind, parts: {} }; if (!K[kind]) throw new Error(`no piece called ${kind}`); K[kind](g, o, g.userData.parts); return g; }
+
+// ---- a home's owner: a flag in the owner's colour with the owner's shape (a bird, a ball, a moon or a wheel). Nothing in this file uses it by itself: a level asks for it --------
+//   OWNERS { wilf, novak, halima, tovi }: { hex, shape: [the shape, a second path on it] }, the paths in a box of 24 by 24, for drawing the same shape on paper
+//   ownerFlag(parent, id, o)   the flag on the home of building(parent, id) of the size o.s (TABLE by default), beside its chimney. o: s, x, y (added to the height), z, w (the width of the cloth).
+//                              o.foot puts the foot of the pole at that height instead of on the roof. It gives the flag's group, or null for a building with no owner; it always stays live
+export const OWNERS = {
+  wilf: { hex: '#7d6b4e', shape: ['M1.5 13.5C6 16 8 15 10 11.5C11.5 7 15 4.5 18 5.5C19.8 6 20.6 7 20.8 8.2L23.5 9.6L20.6 10.8C20.4 16 16 20.5 10.5 20C6.5 19.8 3 17.5 1.5 13.5Z', ''] },
+  novak: { hex: '#d9503f', shape: ['M12 2.5A9.5 9.5 0 1 0 12 21.5A9.5 9.5 0 1 0 12 2.5Z', 'M12 8L16 11L14.5 15.5H9.5L8 11Z'] },
+  halima: { hex: '#3f6fae', shape: ['M15.5 2.5A10 10 0 1 0 21.5 17A9 9 0 0 1 15.5 2.5Z', ''] },
+  tovi: { hex: '#e2641a', shape: ['M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2Z', 'M12 6V18M6 12H18M7.8 7.8L16.2 16.2M16.2 7.8L7.8 16.2'] } };
+const ownerMats = {}, ownerMat = (id) => (ownerMats[id] ??= (() => { const { hex, shape } = OWNERS[id], t = canvasTex(120, 90, (x) => { x.fillStyle = hex; x.fillRect(0, 0, 120, 90); x.save(); x.translate(24, 9); x.scale(3, 3); x.fillStyle = '#fff'; x.fill(new Path2D(shape[0])); if (shape[1]) { x.strokeStyle = x.fillStyle = hex; x.lineWidth = 2.2; if (id === 'tovi') x.stroke(new Path2D(shape[1])); else x.fill(new Path2D(shape[1])); } x.restore(); }); return new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide, emissive: '#fff', emissiveMap: t, emissiveIntensity: 0.3 }); })());
+export function ownerFlag(parent, id, o = {}) { if (!OWNERS[id]) return null; const s = o.s ?? TABLE, w = o.w ?? 0.2 * s / TABLE, u = Math.max(1, w / 0.2), foot = o.foot ?? (DESC[id].floors * FLOOR + 0.9) * s - 0.06 * u, f = live(group(parent, o.x ?? s, foot + (o.y || 0), o.z ?? -0.02 * u)); b(f, 0, 0, 0, 0.014 * u, 0.1 * u + w * 1.05, 0.014 * u, '#5a4030'); const p = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.75), ownerMat(id)); p.position.set(w / 2 + 0.006 * u, 0.1 * u + w * 0.67, 0); p.castShadow = true; f.add(p); return f; }

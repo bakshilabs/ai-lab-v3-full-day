@@ -1,0 +1,6 @@
+picture 01-set.jpg, step set
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {"tomato":{"tests":[],"kept":{"W":2,"L":3,"H":3,"F":2},"byKofi":false},"lettuce":{"tests":[],"kept":{"W":3,"L":2,"H":1,"F":1},"byKofi":false},"first":null,"last":null,"tries":1}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/1-greenhouse-tuner/pictures/probe-1280x720-20261223-001433/sheet.jpg

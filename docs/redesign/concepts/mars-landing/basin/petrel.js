@@ -1,10 +1,12 @@
 // Mars Landing: Petrel and everything that goes down with it (DIRECTION.md section 4, "Petrel, the Bouncers and Dawdle"). One unit is a person's half height; the ground is at y 0 and the front is +z.
 //   petrel({ colour, crew: true, practice: false })   { root, crew: { zara, tomas, noor }, wing(k), flame(k), climb(k), feel(i, k), hatch(k), beam(on), tick(t, dt), ring() }
+//       ramp(k) lets the ramp of the hold in its right side down, 0 to 1 (ramp: its length); onRamp(q, v) gives the place at share q of its length and rampSeen(C, u) the place on it that camera C sees at share u of the width
 //       practice draws it as thin teal edges only; the real Petrel is never drawn so (BUILDER-RULES.md 4.7). feel(i, 1) bends feeler i (0 and 2 are on the left), feel('fold') folds all four
 //   bouncer({ colour, state: 'shell' | 'bags' | 'open', chute: false })   { root, blink(k), open(k), poke(), tick }
 //   dawdle({ colour })   { root, drive(speed), lookTo(yaw, tilt), poke(), tick }         flagPole({ colour, n })   a flag, with a number on it if n is given
 import { THREE, mat, glow, flat, box, cyl, ball, group, beam, puff, canvasTex, COL } from './mats.js';
 import { crew as person } from './folk.js';
+import { shareOf } from './layout.js';
 const GLASS = new THREE.MeshBasicMaterial({ color: '#dff1f8', transparent: true, opacity: 0.12, depthWrite: false }), SHEEN = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.3, depthWrite: false });
 const edgeMat = new THREE.LineBasicMaterial({ color: '#2fd0c6' });
 const toOutline = (root) => { const E = []; root.updateMatrixWorld(true); root.traverse((m) => { if (m.isMesh) E.push(m); else if (m.isSprite) m.visible = false; }); for (const m of E) { if (m.material.transparent) { m.visible = false; continue; } const l = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 28), edgeMat); m.add(l); m.castShadow = false; m.material = new THREE.MeshBasicMaterial({ color: '#0f3a44', transparent: true, opacity: 0.16, depthWrite: false }); } };
@@ -40,6 +42,9 @@ export function petrel(o = {}) { const c = o.colour || COL.teal, root = new THRE
   // the flame: pale blue-white, never yellow
   const fl = group(g, 0, 0.72, 0); fl.visible = false; T.flameParts = [cyl(fl, 0, -0.75, 0, 0.5, 0.1, 1.5, glow('#ffffff', 1.5, 0.92), { n: 14, shadow: false }), cyl(fl, 0, -1.15, 0, 0.76, 0.12, 2.3, glow('#bcd8ff', 1.25, 0.42), { n: 14, shadow: false })]; puff(fl, 0, -0.3, 0, 3.2, 2.6, '#cfe2ff', 0.55, { k: 1.2 });
   for (const f of T.climb) { f.visible = false; cyl(f, 0, -0.55, 0, 0.22, 0.05, 1.1, glow('#ffffff', 1.4, 0.92), { n: 10, shadow: false }); cyl(f, 0, -0.85, 0, 0.34, 0.06, 1.7, glow('#bcd8ff', 1.2, 0.42), { n: 10, shadow: false }); puff(f, 0, -0.2, 0, 1.5, 1.4, '#cfe2ff', 0.5, { k: 1.2 }); }
+  // the hold in the other side: a dark opening with the band in the child's colour round it and its lamp above, and the ramp, Petrel's own, whose upper end meets the sill and whose lower end rests on the ground
+  const SILL = 1.55, bay = group(g, 2.36, SILL, 0), run = o.ramp || 5.2, slope = Math.asin((SILL - 0.02) / run); box(bay, 0.2, 1.08, 0, 0.34, 2.4, 2.1, c); box(bay, 0.24, 1.08, 0, 0.36, 2.1, 1.8, '#1b1622', { shadow: false }); box(bay, 0.2, -0.04, 0, 0.6, 0.12, 1.9, COL.pale); box(bay, 0.3, 2.44, 0, 0.3, 0.14, 0.6, COL.pale); T.bayLamp = ball(bay, 0.48, 2.42, 0, 0.12, glow('#ffece4', 1.6), { n: 12, shadow: false });
+  const ramp = group(bay, 0.42, 0, 0), plank = group(ramp); box(plank, run / 2, -0.02, 0, run, 0.14, 1.7, COL.pale); for (const z of [-0.88, 0.88]) box(plank, run / 2, 0, z, run, 0.22, 0.1, COL.teal); for (let i = 0; i < Math.floor(run / 0.62); i++) box(plank, 0.4 + i * 0.62, 0.06, 0, 0.08, 0.04, 1.6, COL.grey); T.ramp = ramp; T.bay = bay;
   if (o.practice) toOutline(root); let bell = 0;
   const P = { root, body: g, crew, parts: T, feelers, colour: c, kind: 'petrel',
     wing(k) { wing.visible = k > 0; wing.scale.set(Math.max(0.05, k), 1, 1); back.visible = k < 0.5; return P; },
@@ -47,9 +52,11 @@ export function petrel(o = {}) { const c = o.colour || COL.teal, root = new THRE
     climb(k) { for (const f of T.climb) { f.visible = k > 0; f.scale.set(1, k, 1); } return P; },
     feel(i, k = 1) { if (i === 'fold') { for (const q of feelers) { q.a.rotation.z = q.x * 1.9; q.f.position.y = 0.34; } return P; } const q = feelers[i]; q.k = k; q.a.rotation.z = q.x * 0.5 * k; q.b.rotation.z = q.x * 0.95 * k; return P; },
     hatch(k) { hatch.rotation.z = -1.65 * k; return P; },
+    ramp(k) { ramp.rotation.z = (Math.PI / 2) * (1 - k) - slope * k; plank.scale.x = 1.9 / run + (1 - 1.9 / run) * Math.max(0, k * 1.6 - 0.6); T.bayLamp.visible = k > 0; return P; }, onRamp(q, out) { root.updateMatrixWorld(true); return plank.localToWorld(out.set(run * q, 0.07, 0)); },
+    rampSeen(C, u) { let best = 9, at = null; for (let i = 0; i <= 200; i++) { const p = P.onRamp(i / 200, new THREE.Vector3()), e = Math.abs(shareOf(C, p.toArray())[0] - u); if (e < best) { best = e; at = p; } } return at; },
     poke() { bell = 1; return 'bell'; },
     tick(t, dt) { cloth.rotation.y = Math.sin(t * 1.6) * 0.14; for (const p of Object.values(crew)) p.tick(t, dt); if (fl.visible) { const n = 1 + Math.sin(t * 37) * 0.05 + Math.sin(t * 23) * 0.04; T.flameParts[0].scale.y = n; T.flameParts[1].scale.y = 2 - n; } if (bell > 0) { bell = Math.max(0, bell - dt); g.rotation.z = Math.sin(t * 40) * 0.006 * bell; } } };
-  return P; }
+  P.ramp(0); return P; }
 
 export function bouncer(o = {}) { const c = o.colour || COL.teal, root = new THREE.Group(), g = group(root, 0, 0.5, 0), T = {}; let st = null, bl = 0, wob = 0;
   const shell = group(g); ball(shell, 0, 0, 0, 0.46, COL.white); cyl(shell, 0, 0, 0, 0.475, 0.475, 0.1, COL.teal, { n: 20 });

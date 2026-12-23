@@ -1,0 +1,25 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-morning.jpg step garden
+picture 04-stop-robot.jpg step garden
+picture 05-stop-astronaut.jpg step running
+picture 06-stop-florence.jpg step morning
+picture 07-running.jpg step spill
+picture 08-spill.jpg step spill
+picture 09-gather.jpg step gather
+picture 10-garden.jpg step garden
+picture 11-grip.jpg step grip
+picture 12-carry.jpg step bolts
+picture 13-waited.jpg step garden
+picture 14-queued.jpg step grip
+picture 15-bolts.jpg step hose
+picture 16-hose.jpg step running
+picture 17-hose-asked.jpg step running
+picture 18-now.jpg step running
+picture 19-sleep.jpg step running
+picture 20-five-sunrises.jpg step running
+picture 21-lit.jpg step result
+picture 22-result.jpg step result
+picture 23-carry-end.jpg step bolts
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/6-station-expansion-day/pictures/ats-1280x720-20261222-235213/sheet.jpg
+no page errors

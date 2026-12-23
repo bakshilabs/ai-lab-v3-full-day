@@ -10,3 +10,6 @@
 .cl-pulse { animation: cl-pulse .9s ease-in-out 2; transform-origin: center; } @keyframes cl-pulse { 50% { transform: scale(1.09); filter: brightness(1.18); } } .cl-lay { position: relative; } .cl-spot { position: absolute; box-sizing: border-box; border: 5px solid #c2452a; border-radius: 9px; opacity: 0; } .cl-spot.on { animation: cl-spot 1s ease-in-out forwards; } @keyframes cl-spot { 30%, 100% { opacity: 1; } 60% { opacity: .25; } }
 .cl-class { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 760px; padding: 34px 44px; background: #fffaf0; border-radius: 10px; box-shadow: 0 12px 30px rgba(8, 14, 32, .5); font: 700 29px/1.34 var(--ui-body); color: #1f2a44; box-sizing: border-box; }
 .st-dark { position: absolute; inset: 0; background: #0a1330; pointer-events: none; }
+.app:has(.dq-q) .disc-glass { visibility: hidden; }
+/* the first line of a card's words keeps clear of the small magnifier in the card's corner */
+.cl-board .dq-card .dq-text::before { content: ''; float: right; width: 20px; height: 18px; }

@@ -6,3 +6,4 @@
 .ed-clock { position: absolute; left: 51.6%; top: 22.9%; transform: translate(-50%, -50%); text-align: center; } .ed-clock > span { display: block; } .ed-suns { position: absolute; left: 51.6%; top: 32%; transform: translateX(-50%); }
 .sl-bubble.up::after { left: 150px; top: -20px; border: 9px solid transparent; border-bottom: 14px solid #fff; border-top: 0; } .ed-ask { left: 86.7%; top: 40%; }
 #tray .sl-btn canvas { width: 34px; height: 34px; flex: none; }
+.ed-strip:empty { display: none; }

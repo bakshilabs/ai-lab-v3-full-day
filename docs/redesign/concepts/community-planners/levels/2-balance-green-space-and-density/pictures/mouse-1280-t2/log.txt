@@ -1,0 +1,16 @@
+ok    a double click turns one page and not two: told-2
+ok    page 3 is not skipped: told-3
+ok    the yard: the band is not empty
+note  passed over and clicked 7 toys: {"tower":1,"person":6,"bird":6}
+ok    the toys changed no frame
+ok    clicks on labels do nothing
+ok    the card "notice" is off the slip
+ok    the card "notice" is on the slip
+ok    the plan: the band is not empty
+ok    a double click on "Ask Florence" does not also use the plan
+ok    the plan is used once
+note  60 clicks during the first Saturday
+FAULT waited 240 seconds for step result-ready; the step is saturday
+STOPPED stuck: step result-ready
+mouse at 1280 by 720: 4 pictures, 2 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/2-balance-green-space-and-density/pictures/mouse-1280-t2/sheet.jpg

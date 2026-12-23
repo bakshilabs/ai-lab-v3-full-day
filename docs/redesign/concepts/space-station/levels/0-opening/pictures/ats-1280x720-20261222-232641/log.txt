@@ -18,3 +18,10 @@ picture 17-bag-robot.jpg step bag-robot
 picture 18-gauges.jpg step gauges-asked
 picture 19-gauges-asked.jpg step gauges-asked
 picture 20-gauges-florence.jpg step gauges-florence
+picture 21-gauges-astronaut.jpg step gauges-astronaut
+picture 22-gauges-robot.jpg step gauges-robot
+picture 23-board.jpg step board
+picture 24-garden.jpg step garden
+picture 25-end.jpg step end-tomas
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/0-opening/pictures/ats-1280x720-20261222-232641/sheet.jpg
+no page errors
