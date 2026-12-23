@@ -1,0 +1,19 @@
+  0       title: outline on Start
+  0 ok    nothing runs behind the title
+  0 ok    clicks in the ride change nothing
+  0       yard-after-skip: outline on Next
+ok    moved weed
+ok    moved weed
+ok    moved weed
+ok    moved weed
+ok    moved weed
+ok    moved weed
+ok    moved bus
+note  did not move flag 544,224
+note  did not move box 334,538
+note  did not move box 905,540
+ok    moved box
+toys: 8 of 11 moved
+  0       tovi-double-click: outline on nothing
+  0 ok    a double click on one neighbour is one neighbour
+level 0: 3 pictures, 0 faults, 140 seconds; finished 0

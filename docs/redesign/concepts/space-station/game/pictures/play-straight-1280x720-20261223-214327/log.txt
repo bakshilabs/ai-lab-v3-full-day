@@ -170,3 +170,61 @@ picture 125-sample-new.jpg
 picture 126-sample-slip-escalate.jpg
 picture 127-sample-ask.jpg
 picture 128-sample-ask-chosen.jpg
+picture 129-sample-the-window.jpg
+picture 130-sample-done.jpg
+picture 131-sample-end.jpg
+   sample: counts null
+   sample: seconds on the level clock, held places left out 
+   sample: stored 
+   sample: discoveries 
+   minutes of the clock on the wall: 4.0
+loaded again at speed 0.4
+picture 132-map-before-crew.jpg
+Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it.
+== crew
+picture 133-crew-told-1.jpg
+picture 134-crew-told-2.jpg
+picture 135-crew-told-2b.jpg
+picture 136-crew-told-3.jpg
+picture 137-crew-told-3-show-me.jpg
+picture 138-crew-told-4.jpg
+picture 139-crew-plan.jpg
+picture 140-crew-back-C.jpg
+picture 141-crew-back-D.jpg
+picture 142-crew-back-F.jpg
+picture 143-crew-all-to-the-robots.jpg
+picture 144-crew-robots-start.jpg
+picture 145-crew-robots-middle.jpg
+picture 146-crew-robots-night.jpg
+picture 147-crew-robots-result.jpg
+picture 148-crew-change.jpg
+picture 149-crew-column-0.jpg
+picture 150-crew-column-1.jpg
+picture 151-crew-column-2.jpg
+picture 152-crew-slip-strengths.jpg
+picture 153-crew-second-plan.jpg
+picture 154-crew-second-start.jpg
+picture 155-crew-second-middle.jpg
+picture 156-crew-second-night.jpg
+picture 157-crew-slip-compare.jpg
+picture 158-crew-slip-combined.jpg
+picture 159-crew-six.jpg
+picture 160-crew-goodnight.jpg
+   crew: step after Go on: end
+   crew: counts null
+   crew: seconds on the level clock, held places left out 
+   crew: stored 
+   crew: discoveries 
+   minutes of the clock on the wall: 7.1
+loaded again at speed 1
+picture 161-map-before-day.jpg
+Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it.
+== day
+picture 162-day-told-1.jpg
+picture 163-day-told-2.jpg
+picture 164-day-told-2-show-me.jpg
+picture 165-day-morning.jpg
+picture 166-day-card-path.jpg
+picture 167-day-running.jpg
+   day: the clock stood still on Pause: true
+picture 168-day-paused.jpg

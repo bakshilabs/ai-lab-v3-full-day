@@ -1,0 +1,9 @@
+35 of 35 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-dark.jpg | It is 02:10, and the lights, the heat, the air and the water all changed in the same minute.
+waited 3 s on dark: the words did not change
+picture 02-told-1.jpg | The board shows all three lines. You can click any tile to open it.
+waited 3 s on told-1: the words did not change
+picture 03-board.jpg | The three glass gauges show 8, and all three are falling together.
+at the start: second 0, gauges {"air":"8","heat":"8","water":"8"}, as the model says
+picture 04-heat-brain.jpg | Two things went into the heat brain, the reading from the room and the message “power: 0”. What came out was “save power”.
+picture 05-two-brains.jpg | Both of these brains were told that the power is at 0.

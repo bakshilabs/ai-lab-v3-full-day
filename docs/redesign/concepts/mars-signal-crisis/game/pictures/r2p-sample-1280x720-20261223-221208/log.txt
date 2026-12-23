@@ -15,3 +15,39 @@ picture 13-circle-star-moon.jpg | card | next: card | Mop does whatever order it
 picture 14-wiped.jpg | shapes | next: nothing | Now choose three shapes. You can pick them in any order you like.
 picture 15-card.jpg | card | next: card | Mop does whatever order it is sent. Click the card to send Mop an order.
 picture 16-bead.jpg | sent | next: nothing | Mop does whatever order it is sent. Click the card to send Mop an order.
+picture 17-sweeping.jpg | sent | next: nothing | Mop does whatever order it is sent. Click the card to send Mop an order.
+picture 18-strange.jpg | strange | next: hold | The order carries the crest and says it is from the Signal House. Mop obeyed it, as it obeys every order with the crest. The log does not show who sent it.
+picture 19-lid.jpg | lid | next: lid | The order carries the crest and says it is from the Signal House. Mop obeyed it, as it obeys every order with the crest. The log does not show who sent it.
+picture 20-end.jpg | end | next: end | The map table in the Signal House shows where every message has been.
+ok: the record holds the sign
+home | 1 done | next: Signal Chase | You made your own signal. Now try Signal Chase.
+picture 21-home-after-sign.jpg | undefined | next: nothing | You made your own signal. Now try Signal Chase.
+picture 22-home-before.jpg | undefined | next: rm-sign btn sun | You made your own signal. Now try Signal Chase.
+== 1-signal-chase
+picture 23-title.jpg | told-1 | next: next | The map table in the Signal House shows where every message has been.
+picture 24-slip.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+picture 25-side-by-side.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+picture 26-result-1.jpg | result | next: again | 2 of the 11 places matched. This place’s own tape shows the message arriving from somewhere else.
+picture 27-result-2.jpg | result-all | next: finish | All 11 places matched.
+home | 2 done | next: Rover Rescue | You followed the trail of the strange order. Now try Rover Rescue.
+picture 28-home-after-chase.jpg | undefined | next: nothing | You followed the trail of the strange order. Now try Rover Rescue.
+== 2-rover-rescue
+picture 29-title.jpg | told-1 | next: next | Pebble is carrying a new camera lens to the Cliff Station, and it has two orders on its board.
+picture 30-told-1.jpg | told-1 | next: next | Pebble is carrying a new camera lens to the Cliff Station, and it has two orders on its board.
+picture 31-told-2.jpg | told-2 | next: next | A rover obeys the newest order that carries the crest. Click an order to see where it came from.
+picture 32-try.jpg | try | next: stamp | The stamp cancels an order. Drag it onto a card, or click the stamp and then the card. Nothing reaches Pebble until you send the message.
+picture 33-try-stamped.jpg | try | next: last | The stamp cancels an order. Drag it onto a card, or click the stamp and then the card. Nothing reaches Pebble until you send the message.
+ok: the line is lifted off again
+picture 34-strip-A.jpg | r1-strip | next: order-1 | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 35-strip-B.jpg | r1-strip | next: sheet | The order to take the old canyon track came in at the sky bowl on Canyon Mast. The order to take the ridge road came from the Signal House.
+picture 36-sheet.jpg | r1-sheet | next: nothing | The order to take the old canyon track came in at the sky bowl on Canyon Mast. The order to take the ridge road came from the Signal House.
+picture 37-stamped.jpg | r1-sheet | next: send | The order to take the old canyon track came in at the sky bowl on Canyon Mast. The order to take the ridge road came from the Signal House.
+picture 38-slip.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 39-message-in-flight.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 40-message-arrived.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 41-near-the-fork.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 42-ridge-road.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 43-result.jpg | r1-result | next: finish | You cancelled the false order in time. Pebble took the ridge road, and the camera lens arrived.
+ok: the round ends with ridge
+ok: the mark is a tick
+picture 44-second.jpg | second | next: hold | You cancelled the false order in time. Pebble took the ridge road, and the camera lens arrived.

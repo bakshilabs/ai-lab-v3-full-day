@@ -1,0 +1,16 @@
+ok    23 of 23 things on the map were clicked at their middle (tree, bus, flag, building, block, lamp, bench, waste, car, piece, ebus, tower, person, bird, cloud) and the map stands
+ok    the sign of place opens its level: told-1
+ok    the round map button of place comes back to the map
+ok    the sign of poles opens its level: again-told
+ok    the level holds the plan the child left
+ok    the round map button of poles comes back to the map
+ok    the sign of year opens its level: year-sheet
+ok    the round map button of year comes back to the map
+ok    the sign of doors opens its level: three-doors
+ok    the round map button of doors comes back to the map
+ok    the sign of square opens its level: again-told
+ok    the round map button of square comes back to the map
+ok    the sign of paint opens its level: invite
+ok    the round map button of paint comes back to the map
+7 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/game/pictures/proofs-map-1366-a2/sheet.jpg

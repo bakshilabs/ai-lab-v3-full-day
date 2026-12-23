@@ -10,3 +10,4 @@ In each case the level does the smallest thing that works, and that thing is wri
 6. **W218** offers the second day after the first is kept, and the clock then says Sol 8.
 7. **Five small pictures of the kept day** are kept on the device (`marsmayor.daypics.v1`), so that the debrief can show them.
 - **The signs of Mayor for a Day** that would stand between the camera and the people are out of sight in this level’s close scenes of the square (`../shared/clear.js`). Those behind the people stay.
+- **Looking back at an earlier day.** When the child presses the small picture of an earlier day that failed, that day’s five pictures and marks are shown, and "Keep this day" still stands in the band. The button keeps the newest day, not the one on show. Should the button go while an earlier day is on show?
