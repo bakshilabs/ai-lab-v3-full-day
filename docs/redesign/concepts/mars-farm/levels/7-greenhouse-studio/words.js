@@ -1,4 +1,4 @@
-// ["N32","N33","N35","N27","W206","W207","W208","W209","W210","W211","W212","W213","W214","W215","W215b"]
+// ["N32","N33","N35","N27","N36","W206","W207","W208","W209","W210","W211","W212","W213","W214","W215","W215b"]
 // Made by ../shared/words.mjs from ../../WORDS-WRITTEN.md. Do not change a sentence here.
 export const WD = {
   "N32": [
@@ -30,6 +30,7 @@ export const WD = {
     "Flag"
   ],
   "N27": "kilograms",
+  "N36": "litres",
   "W206": "Grow",
   "W207": "Undo",
   "W208": "Fresh start",

@@ -73,3 +73,27 @@ This lists every item of `PROUD-PLAN.md` as done, done differently (with the rea
 - Rover Rescue, False Orders and Colony Blackout again with failed tries, all five levels from Rover Rescue to Network Builder except Relay Repair with careless clicks, The Rule at Dawn with failed dawns, Signal Chase at 1366 by 768, and Network Builder in full and with the pointer over every toy. The only faults left are the same short overlaps of cards in False Orders, when the card under the pointer grows.
 - The pictures are sorted into `levels/<level>/pictures/proud-1280x720/` and `proud-1366x768/`, the maps into `pictures/proud-map-1280x720/` and `proud-map-1366x768/`, and the new things into `pictures/proud-new-things/`, each with a `sheet.jpg`. The older `final-…` folders show the game before this round.
 - The feed lamp was moved, and the dish's part of the scene changed, before both whole plays. Nothing in the game's code was changed after them.
+
+## Round 2 carried out
+This follows the section "Round 2" of `PROUD-PLAN.md`, point by point.
+
+**Point 1, hung cards in False Orders: done.** The hung card is 6 pixels taller and its picture stands 9 pixels lower at the same size. The gap between the sender's second line and the picture is at least 8 pixels on every card, so Mission Control's rocket did not have to be made smaller. The rovers' arrow would have touched the card's edge, so that one picture stands 8 pixels lower and not 9, which leaves 2 pixels of paper.
+
+**Point 2, rail names: done.** Each name stands in the first free place of its own rail and wraps where only one place is free. The same rule holds when the pointer rests on a rail and no card is held; a full rail then shows no name.
+
+**Points 3, 4, 6, 7 and 8: accepted, nothing changed.** The feed lamp's blink is dropped.
+
+**Point 5, Rover Rescue: done with the writer's W2.30 and W2.31.** W2.31 says that Tumble came back to the fork, so it stands only when that happened. If Tumble is stopped on the road before it ever turns down the dune cut, W2.26 still stands alone.
+
+**Point 9, the three times and crosses: done.** They have an edge of `#1a2238`, 3 pixels wide, at all times.
+
+**R4.1, the marks on hung cards: done.** The middle of each mark stands 4 pixels right of the card's right edge and 2 above its top edge. No letter lies under a mark.
+
+**R4.2, the rings round the three times: done.** Each ring is 112 by 86 pixels with its middle 16 above the cross. The time and the cross lie inside it. The space to the line is more than 6 pixels everywhere except at the last figure of 02:00, where it is about 4 to 5, because that label leans a little.
+
+**R4.3, the plate at the hanging: nothing had to change.** Picture 181 of the earlier play was taken while the camera was still turning. The turn already ends at the view of picture 182, with the whole plate between x 168 and x 425, and no second move follows. The play scripts now take that picture when the turn has ended.
+
+**R4.4, a time under the result sheet: done.** The three times and crosses go while the sheet is up and come back when it goes.
+
+**R4.5, two cards in the lamp tray: done.** The card that was put down slid to its place for half a second and crossed the other one. It now stands at its place in the same frame, and so does a card that has to leave the tray.
+

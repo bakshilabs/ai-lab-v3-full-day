@@ -23,6 +23,8 @@ body { user-select: none; -webkit-user-select: none; }
 /* a row of four pieces of evidence on plain paper. A piece that can be pressed has the yellow edge of a card; the paper round it only tells and has none */
 .evi { position: absolute; z-index: 3; transform: translate(-50%, -50%) scale(calc(var(--k, 1) * var(--u, 1))); display: flex; gap: 5px; padding: 5px 7px 3px; background: #fffdf8; border-radius: 10px; } .evi-c { display: flex; flex-direction: column; align-items: center; } .evi-p { width: 64px; padding: 0; border: 0; background: none; position: relative; line-height: 0; font: 700 14px/1 var(--ui-font, system-ui); color: #1f2a44; } .evi-p.can { pointer-events: auto; cursor: pointer; border: 3px solid #ffd257; border-radius: 10px; width: 66px; box-shadow: 0 0 0 1.5px #1f2a44; } .evi-p.can:hover { background: #fff4d0; } .layer.busy .evi-p { pointer-events: none; } .evi-m { height: 27px; line-height: 0; padding-top: 2px; } .evi-u { position: static; text-align: center; font-size: 14px; line-height: 13px; padding-bottom: 2px; letter-spacing: -.3px; }
 .evi-p::after { display: none !important; } .evi-p[data-press]:hover, .evi-p[data-press]:active { translate: none !important; scale: none !important; }
+/* a row with the word "kilograms" under its food: the food tile is 84 wide and the other three 62, with their yellow edges */
+.evi-c.food .evi-p { width: 84px; } .evi-c.thinner .evi-p { width: 62px; } .evi-c .evi-p > canvas { margin: 0 auto; } .evi-c.food .evi-p, .evi-c.thinner .evi-p { box-sizing: border-box; } .evi-c.thinner .evi-p > canvas { margin: 0 0 0 calc((100% - 64px) / 2); }
 .try-up { position: absolute; z-index: 5; transform: translate(-50%, -50%); line-height: 0; }
 @media (min-width: 1340px) { .evi { --u: 1.067; } }
 

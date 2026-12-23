@@ -119,3 +119,54 @@ picture 086-dock-told-3.jpg
 picture 087-dock-told-3-show-me.jpg
 picture 088-dock-told-4.jpg
 picture 089-dock-hand.jpg
+picture 090-dock-hand-bump.jpg
+   dock: puffs by hand 5
+picture 091-dock-asked.jpg
+picture 092-dock-slip-align.jpg
+picture 093-dock-print-large.jpg
+picture 094-dock-asked-2.jpg
+picture 095-dock-guided.jpg
+   dock: diamonds clicked 8
+picture 096-dock-compare-button.jpg
+picture 097-dock-slip-compare.jpg
+picture 098-dock-compare.jpg
+picture 099-dock-real.jpg
+picture 100-dock-aim.jpg
+picture 101-dock-twenty-metres.jpg
+picture 102-dock-took.jpg
+   dock: diamonds clicked on the real approach 5
+picture 103-dock-slip-takeover.jpg
+picture 104-dock-docked.jpg
+   dock: step after Go on: end
+picture 105-dock-end.jpg
+   dock: counts null
+   dock: seconds on the level clock, held places left out 
+   dock: stored 
+   dock: discoveries 
+   minutes of the clock on the wall: 8.9
+loaded again at speed 1
+picture 106-map-before-sample.jpg
+Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it.
+== sample
+picture 107-sample-told-1.jpg
+picture 108-sample-told-2.jpg
+picture 109-sample-told-3.jpg
+picture 110-sample-told-3-show-me.jpg
+picture 111-sample-sort.jpg
+picture 112-sample-sorted.jpg
+picture 113-sample-seventh.jpg
+picture 114-sample-free.jpg
+picture 115-sample-test-look.jpg
+picture 116-sample-test-magnet.jpg
+picture 117-sample-slip-evidence.jpg
+picture 118-sample-test-crystal-magnet.jpg
+picture 119-sample-slip-check.jpg
+picture 120-sample-crystal-folds.jpg
+picture 121-sample-crystal-next-step.jpg
+picture 122-sample-crystal-lost.jpg
+picture 123-sample-crystal-back.jpg
+picture 124-sample-test-lamp.jpg
+picture 125-sample-new.jpg
+picture 126-sample-slip-escalate.jpg
+picture 127-sample-ask.jpg
+picture 128-sample-ask-chosen.jpg

@@ -20,3 +20,5 @@ This folder joins the opening, the seven parts and the closing round the Landing
 ## What is not settled
 
 `QUESTIONS.md` holds what the builder had to choose, and `NEW-WORDS.md` the sentences that are missing or borrowed from another game.
+
+**The whole plays without a fault (23 December 2026).** Straight through at 1280 by 720 in `pictures/play-straight-1280x720-20261223-170025/`, and at 1366 by 768 in `pictures/play-straight-1366x768-20261223-142511/`. The careless route at 1366 by 768 is in two folders, because the script of the Studio did not leave the part in the first one: `pictures/play-careless-1366x768-20261223-194444/` and `pictures/play-careless-1366x768-20261223-215835/`. Every part opened from the chart and closed again is in `pictures/play-back-1280x720-20261223-215148/`.

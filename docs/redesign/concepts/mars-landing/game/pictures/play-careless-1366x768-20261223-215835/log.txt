@@ -10,3 +10,40 @@ Florence says: We have landed on Mars. Mars Expedition Studio is next, where you
    picture 006-studio-cave.jpg | step drive | outline on nothing
    Florence: A leaning mast is standing on the skyline.
    picture 007-studio-high-step-sets-off.jpg | step drive | outline on nothing
+   Dawdle did not come to step in the 90 seconds that this drive has inside the joined game; the part played by itself drives there
+   picture 008-studio-high-step.jpg | step drive | outline on nothing
+   Florence: A leaning mast is standing on the skyline.
+   places 20 bad 0 longest search in milliseconds 97
+   places 140 bad 0 longest search in milliseconds 97
+   places 260 bad 0 longest search in milliseconds 97
+   places 380 bad 0 longest search in milliseconds 97
+   places 500 bad 0 longest search in milliseconds 97
+   500 random places, not reached or not free on the way: 0
+   no counts Cannot read properties of null (reading 'times')
+   minutes on the wall clock 6.7
+picture 009-chart-before-closing.jpg
+Florence says: Your album is saved. Blue at Sunset is next, where we look back at landing day. | marks {"flags":4,"bouncers":5,"glides":3,"descents":1,"changes":3,"petrel":1,"flag":1,"dawdle":1}
+== closing
+   picture 010-closing-arrive.jpg | step arrive | outline on BUTTON btn sun ins-next Next
+   picture 011-closing-debrief.jpg | step debrief | outline on BUTTON btn sun next Go on
+   picture 012-closing-debrief-2.jpg | step debrief-2 | outline on BUTTON btn sun next Go on
+   picture 013-closing-ask.jpg | step ask | outline on BUTTON btn sun ins-next Next
+   picture 014-closing-q1.jpg | step q1 | outline on nothing
+   picture 015-closing-q1-hint.jpg | step q1 | outline on BUTTON btn dq-on Go on
+   picture 016-closing-q1-yes.jpg | step q1 | outline on BUTTON btn sun next dq-on Next question
+   picture 017-closing-q2-clue.jpg | step q2 | outline on nothing
+   picture 018-closing-q2-yes.jpg | step q2 | outline on BUTTON btn sun next dq-on Next question
+   picture 019-closing-q3.jpg | step q3 | outline on nothing
+   picture 020-closing-q3-b.jpg | step q3 | outline on BUTTON btn dq-on Go on
+   picture 021-closing-q3-shown.jpg | step q3 | outline on BUTTON btn sun next dq-on Go on
+   picture 022-closing-reveal.jpg | step reveal | outline on BUTTON btn sun next Keep the postcard
+   picture 023-closing-class.jpg | step class | outline on BUTTON btn sun ins-next Next
+   picture 024-closing-handover.jpg | step handover | outline on BUTTON btn sun ins-next Next
+   picture 025-closing-end.jpg | step end | outline on BUTTON btn sun ins-next Finish
+   kept on the device ["{\"answers\":{\"q1\":\"c\",\"q2\":\"a\",\"q3\":\"b\"}}","{\"attempt\":1,\"complete\":true,\"badge\":\"mars-navigator\",\"postcard\":true,\"stamp\":false}",36075]
+   Finish leads to http://localhost:9430/concepts/world/mars/index.html?from=mland
+   no counts Cannot read properties of null (reading 'times')
+   minutes on the wall clock 8.4
+after "Finish" the page is /world/mars/index.html?from=mland
+picture 026-chart-map-of-mars.jpg
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/game/pictures/play-careless-1366x768-20261223-215835/sheet.jpg | pictures 26 | slips 0 | faults 0

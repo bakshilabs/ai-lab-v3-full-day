@@ -1,0 +1,17 @@
+== 0-opening
+picture 01-title.jpg | title | next: start | 
+picture 02-map.jpg | map | next: nothing | We are leaving the garden at Mars Farm. Now we are going to the ridge, where the settlement’s messages are looked after.
+picture 03-sign.jpg | sign | next: nothing | Click the sign to go there.
+picture 04-ride-0.08.jpg | ride | next: nothing | The greenhouses are growing well, and we are taking fresh salad to the crew of the Signal House, where every message in the settlement passes through.
+picture 05-ride-0.42.jpg | ride | next: nothing | The greenhouses are growing well, and we are taking fresh salad to the crew of the Signal House, where every message in the settlement passes through.
+picture 06-ride-0.55.jpg | ride | next: nothing | The greenhouses are growing well, and we are taking fresh salad to the crew of the Signal House, where every message in the settlement passes through.
+picture 07-ride-0.85.jpg | ride | next: nothing | The greenhouses are growing well, and we are taking fresh salad to the crew of the Signal House, where every message in the settlement passes through.
+picture 08-told-1.jpg | told-1 | next: next | Your Mars communication network is experiencing some strange signals. Investigate what is happening and help Florence keep important information flowing.
+picture 09-told-2.jpg | told-2 | next: last | You need a signal of your own, with a colour and a call sign. Then your messages can be told apart from everybody else’s.
+picture 10-colour.jpg | colour | next: nothing | Choose a colour for your signal.
+picture 11-rose.jpg | shapes | next: nothing | Now choose three shapes. You can pick them in any order you like.
+picture 12-sky.jpg | shapes | next: nothing | Now choose three shapes. You can pick them in any order you like.
+picture 13-circle-star-moon.jpg | card | next: card | Mop does whatever order it is sent. Click the card to send Mop an order.
+picture 14-wiped.jpg | shapes | next: nothing | Now choose three shapes. You can pick them in any order you like.
+picture 15-card.jpg | card | next: card | Mop does whatever order it is sent. Click the card to send Mop an order.
+picture 16-bead.jpg | sent | next: nothing | Mop does whatever order it is sent. Click the card to send Mop an order.

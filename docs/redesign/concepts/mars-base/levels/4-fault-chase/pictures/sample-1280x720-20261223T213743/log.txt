@@ -31,3 +31,13 @@ picture 22-mending-sensor.jpg | Scoot has watered Gerald again all the same.
 picture 23-still-watering.jpg | Scoot has watered Gerald again all the same.
 picture 24-brain-again.jpg | This time 8 went into the brain, and “Gerald is thirsty” came out. The line on this card is at 9.
 picture 25-line.jpg | This time 8 went into the brain, and “Gerald is thirsty” came out. The line on this card is at 9.
+picture 26-trail-2.jpg | Scoot has stopped watering, and Gerald’s saucer has been emptied.
+waited 3 s on trail-2: the words did not change
+picture 27-handover.jpg | Supper is finished at last, and a line of dust is crossing the two moons.
+waited 3 s on handover: the words did not change
+picture 28-chase-it-again.jpg | Supper is finished at last, and a line of dust is crossing the two moons.
+counts {"nexts":5,"moveOn":0,"decisions":10,"tests":16,"firstAction":121.59739999999852,"longest":22.20140000000596,"seconds":1860.669599999994}
+record {"case1":{"opened":["action","decision","brain","data"],"changed":[],"found":true},"case2":{"opened":["action","decision","brain","data","sensor","brain","brain"],"changed":[],"first":"sensor","line":3}}
+steps start told-1 told-2 symptom-1 chase-1 chase-1 chase-1 chase-1 chase-1 chase-1 chase-1 repairing trail-1 case-2 chase-2 chase-2 chase-2 chase-2 chase-2 chase-2 chase-2 changing still-watering chase-2 chase-2 line line-result trail-2 handover again
+on the device {"chase":{"case1":{"opened":["action","decision","brain","data"],"changed":[],"found":true},"case2":{"opened":["action","decision","brain","data","sensor","brain","brain"],"changed":[],"first":"sensor","line":3}}} | {"done":[4],"complete":false,"attempt":1} | {"v":1,"got":{"chase.symptoms":1,"chase.two":1,"chase.sequence":1},"card":0,"told":0}
+No faults.
