@@ -16,3 +16,28 @@ picture 14-result-1.jpg | result-1 | next: finish | Pebble and Tumble stayed par
 ok: order 1 is marked tick
 ok: order 2 is marked tick
 picture 15-earth.jpg | earth | next: hold | The Earth clock on the wall shows how long a message from Earth takes to reach us today.
+picture 16-batch-2.jpg | batch-2 | next: card-3 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 17-slip.jpg | lamp-two | next: log | The two routes are side by side. One begins at the Landing Field, and the other begins at the sky bowl on Canyon Mast.
+picture 18-lamp-two.jpg | lamp-two | next: log | The two routes are side by side. One begins at the Landing Field, and the other begins at the sky bowl on Canyon Mast.
+picture 19-wind.jpg | gauge-wind | next: card-5 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 20-far.jpg | gauge-far | next: card-5 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 21-dish-log.jpg | dish-log | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 22-result-2.jpg | result-2 | next: finish | Noor read the Big Dish’s log, and the order was carried out.
+ok: order 3 is marked tick
+ok: order 4 is marked cross
+ok: order 5 is marked tick
+picture 23-evidence-again.jpg | result-2 | next: finish | Noor read the Big Dish’s log, and the order was carried out.
+picture 24-sorted-again.jpg | again | next: nothing | When you sort the cards again, the results play at twice the speed.
+ok: order 4 is marked tick
+picture 25-result-2-again.jpg | result-2 | next: finish | Noor read the Big Dish’s log, and the order was carried out.
+picture 26-earlier-sorting.jpg | result-2 | next: finish | Noor read the Big Dish’s log, and the order was carried out.
+picture 27-batch-3.jpg | batch-3 | next: card-6 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 28-door-dark.jpg | door-dark | next: nothing | This order’s route begins at the Cliff Station, and the camera shows no picture. Nothing else on this desk can agree or disagree with this order.
+picture 29-call.jpg | call | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 30-result-3.jpg | result-3 | next: finish | Dr Ilse said on the radio that she sent the order, and the door was sealed.
+ok: order 6 is marked tick
+picture 31-end.jpg | end | next: end | At least one false order was carried out.
+counts {"moveOn":3,"next":3,"decisions":14,"longestWait":12504,"repeats":1,"runs":0,"first":{"what":"next","ms":47923},"t0":7639.79999999702}
+record {"cards":{"1":{"checks":["lamp","gauge"],"rail":"do","last":{"rail":"do","mark":"tick"},"first":{"rail":"do","mark":"tick"}},"2":{"checks":["lamp","log"],"rail":"dont","last":{"rail":"dont","mark":"tick"},"first":{"rail":"dont","mark":"tick"}},"3":{"checks":["lamp"],"rail":"do","last":{"rail":"do","mark":"tick"},"first":{"rail":"do","mark":"tick"}},"4":{"checks":["lamp","gauge"],"rail":"dont","last":{"rail":"dont","mark":"tick"},"first":{"rail":"do","mark":"cross"}},"5":{"checks":["lamp","gauge"],"rail":"ask","last":{"rail":"ask","mark":"tick"},"first":{"rail":"ask","mark":"tick"}},"6":{"checks":["lamp","gauge"],"rail":"ask","last":{"rail":"ask","mark":"tick"},"first":{"rail":"ask","mark":"tick"}}},"compared":true,"asked":3,"falseCarried":true,"tries":4}
+discoveries ["orders.inspect","orders.reject","orders.compare"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/4-false-orders/pictures/r2a-sample-1280x720-20261223-231232

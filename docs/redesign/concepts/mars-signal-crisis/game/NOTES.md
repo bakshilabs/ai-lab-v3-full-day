@@ -77,7 +77,7 @@ This lists every item of `PROUD-PLAN.md` as done, done differently (with the rea
 ## Round 2 carried out
 This follows the section "Round 2" of `PROUD-PLAN.md`, point by point.
 
-**Point 1, hung cards in False Orders: done.** The hung card is 6 pixels taller and its picture stands 9 pixels lower at the same size. The gap between the sender's second line and the picture is at least 8 pixels on every card, so Mission Control's rocket did not have to be made smaller. The rovers' arrow would have touched the card's edge, so that one picture stands 8 pixels lower and not 9, which leaves 2 pixels of paper.
+**Point 1, hung cards in False Orders: done.** The hung card is 6 pixels taller and its picture stands 9 pixels lower at the same size. The gap between the sender's second line and the picture is at least 8 pixels on every card, so Mission Control's rocket did not have to be made smaller. The rovers' arrow would have touched the card's edge, so that one picture stands 8 pixels lower and not 9, which leaves 2 pixels of paper. The yellow frame above and below a hung card is 2 pixels thick instead of 4; with 4, two cards on neighbouring rails touched each other.
 
 **Point 2, rail names: done.** Each name stands in the first free place of its own rail and wraps where only one place is free. The same rule holds when the pointer rests on a rail and no card is held; a full rail then shows no name.
 
@@ -97,3 +97,4 @@ This follows the section "Round 2" of `PROUD-PLAN.md`, point by point.
 
 **R4.5, two cards in the lamp tray: done.** The card that was put down slid to its place for half a second and crossed the other one. It now stands at its place in the same frame, and so does a card that has to leave the tray.
 
+**Pictures and plays of this round.** The six pictures the plan asks for, and one each of the two new sentences, are in `pictures/round2-new-things/`. The whole joined game was played at 1280 by 720 (`pictures/r2p-sample-1280x720-…/`, sorted into `levels/<level>/pictures/round2-1280x720/` and `pictures/round2-map-1280x720/`) and reached the end. It reported one fault: two hung cards on neighbouring rails overlapped by a few pixels while the pointer rested on one. The thinner frame was made after that play. False Orders was then played alone twice, on the sample path with no fault, and with failed tries, where the script reported only that the card under the pointer grows and comes over the edge of its neighbour. Nothing else was changed after the whole play. The game was not played again at 1366 by 768, because the plan asks for one size.

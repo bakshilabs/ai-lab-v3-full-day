@@ -1,0 +1,47 @@
+picture 01-crystals-ten-paces.jpg | step  | outline on nothing
+   band: This is Glitter Bank, a low bank of blue-green crystals that catch the sunlight.
+picture 02-crystals-frame.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   band: This is Glitter Bank, a low bank of blue-green crystals that catch the sunlight.
+picture 03-rock-ten-paces.jpg | step  | outline on nothing
+   band: This is the cave in Table Rock, where Dawdle’s lamps show layers of striped rock.
+picture 04-rock-frame.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   band: This is the cave in Table Rock, where Dawdle’s lamps show layers of striped rock.
+picture 05-step-ten-paces.jpg | step  | outline on nothing
+   band: This is High Step, a ledge where you can look out over the whole of Copper Basin.
+picture 06-step-frame.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   band: This is High Step, a ledge where you can look out over the whole of Copper Basin.
+picture 07-lip-ten-paces.jpg | step  | outline on nothing
+   band: This is the lip of a small crater, where you can look down into the round bowl.
+picture 08-lip-frame.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   band: This is the lip of a small crater, where you can look down into the round bowl.
+picture 09-rover-ten-paces.jpg | step  | outline on nothing
+   band: This is Old Dusty, a little research rover that an earlier expedition in our story left here.
+picture 10-rover-frame.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   band: This is Old Dusty, a little research rover that an earlier expedition in our story left here.
+picture 11-mast-ten-paces.jpg | step  | outline on nothing
+   band: This is an old weather mast from an earlier expedition in our story, and its cups still turn.
+picture 12-mast-frame.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   band: This is an old weather mast from an earlier expedition in our story, and its cups still turn.
+picture 13-mast-four-paces.jpg | step drive | outline on nothing
+picture 14-marbles-ten-paces.jpg | step  | outline on nothing
+   band: This is the marble field, where hundreds of small round blue-grey pebbles cover the ground.
+picture 15-marbles-frame.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   band: This is the marble field, where hundreds of small round blue-grey pebbles cover the ground.
+picture 16-devil-ten-paces.jpg | step  | outline on nothing
+   band: This is a dust devil, a small whirl of dust that wanders across the ground.
+picture 17-devil-frame.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   band: This is a dust devil, a small whirl of dust that wanders across the ground.
+picture 18-bouncer-ten-paces.jpg | step  | outline on nothing
+   band: This is one of your Bouncers, and its beacon is still blinking.
+picture 19-bouncer-frame.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   band: This is one of your Bouncers, and its beacon is still blinking.
+picture 20-cave-in.jpg | step drive | outline on nothing
+   band: This is the cave in Table Rock, where Dawdle’s lamps show layers of striped rock.
+picture 21-cave-turned.jpg | step drive | outline on nothing
+   band: This is the cave in Table Rock, where Dawdle’s lamps show layers of striped rock.
+picture 22-cave-side.jpg | step drive | outline on nothing
+   band: This is the cave in Table Rock, where Dawdle’s lamps show layers of striped rock.
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null,"failed":0}
+record {"at":[-455,548,1.6],"tracks":[],"light":"afternoon","seen":["rock"],"told":false,"album":[]}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/7-expedition-studio/pictures/plan-things-sample-1280x720-20261223-231351/sheet.jpg | pictures 22 | slips 0 | faults 0

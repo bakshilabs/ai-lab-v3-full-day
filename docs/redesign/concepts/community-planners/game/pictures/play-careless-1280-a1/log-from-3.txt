@@ -1,0 +1,106 @@
+ok    opened-again-before-3: the map fits 
+ok    opened-again-before-3: Florence says "Your neighbourhood is built and people have moved in. Click the sign by the calendar to choose the first upgrades."
+  3 ok    told-1: the words had not changed after 2 seconds
+  3 ok    told-2: the words had not changed after 2 seconds
+  3 ok    told-3: the words had not changed after 2 seconds
+  3 ok    spring begins: the tin holds 3 coins and the model says 3
+  3 ok    the slip "You looked at what an upgrade would change, and how many coins it takes, before you chose." covers nothing that can be pressed 
+  3 ok    the sheet of shed shows 2 then 2, said with W84, form plain: The recycling shed takes three coins and will sort out the bins this season, but its lorry will rattle Wilf’s window every week.
+  3 ok    "Also" is shown (wilf)
+  3 ok    the tin can pay for it
+  3 ok    the band holds the forecast in words
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+  3 ok    a double click pins one card
+  3 ok    Pause holds the film at 5.9 of 10 seconds
+  3 ok    spring: the forecast 2 then 2, what happened 2 then not yet
+  3        The bins are tidy now, just as the forecast showed. The cars on the pavement are still waiting for help.
+  3 ok    summer begins: the tin holds 2 coins and the model says 2
+  3 ok    the sheet of bus shows 2 then 2, said with W86, form plain: The bus stop takes three coins and will clear the cars this season, but the bus will pass Halima’s window in the daytime.
+  3 ok    "Also" is shown (halima)
+  3 ok    1 coins are missing, there is no "Pin it", and Greta says: The tin does not hold enough coins for this one yet. You can choose another card.
+  3 ok    the band is empty while Greta speaks
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet
+  3 ok    Greta's bubble has closed by itself and the band says: The bus stop takes three coins and will clear the cars this season, but the bus will pass Halima’s window in the daytime.
+  3 ok    pressing where "Pin it" would be pins nothing
+  3 ok    a drag to the calendar pins nothing that the tin cannot pay for
+  3 ok    the sheet of bus shows 2 then 2, said with W86, form plain: 
+  3 ok    "Also" is shown (halima)
+  3 ok    1 coins are missing, there is no "Pin it", and Greta says: The tin does not hold enough coins for this one yet. You can choose another card.
+  3 ok    the band is empty while Greta speaks
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet
+  3 ok    Greta's bubble has closed on a click and the band says: The bus stop takes three coins and will clear the cars this season, but the bus will pass Halima’s window in the daytime.
+  3 ok    the sheet of sun shows 1 then 2, said with W89, form plain: The solar panels take two coins, mean less power from the town this season and leave the town’s line quiet after that, and they bother no neighbour.
+  3 ok    "Also" is not shown (nobody)
+  3 ok    the tin can pay for it
+  3 ok    the band holds the forecast in words
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+  3 ok    after pinning: the tin holds 0 coins and the model says 0
+  3 ok    Pause holds the film at 3.4 of 10 seconds
+  3 ok    clicks on the rack during the film change nothing
+  3 ok    summer: the forecast 1 then 2, what happened 1 then not yet
+  3 ok    summer: both boxes of the sheet before match (2 then 2)
+  3        Less power comes from the town now, and the line will be quiet from next season, as the forecast showed. The cars on the pavement are still waiting for help.
+  3 ok    autumn begins: the tin holds 1 coins and the model says 1
+  3 ok    the slip "You compared the forecasts for two different ways of helping with the same thing." covers nothing that can be pressed 
+  3 ok    the sheet of compost shows 2 then 2, said with W85, form tidy: The compost corner takes one coin and bothers no neighbour, and the bins, which are tidy already, will stay tidy this season and after that.
+  3 ok    "Also" is not shown (nobody)
+  3 ok    the tin can pay for it
+  3 ok    the band holds the forecast in words
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+  3 ok    after pinning: the tin holds 0 coins and the model says 0
+  3 ok    Pause holds the film at 6.1 of 10 seconds
+  3 ok    autumn: the forecast 2 then 2, what happened 2 then not yet
+  3 ok    autumn: both boxes of the sheet before match (1 then 2)
+  3        The bins are the same as they were before this season, as the forecast showed. The cars on the pavement are still waiting for help.
+  3 ok    Pause holds the film at 3.7 of 8 seconds
+  3 ok    winter: the forecast 2 then 2, what happened 2 then 2
+  3        The bins are the same as they were before this season, as the forecast showed. The cars on the pavement are still waiting for help.
+  3 ok    the year sheet's twelve pictures agree with the model: 222200000122
+  3 ok    row wilf agrees with the model (1): The bins were tidy by winter, but the recycling lorry rattled Wilf’s window every week.
+  3 ok    row marta agrees with the model (0): Cars were still on the pavement in winter, and Marta had to squeeze past them.
+  3 ok    row halima agrees with the model (2): The town’s power line was quiet by winter, because the neighbourhood made its own power.
+  3 ok    the year sheet ends at 484 of 560
+  3 ok    the tin's row: The recycling shed took three coins. The solar panels took two coins. The compost corner took one coin. Your upgrades took all six coins, and the tin is empty.
+  3 ok    "Keep this year" is not the next press
+  3        The bins got help in spring, with no waiting. The cars were still waiting when the year ended. The power waited one season for help.
+  3 ok    at the end of the year: the tin holds 0 coins and the model says 0
+  3 ok    after going back once: the tin holds 1 coins and the model says 1
+  3 ok    after going back twice: the tin holds 2 coins and the model says 2
+  3 ok    the sheet of sun shows 1 then 2, said with W89, form plain: The solar panels take two coins, mean less power from the town this season and leave the town’s line quiet after that, and they bother no neighbour.
+  3 ok    "Also" is not shown (nobody)
+  3 ok    the tin can pay for it
+  3 ok    the band holds the forecast in words
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+  3 ok    after pinning: the tin holds 0 coins and the model says 0
+  3 ok    Pause holds the film at 3.5 of 5 seconds
+  3 ok    summer-again: the forecast 1 then 2, what happened 1 then not yet
+  3 ok    summer-again: both boxes of the sheet before match (2 then 2)
+  3        Less power comes from the town now, and the line will be quiet from next season, as the forecast showed. The cars on the pavement are still waiting for help.
+  3 ok    autumn begins: the tin holds 1 coins and the model says 1
+  3 ok    a season seen before plays in 5 seconds
+  3 ok    the sheet of compost shows 2 then 2, said with W85, form tidy: The compost corner takes one coin and bothers no neighbour, and the bins, which are tidy already, will stay tidy this season and after that.
+  3 ok    "Also" is not shown (nobody)
+  3 ok    the tin can pay for it
+  3 ok    the band holds the forecast in words
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+  3 ok    after pinning: the tin holds 0 coins and the model says 0
+  3 ok    Pause holds the film at 2.5 of 5 seconds
+  3 ok    autumn: the forecast 2 then 2, what happened 2 then not yet
+  3 ok    autumn: both boxes of the sheet before match (1 then 2)
+  3        The bins are the same as they were before this season, as the forecast showed. The cars on the pavement are still waiting for help.
+  3 ok    Pause holds the film at 2.3 of 4 seconds
+  3 ok    winter: the forecast 2 then 2, what happened 2 then 2
+  3        The bins are the same as they were before this season, as the forecast showed. The cars on the pavement are still waiting for help.
+  3 ok    the year sheet's twelve pictures agree with the model: 222200000122
+  3 ok    row wilf agrees with the model (1): The bins were tidy by winter, but the recycling lorry rattled Wilf’s window every week.
+  3 ok    row marta agrees with the model (0): Cars were still on the pavement in winter, and Marta had to squeeze past them.
+  3 ok    row halima agrees with the model (2): The town’s power line was quiet by winter, because the neighbourhood made its own power.
+  3 ok    the year sheet ends at 484 of 560
+  3 ok    the tin's row: The recycling shed took three coins. The solar panels took two coins. The compost corner took one coin. Your upgrades took all six coins, and the tin is empty.
+  3 ok    "Keep this year" is not the next press
+  3        The bins got help in spring, with no waiting. The cars were still waiting when the year ended. The power waited one season for help.
+  3 ok    at the end of the year: the tin holds 0 coins and the model says 0
+  3 ok    Florence says: Marta is not happy with this year yet. You can change it later from the map.
+  3 ok    keep-unhappy: the words had not changed after 2 seconds
+  3 ok    handover: the words had not changed after 2 seconds
+level 3: 43 pictures, 0 faults, 979 seconds; finished 0,1,2,3

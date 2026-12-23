@@ -12,6 +12,6 @@
 /* the rows of the result, on a plain dark screen like the two instrument screens */
 .fd-rows { position: absolute; z-index: 4; left: 2%; top: 17%; width: 45%; padding: 8px 14px; background: #17263a; border: 2px solid #8fa6b4; border-radius: 8px; display: grid; gap: 4px; color: #fff; } .fd-row { display: grid; grid-template-columns: 128px 104px 110px 1fr 32px; align-items: center; gap: 10px; min-height: 52px; animation: pop .2s ease both; } .fd-row.last { grid-template-columns: 128px 1fr; min-height: 34px; } .fd-row .nm { font: 700 18px/1.1 var(--ui-body); } .fd-row span { display: flex; align-items: center; gap: 6px; } .fd-row b { font: 800 26px/1 var(--ui-display); font-variant-numeric: tabular-nums; } .fd-row img { width: 28px; height: 28px; } .layer .fd-row canvas { width: 96px; height: 52px; border-radius: 3px; }
 /* the fuel figure keeps the width of three digits and stands close to its sign, so that nothing beside it moves */
-.mf-gauge .num { gap: 0; } .mf-gauge .num .fig { display: inline-flex; justify-content: flex-end; min-width: 3ch; }
+.mf-gauge .num { gap: 0; } .mf-gauge .num .fig { display: inline-flex; justify-content: flex-end; min-width: 3ch; } .mf-gauge .num .unit { margin-left: -3px; }
 /* a practice descent is drawn with thin teal edges, and its picture has a teal edge too */
 #view.practice::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border: 6px solid #2fd0c6; box-shadow: inset 0 0 60px rgba(47,208,198,.45); }
