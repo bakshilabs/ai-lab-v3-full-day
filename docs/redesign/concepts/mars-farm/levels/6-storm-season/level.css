@@ -1,0 +1,6 @@
+/* The Storm Season: the round speech buttons above the heads, the small pictures that stay there, the empty hook's dashed outline, Emeka's board and the marks. */
+.ask { position: absolute; z-index: 4; transform: translate(-50%, -50%); width: 44px; height: 44px; padding: 0; border: 3px solid #1f2a44; border-radius: 50%; background: #ffd257; box-shadow: 0 4px 0 #1f2a44; display: grid; place-items: center; cursor: pointer; pointer-events: auto; line-height: 0; } .ask:hover { background: #ffe08a; } .layer.busy .ask { pointer-events: none; }
+.need { position: absolute; z-index: 3; transform: translate(-50%, -50%); line-height: 0; background: #fffdf8; border-radius: 10px; padding: 3px 5px; pointer-events: none; }
+.slot { position: absolute; z-index: 3; transform: translate(-50%, -50%); border: 4px dashed #ffd257; border-radius: 10px; pointer-events: none; box-sizing: border-box; }
+.tell { position: absolute; z-index: 3; transform: translate(-50%, -50%); line-height: 0; background: #fffdf8; border-radius: 10px; padding: 4px 6px; pointer-events: none; }
+.mk { position: absolute; z-index: 5; transform: translate(-50%, -50%); line-height: 0; background: #fffdf8; border-radius: 50%; padding: 5px; pointer-events: none; }

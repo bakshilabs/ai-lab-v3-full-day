@@ -1,0 +1,14 @@
+0 Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it. state {"crates":0,"tags":[],"panel":null,"swift":false,"jar":false,"plan":false,"garden":{"colour":"green","emblem":"leaf","fitted":false},"kestrel":true}
+the two nearest: 124.31009613060397 plate-walk plate-crew
+not open: cargo -> Finish “Three small jobs” first, and then Cargo Catch will open.
+not open: walk -> Finish Cargo Catch first, and then Spacewalk Fix will open.
+not open: dock -> Finish Spacewalk Fix first, and then Docking Duel will open.
+not open: sample -> Finish Docking Duel first, and then Mystery Sample will open.
+not open: crew -> Finish Mystery Sample first, and then Crew Combo will open.
+not open: day -> Finish Crew Combo first, and then Station Expansion Day will open.
+not open: studio -> Finish Station Expansion Day first, and then Space Station Studio and “Another sunrise” will open.
+not open: closing -> Finish Station Expansion Day first, and then Space Station Studio and “Another sunrise” will open.
+1 Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it. state {"crates":0,"tags":[],"panel":null,"swift":false,"jar":false,"plan":false,"garden":{"colour":"green","emblem":"leaf","fitted":false},"kestrel":true}
+2 Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it. state {"crates":12,"tags":["hand","hand","hand","repeat","repeat","repeat","repeat","hand","repeat","repeat","repeat","repeat"],"panel":null,"swift":false,"jar":false,"plan":false,"garden":{"colour":"green","emblem":"leaf","fitted":false},"kestrel":true}
+3 Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it. state {"crates":12,"tags":["hand","hand","hand","repeat","repeat","repeat","repeat","hand","repeat","repeat","repeat","repeat"],"panel":{"fastening":"clamp"},"swift":false,"jar":false,"plan":false,"garden":{"colour":"green","emblem":"leaf","fitted":false},"kestrel":true}
+4 Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it. state {"crates":12,"tags":["hand","hand","hand","repeat","repeat","repeat","repeat","hand","repeat","repeat","repeat","repeat"],"panel":{"fastening":"clamp"},"swift":true,"jar":false,"plan":false,"garden":{"colour":"green","emblem":"leaf","fitted":false},"kestrel":true}

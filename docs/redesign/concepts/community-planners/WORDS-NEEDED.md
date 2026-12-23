@@ -209,3 +209,13 @@ Asked for on 22 December 2026 in `levels/1-place-housing-and-services/ANSWERS.md
 - W276. The one word on the sixth button at "Ask Florence" in level 1, for a plan for all five neighbours; it must agree with W28, which says "the button for everyone". It replaces the working label "everyone" in `NEW-WORDS.md`.
 - W277. Florence in level 1 during a morning walk: what the child can watch for (the small people leaving each home, a loaf for each visit to the bakery, Halima's shutter), with no advice and nothing about how the plan will turn out. One sentence of at most two lines of 44 letters. A second form for a repeated walk is not needed.
 - The change to earlier items: W30 and W31 no longer carry the clause about spare coins in Florence's band, because W257 on each photograph says it. Nothing in them is reworded.
+
+## Part F. Level 2 after the designer's answers (W278 to W280)
+
+Asked for on 23 December 2026 in `levels/2-balance-green-space-and-density/ANSWERS.md`.
+
+- W278. Florence in level 2 during a Saturday: what the child can watch for (the sun and the shadows moving, the families at the price board and the gate, the children, the birds, Marta's washing), with no advice and nothing about how the yard will turn out. One sentence of at most two lines of 44 letters.
+- W279. Florence in level 2 after a first Saturday in which the yard is not her plan for the notice: that the list on the fence shows what each group did this Saturday, with no praise or blame. One sentence. It stands where W51 stands after the notice plan.
+- W280. The question before "Lay every frame flat" acts, with its two buttons, in the form of W29 in level 1.
+- W49, the third page of level 2, speaks of Florence as "she" ("Florence's slip shows the goal that she is working to") although it stands in Florence's own band, where her next sentences say "my plan". The writer decides whether the page is hers, and if so gives it in her voice; what it must say does not change.
+- W60's form for two or more blocks in shade ("Marta pulled on her cardigan") is kept as written, because the cardigan is being built. Only if the builder reports that it cannot be built does that form come back to the writer, to say the same without the cardigan.

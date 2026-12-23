@@ -19,3 +19,6 @@ body { user-select: none; -webkit-user-select: none; }
 .evi-p::after { display: none !important; } .evi-p[data-press]:hover, .evi-p[data-press]:active { translate: none !important; scale: none !important; }
 .try-up { position: absolute; z-index: 5; transform: translate(-50%, -50%); line-height: 0; }
 @media (min-width: 1340px) { .evi { --u: 1.067; } }
+
+/* the kit lays the picture's own canvas over the whole view; a drawing inside the words of a level is an ordinary picture */
+.layer canvas, .layer button canvas { position: static !important; display: block; inset: auto; }
