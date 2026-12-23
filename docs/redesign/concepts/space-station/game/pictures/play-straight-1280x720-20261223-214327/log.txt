@@ -102,3 +102,10 @@ picture 077-walk-strap-fitted.jpg
 picture 078-walk-strap-shaken.jpg
 picture 079-walk-clamp-fitted.jpg
 picture 080-walk-clamp-shaken.jpg
+picture 081-walk-done.jpg
+picture 082-walk-end.jpg
+   walk: counts null
+   walk: seconds on the level clock, held places left out 
+   walk: stored 
+   walk: discoveries 
+   minutes of the clock on the wall: 5.1
