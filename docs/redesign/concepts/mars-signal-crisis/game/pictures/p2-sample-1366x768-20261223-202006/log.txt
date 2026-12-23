@@ -184,3 +184,4 @@ picture 148-dawn.jpg | dawn | next: nothing | You can still move the levers whil
 picture 149-sheet-cross.jpg | sheet-cross | next: again | A false order was carried out, so the night has failed. You can live this night again.
 ok: the mark is a cross
 ok: no button leaves the first failed night
+picture 150-evidence-again.jpg | sheet-cross | next: again | A false order was carried out, so the night has failed. You can live this night again.

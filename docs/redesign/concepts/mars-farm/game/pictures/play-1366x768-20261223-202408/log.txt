@@ -210,3 +210,4 @@ passes: nor after the food card
 picture 127-pointed-food.jpg, step pointed
 passes: "Next" has the outline after the water card
 picture 128-pointed.jpg, step pointed
+picture 129-end.jpg, step end

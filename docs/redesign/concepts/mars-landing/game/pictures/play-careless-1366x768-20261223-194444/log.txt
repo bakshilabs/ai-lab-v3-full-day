@@ -225,3 +225,4 @@ Florence says: Petrel is thirty metres above the ground. Touchdown is next. | ma
    picture 147-touchdown-start.jpg | step start | outline on BUTTON btn sun ins-next Next
    picture 148-touchdown-conflict.jpg | step conflict | outline on BUTTON btn sun ins-next Next
    picture 149-touchdown-choice.jpg | step choice | outline on nothing
+   picture 150-touchdown-aside-1.jpg | step aside | outline on nothing

@@ -155,3 +155,59 @@ Still waiting from `game/NEW-WORDS.md`, and unchanged by this plan: L6-1, L6-2, 
 ## After the round
 
 Run every level's `play.mjs` and the game's `game/play.mjs` straight through at 1280 by 720 and at 1366 by 768, because moved bubbles, a two-row tray and new steps in the corner job can break a play script. Make one contact sheet of each. The pictures named under "Done when" are the ones a reviewer will open first.
+
+## Round 2
+
+Written on 23 December 2026 by the same reviewer, after the builder carried out the plan above ("Proud plan carried out" in `game/NOTES.md`). This is the second and last round unless the owner says otherwise.
+
+### What was judged, and what was not
+
+I opened at full size the plan pictures of Spacewalk Fix (`plan-walk-4`), Station Expansion Day (`plan-day-3`), Crew Combo (`plan-crew-3`), the Studio (`plan-studio`) and Cargo Catch (`plan-cargo-2`), and the sheet of the closing (`plan-closing`). From the new whole play at 1280 by 720 (`game/pictures/play-straight-1280x720-20261223-173009/`) I opened nine pictures of the parts that were changed, at half size, and one at full size. I did not look through the whole of the three new plays again, and I did not open the 1366 by 768 play or the careless play; their logs say they reached the world map with no page errors. Three changes were made after those plays and the whole game has not been played since. I still cannot judge smooth movement, the feel of the claw and the puffs, sound or music.
+
+### The result of each item
+
+1. **Spacewalk Fix, the corner.** Repaired. The tape, the strap and the clamp can be seen on the corner and in the close look, the gap after the shake is drawn, and Florence's sentence follows each state. The close look at the foot of the column is a good place for it.
+2. **Station Expansion Day, the middle of the day.** Repaired. Names show only where the child is needed, the clock stands clear at the top and says which orbit it is, and the strip is whole.
+3. **The hose and the sleep.** Repaired. The band holds a full sentence in both.
+4. **Stale sentences.** Repaired in the practice run and in the Mission Debrief.
+5. **Crew Combo.** Repaired. Cards keep their names in the lanes, Tomas's face is whole, and the practice run is larger with nothing cut.
+6. **The Studio.** Repaired. The sentence has two lines, and every room carries its small plate without covering a face.
+7. **Cargo Catch.** Repaired. The figures stand on paper and the arm passes behind it.
+8. **The closing.** Repaired. The board and the questions stand on a quiet dark ground.
+
+### The two things the builder asked me to look at
+
+- **Half of Zara's face is in shadow at the corner.** This is accepted. The Sun is low and to one side on the spacewalk, her eyes and mouth can be read, and turning her towards the light turned her away from her work in my own test. Change nothing.
+- **Reach carries the Garden close under the clock's label.** This is accepted. In picture 175 of the whole play the Garden passes to the left of the clock and does not cover its figures or its label. Change nothing.
+
+### The four differences from the plan
+
+All four are accepted: the close look at the foot of the column, the orbit clock at 4.2 per cent in Crew Combo's run, and the new paper in Cargo Catch are better than what I wrote. The fourth needs one more step, which is item 1 below.
+
+### The four questions again
+
+- **Is the game long enough?** Yes, as before.
+- **Does it need more activities or scenes?** No.
+- **Would I be proud of it?** Yes, from the pictures. The four parts that were below the standard now meet it.
+- **Am I impressed by the experience?** Yes for everything pictures can show: the words and the picture now agree at every step I looked at, and the two high points say what is happening. Whether the catch, the docking and the running day feel good in the hand is still unknown, and only a person playing can say.
+
+### What still stands, in order
+
+These are small. None of them stands in the way of a yes; the first should be done because it touches the rule that Florence is never wrong.
+
+1. **The air hose: the level and the model must agree.** The level now always takes 15 minutes for the hose, while `station/day-model.js` still allows 20 at night. Change the model's figure for the hose at night to 15, so that the bar on the strip, the figures in the result and Florence's sentence all come from one number, and run `station/model-check.mjs` again. If a check that the brief names fails because of it, put the model back, leave the level as it is, and write the failing check in `QUESTIONS.md`.
+2. **Spacewalk Fix, Florence's sentence at the corner is in three short lines** beside five buttons (`plan-walk-4/02-corner-clamp.jpg`). In the corner job only, set the tray in two rows as the Studio's is: `#tray { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; justify-content: end; align-content: center; }`, with "Hold", "Lamp" and "Measure" in the first row and "Pause" and the story button ("Shake it" or "Finished") in the second, the story button last at the right. Done when the sentence at `?at=corner-clamp` is at most two lines and no button has moved between the fitting and the shake.
+3. **Play the whole game once more** at 1280 by 720, straight through, because three changes were made after the last plays (the ring on Bobbin's screen, the debrief's sentence for a late orbit, and the Crew Board's sentence for the same case). Take a picture of the Crew Board with a Garden bolted on in the fourth orbit, since that repair has not been seen.
+
+### Words needed in Round 2
+
+I have written no sentence for a child.
+
+| Id | Where | What is needed |
+|---|---|---|
+| R2-1 | The closing, the Mission Debrief's first card (W-CL6), when the Garden was bolted on in the fourth orbit or later | The writer confirms the form that the builder took from W-E21, "in orbit {n}", or supplies a form of W-CL6 for this case. |
+| R2-2 | The Crew Board's card for Station Expansion Day (W-B9), the same case | The writer confirms that the sentence reads correctly with "orbit {n}" for a fourth or later orbit. |
+
+### Left for others, unchanged from round 1
+
+The title on large white clouds and the first picture of the ride come from the shared world module, which this game's builder may not change.
