@@ -1,0 +1,23 @@
+42 of 42 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | Each room has a sensor. Keeper only knows what its sensors tell it.
+picture 02-told-2.jpg | Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+picture 03-told-2-done.jpg | Your tester shows that the air in the middle of the room is at 8.
+picture 04-base.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+figures at base agree with the instruments: 21, 16
+picture 05-water.jpg | The sensor in the Water Room shows 6.
+picture 06-water-film.jpg | The glass tube on the tank rose at once, and the sensor followed a few seconds later.
+picture 07-water-bucket.jpg | The glass tube on the tank rose at once, and the sensor followed a few seconds later.
+picture 08-named-right.jpg | The new sensor shows 9 degrees, and the old one showed 21. Holding the warm mug to the old sensor would have shown you that it was stuck.
+picture 09-slip.jpg | The sensor shows 9, and your tester beside it shows 9 too.
+the slip covers nothing that can be pressed
+picture 10-place-sofa.jpg | The air sensor above the sofa showed 5, so Keeper turned the air maker up. Now the sensor shows 8.
+picture 11-hunt-3.jpg | The water tank has run over a little, because the pump kept running.
+picture 12-hunt-3-bucket.jpg | The glass tube on the tank rose at once, and the sensor showed the change 6 seconds later.
+picture 13-hunt-3-card.jpg | The glass tube on the tank rose at once, and the sensor showed the change 6 seconds later.
+picture 14-hunt-3-named.jpg | The quick new sensor follows the glass tube at once.
+picture 15-handover.jpg | The new sensor in the Bunk Room shows 9 degrees on its own window. Nothing from it is reaching Keeper.
+counts {"nexts":3,"moveOn":2,"decisions":10,"tests":3,"firstAction":216.8152,"longest":22.882400000000022,"seconds":978.242}
+record {"named":["bunk-heat"],"testedFirst":false,"steps":0,"airPlaces":["sofa"],"airKept":"sofa","third":true}
+steps told-1 told-2 base water base bunk named-right hunt-2-told hunt-2 move place-sofa kept hunt-3 named-third handover
+on the device {"hunt":{"named":["bunk-heat"],"testedFirst":false,"steps":0,"airPlaces":["sofa"],"airKept":"sofa","third":true}} | {"done":[1],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.measure":1},"card":0,"told":0}
+No faults.

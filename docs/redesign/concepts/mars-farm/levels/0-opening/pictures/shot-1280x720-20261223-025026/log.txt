@@ -1,0 +1,17 @@
+FAULT: title: Florence's box is empty
+picture 01-title.jpg, step title
+  ?at=map stands at briefing
+picture 02-map.jpg, step briefing
+picture 03-briefing.jpg, step briefing
+picture 04-ride.jpg, step ride
+picture 05-arrive.jpg, step arrive
+picture 06-dibber.jpg, step dibber
+picture 07-colour.jpg, step colour
+picture 08-plant.jpg, step plant
+picture 09-why.jpg, step why
+picture 10-end.jpg, step end
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/0-opening/pictures/shot-1280x720-20261223-025026/sheet.jpg

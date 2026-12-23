@@ -1,0 +1,31 @@
+picture 01-again-wish.jpg, step wish
+picture 02-measure-0.jpg, step measure-0
+passes: the first try: the chest, the calliper and the ribbon agree (6, 6, 6)
+picture 03-measured-0.jpg, step try-1
+picture 04-try-1.jpg, step try-1
+passes: try 1: the chest, the calliper and the ribbon agree (9, 9, 9)
+picture 05-try-1-measured.jpg, step try-2
+picture 06-try-2.jpg, step try-2
+passes: try 2: the chest, the calliper and the ribbon agree (21, 21, 21)
+picture 07-try-2-measured.jpg, step carry
+picture 08-carry.jpg, step carry
+passes: by hand: the chest, the calliper and the ribbon agree (24, 24, 24)
+picture 09-by-hand.jpg, step run
+passes: by hand: the chest, the calliper and the ribbon agree (26, 26, 26)
+picture 10-by-hand.jpg, step run
+passes: by hand: the chest, the calliper and the ribbon agree (27, 27, 27)
+picture 11-by-hand.jpg, step stops
+picture 12-stops.jpg, step stops
+picture 13-cut.jpg, step cut
+picture 14-look.jpg, step look
+picture 15-sent-own.jpg, step sent
+picture 16-sent-giant.jpg, step sent
+picture 17-another.jpg, step another
+picture 18-tall.jpg, step tall
+picture 19-end.jpg, step end
+the level has been played to its end
+counts {"moveOn":1,"decisions":4,"nexts":2,"longestWait":19.5,"firstAction":32}
+record {"tomato":{"runs":[{"card":"N9","start":{"W":2,"L":3,"H":3,"F":2},"path":["thin+","W+","W+","F+","F+"],"scores":[6,9,21,24,25.5,27],"end":{"size":27,"count":4,"good":0,"health":1,"tankLeft":20,"plates":3}},{"card":"N10","start":{"W":2,"L":3,"H":3,"F":2},"path":["lampHigh+","L-","L-","L-","F+","F+"],"scores":[95,175,190,205,220,230,240],"end":{"size":7,"count":0,"good":0,"health":0,"tankLeft":80,"plates":0}}],"byHand":6,"tested":{"giant":false,"own":false},"sent":"giant","first":{"score":27,"plates":3},"last":{"score":27,"plates":3},"tries":1}}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/2-biggest-tomato-challenge/pictures/play-again-1280x720-20261223-023637/sheet.jpg

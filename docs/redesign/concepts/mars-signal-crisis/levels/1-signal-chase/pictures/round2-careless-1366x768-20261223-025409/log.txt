@@ -1,0 +1,12 @@
+picture 01-after-double-clicks.jpg | try | next: place-garage | Click a place to pull out its tape.
+picture 02-double-click-on-a-line.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+picture 03-flag-over-the-window.jpg | flag | next: hold | The flag marks where the message came into the network.
+picture 04-dropped-on-nothing.jpg | flag | next: hold | The flag marks where the message came into the network.
+picture 05-cannot-stand-there.jpg | flag | next: nothing | A flag cannot stand there. Put it on one of the places with a ring.
+picture 06-dropped-in-the-band.jpg | flag | next: nothing | A flag cannot stand there. Put it on one of the places with a ring.
+picture 07-house-result.jpg | result | next: again | 1 of the 11 places matched. This place’s own tape shows the message arriving from somewhere else.
+picture 08-result-crater.jpg | result | next: again | 4 of the 11 places matched. This place’s own tape shows the message arriving from somewhere else.
+test from crater: "4 of the 11 places matched." –, 4 steady lamps, 7 dashed rings
+picture 09-result-far.jpg | result | next: again | 5 of the 11 places matched. This place’s own tape shows the message arriving from somewhere else.
+test from far: "5 of the 11 places matched." –, 5 steady lamps, 6 dashed rings
+picture 10-tries-listed.jpg | trace | next: nothing | When you play it again, it runs at twice the speed.

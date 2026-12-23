@@ -27,3 +27,4 @@ Each point says what the brief left open and what was built, which is the smalle
 20. **The loop's two times (F3).** They stand at the place with the two pins, as the answers say, and hide the end of the loop beside it.
 21. **The tape after "Move the flag and play it again".** The flagged place's lines can be clicked at once, but it counts as read only when a line or the place is clicked.
 22. **The people's look (part 4, point 3).** It stays in this level; `ridge/` was not changed for it, because the answers only allow it.
+23. **The question mark on the later play (F5).** Far Mast is so tall that its pin stood on the card at y 88. Built: the card hangs higher on the same thread there, just above the pin.

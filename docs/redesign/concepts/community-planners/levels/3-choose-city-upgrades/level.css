@@ -8,6 +8,8 @@
 .band .say p:last-child { margin-bottom: 0; }
 .band .tray { max-width: 680px; align-items: center; justify-content: flex-end; }
 .band .btn { white-space: nowrap; }
+/* two buttons that are a real choice are the same size */
+.band .btn.even { min-width: 206px; }
 .band .btn.small { min-height: 44px; padding: 0 16px; font-size: 16px; }
 .band .btn.pause { display: inline-flex; align-items: center; gap: 10px; }
 .paper { background: #fffaf0; box-shadow: 0 3px 8px rgba(40, 34, 12, .35); box-sizing: border-box; border-radius: 3px; }
@@ -24,18 +26,20 @@
 /* the places in the street that can be pressed: the yellow ring under each is the yard's */
 .need { padding: 0; border: 0; background: none; cursor: pointer; }
 /* Florence's forecast, and the short strip of the season before */
-#sheet { left: 800px; top: 95px; width: 450px; height: 300px; padding: 9px 16px 8px; }
-#sheet .fh { display: flex; align-items: center; gap: 14px; margin-top: 3px; height: 60px; } #sheet .nm { flex: 1; } #sheet .nm b { display: block; font: 800 18px/22px var(--ui-body, Inter, sans-serif); margin-bottom: 4px; }
-#sheet .grid { display: grid; grid-template-columns: 118px 1fr; gap: 5px 8px; align-items: center; margin-top: 5px; }
+#sheet { left: 800px; top: 95px; width: 450px; min-height: 300px; padding: 7px 16px 6px; }
+#sheet .fh { display: flex; align-items: center; gap: 14px; height: 56px; } #sheet .nm { flex: 1; } #sheet .nm b { display: block; font: 800 18px/22px var(--ui-body, Inter, sans-serif); margin-bottom: 4px; }
+#sheet .grid { display: grid; grid-template-columns: 118px 1fr; gap: 3px 8px; align-items: center; margin-top: 1px; }
 .bx { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; justify-items: center; } #sheet .side { font: 800 16px/19px var(--ui-body, Inter, sans-serif); color: #13706d; }
 .did .box:not(.mt) { animation: filled .5s ease-out; } @keyframes filled { from { opacity: 0; scale: .6; } }
-#sheet .also { position: absolute; left: 16px; right: 16px; bottom: 12px; height: 48px; display: flex; align-items: center; gap: 14px; } #sheet .also b { width: 104px; font: 800 16px/19px var(--ui-body, Inter, sans-serif); color: #13706d; }
-#strip { left: 800px; top: 404px; width: 450px; height: 82px; padding: 7px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; } #strip .half .cap { display: block; color: #13706d; margin-bottom: 5px; } #strip .bx { justify-content: center; grid-template-columns: 42px 42px; }
+#sheet .also { height: 64px; margin-top: 5px; display: flex; align-items: center; gap: 14px; } #sheet .also b { width: 104px; font: 800 16px/19px var(--ui-body, Inter, sans-serif); color: #13706d; }
+/* with what happened under the forecast the sheet is a row taller, so it hangs higher and the strip of the season before has room under it */
+#sheet.both { top: 14px; }
+#strip { left: 800px; top: 452px; width: 450px; height: 104px; padding: 7px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; } #strip .half .cap { display: block; color: #13706d; margin-bottom: 5px; } #strip .bx { justify-content: center; grid-template-columns: 64px 64px; gap: 8px; }
 /* the year sheet */
-#year { left: 786px; top: 14px; width: 478px; padding: 8px 14px 9px; }
+#year { left: 720px; top: 14px; width: 544px; padding: 8px 14px 9px; }
 .yr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 6px; justify-items: center; } .yr.tins { margin-top: 5px; padding-top: 6px; border-top: 1.5px solid #ddceb0; min-height: 22px; }
-#year .row { display: grid; grid-template-columns: 38px 1fr; gap: 9px; align-items: center; margin-top: 5px; font: 500 15px/18px var(--ui-body, Inter, sans-serif); } #year .row svg { display: block; } #year .nb { white-space: nowrap; }
-.mk { display: inline-block; font: 900 18px/14px Inter, system-ui, sans-serif; margin-left: 6px; } .mk.g { color: #17703c; } .mk.f { color: #6b5a1e; } .mk.p { color: #a8322a; }
+#year .row { display: grid; grid-template-columns: 40px 1fr 18px; gap: 9px; align-items: center; margin-top: 5px; font: 500 15px/18px var(--ui-body, Inter, sans-serif); } #year .row svg { display: block; }
+.mk svg { display: block; }
 .tinsay { margin: 5px 0 0; font: 500 15px/18px var(--ui-body, Inter, sans-serif); }
 #winter { left: 148px; top: 376px; }
 /* years that have been seen: the yellow edge says that they can be clicked */

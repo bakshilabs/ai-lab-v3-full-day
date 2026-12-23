@@ -23,3 +23,10 @@
 - Does it need more activities or scenes? No. Tracing, comparing, planting the flag and testing are four different actions.
 - Are you proud of it? Yes, with one reservation: once a test begins, the tape tray stands empty, a large brown panel at the left.
 - Are you impressed by the experience? Yes for the test, where the message runs out along the beams and each place shows its two times. Movement and sound have not been judged by a person.
+
+# Round 2: ANSWERS.md carried out (23 December 2026)
+
+- F1 to F8 and F10 are built. F9 is built as written (slate top and rim, beams 1.4 wide at strength 1, in `ridge/sets.js`), but it changes only a thin edge of the picture; see point 16 of `QUESTIONS.md`, which holds everything the answers left open.
+- W1.16 (new), W1.19, W1.20 and W1.2b are copied from the writer's file. `words-check.mjs`: all 29 sentences are the writer's.
+- The pictures of this round are in `pictures/round2-…`; the two test pictures of the table are in `pictures/table-test/`; the pictures without colour are in `pictures/grey-…`.
+- The counts, the waits and the "Finished when" list of round 1 stand, except that weak and strong copies are now also proved in a picture without colour, at both sizes.

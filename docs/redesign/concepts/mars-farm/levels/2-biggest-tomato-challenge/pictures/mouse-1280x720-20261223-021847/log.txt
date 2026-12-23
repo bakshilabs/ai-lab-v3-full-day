@@ -20,3 +20,11 @@ passes: a second visit starts after "Skip the instructions"
   careless: stops
   careless: look
   careless: sent
+  careless: another
+passes: the careless hand went through to the last button and left the level
+picture 07-careless-end.jpg, step wish
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {"tomato":{"runs":[{"card":"N9","start":{"W":2,"L":3,"H":3,"F":2},"path":["thin+","W+","W+","F+","F+"],"scores":[6,9,21,24,25.5,27],"end":{"size":27,"count":4,"good":0,"health":1,"tankLeft":20,"plates":3}}],"byHand":3,"tested":{"giant":false,"own":false},"sent":"giant","first":{"score":27,"plates":3},"last":{"score":27,"plates":3},"tries":2}}
+discoveries {"v":1,"got":{"tomato.rewards":1,"tomato.extreme":1,"tomato.healthiest":1},"card":0,"told":0}
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/2-biggest-tomato-challenge/pictures/mouse-1280x720-20261223-021847/sheet.jpg

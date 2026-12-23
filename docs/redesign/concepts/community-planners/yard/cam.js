@@ -11,6 +11,7 @@ export const CAMERAS = {
   tower: { eye: [-29, 9.5, -13], at: [0, 4.4, -21], fov: 40 },         // level 2, from the crew's tower at the edge of the meadow, looking east
   path: { eye: [-15.5, 1.75, 13.2], at: [0, 1.95, 6.2], fov: 38 },          // level 3 and level 6 "in the street", from the river path, looking east along the front
   street: { eye: [-15.5, 2.4, 13.2], at: [0, 1.95, 6.2], fov: 38 },        // level 3 only: the path camera with its eye raised from 1.75 to 2.4, so that the parked cars can be counted (ANSWERS.md)
+  across: { eye: [-15, 4.6, 21], at: [-1, 1.6, 8], fov: 38 },               // level 3 only: from the far pavement of the Port Road, looking north-east at the front of First Street (level 3's ANSWERS.md)
   door: { eye: [0, 1.6, 9], at: [0, 1.75, 0], fov: 34 },                   // level 4, at a doorstep (the sets of doors.js)
   square: { eye: [0, 3.4, 13], at: [0, 1.5, 0], fov: 32 },                // level 5, from the street south of the Square
   ride: { eye: [0.9, 0.75, 4.6], at: [0, 1.35, 0], fov: 38 },

@@ -1,0 +1,20 @@
+picture 01-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 03-told-3.jpg | step told-3 | outline on nothing
+picture 04-told-4.jpg | step told-4 | outline on BUTTON btn sun ins-next Next
+picture 05-told-5.jpg | step told-5 | outline on BUTTON btn sun ins-next Begin the descent
+picture 06-live.jpg | step live | outline on nothing
+picture 07-g1-spot-2.jpg | step g1 | outline on BUTTON btn sun down Go on down
+picture 08-g2.jpg | step g2 | outline on nothing
+picture 09-alarm.jpg | step g3 | outline on nothing
+picture 10-g3-again.jpg | step g3 | outline on nothing
+picture 11-g3-again-spot-2.jpg | step g3 | outline on BUTTON btn sun down Go on down
+picture 12-handed-back.jpg | step g3 | outline on nothing
+picture 13-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You took over early and chose the pale patch, where Ping shows rocks of 70 centimetres under the dust. You have 26 per cent of the fuel left. No descent was called off first. This afternoon there were long shadows, and Beady’s practice pictures had none.
+the model says {"ok":true,"fuel":25.7,"mine":25.7}
+picture 14-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark [["gate 1",1014],["gate 2",1033],["gate 3",896]]
+counts {"moveOn":1,"decisions":10,"nexts":6,"longestWait":8.2,"firstAction":40.4,"failed":0}
+record {"descent":{"attempts":[{"set":1,"gates":[{"gate":1,"again":false,"views":[2],"both":false,"hovers":0,"used":6.7,"choice":"own","spot":2},{"gate":2,"again":false,"views":[],"both":false,"hovers":0,"used":2.6,"choice":"guide","spot":1},{"gate":3,"again":false,"views":[],"both":false,"hovers":0,"used":2.2,"choice":"guide","spot":3},{"gate":3,"again":true,"views":[2,1],"both":false,"hovers":0,"used":15.3,"choice":"own","spot":1}],"alarms":1,"fuel":25.7,"landed":true,"events":[{"kind":"gate","gate":1,"again":false,"over":2,"own":true,"cost":7.675,"move":true,"reading":[true,82]},{"kind":"gate","gate":2,"again":false,"over":1,"own":false,"cost":6.65,"move":true,"reading":[true,97]},{"kind":"gate","gate":3,"again":false,"over":3,"own":false,"cost":6.55,"move":true,"reading":[true,98]},{"kind":"climb","over":3,"cost":8},{"kind":"gate","gate":3,"again":true,"over":1,"own":true,"cost":9.825,"move":true,"reading":[false,96]},{"kind":"end","over":1,"landed":true}]}],"practice":[],"first":{"set":1,"gates":[{"gate":1,"again":false,"views":[2],"both":false,"hovers":0,"used":6.7,"choice":"own","spot":2},{"gate":2,"again":false,"views":[],"both":false,"hovers":0,"used":2.6,"choice":"guide","spot":1},{"gate":3,"again":false,"views":[],"both":false,"hovers":0,"used":2.2,"choice":"guide","spot":3},{"gate":3,"again":true,"views":[2,1],"both":false,"hovers":0,"used":15.3,"choice":"own","spot":1}],"alarms":1,"fuel":25.7,"landed":true,"events":[{"kind":"gate","gate":1,"again":false,"over":2,"own":true,"cost":7.675,"move":true,"reading":[true,82]},{"kind":"gate","gate":2,"again":false,"over":1,"own":false,"cost":6.65,"move":true,"reading":[true,97]},{"kind":"gate","gate":3,"again":false,"over":3,"own":false,"cost":6.55,"move":true,"reading":[true,98]},{"kind":"climb","over":3,"cost":8},{"kind":"gate","gate":3,"again":true,"over":1,"own":true,"cost":9.825,"move":true,"reading":[false,96]},{"kind":"end","over":1,"landed":true}]},"fuel":25.7}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/5-final-descent/pictures/v2-careless-1280x720-20261223-022938/sheet.jpg | pictures 14 | slips 0 | faults 0

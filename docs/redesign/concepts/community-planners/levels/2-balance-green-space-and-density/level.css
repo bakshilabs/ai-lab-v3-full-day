@@ -45,7 +45,7 @@ body.holding #lay .hot { pointer-events: none; }
 #open .fams { display: grid; grid-template-columns: repeat(12, 19px); gap: 1px; margin: 8px 0 8px; }
 #open .ln { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; font: 600 15px/19px var(--ui-body, Inter, sans-serif); } #open .drs { display: flex; gap: 2px; flex: none; }
 .coins { white-space: nowrap; display: inline-flex; gap: 3px; flex: none; }
-#open.bird { left: 12px; top: 84px; width: 290px; } #open .bp { display: flex; gap: 11px; margin-top: 8px; align-items: center; } #open .lg { display: grid; grid-template-columns: 18px 1fr; gap: 7px; align-items: center; margin: 0 0 8px; font: 600 14px/17px var(--ui-body, Inter, sans-serif); }
+#open.bird { left: 12px; top: 112px; width: 290px; } #open .bp { display: flex; gap: 11px; margin-top: 8px; align-items: center; } #open .lg { display: grid; grid-template-columns: 18px 1fr; gap: 7px; align-items: center; margin: 0 0 8px; font: 600 14px/17px var(--ui-body, Inter, sans-serif); }
 #price { left: 1112px; top: 337px; width: 160px; height: 58px; padding: 5px 8px; } #price .hd { font-size: 15px; white-space: nowrap; letter-spacing: -.2px; } #price div { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 3px; } #price > div > svg { flex: none; }
 #sign { left: 990px; top: 337px; width: 112px; height: 58px; padding: 4px 6px; } #sign .hd { font-size: 14px; line-height: 16px; } #sign svg.m { position: absolute; left: 7px; bottom: 5px; }
 /* photographs of the Saturdays: the yellow edge says that they can be clicked */

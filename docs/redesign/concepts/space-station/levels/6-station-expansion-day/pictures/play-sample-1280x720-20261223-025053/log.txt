@@ -1,0 +1,9 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-2-show-me.jpg step told-2
+picture 04-morning.jpg step morning
+picture 05-card-path.jpg step morning
+FAULT no button job-carry; the level is at spill with hold
+picture 06-fault.jpg step spill
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/6-station-expansion-day/pictures/play-sample-1280x720-20261223-025053/sheet.jpg
+no page errors

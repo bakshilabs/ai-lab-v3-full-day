@@ -1,6 +1,6 @@
 # Terrain Trainer: notes
 
-This is part 1 of Mars Landing, built from `BRIEF.md` on the shared place in `../../basin/`. Nothing in `basin/` was changed.
+This is part 1 of Mars Landing, built from `BRIEF.md` on the shared place in `../../basin/`. It was repaired once as `ANSWERS.md` says (the darker table, the sharp cards on the shelf, the marked lines and the names in `TRY`, the turning outline's rule, "Keep this shelf" hidden while the frames differ from the trained shelf, and the true wash in `basin/tiles.js`). The table measures `#b17d6f` (lightness 56) and the wall beside it `#e1c3b8` (lightness 80).
 
 ## The files
 
@@ -17,6 +17,6 @@ This is part 1 of Mars Landing, built from `BRIEF.md` on the shared place in `..
 - **Is it long enough?** Yes. There are five cards, a test row, two ways of looking inside Beady, and as many trainings as the child likes. A person has not timed it.
 - **Does it need more activities or scenes?** No. The sort, the compare stand and the shelf are three different things to do.
 - **Is the builder proud of it?** Yes. The change from two right to six right, with the earlier rows still in view, can be seen at a glance.
-- **Is the builder impressed by the experience?** Partly. The pictures and the steps hold together, but this machine draws one or two pictures a second, so nobody has yet judged the movement or the sound. The plain back of the compare stand is a large empty surface until a picture stands on it.
+- **Is the builder impressed by the experience?** Partly. The pictures and the steps hold together, but this machine draws one or two pictures a second, so nobody has yet judged the movement or the sound.
 
 These answers are a first filter only. A design agent who did not build the part judges it.

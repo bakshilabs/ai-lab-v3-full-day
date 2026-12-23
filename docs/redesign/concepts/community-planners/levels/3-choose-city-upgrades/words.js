@@ -1,5 +1,5 @@
 // Level 3, Choose City Upgrades: every word a child reads, word for word from ../../WORDS-WRITTEN.md. Nothing is reworded here; a missing item would show its number in square brackets.
-export const B = { pin: ['Pin it to spring', 'Pin it to summer', 'Pin it to autumn'], back: 'Put it back', come: ['Let spring come', 'Let summer come', 'Let autumn come', 'Let winter come'], goBack: 'Go back a season', other: 'Try a different year', keep: 'Keep this year', pause: 'Pause', map: 'Map', close: 'Close' };
+export const B = { pin: ['Pin it to spring', 'Pin it to summer', 'Pin it to autumn'], back: 'Put it back', come: ['Let spring come', 'Let summer come', 'Let autumn come', 'Let winter come'], goBack: 'Go back a season', other: 'Try a different year', keep: 'Keep this year', pause: 'Pause', map: 'Map', close: 'Close' };   // W282 for "Close"
 export const SEASON = ['Spring', 'Summer', 'Autumn', 'Winter'];
 export const LABEL = { game: 'Community Planners', level: 'Choose City Upgrades', forecast: 'Florence’s forecast', after: 'After that', happened: 'What happened', also: 'Also', tin: 'Coins left' };
 export const NAME = { shed: 'Recycling shed', compost: 'Compost corner', bus: 'Bus stop', bike: 'Bike shelter', wind: 'Wind turbine', sun: 'Solar panels' };   // W103 to W108
@@ -34,3 +34,5 @@ export const W109 = 'This line brings power from the town. That power is made fa
 export const W263 = 'The tin does not hold enough coins for this one yet. You can choose another card.';
 export const W264 = { shed: 'The recycling shed took three coins.', compost: 'The compost corner took one coin.', bus: 'The bus stop took three coins.', bike: 'The bike shelter took two coins.', wind: 'The wind turbine took three coins.', sun: 'The solar panels took two coins.', left: ['Your upgrades took all six coins, and the tin is empty.', 'Your upgrades took five coins, and one coin is in the tin.'] };
 export const W265 = ['Here are three coins for spring.', 'Here are two coins for summer.', 'Here is one coin for autumn.'];
+// W281: a year is kept while a neighbour is not happy with it
+export function W281(who) { const n = who.map((w) => ({ wilf: 'Wilf', marta: 'Marta', halima: 'Halima' })[w]); return n.length === 1 ? `${n[0]} is not happy with this year yet. You can change it later from the map.` : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]} are not happy with this year yet. You can change it later from the map.`; }

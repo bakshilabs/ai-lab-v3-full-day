@@ -12,11 +12,22 @@ Each run writes to a new folder in `pictures/`, with its `sheet.jpg` and its `lo
 
 ## What was checked
 
-@@CHECKED@@
+Every run below reached the end with "No faults." and no page error. The folders are in `pictures/`.
+
+- The sample path: `play-sample-1280x720-20261222T232939` and `play-sample-1366x768-20261223T000613`. On the two pages of instructions and on the held sentence the script waited 30 seconds, and the words did not change.
+- The careless path, with repairs that do not help and then a second place: `play-careless-1280x720-20261223T022632` and `play-careless-1366x768-20261222T221055`.
+- The third hunt: `play-third-1280x720-20261222T223350` and `play-third-1366x768-20261223T030220` (`play-third-1366x768-20261223T025914` is the same run cut off by a restart of the machine).
+- The careful mouse: `mouse-careful-1280x720-20261223T003936` and `mouse-careful-1366x768-20261222T225118`. In the first of these the pointer also went over the toys of four rooms and clicked them, and 15 answered.
+- The careless mouse: `mouse-careless-1280x720-20261223T024731`.
+- One picture of every `?at=` name: `final2-1280` and `final2-1366`.
+- All 42 sentences in `words.js` are in `WORDS-WRITTEN.md` letter for letter.
+- `hab/model-check.mjs` printed "All 143 passed." and `hab/discoveries-check.mjs` printed "All passed."
+
+After the careless path at 1366 by 768, the third hunt at 1280 by 720 and the careful mouse at 1366 by 768, small repairs were made: a sentence bubble waits while a slip is on the screen, a double click no longer marks words, and the third hunt no longer adds its sensor to the record's list `named`. The other runs are later than those repairs.
 
 ## The counts, from the sample path
 
-"Next" is pressed 3 times, which is what the brief expects. There are 2 other presses that only move on, and the brief allows 5. There are @@DEC@@ decisions, and the brief asks for at least 5. The longest film that is written lasts 8.4 seconds: it is the warm mug at the Bunk Room's sensor while the tester is clipped beside it. The brief asks for 8 seconds. The film of a new place for the air sensor lasts 7.2 seconds. The scripts measured longer times (up to 27 seconds) because this machine draws only one or two pictures a second. For the same reason, "first action within 30 seconds" could not be measured here. The child can act as soon as the page has loaded and "Next" has been pressed once.
+"Next" is pressed 3 times, which is what the brief expects. There are 2 other presses that only move on, and the brief allows 5. There are 13 decisions, and the brief asks for at least 5. The longest film that is written lasts 8.4 seconds: it is the warm mug at the Bunk Room's sensor while the tester is clipped beside it. The brief asks for 8 seconds. The film of a new place for the air sensor lasts 7.2 seconds. The scripts measured longer times (up to 27 seconds) because this machine draws only one or two pictures a second. For the same reason, "first action within 30 seconds" could not be measured here. The child can act as soon as the page has loaded and "Next" has been pressed once.
 
 ## "Finished when", point by point
 
@@ -55,4 +66,4 @@ Each run writes to a new folder in `pictures/`, with its `sheet.jpg` and its `lo
 
 ## What was not checked
 
-Movement at full speed, sound and music have not been judged, because this machine has no graphics card and no loudspeaker. No child has played it. No other browser was tried.
+The careless mouse was not run at 1366 by 768. Movement at full speed, sound and music have not been judged, because this machine has no graphics card and no loudspeaker. No child has played it. No other browser was tried.

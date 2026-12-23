@@ -52,6 +52,8 @@ export function makeYard(plan) {
   function setRing(k, i, p) { const g = rings[k][i]; g.position.set(...p); g.scale.setScalar(V.tall(p, (k === 'top' ? BIG : SMALL)[i % 3]) / 2.4); g.rotation.y = V.turn(p); g.rotation.x = 0.42; }
   function places() { for (let i = 0; i < 9; i++) { setRing('top', i, place.top(i)); setRing('foot', i, place.foot(i)); } vis(); } let which = () => false; function vis() { for (let i = 0; i < 9; i++) { rings.top[i].visible = !!which('top', i); rings.foot[i].visible = !!Y.floors[i] && !!which('foot', i); } }
   Y.rings = (fn) => { which = fn; vis(); }; Y.ringPx = (k, i, n) => V.px(place[k](i, n)); Y.ringR = (k, i) => (k === 'top' ? BIG : SMALL)[i % 3] / 2;
+  // the place of the ring at the foot is part of its plot, even where a nearer frame stands before it
+  Y.footAt = ([x, y]) => { let best = null, d = 1; for (let i = 0; i < 9; i++) if (Y.floors[i]) { const [X, Z] = Y.ringPx('foot', i), q = Math.hypot(x - X, (y - Z) * 1.15) / (Y.ringR('foot', i) + 4); if (q < d) { d = q; best = i; } } return best; };
   Y.shownFeet = () => rings.foot.map((g, i) => (g.visible ? i : -1)).filter((i) => i >= 0);
   Y.ringAt = ([x, y]) => { let best = null, d = 1; for (const k of ['top', 'foot']) for (let i = 0; i < 9; i++) if (rings[k][i].visible) { const [X, Z] = Y.ringPx(k, i), r = Y.ringR(k, i) + 6, q = Math.hypot(x - X, (y - Z) * 1.15) / r; if (q < d) { d = q; best = { kind: k, i }; } } return best; };
   // a held ring is exactly under the pointer, and a frame held by its foot goes with it
