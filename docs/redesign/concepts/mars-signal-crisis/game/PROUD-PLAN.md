@@ -247,3 +247,61 @@ The scratch pages and pictures are in `game/review-fable/`. They are not the gam
 - `pictures/ridge-map-test-1280.png` (four parts finished) and `pictures/ridge-map-test-1366-all-done.png` (all nine): **proved:** from this camera all eleven places are in sight, the nine signs fit at both sizes without covering a place, one another, the corner button or the row, and no two lines cross. **Not proved:** any mark of 5.3, the pop of 5.4, the toys, or the dish at scale 0.40 with the garage three quarters in sight (the garage's arch shows beside the dish in the pictures, but it was not measured). In the test pictures the tick stands at the left of a sign; that is a fault of the scratch page, and in the game it stands after the name as built.
 - `pictures/dish-kite.png` (the pose for `kite`, with a line to the ring) and `pictures/dish-three.jpg` (the poses first tried for `earth`, `first` and `line`): **proved:** at these figures the dish leans plainly and differently for each ring while keeping its underside to the child; a line to the ring runs through the 02:00 mark. **Not proved:** the pose for `empty`, the pose for `first` at pitch 1.05, the white ring with its arcs, the feed lamp, the turn itself, and every figure of the sunrise and of the larger plate, none of which was rendered.
 - Not judged anywhere: movement, sound, music, glow in motion, the minutes a child takes, and most of the pictures at 1366 by 768.
+
+---
+
+# Round 2
+
+Written on 23 December 2026 by the same design agent, after the builder carried out the plan above ("Proud plan carried out" in `NOTES.md`). I judged it from the builder's pictures and did not run the game. This is the second and last round unless the owner says otherwise, so the list below is short and holds only what still matters.
+
+## R1. What I looked at
+
+I opened these at full size: in `pictures/proud-new-things/` the map with every part finished, the map at 1366 by 768, the sunrise, the dish at Old Echo, at Kite and at the first mark, the feed lamp, the rule plate, the lamp tray in a result and the Colony Blackout events; in the levels' `pictures/proud-1280x720/` folders, False Orders 104 and 107, Colony Blackout 147, The Rule at Dawn 163, 175, 176, 181 and 182, Rover Rescue 44 and Network Builder 184. I looked at four half-size sheets of the whole play at 1280 by 720 (Rover Rescue, Relay Repair, the dawn, the closing). I did not open the whole play at 1366 by 768, the other pictures of the levels, or the dish at Earth and at the empty sky. I cannot judge movement, sound, music or the turning outline in motion from pictures.
+
+## R2. The proud test of the whole game
+
+1. **Is it long enough?** Yes. Nothing was cut, and the nine parts still fill the hour.
+2. **Does it need more activities or scenes?** No. It needs no new part. The ridge map and the leaning Big Dish gave the game the two pictures it lacked.
+3. **Am I proud of it?** Yes, once the five repairs in R4 are made. The ridge map is now a place and not a list, each sign ends on the thing it opens, and the dawn level shows the dish looking where the child clicked. What still holds me back is small but sits where the child reads most closely: the hung cards in False Orders, and the rings that cover the three times in the dawn level.
+4. **Am I impressed by the experience?** Yes for what pictures can show: the dawn level from the first ring to the plate on the door at sunrise is the best stretch of the game. I cannot say yes or no for how it moves and sounds; the owner or a player has to judge that.
+
+## R3. The nine open points
+
+1. **Hung cards in False Orders (P5): change.** The hung form grows 6 px taller, to the full 82 px of a rail, and everything from the picture downwards moves down by those 6 px. The picture then moves down a further 3 px, so that 2 px of paper stay under it. The picture keeps its size. This gives at least 9 px between the sender's second line and the picture for Signal House and for the Weather post. If the tip of Mission Control's rocket is still nearer than 4 px to "Control", that one picture is drawn at 0.85 of its size, held at its bottom edge. If the check still fails after that, the builder stops and reports; the names are never made smaller than 16 px.
+2. **Rail names covered (P6): change.** While a card is held, each rail's name stands in the first free place of its own rail, counted from the left: its left edge 8 px inside that place, its middle at the middle of the rail's height, white 16 px with the dark edge. It may wrap to two lines within the free places (84 px wide when one place is free, 184 px when two are). A rail with no free place shows no name; this cannot happen while a card is held, because a batch has three cards. The names no longer stand at the bottom of the rail.
+3. **The rim 7 px from the 02:00 cross: accept as it is.** In the picture of the dish at Old Echo the cross and its time read clearly and the dish leans plainly. A flatter bowl would lose more than 5 px of clear sky would gain. The limit of pitch 1.36 stays.
+4. **The feed lamp: accept as it is, and the blink is dropped.** At 3 px it does no harm and tells nothing; the white ring with its two arcs at the place the dish looks at already says that the dish is listening. No further work.
+5. **Two cases with one sentence in Rover Rescue (P9): change, by the writer.** Both cases are about a message that came late, which is the lesson of the level, so each deserves its own first sentence. They are W2.30 and W2.31 in R6. Until the writer has supplied them the single sentences stay as built.
+6. **The ridge map: accept all five as they are.** Crater Mast reads as a mast with 4 per cent of its foot hidden. The rover behind the Signal House, the small pale cards and Old Echo over Canyon Mast's bowl are not what a child looks for on this screen, and none hides a sign, a line or a spot. The fork needs nothing that nods. At both sizes all nine signs fit, no lines cross, and unopened parts stand as plain white words, which is right.
+7. **Colony Blackout's storm and Greenhouse: accept both as they are.** In picture 147 the storm is a cloud about 150 px wide in a night scene where nothing else is that colour; it reads. The Greenhouse reads as the Greenhouse with its end behind the frame.
+8. **The short board for Mop in Network Builder: accept as it is.** It reads as part of the workbench and gives Mop a place to stand.
+9. **Pale time labels at sunrise: change.** The three time labels and their crosses are drawn with a dark edge in `#1a2238`, 3 px wide at the size shown, under the white fill, at all times and not only at sunrise. This is the shared rule for words on the picture. Nothing else about the sunrise changes.
+
+## R4. Other faults that still stand in the way of yes
+
+In order of importance. Each is a small, exact change.
+
+- **R4.1 Marks cover the sender's name on a hung card (False Orders, picture `lamp-tray-in-a-result.jpg`).** The grey dash covers the last letter of "Weather" and the green tick covers the last letter of "Mission". Each round mark moves so that its centre stands 4 px to the right of the card's right edge and 2 px above its top edge. Check on all three results of a batch that no letter of a name lies under a mark.
+- **R4.2 The dashed rings cover the three times (The Rule at Dawn, pictures 162 and 163).** While Noor says that the marks show where, each ring runs through its own time, so "02:00" reads as "02:0". Each ring becomes an ellipse 112 px wide and 86 px tall whose middle stands 16 px above the cross, so that the time and the cross both lie inside it with at least 6 px to the line. Check all three.
+- **R4.3 The plate is cut by the edge of the picture when it is hung (The Rule at Dawn, picture 181).** For the 1.6 seconds between the hanging and the sunrise the child's own rule is half out of the picture, at the moment it is meant to be admired. The pan (`Z.PAN`) ends at the same view that the sunrise uses in picture 182, where the whole plate stands between x 170 and x 425. No second camera move follows at sunrise.
+- **R4.4 A time shows through under the result sheet (The Rule at Dawn, picture 176).** "20:58" and its cross stand half under the sheet and behind the button. While the result sheet is up, the three times and crosses are hidden; they return when the sheet goes.
+- **R4.5 Two cards overlap for a moment in the lamp tray (False Orders, reported by both whole plays).** I did not see it in a picture. The card that leaves the tray is removed in the same frame in which the next one is put down, as P13 did for the tape tags.
+
+Not asked for in this round, and left as they are: the dark slab that fills the lower third of the ridge map; the result picture for the Mission Control order (a pale oval with a "2"), which is hard to read as a landing pad; the density of the evidence strip in Rover Rescue.
+
+## R5. Checks for the builder after this round
+
+One picture each at 1280 by 720 is enough: False Orders with three hung cards on one rail and one card held (points 1 and 2); a batch result (R4.1); The Rule at Dawn at `told-1` (R4.2), at the hanging (R4.3), at a failed result (R4.4) and at sunrise (point 9). Then one whole play at 1280 by 720.
+
+## R6. Words needed in this round
+
+I wrote no sentence for children. The writer writes these.
+
+- **W2.30.** Rover Rescue, Pebble's result, the first of two sentences in Florence's band, before W2.25. It stands when the child sent a message and neither order was cancelled in time. It must say that the message was sent but reached Pebble too late, after Pebble had already taken the old canyon track. About 15 words.
+- **W2.31.** Rover Rescue, Tumble's result, the first of two sentences in Florence's band, before W2.26. It stands when Tumble is left standing at the fork (not in the dune cut). It must say plainly what happened at the fork that left Tumble there; the builder gives the writer the exact case from `levels/2-rover-rescue/level.js`, line 98. About 15 words.
+
+Still open from section 6 above, if the writer has not answered them: PW1 (the label "Start a new game" on the ridge map is still a stand-in that no writer gave) and PW2.
+
+## R7. What I did and did not check
+
+I changed no game code and committed nothing. I rendered nothing in this round; every judgment is from the builder's pictures named in R1. The figures in R3 and R4 were read from those pictures at 1280 by 720 and were not tried in the game, so each has its own check.

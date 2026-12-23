@@ -8,3 +8,27 @@ picture 05-told-2-food.jpg, step told-2
 picture 06-told-3.jpg, step told-3
 picture 07-told-3-done.jpg, step told-3
 passes: the beads stand at 2, 2, 2, 2
+picture 08-beads.jpg, step beads
+picture 09-run-a.jpg, step run-a
+picture 10-result-a.jpg, step result-a
+passes: rack a, piece 1: the sentence gives the figure of the row, 12
+passes: rack a, piece 2: the sentence gives the figure of the row, 8
+passes: rack a, piece 3: the sentence gives the figure of the row, 40
+picture 11-note-water-a.jpg, step result-a
+passes: rack a, piece 4: the sentence gives the figure of the row, 8
+passes: one bead moved from plants to water
+picture 12-run-b.jpg, step run-b
+picture 13-result-b.jpg, step result-b
+passes: rack b, piece 1: the sentence gives the figure of the row, 10
+passes: rack b, piece 2: the sentence gives the figure of the row, 8
+passes: rack b, piece 3: the sentence gives the figure of the row, 55
+picture 14-note-water-b.jpg, step result-b
+passes: rack b, piece 4: the sentence gives the figure of the row, 6
+passes: the first rule is put back from the glass with one click
+picture 15-history.jpg, step result-b
+passes: the second rule is put back as well
+passes: the kept rule on the Frame is bead for bead the child's
+picture 16-result.jpg, step result
+   7.6 minutes on the wall clock
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/game/pictures/play-1366x768-20261223-215219/sheet.jpg

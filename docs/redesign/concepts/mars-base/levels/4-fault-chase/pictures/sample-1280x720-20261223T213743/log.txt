@@ -25,3 +25,8 @@ waited 3 s on case-2: the words did not change
 picture 17-gerald-action.jpg | In the action, the card “water Gerald” went in, and Scoot poured water.
 picture 18-gerald-decision.jpg | In the decision, the answer “Gerald is thirsty” went in, and the card “water Gerald” came out.
 picture 19-gerald-brain.jpg | In the brain, soil at 1 went in, and the answer “Gerald is thirsty” came out.
+picture 20-gerald-data.jpg | At the soil sensor’s end of the pipe the soil is at 1, and at Keeper’s end it is at 1 too.
+picture 21-gerald-sensor.jpg | The soil in Gerald’s pot is soaking, but the soil sensor is lying on the rim of the saucer. Its window shows 1.
+picture 22-mending-sensor.jpg | Scoot has watered Gerald again all the same.
+picture 23-still-watering.jpg | Scoot has watered Gerald again all the same.
+picture 24-brain-again.jpg | This time 8 went into the brain, and “Gerald is thirsty” came out. The line on this card is at 9.

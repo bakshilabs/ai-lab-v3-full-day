@@ -1,0 +1,8 @@
+picture 001-chart-before-studio.jpg
+Florence says: We have landed on Mars. Mars Expedition Studio is next, where you can explore with Dawdle. | marks {"flags":4,"bouncers":5,"glides":3,"descents":1,"changes":3,"petrel":1,"flag":1,"dawdle":0}
+== studio
+   picture 002-studio-a-click-on-the-sky.jpg | step open | outline on nothing
+   picture 003-studio-the-view-turned.jpg | step open | outline on nothing
+   picture 004-studio-hurrying.jpg | step drive | outline on nothing
+   speed while the button is held 0.6
+   picture 005-studio-cave-sets-off.jpg | step drive | outline on nothing

@@ -7,3 +7,9 @@ picture 006-scout-opened-again.jpg
 picture 007-fusion-opened-again.jpg
 picture 008-storm-opened-again.jpg
 picture 009-descent-opened-again.jpg
+picture 010-touchdown-opened-again.jpg
+picture 011-studio-opened-again.jpg
+picture 012-closing-opened-again.jpg
+picture 013-chart-after-all.jpg
+every part opened from the chart and closed by its round button
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/game/pictures/play-back-1280x720-20261223-215148/sheet.jpg | pictures 13 | slips 0 | faults 0
