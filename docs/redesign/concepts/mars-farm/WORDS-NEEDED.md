@@ -321,3 +321,14 @@ The revision brief asks for a list of every approved sentence of the record that
 - **W37f.** Yusuf's bubble when he sets the controls himself for the red lettuce. He says plainly that he has set them to what lettuce likes, so that there is lettuce to pick. One sentence, about the length of W37b.
 - **W38a.** Yusuf's note on the lettuce's spike when only the heat is too high. It must say that a lettuce that is too warm shoots up to flower and turns bitter, and name no other control.
 - **W38b.** The same note when only the light is too high. It must say that a lettuce that is too brightly lit shoots up to flower and turns bitter, and name no other control. W38 stays for a lettuce that is both too warm and too brightly lit.
+
+## After the proud test of the whole game (23 December 2026)
+
+`game/PROUD-PLAN.md` asks for six new items. Nothing already written is changed. The five sentences for the second case of Shortcut Spotter, listed in `game/NEW-WORDS.md`, are still needed as well.
+
+- **W56b.** Florence, in Biggest Tomato Challenge, after rack 1's crate has been sent and it gave fewer than twenty tomatoes or filled fewer than 12 plates. It takes two figures from the run, `{count}` tomatoes and `{filled}` plates, and says only how many tomatoes from rack 1 filled how many of the 12 plates. It must not say "all". One sentence, about the length of W56.
+- **W64c.** The story button in the band of Shortcut Spotter while the child searches. A press ends the search and shows the result. At most four words, and not "Next".
+- **W184a.** The title over the left half of the comparing board in Harvest Trial: the harvest under the child's first rule, the biggest tomato. At most four words.
+- **W184b.** The title over the right half of the same board: the harvest under the child's new rule. At most four words, in the same form as W184a.
+- **W216a.** Florence, on the Mission Debrief board of the closing. It must say that the cards show what the child did in Mars Farm and that a click on a card shows it larger. One sentence, about the length of W1.
+- **N36.** The unit under a figure of water on the evidence tiles and the result card of Reward Remix, in the form of N27 ("kilograms"). One word.

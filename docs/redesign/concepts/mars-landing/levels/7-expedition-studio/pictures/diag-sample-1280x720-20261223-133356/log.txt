@@ -1,0 +1,12 @@
+[3,0,1,21]
+[0,0,1,21]
+[0,144,2,21]
+[9,0,1,21]
+[0,23,2,21]
+[0,18,3,21]
+[0,4,1,21]
+[0,0,1,21]
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null,"failed":0}
+record {"at":[120,470,-1.571],"tracks":[],"light":"afternoon","seen":[],"told":false,"album":[]}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/7-expedition-studio/pictures/diag-sample-1280x720-20261223-133356/sheet.jpg | pictures 0 | slips 0 | faults 0

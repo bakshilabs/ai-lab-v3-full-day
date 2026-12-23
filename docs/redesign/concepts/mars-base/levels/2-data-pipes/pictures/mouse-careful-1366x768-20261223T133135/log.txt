@@ -1,0 +1,21 @@
+toy lamp: lifted, answered the click
+toy window: lifted, answered the click
+toy light1: lifted, answered the click
+toy plate-air: lifted, answered the click
+toy plate-heat: lifted, answered the click
+toy plate-water: lifted, answered the click
+toy person: answered the click
+7 toys answered
+7 of 7 toys were in the open
+picture 01-toys.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 02-slip.jpg | Emeka has added some new parts to the pipes.
+the slip covers nothing that can be pressed
+picture 03-an-earlier-try.jpg | Keeper’s lamp turned after 11 seconds, because the bells went round the coil and shared the wide pipe with the water.The air brain was told two different numbers in turn, 14 and 8.
+picture 04-handover.jpg | The Bunk Room heater is clicking on and off every few seconds.
+counts {"nexts":5,"moveOn":0,"decisions":7,"tests":8,"firstAction":39.98310000000149,"longest":20.296,"seconds":444.45569999999555}
+record {"sends1":2,"failed":["open","copy"],"round1":true,"j2":"A","j5":"A","j6":"C","alarm":2,"sends2":2}
+steps start told-1 told-2 told-3 sending round1 round1 round1 round1 round1 sending round1-done round2-new round2 sending round2 testing strip round2 sending round2 testing strip strip strip handover
+on the device {"pipes":{"sends1":2,"failed":["open","copy"],"round1":true,"j2":"A","j5":"A","j6":"C","alarm":2,"sends2":2}} | {"done":[2],"complete":false,"attempt":1} | {"v":1,"got":{"pipes.fail":1,"pipes.trace":1,"pipes.verify":1},"card":0,"told":0}
+second visit instruct-skip instruct-next
+picture 05-second-visit.jpg | Click “Send the data” and watch where it goes.
+No faults.

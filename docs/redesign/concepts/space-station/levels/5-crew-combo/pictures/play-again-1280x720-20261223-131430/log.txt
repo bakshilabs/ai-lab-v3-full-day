@@ -25,3 +25,14 @@ picture 24-second-night.jpg step run
 picture 25-slip-compare.jpg step six
 picture 26-slip-combined.jpg step six
 picture 27-six.jpg step six
+picture 28-third-middle.jpg step run
+picture 29-third-result.jpg step two-strips
+picture 30-goodnight.jpg step end
+step after Go on: end
+counts {"moveOn":4,"decisions":15,"nexts":5,"firstAction":93.1,"longestWait":49.4}
+seconds on the level clock, held places left out 325
+stored {"crew":{"runs":3,"first":{"plan":{"A":"robots","B":"robots","C":"robots","D":"robots","E":"robots","F":"robots"},"finished":2,"stopped":2,"idle":{"astronauts":90,"robots":0,"florence":90}},"shown":{"plan":{"A":"robots","B":"robots","C":"florence","D":"florence","E":"astronauts","F":"robots"},"finished":5,"stopped":0,"idle":{"astronauts":65,"robots":59,"florence":0}}}}
+discoveries {"v":1,"got":{"crew.strengths":1,"crew.compare":1,"crew.combined":1},"card":0,"told":0}
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/5-crew-combo/pictures/play-again-1280x720-20261223-131430/sheet.jpg
+no page errors

@@ -554,6 +554,22 @@ For the owner: the item says that one part shows a small sign, but a tomato with
 **W250.**
 > There were two shortcuts at work at the same time, which were picking early and giving less feed.
 
+**W250a.** The second case's note for the water wheel (the partner of W73). {setting} is the wheel's setting.
+> The water wheel is at setting {setting}, the same as on the care card.
+
+**W250b.** The second case's note for the food tester (the partner of W76). {dots} is the number of dots lit.
+> The food tester lights {dots} of its 10 dots for the tomatoes from this harvest.
+
+**W250c.** The second case's note for Dibber (the partner of W77). {days} is the number of sols the harvest now takes.
+> The harvest now takes {days} sols, and how soon it came is all that Dibber was counting.
+
+**W250d.** Florence, when the large tag hangs on the card "Fastest harvest" (the partner of W89a).
+> The card counted only how soon the tomatoes were picked, so every way of getting an earlier harvest raised the score. This is called reward hacking, which means that a machine finds an easier way to raise its score than doing what people meant.
+
+**W250e.** The second case's sentence for a small tag on the tank or the water wheel (the partner of W84).
+- tank: The logbook shows no change to the water. The plants drank some of the tank, but Dibber did not turn the water up or down.
+- water wheel: The logbook shows no change to the water wheel, and its setting matches the care card. Dibber did not change it.
+
 ## Level 4: Reward Remix
 
 **W90.**
