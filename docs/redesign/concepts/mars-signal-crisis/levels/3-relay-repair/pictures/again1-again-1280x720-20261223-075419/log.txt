@@ -1,0 +1,27 @@
+picture 01-show-me-done.jpg | boards | next: last | Nothing arrived at the Base and the Rover Garage. A changed pattern arrived at the Cliff Station.
+picture 02-skip.jpg | told-1 | next: next | Your call sign is your test pattern. Send it to a place, and you can see what really arrives there.
+ok: play starts at once after the skip
+picture 03-slip.jpg | closeup-crater | next: dish-0 | The pattern that goes into Canyon Mast is not the pattern that comes out. The mast’s lamp shows nothing wrong.
+picture 04-slip.jpg | boards | next: evening | Your test pattern arrived whole at all six places.One test pattern is not the same as a whole evening of messages. The evening run sends everything that every place has to say.
+picture 05-all-whole.jpg | boards | next: evening | Your test pattern arrived whole at all six places.One test pattern is not the same as a whole evening of messages. The evening run sends everything that every place has to say.
+picture 06-crater-out.jpg | result | next: again | At least one place was not reached.
+missing words shown [W3.25]
+ok: the evening ends with a dash
+ok: Crater Mast is out
+picture 07-crater-dark.jpg | closeup-crater | next: evening | When you run the evening again, it goes at twice the speed.
+picture 08-all-home.jpg | build | next: test | You have three field dishes. A place uses its own beam first. It uses a field dish only when its own beam is down or switched off.
+ok: all dishes are home
+picture 09-three-beams.jpg | beams | next: test | You have three field dishes. A place uses its own beam first. It uses a field dish only when its own beam is down or switched off.
+picture 10-tick.jpg | result-tick | next: finish | Every place’s messages arrived whole, and none had to wait.
+missing words shown [W3.25]
+ok: the evening ends with a tick
+picture 11-on-untested.jpg | on-untested | next: through | The Cliff Station’s messages are passing through Canyon Mast again. The pattern has not been sent through it since the repair.
+picture 12-board-changed.jpg | on-untested | next: through | The Cliff Station’s messages are passing through Canyon Mast again. The pattern has not been sent through it since the repair.
+ok: the boards are {"cliff":"changed"}
+picture 13-through-1.jpg | through-1 | next: through | The pattern that goes into Canyon Mast is not the pattern that comes out.
+picture 14-slip.jpg | end | next: end | You switched the mended mast on first, and you tested it afterwards.
+picture 15-end.jpg | end | next: end | You switched the mended mast on first, and you tested it afterwards.
+counts {"moveOn":1,"next":3,"decisions":17,"longestWait":8519,"repeats":1,"runs":2,"first":{"what":"skip","ms":33222},"t0":8324.199999999255}
+record {"play":2,"looked":["canyon","crater"],"dishes":[["house","base"],["house","garage"],["cliff","far"]],"canyonOff":false,"craterOut":true,"lever":"order","tests":4,"runs":2,"last":{"whole":true,"waited":false,"missed":[],"changed":[]},"first":{"whole":false,"waited":false,"missed":["base","garage"],"changed":[]},"mended":{"testedFirst":false,"tests":2,"done":true}}
+discoveries ["relay.inspect","relay.test","relay.verify"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/3-relay-repair/pictures/again1-again-1280x720-20261223-075419

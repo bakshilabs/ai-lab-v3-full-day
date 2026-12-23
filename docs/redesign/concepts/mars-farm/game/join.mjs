@@ -1,0 +1,21 @@
+// The joined game's links, with a finished record on the device: every open sign of the dome map opens its part in the frame, the part's own round map button leads back, and the three choices stand on the finished map.
+//   NODE_PATH=$(npm root -g) node join.mjs [--size 1366x768]
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { serve, launch, sheet } from '../levels/shared/hand.mjs';
+const here = path.dirname(fileURLToPath(import.meta.url)), z = process.argv.indexOf('--size'), [W, H] = (z >= 0 ? process.argv[z + 1] : '1280x720').split('x').map(Number), out = path.join(here, 'pictures', `join-${W}x${H}-${new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '').replace('T', '-')}`); fs.mkdirSync(out, { recursive: true });
+const url = await serve(here), b = await launch(), p = await b.newPage({ viewport: { width: W, height: H } }), shots = []; let bad = 0; const fault = (t) => { bad++; console.log('FAULT', t); }, ok = (c, t) => (c ? console.log('passes', t) : fault(t));
+p.on('pageerror', (e) => fault(`${e.message} ${(e.stack || '').split('\n')[1]}`)); p.on('console', (m) => { if (m.type() === 'error') fault(`console ${m.text().slice(0, 160)}`); });
+const wait = (t) => p.waitForTimeout(t), until = async (f, a, n = 600) => { for (let i = 0; i < n; i++) { if (await p.evaluate(f, a).catch(() => false)) return true; await wait(400); } return false; };
+const shot = async (n) => { const f = path.join(out, `${String(shots.length + 1).padStart(2, '0')}-${n}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 180000 }); shots.push([f, n]); console.log('picture', path.basename(f)); };
+const press = async (sel, fr = null) => { const r = await p.evaluate(([s, inside]) => { const d = inside ? document.querySelector('#hold iframe').contentDocument : document, e = d.querySelector(s), q = e.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, [sel, !!fr]); await p.mouse.move(r[0], r[1], { steps: 3 }); await p.mouse.down(); await wait(60); await p.mouse.up(); };
+let last = '';
+try {
+  await p.goto(`${url}?plain&map=0`, { timeout: 180000 }); await until(() => window.ready); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('marsfarm.game.v1', JSON.stringify({ done: [0, 1, 2, 3, 4, 5, 6, 8], complete: true, attempt: 1 })); });
+  await p.goto(`${url}?plain`, { timeout: 180000 }); await until(() => window.ready); await wait(6000); await shot('three-choices'); ok(await until(() => [...document.querySelectorAll('button')].some((e) => /Go to the map/.test(e.textContent) && e.offsetWidth), null, 20), 'the three choices stand on the finished map');
+  await p.evaluate(() => { [...document.querySelectorAll('button')].find((e) => /Go to the map/.test(e.textContent) && e.offsetWidth).id = 'go-map'; }); await press('#go-map'); await wait(1500); await shot('map');
+  for (const k of ['opening', 'tuner', 'tomato', 'spotter', 'remix', 'trial', 'storm', 'closing']) {
+    await wait(800); await press(`[data-k="sign-${k}"]`); ok(await until((n) => window.game.playing >= 0 && (document.querySelector('#hold iframe') || {}).title !== n, last), `${k}: its sign opens the part`); last = await p.evaluate(() => document.querySelector('#hold iframe').title);
+    ok(await until(() => { const f = document.querySelector('#hold iframe'), d = f && f.contentDocument, e = d && d.querySelector('#say'); return !!(e && e.textContent.trim().length > 3 && d.querySelector('.press-corner-btn')) || !!(d && d.querySelector('.press-corner-btn') && d.readyState === 'complete' && d.querySelector('.dq-board, .dq-q')); }, null, 500), `${k}: the part shows in the frame`); await wait(5000); await shot(k);
+    await press('.press-corner-btn', true); ok(await until(() => window.game.playing < 0, null, 60), `${k}: its map button leads back to the dome map`); await until(() => !window.game.gliding, null, 60);
+  }
+} catch (e) { fault((e.stack || e.message).slice(0, 500)); try { await shot('stopped'); } catch (q) { /* the page is gone */ } }
+await sheet(b, shots, path.join(out, 'sheet.jpg'), W, H); console.log(path.join(out, 'sheet.jpg'), bad ? `${bad} faults` : 'no faults'); await b.close(); process.exit(bad ? 1 : 0);

@@ -1,0 +1,22 @@
+FAULT: not in WORDS-WRITTEN.md: Go on
+14 of 15 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-title.jpg | 
+FAULT: the band is empty at title
+picture 02-map.jpg | Click the sign “Mars Base” and we will ride to the base.
+waited 3 s on map: the words did not change
+picture 03-ride-1.jpg | The lander is behind us now. The base under the cliff is the first home on Mars that was built to stay.
+picture 04-ride-2.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 05-briefing.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+waited 3 s on briefing: the words did not change
+picture 06-stripe-coral.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 07-stripe-teal.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 08-flag.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 09-flag-fern.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 10-chain-1.jpg | First there is a sensor in the room, and it measures the heat.
+waited 3 s on chain-1: the words did not change
+picture 11-chain-2.jpg | Next a pipe carries the sensor’s number to Keeper. That number is called data.
+waited 3 s on chain-2: the words did not change
+picture 12-chain-3.jpg | Then a brain card works out what the number means. Engineers call a brain like this a model.
+waited 3 s on chain-3: the words did not change
+picture 13-chain-4.jpg | After that, Keeper decides what to do.
+waited 3 s on chain-4: the words did not change

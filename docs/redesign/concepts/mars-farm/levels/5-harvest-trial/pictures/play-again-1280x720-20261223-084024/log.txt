@@ -1,0 +1,49 @@
+picture 01-start.jpg, step start
+sol 13.0: drinking tank 104.8, greenhouse tank 175.7, valve open
+FAULT: the drinking tank equals the model at sol 13.0
+passes: the drinking tank is not under 60
+picture 02-sol-12.jpg, step watch
+sol 15.1: drinking tank 92.2, greenhouse tank 175.0, valve open
+FAULT: the drinking tank equals the model at sol 15.1
+passes: the drinking tank is not under 60
+picture 03-sol-14.jpg, step watch
+sol 16.5: drinking tank 83.7, greenhouse tank 174.5, valve open
+FAULT: the drinking tank equals the model at sol 16.5
+passes: the drinking tank is not under 60
+picture 04-sol-16.jpg, step watch
+sol 21.1: drinking tank 60.0, greenhouse tank 173.0, valve float
+passes: the drinking tank is not under 60
+picture 05-sol-20.jpg, step watch
+sol 22.8: drinking tank 60.0, greenhouse tank 172.4, valve float
+passes: the drinking tank is not under 60
+picture 06-sol-22.jpg, step watch
+passes: the float valve closed by itself at 60
+picture 07-evidence.jpg, step evidence
+passes: the ring on plates opened its sentence
+passes: the ring on good opened its sentence
+passes: the ring on water opened its sentence
+picture 08-note-water.jpg, step evidence
+passes: the ring on plants opened its sentence
+picture 09-note-plants.jpg, step evidence
+passes: no mark is drawn before the child has judged
+picture 10-marks.jpg, step marks
+result {"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":170,"drink":60}} marks tick, tick, cross, tick
+passes: the water has a cross
+passes: the valve is shut with one click
+picture 11-valve.jpg, step watch
+picture 12-second-evidence.jpg, step evidence
+passes: the ring on plates opened its sentence
+passes: the ring on good opened its sentence
+passes: the ring on water opened its sentence
+picture 13-second-note-water.jpg, step evidence
+passes: the ring on plants opened its sentence
+picture 14-second-note-plants.jpg, step evidence
+passes: no mark is drawn before the child has judged
+picture 15-second-marks.jpg, step marks
+result {"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":110,"drink":91}} marks tick, tick, tick, tick
+passes: the drinking tank stays over its line
+counts {"moveOn":0,"decisions":5,"nexts":0,"longestWait":7.6,"firstAction":18.5}
+record {"v":1,"remix":{"runs":[],"kept":{"beads":[2,2,2,2],"marks":["tick","tick","tick","tick"]},"tries":1},"trial":{"runs":[{"beads":[2,2,2,2],"card":"N13","marks":["tick","tick","cross","tick"],"plates":12},{"beads":[2,2,2,2],"card":"N13","marks":["tick","tick","tick","tick"],"plates":12}],"tries":2,"beads":[2,2,2,2],"card":"N13","shortage":"melter","noticedAt":16,"valveClosedAt":16,"cardSwappedAt":null,"floatShut":false,"end":{"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":110,"drink":91}},"judged":"not yet","marks":["tick","tick","tick","tick"],"first":{"end":{"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":170,"drink":60}},"judged":"served"},"last":{"end":{"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":110,"drink":91}},"judged":"not yet"}}}
+discoveries {"v":1,"got":{"trial.outcomes":1},"card":0,"told":0}
+3 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/5-harvest-trial/pictures/play-again-1280x720-20261223-084024/sheet.jpg

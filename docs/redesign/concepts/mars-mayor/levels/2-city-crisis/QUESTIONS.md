@@ -9,3 +9,5 @@ In each case the level does the smallest thing that works, and that thing is wri
 5. **The other two crises** end with W71 as their story button.
 6. **The runner holding the strip** is not drawn. The strip hangs beside the board.
 7. **The string of earlier plans** may be covered for some seconds by a discovery slip at the top.
+8. **A block moved while the wheel stands on sol 2** counts for the night of sol 2 as well as for sol 3. The brief asks for this: its careful path steps in on sol 2 and ends at 8, 10, 10, 10, which needs the night tram to run on the night of sol 2. A block moved after the first evening counts from sol 2 on.
+9. **The count under a plan in which neighbourhoods take turns.** The city's model counts a home only when it has a block of its own, so the strip shows 0 of 50 homes with their lights on when all fifty take turns. The measures are right, but a child may read the figure as a fault. The design agent may want homes that take turns to be counted, or the strip to hang there only for plans of the machine.

@@ -13,4 +13,4 @@
 .b-hot.edge { border-radius: 9px; }
 /* the lamp's glass is dark while a result shows, because no card lies on it */
 .fo-off { position: absolute; left: -366px; top: 223px; width: 588px; height: 210px; background: rgba(18,22,40,.72); border-radius: 4px; }
-.fo-card.rail > .b-mark { left: -17px !important; top: 22px !important; }
+.fo-card.rail > .b-mark { left: auto !important; right: -3px !important; top: -6px !important; }

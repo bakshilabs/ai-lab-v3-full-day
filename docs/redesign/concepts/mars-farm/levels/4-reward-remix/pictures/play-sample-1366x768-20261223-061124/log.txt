@@ -14,3 +14,10 @@ passes: rack a, piece 3: the sentence gives the figure of the row, 40
 picture 10-note-water-a.jpg, step result-a
 passes: rack a, piece 4: the sentence gives the figure of the row, 8
 FAULT: one bead moved from plants to water
+FAULT: stopped: waited for "run-b", and the step is "result-a"
+picture 11-stopped.jpg, step result-a
+counts {"moveOn":0,"decisions":1,"nexts":3,"longestWait":3,"firstAction":74}
+record {"remix":{"runs":[{"beads":[2,2,2,2],"end":{"kg":12,"good":8,"left":40,"health":8},"marks":["tick","tick","dash","tick"]}],"looked":[],"kept":{"beads":[2,2,2,2],"marks":["tick","tick","dash","tick"]},"first":{"beads":[2,2,2,2],"marks":["tick","tick","dash","tick"]},"last":{"beads":[2,2,2,2],"marks":["tick","tick","dash","tick"]},"month":1,"tries":1}}
+discoveries null
+2 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/4-reward-remix/pictures/play-sample-1366x768-20261223-061124/sheet.jpg

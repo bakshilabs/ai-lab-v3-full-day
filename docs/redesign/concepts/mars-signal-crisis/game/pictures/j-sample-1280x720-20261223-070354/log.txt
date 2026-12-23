@@ -1,0 +1,8 @@
+== 0-opening
+picture 01-title.jpg | title | next: start | 
+FAULT stopped: frame.waitForFunction: Target page, context or browser has been closed
+counts 
+record 
+discoveries 
+FAULT no contact sheet: browser.newPage: Target page, context or browser has been closed
+2 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/game/pictures/j-sample-1280x720-20261223-070354

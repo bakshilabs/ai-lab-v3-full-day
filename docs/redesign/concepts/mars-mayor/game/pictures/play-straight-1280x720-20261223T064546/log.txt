@@ -1,0 +1,6 @@
+FAULT page.goto: Target page, context or browser has been closed
+Call log:
+[2m  - navigating to "http://localhost:9510/docs/redesign/concepts/mars-mayor/game/index.html", waiting until "load"[22m
+
+    at go (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-mayor/game/play.mjs:17:372)
+    at /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-mayor/game/play.mjs:20:9

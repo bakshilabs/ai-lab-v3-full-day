@@ -1,0 +1,4 @@
+picture 01-after-double-clicks.jpg | try | next: stamp | The stamp cancels an order. Drag it onto a card, or click the stamp and then the card. Nothing reaches Pebble until you send the message.
+ok: a stamp dropped on nothing goes back
+picture 02-stamp-in-the-hand.jpg | r1-look | next: order-0 | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+ok: lifted

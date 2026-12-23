@@ -74,6 +74,7 @@ This file is for the director. Nothing in it is shown to a child.
 2. **"Run the day again"** has the same order of jobs and the same jars as the first time. WORDS-WRITTEN.md has no sentences for another order.
 3. **The clock stands still** only for "Pause" and for the places where the child is asked to read or choose.
 4. **The five sunrises** are shown as five small Suns on the clock strip.
+5. **Florence's sentence after the choice about the hose** is only the name of the choice, "Do it now" or "After a sleep", while Zara does the job or the crew sleeps. WORDS-WRITTEN.md has no sentence for those moments.
 
 ## Level 7, Space Station Studio (added by its builder)
 

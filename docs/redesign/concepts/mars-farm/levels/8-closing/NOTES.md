@@ -1,0 +1,41 @@
+# The closing: the builder's notes
+
+## How to run it
+
+- Serve `docs/redesign/` and open `concepts/mars-farm/levels/8-closing/`. `?at=NAME` opens one of the places in the brief, `?speed=N` runs the clock faster, `?record=none` keeps nothing on the device, and `?next=` gives the page after the level.
+- `NODE_PATH=$(npm root -g) node play.mjs` plays the sample path. `--stamp` has enough discoveries for the fact, `--none` has none, `--short` leaves levels 2 and 5 out, and `--skip` skips the questions. Add `--size 1366x768` for the other laptop. `node mouse.mjs` plays with the mouse only, first carefully and then carelessly; `--careful` leaves the second part out.
+- `cd ../shared && node shot.mjs 8-closing NAME …` takes single pictures, and `node words.mjs 8-closing --check` compares the words with the writer's file.
+- The scripts draw the page smaller between two pictures, so that a play ends in ten minutes on this machine. Every picture itself is taken at full size.
+
+## What was checked (23 December 2026)
+
+(being run)
+
+Movement, sound and glow have not been judged by a person, and the speed on a real laptop has not been measured.
+
+## The counts, on the sample path
+
+| | counted | expected |
+|---|---|---|
+| Presses that only move on | 1 | at most 6 |
+| Decisions | 3 | 3 |
+| Presses of "Next" | 4 | 2 |
+
+The two buttons of the shared question module are not counted as "Next". The scripts also print a longest wait and the time before the first action; those are the times of this slow machine, which has to open the page first, and not the times of a laptop.
+
+## Where words wait for "Next"
+
+The words wait at the board, every answered question, Florence's thanks, the postcard and Leila's and Emeka's words.
+
+## What is still weak
+
+- On the board Florence's box is empty, because no sentence is written for it.
+- The room behind the board and the questions shows only the legs of the people.
+- The shared map of Mars reports two missing files and shows [MM1] and [MM3] where its own words are still missing. It belongs to another builder.
+
+## The proud test, round 1
+
+- **Is the level long enough?** Yes.
+- **Does it need more activities or scenes?** No.
+- **Are you proud of your work?** Yes.
+- **Are you impressed by the experience a child will have?** Yes at the postcard and at the photograph that comes back with a part missing.

@@ -24,4 +24,4 @@ html, body { margin: 0; height: 100%; overflow: hidden; } body { user-select: no
 body[data-hide] .layer:not(.over2) { visibility: hidden; }
 
 /* the word beside the goal that comes first goes away with the wall */
-.mm-wall[style*="visibility: hidden"] .mm-goal.on small { visibility: hidden; }
+body[data-hide] .mm-wall .mm-goal.on small, .mm-wall[style*="visibility: hidden"] .mm-goal.on small { visibility: hidden; }

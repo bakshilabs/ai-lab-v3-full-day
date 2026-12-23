@@ -7,3 +7,38 @@ ok: the line is lifted off again
 picture 06-strip-A.jpg | r1-strip | next: order-1 | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
 picture 07-strip-B.jpg | r1-strip | next: sheet | The order to take the old canyon track came in at the sky bowl on Canyon Mast. The order to take the ridge road came from the Signal House.
 picture 08-sheet.jpg | r1-sheet | next: nothing | The order to take the old canyon track came in at the sky bowl on Canyon Mast. The order to take the ridge road came from the Signal House.
+picture 09-stamped.jpg | r1-sheet | next: send | The order to take the old canyon track came in at the sky bowl on Canyon Mast. The order to take the ridge road came from the Signal House.
+picture 10-slip.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 11-message-in-flight.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 12-message-arrived.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 13-near-the-fork.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 14-ridge-road.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 15-result.jpg | r1-result | next: finish | You cancelled the false order in time. Pebble took the ridge road, and the camera lens arrived.
+missing words shown [W2.28]
+ok: the round ends with ridge
+ok: the mark is a tick
+picture 16-second.jpg | second | next: hold | You cancelled the false order in time. Pebble took the ridge road, and the camera lens arrived.
+picture 17-told-3.jpg | told-3 | next: last | Tumble’s two orders have the same crest, the same heading and the same style. Neither of them is marked urgent.
+picture 18-round-two-strip.jpg | r2-strip | next: sheet | The order to take the dune cut came in at the sky bowl on Far Mast. The order to take the marked road came from the Signal House.
+picture 19-gust.jpg | r2-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 20-fading.jpg | r2-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 21-lost.jpg | lost | next: hold | A gust of dust knocked the road dish on North Mast, so the ground beam is down. Kite, our satellite, can carry a message when it is overhead.
+picture 22-preview-wait.jpg | r2-preview | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 23-slip.jpg | r2-preview | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 24-preview-back.jpg | r2-preview | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 25-preview-marked.jpg | r2-preview | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 26-kite.jpg | r2-kite | next: send | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 27-question.jpg | r2-question | next: nothing | Tumble cannot carry out that order from where it is, so it is waiting.
+picture 28-coming-back.jpg | r2-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 29-go.jpg | r2-go | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 30-slip.jpg | r2-result | next: finish | Tumble could not do what it was first told, so it waited. Then it came back to the fork and took the marked road.
+missing words shown [W2.29]
+picture 31-result-2.jpg | r2-result | next: finish | Tumble could not do what it was first told, so it waited. Then it came back to the fork and took the marked road.
+missing words shown [W2.29]
+ok: the round ends with back
+ok: the mark is a tick
+picture 32-end.jpg | end | next: end | Pebble took the ridge road and delivered the camera lens.Tumble came back from the dune cut and took the marked road.
+counts {"moveOn":2,"next":6,"decisions":11,"longestWait":12000,"repeats":0,"runs":0,"first":{"what":"next","ms":34749},"t0":13639.099999999627}
+record {"pebble":{"opened":["A","B","sheet"],"stamped":["A"],"tries":1,"sentAt":4.7,"last":{"end":"ridge"},"first":{"end":"ridge"}},"tumble":{"opened":["C","D"],"stamped":["C"],"previewed":["wait","back","marked"],"plans":["marked","back"],"tries":1,"sentAt":5,"last":{"end":"back"},"first":{"end":"back"}}}
+discoveries ["rover.check","rover.plans","rover.adapt"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/2-rover-rescue/pictures/c-sample-1280x720-20261223-061955

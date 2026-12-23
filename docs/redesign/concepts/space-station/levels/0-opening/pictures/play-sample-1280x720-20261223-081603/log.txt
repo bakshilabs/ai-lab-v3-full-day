@@ -1,0 +1,4 @@
+FAULT the step hatch did not come; the level is at told-1
+picture 01-fault.jpg step told-1
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/0-opening/pictures/play-sample-1280x720-20261223-081603/sheet.jpg
+no page errors

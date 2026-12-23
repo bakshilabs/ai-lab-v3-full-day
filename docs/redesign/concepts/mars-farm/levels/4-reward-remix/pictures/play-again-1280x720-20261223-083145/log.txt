@@ -1,0 +1,11 @@
+passes: the beads stand at 8, 0, 0, 0
+picture 01-beads.jpg, step beads
+picture 02-run-a.jpg, step result-a
+picture 03-result-a.jpg, step result-a
+picture 04-result.jpg, step result
+passes: all eight beads on food do not give four ticks
+counts {"moveOn":1,"decisions":1,"nexts":0,"longestWait":1.5,"firstAction":25.5}
+record {"v":1,"remix":{"runs":[{"beads":[8,0,0,0],"end":{"kg":15,"good":3,"left":15,"health":4},"marks":["tick","cross","cross","dash"]}],"kept":{"beads":[8,0,0,0],"marks":["tick","cross","cross","dash"]},"tries":2,"looked":[],"first":{"beads":[8,0,0,0],"marks":["tick","cross","cross","dash"]},"last":{"beads":[8,0,0,0],"marks":["tick","cross","cross","dash"]},"month":1}}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/4-reward-remix/pictures/play-again-1280x720-20261223-083145/sheet.jpg

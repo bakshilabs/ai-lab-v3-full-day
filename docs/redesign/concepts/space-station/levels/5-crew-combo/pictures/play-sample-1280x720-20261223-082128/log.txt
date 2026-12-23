@@ -1,0 +1,36 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-2b.jpg step told-2b
+picture 04-told-3.jpg step told-3
+picture 05-told-3-show-me.jpg step told-3
+picture 06-told-4.jpg step told-4
+picture 07-plan.jpg step plan
+picture 08-back-C.jpg step plan
+picture 09-back-D.jpg step plan
+picture 10-back-F.jpg step plan
+picture 11-all-to-the-robots.jpg step plan
+picture 12-robots-start.jpg step run
+picture 13-robots-middle.jpg step run
+picture 14-robots-night.jpg step run
+picture 15-robots-result.jpg step result
+picture 16-change.jpg step change
+picture 17-column-0.jpg step change
+picture 18-column-1.jpg step change
+picture 19-column-2.jpg step change
+picture 20-slip-strengths.jpg step change
+picture 21-second-plan.jpg step change
+picture 22-second-start.jpg step run
+picture 23-second-middle.jpg step run
+picture 24-second-night.jpg step run
+picture 25-slip-compare.jpg step six
+picture 26-slip-combined.jpg step six
+picture 27-six.jpg step six
+picture 28-goodnight.jpg step end
+step after Go on: end
+counts {"moveOn":4,"decisions":12,"nexts":5,"firstAction":82.6,"longestWait":48.5}
+seconds on the level clock, held places left out 256
+stored {"crew":{"runs":2,"first":{"plan":{"A":"robots","B":"robots","C":"robots","D":"robots","E":"robots","F":"robots"},"finished":2,"stopped":2,"idle":{"astronauts":90,"robots":0,"florence":90}},"shown":{"plan":{"A":"robots","B":"robots","C":"florence","D":"florence","E":"astronauts","F":"astronauts"},"finished":6,"stopped":0,"idle":{"astronauts":35,"robots":60,"florence":0}}}}
+discoveries {"v":1,"got":{"crew.strengths":1,"crew.compare":1,"crew.combined":1},"card":0,"told":0}
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/5-crew-combo/pictures/play-sample-1280x720-20261223-082128/sheet.jpg
+no page errors

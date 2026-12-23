@@ -1,0 +1,24 @@
+picture 01-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 03-told-3.jpg | step told-3 | outline on nothing
+picture 04-told-3-done.jpg | step zone-B | outline on BUTTON btn sun ins-next Next
+picture 05-missed.jpg | step basin | outline on nothing
+picture 06-flags-at-once.jpg | step flags | outline on BUTTON btn sun set Set the plan
+picture 07-one-taken-back.jpg | step flags | outline on nothing
+picture 08-failed-1-coming-down.jpg | step testing | outline on nothing
+picture 09-failed-1.jpg | step failed | outline on BUTTON btn sun again Rank again
+Florence: Beady’s confidence in that place was 99, and the practice landing shows a slope of 19 degrees.
+picture 10-back-1.jpg | step flags | outline on nothing
+picture 11-failed-2-coming-down.jpg | step testing | outline on nothing
+picture 12-failed-2.jpg | step failed | outline on BUTTON btn sun again Rank again
+Florence: Beady’s confidence in that place was 99, and the practice landing shows a slope of 19 degrees.
+picture 13-the-sheet-opens-by-itself.jpg | step zone-A | outline on nothing
+picture 14-ranked.jpg | step flags | outline on BUTTON btn sun set Set the plan
+picture 15-result-coming-down.jpg | step testing | outline on nothing
+picture 16-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You chose Striped Shelf first. The checks show it is flat, clear of big rocks and 4 kilometres from the crates. Beady called it not safe, with a confidence of 55. Beady’s pick was Kettle Rim.Two or more plans failed before this one.
+picture 17-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark [["plan B",2650],["plan D",3224],["plan D",5502],["row slope",1493],["row rocks",1344],["row drive",1229]]
+counts {"moveOn":1,"decisions":8,"nexts":4,"longestWait":26.3,"firstAction":71,"failed":2}
+record {"scout":{"opened":{"A":[],"B":[],"C":[],"D":[]},"tried":[],"pinned":[],"failed":[{"rank":["B","D","A","C"],"place":"B"},{"rank":["A","D","B","C"],"place":"D"}],"rank":["C","A","B","D"],"first":"C","second":"A","beadyPick":"D","plans":[["C","A","B","D"]]}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/2-landing-zone-scout/pictures/v1-careless-1280x720-20261223-061821/sheet.jpg | pictures 17 | slips 0 | faults 0

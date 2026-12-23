@@ -149,3 +149,54 @@ picture 106-studio-rooms.jpg
 picture 107-studio-held-room.jpg
 picture 108-studio-colours.jpg
 picture 109-studio-greenhouse.jpg
+picture 110-studio-telescope.jpg
+picture 111-studio-three.jpg
+   studio: the world {"v":1,"rooms":[{"kind":"hub","place":[3,1],"colour":null,"things":[null,null,null]},{"kind":"dome","place":[3,2],"colour":null,"things":[null,null,null]},{"kind":"lab","place":[4,1],"colour":null,"things":[null,null,null]},{"kind":"bunk","place":[2,1],"colour":null,"things":[null,null,null]},{"kind":"garden","place":[1,1],"colour":"blue","things":[null,null,null]},{"kind":"green","place":[1,0],"colour":"pink","things":["plants","lamps",null]},{"kind":"view","place":[5,1],"colour":"teal","things":["scope",null,null]},{"kind":"bunk","place":[4,0],"colour":"teal","things":["bag",null,null]}],"crew":[{"who":"bob1","room":"1,0"},{"who":"noor","room":"1,1"},{"who":"zara","room":"5,1"},{"who":"tomas","room":"4,0"}],"card":true}
+picture 112-studio-crew.jpg
+picture 113-studio-undone.jpg
+picture 114-studio-orbit-1.jpg
+picture 115-studio-orbit-2.jpg
+picture 116-studio-orbit-3.jpg
+picture 117-studio-orbit-4.jpg
+   studio: found as it was left: true
+picture 118-studio-opened-again.jpg
+picture 119-studio-sure.jpg
+picture 120-studio-reset.jpg
+   studio: rooms after starting again: 5 the record is the same: true
+   studio: counts null
+   studio: seconds on the level clock, held places left out 
+   studio: stored 
+   studio: discoveries 
+   minutes of the clock on the wall: 10.1
+picture 121-map-before-closing.jpg
+Florence says: This is the station that you made in Space Station Studio. Choose any yellow plate and click it.
+== closing
+picture 122-closing-sunrise.jpg
+picture 123-closing-reply.jpg
+picture 124-closing-debrief.jpg
+picture 125-closing-card-large.jpg
+picture 126-closing-debrief-page.jpg
+picture 127-closing-q1.jpg
+picture 128-closing-q1-yes.jpg
+picture 129-closing-q2.jpg
+picture 130-closing-q2-other.jpg
+picture 131-closing-q2-shown.jpg
+picture 132-closing-q3.jpg
+picture 133-closing-q3-hint.jpg
+picture 134-closing-q3-yes.jpg
+picture 135-closing-reveal.jpg
+picture 136-closing-reveal-stamp.jpg
+picture 137-closing-class.jpg
+picture 138-closing-red.jpg
+picture 139-closing-garden-ready.jpg
+picture 140-closing-up.jpg
+FAULT frame.evaluate: Execution context was destroyed, most likely because of a navigation
+    at Object.evaluate (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/game/play.mjs:14:188)
+    at see (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/station/level-tools.mjs:19:123)
+    at step (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/station/level-tools.mjs:20:144)
+    at /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/8-closing/play.mjs:6:545
+    at async run (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/station/level-tools.mjs:33:118)
+    at async file:///home/user/ai-lab-v3-full-day/docs/r
+picture 141-closing-fault.jpg
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/game/pictures/play-straight-1280x720-20261223-054109/sheet.jpg
+no page errors 

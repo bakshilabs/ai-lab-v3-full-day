@@ -14,22 +14,27 @@ All of them need `NODE_PATH=$(npm root -g)`. Each run writes to a new folder in 
 
 `level.js` holds the steps. `street.js` holds the street, its needs and the far Old Engine. `pics.js` draws the cards, the forecast sheet and the year sheet. `words.js` holds the words from `WORDS-WRITTEN.md` and chooses which form of W84 to W89 is read. `outside.js` is the end on the map. `hand.mjs` and `run.mjs` are shared by the scripts.
 
-## What was checked
+## The designer's answers, carried out on 23 December 2026
 
-- The place's own model check printed "58 passed, 0 failed".
-- The careful, careless, save, bike-first and forms paths were each played whole at 1280 by 720 and at 1366 by 768. At 1280 by 720 the save, bike-first and forms paths were played before the last four small repairs, which are listed below; the careful and careless paths were played again after them.
-- In every season of every path the boxes of Florence's forecast were compared with the model and with what happened, and they were the same. The coins drawn in the tin were compared with the model. The year sheet's twelve pictures, its three rows with their marks and the row of the tin were compared with the model.
-- Every form of W84 to W89 was read on the screen in the forms path, and W92 as well.
-- At 1280 by 720 the words did not change in 30 seconds on any page or held sentence of the careful path.
-- `mouse.mjs` was played whole, with clicks in a film, double clicks on the buttons, a card dragged to nowhere and a return at 1366 by 768. Its first count of the toys was wrong, so the count was mended and run again alone with `--toys`: ten toys answered.
+All the repairs of `ANSWERS.md` are built. The street is seen with the camera `across`, which this level added to `yard/cam.js`; the third page keeps its own camera. The exceptions and the new small points are 18 to 25 in `QUESTIONS.md`.
 
-The last repair of all was the sky: when a card was pinned, the sky of the next season showed too early. After it only the careless path was played again, at both sizes, and it had no faults. The other paths' "pinned" pictures on the contact sheets still show the old sky. The two sheets to look at are `pictures/contact-sheet-1280-final.jpg` and `pictures/contact-sheet-1366-final.jpg`.
+**The rule of the turning outline.** At most one button has it. It is on "Next", on the button that lets the next season come, on "Close", and on "Keep this year" when nobody is unhappy. "Put it back" and "Pin it" are a real choice, so both stay still and are the same size. At the start of a season nothing is outlined; the three rings rise in turn every 6 seconds until a thing or a card has been clicked.
 
-Repairs made after the first plays: "Close" on an earlier year did nothing; the calendar and the tin did not belong to the earlier year on show; the second half of a double click could press the next button; and a double click marked the words in blue.
+**The rule of the band.** While anybody speaks in a bubble the band holds no sentence.
+
+## What was checked after the repairs
+
+- Every `?at=` picture was taken at 1280 by 720 and at 1366 by 768.
+- The careful, careless, save, bike-first and forms paths and the whole mouse script were each played at 1280 by 720 and at 1366 by 768, with 0 faults and 0 page errors. One toy, the bus behind Greta, did not answer because she stands in front of it.
+- In every season of every path the boxes of the forecast, the boxes of what happened, the coins in the tin, the twelve pictures and the three marks of the year sheet were compared with the model, and they were the same.
+- The plays used `--short`, so the held words were watched for 3 seconds. They were watched for 30 seconds in the first build only.
+- After the careless and save paths at 1280 by 720 had begun, the clouds were moved, more lights were hung on the town's line and Florence's last sentence was put back in the band at the end. The other plays have all of this.
+
+The sheets are `pictures/contact-sheet-<size>-across-1.jpg` and `-across-2.jpg` (the careful path) and `-across-films.jpg` (a year sheet, a forecast sheet and the start and end of each film).
 
 ## The counts
 
-The careful path has 33 decisions in two years and 7 presses that only move the story on. A single year has 8 to 12 decisions and 3 or 4 such presses. A film lasts 10 seconds (winter 8), and half of that when the same season is seen again.
+The careful path has 33 decisions in two years and 7 presses that only move the story on. A single year has 8 to 12 decisions and 3 or 4 such presses, and one more when somebody is unhappy. A film lasts 10 seconds (winter 8), and half of that when the same season is seen again.
 
 ## What was not checked
 
@@ -39,10 +44,10 @@ The careful path has 33 decisions in two years and 7 presses that only move the 
 
 ## What is still weak
 
-- The wind turbine is nearly hidden behind the easel in the street (see `QUESTIONS.md`).
-- The cars stand close behind one another, so the third and fourth can be seen but are hard to count in the street.
-- The ring of the cars is partly behind the nearest car.
-- Most of the picture is the same street from the same place for the whole level, as the brief asks. The seasons and the upgrades are the change.
+- The wind turbine is about 65 pixels across, and the flag of the river path flies in front of its upper blade.
+- The parked bus covers a part of the cars' ring.
+- The recycling lorry stands partly on the far pavement and hides most of the cars for a few seconds.
+- The panels on the roofs are seen at a flat angle, so they are narrow blue strips.
 - The small sheets of earlier years are forgotten when the page is left and opened again after the year is kept.
 
 ## The four questions of the proud test
@@ -50,7 +55,6 @@ The careful path has 33 decisions in two years and 7 presses that only move the 
 These are the builder's answers and only a first filter.
 
 1. Is it long enough? Yes, with a second year.
-2. Does it need more activities or scenes? No. More scenes would not help as much as seeing the wind turbine rise.
-3. Am I proud of it? Not fully, because of the hidden wind turbine.
-4. Am I impressed by the experience? The seasons, the crows and the forecast that comes true work well in pictures. The movement has to be judged on a real computer.
-
+2. Does it need more activities or scenes? No.
+3. Am I proud of it? Yes for the street, the sheets and the forecast that comes true; the wind turbine is still small.
+4. Am I impressed by the experience? In pictures, yes. The movement and the sound have to be judged on a real computer.

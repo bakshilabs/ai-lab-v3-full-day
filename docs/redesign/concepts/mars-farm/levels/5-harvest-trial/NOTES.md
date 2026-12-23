@@ -1,0 +1,41 @@
+# Harvest Trial: the builder's notes
+
+## How to run it
+
+- Serve `docs/redesign/` and open `concepts/mars-farm/levels/5-harvest-trial/`. `?at=NAME` opens one of the places in the brief, `?speed=N` runs the clock faster, `?record=none` keeps nothing on the device, and `?next=` gives the page after the level.
+- `NODE_PATH=$(npm root -g) node play.mjs` plays the sample path. `--again` never steps in and then uses the valve by hand, `--plenty` starts from eight beads on food, `--feed` plays the other shortage, and `--showme` uses "Show me". Add `--size 1366x768` for the other laptop. `node mouse.mjs` plays with the mouse only, first carefully and then carelessly; `--careful` leaves the second part out.
+- `cd ../shared && node shot.mjs 5-harvest-trial NAME …` takes single pictures, and `node words.mjs 5-harvest-trial --check` compares the words with the writer's file.
+- The scripts draw the page smaller between two pictures, so that a play ends in ten minutes on this machine. Every picture itself is taken at full size.
+
+## What was checked (23 December 2026)
+
+(being run)
+
+Movement, sound and glow have not been judged by a person, and the speed on a real laptop has not been measured.
+
+## The counts, on the sample path
+
+| | counted | expected |
+|---|---|---|
+| Presses that only move on | 1 | 2 |
+| Decisions | 6 | at least 5 |
+| Presses of "Next" | 3 | 3 |
+
+The last screen has no "Next" of its own in the brief's sense; it is counted as the press that moves on. The scripts also print a longest wait and the time before the first action; those are the times of this slow machine, which has to open the page first, and not the times of a laptop.
+
+## Where words wait for "Next"
+
+The words wait at the three pages of instructions and the last screen. The sols never wait for "Next", and "Pause" or a click on anything stops them.
+
+## What is still weak
+
+- There are eleven yellow rings while the sols run, because everything can be looked at. It is busy.
+- The water that leaves the drinking tank is easy to miss for a child who watches the plants. That is the lesson, and Pilar says it aloud.
+- When the child presses late, the drinking tank is under its line and the water has a cross, as the model says.
+
+## The proud test, round 1
+
+- **Is the level long enough?** Yes.
+- **Does it need more activities or scenes?** No.
+- **Are you proud of your work?** Yes.
+- **Are you impressed by the experience a child will have?** Yes. The tank goes down while the score goes up, and the child is the one who sees it.

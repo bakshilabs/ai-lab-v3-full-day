@@ -1,0 +1,42 @@
+picture 01-healthy.jpg, step read
+picture 02-healthy-no-colour.jpg, step read
+picture 03-water-low-1.jpg, step read
+picture 04-water-low-1-no-colour.jpg, step read
+picture 05-water-low.jpg, step read
+picture 06-water-low-no-colour.jpg, step read
+picture 07-water-high-1.jpg, step read
+picture 08-water-high-1-no-colour.jpg, step read
+picture 09-water-high.jpg, step read
+picture 10-water-high-no-colour.jpg, step read
+picture 11-light-low-1.jpg, step read
+picture 12-light-low-1-no-colour.jpg, step read
+picture 13-light-low.jpg, step read
+picture 14-light-low-no-colour.jpg, step read
+picture 15-light-high-1.jpg, step read
+picture 16-light-high-1-no-colour.jpg, step read
+picture 17-heat-low-1.jpg, step read
+picture 18-heat-low-1-no-colour.jpg, step read
+picture 19-heat-low.jpg, step read
+picture 20-heat-low-no-colour.jpg, step read
+picture 21-heat-high-1.jpg, step read
+picture 22-heat-high-1-no-colour.jpg, step read
+picture 23-feed-low-1.jpg, step read
+picture 24-feed-low-1-no-colour.jpg, step read
+picture 25-feed-low.jpg, step read
+picture 26-feed-low-no-colour.jpg, step read
+picture 27-feed-high-1.jpg, step read
+picture 28-feed-high-1-no-colour.jpg, step read
+picture 29-feed-high.jpg, step read
+picture 30-feed-high-no-colour.jpg, step read
+picture 31-lettuce-bolted.jpg, step read
+picture 32-lettuce-bolted-leaf-note.jpg, step read
+picture 33-lettuce-bolted-no-colour.jpg, step read
+picture 34-lettuce-light-low.jpg, step read
+picture 35-lettuce-light-low-no-colour.jpg, step read
+picture 36-lettuce-healthy.jpg, step read
+picture 37-lettuce-healthy-no-colour.jpg, step read
+counts {"moveOn":0,"decisions":2,"nexts":0,"longestWait":0,"firstAction":null}
+record {"tomato":{"tests":[{"W":2,"L":3,"H":3,"F":2,"health":8,"kg":12}],"kept":{"W":2,"L":3,"H":3,"F":2},"byKofi":false},"lettuce":{"tests":[{"W":2,"L":3,"H":3,"F":2,"health":0,"kg":4.8},{"W":3,"L":2,"H":1,"F":1,"health":8,"kg":10.4}],"kept":{"W":3,"L":2,"H":1,"F":1},"byKofi":false},"first":null,"last":null,"tries":1}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/1-greenhouse-tuner/pictures/play-signs-1280x720-20261223-081035/sheet.jpg

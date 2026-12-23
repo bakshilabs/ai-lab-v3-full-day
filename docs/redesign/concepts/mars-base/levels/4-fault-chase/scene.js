@@ -13,7 +13,7 @@ export const CAM = { eye: [0, Y + 1.5, 2.2], at: [0, Y + 1.45, -5], fov: 34 }; H
 // the light table comes to the front, with the lamp at its right end; Keeper stands out of the picture behind the child
 R0.parts.keeper.root.visible = false; { const t = R0.parts.table; t.position.set(0.05, Y, -1.75); t.scale.set(1.28, 1, 1.1); R0.parts.tiles.forEach((q) => { q.root.visible = false; }); R0.parts.lamp.position.set(2.05, Y + 0.79, -2.1); R0.parts.lamp.scale.setScalar(1.3); R0.parts.shade.emissiveIntensity = 0.9; const l = new THREE.PointLight('#ffb46e', 9, 8, 1.1); l.position.set(1.7, Y + 1.5, -1.6); const l2 = new THREE.PointLight('#ffc48c', 5, 5, 1.2); l2.position.set(-1.35, Y + 1.7, -1.2); s.g.add(l, l2); } R0.set(0.34);
 H.scoot.root.visible = false; export const P = { noor: H.person('noor'), idris: H.person('idris', { holds: 'torch' }) };
-export function crewStand() { const n = pt(CAM, [72, 285], -2.95), i = pt(CAM, [172, 285], -2.7), to = [0.6, Y + 1.3, -1]; P.noor.at(n.x, Y, -2.95).face(0.4).pose('stand').mood('calm').look(to); P.idris.at(i.x, Y, -2.7).face(0.35).pose('torch').mood('calm').look(to); }
+export function crewStand() { const n = pt(CAM, [58, 285], -3.9), i = pt(CAM, [150, 285], -3.4), to = [0.6, Y + 1.3, -1]; P.noor.at(n.x, Y, -3.9).face(0.4).pose('stand').mood('calm').look(to); P.idris.at(i.x, Y, -3.4).face(0.35).pose('torch').mood('calm').look(to); }
 // the line of dust that crosses the two moons in the dark window at the end
 const dust = plane(s.g, 0.6, Y + 2.1, -40, 60, 2.6, new THREE.MeshBasicMaterial({ color: '#a5633f', transparent: true, opacity: 0.0, depthWrite: false }), { order: 2 }); export const dustLine = (k) => { dust.material.opacity = 0.8 * k; dust.position.x = -34 + 34 * k; };
 
