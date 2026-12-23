@@ -1,0 +1,3 @@
+24 of 24 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | This ground is yours, and there is nothing to mend here. Click “I have finished” whenever you like.
+waited 3 s on told-1: the words did not change

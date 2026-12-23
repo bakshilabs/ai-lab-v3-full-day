@@ -46,3 +46,10 @@ Run these from `docs/redesign/concepts` with `NODE_PATH=$(npm root -g)`, one at 
 ## The changes in CHANGES-NEEDED.md, as tried in a scratch copy
 
 `state3-check.mjs` and `../path-check.mjs` passed. The map of Earth opened in chapter 1, chapter 2 and chapter 3 at 1280 by 720 with no page errors, the red disc opened the map of Mars, and `?from=mbase` was sent on to it.
+
+## Repairs of 23 December 2026
+
+- `words3.js` now holds the four written texts of `WORDS-WRITTEN.md`, word for word. No text is missing.
+- The turning outline and the word for next were given to Space Station when only a later game had its record on the laptop. `worldState3(null, { from })` now counts the games before `?from=` as finished, as each game's own opening does; the game named in `?from=` is finished only when its own record says so. `state3-check.mjs` checks this for all six games.
+- The map has no missing file. The two "404" lines in Mars Farm's play logs come from the play script (`mars-farm/levels/shared/hand.mjs`, `H.light`): it asks for `../../../level-kit/stage.js`, which is right in a level's folder and wrong at this map's address, once before and once after each picture.
+- The pictures are in `pictures/repair-23-dec/`, with the contact sheet `pictures/repair-23-dec.jpg`. The script is `scratch-repair/look.mjs`.

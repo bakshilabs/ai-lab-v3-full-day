@@ -228,3 +228,37 @@ picture 166-day-card-path.jpg
 picture 167-day-running.jpg
    day: the clock stood still on Pause: true
 picture 168-day-paused.jpg
+picture 169-day-spill.jpg
+picture 170-day-card-latch.jpg
+picture 171-day-gather.jpg
+picture 172-day-gathered.jpg
+picture 173-day-grip.jpg
+picture 174-day-grip-missed.jpg
+picture 175-day-carry-middle.jpg
+picture 176-day-carry-end.jpg
+picture 177-day-bolts.jpg
+picture 178-day-hose.jpg
+   day: the clock at the hose 133.8 {"caught":6,"by":"astronauts","dark":false,"worked":35}
+picture 179-day-hose-choice.jpg
+picture 180-day-hose-asked.jpg
+picture 181-day-sleep.jpg
+picture 182-day-five-sunrises.jpg
+picture 183-day-lit.jpg
+picture 184-day-result.jpg
+   day: the record {"first":{"given":[["unload","robots"],["path","florence"],["jars","robots"],["carry","robots"],["latch","astronauts"],["spill","astronauts"],["bolt","robots"]],"stops":1,"spill":{"by":"astronauts","caught":6},"boltedBefore":"second","asked":true,"hose":"sleep","dark":false},"shown":{"given":[["unload","robots"],["path","florence"],["jars","robots"],["carry","robots"],["latch","astronauts"],["spill","astronauts"],["bolt","robots"]],"stops":1,"spill":{"by":"astronauts","caught":6},"boltedBefore":"second","asked":true,"hose":"sleep","dark":false}}
+   day: counts null
+   day: seconds on the level clock, held places left out 
+   day: stored 
+   day: discoveries 
+   minutes of the clock on the wall: 8.6
+picture 185-map-before-studio.jpg
+Florence says: The Garden is fitted to the station, and its windows are lit. Choose any yellow plate and click it.
+== studio
+picture 186-studio-invite.jpg
+picture 187-studio-rooms.jpg
+picture 188-studio-held-room.jpg
+picture 189-studio-colours.jpg
+picture 190-studio-greenhouse.jpg
+picture 191-studio-telescope.jpg
+picture 192-studio-three.jpg
+   studio: the world {"v":1,"from":{"colour":"blue","emblem":"wave"},"rooms":[{"kind":"hub","place":[3,1],"colour":null,"things":[null,null,null]},{"kind":"dome","place":[3,2],"colour":null,"things":[null,null,null]},{"kind":"lab","place":[4,1],"colour":null,"things":[null,null,null]},{"kind":"bunk","place":[2,1],"colour":null,"things":[null,null,null]},{"kind":"garden","place":[1,1],"colour":"blue","things":[null,null,null]},{"kind":"green","place":[1,0],"colour":"pink","things":["plants","lamps",null]},{"kind":"view","place":[5,1],"colour":"teal","things":["scope",null,null]},{"kind":"bunk","place":[4,0],"colour":"teal","things":["bag",null,null]}],"crew":[{"who":"bob1","room":"1,0"},{"who":"noor","room":"1,1"},{"who":"zara","room":"5,1"},{"who":"tomas","room":"4,0"}],"card":true}

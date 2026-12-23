@@ -145,6 +145,9 @@ export const WD = {
  ],
  "W8.18": [
   "Skip"
+ ],
+ "W8.19": [
+  "These cards show what you did today, in order. You can click a card to see it large."
  ]
 };
 export const NM = {"N2":"Beady","N21":"Touchdown","N22":"Blue at Sunset"};

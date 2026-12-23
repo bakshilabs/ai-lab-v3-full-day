@@ -119,6 +119,15 @@ export const WD = {
  "W1.27": [
   "From above, these two pictures are not quite the same. From the side, both of them are flat ground.",
   "From above, these two pictures are not quite the same. From the side, neither of them is flat ground."
+ ],
+ "W1.28": [
+  "Beady is now right about {now} of the 6 test pictures, and last time it was right about {before}. The row from last time is still there, so you can compare the two."
+ ],
+ "W1.29": [
+  "From the side, both pictures show the same kind of ground, so the stand has nothing different to show you for these two."
+ ],
+ "W1.30": [
+  "There are no new pictures on the shelf, so Beady has learned nothing new. Its answers are the same as they were at the start."
  ]
 };
 export const NM = {"N2":"Beady","N25":"Terrain Trainer"};

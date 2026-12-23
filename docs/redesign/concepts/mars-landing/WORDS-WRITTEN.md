@@ -1131,3 +1131,34 @@ Each event has a `why` sentence, shown when it is found, and a `clue` sentence, 
 | `fd-look` | You looked at Ping’s side view before you decided at the last gate. | When the light changes, look for evidence that the light cannot change. |
 | `fd-both` | You saw the guide’s way and your own way side by side. | There is a button that shows two ways down at once. |
 | `fd-right` | You let the guide carry on, and took over only when the evidence showed it mattered. | The guide is often right, so think about when it helps to take over. |
+
+## Part: proud plan and missing sentences
+
+These answer the six sentences N1 to N6 of section 4 of `game/PROUD-PLAN.md` and the list in `game/NEW-WORDS.md`.
+
+**W1.28.** Terrain Trainer, Florence's band, after a training with fewer ticks than the row before. {now} is the new count and {before} is the count in the row before. (Answers N1.)
+> Beady is now right about {now} of the 6 test pictures, and last time it was right about {before}. The row from last time is still there, so you can compare the two.
+
+Assumed: N1 asks for both counts, so this is used in place of W1.26.
+
+**W1.29.** Terrain Trainer, Florence's band, when the two pictures on the compare stand show the same kind of ground. (Answers N2.)
+> From the side, both pictures show the same kind of ground, so the stand has nothing different to show you for these two.
+
+Assumed: W1.27 already covers this case in the level as built. This sentence is the one that follows N2.
+
+**W1.30.** Terrain Trainer, Florence's band, after [Train again] with no new picture on the shelf. (Answers N3.)
+> There are no new pictures on the shelf, so Beady has learned nothing new. Its answers are the same as they were at the start.
+
+**W-chart.11.** The Landing Chart, Florence's band, after a click on the name of a part that is not open yet. (Answers N4, and the third item of `game/NEW-WORDS.md`.)
+> This part opens later. The part you can play now is the one with the moving outline.
+
+**W8.19.** The closing, Florence's band, while the first page of the Mission Debrief is open. (Answers N5, and the debrief sentence in the fourth item of `game/NEW-WORDS.md`.)
+> These cards show what you did today, in order. You can click a card to see it large.
+
+**W2.32.** Landing Zone Scout, Florence's band, at the moment a place opens on the table. There is one form for each place. (Answers N6, and the first item of `game/NEW-WORDS.md`.)
+- Pale Pan: This is Pale Pan seen close up. Each button under it shows you one check of this place.
+- Crate Flats: This is Crate Flats seen close up. Each button under it shows you one check of this place.
+- Striped Shelf: This is Striped Shelf seen close up. Each button under it shows you one check of this place.
+- Kettle Rim: This is Kettle Rim seen close up. Each button under it shows you one check of this place.
+
+Not written: the sentence over the map of Mars (second item of `game/NEW-WORDS.md`), because decision D5 keeps the map's own MM1. No sentence is written for the rise of the camera at the end of the closing, because decision D13 lets W8.15 stay in the band.

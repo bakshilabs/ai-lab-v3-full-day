@@ -6,13 +6,16 @@
 //   reach([x, y, z], side)   one straight arm points at a place of the scene (side -1 or 1 is the arm at its own left or right); Noor's glass is then at arm's length, in line with the arm
 //   settle(P)   for a still picture: the head turns to where the person looks at once
 import { mat, glow, COL, THREE } from './mats.js';
-const INK = '#1d2233', VISOR = new THREE.MeshBasicMaterial({ color: '#e9f4fb', transparent: true, opacity: 0.1, depthWrite: false }), GLINT = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55, depthWrite: false }), LENS = new THREE.MeshBasicMaterial({ color: '#cfeaf4', transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false });
+const INK = '#1d2233', VISOR = new THREE.MeshBasicMaterial({ color: '#e9f4fb', transparent: true, opacity: 0.1, depthWrite: false }), LENS = new THREE.MeshBasicMaterial({ color: '#cfeaf4', transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false });
 export const SKINS = ['#f2cba4', '#d9a679', '#b07a52', '#7d5238', '#f6dcc0', '#c48a5c'], HAIRS = ['#2a1d14', '#5a3720', '#8a5a2e'];
 const box = (g, x, y, z, w, h, d, hex, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m || mat(hex)); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
 const SUIT = { suit: COL.suit, trim: COL.teal, shoes: '#dfe3e8', gloves: '#e4e7ec' };
 export const NAMED = { zara: { k: 0.98, skin: SKINS[1], hair: HAIRS[0], style: 'curly', ...SUIT }, tomas: { k: 1.02, skin: SKINS[5], hair: HAIRS[2], style: 'short', ...SUIT }, noor: { k: 1.08, skin: SKINS[2], hair: '#1f1a20', style: 'plaits', fill: 0.24, jumper: '#a94e34', cord: true, glass: true, ...SUIT } };
 export function crew(parent, name, o = {}) { const P = person(parent, { ...NAMED[name], ...o, patch: o.colour || COL.teal }); P.name = name; return P; }
 export const settle = (P) => { P.tick(0.5, 1); return P; };
+
+// how far the farthest corner of the hair is from the middle of a helmet, so that no hair can come through the glass
+const hairReach = (head) => { let far = 0; const v = new THREE.Vector3(); for (const e of head.children) if (e.geometry && e.geometry.parameters.width) { const q = e.geometry.parameters; for (const a of [-1, 1]) for (const b of [-1, 1]) for (const c of [-1, 1]) far = Math.max(far, v.set(e.position.x + a * q.width / 2, e.position.y + b * q.height / 2 - 0.27, e.position.z + c * q.depth / 2).length()); } return far; };
 
 function person(parent, o = {}) {
   const k = o.k || 1, root = new THREE.Group(); parent.add(root); const body = new THREE.Group(); body.scale.setScalar(k * 0.92); root.add(body);
@@ -40,15 +43,15 @@ function person(parent, o = {}) {
     const st = o.style || 'short';
     { box(head, 0, 0.48, -0.02, 0.54, 0.12, 0.52, hair); box(head, 0, 0.31, -0.22, 0.54, 0.36, 0.08, hair); for (const s of [-1, 1]) box(head, s * 0.26, 0.37, -0.03, 0.04, 0.2, 0.42, hair); }
     if (st === 'long') { box(head, 0, 0.08, -0.22, 0.54, 0.5, 0.1, hair); for (const s of [-1, 1]) box(head, s * 0.27, 0.12, -0.05, 0.06, 0.42, 0.34, hair); }
-    if (st === 'plaits') for (const s of [-1, 1]) for (let i = 0; i < 5; i++) box(head, s * (0.3 + (i % 2) * 0.012), 0.2 - i * 0.115, 0.03 + i * 0.012, 0.13 - i * 0.008, 0.115, 0.14 - (i % 2) * 0.02, i === 4 ? o.bobble || COL.teal : hair);   // two plaits, which show under the helmet's collar only as far as the visor
+    if (st === 'plaits') for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const lo = Math.max(0.1425 - i * 0.115, o.helmet ? 0.11 : -9), hi = 0.2575 - i * 0.115; if (hi > lo) box(head, s * (0.3 + (i % 2) * 0.012), (lo + hi) / 2, 0.03 + i * 0.012, 0.13 - i * 0.008, hi - lo, 0.14 - (i % 2) * 0.02, i === (o.helmet ? 1 : 4) ? o.bobble || COL.teal : hair); }   // two plaits; under a helmet they end 0.05 above the collar ring
     if (st === 'curly') for (const [x, z] of [[-0.2, 0.1], [0.2, 0.1], [0, -0.1], [-0.22, -0.15], [0.22, -0.15], [0, 0.12]]) box(head, x, 0.53, z, 0.2, 0.15, 0.2, hair); }
   const hit = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.1, 0.7), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 1.05 * k; root.add(hit);
   const P = { root, body, head, torso, LA, RA, L, R, hit, k, look: null, poseName: 'stand', fx: {}, eyes, mouth: mouthO.m, holds: new THREE.Group() };
   RA.fore.add(P.holds); P.holds.position.set(0, -0.47, 0.06);
   if (o.jumper) { box(torso, 0, 0.745, 0, 0.42, 0.1, 0.34, o.jumper); box(torso, 0, 0.6, 0.197, 0.2, 0.26, 0.02, o.jumper); }   // the rust-coloured jumper at the open collar
   if (o.cord) { const G = P.glasses = new THREE.Group(); G.position.set(0, 0.74, 0.2); torso.add(G); for (const s of [-1, 1]) { const c = box(G, s * 0.1, -0.1, 0.02, 0.018, 0.24, 0.018, '#3c3440'); c.rotation.z = s * 0.55; const ring = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.014, 8, 20), mat('#3c3440')); ring.position.set(s * 0.075, -0.24, 0.035); G.add(ring); } box(G, 0, -0.24, 0.035, 0.04, 0.014, 0.014, '#3c3440'); }
-  if (o.helmet) { const H = P.visor = new THREE.Group(); H.position.set(0, 0.27, 0.0); head.add(H); const V = new THREE.Mesh(new THREE.SphereGeometry(0.47, 28, 18), VISOR); V.scale.set(1, 1, 0.98); H.add(V); V.renderOrder = 3; const back = new THREE.Mesh(new THREE.SphereGeometry(0.485, 24, 16, 0, Math.PI), mat(COL.suit)); back.material.side = THREE.DoubleSide; back.rotation.y = Math.PI; H.add(back); const glint = new THREE.Mesh(new THREE.SphereGeometry(0.474, 12, 10, 0.95, 0.35, 0.75, 0.5), GLINT); H.add(glint);
-    const col = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.06, 10, 28), mat(COL.teal)); col.rotation.x = Math.PI / 2; col.position.y = 0.0; head.add(col); P.flip = () => fx('visor', 1.6); }
+  if (o.helmet) { const r = P.glassR = 1.08 * hairReach(head), H = P.visor = new THREE.Group(); H.position.set(0, 0.27, 0.0); head.add(H); const V = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 22), VISOR); V.scale.set(1, 1, 0.98); H.add(V); V.renderOrder = 3; const back = new THREE.Mesh(new THREE.SphereGeometry(r * 0.485 / 0.47, 28, 18, 0, Math.PI), mat(COL.suit)); back.material.side = THREE.DoubleSide; back.rotation.y = Math.PI; H.add(back);
+    const col = new THREE.Mesh(new THREE.TorusGeometry(Math.sqrt(r * r - 0.0729) - 0.025, 0.06, 10, 32), mat(COL.teal)); col.rotation.x = Math.PI / 2; col.position.y = 0.0; head.add(col); P.flip = () => fx('visor', 1.6); }
   if (o.glass) { const g = P.magnifier = new THREE.Group(); P.holds.add(g); g.position.set(0, 0, 0.02); box(g, 0, 0.0, 0.1, 0.045, 0.045, 0.26, '#5a3a33'); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.024, 10, 28), mat('#c9ced6')); ring.position.set(0, 0, 0.37); ring.rotation.x = Math.PI / 2; g.add(ring); const l = new THREE.Mesh(new THREE.CircleGeometry(0.145, 28), LENS); l.position.copy(ring.position); l.rotation.x = -Math.PI / 2; g.add(l); }
   const set = (g, x, z = 0, bend = 0) => { g.rotation.set(x, 0, z); if (g.fore) g.fore.rotation.x = bend; };
   const POSES = {
@@ -84,7 +87,7 @@ function person(parent, o = {}) {
     torso.position.y = 0.9 + Math.sin(t * 1.7 + ph) * 0.008; torso.rotation.x = (P.leanK || 0) * 0.25;
     blinkT -= dt; const bl = blinkT < 0.12; for (const e of eyes) e.scale.y = bl ? 0.15 : 1; if (blinkT < 0) blinkT = 2 + Math.random() * 4;
     // looking
-    let yaw = 0, pitch = 0; if (P.lookAt) { head.getWorldPosition(hp); wp.set(...P.lookAt); const dx = wp.x - hp.x, dz = wp.z - hp.z, dy = wp.y - (hp.y + 0.3); root.getWorldDirection(fd); const ry = Math.atan2(fd.x, fd.z); yaw = Math.atan2(dx, dz) - ry; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw = Math.max(-0.95, Math.min(0.95, yaw)); pitch = Math.max(-0.5, Math.min(0.7, Math.atan2(dy, Math.hypot(dx, dz)))); }
+    let yaw = 0, pitch = 0; if (P.lookAt) { head.getWorldPosition(hp); wp.set(...P.lookAt); const dx = wp.x - hp.x, dz = wp.z - hp.z, dy = wp.y - (hp.y + 0.3); root.getWorldDirection(fd); const ry = Math.atan2(fd.x, fd.z); yaw = Math.atan2(dx, dz) - ry; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw = Math.max(-0.95, Math.min(0.95, yaw)); pitch = Math.max(-0.5, Math.min(0.7, Math.atan2(dy, Math.hypot(dx, dz)))); if (P.most) { yaw = Math.max(-P.most, Math.min(P.most, yaw)); pitch = Math.max(-P.most, Math.min(P.most, pitch)); } }   // P.most: how far the head may turn, in radians
     head.rotation.y += (yaw - head.rotation.y) * Math.min(1, dt * 5); head.rotation.x += (-pitch - head.rotation.x) * Math.min(1, dt * 5);
     for (const [n, f] of Object.entries(P.fx)) { f.t += dt; const q = f.t / f.s; if (q >= 1) { delete P.fx[n]; if (P.poseName === 'reach') P.reach(...P.to); else P.pose(P.poseName); continue; } const e = Math.sin(q * Math.PI);
       if (n === 'wave') { RA.rotation.x = -2.7 * Math.min(1, q * 5) ; RA.rotation.z = -0.4 + Math.sin(f.t * 12) * 0.35; }

@@ -115,6 +115,12 @@ export const WD = {
  ],
  "W2.31": [
   "Rank again"
+ ],
+ "W2.32": [
+  "This is Pale Pan seen close up. Each button under it shows you one check of this place.",
+  "This is Crate Flats seen close up. Each button under it shows you one check of this place.",
+  "This is Striped Shelf seen close up. Each button under it shows you one check of this place.",
+  "This is Kettle Rim seen close up. Each button under it shows you one check of this place."
  ]
 };
 export const NM = {"N2":"Beady","N9":"Pale Pan","N10":"Crate Flats","N11":"Striped Shelf","N12":"Kettle Rim"};

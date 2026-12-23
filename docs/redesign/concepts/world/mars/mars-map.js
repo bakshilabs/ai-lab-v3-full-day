@@ -11,7 +11,7 @@ import { marsSigns } from './signs3.js';
 import { WORDS as W } from '../words.js';
 import { WORDS3 as W3 } from './words3.js';
 const clamp = (v) => Math.max(0, Math.min(1, v)), mix3 = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k), smooth = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
-const state = worldState3(), from = ORDER3.includes(QS.get('from')) ? QS.get('from') : null, marks = readMarks(), stands = ORDER3.filter((id) => id !== 'station' && state.done.includes(id));
+const from = ORDER3.includes(QS.get('from')) ? QS.get('from') : null, state = worldState3(null, { from }), marks = readMarks(), stands = ORDER3.filter((id) => id !== 'station' && state.done.includes(id));
 const s = newScene(200); marsLook(s, renderer); Object.assign(s, { still: true, minAspect: 1.7, bloom: 0.3, ao: 0.6 }); cam.far = 2400;
 const mars = buildMars(s, { stands, marks, albatross: state.done.includes('mland') || state.started.includes('mland') }); mars.earth.show(state.done.includes('station'));
 let going = false; const S = marsSigns({ s, plate, mars, state, map: true, names: marks.mayor && marks.mayor.name ? { mayor: marks.mayor.name } : {}, onPress: (id) => go(id), into: $('view') });

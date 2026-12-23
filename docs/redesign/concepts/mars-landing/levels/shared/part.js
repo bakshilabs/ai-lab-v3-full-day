@@ -9,6 +9,7 @@ import * as M from '../../basin/machines.js';
 import { upright } from '../../basin/ship.js';
 import { alive } from '../../basin/alive.js';
 import { save, record, colour } from '../../basin/record.js';
+import { CROSS as SHELL } from '../../../mars-chapter/shell/figures.js';
 export { $, btn, says, setTray, cam, canvas, view, QS, SPEED, THREE, M };
 export const KEEP = QS.get('record') !== 'none', C0 = colour().hex, V3 = (a) => new THREE.Vector3(...a);
 export const html = (cls, s = '') => { const e = document.createElement('div'); e.className = cls; e.innerHTML = s; return e; };
@@ -29,7 +30,7 @@ export function part(key, R, state = {}) { const K = { moveOn: 0, decisions: 0, 
 // ---- small drawings ----
 export const canv = (w, h, f = () => {}) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
 export const MARKPIC = Object.fromEntries([true, false].map((s) => [s, canv(80, 80, (x) => M.DRAW.mark(x, 40, 40, 36, s)).toDataURL()]));
-export const TICK = '<svg class="m" viewBox="0 0 26 26" aria-label="tick"><circle cx="13" cy="13" r="11.5" fill="#127f7b" stroke="#fff" stroke-width="2.4"/><path d="M7.4 13.6l3.8 3.9 7.4-8.6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>', DASH = '<svg class="m" viewBox="0 0 26 26" aria-label="dash"><rect x="1.6" y="4.6" width="22.8" height="16.8" rx="8.4" fill="#4a5570" stroke="#fff" stroke-width="2.4"/><path d="M8 13h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>', CROSS = '<svg class="m" viewBox="0 0 26 26" aria-label="cross"><rect x="1.6" y="1.6" width="22.8" height="22.8" rx="4" fill="#7a3558" stroke="#fff" stroke-width="2.4"/><path d="M8.2 8.2l9.6 9.6M17.8 8.2l-9.6 9.6" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>';
+export const TICK = '<svg class="m" viewBox="0 0 26 26" aria-label="tick"><circle cx="13" cy="13" r="11.5" fill="#127f7b" stroke="#fff" stroke-width="2.4"/><path d="M7.4 13.6l3.8 3.9 7.4-8.6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>', DASH = '<svg class="m" viewBox="0 0 26 26" aria-label="dash"><rect x="1.6" y="4.6" width="22.8" height="16.8" rx="8.4" fill="#4a5570" stroke="#fff" stroke-width="2.4"/><path d="M8 13h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>', /* a failed try: the chapter's own mark, a cross in a plain ring (lost() of ../../../mars-chapter/shell/figures.js). On a dark screen the same shape is drawn in white */ CROSS = SHELL.replace('<svg ', '<svg class="m lost" ').replace(/fill="#[0-9a-f]+"/i, 'fill="none"').replace(/stroke="#[0-9a-f]+"/gi, 'stroke="#fff"'), INKCROSS = SHELL.replace('<svg ', '<svg class="m lost" ');
 export const LENS = '<svg class="lens" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="#fff" stroke="#1f2a44" stroke-width="1.8"/><circle cx="10" cy="10" r="5.6" fill="#2fa3a8"/><circle cx="10" cy="10" r="3" fill="#0c1626"/></svg>';
 export const lamps = (n) => `<span class="lamps">${[0, 1, 2].map((i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span>`;
 

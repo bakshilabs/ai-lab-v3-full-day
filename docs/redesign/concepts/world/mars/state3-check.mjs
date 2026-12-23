@@ -9,6 +9,9 @@ each((i) => ORDER3.slice(0, i), 'nothing finished'); assert.equal(worldState3().
 mem.set('spacestation.game.v1', JSON.stringify({ done: [0, 1], complete: false })); assert.deepEqual(worldState3().started, ['station']); assert.equal(chapter3Reached(), true); assert.deepEqual(worldState3('station').started, []);
 for (const k of KEYS) mem.set(`${k}.game.v1`, JSON.stringify({ done: [0, 1, 2, 3, 4, 5, 6], complete: true }));
 each((i) => ORDER3.filter((_, j) => j !== i), 'everything finished'); assert.equal(worldState3().next, null); assert.deepEqual(worldState3().done, EVERY);
+// the map screen after each game (?from=<id>), with only that game's record on this laptop: the next game is the one after it, and an unfinished game is itself next
+{ const kept = new Map(mem); for (const [i, id] of ORDER3.entries()) { mem.clear(); mem.set(`${KEYS[i]}.game.v1`, JSON.stringify({ done: [0, 6], complete: true })); let s = worldState3(null, { from: id }); assert.deepEqual(s.done, [...ALL, ...ORDER3.slice(0, i + 1)]); assert.equal(s.next, ORDER3[i + 1] || null);
+  mem.set(`${KEYS[i]}.game.v1`, JSON.stringify({ done: [0], complete: false })); s = worldState3(null, { from: id }); assert.equal(s.next, id); assert.deepEqual(s.started, [id]); } mem.clear(); for (const [a, b] of kept) mem.set(a, b); }
 location.search = '?worlddone=station,mfarm&worldstarted=mbase'; assert.deepEqual(worldState3().done, [...ALL, 'station', 'mfarm']); assert.equal(worldState3().next, 'mland'); assert.deepEqual(worldState3().started, ['mbase']);
 each((i) => ORDER3.filter((id, j) => j < i || (j !== i && ['station', 'mfarm'].includes(id))), '?worlddone=');
 location.search = ''; mem.set('marsbase.game.v1', '{broken'); assert.ok(!worldState3().done.includes('mbase'));

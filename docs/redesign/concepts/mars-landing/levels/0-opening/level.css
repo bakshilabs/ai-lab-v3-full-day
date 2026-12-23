@@ -1,4 +1,4 @@
 /* The opening's own look, on top of ../shared/part.css. */
 .op-cover { position: absolute; inset: 0; z-index: 8; background: #14101c; opacity: 0; pointer-events: none; } .op-cover.away { transition: opacity 1s ease; opacity: 0 !important; }
-.layer .btn.op-plate { width: 84px; height: 46px; min-width: 0; padding: 4px 8px; display: grid; place-items: center; animation: op-bob 2.4s ease-in-out infinite; } .layer .btn.op-plate.on { box-shadow: 0 1px 0 #1f2a44, inset 0 0 0 3px #1f2a44; } @keyframes op-bob { 50% { margin-top: -3px; } }
+.layer .btn.op-plate { width: 56px; height: 44px; min-width: 0; padding: 4px 3px; display: grid; place-items: center; animation: op-bob 2.4s ease-in-out infinite; } .layer .btn.op-plate.on { box-shadow: 0 1px 0 #1f2a44, inset 0 0 0 3px #1f2a44; } @keyframes op-bob { 50% { margin-top: -3px; } }
 .op-plate.off { pointer-events: none; } .bubble.low::before { top: auto; bottom: -2px; left: 10px; border: 0; border-left: 16px solid transparent; border-top: 18px solid #fffaf0; transform: translateY(100%); }

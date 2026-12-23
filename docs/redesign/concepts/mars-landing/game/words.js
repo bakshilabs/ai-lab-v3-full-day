@@ -35,6 +35,9 @@ export const WD = {
  ],
  "W8.17": [
   "On Earth, sunsets often look orange or red. On Mars, the sky near the setting Sun can appear blue! Tiny dust particles in the Martian atmosphere interact with sunlight differently, creating a spectacular sunset unlike the ones we usually see at home."
+ ],
+ "W-chart.11": [
+  "This part opens later. The part you can play now is the one with the moving outline."
  ]
 };
 export const NM = {"N21":"Touchdown","N22":"Blue at Sunset","N23":"A Red Light Grows","N25":"Terrain Trainer","N26":"Landing Zone Scout","N27":"Sensor Fusion","N28":"Dust Storm","N29":"Final Descent","N30":"Mars Expedition Studio"};
