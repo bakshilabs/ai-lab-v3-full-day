@@ -9,7 +9,7 @@
 
 ## What was checked (23 December 2026)
 
-(being run)
+The sample path and the `--again` and `--month` paths at 1280 by 720, the sample path at 1366 by 768, and the mouse, carefully and carelessly at 1280 by 720 and carefully at 1366 by 768. The last run of each found no faults in this level. The scripts check at each picture that nothing is cut off, that at most one thing has the turning outline, and that no bubble, note or slip lies over something that can be pressed. The words are the same as the writer's file. These runs found two faults that were repaired: "Keep this rule" was missing after the beads were shared again, and the button for a different month did nothing.
 
 Movement, sound and glow have not been judged by a person, and the speed on a real laptop has not been measured.
 

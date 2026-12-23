@@ -1,6 +1,6 @@
 // Level 1, Place Housing and Services: every word a child reads, word for word from ../../WORDS-WRITTEN.md. Nothing is reworded here; a missing item would show its number in square brackets.
 export const NAME = { wilf: 'Wilf', novak: 'Marta and the twins', amir: 'Amir', halima: 'Halima', tovi: 'Tovi' };
-export const B = { watch: 'Watch a morning walk', ask: 'Ask Florence', use: 'Use Florence’s plan', keepMine: 'Keep my plan', keep: 'Keep this plan', clear: 'Clear the table', yes: 'Yes, clear it', no: 'No, leave it', pause: 'Pause', next: 'Next', back: 'Back', map: 'Map', everyone: 'Everyone' /* W276 */ };
+export const B = { watch: 'Watch a morning walk', ask: 'Ask Florence', use: 'Use Florence’s plan', keepMine: 'Keep my plan', keep: 'Keep this plan', clear: 'Clear the table', yes: 'Yes, clear it', no: 'No, leave it', pause: 'Pause', carryOn: 'Carry on', next: 'Next', back: 'Back', map: 'Map', everyone: 'Everyone' /* W276 */ };
 export const LABEL = { spare: 'Spare coins for walls', mine: 'Your plan', hers: 'Florence’s plan', /* W275 */ game: 'Community Planners', level: 'Place Housing and Services' };
 export const W15 = 'This table is First Street. Each square on it is one plot of land where a building can go.';
 export const W16 = 'Drag Wilf’s home onto one of the plots.';

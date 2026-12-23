@@ -1,0 +1,289 @@
+== opening
+picture 001-opening-title.jpg
+picture 002-opening-map.jpg
+picture 003-opening-sign.jpg
+picture 004-opening-ride-1.jpg
+picture 005-opening-ride-2.jpg
+picture 006-opening-ride-3.jpg
+picture 007-opening-hatch.jpg
+picture 008-opening-told-1.jpg
+picture 009-opening-told-2.jpg
+picture 010-opening-told-3.jpg
+picture 011-opening-told-4.jpg
+picture 012-opening-jobs.jpg
+picture 013-opening-gauges.jpg
+picture 014-opening-gauges-asked.jpg
+picture 015-opening-gauges-robot.jpg
+picture 016-opening-gauges-done.jpg
+picture 017-opening-bag.jpg
+picture 018-opening-bag-asked.jpg
+picture 019-opening-bag-florence.jpg
+picture 020-opening-bag-astronaut.jpg
+picture 021-opening-bag-done.jpg
+picture 022-opening-bolts.jpg
+picture 023-opening-bolts-asked.jpg
+picture 024-opening-bolts-florence.jpg
+picture 025-opening-bolts-astronaut.jpg
+picture 026-opening-bolts-done.jpg
+picture 027-opening-two-rows.jpg
+picture 028-opening-board.jpg
+picture 029-opening-card-replay.jpg
+picture 030-opening-garden.jpg
+picture 031-opening-garden-chosen.jpg
+picture 032-opening-end.jpg
+   opening: the record {"garden":{"colour":"pink","emblem":"star"},"opening":{"tried":{"bolts":["florence","astronaut","robot"],"bag":["florence","astronaut"],"gauges":["robot"]}}}
+   opening: counts null
+   opening: seconds on the level clock, held places left out 
+   opening: stored 
+   opening: discoveries 
+   minutes of the clock on the wall: 8.7
+picture 033-map-before-cargo.jpg
+Florence says: Kestrel is joined to the front of the station. Choose any yellow plate and click it.
+picture 034-map-not-open.jpg
+not open: Finish Crew Combo first, and then Station Expansion Day will open.
+picture 035-map-sure.jpg
+== cargo
+picture 036-cargo-told-1.jpg
+picture 037-cargo-told-2.jpg
+picture 038-cargo-told-3.jpg
+picture 039-cargo-told-3-show-me.jpg
+picture 040-cargo-told-4.jpg
+   cargo: first crate, tries: 2
+picture 041-cargo-one-on-the-rack.jpg
+picture 042-cargo-slip-look.jpg
+picture 043-cargo-looked.jpg
+   cargo: second crate, tries: 1
+   cargo: third crate, tries: 1
+picture 044-cargo-asked.jpg
+picture 045-cargo-asked-the-choice.jpg
+picture 046-cargo-nine.jpg
+picture 047-cargo-slip-modes.jpg
+picture 048-cargo-strap.jpg
+picture 049-cargo-missed.jpg
+   cargo: missed again, 3
+   cargo: missed again, 4
+picture 050-cargo-missed-looked.jpg
+picture 051-cargo-strap-by-hand.jpg
+   cargo: strap crate by hand, tries: 1
+picture 052-cargo-rest.jpg
+   cargo: by hand, tries: 1
+   cargo: by hand, tries: 2
+   cargo: by hand, tries: 1
+   cargo: by hand, tries: 1
+picture 053-cargo-slip-choose.jpg
+picture 054-cargo-rack.jpg
+   cargo: step after Go on: end
+picture 055-cargo-end.jpg
+   cargo: counts null
+   cargo: seconds on the level clock, held pages left out NaN
+   cargo: record 
+   cargo: stored 
+   cargo: discoveries 
+   cargo: played to the end at 1280
+   cargo: no page errors
+   minutes of the clock on the wall: 5.6
+picture 056-map-before-walk.jpg
+Florence says: Twelve crates are on the cargo rack. Choose any yellow plate and click it.
+== walk
+picture 057-walk-told-1.jpg
+picture 058-walk-told-2.jpg
+picture 059-walk-told-3.jpg
+picture 060-walk-bobbin-turns.jpg
+picture 061-walk-bobbin-stops.jpg
+picture 062-walk-look-stub.jpg
+picture 063-walk-look-bracket.jpg
+picture 064-walk-bolt.jpg
+picture 065-walk-bolt-bar.jpg
+picture 066-walk-pliers-slip.jpg
+picture 067-walk-panel.jpg
+picture 068-walk-both-chosen.jpg
+picture 069-walk-tried-zara-both.jpg
+picture 070-walk-bobbin-bar-chosen.jpg
+picture 071-walk-tried-bobbin-bar.jpg
+picture 072-walk-works-chosen.jpg
+picture 073-walk-tried-works.jpg
+picture 074-walk-corner-bolts.jpg
+picture 075-walk-strap-fitted.jpg
+picture 076-walk-strap-shaken.jpg
+picture 077-walk-done.jpg
+picture 078-walk-end.jpg
+   walk: counts null
+   walk: seconds on the level clock, held places left out 
+   walk: stored 
+   walk: discoveries 
+   minutes of the clock on the wall: 5.6
+loaded again at speed 0.5
+picture 079-map-before-dock.jpg
+Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it.
+== dock
+picture 080-dock-told-1.jpg
+picture 081-dock-told-2.jpg
+picture 082-dock-told-3.jpg
+picture 083-dock-told-3-show-me.jpg
+picture 084-dock-told-4.jpg
+picture 085-dock-hand.jpg
+picture 086-dock-hand-not-docked.jpg
+picture 087-dock-asked.jpg
+picture 088-dock-asked-2.jpg
+picture 089-dock-guided.jpg
+   dock: diamonds clicked 8
+picture 090-dock-compare-button.jpg
+picture 091-dock-slip-compare.jpg
+picture 092-dock-compare.jpg
+picture 093-dock-real.jpg
+picture 094-dock-bump.jpg
+picture 095-dock-held.jpg
+picture 096-dock-held-2.jpg
+picture 097-dock-tank-empty.jpg
+picture 098-dock-took.jpg
+   dock: diamonds clicked on the real approach 6
+picture 099-dock-slip-takeover.jpg
+picture 100-dock-docked.jpg
+   dock: step after Go on: end
+picture 101-dock-end.jpg
+   dock: counts null
+   dock: seconds on the level clock, held places left out 
+   dock: stored 
+   dock: discoveries 
+   minutes of the clock on the wall: 13.6
+loaded again at speed 1
+picture 102-map-before-sample.jpg
+Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it.
+== sample
+picture 103-sample-told-1.jpg
+picture 104-sample-told-2.jpg
+picture 105-sample-told-3.jpg
+picture 106-sample-told-3-show-me.jpg
+picture 107-sample-sort.jpg
+picture 108-sample-sorted.jpg
+picture 109-sample-seventh.jpg
+picture 110-sample-free.jpg
+picture 111-sample-grit-folds.jpg
+picture 112-sample-grit-next-step.jpg
+picture 113-sample-grit-lost.jpg
+picture 114-sample-grit-back.jpg
+picture 115-sample-crystal-folds.jpg
+picture 116-sample-crystal-next-step.jpg
+picture 117-sample-crystal-lost.jpg
+picture 118-sample-crystal-back.jpg
+picture 119-sample-new.jpg
+picture 120-sample-slip-escalate.jpg
+picture 121-sample-ask.jpg
+picture 122-sample-ask-chosen.jpg
+picture 123-sample-the-window.jpg
+picture 124-sample-done.jpg
+picture 125-sample-end.jpg
+   sample: counts null
+   sample: seconds on the level clock, held places left out 
+   sample: stored 
+   sample: discoveries 
+   minutes of the clock on the wall: 5.0
+loaded again at speed 0.4
+picture 126-map-before-crew.jpg
+Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it.
+== crew
+picture 127-crew-told-1.jpg
+picture 128-crew-told-2.jpg
+picture 129-crew-told-2b.jpg
+picture 130-crew-told-3.jpg
+picture 131-crew-told-3-show-me.jpg
+picture 132-crew-told-4.jpg
+picture 133-crew-plan.jpg
+picture 134-crew-florence-has-no-hands.jpg
+picture 135-crew-plan-full.jpg
+picture 136-crew-astronauts-early.jpg
+picture 137-crew-astronauts-late.jpg
+picture 138-crew-astronauts-result.jpg
+picture 139-crew-goodnight.jpg
+   crew: step after Go on: end
+   crew: counts null
+   crew: seconds on the level clock, held places left out 
+   crew: stored 
+   crew: discoveries 
+   minutes of the clock on the wall: 6.5
+loaded again at speed 1
+picture 140-map-before-day.jpg
+Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it.
+== day
+picture 141-day-told-1.jpg
+picture 142-day-told-2.jpg
+picture 143-day-told-2-show-me.jpg
+picture 144-day-morning.jpg
+picture 145-day-card-path.jpg
+picture 146-day-stop-path.jpg
+picture 147-day-no-hands.jpg
+picture 148-day-garden.jpg
+picture 149-day-gather.jpg
+picture 150-day-gathered.jpg
+picture 151-day-card-latch.jpg
+picture 152-day-running.jpg
+picture 153-day-grip.jpg
+picture 154-day-carry-start.jpg
+picture 155-day-carry-middle.jpg
+picture 156-day-carry-end.jpg
+picture 157-day-bolts.jpg
+picture 158-day-hose.jpg
+   day: the clock at the hose 273 {"byCrew":true,"caught":6,"by":"astronauts","dark":false,"worked":249}
+picture 159-day-hose-choice.jpg
+picture 160-day-hose-ring.jpg
+picture 161-day-now.jpg
+picture 162-day-lit.jpg
+picture 163-day-result.jpg
+   day: the record {"first":{"given":[["unload","astronauts"],["path","robots"],["path","astronauts"],["jars","astronauts"],["carry","robots"],["latch","astronauts"],["bolt","astronauts"]],"stops":1,"spill":{"by":"astronauts","caught":6},"boltedBefore":"orbit 4","asked":false,"hose":"now","dark":false},"shown":{"given":[["unload","astronauts"],["path","robots"],["path","astronauts"],["jars","astronauts"],["carry","robots"],["latch","astronauts"],["bolt","astronauts"]],"stops":1,"spill":{"by":"astronauts","caught":6},"boltedBefore":"orbit 4","asked":false,"hose":"now","dark":false}}
+   day: counts null
+   day: seconds on the level clock, held places left out 
+   day: stored 
+   day: discoveries 
+   minutes of the clock on the wall: 7.3
+picture 164-map-before-studio.jpg
+Florence says: The Garden is fitted to the station, and its windows are lit. Choose any yellow plate and click it.
+== studio
+picture 165-studio-invite.jpg
+picture 166-studio-rooms.jpg
+picture 167-studio-held-room.jpg
+picture 168-studio-colours.jpg
+picture 169-studio-greenhouse.jpg
+picture 170-studio-telescope.jpg
+picture 171-studio-three.jpg
+   studio: the world {"v":1,"rooms":[{"kind":"hub","place":[3,1],"colour":null,"things":[null,null,null]},{"kind":"dome","place":[3,2],"colour":null,"things":[null,null,null]},{"kind":"lab","place":[4,1],"colour":null,"things":[null,null,null]},{"kind":"bunk","place":[2,1],"colour":null,"things":[null,null,null]},{"kind":"garden","place":[1,1],"colour":"pink","things":[null,null,null]},{"kind":"green","place":[1,0],"colour":"pink","things":["plants","lamps",null]},{"kind":"view","place":[5,1],"colour":"teal","things":["scope",null,null]},{"kind":"bunk","place":[4,0],"colour":"teal","things":["bag",null,null]}],"crew":[{"who":"bob1","room":"1,0"},{"who":"noor","room":"1,1"},{"who":"zara","room":"5,1"},{"who":"tomas","room":"4,0"}],"card":true}
+picture 172-studio-crew.jpg
+picture 173-studio-undone.jpg
+picture 174-studio-orbit-1.jpg
+picture 175-studio-orbit-2.jpg
+picture 176-studio-orbit-3.jpg
+picture 177-studio-orbit-4.jpg
+   studio: found as it was left: true
+picture 178-studio-opened-again.jpg
+picture 179-studio-sure.jpg
+picture 180-studio-reset.jpg
+   studio: rooms after starting again: 5 the record is the same: true
+   studio: counts null
+   studio: seconds on the level clock, held places left out 
+   studio: stored 
+   studio: discoveries 
+   minutes of the clock on the wall: 9.1
+picture 181-map-before-closing.jpg
+Florence says: This is the station that you made in Space Station Studio. Choose any yellow plate and click it.
+== closing
+picture 182-closing-sunrise.jpg
+picture 183-closing-reply.jpg
+picture 184-closing-debrief.jpg
+picture 185-closing-card-large.jpg
+picture 186-closing-debrief-page.jpg
+picture 187-closing-q1.jpg
+picture 188-closing-q1-yes.jpg
+picture 189-closing-q2.jpg
+picture 190-closing-q2-other.jpg
+picture 191-closing-q2-shown.jpg
+picture 192-closing-q3.jpg
+picture 193-closing-q3-hint.jpg
+picture 194-closing-q3-yes.jpg
+picture 195-closing-reveal.jpg
+FAULT Error: no button Go on
+    at band (file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/8-closing/play.mjs:3:981)
+    at async file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/8-closing/play.mjs:6:90
+    at async run (file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/station/level-tools.mjs:33:118)
+    at async file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/8-closing/play.mjs:3:1
+picture 196-closing-fault.jpg
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/game/pictures/play-careless-1280x720-20261223-103611/sheet.jpg
+no page errors 

@@ -1,0 +1,3 @@
+// clearSigns(C, V): in a close scene of the Main Square, the signs of Mayor for a Day that would stand between the camera and the people are out of sight; the signs behind the people stay (rule 3, nothing in front of the subject).
+// V is the camera: its `at` is the subject. Call it after every new camera and after every C.marks().
+export function clearSigns(C, V) { if (!C.sortG || !V) return; const dx = V.at[0] - V.eye[0], dz = V.at[2] - V.eye[2], d = Math.hypot(dx, dz) || 1; for (const q of C.sortG.children) { const k = ((q.position.x - V.eye[0]) * dx + (q.position.z - V.eye[2]) * dz) / d; q.visible = k > d + 0.2; } }

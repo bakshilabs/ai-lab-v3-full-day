@@ -1,0 +1,14 @@
+clicked 2 times during the film
+picture 01-after-storm.jpg | The Pattern brain switched the heater on and off 14 times. The room swung between 12 and 24 degrees, and Idris woke up four times.
+picture 02-double-click-card.jpg | The Pattern brain switched the heater on and off 14 times. The room swung between 12 and 24 degrees, and Idris woke up four times.
+clicked 2 times during the film
+clicked 2 times during the film
+clicked 4 times during the film
+picture 03-rack.jpg | The shaking was not growing, so the Tomorrow brain expected no trouble. The pump jammed.
+clicked 1 times during the film
+picture 04-handover.jpg | The lights have gone out on supper, and Scoot is at the switch.
+counts {"nexts":5,"moveOn":1,"decisions":4,"tests":9,"firstAction":128.7625,"longest":12.361400000002234,"seconds":533.2718999999985}
+record {"heat":{"card":"line","line":8,"runs":2},"power":{"card":"pattern","runs":1,"sawEasyFail":false},"pump":{"card":"tomorrow","runs":1}}
+steps start told-1 told-2 told-3 bench-heat running bench-heat bench-heat bench-heat bench-heat bench-heat running model bench-heat jobs bench-power running bench-power jobs bench-pump running bench-pump rack handover
+on the device {"brains":{"heat":{"card":"line","line":8,"runs":2},"power":{"card":"pattern","runs":1,"sawEasyFail":false},"pump":{"card":"tomorrow","runs":1}}} | {"done":[3],"complete":false,"attempt":1} | {"v":1,"got":{"brain.assume":1},"card":0,"told":0}
+No faults.

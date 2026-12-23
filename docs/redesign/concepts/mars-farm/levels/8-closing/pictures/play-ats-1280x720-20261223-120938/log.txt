@@ -1,0 +1,21 @@
+picture 01-board.jpg, step board
+picture 02-q1.jpg, step q1
+picture 03-q1-hint.jpg, step q1-hint
+picture 04-q1-right.jpg, step q1-right
+picture 05-q1-shown.jpg, step q1-shown
+picture 06-q2.jpg, step q2
+picture 07-q2-other.jpg, step q2-other
+picture 08-q3.jpg, step q3
+picture 09-q3-shown.jpg, step q3-shown
+picture 10-after.jpg, step after
+picture 11-postcard.jpg, step postcard
+picture 12-stamp.jpg, step stamp
+picture 13-badge.jpg, step badge
+picture 14-send.jpg, step send
+picture 15-stutter.jpg, step stutter
+picture 16-choices.jpg, step choices
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/8-closing/pictures/play-ats-1280x720-20261223-120938/sheet.jpg

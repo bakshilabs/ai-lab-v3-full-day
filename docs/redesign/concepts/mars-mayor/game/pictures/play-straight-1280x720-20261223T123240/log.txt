@@ -1,0 +1,73 @@
+picture 001-map-three-choices.jpg
+picture 002-map-before-creative.jpg
+Florence says: Your city is lit, and you can open My Mars City or the closing on the roof.
+== creative
+waited 3 s on invite: the words did not change
+picture 003-creative-invite.jpg | This place is yours to build as you like. Nothing here is checked, and it will be kept for next time.
+picture 004-creative-try.jpg | Pick up a piece from the tray and put it on a lit square.
+waited 3 s on try: the words did not change
+picture 005-creative-dragging.jpg | Pick up a piece from the tray and put it on a lit square.
+right: the first piece was dragged on to a lit square
+the first piece stood after 89 seconds of this slow machine, the wait to read counted
+picture 006-creative-free.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: row stands at 8, 7
+FAULT: play stands at 11, 7
+picture 007-creative-homes-and-playground.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: tube stands at 7, 6
+right: tube stands at 6, 6
+picture 008-creative-walkway.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+picture 009-creative-ring.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: the roof of the row is painted
+picture 010-creative-painted.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: rail stands at 6, 0
+right: rail stands at 5, 0
+right: rail stands at 4, 0
+right: stop stands at 4, 1
+picture 011-creative-second-stop.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: the trams go only to the busiest stops
+picture 012-creative-signpost.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+picture 013-creative-quiet-stop.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+picture 014-creative-signpost-turned.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+FAULT: wind stands at 12, 7
+picture 015-creative-evening.jpg | The sun’s power has faded, so the wind and the batteries are keeping the lamps on.
+picture 016-creative-turned.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+picture 017-creative-cards.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: undo went back two steps
+19 pieces at first, 26 now, 18 residents, sentences heard: Place near homes, Residents arrive, Plenty of power, Gardens first, Evening, Lamps off
+   6.4 minutes on this machine, 2 faults so far
+picture 018-map-before-closing.jpg
+Florence says: Your city is lit, and you can open My Mars City or the closing on the roof.
+== closing
+picture 019-closing-arrive.jpg | The day is ending, and Noor has written down what you did as mayor.
+waited 3 s on the arrival: the words did not change
+picture 020-closing-board.jpg | The day is ending, and Noor has written down what you did as mayor.
+right: 3 cards on the board
+picture 021-closing-card-large.jpg | The day is ending, and Noor has written down what you did as mayor.
+picture 022-closing-board-2.jpg | The day is ending, and Noor has written down what you did as mayor.
+picture 023-closing-q1.jpg | 
+picture 024-closing-q1-yes.jpg | 
+picture 025-closing-q2.jpg | 
+picture 026-closing-q2-other.jpg | 
+picture 027-closing-q2-yes.jpg | 
+picture 028-closing-q3-hint.jpg | 
+picture 029-closing-q3-doors.jpg | 
+picture 030-closing-q3-shown.jpg | 
+right: the third prompt is the writer's, word for word
+picture 031-closing-postcard.jpg | Well done, Mayor. Here are your badge and your postcard from your city on Mars.
+right: the stamp is true
+picture 032-closing-postcard-2.jpg | Well done, Mayor. Here are your badge and your postcard from your city on Mars.
+right: the question for the class
+picture 033-closing-class.jpg | After running a city on Mars, what would you happily let Abacus control, and which decisions would you always want a person to be responsible for?
+waited 3 s on the question for the class: the words did not change
+picture 034-closing-the sky darkens.jpg | That bright point low in the sky is Earth.
+picture 035-closing-earth.jpg | That bright point low in the sky is Earth.
+from the arrival to the end of the reveal 445 s on this machine {"moveOn":5,"decisions":3,"nexts":1,"longestWait":8.1,"firstAction":74,"seconds":503.7}
+counts {"moveOn":5,"decisions":3,"nexts":1,"longestWait":8.1,"firstAction":74,"seconds":504.7}
+record {"debrief":{"answers":[1,0,0],"seen":true}}
+steps arrive board board-2 board q1 q2 q3 postcard earth-film earth
+on the device {"flag":{"colour":"blue","emblem":"star","nameA":3,"nameB":2},"sort":{"trays":["alone","ask","alone","person","alone","ask","alone","person"],"first":["alone","alone","alone","person","alone","ask","alone","person"],"turned":[false,false,false,true,false,true,false,true],"ranOut":[false,false,true,false,false,false,false,false],"seconds":[25,25,0,9,19,20,19,20]},"storm":{"first":{"days":[[1,2,5,6,7,8],[1,2,3,4,11,12],[1,2,3,4,11,12]],"figures":[[10,10,10,9],[10,10,10,10],[8,10,10,10]],"bad":false},"shown":{"days":[[1,2,3,4,5,6],[1,2,3,4,5,6],[1,2,3,4,5,6]],"figures":[[10,4,10,6],[10,4,10,4],[9,4,10,2]],"bad":true},"tries":2,"storms":1,"faced":{"days":[[1,2,5,6,7,8],[1,2,3,4,11,12],[1,2,3,4,11,12]],"figures":[[10,10,10,9],[10,10,10,10],[8,10,10,10]],"bad":false}},"tram":{"first":{"who":"a","night":"a","waits":{"square":3,"green":9,"night":14,"far":55},"pleased":36,"marks":{"run":"tick","share":"cross","trust":"dash"}},"shown":{"who":"c","night":"c"},"heard":["tomas","jo","dalia"],"tries":3,"kept":{"who":"c","night":"c"}},"rule":{"traced":true,"tries":3,"first":{"plates":[3],"bell":false,"litres":1400,"marks":{"run":"dash","safe":"tick","trust":"dash"}},"water":{"plates":[1,2],"bell":true,"litres":1170,"marks":{"run":"tick","safe":"tick","trust":"tick"}}},"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true,"opening":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"looks":["goals","limits","data","asking","bell"],"changedAfterLook":true},"day":{"first":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":3,"by":"alone","chiller":false,"pump":true,"turns":true,"late":false,"marks":[["safe","cross"],["share","tick"]],"says":["3, pump on and turns, chiller off"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":8,"safe":6,"trust":10},"lost":false,"decisions":1},"runs":1,"lostRuns":0,"kept":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":3,"by":"alone","chiller":false,"pump":true,"turns":true,"late":false,"marks":[["safe","cross"],["share","tick"]],"says":["3, pump on and turns, chiller off"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":8,"safe":6,"trust":10},"lost":false,"decisions":1},"second":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":"1B","by":"alone","marks":[["run","tick"]],"at":"03:02"},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":"3B","by":"alone","cut":"shared","marks":[["share","tick"],["run","dash"]]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":"5B","by":"person","found":"sunset","marks":[["trust","tick"]]}],"figures":{"run":8,"share":8,"safe":10,"trust":10},"lost":false,"decisions":2}},"debrief":{"answers":[1,0,0],"seen":true}} | {"v":1,"got":{"mayor.otherway":1,"mayor.touches":1,"mayor.beyond":1,"crisis.count":1,"crisis.stepin":1,"crisis.other":1,"revolt.needs":1,"revolt.why":1,"revolt.revise":1,"far.trace":1,"far.bounds":1,"far.limits":1,"charter.test":1,"charter.parts":1,"charter.build":1},"card":0,"told":0}
+right: the last button leads to the map of Mars
+   8.8 minutes on this machine, 2 faults so far
+after "Finish" the page is /world/mars/index.html?from=mayor
+picture 036-map-map-of-mars.jpg
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-mayor/game/pictures/play-straight-1280x720-20261223T123240/sheet.jpg | pictures 36 | slips 0 | faults 2

@@ -1,0 +1,24 @@
+passes: "Next" is there after "Show me"
+passes: the middle of the ring on bin opened its note
+passes: the middle of the ring on tank opened its note
+passes: the middle of the ring on wheel opened its note
+passes: the middle of the ring on bottle opened its note
+passes: the middle of the ring on lamp opened its note
+passes: the middle of the ring on heater opened its note
+passes: the middle of the ring on plant opened its note
+passes: the middle of the ring on tomato opened its note
+passes: the middle of the ring on tester opened its note
+passes: the middle of the ring on dibber opened its note
+passes: the middle of the ring on card opened its note
+passes: picture 1 of the logbook opened
+passes: picture 2 of the logbook opened
+passes: picture 3 of the logbook opened
+passes: "Pause" for 10 seconds: nothing moved
+picture 01-paused.jpg, step pot-water
+FAULT: stopped: nothing to press: pause, and there are log-0, log-1, log-2, log-3, log-4, log-5, tag-0, tag-1, tag-2, big, bin, tank, wheel, bottle, plant, tomato, tester, dibber, card, lamp, heater, pot, on-card, on-heater, on-wheel, on-bottle, on-lamp, on-bin, on-stalk-1, on-stalk-2, on-stalk-3, on-stalk-4, on-tomato, on-dibber, on-tester, on-tank, on-plant
+picture 02-stopped.jpg, step pot-water
+counts {"moveOn":0,"decisions":1,"nexts":3,"longestWait":1.4,"firstAction":26.6}
+record {}
+discoveries {"v":1,"got":{"spot.inspect":1,"spot.test":1},"card":0,"told":0}
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/3-shortcut-spotter/pictures/mouse-1280x720-20261223-091105/sheet.jpg

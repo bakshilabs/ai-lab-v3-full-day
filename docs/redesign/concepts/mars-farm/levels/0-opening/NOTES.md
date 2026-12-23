@@ -9,7 +9,7 @@
 
 ## What was checked (23 December 2026)
 
-(being run)
+The sample path and the `--again` path at 1280 by 720, the sample path at 1366 by 768, and the mouse, at 1280 by 720 only. The last run of each found no faults in this level. The scripts check at each picture that nothing is cut off, that at most one thing has the turning outline, and that no bubble, note or slip lies over something that can be pressed. The words are the same as the writer's file. The play found that two things had the turning outline after "Show me", and that was repaired.
 
 Movement, sound and glow have not been judged by a person, and the speed on a real laptop has not been measured.
 

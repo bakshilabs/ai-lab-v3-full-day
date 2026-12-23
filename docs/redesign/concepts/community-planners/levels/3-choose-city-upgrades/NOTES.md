@@ -58,3 +58,9 @@ These are the builder's answers and only a first filter.
 2. Does it need more activities or scenes? No.
 3. Am I proud of it? Yes for the street, the sheets and the forecast that comes true; the wind turbine is still small.
 4. Am I impressed by the experience? In pictures, yes. The movement and the sound have to be judged on a real computer.
+
+## Round 2 (23 December 2026)
+
+- **Greta's bubble about a card that the tin cannot pay for** closes after five seconds, or at once on any click, and Florence's sentence about the card then stands in the band for as long as the sheet is open. The picture is `pictures/shots-r2-1280/cannot-pay-secs-9.jpg`. `hand.mjs` now checks both ways of closing.
+- **The wind turbine at 1.5 times its size was tried and put back.** The level can reach both the turbine and the pennant without changing `yard/`, but at that size on the same spot the hub stands above the top of the picture and two of the three blades are cut off (`pictures/shots-r2-1280/autumn-order-wind-sun.jpg`). Both things are therefore left as they were.
+- **The button "Pause"** reads "Carry on" (W283) while a film is held.

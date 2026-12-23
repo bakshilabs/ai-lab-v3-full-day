@@ -1,0 +1,16 @@
+/* Community Planners: "My Discoveries", a sheet of pale paper, 900 by 520, in the middle of the picture above the band (DIRECTION.md, section 9b). "Close" is the one yellow button of the sheet and stands in Florence's band. */
+.cp-md { position: absolute; left: 190px; top: 25px; width: 900px; height: 520px; box-sizing: border-box; background: #fffaf0; border-radius: 6px; box-shadow: 0 12px 30px rgba(30, 16, 10, .4); pointer-events: auto; }
+.cp-rw.cp-over { background: none; }
+.cp-md > h2 { position: absolute; left: 28px; top: 12px; margin: 0; font: 800 25px/30px var(--ui-display, Bricolage, sans-serif); }
+.cp-list { position: absolute; left: 28px; top: 42px; width: 444px; } .cp-md.is-wide .cp-list { width: 844px; }
+.cp-list h3 { margin: 3px 0 1px; font: 800 15px/17px var(--ui-display, Bricolage, sans-serif); color: #13706d; }
+.cp-item { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; margin: 0; text-wrap: wrap; font: 500 14px/15.500px var(--ui-body, Inter, sans-serif); letter-spacing: -.1px; } .cp-item svg { display: block; margin-top: 0; }
+.cp-item.is-clue { color: #7a705f; font-style: normal; }
+.cp-md .cp-post { left: 488px; top: 22px; transform: rotate(2deg) scale(.72); transform-origin: 0 0; }
+.cp-md .cp-post.is-off { transform: rotate(2deg) scale(.72) !important; }
+.cp-md .cp-badge { left: 500px; top: 296px; width: 130px; height: 130px; } .cp-md .cp-badge svg { width: 130px; height: 130px; }
+.cp-md .cp-name { left: 640px; top: 292px; width: 236px; padding: 8px 0 0; background: none; box-shadow: none; text-align: left; } .cp-md .cp-name h3 { font-size: 21px; line-height: 25px; } .cp-md .cp-name p { font-size: 16px; line-height: 21px; }
+.cp-label { position: absolute; left: 500px; top: 462px; width: 376px; text-align: center; font: 800 18px/24px var(--ui-display, Bricolage, sans-serif); color: #13706d; }
+/* the card is drawn at 0.72 here, so its words are larger on the card and nothing is read below 14 pixels */
+.cp-md .cp-names { font-size: 20px; } .cp-md .cp-back canvas { left: 16px !important; top: 30px !important; width: 138px !important; height: 270px !important; object-fit: cover; }
+.cp-md .cp-fact { left: 168px; right: 14px; top: 24px; } .cp-md .cp-fact h3 { font-size: 23px; line-height: 27px; margin-bottom: 6px; } .cp-md .cp-fact p { font-size: 19.600px; line-height: 25px; }

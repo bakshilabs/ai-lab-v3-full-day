@@ -1,3 +1,153 @@
 picture 001-map-before-storm.jpg
 Florence says: Dust is coming, and City Crisis is open at the battery store.
 == storm
+picture 002-storm-told-1.jpg | Dust will cover the solar field for three days. The batteries can keep six things going.
+waited 3 s on told-1: the words did not change
+picture 003-storm-told-2.jpg | Abacus has a plan ready, and so do Noor and Dalia. You can move any block in any of the plans.
+waited 3 s on told-2: the words did not change
+picture 004-storm-told-3.jpg | Drag a block to another place, or click the block and then click the place.
+waited 3 s on told-3: the words did not change
+picture 005-storm-block-held.jpg | Drag a block to another place, or click the block and then click the place.
+picture 006-storm-told-3-tried.jpg | Drag a block to another place, or click the block and then click the place.
+picture 007-storm-told-4.jpg | Turn the day wheel to look ahead, and move blocks on any day you like. The real storm only starts when you say so.
+waited 3 s on told-4: the words did not change
+picture 008-storm-tally.jpg | This is Abacus’s plan, and it counts 50 of 50 homes with their lights on. Noor, the Town Clerk, and Dalia, the baker, have plans too.
+waited 3 s on the first sentence: the words did not change
+picture 009-storm-slip.jpg | This is Abacus’s plan, and it counts 50 of 50 homes with their lights on. Noor, the Town Clerk, and Dalia, the baker, have plans too.
+the slip "You turned over the count from Abacus to see what it had not counted." covers nothing that can be pressed
+right: a slip for what the count leaves out
+picture 010-storm-strip-back.jpg | This is Abacus’s plan, and it counts 50 of 50 homes with their lights on. Noor, the Town Clerk, and Dalia, the baker, have plans too.
+first day 1 {"run":10,"share":10,"safe":10,"trust":9}
+picture 011-storm-first-day-1.jpg | Nothing went wrong today, and people in every neighbourhood are getting on with their evening.
+first day 2 {"run":10,"share":4,"safe":7,"trust":7}
+picture 012-storm-first-day-2.jpg | The Far Ridge tank is empty, so Tomas and his neighbours are carrying water up the tube in cans, and Dalia is helping.
+picture 013-storm-look-8.jpg | The windows are bright at Far Ridge, and Tomas is pouring tea.
+picture 014-storm-held-on-day-2.jpg | The windows are bright at Far Ridge, and Tomas is pouring tea.
+picture 015-storm-stepped-in.jpg | The days go on from here, with everything that has already happened.
+picture 016-storm-film-first-day-3.jpg | The night tram did not run one evening, so the ice works sent less ice and the main water tank is half full.
+first day 3 {"run":8,"share":10,"safe":10,"trust":10}
+picture 017-storm-first-result.jpg | The night tram did not run one evening, so the ice works sent less ice and the main water tank is half full.
+right: the figures are 8,10,10,10 ({"run":8,"share":10,"safe":10,"trust":10})
+the slip came and went while a picture was being taken, and the discovery is on the device (5)
+right: a slip for stepping in
+right: the outline is on the story button
+picture 018-storm-plan-noor.jpg | Turn the day wheel to look ahead, and move blocks on any day you like. The real storm only starts when you say so.
+noor day 1 {"run":10,"share":4,"safe":10,"trust":6}
+picture 019-storm-noor-day-1.jpg | Some homes are dark while others are bright, and the people in the dark homes are standing at their doors with folded arms.
+noor day 2 {"run":10,"share":4,"safe":10,"trust":4}
+picture 020-storm-noor-day-2.jpg | Some homes are dark while others are bright, and the people in the dark homes are standing at their doors with folded arms.
+noor day 3 {"run":9,"share":4,"safe":10,"trust":2}
+picture 021-storm-noor-result.jpg | Some homes are dark while others are bright, and the people in the dark homes are standing at their doors with folded arms.
+the slip came and went while a picture was being taken, and the discovery is on the device (6)
+right: a slip for a second plan
+picture 022-storm-first-again.jpg | The night tram did not run one evening, so the ice works sent less ice and the main water tank is half full.
+picture 023-storm-film-storm.jpg | The night tram did not run one evening, so the ice works sent less ice and the main water tank is half full.
+picture 024-storm-storm-ends.jpg | The storm has passed, and every check has a tick.
+   11.8 minutes on this machine, 0 faults so far
+picture 025-map-before-tram.jpg
+Florence says: Some residents are waiting in the Main Square.
+== tram
+picture 026-tram-told-1.jpg | These residents have come to talk about the trams. Some of them have been waiting a long time.
+waited 3 s on page 1: the words did not change
+picture 027-tram-told-2.jpg | Click a resident to hear what they have to say.
+waited 3 s on page 2: the words did not change
+picture 028-tram-told-2-heard.jpg | Click a resident to hear what they have to say.
+picture 029-tram-told-3.jpg | Click a stop on the map to see its board. Change the rule if you like, and press the big button to run a week of trams.
+waited 3 s on page 3: the words did not change
+right: the outline is on the first resident not yet heard (who-jo)
+picture 030-tram-why.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+waited 3 s on the sentence about the count: the words did not change
+right: jo's speech covers no face
+picture 031-tram-hear-jo.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+right: after two residents and one stop the outline is on the round button (go)
+picture 032-tram-slip.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+the slip "You put the boards of two tram stops side by side to compare them." covers nothing that can be pressed
+right: a slip for two boards side by side
+picture 033-tram-two-stops.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+picture 034-tram-notebook.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+picture 035-tram-week-a-a.jpg | Send the trams so that most riders get a short wait, and have no trams at night.
+picture 036-tram-result-a-a.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+right: the opening rule: 36 pleased and 55 minutes at Far Ridge
+right: nothing has the outline after a result without three ticks ()
+picture 037-tram-gap-1.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+right: the rings are hidden while a gap is open
+picture 038-tram-result-b-a.jpg | Of the riders, 44 of 58 were pleased, but people at Far Ridge waited 70 minutes and the night shift had to walk.
+right: 44 pleased and 70 minutes at Far Ridge
+right: dalia's speech covers no face
+picture 039-tram-slip.jpg | Of the riders, 44 of 58 were pleased, but people at Far Ridge waited 70 minutes and the night shift had to walk.
+the slip "You heard two residents who wanted different things at night." covers nothing that can be pressed
+right: a slip for hearing two people who want different things
+picture 040-tram-gap-2.jpg | Click a stop on the map to see its board. Change the rule if you like, and press the big button to run a week of trams.
+right: the rings are hidden while a gap is open
+picture 041-tram-week-c-c.jpg | Nobody waited longer than 15 minutes and the quiet tram suited everyone, although the wait in the Square went from 3 minutes to 6.
+the slip came and went while a picture was being taken, and the discovery is on the device (9)
+right: a slip for the changed rule
+picture 042-tram-result-c-c.jpg | Nobody waited longer than 15 minutes and the quiet tram suited everyone, although the wait in the Square went from 3 minutes to 6.
+right: three ticks, and the outline is on the story button
+picture 043-tram-first-try-again.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+picture 044-tram-bunting.jpg | Nobody waited longer than 15 minutes and the quiet tram suited everyone, although the wait in the Square went from 3 minutes to 6.
+   7.3 minutes on this machine, 0 faults so far
+picture 045-map-before-rule.jpg
+Florence says: Something odd has happened at the fountain.
+== rule
+picture 046-rule-square.jpg | This is the morning after your new water rule. Click anything that looks odd.
+waited 3 s on the first sentence: the words did not change
+picture 047-rule-look-fountain.jpg | The fountain is dry, and Arlo has nowhere to float anything.
+picture 048-rule-look-school.jpg | The school tap gives only a thimbleful, so the children are queueing with their cups. Find out who did this. Click the paper slip in the runner’s hand.
+picture 049-rule-strip-back.jpg | The school tap gives only a thimbleful, so the children are queueing with their cups. Find out who did this. Click the paper slip in the runner’s hand.
+waited 3 s on the slip sentence: the words did not change
+picture 050-rule-slip-open.jpg | The fountain is dry, and Arlo has nowhere to float anything.
+picture 051-rule-glide-1.jpg | Look for the order with the same number as the slip.
+picture 052-rule-glide-2.jpg | Look for the order with the same number as the slip.
+picture 053-rule-glide-3.jpg | Look for the order with the same number as the slip.
+picture 054-rule-roll.jpg | Look for the order with the same number as the slip.
+right: after a wrong order the right one has the outline
+picture 055-rule-wrong-order.jpg | Look for the order with the same number as the slip.
+picture 056-rule-slip.jpg | Every order on the roll follows from this one rule. Abacus did exactly what the rule said.
+the slip "You followed one odd thing all the way back to the rule that caused it." covers nothing that can be pressed
+right: a slip for the order that was traced
+picture 057-rule-card.jpg | Every order on the roll follows from this one rule. Abacus did exactly what the rule said.
+waited 3 s on card: the words did not change
+picture 058-rule-told-1.jpg | These plates are limits that you can fix to the rule. There are two places for the four plates.
+waited 3 s on told-1: the words did not change
+picture 059-rule-told-2.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+waited 3 s on told-2: the words did not change
+picture 060-rule-bench.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 061-rule-held.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+right: plate 3 is fixed by dragging
+picture 062-rule-one-plate.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 063-rule-film-3-0.jpg | Nothing was closed, but the leak was not mended either, so no water was saved. The city used 1,400 litres of the usual 1,400 litres.
+picture 064-rule-result-3-0.jpg | Nothing was closed, but the leak was not mended either, so no water was saved. The city used 1,400 litres of the usual 1,400 litres.
+the slip came and went while a picture was being taken, and the discovery is on the device (11)
+right: a slip for the two mornings side by side
+right: with plate 3 the city uses 1,400 litres
+right: with a cross or dash the outline is on the card
+right: the card is clear
+right: plates 1 and 2 are fixed
+picture 065-rule-result-12-0.jpg | The taps and plants were looked after, but the fountain was turned off without asking anybody. The city used 1,160 litres of the usual 1,400 litres.
+right: 1,160 litres
+right: the bell hangs on the card
+picture 066-rule-bell-hung.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 067-rule-result-12-1.jpg | The limits and the bell kept taps and plants looked after, and the leak was still mended. The city used 1,170 litres of the usual 1,400 litres.
+right: three ticks at 1,170 litres, and the outline is on the story button
+the slip came and went while a picture was being taken, and the discovery is on the device (12)
+right: a slip for the limits and the bell
+picture 068-rule-three-tries.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 069-rule-first-try-again.jpg | Nothing was closed, but the leak was not mended either, so no water was saved. The city used 1,400 litres of the usual 1,400 litres.
+picture 070-rule-kept.jpg | Your limits are fixed to the city now, and Abacus will keep to them.
+   16.5 minutes on this machine, 0 faults so far
+picture 071-map-before-charter.jpg
+Florence says: The Rule Room is ready for you to rebuild Abacus.
+== charter
+picture 072-charter-told-1.jpg | Abacus is being rebuilt, and this wall is its whole rule book.
+waited 3 s on told-1: the words did not change
+picture 073-charter-told-2.jpg | The five parts say what comes first, what Abacus must never do, what it may look at, when it asks and who can ring the bell.
+waited 3 s on told-2: the words did not change
+picture 074-charter-told-3.jpg | Press the round button on a part to look ahead.
+waited 3 s on told-3: the words did not change
+FAULT: stopped: frame.waitForFunction: Timeout 420000ms exceeded.
+{"step":"told-3","targets":["back","showme"],"busy":false}
+picture 075-charter-stopped.jpg | Press the round button on a part to look ahead.
+   10.9 minutes on this machine, 1 faults so far
+FAULT no way on at the end of charter
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-mayor/game/pictures/play-straight-1280x720-20261223T083912/sheet.jpg | pictures 75 | slips 9 | faults 2

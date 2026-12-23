@@ -1,0 +1,11 @@
+picture 01-log-none.jpg | log-none | next: card-1 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 02-lamp-two.jpg | lamp-two | next: log | The two routes are side by side. One begins at the Landing Field, and the other begins at the sky bowl on Canyon Mast.
+picture 03-gauge-far.jpg | gauge-far | next: card-5 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 04-result-2.jpg | result-2 | next: finish | Noor read the Big Dish’s log, and the order was carried out.
+missing words shown [W4.18]
+picture 05-result-3.jpg | result-3 | next: finish | Dr Ilse said on the radio that she sent the order, and the door was sealed.
+missing words shown [W4.18]
+counts {"moveOn":0,"next":0,"decisions":1,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":10499.199999999255}
+record null
+discoveries ["orders.inspect","orders.compare"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/4-false-orders/pictures/g-ats-1280x720-20261223-114321

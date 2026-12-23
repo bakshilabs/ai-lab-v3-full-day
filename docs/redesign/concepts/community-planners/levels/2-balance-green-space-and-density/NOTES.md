@@ -67,3 +67,8 @@
 - The careful, careless, own and few paths and the mouse route each ended with no fault and no page error at 1280 by 720 and at 1366 by 768. The joined sheets are `pictures/contact-sheet-round-2-1280.jpg` and `pictures/contact-sheet-round-2-1366.jpg`.
 - The 30-second wait for the held words was watched to the end in `pictures/play-careful-1280-r2-z`. The other runs waited 3 seconds.
 - The careful play at 1280 was repeated on the final code (`play-careful-1280-r2-final2`). The careless, own and few plays at 1280 and the careful play at 1366 were made before the last two small changes (when "Ask Florence" has the outline after a first Saturday, and the children's pointer box).
+
+## Round 2, 23 December 2026
+
+- The person with the walking frame stands nearer the middle of the gate. The frame is between 1168 and 1215 pixels across and its feet are at about 557. The family that stood behind now stands at the right. The tab for front doors moved with its speaker, from 1212,470 to 1156,478, so that it covers no face. The picture is `pictures/round-2-gate-1280.png`.
+- While the Saturday film or the film at the end is held, its button says "Carry on" (W283).

@@ -1,0 +1,8 @@
+ok: a double click turns one page
+picture 01-three-drops.jpg | card | next: card | Mop does whatever order it is sent. Click the card to send Mop an order.
+picture 02-strange.jpg | strange | next: hold | The order carries the crest and says it is from the Signal House. Mop obeyed it, as it obeys every order with the crest. The log does not show who sent it.
+picture 03-end.jpg | end | next: end | The map table in the Signal House shows where every message has been.
+counts {"moveOn":0,"next":3,"decisions":6,"longestWait":27522,"repeats":0,"runs":0,"first":{"what":"next","ms":9754},"t0":82508.40000000224}
+record {"colour":"leaf","shapes":["drop","drop","drop"],"sent":true}
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/0-opening/pictures/careless1-careless-1280x720-20261223-090246

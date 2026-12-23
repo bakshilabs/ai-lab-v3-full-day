@@ -1,0 +1,22 @@
+picture 001-map-before-charter.jpg
+Florence says: The Rule Room is ready for you to rebuild Abacus.
+== charter
+picture 002-charter-told-1.jpg | Abacus is being rebuilt, and this wall is its whole rule book.
+waited 3 s on told-1: the words did not change
+picture 003-charter-told-2.jpg | The five parts say what comes first, what Abacus must never do, what it may look at, when it asks and who can ring the bell.
+waited 3 s on told-2: the words did not change
+picture 004-charter-told-3.jpg | Press the round button on a part to look ahead.
+waited 3 s on told-3: the words did not change
+picture 005-charter-told-3-tried.jpg | Press the round button on a part to look ahead.
+picture 006-charter-told-4.jpg | Change any part and look again. When the rule book is ready, switch Abacus on.
+waited 3 s on told-4: the words did not change
+picture 007-charter-wall.jpg | To save power, Abacus gave Far Ridge no heat, so Tomas is sitting in three coats with a hot water bottle.
+right: the look on the page counts
+picture 008-charter-people-first.jpg | To save power, Abacus gave Far Ridge no heat, so Tomas is sitting in three coats with a hot water bottle.
+picture 009-charter-film-goals-people-1.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+FAULT: stopped: frame.waitForFunction: Timeout 300000ms exceeded.
+{"step":"ran-goals","targets":["tab-goals","tab-limits","tab-data","tab-asking","tab-bell","goal-thrift","goal-people","goal-pleased","disc","old","on"],"busy":false}
+picture 010-charter-stopped.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+   11.3 minutes on this machine, 1 faults so far
+FAULT no way on at the end of charter
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-mayor/game/pictures/play-straight-1280x720-20261223T102019/sheet.jpg | pictures 10 | slips 0 | faults 2

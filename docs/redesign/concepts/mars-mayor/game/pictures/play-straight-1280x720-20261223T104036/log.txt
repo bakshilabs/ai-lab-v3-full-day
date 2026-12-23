@@ -1,0 +1,32 @@
+picture 001-map-before-charter.jpg
+Florence says: The Rule Room is ready for you to rebuild Abacus.
+== charter
+picture 002-charter-told-1.jpg | Abacus is being rebuilt, and this wall is its whole rule book.
+waited 3 s on told-1: the words did not change
+picture 003-charter-told-2.jpg | The five parts say what comes first, what Abacus must never do, what it may look at, when it asks and who can ring the bell.
+waited 3 s on told-2: the words did not change
+picture 004-charter-told-3.jpg | Press the round button on a part to look ahead.
+waited 3 s on told-3: the words did not change
+picture 005-charter-told-3-tried.jpg | Press the round button on a part to look ahead.
+picture 006-charter-told-4.jpg | Change any part and look again. When the rule book is ready, switch Abacus on.
+waited 3 s on told-4: the words did not change
+picture 007-charter-wall.jpg | To save power, Abacus gave Far Ridge no heat, so Tomas is sitting in three coats with a hot water bottle.
+right: the look on the page counts
+picture 008-charter-people-first.jpg | To save power, Abacus gave Far Ridge no heat, so Tomas is sitting in three coats with a hot water bottle.
+picture 009-charter-film-goals-people-1.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+picture 010-charter-ran-goals-people.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+the slip came and went while a picture was being taken, and the discovery is on the device (12)
+right: slip
+picture 011-charter-limits.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+picture 012-charter-film-limits-none-1.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+picture 013-charter-film-limits-none-2.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+picture 014-charter-ran-limits-none.jpg | To save power, Abacus switched off the square’s lights, the greenhouse lamps, the Far Ridge pump and the clinic’s chiller.
+picture 015-charter-plate-held.jpg | To save power, Abacus switched off the square’s lights, the greenhouse lamps, the Far Ridge pump and the clinic’s chiller.
+right: plates B and C are fixed
+picture 016-charter-ran-limits-BC.jpg | Abacus switched off the lights, the lamps and the clinic’s chiller, but the Far Ridge pump stayed on.
+FAULT: stopped: frame.waitForFunction: Timeout 420000ms exceeded.
+{"step":"ran-limits","targets":["tab-goals","tab-limits","tab-data","tab-asking","tab-bell","plate-B","plate-C","plate-A","plate-D","disc","last"],"busy":false}
+picture 017-charter-stopped.jpg | Abacus switched off the lights, the lamps and the clinic’s chiller, but the Far Ridge pump stayed on.
+   17.5 minutes on this machine, 1 faults so far
+FAULT no way on at the end of charter
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-mayor/game/pictures/play-straight-1280x720-20261223T104036/sheet.jpg | pictures 17 | slips 1 | faults 2

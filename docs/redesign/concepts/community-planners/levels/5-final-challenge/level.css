@@ -1,0 +1,54 @@
+/* Level 5, the Square. The layer #lay is the picture of the brief, 1280 by 570, laid over the 3D picture and scaled with it, so every place below is a place of the brief. */
+#lay { position: absolute; left: 0; top: 0; width: 1280px; height: 570px; transform-origin: 0 0; pointer-events: none; font-family: var(--ui-body, Inter, system-ui, sans-serif); color: #2a2430; }
+#lay > * { position: absolute; }
+#lay [hidden] { display: none !important; }
+#lay .hot { pointer-events: auto; }
+body.holding #lay .hot { pointer-events: none; }
+#marks { left: 0; top: 0; width: 1280px; height: 570px; overflow: visible; }
+#marks .gw { fill: none; stroke: #fff; stroke-width: 6; stroke-linejoin: round; opacity: .9; }
+#marks .aim { fill: rgba(255,255,255,.35); stroke: #fff; stroke-width: 4; } #marks .flash { fill: #fff; opacity: 0; animation: flash 1s .25s ease-out 1; } @keyframes flash { 0% { opacity: 0; } 25% { opacity: .85; } 100% { opacity: 0; } }
+#marks .gd { fill: none; stroke: #0f6f6b; stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 9 6; }
+.band .say { padding-left: 34px; }
+.band .say p:last-child { margin-bottom: 0; }
+.band .tray { max-width: 500px; align-items: center; justify-content: flex-end; }
+.band .btn { white-space: nowrap; }
+/* two real choices are the same size, and "Show me another" stands alone above them at 0.85 of their height */
+.band .btn.pair { width: 214px; padding-left: 8px; padding-right: 8px; } .band .btn.above { min-height: 48px; padding-top: 4px; padding-bottom: 4px; } .band .br { flex-basis: 100%; height: 0; }
+.band .tray:has(.trio) { max-width: 640px; flex-wrap: nowrap; }
+.band .btn.pause { display: inline-flex; align-items: center; gap: 10px; }
+.paper { background: #fffaf0; box-shadow: 0 3px 8px rgba(40, 34, 12, .35); box-sizing: border-box; border-radius: 3px; }
+.hd { display: block; font: 800 16px/19px var(--ui-body, Inter, sans-serif); color: #13706d; }
+/* the yellow tab: the person or the sign that it stands on can be clicked, and the tab shows that it can */
+.tab { width: 58px; height: 50px; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, -50%); }
+.tab i { position: absolute; left: 15px; top: 13px; width: 28px; height: 24px; background: var(--ui-sun, #ffd43b); border: 2.5px solid #1f2a44; border-radius: 4px; box-shadow: 0 2.5px 0 #1f2a44; box-sizing: border-box; }
+.tab:hover i { translate: 0 -2px; } .tab.on i { translate: 0 2px; box-shadow: none; }
+/* Florence's goal slip and the rack of wish cards */
+#slip { left: 420px; top: 6px; width: 540px; height: 104px; }
+#slip .hd { position: absolute; left: 0; right: 0; top: 1px; text-align: center; font-size: 15px; }
+#slip.want { cursor: pointer; }
+#lay .card2 { width: 102px; height: 80px; padding: 1px 2px 0; border: 3px solid var(--ui-sun, #ffd43b); border-radius: 6px; background: #fffaf0; box-shadow: 0 2px 5px rgba(30, 28, 10, .45); cursor: grab; text-align: center; font: 700 14px/14px var(--ui-body, Inter, sans-serif); letter-spacing: -.35px; color: #2a2430; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding-bottom: 2px; touch-action: none; user-select: none; }
+#lay .card2 canvas { position: static !important; display: block; }
+#lay .card2:hover { translate: 0 -2px; }
+#lay .card2.held { pointer-events: none !important; cursor: grabbing; rotate: -3deg; z-index: 9; box-shadow: 0 9px 14px rgba(30, 28, 10, .4); translate: 0 0; }
+.pin { position: absolute; left: 50%; top: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #c8372e; box-shadow: 0 2px 2px rgba(0,0,0,.35); }
+/* the result list ends above Tovi's cap */
+#list { left: 966px; top: 7px; width: 308px; padding: 6px 7px 4px 6px; }
+#list .row { display: grid; grid-template-columns: 40px 1fr 20px; gap: 5px; align-items: center; margin: 0 0 3px; font: 500 14px/16px var(--ui-body, Inter, sans-serif); letter-spacing: -.18px; opacity: 0; transition: opacity .25s; }
+#list .row svg { display: block; } #list .row.in { opacity: 1; } #list .row:last-child { margin: 0; }
+#list .mk { display: block; width: 20px; text-align: center; font: 900 24px/20px Inter, system-ui, sans-serif; opacity: 0; transition: opacity .2s; } #list .mk.in { opacity: 1; }
+.mk.g { color: #17703c; } .mk.f { color: #6b5a1e; } .mk.p { color: #a8322a; }
+/* photographs of the Saturdays: the yellow edge says that they can be clicked */
+.photo { width: 82px; height: 46px; padding: 0; background: #cfe6f2; border: 3px solid var(--ui-sun, #ffd43b); border-radius: 3px; box-shadow: 0 2px 5px rgba(50, 28, 10, .5); cursor: pointer; box-sizing: border-box; overflow: hidden; } .photo canvas { position: static !important; display: block; }
+.photo.on { border-color: #1f9a96; cursor: default; box-shadow: none; }
+/* what a neighbour or Greta says: a paper bubble */
+.bub { padding: 11px 13px 12px; background: #fffaf0; border-radius: 14px; font: 600 17px/22px var(--ui-body, Inter, sans-serif); box-shadow: 0 3px 8px rgba(40, 24, 10, .3); box-sizing: border-box; }
+.bub::after { content: ''; position: absolute; border: 9px solid transparent; }
+.bub.down::after { bottom: -15px; left: var(--tail, 100px); border-top: 15px solid #fffaf0; border-bottom: 0; }
+.bub.left::after { left: -15px; top: var(--tail, 40px); border-right: 15px solid #fffaf0; border-left: 0; }
+.bub.right::after { right: -15px; top: var(--tail, 40px); border-left: 15px solid #fffaf0; border-right: 0; }
+/* the name of a piece while the pointer is on it: plain white words, because they cannot be clicked */
+#tag { transform: translate(-50%, -50%); font: 800 18px/1 var(--ui-body, Inter, sans-serif); color: #fff; white-space: nowrap; text-shadow: 0 0 3px #141c30, 0 0 3px #141c30, 0 1px 3px #141c30; }
+/* the words of a discovery stand between the map button and Florence's slip, and cover neither */
+.disc-slip[data-side="top"] { max-width: 322px !important; top: 8px !important; translate: none !important; }
+
+#lay .card2 { position: absolute; } #lay .card2 .own { position: absolute; left: 5px; top: 5px; } #lay .card2.fly { transition: left .55s ease-in-out, top .55s ease-in-out; pointer-events: none; }

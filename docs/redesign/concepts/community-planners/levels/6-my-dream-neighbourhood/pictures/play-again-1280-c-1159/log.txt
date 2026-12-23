@@ -1,0 +1,15 @@
+ok    the tool "plant" is chosen
+ok    blossom is put down at 26.05, -22.85, grass
+ok    a-new-plan: the band fits 
+ok    the question about the new plan is asked
+ok    a-new-plan: the words had not changed after 4 seconds
+ok    the dream is kept
+ok    the question is asked once
+ok    a new copy is made from the new plan
+ok    continue-creating: the band fits 
+ok    after nine minutes the outline is on done
+ok    the tool "plant" is chosen
+ok    the tool "lights" is chosen
+ok    at the limit Florence says so: Your neighbourhood is full now. Take something away to make room for something new.
+again at 1280 by 720: 11 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/6-my-dream-neighbourhood/pictures/play-again-1280-c-1159/sheet.jpg

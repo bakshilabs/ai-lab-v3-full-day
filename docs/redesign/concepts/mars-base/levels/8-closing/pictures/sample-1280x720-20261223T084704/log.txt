@@ -5,3 +5,32 @@ picture 01-supper.jpg | It is supper time, and every light in the base is on.
 waited 3 s on supper: the words did not change
 picture 02-debrief.jpg | You tested the stuck sensor and then you named it.
 waited 3 s on debrief: the words did not change
+picture 03-notes.jpg | A bad decision can begin with what a sensor measures.
+picture 04-q1.jpg | 
+FAULT: the band is empty at q1
+picture 05-q1-answered.jpg | 
+FAULT: the band is empty at q1-answered
+picture 06-q2.jpg | 
+FAULT: the band is empty at q2
+picture 07-q2-clue.jpg | 
+FAULT: the band is empty at q2-clue
+picture 08-q2-hint.jpg | 
+FAULT: the band is empty at q2-hint
+picture 09-q2-answered.jpg | 
+FAULT: the band is empty at q2-answered
+picture 10-q3.jpg | 
+FAULT: the band is empty at q3
+picture 11-q3-hint-1.jpg | 
+FAULT: the band is empty at q3-hint-1
+picture 12-q3-shown.jpg | 
+FAULT: the band is empty at q3-shown
+picture 13-postcard.jpg | You kept the base alive, so here are your postcard and your badge!
+waited 3 s on postcard: the words did not change
+picture 14-stamp.jpg | You kept the base alive, so here are your postcard and your badge!
+picture 15-postcard-turned.jpg | You kept the base alive, so here are your postcard and your badge!
+picture 16-for-the-class.jpg | That was my last question. You looked carefully at your base today.
+waited 3 s on for-the-class: the words did not change
+picture 17-to-the-window.jpg | The base is safe, and the next thing it needs is food.
+picture 18-window.jpg | The base is safe, and the next thing it needs is food.
+FAULT: stopped: page.evaluate: Execution context was destroyed, most likely because of a navigation     at async file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/levels/8-closing/play.mjs:11:291
+12 FAULTS

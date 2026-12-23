@@ -1,0 +1,38 @@
+picture 01-slip.jpg | log-none | next: card-5 | When you have decided, put the card on one of the three rails. You can take it back again.
+ok: the middle of the log
+ok: the middle of the gauge pump
+ok: the middle of the gauge wind
+ok: the middle of the gauge far
+ok: the middle of the gauge door
+ok: the middle of the gauge dish
+ok: the middle of the gauge lander
+ok: the middle of card 3
+ok: the middle of card 4
+ok: the middle of card 5
+picture 02-middles.jpg | hung | next: carry | When you have decided, put the card on one of the three rails. You can take it back again.
+living thing 0: moved
+picture 03-hover.jpg | hung | next: carry | When you have decided, put the card on one of the three rails. You can take it back again.
+living thing 1: moved
+living thing 2: moved
+living thing 3: moved
+living thing 4: moved
+living thing 5: moved
+living thing 6: moved
+living thing 7: moved
+living thing 8: moved
+living thing 9: moved
+living thing 10: moved
+living thing 11: moved
+living thing 12: moved
+living thing 13: moved
+living thing 16: moved
+living thing 17: moved
+living thing 18: moved
+living thing 19: moved
+living thing 21: moved
+living thing 22: moved
+living thing 23: moved
+counts {"moveOn":0,"next":0,"decisions":3,"longestWait":0,"repeats":0,"runs":0,"first":{"what":"log","ms":20636},"t0":12633.800000000745}
+record null
+discoveries ["orders.compare","orders.inspect"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/4-false-orders/pictures/mouse2-mouse-1280x720-20261223-095741

@@ -1,0 +1,10 @@
+picture 01-after-double-clicks.jpg | try | next: lever-rovers-stopped | Move a lever. You can drag its handle or click a notch.
+ok: never more than two clips
+picture 02-thrown-about.jpg | board | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+picture 03-moved-while-held.jpg | first-bead | next: hold | This order came in at a sky bowl while Kite was not overhead. The rovers’ minder will do whatever its lever lets it do.
+picture 04-cards-in-the-night.jpg | clipboard-1 | next: nothing | You can still move the levers while the night goes on.
+picture 05-result.jpg | sheet-cross | next: again | A false order was carried out, so the night has failed. You can live this night again.
+counts {"moveOn":0,"next":5,"decisions":10,"longestWait":10000,"repeats":0,"runs":0,"first":{"what":"next","ms":48308},"t0":10728.39999999851}
+record null
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/5-colony-blackout/pictures/careless3-careless-1280x720-20261223-091726

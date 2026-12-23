@@ -1,0 +1,39 @@
+ok: the middle of green opens its window
+ok: the middle of north opens its window
+ok: the middle of well opens its window
+ok: the middle of far opens its window
+ok: the middle of field opens its window
+ok: the middle of cliff opens its window
+ok: the middle of crater opens its window
+ok: the middle of garage opens its window
+ok: the middle of base opens its window
+ok: the middle of house opens its window
+ok: the middle of canyon opens its window
+ok: the middle of dish 0 picks it up
+ok: the middle of dish 1 picks it up
+ok: the middle of dish 2 picks it up
+picture 01-middles.jpg | build | next: test | You have three field dishes. A place uses its own beam first. It uses a field dish only when its own beam is down or switched off.
+ok: the lever answers
+picture 02-evidence-under-the-pointer.jpg | lever | next: again | Every place’s messages arrived whole, but some had to wait.
+missing words shown [W3.25]
+living thing 0: moved
+picture 03-hover.jpg | lever | next: again | Every place’s messages arrived whole, but some had to wait.
+missing words shown [W3.25]
+living thing 1: moved
+living thing 2: moved
+living thing 3: moved
+living thing 4: moved
+living thing 6: moved
+living thing 7: moved
+living thing 8: moved
+living thing 9: moved
+living thing 10: moved
+living thing 11: moved
+living thing 12: moved
+living thing 14: moved
+living thing 15: moved
+living thing 16: moved
+counts {"moveOn":0,"next":0,"decisions":1,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":9172}
+record null
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/3-relay-repair/pictures/mouse1-mouse-1280x720-20261223-091334

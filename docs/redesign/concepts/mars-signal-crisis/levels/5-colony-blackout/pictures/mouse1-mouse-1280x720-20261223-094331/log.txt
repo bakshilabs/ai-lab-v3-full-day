@@ -1,0 +1,44 @@
+ok: lamps stands at stopped
+ok: lamps stands at self
+ok: water stands at stopped
+ok: water stands at self
+ok: rovers stands at stopped
+ok: rovers stands at self
+ok: heating stands at stopped
+ok: heating stands at self
+ok: shutters stands at stopped
+ok: shutters stands at self
+ok: heating stands at checked
+ok: shutters stands at checked
+ok: the middle of the picture lamps
+ok: the middle of the picture water
+ok: the middle of the picture rovers
+ok: the middle of the picture heating
+ok: the middle of the picture shutters
+ok: the middle of clipboard 1
+picture 01-slip.jpg | clipboard-2 | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+ok: the middle of clipboard 2
+picture 02-middles.jpg | clipboard-2 | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+living thing 0: moved
+picture 03-hover.jpg | clipboard-2 | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+living thing 1: moved
+living thing 2: moved
+living thing 3: moved
+living thing 4: moved
+living thing 5: moved
+living thing 7: nothing moved
+living thing 8: nothing moved
+living thing 9: moved
+living thing 10: moved
+living thing 11: moved
+living thing 12: moved
+living thing 14: moved
+living thing 15: moved
+living thing 16: moved
+living thing 17: moved
+living thing 20: moved
+living thing 23: moved
+counts {"moveOn":0,"next":0,"decisions":10,"longestWait":0,"repeats":0,"runs":0,"first":{"what":"lever","ms":23075},"t0":16135.70000000298}
+record null
+discoveries ["night.sources"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/5-colony-blackout/pictures/mouse1-mouse-1280x720-20261223-094331

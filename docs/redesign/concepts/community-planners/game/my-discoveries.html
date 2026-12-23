@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en-GB" data-press-kit>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community Planners</title>
+<!-- A page for checking the sheet "My Discoveries" alone, over the photograph's neighbourhood. The joined game opens the same sheet from game/my-discoveries.js. It reads what the device holds; proofs.mjs puts the ready-made attempts on it. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<link rel="stylesheet" href="../../discovery/discovery.css">
+<link rel="stylesheet" href="../../pressable/pressable.css">
+<link rel="stylesheet" href="../yard/yard.css">
+<link rel="stylesheet" href="../levels/7-closing/level.css">
+<link rel="stylesheet" href="reward.css">
+<link rel="stylesheet" href="my-discoveries.css">
+</head>
+<body>
+<script type="module">
+import { says, setPlace } from '../../level-kit/shell.js'; import { setScene, start, view } from '../../level-kit/stage.js'; import { glass } from '../../discovery/discovery.js'; import { DISCOVERIES } from '../yard/discoveries.js'; import { photoScene } from './photo.js'; import { field } from '../yard/record.js'; import { myDiscoveries } from './my-discoveries.js';
+await Promise.all([document.fonts.load('800 20px Bricolage'), document.fonts.load('700 20px Inter')]); setPlace({ number: 1, town: 'Willowbank', level: '', label: '' }); glass(DISCOVERIES, { slip: 'top' });
+const G = { step: '', moveOn: 0, decisions: 0, t0: performance.now(), firstAct: 0 }; const Y = photoScene(Object.fromEntries(['place', 'poles', 'year', 'doors', 'square'].map((k) => [k, field(k)]))); Y.s.tick = Y.tick; setScene(Y.s); says(['Your neighbourhood is still here. You can make it your own, play the mission again or look at what you found.']);
+const box = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }; window.yard = { G, get step() { return G.step; }, film: () => null, targets: () => ({ buttons: Object.fromEntries([...document.querySelectorAll('#tray button')].map((e) => [e.dataset.id || e.innerText, box(e)])) }) };
+myDiscoveries({ into: view, onStep: (n) => { G.step = n; } }).then(() => { G.step = 'end'; }); start(); let n = 0; const seen = () => { if (++n < 8) requestAnimationFrame(seen); else window.ready = true; }; requestAnimationFrame(seen);
+</script>
+</body>
+</html>

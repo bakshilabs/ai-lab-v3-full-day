@@ -1,0 +1,34 @@
+picture 01-board.jpg, step board
+passes: 6 cards on the board
+picture 02-card-large.jpg, step board
+passes: the first prompt is the writer's, word for word
+picture 03-q1.jpg, step q1
+picture 04-q1-yes.jpg, step q1
+passes: the second prompt is the record's
+picture 05-q2.jpg, step q2
+picture 06-q2-hint.jpg, step q2
+picture 07-q2-other.jpg, step q2
+picture 08-q2-yes.jpg, step q2
+passes: the third prompt is the record's
+picture 09-q3.jpg, step q3
+picture 10-q3-other.jpg, step q3
+picture 11-q3-shown.jpg, step q3
+picture 12-after.jpg, step after
+picture 13-postcard.jpg, step postcard
+passes: the stamp is false
+picture 14-send.jpg, step send
+picture 15-stutter.jpg, step stutter
+picture 16-stutter-2.jpg, step stutter-2
+picture 17-choices.jpg, step choices
+picture 18-my-discoveries.jpg, step choices
+picture 19-choices-again.jpg, step choices
+kept [{"answers":[0,2,1],"hints":[false,true,false],"seen":true},"{\"attempt\":1,\"complete\":true,\"badge\":\"martian-farmer\",\"postcard\":true,\"stamp\":false}",114583]
+passes: the first answer to each question is kept
+counts {"moveOn":1,"decisions":3,"nexts":4,"longestWait":3.8,"firstAction":32.3}
+passes: the last button leads to the map of Mars
+FAULT: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+FAULT: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+picture 20-mars-map.jpg, step 
+the shared map of Mars itself reported 2 missing files, which are not this level's
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/8-closing/pictures/play-none-1280x720-20261223-115123/sheet.jpg

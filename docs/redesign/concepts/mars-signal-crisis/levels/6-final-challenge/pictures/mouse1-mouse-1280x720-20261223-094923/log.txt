@@ -1,0 +1,25 @@
+ok: the middle of check 2
+ok: the middle of check 4
+ok: check 1 comes out by drag
+ok: check 3 comes out by click
+picture 01-middles.jpg | plate | next: nothing | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+living thing 0: moved
+picture 02-hover.jpg | plate | next: nothing | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+living thing 1: moved
+living thing 2: moved
+living thing 3: moved
+living thing 4: moved
+living thing 9: moved
+living thing 12: moved
+living thing 13: moved
+living thing 15: moved
+living thing 18: moved
+living thing 19: nothing moved
+living thing 20: moved
+living thing 21: moved
+living thing 23: moved
+ok: the middle of a ring
+counts {"moveOn":0,"next":0,"decisions":1,"longestWait":3000,"repeats":0,"runs":0,"first":{"what":"ring","ms":9203},"t0":10708}
+record null
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/6-final-challenge/pictures/mouse1-mouse-1280x720-20261223-094923

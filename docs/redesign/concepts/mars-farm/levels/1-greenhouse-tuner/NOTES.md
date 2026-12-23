@@ -52,3 +52,11 @@ Is it long enough? Yes. Does it need more activities? No. Proud? Not quite: Yusu
 - **Does it need more activities or scenes?** No. The second crop turns the first answer over, and that is the scene the level needs.
 - **Are you proud of your work?** Yes, with the sign of too much light as the part I would look at first if the plants are drawn again.
 - **Are you impressed by the experience a child will have?** Yes. The child turns everything up to 4, sees the plant burn, finds the balance, and then sees the same care ruin the lettuce.
+
+## After the design agent's fifteen repairs (23 December 2026)
+
+- All fifteen repairs of `ANSWERS.md` are in. The sample and `--again` paths were played again at both sizes, `--showme`, `--signs` and the careful and careless mouse at 1280 by 720, and the careful mouse at 1366 by 768. The last run of each found no faults.
+- **The counts now:** 2 presses that only move on (2 expected), 3 presses of "Next" (4 expected, because the button after the lettuce is now a story button), and 5 decisions.
+- **One figure did not come out as written:** leaves rolled to the width that was asked for could not be seen at this size, so they are about twice as wide.
+- **Still weak:** too little water by one setting is faint when the colours are taken away. Eight of the nineteen pictures of the sample path are just over the limit of the colour check (at most 0.087 per cent, where 0.05 is allowed), on the soft edges of the plants and of Yusuf's tools.
+- **The proud test, round 4:** long enough, yes; more activities, no; proud, yes; impressed, yes.

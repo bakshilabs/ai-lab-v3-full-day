@@ -1,0 +1,77 @@
+ok    d1-speaks: the band is empty while somebody says "I work at night, and the lorries on the Port Road wake me in the daytime."
+ok    d1-speaks: the words had not changed after 3 seconds
+ok    d1-idea: the band is empty while somebody says "I think a wall along the road would keep the noise out."
+ok    d1-idea: the words had not changed after 3 seconds
+ok    d1-see: nothing lies over anything else 
+ok    d1-see: the turning outline is on see
+note  only 0.0 seconds of the film d1-see-film were left, so Pause was not checked here
+ok    d1-first-card: Florence says "The lorry went by, and Halima’s curtain twitched as the noise woke her. This card is what Halima asked for, and the faces on it show who else it would change things for."
+ok    d1-first-card: nothing lies over anything else 
+ok    d1-first-card: the turning outline is on face-wall-amir
+ok    the next press at d1 is the tabbed face
+ok    d1-first-card: the words had not changed after 3 seconds
+ok    the card wall is chosen and its ghost stands in the street
+ok    ghost of wall: nothing lies over anything else 
+ok    ghost of wall: the turning outline is on build
+note  only 2.0 seconds of the film d1-film were left, so Pause was not checked here
+ok    d1 wall, halima now: The wall kept the noise out, and Halima slept soundly. (mark 2, model 2)
+ok    d1 wall, amir now: Nobody on the road could see Amir’s sign, and his loaves stayed on the counter. (mark 0, model 0)
+ok    "Keep it" is not the next press after wall
+ok    result of wall: Florence says "[N3] [N4]"
+ok    result of wall: nothing lies over anything else 
+ok    result of wall: the turning outline is on nothing
+ok    d1-wall: the words had not changed after 3 seconds
+note  the film d1-gateway-film had ended before Pause could be found; the machine is slow, so Pause was not checked here
+note  the slip had gone before it could be measured
+ok    d1 gateway, halima now: Some rumble came through the gateway, but Halima still got some sleep. (mark 1, model 1)
+ok    d1 gateway, amir now: People could see Amir’s sign through the gateway, and some of them came in. (mark 1, model 1)
+ok    "Keep it" is the next press after gateway
+ok    result of gateway: Florence says "[N3] [N4]"
+ok    result of gateway: nothing lies over anything else 
+ok    result of gateway: the turning outline is on keep
+ok    after the ring was dragged: gateway stands
+ok    d1 wall, halima now: The wall kept the noise out, and Halima slept soundly. (mark 2, model 2)
+ok    d1 wall, amir now: Nobody on the road could see Amir’s sign, and his loaves stayed on the counter. (mark 0, model 0)
+ok    "Keep it" is not the next press after wall
+ok    result of wall: Florence says "[N3] [N4]"
+ok    result of wall: nothing lies over anything else 
+ok    result of wall: the turning outline is on nothing
+ok    after the small photograph was clicked: wall stands
+ok    a card waits: Florence says "You can put that neighbour’s card on my slip and ask me again."
+ok    d1-card-waits: the words had not changed after 3 seconds
+ok    amir is on the slip (drag)
+ok    Florence shows fix-wall, fix-hedge, fix-crossing
+ok    three cards: Florence says "Now you have asked me to think about Halima and Amir, so here are two more ways."
+ok    d1-cards: nothing lies over anything else 
+ok    d1-cards: the turning outline is on nothing
+ok    no card is marked between the three
+ok    d1-cards: the words had not changed after 3 seconds
+ok    the card hedge is chosen and its ghost stands in the street
+ok    ghost of hedge: nothing lies over anything else 
+ok    ghost of hedge: the turning outline is on nothing
+ok    Pause holds the film d1-film at 7.1 of 8 seconds
+ok    d1 hedge, halima now: Today The young trees softened the noise a little, and Halima slept better than before. (mark 1, model 1)
+ok    d1 hedge, halima then: By next season The hedge grew thick and leafy, and Halima slept soundly while birds hopped about in it. (mark 2, model 2)
+ok    "Keep it" is the next press after hedge
+ok    result of hedge: Florence says "[N3]"
+ok    result of hedge: nothing lies over anything else 
+ok    result of hedge: the turning outline is on keep
+FAULT the slip "You used what you found out from a neighbour to choose a fix that left nobody not happy." covers nothing that can be pressed card-amir
+ok    d1-greta: the band is empty while somebody says "Tovi has a problem too, so let’s go and see him at the steps."
+ok    d1-greta: the words had not changed after 3 seconds
+ok    d2-speaks: the band is empty while somebody says "My friends and the big green are up there, and the ramp is right at the far end."
+ok    d2-speaks: the words had not changed after 3 seconds
+ok    d2-idea: the band is empty while somebody says "Could you build a ramp straight down, right here by the steps?"
+ok    d2-idea: the words had not changed after 3 seconds
+ok    d2-see: nothing lies over anything else 
+ok    d2-see: the turning outline is on see
+note  only 0.4 seconds of the film d2-see-film were left, so Pause was not checked here
+ok    d2-first-card: Florence says "Tovi had to go all the way along to the far ramp, and you can count the long way in dots. This card is what Tovi asked for, and the faces on it show who else it would change things for."
+ok    d2-first-card: nothing lies over anything else 
+ok    d2-first-card: the turning outline is on face-left-wilf
+ok    the next press at d2 is the tabbed face
+ok    d2-first-card: the words had not changed after 3 seconds
+FAULT waited 120 seconds for button face-straight-wilf; the step is d2-first-card
+STOPPED stuck: button face-straight-wilf
+careful at 1280 by 720: 26 pictures, 3 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/4-resident-challenges/pictures/play-careful-1280-b/sheet.jpg

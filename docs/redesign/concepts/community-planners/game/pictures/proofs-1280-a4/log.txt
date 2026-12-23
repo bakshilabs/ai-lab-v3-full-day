@@ -1,0 +1,31 @@
+ok    reward-no-stamp: the postcard and the badge are whole
+ok    reward-no-stamp: nothing is kept for a stamp
+ok    reward-stamp: the postcard and the badge are whole
+ok    reward-stamp: the stamp is there
+ok    reward-fact: the postcard and the badge are whole
+ok    reward-fact: the stamp is there
+ok    the first press of "Next" shows the whole reward at once
+ok    the next press goes on
+my-discoveries-part-way: {"faults":[],"found":2,"items":12,"stamp":false,"post":false,"badge":false,"turn":false,"figures":false}
+ok    my-discoveries-part-way: every word has its room
+ok    my-discoveries-part-way: no points and no figures
+ok    part-way: two are found, ten are clues, and nothing is shown or kept at the right
+my-discoveries-no-stamp: {"faults":[],"found":4,"items":12,"stamp":false,"post":true,"badge":true,"turn":false,"figures":false}
+ok    my-discoveries-no-stamp: every word has its room
+ok    my-discoveries-no-stamp: no points and no figures
+ok    finished without the stamp: the postcard and the badge, and no place for a stamp
+my-discoveries-stamp: {"faults":[],"found":10,"items":12,"stamp":true,"post":true,"badge":true,"turn":true,"figures":false}
+ok    my-discoveries-stamp: every word has its room
+ok    my-discoveries-stamp: no points and no figures
+ok    finished with the stamp: it is on the postcard, and the card can be turned over
+ok    "Close" puts the sheet away
+my-discoveries-all: {"faults":[],"found":12,"items":12,"stamp":true,"post":true,"badge":true,"turn":true,"figures":false}
+ok    my-discoveries-all: every word has its room
+ok    my-discoveries-all: no points and no figures
+ok    all twelve found: every sentence stands on the paper
+my-discoveries-played-again: {"faults":[],"found":1,"items":12,"stamp":true,"post":true,"badge":true,"turn":true,"figures":false}
+ok    my-discoveries-played-again: every word has its room
+ok    my-discoveries-played-again: no points and no figures
+ok    played again with one discovery: the stamp stays
+9 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/game/pictures/proofs-1280-a4/sheet.jpg

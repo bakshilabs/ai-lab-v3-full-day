@@ -206,3 +206,42 @@ Florence says: We have landed on Mars. Mars Expedition Studio is next, where you
    picture 147-studio-photograph-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
    picture 148-studio-sunset.jpg | step drive | outline on nothing
    picture 149-studio-high-step-sets-off.jpg | step drive | outline on nothing
+   FAULT Dawdle did not come to step
+   picture 150-studio-high-step.jpg | step drive | outline on nothing
+   Florence: There is a high ledge on the ridge, over there on the skyline.
+   picture 151-studio-camera-2.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 152-studio-camera-2-nearer.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 153-studio-photograph-2.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 154-studio-album.jpg | step album | outline on nothing
+   picture 155-studio-print.jpg | step print | outline on nothing
+   picture 156-studio-take-it-out.jpg | step print | outline on nothing
+   picture 157-studio-album-after.jpg | step album | outline on nothing
+   picture 158-studio-after-a-reload.jpg | step drive | outline on nothing
+   FAULT frame.waitForFunction: Frame was detached
+   no counts Cannot read properties of null (reading 'times')
+   minutes on the wall clock 24.6
+picture 160-chart-before-closing.jpg
+Florence says: Your album is saved. Blue at Sunset is next, where we look back at landing day. | marks {"flags":4,"bouncers":2,"glides":1,"descents":1,"changes":2,"petrel":1,"flag":1,"dawdle":1}
+== closing
+   picture 161-closing-arrive.jpg | step arrive | outline on BUTTON btn sun ins-next Next
+   picture 162-closing-debrief.jpg | step debrief | outline on BUTTON btn sun next Go on
+   picture 163-closing-debrief-2.jpg | step debrief-2 | outline on BUTTON btn sun next Go on
+   picture 164-closing-ask.jpg | step ask | outline on BUTTON btn sun ins-next Next
+   picture 165-closing-q1.jpg | step q1 | outline on nothing
+   picture 166-closing-q1-hint.jpg | step q1 | outline on BUTTON btn dq-on Go on
+   picture 167-closing-q1-yes.jpg | step q1 | outline on BUTTON btn sun next dq-on Next question
+   picture 168-closing-q2-clue.jpg | step q2 | outline on nothing
+   picture 169-closing-q2-yes.jpg | step q2 | outline on BUTTON btn sun next dq-on Next question
+   picture 170-closing-q3.jpg | step q3 | outline on nothing
+   picture 171-closing-q3-b.jpg | step q3 | outline on BUTTON btn dq-on Go on
+   picture 172-closing-q3-shown.jpg | step q3 | outline on BUTTON btn sun next dq-on Go on
+   picture 173-closing-reveal.jpg | step reveal | outline on BUTTON btn sun next Go on
+   FAULT frame.waitForFunction: Timeout 240000ms exceeded.
+   picture 174-closing-failed.jpg | step reveal | outline on BUTTON btn sun next Keep the postcard
+   milliseconds from the evidence to its mark []
+   counts {"moveOn":2,"decisions":3,"nexts":2,"longestWait":0,"firstAction":86.6,"failed":0}
+   record {"colour":"violet","trainer":{"sort":{"e1":{"child":true,"beady":true,"truth":true},"e2":{"child":false,"beady":false,"truth":false},"e3":{"child":false,"beady":false,"truth":false},"t3":{"child":true,"beady":true,"truth":false},"t4":{"child":false,"beady":false,"truth":true}},"tries":[{"added":["d1","d2","d3"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":72,"ok":false},{"id":"t5","safe":true,"confidence":97,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2},{"added":["d4","d6","d7"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":false,"confidence":99,"ok":true},{"id":"t4","safe":true,"confidence":99,"ok":true},{"id":"t5","safe":false,"confidence":97,"ok":true},{"id":"t6","safe":true,"confidence":99,"ok":true}],"right":6}],"kept":["d4","d6","d7"],"knowsSlopes":true,"looked":true,"paired":true,"first":{"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":73,"ok":false},{"id":"t5","safe":true,"confidence":95,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2}},"scout":{"opened":{"A":["slope","drive"],"B":[],"C":["beady","slope","rocks","drive"],"D":["beady"]},"tried":["C","D"],"pinned":["C","A"],"failed":[{"rank":["D","C","A","B"],"place":"D"}],"rank":["C","A","D","B"],"first":"C","second":"A","beadyPick":"A","plans":[["C","A","D","B"]]},"fusion":{"set":1,"m1":{"peg":"camera","ok":true,"looked":["strip","swing"],"strip":true,"used":39.7,"ranout":false},"m2":{"peg":"ping","ok":true,"looked":["ping"],"strip":false,"used":29.8,"ranout":false},"m3":{"peg":"gauge","ok":true,"looked":["ping","hold"],"strip":false,"used":35.2,"ranout":false,"holdFirst":true,"held":true},"bouncers":[{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":1},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":2}],"first":{"set":1,"m1":{"peg":"camera","ok":true,"looked":["strip","swing"],"strip":true,"used":39.7,"ranout":false},"m2":{"peg":"ping","ok":true,"looked":["ping"],"strip":false,"used":29.8,"ranout":false},"m3":{"peg":"gauge","ok":true,"looked":["ping","hold"],"strip":false,"used":35.2,"ranout":false,"holdFirst":true,"held":true},"bouncers":[{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":1},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":2}]}},"storm":{"dir":"west","set":1,"approaches":[{"set":1,"off":0,"good":true,"aim":"C","lever":"dish","changes":[{"lever":"dish","at":2712}],"cards":["12:50"],"compared":true,"from":0}],"failed":0,"aim":"C","first":{"set":1,"off":0,"good":true,"aim":"C","lever":"dish","changes":[{"lever":"dish","at":2712}],"cards":["12:50"],"compared":true,"from":0}},"descent":{"attempts":[{"set":1,"gates":[{"gate":1,"again":false,"views":[],"both":false,"hovers":0,"used":13,"choice":"guide","spot":1},{"gate":2,"again":false,"views":[1],"both":false,"hovers":0,"used":4.2,"choice":"guide","spot":1},{"gate":3,"again":false,"views":[3,1],"both":true,"hovers":1,"used":21.1,"choice":"own","spot":1}],"alarms":0,"fuel":60.4,"landed":true,"events":[{"kind":"gate","gate":1,"again":false,"over":1,"own":false,"cost":3.25,"move":false,"reading":[true,97]},{"kind":"gate","gate":2,"again":false,"over":1,"own":false,"cost":1.05,"move":false,"reading":[true,97]},{"kind":"gate","gate":3,"again":false,"over":1,"own":true,"cost":5.275,"move":false,"reading":[false,96]},{"kind":"end","over":1,"landed":true}]}],"practice":[],"first":{"set":1,"gates":[{"gate":1,"again":false,"views":[],"both":false,"hovers":0,"used":13,"choice":"guide","spot":1},{"gate":2,"again":false,"views":[1],"both":false,"hovers":0,"used":4.2,"choice":"guide","spot":1},{"gate":3,"again":false,"views":[3,1],"both":true,"hovers":1,"used":21.1,"choice":"own","spot":1}],"alarms":0,"fuel":60.4,"landed":true,"events":[{"kind":"gate","gate":1,"again":false,"over":1,"own":false,"cost":3.25,"move":false,"reading":[true,97]},{"kind":"gate","gate":2,"again":false,"over":1,"own":false,"cost":1.05,"move":false,"reading":[true,97]},{"kind":"gate","gate":3,"again":false,"over":1,"own":true,"cost":5.275,"move":false,"reading":[false,96]},{"kind":"end","over":1,"landed":true}]},"fuel":60.4},"touchdown":{"truth":"rock","order":["set","aside","rise"],"choice":"rise","failed":false,"used":8,"left":52,"first":{"choice":"rise","truth":"rock","used":8,"left":52,"failed":false,"mark":"tick","fooled":"beady","place":"right","level":true},"flag":"foot"},"mission":{"complete":"2026-12-23T08:40:33.588Z"},"creative":{"opened":true}}
+   minutes on the wall clock 13.9
+after "Finish" the page is /mars-landing/game/index.html
+picture 175-chart-map-of-mars.jpg
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/game/pictures/play-straight-1280x720-20261223-073819/sheet.jpg | pictures 175 | slips 5 | faults 3

@@ -1,0 +1,42 @@
+passes: "Next" is there after "Show me"
+passes: the middle of the ring on bin opened its note
+passes: the middle of the ring on tank opened its note
+passes: the middle of the ring on wheel opened its note
+passes: the middle of the ring on bottle opened its note
+passes: the middle of the ring on lamp opened its note
+passes: the middle of the ring on heater opened its note
+passes: the middle of the ring on plant opened its note
+passes: the middle of the ring on tomato opened its note
+passes: the middle of the ring on tester opened its note
+passes: the middle of the ring on dibber opened its note
+passes: the middle of the ring on card opened its note
+passes: picture 1 of the logbook opened
+passes: picture 2 of the logbook opened
+passes: picture 3 of the logbook opened
+passes: "Pause" for 10 seconds: nothing moved
+picture 01-paused.jpg, step search
+passes: picture 4 of the logbook opened
+passes: picture 5 of the logbook opened
+passes: picture 6 of the logbook opened
+  8 more have a button in front of them
+passes: 8 of 8 things that are only alive moved under the pointer
+passes: click and then click: the bin has its tag and the heater has none
+picture 02-careful-one.jpg, step tag-wrong
+passes: a tag let go on nothing slides back
+passes: a tag comes off by its pin
+picture 03-careful-all.jpg, step big
+picture 04-careful-result.jpg, step result
+passes: a second visit starts at once after "Skip the instructions"
+  careless: search
+  careless: tag-wrong
+  careless: tag-1
+  careless: to-result
+  careless: result
+passes: Florence's box was never empty (0 times)
+steps seen by the careless hand: search, tag-wrong, tag-1, to-result, result
+picture 05-careless-result.jpg, step result
+counts {"moveOn":1,"decisions":2,"nexts":0,"longestWait":6.5,"firstAction":15.9}
+record {"spotter":{"case":"giant","opened":[1,5,3,4],"looked":["tank","bin","lamp","dibber"],"potted":[],"tags":[{"on":"bottle","kind":"F"}],"wrong":1,"big":false,"first":null,"last":{"tags":[{"on":"bottle","kind":"F"}],"big":false},"tries":2}}
+discoveries {"v":1,"got":{"spot.inspect":1,"spot.test":1,"spot.hack":1},"card":0,"told":0}
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/3-shortcut-spotter/pictures/mouse-1280x720-20261223-100741/sheet.jpg

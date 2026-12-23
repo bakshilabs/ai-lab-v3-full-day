@@ -1,0 +1,26 @@
+picture 01-told-1.jpg | told-1 | next: next | Pebble is carrying a new camera lens to the Cliff Station, and it has two orders on its board.
+picture 02-told-2.jpg | told-2 | next: next | A rover obeys the newest order that carries the crest. Click an order to see where it came from.
+picture 03-try.jpg | try | next: stamp | The stamp cancels an order. Drag it onto a card, or click the stamp and then the card. Nothing reaches Pebble until you send the message.
+picture 04-r1-look.jpg | r1-look | next: order-0 | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 05-r1-strip.jpg | r1-strip | next: order-1 | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 06-r1-sheet.jpg | r1-look | next: order-0 | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 07-r1-sent.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 08-r1-sand.jpg | r1-sand | next: tow | No message was sent, so Pebble followed the false order and stopped itself in the soft sand.The rover reached the soft sand and is stuck. It will be towed back, and you can run the road again.
+picture 09-r1-question.jpg | r1-question | next: back | Pebble cannot carry out that order from where it is, so it is waiting.
+picture 10-r1-result.jpg | r1-result | next: finish | You cancelled the false order in time. Pebble took the ridge road, and the camera lens arrived.
+missing words shown [W2.28]
+picture 11-second.jpg | second | next: hold | You cancelled the false order in time. Pebble took the ridge road, and the camera lens arrived.
+picture 12-told-3.jpg | told-3 | next: last | Tumble’s two orders have the same crest, the same heading and the same style. Neither of them is marked urgent.
+picture 13-r2-look.jpg | r2-look | next: order-0 | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 14-lost.jpg | lost | next: hold | A gust of dust knocked the road dish on North Mast, so the ground beam is down. Kite, our satellite, can carry a message when it is overhead.
+picture 15-r2-plans.jpg | r2-plans | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 16-r2-preview.jpg | r2-kite | next: send | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 17-r2-kite.jpg | r2-kite | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 18-r2-question.jpg | r2-question | next: nothing | Tumble cannot carry out that order from where it is, so it is waiting.
+picture 19-r2-go.jpg | r2-go | next: nothing | The order left on Tumble’s board is the one that came in at the sky bowl.
+picture 20-r2-result.jpg | r2-kite | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 21-end.jpg | end | next: end | Pebble took the ridge road and delivered the camera lens.Tumble came back from the dune cut and took the marked road.
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":9151.39999999851}
+record null
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/2-rover-rescue/pictures/g-ats-1280x720-20261223-113129

@@ -9,3 +9,10 @@ result {"hooks":["N9",null,null,null],"end":{"plates":5,"good":3,"tanks":{"green
 passes: the drinking tank is not under 80
 passes: the count over the plates is the plates that are filled, 5
 FAULT: page error: ART[id] is not a function     at paint (http://localhost:9463/concepts/mars-farm/dome/frame.js:24:99)     at http://localhost:9463/concepts/mars-farm/dome/frame.js:44:614
+FAULT: stopped: waited for "hang", and the step is "marks"
+picture 06-stopped.jpg, step marks
+counts {"moveOn":0,"decisions":3,"nexts":0,"longestWait":4.2,"firstAction":14.2}
+record {"storm":{"asked":[],"tries":[{"hooks":["N9",null,null,null],"end":{"plates":5,"good":3,"tanks":{"green":0,"drink":90},"health":0,"floatAt":null},"marks":["cross","cross","dash","cross"]}],"first":{"hooks":["N9",null,null,null],"marks":["cross","cross","dash","cross"]},"last":{"hooks":["N9",null,null,null],"marks":["cross","cross","dash","cross"],"end":{"plates":5,"good":3,"tanks":{"green":0,"drink":90},"health":0,"floatAt":null}}}}
+discoveries null
+2 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/6-storm-season/pictures/play-again-1280x720-20261223-084453/sheet.jpg

@@ -1,0 +1,28 @@
+ok    a double click on "Next" does nothing more
+ok    clicks on nothing change nothing
+note  9 toys can be met: bus,building,tree,building,building,building,tree,tree,tree
+note  a neighbour stands in front of a toy and was asked
+FAULT tovi says the wish and the card for bikes is on the slip
+FAULT the band is empty while a neighbour speaks
+ok    wish-tovi: the papers cover no face, tab, place or photograph 
+ok    a double click on "Ask Florence" does not also use the plan
+ok    the plan is used once: stall,play,-,bikes
+ok    bikes from 3 to away with two clicks: stall,play,-,bikes became stall,play,-,-
+FAULT stall from stall to 3 with two clicks: stall,play,-,- became stall,play,-,-
+ok    bench from bench to 3: stall,play,-,- became stall,play,-,bench
+FAULT play from play to 0: stall,play,-,bench became stall,play,-,bench
+ok    stall from 0 to 3: stall,play,-,bench became bench,play,-,stall
+FAULT the Square is as the child left it after a reload: bench,play,-,stall
+ok    Pause holds the film at 6.0 of 12 seconds
+ok    a double click starts one Saturday
+ok    Pause holds the film at 4.0 of 6 seconds
+ok    the list has five rows
+ok    row wilf agrees with the model (2): Wilf sat on his bench in the shade and watched a bird. ✓
+ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+ok    row amir agrees with the model (2): Amir sold buns from his stall, and people stopped as they passed. ✓
+ok    row halima agrees with the model (1): There was no quiet garden yet, so Halima stood at the edge of the Square. –
+ok    row tovi agrees with the model (1): There were no bike stands yet, so Tovi waited at the edge with his bike. –
+ok    saturday-2: the papers cover no face, tab, place or photograph 
+ok    "Skip the instructions" goes to the Square
+mouse at 1280 by 720: 11 pictures, 5 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/5-final-challenge/pictures/mouse-1280-c-1248/sheet.jpg

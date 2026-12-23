@@ -1,0 +1,337 @@
+---- 0-opening
+15 of 15 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-title.jpg | 
+picture 02-map.jpg | Click the sign “Mars Base” and we will ride to the base.
+waited 3 s on map: the words did not change
+picture 03-ride-1.jpg | The lander is behind us now. The base under the cliff is the first home on Mars that was built to stay.
+picture 04-briefing.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+waited 3 s on briefing: the words did not change
+picture 05-stripe-coral.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 06-stripe-teal.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 07-flag.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 08-flag-fern.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 09-chain-1.jpg | First there is a sensor in the room, and it measures the heat.
+waited 3 s on chain-1: the words did not change
+picture 10-chain-2.jpg | Next a pipe carries the sensor’s number to Keeper. That number is called data.
+waited 3 s on chain-2: the words did not change
+picture 11-chain-3.jpg | Then a brain card works out what the number means. Engineers call a brain like this a model.
+waited 3 s on chain-3: the words did not change
+picture 12-chain-4.jpg | After that, Keeper decides what to do.
+waited 3 s on chain-4: the words did not change
+picture 13-chain-5.jpg | Last, a machine does it, and here the machine is the heater. This is called the action.
+waited 3 s on chain-5: the words did not change
+picture 14-cold.jpg | The sensor on the wall shows 21 degrees. There is frost on the window, and you can see Idris’s breath.
+waited 3 s on cold: the words did not change
+picture 015-base-before-hunt.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+plates hunt opening
+---- 1-sensor-hunt
+58 of 58 sentences are in WORDS-WRITTEN.md letter for letter
+picture 16-told-1.jpg | Each room has a sensor. Keeper only knows what its sensors tell it.
+waited 3 s on told-1: the words did not change
+picture 17-told-2.jpg | Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+waited 3 s on told-2: the words did not change
+picture 18-told-2-done.jpg | Your tester in the middle of the room showed that the air was at 8.
+picture 19-base.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+figures at base agree with the instruments: 21, 16
+picture 20-bunk.jpg | When you looked, the heat sensor in the Bunk Room showed 21 degrees.
+figures at bunk agree with the instruments: 21
+picture 21-bunk-card.jpg | When you looked, the heat sensor in the Bunk Room showed 21 degrees.
+picture 22-tester-in-the-hand.jpg | When you looked, the heat sensor in the Bunk Room showed 21 degrees.
+picture 23-slip.jpg | With your tester beside it, the sensor showed 21, but your tester showed 9.
+the slip covers nothing that can be pressed
+picture 24-bunk-beside.jpg | With your tester beside it, the sensor showed 21, but your tester showed 9.
+figures at bunk-beside agree with the instruments: 21, 9
+picture 25-bunk-mug-film.jpg | You held the warm mug to the sensor, and the sensor’s figure stayed at 21.
+picture 26-bunk-mug.jpg | You held the warm mug to the sensor, and the sensor’s figure stayed at 21.
+figures at bunk-mug agree with the instruments: 21
+picture 27-base-again.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+picture 28-common.jpg | When you looked, the heat sensor in the Common Room showed 16 degrees.
+figures at common agree with the instruments: 16
+picture 29-common-card.jpg | When you looked, the heat sensor in the Common Room showed 16 degrees.
+picture 30-common-mug-film.jpg | You held the warm mug to the sensor, and the sensor’s figure went up and came back down.
+picture 31-common-mug.jpg | You held the warm mug to the sensor, and the sensor’s figure went up and came back down.
+picture 32-slip.jpg | When you looked, the air sensor in the Air Room showed 9.
+the slip covers nothing that can be pressed
+picture 33-air-card.jpg | When you looked, the air sensor in the Air Room showed 9.
+picture 34-film-new-sensor.jpg | The new sensor shows 9 degrees. The old one was stuck at 21, and your test showed it.
+picture 35-new-sensor-held.jpg | The new sensor shows 9 degrees. The old one was stuck at 21, and your test showed it.
+figures at new-sensor-held agree with the instruments: 9, 21
+picture 36-film-heater.jpg | Emeka has turned the heater on by hand, and the new sensor now shows 19 degrees.
+picture 37-slip.jpg | Emeka has turned the heater on by hand, and the new sensor now shows 19 degrees.
+the slip covers nothing that can be pressed
+picture 38-named-right.jpg | Emeka has turned the heater on by hand, and the new sensor now shows 19 degrees.
+figures at named-right agree with the instruments: 19
+picture 39-hunt-2-told.jpg | It is breakfast time in the Common Room, and Mei cannot stop yawning.
+waited 3 s on hunt-2-told: the words did not change
+picture 40-hunt-2.jpg | With your tester beside it, the sensor showed 9, and your tester showed 9 too.
+figures at hunt-2 agree with the instruments: 9, 9
+picture 41-hunt-2-card.jpg | With your tester beside it, the sensor showed 9, and your tester showed 9 too.
+picture 42-hunt-2-table.jpg | Your tester at the table showed that the air was at 4.
+figures at hunt-2-table agree with the instruments: 4
+picture 43-move.jpg | Put the air sensor in one of the yellow places. You can drag it there, or click the sensor and then click a place.
+picture 44-film-door.jpg | Your tester at the table showed that the air was at 4.
+picture 45-place-door.jpg | The air sensor by the door shows 6, so Keeper turned the air maker up a little.
+picture 46-place-pillar.jpg | The air sensor on the pillar showed 4, so Keeper turned the air maker up. Now the sensor shows 8.
+picture 47-strip-door-again.jpg | The air sensor by the door shows 6, so Keeper turned the air maker up a little.
+picture 48-kept.jpg | The air sensor on the pillar showed 4, so Keeper turned the air maker up. Now the sensor shows 8.
+picture 49-handover.jpg | The new sensor in the Bunk Room shows 19 degrees on its own window. Nothing from it is reaching Keeper.
+figures at handover agree with the instruments: 19
+counts {"nexts":4,"moveOn":2,"decisions":13,"tests":4,"chimed":true,"firstAction":149.27830000000074,"longest":20.514800000000744,"seconds":1517.6503999999984}
+record {"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false}
+steps told-1 told-2 base bunk base common base air base bunk new-sensor named-right hunt-2-told hunt-2 move place-door move place-pillar kept handover
+on the device {"mark":{"stripe":"teal","flag":"fern"},"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false}} | {"done":[0,1],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.measure":1,"sensor.source":1},"card":0,"told":0}
+FAULT: the level is not in the list of finished levels
+1 faults in 1-sensor-hunt
+picture 050-base-before-pipes.jpg | You tested the stuck sensor and then you named it.
+plates hunt pipes opening
+---- 2-data-pipes
+33 of 33 sentences are in WORDS-WRITTEN.md letter for letter
+picture 51-told-1.jpg | You are under the floor now. The lit shapes in the pipes are the sensors’ data on its way to Keeper.
+waited 3 s on told-1: the words did not change
+picture 52-told-2.jpg | A triangle is heat data, a drop is water data and a ring is air data.
+waited 3 s on told-2: the words did not change
+picture 53-told-3.jpg | Click “Send the data” and watch where it goes.
+waited 3 s on told-3: the words did not change
+picture 54-as-found-running.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 55-as-found-upstairs.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 56-as-found.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+model {"heat":"open","water":"in:water","air":"in:air"} figure under the window – {"J1":"B","J2":"A","J3":"A","J4":"A"}
+picture 57-choose-a-signal.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 58-tracing.jpg | The heat signal ran out of an open pipe end.
+picture 59-traced.jpg | The heat signal ran out of an open pipe end.
+picture 60-turned.jpg | The heat signal ran out of an open pipe end.
+picture 61-heat-in-water-running.jpg | The heat number, 14, went to the water brain, and the tank only holds 10. The brain did the right thing for that number, so Scoot opened the drain.
+picture 62-heat-in-water-upstairs.jpg | The heat number, 14, went to the water brain, and the tank only holds 10. The brain did the right thing for that number, so Scoot opened the drain.
+picture 63-heat-in-water.jpg | The heat number, 14, went to the water brain, and the tank only holds 10. The brain did the right thing for that number, so Scoot opened the drain.
+model {"heat":"in:water","water":"in:water","air":"in:air"} figure under the window 14 {"J1":"A","J2":"A","J3":"A","J4":"A"}
+picture 64-round1-right-film.jpg | Every signal reached its own funnel and no other.The right data has reached the right brain, so the Bunk Room heater has come on by itself.
+picture 65-round1-done.jpg | Every signal reached its own funnel and no other.The right data has reached the right brain, so the Bunk Room heater has come on by itself.
+waited 3 s on round1-done: the words did not change
+picture 66-round2-new.jpg | Emeka has added some new parts to the pipes.
+waited 3 s on W58: the words did not change
+picture 67-round2-page.jpg | A coil makes data late, and the wide pipe is the quick way. A copier sends the same data to two places.
+waited 3 s on W60: the words did not change
+picture 68-round2.jpg | A coil makes data late, and the wide pipe is the quick way. A copier sends the same data to two places.
+picture 69-copy-in-air-running.jpg | The air brain was told two different numbers in turn, 14 and 8.
+picture 70-copy-in-air-upstairs.jpg | The air brain was told two different numbers in turn, 14 and 8.
+picture 71-copy-in-air.jpg | The air brain was told two different numbers in turn, 14 and 8.
+model {"heat":"in:heat","water":"in:water","air":"in:air","alarm":"in:alarm","copy":"in:air"} figure under the window 14 {"J1":"A","J2":"B","J3":"B","J4":"A","J5":"B","J6":"B"}
+picture 72-all-right-running.jpg | Every signal reached its own funnel and no other.
+picture 73-all-right-upstairs.jpg | Every signal reached its own funnel and no other.The wall in the Bunk Room now shows the heat.
+picture 74-all-right.jpg | Every signal reached its own funnel and no other.The wall in the Bunk Room now shows the heat.
+model {"heat":"in:heat","water":"in:water","air":"in:air","alarm":"in:alarm","copy":"wall:bunk"} figure under the window 14 {"J1":"A","J2":"A","J3":"B","J4":"A","J5":"B","J6":"A"}
+picture 75-alarm-8-running.jpg | A coil makes data late, and the wide pipe is the quick way. A copier sends the same data to two places.
+picture 76-strip-8.jpg | Keeper’s lamp turned after 8 seconds, because the bells went round the coil.The wall in the Bunk Room now shows the heat.
+picture 77-all-right-again.jpg | Every signal reached its own funnel and no other.The wall in the Bunk Room now shows the heat.
+model {"heat":"in:heat","water":"in:water","air":"in:air","alarm":"in:alarm","copy":"wall:bunk"} figure under the window 14 {"J1":"A","J2":"A","J3":"B","J4":"A","J5":"A","J6":"A"}
+picture 78-alarm-2-running.jpg | Keeper’s lamp turned after 2 seconds.The wall in the Bunk Room now shows the heat.
+picture 79-strip-2.jpg | Keeper’s lamp turned after 2 seconds.The wall in the Bunk Room now shows the heat.
+waited 3 s on strip: the words did not change
+picture 80-handover.jpg | The Bunk Room heater is clicking on and off every few seconds.
+waited 3 s on handover: the words did not change
+counts {"nexts":5,"moveOn":0,"decisions":7,"tests":9,"firstAction":99.41539999999851,"longest":18.690300000000747,"seconds":526.3808999999985}
+record {"sends1":3,"failed":["open","water","copy"],"round1":true,"j2":"A","j5":"A","j6":"A","alarm":2,"sends2":3}
+steps start told-1 told-2 told-3 sending round1 round1 sending round1 sending round1-done round2-new round2 sending round2 sending round2 testing strip round2 sending round2 testing strip handover
+on the device {"mark":{"stripe":"teal","flag":"fern"},"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false},"pipes":{"sends1":3,"failed":["open","water","copy"],"round1":true,"j2":"A","j5":"A","j6":"A","alarm":2,"sends2":3}} | {"done":[0,1,2],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.measure":1,"sensor.source":1,"pipes.fail":1,"pipes.trace":1,"pipes.verify":1},"card":0,"told":0}
+picture 081-base-before-brains.jpg | The heat data was running out of an open pipe end. You sent it to the heat funnel and put the heat on the Bunk Room wall.
+plates hunt pipes brains opening
+---- 3-wrong-brain
+42 of 42 sentences are in WORDS-WRITTEN.md letter for letter
+picture 82-told-1.jpg | Keeper has three cards, and each one is a different brain. Idris plugged them in without any labels.
+waited 3 s on told-1: the words did not change
+picture 83-told-2.jpg | Click a card to lift it, and read its back.
+picture 84-slip.jpg | Click a card to lift it, and read its back.
+the slip covers nothing that can be pressed
+picture 85-card-back.jpg | Click a card to lift it, and read its back.
+waited 3 s on card-back: the words did not change
+picture 86-told-3.jpg | You can run a day again with any card. Nothing on this bench changes the real base until you keep it.
+waited 3 s on told-3: the words did not change
+picture 87-bench-heat.jpg | You can run a day again with any card. Nothing on this bench changes the real base until you keep it.
+picture 88-heat-found-running.jpg | The Pattern brain switched the heater on and off 14 times. The room swung between 12 and 24 degrees, and Idris woke up four times.
+picture 89-heat-found.jpg | The Pattern brain switched the heater on and off 14 times. The room swung between 12 and 24 degrees, and Idris woke up four times.
+heat-found: pattern on last gives cross, as the model says
+picture 90-line-card-in.jpg | The Pattern brain switched the heater on and off 14 times. The room swung between 12 and 24 degrees, and Idris woke up four times.
+picture 91-heat-line-8-running.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.Engineers call each of these brains a model, and a model is built for one kind of job.
+picture 92-heat-line-8.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.Engineers call each of these brains a model, and a model is built for one kind of job.
+heat-line-8: line on last gives cross, as the model says
+picture 93-model-word.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.Engineers call each of these brains a model, and a model is built for one kind of job.
+waited 3 s on model-word: the words did not change
+picture 94-line-at-19.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.
+picture 95-heat-line-19-running.jpg | With your line at 19 degrees, the heater was on for 6 hours. The room stayed close to the line, and Idris slept well.
+picture 96-slip.jpg | With your line at 19 degrees, the heater was on for 6 hours. The room stayed close to the line, and Idris slept well.
+the slip covers nothing that can be pressed
+picture 97-heat-line-19.jpg | With your line at 19 degrees, the heater was on for 6 hours. The room stayed close to the line, and Idris slept well.
+heat-line-19: line on last gives tick, as the model says
+picture 98-heat-kept.jpg | The heater in the real Bunk Room now follows your line.
+picture 99-jobs.jpg | The heater in the real Bunk Room now follows your line.
+picture 100-power-job.jpg | Today the sun starts to fade at 13:00.
+picture 101-power-line-sunny-running.jpg | The Line brain passed the day called “A sunny day”.
+picture 102-power-line-sunny.jpg | The Line brain passed the day called “A sunny day”.
+power-line-sunny: line on sunny gives tick, as the model says
+picture 103-power-line-calm-running.jpg | The Line brain passed the day called “A calm night”.
+picture 104-power-line-calm.jpg | The Line brain passed the day called “A calm night”.
+power-line-calm: line on calm gives tick, as the model says
+picture 105-today-forecast.jpg | Today the sun starts to fade at 13:00.
+picture 106-power-line-today-running.jpg | This card passed both easy days, but it did not pass the real one.
+picture 107-power-line-today.jpg | This card passed both easy days, but it did not pass the real one.
+power-line-today: line on today gives cross, as the model says
+picture 108-three-strips.jpg | This card passed both easy days, but it did not pass the real one.
+waited 3 s on three-strips: the words did not change
+picture 109-power-tomorrow-today-running.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+picture 110-power-tomorrow-today.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+power-tomorrow-today: tomorrow on today gives tick, as the model says
+picture 111-earlier.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+picture 112-power-again-running.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+picture 113-power-again.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+power-again: tomorrow on today gives tick, as the model says
+picture 114-pump-job.jpg | Engineers call each of these brains a model, and a model is built for one kind of job.
+picture 115-pump-running.jpg | The Pattern brain knew the three knocks and the pause. After ten minutes it sent Scoot with the oil can, and the pump ran on.
+picture 116-pump.jpg | The Pattern brain knew the three knocks and the pause. After ten minutes it sent Scoot with the oil can, and the pump ran on.
+pump: pattern on morning gives tick, as the model says
+picture 117-rack.jpg | The Pattern brain knew the three knocks and the pause. After ten minutes it sent Scoot with the oil can, and the pump ran on.
+waited 3 s on rack: the words did not change
+picture 118-handover-film.jpg | The lights have gone out on supper, and Scoot is at the switch.
+picture 119-handover.jpg | The lights have gone out on supper, and Scoot is at the switch.
+counts {"nexts":5,"moveOn":1,"decisions":8,"tests":14,"firstAction":68.28730000000074,"longest":12.89479999999702,"seconds":970.6711999999992}
+record {"heat":{"card":"line","line":19,"runs":3},"power":{"card":"tomorrow","runs":5,"sawEasyFail":true},"pump":{"card":"pattern","runs":1}}
+steps start told-1 told-2 told-3 bench-heat running bench-heat bench-heat running model bench-heat running bench-heat jobs bench-power bench-power running bench-power bench-power running bench-power bench-power running power-held bench-power bench-power running bench-power earlier bench-power bench-power running bench-power jobs bench-pump running bench-pump rack handover
+on the device {"mark":{"stripe":"teal","flag":"fern"},"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false},"pipes":{"sends1":3,"failed":["open","water","copy"],"round1":true,"j2":"A","j5":"A","j6":"A","alarm":2,"sends2":3},"brains":{"heat":{"card":"line","line":19,"runs":3},"power":{"card":"tomorrow","runs":5,"sawEasyFail":true},"pump":{"card":"pattern","runs":1}}} | {"done":[0,1,2,3],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.measure":1,"sensor.source":1,"pipes.fail":1,"pipes.trace":1,"pipes.verify":1,"brain.assume":1,"brain.revise":1,"brain.real":1},"card":0,"told":0}
+picture 120-base-before-chase.jpg | Every job has the card that suits it, and you set the heat line at 19 degrees.
+plates hunt pipes chase opening
+---- 4-fault-chase
+36 of 36 sentences are in WORDS-WRITTEN.md letter for letter
+picture 121-told-1.jpg | Scoot only does what Keeper’s decision card says. So we start with the action and go backwards.
+waited 3 s on told-1: the words did not change
+picture 122-told-2.jpg | Click the action tile to open it.
+picture 123-open-action.jpg | In the action, the card “lights off in the Common Room” went in, and Scoot switched the lights off.
+waited 3 s on open-action: the words did not change
+picture 124-symptom-1.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+picture 125-slip.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+the slip covers nothing that can be pressed
+picture 126-storeroom.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+picture 127-slip.jpg | In the decision, the answer “the Common Room is empty” went in, and the card “lights off in the Common Room” came out.
+the slip covers nothing that can be pressed
+picture 128-open-decision.jpg | In the decision, the answer “the Common Room is empty” went in, and the card “lights off in the Common Room” came out.
+picture 129-open-brain.jpg | In the brain, “no movement for ten minutes” went in, and the answer “the Common Room is empty” came out.
+picture 130-open-data.jpg | At the sensor’s end of the data pipe there is movement in the Common Room. At Keeper’s end there is no movement.
+picture 131-slip.jpg | At the sensor’s end of the data pipe there is movement in the Common Room. At Keeper’s end there is no movement.
+the slip covers nothing that can be pressed
+picture 132-data-marked.jpg | At the sensor’s end of the data pipe there is movement in the Common Room. At Keeper’s end there is no movement.
+picture 133-repairing.jpg | You went back one stage at a time, from the action to the decision, the brain and the data. That is where the fault was.
+picture 134-lights-on.jpg | You went back one stage at a time, from the action to the decision, the brain and the data. That is where the fault was.
+picture 135-trail-1.jpg | You went back one stage at a time, from the action to the decision, the brain and the data. That is where the fault was.
+waited 3 s on trail-1: the words did not change
+picture 136-case-2.jpg | Scoot has found something new to do this evening, and it involves Gerald.
+waited 3 s on case-2: the words did not change
+picture 137-gerald-action.jpg | In the action, the card “water Gerald” went in, and Scoot poured water.
+picture 138-gerald-decision.jpg | In the decision, the answer “Gerald is thirsty” went in, and the card “water Gerald” came out.
+picture 139-gerald-brain.jpg | In the brain, soil at 1 went in, and the answer “Gerald is thirsty” came out.
+picture 140-gerald-data.jpg | At the soil sensor’s end of the pipe the soil is at 1, and at Keeper’s end it is at 1 too.
+picture 141-gerald-sensor.jpg | The soil in Gerald’s pot is soaking, but the soil sensor is lying on the rim of the saucer. Its window shows 1.
+picture 142-mending-sensor.jpg | Scoot has watered Gerald again all the same.
+picture 143-still-watering.jpg | Scoot has watered Gerald again all the same.
+picture 144-brain-again.jpg | This time 8 went into the brain, and “Gerald is thirsty” came out. The line on this card is at 9.
+picture 145-line.jpg | This time 8 went into the brain, and “Gerald is thirsty” came out. The line on this card is at 9.
+picture 146-trail-2.jpg | Scoot has stopped watering, and Gerald’s saucer has been emptied.
+waited 3 s on trail-2: the words did not change
+picture 147-handover.jpg | Supper is finished at last, and a line of dust is crossing the two moons.
+waited 3 s on handover: the words did not change
+picture 148-chase-it-again.jpg | Supper is finished at last, and a line of dust is crossing the two moons.
+counts {"nexts":5,"moveOn":0,"decisions":10,"tests":16,"firstAction":147.4165,"longest":23.02160000000149,"seconds":2267.2043999999987}
+record {"case1":{"opened":["action","decision","brain","data"],"changed":[],"found":true},"case2":{"opened":["action","decision","brain","data","sensor","brain","brain"],"changed":[],"first":"sensor","line":3}}
+steps start told-1 told-2 symptom-1 chase-1 chase-1 chase-1 chase-1 chase-1 chase-1 chase-1 repairing trail-1 case-2 chase-2 chase-2 chase-2 chase-2 chase-2 chase-2 chase-2 changing still-watering chase-2 chase-2 line line-result trail-2 handover again
+on the device {"mark":{"stripe":"teal","flag":"fern"},"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false},"pipes":{"sends1":3,"failed":["open","water","copy"],"round1":true,"j2":"A","j5":"A","j6":"A","alarm":2,"sends2":3},"brains":{"heat":{"card":"line","line":19,"runs":3},"power":{"card":"tomorrow","runs":5,"sawEasyFail":true},"pump":{"card":"pattern","runs":1}},"chase":{"case1":{"opened":["action","decision","brain","data"],"changed":[],"found":true},"case2":{"opened":["action","decision","brain","data","sensor","brain","brain"],"changed":[],"first":"sensor","line":3}}} | {"done":[0,1,2,3,4],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.measure":1,"sensor.source":1,"pipes.fail":1,"pipes.trace":1,"pipes.verify":1,"brain.assume":1,"brain.revise":1,"brain.real":1,"chase.symptoms":1,"chase.two":1,"chase.sequence":1},"card":0,"told":0}
+picture 149-base-before-crisis.jpg | You walked back along the chain and found the crossed pipes.
+plates hunt pipes chase crisis opening
+---- 5-life-support-crisis
+62 of 62 sentences are in WORDS-WRITTEN.md letter for letter
+picture 150-alarm.jpg | The storm is here.
+waited 3 s on alarm: the words did not change
+picture 151-told-1.jpg | Before you do anything for real, you can try each way of starting on the little base.
+waited 3 s on told-1: the words did not change
+picture 152-responses.jpg | Before you do anything for real, you can try each way of starting on the little base.
+picture 153-model-trace-film.jpg | On the little base, the crew went to the faults at once. After 3 minutes and 45 seconds the air gauge showed 8, the heat gauge 5 and the water gauge 3.
+picture 154-model-trace.jpg | On the little base, the crew went to the faults at once. After 3 minutes and 45 seconds the air gauge showed 8, the heat gauge 5 and the water gauge 3.
+picture 155-model-common-film.jpg | On the little base, everybody walked to the Common Room first, which took 30 seconds. After 4 minutes and 25 seconds the air gauge showed 7, the heat gauge 6 and the water gauge 4.
+picture 156-model-common.jpg | On the little base, everybody walked to the Common Room first, which took 30 seconds. After 4 minutes and 25 seconds the air gauge showed 7, the heat gauge 6 and the water gauge 4.
+picture 157-told-2.jpg | Open a room and click one stage of its line.
+waited 3 s on told-2: the words did not change
+picture 158-told-tried.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 159-air-line.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 160-air-inside-action.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 161-air-inside-decision.jpg | This is Keeper’s air decision. One side shows what the brain answered, and the other shows the card Keeper chose.
+picture 162-air-inside-brain.jpg | This is the air brain. One side shows what it was told, and the other shows what it answered.
+picture 163-air-inside-data.jpg | This is the air pipe. One side shows what went in at the sensor’s end, and the other shows what came out at Keeper’s end.
+picture 164-air-inside-sensor.jpg | This is the air sensor. One side shows what is in the room, and the other shows what the sensor says.
+picture 165-slip.jpg | The sensor shows 9, but your tester beside it shows 4.
+the slip covers nothing that can be pressed
+picture 166-air-second-source.jpg | The sensor shows 9, but your tester beside it shows 4.
+picture 167-air-flag-in-hand.jpg | The sensor shows 9, but your tester beside it shows 4.
+picture 168-air-flag-set.jpg | The sensor shows 9, but your tester beside it shows 4.
+picture 169-air-mended.jpg | The sensor was stuck because dust had blocked its opening. It is clear now.
+air: second 76, gauges {"air":"8","heat":"8","water":"8"}, as the model says
+picture 170-base-one-mended.jpg | The sensor was stuck because dust had blocked its opening. It is clear now.
+picture 171-heat-line.jpg | Open a room and click one stage of its line.
+picture 172-heat-inside-action.jpg | This is the heat machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 173-heat-inside-decision.jpg | This is Keeper’s heat decision. One side shows what the brain answered, and the other shows the card Keeper chose.
+picture 174-heat-inside-brain.jpg | This is the heat brain. One side shows what it was told, and the other shows what it answered.
+picture 175-heat-inside-data.jpg | This is the heat pipe. One side shows what went in at the sensor’s end, and the other shows what came out at Keeper’s end.
+picture 176-heat-flag-in-hand.jpg | This is the heat pipe. One side shows what went in at the sensor’s end, and the other shows what came out at Keeper’s end.
+picture 177-heat-flag-set.jpg | This is the heat pipe. One side shows what went in at the sensor’s end, and the other shows what came out at Keeper’s end.
+picture 178-heat-mended.jpg | A junction under the floor had been turned the wrong way. It has been turned back.
+heat: second 146, gauges {"air":"10","heat":"6","water":"6"}, as the model says
+picture 179-water-line.jpg | Open a room and click one stage of its line.
+picture 180-water-inside-action.jpg | This is the water machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 181-water-inside-decision.jpg | This is Keeper’s water decision. One side shows what the brain answered, and the other shows the card Keeper chose.
+picture 182-water-inside-brain.jpg | This is the water brain. One side shows what it was told, and the other shows what it answered.
+picture 183-water-flag-in-hand.jpg | This is the water brain. One side shows what it was told, and the other shows what it answered.
+picture 184-water-flag-set.jpg | This is the water brain. One side shows what it was told, and the other shows what it answered.
+picture 185-water-mended.jpg | The line on the brain card was set wrongly. Now you can drag it.
+water: second 216, gauges {"air":"10","heat":"10","water":"3"}, as the model says
+picture 186-water-line-set.jpg | With the line there, the pump has gone quiet.
+picture 187-result.jpg | Every repair you sent found a fault.
+waited 3 s on result: the words did not change
+picture 188-handover.jpg | The storm will blow all night.
+counts {"nexts":3,"moveOn":1,"decisions":5,"tests":15,"firstAction":137.2595,"longest":7.309,"seconds":1368.2796000000014}
+record {"set":"A","response":"trace","tried":["trace","common"],"repairs":[{"system":"air","stage":"sensor","right":true,"opened":true,"at":60},{"system":"heat","stage":"data","right":true,"opened":true,"at":130},{"system":"water","stage":"brain","right":true,"opened":true,"at":200}],"seconds":216,"lowest":{"air":8,"heat":6,"water":3},"wrong":0,"blind":0,"lost":0,"survived":true}
+steps start alarm told-1 responses model responses model responses base told-2 line-air line-air line-air line-air line-air line-air line-air line-air line-air line-air line-air base line-heat line-heat line-heat line-heat line-heat line-heat line-heat line-heat line-heat base line-water line-water line-water line-water line-water line-water line-water line-water won result handover
+on the device {"mark":{"stripe":"teal","flag":"fern"},"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false},"pipes":{"sends1":3,"failed":["open","water","copy"],"round1":true,"j2":"A","j5":"A","j6":"A","alarm":2,"sends2":3},"brains":{"heat":{"card":"line","line":19,"runs":3},"power":{"card":"tomorrow","runs":5,"sawEasyFail":true},"pump":{"card":"pattern","runs":1}},"chase":{"case1":{"opened":["action","decision","brain","data"],"changed":[],"found":true},"case2":{"opened":["action","decision","brain","data","sensor","brain","brain"],"changed":[],"first":"sensor","line":3}},"crisis":{"set":"A","response":"trace","tried":["trace","common"],"repairs":[{"system":"air","stage":"sensor","right":true,"opened":true,"at":60},{"system":"heat","stage":"data","right":true,"opened":true,"at":130},{"system":"water","stage":"brain","right":true,"opened":true,"at":200}],"seconds":216,"lowest":{"air":8,"heat":6,"water":3},"wrong":0,"blind":0,"lost":0,"survived":true}} | {"done":[0,1,2,3,4,5],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.measure":1,"sensor.source":1,"pipes.fail":1,"pipes.trace":1,"pipes.verify":1,"brain.assume":1,"brain.revise":1,"brain.real":1,"chase.symptoms":1,"chase.two":1,"chase.sequence":1,"crisis.responses":1,"crisis.sources":1,"crisis.evidence":1},"card":0,"told":0}
+picture 189-base-before-night.jpg | You went to the faults at once, so repairs were quick but the gauges fell fast. The storm took 3 minutes and 36 seconds, and the lowest gauge showed 3.
+plates hunt pipes chase crisis night opening
+---- 6-one-cause
+35 of 35 sentences are in WORDS-WRITTEN.md letter for letter
+picture 190-dark.jpg | It is 02:10, and the lights, the heat, the air and the water all changed in the same minute.
+waited 3 s on dark: the words did not change
+picture 191-told-1.jpg | The board shows all three lines. You can click any tile to open it.
+waited 3 s on told-1: the words did not change
+picture 192-board.jpg | The three glass gauges show 8, and all three are falling together.
+at the start: second 0, gauges {"air":"8","heat":"8","water":"8"}, as the model says
+picture 193-heat-brain.jpg | Two things went into the heat brain, the reading from the room and the message “power: 0”. What came out was “save power”.
+picture 194-two-brains.jpg | Both of these brains were told that the power is at 0.
+picture 195-following-the-line.jpg | This pipe brings the power message from a sensor outside.
+picture 196-mast.jpg | This pipe brings the power message from a sensor outside.
+picture 197-sensor-card.jpg | This sensor measures how much power the base has. Its window shows 0.
+picture 198-storeroom.jpg | [W300]
+picture 199-tube.jpg | The power sensor shows 0, and the glass tube on the battery shows 7.
+both seen: second 52, gauges {"air":"7","heat":"7","water":"7"}, as the model says
+picture 200-triangle-in-hand.jpg | This sensor measures how much power the base has. Its window shows 0.
+picture 201-marked.jpg | This sensor measures how much power the base has. Its window shows 0.
+picture 202-scoot-rolls-out.jpg | Hold the mouse button and brush across the glass, or click on the glass.
+picture 203-brush.jpg | Hold the mouse button and brush across the glass, or click on the glass.
+before the brushing: second 94, gauges {"air":"5","heat":"5","water":"5"}, as the model says
+picture 204-half-brushed.jpg | Hold the mouse button and brush across the glass, or click on the glass.
+picture 205-recover-1.jpg | The power sensor shows 7, and Keeper has stopped saving power.
+picture 206-recover-2.jpg | You saw what the brains had been told, you followed the violet line outside, and you brushed the dust from the sensor.
+picture 207-recover-3.jpg | You saw what the brains had been told, you followed the violet line outside, and you brushed the dust from the sensor.
+picture 208-dawn.jpg | You saw what the brains had been told, you followed the violet line outside, and you brushed the dust from the sensor.
+picture 209-backup-roof.jpg | A roof over the power sensor will help to keep dust off its glass.
+picture 210-backup-pip.jpg | Scoot will brush the sensor every evening, so that dust does not build up.
+picture 211-backup-tube.jpg | A second sensor on the battery’s glass tube gives Keeper another reading to compare.
+picture 212-end-words.jpg | The base is safe, and every part of it is working together.
+waited 3 s on end-words: the words did not change
+counts {"nexts":2,"moveOn":1,"decisions":6,"tests":4,"firstAction":102.27730000000447,"longest":44.46789999999851,"seconds":975.7291000000015}
+record {"opened":["heat.brain","water.brain"],"brains":2,"followed":true,"sawSensor":true,"sawBattery":true,"marks":["power.sensor"],"wasted":0,"seconds":94,"lowest":{"heat":5,"water":5,"air":5},"lost":0,"backup":"tube","complete":true}
+steps start dark told-1 control control control two-brains control follow mast sensor-card store tube mast scoot-out brush recover backup end-words
+on the device {"mark":{"stripe":"teal","flag":"fern"},"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false},"pipes":{"sends1":3,"failed":["open","water","copy"],"round1":true,"j2":"A","j5":"A","j6":"A","alarm":2,"sends2":3},"brains":{"heat":{"card":"line","line":19,"runs":3},"power":{"card":"tomorrow","runs":5,"sawEasyFail":true},"pump":{"card":"pattern","runs":1}},"chase":{"case1":{"opened":["action","decision","brain","data"],"changed":[],"found":true},"case2":{"opened":["action","decision","brain","data","sensor","brain","brain"],"changed":[],"first":"sensor","line":3}},"crisis":{"set":"A","response":"trace","tried":["trace","common"],"repairs":[{"system":"air","stage":"sensor","right":true,"opened":true,"at":60},{"system":"heat","stage":"data","right":true,"opened":true,"at":130},{"system":"water","stage":"brain","right":true,"opened":true,"at":200}],"seconds":216,"lowest":{"air":8,"heat":6,"water":3},"wrong":0,"blind":0,"lost":0,"survived":true},"night":{"opened":["heat.brain","water.brain"],"brains":2,"followed":true,"sawSensor":true,"sawBattery":true,"marks":["power.sensor"],"wasted":0,"seconds":94,"lowest":{"heat":5,"water":5,"air":5},"lost":0,"backup":"tube","complete":true}} | {"done":[0,1,2,3,4,5,6],"complete":true,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.measure":1,"sensor.source":1,"pipes.fail":1,"pipes.trace":1,"pipes.verify":1,"brain.assume":1,"brain.revise":1,"brain.real":1,"chase.symptoms":1,"chase.two":1,"chase.sequence":1,"crisis.responses":1,"crisis.sources":1,"crisis.evidence":1},"card":0,"told":0}
+picture 213-base-before-studio.jpg | There were three troubles in the night, and they had one cause.
+plates hunt pipes chase crisis night studio closing opening

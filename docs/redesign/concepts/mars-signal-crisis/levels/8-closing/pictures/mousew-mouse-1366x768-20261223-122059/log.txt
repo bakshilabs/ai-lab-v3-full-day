@@ -1,0 +1,20 @@
+picture 01-yard.jpg | hand-over | next: finish | Well done, Communications Engineer!
+living thing 0: moved
+living thing 1: moved
+living thing 2: moved
+living thing 3: moved
+living thing 4: moved
+living thing 5: moved
+living thing 6: moved
+living thing 7: moved
+living thing 8: moved
+living thing 9: moved
+living thing 10: moved
+living thing 11: moved
+living thing 13: moved
+living thing 14: moved
+living thing 15: moved
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":11886.5}
+record {"seen":false,"answers":[null,null,null]}
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/8-closing/pictures/mousew-mouse-1366x768-20261223-122059

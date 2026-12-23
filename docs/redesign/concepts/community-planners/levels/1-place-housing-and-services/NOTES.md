@@ -70,3 +70,8 @@ Every play in this table reached the last step with no faults and no page errors
 - W31 takes four lines in the band. It fits, but three lines cannot hold it beside two buttons in letters of 20 pixels.
 - The tin is taller in the picture than it was, and it covers more of the plot A4.
 - Nobody has judged movement, sound or how the drag feels: this computer draws only one or two pictures a second. The level has not been played inside the joined game.
+
+## Two small things after the design agent accepted the level
+
+- **"Keep this plan" looks paler in the first result.** It is not drawn paler. The pointer is still resting where "Watch a morning walk" was pressed, and the kit makes any button under the pointer paler and lifts it a little. With the pointer elsewhere the three buttons are the same yellow. The picture is `pictures/shots-keep-yellow-1280/result.jpg`.
+- **"Carry on" (W283)** now stands on the button while a film is held.

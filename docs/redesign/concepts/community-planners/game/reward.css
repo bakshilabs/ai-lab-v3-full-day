@@ -1,0 +1,22 @@
+/* Community Planners: the reward. The layer .cp-rw is the brief's picture, 1280 by 570, laid over the 3D picture and scaled with it. Nothing in it is yellow and nothing in it can be pressed. */
+.cp-rw { position: absolute; left: 0; top: 0; width: 1280px; height: 570px; transform-origin: 0 0; pointer-events: none; font-family: var(--ui-body, Inter, sans-serif); color: #2a2430; z-index: 5; }
+.cp-post { position: absolute; left: 240px; top: 105px; width: 520px; height: 330px; perspective: 1600px; transform: rotate(2deg); }
+.cp-post .cp-turn { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s ease-in-out; }
+.cp-post.is-back .cp-turn { transform: rotateY(180deg); }
+.cp-side { position: absolute; inset: 0; box-sizing: border-box; background: #fffdf6; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 3px; box-shadow: 0 8px 20px rgba(30, 16, 10, .38); }
+.cp-back { transform: rotateY(180deg); }
+.cp-front canvas, .cp-front img { position: absolute !important; left: 14px !important; top: 14px !important; width: 492px !important; height: 276px !important; inset: auto; display: block; }
+.cp-names { position: absolute; left: 16px; right: 16px; bottom: 7px; display: flex; justify-content: space-between; align-items: baseline; font: 700 18px/26px var(--ui-body, Inter, sans-serif); }
+.cp-names b { font: 800 21px/26px var(--ui-display, Bricolage, sans-serif); }
+.cp-back canvas { position: absolute !important; left: 20px !important; top: 40px !important; width: 230px !important; height: 250px !important; border-radius: 2px; }
+.cp-fact { position: absolute; left: 266px; right: 18px; top: 34px; }
+.cp-fact h3 { margin: 0 0 8px; font: 800 21px/24px var(--ui-display, Bricolage, sans-serif); } .cp-fact p { margin: 0; font: 500 16px/21px var(--ui-body, Inter, sans-serif); }
+/* the stamp: a pale paper disc with deep bronze ink, over the top right corner of the postcard's picture */
+.cp-stamp { position: absolute; left: 420px; top: -14px; width: 96px; height: 96px; transform: rotate(8deg); } .cp-stamp svg { display: block; width: 96px; height: 96px; }
+.cp-stamp.is-coming { opacity: 0; transform: rotate(8deg) scale(1.9) translateY(-40px); } .cp-stamp.is-landing { transition: transform .22s ease-in, opacity .12s; }
+.cp-badge { position: absolute; left: 875px; top: 115px; width: 170px; height: 170px; filter: drop-shadow(0 5px 6px rgba(30, 16, 10, .35)); } .cp-badge svg { display: block; width: 170px; height: 170px; }
+.cp-name { position: absolute; left: 800px; top: 306px; width: 320px; box-sizing: border-box; padding: 14px 20px 16px; background: #fffdf6; text-align: center; border-radius: 3px; box-shadow: 0 5px 14px rgba(30, 16, 10, .32); }
+.cp-name h3 { margin: 0 0 5px; font: 800 24px/28px var(--ui-display, Bricolage, sans-serif); } .cp-name p { margin: 0; font: 500 17px/23px var(--ui-body, Inter, sans-serif); }
+.cp-rw .cp-in { transition: transform .7s cubic-bezier(.2, .8, .3, 1), opacity .2s; } .cp-rw .cp-in.is-off { opacity: 0; } .cp-post.is-off { transform: rotate(2deg) translateY(480px) !important; } .cp-badge.is-off, .cp-name.is-off { transform: translateY(-160px); }
+.cp-still .cp-in, .cp-still .cp-turn, .cp-still .cp-stamp { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .cp-rw .cp-in, .cp-rw .cp-turn, .cp-rw .cp-stamp { transition: none !important; } }

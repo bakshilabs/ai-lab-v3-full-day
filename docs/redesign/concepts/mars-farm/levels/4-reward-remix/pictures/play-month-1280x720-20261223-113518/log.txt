@@ -1,0 +1,30 @@
+picture 01-told-1.jpg, step told-1
+passes: the button for a different month changes the month
+picture 02-month.jpg, step told-1
+picture 03-told-2.jpg, step told-2
+picture 04-told-3.jpg, step told-3
+picture 05-told-3-done.jpg, step told-3
+passes: the beads stand at 2, 2, 2, 2
+picture 06-beads.jpg, step beads
+picture 07-run-a.jpg, step run-a
+picture 08-result-a.jpg, step result-a
+passes: rack a, piece 1: the sentence gives the figure of the row, 12
+passes: rack a, piece 2: the sentence gives the figure of the row, 8
+passes: rack a, piece 3: the sentence gives the figure of the row, 80
+picture 09-note-water-a.jpg, step result-a
+passes: rack a, piece 4: the sentence gives the figure of the row, 8
+passes: one bead moved from plants to water
+picture 10-run-b.jpg, step run-b
+picture 11-result-b.jpg, step result-b
+passes: rack b, piece 1: the sentence gives the figure of the row, 12
+passes: rack b, piece 2: the sentence gives the figure of the row, 8
+passes: rack b, piece 3: the sentence gives the figure of the row, 80
+picture 12-note-water-b.jpg, step result-b
+passes: rack b, piece 4: the sentence gives the figure of the row, 8
+passes: the kept rule on the Frame is bead for bead the child's
+picture 13-result.jpg, step result
+counts {"moveOn":1,"decisions":3,"nexts":3,"longestWait":2.3,"firstAction":57.2}
+record {"v":1,"remix":{"runs":[{"beads":[2,2,2,2],"end":{"kg":12,"good":8,"left":80,"health":8},"marks":["tick","tick","tick","tick"]},{"beads":[2,2,3,1],"end":{"kg":12,"good":8,"left":80,"health":8},"marks":["tick","tick","tick","tick"]}],"kept":{"beads":[2,2,3,1],"marks":["tick","tick","tick","tick"]},"tries":2,"looked":["kg","good","left","health"],"first":{"beads":[2,2,2,2],"marks":["tick","tick","tick","tick"]},"last":{"beads":[2,2,3,1],"marks":["tick","tick","tick","tick"]},"month":2}}
+discoveries {"v":1,"got":{"remix.redesign":1,"remix.compare":1},"card":0,"told":0}
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/4-reward-remix/pictures/play-month-1280x720-20261223-113518/sheet.jpg

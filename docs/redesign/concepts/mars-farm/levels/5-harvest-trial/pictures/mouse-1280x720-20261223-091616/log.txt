@@ -1,0 +1,7 @@
+FAULT: stopped: nothing to press: showme, and there are pause
+picture 01-stopped.jpg, step told-3
+counts {"moveOn":0,"decisions":0,"nexts":2,"longestWait":0,"firstAction":21.3}
+record {}
+discoveries null
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/5-harvest-trial/pictures/mouse-1280x720-20261223-091616/sheet.jpg

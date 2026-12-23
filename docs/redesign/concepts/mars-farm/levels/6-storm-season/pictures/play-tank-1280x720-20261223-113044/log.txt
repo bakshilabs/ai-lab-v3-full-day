@@ -1,0 +1,22 @@
+picture 01-told-1.jpg, step told-1
+picture 02-told-2.jpg, step told-2
+picture 03-ask-pilar.jpg, step told-2
+picture 04-ask-yusuf.jpg, step hang
+picture 05-ask-leila.jpg, step hang
+picture 06-ask-emeka.jpg, step hang
+passes: on the hooks from the top: N15 N6 N13 N16
+picture 07-full.jpg, step hang
+picture 08-tank-wall.jpg, step storm
+picture 09-tank-storm-10.jpg, step storm
+picture 10-tank-storm-25.jpg, step storm
+passes: the evidence is there
+picture 11-tank-marks.jpg, step marks
+result {"hooks":["N15","N6","N13","N16"],"end":{"plates":12,"good":8,"tanks":{"green":85,"drink":80},"health":6,"floatAt":28},"marks":["tick","tick","cross","tick"]}
+passes: the drinking tank is not under 80
+passes: the count over the plates is the plates that are filled, 12
+picture 12-end.jpg, step end
+counts {"moveOn":1,"decisions":5,"nexts":2,"longestWait":5.5,"firstAction":40}
+record {"storm":{"asked":["pilar","yusuf","leila","emeka"],"tries":[{"hooks":["N15","N6","N13","N16"],"end":{"plates":12,"good":8,"tanks":{"green":85,"drink":80},"health":6,"floatAt":28},"marks":["tick","tick","cross","tick"]}],"first":{"hooks":["N15","N6","N13","N16"],"marks":["tick","tick","cross","tick"]},"last":{"hooks":["N15","N6","N13","N16"],"marks":["tick","tick","cross","tick"],"end":{"plates":12,"good":8,"tanks":{"green":85,"drink":80},"health":6,"floatAt":28}}}}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/6-storm-season/pictures/play-tank-1280x720-20261223-113044/sheet.jpg

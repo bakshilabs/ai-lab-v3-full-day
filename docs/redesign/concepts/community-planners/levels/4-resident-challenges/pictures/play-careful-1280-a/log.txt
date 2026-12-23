@@ -1,0 +1,26 @@
+ok    d1-speaks: the band is empty while somebody says "I work at night, and the lorries on the Port Road wake me in the daytime."
+ok    d1-speaks: the words had not changed after 3 seconds
+ok    d1-idea: the band is empty while somebody says "I think a wall along the road would keep the noise out."
+ok    d1-idea: the words had not changed after 3 seconds
+ok    d1-see: nothing lies over anything else 
+ok    d1-see: the turning outline is on see
+ok    d1-first-card: Florence says "The lorry went by, and Halima’s curtain twitched as the noise woke her. This card is what Halima asked for, and the faces on it show who else it would change things for."
+ok    d1-first-card: nothing lies over anything else 
+ok    d1-first-card: the turning outline is on face-wall-amir
+ok    the next press at d1 is the tabbed face
+ok    d1-first-card: the words had not changed after 3 seconds
+ok    the card wall is chosen and its ghost stands in the street
+FAULT ghost of wall: nothing lies over anything else words run out of btn sun
+ok    ghost of wall: the turning outline is on build
+ok    Pause holds the film d1-film at 6.5 of 8 seconds
+ok    d1 wall, halima now: The wall kept the noise out, and Halima slept soundly. (mark 2, model 2)
+ok    d1 wall, amir now: Nobody on the road could see Amir’s sign, and his loaves stayed on the counter. (mark 0, model 0)
+ok    "Keep it" is not the next press after wall
+ok    result of wall: Florence says "[N3] [N4]"
+ok    result of wall: nothing lies over anything else 
+ok    result of wall: the turning outline is on nothing
+ok    d1-wall: the words had not changed after 3 seconds
+FAULT waited 180 seconds for the result; the step is d1-greta
+STOPPED stuck: the result
+careful at 1280 by 720: 12 pictures, 3 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/4-resident-challenges/pictures/play-careful-1280-a/sheet.jpg

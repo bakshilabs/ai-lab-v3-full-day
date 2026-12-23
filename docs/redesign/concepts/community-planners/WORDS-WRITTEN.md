@@ -1380,3 +1380,9 @@ Assumed: this form is used only when the kept Square has more pieces than Floren
 
 **W282.** The button that puts away an earlier year’s sheet.
 > Close
+
+
+## Part H. Asked for in the second round of the designer’s answers
+
+**W283.** The word on the “Pause” button while a film is held, for going on. It is used in every level.
+> Carry on

@@ -1,0 +1,4 @@
+PAGE ERROR into.append is not a function     at showTitle (http://localhost:9476/concepts/pressable/pressable.js:45:236)
+STOPPED page.waitForFunction: Timeout 180000ms exceeded.
+careful at 1280 by 720: 0 pictures, 1 faults, 1 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/6-my-dream-neighbourhood/pictures/play-careful-1280-a-1042/sheet.jpg

@@ -1,0 +1,10 @@
+picture 01-look-kite.jpg | look-kite | next: nothing | That is Kite, and its log shows that it sent none of these orders.
+picture 02-echo-1.jpg | echo-0 | next: nothing | 
+FAULT the band is empty
+picture 03-gate.jpg | gate | next: nothing | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 04-result-cross.jpg | result-cross | next: change | Some of Old Echo’s orders passed, so this dawn has failed. You can change the rule and run the dawn again.
+picture 05-result-tick.jpg | result-tick | next: fix | All four real orders passed, and all four of Old Echo’s orders were stopped.
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":11817.699999999255}
+record null
+discoveries []
+1 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/6-final-challenge/pictures/g-ats-1280x720-20261223-114845

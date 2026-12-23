@@ -1,1 +1,7 @@
 picture 01-after-double-clicks.jpg | try | next: lever-rovers-stopped | Move a lever. You can drag its handle or click a notch.
+FAULT stopped: frame.waitForFunction: Timeout 120000ms exceeded.
+picture 02-stopped.jpg | try | next: lever-rovers-stopped | Move a lever. You can drag its handle or click a notch.
+counts {"moveOn":0,"next":3,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":{"what":"next","ms":28638},"t0":8711.300000000745}
+record null
+discoveries []
+1 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/5-colony-blackout/pictures/careless1-careless-1280x720-20261223-084759

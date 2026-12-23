@@ -1,0 +1,14 @@
+picture 01-skip-the-ride.jpg | ride | next: nothing | The greenhouses are growing well, and we are taking fresh salad to the crew of the Signal House, where every message in the settlement passes through.
+picture 02-second-visit.jpg | told-1 | next: next | Your Mars communication network is experiencing some strange signals. Investigate what is happening and help Florence keep important information flowing.
+ok: the instructions can be skipped
+picture 03-colour-sky.jpg | shapes | next: nothing | Now choose three shapes. You can pick them in any order you like.
+picture 04-colour-rose.jpg | shapes | next: nothing | Now choose three shapes. You can pick them in any order you like.
+picture 05-colour-leaf.jpg | shapes | next: nothing | Now choose three shapes. You can pick them in any order you like.
+picture 06-colour-violet.jpg | shapes | next: nothing | Now choose three shapes. You can pick them in any order you like.
+picture 07-three-more-shapes.jpg | card | next: card | Mop does whatever order it is sent. Click the card to send Mop an order.
+picture 08-end.jpg | end | next: end | The map table in the Signal House shows where every message has been.
+picture 09-opened-from-the-ridge.jpg | colour | next: nothing | Choose a colour for your signal.
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":10655.199999999255}
+record {"colour":"rose","shapes":["square","moon","drop"],"sent":true}
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/0-opening/pictures/again1-again-1280x720-20261223-103407

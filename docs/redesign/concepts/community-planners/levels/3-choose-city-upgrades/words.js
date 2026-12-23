@@ -1,5 +1,5 @@
 // Level 3, Choose City Upgrades: every word a child reads, word for word from ../../WORDS-WRITTEN.md. Nothing is reworded here; a missing item would show its number in square brackets.
-export const B = { pin: ['Pin it to spring', 'Pin it to summer', 'Pin it to autumn'], back: 'Put it back', come: ['Let spring come', 'Let summer come', 'Let autumn come', 'Let winter come'], goBack: 'Go back a season', other: 'Try a different year', keep: 'Keep this year', pause: 'Pause', map: 'Map', close: 'Close' };   // W282 for "Close"
+export const B = { pin: ['Pin it to spring', 'Pin it to summer', 'Pin it to autumn'], back: 'Put it back', come: ['Let spring come', 'Let summer come', 'Let autumn come', 'Let winter come'], goBack: 'Go back a season', other: 'Try a different year', keep: 'Keep this year', pause: 'Pause', goOn: 'Carry on', map: 'Map', close: 'Close' };   // W282 for "Close"
 export const SEASON = ['Spring', 'Summer', 'Autumn', 'Winter'];
 export const LABEL = { game: 'Community Planners', level: 'Choose City Upgrades', forecast: 'Florence’s forecast', after: 'After that', happened: 'What happened', also: 'Also', tin: 'Coins left' };
 export const NAME = { shed: 'Recycling shed', compost: 'Compost corner', bus: 'Bus stop', bike: 'Bike shelter', wind: 'Wind turbine', sun: 'Solar panels' };   // W103 to W108

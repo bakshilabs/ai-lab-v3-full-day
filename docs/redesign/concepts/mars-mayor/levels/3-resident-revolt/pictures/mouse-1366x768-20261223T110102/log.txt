@@ -1,0 +1,22 @@
+right: clicks on the picture and the lectern change nothing on a page
+right: a double click on Next turns one page
+picture 01-show-me.jpg | Click a resident to hear what they have to say.
+right: a click on the middle of tomas is heard as tomas (hear-tomas)
+right: a click on the middle of jo is heard as jo (hear-jo)
+right: a click on the middle of dalia is heard as dalia (hear-dalia)
+right: a click on the middle of arlo is heard as arlo (hear-arlo)
+right: a click on the middle of mei is heard as mei (hear-mei)
+right: a click on the middle of leila is heard as leila (hear-leila)
+picture 02-all-heard.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+right: a click elsewhere closes a gap
+right: and changes nothing
+picture 03-six-need-cards.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+picture 04-stops.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+FAULT: Pause holds the week
+picture 05-paused.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+picture 06-paused-ten-seconds.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+FAULT: nothing moves for ten seconds of Pause (1239 small squares differ)
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.
+{"step":"result-a-a","targets":{"who-tomas":[129.75,404.8515625,79.21875,42.796875],"who-jo":[263.625,404.8515625,79.21875,42.796875],"who-dalia":[437.109375,404.8515625,79.21875,42.796875],"who-arlo":[580.53125,404.8515625,79.21875,42.796875],"who-mei":[710.3125,404.8515625,79.21875,42.796875],"who-leila":[840.078125,404.8515625,79.21875,42.796875],"gap-1":[691.734375,495.234375,294.9375,56],"gap-2":[665.2421875,562.796875,347.921875,56],"go":[949.359375,561.796875,117.46875,117.46875],"notebook":[1181.5859375,560.34375,286.859375,107],"try-1":[164.8125,56.703125,122,76.6875],"keep":[1231.9921875,705,182.296875,56]},"busy":false}
+picture 07-stopped.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+3 FAULTS

@@ -9,3 +9,4 @@ In each case the level does the smallest thing that works, and that thing is wri
 5. **A rule book that was never built.** When level 5 was not played, the ready-made book sends the tram by itself; the model gives the button only when the tram was left out.
 6. **W218** offers the second day after the first is kept, and the clock then says Sol 8.
 7. **Five small pictures of the kept day** are kept on the device (`marsmayor.daypics.v1`), so that the debrief can show them.
+- **The signs of Mayor for a Day** that would stand between the camera and the people are out of sight in this level’s close scenes of the square (`../shared/clear.js`). Those behind the people stay.

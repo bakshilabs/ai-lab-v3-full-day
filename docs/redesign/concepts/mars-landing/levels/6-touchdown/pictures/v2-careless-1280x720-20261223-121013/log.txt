@@ -1,0 +1,35 @@
+picture 01-start.jpg | step start | outline on BUTTON btn sun ins-next Next
+picture 02-conflict.jpg | step conflict | outline on BUTTON btn sun ins-next Next
+picture 03-choice.jpg | step choice | outline on nothing
+picture 04-aside-1.jpg | step aside | outline on nothing
+picture 05-aside-2.jpg | step ring | outline on BUTTON hit ring next ring
+picture 06-aside-3.jpg | step ring | outline on BUTTON hit ring next ring
+picture 07-aside-4.jpg | step ring | outline on BUTTON hit ring next ring
+picture 08-aside-5.jpg | step ring | outline on BUTTON hit ring next ring
+picture 09-aside-6.jpg | step ring | outline on BUTTON hit ring next ring
+picture 10-the-ring.jpg | step ring | outline on BUTTON hit ring next ring
+Florence: The rock can be seen now, and there is a clear place beside it. Click the ring.
+picture 11-landing-1.jpg | step land | outline on nothing
+picture 12-landing-2.jpg | step ladder-coming | outline on nothing
+picture 13-landing-3.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 14-landing-4.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 15-quiet.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 16-ladder-1.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 17-ladder-2.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 18-ladder-3.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 19-ladder-4.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 20-ladder-5.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+seconds from the ring to "Next" on the ladder 159
+picture 21-on-the-ground.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 22-flag.jpg | step flag | outline on nothing
+picture 23-flag-sent.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 24-flag-rise.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 25-flag-foot.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 26-flag-sent.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 27-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You chose to move aside at once, and the move failed over a dip. The dust then showed that Beady had been fooled, which was not yet known when you chose. This used 17 per cent of the fuel, and 13 per cent is left.
+picture 28-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark [["the dip",1035],["the look",2141]]
+counts {"moveOn":1,"decisions":3,"nexts":5,"longestWait":38.3,"firstAction":49.5,"failed":1}
+record {"touchdown":{"truth":"rock","order":["rise","set","aside"],"choice":"aside","failed":true,"used":17,"left":13,"first":{"choice":"aside","truth":"rock","used":17,"left":13,"failed":true,"mark":"cross","fooled":"beady","place":"right","level":true},"flag":"sent"},"mission":{"complete":"2026-12-23T12:19:52.131Z"}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/6-touchdown/pictures/v2-careless-1280x720-20261223-121013/sheet.jpg | pictures 28 | slips 0 | faults 0

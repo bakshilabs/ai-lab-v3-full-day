@@ -1,0 +1,27 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-3.jpg step told-3
+picture 04-told-3-show-me.jpg step told-3
+picture 05-sort.jpg step sort
+picture 06-sorted.jpg step sort
+picture 07-seventh.jpg step seventh
+picture 08-free.jpg step free
+picture 09-test-look.jpg step free
+picture 10-test-magnet.jpg step free
+picture 11-slip-evidence.jpg step free
+picture 12-test-crystal-magnet.jpg step free
+picture 13-slip-check.jpg step free
+picture 14-crystal-folds.jpg step crystal
+picture 15-crystal-next-step.jpg step crystal
+picture 16-crystal-lost.jpg step lost
+picture 17-crystal-back.jpg step half
+picture 18-test-lamp.jpg step free
+picture 19-new.jpg step new
+picture 20-slip-escalate.jpg step ask
+picture 21-ask.jpg step ask
+picture 22-ask-chosen.jpg step ask
+picture 23-the-window.jpg step done
+FAULT page.evaluate: Target page, context or browser has been closed
+picture fault try 1 page.screenshot: Target page, context or browser has been closed
+picture fault try 2 page.screenshot: Target page, context or browser has been closed
+picture fault try 3 page.screenshot: Target page, context or browser has been closed

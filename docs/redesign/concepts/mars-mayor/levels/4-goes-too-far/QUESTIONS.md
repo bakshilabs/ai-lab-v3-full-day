@@ -10,3 +10,4 @@ In each case the level does the smallest thing that works, and that thing is wri
 6. **The hens** use the picture of a home where a small picture is needed, because there is no picture of a hen.
 7. **The tram morning** runs its chain with W130 and has no pages of instruction.
 8. **The rule in the record** leaves out what the child has not reached.
+- **The board with the 300 litres** stands higher than the brief places it, so that it is read above the sixteen signs of Mayor for a Day, which stand in the square in the joined game.

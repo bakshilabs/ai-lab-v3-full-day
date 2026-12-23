@@ -1,5 +1,5 @@
 // Level 2, Balance Green Space and Density: every word a child reads, word for word from ../../WORDS-WRITTEN.md. Nothing is reworded here; a missing item would show its number in square brackets.
-export const B = { ask: 'Ask Florence', use: 'Use Florence’s plan', another: 'Show me another', sat: 'Let Saturday happen', keep: 'Keep this yard', flat: 'Lay every frame flat', keepMine: 'Keep my plan', pause: 'Pause', map: 'Map' };
+export const B = { ask: 'Ask Florence', use: 'Use Florence’s plan', another: 'Show me another', sat: 'Let Saturday happen', keep: 'Keep this yard', flat: 'Lay every frame flat', keepMine: 'Keep my plan', pause: 'Pause', carry: 'Carry on', map: 'Map' };
 export const LABEL = { game: 'Community Planners', level: 'Balance Green Space and Density', goal: 'Florence’s goal', price: 'Price of one home' };   // W261
 export const W47 = 'These poles and cloth show how tall each block would be before anyone builds it. Each coloured band is one floor, with one home on it.';
 export const W48 = 'Drag a yellow ring up to add floors, and then drag it down to take them away.';

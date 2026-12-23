@@ -1,0 +1,56 @@
+picture 01-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 03-told-3.jpg | step told-3 | outline on BUTTON btn sun ins-next Next
+picture 04-told-4.jpg | step told-4 | outline on nothing
+picture 05-told-4-swinging.jpg | step told-4 | outline on nothing
+picture 06-told-5.jpg | step told-5 | outline on BUTTON btn sun ins-next Next
+picture 07-falling.jpg | step fall-1 | outline on nothing
+picture 08-m1.jpg | step m1 | outline on nothing
+Florence: Beady sees a dark patch and says not safe, with a confidence of 96. Ping shows flat ground. They disagree.
+picture 09-m1-peg-under-ping.jpg | step m1 | outline on BUTTON btn sun down Carry on down
+picture 10-land-1-failed-falling.jpg | step m1-closed | outline on nothing
+picture 11-land-1-failed-bouncing.jpg | step m1-closed | outline on nothing
+picture 12-land-1-failed.jpg | step land-1 | outline on BUTTON btn sun again Send another Bouncer
+Florence: The drop failed. The Bouncer followed Beady’s arrow away from a shadow and stopped 600 metres from the flag.
+picture 13-m1-nothing-touched.jpg | step m1 | outline on nothing
+picture 14-m1-nearly-at-the-line.jpg | step m1 | outline on nothing
+picture 15-land-1-ran-out-falling.jpg | step m1-closed | outline on nothing
+picture 16-land-1-ran-out-bouncing.jpg | step m1-closed | outline on nothing
+picture 17-land-1-ran-out.jpg | step land-1 | outline on BUTTON btn sun again Send another Bouncer
+Florence: The drop failed. The decision height came with nothing set aside, so the Bouncer followed the camera and stopped 600 metres from the flag.
+picture 18-m1-strip-by-itself.jpg | step m1 | outline on nothing
+picture 19-land-1-falling.jpg | step m1-closed | outline on nothing
+picture 20-land-1-bouncing.jpg | step m1-closed | outline on nothing
+picture 21-land-1.jpg | step land-1 | outline on BUTTON btn sun ins-next Next
+Florence: The Bouncer landed on its flag. You set the camera aside, and the dark patch was the shadow of the Bouncer’s own parachute.
+picture 22-m2.jpg | step m2 | outline on nothing
+Florence: Ping shows a spike 40 metres tall. Beady says safe, with a confidence of 97. They do not agree.
+picture 23-m2-swing-moving.jpg | step m2 | outline on nothing
+picture 24-m2-swing.jpg | step m2 | outline on nothing
+Florence: The pale disc did not swing with the Bouncer. It grew smaller.
+picture 25-m3.jpg | step m3 | outline on nothing
+Florence: The height gauge says 300 metres and Ping says 120. The camera cannot help here.
+picture 26-m3-swing-moving.jpg | step m3 | outline on nothing
+picture 27-m3-swing.jpg | step m3 | outline on nothing
+Florence: Nothing changed on any screen.
+picture 28-m3-strip-moving.jpg | step m3 | outline on nothing
+picture 29-m3-strip.jpg | step m3 | outline on nothing
+Florence: Ping’s height and the height gauge’s height are apart. The camera gives no height.
+picture 30-m3-peg-under-ping.jpg | step m3 | outline on BUTTON btn sun down Carry on down
+picture 31-land-2-failed-falling.jpg | step m3-closed | outline on nothing
+picture 32-land-2-failed-bouncing.jpg | step m3-closed | outline on nothing
+picture 33-land-2-failed.jpg | step land-2 | outline on BUTTON btn sun again Send another Bouncer
+Florence: The drop failed. The Bouncer followed the height gauge, which was wrong, blew up its bags late and stopped 900 metres from the flag.
+picture 34-m3.jpg | step m3 | outline on nothing
+Florence: The height gauge says 300 metres and Ping says 120. The camera cannot help here.
+picture 35-land-2-falling.jpg | step m3-closed | outline on nothing
+picture 36-land-2-bouncing.jpg | step m3-closed | outline on nothing
+picture 37-land-2.jpg | step land-2 | outline on BUTTON btn sun ins-next Next
+Florence: The Bouncer landed on its flag. The hold showed that the height gauge had slowly become wrong.
+picture 38-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: A different instrument was fooled each time. First it was the camera, then Ping, and then the height gauge.
+picture 39-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark [["distance 600",1083],["distance 600",1208],["distance 0",1299],["distance 900",1044],["distance 0",879],["row 1",1125],["row 2",1124],["row 3",975],["row 4",796],["row 5",1147]]
+counts {"moveOn":3,"decisions":17,"nexts":8,"longestWait":43.6,"firstAction":43.8,"failed":3}
+record {"fusion":{"set":1,"m1":{"peg":"camera","ok":true,"looked":[],"strip":false,"used":4.4,"ranout":false},"m2":{"peg":"ping","ok":true,"looked":[],"strip":false,"used":2.3,"ranout":false},"m3":{"peg":"gauge","ok":true,"looked":["hold"],"strip":false,"used":5.5,"ranout":false,"holdFirst":true,"held":true},"bouncers":[{"flag":"C","metres":600,"way":"aside","ok":false,"bags":true,"set":1,"n":1},{"flag":"C","metres":600,"way":"aside","ok":false,"bags":true,"set":1,"n":1},{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":1},{"flag":"A","metres":900,"way":"long","ok":false,"bags":true,"set":1,"n":2},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":2}],"first":{"set":1,"m1":{"peg":"camera","ok":true,"looked":[],"strip":false,"used":4.4,"ranout":false},"m2":{"peg":"ping","ok":true,"looked":[],"strip":false,"used":2.3,"ranout":false},"m3":{"peg":"gauge","ok":true,"looked":["hold"],"strip":false,"used":5.5,"ranout":false,"holdFirst":true,"held":true},"bouncers":[{"flag":"C","metres":600,"way":"aside","ok":false,"bags":true,"set":1,"n":1},{"flag":"C","metres":600,"way":"aside","ok":false,"bags":true,"set":1,"n":1},{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":1},{"flag":"A","metres":900,"way":"long","ok":false,"bags":true,"set":1,"n":2},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":2}]}}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/3-sensor-fusion/pictures/v2-careless-1280x720-20261223-115415/sheet.jpg | pictures 39 | slips 0 | faults 0

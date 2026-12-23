@@ -1,0 +1,63 @@
+/* Level 4, Resident Challenges. The layer #lay is the picture of the brief, 1280 by 570, laid over the 3D picture and scaled with it, so every place below is a place of the brief. */
+#lay { position: absolute; left: 0; top: 0; width: 1280px; height: 570px; transform-origin: 0 0; pointer-events: none; font-family: var(--ui-body, Inter, system-ui, sans-serif); color: #2a2430; }
+#lay > * { position: absolute; }
+#lay [hidden] { display: none !important; }
+#lay .hot { pointer-events: auto; }
+#lay canvas { position: static !important; display: block; flex: none; }
+.band .say { padding-left: 34px; }
+.band .say p:last-child { margin-bottom: 0; }
+.band .tray { max-width: 680px; align-items: center; justify-content: flex-end; }
+.band .btn { white-space: nowrap; }
+/* two buttons that are a real choice are the same size */
+.band .btn.even { min-width: 206px; }
+.band .btn.small { min-height: 44px; padding: 0 16px; font-size: 16px; }
+.band .btn.pause { display: inline-flex; align-items: center; gap: 10px; }
+.paper { background: #fffaf0; box-shadow: 0 3px 8px rgba(40, 34, 12, .35); box-sizing: border-box; border-radius: 3px; }
+.hd { display: block; font: 800 18px/22px var(--ui-body, Inter, sans-serif); color: #13706d; }
+.cap { font: 700 14px/16px var(--ui-body, Inter, sans-serif); text-align: center; white-space: nowrap; }
+.mt { display: block; box-sizing: border-box; border: 2px dashed #b7aa92; border-radius: 3px; flex: none; }
+/* Florence's goal slip and the neighbours' cards, as in level 2 */
+#slip { left: 240px; top: 6px; width: 400px; height: 103px; }
+#slip .hd { position: absolute; left: 0; right: 0; top: 1px; text-align: center; font-size: 15px; }
+#slip.want { cursor: pointer; pointer-events: auto; }
+#lay .card2 { width: 90px; height: 80px; padding: 3px 2px 2px; border: 3px solid var(--ui-sun, #ffd43b); border-radius: 6px; background: #fffaf0; box-shadow: 0 2px 5px rgba(30, 28, 10, .45); cursor: grab; text-align: center; font: 700 14px/14px var(--ui-body, Inter, sans-serif); letter-spacing: -.35px; color: #2a2430; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: space-between; touch-action: none; user-select: none; }
+#lay .card2 .two { display: flex; gap: 2px; align-items: center; pointer-events: none; }
+#lay .card2.plain { border-color: transparent; box-shadow: none; background: #f3ead2; cursor: default; }
+#lay .card2:not(.plain):hover { translate: 0 -2px; }
+#lay .card2.held { pointer-events: none !important; cursor: grabbing; rotate: -3deg; z-index: 9; box-shadow: 0 9px 14px rgba(30, 28, 10, .4); translate: 0 0; }
+#lay .card2.hop, #lay .face.hop { animation: cardhop 5s ease-in-out infinite; } @keyframes cardhop { 0%, 86%, 100% { translate: 0 0; } 91% { translate: 0 -8px; } 95% { translate: 0 0; } }
+body.holding { cursor: grabbing; }
+/* the folding table with Florence's cards */
+#table { left: 818px; top: 560px; width: 454px; height: 10px; background: #7a5638; }
+#lay .fix { width: 140px; height: 176px; top: 385px; padding: 5px 5px 4px; border: 4px solid var(--ui-sun, #ffd43b); border-radius: 5px; background: #fffaf0; box-shadow: 0 2px 5px rgba(30, 28, 10, .45); cursor: pointer; text-align: left; font: 700 14px/15px var(--ui-body, Inter, sans-serif); letter-spacing: -.2px; color: #2a2430; box-sizing: border-box; display: flex; flex-direction: column; gap: 5px; }
+#lay .fix:hover { translate: 0 -3px; } #lay .fix.on { border-color: #1f9a96; box-shadow: 0 6px 10px rgba(30, 28, 10, .5); translate: 0 -5px; }
+#lay .fix.low { top: 474px; } #lay .fix.low .al { display: none; }
+.fix .fh { display: flex; gap: 8px; align-items: center; } .fix .leaf { position: relative; flex: 1; padding: 11px 2px 4px; background: #fff; border: 1.500px solid #b7aa92; text-align: center; font: 700 14px/14px var(--ui-body, Inter, sans-serif); letter-spacing: -.4px; min-height: 28px; display: grid; place-items: center; } .fix .leaf i { position: absolute; left: 0; right: 0; top: 0; height: 7px; background: #b8453c; }
+.fix .al { position: absolute; left: 5px; bottom: 50px; color: #13706d; font-size: 14px; line-height: 14px; letter-spacing: -.35px; right: 3px; }
+#lay .fix .al.n1 { bottom: 12px; right: 48px; }
+.hdg { padding: 3px 9px 2px; font: 800 14px/17px var(--ui-body, Inter, sans-serif); color: #13706d; background: #fffaf0; box-shadow: 0 2px 4px rgba(40, 34, 12, .3); white-space: nowrap; }
+#lay .face { width: 36px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; }
+#lay .face svg { display: block; margin: 2px auto 0; } #lay .face i { position: absolute; right: -4px; top: -4px; width: 15px; height: 12px; background: var(--ui-sun, #ffd43b); border: 1.500px solid #6b5312; border-radius: 2px; box-sizing: border-box; } #lay .face:hover { translate: 0 -2px; }
+/* the result paper, pinned at the top right */
+#res { left: 900px; top: 95px; width: 365px; padding: 16px 13px 11px; display: grid; gap: 10px; } #res::before { content: ''; position: absolute; left: 50%; top: 5px; width: 9px; height: 9px; background: #c8372e; }
+#res .row { display: grid; grid-template-columns: 46px 1fr 18px; gap: 10px; align-items: center; font: 500 16px/20px var(--ui-body, Inter, sans-serif); } #res .when { display: block; font: 800 14px/17px var(--ui-body, Inter, sans-serif); color: #13706d; } .mk svg, #res .row > svg { display: block; }
+#res .row { animation: rowin .45s ease-out both; } #res .row:nth-child(2) { animation-delay: .5s; } #res .mk { animation: rowin .3s ease-out .9s both; } @keyframes rowin { from { opacity: 0; translate: 0 6px; } }
+/* the calendar leaf that turns while a fix is built */
+#leaf { left: 690px; top: 104px; width: 124px; height: 92px; padding: 0; perspective: 500px; background: none; box-shadow: none; } #leaf b { position: absolute; inset: 0; background: #fffaf0; box-shadow: 0 3px 8px rgba(40, 34, 12, .35); padding-top: 18px; box-sizing: border-box; display: grid; place-items: center; text-align: center; font: 800 18px/21px var(--ui-body, Inter, sans-serif); color: #2a2430; transform-origin: 50% 0; } #leaf b::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 17px; background: #b8453c; }
+/* the fixes that have been tried: the yellow edge says that they can be clicked */
+.past { width: 74px; height: 68px; padding: 0; top: 20px; background: #fffaf0; border: 3px solid var(--ui-sun, #ffd43b); border-radius: 4px; box-shadow: 0 2px 5px rgba(50, 28, 10, .5); cursor: pointer; box-sizing: border-box; overflow: hidden; display: grid; place-items: center; } .past:hover { translate: 0 -3px; } .past.on { border-color: #1f9a96; box-shadow: none; }
+/* the three doors on the map: the yellow edge says that they can be clicked */
+#lay .door3 { width: 116px; padding: 5px 4px 4px; border: 4px solid var(--ui-sun, #ffd43b); border-radius: 6px; background: #fffaf0; box-shadow: 0 3px 8px rgba(30, 28, 10, .5); cursor: pointer; translate: -50% -100%; display: grid; justify-items: center; gap: 2px; font: 700 14px/16px var(--ui-body, Inter, sans-serif); color: #2a2430; text-align: center; } #lay .door3:hover { translate: -50% calc(-100% - 3px); } #lay .door3 svg { display: block; } #lay .stem { width: 4px; background: #fffaf0; box-shadow: 0 0 3px rgba(30, 28, 10, .5); translate: -50% 0; }
+/* what can be pressed or dragged in the street; the yellow ring under it is the yard's */
+#lay .grip { width: 130px; height: 74px; padding: 0; border: 0; background: none; cursor: grab; translate: -50% -50%; touch-action: none; }
+#lay .btn.see { translate: -50% -100%; pointer-events: auto; min-height: 46px; padding: 0 18px; font-size: 18px; white-space: nowrap; }
+#lay .btn.see.three { translate: -50% -100%; }
+/* the words of a discovery stand at the top right, above the result paper, over nothing that can be pressed */
+.disc-slip[data-side="top"] { left: 70vw !important; max-width: 372px !important; top: 6px !important; translate: none !important; padding: 9px 12px 9px 9px !important; } .disc-slip[data-side="top"] p { font-size: 16px; }
+/* what a neighbour or Greta says: a paper bubble */
+.bub { padding: 11px 13px 12px; background: #fffaf0; border-radius: 14px; font: 600 17px/22px var(--ui-body, Inter, sans-serif); box-shadow: 0 3px 8px rgba(40, 24, 10, .3); box-sizing: border-box; width: 256px; translate: 0 -100%; }
+.bub::after { content: ''; position: absolute; border: 9px solid transparent; bottom: -15px; left: var(--tail, 100px); border-top: 15px solid #fffaf0; border-bottom: 0; }
+#fade { inset: 0; width: 100% !important; height: 100% !important; position: absolute !important; pointer-events: none; }
+
+/* a double click or a drag must never mark the words in blue */
+body { user-select: none; -webkit-user-select: none; }

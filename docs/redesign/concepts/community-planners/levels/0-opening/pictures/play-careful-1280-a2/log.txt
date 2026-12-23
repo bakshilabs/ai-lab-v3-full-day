@@ -1,0 +1,26 @@
+      title: outline on Start
+ok    nothing runs behind the title
+      ride: outline on nothing
+ok    Pause holds the film at 4.1 of 12 seconds and the button says "Carry on"
+      ride-bridge: outline on Next
+      yard: outline on Next
+ok    yard: the words had not changed after 30 seconds
+      meet: outline on ring
+      meet-amir: outline on nothing
+ok    meet-amir: the words had not changed after 30 seconds
+ok    "Come inside" is not there yet after 1 neighbour
+      meet-wilf: outline on inside
+ok    "Come inside" is there after 2 neighbours
+      meet-novaks: outline on inside
+ok    "Come inside" is there after 3 neighbours
+      meet-halima: outline on inside
+ok    "Come inside" is there after 4 neighbours
+      meet-tovi: outline on inside
+ok    "Come inside" is there after 5 neighbours
+      door: outline on begin
+      briefing: outline on begin
+ok    briefing: the words had not changed after 30 seconds
+steps finished [0]   rewards    quiz 
+counts: decisions 8, "move on" 3, first action after 37 seconds, the whole after 430 seconds with the waits
+careful at 1280 by 720: 12 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/0-opening/pictures/play-careful-1280-a2/sheet.jpg

@@ -11,3 +11,4 @@ Each point says what the brief left open, and the smallest thing that was done. 
 7. **The postcard is drawn once from this scene** and kept on the device as `marslanding.postcard.v1`, so that "My Discoveries" can show the same picture. It is not cleared by a new attempt.
 8. **W8.15 stands in the band during the last two steps.** The brief gives it for the hand-over, and no other sentence is written for the rise of the camera.
 9. **The gap in Longridge** is built from plain blocks in this folder, because the ground of the landing place has no ridge.
+10. **At Pale Pan the sun stands a little higher,** because the brown cliff of Longridge is on that side and hid it. The brief gives its place across the picture and not its height.

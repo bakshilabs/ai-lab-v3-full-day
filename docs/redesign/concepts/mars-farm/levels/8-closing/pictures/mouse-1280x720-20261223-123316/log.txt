@@ -1,0 +1,12 @@
+passes: a double click on the button of the board does not run past the first question
+picture 01-careful-q1.jpg, step q1
+  0 more have a button in front of them
+passes: 16 of 16 things that are only alive moved under the pointer
+picture 02-careful-postcard.jpg, step postcard
+passes: the careless hand reached the three choices
+picture 03-careless-choices.jpg, step choices
+counts {"moveOn":1,"decisions":3,"nexts":4,"longestWait":4.9,"firstAction":25.3}
+record {"closing":{"answers":[0,0,2],"hints":[true,false,false],"seen":true}}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/8-closing/pictures/mouse-1280x720-20261223-123316/sheet.jpg

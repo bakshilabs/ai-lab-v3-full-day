@@ -1,0 +1,12 @@
+picture 001-map-choices.jpg
+the choices: Continue Creating, Replay Mission, My Discoveries, Go to the map
+picture 002-map-my-discoveries.jpg
+FAULT page.evaluate: TypeError: Cannot read properties of undefined (reading 'getBoundingClientRect')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:71)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at G (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/game/play.mjs:9:146)
+    at /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/game/play.mjs:24:433
+picture 003-map-fault.jpg
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/game/pictures/play-back-1280x720-20261223-115119/sheet.jpg
+no page errors 

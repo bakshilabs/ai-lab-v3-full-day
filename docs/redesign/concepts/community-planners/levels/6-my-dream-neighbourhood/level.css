@@ -1,0 +1,32 @@
+/* Level 6, My Dream Neighbourhood. The layer #lay is the picture of the brief, 1280 by 570, laid over the 3D picture and scaled with it. */
+#lay { position: absolute; left: 0; top: 0; width: 1280px; height: 570px; transform-origin: 0 0; pointer-events: none; font-family: var(--ui-body, Inter, system-ui, sans-serif); color: #2a2430; }
+#lay > * { position: absolute; } #lay [hidden] { display: none !important; } #lay .hot { pointer-events: auto; }
+#dots { left: 0; top: 0; width: 1280px !important; height: 570px !important; }
+.paper { background: #fffaf0; box-shadow: 0 3px 8px rgba(40, 34, 12, .35); box-sizing: border-box; border-radius: 3px; }
+.hd { display: block; font: 800 16px/20px var(--ui-body, Inter, sans-serif); color: #13706d; }
+.pin { position: absolute; left: 50%; top: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #c8372e; box-shadow: 0 2px 2px rgba(0,0,0,.35); }
+/* the band: one line for the sentence, and everything that can be pressed under it */
+.band .right { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: 34px 80px; gap: 6px !important; align-items: center; }
+.band .say { padding-left: 34px; } .band .say p { margin: 0; max-width: none; white-space: nowrap; font-size: 20px; line-height: 26px; letter-spacing: -.1px; }
+.band .tray { max-width: none !important; width: 100%; flex-wrap: nowrap !important; justify-content: flex-end; align-items: center; gap: 14px !important; }
+.band .btn { white-space: nowrap; }
+.band .btn.end { padding: 0 18px; font-size: 18px; } .band .btn.pair { padding: 0 10px; }
+.minis [data-id='again'] { margin-right: 100px; } .minis { display: flex; flex-wrap: wrap; gap: 7px 8px; width: 445px; margin-right: auto; margin-left: 34px; align-items: center; }
+.band .btn.mini { min-height: 34px; padding: 0 12px; font-size: 15px; line-height: 1; border-radius: 9px; box-shadow: 0 3px 0 #1f2a44; } 
+.band .btn.mini.pic { width: 46px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.tools { display: flex; gap: 9px; }
+.ends { display: flex; gap: 12px; align-items: center; justify-content: flex-end; min-width: 252px; }
+.tool { position: relative; width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 3px solid #1f2a44; background: var(--ui-sun, #ffd43b); box-shadow: 0 4px 0 #1f2a44; cursor: pointer; display: grid; place-items: center; }
+.tool img { width: 42px; height: 36px; } .tool:hover { translate: 0 -2px; } .tool.on { translate: 0 4px; box-shadow: none; background: #fff; border-color: #13857f; }
+/* the choices of a tool, in one row above the band */
+#row { left: 640px; top: 500px; height: 62px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; justify-content: center; }
+.pick { width: 68px; height: 60px; padding: 0; border: 4px solid var(--ui-sun, #ffd43b); border-radius: 12px; background: #d5eaf5; box-shadow: 0 3px 6px rgba(30, 28, 10, .5); cursor: pointer; display: grid; place-items: center; touch-action: none; user-select: none; } .pick.small { width: 50px; height: 54px; } .pick img { pointer-events: none; -webkit-user-drag: none; }
+.pick:hover { translate: 0 -2px; } .pick.on { border-color: #13857f; box-shadow: none; translate: 0 2px; }
+/* the name of a tool or a choice while the pointer is on it: plain white words, because they cannot be clicked */
+#tip { transform: translate(-50%, -50%); font: 800 18px/1 var(--ui-body, Inter, sans-serif); color: #fff; white-space: nowrap; text-shadow: 0 0 3px #141c30, 0 0 3px #141c30, 0 0 4px #141c30, 0 1px 3px #141c30; z-index: 9; }
+/* the note on the deck's rail */
+#note { left: 20px; top: 446px; width: 208px; padding: 13px 10px 12px 14px; } #note.open { top: 336px; padding-bottom: 52px; } #note p { margin: 6px 0 0; font: 500 16px/21px var(--ui-body, Inter, sans-serif); } #note .tab { position: absolute; right: 4px; top: 50%; translate: 0 -50%; } #note.open .tab { top: auto; bottom: 0; translate: 0 0; }
+.tab { width: 52px; height: 46px; padding: 0; border: 0; background: none; cursor: pointer; } .tab i { position: absolute; left: 12px; top: 11px; width: 28px; height: 24px; background: var(--ui-sun, #ffd43b); border: 2.5px solid #1f2a44; border-radius: 4px; box-shadow: 0 2.5px 0 #1f2a44; box-sizing: border-box; }
+
+[data-id='pick-stringlights'] { background: #33507a !important; }
+[data-id='pick-goal'] { background: #4f9a4a !important; }

@@ -1,0 +1,33 @@
+ok: the middle of the pot sky
+ok: the middle of the pot rose
+ok: the middle of the pot leaf
+ok: the middle of the pot violet
+ok: the middle of the tile circle
+ok: the middle of the tile triangle
+ok: the middle of the tile square
+ok: the middle of the tile star
+ok: the middle of the tile moon
+ok: the middle of the tile drop
+picture 01-middles.jpg | shapes | next: nothing | Now choose three shapes. You can pick them in any order you like.
+living thing 0: moved
+picture 02-hover.jpg | shapes | next: nothing | Now choose three shapes. You can pick them in any order you like.
+living thing 1: moved
+living thing 2: moved
+living thing 3: moved
+living thing 4: moved
+living thing 5: moved
+living thing 6: moved
+living thing 7: moved
+living thing 8: moved
+living thing 9: moved
+living thing 11: moved
+living thing 12: moved
+living thing 13: moved
+living thing 14: moved
+living thing 15: moved
+living thing 16: moved
+living thing 17: moved
+counts {"moveOn":0,"next":0,"decisions":16,"longestWait":0,"repeats":0,"runs":0,"first":{"what":"pot","ms":14503},"t0":11418.900000002235}
+record null
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/0-opening/pictures/mousew-mouse-1366x768-20261223-121352
