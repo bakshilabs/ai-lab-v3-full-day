@@ -18,10 +18,10 @@ export const pct = (e, r) => { Object.assign(e.style, Object.fromEntries(Object.
 // ---- the state, the record and the counts ----
 export function part(key, R, state = {}) { const K = { moveOn: 0, decisions: 0, nexts: 0, longestWait: 0, firstAction: null, failed: 0 }, T0 = performance.now(), st = { busy: false, ...state }; let busyAt = 0, last = false; const after = [];
   const post = (what) => { try { parent.postMessage({ marsLanding: what, part: key }, '*'); } catch (e) { /* alone */ } };
-  const B = window.basin = { step: '', times: [], counts: K, state: st, record: () => (KEEP ? record() : { [key]: R }) };
+  const B = window.basin = { step: '', went: [], times: [], counts: K, state: st, record: () => (KEEP ? record() : { [key]: R }) };
   document.addEventListener('pointerdown', () => { if (K.firstAction === null) K.firstAction = Math.round((performance.now() - T0) / 100) / 10; }, { capture: true, once: true });
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-instruct]'); if (b && ['next', 'last', 'hold'].includes(b.dataset.instruct)) K.nexts++; if (b && b.dataset.instruct === 'last') last = true; }, true);
-  return { B, K, st, R, post, step(n) { B.step = n; }, keep() { if (KEEP) save(key, JSON.parse(JSON.stringify(R))); }, isDone: () => last, onBusy: (f) => after.push(f),
+  return { B, K, st, R, post, step(n) { B.step = n; B.went.push(n); }, keep() { if (KEEP) save(key, JSON.parse(JSON.stringify(R))); }, isDone: () => last, onBusy: (f) => after.push(f),
     busy(on) { if (on && !st.busy) busyAt = performance.now(); if (!on && st.busy) K.longestWait = Math.max(K.longestWait, Math.round((performance.now() - busyAt) / 100) / 10); st.busy = on; layer.classList.toggle('busy', on); for (const f of after) f(on); },
     next: (label = 'Next', { first = [] } = {}) => new Promise((go) => { const b = btn(label, 'sun ins-next', () => { setTray([]); go(); }); b.dataset.instruct = 'hold'; setTray([...first, b]); }),
     seen(name, since) { B.times.push([name, Math.round(performance.now() - since)]); } }; }

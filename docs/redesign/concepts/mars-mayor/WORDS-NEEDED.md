@@ -162,3 +162,9 @@ These follow `city/ANSWERS.md`. Nothing here has been written; each item says wh
 - **W138, plate B of the control wall.** As written it ends at "without". It must be a complete sentence that says no whole neighbourhood is ever left without power, water or trams. It stands on a plate 440 pixels wide and may take two lines.
 - **W138, the five tabs of the control wall.** The five bay names that W138 already gives are used on the tabs as they are. No new words are needed.
 
+
+## Part M. Words from the design agent's answers on level 1 (23 December 2026)
+
+- **W220.** Level 1, the story button that plays the film after the level has stopped on W200 (the clock ran out) or W201 (Noor has now been asked about four jobs). One to three words that mean "see what happened". It must not say "Next card".
+- **W200 and W201 now stand alone in Florence's band**, each on its own page before the film, and no longer in one paragraph with the card's sentence (W42). Each must make sense read by itself, in at most two lines of about 70 letters each.
+- No other new words are needed. The story button after card 8 keeps the shared word "Next".

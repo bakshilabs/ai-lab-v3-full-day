@@ -177,3 +177,21 @@ The picture is approved. The flag table narrows to 27 to 77 per cent across, so 
 ## 6. What was not checked
 
 No picture was rendered for these answers and no code was changed. The places of the twelve plates, the three views of My Mars City, the terrace's camera and the map's signboards were worked out from `layout.js` and must be seen in pictures. Sound, movement and the toys were not judged. The pictures at 1366 by 768 were seen only on the contact sheet, where every arrangement matched the one at 1280 by 720.
+
+## Round 2 (23 December 2026): the points left open after the repairs
+
+These settle points 15 to 19 of `QUESTIONS.md`, from the pictures in `pictures/samples-2/`. They are built with the closing. Where this section disagrees with a section above, this section wins.
+
+**The city map's signboards (point 16).** My first centres made eight pairs of lines cross, and the builder was right to leave them and report it. Six of the nine places lie within 100 pixels of each other inside the Great Dome, so the boards must stand round the dome in the same order as their places. The new centres, as shares of the picture across and down, are: the closing 30 and 18; level 6 at 42 and 12; the opening at 54 and 10; level 3 at 81 and 30; level 2 at 68 and 84; level 4 at 56 and 74; level 1 at 44 and 70; level 5 at 21 and 75; level 7 stays at 10 and 48, on its own place, with no line. Worked out from the places as they project at 1280 by 588, no two lines cross and no two boards touch. The lines of level 1 and level 5 leave places that are only 18 pixels apart, and each passes 17 pixels from the other's place; that is the least distance on the map and it is accepted. The builder proves it in a picture at both sizes, and may move a board by up to 3 per cent to clear a building, keeping the order round the dome.
+
+**The roof terrace (point 17).** The picture is good: five faces, Abacus, a low sun and the dome's ribs. The builder is right that the square's lamps and the solar field cannot be seen from there, and I withdraw that expectation; the camera, the sun and the people stay as they are in `sample-11-terrace`. The city's lights at the closing are shown by what can be seen. First, the dome's ribs carry small warm lamps, `#ffd98a`, 0.35 metres across, one at each joint of the ribs that shows in the upper half of the picture, and they come on one after another over three seconds from the left. Second, the terrace's rail carries a lantern 0.3 metres high on each post between Arlo and Abacus, from 56 to 76 per cent across. Third, the far tram on Signal Ridge shows its row of lit windows and the great dish carries one red lamp. The warm glow that rises from the square onto the terrace's floor stays. The placeholder for the card between Arlo and Abacus keeps its place, 56 to 74 per cent across and 58 to 74 per cent down.
+
+**The water tower and the third market stall (point 15).** Approved as built in `sample-21-tower`: the tower stands over the stall, the stall is unchanged and the plant bed is shorter. A stall in the shade of the children's tower is a pleasant thing and needs no repair. One change: the lamp post that stands in front of the tower's painted sun moves 2 metres to the right along the path, so that the handprints and the sun are not crossed by it.
+
+**The two lamp posts moved 1.7 metres (point 19).** Approved. The easel's words matter more than the even spacing of the lamps.
+
+**The two plates of the water shortage (point 18).** Approved. Two plates 77 pixels apart, each 64 pixels across, leave 13 pixels of clear ground between them, which is enough for a child to tell them apart. The builder checks in a picture that neither plate's stalk crosses the other plate.
+
+**The lookout's side platforms (point 19).** Approved as seen in `sample-03-crisis`: Tomas and Noor frame the city and cover none of the twelve plates. The four figures of the measure board read well at 22 pixels.
+
+**What was not checked.** The new centres of the signboards were worked out by a script from the places' positions at 1280 by 588 and were not rendered. The lamps on the ribs and the lanterns were not rendered. The samples at 1366 by 768 were not opened.

@@ -23,3 +23,7 @@ picture 20-hose-asked.jpg step hose-asked
 picture 21-sleep.jpg step sleep
 picture 22-five-sunrises.jpg step five-sunrises
 picture 23-lit.jpg step result
+FAULT no button hold; the level is at result with again go
+picture 24-fault.jpg step result
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/6-station-expansion-day/pictures/play-sample-1280x720-20261223-032006/sheet.jpg
+no page errors

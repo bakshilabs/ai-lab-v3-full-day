@@ -3,8 +3,8 @@
 // Places are given as the brief gives them, in pixels of the picture at 1280 by 570, and turned into places in the room by pt().
 import { $ } from '../../../level-kit/shell.js';
 import { newScene, setScene, start, QS, SPEED, cam, canvas, view, tw, ease } from '../../../level-kit/stage.js';
-import { THREE, box, cyl, round, torus, plane, mat, flat, empty } from '../../hab/mats.js';
-import { tester as makeTester } from '../../hab/machines.js';
+import { THREE, box, cyl, round, plane, mat, flat, empty } from '../../hab/mats.js';
+import { tester as makeTester, bucket, handFan } from '../../hab/machines.js';
 import { buildHab } from '../../hab/hab.js';
 import { CAMERAS, ROOMS as BOUNDS, DEPTH } from '../../hab/layout.js';
 import { breath, mug, settle } from '../../hab/folk.js';
@@ -40,11 +40,9 @@ const pv = new THREE.Vector3(); export function scr(v) { pv.copy(v).project(cam)
 const ray = new THREE.Vector3(), fwd = new THREE.Vector3(); export function under(x, y, d) { ray.set(x / view.clientWidth * 2 - 1, 1 - y / view.clientHeight * 2, 0.5).unproject(cam).sub(cam.position).normalize(); cam.getWorldDirection(fwd); return ray.multiplyScalar(d / ray.dot(fwd)).add(cam.position).clone(); }
 export const wpos = (o) => { o.updateWorldMatrix(true, false); return new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); };
 
-// ---- the sensors, and what this level moves: in the Common Room the heat sensor hangs on the back wall, the air sensor over it beside the vent, and the pillar stands by the table ---
+// ---- the sensors. The shared place hangs both of the Common Room's on its back wall; the air sensor is free to be moved in the second hunt ---
 export const SENSOR = { bunk: R.bunk.parts.sensor, water: R.water.parts.sensor, air: R.air.parts.sensor, common: R.common.parts.heat, vent: R.common.parts.sensor };
-{ const c = R.common, put = (o, px, z, turn = 0) => { const v = pt('common', px, z); s.g.attach(o); o.position.copy(v); o.rotation.set(0, turn, 0); return o; }, W0 = -DEPTH + 0.14;
-  put(SENSOR.common.root, [850, 246], W0).scale.setScalar(1); put(SENSOR.vent.root, [850, 138], W0); put(c.parts.vent.root, [950, 126], -DEPTH + 0.1);
-  c.parts.pillar.position.x = pt('common', [722, 200], -3.75).x; SENSOR.bunk.set(21); }
+s.g.attach(SENSOR.vent.root); SENSOR.bunk.set(21);
 // where the air sensor may hang in the second hunt: beside the vent, on the wall by the door, on the pillar by the table, above the sofa
 export const AIR_AT = { vent: { px: [850, 138], z: -DEPTH + 0.14, turn: 0 }, door: { px: [1048, 226], z: -4.35, turn: -0.95 }, pillar: { px: [722, 214], z: -3.52, turn: 0 }, sofa: { px: [140, 206], z: -3.0, turn: 0.9 } };
 export const airWorld = (p) => pt('common', AIR_AT[p].px, AIR_AT[p].z);
@@ -53,7 +51,7 @@ export function airPut(p) { const o = SENSOR.vent.root; o.position.copy(airWorld
 // ---- the tester: one in each room that has a use for it. shelf, beside the sensor, in the middle, by the window -----------------------------------------
 const DIAL = 74;   // how wide the dial is on the picture when it is clipped or held, so that its figure is as large as the sensor's
 export const CLIP = {
-  bunk: { beside: [[762, 200], -4.8], middle: [[560, 330], -2.2], window: [[330, 220], -2.86] },
+  bunk: { beside: [[762, 200], -4.8], middle: [[560, 330], -2.2], window: [[500, 150], -4.8] },
   common: { beside: [[776, 246], -4.4], middle: [[560, 338], -2.25], window: [[516, 206], -4.9] },
   air: { beside: [[630, 240], -4.8], middle: [[560, 330], -2.2] },
 };
@@ -68,7 +66,8 @@ export const cord = (room, on) => { for (const r in cords) cords[r].visible = on
 export const heldSize = (d) => DIAL / 0.6 * Math.tan(V.fov * Math.PI / 360) * d / 285;
 
 // ---- the test things: Emeka's mug, the bucket and the hand fan ---------------------------------------------------------------------------------------
-const makeThing = { mug(g) { const m = mug(g, 0, -0.14, 0); m.scale.setScalar(1.65); }, bucket(g) { cyl(g, 0, -0.2, 0, 0.16, 0.34, '#eef0f2', { r2: 0.22 }); cyl(g, 0, 0.125, 0, 0.2, 0.01, '#8fd0ee'); torus(g, 0, 0.15, 0, 0.2, 0.014, '#8d97a8', { r: [0.5, 0, 0] }); }, fan(g) { const n = 7; for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * 0.3, q = empty(g, 0, -0.2, i * 0.004); q.rotation.z = a; box(q, 0, 0.05, 0, 0.115, 0.42, 0.012, i % 2 ? '#f4efe4' : '#4c9b62'); } box(g, 0, -0.36, 0.01, 0.06, 0.22, 0.05, '#b06b42'); } };
+const BUCKET = 90 / pxPer('water', -2.23) / 0.46;   // 90 pixels across in Emeka's hand
+const makeThing = { mug(g) { const m = mug(g, 0, -0.14, 0); m.scale.setScalar(1.65); }, bucket(g) { bucket(g).root.scale.setScalar(BUCKET); }, fan(g) { handFan(g); } };
 export const THINGS = {}; for (const n in makeThing) { const g = empty(s.g); makeThing[n](g); g.visible = false; THINGS[n] = g; }
 const steam = breath(THINGS.mug, 0.02, 0.24, 0, 0.22);
 export const EMEKA_AT = { bunk: [[226, 0], -2.75], water: [[290, 0], -2.85], air: [[290, 0], -2.85], common: [[306, 0], -3.95] };
@@ -100,6 +99,12 @@ const quilt = round(R.bunk.root, X('bunk') + 2.45, Y('bunk') + 0.62, -3.05, 0.9,
 // a person walks along the floor, swinging arms and legs
 export async function walk(p, r, px, z, sec = 1.3) { const a = p.root.position.clone(), b = pt(r, [px, 285], z), y = p.root.position.y; p.pose('stand').face(Math.atan2(b.x - a.x, b.z - a.z)); const f = p.root.rotation.y; await tw(sec, (k) => { p.root.position.set(a.x + (b.x - a.x) * k, y, a.z + (b.z - a.z) * k); const w = Math.sin(k * sec * 9) * 0.5 * Math.min(1, (1 - k) * 6); p.L.rotation.x = w; p.R.rotation.x = -w; p.LA.rotation.x = -w; p.RA.rotation.x = w; }); p.pose('stand'); return f; }
 
+// at the third step of the second hunt Commander Noor walks to the bottle of spare air, turns its hand wheel and comes back
+export async function openBottle() { const b = R.common.parts.bottle, q = pt('common', [428, 285], -4.35); const x = 640 + (b.root.position.x - 0.62 - R.common.x) * pxPer('common', -4.35); await walk(P.noor, 'common', x, -4.35, 1.5); P.noor.face(0.75).pose('point'); sfx('fan'); await tw(1.2, (k) => b.turn(ease(k))); await walk(P.noor, 'common', 428, -4.35, 1.5); P.noor.root.position.x = q.x; P.noor.face(0.08).pose('stand'); }
+// in the third hunt a little water runs over the tank's rim and down its side
+const run = empty(R.water.root); { const w = wpos(R.water.parts.tank.root); run.position.set(w.x + 0.62, w.y + 2.2, w.z + 0.9); for (const [x, n] of [[0, 1], [0.11, 0.7], [-0.1, 0.55]]) { const m = box(run, x, -0.95 * n, 0, 0.05, 1.9 * n, 0.03, flat('#7fc0ea', 0.85)); m.castShadow = false; } } run.visible = false;
+export async function runOver() { run.visible = true; await tw(1.8, (k) => { run.scale.y = Math.max(0.01, ease(Math.min(1, k * 1.8))); }); run.visible = false; run.scale.y = 1; }
+
 // ---- the water room's puddle, and the hatch of the Crawl Space in the hand-over ---------------------------------------------------------------------------
 const puddle = empty(R.water.root, X('water') + 0.45, Y('water') + 0.02, -3.15); puddle.visible = false; for (const [a, b, r] of [[0, 0, 0.62], [0.55, 0.1, 0.4], [-0.55, 0.16, 0.36], [0.1, 0.3, 0.44]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 32), flat('#5aa7dc', 0.55)); m.rotation.x = -Math.PI / 2; m.scale.y = 0.55; m.position.set(a, 0, b); m.renderOrder = 2; puddle.add(m); } export const spill = (on) => { puddle.visible = on; };
 const lid = empty(s.g, -2.5, Y('water') + 0.01, -0.95); const lidP = round(lid, 0, 0, 0.35, 1.0, 0.06, 0.7, 0.02, '#c2c8d1'); box(lid, 0, 0.05, 0.55, 0.3, 0.04, 0.06, '#5a6478'); const hole = plane(s.g, -2.5, Y('water') + 0.012, -0.6, 1.0, 0.7, new THREE.MeshBasicMaterial({ color: '#1c2648' }), { r: [-Math.PI / 2, 0, 0] }); lid.visible = hole.visible = false; lidP.castShadow = true;
@@ -130,14 +135,14 @@ export const headOf = (p) => () => { const q = scr(wpos(p.head).add(new THREE.Ve
 export const G = gauges(view, { air: 10, heat: 7, water: 10 }), clock = baseClock({ value: 430, sol: 2, into: view, at: { right: 268, top: 24 } }), hum = chord();
 export const timeText = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
-// ---- a picture of the room as it is now, for the strip ------------------------------------------------------------------------------------------------------
-export const snap = () => new Promise((ok) => { let n = 0; const f = () => { if (++n < 3) return requestAnimationFrame(f); const c = document.createElement('canvas'); c.width = 520; c.height = 232; try { c.getContext('2d').drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, 520, 232); } catch (e) { /* no picture */ } ok(c); }; requestAnimationFrame(f); });
+// ---- a close picture of the table as it is now, with Mei, Gerald and the tester, for the strip ------------------------------------------------------------------------------------------------------
+export const snap = () => new Promise((ok) => { let n = 0; const f = () => { if (++n < 3) return requestAnimationFrame(f); const c = document.createElement('canvas'); c.width = 496; c.height = 218; try { const u = canvas.height / view.clientHeight, [x, y] = px(470, 180)(), [x2, y2] = px(790, 320)(); c.getContext('2d').drawImage(canvas, x * u, y * u, (x2 - x) * u, (y2 - y) * u, 0, 0, 496, 218); } catch (e) { /* no picture */ } ok(c); }; requestAnimationFrame(f); });
 
 // ---- what runs in every picture --------------------------------------------------------------------------------------------------------------------------------
 export const live = { busy: false }; let A = null, yawnT = 1.2;
 s.tick = (t, dt0) => { const dt = Math.min(dt0, 0.1); H.tick(t, dt); if (A) A.tick(dt); steam.tick(t);
   if (puff.root.visible) { const m = wpos(P.idris.head); puff.root.position.set(m.x + 0.34, m.y + 0.12, m.z + 0.42); const q = (t % 3.2) / 3.2; puff.root.position.x += q * 0.3; puff.root.scale.setScalar(0.62 * (0.6 + q * 0.8)); puff.root.material.opacity = 0.9 * Math.sin(Math.min(1, q * 1.4) * Math.PI) * (puff.k ?? 1); }
-  yawnT -= dt0; if (yawnT < 0) { yawnT = 3.4; for (const n of tired.list) P[n].yawn(2.4); }
+  yawnT -= dt0; if (yawnT < 0) { yawnT = 3.4; if (where === 'common' && tired.list.length) sfx('yawn'); for (const n of tired.list) P[n].yawn(2.4); }
   if (tired.rub) { P.mei.RA.rotation.set(-1.9, 0, -0.35); P.mei.RA.fore.rotation.x = -1.75 + Math.sin(t * 9) * 0.12; }
   for (const f of tickers) f(t, dt); };
 const place2 = () => { for (const t of tracks) put(t); requestAnimationFrame(place2); };
