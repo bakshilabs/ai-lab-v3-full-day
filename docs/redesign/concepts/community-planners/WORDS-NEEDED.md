@@ -230,3 +230,10 @@ Asked for on 23 December 2026 in `levels/3-choose-city-upgrades/ANSWERS.md`.
 ## Part H. Asked for in the second round of the designer's answers
 
 - W283. The word on the "Pause" button while a film is held, for going on, in every level of this game. One or two words. Level 1's `NEW-WORDS.md` asked for it first; levels 2 and 3 use the same word.
+
+## Part I. Asked for in the designer's answers on level 5
+
+- W284. Florence, level 5, in the band while the child is free to act and no bubble is open (it replaces the repeat of W169 after the instruction page). One sentence that says what can be done now: click a neighbour to hear their wish, or drag a piece from the cart to a place. Key `W284`.
+- W285. The word on a button, level 5, while an old Saturday's photograph is on show. Pressing it puts the Square of that photograph back in the places, in place of the child's present Square. It stands beside "Keep my plan", so its word must make the difference plain. Two to four words. Key `B.useOld`.
+- W286. Florence, level 5, in the band while an old photograph is on show. One sentence: this is the Square as it was on an earlier Saturday, and the child's own Square has not changed.
+- W287. Florence, level 5, added after W182 when the child keeps a Square in which a neighbour is not happy. One sentence with the neighbour's name in it (five forms, or one form with the name put in), saying plainly that this neighbour was not happy on Saturday and that the Square can be changed later from the map. No blame and no advice.

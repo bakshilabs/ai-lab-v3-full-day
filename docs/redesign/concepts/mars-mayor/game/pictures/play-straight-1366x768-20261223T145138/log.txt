@@ -91,3 +91,91 @@ right: the record is on the device
 picture 049-map-before-storm.jpg
 Florence says: Dust is coming, and City Crisis is open at the battery store.
 == storm
+picture 050-storm-told-1.jpg | Dust will cover the solar field for three days. The batteries can keep six things going.
+waited 3 s on told-1: the words did not change
+picture 051-storm-told-2.jpg | Abacus has a plan ready, and so do Noor and Dalia. You can move any block in any of the plans.
+waited 3 s on told-2: the words did not change
+picture 052-storm-told-3.jpg | Drag a block to another place, or click the block and then click the place.
+waited 3 s on told-3: the words did not change
+picture 053-storm-block-held.jpg | Drag a block to another place, or click the block and then click the place.
+picture 054-storm-told-3-tried.jpg | Drag a block to another place, or click the block and then click the place.
+picture 055-storm-told-4.jpg | Turn the day wheel to look ahead, and move blocks on any day you like. The real storm only starts when you say so.
+waited 3 s on told-4: the words did not change
+picture 056-storm-tally.jpg | This is Abacus’s plan, and it counts 50 of 50 homes with their lights on. Noor, the Town Clerk, and Dalia, the baker, have plans too.
+waited 3 s on the first sentence: the words did not change
+picture 057-storm-slip.jpg | This is Abacus’s plan, and it counts 50 of 50 homes with their lights on. Noor, the Town Clerk, and Dalia, the baker, have plans too.
+the slip "You turned over the count from Abacus to see what it had not counted." covers nothing that can be pressed
+right: a slip for what the count leaves out
+picture 058-storm-strip-back.jpg | This is Abacus’s plan, and it counts 50 of 50 homes with their lights on. Noor, the Town Clerk, and Dalia, the baker, have plans too.
+first day 1 {"run":10,"share":10,"safe":10,"trust":9}
+picture 059-storm-first-day-1.jpg | Nothing went wrong today, and people in every neighbourhood are getting on with their evening.
+first day 2 {"run":10,"share":4,"safe":7,"trust":7}
+picture 060-storm-first-day-2.jpg | The Far Ridge tank is empty, so Tomas and his neighbours are carrying water up the tube in cans, and Dalia is helping.
+picture 061-storm-look-8.jpg | The windows are bright at Far Ridge, and Tomas is pouring tea.
+picture 062-storm-held-on-day-2.jpg | The windows are bright at Far Ridge, and Tomas is pouring tea.
+picture 063-storm-stepped-in.jpg | The days go on from here, with everything that has already happened.
+first day 3 {"run":8,"share":10,"safe":10,"trust":10}
+picture 064-storm-first-result.jpg | The night tram did not run one evening, so the ice works sent less ice and the main water tank is half full.
+right: the figures are 8,10,10,10 ({"run":8,"share":10,"safe":10,"trust":10})
+the slip came and went while a picture was being taken, and the discovery is on the device (5)
+right: a slip for stepping in
+right: the outline is on the story button
+picture 065-storm-plan-noor.jpg | Turn the day wheel to look ahead, and move blocks on any day you like. The real storm only starts when you say so.
+noor day 1 {"run":10,"share":4,"safe":10,"trust":6}
+picture 066-storm-noor-day-1.jpg | Some homes are dark while others are bright, and the people in the dark homes are standing at their doors with folded arms.
+noor day 2 {"run":10,"share":4,"safe":10,"trust":4}
+picture 067-storm-noor-day-2.jpg | Some homes are dark while others are bright, and the people in the dark homes are standing at their doors with folded arms.
+noor day 3 {"run":9,"share":4,"safe":10,"trust":2}
+picture 068-storm-noor-result.jpg | Some homes are dark while others are bright, and the people in the dark homes are standing at their doors with folded arms.
+the slip came and went while a picture was being taken, and the discovery is on the device (6)
+right: a slip for a second plan
+picture 069-storm-first-again.jpg | The night tram did not run one evening, so the ice works sent less ice and the main water tank is half full.
+picture 070-storm-film-storm.jpg | The night tram did not run one evening, so the ice works sent less ice and the main water tank is half full.
+picture 071-storm-storm-ends.jpg | The storm has passed, and every check has a tick.
+   12.1 minutes on this machine, 0 faults so far
+picture 072-map-before-tram.jpg
+Florence says: Some residents are waiting in the Main Square.
+== tram
+picture 073-tram-told-1.jpg | These residents have come to talk about the trams. Some of them have been waiting a long time.
+waited 3 s on page 1: the words did not change
+picture 074-tram-told-2.jpg | Click a resident to hear what they have to say.
+waited 3 s on page 2: the words did not change
+picture 075-tram-told-2-heard.jpg | Click a resident to hear what they have to say.
+picture 076-tram-told-3.jpg | Click a stop on the map to see its board. Change the rule if you like, and press the big button to run a week of trams.
+waited 3 s on page 3: the words did not change
+right: the outline is on the first resident not yet heard (who-jo)
+picture 077-tram-why.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+waited 3 s on the sentence about the count: the words did not change
+right: jo's speech covers no face
+picture 078-tram-hear-jo.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+right: after two residents and one stop the outline is on the round button (go)
+picture 079-tram-slip.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+the slip "You put the boards of two tram stops side by side to compare them." covers nothing that can be pressed
+right: a slip for two boards side by side
+picture 080-tram-two-stops.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+picture 081-tram-notebook.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+picture 082-tram-week-a-a.jpg | Send the trams so that most riders get a short wait, and have no trams at night.
+picture 083-tram-result-a-a.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+right: the opening rule: 36 pleased and 55 minutes at Far Ridge
+right: nothing has the outline after a result without three ticks ()
+picture 084-tram-gap-1.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+right: the rings are hidden while a gap is open
+picture 085-tram-result-b-a.jpg | Of the riders, 44 of 58 were pleased, but people at Far Ridge waited 70 minutes and the night shift had to walk.
+right: 44 pleased and 70 minutes at Far Ridge
+right: dalia's speech covers no face
+picture 086-tram-slip.jpg | Of the riders, 44 of 58 were pleased, but people at Far Ridge waited 70 minutes and the night shift had to walk.
+the slip "You heard two residents who wanted different things at night." covers nothing that can be pressed
+right: a slip for hearing two people who want different things
+picture 087-tram-gap-2.jpg | Click a stop on the map to see its board. Change the rule if you like, and press the big button to run a week of trams.
+right: the rings are hidden while a gap is open
+picture 088-tram-week-c-c.jpg | Nobody waited longer than 15 minutes and the quiet tram suited everyone, although the wait in the Square went from 3 minutes to 6.
+the slip came and went while a picture was being taken, and the discovery is on the device (9)
+right: a slip for the changed rule
+picture 089-tram-result-c-c.jpg | Nobody waited longer than 15 minutes and the quiet tram suited everyone, although the wait in the Square went from 3 minutes to 6.
+right: three ticks, and the outline is on the story button
+picture 090-tram-first-try-again.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+picture 091-tram-bunting.jpg | Nobody waited longer than 15 minutes and the quiet tram suited everyone, although the wait in the Square went from 3 minutes to 6.
+   7.4 minutes on this machine, 0 faults so far
+picture 092-map-before-rule.jpg
+Florence says: Something odd has happened at the fountain.
+== rule

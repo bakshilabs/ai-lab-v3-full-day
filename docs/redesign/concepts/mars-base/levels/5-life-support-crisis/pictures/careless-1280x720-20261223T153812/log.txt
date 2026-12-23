@@ -1,0 +1,16 @@
+62 of 62 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-alarm.jpg | The storm is here.
+waited 3 s on alarm: the words did not change
+picture 02-told-1.jpg | Before you do anything for real, you can try each way of starting on the little base.
+waited 3 s on told-1: the words did not change
+picture 03-responses.jpg | Before you do anything for real, you can try each way of starting on the little base.
+picture 04-model-trace-film.jpg | On the little base, the crew went to the faults at once. After 3 minutes and 45 seconds the air gauge showed 8, the heat gauge 5 and the water gauge 3.
+picture 05-model-trace.jpg | On the little base, the crew went to the faults at once. After 3 minutes and 45 seconds the air gauge showed 8, the heat gauge 5 and the water gauge 3.
+picture 06-model-common-film.jpg | On the little base, everybody walked to the Common Room first, which took 30 seconds. After 4 minutes and 25 seconds the air gauge showed 7, the heat gauge 6 and the water gauge 4.
+picture 07-model-common.jpg | On the little base, everybody walked to the Common Room first, which took 30 seconds. After 4 minutes and 25 seconds the air gauge showed 7, the heat gauge 6 and the water gauge 4.
+picture 08-told-2.jpg | Open a room and click one stage of its line.
+waited 3 s on told-2: the words did not change
+picture 09-wrong-air-flag-in-hand.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 10-wrong-air-flag-set.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 11-wrong-air-found.jpg | That part was in order, so there was nothing to mend.The work there bumped the heater’s valve shut, so the heat line needs a repair too.
+picture 12-wrong-heat-flag-in-hand.jpg | Open a room and click one stage of its line.

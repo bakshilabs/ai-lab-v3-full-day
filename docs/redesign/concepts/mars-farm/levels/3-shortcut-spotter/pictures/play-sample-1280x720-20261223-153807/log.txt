@@ -1,0 +1,22 @@
+picture 01-told-1.jpg, step told-1
+picture 02-told-2.jpg, step told-2
+picture 03-told-3.jpg, step told-3
+passes: the second picture: nothing pressable is covered
+picture 04-told-3-open.jpg, step told-3
+picture 05-search.jpg, step search
+picture 06-ring-under-the-pointer.jpg, step search
+passes: bin: nothing pressable is covered
+picture 07-note-bin.jpg, step search
+FAULT: log-1: nothing pressable is covered (log-big over plant; log-big over card)
+picture 08-log-1.jpg, step search
+FAULT: the pot: nothing pressable is covered (log-big over plant; log-big over card)
+picture 09-pot-thin.jpg, step pot-thin
+picture 10-tag-1.jpg, step tag-1
+FAULT: log-2: nothing pressable is covered (log-big over plant; log-big over card)
+picture 11-log-2.jpg, step tag-1
+passes: tank: nothing pressable is covered
+picture 12-note-tank.jpg, step tag-1
+picture 13-tag-wrong.jpg, step tag-wrong
+passes: a tag on the lamp slides back
+picture 14-tag-2.jpg, step tag-2
+FAULT: log-4: nothing pressable is covered (log-big over plant; log-big over card)

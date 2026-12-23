@@ -16,6 +16,7 @@ After the closing the child goes to the map of Mars, which belongs to `docs/rede
 - Both plays earned the Discovery Stamp, went to the map of Mars, came back, and found the three choices.
 - Two real faults were found by these plays and repaired: the frame could not be pressed inside the home screen, and False Orders took its last button away.
 - The pictures of both plays were sorted into `levels/<level>/pictures/final-1280x720/` and `final-1366x768/`, each with a `sheet.jpg`.
+- After both plays one repair was made and checked alone at 1280 by 720: a separate fact card appeared over the three choices when the stamp had been earned. The fact stands on the back of the postcard, so the separate card no longer comes.
 
 ## What was not checked
 Movement, sound, music and glow have not been judged by a person, and no child has played the game. Smoothness cannot be judged here, because this machine draws one or two pictures a second.

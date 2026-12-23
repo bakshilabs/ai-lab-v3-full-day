@@ -4,3 +4,9 @@ toy rover: lifted, answered the click
 picture 01-toys.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
 picture 02-slip.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
 the slip covers nothing that can be pressed
+picture 03-slip.jpg | In the decision, the answer “the Common Room is empty” went in, and the card “lights off in the Common Room” came out.
+the slip covers nothing that can be pressed
+FAULT: stopped: page.waitForFunction: Timeout 240000ms exceeded.     at async file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/levels/4-fault-chase/mouse.mjs:7:278
+{"step":"chase-1","targets":{"tile-sensor":[314,499],"tile-data":[499,499],"tile-brain":[683,499],"tile-action":[1052,499],"room-common":[868,696],"room-store":[952,696],"stamp-healthy":[1031,696],"stamp-fault":[1105,696],"change":[1249,696]},"state":{"n":1,"open":"decision","stamps":{},"marked":null,"undo":null,"line":9,"probe":"rim","room":"common","minutes":0,"changed":[],"paused":false}}
+picture 04-stopped.jpg | In the decision, the answer “the Common Room is empty” went in, and the card “lights off in the Common Room” came out.
+1 FAULTS

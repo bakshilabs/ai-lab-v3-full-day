@@ -922,7 +922,7 @@ Assumed for W177 to W181: the “not happy” forms for Wilf, Amir and Tovi are 
 **W189.**
 > Bike stands
 
-**W190 to W196.** Spare.
+**W190 to W195.** Written in Part I at the end of this file. **W196.** Spare.
 
 
 ### Level 6 (`levels/6-my-dream-neighbourhood`)
@@ -1386,3 +1386,41 @@ Assumed: this form is used only when the kept Square has more pieces than Floren
 
 **W283.** The word on the “Pause” button while a film is held, for going on. It is used in every level.
 > Carry on
+
+
+## Part I. Sentences the builders found missing in levels 5 and 6
+
+**W190.** Florence, while a Saturday plays.
+> It is Saturday in your Square. Watch what each neighbour does.
+
+**W191.** Florence, after the first Saturday, beside the list of what happened.
+> This list shows what happened to each neighbour on your first Saturday.
+
+**W192.** Florence, when she proposes a plan for two, three or four wishes and no piece has moved.
+> My plan has a place in the Square for every wish on my slip.
+
+**W193.** Florence, when she has moved a piece for only one of the stall and the bike stands.
+> I have moved a piece, because one of the wishes needs a place beside a path.
+
+**W194.** The name of the button with the moon.
+> Evening light
+
+**W195.** The name of the button with the sun.
+> Afternoon light
+
+**W284.** Florence, in level 5, while the child is free to act. Key `W284`.
+> Click a neighbour to hear their wish, or drag a piece from the cart to a place.
+
+**W285.** The button that puts the Square of an old photograph back in the places. Key `B.useOld`.
+> Use this old Square
+
+**W286.** Florence, while an old photograph is on show.
+> You are looking at an earlier Saturday, and the Square you have now has not changed.
+
+**W287.** Florence, after W182, when the child keeps a Square in which a neighbour is not happy. Assumed: only the twins and Halima can be not happy in this level, and sometimes both are, so the last form is for that case. The other three forms are written in case the rules change.
+- Wilf: Wilf was not happy on Saturday, and you can change the Square later from the map.
+- The twins: The twins were not happy on Saturday, and you can change the Square later from the map.
+- Amir: Amir was not happy on Saturday, and you can change the Square later from the map.
+- Halima: Halima was not happy on Saturday, and you can change the Square later from the map.
+- Tovi: Tovi was not happy on Saturday, and you can change the Square later from the map.
+- The twins and Halima: The twins and Halima were not happy on Saturday, and you can change the Square later from the map.

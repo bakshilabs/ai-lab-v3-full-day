@@ -3,14 +3,13 @@
 #label, .top, .first, .fps { display: none !important; }
 .cc-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .cc-col { position: absolute; left: 74.4%; right: 14px; top: 0; bottom: 0; }
-.cc-meas { position: absolute; left: 0; right: 0; top: 7.4%; display: grid; grid-template-columns: 124px 100px 1fr; gap: 0 8px; color: #fff; pointer-events: auto;
-  text-shadow: 0 2px 0 rgba(20, 28, 48, .9), 0 0 3px rgba(20, 28, 48, .9), 0 0 1px #141c30, 0 0 6px rgba(20, 28, 48, .5); font: 700 17px/1.14 var(--ui-body); }
+.cc-paper { position: absolute; left: 0; right: 0; top: 3%; height: 53.8%; background: #fffaf0; border-radius: 6px; box-shadow: 0 6px 16px rgba(10, 16, 30, .38); color: #1f2a44; }   /* the figures and the two rows of marks stand on one sheet of paper */
+.cc-meas { position: absolute; left: 12px; right: 12px; top: 13px; display: grid; grid-template-columns: 124px 100px 1fr; gap: 0 8px; color: #1f2a44; pointer-events: auto; font: 700 17px/1.14 var(--ui-body); }
 .cc-meas p { grid-column: 1 / -1; display: flex; justify-content: space-between; margin: 0 0 3px; font: 800 20px/1.1 var(--ui-display); }
-.cc-watch { display: inline-flex; gap: 6px; align-items: center; } .cc-watch svg { filter: drop-shadow(0 1px 1px #141c30) drop-shadow(0 0 1px #141c30); } .cc-watch b { min-width: 34px; text-align: left; font: 800 22px/1 var(--ui-display); font-variant-numeric: tabular-nums; }
-.cc-meas { -webkit-text-stroke: 4px #141c30; paint-order: stroke fill; text-shadow: none !important; } .cc-meas svg { -webkit-text-stroke: 0; }
+.cc-watch { display: inline-flex; gap: 6px; align-items: center; } .cc-watch b { min-width: 34px; text-align: left; font: 800 22px/1 var(--ui-display); font-variant-numeric: tabular-nums; }
 .cc-meas div { display: flex; flex-direction: column; } .cc-meas i { font-style: normal; min-height: 39px; display: flex; align-items: flex-end; } .cc-meas div > b { font: 800 28px/1.05 var(--ui-display); font-variant-numeric: tabular-nums; } .cc-meas u { text-decoration: none; }
 .cc-strip, .cc-card { position: absolute; left: 0; right: 0; top: 31.4%; height: 25.4%; min-height: 134px; background: #fffaf0; border-radius: 6px; box-shadow: 0 6px 16px rgba(10, 16, 30, .38); color: #1f2a44; padding: 8px 12px; }
-.cc-strip { pointer-events: auto; } .cc-strip p { margin: 0; font: 800 18px/21px var(--ui-body); }
+.cc-strip { pointer-events: auto; top: 52.8%; height: 47.2%; background: none; box-shadow: none; } .cc-strip p { margin: 0; font: 800 18px/21px var(--ui-body); }
 .cc-strip div { display: grid; grid-template-columns: repeat(12, 1fr); height: 38px; } .cc-slot { position: relative; display: flex; flex-direction: column; align-items: center; } .cc-slot > i { width: 10px; height: 10px; margin: 8px 0; border-radius: 50%; background: #d5cdbd; } .cc-slot.now > i { background: #1f2a44; }
 .cc-slot em { display: flex; gap: 1px; height: 8px; } .cc-slot em b { width: 7px; height: 7px; border-radius: 50%; background: #c2452a; } .cc-slot s { position: absolute; right: -2px; top: -4px; width: 9px; height: 9px; background: #0a8f87; transform: rotate(45deg); border: 1.5px solid #fffaf0; }
 .cc-card { z-index: 2; display: grid; align-content: space-around; } .cc-card[hidden] { display: none; } .cc-card div { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; font: 700 20px/1.1 var(--ui-body); } .cc-card b { font: 800 21px/1.1 var(--ui-display); }
@@ -25,7 +24,7 @@
 .btn.cc-steady::before, .btn.cc-steady::after, .btn.cc-again::before, .btn.cc-again::after { content: none; } .btn.cc-steady[aria-pressed="true"] { background: #ffe9a6; box-shadow: 0 2px 0 var(--ui-ink); translate: 0 2px; }
 .btn.gone { visibility: hidden; } .right { flex-wrap: nowrap; justify-content: space-between; } .say { flex: 1 1 0; } .tray { flex: 0 0 auto; flex-wrap: nowrap; }
 .tray:has(> .cc-steady) { display: grid; grid-template-columns: auto auto auto; gap: 14px 12px; justify-items: start; } .tray > .cc-steady { grid-column: 2 / 4; } .tray > .mf-pause { margin-right: 0; }   /* two rows, so that Florence's longest sentence fits beside them and the band keeps its height */
-.cc-col.told .cc-meas, .cc-col.told .cc-strip { display: none; }
+.cc-col.told .cc-paper { display: none; }
 
 /* the rack's sheet: plain paper in the empty catch zone */
 .cc-sheet { position: absolute; left: 23.6%; width: 49.4%; top: 18.5%; padding: 14px 20px 14px; background: #fffaf0; border-radius: 8px; box-shadow: 0 10px 26px rgba(10, 16, 30, .42); color: #1f2a44; }

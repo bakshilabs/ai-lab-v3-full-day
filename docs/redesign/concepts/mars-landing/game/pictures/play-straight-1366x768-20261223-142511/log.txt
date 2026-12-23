@@ -194,3 +194,28 @@ Florence says: The beacons are down on Mars. Dust Storm is next, and Petrel leav
    picture 132-storm-dust-over-the-aim.jpg | step glide-dust-2 | outline on nothing
    picture 133-storm-the-ring-slides.jpg | step glide-dust-2 | outline on nothing
    picture 134-storm-lever-to-the-dish.jpg | step glide-dust-2 | outline on nothing
+   picture 135-storm-slip.jpg | step glide-dust-2 | outline on nothing
+   picture 136-storm-two-plans.jpg | step glide-dust-2 | outline on nothing
+   picture 137-storm-paused.jpg | step glide-dust-2 | outline on nothing
+   picture 138-storm-too-low-for-the-second-choice.jpg | step glide-dust-2 | outline on nothing
+   picture 139-storm-t180.jpg | step glide-low | outline on nothing
+   picture 140-storm-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+   Florence: You moved the lever to Ping at 2,710 metres, and Petrel is now at 1,000 metres over your aim. No approach failed first. At the start Beady said your first choice was not safe, with a confidence of 55. Now it says safe, with 98.
+   picture 141-storm-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+   milliseconds from the evidence to its mark [["approach 1",853]]
+   counts {"moveOn":1,"decisions":3,"nexts":5,"longestWait":13.5,"firstAction":55.4,"failed":0}
+   record {"colour":"violet","trainer":{"sort":{"e1":{"child":true,"beady":true,"truth":true},"e2":{"child":false,"beady":false,"truth":false},"e3":{"child":false,"beady":false,"truth":false},"t3":{"child":true,"beady":true,"truth":false},"t4":{"child":false,"beady":false,"truth":true}},"tries":[{"added":["d1","d2","d3"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":72,"ok":false},{"id":"t5","safe":true,"confidence":97,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2},{"added":["d4","d6","d7"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":false,"confidence":99,"ok":true},{"id":"t4","safe":true,"confidence":99,"ok":true},{"id":"t5","safe":false,"confidence":97,"ok":true},{"id":"t6","safe":true,"confidence":99,"ok":true}],"right":6}],"kept":["d4","d6","d7"],"knowsSlopes":true,"looked":true,"paired":true,"first":{"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":73,"ok":false},{"id":"t5","safe":true,"confidence":95,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2}},"scout":{"opened":{"A":["slope","drive"],"B":[],"C":["beady","slope","rocks","drive"],"D":["beady"]},"tried":["C","D"],"pinned":["C","A"],"failed":[{"rank":["D","C","A","B"],"place":"D"}],"rank":["C","A","D","B"],"first":"C","second":"A","beadyPick":"A","plans":[["C","A","D","B"]]},"fusion":{"set":1,"m1":{"peg":"camera","ok":true,"looked":["strip","swing"],"strip":true,"used":15.2,"ranout":false},"m2":{"peg":"ping","ok":true,"looked":["ping"],"strip":false,"used":11.2,"ranout":false},"m3":{"peg":"gauge","ok":true,"looked":["ping","hold"],"strip":false,"used":12.4,"ranout":false,"holdFirst":true,"held":true},"bouncers":[{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":1},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":2}],"first":{"set":1,"m1":{"peg":"camera","ok":true,"looked":["strip","swing"],"strip":true,"used":15.2,"ranout":false},"m2":{"peg":"ping","ok":true,"looked":["ping"],"strip":false,"used":11.2,"ranout":false},"m3":{"peg":"gauge","ok":true,"looked":["ping","hold"],"strip":false,"used":12.4,"ranout":false,"holdFirst":true,"held":true},"bouncers":[{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":1},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":2}]}},"storm":{"dir":"west","set":1,"approaches":[{"set":1,"off":0,"good":true,"aim":"C","lever":"dish","changes":[{"lever":"dish","at":2710}],"cards":["12:50"],"compared":true,"from":0}],"failed":0,"aim":"C","first":{"set":1,"off":0,"good":true,"aim":"C","lever":"dish","changes":[{"lever":"dish","at":2710}],"cards":["12:50"],"compared":true,"from":0}}}
+   minutes on the wall clock 12.9
+picture 142-chart-before-descent.jpg
+Florence says: We have glided through the dust. Final Descent is next, where the engine takes us down. | marks {"flags":4,"bouncers":2,"glides":1,"descents":0,"changes":1,"petrel":0,"flag":0,"dawdle":0}
+== descent
+   picture 143-descent-title.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+   picture 144-descent-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+   picture 145-descent-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+   picture 146-descent-told-3.jpg | step told-3 | outline on nothing
+   picture 147-descent-told-3-show-me.jpg | step told-3 | outline on nothing
+   picture 148-descent-told-4.jpg | step told-4 | outline on BUTTON btn sun ins-next Next
+   picture 149-descent-told-5.jpg | step told-5 | outline on BUTTON btn sun ins-next Begin the descent
+   picture 150-descent-live.jpg | step live | outline on nothing
+   picture 151-descent-g1.jpg | step g1 | outline on nothing
+   picture 152-descent-g1-carried-on.jpg | step live | outline on nothing

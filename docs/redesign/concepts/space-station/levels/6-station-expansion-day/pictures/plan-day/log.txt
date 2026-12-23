@@ -1,0 +1,6 @@
+picture 01-stop-robot.jpg step morning
+picture 02-stop-astronaut.jpg step running
+picture 03-spill.jpg step spill
+picture 04-hose-asked.jpg step running
+picture 05-now.jpg step running
+picture 06-sleep.jpg step running
