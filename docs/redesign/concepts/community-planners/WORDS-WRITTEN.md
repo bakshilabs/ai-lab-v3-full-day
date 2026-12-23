@@ -1368,3 +1368,15 @@ Assumed: this form is used only when the kept Square has more pieces than Floren
 
 - First button: Yes, lay them flat
 - Second button: No, leave them
+
+
+## Part G. Level 3 after the designer’s answers
+
+**W281.** Florence, when a year is kept with a neighbour not happy. Use the sentence for the one neighbour. When there are two or three, use the last form, where {names} is written like “Wilf and Marta” or “Wilf, Marta and Halima”.
+- Wilf: Wilf is not happy with this year yet. You can change it later from the map.
+- Marta: Marta is not happy with this year yet. You can change it later from the map.
+- Halima: Halima is not happy with this year yet. You can change it later from the map.
+- Two or more: {names} are not happy with this year yet. You can change it later from the map.
+
+**W282.** The button that puts away an earlier year’s sheet.
+> Close
