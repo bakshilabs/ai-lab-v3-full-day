@@ -1,0 +1,7 @@
+FAULT: not in WORDS-WRITTEN.md: Turn the page
+FAULT: not in WORDS-WRITTEN.md: Go on
+73 of 75 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-supper.jpg | It is supper time, and every light in the base is on.
+waited 3 s on supper: the words did not change
+picture 02-debrief.jpg | You tested the stuck sensor and then you named it.
+waited 3 s on debrief: the words did not change

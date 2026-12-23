@@ -80,3 +80,15 @@ Written on 23 December 2026 by a design agent that did not build the level, afte
 17. A plan of Florence's that is drawn over the child's own work is seen through it: the things she would change fade, and the things she leaves stay solid.
 18. Every object that a sentence names (a cardigan, a pram, a basket) is in the picture when the sentence is read. Build the object where it is small; send the sentence back to the writer where it is not.
 19. A plan is kept only after it has been tested: the button that keeps it is not drawn while anything has changed since the last test.
+
+## Round 2
+
+Written on 23 December 2026 after looking at `pictures/top-rings-test-1280.jpg`. The repairs are accepted: one row of buttons, "Lay every frame flat" under the map button, faces that can be seen, and no foot rings at rest.
+
+1. **The top rings failed their test (9, 34 and 49 pixels apart). Leave them as built.** In the test picture the builder's own rings can each be seen and pressed, the foot rings are gone, and nine frames of four floors is one moment of the level which the child leaves at once. A new arrangement would be a risk for little gain. Fault 3 is withdrawn.
+2. **The yard is dark with nine tall frames. Leave it,** as before: it is the true picture of the notice plan.
+3. **The walking frame at the gate stands at the right edge with its feet below the picture. Repair.** The person with the walking frame changes places with a family nearer the middle of the group at the gate, so that the whole frame lies between 1000 and 1220 across and its feet are at 560 down or higher. No tab, purse or board may be covered; if one would be, leave it and report the picture.
+4. **Five plain steps where the pair waits. Accepted.** They are partly hidden when the washing line shares the only near frame; leave that.
+5. **A held foot ring counts its own place as its plot. Accepted.**
+6. **The bird paper's top at 112 pixels. Accepted.**
+7. **Wilf's binoculars cover part of his face during the Saturday film. Accepted,** because he has no tab then and looking through binoculars is what he is doing.

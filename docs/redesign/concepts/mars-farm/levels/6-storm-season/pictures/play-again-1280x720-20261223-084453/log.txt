@@ -2,3 +2,10 @@ passes: on the hooks from the top: N9
 picture 01-one-card.jpg, step hang
 picture 02-one-wall.jpg, step storm
 picture 03-one-storm-10.jpg, step storm
+picture 04-one-storm-25.jpg, step storm
+passes: the evidence is there
+picture 05-one-marks.jpg, step marks
+result {"hooks":["N9",null,null,null],"end":{"plates":5,"good":3,"tanks":{"green":0,"drink":90},"health":0,"floatAt":null},"marks":["cross","cross","dash","cross"]}
+passes: the drinking tank is not under 80
+passes: the count over the plates is the plates that are filled, 5
+FAULT: page error: ART[id] is not a function     at paint (http://localhost:9463/concepts/mars-farm/dome/frame.js:24:99)     at http://localhost:9463/concepts/mars-farm/dome/frame.js:44:614

@@ -1,0 +1,1 @@
+picture 01-after-double-clicks.jpg | try | next: lever-rovers-stopped | Move a lever. You can drag its handle or click a notch.

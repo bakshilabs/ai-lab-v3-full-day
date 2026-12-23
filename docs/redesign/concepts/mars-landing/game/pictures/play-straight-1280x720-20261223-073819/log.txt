@@ -202,3 +202,7 @@ Florence says: We have landed on Mars. Mars Expedition Studio is next, where you
    picture 144-studio-mast.jpg | step drive | outline on nothing
    Florence: This is an old weather mast from an earlier expedition in our story, and its cups still turn.
    picture 145-studio-camera-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 146-studio-camera-1-nearer.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 147-studio-photograph-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 148-studio-sunset.jpg | step drive | outline on nothing
+   picture 149-studio-high-step-sets-off.jpg | step drive | outline on nothing

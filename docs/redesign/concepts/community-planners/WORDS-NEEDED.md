@@ -226,3 +226,7 @@ Asked for on 23 December 2026 in `levels/3-choose-city-upgrades/ANSWERS.md`.
 
 - W281. Florence in level 3 when a year is kept with a neighbour not happy: who, plainly and kindly, and that the year can be changed later from the map. It takes the names of Wilf, Marta and Halima, alone or together, in the form of W39 in level 1 and W67 in level 2.
 - W282. The word on the button that puts away an earlier year's sheet in level 3. The working word is "Close".
+
+## Part H. Asked for in the second round of the designer's answers
+
+- W283. The word on the "Pause" button while a film is held, for going on, in every level of this game. One or two words. Level 1's `NEW-WORDS.md` asked for it first; levels 2 and 3 use the same word.

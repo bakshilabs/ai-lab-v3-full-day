@@ -2,3 +2,12 @@ picture 01-after-double-clicks.jpg | try | next: stamp | The stamp cancels an or
 ok: a stamp dropped on nothing goes back
 picture 02-stamp-in-the-hand.jpg | r1-look | next: order-0 | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
 ok: lifted
+ok: one message
+picture 03-question.jpg | r1-question | next: back | Pebble cannot carry out that order from where it is, so it is waiting.
+ok: the round ends with turned
+picture 04-result.jpg | r1-result | next: again | Your message arrived after Pebble had turned down the old canyon track. Pebble came back to the fork, took the ridge road and delivered the camera lens.
+missing words shown [W2.28]
+counts {"moveOn":0,"next":3,"decisions":5,"longestWait":12000,"repeats":0,"runs":0,"first":{"what":"next","ms":11165},"t0":7691.400000002235}
+record null
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/2-rover-rescue/pictures/careless1-careless-1280x720-20261223-084436

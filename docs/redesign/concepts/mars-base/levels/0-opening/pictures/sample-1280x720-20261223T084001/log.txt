@@ -20,3 +20,9 @@ picture 12-chain-3.jpg | Then a brain card works out what the number means. Engi
 waited 3 s on chain-3: the words did not change
 picture 13-chain-4.jpg | After that, Keeper decides what to do.
 waited 3 s on chain-4: the words did not change
+picture 14-chain-5.jpg | Last, a machine does it, and here the machine is the heater. This is called the action.
+waited 3 s on chain-5: the words did not change
+picture 15-cold.jpg | The sensor on the wall shows 21 degrees. There is frost on the window, and you can see Idris’s breath.
+waited 3 s on cold: the words did not change
+FAULT: stopped: page.evaluate: Execution context was destroyed, most likely because of a navigation     at async file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/levels/0-opening/play.mjs:8:622
+3 FAULTS

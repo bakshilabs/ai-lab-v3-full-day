@@ -17,3 +17,17 @@ picture 16-bag-done.jpg step bag-astronaut
 picture 17-gauges.jpg step gauges
 picture 18-gauges-asked.jpg step gauges-asked
 picture 19-gauges-florence.jpg step gauges-florence
+picture 20-gauges-done.jpg step gauges-florence
+picture 21-board.jpg step board
+picture 22-card-replay.jpg step board
+picture 23-garden.jpg step garden
+picture 24-garden-chosen.jpg step garden
+picture 25-end.jpg step end-tomas
+the record {"garden":{"colour":"blue","emblem":"wave"},"opening":{"tried":{"bolts":["robot"],"bag":["robot","astronaut"],"gauges":["florence"]}}}
+counts {"moveOn":3,"decisions":6,"nexts":4,"firstAction":10.7,"longestWait":8.6}
+seconds on the level clock, held places left out 354
+stored {"garden":{"colour":"blue","emblem":"wave"},"opening":{"tried":{"bolts":["robot"],"bag":["robot","astronaut"],"gauges":["florence"]}}}
+discoveries 
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/0-opening/pictures/play-sample-1280x720-20261223-084139/sheet.jpg
+no page errors

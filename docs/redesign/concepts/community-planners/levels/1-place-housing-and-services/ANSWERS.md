@@ -91,3 +91,17 @@ Written on 22 December 2026 by a design agent that did not build the level, afte
 12. The same word never stands for two people in one picture. "My" on a label beside Florence speaking is the example to avoid.
 13. Things that can be opened but are not buttons, such as a neighbour's card, hop now and then until the first one has been opened, and never have the turning outline.
 14. A film that is the evidence must be readable as evidence: each mover large enough to follow, and each thing to be counted counted one at a time with a sound.
+
+## Round 2
+
+Written on 23 December 2026 after looking at `pictures/play-careful-1280-f1/17-result-1.jpg` and `pictures/shots-a2-1280/test-front.jpg`. The repairs are accepted: the trails in their owners' colours lie over the roofs and can be followed, the result list's marks are clear, the buttons stand in one row and the faces can be seen in every mood. I am proud of this level now.
+
+1. **No strip of path shows above the roofs of row 3 at 0.75 or 0.68. Leave it; the pieces stay at 0.75.** The test was there to make the trails readable, and they now are, because they are drawn over the roofs in colour and the pointer picks one out. Lower homes would stop looking like homes.
+2. **A tall piece hides the row behind it, a walking neighbour for a moment and Amir's counter. Leave it.** The flag above each walker's head stays in sight, and the loaves rise above the roof one at a time, so nothing a child must count is lost.
+3. **The tin covers more of plot A4. Leave it.** The upper half of the plot can still be seen and dropped on, and moving the tin would put its label under the band.
+4. **The line that remembers across a reload that Florence was asked. Accepted.** It needs no play of its own; the whole play of the joined game covers it.
+5. **"The white dots" in W17 with a white middle and a coloured ring. Accepted;** the sentence is true of the picture.
+6. **The clock moved 40 pixels and is a little smaller; neither button has the outline while an earlier walk is shown; W254 stands when no dots are on the table; the tray's pieces begin at 525. All accepted.**
+7. **W31 takes four lines. Leave it;** it fits, and the words are not shortened.
+8. **One thing to check in the next picture taken, without changing anything first:** in `17-result-1.jpg` "Keep this plan" is paler than its two neighbours. If that is the pointer resting on it, leave it. If it is drawn pale on purpose while somebody is not happy, make it the same yellow as the others, because a pale button reads as one that cannot be pressed.
+9. **The word for going on after "Pause"** is asked of the writer as W283 for every level of this game.

@@ -68,3 +68,15 @@ Written on 23 December 2026 by a design agent that did not build the level, afte
 21. Things in a row are never seen end-on. Anything a child is meant to count is seen from the side.
 22. A picture inside a sheet that stands for a state of the world is at least 64 pixels, and 120 where two rows are compared.
 23. A person who speaks about a thing stands beside it and never in front of it.
+
+## Round 2
+
+Written on 23 December 2026 after looking at `pictures/contact-sheet-1280-across-films.jpg`. The new camera does what it was meant to: the bins, the row of cars, the panels and the seasons can each be seen to change, and the two sheets can be read. I am proud of this level now, with the one reservation in point 3.
+
+1. **The parked bus hides part of the cars' ring. Leave it;** the rest of the ring and the car can be seen and pressed.
+2. **The bike shelter's price tag touches the cars' ring while Marta speaks. Leave it;** it lasts as long as her bubble.
+3. **The wind turbine is about 65 pixels across and a flag flies before its blade. Repair, only if it is simple.** If the shared place hands this level the turbine and the river path's flag as things it can reach, then in this level only the turbine is drawn 1.5 times its size, standing on the same spot, and that flag is not drawn. Nothing in `yard/` changes and no other level or the map is touched. If either cannot be reached without changing `yard/`, leave both and say so.
+4. **Halima stands to the left of the pole. Accepted.**
+5. **The recycling lorry stops partly on the far pavement and hides most of the cars for a few seconds. Leave it;** the lorry is the thing the child should be looking at in those seconds.
+6. **Florence's sentence about a card the tin cannot pay for is no longer seen, because Greta's bubble empties the band. Repair.** Greta's bubble for this case closes by itself after five seconds, or at once on any click, and Florence's sentence about the card then stands in the band for as long as the sheet is open.
+7. **The compared sheet hangs at 14 from the top; the calendar's three small pictures stay at 44 pixels; the panels are narrow blue strips. All accepted.**
