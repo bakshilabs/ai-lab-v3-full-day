@@ -101,3 +101,46 @@ picture 83-result-dash.jpg | result | next: again | Every place’s messages arr
 ok: the evening ends with a dash
 ok: the heating reports do not wait
 picture 84-again.jpg | build | next: evening | When you run the evening again, it goes at twice the speed.
+picture 85-all-whole-2.jpg | boards | next: evening | Your test pattern arrived whole at all six places.
+picture 86-result-tick.jpg | result-tick | next: finish | Every place’s messages arrived whole, and none had to wait.
+ok: the evening ends with a tick
+picture 87-earlier-run.jpg | result | next: again | Every place’s messages arrived whole, but some had to wait.
+picture 88-lamp-on-the-way.jpg | mended | next: nothing | Every place’s messages arrived whole, and none had to wait.
+picture 89-mended.jpg | mended | next: hold | You can switch the mast on again from its round window. You can also send a pattern through it first.
+picture 90-mend.jpg | mended | next: through | You can switch the mast on again from its round window. You can also send a pattern through it first.
+picture 91-through-1.jpg | through-1 | next: through | The pattern that goes into Canyon Mast is not the pattern that comes out.
+picture 92-through-2.jpg | through-2 | next: switch | You can switch the mast on again from its round window. You can also send a pattern through it first.
+picture 93-slip.jpg | end | next: end | You tested the mended mast before you switched it on.
+picture 94-end.jpg | end | next: end | You tested the mended mast before you switched it on.
+home | 4 done | next: False Orders | You got messages moving through Canyon Mast again. Now try False Orders.
+picture 95-home-after-relay.jpg | undefined | next: nothing | You got messages moving through Canyon Mast again. Now try False Orders.
+== 4-false-orders
+picture 96-title.jpg | told-1 | next: next | The lamp, the sent log and the gauges on this desk can each check an order.
+picture 97-told-1.jpg | told-1 | next: next | The lamp, the sent log and the gauges on this desk can each check an order.
+picture 98-try.jpg | try | next: card-1 | Lay a card on the lamp. You can drag it there, or click the card and then the lamp.
+picture 99-tried.jpg | lamp | next: last | Lay a card on the lamp. You can drag it there, or click the card and then the lamp.
+picture 100-batch-1.jpg | batch-1 | next: log | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 101-slip.jpg | gauge-pump | next: card-2 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 102-pump.jpg | gauge-pump | next: card-2 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 103-in-the-hand.jpg | gauge-pump | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+ok: order 1 is at rail
+picture 104-hung.jpg | hung | next: card-2 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 105-log-none.jpg | log-none | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 106-all-hung.jpg | hung | next: carry | When you have decided, put the card on one of the three rails. You can take it back again.
+FAULT card-1 and card-2 overlap
+picture 107-result-picture.jpg | carrying | next: nothing | The Ice Well changed to pump 1, and the needle fell back into its usual band.
+picture 108-slip.jpg | result-1 | next: finish | Pebble and Tumble stayed parked in the garage.
+picture 109-result-1.jpg | result-1 | next: finish | Pebble and Tumble stayed parked in the garage.
+ok: order 1 is marked tick
+ok: order 2 is marked tick
+picture 110-earth.jpg | earth | next: hold | The Earth clock on the wall shows how long a message from Earth takes to reach us today.
+picture 111-batch-2.jpg | batch-2 | next: card-3 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 112-slip.jpg | lamp-two | next: log | The two routes are side by side. One begins at the Landing Field, and the other begins at the sky bowl on Canyon Mast.
+picture 113-lamp-two.jpg | lamp-two | next: log | The two routes are side by side. One begins at the Landing Field, and the other begins at the sky bowl on Canyon Mast.
+picture 114-wind.jpg | gauge-wind | next: card-5 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 115-far.jpg | gauge-far | next: card-5 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 116-dish-log.jpg | dish-log | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 117-result-2.jpg | result-2 | next: finish | Noor read the Big Dish’s log, and the order was carried out.
+ok: order 3 is marked tick
+ok: order 4 is marked cross
+ok: order 5 is marked tick

@@ -17,3 +17,36 @@ toys: 8 of 11 moved
   0       tovi-double-click: outline on nothing
   0 ok    a double click on one neighbour is one neighbour
 level 0: 3 pictures, 0 faults, 140 seconds; finished 0
+ok    the opening goes straight into the first level
+ok    left-by-the-map-button: the map fits 
+ok    left-by-the-map-button: Florence says "The neighbours are here with their boxes. Click the sign on the hut door to start planning First Street."
+ok    left-by-the-map-button: the turning outline is on sign-place
+  1 ok    told-1: the words had not changed after 2 seconds
+  1 ok    told-2: the words had not changed after 2 seconds
+  1 ok    told-3: the words had not changed after 2 seconds
+  1 ok    round 1: the tin shows 5, the model says 5, and tin and table together hold 6
+  1 ok    greta: the words had not changed after 2 seconds
+  1 ok    greta-coins: the words had not changed after 2 seconds
+  1 ok    after Greta tipped ten coins in: the tin shows 11, the model says 11, and tin and table together hold 16
+  1 ok    school was not taken on D4
+  1 ok    school was not taken on the place off the table
+  1 ok    school was not taken on A1
+  1 ok    school was not taken on C2
+  1 ok    school was not taken on the place off the table
+  1 ok    both spare coins spent: the tin shows 3, the model says 3, and tin and table together hold 16
+  1 ok    plain0 was not taken on C1
+  1 ok    after the refused piece: the tin shows 3, the model says 3, and tin and table together hold 16
+  1 ok    everything placed: the tin shows 0, the model says 0, and tin and table together hold 16
+  1 ok    Pause holds the film at 4.7 of 10 seconds
+  1 ok    row wilf agrees with the model (1): Wilf reached the doctor’s and the shop, but the walk was longer than he would like.
+  1 ok    row novak agrees with the model (0): The school is beside the Port Road, so the twins heard lorries rumbling past all morning.
+  1 ok    row amir agrees with the model (0): Fewer than half the homes were close to the bakery, so most of Amir’s loaves stayed on his counter.
+  1 ok    row halima agrees with the model (0): The noise outside was too close, and it woke Halima up.
+  1 ok    row tovi agrees with the model (1): Tovi got to all three places by himself, but at least one trip was long.
+  1 ok    the tin's row agrees with 0 on the label: There are no spare coins left in the tin.
+  1 ok    the result list ends 45 pixels above the band
+  1 ok    after the walk the buttons are ask,watch,keep and the outline is on "ask" (it should be on "ask")
+  1 ok    keep-unhappy: the words had not changed after 2 seconds
+  1 ok    Pause holds the film at 5.7 of 10 seconds
+  1 ok    gate: the words had not changed after 2 seconds
+level 1: 23 pictures, 0 faults, 1129 seconds; finished 0,1

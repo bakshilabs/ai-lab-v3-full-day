@@ -262,3 +262,52 @@ picture 190-studio-greenhouse.jpg
 picture 191-studio-telescope.jpg
 picture 192-studio-three.jpg
    studio: the world {"v":1,"from":{"colour":"blue","emblem":"wave"},"rooms":[{"kind":"hub","place":[3,1],"colour":null,"things":[null,null,null]},{"kind":"dome","place":[3,2],"colour":null,"things":[null,null,null]},{"kind":"lab","place":[4,1],"colour":null,"things":[null,null,null]},{"kind":"bunk","place":[2,1],"colour":null,"things":[null,null,null]},{"kind":"garden","place":[1,1],"colour":"blue","things":[null,null,null]},{"kind":"green","place":[1,0],"colour":"pink","things":["plants","lamps",null]},{"kind":"view","place":[5,1],"colour":"teal","things":["scope",null,null]},{"kind":"bunk","place":[4,0],"colour":"teal","things":["bag",null,null]}],"crew":[{"who":"bob1","room":"1,0"},{"who":"noor","room":"1,1"},{"who":"zara","room":"5,1"},{"who":"tomas","room":"4,0"}],"card":true}
+picture 193-studio-crew.jpg
+picture 194-studio-undone.jpg
+picture 195-studio-orbit-1.jpg
+picture 196-studio-orbit-2.jpg
+picture 197-studio-orbit-3.jpg
+picture 198-studio-orbit-4.jpg
+   studio: found as it was left: true
+picture 199-studio-opened-again.jpg
+picture 200-studio-sure.jpg
+picture 201-studio-reset.jpg
+   studio: rooms after starting again: 5 the record is the same: true
+   studio: counts null
+   studio: seconds on the level clock, held places left out 
+   studio: stored 
+   studio: discoveries 
+   minutes of the clock on the wall: 8.2
+picture 202-map-before-closing.jpg
+Florence says: This is the station that you made in Space Station Studio. Choose any yellow plate and click it.
+== closing
+picture 203-closing-sunrise.jpg
+picture 204-closing-reply.jpg
+picture 205-closing-debrief.jpg
+picture 206-closing-card-large.jpg
+picture 207-closing-debrief-page.jpg
+picture 208-closing-q1.jpg
+picture 209-closing-q1-yes.jpg
+picture 210-closing-q2.jpg
+picture 211-closing-q2-other.jpg
+picture 212-closing-q2-shown.jpg
+picture 213-closing-q3.jpg
+picture 214-closing-q3-hint.jpg
+picture 215-closing-q3-yes.jpg
+picture 216-closing-reveal.jpg
+picture 217-closing-reveal-stamp.jpg
+picture 218-closing-class.jpg
+picture 219-closing-red.jpg
+picture 220-closing-garden-ready.jpg
+picture 221-closing-up.jpg
+   closing: the record ["{\"garden\":{\"colour\":\"blue\",\"emblem\":\"wave\"},\"opening\":{\"tried\":{\"bolts\":[\"robot\"],\"bag\":[\"robot\",\"astronaut\"],\"gauges\":[\"florence\"]}},\"cargo\":{\"tags\":[\"hand\",\"hand\",\"hand\",\"repeat\",\"repeat\",\"repeat\",\"repeat\",\"hand\",\"repeat\",\"repeat\",\"repeat\",\"repeat\"],\"looked\":true,\"first\":{\"hand\":{\"caught\":3,\"bumps\":1},\"repeat\":{\"caught\":8,\"misses\":0},\"strap\":{\"repeatMisses\":2,\"caughtBy\":\"hand\"},\"measures\":{\"hand\":{\"cm\":6,\"seconds\":9,\"collisions\":1},\"repeat\":{\"cm\":0,\"seconds\":4,\"collisions\":0},\"strap\":{\"collisions\":2}}},\"shown\":{\"hand\":{\"caught\":3,\"bumps\":1},\"repeat\":{\"caught\":8,\"misses\":0},\"strap\":{\"repeatMisses\":2,\"caughtBy\":\"hand\"},\"measures\":{\"hand\":{\"cm\":6,\"seconds\":9,\"collisions\":1},\"repeat\":{\"cm\":0,\"seconds\":4,\"collisions\":0},\"strap\":{\"collisions\":2}}}},\"walk\":{\"first\":{\"bolt\":{\"tool\":\"pliers\",\"help\":\"lamp\",\"tries\":2},\"panel\":{\"tried\":[\"zara-holds-zara-bar\"],\"worked\":\"bobbin-holds\"},\"corner\":{\"fastening\":\"clamp\",\"held\":true,\"gap\":0,\"measured\":true},\"looks\":[\"stub\",\"bracket\",\"edge\"],\"bolts\":6,\"byHand\":3},\"shown\":{\"bolt\":{\"tool\":\"pliers\",\"help\":\"lamp\",\"tries\":2},\"panel\":{\"tried\":[\"zara-holds-zara-bar\"],\"worked\":\"bobbin-holds\"},\"corner\":{\"fastening\":\"clamp\",\"held\":true,\"gap\":0,\"measured\":true},\"looks\":[\"stub\",\"bracket\",\"edge\"],\"bolts\":6,\"byHand\":3}},\"dock\":{\"first\":{\"hand\":{\"puffs\":4,\"approaches\":2,\"offset\":1,\"seconds\":74,\"docked\":true,\"zara\":false},\"guided\":{\"puffs\":8,\"approaches\":1,\"offset\":0,\"seconds\":50,\"docked\":true,\"marks\":true},\"real\":{\"bumps\":0,\"tookOverAt\":11,\"guided\":true,\"by\":\"child\",\"tries\":1}},\"shown\":{\"hand\":{\"puffs\":4,\"approaches\":2,\"offset\":1,\"seconds\":74,\"docked\":true,\"zara\":false},\"guided\":{\"puffs\":8,\"approaches\":1,\"offset\":0,\"seconds\":50,\"docked\":true,\"marks\":true},\"real\":{\"bumps\":0,\"tookOverAt\":11,\"guided\":true,\"by\":\"child\",\"tries\":1}}},\"sample\":{\"first\":{\"testsBefore\":2,\"cells\":[\"water\",\"lamp\"],\"drawers\":[\"crystal\",\"new\"],\"sticker\":\"bubbles\",\"question\":2,\"lost\":2,\"left\":0.5,\"sample\":0},\"shown\":{\"testsBefore\":2,\"cells\":[\"water\",\"lamp\"],\"drawers\":[\"crystal\",\"new\"],\"sticker\":\"bubbles\",\"question\":2,\"lost\":2,\"left\":0.5,\"sample\":0}},\"crew\":{\"runs\":2,\"first\":{\"plan\":{\"A\":\"robots\",\"B\":\"robots\",\"C\":\"robots\",\"D\":\"robots\",\"E\":\"robots\",\"F\":\"robots\"},\"finished\":2,\"stopped\":2,\"idle\":{\"astronauts\":90,\"robots\":0,\"florence\":90}},\"shown\":{\"plan\":{\"A\":\"robots\",\"B\":\"robots\",\"C\":\"florence\",\"D\":\"florence\",\"E\":\"astronauts\",\"F\":\"astronauts\"},\"finished\":6,\"stopped\":0,\"idle\":{\"astronauts\":35,\"robots\":60,\"florence\":0}}},\"day\":{\"first\":{\"given\":[[\"unload\",\"robots\"],[\"path\",\"florence\"],[\"jars\",\"robots\"],[\"carry\",\"robots\"],[\"latch\",\"astronauts\"],[\"spill\",\"astronauts\"],[\"bolt\",\"robots\"]],\"stops\":1,\"spill\":{\"by\":\"astronauts\",\"caught\":6},\"boltedBefore\":\"second\",\"asked\":true,\"hose\":\"sleep\",\"dark\":false},\"shown\":{\"given\":[[\"unload\",\"robots\"],[\"path\",\"florence\"],[\"jars\",\"robots\"],[\"carry\",\"robots\"],[\"latch\",\"astronauts\"],[\"spill\",\"astronauts\"],[\"bolt\",\"robots\"]],\"stops\":1,\"spill\":{\"by\":\"astronauts\",\"caught\":6},\"boltedBefore\":\"second\",\"asked\":true,\"hose\":\"sleep\",\"dark\":false}},\"debrief\":{\"answers\":[1,1,2],\"seen\":true}}","{\"attempt\":1,\"complete\":true,\"badge\":\"station-commander\",\"postcard\":true,\"stamp\":true}"]
+   closing: counts null
+   closing: seconds on the level clock, held places left out 
+   closing: stored 
+   closing: discoveries 
+   minutes of the clock on the wall: 2.3
+after "Finish" the page is /world/index.html?from=station
+picture 222-closing-world.jpg
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/game/pictures/play-straight-1280x720-20261223-214327/sheet.jpg
+no page errors 

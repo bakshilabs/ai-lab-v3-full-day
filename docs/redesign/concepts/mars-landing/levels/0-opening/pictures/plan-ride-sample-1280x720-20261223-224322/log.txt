@@ -1,0 +1,10 @@
+ride at 10.016499999999999
+picture 01-ride-at-10.jpg | step ride | outline on nothing
+ride at 11.016399999999999
+picture 02-ride-at-11.jpg | step ride | outline on nothing
+ride at 11.9497
+picture 03-ride-at-11.9.jpg | step ride | outline on nothing
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null,"failed":0}
+record {}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/0-opening/pictures/plan-ride-sample-1280x720-20261223-224322/sheet.jpg | pictures 3 | slips 0 | faults 0

@@ -150,4 +150,4 @@ export const WD = {
   "These cards show what you did today, in order. You can click a card to see it large."
  ]
 };
-export const NM = {"N2":"Beady","N21":"Touchdown","N22":"Blue at Sunset"};
+export const NM = {"N2":"Beady","N3":"Ping","N21":"Touchdown","N22":"Blue at Sunset"};
