@@ -1,0 +1,7 @@
+picture 01-told-1.jpg | told-1 | next: next | The lamp, the sent log and the gauges on this desk can each check an order.
+picture 02-end.jpg | end | next: nothing | No false order was carried out.
+picture 03-door-dark.jpg | door-dark | next: nothing | This order’s route begins at the Cliff Station, and the camera shows no picture. Nothing else on this desk can agree or disagree with this order.
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":{"what":"gauge","ms":29},"t0":9551.800000000745}
+record null
+discoveries ["orders.inspect"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/4-false-orders/pictures/t2-ats-1280x720-20261223-051813

@@ -1,0 +1,27 @@
+picture 01-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 03-told-3.jpg | step told-3 | outline on nothing
+picture 04-told-3-done.jpg | step zone-A | outline on BUTTON btn sun ins-next Next
+picture 05-second-visit.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 06-basin.jpg | step basin | outline on nothing
+picture 07-A-rocks.jpg | step zone-A | outline on nothing
+Florence: There are 2 rocks in this strip, and none of them is higher than half a metre.
+picture 08-B-rocks.jpg | step zone-B | outline on nothing
+Florence: There are 17 rocks in this strip, and 6 of them are higher than half a metre.
+picture 09-C-rocks.jpg | step zone-C | outline on nothing
+Florence: There are 3 rocks in this strip, and none of them is higher than half a metre.
+picture 10-three-opened.jpg | step flags | outline on BUTTON hit rim flag next flag-1
+picture 11-one-planted.jpg | step flags | outline on BUTTON hit rim flag next flag-2
+picture 12-result-coming-down.jpg | step testing | outline on nothing
+picture 13-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You chose Striped Shelf first. The checks show it is flat, clear of big rocks and 4 kilometres from the crates. Beady called it not safe, with a confidence of 55. Beady’s pick was Pale Pan.
+picture 14-change-the-plan.jpg | step flags | outline on nothing
+picture 15-swapped.jpg | step flags | outline on BUTTON btn sun set Set the plan
+picture 16-result-swapped-coming-down.jpg | step testing | outline on nothing
+picture 17-result-swapped.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You chose Pale Pan first, which was also Beady’s pick. The checks show it is flat and clear of big rocks. It is 22 kilometres from the crates, and Beady’s confidence there was 97.
+picture 18-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark [["row slope",1695],["row rocks",994],["row drive",1074],["row slope",1080],["row rocks",1614],["row drive",817]]
+counts {"moveOn":1,"decisions":9,"nexts":1,"longestWait":20,"firstAction":37.3,"failed":0}
+record {"scout":{"opened":{"A":["rocks"],"B":["rocks"],"C":["rocks"],"D":[]},"tried":[],"pinned":[],"failed":[],"rank":["A","C","B","D"],"first":"A","second":"C","beadyPick":"A","plans":[["C","A","B","D"],["A","C","B","D"]]}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/2-landing-zone-scout/pictures/v1-again-1280x720-20261223-051526/sheet.jpg | pictures 18 | slips 0 | faults 0

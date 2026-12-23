@@ -1,0 +1,31 @@
+33 of 33 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | You are under the floor now. The lit shapes in the pipes are the sensors’ data on its way to Keeper.
+waited 3 s on told-1: the words did not change
+picture 02-told-2.jpg | A triangle is heat data, a drop is water data and a ring is air data.
+waited 3 s on told-2: the words did not change
+picture 03-told-3.jpg | Click “Send the data” and watch where it goes.
+waited 3 s on told-3: the words did not change
+picture 04-as-found-running.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 05-as-found-upstairs.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 06-as-found.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+model {"heat":"open","water":"in:water","air":"in:air"} figure under the window – {"J1":"B","J2":"A","J3":"A","J4":"A"}
+picture 07-choose-a-signal.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 08-tracing.jpg | The heat signal ran out of an open pipe end.
+picture 09-traced.jpg | The heat signal ran out of an open pipe end.
+picture 10-turned.jpg | The heat signal ran out of an open pipe end.
+picture 11-heat-in-water-running.jpg | The heat number, 14, went to the water brain, and the tank only holds 10. The brain did the right thing for that number, so Scoot opened the drain.
+picture 12-heat-in-water-upstairs.jpg | The heat number, 14, went to the water brain, and the tank only holds 10. The brain did the right thing for that number, so Scoot opened the drain.
+picture 13-heat-in-water.jpg | The heat number, 14, went to the water brain, and the tank only holds 10. The brain did the right thing for that number, so Scoot opened the drain.
+model {"heat":"in:water","water":"in:water","air":"in:air"} figure under the window 14 {"J1":"A","J2":"A","J3":"A","J4":"A"}
+picture 14-round1-right-film.jpg | Every signal reached its own funnel and no other.The right data has reached the right brain, so the Bunk Room heater has come on by itself.
+picture 15-round1-done.jpg | Every signal reached its own funnel and no other.The right data has reached the right brain, so the Bunk Room heater has come on by itself.
+waited 3 s on round1-done: the words did not change
+picture 16-round2-new.jpg | Emeka has added some new parts to the pipes.
+waited 3 s on W58: the words did not change
+picture 17-round2-page.jpg | A coil makes data late, and the wide pipe is the quick way. A copier sends the same data to two places.
+waited 3 s on W60: the words did not change
+picture 18-round2.jpg | A coil makes data late, and the wide pipe is the quick way. A copier sends the same data to two places.
+picture 19-copy-in-air-running.jpg | The air brain was told two different numbers in turn, 14 and 8.
+picture 20-copy-in-air-upstairs.jpg | The air brain was told two different numbers in turn, 14 and 8.
+picture 21-copy-in-air.jpg | The air brain was told two different numbers in turn, 14 and 8.
+model {"heat":"in:heat","water":"in:water","air":"in:air","alarm":"in:alarm","copy":"in:air"} figure under the window 14 {"J1":"A","J2":"B","J3":"B","J4":"A","J5":"B","J6":"B"}

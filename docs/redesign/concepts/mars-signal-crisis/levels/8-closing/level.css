@@ -3,3 +3,4 @@
 .cl-clip { position: relative; background: #a9774a; border-radius: 18px; padding: 26px 14px 14px; box-shadow: 0 10px 0 rgba(20,28,48,.35); } .cl-clip::before { content: ''; position: absolute; left: 50%; top: -14px; width: 190px; height: 34px; transform: translateX(-50%); border-radius: 12px 12px 6px 6px; background: linear-gradient(#e2e7ec, #8d97a8); }
 .cl-board .dq-pic canvas, .dq-big .dq-pic canvas { width: 100% !important; height: auto !important; display: block; } .cl-board .dq-text { font-size: 17px; line-height: 1.25; }
 .cl-hand { position: absolute; z-index: 6; transform: translate(-50%, -50%); filter: drop-shadow(0 4px 5px rgba(20,28,48,.4)); }
+.view .dq-board canvas, .view .dq-q canvas, .view .dq-big canvas, .view .cl-hand canvas { position: static; inset: auto; display: block; } .cl-q.dq-q { top: 10px; max-width: 1150px; }

@@ -1,0 +1,16 @@
+picture 01-told-1.jpg, step told-1
+picture 02-told-2.jpg, step told-2
+picture 03-told-2-water.jpg, step told-2
+picture 04-told-2-food.jpg, step told-2
+picture 05-told-3.jpg, step told-3
+picture 06-told-3-done.jpg, step told-3
+passes: the beads stand at 2, 2, 2, 2
+picture 07-beads.jpg, step beads
+picture 08-run-a.jpg, step run-a
+picture 09-result-a.jpg, step result-a
+passes: rack a, piece 1: the sentence gives the figure of the row, 12
+passes: rack a, piece 2: the sentence gives the figure of the row, 8
+passes: rack a, piece 3: the sentence gives the figure of the row, 40
+picture 10-note-water-a.jpg, step result-a
+passes: rack a, piece 4: the sentence gives the figure of the row, 8
+FAULT: one bead moved from plants to water

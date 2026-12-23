@@ -8,3 +8,4 @@ Each point says what the brief left open, and the smallest thing that was done. 
 4. **The crystals are entered only from the edge,** as the shared place was built.
 5. **When the album is full** the camera is replaced by the way back to the album (W7.11).
 6. **A photograph is kept as a view and as a small print** of at most 320 by 180. The large print is drawn again from the view, so that twelve photographs fit on the device.
+7. **A click on a far thing** (the mast, for example) makes it answer, and Dawdle also sets off towards it. Before, only the ground round it could be clicked, and a child who clicks the mast itself saw Dawdle stay where it was.

@@ -1,0 +1,41 @@
+picture 01-open.jpg | open | next: shelf-mast | This stretch of Mars is yours. Build a network on it in any way you like.
+picture 02-reach.jpg | holding | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+ok: 1 pieces stand
+ok: a beam joined
+picture 03-first-mast.jpg | placed | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+picture 04-catches-the-signal.jpg | placed | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+ok: 4 pieces stand
+ok: 6 pieces stand
+picture 05-six-pieces.jpg | placed | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+picture 06-paint.jpg | paint | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+picture 07-signal.jpg | signal | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+picture 08-sent.jpg | sent | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+picture 09-no-way-or-there.jpg | sent | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+picture 10-running.jpg | running | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+ok: a place keeps sending
+ok: the mast is dark
+picture 11-dust.jpg | dust | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+ok: a click wakes it
+picture 12-moved.jpg | placed | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+ok: 5 pieces stand
+ok: 6 pieces stand
+picture 13-turned-left.jpg | placed | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+picture 14-a-quarter-turn.jpg | placed | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+picture 15-turned-right.jpg | placed | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+picture 16-idea.jpg | idea | next: nothing | Can a signal still reach the research station by the canyon when any one mast is dark?
+picture 17-wide.jpg | idea | next: nothing | Can a signal still reach the research station by the canyon when any one mast is dark?
+ok: 3 satellites fly
+picture 18-three-satellites.jpg | satellites | next: nothing | Can a signal still reach the research station by the canyon when any one mast is dark?
+picture 19-to-earth.jpg | to-earth | next: nothing | Can a signal still reach the research station by the canyon when any one mast is dark?
+picture 20-flare.jpg | holding | next: nothing | Can a signal still reach the research station by the canyon when any one mast is dark?
+picture 21-back-on-the-ground.jpg | holding | next: nothing | Can a signal still reach the research station by the canyon when any one mast is dark?
+ok: the same network after coming back
+picture 22-come-back.jpg | open | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+picture 23-reset-ask.jpg | open | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+ok: 0 pieces stand
+picture 24-started-again.jpg | open | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+ok: 6 pieces stand
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":6647.199999999255}
+record {"pieces":[{"id":"p1","kind":"mast","x":-15.702951429226028,"z":-50.05601883591204,"colour":"coral","pattern":"stripes"},{"id":"p2","kind":"mast","x":-11.606529317254001,"z":-110.59355003653188},{"id":"p3","kind":"mast","x":25.865979621308888,"z":-74.65539659362412},{"id":"p4","kind":"relay","x":41.16276653318392,"z":-93.00725900682977},{"id":"p5","kind":"bowl","x":3.5409750459418956,"z":-42.759593229810854},{"id":"p6","kind":"big","x":-39.978045426097246,"z":-97.88814225368604}],"paint":{"a":{"colour":"sky","pattern":"spots"}},"sats":[{"id":"s7","ring":0,"ph":-14.678175376041166},{"id":"s8","ring":1,"ph":-8.34484239612858},{"id":"s9","ring":1,"ph":-9.844638282885455}],"signal":{"colour":"rose","shape":"star"},"sending":["green","b"]}
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/7-network-builder/pictures/b-sample-1280x720-20261223-054756

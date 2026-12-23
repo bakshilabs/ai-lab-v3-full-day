@@ -1,0 +1,12 @@
+== opening
+   picture 001-opening-title.jpg | step  | outline on BUTTON btn sun big next world-start Start
+   FAULT frame.waitForFunction: Timeout 180000ms exceeded.
+   picture 002-opening-failed.jpg | step  | outline on BUTTON btn sun big next world-start Start
+   milliseconds from the evidence to its mark []
+   counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null,"failed":0}
+   record {}
+   minutes on the wall clock 3.7
+FAULT Error: the chart did not come back after opening
+    at file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/game/play.mjs:24:254
+picture 003-opening-fault.jpg
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/game/pictures/play-straight-1280x720-20261223-055116/sheet.jpg | pictures 3 | slips 0 | faults 2

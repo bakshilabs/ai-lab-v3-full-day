@@ -1,0 +1,9 @@
+picture 01-title.jpg | told-1 | next: next | Pebble is carrying a new camera lens to the Cliff Station, and it has two orders on its board.
+picture 02-told-1.jpg | told-1 | next: next | Pebble is carrying a new camera lens to the Cliff Station, and it has two orders on its board.
+picture 03-told-2.jpg | told-2 | next: next | A rover obeys the newest order that carries the crest. Click an order to see where it came from.
+picture 04-try.jpg | try | next: stamp | The stamp cancels an order. Drag it onto a card, or click the stamp and then the card. Nothing reaches Pebble until you send the message.
+picture 05-try-stamped.jpg | try | next: last | The stamp cancels an order. Drag it onto a card, or click the stamp and then the card. Nothing reaches Pebble until you send the message.
+ok: the line is lifted off again
+picture 06-strip-A.jpg | r1-strip | next: order-1 | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 07-strip-B.jpg | r1-strip | next: sheet | The order to take the old canyon track came in at the sky bowl on Canyon Mast. The order to take the ridge road came from the Signal House.
+picture 08-sheet.jpg | r1-sheet | next: nothing | The order to take the old canyon track came in at the sky bowl on Canyon Mast. The order to take the ridge road came from the Signal House.

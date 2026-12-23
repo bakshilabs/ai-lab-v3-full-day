@@ -1,0 +1,20 @@
+picture 01-arrive.jpg | step arrive | outline on BUTTON btn sun ins-next Next
+picture 02-debrief.jpg | step debrief | outline on BUTTON btn sun next Go on
+picture 03-debrief-2.jpg | step debrief-2 | outline on BUTTON btn sun next Go on
+picture 04-ask.jpg | step ask | outline on BUTTON btn sun ins-next Next
+picture 05-q1.jpg | step q1 | outline on nothing
+picture 06-q1-hint.jpg | step q1 | outline on BUTTON btn dq-on Go on
+picture 07-q1-yes.jpg | step q1 | outline on BUTTON btn sun next dq-on Next question
+picture 08-q2-clue.jpg | step q2 | outline on nothing
+picture 09-q2-yes.jpg | step q2 | outline on BUTTON btn sun next dq-on Next question
+picture 10-q3.jpg | step q3 | outline on nothing
+picture 11-q3-b.jpg | step q3 | outline on BUTTON btn dq-on Go on
+picture 12-q3-shown.jpg | step q3 | outline on BUTTON btn sun next dq-on Go on
+picture 13-reveal.jpg | step reveal | outline on BUTTON btn sun next Keep the postcard
+picture 14-class.jpg | step class | outline on BUTTON btn sun ins-next Next
+picture 15-handover.jpg | step handover | outline on BUTTON btn sun ins-next Next
+picture 16-end.jpg | step end | outline on BUTTON btn sun ins-next Finish
+kept on the device ["{\"answers\":{\"q1\":\"c\",\"q2\":\"a\",\"q3\":\"b\"}}","{\"attempt\":1,\"complete\":true,\"badge\":\"mars-navigator\",\"postcard\":true,\"stamp\":false}",34651]
+Finish leads to http://localhost:9429/concepts/world/mars/index.html?from=mland
+no counts page.evaluate: TypeError: Cannot read properties of undefined (reading 'times')
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/8-closing/pictures/v2-failed-1280x720-20261223-054458/sheet.jpg | pictures 16 | slips 0 | faults 0

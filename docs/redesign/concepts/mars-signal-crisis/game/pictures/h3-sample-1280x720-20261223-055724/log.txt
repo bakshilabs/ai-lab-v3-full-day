@@ -1,0 +1,21 @@
+home | 7 done | next: Network Builder | You fixed your rule to the Signal House door. Now you can build a network of your own, or go to the flagpole to finish.
+picture 01-home-7.jpg | undefined | next: rm-sign btn sun | You fixed your rule to the Signal House door. Now you can build a network of your own, or go to the flagpole to finish.
+picture 02-home-before.jpg | undefined | next: rm-sign btn sun | You fixed your rule to the Signal House door. Now you can build a network of your own, or go to the flagpole to finish.
+== 7-network-builder
+over the shelf IFRAME. [346,487]
+picture 03-network.jpg | sent | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+home | 8 done | next: Morning in the Yard | You fixed your rule to the Signal House door. Now you can build a network of your own, or go to the flagpole to finish.
+FAULT 8 parts are done and 7 were expected
+picture 04-home-after-creative.jpg | undefined | next: rm-sign btn sun | You fixed your rule to the Signal House door. Now you can build a network of your own, or go to the flagpole to finish.
+== 8-closing
+picture 05-board.jpg | board | next: board-next | 
+picture 06-q1.jpg | q1 | next: nothing | 
+picture 07-q2.jpg | q2 | next: nothing | 
+picture 08-q3.jpg | q3 | next: nothing | 
+picture 09-reveal.jpg | reveal | next: btn sun next | Well done, Communications Engineer!
+stamped false
+picture 10-hand-over.jpg | hand-over | next: finish | Well done, Communications Engineer!
+counts 
+record 
+discoveries 
+1 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/game/pictures/h3-sample-1280x720-20261223-055724

@@ -16,3 +16,6 @@
 .sl-white { color: #fff; font: 700 18px/1.2 var(--ui-body); -webkit-text-stroke: 4px #141c30; paint-order: stroke fill; }
 .sl-ring { all: unset; box-sizing: border-box; position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 6px solid #ffd257; box-shadow: 0 0 0 3px #1f2a44, inset 0 0 0 3px #1f2a44; cursor: pointer; pointer-events: auto; } .sl-ring.full { background: #ffd257; } .sl-ring canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sl-ghost { z-index: 999; pointer-events: none; } .lifted { opacity: .35; }
+
+/* a speech bubble waits until the title at the top of the picture has gone, so that the two never lie on each other */
+.sl-bubble { transition: opacity .6s ease .3s; } .view:has(.press-title:not(.gone)) .sl-bubble { opacity: 0; transition: none; }

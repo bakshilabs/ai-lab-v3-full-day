@@ -4,7 +4,7 @@
 
 - Open `index.html` from a small server for `docs/redesign`. `?at=<name>` opens one step alone; the names are at the end of `level.js`.
 - `NODE_PATH=$(npm root -g) node shot.mjs [names] --size 1280x720 --name <words>` takes single pictures.
-- `node play.mjs`, `node play.mjs --few`, `--careless` and `--own` play the four paths; `--size 1366x768`, `--short` and `--name` may be added. `node mouse.mjs` proves the hand. Port 9402.
+- `node play.mjs`, `node play.mjs --few`, `--careless` and `--own` play the four paths; `--size 1366x768`, `--short` and `--name` may be added. `node mouse.mjs` proves the hand. The scripts use port 9402 unless `--port` is given.
 
 ## The files
 
@@ -60,3 +60,10 @@
 
 - "Next", "Pause" and the other buttons of the pages take no press in their first half second, because the mouse script showed that a double click skipped a page and stopped the Saturday film.
 - The mouse script met only seven toys in the open part of the picture, and it did not measure that each one moved. `mouse.mjs` was not run at 1366 by 768.
+- A held foot ring counts its own place as its plot, so that it can be let go where it is drawn. The bird paper's top was moved from 84 to 112 pixels so that it does not touch the "Lay every frame flat" button. The box that answers the pointer on each child is no taller than the child, so that the washing basket behind them can be clicked.
+
+## The plays after the 22 answers, 23 December 2026
+
+- The careful, careless, own and few paths and the mouse route each ended with no fault and no page error at 1280 by 720 and at 1366 by 768. The joined sheets are `pictures/contact-sheet-round-2-1280.jpg` and `pictures/contact-sheet-round-2-1366.jpg`.
+- The 30-second wait for the held words was watched to the end in `pictures/play-careful-1280-r2-z`. The other runs waited 3 seconds.
+- The careful play at 1280 was repeated on the final code (`play-careful-1280-r2-final2`). The careless, own and few plays at 1280 and the careful play at 1366 were made before the last two small changes (when "Ask Florence" has the outline after a first Saturday, and the children's pointer box).

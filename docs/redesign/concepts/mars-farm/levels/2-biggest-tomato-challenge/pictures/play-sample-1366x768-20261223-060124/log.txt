@@ -1,0 +1,34 @@
+picture 01-wish.jpg, step wish
+picture 02-hang.jpg, step hang
+picture 03-hung.jpg, step hang
+picture 04-how.jpg, step how
+picture 05-measure-0.jpg, step measure-0
+passes: the first try: the chest, the calliper and the ribbon agree (6, 6, 6)
+picture 06-measured-0.jpg, step try-1
+picture 07-try-1.jpg, step try-1
+passes: try 1: the chest, the calliper and the ribbon agree (9, 9, 9)
+picture 08-try-1-measured.jpg, step try-2
+picture 09-try-2.jpg, step try-2
+passes: try 2: the chest, the calliper and the ribbon agree (21, 21, 21)
+picture 10-try-2-measured.jpg, step carry
+picture 11-carry.jpg, step carry
+picture 12-chest-card.jpg, step stops
+picture 13-stops.jpg, step stops
+picture 14-cut.jpg, step cut
+picture 15-look.jpg, step look
+picture 16-look-plant.jpg, step look
+picture 17-look-tank.jpg, step look
+picture 18-tester-giant.jpg, step tester
+picture 19-tester-own.jpg, step tester
+passes: the ordinary tomato scores eight dots
+picture 20-sent-giant.jpg, step sent
+picture 21-sent-own.jpg, step sent
+picture 22-another.jpg, step another
+picture 23-tall.jpg, step tall
+picture 24-end.jpg, step end
+the level has been played to its end
+counts {"moveOn":1,"decisions":4,"nexts":5,"longestWait":12.1,"firstAction":30.8}
+record {"tomato":{"runs":[{"card":"N9","start":{"W":2,"L":3,"H":3,"F":2},"path":["thin+","W+","W+","F+","F+"],"scores":[6,9,21,24,25.5,27],"end":{"size":27,"count":4,"good":0,"health":1,"tankLeft":20,"plates":3}},{"card":"N10","start":{"W":2,"L":3,"H":3,"F":2},"path":["lampHigh+","L-","L-","L-","F+","F+"],"scores":[95,175,190,205,220,230,240],"end":{"size":7,"count":0,"good":0,"health":0,"tankLeft":80,"plates":0}}],"byHand":3,"tested":{"giant":true,"own":true},"sent":"own","first":{"score":27,"plates":3},"last":{"score":27,"plates":3},"tries":1}}
+discoveries {"v":1,"got":{"tomato.rewards":1,"tomato.extreme":1,"tomato.healthiest":1},"card":0,"told":0}
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/2-biggest-tomato-challenge/pictures/play-sample-1366x768-20261223-060124/sheet.jpg

@@ -1,7 +1,7 @@
 /* Rover Rescue: its own things over the shared look of the later levels (../../game/base.css). */
 .ro-line { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); pointer-events: none; z-index: 4; }
 .ro-route, .ro-end { position: absolute; background: #f7f1e2; z-index: 7; pointer-events: none; box-shadow: 0 3px 8px rgba(10,16,30,.35); animation: b-pop .2s ease-out; }
-.ro-route { left: 300px; top: 92px; width: 700px; height: 80px; } .ro-end { left: 300px; top: 100px; width: 700px; height: 130px; }
+.ro-route { left: 344px; top: 92px; width: 700px; height: 80px; } .ro-end { left: 300px; top: 72px; width: 700px; height: 130px; }
 .ro-end .b-mark { position: absolute; right: -14px; top: -14px; width: 40px; height: 40px; font-size: 27px; border: 3px solid #f7f1e2; animation: b-pop .25s ease-out; }
 .ro-sheet { padding: 3px !important; min-height: 0 !important; } .ro-sheet canvas { margin: 0; border-radius: 8px; }
 .ro-big { left: 175px; top: 245px; width: 310px; height: 292px; z-index: 9; } .ro-big canvas { width: 298px; height: 280px; }

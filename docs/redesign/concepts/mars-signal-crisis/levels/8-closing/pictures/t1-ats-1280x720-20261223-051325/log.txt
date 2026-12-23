@@ -6,3 +6,9 @@ picture 03-q2.jpg | q2 | next: nothing |
 FAULT the band is empty
 picture 04-q3.jpg | q3 | next: nothing | 
 FAULT the band is empty
+picture 05-reveal-stamp.jpg | reveal | next: btn sun next | Well done, Communications Engineer!
+picture 06-hand-over.jpg | bead | next: nothing | Well done, Communications Engineer!
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":10079.899999999441}
+record {"seen":false,"answers":[null,null,null]}
+discoveries []
+4 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/8-closing/pictures/t1-ats-1280x720-20261223-051325

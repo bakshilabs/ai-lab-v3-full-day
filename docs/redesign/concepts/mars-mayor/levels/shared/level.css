@@ -1,8 +1,8 @@
 /* What the later levels of Mars Mayor share, on top of the level kit, the pressable kit and the discovery glass: the band, the picture's layers and the small pieces that look the same in every level. */
 html, body { margin: 0; height: 100%; overflow: hidden; } body { user-select: none; }
-.top, .first, .over, .fps, #label { display: none !important; }
+.top, .first, .over:not(.ms-turn), .fps, #label { display: none !important; }
 .app { position: fixed !important; inset: 0 !important; }
-#view { position: absolute !important; left: 0; right: 0; top: 0; bottom: 132px; height: auto !important; overflow: hidden; }
+#view { position: absolute !important; left: 0; right: 0; top: 0; bottom: 132px; height: auto !important; overflow: hidden; } html body[data-dq="on"] #view { bottom: 110px; }
 /* the band: Florence and her glass in the first 200 pixels, 44 clear for the read-aloud button, her words, and the story button in a column of 240 at the right */
 .band { position: absolute !important; left: 0; right: 0; bottom: 0; height: 132px !important; min-height: 0 !important; max-height: none !important; box-sizing: border-box; padding: 0 !important; display: block !important; }
 .flo { position: absolute !important; left: 22px; bottom: 6px; width: 84px !important; height: 110px !important; margin: 0 !important; } .band .disc-glass { left: 128px !important; bottom: 12px !important; }
@@ -22,3 +22,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; } body { user-select: no
 .paper { background: #fffaf0; color: #1f2a44; border-radius: 10px; box-shadow: 0 7px 16px rgba(24,16,30,.3); } .strip { background: #fffdf6; border-top: 7px solid #1f9e98; border-radius: 5px; color: #1f2a44; box-shadow: 0 7px 14px rgba(24,16,30,.3); }
 .dashring { border: 5px dashed #1fc4bb; border-radius: 50%; box-sizing: border-box; position: absolute; pointer-events: none; filter: drop-shadow(0 0 2px rgba(20,20,40,.6)); }
 body[data-hide] .layer:not(.over2) { visibility: hidden; }
+
+/* the word beside the goal that comes first goes away with the wall */
+.mm-wall[style*="visibility: hidden"] .mm-goal.on small { visibility: hidden; }

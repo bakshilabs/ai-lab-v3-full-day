@@ -30,7 +30,8 @@ export function pt(C, [x, y], z) { const e = new THREE.Vector3(...C.eye), f = ne
 // a person walks along the floor, swinging arms and legs, from where he stands to a place
 export async function walkTo(p, b, sec = 1.2) { const a = p.root.position.clone(); p.pose('stand').face(Math.atan2(b.x - a.x, b.z - a.z)); await tw(sec, (k) => { p.root.position.set(a.x + (b.x - a.x) * k, a.y, a.z + (b.z - a.z) * k); const w = Math.sin(k * sec * 9) * 0.5 * Math.min(1, (1 - k) * 6); p.L.rotation.x = w; p.R.rotation.x = -w; p.LA.rotation.x = -w; p.RA.rotation.x = w; }); p.pose('stand'); }
 
-const link = el('link'); link.rel = 'stylesheet'; link.href = new URL('./kit.css', import.meta.url).href; document.head.append(link);
+// the page links kit.css itself, before the level's own sheet, so that a level can set its own sizes
+if (!document.querySelector('link[href$="kit/kit.css"]')) { const link = el('link'); link.rel = 'stylesheet'; link.href = new URL('./kit.css', import.meta.url).href; document.head.append(link); }
 
 export function makeKit(o) {
   const layer = el('div', 'mb-layer'); view.append(layer); const live = { busy: false }, C = { nexts: 0, moveOn: 0, decisions: 0, tests: 0 }, T0 = performance.now(); let firstAction = 0, longest = 0, step = ''; const steps = [], K = { layer, live, C };
@@ -54,7 +55,7 @@ export function makeKit(o) {
   // ---- what stands over the picture
   const tracks = new Set(), put = (t) => { const q = t.at(); if (q) { t.e.style.left = `${q[0]}px`; t.e.style.top = `${q[1]}px`; } };
   K.track = (e, at) => { const t = { e, at }; tracks.add(t); if (!e.isConnected) layer.append(e); put(t); return e; }; K.untrack = (e) => { for (const t of tracks) if (t.e === e) tracks.delete(t); if (e) e.remove(); };
-  const rings = K.rings = {}; K.ring = (id, at, size, label, onPress, square) => { if (rings[id]) K.ringOff(id); const b = ring0(layer, { size, label, onPress: () => { if (!live.busy) { K.act(); onPress(); } }, square }); b.dataset.sh = id; if (label) b.setAttribute('aria-label', label); K.track(b, at); rings[id] = b; return b; };
+  const rings = K.rings = {}; K.ring = (id, at, size, label, onPress, square) => { if (rings[id]) K.ringOff(id); const now = () => [].concat(size).map((v) => (typeof v === 'function' ? v() : v)), live0 = [].concat(size).some((v) => typeof v === 'function'), b = ring0(layer, { size: Array.isArray(size) ? now() : now()[0], label, onPress: () => { if (!live.busy) { K.act(); onPress(); } }, square }); b.dataset.sh = id; if (label) b.setAttribute('aria-label', label); K.track(b, live0 ? () => { const [w, h = w] = now(); b.style.width = `${w}px`; b.style.height = `${h}px`; return at(); } : at); rings[id] = b; return b; };
   K.ringOff = (id) => { if (id === undefined) { for (const n in rings) K.ringOff(n); return; } if (rings[id]) { K.untrack(rings[id]); delete rings[id]; } };
   const tells = []; K.tell = (cls, html, at) => { const e = el('div', `sh-tell ${cls}`); e.innerHTML = html; K.track(e, at); tells.push(e); return e; }; K.tellsOff = () => { while (tells.length) K.untrack(tells.pop()); };
   // speech bubbles: white paper with the person's name; one stands at a time, and it waits while a slip is there

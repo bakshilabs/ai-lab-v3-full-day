@@ -1,0 +1,11 @@
+home | 7 done | next: Network Builder | You fixed your rule to the Signal House door. Now you can build a network of your own, or go to the flagpole to finish.
+picture 01-home-7.jpg | undefined | next: rm-sign btn sun | You fixed your rule to the Signal House door. Now you can build a network of your own, or go to the flagpole to finish.
+picture 02-home-before.jpg | undefined | next: rm-sign btn sun | You fixed your rule to the Signal House door. Now you can build a network of your own, or go to the flagpole to finish.
+== 7-network-builder
+over the shelf BODY. [346,487]
+FAULT stopped: frame.waitForFunction: Timeout 120000ms exceeded.
+picture 03-stopped.jpg | open | next: shelf-mast | This stretch of Mars is yours. Build a network on it in any way you like.
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":7597.5999999996275}
+record {"pieces":[],"paint":{},"sats":[],"signal":{"colour":"sky","shape":"round"},"sending":["green"]}
+discoveries []
+1 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/game/pictures/h2-sample-1280x720-20261223-055348

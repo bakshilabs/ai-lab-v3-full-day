@@ -1,0 +1,30 @@
+picture 01-title.jpg | told-1 | next: next | The lamp, the sent log and the gauges on this desk can each check an order.
+picture 02-told-1.jpg | told-1 | next: next | The lamp, the sent log and the gauges on this desk can each check an order.
+picture 03-try.jpg | try | next: card-1 | Lay a card on the lamp. You can drag it there, or click the card and then the lamp.
+picture 04-tried.jpg | lamp | next: last | Lay a card on the lamp. You can drag it there, or click the card and then the lamp.
+picture 05-batch-1.jpg | batch-1 | next: log | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 06-slip.jpg | gauge-pump | next: card-2 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 07-pump.jpg | gauge-pump | next: card-2 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 08-in-the-hand.jpg | gauge-pump | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+ok: order 1 is at rail
+picture 09-hung.jpg | hung | next: card-2 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 10-log-none.jpg | log-none | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 11-all-hung.jpg | hung | next: carry | When you have decided, put the card on one of the three rails. You can take it back again.
+FAULT card-1 and card-2 overlap
+picture 12-result-picture.jpg | carrying | next: nothing | The Ice Well changed to pump 1, and the needle fell back into its usual band.
+picture 13-slip.jpg | result-1 | next: finish | Pebble and Tumble stayed parked in the garage.
+FAULT fo-result b-card over sort
+missing words shown [W4.18]
+picture 14-result-1.jpg | result-1 | next: finish | Pebble and Tumble stayed parked in the garage.
+FAULT fo-result b-card over sort
+missing words shown [W4.18]
+ok: order 1 is marked tick
+ok: order 2 is marked tick
+FAULT page error: Cannot read properties of undefined (reading 'at')     at http://localhost:9485/concepts/mars-signal-crisis/levels/4-false-orders/level.js:21:416
+picture 15-earth.jpg | earth | next: nothing | Pebble and Tumble stayed parked in the garage.
+FAULT stopped: frame.waitForFunction: Timeout 120000ms exceeded.
+picture 16-stopped.jpg | earth | next: nothing | Pebble and Tumble stayed parked in the garage.
+counts {"moveOn":1,"next":2,"decisions":3,"longestWait":8682,"repeats":0,"runs":0,"first":{"what":"next","ms":98057},"t0":16423.800000000745}
+record {"cards":{"1":{"checks":["lamp","gauge"],"rail":"do","last":{"rail":"do","mark":"tick"},"first":{"rail":"do","mark":"tick"}},"2":{"checks":["lamp","log"],"rail":"dont","last":{"rail":"dont","mark":"tick"},"first":{"rail":"dont","mark":"tick"}}},"compared":false,"asked":0,"falseCarried":false,"tries":1}
+discoveries ["orders.inspect","orders.reject"]
+5 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/4-false-orders/pictures/a-sample-1280x720-20261223-061201

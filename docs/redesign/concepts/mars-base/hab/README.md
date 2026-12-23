@@ -91,6 +91,7 @@ The later levels asked for these shared things, and they were drawn here too.
 - `P.asleep = true` keeps a person's eyes closed. Wrong Brain uses it for the night in the Bunk Room.
 - In `pipes.js` the long way of the door alarm is a coil of five turns in the second round of Data Pipes.
 - `buildCrawl` returns `watch(H, room, cam0)`, which shows a room upstairs in the round window, and `above`.
+- The pump stands on the Water Room's floor. Its shaking used to set its height to 0, which sank it under the floor.
 - Sample 5 of `demo.js` has the crew seated on the chairs and not on the floor.
 
 ## What is still weak
