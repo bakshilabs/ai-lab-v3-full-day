@@ -1,0 +1,6 @@
+picture 01-next-season.jpg, step next-season
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/5-harvest-trial/pictures/shot-1280x720-20261223-011720/sheet.jpg

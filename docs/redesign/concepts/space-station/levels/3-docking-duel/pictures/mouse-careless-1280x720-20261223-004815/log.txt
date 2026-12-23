@@ -1,0 +1,7 @@
+picture 01-hand.jpg step hand
+by hand: 9 puffs, then asked
+picture 02-asked.jpg step asked
+FAULT no button withflorence; the level is at guided-not-docked with print0 print1 again next
+picture 03-fault.jpg step guided-not-docked
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/3-docking-duel/pictures/mouse-careless-1280x720-20261223-004815/sheet.jpg
+no page errors

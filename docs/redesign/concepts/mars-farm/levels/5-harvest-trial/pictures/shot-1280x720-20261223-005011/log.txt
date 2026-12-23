@@ -1,0 +1,14 @@
+picture 01-told-1.jpg, step told-1
+picture 02-sol-14.jpg, step sol-14
+picture 03-frame.jpg, step frame
+picture 04-valve.jpg, step valve
+picture 05-evidence.jpg, step evidence
+picture 06-marks.jpg, step marks
+picture 07-compare.jpg, step compare
+picture 08-next-season.jpg, step next-season
+picture 09-end.jpg, step end
+counts {"moveOn":0,"decisions":1,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/5-harvest-trial/pictures/shot-1280x720-20261223-005011/sheet.jpg

@@ -39,7 +39,7 @@ const SW = (hex) => `<svg viewBox="0 0 44 30" width="44" height="30" aria-hidden
 const flyTo = async (n) => { const c = cloths[n].q, f = c.clone(), a = c.getWorldPosition(new THREE.Vector3()), sc = locker.scale.x; f.quaternion.copy(c.getWorldQuaternion(new THREE.Quaternion())); s.g.add(f); const b = P.root.localToWorld(new THREE.Vector3(-1, 6.7, -0.2)); c.visible = false; sfx('flap'); await tw(0.9, (q) => { const e = ease(q); f.position.lerpVectors(a, b, e); f.position.y += Math.sin(q * Math.PI) * 0.9; f.scale.setScalar(sc * (1 + e * 1.4)); }); f.removeFromParent(); c.visible = true; };
 
 // ---- the steps ----
-let bub = null, FIG = null; const talk = (t, o) => { if (bub) bub.remove(); bub = t ? bubble(t, o) : null; }, figure = () => { if (!FIG) FIG = M.sureOn({ name: NM.N2, value: 99, into: layer, at: { left: '8.500%', top: '33%' } }); }, box2 = (u, v, w, h) => () => { const r = view.getBoundingClientRect(); return { x: r.left + u * r.width, y: r.top + v * r.height, w: w * r.width, h: h * r.height }; };
+let bub = null, FIG = null; const talk = (t, o) => { if (bub) bub.remove(); bub = t ? bubble(t, o) : null; }, figure = () => { if (!FIG) FIG = M.sureOn({ name: NM.N2, value: 99, into: layer, at: { left: '8.600%', top: '73.500%' } }); }, box2 = (u, v, w, h) => () => { const r = view.getBoundingClientRect(); return { x: r.left + u * r.width, y: r.top + v * r.height, w: w * r.width, h: h * r.height }; };
 const STEPS = {
   async arrive() { step('arrive'); hold('hum', 0.4); sfx('chime'); says([W('W0.2')]); [zara, tomas].forEach((q, i) => setTimeout(() => q.nod(0.7), 700 + i * 900)); await next(); },
   async briefing() { step('briefing'); says([W('W0.3', 0)]); point(box2(BASIN[0], BASIN[1], 0.2, 0.34)); await next(); },

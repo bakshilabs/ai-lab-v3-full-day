@@ -1,0 +1,14 @@
+picture 01-after-double-clicks.jpg | try | next: place-garage | Click a place to pull out its tape.
+picture 02-double-click-on-a-line.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+picture 03-flag-over-the-window.jpg | flag | next: hold | The flag marks where the message came into the network.
+picture 04-dropped-on-nothing.jpg | flag | next: hold | The flag marks where the message came into the network.
+picture 05-cannot-stand-there.jpg | flag | next: nothing | A flag cannot stand there. Put it on one of the places with a ring.
+picture 06-dropped-in-the-band.jpg | flag | next: nothing | A flag cannot stand there. Put it on one of the places with a ring.
+picture 07-house-result.jpg | result | next: again | 1 of the 11 places matched. This place’s own tape shows the message arriving from somewhere else.
+FAULT flag is covered at its middle by BUTTON.ridge-ring press flat
+picture 08-result-crater.jpg | result | next: again | 1 of the 11 places matched. This place’s own tape shows the message arriving from somewhere else.
+FAULT the board says "1 of the 11 places matched." with 1 lamps and 10 rings; 4 expected
+FAULT stopped: mouse.move: Target page, context or browser has been closed
+counts 
+record 
+discoveries 

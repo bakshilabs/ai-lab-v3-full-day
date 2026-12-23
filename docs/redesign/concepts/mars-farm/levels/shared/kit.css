@@ -10,7 +10,7 @@ body { user-select: none; -webkit-user-select: none; }
 .sol { position: absolute; z-index: 3; transform: translateX(-50%); color: #fff; font: 800 26px/1 var(--ui-font, 'Nunito', system-ui); paint-order: stroke fill; -webkit-text-stroke: 5px #1f2a44; white-space: nowrap; }
 .btn.on-pic { padding: 6px 12px; font-size: 18px; line-height: 1.12; z-index: 5; } .btn.on-pic[data-press="quiet"], .btn[data-press="quiet"].gt-go { background: var(--ui-sun, #ffd257); } .gt-go { order: 5; }
 /* the unseen place of a thing in the picture: it holds no colour, because the yellow is in the picture */
-.hot { position: absolute; z-index: 3; padding: 0; border: 0; border-radius: 14px; background: transparent; touch-action: none; cursor: pointer; } .hot.held { cursor: grabbing; } .hot.over { z-index: 5; } .hot.sel { outline: 5px solid #1f2a44; outline-offset: 2px; }
+.hot { position: absolute; z-index: 3; padding: 0; border: 0; border-radius: 14px; background: transparent; touch-action: none; cursor: pointer; } .hot.held { cursor: grabbing; } .hot.hot-top { z-index: 5; } .hot.sel { outline: 5px solid #1f2a44; outline-offset: 2px; }
 .hot::after { display: none !important; } .hot[data-press]:hover, .hot[data-press]:active { translate: none !important; scale: none !important; }
 .gt-ring { z-index: 4; border-radius: 50%; background: radial-gradient(circle closest-side, rgba(255,255,255,0) 72%, #1f2a44 73%, #1f2a44 78%, #ffd257 79%, #ffd257 93%, #1f2a44 94%, #1f2a44 99%, transparent 100%) !important; box-shadow: none !important; }
 .gt-ring.read { background: radial-gradient(circle closest-side, rgba(255,255,255,0) 80%, #1f2a44 81%, #1f2a44 85%, #ffd257 86%, #ffd257 95%, #1f2a44 96%, #1f2a44 99%, transparent 100%) !important; } .gt-ring:hover { filter: brightness(1.08); }
@@ -22,3 +22,6 @@ body { user-select: none; -webkit-user-select: none; }
 
 /* the kit lays the picture's own canvas over the whole view; a drawing inside the words of a level is an ordinary picture */
 .layer canvas, .layer button canvas { position: static !important; display: block; inset: auto; }
+
+/* the sentence takes the room that the buttons do not need, so that a long one stays within the band */
+.band .say { flex: 1 1 340px; } .band .tray { flex: 0 1 auto; margin-left: auto; }

@@ -51,3 +51,5 @@ s.tick = (t, dt) => S.tick(t, dt); setScene(s); start();
 - **The name of a notch:** `S.parts.name(service, words)` shows it while the pointer rests there, `S.parts.name(service, words, 2)` for two seconds, and `S.parts.name(service, null)` takes it away.
 - **A person with `helmet: true`** who holds a mug has the lidded mug with its tube.
 - The page needs `data-press-kit` on its `<html>`, as `demo.html` has it.
+- **The map table** (23 December 2026, levels/1-signal-chase/ANSWERS.md, part 4): its top is plain slate `#56616e` with a rim of `#7b8794`; `tableRoom(s, { table: [top, rim] })` takes another pair for a test picture.
+- **The beams on the map table** (the same day and answers) are 1.4 wide at strength 1; the weak beam stays dashed.

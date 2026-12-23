@@ -14,21 +14,29 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
 /* the picture's own pixels, 1280 by 530, laid over the view and scaled with it */
 .sc-layer { position: absolute; left: 0; width: 1280px; height: 530px; transform-origin: 0 0; z-index: 4; pointer-events: none; }
 .sc-layer button { pointer-events: auto; }
-.sc-tell { position: absolute; transform: translate(-50%, 0); color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.9), 0 0 3px rgba(20,28,48,.85), 0 0 1px rgba(20,28,48,.95); font: 800 17px/1 Inter, system-ui, sans-serif; white-space: nowrap; pointer-events: none; z-index: 5; }
+.sc-tell { position: absolute; transform: translate(-50%, 0); color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.9), 0 0 3px rgba(20,28,48,.85), 0 0 1px rgba(20,28,48,.95); font: 800 16px/1 Inter, system-ui, sans-serif; white-space: nowrap; pointer-events: none; z-index: 5; }
 
 /* the tape in the tray: each line is paper on a yellow plate while it can be clicked, and plain paper when it cannot */
-.sc-tape { position: absolute; left: 20px; top: 311px; width: 286px; height: 200px; clip-path: inset(-12px -12px -12px -12px); }
+.sc-tape { position: absolute; left: 20px; top: 300px; width: 286px; height: 214px; clip-path: inset(-12px -12px -12px -12px); }
 .sc-tape.roll { animation: sc-roll .5s cubic-bezier(.2,.7,.3,1); }
 @keyframes sc-roll { from { clip-path: inset(-12px 100% -12px -12px); transform: translateX(-14px); } to { clip-path: inset(-12px -12px -12px -12px); transform: none; } }
-.sc-line { position: absolute; left: 0; width: 286px; height: 62px; padding: 3px 4px; margin: 0; border: 0; border-radius: 8px; background: #ffcf3d; box-shadow: 0 3px 0 #b27d12, 0 0 0 2px #1f2a44; cursor: pointer; }
-.sc-line canvas { display: block; width: 278px; height: 56px; border-radius: 4px; }
+.sc-line { position: absolute; left: 0; width: 286px; height: 58px; padding: 4px; margin: 0; border: 0; border-radius: 8px; background: #ffcf3d; box-shadow: 0 3px 0 #b27d12, 0 0 0 1.5px #1f2a44; cursor: pointer; }
+.sc-line canvas { display: block; width: 278px; height: 50px; border-radius: 4px; }
 .sc-line.still { background: #f7f1e2; box-shadow: 0 2px 0 rgba(31,42,68,.45); cursor: default; pointer-events: none !important; }
-.sc-drawer { position: absolute; left: 0; width: 286px; height: 62px; }
+.sc-head { position: absolute; left: 4px; top: 0; height: 26px; display: flex; align-items: center; gap: 7px; color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.9), 0 0 3px rgba(20,28,48,.85), 0 0 1px rgba(20,28,48,.95); font: 800 18px/1 Inter, system-ui, sans-serif; white-space: nowrap; }
+.sc-head canvas { width: 24px; height: 24px; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
+.sc-drawerbox { position: absolute; left: 0; width: 286px; height: 58px; }
+.sc-drawerword { position: absolute; left: 9px; top: 6px; width: 158px; height: 45px; display: grid; place-items: center; color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.9), 0 0 3px rgba(20,28,48,.85), 0 0 1px rgba(20,28,48,.95); font: 800 16px/1 Inter, system-ui, sans-serif; }
+/* a place whose tape has been read keeps a small paper stub; it only tells */
+.sc-stub { position: absolute; width: 16px; height: 12px; margin: -6px 0 0 -8px; box-sizing: border-box; background: #f7f1e1; border: 1px solid #1d2433; pointer-events: none; z-index: 4; }
+.ridge-ring.flat.sc-from::before { border-width: 6px !important; }
 
 /* two times lifted out, side by side */
-.sc-pair { position: absolute; left: 18px; top: 224px; width: 300px; display: flex; gap: 10px; pointer-events: none; z-index: 6; animation: sc-lift .35s ease-out; }
-@keyframes sc-lift { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
-.sc-pair canvas { width: 145px; height: 72px; border-radius: 6px; box-shadow: 0 4px 10px rgba(10,16,30,.45); }
+.sc-pair { position: absolute; display: flex; gap: 6px; pointer-events: none; z-index: 6; animation: sc-lift .35s ease-out; }
+.sc-pair.stack { flex-direction: column; gap: 4px; }
+@keyframes sc-lift { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sc-pair b { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 4px 7px; border-radius: 4px; background: #f7f1e1; color: #1d2433; font: 800 22px/1 Bricolage, Inter, sans-serif; white-space: nowrap; box-shadow: 0 3px 8px rgba(10,16,30,.5); }
+.sc-pair canvas { height: 20px; }
 
 /* a numbered pin in the child's colour; it only tells */
 .sc-pin { position: absolute; width: 30px; height: 40px; margin: -40px 0 0 -15px; pointer-events: none; z-index: 5; transform-origin: 50% 100%; filter: drop-shadow(0 3px 2px rgba(10,16,30,.5)); }
@@ -40,13 +48,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
 @keyframes sc-up { to { transform: translateY(-80px); opacity: 0; } }
 
 /* the flag's button lies over the flag on its yellow plate */
-.sc-flag { position: absolute; padding: 0; margin: 0; border: 0; background: transparent; cursor: grab; transform: translate(-50%, -100%); border-radius: 12px; z-index: 3; touch-action: none; }
+.sc-flag { position: absolute; padding: 0; margin: 0; border: 0; background: transparent; cursor: grab; transform: translate(-50%, -100%); border-radius: 12px; z-index: 5; touch-action: none; }
 .sc-catch { position: absolute; inset: -60px 0; z-index: 30; pointer-events: auto; cursor: grabbing; }
 
 /* the buttons on the rim */
 .sc-btn { position: absolute; transform: translate(-50%, -50%); margin: 0; border: 3px solid #1f2a44; border-radius: 14px; background: #ffd257; color: #1f2a44; box-shadow: 0 4px 0 #1f2a44; cursor: pointer; z-index: 6; }
 .sc-play { width: 186px; min-height: 54px; padding: 4px 8px 5px; font: 800 18px/1.12 Bricolage, Inter, sans-serif !important; }
-.sc-small { width: 150px; min-height: 44px; padding: 3px 6px; font: 700 15px/1.12 Inter, system-ui, sans-serif !important; border-width: 2px; border-radius: 10px; box-shadow: 0 3px 0 #1f2a44; }
+.sc-small { width: 152px; min-height: 44px; padding: 3px 1px; font: 700 16px/1.12 Inter, system-ui, sans-serif !important; border-width: 2px; border-radius: 10px; box-shadow: 0 3px 0 #1f2a44; }
 
 /* the test: two times side by side at a place, and the dashed ring that means "this deserves another look" */
 .sc-two { position: absolute; transform: translate(-50%, -100%); display: flex; pointer-events: none; z-index: 7; border-radius: 5px; overflow: hidden; box-shadow: 0 3px 8px rgba(10,16,30,.5); animation: sc-pop .18s ease-out; }
@@ -63,7 +71,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
 .sc-board i.g { background: #2f9c58; color: #fff; }
 
 /* earlier tries, under the board */
-.sc-tries { display: grid; grid-template-columns: repeat(3, 64px); gap: 10px 8px; direction: rtl; }
+.sc-tries { display: grid; grid-auto-flow: column; grid-auto-columns: 64px; gap: 6px; direction: rtl; }
 .sc-try { position: relative; width: 64px; height: 56px; padding: 2px; border: 2px solid #1f2a44; border-radius: 10px; background: #ffd257; box-shadow: 0 3px 0 #1f2a44; cursor: pointer; }
 .sc-try canvas { display: block; width: 56px; height: 48px; border-radius: 7px; }
 .sc-try.on { background: #e8e2d2; box-shadow: none; border-color: #9aa3b5; cursor: default; transform: translateY(3px); }
@@ -75,9 +83,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
 .sc-bubble.left::after { left: -11px; border-left: 3px solid #1f2a44; border-bottom: 3px solid #1f2a44; }
 /* the kit lays every canvas of the view over the whole of it; the small pictures of this level keep their own place */
 .sc-layer canvas { position: static; inset: auto; }
-.sc-layer canvas.sc-drawer { position: absolute; inset: auto; left: 0; width: 286px; height: 62px; }
+.sc-layer canvas.sc-drawer { width: 286px; height: 58px; }
 /* the opening title stands beside the map button, because Noor's bubble is in the middle of the top edge from the first moment */
 .press-title { left: 84px !important; right: auto !important; top: 12px !important; text-align: left !important; }
 .press-title b { font-size: 34px !important; }
 /* on a later visit "Skip the instructions" stands in the band too, so the words wrap a little earlier */
 body:has([data-instruct="skip"]) .say { width: 540px; }
+/* on a result the words stop at x 820, so that they never run under the earlier tries; the button that ends the chase is small until all 11 have matched */
+.app.sc-result .say { width: 608px; max-width: 608px !important; }
+.sc-finish.small { min-height: 0 !important; height: 40px !important; padding: 0 14px !important; font-size: 17px !important; border-radius: 12px !important; }
+.sc-finish { white-space: nowrap; }

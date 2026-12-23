@@ -17,7 +17,7 @@ const scout = ready('scout'), FIRST = QS.get('first') || scout.first || 'C', PLA
 const G = part('fusion', R, { phase: 'told', moment: 0, peg: null, held: false }), { B, K, st, busy, next, step, keep } = G;
 
 // ---- the machine's clock: the fall, the windows and the checks all run by it, and "Pause" stops them all ----
-let PA = null; const paused = () => !!(PA && PA.paused), jobs = new Set(); let last = performance.now(); Z.ticks.push(() => { const now = performance.now(), d = Math.min(0.8, (now - last) / 1000) * SPEED; last = now; if (paused()) return; for (const j of [...jobs]) j(d); live(d); redraw(); });
+let PA = null; const paused = () => !!(PA && PA.paused), jobs = new Set(); let last = performance.now(); Z.ticks.push(() => { const now = performance.now(), d = B.frozen ? 0 : Math.min(0.8, (now - last) / 1000) * SPEED; last = now; if (paused()) return; for (const j of [...jobs]) j(d); live(d); redraw(); });
 const run = (sec, fn = () => {}) => new Promise((go) => { let t = 0; const j = (d) => { t = Math.min(sec, t + d); fn(t / sec, d); if (t >= sec) { jobs.delete(j); go(); } }; jobs.add(j); });
 
 // ---- the three screens and the strip ----

@@ -1,0 +1,14 @@
+picture 01-told-1.jpg, step told-1
+picture 02-told-2.jpg, step told-2
+picture 03-ask-rosa.jpg, step ask-rosa
+picture 04-full.jpg, step full
+  ?at=wall stands at storm
+picture 05-wall.jpg, step storm
+picture 06-storm-25.jpg, step storm-25
+picture 07-marks.jpg, step marks
+picture 08-end.jpg, step end
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/6-storm-season/pictures/shot-1280x720-20261223-005846/sheet.jpg

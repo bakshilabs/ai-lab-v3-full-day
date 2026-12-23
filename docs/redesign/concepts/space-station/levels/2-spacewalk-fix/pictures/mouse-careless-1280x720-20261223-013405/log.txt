@@ -1,0 +1,11 @@
+picture 01-look.jpg step look
+picture 02-panel.jpg step panel
+picture 03-done.jpg step done
+picture 04-end.jpg step end
+counts {"moveOn":6,"decisions":13,"nexts":4,"firstAction":16.8,"longestWait":20.1}
+seconds on the level clock, held places left out 221
+stored {"walk":{"first":{"bolt":{"tool":"pliers","help":"none","tries":2},"panel":{"tried":[],"worked":"bobbin-holds"},"corner":{"fastening":"clamp","held":false,"gap":0,"measured":false},"looks":["stub","bracket"],"bolts":6,"byHand":3},"shown":{"bolt":{"tool":"pliers","help":"none","tries":2},"panel":{"tried":[],"worked":"bobbin-holds"},"corner":{"fastening":"clamp","held":false,"gap":0,"measured":false},"looks":["stub","bracket"],"bolts":6,"byHand":3}}}
+discoveries {"v":1,"got":{"walk.limits":1},"card":0,"told":0}
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/2-spacewalk-fix/pictures/mouse-careless-1280x720-20261223-013405/sheet.jpg
+no page errors

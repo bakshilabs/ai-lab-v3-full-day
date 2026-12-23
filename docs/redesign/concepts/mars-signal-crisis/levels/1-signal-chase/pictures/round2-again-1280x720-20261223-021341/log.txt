@@ -1,0 +1,13 @@
+picture 01-show-me.jpg | try | next: nothing | Click a place to pull out its tape.
+picture 02-show-me-done.jpg | try | next: last | Click a place to pull out its tape.
+picture 03-skip.jpg | told-1 | next: next | The map table in the Signal House shows where every message has been.
+picture 04-skipped.jpg | trace | next: nothing | Click a place to pull out its tape.
+picture 05-two-copies.jpg | two-copies | next: nothing | More than one copy reached this place. The earliest copy came from North Mast, and the copies from North Mast and the Signal House are equally strong.
+picture 06-slip.jpg | house-tape | next: nothing | The Signal House received the message, and its sent drawer is empty for that hour.
+picture 07-house-tape.jpg | house-tape | next: nothing | The Signal House received the message, and its sent drawer is empty for that hour.
+two times: side by side, moved 0
+picture 08-slip.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+two times: side by side, moved 0
+picture 09-side-by-side.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+picture 10-all-off.jpg | tape | next: nothing | Each line shows when a copy arrived, where it came from and how strong it was. Click a line to follow that copy back.
+FAULT line-crater-north is covered at its middle by CANVAS.

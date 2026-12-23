@@ -8,7 +8,7 @@
 
 ## The files
 
-- `level.js` the steps, the rings, the slip, the cards and the tray. `yard-top.js` the frames, the greens, the shadows, the people and the Saturday. `outside.js` the building film. `pics.js` the small drawings on paper. `words.js` the writer's words.
+- `level.js` the steps, the rings, the slip, the cards and the tray. `yard-top.js` the frames, the greens, the shadows, the people and the Saturday. `extras.js` the small objects that the sentences name and the building of the Top Yard. `outside.js` the building film in its two parts, the crew's tower and then the deck. `pics.js` the small drawings on paper. `words.js` the writer's words.
 - The unfinished yard is kept in the record's field `polesYard`, so that a child who goes to the map finds it again. The field `poles` is written after every Saturday and when the yard is kept.
 
 ## What was checked, all in software drawing on a shared machine
@@ -33,12 +33,20 @@
 - The rings of the far columns are drawn over the near frames. The slip, the rack, the list and the two boards cover no ring.
 - The five groups can each be told apart at the midday moment; see `saturday-1` in the careful and own paths.
 
+## The designer's 22 answers, carried out on 23 December 2026
+
+- `extras.js` is new. It holds the faces that can always be seen, the cardigan, the basket, the pram, the walking frame, a short flight of steps and the building of the Top Yard. Nothing in `yard/` was changed.
+- Fault 3 failed its test and was left as it was. By the rule, with nine frames of four floors, the ring of plot c2 and the ring of plot a3 would have their centres 9 pixels apart, b1 and a2 would be 34 pixels apart, and c1 and b2 would be 49 pixels apart, where 52 are needed. `pictures/top-rings-test-1280.jpg` shows the nine places drawn over the built rings.
+- The turning outline: "Ask Florence" while the slip has changed and a wish has been heard, or she has never been asked; then "Let Saturday happen" when a frame has changed; then the families' tab until one wish has been heard; then "Keep this yard" when nobody is not happy; otherwise nothing. The function is `next()` in `level.js`.
+- The pair with the pram and the walking frame are the last of the six who asked for a front door. With six front doors one is theirs. With fewer, their home is up the stairs, and they wait at the foot of a short flight of steps, which was added so that there are stairs to wait at.
+- The film that hands the level over counts at most one second for each picture that is drawn, so that a slow start does not swallow it.
+- Marta stands on the paving now and not half a unit inside it, so that her basket can be seen.
+
 ## What is still weak
 
 - With nine tall frames the yard is dark, and the nine top rings stand close together in one line under the slip.
-- Florence's band shows the sentence about the rings while Saturday plays, because no other sentence is written.
-- Marta's cardigan, the washing basket, the pram and the walking frame are not in the shared place (QUESTIONS.md, 19).
-- In the building film most of the Top Yard stands behind the houses of First Street, so low blocks can hardly be seen from the deck.
+- The steps at the foot of which the pair waits are partly hidden when the only near frame also has the washing line.
+- The walking frame at the gate stands close to the right edge of the picture, and its feet are below it.
 - Movement, sound and the lighting effects have not been judged by a person. On this machine only one or two pictures are drawn in a second.
 
 ## The four questions of the proud test, as a first filter only

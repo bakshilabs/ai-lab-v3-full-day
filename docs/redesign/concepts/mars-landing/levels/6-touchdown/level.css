@@ -1,6 +1,6 @@
 /* Touchdown's own look, on top of ../shared/part.css. */
 .hit[hidden] { display: none !important; } .hit.ring { border-radius: 50%; }
-.td-choice { display: grid; justify-items: center; gap: 5px; } .td-choice .btn { width: 200px; min-height: 52px; } .td-choice span { font: 600 16px/1.1 var(--ui-body); color: #1f2a44; } .band .tray { gap: 14px; }
+.td-choice { display: grid; justify-items: center; gap: 5px; } .td-choice .btn { width: 214px; min-height: 48px; white-space: nowrap; padding-left: 8px; padding-right: 8px; } .td-choice span { font: 600 16px/1.1 var(--ui-body); color: #1f2a44; } .band .tray { gap: 14px; }
 .td-cross { position: absolute; z-index: 5; right: 9.5%; top: 5%; } .td-cross .m { width: 40px; height: 40px; }
 .td-row { position: absolute; z-index: 4; top: 30.5%; display: flex; align-items: center; gap: 9px; color: #fff; } .td-row.left { left: 6%; } .td-row.right { left: 74%; } .td-row .nm { font: 700 18px/1.15 var(--ui-body); } .td-row b { -webkit-text-stroke: 4px #1a2238; paint-order: stroke fill; } .td-row.right b { font: 800 26px/1 var(--ui-display); font-variant-numeric: tabular-nums; } .td-row i { width: 12px; } .fu { width: 22px; height: 22px; flex: none; }
 .bubble.down::before { left: 50%; top: auto; bottom: -13px; margin-left: -8px; border-top: 14px solid #fffaf0; border-bottom: 0; }

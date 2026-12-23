@@ -23,6 +23,8 @@ All of them need `NODE_PATH=$(npm root -g)`. Each run writes to a new folder in 
 - At 1280 by 720 the words did not change in 30 seconds on any page or held sentence of the careful path.
 - `mouse.mjs` was played whole, with clicks in a film, double clicks on the buttons, a card dragged to nowhere and a return at 1366 by 768. Its first count of the toys was wrong, so the count was mended and run again alone with `--toys`: ten toys answered.
 
+The last repair of all was the sky: when a card was pinned, the sky of the next season showed too early. After it only the careless path was played again, at both sizes, and it had no faults. The other paths' "pinned" pictures on the contact sheets still show the old sky. The two sheets to look at are `pictures/contact-sheet-1280-final.jpg` and `pictures/contact-sheet-1366-final.jpg`.
+
 Repairs made after the first plays: "Close" on an earlier year did nothing; the calendar and the tin did not belong to the earlier year on show; the second half of a double click could press the next button; and a double click marked the words in blue.
 
 ## The counts

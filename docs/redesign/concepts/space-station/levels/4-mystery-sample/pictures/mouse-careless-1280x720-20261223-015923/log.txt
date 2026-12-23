@@ -1,0 +1,11 @@
+picture 01-two-rows.jpg step free
+picture 02-ask.jpg step ask
+picture 03-done.jpg step done
+picture 04-end.jpg step end
+counts {"moveOn":3,"decisions":14,"nexts":5,"firstAction":42.1,"longestWait":15.5}
+seconds on the level clock, held places left out 444
+stored {"sample":{"first":{"testsBefore":4,"cells":["look","magnet","water","lamp"],"drawers":["new"],"sticker":"comet","question":2,"lost":0,"left":1,"sample":0},"shown":{"testsBefore":4,"cells":["look","magnet","water","lamp"],"drawers":["new"],"sticker":"comet","question":2,"lost":0,"left":1,"sample":0}}}
+discoveries {"v":1,"got":{"sample.evidence":1,"sample.escalate":1},"card":0,"told":0}
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/4-mystery-sample/pictures/mouse-careless-1280x720-20261223-015923/sheet.jpg
+no page errors

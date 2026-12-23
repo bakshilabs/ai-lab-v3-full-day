@@ -1,0 +1,7 @@
+passes: "Next" is there after "Show me"
+passes: "Pause" for 10 seconds: nothing moved
+picture 01-paused.jpg, step run
+picture 02-careful-stops.jpg, step stops
+passes: the middle of the card opened its note
+passes: the middle of the ring on the plant opened its note
+passes: the middle of the ring on the tank opened its note

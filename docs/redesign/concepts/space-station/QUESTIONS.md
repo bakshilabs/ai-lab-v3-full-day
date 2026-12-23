@@ -40,3 +40,60 @@ This file is for the director. Nothing in it is shown to a child.
 8. **The record counts the strap crate by itself,** as the ready-made record does (3 by hand, 8 repeated and the strap crate). The sentences the child reads count it with the crates caught by hand, so that the sum is twelve.
 9. **The longest wait** counts only the time in which nothing can be done: no crate is free and no button is offered. While Reach repeats its catch four times, about 16 seconds pass with no press needed, which is the brief's own four seconds for each crate.
 10. **The level is probably shorter than the brief's seven minutes.** The level's clock read about four minutes in the sample runs, held pages left out, on a machine that slows it. The builder did not add crates or slow the crossing, because that would be a design decision.
+
+## Level 2, Spacewalk Fix (added by its builder)
+
+1. **The diagram's bolts.** `station/walk-model.js` lists eight bolts and the brief asks for four corner bolts. The level follows the brief and shows four. Bobbin's count is then six: three old bolts out and three new ones in.
+2. **"Mend it again"** changes only the place of the broken bolt, as L2-1 says. The bracket and the bent corner stay as they are.
+3. **Florence's sentence "after several stops"** (W-S29) is used when two or more pairings stopped.
+4. **Zara is drawn a little smaller at the right and top handholds** than at the left one, because at full size she covers the corner she works on.
+5. **"Try it" and "Shake it"** have the turning outline, because each is the only next step once the choice is made. They are not counted among the presses that only move on.
+
+## Level 3, Docking Duel (added by its builder)
+
+1. **The third result line** has a dash when Autodock never touched the port, because the child took over in time or asked Zara to fly.
+2. **"Practise again"** keeps the child's own choice for "Guide me".
+3. **The first told page** has Zara's bubble (W-K1) with W-K2 in the band, because the band may not be empty.
+
+## Level 4, Mystery Sample (added by its builder)
+
+1. **The first told page** has Noor's bubble (W-L1) with W-L2 in the band, for the same reason.
+2. **The jar in the Lab window** cannot be seen at the end, because the test card stands in front of that window. The result line says where the jar is.
+3. **"Another sample"** uses the sentence for a test result (W-L9) when it comes back from a drawer, because W-L11 and W-L13 describe the first sample and would not be true. W-L10 and W-L12 are left out for the same reason.
+4. **The cells under the magnifying glass carry words,** because four features cannot be told apart in one small picture.
+
+## Level 5, Crew Combo (added by its builder)
+
+1. **"One orbit" (W-R24) is not shown.** The strip already carries "Night" and "90:00", and a third word did not fit beside them at a readable size.
+2. **The first run of the day lasts 18 seconds and later ones 9 seconds,** so that the child does not wait as long for a second try.
+3. **A card that lies in a lane shows only its picture.** Its name is on the card in the row and on its back.
+
+## Level 6, Station Expansion Day (added by its builder)
+
+1. **The pin bar in Zara's job** meets the marks every four seconds and accepts 17 degrees on either side. The brief gives no number.
+2. **"Run the day again"** has the same order of jobs and the same jars as the first time. WORDS-WRITTEN.md has no sentences for another order.
+3. **The clock stands still** only for "Pause" and for the places where the child is asked to read or choose.
+4. **The five sunrises** are shown as five small Suns on the clock strip.
+
+## Level 7, Space Station Studio (added by its builder)
+
+1. **Rooms that can be clicked in the picture have no yellow on them,** because a yellow ring on every room hid the child's own colours. The pointer changes over them. This departs from the rule that everything pressable stands out, so the director should decide.
+2. **Taking away a room** also takes away any room that would then touch nothing.
+3. **The Lab and the "Second lab" hold a Sorter already,** and the child can place another.
+
+## The opening (added by its builder)
+
+1. **"Skip the ride" and "Go on"** are borrowed from other levels' written words.
+2. **At the hatch the band keeps W-O3,** and at the end it shows the first sentence of W-O27, because no other sentence is written for those moments.
+
+## The closing (added by its builder)
+
+1. **While the Mission Debrief is shown the band keeps W-CL5,** because no sentence is written for it.
+2. **The second question's row** describes the child's first way of sorting the mystery sample, even when a later try went differently. The cargo cards also use the first row when the last one played was the harder row.
+3. **The crystal's screen in the second question** is drawn 174 pixels wide, so that every word on it is at least 14 pixels.
+
+## The joined game (added by its builder)
+
+1. **Music.** The owner has not chosen pieces for this game, so it reuses the ones chosen for Eco Town.
+2. **When the game opens and everything is finished,** the three choices stand over the station map. The plan does not say whether they come back on every visit.
+3. **A question about starting again inside the Studio** (G-1) is not asked. "Start again" in the Studio works at once.

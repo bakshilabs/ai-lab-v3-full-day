@@ -1,0 +1,11 @@
+picture 01-wish.jpg, step wish
+picture 02-hang.jpg, step hang
+picture 03-hung.jpg, step hang
+picture 04-how.jpg, step how
+FAULT: stopped: nothing to press: handle, and there are chest, card, tomato, hook
+picture 05-stopped.jpg, step measure-0
+counts {"moveOn":0,"decisions":0,"nexts":3,"longestWait":0,"firstAction":32.3}
+record {}
+discoveries null
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/2-biggest-tomato-challenge/pictures/play-sample-1280x720-20261223-011915/sheet.jpg

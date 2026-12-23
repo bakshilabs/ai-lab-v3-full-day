@@ -4,9 +4,10 @@ import { top, TOPS, TOPY } from '../../yard/site.js';
 import { block, FLOOR } from '../../yard/pieces.js';
 const S01 = (v) => Math.max(0, Math.min(1, v)), RED = '#8e2b34', RED2 = '#741f29', WICKER = '#c79a5e', WICKER2 = '#a87c42';
 
+// glad: 'left' waves with the other arm and 'low' keeps both arms down, so that a wave hides nobody's face behind
 // not happy, with a face that can be seen: the arms lie folded low on the chest, or hang down, and the head bows only a little
-export function openFace(P, wilf = false) { const pose = P.pose, mood = P.mood, y0 = P.LA.position.y, low = () => { for (const [A, s] of [[P.LA, 1], [P.RA, -1]]) { A.rotation.set(-0.3, 0, s * 0.4); A.f.rotation.set(-1.2, 0, s * 0.9); } };
-  P.pose = (n) => { if (n === 'fold' && wilf) { pose('stand'); P.poseName = 'fold'; } else { pose(n); if (n === 'fold') { low(); if (P.things.ball) P.things.ball.position.set(0, -0.62, 0.6); } } if (wilf) for (const A of [P.LA, P.RA]) A.position.y = n === 'fold' ? y0 - 0.08 : y0; return P; };
+export function openFace(P, wilf = false, glad = '') { const pose = P.pose, mood = P.mood, y0 = P.LA.position.y, low = () => { for (const [A, s] of [[P.LA, 1], [P.RA, -1]]) { A.rotation.set(-0.3, 0, s * 0.4); A.f.rotation.set(-1.2, 0, s * 0.9); } };
+  P.pose = (n) => { if (n === 'fold' && wilf) { pose('stand'); P.poseName = 'fold'; } else { pose(n); if (n === 'fold') { low(); if (P.things.ball) P.things.ball.position.set(0, -0.62, 0.6); } } if (n === 'wave' && glad) { P.RA.rotation.set(0.04, 0, 0.35); P.RA.f.rotation.x = -0.12; if (glad === 'left') { P.LA.rotation.set(-2.75, 0, -0.35); P.LA.f.rotation.x = -0.2; } if (P.things.stick) P.things.stick.visible = false; } if (wilf) for (const A of [P.LA, P.RA]) A.position.y = n === 'fold' ? y0 - 0.08 : y0; return P; };
   P.mood = (s) => { mood(s); if (s === 0) { P.pitch = 0.08; P.head.rotation.x = 0.08; } return P; }; return P; }
 
 // Marta's cardigan. wear(0) it hangs on the end post of the line, wear(1) she has it on, and between them it is carried from the one to the other

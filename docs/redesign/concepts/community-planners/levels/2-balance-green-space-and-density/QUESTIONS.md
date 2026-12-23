@@ -34,3 +34,9 @@ Each point says what the brief left open or what did not fit, and the smallest t
 19. There is no washing line or laundry, no washing basket, no pram, no walking frame and no cardigan. The washing is made of plain cloths on a pole line in this folder. The couple who want a front door are a family of the gate without a pram and a walking frame, and Marta folds her arms and pulls on no cardigan, although W60 says that she does.
 20. The tin of the shared place shows its own total on its label. It is used at the gate with the label hidden, because it would show a figure that is not the price.
 21. The deck picture shows full bins, crows and a row of parked cars at stage 2 of the site. They are level 3's needs; they already stand there when W69 is said.
+
+## After the designer's answers (points 1 to 21 are answered in `ANSWERS.md`)
+
+22. The top rings cannot follow the rule of fault 3, because the test failed (see NOTES.md). A new place for nine rings above nine tall frames is a design decision.
+23. A short flight of five plain steps was added, because fault 10 has the pair wait "at the foot of the stairs" and the yard had no stairs.
+24. While Wilf looks through his binoculars in the Saturday film, they cover part of his face; he has no tab at that moment. When the tab is back he holds them at his chest.

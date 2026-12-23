@@ -17,3 +17,13 @@ Each point says what the brief left open and what was built, which is the smalle
 13. **A finish without a flag.** The finishing button appears only after a result, so the form of W1.17b for a child who planted no flag is in the code but cannot be reached.
 14. **Double clicks.** A double click on "Next" passed two pages, the second unseen. Built: the second half of a double click does nothing in this level, except on "Take off the last pin". The other levels may want the same in the shared code.
 15. **The opening title.** Noor's bubble stands where the shared title usually stands. Built: the title stands beside the map button for its short time.
+
+## After ANSWERS.md (23 December 2026)
+
+16. **The table's colour (F9).** The brown field at the right is the model's own ground, not the table: the ground covers 93 parts in 100 of the table, so only a thin edge of the table shows. The slate and the birch therefore change only that edge. To show more table the model's ground would have to be made smaller, which the answers do not permit.
+17. **The end with a tape of three lines (F5).** The flagged place's tape and the sent drawer do not both fit in the tray when that tape has three lines (North Mast on the first play, Crater Mast on the later one). Built: the two earliest lines and the drawer.
+18. **The Signal House's name beside the board.** Under its ring it would be covered by the result board. Built: while the board is up the name stands to the left of the ring.
+19. **Two times that still cover something (F3).** Built: side by side, then one above the other, then moved sideways by the least that clears every ring, pin and button. The log of each play says which was used ("two times: …").
+20. **The loop's two times (F3).** They stand at the place with the two pins, as the answers say, and hide the end of the loop beside it.
+21. **The tape after "Move the flag and play it again".** The flagged place's lines can be clicked at once, but it counts as read only when a line or the place is clicked.
+22. **The people's look (part 4, point 3).** It stays in this level; `ridge/` was not changed for it, because the answers only allow it.

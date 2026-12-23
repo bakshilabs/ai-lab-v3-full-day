@@ -6,44 +6,58 @@ Serve `docs/redesign` and open `concepts/community-planners/levels/1-place-housi
 
 - `node shot.mjs [names] [--size 1366x768] [--name words]` takes single pictures.
 - `node play.mjs [--careless | --own] [--size 1366x768] [--short] [--name words]` plays the level with the mouse.
-- `node mouse.mjs [--name words]` proves the hand.
+- `node mouse.mjs [--size 1366x768] [--name words]` proves the hand.
 
 All need `NODE_PATH=$(npm root -g)`. They use port 9401 and run one at a time. Every run writes a new folder in `pictures/`, with `log.txt` and a contact sheet `sheet.jpg`.
 
 ## The files
 
-`level.js` is the order of the level, the hand, Florence and the photographs. `table.js` is everything that lies on the table: pieces, coins, trails, ghosts, flags and the film. `outside.js` is the painting crew and the twelve families. `figures.js` draws the small neighbours. `words.js` holds the writer's words with their numbers. `run.mjs` and `hand.mjs` are shared by the check scripts.
+`level.js` is the order of the level, the hand, Florence and the photographs. `hut-table.js` is this level's own hut: the yard's hut with the changes of `ANSWERS.md`. `table.js` is everything that lies on the table: pieces, coins, trails, ghosts, flags and the film. `outside.js` is the painting crew and the twelve families. `figures.js` draws the small neighbours. `words.js` holds the writer's words with their numbers. `run.mjs` and `hand.mjs` are shared by the check scripts.
 
-## What was checked
+## The designer's answers, carried out (`ANSWERS.md`)
 
-- The careful path, with two second tries, at 1280 by 720 and at 1366 by 768: 34 pictures each, no faults, no page errors, with waits of 30 seconds on every page and every held sentence (`pictures/play-careful-1280-r2/`, `pictures/play-careful-1366-r2/`).
-- The careless path at both sizes: 22 pictures each, no faults (`pictures/play-careless-1280-r2/`, `pictures/play-careless-1366-r2/`), with waits of 3 seconds.
-- The brief's first example, by hand, at 1280 by 720: no faults (`pictures/play-own-1280-r4/`). It leaves Halima all right and the other four happy only when the plain homes stand on D3, E3 and D4.
-- `mouse.mjs`: no faults (`pictures/mouse-r4/`). It found four real faults on the way, all repaired: a double click skipped Greta's second sentence, opened "Clear the table", paused the film, and marked the words in blue. The last of these was repaired after that run and was seen only as a single page load.
-- Small changes were made after the careful and careless plays: a short guard against double clicks, and "Keep my plan" beside the faces in "Ask Florence". The mouse run and the `--own` run used the changed level.
-- At every result each row's mark was equal to the model, and the coins drawn were equal to the label, with sixteen in all in round 2.
-- The painted plan was looked at with the sample records two and three as well.
-- In the toy test the lorry and the bus moved. The people move by themselves, so the test does not prove their answer. The tin only sounds.
-- The mouse script does not do two things that section 8 asks: hover over ten different kinds of toy (the hut has fewer), and play the whole careful path again at 1366 by 768, which `play.mjs` does instead.
+| Point | What was done | Figure that came out |
+|---|---|---|
+| 1 | Every piece, the Old Bus, the lorry, the walls and the ghosts are smaller, in the middle of the plot, and the cards are higher. | 0.75. The cards end at 163 down, and Marta's at 147, above the heads of the twins. The first test passes at 0.75. The second fails at 0.75 and at 0.68, so 0.75 stays (see below). |
+| 2 | Each trail has its owner's colour, a dark edge and its own side of the path. The pointer on a neighbour, a home or a row picks one trail out. | Line 4 pixels, edge 1.5, dots 21 pixels in row 4 and 17 in row 1, shapes 12 to 13. |
+| 3 | Left. | |
+| 4 | Not happy is a head tipped by 6 degrees, low shoulders, arms folded low and a mouth turned down. The twins stand lower and further apart, and a glad arm goes straight up. | |
+| 5 | The clock is further right and a little smaller, so that the photographs do not cover it. Tovi's hand stays left of 950. | 40 pixels, not 50. The hand reaches about 910. |
+| 6 | Tags with coins in one row, on the front of the base. | Tags 21 pixels tall, coins 16. |
+| 7 | The tin has a dark wooden strip with the small stone wall and the words on it. | Words 14 pixels. |
+| 8 | The standing piece rocks, the wooden knock sounds and Greta says W273. | 6 degrees, 0.3 seconds. |
+| 9 | The ghosts that go together rise together. | 6 pixels, arrows 2 and 4. |
+| 10 | Greta says W274 for a drop on the road. | |
+| 11 | No cork board, a plain wall, one row of earlier walks, and two large photographs beside the ghosts. | 222 by 170, neighbours 38 by 40, coins 18, letters 14 and 16. |
+| 12 | The titles are W275. | |
+| 13 | Marks of 18 pixels in their own column and neighbours of 28. | With the longest rows the list would have ended at 575, so it is 20 pixels wider. |
+| 14 | Left. | |
+| 15 | The whole figure opens the card, and the tabs hop. | Tabs 30 by 26. |
+| 16 | "Clear the table" stands on the tray. One row of three buttons, with one outline at most by the rule. | |
+| 17 | Two buttons of the same size, both still. | 212 pixels each. |
+| 18 | No sentence about coins in the band. | W30 takes two lines. W31 takes four, not three. |
+| 19 | Six buttons with names, and "Back". | 84 by 76, from 716 to 1260. |
+| 20 | W277 stands in the band during a walk. | |
+| 21 | The band holds no sentence while a bubble of Greta's is open. | |
+| 22 | Only Wilf's home has the outline on the page to try. | |
+| 23 | Left. | |
+| 24 | Larger small people with flags, larger loaves that rise one at a time, a larger shutter and a "z" that breaks. | People 50 pixels in row 4 and 45 in row 1, loaves 17 or more, a flag 23 pixels wide in row 4 and 18 in row 1, a shutter of two leaves, each 19 in row 4 and 16 in row 1, so at least 32 when it is closed. |
+| 25 | Left. | |
+| 26 | Larger signboards, and flags on four of them. | 48 pixels. |
+| 27 | Left. | |
 
-- Not checked: movement, sound and glow by a person; the level inside the joined game (the messages `planners: 'map'` and `planners: 'end'` are sent, but nothing receives them yet).
-- The model's counts come from the yard's `model-check.mjs`, which belongs to the yard and was not run again here.
+**The second test of point 1.** With pieces in rows 3 and 4 the roofs of row 3 begin at about 266 down at 0.75 and 274 down at 0.68, and the path between rows 2 and 3 lies at 314 to 318 down. The path can be seen between the homes, but no strip of it can be seen above the roofs at either size. A home of two floors would have to be about a third of that height. The pictures are `pictures/shots-a2-1280/test-front.jpg` and `test-front-small-0.68.jpg`.
 
-## The counts
+**The rule for the turning outline.** On the page to try it is Wilf's home. While pieces are being placed there is none. When everything is placed and the plan has changed since the last walk, it is "Watch a morning walk". After a walk it is "Ask Florence" when somebody is not happy and Florence has not been asked in this visit, or "Keep this plan" when nobody is not happy, and otherwise none.
 
-Presses that only move on: the two pages that are only read, Greta's two sentences, and her sentence at the gate, which makes five, and six when a plan is kept with a neighbour not happy (W39). Decisions: 26 on the careful path and 16 on the careless path. Longest wait: 10 seconds for the first walk and for the painting, and 5 seconds for a repeated walk, then 6 seconds while the families arrive. The first action can be taken after one press of "Next"; the scripts wait 30 seconds on each page, so their own figure is not a child's.
+**In `yard/`** two things changed. `pieces.js` has `OWNERS` and `ownerFlag()` at its end, and nothing in that file uses them by itself. `discoveries.js` has the new clue of W43, and `discoveries-check.mjs` passes. The table looked the same before and after the flags moved (`pictures/shots-before-flags-1280/`, `pictures/shots-after-flags-1280/`).
+
+RESULTS_HERE
 
 ## What is still weak
 
-- A tall home on E1 or E2 stands in front of Tovi's body and his card. His face and his yellow tab stay free.
-- With many pieces in row 4 the trails of the Novaks and Tovi run side by side round the whole table and make a busy picture.
-- "The crew is painting your plan" stays in Florence's band while the families arrive, because there is no other sentence for that moment.
-- In the films the pegs' figures are small. The loaves are smaller still.
-- Two coins of a price overlap in the tray, and the third coin of the school is partly covered by the edge of its tag.
-
-## The proud test
-
-1. Is it long enough? Yes. The careful path has 26 decisions and three walks, and every plan can be tried again.
-2. Does it need more activities or scenes? No. The table, the walk, Florence's plans and the ground outside are four different things to look at.
-3. Am I proud of it? Yes for the table, the coins and the way the faces answer. Less so for the painting outside, which only repeats the plan.
-4. Am I impressed by the experience a child will have? Yes by the moment when a child sees that Amir and Halima cannot both be happy. I cannot judge how smooth the drag feels, because this computer draws only one or two pictures a second.
+- A tall piece still hides what stands in the row behind it, and a walking neighbour goes out of sight behind it for a moment. The flag above the head can mostly still be seen.
+- The counter with Amir's loaves is hidden when a home stands in front of the shop. The loaves are seen when they rise.
+- W31 takes four lines in the band. It fits, but three lines cannot hold it beside two buttons in letters of 20 pixels.
+- The tin is taller in the picture than it was, and it covers more of the plot A4.
+- Nobody has judged movement, sound or how the drag feels: this computer draws only one or two pictures a second. The level has not been played inside the joined game.

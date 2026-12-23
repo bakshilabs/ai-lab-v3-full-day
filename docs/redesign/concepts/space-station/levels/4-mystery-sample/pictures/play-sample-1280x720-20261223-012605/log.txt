@@ -1,0 +1,32 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-3.jpg step told-3
+picture 04-told-3-show-me.jpg step told-3
+picture 05-sort.jpg step sort
+picture 06-sorted.jpg step sort
+picture 07-seventh.jpg step seventh
+picture 08-free.jpg step free
+picture 09-test-look.jpg step free
+picture 10-test-magnet.jpg step free
+picture 11-slip-evidence.jpg step free
+picture 12-test-crystal-magnet.jpg step free
+picture 13-slip-check.jpg step free
+picture 14-crystal-folds.jpg step crystal
+picture 15-crystal-next-step.jpg step crystal
+picture 16-crystal-lost.jpg step lost
+picture 17-crystal-back.jpg step half
+picture 18-test-lamp.jpg step free
+picture 19-new.jpg step new
+picture 20-slip-escalate.jpg step ask
+picture 21-ask.jpg step ask
+picture 22-ask-chosen.jpg step ask
+picture 23-the-window.jpg step done
+picture 24-done.jpg step done
+picture 25-end.jpg step end
+counts {"moveOn":3,"decisions":10,"nexts":7,"firstAction":49.4,"longestWait":17}
+seconds on the level clock, held places left out 292
+stored {"sample":{"first":{"testsBefore":2,"cells":["water","lamp"],"drawers":["crystal","new"],"sticker":"bubbles","question":2,"lost":2,"left":0.5,"sample":0},"shown":{"testsBefore":2,"cells":["water","lamp"],"drawers":["crystal","new"],"sticker":"bubbles","question":2,"lost":2,"left":0.5,"sample":0}}}
+discoveries {"v":1,"got":{"sample.evidence":1,"sample.check":1,"sample.escalate":1},"card":0,"told":0}
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/4-mystery-sample/pictures/play-sample-1280x720-20261223-012605/sheet.jpg
+no page errors

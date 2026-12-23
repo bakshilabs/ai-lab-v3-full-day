@@ -65,3 +65,5 @@ body.holding #lay .hot { pointer-events: none; }
 #cloth { inset: auto; }
 /* the words of a discovery stand between the map button and Florence's slip, and cover neither */
 .disc-slip[data-side="top"] { max-width: 322px !important; top: 8px !important; translate: none !important; }
+/* while the words of a discovery stand there, the small button under them waits out of sight */
+body:has(.disc-slip[data-side="top"]) #flat { visibility: hidden; }
