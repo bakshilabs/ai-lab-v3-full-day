@@ -6,7 +6,7 @@
 //   reach([x, y, z], side)   one straight arm points at a place of the scene (side -1 or 1 is the arm at its own left or right); Noor's glass is then at arm's length, in line with the arm
 //   settle(P)   for a still picture: the head turns to where the person looks at once
 import { mat, glow, COL, THREE } from './mats.js';
-const INK = '#1d2233', VISOR = new THREE.MeshBasicMaterial({ color: '#e9f4fb', transparent: true, opacity: 0.1, depthWrite: false }), LENS = new THREE.MeshBasicMaterial({ color: '#cfeaf4', transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false });
+const INK = '#1d2233', VISOR = new THREE.MeshBasicMaterial({ color: '#e9f4fb', transparent: true, opacity: 0.03, depthWrite: false }), LENS = new THREE.MeshBasicMaterial({ color: '#cfeaf4', transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false });   // the glass: with the lighting effects on, colours are mixed before the picture is brightened, so 3 per cent there looks like the 10 per cent of a plain drawing and the faces stay clear
 export const SKINS = ['#f2cba4', '#d9a679', '#b07a52', '#7d5238', '#f6dcc0', '#c48a5c'], HAIRS = ['#2a1d14', '#5a3720', '#8a5a2e'];
 const box = (g, x, y, z, w, h, d, hex, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m || mat(hex)); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
 const SUIT = { suit: COL.suit, trim: COL.teal, shoes: '#dfe3e8', gloves: '#e4e7ec' };

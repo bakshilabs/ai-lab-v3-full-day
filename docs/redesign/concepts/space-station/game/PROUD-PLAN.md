@@ -211,3 +211,31 @@ I have written no sentence for a child.
 ### Left for others, unchanged from round 1
 
 The title on large white clouds and the first picture of the ride come from the shared world module, which this game's builder may not change.
+
+## Round 2, after the play
+
+Written on 23 December 2026 by the same reviewer. I looked at the builder's picture of the card (`game/pictures/crew-board-fourth-orbit-1280x720-20261223-224701/`), the real board open on the map in the same folder, and the corner job's first picture (`levels/2-spacewalk-fix/pictures/plan-walk-5/01-corner.jpg`). I did not see "Finished" touching "Measure" in a picture and took the builder's word for it.
+
+### The Crew Board's card for Expansion Day (W-B9): it is dropped from the board
+
+The card is not shown on the Crew Board, on the map or in Crew Combo. The reasons are these.
+
+1. The board answers one question, which is who is good at what, and it has one column for each kind of teammate. A card about when the Garden was bolted on belongs to the whole team and to no column.
+2. The child already sees the same fact twice, in the same words about the orbit: in the result of Station Expansion Day, and on the first card of the Mission Debrief (W-CL6), which is the Crew Board's last appearance.
+3. With five cards in the astronauts' column the opened board is already full from 100 to 515 pixels down, so a further row would make every card smaller.
+
+What the builder does: nothing is added to any screen. The sentence W-B9 and its code in `station/board.js` stay as they are, unused, and nothing is deleted. In `QUESTIONS.md`, level-6 item 6 is marked as answered with a reference to this section. This departs from one line of `DIRECTION.md` (section 5, "a card on the Crew Board that says the Garden took three orbits to fit"); the Mission Debrief's first card now carries that honest sign.
+
+### The three small things
+
+1. **The corner job's opening sentence in four lines: it changes.** The band takes three lines. The written sentence PP-S1 is shown in two parts, split between its own sentences and with no word changed. Its first two sentences (the corner is bent, and it is not on Bobbin's diagram) are held with "Next", and while they are held the fastenings and Bobbin's three buttons do not answer. After "Next", its last two sentences (the choice of fastening, and what Bobbin can still do) stand in the band until a fastening is fitted. Done when `?at=corner` shows at most three lines at both sizes before and after "Next".
+2. **"Finished" touching "Measure" while it moves: it changes.** In the corner job's two-row tray, the gap between the two rows becomes 14 pixels and the gap between buttons in a row stays 8 pixels (`row-gap: 14px; column-gap: 8px`). The two rows are then 78, 14 and 54 pixels high, which is 146 pixels and fits the band's 190. Done when the story button at the top of its lift is at least 4 pixels clear of the row above, at both sizes.
+3. **The opened Crew Board covering part of the "Space Station Studio" plate: it changes.** Nothing pressable may lie under a paper. While the Crew Board is open on the map, the Studio's plate, its name and its thin white line are not shown and do not answer; they fade out in 0.2 seconds as the board opens and come back in 0.2 seconds when it closes. The board keeps its place and size. Done when a picture of the open board shows no part of the plate, and a click with the real mouse where the plate was does nothing while the board is open and opens the Studio after it is closed.
+
+### Words needed
+
+None. No sentence is added or changed; PP-S1 is shown in two parts at a sentence boundary.
+
+### After these
+
+Play Spacewalk Fix once and open the map once with the board, at 1280 by 720 and at 1366 by 768. A whole play of the game is not needed for these three changes.

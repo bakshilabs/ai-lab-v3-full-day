@@ -1,0 +1,2 @@
+1366 pointer on Measure {"n":15,"box":8.6600341796875,"belowShadow":0.6600341796875,"tops":[693,693],"on":"btn sl-btn on","at":[1256.8828125,721]}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/2-spacewalk-fix/pictures/gap-measure-1366/sheet.jpg

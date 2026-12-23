@@ -1,0 +1,6 @@
+picture 01-colour-before.jpg | step colour | outline on nothing
+picture 02-colour-after.jpg | step colour | outline on BUTTON btn sun next This is my colour
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":1,"nexts":0,"longestWait":0,"firstAction":29.7,"failed":0}
+record {"colour":"violet"}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/0-opening/pictures/plan-colour-sample-1280x720-20261223-225833/sheet.jpg | pictures 2 | slips 0 | faults 0

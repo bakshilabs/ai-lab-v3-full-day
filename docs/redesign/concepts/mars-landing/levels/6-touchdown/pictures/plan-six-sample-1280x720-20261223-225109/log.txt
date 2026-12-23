@@ -1,0 +1,16 @@
+picture 01-C-ladder.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 02-C-ring-foot.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 03-C-ring-rise.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 04-C-ring-sent.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 05-C-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+picture 06-C-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+picture 07-A-ladder.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 08-A-ring-foot.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 09-A-ring-rise.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 10-A-ring-sent.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 11-A-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+picture 12-A-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":2,"firstAction":null,"failed":0}
+record {"touchdown":{"truth":"rock","order":["aside","rise","set"],"choice":"rise","used":8,"left":22,"failed":false,"flag":"foot"}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/6-touchdown/pictures/plan-six-sample-1280x720-20261223-225109/sheet.jpg | pictures 12 | slips 0 | faults 0

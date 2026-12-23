@@ -118,3 +118,14 @@ This follows the section "Round 2" at the end of `PROUD-PLAN.md`.
 | 3, the Crew Board's sentence for the fourth orbit | The card reads "The crew bolted the Garden on in orbit 4." It is pictured in `game/pictures/crew-board-fourth-orbit-1280x720-20261223-224701`, from the record of the careless play, with the real board on the map beside it. No screen of the game opens this card: the board on the map and the one in Crew Combo open only the three columns of the teammates, and the card for the day belongs to none of them. The picture was therefore made by opening the card with the game's own board over the map. |
 | R2-1, W-CL6 | The writer's form is in use, word for word. |
 | R2-2, W-B9 | The written form is in use. The writer has been asked to confirm it. |
+
+### After the play
+
+This follows "Round 2, after the play" at the end of `PROUD-PLAN.md`.
+
+1. **The card for the day (W-B9)** is not shown on the Crew Board. Nothing was added and nothing was deleted, and the item in `QUESTIONS.md` is marked as answered.
+2. **The corner job's opening sentence** is shown in two parts, split between its own sentences. "Next" holds the first part, and the fastenings and Bobbin's three buttons come after it. Each part has two lines at both sizes. The new sample state is `?at=corner-next`.
+3. **The two rows of the corner tray** are 14 pixels apart, and the buttons in a row are 8 apart. With the pointer on "Finished", its box is 5.3 pixels below the box of "Measure", and 3.3 pixels below its dark lower edge. With the pointer on "Measure", which then grows, the boxes are 8.7 pixels apart but the dark lower edge is only 0.7 pixels from "Finished".
+4. **The Studio's plate, its name and its line** fade out in 0.2 seconds when the Crew Board opens on the map and come back when it closes. A click on the empty picture still closes the board, except where the plate stood, where it does nothing.
+
+Pictures: `levels/2-spacewalk-fix/pictures/play-sample-1280x720-20261223-225611` and `play-sample-1366x768-20261223-230112`, `game/pictures/map-board-open-1280x720-20261223-225351` and `map-board-open-1366x768-20261223-225456`.

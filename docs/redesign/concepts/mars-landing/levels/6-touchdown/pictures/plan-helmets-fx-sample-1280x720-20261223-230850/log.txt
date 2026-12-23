@@ -1,0 +1,10 @@
+picture 01-zara-front.jpg | step end | outline on BUTTON btn sun ins-next Next
+picture 02-zara-side.jpg | step end | outline on BUTTON btn sun ins-next Next
+picture 03-tomas-front.jpg | step end | outline on BUTTON btn sun ins-next Next
+picture 04-tomas-side.jpg | step end | outline on BUTTON btn sun ins-next Next
+picture 05-noor-front.jpg | step end | outline on BUTTON btn sun ins-next Next
+picture 06-noor-side.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":2.2,"firstAction":null,"failed":0}
+record {"touchdown":{"truth":"rock","order":["rise","set","aside"],"choice":"rise","used":8,"left":22,"failed":false,"flag":"foot"}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/6-touchdown/pictures/plan-helmets-fx-sample-1280x720-20261223-230850/sheet.jpg | pictures 6 | slips 0 | faults 0

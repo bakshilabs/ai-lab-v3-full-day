@@ -21,3 +21,14 @@ one array off: what every room receives is the model's own answer
 after three times "Undo": 7 pieces, then 6
 picture 13-undone.jpg | Click a room, and I will tell you what reaches it.
 picture 14-clear-ask.jpg | Click a room, and I will tell you what reaches it.
+picture 15-cleared.jpg | Click a room, and I will tell you what reaches it.
+picture 16-brought-back.jpg | Click a room, and I will tell you what reaches it.
+picture 17-second-visit.jpg | Click a room, and I will tell you what reaches it.
+the base is as the child left it
+picture 18-sample.jpg | Click a room, and I will tell you what reaches it.
+sample: what every room receives is the model's own answer
+counts {"nexts":0,"moveOn":0,"decisions":0,"tests":0,"firstAction":0,"longest":0,"seconds":60.29259999999404}
+record {"opened":true}
+steps build start build end
+on the device {"studio":{"opened":true}} | {"done":[7],"complete":false,"attempt":1} | 
+No faults.

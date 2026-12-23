@@ -1,0 +1,9 @@
+picture 01-hatch-26-face-0.jpg | step arrive | outline on BUTTON btn sun ins-next Next
+picture 02-hatch-11.7-face-0.jpg | step arrive | outline on BUTTON btn sun ins-next Next
+picture 03-hatch-11.7-face-0.3.jpg | step arrive | outline on BUTTON btn sun ins-next Next
+picture 04-hatch-11.7-face-0.8.jpg | step arrive | outline on BUTTON btn sun ins-next Next
+picture 05-hatch-11.7-face-1.6.jpg | step arrive | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null,"failed":0}
+record {"closing":{}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/8-closing/pictures/plan-face-sample-1280x720-20261223-224726/sheet.jpg | pictures 5 | slips 0 | faults 0

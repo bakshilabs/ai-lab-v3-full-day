@@ -50,3 +50,36 @@ ok    left-by-the-map-button: the turning outline is on sign-place
   1 ok    Pause holds the film at 5.7 of 10 seconds
   1 ok    gate: the words had not changed after 2 seconds
 level 1: 23 pictures, 0 faults, 1129 seconds; finished 0,1
+ok    after-level-1: the map fits 
+ok    after-level-1: Florence says "Your plan is painted on the ground. Click the sign up in the Top Yard to make room for more families."
+ok    after-level-1: the turning outline is on sign-poles
+  2 ok    told-1: the words had not changed after 2 seconds
+  2 ok    told-2: the words had not changed after 2 seconds
+  2 ok    told-3: the words had not changed after 2 seconds
+  2 ok    Greta says that the ground carries four
+  2 ok    the ring at the foot of frame 4 is there while the pointer is on the frame
+  2 ok    the frames of plots 4 and 0 changed places: 044434440 became 344404440
+  2 ok    the ring at the foot of frame 1 is there while the pointer is on the frame
+  2 ok    the frames of plots 1 and 8 changed places: 344404440 became 304404444
+  2 ok    every frame lies flat
+  2 ok    Pause holds the film at 8.7 of 12 seconds
+  2 ok    presses during the film change nothing
+  2 ok    row list agrees with the model (2): Every family has a home, and each one still has a coin in its purse. ✓
+  2 ok    row doors agrees with the model (2): There are enough front doors on the ground for all six families who asked for one. ✓
+  2 ok    row play agrees with the model (0): There was no sunny green big enough, so the children stood holding their ball. ✕
+  2 ok    row birds agrees with the model (0): The birds stayed down on the meadow, and Wilf had very little to watch. ✕
+  2 ok    row sun agrees with the model (0): Two or more blocks stood in the shade, and Marta pulled on her cardigan while the washing stayed damp. ✕
+  2 ok    the price board shows 2 coins for 36 homes
+  2 ok    the list ends 8 pixels above the photographs
+  2 ok    the card "play" is off the slip
+  2 ok    the card "play" is off the slip
+  2 ok    keep-unhappy: the words had not changed after 2 seconds
+  2 ok    Pause holds the film at 6.0 of 15 seconds
+  2 ok    Pause holds the film at 13.0 of 15 seconds
+  2 ok    moved-in: the words had not changed after 2 seconds
+level 2: 19 pictures, 0 faults, 991 seconds; finished 0,1,2
+ok    after-level-2: the map fits 
+ok    after-level-2: Florence says "Your neighbourhood is built and people have moved in. Click the sign by the calendar to choose the first upgrades."
+ok    after-level-2: the turning outline is on sign-year
+careless at 1280 by 720 from-0: 18 pictures on the sheet, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/game/pictures/play-careless-1280-a1/sheet-from-0.jpg
