@@ -1,0 +1,7 @@
+picture 01-nine.jpg step nine
+picture 02-again-hidden-3.5.jpg step nine
+picture 03-again-hidden-2.4.jpg step nine
+picture 04-looked.jpg step hand
+picture 05-hand.jpg step hand
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/1-cargo-catch/pictures/plan-cargo/sheet.jpg
+no page errors

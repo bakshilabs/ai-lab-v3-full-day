@@ -14,3 +14,51 @@ picture 09-wrong-air-flag-in-hand.jpg | This is the air machine. One side shows 
 picture 10-wrong-air-flag-set.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.
 picture 11-wrong-air-found.jpg | That part was in order, so there was nothing to mend.The work there bumped the heater’s valve shut, so the heat line needs a repair too.
 picture 12-wrong-heat-flag-in-hand.jpg | Open a room and click one stage of its line.
+picture 13-wrong-heat-flag-set.jpg | Open a room and click one stage of its line.
+picture 14-wrong-heat-found.jpg | That part was in order, so there was nothing to mend.The work there bumped the pump’s valve shut, so the water line needs a repair too.
+picture 15-gauges-low.jpg | That part was in order, so there was nothing to mend.The work there bumped the pump’s valve shut, so the water line needs a repair too.
+low: second 200, gauges {"air":"4","heat":"2","water":"2"}, as the model says
+picture 16-to-the-rover.jpg | The storm was lost this time. Everybody is safe and warm in the rover, and the stages you opened are still marked.
+picture 17-lost.jpg | The storm was lost this time. Everybody is safe and warm in the rover, and the stages you opened are still marked.
+waited 3 s on lost: the words did not change
+picture 18-again.jpg | Open a room and click one stage of its line.
+picture 19-air-line.jpg | Open a room and click one stage of its line.
+picture 20-air-inside-action.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 21-air-inside-decision.jpg | This is Keeper’s air decision. One side shows what the brain answered, and the other shows the card Keeper chose.
+picture 22-air-inside-brain.jpg | This is the air brain. One side shows what it was told, and the other shows what it answered.
+picture 23-air-inside-data.jpg | This is the air pipe. One side shows what went in at the sensor’s end, and the other shows what came out at Keeper’s end.
+picture 24-air-inside-sensor.jpg | This is the air sensor. One side shows what is in the room, and the other shows what the sensor says.
+picture 25-slip.jpg | The sensor shows 9, but your tester beside it shows 4.
+the slip covers nothing that can be pressed
+picture 26-air-second-source.jpg | The sensor shows 9, but your tester beside it shows 4.
+picture 27-air-flag-in-hand.jpg | The sensor shows 9, but your tester beside it shows 4.
+picture 28-air-flag-set.jpg | The sensor shows 9, but your tester beside it shows 4.
+picture 29-air-mended.jpg | The sensor was stuck because dust had blocked its opening. It is clear now.
+air: second 76, gauges {"air":"8","heat":"8","water":"8"}, as the model says
+picture 30-base-one-mended.jpg | The sensor was stuck because dust had blocked its opening. It is clear now.
+picture 31-heat-line.jpg | Open a room and click one stage of its line.
+picture 32-heat-inside-action.jpg | This is the heat machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 33-heat-inside-decision.jpg | This is Keeper’s heat decision. One side shows what the brain answered, and the other shows the card Keeper chose.
+picture 34-heat-inside-brain.jpg | This is the heat brain. One side shows what it was told, and the other shows what it answered.
+picture 35-heat-inside-data.jpg | This is the heat pipe. One side shows what went in at the sensor’s end, and the other shows what came out at Keeper’s end.
+picture 36-heat-flag-in-hand.jpg | This is the heat pipe. One side shows what went in at the sensor’s end, and the other shows what came out at Keeper’s end.
+picture 37-heat-flag-set.jpg | This is the heat pipe. One side shows what went in at the sensor’s end, and the other shows what came out at Keeper’s end.
+picture 38-heat-mended.jpg | A junction under the floor had been turned the wrong way. It has been turned back.
+heat: second 146, gauges {"air":"10","heat":"6","water":"6"}, as the model says
+picture 39-water-line.jpg | Open a room and click one stage of its line.
+picture 40-water-inside-action.jpg | This is the water machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 41-water-inside-decision.jpg | This is Keeper’s water decision. One side shows what the brain answered, and the other shows the card Keeper chose.
+picture 42-water-inside-brain.jpg | This is the water brain. One side shows what it was told, and the other shows what it answered.
+picture 43-water-flag-in-hand.jpg | This is the water brain. One side shows what it was told, and the other shows what it answered.
+picture 44-water-flag-set.jpg | This is the water brain. One side shows what it was told, and the other shows what it answered.
+picture 45-water-mended.jpg | The line on the brain card was set wrongly. Now you can drag it.
+water: second 216, gauges {"air":"10","heat":"10","water":"3"}, as the model says
+picture 46-water-line-set.jpg | With the line there, the pump has gone quiet.
+picture 47-result.jpg | Every repair you sent found a fault.
+waited 3 s on result: the words did not change
+picture 48-handover.jpg | The storm will blow all night.
+counts {"nexts":3,"moveOn":1,"decisions":7,"tests":16,"firstAction":97.98090000000596,"longest":14.75229999999702,"seconds":1038.6523000000045}
+record {"set":"A","response":"trace","tried":["trace","common"],"repairs":[{"system":"air","stage":"sensor","right":true,"opened":true,"at":60},{"system":"heat","stage":"data","right":true,"opened":true,"at":130},{"system":"water","stage":"brain","right":true,"opened":true,"at":200}],"seconds":216,"lowest":{"air":8,"heat":6,"water":3},"wrong":0,"blind":0,"lost":1,"survived":true}
+steps start alarm told-1 responses model responses model responses base told-2 line-air line-air line-air line-air line-air line-air line-air base line-heat line-heat line-heat line-heat line-heat base lost result base base line-air line-air line-air line-air line-air line-air line-air line-air line-air line-air base line-heat line-heat line-heat line-heat line-heat line-heat line-heat line-heat line-heat base line-water line-water line-water line-water line-water line-water line-water line-water won result handover
+on the device {"crisisLost":{"set":"A","response":"trace","tried":["trace","common"],"repairs":[{"system":"air","stage":"data","right":false,"opened":false,"at":20},{"system":"heat","stage":"brain","right":false,"opened":false,"at":40}],"seconds":240,"lowest":{"air":2,"heat":0,"water":0},"wrong":2,"blind":2,"lost":0,"survived":false},"crisis":{"set":"A","response":"trace","tried":["trace","common"],"repairs":[{"system":"air","stage":"sensor","right":true,"opened":true,"at":60},{"system":"heat","stage":"data","right":true,"opened":true,"at":130},{"system":"water","stage":"brain","right":true,"opened":true,"at":200}],"seconds":216,"lowest":{"air":8,"heat":6,"water":3},"wrong":0,"blind":0,"lost":1,"survived":true}} | {"done":[5],"complete":false,"attempt":1} | {"v":1,"got":{"crisis.responses":1,"crisis.sources":1,"crisis.evidence":1},"card":0,"told":0}
+No faults.

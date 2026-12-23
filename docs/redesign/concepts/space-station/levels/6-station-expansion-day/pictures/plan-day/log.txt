@@ -4,3 +4,8 @@ picture 03-spill.jpg step spill
 picture 04-hose-asked.jpg step running
 picture 05-now.jpg step running
 picture 06-sleep.jpg step running
+picture 07-five-sunrises.jpg step running
+picture 08-lit.jpg step lit
+picture 09-result.jpg step result
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/6-station-expansion-day/pictures/plan-day/sheet.jpg
+no page errors

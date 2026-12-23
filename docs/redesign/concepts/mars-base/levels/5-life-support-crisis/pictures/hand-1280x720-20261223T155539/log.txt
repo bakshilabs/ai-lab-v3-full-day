@@ -1,0 +1,19 @@
+62 of 62 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-alarm.jpg | The storm is here.
+waited 3 s on alarm: the words did not change
+picture 02-told-1.jpg | Before you do anything for real, you can try each way of starting on the little base.
+waited 3 s on told-1: the words did not change
+picture 03-model-hand-film.jpg | On the little base, everybody worked a machine by hand. The three gauges stayed at 10, and Keeper’s eyes were dark.While Keeper is off, nobody is free to mend anything.
+picture 04-model-hand.jpg | On the little base, everybody worked a machine by hand. The three gauges stayed at 10, and Keeper’s eyes were dark.While Keeper is off, nobody is free to mend anything.
+picture 05-told-2.jpg | Open a room and click one stage of its line.
+waited 3 s on told-2: the words did not change
+picture 06-told-tried.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 07-air-line.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 08-air-inside-action.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 09-air-inside-decision.jpg | Keeper is switched off, so there is nothing to see here until it is switched on.
+picture 10-air-inside-brain.jpg | Keeper is switched off, so there is nothing to see here until it is switched on.
+picture 11-air-inside-data.jpg | This is the air pipe. One side shows what went in at the sensor’s end, and the other shows what came out at Keeper’s end.
+picture 12-air-inside-sensor.jpg | This is the air sensor. One side shows what is in the room, and the other shows what the sensor says.
+picture 13-slip.jpg | The sensor shows 9, but your tester beside it shows 4.
+the slip covers nothing that can be pressed
+picture 14-air-second-source.jpg | The sensor shows 9, but your tester beside it shows 4.

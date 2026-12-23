@@ -219,3 +219,64 @@ Florence says: We have glided through the dust. Final Descent is next, where the
    picture 150-descent-live.jpg | step live | outline on nothing
    picture 151-descent-g1.jpg | step g1 | outline on nothing
    picture 152-descent-g1-carried-on.jpg | step live | outline on nothing
+   picture 153-descent-g2-side-view.jpg | step g2 | outline on nothing
+   picture 154-descent-g3.jpg | step g3 | outline on nothing
+   picture 155-descent-slip.jpg | step g3 | outline on nothing
+   picture 156-descent-g3-side-view-3.jpg | step g3 | outline on nothing
+   picture 157-descent-slip.jpg | step g3 | outline on nothing
+   picture 158-descent-g3-both-ways.jpg | step g3 | outline on nothing
+   picture 159-descent-g3-take-over.jpg | step g3 | outline on nothing
+   picture 160-descent-g3-own-line.jpg | step g3 | outline on BUTTON btn sun down Go on down
+   height 150, fuel 68.6, window 21.4
+   picture 161-descent-g3-gone-down.jpg | step live | outline on nothing
+   picture 162-descent-paused.jpg | step live | outline on nothing
+   picture 163-descent-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+   Florence: You let the guide carry on at two gates, and you took over at the third. You have 61 per cent of the fuel left. No descent was called off first. This afternoon there were long shadows, and Beady’s practice pictures had none.
+   the model says {"ok":true,"fuel":60.8,"mine":60.8}
+   picture 164-descent-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+   milliseconds from the evidence to its mark [["gate 1",986],["gate 2",1050],["gate 3",1086]]
+   counts {"moveOn":1,"decisions":9,"nexts":6,"longestWait":8.9,"firstAction":56.7,"failed":0}
+   record {"colour":"violet","trainer":{"sort":{"e1":{"child":true,"beady":true,"truth":true},"e2":{"child":false,"beady":false,"truth":false},"e3":{"child":false,"beady":false,"truth":false},"t3":{"child":true,"beady":true,"truth":false},"t4":{"child":false,"beady":false,"truth":true}},"tries":[{"added":["d1","d2","d3"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":72,"ok":false},{"id":"t5","safe":true,"confidence":97,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2},{"added":["d4","d6","d7"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":false,"confidence":99,"ok":true},{"id":"t4","safe":true,"confidence":99,"ok":true},{"id":"t5","safe":false,"confidence":97,"ok":true},{"id":"t6","safe":true,"confidence":99,"ok":true}],"right":6}],"kept":["d4","d6","d7"],"knowsSlopes":true,"looked":true,"paired":true,"first":{"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":73,"ok":false},{"id":"t5","safe":true,"confidence":95,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2}},"scout":{"opened":{"A":["slope","drive"],"B":[],"C":["beady","slope","rocks","drive"],"D":["beady"]},"tried":["C","D"],"pinned":["C","A"],"failed":[{"rank":["D","C","A","B"],"place":"D"}],"rank":["C","A","D","B"],"first":"C","second":"A","beadyPick":"A","plans":[["C","A","D","B"]]},"fusion":{"set":1,"m1":{"peg":"camera","ok":true,"looked":["strip","swing"],"strip":true,"used":15.2,"ranout":false},"m2":{"peg":"ping","ok":true,"looked":["ping"],"strip":false,"used":11.2,"ranout":false},"m3":{"peg":"gauge","ok":true,"looked":["ping","hold"],"strip":false,"used":12.4,"ranout":false,"holdFirst":true,"held":true},"bouncers":[{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":1},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":2}],"first":{"set":1,"m1":{"peg":"camera","ok":true,"looked":["strip","swing"],"strip":true,"used":15.2,"ranout":false},"m2":{"peg":"ping","ok":true,"looked":["ping"],"strip":false,"used":11.2,"ranout":false},"m3":{"peg":"gauge","ok":true,"looked":["ping","hold"],"strip":false,"used":12.4,"ranout":false,"holdFirst":true,"held":true},"bouncers":[{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":1},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":2}]}},"storm":{"dir":"west","set":1,"approaches":[{"set":1,"off":0,"good":true,"aim":"C","lever":"dish","changes":[{"lever":"dish","at":2710}],"cards":["12:50"],"compared":true,"from":0}],"failed":0,"aim":"C","first":{"set":1,"off":0,"good":true,"aim":"C","lever":"dish","changes":[{"lever":"dish","at":2710}],"cards":["12:50"],"compared":true,"from":0}},"descent":{"attempts":[{"set":1,"gates":[{"gate":1,"again":false,"views":[],"both":false,"hovers":0,"used":12,"choice":"guide","spot":1},{"gate":2,"again":false,"views":[1],"both":false,"hovers":0,"used":4.9,"choice":"guide","spot":1},{"gate":3,"again":false,"views":[3,1],"both":true,"hovers":1,"used":20.1,"choice":"own","spot":1}],"alarms":0,"fuel":60.8,"landed":true,"events":[{"kind":"gate","gate":1,"again":false,"over":1,"own":false,"cost":3,"move":false,"reading":[true,97]},{"kind":"gate","gate":2,"again":false,"over":1,"own":false,"cost":1.225,"move":false,"reading":[true,97]},{"kind":"gate","gate":3,"again":false,"over":1,"own":true,"cost":5.025,"move":false,"reading":[false,96]},{"kind":"end","over":1,"landed":true}]}],"practice":[],"first":{"set":1,"gates":[{"gate":1,"again":false,"views":[],"both":false,"hovers":0,"used":12,"choice":"guide","spot":1},{"gate":2,"again":false,"views":[1],"both":false,"hovers":0,"used":4.9,"choice":"guide","spot":1},{"gate":3,"again":false,"views":[3,1],"both":true,"hovers":1,"used":20.1,"choice":"own","spot":1}],"alarms":0,"fuel":60.8,"landed":true,"events":[{"kind":"gate","gate":1,"again":false,"over":1,"own":false,"cost":3,"move":false,"reading":[true,97]},{"kind":"gate","gate":2,"again":false,"over":1,"own":false,"cost":1.225,"move":false,"reading":[true,97]},{"kind":"gate","gate":3,"again":false,"over":1,"own":true,"cost":5.025,"move":false,"reading":[false,96]},{"kind":"end","over":1,"landed":true}]},"fuel":60.8}}
+   minutes on the wall clock 9.7
+picture 165-chart-before-touchdown.jpg
+Florence says: Petrel is thirty metres above the ground. Touchdown is next. | marks {"flags":4,"bouncers":2,"glides":1,"descents":1,"changes":2,"petrel":1,"flag":0,"dawdle":0}
+== touchdown
+   picture 166-touchdown-title.jpg | step start | outline on BUTTON btn sun ins-next Next
+   picture 167-touchdown-start.jpg | step start | outline on BUTTON btn sun ins-next Next
+   picture 168-touchdown-conflict.jpg | step conflict | outline on BUTTON btn sun ins-next Next
+   picture 169-touchdown-choice.jpg | step choice | outline on nothing
+   picture 170-touchdown-rise-1.jpg | step ring | outline on BUTTON hit ring next ring
+   picture 171-touchdown-rise-2.jpg | step ring | outline on BUTTON hit ring next ring
+   picture 172-touchdown-rise-3.jpg | step ring | outline on BUTTON hit ring next ring
+   picture 173-touchdown-rise-4.jpg | step ring | outline on BUTTON hit ring next ring
+   picture 174-touchdown-the-ring.jpg | step ring | outline on BUTTON hit ring next ring
+   Florence: The rock can be seen now, and there is a clear place beside it. Click the ring.
+   picture 175-touchdown-landing-1.jpg | step land | outline on nothing
+   picture 176-touchdown-landing-2.jpg | step ladder-coming | outline on nothing
+   picture 177-touchdown-landing-3.jpg | step ladder-coming | outline on nothing
+   picture 178-touchdown-landing-4.jpg | step ladder-coming | outline on nothing
+   picture 179-touchdown-quiet.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   picture 180-touchdown-ladder-1.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   picture 181-touchdown-ladder-2.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   picture 182-touchdown-ladder-3.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   picture 183-touchdown-ladder-4.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   picture 184-touchdown-ladder-5.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   seconds from the ring to "Next" on the ladder 106
+   picture 185-touchdown-on-the-ground.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+   picture 186-touchdown-flag.jpg | step flag | outline on nothing
+   picture 187-touchdown-flag-rise.jpg | step flag | outline on BUTTON btn sun The flag stands here
+   picture 188-touchdown-flag-foot.jpg | step flag | outline on BUTTON btn sun The flag stands here
+   picture 189-touchdown-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+   Florence: You chose to rise and wait. The look showed a rock under the first place, so this time the dust had fooled Beady. This used 8 per cent of the fuel, and 53 per cent is left.
+   picture 190-touchdown-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+   no counts Cannot read properties of null (reading 'times')
+   minutes on the wall clock 7.7
+picture 191-chart-before-studio.jpg
+Florence says: We have landed on Mars. Mars Expedition Studio is next, where you can explore with Dawdle. | marks {"flags":4,"bouncers":2,"glides":1,"descents":1,"changes":2,"petrel":1,"flag":1,"dawdle":0}
+== studio
+   picture 192-studio-open.jpg | step open | outline on nothing
+   picture 193-studio-the-pointer.jpg | step open | outline on nothing
+   picture 194-studio-mast-sets-off.jpg | step drive | outline on nothing
+   picture 195-studio-mast.jpg | step drive | outline on nothing
+   Florence: This is an old weather mast from an earlier expedition in our story, and its cups still turn.
+   picture 196-studio-camera-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter

@@ -1076,3 +1076,31 @@ The buttons that keep earlier nights are labelled **First night**, **Second try*
 
 **L1.**
 > Ask the children what made one message trustworthy and another one suspicious, even when both looked official. The three questions at the end of the game can help you to start the talk.
+
+## Part: sentences missing from the joined game
+
+These are listed in `game/NEW-WORDS.md`.
+
+**W0.1a.**
+> We are leaving the garden at Mars Farm. Now we are going to the ridge, where the settlement’s messages are looked after.
+
+**W0.1b.**
+> Click the sign to go there.
+
+**W2.28.**
+> Go to the north road
+
+**W2.29.**
+> Start the drive home
+
+**W3.25.**
+> Carry on with the evening
+
+**W4.18.**
+> Carry on with the evening
+
+**W5.21.**
+> Go on to the morning
+
+**W5.22.**
+> The five pictures on the window sill show these five services.

@@ -47,8 +47,12 @@ body.holding #lay .hot { pointer-events: none; }
 .bub.left::after { left: -15px; top: var(--tail, 40px); border-right: 15px solid #fffaf0; border-left: 0; }
 .bub.right::after { right: -15px; top: var(--tail, 40px); border-left: 15px solid #fffaf0; border-right: 0; }
 /* the name of a piece while the pointer is on it: plain white words, because they cannot be clicked */
+#ptag { transform: translate(-50%, -50%); font: 800 14px/1 var(--ui-body, Inter, sans-serif); color: #fff; white-space: nowrap; text-shadow: 0 0 3px #141c30, 0 0 3px #141c30, 0 1px 3px #141c30; pointer-events: none; z-index: 5; }
 #tag { transform: translate(-50%, -50%); font: 800 18px/1 var(--ui-body, Inter, sans-serif); color: #fff; white-space: nowrap; text-shadow: 0 0 3px #141c30, 0 0 3px #141c30, 0 1px 3px #141c30; }
 /* the words of a discovery stand between the map button and Florence's slip, and cover neither */
 .disc-slip[data-side="top"] { max-width: 322px !important; top: 8px !important; translate: none !important; }
 
 #lay .card2 { position: absolute; } #lay .card2 .own { position: absolute; left: 5px; top: 5px; } #lay .card2.fly { transition: left .55s ease-in-out, top .55s ease-in-out; pointer-events: none; }
+
+/* the two or three sentences after "Keep this Square" have the whole band beside "Next" */
+.keeping .band .say p { max-width: none; margin: 0 0 5px; font-size: 19px; line-height: 24px; } .keeping .band .say { flex: 1; }

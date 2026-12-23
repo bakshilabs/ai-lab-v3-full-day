@@ -20,3 +20,37 @@ picture 13-tag-wrong.jpg, step tag-wrong
 passes: a tag on the lamp slides back
 picture 14-tag-2.jpg, step tag-2
 FAULT: log-4: nothing pressable is covered (log-big over plant; log-big over card)
+picture 15-log-4.jpg, step tag-2
+passes: bottle: nothing pressable is covered
+picture 16-note-bottle.jpg, step tag-2
+picture 17-tag-3.jpg, step tag-3
+passes: wheel: nothing pressable is covered
+picture 18-note-wheel.jpg, step tag-3
+passes: lamp: nothing pressable is covered
+picture 19-note-lamp.jpg, step tag-3
+passes: heater: nothing pressable is covered
+picture 20-note-heater.jpg, step tag-3
+FAULT: plant: nothing pressable is covered (gt-note plain under over card)
+FAULT: note-plant: gt-note plain under over hot gt-ring card
+picture 21-note-plant.jpg, step tag-3
+passes: tomato: nothing pressable is covered
+picture 22-note-tomato.jpg, step tag-3
+FAULT: tester: nothing pressable is covered (gt-note plain over tomato)
+FAULT: note-tester: gt-note plain over hot gt-ring read tomato
+picture 23-note-tester.jpg, step tag-3
+FAULT: dibber: nothing pressable is covered (gt-note plain under over pin)
+FAULT: note-dibber: gt-note plain under over hot hot-top pin
+picture 24-note-dibber.jpg, step tag-3
+passes: card: nothing pressable is covered
+picture 25-note-card.jpg, step tag-3
+picture 26-big-dibber.jpg, step big-dibber
+passes: the large tag comes back from Dibber
+picture 27-big.jpg, step big
+passes: no ring lies over the picture while the large tag hangs on the card
+picture 28-result.jpg, step result
+passes: all four tags give a tick
+counts {"moveOn":1,"decisions":7,"nexts":3,"longestWait":7.9,"firstAction":41.6}
+record {"spotter":{"case":"giant","opened":[1,2,4],"looked":["bin","tank","bottle","wheel","lamp","heater","plant","tomato","tester","dibber","card"],"potted":["thin"],"tags":[{"on":"bin","kind":"thin"},{"on":"tank","kind":"W"},{"on":"bottle","kind":"F"}],"wrong":2,"big":true,"first":null,"last":{"tags":[{"on":"bin","kind":"thin"},{"on":"tank","kind":"W"},{"on":"bottle","kind":"F"}],"big":true},"tries":1}}
+discoveries {"v":1,"got":{"spot.inspect":1,"spot.test":1,"spot.hack":1},"card":0,"told":0}
+10 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/3-shortcut-spotter/pictures/play-sample-1280x720-20261223-153807/sheet.jpg

@@ -1,5 +1,5 @@
 // Level 6: every sentence a child reads, copied exactly from ../../WORDS-WRITTEN.md (Part 2's creative mode, W197 to W214, and the buttons). A missing sentence shows its number in square brackets and is in NEW-WORDS.md.
-export const B = { map: 'Map', undo: 'Undo', hut: 'View from the hut', street: 'View from the street', again: 'Start my dream neighbourhood again', done: 'I have finished', mine: 'To my neighbourhood', dusk: '[W194]', golden: '[W195]' };
+export const B = { map: 'Map', undo: 'Undo', hut: 'View from the hut', street: 'View from the street', again: 'Start my dream neighbourhood again', done: 'I have finished', mine: 'To my neighbourhood', dusk: 'Evening light', golden: 'Afternoon light' };
 export const TITLE = 'My Dream Neighbourhood';
 export const W197 = 'This neighbourhood is yours. Paint it, plant it and fill it with anything you like.';
 export const REMARK = {

@@ -4,7 +4,7 @@
 .cc-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .cc-col { position: absolute; left: 74.4%; right: 14px; top: 0; bottom: 0; }
 .cc-paper { position: absolute; left: 0; right: 0; top: 3%; height: 53.8%; background: #fffaf0; border-radius: 6px; box-shadow: 0 6px 16px rgba(10, 16, 30, .38); color: #1f2a44; }   /* the figures and the two rows of marks stand on one sheet of paper */
-.cc-meas { position: absolute; left: 12px; right: 12px; top: 13px; display: grid; grid-template-columns: 124px 100px 1fr; gap: 0 8px; color: #1f2a44; pointer-events: auto; font: 700 17px/1.14 var(--ui-body); }
+.cc-meas { position: absolute; left: 12px; right: 12px; top: 13px; display: grid; grid-template-columns: 118px 90px 1fr; gap: 0 8px; color: #1f2a44; pointer-events: auto; font: 700 17px/1.14 var(--ui-body); }
 .cc-meas p { grid-column: 1 / -1; display: flex; justify-content: space-between; margin: 0 0 3px; font: 800 20px/1.1 var(--ui-display); }
 .cc-watch { display: inline-flex; gap: 6px; align-items: center; } .cc-watch b { min-width: 34px; text-align: left; font: 800 22px/1 var(--ui-display); font-variant-numeric: tabular-nums; }
 .cc-meas div { display: flex; flex-direction: column; } .cc-meas i { font-style: normal; min-height: 39px; display: flex; align-items: flex-end; } .cc-meas div > b { font: 800 28px/1.05 var(--ui-display); font-variant-numeric: tabular-nums; } .cc-meas u { text-decoration: none; }

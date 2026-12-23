@@ -18,5 +18,8 @@ export const keep = (D) => saveDream(D);
 export const counted = (D) => D.things.filter((t) => t.kind !== 'paint' && t.kind !== 'lamplight').length;
 // what leaves with a thing that is taken away: the lines that hang on it
 export const without = (D, id) => D.things.filter((t) => t.id !== id && t.a !== `thing:${id}` && t.c !== `thing:${id}`);
-// the first street with a tree, a seat and a lamp of the child's own: a street is one strip between two rows of homes, five metres deep, and the three stand within twelve metres of one another
-export function cosy(D) { const of = (l) => D.things.filter((t) => l.includes(t.kind)), near = (a, c) => Math.abs(a.z - c.z) <= 3 && Math.abs(a.x - c.x) <= 12; return of([...TREES, 'bench']).some((t) => of(['parkbench', 'picnic', 'bench', 'garden']).some((q) => near(t, q) && of(['lamp']).some((l) => near(t, l) && near(q, l)))); }
+// the first street with a tree, a seat and a lamp (W209, ANSWERS.md): the three stand within 20 metres along one street and within 6 metres of its middle line. What was in the child's plan before counts as well, but at least one of the three was put down here.
+// own: { trees, seats, lamps }, each a list of [x, z], from ownThings() of draw.js
+export const STREETS = [10, 5, 0, -5, -10, -13.5, -19.5, -25.5], SEATS = ['parkbench', 'picnic', 'bench'];
+export function trio(T, Q, L) { for (const z of STREETS) { const f = (l) => l.filter((p) => Math.abs(p[1] - z) <= 6), t = f(T), q = f(Q), l = f(L); for (const a of t) for (const c of q) { if (Math.abs(a[0] - c[0]) > 20) continue; for (const e of l) if (Math.abs(a[0] - e[0]) <= 20 && Math.abs(c[0] - e[0]) <= 20 && (a[2] || c[2] || e[2])) return true; } } return false; }
+export function cosy(D, own) { const of = (l) => D.things.filter((t) => l.includes(t.kind) && t.x !== undefined).map((t) => [t.x, t.z, true]); return trio([...own.trees, ...of([...TREES, 'bench'])], [...own.seats, ...of(SEATS)], [...own.lamps, ...of(['lamp'])]); }

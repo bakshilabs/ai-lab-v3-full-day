@@ -27,3 +27,18 @@ All of them need `NODE_PATH=$(npm root -g)`. Each run writes to a new folder in 
 **The record.** The field `doors` is saved when the third door has been kept. Until then the field `doorsDraft` keeps every step, so a child who leaves by the map button comes back to the same moment. A finished level opens on the map with the three doors to choose from, and `?door=d2` opens one of them at once.
 
 **Messages to the joined game.** `{ planners: 'map' }` is sent by the map button, and `{ planners: 'end' }` at the end, both with `part: 'doors'`.
+
+## What was checked on 23 December 2026
+
+Each play uses only the mouse, compares every mark on the result paper with the model, and checks that nothing lies over a card, a bubble, a photograph or a button. The contact sheet of each run is `sheet.jpg` in its folder in `pictures/`.
+
+| Path | 1280 by 720 | 1366 by 768 |
+|---|---|---|
+| Careful, and back from the map | `play-careful-1280-final` (with the real waits of 30 seconds), `play-careful-1280-final2` | `play-careful-1366-final2` |
+| By hand | `play-by-hand-1280-final` | `play-by-hand-1366-final` |
+| Careless | `play-careless-1280-final` | `play-careless-1366-final` |
+| A year without the compost corner | `play-no-compost-1280-final` | `play-no-compost-1366-final` |
+| Every fix, and a repeat at double speed | `play-all-1280-final` | `play-all-1366-final` |
+| The hand | `mouse-1280-final` | `mouse-1366-final` |
+
+`shots-films-1280` holds still pictures from the films, because on this slow machine a play seldom catches the middle of one. In `play-careful-1280-final`, `play-by-hand-1280-final` and `play-no-compost-1280-final` some neighbours' cards still show the moved bins where they now show a window, a bench or a play corner. Movement and sound were not judged by a person.

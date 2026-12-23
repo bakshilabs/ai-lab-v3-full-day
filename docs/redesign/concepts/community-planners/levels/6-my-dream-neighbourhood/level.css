@@ -30,3 +30,8 @@
 
 [data-id='pick-stringlights'] { background: #33507a !important; }
 [data-id='pick-goal'] { background: #4f9a4a !important; }
+
+#note .tab i { display: flex; align-items: center; justify-content: center; }
+/* the pot that shakes when the thing under the pointer cannot take it */
+#pot { width: 40px; height: 40px; margin: -20px 0 0 -20px; pointer-events: none; z-index: 8; animation: potno .3s linear 1; } #pot svg, #pot img, #pot canvas { width: 100%; height: 100%; object-fit: contain; }
+@keyframes potno { 0%, 100% { transform: none; } 12%, 62% { transform: translateX(-8px); } 37%, 87% { transform: translateX(8px); } }

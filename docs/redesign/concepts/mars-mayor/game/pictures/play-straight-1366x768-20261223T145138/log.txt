@@ -179,3 +179,52 @@ picture 091-tram-bunting.jpg | Nobody waited longer than 15 minutes and the quie
 picture 092-map-before-rule.jpg
 Florence says: Something odd has happened at the fountain.
 == rule
+picture 093-rule-square.jpg | This is the morning after your new water rule. Click anything that looks odd.
+waited 3 s on the first sentence: the words did not change
+picture 094-rule-look-fountain.jpg | The fountain is dry, and Arlo has nowhere to float anything.
+picture 095-rule-look-school.jpg | The school tap gives only a thimbleful, so the children are queueing with their cups. Find out who did this. Click the paper slip in the runner’s hand.
+picture 096-rule-strip-back.jpg | The school tap gives only a thimbleful, so the children are queueing with their cups. Find out who did this. Click the paper slip in the runner’s hand.
+waited 3 s on the slip sentence: the words did not change
+picture 097-rule-slip-open.jpg | The fountain is dry, and Arlo has nowhere to float anything.
+picture 098-rule-glide-1.jpg | Look for the order with the same number as the slip.
+picture 099-rule-glide-2.jpg | Look for the order with the same number as the slip.
+picture 100-rule-glide-3.jpg | Look for the order with the same number as the slip.
+picture 101-rule-roll.jpg | Look for the order with the same number as the slip.
+right: after a wrong order the right one has the outline
+picture 102-rule-wrong-order.jpg | Look for the order with the same number as the slip.
+picture 103-rule-slip.jpg | Every order on the roll follows from this one rule. Abacus did exactly what the rule said.
+the slip "You followed one odd thing all the way back to the rule that caused it." covers nothing that can be pressed
+right: a slip for the order that was traced
+picture 104-rule-card.jpg | Every order on the roll follows from this one rule. Abacus did exactly what the rule said.
+waited 3 s on card: the words did not change
+picture 105-rule-told-1.jpg | These plates are limits that you can fix to the rule. There are two places for the four plates.
+waited 3 s on told-1: the words did not change
+picture 106-rule-told-2.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+waited 3 s on told-2: the words did not change
+picture 107-rule-bench.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 108-rule-held.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+right: plate 3 is fixed by dragging
+picture 109-rule-one-plate.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 110-rule-film-3-0.jpg | Use as little water as you can.
+picture 111-rule-result-3-0.jpg | Nothing was closed, but the leak was not mended either, so no water was saved. The city used 1,400 litres of the usual 1,400 litres.
+the slip came and went while a picture was being taken, and the discovery is on the device (11)
+right: a slip for the two mornings side by side
+right: with plate 3 the city uses 1,400 litres
+right: with a cross or dash the outline is on the card
+right: the card is clear
+right: plates 1 and 2 are fixed
+picture 112-rule-result-12-0.jpg | The taps and plants were looked after, but the fountain was turned off without asking anybody. The city used 1,160 litres of the usual 1,400 litres.
+right: 1,160 litres
+right: the bell hangs on the card
+picture 113-rule-bell-hung.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 114-rule-result-12-1.jpg | The limits and the bell kept taps and plants looked after, and the leak was still mended. The city used 1,170 litres of the usual 1,400 litres.
+right: three ticks at 1,170 litres, and the outline is on the story button
+the slip came and went while a picture was being taken, and the discovery is on the device (12)
+right: a slip for the limits and the bell
+picture 115-rule-three-tries.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 116-rule-first-try-again.jpg | Nothing was closed, but the leak was not mended either, so no water was saved. The city used 1,400 litres of the usual 1,400 litres.
+picture 117-rule-kept.jpg | Your limits are fixed to the city now, and Abacus will keep to them.
+   12.3 minutes on this machine, 0 faults so far
+picture 118-map-before-charter.jpg
+Florence says: The Rule Room is ready for you to rebuild Abacus.
+== charter
