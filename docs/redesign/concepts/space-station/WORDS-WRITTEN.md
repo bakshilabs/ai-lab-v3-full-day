@@ -1182,3 +1182,79 @@ These are for the director and the builder. The first two come from "Another sam
    - Florence: The twentieth jar is only 3 of 4, so the Sorter’s job has a jar that somebody needs to study.
    - ring name: Study the odd jar
 3. The question that asks whether the Studio should start again from the new station after a replay belongs to the shared creative frame, like W-M0.
+
+## Part: proud plan and missing sentences
+
+These sentences are for the items in "Words needed" of `game/PROUD-PLAN.md` and for `game/NEW-WORDS.md`.
+
+### Spacewalk Fix
+
+**PP-S1.**
+> The fourth corner of the frame is bent, so the new panel cannot be bolted there. This corner is not on Bobbin’s diagram. Choose how to fasten it. Bobbin can still hold, shine its lamp or measure.
+
+**PP-S2.**
+> The fastening is on the corner. Click “Shake it” to see whether it holds.
+
+**PP-S3.**
+> The tape came away when the panel shook, so the corner is loose again. Choose how to fasten it.
+
+**PP-S4.** {n} is the gap in millimetres.
+- before Bobbin has measured: The strap held, but the panel moves a little at that corner. Bobbin can measure the gap.
+- after Bobbin has measured: The strap held, but the panel moves a little at that corner. The gap is {n} millimetres.
+
+**PP-S5.**
+- before Bobbin has measured: The clamp held, and the panel did not move.
+- after Bobbin has measured: The clamp held, and the panel did not move. There is no gap at all.
+
+**L2-1.** Florence, at the start of the repair after “Mend it again”.
+> This is a new panel, and its broken bolt is in a different place.
+
+Assumed: only the place of the broken bolt changes on a second play, so no sentence is written for a jammed bracket or a cable. Zara’s sentences from the first play stay as they are.
+
+### Station Expansion Day
+
+**PP-D1.** The label under the clock.
+> Clock for orbit {n}
+
+**PP-D2.**
+> Garden bolted on at {time} in orbit {n}
+
+**PP-D3.**
+- at night: Zara is outside joining the air hose by lamp, and both her tethers are on. The job takes 15 minutes.
+- in daylight: Zara is outside joining the air hose in daylight, and both her tethers are on. The job takes 15 minutes.
+
+**PP-D4.**
+> The crew is asleep, and the station keeps going round the Earth. The Sun rises five times before they wake. The plants are safe.
+
+**L6-1.** It takes the place of the sentence “It is night now, and the plants are safe either way.”
+> It is daytime outside now, and the plants are safe either way.
+
+**L6-2.**
+> You asked Zara, and you chose to do it now. She joined the hose in daylight and came in, tired and smiling.
+
+**L6-3.**
+> You chose to do it now. Zara joined the hose in daylight and came in, tired and smiling.
+
+### Crew Combo
+
+**PP-C1.**
+> This is the practice run of your plan, and it shows one orbit quickly. The strip fills in as each job is done or stops.
+
+### The closing
+
+**PP-CL1.**
+> This board shows what happened in your week on Lantern. Click a card to make it larger.
+
+**PP-CL2.**
+> These lines show who did which job in each part of your week.
+
+**CL8-1.**
+> You asked Zara and chose to join the hose at once. She worked on in daylight until the job was done.
+
+**CL8-2.**
+> You chose to join the hose at once. Zara worked on in daylight until the job was done.
+
+### The joined game
+
+**G-1.** The buttons are the two buttons of W-ST8.
+> Your new Garden has a different colour or picture. Do you want to start the Studio again from your new station? The changes you made in the Studio will be lost.

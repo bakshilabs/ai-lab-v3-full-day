@@ -28,3 +28,16 @@ picture 19-gerald-brain.jpg | In the brain, soil at 1 went in, and the answer �
 picture 20-gerald-data.jpg | At the soil sensor’s end of the pipe the soil is at 1, and at Keeper’s end it is at 1 too.
 picture 21-gerald-sensor.jpg | The soil in Gerald’s pot is soaking, but the soil sensor is lying on the rim of the saucer. Its window shows 1.
 picture 22-mending-brain.jpg | In the brain, soil at 1 went in, and the answer “Gerald is thirsty” came out.
+picture 23-line-3-probe-at-rim.jpg | Scoot has watered Gerald again all the same.
+picture 24-sensor-again.jpg | The soil in Gerald’s pot is soaking, but the soil sensor is lying on the rim of the saucer. Its window shows 1.
+picture 25-mending-sensor.jpg | Scoot has stopped watering, and Gerald’s saucer has been emptied.
+picture 26-trail-2.jpg | Scoot has stopped watering, and Gerald’s saucer has been emptied.
+waited 3 s on trail-2: the words did not change
+picture 27-handover.jpg | Supper is finished at last, and a line of dust is crossing the two moons.
+waited 3 s on handover: the words did not change
+picture 28-chase-it-again.jpg | Supper is finished at last, and a line of dust is crossing the two moons.
+counts {"nexts":5,"moveOn":0,"decisions":10,"tests":16,"firstAction":144.26560000000148,"longest":12.36339999999851,"seconds":1857.854}
+record {"case1":{"opened":["action","decision","brain","data"],"changed":[],"found":true},"case2":{"opened":["action","decision","brain","data","sensor","brain","sensor"],"changed":[],"first":"brain","line":3}}
+steps start told-1 told-2 symptom-1 chase-1 chase-1 chase-1 chase-1 chase-1 chase-1 chase-1 repairing trail-1 case-2 chase-2 chase-2 chase-2 chase-2 chase-2 chase-2 chase-2 line line-result still-watering chase-2 chase-2 changing line-result trail-2 handover again
+on the device {"chase":{"case1":{"opened":["action","decision","brain","data"],"changed":[],"found":true},"case2":{"opened":["action","decision","brain","data","sensor","brain","sensor"],"changed":[],"first":"brain","line":3}}} | {"done":[4],"complete":false,"attempt":1} | {"v":1,"got":{"chase.symptoms":1,"chase.two":1,"chase.sequence":1},"card":0,"told":0}
+No faults.

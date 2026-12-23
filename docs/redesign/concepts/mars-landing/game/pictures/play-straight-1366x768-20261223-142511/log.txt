@@ -136,3 +136,60 @@ Florence says: Your landing plan is set. Sensor Fusion is next, where small Boun
    picture 090-fusion-told-4.jpg | step told-4 | outline on nothing
    picture 091-fusion-told-4-show-me.jpg | step told-4 | outline on nothing
    picture 092-fusion-told-5.jpg | step told-5 | outline on BUTTON btn sun ins-next Next
+   picture 093-fusion-falling.jpg | step fall-1 | outline on nothing
+   picture 094-fusion-m1.jpg | step m1 | outline on nothing
+   Florence: Beady sees a dark patch and says not safe, with a confidence of 96. Ping shows flat ground. They disagree.
+   picture 095-fusion-m1-strip-moving.jpg | step m1 | outline on nothing
+   picture 096-fusion-m1-strip.jpg | step m1 | outline on nothing
+   Florence: Ping and the height gauge agree. The camera stands apart.
+   picture 097-fusion-m1-swing-moving.jpg | step m1 | outline on nothing
+   picture 098-fusion-m1-swing.jpg | step m1 | outline on nothing
+   Florence: The dark patch swung in step with the Bouncer. The ground round it did not.
+   picture 099-fusion-paused.jpg | step m1 | outline on nothing
+   picture 100-fusion-m1-peg.jpg | step m1 | outline on BUTTON btn sun down Carry on down
+   picture 101-fusion-m1-carried-on.jpg | step m1-closed | outline on nothing
+   picture 102-fusion-land-1-falling.jpg | step m1-closed | outline on nothing
+   picture 103-fusion-land-1-bouncing.jpg | step m1-closed | outline on nothing
+   picture 104-fusion-land-1.jpg | step land-1 | outline on BUTTON btn sun ins-next Next
+   Florence: The Bouncer landed on its flag. You set the camera aside, and the dark patch was the shadow of the Bouncer’s own parachute.
+   picture 105-fusion-m2.jpg | step m2 | outline on nothing
+   Florence: Ping shows a spike 40 metres tall. Beady says safe, with a confidence of 97. They do not agree.
+   picture 106-fusion-m2-ping-twice-moving.jpg | step m2 | outline on nothing
+   picture 107-fusion-m2-ping-twice.jpg | step m2 | outline on nothing
+   Florence: The second echo’s spike is lower and to one side of the first.
+   picture 108-fusion-m2-peg.jpg | step m2 | outline on BUTTON btn sun down Carry on down
+   picture 109-fusion-m3.jpg | step m3 | outline on nothing
+   Florence: The height gauge says 300 metres and Ping says 120. The camera cannot help here.
+   picture 110-fusion-m3-ping-twice-moving.jpg | step m3 | outline on nothing
+   picture 111-fusion-m3-ping-twice.jpg | step m3 | outline on nothing
+   Florence: Ping said 118 metres, and then 117.
+   picture 112-fusion-m3-holding.jpg | step m3-hold | outline on nothing
+   picture 113-fusion-m3-held.jpg | step m3 | outline on nothing
+   picture 114-fusion-m3-peg.jpg | step m3 | outline on BUTTON btn sun down Carry on down
+   picture 115-fusion-land-2-falling.jpg | step m3-closed | outline on nothing
+   picture 116-fusion-land-2-bouncing.jpg | step m3-closed | outline on nothing
+   picture 117-fusion-land-2.jpg | step land-2 | outline on BUTTON btn sun ins-next Next
+   Florence: The Bouncer landed on its flag. The hold showed that the height gauge had slowly become wrong.
+   picture 118-fusion-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+   Florence: A different instrument was fooled each time. First it was the camera, then Ping, and then the height gauge.
+   picture 119-fusion-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+   milliseconds from the evidence to its mark [["distance 0",1067],["distance 0",1465],["row 1",881],["row 2",960]]
+   counts {"moveOn":3,"decisions":11,"nexts":8,"longestWait":35.6,"firstAction":51.6,"failed":0}
+   record {"colour":"violet","trainer":{"sort":{"e1":{"child":true,"beady":true,"truth":true},"e2":{"child":false,"beady":false,"truth":false},"e3":{"child":false,"beady":false,"truth":false},"t3":{"child":true,"beady":true,"truth":false},"t4":{"child":false,"beady":false,"truth":true}},"tries":[{"added":["d1","d2","d3"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":72,"ok":false},{"id":"t5","safe":true,"confidence":97,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2},{"added":["d4","d6","d7"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":false,"confidence":99,"ok":true},{"id":"t4","safe":true,"confidence":99,"ok":true},{"id":"t5","safe":false,"confidence":97,"ok":true},{"id":"t6","safe":true,"confidence":99,"ok":true}],"right":6}],"kept":["d4","d6","d7"],"knowsSlopes":true,"looked":true,"paired":true,"first":{"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":73,"ok":false},{"id":"t5","safe":true,"confidence":95,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2}},"scout":{"opened":{"A":["slope","drive"],"B":[],"C":["beady","slope","rocks","drive"],"D":["beady"]},"tried":["C","D"],"pinned":["C","A"],"failed":[{"rank":["D","C","A","B"],"place":"D"}],"rank":["C","A","D","B"],"first":"C","second":"A","beadyPick":"A","plans":[["C","A","D","B"]]},"fusion":{"set":1,"m1":{"peg":"camera","ok":true,"looked":["strip","swing"],"strip":true,"used":15.2,"ranout":false},"m2":{"peg":"ping","ok":true,"looked":["ping"],"strip":false,"used":11.2,"ranout":false},"m3":{"peg":"gauge","ok":true,"looked":["ping","hold"],"strip":false,"used":12.4,"ranout":false,"holdFirst":true,"held":true},"bouncers":[{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":1},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":2}],"first":{"set":1,"m1":{"peg":"camera","ok":true,"looked":["strip","swing"],"strip":true,"used":15.2,"ranout":false},"m2":{"peg":"ping","ok":true,"looked":["ping"],"strip":false,"used":11.2,"ranout":false},"m3":{"peg":"gauge","ok":true,"looked":["ping","hold"],"strip":false,"used":12.4,"ranout":false,"holdFirst":true,"held":true},"bouncers":[{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":1},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":2}]}}}
+   minutes on the wall clock 10.3
+picture 120-chart-before-storm.jpg
+Florence says: The beacons are down on Mars. Dust Storm is next, and Petrel leaves the ship. | marks {"flags":4,"bouncers":2,"glides":0,"descents":0,"changes":0,"petrel":0,"flag":0,"dawdle":0}
+== storm
+   picture 121-storm-title.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+   picture 122-storm-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+   picture 123-storm-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+   picture 124-storm-told-3.jpg | step told-3 | outline on nothing
+   picture 125-storm-told-3-show-me.jpg | step told-3 | outline on nothing
+   picture 126-storm-told-4.jpg | step told-4 | outline on BUTTON btn sun ins-next Begin the glide
+   picture 127-storm-glide-begins.jpg | step glide | outline on nothing
+   picture 128-storm-slip.jpg | step glide | outline on nothing
+   picture 129-storm-weather-card.jpg | step glide | outline on nothing
+   picture 130-storm-dust-over-the-rock-field.jpg | step glide-dust-1 | outline on nothing
+   picture 131-storm-t100.jpg | step glide-dust-1 | outline on nothing
+   picture 132-storm-dust-over-the-aim.jpg | step glide-dust-2 | outline on nothing
+   picture 133-storm-the-ring-slides.jpg | step glide-dust-2 | outline on nothing

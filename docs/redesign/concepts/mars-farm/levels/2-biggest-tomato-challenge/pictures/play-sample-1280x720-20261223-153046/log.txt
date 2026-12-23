@@ -1,0 +1,5 @@
+picture 01-wish.jpg, step wish
+picture 02-hang.jpg, step hang
+picture 03-hung.jpg, step hang
+picture 04-how.jpg, step how
+picture 05-measure-0.jpg, step measure-0

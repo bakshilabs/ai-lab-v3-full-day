@@ -1,0 +1,2 @@
+for (const e of document.querySelectorAll('.ed-job')) { const n = e.querySelector('.nm')?.textContent || ''; if (/Unload|Sort|Plan/.test(n)) e.classList.add('quiet'); if (/Gather/.test(n)) { e.classList.remove('left'); e.classList.add('above'); } }
+const b = document.querySelector('.sl-bubble'); if (b) { b.style.left = '836px'; b.style.top = '8px'; b.classList.remove('up'); b.classList.add('downright'); }

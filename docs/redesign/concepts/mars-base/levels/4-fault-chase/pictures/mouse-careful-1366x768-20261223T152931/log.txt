@@ -1,0 +1,6 @@
+toy rover: lifted, answered the click
+1 toys answered
+1 of 1 toys were in the open
+picture 01-toys.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+picture 02-slip.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+the slip covers nothing that can be pressed

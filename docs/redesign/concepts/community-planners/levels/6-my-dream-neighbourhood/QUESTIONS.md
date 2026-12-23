@@ -10,3 +10,4 @@
 8. A line of lights can be 20 metres long, which is four plots.
 9. W199, W201 and W206 have forms that are true only of the bus, the hut, the flower bed, the hedge or the daylight, so each is used only where it is true. No remark is made for a lamp's light or for a thing that is moved.
 10. The Old Bus is offered for painting only where a camera can see it. In many plans the homes hide it from both cameras, and then it cannot be painted, because the child would see nothing change.
+11. W209 comes when a tree, a seat and a lamp put down by the child stand in the same street, which was read as within 12 metres along it and 3 across. In a crowded plan few places allow it: 9 lamp places in the first ready plan, 13 in the second and 2 in the third.
