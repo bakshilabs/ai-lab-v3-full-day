@@ -181,3 +181,10 @@ picture 129-title.jpg | told-1 | next: next | [W5.22]
 missing words shown [W5.22]
 picture 130-told-1.jpg | told-1 | next: next | [W5.22]
 missing words shown [W5.22]
+picture 131-told-2.jpg | told-2 | next: next | A minder that acts by itself carries out every order straight away. One that acts on checked orders only waits for each order to be checked. A stopped minder does nothing.
+picture 132-told-3.jpg | told-3 | next: next | Noor or I can check an order by hand. Between us we can check the orders of two services at a time. A lever needs a clip to stay in the middle notch.
+picture 133-try.jpg | try | next: lever-rovers-stopped | Move a lever. You can drag its handle or click a notch.
+ok: rovers stands at stopped
+picture 134-tried.jpg | try | next: last | Move a lever. You can drag its handle or click a notch.
+picture 135-clipboard-1.jpg | clipboard-1 | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+picture 136-slip.jpg | clipboard-2 | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.

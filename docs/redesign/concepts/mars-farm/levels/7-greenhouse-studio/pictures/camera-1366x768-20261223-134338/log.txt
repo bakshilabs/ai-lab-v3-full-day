@@ -1,0 +1,7 @@
+picture 01-rows-3.jpg, step rows
+{"rows":3,"far":[75.34246575342466,37.28621220718168],"near":[110,74.79674796747969],"onScreen":1.0671875,"farEdge":346.68639053254435}
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/7-greenhouse-studio/pictures/camera-1366x768-20261223-134338/sheet.jpg

@@ -22,3 +22,12 @@ picture 20-sleep.jpg step sleep
 picture 21-five-sunrises.jpg step five-sunrises
 picture 22-lit.jpg step lit
 picture 23-result.jpg step result
+picture 24-day-2-card-path.jpg step morning
+picture 25-day-2-spill.jpg step spill
+picture 26-day-2-card-latch.jpg step running
+picture 27-day-2-running.jpg step running
+picture 28-day-2-gather.jpg step gather
+picture 29-day-2-gathered.jpg step gather
+picture 30-day-2-grip.jpg step grip
+picture 31-day-2-carry-start.jpg step carry
+picture 32-day-2-carry-middle.jpg step carry

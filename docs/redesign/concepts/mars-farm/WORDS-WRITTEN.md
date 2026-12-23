@@ -146,6 +146,9 @@ For the owner: the plan's name is “the Measure Frame”, which a child of eigh
 - Ring of rocks
 - Flag
 
+**N36.**
+> litres
+
 **N40.**
 > The Storm Season
 
@@ -372,6 +375,9 @@ For the owner: the item says that one part shows a small sign, but a tomato with
 **W56.**
 > Twenty small tomatoes from rack 1 filled all 12 plates.
 
+**W56b.** {count} is the number of tomatoes from rack 1, and {filled} is the number of plates they filled.
+> {count} tomatoes from rack 1 filled {filled} of the 12 plates.
+
 **W57.**
 > One giant tomato filled 3 plates. You can still send the other crate.
 
@@ -412,6 +418,9 @@ For the owner: the item says that one part shows a small sign, but a tomato with
 
 **W64.**
 > You can read the logbook, click things in the dome, and drag a tag onto a shortcut.
+
+**W64c.**
+> Show what I found
 
 **W65.**
 > This is how the plants were cared for at the start, when Dibber’s score was {score}.
@@ -847,6 +856,12 @@ For the owner: the item says that one part shows a small sign, but a tomato with
 **W184.**
 > On the left is the harvest under your first rule, the biggest tomato. On the right is the harvest under your new rule, and each side shows the score, the plates, the tanks and the plants.
 
+**W184a.**
+> Your first rule
+
+**W184b.**
+> Your new rule
+
 **W185a.**
 > Grow the season after
 
@@ -973,6 +988,9 @@ For the owner: the item says that one part shows a small sign, but a tomato with
 
 **W216.**
 > You set the controls and grew plants, and you saw that healthy plants need a balance.
+
+**W216a.**
+> These cards show what you did in Mars Farm, and you can click one to see it larger.
 
 **W217.**
 > You asked Dibber for the biggest tomato. Its score reached {score}, but only {plates} of the 12 plates were filled.

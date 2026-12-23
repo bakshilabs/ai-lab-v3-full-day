@@ -35,7 +35,7 @@ It is always the one story button: "Take the photograph", "Next", "Back to the w
 | Careful, with the stamp | `pictures/play-careful-1280-a3/` | `pictures/play-careful-1366-a2/` |
 | Careless, two questions, no stamp | `pictures/play-careless-1280-a2/` | `pictures/play-careless-1366-a2/` |
 
-The questions are in `../../game/pictures/quiz-a2/` and the proofs of the reward and of "My Discoveries" in `../../game/pictures/proofs-1280-a4/` and `../../game/pictures/proofs-1366-a4/`. In the careful play the child makes seven decisions and is moved on by a button six times. The whole careful play at 1280 took 1,011 seconds in the check browser, but most of that was the slow drawing and six waits of 30 seconds, so it says little about a child's time.
+The questions are in `../../game/pictures/quiz-a2/` and `quiz-twins/` and the proofs of the reward and of "My Discoveries" in `../../game/pictures/proofs-1280-a4/` and `../../game/pictures/proofs-1366-a4/`. In the careful play the child makes seven decisions and is moved on by a button six times. The whole careful play at 1280 took 1,011 seconds in the check browser, but most of that was the slow drawing and six waits of 30 seconds, so it says little about a child's time.
 
 ## Weak points
 
