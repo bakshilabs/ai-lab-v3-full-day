@@ -1,0 +1,18 @@
+picture 01-title.jpg | told-1 | next: next | The lamp, the sent log and the gauges on this desk can each check an order.
+picture 02-told-1.jpg | told-1 | next: next | The lamp, the sent log and the gauges on this desk can each check an order.
+picture 03-try.jpg | try | next: card-1 | Lay a card on the lamp. You can drag it there, or click the card and then the lamp.
+picture 04-tried.jpg | lamp | next: last | Lay a card on the lamp. You can drag it there, or click the card and then the lamp.
+picture 05-batch-1.jpg | batch-1 | next: log | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 06-slip.jpg | gauge-pump | next: card-2 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 07-pump.jpg | gauge-pump | next: card-2 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 08-in-the-hand.jpg | gauge-pump | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+ok: order 1 is at rail
+picture 09-hung.jpg | hung | next: card-2 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 10-log-none.jpg | log-none | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 11-all-hung.jpg | hung | next: carry | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 12-result-picture.jpg | carrying | next: nothing | The Ice Well changed to pump 1, and the needle fell back into its usual band.
+picture 13-slip.jpg | result-1 | next: finish | Pebble and Tumble stayed parked in the garage.
+picture 14-result-1.jpg | result-1 | next: finish | Pebble and Tumble stayed parked in the garage.
+ok: order 1 is marked tick
+ok: order 2 is marked tick
+picture 15-earth.jpg | earth | next: hold | The Earth clock on the wall shows how long a message from Earth takes to reach us today.

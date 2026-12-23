@@ -241,3 +241,7 @@ picture 189-reveal.jpg | reveal | next: btn sun next | Well done, Communications
 stamped true
 picture 190-reveal-stamp.jpg | reveal | next: btn sun next | Well done, Communications Engineer!
 picture 191-hand-over.jpg | hand-over | next: finish | Well done, Communications Engineer!
+counts 
+record 
+discoveries 
+1 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/game/pictures/r2p-sample-1280x720-20261223-221208

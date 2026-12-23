@@ -1,0 +1,7 @@
+closed {"board":false,"side":[["CANVAS","1","visible"],["SPAN","1","visible"],["BUTTON","1","visible"],["SPAN","1","visible"]],"playing":-1,"plates":0,"edges":[["Station Expansion Da",760,960],["Space Station Studio",997,1182]]}
+open {"board":true,"heading":"Astronauts","side":[["CANVAS","0","hidden"],["SPAN","0","hidden"],["BUTTON","0","hidden"],["SPAN","0","hidden"]],"playing":-1,"plates":0,"edges":[["Station Expansion Da",760,960],["Space Station Studio",997,1182],["AstronautsThe astron",950,1270]]}
+after two clicks where the plate was and one where the name was {"board":true,"heading":"Astronauts","side":[["CANVAS","0","hidden"],["SPAN","0","hidden"],["BUTTON","0","hidden"],["SPAN","0","hidden"]],"playing":-1,"plates":0,"edges":[["Station Expansion Da",760,960],["Space Station Studio",997,1182],["AstronautsThe astron",950,1270]]}
+closed again {"board":false,"side":[["CANVAS","1","visible"],["SPAN","1","visible"],["BUTTON","1","visible"],["SPAN","1","visible"]],"playing":-1,"plates":0,"edges":[["Station Expansion Da",760,960],["Space Station Studio",997,1182]]}
+after a click on the plate {"board":false,"side":[["CANVAS","1","hidden"],["SPAN","1","hidden"],["BUTTON","1","hidden"],["SPAN","1","hidden"]],"playing":7,"plates":1,"edges":[["Station Expansion Da",760,960],["Space Station Studio",997,1182]]}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/game/pictures/map-board-open-1280x720-20261223-231310/sheet.jpg
+0 page errors
