@@ -12,11 +12,11 @@
 /* the band of the map: the small still buttons in two rows, and at the right end the button that goes on */
 .band .say { padding-left: 34px; }
 .band .say p { margin: 0; }
-.band .tray { flex-wrap: nowrap !important; align-items: center; justify-content: flex-end; gap: 22px !important; }
+.band .tray { flex-wrap: nowrap !important; align-items: center; justify-content: flex-end; gap: 16px !important; }
 .band .btn { white-space: nowrap; }
-.minis { display: flex; flex-wrap: wrap; gap: 10px; width: 524px; justify-content: flex-start; }
+.minis { display: flex; flex-wrap: wrap; gap: 10px 8px; width: 470px; justify-content: flex-start; }
 .minis.one { width: auto; }
-.band .btn.mini { min-height: 40px; padding: 0 13px; font-size: 16px; line-height: 1; border-radius: 10px; box-shadow: 0 3px 0 #1f2a44; }
+.band .btn.mini { min-height: 40px; padding: 0 10px; font-size: 15px; line-height: 1; border-radius: 10px; box-shadow: 0 3px 0 #1f2a44; }
 .band .btn.even { min-width: 190px; }
 /* the three choices on a finished mission */
 .cp-three { pointer-events: none; }

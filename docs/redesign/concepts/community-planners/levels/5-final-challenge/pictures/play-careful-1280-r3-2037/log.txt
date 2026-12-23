@@ -1,0 +1,84 @@
+ok    told: the words had not changed after 3 seconds
+ok    the turning outline is on nx
+ok    novak says the wish and the card for play is on the slip
+ok    the band is empty while a neighbour speaks
+ok    wish-novak: the papers cover no face, tab, place or photograph 
+ok    the turning outline is on ask
+ok    first-proposal: the words had not changed after 3 seconds
+ok    the turning outline is on nothing
+ok    one wish puts the play corner in place 1: play,-,-,-
+ok    the turning outline is on saturday
+ok    Pause holds the film at 10.4 of 12 seconds
+ok    the list has five rows
+ok    row wilf agrees with the model (1): There was no bench yet, so Wilf stood at the edge with his hands in his pockets. –
+ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+ok    row amir agrees with the model (1): There was no stall yet, so Amir stood at the edge and watched. –
+ok    row halima agrees with the model (1): There was no quiet garden yet, so Halima stood at the edge of the Square. –
+ok    row tovi agrees with the model (1): There were no bike stands yet, so Tovi waited at the edge with his bike. –
+ok    saturday-1: the papers cover no face, tab, place or photograph 
+ok    only the twins are happy: {"wilf":1,"novak":2,"amir":1,"halima":1,"tovi":1}
+ok    tovi says the wish and the card for bikes is on the slip
+ok    the band is empty while a neighbour speaks
+ok    wish-tovi: the papers cover no face, tab, place or photograph 
+ok    the bike stands go to place 4: play,-,-,bikes
+ok    amir says the wish and the card for stall is on the slip
+ok    the band is empty while a neighbour speaks
+ok    wish-amir: the papers cover no face, tab, place or photograph 
+ok    the reason is the paths: I have moved a piece, so that the stall and the bike stands can both be beside a path.
+ok    the play corner is in place 2: stall,play,-,bikes
+ok    wilf says the wish and the card for bench is on the slip
+ok    the band is empty while a neighbour speaks
+ok    wish-wilf: the papers cover no face, tab, place or photograph 
+ok    halima says the wish and the card for garden is on the slip
+ok    the band is empty while a neighbour speaks
+ok    wish-halima: the papers cover no face, tab, place or photograph 
+ok    Tovi waits in this one: stall,play,bench,garden
+ok    Pause holds the film at 3.5 of 6 seconds
+ok    the list has five rows
+ok    row wilf agrees with the model (2): Wilf sat on his bench in the shade and watched a bird. ✓
+ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+ok    row amir agrees with the model (2): Amir sold buns from his stall, and people stopped as they passed. ✓
+ok    row halima agrees with the model (2): Halima sat in the quiet garden and sipped from her thermos. ✓
+ok    row tovi agrees with the model (1): There were no bike stands yet, so Tovi waited at the edge with his bike. –
+ok    saturday-2: the papers cover no face, tab, place or photograph 
+ok    four are happy: {"wilf":2,"novak":2,"amir":2,"halima":2,"tovi":1}
+ok    the name of the piece stands over it while the pointer is on it
+ok    stall from 0 to 1: stall,play,bench,garden became play,stall,bench,garden
+ok    stall from 1 to 0: play,stall,bench,garden became stall,play,bench,garden
+ok    the Square of the child is back: stall,play,bench,garden
+ok    Pause holds the film at 3.9 of 6 seconds
+ok    the list has five rows
+ok    row wilf agrees with the model (2): Wilf sat on his bench in the shade and watched a bird. ✓
+ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+ok    row amir agrees with the model (2): Amir sold buns from his stall, and people stopped as they passed. ✓
+ok    row halima agrees with the model (2): Halima sat in the quiet garden and sipped from her thermos. ✓
+ok    row tovi agrees with the model (1): There were no bike stands yet, so Tovi waited at the edge with his bike. –
+ok    saturday-3: the papers cover no face, tab, place or photograph 
+ok    the turning outline is on keep
+ok    keep: the words had not changed after 3 seconds
+ok    the turning outline is on own
+ok    cart: the words had not changed after 3 seconds
+field square {"saturdays":3,"order":["twins","tovi","amir","wilf","halima"],"first":{"piece":"play","place":1},"places":["stall","play","bench","garden"],"waits":"tovi","moods":{"wilf":2,"novak":2,"amir":2,"halima":2,"tovi":1}}
+steps finished [5]   discoveries 
+ok    the reward is written: done true, stamp false, a copy of the record
+counts: decisions 22, move-on presses 2, first action after 69 seconds, chosen at the end: paint
+ok    the kept Square is there: stall,play,bench,garden
+ok    bikes from bikes to 3: stall,play,bench,garden became stall,play,bench,bikes
+ok    Pause holds the film at 10.3 of 12 seconds
+ok    the list has five rows
+ok    row wilf agrees with the model (2): Wilf sat on his bench in the shade and watched a bird. ✓
+ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+ok    row amir agrees with the model (2): Amir sold buns from his stall, and people stopped as they passed. ✓
+ok    row halima agrees with the model (1): There was no quiet garden yet, so Halima stood at the edge of the Square. –
+ok    row tovi agrees with the model (2): Tovi and his friends parked their bikes beside the path. ✓
+ok    again-saturday: the papers cover no face, tab, place or photograph 
+ok    keep: the words had not changed after 3 seconds
+ok    the turning outline is on own
+ok    cart: the words had not changed after 3 seconds
+field square {"saturdays":1,"order":["twins","tovi","amir","wilf","halima"],"first":{"piece":"play","place":1},"places":["stall","play","bench","bikes"],"waits":"halima","moods":{"wilf":2,"novak":2,"amir":2,"halima":1,"tovi":2}}
+steps finished [5]   discoveries 
+ok    the reward is written: done true, stamp false, a copy of the record
+counts: decisions 3, move-on presses 3, first action after 54 seconds, chosen at the end: closing
+ok    the record holds the new Square, and halima waits
+careful at 1280 by 720: 35 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/5-final-challenge/pictures/play-careful-1280-r3-2037/sheet.jpg

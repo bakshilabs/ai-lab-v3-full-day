@@ -31,7 +31,13 @@ The changes of `ANSWERS.md`, each as written:
 3. The cart and Greta stand on the pale paving of the near pavement, between about 520 and 830 across, and Greta walks in along the pavement. The deck rail hides nothing of them.
 4. The piece on the cart is half as large again and stands clear of the young tree and the seed boxes. The bikes are about 160 pixels wide, the stall about 190.
 5. The yellow strips are hidden while a Saturday plays, while a photograph is on show, and from "Keep this Square" onwards. After rule 27 the yellow plates under the pieces on the cart are hidden with them while a photograph is on show, because nothing can be picked up then.
-6. The name "Let Saturday happen" stands under a photograph while the pointer is on it.
+6. A name stands under a photograph while the pointer is on it (changed after round 2 was judged, see below).
 7. W287 follows the sentences of W182 when a neighbour was not happy, in the form for that neighbour, or in the form for the twins and Halima together. Three sentences need the whole width of the band beside "Next" and letters of 19 pixels, so the band is set that way in this one step.
 
 Left as the answers say: the stall that hides the twins to the chin, the smaller tree, the two hand-over buttons and the place of the list.
+
+## Round 2 judged carried out
+
+1. The squares on the neighbours' wish cards are 44 by 44 with a yellow edge of 4 pixels and cream paper inside, and carry the picture of that neighbour's piece, 30 pixels wide. When the card has flown to the slip the picture is at 60 per cent, and a click still lets the neighbour say the wish again. The turning outline on Amir's square grew with it, so that it still runs round the outside.
+2. The name under a photograph is now "See an earlier Saturday" (W297, `B.photoName`; the designer called it W289). Under the first photograph it begins a little to the right, so that it does not run under the map button. The label that a screen reader gives for a photograph is the same.
+3. The yellow plates on the cart are hidden while a photograph shows. The picture `22-photograph-1.jpg` of the earlier 1366 play was made before that change. `mouse.mjs` now checks it.

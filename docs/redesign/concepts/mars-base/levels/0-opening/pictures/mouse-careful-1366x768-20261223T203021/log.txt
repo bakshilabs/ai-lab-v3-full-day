@@ -16,3 +16,23 @@ toy airBottle: answered the click
 toy heater: answered the click
 toy tank: answered the click
 toy pump: lifted, answered the click
+toy melter: lifted, answered the click
+toy sensor: answered the click
+toy air: answered the click
+toy vent: answered the click
+toy vent: answered the click
+toy sensor: answered the click
+toy battery: answered the click
+toy person: answered the click
+toy person: answered the click
+toy person: answered the click
+28 toys answered
+28 of 28 toys were in the open
+picture 01-toys.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 02-violet.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 03-wheel.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+counts {"nexts":1,"moveOn":0,"decisions":2,"tests":0,"firstAction":307.72930000000446,"longest":10.50270000000298,"seconds":345.058}
+record {"stripe":"violet","flag":"wheel"}
+steps start ride briefing stripe flag
+on the device {"mark":{"stripe":"violet","flag":"fern"}} |  | 
+No faults.

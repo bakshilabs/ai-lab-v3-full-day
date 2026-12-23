@@ -103,3 +103,4 @@ This file is for the director. Nothing in it is shown to a child.
 2. **When the game opens and everything is finished,** the three choices stand over the station map. The plan does not say whether they come back on every visit.
 3. **After a replay that changes the Garden's colour or picture,** the Studio asks whether to start from the new station (G-1, in use since 23 December 2026). A yes removes everything the child made in the Studio, and a no keeps it and does not ask again for the same Garden.
 4. **The separate fact card of the discovery book is not dealt in this game,** because the fact stands on the back of the postcard. The fact can still be opened from "My discoveries".
+5. **The Mission Debrief's card about the Garden (W-CL6) has no written form for a fourth or later orbit.** It now uses "in orbit {n}", the form of W-E21. The writer should confirm it.

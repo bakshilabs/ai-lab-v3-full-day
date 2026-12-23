@@ -1,0 +1,39 @@
+42 of 42 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | Keeper has three cards, and each one is a different brain. Idris plugged them in without any labels.
+waited 3 s on told-1: the words did not change
+picture 02-told-2.jpg | Click a card to lift it, and read its back.
+picture 03-slip.jpg | Click a card to lift it, and read its back.
+the slip covers nothing that can be pressed
+picture 04-card-back.jpg | Click a card to lift it, and read its back.
+waited 3 s on card-back: the words did not change
+picture 05-told-3.jpg | You can run a day again with any card. Nothing on this bench changes the real base until you keep it.
+waited 3 s on told-3: the words did not change
+picture 06-bench-heat.jpg | You can run a day again with any card. Nothing on this bench changes the real base until you keep it.
+picture 07-heat-found-running.jpg | The Pattern brain switched the heater on and off 14 times. The room swung between 12 and 24 degrees, and Idris woke up four times.
+picture 08-heat-found.jpg | The Pattern brain switched the heater on and off 14 times. The room swung between 12 and 24 degrees, and Idris woke up four times.
+heat-found: pattern on last gives cross, as the model says
+picture 09-line-card-in.jpg | The Pattern brain switched the heater on and off 14 times. The room swung between 12 and 24 degrees, and Idris woke up four times.
+picture 10-heat-line-8-running.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.Engineers call each of these brains a model, and a model is built for one kind of job.
+picture 11-heat-line-8.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.Engineers call each of these brains a model, and a model is built for one kind of job.
+heat-line-8: line on last gives cross, as the model says
+picture 12-model-word.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.Engineers call each of these brains a model, and a model is built for one kind of job.
+waited 3 s on model-word: the words did not change
+picture 13-line-at-19.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.
+picture 14-heat-line-19-running.jpg | With your line at 19 degrees, the heater was on for 6 hours. The room stayed close to the line, and Idris slept well.
+picture 15-heat-line-19.jpg | With your line at 19 degrees, the heater was on for 6 hours. The room stayed close to the line, and Idris slept well.
+heat-line-19: line on last gives tick, as the model says
+picture 16-heat-kept.jpg | The heater in the real Bunk Room now follows your line.
+picture 17-jobs.jpg | The heater in the real Bunk Room now follows your line.
+picture 18-power-job.jpg | Today the sun starts to fade at 13:00.
+picture 19-power-line-sunny-running.jpg | The Line brain passed the day called “A sunny day”.
+picture 20-power-line-sunny.jpg | The Line brain passed the day called “A sunny day”.
+power-line-sunny: line on sunny gives tick, as the model says
+picture 21-power-line-calm-running.jpg | The Line brain passed the day called “A calm night”.
+picture 22-power-line-calm.jpg | The Line brain passed the day called “A calm night”.
+power-line-calm: line on calm gives tick, as the model says
+picture 23-today-forecast.jpg | Today the sun starts to fade at 13:00.
+picture 24-power-line-today-running.jpg | This card passed both easy days, but it did not pass the real one.
+picture 25-power-line-today.jpg | This card passed both easy days, but it did not pass the real one.
+power-line-today: line on today gives cross, as the model says
+picture 26-three-strips.jpg | This card passed both easy days, but it did not pass the real one.
+waited 3 s on three-strips: the words did not change

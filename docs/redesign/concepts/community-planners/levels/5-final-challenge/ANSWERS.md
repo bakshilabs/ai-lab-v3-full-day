@@ -57,3 +57,20 @@ W284 to W287 are added to `../../WORDS-NEEDED.md`, Part I.
 25. Nobody stands, and nothing is parked, on a carriageway. People, carts and stalls are on a pavement, a path or grass.
 26. A sentence from an instruction page is not said again once the page has gone. While the child is free to act, the band says what can be done now.
 27. A mark that means "this can be dragged" is hidden whenever dragging is not possible.
+
+## Round 2 judged
+
+Judged from `pictures/play-careful-1366-r2-1857` (the sheet, and pictures 22 and 27 at full size). Nothing was rendered or played.
+
+**The proud test.** Long enough: yes. More activities or scenes: no. Proud: yes. Impressed: yes. The old photograph now explains itself, and the cart on the pavement with the bike stands on top is a good last picture.
+
+**Point 9, the blank yellow squares on the neighbours' wish cards.** They stay, because they can be pressed, and they now show the wish. Each square becomes 44 by 44 pixels in the picture of 1280, with a yellow edge 4 pixels wide and cream paper inside, and carries the small picture of that neighbour's piece (the same picture as on the card of Florence's slip) 30 pixels wide. It stays at the place on the chest where it is now. After the card has flown to the slip the square stays, with its picture at 60 per cent, and a click still lets the neighbour say the wish again. The turning outline on Amir's square is unchanged. No word is needed.
+
+**The builder's own additions.**
+- A piece cannot be picked up while an old photograph shows: stands.
+- The yellow plates on the cart are hidden while a photograph shows: stands. In `22-photograph-1.jpg` the plates are still yellow; if that picture was made after the change, the plates are not yet hidden and must be.
+- The band after "Keep this Square" with wider lines and letters of 19 pixels: stands, as long as no line runs under "Next".
+
+**One remaining change, from my own mistake.** Fault 6 took `W.B.sat` for the name of a photograph, but it is the label of the button "Let Saturday happen", and it now stands under a photograph, where it is not true. Change: show no name under a photograph until W289 is written, then show W289.
+
+**Word needed.** W289, added to `../../WORDS-NEEDED.md`.

@@ -66,3 +66,16 @@ None. Faults 3 and 4 are answered with a picture and a movement.
 28. Before a camera is fixed for a view that the child will look at for minutes, look at how much of the picture is road or empty ground. If it is more than a third, try the other cameras in `yard/cam.js` first.
 29. A yellow tab or button always carries a picture or a word.
 30. A click on something that cannot take the tool in the hand is still answered, with a small movement and a sound, and never with silence.
+
+## Round 2 judged
+
+Judged from the sheet of `pictures/play-careful-1366-r2-1658`. Nothing was rendered or played, and single pictures were not opened at full size.
+
+**The proud test.** Long enough: yes. More activities or scenes: no. Proud: yes. Impressed: yes. The view from the street now shows the doctor's, the homes, the child's postbox, bird box and bike stands and the people at them, by day and at dusk.
+
+**The builder's own additions.**
+- A neighbour stays where they are when no free place is within four steps, so Halima can stand partly in front of a market stall: stands. It is rare, and a walk out of the picture would be worse.
+- Seven lamp places for W209 in the third ready plan, one short of eight: stands.
+- The row of neighbours moved from the road to the near pavement in the view from the hut, and the neighbours' places in the street worked out from that view: both stand.
+
+**Remaining changes.** None.

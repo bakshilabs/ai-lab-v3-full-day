@@ -58,7 +58,7 @@ export const CASE = {
   'W-O23': () => [null], 'W-O24': () => [null], 'W-O25': () => [null],
   'W-B1': (r) => { const c = r.cargo.shown, n = c.repeat.caught; return [n === 1 ? 'one' : n > 1 ? 'more' : c.strap.repeatMisses > 0 ? `${c.harder ? 'hard-' : ''}strap-only` : 'none', { n }]; }, 'W-B2': (r) => { const m = r.cargo.shown.strap.repeatMisses; return [`${r.cargo.shown.harder ? 'hard-' : ''}${m === 0 ? 'none' : m === 1 ? 'one' : 'more'}`, { m }]; },
   'W-B3': (r) => [r.walk.shown.corner.fastening], 'W-B4': () => [null], 'W-B5': (r) => [null, { h: r.dock.shown.hand.puffs, g: r.dock.shown.guided.puffs }], 'W-B6': (r) => { const q = r.dock.shown.real; return [`${q.by === 'child' ? '' : 'zara-'}${Math.min(2, q.bumps)}`]; },
-  'W-B7': () => [null], 'W-B8': (r) => [r.sample.shown.drawers.length > 1 ? 'known' : 'new'], 'W-B9': (r) => { const o = r.day.shown.boltedBefore; return [['first', 'second', 'third'].includes(o) ? o : 'later', { n: o }]; } };
+  'W-B7': () => [null], 'W-B8': (r) => [r.sample.shown.drawers.length > 1 ? 'known' : 'new'], 'W-B9': (r) => { const o = r.day.shown.boltedBefore; return [['first', 'second', 'third'].includes(o) ? o : 'later', { n: String(o).replace('orbit ', '') }]; } };
 export function sentence(item, r) { const [k, figures = {}] = CASE[item](r), t = k === null ? SAYS[item] : SAYS[item][k]; return t.replace(/\{(\w+)\}/g, (all, q) => (q in figures ? String(figures[q]) : all)); }
 const paper = (x, w, h, tone) => { x.fillStyle = '#fffdf8'; x.fillRect(0, 0, w, h); x.fillStyle = tone; x.fillRect(0, h - h * 0.09, w, h * 0.09); };
 const T = ['#6fa3d2', '#1f9a96', '#d9793f']; const pair = (a, b, tone) => (x, w, h) => { paper(x, w, h, tone); const s = Math.min(h * 0.72, w * 0.4); a(x, w * 0.3, h * 0.46, s); b(x, w * 0.7, h * 0.46, s); };
@@ -73,7 +73,7 @@ export function cards(r, { unwritten = false } = {}) { const out = [], add = (it
   if (r.opening) { add('W-O24', 0, 0, pair(bag, head(0), T[0])); add('W-O23', 1, 0, pair(job('bolts'), figure(8), T[1])); add('W-O25', 2, 0, pair(gauge, figure(40), T[2])); }
   if (r.cargo && r.cargo.shown) { add('W-B1', 1, 1, pair(job('crates'), figure(r.cargo.shown.repeat.caught), T[1])); add('W-B2', 0, 1, pair(job('crates'), head(0), T[0])); } if (r.walk && r.walk.shown) { add('W-B3', 0, 2, pair(job('latch'), head(0), T[0])); add('W-B4', 1, 2, pair(job('bolts'), head(1), T[1])); }
   if (r.dock && r.dock.shown) { add('W-B5', 2, 3, paths(r)); add('W-B6', 0, 3, pair(figure(r.dock.shown.real.tookOverAt === null ? 0 : `${r.dock.shown.real.tookOverAt} m`), head(0), T[0])); } if (r.sample && r.sample.shown) { add('W-B7', 1, 4, pair(job('jars'), figure(6), T[1])); add('W-B8', 0, 4, pair(kind('unknown'), head(0), T[0])); }
-  if (r.day && r.day.shown) add('W-B9', 'day', 6, pair(job('carry'), figure({ first: 1, second: 2, third: 3 }[r.day.shown.boltedBefore] || r.day.shown.boltedBefore), T[1])); return out; }
+  if (r.day && r.day.shown) add('W-B9', 'day', 6, pair(job('carry'), figure({ first: 1, second: 2, third: 3 }[r.day.shown.boltedBefore] || +String(r.day.shown.boltedBefore).replace('orbit ', '')), T[1])); return out; }
 
 // The opened board, in the evidence column (950 to 1270 across, 100 to 504 down): one column's heading and up to five rows, each 76 high with its picture 96 by 64 and its sentence in dark words of 15 pixels.
 //   openBoard(into, list, column, { onLarge })    list is cards(rec). A click on a row shows that card large; a click on the large card closes it. Gives { el, rows, close }

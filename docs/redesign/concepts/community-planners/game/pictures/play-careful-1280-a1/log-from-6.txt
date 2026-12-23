@@ -1,0 +1,8 @@
+  6 ok    the tool "plant" is chosen
+  6 ok    blossom is put down at 28.3, -19.85, grass
+  6 ok    the tool "park" is chosen
+  6 ok    swing is put down at -14.2, -14.1, grass
+  6 ok    the tool "street" is chosen
+  6 ok    lamp is put down at -6.2, 9.3, edge
+  6 ok    the tool "paint" is chosen
+level 6: 2 pictures, 0 faults, 244 seconds; finished 0,1,2,3,4,5,6

@@ -1,0 +1,20 @@
+toy scoot: lifted, answered the click
+toy rover: answered the click
+toy vent: answered the click
+toy sensor: answered the click
+toy sensor: answered the click
+toy airBottle: answered the click
+toy heater: answered the click
+toy person: answered the click
+toy person: answered the click
+toy person: answered the click
+toy person: answered the click
+11 toys answered
+11 of 11 toys were in the open
+picture 01-toys.jpg | It is supper time, and every light in the base is on.
+picture 02-a-card.jpg | You tested the stuck sensor and then you named it.
+counts {"nexts":1,"moveOn":0,"decisions":0,"tests":0,"firstAction":286.93320000000296,"longest":0,"seconds":297.8168000000045}
+record {"notesRead":false,"quiz":[],"seen":true}
+steps start supper debrief q1
+on the device  |  | 
+No faults.

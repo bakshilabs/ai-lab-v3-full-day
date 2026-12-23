@@ -241,3 +241,7 @@ Asked for on 23 December 2026 in `levels/3-choose-city-upgrades/ANSWERS.md`.
 ## Part J. Asked for in the designer's answers on level 4
 
 - W288. Level 4, a row of the result paper for a neighbour whose card is on Florence's slip and for whom the built fix changed nothing. One whole sentence for each, saying what stayed as it was, in the manner of W120 to W152, to stand before a tick. Six forms: door 1, Amir (his sign can still be seen from the road); door 2, Wilf (his flower border is as he planted it); door 2, the twins (their chalk game is still there); door 3, Marta (the place beside the play gate is clear); door 3, Wilf (his bench is still a nice place to sit); door 3, Halima (nothing stands under her window). Keys `W288.d1.amir`, `W288.d2.wilf`, `W288.d2.novak`, `W288.d3.novak`, `W288.d3.wilf`, `W288.d3.halima`.
+
+## Part K. Asked for in round 2 of the designer's answers on level 5
+
+- W289. Level 5, the name shown under the pointer on a small photograph of an earlier Saturday at the top left. Two to four words that say it is a photograph of an earlier Saturday and can be looked at again. Key `B.photoName`.

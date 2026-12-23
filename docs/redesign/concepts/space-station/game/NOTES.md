@@ -86,4 +86,22 @@ They are in the levels' `pictures/` folders. Spacewalk Fix: `plan-walk-3` (Bobbi
 | The closing | `play-sample-1280x720-20261223-170143` |
 | Spacewalk Fix, played again after the end | `play-again-1280x720-20261223-170857` |
 | Station Expansion Day, played again after the end | `play-again-1280x720-20261223-171901` |
-@@GAME@@
+| Spacewalk Fix, played again after the end, at 1366 by 768 | `play-again-1366x768-20261223-211712` |
+
+The other levels were not played alone at 1366 by 768. The joined game runs the same `play.mjs` of every level, and it was played at both sizes:
+
+| The joined game | Folder in `game/pictures/` |
+|---|---|
+| Straight through, 1280 by 720 | `play-straight-1280x720-20261223-173009` |
+| Straight through, 1366 by 768 | `play-straight-1366x768-20261223-184152` |
+| Careless, 1280 by 720 | `play-careless-1280x720-20261223-200520` |
+
+Each reached the world map with no page errors and no faults. `model-check.mjs` printed "42 passed, 0 failed" and `discoveries-check.mjs` "29 passed, 0 failed".
+
+### Changed after the three whole plays
+
+These came from looking at the plays' pictures, and the whole game has not been played again since.
+
+1. The yellow ring cut the first figure on Bobbin's screen when it measured the corner. The ring there is larger and in the middle (`levels/2-spacewalk-fix/pictures/plan-walk-4`).
+2. When the Garden was bolted on in the fourth orbit or later, the Mission Debrief said "the third orbit". It now uses the writer's form "in orbit {n}", taken from W-E21 (`levels/8-closing/pictures/late-orbit-1280x720-20261223-213010`). The writer has no form of W-CL6 for this case and should confirm it.
+3. The Crew Board's sentence for the same case (W-B9) would have said "in orbit orbit 4". It was repaired in `station/board.js` and has not been seen in a picture.

@@ -1459,3 +1459,6 @@ Assumed: this form is used only when the kept Square has more pieces than Floren
 - Door 3, Marta (`d3.novak`): The place beside the play gate stayed clear, so nothing smelly stood next to the twins.
 - Door 3, Wilf (`d3.wilf`): Wilf’s bench was still a nice place to sit and watch the birds.
 - Door 3, Halima (`d3.halima`): Nothing was put under Halima’s window, so the bins did not disturb her.
+
+**W297.** This answers the designer’s “W289” of Part K in `WORDS-NEEDED.md`, which has the number W297 here because W289 is already the sentence N2 above. It is the name shown under the pointer on a small photograph of an earlier Saturday in level 5. Key `B.photoName`.
+> See an earlier Saturday

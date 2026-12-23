@@ -8,4 +8,4 @@
 6. The tree beside the bench is drawn smaller than the shared one, so that in place 1 it does not hide the faces of the twins.
 7. The first outline is on Amir's card, in the middle, until any neighbour has been clicked or any piece placed.
 8. While the child looks at an old photograph, a changed Square or a plan with five wishes, the neighbour who waits stands with hands in pockets and is never shown sad.
-9. After rule 29 ("A yellow tab or button always carries a picture or a word"): the five small yellow squares on the neighbours' wish cards are blank until a card is opened. `ANSWERS.md` asks for no change to them and names no picture, so they are as they were.
+9. (Answered after round 2.) The squares on the wish cards now carry the picture of the neighbour's piece.
