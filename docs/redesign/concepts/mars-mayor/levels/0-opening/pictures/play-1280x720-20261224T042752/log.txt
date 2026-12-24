@@ -1,0 +1,44 @@
+picture 01-title.jpg | 
+picture 02-the-city-rises-1.jpg | Click the Mars Mayor sign to ride the tram to the city.
+picture 03-the-city-rises-2.jpg | Click the Mars Mayor sign to ride the tram to the city.
+picture 04-the-city-rises-3.jpg | Click the Mars Mayor sign to ride the tram to the city.
+picture 05-the-city-rises-4.jpg | Click the Mars Mayor sign to ride the tram to the city.
+picture 06-sign.jpg | Click the Mars Mayor sign to ride the tram to the city.
+waited 3 s on the map: the words did not change
+picture 07-ride-5.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 08-ride-25.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 09-ride-45.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 10-ride-62.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 11-ride-80.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 12-ride-93.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+the ride {"turn":35,"path":[],"camera":[],"metres":226,"natural":13.5}
+right: the camera turns at most 35 degrees a second
+right: the travel tests pass
+picture 13-arrive.jpg | We are at the Town Hall steps, and Noor, the Town Clerk, has come with some of the residents to meet their new mayor.
+waited 3 s on arrive: the words did not change
+picture 14-sol.jpg | On Mars a day is called a sol, and this is the morning of sol 1.
+waited 3 s on sol: the words did not change
+picture 15-briefing.jpg | Congratulations, you're the mayor of a city on Mars! Florence can help run many services, but people still need to choose the rules. Can you build a city that works for everyone?
+right: the briefing is the owner’s own, word for word
+waited 3 s on briefing: the words did not change
+picture 16-colour.jpg | Click a colour for the city’s flag.
+right: nothing turns before a choice
+picture 17-blue.jpg | Click a colour for the city’s flag.
+picture 18-emblem.jpg | Click a picture to put on the flag.
+picture 19-star.jpg | Click a picture to put on the flag.
+picture 20-name.jpg | Click each wheel to turn it until you like the name of your city.
+name Starry Home
+picture 21-swearing.jpg | Congratulations, Mayor. Your desk is waiting for you inside the Town Hall.
+picture 22-sworn.jpg | Congratulations, Mayor. Your desk is waiting for you inside the Town Hall.
+counts {"moveOn":3,"decisions":6,"nexts":4,"longestWait":2.7,"firstAction":16.1,"seconds":204.6}
+record {"flag":{"colour":"blue","emblem":"star","nameA":3,"nameB":2}}
+steps title mars sign ride arrive sol briefing colour emblem name swearing sworn end
+on the device {"flag":{"colour":"blue","emblem":"star","nameA":3,"nameB":2}} | 
+right: the flag is in the record
+right: the record is on the device
+right: the city’s colour and name are kept for the map of Mars
+picture 23-again.jpg | Click a colour for the city’s flag.
+right: it opens at the flag with the present flag
+right: the small button puts the first choices back
+picture 24-reset.jpg | Click a colour for the city’s flag.
+No faults.

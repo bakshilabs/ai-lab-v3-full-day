@@ -22,3 +22,106 @@
   0       briefing: outline on begin
   0 ok    briefing: the words had not changed after 2 seconds
 level 0: 12 pictures, 0 faults, 144 seconds; finished 0
+ok    the opening goes straight into the first level
+  1 ok    told-1: the words had not changed after 2 seconds
+  1 ok    told-2: the words had not changed after 2 seconds
+  1 ok    told-3: the words had not changed after 2 seconds
+  1 ok    round 1: the tin shows 5, the model says 5, and tin and table together hold 6
+  1 ok    greta: the words had not changed after 2 seconds
+  1 ok    greta-coins: the words had not changed after 2 seconds
+  1 ok    after Greta tipped ten coins in: the tin shows 11, the model says 11, and tin and table together hold 16
+  1 ok    the slip "You found out what two neighbours needed before you put a piece down." covers nothing that can be pressed 
+  1 ok    everything placed: the tin shows 2, the model says 2, and tin and table together hold 16
+  1 ok    Pause holds the film at 4.5 of 10 seconds
+  1 ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.
+  1 ok    row novak agrees with the model (0): The school was so far away that the twins were still walking when the bell rang.
+  1 ok    row amir agrees with the model (2): Every home was close to the bakery, and a loaf left Amir’s counter for all seven.
+  1 ok    row halima agrees with the model (0): The noise outside was too close, and it woke Halima up.
+  1 ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.
+  1 ok    the tin's row agrees with 2 on the label: There are two spare coins left in the tin.
+  1 ok    the result list ends 140 pixels above the band
+  1 ok    after the walk the buttons are ask,watch,keep and the outline is on "ask" (it should be on "ask")
+  1 ok    a click on Florence's ghost took the move of halima
+  1 ok    after one ghost: the tin shows 1, the model says 1, and tin and table together hold 16
+  1 ok    Pause holds the film at 2.8 of 5 seconds
+  1 ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.
+  1 ok    row novak agrees with the model (0): The school was so far away that the twins were still walking when the bell rang.
+  1 ok    row amir agrees with the model (1): More than half the homes were close to the bakery, but some loaves stayed on Amir’s counter.
+  1 ok    row halima agrees with the model (2): Halima’s shutter stayed closed, and nothing woke her.
+  1 ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.
+  1 ok    the tin's row agrees with 1 on the label: There is one spare coin left in the tin.
+  1 ok    the result list ends 161 pixels above the band
+  1 ok    after the walk the buttons are ask,watch,keep and the outline is on "" (it should be on "")
+  1 ok    the slip "You looked at a second plan and compared it with the one on the table." covers nothing that can be pressed 
+  1 ok    Florence's plan shown on the table: the tin shows 1, the model says 1, and tin and table together hold 16
+  1 ok    Florence's plan used: the tin shows 1, the model says 1, and tin and table together hold 16
+  1 ok    Pause holds the film at 2.9 of 5 seconds
+  1 ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.
+  1 ok    row novak agrees with the model (2): Bram and Esme had a short walk and got to school with time to play.
+  1 ok    row amir agrees with the model (1): More than half the homes were close to the bakery, but some loaves stayed on Amir’s counter.
+  1 ok    row halima agrees with the model (2): Halima’s shutter stayed closed, and nothing woke her.
+  1 ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.
+  1 ok    the tin's row agrees with 1 on the label: There is one spare coin left in the tin.
+  1 ok    the result list ends 182 pixels above the band
+  1 ok    after the walk the buttons are ask,watch,keep and the outline is on "keep" (it should be on "keep")
+  1 ok    the slip "You changed your plan and made a morning better for a neighbour, without making it worse for anyone." covers nothing that can be pressed 
+  1 ok    Pause holds the film at 5.3 of 10 seconds
+  1 ok    gate: the words had not changed after 2 seconds
+level 1: 33 pictures, 0 faults, 684 seconds; finished 0,1
+ok    after-level-1: the map fits 
+ok    after-level-1: Florence says "Your plan is painted on the ground. Click the sign up in the Top Yard to make room for more families."
+ok    after-level-1: the turning outline is on sign-poles
+  2 ok    told-1: the words had not changed after 2 seconds
+  2 ok    told-2: the words had not changed after 2 seconds
+  2 ok    told-3: the words had not changed after 2 seconds
+  2 ok    the notice plan is nine frames of four floors
+  2 ok    on frame 4: foot rings 4, figure 4
+  2 ok    no foot ring is left when the pointer has gone
+  2 ok    Pause holds the film at 9.5 of 12 seconds
+  2 ok    row list agrees with the model (2): Every family has a home, and each one still has a coin in its purse. ✓
+  2 ok    row doors agrees with the model (2): There are enough front doors on the ground for all six families who asked for one. ✓
+  2 ok    row play agrees with the model (0): There was no sunny green big enough, so the children stood holding their ball. ✕
+  2 ok    row birds agrees with the model (0): The birds stayed down on the meadow, and Wilf had very little to watch. ✕
+  2 ok    row sun agrees with the model (0): Two or more blocks stood in the shade, and Marta pulled on her cardigan while the washing stayed damp. ✕
+  2 ok    the price board shows 2 coins for 36 homes
+  2 ok    the list ends 9 pixels above the photographs
+  2 ok    the notice plan: {"list":2,"doors":2,"play":0,"birds":0,"sun":0}
+  2 ok    the slip "You checked the list on the gate and the sign on the bird post, to find out about homes and grass." covers nothing that can be pressed 
+  2 ok    a click on the head of wilf brings the sentence
+  2 ok    the band is empty while a neighbour speaks
+  2 ok    the card "play" is on the slip
+  2 ok    the card "birds" is on the slip
+  2 ok    Pause holds the film at 3.2 of 6 seconds
+  2 ok    row list agrees with the model (2): Every family has a home, and each one still has a coin in its purse. ✓
+  2 ok    row doors agrees with the model (1): There are nearly enough front doors on the ground, but not one for all six families who asked. –
+  2 ok    row play agrees with the model (2): The children found a big sunny green, with room for a proper game. ✓
+  2 ok    row birds agrees with the model (2): The birds came up from the river meadow, and Wilf watched them through his binoculars. ✓
+  2 ok    row sun agrees with the model (0): Two or more blocks stood in the shade, and Marta pulled on her cardigan while the washing stayed damp. ✕
+  2 ok    the price board shows 2 coins for 20 homes
+  2 ok    the list ends 9 pixels above the photographs
+  2 ok    the slip "You tried a different mix of homes and green space, and watched another Saturday." covers nothing that can be pressed 
+  2 ok    the children and Wilf are happy: {"list":2,"doors":1,"play":2,"birds":2,"sun":0}
+  2 ok    the card "notice" is off the slip
+  2 ok    the card "list" is on the slip
+  2 ok    the card "doors" is on the slip
+  2 ok    the card "sun" is on the slip
+  2 ok    the big green is used: 332002002
+  2 ok    Pause holds the film at 2.8 of 6 seconds
+  2 ok    row list agrees with the model (1): A home takes all three coins, and one or two families are still waiting. –
+  2 ok    row doors agrees with the model (1): There are nearly enough front doors on the ground, but not one for all six families who asked. –
+  2 ok    row play agrees with the model (2): The children found a big sunny green, with room for a proper game. ✓
+  2 ok    row birds agrees with the model (2): The birds came up from the river meadow, and Wilf watched them through his binoculars. ✓
+  2 ok    row sun agrees with the model (2): Every home got the sun, and Marta’s washing dried nicely. ✓
+  2 ok    the price board shows 3 coins for 11 homes
+  2 ok    the list ends 43 pixels above the photographs
+  2 ok    the slip "You helped a group that had done worst, and nobody was left not happy." covers nothing that can be pressed 
+  2 ok    the child's own frames are back
+  2 ok    Pause holds the film at 4.5 of 15 seconds
+  2 ok    Pause holds the film at 13.3 of 15 seconds
+  2 ok    moved-in: the words had not changed after 2 seconds
+level 2: 38 pictures, 0 faults, 643 seconds; finished 0,1,2
+ok    after-level-2: the map fits 
+ok    after-level-2: Florence says "Your neighbourhood is built and people have moved in. Click the sign by the calendar to choose the first upgrades."
+ok    after-level-2: the turning outline is on sign-year
+careful at 1366 by 768 from-0: 21 pictures on the sheet, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/game/pictures/play-careful-1366-b1/sheet-from-0.jpg

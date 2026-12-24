@@ -8,3 +8,4 @@
 - **Music** reuses the four pieces that the owner chose for Eco Town. There is none in City Crisis, and none in the odd morning of Abacus Goes Too Far.
 - **Checking.** `node shot.mjs --all --both` makes a picture of the map after each part. `node play.mjs 1280x720` plays the whole game with the mouse alone, and `--back` opens and closes every part of a finished game. `--from=N --state=<run>/state-<N - 1>.json` goes on from part N after a run that stopped. The port is 9510.
 - **The separate fact card is never dealt.** The fact stands on the back of the postcard, so `game.js` marks the discovery book's own card as given, as Mars Signal Crisis does. `play.mjs --back --state=<file>` opens a finished game from a real play's record.
+- **The last runs.** Whole plays with no faults: `pictures/play-straight-1280x720-20261224T014045/sheet.jpg` and `pictures/play-straight-1366x768-20261224T022533/sheet.jpg`.

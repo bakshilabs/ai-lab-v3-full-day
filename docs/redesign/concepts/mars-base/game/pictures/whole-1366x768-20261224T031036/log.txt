@@ -332,3 +332,69 @@ picture 213-backup-roof.jpg | A roof over the power sensor will help to keep dus
 picture 214-backup-pip.jpg | Scoot will brush the sensor every evening, so that dust does not build up.
 picture 215-backup-tube.jpg | A second sensor on the battery’s glass tube gives Keeper another reading to compare.
 picture 216-end-words.jpg | The base is safe, and every part of it is working together.
+waited 3 s on end-words: the words did not change
+counts {"nexts":2,"moveOn":1,"decisions":6,"tests":4,"firstAction":38.01510000000894,"longest":33.595,"seconds":338.278200000003}
+record {"opened":["heat.brain","water.brain"],"brains":2,"followed":true,"sawSensor":true,"sawBattery":true,"marks":["power.sensor"],"wasted":0,"seconds":94,"lowest":{"heat":5,"water":5,"air":5},"lost":0,"backup":"tube","complete":true}
+steps start dark told-1 control control control two-brains control follow mast sensor-card store tube mast scoot-out brush recover backup end-words
+on the device {"mark":{"stripe":"teal","flag":"fern"},"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false},"pipes":{"sends1":3,"failed":["open","water","copy"],"round1":true,"j2":"A","j5":"A","j6":"A","alarm":2,"sends2":3},"brains":{"heat":{"card":"line","line":19,"runs":3},"power":{"card":"tomorrow","runs":5,"sawEasyFail":true},"pump":{"card":"pattern","runs":1}},"chase":{"case1":{"opened":["action","decision","brain","data"],"changed":[],"found":true},"case2":{"opened":["action","decision","brain","data","sensor","brain","brain"],"changed":[],"first":"sensor","line":3}},"crisis":{"set":"A","response":"trace","tried":["trace","common"],"repairs":[{"system":"air","stage":"sensor","right":true,"opened":true,"at":60},{"system":"heat","stage":"data","right":true,"opened":true,"at":130},{"system":"water","stage":"brain","right":true,"opened":true,"at":200}],"seconds":216,"lowest":{"air":8,"heat":6,"water":3},"wrong":0,"blind":0,"lost":0,"survived":true},"night":{"opened":["heat.brain","water.brain"],"brains":2,"followed":true,"sawSensor":true,"sawBattery":true,"marks":["power.sensor"],"wasted":0,"seconds":94,"lowest":{"heat":5,"water":5,"air":5},"lost":0,"backup":"tube","complete":true}} | {"done":[0,1,2,3,4,5,6],"complete":true,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.measure":1,"sensor.source":1,"pipes.fail":1,"pipes.trace":1,"pipes.verify":1,"brain.assume":1,"brain.revise":1,"brain.real":1,"chase.symptoms":1,"chase.two":1,"chase.sequence":1,"crisis.responses":1,"crisis.sources":1,"crisis.evidence":1},"card":0,"told":0}
+picture 217-base-before-studio.jpg | There were three troubles in the night, and they had one cause.
+plates hunt pipes chase crisis night studio closing opening
+---- 7-mars-base-studio
+24 of 24 sentences are in WORDS-WRITTEN.md letter for letter
+picture 218-told-1.jpg | This ground is yours, and there is nothing to mend here. Click “I have finished” whenever you like.
+waited 3 s on told-1: the words did not change
+picture 219-told-2.jpg | Drag a room beside the dome.
+picture 220-first-room.jpg | Drag a room beside the dome.
+waited 3 s on first-room: the words did not change
+picture 221-build.jpg | Click a room, and I will tell you what reaches it.
+picture 222-sources.jpg | Click a room, and I will tell you what reaches it.
+picture 223-painted.jpg | Click a room, and I will tell you what reaches it.
+picture 224-sensor-lamp.jpg | Click a room, and I will tell you what reaches it.
+picture 225-lever-lights.jpg | Click a room, and I will tell you what reaches it.
+lights: what every room receives is the model's own answer
+picture 226-lever-water.jpg | Click a room, and I will tell you what reaches it.
+water: what every room receives is the model's own answer
+picture 227-lever-heat.jpg | Click a room, and I will tell you what reaches it.
+heat: what every room receives is the model's own answer
+picture 228-lever-night.jpg | Click a room, and I will tell you what reaches it.
+night: what every room receives is the model's own answer
+picture 229-one-array-off.jpg | Click a room, and I will tell you what reaches it.
+one array off: what every room receives is the model's own answer
+after three times "Undo": 7 pieces, then 6
+picture 230-undone.jpg | Click a room, and I will tell you what reaches it.
+picture 231-clear-ask.jpg | Click a room, and I will tell you what reaches it.
+picture 232-cleared.jpg | Click a room, and I will tell you what reaches it.
+picture 233-brought-back.jpg | Click a room, and I will tell you what reaches it.
+picture 234-base-before-closing.jpg | There were three troubles in the night, and they had one cause.
+plates hunt pipes chase crisis night studio closing opening
+---- 8-closing
+75 of 75 sentences are in WORDS-WRITTEN.md letter for letter
+picture 235-supper.jpg | It is supper time, and every light in the base is on.
+waited 3 s on supper: the words did not change
+picture 236-debrief.jpg | You tested the stuck sensor and then you named it.
+waited 3 s on debrief: the words did not change
+picture 237-notes.jpg | A bad decision can begin with what a sensor measures.
+picture 238-q1.jpg | 
+picture 239-q1-answered.jpg | 
+picture 240-q2.jpg | 
+picture 241-q2-clue.jpg | 
+picture 242-q2-hint.jpg | 
+picture 243-q2-answered.jpg | 
+picture 244-q3.jpg | 
+picture 245-q3-hint-1.jpg | 
+picture 246-q3-shown.jpg | 
+picture 247-postcard.jpg | You kept the base alive, so here are your postcard and your badge!
+waited 3 s on postcard: the words did not change
+picture 248-stamp.jpg | You kept the base alive, so here are your postcard and your badge!
+picture 249-postcard-turned.jpg | You kept the base alive, so here are your postcard and your badge!
+picture 250-for-the-class.jpg | That was my last question. You looked carefully at your base today.
+waited 3 s on for-the-class: the words did not change
+picture 251-to-the-window.jpg | The base is safe, and the next thing it needs is food.
+picture 252-window.jpg | The base is safe, and the next thing it needs is food.
+the closing ends on the map of Mars
+picture 253-the-map-of-mars.jpg | This is the map of Mars. A tick shows a place that you have finished, and you can click a sign to go there.
+picture 254-finished-choices.jpg | The base is safe, and the next thing it needs is food.
+{"marsbase.v1":"{\"mark\":{\"stripe\":\"teal\",\"flag\":\"fern\"},\"hunt\":{\"named\":[\"bunk-heat\"],\"testedFirst\":true,\"steps\":0,\"airPlaces\":[\"door\",\"pillar\"],\"airKept\":\"pillar\",\"third\":false},\"pipes\":{\"sends1\":3,\"failed\":[\"open\",\"water\",\"copy\"],\"round1\":true,\"j2\":\"A\",\"j5\":\"A\",\"j6\":\"A\",\"alarm\":2,\"sends2\":3},\"brains\":{\"heat\":{\"card\":\"line\",\"line\":19,\"runs\":3},\"power\":{\"card\":\"tomorrow\",\"runs\":5,\"sawEasyFail\":true},\"pump\":{\"card\":\"pattern\",\"runs\":1}},\"chase\":{\"case1\":{\"opened\":[\"action\",\"decision\",\"brain\",\"data\"],\"changed\":[],\"found\":true},\"case2\":{\"opened\":[\"action\",\"decision\",\"brain\",\"data\",\"sensor\",\"brain\",\"brain\"],\"changed\":[],\"first\":\"sensor\",\"line\":3}},\"crisis\":{\"set\":\"A\",\"response\":\"trace\",\"tried\":[\"trace\",\"common\"],\"repairs\":[{\"system\":\"air\",\"stage\":\"sensor\",\"right\":true,\"opened\":true,\"at\":60},{\"system\":\"heat\",\"stage\":\"data\",\"right\":true,\"opened\":true,\"at\":130},{\"system\":\"water\",\"stage\":\"brain\",\"right\":true,\"opened\":true,\"at\":200}],\"seconds\":216,\"lowest\":{\"air\":8,\"heat\":6,\"water\":3},\"wrong\":0,\"blind\":0,\"lost\":0,\"survived\":true},\"night\":{\"opened\":[\"heat.brain\",\"water.brain\"],\"brains\":2,\"followed\":true,\"sawSensor\":true,\"sawBattery\":true,\"marks\":[\"power.sensor\"],\"wasted\":0,\"seconds\":94,\"lowest\":{\"heat\":5,\"water\":5,\"air\":5},\"lost\":0,\"backup\":
+FAULT: stopped: locator.click: Timeout 240000ms exceeded.
+picture 255-stopped.jpg | The base is safe, and the next thing it needs is food.
+1 FAULTS
