@@ -1,0 +1,12 @@
+ok    the closing follows
+  7       gather: outline on photo
+  7       debrief: outline on on
+  7 ok    a double click on "Next" is one press
+  7 ok    a double click on "Turn the page" stays in the debrief
+  7       debrief-after-double: outline on on
+  7 FAULT waited 240 seconds for step q1; the step is showed-fix
+  7       stuck-step-q1: outline on Next
+FAULT level 7 stopped: stuck: step q1
+STOPPED stuck: step q1
+careless at 1280 by 720 from-6: 1 pictures on the sheet, 1 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/game/pictures/play-careless-1280-a1/sheet-from-6.jpg

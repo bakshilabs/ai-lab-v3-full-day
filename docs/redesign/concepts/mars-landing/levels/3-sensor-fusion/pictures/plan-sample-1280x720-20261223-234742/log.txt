@@ -1,0 +1,48 @@
+picture 01-title.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 03-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 04-told-3.jpg | step told-3 | outline on BUTTON btn sun ins-next Next
+picture 05-told-4.jpg | step told-4 | outline on nothing
+picture 06-told-4-show-me.jpg | step told-4 | outline on nothing
+picture 07-told-5.jpg | step told-5 | outline on BUTTON btn sun ins-next Next
+picture 08-falling.jpg | step fall-1 | outline on nothing
+picture 09-m1.jpg | step m1 | outline on nothing
+Florence: Beady sees a dark patch and says not safe, with a confidence of 96. Ping shows flat ground. They disagree.
+picture 10-m1-strip-moving.jpg | step m1 | outline on nothing
+picture 11-m1-strip.jpg | step m1 | outline on nothing
+Florence: Ping and the height gauge agree. The camera stands apart.
+picture 12-m1-swing-moving.jpg | step m1 | outline on nothing
+picture 13-m1-swing.jpg | step m1 | outline on nothing
+Florence: The dark patch swung in step with the Bouncer. The ground round it did not.
+picture 14-paused.jpg | step m1 | outline on nothing
+picture 15-m1-peg.jpg | step m1 | outline on BUTTON btn sun down Carry on down
+picture 16-m1-carried-on.jpg | step m1-closed | outline on nothing
+picture 17-land-1-falling.jpg | step m1-closed | outline on nothing
+picture 18-land-1-bouncing.jpg | step m1-closed | outline on nothing
+picture 19-land-1.jpg | step land-1 | outline on BUTTON btn sun ins-next Next
+Florence: The Bouncer landed on its flag. You set the camera aside, and the dark patch was the shadow of the Bouncer’s own parachute.
+picture 20-m2.jpg | step m2 | outline on nothing
+Florence: Ping shows a spike 40 metres tall. Beady says safe, with a confidence of 97. They do not agree.
+picture 21-m2-ping-twice-moving.jpg | step m2 | outline on nothing
+picture 22-m2-ping-twice.jpg | step m2 | outline on nothing
+Florence: The second echo’s spike is lower and to one side of the first.
+picture 23-m2-peg.jpg | step m2 | outline on BUTTON btn sun down Carry on down
+picture 24-m3.jpg | step m3 | outline on nothing
+Florence: The height gauge says 300 metres and Ping says 120. The camera cannot help here.
+picture 25-m3-ping-twice-moving.jpg | step m3 | outline on nothing
+picture 26-m3-ping-twice.jpg | step m3 | outline on nothing
+Florence: Ping said 119 metres, and then 117.
+picture 27-m3-holding.jpg | step m3-hold | outline on nothing
+picture 28-m3-held.jpg | step m3 | outline on nothing
+picture 29-m3-peg.jpg | step m3 | outline on BUTTON btn sun down Carry on down
+picture 30-land-2-falling.jpg | step m3-closed | outline on nothing
+picture 31-land-2-bouncing.jpg | step m3-closed | outline on nothing
+picture 32-land-2.jpg | step land-2 | outline on BUTTON btn sun ins-next Next
+Florence: The Bouncer landed on its flag. The hold showed that the height gauge had slowly become wrong.
+picture 33-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: A different instrument was fooled each time. First it was the camera, then Ping, and then the height gauge.
+picture 34-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark [["distance 0",1126],["distance 0",838],["row 1",952],["row 2",985]]
+counts {"moveOn":3,"decisions":11,"nexts":8,"longestWait":27.3,"firstAction":31.9,"failed":0}
+record {"fusion":{"set":1,"m1":{"peg":"camera","ok":true,"looked":["strip","swing"],"strip":true,"used":11.6,"ranout":false},"m2":{"peg":"ping","ok":true,"looked":["ping"],"strip":false,"used":8.9,"ranout":false},"m3":{"peg":"gauge","ok":true,"looked":["ping","hold"],"strip":false,"used":8.9,"ranout":false,"holdFirst":true,"held":true},"bouncers":[{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":1},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":2}],"first":{"set":1,"m1":{"peg":"camera","ok":true,"looked":["strip","swing"],"strip":true,"used":11.6,"ranout":false},"m2":{"peg":"ping","ok":true,"looked":["ping"],"strip":false,"used":8.9,"ranout":false},"m3":{"peg":"gauge","ok":true,"looked":["ping","hold"],"strip":false,"used":8.9,"ranout":false,"holdFirst":true,"held":true},"bouncers":[{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":1},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":2}]}}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/3-sensor-fusion/pictures/plan-sample-1280x720-20261223-234742/sheet.jpg | pictures 34 | slips 0 | faults 0

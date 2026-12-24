@@ -1,0 +1,47 @@
+picture 01-title.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 03-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 04-told-3.jpg | step told-3 | outline on nothing
+picture 05-told-3-show-me.jpg | step told-3 | outline on nothing
+picture 06-told-3-done.jpg | step zone-C | outline on BUTTON btn sun ins-next Next
+picture 07-zone-C.jpg | step zone-C | outline on nothing
+picture 08-C-beady.jpg | step zone-C | outline on nothing
+Florence: Beady says Striped Shelf is not safe, with a confidence of 55. Nothing on Beady’s shelf looks like this ground.
+picture 09-C-slope.jpg | step zone-C | outline on nothing
+Florence: The slope here is 3 degrees. That is below the 10 degree mark, up to which Petrel stands level.
+picture 10-C-rocks.jpg | step zone-C | outline on nothing
+Florence: There are 3 rocks in this strip, and none of them is higher than half a metre.
+picture 11-C-drive.jpg | step zone-C | outline on nothing
+Florence: Striped Shelf is 4 kilometres from the crates, where the base is planned. The drive takes one hour.
+picture 12-C-landing-coming-down.jpg | step zone-C | outline on nothing
+picture 13-C-landing.jpg | step zone-C | outline on nothing
+Florence: In the practice landing at Striped Shelf, the lander stood level.
+picture 14-C-pinned.jpg | step zone-C | outline on nothing
+picture 15-basin.jpg | step basin | outline on nothing
+picture 16-D-beady.jpg | step zone-D | outline on nothing
+Florence: Beady says Kettle Rim is safe, with a confidence of 99.
+picture 17-D-landing-coming-down.jpg | step zone-D | outline on nothing
+picture 18-D-landing.jpg | step zone-D | outline on nothing
+Florence: The lander tilted 19 degrees and slid down the slope. It rose again.
+picture 19-A-slope.jpg | step zone-A | outline on nothing
+Florence: The slope here is 2 degrees. That is below the 10 degree mark, up to which Petrel stands level.
+picture 20-A-drive.jpg | step zone-A | outline on nothing
+Florence: The slope here is 2 degrees. That is below the 10 degree mark, up to which Petrel stands level.
+picture 21-slip.jpg | step zone-A | outline on nothing
+picture 22-two-cards.jpg | step zone-A | outline on nothing
+picture 23-two-cards-by-the-pointer.jpg | step zone-A | outline on nothing
+picture 24-flags-offered.jpg | step flags | outline on BUTTON hit rim flag next flag-1
+picture 25-flags-planted.jpg | step flags | outline on BUTTON btn sun set Set the plan
+picture 26-failed-coming-down.jpg | step testing | outline on nothing
+picture 27-failed.jpg | step failed | outline on BUTTON btn sun again Rank again
+Florence: Beady’s confidence in that place was 99, and the practice landing shows a slope of 19 degrees.
+picture 28-back-with-the-failed-plan.jpg | step flags | outline on nothing
+picture 29-ranked-again.jpg | step flags | outline on BUTTON btn sun set Set the plan
+picture 30-result-coming-down.jpg | step testing | outline on nothing
+picture 31-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You chose Striped Shelf first. The checks show it is flat, clear of big rocks and 4 kilometres from the crates. Beady called it not safe, with a confidence of 55. Beady’s pick was Kettle Rim.
+picture 32-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark [["plan D",2161],["row slope",827],["row rocks",1284],["row drive",1259]]
+counts {"moveOn":1,"decisions":17,"nexts":4,"longestWait":22.7,"firstAction":38.7,"failed":1}
+record {"scout":{"opened":{"A":["slope","drive"],"B":[],"C":["beady","slope","rocks","drive"],"D":["beady"]},"tried":["C","D"],"pinned":["C","A"],"failed":[{"rank":["D","C","A","B"],"place":"D"}],"rank":["C","A","D","B"],"first":"C","second":"A","beadyPick":"D","plans":[["C","A","D","B"]]}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/2-landing-zone-scout/pictures/plan-sample-1280x720-20261223-233520/sheet.jpg | pictures 32 | slips 1 | faults 0

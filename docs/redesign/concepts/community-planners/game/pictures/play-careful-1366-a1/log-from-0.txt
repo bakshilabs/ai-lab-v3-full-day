@@ -1,0 +1,75 @@
+  0       title: outline on Start
+  0 ok    nothing runs behind the title
+  0       ride: outline on nothing
+  0 ok    Pause holds the film at 4.7 of 12 seconds and the button says "Carry on"
+  0       ride-bridge: outline on nothing
+  0 ok    Pause holds the film at 10.7 of 12 seconds and the button says "Carry on"
+  0       yard: outline on Next
+  0 ok    yard: the words had not changed after 2 seconds
+  0       meet: outline on ring
+  0       meet-amir: outline on nothing
+  0 ok    meet-amir: the words had not changed after 2 seconds
+  0 ok    "Come inside" is not there yet after 1 neighbour
+  0       meet-wilf: outline on inside
+  0 ok    "Come inside" is there after 2 neighbours
+  0       meet-novaks: outline on inside
+  0 ok    "Come inside" is there after 3 neighbours
+  0       meet-halima: outline on inside
+  0 ok    "Come inside" is there after 4 neighbours
+  0       meet-tovi: outline on inside
+  0 ok    "Come inside" is there after 5 neighbours
+  0       door: outline on begin
+  0       briefing: outline on begin
+  0 ok    briefing: the words had not changed after 2 seconds
+level 0: 12 pictures, 0 faults, 197 seconds; finished 0
+ok    the opening goes straight into the first level
+  1 ok    told-1: the words had not changed after 2 seconds
+  1 ok    told-2: the words had not changed after 2 seconds
+  1 ok    told-3: the words had not changed after 2 seconds
+  1 ok    round 1: the tin shows 5, the model says 5, and tin and table together hold 6
+  1 ok    greta: the words had not changed after 2 seconds
+  1 ok    greta-coins: the words had not changed after 2 seconds
+  1 ok    after Greta tipped ten coins in: the tin shows 11, the model says 11, and tin and table together hold 16
+  1 ok    the slip "You found out what two neighbours needed before you put a piece down." covers nothing that can be pressed 
+  1 ok    everything placed: the tin shows 2, the model says 2, and tin and table together hold 16
+  1 ok    Pause holds the film at 5.8 of 10 seconds
+  1 ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.
+  1 ok    row novak agrees with the model (0): The school was so far away that the twins were still walking when the bell rang.
+  1 ok    row amir agrees with the model (2): Every home was close to the bakery, and a loaf left Amir’s counter for all seven.
+  1 ok    row halima agrees with the model (0): The noise outside was too close, and it woke Halima up.
+  1 ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.
+  1 ok    the tin's row agrees with 2 on the label: There are two spare coins left in the tin.
+  1 ok    the result list ends 33 pixels above the band
+  1 ok    after the walk the buttons are ask,watch,keep and the outline is on "ask" (it should be on "ask")
+  1 ok    a click on Florence's ghost took the move of halima
+  1 ok    after one ghost: the tin shows 1, the model says 1, and tin and table together hold 16
+  1 ok    Pause holds the film at 4.5 of 5 seconds
+  1 ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.
+  1 ok    row novak agrees with the model (0): The school was so far away that the twins were still walking when the bell rang.
+  1 ok    row amir agrees with the model (1): More than half the homes were close to the bakery, but some loaves stayed on Amir’s counter.
+  1 ok    row halima agrees with the model (2): Halima’s shutter stayed closed, and nothing woke her.
+  1 ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.
+  1 ok    the tin's row agrees with 1 on the label: There is one spare coin left in the tin.
+  1 ok    the result list ends 50 pixels above the band
+  1 ok    after the walk the buttons are ask,watch,keep and the outline is on "" (it should be on "")
+  1 ok    the slip "You looked at a second plan and compared it with the one on the table." covers nothing that can be pressed 
+  1 ok    Florence's plan shown on the table: the tin shows 1, the model says 1, and tin and table together hold 16
+  1 ok    Florence's plan used: the tin shows 1, the model says 1, and tin and table together hold 16
+  1 ok    Pause holds the film at 4.5 of 5 seconds
+  1 ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.
+  1 ok    row novak agrees with the model (2): Bram and Esme had a short walk and got to school with time to play.
+  1 ok    row amir agrees with the model (1): More than half the homes were close to the bakery, but some loaves stayed on Amir’s counter.
+  1 ok    row halima agrees with the model (2): Halima’s shutter stayed closed, and nothing woke her.
+  1 ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.
+  1 ok    the tin's row agrees with 1 on the label: There is one spare coin left in the tin.
+  1 ok    the result list ends 67 pixels above the band
+  1 ok    after the walk the buttons are ask,watch,keep and the outline is on "keep" (it should be on "keep")
+  1 ok    the slip "You changed your plan and made a morning better for a neighbour, without making it worse for anyone." covers nothing that can be pressed 
+  1 ok    Pause holds the film at 6.9 of 10 seconds
+  1 ok    gate: the words had not changed after 2 seconds
+level 1: 33 pictures, 0 faults, 950 seconds; finished 0,1
+ok    after-level-1: the map fits 
+ok    after-level-1: Florence says "Your plan is painted on the ground. Click the sign up in the Top Yard to make room for more families."
+ok    after-level-1: the turning outline is on sign-poles
+careful at 1366 by 768 from-0: 13 pictures on the sheet, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/game/pictures/play-careful-1366-a1/sheet-from-0.jpg
