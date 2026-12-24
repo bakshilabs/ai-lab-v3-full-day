@@ -191,3 +191,53 @@ The builder then answers the four questions again in `game/NOTES.md` under "Roun
 - The arrangements in F3, F5, F6, F10.1 and D1 are worked out from pictures and are not proved; each has its conditions so that the first test picture settles it. The Studio's Glitter Bank and crater were judged from an early test folder and may have changed since.
 - I ran no model check and no word check, and I read the code only where a picture raised a question.
 - Nothing was seen moving and nothing was heard.
+
+---
+
+# Round 2
+
+This is the second and last round. It was judged from the pictures made after the builder carried out the plan above: the two whole plays (1280 by 720 and 1366 by 768), the careless play, and the sample pictures of Touchdown, the Studio, the flag locker and the closing. No game file was changed and no new picture of the game was rendered for this round.
+
+## R2.1 The four answers
+
+1. **Is the game long enough?** Yes. The whole play is 228 pictures through an opening, five missions, the final challenge, the Studio and the closing, and each part asks for something different.
+2. **Does it need more activities or scenes?** No. Nothing should be added.
+3. **Am I proud of it?** Yes, once the two small disagreements in R2.2 are put right. The crew now stand whole on the ground of Mars with their boots, bootprints and flag in view, their faces read clearly through the helmets, the debrief runs in the order of the day, and the map of Mars shows real words after "Finish".
+4. **Am I impressed by the experience?** Yes, as far as pictures can show. I cannot judge movement, timing, music or sound from pictures, so the owner still has to play it. The first step onto Mars (R2.2, fault 3) is the one moment that is still smaller than it deserves.
+
+## R2.2 The faults that still stand, in order of weight
+
+**1. Touchdown, the choice screen (picture `170-touchdown-choice.jpg`): the fuel figure under "Rise and wait" disagrees with the result.** The figure under the button says 4 per cent, and the result says the choice used 8 per cent. A child who reasons from the figures is told two different things. Change: the figure under each of the three buttons is the whole amount that the result will report for that choice, which is the fuel at the choice minus the fuel left in the result. For "Rise and wait" this is 8. Check "Move aside now" and "Set down now" in the same way and correct either if it differs. The words "per cent fuel" stay as they are, so no new sentence is needed. This also makes the decision more real: looking first costs the most fuel.
+
+**2. Expedition Studio (picture `200-studio-high-step-sets-off.jpg`): "Your photograph is in the album." stays in the band through the next drive.** Change: the band goes back to its standing sentence (W7.1) at whichever comes first of these two: the child's next click on the ground, or 6 seconds after the photograph. No new sentence is needed.
+
+**3. Touchdown, the last rung and the first boot (pictures `181` and `182`): Zara is about 70 pixels tall, with her back to the child and partly behind Petrel's front leg, at the moment she becomes the first person on Mars.** Pictures 183 to 185 recover well, so this is an improvement and not a repair. Change: for these two moments only, move the camera's eye 1.0 unit to the left (aim unchanged), which should slide the near leg to the right of her; if she is still touched by the leg, go to 1.5 and then 2.0 and no further. Ease the eye back to its place over 1.2 seconds before Tomas starts down. It passes when Zara's whole helmet and body are clear of the leg in both pictures and the picture "on the ground" is unchanged from picture 185. If it does not pass in two test pictures, leave it as built.
+
+**4. Expedition Studio, the dust devil (sample picture 17, "devil-frame"): the camera frame is open and the dust devil has wandered out of it.** Change: while the camera frame is open, the dust devil stays where it is and keeps turning; it wanders again when the frame closes.
+
+Nothing else stands in the way.
+
+## R2.3 Decisions on the ten points the builder left
+
+1. **The hatch lamp (D1) was not done.** Accepted as built, with the ground at 61. The faces matter more than the ground, and the closing picture reads well.
+2. **Touchdown's result cards stand 2 per cent higher and come close to the flag cloth.** Accepted. In the whole play they do not touch the cloth or any helmet.
+3. **Helmet glass at 3 per cent white.** Accepted. The faces are clear from the front and the white back of the helmet reads well from the side.
+4. **In Sensor Fusion the crew point at the warning triangle.** Accepted, for the builder's reason: pointing at the fooled instrument would give the answer away.
+5. **At the flag locker Noor is covered below the waist and Tomas partly on one side.** Accepted. It reads as two people standing at a counter, and the four flag buttons are large and clear.
+6. **Zara partly behind Petrel's leg on the last rung.** See fault 3 above; otherwise accepted.
+7. **The dust devil left its camera-frame picture.** See fault 4 above. The play script should also take that picture within 2 seconds of the frame opening.
+8. **"Rise and wait" says 4 on its button and 8 in the result.** Change it; see fault 1.
+9. **"Your photograph is in the album." stays through a long drive.** Change it; see fault 2.
+10. **Dawdle did not reach High Step within the script's 90 seconds in the whole plays.** This is a matter for the play script and not for the game. Raise the script's allowance to 150 seconds. The game's drive stays as it is.
+
+## R2.4 Words needed
+
+None. The changes above use sentences and figures that already exist.
+
+## R2.5 Pictures to make afterwards
+
+One picture of the Touchdown choice screen and its result for each of the three choices, to show that each button's figure matches its result. One picture of the Studio band 7 seconds after a photograph. If fault 3 is tried, the five ladder pictures again. One camera-frame picture of the dust devil. No whole play is needed for these changes.
+
+## R2.6 What I looked at and what I did not
+
+I looked at the contact sheets of Touchdown (the six-state sample, the ladder and the helmets), the Studio's nine things, the closing, and the flag locker's picture after the change. From the whole play at 1280 by 720 I opened sixteen pictures at full size, among them the Touchdown choice, ground, flag and result, Sensor Fusion, Dust Storm, Final Descent's result, the Studio, the closing's arrival and first question, and the map of Mars. From the play at 1366 by 768 I looked at eight pictures side by side. I did not open the careless play's pictures; its log reports 199 pictures and no fault. The six-state sample of Touchdown shows "22 per cent is left" because that sample starts from a set state; the whole plays show 56 and 55, which agree with the fuel before the choice. I ran no check of my own and judged no movement or sound.

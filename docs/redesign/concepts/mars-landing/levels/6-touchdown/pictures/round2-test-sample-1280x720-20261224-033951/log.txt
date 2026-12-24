@@ -1,0 +1,6 @@
+picture 01-zara-rung-eye-2-left.jpg | step ladder-coming | outline on nothing
+picture 02-zara-ground-eye-2-left.jpg | step ladder-coming | outline on nothing
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null,"failed":0}
+record {"touchdown":{"truth":"rock","order":["set","aside","rise"],"choice":"rise","used":8,"left":22,"failed":false}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/6-touchdown/pictures/round2-test-sample-1280x720-20261224-033951/sheet.jpg | pictures 2 | slips 0 | faults 0

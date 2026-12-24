@@ -31,8 +31,9 @@ const ringPress = (x) => new Promise((go) => { Z.ringOn(x); hitB.hidden = false;
 // ---- steps 1 to 3 ----
 async function start() { step('start'); Z.look('child'); says(PRACTICE ? [W('W6.16'), W('W6.1')] : [W('W6.1')]); await next(); }
 async function conflict() { step('conflict'); cards(); sfx('soft'); extra.push(M.warning(layer, { at: [40.5, 9.5] })); setTimeout(() => sfx('soft'), 420); for (const q of Object.values(Z.P.crew)) q.look([Z.px(), 0, Z.Z0 + 3]); says([W('W6.2')]); await next(); }
-const COST = { set: TOUCH.set, aside: TOUCH.aside, rise: TOUCH.rise }, LABEL = { set: 'W6.3', aside: 'W6.4', rise: 'W6.5' };
-const choose = () => new Promise((go) => { step('choice'); st.phase = 'choice'; if (Z.P.crew.zara) Z.P.crew.zara.look(Z.C.eye); says([fill(W('W6.6'), { fuel })]); setTray(order.map((c) => { const e = html('td-choice'), b = quiet(btn(W(LABEL[c]), '', () => { setTray([]); K.decisions++; if (!PRACTICE) { R.choice = c; keep(); } go(c); })); b.dataset.tt = c; e.append(b); e.insertAdjacentHTML('beforeend', `<span>${COST[c]} ${W('W6.17')}</span>`); return e; })); });
+// under each button stands the whole amount that the result will report for that choice (PROUD-PLAN.md, Round 2, fault 1)
+const costOf = (c) => model(c, TRUTH, 0).used, LABEL = { set: 'W6.3', aside: 'W6.4', rise: 'W6.5' };
+const choose = () => new Promise((go) => { step('choice'); st.phase = 'choice'; if (Z.P.crew.zara) Z.P.crew.zara.look(Z.C.eye); says([fill(W('W6.6'), { fuel })]); setTray(order.map((c) => { const e = html('td-choice'), b = quiet(btn(W(LABEL[c]), '', () => { setTray([]); K.decisions++; if (!PRACTICE) { R.choice = c; keep(); } go(c); })); b.dataset.tt = c; e.append(b); e.insertAdjacentHTML('beforeend', `<span>${costOf(c)} ${W('W6.17')}</span>`); return e; })); });
 
 // ---- step 4: what happens ----
 const thin = async () => { hold('grains', 0.3); await Promise.all([tw(6, (k) => { Z.st.dust = 1 - 0.8 * ease(k); }), tw(4, (k) => { Z.st.rock = Math.max(Z.st.rock, ease(k)); Z.st.clear = ease(k); })]); };

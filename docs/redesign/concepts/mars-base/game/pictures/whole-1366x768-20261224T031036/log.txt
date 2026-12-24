@@ -174,3 +174,90 @@ picture 106-power-line-calm-running.jpg | The Line brain passed the day called �
 picture 107-power-line-calm.jpg | The Line brain passed the day called “A calm night”.
 power-line-calm: line on calm gives tick, as the model says
 picture 108-today-forecast.jpg | Today the sun starts to fade at 13:00.
+picture 109-power-line-today-running.jpg | This card passed both easy days, but it did not pass the real one.
+picture 110-slip.jpg | This card passed both easy days, but it did not pass the real one.
+the slip covers nothing that can be pressed
+picture 111-power-line-today.jpg | This card passed both easy days, but it did not pass the real one.
+power-line-today: line on today gives cross, as the model says
+picture 112-three-strips.jpg | This card passed both easy days, but it did not pass the real one.
+waited 3 s on three-strips: the words did not change
+picture 113-power-tomorrow-today-running.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+picture 114-power-tomorrow-today.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+power-tomorrow-today: tomorrow on today gives tick, as the model says
+picture 115-earlier.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+picture 116-power-again-running.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+picture 117-power-again.jpg | At 15:00 the Tomorrow brain worked out that the battery would be empty by 01:00. It started saving at 19:00, and no light went out.
+power-again: tomorrow on today gives tick, as the model says
+picture 118-pump-job.jpg | Engineers call each of these brains a model, and a model is built for one kind of job.
+picture 119-pump-running.jpg | The Pattern brain knew the three knocks and the pause. After ten minutes it sent Scoot with the oil can, and the pump ran on.
+picture 120-pump.jpg | The Pattern brain knew the three knocks and the pause. After ten minutes it sent Scoot with the oil can, and the pump ran on.
+pump: pattern on morning gives tick, as the model says
+picture 121-rack.jpg | The Pattern brain knew the three knocks and the pause. After ten minutes it sent Scoot with the oil can, and the pump ran on.
+waited 3 s on rack: the words did not change
+picture 122-handover-film.jpg | The lights have gone out on supper, and Scoot is at the switch.
+picture 123-handover.jpg | The lights have gone out on supper, and Scoot is at the switch.
+counts {"nexts":5,"moveOn":1,"decisions":8,"tests":14,"firstAction":35.442,"longest":9.05840000000596,"seconds":501.84490000000596}
+record {"heat":{"card":"line","line":19,"runs":3},"power":{"card":"tomorrow","runs":5,"sawEasyFail":true},"pump":{"card":"pattern","runs":1}}
+steps start told-1 told-2 told-3 bench-heat running bench-heat bench-heat running model bench-heat running bench-heat jobs bench-power bench-power running bench-power bench-power running bench-power bench-power running power-held bench-power bench-power running bench-power earlier bench-power bench-power running bench-power jobs bench-pump running bench-pump rack handover
+on the device {"mark":{"stripe":"teal","flag":"fern"},"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false},"pipes":{"sends1":3,"failed":["open","water","copy"],"round1":true,"j2":"A","j5":"A","j6":"A","alarm":2,"sends2":3},"brains":{"heat":{"card":"line","line":19,"runs":3},"power":{"card":"tomorrow","runs":5,"sawEasyFail":true},"pump":{"card":"pattern","runs":1}}} | {"done":[0,1,2,3],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.measure":1,"sensor.source":1,"pipes.fail":1,"pipes.trace":1,"pipes.verify":1,"brain.assume":1,"brain.revise":1,"brain.real":1},"card":0,"told":0}
+picture 124-base-before-chase.jpg | Every job has the card that suits it, and you set the heat line at 19 degrees.
+plates hunt pipes chase opening
+---- 4-fault-chase
+36 of 36 sentences are in WORDS-WRITTEN.md letter for letter
+picture 125-told-1.jpg | Scoot only does what Keeper’s decision card says. So we start with the action and go backwards.
+waited 3 s on told-1: the words did not change
+picture 126-told-2.jpg | Click the action tile to open it.
+picture 127-open-action.jpg | In the action, the card “lights off in the Common Room” went in, and Scoot switched the lights off.
+waited 3 s on open-action: the words did not change
+picture 128-symptom-1.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+picture 129-slip.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+the slip covers nothing that can be pressed
+picture 130-storeroom.jpg | The Common Room is dark, and four people are sitting in it. The other round button shows you another room.
+picture 131-slip.jpg | In the decision, the answer “the Common Room is empty” went in, and the card “lights off in the Common Room” came out.
+the slip covers nothing that can be pressed
+picture 132-open-decision.jpg | In the decision, the answer “the Common Room is empty” went in, and the card “lights off in the Common Room” came out.
+picture 133-open-brain.jpg | In the brain, “no movement for ten minutes” went in, and the answer “the Common Room is empty” came out.
+picture 134-open-data.jpg | At the sensor’s end of the data pipe there is movement in the Common Room. At Keeper’s end there is no movement.
+picture 135-slip.jpg | At the sensor’s end of the data pipe there is movement in the Common Room. At Keeper’s end there is no movement.
+the slip covers nothing that can be pressed
+picture 136-data-marked.jpg | At the sensor’s end of the data pipe there is movement in the Common Room. At Keeper’s end there is no movement.
+picture 137-repairing.jpg | You went back one stage at a time, from the action to the decision, the brain and the data. That is where the fault was.
+picture 138-lights-on.jpg | You went back one stage at a time, from the action to the decision, the brain and the data. That is where the fault was.
+picture 139-trail-1.jpg | You went back one stage at a time, from the action to the decision, the brain and the data. That is where the fault was.
+waited 3 s on trail-1: the words did not change
+picture 140-case-2.jpg | Scoot has found something new to do this evening, and it involves Gerald.
+waited 3 s on case-2: the words did not change
+picture 141-gerald-action.jpg | In the action, the card “water Gerald” went in, and Scoot poured water.
+picture 142-gerald-decision.jpg | In the decision, the answer “Gerald is thirsty” went in, and the card “water Gerald” came out.
+picture 143-gerald-brain.jpg | In the brain, soil at 1 went in, and the answer “Gerald is thirsty” came out.
+picture 144-gerald-data.jpg | At the soil sensor’s end of the pipe the soil is at 1, and at Keeper’s end it is at 1 too.
+picture 145-gerald-sensor.jpg | The soil in Gerald’s pot is soaking, but the soil sensor is lying on the rim of the saucer. Its window shows 1.
+picture 146-mending-sensor.jpg | Scoot has watered Gerald again all the same.
+picture 147-still-watering.jpg | Scoot has watered Gerald again all the same.
+picture 148-brain-again.jpg | This time 8 went into the brain, and “Gerald is thirsty” came out. The line on this card is at 9.
+picture 149-line.jpg | This time 8 went into the brain, and “Gerald is thirsty” came out. The line on this card is at 9.
+picture 150-trail-2.jpg | Scoot has stopped watering, and Gerald’s saucer has been emptied.
+waited 3 s on trail-2: the words did not change
+picture 151-handover.jpg | Supper is finished at last, and a line of dust is crossing the two moons.
+waited 3 s on handover: the words did not change
+picture 152-chase-it-again.jpg | Supper is finished at last, and a line of dust is crossing the two moons.
+counts {"nexts":5,"moveOn":0,"decisions":10,"tests":16,"firstAction":49.75240000000596,"longest":9.75559999999404,"seconds":719.342900000006}
+record {"case1":{"opened":["action","decision","brain","data"],"changed":[],"found":true},"case2":{"opened":["action","decision","brain","data","sensor","brain","brain"],"changed":[],"first":"sensor","line":3}}
+steps start told-1 told-2 symptom-1 chase-1 chase-1 chase-1 chase-1 chase-1 chase-1 chase-1 repairing trail-1 case-2 chase-2 chase-2 chase-2 chase-2 chase-2 chase-2 chase-2 changing still-watering chase-2 chase-2 line line-result trail-2 handover again
+on the device {"mark":{"stripe":"teal","flag":"fern"},"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false},"pipes":{"sends1":3,"failed":["open","water","copy"],"round1":true,"j2":"A","j5":"A","j6":"A","alarm":2,"sends2":3},"brains":{"heat":{"card":"line","line":19,"runs":3},"power":{"card":"tomorrow","runs":5,"sawEasyFail":true},"pump":{"card":"pattern","runs":1}},"chase":{"case1":{"opened":["action","decision","brain","data"],"changed":[],"found":true},"case2":{"opened":["action","decision","brain","data","sensor","brain","brain"],"changed":[],"first":"sensor","line":3}}} | {"done":[0,1,2,3,4],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.measure":1,"sensor.source":1,"pipes.fail":1,"pipes.trace":1,"pipes.verify":1,"brain.assume":1,"brain.revise":1,"brain.real":1,"chase.symptoms":1,"chase.two":1,"chase.sequence":1},"card":0,"told":0}
+picture 153-base-before-crisis.jpg | You walked back along the chain and found the crossed pipes.
+plates hunt pipes chase crisis opening
+---- 5-life-support-crisis
+62 of 62 sentences are in WORDS-WRITTEN.md letter for letter
+picture 154-alarm.jpg | The storm is here.
+waited 3 s on alarm: the words did not change
+picture 155-told-1.jpg | Before you do anything for real, you can try each way of starting on the little base.
+waited 3 s on told-1: the words did not change
+picture 156-responses.jpg | Before you do anything for real, you can try each way of starting on the little base.
+picture 157-model-trace-film.jpg | Before you do anything for real, you can try each way of starting on the little base.
+picture 158-model-trace.jpg | On the little base, the crew went to the faults at once. After 3 minutes and 45 seconds the air gauge showed 8, the heat gauge 5 and the water gauge 3.
+picture 159-model-common-film.jpg | On the little base, everybody walked to the Common Room first, which took 30 seconds. After 4 minutes and 25 seconds the air gauge showed 7, the heat gauge 6 and the water gauge 4.
+picture 160-model-common.jpg | On the little base, everybody walked to the Common Room first, which took 30 seconds. After 4 minutes and 25 seconds the air gauge showed 7, the heat gauge 6 and the water gauge 4.
+picture 161-told-2.jpg | Open a room and click one stage of its line.
+waited 3 s on told-2: the words did not change
+picture 162-told-tried.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.

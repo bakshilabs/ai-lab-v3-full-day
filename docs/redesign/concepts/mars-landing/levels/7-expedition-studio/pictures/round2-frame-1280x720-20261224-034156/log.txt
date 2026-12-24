@@ -1,0 +1,10 @@
+after the photograph: Your photograph is in the album.
+picture 01-seven-seconds-after-the-photograph.jpg | step drive | outline on nothing
+seven seconds after: This is yours to explore. Click the ground and Dawdle will drive there.
+picture 02-dust-devil-frame.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+milliseconds from the frame opening to the picture 3785
+picture 03-dust-devil-frame-after-eight-seconds.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":5,"nexts":0,"longestWait":0,"firstAction":12.7,"failed":0}
+record {"at":[165.8,239.2,2.356],"tracks":[],"light":"afternoon","seen":[],"told":true,"album":[{"x":120,"z":470,"a":-1.571,"py":0,"pp":0,"step":0,"light":"afternoon","said":[],"pic":"picture"}]}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/7-expedition-studio/pictures/round2-frame-1280x720-20261224-034156/sheet.jpg | pictures 3 | slips 0 | faults 0

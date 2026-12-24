@@ -1,0 +1,6 @@
+FAULT page.evaluate: TypeError: Cannot read properties of undefined (reading 'crew')
+picture 01-failed.jpg | step ladder-coming | outline on nothing
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null,"failed":0}
+record {"touchdown":{"truth":"rock","order":["rise","aside","set"],"choice":"rise","used":8,"left":22,"failed":false}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/6-touchdown/pictures/r2-leg-sample-1280x720-20261224-033752/sheet.jpg | pictures 1 | slips 0 | faults 1

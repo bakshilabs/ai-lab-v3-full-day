@@ -1,0 +1,25 @@
+picture 01-open.jpg | step open | outline on nothing
+picture 02-the-pointer.jpg | step open | outline on nothing
+picture 03-mast-sets-off.jpg | step drive | outline on nothing
+picture 04-mast.jpg | step drive | outline on nothing
+Florence: Something is sparkling blue-green on the skyline.
+picture 05-camera-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 06-camera-1-nearer.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 07-photograph-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 08-sunset.jpg | step drive | outline on nothing
+picture 09-high-step-sets-off.jpg | step drive | outline on nothing
+picture 10-high-step.jpg | step drive | outline on nothing
+Florence: There is a wide field of something small and round in the distance.
+picture 11-camera-2.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 12-camera-2-nearer.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 13-photograph-2.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 14-album.jpg | step album | outline on nothing
+picture 15-print.jpg | step print | outline on nothing
+picture 16-take-it-out.jpg | step print | outline on nothing
+picture 17-album-after.jpg | step album | outline on nothing
+picture 18-after-a-reload.jpg | step open | outline on nothing
+picture 19-left.jpg | step left | outline on nothing
+milliseconds from the evidence to its mark []
+counts {"moveOn":1,"decisions":0,"nexts":0,"longestWait":0,"firstAction":17.7,"failed":0}
+record {"at":[430.1,200.2,3.205],"tracks":[[118.2,469.1],[112.9,466.7],[106.4,463.7],[99.9,460.6],[93.3,457.6],[86.8,454.5],[80.6,451.6],[77.4,450.2],[74.5,448.9],[69.1,446.7],[62.5,444],[55.8,441.2],[49.1,438.5],[44.2,436.5],[41.8,435.5],[34.6,432.6],[27.9,430],[21.2,427.4],[15.2,425],[12.4,423.9],[10.6,418],[9.3,411.1],[8.6,407],[12.5,401.6],[17.7,396.9],[20.7,394.1],[23.7,392.3],[29.1,390.1],[35.8,387.5],[42.5,384.8],[49.2,382.1],[55.9,379.4],[61.4,377.2],[63.8,376.2],[66.2,375.2],[71.5,372.9],[78.1,370.1],[84.8,367.3],[91.4,364.4],[98,361.6],[104.6,358.8],[109.1,356.9],[112.9,355.3],[118.2,352.9],[124.8,350.1],[131.4,347.2],[138.1,344.4],[144.7,341.5],[149.5,339.4],[151.7,338.5],[158.9,335.4],[165.5,332.5],[172.1,329.6],[178.7,326.7],[185.3,323.9],[190.2,321.8],[194.2,320],[199.5,317.7],[206.1,314.8],[212.7,311.9],[219.3,309],[225.9,306.1],[230.7,303.9],[232.9,303],[240.1,299.8],[246.7,296.8],[253.2,293.9],[259.8,291],[266.4,288],[271.2,285.9],[273.4,284.9],[280.5,281.7],[287.1,278.7],[293.7,275.7],[300.2,272.7],[306.8,269.8],[311.6,267.6],[315.6,265.8],[320.9,263.3],[327.4,260.3],[334,257.3],[340.5,254.2],[347,251.2],[351.8,249],[354,248],[361.1,244.6],[367.6,241.5],[374.1,238.4],[380.6,235.3],[387.1,232.2],[391.8,230],[394,228.9],[401,225.4],[407.4,222.1],[413.9,218.9],[420.3,215.6],[425,213.2],[427.2,212.1],[431.6,215.3],[436.6,218.9],[438.9,220.5],[441.5,217.9],[443.3,215.3],[449.6,214.8],[456.6,215.1],[460.7,215.3],[465.9,210.6],[470.3,205],[472.8,201.7],[471.9,194.7],[469.8,187.9],[468.5,184],[467,182.1],[462.4,180.4],[455.6,178],[450.3,176],[448,175.2],[442.6,178.5],[436.8,182.6],[433.5,185],[434.3,188.8],[436.2,191.4],[433.9,193.9],[431.3,195.5],[430.2,202],[429.7,209.1],[429.4,213.2],[430,216.6],[431.9,222.1],[433.9,227.8],[434.7,230.2],[434.6,232.7],[433.7,238.3],[433.1,242.3],[433.2,245.8],[434,251.4],[434.5,255.2],[434.6,258.7],[434.4,264.3],[434.3,268],[434.4,271.4],[434.8,277],[435.1,280.7],null,[435.3,282],[435.1,278.6],[434.7,272],[434.2,264.8],[433.8,257.7],[433.3,250.5],[432.9,243.3],[432.4,236.1],[432,228.9],[431.5,221.7],[431,214.5],[430.6,207.4],[430.1,200.2]],"light":"sunset","seen":["mast","devil","step"],"told":true,"album":[{"x":435.3,"z":282,"a":0.081,"py":-0.129,"pp":-0.063,"step":1,"light":"sunset","said":["mast","devil","step"],"pic":"picture"}]}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/7-expedition-studio/pictures/round2-sample-1280x720-20261224-034445/sheet.jpg | pictures 19 | slips 0 | faults 0

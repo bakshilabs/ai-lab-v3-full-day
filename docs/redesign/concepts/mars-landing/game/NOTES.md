@@ -65,3 +65,14 @@ This folder joins the opening, the seven parts and the closing round the Landing
 **What only a person can judge:** the weight and pace of the ride, the ladder and the landing; whether driving in the Studio is pleasant; the music, its fade and every sound; and whether the glass of the helmets catches the light well on a fast computer.
 
 **The careless route after the plan:** `pictures/play-careless-1366x768-20261224-023136/`, 199 pictures and no fault.
+
+## Round 2 carried out
+
+The last round (24 December 2026). No sentence was added and no whole play was made. The pictures are under `../levels/`.
+
+- **Fault 1, the fuel under the three Touchdown buttons:** done. Each figure is now worked out by the same model as the result. In the story's landing the buttons say 8 for "Rise and wait", 16 for "Set down now" and 17 for "Move aside now", and the results say the same (`6-touchdown/pictures/round2-choices-sample-1280x720-20261224-034025/`). They said 4, 4 and 6 before. **For the design agent:** the plan expected looking first to cost the most, but it costs the least of the three. "Set down now" is 16 when a rock is under the place and 4 when the ground is clear, so in the practice touchdown this figure also tells the child which of the two it is.
+- **Fault 2, "Your photograph is in the album.":** done. It gives way to W7.1 at the next click on the ground or six seconds after the photograph (`7-expedition-studio/pictures/round2b-frame-1280x720-20261224-034312/`, first picture). If a sentence about the skyline has taken its place, W7.1 comes back after that one.
+- **Fault 3, the last rung and the first boot:** tried in two pictures and left as built. With the camera's eye 2.0 to the left, the farthest that the plan allows, Zara's helmet is clear but her legs and feet are still behind Petrel's leg (`6-touchdown/pictures/round2-test-sample-1280x720-20261224-033951/`). A measurement showed more of her hidden at 1.0 and 1.5. The five ladder pictures were not made again, because the scene is unchanged.
+- **Fault 4, the dust devil:** done. It turns on the spot while the camera frame is open and wanders again when the frame closes. `node play.mjs --frame` in the Studio's folder asks for its picture 0.4 seconds after the frame opens, and checks eight seconds later that it has not moved (second and third pictures of the same folder).
+- **The play script's allowance for Dawdle in the joined game:** raised from 90 to 150 seconds. It has not been tried in the joined game.
+- The Studio's own play passed afterwards with no fault (`7-expedition-studio/pictures/round2-sample-1280x720-20261224-034445/`), and the colour check passed on all the new game pictures.

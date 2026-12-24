@@ -16,3 +16,4 @@
 .sign { position: absolute; transform: translate(-50%, -100%); min-height: 44px; padding: 8px 16px; border: 3px solid var(--ui-ink); border-radius: 12px; background: var(--ui-sun); color: var(--ui-ink); font: 800 17px/1.2 var(--ui-display); box-shadow: 0 5px 0 var(--ui-ink); cursor: pointer; }
 /* the slip that tells of a discovery cannot be pressed, so it is a paper of this game: square corners, no outline and a pin */
 .disc-slip { border: 0; border-radius: 2px; } .disc-slip::before { content: ''; position: absolute; left: 50%; top: -5px; width: 11px; height: 11px; margin-left: -5px; background: #c8372e; border-radius: 2px; }
+.disc-slip[data-side="top"] { top: 8px !important; translate: none !important; }   /* the whole paper and its pin are inside the picture, also with three lines of words */
