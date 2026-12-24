@@ -1,0 +1,35 @@
+picture 01-title.jpg | step start | outline on BUTTON btn sun ins-next Next
+picture 02-start.jpg | step start | outline on BUTTON btn sun ins-next Next
+picture 03-conflict.jpg | step conflict | outline on BUTTON btn sun ins-next Next
+picture 04-choice.jpg | step choice | outline on nothing
+picture 05-rise-1.jpg | step rise | outline on nothing
+picture 06-rise-2.jpg | step ring | outline on BUTTON hit ring next ring
+picture 07-rise-3.jpg | step ring | outline on BUTTON hit ring next ring
+picture 08-rise-4.jpg | step ring | outline on BUTTON hit ring next ring
+picture 09-the-ring.jpg | step ring | outline on BUTTON hit ring next ring
+Florence: The rock can be seen now, and there is a clear place beside it. Click the ring.
+picture 10-landing-1.jpg | step land | outline on nothing
+picture 11-landing-2.jpg | step quiet | outline on nothing
+picture 12-landing-3.jpg | step ladder-coming | outline on nothing
+picture 13-landing-4.jpg | step ladder-coming | outline on nothing
+picture 14-quiet.jpg | step ladder-coming | outline on nothing
+ladder-1-zara-on-the-last-rung taken at zara-rung
+picture 15-ladder-1-zara-on-the-last-rung.jpg | step ladder-coming | outline on nothing
+ladder-2-her-first-boot taken at zara-ground
+picture 16-ladder-2-her-first-boot.jpg | step ladder-coming | outline on nothing
+ladder-3-tomas taken at tomas-climbs
+picture 17-ladder-3-tomas.jpg | step ladder-coming | outline on nothing
+ladder-4-noor taken at noor-climbs
+picture 18-ladder-4-noor.jpg | step ladder-coming | outline on nothing
+seconds from the ring to "Next" on the ladder 85
+picture 19-on-the-ground.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 20-flag.jpg | step flag | outline on nothing
+picture 21-flag-rise.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 22-flag-foot.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 23-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You chose to rise and wait. The look showed a rock under the first place, so this time the dust had fooled Beady. Rising took 4 per cent of the fuel and setting down took 4, so 22 per cent is left.
+picture 24-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark [["the look",1805]]
+counts {"moveOn":1,"decisions":3,"nexts":5,"longestWait":76.3,"firstAction":24.9,"failed":0}
+record {"touchdown":{"truth":"rock","order":["rise","aside","set"],"choice":"rise","failed":false,"used":8,"left":22,"first":{"choice":"rise","truth":"rock","used":8,"left":22,"failed":false,"mark":"tick","fooled":"beady","place":"right","level":true},"flag":"foot"},"mission":{"complete":"2026-12-24T04:02:36.911Z"}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/6-touchdown/pictures/round2-sample-1280x720-20261224-035851/sheet.jpg | pictures 24 | slips 0 | faults 0

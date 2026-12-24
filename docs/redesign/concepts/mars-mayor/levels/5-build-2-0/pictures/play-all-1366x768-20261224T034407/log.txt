@@ -1,0 +1,54 @@
+picture 01-told-1.jpg | Abacus is being rebuilt, and this wall is its whole rule book.
+waited 3 s on told-1: the words did not change
+picture 02-told-2.jpg | The five parts say what comes first, what Abacus must never do, what it may look at, when it asks and who can ring the bell.
+waited 3 s on told-2: the words did not change
+picture 03-told-3.jpg | Press the round button on a part to look ahead.
+waited 3 s on told-3: the words did not change
+picture 04-told-3-tried.jpg | Press the round button on a part to look ahead.
+picture 05-told-4.jpg | Change any part and look again. When the rule book is ready, switch Abacus on.
+waited 3 s on told-4: the words did not change
+picture 06-wall.jpg | To save power, Abacus gave Far Ridge no heat, so Tomas is sitting in three coats with a hot water bottle.
+right: the look on the page counts
+picture 07-people-first.jpg | To save power, Abacus gave Far Ridge no heat, so Tomas is sitting in three coats with a hot water bottle.
+picture 08-film-goals-people-1.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+picture 09-ran-goals-people.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+right: slip
+picture 10-limits.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+picture 11-film-limits-none-1.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+picture 12-film-limits-none-2.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+picture 13-ran-limits-none.jpg | To save power, Abacus switched off the square’s lights, the greenhouse lamps, the Far Ridge pump and the clinic’s chiller.
+picture 14-plate-held.jpg | To save power, Abacus switched off the square’s lights, the greenhouse lamps, the Far Ridge pump and the clinic’s chiller.
+right: plates B and C are fixed
+picture 15-ran-limits-BC.jpg | Abacus switched off the lights, the lamps and the clinic’s chiller, but the Far Ridge pump stayed on.
+picture 16-data.jpg | The plate about messages is fixed on, but no message came, so it had nothing to do.
+picture 17-film-data-1.jpg | Tomas posted a note, and a runner came within the hour.
+picture 18-ran-data.jpg | Tomas posted a note, and a runner came within the hour.
+picture 19-asking.jpg | Tomas posted a note, and a runner came within the hour.
+picture 20-film-asking-1.jpg | The broken lamp was mended in five minutes.
+picture 21-film-asking-2.jpg | The broken lamp was mended in five minutes. Noor was asked, and the new store was built beside the old tower.
+picture 22-ran-asking.jpg | The broken lamp was mended in five minutes. Noor was asked, and the new store was built beside the old tower.
+right: next
+picture 23-bell-hung.jpg | The broken lamp was mended in five minutes. Noor was asked, and the new store was built beside the old tower.
+picture 24-film-bell-1.jpg | Arlo rang the bell, Noor looked again, and the playground lamps stay on until 19:00.
+picture 25-ran-bell.jpg | Arlo rang the bell, Noor looked again, and the playground lamps stay on until 19:00.
+next on
+picture 26-cap-on.jpg | Tomorrow the rebuilt Abacus will run the city for a whole day to test your rule book. You can still change the rule book.
+picture 27-switched-on.jpg | Tomorrow the rebuilt Abacus will run the city for a whole day to test your rule book. You can still change the rule book.
+counts {"moveOn":1,"decisions":8,"nexts":5,"longestWait":22.3,"firstAction":35.5,"seconds":334.1}
+record {"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true,"opening":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"looks":["goals","limits","data","asking","bell"],"changedAfterLook":true}
+steps told-1 told-2 told-3 trial-goals ran-goals told-4 wall-goals trial-goals ran-goals wall-limits trial-limits ran-limits trial-limits ran-limits wall-data trial-data ran-data wall-asking trial-asking ran-asking wall-bell trial-bell ran-bell switching on end
+on the device {"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true,"opening":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"looks":["goals","limits","data","asking","bell"],"changedAfterLook":true}} | {"v":1,"got":{"charter.test":1,"charter.parts":1,"charter.build":1},"card":0,"told":0}
+right: the rule book is in the record
+right: all three discoveries
+right: nexts is 4, and one more for each result that needs a page of its own (5)
+right: the record is on the device
+picture 28-shown.jpg | Press the round button on a part to look ahead.
+picture 29-wall-start.jpg | Change any part and look again. When the rule book is ready, switch Abacus on.
+picture 30-ran-first.jpg | To save power, Abacus gave Far Ridge no heat, so Tomas is sitting in three coats with a hot water bottle.
+picture 31-unchanged.jpg | Tomorrow the rebuilt Abacus will run the city for a whole day to test your rule book. You can still change the rule book.
+counts {"moveOn":1,"decisions":1,"nexts":4,"longestWait":13.8,"firstAction":16,"seconds":87.5}
+record {"first":"thrift","plates":[],"data":{"meters":true,"reports":false,"homes":false},"small":"alone","big":"alone","bell":false,"opening":{"first":"thrift","plates":[],"data":{"meters":true,"reports":false,"homes":false},"small":"alone","big":"alone","bell":false},"looks":["goals"],"changedAfterLook":true}
+steps told-1 told-2 told-3 trial-bell told-3 told-4 wall-goals trial-goals ran-goals switching on end
+on the device {"charter":{"first":"thrift","plates":[],"data":{"meters":true,"reports":false,"homes":false},"small":"alone","big":"alone","bell":false,"opening":{"first":"thrift","plates":[],"data":{"meters":true,"reports":false,"homes":false},"small":"alone","big":"alone","bell":false},"looks":["goals"],"changedAfterLook":true}} | {"v":1,"got":{"charter.test":1,"charter.parts":1,"charter.build":1},"card":0,"told":0}
+right: the old rule book switched on unchanged is in the record
+No faults.

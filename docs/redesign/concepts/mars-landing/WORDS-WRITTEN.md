@@ -1162,3 +1162,19 @@ Assumed: W1.27 already covers this case in the level as built. This sentence is 
 - Kettle Rim: This is Kettle Rim seen close up. Each button under it shows you one check of this place.
 
 Not written: the sentence over the map of Mars (second item of `game/NEW-WORDS.md`), because decision D5 keeps the map's own MM1. No sentence is written for the rise of the camera at the end of the closing, because decision D13 lets W8.15 stay in the band.
+
+## Round 2, after the build
+
+These answer "Words needed from the writer" under "Round 2, after the build" in `game/PROUD-PLAN.md`. Each replaces the earlier text with the same number.
+
+**W6.17 (changed).** The words under each of the three buttons, after the figure.
+> per cent fuel to start
+
+**W6.6 (changed).** Florence, at the choice.
+> We have {fuel} per cent of the fuel left. Each choice takes some fuel to begin, and what it takes after that depends on what the dust is hiding.
+
+**W6.14, the four fuel sentences (changed).** These are the last four entries of W6.14. The six sentences before them stay as they are.
+- Rise, either ground: Rising took 4 per cent of the fuel and setting down took 4, so {fuel left} per cent is left.
+- Set down, rock: The set-down that failed took 4 per cent of the fuel, the climb took 8 and the second set-down took 4, so {fuel left} per cent is left.
+- Set down, clear: Setting down took 4 per cent of the fuel and nothing else was needed, so {fuel left} per cent is left.
+- Move aside, either ground: Moving aside took 6 per cent of the fuel, waiting for Ping took 3, and moving back and setting down took 8, so {fuel left} per cent is left.

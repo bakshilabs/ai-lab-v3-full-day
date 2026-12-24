@@ -261,3 +261,74 @@ picture 160-model-common.jpg | On the little base, everybody walked to the Commo
 picture 161-told-2.jpg | Open a room and click one stage of its line.
 waited 3 s on told-2: the words did not change
 picture 162-told-tried.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 163-air-line.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 164-air-inside-action.jpg | This is the air machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 165-air-inside-decision.jpg | This is Keeper’s air decision. One side shows what the brain answered, and the other shows the card Keeper chose.
+picture 166-air-inside-brain.jpg | This is the air brain. One side shows what it was told, and the other shows what it answered.
+picture 167-air-inside-data.jpg | This is the air pipe. One side shows what went in at the sensor’s end, and the other shows what came out at Keeper’s end.
+picture 168-air-inside-sensor.jpg | This is the air sensor. One side shows what is in the room, and the other shows what the sensor says.
+picture 169-slip.jpg | The sensor shows 9, but your tester beside it shows 4.
+the slip covers nothing that can be pressed
+picture 170-air-second-source.jpg | The sensor shows 9, but your tester beside it shows 4.
+picture 171-air-flag-in-hand.jpg | The sensor shows 9, but your tester beside it shows 4.
+picture 172-air-flag-set.jpg | The sensor shows 9, but your tester beside it shows 4.
+picture 173-air-mended.jpg | The sensor was stuck because dust had blocked its opening. It is clear now.
+air: second 76, gauges {"air":"8","heat":"8","water":"8"}, as the model says
+picture 174-base-one-mended.jpg | The sensor was stuck because dust had blocked its opening. It is clear now.
+picture 175-heat-line.jpg | Open a room and click one stage of its line.
+picture 176-heat-inside-action.jpg | This is the heat machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 177-heat-inside-decision.jpg | This is Keeper’s heat decision. One side shows what the brain answered, and the other shows the card Keeper chose.
+picture 178-heat-inside-brain.jpg | This is the heat brain. One side shows what it was told, and the other shows what it answered.
+picture 179-heat-inside-data.jpg | This is the heat pipe. One side shows what went in at the sensor’s end, and the other shows what came out at Keeper’s end.
+picture 180-heat-flag-in-hand.jpg | This is the heat pipe. One side shows what went in at the sensor’s end, and the other shows what came out at Keeper’s end.
+picture 181-heat-flag-set.jpg | This is the heat pipe. One side shows what went in at the sensor’s end, and the other shows what came out at Keeper’s end.
+picture 182-heat-mended.jpg | A junction under the floor had been turned the wrong way. It has been turned back.
+heat: second 146, gauges {"air":"10","heat":"6","water":"6"}, as the model says
+picture 183-water-line.jpg | Open a room and click one stage of its line.
+picture 184-water-inside-action.jpg | This is the water machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 185-water-inside-decision.jpg | This is Keeper’s water decision. One side shows what the brain answered, and the other shows the card Keeper chose.
+picture 186-water-inside-brain.jpg | This is the water brain. One side shows what it was told, and the other shows what it answered.
+picture 187-water-flag-in-hand.jpg | This is the water brain. One side shows what it was told, and the other shows what it answered.
+picture 188-water-flag-set.jpg | This is the water brain. One side shows what it was told, and the other shows what it answered.
+picture 189-water-mended.jpg | The line on the brain card was set wrongly. Now you can drag it.
+water: second 216, gauges {"air":"10","heat":"10","water":"3"}, as the model says
+picture 190-water-line-set.jpg | With the line there, the pump has gone quiet.
+picture 191-result.jpg | Every repair you sent found a fault.
+waited 3 s on result: the words did not change
+picture 192-handover.jpg | The storm will blow all night.
+counts {"nexts":3,"moveOn":1,"decisions":5,"tests":15,"firstAction":43.632,"longest":6.24920000000298,"seconds":480.56979999999703}
+record {"set":"A","response":"trace","tried":["trace","common"],"repairs":[{"system":"air","stage":"sensor","right":true,"opened":true,"at":60},{"system":"heat","stage":"data","right":true,"opened":true,"at":130},{"system":"water","stage":"brain","right":true,"opened":true,"at":200}],"seconds":216,"lowest":{"air":8,"heat":6,"water":3},"wrong":0,"blind":0,"lost":0,"survived":true}
+steps start alarm told-1 responses model responses model responses base told-2 line-air line-air line-air line-air line-air line-air line-air line-air line-air line-air line-air base line-heat line-heat line-heat line-heat line-heat line-heat line-heat line-heat line-heat base line-water line-water line-water line-water line-water line-water line-water line-water won result handover
+on the device {"mark":{"stripe":"teal","flag":"fern"},"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false},"pipes":{"sends1":3,"failed":["open","water","copy"],"round1":true,"j2":"A","j5":"A","j6":"A","alarm":2,"sends2":3},"brains":{"heat":{"card":"line","line":19,"runs":3},"power":{"card":"tomorrow","runs":5,"sawEasyFail":true},"pump":{"card":"pattern","runs":1}},"chase":{"case1":{"opened":["action","decision","brain","data"],"changed":[],"found":true},"case2":{"opened":["action","decision","brain","data","sensor","brain","brain"],"changed":[],"first":"sensor","line":3}},"crisis":{"set":"A","response":"trace","tried":["trace","common"],"repairs":[{"system":"air","stage":"sensor","right":true,"opened":true,"at":60},{"system":"heat","stage":"data","right":true,"opened":true,"at":130},{"system":"water","stage":"brain","right":true,"opened":true,"at":200}],"seconds":216,"lowest":{"air":8,"heat":6,"water":3},"wrong":0,"blind":0,"lost":0,"survived":true}} | {"done":[0,1,2,3,4,5],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.measure":1,"sensor.source":1,"pipes.fail":1,"pipes.trace":1,"pipes.verify":1,"brain.assume":1,"brain.revise":1,"brain.real":1,"chase.symptoms":1,"chase.two":1,"chase.sequence":1,"crisis.responses":1,"crisis.sources":1,"crisis.evidence":1},"card":0,"told":0}
+picture 193-base-before-night.jpg | You went to the faults at once, so repairs were quick but the gauges fell fast. The storm took 3 minutes and 36 seconds, and the lowest gauge showed 3.
+plates hunt pipes chase crisis night opening
+---- 6-one-cause
+35 of 35 sentences are in WORDS-WRITTEN.md letter for letter
+picture 194-dark.jpg | It is 02:10, and the lights, the heat, the air and the water all changed in the same minute.
+waited 3 s on dark: the words did not change
+picture 195-told-1.jpg | The board shows all three lines. You can click any tile to open it.
+waited 3 s on told-1: the words did not change
+picture 196-board.jpg | The three glass gauges show 8, and all three are falling together.
+at the start: second 0, gauges {"air":"8","heat":"8","water":"8"}, as the model says
+picture 197-heat-brain.jpg | Two things went into the heat brain, the reading from the room and the message “power: 0”. What came out was “save power”.
+picture 198-two-brains.jpg | Both of these brains were told that the power is at 0.
+picture 199-following-the-line.jpg | This pipe brings the power message from a sensor outside.
+picture 200-mast.jpg | This pipe brings the power message from a sensor outside.
+picture 201-sensor-card.jpg | This sensor measures how much power the base has. Its window shows 0.
+picture 202-storeroom.jpg | [W300]
+picture 203-tube.jpg | The power sensor shows 0, and the glass tube on the battery shows 7.
+both seen: second 52, gauges {"air":"7","heat":"7","water":"7"}, as the model says
+picture 204-triangle-in-hand.jpg | This sensor measures how much power the base has. Its window shows 0.
+picture 205-marked.jpg | This sensor measures how much power the base has. Its window shows 0.
+picture 206-scoot-rolls-out.jpg | Hold the mouse button and brush across the glass, or click on the glass.
+picture 207-brush.jpg | Hold the mouse button and brush across the glass, or click on the glass.
+before the brushing: second 94, gauges {"air":"5","heat":"5","water":"5"}, as the model says
+picture 208-half-brushed.jpg | Hold the mouse button and brush across the glass, or click on the glass.
+picture 209-recover-1.jpg | The power sensor shows 7, and Keeper has stopped saving power.
+picture 210-recover-2.jpg | The power sensor shows 7, and Keeper has stopped saving power.
+picture 211-recover-3.jpg | The power sensor shows 7, and Keeper has stopped saving power.
+picture 212-dawn.jpg | You saw what the brains had been told, you followed the violet line outside, and you brushed the dust from the sensor.
+picture 213-backup-roof.jpg | A roof over the power sensor will help to keep dust off its glass.
+picture 214-backup-pip.jpg | Scoot will brush the sensor every evening, so that dust does not build up.
+picture 215-backup-tube.jpg | A second sensor on the battery’s glass tube gives Keeper another reading to compare.
+picture 216-end-words.jpg | The base is safe, and every part of it is working together.

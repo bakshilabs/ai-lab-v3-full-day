@@ -19,7 +19,7 @@ export const WD = {
   "Rise and wait"
  ],
  "W6.6": [
-  "We have {fuel} per cent of the fuel left, and each of these three choices uses some of it."
+  "We have {fuel} per cent of the fuel left. Each choice takes some fuel to begin, and what it takes after that depends on what the dust is hiding."
  ],
  "W6.7": [
   "Petrel has risen and the dust is thinning. Now you can see a rock where two feet would have stood.",
@@ -56,10 +56,10 @@ export const WD = {
   "You chose to set down at once, and the ground was clear. The dust had fooled Ping, and that was not yet known when you chose.",
   "You chose to move aside at once, and the move failed over a dip. The dust then showed that Beady had been fooled, which was not yet known when you chose.",
   "You chose to move aside at once, and the move failed over a dip. The first place was clear, so the dust had fooled Ping. That was not yet known when you chose.",
-  "This used 8 per cent of the fuel, and {fuel left} per cent is left.",
-  "This used 16 per cent of the fuel, and {fuel left} per cent is left.",
-  "This used 4 per cent of the fuel, and {fuel left} per cent is left.",
-  "This used 17 per cent of the fuel, and {fuel left} per cent is left."
+  "Rising took 4 per cent of the fuel and setting down took 4, so {fuel left} per cent is left.",
+  "The set-down that failed took 4 per cent of the fuel, the climb took 8 and the second set-down took 4, so {fuel left} per cent is left.",
+  "Setting down took 4 per cent of the fuel and nothing else was needed, so {fuel left} per cent is left.",
+  "Moving aside took 6 per cent of the fuel, waiting for Ping took 3, and moving back and setting down took 8, so {fuel left} per cent is left."
  ],
  "W6.15": [
   "There is a whole world out there that nobody has seen."
@@ -68,7 +68,7 @@ export const WD = {
   "This is a practice touchdown."
  ],
  "W6.17": [
-  "per cent fuel"
+  "per cent fuel to start"
  ]
 };
 export const NM = {"N2":"Beady","N3":"Ping"};

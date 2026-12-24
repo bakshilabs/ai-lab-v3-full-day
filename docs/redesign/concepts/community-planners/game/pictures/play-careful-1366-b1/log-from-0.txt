@@ -1,0 +1,24 @@
+  0       title: outline on Start
+  0 ok    nothing runs behind the title
+  0       ride: outline on nothing
+  0 ok    Pause holds the film at 2.5 of 12 seconds and the button says "Carry on"
+  0       ride-bridge: outline on nothing
+  0 ok    Pause holds the film at 10.2 of 12 seconds and the button says "Carry on"
+  0       yard: outline on Next
+  0 ok    yard: the words had not changed after 2 seconds
+  0       meet: outline on ring
+  0       meet-amir: outline on nothing
+  0 ok    meet-amir: the words had not changed after 2 seconds
+  0 ok    "Come inside" is not there yet after 1 neighbour
+  0       meet-wilf: outline on inside
+  0 ok    "Come inside" is there after 2 neighbours
+  0       meet-novaks: outline on inside
+  0 ok    "Come inside" is there after 3 neighbours
+  0       meet-halima: outline on inside
+  0 ok    "Come inside" is there after 4 neighbours
+  0       meet-tovi: outline on inside
+  0 ok    "Come inside" is there after 5 neighbours
+  0       door: outline on nothing
+  0       briefing: outline on begin
+  0 ok    briefing: the words had not changed after 2 seconds
+level 0: 12 pictures, 0 faults, 144 seconds; finished 0

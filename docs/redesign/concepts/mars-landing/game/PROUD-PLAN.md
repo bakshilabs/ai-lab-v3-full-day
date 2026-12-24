@@ -241,3 +241,57 @@ One picture of the Touchdown choice screen and its result for each of the three 
 ## R2.6 What I looked at and what I did not
 
 I looked at the contact sheets of Touchdown (the six-state sample, the ladder and the helmets), the Studio's nine things, the closing, and the flag locker's picture after the change. From the whole play at 1280 by 720 I opened sixteen pictures at full size, among them the Touchdown choice, ground, flag and result, Sensor Fusion, Dust Storm, Final Descent's result, the Studio, the closing's arrival and first question, and the map of Mars. From the play at 1366 by 768 I looked at eight pictures side by side. I did not open the careless play's pictures; its log reports 199 pictures and no fault. The six-state sample of Touchdown shows "22 per cent is left" because that sample starts from a set state; the whole plays show 56 and 55, which agree with the fuel before the choice. I ran no check of my own and judged no movement or sound.
+
+---
+
+# Round 2, after the build
+
+**My change 1 of round 2 was a mistake, and this section replaces it.** I asked for each button to show the whole amount its result reports. The builder did that exactly (8, 16 and 17), and the pictures in `levels/6-touchdown/pictures/round2-choices-sample-1280x720-20261224-034025/` show why it is wrong. The level's brief (step 3) says that under each button stands "what it costs at once". The whole amount of a choice depends on what the dust is hiding, which nobody knows yet at the choice. So a whole amount on a button either tells the child which choice is best ("Rise and wait" becomes the cheapest), or tells the child what is under the dust ("Set down now" would say 16 over a rock and 4 over clear ground). The final challenge is meant to teach the child to respond to uncertainty, so the buttons must show only what is known at that moment.
+
+## What each button shows
+
+Put the figures back as the brief has them. They are the same whether the hidden ground is rock or clear, on the first touchdown and on the practice touchdown.
+
+| Button | Figure under it |
+|---|---|
+| "Rise and wait" | 4 |
+| "Set down now" | 4 |
+| "Move aside now" | 6 |
+
+These figures are true: each is the fuel that the first move itself burns. They do not rank the three choices by their final cost, and they do not show what the ground is.
+
+## How the result agrees with the buttons
+
+The disagreement I saw was real, but it is put right at the result, not at the button. The result must show the child where the extra fuel went.
+
+1. **The fuel line on the result card** (now "−8%" and "56%") shows the parts in the order they happened, joined by plus signs, and then the fuel left. The figures are the brief's own:
+
+| Choice | Hidden ground | Parts shown | In all |
+|---|---|---|---|
+| Rise and wait | rock or clear | 4 + 4 | 8 |
+| Set down now | rock | 4 + 8 + 4 | 16 |
+| Set down now | clear | 4 | 4 |
+| Move aside now | rock or clear | 6 + 3 + 4 + 4 | 17 |
+
+   The first part is always the button's own figure, so a child can find the button's 4 or 6 inside the result. The parts are in the same size and weight as the present "−8%" (shrink nothing; if the longest line, "6 + 3 + 4 + 4", does not fit beside the fuel left, put the fuel left on a second line beneath it and let the card grow downwards by one line). The battery icon stays in front. No yellow, no pill and no outline, because it cannot be pressed.
+
+2. **During the play**, the fuel figure at the top right already falls by each part as each thing happens (brief, acceptance point at line 95). Nothing changes there.
+
+## Words needed from the writer
+
+I write none of these; each is listed with its id, where it stands and what it must say.
+
+- **W6.17 (changed).** It stands under each of the three buttons, after the figure, where "per cent fuel" stands now. It must say that this is the fuel the first move takes, so that a child does not read it as the whole cost of the choice. It follows a figure, so it is a short phrase that completes "4 ...". If it is longer than the button is wide, it wraps onto a second line under the button; the button is not made smaller.
+- **W6.6 (changed).** Florence's sentence at the choice. It still reports the fuel left as a figure. It must now say that each choice takes some fuel to begin, and that what it takes after that depends on what the dust is hiding. It must not say or hint which choice is best.
+- **W6.14, the four fuel sentences (changed; the last four entries of W6.14, now "This used 8 / 16 / 4 / 17 per cent of the fuel, and {fuel left} per cent is left.").** Each must say what the first move took and what followed took, so that it agrees with the button and with the parts on the card:
+  - the 8 case: the rise took 4 and the set-down took 4;
+  - the 16 case: the set-down that failed took 4, the climb took 8 and the second set-down took 4;
+  - the 4 case: the set-down took 4 and nothing else was needed;
+  - the 17 case: the move aside took 6, the wait for Ping took 3, and the move back and the set-down took 8.
+  Each still ends with the fuel left as a figure. None blames the child, and Florence states these as facts.
+
+No other sentence changes. The six result sentences that come before the fuel sentence stay as they are.
+
+## Pictures to make afterwards
+
+One sheet with the choice screen and the result for each of the four cases in the table above (the practice touchdown with clear ground included), at 1280 by 720. It passes when the three figures under the buttons are 4, 4 and 6 in every case, the first part on each result card equals its button's figure, the parts add up to the amount in Florence's sentence, and no line of the card or the band is cut off.
