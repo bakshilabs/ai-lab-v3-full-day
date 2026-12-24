@@ -53,3 +53,5 @@ Each play uses only the mouse, compares every mark on the result paper with the 
 - **`stepsSet` in `yard/sets.js` was given this level's two ramps.** The pictures are in `yard/pictures/ramps-1/`, and the closing's question about the second door was pictured again in `levels/7-closing/pictures/shots-ramps1-1280/`.
 
 The test pictures are in `pictures/shots-fixes-1-1280/`. The plays made afterwards carry the name `j1`.
+
+The careful and careless paths were played at 1280 by 720 and at 1366 by 768 with no fault (`play-careful-1280-j1`, `play-careless-1280-j1`, `play-careful-1366-j1`, `play-careless-1366-j1`).

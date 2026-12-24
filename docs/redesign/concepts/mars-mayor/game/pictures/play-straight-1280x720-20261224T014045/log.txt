@@ -1,0 +1,37 @@
+== opening
+picture 001-opening-title.jpg | 
+picture 002-opening-the-city-rises-1.jpg | Click the Mars Mayor sign to ride the tram to the city.
+picture 003-opening-the-city-rises-2.jpg | Click the Mars Mayor sign to ride the tram to the city.
+picture 004-opening-the-city-rises-3.jpg | Click the Mars Mayor sign to ride the tram to the city.
+picture 005-opening-the-city-rises-4.jpg | Click the Mars Mayor sign to ride the tram to the city.
+picture 006-opening-sign.jpg | Click the Mars Mayor sign to ride the tram to the city.
+waited 3 s on the map: the words did not change
+picture 007-opening-ride-5.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 008-opening-ride-25.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 009-opening-ride-45.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 010-opening-ride-62.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 011-opening-ride-80.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 012-opening-ride-93.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+the ride {"turn":35,"path":[],"camera":[],"metres":226,"natural":13.5}
+right: the camera turns at most 35 degrees a second
+right: the travel tests pass
+picture 013-opening-arrive.jpg | We are at the Town Hall steps, and Noor, the Town Clerk, has come with some of the residents to meet their new mayor.
+waited 3 s on arrive: the words did not change
+picture 014-opening-sol.jpg | On Mars a day is called a sol, and this is the morning of sol 1.
+waited 3 s on sol: the words did not change
+picture 015-opening-briefing.jpg | Congratulations, you're the mayor of a city on Mars! Florence can help run many services, but people still need to choose the rules. Can you build a city that works for everyone?
+right: the briefing is the owner’s own, word for word
+waited 3 s on briefing: the words did not change
+picture 016-opening-colour.jpg | Click a colour for the city’s flag.
+right: nothing turns before a choice
+picture 017-opening-blue.jpg | Click a colour for the city’s flag.
+picture 018-opening-emblem.jpg | Click a picture to put on the flag.
+picture 019-opening-star.jpg | Click a picture to put on the flag.
+picture 020-opening-name.jpg | Click each wheel to turn it until you like the name of your city.
+name Starry Home
+picture 021-opening-swearing.jpg | Congratulations, Mayor. Your desk is waiting for you inside the Town Hall.
+picture 022-opening-sworn.jpg | Congratulations, Mayor. Your desk is waiting for you inside the Town Hall.
+   3.6 minutes on this machine, 0 faults so far
+picture 023-map-before-sort.jpg
+Florence says: Your desk is waiting at the Town Hall.
+== sort

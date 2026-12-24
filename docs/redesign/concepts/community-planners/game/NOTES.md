@@ -56,3 +56,17 @@ The town must be added in `docs/redesign/concepts/world/`, which was not changed
 - **The opening's first step on the world map (W1)** is not played yet, because the town is not there. Point 2 of `../levels/0-opening/QUESTIONS.md` says who adds it.
 
 ## What was checked
+
+The plays use only the mouse. Each level is played inside the game by the steps of its own `play.mjs`, read when the play runs. A whole play takes hours on the shared machine, so it was played in pieces, each beginning with what the piece before it had kept on the device. Folders are in `pictures/`.
+
+| Play | Contact sheets | Result |
+|---|---|---|
+| Straight, 1280 by 720 | `play-careful-1280-a1/sheet-from-0.jpg`, `-3`, `-6` | One fault: Florence's longest sentence on the map was cut beside "Go to the photograph". The small buttons were made narrower, and `shots-a2-1280` shows the sentence whole. |
+| Straight, 1366 by 768 | `play-careful-1366-a1/sheet-from-0.jpg`, `-2`, `-6` | No faults. |
+| Careless, 1280 by 720 | `play-careless-1280-a1/sheet-from-0.jpg`, `-3`, and `play-careless-1280-a2/sheet-from-7.jpg` | No faults in the game. The careless steps of the closing belong to one thin record, so `play.mjs` has its own. |
+
+The other proofs are in `proofs-map-1280-a1`, `proofs-map-1280-a2` and `proofs-map-1366-a2`. The map changes with each field of the record. Every sign opens its level and every level's round map button comes back. Every kind of thing on the map can be clicked at its middle and the map stands. A stamp from a first attempt stays after a second attempt with one discovery, and the discoveries of two attempts are not added together. The pictures of the map and of the three choices are in `shots-a2-1280` and `shots-a2-1366`.
+
+The careless child finished with four discoveries and without the stamp, not with none, because the careless paths of levels 3 and 4 still lift two cards and ask a neighbour. The dream neighbourhood was played by a short path here; its own long path is played in its own folder. Movement, sound and glow were not judged by a person.
+
+The question sheets were measured with `quiz-check.mjs --one-sheet` after the ramps had changed (`quiz-joined1`).

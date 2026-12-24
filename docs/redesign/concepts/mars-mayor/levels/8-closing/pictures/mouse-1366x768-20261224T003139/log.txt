@@ -1,0 +1,19 @@
+picture 01-arrive.jpg | The day is ending, and Noor has written down what you did as mayor.
+19 toys answered at the arrival (dish awning awning awning lamp lamp tube abacus tram tram bell bell person person person person runner runner inlet)
+right: toys answered at the arrival
+picture 02-after-a-double-click-on-a-card.jpg | The day is ending, and Noor has written down what you did as mayor.
+picture 03-after-a-double-click-on-turn.jpg | The day is ending, and Noor has written down what you did as mayor.
+picture 04-q1.jpg | 
+right: no stamp without the discoveries
+picture 05-postcard.jpg | Well done, Mayor. Here are your badge and your postcard from your city on Mars.
+right: Pause holds the film
+picture 06-paused.jpg | That bright point low in the sky is Earth.
+right: it is still held after ten seconds
+picture 07-earth.jpg | That bright point low in the sky is Earth.
+5 toys answered under the stars (dish tram tram bell person)
+5
+counts {"moveOn":2,"decisions":0,"nexts":2,"longestWait":26.2,"firstAction":57,"seconds":147}
+record {"debrief":{"answers":[],"seen":true}}
+steps arrive board board-2 q1 postcard earth-film earth
+on the device {"flag":{"colour":"leaf","emblem":"dome","nameA":1,"nameB":1},"sort":{"trays":["alone","ask","alone","person","alone","ask","alone","person"],"turned":[true,true,true,true,true,true,true,true]},"storm":{"faced":{"days":[[1,2,3,4,11,12],[1,2,3,4,11,12],[1,2,3,4,11,12]],"figures":[[10,10,10,9],[10,10,10,10],[9,10,10,10]],"bad":false}},"tram":{"kept":{"who":"c","night":"c"},"first":{"who":"a","night":"a","marks":{"run":"tick","share":"tick","trust":"tick"}},"heard":["tomas","jo"]},"rule":{"water":{"plates":[1],"bell":true,"litres":1070,"marks":{"run":"tick","safe":"tick","trust":"tick"}}},"charter":{"first":"people","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"day":{"first":{"charter":{"first":"people","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"school","marks":[["trust","tick"],["share","tick"]],"says":["2, you decided, both right"]},{"n":3,"by":"alone","chiller":true,"pump":true,"turns":true,"late":false,"marks":[["safe","tick"],["share","tick"]],"says":["3, everything protected"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":10,"safe":10,"trust":10},"lost":false,"decisions":2},"kept":{"charter":{"first":"people","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"school","marks":[["trust","tick"],["share","tick"]],"says":["2, you decided, both right"]},{"n":3,"by":"alone","chiller":true,"pump":true,"turns":true,"late":false,"marks":[["safe","tick"],["share","tick"]],"says":["3, everything protected"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":10,"safe":10,"trust":10},"lost":false,"decisions":2},"runs":1,"lostRuns":0,"second":null},"debrief":{"seen":true}} | 
+No faults.

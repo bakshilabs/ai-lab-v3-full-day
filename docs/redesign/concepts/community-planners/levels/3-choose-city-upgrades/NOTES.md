@@ -68,3 +68,4 @@ These are the builder's answers and only a first filter.
 ## Round 3 (23 December 2026)
 
 - **The wind turbine is at the shared size, which is exactly 1,** and the river-path flag is shown. No code of this level changes either of them. The older picture in `shots-r2-1280` was made while the larger turbine was being tried. The new picture is `pictures/shots-r3-1280/autumn-order-wind-sun.jpg`: the hub is at about 344 across and 55 down, every blade is inside the picture, and the flag hangs in front of the upper blade.
+- **The careful path was played again at both sizes inside the joined game,** with no fault. The pictures are in `../../game/pictures/play-careful-1280-a1/level-3/` and `../../game/pictures/play-careful-1366-a1/level-3/`. The last part of the path, in which the level is opened again from the map, is left out there; the level's own code has not changed since it was last played.
