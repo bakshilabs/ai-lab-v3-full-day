@@ -33,7 +33,7 @@ body.holding { cursor: grabbing; }
 #lay .fix:hover { translate: 0 -1px; } #lay .fix.on { border-color: #1f9a96; box-shadow: 0 6px 10px rgba(30, 28, 10, .5); translate: 0 -1px; }
 #lay .fix.low { top: 474px; } #lay .fix.low .al { display: none; }
 .fix .fh { display: flex; gap: 8px; align-items: center; } .fix .leaf { position: relative; flex: 1; padding: 11px 2px 4px; background: #fff; border: 1.500px solid #b7aa92; text-align: center; font: 700 14px/14px var(--ui-body, Inter, sans-serif); letter-spacing: -.4px; min-height: 28px; display: grid; place-items: center; } .fix .leaf i { position: absolute; left: 0; right: 0; top: 0; height: 7px; background: #b8453c; }
-.fix .al { position: absolute; left: 5px; bottom: 53px; color: #13706d; font-size: 14px; line-height: 14px; letter-spacing: -.35px; right: 3px; }
+.fix .al { position: absolute; left: 5px; bottom: 62px; color: #13706d; font-size: 14px; line-height: 14px; letter-spacing: -.35px; right: 3px; }
 #lay .fix .al.n1 { bottom: 12px; right: 48px; }
 /* the headings over the cards only tell: white words with a thin dark edge and no box */
 .hdg { padding: 3px 0 2px; font: 800 14px/17px var(--ui-body, Inter, sans-serif); color: #fff; text-shadow: 1px 0 0 #1d2233, -1px 0 0 #1d2233, 0 1px 0 #1d2233, 0 -1px 0 #1d2233, 1px 1px 0 #1d2233, -1px -1px 0 #1d2233, 1px -1px 0 #1d2233, -1px 1px 0 #1d2233, 0 0 4px rgba(20, 28, 48, .7); white-space: nowrap; }

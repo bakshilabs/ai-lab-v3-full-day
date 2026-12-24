@@ -72,3 +72,25 @@ The other proofs are in `proofs-map-1280-a1`, `proofs-map-1280-a2` and `proofs-m
 The careless child finished with four discoveries and without the stamp, not with none, because the careless paths of levels 3 and 4 still lift two cards and ask a neighbour. Four of the twelve discoveries are therefore earned by every child who finishes, and the design reviewer accepted this. The dream neighbourhood was played by a short path here; its own long path is played in its own folder. Movement, sound and glow were not judged by a person.
 
 The question sheets were measured with `quiz-check.mjs --one-sheet` after the ramps had changed (`quiz-joined1`).
+
+## Proud plan carried out (24 December 2026)
+
+`PROUD-PLAN.md` was carried out in its own order.
+
+1. **The code in square brackets.** The writer's sentence W296.d1.tovi stands in level 4. No other sentence in the code of the levels, of `game/` or of `yard/` is a number in square brackets.
+2. **The faces in level 4.** The yellow tabs are 20 pixels and hang below the faces. The faces stand 10 pixels higher and not 6, up to 4 pixels further left, and the words above the three faces at door 3 12 pixels higher, because with 6 pixels the tabs still touched the border of the card.
+3. **Question 3** has the writer's new second and third answers, and new replies to them, at each of the three doors (`quiz-proud1`, no faults at either size).
+4. **The large card of the Mission Debrief** carries the whole sentence for a trade-off and has a round close button, and the band is pale and cannot be pressed meanwhile. A trade-off card is 560 pixels wide, so that its three lines fit.
+5. **The map's band** has three small buttons in one row during the mission and five when it is finished. Point 4 of `QUESTIONS.md` says how the two sentences of the plan about "See the arrival again" were read.
+6. **The shared world map** was left alone.
+7. **Florence's proposal in level 2.** The child's frames are at 30 per cent, every block of her plan has a pale teal fill, and the lines behind a nearer block are left out. The rings stay, because they can be dragged.
+8. **The small things.** The results in levels 1 and 5 are in larger type; the paper in level 1 begins 92 pixels down, because at its old place the larger type was cut off. The sheet of the three choices is 200 pixels high. The discovery slip is a plain paper with a pin in this game (`../yard/yard.css`), and stands 8 pixels from the top so that three lines are never cut; the shared folder was not changed, so other games keep their slip. "Start my dream neighbourhood again" asks first (W210, "No, keep it" keeps everything).
+
+The whole game was then played straight through again, in three pieces for each size.
+
+| Play | Contact sheets | Result |
+|---|---|---|
+| 1280 by 720 | `play-careful-1280-b1/sheet-from-0.jpg`, `-3`, `-6` | No faults and no page errors. Florence's long sentence before the photograph is whole (`from-6-01-map-before-the-photograph.jpg`). |
+| 1366 by 768 | `play-careful-1366-b1/sheet-from-0.jpg`, `-3`, `-6` | No faults and no page errors. |
+
+The slip was moved to 8 pixels from the top after levels 1 to 5 had been played at 1280, so level 3, which has the longest slips, was played again by itself (`../levels/3-choose-city-upgrades/pictures/play-careful-1280-slip1`). The words above the faces at door 3 were moved after the plays, because the turning outline ran over them; the pictures are in `../levels/4-resident-challenges/pictures/shots-proud3-1280` and `-1366`. The careless path was not played again.

@@ -1,5 +1,7 @@
 // Build Abacus 2.0: every word of the level, copied word for word from ../../WORDS-WRITTEN.md by its W number. Nobody edits a word here: the writer's file is changed and this file is copied again.
 export const W = {
+ "W-S1": "Abacus now wears the colour of your flag, and it will follow your rule book.",
+ "W-L1": "This is a look ahead at what Abacus would do with this part of your rule book.",
  "W140": "Abacus is being rebuilt, and this wall is its whole rule book.",
  "W141": "The five parts say what comes first, what Abacus must never do, what it may look at, when it asks and who can ring the bell.",
  "W142": "Press the round button on a part to look ahead.",

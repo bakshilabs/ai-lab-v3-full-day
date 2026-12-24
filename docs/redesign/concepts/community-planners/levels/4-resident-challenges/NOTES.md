@@ -58,5 +58,5 @@ The careful and careless paths were played at 1280 by 720 and at 1366 by 768 wit
 
 ## The proud plan of the joined game (24 December 2026)
 
-- The yellow tab on each face is 20 pixels and hangs 12 pixels below the face, so that the eyes and the mouth are clear of it. The faces stand 10 pixels higher and up to 4 pixels further left than they did, and the green words above them 3 pixels higher, because with the 6 pixels of the plan the tabs still touched the yellow border of the card. The pictures are in `pictures/shots-proud2-1280/` and `pictures/shots-proud1-1366/` (the second was made with the 6 pixels).
+- The yellow tab on each face is 20 pixels and hangs 12 pixels below the face, so that the eyes and the mouth are clear of it. The faces stand 10 pixels higher and up to 4 pixels further left than they did, and the green words above the three faces of door 3 12 pixels higher (so that the turning outline round the first face does not run over them), because with the 6 pixels of the plan the tabs still touched the yellow border of the card. The pictures are in `pictures/shots-proud2-1280/` and `pictures/shots-proud1-1366/` (the second was made with the 6 pixels).
 - W296.d1.tovi stands in the result paper.

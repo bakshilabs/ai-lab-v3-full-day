@@ -4,7 +4,8 @@ export const W = {
  "W161": "The day is ending, and Noor has written down what you did as mayor.",
  "W165": "Some cities collect rubbish through pipes under the ground. Moving air carries the rubbish from collection points to a central station. This means it can travel underneath the streets, so a rubbish lorry does not need to visit every single bin.",
  "W166": "Well done, Mayor. Here are your badge and your postcard from your city on Mars.",
- "W168": "That bright point low in the sky is Earth.",
+ "W-E1": "The blue point of light that Noor is pointing at is Earth.",
+ "W-E2": "You ran a city on Mars by choosing rules for Abacus and listening to the people there. It is your city, and you can come back to it.",
  "W20": "Running well",
  "W21": "Sharing",
  "W22": "Staying safe",
@@ -97,15 +98,23 @@ export const W = {
   "a": [
    "A smaller goal, so that Abacus saves less water.",
    "The same goal, with limits and a person to ask.",
-   "No goal at all, so that people do every job."
+   "No water goal at all, so Abacus uses water as before."
   ],
   "r": [
    "Both cards have the same goal. The second morning went better because of what was added to it.",
    "Yes. The goal stayed the same, and the limits and the bell stopped it going too far.",
-   "Abacus mended a leak by itself, so it can do good work when it has a goal. Look at what was added to the second card."
+   {
+    "1070": "The goal still helped on the second morning, when the city used 1,070 of the usual 1,400 litres.",
+    "1100": "The goal still helped on the second morning, when the city used 1,100 of the usual 1,400 litres.",
+    "1170": "The goal still helped on the second morning, when the city used 1,170 of the usual 1,400 litres."
+   }
   ],
   "clue": "Look at the goal on both cards, and then look at what else is on each card.",
-  "after": "Compare the goal on the two cards, and then look for plates and a bell.",
+  "after": {
+   "1070": "Look at the second card. The city used 1,070 of 1,400 litres, so water was still being saved.",
+   "1100": "Look at the second card. The city used 1,100 of 1,400 litres, so water was still being saved.",
+   "1170": "Look at the second card. The city used 1,170 of 1,400 litres, so water was still being saved."
+  },
   "shown": "The answer I meant is the same goal, with limits and a person to ask."
  },
  "q2": {

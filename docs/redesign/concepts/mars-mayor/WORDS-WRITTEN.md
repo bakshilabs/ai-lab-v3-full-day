@@ -1396,3 +1396,84 @@ For the owner: this is your debrief question with Abacus in place of Florence an
 The four points noted here before have been settled by the design agent's answers in `city/ANSWERS.md`, and the words above follow those answers.
 
 1. The result "tick, dash, dash" of W94 cannot happen in the present model, because the doors shutting always counts as something closed that people use. I have kept its sentence in case the builder's table still asks for it.
+
+## Proud plan, joined game
+
+Written on 24 December 2026 for the "Words needed" section of `game/PROUD-PLAN.md`. The same forms apply as at the top of this file.
+
+**W-E1.**
+> The blue point of light that Noor is pointing at is Earth.
+
+**W-E2.**
+> You ran a city on Mars by choosing rules for Abacus and listening to the people there. It is your city, and you can come back to it.
+
+**W-S1.**
+> Abacus now wears the colour of your flag, and it will follow your rule book.
+
+**W-L1.**
+> This is a look ahead at what Abacus would do with this part of your rule book.
+
+**W-C1.**
+For the builder: the number on each label is the number of homes that take turns, or that have half water. Show no line when it is 0.
+
+- Dust storm and power failure, 6: 6 of them take turns
+- Dust storm and power failure, 10: 10 of them take turns
+- Dust storm and power failure, 16: 16 of them take turns
+- Dust storm and power failure, 20: 20 of them take turns
+- Dust storm and power failure, 24: 24 of them take turns
+- Dust storm and power failure, 26: 26 of them take turns
+- Dust storm and power failure, 30: 30 of them take turns
+- Dust storm and power failure, 34: 34 of them take turns
+- Dust storm and power failure, 40: 40 of them take turns
+- Dust storm and power failure, 44: 44 of them take turns
+- Dust storm and power failure, 50: All 50 of them take turns
+- Water shortage, 6: 6 homes have half water
+- Water shortage, 10: 10 homes have half water
+- Water shortage, 16: 16 homes have half water
+- Water shortage, 20: 20 homes have half water
+- Water shortage, 24: 24 homes have half water
+- Water shortage, 26: 26 homes have half water
+- Water shortage, 30: 30 homes have half water
+- Water shortage, 34: 34 homes have half water
+- Water shortage, 40: 40 homes have half water
+- Water shortage, 44: 44 homes have half water
+- Water shortage, 50: All 50 homes have half water
+
+**W-C2.**
+For the builder: there is one sentence for each crisis, because W209 and W210 do not name whose plan is laid out.
+
+- Dust storm: This is Noor’s plan, and it powers the clinic, both water pumps, the night tram and 34 of the 50 homes. Abacus and Dalia have plans too.
+- Water shortage: This is Noor’s plan, and it gives water to the clinic, the school and all 50 homes. Abacus and Dalia have plans too.
+- Power failure: This is Noor’s plan, which powers the clinic, both water pumps, the night tram and no homes. Abacus and Dalia have plans too.
+
+**W-C3.**
+
+- Dust storm: This is Dalia’s plan, and it lights all 50 homes in turns, as well as the clinic and the square. Abacus and Noor have plans too.
+- Water shortage: This is Dalia’s plan, and it gives water to the clinic, the school and, in turns, all 50 homes. Abacus and Noor have plans too.
+- Power failure: This is Dalia’s plan, and it lights all 50 homes in turns, as well as the clinic and the square. Abacus and Noor have plans too.
+
+**W-D1.**
+> Back to the newest day
+
+**W-Q1.**
+For the builder: choose the reply and the hint by the litres shown under the second card (1,070, 1,100 or 1,170). The hint takes the place of the "Hint after another answer".
+
+- Answer 3: No water goal at all, so Abacus uses water as before.
+- Reply to answer 3, 1,070 litres: The goal still helped on the second morning, when the city used 1,070 of the usual 1,400 litres.
+- Hint after another answer, 1,070 litres: Look at the second card. The city used 1,070 of 1,400 litres, so water was still being saved.
+- Reply to answer 3, 1,100 litres: The goal still helped on the second morning, when the city used 1,100 of the usual 1,400 litres.
+- Hint after another answer, 1,100 litres: Look at the second card. The city used 1,100 of 1,400 litres, so water was still being saved.
+- Reply to answer 3, 1,170 litres: The goal still helped on the second morning, when the city used 1,170 of the usual 1,400 litres.
+- Hint after another answer, 1,170 litres: Look at the second card. The city used 1,170 of 1,400 litres, so water was still being saved.
+
+**W-M1.**
+> Do it again
+
+**W-N1.**
+> Skip the tram ride
+
+**W-N3.**
+
+- Six slips at dawn: Six jobs are waiting for your stamp. Click each slip to say yes to that job.
+- Three families: Three families have arrived. Give each family one of the three homes, and then click the stamp.
+- Two orders for the doors: Two orders about the doors say different things. Read them both, and then decide whether the doors open.

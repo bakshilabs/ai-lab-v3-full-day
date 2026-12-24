@@ -14,7 +14,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; } body { user-select: no
 .press-corner { left: 16px !important; top: 16px !important; z-index: 9; } .press-corner-btn { width: 56px !important; height: 56px !important; }
 
 .layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; } .layer > * { position: absolute; box-sizing: border-box; } .layer button { font-family: inherit; }
-.over2 { z-index: 5; } .fade { position: absolute; inset: 0; z-index: 8; background: #2a2230; opacity: 0; pointer-events: none; } .shade { position: absolute; inset: 0; z-index: 2; background: #10163a; opacity: 0; pointer-events: none; }
+.over2 { z-index: 5; } .fade { position: absolute; inset: 0; z-index: 8; background: #3a2f3c; opacity: 0; pointer-events: none; } .oldpic { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; } .shade { position: absolute; inset: 0; z-index: 2; background: #10163a; opacity: 0; pointer-events: none; }
 .big { font-family: var(--ui-display, 'Bricolage', system-ui, sans-serif); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; } .layer canvas { position: static !important; }
 .ring { padding: 0; border: 9px solid #ffd257; border-radius: 50%; background: none; box-shadow: 0 4px 0 #1f2a44, inset 0 3px 0 rgba(31,42,68,.55); pointer-events: auto; cursor: pointer; } .ring:hover, .ring.hov { translate: 0 -3px; scale: 1.08; } .hitbox { background: none; border: 0; padding: 0; pointer-events: auto; cursor: pointer; }
 .inkwords { color: #fff; font: 800 18px/1.15 'Inter', system-ui, sans-serif; text-shadow: -1px -1px 0 #1f2233, 1px -1px 0 #1f2233, -1px 1px 0 #1f2233, 1px 1px 0 #1f2233, 0 2px 3px rgba(20,16,30,.55); }

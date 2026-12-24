@@ -22,7 +22,7 @@ export function notePic(k, p) { if (k === 'storm') { const days = G('storm').fac
 // ---- question 1: the two mornings ----
 export function mornings() { const w = R.rule && R.rule.water, mine = !!w && Object.values(w.marks || {}).every((m) => m === 'tick'), k = mine ? w : READY.rule.water, PL = [W.W89, W.W90, W.W91, W.W92];
   const card = (pl, bell, l, cap) => `<div class="morning"><div class="rc"><p class="goal">${W.W88}</p>${pl.map((n) => `<p class="pl">${P('shield', '#fff', '#1f7f7a')}<span>${PL[n - 1]}</span></p>`).join('')}${bell ? `<p class="bl">${P('bell')}</p>` : ''}</div><p class="lit">${W.litres[l] || ''}</p>${cap ? `<p class="cap">${cap}</p>` : ''}</div>`;
-  return { small: mine ? W.q1.mine : W.q1.noor, pic: `<div class="mornings">${card([], false, 300)}${card(k.plates, k.bell, k.litres, mine ? '' : W.q1.cap)}</div>` }; }
+  return { litres: k.litres, small: mine ? W.q1.mine : W.q1.noor, pic: `<div class="mornings">${card([], false, 300)}${card(k.plates, k.bell, k.litres, mine ? '' : W.q1.cap)}</div>` }; }
 export const ring = (ev, sel) => { for (const e of ev.querySelectorAll(sel)) e.classList.add('ringed'); };
 // ---- question 2: the two rows of stops ----
 export function stops() { const mine = has('tram') && G('tram').kept.who === 'c', row = (h, w) => `<div class="srow"><h4>${h}</h4><div>${Object.keys(STOP).map((k) => `<span class="st"><em>${STOP[k][0]}</em>${sb(k, w[k])}</span>`).join('')}</div></div>`; return `<div class="stops">${row(W.q2.h1, old.waits)}${row(mine ? W.q2.hMine : W.q2.hElse, week('c', 'c').waits)}</div>`; }

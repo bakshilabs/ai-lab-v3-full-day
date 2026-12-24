@@ -15,7 +15,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; } body { user-select: no
 .press-corner { left: 16px !important; top: 16px !important; z-index: 9; } .press-corner-btn { width: 56px !important; height: 56px !important; }
 
 .layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; } .layer > * { position: absolute; box-sizing: border-box; } .layer button { pointer-events: auto; font-family: inherit; }
-.fade { position: absolute; inset: 0; z-index: 8; background: #2a2230; opacity: 0; pointer-events: none; }
+.fade { position: absolute; inset: 0; z-index: 8; background: #3a2f3c; opacity: 0; pointer-events: none; } .oldpic { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
 /* the trays stand in the picture; the button over each is only the place that is pressed */
 .trayhit { background: none; border: 0; padding: 0; cursor: default; } .trayhit.on { cursor: pointer; }

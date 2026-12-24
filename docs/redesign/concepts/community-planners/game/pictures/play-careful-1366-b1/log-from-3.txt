@@ -279,3 +279,70 @@ ok    after-level-3: the turning outline is on sign-doors
   4 ok    Greta at the end: the band is empty while somebody says "Everyone is meeting at the Old Bus on Saturday, to talk about the Square."
   4 ok    handover-greta: the words had not changed after 2 seconds
 level 4: 56 pictures, 0 faults, 539 seconds; finished 0,1,2,3,4
+ok    after-level-4: the map fits 
+ok    after-level-4: Florence says "Your fixes are in place at the three doors. Click the sign by the Old Bus to plan the Square."
+ok    after-level-4: the turning outline is on sign-square
+  5 ok    told: the words had not changed after 2 seconds
+  5 ok    the turning outline is on nx
+  5 ok    novak says the wish and the card for play is on the slip
+  5 ok    the band is empty while a neighbour speaks
+  5 ok    wish-novak: the papers cover no face, tab, place or photograph 
+  5 ok    the turning outline is on ask
+  5 ok    first-proposal: the words had not changed after 2 seconds
+  5 ok    the turning outline is on nothing
+  5 ok    one wish puts the play corner in place 1: play,-,-,-
+  5 ok    the turning outline is on saturday
+  5 ok    Pause holds the film at 9.7 of 12 seconds
+  5 ok    the list has five rows
+  5 ok    row wilf agrees with the model (1): There was no bench yet, so Wilf stood at the edge with his hands in his pockets. –
+  5 ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+  5 ok    row amir agrees with the model (1): There was no stall yet, so Amir stood at the edge and watched. –
+  5 ok    row halima agrees with the model (1): There was no quiet garden yet, so Halima stood at the edge of the Square. –
+  5 ok    row tovi agrees with the model (1): There were no bike stands yet, so Tovi waited at the edge with his bike. –
+  5 ok    saturday-1: the papers cover no face, tab, place or photograph 
+  5 ok    only the twins are happy: {"wilf":1,"novak":2,"amir":1,"halima":1,"tovi":1}
+  5 ok    tovi says the wish and the card for bikes is on the slip
+  5 ok    the band is empty while a neighbour speaks
+  5 ok    wish-tovi: the papers cover no face, tab, place or photograph 
+  5 ok    the bike stands go to place 4: play,-,-,bikes
+  5 ok    amir says the wish and the card for stall is on the slip
+  5 ok    the band is empty while a neighbour speaks
+  5 ok    wish-amir: the papers cover no face, tab, place or photograph 
+  5 ok    the reason is the paths: I have moved a piece, so that the stall and the bike stands can both be beside a path.
+  5 ok    the play corner is in place 2: stall,play,-,bikes
+  5 ok    wilf says the wish and the card for bench is on the slip
+  5 ok    the band is empty while a neighbour speaks
+  5 ok    wish-wilf: the papers cover no face, tab, place or photograph 
+  5 ok    halima says the wish and the card for garden is on the slip
+  5 ok    the band is empty while a neighbour speaks
+  5 ok    wish-halima: the papers cover no face, tab, place or photograph 
+  5 ok    Tovi waits in this one: stall,play,bench,garden
+  5 ok    Pause holds the film at 3.1 of 6 seconds
+  5 ok    the list has five rows
+  5 ok    row wilf agrees with the model (2): Wilf sat on his bench in the shade and watched a bird. ✓
+  5 ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+  5 ok    row amir agrees with the model (2): Amir sold buns from his stall, and people stopped as they passed. ✓
+  5 ok    row halima agrees with the model (2): Halima sat in the quiet garden and sipped from her thermos. ✓
+  5 ok    row tovi agrees with the model (1): There were no bike stands yet, so Tovi waited at the edge with his bike. –
+  5 ok    saturday-2: the papers cover no face, tab, place or photograph 
+  5 ok    four are happy: {"wilf":2,"novak":2,"amir":2,"halima":2,"tovi":1}
+  5 ok    the name of the piece stands over it while the pointer is on it
+  5 ok    stall from 0 to 1: stall,play,bench,garden became play,stall,bench,garden
+  5 ok    stall from 1 to 0: play,stall,bench,garden became stall,play,bench,garden
+  5 ok    the Square of the child is back: stall,play,bench,garden
+  5 ok    Pause holds the film at 3.3 of 6 seconds
+  5 ok    the list has five rows
+  5 ok    row wilf agrees with the model (2): Wilf sat on his bench in the shade and watched a bird. ✓
+  5 ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+  5 ok    row amir agrees with the model (2): Amir sold buns from his stall, and people stopped as they passed. ✓
+  5 ok    row halima agrees with the model (2): Halima sat in the quiet garden and sipped from her thermos. ✓
+  5 ok    row tovi agrees with the model (1): There were no bike stands yet, so Tovi waited at the edge with his bike. –
+  5 ok    saturday-3: the papers cover no face, tab, place or photograph 
+  5 ok    the turning outline is on keep
+  5 ok    keep: the words had not changed after 2 seconds
+  5 ok    Pause holds the film at 4.0 of 5 seconds
+  5 ok    the turning outline is on own
+  5 ok    cart: the words had not changed after 2 seconds
+level 5: 27 pictures, 0 faults, 368 seconds; finished 0,1,2,3,4,5
+careful at 1366 by 768 from-3: 24 pictures on the sheet, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/game/pictures/play-careful-1366-b1/sheet-from-3.jpg
