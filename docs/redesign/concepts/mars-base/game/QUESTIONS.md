@@ -1,5 +1,7 @@
 # The joined game: questions from the builder
 
+`PROUD-PLAN.md`, section 3, answered these on 24 December 2026, and points 1, 2 and 7 were then built. They stay here as a record.
+
 Each point says what the plan left open or what did not come out, and what was done for now.
 
 1. **Florence's words in the base view** are the sentences of the Mission Debrief's cards, made from the child's own record. When only the opening is finished she says W4, and after the closing she says W253. No sentence was written for the base view itself.

@@ -13,10 +13,10 @@ Run `export NODE_PATH=$(npm root -g)` first. Every script starts its own small s
 
 ## What was checked
 
-- The whole game at 1280 by 720, from the title to the three choices and "Replay Mission": no faults, `pictures/whole-1280x720-20261224T044146`.
-- The whole game at 1366 by 768, the same way: no faults, `pictures/whole-1366x768-20261224T054535`.
+- The whole game at 1280 by 720, from the title to the three choices and "Replay Mission": no faults, `pictures/whole-1280x720-20261224T095410`, after the proud plan.
+- The whole game at 1366 by 768, the same way: no faults, `pictures/whole-1366x768-20261224T110600`, after the proud plan.
 - The studio, the closing, the map of Mars, the three choices and "Replay Mission" (`--from 7`): no faults, `pictures/whole-1280x720-20261224T042913`.
-- Every field of the record changed in turn (`field-check.mjs`): no faults, `pictures/fields-1280x720-20261224T020349`.
+- Every field of the record changed in turn (`field-check.mjs`): no faults, `pictures/fields-1280x720-20261224T090752`.
 - Every toy and every plate of the base view clicked on its middle (`toys-check.mjs`): no faults.
 
 The part played inside the joined game is the same page as in its own folder, in a frame that fills the picture.
@@ -43,10 +43,9 @@ The part played inside the joined game is the same page as in its own folder, in
 
 ## What is still weak
 
-- One sentence is still missing, and its number shows in square brackets in the Storeroom of The Night Fault: [W300]. Fourteen places on the base view and in the parts use another true sentence until their own is written. They are in `NEW-WORDS.md`.
+- A sentence for the base view before The Night Fault, and a name for the closing's plate, are still wanted. They are in `NEW-WORDS.md`.
 - The shared slip after "Replay Mission" shows its note [S1], because `../../mars-chapter/shell/words.js` still holds the note. The words are written in the `WORDS-WRITTEN.md` beside it.
 - The title's picture is mostly haze with pale stripes. It belongs to the shared `world/mars/arrive3.js`.
-- In the studio, the child's habitat is small in the picture while it has only a few rooms.
 - Points for the design agent are in `QUESTIONS.md`.
 
 ## What was not checked
@@ -69,6 +68,10 @@ An independent design agent judged the joined game and wrote `PROUD-PLAN.md`. It
 - **F10.** Question 1 shows the open base with the heat line and a triangle at the sensor, which travels along the line after the answer. The line's way back runs under the pipe, and not over the floor as in the opening, so that it does not cross itself.
 - **F12.1.** W280 is shown while Keeper restarts.
 - **Words.** W301, W305, W307 to W311 are in Sensor Hunt, Life-support Crisis and The Night Fault. W301 is seen only for the second in which the sensor glides; W21 follows it, as before, for the rest of the film.
+
+- **A repair of the same day.** In the night's small picture on the debrief and in the notebook, the figure 7 under the glass tube was cut by the picture's edge. The tube was drawn 10 higher and a little shorter, so the whole figure is seen.
+
+**Checked after the plan.** The whole game was played at both sizes and Life-support Crisis was played with its second storm (`../levels/5-life-support-crisis/pictures/storm-b-1280x720-20261224T121723`), and all three ended with no faults. The plays were drawn without the glow and with fewer points. The scenes that the plan changed were also taken with the full look, 26 pictures at 1280 by 720, joined in `pictures/proud-full/sheet-all.jpg`. The only words in square brackets are the shared `[S1]`.
 
 **Not done, and why**
 
