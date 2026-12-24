@@ -1,0 +1,22 @@
+24 of 24 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | This ground is yours, and there is nothing to mend here. Click “I have finished” whenever you like.
+waited 3 s on told-1: the words did not change
+picture 02-told-2.jpg | Drag a room beside the dome.
+picture 03-piece-in-hand.jpg | Drag a room beside the dome.
+39 rings, from 315 to 965 across
+picture 04-first-room.jpg | Drag a room beside the dome.
+waited 3 s on first-room: the words did not change
+picture 05-build.jpg | Click a room, and I will tell you what reaches it.
+picture 06-sources.jpg | Click a room, and I will tell you what reaches it.
+picture 07-painted.jpg | Click a room, and I will tell you what reaches it.
+picture 08-sensor-lamp.jpg | Click a room, and I will tell you what reaches it.
+picture 09-lever-lights.jpg | Click a room, and I will tell you what reaches it.
+lights: what every room receives is the model's own answer
+picture 10-lever-water.jpg | Click a room, and I will tell you what reaches it.
+water: what every room receives is the model's own answer
+picture 11-lever-heat.jpg | Click a room, and I will tell you what reaches it.
+heat: what every room receives is the model's own answer
+picture 12-lever-night.jpg | Click a room, and I will tell you what reaches it.
+night: what every room receives is the model's own answer
+picture 13-one-array-off.jpg | Click a room, and I will tell you what reaches it.
+one array off: what every room receives is the model's own answer

@@ -6,7 +6,7 @@
 import { THREE } from './mats.js';
 import { sfx } from './hab-sound.js';
 // Things that stand in a wall, hang from it or are being held answer without the lift. Every other kind moves up a little and back
-const FIXED = new Set(['sensor', 'vent', 'alarm', 'heater', 'card', 'mast', 'powerSensor', 'person', 'tank', 'battery', 'air', 'peg', 'bucket', 'handFan', 'airBottle']);
+const FIXED = new Set(['sensor', 'vent', 'alarm', 'heater', 'card', 'mast', 'powerSensor', 'person', 'tank', 'battery', 'air', 'peg', 'bucket', 'handFan', 'airBottle', 'funnel', 'pipe']);
 const ANSWER = { person: (t) => t.poke(), blanket: (t) => t.poke() };
 // the small toys of the rooms that have no maker of their own: the bunks' blankets, the kettle, the suits, the moons and the pebbles
 function small(H) { const L = [], R = H.rooms, jig = (obj, f, name, sec = 0.7) => { const it = { obj, k: 0, poke: () => { it.k = 1; return name; }, tick(dt) { if (it.k > 0) { it.k = Math.max(0, it.k - dt / sec); f(it.k, 1 - it.k); } } }; L.push(it); }; for (const b of R.bunk.parts.beds) { const y = b.scale.y; jig(b, (k, q) => { b.scale.y = y * (1 + Math.sin(q * 9) * 0.28 * k); b.rotation.z = Math.sin(q * 12) * 0.03 * k; }, 'blanket'); }

@@ -40,7 +40,7 @@ const cut = cutter(view, fade), drawn = () => new Promise((ok) => requestAnimati
 const desk = () => { filmClock.el.style.display = 'none'; layer.style.display = ''; cam.clearViewOffset(); setScene(S); }, street = () => { layer.style.display = 'none'; };
 async function run(card, tray, slow, sec, dom = () => {}, told = () => {}) { F.stage(card, tray, slow); setScene(F.S); await cut.show(() => { street(); showHour(); dom(); }); told(); const pb = pauseButton({ onPause: () => holdTime(true), onResume: () => holdTime(false), view }); pb.el.dataset.mm = 'pause'; small([pb.el]); live.film = true; await tw(sec, (k) => { F.at(k * LONG); showHour(); }); live.film = false; F.settle(); pb.remove(); small(); }
 // the last moment of a film as a picture, without the film
-async function still8(card, tray, slow) { F.stage(card, tray, slow); for (let s = 0.25; s <= LONG; s += 0.25) F.at(s, true); for (let i = 0; i < 10; i++) F.look(LONG, 0.3); F.settle(); street(); showHour(); await drawn(); return grab(); }
+async function still8(card, tray, slow) { F.stage(card, tray, slow); setScene(F.S); for (let s = 0.25; s <= LONG; s += 0.25) F.at(s, true); for (let i = 0; i < 10; i++) F.look(LONG, 0.3); F.settle(); street(); showHour(); await drawn(); return grab(); }
 const outcomeWords = (o) => [W.W42[o.card][o.tray]];
 // when a clock ran out, or when Noor has now been asked about four jobs or more, one sentence stands alone on its own page until the child asks for the film
 const waited = (n, tray, ranOut) => { const o = outs(n, tray)[n]; return ranOut ? W.W200 : o.slow ? W.W201[Math.max(4, Math.min(8, o.asked))] : ''; };

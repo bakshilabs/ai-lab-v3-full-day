@@ -1267,3 +1267,75 @@ These are needed by the briefs or the direction and are not listed in `WORDS-NEE
 For the owner: the postcard title is the writer's choice. The alternative is "A Home Under the Cliff".
 
 Withdrawn: the sentences for the two panes of the look inside (Fault Chase, Life-support Crisis and The Night Fault) are not wanted, because the panes hold pictures and figures only. The two headings (B8) are still used, and W271 is now one sentence of Florence’s in her band.
+
+## Proud plan, joined game
+
+Note: the ids N1, N2 and L1 below are the proud plan’s own. They are not the N1, N2 and L1 written earlier in this file.
+
+**W300.**
+> Look at the glass tube on the battery, and click it to see what it shows.
+
+**W301.**
+> The air sensor is moving to the place you chose.
+
+**W305.**
+> Watch the little clock and the three little gauges to see how this way of starting goes.
+
+**W307.**
+> The valve is back in its place, and this line now works as it did before the valve was bumped.
+
+**W308.**
+> The pipe is straight now, so the data arrives without the delay.
+
+**W309.**
+> With the line there, the heater has come on and the room can warm up.
+
+**W310.**
+> With the line there, the air maker has turned up to freshen the air.
+
+**W311.** {system} is "heat", "water" or "air", and {stage} is "sensor", "data", "brain", "decision" or "action".
+- A stage: Emeka is working on the {stage} stage of the {system} line, and the clock keeps running while he works.
+- The battery: Emeka is checking the glass tube on the battery, and the clock keeps running while he looks.
+- The wire: Emeka is checking the violet pipe under the floor, and the clock keeps running while he works.
+
+**W312.**
+> This is what you did today, set out along the chain. Click a magnifying glass to see a card larger.
+
+**W313.**
+> These are Mei’s notes on what the base learned today.
+
+**W314.**
+> Idris is cold in the Bunk Room, although Keeper says that it is warm. You can begin there.
+
+**W315.**
+> The sensors now tell the truth. Their data still has to reach the right place, under the floor.
+
+**W316.**
+> The data now arrives where it should. The Control Room must still choose the right brain for each job.
+
+**W317.**
+> Each job now has its brain. Scoot has done something odd, so go and look in the Control Room.
+
+**W318.**
+> You can now follow a fault back along the chain. A storm is coming to the alarm post in the Airlock.
+
+**W319.**
+> The base came through the storm. Tonight something is wrong at the power sensor outside.
+
+**W320.**
+> The base is safe. The builder’s table beside the rover is yours to use, and supper is in the Common Room.
+
+**W321.**
+> Choose a colour for the base’s stripe. You can change it as often as you like.
+
+**W322.**
+> Choose a flag to fly on the dome.
+
+**N1.** The name of the flagpole’s plate.
+> Stripe and flag
+
+**N2.** The name of the backup’s plate.
+> Power sensor backup
+
+**L1.** The button in the notebook and on the debrief.
+> Turn the page

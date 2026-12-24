@@ -1,0 +1,19 @@
+ok    the closing follows
+  7       photo: outline on on
+  7       debrief: outline on on
+  7       showed-fix: outline on Next
+  7       q1: outline on nothing
+  7       reward-postcard: outline on on
+  7       goodbye: outline on world
+  7 ok    the closing went through photo, debrief, showed-fix, q1, reward-postcard, goodbye
+level 7: 6 pictures, 0 faults, 128 seconds; finished 
+ok    the world map opens: http://localhost:19411/concepts/world/index.html?from=plan
+ok    the world map shows this town finished: "Community Planners Finished"; next is eco
+ok    a finished mission opens with the three choices 
+ok    "Close" is there
+ok    the dream neighbourhood opened from the choices shows "To my neighbourhood"
+ok    after-the-end: the map fits 
+ok    after-the-end: Florence says "Your mission is finished, and your neighbourhood is here to visit whenever you like."
+ok    playing again clears the record and keeps the rewards and the dream neighbourhood
+careless at 1280 by 720 from-6: 13 pictures on the sheet, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/game/pictures/play-careless-1280-w1/sheet-from-6.jpg

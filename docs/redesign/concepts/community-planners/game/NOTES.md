@@ -85,3 +85,25 @@ The whole game was then played straight through again, in three pieces for each 
 | 1366 by 768 | `play-careful-1366-b1/sheet-from-0.jpg`, `-3`, `-6` | No faults and no page errors. |
 
 The slip was moved to 8 pixels from the top after levels 1 to 5 had been played at 1280, so level 3, which has the longest slips, was played again by itself (`../levels/3-choose-city-upgrades/pictures/play-careful-1280-slip1`). The words above the faces at door 3 were moved after the plays, because the turning outline ran over them; the pictures are in `../levels/4-resident-challenges/pictures/shots-proud3-1280` and `-1366`. The careless path was not played again.
+
+## Round 2 and the world map (24 December 2026)
+
+The reviewer's round 2 left two things to do: to put the town on the shared world map by the ten steps at the end of `PROUD-PLAN.md`, and to play the whole game once more with it.
+
+**The town.** It stands east of the river at the place the plan gives, with its lane, and its landmark is the Old Bus in front of four poles with coloured cloth and the Planning Hut on its deck. It has no number. Its sign has the plan's own place and height, 26, which did not have to be changed: `signs-check.mjs` found no sign touching another in eleven states at both sizes. The shared files are described in `../../world/README.md`, under "The town without a number".
+
+**One step was carried out in another way.** Step 4 asks for `ORDER` in `world/state.js` to hold the new town. Power City's opening gives every town in `ORDER` a sign from its own table of six places, and would stop with an error at a seventh. The new order is therefore a new list, `CHAPTER1`, which every shared file now reads, and `ORDER` still holds the six numbered games. What a child sees is what step 4 asks for.
+
+**The opening's step on the world map** did not exist, although step 9 says that the game would find the town by itself. It was built from `../levels/0-opening/BRIEF.md`, step 2, with the writer's sentence W1. The title now stands over the shared clouds, as in the other games. Point 2 of `../levels/0-opening/QUESTIONS.md` gives the details.
+
+**The end.** "Back to the world map" opens the world map low over this town, and its sign says "Finished". A child who has not finished Eco Town on the same device then sees "Next" on Eco Town.
+
+| What | Where | Result |
+|---|---|---|
+| The world map in its four states, as City Streets opens it (before and after), the City Streets journey, and chapters 2 and 3 | `../../world/pictures/community-planners/town-1/sheet.jpg` | Nothing else moved. |
+| Straight, 1280 by 720, from the title to the world map | `play-careful-1280-w1/sheet-from-0.jpg`, `-3`, `-6` | No faults and no page errors. |
+| Careless, 1280 by 720 | `play-careless-1280-w1/sheet-from-0.jpg`, `-3`, `-6` | No faults and no page errors. |
+
+The openings of the other chapter 1 and chapter 2 games and of Space Station were each opened once on their map, with no page errors. "Skip the ride" on the opening's world map was pressed once by itself and leads to the yard. Movement, sound and glow were not judged by a person.
+
+**Still open.** The map in the Sky Routes opening gives every town a small sign, so Community Planners has one there too, with an empty round mark in front of its name. The site's build file does not copy this game yet, so the two must be released together, or the sign on the world map would lead to a missing page.

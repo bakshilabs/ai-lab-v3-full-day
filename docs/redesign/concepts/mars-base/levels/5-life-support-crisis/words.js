@@ -82,6 +82,11 @@ export const W = {
     "The glass water gauge reached 0 at {time}, so the storm was lost this time."
   ],
   W270: "While Keeper is off, nobody is free to mend anything.",
+  W305: "Watch the little clock and the three little gauges to see how this way of starting goes.",
+  W307: "The valve is back in its place, and this line now works as it did before the valve was bumped.",
+  W308: "The pipe is straight now, so the data arrives without the delay.",
+  W309: "With the line there, the heater has come on and the room can warm up.",
+  W310: "With the line there, the air maker has turned up to freshen the air.",
   W271: "The order to run went in, but nothing came out.",
   W272: "You have switched Keeper off. The glass gauges will fall for a few more seconds while the crew reach the machines, and then they will hold.",
   W273: "Keeper is on again. The glass gauge of each system that still has a fault is falling.",

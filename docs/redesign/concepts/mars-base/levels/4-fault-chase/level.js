@@ -9,7 +9,7 @@ import { CASE1, change1, CASE2_START, case2, watering } from '../../hab/chain-mo
 import { baseClock } from '../../hab/clock.js';
 import { W, B, NAME, STAGE, HEADS, ROOM, STAMP, TITLE } from './words.js';
 
-const K = makeKit({ field: 'chase', level: 4, part: 'chase' }), { live, C } = K, Bn = K.bench(), hum = chord(), clock = baseClock({ value: 1160, sol: 2, into: view, at: { right: 604, top: 20 } });
+const K = makeKit({ field: 'chase', level: 4, part: 'chase' }), { live, C } = K, Bn = K.bench(), hum = chord(), clock = baseClock({ value: 1160, sol: 2, into: view, at: { right: 420, top: 20 } });
 // Noor and Idris are at the supper in the window during the first case, as W104 and W109 say, and stand at this table during the second
 const crewHere = (on) => { P.noor.root.visible = P.idris.root.visible = on; }, noorAt = () => (P.noor.root.visible ? K.headOf(P.noor) : px(1166, 562)), noorQ = () => (P.noor.root.visible ? { left: 70, wide: 395 } : { left: 700, wide: 224, plain: true });
 const S = { n: 1, undo: null, minutes: 0, seen: { common: true }, two: false, sym: false, seq: false, first: null, st: { ...CASE2_START }, sliding: false, done: { 1: null, 2: null }, spoke: null };

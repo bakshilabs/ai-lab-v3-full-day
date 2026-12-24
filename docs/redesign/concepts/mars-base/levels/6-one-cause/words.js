@@ -43,5 +43,7 @@ export const W = {
     "The water gauge dropped by 2 while the new card learned the room.",
     "The air gauge dropped by 2 while the new card learned the room."
   ],
-  W280: "Every machine stopped for a moment while Keeper restarted, and all three gauges dropped by 1."
+  W280: "Every machine stopped for a moment while Keeper restarted, and all three gauges dropped by 1.",
+  W300: "Look at the glass tube on the battery, and click it to see what it shows.",
+  W311: { stage: "Emeka is working on the {stage} stage of the {system} line, and the clock keeps running while he works.", battery: "Emeka is checking the glass tube on the battery, and the clock keeps running while he looks.", wire: "Emeka is checking the violet pipe under the floor, and the clock keeps running while he works." }
 };
