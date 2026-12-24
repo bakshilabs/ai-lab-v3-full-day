@@ -1,0 +1,2 @@
+== opening
+FAULT: stopped: page.screenshot: Target page, context or browser has been closed
