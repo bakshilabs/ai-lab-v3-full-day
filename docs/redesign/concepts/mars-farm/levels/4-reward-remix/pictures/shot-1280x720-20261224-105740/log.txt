@@ -1,0 +1,8 @@
+picture 01-result-a.jpg, step result-a
+picture 02-result-b.jpg, step result-b
+picture 03-result.jpg, step result
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/4-reward-remix/pictures/shot-1280x720-20261224-105740/sheet.jpg

@@ -1,0 +1,73 @@
+  15 more have a button in front of them
+passes: 11 of 11 things that are only alive moved under the pointer
+passes: the 24 tiles are found at their middles and near their corners
+passes: three plants stand one behind the other
+passes: a click on the sky keeps the thing in the hand
+passes: a full tile does not take a second thing
+passes: the basket takes the thing out of the hand
+picture 01-tab-decor.jpg, step decor
+picture 02-tab-light.jpg, step light
+picture 03-tab-water.jpg, step water
+picture 04-tab-rule.jpg, step rule
+passes: a click on a rod changes its beads (1111, then 1121)
+passes: a rod can be empty
+passes: an empty rod can be filled again
+picture 05-lifted.jpg, step crops
+passes: the lifted plant stands on another tile
+picture 06-grown-big-and-tall.jpg, step tall
+[["tomato",1,86,167],["tomato",1,94,170],["potato",2,99,108],["sunflower",0,189,519]]
+picture 07-leila-walks.jpg, step tall
+  careless: play
+  careless: decor
+  careless: play
+  careless: fresh
+  careless: play
+  careless: growing
+  careless: grown
+  careless: crops
+  careless: growing
+  careless: grown
+  careless: note
+  careless: fresh
+  careless: play
+  careless: note
+  careless: growing
+picture 08-careless-15-growing.jpg, step grown
+  careless: grown
+  careless: fresh
+  careless: play
+  careless: growing
+  careless: play
+  careless: growing
+picture 09-careless-21-growing.jpg, step grown
+  careless: grown
+  careless: growing
+  careless: note
+  careless: decor
+  careless: growing
+  careless: grown
+  careless: play
+  careless: growing
+picture 10-careless-29-growing.jpg, step grown
+  careless: grown
+  careless: play
+  careless: light
+  careless: play
+  careless: growing
+  careless: grown
+  careless: growing
+  careless: grown
+  careless: play
+  careless: growing
+picture 11-careless-39-growing.jpg, step grown
+  careless: grown
+passes: Florence's box was never empty (0 times)
+steps seen by the careless hand: play, decor, play, fresh, play, growing, grown, crops, growing, grown, note, fresh, play, note, growing, grown, fresh, play, growing, play, growing, grown, growing, note, decor, growing, grown, play, growing, grown, play, light, play, growing, grown, growing, grown, play, growing, grown
+careless for 160 seconds
+picture 12-careless-end.jpg, step grown
+passes: the careless garden is kept (4 things, then 4)
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":6.2}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/7-greenhouse-studio/pictures/mouse-1280x720-20261224-122155/sheet.jpg

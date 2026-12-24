@@ -1,0 +1,23 @@
+right: a double click on Next turns one page
+picture 01-shown.jpg | Drag a block to another place, or click the block and then click the place.
+right: a block dropped on nothing goes back
+picture 02-gone-back.jpg | A block can only go on one of the round places, so it has gone back.
+right: a block dropped on a taken plate goes back
+right: a double click on a block changes nothing
+right: Pause holds the film
+picture 03-paused.jpg | Nothing went wrong today, and people in every neighbourhood are getting on with their evening.
+right: it is still held after ten seconds
+right: a double click on the wheel runs one day
+picture 04-looks.jpg | No block is on this post, so no turns are being taken here.
+right: a click elsewhere shuts the close look
+right: the wheel turns by dragging
+21 toys answered on the lookout (dish awning tap lamp lamp lamp lamp lamp tube tube tube inlet inlet inlet inlet flag abacus lamp lamp lamp tube inlet tram hen hen hen cat person person hen person person person)
+right: 21 toys answered
+picture 05-toys.jpg | The taps in three neighbourhoods ran dry, and people queued at the square’s water point.
+picture 06-dalia-result.jpg | The Far Ridge tank is empty, so Tomas and his neighbours are carrying water up the tube in cans, and Dalia is helping.
+picture 07-storm-over.jpg | The storm ended badly for the people who went without water or could not get to work, because too much of the city stopped working.
+counts {"moveOn":1,"decisions":9,"nexts":5,"longestWait":25.6,"firstAction":10.4,"seconds":297.4}
+record {"faced":{"days":[[1,2,9,10,11,12],[1,2,9,10,11,12],[1,2,9,10,11,12]],"figures":[[10,10,10,9],[10,4,7,7],[4,4,7,5]],"bad":true},"first":{"days":[[1,2,9,10,11,12],[1,2,9,10,11,12],[1,2,9,10,11,12]],"figures":[[10,10,10,9],[10,4,7,7],[4,4,7,5]],"bad":true},"shown":{"days":[[1,2,9,10,11,12],[1,2,9,10,11,12],[1,2,9,10,11,12]],"figures":[[10,10,10,9],[10,4,7,7],[4,4,7,5]],"bad":true},"tries":1,"storms":1,"water":null,"night":null}
+steps told-1 told-2 told-3 told-4 plan-abacus tally held back-again held back-again held strip-back strip day-1-runs day-1 look-2-1 moved look-9-1 look-12-1 day-2-runs day-2 plan-dalia day-1-runs day-1 day-2-runs day-2 day-3-runs three-things result storm storm-bad
+on the device {"storm":{"first":{"days":[[1,2,9,10,11,12],[1,2,9,10,11,12],[1,2,9,10,11,12]],"figures":[[10,10,10,9],[10,4,7,7],[4,4,7,5]],"bad":true},"shown":{"days":[[1,2,9,10,11,12],[1,2,9,10,11,12],[1,2,9,10,11,12]],"figures":[[10,10,10,9],[10,4,7,7],[4,4,7,5]],"bad":true},"tries":1,"storms":1,"faced":{"days":[[1,2,9,10,11,12],[1,2,9,10,11,12],[1,2,9,10,11,12]],"figures":[[10,10,10,9],[10,4,7,7],[4,4,7,5]],"bad":true}}} | {"v":1,"got":{"crisis.count":1},"card":0,"told":0}
+No faults.

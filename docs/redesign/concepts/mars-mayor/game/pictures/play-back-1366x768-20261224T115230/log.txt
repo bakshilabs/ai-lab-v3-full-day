@@ -1,0 +1,16 @@
+picture 001-map-three-choices.jpg
+picture 002-map-my-discoveries.jpg
+picture 003-map-map.jpg
+picture 004-map-rule-rack.jpg
+picture 005-opening-opened-again.jpg
+picture 006-sort-opened-again.jpg
+picture 007-storm-opened-again.jpg
+picture 008-tram-opened-again.jpg
+picture 009-rule-opened-again.jpg
+picture 010-charter-opened-again.jpg
+picture 011-day-opened-again.jpg
+picture 012-creative-opened-again.jpg
+picture 013-closing-opened-again.jpg
+picture 014-map-after-all.jpg
+every part opened from the map and closed by its round button
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-mayor/game/pictures/play-back-1366x768-20261224T115230/sheet.jpg | pictures 14 | slips 0 | faults 0
