@@ -287,3 +287,6 @@ picture 182-heat-flag-set.jpg | This is the heat pipe. One side shows what went 
 picture 183-heat-mended.jpg | A junction under the floor had been turned the wrong way. It has been turned back.
 heat: second 146, gauges {"air":"10","heat":"6","water":"6"}, as the model says
 picture 184-water-line.jpg | Open a room and click one stage of its line.
+picture 185-water-inside-action.jpg | This is the water machine. One side shows the order it was given, and the other shows what the machine is doing.
+picture 186-water-inside-decision.jpg | This is Keeper’s water decision. One side shows what the brain answered, and the other shows the card Keeper chose.
+picture 187-water-inside-brain.jpg | This is the water brain. One side shows what it was told, and the other shows what it answered.
