@@ -15,5 +15,7 @@ export const W = {
   W9: "After that, Keeper decides what to do.",
   W10: "Last, a machine does it, and here the machine is the heater. This is called the action.",
   W11: "The Bunk Room is at 21 degrees. All is well.",
-  W12: "The sensor on the wall shows 21 degrees. There is frost on the window, and you can see Idris’s breath."
+  W12: "The sensor on the wall shows 21 degrees. There is frost on the window, and you can see Idris’s breath.",
+  W321: "Choose a colour for the base’s stripe. You can change it as often as you like.",
+  W322: "Choose a flag to fly on the dome."
 };

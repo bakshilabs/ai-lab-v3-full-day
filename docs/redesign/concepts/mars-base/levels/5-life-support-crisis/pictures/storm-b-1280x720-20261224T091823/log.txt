@@ -1,0 +1,15 @@
+67 of 67 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-alarm.jpg | The storm is here.
+waited 3 s on alarm: the words did not change
+picture 02-told-1.jpg | Before you do anything for real, you can try each way of starting on the little base.
+waited 3 s on told-1: the words did not change
+picture 03-model-trace-film.jpg | Watch the little clock and the three little gauges to see how this way of starting goes.
+picture 04-model-trace.jpg | On the little base, the crew went to the faults at once. After 3 minutes and 45 seconds the air gauge showed 8, the heat gauge 5 and the water gauge 3.
+picture 05-model-common-film.jpg | Watch the little clock and the three little gauges to see how this way of starting goes.
+picture 06-model-common.jpg | On the little base, everybody walked to the Common Room first, which took 30 seconds. After 4 minutes and 25 seconds the air gauge showed 7, the heat gauge 6 and the water gauge 4.
+picture 07-slip.jpg | The storm is here.
+the slip covers nothing that can be pressed
+FAULT: stopped: page.waitForFunction: Timeout 240000ms exceeded.     at /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/levels/5-life-support-crisis/play.mjs:19:115
+{"step":"told-2","targets":{"room-air":[296,185],"room-heat":[640,185],"room-water":[510,374],"instruct-showme":[1195,648]},"state":{"sys":null,"open":null,"clock":0,"flag":false,"response":"common","set":"A","lost":0,"gauges":{"air":9,"heat":9,"water":9},"shown":{"air":"9","heat":"9","water":"9"},"faults":{"air":["sensor"],"heat":["data"],"water":["brain"]},"busy":{"air":null,"heat":null,"water":null},"tried":["trace","common"],"paused":false}}
+picture 08-stopped.jpg | Open a room and click one stage of its line.
+1 FAULTS

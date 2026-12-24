@@ -1,0 +1,24 @@
+clicked 0 times during the film
+picture 01-slip.jpg | The heat signal ran out of an open pipe end.
+the slip covers nothing that can be pressed
+clicked 0 times during the film
+picture 02-after-trace.jpg | The heat signal ran out of an open pipe end.
+picture 03-slip.jpg | The heat signal ran out of an open pipe end.
+the slip covers nothing that can be pressed
+after double clicks {"J1":"A","J2":"A","J3":"A","J4":"B"}
+clicked 24 times during the film
+picture 04-sent-with-clicks.jpg | The heat number, 14, went to the water brain, and the tank only holds 10. The brain did the right thing for that number, so Scoot opened the drain.The air number, 8, went to the heat brain, which read it as 8 degrees. The brain did the right thing for that number and turned the Common Room heater up to full.
+clicked 18 times during the film
+picture 05-slip.jpg | Emeka has added some new parts to the pipes.
+the slip covers nothing that can be pressed
+picture 06-round2-new.jpg | Emeka has added some new parts to the pipes.
+clicked 19 times during the film
+picture 07-copy.jpg | The air brain was told two different numbers in turn, 14 and 8.
+clicked 16 times during the film
+picture 08-strip.jpg | Keeper’s lamp turned after 11 seconds, because the bells went round the coil and shared the wide pipe with the water.The air brain was told two different numbers in turn, 14 and 8.
+clicked 19 times during the film
+clicked 27 times during the film
+FAULT: stopped: page.waitForFunction: Timeout 240000ms exceeded.     at async file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/levels/2-data-pipes/mouse.mjs:12:606
+{"step":"strip","targets":{"try-0":[438,423],"try-1":[756,423],"another":[1167,648]},"state":{"set":{"J1":"A","J2":"B","J3":"B","J4":"A","J5":"B","J6":"B"},"round":2,"turned":false,"alarm":11,"paused":false}}
+picture 09-stopped.jpg | Keeper’s lamp turned after 11 seconds, because the bells went round the coil and shared the wide pipe with the water.The air brain was told two different numbers in turn, 14 and 8.
+1 FAULTS

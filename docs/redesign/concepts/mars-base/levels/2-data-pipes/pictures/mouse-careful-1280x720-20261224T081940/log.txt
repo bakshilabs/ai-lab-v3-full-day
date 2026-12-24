@@ -1,0 +1,33 @@
+toy lamp: answered the click
+toy window: answered the click
+toy light1: answered the click
+toy plate-air: answered the click
+toy plate-heat: lifted, answered the click
+toy plate-water: answered the click
+toy funnel: answered the click
+toy funnel: answered the click
+toy funnel: answered the click
+toy pipe: answered the click
+toy pipe: answered the click
+toy pipe: answered the click
+toy pipe: answered the click
+toy pipe: answered the click
+toy pipe: answered the click
+toy pipe: answered the click
+toy person: answered the click
+17 toys answered
+17 of 17 toys were in the open
+picture 01-toys.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 02-slip.jpg | The water signal ended at its own funnel.
+the slip covers nothing that can be pressed
+picture 03-slip.jpg | Emeka has added some new parts to the pipes.
+the slip covers nothing that can be pressed
+picture 04-an-earlier-try.jpg | Keeper’s lamp turned after 11 seconds, because the bells went round the coil and shared the wide pipe with the water.The air brain was told two different numbers in turn, 14 and 8.
+picture 05-handover.jpg | The Bunk Room heater is clicking on and off every few seconds.
+counts {"nexts":5,"moveOn":0,"decisions":7,"tests":8,"firstAction":15.842299999997019,"longest":15.47120000000298,"seconds":255.332799999997}
+record {"sends1":2,"failed":["open","copy"],"round1":true,"j2":"A","j5":"A","j6":"C","alarm":2,"sends2":2}
+steps start told-1 told-2 told-3 sending round1 round1 round1 round1 round1 sending round1-done round2-new round2 sending round2 testing strip round2 sending round2 testing strip strip strip handover
+on the device {"pipes":{"sends1":2,"failed":["open","copy"],"round1":true,"j2":"A","j5":"A","j6":"C","alarm":2,"sends2":2}} | {"done":[2],"complete":false,"attempt":1} | {"v":1,"got":{"pipes.fail":1,"pipes.trace":1,"pipes.verify":1},"card":0,"told":0}
+second visit instruct-skip instruct-next
+picture 06-second-visit.jpg | Click “Send the data” and watch where it goes.
+No faults.

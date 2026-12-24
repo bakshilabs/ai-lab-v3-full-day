@@ -81,6 +81,8 @@ export const W = {
     "I checked what each stage was told and followed it back.",
     "I started with the room that looked worst and worked there."
   ],
+  W312: "This is what you did today, set out along the chain. Click a magnifying glass to see a card larger.",
+  W313: "These are Mei’s notes on what the base learned today.",
   W281: [
     "One storm was lost first, and then you came through.",
     "{number} storms were lost first, and then you came through."

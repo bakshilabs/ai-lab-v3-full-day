@@ -52,3 +52,26 @@ The part played inside the joined game is the same page as in its own folder, in
 ## What was not checked
 
 Movement at full speed, sound and music have not been judged, because this machine has no graphics card and no loudspeaker. The whole plays were drawn quickly, with fewer points and without the glow. No child has played it. No other browser was tried.
+
+## Proud plan carried out (24 December 2026)
+
+An independent design agent judged the joined game and wrote `PROUD-PLAN.md`. Its changes were made without any new design decision, and the sentences are the writer's (`../WORDS-WRITTEN.md`, "Proud plan, joined game"), copied letter for letter.
+
+- **F1.** W300 stands in the Storeroom. `[S1]` stays as the recorded shared fault.
+- **F2.** The base view says what is true now and names the room of the next plate (W314 to W318, W320 and, after the closing, W253). The name of the outlined plate always stands beside it, over the plate, or under it when it would lie on a face, on Scoot, on a sensor's figure or outside the picture. The flagpole and the backup show their names under the pointer. Finished plates are drawn at 80 per cent.
+- **F3.** The studio has a near view and a whole view with the same angles. The near view is the resting view; the whole view is used while a piece from the book, or a placed piece that is being moved, is in the hand. The yellow rings are drawn when the camera has arrived. A fault of the first build was found and repaired on the way: under the pointer, the unseen button over a placed piece turned yellow and jumped down.
+- **F4.** After the last right repair a film of three seconds (one and a half on a later storm) shows the gauges climbing back to 9 or more, the rooms' lights steadying one after another and the missing note coming back. "Pause" works in it. The sheet still gives the storm's lowest figures.
+- **F5.** The debrief's lower row reads the storm and then the night, the cards are paper, only the round magnifying glass is yellow, and the band shows W312 and, with the notebook, W313.
+- **F6.** The fifteen tiles have a thin edge and no light round them, one has the band, and the figures in the brain's panes are large.
+- **F7.** The clock of Fault Chase stands to the right, 140 pixels clear of the slip.
+- **F8.** W321 stands during the stripe and W322 during the flag, also on a visit from the flagpole.
+- **F9.** Data Pipes has 17 toys in the open on its first wall: the funnels bob, the long pipes ripple and the trolley rolls. None of the new ones answers while data runs.
+- **F10.** Question 1 shows the open base with the heat line and a triangle at the sensor, which travels along the line after the answer. The line's way back runs under the pipe, and not over the floor as in the opening, so that it does not cross itself.
+- **F12.1.** W280 is shown while Keeper restarts.
+- **Words.** W301, W305, W307 to W311 are in Sensor Hunt, Life-support Crisis and The Night Fault. W301 is seen only for the second in which the sensor glides; W21 follows it, as before, for the rest of the film.
+
+**Not done, and why**
+
+- **W319 is not used.** It says that something is wrong at the power sensor, and it would stand on the base view before the child has found that cause in The Night Fault. The closing's sentence about the child's own storm stands there, as before.
+- **The closing's plate has no name.** It is the outlined plate after the studio, and no name for it is written (`NEW-WORDS.md`).
+- **`[S1]` and the haze of the title** are in shared files that this game may not change (F1 and F11). The points 2 to 6 of F12 are only recorded in the plan.

@@ -39,6 +39,7 @@ export const W = {
   W296: 'Put the air sensor in one of the yellow places. You can drag it there, or click the sensor and then click a place.',
   W297: { mug: 'Take the warm mug all the way to the sensor, or click the mug and then click the sensor.', bucket: 'Take the bucket all the way to the sensor, or click the bucket and then click the sensor.', fan: 'Take the fan all the way to the sensor, or click the fan and then click the sensor.' },
   W298: 'Put the air sensor on one of the yellow places, and it will stay there.',
+  W301: 'The air sensor is moving to the place you chose.',
   W299: { mug: 'Warm mug of tea', bucket: 'Bucket of water', fan: 'Small hand fan', vent: 'Place beside the vent', door: 'Place by the door', pillar: 'Place on the pillar', sofa: 'Place above the sofa' },
 };
 export const fill = (t, o) => t.replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : String(o[k])));

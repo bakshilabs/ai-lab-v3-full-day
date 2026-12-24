@@ -1,0 +1,29 @@
+---- 0-opening
+17 of 17 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-title.jpg | 
+picture 02-map.jpg | Click the sign “Mars Base” and we will ride to the base.
+waited 3 s on map: the words did not change
+picture 03-ride-1.jpg | The lander is behind us now. The base under the cliff is the first home on Mars that was built to stay.
+picture 04-ride-2.jpg | The lander is behind us now. The base under the cliff is the first home on Mars that was built to stay.
+picture 05-ride-3.jpg | The lander is behind us now. The base under the cliff is the first home on Mars that was built to stay.
+picture 06-briefing.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+waited 3 s on briefing: the words did not change
+picture 07-stripe-coral.jpg | Choose a colour for the base’s stripe. You can change it as often as you like.
+picture 08-stripe-teal.jpg | Choose a colour for the base’s stripe. You can change it as often as you like.
+picture 09-flag.jpg | Choose a flag to fly on the dome.
+picture 10-flag-fern.jpg | Choose a flag to fly on the dome.
+picture 11-chain-1.jpg | First there is a sensor in the room, and it measures the heat.
+waited 3 s on chain-1: the words did not change
+picture 12-chain-2.jpg | Next a pipe carries the sensor’s number to Keeper. That number is called data.
+waited 3 s on chain-2: the words did not change
+picture 13-chain-3.jpg | Then a brain card works out what the number means. Engineers call a brain like this a model.
+waited 3 s on chain-3: the words did not change
+picture 14-chain-4.jpg | After that, Keeper decides what to do.
+waited 3 s on chain-4: the words did not change
+picture 15-chain-5.jpg | Last, a machine does it, and here the machine is the heater. This is called the action.
+waited 3 s on chain-5: the words did not change
+picture 16-cold.jpg | The sensor on the wall shows 21 degrees. There is frost on the window, and you can see Idris’s breath.
+waited 3 s on cold: the words did not change
+picture 017-base-before-hunt.jpg | Idris is cold in the Bunk Room, although Keeper says that it is warm. You can begin there.
+plates hunt opening
+---- 1-sensor-hunt
