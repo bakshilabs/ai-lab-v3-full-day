@@ -75,3 +75,7 @@ Every play in this table reached the last step with no faults and no page errors
 
 - **"Keep this plan" looks paler in the first result.** It is not drawn paler. The pointer is still resting where "Watch a morning walk" was pressed, and the kit makes any button under the pointer paler and lifts it a little. With the pointer elsewhere the three buttons are the same yellow. The picture is `pictures/shots-keep-yellow-1280/result.jpg`.
 - **"Carry on" (W283)** now stands on the button while a film is held.
+
+## The proud plan of the joined game (24 December 2026)
+
+The paper of results is in letters of 16 pixels with 20 pixels between lines, and is 350 pixels wide from 925. At its old place, 254 down, its last lines were cut off at the edge of the picture, so it begins 92 down, under the photographs of the earlier walks. With the longest sentence for each neighbour it ends at 464.

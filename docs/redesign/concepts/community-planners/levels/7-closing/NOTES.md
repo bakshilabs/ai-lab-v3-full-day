@@ -49,3 +49,8 @@ The questions are in `../../game/pictures/quiz-a2/` and `quiz-twins/` and the pr
 2. **Does it need more activities or scenes?** No.
 3. **Am I proud of it?** Mostly. The two photographs side by side, the child's own plans inside the questions and the goodbye at dusk are the best parts. The debrief page is the plainest.
 4. **Am I impressed by the experience?** Not known until somebody has played it with a graphics card and with sound.
+
+## The proud plan of the joined game (24 December 2026)
+
+- A trade-off card shown large carries the whole sentence, made from the words of the two cards. It is 560 pixels wide instead of 600, so that three lines fit under the picture. Every large card has a round yellow close button, and "Turn the page" and "Next" are pale and cannot be pressed until the card is closed. A click anywhere else still closes it. Pictures: `pictures/card-large-p2-1280/`.
+- Question 3 has the writer's new second and third answers and replies at the three doors.

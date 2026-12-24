@@ -1454,6 +1454,7 @@ Assumed: this form is used only when the kept Square has more pieces than Floren
 
 **W296.** This is the item that `ANSWERS.md` in level 4, and Part J of `WORDS-NEEDED.md`, call W288. It has the number W296 here because W288 to W295 are the sentences N1 to N8 above. It is the row on the result paper, before a tick, for a neighbour on Florence’s slip for whom the built fix changed nothing. The keys asked for (`W288.d1.amir` and so on) should take these sentences.
 - Door 1, Amir (`d1.amir`): Amir’s sign could still be seen from the road.
+- Door 1, Tovi (`d1.tovi`): Tovi’s way to the river path was just the same as before.
 - Door 2, Wilf (`d2.wilf`): Wilf’s flower border stayed just as he planted it.
 - Door 2, the twins (`d2.novak`): The twins’ chalk game was still there on the ground.
 - Door 3, Marta (`d3.novak`): The place beside the play gate stayed clear, so nothing smelly stood next to the twins.
@@ -1462,3 +1463,34 @@ Assumed: this form is used only when the kept Square has more pieces than Floren
 
 **W297.** This answers the designer’s “W289” of Part K in `WORDS-NEEDED.md`, which has the number W297 here because W289 is already the sentence N2 above. It is the name shown under the pointer on a small photograph of an earlier Saturday in level 5. Key `B.photoName`.
 > See an earlier Saturday
+
+
+## Proud plan, joined game
+
+These are the items in “Words needed” in `game/PROUD-PLAN.md`. W296.d1.tovi is written above, and M8 is already written in Part D. No new words are needed for the Mission Debrief caption.
+
+The two other answers at each door of question 3 change, so their replies change with them. The replies below take the place of the second and third entries of `no` at each door, which were W244 and W245. The question, the right answer, its reply and the hint (W246) stay as they are.
+
+**Q3.d1.b.** Door 1, the second answer.
+- Answer: The wall did not help Halima to sleep.
+- Reply: The tick beside Halima in your first picture shows that the wall did help her. Look at the other faces.
+
+**Q3.d1.c.** Door 1, the third answer.
+- Answer: The wall suited everybody, but another plan looked nicer.
+- Reply: The cross in your first picture shows that the wall did not suit everybody. Look for the face that is not happy.
+
+**Q3.d2.b.** Door 2, the second answer.
+- Answer: The ramp did not help Tovi to get to the top.
+- Reply: The tick beside Tovi in your first picture shows that the ramp did help him. Look at the other faces.
+
+**Q3.d2.c.** Door 2, the third answer.
+- Answer: The ramp suited everybody, but another plan looked nicer.
+- Reply: The cross in your first picture shows that the ramp did not suit everybody. Look for the face that is not happy.
+
+**Q3.d3.b.** Door 3, the second answer.
+- Answer: Moving the bins did not clear the gate for Amir.
+- Reply: The tick beside Amir in your first picture shows that moving the bins did help him. Look at the other faces.
+
+**Q3.d3.c.** Door 3, the third answer.
+- Answer: The move suited everybody, but another plan looked nicer.
+- Reply: The cross in your first picture shows that the move did not suit everybody. Look for the face that is not happy.

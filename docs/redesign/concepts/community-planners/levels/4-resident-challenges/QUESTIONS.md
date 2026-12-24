@@ -15,4 +15,4 @@
 
 The design agent accepted all ten points in `ANSWERS.md`. Point 1 is settled in `yard/sets.js`, where `stepsSet` now places both ramps as this level does. For point 8 the brief's figure becomes at most ten presses on the careful path.
 
-One new point: Tovi's card can be on Florence's slip at the first door while the wall, the gateway or the hedge is built. The writer has a row for every other neighbour in W296, and none for this case, so the result shows `[W296.d1.tovi]`. It is listed in `NEW-WORDS.md`.
+One new point: Tovi's card can be on Florence's slip at the first door while the wall, the gateway or the hedge is built. The writer has a row for every other neighbour in W296, and none for this case, so the result shows `[W296.d1.tovi]`. It is listed in `NEW-WORDS.md`. **Answered on 24 December 2026: the writer has written the sentence and it stands in the game.**

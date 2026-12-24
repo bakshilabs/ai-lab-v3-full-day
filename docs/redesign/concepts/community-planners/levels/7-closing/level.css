@@ -33,3 +33,8 @@ body.noglass .disc-glass { visibility: hidden; }
 .row.pick, .half.pick { border: 2px solid #1f9a96; background: #e2f4f1; border-radius: 6px; } .half.pick { border: 0; background: none; outline: 3px solid #1f9a96; outline-offset: 2px; }
 .dq-ans .two { display: inline-flex; gap: 6px; vertical-align: middle; margin-right: 12px; } .dq-ans.has-two { display: flex; align-items: center; }
 .cl-board .dq-head { margin-bottom: 9px; }
+/* a card of the debrief shown large: a round yellow button at its corner closes it, and the buttons of the band are pale until then */
+.dq-big .dq-bigcard { position: relative; overflow: visible; }
+.dq-big .dq-bigcard.whole { width: 560px; }
+.cl-shut { position: absolute; right: -10px; top: -10px; width: 36px; height: 36px; padding: 0; box-sizing: border-box; display: grid; place-items: center; background: var(--ui-sun, #ffd43b); border: 3px solid #1f2a44; border-radius: 50%; box-shadow: 0 3px 0 #1f2a44; cursor: pointer; } .cl-shut:hover { translate: 0 -2px; }
+.band .tray.faint { opacity: .4; }

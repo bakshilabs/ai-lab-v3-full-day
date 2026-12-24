@@ -67,3 +67,4 @@ body.holding #lay .hot { pointer-events: none; }
 .disc-slip[data-side="top"] { max-width: 322px !important; top: 8px !important; translate: none !important; }
 /* while the words of a discovery stand there, the small button under them waits out of sight */
 body:has(.disc-slip[data-side="top"]) #flat { visibility: hidden; }
+#marks .gf { fill: #0f6f6b; fill-opacity: .15; stroke: none; }

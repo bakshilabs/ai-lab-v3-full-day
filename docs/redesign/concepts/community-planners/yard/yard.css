@@ -14,3 +14,5 @@
 .coins svg { vertical-align: middle; margin-right: 2px; }
 /* a sign at a level's own place on the map: a yellow board that can be pressed; the level still to come is a plain board that cannot */
 .sign { position: absolute; transform: translate(-50%, -100%); min-height: 44px; padding: 8px 16px; border: 3px solid var(--ui-ink); border-radius: 12px; background: var(--ui-sun); color: var(--ui-ink); font: 800 17px/1.2 var(--ui-display); box-shadow: 0 5px 0 var(--ui-ink); cursor: pointer; }
+/* the slip that tells of a discovery cannot be pressed, so it is a paper of this game: square corners, no outline and a pin */
+.disc-slip { border: 0; border-radius: 2px; } .disc-slip::before { content: ''; position: absolute; left: 50%; top: -5px; width: 11px; height: 11px; margin-left: -5px; background: #c8372e; border-radius: 2px; }

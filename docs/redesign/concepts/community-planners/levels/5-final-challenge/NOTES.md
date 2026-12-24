@@ -41,3 +41,7 @@ Left as the answers say: the stall that hides the twins to the chin, the smaller
 1. The squares on the neighbours' wish cards are 44 by 44 with a yellow edge of 4 pixels and cream paper inside, and carry the picture of that neighbour's piece, 30 pixels wide. When the card has flown to the slip the picture is at 60 per cent, and a click still lets the neighbour say the wish again. The turning outline on Amir's square grew with it, so that it still runs round the outside.
 2. The name under a photograph is now "See an earlier Saturday" (W297, `B.photoName`; the designer called it W289). Under the first photograph it begins a little to the right, so that it does not run under the map button. The label that a screen reader gives for a photograph is the same.
 3. The yellow plates on the cart are hidden while a photograph shows. The picture `22-photograph-1.jpg` of the earlier 1366 play was made before that change. `mouse.mjs` now checks it.
+
+## The proud plan of the joined game (24 December 2026)
+
+The list of what happened is in letters of 15 pixels with 19 pixels between lines. With the longest sentence for each neighbour it ends 314 down, just above Tovi's cap.

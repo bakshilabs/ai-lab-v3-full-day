@@ -72,3 +72,7 @@
 
 - The person with the walking frame stands nearer the middle of the gate. The frame is between 1168 and 1215 pixels across and its feet are at about 557. The family that stood behind now stands at the right. The tab for front doors moved with its speaker, from 1212,470 to 1156,478, so that it covers no face. The picture is `pictures/round-2-gate-1280.png`.
 - While the Saturday film or the film at the end is held, its button says "Carry on" (W283).
+
+## The proud plan of the joined game (24 December 2026)
+
+While Florence's proposal is shown, all of the child's frames are at 30 per cent and every block of her plan has a dashed outline and a pale teal fill on the faces that the camera sees, also a block that she would leave as it is. The lines that stand behind a nearer block of her plan are left out, because with the pale fill alone nine blocks could still not be counted. The yellow rings stay, because they can be dragged in this state. Pictures: `pictures/shots-proud2-1280/`.

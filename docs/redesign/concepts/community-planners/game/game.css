@@ -20,7 +20,7 @@
 .band .btn.even { min-width: 190px; }
 /* the three choices on a finished mission */
 .cp-three { pointer-events: none; }
-.cp-sheet3 { position: absolute; left: 330px; top: 120px; width: 620px; height: 300px; box-sizing: border-box; background: #fffaf0; border-radius: 6px; box-shadow: 0 12px 30px rgba(30, 16, 10, .4); display: flex; align-items: center; justify-content: center; gap: 18px; pointer-events: auto; }
+.cp-sheet3 { position: absolute; left: 330px; top: 185px; width: 620px; height: 200px; box-sizing: border-box; background: #fffaf0; border-radius: 6px; box-shadow: 0 12px 30px rgba(30, 16, 10, .4); display: flex; align-items: center; justify-content: center; gap: 18px; pointer-events: auto; }
 .cp-sheet3 .cp-choice { width: 180px; height: 150px; padding: 0 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font: 800 18px/21px var(--ui-display, Bricolage, sans-serif); background: var(--ui-sun, #ffd43b); color: #1f2a44; }
 .cp-sheet3 .cp-choice svg { display: block; flex: none; }
 /* while a level is played it fills the page. The old picture stays until the new one is ready to be seen, so that the page is never empty */

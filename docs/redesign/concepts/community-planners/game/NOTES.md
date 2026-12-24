@@ -22,6 +22,8 @@ A child who has never played begins with the title and the opening, and the open
 
 The picture is the view from the deck of the Planning Hut. Before level 1 it is the grey yard with the waiting neighbours; then the painted plan, the built and lived-in streets, the year's upgrades, the fixes at the three doors, the Square, and the dream neighbourhood when the child has made one. The light changes with it, and after the closing it is evening. A level that has not come up yet has no sign, so nothing on the map refuses a press. The next level's sign has the turning outline, and a finished level's sign has a small tick. The name of a level shows while the pointer is on its sign.
 
+During the mission the band has three small buttons in one row: "My Discoveries", "Back to the world map" and the music button. When the mission is finished, "Replay Mission" and "See the arrival again" stand there too.
+
 The dream neighbourhood is drawn on the map only while it belongs to the plan that the record holds. After "Replay Mission" the map begins again with the grey yard, and the dream neighbourhood is still there when its level is opened.
 
 ## What is kept on the device
@@ -46,7 +48,7 @@ The pieces are the owner's four from Eco Town: "Summer Sunday" in levels 1 and 6
 
 The town must be added in `docs/redesign/concepts/world/`, which was not changed from here.
 
-- **Id** `plan`, **name** "Community Planners". The words for its sign and its card (M8) are not written yet; `../WORDS-WRITTEN.md` says that they are written when the town is on the shared map, so the writer is needed at that moment.
+- **Id** `plan`, **name** "Community Planners". The words for its sign and its card (M8) are in Part D of `../WORDS-WRITTEN.md`.
 - **Order:** straight after `eco` and before `roads`, without giving the other games new numbers.
 - **Place on the board of true squares:** the middle at `[19.5, 7.5]` with radii `[4, 2.8]`. A lane leaves the Port Road at `[19.5, 11.5]` and runs north to `[19.5, 9.5]`. The proof that it fits is in `../yard/pictures/proof/`.
 - **Landmark:** the Old Bus in teal and cream, the Planning Hut on its deck with a flag, and four tall poles with coloured cloth between them.
@@ -67,6 +69,6 @@ The plays use only the mouse. Each level is played inside the game by the steps 
 
 The other proofs are in `proofs-map-1280-a1`, `proofs-map-1280-a2` and `proofs-map-1366-a2`. The map changes with each field of the record. Every sign opens its level and every level's round map button comes back. Every kind of thing on the map can be clicked at its middle and the map stands. A stamp from a first attempt stays after a second attempt with one discovery, and the discoveries of two attempts are not added together. The pictures of the map and of the three choices are in `shots-a2-1280` and `shots-a2-1366`.
 
-The careless child finished with four discoveries and without the stamp, not with none, because the careless paths of levels 3 and 4 still lift two cards and ask a neighbour. The dream neighbourhood was played by a short path here; its own long path is played in its own folder. Movement, sound and glow were not judged by a person.
+The careless child finished with four discoveries and without the stamp, not with none, because the careless paths of levels 3 and 4 still lift two cards and ask a neighbour. Four of the twelve discoveries are therefore earned by every child who finishes, and the design reviewer accepted this. The dream neighbourhood was played by a short path here; its own long path is played in its own folder. Movement, sound and glow were not judged by a person.
 
 The question sheets were measured with `quiz-check.mjs --one-sheet` after the ramps had changed (`quiz-joined1`).

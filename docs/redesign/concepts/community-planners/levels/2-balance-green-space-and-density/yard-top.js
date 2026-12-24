@@ -15,7 +15,7 @@ const S01 = (v) => Math.max(0, Math.min(1, v)), ease = (t) => t * t * (3 - 2 * t
 // a frame that stands in shadow: the same materials, darker
 const darks = new Map(), dark = (m) => { if (!darks.has(m)) { const d = m.clone(); d.color.multiplyScalar(0.5); if (d.emissive) d.emissive.multiplyScalar(0.5); darks.set(m, d); } return darks.get(m); };
 // a frame that Florence's plan would change: the same materials at a third of their strength, so that her dashed shape is seen through it
-const thins = new Map(), thin = (m) => { if (!thins.has(m)) { const d = m.clone(); d.transparent = true; d.opacity = (m.opacity ?? 1) / 3; d.depthWrite = false; thins.set(m, d); } return thins.get(m); };
+const thins = new Map(), thin = (m) => { if (!thins.has(m)) { const d = m.clone(); d.transparent = true; d.opacity = (m.opacity ?? 1) * 0.3; d.depthWrite = false; thins.set(m, d); } return thins.get(m); };
 const drop = (o) => { o.traverse((m) => { if (m.isMesh) m.geometry.dispose(); }); o.removeFromParent(); };
 export function makeYard(plan) {
   const V = pic(CAMERAS.tower), s = V.use(lightScene('springSaturday', { half: 26, focus: [0, 0, -21] }));
@@ -29,7 +29,7 @@ export function makeYard(plan) {
 
   // ---- the frames, the greens and the midday shadows ----------------------------------------------------------------------------------------
   const greens = { g: null }, shade = { g: null, list: [] }, midnight = new THREE.MeshBasicMaterial({ color: '#13284a', transparent: true, opacity: 0.5, depthWrite: false });
-  let hers = null; const fades = (i, n) => !!hers && hers[i] !== n;
+  let hers = null; const fades = (i, n) => !!hers;
   const frame = (i, n, dk) => { const old = Y.frames[i], fd = fades(i, n); if (old && old.n === n && old.dk === dk && old.fd === fd) return; if (old) { drop(old.g); Y.frames[i] = null; } if (!n) return; const [x, y, z] = top(TOPS[i]), g = group(root, x, y + 0.05, z), B = block(g, n, { i, form: 'poles' }), cloth = B.userData.parts.cloth || []; if (dk) g.traverse((m) => { if (m.isMesh) m.material = dark(m.material); }); if (fd) g.traverse((m) => { if (m.isMesh) { m.material = thin(m.material); m.castShadow = false; } }); bake(g); g.userData.live = true; Y.frames[i] = { g, n, dk, fd, cloth, hits: [] };
     const hit = new THREE.Mesh(new THREE.BoxGeometry(4.9, n * FLOOR, 4.9), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = n * FLOOR / 2; g.add(hit); Y.frames[i].hit = hit; };
   function green(f) { if (greens.g) drop(greens.g); const G = greens.g = group(root), L = look(f), open = (c, r) => c >= 0 && c < 3 && r >= 0 && r < 3 && !f[r * 3 + c], seen = new Set();
@@ -63,7 +63,9 @@ export function makeYard(plan) {
   // which plot a point of the picture belongs to: the frame it touches, or else the ground
   const ray = new THREE.Raycaster(), eye = new THREE.Vector3(...V.C.eye); Y.plotAt = ([x, y], not = -1) => { ray.set(eye, V.ray(x, y).normalize()); let best = -1, d = 1e9; Y.frames.forEach((q, i) => { if (!q || i === not) return; q.g.updateMatrixWorld(true); const h = ray.intersectObject(q.hit, false)[0]; if (h && h.distance < d) { d = h.distance; best = i; } }); if (best >= 0) return best; const g = V.ground(x, y, TOPY), c = Math.floor((g[0] + 9) / 6), r = Math.floor((g[2] + 31.5) / 6); return V.ray(x, y).y < 0 && c >= 0 && c < 3 && r >= 0 && r < 3 ? r * 3 + c : null; };
   // the outline of a frame of n floors, as lines of the picture, for Florence's plan
-  Y.outline = (i, n) => { const [x, y, z] = top(TOPS[i]), w = 2.45, P = (a, h, c) => V.px([x + a * w, y + 0.1 + h * FLOOR, z + c * w]), l = []; const loop = (h) => l.push([P(-1, h, -1), P(-1, h, 1), P(1, h, 1), P(1, h, -1), P(-1, h, -1)]); loop(0); if (n) { loop(n); for (let f = 1; f < n; f++) l.push([P(-1, f, -1), P(-1, f, 1), P(1, f, 1)]); for (const [a, c] of [[-1, -1], [-1, 1], [1, 1]]) l.push([P(a, 0, c), P(a, n, c)]); } return l; };
+  Y.outline = (i, n) => { const [x, y, z] = top(TOPS[i]), w = 2.45, P = (a, h, c) => V.px([x + a * w, y + 0.1 + h * FLOOR, z + c * w]), l = []; const loop = (h) => l.push([P(-1, h, -1), P(-1, h, 1), P(1, h, 1), P(1, h, -1), P(-1, h, -1)]); if (!n) loop(0); if (n) { l.push([P(-1, 0, -1), P(-1, 0, 1), P(1, 0, 1)]); loop(n); for (let f = 1; f < n; f++) l.push([P(-1, f, -1), P(-1, f, 1), P(1, f, 1)]); for (const [a, c] of [[-1, -1], [-1, 1], [1, 1]]) l.push([P(a, 0, c), P(a, n, c)]); } return l; };
+  // the three faces of that block that the camera sees, for the pale fill of Florence's plan
+  Y.faces = (i, n) => { if (!n) return []; const [x, y, z] = top(TOPS[i]), w = 2.45, P = (a, h, c) => V.px([x + a * w, y + 0.1 + h * FLOOR, z + c * w]); return [[P(-1, 0, -1), P(-1, 0, 1), P(-1, n, 1), P(-1, n, -1)], [P(-1, 0, 1), P(1, 0, 1), P(1, n, 1), P(-1, n, 1)], [P(-1, n, -1), P(-1, n, 1), P(1, n, 1), P(1, n, -1)]]; };
   Y.levelPx = (i, n) => { const [x, y, z] = top(TOPS[i]); return V.px([x - 2.6, y + n * FLOOR, z - 2.6]); }; Y.bandPx = (i, n) => { const [x, y, z] = top(TOPS[i]); return V.px([x - 2.4, y + (n - 0.25) * FLOOR, z]); };
 
   // ---- the people who are always there --------------------------------------------------------------------------------------------------------

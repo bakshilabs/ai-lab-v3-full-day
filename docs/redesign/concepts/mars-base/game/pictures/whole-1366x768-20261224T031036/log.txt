@@ -1,0 +1,176 @@
+---- 0-opening
+15 of 15 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-title.jpg | 
+picture 02-map.jpg | Click the sign “Mars Base” and we will ride to the base.
+waited 3 s on map: the words did not change
+picture 03-ride-1.jpg | The lander is behind us now. The base under the cliff is the first home on Mars that was built to stay.
+picture 04-ride-2.jpg | The lander is behind us now. The base under the cliff is the first home on Mars that was built to stay.
+picture 05-ride-3.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 06-briefing.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+waited 3 s on briefing: the words did not change
+picture 07-stripe-coral.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 08-stripe-teal.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 09-flag.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 10-flag-fern.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 11-chain-1.jpg | First there is a sensor in the room, and it measures the heat.
+waited 3 s on chain-1: the words did not change
+picture 12-chain-2.jpg | Next a pipe carries the sensor’s number to Keeper. That number is called data.
+waited 3 s on chain-2: the words did not change
+picture 13-chain-3.jpg | Then a brain card works out what the number means. Engineers call a brain like this a model.
+waited 3 s on chain-3: the words did not change
+picture 14-chain-4.jpg | After that, Keeper decides what to do.
+waited 3 s on chain-4: the words did not change
+picture 15-chain-5.jpg | Last, a machine does it, and here the machine is the heater. This is called the action.
+waited 3 s on chain-5: the words did not change
+picture 16-cold.jpg | The sensor on the wall shows 21 degrees. There is frost on the window, and you can see Idris’s breath.
+waited 3 s on cold: the words did not change
+picture 017-base-before-hunt.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+plates hunt opening
+---- 1-sensor-hunt
+58 of 58 sentences are in WORDS-WRITTEN.md letter for letter
+picture 18-told-1.jpg | Each room has a sensor. Keeper only knows what its sensors tell it.
+waited 3 s on told-1: the words did not change
+picture 19-told-2.jpg | Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+waited 3 s on told-2: the words did not change
+picture 20-told-2-done.jpg | Your tester in the middle of the room showed that the air was at 8.
+picture 21-base.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+figures at base agree with the instruments: 21, 16
+picture 22-bunk.jpg | When you looked, the heat sensor in the Bunk Room showed 21 degrees.
+figures at bunk agree with the instruments: 21
+picture 23-bunk-card.jpg | When you looked, the heat sensor in the Bunk Room showed 21 degrees.
+picture 24-tester-in-the-hand.jpg | When you looked, the heat sensor in the Bunk Room showed 21 degrees.
+picture 25-slip.jpg | With your tester beside it, the sensor showed 21, but your tester showed 9.
+the slip covers nothing that can be pressed
+picture 26-bunk-beside.jpg | With your tester beside it, the sensor showed 21, but your tester showed 9.
+figures at bunk-beside agree with the instruments: 21, 9
+picture 27-bunk-mug-film.jpg | With your tester beside it, the sensor showed 21, but your tester showed 9.
+picture 28-bunk-mug.jpg | You held the warm mug to the sensor, and the sensor’s figure stayed at 21.
+figures at bunk-mug agree with the instruments: 21
+picture 29-base-again.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+picture 30-common.jpg | When you looked, the heat sensor in the Common Room showed 16 degrees.
+figures at common agree with the instruments: 16
+picture 31-common-card.jpg | When you looked, the heat sensor in the Common Room showed 16 degrees.
+picture 32-common-mug-film.jpg | When you looked, the heat sensor in the Common Room showed 16 degrees.
+picture 33-common-mug.jpg | You held the warm mug to the sensor, and the sensor’s figure went up and came back down.
+picture 34-slip.jpg | When you looked, the air sensor in the Air Room showed 9.
+the slip covers nothing that can be pressed
+picture 35-air-card.jpg | When you looked, the air sensor in the Air Room showed 9.
+picture 36-film-new-sensor.jpg | The new sensor shows 9 degrees. The old one was stuck at 21, and your test showed it.
+picture 37-new-sensor-held.jpg | The new sensor shows 9 degrees. The old one was stuck at 21, and your test showed it.
+figures at new-sensor-held agree with the instruments: 9, 21
+picture 38-film-heater.jpg | Emeka has turned the heater on by hand, and the new sensor now shows 18 degrees.
+picture 39-slip.jpg | Emeka has turned the heater on by hand, and the new sensor now shows 19 degrees.
+the slip covers nothing that can be pressed
+picture 40-named-right.jpg | Emeka has turned the heater on by hand, and the new sensor now shows 19 degrees.
+figures at named-right agree with the instruments: 19
+picture 41-hunt-2-told.jpg | It is breakfast time in the Common Room, and Mei cannot stop yawning.
+waited 3 s on hunt-2-told: the words did not change
+picture 42-hunt-2.jpg | With your tester beside it, the sensor showed 9, and your tester showed 9 too.
+figures at hunt-2 agree with the instruments: 9, 9
+picture 43-hunt-2-card.jpg | With your tester beside it, the sensor showed 9, and your tester showed 9 too.
+picture 44-hunt-2-table.jpg | Your tester at the table showed that the air was at 4.
+figures at hunt-2-table agree with the instruments: 4
+picture 45-move.jpg | Put the air sensor in one of the yellow places. You can drag it there, or click the sensor and then click a place.
+picture 46-film-door.jpg | Your tester at the table showed that the air was at 4.
+picture 47-place-door.jpg | The air sensor by the door shows 6, so Keeper turned the air maker up a little.
+picture 48-place-pillar.jpg | The air sensor on the pillar showed 4, so Keeper turned the air maker up. Now the sensor shows 8.
+picture 49-strip-door-again.jpg | The air sensor by the door shows 6, so Keeper turned the air maker up a little.
+picture 50-kept.jpg | The air sensor on the pillar showed 4, so Keeper turned the air maker up. Now the sensor shows 8.
+picture 51-handover.jpg | The new sensor in the Bunk Room shows 19 degrees on its own window. Nothing from it is reaching Keeper.
+figures at handover agree with the instruments: 19
+counts {"nexts":4,"moveOn":2,"decisions":13,"tests":4,"chimed":true,"firstAction":44.45469999998808,"longest":11.99890000000596,"seconds":556.074}
+record {"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false}
+steps told-1 told-2 base bunk base common base air base bunk new-sensor named-right hunt-2-told hunt-2 move place-door move place-pillar kept handover
+on the device {"mark":{"stripe":"teal","flag":"fern"},"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false}} | {"done":[0,1],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.measure":1,"sensor.source":1},"card":0,"told":0}
+picture 052-base-before-pipes.jpg | You tested the stuck sensor and then you named it.
+plates hunt pipes opening
+---- 2-data-pipes
+33 of 33 sentences are in WORDS-WRITTEN.md letter for letter
+picture 53-told-1.jpg | You are under the floor now. The lit shapes in the pipes are the sensors’ data on its way to Keeper.
+waited 3 s on told-1: the words did not change
+picture 54-told-2.jpg | A triangle is heat data, a drop is water data and a ring is air data.
+waited 3 s on told-2: the words did not change
+picture 55-told-3.jpg | Click “Send the data” and watch where it goes.
+waited 3 s on told-3: the words did not change
+picture 56-as-found-running.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 57-as-found-upstairs.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 58-as-found.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+model {"heat":"open","water":"in:water","air":"in:air"} figure under the window – {"J1":"B","J2":"A","J3":"A","J4":"A"}
+picture 59-choose-a-signal.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 60-tracing.jpg | The heat signal ran out of an open pipe end.
+picture 61-traced.jpg | The heat signal ran out of an open pipe end.
+picture 62-slip.jpg | The heat signal ran out of an open pipe end.
+the slip covers nothing that can be pressed
+picture 63-turned.jpg | The heat signal ran out of an open pipe end.
+picture 64-heat-in-water-running.jpg | A triangle is heat data, a drop is water data and a ring is air data.
+picture 65-heat-in-water-upstairs.jpg | The heat number, 14, went to the water brain, and the tank only holds 10. The brain did the right thing for that number, so Scoot opened the drain.
+picture 66-heat-in-water.jpg | The heat number, 14, went to the water brain, and the tank only holds 10. The brain did the right thing for that number, so Scoot opened the drain.
+model {"heat":"in:water","water":"in:water","air":"in:air"} figure under the window 14 {"J1":"A","J2":"A","J3":"A","J4":"A"}
+picture 67-round1-right-film.jpg | Every signal reached its own funnel and no other.The right data has reached the right brain, so the Bunk Room heater has come on by itself.
+picture 68-round1-done.jpg | Every signal reached its own funnel and no other.The right data has reached the right brain, so the Bunk Room heater has come on by itself.
+waited 3 s on round1-done: the words did not change
+picture 69-round2-new.jpg | Emeka has added some new parts to the pipes.
+waited 3 s on W58: the words did not change
+picture 70-round2-page.jpg | A coil makes data late, and the wide pipe is the quick way. A copier sends the same data to two places.
+waited 3 s on W60: the words did not change
+picture 71-round2.jpg | A coil makes data late, and the wide pipe is the quick way. A copier sends the same data to two places.
+picture 72-copy-in-air-running.jpg | A triangle is heat data, a drop is water data and a ring is air data.
+picture 73-copy-in-air-upstairs.jpg | The air brain was told two different numbers in turn, 14 and 8.
+picture 74-copy-in-air.jpg | The air brain was told two different numbers in turn, 14 and 8.
+model {"heat":"in:heat","water":"in:water","air":"in:air","alarm":"in:alarm","copy":"in:air"} figure under the window 14 {"J1":"A","J2":"B","J3":"B","J4":"A","J5":"B","J6":"B"}
+picture 75-all-right-running.jpg | A triangle is heat data, a drop is water data and a ring is air data.
+picture 76-all-right-upstairs.jpg | Every signal reached its own funnel and no other.The wall in the Bunk Room now shows the heat.
+picture 77-all-right.jpg | Every signal reached its own funnel and no other.The wall in the Bunk Room now shows the heat.
+model {"heat":"in:heat","water":"in:water","air":"in:air","alarm":"in:alarm","copy":"wall:bunk"} figure under the window 14 {"J1":"A","J2":"A","J3":"B","J4":"A","J5":"B","J6":"A"}
+picture 78-alarm-8-running.jpg | A coil makes data late, and the wide pipe is the quick way. A copier sends the same data to two places.
+picture 79-strip-8.jpg | Keeper’s lamp turned after 8 seconds, because the bells went round the coil.The wall in the Bunk Room now shows the heat.
+picture 80-all-right-again.jpg | Every signal reached its own funnel and no other.The wall in the Bunk Room now shows the heat.
+model {"heat":"in:heat","water":"in:water","air":"in:air","alarm":"in:alarm","copy":"wall:bunk"} figure under the window 14 {"J1":"A","J2":"A","J3":"B","J4":"A","J5":"A","J6":"A"}
+picture 81-alarm-2-running.jpg | Keeper’s lamp turned after 2 seconds.
+picture 82-strip-2.jpg | Keeper’s lamp turned after 2 seconds.The wall in the Bunk Room now shows the heat.
+waited 3 s on strip: the words did not change
+picture 83-handover.jpg | The Bunk Room heater is clicking on and off every few seconds.
+waited 3 s on handover: the words did not change
+counts {"nexts":5,"moveOn":0,"decisions":7,"tests":9,"firstAction":38.478,"longest":15.14310000000894,"seconds":277.276799999997}
+record {"sends1":3,"failed":["open","water","copy"],"round1":true,"j2":"A","j5":"A","j6":"A","alarm":2,"sends2":3}
+steps start told-1 told-2 told-3 sending round1 round1 sending round1 sending round1-done round2-new round2 sending round2 sending round2 testing strip round2 sending round2 testing strip handover
+on the device {"mark":{"stripe":"teal","flag":"fern"},"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["door","pillar"],"airKept":"pillar","third":false},"pipes":{"sends1":3,"failed":["open","water","copy"],"round1":true,"j2":"A","j5":"A","j6":"A","alarm":2,"sends2":3}} | {"done":[0,1,2],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.measure":1,"sensor.source":1,"pipes.fail":1,"pipes.trace":1,"pipes.verify":1},"card":0,"told":0}
+picture 084-base-before-brains.jpg | The heat data was running out of an open pipe end. You sent it to the heat funnel and put the heat on the Bunk Room wall.
+plates hunt pipes brains opening
+---- 3-wrong-brain
+42 of 42 sentences are in WORDS-WRITTEN.md letter for letter
+picture 85-told-1.jpg | Keeper has three cards, and each one is a different brain. Idris plugged them in without any labels.
+waited 3 s on told-1: the words did not change
+picture 86-told-2.jpg | Click a card to lift it, and read its back.
+picture 87-slip.jpg | Click a card to lift it, and read its back.
+the slip covers nothing that can be pressed
+picture 88-card-back.jpg | Click a card to lift it, and read its back.
+waited 3 s on card-back: the words did not change
+picture 89-told-3.jpg | You can run a day again with any card. Nothing on this bench changes the real base until you keep it.
+waited 3 s on told-3: the words did not change
+picture 90-bench-heat.jpg | You can run a day again with any card. Nothing on this bench changes the real base until you keep it.
+picture 91-heat-found-running.jpg | The Pattern brain switched the heater on and off 14 times. The room swung between 12 and 24 degrees, and Idris woke up four times.
+picture 92-heat-found.jpg | The Pattern brain switched the heater on and off 14 times. The room swung between 12 and 24 degrees, and Idris woke up four times.
+heat-found: pattern on last gives cross, as the model says
+picture 93-line-card-in.jpg | The Pattern brain switched the heater on and off 14 times. The room swung between 12 and 24 degrees, and Idris woke up four times.
+picture 94-heat-line-8-running.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.Engineers call each of these brains a model, and a model is built for one kind of job.
+picture 95-heat-line-8.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.Engineers call each of these brains a model, and a model is built for one kind of job.
+heat-line-8: line on last gives cross, as the model says
+picture 96-model-word.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.Engineers call each of these brains a model, and a model is built for one kind of job.
+waited 3 s on model-word: the words did not change
+picture 97-line-at-19.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.
+picture 98-heat-line-19-running.jpg | With your line at 19 degrees, the heater was on for 6 hours. The room stayed close to the line, and Idris slept well.
+picture 99-slip.jpg | With your line at 19 degrees, the heater was on for 6 hours. The room stayed close to the line, and Idris slept well.
+the slip covers nothing that can be pressed
+picture 100-heat-line-19.jpg | With your line at 19 degrees, the heater was on for 6 hours. The room stayed close to the line, and Idris slept well.
+heat-line-19: line on last gives tick, as the model says
+picture 101-heat-kept.jpg | The heater in the real Bunk Room now follows your line.
+picture 102-jobs.jpg | The heater in the real Bunk Room now follows your line.
+picture 103-power-job.jpg | Today the sun starts to fade at 13:00.
+picture 104-power-line-sunny-running.jpg | The Line brain passed the day called “A sunny day”.
+picture 105-power-line-sunny.jpg | The Line brain passed the day called “A sunny day”.
+power-line-sunny: line on sunny gives tick, as the model says
+picture 106-power-line-calm-running.jpg | The Line brain passed the day called “A calm night”.
+picture 107-power-line-calm.jpg | The Line brain passed the day called “A calm night”.
+power-line-calm: line on calm gives tick, as the model says
+picture 108-today-forecast.jpg | Today the sun starts to fade at 13:00.
