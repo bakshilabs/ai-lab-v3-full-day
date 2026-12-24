@@ -260,3 +260,74 @@ The writer writes every sentence below. Each keeps Florence reliable: she report
 **W-N1.** The opening, the small still button that leaves the tram ride, shown only to a child who has seen the ride before (N1 of `NEW-WORDS.md`). At most 20 characters.
 
 **W-N3.** The final challenge, Florence's band when the day hands a sheet to the mayor (N3 of `NEW-WORDS.md`): one sentence for each of three sheets, the six slips at dawn, the three families and the two orders for the doors. Each says what the mayor has to decide there and gives no advice. At most 110 characters each.
+
+## Round 2
+
+Written on 24 December 2026 by the same design agent, after the builders carried out the plan above. It was judged from the sheet of the whole play at 1280 by 720 made after the last change of code (`pictures/play-straight-1280x720-20261224T124006`) and from eight of its pictures opened at full size: the cap being repainted, a night look ahead of level 5, the opening square of level 4, the last picture of the final challenge, the evening of My Mars City, the debrief board, the postcard and the last picture with Earth. The plays at 1366 by 768 and back from the map were not opened again; the builder's notes say they had no faults. Movement, sound and glow were not judged. This is the last round, so it holds only what still stands between the game and a yes.
+
+### The four answers again
+
+1. **Is it long enough? Yes.** Nothing has changed here.
+2. **Does it need more activities or scenes? No.** The ending now has its scenes: the cap is repainted in view, the city is lit at the Town Hall door, and the last picture is a real last picture.
+3. **Am I proud of it? Yes, once the three repairs below are made.** One of them is not a matter of taste: Florence says something untrue in My Mars City, and that may not go to children.
+4. **Am I impressed by the experience? Yes.** The last picture now does what the last picture of eighteen games should do: five backs turned to a blue point in the sky, with Noor's arm showing where to look.
+
+### The round 1 faults: does each pass condition hold?
+
+1. **The last picture with Earth: yes.** Earth is a pale blue disc with a halo in clear sky, nobody faces the camera, Noor points, the fairy lights are dim and pale, and the two new sentences are in place. One small thing is left (repair C below).
+2. **The postcard: yes.** No back to the camera, the fountain runs, the tram's windows are lit, the flag flies and the sign plates are gone. The sky is still nearer night than blue sunset; it is accepted.
+3. **The sign plates: yes.** Level 4's square is clear and the dry fountain can be seen.
+4. **The dark pictures: yes.** Tomas's face can be read in the night look ahead, the Town Hall door is warm and close with Abacus in the open, and the evening of My Mars City shows its ground and its pieces.
+5. **Switching Abacus on: yes.** The cap is repainted close up beside Noor, with Florence's new sentence.
+6. **The dark screen: accepted.** The builder reports two pictures at 1366 by 768 in which the veil was still up on this slow machine. The sentences now wait for the veil, which was the harm. Nothing more is asked.
+7. **Florence's sentence during a look ahead: yes.** The band says that a look ahead is running.
+8. **"0 of 50": taken from the builder's notes as done; not opened.**
+9. **Three bells: yes.** One bell hangs at the door in the final picture, with Abacus's own small bell on its panel.
+10. **Level 4's square: yes.**
+11. **Noor's face behind the clipboard: yes.** Her whole face is clear of the board.
+12. **The third answer of question 1: taken from the notes as done; not opened.**
+13. **The name plate reading "768": yes.** It reads the city's name.
+14. **Two undo buttons: withdrawn.** I was wrong in round 1: the two round buttons with bent arrows turn the view, and there is no redo. See repair B.
+15. **The city map's lines: taken from the notes as done; not opened.**
+
+### What remains, with the exact change
+
+**Repair A. Florence says the lamps are on when the child's rule has switched them off (`levels/7-my-mars-city/level.js` and `settlement.js`).** This must be repaired before any release, because Florence is never wrong.
+
+- When the child chooses "Evening" and the rule on the signpost says that the lamps are off at night, Florence says the writer's existing sentence for lamps off, and never the sentence about the wind and the batteries keeping the lamps on.
+- The same test is made the other way: when the child changes the lamps rule while it is evening, Florence's sentence in the band changes at once to match what the picture shows.
+- If the settlement has too little power in the evening and some lamps are dim, Florence says the existing sentence for that case and not either of the other two.
+- Pass condition: three pictures of the evening, one with the rule on, one with the rule off, and one changed from on to off while it is evening. In each, the sentence in the band is true of the picture.
+
+**Repair B. The two view-turning buttons look like undo and redo (`levels/7-my-mars-city/level.js`).**
+
+- Replace the bent arrow on each with a drawing of a small flat square seen from above with one curved arrow round it, pointing left on the first button and right on the second. The arrow goes more than half-way round the square, so that it reads as turning and not as going back.
+- Each of the four round buttons (turn left, turn right, nearer, further) gets a spoken label and, while the pointer is on it, the same label as white words with a dark edge above the button, as "Evening" has now. The words are W-R1 to W-R4.
+- No "Do it again" button is made, and W-M1 is not used.
+- Pass condition: one picture of the row with the pointer on each of the four buttons in turn, and no button in My Mars City carries a bent arrow except none at all (the band's "Undo" is a word).
+
+**Repair C. The flag in the last picture (`levels/8-closing/scene.js`).** In `210-closing-earth-2.jpg` the flag fills the top left quarter, is cut by two edges, lies behind Noor's head and has the map button on it.
+
+- In the two last steps only, draw the flag at most 200 pixels wide at 1280 by 720 (214 at 1366 by 768), whole inside the picture, with its left edge at least 96 pixels from the left edge and its top at least 24 pixels from the top, and with no head, arm or rib in front of it. If the flagpole cannot give that from this camera, move the pole for these two steps to the terrace's left rail.
+- Nothing else in the picture changes: Earth, the people and the lights stay exactly as they are.
+- Pass condition: one picture of the last step at each size.
+
+### Decisions on what was not done and what was raised
+
+- **"Do it again" has no button.** Right. It is withdrawn; see repair B.
+- **Four round buttons without labels.** They get them; see repair B.
+- **No enamel signs in close scenes.** Accepted, as the plan allowed. The signs are seen on the city map and at the end of Mayor for a Day.
+- **Florence's sentence with the lamps rule off.** Repair A. It is the one change that must not be left.
+- **Noor's hair cut by the left edge at 1280 by 720.** Accepted. Her face is whole, and a head at the edge of a close picture is ordinary framing.
+- **The veil caught in two pictures at 1366 by 768.** Accepted; see fault 6.
+
+### Words needed, round 2
+
+The writer writes each. Lengths are the most characters allowed, with spaces.
+
+- **W-R1.** My Mars City, the round button that turns the view to the left: its spoken label and the words shown above it under the pointer. It must say that it turns the view to the left. At most 16 characters.
+- **W-R2.** The same for the button that turns the view to the right. At most 16 characters.
+- **W-R3.** The same for the button that brings the view nearer. At most 12 characters.
+- **W-R4.** The same for the button that takes the view further away. At most 12 characters.
+
+No new sentence is needed for repair A, because the notes say that the writer's sentence for lamps off already exists. If no sentence exists for dim lamps in the evening, the builder asks for it in `NEW-WORDS.md` and shows the lamps-off or lamps-on sentence only when it is true.

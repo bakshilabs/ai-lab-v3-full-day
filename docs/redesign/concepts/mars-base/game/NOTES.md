@@ -13,8 +13,8 @@ Run `export NODE_PATH=$(npm root -g)` first. Every script starts its own small s
 
 ## What was checked
 
-- The whole game at 1280 by 720, from the title to the three choices and "Replay Mission": no faults, `pictures/whole-1280x720-20261224T095410`, after the proud plan.
-- The whole game at 1366 by 768, the same way: no faults, `pictures/whole-1366x768-20261224T110600`, after the proud plan.
+- The whole game at 1280 by 720, from the title to the three choices and "Replay Mission": no faults, `pictures/whole-1280x720-20261224T124835`, after Round 2 of the proud plan.
+- The whole game at 1366 by 768, the same way: no faults, `pictures/whole-1366x768-20261224T135908`, after Round 2 of the proud plan.
 - The studio, the closing, the map of Mars, the three choices and "Replay Mission" (`--from 7`): no faults, `pictures/whole-1280x720-20261224T042913`.
 - Every field of the record changed in turn (`field-check.mjs`): no faults, `pictures/fields-1280x720-20261224T090752`.
 - Every toy and every plate of the base view clicked on its middle (`toys-check.mjs`): no faults.
@@ -43,8 +43,6 @@ The part played inside the joined game is the same page as in its own folder, in
 
 ## What is still weak
 
-- A sentence for the base view before The Night Fault, and a name for the closing's plate, are still wanted. They are in `NEW-WORDS.md`.
-- The shared slip after "Replay Mission" shows its note [S1], because `../../mars-chapter/shell/words.js` still holds the note. The words are written in the `WORDS-WRITTEN.md` beside it.
 - The title's picture is mostly haze with pale stripes. It belongs to the shared `world/mars/arrive3.js`.
 - Points for the design agent are in `QUESTIONS.md`.
 
@@ -78,3 +76,14 @@ An independent design agent judged the joined game and wrote `PROUD-PLAN.md`. It
 - **W319 is not used.** It says that something is wrong at the power sensor, and it would stand on the base view before the child has found that cause in The Night Fault. The closing's sentence about the child's own storm stands there, as before.
 - **The closing's plate has no name.** It is the outlined plate after the studio, and no name for it is written (`NEW-WORDS.md`).
 - **`[S1]` and the haze of the title** are in shared files that this game may not change (F1 and F11). The points 2 to 6 of F12 are only recorded in the plan.
+
+## Round 2 carried out (24 December 2026)
+
+This was the last round. Its four points are in `PROUD-PLAN.md`, R2.3.
+
+- **1, the slip after "Replay Mission".** The main session put the written sentence into the shared shell. The picture and both whole plays show no square bracket.
+- **2, the base view before The Night Fault.** W319b stands there. W319 is used nowhere.
+- **3, the closing's plate.** It is called "Supper and looking back" (N3), by the same rule as the other plates. The name stands under the plate, clear of Mei's face. In the play at 1366 by 768 it stood over the plate and across her body, so afterwards the rule that places a name was made to look at whole people and not only at heads. All eight base views were then pictured again at both sizes (`pictures/round-2-names-1366` and `pictures/round-2-names-1280`), but the game was not played whole again after that one change of a label's place.
+- **4, the studio's table.** The rover with its load and Scoot's resting place moved 1.3 to the west. **The table moved 0.62 and not 1.3**, because at 1.3 the catalogue hid it almost wholly. At 0.62 no ring touches it and about half of it is seen beside the catalogue. The gap between the catalogue and the first ring is about 55 pixels and the table is about 80 wide, so no move to the west alone can show all of it. This part of the pass condition does not hold.
+
+The four places with the full look are in `pictures/round-2/sheet-all.jpg`. The whole game was played again at both sizes with no faults: `pictures/whole-1280x720-20261224T124835` and `pictures/whole-1366x768-20261224T135908`. These plays were drawn without the glow and with fewer points.

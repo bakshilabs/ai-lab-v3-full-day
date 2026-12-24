@@ -1477,3 +1477,19 @@ For the builder: choose the reply and the hint by the litres shown under the sec
 - Six slips at dawn: Six jobs are waiting for your stamp. Click each slip to say yes to that job.
 - Three families: Three families have arrived. Give each family one of the three homes, and then click the stamp.
 - Two orders for the doors: Two orders about the doors say different things. Read them both, and then decide whether the doors open.
+
+## Proud plan, round 2
+
+Written on 24 December 2026 for the "Words needed, round 2" section of `game/PROUD-PLAN.md`. The same forms apply as at the top of this file.
+
+**W-R1.**
+> Turn view left
+
+**W-R2.**
+> Turn view right
+
+**W-R3.**
+> Move closer
+
+**W-R4.**
+> Move away

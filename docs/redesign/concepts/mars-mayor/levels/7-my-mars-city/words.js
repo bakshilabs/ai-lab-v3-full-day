@@ -179,5 +179,11 @@ export const W = {
   "Noon",
   "Evening"
  ],
+ "viewButtons": [
+  "Turn view left",
+  "Turn view right",
+  "Move closer",
+  "Move away"
+ ],
  "hood": "Neighbourhood pictures"
 };
