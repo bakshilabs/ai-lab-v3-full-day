@@ -41,7 +41,7 @@ export const W = {
   "Too little power": "There is not enough power for the last buildings, so their lamps are dim and a resident is pointing to an empty square.",
   "Plenty of power": "There is plenty of power, and everything is glowing.",
   "Relay": "The mast is sending light to the dishes that can see it.",
-  "Evening": "The sun’s power has faded, so the wind and the batteries are keeping the lamps on."
+  "Evening": "Evening has come and the sun’s power has faded, but the lamps are still on."
  },
  "arms": [
   {

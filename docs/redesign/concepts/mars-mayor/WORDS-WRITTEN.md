@@ -1493,3 +1493,7 @@ Written on 24 December 2026 for the "Words needed, round 2" section of `game/PRO
 
 **W-R4.**
 > Move away
+
+**W-R5.**
+This replaces the evening sentence for the lamps-on state (the lamps rule is on).
+> Evening has come and the sun’s power has faded, but the lamps are still on.
