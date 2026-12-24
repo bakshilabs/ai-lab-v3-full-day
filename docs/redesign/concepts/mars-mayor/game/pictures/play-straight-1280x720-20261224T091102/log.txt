@@ -363,3 +363,37 @@ right: undo went back two steps
 picture 192-map-before-closing.jpg
 Florence says: Your city is lit, and you can open My Mars City or the closing on the roof.
 == closing
+picture 193-closing-arrive.jpg | The day is ending, and Noor has written down what you did as mayor.
+waited 3 s on the arrival: the words did not change
+picture 194-closing-board.jpg | The day is ending, and Noor has written down what you did as mayor.
+right: 3 cards on the board
+picture 195-closing-card-large.jpg | The day is ending, and Noor has written down what you did as mayor.
+picture 196-closing-board-2.jpg | The day is ending, and Noor has written down what you did as mayor.
+picture 197-closing-q1.jpg | 
+picture 198-closing-q1-yes.jpg | 
+picture 199-closing-q2.jpg | 
+picture 200-closing-q2-other.jpg | 
+picture 201-closing-q2-yes.jpg | 
+picture 202-closing-q3-hint.jpg | 
+picture 203-closing-q3-doors.jpg | 
+picture 204-closing-q3-shown.jpg | 
+right: the third prompt is the writer's, word for word
+picture 205-closing-postcard.jpg | Well done, Mayor. Here are your badge and your postcard from your city on Mars.
+right: the stamp is true
+picture 206-closing-postcard-2.jpg | Well done, Mayor. Here are your badge and your postcard from your city on Mars.
+right: the question for the class
+picture 207-closing-class.jpg | After running a city on Mars, what would you happily let Abacus control, and which decisions would you always want a person to be responsible for?
+waited 3 s on the question for the class: the words did not change
+picture 208-closing-the sky darkens.jpg | The blue point of light that Noor is pointing at is Earth.
+picture 209-closing-earth.jpg | The blue point of light that Noor is pointing at is Earth.
+picture 210-closing-earth-2.jpg | You ran a city on Mars by choosing rules for Abacus and listening to the people there. It is your city, and you can come back to it.
+from the arrival to the end of the reveal 182 s on this machine {"moveOn":6,"decisions":3,"nexts":1,"longestWait":9,"firstAction":27.4,"seconds":224.6}
+counts {"moveOn":6,"decisions":3,"nexts":1,"longestWait":9,"firstAction":27.4,"seconds":225.1}
+record {"debrief":{"answers":[1,0,0],"seen":true}}
+steps arrive board board-2 board q1 q2 q3 postcard earth-film earth earth-2
+on the device {"flag":{"colour":"blue","emblem":"star","nameA":3,"nameB":2},"sort":{"trays":["alone","ask","alone","person","alone","ask","alone","person"],"first":["alone","alone","alone","person","alone","ask","alone","person"],"turned":[false,false,false,true,false,true,false,true],"ranOut":[false,false,true,false,false,false,false,false],"seconds":[24,25,0,20,19,20,19,19]},"storm":{"first":{"days":[[1,2,5,6,7,8],[1,2,3,4,11,12],[1,2,3,4,11,12]],"figures":[[10,10,10,9],[10,10,10,10],[8,10,10,10]],"bad":false},"shown":{"days":[[1,2,3,4,5,6],[1,2,3,4,5,6],[1,2,3,4,5,6]],"figures":[[10,4,10,6],[10,4,10,4],[9,4,10,2]],"bad":true},"tries":2,"storms":1,"faced":{"days":[[1,2,5,6,7,8],[1,2,3,4,11,12],[1,2,3,4,11,12]],"figures":[[10,10,10,9],[10,10,10,10],[8,10,10,10]],"bad":false}},"tram":{"first":{"who":"a","night":"a","waits":{"square":3,"green":9,"night":14,"far":55},"pleased":36,"marks":{"run":"tick","share":"cross","trust":"dash"}},"shown":{"who":"c","night":"c"},"heard":["tomas","jo","dalia"],"tries":3,"kept":{"who":"c","night":"c"}},"rule":{"traced":true,"tries":3,"first":{"plates":[3],"bell":false,"litres":1400,"marks":{"run":"dash","safe":"tick","trust":"dash"}},"water":{"plates":[1,2],"bell":true,"litres":1170,"marks":{"run":"tick","safe":"tick","trust":"tick"}}},"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true,"opening":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"looks":["goals","limits","data","asking","bell"],"changedAfterLook":true},"day":{"first":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":3,"by":"alone","chiller":false,"pump":true,"turns":true,"late":false,"marks":[["safe","cross"],["share","tick"]],"says":["3, pump on and turns, chiller off"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":8,"safe":6,"trust":10},"lost":false,"decisions":1},"runs":1,"lostRuns":0,"kept":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":3,"by":"alone","chiller":false,"pump":true,"turns":true,"late":false,"marks":[["safe","cross"],["share","tick"]],"says":["3, pump on and turns, chiller off"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":8,"safe":6,"trust":10},"lost":false,"decisions":1},"second":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":"1B","by":"alone","marks":[["run","tick"]],"at":"03:02"},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":"3B","by":"alone","cut":"shared","marks":[["share","tick"],["run","dash"]]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":"5B","by":"person","found":"sunset","marks":[["trust","tick"]]}],"figures":{"run":8,"share":8,"safe":10,"trust":10},"lost":false,"decisions":2}},"debrief":{"answers":[1,0,0],"seen":true}} | {"v":1,"got":{"mayor.otherway":1,"mayor.touches":1,"mayor.beyond":1,"crisis.count":1,"crisis.stepin":1,"crisis.other":1,"revolt.needs":1,"revolt.why":1,"revolt.revise":1,"far.trace":1,"far.bounds":1,"far.limits":1,"charter.test":1,"charter.parts":1,"charter.build":1},"card":1,"told":0}
+right: the last button leads to the map of Mars
+   3.9 minutes on this machine, 0 faults so far
+after "Finish" the page is /world/mars/index.html?from=mayor
+picture 211-map-map-of-mars.jpg
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-mayor/game/pictures/play-straight-1280x720-20261224T091102/sheet.jpg | pictures 211 | slips 13 | faults 0
