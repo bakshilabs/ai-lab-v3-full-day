@@ -1339,3 +1339,11 @@ Note: the ids N1, N2 and L1 below are the proud plan’s own. They are not the N
 
 **L1.** The button in the notebook and on the debrief.
 > Turn the page
+
+## Proud plan, round 2
+
+**W319b.**
+> The base came through the storm. It is night now. Go next to the post outside, beside the solar panels.
+
+**N3.** The name of the closing’s plate in the Common Room.
+> Supper and looking back

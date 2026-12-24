@@ -1,0 +1,7 @@
+---- 0-opening
+17 of 17 sentences are in WORDS-WRITTEN.md letter for letter
+FAULT: stopped: page.waitForTimeout: Target page, context or browser has been closed     at Object.waitForTimeout (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/game/play.mjs:9:285)
+1 faults in 0-opening
+FAULT: stopped: page.evaluate: Target page, context or browser has been closed
+no sheet browserContext.newPage: Target page, context or browser has been closed
+2 FAULTS

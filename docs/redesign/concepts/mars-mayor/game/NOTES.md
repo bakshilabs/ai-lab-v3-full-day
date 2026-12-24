@@ -9,3 +9,32 @@
 - **Checking.** `node shot.mjs --all --both` makes a picture of the map after each part. `node play.mjs 1280x720` plays the whole game with the mouse alone, and `--back` opens and closes every part of a finished game. `--from=N --state=<run>/state-<N - 1>.json` goes on from part N after a run that stopped. The port is 9510.
 - **The separate fact card is never dealt.** The fact stands on the back of the postcard, so `game.js` marks the discovery book's own card as given, as Mars Signal Crisis does. `play.mjs --back --state=<file>` opens a finished game from a real play's record.
 - **The last runs.** Whole plays with no faults: `pictures/play-straight-1280x720-20261224T014045/sheet.jpg` and `pictures/play-straight-1366x768-20261224T022533/sheet.jpg`.
+
+## Proud plan carried out (`PROUD-PLAN.md`, 24 December 2026)
+
+Every fault of the plan has been worked through. What was done in each part, with each figure that had to change, stands under the same heading in the `NOTES.md` of that part's folder. The signboards of the city map stand in the order of their rings, and no two lines cross. The words W-E1, W-E2, W-S1, W-L1, W-C1, W-C2, W-C3, W-D1, W-Q1, W-N1 and W-N3 are in place exactly as written.
+
+**Not done, and why.**
+
+- "Do it again" (W-M1) has no button, because My Mars City has no redo. The two round buttons with bent arrows turn the view to the left and to the right, so neither was removed. The design agent may want another drawing for them.
+- Four round buttons of My Mars City (turn left, turn right, nearer and further) have no spoken label, because no words have been written for them.
+- No small enamel sign of Mayor for a Day stands on the real thing in a close scene, because the city has none there and it would be new work. The plan allows this.
+
+**Repaired after the plan.**
+
+- The label "Evening" in My Mars City was cut by the right edge of the picture. It now ends at the edge of its button.
+- The count of toys in the final challenge missed the people and the bell, because they are staged after the page loads, so `mouse.mjs` reported a fault although they answered. Only the count was changed. `node toycheck.mjs` in that folder clicks each of them in the last picture.
+
+**Seen in pictures and left for the design agent.**
+
+- At 1280 by 720 the back of Noor's hair is cut by the left edge of the picture beside the clipboard and the questions. Her face is whole.
+- In the play at 1366 by 768 two pictures of level 5 (`135` and `148`) were taken while the short veil between two places was up. On this slow machine a drawn picture can hold the veil longer than its 0.35 seconds. Nobody has seen it on a fast computer.
+
+- In My Mars City, when the child's rule says that the lamps are off at night, a click on "Evening" still brings Florence's sentence that the wind and the batteries are keeping the lamps on (picture `189`). The writer's sentence for lamps off exists, and it could be used there instead.
+
+**The plays after the plan.**
+
+- Straight at 1280 by 720, after the last change of code, no faults: `pictures/play-straight-1280x720-20261224T124006/sheet.jpg`.
+- Straight at 1366 by 768, no faults: `pictures/play-straight-1366x768-20261224T104316/sheet.jpg`.
+- Back into every part from the map at 1366 by 768, no faults: `pictures/play-back-1366x768-20261224T115230/sheet.jpg`.
+- The careless mouse in each of the nine parts at 1280 by 720, no faults after the count was repaired: `../levels/<part>/pictures/mouse-1280x720-20261224T1*/sheet.jpg`. The joined game has no careless route of its own.

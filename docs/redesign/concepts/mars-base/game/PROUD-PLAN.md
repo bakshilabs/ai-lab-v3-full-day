@@ -220,3 +220,60 @@ One browser at a time, the full look for single pictures, the quick look for pla
 I looked at the contact sheets of every level's newest sample (`0-opening/…T225103`, `1-sensor-hunt/play-sample-…T040852`, `2-data-pipes/…T205838`, `3-wrong-brain/…T211114`, `4-fault-chase/…T213743`, `5-life-support-crisis/…T220850`, `6-one-cause/…T222453`, `7-mars-base-studio/…T223745`, `8-closing/…T225810`), at the sheet of `game/pictures/fields-1280x720-20261224T020349`, and at about thirty pictures at full size, among them nine of the whole play at 1280 by 720 and four at 1366 by 768. The two sheets of the whole plays are too long to read as one picture, so I judged the joined game from its base views, its last five pictures and its log.
 
 I did not play anything, run any script or render any picture, so every figure above is a figure to start from, and the pass condition written with it decides. I did not see the careless routes, a lost storm, a lost night, the second and third storms, the third hunt or the poor and empty records of the closing. I did not read every sentence of `WORDS-WRITTEN.md` against its picture. Movement, sound, music and the feeling of the clock have not been judged by anybody.
+
+# Round 2
+
+Written on 24 December 2026 by the same design agent, after an Opus builder carried out the plan above. Judged from `pictures/proud-full/sheet-all.jpg` (26 pictures with the full look), four pictures at full size (the studio's `03-piece-in-hand`, `04-first-room` and `09-lever-lights` in `../levels/7-mars-base-studio/pictures/sample-1280x720-20261224T073203/`, and `257-replay-ask` of the whole play), the logs of the two whole plays, and "Proud plan carried out" in `NOTES.md`. Nothing was played. This is the last round, so it lists only what stands between the game and a yes.
+
+## R2.1 The four answers
+
+1. **Is it long enough?** Yes, as before.
+2. **Does it need more activities or scenes?** No.
+3. **Am I proud of it?** Yes, on one condition that lies outside this game's folder: the slip after "Replay Mission" must not show "[S1: asks once...]" to a child (R2.3, item 1). Everything inside the folder that stood in the way in round 1 is mended. The base view now tells the child where to go, the studio's rooms are large enough to see into, the storm's result agrees with its gauges, the debrief reads in order on paper cards, and the two brains' figures can be read.
+4. **Am I impressed by the experience?** Yes. The five moments named in round 1 stand, and the studio now adds a sixth: a lever that lights rooms the child can see into. Wrong Brain is still the driest part, and that is accepted.
+
+Movement, sound, the feeling of the clock and the studio's speed with thirty pieces still have to be judged by a person who plays.
+
+## R2.2 The round 1 faults, one by one
+
+| Fault | Does its pass condition hold? |
+|---|---|
+| F1, W300 | Yes. The Storeroom shows a whole sentence. |
+| F1, [S1] | No. It still shows in `257-replay-ask`. It is in the shared shell (R2.3, item 1). |
+| F2, the base view | Yes for six of the seven states (`done-1` to `done-5`, `done-7`). Not for the state before The Night Fault (`done-6`), where the storm's card stands in place of W319, and not for the closing's plate (`done-8`), which has no name. Both are R2.3. |
+| F3, the studio | Yes. In `04-first-room` the room is about 125 pixels wide and Idris about 110 tall; in `03-piece-in-hand` all forty rings lie between the two panels; the sample is unchanged. |
+| F4, the storm's result | Yes. The gauges show 10, 10 and 9 with no triangle, and the sheet still gives 8, 6 and 3 as the lowest. |
+| F5, the debrief | Yes. The storm is read before the night, only the magnifiers are yellow, and the band has its own two sentences. |
+| F6, the fifteen tiles | Yes. Thin edges, no light, one band, and "14", "6" and both "0" are large. |
+| F7, the clock in Fault Chase | Yes, by the picture `open-data` and the builder's figure of 140 pixels. |
+| F8, the stripe and the flag | Yes. |
+| F9, toys in Data Pipes | Yes by the builder's count of 17; a still picture cannot show it. |
+| F10, question 1 | Yes. The orange line runs from the sensor through the base, and the way back under the pipe is right. |
+| F11, the title | Unchanged, shared, recorded. It does not stand between this game and a yes. |
+| F12.1, W280 | Yes. |
+
+## R2.3 What still stands, with the exact change
+
+1. **"[S1]" after "Replay Mission" (shared; for the main session, not for this game's builder).** Copy the written S1 from the `WORDS-WRITTEN.md` beside `../../mars-chapter/shell/words.js` into that file. Pass: `257-replay-ask` shows a whole sentence, and a search of the whole play's log finds no "[S" in any band or slip. This is the one thing a child would read as broken.
+2. **The base view before The Night Fault (`game/game.js`).** Decision: the builder was right not to use W319, and the fault was mine: the sentence I asked for names the power sensor and gives the cause away. W319 is withdrawn and never shown. When W319b is written (R2.4), it stands in the base view after Life-support Crisis in place of the storm's card. Until it is written, the storm's card stays, as now. Pass: `done-6` shows W319b, and it contains none of the words "sensor", "power" or "wrong".
+3. **The closing's plate has no name (`game/base.js`).** Decision: it gets a name, N3 (R2.4), shown by the same rule as every other plate: always while it has the turning outline, otherwise under the pointer. Until N3 is written the plate stays without a name, and W320, which already says that supper is in the Common Room, carries the child there. Pass: `done-8` shows N3 beside the outlined plate in the Common Room, clear of Mei's face.
+4. **The builder's table stands on the first pad of the studio's front row (`../levels/7-mars-base-studio/scene.js`).** In `03-piece-in-hand` the ring at the lower left lies on the table. Move the table, the crates and Scoot's resting place 1.3 units to the west, off the ground. Pass: in `03-piece-in-hand` no ring touches the table, and the table is still inside the picture, clear of the catalogue.
+
+Nothing else is to be changed. The points recorded as shared in F11 and F12 stay recorded.
+
+## R2.4 Words needed, round 2
+
+| Id | Where it stands | What it must say | Limit |
+|---|---|---|---|
+| W319b | The base view after Life-support Crisis and before The Night Fault | That the base came through the storm, that it is night now, and that the next place to go is the post outside, beside the solar panels. It must not say "sensor" or "power", and must not say that anything is wrong there. | 120 |
+| N3 | The base view, the name of the closing's plate in the Common Room | The name of the last part: the supper at which the crew looks back on the day. | 28 |
+
+W319 as written is not used anywhere. No other sentence is needed.
+
+## R2.5 Pictures to make afterwards
+
+`done-6` and `done-8` of the base view, `03-piece-in-hand` of the studio, and `257-replay-ask` once the shared words are copied in. One whole play at 1280 by 720 is enough, because items 2 to 4 change no route.
+
+## R2.6 What I looked at and what I did not
+
+I looked at the one sheet of 26 pictures in three parts and at four pictures at full size. I did not open the two long sheets of the whole plays, because their pictures are drawn without the glow and their logs end with "No faults."; I read the logs' ends only. I did not see the second storm, a lost night, the careless routes or the debrief with a poor record after the changes. The toys of Data Pipes and the film before the storm's result are taken on the builder's word and on two still pictures.

@@ -13,13 +13,13 @@ export const WORDS = {
   // finished.js
   create: 'Continue Creating', replay: 'Replay Mission', discoveries: 'My Discoveries',   // the owner's words: not to be changed
   toMap: 'Go to the map',
-  replayAsk: '[S1: asks once whether to play the mission again, and says that the postcard, the badge and the creative world are kept]',
+  replayAsk: 'Do you want to play the whole mission again from the beginning? Your badge, your postcard and the things you have created will be kept.',   // S1, the writer's words
   replayYes: 'Yes, play it again', replayNo: 'No, go back',
   book: 'My discoveries',                              // the discovery module's own words for its book
   backToChoices: 'Back',
   // creative.js
   undo: 'Undo', reset: 'Start again', leave: 'I have finished',
-  resetAsk: '[S2: asks once whether to clear everything made here and start again]',
+  resetAsk: 'Do you want to clear everything you have made here and start again?',   // S2, the writer's words
   resetYes: 'Yes, start again', resetNo: 'No, keep it',
 };
 export const wordsWith = (own) => ({ ...WORDS, ...(own || {}) });
