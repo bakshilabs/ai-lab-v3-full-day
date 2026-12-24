@@ -16,8 +16,18 @@ Each run writes to a new folder in `pictures/`, with its `sheet.jpg` and its `lo
 Every run in this list reached the end with "No faults." and no page error. The folders are in `pictures/`.
 
 - `node mouse.mjs --careless`, drawn quickly, with fewer points: `mouse-careless-1280x720-20261223T101817`
+- `node play.mjs --careless --short`, drawn quickly, with fewer points: `careless-1280x720-20261223T134908`
+- `node play.mjs --short`, the full look: `sample-1280x720-20261223T211114`
+
+`node mouse.mjs --careful --size 1366x768`, drawn quickly, also ended with no faults: `mouse-careful-1366x768-20261224T070424`.
+
+The sample path was also played at 1366 by 768 inside the joined game, drawn quickly. Its pictures are together in `pictures/in-the-joined-game-1366x768-20261224T054535/sheet.jpg`.
 
 ## The counts, from the sample path
+
+"Next" is pressed 5 times. 1 other presses only move on. There are 8 decisions and 14 tests. The brief expects 5 presses of "Next", at most 5 that only move on, and at least 6 decisions.
+
+The longest film and the time to the first action could not be measured fairly, because this machine draws only one or two pictures a second.
 
 ## "Finished when", point by point
 

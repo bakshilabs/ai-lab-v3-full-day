@@ -15,10 +15,18 @@ Each run writes to a new folder in `pictures/`, with its `sheet.jpg` and its `lo
 
 Every run in this list reached the end with "No faults." and no page error. The folders are in `pictures/`.
 
+- `node play.mjs --careless --short`, drawn quickly, with fewer points: `careless-1280x720-20261223T193349`
+- `node play.mjs --short`, the full look: `sample-1280x720-20261223T223745`
 
 `play.mjs` compares the rooms that power, water and heat reach with `hab/studio-model.js` after every lever.
 
+The sample path was also played at 1366 by 768 inside the joined game, drawn quickly. Its pictures are together in `pictures/in-the-joined-game-1366x768-20261224T054535/sheet.jpg`.
+
 ## The counts, from the sample path
+
+"Next" is pressed 0 times. 0 other presses only move on. There are 0 decisions and 0 tests. The level has no required number of decisions.
+
+The longest film and the time to the first action could not be measured fairly, because this machine draws only one or two pictures a second.
 
 ## "Finished when", point by point
 

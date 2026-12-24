@@ -44,18 +44,9 @@ The pieces are the owner's four from Eco Town: "Summer Sunday" in levels 1 and 6
 | `?map=7&choices` | The three choices. |
 | `?speed=` and `?fx=` | Handed on to the levels. |
 
-## What the shared world map needs
+## The town on the shared world map
 
-The town must be added in `docs/redesign/concepts/world/`, which was not changed from here.
-
-- **Id** `plan`, **name** "Community Planners". The words for its sign and its card (M8) are in Part D of `../WORDS-WRITTEN.md`.
-- **Order:** straight after `eco` and before `roads`, without giving the other games new numbers.
-- **Place on the board of true squares:** the middle at `[19.5, 7.5]` with radii `[4, 2.8]`. A lane leaves the Port Road at `[19.5, 11.5]` and runs north to `[19.5, 9.5]`. The proof that it fits is in `../yard/pictures/proof/`.
-- **Landmark:** the Old Bus in teal and cream, the Planning Hut on its deck with a flag, and four tall poles with coloured cloth between them.
-- **Finished** when the list in `planners.game.v1` on the device holds 7.
-- **Page:** `../community-planners/game/index.html`.
-- **Coming from this game:** the closing and the map open `../../world/index.html?from=plan`. Until the town exists, the world map does not know that word and opens as it does for a child who comes from nowhere.
-- **The opening's first step on the world map (W1)** is not played yet, because the town is not there. Point 2 of `../levels/0-opening/QUESTIONS.md` says who adds it.
+The town was added on 24 December 2026. "Round 2 and the world map" at the end of this file says how. The closing and the map open `../../world/index.html?from=plan`, and the world map then begins low over this town.
 
 ## What was checked
 

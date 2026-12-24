@@ -17,6 +17,13 @@ Each run writes to a new folder in `pictures/`, with its `sheet.jpg` and its `lo
 Every run in this list reached the end with "No faults." and no page error. The folders are in `pictures/`.
 
 - `node play.mjs --short`, without the glow: `sample-1280x720-20261223T080358`
+- `node play.mjs --careless --short`, drawn quickly, with fewer points: `careless-1280x720-20261223T183315`
+- `node play.mjs --again --short`, drawn quickly, with fewer points: `again-1280x720-20261223T184639`
+- `node mouse.mjs --careless`, drawn quickly, with fewer points: `mouse-careless-1280x720-20261223T191623`
+- `node mouse.mjs --careful --size 1366x768`, drawn quickly, with fewer points: `mouse-careful-1366x768-20261223T192422`
+- `node play.mjs --short`, the full look: `sample-1280x720-20261223T222453`
+
+The sample path was also played at 1366 by 768 inside the joined game, drawn quickly. Its pictures are together in `pictures/in-the-joined-game-1366x768-20261224T054535/sheet.jpg`.
 
 ## The counts, from the sample path
 

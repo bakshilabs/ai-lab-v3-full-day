@@ -1494,3 +1494,6 @@ The two other answers at each door of question 3 change, so their replies change
 **Q3.d3.c.** Door 3, the third answer.
 - Answer: The move suited everybody, but another plan looked nicer.
 - Reply: The cross in your first picture shows that the move did not suit everybody. Look for the face that is not happy.
+
+**worldAll.plan.** Florence on the shared world map when every town of chapter 1 is finished. It replaces the sentence of `worldAll` in `docs/redesign/concepts/world/words.js`, which gives a count of towns.
+> All the towns are finished. Click any town’s sign to visit it again.

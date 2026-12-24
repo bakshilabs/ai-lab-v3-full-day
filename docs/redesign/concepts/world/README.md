@@ -246,3 +246,12 @@ Reviewers of games 7, 8, 11 and 12 reported three things about the world map scr
 **"Next" on Festival Frenzy after Impossible Inventions.** This is the rule working as intended. The world map screen marks as next the first town of chapter 2 that is not finished on this device. The play script of Impossible Inventions starts from an empty device and plays only game 8, so game 7 was not finished there, and Festival Frenzy was rightly the next town. (The openings, unlike this screen, count every earlier game as finished; whether this screen should do the same when the child comes from a later game is a question for the owner, and nothing was changed.)
 
 **Checking.** `signs-check.mjs` opens this screen with eight records (chapter 1: all six, three, and a gap; chapter 2: seven, eight, only game 8, all twelve, and a gap) at 1280 by 720 and 1366 by 768, saves a picture of each and lists any sign that touches another, the music button, the band or the edge: `NODE_PATH=$(npm root -g) node signs-check.mjs signs-repair/after`. Before the repair every record had touching signs; after it none has. The pictures are in `pictures/signs-repair/before/` and `pictures/signs-repair/after/`, with a contact sheet of each.
+
+## The town without a number: Community Planners (24 December 2026)
+
+Community Planners (`plan`) stands in chapter 1 straight after Eco Town, on a small plot east of the river. It has no number, and the other towns keep 1 to 12.
+
+- **`state.js`** has a new list, `CHAPTER1`: `eco`, `plan`, `roads`, `sky`, `robot`, `wild`, `power`. Everything that follows the order of chapter 1 reads it: what counts as finished before a game, what is next, the ribbon, the signs. `ALL` and `EVERY` hold the new town too. `ORDER` is still the six numbered games, because Power City's opening gives each town of `ORDER` a sign from its own table of six places and would stop with an error at a seventh. A new page should use `CHAPTER1`.
+- **`world.js`** gives the town as `n` a value that is written as nothing and is never less or more than a number. A page that writes `${t.n}` writes nothing, and a page that asks for the towns with `t.n <= 6` finds the same six as before.
+- **The world map screen** shows its sign with the name only. In chapters 2 and 3 it has a round tick like the other towns of chapter 1.
+- The pictures are in `pictures/community-planners/town-1/`, and the check of the signs in `pictures/community-planners/signs-1/`.

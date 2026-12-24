@@ -17,8 +17,13 @@ Every run in this list reached the end with "No faults." and no page error. The 
 
 - `node play.mjs --short`, without the glow: `sample-1280x720-20261223T061320`
 - `node play.mjs --careless --short`, without the glow: `careless-1280x720-20261223T090622`
+- `node mouse.mjs --careless`, drawn quickly, with fewer points: `mouse-careless-1280x720-20261223T105601`
+- `node mouse.mjs --careful --size 1366x768`, drawn quickly, with fewer points: `mouse-careful-1366x768-20261223T133135`
+- `node play.mjs --short`, the full look: `sample-1280x720-20261223T205838`
 
 `hab/model-check.mjs` proves the arrivals and the seconds of every setting, that round 1 has one right setting and that round 2 has two.
+
+The sample path was also played at 1366 by 768 inside the joined game, drawn quickly. Its pictures are together in `pictures/in-the-joined-game-1366x768-20261224T054535/sheet.jpg`.
 
 ## The counts, from the sample path
 

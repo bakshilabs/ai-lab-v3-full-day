@@ -15,7 +15,7 @@ Both need `NODE_PATH=$(npm root -g)` and use port 9400. Every run writes a new f
 
 ## The rule for the turning outline
 
-It is "Start" on the title. During the ride nothing has it. In the yard it is "Next". While the neighbours wait it is Amir's ring, because he stands nearest the middle, until the first click. Then nothing has it until two neighbours have been met, and then it is "Come inside". On the briefing it is "Begin".
+It is "Start" on the title. On the world map it is the sign of this game. During the ride nothing has it. In the yard it is "Next". While the neighbours wait it is Amir's ring, because he stands nearest the middle, until the first click. Then nothing has it until two neighbours have been met, and then it is "Come inside". On the briefing it is "Begin".
 
 ## Choices made where the brief left room
 

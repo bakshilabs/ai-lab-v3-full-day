@@ -114,3 +114,57 @@ The builder writes none of these. The writer writes them to the house rules in `
 | Q3.d2.b, Q3.d2.c | The same two places for door 2 (the ramp, Tovi, with Wilf or the twins). | The same two wrong readings, said for the ramp and Tovi. | 50 and 60 characters |
 | Q3.d3.b, Q3.d3.c | The same two places for door 3 (the bins, Amir), if `words.js` has a `d3` entry with answers of the same kind. | The same two wrong readings, said for the bins and Amir. | 50 and 60 characters |
 | M8 | The town's sign and card on the shared world map (fault 6). Not shown by this game. | The name of the place and one sentence about planning a neighbourhood for five neighbours, as `WORDS-WRITTEN.md` already foresees. | As the other towns' cards |
+
+# Round 2
+
+Written on 24 December 2026 by the same reviewer, after the builder carried out the plan above. This is the last round. It is judged from the contact sheets of the second straight play at 1280 by 720, the sheets of the map, of level 2, of door 3 and of all the question screens, and seven pictures opened at full size (the first card at door 3, Florence's proposal in level 2, the large debrief card, and the result paper and a discovery slip in level 1). The sheets at 1366 by 768 were not opened this time, and the careless path was not played again after the changes. Movement and sound are still not judged.
+
+## The four answers again
+
+1. **Is it long enough?** Yes, as before.
+2. **Does it need more activities or scenes?** No. The one missing scene is still the place on the shared world map, which is the section after this one.
+3. **Am I proud of it?** Yes. The code in square brackets is gone, both eyes and the mouth of every face at door 3 are clear, the large debrief card carries a whole sentence and a close button, question 3 now offers three answers that a child has to weigh against the ticks and the cross on the sheet, and the map's band is one quiet row during the mission.
+4. **Am I impressed by the experience?** Yes. Florence's proposal in level 2 was the screen I trusted least, and it now reads at a glance: solid pale blocks that can be counted, with the child's own frames faint behind them.
+
+## What the builder did differently or left, and the decision on each
+
+| The builder's choice | Decision |
+|---|---|
+| "See the arrival again" waits for the end of the mission, like "Replay Mission". | Agreed. The plan contradicted itself, and three buttons in the middle of the mission is the reading that matters. |
+| In level 2 the lines of Florence's plan that stand behind a nearer block are left out. | Agreed. It is the reason the proposal is now easy to read. |
+| The faces in level 4 stand 10 pixels higher, up to 4 pixels further left, and the words above them 12 pixels higher. | Agreed. |
+| A trade-off card in the Mission Debrief is 560 pixels wide. | Agreed. Three lines fit and the close button is clear. |
+| Level 1's result paper begins 92 pixels down. | Agreed. It covers no face and no plot. |
+| In level 1 a house on the far right meets the edge of the wider result paper. | Left as it is. In the picture the paper begins at 925 and the nearest house ends at about 910; a house that touches the paper's edge is still told by its roof and colour, and the paper can be read whole. |
+| The discovery slip covers part of the heads of Greta, Wilf and Marta while it shows. | Left as it is. The slip shows for a few seconds, the child is reading it, and every other free place on that screen is either the table, the tray of pieces or the wall where the photographs hang. |
+| At door 3 the turning outline round the first face crosses that face's yellow tab. | Left as it is. The outline and the tab point at the same thing, and the face inside is clear. |
+
+## Faults that still stand in the way
+
+None inside this game's folder. Two things remain before a release, and neither is a design decision.
+
+1. **The place on the shared world map** (fault 6 of round 1). The next section says exactly what is needed.
+2. **One careless play at 1280 by 720** should be run again before release, because the result papers, the slip and the cards of level 4 all moved after the last careless play. It needs no change to any file; if it shows a fault, it is reported and not worked round.
+
+## Words needed in round 2
+
+| Id | Where it stands | What it must say | Length limit |
+|---|---|---|---|
+| worldAll.plan | `docs/redesign/concepts/world/words.js`, `worldAll`: Florence on the world map when every town of chapter 1 is finished. It now says "All six towns are finished", which is no longer true with a seventh sign. | The same as now, without a count of towns. | 80 characters |
+
+No other new sentence is needed. M8 is already written in `../WORDS-WRITTEN.md` (Part D).
+
+# The town on the world map
+
+**The owner has not decided** where Community Planners stands in the order or on the map. What follows is the director's recommendation, which the owner's instruction of 22 December allows building on: straight after Eco Town in the order, on the plot that the yard's builder has already proved to fit. That plot is not next to Eco Town on the board; it lies east of the river, and the child reaches it from Eco Town by the ride over the lower bridge that the opening already plays. No new plot is to be invented beside Eco Town. The builder must be someone who is allowed to change `docs/redesign/concepts/world/` and `docs/redesign/concepts/city-streets/journey/world.js`, and changes nothing inside `community-planners/`.
+
+1. **The town's entry** in the list of towns in `../city-streets/journey/world.js`, placed straight after the entry for `eco`: id `plan`, name "Community Planners" (M8's name, unchanged), middle `c: [19.5, 7.5]`, radii `r: [4, 2.8]`. It has no number: the other towns keep their numbers 1 to 12, and the sign for `plan` leaves the number out and shows only the name. Its ground colour before it is finished is the pale grey of concrete, `#d6d3cc`, and its colour when finished is the same green as Eco Town's, `#8fd65c`.
+2. **The lane:** one road from the Port Road at `[19.5, 11.5]` north to `[19.5, 9.5]`, in the same width and colour as the other lanes. The proof that the plot and the lane touch no other town is `../yard/pictures/proof/world-map-land-1280.png`.
+3. **The landmark** on the plot, in the block style of the other towns' landmarks and no taller than Eco Town's: the Old Bus in faded teal with a cream roof, the Planning Hut on its deck with a flag, and four tall poles with coloured cloth between them.
+4. **The order** in `world/state.js`: `ORDER` becomes `['eco', 'plan', 'roads', 'sky', 'robot', 'wild', 'power']`. A child who has finished Eco Town therefore sees "Next" on Community Planners.
+5. **Finished and started** in `world/state.js`: the device key is `planners.game.v1`. The town is finished when its list of steps holds 7, and started when the list holds any step. Use the file's own `steps()` reader, as chapter 2 does.
+6. **The page** the sign opens: `../community-planners/game/index.html`. The address word for coming back is `from=plan`, which this game already sends; the camera then starts low over this plot.
+7. **The sign's place** in `world/world-map.js` and `world/signs2.js`: `plan: [wx(19.5), 26, wz(7.5)]`. Run `signs-check.mjs` once; if the sign touches City Streets' or Wildlife Detective's sign at 1280 by 720 or 1366 by 768, raise or lower only this sign's height, in steps of 2, between 20 and 34, until it does not.
+8. **The words.** The sign uses M8's name and the shared words "Next", "Carry on" and "Finished" that every sign uses. The world map has no card, so M8's two card sentences are not used there; they are for the game's card on the start page, both sentences unchanged, when the owner asks for the game to be released. `worldAll` needs the writer's new sentence above.
+9. **After the town exists**, this game needs nothing changed: the joined game looks for a town with the id `plan` when it starts and then plays the world map step of its opening. That step (W1 in `../levels/0-opening/QUESTIONS.md`) has never been played, so the first whole play after the town is added must begin from the title and include it.
+10. **Check with pictures:** the world map with nothing finished, with only Eco Town finished (Community Planners shows "Next"), with Community Planners finished (full colour and a tick), and with all seven finished; each at 1280 by 720.

@@ -1,6 +1,8 @@
 // Build an accountable Abacus: every word of the level, copied word for word from ../../WORDS-WRITTEN.md by its W number. Nobody edits a word here: the writer's file is changed and this file is copied again.
 export const W = {
  "W186": "The city is using the rule book that Noor, the Town Clerk, set, and you can change it.",
+ "W-D1": "Back to the newest day",
+ "W-N3": ["Six jobs are waiting for your stamp. Click each slip to say yes to that job.", "Three families have arrived. Give each family one of the three homes, and then click the stamp.", "Two orders about the doors say different things. Read them both, and then decide whether the doors open."],
  "W192": "Today the rebuilt Abacus runs the city by your rule book. Anything the rule book gives to a person will come to you.",
  "W193": "You can stop the day at any time to change the rule book. Click the card with the rules to do it.",
  "W191": "Send a tram",

@@ -23,5 +23,5 @@ export const W = {
   "E4": "Wheel",
   "E5": "Mountain"
  },
- "skip": "[N1]"
+ "skip": "Skip the tram ride"
 };

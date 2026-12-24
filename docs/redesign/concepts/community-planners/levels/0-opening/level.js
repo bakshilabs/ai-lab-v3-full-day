@@ -1,12 +1,15 @@
 // Community Planners, the opening (BRIEF.md in this folder): the title, the ride with Greta, the grey yard with the five neighbours, and the mission briefing in the hut.
-// The world map (step 2 of the brief) is not played until the shared map has the town `plan`, so the opening goes from "Start" straight to the ride. The words are the writer's (words.js).
+// After "Start" the world map is played (step 2 of the brief): the shared map has had the town `plan` since 24 December 2026. The words are the writer's (words.js).
 import { $, btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
-import { setScene, start, newScene, drawSky, renderer, QS, view, cam, THREE } from '../../../level-kit/stage.js';
+import { setScene, start, newScene, plate, drawSky, renderer, QS, view, cam, THREE } from '../../../level-kit/stage.js';
 import { cornerButton } from '../../../pressable/pressable.js';
 import { hold } from '../../../instruct/instruct.js';
 import { glass } from '../../../discovery/discovery.js';
 import { titleBeat } from '../../../world/title.js';
-import { mapLook } from '../../../world/arrive.js';
+import { mapLook, arrive } from '../../../world/arrive.js';
+import { worldState } from '../../../world/state.js';
+import { roundSign, SIGN_AT } from '../../../world/signs2.js';
+import { beep } from '../../../level-kit/sound.js';
 import { buildWorld, wx, wz } from '../../../city-streets/journey/world.js';
 import { DISCOVERIES } from '../../yard/discoveries.js';
 import { lightScene, clouds } from '../../yard/light.js';
@@ -39,9 +42,19 @@ const tray = (els) => setTray([...skipAll(), ...els]);
 async function held(words) { tray([]); await sleep(0.5); await hold([words], { say: (p) => says(p), tray: (els) => tray(els), button: btn }); G.moveOn++; }
 let left = false; function leave() { if (left) return; left = true; endFilm(); bedOn?.stop?.(); setTray([]); if (!AT) finish(0); setStep('end'); G.done = true; post('end'); }
 
-// ---- 1. the title: the world from the height of the map, under slow clouds. Nothing of the opening runs behind it --------------------------------------------------
-function title() { const s = newScene(190), at = [wx(4), 0, wz(-1)]; mapLook(s, { drawSky, renderer, THREE }); cam.far = 2000; buildWorld(s.g, { streets: true, finished: ['eco'] }); const sky = clouds(s, [[-70, 46, 40, 1.1], [60, 50, -40, 1.3], [90, 44, 70, 1], [-30, 52, -90, 1.2]], { op: 0.88 }); Object.assign(s, { eye: [at[0] - 10, 205, at[2] + 215], at, fov: 38, still: true, ao: 0.3, tick: (t) => sky.tick(t) }); setScene(s); setStep('title');
-  return new Promise((r) => { titleBeat({ name: W.NAME, onStart: () => { act(); r(); } }); }); }
+// ---- 1 and 2. the title over the cloud-covered world, and the world map: the clouds part, Eco Town is uncovered with its tick, the ribbon runs to the bus yard, and the sign of
+// this game appears last. A press on the sign brings the camera down to the yard and the ride begins; "Skip the ride" goes straight to the yard ----------------------------------------
+function world(AT_MAP) { const WS = worldState('plan'), s = newScene(330, mapLook(null)), eye = [-176, 392, 314], at = [-166, 0, 18] /* the height from which every opening of chapter 1 shows the map */, P = wx(19.5), Q = wz(7.5); mapLook(s, { drawSky, renderer, THREE }); cam.far = 2400;
+  { /* the sun's shadows cover the whole map, as on the world map screen */ const c = s.sun.shadow.camera, half = 360, k = half / 62, d = mapLook(null).sun; s.sun.target.position.set(-170, 0, 30); s.sun.position.set(-170 + d[0] * k, d[1] * k, 30 + d[2] * k); Object.assign(c, { left: -half, right: half, top: half * 0.75, bottom: -half * 0.75, far: 200 * k }); c.updateProjectionMatrix(); }
+  const map = buildWorld(s.g, { streets: true, done: WS.done }), signs = {}; for (const id of WS.done) signs[id] = roundSign(s, plate, id, 'tick', id === 'eco');
+  const sign = signs.plan = plate(s, '', SIGN_AT.plan, 'town wsign nonum'); sign.el.innerHTML = `<span>${W.NAME}</span> <em>${W.B.next}</em>`; sign.el.dataset.id = 'sign-plan'; sign.el.setAttribute('role', 'button');
+  return new Promise((r) => { let went = false; const go = (how) => { if (went) return; went = true; act(); setTray([]); for (const p of Object.values(signs)) p.hide = true; if (how === 'skip') { r('skip'); return; } beep(660, 0.1);
+      film(1.4, (k) => { const e = k * k * (3 - 2 * k); s.eye = eye.map((v, i) => v + ([P, 34, Q + 62][i] - v) * e); s.at = at.map((v, i) => v + ([P, 0, Q][i] - v) * e); }).then(() => r('go')); };
+    const ready = () => { sign.el.classList.add('tap', 'next'); sign.el.onclick = () => go('sign'); };
+    const arr = arrive({ THREE, scene: s, world: map, signs: (id) => signs[id] || null, state: WS, wait: true, note: (f) => beep(f, 0.12), done: ready });
+    const begin = () => { setStep('map'); flo(W.W1); setTray([quiet(W.B.skipRide, 'skip-ride', () => go('skip'))]); arr.begin(); if (AT_MAP) arr.finish(); };
+    let last = 0; Object.assign(s, { eye: [...eye], at: [...at], fov: 40, still: true, ao: 0.3, tick: (t) => { const dt = last ? Math.min(0.25, t - last) : 0; last = t; map.tick(t); arr.tick(t, dt); runFilm(t); } }); setScene(s);
+    if (AT_MAP) begin(); else { setStep('title'); titleBeat({ name: W.NAME, onStart: () => { act(); begin(); } }); } }); }
 
 // ---- 3. the ride -----------------------------------------------------------------------------------------------------------------------------------------------------
 function rideScene() { const s = lightScene('winterMorning', { half: 30, focus: [-30, 0, 13] }), R = buildRide(s, { sec: 12 }); { /* the road behind the first moment of the ride, with the last homes of Eco Town beside it */ const far = group(s.g); b(far, -96, -0.04, 13.7, 61, 0.08, 3.4, COL.road, { tex: 'road' }); for (let x = -125; x < -66; x += 3.2) b(far, x, 0.041, 13.7, 1.5, 0.01, 0.13, '#e3e1da', { sh: false }); for (let i = 0; i < 6; i++) { building(far, ['plain2', 'novak', 'plain1', 'halima', 'plain0', 'tovi'][i], { x: -75.2 - i * 7.2, z: 7.2, season: 'winter' }); building(far, ['halima', 'plain0', 'novak', 'plain1', 'tovi', 'plain2'][i], { x: -77.2 - i * 7.2, z: 21.4, ry: Math.PI, season: 'winter' }); } bake(far); }
@@ -75,9 +88,9 @@ async function briefing() { toys?.stop(); room(); const p = el('div', 'brief', '
 
 // ---- the order -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 const box = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-window.yard = { G, get step() { return G.step; }, film: filmAt, targets: () => ({ buttons: Object.fromEntries([...document.querySelectorAll('button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.press-corner'); }).map((e) => [e.dataset.id || (e.dataset.instruct ? `instruct-${e.dataset.instruct}` : e.classList.contains('world-start') ? 'start' : e.innerText), box(e)])) }), toys: () => (toys?.list || []).filter((t) => t.kind !== 'person' && t.kind !== 'tower').map((t) => { const p = new THREE.Vector3(); (t.hit || t.obj).getWorldPosition(p); const q = p.clone().project(cam), r = view.getBoundingClientRect(); return { kind: t.kind, at: [r.left + (q.x + 1) / 2 * r.width, r.top + (1 - q.y) / 2 * r.height], v: [t.obj.position.y, t.obj.rotation.z, t.obj.rotation.x].map((v) => v.toFixed(3)).join() }; }).filter((t) => t.at[0] > 250 && t.at[0] < 1000 && t.at[1] > 90 && t.at[1] < 560) };
-const AT_STEP = { title: () => title(), map: () => title(), ride: () => ride(0), bridge: () => ride(0.76), yard: () => yard(), briefing: () => briefing(), door: () => { yard(); } };
+window.yard = { G, get step() { return G.step; }, film: filmAt, targets: () => ({ buttons: Object.assign(Object.fromEntries([...document.querySelectorAll('button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.press-corner'); }).map((e) => [e.dataset.id || (e.dataset.instruct ? `instruct-${e.dataset.instruct}` : e.classList.contains('world-start') ? 'start' : e.innerText), box(e)])), Object.fromEntries([...document.querySelectorAll('.plate.tap[data-id]')].filter((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden').map((e) => [e.dataset.id, box(e)]))) }), toys: () => (toys?.list || []).filter((t) => t.kind !== 'person' && t.kind !== 'tower').map((t) => { const p = new THREE.Vector3(); (t.hit || t.obj).getWorldPosition(p); const q = p.clone().project(cam), r = view.getBoundingClientRect(); return { kind: t.kind, at: [r.left + (q.x + 1) / 2 * r.width, r.top + (1 - q.y) / 2 * r.height], v: [t.obj.position.y, t.obj.rotation.z, t.obj.rotation.x].map((v) => v.toFixed(3)).join() }; }).filter((t) => t.at[0] > 250 && t.at[0] < 1000 && t.at[1] > 90 && t.at[1] < 560) };
+const AT_STEP = { title: () => world(), map: () => world(true), ride: () => ride(0), bridge: () => ride(0.76), yard: () => yard(), briefing: () => briefing(), door: () => { yard(); } };
 if (AT) { if (AT.startsWith('meet')) { yard(); meet(); const w = { novaks: 'marta' }[AT.slice(5)] || AT.slice(5); if (W.SAYS[w]) { talk(w, false); } } else (AT_STEP[AT] || AT_STEP.title)(); start(); }
-else { const go = (async () => { if (!AGAIN) await title(); if (left) return; await ride(); if (left) return; yard(); await held(W.W4); if (left) return; meet(); })(); start(); void go; }
+else { const go = (async () => { const how = AGAIN ? 'go' : await world(); if (left) return; if (how !== 'skip') await ride(); if (left) return; yard(); await held(W.W4); if (left) return; meet(); })(); start(); void go; }
 let n = 0; const seen = () => { if (++n < 8) requestAnimationFrame(seen); else window.ready = true; }; requestAnimationFrame(seen);
 void $; void WHO;

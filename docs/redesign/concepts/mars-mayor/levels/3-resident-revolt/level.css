@@ -20,7 +20,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; } body { user-select: no
 
 /* the residents: the ring at the feet is yellow because it can be pressed; the place over the person has no look of its own */
 .whohit { background: none; border: 0; padding: 0; visibility: hidden; } .whohit.on { visibility: visible; pointer-events: auto; cursor: pointer; }
-.ring { visibility: hidden; padding: 0; border: 9px solid #ffd257; border-radius: 50%; background: none; box-shadow: 0 4px 0 #1f2a44, inset 0 3px 0 rgba(31,42,68,.55); } .ring.on { visibility: visible; pointer-events: auto; cursor: pointer; } .ring.on.hov, .ring.on:hover { translate: 0 -3px; scale: 1.08; }
+.ring { visibility: hidden; padding: 0; border: 9px solid #ffd257; border-radius: 50%; background: none; box-shadow: 0 4px 0 #1f2a44, inset 0 3px 0 rgba(31,42,68,.55); } body[data-lowered] .ring { margin-top: 26px; } .ring.on { visibility: visible; pointer-events: auto; cursor: pointer; } .ring.on.hov, .ring.on:hover { translate: 0 -3px; scale: 1.08; }
 .nm { position: absolute; left: 50%; top: 100%; translate: -50% 6px; white-space: nowrap; opacity: 0; pointer-events: none; color: #fff; font: 800 18px/1.1 'Inter', system-ui, sans-serif; text-shadow: -1px -1px 0 #1f2233, 1px -1px 0 #1f2233, -1px 1px 0 #1f2233, 1px 1px 0 #1f2233, 0 2px 3px rgba(20,16,30,.55); z-index: 9; } .ring.hov .nm, .ring:hover .nm, .stop:hover .nm { opacity: 1; }
 body[data-gap="who"] .ring, body[data-gap="night"] .ring, body[data-gap="who"] .whohit, body[data-gap="night"] .whohit { visibility: hidden !important; }
 

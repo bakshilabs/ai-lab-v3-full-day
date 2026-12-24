@@ -15,7 +15,7 @@
 // uncovers the six towns of chapter 1 together as the clouds part, with one chord (CHORD, each note given to note(f, -1)), uncovers the finished towns of
 // chapter 2 one after another as before, runs the ribbon from Power City through them to this game's town, and shows the later towns of chapter 2 when the
 // clouds have parted. signs(id) is asked for all twelve towns (signs2.js makes them). Chapter 1 is exactly as before.
-import { ORDER, ORDER2, ALL } from './state.js';
+import { ORDER, CHAPTER1, ORDER2, ALL } from './state.js';
 import { wx, wz, isRoad, town, EDGE } from '../city-streets/journey/world.js';
 import { makeRoutes, ribbonChain } from './routes.js';
 import { chapter2Towns, MOVERS2 } from './towns2.js';
@@ -82,12 +82,12 @@ export const css = () => { if (typeof document === 'undefined' || document.query
 export function arrive({ THREE, scene, world, signs = () => null, state, note = () => {}, done = () => {}, wait = false, instant = false, ribbonWidth = 0.5 }) {
   css(); const parent = scene && scene.g ? scene.g : scene, here = state.here || null, ch2 = state.chapter === 2;
   if (ch2) chapter2Towns(world, state);   // the towns of chapter 2 as models of their own, in their places, before anything is uncovered
-  const EVERY = ch2 ? ALL : ORDER;   // the towns whose signs this arrival hides and shows
+  const EVERY = ch2 ? ALL : CHAPTER1;   // the towns whose signs this arrival hides and shows
   // finished: the towns uncovered one after another. In chapter 2 these are the finished towns of chapter 2; chapter 1's six are uncovered together (first)
-  const finished = (ch2 ? ORDER2 : ORDER).filter((id) => state.done.includes(id)), first = ch2 ? ORDER.slice() : [], chain = ribbonChain({ chapter: ch2 ? 2 : 1, finished, here });
+  const finished = (ch2 ? ORDER2 : CHAPTER1).filter((id) => state.done.includes(id)), first = ch2 ? CHAPTER1.slice() : [], chain = ribbonChain({ chapter: ch2 ? 2 : 1, finished, here });
   const root = new THREE.Group(); parent.add(root);
-  // the middle of the six towns (all twelve in chapter 2), which the big clouds cover and part from
-  const six = EVERY.map((id) => town(id)), cx = six.reduce((n, t) => n + wx(t.c[0]), 0) / six.length, cz = six.reduce((n, t) => n + wz(t.c[1]), 0) / six.length;
+  // the middle of the six numbered towns (all twelve in chapter 2), which the big clouds cover and part from
+  const six = (ch2 ? [...ORDER, ...ORDER2] : ORDER).map((id) => town(id)), cx = six.reduce((n, t) => n + wx(t.c[0]), 0) / six.length, cz = six.reduce((n, t) => n + wz(t.c[1]), 0) / six.length;
   const cloudMat = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#eef6fb', emissiveIntensity: 0.35 });
   const big = []; for (let i = 0; i < 8; i++) { const row = i < 4 ? -1 : 1, col = i % 4, x = cx - 260 + col * 175 + (row > 0 ? 70 : 0), z = cz + row * 95, g = cloud(THREE, root, x, 62 + (i % 3) * 9, z, 1.9 + (i % 2) * 0.35, cloudMat, i);
     big.push({ g, x0: x, z0: z, ox: (x - cx) * 0.55, oz: row * 300, dr: 2 + (i % 3) * 0.8 }); }   // both rows go out of the picture (a northern row left at the map's far edge showed only as dark shadows on the water)
@@ -106,7 +106,7 @@ export function arrive({ THREE, scene, world, signs = () => null, state, note = 
   const STEP = Math.min(TIMES.town, (MOST - TIMES.part - (here ? TIMES.last : 0)) / Math.max(1, finished.length));   // each finished town's turn (seconds)
   const tTown = (i) => TIMES.part + i * STEP, tLast = tTown(finished.length), END = here ? tLast + TIMES.last : tLast;
   const sign = (id) => { const p = signs(id); return p ? (p.el ? p : { el: p, set hide(v) { p.style.visibility = v ? 'hidden' : ''; } }) : null; };
-  const others = (ch2 ? ORDER2 : ORDER).filter((id) => !chain.includes(id));   // chapter 2: the later towns of chapter 2, which are not open yet
+  const others = (ch2 ? ORDER2 : CHAPTER1).filter((id) => !chain.includes(id));   // chapter 2: the later towns of chapter 2, which are not open yet
   const fired = new Set(); let T = 0, going = !wait, held = false, over = false, told = false;
   const pop = (id) => { const p = sign(id); if (!p) return; p.hide = false; p.el.classList.remove('world-pop'); void p.el.offsetWidth; p.el.classList.add('world-pop'); };
   const show = (id, v) => { const p = sign(id); if (p) p.hide = !v; };

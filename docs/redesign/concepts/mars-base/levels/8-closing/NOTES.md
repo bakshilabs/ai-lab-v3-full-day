@@ -16,10 +16,22 @@ Each run writes to a new folder in `pictures/`, with its `sheet.jpg` and its `lo
 
 Every run in this list reached the end with "No faults." and no page error. The folders are in `pictures/`.
 
+- `node play.mjs --none --short`, drawn quickly, with fewer points: `none-1280x720-20261223T195807`
+- `node play.mjs --poor --short`, drawn quickly, with fewer points: `poor-1280x720-20261223T200552`
+- `node play.mjs --skip --short`, drawn quickly, with fewer points: `skip-1280x720-20261223T201743`
+- `node mouse.mjs --careless`, drawn quickly, with fewer points: `mouse-careless-1280x720-20261223T204650`
+- `node mouse.mjs --careful --size 1366x768`, drawn quickly, with fewer points: `mouse-careful-1366x768-20261223T205335`
+- `node play.mjs --short`, the full look: `sample-1280x720-20261223T225810`
 
 `postcard.jpg` is the ready-made picture of the postcard, 1120 by 720. The postcard that a child gets is painted from the child's own base.
 
+The sample path was also played at 1366 by 768 inside the joined game, drawn quickly. Its pictures are together in `pictures/in-the-joined-game-1366x768-20261224T054535/sheet.jpg`.
+
 ## The counts, from the sample path
+
+"Next" is pressed 2 times. 1 other presses only move on. There are 0 decisions and 0 tests. The brief expects 1 press of "Next", at most 6 that only move on, and up to 3 decisions.
+
+The longest film and the time to the first action could not be measured fairly, because this machine draws only one or two pictures a second.
 
 ## "Finished when", point by point
 

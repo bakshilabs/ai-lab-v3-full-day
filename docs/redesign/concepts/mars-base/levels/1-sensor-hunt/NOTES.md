@@ -16,10 +16,20 @@ Each run writes to a new folder in `pictures/`, with its `sheet.jpg` and its `lo
 These are the runs after the changes of `ANSWERS.md`. Each of them reached the end with "No faults." and no page error. The folders are in `pictures/`.
 
 - `node play.mjs --short`, the full look: `play-sample-1280x720-20261223T040852`
+- `node play.mjs --careless --short`, drawn quickly, with fewer points: `play-careless-1280x720-20261223T230854`
+- `node play.mjs --third --short`, drawn quickly, with fewer points: `play-third-1280x720-20261223T232420`
+- `node mouse.mjs --careful`, drawn quickly, with fewer points: `mouse-careful-1280x720-20261223T233559`
+- `node mouse.mjs --careless`, drawn quickly, with fewer points: `mouse-careless-1280x720-20261223T235347`
+- `node play.mjs --careless --size 1366x768 --short`, drawn quickly, with fewer points: `play-careless-1366x768-20261224T000407`
+- `node play.mjs --third --size 1366x768 --short`, drawn quickly, with fewer points: `play-third-1366x768-20261224T001926`
+- `node mouse.mjs --careful --size 1366x768`, drawn quickly, with fewer points: `mouse-careful-1366x768-20261224T003100`
+- `node mouse.mjs --careless --size 1366x768`, drawn quickly, with fewer points: `mouse-careless-1366x768-20261224T004543`
 
 - All 58 sentences in `words.js` are in `WORDS-WRITTEN.md` letter for letter.
 - `hab/model-check.mjs` printed "All 148 passed." and `hab/discoveries-check.mjs` printed "All passed."
 - The older runs in `pictures/` belong to the first build.
+
+The sample path was also played at 1366 by 768 inside the joined game, drawn quickly. Its pictures are together in `pictures/in-the-joined-game-1366x768-20261224T054535/sheet.jpg`.
 
 ## The counts, from the sample path
 

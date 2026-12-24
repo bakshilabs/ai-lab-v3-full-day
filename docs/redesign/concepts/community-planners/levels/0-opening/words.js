@@ -1,6 +1,7 @@
 // The words of the opening, from ../../WORDS-WRITTEN.md, word for word. SKIP is the word the brief gives for the arrival seen again (NEW-WORDS.md).
 export const NAME = 'Community Planners';
 export const B = { map: 'Map', next: 'Next', skipRide: 'Skip the ride', skip: 'Skip', inside: 'Come inside', begin: 'Begin', pause: 'Pause', carryOn: 'Carry on' };
+export const W1 = 'There is a new neighbourhood to plan across the river. Click the sign “Community Planners” to set off.';
 export const W2 = 'This is Greta, who leads the building crew. She is taking you to see an old bus yard.';
 export const W3 = 'The old bus yard is just over the river, and it is waiting for a plan.';
 export const W4 = 'This old bus yard is going to be a neighbourhood, and these are the first people who will live here.';

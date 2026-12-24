@@ -1,0 +1,28 @@
+picture 01-slip.jpg | You can run a day again with any card. Nothing on this bench changes the real base until you keep it.
+the slip covers nothing that can be pressed
+toy scoot: lifted, answered the click
+toy rover: something that can be pressed or read lies over its middle
+toy sensor: answered the click
+toy keeper: lifted, answered the click
+toy person: answered the click
+toy person: answered the click
+5 toys answered
+5 of 6 toys were in the open
+picture 02-toys.jpg | You can run a day again with any card. Nothing on this bench changes the real base until you keep it.
+picture 03-card-in-hand.jpg | You can run a day again with any card. Nothing on this bench changes the real base until you keep it.
+picture 04-line-dragged.jpg | You can run a day again with any card. Nothing on this bench changes the real base until you keep it.
+the line stands at 18
+clicked 4 times during the film
+picture 05-job-opened-again.jpg | With your line at 18 degrees, the heater was on for 5 hours. The room stayed close to the line, and Idris slept well.
+clicked 3 times during the film
+clicked 7 times during the film
+clicked 3 times during the film
+picture 06-rack.jpg | The shaking was not growing, so the Tomorrow brain expected no trouble. The pump jammed.
+clicked 5 times during the film
+picture 07-handover.jpg | The lights have gone out on supper, and Scoot is at the switch.
+counts {"nexts":4,"moveOn":1,"decisions":7,"tests":7,"firstAction":17.50640000000596,"longest":9.840900000005961,"seconds":302.435799999997}
+record {"heat":{"card":"line","line":18,"runs":2},"power":{"card":"pattern","runs":1,"sawEasyFail":false},"pump":{"card":"tomorrow","runs":2}}
+steps start told-1 told-2 told-3 bench-heat bench-heat running bench-heat jobs bench-heat running model bench-heat jobs bench-pump running bench-pump jobs bench-power bench-power running bench-power rack jobs bench-pump running bench-pump rack handover
+on the device {"brains":{"heat":{"card":"line","line":18,"runs":2},"power":{"card":"pattern","runs":1,"sawEasyFail":false},"pump":{"card":"tomorrow","runs":2}}} | {"done":[3],"complete":false,"attempt":1} | {"v":1,"got":{"brain.assume":1},"card":0,"told":0}
+picture 08-second-visit.jpg | You can run a day again with any card. Nothing on this bench changes the real base until you keep it.
+No faults.

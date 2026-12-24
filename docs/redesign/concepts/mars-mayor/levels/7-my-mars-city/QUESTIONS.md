@@ -10,3 +10,8 @@ In each case the level does the smallest thing that works, and that thing is wri
 6. **W184** is for the leader, so it is not shown.
 7. **Three homes in a row** count as a neighbourhood.
 8. **A saved city that is opened again** shows W179.
+
+## From the proud plan (fault 14)
+
+- **The two round buttons with bent arrows are not undo and redo.** They turn the view of the settlement to the left and to the right, so removing one would leave no way to turn it. The plan took them for undo and redo, which suggests that a child may too. The design agent may want another drawing for them. The game has one undo, in the band, and no redo, so "Do it again" (W-M1) is written but has no button.
+- **Four of the round buttons have no spoken label** (turn left, turn right, nearer and further). The plan says that they have labels already; only the three for the time of day do. Their words are needed from the writer.
