@@ -3,6 +3,7 @@
 import { $, btn, says, setTray, view, QS, SPEED, M, KEEP, html, layer, pct, part, canv, MARKPIC, TICK, DASH, CROSS, LENS, bubble, onLayout, frames } from '../shared/part.js';
 import { wait, tw, ease } from '../../../level-kit/stage.js';
 import { showTitle } from '../../../pressable/pressable.js';
+import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../basin/discoveries.js';
@@ -100,7 +101,7 @@ async function told() { let seen = 0, five = false; st.tried = (k) => { seen = k
     { say: [W('W5.3')], show() { step('told-3'); st.phase = 'try'; refresh(); point(() => (seen ? null : hits[2].getBoundingClientRect().width ? hits[2] : null)); }, hide() { point(null); if (!G.isDone()) { st.phase = 'told'; refresh(); } },
       tryIt: { ready: () => !!seen, showMe: () => { const r = hits[2].getBoundingClientRect(), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2; return ghost([{ at: { x: x + 260, y: y + 150 }, after: 0 }, { at: { x, y }, ms: 900, press: true }]).then(() => pressSpot(2)); } } },
     { say: [W('W5.4')], show() { step('told-4'); point(turn([() => { const r = FU.el.getBoundingClientRect(); return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, w: r.width + 50, h: r.height + 24 }; }, () => { const r = figures.line.getBoundingClientRect(); return { x: (r.left + r.right) / 2, y: r.top - 4, w: r.width + 20, h: 60 }; }])); }, hide() { point(null); } },
-    { say: [W('W5.24')], show() { step('told-5'); five = true; SE.set(20); bar.style.width = '100%'; $('tray').prepend(figures.secs); point(() => (figures.secs.isConnected ? figures.secs : null)); }, hide() { point(null); five = false; } }], { say: says, tray: (els) => setTray(five ? [figures.secs, ...els] : els), button: btn, seen: 'marslanding.descent.told', last: W('W5.5') });
+    { say: [W('W5.24')], show() { step('told-5'); five = true; SE.set(20); bar.style.width = '100%'; $('tray').prepend(figures.secs); point(() => (figures.secs.isConnected ? figures.secs : null)); }, hide() { point(null); five = false; } }], { say: says, tray: (els) => setTray(five ? [figures.secs, ...els] : els), button: btn, seen: runKey('marslanding', 'marslanding.descent.told'), last: W('W5.5') });
   if (how === 'skipped') { says([W('W5.24')]); await next(W('W5.5')); } }
 
 // ---- opening one step alone ----

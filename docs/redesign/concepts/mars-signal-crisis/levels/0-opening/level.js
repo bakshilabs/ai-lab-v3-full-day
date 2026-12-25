@@ -2,6 +2,7 @@
 // The yard is scene.js and the words are words.js.   st = { phase, colour, shapes, sent }      paint() draws everything from st
 import { wait } from '../../../level-kit/stage.js';
 import { beep } from '../../../level-kit/sound.js';
+import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { pages, hold } from '../../../instruct/instruct.js';
 import { mark as chapterMark } from '../../../mars-chapter/shell/marks.js';
 import { COLOURS } from '../../ridge/layout.js';
@@ -40,5 +41,5 @@ async function yard(cover) { Z = yardPlace({ busy: () => !live() }); st.phase = 
 async function main() { if (document.fonts) await document.fonts.ready; await PICS; tell(); setTray([]); paint(); const inGame = QS.get('from') === 'yard' && !AT;
   if (AT) { const i = ORDER.indexOf(AT); st.colour = i > 2 ? 'sky' : null; st.shapes = i > 3 ? ['circle', 'star', 'triangle'] : []; await yard(); await B.open(Z, {}); Z.shapes(st.shapes); if (st.colour) Z.paint(COLOURS.sky, true); B.ready(); if (i < 2) { const r = pages(LIST, { ...B.io, seen: null }); if (i) document.querySelector('[data-instruct="next"]').click(); await r; begin(); return; } if (AT === 'colour') begin(); if (AT === 'shapes') { st.shapes = []; begin(); st.phase = 'shapes'; step('shapes'); tell(W.w5b); paint(); } if (AT === 'card') { ready(); paint(); } if (AT === 'sent') { st.phase = 'sent'; step('sent'); tell(W.w7); paint(); Z.halfway(COLOURS.sky); } if (AT === 'strange' || AT === 'lid' || AT === 'end') { strange(true); await wait(0.6); if (AT !== 'strange') { document.querySelector('[data-instruct="hold"]').click(); await wait(0.4); if (AT === 'end') lift(); } } return; }
   if (inGame) { await yard(); await B.open(Z, {}); Z.shapes(st.shapes); B.ready(); begin(); return; }
-  st.colour = null; st.shapes = []; const cover = await arrival({ from: FROM, name: 'Mars Signal Crisis', counts: C, send: B.post, step }); await yard(cover); await B.open(Z, {}); C.t0 = performance.now(); C.first = null; await pages(LIST, { ...B.io, seen: KEEP ? 'marssignal.opening.told' : null }); begin(); }
+  st.colour = null; st.shapes = []; const cover = await arrival({ from: FROM, name: 'Mars Signal Crisis', counts: C, send: B.post, step }); await yard(cover); await B.open(Z, {}); C.t0 = performance.now(); C.first = null; await pages(LIST, { ...B.io, seen: KEEP ? runKey('marssignal', 'marssignal.opening.told') : null }); begin(); }
 main();

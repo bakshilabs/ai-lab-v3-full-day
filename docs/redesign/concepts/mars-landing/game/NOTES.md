@@ -83,3 +83,14 @@ The last round (24 December 2026). No sentence was added and no whole play was m
 - The result card shows the parts in the order they happened: 4 + 4, 4 + 8 + 4, 4, or 6 + 3 + 4 + 4. The longest line does not fit beside the fuel left, so the fuel left stands on a second line in every case. Nothing was made smaller.
 - The new W6.17, W6.6 and the last four forms of W6.14 are copied unchanged from `../WORDS-WRITTEN.md`. `../levels/shared/words-tool.mjs` now understands a heading that says "(changed)"; the words of every other part came out the same as before.
 - The sheet with the choice and the result of all four cases is `../levels/6-touchdown/pictures/round2-parts-sample-1280x720-20261224-035532/sheet.jpg`. The case over clear ground was played as a real practice touchdown. All four pass conditions hold: the buttons say 4, 4 and 6, the first part equals the button's figure, the parts add up to Florence's sentence, and nothing is cut off. "Rise and wait" and "Move aside now" over clear ground were checked by script without a picture.
+
+
+## The chapter repair plan: the marks of instructions already seen (24 December 2026)
+
+"Replay Mission" now clears this game's marks only (`../../mars-chapter/chapter-play/REPAIR-PLAN.md`, point 2). `runKey` of `mars-chapter/shell/attempt.js` puts the game's prefix before each mark. These calls were changed.
+
+- `levels/4-dust-storm/level.js`: `seen: 'marslanding.storm.told'` became `seen: runKey('marslanding', 'marslanding.storm.told')`.
+- `levels/3-sensor-fusion/level.js`: `seen: 'marslanding.fusion.told'` became `seen: runKey('marslanding', 'marslanding.fusion.told')`.
+- `levels/2-landing-zone-scout/level.js`: `seen: 'marslanding.scout.told'` became `seen: runKey('marslanding', 'marslanding.scout.told')`.
+- `levels/5-final-descent/level.js`: `seen: 'marslanding.descent.told'` became `seen: runKey('marslanding', 'marslanding.descent.told')`.
+- `levels/1-terrain-trainer/level.js`: `seen: 'marslanding.trainer.told'` became `seen: runKey('marslanding', 'marslanding.trainer.told')`.

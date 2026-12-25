@@ -3,6 +3,7 @@
 //   st = { phase: 'told' | 'sky' | 'turning' | 'echo' | 'plate' | 'run' | 'result' | 'fixed' | 'end', sock: [check, check], held, res, tries, looked }      paint() draws everything from st
 import { wait } from '../../../level-kit/stage.js';
 import { beep } from '../../../level-kit/sound.js';
+import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { pages, hold, point } from '../../../instruct/instruct.js';
 import { gameRecord } from '../../../mars-chapter/shell/attempt.js';
 import { run, ORDER_OF_RUN, DAWN } from '../../ridge/rule-model.js';
@@ -69,7 +70,7 @@ function paint() { const p = st.phase, plate = p === 'plate', part2 = ['plate', 
 // ---- the instruction pages, and starting --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 const mk = ([x, y]) => ({ ...page(x, y), w: 112 * B.k(), h: 86 * B.k() });
 const LIST = [{ say: [ownFlag ? W.w2flag : W.w2logs], show() { step('told-1'); for (const b of Object.values(rings)) b.style.display = 'none'; B.bubble(W.w1, 'left', 290, 122, 214); point([[519, 314], [683, 254], [847, 194]].map(mk)); }, hide() { B.bubble(null); point(null); paint(); } }, { say: [ownFlag ? W.w2flag : W.w2logs], show() { step('told-2'); paint(); } }], P3 = [{ say: [W.w11], show() { step('told-3'); point(SX.map((x) => ({ ...page(x, SY), w: 164 * B.k(), h: 106 * B.k() }))); }, hide() { point(null); } }];
-async function told(n) { const r = pages(LIST, { ...B.io, seen: KEEP ? 'marssignal.rule.told' : null }); for (let i = 0; i < n; i++) document.querySelector('[data-instruct="next"]').click(); await r; sky(); }
+async function told(n) { const r = pages(LIST, { ...B.io, seen: KEEP ? runKey('marssignal', 'marssignal.rule.told') : null }); for (let i = 0; i < n; i++) document.querySelector('[data-instruct="next"]').click(); await r; sky(); }
 function sky() { point(null); B.bubble(null); st.phase = 'sky'; step('sky'); tell(ownFlag ? W.w2flag : W.w2logs); paint(); }
 async function partTwo(quick = false) { clearScreen(); echoSign(); st.phase = 'told-3'; st.at = null; Z.rest(quick ? 0.01 : 2 / SPEED); Z.far.well.blinks = true; if (quick) { Z.easel.visible = true; } else await Z.rise(0.9); paint(); if (quick !== 'plate') await pages(P3, { ...B.io, seen: null }); st.phase = 'plate'; step('plate'); tell(W.w11); paint(); }
 window.ridge = { step: 'start', counts: C, record: () => (KEEP ? REC.read().rule : null), targets: B.targets, st, Z, page };

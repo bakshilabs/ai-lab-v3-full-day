@@ -3,6 +3,7 @@
 //   st.cards[n] = { at: 'wire' | 'lamp' | 'rail' | 'gone', i: place on the wire, row of the lamp or slot of a rail, rail, checks: [] }      paint() draws everything from st
 import { wait } from '../../../level-kit/stage.js';
 import { beep } from '../../../level-kit/sound.js';
+import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { ORDERS, BATCHES, RAILS, GAUGES, result, falseCarried } from '../../ridge/orders-model.js';
 import { sfx, ping, ambience } from '../../ridge/ridge-sound.js';
@@ -93,7 +94,7 @@ function paint() { const p = st.phase, play = p === 'play' && !st.holding, free 
 // ---- the instruction pages, and starting -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 const LIST = [{ say: [W.w2], show() { step('told-1'); B.bubble(W.w1, 'left', 250, 312, 380); point([[570, 470, 560, 104], [122, 198, 180, 190], [950, 170, 640, 116]].map(([x, y, w, h]) => ({ ...page(x, y), w: w * B.k(), h: h * B.k() }))); }, hide() { point(null); B.bubble(null); } },
   { say: [W.w3], show() { step('try'); st.phase = 'try'; paint(); }, hide() { point(null); st.phase = 'told'; }, tryIt: { ready: () => onLamp().length > 0 && !st.held, showMe: () => ghost([{ at: cardEl[1], press: true }, { at: page(560, 362), press: true, then: () => { lay(1, 0); paint(); } }]) } }];
-async function told(n) { const r = pages(LIST, { ...B.io, seen: KEEP ? 'marssignal.orders.told' : null }); for (let i = 0; i < n; i++) document.querySelector('[data-instruct="next"]').click(); await r; B.bubble(null); point(null); st.phase = 'play'; step('batch-1'); tell(W.w5); paint(); }
+async function told(n) { const r = pages(LIST, { ...B.io, seen: KEEP ? runKey('marssignal', 'marssignal.orders.told') : null }); for (let i = 0; i < n; i++) document.querySelector('[data-instruct="next"]').click(); await r; B.bubble(null); point(null); st.phase = 'play'; step('batch-1'); tell(W.w5); paint(); }
 window.ridge = { step: 'start', counts: C, record: () => (KEEP ? REC.read().orders : null), targets: B.targets, st, Z, page };
 const air = ambience('inside'); addEventListener('pointerdown', () => { if (!air.on) { air.on = true; air.level(1); } });
 async function main() { if (document.fonts) await document.fonts.ready; await PICS; Z.go(); clock('21:00'); const i = ORDER.indexOf(AT); [1, 2].forEach((n, k) => { st.cards[n] = { at: 'wire', i: k, checks: [] }; }); tell(W.w2); setTray([]); paint(); await B.open(Z, { title: i < 1 ? 'False Orders' : null }); if (i <= 1) { B.ready(); await told(Math.max(0, i)); return; }

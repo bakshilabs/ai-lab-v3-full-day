@@ -46,7 +46,8 @@ export const chapterOf = (id) => (CHAPTER1.includes(id) ? 1 : ORDER2.includes(id
 //   GAME_DONE and GAME_STARTED in games/ecotown/game/js/series.js (City Streets, Sky Routes, Robot Farm, Wildlife Detective, Power City), and for Eco Town
 //   the list 'eco-town-game-1' (games/ecotown/game/js/hub.js and progress() in series.js: six levels from 0 to 5 is done, one or more is started).
 // If the start page's tests change, change these to match.
-// chapter 3: every game keeps { done: [finished levels], complete: true or false }, written through ../mars-chapter/shell/attempt.js
+// chapter 3: every game keeps { done: [finished levels], complete: true or false }, written through ../mars-chapter/shell/attempt.js. A game that was completed once also has
+// once: true in <prefix>.rewards.v1, and stays finished here while the child replays it (../mars-chapter/chapter-play/REPAIR-PLAN.md, point 2)
 const KEY3 = { station: 'spacestation.game.v1', mland: 'marslanding.game.v1', mbase: 'marsbase.game.v1', mfarm: 'marsfarm.game.v1', signal: 'marssignal.game.v1', mayor: 'marsmayor.game.v1' };
 const table3 = (test) => Object.fromEntries(ORDER3.map((id) => [id, [KEY3[id], test]]));
 const steps = (v) => (Array.isArray(v) ? v : Array.isArray(v?.done) ? v.done : []);
@@ -111,6 +112,7 @@ export const NAMES = {
 
 const get = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };   // the device's memory may be off: nothing is finished
 const read = (table, ids = CHAPTER1) => ids.filter((id) => { const [key, test] = table[id]; try { return !!test(JSON.parse(get(key) || 'null')); } catch (e) { return false; } });
+const doneOf3 = () => ORDER3.filter((id) => { if (read(DONE, [id]).length) return true; try { return JSON.parse(get(KEY3[id].replace('.game.v1', '.rewards.v1')) || 'null')?.once === true; } catch (e) { return false; } });
 const fromQuery = (name) => { try { const q = new URLSearchParams(location.search); if (!q.has(name)) return null; return q.get(name).split(',').filter((id) => EVERY.includes(id)); } catch (e) { return null; } };
 
 export function worldState(here = null, { chapter } = {}) {
@@ -136,7 +138,7 @@ function worldState2(here) {
 // chapter 3: every town of Earth counts as finished at once
 function worldState3(here) {
   const before = here ? ORDER3.slice(0, ORDER3.indexOf(here)) : [];
-  const device = fromQuery('worlddone') ?? read(DONE, ORDER3), deviceStarted = fromQuery('worldstarted') ?? read(STARTED, ORDER3);
+  const device = fromQuery('worlddone') ?? doneOf3(), deviceStarted = fromQuery('worldstarted') ?? read(STARTED, ORDER3);
   const done = EVERY.filter((id) => id !== here && (ALL.includes(id) || before.includes(id) || device.includes(id)));
   const started = ORDER3.filter((id) => !done.includes(id) && id !== here && deviceStarted.includes(id));
   const next = here || ORDER3.find((id) => !done.includes(id)) || null;
@@ -144,7 +146,7 @@ function worldState3(here) {
 }
 export function chapter3Reached() {
   const q = [...(fromQuery('worlddone') ?? []), ...(fromQuery('worldstarted') ?? [])];
-  return q.some((id) => ORDER3.includes(id)) || read(DONE, ORDER3).length > 0 || read(STARTED, ORDER3).length > 0;
+  return q.some((id) => ORDER3.includes(id)) || doneOf3().length > 0 || read(STARTED, ORDER3).length > 0;
 }
 export function chapter2Reached() {
   const q = [...(fromQuery('worlddone') ?? []), ...(fromQuery('worldstarted') ?? [])];

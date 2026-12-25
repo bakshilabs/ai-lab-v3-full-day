@@ -38,3 +38,17 @@ Not done: nothing of the plan is left out. One thing was seen and left alone, be
 ## What was not checked
 
 - Movement, sound and glow have not been judged by a person, and the speed on a real laptop has not been measured.
+
+
+## The chapter repair plan: the marks of instructions already seen (24 December 2026)
+
+"Replay Mission" now clears this game's marks only (`../../mars-chapter/chapter-play/REPAIR-PLAN.md`, point 2). `runKey` of `mars-chapter/shell/attempt.js` puts the game's prefix before each mark. These calls were changed.
+
+- `levels/shared/kit.js`: `seen: AT ? null : seen` became `seen: AT ? null : runKey('marsfarm', seen)`.
+- `levels/1-greenhouse-tuner/level.js`: `seen: AT ? null : 'marsfarm.tuner.told'` became `seen: AT ? null : runKey('marsfarm', 'marsfarm.tuner.told')`.
+
+
+## Other changes of the chapter repair plan (24 December 2026)
+
+- The small button of the three choices says "Open the dome map". In the closing that button used to go to the map of Mars, like the button beside it. It now goes to the dome's own map, through the new message `dome` that `game.js` understands.
+- The white sheet at the door of the dome stood at full strength for longer than 0.4 seconds. It now rises to 0.7 in 0.3 seconds, falls in 0.3 seconds, and is the pale green-white `#eef7ea`.

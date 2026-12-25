@@ -1,0 +1,15 @@
+heat, run 1, 0 ms: step base, busy false, clicked at 683, 201, over room-heat; the room opened in 3406 ms
+heat, run 2, 100 ms: step base, busy false, clicked at 683, 201, over room-heat; the room opened in 3719 ms
+heat, run 3, 300 ms: step base, busy false, clicked at 683, 201, over room-heat; the room opened in 3523 ms
+heat, run 4, 600 ms: step base, busy false, clicked at 683, 201, over room-heat; the room opened in 3112 ms
+heat, run 5, 1200 ms: step base, busy false, clicked at 683, 201, over room-heat; the room opened in 2464 ms
+heat, run 6, 0 ms: step base, busy false, clicked at 683, 201, over room-heat; the room opened in 3128 ms
+picture 01-heat-opened.jpg | Open a room and click one stage of its line.
+water, run 1, 0 ms: step base, busy false, clicked at 542, 405, over room-water; the room opened in 2471 ms
+water, run 2, 100 ms: step base, busy false, clicked at 542, 405, over room-water; the room opened in 3063 ms
+water, run 3, 300 ms: step base, busy false, clicked at 542, 405, over room-water; the room opened in 2475 ms
+water, run 4, 600 ms: step base, busy false, clicked at 542, 405, over room-water; the room opened in 3146 ms
+water, run 5, 1200 ms: step base, busy false, clicked at 542, 405, over room-water; the room opened in 2518 ms
+water, run 6, 0 ms: step base, busy false, clicked at 542, 405, over room-water; the room opened in 2909 ms
+picture 02-water-opened.jpg | Open a room and click one stage of its line.
+No faults.

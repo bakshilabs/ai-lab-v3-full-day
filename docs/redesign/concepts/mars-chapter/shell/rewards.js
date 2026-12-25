@@ -39,7 +39,7 @@ export function badgeCanvas(badge, px = 200) { const c = el('canvas', 'ms-badge'
 // It gives back { el, press(), turn(), close(), stage, stamped }
 export function reveal(o) { const W = wordsWith(o.words), into = o.into || $('view'), key = `${o.prefix}.rewards.v1`, badge = o.badge || {}, fact = o.fact || {}, was = get(key) || {}, back = o.again ? keepBand() : null;
   const stamp = !!o.stamped || (!!o.again && was.stamp === true);
-  if (o.keep !== false && !o.again) put(key, { attempt: was.attempt || 1, complete: true, badge: badge.slug, postcard: true, stamp: stamp || was.stamp === true });
+  if (o.keep !== false && !o.again) put(key, { attempt: was.attempt || 1, complete: true, badge: badge.slug, postcard: true, stamp: stamp || was.stamp === true, ...(was.once ? { once: true } : {}) });
   const c = cover(into, 'ms-rewards'), sheet = el('div', 'ms-sheet ms-reveal'), left = el('div', 'ms-left'), right = el('div', 'ms-right');
   const mark = () => `<div class="ms-stamp">${stampSvg()}</div>`;
   left.innerHTML = `<div class="ms-card"><div class="ms-turn"><div class="ms-face ms-front"><div class="paper"></div>${stamp ? mark() : ''}</div>${stamp ? `<div class="ms-face ms-back back"><div class="paper"><h3>${esc(fact.title)}</h3><div class="fact"><div class="fact-pic"></div><p><i class="hole"></i>${esc(fact.text)}</p></div></div>${mark()}</div>` : ''}</div></div><h3 class="ms-title">${esc(o.title)}</h3><div class="ms-under${stamp ? '' : ' none'}"></div>`;

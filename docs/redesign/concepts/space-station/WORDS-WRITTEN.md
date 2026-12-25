@@ -53,7 +53,7 @@ For the owner: these are the names used in this file. Each has one alternative.
 ## The opening (`levels/0-opening`)
 
 **W-O1.**
-> Our city has finished all twelve of its jobs, and Kestrel has flown up from Rocket Base.
+> Our city has finished all of its jobs, and Kestrel has flown up from Rocket Base.
 
 **W-O2.**
 > Click the sign “Space Station” and we will follow Kestrel up.

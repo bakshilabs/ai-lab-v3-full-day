@@ -9,14 +9,15 @@ import { VIEW } from '../../../world/mars/layout.js';
 import { buildMars, marsLook, readMarks } from '../../../world/mars/mars.js';
 import { marsSigns } from '../../../world/mars/signs3.js';
 import { arrive3 } from '../../../world/mars/arrive3.js';
+import { titleView } from '../../../world/mars/title3.js';
 import { lantern, albatross } from '../../../mars-chapter/shell/far.js';
 import { crestImage } from '../../../mars-chapter/shell/crest.js';
 import { marsGlobe, stars } from '../../basin/ship.js';
 import { sfx, hold } from '../../basin/basin-sound.js';
 const SEEN = 'marslanding.ride.seen', smooth = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }; void crestImage; void $;
-export async function arrival({ from, mapSays, rideSays, name, B, K, post, skip }) { const far0 = cam.far, near0 = cam.near;
+export async function arrival({ from, firstSays, mapSays, rideSays, name, B, K, post, skip }) { const far0 = cam.far, near0 = cam.near;
   if (from !== 'ride') { const state = worldState3('mland'), s = newScene(200); marsLook(s, renderer); Object.assign(s, { still: true, minAspect: 1.7, bloom: 0.3, ao: 0.6, eye: [...VIEW.eye], at: [...VIEW.at], fov: VIEW.fov }); cam.far = 2400; const mars = buildMars(s, { stands: [], marks: readMarks(), albatross: true }), S = marsSigns({ s, plate, mars, state, map: false, into: view }), d = S.dest; let go; const pressed = new Promise((r) => { go = r; });
-    const a = arrive3({ s, mars, signs: S.signs, state, wait: from === 'title', instant: from === 'map', note: (f) => beep(f, 0.12), done: () => { d.el.classList.add('tap'); says([mapSays]); } }); if (from === 'map') { d.el.classList.add('tap'); says([mapSays]); } d.el.dataset.tt = 'sign'; d.el.onclick = () => { if (!a.over) a.finish(); beep(660, 0.1); K.moveOn++; go(); };
+    const a = arrive3({ s, mars, signs: S.signs, state, wait: from === 'title', title: from === 'title' ? titleView({ s, mars, state }) : null, instant: from === 'map', note: (f) => beep(f, 0.12), done: () => { d.el.classList.add('tap'); says([firstSays]); }, popped: () => says([firstSays, mapSays]) }); if (from === 'map') { d.el.classList.add('tap'); says([firstSays, mapSays]); } d.el.dataset.tt = 'sign'; d.el.onclick = () => { if (!a.over) a.finish(); beep(660, 0.1); K.moveOn++; go(); };
     let size = ''; s.tick = (t, dt) => { a.tick(t, dt); const w = view.clientWidth, h = view.clientHeight, now = `${w}x${h}x${d.el.offsetHeight}`; if (size !== now) { size = now; mars.sky(w, h); S.place(w, h); } mars.tick(t, dt, hover); S.tick(cam, w, h); }; setTray([]); setScene(s); start(); window.ready = true;
     if (from === 'title') await new Promise((r) => { titleBeat({ name, onStart: () => { K.moveOn++; post('start'); a.begin(); r(); } }); }); await pressed; for (const e of view.querySelectorAll('.mars-leaders')) e.remove(); }
   // ---- the ride: the ship goes along one line at one speed; the camera goes with it, a little behind and above, and at the end both turn together into the orbit ----

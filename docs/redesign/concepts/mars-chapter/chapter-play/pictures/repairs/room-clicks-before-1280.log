@@ -1,0 +1,16 @@
+heat, run 1, 0 ms: step base, busy false, clicked at 640, 185, over room-heat; the room opened in 2859 ms
+heat, run 2, 100 ms: step base, busy false, clicked at 640, 185, over room-heat; the room opened in 3076 ms
+heat, run 3, 300 ms: step base, busy false, clicked at 640, 185, over room-heat; the room opened in 3047 ms
+heat, run 4, 600 ms: step base, busy false, clicked at 640, 185, over room-heat; the room opened in 3108 ms
+heat, run 5, 1200 ms: step base, busy false, clicked at 640, 185, over room-heat; the room opened in 3053 ms
+heat, run 6, 0 ms: step base, busy false, clicked at 640, 185, over room-heat; the room opened in 2840 ms
+picture 01-heat-opened.jpg | Open a room and click one stage of its line.
+water, run 1, 0 ms: step base, busy false, clicked at 510, 374, over room-water; the room opened in 2567 ms
+water, run 2, 100 ms: step base, busy false, clicked at 510, 374, over room-water; the room opened in 3012 ms
+water, run 3, 300 ms: step base, busy false, clicked at 510, 374, over room-water; the room opened in 2398 ms
+water, run 4, 600 ms: step base, busy false, clicked at 510, 374, over room-water; the room opened in 2798 ms
+water, run 5, 1200 ms: step base, busy false, clicked at 510, 374, over room-water; the room opened in 2941 ms
+water, run 6, 0 ms: step base, busy false, clicked at 510, 374, over room-water; the room opened in 2622 ms
+picture 02-water-opened.jpg | Open a room and click one stage of its line.
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/levels/5-life-support-crisis/pictures/room-clicks-1280x720-20261225T001504/sheet.jpg
+No faults.

@@ -3,6 +3,7 @@
 import { $, btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
 import { wait, tw, ease, view, canvas, QS, SPEED, cam } from '../../../level-kit/stage.js';
 import { showTitle, cornerButton } from '../../../pressable/pressable.js';
+import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../basin/discoveries.js';
@@ -93,7 +94,7 @@ function refresh() { for (const c of Object.values(cards)) { const can = movable
   if (st.row) for (const p of st.row.cols) { const can = !st.busy && st.phase === 'look' && !st.stand.includes(p.id) && !(p.copy && p.copy.el.isConnected); p.pin.disabled = !can; p.pin.classList.toggle('can', can); } drawShelfZone(); drawTargets(); }
 
 // ---- step 1: the three pages ----
-const NEXTPAGE = { say: says, tray: setTray, button: btn, seen: 'marslanding.trainer.told', last: 'Next' }, vpx = (x, y, w, h) => () => { const V = view.getBoundingClientRect(); return { x: V.left + V.width * x / 100, y: V.top + V.height * y / 100, w: V.width * w / 100, h: V.height * h / 100 }; };
+const NEXTPAGE = { say: says, tray: setTray, button: btn, seen: runKey('marslanding', 'marslanding.trainer.told'), last: 'Next' }, vpx = (x, y, w, h) => () => { const V = view.getBoundingClientRect(); return { x: V.left + V.width * x / 100, y: V.top + V.height * y / 100, w: V.width * w / 100, h: V.height * h / 100 }; };
 const fan = (from = 0, go = 0.4) => SORT.slice(from).forEach((id, i, a) => place(card(id), 'fan', i, a.length, go));
 let labels = []; const trayLabels = (on) => { for (const e of labels) e.remove(); labels = on ? [['W1.4', 32], ['W1.5', 68]].map(([w, x]) => { const e = M.told(layer, W(w), x, 92.6); e.style.transform = 'translateX(-50%)'; return e; }) : []; };
 async function told() { let sat = null; const toTray = async (q, k) => { sat = k; q.answer = k === 'safe'; place(q, 'judged', k, 0); sfx('tap'); refresh(); };

@@ -131,3 +131,11 @@ This follows "Round 2, after the play" at the end of `PROUD-PLAN.md`.
 Pictures: `levels/2-spacewalk-fix/pictures/play-sample-1280x720-20261223-225611` and `play-sample-1366x768-20261223-230112`, `game/pictures/map-board-open-1280x720-20261223-225351` and `map-board-open-1366x768-20261223-225456`.
 
 Two last changes followed on the same day. The rows of the corner tray are now 18 pixels apart: with the pointer on "Measure", its dark lower edge is 4.7 pixels clear of "Finished" at both sizes (`levels/2-spacewalk-fix/pictures/gap18-measure` and `gap18-measure-1366`). The name of Station Expansion Day fades out and does not answer while the Crew Board is open, as the Studio's plate does; its own plate stays and still answers (`game/pictures/map-board-open-1280x720-20261223-231310` and `map-board-open-1366x768-20261223-231421`).
+
+
+## The chapter repair plan: the marks of instructions already seen (24 December 2026)
+
+"Replay Mission" now clears this game's marks only (`../../mars-chapter/chapter-play/REPAIR-PLAN.md`, point 2). `runKey` of `mars-chapter/shell/attempt.js` puts the game's prefix before each mark. These calls were changed.
+
+- `station/level.js`: `seen: `spacestation.${id}.told`` became `seen: runKey('spacestation', `spacestation.${id}.told`)`.
+- `levels/1-cargo-catch/level.js`: `seen: 'spacestation.cargo.told'` became `seen: runKey('spacestation', 'spacestation.cargo.told')`.

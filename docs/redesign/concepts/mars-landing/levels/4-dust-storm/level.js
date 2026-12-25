@@ -3,6 +3,7 @@
 import { $, btn, says, setTray, view, QS, SPEED, M, KEEP, C0, html, layer, pct, part, canv, TICK, CROSS, bubble, onLayout, frames } from '../shared/part.js';
 import { wait, tw, ease } from '../../../level-kit/stage.js';
 import { showTitle } from '../../../pressable/pressable.js';
+import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../basin/discoveries.js';
@@ -91,7 +92,7 @@ async function told() { let moved = false; st.tried = () => { moved = true; };
     { say: [W('W4.1')], show() { step('told-1'); point(turn([() => spot(Z.aimShare(), 5.5, 9), () => spot(Z.placeShare(ZONES[FIRST].at), 2.6, 5), () => spot(Z.placeShare(ZONES[SECOND].at), 2.6, 5)])); }, hide() { point(null); } },
     { say: [W('W4.2')], show() { step('told-2'); point(turn([[24, 66, 41, 94], [59, 66, 76, 94]])); }, hide() { point(null); } },
     { say: [W('W4.3')], show() { step('told-3'); st.phase = 'try'; showLever(); point(() => (moved ? null : vpx([43.4, 69, 56.6, 94], 4))); }, hide() { point(null); st.phase = 'told'; sim.q.lever = 'both'; showLever(); }, tryIt: { ready: () => moved, showMe: () => { const r = notch.dish.getBoundingClientRect(), k = knob.getBoundingClientRect(); return ghost([{ at: { x: (k.left + k.right) / 2, y: (k.top + k.bottom) / 2 }, after: 0 }, { at: { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }, ms: 900, press: true }]).then(() => setLever('dish')); } } },
-    { say: [W('W4.5')], show() { step('told-4'); st.phase = 'told-4'; cardsOn(); talk(W('W4.4'), { right: 16.5, top: 23, side: 'right', width: 22 }); Z.look('child'); point(turn([[23, 21, 59, 31], [32.6, 3, 45.6, 13.5]])); }, hide() { point(null); shutCard(); talk(null); st.phase = 'told'; cardsOn(); Z.look('out'); } }], { say: says, tray: setTray, button: btn, seen: 'marslanding.storm.told', last: W('W4.6') });
+    { say: [W('W4.5')], show() { step('told-4'); st.phase = 'told-4'; cardsOn(); talk(W('W4.4'), { right: 16.5, top: 23, side: 'right', width: 22 }); Z.look('child'); point(turn([[23, 21, 59, 31], [32.6, 3, 45.6, 13.5]])); }, hide() { point(null); shutCard(); talk(null); st.phase = 'told'; cardsOn(); Z.look('out'); } }], { say: says, tray: setTray, button: btn, seen: runKey('marslanding', 'marslanding.storm.told'), last: W('W4.6') });
   if (how === 'skipped') { says([W('W4.5')]); await next(W('W4.6')); } }
 
 // ---- opening one step alone ----

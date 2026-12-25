@@ -9,6 +9,7 @@
 //   L.el(tag, cls, html)  L.layer    L.sheet(lines, { cls, head })  lines: [[words, 'g' | 'f' | 'p' | '']]: the evidence comes first and the marks a moment later
 //   L.done(field, value, more)  L.leave()   the record, and the message to the joined game when the story button at the end is pressed
 import { says, setTray, btn, MARK, esc, setPlace } from '../../level-kit/shell.js'; import { QS, SPEED } from '../../level-kit/stage.js';
+import { runKey } from '../../mars-chapter/shell/attempt.js';
 import { hold as holdWords, pages } from '../../instruct/instruct.js'; import { pauseButton, soundWon } from '../../mars-chapter/shell/figures.js'; import { showTitle } from '../../pressable/pressable.js';
 import { result } from './record.js'; import { sfx, hum } from './station-sound.js';
 if (!document.querySelector('link[data-st-level]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./level.css', import.meta.url).href; l.dataset.stLevel = ''; document.head.append(l); }
@@ -33,7 +34,7 @@ export function level(id, { view, name, layerIn = view }) {
     async next(words) { L.hold(true); L.said = ''; await holdWords([].concat(words), { say: says, tray: setTray, button: btn, next: 'Next' }); L.said = [].concat(words).join('|'); says(words); counts.nexts++; setTray([]); },
     // one of several still buttons: gives back its key
     ask(list, o = {}) { return new Promise((res) => { L.tray([...(o.before || []), ...list.map(([w, k, p = {}]) => L.b(w, k, () => { if (!p.go) L.decided(); res(k); }, p))]); }); },
-    async told(list, last, n = 1) { const run = pages(list, { say: (w) => { L.said = ''; says(w); }, tray: setTray, button: btn, last, seen: `spacestation.${id}.told` }); for (let i = 1; i < n; i++) { for (let a = 0; a < 60; a++) { const b = document.querySelector('[data-instruct="next"]'); if (b) { b.click(); break; } if (L.skipTry) L.skipTry(); await L.real(100); } } await run; lastPage = performance.now(); setTray([]); },
+    async told(list, last, n = 1) { const run = pages(list, { say: (w) => { L.said = ''; says(w); }, tray: setTray, button: btn, last, seen: runKey('spacestation', `spacestation.${id}.told`) }); for (let i = 1; i < n; i++) { for (let a = 0; a < 60; a++) { const b = document.querySelector('[data-instruct="next"]'); if (b) { b.click(); break; } if (L.skipTry) L.skipTry(); await L.real(100); } } await run; lastPage = performance.now(); setTray([]); },
     bub: null, bubble(words, o = {}) { if (L.bub) L.bub.remove(); L.bub = null; if (!words) return; L.bub = el('div', `sl-bubble ${o.tail || ''}`); L.bub.textContent = words; L.bub.style.cssText = `left:${(o.left ?? 264) / 12.8}%;top:${(o.top ?? 10) / 5.24}%;width:${o.width ?? 420}px`; layer.append(L.bub); sfx('hm'); },
     lines(rows) { return rows.map(([w, m]) => `<p>${m ? `<i class="mark ${m}">${MARK[m]}</i>` : '<i></i>'}<span>${esc(w)}</span></p>`).join(''); },
     sheet(rows, { cls = '', head = '', into = layer, marksAfter = 1200, quiet = false } = {}) { const s = el('div', `sl-sheet ${cls}`, `${head}${L.lines(rows)}`); into.append(s); setTimeout(() => { s.classList.add('marked'); if (!quiet) soundWon(); }, marksAfter / SPEED); return s; },

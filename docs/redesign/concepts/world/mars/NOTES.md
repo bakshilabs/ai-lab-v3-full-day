@@ -9,8 +9,9 @@ The map was built to `../../mars-chapter/AGREEMENT.md`, section 4. `ANSWERS.md` 
 1. `worldState3(id)` from `state3.js` gives the state.
 2. `marsLook(s, renderer)` and `VIEW` give the scene its sky, sun and camera. `buildMars(s, { stands: [], marks: readMarks(), albatross: true })` builds the land.
 3. `marsSigns({ s, plate, mars, state, map: false, into })` makes the signs. Its `place(w, h)` and `mars.sky(w, h)` are called whenever the picture or the sign changes size.
-4. `arrive3({ s, mars, signs, state, wait: true, note, done })` plays the arrival. `titleBeat` calls `begin()`. `done` is called as the arrival begins, so that Florence's first sentence is in her band from the first second.
-5. When the sign is pressed, the game takes over the camera and makes its own ride down.
+4. `titleView({ s, mars, state })` from `title3.js` gives the title its own low camera on the game's landmark, and hands back the function that puts the whole map back. It is passed to `arrive3` as `title`.
+5. `arrive3({ s, mars, signs, state, wait: true, title, note, done, popped })` plays the arrival. `titleBeat` calls `begin()`. A sheet of dust covers the change from the title's camera to the map in 0.3 seconds. `done` is called as the arrival begins, so that Florence's first sentence is in her band from the first second. `popped` is called once, when the game's sign pops, and shows the sentence that asks for the click.
+6. When the sign is pressed, the game takes over the camera and makes its own ride down.
 
 Space Station opens on the map of Earth with `sky3.js`; `demo-earth.js` is its pattern. `index.html` is the map to come back to.
 
@@ -30,7 +31,7 @@ On the map of Earth in chapter 3 two of the small ticks also stand elsewhere: Ro
 ## Figures settled by the tests of ANSWERS.md
 
 - The camera of the map of Earth tips by 2.5 degrees. At 3 degrees Wildlife Detective had 7 pixels left above Florence's band, and 12 are asked for.
-- Space Station's tick on the map of Mars stands 84 pixels from the end of its line and not 44, because Lantern passed under it.
+- Space Station's line on the map of Mars ends 96 pixels from the Earth's middle and its tick stands 44 pixels further out, because Lantern reaches 84 pixels to each side (the chapter repair plan, point 8.2).
 - Lantern's oval lies 8 pixels lower than the Earth's middle, because its solar wings left the top of the picture.
 
 ## Choices the agreement left open

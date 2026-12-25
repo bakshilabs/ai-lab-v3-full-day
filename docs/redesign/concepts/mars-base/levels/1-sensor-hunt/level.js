@@ -3,6 +3,7 @@
 // Address words: ?at= told-1 told-2 base bunk common water air named-right named-other hunt-2 move place-vent place-door place-pillar place-sofa strip hunt-3 handover;
 //   ?corner=1 puts the round map button of the joined game in its corner, for the pictures of the slips;  ?record=none keeps nothing
 import { says, setTray, btn } from '../../../level-kit/shell.js';
+import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { pages, hold, ghost, point } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { showTitle, cornerButton } from '../../../pressable/pressable.js';
@@ -198,7 +199,7 @@ const PAGES = [
     hide() { setNext(''); layer.classList.remove('page'); }, tryIt: { ready: () => { if (TS.place === 'middle') tried = true; return tried && TS.place !== 'moving'; }, showMe: async () => { await ghost([{ at: toPage(() => wpos(testers.air.root)), press: true }, { at: toPage(() => clipAt('air', 'middle').pos), press: true, ms: 900, then: () => clipTo('middle', true) }]); tried = true; } } },
 ];
 const setTray0 = () => {};
-async function told(from) { hum.set({ water: true, air: true }); const run = pages(PAGES, { say: says, tray: setTray, button: btn, seen: 'marsbase.hunt.told' }); for (let i = 0; i < from; i++) { const b = document.querySelector('[data-instruct="next"]'); if (b) b.click(); } await run; point(null); F.clipped = false; C.tests = C.decisions = 0; await busy(async () => { clearRoom(); if (where !== 'base') await go('base'); showBase(); }); baseStep(); }
+async function told(from) { hum.set({ water: true, air: true }); const run = pages(PAGES, { say: says, tray: setTray, button: btn, seen: runKey('marsbase', 'marsbase.hunt.told') }); for (let i = 0; i < from; i++) { const b = document.querySelector('[data-instruct="next"]'); if (b) b.click(); } await run; point(null); F.clipped = false; C.tests = C.decisions = 0; await busy(async () => { clearRoom(); if (where !== 'base') await go('base'); showBase(); }); baseStep(); }
 
 // ---- where a press goes, for the mouse script only: it finds things and presses with the mouse -------------------------------------------------------------------------------
 const targets = () => { const out = {}; if (!live.busy) for (const e of document.querySelectorAll('[data-sh], [data-instruct]')) { if (e.tagName !== 'BUTTON') continue; const b = e.getBoundingClientRect(), cs = getComputedStyle(e); if (!b.width || cs.visibility === 'hidden' || cs.pointerEvents === 'none' || cs.display === 'none') continue; out[e.dataset.sh || `instruct-${e.dataset.instruct}`] = [Math.round(b.left + b.width / 2), Math.round(b.top + b.height / 2)]; } return out; };

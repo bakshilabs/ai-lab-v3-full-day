@@ -3,6 +3,7 @@
 //   import { makeKit } from '../kit/kit.js';   const K = makeKit({ port, field: 'pipes', level: 2, part: 'pipes' });
 import { says, setTray, btn } from '../../../level-kit/shell.js';
 import { QS, SPEED, cam, canvas, view, tw, ease } from '../../../level-kit/stage.js';
+import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { hold, ghost, point, pages } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { showTitle, cornerButton } from '../../../pressable/pressable.js';
@@ -87,7 +88,7 @@ export function makeKit(o) {
     toys: () => (K.toys ? K.toys() : H ? H.things.filter((t) => { for (let q = t.hit; q; q = q.parent) if (q !== t.hit && q.visible === false) return false; return !!t.hit; }).map((t) => ({ kind: t.kind, at: scr(t.kind === 'person' ? wpos(t.hit).setY(wpos(t.hit).y + 0.55) : wpos(t.hit)) })) : []), pose: (kind) => (H ? H.things.filter((t) => t.kind === kind).map((t) => t.root.position.y.toFixed(3)).join() : '') };
   K.sync = () => {};
   // the pages, in the form of the shared instruct module: K.told(PAGES, from)
-  K.told = async (list, from = 0, key = 'told') => { const run = pages(list, { say: says, tray: setTray, button: btn, seen: `marsbase.${o.part}.${key}` }); for (let i = 0; i < from; i++) { const b = document.querySelector('[data-instruct="next"]'); if (b) b.click(); } await run; point(null); };
+  K.told = async (list, from = 0, key = 'told') => { const run = pages(list, { say: says, tray: setTray, button: btn, seen: runKey('marsbase', `marsbase.${o.part}.${key}`) }); for (let i = 0; i < from; i++) { const b = document.querySelector('[data-instruct="next"]'); if (b) b.click(); } await run; point(null); };
   K.ready = () => { let n = 0; const f = () => { if (++n > 5) window.ready = true; else requestAnimationFrame(f); }; requestAnimationFrame(f); };
   return K;
 }

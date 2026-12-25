@@ -100,3 +100,17 @@ This follows the section "Round 2" of `PROUD-PLAN.md`, point by point.
 **Pictures and plays of this round.** The six pictures the plan asks for, and one each of the two new sentences, are in `pictures/round2-new-things/`. The whole joined game was played at 1280 by 720 (`pictures/r2p-sample-1280x720-…/`, sorted into `levels/<level>/pictures/round2-1280x720/` and `pictures/round2-map-1280x720/`) and reached the end. It reported one fault: two hung cards on neighbouring rails overlapped by a few pixels while the pointer rested on one. The thinner frame was made after that play. False Orders was then played alone twice, on the sample path with no fault, and with failed tries, where the script reported only that the card under the pointer grows and comes over the edge of its neighbour. Nothing else was changed after the whole play.
 
 **Last check on the final code.** The whole joined game was played once more at 1366 by 768, from the title to the map of Mars and back to the three choices, with no faults (`pictures/r2w-sample-1366x768-20261223-232830/sheet.jpg`). Nothing had to be repaired. Before it, `play-base.mjs` was changed so that it no longer reports a card of False Orders that lies over its neighbour while the pointer rests on one of the two; every other check is as it was. In this play the map of Mars showed its own sentence, and no longer a number.
+
+
+## The chapter repair plan: the marks of instructions already seen (24 December 2026)
+
+"Replay Mission" now clears this game's marks only (`../../mars-chapter/chapter-play/REPAIR-PLAN.md`, point 2). `runKey` of `mars-chapter/shell/attempt.js` puts the game's prefix before each mark. These calls were changed.
+
+- `levels/6-final-challenge/level.js`: `seen: KEEP ? 'marssignal.rule.told' : null` became `seen: KEEP ? runKey('marssignal', 'marssignal.rule.told') : null`.
+- `levels/2-rover-rescue/level.js`: `seen: KEEP ? 'marssignal.rover.told' : null` became `seen: KEEP ? runKey('marssignal', 'marssignal.rover.told') : null`.
+- `levels/5-colony-blackout/level.js`: `seen: KEEP ? 'marssignal.night.told' : null` became `seen: KEEP ? runKey('marssignal', 'marssignal.night.told') : null`.
+- `levels/0-opening/level.js`: `seen: KEEP ? 'marssignal.opening.told' : null` became `seen: KEEP ? runKey('marssignal', 'marssignal.opening.told') : null`.
+- `levels/3-relay-repair/level.js`: `seen: KEEP ? 'marssignal.relay.dishes' : null` became `seen: KEEP ? runKey('marssignal', 'marssignal.relay.dishes') : null`.
+- `levels/3-relay-repair/level.js`: `seen: KEEP ? 'marssignal.relay.told' : null` became `seen: KEEP ? runKey('marssignal', 'marssignal.relay.told') : null`.
+- `levels/1-signal-chase/level.js`: `seen: KEEP ? 'marssignal.chase.told' : null` became `seen: KEEP ? runKey('marssignal', 'marssignal.chase.told') : null`.
+- `levels/4-false-orders/level.js`: `seen: KEEP ? 'marssignal.orders.told' : null` became `seen: KEEP ? runKey('marssignal', 'marssignal.orders.told') : null`.

@@ -203,6 +203,8 @@ All of it is built by one builder, **the map builder**, inside the shared world 
 
 `worldState(here)` with an id of chapter 3, or `worldState(null, { chapter: 3 })`, gives `done` (every town of Earth, the games of chapter 3 before `here`, and the games of chapter 3 finished on this device; never `here`), `started`, `here`, `next`, `chapter: 3`, `towns: ORDER3` and `order: EVERY`. `?worlddone=` and `?worldstarted=` accept the six ids. A state of chapter 1 or 2 is exactly as before.
 
+**Amended on 24 December 2026 by the chapter repair plan** (`chapter-play/REPAIR-PLAN.md`, point 2). A game is finished for the map when `complete` is true in `<prefix>.game.v1`, or when `once` is true in `<prefix>.rewards.v1`.
+
 ### 4.3 Space Station on the map of Earth
 
 New file `world/sky3.js`, used only when `here` is `station` or when the map of Earth is opened in chapter 3.
@@ -345,6 +347,8 @@ One call, made by each joined game when it is opened and `<prefix>.game.v1` says
 - `stampEarned(prefix, D)` is called once, at the moment `complete()` is called at the end of level 6. It reads the discovery module's present count for the game's ledger `D`, and if it is 75 or more of the 100 it writes `stamp: true` into `<prefix>.rewards.v1` together with the number of the attempt. Creative play, the debrief and the questions earn nothing after that moment in the attempt.
 - `newAttempt(prefix, D, keys)` clears the game's own record (`<prefix>.v1`), the list of finished steps and the discovery ledger's record, calls the instruction module's `forget()`, adds one to the attempt's number, and leaves alone `<prefix>.rewards.v1`, the creative world and `mars.marks.v1`. `keys` lists any other key of the game that the attempt must clear.
 - A level played again inside one attempt never earns a discovery twice; the discovery module already ensures that. The discovery module is not changed. If it gives no count that the shell can read, the shell builder stops and reports it.
+
+**Amended on 24 December 2026 by the chapter repair plan** (`chapter-play/REPAIR-PLAN.md`, point 2). `newAttempt` forgets only the runs of that game: it removes the instruction marks that begin with `instruct:seen:<prefix>:` and no other game's marks.
 
 ### 5.5 `creative.js`: the frame round each game's creative play
 

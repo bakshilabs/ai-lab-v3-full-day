@@ -3,6 +3,7 @@
 //   st        what is on the plain now.  paint() draws everything that can be pressed from st, so that a press during a movement can never leave a wrong button behind
 import { tw, wait } from '../../../level-kit/stage.js';
 import { beep } from '../../../level-kit/sound.js';
+import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { PEOPLE, SEES, BEAMS, same } from '../../ridge/layout.js';
 import { test, evening, repair, canJoin, DOWN } from '../../ridge/route-model.js';
@@ -48,7 +49,7 @@ const changed = () => { st.stale = true; if (st.phase === 'result') st.phase = '
 // ---- a field dish in the hand ------------------------------------------------------------------------------------------------------------------------------------------
 const dishBtn = [0, 1, 2].map((i) => { const b = B.hot(0, 0, 76, 92, `dish-${i}`, null); b.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); pick(i, e); }); return b; });
 async function pick(i, e) { if (st.held || st.fly || st.holding || st.testing || st.phase !== 'build') return; B.act('dish');
-  if (!st.toldDish) { st.toldDish = true; st.holding = true; paint(); step('dish-1'); await pages([{ say: [W.w5], show() { step('dish-1'); point([[...AT0.house], [...AT0.crater]].map(([x, y]) => ({ ...page(x, y), r: 44 * B.k() }))); demo(true); }, hide() { point(null); demo(false); } }, { say: [W.w6], show() { step('dish-2'); point({ ...page(408, 470), w: 290 * B.k(), h: 130 * B.k() }); }, hide() { point(null); } }], { ...B.io, seen: KEEP ? 'marssignal.relay.dishes' : null }); st.holding = false; tell(W.w5); paint(); return; }
+  if (!st.toldDish) { st.toldDish = true; st.holding = true; paint(); step('dish-1'); await pages([{ say: [W.w5], show() { step('dish-1'); point([[...AT0.house], [...AT0.crater]].map(([x, y]) => ({ ...page(x, y), r: 44 * B.k() }))); demo(true); }, hide() { point(null); demo(false); } }, { say: [W.w6], show() { step('dish-2'); point({ ...page(408, 470), w: 290 * B.k(), h: 130 * B.k() }); }, hide() { point(null); } }], { ...B.io, seen: KEEP ? runKey('marssignal', 'marssignal.relay.dishes') : null }); st.holding = false; tell(W.w5); paint(); return; }
   const d = st.dishes[i], c = el('div', 'b-catch', layer), h = { i, was: d, from: null, first: true, x0: e.clientX, y0: e.clientY, moved: false, c }; if (d) { st.dishes[i] = null; changed(); draw(); } st.held = h; sfx('pot'); step('holding'); tell(W.w5); move(e); h.moved = false; paint();
   c.addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up); }
 let demoB = null; const demo = (on) => { if (demoB) demoB.off = true; Z.dash(null); demoB = null; if (!on) return; const me = (demoB = {}); (async () => { while (!me.off) { Z.dash('house', ['crater']); await wait(1.4); if (me.off) return; Z.dash(null); await wait(0.5); } })(); };
@@ -114,7 +115,7 @@ const LIST = [
   { say: [W.w2], show() { step('told-1'); B.bubble(W.w1, 'left', 188, 318, 400); point({ ...page(866, 235), w: 150 * B.k(), h: 220 * B.k() }); setNames(['crater', 'base', 'garage']); }, hide() { point(null); B.bubble(null); setNames([]); } },
   { say: [W.w2], show() { step('told-2'); st.phase = 'show'; B.show(testBtn, true); testBtn.off(true); point(testBtn, { pad: 14 }); }, hide() { point(null); st.phase = 'told'; paint(); } },
   { say: [W.w3], show() { step(st.sent ? 'boards' : 'try'); st.phase = 'try'; paint(); if (st.lastTalk) tell(st.lastTalk); }, hide() { st.phase = 'told'; }, tryIt: { ready: () => st.sent && !st.testing, showMe: () => ghost([{ at: testBtn, press: true, then: () => { send(true); } }]).then(async () => { while (st.testing) await wait(0.1); }) } } ];
-async function told(from) { const run = pages(LIST, { ...B.io, seen: KEEP ? 'marssignal.relay.told' : null }); for (let i = 0; i < from; i++) document.querySelector('[data-instruct="next"]').click(); await run; B.bubble(null); setNames([]); start(); }
+async function told(from) { const run = pages(LIST, { ...B.io, seen: KEEP ? runKey('marssignal', 'marssignal.relay.told') : null }); for (let i = 0; i < from; i++) document.querySelector('[data-instruct="next"]').click(); await run; B.bubble(null); setNames([]); start(); }
 function start() { st.phase = 'build'; step('build'); tell(st.lastTalk || W.w3); if (st.T) setNames(spoken); paint(); }
 // after a result, the pointer over a place shows which way its messages went: a toy response, so nothing here is a button
 let over = null; view.addEventListener('pointermove', (e) => { const on = (st.phase === 'result' || (st.phase === 'build' && st.T && !st.stale)) && !st.held; let id = null; if (on) { const [x, y] = B.inPic(e); for (const k of PEOPLE) if (Math.hypot(AT0[k][0] - x, AT0[k][1] - y) < 34 || (Math.abs(BOARD[k][0] - x) < 46 && Math.abs(BOARD[k][1] - y) < 18)) id = k; } if (id === over) return; over = id; Z.showWay(id ? (st.shown ? st.shown.T : st.T)[id].way : null); });

@@ -3,6 +3,7 @@
 import { $, btn, says, setTray, view, QS, SPEED, M, KEEP, html, layer, pct, part, canv, MARKPIC, TICK, DASH, CROSS, INKCROSS, LENS, lamps, bubble, onLayout, frames } from '../shared/part.js';
 import { wait, tw, ease } from '../../../level-kit/stage.js';
 import { showTitle } from '../../../pressable/pressable.js';
+import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../basin/discoveries.js';
@@ -115,7 +116,7 @@ async function told() { let opened = null; const T0 = performance.now(), take = 
     { say: [W('W2.1')], show() { step('told-1'); st.phase = 'rise'; refresh(); if (!st.risen) { st.risen = true; Z.setBasin(0); sfx('roll'); tw(1.4, (k) => Z.setBasin(ease(k))); } point(() => vpx(Z.crateRect(), 16)); }, hide() { point(null); } },
     { say: [W('W2.2')], show() { step('told-2'); st.phase = 'told'; refresh(); point(turn); }, hide() { point(null); } },
     { say: [W('W2.3')], show() { step('told-3'); st.phase = 'try'; refresh(); point(() => (opened ? null : vpx(Z.ringRect('C'), 26))); }, hide() { point(null); if (!G.isDone()) { st.phase = 'told'; if (opened) { opened = null; seenPlaces.clear(); nameOf(null); Z.showPlace(null); Z.setBasin(1); st.view = 'basin'; st.place = null; } refresh(); } },
-      tryIt: { ready: () => !!opened && !st.busy, showMe: () => { const r = vpx(Z.ringRect('C')); return ghost([{ at: { x: r.x - 150, y: r.y + 90 }, after: 0 }, { at: { x: r.x, y: r.y }, ms: 800, press: true }]).then(() => take('C')); } } }], { say: says, tray: setTray, button: btn, seen: 'marslanding.scout.told', last: 'Next' });
+      tryIt: { ready: () => !!opened && !st.busy, showMe: () => { const r = vpx(Z.ringRect('C')); return ghost([{ at: { x: r.x - 150, y: r.y + 90 }, after: 0 }, { at: { x: r.x, y: r.y }, ms: 800, press: true }]).then(() => take('C')); } } }], { say: says, tray: setTray, button: btn, seen: runKey('marslanding', 'marslanding.scout.told'), last: 'Next' });
   done = true; st.phase = 'free'; if (how === 'skipped' && !opened) { await toBasin({ quick: true }); return; } says([W('W2.32', P4.indexOf(st.place))]); refresh(); zoneTray(); busy(false); }
 
 // ---- opening one step alone ----

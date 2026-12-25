@@ -6,6 +6,7 @@ import { says, setTray, btn } from '../../../level-kit/shell.js';
 import { beep } from '../../../level-kit/sound.js';
 import { tw, wait, QS, SPEED } from '../../../level-kit/stage.js';
 import { showTitle, cornerButton } from '../../../pressable/pressable.js';
+import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../ridge/discoveries.js';
@@ -164,7 +165,7 @@ const PAGES = [
   { say: [PLAY === 2 ? W.w2b : W.w2], show() { step('told-2'); point({ ...page(633, 400), r: 46 }); }, hide() { point(null); } },
   { say: [W.w3], show() { step('try'); st.phase = 'try'; paint(); }, hide() { st.phase = 'told'; paint(); }, tryIt: { ready: () => st.read.length > 0, showMe: () => ghost([{ at: page(633, 410), press: true, then: () => open('garage') }]) } },
 ];
-async function told(from) { const run = pages(PAGES, { say: tell, tray: setTray, button: btn, seen: KEEP ? 'marssignal.chase.told' : null }); for (let i = 0; i < from; i++) document.querySelector('[data-instruct="next"]').click(); const how = await run; bubble(null); st.phase = 'trace'; step('trace'); if (st.open) open(st.open, { quiet: true }); else tell(W.w3); paint(); return how; }
+async function told(from) { const run = pages(PAGES, { say: tell, tray: setTray, button: btn, seen: KEEP ? runKey('marssignal', 'marssignal.chase.told') : null }); for (let i = 0; i < from; i++) document.querySelector('[data-instruct="next"]').click(); const how = await run; bubble(null); st.phase = 'trace'; step('trace'); if (st.open) open(st.open, { quiet: true }); else tell(W.w3); paint(); return how; }
 function ending() { if (st.phase === 'end') return; const t = st.tries.find((q) => q.r.matched === 11) || st.tries[st.tries.length - 1], l = t && { flag: t.flag, matched: t.r.matched }; if (t && st.show !== t.r) result(t.r); st.phase = 'end'; st.flag = l ? l.flag : st.flag; if (l) drawTape(l.flag, true, true); Z.clock(NOW); keep(); step('end'); setTray([]); Z.question(l && l.matched === 11 ? l.flag : null); Z.hang(); sfx('radio'); bubble(W.w16, 'left', 292, 26, 300); Z.rafi.look([0.4, 1.7, 0]);
   tell(!l ? W.w17n : l.matched === 11 ? fill(W.w17a, { place: the(l.flag) }) : fill(W.w17b, { place: the(l.flag), n: l.matched })); paint(); try { parent.postMessage({ marsSignal: 'end', part: 'chase' }, '*'); } catch (e) { /* played alone */ }
   const next = QS.get('next'), b = btn(next || 'Play again', 'sun', () => { C.moveOn++; try { parent.postMessage({ marsSignal: 'next', part: 'chase' }, '*'); } catch (e) { /* played alone */ } if (!next) { const u = new URL(location.href); u.searchParams.delete('at'); u.searchParams.delete('play'); location.href = u.href; } }); b.dataset.sc = 'end'; setTray([b]); }

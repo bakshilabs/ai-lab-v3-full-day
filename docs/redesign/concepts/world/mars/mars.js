@@ -4,6 +4,7 @@
 //   mars.places[id]        { g, rise(k), top, foot, box() }   rise(k) shows the place built up to the share k from the ground, lowest layer first
 //   mars.way[id]           { grow(k), bead(t) }               the dotted track from the place before it (the first comes down out of the sky)
 //   mars.sky(w, h)         puts Lantern, the moons and Albatross where they belong in the picture; called again when the picture changes its shape
+//   mars.title(on)         true hides what belongs only to the map's own view (the Earth, the moons, Albatross, the dust devil, the pegs, the track out of the sky) for the cover of a game (title3.js); false puts each back
 //   mars.tick(t)           the toys and the movers;  mars.day(k) carries the sun once across the sky (the years before game 18)
 import { THREE, B, group, M } from '../../level-kit/blocks.js';
 import { cam, hitBox } from '../../level-kit/stage.js';
@@ -94,11 +95,11 @@ export function buildMars(s, { stands = [], marks = {}, albatross = false } = {}
     const gh = group(g), well = group(g); add(gh, F.fieldGreenhouse({ colour: col('signal'), k: 0.5 }), 13.6, 9.4); B(well, wx(18), wz(7.2), 4, 4, 0, 2.6, '#f4f2ec'); B(well, wx(18), wz(7.2), 2.4, 2.4, 2.6, 1.4, C.ice); oldGH = [gh, well];
     B(g, wx(19.4), wz(14.1), 7, 4.6, 0, 3, '#f4f2ec'); B(g, wx(19.4), wz(14.1) + 2.35, 4.4, 0.2, 0, 2.2, '#3b4356', { shadow: false }); B(g, wx(19.4), wz(14.1), 7.2, 4.8, 3, 0.5, F.TEAL);   // the Rover Garage
     B(g, wx(25), wz(6.9), 13, 7, 0, 0.35, '#d9cabb'); for (let i = 0; i < 4; i++) for (const e of [-1, 1]) B(g, wx(25) - 4.5 + i * 3, wz(6.9) + e * 1.8, 2.3, 1.9, 0.35, 0.5, '#27406e'); }, 14);
-  let tr, rail = [];
+  let tr, rail = [], domeOf = [];
   place('mayor', (g) => { const c = col('mayor'), gd = group(g, wx(19), 0, wz(10)); bodies.mayor = gd;
     B(gd, 0, 0, 24, 24, 0, 0.5, '#d9d7d2'); for (const [x, z, w, d] of [[-7.5, 4, 6, 8], [7.5, 5, 6, 7], [0, 9, 8, 4]]) B(gd, x, z, w, d, 0.5, 0.5, '#5fae55'); for (const [x, z] of [[-8, 6], [-6, 2], [8, 7], [6.5, 3], [-2, 9.4], [2.6, 9]]) B(gd, x, z, 2, 2, 1, 2.2, '#3d9445');
     B(gd, 0, -4, 12, 6, 0.5, 4, '#f4f2ec'); B(gd, 0, -4.4, 9, 5, 4.5, 2.6, '#f4f2ec'); B(gd, 0, -4.8, 6, 4, 7.1, 2.2, '#f4f2ec'); B(gd, 0, -4, 12.3, 6.3, 4.2, 0.4, F.TEAL); B(gd, 0, -0.9, 7, 0.2, 1.5, 1.4, '#a9d8ea', { shadow: false });
-    F.glassDome(gd, 0, 0, 14.6, 14, { n: 6, glass: '#cfeef2', op: 0.13 }); flag(gd, 0, 14, 0, 20, 13, 8, c);
+    const n0 = gd.children.length; F.glassDome(gd, 0, 0, 14.6, 14, { n: 6, glass: '#cfeef2', op: 0.13 }); flag(gd, 0, 14, 0, 20, 13, 8, c); domeOf = gd.children.slice(n0);   // the Great Dome and its flag alone, for the tick beside it on the map screen
     // Dome Gardens to the west, Greenhouse Row to the east, Night Works to the south-west, Far Ridge far to the north-east
     for (const [dc, dr, r] of [[13.2, 9.4, 6], [14.9, 11.9, 4.4]]) { const q = group(g, wx(dc), 0, wz(dr)); B(q, 0, 0, r * 1.3, r * 1.1, 0.3, r * 0.34, '#f4f2ec'); B(q, 0, 0, r * 0.8, r * 0.8, 0.3 + r * 0.34, r * 0.22, '#5fae55'); F.glassDome(q, 0, 0, r, r * 0.95, { n: 4, op: 0.2 }); }
     for (let i = 0; i < 6; i++) { const q = F.fieldGreenhouse({ colour: F.TEAL, k: 0.4 }); q.position.set(wx(24.4) + (i % 2) * 11.4 - 3, 0, wz(8.6 + Math.floor(i / 2) * 0.95)); g.add(q); }
@@ -128,14 +129,16 @@ export function buildMars(s, { stands = [], marks = {}, albatross = false } = {}
   for (const w of Object.values(way)) w.grow(0);
   const orbit = (t) => { const a = (t * Math.PI * 2) / 40; lant.position.set(Math.cos(a) * 52, Math.sin(a) * 14 - 8, 46);   // a flat oval, always in front of the Earth, once round in 40 seconds. The oval lies 8 pixels lower than the Earth's middle, or the solar wings would leave the top of the picture
     lant.rotation.set(0.95, 0.2, -0.14); };
-  const api = { root, places, way, crates, sky: placeSky, eye: eyeC, at,
+  let covered = null; const api = { root, places, way, crates, sky: placeSky, eye: eyeC, at,
     earth: { g: earth, show(v) { lant.visible = v; }, lantern: lant, orbit, px: () => [skyAt.earth[0] * W, skyAt.earth[1] * HH] }, albatross: (v) => { alba.visible = v; },
     stand(id, k) { places[id].rise(k); if (id === 'mbase') crates.visible = k < 0.5; if (id === 'mland') { landUp = k > 0; padPetrel.visible = !mayorUp; } if (id === 'mayor') { mayorUp = k > 0; padPetrel.visible = !mayorUp; oldGH.forEach((g) => { g.visible = !mayorUp; }); } },
     day: (k) => setSun(s, k),
+    title(on) { if (on === !!covered) return; if (on) { covered = [earth, ...moons, alba, devil, way.mland.g, ...Object.values(api.plots)].map((g) => [g, g.visible]); for (const [g] of covered) g.visible = false; } else { for (const [g, v] of covered) g.visible = v; covered = null; } },
     tick(t, dt = 0, over = null) { for (const m of movers) m(t, dt, over); orbit(t); E.rotation.y = Math.sin(t * 0.05) * 0.4; moons.forEach((m, i) => { const u = (t * (i ? 0.006 : 0.01) + 0.42 + i * 0.2) % 1; m.position.copy(at((0.36 + 0.3 * u) * W, (0.05 + i * 0.045) * HH)); });
       for (const w of Object.values(way)) w.bead(t); if (bead17 && beamPts.length) { const u = (t * 0.35) % (beamPts.length - 1), i = Math.floor(u); bead17.position.copy(beamPts[i]).lerp(beamPts[i + 1], u - i); }
       if (tr) { const u = (t * 0.12) % 4, k = u < 2 ? u : 4 - u, i = Math.min(1, Math.floor(k)); tr.position.copy(rail[i]).lerp(rail[i + 1], k - i); tr.position.y += 0.4; const d = rail[i + 1].clone().sub(rail[i]); tr.rotation.order = 'YZX'; tr.rotation.y = Math.atan2(-d.z, d.x); tr.rotation.z = Math.atan2(d.y, Math.hypot(d.x, d.z)); } } };
-  for (const id in bodies) { const o = bodies[id], pts = [], v = new THREE.Vector3(); o.updateWorldMatrix(true, true); o.traverse((m) => { if (!m.isMesh || m.userData.cloth) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) pts.push(v.set(x, y, z).applyMatrix4(m.matrixWorld).clone()); }); places[id].body = pts; }   // measured while everything still stands at its full height
+  const pointsOf = (o, cloth) => { const pts = [], v = new THREE.Vector3(); o.updateWorldMatrix(true, true); o.traverse((m) => { if (!m.isMesh || (m.userData.cloth && !cloth)) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) pts.push(v.set(x, y, z).applyMatrix4(m.matrixWorld).clone()); }); return pts; };
+  for (const id in bodies) places[id].body = pointsOf(bodies[id]); places.mayor.dome = domeOf.flatMap((o) => pointsOf(o, true));   // measured while everything still stands at its full height
   // a building plot: eight white pegs in a ring where a place will stand
   api.plots = {}; for (const id of Object.keys(places)) { const [c, r] = PLACES[id].at, R = { mland: 8, mbase: 7.4, mfarm: 8, signal: 5.4, mayor: 14 }[id], y = top(c, r), g = group(root, wx(c), y, wz(r)); for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * Math.PI * 2, x = Math.cos(a) * R, z = Math.sin(a) * R * (id === 'signal' ? 0.85 : 1); B(g, x, z, 0.9, 0.9, 0, 2.6, '#ffffff'); } api.plots[id] = g; }
   for (const id of Object.keys(places)) { const up = stands.includes(id); api.stand(id, up ? 1 : 0); api.plots[id].visible = !up; }

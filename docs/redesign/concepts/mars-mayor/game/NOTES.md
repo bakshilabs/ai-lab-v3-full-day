@@ -48,3 +48,26 @@ Every fault of the plan has been worked through. What was done in each part, wit
 - **For the writer or the design agent.** The sentence for "Evening" speaks of the wind and the batteries. A settlement that has neither a wind mast nor a battery store still has some power, so she says it there too.
 - **The plays after round 2.** Straight at 1280 by 720, no faults: `pictures/play-straight-1280x720-20261224T135751/sheet.jpg`. Straight at 1366 by 768, in two halves, no faults in the game: the first run was stopped during part 5 by the time limit on the builder's own command (`pictures/play-straight-1366x768-20261224T150811`), and the play then went on from the start of part 5 with that run's saved record. The pictures of both halves are in `pictures/play-straight-1366x768-20261224T160443/sheet-whole-game.jpg`.
 - **The evening sentence with the lamps on is now the writer's W-R5.** It names no source of power, so it is true of every settlement, and the point "For the writer or the design agent" above is closed. My Mars City's own play passed afterwards at 1280 by 720 with no faults: `levels/7-my-mars-city/pictures/play-1280x720-20261224T163710/sheet.jpg`. The picture is `levels/7-my-mars-city/pictures/evening-1280x720-20261224T163553/01-evening-lamps-on.jpg`.
+
+
+## The chapter repair plan: the marks of instructions already seen (24 December 2026)
+
+"Replay Mission" now clears this game's marks only (`../../mars-chapter/chapter-play/REPAIR-PLAN.md`, point 2). `runKey` of `mars-chapter/shell/attempt.js` puts the game's prefix before each mark. These calls were changed.
+
+- `levels/shared/step.js`: `seen: AT || !key ? null : key` became `seen: AT || !key ? null : runKey('marsmayor', key)`.
+- `levels/3-resident-revolt/level.js`: `seen: AT ? null : 'marsmayor.tram.told'` became `seen: AT ? null : runKey('marsmayor', 'marsmayor.tram.told')`.
+- `levels/1-mayor-for-a-day/level.js`: `seen: AT ? null : 'marsmayor.sort.told'` became `seen: AT ? null : runKey('marsmayor', 'marsmayor.sort.told')`.
+
+
+## Noor's skin: measured, and left as it was (24 December 2026)
+
+The chapter repair plan (`../../mars-chapter/chapter-play/REPAIR-PLAN.md`, point 6) asks for one figure, `SKIN_LIGHT` in `city/folk.js`, that brings Noor's cheek to a lightness between 36 and 50 per cent by day and in the evening. The same square of 6 by 6 pixels under her eye was read at 1366 by 768. In the yard of Mars Signal Crisis it is `#ae6d4b`, which is 49 per cent with a hue of 20 degrees.
+
+| `SKIN_LIGHT` | On the Town Hall steps by day | In the evening scene of the closing |
+|---|---|---|
+| 1 | `#cb6e39`, 51 per cent | `#864526`, 34 per cent |
+| 0.95 | `#c7794d`, 54 per cent | `#7e4125`, 32 per cent |
+| 0.9 | `#bf774e`, 53 per cent | `#763d23`, 30 per cent |
+| 0.85 | `#ac5d32`, 44 per cent | `#6f3a21`, 28 per cent |
+
+The hue is between 19 and 22 degrees everywhere, which passes. No figure passes the lightness in both pictures, because a figure that is dark enough by day is too dark in the evening. The plan says to stop there, so the figure stands at 1 and the look of the game has not changed. The design agent has to decide what comes next.

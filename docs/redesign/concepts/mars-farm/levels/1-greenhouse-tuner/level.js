@@ -3,6 +3,7 @@
 import { $, btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
 import { wait, tw, ease, view, canvas, QS, SPEED } from '../../../level-kit/stage.js';
 import { showTitle, cornerButton, markPressable } from '../../../pressable/pressable.js';
+import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found as award } from '../../../discovery/discovery.js';
 import { pauseButton, soundWon, soundLost } from '../../../mars-chapter/shell/figures.js';
@@ -128,7 +129,7 @@ const ctlMid = (i) => () => { const [a, b] = Z.stations().tomato.dials[i].corner
 const PAGES = [{ say: [WD.W22], show() { step('told-1'); G.hidden = true; bubble(WD.W21); Z.yusuf.look('eye'); turnRing([0, 1, 2, 3].map(ctlMid), 1300); }, hide() { clearInterval(ringT); point(null); bubbleOff(); Z.yusuf.look(); } },
   { say: [WD.W23], show() { step('told-2'); G.hidden = false; turnRing([G, solEl], 1900); }, hide() { clearInterval(ringT); point(null); } },
   { say: [WD.W23b], show() { step('told-3'); G.hidden = true; point(ctlMid(0)); next(ctl[0]); }, hide() { point(null); next(null); }, tryIt: { ready: () => Z.stations().tomato.care.W !== 1, showMe: async () => { const d = Z.stations().tomato.dials[0], P = (v) => () => { const [x, y] = d.handle(v); return { x, y }; }; await ghost([{ at: P(1), press: true, hold: 250 }, { at: P(2), ms: 800 }]); setCare(0, 2); } } }];
-async function told(from) { const run = pages(PAGES, { say: says, tray: setTray, button: btn, seen: AT ? null : 'marsfarm.tuner.told' }); for (let i = 0; i < from; i++) { const b = document.querySelector('[data-instruct="next"]'); if (b) b.click(); } await run; point(null); next(null); K.nexts -= from; }
+async function told(from) { const run = pages(PAGES, { say: says, tray: setTray, button: btn, seen: AT ? null : runKey('marsfarm', 'marsfarm.tuner.told') }); for (let i = 0; i < from; i++) { const b = document.querySelector('[data-instruct="next"]'); if (b) b.click(); } await run; point(null); next(null); K.nexts -= from; }
 
 // ---- the page: the corner, the glass, the toys' sounds, and the order of the level ----
 cornerButton({ into: view, map: () => { try { parent.postMessage({ marsFarm: 'map', part: 'tuner' }, '*'); } catch (e) { /* alone */ } } }); glass(DISCOVERIES, { slip: 'top' });

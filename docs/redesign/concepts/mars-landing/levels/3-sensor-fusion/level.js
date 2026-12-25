@@ -3,6 +3,7 @@
 import { $, btn, says, setTray, view, QS, SPEED, M, KEEP, C0, html, layer, pct, part, canv, TICK, CROSS, LENS, bubble, onLayout, frames } from '../shared/part.js';
 import { wait, ease } from '../../../level-kit/stage.js';
 import { showTitle } from '../../../pressable/pressable.js';
+import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../basin/discoveries.js';
@@ -99,7 +100,7 @@ async function told() { let pulled = false, fell = false; st.pulled = async () =
     { say: [W('W3.5')], show() { step('told-2'); point(turn([[AT.camera, 10], [AT.ping, 10], [AT.gauge, 10]])); }, hide() { point(null); } },
     { say: [W('W3.6')], show() { step('told-3'); point(turn([[[48.5, 25, 60.5, 40], 8], [[69.5, 25, 83, 40], 8]], 1100)); if (!fell) { fell = true; V.begun = true; sfx('puff'); fall(6000, 5.5); } }, hide() { point(null); } },
     { say: [W('W3.7')], show() { step('told-4'); st.phase = 'pull'; refresh(); busy(false); point(() => (pulled || st.pulling || lever.hidden ? null : lever)); }, hide() { point(null); st.phase = 'told'; refresh(); }, tryIt: { ready: () => pulled, showMe: () => { const r = lever.getBoundingClientRect(), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2; return ghost([{ at: { x: x + 220, y: y - 120 }, after: 0 }, { at: { x, y }, ms: 900, press: true }]).then(() => st.pulled()); } } },
-    { say: [W('W3.30')], show() { step('told-5'); V.decides = MOMENTS[1].decides; point(() => vpx([63.6, 44, 79.5, 53], 0)); }, hide() { point(null); V.decides = null; } }], { say: says, tray: setTray, button: btn, seen: 'marslanding.fusion.told' }); jobs.clear(); if (V.begun) { V.h = V.ping = 6000; } if (how === 'skipped') { V.begun = false; V.h = V.ping = RELEASE; } st.phase = 'fall'; }
+    { say: [W('W3.30')], show() { step('told-5'); V.decides = MOMENTS[1].decides; point(() => vpx([63.6, 44, 79.5, 53], 0)); }, hide() { point(null); V.decides = null; } }], { say: says, tray: setTray, button: btn, seen: runKey('marslanding', 'marslanding.fusion.told') }); jobs.clear(); if (V.begun) { V.h = V.ping = 6000; } if (how === 'skipped') { V.begun = false; V.h = V.ping = RELEASE; } st.phase = 'fall'; }
 
 // ---- opening one step alone ----
 async function main() { if (document.fonts) await document.fonts.ready; const at = QS.get('at'), i = at ? ORDER.indexOf(at) : 0; if (at && i < 0) console.warn(`?at=${at} is not a step of this part`); Z.build(); await icons2; console3(); buildDesk(); clean(PLACE[1]); Z.speck(0); const T = Z.ST({ busy: () => st.phase === 'landing', map: () => G.post('map') }); T.onMiss((toy) => { if (!toy) { if (st.held) pick(false); kindly(); } }); glass(DISCOVERIES, { slip: 'top' }); says([' ']); setTray([]); await frames(4); const readySoon = (ms = 300) => setTimeout(() => { window.ready = true; }, ms); onLayout(() => { dirty = true; });

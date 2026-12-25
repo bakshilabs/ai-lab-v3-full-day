@@ -3,6 +3,7 @@
 //   now()   the seconds of this run; it stands still while an instruction page or a held sentence shows.   paint()   draws everything that can be pressed from st
 import { tw, wait } from '../../../level-kit/stage.js';
 import { beep } from '../../../level-kit/sound.js';
+import { runKey } from '../../../mars-chapter/shell/attempt.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { run, ring, mark, kiteUp, left, postName, ROUND, ORDERS } from '../../ridge/rover-model.js';
 import { sfx, ping, ambience } from '../../ridge/ridge-sound.js';
@@ -117,7 +118,7 @@ async function goHome(quick = false) { st.phase = 'end'; drawEnd(null); paint();
 // ---- the instruction pages, and starting ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 const LIST = [{ say: [W.w2], show() { step('told-1'); B.bubble(W.w1, 'left', 268, 96, 300); }, hide() { B.bubble(null); } }, { say: [W.w3], show() { step('told-2'); point({ ...page(731, 256), w: 290 * B.k(), h: 190 * B.k() }); }, hide() { point(null); } },
   { say: [W.w4], show() { step('try'); st.phase = 'try'; paint(); point(stampBtn, { pad: 12 }); }, hide() { point(null); st.phase = 'told'; st.stamps = {}; }, tryIt: { ready: () => st.stamped || Object.keys(st.stamps).length > 0 && (st.stamped = true), showMe: async () => { const t = stampBtn.getBoundingClientRect(), q = page(790, 256), l = page(790, 300); await ghost([{ at: { x: t.left + t.width / 2, y: t.top + t.height / 2 }, press: true }, { at: q, press: true, then: () => { st.stamps[cards()[1]] = 'set'; st.stamped = true; sfx('stamp'); paint(); } }, { at: l, press: true, then: () => { delete st.stamps[cards()[1]]; sfx('lid'); paint(); } }]); } } }];
-async function told(from) { const r = pages(LIST, { ...B.io, seen: KEEP ? 'marssignal.rover.told' : null }); for (let i = 0; i < from; i++) document.querySelector('[data-instruct="next"]').click(); await r; B.bubble(null); point(null); st.stamps = {}; play(); }
+async function told(from) { const r = pages(LIST, { ...B.io, seen: KEEP ? runKey('marssignal', 'marssignal.rover.told') : null }); for (let i = 0; i < from; i++) document.querySelector('[data-instruct="next"]').click(); await r; B.bubble(null); point(null); st.stamps = {}; play(); }
 window.ridge = { step: 'start', counts: C, record: () => (KEEP ? REC.read().rover : null), targets: B.targets, st: null, Z: null, page, freeze: (on) => { frozen = on; }, get next() { return nextNow; } };
 const air = ambience('inside'); addEventListener('pointerdown', () => { if (!air.on) { air.on = true; air.level(1); } });
 async function main() { if (document.fonts) await document.fonts.ready; await PICS; const i = ORDER.indexOf(AT), r = i >= ORDER.indexOf('told-3') && AT !== 'end' ? 2 : 1; st = fresh(r); window.ridge.st = st; setRound(r); tell(r === 1 ? W.w2 : W.w16); setTray([]); paint(); await B.open(Z, { title: i < 1 ? 'Rover Rescue' : null }); if (i <= 2) { B.ready(); await told(Math.max(0, i)); return; } if (AT === 'told-3') { B.ready(); await told3(); return; }

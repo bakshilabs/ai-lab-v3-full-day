@@ -5,3 +5,11 @@
 .mars-leaders .post { stroke: #fff; stroke-width: 5; }
 body[data-world-title="on"] .mars-leaders { display: none; }
 #label.trial { display: none !important; }
+/* the cover of a game on Mars (title3.js): the name and Start stand in the sky, and the sky is rosier than the button */
+body[data-world-title="on"][data-mars-title] .world-title { justify-content: flex-start; padding-top: 5.5vh; gap: 20px;
+  background: linear-gradient(180deg, rgba(150,92,120,.55) 0%, rgba(205,125,118,.42) 30%, rgba(219,164,136,0) 60%),
+              radial-gradient(120% 90% at 50% 62%, rgba(0,0,0,0) 55%, rgba(74,34,40,.38) 100%); }
+body[data-world-title="on"][data-mars-title] #view { bottom: 0 !important; }   /* Mars Signal Crisis and Mars Mayor keep a fixed strip for Florence's band: the cover fills it too */
+/* the veil of dust between the cover and the map: one soft sheet, no edges */
+.mars-dust { position: absolute; inset: 0; z-index: 40; pointer-events: none; opacity: 0;
+  background: radial-gradient(140% 100% at 50% 60%, #e2ad8f 0%, #d79c80 100%); }

@@ -10,6 +10,7 @@ import { VIEW } from '../../../world/mars/layout.js';
 import { buildMars, marsLook, readMarks } from '../../../world/mars/mars.js';
 import { marsSigns } from '../../../world/mars/signs3.js';
 import { arrive3 } from '../../../world/mars/arrive3.js';
+import { titleView } from '../../../world/mars/title3.js';
 import * as D from '../../dome/dome.js';
 import * as L from '../../dome/layout.js';
 import * as T from '../../dome/tools.js';
@@ -21,13 +22,14 @@ import { sfx } from '../../dome/dome-sound.js';
 import { WD } from './words.js';
 import { BRIEFING } from './briefing.js';
 import * as RT from './route.js';
+const [, FIRST, CLICK] = WD.W1.match(/^(.*?[.!?]) (.+)$/s) || [null, WD.W1, ''];   // W1 is two sentences: where we are, and the one that asks for the click when the sign pops
 const SEEN = 'marsfarm.ride.seen', smooth = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 export async function arrival({ from, name, B, counts, send }) {
   if (from !== 'ride') { const state = worldState('mfarm'), s = newScene(200); marsLook(s, renderer); Object.assign(s, { still: true, minAspect: 1.7, bloom: 0.3, ao: 0.6, eye: [...VIEW.eye], at: [...VIEW.at], fov: VIEW.fov }); cam.far = 2400; const mars = buildMars(s, { stands: [], marks: readMarks(), albatross: true }), S = marsSigns({ s, plate, mars, state, map: false, into: view }), d = S.dest; let go, told = false, landed; const pressed = new Promise((r) => { go = r; }), rose = new Promise((r) => { landed = r; });
-    const a = arrive3({ s, mars, signs: S.signs, state, wait: from === 'title', instant: from !== 'title', note: (f) => beep(f, 0.12), done: () => says([WD.W1]) }); d.el.dataset.tt = 'sign'; B.sign = null; d.el.onclick = () => { if (!told) return; beep(660, 0.1); counts.moveOn++; go(); };
+    const a = arrive3({ s, mars, signs: S.signs, state, wait: from === 'title', title: from === 'title' ? titleView({ s, mars, state }) : null, instant: from !== 'title', note: (f) => beep(f, 0.12), done: () => says([FIRST]), popped: () => says([FIRST, CLICK]) }); d.el.dataset.tt = 'sign'; B.sign = null; d.el.onclick = () => { if (!told) return; beep(660, 0.1); counts.moveOn++; go(); };
     let size = ''; s.tick = (t, dt) => { a.tick(t, dt); if (a.over) landed(); const w = view.clientWidth, h = view.clientHeight, now = `${w}x${h}x${d.el.offsetHeight}`; if (size !== now) { size = now; mars.sky(w, h); S.place(w, h); } mars.tick(t, dt, hover); S.tick(cam, w, h); }; setTray([]); setScene(s); start(); setTimeout(() => { window.ready = true; }, 300);
-    if (from === 'title') { B.step = 'title'; await new Promise((r) => { titleBeat({ name, onStart: () => { counts.moveOn++; send('start'); a.begin(); r(); } }); }); B.step = 'map'; } says([WD.W1]); if (from === 'map') B.step = 'map'; await rose; await new Promise((r) => setTimeout(r, from === 'map' ? 6000 / SPEED : 700 / SPEED));
-    B.step = 'briefing'; await hold([BRIEFING], { say: says, tray: setTray, button: btn }); says([WD.W1]); told = true; d.el.classList.add('tap'); B.sign = d.el; B.step = 'sign'; await pressed; B.sign = null; for (const e of view.querySelectorAll('.mars-leaders')) e.remove(); }
+    if (from === 'title') { B.step = 'title'; await new Promise((r) => { titleBeat({ name, onStart: () => { counts.moveOn++; send('start'); a.begin(); r(); } }); }); B.step = 'map'; } says([FIRST]); if (from === 'map') B.step = 'map'; await rose; await new Promise((r) => setTimeout(r, from === 'map' ? 6000 / SPEED : 700 / SPEED));
+    B.step = 'briefing'; await hold([BRIEFING], { say: says, tray: setTray, button: btn }); says([FIRST, CLICK]); told = true; d.el.classList.add('tap'); B.sign = d.el; B.step = 'sign'; await pressed; B.sign = null; for (const e of view.querySelectorAll('.mars-leaders')) e.remove(); }
   // ---- the ride ----
   B.step = 'ride'; says([WD.W2]); const s = D.farmScene('opening', { half: 26, look: { low: '#d88a66', high: '#9a5a4c', sunPower: 1.5, lightPower: 0.72, skyLight: '#f0b8a0', groundLight: '#7a3f32' } }), g = s.scene, inside = group(g); Object.assign(s, { still: true, minAspect: 1, bloom: 0.6 });
   const band = '#d5d8dc'; D.outside(g, { hole: 10.6, colour: band, airlock: false }); D.glass(g, L.DOME, { dust: 0.3, skip: (b, i) => i === 0 && Math.abs(Math.atan2(Math.sin(b - Math.PI / 2), Math.cos(b - Math.PI / 2))) < 0.2 }); D.floor(g, L.DOME.r);
@@ -44,6 +46,6 @@ export async function arrival({ from, name, B, counts, send }) {
   const cover = document.createElement('div'); cover.className = 'op-cover'; view.append(cover); let seen = false, over = false; try { seen = !!localStorage.getItem(SEEN); } catch (e) { /* the device keeps nothing */ } setTray([]); if (seen) { const b = btn(WD.W3, 'ins-small', () => { over = true; }); b.dataset.ef = 'skip'; b.dataset.pressOwn = ''; b.dataset.press = 'quiet'; b.dataset.pressShine = 'no'; setTray([b]); }
   cam.near = 0.08; await new Promise((done) => { let t = 0, rolled = -9, rang = false; s.tick = (now, dt0) => { t = over ? RT.SECONDS + 0.2 : t + Math.min(0.12, dt0) * SPEED; const q = Math.min(1, t / RT.SECONDS), x = RT.FROM - path(q); B.k = q; go.position.x = x; if (t - rolled > 1.9 && q < 0.97) { rolled = t; sfx('wheels'); }
       s.camera = L.camera({ eye: [x + RT.EYE[0], RT.EYE[1], 0.9 + RT.EYE[2]], at: [x + RT.LOOK[0], RT.LOOK[1], 0.9 + RT.LOOK[2]], fov: 40 }); s.camera(cam); const w = t * 5.2; yu.L.rotation.x = Math.sin(w) * 0.5; yu.R.rotation.x = -Math.sin(w) * 0.5; yu.LA.rotation.x = -Math.sin(w) * 0.35; yu.body && (yu.body.position.y = Math.abs(Math.sin(w)) * 0.03); devil.position.x = 6 - t * 0.35; devil.rotation.y = now * 1.5;
-      const o = smooth((t - 9.4) / 1.8); if (o > 0 && !rang) { rang = true; sfx('soft'); } leaves.forEach((e, i) => { e.position.z = (i ? 1 : -1) * (0.6 + 1.22 * o); }); L1.intensity = 60 * o; cover.style.opacity = smooth((t - 11) / 1.1); if (t >= RT.SECONDS + 0.15) { s.tick = null; done(); } }; s.tick(0, 0); setScene(s); start(); setTimeout(() => { window.ready = true; }, 300); });
-  try { localStorage.setItem(SEEN, '1'); } catch (e) { /* the device keeps nothing */ } setTray([]); cover.style.opacity = 1; return cover;
+      const o = smooth((t - 9.4) / 1.8); if (o > 0 && !rang) { rang = true; sfx('soft'); } leaves.forEach((e, i) => { e.position.z = (i ? 1 : -1) * (0.6 + 1.22 * o); }); L1.intensity = 60 * o; cover.style.opacity = 0.7 * smooth((t - RT.SECONDS + 0.15) / 0.3); if (t >= RT.SECONDS + 0.15) { s.tick = null; done(); } }; s.tick(0, 0); setScene(s); start(); setTimeout(() => { window.ready = true; }, 300); });
+  try { localStorage.setItem(SEEN, '1'); } catch (e) { /* the device keeps nothing */ } setTray([]); cover.style.opacity = 0.7; return cover;   /* the glow of the door: 0.3 seconds up and 0.3 down, never a wholly plain picture (the chapter repair plan, point 9) */
   function path(q) { return RT.path.length * q; } }

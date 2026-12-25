@@ -87,3 +87,18 @@ This was the last round. Its four points are in `PROUD-PLAN.md`, R2.3.
 - **4, the studio's table.** The rover with its load and Scoot's resting place moved 1.3 to the west. **The table moved 0.62 and not 1.3**, because at 1.3 the catalogue hid it almost wholly. At 0.62 no ring touches it and about half of it is seen beside the catalogue. The gap between the catalogue and the first ring is about 55 pixels and the table is about 80 wide, so no move to the west alone can show all of it. This part of the pass condition does not hold.
 
 The four places with the full look are in `pictures/round-2/sheet-all.jpg`. The whole game was played again at both sizes with no faults: `pictures/whole-1280x720-20261224T124835` and `pictures/whole-1366x768-20261224T135908`. These plays were drawn without the glow and with fewer points.
+
+
+## The chapter repair plan: the marks of instructions already seen (24 December 2026)
+
+"Replay Mission" now clears this game's marks only (`../../mars-chapter/chapter-play/REPAIR-PLAN.md`, point 2). `runKey` of `mars-chapter/shell/attempt.js` puts the game's prefix before each mark. These calls were changed.
+
+- `levels/kit/kit.js`: `seen: `marsbase.${o.part}.${key}`` became `seen: runKey('marsbase', `marsbase.${o.part}.${key}`)`.
+- `levels/1-sensor-hunt/level.js`: `seen: 'marsbase.hunt.told'` became `seen: runKey('marsbase', 'marsbase.hunt.told')`.
+
+
+## The ringed rooms of Life-support Crisis always answer (24 December 2026)
+
+The chapter repair plan (`../../mars-chapter/chapter-play/REPAIR-PLAN.md`, point 7) reports one click on the Water room that did nothing. **The cause was not found.** The new route `--route=room-clicks` of `levels/5-life-support-crisis/play.mjs` clicks the Heat room and the Water room 0, 100, 300, 600 and 1,200 milliseconds after the view of the base has come back, and once more at 0. Before the repair every one of the 24 clicks at the two sizes opened its room, with the level free, the step `base` and the ring under the pointer. The runs begin from the level's own `?at=air-repaired` and `?at=heat-repaired`, in which the storm's clock stands still.
+
+The repairs that the plan asks for in that case are in `level.js`. The rings of the rooms show only when the picture of the base has been drawn and the level is free. A press on a ringed room that opened nothing is remembered and acted on once, as soon as the level is free, within two seconds. After the repair all 24 clicks opened their rooms, and the level's straight play passed at 1366 by 768. The logs are `../../mars-chapter/chapter-play/pictures/repairs/room-clicks-before-*.log` and `room-clicks-after-*.log`.
