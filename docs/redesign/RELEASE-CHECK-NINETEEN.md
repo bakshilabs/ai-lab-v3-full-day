@@ -19,7 +19,7 @@ This is the record of the check made before Community Planners and the six Mars 
 
 ## Unit tests
 
-There are 638 tests and 637 pass. The one that fails is the timing test "predict is fast", which was run while a game was playing on the same machine.
+There are 638 tests, and all of them passed when they were run after the last play. In an earlier run, made while a game was playing on the same machine, the timing test "predict is fast" failed.
 
 ## The start page
 
@@ -46,10 +46,13 @@ Each game's own play script was used without a change. A small loader outside th
 - **Community Planners passed.** It had no faults, no page errors and no missing files. The sheet is `docs/redesign/concepts/community-planners/game/pictures/play-careful-1280-r19/sheet-from-0.jpg`.
 - **Space Station passed.** It had no page errors and no missing files. The sheet is `docs/redesign/concepts/space-station/game/pictures/play-straight-1280x720-20261227-024532/sheet.jpg`.
 - **Mars Landing passed, in two pieces.** The cloud machine restarted while the last part was being played, so the play went on from the record saved after the part before it. Neither piece had a fault of the game, a page error or a missing file. The sheet of both pieces is `docs/redesign/concepts/mars-landing/game/pictures/play-straight-1280x720-20261227-041546/sheet-whole-play.jpg`.
-<!-- PLAYS -->
+- **Mars Farm passed.** It had no faults, no page errors and no missing files. The sheet is `docs/redesign/concepts/mars-farm/game/pictures/play-1280x720-20261227-042955/sheet.jpg`.
+- **Mars Signal Crisis passed.** It had no faults, no page errors and no missing files. The sheet is `docs/redesign/concepts/mars-signal-crisis/game/pictures/r19-sample-1280x720-20261227-045825/sheet.jpg`.
+- **Mars Mayor passed.** It had no faults, no page errors and no missing files. The sheet is `docs/redesign/concepts/mars-mayor/game/pictures/play-straight-1280x720-20261227T053715/sheet.jpg`.
+- **Mars Base passed.** The game was played whole at 1280 by 720, with no faults, no missing files, and the three choices and the replay at the end. The first attempt never began, because the checking script did not answer one kind of address; that was a fault in the script and not in the game. The contact sheet is `docs/redesign/concepts/mars-base/game/pictures/whole-1280x720-20261227T063642/sheet.jpg`.
 
 ## What is still open
 
 - On Community Planners' card the front corner of the island and the tips of two wind turbines run off the edge of the screen. The same is true of Eco Town's card.
 - The island behind the six Mars cards is still Eco Town's island seen from far away, as the plan says.
-<!-- OPEN -->
+- These checks cover the site as it was built on 27 December 2026 at 01:35 UTC. After the last play, all 1,240 published files were compared with the source, and none had changed. Later work by other builders is not in this build.
