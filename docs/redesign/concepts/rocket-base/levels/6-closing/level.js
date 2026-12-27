@@ -400,7 +400,7 @@ async function quiz(o = {}) {
   redLight();
 }
 // the end of the questions in the game's ending: Florence's closing sentence, if the last question was answered, and the one button on to the postcard
-function after() { ++S.gen; setStep('after'); setLayout('main'); setTray([]); const last = S.first[S.first.length - 1]; says(last && last !== 'skipped' ? [WD.w102] : []);
+function after() { ++S.gen; setStep('after'); setLayout('main'); setTray([]); const last = S.first[S.first.length - 1]; says(last !== undefined && last !== 'skipped' ? [WD.w102] : []);
   setTray([gap(), mk(WD.goOn, () => { setTray([]); tell('asked'); }, 'goon')]); }
 
 // ============================================================================================================================================

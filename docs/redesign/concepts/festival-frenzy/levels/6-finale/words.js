@@ -9,6 +9,7 @@ export const W = {
   // steps 1 and 2
   start: 'The finale is ready. The drones from Sky Routes are waiting behind the stage. Click Marlo’s button to start the show.',
   emblem: 'That is your emblem, over your festival.',
+  showDone: 'Go on', afterQuestions: 'Go on',   // E-show-done, E-after-questions (../../game/PART-2-WORDS-WRITTEN.md)
   // step 3, the Mission Debrief
   title: 'Mission Debrief', happened: 'What happened', trade: 'The important trade-off', did: 'What you did',
   debrief: 'There was no perfect setting. You tested, and chose.',
@@ -56,16 +57,10 @@ export const W = {
   q3clue: 'Look at where each card came from.',   // W52
   q3h: ['Count the cards on each notice.', 'Read how many people had set off under each notice.'],   // W53, W54
   setOff: (n) => `Set off for the Boathouse: ${n}`, believed: (n) => `Still believed it after the notice: ${n}`,
-  // step 5, the fact card
-  cardTitle: 'Machines count how long you look',   // W40
-  faceDown: 'One card in “My discoveries” is still face down. Play a part again and look closely, and it may turn over.',   // W41
-  // step 6, three jobs
-  jobs: [['Festival organiser', 'plans a festival so that thousands of people can enjoy it safely.'], ['Fact-checker', 'finds out whether a story or a clip is true before it is passed on.'], ['App designer', 'decides how an app chooses what to show you next.']],
-  jobsSay: 'People do these jobs every day. You did a little of all three today.',
-  // step 7, the class question
+  // step 5, the class question
   classSay: 'Here is something to talk about with your class. What is the difference between recommended a lot, popular, and true?',
   signs: ['recommended a lot', 'popular', 'true'],
-  // step 8
+  // step 6
   endSay: 'The city is coming to life. I wonder what that is, over there?',
   toMap: 'To the world map',   // W42
 };

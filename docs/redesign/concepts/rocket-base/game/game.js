@@ -131,7 +131,7 @@ cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.toMap, says: W.
 // what can be pressed on the map: the signboards that can be played, and the small buttons; the one next press is the
 // signboard of the first level open and not yet played
 const boardOff = (el) => el.classList.contains('away') || busy || wallOpen;
-watchPressable({ press: '.plate.rbs.open, .plate.rbs.played, #corner .btn', next: '.plate.rbs.rb-next', sparkles: false,
+watchPressable({ press: '.plate.rbs.open, .plate.rbs.played, #corner .btn, #tray .btn', next: '.plate.rbs.rb-next, #tray .btn.sun', sparkles: false,
   off: (el) => (el.matches('.plate') && boardOff(el)) || (!!el.closest('#corner') && (busy || wallOpen)) });
 
 // ---- the base map scene ----------------------------------------------------------------------------------------------------------------------------

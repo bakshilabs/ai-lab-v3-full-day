@@ -190,6 +190,8 @@ async function playLevel(i) { const id = LEVELS[i]; current = id; let lf = 0;
   if (lf) fail(`${id}: the level's own checks found ${lf} things (see its lines above)`); log(`  discoveries so far: ${got.join(', ') || 'none'}`); await readErrors(id); return lf; }
 // the answers of the shared question before a new game
 const slip = async (words) => { const l = page.locator('.ms-slip button', { hasText: words }).first(); await l.waitFor({ state: 'visible', timeout: 30000 }); const bx = await l.boundingBox(); await press([bx.x + bx.width / 2, bx.y + bx.height / 2], 700); };
+// the memory after Crisis Command as it was a moment before the attempt was complete, so that the stamp is worked out again from what is found now; the ending then begins at signboard 6
+const notYetComplete = (st, got) => { const at = JSON.parse(st['rescuecrew.attempt.v1'] || '{"n":1}'); st['rescuecrew.attempt.v1'] = JSON.stringify({ n: at.n, complete: false, briefed: true }); delete st['rescuecrew.rewards.v1']; st['rescuecrew.discovery.v1'] = JSON.stringify({ v: 1, got, card: 0, told: 0 }); return st; };
 const results = {};
 try {
   if (FROM === 0 && !QUESTIONS && !CLOSINGS) { await page.goto(GAME + '?map=0&keep'); await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); }
@@ -215,17 +217,17 @@ try {
     if (sk) { const at = await visibleIn('[data-instruct="skip"]'); if (at) await press(at, 1500); await pic('back-skipped', 'L1b'); }
     await press(await gameTarget('home'), 800); await homeReady(); await pic('back-map'); const g = await G(); log(`  signboards after going back: ${JSON.stringify(g.signs)}`); }
   if (CARELESS) { log('== careless'); await page.goto(GAME); let g = await homeReady(); await pic('careless-map');
-    const locked = g.signs.findIndex((s) => s === 'locked'); if (locked > 0) { await press(await gameTarget(`sign${locked}`), 600); await pic('careless-locked'); const s = (await G()).say; log(`  a signboard not open: "${s}"`); if (!/comes first/.test(s)) fail('a signboard that is not open gave no sentence'); }
+    const locked = g.signs.findIndex((s) => s === 'locked'); if (locked > 0) { await press(await gameTarget(`sign${locked}`), 600); const s = (await G()).say; await pic('careless-locked'); log(`  a signboard not open: "${s}"`); if (!/comes first/.test(s)) fail('a signboard that is not open gave no sentence'); }
     if (await game(() => !!window.game.targets()['Start a new game'])) { await press(await gameTarget('Start a new game'), 500); await sleep(900); await pic('careless-ask'); await slip('No, go back'); g = await homeReady(); if (!g.played.length) fail('"No, go back" lost the game'); }
     const nx = g.signs.findIndex((s) => s === 'next' || s === 'played'); const i = nx >= 0 ? nx : 1; const bt = await gameTarget(`sign${i}`); await press(bt, 40); await press(bt, 300); current = LEVELS[i]; await levelReady(LEVELS[i]); await sleep(4000); await pic('careless-in-level');
     const frames = page.frames().filter((f) => /\/levels\//.test(f.url())).length; if (frames !== 1) fail(`a double click on a signboard opened ${frames} levels`);
     if (i !== 0) { await press(await gameTarget('home'), 500); await homeReady(); await pic('careless-map-again'); await checkHome('careless'); }
     // a child who clicked through: nothing found, every question passed over; the ending must be whole, without a stamp and without a word about one
     let st5 = null; try { st5 = JSON.parse(fs.readFileSync(STATE.replace('.json', '-after-5.json'), 'utf8')); } catch (e) { fail('--careless needs pictures/state-after-5.json for its ending'); }
-    if (st5) { delete st5['rescuecrew.discovery.v1']; await restore(st5); await page.goto(GAME); await closing({ skip: true, tag: 'careless' }); await sleep(3000); } }
+    if (st5) { await restore(notYetComplete(st5, {})); await page.goto(GAME); await fromMap(6); await closing({ skip: true, tag: 'careless' }); await sleep(3000); } }
   if (QUESTIONS || CLOSINGS) {
-    if (CLOSINGS) await page.evaluate(() => localStorage.setItem('rescuecrew.discovery.v1', JSON.stringify({ v: 1, got: { 'triage.ask': 1 }, card: 0, told: 0 })));
-    await page.goto(GAME); try { await closing({ skip: QUESTIONS, tag: QUESTIONS ? 'questions' : 'closings' }); } catch (e) { fail(`the ending stopped: ${e.message.split('\n')[0]}`); }
+    if (CLOSINGS) await restore(notYetComplete(await store(), { 'triage.ask': 1 }));
+    await page.goto(GAME); if (CLOSINGS) await fromMap(6); try { await closing({ skip: QUESTIONS, tag: QUESTIONS ? 'questions' : 'closings' }); } catch (e) { fail(`the ending stopped: ${e.message.split('\n')[0]}`); }
     if (CLOSINGS) { await sleep(2500); await page.goto(GAME); await homeReady(); await pic('closings-map'); await press(await gameTarget('My discoveries'), 1200); await sleep(3000); await pic('closings-my-discoveries'); { const l = page.locator('#tray .btn', { hasText: 'Back' }).first(), bx = await l.boundingBox(); await press([bx.x + bx.width / 2, bx.y + bx.height / 2], 600); } await homeReady();
       await fromMap(6); await sleep(2500); if (/seg=/.test(lvlFrame().url())) fail('signboard 6 of a finished game does not open the whole closing'); await pic('closings-board-6'); await press(await gameTarget('home'), 800); await homeReady();
       await press(await gameTarget('Start a new game'), 900); await pic('closings-ask'); await slip('Yes, play it again'); current = '0-the-big-snow'; const lf = await levelReady('0-the-big-snow'); await lf.locator('.brief-go').waitFor({ state: 'visible', timeout: 90000 }); await sleep(1200); await pic('closings-new-game');

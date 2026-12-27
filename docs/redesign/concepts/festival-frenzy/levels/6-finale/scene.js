@@ -1,11 +1,11 @@
 // The place of the finale (levels/6-finale/BRIEF.md): the plaza in front of the Main Stage at 21:30, built from the shared ground (../../ground/).
 // The camera stands among the friends at a child's eye height, looking north at the stage and a little upwards, so that the lower half of the picture is
 // people and the upper half is stage and sky. What this file adds is the level's own furniture: where each person stands, how each looks from the
-// record, the drones' path for the child's emblem, the pool of light for the jobs and the two people who do them, and the folding chair.
+// record, the drones' path for the child's emblem, and the folding chair.
 import { THREE } from '../../../level-kit/stage.js';
 import { buildGround } from '../../ground/ground.js';
 import { tipBot } from '../../ground/tipbot.js';
-import { named, person, dog } from '../../ground/folk.js';
+import { named, dog } from '../../ground/folk.js';
 import { crowdPlan, buildCrowd } from '../../ground/crowd.js';
 import { M, G, box, slab, cyl, ball, group, T } from '../../ground/mats.js';
 import { cellX, cellZ, A, EMBLEM_COLOUR, BEYOND } from '../../ground/layout.js';
@@ -22,9 +22,6 @@ export const camAt = (tilt = TILT, yaw = 0) => { const a = yaw * Math.PI / 180, 
 
 // where the people of the hour stand, as depth ahead and screen x; each is turned half towards the camera and half towards the stage
 export const AT = { marlo: [3.7, 150], pia: [3.5, 335], tariq: [3.05, 500], wren: [3.2, 668], ines: [3.15, 868], tip: [2.8, 1112], crumbs: [3.35, 586] };
-// the jobs (step 6): three people in a pool of stage light at the left; Pia and Tariq step back to make room
-export const JOBS = { marlo: [3.3, 150], checker: [3.35, 372], designer: [3.45, 592] };
-export const BACK = { pia: [5.6, 430], tariq: [4.9, 790] };
 // the emblem in the sky over the stage roof: its middle, its size, and the twelve drones' places along its outline
 // PROUD-PLAN item 2: the emblem hangs in front of the stage's roof (the roof reaches z -15.9), large, so that nothing stands in front of it
 export const SKY = { c: [0, 10.45, -15.0], size: 10.2 };
@@ -82,22 +79,9 @@ export function buildPlace(s, o = {}) {
   people.luna = named(R, 'luna'); if (look.lunaFront) { people.luna.at(0.9, stageY, sz + 2.2); people.luna.pose('up'); } else { people.luna.at(5.6, stageY, sz + 0.6); people.luna.pose('up'); } people.luna.face(0); moving.push(people.luna);
   // the crowd on the plaza, in rows facing the stage, kept clear of the friends and the camera
   const crowd = buildCrowd(R, crowdPlan(110, { groups: [{ at: [0, cellZ(3) + 0.8], face: [0, cellZ(1)], count: 70, rows: 5, gap: 0.7 }], skip: ['tentSpur'] }), { THREE, scale: 1, band: '#3fe0d0', clear: [EYE[0], EYE[2] - 2.6, 7.2] }); moving.push(crowd);
-  // the two people of the jobs, waiting a little behind at the left until step 6
-  const checker = person(R, { name: 'a fact-checker', k: 0.98, skin: '#b07a52', hair: '#1a1a22', style: 'long', shirt: '#14a3a0', legs: '#33384a', shoes: '#2a2a33', glasses: true, lash: true });
-  { const nb = group(null); box(nb, 0, -0.08, 0.12, 0.32, 0.42, 0.06, M('#c43a2a')); box(nb, 0.02, -0.08, 0.155, 0.26, 0.38, 0.01, M('#fbf6ec')); nb.rotation.x = -0.5; checker.hold(nb, 'L');
-    const lens = group(null); cyl(lens, 0, -0.08, 0.1, 0.03, 0.03, 0.26, M('#6b4a2a'), 8); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.025, 8, 24), M('#2a2f3c')); ring.position.set(0, 0.12, 0.1); lens.add(ring); const glass = new THREE.Mesh(new THREE.CircleGeometry(0.12, 24), new THREE.MeshBasicMaterial({ color: '#cfeff6', transparent: true, opacity: 0.55 })); glass.position.set(0, 0.12, 0.1); lens.add(glass); checker.hold(lens, 'R'); }
-  const designer = person(R, { name: 'an app designer', k: 1.03, skin: '#f2cba4', hair: '#8a5a2e', style: 'short', shirt: '#7b52c9', legs: '#2b3a55', shoes: '#3a2a20', beard: '#8a5a2e' });
-  { const tab = group(null); box(tab, 0, -0.06, 0.16, 0.5, 0.36, 0.04, M('#262a3a')); const tex = T((x, w, h) => { x.fillStyle = '#1d2840'; x.fillRect(0, 0, w, h); ['#f0705a', '#14a3a0', '#7b52c9', '#4fae3e'].forEach((c, i) => { x.fillStyle = c; x.fillRect(8 + i * 30, 22, 24, 30); x.fillStyle = '#fbf6ec'; x.fillRect(8 + i * 30, 56, 24, 5); }); }, 128, 80);
-    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.3), new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(1.3, 1.3, 1.3) })); scr.position.set(0, -0.06, 0.185); tab.add(scr); tab.rotation.x = -0.6; designer.hold(tab, 'L'); designer.pose('holdBoth'); }
-  for (const [p, sp] of [[checker, [7.5, 300]], [designer, [7.8, 520]]]) { const [x, z] = spot(...sp); p.at(x, 0, z); p.face(toEye(x, z)); p.root.visible = false; moving.push(p); }
-  people.checker = checker; people.designer = designer;
-  // the pool of stage light at the left, for the jobs: a soft spot from the stage's truss and a warm disc on the plaza
-  const pool = new THREE.SpotLight('#ffe8d0', 0, 30, 0.42, 0.6, 1.2); { const [x, z] = spot(3.4, 370); pool.position.set(x + 1.5, 9, z - 5); pool.target.position.set(x, 0, z); R.add(pool, pool.target); }
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(3.4, 48), new THREE.MeshBasicMaterial({ color: '#fff1d8', transparent: true, opacity: 0, depthWrite: false })); disc.rotation.x = -Math.PI / 2; { const [x, z] = spot(3.4, 370); disc.position.set(x, 0.02, z); } R.add(disc);
-  const setPool = (k) => { pool.intensity = 160 * k; disc.material.opacity = 0.45 * k; };
   // the odd light to the north, a little larger so that it can be seen, hidden until the end
   ground.beyond.oddLight.scale.setScalar(2.2);
-  return { ground, R, people, tip, crumbs, crowd, moving, setPool, emblem, stageZ: sz };
+  return { ground, R, people, tip, crumbs, crowd, moving, emblem, stageZ: sz };
 }
 
 // ---- the drones draw the emblem: rise, unspool along the outline, hang and turn; break up and fly to the Sky Tower -------------------------------------

@@ -2,7 +2,8 @@
 // Run it by full path with the Mac's own graphics:
 //   NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node <this folder>/play.mjs play-1                 the four records and the skip, 1280 by 720
 //   NODE_PATH=... node <this folder>/play.mjs play-1 --only ready                                                           one record only (ready, bad, bubble, empty, skip)
-//   NODE_PATH=... node <this folder>/play.mjs at-1 --size 1366x768 --at show,debrief,debrief-2,q1,q2,q3,card,card-closed,jobs,class,end
+//   NODE_PATH=... node <this folder>/play.mjs at-1 --size 1366x768 --at show,debrief,debrief-2,q1,q2,q3,class,end
+//   NODE_PATH=... node <this folder>/play.mjs seg-1 --seg show,debrief,q1,farewell      the three pieces of the joined game, each alone (q1: the questions alone)
 // The first word is the new folder under pictures/ (a new run always writes to a new folder). It serves docs/redesign itself on port 8907 (or 8903, or
 // any free port) and stops the server at the end. Each record is put on the device before the level opens, in a fresh browser context.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -17,7 +18,7 @@ console.log('serving on port', PORT);
 
 const args = process.argv.slice(2), run = args[0] && !args[0].startsWith('--') ? args.shift() : `run-${Date.now()}`;
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
-const [W, H] = (opt('--size') || '1280x720').split('x').map(Number), ATS = opt('--at') ? opt('--at').split(',') : null, ONLY = opt('--only');
+const [W, H] = (opt('--size') || '1280x720').split('x').map(Number), ATS = opt('--at') ? opt('--at').split(',') : null, ONLY = opt('--only'), SEGS = opt('--seg') ? opt('--seg').split(',') : null;
 const out = path.join(here, 'pictures', run); if (fs.existsSync(out)) { console.log('the folder', run, 'is there already; choose a new name'); process.exit(2); } fs.mkdirSync(out, { recursive: true });
 
 // ---- the records put on the device -------------------------------------------------------------------------------------------------------------
@@ -30,7 +31,7 @@ const BAD = {
   fake: { notice: { says: 'not true', cards: ['watched', 'friends'] }, first: { setOff: 40, believed: 32 }, last: { setOff: 40, believed: 32 }, tries: [{ checks: 0, cards: ['watched', 'friends'], says: 'not true', setOff: 40, believed: 32 }] },
 };
 const BUBBLE_ONLY = { emblem: 'leaf', bubble: { wheel: 1, windows: ['music'], first: { smiles: 9, found: null }, last: { smiles: 12, found: null }, tries: [] } };
-const disc = (ids) => ({ v: 1, got: Object.fromEntries(ids.map((i) => [i, 1])), card: 0, told: 0 });
+const disc = (ids) => ({ v: 1, got: Object.fromEntries(ids.map((i) => [i, 1])) });
 const RUNS = {
   ready: { rec: READY, steps: STEPS, q: '&disc=all', disc: null },
   bad: { rec: BAD, steps: STEPS, q: '', disc: disc(['lineup.pattern', 'routes.why', 'fake.cues']) },
@@ -45,7 +46,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function open(R, q = '') { const ctx = await b.newContext({ viewport: { width: W, height: H } });
   await ctx.addInitScript(({ rec, steps, d }) => { try { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.clear(); if (rec) localStorage.setItem('festival.v1', JSON.stringify(rec)); localStorage.setItem('festival.game.v1', JSON.stringify(steps)); if (d) localStorage.setItem('festival.discovery.v1', JSON.stringify(d)); } catch (e) { /* nothing */ } }, { rec: R.rec, steps: R.steps, d: R.disc });
   const p = await ctx.newPage(); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (/needs both a why and a clue/.test(m.text())) return; if (m.type() === 'error' || m.type() === 'warning') console.log('CON', m.type(), m.text().slice(0, 300)); if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) errors++; });
-  await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on${R.q}${q}`); await p.waitForFunction(() => window.fest && (document.querySelector('#say p') || document.querySelector('.dq-q') || window.fest.step === 'card'), null, { timeout: 120000 }); await sleep(1500); return p; }
+  await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on${R.q}${q}`); await p.waitForFunction(() => window.fest && (document.querySelector('#say p') || document.querySelector('.dq-q')), null, { timeout: 120000 }); await sleep(1500); return p; }
 async function shot(p, name) { n++; const file = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file);
   const words = await p.evaluate(() => document.querySelector('#say') ? document.querySelector('#say').innerText.replace(/\s+/g, ' ') : ''); console.log(path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB', '|', words.slice(0, 170)); }
 const until = async (p, fn, arg, ms = 180000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
@@ -53,18 +54,22 @@ const T = (p) => p.evaluate(() => window.fest.targets());
 async function at(p, pt, what) { if (!pt) throw new Error(`nothing to click for ${what}`); await p.mouse.move(pt.x, pt.y, { steps: 6 }); await sleep(150); await p.mouse.click(pt.x, pt.y); await sleep(400); console.log('   click', what); }
 const stepIs = (p, re) => until(p, (s) => new RegExp(s).test(window.fest.step) && !window.fest.busy, re.source);
 
-async function playOne(name, R) { console.log(`\n== ${name}`); const p = await open(R);
+// the pieces: seg 'show' ends at its own button, 'debrief' at the button after the questions, 'farewell' at the last button; '' plays them all
+async function playOne(name, R, seg = '') { console.log(`\n== ${name}${seg ? ` (${seg})` : ''}`); const p = await open(R, seg === 'q1' ? '&seg=debrief&at=q1' : seg ? `&seg=${seg}` : ''), does = (k) => !seg || seg === k || (seg === 'q1' && k === 'questions') || (seg === 'debrief' && k === 'questions');
   console.log('   facts', JSON.stringify(await p.evaluate(() => { const f = window.fest.facts(); return { played: f.played, asked: f.asked, look: f.look, emblem: f.emblem, ready: f.ready }; })));
   await shot(p, `${name}-start`);
   // steps 1 and 2: Marlo's button and the light show
-  await at(p, (await T(p)).launch, 'Marlo’s button'); await sleep(3200); await shot(p, `${name}-show-drawing`);
+  if (does('show')) { await at(p, (await T(p)).launch, 'Marlo’s button'); await sleep(3200); await shot(p, `${name}-show-drawing`);
   await until(p, () => window.fest.step === 'show' && window.fest.busy && document.querySelector('.ff-banner') === null, null, 3000).catch(() => {});
-  await stepIs(p, /^debrief$/); await sleep(1200); await shot(p, `${name}-debrief`);
+  await stepIs(p, /^show-done$/); await sleep(900); await shot(p, `${name}-show-done`); const m = await p.evaluate(() => window.fest.measure()); console.log('   the emblem is whole in the picture:', m.inside); if (!m.inside) { errors++; console.log('   FAULT the emblem is cut off'); }
+  await at(p, (await T(p)).goOn, 'Go on'); if (seg) { await p.context().close(); return; } }
+  if (does('debrief')) { await stepIs(p, /^debrief$/); await sleep(1200); await shot(p, `${name}-debrief`);
   // step 3: one card large, the page turned and back, and on
   const cards = (await T(p)).cards.filter(Boolean); if (cards.length) { await at(p, cards[0], 'a card of the debrief'); await sleep(700); await shot(p, `${name}-card-large`); await at(p, (await T(p)).big, 'the large card, to close it'); await sleep(500); }
-  await at(p, (await T(p)).turn, 'Turn the page'); await sleep(900); await shot(p, `${name}-debrief-2`); await at(p, (await T(p)).back, 'Turn back'); await sleep(900);
-  if (R.skip) { await at(p, (await T(p)).goOn, 'Go on'); await until(p, () => /^q/.test(window.fest.step), null, 20000); await sleep(1500); await shot(p, `${name}-q-first`); await at(p, (await T(p)).skip, 'Skip the questions'); await sleep(1200); }
-  else { await at(p, (await T(p)).goOn, 'Go on'); await sleep(1500);
+  await at(p, (await T(p)).turn, 'Turn the page'); await sleep(900); await shot(p, `${name}-debrief-2`); await at(p, (await T(p)).back, 'Turn back'); await sleep(900); }
+  if (does('questions')) { const go = async () => { if (seg !== 'q1') await at(p, (await T(p)).goOn, 'Go on'); };
+  if (R.skip) { await go(); await until(p, () => /^q/.test(window.fest.step), null, 20000); await sleep(1500); await shot(p, `${name}-q-first`); await at(p, (await T(p)).skip, 'Skip the questions'); await sleep(1200); }
+  else { await go(); await sleep(1500);
     // step 4: the questions that are asked
     const asked = (await p.evaluate(() => window.fest.facts().asked));
     for (const [i, q] of asked.entries()) { await until(p, () => document.querySelectorAll('.dq-q .dq-ans').length >= 3, null, 20000); await sleep(1200); await shot(p, `${name}-q${i + 1}-${q}`);
@@ -74,28 +79,23 @@ async function playOne(name, R) { console.log(`\n== ${name}`); const p = await o
       if (q === 'notices') { await A(1, 'more cards'); await A(2, 'sooner'); }
       await sleep(2600); await shot(p, `${name}-q${i + 1}-answered`);
       const t = await T(p); await at(p, t.nextQ || t.goOn, i + 1 < asked.length ? 'Next question' : 'Go on'); await sleep(1200); } }
-  // step 5: the fact card, or Florence's one sentence
-  await until(p, () => /^(card|card-closed|jobs)$/.test(window.fest.step), null, 180000); await sleep(1800);
-  // (21 Dec 2026) the card lifts from the glass and turns face up; while it turns its button is edge-on and has no target, so wait until it has settled
-  await until(p, () => { const c = document.querySelector('.disc-fact'); return !c || !c.getAnimations().some((a) => a.playState === 'running'); }, null, 60000);
-  let t = await T(p); if (t.keep) { await shot(p, `${name}-fact-card`); await at(p, t.keep, 'Keep the card'); await sleep(1500); }
-  else if (t.hold) { await shot(p, `${name}-card-face-down`); await at(p, t.hold, 'Next'); await sleep(800); }
-  // steps 6 and 7: the jobs, and the question for the class
-  await stepIs(p, /^jobs$/); await sleep(1200); await shot(p, `${name}-jobs`); await at(p, (await T(p)).goOn, 'Go on');
+  await stepIs(p, /^asked$/); await sleep(900); await shot(p, `${name}-asked`); await at(p, (await T(p)).goOn, 'Go on'); if (seg) { await p.context().close(); return; } }
+  // the question for the class
   await stepIs(p, /^class$/); await sleep(1200); await shot(p, `${name}-class`); await at(p, (await T(p)).goOn, 'Go on');
-  // step 8: the end, and the last button to the world map
+  // the end, and the last button to the world map
   await sleep(1600); await shot(p, `${name}-end-turning`); await stepIs(p, /^end$/); await sleep(2500); await shot(p, `${name}-end`);
-  const res = await p.evaluate(() => ({ counts: window.fest.counts, record: window.fest.record(), quiz: window.fest.facts().quiz, card: window.fest.facts().card }));
-  console.log('   counts', JSON.stringify(res.counts)); console.log('   record', JSON.stringify(res.record)); console.log('   card', res.card);
+  const res = await p.evaluate(() => ({ counts: window.fest.counts, record: window.fest.record(), quiz: window.fest.facts().quiz }));
+  console.log('   counts', JSON.stringify(res.counts)); console.log('   record', JSON.stringify(res.record));
   await at(p, (await T(p)).last, 'To the world map'); await p.waitForURL(/world\/index\.html/, { timeout: 60000 }); await sleep(4000); console.log('   opened', p.url().replace(/^.*?\/docs\//, ''));
   const steps = await p.evaluate(() => localStorage.getItem('festival.game.v1')); console.log('   game steps', steps); await shot(p, `${name}-world-map`);
   await p.context().close(); }
 
 try {
-  if (ATS) { for (const a of ATS) { let done = false; for (let k = 1; k <= 3 && !done; k++) { try { const R = { ...RUNS.ready, q: a === 'card-closed' ? '&disc=none' : '&disc=all' };
+  if (ATS) { for (const a of ATS) { let done = false; for (let k = 1; k <= 3 && !done; k++) { try { const R = RUNS.ready;
     const p = await open(R, `&at=${a}`); await sleep(/show/.test(a) ? 6500 : /end/.test(a) ? 6000 : /debrief/.test(a) ? 3500 : 3000); await shot(p, `${a}-${W}x${H}`);
     if (args.includes('--probe')) console.log('targets', JSON.stringify(await T(p)), '\nprotect', JSON.stringify(await p.evaluate(() => window.fest.protect())));
     await p.context().close(); done = true; } catch (e) { console.log(a, 'attempt', k, 'failed:', e.message.split('\n')[0]); } } } }
+  else if (SEGS) for (const g of SEGS) { try { await playOne(g, RUNS[ONLY || 'ready'], g); } catch (e) { errors++; console.log('PLAY STOPPED', g, ':', e.message.split('\n')[0]); } }
   else for (const [name, R] of Object.entries(RUNS)) { if (ONLY && ONLY !== name) continue; try { await playOne(name, R); } catch (e) { errors++; console.log('PLAY STOPPED', name, ':', e.message.split('\n')[0]); } }
   // the contact sheet, in order
   const cols = 5, cw = 320, ch = Math.round(cw * H / W);

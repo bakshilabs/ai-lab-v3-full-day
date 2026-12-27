@@ -13,7 +13,7 @@ export const REWARDS = {
     career: 'Emergency planners coordinate teams, information and resources to help people during emergencies.',
     colour: '#d65a48', picture: 'rewards/badge.png' },
   fact: { title: 'The Rescue Robot', text: 'Some rescue robots are made to travel through damaged buildings and rubble. Their cameras send pictures back to the rescue team. This helps people to look into dangerous places without having to go inside straight away.', picture: 'rewards/fact.jpg' },
-  concept: 'Human oversight',
+  concept: word('W-concept-resc'),   // the writer's label, as the Passport and "My discoveries" show it
   briefing: word('W-brief-rescue'),
 };
 export const KEYS = ['rescuecrew.v1', 'rescuecrew.game.v1', 'rescuecrew.opening.ride'];   // what a replay clears; the quiz answers are inside rescuecrew.v1

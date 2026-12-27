@@ -85,3 +85,6 @@ html, body { background: #1b2340; }
 .tag { background: transparent; box-shadow: none; padding: 0; color: #fff; font-size: 17px; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); animation: none; }
 .tag::before { display: none; }
 .tag svg { filter: drop-shadow(0 1px 0 rgba(20,28,48,.85)); }
+
+/* the speaker button on a sheet (../../game/PART-2-PLAN.md section 6): the words make room for it, only while this device has a voice of its own */
+.bub:has(> .spk-corner > .spk-btn) { padding-left: 30px; }

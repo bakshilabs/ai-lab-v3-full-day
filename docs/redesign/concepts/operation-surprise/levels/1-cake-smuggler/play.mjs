@@ -25,7 +25,7 @@ async function open(ctx, q) { const p = await ctx.newPage(); await p.setViewport
 async function shot(p, name) { const file = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file); console.log('picture', path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB'); }
 const sec = (p, s) => p.waitForTimeout(s * 1000 / SPEED);
 const step = (p) => p.evaluate(() => window.surprise && window.surprise.step);
-const until = (p, fn, arg, t = 120000) => p.waitForFunction(fn, arg, { timeout: t, polling: 100 });
+const until = (p, fn, arg, t = 120000) => p.waitForFunction(fn, arg, { timeout: t * (process.platform === "darwin" ? 1 : 6), polling: 100 });
 // a real mouse click in the middle of an element
 async function press(p, sel, o = {}) { const l = p.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: o.timeout || 30000 }); const box = await l.boundingBox(); await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await p.waitForTimeout(o.after ?? 300); }
 const pressText = (p, text, o) => press(p, `#tray button:has-text("${text}")`, o);

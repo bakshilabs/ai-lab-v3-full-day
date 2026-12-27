@@ -10,7 +10,7 @@ html, body { background: #141a33; }
 #ov > * { position: absolute; }
 #ov [hidden] { display: none !important; }
 .act-sp { flex: 1 1 auto; }
-/* the discovery glass is put away while a question or the fact card is open */
+/* the discovery glass is put away while a question is open */
 body[data-dq="on"] .disc-glass { visibility: hidden; }
 
 /* ---- step 1: Marlo's launch box, a wooden box with a big red button on a yellow plate, held out towards the child ---- */
@@ -124,13 +124,7 @@ body[data-dq="on"] .disc-glass { visibility: hidden; }
 .ev-q3 .mk { font-size: 18px; }
 .ev-q3.marked .mk { opacity: 1; }
 
-/* ---- step 6: the wooden name boards in the pool of light ---- */
-.nameboard { width: 208px; padding: 8px 10px 10px; background: linear-gradient(#b07a4a, #93603a); color: #fff8ec; border-radius: 6px; box-shadow: 0 6px 0 #5e3d22, 0 12px 20px rgba(0,0,0,.4);
-  font: 600 16px/1.28 var(--ui-body); text-shadow: 0 1px 0 rgba(40,20,0,.6); pointer-events: auto; animation: boardIn .5s cubic-bezier(.3,1.4,.5,1) both; }
-.nameboard b { display: block; font: 800 18px/1.15 var(--ui-display); margin-bottom: 2px; }
-@keyframes boardIn { from { transform: translateY(16px) rotate(-3deg); opacity: 0; } to { transform: none; opacity: 1; } }
-
-/* ---- step 7: the three cloth signs, held up high ---- */
+/* ---- step 5: the three cloth signs, held up high ---- */
 .clothsign { padding: 10px 16px 14px; min-width: 120px; max-width: 220px; text-align: center; background: #fbf3e2; color: #1d2433; border-top: 7px solid #7a4e26; border-radius: 2px 2px 10px 10px;
   box-shadow: 0 10px 20px rgba(0,0,0,.4); font: 800 22px/1.15 var(--ui-display); pointer-events: auto; transform-origin: 50% 0; animation: signSway 3.2s ease-in-out infinite; }
 @keyframes signSway { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }

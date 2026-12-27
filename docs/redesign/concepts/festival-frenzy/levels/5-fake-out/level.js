@@ -9,6 +9,7 @@ import { THREE, newScene, setScene, start, QS, cam, view, canvas, tw, wait, rend
 import { chime, jingle } from '../../../level-kit/sound.js';
 import { pages, hold, ghost, point, forget } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
+import { speakable } from '../../../explorer/speak.js';   // the speaker buttons on the sheets that hold a whole sentence (../../game/PART-2-PLAN.md section 6)
 import { DISCOVERIES } from '../../ground/discoveries.js';
 import { readField, writeField } from '../../ground/record.js';
 import { makeAlive, aliveLabel } from '../../ground/alive.js';
@@ -80,7 +81,7 @@ const postedEl = el('div', 'posted'); told(W.posted, 'head', postedEl); const po
 // the page on the charging post and Pia's crew badge
 const srcEl = el('div', 'srcpage', `<p>${W.sourcePage}</p>`); const srcPlate = still(el('button', 'stplate', '', srcEl)); srcPlate.type = 'button'; srcPlate.append(stampCanvas(OTHER, 264)); el('i', 'emring', '', srcPlate);
 const badgeEl = el('div', 'badge', `<div class="bt">${W.notice}</div>`); const badgePlate = still(el('button', 'stplate', '', badgeEl)); badgePlate.type = 'button'; badgePlate.append(stampCanvas(EMB, 264)); el('i', 'emring', '', badgePlate);
-srcEl.hidden = badgeEl.hidden = true; srcPlate.onclick = badgePlate.onclick = (e) => { e.stopPropagation(); compareStamps(); };
+srcEl.hidden = badgeEl.hidden = true; speakable(srcEl); srcPlate.onclick = badgePlate.onclick = (e) => { e.stopPropagation(); compareStamps(); };
 // part two: the rule board, the run button, the last hour's round pictures and lines, the two stamps
 const rules = el('div', 'ruleboard'); rules.hidden = true;
 const whatNow = told('', 'whatnow'); whatNow.innerHTML = `<svg viewBox="0 0 26 20" aria-hidden="true"><path d="M1 7 L15 7 L15 1 L25 10 L15 19 L15 13 L1 13 Z"/></svg><span>${W.whatNow}</span>`; whatNow.hidden = true;
@@ -311,7 +312,7 @@ async function threadStep(k) { if (S.busy) return tooEarly(); pressed(); firstAc
   await glide(v.view, 2 * K); pia.stop && pia.stop(); pia.at(v.pia[0], 0, v.pia[1]); pia.face(Math.atan2(v.view.eye[0] - v.pia[0], v.view.eye[2] - v.pia[1]) + 0.35); pia.look(v.view.eye);
   if (k < 3) { const who = people[THREAD[k].who]; { const a1 = Math.atan2(v.pia[0] - who.root.position.x, v.pia[1] - who.root.position.z), a2 = Math.atan2(v.view.eye[0] - who.root.position.x, v.view.eye[2] - who.root.position.z); who.face(Math.atan2(Math.sin(a1) + Math.sin(a2), Math.cos(a1) + Math.cos(a2))); }
     who.look([pia.root.position.x, 1.5, pia.root.position.z]); pia.look([who.root.position.x, 1.4, who.root.position.z]); pia.talk(0.8); await wait(0.9 * K);
-    who.feel('sheepish'); who.talk(2.2); bub.textContent = THREAD[k].words; bub.dataset.who = THREAD[k].who; bub.className = 'bub up'; bub.hidden = false; snd.pop(true);
+    who.feel('sheepish'); who.talk(2.2); bub.textContent = THREAD[k].words; bub.dataset.who = THREAD[k].who; bub.className = 'bub up'; bub.hidden = false; speakable(bub); snd.pop(true);
     if (k === 0) giveCard('friends'); await wait(0.6 * K); pia.feel('smile');
     // the line of light runs to the person they got it from, who now carries the yellow ring
     const a = PL.bandAt(who), b = k < 2 ? PL.bandAt(people[THREAD[k + 1].who]) : worldOf(PL.chargeG).add(new THREE.Vector3(0, 1.18, 0)); thread.add(a, b); snd.whoosh(); await wait(1.0 * K);
@@ -345,7 +346,7 @@ const bhShot = (n, mood = 'flat') => () => { const g = PL.ground.boathouse.g; g.
     p.at(lp.x, 0, lp.z); p.face(Math.atan2(eye.x - lp.x, eye.z - lp.z) + (i % 2 ? 0.7 : -0.7)); p.feel(i % 3 === 0 ? 'oh' : mood); p.pose(i % 2 ? 'up' : 'hold'); out.push(p); });
   c2.position.copy(eye); c2.lookAt(at); return out; };
 async function radioRound() { setBusy(true); await checkMade('radio'); S.mode = 'round'; setStep('radio'); pia.pose('radio'); snd.creak(); snapFn = () => snap(roundC, marloShot); snapFn(); round.hidden = false;
-  bub.textContent = W.marlo; bub.dataset.who = 'marlo'; bub.className = 'bub'; bub.hidden = false; layout(); await wait(0.5 * K); giveCard('radio'); setTimeout(() => pia.pose('hold'), 1500); setBusy(false); S.mode = 'plaza'; drawTray(); }
+  bub.textContent = W.marlo; bub.dataset.who = 'marlo'; bub.className = 'bub'; bub.hidden = false; speakable(bub); layout(); await wait(0.5 * K); giveCard('radio'); setTimeout(() => pia.pose('hold'), 1500); setBusy(false); S.mode = 'plaza'; drawTray(); }
 async function cameraRound() { setBusy(true); await checkMade('camera'); S.mode = 'round'; setStep('camera'); snapFn = () => snap(roundC, bhShot(2, 'flat')); snapFn(); round.hidden = false; layout();
   await wait(0.5 * K); giveCard('camera', [W.camera]); setBusy(false); S.mode = 'plaza'; drawTray(); }
 

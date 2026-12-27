@@ -24,9 +24,12 @@ const out = path.join(here, 'pictures', run); if (fs.existsSync(out)) { console.
 const shots = []; let errors = 0, n = 0;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 let ctx = await b.newContext({ viewport: { width: W, height: H } });
+// --voice: a pretend voice of this device, so that the speaker buttons show
+const voiced = async (c) => { if (!args.includes('--voice')) return; const { pathToFileURL } = await import('url'), { pretend, VOICES } = await import(pathToFileURL(path.join(root, 'concepts/explorer/speak/serve.mjs')).href); await c.addInitScript(pretend, { voices: VOICES, ms: 600 }); };
+await voiced(ctx);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fail = (what) => { errors++; console.log('   FAULT', what); };
-async function open(q = '', o = {}) { if (o.fresh) { await ctx.close(); ctx = await b.newContext({ viewport: { width: W, height: H } }); }
+async function open(q = '', o = {}) { if (o.fresh) { await ctx.close(); ctx = await b.newContext({ viewport: { width: W, height: H } }); await voiced(ctx); }
   const p = await ctx.newPage(); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (/needs both a why and a clue/.test(m.text()) && !/fake\./.test(m.text())) return; if (m.type() === 'error' || m.type() === 'warning') console.log('CON', m.type(), m.text().slice(0, 300)); if (m.type() === 'error') errors++; });
   if (o.emblem) { await p.goto(`http://localhost:${PORT}/${folder}/index.html?at=clip`); await p.evaluate((e) => { const r = JSON.parse(localStorage.getItem('festival.v1') || '{}'); r.emblem = e; localStorage.setItem('festival.v1', JSON.stringify(r)); }, o.emblem); }
   await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on${q}`); await p.waitForFunction(() => window.fest && document.querySelector('#say p'), null, { timeout: 180000 }); await sleep(1500); return p; }

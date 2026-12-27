@@ -10,6 +10,7 @@ import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, tw, wa
 import { chime, jingle } from '../../../level-kit/sound.js';
 import { pages, hold, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
+import { speakable } from '../../../explorer/speak.js';   // the speaker buttons on the sheets that hold a whole sentence (../../game/PART-2-PLAN.md section 6)
 import { DISCOVERIES } from '../../ground/discoveries.js';
 import { named } from '../../ground/folk.js';
 import { KINDS, KIND, A, EMBLEM_COLOUR, TEAL, PATH_CELLS, LANDMARKS, toCell, dist } from '../../ground/layout.js';
@@ -167,7 +168,7 @@ function placeBubble(who) { const p = who === 'marlo' ? people.marlo : S.mode ==
   if (who === 'marlo') { bub.className = 'bub d'; Object.assign(bub.style, { left: `${Math.max(540, w - 16 - bw)}px`, top: `${Math.max(8, h.top - 12 - bh)}px` }); return; }
   const right = who !== 'wren'; bub.className = `bub ${right ? 'l' : 'r'}`;
   const x = right ? h.x + h.w / 2 + 16 : h.x - h.w / 2 - 16 - bw; Object.assign(bub.style, { left: `${Math.max(16, Math.min(w - 16 - bw, x))}px`, top: `${Math.max(84, h.top - 6)}px` }); }
-function bubble(who, text) { if (!who) { bub.hidden = true; delete bub.dataset.who; return; } bub.textContent = text; bub.dataset.who = who; bub.style.maxWidth = who === 'marlo' ? '380px' : '250px'; bub.hidden = false; placeBubble(who);
+function bubble(who, text) { if (!who) { bub.hidden = true; delete bub.dataset.who; return; } bub.textContent = text; speakable(bub); bub.dataset.who = who; bub.style.maxWidth = who === 'marlo' ? '380px' : '250px'; bub.hidden = false; placeBubble(who);
   const p = who === 'marlo' ? people.marlo : people[who]; p.talk(Math.min(3, text.length / 28)); }
 
 // ---- the ribbons on the model -----------------------------------------------------------------------------------------------------------------
