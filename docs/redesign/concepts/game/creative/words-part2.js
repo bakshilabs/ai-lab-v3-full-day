@@ -20,6 +20,7 @@ export const WORDS2 = {
   "R-thing-bench": "Bench",
   "R-thing-lily": "Water lily",
   "R-take-back": "Take back",
+  "R-take-how": "Click something you have put in the town, and I will take it away.",
   "R-evening": "Make it evening",
   "R-day": "Make it day",
   "R-walk": "Go down into the town",
@@ -31,5 +32,6 @@ export const WORDS2 = {
   "R-visit-ducks": "Ducks have come. Water plants give them food and shelter.",
   "R-visit-owl": "It is evening, so an owl has come out. Owls like tall trees.",
   "R-visit-neighbour": "A neighbour has sat down. A bench is a place to rest and meet people.",
+  "R-visit-firefly": "Fireflies have come out by your lilies this evening. Many like damp places by water.",
 };
 export const text = (id) => { const t = WORDS2[id]; if (!t) console.error(`words-part2.js: the word ${id} is not written yet`); return t || ''; };

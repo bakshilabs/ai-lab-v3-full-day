@@ -1,5 +1,6 @@
 // The Worker's routes, run in Node with a pretend Cloudflare: join, game files, saves, the leader's side and admin.
 import test from 'node:test'; import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { makeHandler } from '../../worker/router.js';
 import { createCodeStore } from '../../worker/codes.js';
 
@@ -41,11 +42,11 @@ test('the landing page is open to everyone; the game, its files and other pages 
   for (const p of ['/play.html', '/leader.html']) assert.match((await call('GET', p)).text, /Type your group’s code/, p);
   for (const p of ['/assets/app-0123abcd.js', '/img/home/../florence.png', '/videos/episodes/e1.mp4', '/videos/trailer/t.mp4', '/voice/pack-junior.json']) assert.equal((await call('GET', p)).status, 403, p);
   // the landing page's pictures and its eight build films live in KV and are open; other media are not
-  const kv = new Map([['img/home/hero-wide.webp', 'H'], ['img/home/tiles/wind.webp', 'T'], ['videos/wind.mp4', 'V'], ['videos/house.mp4', 'X'], ['home-music/flowerbed-fields.mp3', 'M']]);
+  const kv = new Map([['img/home/hero-wide.webp', 'H'], ['img/home/tiles/wind.webp', 'T'], ['img/home/tiles/twelve/01-eco-town.webp', 'E'], ['img/home/tiles/nineteen/13-space-station.webp', 'S'], ['videos/wind.mp4', 'V'], ['videos/house.mp4', 'X'], ['home-music/flowerbed-fields.mp3', 'M']]);
   const env = fakeEnv(); env.VOICE = { get: async (k) => (kv.has(k) ? new TextEncoder().encode(kv.get(k)).buffer : null) };
   const handle = makeHandler({ files: FILES, adminHtml: '', leaderHtml: '', access: async () => false });
   const get = (p) => handle(new Request('https://test.example' + p), env);
-  for (const [p, type] of [['/img/home/hero-wide.webp', 'image/webp'], ['/img/home/tiles/wind.webp', 'image/webp'], ['/videos/wind.mp4', 'video/mp4'], ['/home-music/flowerbed-fields.mp3', 'audio/mpeg']]) { const r = await get(p); assert.equal(r.status, 200, p); assert.equal(r.headers.get('Content-Type'), type); }
+  for (const [p, type] of [['/img/home/hero-wide.webp', 'image/webp'], ['/img/home/tiles/wind.webp', 'image/webp'], ['/img/home/tiles/twelve/01-eco-town.webp', 'image/webp'], ['/img/home/tiles/nineteen/13-space-station.webp', 'image/webp'], ['/videos/wind.mp4', 'video/mp4'], ['/home-music/flowerbed-fields.mp3', 'audio/mpeg']]) { const r = await get(p); assert.equal(r.status, 200, p); assert.equal(r.headers.get('Content-Type'), type); }
   assert.equal((await get('/videos/house.mp4')).status, 403);
 });
 
@@ -90,6 +91,28 @@ test('the music of the new game comes from KV, with a join code only', async () 
   const j = await call('POST', '/api/join', { body: { code: g.code } }); const cookie = j.headers.get('Set-Cookie').split(';')[0];
   const r = await call('GET', '/eco-town/concepts/game/music/summer-park.mp3', { cookie }); assert.equal(r.status, 200); assert.equal(r.headers.get('Content-Type'), 'audio/mpeg'); assert.equal(await r.text(), 'MUSIC');
   assert.equal((await call('GET', '/eco-town/concepts/game/music/../game.js', { cookie })).status, 404);
+});
+
+test('Community Planners and the Mars games come from KV with the same rule and the same headers as a game in the script', async () => {
+  const S = 'eco-town/concepts/', kv = new Map([[S + 'space-station/game/index.html', '<h1>station</h1>'], [S + 'mars-base/levels/kit/kit.js', 'kit'], [S + 'mars-chapter/shell/sheets.css', 'css'], [S + 'mars-landing/game/postcard.jpg', 'JPG'], [S + 'community-planners/game/my-discoveries.html', '<h1>found</h1>'], [S + 'world/index.html', 'never from KV']]);
+  const env = fakeEnv(); env.VOICE = { get: async (k) => (kv.has(k) ? new TextEncoder().encode(kv.get(k)).buffer : null) };
+  const handle = makeHandler({ files: { ...FILES, '/eco-town/concepts/game/game.css': 'c', '/eco-town/concepts/a.jpg': 'j', '/eco-town/concepts/world/index.html': 'the map' }, adminHtml: 'ADMIN PAGE', leaderHtml: '', access: async () => true });
+  const call = async (method, p, { body, cookie } = {}) => handle(new Request('https://test.example' + p, { method, headers: { ...(cookie ? { Cookie: cookie } : {}), 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }), env);
+  // without a session: a page shows the join page, any other file is refused
+  assert.match(await (await call('GET', `/${S}space-station/game/index.html`)).text(), /Type your group’s code/); assert.equal((await call('GET', `/${S}mars-base/levels/kit/kit.js`)).status, 403);
+  const org = await (await call('POST', '/admin/api/orgs', { body: { name: 'Oak', starts: today, ends: later, seats: 5 } })).json(), g = await (await call('POST', `/admin/api/orgs/${org.id}/groups`, { body: { name: 'Club' } })).json();
+  const cookie = (await call('POST', '/api/join', { body: { code: g.code } })).headers.get('Set-Cookie').split(';')[0], heads = (q) => Object.fromEntries([...q.headers].sort());
+  // with one: the same headers, Content-Security-Policy included, as a file of the same kind served from the script
+  for (const [p, like, words] of [['space-station/game/index.html', 'game/index.html', '<h1>station</h1>'], ['community-planners/game/my-discoveries.html', 'game/index.html', '<h1>found</h1>'], ['mars-base/levels/kit/kit.js', 'levels/land/level.js', 'kit'], ['mars-chapter/shell/sheets.css', 'game/game.css', 'css'], ['mars-landing/game/postcard.jpg', 'a.jpg', 'JPG']]) {
+    const a = await call('GET', `/${S}${p}`, { cookie }), b = await call('GET', `/${S}${like}`, { cookie }); assert.equal(a.status, 200, p); assert.equal(b.status, 200, like); assert.deepEqual(heads(a), heads(b), p); assert.equal(await a.text(), words);
+  }
+  assert.equal((await call('GET', `/${S}mars-farm/game/nothing.js`, { cookie })).status, 404);
+  assert.equal(await (await call('GET', `/${S}world/index.html`, { cookie })).text(), 'the map', 'the shared world files stay in the script');
+});
+
+test('the deploy puts in KV exactly the game folders that the router serves from KV', () => {
+  const read = (f) => readFileSync(new URL(`../../worker/${f}`, import.meta.url), 'utf8');
+  assert.equal(read('deploy.mjs').match(/KV_GAMES = '([^']+)'/)[1], read('router.js').match(/KV_GAME = \/\^eco-town\\\/concepts\\\/\(([^)]+)\)/)[1]);
 });
 
 test('heartbeat carries a status; a badge on a second device replaces the first', async () => {

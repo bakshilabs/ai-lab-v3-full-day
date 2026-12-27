@@ -141,3 +141,11 @@ Sources for `R-fact`, checked on 27 December 2026: the Council on Tall Buildings
 
 **why-school.keep.** The discovery’s `why` sentence.
 > You kept the school that the most children could walk to.
+
+## Creative play, proud plan
+
+**R-take-how.** Florence’s band, while “Take back” is chosen.
+> Click something you have put in the town, and I will take it away.
+
+**R-visit-firefly.** Florence’s band, when the fireflies first come.
+> Fireflies have come out by your lilies this evening. Many like damp places by water.

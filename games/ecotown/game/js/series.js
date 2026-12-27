@@ -285,7 +285,7 @@ export const JOBS = {
   signal: [['🔌', 'Network engineer', 'Builds and looks after the links that let computers talk.', 'Designs and maintains networks with more than one route, so that messages still arrive when a part fails.'],
     ['📻', 'Radio engineer', 'Sets up the masts and dishes that send signals.', 'Plans, installs and repairs radio equipment, and works out why a signal is weak or damaged.'],
     ['🛡️', 'Computer security specialist', 'Stops people and machines from being tricked by false messages.', 'Protects computer systems, checks where messages really come from and looks into attacks.']],
-  mayor: [['🏛️', 'Mayor', 'Leads a town or city and helps to decide what is best for its people.', 'Represents a town or city, weighs different people’s needs and answers for the decisions that are made.'],
+  mayor: [['🏛️', 'Mayor', 'Leads a town or city and helps decide what is best for people.', 'Represents a town or city, weighs different people’s needs and answers for the decisions that are made.'],
     ['🗳️', 'Councillor', 'Is chosen by local people to speak for them.', 'Listens to residents, votes on local rules and services, and checks that decisions are fair.'],
     ['🚨', 'Emergency planner', 'Plans what to do when something goes badly wrong.', 'Plans how a city keeps water, power and safety going during storms and breakdowns.']],
 };

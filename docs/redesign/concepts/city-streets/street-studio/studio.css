@@ -8,11 +8,12 @@
 .tray.studio.walk { justify-content: flex-end; }
 .tabs { display: flex; flex-direction: column; gap: 9px; flex: none; width: 150px; }
 .tray .tab.btn { min-height: 38px; padding: 3px 8px 4px; font-size: 16px; line-height: 1.1; border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); }
-.tray .tab.btn.on, .tray .tab.btn.on:hover { box-shadow: none; transform: translateY(4px); cursor: default; }
+.tray .tab.btn.on, .tray .tab.btn.on:hover { box-shadow: none; transform: translateY(4px); cursor: default; background: var(--ui-ink); color: #fff; border-color: var(--ui-ink); }
 .tools { display: grid; grid-template-columns: repeat(3, 158px); gap: 11px 10px; flex: none; align-content: center; }
 .tools.two { grid-template-columns: 158px 268px; align-items: center; }
 .tools .tok { grid-template-columns: 48px auto; min-width: 0; min-height: 60px; padding: 4px 6px 4px 6px; font-size: 16.5px; user-select: none; touch-action: none; }
 .tools .tok small { font-size: 14px; }
+.tools .tok.on, .tools .tok.on:hover { box-shadow: inset 0 0 0 4px var(--ui-ink); transform: translateY(5px); }
 .sw6 { display: grid; place-items: center; width: 48px; height: 42px; border: 2px solid var(--ui-ink); border-radius: 6px; color: #fff; font: 800 13px/1 var(--ui-display); }
 .k-cars { background: #555a67; } .k-bus { background: #c9533b; } .k-bikes { background: #1fa58f; } .k-walking { background: #f2e0ba; color: var(--ui-ink); } .k-trees { background: #58b24a; } .k-parking { background: #6a6f7c; }
 .k-cars, .k-parking { background-image: linear-gradient(#fff, #fff), linear-gradient(#fff, #fff); background-size: 2px 100%; background-position: 3px 0, calc(100% - 3px) 0; background-repeat: no-repeat; }

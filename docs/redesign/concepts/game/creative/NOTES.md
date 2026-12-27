@@ -6,7 +6,7 @@ The plan is `../PART-2-PLAN.md`, sections 2.2, 7 and 8.1. This folder adds files
 |---|---|
 | `create.js` | `openCreative({ look, fresh, picture, onLeave })` and `worlds({ look })` |
 | `world.js` | The town as a scene, the things, the visitors and the clicks |
-| `spots.js` | The 53 places and the sample world |
+| `spots.js` | The 50 places and the sample world |
 | `look.js` | The child's plans and colours, put on the town from outside `town.js`; the three sets of `?looks=` |
 | `photo.js` | `townPicture()` and `postcard(look)` |
 | `icons.js`, `create.css` | The nine pictures on the buttons and a few styles |
@@ -33,7 +33,7 @@ The plan is `../PART-2-PLAN.md`, sections 2.2, 7 and 8.1. This folder adds files
 
 ## Choices where the plan was silent
 
-- The free places have no pulsing ring, because up to 47 rings would move at once. The yellow mark rises a little under the pointer.
+- The free places have no pulsing ring, because up to 44 rings would move at once. The yellow mark rises a little under the pointer.
 - "The first five trees" and the like are counted in the order in which the child placed them. For the rabbit, neighbours in a row count only when they stand side by side, not across a building.
 - Florence's sentence about an animal gives way to the first sentence when that animal has gone, so that she never says that it is evening by day.
 - The animals are drawn larger than life, because one unit is about 30 pixels from above.

@@ -171,7 +171,7 @@ export function createIsland(canvas, { reduced = false } = {}) {
   const SHOTS = {
     hero: { t: [1.5, -2.5, 0.5], r: 40, phi: 1.14, th: 0.62 },
     town: { t: [7, 0, -1.8], r: 25, phi: 1.0, th: 0.95 },
-    planners: { t: [7, 0, -1.8], r: 29, phi: 0.85, th: 1.9 }, // Community Planners: Eco Town again, from another side (docs/redesign/START-PAGE-NINETEEN-PLAN.md)
+    planners: { t: [7, 0, -1.8], r: 29, phi: 0.85, th: 0.2 }, // Community Planners: Eco Town again, from another side (docs/redesign/START-PAGE-NINETEEN-PLAN.md)
     drone: { follow: 'drone', r: 21, phi: 1.12, th: 0.4 },
     robots: { follow: 'robot', r: 18, phi: 1.0, th: -0.35 },
     roads: { follow: 'car', r: 20, phi: 1.02, th: 1.4 },

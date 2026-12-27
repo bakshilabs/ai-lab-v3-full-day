@@ -29,31 +29,37 @@ const sound = (d, look) => { if (!d || typeof d !== 'object') return blank(look)
 export function worlds({ look, key = CREATIVE_KEY }) { const old = sound(get(key), look), o = { view: 'above', w: 560, h: 315 }; return { oldPicture: townPicture({ ...o, ...old }), newPicture: townPicture({ ...o, look: six(look) }) }; }
 
 export function openCreative(o) {
-  const key = o.key || CREATIVE_KEY; let w = blank(o.look), W = null, tool = null, above = true, live = false, gone = false, said = null; const met = new Set();
+  const key = o.key || CREATIVE_KEY; let w = blank(o.look), W = null, tool = null, above = true, live = false, gone = false, said = null, base = 'R-create-how', litOnce = false, wentOnce = false; const met = new Set();
+  const speak = () => { if (live) says([text(tool === 'back' && above ? 'R-take-how' : base)]); };        // while "Take back" is chosen Florence says how; afterwards the band holds what it held before
   const tools = document.createElement('div'), corner = cornerButton({ into: $('view'), buttonClass: 'btn', icon: 'map', label: BACK, says: BACK, map: () => leave() }); tools.className = 'create-tools'; $('view').append(tools); tools.hidden = true; corner.el.hidden = true;
   const hooks = { live: () => live, kind: () => tool, above: () => above,
     put(name) { w.things.push([name, tool]); beep(520, 0.08); after(W.sync(w)); },
     take(name) { w.things = w.things.filter((t) => t[0] !== name); beep(300, 0.1); after(W.sync(w)); },
     paint(i) { w.look[i] = { ...w.look[i], [KEY[i]]: nextPaint(i, w.look[i]) }; beep(700, 0.06); after(W.sync(w)); } };
   // the whole scene is made again only when the light changes; everything else is a small change in the scene that stands there
-  function stage() { const old = W; W = makeWorld(w, hooks); W.view(above ? ABOVE : DOWN); setScene(W.s); if (old) old.discard(); W.marks(above && live && tool !== 'back' ? tool : null); for (const k of W.there) if (!light) met.add(k); }
+  function stage() { const old = W; W = makeWorld(w, hooks); W.view(above ? ABOVE : DOWN); setScene(W.s); if (old) old.discard(); W.marks(above && live ? tool : null); for (const k of W.there) if (!light) met.add(k); }
   let light = false;                                                    // true while the child's own change of the light builds the scene, so that the owl can be greeted
   // a visitor that comes for the first time in this visit is greeted: the kit's chime, its own small sound, and Florence's one sentence
-  function greet(kinds) { const first = [...new Set(kinds)].filter((k) => !met.has(k)); first.forEach((k) => met.add(k)); if (!first.length) return; const k = first.at(-1); chime(); const v = W.visitor(k); if (v) setTimeout(() => { if (!gone) hop(k); }, 420); said = k; says([text(`R-visit-${k === 'butterflies' ? 'butterfly' : k}`)]); }
+  // when two kinds come at once (the evening may bring the owl and the fireflies), each gets its own sentence, the second six seconds after the first, if it is still there
+  function greet(kinds) { const first = [...new Set(kinds)].filter((k) => !met.has(k)).reverse(); first.forEach((k) => met.add(k)); first.forEach((k, n) => (n ? setTimeout(() => hello(k), n * 6000) : hello(k))); }
+  function hello(k) { if (gone || !W.visitor(k)) return; chime(); setTimeout(() => { if (!gone) hop(k); }, 420); said = k; base = `R-visit-${{ butterflies: 'butterfly', fireflies: 'firefly' }[k] || k}`; speak(); }
   const hop = (k) => { const p = W.s.picks.find((q) => q.visitor === k); if (p) p.on(); };
   // when the animal of the last sentence has gone (its thing was taken back, or it is day again), the sentence is no longer true, and the first one stands there again
-  const still = () => { if (!live || !said || W.visitor(said)) return; said = null; says([text('R-create-how')]); };
-  const after = (r) => { greet(r.fresh); still(); f.changed(); };
+  const still = () => { if (!live || !said || W.visitor(said)) return; said = null; base = 'R-create-how'; speak(); };
+  const after = (r) => { greet(r.fresh); still(); f.changed(); draw(); };
   const f = creativeFrame({ key, fresh: !!o.fresh, read: () => copy(w), onLeave: () => leave(),
-    write(d) { const lit = w.light; w = sound(d, o.look); if (!W || lit !== w.light) { if (W) { stage(); draw(); } } else for (const k of W.sync(w, { quiet: true }).there) met.add(k); still(); } });
+    write(d) { const lit = w.light; w = sound(d, o.look); if (!W || lit !== w.light) { if (W) { stage(); draw(); } } else for (const k of W.sync(w, { quiet: true }).there) met.add(k); still(); draw(); } });
   stage();
-  const lamp = small('', () => { w.light = w.light ? 0 : 1; light = true; stage(); light = false; draw(); beep(w.light ? 440 : 660, 0.1); after({ fresh: [...W.there] }); }), look = small('', () => go(!above));
-  function go(up) { if (up === above) return; above = up; if (!up) tool = null; W.marks(null); draw(); const me = run; glide(up ? ABOVE : DOWN, 1.4).then(() => { if (me === run && !gone) W.marks(tool === 'back' ? null : tool); }); if (up && tool && tool !== 'back') W.marks(tool); }
-  const choose = (k) => { tool = k; go(true); W.marks(k === 'back' ? null : k); beep(620, 0.05); draw(); };
+  const lamp = small('', () => { w.light = w.light ? 0 : 1; light = true; litOnce = true; stage(); light = false; draw(); beep(w.light ? 440 : 660, 0.1); after({ fresh: [...W.there] }); }), look = small('', () => { wentOnce = true; go(!above); });
+  function go(up) { if (up === above) return; above = up; if (!up) tool = null; W.marks(null); draw(); speak(); const me = run; glide(up ? ABOVE : DOWN, 1.4).then(() => { if (me === run && !gone) W.marks(tool); }); if (up && tool) W.marks(tool); }
+  const choose = (k) => { tool = k; go(true); W.marks(k); beep(620, 0.05); draw(); speak(); };
   const tray = [...KINDS, 'back'].map((k) => { const b = document.createElement('button'); b.className = 'tok mini create'; b.dataset.thing = k; b.dataset.sound = 'own'; b.innerHTML = `${ICON[k]}<span></span>`; b.lastChild.textContent = text(k === 'back' ? 'R-take-back' : `R-thing-${k}`); b.onclick = () => choose(k); return b; });
-  const draw = () => { if (!live) return; for (const b of tray) b.classList.toggle('on', b.dataset.thing === tool); lamp.textContent = text(w.light ? 'R-day' : 'R-evening'); look.textContent = text(above ? 'R-walk' : 'R-above'); };
-  f.resetButton.addEventListener('click', () => beep(560, 0.06)); f.leaveButton.classList.add('create-leave');
-  function begin() { if (gone) return; live = true; tools.replaceChildren(f.undoButton, f.resetButton, look, lamp); tools.hidden = false; corner.el.hidden = false; ui({ stepHtml: '', say: [text('R-create-how')], over: '' }); setTray([...tray, f.leaveButton], true); $('tray').classList.add('create-tray'); draw(); }
+  // the turning outline (PROUD-PLAN.md, change 1): to the evening once six things stand in the town, then down into the town, and never to the way out.
+  // The shared small buttons are left alone by the kit's watcher; while one of them is the next press it is handed to the watcher
+  const outline = (b, on) => { if (on === b.classList.contains('next')) return; b.classList.toggle('next', on); if (on) { delete b.dataset.pressOwn; b.dataset.press = 'next'; } else { b.dataset.pressOwn = ''; b.dataset.press = 'quiet'; } };
+  function draw() { if (!live) return; outline(lamp, w.things.length >= 6 && !litOnce); outline(look, litOnce && !wentOnce); for (const b of tray) b.classList.toggle('on', b.dataset.thing === tool); lamp.textContent = text(w.light ? 'R-day' : 'R-evening'); look.textContent = text(above ? 'R-walk' : 'R-above'); }
+  f.resetButton.addEventListener('click', () => beep(560, 0.06)); f.leaveButton.classList.add('create-leave'); f.leaveButton.classList.remove('next'); Object.assign(f.leaveButton.dataset, { pressOwn: '', press: 'quiet' });
+  function begin() { if (gone) return; live = true; tools.replaceChildren(f.undoButton, f.resetButton, look, lamp); tools.hidden = false; corner.el.hidden = false; ui({ stepHtml: '', say: [text(base)], over: '' }); setTray([...tray, f.leaveButton], true); $('tray').classList.add('create-tray'); draw(); }
   function leave() { if (gone) return; gone = true; live = false; W.marks(null); f.close(); tools.remove(); corner.el.remove(); setTray([]); if (o.onLeave) o.onLeave(); W.discard(); }
   if (o.invite === false) begin(); else { ui({ stepHtml: '', say: [], tray: [], over: '' }); invitation({ picture: o.picture, line: text('R-invite'), challenge: text('R-challenge'), onStart: begin }); }
   return { frame: f, leave, choose, go, get world() { return copy(w); }, get W() { return W; }, get above() { return above; }, get tool() { return tool; }, met };

@@ -1,0 +1,521 @@
+  0       title: outline on Start
+  0 ok    nothing runs behind the title
+  0       world-map-first-moment: outline on nothing
+  0       world-map: outline on sign-plan
+  0 ok    map: the words had not changed after 2 seconds
+  0       ride: outline on nothing
+  0 ok    Pause holds the film at 1.8 of 12 seconds and the button says "Carry on"
+  0       ride-bridge: outline on nothing
+  0 ok    Pause holds the film at 10.1 of 12 seconds and the button says "Carry on"
+  0       yard: outline on Next
+  0 ok    yard: the words had not changed after 2 seconds
+  0       meet: outline on ring
+  0       meet-amir: outline on nothing
+  0 ok    meet-amir: the words had not changed after 2 seconds
+  0 ok    "Come inside" is not there yet after 1 neighbour
+  0       meet-wilf: outline on inside
+  0 ok    "Come inside" is there after 2 neighbours
+  0       meet-novaks: outline on inside
+  0 ok    "Come inside" is there after 3 neighbours
+  0       meet-halima: outline on inside
+  0 ok    "Come inside" is there after 4 neighbours
+  0       meet-tovi: outline on inside
+  0 ok    "Come inside" is there after 5 neighbours
+  0       door: outline on nothing
+  0       briefing: outline on begin
+  0 ok    briefing: the words had not changed after 2 seconds
+level 0: 14 pictures, 0 faults, 157 seconds; finished 0
+ok    the opening goes straight into the first level
+  1 ok    told-1: the words had not changed after 2 seconds
+  1 ok    told-2: the words had not changed after 2 seconds
+  1 ok    told-3: the words had not changed after 2 seconds
+  1 ok    round 1: the tin shows 5, the model says 5, and tin and table together hold 6
+  1 ok    greta: the words had not changed after 2 seconds
+  1 ok    greta-coins: the words had not changed after 2 seconds
+  1 ok    after Greta tipped ten coins in: the tin shows 11, the model says 11, and tin and table together hold 16
+  1 ok    the slip "You found out what two neighbours needed before you put a piece down." covers nothing that can be pressed 
+  1 ok    everything placed: the tin shows 2, the model says 2, and tin and table together hold 16
+  1 ok    Pause holds the film at 5.4 of 10 seconds
+  1 ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.
+  1 ok    row novak agrees with the model (0): The school was so far away that the twins were still walking when the bell rang.
+  1 ok    row amir agrees with the model (2): Every home was close to the bakery, and a loaf left Amir’s counter for all seven.
+  1 ok    row halima agrees with the model (0): The noise outside was too close, and it woke Halima up.
+  1 ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.
+  1 ok    the tin's row agrees with 2 on the label: There are two spare coins left in the tin.
+  1 ok    the result list ends 126 pixels above the band
+  1 ok    after the walk the buttons are ask,watch,keep and the outline is on "ask" (it should be on "ask")
+  1 ok    a click on Florence's ghost took the move of halima
+  1 ok    after one ghost: the tin shows 1, the model says 1, and tin and table together hold 16
+  1 ok    Pause holds the film at 3.0 of 5 seconds
+  1 ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.
+  1 ok    row novak agrees with the model (0): The school was so far away that the twins were still walking when the bell rang.
+  1 ok    row amir agrees with the model (1): More than half the homes were close to the bakery, but some loaves stayed on Amir’s counter.
+  1 ok    row halima agrees with the model (2): Halima’s shutter stayed closed, and nothing woke her.
+  1 ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.
+  1 ok    the tin's row agrees with 1 on the label: There is one spare coin left in the tin.
+  1 ok    the result list ends 146 pixels above the band
+  1 ok    after the walk the buttons are ask,watch,keep and the outline is on "" (it should be on "")
+  1 ok    the slip "You looked at a second plan and compared it with the one on the table." covers nothing that can be pressed 
+  1 ok    Florence's plan shown on the table: the tin shows 1, the model says 1, and tin and table together hold 16
+  1 ok    Florence's plan used: the tin shows 1, the model says 1, and tin and table together hold 16
+  1 ok    Pause holds the film at 3.3 of 5 seconds
+  1 ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.
+  1 ok    row novak agrees with the model (2): Bram and Esme had a short walk and got to school with time to play.
+  1 ok    row amir agrees with the model (1): More than half the homes were close to the bakery, but some loaves stayed on Amir’s counter.
+  1 ok    row halima agrees with the model (2): Halima’s shutter stayed closed, and nothing woke her.
+  1 ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.
+  1 ok    the tin's row agrees with 1 on the label: There is one spare coin left in the tin.
+  1 ok    the result list ends 166 pixels above the band
+  1 ok    after the walk the buttons are ask,watch,keep and the outline is on "keep" (it should be on "keep")
+  1 ok    the slip "You changed your plan and made a morning better for a neighbour, without making it worse for anyone." covers nothing that can be pressed 
+  1 ok    Pause holds the film at 5.1 of 10 seconds
+  1 ok    gate: the words had not changed after 2 seconds
+level 1: 33 pictures, 0 faults, 695 seconds; finished 0,1
+ok    after-level-1: the map fits 
+ok    after-level-1: Florence says "Your plan is painted on the ground. Click the sign up in the Top Yard to make room for more families."
+ok    after-level-1: the turning outline is on sign-poles
+  2 ok    told-1: the words had not changed after 2 seconds
+  2 ok    told-2: the words had not changed after 2 seconds
+  2 ok    told-3: the words had not changed after 2 seconds
+  2 ok    the notice plan is nine frames of four floors
+  2 ok    on frame 4: foot rings 4, figure 4
+  2 ok    no foot ring is left when the pointer has gone
+  2 ok    Pause holds the film at 9.6 of 12 seconds
+  2 ok    row list agrees with the model (2): Every family has a home, and each one still has a coin in its purse. ✓
+  2 ok    row doors agrees with the model (2): There are enough front doors on the ground for all six families who asked for one. ✓
+  2 ok    row play agrees with the model (0): There was no sunny green big enough, so the children stood holding their ball. ✕
+  2 ok    row birds agrees with the model (0): The birds stayed down on the meadow, and Wilf had very little to watch. ✕
+  2 ok    row sun agrees with the model (0): Two or more blocks stood in the shade, and Marta pulled on her cardigan while the washing stayed damp. ✕
+  2 ok    the price board shows 2 coins for 36 homes
+  2 ok    the list ends 8 pixels above the photographs
+  2 ok    the notice plan: {"list":2,"doors":2,"play":0,"birds":0,"sun":0}
+  2 ok    the slip "You checked the list on the gate and the sign on the bird post, to find out about homes and grass." covers nothing that can be pressed 
+  2 ok    a click on the head of wilf brings the sentence
+  2 ok    the band is empty while a neighbour speaks
+  2 ok    the card "play" is on the slip
+  2 ok    the card "birds" is on the slip
+  2 ok    Pause holds the film at 2.9 of 6 seconds
+  2 ok    row list agrees with the model (2): Every family has a home, and each one still has a coin in its purse. ✓
+  2 ok    row doors agrees with the model (1): There are nearly enough front doors on the ground, but not one for all six families who asked. –
+  2 ok    row play agrees with the model (2): The children found a big sunny green, with room for a proper game. ✓
+  2 ok    row birds agrees with the model (2): The birds came up from the river meadow, and Wilf watched them through his binoculars. ✓
+  2 ok    row sun agrees with the model (0): Two or more blocks stood in the shade, and Marta pulled on her cardigan while the washing stayed damp. ✕
+  2 ok    the price board shows 2 coins for 20 homes
+  2 ok    the list ends 8 pixels above the photographs
+  2 ok    the slip "You tried a different mix of homes and green space, and watched another Saturday." covers nothing that can be pressed 
+  2 ok    the children and Wilf are happy: {"list":2,"doors":1,"play":2,"birds":2,"sun":0}
+  2 ok    the card "notice" is off the slip
+  2 ok    the card "list" is on the slip
+  2 ok    the card "doors" is on the slip
+  2 ok    the card "sun" is on the slip
+  2 ok    the big green is used: 332002002
+  2 ok    Pause holds the film at 2.9 of 6 seconds
+  2 ok    row list agrees with the model (1): A home takes all three coins, and one or two families are still waiting. –
+  2 ok    row doors agrees with the model (1): There are nearly enough front doors on the ground, but not one for all six families who asked. –
+  2 ok    row play agrees with the model (2): The children found a big sunny green, with room for a proper game. ✓
+  2 ok    row birds agrees with the model (2): The birds came up from the river meadow, and Wilf watched them through his binoculars. ✓
+  2 ok    row sun agrees with the model (2): Every home got the sun, and Marta’s washing dried nicely. ✓
+  2 ok    the price board shows 3 coins for 11 homes
+  2 ok    the list ends 40 pixels above the photographs
+  2 ok    the slip "You helped a group that had done worst, and nobody was left not happy." covers nothing that can be pressed 
+  2 ok    the child's own frames are back
+  2 ok    Pause holds the film at 5.3 of 15 seconds
+  2 ok    Pause holds the film at 13.0 of 15 seconds
+  2 ok    moved-in: the words had not changed after 2 seconds
+level 2: 38 pictures, 0 faults, 663 seconds; finished 0,1,2
+ok    after-level-2: the map fits 
+ok    after-level-2: Florence says "Your neighbourhood is built and people have moved in. Click the sign by the calendar to choose the first upgrades."
+ok    after-level-2: the turning outline is on sign-year
+  3 ok    told-1: the words had not changed after 2 seconds
+  3 ok    told-2: the words had not changed after 2 seconds
+  3 ok    told-3: the words had not changed after 2 seconds
+  3 ok    spring begins: the tin holds 3 coins and the model says 3
+  3 ok    a neighbour speaks for the bins
+  3 ok    the band holds no sentence while the neighbour speaks
+  3 ok    the cards for it lift in the rack
+  3 ok    bins-speak: the words had not changed after 2 seconds
+  3 ok    the slip "You looked at what an upgrade would change, and how many coins it takes, before you chose." covers nothing that can be pressed 
+  3 ok    the sheet of shed shows 2 then 2, said with W84, form plain: The recycling shed takes three coins and will sort out the bins this season, but its lorry will rattle Wilf’s window every week.
+  3 ok    "Also" is shown (wilf)
+  3 ok    the tin can pay for it
+  3 ok    the band holds the forecast in words
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+  3 ok    the slip "You compared the forecasts for two different ways of helping with the same thing." covers nothing that can be pressed 
+  3 ok    the sheet of compost shows 1 then 2, said with W85, form plain: The compost corner takes one coin, makes the bins better this season and has them tidy after that, and it bothers no neighbour.
+  3 ok    "Also" is not shown (nobody)
+  3 ok    the tin can pay for it
+  3 ok    the band holds the forecast in words
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+  3 ok    forecast-compost: the words had not changed after 2 seconds
+  3 ok    after pinning: the tin holds 2 coins and the model says 2
+  3 ok    after taking the card back: the tin holds 3 coins and the model says 3
+  3 ok    the sheet of compost shows 1 then 2, said with W85, form plain: The compost corner takes one coin, makes the bins better this season and has them tidy after that, and it bothers no neighbour.
+  3 ok    "Also" is not shown (nobody)
+  3 ok    the tin can pay for it
+  3 ok    the band holds the forecast in words
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+  3 ok    after pinning: the tin holds 2 coins and the model says 2
+  3 ok    Pause holds the film at 5.1 of 10 seconds
+  3 ok    the slip "You chose something that needed help, built an upgrade for it and watched what happened." covers nothing that can be pressed 
+  3 ok    spring: the forecast 1 then 2, what happened 1 then not yet
+  3        The bins are better now, and they will be tidy from next season, as the forecast showed. The cars on the pavement are still waiting for help.
+  3 ok    summer begins: the tin holds 4 coins and the model says 4
+  3 ok    a neighbour speaks for the power
+  3 ok    the band holds no sentence while the neighbour speaks
+  3 ok    the cards for it lift in the rack
+  3 ok    the sheet of sun shows 1 then 2, said with W89, form plain: The solar panels take two coins, mean less power from the town this season and leave the town’s line quiet after that, and they bother no neighbour.
+  3 ok    "Also" is not shown (nobody)
+  3 ok    the tin can pay for it
+  3 ok    the band holds the forecast in words
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+  3 ok    after pinning: the tin holds 2 coins and the model says 2
+  3 ok    Pause holds the film at 4.2 of 10 seconds
+  3 ok    summer: the forecast 1 then 2, what happened 1 then not yet
+  3 ok    summer: both boxes of the sheet before match (1 then 2)
+  3        Less power comes from the town now, and the line will be quiet from next season, as the forecast showed. The cars on the pavement are still waiting for help.
+  3 ok    autumn begins: the tin holds 3 coins and the model says 3
+  3 ok    a neighbour speaks for the cars
+  3 ok    the band holds no sentence while the neighbour speaks
+  3 ok    the cards for it lift in the rack
+  3 ok    the sheet of bike shows 1 then 2, said with W87, form power: The bike shelter takes two coins, means fewer cars this season and a clear pavement after that, bothers no neighbour, and its lamps will light so that bikes can charge there.
+  3 ok    "Also" is shown (nobody, and the lamps)
+  3 ok    the tin can pay for it
+  3 ok    the band holds the forecast in words
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+  3 ok    after pinning: the tin holds 1 coins and the model says 1
+  3 ok    Pause holds the film at 4.9 of 10 seconds
+  3 ok    autumn: the forecast 1 then 2, what happened 1 then not yet
+  3 ok    autumn: both boxes of the sheet before match (1 then 2)
+  3        There are fewer cars now, and the pavement will be clear from next season, as the forecast showed.
+  3 ok    Pause holds the film at 4.2 of 8 seconds
+  3 ok    winter: the forecast 1 then 2, what happened 1 then 2
+  3        The pavement is clear now, just as the forecast showed.
+  3 ok    the year sheet's twelve pictures agree with the model: 122200120122
+  3 ok    row wilf agrees with the model (2): The waste point was tidy by winter, and the crows had gone.
+  3 ok    row marta agrees with the model (2): The pavement was clear by winter, and Marta and the twins could walk straight along it.
+  3 ok    row halima agrees with the model (2): The town’s power line was quiet by winter, because the neighbourhood made its own power.
+  3 ok    the year sheet ends at 484 of 560
+  3 ok    the tin's row: The compost corner took one coin. The solar panels took two coins. The bike shelter took two coins. Your upgrades took five coins, and one coin is in the tin.
+  3 ok    "Keep this year" is the next press
+  3        The bins got help in spring, with no waiting. The cars waited two seasons for help. The power waited one season for help.
+  3 ok    at the end of the year: the tin holds 1 coins and the model says 1
+  3 ok    a neighbour speaks for the cars
+  3 ok    the band holds no sentence while the neighbour speaks
+  3 ok    the cards for it lift in the rack
+  3 ok    the sheet of bus shows 2 then 2, said with W86, form plain: The bus stop takes three coins and will clear the cars this season, but the bus will pass Halima’s window in the daytime.
+  3 ok    "Also" is shown (halima)
+  3 ok    the tin can pay for it
+  3 ok    the band holds the forecast in words
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+  3 ok    after pinning: the tin holds 0 coins and the model says 0
+  3 ok    Pause holds the film at 4.7 of 10 seconds
+  3 ok    spring: the forecast 2 then 2, what happened 2 then not yet
+  3        The pavement is clear now, just as the forecast showed. The bins are still waiting for help.
+  3 ok    summer begins: the tin holds 2 coins and the model says 2
+  3 ok    the sheet of sun shows 1 then 2, said with W89, form plain: The solar panels take two coins, mean less power from the town this season and leave the town’s line quiet after that, and they bother no neighbour.
+  3 ok    "Also" is not shown (nobody)
+  3 ok    the tin can pay for it
+  3 ok    the band holds the forecast in words
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+  3 ok    after pinning: the tin holds 0 coins and the model says 0
+  3 ok    Pause holds the film at 4.4 of 10 seconds
+  3 ok    summer: the forecast 1 then 2, what happened 1 then not yet
+  3 ok    summer: both boxes of the sheet before match (2 then 2)
+  3        Less power comes from the town now, and the line will be quiet from next season, as the forecast showed. The bins are still waiting for help.
+  3 ok    autumn begins: the tin holds 1 coins and the model says 1
+  3 ok    the sheet of compost shows 1 then 2, said with W85, form plain: The compost corner takes one coin, makes the bins better this season and has them tidy after that, and it bothers no neighbour.
+  3 ok    "Also" is not shown (nobody)
+  3 ok    the tin can pay for it
+  3 ok    the band holds the forecast in words
+  3 ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+  3 ok    after pinning: the tin holds 0 coins and the model says 0
+  3 ok    Pause holds the film at 4.5 of 10 seconds
+  3 ok    autumn: the forecast 1 then 2, what happened 1 then not yet
+  3 ok    autumn: both boxes of the sheet before match (1 then 2)
+  3        The bins are better now, and they will be tidy from next season, as the forecast showed.
+  3 ok    Pause holds the film at 4.3 of 8 seconds
+  3 ok    winter: the forecast 1 then 2, what happened 1 then 2
+  3        The bins are tidy now, just as the forecast showed.
+  3 ok    the year sheet's twelve pictures agree with the model: 001222220122
+  3 ok    row wilf agrees with the model (2): The waste point was tidy by winter, and the crows had gone.
+  3 ok    row marta agrees with the model (2): The pavement was clear by winter, and Marta and the twins could walk straight along it.
+  3 ok    row halima agrees with the model (1): The town’s line was quiet by winter, but the bus passed Halima’s window while she was trying to sleep.
+  3 ok    the year sheet ends at 484 of 560
+  3 ok    the tin's row: The bus stop took three coins. The solar panels took two coins. The compost corner took one coin. Your upgrades took all six coins, and the tin is empty.
+  3 ok    "Keep this year" is the next press
+  3        The bins waited two seasons for help. The cars got help in spring, with no waiting. The power waited one season for help.
+  3 ok    at the end of the year: the tin holds 0 coins and the model says 0
+  3 ok    the tin shows the one coin of the first year
+  3 ok    the first year is shown again
+  3 ok    the second year is back
+  3 ok    after closing the first year: the tin holds 0 coins and the model says 0
+  3 ok    handover: the words had not changed after 2 seconds
+level 3: 52 pictures, 0 faults, 772 seconds; finished 0,1,2,3
+ok    after-level-3: the map fits 
+ok    after-level-3: Florence says "Your upgrades are standing in the street. Click the sign by the door to help the neighbours."
+ok    after-level-3: the turning outline is on sign-doors
+  4 ok    d1-speaks: the band is empty while somebody says "I work at night, and the lorries on the Port Road wake me in the daytime."
+  4 ok    d1-speaks: the words had not changed after 2 seconds
+  4 ok    d1-idea: the band is empty while somebody says "I think a wall along the road would keep the noise out."
+  4 ok    d1-idea: the words had not changed after 2 seconds
+  4 ok    d1-see: nothing lies over anything else 
+  4 ok    d1-see: the turning outline is on see
+  4 ok    Pause holds the film d1-see-film at 3.1 of 6 seconds
+  4 ok    d1-first-card: Florence says "The lorry went by, and Halima’s curtain twitched as the noise woke her. This card is what Halima asked for, and the faces on it show who else it would change things for."
+  4 ok    d1-first-card: nothing lies over anything else 
+  4 ok    d1-first-card: the turning outline is on face-wall-amir
+  4 ok    the next press at d1 is the tabbed face
+  4 ok    d1-first-card: the words had not changed after 2 seconds
+  4 ok    the card wall is chosen and its ghost stands in the street
+  4 ok    ghost of wall: nothing lies over anything else 
+  4 ok    ghost of wall: the turning outline is on build
+  4 ok    Pause holds the film d1-film at 4.4 of 8 seconds
+  4 ok    d1 wall, halima now: The wall kept the noise out, and Halima slept soundly. (mark 2, model 2)
+  4 ok    d1 wall, amir now: Nobody on the road could see Amir’s sign, and his loaves stayed on the counter. (mark 0, model 0)
+  4 ok    the result shows everybody on the slip: halima
+  4 ok    "Keep it" is not the next press after wall
+  4 ok    result of wall: Florence says "The paper shows what happened to each neighbour, and the choice is yours. You can drag the yellow ring in the middle of the wall to open or close a gateway."
+  4 ok    result of wall: nothing lies over anything else 
+  4 ok    result of wall: the turning outline is on nothing
+  4 ok    d1-wall: the words had not changed after 2 seconds
+  4 note  only 1.2 seconds of the film d1-gateway-film were left, so Pause was not checked here
+  4 note  the slip had gone before it could be measured
+  4 ok    d1 gateway, halima now: Some rumble came through the gateway, but Halima still got some sleep. (mark 1, model 1)
+  4 ok    d1 gateway, amir now: People could see Amir’s sign through the gateway, and some of them came in. (mark 1, model 1)
+  4 ok    the result shows everybody on the slip: halima
+  4 ok    "Keep it" is the next press after gateway
+  4 ok    result of gateway: Florence says "The paper shows what happened to each neighbour, and the choice is yours. You can drag the yellow ring in the middle of the wall to open or close a gateway."
+  4 ok    result of gateway: nothing lies over anything else 
+  4 ok    result of gateway: the turning outline is on keep
+  4 ok    after the ring was dragged: gateway stands
+  4 ok    d1 wall, halima now: The wall kept the noise out, and Halima slept soundly. (mark 2, model 2)
+  4 ok    d1 wall, amir now: Nobody on the road could see Amir’s sign, and his loaves stayed on the counter. (mark 0, model 0)
+  4 ok    the result shows everybody on the slip: halima
+  4 ok    "Keep it" is not the next press after wall
+  4 ok    result of wall: Florence says "The paper shows what happened to each neighbour, and the choice is yours. You can drag the yellow ring in the middle of the wall to open or close a gateway."
+  4 ok    result of wall: nothing lies over anything else 
+  4 ok    result of wall: the turning outline is on nothing
+  4 ok    after the small photograph was clicked: wall stands
+  4 ok    a card waits: Florence says "You can put that neighbour’s card on my slip and ask me again."
+  4 ok    d1-card-waits: the words had not changed after 2 seconds
+  4 ok    amir is on the slip (drag)
+  4 ok    d1-slip: nothing lies over anything else 
+  4 ok    d1-slip: the turning outline is on ask
+  4 ok    Florence shows fix-wall, fix-hedge, fix-crossing
+  4 ok    three cards: Florence says "Now you have asked me to think about Halima and Amir, so here are two more ways."
+  4 ok    d1-cards: nothing lies over anything else 
+  4 ok    d1-cards: the turning outline is on nothing
+  4 ok    no card is marked between the three
+  4 ok    d1-cards: the words had not changed after 2 seconds
+  4 ok    the card hedge is chosen and its ghost stands in the street
+  4 ok    ghost of hedge: nothing lies over anything else 
+  4 ok    ghost of hedge: the turning outline is on nothing
+  4 ok    Pause holds the film d1-film at 4.8 of 8 seconds
+  4 ok    d1 hedge, halima now: Today The young trees softened the noise a little, and Halima slept better than before. (mark 1, model 1)
+  4 ok    d1 hedge, halima then: By next season The hedge grew thick and leafy, and Halima slept soundly while birds hopped about in it. (mark 2, model 2)
+  4 ok    d1 hedge, amir still: Amir’s sign could still be seen from the road. (mark 2, model 2)
+  4 ok    the result shows everybody on the slip: halima, amir
+  4 ok    "Keep it" is the next press after hedge
+  4 ok    result of hedge: Florence says "The paper shows what happened to each neighbour, and the choice is yours."
+  4 ok    result of hedge: nothing lies over anything else 
+  4 ok    result of hedge: the turning outline is on keep
+  4 ok    the slip "You used what you found out from a neighbour to choose a fix that left nobody not happy." covers nothing that can be pressed 
+  4 ok    d1-greta: the band is empty while somebody says "Tovi has a problem too, so let’s go and see him at the steps."
+  4 ok    d1-greta: the words had not changed after 2 seconds
+  4 ok    d2-speaks: the band is empty while somebody says "My friends and the big green are up there, and the ramp is right at the far end."
+  4 ok    d2-speaks: the words had not changed after 2 seconds
+  4 ok    d2-idea: the band is empty while somebody says "Could you build a ramp straight down, right here by the steps?"
+  4 ok    d2-idea: the words had not changed after 2 seconds
+  4 ok    d2-see: nothing lies over anything else 
+  4 ok    d2-see: the turning outline is on see
+  4 ok    Pause holds the film d2-see-film at 2.6 of 6 seconds
+  4 ok    d2-first-card: Florence says "Tovi had to go all the way along to the far ramp, and you can count the long way in dots. This card is what Tovi asked for, and the faces on it show who else it would change things for."
+  4 ok    d2-first-card: nothing lies over anything else 
+  4 ok    d2-first-card: the turning outline is on face-left-wilf
+  4 ok    the next press at d2 is the tabbed face
+  4 ok    d2-first-card: the words had not changed after 2 seconds
+  4 ok    asking wilf: the band is empty while somebody says "A ramp on that side would go right through the flowers I planted."
+  4 note  the slip had gone before it could be measured
+  4 ok    the card of wilf waits: nothing lies over anything else 
+  4 ok    the card of wilf waits: the turning outline is on nothing
+  4 ok    wilf is on the slip (click)
+  4 ok    d2-slip: nothing lies over anything else 
+  4 ok    d2-slip: the turning outline is on ask
+  4 ok    Florence shows fix-left, fix-zigzag, fix-far
+  4 ok    three cards: Florence says "Now you have asked me to think about Tovi and Wilf, so here are two more ways."
+  4 ok    d2-cards: nothing lies over anything else 
+  4 ok    d2-cards: the turning outline is on nothing
+  4 ok    no card is marked between the three
+  4 ok    the card zigzag is chosen and its ghost stands in the street
+  4 ok    ghost of zigzag: nothing lies over anything else 
+  4 ok    ghost of zigzag: the turning outline is on nothing
+  4 ok    Pause holds the film d2-film at 3.9 of 8 seconds
+  4 ok    d2 zigzag, tovi now: Tovi zigzagged down the new ramp beside the steps, and nobody’s things were in the way. (mark 2, model 2)
+  4 ok    d2 zigzag, wilf still: Wilf’s flower border stayed just as he planted it. (mark 2, model 2)
+  4 ok    the result shows everybody on the slip: tovi, wilf
+  4 ok    "Keep it" is the next press after zigzag
+  4 ok    result of zigzag: Florence says "The paper shows what happened to each neighbour, and the choice is yours."
+  4 ok    result of zigzag: nothing lies over anything else 
+  4 ok    result of zigzag: the turning outline is on keep
+  4 ok    d2-greta: the band is empty while somebody says "Amir is waiting at the gate, because it is bin day."
+  4 ok    d2-greta: the words had not changed after 2 seconds
+  4 ok    d3-speaks: the band is empty while somebody says "The bins block the gate, my bread cart can’t get out, and crows are pecking my trays."
+  4 ok    d3-speaks: the words had not changed after 2 seconds
+  4 ok    d3-idea: the band is empty while somebody says "Could you please move the bins away from the gate?"
+  4 ok    d3-idea: the words had not changed after 2 seconds
+  4 ok    d3-see: nothing lies over anything else 
+  4 ok    d3-see: the turning outline is on see
+  4 ok    Pause holds the film d3-see-film at 2.8 of 6 seconds
+  4 ok    d3-first-card: Florence says "The bins blocked the gate, so the cart was stuck, and a crow landed on a tray. This card is what Amir asked for, and the faces on it show who else it would change things for."
+  4 ok    d3-first-card: nothing lies over anything else 
+  4 ok    d3-first-card: the turning outline is on face-moved-novak
+  4 ok    the next press at d3 is the tabbed face
+  4 ok    d3-first-card: the words had not changed after 2 seconds
+  4 ok    d3-places: the words had not changed after 2 seconds
+  4 ok    the bins are held over the place beside the bench
+  4 ok    Pause holds the film d3-film at 3.8 of 8 seconds
+  4 ok    d3 bench, amir now: The bins were moved away from the gate, and Amir wheeled his bread cart straight out. (mark 2, model 2)
+  4 ok    d3 bench, wilf now: The bins now stand beside Wilf’s bench, so it is not a nice place to sit any more. (mark 0, model 0)
+  4 ok    the result shows everybody on the slip: amir
+  4 ok    "Keep it" is not the next press after bench
+  4 ok    result of bench: Florence says "The paper shows what happened to each neighbour, and the choice is yours."
+  4 ok    result of bench: nothing lies over anything else 
+  4 ok    result of bench: the turning outline is on nothing
+  4 ok    wilf is on the slip (drag)
+  4 ok    d3-slip: nothing lies over anything else 
+  4 ok    d3-slip: the turning outline is on ask
+  4 ok    Florence shows fix-moved, fix-store, fix-rack
+  4 ok    three cards: Florence says "Now you have asked me to think about Amir and Wilf, so here are two more ways. You built the compost corner this year, so there are only three bins now and a tidy rack will fit."
+  4 ok    d3-cards: nothing lies over anything else 
+  4 ok    d3-cards: the turning outline is on nothing
+  4 ok    no card is marked between the three
+  4 ok    the card rack is chosen and its ghost stands in the street
+  4 ok    ghost of rack: nothing lies over anything else 
+  4 ok    ghost of rack: the turning outline is on nothing
+  4 ok    Pause holds the film d3-film at 4.3 of 8 seconds
+  4 ok    d3 rack, amir now: There is less to throw away, so three bins fit in a tidy rack and Amir’s cart gets through. (mark 2, model 2)
+  4 ok    d3 rack, wilf still: Wilf’s bench was still a nice place to sit and watch the birds. (mark 2, model 2)
+  4 ok    the result shows everybody on the slip: amir, wilf
+  4 ok    "Keep it" is the next press after rack
+  4 ok    result of rack: Florence says "The paper shows what happened to each neighbour, and the choice is yours."
+  4 ok    result of rack: nothing lies over anything else 
+  4 ok    result of rack: the turning outline is on keep
+  4 ok    hand-over: Florence says "You asked me again at every door, and each time you gave me one more person to think of."
+  4 ok    handover: the words had not changed after 2 seconds
+  4 ok    Greta at the end: the band is empty while somebody says "Everyone is meeting at the Old Bus on Saturday, to talk about the Square."
+  4 ok    handover-greta: the words had not changed after 2 seconds
+level 4: 56 pictures, 0 faults, 488 seconds; finished 0,1,2,3,4
+ok    after-level-4: the map fits 
+ok    after-level-4: Florence says "Your fixes are in place at the three doors. Click the sign by the Old Bus to plan the Square."
+ok    after-level-4: the turning outline is on sign-square
+  5 ok    told: the words had not changed after 2 seconds
+  5 ok    the turning outline is on nx
+  5 ok    novak says the wish and the card for play is on the slip
+  5 ok    the band is empty while a neighbour speaks
+  5 ok    wish-novak: the papers cover no face, tab, place or photograph 
+  5 ok    the turning outline is on ask
+  5 ok    first-proposal: the words had not changed after 2 seconds
+  5 ok    the turning outline is on nothing
+  5 ok    one wish puts the play corner in place 1: play,-,-,-
+  5 ok    the turning outline is on saturday
+  5 ok    Pause holds the film at 9.7 of 12 seconds
+  5 ok    the list has five rows
+  5 ok    row wilf agrees with the model (1): There was no bench yet, so Wilf stood at the edge with his hands in his pockets. –
+  5 ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+  5 ok    row amir agrees with the model (1): There was no stall yet, so Amir stood at the edge and watched. –
+  5 ok    row halima agrees with the model (1): There was no quiet garden yet, so Halima stood at the edge of the Square. –
+  5 ok    row tovi agrees with the model (1): There were no bike stands yet, so Tovi waited at the edge with his bike. –
+  5 ok    saturday-1: the papers cover no face, tab, place or photograph 
+  5 ok    only the twins are happy: {"wilf":1,"novak":2,"amir":1,"halima":1,"tovi":1}
+  5 ok    tovi says the wish and the card for bikes is on the slip
+  5 ok    the band is empty while a neighbour speaks
+  5 ok    wish-tovi: the papers cover no face, tab, place or photograph 
+  5 ok    the bike stands go to place 4: play,-,-,bikes
+  5 ok    amir says the wish and the card for stall is on the slip
+  5 ok    the band is empty while a neighbour speaks
+  5 ok    wish-amir: the papers cover no face, tab, place or photograph 
+  5 ok    the reason is the paths: I have moved a piece, so that the stall and the bike stands can both be beside a path.
+  5 ok    the play corner is in place 2: stall,play,-,bikes
+  5 ok    wilf says the wish and the card for bench is on the slip
+  5 ok    the band is empty while a neighbour speaks
+  5 ok    wish-wilf: the papers cover no face, tab, place or photograph 
+  5 ok    halima says the wish and the card for garden is on the slip
+  5 ok    the band is empty while a neighbour speaks
+  5 ok    wish-halima: the papers cover no face, tab, place or photograph 
+  5 ok    Tovi waits in this one: stall,play,bench,garden
+  5 ok    Pause holds the film at 2.9 of 6 seconds
+  5 ok    the list has five rows
+  5 ok    row wilf agrees with the model (2): Wilf sat on his bench in the shade and watched a bird. ✓
+  5 ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+  5 ok    row amir agrees with the model (2): Amir sold buns from his stall, and people stopped as they passed. ✓
+  5 ok    row halima agrees with the model (2): Halima sat in the quiet garden and sipped from her thermos. ✓
+  5 ok    row tovi agrees with the model (1): There were no bike stands yet, so Tovi waited at the edge with his bike. –
+  5 ok    saturday-2: the papers cover no face, tab, place or photograph 
+  5 ok    four are happy: {"wilf":2,"novak":2,"amir":2,"halima":2,"tovi":1}
+  5 ok    the name of the piece stands over it while the pointer is on it
+  5 ok    stall from 0 to 1: stall,play,bench,garden became play,stall,bench,garden
+  5 ok    stall from 1 to 0: play,stall,bench,garden became stall,play,bench,garden
+  5 ok    the Square of the child is back: stall,play,bench,garden
+  5 ok    Pause holds the film at 3.2 of 6 seconds
+  5 ok    the list has five rows
+  5 ok    row wilf agrees with the model (2): Wilf sat on his bench in the shade and watched a bird. ✓
+  5 ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+  5 ok    row amir agrees with the model (2): Amir sold buns from his stall, and people stopped as they passed. ✓
+  5 ok    row halima agrees with the model (2): Halima sat in the quiet garden and sipped from her thermos. ✓
+  5 ok    row tovi agrees with the model (1): There were no bike stands yet, so Tovi waited at the edge with his bike. –
+  5 ok    saturday-3: the papers cover no face, tab, place or photograph 
+  5 ok    the turning outline is on keep
+  5 ok    keep: the words had not changed after 2 seconds
+  5 ok    Pause holds the film at 3.5 of 5 seconds
+  5 ok    the turning outline is on own
+  5 ok    cart: the words had not changed after 2 seconds
+level 5: 27 pictures, 0 faults, 344 seconds; finished 0,1,2,3,4,5
+  6 ok    the tool "plant" is chosen
+  6 ok    blossom is put down at 28.3, -19.85, grass
+  6 ok    the tool "park" is chosen
+  6 ok    swing is put down at -14.2, -14.1, grass
+  6 ok    the tool "street" is chosen
+  6 ok    lamp is put down at -6.2, 9.3, edge
+  6 ok    the tool "paint" is chosen
+level 6: 2 pictures, 0 faults, 86 seconds; finished 0,1,2,3,4,5,6
+ok    step 6 is kept, because the child put something into the neighbourhood
+ok    the closing follows
+ok    before-the-photograph: the map fits 
+ok    before-the-photograph: Florence says "Your own touches are all around the neighbourhood. Click “Go to the photograph” when you are ready."
+ok    before-the-photograph: the turning outline is on photo
+  7       gather: outline on photo
+  7 ok    gather: the words had not changed after 2 seconds
+  7       then-and-now: outline on on
+  7 ok    then-and-now: the words had not changed after 2 seconds
+  7       debrief: outline on on
+  7       debrief-card: outline on on
+  7       debrief-page-2: outline on on
+  7 ok    debrief-page-2: the words had not changed after 2 seconds
+  7       showed-goal: outline on Next
+  7 ok    showed-goal: the words had not changed after 2 seconds
+  7       q1: outline on nothing
+  7       q1-hint: outline on nothing
+  7       q1-answered: outline on Next question
+  7       q2: outline on nothing
+  7       q2-other: outline on Go on
+  7       q2-answered: outline on Next question
+  7       q3: outline on nothing
+  7       q3-shown: outline on Go on
+  7       reward: outline on on
+  7       reward-fact: outline on on
+  7 ok    reward-fact: the words had not changed after 2 seconds
+  7       reward-front: outline on on
+  7       goodbye: outline on world
+  7 ok    goodbye: the words had not changed after 2 seconds
+  7 ok    the world map opens
+level 7: 18 pictures, 0 faults, 346 seconds; finished 
+ok    the world map opens: http://localhost:19411/concepts/world/index.html?from=plan
+ok    the world map shows this town finished: "Community Planners Finished"; next is eco
+ok    a finished mission opens with the three choices 
+ok    "Close" is there
+ok    the dream neighbourhood opened from the choices shows "To my neighbourhood"
+ok    after-the-end: the map fits 
+ok    after-the-end: Florence says "Your mission is finished, and your neighbourhood is here to visit whenever you like."
+ok    playing again clears the record and keeps the rewards and the dream neighbourhood
+careful at 1280 by 720 from-0: 59 pictures on the sheet, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/game/pictures/play-careful-1280-r19/sheet-from-0.jpg

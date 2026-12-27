@@ -89,7 +89,7 @@ The studio also uses `concepts/explorer/`, which the built site must copy as wel
 
 ## Edit 6: `docs/redesign/concepts/city-streets/game/game.js`
 
-The studio has no music of its own, because the plan names no piece for it. This line gives it the piece of Redesign the Street, which is the same street. It is a proposal: the design agent decides the piece.
+The studio has no music of its own, because the plan names no piece for it. This line gives it the piece of Redesign the Street, which is the same street. Decided in `PROUD-PLAN.md`.
 
 Old:
 
