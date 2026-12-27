@@ -15,12 +15,6 @@ html body .trial, html body .top .trial, html body #label.trial, html body #labe
 .btn.quiet { min-height: 40px; padding: 6px 14px; font: 700 15px/1.1 var(--ui-body); background: var(--ui-paper); box-shadow: 0 3px 0 var(--ui-ink); border-width: 2px; }
 #corner .btn, #corner .btn.quiet { background: var(--ui-sun); }
 #corner .btn:hover { background: #ffdc78; }
-.ask { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; width: min(460px, calc(100% - 32px)); padding: 18px 20px 16px;
-  background: var(--ui-paper); border: 2px solid #d8cdb4; border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
-.ask[hidden] { display: none; }
-.ask p { margin: 0 0 14px; font: 700 19px/1.3 var(--ui-body); color: var(--ui-ink); }
-.ask .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
-
 /* ---- a level's signboard (DIRECTION.md section 7) ---------------------------------------------------------------------------------------------
    The board stands on two posts at the level's own place (the posts are drawn in the base); its face is an HTML plate over the posts, so that its words
    are always sharp and it can be clicked.
@@ -63,7 +57,7 @@ html body .trial, html body .top .trial, html body #label.trial, html body #labe
 #hold { flex: 1; min-height: 0; display: flex; position: relative; }
 .play iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block; }
 .app.asleep .view { flex: none; width: 4px; height: 4px; }
-.app.asleep #corner, .app.asleep #ask, .app.asleep #wall { display: none; }
+.app.asleep #corner, .app.asleep #wall { display: none; }
 #play > .press-corner { position: absolute; z-index: 25; }
 .play.whole > .press-corner { display: none; }                  /* the opening's title screen, world map and ride have no controls */
 .app.asleep > .press-corner, .app.asleep .view .press-corner { display: none; }
@@ -74,3 +68,7 @@ body.rb-gliding .plates, body.rb-gliding #corner, body.rb-gliding .view .press-c
 
 /* (proud test, round 1, item M5) on the map Florence's words stand in the band itself, as in the levels, without the outlined box */
 .band .say { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 4px 4px 4px 0; font-size: 22px; }
+
+/* (PART-2-PLAN.md sections 8.3 and 10.1) while a shared sheet stands over the base map (the postcard and the badge, "My discoveries", the question of
+   "Start a new game", the offer of the introduction) the picture holds only the base */
+body.rb-sheet #corner, body.rb-sheet .view > .press-corner, body.rb-sheet .plate.rbs, body.rb-sheet .plate.rbl { display: none !important; }

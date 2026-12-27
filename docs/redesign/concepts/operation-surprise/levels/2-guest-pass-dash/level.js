@@ -112,6 +112,11 @@ for (const id of VISITORS) {
   layer.append(need, tag, hit, ring); who[id] = { hit, ring, need, tag };
 }
 let hover = null;
+// A yellow ring goes down a little while it is pressed, so a press near its upper edge ends on the visitor behind it. The browser then gives the click to
+// the layer that holds both, and to neither of them; it is still a click on that visitor.
+let pressedWho = null; const whoOf = (e) => ((e && e.dataset && /^(?:who|ring)-(.+)$/.exec(e.dataset.gp || '')) || [])[1] || null;
+layer.addEventListener('pointerdown', (e) => { pressedWho = whoOf(e.target); });
+layer.addEventListener('click', (e) => { if (e.target === layer && pressedWho && whoOf(document.elementFromPoint(e.clientX, e.clientY)) === pressedWho) clickVisitor(pressedWho); });
 const vring = el('button', 'gp-vring'); vring.type = 'button'; vring.dataset.gp = 'vision-trolley'; vring.dataset.instructTry = ''; vring.setAttribute('aria-label', 'Trolley, the delivery robot'); layer.append(vring);
 vring.onclick = () => { vision.card('trolley'); snd('deviceTick'); S.cardOpened = true; };
 let trolleyThread = null;

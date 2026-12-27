@@ -22,6 +22,8 @@ import { COLOURS } from '../../valley/layout.js';
 import { slip, sourceCard, photo as photoCard, openable, portrait } from '../../valley/cards.js';
 import { clickLevel } from '../../valley/click.js';
 import { SOUND } from '../../valley/valley-sound.js';
+import { briefing } from '../../../explorer/briefing.js';
+import { REWARDS } from '../../game/rewards-data.js';
 import { alive } from '../../valley/alive.js';
 import { makeValley, SPOTS, drawEmblem } from './scene.js';
 import { path as ridePath, TIMES, drive } from './ride.js';
@@ -210,7 +212,7 @@ function skipRide() { if (!['dive', 'ride', 'night'].includes(ST.phase)) return;
 async function settle(quick = false) { ST.phase = 'settle'; setLeft([]); V.setSnowfall(0); S.setTime(6, 30); V.setHour(6.5); lastHour = 6.5;
   X.room(true); ST.room = true; snd('ambience', 'tower'); X.setColour(CREAM); X.flagY(0);
   if (!quick) { Object.assign(X.s, { eye: [...X.NIGHT.eye], at: [...X.NIGHT.at], fov: X.NIGHT.fov }); await glide({ eye: [...X.ROOM.eye], at: [...X.ROOM.at], fov: X.ROOM.fov }, 1.8); }
-  roomReady(); colourStep(); }
+  roomReady(); toColour(); }
 function roomReady() { layout(); later(0.25, layout); corner(); X.aim(X.yaw); tYaw = X.yaw; lookChild(); }
 let cornerMade = false;
 function corner() { if (cornerMade) return; cornerMade = true;
@@ -218,6 +220,9 @@ function corner() { if (cornerMade) return; cornerMade = true;
   glass(DISCOVERIES, { slip: 'top' }); showTitle(view, W.game, 'The Big Snow'); }
 
 // ---- step 3 and 4: the colour and the badge ------------------------------------------------------------------------------------------------------------------
+// the mission briefing card comes before the first question, once in each attempt, inside the joined game and with ?brief=1 (../../game/PART-2-PLAN.md section 4)
+async function toColour() { if (FRAMED || QS.get('brief') === '1') { ST.phase = 'brief'; ST.step = 'brief'; say([]); setTray([]); await briefing({ id: 'resc', text: REWARDS.briefing }); acted(); }
+  colourStep(); }
 function colourStep() { ST.phase = 'colour'; ST.step = 'colour'; flagCol.hidden = false; say([]); ifeSay(W.ife1); setTray([]); }
 async function chooseColour(k) { if (!ST.room || ST.phase === 'end') return; decide(); const first = !ST.colour; ST.colour = k; const hex = COLOURS[k];
   for (const [c, b] of Object.entries(flagBtns)) b.classList.toggle('on', c === k);
@@ -376,7 +381,7 @@ async function begin() {
   // a step in the tower: the room at once, with the ready-made choices where the step comes after them
   V.setHour(6.5); lastHour = 6.5; X.room(true); ST.room = true; snd('ambience', 'tower'); S.setTime(6, 30); X.yardSnow(1); await sleep(0.2); roomReady();
   await sleep(0.4); layout();
-  if (AT === 'colour') { colourStep(); return; }
+  if (AT === 'colour') { toColour(); return; }
   ST.phase = 'colour'; flagCol.hidden = false; await chooseColour('teal'); C.decisions--;
   chooseEmblem('lantern'); C.decisions--;
   if (AT === 'emblem') return;

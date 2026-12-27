@@ -39,3 +39,7 @@ Four presses that move on before the last button, five decisions (opening the bo
 - The small pictures on the debrief cards stand smaller in the middle of their cards, because the edit that would have made them fill the cards was refused (also in HANDOVER.md).
 - The middle job sign stands a little lower than the other two, because the sign follows its person and is kept below Captain Ife's bubble.
 - The shared `valley/discoveries.js` was given its `words` (the sentences of the discovery glass, copied word for word from items 1 to 9 of `docs/redesign/SHARED-WORDS-BACKLOG.md`), because without them the glass and the fact card showed stand-in words in the closing.
+
+## Part 2 stage 1 (27 December 2026)
+
+The fact card, Florence's sentence about a card lying face down and the three wooden job signs described above are gone (`../../game/PART-2-PLAN.md`, sections 6 and 7). The level can now also be opened in pieces for the game's ending: `?seg=debrief` plays the lanterns, the Day Book, the Mission Debrief and the questions and ends on one button, and sends `debriefed` and `asked`; `?seg=debrief&at=q1` starts at the first question; `?seg=farewell` begins with the class's question on the banner. Without `?seg=` the whole closing plays as before. `play.mjs --only=pieces` plays the pieces inside a frame and proves their messages. `BRIEF.md` still describes the card and the signs.

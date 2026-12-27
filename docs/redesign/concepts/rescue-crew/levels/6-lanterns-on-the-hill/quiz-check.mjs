@@ -14,7 +14,7 @@ const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 if (!process.argv.includes('--one-sheet')) { console.log('use: node quiz-check.mjs --one-sheet'); await b.close(); srv.close(); process.exit(1); }
 const { runOneSheet } = await import('../../../debrief/one-sheet-check.mjs');
 const lines = await runOneSheet(b, { out, title: 'Rescue Crew, Lanterns on the Hill: the question sheet. Rows 1 to 3: questions 1 to 3 at 1280x720. Row 4: question 1 at 1366x768.',
-  open: async (ctx) => { const p = await ctx.newPage(); await p.goto(`${base}?at=q1&record=sample&disc=75`, { timeout: 240000 });
+  open: async (ctx) => { const p = await ctx.newPage(); await p.goto(`${base}?seg=debrief&at=q1&record=sample&disc=75`, { timeout: 240000 });
     await p.waitForFunction(() => document.querySelector('.dq-q .dq-ans'), null, { timeout: 240000 }); return p; },
   right: (p, k) => p.evaluate((k2) => window.rescue.questions()[k2].right, k) });
 await b.close(); srv.close();

@@ -166,3 +166,14 @@ This section records stage 1, "rewards and ending", of `PART-2-PLAN.md` in this 
 - `play.mjs` plays the new order. `--careless` now clicks through the whole game by each level's own `careless()`. The careless child on the yard map is `--wander`.
 - `part2-check.mjs` proves the plan's checks 1 to 7, 10 and 11, at either size.
 - Each level's `play.mjs` prints the discoveries it earned. Frankenstein Builder has `--clean`, the Prize-Giving has `--seg=ride`, `--seg=debrief` and `--seg=farewell`, and `--voice` gives levels 1 to 5 a pretend voice so that the read-aloud buttons are drawn.
+- `part2-state.json` is the device's memory of a good play of levels 0 to 5, with the record of a careless one under `poor`. The check and `--closings` start from it. A careless play keeps its own memory in `pictures/state-careless*.json`.
+
+**What was played (cloud copy, no graphics card)**
+
+- The whole game at 1280 by 720: every level and the new ending, no page error, all fifteen discoveries, the stamp earned, the world map showing the game finished. The levels' own checks named only slow timings and the overlaps already known in Crazy Brief and Idea Storm.
+- The ending alone at 1366 by 768: passed.
+- The careless play ended with a whole reveal without a stamp (15 of 100). It was played in three pieces, levels 0 to 3, 4, and 5 to 6, because the play script itself had to be repaired twice on the way.
+- `part2-check.mjs` passed at both sizes, and `explorer/done-agree.mjs` passes.
+- In two early runs of `--closings` one press on the lantern in the Prize-Giving was not answered. In eight tries made on purpose the only unanswered press was one made from a position that was one slow picture old, and the second press always worked. The script now presses again and says so.
+- Sound, the voice, glow and smooth movement need a person at a classroom computer.
+- The contact sheet of the changed parts is `pictures/part2-stage1/sheet.jpg`.

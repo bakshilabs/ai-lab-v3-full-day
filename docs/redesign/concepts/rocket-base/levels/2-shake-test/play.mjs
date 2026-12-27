@@ -98,7 +98,9 @@ try {
     await launch('result-again'); await click(st('finish')); await step('end'); await pause(5500); await shot('end');
   }
   if (page && !page.isClosed()) { const info = await page.evaluate(() => ({ counts: window.base.counts, record: window.base.record(), keys: Object.keys(localStorage).filter((k) => /rocketbase|instruct|discover/i.test(k)).map((k) => [k, localStorage.getItem(k).slice(0, 600)]) }));
-    log('counts', JSON.stringify(info.counts)); log('record', JSON.stringify(info.record)); for (const [k, v] of info.keys) log('stored', k, v); }
+    log('counts', JSON.stringify(info.counts)); log('record', JSON.stringify(info.record)); for (const [k, v] of info.keys) log('stored', k, v);
+    // the discoveries this path earned (game/PART-2-PLAN.md section 12): the sample path measures two parts and must earn shake.compare
+    const ids = await page.evaluate(() => { try { const v = JSON.parse(localStorage.getItem('rocketbase.discovery.v1')) || {}; return Object.keys(v.got || {}); } catch (e) { return []; } }); log('discoveries earned:', JSON.stringify(ids)); if (mode === 'sample' && !ids.includes('shake.compare')) { errors++; log('ERR the sample path did not earn shake.compare'); } }
 } catch (e) { errors++; log('FAILED', e.message.split('\n')[0]); try { await shot('failed'); } catch (e2) { /* no picture */ } }
 
 // the contact sheet: every picture in order, small, with its name

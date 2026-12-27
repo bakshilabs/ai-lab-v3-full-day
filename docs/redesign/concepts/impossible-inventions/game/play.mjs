@@ -124,7 +124,10 @@ async function closingPlay(mode = 'straight') { const sub = 6; let n = 0; const 
   await inSeg('ride'); await sleep(4500); await lp('open');
   // the lantern answers only once the opening has settled (step 'open', not busy): wait for that, however slowly the page draws
   for (let k = 0; k < 600 && !(await P.evaluate(() => !!(window.fair && window.fair.state && window.fair.state.step === 'open' && window.fair.state.view === 'court' && !window.fair.state.busy)).catch(() => false)); k++) await sleep(100);
-  const t = Date.now(); await sleep(1500); await fclick('lantern', 300); await sleep(2600); await lp('ride'); await holds('in-bed'); log(`  from the lantern to the photograph's view: ${((Date.now() - t) / 1000).toFixed(1)}s`);
+  const t = Date.now(); await sleep(1500);
+  await P.evaluate(() => { window.heard = []; for (const t of ['pointerdown', 'pointerup', 'click']) document.addEventListener(t, (e) => window.heard.push(`${t}:${e.target.className || e.target.tagName}`), true); });
+  for (let k = 0; k < 3; k++) { await fclick('lantern', 300); await sleep(2600); const s = await P.evaluate(() => ({ step: window.fair.state.step, wanted: window.fair.state.bedWanted, busy: window.fair.state.busy, view: window.fair.state.view, heard: window.heard.splice(0) })); if (s.step !== 'open') break; log(`  the lantern did not answer press ${k + 1}: ${JSON.stringify(s)}`); }
+  await lp('ride'); await holds('in-bed'); log(`  from the lantern to the photograph's view: ${((Date.now() - t) / 1000).toFixed(1)}s`);
   for (let k = 0; k < 900 && !(await P.evaluate(() => !!(window.fair.targets && window.fair.targets.shutter)).catch(() => false)); k++) await sleep(100); await sleep(900); await lp('photo');
   if ((await game(() => window.game.stage())) !== null) fail('the ending began before the photograph'); await fclick('shutter', 700); await lp('flash'); await tray('Go on').waitFor({ state: 'visible', timeout: 90000 }); await sleep(900); await lp('print');
   const kept = await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('inventions.postcard.v1') || 'null'); return v ? { rank: v.rank, kb: Math.round(v.jpeg.length / 1024) } : null; }); log(`  the kept photograph: ${JSON.stringify(kept)}`); if (!kept) fail('the photograph was not kept for the postcard');

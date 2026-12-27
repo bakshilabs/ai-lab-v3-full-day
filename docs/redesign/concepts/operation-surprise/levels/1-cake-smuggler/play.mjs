@@ -48,11 +48,13 @@ async function kitchenRun(p) {
 async function gardenRun(p) {
   await press(p, '[data-cs="sign-garden"]'); await sec(p, 4.2); await shot(p, 'garden-page-1');
   const cv = await p.locator('#c').boundingBox(), mx = cv.x + cv.width * 0.5, my = cv.y + cv.height * 0.55;
-  await p.mouse.move(mx, my); await p.mouse.down(); await sec(p, 1.2); await p.mouse.up(); await sec(p, 0.4);
+  await p.mouse.move(mx, my); await p.mouse.down(); await sec(p, 1.2);
+  await until(p, () => { const n = document.querySelector('[data-instruct="next"]'); return n && n.getClientRects().length > 0; });   // drawn slowly, 1.2 seconds of the wall clock may not be a step yet
+  await p.mouse.up(); await sec(p, 0.4);
   await next(p, 'next'); await shot(p, 'garden-page-2'); await next(p, 'last'); await sec(p, 0.4);
   // walk by holding the mouse button, and let go before a danger; one stepping stone is taken out of time on purpose (one splash)
   let down = false, shotLawn = false, shotGreen = false; const t0 = Date.now(); gardenRun.logs = 0;
-  while (Date.now() - t0 < 180000) {
+  while (Date.now() - t0 < 180000 * (process.platform === 'darwin' ? 1 : 6)) {
     const g = await p.evaluate(() => { const G = window.surprise.garden, st = window.surprise.step; if (!G) return { st }; const [e, s] = G.at();
       return { st, scene: G.scene, u: G.u, len: G.len(), fork: G.fork, e, s, wet: [G.sprWet(0), G.sprWet(1)], munch: G.munchE(), lined: [G.lined(1), G.lined(3)], doors: [G.doorK(0), G.doorK(1)] }; });
     if (g.st !== 'garden') break;
