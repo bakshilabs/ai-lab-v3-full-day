@@ -1,9 +1,8 @@
-// Before the opening's own scene (DIRECTION.md, section 6): the title over the map of Mars, the arrival with Mars Farm's sign, the briefing, and the ride of 12 seconds through the dim red tube to the bright door of the dome.
+// Before the opening's own scene (DIRECTION.md, section 6): the title over the map of Mars, the arrival with Mars Farm's sign, and the ride of 12 seconds through the dim red tube to the bright door of the dome.
 // The map is the shared one of ../../../world/mars/ (its demo.js is the pattern). Nothing of the opening's own scene is built until this is over.
 import { btn, says, setTray } from '../../../level-kit/shell.js';
 import { newScene, setScene, start, plate, cam, renderer, hover, view, SPEED, THREE } from '../../../level-kit/stage.js';
 import { beep } from '../../../level-kit/sound.js';
-import { hold } from '../../../instruct/instruct.js';
 import { titleBeat } from '../../../world/title.js';
 import { worldState } from '../../../world/state.js';
 import { VIEW } from '../../../world/mars/layout.js';
@@ -20,7 +19,6 @@ import { crew, settle } from '../../dome/folk.js';
 import { box, beam, cyl, puff, group, glow, COL } from '../../dome/mats.js';
 import { sfx } from '../../dome/dome-sound.js';
 import { WD } from './words.js';
-import { BRIEFING } from './briefing.js';
 import * as RT from './route.js';
 const [, FIRST, CLICK] = WD.W1.match(/^(.*?[.!?]) (.+)$/s) || [null, WD.W1, ''];   // W1 is two sentences: where we are, and the one that asks for the click when the sign pops
 const SEEN = 'marsfarm.ride.seen', smooth = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
@@ -29,7 +27,7 @@ export async function arrival({ from, name, B, counts, send }) {
     const a = arrive3({ s, mars, signs: S.signs, state, wait: from === 'title', title: from === 'title' ? titleView({ s, mars, state }) : null, instant: from !== 'title', note: (f) => beep(f, 0.12), done: () => says([FIRST]), popped: () => says([FIRST, CLICK]) }); d.el.dataset.tt = 'sign'; B.sign = null; d.el.onclick = () => { if (!told) return; beep(660, 0.1); counts.moveOn++; go(); };
     let size = ''; s.tick = (t, dt) => { a.tick(t, dt); if (a.over) landed(); const w = view.clientWidth, h = view.clientHeight, now = `${w}x${h}x${d.el.offsetHeight}`; if (size !== now) { size = now; mars.sky(w, h); S.place(w, h); } mars.tick(t, dt, hover); S.tick(cam, w, h); }; setTray([]); setScene(s); start(); setTimeout(() => { window.ready = true; }, 300);
     if (from === 'title') { B.step = 'title'; await new Promise((r) => { titleBeat({ name, onStart: () => { counts.moveOn++; send('start'); a.begin(); r(); } }); }); B.step = 'map'; } says([FIRST]); if (from === 'map') B.step = 'map'; await rose; await new Promise((r) => setTimeout(r, from === 'map' ? 6000 / SPEED : 700 / SPEED));
-    B.step = 'briefing'; await hold([BRIEFING], { say: says, tray: setTray, button: btn }); says([FIRST, CLICK]); told = true; d.el.classList.add('tap'); B.sign = d.el; B.step = 'sign'; await pressed; B.sign = null; for (const e of view.querySelectorAll('.mars-leaders')) e.remove(); }
+    says([FIRST, CLICK]); told = true; d.el.classList.add('tap'); B.sign = d.el; B.step = 'sign'; await pressed; B.sign = null; for (const e of view.querySelectorAll('.mars-leaders')) e.remove(); }
   // ---- the ride ----
   B.step = 'ride'; says([WD.W2]); const s = D.farmScene('opening', { half: 26, look: { low: '#d88a66', high: '#9a5a4c', sunPower: 1.5, lightPower: 0.72, skyLight: '#f0b8a0', groundLight: '#7a3f32' } }), g = s.scene, inside = group(g); Object.assign(s, { still: true, minAspect: 1, bloom: 0.6 });
   const band = '#d5d8dc'; D.outside(g, { hole: 10.6, colour: band, airlock: false }); D.glass(g, L.DOME, { dust: 0.3, skip: (b, i) => i === 0 && Math.abs(Math.atan2(Math.sin(b - Math.PI / 2), Math.cos(b - Math.PI / 2))) < 0.2 }); D.floor(g, L.DOME.r);

@@ -11,6 +11,8 @@ import { bestCare } from '../../dome/grow-model.js';
 import { beeBox, bees } from '../../dome/folk.js';
 import { mat, box, cyl, beam } from '../../dome/mats.js';
 import { WD } from './words.js';
+import { BRIEFING } from './briefing.js';
+import { briefing } from '../../../explorer/briefing.js';
 const best = bestCare('tomato'), UNSET = '#e6e9ea', COLOURS = L.COLOURS, NAMES = Object.keys(COLOURS);
 const P = part({ id: 'opening', name: '', time: 'opening', title: false, shots: { main: L.shot({ eye: [-3, 1.6, 7], yaw: 0.349, hor: 250, fov: 38 }) }, garden: { dust: 0.35 }, sounds: () => loop('drip', 0.4) }), { rig, s, G, R, toy, live, put } = P;
 for (const [i, crop] of [[1], [2]].map((q) => [q[0]])) { void crop; const r = D.rack(s.scene, { empty: true, on: false }); r.root.position.set(L.RACKS[i].x, 0, L.RACKS[i].z); r.root.rotation.y = L.RACKS[i].turn; toy('rack', r.root, r); }
@@ -49,7 +51,8 @@ async function choose() { P.step('colour'); says([WD.W15]); if (fast()) { paint(
 async function why() { says([WD.W18]); setTray([]); P.busy(true); if (KEEP) save('band', { colour, planted: byHand }); q.look(P.world(rack.root, 0, 1.4, 0)); const card = T.careCard(rig, null, null, { w: 0.42 }), to = rig.worldToLocal(V(...P.world(rack.root, -1.98, 1.62, 0.12))), from = rig.worldToLocal(V(...P.world(yusuf.root, 0.6, 1.2, 0.4))); card.position.copy(from); yusuf.pose('point'); yusuf.see(card);
   await Promise.all([pilar.go(596, 2.6, 4.95), tw(1.1, (k) => { const e = ease(k); card.position.lerpVectors(from, to, e); card.position.y += Math.sin(k * Math.PI) * 0.25; }).then(() => sfx('clunk'))]); toy('plant', card, { rustle: () => 'paper' }); pilar.turn(0.05).pose('show').see('eye'); sfx('packet'); leila.see(pilar.root); yusuf.pose('stand'); yusuf.see(pilar.root); P.bubble(WD.W17, 690, 150, { w: 230, tail: 'left' }); await P.held(null, 'why'); P.bubbleOff(); }
 export async function main(cover, K0, early) { P.start(); if (early) P.step(AT); Object.assign(P.counts, { ...K0, moveOn: P.counts.moveOn + K0.moveOn, nexts: P.counts.nexts + K0.nexts }); if (cover) { view0(cover); } P.base.colour = () => colour; P.base.planted = () => byHand; P.base.pennant = () => '#' + cloth.color.getHexString(); P.base.band = () => colour;
-  loop('fans', 1); says([WD.W12]); P.bubble(WD.W11, 296, 118, { w: 290 }); if (AT && !early && AT !== 'arrive') P.step('arrive-0'); await P.held(null, 'arrive'); P.bubbleOff(); yusuf.pose('stand'); yusuf.see(q.root);
+  loop('fans', 1); if (KEEP && !AT || AT === 'briefing') { P.step('briefing'); await briefing({ id: 'mfarm', text: BRIEFING }); }   // the shared card, once in each attempt, over the dome that the ride has reached
+  says([WD.W12]); P.bubble(WD.W11, 296, 118, { w: 290 }); if (AT && !early && AT !== 'arrive') P.step('arrive-0'); await P.held(null, 'arrive'); P.bubbleOff(); yusuf.pose('stand'); yusuf.see(q.root);
   await P.pages([DIB]); wake(); q.root.position.y = DY; leila.see('eye'); await choose(); says([WD.W16]); await P.pages([PLANT], 'marsfarm.opening.plant'); await why();
   const b = P.go(QS.get('next') || WD.W19, 'finish'); setTray([b]); P.next(b); P.step('end'); await P.ask('finish'); P.finish(); }
 function view0(c) { c.classList.add('away'); setTimeout(() => c.remove(), 1500); } void lerp; void el; void wait; void btn; void record; void COL;

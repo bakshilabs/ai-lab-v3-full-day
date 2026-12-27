@@ -3,7 +3,7 @@
 .mars-leaders .edge { stroke: rgba(31, 42, 68, .75); stroke-width: 4; stroke-linecap: round; }
 .mars-leaders .line { stroke: #fff; stroke-width: 2; stroke-linecap: round; }
 .mars-leaders .post { stroke: #fff; stroke-width: 5; }
-body[data-world-title="on"] .mars-leaders { display: none; }
+body[data-world-title="on"] .mars-leaders, body[data-mars-sheet] .mars-leaders { display: none; }
 #label.trial { display: none !important; }
 /* the cover of a game on Mars (title3.js): the name and Start stand in the sky, and the sky is rosier than the button */
 body[data-world-title="on"][data-mars-title] .world-title { justify-content: flex-start; padding-top: 5.5vh; gap: 20px;

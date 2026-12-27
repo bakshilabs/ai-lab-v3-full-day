@@ -4,7 +4,7 @@
 //
 // Address: index.html?from=<id>, where id is the game the child came from ('eco', 'plan', 'roads', 'sky', 'robot', 'wild', 'power'): the camera starts low over
 // that town and rises to the whole world in one and a half seconds. For checking only: ?worlddone= and ?worldstarted= (state.js), ?corner=on shows the round
-// house button off the site, ?nogo stays on the page after a press (window.world.went says where it would have gone), ?hold=<seconds> holds the rise there.
+// house button off the site, ?badge=1 shows the bare map from straight above for the Future Earth Explorer badge (../explorer/art/explorer-badge.mjs), ?nogo stays on the page after a press (window.world.went says where it would have gone), ?hold=<seconds> holds the rise there.
 import { ui, btn, $ } from '../level-kit/shell.js';
 import { newScene, setScene, start, plate, cam, drawSky, renderer, QS, THREE } from '../level-kit/stage.js';
 import { cornerButton } from '../pressable/pressable.js';
@@ -16,6 +16,7 @@ import { SIGN_AT2 as SIGN_AT_ALL, roundSign, MAP2 } from './signs2.js';
 import { arrive, mapLook } from './arrive.js';
 import { WORDS as W } from './words.js';
 import { word } from '../explorer/words.js';
+import { openPassport, passportButton, passportAsked } from '../explorer/passport.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, mix3 = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k);
 const smooth = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
@@ -25,6 +26,7 @@ const ONSITE = /\/eco-town\/concepts\/world\//.test(location.pathname);
 // Chapter 3 (games 13 to 18): a child who comes from a game on Mars is sent on to the map of Mars; from Space Station, or once a game of chapter 3 is reached,
 // this map shows all the towns of Earth finished, with Space Station's sign and the red disc of Mars in the sky (mars/sky3.js)
 if (ORDER3.includes(QS.get('from')) && QS.get('from') !== 'station') location.replace(`mars/index.html${location.search}`);
+const BADGE = QS.has('badge'); if (BADGE) { const st = document.createElement('style'); st.textContent = '.band, .plates, .world-tools, .press-corner, #label { display: none !important; }'; document.head.append(st); }   // the badge's picture: nothing but the world
 const CH3 = QS.get('from') === 'station' || QS.get('chapter') === '3' || chapter3Reached();
 const CH2 = CH3 || ORDER2.includes(QS.get('from')) || QS.get('chapter') === '2' || chapter2Reached();
 const state = CH3 ? worldState(null, { chapter: 3 }) : CH2 ? worldState(null, { chapter: 2 }) : worldState(null), from = (CH2 ? ALL : CHAPTER1).includes(QS.get('from')) ? QS.get('from') : null;
@@ -67,15 +69,15 @@ intro.el.dataset.pressable = ''; intro.el.setAttribute('role', 'button'); intro.
 
 // ---- the ribbon, the movers and the clouds, drawn at once (no cloud sequence here) -----------------------------------------------------------------
 const a = arrive({ THREE, scene: s, world, signs: (id) => signs[id], state: CH3 ? { done: ALL, here: null, chapter: 2 } : state, instant: true });
-const k3 = CH3 ? sky3({ s, plate, view: $('view'), state, map: true, words: W, onStation: () => { if (going) return; going = true; leave('station'); }, onMars: () => { if (going) return; going = true; location.href = new URL('mars/index.html', location.href).href; } }) : null;
+const k3 = CH3 ? sky3({ s, plate, view: $('view'), state, map: true, words: W, ...(BADGE ? { marsAt: [0.72, 0.17] } : {}), onStation: () => { if (going) return; going = true; leave('station'); }, onMars: () => { if (going) return; going = true; location.href = new URL('mars/index.html', location.href).href; } }) : null;
 
 // ---- the camera: it starts low over the town the child came from and rises to the whole world --------------------------------------------------------
-const MAP = CH2 ? MAP2 : { eye: [-176, 392, 314], at: [-166, 0, 18], fov: 40 };
+const MAP = BADGE ? { eye: [-75, 640, -59.5], at: [-75, 0, -60], fov: 40 } : CH2 ? MAP2 : { eye: [-176, 392, 314], at: [-166, 0, 18], fov: 40 };
 const low = (id) => { const t = town(id), x = wx(t.c[0]), z = wz(t.c[1]); return { eye: [x - 8, 70, z + 92], at: [x, 0, z], fov: 44 }; };
 const START = from ? low(from) : MAP; Object.assign(s, { eye: [...START.eye], at: [...START.at], fov: START.fov });
 let riseT = from ? 0 : 1.5; const RISE = 1.5, HOLD = QS.has('hold') ? +QS.get('hold') : null;
 let dive = null;   // { id, t, from: view, to: view }
-const seen = (v) => (k3 ? k3.view(v) : v);
+const seen = (v) => (k3 && !BADGE ? k3.view(v) : v);
 const view = (k, A, B) => { const e = smooth(k), f = smooth(clamp(k * 1.25)); return { eye: mix3(A.eye, B.eye, e), at: mix3(A.at, B.at, f), fov: lerp(A.fov, B.fov, e) }; };
 let lastT = 0;
 s.tick = (t) => { const dt = lastT ? Math.min(0.25, t - lastT) : 0; lastT = t; world.tick(t); a.tick(t, dt);
@@ -99,11 +101,11 @@ if (ONSITE || QS.get('corner') === 'on') {
 const tools = document.createElement('div'); tools.className = 'world-tools';
 const musicWords = () => (musicOn() ? W.musicOn : W.musicOff);
 const musicBtn = btn(musicWords(), 'small', () => { setMusic(!musicOn()); musicBtn.textContent = musicWords(); if (musicOn()) music(); });
-tools.append(musicBtn); $('view').append(tools);
+tools.append(passportButton({ chapter: CH3 ? 3 : CH2 ? 2 : 1 }), musicBtn); $('view').append(tools);   // the Explorer Passport, to the left of the music button
 
 // ---- music: Flowerbed Fields, quietly; at once when the browser allows it after the press that brought the child here, and otherwise from the first press --
 let wanted = null; const music = () => { wanted = { name: 'flowerbed-fields', vol: 0.14 }; playPiece(wanted.name, wanted.vol); };
 music(); addEventListener('pointerdown', music, { once: true, capture: true });
 
 window.world = { chapter: CH3 ? 3 : CH2 ? 2 : 1, sky: k3, state, went: null, arrive: a, signs, music: () => ({ wanted, on: musicOn(), now: playing() }), go, get rising() { return riseT < RISE; } };
-setScene(s); start();
+setScene(s); start(); if (passportAsked()) openPassport({ chapter: window.world.chapter });   // ?passport=1: the start page's button

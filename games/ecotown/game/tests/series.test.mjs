@@ -185,11 +185,18 @@ test('Community Planners and parts 13 to 18 show Done and Carry on from their ow
     const again = store({ [GAME_DONE[id][0]]: '{"done":[0],"complete":false}', [GAME_REWARDS[id]]: '{"once":true}' }); assert.deepEqual(gamesDone(again), [id], id); assert.equal(progress(null, true, 6, gamesDone(again), gamesStarted(again))[id], 'done');
     assert.deepEqual(gamesDone(store({ [GAME_REWARDS[id]]: '{"once":false}' })), []); assert.deepEqual(gamesDone(store({ [GAME_REWARDS[id]]: 'oops' })), []);
   }
-  assert.equal(GAME_REWARDS.planners, undefined);
 });
 
-test('the start page’s records agree with the ones the world maps read (docs/redesign/concepts/world/state.js)', () => {
-  const s = readFileSync(new URL('../../../../docs/redesign/concepts/world/state.js', import.meta.url), 'utf8');
-  for (const [id, k] of [['station', 'spacestation'], ['mland', 'marslanding'], ['mbase', 'marsbase'], ['mfarm', 'marsfarm'], ['signal', 'marssignal'], ['mayor', 'marsmayor']]) assert.ok(s.includes(`${id}: '${k}.game.v1'`), id);
-  assert.match(s, /plan: \['planners\.game\.v1', \(v\) => steps\(v\)\.includes\(7\)\]/);
+test('every game stays Done while it is replayed: its rewards say once, or done for Community Planners', async () => {
+  const { PARTS, gamesDone, onceDone, GAME_REWARDS } = await import('../js/series.js'); const store = (o) => (k) => (k in o ? o[k] : null);
+  assert.deepEqual(Object.keys(GAME_REWARDS).sort(), PARTS.map((p) => p.id).sort());
+  for (const { id } of PARTS) { const get = store({ [GAME_REWARDS[id]]: '{"once":true}' }); assert.equal(onceDone(id, get), true, id); if (id !== 'town') assert.deepEqual(gamesDone(get), [id], id); for (const bad of ['{"once":false}', '{"once":"yes"}', 'null', 'oops']) assert.equal(onceDone(id, store({ [GAME_REWARDS[id]]: bad })), false, id); }
+  assert.deepEqual(gamesDone(store({ 'planners.rewards.v1': '{"done":true,"stamp":false}' })), ['planners']);
+});
+
+test('the start page’s records agree with the ones the world maps read (docs/redesign/concepts/explorer/catalogue.js)', async () => {
+  const { MISSIONS } = await import('../../../../docs/redesign/concepts/explorer/catalogue.js'), { PARTS, GAME_DONE, GAME_REWARDS } = await import('../js/series.js'), of = (id) => MISSIONS.find((m) => m.id === id);
+  for (const [id, k] of [['station', 'spacestation'], ['mland', 'marslanding'], ['mbase', 'marsbase'], ['mfarm', 'marsfarm'], ['signal', 'marssignal'], ['mayor', 'marsmayor']]) assert.equal(of(id).list, `${k}.game.v1`);
+  assert.equal(of('plan').list, 'planners.game.v1'); assert.equal(of('plan').done([7]), true); assert.equal(of('plan').done([6]), false);
+  PARTS.forEach((p, i) => { assert.equal(`${MISSIONS[i].prefix}.rewards.v1`, GAME_REWARDS[p.id], p.id); assert.equal(p.href, `eco-town/concepts/${MISSIONS[i].page}`); if (p.id !== 'town') assert.equal(MISSIONS[i].list, GAME_DONE[p.id][0], p.id); });
 });

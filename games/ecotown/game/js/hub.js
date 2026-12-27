@@ -1,9 +1,10 @@
 // The AI Lab start page (start.html): the nineteen parts in three chapters, with what has been done so far. The welcome film was removed for now (owner, 8 Dec 2026).
-// It reads the saved town on this device for the ticks. It sends nothing.
+// It reads the saved town on this device for the ticks. It sends nothing. In the built site build.mjs puts docs/redesign/concepts/explorer/player.js in front of it, which looks
+// whether another child has joined in this browser and then swaps the records and loads the page again (docs/redesign/PART-2-SHARED-PLAN.md, section 7.4).
 // Motion: a live 3D island behind the page (js/home/island.js, loaded after the first paint), Florence as a sprite
 // that waves and points, a strip of the game's build films, and one screen per part that the island glides to.
 // With reduced motion, Save-Data or no WebGL the island is a still picture per part and no film plays.
-import { PARTS, LABEL, SAVE_KEY, progress, partHref, gamesDone, gamesStarted } from './series.js';
+import { PARTS, LABEL, SAVE_KEY, progress, partHref, gamesDone, gamesStarted, onceDone } from './series.js';
 import { GAME, buildLabel } from './version.js';
 import { createFlorence } from './home/florence.js';
 import { startMusic } from './home/music.js';
@@ -14,6 +15,7 @@ let save = null, levels = 0;
 try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { /* storage off: everything shows as not started */ }
 // the new Eco Town game keeps the levels done in its own key (docs/redesign/concepts/game/game.js)
 try { const d = JSON.parse(localStorage.getItem('eco-town-game-1') || '[]'); levels = Array.isArray(d) ? new Set(d.filter((i) => Number.isInteger(i) && i >= 0 && i < 6)).size : 0; } catch { /* nothing remembered */ }
+try { if (onceDone('town', (k) => localStorage.getItem(k))) levels = 6; } catch { /* storage off */ } // completed once: Eco Town stays Done while it is replayed
 // the parts after Eco Town are new games too, each keeping its own record on this device (series.js GAME_DONE): a finished game shows the same Done mark
 let finished = []; try { finished = gamesDone((k) => localStorage.getItem(k)); } catch { /* storage off: nothing finished */ }
 // a game part-way through shows "Carry on" (series.js GAME_STARTED; docs/redesign/START-PAGE-STARTED-STATE.md)

@@ -74,7 +74,7 @@ const PIC2 = path.join(path.dirname(PIC), 'started-ticks.jpg');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
 const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(String(e)));
-const cards = () => p.evaluate(() => [...document.querySelectorAll('[data-parts] a.card')].map((a) => ({ part: a.dataset.part, done: a.classList.contains('done'), next: a.classList.contains('next'), label: a.querySelector('[data-state]')?.textContent.trim() })));
+const cards = () => p.evaluate(() => [...document.querySelectorAll('[data-parts] a.card:not([data-part="start"])')].map((a) => ({ part: a.dataset.part, done: a.classList.contains('done'), next: a.classList.contains('next'), label: a.querySelector('[data-state]')?.textContent.trim() })));
 const show = (title, list) => { console.log(title); for (const c of list) console.log(`  ${c.part.padEnd(7)} ${c.done ? 'DONE' : '    '} ${c.next ? 'next' : '    '} ${c.label}`); };
 
 await p.goto(base, { waitUntil: 'load', timeout: 120000 }); await p.evaluate(() => localStorage.clear()); await p.reload({ waitUntil: 'load', timeout: 120000 });
@@ -99,9 +99,19 @@ await p.evaluate(() => document.querySelectorAll('.chapter').forEach((c) => c.cl
 await p.waitForTimeout(800);
 await p.locator('[data-parts]').screenshot({ path: PIC2, type: 'jpeg', quality: 82, timeout: 120000 });
 console.log(`Picture: ${PIC2}`);
+// fourth state: every game completed once and now being replayed, with nothing of the new attempt done yet (its rewards record says `once`; js/series.js GAME_REWARDS)
+const { GAME_REWARDS } = await import(new URL('../js/series.js', import.meta.url).href);
+await p.evaluate((keys) => { localStorage.clear(); for (const k of keys) localStorage.setItem(k, '{"once":true}'); }, Object.values(GAME_REWARDS));
+await p.reload({ waitUntil: 'load', timeout: 120000 }); await p.waitForSelector('[data-parts] a.card', { timeout: 120000 });
+const again = await cards(); show('Every game being replayed:', again);
+// Game 0's own card (explorer.v1): Next for a new player, Done after it was played, and neither after it was skipped
+const START = []; for (const v of [null, 'done', 'skipped']) { await p.evaluate((x) => { localStorage.clear(); if (x) localStorage.setItem('explorer.v1', JSON.stringify({ startHere: x })); }, v);
+  await p.reload({ waitUntil: 'load', timeout: 120000 }); await p.waitForSelector('[data-parts] a.card', { timeout: 120000 }); START.push(await p.evaluate(() => { const a = document.querySelector('a.card[data-part="start"]'); return `${a.classList.contains('done') ? 'done' : ''}${a.classList.contains('next') ? 'next' : ''}/${[...document.querySelectorAll('a.card.next')].map((x) => x.dataset.part)}`; })); }
+console.log(`Game 0 (new, done, skipped): ${START.join('  ')}`);
+const startOk = START.join() === 'next/start,done/town,/town';
 if (errors.length) console.log(`Page errors:\n  ${errors.join('\n  ')}`);
 
-const ok = before.every((c) => !c.done) && after.length === 19 && after.every((c) => c.done && c.label === '✓ Done')
+const ok = startOk && !errors.length && again.length === 19 && again.every((c) => c.done) && before.every((c) => !c.done) && after.length === 19 && after.every((c) => c.done && c.label === '✓ Done')
   && partway.length === 19 && partway.every((c) => !c.done) && partway.filter((c) => c.part !== 'town').every((c) => c.label === STARTED);
-console.log(ok ? `PASS: no card is Done with nothing stored, all nineteen cards show "✓ Done" when every game is finished, and the parts after Eco Town show "${STARTED}" with none Done when every game is part-way.` : 'FAIL: see the lists above.');
+console.log(ok ? `PASS: a replayed game stays Done, Game 0's card is right in its three states, no card is Done with nothing stored, all nineteen cards show "✓ Done" when every game is finished, and the parts after Eco Town show "${STARTED}" with none Done when every game is part-way.` : 'FAIL: see the lists above.');
 await b.close(); server.close(); process.exit(ok ? 0 : 1);

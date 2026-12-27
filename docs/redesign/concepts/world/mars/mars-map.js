@@ -10,6 +10,7 @@ import { buildMars, marsLook, readMarks } from './mars.js';
 import { marsSigns } from './signs3.js';
 import { WORDS as W } from '../words.js';
 import { WORDS3 as W3 } from './words3.js';
+import { openPassport, passportButton, passportAsked } from '../../explorer/passport.js';
 const clamp = (v) => Math.max(0, Math.min(1, v)), mix3 = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k), smooth = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
 const from = ORDER3.includes(QS.get('from')) ? QS.get('from') : null, state = worldState3(null, { from }), marks = readMarks(), stands = ORDER3.filter((id) => id !== 'station' && state.done.includes(id));
 const s = newScene(200); marsLook(s, renderer); Object.assign(s, { still: true, minAspect: 1.7, bloom: 0.3, ao: 0.6 }); cam.far = 2400;
@@ -25,5 +26,5 @@ function leave(page) { const url = new URL(page, new URL('../', location.href)).
 ui({ say: ORDER3.every((id) => state.done.includes(id)) ? W3.marsAll : W3.mars, tray: [] });
 // the row at the top right: the map of Earth, the music, the AI Lab start page
 const tools = document.createElement('div'); tools.className = 'world-tools'; const words = () => (musicOn() ? W.musicOn : W.musicOff), music = () => playPiece('flowerbed-fields', 0.14), musicBtn = btn(words(), 'small', () => { setMusic(!musicOn()); musicBtn.textContent = words(); if (musicOn()) music(); });
-tools.append(btn(W3.earth, 'small earth', () => leave('index.html?chapter=3')), musicBtn, btn(W.home, 'small home', () => leave('../../../'))); $('view').append(tools); music(); addEventListener('pointerdown', music, { once: true, capture: true });
-window.mars = { state, signs: S.signs, S, mars, scene: s, went: null, go, cam, THREE, places: PLACES, music: playing, get rising() { return riseT < 1.5 || !size; } }; setScene(s); start();
+tools.append(btn(W3.earth, 'small earth', () => leave('index.html?chapter=3')), passportButton({ chapter: 3 }), musicBtn, btn(W.home, 'small home', () => leave('../../../'))); $('view').append(tools); music(); addEventListener('pointerdown', music, { once: true, capture: true });
+window.mars = { state, signs: S.signs, S, mars, scene: s, went: null, go, cam, THREE, places: PLACES, music: playing, get rising() { return riseT < 1.5 || !size; } }; setScene(s); start(); if (passportAsked()) openPassport({ chapter: 3 });

@@ -102,6 +102,20 @@ On the site with join codes it asks `/api/me` for the learner's id. When another
 
 `node briefing-demo/check.mjs` checks the words, and `NODE_PATH=$(npm root -g) node briefing-demo/shots.mjs` takes the pictures and proves what the card does.
 
+## The Explorer Passport
+
+`passport.js` lays the Passport over a map. Both maps call it, and no game does.
+
+```js
+import { openPassport, passportButton, passportAsked } from '../explorer/passport.js';
+tools.append(passportButton({ chapter: 1 }), musicButton);        // the round booklet button, to the left of the music button
+if (passportAsked()) openPassport({ chapter: 1 });                // the start page opens the map with ?passport=1
+```
+
+It reads the same records as the maps' ticks and writes nothing. It gets a mission's postcard, cover, badge and fact from that game's `game/rewards-data.js`, and shows the button for the book of discoveries when that file also exports `DISCOVERIES` and `NAMES`. `rewards-ready.js` lists the missions whose `rewards-data.js`, `postcard-s.jpg` and `cover-s.jpg` are there, so that no missing file is asked for. **Run `node passport/ready.mjs` after a game's rewards have been added.** Until then that mission shows plain paper in place of its picture and cannot be pressed.
+
+`art/explorer-badge.mjs` takes the Future Earth Explorer badge's picture from the map of Earth. `passport/shots.mjs` takes the Passport's pictures and checks them, and makes `passport/sheet.jpg`.
+
 ## Checking
 
 From this folder:
@@ -112,5 +126,7 @@ node player-check.mjs                                          # two learners in
 NODE_PATH=$(npm root -g) node player-browser-check.mjs         # the same in a real browser, with the page that loads again
 node done-agree.mjs                                            # the catalogue against the start page; --strict lets nothing wait
 node words-check.mjs                                           # fails while a word is missing
+node passport/ready.mjs --check                                # fails when the list of missions that the Passport can show is out of date
+NODE_PATH=$(npm root -g) node passport/shots.mjs               # the Passport's pictures and checks
 node apply-pending.mjs --check                                 # whether the waiting edits still fit
 ```
