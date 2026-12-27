@@ -1,6 +1,6 @@
 /* The closing of Smart Port, "Lights on the water": the overlays over the night picture, the flap sheet that dresses the shared Mission Debrief,
    and the dressing of the shared question sheet. Yellow only on what can be pressed (the canister's cap, the ring round Beacon's lamp, the shared
-   cards, answers and buttons); words over the picture are white with a thin dark edge; the portraits and the three jobs are toys without a
+   cards, answers and buttons); words over the picture are white with a thin dark edge; the portraits are toys without a
    button's look. */
 #cl { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; font-family: var(--ui-body, Inter, sans-serif); color: var(--ui-ink, #1f2a44); }
 #cl > * { position: absolute; left: 0; top: 0; pointer-events: auto; }
@@ -34,21 +34,8 @@
 .cl-portrait .cl-eyes { transition: transform 90ms linear; }
 .cl-portrait.wob { animation: cl-wob 420ms ease-in-out; }
 .cl-portrait.hop { animation: cl-hop 460ms cubic-bezier(.3,.7,.4,1.3); }
-.cl-portraits.low { opacity: .0; }
 @keyframes cl-wob { 25% { rotate: -6deg; } 75% { rotate: 6deg; } }
 @keyframes cl-hop { 40% { translate: 0 -16px; } }
-
-/* ---- the three jobs: portraits that rise along the rail, each with its sentence in white words ------------------------------------------------------ */
-.cl-jobs { display: flex; gap: 12px; align-items: flex-start; pointer-events: none !important; }
-.cl-job { margin: 0; width: 212px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: auto; cursor: default; }
-.cl-jobface { width: 132px; height: 152px; filter: drop-shadow(0 8px 12px rgba(8,12,28,.6)); }
-.cl-job figcaption { font: 700 20px/1.3 var(--ui-body, Inter, sans-serif); text-align: center; }
-.cl-jobs.rise .cl-job { animation: cl-rise 700ms cubic-bezier(.2,.8,.3,1.1) both; }
-.cl-jobs.rise .cl-job:nth-child(2) { animation-delay: 160ms; } .cl-jobs.rise .cl-job:nth-child(3) { animation-delay: 320ms; }
-.cl-job.wave .cl-hand { animation: cl-wave 900ms ease-in-out; transform-origin: 20px 30px; transform-box: view-box; }
-.cl-job.wob .cl-jobface { animation: cl-wob 420ms ease-in-out; }
-@keyframes cl-rise { from { translate: 0 60px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
-@keyframes cl-wave { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(4px, -18px); } 40% { transform: translate(-2px, -22px); } 60% { transform: translate(5px, -18px); } 80% { transform: translate(-1px, -20px); } }
 
 /* ---- the photograph, 420 pixels wide, sliding out of the canister ------------------------------------------------------------------------------ */
 .cl-photo { margin: 0; width: 420px; z-index: 6; rotate: -2deg; filter: drop-shadow(0 14px 22px rgba(6,10,24,.6)); cursor: default; }

@@ -32,3 +32,35 @@ The build copies every `.jpg` and `.png` in `<game>/game/rewards/`, `game/reward
 ### For the builder of the Passport and the maps
 
 The start page's button opens `eco-town/concepts/world/index.html?passport=1`. The map must open the Passport when it finds that setting.
+
+## From the builder of the Passport and the maps
+
+The map of Earth and the map of Mars both open the Passport when their address has `?passport=1`. Both maps now load `explorer/player.js` first.
+
+### For the builder of the six Mars games and Community Planners
+
+The Passport reads each game's `game/rewards-data.js`, and shows the book of discoveries when that file exports `DISCOVERIES` and `NAMES`, as Mars Farm's does. The file must load nothing that draws. The Passport's two buttons open the game's page with `?open=create` and `?open=replay`, and the game must answer both.
+
+When `rewards-data.js`, `rewards/postcard-s.jpg` and `rewards/cover-s.jpg` are in place for a game, run this, so that the Passport starts to show it:
+
+```
+node docs/redesign/concepts/explorer/passport/ready.mjs
+```
+
+The builders of the twelve older games must run the same command.
+
+### For the builder of the start page and the build
+
+`games/ecotown/build.mjs` should stop when the list of missions that the Passport can show is out of date. The old line is the beginning of this one, and the new line goes before it:
+
+```js
+  want.push(...dirFiles('concepts/explorer', (f) => /\.(js|css)$/.test(f) && !/^demo/.test(f)));
+```
+
+The new line to put before it is:
+
+```js
+  execFileSync(process.execPath, [path.join(RD, 'concepts/explorer/passport/ready.mjs'), '--check'], { stdio: 'inherit' });   // the Passport's list of missions with pictures is up to date (explorer/rewards-ready.js)
+```
+
+This line has not been run in the build.

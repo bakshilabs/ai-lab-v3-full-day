@@ -6,7 +6,7 @@
 //            --return (play twice; the second time skips the instructions)   --at=<step>[,<step>...] (single pictures of single page loads)
 //            --pairs (a sheet of all 36 pairs of way up and seat)   --still (wait 30 seconds on every instruction page)   --probe (boxes of everyone)
 // It serves docs/redesign on port 8908 (or uses the server that is already there) and prints the counts, the discoveries, the record and the times.
-import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const PORT = 8908, folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
@@ -19,6 +19,7 @@ const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
 let n = 0, failed = 0; const log = [], T0 = Date.now(); const shots = [];
+if (args.voice) { const { pretend, VOICES } = await import(pathToFileURL(path.join(root, 'concepts/explorer/speak/serve.mjs')).href); await ctx.addInitScript(pretend, { voices: VOICES, ms: 600 }); }   // --voice: a pretend voice of this device, so that the speaker buttons are drawn
 const page = await ctx.newPage(); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message); }); page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); });
 const sleep = (ms) => page.waitForTimeout(ms);
 async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); await check(name); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }
@@ -104,9 +105,25 @@ async function straight(second = false) {
   for (const id of ['build.inspect', 'build.test', 'build.revise']) if (!f.got.includes(id)) { console.log(`  discovery ${id} NOT awarded`); failed++; }
   return f; }
 
+// --clean: a first try that is already right. It must not earn build.revise, because nothing was put right (../../game/PART-2-PLAN.md, sections 2 and 10)
+async function clean() { await page.goto(URL0); await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('inventions.v1', JSON.stringify({ storm: { rail: ['hoist', 'pod', 'strap'], out: [] } })); }); await page.goto(URL0); await sleep(3000);
+  await through();
+  await clickThen('hoist', 'way'); await clickThen('pod', 'seat'); await clickThen('strap', 'x0'); await shot('clean-stand'); await pull('clean-chalk'); const f = await fair(); const t = await page.evaluate(() => window.fair.state.tries.at(-1).lines.map((l) => `${l.key}:${l.mark}`).join(' '));
+  console.log('  clean try:', t); console.log('  discoveries', f.got.join(', ')); if (f.got.includes('build.revise')) { console.log('  build.revise was awarded for a first try with nothing to put right'); failed++; } if (!f.got.includes('build.test')) { console.log('  build.test NOT awarded'); failed++; } }
+
 async function pairs() { const WAYS = ['balloons', 'rockets', 'spring', 'crawler', 'carpet', 'hoist'], SEATS = ['basket', 'hammock', 'bucket', 'pod', 'tub', ''];
   for (const w of WAYS) for (const s of SEATS) { const ex = s ? (s === 'pod' ? ',strap,bell' : s === 'basket' ? ',cushion' : '') : ''; await page.goto(`${URL0}?parts=${w},${s}${ex}`); await sleep(1800);
     const f = path.join(out, `pair-${w}-${s || 'none'}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 80, clip: { x: Math.round(VW * 0.28), y: 0, width: Math.round(VW * 0.44), height: Math.round(VH - 200) } }); shots.push(f); console.log('  pair', w, s || 'none'); } }
+
+// through an instruction run or a held sentence to its end, however slowly the page draws
+async function through() { for (let k = 0, still = 0; k < 60 && still < 3; k++) { const l = page.locator('.tray [data-instruct="next"], .tray [data-instruct="last"], .tray [data-instruct="hold"]').first(); if (await l.isVisible().catch(() => false)) { still = 0; await l.click({ force: true, timeout: 5000 }).catch(() => {}); await sleep(700); } else { still++; await sleep(500); } } }
+// the careless path, for ../../game/play.mjs --careless: the shortest way through the level, with nothing looked at that need not be
+async function careless() {
+  await page.goto(URL0); await sleep(3000);
+  await through();
+  await clickThen('balloons', 'way'); await clickThen('basket', 'seat'); await pull('c-chalk'); await bandText('Name my invention', 900); if (await page.evaluate(() => window.fair.step) !== 'name') await bandText('Name my invention', 900);
+  await bandText('Wheel it to the Crash Dome', 900); await idle(); await sleep(800); await shot('c-end');
+  const f = await fair(); console.log('  careless discoveries', (f.got || []).join(', ')); return f; }
 
 try {
   if (args.at) { for (const at of String(args.at).split(',')) { const p2 = await ctx.newPage(); p2.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', at, e.message); }); await p2.goto(`${URL0}?at=${at}${args.q ? `&${args.q}` : ''}`);
@@ -114,6 +131,7 @@ try {
       const f = path.join(out, `${at}.jpg`); await p2.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f);
       if (args.probe) console.log(at, JSON.stringify(await p2.evaluate(() => window.fair.boxes()))); console.log(at, 'saved'); await p2.close(); } }
   else if (args.pairs) await pairs();
+  else if (args.clean) await clean();
   else { if (args.again) await againFirst(); const first = await straight(); if (args.return) { const before = first.got.length; const second = await straight(true); console.log(`  discoveries after the second play: ${second.got.length} (first play ${before}); each id once:`, new Set(second.got).size === second.got.length); } }
   console.log(log.join('\n'));
   const cols = args.pairs ? 6 : 4, cw = args.pairs ? 300 : 480;

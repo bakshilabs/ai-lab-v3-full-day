@@ -8,6 +8,7 @@ import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { cornerButton } from '../../../pressable/pressable.js';
 import { DISCOVERIES } from '../../yard/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';
 import * as record from '../../yard/record.js';
 import { alive } from '../../yard/alive.js';
 import { clickLevel } from '../../yard/click.js';
@@ -322,7 +323,7 @@ function look(id) { const was = ST.looked.size; ST.looked.add(id); if (ST.looked
 
 // ---- lifting the flap of small print ------------------------------------------------------------------------------------------------------------
 function liftFlap(id) { const f = frontSl(); if (!f || f.id !== id || ST.busy || ST.step !== 'judge') return; if (ST.flaps.has(id)) return; unpick();
-  ST.flaps.add(id); look(id); tickets[id].classList.add('up'); sound('tick', { gain: 1.2 }); flo([W.small(IDEA[id].small)]);
+  ST.flaps.add(id); look(id); tickets[id].classList.add('up'); tickets[id].querySelector('.flap').setAttribute('aria-hidden', 'true'); speakable(tickets[id].querySelector('.fold')); sound('tick', { gain: 1.2 }); flo([W.small(IDEA[id].small)]);
   if (ST.flaps.size >= 3) found(DISCOVERIES, 'storm.assume', { at: tickets[id].querySelector('.fold') }); band(); }
 
 // ---- taking a part for the rail -----------------------------------------------------------------------------------------------------------------

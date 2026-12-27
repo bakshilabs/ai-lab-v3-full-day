@@ -11,7 +11,6 @@ for (let l = 1; l <= 5; l++) { const mine = ev.filter((e) => e.level === l).map(
   all &= ok(`level ${l} has noticing 5, testing 5 and improving 10`, mine === 'notice:5,test:5,improve:10'); }
 all &= ok('the opening and the closing have none', !ev.some((e) => e.level === 0 || e.level === 6));
 all &= ok('the key is inventions.discovery.v1', DISCOVERIES.key === 'inventions.discovery.v1');
-all &= ok('the card has its text and its picture', DISCOVERIES.card.text.length > 0 && DISCOVERIES.card.pic.includes('<svg'));
-const empty = ev.filter((e) => !e.why || !e.clue).length;
-lines.push(`note: ${empty} events still wait for their why and clue sentences, and the card for its title (game/NEW-WORDS.md)`);
+all &= ok('every event has its sentence', ev.every((e) => e.why));
+all &= ok('there is no clue and no card', !DISCOVERIES.card && !ev.some((e) => 'clue' in e) && !Object.keys(DISCOVERIES.words).some((k) => /card/i.test(k)));
 console.log(lines.join('\n')); console.log(all ? 'The ledger has the right form.' : 'The ledger is NOT right.'); process.exit(all ? 0 : 1);

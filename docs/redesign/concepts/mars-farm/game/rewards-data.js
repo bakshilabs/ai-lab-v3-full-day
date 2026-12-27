@@ -15,6 +15,6 @@ export const kept = () => { try { return localStorage.getItem(POSTCARD); } catch
 // the child's own postcard, drawn by the closing from the finished dome and kept on the device; the ready-made picture stands in until there is one, so that no frame is ever empty
 export const REWARDS = { id: 'mfarm', title: TITLE, line: LINE, get picture() { return kept() || 'rewards/postcard.jpg'; }, small: 'rewards/postcard-s.jpg', cover: 'rewards/cover-s.jpg', badge, fact, concept: 'Rewards and feedback',
   briefing: 'Growing food on Mars is quite an adventure. Florence will help your greenhouse learn, but you must decide what a successful harvest looks like.',
-  creative: { key: 'marsfarm.studio.v1', invite: 'rewards/invite.jpg', line: "This dome is your own. Choose things from the shelf and press “Grow”, and nothing here will be checked.", challenge: null, fromMission: false } };
+  creative: { key: 'marsfarm.studio.v1', invite: 'rewards/invite.jpg', line: "This dome is your own. Choose things from the shelf and press “Grow”, and nothing here will be checked.", challenge: 'Can you grow three different crops in one growing and keep the tank above its line?', fromMission: false } };
 // the names of the parts by their number in the ledger, for the headings of the book
 export const NAMES = [null, 'Greenhouse Tuner', 'Biggest Tomato Challenge', 'Shortcut Spotter', 'Reward Remix', 'Harvest Trial'];

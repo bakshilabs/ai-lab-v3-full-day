@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>The reward pictures of Impossible Inventions</title>
+<!-- The page that ../../../explorer/art/shoot.mjs opens to make the reward pictures (docs/redesign/PART-2-SHARED-PLAN.md, section 1.6; ../PART-2-PLAN.md, section 9):
+     ?shot=postcard (1120 by 720), cover (336 by 216), fact (800 by 600) or badge (512 by 512, png). Nothing is on it but the canvas. -->
+<link rel="stylesheet" href="../../../level-kit/kit.css">
+<style>html, body { margin: 0; height: 100%; overflow: hidden; } .app, .view { position: fixed !important; inset: 0; width: auto !important; height: auto !important; margin: 0; padding: 0; border: 0; border-radius: 0; } .band, .view > :not(canvas) { display: none !important; } #c { display: block; width: 100vw; height: 100vh; }</style>
+<script>
+  // a clock that goes on by a thirtieth of a second for each picture, however slow the machine, and that stands still once window.hold is set
+  { let t = 1000; const raf = window.requestAnimationFrame.bind(window); performance.now = () => t; window.requestAnimationFrame = (f) => raf(() => f(t)); window.hold = false; const go = () => { if (!window.hold) t += 1000 / 30; window.frames_ = (window.frames_ || 0) + 1; raf(go); }; raf(go); window.simNow = () => t; }
+</script></head>
+<body><script type="module">
+import { THREE, newScene, setScene, start, wait } from '../../../level-kit/stage.js';
+import { M, T, TM, box, cyl, ball, tbox, group, childMat, setChild } from '../../yard/mats.js';
+const q = new URLSearchParams(location.search), shot = q.get('shot') || 'postcard';
+const frames = (n) => new Promise((ok) => { const a = window.frames_ || 0, w = () => ((window.frames_ || 0) - a >= n ? ok() : setTimeout(w, 30)); w(); });
+const done = async () => { window.hold = true; await frames(3); window.shotReady = true; };
+
+if (shot === 'postcard') { // the fair photograph of the ready-made record, half a second into the cheer, with the camera that the child's own photograph has
+  const [{ makeWorld, CAM }, record, { HOURS }] = await Promise.all([import('../../levels/6-prize-giving/scene.js'), import('../../yard/record.js'), import('../../yard/layout.js')]);
+  if (q.has('hour')) HOURS.prize = q.get('hour') === 'showdown' ? HOURS.showdown : +q.get('hour');
+  const B = record.READY.build, Wd = makeWorld({ paint: 'teal', stamp: 'cog', name: `The ${B.name[0]} ${B.name[1]}` });
+  Wd.setInvention({ wayUp: 'hoist', seat: 'pod', extras: ['strap', 'umbrella'] }); setScene(Wd.s); Wd.restPose(); Wd.photoView();
+  // the scene's own camera keeps the photograph's whole width in a picture of this shape, so that everybody is in it
+  Wd.setCam({ ...CAM.photo, ...(q.has('cam') ? JSON.parse(q.get('cam')) : {}) });
+  // the Sausage Lift itself on the ground at the end of the row, beside its name, so that everybody stands round it (it hangs on the tower in the level)
+  { Wd.inv.root.parent.visible = false; const { invention } = await import('../../yard/parts.js'), I = invention(Wd.yard.root, { wayUp: 'hoist', seat: 'pod', extras: ['strap', 'umbrella'] }, { scale: q.has('sc') ? +q.get('sc') : 0.46 }); I.root.position.set(...(q.has('inv') ? JSON.parse(q.get('inv')) : [-4.45, 0, -5.5])); I.root.rotation.y = q.has('ry') ? +q.get('ry') : -0.35; }
+  // the rosette of the ready-made record, pinned to the corner of the name board, without its words
+  { const r = group(Wd.nameBoard, 0.6, -0.28, 0.09); for (const sx of [-1, 1]) { const tail = box(r, sx * 0.045, -0.24, 0, 0.06, 0.2, 0.012, childMat(0.8)); tail.rotation.z = sx * 0.25; } const d = (rad, z, m) => { const e = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, 0.014, 24), m); e.rotation.x = Math.PI / 2; e.position.z = z; r.add(e); }; d(0.12, 0.01, childMat(1)); d(0.055, 0.02, M('#fbf3e4')); }
+  start(); await wait(0.6); const F = Wd.F; F.juno.cheer(1.0); F.gus.cheer(1.0); F.nanDot.wave(1.5); F.bao.wave(1.5); F.pickle.wag(1.5); await wait(0.5); await done();
+} else if (shot === 'cover') { // the yard map's own camera at half past nine, without banners or poles
+  const { buildYard } = await import('../../yard/yard.js'); const s = newScene(40), yard = buildYard(s, { hour: 9.5 }); Object.assign(s, { eye: [-34.2, 15, 36.4], at: [-3, 1.6, 0], fov: 40, minAspect: 1.5 }); if (s.scene.fog && s.scene.fog.density) s.scene.fog.density *= 0.5;
+  s.tick = (t, dt) => yard.tick(t, dt); setScene(s); start(); await wait(0.5); await done();
+} else { // the fact and the badge: small scenes of their own, on a renderer of their own
+  const c = document.getElementById('c'), n = c.cloneNode(); c.replaceWith(n); const r = new THREE.WebGLRenderer({ canvas: n, antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight, false); r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 100);
+  if (shot === 'badge') { const { invention, setMark } = await import('../../yard/parts.js'); setChild('#1f9e96'); setMark('cog', '#1f9e96'); sc.background = new THREE.Color('#fffdf6'); sc.add(new THREE.HemisphereLight('#ffffff', '#c9b79a', 2.2)); const d = new THREE.DirectionalLight('#ffffff', 2.2); d.position.set(-3, 5, 6); sc.add(d);
+    const g = group(sc); invention(g, { wayUp: 'balloons', seat: 'basket', extras: [] }); g.rotation.y = 0.42; g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g), mid = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+    const h = sz.y * 1.16; cam.fov = 20; const dist = h / 2 / Math.tan(10 * Math.PI / 180); cam.position.set(mid.x, mid.y + dist * 0.06, mid.z + dist); cam.lookAt(mid); }
+  else { sc.background = new THREE.Color('#e9dcc4'); sc.add(new THREE.HemisphereLight('#fff8ec', '#d9c4a6', 1.7)); const d = new THREE.DirectionalLight('#fff1d8', 2.7); d.position.set(-4.5, 6.5, 5); d.castShadow = true; d.shadow.mapSize.set(4096, 4096); d.shadow.normalBias = 0.01; d.shadow.radius = 3; Object.assign(d.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); sc.add(d);
+    const H = 4.1, SEA = '#bfe3d6', clear = new THREE.MeshPhongMaterial({ color: '#e4f6ef', shininess: 160, specular: new THREE.Color('#ffffff').multiplyScalar(0.9), transparent: true, opacity: 0.72 }), half = new THREE.SphereGeometry(0.045, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2);
+    // the half-balls: put(i) gives the place and the way each one faces
+    const bubbles = (parent, list, k = 1) => { const m = new THREE.InstancedMesh(half, clear, list.length), o = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0); list.forEach(([p, nrm], i) => { o.position.copy(p); o.quaternion.setFromUnitVectors(up, nrm); o.scale.setScalar(k); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.receiveShadow = true; parent.add(m); };
+    // the corner of the room: the back wall and the wall at the left, a skirting board and the floor
+    const wall = M('#fffaf0'); box(sc, 1.2, 0, -0.1, 12, H, 0.2, wall); box(sc, 1.2, H, 0.02, 12, 0.7, 0.36, M('#fbf5ea'), { shadow: false }); box(sc, -4.4, 0, 3, 0.2, H, 6.4, M('#efe5d2'), { shadow: false }); box(sc, 1.2, 0, 0.03, 12, 0.22, 0.06, M('#d8c6a6')); tbox(sc, 1.2, -0.1, 3, 14, 0.1, 7, T.planks('#b98a5c'), 2, 2);
+    // the strip, 2 wide from floor to ceiling, flat but for its top right corner, which peels forward and down
+    const X0 = -2.25, W = 2, fold = (x, y) => { const s = ((x - (X0 + W)) + (y - H)) / Math.SQRT2 + 0.95; const R = 0.34; if (s <= 0) return { p: new THREE.Vector3(x, y, 0.012), n: new THREE.Vector3(0, 0, 1) }; const a = Math.min(s / R, 2.5), rest = Math.max(0, s - R * 2.5), al = R * Math.sin(a) + rest * Math.cos(a) - s, z = R * (1 - Math.cos(a)) + rest * Math.sin(a); return { p: new THREE.Vector3(x + al / Math.SQRT2, y + al / Math.SQRT2, 0.012 + z), n: new THREE.Vector3(-Math.sin(a) / Math.SQRT2, -Math.sin(a) / Math.SQRT2, Math.cos(a)) }; };
+    const g = new THREE.PlaneGeometry(W, H, 60, 126), pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const f = fold(pa.getX(i) + X0 + W / 2, pa.getY(i) + H / 2); pa.setXYZ(i, f.p.x, f.p.y, f.p.z); } g.computeVertexNormals(); const strip = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: SEA, side: THREE.DoubleSide })); strip.castShadow = strip.receiveShadow = true; sc.add(strip);
+    const list = []; for (let x = X0 + 0.12; x < X0 + W - 0.04; x += 0.16) for (let y = 0.3; y < H - 0.04; y += 0.16) { const f = fold(x, y); list.push([f.p.clone().addScaledVector(f.n, 0.004), f.n]); } bubbles(sc, list);
+    // the workbench of the shed's planks, to the right of the strip
+    const bx = 1.55, bz = 1.05, by = 1.0; tbox(sc, bx, by, bz, 3.1, 0.12, 1.3, T.planks('#a6744a'), 1.6, 1.3); for (const [x, z] of [[-1.4, -0.52], [1.4, -0.52], [-1.4, 0.52], [1.4, 0.52]]) box(sc, bx + x, 0, bz + z, 0.14, by, 0.14, M('#8a5a36')); box(sc, bx, 0.72, bz + 0.55, 2.9, 0.16, 0.06, M('#8a5a36'));
+    // the parcel in the same bubbled sheet, tied with brown string, with a red paper label
+    const top = by + 0.12, P = group(sc, bx - 0.62, top, bz + 0.05, -0.28), pw = 0.9, ph = 0.72, pd = 0.7; box(P, 0, 0, 0, pw, ph, pd, M(SEA)); const pl = [], N = (a, b, c) => new THREE.Vector3(a, b, c); const st = 0.112;
+    for (let a = -pw / 2 + 0.06; a < pw / 2; a += st) { for (let y = 0.06; y < ph; y += st) pl.push([N(a, y, pd / 2), N(0, 0, 1)]); for (let z = -pd / 2 + 0.06; z < pd / 2; z += st) pl.push([N(a, ph, z), N(0, 1, 0)]); } for (let z = -pd / 2 + 0.06; z < pd / 2; z += st) for (let y = 0.06; y < ph; y += st) { pl.push([N(pw / 2, y, z), N(1, 0, 0)]); pl.push([N(-pw / 2, y, z), N(-1, 0, 0)]); } bubbles(P, pl, 0.95);
+    const STR = M('#8a5a2e'); box(P, -0.12, -0.0, 0, 0.035, ph + 0.045, pd + 0.09, STR); box(P, 0, ph * 0.5, 0, pw + 0.09, 0.035, pd + 0.09, STR); box(P, 0, ph + 0.02, 0.02, pw + 0.09, 0.03, 0.035, STR); ball(P, -0.12, ph + 0.05, 0.02, 0.045, STR); for (const s of [-1, 1]) { const loop = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.014, 8, 20), STR); loop.position.set(-0.12 + s * 0.1, ph + 0.08, 0.02); loop.rotation.set(Math.PI / 2 - 0.5, 0, 0); loop.castShadow = true; P.add(loop); } box(P, 0.19, 0.1, pd / 2 + 0.055, 0.32, 0.2, 0.012, M('#cf3b34'));
+    // the teapot, whole and unwrapped: white with blue bands
+    const K = group(sc, bx + 0.72, top, bz + 0.08, 0.15), WH = M('#fbfaf4', { shine: 110 }), BL = M('#2f5fae', { shine: 90 }); cyl(K, 0, 0, 0, 0.2, 0.22, 0.05, BL); ball(K, 0, 0.34, 0, 0.34, WH, { scale: [1, 0.88, 1], seg: 36, seg2: 24 }); for (const [y, r2, t] of [[0.34, 0.336, 0.022], [0.46, 0.312, 0.012], [0.22, 0.312, 0.012]]) { const e = new THREE.Mesh(new THREE.TorusGeometry(r2, t, 8, 44), BL); e.rotation.x = Math.PI / 2; e.position.y = y; K.add(e); }
+    cyl(K, 0, 0.615, 0, 0.16, 0.18, 0.04, BL, { seg: 32 }); ball(K, 0, 0.66, 0, 0.15, WH, { scale: [1, 0.45, 1] }); ball(K, 0, 0.75, 0, 0.045, BL);
+    { const curve = (pts, rad, mat) => { const e = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => N(...p))), 28, rad, 12), mat); e.castShadow = true; K.add(e); }; curve([[0.28, 0.26, 0], [0.45, 0.32, 0], [0.52, 0.48, 0], [0.62, 0.58, 0]], 0.055, WH); curve([[-0.28, 0.5, 0], [-0.5, 0.52, 0], [-0.54, 0.32, 0], [-0.3, 0.2, 0]], 0.04, BL); }
+    cam.fov = 30; cam.position.set(0.42, 2.0, 9.0); cam.lookAt(0.42, 2.0, 0); }
+  cam.updateProjectionMatrix(); r.render(sc, cam); r.render(sc, cam); window.shotReady = true; }
+</script></body></html>

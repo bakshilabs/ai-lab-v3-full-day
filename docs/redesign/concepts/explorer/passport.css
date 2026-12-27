@@ -9,8 +9,8 @@
 .pp-nav { display: flex; gap: calc(12 * var(--u)); align-items: center; }
 .pp-nav .btn.ms-small { min-height: calc(42 * var(--u)); padding: 4px calc(13 * var(--u)); font-size: calc(17 * var(--u)); white-space: nowrap; }
 .pp-nav .pp-start { margin-right: calc(10 * var(--u)); }
-/* the page that is open: its button is pressed in, with its dark edge and no shadow. Pressing it does nothing, so it is not yellow */
-.pp-nav .btn.pp-tab.on, .pp-nav .btn.pp-tab.on:hover { background: #efe6d2; box-shadow: none; translate: 0 4px; cursor: default; pointer-events: none; }
+/* the page that is open: its button is pressed in, with its dark edge and no shadow. It is yellow like every button; a press shows the same page again */
+.pp-nav .btn.pp-tab.on, .pp-nav .btn.pp-tab.on:hover { box-shadow: none; translate: 0 4px; }
 .pp-explorer { margin-left: auto; display: flex; align-items: center; gap: calc(9 * var(--u)); font: 800 calc(17 * var(--u))/1.1 'Bricolage', 'Inter', sans-serif; }
 .pp-explorer .ms-badge { position: static; inset: auto; width: calc(56 * var(--u)); height: calc(56 * var(--u)); flex: none; display: block; } .pp-explorer span { width: min-content; min-width: calc(100 * var(--u)); }
 

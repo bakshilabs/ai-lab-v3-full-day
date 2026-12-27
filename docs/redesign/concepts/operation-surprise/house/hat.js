@@ -3,6 +3,7 @@
 // edge always say how many clues Nook has. The hat is drawn as a thing in the picture: it is not yellow, and it has no plate, pill or box.
 //   const hat = makeHat(view, { colour: '#19b3a6' });  hat.set(5);  await hat.card({ from: [x, y], pic, device, text, pale: false });
 import { PARTY } from './layout.js';
+import { speakable } from '../../explorer/speak.js';
 
 export const STRIPES = 20, TELLS_AT = 12;
 // the words beside the hat, exactly as the direction gives them ("Nook has 5 clues. Nook tells Dad at 12."), with "1 clue" for one
@@ -49,7 +50,7 @@ export function makeHat(into, o = {}) {
       hat.open(c); if (c.pale && !c.instant) setTimeout(() => hat.drop(), 2600); return hat; },
     // opens a card beside the hat: its picture, the device's name and one sentence (the words come from the level's brief)
     open(c) { hat.close(); cardEl = document.createElement('div'); cardEl.className = `os-card${c.pale ? ' os-pale' : ''}`;
-      cardEl.innerHTML = `<div class="os-card-head"><span class="os-card-pic">${c.pic || EYE}</span><span>${esc(c.device)}</span></div><div>${esc(c.text)}</div>`; into.append(cardEl); return cardEl; },
+      cardEl.innerHTML = `<div class="os-card-head"><span class="os-card-pic">${c.pic || EYE}</span><span>${esc(c.device)}</span></div><div>${esc(c.text)}</div>`; into.append(cardEl); speakable(cardEl); return cardEl; },
     // a pale card falls away and is gone
     drop() { const c = cardEl; if (!c) return; cardEl = null; c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(60px) rotate(8deg)', opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).finished.then(() => c.remove()).catch(() => c.remove()); },
     close() { if (cardEl) { cardEl.remove(); cardEl = null; } },

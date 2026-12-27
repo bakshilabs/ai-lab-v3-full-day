@@ -6,6 +6,7 @@
 //   const b = bubble(view, { who: 'nook', text, at: () => [x, y] });  b.remove();
 import { faceSVG, LOOKS } from './folk.js';
 import { PEOPLE, DEVICES } from './layout.js';
+import { speakable } from '../../explorer/speak.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // Nook's small face: the cream lamp with its one eye
@@ -16,13 +17,13 @@ const faceOf = (who) => (who === 'nook' ? NOOK_FACE() : LOOKS[who] ? faceSVG(who
 const nameOf = (who) => (who === 'nook' ? 'Nook' : PEOPLE[who] ? PEOPLE[who].name : DEVICES[who] ? DEVICES[who].name.split(',')[0] : who);
 
 export function makeSaid(into) {
-  let el = null;
+  let el = null; const leave = (e) => { if (el && e.target.closest && e.target.closest('.spk') && el.contains(e.target)) return; said.hide(); };
   const said = {
     show(lines, o = {}) { said.hide(); if (!lines || lines.length < 2) return null; el = document.createElement('div'); el.className = `os-said${o.beside ? ' os-beside' : ''}`; el.setAttribute('role', 'log');
-      el.innerHTML = lines.map((l) => `<p>${faceOf(l.who)}<span><b>${esc(nameOf(l.who))}:</b> ${esc(l.text)}</span></p>`).join(''); into.append(el);
-      // the slip stays until the child's next press, then goes
-      if (!o.keep) setTimeout(() => document.addEventListener('pointerdown', said.hide, { once: true, capture: true }), 0); return el; },
-    hide() { if (el) { el.remove(); el = null; } },
+      el.innerHTML = lines.map((l) => `<p>${faceOf(l.who)}<span><b>${esc(nameOf(l.who))}:</b> ${esc(l.text)}</span></p>`).join(''); into.append(el); speakable(el);
+      // the slip stays until the child's next press, then goes; a press on its own speaker button reads it and leaves it where it is
+      if (!o.keep) { const mine = el; setTimeout(() => { if (el === mine) document.addEventListener('pointerdown', leave, true); }, 0); } return el; },
+    hide() { document.removeEventListener('pointerdown', leave, true); if (el) { el.remove(); el = null; } },
     get el() { return el; },
   };
   return said;

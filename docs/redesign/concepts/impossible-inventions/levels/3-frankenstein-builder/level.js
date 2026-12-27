@@ -8,6 +8,7 @@ import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { cornerButton } from '../../../pressable/pressable.js';
 import { DISCOVERIES } from '../../yard/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';
 import * as record from '../../yard/record.js';
 import { alive } from '../../yard/alive.js';
 import { clickLevel } from '../../yard/click.js';
@@ -217,7 +218,7 @@ function weighNow() { const f = facts(inv()); const w = f.weight; dial.querySele
   const peg = dial.querySelector('.peg'); if (ST.fit.way) { const a = (ang(f.carry) - 90) * Math.PI / 180; peg.setAttribute('transform', `translate(${60 + Math.cos(a) * 53} ${60 + Math.sin(a) * 53})`); peg.style.display = ''; } else peg.style.display = 'none';
   dialLine.textContent = ST.fit.way ? W.carry(w, nm(ST.fit.way), f.carry) : W.weight(w);
   // the "Show me" demonstration (ST.demo) may put a way up on the stand that cannot lift Pickle (when the kept parts begin with the balloon bunch): it makes no clank and no remark of Juno's, so nothing of it stays after it is undone
-  const heavy = !!ST.fit.way && !f.lifts; if (heavy && !ST.heavy && !ST.demo) { sound('clank', { gain: 0.35 }); sound('whimper', { gain: 0.2 }); remark('heavy', W.juHeavy); } ST.heavy = heavy; Wd.setHeavy(heavy);
+  const heavy = !!ST.fit.way && !f.lifts; if (heavy && !ST.heavy && !ST.demo) { sound('clank', { gain: 0.35 }); sound('whimper', { gain: 0.2 }); remark('heavy', W.juHeavy); } ST.heavy = heavy; if (heavy && !ST.demo) ST.wasHeavy = true; Wd.setHeavy(heavy);
   const from = needle; tw(0.5, (q) => { needle = from + (w - from) * (1 - Math.pow(1 - q, 3)) + Math.sin(q * 14) * (1 - q) * 0.4; dial.querySelector('.needle').setAttribute('transform', `rotate(${ang(needle)} 60 60)`); }).then(() => { needle = w; dial.querySelector('.needle').setAttribute('transform', `rotate(${ang(w)} 60 60)`); }); }
 
 // ---- the standing sentence ------------------------------------------------------------------------------------------------------------------------
@@ -257,7 +258,7 @@ let cardEl = null;
 function openTag(k) { if (ST.busy) return; closeTag(); const I = inv(); const words = tagWords(k, I); if (!words) return; ST.tagOpen = k; sound('tick', { gain: 1.1 });
   cardEl = el('div', 'ii-card'); const a = k === 'join' ? I.wayUp : k, b = k === 'join' ? I.seat : I.seat; const lifts = k !== 'join' || I.wayUp === 'crawler' || I.wayUp === 'carpet' || 9 + PARTS[I.seat].weight <= PARTS[I.wayUp].carry;
   cardEl.innerHTML = `<div class="pic ${k === 'join' ? (lifts ? 'up' : 'strain') : 'wiggle'}"><img class="a" src="${partPic(a)}" alt=""><img class="b" src="${b ? partPic(b) : ''}" alt=""></div><p></p>`; cardEl.querySelector('p').textContent = words; if (!b) cardEl.querySelector('img.b').remove();
-  layer.append(cardEl); placeCard(); found(DISCOVERIES, 'build.inspect', { at: tags[k] }); }
+  layer.append(cardEl); speakable(cardEl); placeCard(); found(DISCOVERIES, 'build.inspect', { at: tags[k] }); }
 function closeTag() { if (cardEl) cardEl.remove(); cardEl = null; ST.tagOpen = null; }
 const partPic = (id) => PICS[id] || (PICS[id] = Wd.partPictures([id])[id]);
 function placeCard() { if (!cardEl) return; const cb = Wd.chalkBox(), Wv = view.clientWidth; const w = cardEl.offsetWidth; cardEl.style.left = `${Math.max(card.el.offsetLeft + card.el.offsetWidth + 16, Math.min(cb.x - w - 20, Wv * 0.5 - w / 2 - 40))}px`; cardEl.style.top = `${10 * view.clientHeight / 520}px`;
@@ -285,11 +286,12 @@ async function pullCord() { if (!ST.fit.way || ST.busy || ST.step === 'end' || S
   // the record: the result of the first pull is written once and never replaced
   if (!ST.first) { ST.first = { wayUp: tr.wayUp, seat: tr.seat, extras: tr.extras, crosses: tr.crosses }; writeFirst(ST.first); }
   addTab(tr); ST.step = ST.named ? 'name' : 'chalk'; ST.busy = false;
-  // discoveries: testing on paper with a way up and a seat; and a cross that has gone, or a first try with both and nothing in the way
+  // discoveries: testing on paper with a way up and a seat; and a conflict put right: a cross of an earlier try that has gone, or a stand that was too heavy
+  // since the last pull (or since the level began) and is not too heavy now
   if (tr.seat) found(DISCOVERIES, 'build.test', { at: board });
   const gone = [...ST.crossed].some((k) => !tr.crosses.includes(k) && tr.lines.some((l) => l.key === k));
-  const firstFull = ST.tries.filter((t) => t.seat).length === 1 && tr.seat && !tr.crosses.length && !ST.crossed.size;
-  if ((gone && ST.tries.length > 1) || firstFull) found(DISCOVERIES, 'build.revise', { at: pageXY(toView(Wd.anchors.top())) });
+  const lightened = !!ST.wasHeavy && tr.lifts; ST.wasHeavy = !tr.lifts;
+  if (tr.seat && ((gone && ST.tries.length > 1) || lightened)) found(DISCOVERIES, 'build.revise', { at: pageXY(toView(Wd.anchors.top())) });
   for (const k of tr.crosses) ST.crossed.add(k);
   if (!tr.crosses.length) remark('clean', W.juClean);
   band(); flo([lastResult]); }

@@ -10,6 +10,7 @@ import { pages, point, ghost, hold } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { cornerButton } from '../../../pressable/pressable.js';
 import { DISCOVERIES } from '../../yard/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';
 import * as record from '../../yard/record.js';
 import { alive } from '../../yard/alive.js';
 import { clickLevel } from '../../yard/click.js';
@@ -122,7 +123,7 @@ card.el.addEventListener('click', (e) => { const t = e.target.closest('.ticket')
 let bigPhoto = null;
 // the three request cards, the ribbons, the judges' board and the rosette
 const reqEls = {}; for (const who of ['juno', 'nan', 'fizz']) { const c = el('div', 'ss-card'); c.dataset.who = who; c.innerHTML = `<b class="nm ii-told"></b><div class="paper"><p class="words"></p><p class="line"></p><div class="btns"></div></div><i class="plate"></i>`;
-  c.querySelector('.nm').textContent = WHO_NAME[who]; c.addEventListener('click', (e) => { if (e.target.closest('button')) return; clickCard(who); }); layer.append(c); reqEls[who] = c; }
+  c.querySelector('.nm').textContent = WHO_NAME[who]; c.addEventListener('click', (e) => { if (e.target.closest('button')) return; clickCard(who); }); layer.append(c); speakable(c); reqEls[who] = c; }
 const cardEls = () => Object.values(reqEls).filter((c) => c.style.visibility !== 'hidden');
 const ribbons = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ribbons.setAttribute('class', 'ss-ribbons'); layer.append(ribbons);
 const knots = el('div', 'ss-knots'); layer.append(knots);

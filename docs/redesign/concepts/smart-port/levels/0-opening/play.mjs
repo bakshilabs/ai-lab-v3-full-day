@@ -84,7 +84,12 @@ if (ats) { // single steps
   const r2 = await p.evaluate(() => window.port.result()); note(`result 2: ${r2.tries[1].moved} of 12; the words: ${r2.words.replace(/\n/g, ' / ')}`); if (!/\n/.test(r2.words)) bad('the first result does not stay in small above the second');
   if (r2.tries[1].moved > 4) bad('more than 4 boxes moved'); await shot(p, 'again');
   // the team, the flag and the box
-  await button(p, 'Meet the team'); await p.waitForFunction(() => window.port.step === 'flag', null, { timeout: 60000 }); await p.waitForTimeout(800); await shot(p, 'team');
+  await button(p, 'Meet the team');
+  // the mission briefing over the row of five agents, once in each attempt
+  await p.waitForSelector('.brief-card .brief-go', { timeout: 60000 }); await p.waitForTimeout(1500); await shot(p, 'briefing');
+  const bf = await p.evaluate(() => { const c = document.querySelector('.brief-card'), r = c.getBoundingClientRect(); return { step: window.port.step, text: c.innerText.replace(/\s+/g, ' '), cut: c.scrollHeight > c.clientHeight + 2 || r.top < 0 || r.bottom > innerHeight, bubble: document.querySelectorAll('.bubble:not([hidden])').length }; });
+  note(`briefing: ${JSON.stringify(bf)}`); if (bf.cut) bad('the briefing card is cut off'); await press(p, '.brief-go');
+  await p.waitForFunction(() => window.port.step === 'flag', null, { timeout: 60000 }); await p.waitForTimeout(800); await shot(p, 'team');
   if (await p.locator('#tray button').count()) bad('a button stands in the band before a flag is chosen');
   await press(p, '.op-flag[data-flag="cross"]'); await p.waitForTimeout(1500); await shot(p, 'flag-cross'); await press(p, '.op-flag[data-flag="stripes"]'); await p.waitForTimeout(1200); await shot(p, 'flag-stripes'); await button(p, 'Next');
   await p.waitForTimeout(1500); await shot(p, 'box'); await press(p, '.op-card[data-inside="kites"]'); await p.waitForTimeout(600); await press(p, '.op-card[data-inside="bicycles"]'); await p.waitForTimeout(900); await shot(p, 'box-bicycles'); await button(p, 'Next');

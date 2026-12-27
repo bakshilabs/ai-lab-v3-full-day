@@ -63,7 +63,7 @@ async function straight(again) {
   // the ride: Florence's one sentence must stay the whole way
   const r0 = Date.now(); let says = new Set(); for (const at of [1200, 2600, 5000, 7600, 9600]) { await sleep(Math.max(0, at - (Date.now() - r0))); says.add(await page.evaluate(() => document.getElementById('say').innerText.trim())); await shot(`ride-${(at / 1000).toFixed(1)}s`); if ((await page.evaluate(() => window.fair.phase)) !== 'ride') break; }
   if (says.size !== 1) { console.log('  Florence\'s sentence changed during the ride:', [...says]); failed++; }
-  await phaseIs('arrive', 15000); console.log(`  the ride took ${((Date.now() - r0) / 1000).toFixed(1)}s from the press`); await sleep(250); await shot('arrive-pop', { emptyOk: true });
+  await phaseIs('arrive', 15000); console.log(`  the ride took ${((Date.now() - r0) / 1000).toFixed(1)}s from the press`); await sleep(1200); await brief('briefing'); await sleep(250); await shot('arrive-pop', { emptyOk: true });
   await sleep(1400); await shot('arrive-title', { emptyOk: true });
   const a0 = Date.now(); await page.locator('[data-instruct="next"], [data-instruct="last"]').first().waitFor({ state: 'visible', timeout: 15000 }); console.log(`  "Next" could be pressed ${((Date.now() - a0 + 1650) / 1000).toFixed(1)}s after arriving`);
   await sleep(300); await shot('arrive.2'); await sizes('arrive'); await band('[data-instruct="next"], [data-instruct="last"]', 600);
@@ -82,9 +82,14 @@ async function straight(again) {
   await bandText('Go to the yard map', 800);
   console.log('  step', f.step, 'phase', f.phase, 'counts', JSON.stringify(f.counts)); console.log('  record mark', JSON.stringify(f.mark)); return f;
 }
+// the mission briefing over the yard (../../../explorer/briefing.js): the card stands alone, without the band, a bubble, the title or the corner button
+async function brief(name) { await page.locator('.brief-go').first().waitFor({ state: 'visible', timeout: 60000 }); await sleep(900); if (name) await shot(name, { emptyOk: true });
+  const r = await page.evaluate(() => { const vis = (e) => { const q = e.getBoundingClientRect(), st = getComputedStyle(e); return q.width > 2 && st.visibility !== 'hidden' && st.display !== 'none' && +st.opacity > 0.05; }; const c = document.querySelector('.brief-card'), p = c.querySelector('p'), q = c.getBoundingClientRect(), v = document.getElementById('view').getBoundingClientRect();
+    return { also: [...document.querySelectorAll('.band, .press-corner, .ii-bub, .ii-pop, .disc-glass')].filter(vis).map((e) => e.className), cut: p.scrollHeight > p.clientHeight + 1 || q.top < v.top || q.bottom > v.bottom + 1 || q.left < 0 || q.right > innerWidth }; });
+  console.log(`  the briefing card: ${r.cut ? 'CUT' : 'whole'}; also on the screen: ${r.also.join(', ') || 'nothing'}`); if (r.cut || r.also.length) failed++; await band('.brief-go', 300); }
 async function returning() {
   // a first visit has read the arrival's page and seen the ride
-  await page.goto(`${URL0}?at=arrive`); await sleep(1500); await band('[data-instruct="next"], [data-instruct="last"]', 300);
+  await page.goto(`${URL0}?at=arrive`); await sleep(1500); await brief(); await sleep(1500); await band('[data-instruct="next"], [data-instruct="last"]', 300);
   await page.evaluate(() => localStorage.setItem('inventions.ride.seen', '1'));
   await page.goto(`${URL0}?at=ride`); await sleep(1600); await shot('return-ride');
   const skipRide = await page.locator('.tray button.skip').count(); console.log(`  "Skip the ride" ${skipRide ? 'is offered' : 'is NOT offered'}`); if (!skipRide) failed++;
@@ -95,6 +100,16 @@ async function returning() {
   await band('[data-instruct="skip"]', 600); await shot('return-skipped');
   const f = await fair(); console.log('  counts', JSON.stringify(f.counts));
 }
+
+// through an instruction run or a held sentence to its end, however slowly the page draws
+async function through() { for (let k = 0, still = 0; k < 60 && still < 3; k++) { const l = page.locator('.tray [data-instruct="next"], .tray [data-instruct="last"], .tray [data-instruct="hold"]').first(); if (await l.isVisible().catch(() => false)) { still = 0; await l.click({ force: true, timeout: 5000 }).catch(() => {}); await sleep(700); } else { still++; await sleep(500); } } }
+// the careless path, for ../../game/play.mjs --careless: the shortest way through the level, with nothing looked at that need not be
+async function careless() {
+  await page.goto(URL0); await band('button.world-start', 300); await clickAt('sign', 300); await phaseIs('arrive', 90000); await brief(); await page.locator('[data-instruct="next"], [data-instruct="last"]').first().waitFor({ state: 'visible', timeout: 60000 });
+  await through();
+  for (let k = 0; k < 3; k++) await clickAt('lever', 3200); await sleep(1700);
+  await through();
+  await bandText('Find my workshop', 2600); await clickAt('tin:teal', 3600); await clickAt('stamp:cog', 2600); await bandText('My shed is ready', 2400); const f = await fair(); await bandText('Go to the yard map', 800); return f; }
 
 try {
   if (args.at) { for (const at of String(args.at).split(',')) { const p2 = await ctx.newPage(); p2.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', at, (e.stack || e.message).split('\n').slice(0, 4).join(' | ')); }); await p2.goto(`${URL0}?at=${at}`); await p2.waitForTimeout(['title', 'map'].includes(at) ? 7000 : at === 'ride' ? 6000 : 4200);

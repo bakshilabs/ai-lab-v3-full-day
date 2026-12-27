@@ -66,16 +66,16 @@ if (ats) { // single steps
   await drag(p, 6, 'tally'); await drag(p, 9, 'marla');
   // Marla is full now: one more tag swings back
   { const a = await p.evaluate(() => window.port.tagXY(5)); const h = await p.evaluate(() => window.port.tagXY(9)); await p.mouse.move(a[0], a[1]); await p.mouse.down(); await p.mouse.move(h[0], h[1], { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(400); if (!/one hook/.test(await say(p))) bad('a second tag on Marla did not bring her sentence'); else note('Marla is full: the sentence came'); await shot(p, 'marla-full'); }
-  await card(p, 'lofty'); await card(p, 'rumble'); await p.mouse.click(640, 60); await shot(p, 'team3');
+  await card(p, 'lofty'); await card(p, 'rumble'); await card(p, 'marla'); await p.mouse.click(640, 60); await shot(p, 'team3');
   r = await trial(p, 'try3'); if (r.reached !== 6 || r.box05 !== 'right' || r.warm) bad(`try 3 should be all right: ${JSON.stringify(r)}`);
   if (!(await p.evaluate(() => !!document.querySelector('.aj-minirow.first')))) bad('the earlier try is not shown small');
   await press(p, '.aj-try', 0); await shot(p, 'try1-again'); await press(p, '.aj-try', 2);
   await button(p, 'Keep this team'); await p.waitForTimeout(6000 / SPEED + 1500); await shot(p, 'end');
   const st = await p.evaluate(() => ({ got: window.discovery && window.discovery.got ? window.discovery.got() : null, rec: window.port.record(), counts: window.port.counts, say: document.querySelector('#say').innerText }));
-  note(`end says: ${st.say}`); note(`discoveries: ${JSON.stringify(st.got)}`); note(`record: ${JSON.stringify(st.rec)}`); note(`counts: ${JSON.stringify(st.counts)}`);
+  note(`end says: ${st.say}`); note(`discoveries: ${JSON.stringify(st.got)}`); for (const id of ['jobs.inspect', 'jobs.compare', 'jobs.boundary']) if (!JSON.stringify(st.got || {}).includes(id)) bad(`the sample path did not earn ${id}`); note(`record: ${JSON.stringify(st.rec)}`); note(`counts: ${JSON.stringify(st.counts)}`);
   // the second play: the pages can be skipped, and no discovery comes twice
   const p2 = await open(ctx); const sk = await p2.locator('[data-instruct="skip"]').count(); if (!sk) bad('no skip on the second play'); else { await press(p2, '[data-instruct="skip"]'); note('the second play offers the skip'); }
-  await card(p2, 'beacon'); await card(p2, 'lofty'); await card(p2, 'tally'); await card(p2, 'rumble'); await p2.waitForTimeout(800);
+  await card(p2, 'beacon'); await card(p2, 'lofty'); await card(p2, 'tally'); await card(p2, 'rumble'); await card(p2, 'marla'); await p2.waitForTimeout(800);
   const twice = await p2.evaluate(() => !!document.querySelector('.disc-toast, .discovery-toast, [data-discovery-new]')); if (twice) bad('a discovery seemed to come a second time'); await shot(p2, 'second-play');
   await ctx.close();
 }

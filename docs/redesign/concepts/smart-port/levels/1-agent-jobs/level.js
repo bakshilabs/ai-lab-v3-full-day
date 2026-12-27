@@ -47,7 +47,7 @@ const W = {
   told: (a) => `What ${a} was told`, did: (a) => `What ${a} did`, toldNext: (a, b) => `What ${a} told ${b}`,
 };
 const NEXT_OF = { beacon: 'Lofty', lofty: 'Tally', tally: 'Rumble', rumble: 'Priya', atlas: 'Rumble', marla: 'Tally' };
-const NAME = W.names, AGENTS = ['atlas', 'beacon', 'lofty', 'tally', 'rumble'], NEW4 = ['beacon', 'lofty', 'tally', 'rumble'];
+const NAME = W.names, AGENTS = ['atlas', 'beacon', 'lofty', 'tally', 'rumble'], NEW4 = ['beacon', 'lofty', 'tally', 'rumble'], TOLD5 = [...NEW4, 'marla'];   // the discovery jobs.inspect needs the cards of all five (game/PART-2-PLAN.md section 3)
 
 // ---- the state -------------------------------------------------------------------------------------------------------------------------------
 const START = () => Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((t) => [t, 'atlas']));
@@ -161,7 +161,7 @@ view.addEventListener('click', (ev) => { if (ST.chosen === null || !canHang()) r
 let card = null, cardWho = null;
 function openCard(who) { closeCard(); cardWho = who; card = el('div', 'aj-card', `<div class="aj-plan">${planPic(who)}</div><div><b>${esc(NAME[who])}</b><p>${esc(W.card[who])}</p></div>`); layer.append(card); placeCard(); sound(who === 'marla' ? 'hm' : who, { gain: 0.5 });
   if (ST.step === 'row') ST.step = 'card'; firstAct();
-  if (NEW4.includes(who)) { ST.cards.add(who); if (NEW4.every((a) => ST.cards.has(a))) found(DISCOVERIES, 'jobs.inspect', { at: card }); } }
+  if (TOLD5.includes(who)) { ST.cards.add(who); if (TOLD5.every((a) => ST.cards.has(a))) found(DISCOVERIES, 'jobs.inspect', { at: card }); } }
 function closeCard() { if (card) card.remove(); card = null; cardWho = null; if (ST.step === 'card') ST.step = 'row'; }
 function placeCard() { if (!card) return; const [hx, hy] = Wd.headOf(cardWho), w = card.offsetWidth, h = card.offsetHeight, vw = view.clientWidth;
   card.style.transform = `translate(${Math.max(70, Math.min(vw - w - 8, hx - w / 2))}px, ${Math.max(8, hy - h - 14)}px)`; }

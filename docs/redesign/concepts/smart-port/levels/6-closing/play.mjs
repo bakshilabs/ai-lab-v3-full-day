@@ -1,14 +1,14 @@
 // Plays the closing of Smart Port, "Lights on the water", along the sample path of BRIEF.md with the mouse, saves numbered pictures and a contact sheet, and checks the counts.
 //   NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node <this folder>/play.mjs --out=run1                  the three whole plays, 1280 by 720
 //   NODE_PATH=... node <this folder>/play.mjs --out=run1-1366 --size=1366x768 --at=open,debrief,notes,q1,q3,photo,lamp,end          single steps (?at=)
-//   --runs=1,2,3 picks which of the three plays run; --q=&record=poor adds to the address of single steps.
+//   --runs=1,2,3,4,5 picks which plays run: 1 to 3 the whole page, 4 the piece ?seg=debrief, 5 the piece ?seg=farewell (game/PART-2-PLAN.md section 7.2); --q=&record=poor adds to the address of single steps.
 // Pictures go to pictures/<out>/ with sheet.jpg and report.json; a new run is given a new folder and nothing is deleted. It serves docs/redesign
 // on port 8910 (or the next free port) and stops its own server at the end.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const folder = path.relative(root, here).split(path.sep).join('/');
 const arg = (k, d) => { const a = process.argv.find((v) => v.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
-const [W, H] = arg('size', '1280x720').split('x').map(Number), outName = arg('out', `run-${Date.now()}`), ats = arg('at', ''), SPEED = +arg('speed', '2'), RUNS = arg('runs', '1,2,3').split(',').map(Number);
+const [W, H] = arg('size', '1280x720').split('x').map(Number), outName = arg('out', `run-${Date.now()}`), ats = arg('at', ''), SPEED = +arg('speed', '2'), RUNS = arg('runs', '1,2,3,4,5').split(',').map(Number);
 const out = path.join(here, 'pictures', outName); if (fs.existsSync(out)) { console.log('that folder exists already; give a new --out'); process.exit(2); } fs.mkdirSync(out, { recursive: true });
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
@@ -44,7 +44,27 @@ async function ask(p, k, picks, o = {}) { await until(p, `q${k}`); await p.waitF
   await p.waitForTimeout(1200); await shot(p, `q${k}-after`); await said(p, `q${k} after`);
   await at(p, 'on'); await p.waitForTimeout(700); }
 
-async function whole(r) { const R = [null, { rec: 'sample', disc: 'all' }, { rec: 'poor', disc: 'none' }, { rec: 'none', disc: '75' }][r]; const tag = `r${r}`;
+// from the photograph's canister to the end
+async function farewell(p, tag) { await at(p, 'can'); await p.waitForTimeout(1500); await shot(p, `${tag}-photo`); await at(p, 'can'); await p.waitForTimeout(400);
+  if (await step(p) === 'photo') { await at(p, 'can'); await p.waitForTimeout(1000); await elsewhere(p); }
+  await until(p, 'lamp'); await p.waitForFunction(() => window.port.targets.ring(), null, { timeout: 30000 }).catch(() => bad(`${tag}: no lamp ring`)); await p.waitForTimeout(800); await shot(p, `${tag}-lamp`); await said(p, `${tag} lamp`);
+  await at(p, 'ring'); await p.waitForTimeout(700); await shot(p, `${tag}-flash`); await p.waitForTimeout(1500); if (await xy(p, 'ring')) await at(p, 'ring'); await p.waitForTimeout(1600); await shot(p, `${tag}-leaving`);
+  await until(p, 'end', 60000); await p.waitForTimeout(3500); await shot(p, `${tag}-end`); await said(p, `${tag} end`); }
+// the old fact card and the three jobs are gone
+const gone = async (p, tag) => { if (await p.locator('.cl-jobs, .cl-job, .disc-card, .disc-keep').count()) bad(`${tag}: the old fact card or the job portraits are on the page`); };
+const sent = (p) => p.evaluate(() => window.port.state.sent.join());
+
+// one piece of the page by itself
+async function piece(seg) { const tag = seg, ctx = await b.newContext({ viewport: { width: W, height: H } }); const p = await open(ctx, `&record=sample&disc=all&seg=${seg}`);
+  if (seg === 'farewell') { await until(p, 'photo'); await gone(p, tag); await p.waitForTimeout(1200); await shot(p, `${tag}-can`); await said(p, `${tag} can`); await farewell(p, tag); if (await sent(p) !== 'end') bad(`${tag}: it sent ${await sent(p)} and not end`); await ctx.close(); return; }
+  await shot(p, `${tag}-open`); await at(p, 'can'); await until(p, 'debrief'); await p.waitForTimeout(900); if (await sent(p)) bad(`${tag}: it sent ${await sent(p)} before the questions`); await at(p, 'tray', 'cl-q'); await until(p, 'q1'); if (await sent(p) !== 'debriefed') bad(`${tag}: it did not send debriefed at the questions`);
+  await ask(p, 1, [1]); await ask(p, 2, [2]); await ask(p, 3, [1]); await until(p, 'asked'); await p.waitForTimeout(600); await gone(p, tag); await shot(p, `${tag}-asked`); await said(p, `${tag} asked`); if (!(await say(p))) bad(`${tag}: no thanks after the third answer`);
+  await at(p, 'tray', 'cl-goon'); if (await sent(p) !== 'debriefed,asked') bad(`${tag}: it sent ${await sent(p)}`); else note(`${tag}: it sent debriefed, then asked`);
+  // starting at the first question, and passing the questions over
+  const q = await open(ctx, '&record=sample&disc=all&seg=debrief&at=q1'); await ask(q, 1, [], { skip: true }); await until(q, 'asked'); await shot(q, `${tag}-skipped`); if (await say(q)) bad(`${tag}: Florence gives thanks for questions that were passed over`); if (!(await xy(q, 'tray', 'cl-goon'))) bad(`${tag}: no way on after the skip`);
+  await ctx.close(); }
+
+async function whole(r) { if (r === 4) return piece('debrief'); if (r === 5) return piece('farewell'); const R = [null, { rec: 'sample', disc: 'all' }, { rec: 'poor', disc: 'none' }, { rec: 'none', disc: '75' }][r]; const tag = `r${r}`;
   const ctx = await b.newContext({ viewport: { width: W, height: H } }); const p = await open(ctx, `&record=${R.rec}&disc=${R.disc}`);
   await shot(p, `${tag}-open`); await sizes(p, `${tag} open`); await said(p, `${tag} open`);
   await at(p, 'can'); await until(p, 'debrief'); await p.waitForTimeout(900); await shot(p, `${tag}-debrief`); note(`${tag} board: ${await sheetText(p)}`); await small(p, `${tag} debrief`);
@@ -56,18 +76,10 @@ async function whole(r) { const R = [null, { rec: 'sample', disc: 'all' }, { rec
   if (r === 1) { await ask(p, 1, [2, 1]); await ask(p, 2, [2], { hint: true }); await ask(p, 3, [0, 2]); }
   if (r === 2) { await ask(p, 1, [1]); await ask(p, 2, [2]); await ask(p, 3, [1]); }
   if (r === 3) { await ask(p, 1, [1]); await ask(p, 2, [], { skip: true }); }
-  await until(p, ['card', 'closed', 'jobs'], 30000); await p.waitForTimeout(2500); const st = await step(p); note(`${tag}: after the questions the step is ${st}, record close ${JSON.stringify(await p.evaluate(() => window.port.record()))}`);
-  if (st === 'card') { await shot(p, `${tag}-card`); const k = await xy(p, 'keep'); if (k) { await at(p, 'keep'); } else bad(`${tag}: the fact card shows no keep button`); }
-  else if (st === 'closed') { await shot(p, `${tag}-closed`); await said(p, `${tag} closed`); await at(p, 'next'); }
-  await until(p, 'jobs', 30000); await p.waitForTimeout(1500); await shot(p, `${tag}-jobs`); await said(p, `${tag} jobs`); await at(p, 'job', 1);
-  await at(p, 'next'); await until(p, 'photo'); await p.waitForTimeout(1500); await shot(p, `${tag}-photo-can`);
-  await at(p, 'can'); await p.waitForTimeout(1500); await shot(p, `${tag}-photo`); await at(p, 'can'); await p.waitForTimeout(400);
-  if (await step(p) === 'photo') { await at(p, 'can'); await p.waitForTimeout(1000); await elsewhere(p); }
-  await until(p, 'lamp'); await p.waitForFunction(() => window.port.targets.ring(), null, { timeout: 30000 }).catch(() => bad(`${tag}: no lamp ring`)); await p.waitForTimeout(800); await shot(p, `${tag}-lamp`); await said(p, `${tag} lamp`);
-  await at(p, 'ring'); await p.waitForTimeout(700); await shot(p, `${tag}-flash`); await p.waitForTimeout(1500); if (await xy(p, 'ring')) await at(p, 'ring'); await p.waitForTimeout(1600); await shot(p, `${tag}-leaving`);
-  await until(p, 'end', 60000); await p.waitForTimeout(3500); await shot(p, `${tag}-end`); await said(p, `${tag} end`);
+  await until(p, 'photo', 30000); note(`${tag}: after the questions the photograph comes, record close ${JSON.stringify(await p.evaluate(() => window.port.record()))}`); await gone(p, tag); await p.waitForTimeout(1500); await shot(p, `${tag}-photo-can`);
+  await farewell(p, tag);
   const s = await p.evaluate(() => ({ counts: window.port.counts, close: window.port.record() })); note(`${tag} counts: ${JSON.stringify(s.counts)}  close: ${JSON.stringify(s.close)}`);
-  if (s.counts.moveOn !== 6) bad(`${tag}: ${s.counts.moveOn} presses that only move on (6 expected, counting the photograph once)`);
+  if (s.counts.moveOn !== 3) bad(`${tag}: ${s.counts.moveOn} presses that only move on (3 expected before the last button, counting the photograph once)`);
   const dec = r === 3 ? 2 : 4; if (s.counts.decisions !== dec) bad(`${tag}: ${s.counts.decisions} decisions (${dec} expected)`);
   if (s.counts.firstAction > 5 * 2) bad(`${tag}: the first action came after ${s.counts.firstAction} s`);
   await ctx.close(); }

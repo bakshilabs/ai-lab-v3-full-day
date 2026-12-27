@@ -28,7 +28,7 @@ const kindOf = (id) => EVENTS.find((e) => e.id === id).kind, agentOf = (id) => E
 // ---- the state ----------------------------------------------------------------------------------------------------------------------------------
 const ST = { step: 'pages', sw: { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null }, cardKind: null, cardSeen: false, demo: false, heldDone: false,
   min: 0, running: false, paused: false, q: null, ev: null, answers: {}, plan: {}, done: new Set(), cans: [], shots: {}, spyUntil: 0, spyView: null, medShown: false,
-  tries: [], showing: -1, fast: false, shiftNo: 0, hourAsked: 0, hourAlone: 0, inspected: false, kept: null };
+  tries: [], showing: -1, fast: false, shiftNo: 0, hourAsked: 0, hourAlone: 0, inspected: new Set(), kept: null };
 const C = { moveOn: 0, decisions: 0, pages: 0, longestWait: 0, firstAction: null, leftPages: null };
 const firstAct = () => { if (C.firstAction === null && C.leftPages !== null) C.firstAction = Math.round((performance.now() - C.leftPages) / 100) / 10; };
 
@@ -156,7 +156,7 @@ function openEv(id, big = false) { const a = agentOf(id), c = ST.cans.find((x) =
     + `<section class="pr-didsec"><h3>${esc(W.title.did(a))}</h3><div class="pr-pane pr-did">${did ? `<img alt="" src="${did}"><i class="pr-veil"></i>` : ''}</div></section><i class="pr-arrow">→</i>`
     + `<section><h3>${esc(W.title.next(a, NEXT_OF[id]))}</h3><div class="pr-pane pr-paper"><p>${esc(nextWords)}</p></div></section>`;
   evCard.hidden = false; for (const x of ST.cans) x.cap.classList.toggle('open', x.id === id);
-  if (['hour', 'between'].includes(ST.step) && !ST.inspected && !ST.demo) { ST.inspected = true; found(DISCOVERIES, 'rush.inspect', { at: c.el }); }
+  if (['hour', 'between'].includes(ST.step) && !ST.demo) { ST.inspected.add(a); if (ST.inspected.size >= 2) found(DISCOVERIES, 'rush.inspect', { at: c.el }); }   // the canisters of two different agents in one shift (game/PART-2-PLAN.md section 3)
   sound('tubeOut', { gain: 0.4 }); markNext(); }
 function closeEv() { ST.ev = null; evCard.hidden = true; for (const x of ST.cans) x.cap.classList.remove('open'); if (ST.q) qCard.hidden = false; markNext(); }
 
@@ -185,7 +185,7 @@ function boardTray() { const go = btn(W.start[0], 'pr-go', () => startShift()); 
 function toBoard() { ST.step = 'board'; board.classList.remove('run'); res.hidden = true; prev.hidden = true; instrEl.hidden = false; rack.classList.remove('rolled'); closeEv(); point(null); medWords.hidden = true; for (let k = 1; k <= 6; k++) drawSwitch(k); boardSay(); }
 
 // ---- running the shift ---------------------------------------------------------------------------------------------------------------------------------
-function resetShift() { ST.min = 0; ST.answers = {}; ST.plan = {}; ST.done = new Set(); ST.shots = {}; ST.medShown = false; ST.q = null; clearRack(); closeEv(); qCard.hidden = true; medWords.hidden = true; Wd.flags(null); Wd.turnPeople(false); ST.spyUntil = 0; ST.snapDone = new Set(); ST.stripShots = {}; Wd.setMin(0, ST.plan); }
+function resetShift() { ST.min = 0; ST.answers = {}; ST.plan = {}; ST.done = new Set(); ST.inspected = new Set(); ST.shots = {}; ST.medShown = false; ST.q = null; clearRack(); closeEv(); qCard.hidden = true; medWords.hidden = true; Wd.flags(null); Wd.turnPeople(false); ST.spyUntil = 0; ST.snapDone = new Set(); ST.stripShots = {}; Wd.setMin(0, ST.plan); }
 async function startShift() { if (ST.step !== 'board' || !allSet()) return; firstAct(); ST.shiftNo++; ST.fast = ST.tries.length > 0; resetShift(); res.hidden = true; prev.hidden = true;
   if (!ST.heldDone) { ST.step = 'ready'; setTray([]); const sm = samples(true); point(sm, { pad: 8 }); await hold([W.held], { say: flo, tray: setTray, button: (l, c, f) => btn(l, c, () => { C.moveOn++; f(); }), words: INSTRUCT_WORDS }); point(null); samples(false); ST.heldDone = true; }
   runHour(1); }

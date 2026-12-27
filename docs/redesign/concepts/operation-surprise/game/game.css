@@ -68,3 +68,6 @@ html body .trial, html body .top .trial, html body #label.trial { display: none 
 .play.nocorner > .press-corner { display: none; }                 /* on the title, the world map and the ride of the opening there is no corner button */
 .app.asleep .view { flex: none; width: 4px; height: 4px; }
 .app.asleep #corner, .app.asleep .press-corner, .app.asleep .oslist, .app.asleep .os-hat { display: none; }
+
+/* the night map (PART-2-PLAN.md section 9.1): behind the reveal, the three choices, "My discoveries" and the replay question the picture holds only the house */
+.app.night #corner, .app.night .view > .press-corner, .app.night .oslist, .app.night .os-hat, .app.night .plate.ostag { display: none !important; }

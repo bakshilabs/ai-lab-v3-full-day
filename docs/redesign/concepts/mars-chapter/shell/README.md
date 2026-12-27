@@ -23,9 +23,14 @@ The page is a level kit page (`<html data-press-kit>`), and it loads `docs/redes
 | The three choices, "Start a new game" | `finishedChoices()`, `askReplay()` | `finished.js` |
 | Save, undo, start again and leave in level 7 | `creativeFrame()` | `creative.js` |
 | The child's colour on the map of Mars | `mark()`, `marks()` | `marks.js` |
+| The invitation of the creative play | `invite()` | `creative.js` |
+| The debrief, the questions, the reveal and the farewell in their order, taken up again where the child left | `ending()` | `ending.js` |
+| Which page a game opens with, and the "My discoveries" button of its map | `howToOpen()`, `foundButton()` | `opening.js` |
 | The settlement's crest | `crest()`, `crestImage()`, `crestBlocks()` | `crest.js` |
 
 `keep.js` and `slip.js` are the shell's own. Do not call them.
+
+Three scripts help a builder. `shoot.mjs` takes a game's reward pictures from its own pages, `part2-check.mjs` compares every sentence of a game's `game/rewards-data.js` with the writers' files, and `part2-play.mjs` proves with the mouse what the shared parts do on a game's own page. The notes at the top of each say how to run it.
 
 ## Figures
 

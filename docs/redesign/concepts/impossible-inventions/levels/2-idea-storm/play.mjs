@@ -5,7 +5,7 @@
 //   options: --size=1366x768   --again (eight hooks and a ninth; no way up)   --return (play twice; the second time skips the instructions)
 //            --at=<step>[,<step>...] (single pictures of single page loads)   --still (wait 30 seconds on every page)   --probe (boxes of everyone)
 // It serves docs/redesign on port 8908 (or uses the server that is already there) and prints the counts, the discoveries, the record and the times.
-import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const PORT = 8908, folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
@@ -18,6 +18,7 @@ const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
 let n = 0, failed = 0; const log = [], T0 = Date.now(); const shots = [];
+if (args.voice) { const { pretend, VOICES } = await import(pathToFileURL(path.join(root, 'concepts/explorer/speak/serve.mjs')).href); await ctx.addInitScript(pretend, { voices: VOICES, ms: 600 }); }   // --voice: a pretend voice of this device, so that the speaker buttons are drawn
 const page = await ctx.newPage(); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message); }); page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); });
 const sleep = (ms) => page.waitForTimeout(ms);
 async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); await check(name); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }
@@ -92,6 +93,13 @@ async function straight(again = false, second = false) {
     const ok = +m[1] === f.record.rail.length && +m[2] === ideas && +m[3] === f.record.out.length; console.log(`  Florence's counts ${ok ? 'equal' : 'DO NOT equal'} the record`); if (!ok) failed++; } else { console.log('  no counts in the closing sentence'); failed++; }
   console.log('  step', f.step, 'counts', JSON.stringify(f.counts)); console.log('  discoveries', f.got.join(', ')); console.log('  record storm', JSON.stringify(f.record)); return f;
 }
+
+// the careless path, for ../../game/play.mjs --careless: the shortest way through the level, with nothing looked at that need not be
+async function careless() {
+  await page.goto(URL0); await sleep(2000); await clickAt('card', 1200); await clickAt('popper', 2600); await sleep(5200);
+  await band('[data-instruct="next"]'); await band('[data-instruct="next"]'); await clickAt('ring:pod', 600); await band('[data-instruct="last"], [data-instruct="next"]', 600);
+  await clickAt('plate:skySausage', 1500); await pickAnd('balloons', 'Take this part', 1300); await pickAnd('basket', 'Take this part', 1300); await shot('c-parts'); await bandText('Take my parts', 3200); await shot('c-end');
+  const f = await fair(); console.log('  careless discoveries', (f.got || []).join(', ')); return f; }
 
 try {
   if (args.at) { for (const at of String(args.at).split(',')) { const p2 = await ctx.newPage(); p2.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', at, e.message); }); await p2.goto(`${URL0}?at=${at}`); await p2.waitForTimeout(at === 'storm' ? 4000 : at === 'out' || at === 'end' ? 5000 : 4200);

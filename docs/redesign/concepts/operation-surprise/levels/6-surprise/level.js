@@ -1,8 +1,11 @@
 // Operation Surprise, level 6: the closing, "Surprise!" (BRIEF.md). The party in the Sun Room at 18:10, at night, close to the faces. Dad blows out the
-// candles; the Mission Debrief on Juno's clipboard (two pages); Florence's three questions; what Nook should do with today's clues; the fact card if it
-// has been earned; the last moment at the garden door, and the way back to the world map. Nothing here can go wrong and nothing blocks the way.
+// candles; the Mission Debrief on Juno's clipboard (two pages); Florence's three questions; what Nook should do with today's clues;
+// the last moment at the garden door, and the way back to the world map. Nothing here can go wrong and nothing blocks the way.
 //   ?at= candles debrief debrief-card debrief-notes quiz-1 quiz-1-hint quiz-1-other quiz-1-yes quiz-2 ... quiz-3-yes thanks clues-1 clues-2 forget keep
-//        card card-closed end
+//        end
+//   ?seg= plays one piece of the game's ending and tells the game page when it is over (game/PART-2-PLAN.md, section 6.2); without it the whole party plays:
+//        debrief (the candles to the clue choice; 'debriefed' at "Florence's three questions", 'asked' at the last "Next"), debrief&from=questions,
+//        debrief&from=clues (both begin with the party posed) and farewell (the last moment at the garden door). The record is written as in a whole play
 //   ?record=ready|none as in every level; ?disc=none|75|all from the discovery module; ?next=<words> names the last button in the joined game.
 import { THREE, view, QS, SPEED, says, setTray, btn, wait, tw, ease, glide, faceSVG, AT, NEXT_WORDS, PARTY_HEX, COLOUR, el, esc, s, house, folk, hat, said, dev,
   CAM, CAM_DOOR, heightPx, scr, pageOf, lampPoint, libraryLamp, alive, ship, still, V3, confetti, snd, SFX, speak, hush, tickers, go, toyOff, warmLamp, WARM } from './core.js';
@@ -12,13 +15,13 @@ import { DEVICES, ROOMS, H } from '../../house/layout.js';
 import { load, save, withReady, READY } from '../../house/record.js';
 import { DISCOVERIES } from '../../house/discoveries.js';
 import { visit, afternoon, INFO, FIT, JUNO, VISITORS } from '../2-guest-pass-dash/passes.js';
-import { glass, factCard, WORDS as DISC_WORDS } from '../../../discovery/discovery.js';
+import { glass } from '../../../discovery/discovery.js';
 import { hold } from '../../../instruct/instruct.js';
 import { use, board, question } from '../../../debrief/debrief.js';
 import { showTitle, cornerButton } from '../../../pressable/pressable.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 
-const PART = '6-surprise';
+const PART = '6-surprise', SEG = ['debrief', 'farewell'].includes(QS.get('seg')) ? QS.get('seg') : '', FROM = SEG === 'debrief' && ['questions', 'clues'].includes(QS.get('from')) ? QS.get('from') : '';
 const FRAMED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
 const tell = (what) => { try { if (FRAMED) window.parent.postMessage({ operationSurprise: what, part: PART }, '*'); } catch (e) { /* played by itself */ } };
 const COUNTS = { moveOn: 0, pages: 0, decisions: 0, longestWait: 0, firstAction: null };
@@ -256,7 +259,7 @@ function debrief(o = {}) {
   if (o.notes) turnPage(2);
 }
 function bandDebrief() {
-  const q = mk(SAY.questions, () => { COUNTS.moveOn++; quiz(); }, 'questions');
+  const q = mk(SAY.questions, () => { COUNTS.moveOn++; if (SEG) tell('debriefed'); quiz(); }, 'questions');
   const t = S.page === 1 ? mk(SAY.turn, () => turnPage(2), 'turn', { still: true }) : mk(SAY.back, () => turnPage(1), 'back', { still: true });
   setTray([t, gap(), q]);
 }
@@ -307,7 +310,7 @@ function q3() {
 function questions() { const list = []; for (const f of [q1, q2, q3]) { try { list.push(f()); } catch (e) { console.warn('a question was left out:', e.message); } } return list.map((q, i) => ({ ...q, number: i + 1, of: list.length, lead: i === 0 ? SAY.lead : undefined })); }
 async function quiz(o = {}) {
   const my = ++S.gen; S.part = 'quiz'; hush(); said.hide(); hat.el.hidden = true; if (S.board) { S.board.close(); S.board = null; } S.page2 = null;
-  glass(DISCOVERIES, { slip: 'top', show: false });
+  if (!SEG) glass(DISCOVERIES, { slip: 'top', show: false });
   const qs = S.qs = questions(); S.qOf = qs.length; const first = [];
   for (let k = o.from || 0; k < qs.length; k++) { S.part = `quiz-${k + 1}`; S.qNow = qs[k];
     const a = await question(qs[k]); if (my !== S.gen) return;
@@ -315,7 +318,7 @@ async function quiz(o = {}) {
     first.push(a); }
   // the first answers are written once and never replaced
   if (!rec.quiz.length && first.length) { rec.quiz = first; saveParty(); }
-  glass(DISCOVERIES, { slip: 'top', show: true }); COUNTS.moveOn++;
+  if (!SEG) glass(DISCOVERIES, { slip: 'top', show: true }); COUNTS.moveOn++;
   clues();
 }
 
@@ -335,7 +338,9 @@ function shelfEl() { const sh = el('div', 'os6-shelfout os6-ontable'); const car
   sh.querySelectorAll('.os6-clue').forEach((c, i) => { c.addEventListener('pointerenter', () => { c.style.zIndex = '90'; }); c.addEventListener('pointerleave', () => { c.style.zIndex = c.dataset.z; }); });
   return sh; }
 async function clues(o = {}) {
-  const my = ++S.gen; S.part = 'clues-1'; hush(); said.hide(); setTray([]); says([SAY.thanks]); hat.el.hidden = false; { const t = hat.el.querySelector('.os-tell'); if (t) t.hidden = true; }
+  // Florence thanks the child for the answers only when there were some: after "Skip the questions" the band begins with her next sentence
+  const thanks = rec.quiz.includes('skipped') ? [] : [SAY.thanks];
+  const my = ++S.gen; S.part = 'clues-1'; hush(); said.hide(); setTray([]); says(thanks.length ? thanks : [SAY.secret]); hat.el.hidden = false; { const t = hat.el.querySelector('.os-tell'); if (t) t.hidden = true; }
   if (S.board) { S.board.close(); S.board = null; S.page2 = null; }
   for (const id of PEOPLE_UP) folk[id].expr('smile');
   folk.dad.pose('stand').expr('smile'); const lp = libraryLamp ? (() => { const v = new THREE.Vector3(); libraryLamp.root.getWorldPosition(v); return v; })() : null; if (lp) folk.dad.look(lp);
@@ -346,7 +351,7 @@ async function clues(o = {}) {
   const lines = [{ who: 'dad', text: SAY.dadAsk }];
   if (firstCard) { speak('nook', firstCard.text); lines.push({ who: 'nook', text: firstCard.text }); if (!o.instant) { waitStart(); await wait(2.8); waitEnd(); } if (my !== S.gen) return; }
   hush(); SFX.laugh(); folk.dad.expr('laugh'); said.show(lines, { keep: true });
-  await hold([SAY.thanks, SAY.secret], { say: says, tray: (els) => setTray([gap(), ...els]), button: (l, c, fn) => { const b = btn(l, c, fn); b.dataset.os6 = 'hold'; return b; }, next: SAY.next });
+  await hold([...thanks, SAY.secret], { say: says, tray: (els) => setTray([gap(), ...els]), button: (l, c, fn) => { const b = btn(l, c, fn); b.dataset.os6 = 'hold'; return b; }, next: SAY.next });
   if (my !== S.gen) return; said.hide(); choose();
 }
 function choose() {
@@ -368,31 +373,23 @@ async function forget(o = {}) {
   speak('nook', SAY.forgotten, () => { const p = lampPoint(); return p ? [p[0], p[1] - 44] : null; });
   if (!o.instant) { waitStart(); await wait(2.6); waitEnd(); } if (my !== S.gen) return;
   sh.remove(); S.shelfEl = null;
-  const n = mk(SAY.next, () => { COUNTS.moveOn++; hush(); fact(); }, 'next'); setTray([gap(), n]);
+  const n = mk(SAY.next, () => { COUNTS.moveOn++; afterClues(); }, 'next'); setTray([gap(), n]);
 }
 async function keepThem(o = {}) {
   const my = ++S.gen; S.part = 'keep'; rec.forgot = false; saveParty();
   const sh = S.shelfEl; if (sh) { sh.classList.add('is-back'); setTimeout(() => { if (S.part === 'keep') sh.hidden = true; }, 900); }
   SFX.nook(); speak('nook', SAY.safe); says([SAY.change]);
   const f = mk(SAY.forget, () => { COUNTS.decisions++; if (S.shelfEl) { S.shelfEl.hidden = false; S.shelfEl.classList.remove('is-back'); } forget(); }, 'forget', { still: true });
-  const n = mk(SAY.next, () => { COUNTS.moveOn++; hush(); if (S.shelfEl) { S.shelfEl.remove(); S.shelfEl = null; } fact(); }, 'next');
+  const n = mk(SAY.next, () => { COUNTS.moveOn++; afterClues(); }, 'next');
   setTray([f, gap(), n]);
 }
 
-// ============================================================================================================================================
-// Step 5: the fact card, through the shared discovery module only
-// ============================================================================================================================================
-async function fact() {
-  const my = ++S.gen; S.part = 'card'; hush(); said.hide(); setTray([]);
-  let res = 'none'; try { res = await factCard(DISCOVERIES, { finished: true, button: (label, onClick) => { const b = btn(label, 'sun', () => { COUNTS.moveOn++; onClick(); }); b.dataset.os6 = 'card'; return b; } }); } catch (e) { /* the card is a small extra */ }
-  if (my !== S.gen) return;
-  if (res === 'closed') { S.part = 'card-closed'; const words = (DISCOVERIES.words && DISCOVERIES.words.closedCard) || DISC_WORDS.closedCard;
-    await new Promise((done) => { says([words]); const n = mk(SAY.next, () => { COUNTS.moveOn++; done(); }, 'next'); setTray([gap(), n]); }); if (my !== S.gen) return; }
-  last();
-}
+// after "Next" at the clue choice: the whole party goes on to the last moment; inside the game's ending the game page is told, and the picture stays as it is
+let askedTold = false;
+function afterClues() { if (SEG) { if (!askedTold) { askedTold = true; tell('asked'); } return; } hush(); if (S.shelfEl) { S.shelfEl.remove(); S.shelfEl = null; } last(); }
 
 // ============================================================================================================================================
-// Step 6: the last moment at the garden door
+// Step 5: the last moment at the garden door
 // ============================================================================================================================================
 async function last(o = {}) {
   const my = ++S.gen; S.part = 'end'; hush(); said.hide(); setTray([]); says([SAY.last]);
@@ -436,7 +433,7 @@ tickers.push(() => {
   if (S.part === 'candles') next = document.querySelector('[data-os6="see"]');
   else if (S.part === 'debrief') next = document.querySelector('[data-os6="questions"]');
   else if (S.part === 'clues-1') next = document.querySelector('[data-os6="hold"]');
-  else if (S.part === 'forget' || S.part === 'keep' || S.part === 'card-closed') next = document.querySelector('[data-os6="next"]');
+  else if (S.part === 'forget' || S.part === 'keep') next = document.querySelector('[data-os6="next"]');
   else if (S.part === 'end') next = document.querySelector('[data-os6="finish"]');
   for (const b of document.querySelectorAll('#tray .next, .os6-board .next')) if (b !== next) b.classList.remove('next');
   if (next && !next.classList.contains('next')) next.classList.add('next');
@@ -452,14 +449,14 @@ hat.set(F.total);
 // PROUD-PLAN item 1f: Dad is home, so the words beside the hat ("Nook tells Dad at 12") are hidden for the whole party; the hat stays
 { const t = hat.el.querySelector('.os-tell'); if (t) t.hidden = true; }
 house.cake.flowersShown(F.cake.flowers);
-glass(DISCOVERIES, { slip: 'top' });
+if (!SEG) glass(DISCOVERIES, { slip: 'top' });
 if (!FRAMED) cornerButton({ into: view, icon: 'map', says: SAY.houseMap, label: SAY.houseMap, buttonClass: 'btn sun', map: () => { location.href = '../../game/index.html'; } });
 if (F.ending === 'knew') { try { folk.dad.props.hat.rotation.z = 0.5; folk.juno.look(folk.dad.headTop()); } catch (e) { /* a nicety */ } }
 SFX.music(true, F.music);
 go();
 // the still pictures are drawn before the party moves, once the house has drawn its first pictures
 const ready = new Promise((res) => { const f = () => { if (window.ready) { tickers.splice(tickers.indexOf(f), 1); makePictures(); res(); } }; tickers.push(f); });
-if (!AT || AT === 'candles') showTitle(view, 'Operation Surprise', SAY.name, 3000);
+if (AT ? AT === 'candles' : !FROM && SEG !== 'farewell') showTitle(view, 'Operation Surprise', SAY.name, 3000);
 const answerOf = (q, kind) => { const right = [].concat(q.right)[0]; const other = [0, 1, 2].find((i) => i !== right); return kind === 'yes' ? right : other; };
 async function jump(at) {
   await ready; await wait(0.3);
@@ -474,8 +471,9 @@ async function jump(at) {
   if (at === 'clues-2') { await candles({ instant: true }); shelfOut(); return choose(); }
   if (at === 'forget') { await candles({ instant: true }); shelfOut(); return forget(); }
   if (at === 'keep') { await candles({ instant: true }); shelfOut(); return keepThem(); }
-  if (at === 'card' || at === 'card-closed') { await candles({ instant: true }); return fact(); }
   if (at === 'end') { await candles({ instant: true }); return last(); }
   return candles();
 }
-if (AT) jump(AT); else ready.then(() => candles());
+// a piece of the ending that begins after the candles has the party posed at once
+async function piece() { await ready; await wait(0.3); await candles({ instant: true }); return SEG === 'farewell' ? last() : FROM === 'clues' ? clues() : quiz(); }
+if (AT) jump(AT); else if (FROM || SEG === 'farewell') piece(); else ready.then(() => candles());

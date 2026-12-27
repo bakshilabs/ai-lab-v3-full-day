@@ -38,6 +38,11 @@
 .os-said svg { flex: none; margin-top: -2px; }
 .os-said b { font-weight: 800; }
 
+/* a sheet with a speaker button (explorer/speak.js) on its corner gives the button 44 pixels at the left, and grows by as much, so no word is covered */
+.os-said:has(.spk-btn) { padding-left: 54px; max-width: 464px; }
+.os-card:has(.spk-btn) { padding-left: 56px; width: 304px; }
+.os-devcard:has(.spk-btn) { padding-left: 58px; width: 374px; }
+
 /* a bubble above a speaker's head: Nook's is round and cream; a person's is white. Neither is ever yellow. */
 .os-bubble { position: absolute; z-index: 5; transform: translate(-50%, calc(-100% - 14px)); max-width: 300px; padding: 9px 13px; border-radius: 16px; background: #fff; color: #1f2a44;
   font: 600 16px/1.35 var(--font-ui, system-ui, sans-serif); box-shadow: 0 3px 0 rgba(20, 28, 48, .18), 0 8px 14px rgba(20, 28, 48, .18); pointer-events: none; }

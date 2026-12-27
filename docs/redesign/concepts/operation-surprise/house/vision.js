@@ -5,6 +5,7 @@
 //   const v = makeVision(api, s, { into: view, onCard: (id) => {} });  v.set(true);  v.card('peep');
 import { THREE, cam } from '../../level-kit/stage.js';
 import { DEVICES, NOT_CONNECTED } from './layout.js';
+import { speakable } from '../../explorer/speak.js';
 
 const EYE_SHUT = `<svg viewBox="0 0 42 42" aria-hidden="true"><path d="M5 21 Q21 33 37 21" fill="none" stroke="#2a3048" stroke-width="3.4" stroke-linecap="round"/><path d="M11 27 l-3 4 M21 30 v5 M31 27 l3 4" stroke="#2a3048" stroke-width="3" stroke-linecap="round"/></svg>`;
 const EYE_OPEN = `<svg viewBox="0 0 42 42" aria-hidden="true"><path d="M4 21 Q21 5 38 21 Q21 37 4 21Z" fill="#fff" stroke="#2a3048" stroke-width="3.2"/><circle cx="21" cy="21" r="7.4" fill="#2f8a9a"/><circle cx="21" cy="21" r="3.6" fill="#13202e"/><circle cx="23.6" cy="18.4" r="1.8" fill="#fff"/></svg>`;
@@ -55,7 +56,7 @@ export function makeVision(api, s, o = {}) {
     // the device card of one device, at the upper left under the round map button (one at a time); words from layout.js, which copies the briefs
     card(id, extra = {}) { v.close(); const d = DEVICES[id]; if (!d) return null; cardEl = document.createElement('div'); cardEl.className = 'os-devcard';
       const c = { ...(d.card || {}), ...extra }, rows = d.connected === false ? `<p>${NOT_CONNECTED}</p>` : Object.keys(CARD_HEADS).filter((key) => c[key]).map((key) => `<p><b>${CARD_HEADS[key]}</b> ${c[key]}</p>`).join('');
-      cardEl.innerHTML = `<h3>${d.name}</h3>${rows}`; (o.into || document.getElementById('view')).append(cardEl); if (o.onCard) o.onCard(id); return cardEl; },
+      cardEl.innerHTML = `<h3>${d.name}</h3>${rows}`; (o.into || document.getElementById('view')).append(cardEl); speakable(cardEl); if (o.onCard) o.onCard(id); return cardEl; },
     close() { if (cardEl) { cardEl.remove(); cardEl = null; } },
     // the world point of each ring, so that a level can make its hit boxes
     ringAt: (id) => dev[id] && dev[id].ring.getWorldPosition(new THREE.Vector3()),

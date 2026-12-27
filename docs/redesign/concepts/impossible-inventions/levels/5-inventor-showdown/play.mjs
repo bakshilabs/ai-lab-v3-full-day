@@ -5,7 +5,7 @@
 //   options: --size=1366x768   --again (keep the horn, take it off through Nan Dot, refuse the low step and leave her unanswered, then go back)
 //            --return (play twice; the second time skips the instructions)   --at=<step>[,<step>...] (single pictures of single page loads)   --probe
 // It serves docs/redesign on port 8908 (or uses the server that is already there) and prints the counts, the discoveries, the record and the times.
-import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const PORT = 8908, folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
@@ -18,6 +18,7 @@ const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
 let n = 0, failed = 0; const log = [], T0 = Date.now(); const shots = [];
+if (args.voice) { const { pretend, VOICES } = await import(pathToFileURL(path.join(root, 'concepts/explorer/speak/serve.mjs')).href); await ctx.addInitScript(pretend, { voices: VOICES, ms: 600 }); }   // --voice: a pretend voice of this device, so that the speaker buttons are drawn
 const page = await ctx.newPage(); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message); }); page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); });
 const sleep = (ms) => page.waitForTimeout(ms);
 async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); await check(name); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }
@@ -106,6 +107,17 @@ async function again() {
   if (await page.locator('.tray button:has-text("Hear the result")').count()) { await bandText('Hear the result', 300); await page.locator('.tray button:has-text("Go back to the requests")').waitFor({ state: 'visible', timeout: 40000 }); await sleep(800); await shot('ag-end');
     await bandText('Go back to the requests', 400); await idle(); await sleep(500); await shot('ag-back'); }
   const f = await fair(); console.log('  again: showdown', JSON.stringify(f.record), 'build', JSON.stringify(f.build)); }
+
+// through an instruction run or a held sentence to its end, however slowly the page draws
+async function through() { for (let k = 0, still = 0; k < 60 && still < 3; k++) { const l = page.locator('.tray [data-instruct="next"], .tray [data-instruct="last"], .tray [data-instruct="hold"]').first(); if (await l.isVisible().catch(() => false)) { still = 0; await l.click({ force: true, timeout: 5000 }).catch(() => {}); await sleep(700); } else { still++; await sleep(500); } } }
+// the careless path, for ../../game/play.mjs --careless: the shortest way through the level, with nothing looked at that need not be
+async function careless() {
+  await page.goto(URL0); await sleep(4000); await clickAt('starter', 0); await page.locator('[data-instruct="hold"]').first().waitFor({ state: 'visible', timeout: 90000 }); await held(); await idle(); await sleep(500);
+  await through();
+  await shot('c-requests'); await bandText('This is my invention', 600); await sleep(400); await held(); await sleep(600);
+  await through();
+  await bandText('Hear the result', 300); await page.locator('.tray button:has-text("Go to the yard map")').waitFor({ state: 'visible', timeout: 90000 }); await sleep(800); await shot('c-end');
+  const f = await fair(); console.log('  careless discoveries', (f.got || []).join(', ')); return f; }
 
 try {
   if (args.at) { for (const at of String(args.at).split(',')) { const p2 = await ctx.newPage(); p2.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', at, e.message); }); p2.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', at, m.text().slice(0, 300)); });
