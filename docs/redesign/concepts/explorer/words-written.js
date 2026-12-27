@@ -72,4 +72,5 @@ export const WRITTEN = {
   'W-sh-offer-yes': 'Start here first',
   'W-sh-offer-no': 'Go to',
   'W-sh-card': 'Meet Florence and find out how to work with an AI, in five minutes.',
+  'W-sh-replay-plain': 'Do you want to play the whole mission again from the beginning? Your badge and your postcard will be kept.',
 };

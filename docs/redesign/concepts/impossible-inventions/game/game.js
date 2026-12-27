@@ -28,7 +28,7 @@ import { offerStartHere } from '../../explorer/start-here.js';
 import { closing, endingWaits } from '../../explorer/closing.js';
 import { reveal, myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
 import { askReplay } from '../../explorer/finished.js';
-import { REWARDS, KEYS, NAMES, POSTCARD_KEY, DISCOVERIES } from './rewards-data.js';
+import { REWARDS, lineFor, KEYS, NAMES, POSTCARD_KEY, DISCOVERIES } from './rewards-data.js';
 import { buildYard, CAMERAS, TOWER, BRIEF_BOARD, TENT, SHEDS, DOME, STAGE, WALL_OF_FLOPS, GATE } from '../yard/yard.js';
 import { HOURS } from '../yard/layout.js';
 import * as record from '../yard/record.js';
@@ -260,7 +260,7 @@ function nightScene() { playing = -1; clearInterval(watcher); frame = null; app.
   if (!map || map.top !== 6) { map = makeMap(recNow(), LEVELS.map((L, i) => i)); setScene(map.s); } try { ambience('night'); } catch (e) { /* no sound */ } setQuiet(true); music(); }
 // from the yard map: the map that is there, made quiet. When this attempt is complete that is the night scene itself
 function showDiscoveries() { if (busy || quiet || look) return; if (m8.everComplete()) setQuiet(true);
-  myDiscoveries({ id: 'inv', rewards: REWARDS, D: DISCOVERIES, names: NAMES, openBook: () => disc.book(), onDone: wake }); }
+  myDiscoveries({ id: 'inv', rewards: { ...REWARDS, line: lineFor(recNow()) }, D: DISCOVERIES, names: NAMES, openBook: () => disc.book(), onDone: wake }); }
 const wake = () => { setQuiet(false); say(florence(played, recNow())); guardUntil = performance.now() + 600; };
 async function startAgain() { if (busy || quiet || look) return; setQuiet(true); if (!await askReplay({ id: 'inv', D: DISCOVERIES, keys: KEYS, onReplay: again })) wake(); }
 // a replay is confirmed: the shared record has cleared this attempt and kept the rewards; two marks of the game's own go too, and the new attempt begins in the yard
@@ -275,7 +275,7 @@ async function runEnding() { ending = true; music();
     reveal: showReveal,
     farewell: () => { const p = until('next'); open(6, 'seg=farewell', true); return p; } } });
   location.href = '../../world/index.html?from=inv'; }
-async function showReveal() { const picture = await postcardPicture(); nightScene(); return reveal({ ...REWARDS, picture, stamped: m8.stamped() }); }
+async function showReveal() { const picture = await postcardPicture(); nightScene(); return reveal({ ...REWARDS, line: lineFor(recNow()), picture, stamped: m8.stamped() }); }
 // the child's own photograph on a canvas of the postcard's size, or the ready-made postcard when none was kept or it cannot be read
 async function postcardPicture() { try { const v = JSON.parse(localStorage.getItem(POSTCARD_KEY) || 'null'); if (!v || v.v !== 1 || typeof v.jpeg !== 'string') return REWARDS.picture;
     const i = new Image(); i.src = v.jpeg; await i.decode(); const c = document.createElement('canvas'); c.width = 1120; c.height = 720; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 1120, 720); return c; } catch (e) { return REWARDS.picture; } }

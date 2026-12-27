@@ -65,7 +65,7 @@ const desk = el('div', 'desk'); el('div', 'wood', '', desk);
 const pauseBtn = still(btn(W.pause, 'sun pause', () => togglePause())); desk.append(pauseBtn); pauseBtn.hidden = true;
 const slatBox = el('div', 'slats', '', desk);
 const slatEl = {}; const NUMS = [];
-for (let i = 0; i < 5; i++) { const n = el('div', 'num', String(i + 1), slatBox); n.style.top = `${i * 67}px`; NUMS.push(n); }
+for (let i = 0; i < 5; i++) { const n = el('div', 'num', String(i + 1), slatBox); NUMS.push(n); }
 const PIC = { luna: 'loop', badgers: 'brass', pixelTent: 'games', pizzaWheel: 'food', climbingWall: 'sport' };
 function slatHtml(p) { return `<span class="pic">${kindSvg(KIND_OF[p], 34)}</span><span class="nm"><b>${NAME[p]}</b><i>${placeOf(p, D.lunaStage)}</i></span>`; }
 // a ring of three chalked arrows: the left word up to the top word, the top word down to the right word, and the right word back to the left word
@@ -151,7 +151,7 @@ const RC = new THREE.Raycaster(), NDC = new THREE.Vector2();
 function hidByPeople(p, pts) { const w = view.clientWidth, h = view.clientHeight;
   for (const [sx, sy] of pts) { NDC.set(sx / w * 2 - 1, -(sy / h * 2 - 1)); RC.setFromCamera(NDC, cam); if (RC.intersectObjects([marlo.root, tip.root], true).length) return true; } return false; }
 function layout() { const w = view.clientWidth, h = view.clientHeight;
-  L.deskX = w - 16 - 320; L.deskY = 8; Object.assign(desk.style, { left: `${L.deskX}px`, top: `${L.deskY}px` });
+  fitSlats(h); L.deskX = w - 16 - 320; L.deskY = 8; Object.assign(desk.style, { left: `${L.deskX}px`, top: `${L.deskY}px` });
   // (round 3) the three round pictures, 108 pixels across, in a row at the top ending 12 pixels left of the desk
   const rr = L.deskX - 12; L.round = 108; Object.assign(rounds.style, { left: `${rr - 3 * L.round - 2 * 8}px`, top: '8px' });
   for (const c of roundC) Object.assign(c.style, { width: `${L.round}px`, height: `${L.round}px` });
@@ -186,7 +186,9 @@ function layout() { const w = view.clientWidth, h = view.clientHeight;
   if (whyEl) placeWhy(); }
 
 // ---- the slats: drawn in the desk's order; dragged, or clicked then clicked -----------------------------------------------------------------------
-const SLAT_H = 64, SLAT_GAP = 3;
+// (Part 2 repairs) on a low screen the slats are 60 pixels high instead of 64, so that the loop's words on the chalk stand clear of "Hold this plan and count" under them
+let SLAT_H = 64; const SLAT_GAP = 3;
+function fitSlats(h) { const v = h < 560 ? 60 : 64; if (v === SLAT_H && NUMS[4].style.top) return; SLAT_H = v; desk.style.setProperty('--slat-h', `${v}px`); NUMS.forEach((n, i) => { n.style.top = `${yOf(i)}px`; }); drawSlats(); }
 const yOf = (i) => i * (SLAT_H + SLAT_GAP);
 for (const p of ['luna', 'badgers', 'pixelTent', 'pizzaWheel', 'climbingWall']) { const b = still(el('button', 'slat', '', slatBox)); b.type = 'button'; b.dataset.place = p; b.dataset.instructTry = ''; b.setAttribute('aria-label', NAME[p]); slatEl[p] = b;
   b.addEventListener('pointerdown', (e) => slatDown(e, p)); }

@@ -14,6 +14,12 @@ export const REWARDS = {
   briefing: 'Today you’re an inventor! Popper, the fair’s idea machine, has some wonderfully unusual ideas, but an impressive invention isn’t always a useful one. Can you build, test and improve your creation?',
   creative: { key: 'inventions.creative.v1', invite: 'rewards/invite.jpg', line: 'The shed and every part of the fair are yours now. Build anything, useful or ridiculous. Nothing here is tested for a prize.', challenge: 'Here’s an idea: use only three parts to make a machine that keeps Tin Pickle dry in the rain.', fromMission: false },
 };
+// the reveal's line for a child whose record does not show a change to the invention and an answer to every request (R-line-plain); game.js chooses by lineFor()
+export const LINE_PLAIN = 'You wrote a brief, chose one of Popper’s ideas, built an invention and showed it at the fair.';
+// rec is the record of ../yard/record.js. Changed: a part changed on the chalkboard, in the Crash Dome or in the Showdown. Answered: the Showdown was finished and no request was left unanswered
+export function lineFor(rec) { const list = (v) => (Array.isArray(v) ? v : []), b = (rec && rec.build) || {}, s = (rec && rec.showdown) || {}, parts = (q) => (q ? JSON.stringify([q.wayUp, q.seat, q.extras]) : '');
+  const changed = list(rec && rec.crash && rec.crash.changes).length > 0 || list(s.tries).some((t) => t && t.kept) || (!!b.first && !!b.last && parts(b.first) !== parts(b.last)), answered = s.done === true && list(s.unanswered).length === 0;
+  return changed && answered ? REWARDS.line : LINE_PLAIN; }
 // what a replay clears, besides what the shared record clears by itself. POSTCARD_KEY (the child's own photograph) and the creative play's key are never in it
 export const KEYS = ['inventions.v1', 'inventions.game.v1'];
 export const POSTCARD_KEY = 'inventions.postcard.v1';
