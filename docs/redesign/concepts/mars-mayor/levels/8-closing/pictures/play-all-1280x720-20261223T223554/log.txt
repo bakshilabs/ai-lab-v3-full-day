@@ -1,0 +1,47 @@
+picture 01-arrive.jpg | The day is ending, and Noor has written down what you did as mayor.
+waited 3 s on the arrival: the words did not change
+picture 02-board.jpg | The day is ending, and Noor has written down what you did as mayor.
+right: 3 cards on the board
+picture 03-card-large.jpg | The day is ending, and Noor has written down what you did as mayor.
+picture 04-board-2.jpg | The day is ending, and Noor has written down what you did as mayor.
+picture 05-q1.jpg | 
+picture 06-q1-yes.jpg | 
+picture 07-q2.jpg | 
+picture 08-q2-other.jpg | 
+picture 09-q2-yes.jpg | 
+picture 10-q3-hint.jpg | 
+picture 11-q3-doors.jpg | 
+picture 12-q3-shown.jpg | 
+right: the third prompt is the writer's, word for word
+picture 13-postcard.jpg | Well done, Mayor. Here are your badge and your postcard from your city on Mars.
+right: the stamp is true
+picture 14-postcard-2.jpg | Well done, Mayor. Here are your badge and your postcard from your city on Mars.
+right: the question for the class
+picture 15-class.jpg | After running a city on Mars, what would you happily let Abacus control, and which decisions would you always want a person to be responsible for?
+waited 3 s on the question for the class: the words did not change
+picture 16-the sky darkens.jpg | That bright point low in the sky is Earth.
+picture 17-earth.jpg | That bright point low in the sky is Earth.
+from the arrival to the end of the reveal 248 s on this machine {"moveOn":5,"decisions":3,"nexts":1,"longestWait":8.5,"firstAction":48.8,"seconds":283.5}
+counts {"moveOn":5,"decisions":3,"nexts":1,"longestWait":8.5,"firstAction":48.8,"seconds":284}
+record {"debrief":{"answers":[1,0,0],"seen":true}}
+steps arrive board board-2 board q1 q2 q3 postcard earth-film earth
+on the device {"flag":{"colour":"leaf","emblem":"dome","nameA":1,"nameB":1},"sort":{"trays":["alone","ask","alone","person","alone","ask","alone","person"],"turned":[true,true,true,true,true,true,true,true]},"storm":{"faced":{"days":[[1,2,3,4,11,12],[1,2,3,4,11,12],[1,2,3,4,11,12]],"figures":[[10,10,10,9],[10,10,10,10],[9,10,10,10]],"bad":false}},"tram":{"kept":{"who":"c","night":"c"},"first":{"who":"a","night":"a","marks":{"run":"tick","share":"tick","trust":"tick"}},"heard":["tomas","jo"]},"rule":{"water":{"plates":[1],"bell":true,"litres":1070,"marks":{"run":"tick","safe":"tick","trust":"tick"}}},"charter":{"first":"people","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"day":{"first":{"charter":{"first":"people","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"school","marks":[["trust","tick"],["share","tick"]],"says":["2, you decided, both right"]},{"n":3,"by":"alone","chiller":true,"pump":true,"turns":true,"late":false,"marks":[["safe","tick"],["share","tick"]],"says":["3, everything protected"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":10,"safe":10,"trust":10},"lost":false,"decisions":2},"kept":{"charter":{"first":"people","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"school","marks":[["trust","tick"],["share","tick"]],"says":["2, you decided, both right"]},{"n":3,"by":"alone","chiller":true,"pump":true,"turns":true,"late":false,"marks":[["safe","tick"],["share","tick"]],"says":["3, everything protected"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":10,"safe":10,"trust":10},"lost":false,"decisions":2},"runs":1,"lostRuns":0,"second":null},"debrief":{"answers":[1,0,0],"seen":true}} | {"v":1,"got":{"mayor.touches":1,"mayor.otherway":1,"mayor.beyond":1,"crisis.count":1,"crisis.other":1,"crisis.stepin":1,"revolt.why":1,"revolt.needs":1,"revolt.revise":1,"far.trace":1,"far.bounds":1,"far.limits":1,"charter.parts":1,"charter.test":1,"charter.build":1},"card":0,"told":0}
+right: the last button leads to the map of Mars
+right: the first answers are kept: {"answers":[1,0,0],"seen":true}
+picture 18-empty-arrive.jpg | The day is ending, and Noor has written down what you did as mayor.
+picture 19-empty-board.jpg | The day is ending, and Noor has written down what you did as mayor.
+questions asked with an empty record: 0
+picture 20-postcard.jpg | Well done, Mayor. Here are your badge and your postcard from your city on Mars.
+right: the stamp is false
+right: the question for the class
+picture 21-class.jpg | After running a city on Mars, what would you happily let Abacus control, and which decisions would you always want a person to be responsible for?
+waited 3 s on the question for the class: the words did not change
+picture 22-the sky darkens.jpg | That bright point low in the sky is Earth.
+picture 23-earth.jpg | That bright point low in the sky is Earth.
+from the arrival to the end of the reveal 62 s on this machine {"moveOn":2,"decisions":0,"nexts":1,"longestWait":8.3,"firstAction":33.3,"seconds":98}
+counts {"moveOn":2,"decisions":0,"nexts":1,"longestWait":8.3,"firstAction":33.3,"seconds":98.5}
+record {"debrief":{"answers":[],"seen":true}}
+steps arrive board postcard earth-film earth
+on the device {"debrief":{"seen":true}} | 
+right: the last button leads to the map of Mars
+No faults.

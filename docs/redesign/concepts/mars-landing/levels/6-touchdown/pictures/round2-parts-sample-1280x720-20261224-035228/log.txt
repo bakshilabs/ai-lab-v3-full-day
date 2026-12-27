@@ -1,0 +1,30 @@
+picture 01-rise-choice.jpg | step choice | outline on nothing
+picture 02-rise-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+rise | buttons {"rise":"4 per cent fuel","set":"4 per cent fuel","aside":"6 per cent fuel"} | card 4 + 4 / 56% | said This used 8 per cent of the fuel, and 56 per cent is left.
+FAULT sum 8 said 0
+FAULT cut: Next
+picture 03-set-rock-choice.jpg | step choice | outline on nothing
+picture 04-set-rock-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+set-rock | buttons {"rise":"4 per cent fuel","set":"4 per cent fuel","aside":"6 per cent fuel"} | card 4 + 8 + 4 / 48% | said This used 16 per cent of the fuel, and 48 per cent is left.
+FAULT sum 16 said 0
+FAULT cut: Next
+picture 05-set-clear-choice.jpg | step choice | outline on nothing
+picture 06-set-clear-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+set-clear | buttons {"rise":"4 per cent fuel","set":"4 per cent fuel","aside":"6 per cent fuel"} | card 4 / 60% | said This used 4 per cent of the fuel, and 60 per cent is left.
+FAULT sum 4 said 0
+FAULT cut: Next
+picture 07-aside-choice.jpg | step choice | outline on nothing
+picture 08-aside-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+aside | buttons {"rise":"4 per cent fuel","set":"4 per cent fuel","aside":"6 per cent fuel"} | card 6 + 3 + 4 + 4 / 47% | said This used 17 per cent of the fuel, and 47 per cent is left.
+FAULT sum 17 said 0
+FAULT cut: Next
+rise-clear | buttons {"rise":"4 per cent fuel","set":"4 per cent fuel","aside":"6 per cent fuel"} | card 4 + 4 / 56% | said This used 8 per cent of the fuel, and 56 per cent is left.
+FAULT sum 8 said 0
+FAULT cut: Next
+aside-clear | buttons {"rise":"4 per cent fuel","set":"4 per cent fuel","aside":"6 per cent fuel"} | card 6 + 3 + 4 + 4 / 47% | said This used 17 per cent of the fuel, and 47 per cent is left.
+FAULT sum 17 said 0
+FAULT cut: Next
+milliseconds from the evidence to its mark [["the look",1847]]
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":2.8,"firstAction":null,"failed":0}
+record {"touchdown":{"truth":"clear","order":["aside","set","rise"],"choice":"aside","used":17,"left":47,"failed":true,"flag":"foot"}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/6-touchdown/pictures/round2-parts-sample-1280x720-20261224-035228/sheet.jpg | pictures 8 | slips 0 | faults 12

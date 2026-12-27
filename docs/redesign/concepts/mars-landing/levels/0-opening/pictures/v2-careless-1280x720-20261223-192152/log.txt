@@ -1,0 +1,28 @@
+picture 01-title.jpg | step  | outline on BUTTON btn sun big next world-start Start
+picture 02-the-map.jpg | step  | outline on I plate town wsign ch2 tap world-pop sign
+picture 03-ride-1.jpg | step ride | outline on nothing
+picture 04-ride-2.jpg | step ride | outline on nothing
+picture 05-ride-3.jpg | step ride | outline on nothing
+picture 06-ride-4.jpg | step ride | outline on nothing
+picture 07-ride-5.jpg | step ride | outline on nothing
+seconds from the sign to the chart room 24
+picture 08-arrive.jpg | step arrive | outline on BUTTON btn sun ins-next Next
+Florence: We are in orbit round Mars. This is Zara, our pilot, Tomas, our flight engineer, and Noor, our scientist.
+picture 09-briefing.jpg | step briefing | outline on BUTTON btn sun ins-next Next
+Florence: You’re getting ready to land on Mars! But its surface doesn’t always look like the practice map, and the lander’s information might be incomplete.
+picture 10-briefing-2.jpg | step briefing-2 | outline on BUTTON btn sun ins-next Next
+Florence: Can you adapt your plan and begin exploring?
+picture 11-crates.jpg | step crates | outline on BUTTON btn sun ins-next Next
+Florence: We need to set down on safe ground that is near enough for us to reach the crates.
+picture 12-beady.jpg | step beady | outline on BUTTON btn sun ins-next Next
+Florence: Beady, Ping and the height gauge will each tell us something, and I will show you exactly what each one says.
+picture 13-colour.jpg | step colour | outline on nothing
+picture 14-colour-violet.jpg | step colour | outline on BUTTON btn sun next This is my colour
+picture 15-colour-teal.jpg | step colour | outline on BUTTON btn sun next This is my colour
+picture 16-colour-violet.jpg | step colour | outline on BUTTON btn sun next This is my colour
+picture 17-colour-green.jpg | step colour | outline on BUTTON btn sun next This is my colour
+picture 18-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark []
+counts {"moveOn":3,"decisions":1,"nexts":6,"longestWait":0,"firstAction":63.6,"failed":0}
+record {"colour":"green"}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/0-opening/pictures/v2-careless-1280x720-20261223-192152/sheet.jpg | pictures 18 | slips 0 | faults 0

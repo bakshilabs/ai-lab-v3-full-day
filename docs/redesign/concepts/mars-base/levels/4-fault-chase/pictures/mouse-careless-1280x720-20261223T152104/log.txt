@@ -1,0 +1,8 @@
+picture 01-slip.jpg | At the sensor’s end of the data pipe there is movement in the Common Room. At Keeper’s end there is no movement.
+the slip covers nothing that can be pressed
+clicked 3 times during the film
+picture 02-trail.jpg | You looked at the action and the data. You found the fault in the data.
+FAULT: stopped: page.waitForFunction: Timeout 240000ms exceeded.     at async file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/levels/4-fault-chase/mouse.mjs:6:517
+{"step":"chase-2","targets":{"tile-sensor":[300,460],"tile-data":[470,460],"tile-brain":[640,460],"tile-decision":[810,460],"tile-action":[980,460]},"state":{"n":2,"open":null,"stamps":{},"marked":null,"undo":null,"line":9,"probe":"rim","room":"gerald","minutes":10,"changed":[],"paused":false}}
+picture 03-stopped.jpg | Scoot has found something new to do this evening, and it involves Gerald.
+1 FAULTS

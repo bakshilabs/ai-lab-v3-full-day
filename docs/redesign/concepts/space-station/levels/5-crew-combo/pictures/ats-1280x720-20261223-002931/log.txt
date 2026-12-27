@@ -1,0 +1,19 @@
+picture 01-run-45.jpg step six
+picture 02-run-stop.jpg step run
+ERR TypeError: Cannot read properties of undefined (reading 'click')
+    at Object.f (http://localhost:9406/concepts/space-station/levels/5-crew-combo/level.js:66:156)
+    at Object.run (http://localhost:9406/concepts/space-station/station/level.js:24:250)
+    at Object.catchUp (http://localhost:9406/concepts/space-station/station/level.js:26:92)
+    at Object.hold (http://localhost:9406/concepts/space-station/station/level.js:28:17)
+    at planning (http://localhost:9406/concepts/space-station/leve
+picture 03-card-back.jpg step plan
+ERR TypeError: Cannot read properties of undefined (reading 'click')
+    at Object.f (http://localhost:9406/concepts/space-station/levels/5-crew-combo/level.js:66:238)
+    at Object.run (http://localhost:9406/concepts/space-station/station/level.js:24:250)
+    at Object.catchUp (http://localhost:9406/concepts/space-station/station/level.js:26:92)
+    at Object.hold (http://localhost:9406/concepts/space-station/station/level.js:28:17)
+    at planning (http://localhost:9406/concepts/space-station/leve
+picture 04-column.jpg step plan
+picture 05-six.jpg step six
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/5-crew-combo/pictures/ats-1280x720-20261223-002931/sheet.jpg
+2 page errors

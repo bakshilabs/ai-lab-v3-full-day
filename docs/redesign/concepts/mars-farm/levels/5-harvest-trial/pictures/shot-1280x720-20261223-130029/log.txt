@@ -1,0 +1,7 @@
+picture 01-evidence.jpg, step evidence
+picture 02-marks.jpg, step marks
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/5-harvest-trial/pictures/shot-1280x720-20261223-130029/sheet.jpg

@@ -1,0 +1,27 @@
+42 of 42 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | Each room has a sensor. Keeper only knows what its sensors tell it.
+picture 02-told-2.jpg | Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+picture 03-told-2-done.jpg | Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+picture 04-base.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+figures at base agree with the instruments: 21, 16
+picture 05-film-repair.jpg | The old sensor showed 16, and the new sensor shows 16 too.That repair did not help, and the glass heat gauge now shows one less.
+picture 06-named-other.jpg | The old sensor showed 16, and the new sensor shows 16 too.That repair did not help, and the glass heat gauge now shows one less.
+figures at named-other agree with the instruments: 16, 16
+picture 07-named-other-again.jpg | The old sensor showed 16, and the new sensor shows 16 too.That repair did not help, and the glass heat gauge now shows one less.
+picture 08-noor.jpg | The old sensor showed 16, and the new sensor shows 16 too.That repair did not help, and the glass heat gauge now shows one less.
+picture 09-base-after.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+picture 10-bunk-third-step.jpg | The heat sensor in the Bunk Room shows 21 degrees.
+picture 11-named-right.jpg | The new sensor shows 9 degrees, and the old one showed 21. Holding the warm mug to the old sensor would have shown you that it was stuck.
+picture 12-slip.jpg | The sensor shows 9, and your tester beside it shows 9 too.
+the slip covers nothing that can be pressed
+picture 13-changed-air.jpg | The new sensor beside the vent shows 9, just as the old one did.That repair did not help, and the glass air gauge now shows one less.
+picture 14-changed-air-again.jpg | The new sensor beside the vent shows 9, just as the old one did.That repair did not help, and the glass air gauge now shows one less.
+picture 15-place-vent.jpg | The air sensor beside the vent shows 9, so Keeper did nothing.That repair did not help, and the glass air gauge now shows one less.
+picture 16-place-door.jpg | The air sensor by the door shows 6, so Keeper turned the air maker up a little.
+picture 17-kept-door.jpg | The air sensor by the door shows 6, so Keeper turned the air maker up a little.
+picture 18-handover.jpg | The new sensor in the Bunk Room shows 9 degrees on its own window. Nothing from it is reaching Keeper.
+counts {"nexts":3,"moveOn":2,"decisions":12,"tests":0,"firstAction":345.3466000000015,"longest":22.98389999999851,"seconds":1370.3546999999992}
+record {"named":["common-heat","common-heat","bunk-heat"],"testedFirst":false,"steps":2,"airPlaces":["vent","door"],"airKept":"door","third":false}
+steps told-1 told-2 base common named-other named-other base bunk named-right hunt-2-told hunt-2 changed-air changed-air move place-vent move place-door kept handover
+on the device {"hunt":{"named":["common-heat","common-heat","bunk-heat"],"testedFirst":false,"steps":2,"airPlaces":["vent","door"],"airKept":"door","third":false}} | {"done":[1],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.measure":1},"card":0,"told":0}
+No faults.

@@ -1,0 +1,10 @@
+picture 01-ride.jpg, step ride
+picture 02-arrive.jpg, step arrive
+picture 03-dibber.jpg, step dibber
+picture 04-plant.jpg, step plant
+picture 05-why.jpg, step why
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/0-opening/pictures/shot-1280x720-20261223-025935/sheet.jpg

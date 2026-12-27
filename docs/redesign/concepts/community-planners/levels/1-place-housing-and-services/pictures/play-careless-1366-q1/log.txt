@@ -1,0 +1,34 @@
+ok    told-1: the words had not changed after 3 seconds
+ok    told-2: the words had not changed after 3 seconds
+ok    told-3: the words had not changed after 3 seconds
+ok    round 1: the tin shows 5, the model says 5, and tin and table together hold 6
+ok    greta: the words had not changed after 3 seconds
+ok    greta-coins: the words had not changed after 3 seconds
+ok    after Greta tipped ten coins in: the tin shows 11, the model says 11, and tin and table together hold 16
+ok    school was not taken on D4
+ok    school was not taken on the place off the table
+ok    school was not taken on A1
+ok    school was not taken on C2
+ok    school was not taken on the place off the table
+ok    both spare coins spent: the tin shows 3, the model says 3, and tin and table together hold 16
+ok    plain0 was not taken on C1
+ok    after the refused piece: the tin shows 3, the model says 3, and tin and table together hold 16
+ok    everything placed: the tin shows 0, the model says 0, and tin and table together hold 16
+ok    Pause holds the film at 5.0 of 10 seconds
+ok    row wilf agrees with the model (1): Wilf reached the doctor’s and the shop, but the walk was longer than he would like.
+ok    row novak agrees with the model (0): The school is beside the Port Road, so the twins heard lorries rumbling past all morning.
+ok    row amir agrees with the model (0): Fewer than half the homes were close to the bakery, so most of Amir’s loaves stayed on his counter.
+ok    row halima agrees with the model (0): The noise outside was too close, and it woke Halima up.
+ok    row tovi agrees with the model (1): Tovi got to all three places by himself, but at least one trip was long.
+ok    the tin's row agrees with 0 on the label: There are no spare coins left in the tin.
+ok    the result list ends 53 pixels above the band
+ok    after the walk the buttons are ask,watch,keep and the outline is on "ask" (it should be on "ask")
+ok    keep-unhappy: the words had not changed after 3 seconds
+ok    Pause holds the film at 7.0 of 10 seconds
+ok    gate: the words had not changed after 3 seconds
+record {"placeTable":{"plan":{"shop":"D4","school":"B4","doctor":"E4","wilf":"A4","novak":"E1","halima":"C4","tovi":"D1","plain":["D2","E2","E3"]},"round":2,"walks":[{"shop":"D4","school":"B4","doctor":"E4","wilf":"A4","novak":"E1","halima":"C4","tovi":"D1","plain":["D2","E2","E3"]}],"asked":[],"used":"mine","first":{"W":1,"N":0,"A":0,"H":0,"T":1}},"place":{"walks":1,"asked":[],"used":"mine","plan":{"shop":"D4","school":"B4","doctor":"E4","wilf":"A4","novak":"E1","halima":"C4","tovi":"D1","plain":["D2","E2","E3"]},"spare":0,"first":{"W":1,"N":0,"A":0,"H":0,"T":1},"kept":{"W":1,"N":0,"A":0,"H":0,"T":1}}}
+steps finished [1]   discoveries 
+counts: decisions 18, first action after 148 seconds
+discoveries shown: none
+careless at 1366 by 768: 24 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/1-place-housing-and-services/pictures/play-careless-1366-q1/sheet.jpg

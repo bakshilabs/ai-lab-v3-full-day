@@ -1,0 +1,34 @@
+58 of 58 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | Each room has a sensor. Keeper only knows what its sensors tell it.
+picture 02-told-2.jpg | Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+picture 03-told-2-done.jpg | Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+picture 04-base.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+figures at base agree with the instruments: 21, 16
+picture 05-bunk-card-no-button.jpg | When you looked, the heat sensor in the Bunk Room showed 21 degrees.
+picture 06-common-card-button.jpg | When you looked, the heat sensor in the Common Room showed 16 degrees.
+picture 07-film-repair.jpg | The old sensor showed 16, and the new sensor shows 16 too.That repair did not help, and the glass heat gauge now shows one less.
+picture 08-named-other.jpg | The old sensor showed 16, and the new sensor shows 16 too.That repair did not help, and the glass heat gauge now shows one less.
+figures at named-other agree with the instruments: 16, 16
+picture 09-named-other-again.jpg | The old sensor showed 16, and the new sensor shows 16 too.That repair did not help, and the glass heat gauge now shows one less.
+picture 10-noor.jpg | The old sensor showed 16, and the new sensor shows 16 too.That repair did not help, and the glass heat gauge now shows one less.
+picture 11-base-after.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+picture 12-bunk-third-step.jpg | When you looked, the heat sensor in the Bunk Room showed 21 degrees.
+picture 13-new-sensor-held.jpg | The new sensor shows 9 degrees, and the old one showed 21. Holding the warm mug to the old sensor would have shown you that it was stuck.
+figures at new-sensor-held agree with the instruments: 9, 21
+picture 14-film-heater.jpg | Emeka has turned the heater on by hand, and the new sensor now shows 19 degrees.
+picture 15-named-right.jpg | Emeka has turned the heater on by hand, and the new sensor now shows 19 degrees.
+picture 16-slip.jpg | With your tester beside it, the sensor showed 9, and your tester showed 9 too.
+the slip covers nothing that can be pressed
+picture 17-hunt-2-card-no-buttons.jpg | With your tester beside it, the sensor showed 9, and your tester showed 9 too.
+picture 18-changed-air.jpg | The new sensor beside the vent shows 9, just as the old one did.That repair did not help, and the glass air gauge now shows one less.
+picture 19-film-air-bottle.jpg | The new sensor beside the vent shows 9, just as the old one did.That repair did not help, and the glass air gauge now shows one less.
+picture 20-changed-air-again.jpg | The new sensor beside the vent shows 9, just as the old one did.That repair did not help, and the glass air gauge now shows one less.
+picture 21-place-vent.jpg | The air sensor beside the vent shows 9, so Keeper did nothing.That repair did not help, and the glass air gauge now shows one less.
+picture 22-place-door.jpg | The air sensor by the door shows 6, so Keeper turned the air maker up a little.
+picture 23-kept-door.jpg | The air sensor by the door shows 6, so Keeper turned the air maker up a little.
+picture 24-handover.jpg | The new sensor in the Bunk Room shows 19 degrees on its own window. Nothing from it is reaching Keeper.
+counts {"nexts":4,"moveOn":2,"decisions":13,"tests":1,"chimed":true,"firstAction":162.08090000000595,"longest":18.47160000000894,"seconds":912.692299999997}
+record {"named":["common-heat","common-heat","bunk-heat"],"testedFirst":false,"steps":2,"airPlaces":["vent","door"],"airKept":"door","third":false}
+steps told-1 told-2 base bunk base common named-other named-other base bunk new-sensor named-right hunt-2-told hunt-2 changed-air changed-air move place-vent move place-door kept handover
+on the device {"hunt":{"named":["common-heat","common-heat","bunk-heat"],"testedFirst":false,"steps":2,"airPlaces":["vent","door"],"airKept":"door","third":false}} | {"done":[1],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.measure":1},"card":0,"told":0}
+No faults.

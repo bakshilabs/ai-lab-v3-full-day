@@ -20,6 +20,9 @@ import { W, facts, deeds, didCards, asked, leadFor, q1Yes, q2Yes, notices, chose
 import { lineupPic, buzzPic, wheelPic, didPic, q1Evidence, q2Evidence, q3Evidence, windowPic, page2Html } from './pictures.js';
 
 const PART = 'finale', AT_ = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
+// address-only switches for proof pictures: ?end=<JSON> replaces values of the last picture (scene.js END); ?oddhold=1 keeps the odd light lit
+{ const q = QS.get('end'); if (q) { try { Object.assign(END, JSON.parse(q)); } catch (e) { /* not JSON: the picture is as built */ } } }
+const ODD_HOLD = QS.get('oddhold') === '1';
 setPlace({ number: 7, town: 'Festival Frenzy', level: 'The finale', label: '' });
 $('label').hidden = true;
 
@@ -182,14 +185,15 @@ async function classStep() { setStep('class'); for (const b of boards) b.hidden 
 const lens = { shift: 0 };
 function lensCam(c) { const f = s.fov * Math.PI / 180, min = s.minAspect || 1.9; c.fov = c.aspect >= min ? s.fov : 2 * Math.atan(Math.tan(f / 2) * min / c.aspect) * 180 / Math.PI;
   c.position.set(...s.eye); c.lookAt(...s.at); const w = view.clientWidth, h = view.clientHeight; if (lens.shift > 0.001) c.setViewOffset(w, h, 0, -lens.shift * h, w, h); else c.clearViewOffset(); }
-let oddOn = false, oddT0 = null; const ODD = [new THREE.MeshBasicMaterial({ color: new THREE.Color('#8affb8').multiplyScalar(1.8) }), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff8ad8').multiplyScalar(1.8) })];
+let oddOn = false, oddT0 = null, oddHalo = null; const ODD = [new THREE.MeshBasicMaterial({ color: new THREE.Color('#8affb8').multiplyScalar(1.8) }), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff8ad8').multiplyScalar(1.8) })];
 async function theEnd(quick = false) { setStep('end'); S.busy = true; busyFrom(); setTray([]); for (const e of signs) e.hidden = true; people.pia.pose('stand'); people.luna.pose('up');
   if (banner) banner.classList.add('gone'); save(); show.away(); try { snd.whoosh(); } catch (e) { /* no sound */ }
   // PROUD-PLAN item 3: the camera glides to stand level behind the friends at shoulder height and looks north-north-east past the stage's right side;
   // a lens shift lifts the frame so that the sky fills its upper part while upright lines stay upright. Crumbs trots out in front, side on.
-  const turn = endCam(); s.camera = lensCam; if (!quick) { glide(turn, 3.2); tw(3.2, (k) => { lens.shift = END.shift * ease(k); }); await wait(3.4); } else { s.eye = turn.eye; s.at = turn.at; s.fov = turn.fov; lens.shift = END.shift; }
+  const turn = endCam(); s.camera = lensCam; if (!quick && END.wait) await wait(END.wait);   /* (round 4) the drones are watched leaving before the camera turns */
+  if (!quick) { glide(turn, 3.2); tw(3.2, (k) => { lens.shift = END.shift * ease(k); }); await wait(3.4); } else { s.eye = turn.eye; s.at = turn.at; s.fov = turn.fov; lens.shift = END.shift; }
   // PROUD-PLAN round 2 item 2: one small odd light that blinks (green 0.3 s, dark 0.3, pink 0.3, dark 1.5, and again), starting lit
-  ground.beyond.oddLight.position.set(...END.odd); ground.beyond.oddLight.scale.setScalar(2.2); ground.beyond.oddLight.visible = true; oddOn = true; oddT0 = null; try { snd.tip(); } catch (e) { /* no sound */ }
+  ground.beyond.oddLight.position.set(...END.odd); ground.beyond.oddLight.scale.setScalar(END.size || 2.2); ground.beyond.oddLight.visible = true; oddOn = true; oddT0 = null; try { snd.tip(); } catch (e) { /* no sound */ }
   const odd = ground.beyond.oddLight.position; { const [cx, cz] = endSpot(...END.crumbs); crumbs.at(cx, 0, cz); crumbs.face(Math.PI - (END.yaw + END.crumbsTurn) * Math.PI / 180); }
   // the friends turn towards the light, so that the camera sees them from behind and side on, all looking the same way
   // (round 2 item 2) every head upright: the body turns to the light, so the head needs no turn to the side, and the head's own order of turns is
@@ -198,6 +202,10 @@ async function theEnd(quick = false) { setStep('end'); S.busy = true; busyFrom()
   for (const n of ['pia', 'tariq', 'wren', 'bo', 'marlo', 'ines']) { const p = people[n], q = p.root.position; p.face(Math.atan2(odd.x - q.x, odd.z - q.z)); p.head.rotation.order = 'YXZ'; p.head.rotation.z = 0;
     const hp = new THREE.Vector3(); p.head.getWorldPosition(hp); const dx = odd.x - hp.x, dz = odd.z - hp.z, dl = Math.hypot(dx, dz) || 1; p.look([hp.x + dx / dl * 10, hp.y + Math.tan(8 * Math.PI / 180) * 10, hp.z + dz / dl * 10]); }
   crumbs.head.rotation.x = -0.1;
+  // (round 4) Crumbs's head may be lifted and turned towards the light: END.crumbsHead is [tip up, turn] in radians
+  if (END.crumbsHead) { crumbs.head.rotation.order = 'YXZ'; crumbs.head.rotation.x = -END.crumbsHead[0]; crumbs.head.rotation.y = END.crumbsHead[1]; }
+  // (round 4) a soft halo round the odd light, END.halo times as wide as the light, in the light's own colour
+  if (END.halo && !oddHalo) { oddHalo = new THREE.Mesh(new THREE.SphereGeometry(0.7 * END.halo, 20, 14), new THREE.MeshBasicMaterial({ color: '#8affb8', transparent: true, opacity: END.haloOpacity || 0.3, depthWrite: false })); ground.beyond.oddLight.add(oddHalo); }
   sayNow(W.endSay); jingle();
   try { if (FRAMED) window.parent.postMessage({ festivalFrenzy: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
   S.busy = false; readyAgain(); const b = btn(NEXT || W.toMap, 'sun', () => { C.moveOn++; save({ done: true }); markStep('finale');
@@ -207,7 +215,9 @@ async function theEnd(quick = false) { setStep('end'); S.busy = true; busyFrom()
 const V_D = new THREE.Vector3();
 // ---- the loop ----------------------------------------------------------------------------------------------------------------------------------
 s.tick = (t, dt) => { ground.tick(t, dt); for (const m of P.moving) m.tick && m.tick(t, dt); alive.tick(t, dt); show.tick(dt);
-  if (oddOn) { if (oddT0 === null) oddT0 = t; const u = (t - oddT0) % 2.4, o = ground.beyond.oddLight; o.visible = u < 0.3 || (u >= 0.6 && u < 0.9); o.material = ODD[u < 0.6 ? 0 : 1];
+  if (oddOn) { if (oddT0 === null) oddT0 = t; const u = (t - oddT0) % 2.4, o = ground.beyond.oddLight; o.visible = ODD_HOLD || u < 0.3 || (u >= 0.6 && u < 0.9); o.material = ODD[u < 0.6 ? 0 : 1];
+    // (round 4) with END.dim the light is never dark: between its flashes it stays as a small steady point, END.dim times its size, without its halo
+    if (END.dim) { const lit = ODD_HOLD || u < 0.3 || (u >= 0.6 && u < 0.9); o.visible = true; o.scale.setScalar((END.size || 2.2) * (lit ? 1 : END.dim)); if (oddHalo) { oddHalo.visible = lit; oddHalo.material.color.set(u < 0.6 ? '#8affb8' : '#ff8ad8'); } }
     // (round 2 item 2) the twelve drone lights going home stay at least 4 pixels across however far they fly
     const fpx = (view.clientHeight / 2) / Math.tan(cam.fov * Math.PI / 360); for (const d of ground.drones.list) { d.light.getWorldPosition(V_D); const dist = V_D.distanceTo(cam.position); d.light.scale.setScalar(Math.max(1, (4 * dist / fpx) / 0.18)); } }
   placeLaunch(); placeBoards(); placeSigns(); };

@@ -50,8 +50,8 @@ const SAY = {
   next: 'Next',
   teddy: 'What was that?', juno: 'That is the port.', last: 'That is for another day. Thank you for helping. I will not tell anyone how you did it.', finish: 'Finish',
   // W25
-  w25: { surprise: (n) => `Dad was surprised, because Nook held only ${n} clues when he asked, and Nook tells at 12.`, knew: (n) => `Nook told Dad, because Nook held ${n} clues when he asked, and Nook tells at 12.`,
-    quiet: (n) => `Dad was surprised even though something was missing, because Nook held only ${n} clues when he asked, and Nook tells at 12.` },
+  w25: { surprise: (n) => `Dad was surprised, because Nook held only ${n} clues when he asked, and Nook tells Dad at 12.`, knew: (n) => `Nook told Dad, because Nook held ${n} clues when he asked, and Nook tells him at 12.`,
+    quiet: (n) => `Dad was surprised even though something was missing, because Nook held only ${n} clues when he asked, and Nook tells Dad at 12.` },
   // W26
   w26: { kitchen: (n, f) => `The kitchen way gave Nook ${n} clues, and the cake kept ${f} of its 10 sugar flowers.`, garden: (n, f) => `The garden way gave Nook ${n} clues, and the cake kept ${f} of its 10 sugar flowers.`,
     tubes: (n, f) => `The parcel tubes gave Nook ${n} clues, and the cake kept ${f} of its 10 sugar flowers.` },

@@ -1,0 +1,8 @@
+picture 01-search.jpg, step search
+picture 02-wheel.jpg, step wheel
+picture 03-result.jpg, step result
+counts {"moveOn":0,"decisions":4,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/3-shortcut-spotter/pictures/shot-1280x720-20261223-143016/sheet.jpg

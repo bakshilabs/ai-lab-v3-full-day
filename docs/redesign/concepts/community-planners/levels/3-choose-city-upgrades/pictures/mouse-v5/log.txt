@@ -1,0 +1,80 @@
+ok    a double click on "Next" did not skip a page
+note  this level has no page to try, so there is no "Show me"
+ok    the third page came next
+ok    Florence's band has words while the third page waits
+ok    clicks on the picture skip no page
+ok    moved  toy bus at 300,309
+ok    moved  toy flag at 227,171
+ok    moved  toy building at 192,261
+ok    moved  toy building at 536,236
+ok    moved  toy building at 10,319
+ok    moved  toy building at 128,294
+ok    moved  toy building at 320,249
+ok    moved  toy building at 463,283
+ok    moved  toy building at 493,242
+ok    moved  toy building at 596,246
+ok    moved  toy building at 704,239
+ok    moved  toy tree at 386,284
+ok    moved  toy tree at 627,287
+ok    moved  toy block at 73,219
+ok    moved  toy block at 172,215
+ok    moved  toy lamp at 214,241
+ok    16 toys answered the mouse
+ok    Florence's band has words after the toys
+ok    Florence's band has words after the bins
+ok    Florence's band has words after the cars
+ok    Florence's band has words after the power
+ok    Florence's band has words after clicks on nothing
+ok    the slip "You looked at what an upgrade would change, and how many coins it takes, before you chose." covers nothing that can be pressed 
+ok    the sheet of bike shows 1 then 2, said with W87, form plain: The bike shelter takes two coins, means fewer cars this season and a clear pavement after that, and it bothers no neighbour.
+ok    "Also" is not shown (nobody)
+ok    the tin can pay for it
+ok    a double click on the sheet does nothing
+ok    a double click on "Put it back" lifted no other card
+ok    a card dragged to nowhere is not pinned
+ok    Florence's band has words after the drag
+ok    the sheet of bike shows 1 then 2, said with W87, form plain: The bike shelter takes two coins, means fewer cars this season and a clear pavement after that, and it bothers no neighbour.
+ok    "Also" is not shown (nobody)
+ok    the tin can pay for it
+ok    a double click on "Pin it" pinned one card and started no season
+ok    Pause holds the film at 5.2 of 10 seconds
+ok    Florence's band has words during the film
+ok    spring: the forecast 1 then 2, what happened 1 then not yet
+       There are fewer cars now, and the pavement will be clear from next season, as the forecast showed. The bins are still waiting for help.
+ok    summer begins: the tin holds 3 coins and the model says 3
+ok    a child who comes back is at summer-ask
+ok    the year came back as it was left
+ok    after coming back: the tin holds 3 coins and the model says 3
+ok    the sheet of sun shows 1 then 2, said with W89, form bike: The solar panels take two coins, bother no neighbour and mean less power from the town this season and a quiet line after that, and the bike shelter’s lamps will light so that bikes can charge there.
+ok    "Also" is shown (nobody, and the lamps)
+ok    the tin can pay for it
+ok    Pause holds the film at 6.7 of 10 seconds
+ok    summer: the forecast 1 then 2, what happened 1 then not yet
+ok    summer: both boxes of the sheet before match (1 then 2)
+       Less power comes from the town now, and the line will be quiet from next season, as the forecast showed. The bins are still waiting for help.
+ok    autumn begins: the tin holds 2 coins and the model says 2
+ok    the sheet of compost shows 1 then 2, said with W85, form plain: The compost corner takes one coin, makes the bins better this season and has them tidy after that, and it bothers no neighbour.
+ok    "Also" is not shown (nobody)
+ok    the tin can pay for it
+ok    Pause holds the film at 7.1 of 10 seconds
+ok    autumn: the forecast 1 then 2, what happened 1 then not yet
+ok    autumn: both boxes of the sheet before match (1 then 2)
+       The bins are better now, and they will be tidy from next season, as the forecast showed.
+ok    Pause holds the film at 3.8 of 8 seconds
+ok    winter: the forecast 1 then 2, what happened 1 then 2
+       The bins are tidy now, just as the forecast showed.
+ok    the year sheet's twelve pictures agree with the model: 001212220122
+ok    row wilf agrees with the model (2): The waste point was tidy by winter, and the crows had gone.✓
+ok    row marta agrees with the model (2): The pavement was clear by winter, and Marta and the twins could walk straight along it.✓
+ok    row halima agrees with the model (2): The town’s power line was quiet by winter, because the neighbourhood made its own power.✓
+ok    the tin's row: The bike shelter took two coins. The solar panels took two coins. The compost corner took one coin. Your upgrades took five coins, and one coin is in the tin.
+ok    "Keep this year" is the next press
+       The bins waited two seasons for help. The cars got help in spring, with no waiting. The power waited one season for help.
+ok    at the end of the year: the tin holds 1 coins and the model says 1
+ok    Florence's band has words at the end
+field year {"years":1,"order":["bike","sun","compost"],"stated":["power",null,null],"waited":{"bins":3,"cars":1,"power":2},"winter":{"bins":2,"cars":2,"power":2},"touched":[],"left":1}
+steps finished [3]   discoveries {"v":1,"got":{"year.look":1},"card":0,"told":0}
+counts: moving on 3, decisions 8, first action after 91 seconds of this slow machine
+ok    no discovery was made twice: You looked at what an upgrade would change, and how many coins it takes, before you chose.
+mouse: 21 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/3-choose-city-upgrades/pictures/mouse-v5/sheet.jpg

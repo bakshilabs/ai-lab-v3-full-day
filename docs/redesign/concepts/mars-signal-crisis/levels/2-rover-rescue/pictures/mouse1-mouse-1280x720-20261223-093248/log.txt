@@ -1,0 +1,37 @@
+ok: the middle of card 0 opens its strip
+ok: the middle of card 1 opens its strip
+picture 01-slip.jpg | r2-preview | next: send | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+ok: the middle of the plan marked
+ok: the middle of the plan back
+ok: the middle of the plan wait
+ok: the sheet opens
+ok: the sheet closes
+ok: the line lifts
+picture 02-middles.jpg | r2-sheet | next: send | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+living thing 0: moved
+picture 03-hover.jpg | r2-sheet | next: send | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+living thing 1: moved
+living thing 2: moved
+living thing 3: moved
+living thing 4: moved
+living thing 14: moved
+living thing 27: moved
+living thing 28: moved
+living thing 29: moved
+living thing 39: moved
+living thing 40: moved
+living thing 41: moved
+living thing 42: moved
+living thing 44: moved
+living thing 46: moved
+living thing 47: moved
+living thing 48: moved
+living thing 49: moved
+living thing 50: moved
+living thing 51: moved
+living thing 52: moved
+living thing 53: moved
+counts {"moveOn":0,"next":0,"decisions":5,"longestWait":0,"repeats":0,"runs":0,"first":{"what":"order","ms":23135},"t0":14324.800000000745}
+record null
+discoveries ["rover.plans"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/2-rover-rescue/pictures/mouse1-mouse-1280x720-20261223-093248

@@ -1,0 +1,6 @@
+35067
+picture 01-reveal.jpg | step reveal | outline on BUTTON btn sun next Keep the postcard
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null,"failed":0}
+record {}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/8-closing/pictures/diag-sample-1280x720-20261223-100745/sheet.jpg | pictures 1 | slips 0 | faults 0

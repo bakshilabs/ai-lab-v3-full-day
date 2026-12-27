@@ -1,0 +1,32 @@
+FAULT: "Next" is there after "Show me", without the child turning the wheel
+passes: the grow button is there
+passes: ten seconds of "Pause": nothing moved (Sol 7 of 12)
+picture 01-careful-first.jpg, step read
+passes: the middle of the ring on the leaves opened its note
+passes: the middle of the ring on the stem opened its note
+passes: the middle of the ring on the fruit opened its note
+passes: the middle of the ring on the roots opened its note
+picture 02-careful-note.jpg, step read
+passes: ten seconds of "Pause": nothing moved (Sol 10 of 12)
+picture 03-careful-healthy.jpg, step read
+  tomato-plant-3 did not lift under the pointer
+  tomato-plant-4 did not lift under the pointer
+passes: 10 of 12 things that are only alive moved under the pointer
+passes: ten seconds of "Pause": nothing moved (Sol 10 of 12)
+picture 04-careful-lettuce.jpg, step read
+picture 05-careful-result.jpg, step result
+picture 06-careful-end.jpg, step end
+passes: a second visit starts at once after "Skip the instructions"
+passes: a wheel let go far away stands on a setting (3)
+passes: a double press on the grow button ran one test, not two (1)
+picture 07-careless-first.jpg, step read
+picture 08-careless-yusuf.jpg, step yusuf-set
+picture 09-careless-lettuce.jpg, step read
+picture 10-careless-result.jpg, step result
+picture 11-careless-end.jpg, step set
+what the discovery glass keeps: {"v":1,"got":{"tuner.inspect":1,"tuner.test":1,"tuner.balance":1},"card":0,"told":0}
+counts {"moveOn":2,"decisions":3,"nexts":3,"longestWait":17.6,"firstAction":32.3}
+record {"tomato":{"tests":[{"W":3,"L":1,"H":1,"F":1,"health":0,"kg":2.6}],"kept":{"W":2,"L":3,"H":3,"F":2},"byKofi":true},"lettuce":{"tests":[{"W":2,"L":3,"H":3,"F":2,"health":0,"kg":4.8}],"kept":{"W":3,"L":2,"H":1,"F":1},"byKofi":true},"first":{"health":0},"last":{"health":0},"tries":1}
+discoveries {"v":1,"got":{"tuner.inspect":1,"tuner.test":1,"tuner.balance":1},"card":0,"told":0}
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/1-greenhouse-tuner/pictures/mouse-1280x720-20261222-214136/sheet.jpg

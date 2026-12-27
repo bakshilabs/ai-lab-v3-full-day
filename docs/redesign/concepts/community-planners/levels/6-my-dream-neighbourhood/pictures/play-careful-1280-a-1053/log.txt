@@ -1,0 +1,91 @@
+FAULT invite: the band fits the sentence is wider than its line
+ok    the turning outline is on tool-paint
+ok    no discovery glass is shown
+ok    invite: the words had not changed after 5 seconds
+ok    the name "Paint" stands over tool-paint while the pointer is on it
+ok    the tool "paint" is chosen
+ok    the name "Lilac" stands over pick-Lilac while the pointer is on it
+ok    halima is painted Lilac
+ok    the remark is about home: That home has a fresh new coat.
+ok    halima is painted Orange
+ok    the remark is about home: The family has come to the door to have a look.
+note  bus does not show from here
+ok    hut is painted Peach
+ok    the remark is about hut: The hut looks smart in that colour.
+ok    after the first tool the outline is on nothing
+ok    the name "Plant" stands over tool-plant while the pointer is on it
+ok    the tool "plant" is chosen
+ok    round is put down at -26, -32.9, grass
+ok    the remark is about tree: A new tree for the neighbourhood.
+ok     round is in use
+ok    blossom is put down by dragging it at 25.3, -17.6, grass
+ok     blossom is in use
+ok    pine is put down at 30.55, -21.35, grass
+ok    flowerbed is put down at -0.6, 11, edge
+ok     flowerbed is in use
+ok    hedge is put down at -8.5, -15.25, grass
+ok    the remark is about hedge: That is a nice green edge to walk beside.
+ok    the name "Park things" stands over tool-park while the pointer is on it
+ok    the tool "park" is chosen
+ok    swing is put down at -13.45, -30.6, grass
+ok    the remark is about park: Somebody is on the way to try that out.
+ok     swing is in use
+ok    slide is put down at -14.2, -14.1, grass
+ok     slide is in use
+ok    pond is put down at -26, -30.7, grass
+ok     pond is in use
+ok    picnic is put down at -8.5, -21.25, grass
+ok     picnic is in use
+ok    parkbench is put down at -5.5, -21.25, grass
+ok     parkbench is in use
+ok    birdbath is put down at 27.55, -19.1, grass
+ok     birdbath is in use
+ok    goal is put down at -21.4, -7.6, grass
+ok     goal is in use
+ok    the name "Street things" stands over tool-street while the pointer is on it
+ok    the tool "street" is chosen
+ok    lamp is put down at -5, 9.3, edge
+ok     lamp is in use
+ok    postbox is put down at -6.2, 9.3, edge
+ok     postbox is in use
+ok    planter is put down at 11.75, 7.75, grass
+ok     planter is in use
+ok    bikestand is put down at -5.5, -24.25, grass
+ok     bikestand is in use
+ok    birdbox is put down at -14.2, -1, edge
+ok     birdbox is in use
+ok    tap is put down at -7.5, -12.9, edge
+ok     tap is in use
+ok    market is put down at -7, -22.75, grass
+ok     market is in use
+ok    bikes is put down at -8.5, -24.25, grass
+ok     bikes is in use
+ok    the name "Lights and bunting" stands over tool-lights while the pointer is on it
+ok    the tool "lights" is chosen
+ok    the name "String lights" stands over pick-stringlights while the pointer is on it
+ok    stringlights hangs from tree:8 to lamp:7
+ok    the remark is about lights: Look at it swaying in the breeze.
+ok    bunting hangs from home:plain2 to lamp:7
+ok    stringlights hangs from thing:19 to lamp:2
+ok    one lamp has a cool light
+ok    the tool "lights" is chosen
+FAULT street: the band fits the words of done are cut
+ok    the tool "plant" is chosen
+ok    flowerbed is put down at -3.25, 7, grass
+ok    the swing has moved to 26.8, -16.1
+ok     swing is in use
+ok    the name "Take away" stands over tool-away while the pointer is on it
+ok    the tool "away" is chosen
+ok    one thing is taken away
+ok    the remark is about away: That has gone, and the space is free again.
+ok    "Undo" brings it back
+ok    the record of the mission is unchanged
+ok    no step, discovery or reward has changed
+ok    the street with a tree, a seat and a lamp has not been met
+ok    after a reload the 27 things are there
+ok    again-ask: the band fits 
+ok    again-ask: the words had not changed after 4 seconds
+ok    "No, keep it" keeps it
+ok    the record is still unchanged
+careful at 1280 by 720: 29 pictures, 2 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/6-my-dream-neighbourhood/pictures/play-careful-1280-a-1053/sheet.jpg

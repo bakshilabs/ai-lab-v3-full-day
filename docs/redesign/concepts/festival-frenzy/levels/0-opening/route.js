@@ -13,8 +13,8 @@ const wx = (x) => (x - 25.5) * 6 + OFF[0], wz = (z) => (z + 5.5) * 6 + OFF[1];
 
 // the Grid Hall: the tall block of Power City's landmark (world.js, power(): the block at 22, 16 from the plot's middle), whose roof is 12 units up
 export const HALL = [wx(-25) + 22, 12, wz(-8) + 16];
-// Florence's garden, just east of her house (the plot of Operation Surprise, squares -12.5, 13)
-export const GARDEN = [wx(-12.5) + 13, 0.6, wz(13) + 4];
+// Florence's garden, on the lawn west of her house, on the balloon's side (the plot of Operation Surprise, squares -12.5, 13)
+export const GARDEN = [wx(-12.5) - 22, 0.6, wz(13)];
 // each point is [x, z, r]: r is the radius of the bend at that point
 export const PATH = [
   [HALL[0], HALL[2]],               // the roof of the Grid Hall

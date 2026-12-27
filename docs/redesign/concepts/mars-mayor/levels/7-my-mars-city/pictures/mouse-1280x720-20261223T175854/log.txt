@@ -1,0 +1,5 @@
+picture 01-show-me.jpg | Pick up a piece from the tray and put it on a lit square.
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.
+{"step":"left","targets":{"tab-1":[63.59375,121.125,60,44],"tab-2":[129.59375,121.125,60,44],"tab-3":[195.59375,121.125,60,44],"tab-4":[96.59375,171.125,60,44],"tab-5":[162.59375,171.125,60,44],"piece-clinic":[74.4296875,267.7578125,103.328125,94.265625],"piece-library":[184.765625,267.7578125,103.34375,94.265625],"piece-bench":[74.4296875,369.03125,103.328125,94.28125],"tray-prev":[90.59375,539.453125,64,34],"view-left":[631.546875,543.890625,56,56],"view-right":[703.546875,543.890625,56,56],"view-near":[775.546875,543.890625,56,56],"view-far":[847.546875,543.890625,56,56],"view-morning":[1085.546875,543.890625,56,56],"view-noon":[1157.546875,543.890625,56,56],"view-evening":[1229.546875,543.890625,56,56],"signpost":[292.9296875,504.1953125,71.453125,138.171875]},"busy":false}
+picture 02-stopped.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+1 FAULTS

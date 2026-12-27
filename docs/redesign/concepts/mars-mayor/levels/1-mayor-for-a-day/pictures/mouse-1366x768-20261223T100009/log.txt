@@ -1,0 +1,23 @@
+right: clicks on the picture and on the words change nothing on a page
+right: a double click on Next turns one page
+picture 01-show-me.jpg | Click the curled corner of a card to see whom the job touches. Try it now.
+a click on the card itself: Drag the card to a tray, or click the tray, to choose who does the job.
+right: a card dropped outside every tray is not filed
+Florence: Drag the card to a tray, or click the tray, to choose who does the job.
+right: Pause holds the film
+picture 02-paused.jpg | Abacus switched on all 60 lamps at 18:40.
+picture 03-paused-ten-seconds.jpg | Abacus switched on all 60 lamps at 18:40.
+right: nothing moves for ten seconds of Pause (0 small squares differ)
+right: a double click files one card
+right: a double click on the story button does not skip a card
+toys: person cat thing thing thing thing thing window mouth tube
+no answer from tube 554,451
+right: 9 toys in the picture answered a click
+right: the toys change nothing in the game
+picture 04-toys.jpg | Dr Mei asked for it to be done after 18:00, and the pipe was mended that evening.
+"See another way" can be left by going on
+counts {"moveOn":2,"decisions":2,"nexts":6,"longestWait":55.9,"firstAction":60.1,"seconds":418.4}
+record {"trays":["alone","ask","alone","alone","alone","alone","alone","alone"],"first":["alone","ask","alone","alone","alone","alone","alone","alone"],"turned":[true,false,false,false,false,false,false,false],"ranOut":[false,false,false,false,false,false,false,false],"seconds":[25,25,0,0,0,0,0,0]}
+steps told-1 told-2 told-3 told-4 told-3 told-4 card-1 filed-1 film-1-alone result-1-alone card-2 filed-2 film-2-ask result-2-ask choose-2 card-3
+on the device  | 
+No faults.

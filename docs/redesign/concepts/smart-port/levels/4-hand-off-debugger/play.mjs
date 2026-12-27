@@ -18,7 +18,7 @@ const notes = [], problems = [], shots = []; let n = 0, errors = 0;
 const note = (s) => { console.log(s); notes.push(s); }, bad = (s) => { console.log('PROBLEM', s); problems.push(s); };
 async function open(ctx, q = '') { const p = await ctx.newPage(); p.on('pageerror', (e) => { errors++; bad(`page error: ${e.message}`); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; bad(`console: ${m.text()}`); } });
   await p.goto(`${URL0}?speed=${SPEED}${q}`); await p.waitForFunction(() => window.port && document.querySelector('#say'), null, { timeout: 90000 }); await p.waitForTimeout(2500); return p; }
-async function shot(p, name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}${W === 1280 ? '' : '-' + W}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 }); shots.push(f);
+async function shot(p, name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}${W === 1280 ? '' : '-' + W}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86, timeout: 300000 });   /* (round 4) a busy shared machine took over 30 seconds for one picture */ shots.push(f);
   const nx = await p.evaluate(() => [...document.querySelectorAll('.sp-next, .hd-next')].filter((e) => e.offsetParent !== null && getComputedStyle(e).display !== 'none').length); if (nx > 1) bad(`${name}: ${nx} things have the turning outline`);
   const ov = await p.evaluate(() => window.port.overlaps()); if (ov.out.length) bad(`${name}: ${ov.out.join('; ')}`);
   note(`${path.basename(f)}  ${Math.round(fs.statSync(f).size / 1024)} KB  outline on ${nx}`); }
@@ -88,9 +88,11 @@ if (ats) { // single steps
   await at(p, 'spanner', 'lt'); await at(p, 'line', 0); await at(p, 'stamp', 'number'); await at(p, 'line', 0); await at(p, 'stamp', 'pad'); await at(p, 'line', 1); await shot(p, 'number-pad'); await elsewhere(p);
   r = await sendThree(p, 'try3'); if (!r.mended || r.slow) bad(`the number and the pad should give 3, 0, 0 and not slow: ${JSON.stringify(r)}`); if (!r.small.length) bad('the earlier result is not shown in small');
   if (await p.locator('.hd-try').count()) { await press(p, '.hd-try', 0); await p.waitForTimeout(900); await shot(p, 'try1-again'); await press(p, '.hd-try', 2); await p.waitForTimeout(900); }
+  await p.evaluate(() => { window.port.holdMended = true; });
   await button(p, 'Keep this change');
-  // (final-check repair, 17 Dec 2026) the picture waits for the end of the first fade; a fixed wait of 3.5 seconds caught the second fade on a slow machine (the whole picture dark)
-  await p.waitForFunction(() => window.port.step === 'mended' && !document.querySelector('#hdfade.on'), null, { timeout: 60000 }); await p.waitForTimeout(300); await shot(p, 'mended');
+  // (round 4 item 4) the level holds the mended scene while holdMended is true, so the picture is taken there and not in the second fade on a slow machine
+  await p.waitForFunction(() => window.port.atMended && parseFloat(getComputedStyle(document.querySelector('#hdfade')).opacity) < 0.05, null, { timeout: 90000 }); await shot(p, 'mended');
+  await p.evaluate(() => { window.port.holdMended = false; });
   // the plug tag: Marla, then Lofty (dragged), then Tally, then "Next"
   await p.waitForFunction(() => window.port.step === 'plug' && !document.querySelector('.hd-tag').hidden, null, { timeout: 60000 }); await p.waitForTimeout(800); await shot(p, 'plug');
   await at(p, 'tag'); await at(p, 'hook', 'marla'); await p.waitForTimeout(800); await shot(p, 'tag-marla');

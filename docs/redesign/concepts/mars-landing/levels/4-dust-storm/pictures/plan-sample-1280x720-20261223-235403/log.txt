@@ -1,0 +1,26 @@
+picture 01-title.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 03-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 04-told-3.jpg | step told-3 | outline on nothing
+picture 05-told-3-show-me.jpg | step told-3 | outline on nothing
+picture 06-told-4.jpg | step told-4 | outline on BUTTON btn sun ins-next Begin the glide
+picture 07-glide-begins.jpg | step glide | outline on nothing
+picture 08-slip.jpg | step glide | outline on nothing
+picture 09-weather-card.jpg | step glide | outline on nothing
+picture 10-dust-over-the-rock-field.jpg | step glide-dust-1 | outline on nothing
+picture 11-t100.jpg | step glide-dust-1 | outline on nothing
+picture 12-dust-over-the-aim.jpg | step glide-dust-2 | outline on nothing
+picture 13-the-ring-slides.jpg | step glide-dust-2 | outline on nothing
+picture 14-lever-to-the-dish.jpg | step glide-dust-2 | outline on nothing
+picture 15-slip.jpg | step glide-dust-2 | outline on nothing
+picture 16-two-plans.jpg | step glide-dust-2 | outline on nothing
+picture 17-paused.jpg | step glide-dust-2 | outline on nothing
+picture 18-too-low-for-the-second-choice.jpg | step glide-dust-2 | outline on nothing
+picture 19-t180.jpg | step glide-low | outline on nothing
+picture 20-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You moved the lever to Ping at 2,728 metres, and Petrel is now at 1,000 metres over your aim. No approach failed first. At the start Beady said your first choice was not safe, with a confidence of 55. Now it says safe, with 98.
+picture 21-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark [["approach 1",939]]
+counts {"moveOn":1,"decisions":3,"nexts":5,"longestWait":9.4,"firstAction":30.8,"failed":0}
+record {"storm":{"dir":"west","set":1,"approaches":[{"set":1,"off":0,"good":true,"aim":"C","lever":"dish","changes":[{"lever":"dish","at":2728}],"cards":["12:50"],"compared":true,"from":0}],"failed":0,"aim":"C","first":{"set":1,"off":0,"good":true,"aim":"C","lever":"dish","changes":[{"lever":"dish","at":2728}],"cards":["12:50"],"compared":true,"from":0}}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/4-dust-storm/pictures/plan-sample-1280x720-20261223-235403/sheet.jpg | pictures 21 | slips 2 | faults 0

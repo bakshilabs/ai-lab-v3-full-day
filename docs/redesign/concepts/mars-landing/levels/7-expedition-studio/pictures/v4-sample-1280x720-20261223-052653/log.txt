@@ -1,0 +1,26 @@
+picture 01-open.jpg | step open | outline on nothing
+picture 02-the-pointer.jpg | step open | outline on nothing
+picture 03-mast-sets-off.jpg | step drive | outline on nothing
+picture 04-mast.jpg | step drive | outline on nothing
+Florence: A little whirl of dust is moving on the skyline.
+picture 05-camera-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 06-camera-1-nearer.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 07-photograph-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 08-sunset.jpg | step drive | outline on nothing
+picture 09-high-step-sets-off.jpg | step drive | outline on nothing
+FAULT Dawdle did not come to step
+picture 10-high-step.jpg | step drive | outline on nothing
+Florence: There is a high ledge on the ridge, over there on the skyline.
+picture 11-camera-2.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 12-camera-2-nearer.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 13-photograph-2.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 14-album.jpg | step album | outline on nothing
+picture 15-print.jpg | step print | outline on nothing
+picture 16-take-it-out.jpg | step print | outline on nothing
+picture 17-album-after.jpg | step album | outline on nothing
+picture 18-after-a-reload.jpg | step open | outline on nothing
+picture 19-left.jpg | step left | outline on nothing
+milliseconds from the evidence to its mark []
+counts {"moveOn":1,"decisions":0,"nexts":0,"longestWait":0,"firstAction":54.6,"failed":0}
+record {"at":[407.4,264.1,-2.907],"tracks":[[119.5,469.8],[116,468.1],[112.9,466.7],[109.6,465.2],[106.4,463.6],[103.1,462.1],[99.9,460.6],[96.6,459.1],[93.3,457.5],[90.1,456],[86.8,454.5],[83.6,453],[80.9,451.7],[78.1,450.4],[75.4,449.3],[73.2,448.3],[70.1,447],[66.7,445.7],[63.4,444.3],[60.1,442.9],[56.8,441.5],[53.4,440.2],[50.1,438.8],[46.8,437.4],[43.5,436],[40.8,434.9],[38,433.8],[35.3,432.7],[33,431.8],[29.9,430.6],[26.5,429.3],[23.1,428],[19.8,426.7],[16.4,425.5],[13.3,424.2],[9.8,422.9],[8,419.6],[7.5,416.8],[6.9,413.3],[6.3,409.9],[5.6,406.2],[7.5,402.9],[9.6,401.1],[12.2,398.7],[14.8,396.4],[17.6,393.9],[20.7,392.6],[23.1,392.2],[26.4,391.6],[29.9,391],[33.5,390.3],[37,389.7],[40.6,389],[44.1,388.4],[47.6,387.8],[51.2,387.1],[54.7,386.5],[58.3,385.9],[61.8,385.2],[64.4,384.8],[67.1,384.3],[69.8,383.8],[72.2,383.3],[75.5,382.6],[79,381.9],[82.5,381.2],[86,380.4],[89.6,379.7],[93.1,379],[96.6,378.3],[100.1,377.6],[103.7,376.8],[106.5,376.3],[109.4,375.7],[112.2,375.1],[114.6,374.6],[117.9,373.9],[121.4,373.2],[125,372.4],[128.5,371.7],[132,371],[135.5,370.3],[139.1,369.5],[142.6,368.8],[146.1,368.1],[148.9,367.5],[151.8,366.9],[154.6,366.3],[157,365.8],[160.3,365.1],[163.8,364.4],[167.3,363.6],[170.9,362.9],[174.4,362.2],[177.9,361.4],[181.4,360.7],[185,359.9],[188.5,359.2],[191.3,358.6],[194.2,358],[197,357.4],[199.4,356.9],[202.7,356.2],[206.2,355.4],[209.7,354.7],[213.2,353.9],[216.7,353.2],[220.2,352.4],[223.8,351.6],[227.3,350.9],[230.8,350.1],[233.6,349.5],[236.5,348.9],[239.3,348.3],[241.7,347.7],[245,347],[248.5,346.2],[252,345.5],[255.5,344.7],[259,343.9],[262.5,343.1],[266.1,342.4],[269.6,341.6],[273.1,340.8],[275.9,340.2],[278.8,339.6],[281.6,338.9],[284,338.4],[287.2,337.6],[290.7,336.9],[294.3,336.1],[297.8,335.3],[301.3,334.5],[304.8,333.7],[308.3,332.9],[311.8,332.1],[315.3,331.3],[318.1,330.6],[321,330],[323.8,329.3],[326.2,328.8],[329.4,328],[332.9,327.2],[336.5,326.4],[340,325.5],[343.5,324.7],[347,323.9],[350.5,323.1],[354,322.2],[357.5,321.4],[360.3,320.7],[363.2,320.1],[365.9,319.4],[368.3,318.8],[371.6,318],[375.1,317.1],[378.5,316.2],[382,315.3],[385.5,314.5],[389,313.6],[392.5,312.7],[396,311.8],[399.5,310.9],[402.3,310.2],[405.2,309.5],[407.7,308.3],[409.8,307.1],[412.5,305.6],[415.7,303.8],null,[416.7,303.2],[415.7,298.9],[414.9,295.6],[414,292.1],[413.2,288.6],[412.4,285.1],[411.5,281.6],[410.7,278.1],[409.9,274.6],[409,271.1],[408.2,267.6],[407.4,264.1]],"light":"sunset","seen":["mast"],"told":true,"album":[{"x":416.7,"z":303.2,"a":-4.192,"py":-0.069,"pp":-0.063,"step":1,"light":"sunset","said":["mast"],"pic":"picture"}]}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/7-expedition-studio/pictures/v4-sample-1280x720-20261223-052653/sheet.jpg | pictures 19 | slips 0 | faults 1

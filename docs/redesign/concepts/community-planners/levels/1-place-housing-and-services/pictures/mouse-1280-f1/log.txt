@@ -1,0 +1,66 @@
+ok    a double click on "Next" did not skip a page
+ok    the page about the dots came next
+ok    Florence's band has words while the third page waits
+ok    doctor was not taken on the place off the table
+ok    shop was not taken on the place off the table
+ok    Florence's band holds no sentence while Greta speaks (while Greta speaks)
+ok    Greta's second sentence was not skipped by a double click
+ok    moved  toy lorry at 833,471
+ok    moved  toy bus at 613,277
+note  did not move  toy tin at 262,484
+ok    moved  toy person at 282,169
+ok    moved  toy person at 392,168
+ok    moved  toy person at 501,152
+ok    moved  toy person at 456,200
+ok    moved  toy person at 541,200
+ok    moved  toy person at 614,165
+ok    moved  toy person at 725,166
+ok    moved  toy person at 828,143
+ok    a click on the figure of bram opens the card of novak
+ok    a click on the figure of amir opens the card of amir
+ok    a click on the figure of halima opens the card of halima
+ok    the card of wilf opens on the wall and covers no plot
+ok    the card of novak opens on the wall and covers no plot
+ok    the card of amir opens on the wall and covers no plot
+ok    the card of halima opens on the wall and covers no plot
+ok    the card of tovi opens on the wall and covers no plot
+ok    a second click on a tab closes the card
+ok    school was not taken on the place off the table
+ok    the slip "You found out what two neighbours needed before you put a piece down." covers nothing that can be pressed 
+ok    novak was not taken on the place off the table
+ok    halima was not taken on the place off the table
+ok    tovi was not taken on the place off the table
+ok    plain0 was not taken on E1
+ok    after many moves by two clicks: the tin shows 0, the model says 0, and tin and table together hold 16
+ok    a double click on "Clear the table" cleared nothing
+ok    Florence's band has words during the film
+ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.
+ok    row novak agrees with the model (2): Bram and Esme had a short walk and got to school with time to play.
+ok    row amir agrees with the model (2): Every home was close to the bakery, and a loaf left Amir’s counter for all seven.
+ok    row halima agrees with the model (1): Halima got some sleep, but the school or the bakery was near enough for her to hear.
+ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.
+ok    the tin's row agrees with 0 on the label: There are no spare coins left in the tin.
+ok    the result list ends 45 pixels above the band
+ok    after the walk the buttons are ask,watch,keep and the outline is on "keep" (it should be on "keep")
+ok    a double click on "Ask Florence" chose nobody
+ok    a double click on a face used no plan
+ok    the slip "You looked at a second plan and compared it with the one on the table." covers nothing that can be pressed 
+ok    Florence's band has words after "Keep my plan"
+ok    a child who comes back has "Skip the instructions"
+ok    the table came back as it was left
+ok    after coming back: the tin shows 0, the model says 0, and tin and table together hold 16
+ok    row wilf agrees with the model (2): Wilf walked to the doctor’s and the shop, and both were only a short way from home.
+ok    row novak agrees with the model (2): Bram and Esme had a short walk and got to school with time to play.
+ok    row amir agrees with the model (2): Every home was close to the bakery, and a loaf left Amir’s counter for all seven.
+ok    row halima agrees with the model (1): Halima got some sleep, but the school or the bakery was near enough for her to hear.
+ok    row tovi agrees with the model (2): Tovi rolled to the school, the shop and the Old Bus by himself, and none of them was far.
+ok    the tin's row agrees with 0 on the label: There are no spare coins left in the tin.
+ok    the result list ends 53 pixels above the band
+ok    after the walk the buttons are ask,watch,keep and the outline is on "keep" (it should be on "keep")
+ok    the crew had finished (while the crew paints)
+record {"placeTable":{"plan":{"shop":"D2","school":"C1","doctor":"A3","wilf":"B2","novak":"D1","halima":"E2","tovi":"C3","plain":["D3","E3","D4"]},"round":2,"walks":[{"shop":"D2","school":"C1","doctor":"A3","wilf":"B2","novak":"D1","halima":"E2","tovi":"C3","plain":["D3","E3","D4"]},{"shop":"D2","school":"C1","doctor":"A3","wilf":"B2","novak":"D1","halima":"E2","tovi":"C3","plain":["D3","E3","D4"]}],"asked":[],"used":"mine","first":{"W":2,"N":2,"A":2,"H":1,"T":2}},"place":{"walks":2,"asked":[],"used":"mine","plan":{"shop":"D2","school":"C1","doctor":"A3","wilf":"B2","novak":"D1","halima":"E2","tovi":"C3","plain":["D3","E3","D4"]},"spare":0,"first":{"W":2,"N":2,"A":2,"H":1,"T":2},"kept":{"W":2,"N":2,"A":2,"H":1,"T":2}}}
+steps finished [1]   discoveries {"v":1,"got":{"place.needs":1,"place.compare":1},"card":0,"told":0}
+counts: decisions 2, first action after 198 seconds
+ok    no discovery was made twice: You found out what two neighbours needed before you put a piece down. | You looked at a second plan and compared it with the one on the table.
+mouse: 18 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/1-place-housing-and-services/pictures/mouse-1280-f1/sheet.jpg

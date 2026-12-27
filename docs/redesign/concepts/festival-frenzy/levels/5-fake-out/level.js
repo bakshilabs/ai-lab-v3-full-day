@@ -320,7 +320,8 @@ async function threadStep(k) { if (S.busy) return tooEarly(); pressed(); firstAc
   layout(); setBusy(false); drawTray(); }
 function compareStamps() { if (S.busy) return tooEarly(); pressed(); firstActed(); C.decisions++; srcPlate.classList.add('ringed'); badgePlate.classList.add('ringed'); snd.stamp(); S.stampsDone = true;
   giveCard('began', [stampWords(EMB, OTHER)]); if (!kindSaid.has('began')) { /* said in giveCard */ } markNext(); }
-async function backToPlaza() { closeOpen(); setBusy(true); threadRing.hidden = true; lineRings.forEach((b) => { b.hidden = true; }); bub.hidden = true;
+function finSign(on) { const m = PL.fin.material; m.transparent = true; const a0 = m.opacity, a1 = on ? 1 : 0; PL.fin.visible = true; tw(0.5, (u) => { m.opacity = a0 + (a1 - a0) * u; if (u >= 1) PL.fin.visible = on; }); }
+async function backToPlaza() { closeOpen(); setBusy(true); finSign(true); threadRing.hidden = true; lineRings.forEach((b) => { b.hidden = true; }); bub.hidden = true;
   PL.clear[0] = CAM.eye[0]; PL.clear[1] = CAM.eye[2]; PL.clear[2] = 7.5; const from = [pia.root.position.x, pia.root.position.z];
   pia.walk([from, PIA_HOME], Math.max(1.2, Math.hypot(PIA_HOME[0] - from[0], PIA_HOME[1] - from[1]) / (1.8 * K))); await glide({ eye: CAM.eye, at: CAM.at, fov: CAM.fov }, 1.8 * K);
   pia.stop && pia.stop(); pia.at(PIA_HOME[0], 0, PIA_HOME[1]); pia.face(PIA_TURN); pia.look([CAM.eye[0], CAM.eye[1] + 0.2, CAM.eye[2]]); pia.pose('hold');
@@ -352,6 +353,7 @@ async function cameraRound() { setBusy(true); await checkMade('camera'); S.mode 
 async function programmeView() { setBusy(true); showRings(false); pauseBtn.hidden = true; await checkMade('programme'); S.mode = 'programme'; setStep('programme'); drawTray(); setBusy(true);
   const pg = PL.progG.position, d = [pg.x - CAM.eye[0], pg.z - CAM.eye[2]], l = Math.hypot(d[0], d[1]), r = [-d[1] / l, d[0] / l], to = [pg.x - d[0] / l * 0.9 - r[0] * 1.8, pg.z - d[1] / l * 0.9 - r[1] * 1.8];
   const from = [pia.root.position.x, pia.root.position.z]; pia.walk([from, to], Math.max(1.2, Math.hypot(to[0] - from[0], to[1] - from[1]) / (1.6 * K)));
+  finSign(false); /* (round 4) the curtain's sign would be cut to "The fi" by the right edge of the programme's picture, so it fades out for this view */
   await glide(PL.VIEW_PROG, 1.6 * K); pia.stop && pia.stop(); pia.at(to[0], 0, to[1]); pia.face(Math.atan2(CAM.eye[0] - to[0], CAM.eye[2] - to[1]) + 0.5); pia.look([pg.x, 1.5, pg.z]); pia.pose('point');
   lineRings.forEach((b) => { b.hidden = D.cards.includes('programme'); }); layout(); setBusy(false); markNext(); }
 function programmeLine(i) { if (S.busy) return tooEarly(); pressed(); C.decisions++; lineRings.forEach((b) => { b.hidden = true; }); giveCard('programme'); pia.look(CAM.eye); markNext(); void i; }
@@ -439,12 +441,18 @@ async function runHour(o = {}) { if (S.busy) return tooEarly(); if (!S.rule3) re
 function secondClip() { drawPageTag(W.pageName2, OTHER); clipT = 0;
   if (S.rule3 === 'boost') { boosting(true); stream.n = 6; stream.reset(); stream.setN(6); snd.whoosh(); } else { tip.megaphone(0); tip.face(Math.atan2(CAM.eye[0] - tip.root.position.x, CAM.eye[2] - tip.root.position.z)); tip.eyes(0, 0.3); tip.mood('think'); watchedEl.classList.remove('up'); watchedEl.classList.add('flat'); } }
 // the three round pictures of the hour, made from the record
-const boShot = (lh) => () => { const bo = PL.bo, act = lh.varied.found ? ground.acts.climbingWall : ground.acts.pixelTent, g = act.g; g.updateMatrixWorld(true); const c = worldOf(g), fw = new THREE.Vector3(); g.getWorldDirection(fw); const n = [fw.x, fw.z];
-  const bd = lh.varied.found ? 0.9 : 1.9, bp = [c.x + n[0] * bd, c.z + n[1] * bd]; bo.at(bp[0], 0, bp[1]); bo.face(Math.atan2(n[0], n[1]) + 0.35); bo.feel(lh.varied.found ? 'grin' : 'yawn'); if (lh.varied.found) bo.cheer(2); bo.pose(lh.varied.found ? 'up' : 'hold');
+const boShot = (lh, close = false) => () => { const bo = PL.bo, act = lh.varied.found ? ground.acts.climbingWall : ground.acts.pixelTent, g = act.g; g.updateMatrixWorld(true); const c = worldOf(g), fw = new THREE.Vector3(); g.getWorldDirection(fw); const n = [fw.x, fw.z];
+  const bd = lh.varied.found ? 0.9 : 1.9, bp = [c.x + n[0] * bd, c.z + n[1] * bd]; bo.at(bp[0], 0, bp[1]); bo.face(Math.atan2(n[0], n[1]) + 0.35); bo.feel(lh.varied.found ? 'grin' : 'yawn'); if (lh.varied.found && !close) bo.cheer(2); bo.pose(lh.varied.found ? 'up' : 'hold');   /* (round 4) no cheer in the close picture: the cheer swings his arms across his face */
+  // (round 4) at the last result (close = true) the camera stands nearer and lower, so that Bo's whole face is at least 60 pixels wide in the round picture
+  if (close) { c2.position.set(bp[0] + n[0] * 2.3 + n[1] * 0.55, 1.45, bp[1] + n[1] * 2.3 - n[0] * 0.55); c2.lookAt(bp[0], 1.22, bp[1]); return [bo]; }
   c2.position.set(bp[0] + n[0] * 3.4 + n[1] * 0.8, 1.9, bp[1] + n[1] * 3.4 - n[0] * 0.8); c2.lookAt(bp[0], 1.55, bp[1]); return [bo]; };
 const boardShot = (lh) => () => { const g = ground.board.g; g.updateMatrixWorld(true); const c = worldOf(g), fw = new THREE.Vector3(); g.getWorldDirection(fw); const n = [fw.x, fw.z], out = [];
   PL.roundFolk.forEach((f, i) => { const s2 = i - 1, gap = lh.crowdOk ? 1.1 : 0.4; f.at(c.x + n[0] * 3.4 + n[1] * s2 * gap, 0, c.z + n[1] * 3.4 - n[0] * s2 * gap); f.face(Math.atan2(n[0], n[1]) + (s2 || 1) * 0.6); f.feel(lh.crowdOk ? 'grin' : 'flat'); if (lh.crowdOk) f.cheer(2); out.push(f); });
   c2.position.set(c.x + n[0] * 9.5, 3.0, c.z + n[1] * 9.5); c2.lookAt(c.x + n[0] * 2, 2.6, c.z + n[1] * 2); return out; };
+// (round 4) the round picture for the line about the routes: Ines, Tariq and Wren themselves, side by side in front of the Big Board
+const trioShot = (lh) => () => { const g = ground.board.g; g.updateMatrixWorld(true); const c = worldOf(g), fw = new THREE.Vector3(); g.getWorldDirection(fw); const n = [fw.x, fw.z], mark = lh.marks[0];
+  PL.trio.forEach((f, i) => { const s2 = i - 1; f.at(c.x + n[0] * 3.4 + n[1] * s2 * 0.95, 0, c.z + n[1] * 3.4 - n[0] * s2 * 0.95); f.face(Math.atan2(n[0], n[1]) - s2 * 0.25); f.feel(mark === 'g' ? 'grin' : mark === 'f' ? 'smile' : 'flat'); });
+  c2.position.set(c.x + n[0] * 7.4, 1.5, c.z + n[1] * 7.4); c2.lookAt(c.x + n[0] * 3.4, 1.15, c.z + n[1] * 3.4); return PL.trio; };
 const tipShot = () => { const t = worldOf(tip.root), e = CAM.eye, d = [e[0] - t.x, e[2] - t.z], l = Math.hypot(d[0], d[1]); c2.position.set(t.x + d[0] / l * 2.6, 1.6, t.z + d[1] / l * 2.6); c2.lookAt(t.x, 1.3, t.z); return []; };
 // step 16: the two stamps
 async function stampsStep(lh) { S.mode = 'stamps'; setStep('stamps'); pagePlate.classList.remove('ringed'); progPlate.classList.remove('ringed'); stamps2.hidden = false; layout(); stand(W.stampsSay); setBusy(false); markNext(); void lh; }
@@ -454,7 +462,8 @@ async function pickStamp(right) { if (S.busy || S.mode !== 'stamps') return tooE
   await wait(0.4); setBusy(false); await held(W.stampRight); stamps2.hidden = true; lastResult(LAST.lh); }
 // step 17: the result of the last hour, evidence first
 async function lastResult(lh) { setBusy(true); S.mode = 'lastshow'; setStep('last-result'); const k2 = S.hours > 1 ? 0.5 : 1;
-  const shots = [boShot(lh), boardShot(lh), tipShot]; hRows.hidden = false; hCols.forEach((c, i) => { snap(c.cv, shots[i]); c.ln.querySelector('.t').textContent = ''; c.ln.querySelector('.mark').textContent = ''; c.ln.querySelector('.mark').className = 'mark'; }); layout();
+  // (round 4) each round picture shows what its own line is about: the three visitors of the routes, Bo, and Tip
+  const shots = [trioShot(lh), boShot(lh, true), tipShot]; hRows.hidden = false; hCols.forEach((c, i) => { snap(c.cv, shots[i]); c.ln.querySelector('.t').textContent = ''; c.ln.querySelector('.mark').textContent = ''; c.ln.querySelector('.mark').className = 'mark'; }); layout();
   await wait(1.0 * k2); hCols.forEach((c, i) => { c.ln.querySelector('.t').textContent = lh.lines[i]; }); await wait(0.8 * k2); stand(lh.say); await wait(0.6 * k2);
   hCols.forEach((c, i) => { const m = c.ln.querySelector('.mark'); m.className = `mark ${lh.marks[i]}`; m.textContent = MARK[lh.marks[i]]; }); if (lh.marks.every((m) => m === 'g')) chime(); else if (lh.marks.includes('p')) snd.wah();
   REC.rule3 = S.rule3; REC.lastHour = { useful: lh.useful, varied: lh.varied.found ? 'found' : lh.varied.triedNew ? 'tried' : 'none', secondSetOff: lh.secondSetOff }; save();

@@ -168,7 +168,11 @@ const patchBtns = PATCHES.map((p) => { const b = el('button', 'rb-pick rb-patch'
 const HEAD = { imani: () => L.imani.head, zara: () => L.zara.head, tick: () => L.tick.head, tomas: () => L.tomas.head };
 function bubble(who, text) { if (!text) { bub.hidden = true; bubWho = null; return; } bubWho = who; bub.innerHTML = `<span class="who">${W.who[who] || ''}</span>`; bub.append(document.createTextNode(text)); bub.hidden = false; bub.style.animation = 'none'; void bub.offsetWidth; bub.style.animation = ''; placeBubble(); sfx(who === 'tick' ? 'note' : 'hello'); }
 function placeBubble() { if (!bubWho || !L) return; const h = HEAD[bubWho](); h.getWorldPosition(V); V.y += bubWho === 'tick' ? 1.6 : 0.7; const [x, y] = scr(V.clone()); const w = bub.offsetWidth, vw = view.clientWidth;
-  const left = clamp(x, w / 2 + 10, vw - w / 2 - 10); bub.style.left = `${left}px`; bub.style.top = `${Math.max(bub.offsetHeight + 8, y)}px`; bub.style.setProperty('--tail', `${clamp(50 + (x - left) / w * 100, 12, 88)}%`); }
+  let left = clamp(x, w / 2 + 10, vw - w / 2 - 10);
+  // (round 4: small faults) the bubble stands clear of a dashed ring in the picture: it moves sideways, to the speaker's side of the ring where it fits, until it no longer meets the ring
+  const ring = document.querySelector('.ins-ring'); if (ring) { const rr = ring.getBoundingClientRect(), vr = view.getBoundingClientRect(), rx0 = rr.left - vr.left - 10, rx1 = rr.right - vr.left + 10, top = Math.max(bub.offsetHeight + 8, y);
+    if (rr.width > 0 && top - bub.offsetHeight < rr.bottom - vr.top && top > rr.top - vr.top && left + w / 2 > rx0 && left - w / 2 < rx1) { const right = x > (rx0 + rx1) / 2 ? vw - rx1 >= w + 10 : rx0 < w + 10; left = clamp(right ? rx1 + w / 2 : rx0 - w / 2, w / 2 + 10, vw - w / 2 - 10); } }
+  bub.style.left = `${left}px`; bub.style.top = `${Math.max(bub.offsetHeight + 8, y)}px`; bub.style.setProperty('--tail', `${clamp(50 + (x - left) / w * 100, 12, 88)}%`); }
 function cover(b, obj, pad = 8, minW = 60, minH = 60) { if (b.hidden || !obj) return; const x = boxPx(obj), w = Math.max(minW, x.w + pad * 2), h = Math.max(minH, x.h + pad * 2); Object.assign(b.style, { left: `${x.cx - w / 2}px`, top: `${x.cy - h / 2}px`, width: `${w}px`, height: `${h}px` }); }
 function layout() { if (!L) return; placeBubble(); cover(plungerZone, L.foam.plunger, 10, 70, 56); for (const k of KINDS) cover(thingZones[k], L.things[k].g, 8, 70, 70);
   // the paint tins stand at the foot of the picture on its right, clear of Tick, the model and the plunger; the patches above them
@@ -200,8 +204,12 @@ async function land() { ST.phase = 'land'; setStep('told-1'); setTray([]); sayNo
 // a rectangle round a thing in the picture, for point(), kept wholly inside the picture
 function ringRect(obj, pad = 12) { const b = boxPx(obj), vr = view.getBoundingClientRect(), x0 = Math.max(30, b.x - pad), y0 = Math.max(30, b.y - pad), x1 = Math.min(view.clientWidth - 30, b.x + b.w + pad), y1 = Math.min(view.clientHeight - 30, b.y + b.h + pad);
   return { x: vr.left + (x0 + x1) / 2, y: vr.top + (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; }
+let ringT = 0;
 async function toldPages() { ST.phase = 'pages'; setNext(null);
-  const list = [{ say: [W.told1], show: () => { setStep('told-1'); bubble('imani', W.imani1); point(() => ringRect(L.B.rocket.root, 10)); }, hide: () => point(null) }];
+  const list = [{ say: [W.told1], show: () => { setStep('told-1'); bubble('imani', W.imani1);
+    // (round 4: small faults) the ring round Kestrel waits until the level's title has faded, so that the ring never runs through the title
+    const me = ++ringT; const ring = () => { if (me !== ringT) return; if (document.querySelector('.press-title:not(.gone)')) { setTimeout(ring, 200); return; } point(() => ringRect(L.B.rocket.root, 10)); placeBubble(); }; ring(); },
+    hide: () => { ++ringT; point(null); } }];
   await pages(list, { say: sayNow, tray: setTray, button: btn, seen: 'rocketbase.opening.told' });
   bubble(null); toPaint(); }
 

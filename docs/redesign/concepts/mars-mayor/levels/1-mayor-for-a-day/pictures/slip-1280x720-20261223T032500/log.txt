@@ -1,0 +1,4 @@
+picture 01-slip.jpg | This job is about who moves into the three new homes.
+FAULT: the slip "You turned a job card over to see whom the job touches." covers card
+right: a slip for turning a card
+1 FAULTS

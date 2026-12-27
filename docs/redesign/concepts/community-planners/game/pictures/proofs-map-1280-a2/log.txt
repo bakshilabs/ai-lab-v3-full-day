@@ -1,0 +1,8 @@
+the same record drawn twice differs in 0.15 of a hundred points
+ok    the map with another "place" differs in 8.64 of a hundred points
+ok    the map with another "poles" differs in 2.07 of a hundred points
+ok    the map with another "year" differs in 4.25 of a hundred points
+ok    the map with another "doors" differs in 6.13 of a hundred points
+ok    the map with another "square" differs in 0.72 of a hundred points
+7 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/game/pictures/proofs-map-1280-a2/sheet.jpg

@@ -25,11 +25,11 @@ console.log('path.js passes');
 // road squares are laid exactly as world.js lays them (the loop below is copied from it). routes.js is the very file arrive.js uses.
 import fs from 'node:fs';
 import { makeRoutes, ribbonChain } from './routes.js';
-import { ORDER, ORDER2 } from './state.js';
+import { CHAPTER1, ORDER2 } from './state.js';
 const src = fs.readFileSync(new URL('../city-streets/journey/world.js', import.meta.url), 'utf8');
 const grab = (name) => { const m = src.match(new RegExp(`export const ${name} = (\\[[\\s\\S]*?\\]\\]?|\\{[^}]*\\});`)); assert.ok(m, `world.js has no ${name}`); return Function(`return (${m[1]});`)(); };
 const TOWNS = grab('TOWNS'), ROADS = grab('ROADS'), EDGE = grab('EDGE');
-assert.equal(TOWNS.length, 12); assert.deepEqual(TOWNS.slice(6).map((t) => t.id), ORDER2, 'the ids of chapter 2 in state.js are those of world.js, in order');
+assert.equal(TOWNS.length, 13); assert.deepEqual(TOWNS.slice(0, 7).map((t) => t.id), CHAPTER1, 'the ids of chapter 1 in state.js are those of world.js, in order'); assert.deepEqual(TOWNS.slice(7).map((t) => t.id), ORDER2, 'the ids of chapter 2 in state.js are those of world.js, in order');
 const roadSet = new Set();
 for (const [x1, z1, x2, z2] of ROADS) { const n = Math.round(Math.abs(x2 - x1) + Math.abs(z2 - z1)); for (let i = 0; i <= n; i++) { const x = Math.floor(x1 + (x2 - x1) * i / n), z = Math.floor(z1 + (z2 - z1) * i / n); roadSet.add(x + ',' + z); } }
 const town = (id) => TOWNS.find((t) => t.id === id), R = makeRoutes({ isRoad: (ix, iz) => roadSet.has(ix + ',' + iz), town, EDGE });
@@ -45,7 +45,8 @@ function checkStretch(a, b) { const sq = R.route(a, b), out = [];
 const report = (label, chain) => { let bad = 0; const parts = [];
   for (let i = 1; i < chain.length; i++) { const r = checkStretch(chain[i - 1], chain[i]); if (Array.isArray(r)) { bad++; parts.push(`${chain[i - 1]} to ${chain[i]}: ${r.join(', ')}`); } else parts.push(`${chain[i - 1]} to ${chain[i]} ${r} squares`); }
   console.log(`${label}: ${parts.join('; ')}`); return bad; };
-let faults = report('chapter 1, Power City opening', ribbonChain({ chapter: 1, finished: ORDER.slice(0, 5), here: 'power' }));
+let faults = report('chapter 1, Power City opening', ribbonChain({ chapter: 1, finished: CHAPTER1.slice(0, 6), here: 'power' }));
+faults += report('chapter 1, Community Planners opening', ribbonChain({ chapter: 1, finished: ['eco'], here: 'plan' }));
 for (const id of ORDER2) faults += report(`chapter 2, ${town(id).name}`, ribbonChain({ chapter: 2, finished: ORDER2.slice(0, ORDER2.indexOf(id)), here: id }));
 assert.equal(faults, 0, 'every stretch of ribbon runs along the roads');
 console.log('the ribbon routes pass');

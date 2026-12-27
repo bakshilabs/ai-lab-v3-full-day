@@ -1,0 +1,12 @@
+right: a click on the sky changes nothing
+right: the middle of the fountain answers, not only its ring
+picture 01-another-slip.jpg | The wash-house is locked, and Dalia is still covered in flour.
+right: Pause holds the glide
+picture 02-paused.jpg | Find out who did this. Click the paper slip in the runner’s hand.
+picture 03-paused-ten-seconds.jpg | Find out who did this. Click the paper slip in the runner’s hand.
+right: three wrong orders leave the roll open
+FAULT: a double click turns one page
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.
+{"step":"told-2","targets":{"back":[289.875,691,79.75,38],"last":[1145.9921875,653,101.0810546875,59.3599853515625]},"busy":false}
+picture 04-stopped.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+2 FAULTS

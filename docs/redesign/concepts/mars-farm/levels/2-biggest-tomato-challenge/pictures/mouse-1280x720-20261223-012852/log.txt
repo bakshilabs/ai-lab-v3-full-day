@@ -1,0 +1,4 @@
+passes: "Next" is there after "Show me"
+FAULT: stopped: page.waitForTimeout: Target page, context or browser has been closed
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/2-biggest-tomato-challenge/pictures/mouse-1280x720-20261223-012852/sheet.jpg

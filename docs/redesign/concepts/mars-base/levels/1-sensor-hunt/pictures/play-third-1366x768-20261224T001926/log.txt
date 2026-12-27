@@ -1,0 +1,33 @@
+58 of 58 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | Each room has a sensor. Keeper only knows what its sensors tell it.
+picture 02-told-2.jpg | Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+picture 03-told-2-done.jpg | Your tester in the middle of the room showed that the air was at 8.
+picture 04-base.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+figures at base agree with the instruments: 21, 16
+picture 05-water.jpg | When you looked, the sensor in the Water Room showed 6.
+picture 06-water-film.jpg | When you looked, the sensor in the Water Room showed 6.
+picture 07-water-bucket.jpg | The glass tube on the tank rose at once, and the sensor followed a few seconds later.
+picture 08-bunk-window.jpg | Your tester by the window showed 9 degrees.
+picture 09-new-sensor-held.jpg | The new sensor shows 9 degrees. The old one was stuck at 21, and your test showed it.
+figures at new-sensor-held agree with the instruments: 9, 21
+picture 10-film-heater.jpg | Emeka has turned the heater on by hand, and the new sensor now shows 19 degrees.
+picture 11-slip.jpg | Emeka has turned the heater on by hand, and the new sensor now shows 19 degrees.
+the slip covers nothing that can be pressed
+picture 12-named-right.jpg | Emeka has turned the heater on by hand, and the new sensor now shows 19 degrees.
+picture 13-slip.jpg | Your tester at the table showed that the air was at 4.
+the slip covers nothing that can be pressed
+picture 14-place-sofa.jpg | The air sensor above the sofa showed 5, so Keeper turned the air maker up. Now the sensor shows 8.
+picture 15-hunt-3.jpg | Some water has spilled out of the tank onto the floor, because the pump kept running.
+figures at hunt-3 agree with the instruments: none
+picture 16-hunt-3-film.jpg | The glass tube on the tank rose at once, and the sensor showed the change 6 seconds later.
+picture 17-hunt-3-bucket.jpg | The glass tube on the tank rose at once, and the sensor showed the change 6 seconds later.
+picture 18-hunt-3-full.jpg | The tank is already full, so the glass tube stayed at 10, and the sensor shows 10 too.
+figures at hunt-3-full agree with the instruments: 10, 10
+picture 19-hunt-3-card.jpg | The tank is already full, so the glass tube stayed at 10, and the sensor shows 10 too.
+picture 20-hunt-3-named.jpg | The quick new sensor shows what the glass tube shows, with no waiting.
+picture 21-handover.jpg | The new sensor in the Bunk Room shows 19 degrees on its own window. Nothing from it is reaching Keeper.
+counts {"nexts":4,"moveOn":2,"decisions":13,"tests":6,"chimed":true,"firstAction":89.83279999999702,"longest":13.3785,"seconds":690.717700000003}
+record {"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["sofa"],"airKept":"sofa","third":true}
+steps told-1 told-2 base water base bunk new-sensor named-right hunt-2-told hunt-2 move place-sofa kept hunt-3 named-third handover
+on the device {"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["sofa"],"airKept":"sofa","third":true}} | {"done":[1],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.source":1,"sensor.measure":1},"card":0,"told":0}
+No faults.

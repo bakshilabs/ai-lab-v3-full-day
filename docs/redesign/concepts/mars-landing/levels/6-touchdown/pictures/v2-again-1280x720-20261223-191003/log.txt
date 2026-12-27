@@ -1,0 +1,43 @@
+picture 01-start.jpg | step start | outline on BUTTON btn sun ins-next Next
+picture 02-conflict.jpg | step conflict | outline on BUTTON btn sun ins-next Next
+picture 03-choice.jpg | step choice | outline on nothing
+picture 04-strike-1.jpg | step strike | outline on nothing
+picture 05-strike-2.jpg | step ring | outline on BUTTON hit ring next ring
+picture 06-strike-3.jpg | step ring | outline on BUTTON hit ring next ring
+picture 07-strike-4.jpg | step ring | outline on BUTTON hit ring next ring
+picture 08-strike-5.jpg | step ring | outline on BUTTON hit ring next ring
+picture 09-strike-6.jpg | step ring | outline on BUTTON hit ring next ring
+picture 10-strike-7.jpg | step ring | outline on BUTTON hit ring next ring
+picture 11-strike-8.jpg | step ring | outline on BUTTON hit ring next ring
+picture 12-the-ring.jpg | step ring | outline on BUTTON hit ring next ring
+Florence: The rock can be seen now, and there is a clear place beside it. Click the ring.
+picture 13-landing-1.jpg | step land | outline on nothing
+picture 14-landing-2.jpg | step ladder-coming | outline on nothing
+picture 15-landing-3.jpg | step ladder-coming | outline on nothing
+picture 16-landing-4.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 17-quiet.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 18-ladder-1.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 19-ladder-2.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 20-ladder-3.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 21-ladder-4.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 22-ladder-5.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+seconds from the ring to "Next" on the ladder 143
+picture 23-on-the-ground.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+picture 24-flag.jpg | step flag | outline on nothing
+picture 25-flag-sent.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 26-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You chose to set down at once, and a feeler struck a rock, so that set-down failed. The dust had fooled Beady, and that was not yet known when you chose. This used 16 per cent of the fuel, and 14 per cent is left.
+picture 27-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+picture 28-start.jpg | step start | outline on BUTTON btn sun ins-next Next
+picture 29-conflict.jpg | step conflict | outline on BUTTON btn sun ins-next Next
+picture 30-choice.jpg | step choice | outline on nothing
+picture 31-practice-1.jpg | step land | outline on nothing
+picture 32-practice-2.jpg | step result-coming | outline on nothing
+picture 33-practice-3.jpg | step result | outline on BUTTON btn sun ins-next Next
+picture 34-practice-4.jpg | step result | outline on BUTTON btn sun ins-next Next
+picture 35-practice-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You chose to set down at once, and the ground was clear. The dust had fooled Ping, and that was not yet known when you chose. This used 4 per cent of the fuel, and 26 per cent is left.
+milliseconds from the evidence to its mark [["the look",2209]]
+counts {"moveOn":1,"decisions":1,"nexts":3,"longestWait":23.9,"firstAction":48.7,"failed":0}
+record {"touchdown":{"truth":"rock","order":["set","rise","aside"],"choice":"set","failed":true,"used":16,"left":14,"first":{"choice":"set","truth":"rock","used":16,"left":14,"failed":true,"mark":"cross","fooled":"beady","place":"right","level":true},"flag":"sent"},"mission":{"complete":"2026-12-23T19:18:06.542Z"}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/6-touchdown/pictures/v2-again-1280x720-20261223-191003/sheet.jpg | pictures 35 | slips 0 | faults 0

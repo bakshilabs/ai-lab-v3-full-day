@@ -1,0 +1,5 @@
+// Level 5: which of the writer's reasons (W176) is true when a new wish moves a piece Florence had placed. It asks what would have gone wrong if every piece had stayed where it was.
+//   reason(old, now)   'garden' the play corner would have stood beside the quiet garden; 'bikes' beside the bike stands; 'paths' the stall and the bike stands now have the two ends; 'one' only one of the two needed an end
+import { why } from '../../yard/square-model.js';
+export function reason(old, now) { const came = now.filter((k) => k && !old.includes(k)), free = [0, 1, 2, 3].filter((i) => !old[i]); let best = null; const place = (a, rest) => { if (!rest.length) { const w = why(a), n = w.playGarden + w.playBikes + w.stallIn + w.bikesIn; if (!best || n < best.n) best = { n, w }; return; } free.filter((i) => !a[i]).forEach((i) => { const c = [...a]; c[i] = rest[0]; place(c, rest.slice(1)); }); }; place([...old], came);
+  const w = best?.w || {}; if (w.stallIn || w.bikesIn) return now.includes('stall') && now.includes('bikes') ? 'paths' : 'one'; if (w.playGarden) return 'garden'; if (w.playBikes) return 'bikes'; return 'one'; }

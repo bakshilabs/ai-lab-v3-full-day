@@ -1,0 +1,20 @@
+picture 01-title.jpg | step start | outline on BUTTON btn sun ins-next Next
+picture 02-start.jpg | step start | outline on BUTTON btn sun ins-next Next
+picture 03-conflict.jpg | step conflict | outline on BUTTON btn sun ins-next Next
+picture 04-choice.jpg | step choice | outline on nothing
+picture 05-rise-1.jpg | step ring | outline on BUTTON hit ring next ring
+picture 06-rise-2.jpg | step ring | outline on BUTTON hit ring next ring
+picture 07-rise-3.jpg | step ring | outline on BUTTON hit ring next ring
+picture 08-rise-4.jpg | step ring | outline on BUTTON hit ring next ring
+picture 09-the-ring.jpg | step ring | outline on BUTTON hit ring next ring
+Florence: The rock can be seen now, and there is a clear place beside it. Click the ring.
+picture 10-landing-1.jpg | step land | outline on nothing
+picture 11-landing-2.jpg | step ladder-coming | outline on nothing
+picture 12-landing-3.jpg | step ladder-coming | outline on nothing
+picture 13-landing-4.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+FAULT page.waitForFunction: Timeout 240000ms exceeded.
+picture 14-failed.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":2,"nexts":2,"longestWait":39.2,"firstAction":55.7,"failed":0}
+record {"touchdown":{"truth":"rock","order":["rise","set","aside"],"choice":"rise","failed":false,"used":8,"left":22,"first":{"choice":"rise","truth":"rock","used":8,"left":22,"failed":false,"mark":"tick","fooled":"beady","place":"right","level":true}}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/6-touchdown/pictures/v1-sample-1280x720-20261223-032606/sheet.jpg | pictures 14 | slips 0 | faults 1

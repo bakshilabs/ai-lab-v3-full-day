@@ -1,0 +1,19 @@
+  0 more have a button in front of them
+passes: 11 of 11 things that are only alive moved under the pointer
+passes: a double click chooses the colour once
+picture 01-careful-planted.jpg, step plant
+picture 02-careful-end.jpg, step end
+  careless: title
+  careless: map
+  careless: sign
+  careless: ride
+  careless: colour
+  careless: plant
+  careless: why
+passes: the careless hand went through to the last button and left the level
+picture 03-careless-end.jpg, step title
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/0-opening/pictures/mouse-1280x720-20261223-122529/sheet.jpg

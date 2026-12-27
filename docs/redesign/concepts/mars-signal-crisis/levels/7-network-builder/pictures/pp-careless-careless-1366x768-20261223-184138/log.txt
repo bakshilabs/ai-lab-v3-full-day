@@ -1,0 +1,16 @@
+ok: 0 pieces stand
+ok: 0 pieces stand
+ok: 12 pieces stand
+picture 01-full.jpg | placed | next: nothing | The plain is full. Take a piece back to the shelf to make room.
+ok: no thirteenth piece
+ok: 11 pieces stand
+ok: the shelf is open again
+ok: 12 pieces stand
+picture 02-a-mast-dropped-on-the-crater.jpg | placed | next: nothing | The plain is full. Take a piece back to the shelf to make room.
+ok: dust on nothing does nothing
+ok: 0 satellites fly
+picture 03-satellites.jpg | satellites | next: nothing | The plain is full. Take a piece back to the shelf to make room.
+counts {"moveOn":0,"next":0,"decisions":24,"longestWait":0,"repeats":0,"runs":0,"first":{"what":"shelf","ms":17427},"t0":10045.69999999553}
+record {"pieces":[{"id":"p1","kind":"mast","x":-14.903750447418872,"z":-49.63877722271416},{"id":"p2","kind":"dish","x":-14.07440299961636,"z":-78.41519385354911},{"id":"p3","kind":"bowl","x":-34.05893732307583,"z":-96.40965553125538},{"id":"p4","kind":"relay","x":1.6929096325599984,"z":-41.8958478947473},{"id":"p5","kind":"big","x":10.557607277294139,"z":-61.963195538907776},{"id":"p6","kind":"mast","x":26.78530399202589,"z":-66.6159341802739},{"id":"p7","kind":"dish","x":5.593672816635739,"z":-51.35429554219162},{"id":"p8","kind":"bowl","x":44.090424467854646,"z":-97.4932584179731},{"id":"p9","kind":"relay","x":43.1551831073723,"z":-113.53291161676478},{"id":"p10","kind":"big","x":-3.316382453082351,"z":-126.93818632111694},{"id":"p11","kind":"mast","x":-17.930788014422774,"z":-41.83349667547211},{"id":"p13","kind":"mast","x":22.41251316643141,"z":-78.31158900572954}],"paint":{},"sats":[{"id":"s14","ring":0,"ph":-6.963863715457425},{"id":"s15","ring":1,"ph":-4.489859500755442},{"id":"s16","ring":1,"ph":-5.9351356615147},{"id":"s17","ring":1,"ph":-3.615732801509223},{"id":"s18","ring":2,"ph":-2.4282245307132033}],"signal":{"colour":"sky","shape":"round"},"sending":["green"]}
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/7-network-builder/pictures/pp-careless-careless-1366x768-20261223-184138

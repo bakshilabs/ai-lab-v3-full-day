@@ -1,0 +1,5 @@
+BAD [[324,"blocked",[-2.3333333333333335,417.6666666666667],[-3,417],[3,423],[125.38799525937065,558.8382079076473]]]
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null,"failed":0}
+record {"at":[120,470,-1.571],"tracks":[],"light":"afternoon","seen":[],"told":false,"album":[]}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/7-expedition-studio/pictures/plan-bad-sample-1280x720-20261224-004448/sheet.jpg | pictures 0 | slips 0 | faults 0

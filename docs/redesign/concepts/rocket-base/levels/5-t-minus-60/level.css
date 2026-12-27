@@ -121,7 +121,7 @@
   content: "\2713"; color: #1f9a96; font-size: 20px; margin-right: 6px; }
 .tm-desk .tm-main { position: absolute; right: 14px; top: 12px; min-width: 190px; max-width: 250px; min-height: 66px; padding: 4px 14px; font-size: 19px; line-height: 1.1; white-space: normal; }
 .tm-desk .tm-balloon { position: absolute; left: 922px; top: 12px; width: 150px; min-height: 66px; padding: 4px 10px; font-size: 17px; line-height: 1.1; white-space: normal; }
-.tm-fix { position: absolute; min-height: 44px; padding: 4px 14px; font-size: 17px; white-space: nowrap; z-index: 7; }
+.btn.tm-fix { position: absolute; min-height: 44px; padding: 4px 14px; font-size: 17px; white-space: nowrap; z-index: 7; }
 
 /* ---- bubbles: one at a time, beside the person who speaks ---- */
 .tm-bubble { position: absolute; width: 300px; box-sizing: border-box; padding: 8px 13px; border-radius: 16px; background: #fff; color: var(--ink); font: 700 16px/1.26 var(--ui-body, system-ui, sans-serif);

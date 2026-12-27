@@ -1,0 +1,5 @@
+right: a double click on Next turns one page
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.
+{"step":"wall-goals","targets":{"tab-goals":[154.8203125,144.265625,232.859375,80],"tab-limits":[140.8203125,236.265625,204.859375,80],"tab-data":[140.8203125,328.265625,204.859375,80],"tab-asking":[140.8203125,420.265625,204.859375,80],"tab-bell":[140.8203125,512.265625,204.859375,80],"goal-thrift":[505.5,136.265625,441.78125,98],"goal-people":[505.5,250.265625,441.78125,98],"goal-pleased":[505.5,366.265625,441.78125,98],"disc":[690.390625,503.703125,72,72],"old":[375.734375,691,251.46875,38],"on":[1145.9921875,657,223.890625,56]},"busy":false}
+picture 01-stopped.jpg | To save power, Abacus gave Far Ridge no heat, so Tomas is sitting in three coats with a hot water bottle.
+1 FAULTS

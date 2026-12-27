@@ -1,0 +1,33 @@
+picture 01-board.jpg, step board
+passes: 6 cards on the board
+picture 02-card-large.jpg, step board
+passes: the first prompt is the writer's, word for word
+picture 03-q1.jpg, step q1
+picture 04-q1-yes.jpg, step q1
+passes: the second prompt is the record's
+picture 05-q2.jpg, step q2
+picture 06-q2-hint.jpg, step q2
+picture 07-q2-other.jpg, step q2
+picture 08-q2-yes.jpg, step q2
+passes: the third prompt is the record's
+picture 09-q3.jpg, step q3
+picture 10-q3-other.jpg, step q3
+picture 11-q3-shown.jpg, step q3
+picture 12-after.jpg, step after
+picture 13-postcard.jpg, step postcard
+passes: the stamp is false
+picture 14-send.jpg, step send
+picture 15-stutter.jpg, step stutter
+picture 16-stutter-2.jpg, step stutter-2
+picture 17-choices.jpg, step choices
+picture 18-my-discoveries.jpg, step choices
+kept [{"answers":[0,2,1],"hints":[false,true,false],"seen":true},"{\"attempt\":1,\"complete\":true,\"badge\":\"martian-farmer\",\"postcard\":true,\"stamp\":false}",84787]
+passes: the first answer to each question is kept
+counts {"moveOn":1,"decisions":3,"nexts":4,"longestWait":3.7,"firstAction":31.2}
+FAULT: stopped: nothing to press: finish, and there are 
+picture 19-stopped.jpg, step choices
+counts {"moveOn":1,"decisions":3,"nexts":4,"longestWait":3.7,"firstAction":31.2}
+record {"band":{"colour":"coral","planted":4},"tuner":{"tomato":{"tests":[],"kept":{"W":2,"L":3,"H":3,"F":2},"byKofi":false},"lettuce":{"tests":[],"kept":{"W":3,"L":2,"H":1,"F":1},"byKofi":false},"first":{"health":8},"last":{"health":8},"tries":1},"tomato":{"runs":[{"card":"N9","start":{"W":2,"L":3,"H":3,"F":2},"path":["thin+","W+","W+","F+","F+"],"scores":[6,9,21,24,25.5,27],"end":{"size":27,"count":4,"good":0,"health":1,"tankLeft":20,"plates":3}}],"byHand":3,"tested":{"giant":true,"own":true},"sent":"own","first":{"score":27,"plates":3},"last":{"score":27,"plates":3},"tries":1},"spotter":{"case":"N9","opened":[],"looked":[],"potted":[],"tags":[{"on":"bin","kind":"small"},{"on":"tank","kind":"small"},{"on":"bottle","kind":"small"}],"wrong":0,"big":true,"first":{"tags":[{"on":"bin","kind":"small"},{"on":"tank","kind":"small"},{"on":"bottle","kind":"small"}],"big":true},"last":{"tags":[{"on":"bin","kind":"small"},{"on":"tank","kind":"small"},{"on":"bottle","kind":"small"}],"big":true},"tries":1},"remix":{"runs":[{"beads":[2,2,3,1],"end":{"kg":10,"good":8,"left":55,"health":6,"count":20,"size":5},"marks":["tick","tick","tick","tick"]}],"looked":[],"kept":{"beads":[2,2,3,1],"marks":["tick","tick","tick","tick"]},"first":{"beads":[2,2,3,1],"marks":["tick","tick","tick","tick"]},"last":{"beads":[2,2,3,1],"marks":["tick","tick","tick","tick"]},"month":1,"tries":1},"trial":{"beads":[2,2,3,1],"card":"N14","shortage":"pump","noticedAt":14,"valveClosedAt":null,"cardSwappedAt":14,"floatShut":false,"end":{"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":110,"drink":120}},"judged":true,"marks":["tick","tick","tick","tick"],"compared":false,"nextSeason":false,"pointed":null,"first":{"end":{"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":110,"drink":120}},"judged":true},"last":{"end":{"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":110,"drink":120}},"judged":true},"tries":1},"storm":{"asked":["pilar","yusuf","leila","emeka"],"tries":[],"first":{"hooks":["N6","N14","N16","N15"],"marks":["tick","tick","tick","tick"]},"last":{"hooks":["N6","N14","N16","N15"],"marks":["tick","tick","tick","tick"]}},"closing":{"answers":[0,2,1],"hints":[false,true,false],"seen":true}}
+discoveries null
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/8-closing/pictures/play-sample-1280x720-20261223-030504/sheet.jpg

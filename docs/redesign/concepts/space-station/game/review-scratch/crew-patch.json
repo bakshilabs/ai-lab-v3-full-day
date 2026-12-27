@@ -1,0 +1,2 @@
+[["5-crew-combo/level.js", "wide({ crates: 5, garden: { fitted: false } })", "((q) => { q.s.fov = 13.5; return q; })(wide({ crates: 5, garden: { fitted: false } }))"],
+ ["5-crew-combo/level.js", "who('tomas', 74, 424, 380,", "who('tomas', 112, 430, 340,"]]

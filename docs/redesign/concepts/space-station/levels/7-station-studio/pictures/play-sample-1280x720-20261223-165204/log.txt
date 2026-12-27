@@ -1,0 +1,26 @@
+picture 01-invite.jpg step invite
+picture 02-rooms.jpg step rooms
+picture 03-held-room.jpg step rooms
+picture 04-colours.jpg step rooms
+picture 05-greenhouse.jpg step crew
+picture 06-telescope.jpg step crew
+picture 07-three.jpg step crew
+the world {"v":1,"from":{"colour":"green","emblem":"leaf"},"rooms":[{"kind":"hub","place":[3,1],"colour":null,"things":[null,null,null]},{"kind":"dome","place":[3,2],"colour":null,"things":[null,null,null]},{"kind":"lab","place":[4,1],"colour":null,"things":[null,null,null]},{"kind":"bunk","place":[2,1],"colour":null,"things":[null,null,null]},{"kind":"garden","place":[1,1],"colour":"green","things":[null,null,null]},{"kind":"green","place":[1,0],"colour":"pink","things":["plants","lamps",null]},{"kind":"view","place":[5,1],"colour":"teal","things":["scope",null,null]},{"kind":"bunk","place":[4,0],"colour":"teal","things":["bag",null,null]}],"crew":[{"who":"bob1","room":"1,0"},{"who":"noor","room":"1,1"},{"who":"zara","room":"5,1"},{"who":"tomas","room":"4,0"}],"card":true}
+picture 08-crew.jpg step crew
+picture 09-undone.jpg step crew
+picture 10-orbit-1.jpg step crew
+picture 11-orbit-2.jpg step crew
+picture 12-orbit-3.jpg step crew
+picture 13-orbit-4.jpg step crew
+found as it was left: true
+picture 14-opened-again.jpg step invite
+picture 15-sure.jpg step invite
+picture 16-reset.jpg step invite
+rooms after starting again: 5 the record is the same: true
+counts {"moveOn":0,"decisions":0,"nexts":0,"firstAction":null,"longestWait":0}
+seconds on the level clock, held places left out 126
+stored 
+discoveries 
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/7-station-studio/pictures/play-sample-1280x720-20261223-165204/sheet.jpg
+no page errors

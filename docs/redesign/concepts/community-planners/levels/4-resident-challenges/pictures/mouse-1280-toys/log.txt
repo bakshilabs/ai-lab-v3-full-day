@@ -1,0 +1,13 @@
+ok    a double click on "Next" skipped no bubble
+ok    moved  toy building at 1183,302 (18 thing)
+ok    moved  toy tree at 923,294 (19 thing)
+ok    moved  toy piece at 487,393 (1 thing)
+note  did not move  toy lamp at 965,284
+note  did not move  toy piece at 341,254
+note  did not move  toy piece at 490,254
+FAULT 3 toys answered the mouse
+ok    after the toys: Florence says "[N1]"
+note  only the toys were asked for
+STOPPED only the toys were asked for
+mouse: 1 pictures, 1 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/4-resident-challenges/pictures/mouse-1280-toys/sheet.jpg

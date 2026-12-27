@@ -1,0 +1,11 @@
+picture 01-rows-5.jpg, step rows
+{"rows":5,"far":[58.06504495004627,21.733955100328103],"near":[110,71.27015907630715],"onScreen":1,"farEdge":294.13302244983595}
+picture 02-rows-4.jpg, step rows
+{"rows":4,"far":[58.94882233484699,28.000740192551348],"near":[110,87.36360271852038],"onScreen":1,"farEdge":290.9996299037243}
+picture 03-rows-3.jpg, step rows
+{"rows":3,"far":[60.5561282938504,39.3980006291211],"near":[110,113.06019993708793],"onScreen":1,"farEdge":285.3009996854394}
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/7-greenhouse-studio/pictures/camera-1280x720-20261223-024715/sheet.jpg

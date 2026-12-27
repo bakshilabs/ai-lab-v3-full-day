@@ -1,0 +1,8 @@
+picture 01-told-1.jpg | told-1 | next: next | Your call sign is your test pattern. Send it to a place, and you can see what really arrives there.
+FAULT b-bubble b-card left over lever; b-bubble b-card left over home
+FAULT dish-0 and dish-1 overlap; dish-0 and dish-2 overlap; dish-0 and press-corner-btn  overlap; dish-1 and dish-2 overlap; dish-1 and press-corner-btn  overlap; dish-2 and press-corner-btn  overlap; test and again overlap; evening and again overlap
+picture 02-closeup-canyon.jpg | closeup-canyon | next: place-crater | The pattern that goes into Canyon Mast is not the pattern that comes out. The mast’s lamp shows nothing wrong.
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":16457.39999999944}
+record null
+discoveries []
+2 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/3-relay-repair/pictures/try-ats-1280x720-20261223-041930

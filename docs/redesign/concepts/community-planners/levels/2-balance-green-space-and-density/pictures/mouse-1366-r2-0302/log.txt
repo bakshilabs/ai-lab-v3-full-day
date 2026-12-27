@@ -1,0 +1,27 @@
+ok    a double click turns one page and not two: told-2
+ok    page 3 is not skipped: told-3
+ok    the yard: the band is not empty
+note  passed over and clicked 8 toys: {"tower":1,"person":6,"piece":1,"bird":6}
+ok    the toys changed no frame
+ok    the washing basket rocks when it is clicked: 0.219
+ok    clicks on labels do nothing
+ok    the card "notice" is off the slip
+ok    the card "notice" is on the slip
+ok    the plan: the band is not empty
+ok    a double click on "Ask Florence" does not also use the plan
+ok    the plan is used once
+note  4 clicks during the first Saturday
+ok    one press made one Saturday
+ok    the result: the band is not empty
+ok    the ring at the foot of frame 0 is there while the pointer is on the frame
+ok    the frames of plots 0 and 8 changed places: 444444440 became 044444444
+note  2 clicks during the second Saturday
+ok    two Saturdays
+ok    a photograph: the band is not empty
+note  the slip had gone before it could be measured
+ok    not happy: the band is not empty
+note  9 clicks during the building
+discoveries {"v":1,"got":{"poles.mix":1},"card":0,"told":0}
+ok    after "Skip the instructions": the band is not empty
+mouse at 1366 by 768: 8 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/2-balance-green-space-and-density/pictures/mouse-1366-r2-0302/sheet.jpg

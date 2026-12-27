@@ -1,0 +1,52 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-2-show-me.jpg step told-2
+picture 04-morning.jpg step morning
+picture 05-card-path.jpg step morning
+picture 06-spill.jpg step spill
+picture 07-stop-carry.jpg step running
+picture 08-card-latch.jpg step running
+picture 09-running.jpg step running
+picture 10-gather.jpg step gather
+picture 11-gathered.jpg step gather
+picture 12-grip.jpg step grip
+picture 13-grip-missed.jpg step grip
+picture 14-carry-start.jpg step carry
+picture 15-carry-middle.jpg step carry
+picture 16-carry-end.jpg step bolts
+picture 17-bolts.jpg step bolts
+picture 18-hose.jpg step hose
+the clock at the hose 185 {"caught":6,"by":"astronauts","dark":false,"worked":35}
+picture 19-hose-choice.jpg step hose
+picture 20-hose-asked.jpg step hose-asked
+picture 21-sleep.jpg step sleep
+picture 22-five-sunrises.jpg step five-sunrises
+picture 23-lit.jpg step lit
+picture 24-result.jpg step result
+picture 25-day-2-card-path.jpg step morning
+picture 26-day-2-spill.jpg step spill
+picture 27-day-2-card-latch.jpg step running
+picture 28-day-2-running.jpg step running
+picture 29-day-2-gather.jpg step gather
+picture 30-day-2-gathered.jpg step gather
+picture 31-day-2-grip.jpg step grip
+picture 32-day-2-carry-start.jpg step carry
+picture 33-day-2-carry-middle.jpg step carry
+picture 34-day-2-carry-end.jpg step bolts
+picture 35-day-2-bolts.jpg step bolts
+picture 36-day-2-hose.jpg step hose
+the clock at the hose 151.5 {"caught":6,"by":"astronauts","dark":true,"worked":35}
+picture 37-day-2-hose-choice.jpg step hose
+picture 38-day-2-hose-asked.jpg step hose-asked
+picture 39-day-2-sleep.jpg step sleep
+picture 40-day-2-five-sunrises.jpg step five-sunrises
+picture 41-day-2-lit.jpg step lit
+picture 42-day-2-result.jpg step result
+the record {"first":{"given":[["unload","robots"],["path","florence"],["jars","robots"],["carry","astronauts"],["carry","robots"],["latch","astronauts"],["spill","astronauts"],["bolt","robots"]],"stops":2,"spill":{"by":"astronauts","caught":6},"boltedBefore":"third","asked":true,"hose":"sleep","dark":false},"shown":{"given":[["unload","robots"],["path","florence"],["jars","robots"],["carry","robots"],["latch","astronauts"],["spill","astronauts"],["bolt","robots"]],"stops":1,"spill":{"by":"astronauts","caught":6},"boltedBefore":"second","asked":true,"hose":"sleep","dark":true}}
+counts {"moveOn":2,"decisions":35,"nexts":8,"firstAction":45.1,"longestWait":24.6}
+seconds on the level clock, held places left out 607
+stored {"day":{"first":{"given":[["unload","robots"],["path","florence"],["jars","robots"],["carry","astronauts"],["carry","robots"],["latch","astronauts"],["spill","astronauts"],["bolt","robots"]],"stops":2,"spill":{"by":"astronauts","caught":6},"boltedBefore":"third","asked":true,"hose":"sleep","dark":false},"shown":{"given":[["unload","robots"],["path","florence"],["jars","robots"],["carry","robots"],["latch","astronauts"],["spill","astronauts"],["bolt","robots"]],"stops":1,"spill":{"by":"astronauts","caught":6},"boltedBefore":"second","asked":true,"hose":"sleep","dark":true}}}
+discoveries 
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/6-station-expansion-day/pictures/play-again-1280x720-20261223-150510/sheet.jpg
+no page errors

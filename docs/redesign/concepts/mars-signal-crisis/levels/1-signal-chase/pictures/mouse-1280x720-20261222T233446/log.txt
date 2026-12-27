@@ -1,0 +1,10 @@
+pass  toy 0 at 188, 282: thing 0 nodded
+pass  toy 1 at 1166, 280: thing 1 nodded
+pass  toy 2 at 454, 149: thing 2 nodded
+pass  toy 3 at 906, 112: thing 3 nodded
+FAIL  toy 4 at 499, 265: nothing moved
+pass  toy 5 at 715, 333: thing 5 nodded
+FAIL  toy 6 at 886, 265: nothing moved
+FAIL  toy 7 at 715, 157: nothing moved
+pass  toy 14 at 587, 423: thing 14 nodded
+FAIL  6 living things answered the pointer

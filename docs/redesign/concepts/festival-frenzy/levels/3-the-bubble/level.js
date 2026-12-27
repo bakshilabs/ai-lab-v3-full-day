@@ -140,13 +140,15 @@ function markNext() { if (S.busy) return setNext(null);
 
 // ---- laying out the furniture over the picture, every picture ---------------------------------------------------------------------------------
 function layout() { const w = view.clientWidth, h = view.clientHeight;
-  Object.assign(dial.style, { left: `${w - 300 - 6}px`, top: `${h - 248 - 74}px` });
+  Object.assign(dial.style, { left: `${w - 300 - 16}px`   /* (round 4) 16 from the right edge, so "3 in 4 new" stands clear of it */, top: `${h - 248 - 74}px` });
   Object.assign(putBack.style, { left: `${w - 16 - putBack.offsetWidth}px`, top: `${h - 16 - putBack.offsetHeight}px` });
   if (S.mode === 'hour' || S.mode === 'end') return;
-  for (const id of OUTSIDE) { const p = PLACES[id], [x, y] = scr(placeMid[id]); Object.assign(p.ring.style, { left: `${x}px`, top: `${y}px` });
+  for (const id of OUTSIDE) { const p = PLACES[id], [x0, y0] = scr(placeMid[id]), x = Math.max(63, Math.min(w - 63, x0)), y = Math.max(63, Math.min(h - 63, y0)); Object.assign(p.ring.style, { left: `${x}px`, top: `${y}px` });   // (round 4) every pale ring wholly inside the picture
     const wi = S.win[p.kind]; if (wi && wi.c) { const [cx, cy] = scr(wi.c), edge = wi.c.clone().addScaledVector(new THREE.Vector3().subVectors(wi.c, cam.position).cross(new THREE.Vector3(0, 1, 0)).normalize(), wi.r * wi.k), [ex, ey] = scr(edge), rr = Math.max(30, Math.hypot(ex - cx, ey - cy));
       Object.assign(p.win.style, { left: `${cx}px`, top: `${cy}px`, width: `${rr * 2 + 8}px`, height: `${rr * 2 + 8}px`, margin: `${-rr - 4}px 0 0 ${-rr - 4}px` });
-      Object.assign(p.tag.style, { left: `${cx + rr * 0.62}px`, top: `${cy + rr * 0.62}px` }); wi.px = { x: cx, y: cy, r: rr }; } }
+      // (round 4) the window's name stands at its lower right edge; when that would leave the picture, it stands at the window's left edge instead
+      { const tw2 = p.tag.offsetWidth || 90, th2 = p.tag.offsetHeight || 28, right = cx + rr * 0.62 + tw2 <= w - 12;
+        Object.assign(p.tag.style, { left: `${Math.max(12, right ? cx + rr * 0.62 : cx - rr - tw2 + 4)}px`, top: `${Math.max(12, Math.min(h - th2 - 12, right ? cy + rr * 0.62 : cy + rr * 0.3))}px` }); } wi.px = { x: cx, y: cy, r: rr }; } }
   if (!bub.hidden) placeBubble(); }
 
 // ---- the soap film: windows, swelling and ripples ---------------------------------------------------------------------------------------------
@@ -398,7 +400,7 @@ async function begin() { await wait(0.1);
   switch (AT_) {
     case 'bubble': ready(); return;
     case 'outside': ready(); placeClick('climbingWall'); return;
-    case 'window': ready({ windows: ['sport'] }); stand(W.wheelPage); return;
+    case 'window': ready({ windows: (QS.get('win') || 'sport').split(',') });   /* ?win=making,music (address only) opens other windows for a picture */ stand(W.wheelPage); return;
     case 'wheel-try': S.mode = 'set'; openWindowNow('sport'); await wheelPage(); return;
     case 'wheel': ready({ windows: ['sport'], wheel: 2 }); stand(W.wheelPage); return;
     case 'hour': ready({ windows: ['music', 'making'], wheel: 3 }); giveHour(); return;

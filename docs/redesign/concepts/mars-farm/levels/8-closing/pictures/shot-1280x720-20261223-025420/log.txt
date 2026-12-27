@@ -1,0 +1,22 @@
+FAULT: board: Florence's box is empty
+picture 01-board.jpg, step board
+FAULT: q1: Florence's box is empty
+picture 02-q1.jpg, step q1
+FAULT: q2: Florence's box is empty
+picture 03-q2.jpg, step q2
+FAULT: q3: Florence's box is empty
+picture 04-q3.jpg, step q3
+FAULT: q1-shown: Florence's box is empty
+picture 05-q1-shown.jpg, step q1-shown
+picture 06-after.jpg, step after
+picture 07-postcard.jpg, step postcard
+picture 08-stamp.jpg, step stamp
+FAULT: send: Florence's box is empty
+picture 09-send.jpg, step send
+picture 10-stutter.jpg, step stutter
+picture 11-choices.jpg, step choices
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+6 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/8-closing/pictures/shot-1280x720-20261223-025420/sheet.jpg

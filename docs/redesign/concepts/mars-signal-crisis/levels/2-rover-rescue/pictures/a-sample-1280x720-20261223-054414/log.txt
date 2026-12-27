@@ -1,0 +1,11 @@
+picture 01-title.jpg | told-1 | next: next | Pebble is carrying a new camera lens to the Cliff Station, and it has two orders on its board.
+picture 02-told-1.jpg | told-1 | next: next | Pebble is carrying a new camera lens to the Cliff Station, and it has two orders on its board.
+picture 03-told-2.jpg | told-2 | next: next | A rover obeys the newest order that carries the crest. Click an order to see where it came from.
+picture 04-try.jpg | try | next: stamp | The stamp cancels an order. Drag it onto a card, or click the stamp and then the card. Nothing reaches Pebble until you send the message.
+picture 05-try-stamped.jpg | try | next: nothing | The stamp cancels an order. Drag it onto a card, or click the stamp and then the card. Nothing reaches Pebble until you send the message.
+FAULT stopped: frame.waitForFunction: Timeout 120000ms exceeded.
+picture 06-stopped.jpg | try | next: nothing | The stamp cancels an order. Drag it onto a card, or click the stamp and then the card. Nothing reaches Pebble until you send the message.
+counts {"moveOn":0,"next":2,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":{"what":"next","ms":32344},"t0":8482.799999998882}
+record 
+discoveries []
+1 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/2-rover-rescue/pictures/a-sample-1280x720-20261223-054414

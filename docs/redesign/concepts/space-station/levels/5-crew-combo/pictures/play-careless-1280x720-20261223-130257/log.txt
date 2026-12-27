@@ -1,0 +1,21 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-2b.jpg step told-2b
+picture 04-told-3.jpg step told-3
+picture 05-told-3-show-me.jpg step told-3
+picture 06-told-4.jpg step told-4
+picture 07-plan.jpg step plan
+picture 08-florence-has-no-hands.jpg step plan
+picture 09-plan-full.jpg step plan
+picture 10-astronauts-early.jpg step run
+picture 11-astronauts-late.jpg step run
+picture 12-astronauts-result.jpg step result
+picture 13-goodnight.jpg step end
+step after Go on: end
+counts {"moveOn":2,"decisions":10,"nexts":5,"firstAction":93.9,"longestWait":49.1}
+seconds on the level clock, held places left out 177
+stored {"crew":{"runs":1,"first":{"plan":{"A":"astronauts","B":"astronauts","C":"astronauts","D":"astronauts","E":"astronauts","F":"astronauts"},"finished":1,"stopped":0,"idle":{"astronauts":0,"robots":90,"florence":90}},"shown":{"plan":{"A":"astronauts","B":"astronauts","C":"astronauts","D":"astronauts","E":"astronauts","F":"astronauts"},"finished":1,"stopped":0,"idle":{"astronauts":0,"robots":90,"florence":90}}}}
+discoveries 
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/5-crew-combo/pictures/play-careless-1280x720-20261223-130257/sheet.jpg
+no page errors

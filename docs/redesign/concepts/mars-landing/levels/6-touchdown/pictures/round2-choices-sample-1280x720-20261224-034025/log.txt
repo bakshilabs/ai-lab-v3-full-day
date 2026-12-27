@@ -1,0 +1,14 @@
+picture 01-rise-choice.jpg | step choice | outline on nothing
+picture 02-rise-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+rise | button: 8 per cent fuel | result: oled Beady. This used 8 per cent of the fuel, and 56 per cent is left.
+picture 03-set-choice.jpg | step choice | outline on nothing
+picture 04-set-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+set | button: 16 per cent fuel | result: you chose. This used 16 per cent of the fuel, and 48 per cent is left.
+picture 05-aside-choice.jpg | step choice | outline on nothing
+picture 06-aside-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+aside | button: 17 per cent fuel | result: you chose. This used 17 per cent of the fuel, and 47 per cent is left.
+clear ground, buttons: Rise and wait 8 per cent fuel | Set down now 4 per cent fuel | Move aside now 17 per cent fuel
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null,"failed":0}
+record {"touchdown":{"truth":"clear","order":["rise","set","aside"]}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/6-touchdown/pictures/round2-choices-sample-1280x720-20261224-034025/sheet.jpg | pictures 6 | slips 0 | faults 0

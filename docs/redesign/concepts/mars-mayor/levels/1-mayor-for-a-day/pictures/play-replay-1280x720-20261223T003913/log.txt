@@ -1,0 +1,7 @@
+right: the level knows that it is played again
+order 5 6 8 3 1 2 4 7
+right: the order is shuffled
+right: the clock has 15 seconds (15)
+picture 01-replay-card.jpg | This job is about shutting the outer doors before the dust comes.
+picture 02-result-5.jpg | Noor ran to the lever, and the doors shut after 6 minutes.
+No faults.

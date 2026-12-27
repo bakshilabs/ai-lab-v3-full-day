@@ -41,6 +41,13 @@ const OBS = obstacles(ground), P = places(ground, OBS), ROPES = buildRopes(R, P,
   for (const k of (QS.get('hideg') || '').split(/[,_]/).filter(Boolean)) { const o = ground[k]; const g = o && (o.isObject3D ? o : o.g || o.root); if (g) g.visible = false; } }
 const alive = makeAlive(s); alive.ground(ground); alive.add(tip, 'tip'); alive.add(marlo, 'person'); alive.add(people.luna, 'performer'); for (const b of people.badgers) alive.add(b, 'performer');
 let HOUR = 19.5; ground.setHour(HOUR);
+// (round 4) Tip's shout seen on the ground: three thin rings of pale light spread from the foot of the Lookout each time the megaphone is set and each
+// time a plan is held; they reach further the louder it is. ?rings=quiet|normal|loud (address only) holds them part-way for a still picture
+const RINGS = { reach: { quiet: 16, normal: 30, loud: 50 }, list: [], t0: -99, level: 'normal', hold: QS.get('rings') };
+for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.RingGeometry(0.972, 1, 120), new THREE.MeshBasicMaterial({ color: '#fff3cf', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(WHO.tip[0], 0.16, WHO.tip[1]); m.visible = false; m.renderOrder = 2; R.add(m); RINGS.list.push(m); }
+let ringNow = 0; function shout(level) { RINGS.level = level; RINGS.t0 = ringNow; }
+function ringTick(t) { ringNow = t; const reach = RINGS.reach[RINGS.hold || RINGS.level] || 30;
+  RINGS.list.forEach((m, i) => { const u = RINGS.hold ? [0.85, 0.6, 0.35][i] : (t - RINGS.t0 - i * 0.4) / 1.8; if (u <= 0 || u >= 1) { m.visible = false; return; } const r = 2 + (reach - 2) * (1 - (1 - u) * (1 - u)); m.visible = true; m.scale.setScalar(r); m.material.opacity = 0.7 * (1 - u); }); }
 
 // ---- the overlay over the picture ----------------------------------------------------------------------------------------------------------------
 const ov = document.createElement('div'); ov.id = 'ov'; view.append(ov); if (QS.get('ui') === 'off') ov.style.visibility = 'hidden';
@@ -215,7 +222,7 @@ const liveAt = (p) => resultOf(D).v.places.find((q) => q.place === p).n;
 // ---- the lever and the switches ------------------------------------------------------------------------------------------------------------------
 function drawControls() { plates.forEach((b, k) => b.classList.toggle('on', MEGA[k] === D.megaphone)); swLuna.classList.toggle('on', D.lunaStage === 'main'); swTwo.classList.toggle('on', !!D.secondShow);
   tip.megaphone(D.megaphone === 'loud' ? 1 : D.megaphone === 'normal' ? 0.6 : 0.25); secondSlip.hidden = !D.secondShow; }
-function setMega(m, by) { if (by === 'child' && !canTouchDesk()) return tooEarly(); if (by === 'child' && S.mode !== 'desk') return; if (D.megaphone === m) return; D.megaphone = m; drawControls(); snd.clack();
+function setMega(m, by) { if (by === 'child' && !canTouchDesk()) return tooEarly(); if (by === 'child' && S.mode !== 'desk') return; if (D.megaphone === m) return; D.megaphone = m; drawControls(); snd.clack(); shout(m);
   const k = MEGA.indexOf(m); setTimeout(() => notes(k), 150); if (by === 'child') { C.decisions++; firstActed(); pressed(); } changed(by); }
 const notes = (k) => { const v = [1, 0.55, 0.25][k]; [784, 988, 1175].forEach((f, i) => setTimeout(() => { try { snd.tink(4 + i * 3, v < 0.5); } catch (e) { /* no sound */ } }, i * 120)); if (k === 0) snd.tip(); tip.sing(0.8); };
 function setSwitch(which, by = 'child') { if (by === 'child' && (!canTouchDesk() || S.mode !== 'desk')) return tooEarly(); if (which === 'lunaStage') { D.lunaStage = D.lunaStage === 'main' ? 'little' : 'main'; actsCross(); } else D.secondShow = !D.secondShow;
@@ -252,7 +259,7 @@ function tooEarly() { snd.tick(); if (S.busy && S.mode === 'count') sayNow(stand
 function clearResult() { if (!S.result) return; S.result = null; rounds.hidden = true; drawCounts(null); if (S.mode === 'desk') stand(S.plansAsked ? W.plans : W.desk1); drawHeld(); markNext(); }
 async function holdPlan() { if (S.busy) return tooEarly(); if (S.mode !== 'desk') return; pressed(); firstActed(); C.decisions++; closeWhy(); S.chosen = null; drawSlats();
   if (flock.paused) togglePause(); const repeat = S.held > 0, d = copyDesk(D); S.mode = 'count'; setStep('hold'); setBusy(true); alive.testing(true); clearResult();
-  stand(repeat ? [W.twice, W.counting] : [W.counting]); flock.setDesk(d);
+  stand(repeat ? [W.twice, W.counting] : [W.counting]); flock.setDesk(d); shout(d.megaphone);
   // the light dims one step towards dusk while the crowd settles
   const h0 = HOUR, h1 = Math.min(20.6, HOUR + 0.12); const sec = repeat ? 4 : 8; await tw(sec, (u) => { HOUR = h0 + (h1 - h0) * u; if (Math.floor(u * 20) !== Math.floor((u - 0.0001) * 20)) ground.setHour(HOUR); }); ground.setHour(HOUR);
   // anyone still on the way takes their place
@@ -317,6 +324,9 @@ async function theEnd() { if (S.busy) return; closeWhy(); setStep('end'); S.mode
   const kept = S.lastHeld ? copyDesk(S.lastHeld) : null, r = kept ? resultOf(kept) : null;
   if (kept) { Object.assign(REC, kept); REC.last = { outside: r.outside, missed: r.missed, nobody: r.nobody }; } save();
   // the counts at the end are the kept plan's, with their marks, so that they always agree with Florence's closing sentence
+  // (round 4) the crowd of the last picture is the kept plan's, standing in its places, so that every place shows its count: a child who pressed
+  // "Finish" while the figures were still walking used to see counts frozen part-way, some of them missing
+  if (kept) { if (flock.paused) flock.pause(false); D = copyDesk(kept); drawSlats(); boardShow(); drawControls(); PL.placeActs(D.lunaStage); flock.setDesk(D, { instant: true }); live = flock.counted(D); }
   if (r) { live = { ...live, outside: r.outside, missed: r.missed, nobody: r.nobody }; drawCounts(r.marks); }
   for (const e of [desk, lever, switches, holdBtn, backBtn, heldEl, rounds]) e.style.visibility = 'hidden';
   marlo.pose('stand'); marlo.look([-6, 0, -6]);
@@ -328,7 +338,7 @@ async function theEnd() { if (S.busy) return; closeWhy(); setStep('end'); S.mode
 
 // ---- the loop ----------------------------------------------------------------------------------------------------------------------------------
 let countT = 0;
-s.tick = (t, dt) => { ground.tick(t, dt); tip.tick(t, dt); alive.tick(t, dt); for (const p of [marlo, people.luna, ...people.badgers]) p.tick(t, dt); flock.step(t, dt);
+s.tick = (t, dt) => { ground.tick(t, dt); tip.tick(t, dt); ringTick(t); alive.tick(t, dt); for (const p of [marlo, people.luna, ...people.badgers]) p.tick(t, dt); flock.step(t, dt);
   countT += dt; if (countT > 0.25 && !flock.paused && S.mode !== 'end') { countT = 0; if (!S.result) { live = flock.counted(D); drawCounts(null); } else { const n = flock.counted(D); live.at = n.at; } }
   layout(); };
 

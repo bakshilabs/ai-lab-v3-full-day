@@ -1,0 +1,14 @@
+== opening
+picture 001-opening-title.jpg | 
+FAULT: the band is empty at title
+picture 002-opening-the-city-rises-1.jpg | 
+FAULT: the band is empty at the-city-rises-1
+picture 003-opening-the-city-rises-2.jpg | 
+FAULT: the band is empty at the-city-rises-2
+picture 004-opening-the-city-rises-3.jpg | 
+FAULT: the band is empty at the-city-rises-3
+picture 005-opening-the-city-rises-4.jpg | 
+FAULT: the band is empty at the-city-rises-4
+FAULT: stopped: frame.waitForFunction: Target page, context or browser has been closed
+   7.3 minutes on this machine, 6 faults so far
+FAULT no way on at the end of opening

@@ -1,0 +1,60 @@
+picture 01-told-1.jpg | These residents have come to talk about the trams. Some of them have been waiting a long time.
+waited 30 s on page 1: the words did not change
+picture 02-told-2.jpg | Click a resident to hear what they have to say.
+waited 30 s on page 2: the words did not change
+picture 03-told-2-heard.jpg | Click a resident to hear what they have to say.
+picture 04-told-3.jpg | Click a stop on the map to see its board. Change the rule if you like, and press the big button to run a week of trams.
+waited 30 s on page 3: the words did not change
+right: the outline is on the first resident not yet heard (who-jo)
+picture 05-why.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+waited 30 s on the sentence about the count: the words did not change
+right: jo's speech covers no face
+picture 06-hear-jo.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+right: after two residents and one stop the outline is on the round button (go)
+picture 07-slip.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+the slip "You put the boards of two tram stops side by side to compare them." covers nothing that can be pressed
+right: a slip for two boards side by side
+picture 08-two-stops.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+picture 09-notebook.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+picture 10-week-a-a.jpg | Send the trams so that most riders get a short wait, and have no trams at night.
+picture 11-result-a-a.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+right: the opening rule: 36 pleased and 55 minutes at Far Ridge
+right: nothing has the outline after a result without three ticks ()
+picture 12-gap-1.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+right: the rings are hidden while a gap is open
+picture 13-result-b-a.jpg | Of the riders, 44 of 58 were pleased, but people at Far Ridge waited 70 minutes and the night shift had to walk.
+right: 44 pleased and 70 minutes at Far Ridge
+right: dalia's speech covers no face
+picture 14-slip.jpg | Of the riders, 44 of 58 were pleased, but people at Far Ridge waited 70 minutes and the night shift had to walk.
+the slip "You heard two residents who wanted different things at night." covers nothing that can be pressed
+right: a slip for hearing two people who want different things
+picture 15-gap-2.jpg | Click a stop on the map to see its board. Change the rule if you like, and press the big button to run a week of trams.
+right: the rings are hidden while a gap is open
+picture 16-week-c-c.jpg | Nobody waited longer than 15 minutes and the quiet tram suited everyone, although the wait in the Square went from 3 minutes to 6.
+the slip came and went while a picture was being taken, and the discovery is on the device (3)
+right: a slip for the changed rule
+picture 17-result-c-c.jpg | Nobody waited longer than 15 minutes and the quiet tram suited everyone, although the wait in the Square went from 3 minutes to 6.
+right: three ticks, and the outline is on the story button
+picture 18-first-try-again.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+picture 19-bunting.jpg | Nobody waited longer than 15 minutes and the quiet tram suited everyone, although the wait in the Square went from 3 minutes to 6.
+counts {"moveOn":2,"decisions":7,"nexts":3,"longestWait":15.9,"firstAction":72.2,"seconds":559.5}
+record {"kept":{"who":"c","night":"c"},"first":{"who":"a","night":"a","waits":{"square":3,"green":9,"night":14,"far":55},"pleased":36,"marks":{"run":"tick","share":"cross","trust":"dash"}},"shown":{"who":"c","night":"c"},"heard":["tomas","jo","dalia"],"tries":3}
+steps told-1 told-2 hear-tomas told-3 why hear-jo stop-square stop-far notebook week-a-a result-a-a gap-1 rule-ba week-b-a result-b-a hear-dalia gap-1 rule-ca gap-2 rule-cc week-c-c result-c-c result-a-a result-c-c bunting end
+on the device {"tram":{"first":{"who":"a","night":"a","waits":{"square":3,"green":9,"night":14,"far":55},"pleased":36,"marks":{"run":"tick","share":"cross","trust":"dash"}},"shown":{"who":"c","night":"c"},"heard":["tomas","jo","dalia"],"tries":3,"kept":{"who":"c","night":"c"}}} | {"v":1,"got":{"revolt.needs":1,"revolt.why":1,"revolt.revise":1},"card":0,"told":0}
+right: the kept rule and the first try are in the record
+right: moveOn is 2 (2)
+right: nexts is 3 (3)
+right: decisions is at least 5 (7)
+right: all three discoveries
+right: the record is on the device
+picture 20-skip.jpg | These residents have come to talk about the trams. Some of them have been waiting a long time.
+picture 21-week-a-b.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the bell woke Dome Gardens at night.
+picture 22-result-a-b.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the bell woke Dome Gardens at night.
+picture 23-result-c-b.jpg | Nobody waited longer than 15 minutes, but the tram bell woke Dome Gardens at night.
+picture 24-going-home.jpg | Nobody has a long wait now, but Dalia’s baby is still woken by the bell.
+picture 25-home.jpg | Nobody has a long wait now, but Dalia’s baby is still woken by the bell.
+counts {"moveOn":1,"decisions":6,"nexts":0,"longestWait":19.2,"firstAction":57.8,"seconds":219}
+record {"kept":{"who":"c","night":"b"},"first":{"who":"a","night":"a","waits":{"square":3,"green":9,"night":14,"far":55},"pleased":36,"marks":{"run":"tick","share":"cross","trust":"dash"}},"shown":{"who":"c","night":"b"},"heard":[],"tries":3}
+steps told-1 why week-a-a result-a-a gap-2 rule-ab week-a-b result-a-b gap-1 rule-cb week-c-b result-c-b home end
+on the device {"tram":{"first":{"who":"a","night":"a","waits":{"square":3,"green":9,"night":14,"far":55},"pleased":36,"marks":{"run":"tick","share":"cross","trust":"dash"}},"shown":{"who":"c","night":"b"},"heard":[],"tries":3,"kept":{"who":"c","night":"b"}}} | {"v":1,"got":{"revolt.needs":1,"revolt.why":1,"revolt.revise":1},"card":0,"told":0}
+No faults.

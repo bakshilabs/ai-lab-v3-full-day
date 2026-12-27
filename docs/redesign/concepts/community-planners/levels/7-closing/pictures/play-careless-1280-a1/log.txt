@@ -1,0 +1,17 @@
+      gather: outline on photo
+      debrief: outline on on
+ok    a double click on "Next" is one press
+ok    a double click on "Turn the page" stays in the debrief
+      debrief-after-double: outline on on
+ok    with nothing in the record for it, the sentence about Florence is left out
+      q1-of-two: outline on nothing
+      q1-other: outline on Go on
+FAULT the first press of the way on shows the whole reward
+      reward-no-stamp: outline on world
+ok    without the stamp there is no place for one, and no second side
+ok    there is no "Turn the card over"
+FAULT waited 120 seconds for button on; the step is goodbye
+      stuck-button-on: outline on world
+STOPPED stuck: button on
+careless at 1280 by 720: 7 pictures, 3 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/7-closing/pictures/play-careless-1280-a1/sheet.jpg

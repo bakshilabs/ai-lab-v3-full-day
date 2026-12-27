@@ -1,0 +1,4 @@
+picture 01-corner-strap.jpg step corner
+picture 02-corner-clamp.jpg step corner
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/2-spacewalk-fix/pictures/plan-walk-5-1366/sheet.jpg
+no page errors

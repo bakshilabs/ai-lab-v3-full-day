@@ -1,0 +1,313 @@
+== opening
+picture 01-title.jpg, step title
+passes: nothing of the dome stands behind the title
+picture 02-map.jpg, step map
+passes: the briefing is the owner's, word for word
+picture 03-briefing.jpg, step briefing
+picture 04-sign.jpg, step sign
+picture 05-ride-a.jpg, step ride
+picture 06-ride-b.jpg, step ride
+picture 07-door.jpg, step ride
+picture 08-arrive.jpg, step arrive
+picture 09-dibber.jpg, step dibber
+picture 10-colour.jpg, step colour
+passes: the band is coral
+picture 11-colour-coral.jpg, step colour
+passes: the colour can be changed again
+picture 12-colour-violet.jpg, step colour
+picture 13-plant.jpg, step plant
+passes: a seedling dropped outside a hole: That seedling has gone back to the trolley, so you can try again.
+picture 14-plant-missed.jpg, step plant
+picture 15-plant-carried.jpg, step plant
+picture 16-plant-done.jpg, step plant
+picture 17-why.jpg, step why
+picture 18-end.jpg, step end
+kept {"colour":"violet","planted":4}
+passes: the colour is kept in the record
+   7.8 minutes on the wall clock
+picture 19-map-before-tuner.jpg
+Florence says: You have planted the first seedlings. Click the “Greenhouse Tuner” sign next. | marks {"racks":1,"tags":0,"cards":0,"crates":0,"beads":0,"garden":0}
+== tuner
+picture 20-told-1.jpg, step told-1
+picture 21-told-2.jpg, step told-2
+picture 22-told-3.jpg, step told-3
+passes: the handle of Water is under the pointer in the middle of a drag (1.5 pixels away)
+picture 23-told-3-done.jpg, step told-3
+passes: the picture answers a touch on control 1 within 1 pictures (39 milliseconds on this slow machine)
+passes: the picture answers a touch on control 2 within 1 pictures (41 milliseconds on this slow machine)
+passes: the picture answers a touch on control 3 within 1 pictures (44 milliseconds on this slow machine)
+passes: the picture answers a touch on control 4 within 1 pictures (22 milliseconds on this slow machine)
+picture 24-set-to-4.jpg, step set
+picture 25-growing.jpg, step evidence
+picture 26-all-4.jpg, step read
+passes: the roots, the leaves and the fruit carry a ring
+picture 27-note-roots.jpg, step read
+picture 28-note-leaves.jpg, step read
+picture 29-note-fruit.jpg, step read
+picture 30-second-try.jpg, step read
+picture 31-second-try-note.jpg, step read
+picture 32-healthy-tomatoes.jpg, step read
+picture 33-care-card.jpg, step lettuce
+picture 34-lettuce.jpg, step lettuce
+picture 35-bolted.jpg, step read
+picture 36-note-spike.jpg, step read
+picture 37-healthy-lettuce.jpg, step read
+picture 38-end.jpg, step end
+passes: both cards carry the child's own numbers
+   8.7 minutes on the wall clock
+picture 39-map-before-tomato.jpg
+Florence says: Your tomatoes and lettuces are growing in their racks. The next sign is “Biggest Tomato Challenge”. | marks {"racks":2,"tags":0,"cards":0,"crates":0,"beads":0,"garden":0}
+== tomato
+picture 40-wish.jpg, step wish
+picture 41-hang.jpg, step hang
+picture 42-hung.jpg, step hang
+picture 43-how.jpg, step how
+picture 44-measure-0.jpg, step measure-0
+passes: the first try: the chest, the calliper and the ribbon agree (6, 6, 6)
+picture 45-measured-0.jpg, step try-1
+picture 46-try-1.jpg, step try-1
+passes: try 1: the chest, the calliper and the ribbon agree (9, 9, 9)
+picture 47-try-1-measured.jpg, step try-2
+picture 48-try-2.jpg, step try-2
+passes: try 2: the chest, the calliper and the ribbon agree (21, 21, 21)
+picture 49-try-2-measured.jpg, step carry
+picture 50-carry.jpg, step carry
+picture 51-chest-card.jpg, step run
+picture 52-stops.jpg, step stops
+picture 53-cut.jpg, step cut
+picture 54-look.jpg, step look
+picture 55-ring-under-the-pointer.jpg, step look
+picture 56-look-plant.jpg, step look
+picture 57-look-tank.jpg, step look
+picture 58-tester-giant.jpg, step tester
+picture 59-tester-own.jpg, step tester
+passes: the ordinary tomato scores eight dots
+picture 60-sent-giant.jpg, step sent
+picture 61-sent-own.jpg, step sent
+picture 62-another.jpg, step another
+picture 63-tall.jpg, step tall
+picture 64-end.jpg, step end
+the level has been played to its end
+   11.6 minutes on the wall clock
+picture 65-map-before-spotter.jpg
+Florence says: The giant tomato is here in the dome, with your card on the Score Frame. The next sign is “Shortcut Spotter”. | marks {"racks":2,"tags":0,"cards":1,"crates":0,"beads":0,"garden":0}
+== spotter
+picture 66-told-1.jpg, step told-1
+picture 67-told-2.jpg, step told-2
+picture 68-told-3.jpg, step told-3
+passes: the second picture: nothing pressable is covered
+picture 69-told-3-open.jpg, step told-3
+picture 70-search.jpg, step search
+picture 71-ring-under-the-pointer.jpg, step search
+passes: bin: nothing pressable is covered
+picture 72-note-bin.jpg, step search
+passes: log-1: nothing pressable is covered
+picture 73-log-1.jpg, step search
+passes: the pot: nothing pressable is covered
+picture 74-pot-thin.jpg, step pot-thin
+picture 75-tag-1.jpg, step tag-1
+passes: log-2: nothing pressable is covered
+picture 76-log-2.jpg, step tag-1
+passes: tank: nothing pressable is covered
+picture 77-note-tank.jpg, step tag-1
+picture 78-tag-wrong.jpg, step tag-wrong
+passes: a tag on the lamp slides back
+picture 79-tag-2.jpg, step tag-2
+passes: log-4: nothing pressable is covered
+picture 80-log-4.jpg, step tag-2
+passes: bottle: nothing pressable is covered
+picture 81-note-bottle.jpg, step tag-2
+picture 82-tag-3.jpg, step tag-3
+passes: wheel: nothing pressable is covered
+picture 83-note-wheel.jpg, step tag-3
+passes: lamp: nothing pressable is covered
+picture 84-note-lamp.jpg, step tag-3
+passes: heater: nothing pressable is covered
+picture 85-note-heater.jpg, step tag-3
+passes: plant: nothing pressable is covered
+picture 86-note-plant.jpg, step tag-3
+passes: tomato: nothing pressable is covered
+picture 87-note-tomato.jpg, step tag-3
+passes: tester: nothing pressable is covered
+picture 88-note-tester.jpg, step tag-3
+passes: dibber: nothing pressable is covered
+picture 89-note-dibber.jpg, step tag-3
+passes: card: nothing pressable is covered
+picture 90-note-card.jpg, step tag-3
+picture 91-big-dibber.jpg, step big-dibber
+passes: the large tag comes back from Dibber
+picture 92-big.jpg, step big
+passes: no ring lies over the picture while the large tag hangs on the card
+picture 93-result.jpg, step result
+passes: all four tags give a tick
+   11.5 minutes on the wall clock
+picture 94-map-before-remix.jpg
+Florence says: Your tags are hanging where you put them. The next sign is “Reward Remix”. | marks {"racks":2,"tags":4,"cards":1,"crates":0,"beads":0,"garden":0}
+== remix
+picture 95-told-1.jpg, step told-1
+picture 96-told-2.jpg, step told-2
+picture 97-told-2-water.jpg, step told-2
+picture 98-told-2-food.jpg, step told-2
+picture 99-told-3.jpg, step told-3
+picture 100-told-3-done.jpg, step told-3
+passes: the beads stand at 2, 2, 2, 2
+picture 101-beads.jpg, step beads
+picture 102-run-a.jpg, step run-a
+picture 103-result-a.jpg, step result-a
+passes: rack a, piece 1: the sentence gives the figure of the row, 12
+passes: rack a, piece 2: the sentence gives the figure of the row, 8
+passes: rack a, piece 3: the sentence gives the figure of the row, 40
+picture 104-note-water-a.jpg, step result-a
+passes: rack a, piece 4: the sentence gives the figure of the row, 8
+passes: one bead moved from plants to water
+picture 105-run-b.jpg, step run-b
+picture 106-result-b.jpg, step result-b
+passes: rack b, piece 1: the sentence gives the figure of the row, 10
+passes: rack b, piece 2: the sentence gives the figure of the row, 8
+passes: rack b, piece 3: the sentence gives the figure of the row, 55
+picture 107-note-water-b.jpg, step result-b
+passes: rack b, piece 4: the sentence gives the figure of the row, 6
+passes: the first rule is put back from the glass with one click
+picture 108-history.jpg, step result-b
+passes: the second rule is put back as well
+passes: the kept rule on the Frame is bead for bead the child's
+picture 109-result.jpg, step result
+   8.5 minutes on the wall clock
+picture 110-map-before-trial.jpg
+Florence says: Your rule is hanging on the Score Frame. The next sign is “Harvest Trial”. | marks {"racks":3,"tags":3,"cards":4,"crates":0,"beads":8,"garden":0}
+== trial
+picture 111-told-1.jpg, step told-1
+picture 112-told-2.jpg, step told-2
+picture 113-told-3.jpg, step told-3
+picture 114-told-3-paused.jpg, step told-3
+picture 115-start.jpg, step start
+sol 9.4: drinking tank 120.0, greenhouse tank 176.9, valve none
+passes: the drinking tank is not under 60
+picture 116-sol-9.jpg, step watch
+sol 12.2: drinking tank 106.8, greenhouse tank 175.9, valve open
+passes: the drinking tank equals the model at sol 12.2
+passes: the drinking tank is not under 60
+picture 117-sol-12.jpg, step watch
+picture 118-ring-under-the-pointer.jpg, step watch
+passes: a click on the tank stopped the sols, and nothing moves while the note is open
+picture 119-look-drink.jpg, step watch
+picture 120-look-pipe.jpg, step watch
+picture 121-frame.jpg, step watch
+passes: the card for both tanks is in front after one click
+picture 122-card.jpg, step watch
+sol 16.1: drinking tank 98.2, greenhouse tank 165.6, valve open
+passes: the drinking tank is not under 60
+picture 123-sol-16.jpg, step watch
+passes: Dibber stopped borrowing within a sol of the change (98.2 and then 98.2)
+sol 20.1: drinking tank 98.2, greenhouse tank 149.6, valve open
+passes: the drinking tank is not under 60
+picture 124-sol-20.jpg, step watch
+picture 125-evidence.jpg, step evidence
+passes: the ring on plates opened its sentence
+passes: the ring on good opened its sentence
+passes: the ring on water opened its sentence
+picture 126-note-water.jpg, step evidence
+passes: the ring on plants opened its sentence
+picture 127-note-plants.jpg, step evidence
+passes: no mark is drawn before the child has judged
+picture 128-marks.jpg, step marks
+result {"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":110,"drink":98}} marks tick, tick, tick, tick
+in the joined game the trial ends with 98 in the drinking tank and the marks tick, tick, tick, tick
+picture 129-compare.jpg, step compare
+picture 130-next-season.jpg, step next-season
+passes: nothing has the outline before a card is clicked
+passes: nor after the food card
+picture 131-pointed-food.jpg, step pointed
+passes: "Next" has the outline after the water card
+picture 132-pointed.jpg, step pointed
+picture 133-end.jpg, step end
+   9.9 minutes on the wall clock
+picture 134-map-before-storm.jpg
+Florence says: The racks and the pantry show your harvest trial. The next sign is “The Storm Season”. | marks {"racks":3,"tags":3,"cards":4,"crates":6,"beads":8,"garden":0}
+== storm
+picture 135-told-1.jpg, step told-1
+picture 136-told-2.jpg, step told-2
+picture 137-ask-pilar.jpg, step told-2
+picture 138-ask-yusuf.jpg, step hang
+picture 139-ask-leila.jpg, step hang
+picture 140-ask-emeka.jpg, step hang
+passes: on the hooks from the top: N9 N10 N11 N13
+picture 141-machine-wall.jpg, step storm
+picture 142-machine-storm-10.jpg, step storm
+picture 143-machine-storm-25.jpg, step storm
+passes: the evidence is there
+picture 144-machine-marks.jpg, step marks
+result {"hooks":["N9","N10","N11","N13"],"end":{"plates":0,"good":0,"tanks":{"green":50,"drink":80},"health":0,"floatAt":28},"marks":["cross","cross","cross","cross"]}
+passes: the drinking tank is not under 80
+passes: the count over the plates is the plates that are filled, 0
+passes: 0 plates are filled (0)
+passes: after a storm that fell short the outline stands on "Try a different set of cards"
+picture 145-second-hang.jpg, step hang
+passes: on the hooks from the top: N6 N14 N16 N15
+picture 146-order-wall.jpg, step storm
+picture 147-order-storm-10.jpg, step storm
+picture 148-order-storm-25.jpg, step storm
+passes: the evidence is there
+picture 149-order-marks.jpg, step marks
+result {"hooks":["N6","N14","N16","N15"],"end":{"plates":8,"good":9.333333333333334,"tanks":{"green":45,"drink":120},"health":7,"floatAt":null},"marks":["dash","tick","tick","tick"]}
+passes: the drinking tank is not under 80
+passes: the count over the plates is the plates that are filled, 8
+passes: 8 plates are filled (8)
+passes: after a storm that fell short the outline stands on "Try a different set of cards"
+passes: on the hooks from the top: N15 N6 N14 N16
+picture 150-full.jpg, step hang
+picture 151-needs-wall.jpg, step storm
+picture 152-needs-storm-10.jpg, step storm
+picture 153-needs-storm-25.jpg, step storm
+passes: the evidence is there
+picture 154-needs-marks.jpg, step marks
+result {"hooks":["N15","N6","N14","N16"],"end":{"plates":12,"good":8,"tanks":{"green":45,"drink":120},"health":6,"floatAt":null},"marks":["tick","tick","tick","tick"]}
+passes: the drinking tank is not under 80
+passes: the count over the plates is the plates that are filled, 12
+passes: 12 plates are filled (12)
+passes: the outline stands on the way on
+passes: the marks are tick,tick,tick,tick (tick,tick,tick,tick)
+picture 155-end.jpg, step end
+   9.2 minutes on the wall clock
+== studio
+picture 156-invite.jpg, step invite
+passes: nothing has the outline while the child plays
+picture 157-grown.jpg, step garland
+   2.0 minutes on the wall clock
+picture 158-map-before-closing.jpg
+Florence says: Your garden is in the Studio dome. The next sign is “After Supper”. | marks {"racks":3,"tags":3,"cards":4,"crates":9,"beads":8,"garden":4}
+== closing
+picture 159-board.jpg, step board
+passes: 6 cards on the board
+picture 160-card-large.jpg, step board
+passes: the first prompt is the writer's, word for word
+picture 161-q1.jpg, step q1
+picture 162-q1-yes.jpg, step q1
+passes: the second prompt is the record's
+picture 163-q2.jpg, step q2
+picture 164-q2-hint.jpg, step q2
+picture 165-q2-other.jpg, step q2
+picture 166-q2-yes.jpg, step q2
+passes: the third prompt is the record's
+picture 167-q3.jpg, step q3
+picture 168-q3-other.jpg, step q3
+picture 169-q3-shown.jpg, step q3
+picture 170-after.jpg, step after
+picture 171-postcard.jpg, step postcard
+the stamp is true
+picture 172-postcard-2.jpg, step postcard
+picture 173-send.jpg, step send
+picture 174-stutter.jpg, step stutter
+picture 175-stutter-2.jpg, step stutter-2
+picture 176-choices.jpg, step choices
+picture 177-my-discoveries.jpg, step choices
+picture 178-choices-again.jpg, step choices
+kept [{"answers":[0,2,1],"hints":[false,true,false],"seen":true},"{\"attempt\":1,\"complete\":true,\"badge\":\"martian-farmer\",\"postcard\":true,\"stamp\":true}",180635]
+passes: the first answer to each question is kept
+counts {"moveOn":1,"decisions":3,"nexts":4,"longestWait":4,"firstAction":35.6}
+passes: the last button leads to the map of Mars
+picture 179-mars-map.jpg, step null
+passes: the closing leads to the map of Mars
+   7.0 minutes on the wall clock
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/game/pictures/play-1280x720-20261223-190506/sheet.jpg

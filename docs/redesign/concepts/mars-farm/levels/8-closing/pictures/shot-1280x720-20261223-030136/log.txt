@@ -1,0 +1,4 @@
+picture 01-q3.jpg, step 
+the page is opened again (browserContext.newPage: Protocol error (Target.createTarget): Not supported)
+the page is opened again (browserContext.newPage: Target page, context or browser has been closed)
+FAULT: stopped: browserContext.newPage: Target page, context or browser has been closed

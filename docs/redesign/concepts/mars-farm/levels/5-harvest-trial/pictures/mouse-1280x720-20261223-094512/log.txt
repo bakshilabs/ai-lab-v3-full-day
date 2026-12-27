@@ -1,0 +1,12 @@
+passes: "Next" is there after "Show me"
+passes: "Pause" for 10 seconds: nothing moved
+picture 01-paused.jpg, step watch
+  still under the pointer: tank-1, person-2, pipe-5, wheel-6, rack-7, rack-8, rack-9, dibber-10, frame-11, tank-12, trolley-13
+FAULT: 1 of 12 things that are only alive moved under the pointer
+FAULT: stopped: nothing to press: drink, and there are plates, good, water, plants, serve, not
+picture 02-stopped.jpg, step evidence
+counts {"moveOn":0,"decisions":1,"nexts":3,"longestWait":13.8,"firstAction":41.3}
+record {}
+discoveries null
+2 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/5-harvest-trial/pictures/mouse-1280x720-20261223-094512/sheet.jpg

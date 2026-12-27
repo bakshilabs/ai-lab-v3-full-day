@@ -1,0 +1,8 @@
+picture 01-flag-C.jpg | step flag | outline on nothing
+picture 02-flag-C-foot.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 03-flag-C-rise.jpg | step flag | outline on BUTTON btn sun The flag stands here
+picture 04-flag-C-sent.jpg | step flag | outline on BUTTON btn sun The flag stands here
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":1,"nexts":0,"longestWait":6,"firstAction":43.9,"failed":0}
+record {"touchdown":{"truth":"rock","order":["set","rise","aside"],"choice":"rise","used":8,"left":22,"failed":false}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/6-touchdown/pictures/plan-rings-sample-1280x720-20261223-223019/sheet.jpg | pictures 4 | slips 0 | faults 0

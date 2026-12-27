@@ -1,0 +1,4 @@
+/* Biggest Tomato Challenge: the figure that flies from the calliper to Dibber's chest, the ring of Leila's camera, and the dots of the food tester in a note. */
+.fly { position: absolute; z-index: 7; transform: translate(-50%, -50%); color: #fff; font: 800 46px/1 'Bricolage', system-ui; paint-order: stroke fill; -webkit-text-stroke: 7px #1f2a44; }
+.shutter { position: absolute; z-index: 5; border: 10px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); box-sizing: border-box; }
+.dots10 { display: flex; gap: 6px; margin-top: 9px; } .dots10 i { width: 20px; height: 20px; border-radius: 50%; border: 3px solid #1f2a44; background: #fff; box-sizing: border-box; } .dots10 i.on { background: #2f9a4f; }

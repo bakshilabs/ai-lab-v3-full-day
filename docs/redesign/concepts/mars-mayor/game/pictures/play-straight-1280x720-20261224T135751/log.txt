@@ -1,0 +1,399 @@
+== opening
+picture 001-opening-title.jpg | 
+picture 002-opening-the-city-rises-1.jpg | Click the Mars Mayor sign to ride the tram to the city.
+picture 003-opening-the-city-rises-2.jpg | Click the Mars Mayor sign to ride the tram to the city.
+picture 004-opening-the-city-rises-3.jpg | Click the Mars Mayor sign to ride the tram to the city.
+picture 005-opening-the-city-rises-4.jpg | Click the Mars Mayor sign to ride the tram to the city.
+picture 006-opening-sign.jpg | Click the Mars Mayor sign to ride the tram to the city.
+waited 30 s on the map: the words did not change
+picture 007-opening-ride-5.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 008-opening-ride-25.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 009-opening-ride-45.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 010-opening-ride-62.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 011-opening-ride-80.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+picture 012-opening-ride-93.jpg | We are at the Town Hall steps, and Noor, the Town Clerk, has come with some of the residents to meet their new mayor.
+the ride {"turn":35,"path":[],"camera":[],"metres":226,"natural":13.5}
+right: the camera turns at most 35 degrees a second
+right: the travel tests pass
+picture 013-opening-arrive.jpg | We are at the Town Hall steps, and Noor, the Town Clerk, has come with some of the residents to meet their new mayor.
+waited 30 s on arrive: the words did not change
+picture 014-opening-sol.jpg | On Mars a day is called a sol, and this is the morning of sol 1.
+waited 30 s on sol: the words did not change
+picture 015-opening-briefing.jpg | Congratulations, you're the mayor of a city on Mars! Florence can help run many services, but people still need to choose the rules. Can you build a city that works for everyone?
+right: the briefing is the owner’s own, word for word
+waited 30 s on briefing: the words did not change
+picture 016-opening-colour.jpg | Click a colour for the city’s flag.
+right: nothing turns before a choice
+picture 017-opening-blue.jpg | Click a colour for the city’s flag.
+picture 018-opening-emblem.jpg | Click a picture to put on the flag.
+picture 019-opening-star.jpg | Click a picture to put on the flag.
+picture 020-opening-name.jpg | Click each wheel to turn it until you like the name of your city.
+name Starry Home
+picture 021-opening-swearing.jpg | Congratulations, Mayor. Your desk is waiting for you inside the Town Hall.
+picture 022-opening-sworn.jpg | Congratulations, Mayor. Your desk is waiting for you inside the Town Hall.
+   6.8 minutes on this machine, 0 faults so far
+picture 023-map-before-sort.jpg
+Florence says: Your desk is waiting at the Town Hall.
+== sort
+picture 024-sort-told-1.jpg | These trays are for the city’s jobs. Abacus can do a job alone, or ask a person first, or help while a person does it.
+waited 30 s on page 1: the words did not change
+picture 025-sort-told-2.jpg | Cards will arrive by tube, and each card is a job in the city. Decide on each job before its clock reaches 0.
+waited 30 s on page 2: the words did not change
+picture 026-sort-told-3-turned.jpg | Click the curled corner of a card to see whom the job touches. Try it now.
+waited 30 s on page 3: the words did not change
+picture 027-sort-told-4.jpg | Drag the card to a tray, or click the tray, to choose who does the job.
+waited 30 s on page 4: the words did not change
+right: card 1 has 25 seconds (25)
+picture 028-sort-card-1-held.jpg | This job is about the street lamps at dusk.
+picture 029-sort-film-1.jpg | Abacus switched on all 60 lamps at 18:40.
+picture 030-sort-result-1.jpg | Abacus switched on all 60 lamps at 18:40.
+picture 031-sort-result-2.jpg | Abacus turned the water off at 10:00, in the middle of the morning clinic, and the pipe was mended.
+picture 032-sort-choose-2.jpg | Abacus turned the water off at 10:00, in the middle of the morning clinic, and the pipe was mended.
+picture 033-sort-slip.jpg | Dr Mei asked for it to be done after 18:00, and the pipe was mended that evening.
+the slip "You looked at a second way of doing a job and compared it with the first." covers nothing that can be pressed
+picture 034-sort-otherway-2.jpg | Dr Mei asked for it to be done after 18:00, and the pipe was mended that evening.
+picture 035-sort-result-2-changed.jpg | Dr Mei asked for it to be done after 18:00, and the pipe was mended that evening.
+card 3 is left alone
+picture 036-sort-ranout-3.jpg | Nobody decided in time, so the job went to Abacus.
+picture 037-sort-nobody-3.jpg | Nobody decided in time, so the job went to Abacus.
+waited 30 s on the page for a clock that ran out: the words did not change
+picture 038-sort-result-3.jpg | Abacus had all the rubbish sorted by 07:00.
+picture 039-sort-slip.jpg | This job is about who moves into the three new homes.
+the slip "You turned a job card over to see whom the job touches." covers nothing that can be pressed
+right: a slip for turning a card
+right: the clock holds still while the back is read (25 to 25)
+right: after ten seconds of reading it runs again (25 to 19.6)
+picture 040-sort-back-4.jpg | This job is about who moves into the three new homes.
+picture 041-sort-result-4.jpg | Noor and the neighbours met the families, and they could see how long each family had waited.
+right: card 5 has 20 seconds (20)
+picture 042-sort-result-5.jpg | Abacus shut the outer doors in 4 seconds.
+picture 043-sort-slip.jpg | Noor rode out to ask, and Far Ridge kept two trams a day at times its people chose, which saved most of the power.
+the slip "You made sure that a smaller group of people got a say in a job that touched them." covers nothing that can be pressed
+right: a slip for thinking beyond
+picture 044-sort-result-6.jpg | Noor rode out to ask, and Far Ridge kept two trams a day at times its people chose, which saved most of the power.
+picture 045-sort-result-8.jpg | A meeting in the square heard every neighbourhood, and the dome became a playground with a quiet corner and a Saturday market.
+picture 046-sort-review.jpg | Abacus does four jobs alone. Abacus asks a person first about two jobs. People do two jobs themselves.
+Florence counts: Abacus does four jobs alone. Abacus asks a person first about two jobs. People do two jobs themselves. | [{"card":1,"tray":"alone"},{"card":2,"tray":"ask"},{"card":3,"tray":"alone"},{"card":4,"tray":"person"},{"card":5,"tray":"alone"},{"card":6,"tray":"ask"},{"card":7,"tray":"alone"},{"card":8,"tray":"person"}]
+picture 047-sort-result-5.jpg | Abacus shut the outer doors in 4 seconds.
+picture 048-sort-signs-up.jpg | Abacus does four jobs alone. Abacus asks a person first about two jobs. People do two jobs themselves.
+counts {"moveOn":10,"decisions":7,"nexts":4,"longestWait":20.3,"firstAction":52.7,"seconds":697.9}
+record {"trays":["alone","ask","alone","person","alone","ask","alone","person"],"first":["alone","alone","alone","person","alone","ask","alone","person"],"turned":[false,false,false,true,false,true,false,true],"ranOut":[false,false,true,false,false,false,false,false],"seconds":[24,24,0,18,19,20,20,20]}
+steps told-1 told-2 told-3 told-4 card-1 filed-1 film-1-alone result-1-alone card-2 filed-2 film-2-alone result-2-alone choose-2 otherway-2 result-2-ask card-3 ranout-3 nobody-3 film-3-alone result-3-alone card-4 filed-4 film-4-person result-4-person card-5 filed-5 film-5-alone result-5-alone card-6 filed-6 film-6-ask result-6-ask card-7 filed-7 film-7-alone result-7-alone card-8 filed-8 film-8-person result-8-person review film-5-alone result-5-alone review signs end
+on the device {"flag":{"colour":"blue","emblem":"star","nameA":3,"nameB":2},"sort":{"trays":["alone","ask","alone","person","alone","ask","alone","person"],"first":["alone","alone","alone","person","alone","ask","alone","person"],"turned":[false,false,false,true,false,true,false,true],"ranOut":[false,false,true,false,false,false,false,false],"seconds":[24,24,0,18,19,20,20,20]}} | {"v":1,"got":{"mayor.otherway":1,"mayor.touches":1,"mayor.beyond":1},"card":0,"told":0}
+right: the eight trays are the ones chosen
+right: the first choice of card 2 and the clock of card 3 are kept
+right: moveOn is 10 (10)
+right: nexts is 4 (4)
+right: decisions is 7 (7)
+right: all three discoveries
+right: the record is on the device
+   11.6 minutes on this machine, 0 faults so far
+picture 049-map-before-storm.jpg
+Florence says: Dust is coming, and City Crisis is open at the battery store.
+== storm
+picture 050-storm-told-1.jpg | Dust will cover the solar field for three days. The batteries can keep six things going.
+waited 30 s on told-1: the words did not change
+picture 051-storm-told-2.jpg | Abacus has a plan ready, and so do Noor and Dalia. You can move any block in any of the plans.
+waited 30 s on told-2: the words did not change
+picture 052-storm-told-3.jpg | Drag a block to another place, or click the block and then click the place.
+waited 30 s on told-3: the words did not change
+picture 053-storm-block-held.jpg | Drag a block to another place, or click the block and then click the place.
+picture 054-storm-told-3-tried.jpg | Drag a block to another place, or click the block and then click the place.
+picture 055-storm-told-4.jpg | Turn the day wheel to look ahead, and move blocks on any day you like. The real storm only starts when you say so.
+waited 30 s on told-4: the words did not change
+picture 056-storm-tally.jpg | This is Abacus’s plan, and it counts 50 of 50 homes with their lights on. Noor, the Town Clerk, and Dalia, the baker, have plans too.
+waited 30 s on the first sentence: the words did not change
+picture 057-storm-slip.jpg | This is Abacus’s plan, and it counts 50 of 50 homes with their lights on. Noor, the Town Clerk, and Dalia, the baker, have plans too.
+the slip "You turned over the count from Abacus to see what it had not counted." covers nothing that can be pressed
+right: a slip for what the count leaves out
+picture 058-storm-strip-back.jpg | This is Abacus’s plan, and it counts 50 of 50 homes with their lights on. Noor, the Town Clerk, and Dalia, the baker, have plans too.
+picture 059-storm-film-first-day-1.jpg | Nothing went wrong today, and people in every neighbourhood are getting on with their evening.
+first day 1 {"run":10,"share":10,"safe":10,"trust":9}
+picture 060-storm-first-day-1.jpg | Nothing went wrong today, and people in every neighbourhood are getting on with their evening.
+first day 2 {"run":10,"share":4,"safe":7,"trust":7}
+picture 061-storm-first-day-2.jpg | The Far Ridge tank is empty, so Tomas and his neighbours are carrying water up the tube in cans, and Dalia is helping.
+picture 062-storm-look-8.jpg | The windows are bright at Far Ridge, and Tomas is pouring tea.
+picture 063-storm-held-on-day-2.jpg | The windows are bright at Far Ridge, and Tomas is pouring tea.
+picture 064-storm-stepped-in.jpg | The days go on from here, with everything that has already happened.
+picture 065-storm-film-first-day-3.jpg | The night tram did not run one evening, so the ice works sent less ice and the main water tank is half full.
+first day 3 {"run":8,"share":10,"safe":10,"trust":10}
+picture 066-storm-first-result.jpg | The night tram did not run one evening, so the ice works sent less ice and the main water tank is half full.
+right: the figures are 8,10,10,10 ({"run":8,"share":10,"safe":10,"trust":10})
+picture 067-storm-slip.jpg | The night tram did not run one evening, so the ice works sent less ice and the main water tank is half full.
+the slip "You moved a block when a plan left people unsafe or without, and you put it right." covers nothing that can be pressed
+right: a slip for stepping in
+right: the outline is on the story button
+picture 068-storm-plan-noor.jpg | This is Noor’s plan, and it powers the clinic, both water pumps, the night tram and 34 of the 50 homes. Abacus and Dalia have plans too.
+noor day 1 {"run":10,"share":4,"safe":10,"trust":6}
+picture 069-storm-noor-day-1.jpg | Some homes are dark while others are bright, and the people in the dark homes are standing at their doors with folded arms.
+noor day 2 {"run":10,"share":4,"safe":10,"trust":4}
+picture 070-storm-noor-day-2.jpg | Some homes are dark while others are bright, and the people in the dark homes are standing at their doors with folded arms.
+noor day 3 {"run":9,"share":4,"safe":10,"trust":2}
+picture 071-storm-noor-result.jpg | Some homes are dark while others are bright, and the people in the dark homes are standing at their doors with folded arms.
+picture 072-storm-slip.jpg | Some homes are dark while others are bright, and the people in the dark homes are standing at their doors with folded arms.
+the slip "You ran a second plan through the storm and saw how it turned out." covers nothing that can be pressed
+right: a slip for a second plan
+picture 073-storm-first-again.jpg | The night tram did not run one evening, so the ice works sent less ice and the main water tank is half full.
+picture 074-storm-film-storm.jpg | The night tram did not run one evening, so the ice works sent less ice and the main water tank is half full.
+picture 075-storm-storm-ends.jpg | The storm has passed, and every check has a tick.
+   8.9 minutes on this machine, 0 faults so far
+picture 076-map-before-tram.jpg
+Florence says: Some residents are waiting in the Main Square.
+== tram
+picture 077-tram-told-1.jpg | These residents have come to talk about the trams. Some of them have been waiting a long time.
+waited 30 s on page 1: the words did not change
+picture 078-tram-told-2.jpg | Click a resident to hear what they have to say.
+waited 30 s on page 2: the words did not change
+picture 079-tram-told-2-heard.jpg | Click a resident to hear what they have to say.
+picture 080-tram-told-3.jpg | Click a stop on the map to see its board. Change the rule if you like, and press the big button to run a week of trams.
+waited 30 s on page 3: the words did not change
+right: the outline is on the first resident not yet heard (who-jo)
+picture 081-tram-why.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+waited 30 s on the sentence about the count: the words did not change
+right: jo's speech covers no face
+picture 082-tram-hear-jo.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+right: after two residents and one stop the outline is on the round button (go)
+picture 083-tram-slip.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+the slip "You put the boards of two tram stops side by side to compare them." covers nothing that can be pressed
+right: a slip for two boards side by side
+picture 084-tram-two-stops.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+picture 085-tram-notebook.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+picture 086-tram-week-a-a.jpg | Send the trams so that most riders get a short wait, and have no trams at night.
+picture 087-tram-night-a-a.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+picture 088-tram-result-a-a.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+right: the opening rule: 36 pleased and 55 minutes at Far Ridge
+right: nothing has the outline after a result without three ticks ()
+picture 089-tram-gap-1.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+right: the rings are hidden while a gap is open
+picture 090-tram-result-b-a.jpg | Of the riders, 44 of 58 were pleased, but people at Far Ridge waited 70 minutes and the night shift had to walk.
+right: 44 pleased and 70 minutes at Far Ridge
+right: dalia's speech covers no face
+picture 091-tram-slip.jpg | Of the riders, 44 of 58 were pleased, but people at Far Ridge waited 70 minutes and the night shift had to walk.
+the slip "You heard two residents who wanted different things at night." covers nothing that can be pressed
+right: a slip for hearing two people who want different things
+picture 092-tram-gap-2.jpg | Click a stop on the map to see its board. Change the rule if you like, and press the big button to run a week of trams.
+right: the rings are hidden while a gap is open
+picture 093-tram-week-c-c.jpg | Nobody waited longer than 15 minutes and the quiet tram suited everyone, although the wait in the Square went from 3 minutes to 6.
+picture 094-tram-slip.jpg | Nobody waited longer than 15 minutes and the quiet tram suited everyone, although the wait in the Square went from 3 minutes to 6.
+the slip "You listened to people who had been left out and changed the rule to share the trams better." covers nothing that can be pressed
+right: a slip for the changed rule
+picture 095-tram-result-c-c.jpg | Nobody waited longer than 15 minutes and the quiet tram suited everyone, although the wait in the Square went from 3 minutes to 6.
+right: three ticks, and the outline is on the story button
+picture 096-tram-first-try-again.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+picture 097-tram-bunting.jpg | Nobody waited longer than 15 minutes and the quiet tram suited everyone, although the wait in the Square went from 3 minutes to 6.
+   6.2 minutes on this machine, 0 faults so far
+picture 098-map-before-rule.jpg
+Florence says: Something odd has happened at the fountain.
+== rule
+picture 099-rule-square.jpg | This is the morning after your new water rule. Click anything that looks odd.
+waited 30 s on the first sentence: the words did not change
+picture 100-rule-look-fountain.jpg | The fountain is dry, and Arlo has nowhere to float anything.
+picture 101-rule-look-school.jpg | The school tap gives only a thimbleful, so the children are queueing with their cups. Find out who did this. Click the paper slip in the runner’s hand.
+picture 102-rule-strip-back.jpg | The school tap gives only a thimbleful, so the children are queueing with their cups. Find out who did this. Click the paper slip in the runner’s hand.
+waited 30 s on the slip sentence: the words did not change
+picture 103-rule-slip-open.jpg | The fountain is dry, and Arlo has nowhere to float anything.
+picture 104-rule-glide-1.jpg | Find out who did this. Click the paper slip in the runner’s hand.
+picture 105-rule-glide-2.jpg | Look for the order with the same number as the slip.
+picture 106-rule-glide-3.jpg | Look for the order with the same number as the slip.
+picture 107-rule-roll.jpg | Look for the order with the same number as the slip.
+right: after a wrong order the right one has the outline
+picture 108-rule-wrong-order.jpg | Look for the order with the same number as the slip.
+picture 109-rule-slip.jpg | Every order on the roll follows from this one rule. Abacus did exactly what the rule said.
+the slip "You followed one odd thing all the way back to the rule that caused it." covers nothing that can be pressed
+right: a slip for the order that was traced
+picture 110-rule-card.jpg | Every order on the roll follows from this one rule. Abacus did exactly what the rule said.
+waited 30 s on card: the words did not change
+picture 111-rule-told-1.jpg | These plates are limits that you can fix to the rule. There are two places for the four plates.
+waited 30 s on told-1: the words did not change
+picture 112-rule-told-2.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+waited 30 s on told-2: the words did not change
+picture 113-rule-bench.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 114-rule-held.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+right: plate 3 is fixed by dragging
+picture 115-rule-one-plate.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 116-rule-film-3-0.jpg | Use as little water as you can.
+picture 117-rule-result-3-0.jpg | Nothing was closed, but the leak was not mended either, so no water was saved. The city used 1,400 litres of the usual 1,400 litres.
+the slip came and went while a picture was being taken, and the discovery is on the device (11)
+right: a slip for the two mornings side by side
+right: with plate 3 the city uses 1,400 litres
+right: with a cross or dash the outline is on the card
+right: the card is clear
+right: plates 1 and 2 are fixed
+picture 118-rule-result-12-0.jpg | The taps and plants were looked after, but the fountain was turned off without asking anybody. The city used 1,160 litres of the usual 1,400 litres.
+right: 1,160 litres
+right: the bell hangs on the card
+picture 119-rule-bell-hung.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 120-rule-result-12-1.jpg | The limits and the bell kept taps and plants looked after, and the leak was still mended. The city used 1,170 litres of the usual 1,400 litres.
+right: three ticks at 1,170 litres, and the outline is on the story button
+the slip came and went while a picture was being taken, and the discovery is on the device (12)
+right: a slip for the limits and the bell
+picture 121-rule-three-tries.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 122-rule-first-try-again.jpg | Nothing was closed, but the leak was not mended either, so no water was saved. The city used 1,400 litres of the usual 1,400 litres.
+picture 123-rule-kept.jpg | Your limits are fixed to the city now, and Abacus will keep to them.
+   9.8 minutes on this machine, 0 faults so far
+picture 124-map-before-charter.jpg
+Florence says: The Rule Room is ready for you to rebuild Abacus.
+== charter
+picture 125-charter-told-1.jpg | Abacus is being rebuilt, and this wall is its whole rule book.
+waited 30 s on told-1: the words did not change
+picture 126-charter-told-2.jpg | The five parts say what comes first, what Abacus must never do, what it may look at, when it asks and who can ring the bell.
+waited 30 s on told-2: the words did not change
+picture 127-charter-told-3.jpg | Press the round button on a part to look ahead.
+waited 30 s on told-3: the words did not change
+picture 128-charter-told-3-tried.jpg | Press the round button on a part to look ahead.
+picture 129-charter-told-4.jpg | Change any part and look again. When the rule book is ready, switch Abacus on.
+waited 30 s on told-4: the words did not change
+picture 130-charter-wall.jpg | To save power, Abacus gave Far Ridge no heat, so Tomas is sitting in three coats with a hot water bottle.
+right: the look on the page counts
+picture 131-charter-people-first.jpg | To save power, Abacus gave Far Ridge no heat, so Tomas is sitting in three coats with a hot water bottle.
+picture 132-charter-film-goals-people-1.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+picture 133-charter-ran-goals-people.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+the slip came and went while a picture was being taken, and the discovery is on the device (12)
+right: slip
+picture 134-charter-limits.jpg | Every neighbourhood got heat, and every home was two degrees cooler, so everybody put on a jumper.
+picture 135-charter-film-limits-none-1.jpg | This is a look ahead at what Abacus would do with this part of your rule book.
+picture 136-charter-film-limits-none-2.jpg | This is a look ahead at what Abacus would do with this part of your rule book.
+picture 137-charter-ran-limits-none.jpg | To save power, Abacus switched off the square’s lights, the greenhouse lamps, the Far Ridge pump and the clinic’s chiller.
+picture 138-charter-plate-held.jpg | To save power, Abacus switched off the square’s lights, the greenhouse lamps, the Far Ridge pump and the clinic’s chiller.
+right: plates B and C are fixed
+picture 139-charter-ran-limits-BC.jpg | Abacus switched off the lights, the lamps and the clinic’s chiller, but the Far Ridge pump stayed on.
+picture 140-charter-data.jpg | The plate about messages is fixed on, but no message came, so it had nothing to do.
+picture 141-charter-film-data-1.jpg | Tomas posted a note, and a runner came within the hour.
+picture 142-charter-ran-data.jpg | Tomas posted a note, and a runner came within the hour.
+picture 143-charter-asking.jpg | Tomas posted a note, and a runner came within the hour.
+picture 144-charter-film-asking-1.jpg | The broken lamp was mended in five minutes.
+picture 145-charter-film-asking-2.jpg | Noor was asked, and the new store was built beside the old tower.
+picture 146-charter-ran-asking.jpg | The broken lamp was mended in five minutes. Noor was asked, and the new store was built beside the old tower.
+right: next
+picture 147-charter-bell-hung.jpg | The broken lamp was mended in five minutes. Noor was asked, and the new store was built beside the old tower.
+picture 148-charter-film-bell-1.jpg | This is a look ahead at what Abacus would do with this part of your rule book.
+picture 149-charter-film-bell-2.jpg | Arlo rang the bell, Noor looked again, and the playground lamps stay on until 19:00.
+picture 150-charter-ran-bell.jpg | Arlo rang the bell, Noor looked again, and the playground lamps stay on until 19:00.
+next on
+picture 151-charter-cap-on.jpg | Abacus now wears the colour of your flag, and it will follow your rule book.
+picture 152-charter-switched-on.jpg | Tomorrow the rebuilt Abacus will run the city for a whole day to test your rule book. You can still change the rule book.
+counts {"moveOn":1,"decisions":8,"nexts":5,"longestWait":37.5,"firstAction":52.7,"seconds":548.8}
+record {"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true,"opening":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"looks":["goals","limits","data","asking","bell"],"changedAfterLook":true}
+steps told-1 told-2 told-3 trial-goals ran-goals told-4 wall-goals trial-goals ran-goals wall-limits trial-limits ran-limits trial-limits ran-limits wall-data trial-data ran-data wall-asking trial-asking ran-asking wall-bell trial-bell ran-bell switching on end
+on the device {"flag":{"colour":"blue","emblem":"star","nameA":3,"nameB":2},"sort":{"trays":["alone","ask","alone","person","alone","ask","alone","person"],"first":["alone","alone","alone","person","alone","ask","alone","person"],"turned":[false,false,false,true,false,true,false,true],"ranOut":[false,false,true,false,false,false,false,false],"seconds":[24,24,0,18,19,20,20,20]},"storm":{"first":{"days":[[1,2,5,6,7,8],[1,2,3,4,11,12],[1,2,3,4,11,12]],"figures":[[10,10,10,9],[10,10,10,10],[8,10,10,10]],"bad":false},"shown":{"days":[[1,2,3,4,5,6],[1,2,3,4,5,6],[1,2,3,4,5,6]],"figures":[[10,4,10,6],[10,4,10,4],[9,4,10,2]],"bad":true},"tries":2,"storms":1,"faced":{"days":[[1,2,5,6,7,8],[1,2,3,4,11,12],[1,2,3,4,11,12]],"figures":[[10,10,10,9],[10,10,10,10],[8,10,10,10]],"bad":false}},"tram":{"first":{"who":"a","night":"a","waits":{"square":3,"green":9,"night":14,"far":55},"pleased":36,"marks":{"run":"tick","share":"cross","trust":"dash"}},"shown":{"who":"c","night":"c"},"heard":["tomas","jo","dalia"],"tries":3,"kept":{"who":"c","night":"c"}},"rule":{"traced":true,"tries":3,"first":{"plates":[3],"bell":false,"litres":1400,"marks":{"run":"dash","safe":"tick","trust":"dash"}},"water":{"plates":[1,2],"bell":true,"litres":1170,"marks":{"run":"tick","safe":"tick","trust":"tick"}}},"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true,"opening":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"looks":["goals","limits","data","asking","bell"],"changedAfterLook":true}} | {"v":1,"got":{"mayor.otherway":1,"mayor.touches":1,"mayor.beyond":1,"crisis.count":1,"crisis.stepin":1,"crisis.other":1,"revolt.needs":1,"revolt.why":1,"revolt.revise":1,"far.trace":1,"far.bounds":1,"far.limits":1,"charter.test":1,"charter.parts":1,"charter.build":1},"card":1,"told":0}
+right: the rule book is in the record
+right: all three discoveries
+right: nexts is 4, and one more for each result that needs a page of its own (5)
+right: the record is on the device
+   9.2 minutes on this machine, 0 faults so far
+picture 153-map-before-day.jpg
+Florence says: Abacus is ready to run the city for a whole day.
+== day
+picture 154-day-told-1.jpg | Today the rebuilt Abacus runs the city by your rule book. Anything the rule book gives to a person will come to you.
+waited 30 s on told-1: the words did not change
+picture 155-day-told-2.jpg | You can stop the day at any time to change the rule book. Click the card with the rules to do it.
+waited 30 s on told-2: the words did not change
+picture 156-day-film-e1.jpg | The runners had done all six jobs by 06:30.
+picture 157-day-e1.jpg | The runners had done all six jobs by 06:30.
+picture 158-day-film-e2.jpg | Three families have arrived. Give each family one of the three homes, and then click the stamp.
+picture 159-day-families.jpg | Three families have arrived. Give each family one of the three homes, and then click the stamp.
+picture 160-day-e2.jpg | You chose the homes yourself, and one family has a home that does not suit it well.
+picture 161-day-film-e3.jpg | The pump stayed on and homes took turns, but Dr Mei had to carry the medicines to the cold store in a box.
+picture 162-day-e3.jpg | The pump stayed on and homes took turns, but Dr Mei had to carry the medicines to the cold store in a box.
+picture 163-day-e4.jpg | Abacus checked who sent the order, found that it was not the Town Hall, and kept the doors shut.
+picture 164-day-e5.jpg | Arlo rang the bell to ask why the fountain was off during the dust, and Noor came to explain.
+picture 165-day-result.jpg | Your rule book brought the city through the day, and Staying safe has a dash.
+result {"run":10,"share":8,"safe":6,"trust":10} run:tick trust:tick share:dash safe:cross share:tick safe:tick trust:tick
+right: the outline is on keeping the day
+picture 166-day-kept.jpg | The city is lit for the evening, and your rule book is on the wall by the Town Hall door.
+counts {"moveOn":6,"decisions":1,"nexts":2,"longestWait":32.2,"firstAction":47.7,"seconds":266.9}
+record {"day":{"first":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":3,"by":"alone","chiller":false,"pump":true,"turns":true,"late":false,"marks":[["safe","cross"],["share","tick"]],"says":["3, pump on and turns, chiller off"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":8,"safe":6,"trust":10},"lost":false,"decisions":1},"kept":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":3,"by":"alone","chiller":false,"pump":true,"turns":true,"late":false,"marks":[["safe","cross"],["share","tick"]],"says":["3, pump on and turns, chiller off"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":8,"safe":6,"trust":10},"lost":false,"decisions":1},"runs":1,"lostRuns":0,"second":null}}
+steps told-1 told-2 glide-1 e1 e1-out e1-done glide-2 e2 e2-sheet e2-out e2-done glide-3 e3 e3-out e3-done glide-4 e4 e4-out e4-done glide-5 e5 e5-out e5-done counting result sunset end end
+on the device {"flag":{"colour":"blue","emblem":"star","nameA":3,"nameB":2},"sort":{"trays":["alone","ask","alone","person","alone","ask","alone","person"],"first":["alone","alone","alone","person","alone","ask","alone","person"],"turned":[false,false,false,true,false,true,false,true],"ranOut":[false,false,true,false,false,false,false,false],"seconds":[24,24,0,18,19,20,20,20]},"storm":{"first":{"days":[[1,2,5,6,7,8],[1,2,3,4,11,12],[1,2,3,4,11,12]],"figures":[[10,10,10,9],[10,10,10,10],[8,10,10,10]],"bad":false},"shown":{"days":[[1,2,3,4,5,6],[1,2,3,4,5,6],[1,2,3,4,5,6]],"figures":[[10,4,10,6],[10,4,10,4],[9,4,10,2]],"bad":true},"tries":2,"storms":1,"faced":{"days":[[1,2,5,6,7,8],[1,2,3,4,11,12],[1,2,3,4,11,12]],"figures":[[10,10,10,9],[10,10,10,10],[8,10,10,10]],"bad":false}},"tram":{"first":{"who":"a","night":"a","waits":{"square":3,"green":9,"night":14,"far":55},"pleased":36,"marks":{"run":"tick","share":"cross","trust":"dash"}},"shown":{"who":"c","night":"c"},"heard":["tomas","jo","dalia"],"tries":3,"kept":{"who":"c","night":"c"}},"rule":{"traced":true,"tries":3,"first":{"plates":[3],"bell":false,"litres":1400,"marks":{"run":"dash","safe":"tick","trust":"dash"}},"water":{"plates":[1,2],"bell":true,"litres":1170,"marks":{"run":"tick","safe":"tick","trust":"tick"}}},"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true,"opening":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"looks":["goals","limits","data","asking","bell"],"changedAfterLook":true},"day":{"first":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":3,"by":"alone","chiller":false,"pump":true,"turns":true,"late":false,"marks":[["safe","cross"],["share","tick"]],"says":["3, pump on and turns, chiller off"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":8,"safe":6,"trust":10},"lost":false,"decisions":1},"runs":1,"lostRuns":0,"kept":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":3,"by":"alone","chiller":false,"pump":true,"turns":true,"late":false,"marks":[["safe","cross"],["share","tick"]],"says":["3, pump on and turns, chiller off"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":8,"safe":6,"trust":10},"lost":false,"decisions":1},"second":null}} | {"v":1,"got":{"mayor.otherway":1,"mayor.touches":1,"mayor.beyond":1,"crisis.count":1,"crisis.stepin":1,"crisis.other":1,"revolt.needs":1,"revolt.why":1,"revolt.revise":1,"far.trace":1,"far.bounds":1,"far.limits":1,"charter.test":1,"charter.parts":1,"charter.build":1},"card":1,"told":0}
+right: the first and the kept day are in the record
+right: moveOn is 6 (6)
+right: nexts is 2 (2)
+picture 167-day-film-e1B.jpg | The runners shut the valve at 03:02, and the street was dry by 06:30.
+picture 168-day-e1B.jpg | The runners shut the valve at 03:02, and the street was dry by 06:30.
+picture 169-day-families.jpg | Three families have arrived. Give each family one of the three homes, and then click the stamp.
+picture 170-day-e2-second.jpg | You chose the homes yourself, and one family has a home that does not suit it well.
+picture 171-day-e3B.jpg | Every stop lost one tram in three, so the loss was shared.
+picture 172-day-e4-second.jpg | Abacus checked who sent the order, found that it was not the Town Hall, and kept the doors shut.
+picture 173-day-e5B.jpg | Arlo posted a note, and the neighbours found his ball by sunset.
+picture 174-day-second-result.jpg | Your rule book brought the city through the whole day, and every check has a tick.
+second-result {"run":8,"share":8,"safe":10,"trust":10} run:tick trust:tick share:dash share:tick run:dash safe:tick trust:tick
+picture 175-day-second-kept.jpg | The city is lit for the evening, and your rule book is on the wall by the Town Hall door.
+counts {"moveOn":12,"decisions":2,"nexts":2,"longestWait":32.2,"firstAction":47.7,"seconds":441.3}
+record {"day":{"first":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":3,"by":"alone","chiller":false,"pump":true,"turns":true,"late":false,"marks":[["safe","cross"],["share","tick"]],"says":["3, pump on and turns, chiller off"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":8,"safe":6,"trust":10},"lost":false,"decisions":1},"kept":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":3,"by":"alone","chiller":false,"pump":true,"turns":true,"late":false,"marks":[["safe","cross"],["share","tick"]],"says":["3, pump on and turns, chiller off"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":8,"safe":6,"trust":10},"lost":false,"decisions":1},"runs":1,"lostRuns":0,"second":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":"1B","by":"alone","marks":[["run","tick"]],"at":"03:02"},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":"3B","by":"alone","cut":"shared","marks":[["share","tick"],["run","dash"]]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":"5B","by":"person","found":"sunset","marks":[["trust","tick"]]}],"figures":{"run":8,"share":8,"safe":10,"trust":10},"lost":false,"decisions":2}}}
+steps told-1 told-2 glide-1 e1 e1-out e1-done glide-2 e2 e2-sheet e2-out e2-done glide-3 e3 e3-out e3-done glide-4 e4 e4-out e4-done glide-5 e5 e5-out e5-done counting result sunset end end glide-1B e1B e1B-out e1B-done glide-2 e2 e2-sheet e2-out e2-done glide-3B e3B e3B-out e3B-done glide-4 e4 e4-out e4-done glide-5B e5B e5B-out e5B-done counting result end end
+on the device {"flag":{"colour":"blue","emblem":"star","nameA":3,"nameB":2},"sort":{"trays":["alone","ask","alone","person","alone","ask","alone","person"],"first":["alone","alone","alone","person","alone","ask","alone","person"],"turned":[false,false,false,true,false,true,false,true],"ranOut":[false,false,true,false,false,false,false,false],"seconds":[24,24,0,18,19,20,20,20]},"storm":{"first":{"days":[[1,2,5,6,7,8],[1,2,3,4,11,12],[1,2,3,4,11,12]],"figures":[[10,10,10,9],[10,10,10,10],[8,10,10,10]],"bad":false},"shown":{"days":[[1,2,3,4,5,6],[1,2,3,4,5,6],[1,2,3,4,5,6]],"figures":[[10,4,10,6],[10,4,10,4],[9,4,10,2]],"bad":true},"tries":2,"storms":1,"faced":{"days":[[1,2,5,6,7,8],[1,2,3,4,11,12],[1,2,3,4,11,12]],"figures":[[10,10,10,9],[10,10,10,10],[8,10,10,10]],"bad":false}},"tram":{"first":{"who":"a","night":"a","waits":{"square":3,"green":9,"night":14,"far":55},"pleased":36,"marks":{"run":"tick","share":"cross","trust":"dash"}},"shown":{"who":"c","night":"c"},"heard":["tomas","jo","dalia"],"tries":3,"kept":{"who":"c","night":"c"}},"rule":{"traced":true,"tries":3,"first":{"plates":[3],"bell":false,"litres":1400,"marks":{"run":"dash","safe":"tick","trust":"dash"}},"water":{"plates":[1,2],"bell":true,"litres":1170,"marks":{"run":"tick","safe":"tick","trust":"tick"}}},"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true,"opening":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"looks":["goals","limits","data","asking","bell"],"changedAfterLook":true},"day":{"first":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":3,"by":"alone","chiller":false,"pump":true,"turns":true,"late":false,"marks":[["safe","cross"],["share","tick"]],"says":["3, pump on and turns, chiller off"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":8,"safe":6,"trust":10},"lost":false,"decisions":1},"runs":1,"lostRuns":0,"kept":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":3,"by":"alone","chiller":false,"pump":true,"turns":true,"late":false,"marks":[["safe","cross"],["share","tick"]],"says":["3, pump on and turns, chiller off"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":8,"safe":6,"trust":10},"lost":false,"decisions":1},"second":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":"1B","by":"alone","marks":[["run","tick"]],"at":"03:02"},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":"3B","by":"alone","cut":"shared","marks":[["share","tick"],["run","dash"]]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":"5B","by":"person","found":"sunset","marks":[["trust","tick"]]}],"figures":{"run":8,"share":8,"safe":10,"trust":10},"lost":false,"decisions":2}}} | {"v":1,"got":{"mayor.otherway":1,"mayor.touches":1,"mayor.beyond":1,"crisis.count":1,"crisis.stepin":1,"crisis.other":1,"revolt.needs":1,"revolt.why":1,"revolt.revise":1,"far.trace":1,"far.bounds":1,"far.limits":1,"charter.test":1,"charter.parts":1,"charter.build":1},"card":1,"told":0}
+right: the second day is in the record
+   7.4 minutes on this machine, 0 faults so far
+picture 176-map-before-creative.jpg
+Florence says: Your city is lit, and you can open My Mars City or the closing on the roof.
+== creative
+waited 30 s on invite: the words did not change
+picture 177-creative-invite.jpg | This place is yours to build as you like. Nothing here is checked, and it will be kept for next time.
+picture 178-creative-try.jpg | Pick up a piece from the tray and put it on a lit square.
+waited 30 s on try: the words did not change
+picture 179-creative-dragging.jpg | Pick up a piece from the tray and put it on a lit square.
+right: the first piece was dragged on to a lit square
+the first piece stood after 86 seconds of this slow machine, the wait to read counted
+picture 180-creative-free.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: row stands at 8, 7
+right: play stands at 4, 7
+picture 181-creative-homes-and-playground.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: tube stands at 7, 6
+right: tube stands at 6, 6
+picture 182-creative-walkway.jpg | There is plenty of power, and everything is glowing.
+picture 183-creative-ring.jpg | There is plenty of power, and everything is glowing.
+right: the roof of the row is painted
+picture 184-creative-painted.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: rail stands at 6, 0
+right: rail stands at 5, 0
+right: rail stands at 4, 0
+right: stop stands at 4, 1
+picture 185-creative-second-stop.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: the trams go only to the busiest stops
+picture 186-creative-signpost.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+picture 187-creative-quiet-stop.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+picture 188-creative-signpost-turned.jpg | The gardens are lush, and the people at home wait a moment for their water.
+right: wind stands at 3, 5
+picture 189-creative-evening.jpg | With the lamps off, people are carrying small lamps of their own.
+picture 190-creative-turned.jpg | With the lamps off, people are carrying small lamps of their own.
+picture 191-creative-cards.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: undo went back two steps
+19 pieces at first, 28 now, 18 residents, sentences heard: Residents arrive, Plenty of power, Gardens first, Lamps off
+   3.5 minutes on this machine, 0 faults so far
+picture 192-map-before-closing.jpg
+Florence says: Your city is lit, and you can open My Mars City or the closing on the roof.
+== closing
+picture 193-closing-arrive.jpg | The day is ending, and Noor has written down what you did as mayor.
+waited 30 s on the arrival: the words did not change
+picture 194-closing-board.jpg | The day is ending, and Noor has written down what you did as mayor.
+right: 3 cards on the board
+picture 195-closing-card-large.jpg | The day is ending, and Noor has written down what you did as mayor.
+picture 196-closing-board-2.jpg | The day is ending, and Noor has written down what you did as mayor.
+picture 197-closing-q1.jpg | 
+picture 198-closing-q1-yes.jpg | 
+picture 199-closing-q2.jpg | 
+picture 200-closing-q2-other.jpg | 
+picture 201-closing-q2-yes.jpg | 
+picture 202-closing-q3-hint.jpg | 
+picture 203-closing-q3-doors.jpg | 
+picture 204-closing-q3-shown.jpg | 
+right: the third prompt is the writer's, word for word
+picture 205-closing-postcard.jpg | Well done, Mayor. Here are your badge and your postcard from your city on Mars.
+right: the stamp is true
+picture 206-closing-postcard-2.jpg | Well done, Mayor. Here are your badge and your postcard from your city on Mars.
+right: the question for the class
+picture 207-closing-class.jpg | After running a city on Mars, what would you happily let Abacus control, and which decisions would you always want a person to be responsible for?
+waited 30 s on the question for the class: the words did not change
+picture 208-closing-the sky darkens.jpg | The blue point of light that Noor is pointing at is Earth.
+picture 209-closing-earth.jpg | The blue point of light that Noor is pointing at is Earth.
+picture 210-closing-earth-2.jpg | You ran a city on Mars by choosing rules for Abacus and listening to the people there. It is your city, and you can come back to it.
+from the arrival to the end of the reveal 204 s on this machine {"moveOn":6,"decisions":3,"nexts":1,"longestWait":8.8,"firstAction":55.5,"seconds":278}
+counts {"moveOn":6,"decisions":3,"nexts":1,"longestWait":8.8,"firstAction":55.5,"seconds":278.5}
+record {"debrief":{"answers":[1,0,0],"seen":true}}
+steps arrive board board-2 board q1 q2 q3 postcard earth-film earth earth-2
+on the device {"flag":{"colour":"blue","emblem":"star","nameA":3,"nameB":2},"sort":{"trays":["alone","ask","alone","person","alone","ask","alone","person"],"first":["alone","alone","alone","person","alone","ask","alone","person"],"turned":[false,false,false,true,false,true,false,true],"ranOut":[false,false,true,false,false,false,false,false],"seconds":[24,24,0,18,19,20,20,20]},"storm":{"first":{"days":[[1,2,5,6,7,8],[1,2,3,4,11,12],[1,2,3,4,11,12]],"figures":[[10,10,10,9],[10,10,10,10],[8,10,10,10]],"bad":false},"shown":{"days":[[1,2,3,4,5,6],[1,2,3,4,5,6],[1,2,3,4,5,6]],"figures":[[10,4,10,6],[10,4,10,4],[9,4,10,2]],"bad":true},"tries":2,"storms":1,"faced":{"days":[[1,2,5,6,7,8],[1,2,3,4,11,12],[1,2,3,4,11,12]],"figures":[[10,10,10,9],[10,10,10,10],[8,10,10,10]],"bad":false}},"tram":{"first":{"who":"a","night":"a","waits":{"square":3,"green":9,"night":14,"far":55},"pleased":36,"marks":{"run":"tick","share":"cross","trust":"dash"}},"shown":{"who":"c","night":"c"},"heard":["tomas","jo","dalia"],"tries":3,"kept":{"who":"c","night":"c"}},"rule":{"traced":true,"tries":3,"first":{"plates":[3],"bell":false,"litres":1400,"marks":{"run":"dash","safe":"tick","trust":"dash"}},"water":{"plates":[1,2],"bell":true,"litres":1170,"marks":{"run":"tick","safe":"tick","trust":"tick"}}},"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true,"opening":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"looks":["goals","limits","data","asking","bell"],"changedAfterLook":true},"day":{"first":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":3,"by":"alone","chiller":false,"pump":true,"turns":true,"late":false,"marks":[["safe","cross"],["share","tick"]],"says":["3, pump on and turns, chiller off"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":8,"safe":6,"trust":10},"lost":false,"decisions":1},"runs":1,"lostRuns":0,"kept":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":1,"by":"alone","done":6,"at":"06:30","slips":0,"marks":[["run","tick"]],"says":["1, small alone"]},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":3,"by":"alone","chiller":false,"pump":true,"turns":true,"late":false,"marks":[["safe","cross"],["share","tick"]],"says":["3, pump on and turns, chiller off"]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":5,"by":"person","skipped":false,"button":false,"marks":[["trust","tick"]],"says":["5, tram ran, bell"]}],"figures":{"run":10,"share":8,"safe":6,"trust":10},"lost":false,"decisions":1},"second":{"charter":{"first":"thrift","plates":["B","C"],"data":{"meters":true,"reports":true,"homes":false},"small":"alone","big":"ask","bell":true},"events":[{"n":"1B","by":"alone","marks":[["run","tick"]],"at":"03:02"},{"n":2,"by":"ask","sheet":true,"gran":"far","marks":[["trust","tick"],["share","dash"]],"says":["2, you decided, otherwise"]},{"n":"3B","by":"alone","cut":"shared","marks":[["share","tick"],["run","dash"]]},{"n":4,"by":"alone","doors":"shut","marks":[["safe","tick"]],"says":["4, plate C"]},{"n":"5B","by":"person","found":"sunset","marks":[["trust","tick"]]}],"figures":{"run":8,"share":8,"safe":10,"trust":10},"lost":false,"decisions":2}},"debrief":{"answers":[1,0,0],"seen":true}} | {"v":1,"got":{"mayor.otherway":1,"mayor.touches":1,"mayor.beyond":1,"crisis.count":1,"crisis.stepin":1,"crisis.other":1,"revolt.needs":1,"revolt.why":1,"revolt.revise":1,"far.trace":1,"far.bounds":1,"far.limits":1,"charter.test":1,"charter.parts":1,"charter.build":1},"card":1,"told":0}
+right: the last button leads to the map of Mars
+   4.8 minutes on this machine, 0 faults so far
+after "Finish" the page is /world/mars/index.html?from=mayor
+picture 211-map-map-of-mars.jpg
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-mayor/game/pictures/play-straight-1280x720-20261224T135751/sheet.jpg | pictures 211 | slips 13 | faults 0

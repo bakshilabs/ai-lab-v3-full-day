@@ -1,0 +1,11 @@
+picture 01-ask-emeka.jpg, step ask-emeka
+picture 02-storm-25.jpg, step storm-25
+picture 03-marks.jpg, step marks
+picture 04-again.jpg, step again
+picture 05-full.jpg, step full
+picture 06-end.jpg, step end
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/6-storm-season/pictures/shot-1280x720-20261223-141630/sheet.jpg

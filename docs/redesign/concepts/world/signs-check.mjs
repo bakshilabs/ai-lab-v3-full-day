@@ -9,11 +9,14 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 await new Promise((ok) => server.listen(PORT, ok));
 const U = (q) => `http://localhost:${PORT}/concepts/world/index.html?nogo&${q}`;
-const ch1 = 'eco,roads,sky,robot,wild,power';
+const ch1 = 'eco,plan,roads,sky,robot,wild,power';
 // [name, address query]: the records the brief asks for
 const RECORDS = [
-  ['ch1-six-done', `from=power&worlddone=${ch1}`],
-  ['ch1-three-done', `from=sky&worlddone=eco,roads,sky&worldstarted=robot`],
+  ['ch1-none-done', 'worlddone='],
+  ['ch1-eco-done', 'from=eco&worlddone=eco'],
+  ['ch1-plan-done', 'from=plan&worlddone=eco,plan'],
+  ['ch1-all-done', `from=power&worlddone=${ch1}`],
+  ['ch1-three-done', `from=sky&worlddone=eco,plan,roads,sky&worldstarted=robot`],
   ['ch1-gap', `from=sky&worlddone=eco,sky`],
   ['ch2-seven-done', `from=fest&worlddone=${ch1},fest`],
   ['ch2-eight-done', `from=inv&worlddone=${ch1},fest,inv`],

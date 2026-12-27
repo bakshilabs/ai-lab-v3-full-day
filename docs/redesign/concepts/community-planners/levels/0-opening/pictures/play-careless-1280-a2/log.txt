@@ -1,0 +1,28 @@
+      title: outline on Start
+ok    nothing runs behind the title
+ok    clicks in the ride change nothing
+      yard-after-skip: outline on Next
+ok    moved weed
+ok    moved weed
+ok    moved weed
+ok    moved weed
+ok    moved weed
+ok    moved weed
+ok    moved bus
+note  did not move flag 544,224
+note  did not move box 334,538
+note  did not move box 905,540
+ok    moved box
+toys: 8 of 11 moved
+      tovi-double-click: outline on nothing
+ok    a double click on one neighbour is one neighbour
+steps finished [0]   rewards    quiz 
+counts: decisions 6, "move on" 3, first action after 37 seconds, the whole after 271 seconds with the waits
+ok    the arrival seen again begins with the ride
+      again-ride: outline on Next
+      again-yard: outline on Next
+ok    "Skip" stands in the yard
+      again-meet: outline on inside
+ok    "Skip" leaves the whole arrival
+careless at 1280 by 720: 6 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/0-opening/pictures/play-careless-1280-a2/sheet.jpg

@@ -1,0 +1,15 @@
+picture 01-hand.jpg step hand
+by hand: 9 puffs, then asked
+picture 02-asked.jpg step asked
+diamonds 11
+picture 03-compare.jpg step compare
+diamonds on the real approach 8
+picture 04-docked.jpg step docked
+picture 05-end.jpg step end
+counts {"moveOn":7,"decisions":5,"nexts":5,"firstAction":9.6,"longestWait":9.6}
+seconds on the level clock, held places left out 321
+stored {"dock":{"first":{"hand":{"puffs":13,"approaches":1,"offset":4,"seconds":50,"docked":true,"zara":false},"guided":{"puffs":13,"approaches":2,"offset":1,"seconds":74,"docked":true,"marks":true},"real":{"bumps":0,"tookOverAt":10,"guided":true,"by":"child","tries":2}},"shown":{"hand":{"puffs":13,"approaches":1,"offset":4,"seconds":50,"docked":true,"zara":false},"guided":{"puffs":13,"approaches":2,"offset":1,"seconds":74,"docked":true,"marks":true},"real":{"bumps":0,"tookOverAt":10,"guided":true,"by":"child","tries":2}}}}
+discoveries {"v":1,"got":{"dock.compare":1,"dock.takeover":1},"card":0,"told":0}
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/3-docking-duel/pictures/mouse-careless-1280x720-20261223-011501/sheet.jpg
+no page errors

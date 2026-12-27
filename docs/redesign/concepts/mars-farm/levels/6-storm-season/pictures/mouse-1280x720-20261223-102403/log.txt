@@ -1,0 +1,33 @@
+passes: "Next" is there after "Show me"
+passes: the button above yusuf was answered
+passes: the button above leila was answered
+passes: the button above emeka was answered
+picture 01-careful-asked.jpg, step hang
+passes: a card let go on nothing goes back to the table (N6 N15 N14 -)
+passes: two cards change places (N15 N6 N14 -)
+passes: a card goes back to the table
+  still under the pointer: frame-5, packet-12, plate-13
+  3 more have a button in front of them
+FAULT: 8 of 11 things that are only alive moved under the pointer
+picture 02-careful-full.jpg, step hang
+passes: "Pause" for 10 seconds: nothing moved
+picture 03-paused.jpg, step storm
+picture 04-careful-marks.jpg, step marks
+passes: an earlier try is put back with one click
+picture 05-careful-try-back.jpg, step hang
+picture 06-careful-end.jpg, step end
+passes: a second visit starts at once after "Skip the instructions"
+  careless: hang
+  careless: wall
+  careless: storm
+  careless: to-after
+  careless: after
+picture 07-careless-5-after.jpg, step marks
+  careless: marks
+passes: the careless hand went through to the last button and left the level
+picture 08-careless-end.jpg, step told-1
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {"storm":{"asked":[],"tries":[{"hooks":["N14",null,null,null],"end":{"plates":0,"good":0,"tanks":{"green":90,"drink":120},"health":0,"floatAt":null},"marks":["cross","cross","tick","cross"]}],"first":{"hooks":["N15","N6","N14","N16"],"marks":["tick","tick","tick","tick"]},"last":{"hooks":["N14",null,null,null],"marks":["cross","cross","tick","cross"],"end":{"plates":0,"good":0,"tanks":{"green":90,"drink":120},"health":0,"floatAt":null}}}}
+discoveries null
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/6-storm-season/pictures/mouse-1280x720-20261223-102403/sheet.jpg

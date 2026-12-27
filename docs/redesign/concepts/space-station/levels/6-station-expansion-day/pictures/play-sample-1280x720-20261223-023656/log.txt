@@ -1,0 +1,10 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-2-show-me.jpg step told-2
+picture 04-morning.jpg step morning
+picture 05-card-path.jpg step morning
+picture 06-card-latch.jpg step spill
+FAULT page.evaluate: Target page, context or browser has been closed
+picture fault try 1 page.screenshot: Target page, context or browser has been closed
+picture fault try 2 page.screenshot: Target page, context or browser has been closed
+picture fault try 3 page.screenshot: Target page, context or browser has been closed

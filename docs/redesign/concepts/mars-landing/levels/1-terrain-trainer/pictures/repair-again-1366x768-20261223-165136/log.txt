@@ -1,0 +1,38 @@
+picture 01-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 03-told-3.jpg | step told-3 | outline on BUTTON tt-card can next e1
+picture 04-told-3-done.jpg | step told-3 | outline on BUTTON btn sun ins-next Next
+picture 05-sort-1-beady-says.jpg | step sort-1 | outline on nothing
+picture 06-sort-1-result.jpg | step sort-1 | outline on BUTTON btn sun ins-next Next
+Florence: You and Beady both said safe, with Beady’s confidence at 99. The side view shows the lander standing level.
+picture 07-second-visit.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 08-sort-1-beady-says.jpg | step sort-1 | outline on nothing
+picture 09-sort-1-result.jpg | step sort-1 | outline on BUTTON btn sun ins-next Next
+Florence: You and Beady both said safe, with Beady’s confidence at 99. The side view shows the lander standing level.
+picture 10-sort-2-beady-says.jpg | step sort-2 | outline on nothing
+picture 11-sort-2-result.jpg | step sort-2 | outline on BUTTON btn sun ins-next Next
+Florence: You and Beady both said not safe, with Beady’s confidence at 99. The side view shows the lander rocking on a boulder.
+picture 12-sort-3-beady-says.jpg | step sort-3 | outline on nothing
+picture 13-sort-3-result.jpg | step sort-3 | outline on BUTTON btn sun ins-next Next
+Florence: You and Beady both said not safe, with Beady’s confidence at 99. The side view shows the lander tipping on the crater edge.
+picture 14-sort-4-beady-says.jpg | step sort-4 | outline on nothing
+picture 15-sort-4-result.jpg | step sort-4 | outline on BUTTON btn sun ins-next Next
+Florence: You were right and Beady was not. Beady said safe, with a confidence of 99, but the side view shows a slope.From straight above at midday, a slope hardly shows.
+picture 16-sort-5-beady-says.jpg | step sort-5 | outline on nothing
+picture 17-sort-5-result.jpg | step sort-5 | outline on BUTTON btn sun ins-next Next
+Florence: You were right and Beady was not. Beady said not safe, with a confidence of 73, but the side view shows flat ground.Dark ground can be flat and firm.
+picture 18-row-first-running.jpg | step row-first | outline on BUTTON btn sun ins-next Next
+picture 19-row-first.jpg | step row-first | outline on BUTTON btn sun ins-next Next
+count: 2 ticks, and the words say "Beady was right about 2 of 6."
+picture 20-plate-with-no-picture.jpg | step look | outline on BUTTON btn sun ins-next Next
+picture 21-row-d1-training.jpg | step training | outline on nothing
+picture 22-row-d1.jpg | step row-again | outline on nothing
+count: 2 ticks, and the words say "Beady was right about 2 of 6."
+Florence: Beady’s answers on the test pictures are the same as at the start. The picture you added looks like ones that are already on the shelf.
+picture 23-kept.jpg | step kept | outline on BUTTON btn sun ins-next Next
+Florence: You have kept this shelf. Beady is not right yet about the pale slope. Beady is not right yet about the dark flat plain. Beady is not right yet about the pale crater rim. Beady is not right yet about the dark striped ground.
+picture 24-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from a side view to its marks [["e1",2013],["e2",2047],["e3",2537],["t3",2315],["t4",2868],["row t1",728],["row t2",836],["row t3",978],["row t4",826],["row t5",1013],["row t6",694],["row t1",1157],["row t2",595],["row t3",595],["row t4",612],["row t5",612],["row t6",716]]
+counts {"moveOn":1,"decisions":6,"nexts":8,"longestWait":10.8,"firstAction":32.5}
+record {"trainer":{"sort":{"e1":{"child":true,"beady":true,"truth":true},"e2":{"child":false,"beady":false,"truth":false},"e3":{"child":false,"beady":false,"truth":false},"t3":{"child":false,"beady":true,"truth":false},"t4":{"child":true,"beady":false,"truth":true}},"tries":[{"added":["d1"],"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":73,"ok":false},{"id":"t5","safe":true,"confidence":95,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2}],"kept":["d1"],"knowsSlopes":false,"looked":false,"paired":false,"first":{"row":[{"id":"t1","safe":true,"confidence":99,"ok":true},{"id":"t2","safe":false,"confidence":99,"ok":true},{"id":"t3","safe":true,"confidence":99,"ok":false},{"id":"t4","safe":false,"confidence":73,"ok":false},{"id":"t5","safe":true,"confidence":95,"ok":false},{"id":"t6","safe":false,"confidence":99,"ok":false}],"right":2}}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/1-terrain-trainer/pictures/repair-again-1366x768-20261223-165136/sheet.jpg | pictures 24 | slips 0 | faults 0

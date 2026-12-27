@@ -58,7 +58,10 @@ const KEEP = { 'Cache-Control': 'private, max-age=604800, immutable' };
 // its pictures and the eight short build films of its film strip (FILMS in js/hub.js). The game, its voices, the other
 // pictures and films, and every other page still need a session.
 const PUBLIC = (f) => f === '/index.html' || /^\/assets\/(hub|island)-[a-f0-9]{8,}\.js$/.test(f) || /^\/assets\/fonts\/[a-z0-9_-]+\.woff2$/.test(f)
-  || /^\/img\/home\/(tiles\/)?[a-z0-9_-]+\.webp$/.test(f) || /^\/home-music\/[a-z0-9-]+\.mp3$/.test(f) || /^\/videos\/(timber|wind|solar|orchard|cycle|greenroof|tram|hives)\.mp4$/.test(f);
+  || /^\/img\/home\/(tiles\/([a-z]+\/)?)?[a-z0-9_-]+\.webp$/.test(f) || /^\/home-music\/[a-z0-9-]+\.mp3$/.test(f) || /^\/videos\/(timber|wind|solar|orchard|cycle|greenroof|tram|hives)\.mp4$/.test(f);
+// Community Planners and games 13 to 18, with the Mars chapter's shared files, live in Workers KV (27 Dec 2026), because the Worker script would be too big with them.
+// deploy.mjs uploads the same folders (KV_GAMES there). They keep the session rule and the headers of the games that are served from the script.
+const KV_GAME = /^eco-town\/concepts\/(community-planners|space-station|mars-landing|mars-base|mars-farm|mars-signal-crisis|mars-mayor|mars-chapter)\/([A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*\.(html|js|css|json|jpg|png|webp|woff2|mp3)$/;
 const hashed = (f) => /^\/assets\/(app|m)-[a-f0-9]{8,}\.[a-z]+$/.test(f) || /^\/voice\/pack-[a-z]+-[a-f0-9]{8,}\.bin$/.test(f);
 const cookie = (req, name) => (req.headers.get('Cookie') || '').match(new RegExp('(?:^|; ?)' + name + '=([^;]+)'))?.[1] || '';
 const setCookie = (name, value, age) => ({ 'Set-Cookie': `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}` });
@@ -197,10 +200,11 @@ export function makeHandler({ files = {}, adminHtml = '', leaderHtml = '', acces
       return new Response(v, { headers: { ...BASE, ...(hashed(file) ? KEEP : {}), 'Content-Type': name.endsWith('.json') ? 'application/json' : 'audio/mpeg' } });
     }
     // Florence's portrait, build pictures, build videos and the story episodes (videos/episodes/) also live in KV. Videos need byte ranges (Safari/iPad).
-    if (/^\/(img|videos|home-music|eco-town\/concepts\/game\/music)\//.test(file) && env.VOICE) {
-      const key = file.slice(1); if (!/^(img\/(thumbs\/)?[a-z0-9_-]+\.png|img\/home\/(tiles\/)?[a-z0-9_-]+\.webp|videos\/((episodes|trailer)\/)?[a-z0-9_-]+\.(mp4|jpg|json|vtt)|eco-town\/concepts\/game\/music\/[a-z0-9-]+\.mp3|home-music\/[a-z0-9-]+\.mp3)$/.test(key)) return new Response('Not found', { status: 404, headers: BASE });
+    if ((/^\/(img|videos|home-music|eco-town\/concepts\/game\/music)\//.test(file) || KV_GAME.test(file.slice(1))) && env.VOICE) {
+      const key = file.slice(1), game = KV_GAME.test(key); if (!game && !/^(img\/(thumbs\/)?[a-z0-9_-]+\.png|img\/home\/(tiles\/([a-z]+\/)?)?[a-z0-9_-]+\.webp|videos\/((episodes|trailer)\/)?[a-z0-9_-]+\.(mp4|jpg|json|vtt)|eco-town\/concepts\/game\/music\/[a-z0-9-]+\.mp3|home-music\/[a-z0-9-]+\.mp3)$/.test(key)) return new Response('Not found', { status: 404, headers: BASE });
       const v = await env.VOICE.get(key, 'arrayBuffer'); if (!v) return new Response('Not found', { status: 404, headers: BASE });
       const type = TYPES[key.split('.').pop()] || 'application/octet-stream';
+      if (game) return new Response(v, { headers: { ...H, 'Content-Type': type } }); // the same answer as a game file from the script, below
       const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('Range') || '');
       if (m && (m[1] || m[2])) {
         const size = v.byteLength; let a = m[1] ? +m[1] : size - +m[2]; let b = m[1] && m[2] ? +m[2] : size - 1;

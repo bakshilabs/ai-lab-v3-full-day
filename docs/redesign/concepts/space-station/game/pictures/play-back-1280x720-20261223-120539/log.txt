@@ -1,0 +1,48 @@
+picture 001-map-choices.jpg
+the choices: Continue Creating, Replay Mission, My Discoveries, Go to the map
+picture 002-map-my-discoveries.jpg
+picture 003-map-map.jpg
+the Hub is at 619,254
+picture 004-opening-again.jpg
+picture 005-cargo-again.jpg
+picture 006-walk-again.jpg
+picture 007-dock-again.jpg
+picture 008-sample-again.jpg
+picture 009-crew-again.jpg
+picture 010-day-again.jpg
+picture 011-studio-again.jpg
+picture 012-closing-again.jpg
+picture 013-map-after-all.jpg
+every level opened from the map and closed by its round button
+== sample
+picture 014-sample-told-1.jpg
+picture 015-sample-told-2.jpg
+picture 016-sample-told-3.jpg
+picture 017-sample-told-3-show-me.jpg
+picture 018-sample-sort.jpg
+picture 019-sample-sorted.jpg
+picture 020-sample-seventh.jpg
+picture 021-sample-free.jpg
+picture 022-sample-test-look.jpg
+picture 023-sample-test-magnet.jpg
+picture 024-sample-test-crystal-magnet.jpg
+picture 025-sample-crystal-folds.jpg
+picture 026-sample-crystal-next-step.jpg
+picture 027-sample-crystal-lost.jpg
+picture 028-sample-crystal-back.jpg
+picture 029-sample-test-lamp.jpg
+picture 030-sample-new.jpg
+picture 031-sample-ask.jpg
+picture 032-sample-ask-chosen.jpg
+picture 033-sample-the-window.jpg
+picture 034-sample-done.jpg
+picture 035-sample-end.jpg
+   sample: counts null
+   sample: seconds on the level clock, held places left out 
+   sample: stored 
+   sample: discoveries 
+   minutes of the clock on the wall: 5.9
+picture 036-map-after-sample-again.jpg
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/game/pictures/play-back-1280x720-20261223-120539/sheet.jpg
+no page errors 

@@ -1,0 +1,39 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-3.jpg step told-3
+picture 04-told-3-show-me.jpg step told-3
+picture 05-told-4.jpg step told-4
+first crate, tries: 2
+picture 06-one-on-the-rack.jpg step hand
+picture 07-slip-look.jpg step hand
+picture 08-looked.jpg step hand
+second crate, tries: 1
+third crate, tries: 1
+picture 09-asked.jpg step asked
+picture 10-asked-the-choice.jpg step asked
+picture 11-nine.jpg step nine
+picture 12-slip-modes.jpg step nine
+picture 13-strap.jpg step strap
+picture 14-missed.jpg step missed
+missed again, 3
+missed again, 4
+picture 15-missed-looked.jpg step missed
+picture 16-strap-by-hand.jpg step strap
+strap crate by hand, tries: 1
+picture 17-rest.jpg step rest
+by hand, tries: 1
+by hand, tries: 2
+by hand, tries: 1
+by hand, tries: 1
+picture 18-slip-choose.jpg step rack
+picture 19-rack.jpg step rack
+step after Go on: end
+picture 20-end.jpg step end
+counts {"moveOn":7,"decisions":7,"nexts":9,"firstAction":4.7,"longestWait":0.8}
+seconds on the level clock, held pages left out 280
+record {"hand":{"caught":7,"bumps":2},"repeat":{"caught":4,"misses":0},"strap":{"repeatMisses":4,"caughtBy":"hand"},"measures":{"hand":{"cm":6,"seconds":10,"collisions":2},"repeat":{"cm":0,"seconds":4,"collisions":0},"strap":{"collisions":4}}}
+stored {"cargo":{"tags":["hand","hand","hand","repeat","repeat","repeat","repeat","hand","hand","hand","hand","hand"],"looked":true,"first":{"hand":{"caught":7,"bumps":2},"repeat":{"caught":4,"misses":0},"strap":{"repeatMisses":4,"caughtBy":"hand"},"measures":{"hand":{"cm":6,"seconds":10,"collisions":2},"repeat":{"cm":0,"seconds":4,"collisions":0},"strap":{"collisions":4}}},"shown":{"hand":{"caught":7,"bumps":2},"repeat":{"caught":4,"misses":0},"strap":{"repeatMisses":4,"caughtBy":"hand"},"measures":{"hand":{"cm":6,"seconds":10,"collisions":2},"repeat":{"cm":0,"seconds":4,"collisions":0},"strap":{"collisions":4}}}}}
+discoveries {"v":1,"got":{"cargo.look":1,"cargo.modes":1,"cargo.choose":1},"card":0,"told":0}
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/1-cargo-catch/pictures/play-careless-1280x720-20261222-221800/sheet.jpg
+no page errors

@@ -1,0 +1,16 @@
+/* speak.css: the speaker button of speak.js (docs/redesign/PART-2-SHARED-PLAN.md, section 6). speak.js loads it. */
+.spk { position: relative; display: inline-block; flex: none; width: 40px; height: 40px; line-height: 0; vertical-align: middle; }
+.spk:empty, .spk[hidden] { display: none; }   /* no voice on this device: no button and no room taken */
+.spk > .spk-btn { box-sizing: border-box; display: grid; place-items: center; width: 40px; height: 40px; min-width: 0; min-height: 0; margin: 0; padding: 0; border-radius: 50%; border: 3px solid var(--ui-ink, #1f2a44); background: var(--ui-sun, #ffd257);
+  color: var(--ui-ink, #1f2a44); box-shadow: 0 4px 0 var(--ui-ink, #1f2a44); cursor: pointer; pointer-events: auto; transition: translate 90ms, box-shadow 90ms; }
+.spk > .spk-btn svg { width: 26px; height: 26px; pointer-events: none; }
+.spk > .spk-btn:hover { translate: 0 -2px; box-shadow: 0 6px 0 var(--ui-ink, #1f2a44); background: #ffdc78; }
+.spk > .spk-btn:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ui-ink, #1f2a44); }
+.spk > .spk-btn:focus-visible { outline: 4px solid #2a6fdb; outline-offset: 3px; }
+/* the sentence being read: a soft underline in ink */
+::highlight(explorer-reading) { text-decoration: underline 2px rgba(31, 42, 68, .4); }
+/* on Florence's picture in the band: half over its right edge, on its lower corner. speak.js draws it in (--spk-in) and up (--spk-up) to keep clear of the words and of the discovery glass */
+:where(.flo) { position: relative; }
+.spk-flo { position: absolute; right: calc(var(--spk-in, 0px) - 20px); bottom: var(--spk-up, 0px); z-index: 3; }
+/* half over the top left corner of a sheet of the game's own */
+.spk-corner { position: absolute; left: -20px; top: -20px; z-index: 5; }

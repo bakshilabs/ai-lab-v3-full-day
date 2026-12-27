@@ -1,0 +1,10 @@
+picture 01-board.jpg, step board
+picture 02-q1.jpg, step q1
+picture 03-q2.jpg, step q2
+picture 04-q3.jpg, step q3
+picture 05-after.jpg, step after
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/8-closing/pictures/shot-1280x720-20261224-105631/sheet.jpg

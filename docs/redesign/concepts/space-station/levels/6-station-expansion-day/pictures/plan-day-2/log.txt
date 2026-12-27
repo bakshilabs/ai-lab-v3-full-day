@@ -1,0 +1,8 @@
+picture 01-stop-astronaut.jpg step running
+picture 02-hose-asked.jpg step running
+picture 03-now.jpg step running
+picture 04-sleep.jpg step running
+picture 05-five-sunrises.jpg step running
+picture 06-lit.jpg step lit
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/6-station-expansion-day/pictures/plan-day-2/sheet.jpg
+no page errors

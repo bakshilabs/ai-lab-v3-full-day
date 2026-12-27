@@ -1,0 +1,19 @@
+== opening
+picture 001-opening-title.jpg
+picture 002-opening-map.jpg
+picture 003-opening-sign.jpg
+picture 004-opening-ride-1.jpg
+picture 005-opening-ride-2.jpg
+picture 006-opening-ride-3.jpg
+picture 007-opening-ride-4.jpg
+FAULT frame.evaluate: Target page, context or browser has been closed
+    at Object.evaluate (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/game/play.mjs:14:188)
+    at see (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/station/level-tools.mjs:19:123)
+    at step (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/station/level-tools.mjs:20:144)
+    at async file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/0-opening/play.mjs:6:3
+    at async run (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/station/level-tools.mjs:33:118)
+    at async file:///home/user/ai-lab-v3-full-day/docs/redesign/co
+picture fault try 1 page.screenshot: Target page, context or browser has been closed
+picture fault try 2 page.screenshot: Target page, context or browser has been closed
+picture fault try 3 page.screenshot: Target page, context or browser has been closed
+picture 008-opening-fault.jpg

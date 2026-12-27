@@ -12,3 +12,6 @@ docs/redesign/concepts/operation-surprise/**/pictures/
 docs/redesign/concepts/smart-port/**/pictures/
 docs/redesign/concepts/rescue-crew/**/pictures/
 docs/redesign/concepts/rocket-base/**/pictures/
+
+# Every game: play pictures stay out of the repository unless added by name with "git add -f".
+docs/redesign/concepts/**/pictures/

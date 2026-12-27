@@ -1,0 +1,32 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-2-show-me.jpg step told-2
+picture 04-morning.jpg step morning
+picture 05-card-path.jpg step garden
+picture 06-stop-path.jpg step garden
+picture 07-no-hands.jpg step garden
+picture 08-garden.jpg step garden
+picture 09-gather.jpg step gather
+picture 10-gathered.jpg step gather
+picture 11-card-latch.jpg step running
+picture 12-running.jpg step running
+picture 13-grip.jpg step grip
+picture 14-carry-start.jpg step carry
+picture 15-carry-middle.jpg step carry
+picture 16-carry-end.jpg step carry
+picture 17-bolts.jpg step bolts
+picture 18-hose.jpg step hose
+the clock at the hose 271 {"byCrew":true,"caught":6,"by":"astronauts","dark":false,"worked":249}
+picture 19-hose-choice.jpg step hose
+picture 20-hose-ring.jpg step hose
+picture 21-now.jpg step now
+picture 22-lit.jpg step lit
+picture 23-result.jpg step result
+the record {"first":{"given":[["unload","astronauts"],["path","robots"],["path","astronauts"],["jars","astronauts"],["carry","robots"],["latch","astronauts"],["bolt","astronauts"]],"stops":1,"spill":{"by":"astronauts","caught":6},"boltedBefore":"orbit 4","asked":false,"hose":"now","dark":false},"shown":{"given":[["unload","astronauts"],["path","robots"],["path","astronauts"],["jars","astronauts"],["carry","robots"],["latch","astronauts"],["bolt","astronauts"]],"stops":1,"spill":{"by":"astronauts","caught":6},"boltedBefore":"orbit 4","asked":false,"hose":"now","dark":false}}
+counts {"moveOn":2,"decisions":16,"nexts":5,"firstAction":46,"longestWait":12.1}
+seconds on the level clock, held places left out 403
+stored {"day":{"first":{"given":[["unload","astronauts"],["path","robots"],["path","astronauts"],["jars","astronauts"],["carry","robots"],["latch","astronauts"],["bolt","astronauts"]],"stops":1,"spill":{"by":"astronauts","caught":6},"boltedBefore":"orbit 4","asked":false,"hose":"now","dark":false},"shown":{"given":[["unload","astronauts"],["path","robots"],["path","astronauts"],["jars","astronauts"],["carry","robots"],["latch","astronauts"],["bolt","astronauts"]],"stops":1,"spill":{"by":"astronauts","caught":6},"boltedBefore":"orbit 4","asked":false,"hose":"now","dark":false}}}
+discoveries 
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/6-station-expansion-day/pictures/play-careless-1280x720-20261223-132812/sheet.jpg
+no page errors

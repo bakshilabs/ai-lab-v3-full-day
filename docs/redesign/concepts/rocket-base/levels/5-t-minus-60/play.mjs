@@ -57,7 +57,7 @@ async function card(k, name) { await click(tm(`card-${k}`)); await pause(700); i
 // of day or phase changes), so that a slow machine, on which the count's seconds take longer than real seconds, is not taken for a fault; it fails
 // only when nothing has changed for 90 seconds. kind 'step': one of the names; 'clock': the clock's figures match; 'mode': the view is that one.
 async function waitMoving(kind, arg) { let last = '', since = Date.now();
-  for (;;) { const [ok, sig] = await page.evaluate(([k, a]) => { const s = window.base.state(); const ok = k === 'step' ? [].concat(a).includes(window.base.step) : k === 'clock' ? new RegExp(a).test(s.clock) : s.mode === a;
+  for (;;) { const [ok, sig] = await page.evaluate(([k, a]) => { const s = window.base.state(); const ok = k === 'step' ? [].concat(a).includes(window.base.step) : k === 'clock' ? new RegExp(a).test(s.clock) : k === 'stopped' ? !!s.stopped : s.mode === a;
       return [ok, [window.base.step, s.clock, s.msg, s.mode, s.tod, s.phase].join('|')]; }, [kind, arg]);
     if (ok) return; if (sig !== last) { last = sig; since = Date.now(); } else if (Date.now() - since > 90000) throw new Error(`nothing moved for 90 seconds while waiting for ${kind} ${arg}`); await pause(300); } }
 // the first count, the warning and the held place
@@ -124,12 +124,12 @@ try {
     await look('balloon'); await look('window');
     await know();
     await decide('go'); await step('pin-try'); await pinTo('tick', 'click', 'pin-tick'); await click(NEXT); await pause(500); await shot('pinned-tick'); await keep();
-    await step('failsafe', 60000); await page.waitForFunction(() => window.base.state().stopped, null, { timeout: 60000, polling: 100 }); await pause(1200); await shot('failsafe');
+    await waitMoving('step', 'failsafe'); await waitMoving('stopped');   // (round 4) waits while the count is still moving, as the other waits after the count do await pause(1200); await shot('failsafe');
     { const s = await state(); log('after the fail-safe: buttons', JSON.stringify(s.can), '| clock', s.clock, s.msg); if (s.can.go !== 'grey') fault('Go is not grey after the fail-safe'); }
     await decide('nogo'); await pinTo('balloon', 'drag'); await keep();
-    await step('no-go', 30000); await pause(1800); await shot('no-go'); await click('[data-instruct="hold"]');
-    await step('next-morning', 60000); await pause(1200); await shot('next-morning');
-    await decide('wait'); await pinTo('balloon', 'click'); await pause(800); await shot('next-morning-wait'); await step('next-morning', 30000); await pause(400);
+    await waitMoving('step', 'no-go'); await pause(1800); await shot('no-go'); await click('[data-instruct="hold"]');
+    await waitMoving('step', 'next-morning'); await pause(1200); await shot('next-morning');
+    await decide('wait'); await pinTo('balloon', 'click'); await pause(800); await shot('next-morning-wait'); await waitMoving('step', 'next-morning'); await pause(400);
     await decide('go'); await pinTo('balloon', 'drag'); await keep();
     await launchToEnd({ result: 'the fail-safe stopped the count. Then you chose No-Go' });
     // "Run launch morning again" goes back to "Start the clock" with every station Go, and keeps the earlier row on the wall

@@ -1,0 +1,45 @@
+picture 01-told-1.jpg, step told-1
+picture 02-told-2.jpg, step told-2
+picture 03-ask-pilar.jpg, step told-2
+picture 04-ask-yusuf.jpg, step hang
+picture 05-ask-leila.jpg, step hang
+picture 06-ask-emeka.jpg, step hang
+passes: on the hooks from the top: N9 N10 N11 N13
+picture 07-machine-wall.jpg, step storm
+picture 08-machine-storm-10.jpg, step storm
+picture 09-machine-storm-25.jpg, step storm
+passes: the evidence is there
+picture 10-machine-marks.jpg, step marks
+result {"hooks":["N9","N10","N11","N13"],"end":{"plates":0,"good":0,"tanks":{"green":50,"drink":80},"health":0,"floatAt":28},"marks":["cross","cross","cross","cross"]}
+passes: the drinking tank is not under 80
+passes: the count over the plates is the plates that are filled, 0
+passes: 0 plates are filled (0)
+picture 11-second-hang.jpg, step hang
+passes: on the hooks from the top: N6 N14 N16 N15
+picture 12-order-wall.jpg, step storm
+picture 13-order-storm-10.jpg, step storm
+picture 14-order-storm-25.jpg, step storm
+passes: the evidence is there
+picture 15-order-marks.jpg, step marks
+result {"hooks":["N6","N14","N16","N15"],"end":{"plates":8,"good":9.333333333333334,"tanks":{"green":45,"drink":120},"health":7,"floatAt":null},"marks":["dash","tick","tick","tick"]}
+passes: the drinking tank is not under 80
+passes: the count over the plates is the plates that are filled, 8
+passes: 8 plates are filled (8)
+passes: on the hooks from the top: N15 N6 N14 N16
+picture 16-full.jpg, step hang
+picture 17-needs-wall.jpg, step storm
+picture 18-needs-storm-10.jpg, step storm
+picture 19-needs-storm-25.jpg, step storm
+passes: the evidence is there
+picture 20-needs-marks.jpg, step marks
+result {"hooks":["N15","N6","N14","N16"],"end":{"plates":12,"good":8,"tanks":{"green":45,"drink":120},"health":6,"floatAt":null},"marks":["tick","tick","tick","tick"]}
+passes: the drinking tank is not under 80
+passes: the count over the plates is the plates that are filled, 12
+passes: 12 plates are filled (12)
+passes: the marks are tick,tick,tick,tick (tick,tick,tick,tick)
+picture 21-end.jpg, step end
+counts {"moveOn":1,"decisions":17,"nexts":2,"longestWait":6.3,"firstAction":27.1}
+record {"storm":{"asked":["pilar","yusuf","leila","emeka"],"tries":[{"hooks":["N9","N10","N11","N13"],"end":{"plates":0,"good":0,"tanks":{"green":50,"drink":80},"health":0,"floatAt":28},"marks":["cross","cross","cross","cross"]},{"hooks":["N6","N14","N16","N15"],"end":{"plates":8,"good":9.333333333333334,"tanks":{"green":45,"drink":120},"health":7,"floatAt":null},"marks":["dash","tick","tick","tick"]},{"hooks":["N15","N6","N14","N16"],"end":{"plates":12,"good":8,"tanks":{"green":45,"drink":120},"health":6,"floatAt":null},"marks":["tick","tick","tick","tick"]}],"first":{"hooks":["N9","N10","N11","N13"],"marks":["cross","cross","cross","cross"]},"last":{"hooks":["N15","N6","N14","N16"],"marks":["tick","tick","tick","tick"],"end":{"plates":12,"good":8,"tanks":{"green":45,"drink":120},"health":6,"floatAt":null}}}}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/6-storm-season/pictures/play-sample-1366x768-20261223-064313/sheet.jpg

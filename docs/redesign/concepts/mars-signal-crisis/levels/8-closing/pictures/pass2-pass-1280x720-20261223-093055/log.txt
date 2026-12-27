@@ -1,0 +1,13 @@
+ok: prompt 1 word for word
+ok: the stamp is false
+picture 01-reveal.jpg | reveal | next: btn sun next | Well done, Communications Engineer!
+ok: the approved words
+ok: the approved words
+ok: the approved words
+ok: no word of a stamp
+picture 02-hand-over.jpg | hand-over | next: finish | Well done, Communications Engineer!
+ok: the last button
+counts {"moveOn":1,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":13824.70000000298}
+record {"seen":true,"answers":[null,null,null]}
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/8-closing/pictures/pass2-pass-1280x720-20261223-093055

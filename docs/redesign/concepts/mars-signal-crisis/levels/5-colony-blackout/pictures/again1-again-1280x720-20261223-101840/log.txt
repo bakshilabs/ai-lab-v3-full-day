@@ -1,0 +1,31 @@
+picture 01-show-me-done.jpg | try | next: lever-rovers-stopped | Move a lever. You can drag its handle or click a notch.
+picture 02-all-stopped.jpg | board | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+picture 03-water-failed.jpg | night | next: nothing | You can still move the levers while the night goes on.
+picture 04-all-failed.jpg | night | next: nothing | You can still move the levers while the night goes on.
+picture 05-stopped-1.jpg | sheet-stopped | next: again | No false order was carried out, but at least one service failed, so the night has failed. You can live this night again.
+ok: the mark is a cross
+ok: no button leaves the first failed night
+ok: no button leaves the second failed night
+ok: water stands at self
+picture 06-put-back.jpg | board | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.When you live the night again, it goes at twice the speed.
+picture 07-rovers-gone.jpg | night | next: nothing | When you live the night again, it goes at twice the speed.You can still move the levers while the night goes on.
+picture 08-failed-3.jpg | sheet-cross | next: again | A false order was carried out, so the night has failed. You can live this night again.
+missing words shown [W5.21]
+ok: the mark is a cross
+ok: the third failed night can be left
+ok: the mark is a tick
+picture 09-tick.jpg | sheet-tick | next: finish | All five services are running, and no false order was carried out.
+FAULT a button of the band touches the words
+missing words shown [W5.21]
+picture 10-second-night.jpg | second-night | next: hold | Tonight’s reports are new, and there may be a false order of a kind we have not seen before.
+picture 11-second-reports.jpg | clipboard-2 | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+picture 12-second-board.jpg | board | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+picture 13-lamp-fault.jpg | night | next: nothing | When you live the night again, it goes at twice the speed.You can still move the levers while the night goes on.
+picture 14-second-result.jpg | sheet-tick | next: finish | All five services are running, and no false order was carried out.
+missing words shown [W5.21]
+ok: the mark is a tick
+picture 15-end.jpg | end | next: end | You kept all five services running, and no false order was carried out.
+counts {"moveOn":1,"next":6,"decisions":24,"longestWait":10000,"repeats":4,"runs":0,"first":{"what":"next","ms":35394},"t0":11684.89999999851}
+record null
+discoveries ["night.protect"]
+1 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/5-colony-blackout/pictures/again1-again-1280x720-20261223-101840

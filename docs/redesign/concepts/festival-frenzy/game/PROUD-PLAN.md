@@ -461,3 +461,172 @@ None. No sentence that a child reads names the Lookout, the rail or where the ch
 - **The Big Wheel is mostly behind Marlo's switches and the held plans**, and the Kite Workshop at the bottom left is partly behind the third held card. Neither is a place on the board.
 - **Tip's megaphone can no longer be seen swinging up**, because Tip is small. The megaphone's button still clicks to "Loud" by itself and the three notes still sound. If the owner wants the shout itself to be seen, a later piece of work could draw rings spreading over the ground from the Lookout; it has not been designed or tried.
 - **Still not checked:** the level has not been played whole in this view, the discovery slip has not been pictured in its new place, and nobody has watched the crowd move at full speed on a machine with a graphics card.
+
+# Round 4: small faults
+
+Written on 21 December 2026 by a design agent that did not build the game. The game is live; the owner asked for the remaining small faults to be closed. The list is the section "Festival Frenzy (game 7)" of `docs/redesign/FUTURE-UPDATES.md`. Every decision below that moves a camera, a person, a label or a control was proved with a single test picture before it was written here. The pictures are in `game/pictures/r4-design/` (that folder is not kept by git), all taken in the cloud copy, where there is no glow and no soft shadow.
+
+**How to take a picture.** `NODE_PATH=$(npm root -g) node docs/redesign/concepts/festival-frenzy/game/r4-shot.mjs <out.jpg> "<address under docs/redesign, with its query>" <1280x720 or 1366x768> <wait in ms>`. It serves `docs/redesign` itself on a free port, takes one picture and stops. Its flags are in its first line. One picture at a time.
+
+**What is already in the code.** To take the proof pictures the design agent made most of the changes itself. For those items the builder changes nothing, takes the picture named under "Builder's picture", and checks what must be true. Two items were proved through the address only and are **for the builder to write**: item 1 (the last picture) and item 11 (Florence on the flight). Item 13 (the play script) is also for the builder.
+
+## Round 4, part 1. Point by point
+
+### 1. The last picture of the hour (QUESTIONS 125) — for the builder to write
+
+**What was wrong** (`r4-design/01-last-picture-before-1280.jpg`). Crumbs stood half behind Tip. Two bamboo poles, the signpost, the flagpole and the Big Board stood between him and the light. The light was dark for three quarters of the time, so a still picture, and most glances, showed no light at all.
+
+**What a child will now see** (`r4-design/01-last-picture-1280.jpg`, `01-last-picture-1366.jpg`, `01-last-picture-between-flashes-1280.jpg`). The camera stands low on the Long Walk behind the friends and looks north-east. On the left, in front of the lit stage, Marlo, Pia, Tariq, Wren with Bo, Ines and Tip stand whole, all turned the same way. On the right the sky is open over the Mirror Pond. Crumbs sits whole and side on at the right, in front of the bench, with his nose lifted, and straight above him in the empty sky the odd light flashes green, then pink, with a soft halo. Between the flashes it does not go out: it stays as a small steady point. Nothing stands between Crumbs and the light.
+
+**Exact values.** In `levels/6-finale/scene.js`, replace the line that begins `export const END = {` with:
+
+```
+export const END = { eye: [-1.5, 1.0, -2.6], yaw: 30.5, shift: 0.22, fov: 50, odd: [139.0, 52.6, -55.1], crumbs: [4.1, 3.15], crumbsTurn: 91.5, crumbsHead: [0.45, 0.5], size: 3, halo: 2.4, haloOpacity: 0.25, dim: 0.6 };
+```
+
+and rewrite the comment above it to say: level, low on the Long Walk behind the friends, looking north-east past the Lookout to the open sky over the Mirror Pond; the odd light hangs in that sky and Crumbs sits under it, side on, nose up. Change nothing in `level.js`: it already reads `crumbsHead`, `size`, `halo`, `haloOpacity` and `dim` (marked "round 4"), and does nothing new while they are absent. Do not set `wait`.
+
+**Builder's picture.** `levels/6-finale/index.html?fx=on&disc=all&at=end&oddhold=1`, wait 11000, at both sizes; and once more at 1280 by 720 without `oddhold=1`. The pictures must match `01-last-picture-1280.jpg` and `01-last-picture-1366.jpg`. What must be true: all six friends and Tip are whole inside the picture; Crumbs is whole, side on, at least 100 pixels tall; the light is in clear sky with no pole, flag, sign or lantern within 100 pixels of it; no object crosses the straight line from Crumbs's head to the light; in the picture without `oddhold=1` a light or its small point can be seen (if that picture happens to catch a flash, take it once more). `window.fest.measure()` gives `odd` (about x 1100, y 130 at 1280 by 720), `crumbs` (about 115) and `nearestLights` (the nearest about 180).
+
+**Words.** None.
+
+### 2. Go Viral!: the discovery slip over the third held plan (QUESTIONS 126) — in the code
+
+**What a child will now see** (`r4-design/02-go-viral-slip-1280.jpg`, `02-go-viral-slip-1366.jpg`). The slip still appears at the foot of the picture, but to the right of "Plans you have held", so all three held plans stay clear and can be pressed.
+
+**What was changed.** `levels/4-go-viral/level.css`, the last rule: `.disc-slip[data-side="left"] { left: 202px !important; }` (the list is 16 from the edge and 170 wide). The shared discovery code is not changed.
+
+**Builder's picture.** `levels/4-go-viral/index.html?fx=on&at=again3`, wait 12000, `--steps docs/redesign/concepts/festival-frenzy/game/r4-steps-slip.json`, at both sizes. The printed boxes must show the slip's left edge at 202 and every held card's right edge at 186; in the picture the slip covers no card, no button and no count.
+
+### 3. Go Viral!: only three of five counts at the end — in the code
+
+**The cause.** The play pressed a held plan and then "Finish" three seconds later. The figures were still walking, the level stops counting at the end, and a place whose count stood at nothing lost its line. A child who presses "Finish" quickly gets the same.
+
+**What a child will now see** (`r4-design/03-go-viral-end-counts-1280.jpg`). At the end the crowd stands in the places of the kept plan and all five places show their count, whenever "Finish" is pressed.
+
+**What was changed.** `levels/4-go-viral/level.js`, in `theEnd()`, one line marked "round 4": the desk is set to the kept plan and the figures are put in their places at once, as the level's own `fastHold()` does, before the counts are drawn.
+
+**Builder's picture.** `levels/4-go-viral/index.html?fx=on&at=again3`, wait 12000, `--steps docs/redesign/concepts/festival-frenzy/game/r4-steps-end.json`. The last printed line must give a count for all five places, and the picture must show five lines of "here, room for" and "Second show" above the Main Stage's count.
+
+### 4. Go Viral!: Tip's shout cannot be seen — in the code
+
+**What a child will now see** (`r4-design/04-go-viral-rings-loud-1280.jpg`, `04-go-viral-rings-quiet-1280.jpg`). Each time the megaphone is set (by the child, or by itself in the trend) and each time a plan is held, three thin rings of pale light spread over the ground from the foot of the Lookout and fade in under two seconds. On "Quiet" they reach only the Main Stage and the Climbing Wall; on "Normal" they reach Ribbon Row; on "Loud" they sweep the whole ground. They lie on the ground under the figures, they are not yellow, and they cannot be pressed. Marlo and Tip stay small.
+
+**What was changed.** `levels/4-go-viral/level.js`: the block marked "round 4" after `let HOUR = 19.5` (`RINGS`, `shout()`, `ringTick()`), `ringTick(t)` in the loop, `shout(m)` in `setMega()` and `shout(d.megaphone)` in `holdPlan()`. The values: reach 16, 30 and 50 units; three rings 0.4 seconds apart; each lasts 1.8 seconds; colour `#fff3cf`; strongest opacity 0.7. The address-only switch `?rings=quiet|normal|loud` holds the rings part-way for a picture.
+
+**Builder's picture.** `levels/4-go-viral/index.html?fx=on&at=desk&rings=loud` and `&rings=quiet`, wait 12000. Three rings centred on the Lookout must show in each; the loud ones must reach past the Little Stage and the quiet ones must not reach Ribbon Row; no ring hides a count. Then `?at=desk` with no `rings` after 12 seconds must show no ring.
+
+### 5. Go Viral!: the Big Wheel and the Kite Workshop behind the controls — left as it is
+
+Neither is a place on the board and neither is counted, and moving the view or the controls again would undo the arrangement that round 3 proved.
+
+### 6. Fake Out!: the sign cut to "The fi" — in the code
+
+**What a child will now see** (`r4-design/05-fake-out-programme-1366.jpg`; before: `05-fake-out-programme-before-1366.jpg`). While the programme board is looked at, the curtain's sign fades out in half a second, so no cut word stands at the right edge. It fades back in on the way back to the plaza. The programme's own first line already says what the sign says.
+
+**What was changed.** `levels/5-fake-out/scene.js` returns `fin`; `levels/5-fake-out/level.js` has `finSign(on)`, called in `programmeView()` and `backToPlaza()` (marked "round 4").
+
+**Builder's picture.** `levels/5-fake-out/index.html?fx=on&at=programme`, wait 14000, at both sizes: no part of a sign at the right edge. Then the level's own play must still pass the programme check and the walk back.
+
+### 7. For You Festival: the result block against "Walk with Wren" — in the code
+
+**What a child will now see** (`r4-design/06-for-you-block-1280.jpg`, `06-for-you-block-1366.jpg`; before: `06-for-you-block-before-1280.jpg`). The block of a walk's lines stands 12 pixels clear of Wren's round wristband button at both sizes; at 1280 by 720 it is 211 pixels wide and not 236, and its lines wrap whole.
+
+**What was changed.** `levels/2-for-you-festival/level.js`, in `layout()`, the lines marked "round 4".
+
+**Builder's picture.** `levels/2-for-you-festival/index.html?fx=on&at=change`, wait 12000, at both sizes. The block's left edge must be at least 12 pixels right of the round button; no line is cut; "Back to Tip's route" is whole above the band.
+
+### 8. The Bubble: "3 in 4 new" at the right edge, the labels and the rings — in the code
+
+**What a child will now see** (`r4-design/07-bubble-sport-window-1280.jpg`, `07-bubble-two-windows-1366.jpg`). The wheel's board stands 16 pixels from the right edge and not 6, so "3 in 4 new" is clear of it. A window's name is plain white words with a thin dark edge and its kind's picture sign, with no paper tag. The name of the sport window, which used to hang outside the picture, stands at the window's left edge. Every pale ring is whole inside the picture.
+
+**What was changed.** `levels/3-the-bubble/level.js`, in `layout()`, three lines marked "round 4"; `levels/3-the-bubble/level.css`, the last three rules. The address-only switch `?at=window&win=making,music` opens other windows for a picture.
+
+**Left as it is:** an open window can still lie under the round map button of the joined game (the "making" window in `07-bubble-two-windows-1366.jpg`), because a window stands where its place stands and only a new camera for the whole level would move it.
+
+**Builder's picture.** `levels/3-the-bubble/index.html?fx=on&at=window` at 1280 by 720 and `&win=making,music` at 1366 by 768, wait 12000, and `?at=why` at 1366 by 768, wait 14000. "sport" must be readable inside the picture; "3 in 4 new" must end at least 14 pixels from the right edge; no name has a box; no pale ring is cut by an edge.
+
+### 9. The home view: the two far banners (round 2 item 7) — in the code
+
+**What a child will now see** (`r4-design/08-home-banners-1280.jpg`; before: `08-home-banners-before-1280.jpg`). Fake Out!'s banner is about 52 by 88 pixels and Go Viral!'s about 50 by 70, each under its name as before. Neither touches the finale's banner, a name, the clock or the top buttons.
+
+**What was changed.** `ground/ground.js`, the line that makes the banners: Fake Out!'s is drawn 1.9 times as large on a pole 4.0 high, Go Viral!'s 1.4 times on a pole 6.1 high. Banners are drawn in the home view only.
+
+**Builder's picture.** `game/index.html?fx=on`, wait 14000, `--seed docs/redesign/concepts/festival-frenzy/game/r4-seed-home.json`, at both sizes. Both far banners at least 48 pixels wide; at least 8 pixels between Fake Out!'s banner and the finale's; every name still readable. One picture of any level (for example Go Viral!'s `?at=desk`) must show no banner.
+
+### 10. The finale: the kite's tail (round 2 item 3) — in the code
+
+**What a child will now see** (`r4-design/09-finale-kite-1280.jpg`; before: `09-finale-kite-before-1280.jpg`). The drones draw the flags' diamond and cross as one clean line, and under it one curved tail with two small bows, in place of a knot of light. It reads as a kite at a glance.
+
+**What was changed.** `levels/6-finale/scene.js`: `SKY_PATH.kite`, used by `emblemPath()` for the drones only. The flags, the stamps and the other three emblems are unchanged; the diamond's four corners are the flags' own.
+
+**Builder's picture.** `levels/6-finale/index.html?fx=on&disc=all&at=show-done`, wait 12000: a diamond with a cross and one tail, inside the picture, about 200 pixels wide. Also `?at=jobs`: the small kite whole above the bunting.
+
+### 11. The flight: Florence can be found (round 2 item 9) — for the builder to write
+
+**What was wrong** (`r4-design/11-flight-florence-before-1280.jpg`). While her sentence says she is waving, Florence stood behind her own house, 40 pixels tall, and could not be seen at all.
+
+**What a child will now see** (`r4-design/11-flight-florence-1280.jpg`). Florence stands on the lawn beside her house, on the balloon's side, about 55 pixels tall, waving, inside the middle half of the picture.
+
+**Exact values.** In `levels/0-opening/route.js`: `export const GARDEN = [wx(-12.5) - 22, 0.6, wz(13)];` (it was `+ 13` and `+ 4`), and correct its comment from "just east of her house" to "on the lawn west of her house, on the balloon's side". In `levels/0-opening/level.js`, in the block that begins `{ const q = (new URLSearchParams(location.search).get('flo')`, change the height used when no switch is given from `7` to `12`. The address-only switches `?fu=0.26` (holds the flight at that part of its way) and `?flo=dx_dz_height` stay for pictures.
+
+**Builder's picture.** `levels/0-opening/index.html?fx=on&at=flight&fu=0.26` and `&fu=0.3`, wait 12000, with no `flo`. Florence must be whole, not behind the house, at least 50 pixels tall, between x 320 and x 960. Run `levels/0-opening/route-check.mjs` if its header says it checks the route.
+
+**Words.** None; her sentence does not name a garden.
+
+### 12. Fake Out!: the three round pictures of the last result (round 2 item 6, and a fault found in this round) — in the code
+
+**What was wrong** (`r4-design/10-fake-out-last-result-before-1280.jpg`). The first round picture showed Bo above the line about Ines, Tariq and Wren, and the second showed three strangers above the line about Bo. Bo's face was about 45 pixels wide under a climber.
+
+**What a child will now see** (`r4-design/10-fake-out-last-result-1280.jpg`). Above "Useful" stand Ines, Tariq and Wren themselves, in front of the Big Board, grinning for a tick, smiling for a dash and plain for a cross. Above "Varied" is Bo close up at the Climbing Wall (or at the Pixel Tent), his whole face about 75 pixels wide with his arms beside his head. Above "Trustworthy" is Tip, as before. The three moments while the hour plays are unchanged.
+
+**What was changed.** `levels/5-fake-out/scene.js`: `trio` (the three people, hidden until the picture is taken). `levels/5-fake-out/level.js`: `trioShot()`, the `close` case of `boShot()`, and the order in `lastResult()`, all marked "round 4".
+
+**Builder's picture.** `levels/5-fake-out/index.html?fx=on&at=last-result&speed=3`, wait 3000, `--when "window.fest && /last/.test(window.fest.step) && !window.fest.busy"` (it takes about three minutes). Each picture must show what its own line is about; Bo's whole face at least 60 pixels wide with nothing across it.
+
+### 13. The careless route never tries the round map button — for the builder to write
+
+In `game/play.mjs`, in the `CARELESS` block, the banner to double-click is chosen by `const nx = g.banners.findIndex((s) => s === 'next' || s === 'played'); const i = nx >= 0 ? nx : 1;`. In a finished game that is always the opening, and the route presses the round map button only for a later banner. Replace those two statements with:
+
+```
+const later = g.banners.findIndex((s, k) => k > 0 && (s === 'next' || s === 'played')), nx = g.banners.findIndex((s) => s === 'next' || s === 'played'); const i = later > 0 ? later : nx >= 0 ? nx : 1;
+```
+
+Done when `--run <new name> --from 7 --careless` passes and its log and pictures show the round map button pressed inside a level and the home view again. If the main session has not allowed that run, make the change and say it was not run.
+
+### 14. Go Viral!: Florence's two plans as two pages (round 2 item 8) — left as it is
+
+The four lines and the two "Try" buttons fit the band whole at 1280 by 720 (`r4-design/12-go-viral-plans-left-as-is-1280.jpg`), so two pages would add a press and nothing else.
+
+## Round 4, part 2. Address-only switches left in the code
+
+- `levels/6-finale`: `?end=<JSON>` replaces values of the last picture; `?oddhold=1` keeps the odd light lit. (`END.wait` is read but is not used by this plan.)
+- `levels/4-go-viral`: `?rings=quiet|normal|loud`.
+- `levels/3-the-bubble`: `?at=window&win=<kinds, with commas>`.
+- `levels/0-opening`: `?fu=<0 to 1>` and `?flo=dx_dz_height`.
+
+## Round 4, part 3. Files changed by the design agent beyond address-only switches
+
+`levels/2-for-you-festival/level.js`; `levels/3-the-bubble/level.js` and `level.css`; `levels/4-go-viral/level.js` and `level.css`; `levels/5-fake-out/level.js` and `scene.js`; `levels/6-finale/scene.js` (the kite) and `level.js` (code that acts only when the new `END` values are present); `ground/ground.js` (the two banners). New files: `game/r4-shot.mjs`, `game/r4-steps-end.json`, `game/r4-steps-slip.json`, `game/r4-seed-home.json`. `levels/0-opening/level.js` has only the two switches until the builder writes item 11.
+
+## Round 4, part 4. What the builder must check afterwards
+
+1. Every "Builder's picture" above, at the sizes named, with no page error printed by `r4-shot.mjs` (it prints `ERR` for one).
+2. Each changed level's own play, one at a time, at 1280 by 720, by that level's `play.mjs` as its header says: the opening, For You Festival, The Bubble, Go Viral!, Fake Out! and the finale. Each must finish with no problems and no errors. Look especially at: Go Viral!'s `end` picture (five counts) and its results (a ring may be caught in a picture; that is right); Fake Out!'s programme, the walk back to the plaza, and the last result; the finale's `end` and its last button to the world map.
+3. `words-check.mjs` in For You Festival, The Bubble, Go Viral!, Fake Out! and the finale, as each header says. No word was changed, so each must pass as before.
+4. The whole `game/play.mjs` only if the main session says so. If it is run, the careless route of item 13 is part of it.
+5. Put `game/pictures/state.json` back if a run rewrote it.
+6. Add "Round 4 carried out" to `game/NOTES.md`, mark the closed points in `docs/redesign/FUTURE-UPDATES.md`, and add to `QUESTIONS.md` anything that could not be met. If a condition cannot be met, leave that item as it was and say what is in the way.
+
+## Round 4, part 5. Words needed from the writer
+
+None. No sentence was added or changed. The windows' names in The Bubble are the kinds' own names, as before.
+
+## Round 4, part 6. Things for the owner
+
+- **The odd light is now to the north-east, over the Mirror Pond, and never goes dark.** The plan before had it dark between flashes. Florence's sentence does not name a direction.
+- **The first round picture of Fake Out!'s last result now shows Ines, Tariq and Wren, and the second shows Bo.** Before, Bo stood above the line about the three visitors. This fault was not on the list.
+- **Florence on the flight is drawn 12 units tall and not 7,** beside her house, so that she can be seen from the balloon. She is as tall as her house's lower floor, as tokens on the world are.
+- **The rings of Tip's shout are new.** They cannot be judged for speed or softness on this machine; someone should watch them once on a computer with a graphics card.
+- **Not done, with reasons above:** the Big Wheel and the Kite Workshop behind Go Viral!'s controls; Go Viral!'s two plans as two pages; an open window under the round map button in The Bubble.
+- **Not checked by the design agent:** no level was played whole after these changes, nothing was looked at with glow or soft shadows, and the play script's careless route was not run.

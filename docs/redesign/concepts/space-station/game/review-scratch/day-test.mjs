@@ -1,0 +1,21 @@
+// reviewer's test picture: Station Expansion Day with the clock moved and fewer names. Changes nothing in the game.
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.json': 'application/json' };
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
+await new Promise((r) => srv.listen(9477, r));
+const [level, at, wait, css, js] = [process.argv[2], process.argv[3], +process.argv[4], process.argv[5] || '', process.argv[6] || ''];
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.setDefaultTimeout(400000);
+p.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 200)));
+await p.goto(`http://localhost:9477/concepts/space-station/levels/${level}/index.html?at=${at}`);
+await p.waitForFunction(() => window.ready && document.fonts.status === 'loaded');
+await p.waitForTimeout(wait * 1000);
+await p.screenshot({ path: path.join(here, 'test', `${level}-${at}-before.jpg`), type: 'jpeg', quality: 86 });
+if (css && fs.existsSync(css)) await p.addStyleTag({ content: fs.readFileSync(css, 'utf8') });
+if (js && fs.existsSync(js)) await p.evaluate(fs.readFileSync(js, 'utf8'));
+await p.waitForTimeout(2500);
+await p.screenshot({ path: path.join(here, 'test', `${level}-${at}-after.jpg`), type: 'jpeg', quality: 86 });
+console.log(await p.evaluate(() => JSON.stringify([...document.querySelectorAll('.ed-job')].map((e) => [e.className, e.style.cssText, e.querySelector('.nm')?.textContent]))));
+await b.close(); srv.close(); console.log('pid done', process.pid);

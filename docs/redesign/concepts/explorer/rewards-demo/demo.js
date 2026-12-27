@@ -1,0 +1,24 @@
+// demo.js: the demonstration for shots.mjs and play.mjs. No game imports it. Its words are Mars Farm's own finished words, read from that game's files, and its pictures are the test pictures in art/.
+import { $, setPlace, says, setTray, btn, ui } from '../../level-kit/shell.js';
+import * as R from '../reveal.js'; import * as F from '../finished.js'; import * as C from '../creative.js'; import { closing, endingWaits } from '../closing.js';
+import { mission, explorer } from '../record.js'; import { MISSIONS } from '../catalogue.js'; import { cornerButton } from '../../pressable/pressable.js';
+import { glass, found, discoveries, factCard } from '../../discovery/discovery.js';
+import { DISCOVERIES as D, TITLE, LINE, badge, fact, W209, W210, NAMES } from './farm-words.js';
+const Q = new URLSearchParams(location.search), view = $('view'), art = (f) => new URL(`./art/${f}`, import.meta.url).href, id = 'mfarm', calls = [];
+setPlace({ label: '' }); ui({ say: [], tray: [] }); { const l = $('label'); if (l) l.hidden = true; } const place = document.createElement('div'); place.id = 'place'; view.append(place);
+const REWARDS = { id, title: TITLE, line: LINE, picture: art('postcard.jpg'), badge: { slug: badge.slug, title: badge.title, career: badge.career, colour: badge.colour, picture: art('badge.png') }, fact: { ...fact, picture: art('invite.jpg') } };
+const o = { id, D, names: NAMES, rewards: REWARDS, explorerBadge: { picture: art('explorer-test.png'), colour: '#243a5e' } }, m = mission(id);
+const row = document.createElement('div'); row.className = 'demo-row'; view.append(row);
+cornerButton({ into: view, map: () => calls.push('corner'), buttonClass: 'btn' }); if (Q.get('view') !== 'none') glass(D);
+const clear = () => { says([]); setTray([]); }, reveal = (x = {}) => (window.demo.r = R.reveal({ ...REWARDS, explorerBadge: o.explorerBadge, stamped: m.stamped(), onDone: () => { calls.push('done'); clear(); }, ...x }));
+function pots(key, x = {}) { const HUE = ['#f3f4f2', '#2e8b57', '#8a5fc2', '#d5321f']; let w = [0, 0, 0, 0]; const el = w.map((_, i) => { const b = document.createElement('button'); b.className = 'demo-pot'; b.style.left = `${400 + i * 110}px`; b.dataset.pressOwn = ''; b.onclick = () => { w[i] = (w[i] + 1) % 4; draw(); f.changed(); }; view.append(b); return b; }), draw = () => el.forEach((b, i) => { b.style.background = HUE[w[i]]; }); draw();
+  const f = C.creativeFrame({ key, read: () => ({ w }), write: (v) => { w = v.w; draw(); }, ...x }); setTray([f.undoButton, f.resetButton, f.leaveButton]); Object.assign(window.demo, { f, world: () => w.join('') }); return () => { el.forEach((b) => b.remove()); f.close(); clear(); }; }
+const step = (name) => () => new Promise((res) => { calls.push(name); const b = btn(NAMES[1], 'sun next', () => { clear(); res(); }); b.dataset.step = name; setTray([b]); });
+const VIEWS = { reveal, mine: () => { window.demo.r = R.myDiscoveries({ ...o, onDone: () => { calls.push('back'); clear(); } }); }, book: () => discoveries(D, { names: NAMES }).book(),
+  choices: () => { window.demo.c = F.finishedChoices({ ...o, keys: ['marsfarm.v1'], onCreate: () => calls.push('create'), onReplay: () => calls.push('replay'), onMap: () => calls.push('map') }); },
+  invite: () => { window.demo.i = C.invite({ picture: art('invite.jpg'), line: W210, challenge: Q.has('challenge') ? W209 : null, onStart: () => calls.push('start') }); },
+  worlds: () => { C.askReplaceWorld({ oldPicture: art('world-old.jpg'), newPicture: art('world-new.jpg') }).then((v) => calls.push(v ? 'new' : 'old')); }, creative: () => pots('demo.creative.v1', { onLeave: () => calls.push('leave') }),
+  ending: () => closing({ id, D, steps: { creative: () => new Promise((res) => { calls.push('creative'); C.invite({ picture: art('invite.jpg'), line: W210, challenge: W209, onStart: () => { const off = pots('marsfarm.studio.v1', { onLeave: () => { off(); res(); } }); } }); }), debrief: step('debrief'), questions: step('questions'), reveal: () => { calls.push('reveal'); return reveal(); }, farewell: step('farewell') } }).then(() => calls.push('over')) };
+window.demo = { calls, D, m, MISSIONS, explorer, mission, endingWaits: () => endingWaits(id), find: (i) => found(D, i, { at: [300, 200] }), share: () => Math.round(discoveries(D).share() * 100), factCard: () => factCard(D, { finished: true }), show: (v) => VIEWS[v](), hasDiscoveries: () => R.hasDiscoveries({ id, D }), row: () => discoveries(D, { map: row, button: (l, k, fn) => btn(l, k === 'sun' ? 'sun' : '', fn), finished: () => m.everComplete() }), fresh: () => pots('demo.creative.v1', { fresh: true }) };
+if (VIEWS[Q.get('view')]) VIEWS[Q.get('view')](Q.get('view') === 'reveal' && Q.has('stamped') ? { stamped: Q.get('stamped') === '1' } : undefined);
+if (document.fonts) await document.fonts.ready; window.demo.ready = true;

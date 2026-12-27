@@ -4,6 +4,8 @@ Each build carries a version, the commit it was built from and the date. They sh
 
 ## Games 7 to 12 join the site as parts 7 to 12 (prepared 17 December 2026)
 
+Released to both sites on 17 December 2026 by pull request 33 (`main` at `e5e867ed`). The GitHub Pages workflow finished with success and the Cloudflare Worker `ecotown-future` was deployed from the same files. After the release the live GitHub Pages start page and each of the six new games were opened in a browser at 1280 by 720, with no page errors and no missing files; on Cloudflare the start page showed the new opening sentence and the six game addresses answered. No new game has been played whole on the live sites.
+
 The owner said on 17 December 2026: "can we save notes for future updates that can be made and get everything pushed to cloudflare and github, and get the new games added to the cloudflare landing page." This release puts the six games of chapter 2, "Bring the City to Life", on both sites, after the six games of chapter 1.
 
 - The start page has twelve cards. After Power City come Festival Frenzy (part 7, id `festival`), Impossible Inventions (part 8, `inventions`), Operation Surprise (part 9, `surprise`), Smart Port (part 10, `port`), Rescue Crew (part 11, `rescue`) and Rocket Base (part 12, `rocket`) in `games/ecotown/game/js/series.js`. Each card opens `eco-town/concepts/<game>/game/index.html`. Their icon, blurb, "how" lines, talk questions and jobs were written by the Sonnet 5.5 writer (`docs/redesign/START-PAGE-WORDS-PARTS-7-12.md`) and were copied in without change.

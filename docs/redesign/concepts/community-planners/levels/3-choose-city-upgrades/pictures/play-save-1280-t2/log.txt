@@ -1,0 +1,49 @@
+ok    told-1: the words had not changed after 3 seconds
+ok    told-2: the words had not changed after 3 seconds
+ok    told-3: the words had not changed after 3 seconds
+ok    spring begins: the tin holds 3 coins and the model says 3
+ok    the slip "You looked at what an upgrade would change, and how many coins it takes, before you chose." covers nothing that can be pressed 
+ok    the sheet of compost shows 1 then 2, said with W85, form plain: The compost corner takes one coin, makes the bins better this season and has them tidy after that, and it bothers no neighbour.
+ok    "Also" is not shown (nobody)
+ok    the tin can pay for it
+ok    after pinning: the tin holds 2 coins and the model says 2
+ok    Pause holds the film at 8.0 of 10 seconds
+ok    spring: the forecast 1 then 2, what happened 1 then not yet
+       The bins are better now, and they will be tidy from next season, as the forecast showed. The cars on the pavement are still waiting for help.
+ok    summer begins: the tin holds 4 coins and the model says 4
+ok    the tin holds four coins in summer
+ok    the sheet of wind shows 2 then 2, said with W88, form plain: The wind turbine takes three coins and will quieten the town’s power line this season, but Marta will hear it humming at night.
+ok    "Also" is shown (marta)
+ok    the tin can pay for it
+ok    after pinning: the tin holds 1 coins and the model says 1
+ok    Pause holds the film at 7.1 of 10 seconds
+ok    summer: the forecast 2 then 2, what happened 2 then not yet
+ok    summer: both boxes of the sheet before match (1 then 2)
+       The town’s power line is quiet now, just as the forecast showed. The cars on the pavement are still waiting for help.
+ok    autumn begins: the tin holds 2 coins and the model says 2
+ok    the sheet of bike shows 1 then 2, said with W87, form power: The bike shelter takes two coins, means fewer cars this season and a clear pavement after that, bothers no neighbour, and its lamps will light so that bikes can charge there.
+ok    "Also" is shown (nobody, and the lamps)
+ok    the tin can pay for it
+ok    after pinning: the tin holds 0 coins and the model says 0
+ok    Pause holds the film at 7.3 of 10 seconds
+ok    autumn: the forecast 1 then 2, what happened 1 then not yet
+ok    autumn: both boxes of the sheet before match (2 then 2)
+       There are fewer cars now, and the pavement will be clear from next season, as the forecast showed.
+ok    Pause holds the film at 7.1 of 8 seconds
+ok    winter: the forecast 1 then 2, what happened 1 then 2
+       The pavement is clear now, just as the forecast showed.
+ok    the year sheet's twelve pictures agree with the model: 122200120222
+ok    row wilf agrees with the model (2): The waste point was tidy by winter, and the crows had gone.✓
+ok    row marta agrees with the model (1): The pavement was clear by winter, but Marta could hear the wind turbine humming at night.–
+ok    row halima agrees with the model (2): The town’s power line was quiet by winter, because the neighbourhood made its own power.✓
+ok    the tin's row: The compost corner took one coin. The wind turbine took three coins. The bike shelter took two coins. Your upgrades took all six coins, and the tin is empty.
+ok    "Keep this year" is the next press
+       The bins got help in spring, with no waiting. The cars waited two seasons for help. The power waited one season for help.
+ok    at the end of the year: the tin holds 0 coins and the model says 0
+ok    handover: the words had not changed after 3 seconds
+field year {"years":1,"order":["compost","wind","bike"],"stated":[null,null,null],"waited":{"bins":1,"cars":3,"power":1},"winter":{"bins":2,"cars":2,"power":2},"touched":["marta"],"left":0}
+steps finished [3]   discoveries {"v":1,"got":{"year.look":1},"card":0,"told":0}
+counts: moving on 4, decisions 11, first action after 134 seconds of this slow machine
+discoveries shown: You looked at what an upgrade would change, and how many coins it takes, before you chose.
+save at 1280 by 720: 25 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/3-choose-city-upgrades/pictures/play-save-1280-t2/sheet.jpg

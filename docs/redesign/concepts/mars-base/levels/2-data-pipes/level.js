@@ -1,0 +1,71 @@
+// Mars Base, level 2: Data Pipes (BRIEF.md in this folder, ../1-sensor-hunt/ANSWERS.md section 5, ../../DIRECTION.md, ../../BUILDER-RULES.md). This file runs the steps; the picture is in scene.js,
+// what every level shares is in ../kit/, the numbers are in ../../hab/pipes-model.js and the sentences are in words.js, copied from WORDS-WRITTEN.md.
+//   ?at=<step>   told-1 told-2 told-3 as-found trace heat-in-water air-in-heat round1-done round2 copy-in-air alarm-8 alarm-5 alarm-2 strip handover
+//   window.hab   what play.mjs and mouse.mjs may read: the step, the counts, the record, and where each thing that can be pressed is. They never call the level.
+import { makeKit, el, fill, says, ghost, point, showTitle, AT, SPEED, QS, view, scr, px, sfx, chord, sleep, tw, drawn, REC } from '../kit/kit.js';
+import { C as CRAWL, emeka, set, round_, setWall, turn, flow, trace, fly, alarmPath, bellsAt, bellsOff, window_, FILM, idrisAtDoor, idrisOpens, keeperTurns, keeperRack, clicking, heatOn, snap, at3, begin, B0, H } from './scene.js';
+import { run, FOUND1, RIGHT1, FOUND2, JUNCTIONS, SOURCES, INLETS } from '../../hab/pipes-model.js';
+import { check, sysPic } from '../../hab/chain.js';
+import { W, B, NAME, SIGNAL, TITLE } from './words.js';
+
+const K = makeKit({ field: 'pipes', level: 2, part: 'pipes' }), { live, C } = K, hum = chord();
+const G = { traced: 0, traces: false, failed: [], sends1: 0, sends2: 0, fail: false, right1: false, tries: [], now: null, alarm: null, turned: false, kept: null };
+K.record = () => ({ sends1: G.sends1, failed: [...G.failed], round1: G.right1, j2: set.J2, j5: set.J5, j6: set.J6, alarm: G.alarm, sends2: G.sends2 }); K.state = () => ({ set: { ...set }, round: round_, turned: G.turned, alarm: G.alarm, upstairs: CRAWL.last }); K.people = () => ({ emeka });
+const srcAt = (n) => () => scr(at3([SOURCES[n][0], SOURCES[n][1] + 6], 0.4)), junAt = (n) => () => scr(at3(JUNCTIONS[n], 0.4)), winAt = px(1080, 230), toPage = (f) => () => { const r = view.getBoundingClientRect(), q = f(); return { x: r.left + q[0], y: r.top + q[1] }; };
+const FREE = { 1: ['J1', 'J3', 'J4'], 2: ['J2', 'J5', 'J6'] }, found = () => (round_ === 1 ? FOUND1 : { ...FOUND2 });
+const same = (a, b, keys) => keys.every((k) => a[k] === b[k]);
+
+// ---- what stands under the round window: the shape and the figure that the brain upstairs was given, or a dash ------------------------------------------------------
+const told = (sys, v) => { K.tellsOff(); K.tell('fig', `<i>${sysPic(sys)}</i><b>${v}</b>`, px(1080, 424)); };
+
+// ---- the child's own turn: the junctions, or the sensors' feet while a signal is being chosen to follow -------------------------------------------------------------
+function rings() { K.ringOff(); const k = Math.max(1, view.clientHeight / 570); if (G.traces) { for (const n of round_ === 2 ? ['heat', 'water', 'air', 'alarm'] : ['heat', 'water', 'air']) K.ring(`src-${n}`, srcAt(n), 66 * k, SIGNAL[n], () => follow(n)); K.setNext(G.traced ? '' : 'src-heat'); } else for (const j of FREE[round_]) K.ring(j, junAt(j), 76 * k, '', () => turnOne(j)); }
+function tray() { if (G.traces) { K.tray([G.traced && [B.follow, 'follow', 'still', () => { G.traces = false; play(); }]]); return; }
+  const f = found(), moved = !same(set, f, FREE[round_]), sent = !!G.now && !G.turned, test = round_ === 2 && sent;
+  K.tray([moved && [B.back, 'back', 'still', putBack], [B.follow, 'follow', 'still', () => { G.traces = true; play(); }], test && [B.test, 'test', G.now.own && G.alarm === null ? 'next' : 'still', testAlarm], [B.send, 'send', !sent ? 'next' : 'still', () => send()]]); }
+function play(name) { K.setStep(name || (round_ === 1 ? 'round1' : 'round2')); rings(); tray(); }
+async function turnOne(j) { C.decisions++; K.act(); await K.busy(async () => { K.tellsOff(); await turn(j, tw); G.turned = true; G.alarm = null; }); tray(); }
+async function putBack() { await K.busy(async () => { const f = found(); K.tellsOff(); for (const j of FREE[round_]) { let n = 0; while (set[j] !== f[j] && n++ < 3) await turn(j, tw); } G.turned = true; G.alarm = null; }); play(); }
+
+async function follow(n) { K.act(); await K.film(async (F) => { K.tellsOff(); const end = await trace(n, F.tw), sig = SIGNAL[n]; const words = (e) => (e === 'open' ? fill(W.W50, { signal: sig }) : e.startsWith('wall') ? fill(W.W52, { signal: sig }) : e === `in:${n}` ? fill(W.W49, { signal: sig }) : fill(W.W51, { signal: sig, other: SIGNAL[e.slice(3)] })); K.say(words(end)); const R = run(set, round_); if (n === 'heat' && R.paths.copy) { await F.wait(1.2); const e2 = await trace('copy', F.tw, R.paths.copy); K.say(words(e2)); await F.wait(0.4); } }); flow.rest(true); G.traced++; G.traces = false; C.tests++; const R = run(set, round_), P = R.paths[n]; K.award('pipes.trace', () => scr(at3(P[P.length - 1]))); play(); }
+
+// ---- "Send the data" ------------------------------------------------------------------------------------------------------------------------------------------------
+const KIND = { open: ['heat-nowhere', 'open'], 'in:water': ['heat-in-water', 'water'] };
+const results = (R) => { const L = []; if (KIND[R.arrive.heat]) L.push(KIND[R.arrive.heat][0]); if (R.arrive.air === 'in:heat') L.push('air-in-heat'); if (R.arrive.copy === 'in:air') L.push('copy-in-air'); return L; };
+const SAYS = { 'heat-nowhere': [W.W48], 'heat-in-water': [W.W54[0]], 'air-in-heat': [W.W54[1]], 'copy-in-air': [W.W56] };
+const FROM = { 'heat-in-water': ['heat', INLETS.water, 14], 'air-in-heat': ['air', INLETS.heat, 8], 'copy-in-air': ['heat', INLETS.air, 14], right: ['heat', INLETS.heat, 14] };
+const wallSay = (R) => (R.heatOnWall ? [W.W64[R.heatOnWall === 'bunk' ? 0 : 1]] : []);
+async function sendFilm(F, R, quick = 1) { const t2 = (sec, f) => F.tw(sec / quick, f); K.tellsOff(); heatOn(null); if (!G.first) { G.first = true; K.say(W.W47); } else K.say(W.W46); const sec = flow.send(); hum.set({}); const L = results(R), list = L.length ? L : ['right']; await F.wait(Math.min(4.6, sec + 0.4));
+  for (const kind of list) { const f = FROM[kind]; if (f) await fly(f[0], f[1], F.tw); told(f ? f[0] : 'heat', f ? f[2] : '–'); if (kind === 'right') { heatOn(R.heatOnWall); hum.set({ heat: true, water: true, air: true }); K.say(round_ === 1 ? [W.W53, W.W57] : [W.W53]); setTimeout(() => { if (R.heatOnWall && live.busy) K.say([W.W53, ...wallSay(R)]); }, 4200 / SPEED / quick); } else K.say(SAYS[kind]); await FILM[kind](t2, R.heatOnWall); await F.wait(0.6); }
+  window_.hold(); const all = [...new Set(L.flatMap((k) => SAYS[k]))]; K.say(L.length ? all : round_ === 1 ? [W.W53, W.W57] : [W.W53, ...wallSay(R)]); }
+async function send() { const R = run(set, round_); C.tests++; round_ === 1 ? G.sends1++ : G.sends2++; K.setStep('sending'); await K.film((F) => sendFilm(F, R)); G.now = R; G.turned = false; for (const [k, w] of Object.entries({ open: R.arrive.heat === 'open', water: R.arrive.heat === 'in:water', air: R.arrive.air === 'in:heat', copy: R.arrive.copy === 'in:air' })) if (w && !G.failed.includes(k)) G.failed.push(k);
+  if (!R.own) { G.fail = true; K.award('pipes.fail', winAt); } else if (G.fail) K.award('pipes.verify', winAt);
+  if (round_ === 1 && R.own) { G.right1 = true; await round1Done(); return; }
+  if (!G.traced) G.traces = true; if (round_ === 2) G.pics = await K.busy(() => snap()); play(); }
+async function round1Done() { K.setStep('round1-done'); K.ringOff(); await K.hold([W.W53, W.W57]); round2(); }
+async function round2() { K.setStep('round2-new'); K.ringOff(); K.tellsOff(); const keep = { J1: 'A', J3: 'B', J4: 'A' }; setWall(2, { ...FOUND2, ...keep }); flow.rest(); window_.calm(); G.now = null; G.turned = false; G.alarm = null; emeka.look([-1, 1, 12]); K.bubble(NAME.emeka, W.W59, () => { const q = scr(at3([210, 420], 1.6)); return [q[0], q[1]]; }, { left: 20, wide: 420 }); await K.hold([W.W58]); K.bubbleOff(); point([[220, 470, 74], [540, 500, 0], [740, 220, 48]].map(([x, y, r]) => () => { const q = toPage(px(x, y))(), k = view.clientHeight / 570; return r ? { ...q, r: r * k } : { ...q, w: 470 * k, h: 60 * k }; })); await K.hold([W.W60]); point(null); play(); }
+
+// ---- "Test the door alarm": Idris opens the door and waits, and the figure under the window counts the seconds until Keeper's lamp turns ------------------------------------
+async function testAlarm() { C.tests++; const A = alarmPath(), sec = run(set, 2).alarm; K.setStep('testing'); await K.film(async (F) => { K.tellsOff(); K.say(W.W60); idrisAtDoor(); await F.wait(0.9); const n = K.tell('sec', '0', px(1080, 426)); await idrisOpens(F.tw); sfx('ping'); let was = 0; await F.tw(sec, (k) => { const t = k * sec, w = Math.floor(t + 1e-6); if (w !== was) { was = w; n.textContent = String(w); sfx('beep'); } bellsAt(t); }); n.textContent = String(sec); keeperTurns(); await F.wait(0.5); K.say(alarmSay(sec)); await F.wait(1.6); }); window_.hold(); G.alarm = sec; const R = G.now, pics = await K.busy(() => snap()); bellsOff(); flow.rest(); if (G.pics) pics.pipes = G.pics.pipes; G.tries.push({ set: { ...set }, R, alarm: sec, pics }); strip(); }
+const alarmSay = (n) => ({ 2: W.W61, 5: W.W62, 8: W.W63[0], 11: W.W63[1] })[n];
+const marks = (t) => [t.R.own ? 'tick' : 'cross', t.alarm <= 2 ? 'tick' : t.alarm <= 5 ? 'dash' : 'cross', t.R.heatOnWall ? 'tick' : 'cross'];
+let paper = null; const stripOff = () => { if (paper) paper.remove(); paper = null; K.layer.classList.remove('has-strip'); };
+function strip() { K.setStep('strip'); K.ringOff(); K.tellsOff(); stripOff(); K.layer.classList.add('has-strip'); const list = G.tries.slice(-3), last = list[list.length - 1]; paper = el('div', 'dp-strip'); list.forEach((t, i) => { const b = el('button', 'try'); b.type = 'button'; b.dataset.sh = `try-${i}`; b.dataset.press = 'quiet'; b.dataset.pressOwn = ''; b.dataset.pressShine = 'no'; const p = el('div', 'pics'); const copy = (c) => { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; d.getContext('2d').drawImage(c, 0, 0); return d; }; p.append(copy(t.pics.pipes), copy(t.pics.room)); b.append(p); marks(t).forEach((m, k) => { const l = el('div', 'line'); l.innerHTML = check(m); l.append(el('span', '', W.W70[k])); if (k === 1) l.append(el('b', '', String(t.alarm))); b.append(l); }); b.onclick = () => { if (!live.busy) again(t); }; paper.append(b); }); K.layer.append(paper);
+  K.say([alarmSay(last.alarm), ...(last.R.own ? wallSay(last.R) : SAYS[results(last.R)[0]])]); const all = marks(last).every((m) => m === 'tick'); K.tray([[B.another, 'another', last.R.own ? 'still' : 'next', () => { stripOff(); play(); }], last.R.own && [B.keep, 'keep', all ? 'next' : 'still', keep]]); }
+// a click on an earlier try sets the pipes as they were then and sends the data once more, at twice the speed
+async function again(t) { stripOff(); await K.busy(async () => { for (const j of FREE[2]) { let n = 0; while (set[j] !== t.set[j] && n++ < 3) await turn(j, tw); } }); await K.film((F) => sendFilm(F, t.R, 2)); G.now = t.R; G.turned = false; G.alarm = t.alarm; G.tries = [...G.tries.filter((q) => q !== t), t]; strip(); }
+
+// ---- the hand-over ------------------------------------------------------------------------------------------------------------------------------------------------------
+async function keep() { C.decisions++; stripOff(); K.save(K.record()); K.finish(); handover(); }
+async function handover() { K.setStep('handover'); K.ringOff(); K.tellsOff(); await K.busy(async () => { flow.send(); keeperRack(); emeka.look([4, 2, 4]); hum.set({ heat: true, water: true, air: true }); K.say(W.W65); await sleep(3.4); clicking(true); }); await K.hold([W.W66]); clicking(false); window_.hold(); K.end(); }
+
+// ---- the pages, and the first send ------------------------------------------------------------------------------------------------------------------------------------------
+const PAGES = [{ say: [W.W45], show() { K.setStep('told-1'); point(['heat', 'water', 'air'].map((n) => () => ({ ...toPage(() => scr(at3([SOURCES[n][0], 150])))(), w: 74, h: 170 * view.clientHeight / 570 }))); }, hide() { point(null); } }, { say: [W.W46], show() { K.setStep('told-2'); point(['air', 'heat', 'water'].map((n) => () => ({ ...toPage(() => scr(at3([INLETS[n][0] + 36, INLETS[n][1]])))(), r: 36 }))); }, hide() { point(null); } }];
+function page3() { K.setStep('told-3'); K.say(W.W47); K.tray([[B.showMe, 'showme', 'still', async () => { K.setStep('shown'); K.tray([[B.send, 'send', 'next', () => {}, 1]]); const b = document.querySelector('[data-sh="send"]'); await ghost([{ at: b, press: true }]); send(); }], [B.send, 'send', 'next', () => send()]]); }
+async function start0(from = 0) { await K.told(PAGES, from); page3(); }
+
+const goTo = { async 'told-1'() { start0(0); }, async 'told-2'() { start0(1); }, async 'told-3'() { page3(); }, async 'as-found'() { send(); }, async trace() { G.first = 1; G.now = run(set, 1); follow('heat'); }, async 'heat-in-water'() { G.first = G.traced = 1; set.J1 = 'A'; CRAWL.pipes.set(set); send(); }, async 'air-in-heat'() { G.first = G.traced = 1; Object.assign(set, RIGHT1, { J4: 'B' }); CRAWL.pipes.set(set); send(); }, async 'round1-done'() { G.first = G.traced = 1; Object.assign(set, RIGHT1); CRAWL.pipes.set(set); send(); }, async round2() { G.first = G.traced = 1; round2(); }, async 'copy-in-air'() { two({}); send(); }, async 'alarm-8'() { two({ J2: 'A', J6: 'A' }); ready(); testAlarm(); }, async 'alarm-5'() { two({ J5: 'A', J6: 'C' }); ready(); testAlarm(); }, async 'alarm-2'() { two({ J2: 'A', J5: 'A', J6: 'A' }); ready(); testAlarm(); }, async strip() { two({ J2: 'A', J6: 'A' }); ready(); await send(); await testAlarm(); two({ J2: 'A', J5: 'A', J6: 'A' }); await send(); testAlarm(); }, async handover() { two({ J2: 'A', J5: 'A', J6: 'A' }); handover(); } };
+function two(o) { G.first = G.traced = 1; stripOff(); setWall(2, { ...FOUND2, ...o }); G.alarm = null; flow.rest(); } const ready = () => { G.now = run(set, 2); G.turned = false; };
+
+begin(() => live.busy); K.toysOf(B0); K.corner(); window_.see('bunk'); setTimeout(() => window_.hold(), 1500);
+(async () => { await drawn(3); K.setStep('start'); K.ready(); if (AT && goTo[AT]) { await goTo[AT](); return; } showTitle(view, ...TITLE, 3000); await K.busy(async () => { window_.see('bunk'); await sleep(2.2); window_.hold(); }); start0(0); })();

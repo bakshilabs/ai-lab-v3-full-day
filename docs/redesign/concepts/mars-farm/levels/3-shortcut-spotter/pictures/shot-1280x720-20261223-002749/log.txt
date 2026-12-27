@@ -1,0 +1,15 @@
+FAULT: page error: Cannot access 'logsOn' before initialization     at Object.show (http://localhost:9463/concepts/mars-farm/levels/3-shortcut-spotter/level.js:62:238)     at dead (http://localhost:9463/concepts/mars-farm/levels/shared/kit.js:71:63)
+  ?at=told-1 stands at 
+FAULT: told-1: Florence's box is empty
+picture 01-told-1.jpg, step 
+picture 02-told-3.jpg, step told-3
+picture 03-search.jpg, step search
+picture 04-bin.jpg, step bin
+picture 05-pot-water.jpg, step pot-water
+picture 06-big.jpg, step big
+picture 07-result.jpg, step result
+counts {"moveOn":0,"decisions":4,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+2 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/3-shortcut-spotter/pictures/shot-1280x720-20261223-002749/sheet.jpg

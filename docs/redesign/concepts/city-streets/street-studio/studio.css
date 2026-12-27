@@ -1,0 +1,28 @@
+/* the Street Studio's own band: Florence's one sentence along the top, and under it the tabs, the tools and the two buttons in one row. The band keeps the height of Redesign the Street */
+#label.trial { display: none !important; }
+.band { height: 244px; min-height: 0; align-content: center; }
+.right { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; }
+.right .say { flex: none; max-width: none; font-size: 20px; line-height: 1.3; min-height: 30px; }
+.tray { flex: none; justify-content: flex-end; }
+.tray.studio { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 16px; min-height: 142px; }
+.tray.studio.walk { justify-content: flex-end; }
+.tabs { display: flex; flex-direction: column; gap: 9px; flex: none; width: 150px; }
+.tray .tab.btn { min-height: 38px; padding: 3px 8px 4px; font-size: 16px; line-height: 1.1; border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); }
+.tray .tab.btn.on, .tray .tab.btn.on:hover { box-shadow: none; transform: translateY(4px); cursor: default; background: var(--ui-ink); color: #fff; border-color: var(--ui-ink); }
+.tools { display: grid; grid-template-columns: repeat(3, 158px); gap: 11px 10px; flex: none; align-content: center; }
+.tools.two { grid-template-columns: 158px 268px; align-items: center; }
+.tools .tok { grid-template-columns: 48px auto; min-width: 0; min-height: 60px; padding: 4px 6px 4px 6px; font-size: 16.5px; user-select: none; touch-action: none; }
+.tools .tok small { font-size: 14px; }
+.tools .tok.on, .tools .tok.on:hover { box-shadow: inset 0 0 0 4px var(--ui-ink); transform: translateY(5px); }
+.sw6 { display: grid; place-items: center; width: 48px; height: 42px; border: 2px solid var(--ui-ink); border-radius: 6px; color: #fff; font: 800 13px/1 var(--ui-display); }
+.k-cars { background: #555a67; } .k-bus { background: #c9533b; } .k-bikes { background: #1fa58f; } .k-walking { background: #f2e0ba; color: var(--ui-ink); } .k-trees { background: #58b24a; } .k-parking { background: #6a6f7c; }
+.k-cars, .k-parking { background-image: linear-gradient(#fff, #fff), linear-gradient(#fff, #fff); background-size: 2px 100%; background-position: 3px 0, calc(100% - 3px) 0; background-repeat: no-repeat; }
+.colours { grid-column: 2; grid-row: 1 / 3; display: flex; gap: 22px; justify-content: center; }
+.colours .sw { width: 60px; height: 60px; border-radius: 50%; } .colours .sw.on::before { font-size: 26px; }
+.ends { display: flex; gap: 14px; margin-left: auto; align-items: center; flex: none; }
+.ends .btn { width: 128px; min-height: 92px; padding: 6px 8px; font-size: 19px; line-height: 1.15; } .walk .ends .btn { width: auto; min-height: 60px; padding: 8px 26px; font-size: 22px; }
+.corner2 { position: absolute; right: 12px; top: 12px; z-index: 4; display: flex; gap: 12px; } body.walking .corner2 { display: none; }
+.ghost { position: fixed; z-index: 20; pointer-events: none; transform: translate(-50%, -60%) rotate(-4deg); display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; background: var(--ui-sun); border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 8px 0 rgba(31, 42, 68, 0.3); font: 700 17px/1.1 var(--ui-body); } .ghost svg { width: 44px; height: 40px; }
+@media (min-width: 1340px) { .tabs { width: 168px; } .tools { grid-template-columns: repeat(3, 170px); } .tools.two { grid-template-columns: 170px 280px; } .ends .btn { width: 140px; } }
+/* index.html?shot=... shows only the picture (for a still made with ../../explorer/art/shoot.mjs) */
+body.shot .band, body.shot .corner2, body.shot .plates { display: none; }

@@ -1,0 +1,37 @@
+picture 01-invite.jpg, step invite
+passes: nothing has the outline while the child plays
+passes: the tile under the pointer is found ({"k":"tomato","tile":[4,0],"pair":null})
+picture 02-holding.jpg, step play
+passes: three crops stand beside the first tomato (bean lettuce tomato tomato)
+picture 03-planted.jpg, step play
+picture 04-holding-lights.jpg, step decor
+passes: the lights hang between two ribs
+picture 05-light.jpg, step light
+picture 06-water.jpg, step water
+picture 07-rule.jpg, step rule
+passes: one bead is on each rod
+{"left":73.75,"kg":{"tomato":6,"lettuce":2.6,"bean":3},"varied":true,"cares":{"tomato":"2332000","lettuce":"3211000","bean":"2332000"}}
+picture 08-grown.jpg, step garland
+passes: the four crops have grown
+passes: the card for tall plants is in play
+{"left":73.75,"kg":{"tomato":6,"lettuce":2.6,"bean":3},"varied":true,"cares":{"tomato":"2332000","lettuce":"3211000","bean":"2332000"}}
+picture 09-tall.jpg, step tall
+passes: Florence says what the cards do: Dibber’s score counts how many kilograms of food are picked. Dibber’s score counts how good the food is to eat. Dibber’s score counts the water left in the greenhouse tank. Dibber’s score counts how healthy the plants are. Dibber’s score counts how tall the tallest plant is.
+picture 10-florence.jpg, step tall
+passes: the first Undo takes back the growing alone
+passes: the second Undo gives the garden before the card
+picture 11-undone.jpg, step tall
+passes: the note of the door is open
+FAULT: note: words over words: "6" and "Can you grow three diffe"; "2.6" and "Can you grow three diffe"
+picture 12-note.jpg, step note
+passes: the same garden is there on the next visit
+picture 13-saved.jpg, step play
+passes: a click lifts a planted thing
+picture 14-lifted.jpg, step play
+passes: the basket takes it away
+passes: the record of the mission is the same, byte for byte
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":18.3}
+record {"v":1,"tuner":{"kept":{"beads":[2,2,2,2]}},"remix":{"tries":1,"kept":{"beads":[2,2,2,2]}}}
+discoveries null
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/7-greenhouse-studio/pictures/play-sample-1280x720-20261223-135834/sheet.jpg

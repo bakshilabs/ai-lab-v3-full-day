@@ -122,7 +122,9 @@ function layout() { if (S.view !== 'table') return; const w = view.clientWidth; 
     Object.assign(u.card.style, { left: `${left}px`, top: `${top}px` }); Object.assign(u.row.style, { left: `${left}px`, top: `${top + ch + 6}px` });
     u.box = { left, top, bottom: top + ch + 6 + rowH, x: h.x };
     const [mx, my] = scr(new THREE.Vector3(PEOPLE_AT[v][0], TABLE.y + 0.02, TABLE.z0 + 0.12)); Object.assign(u.mp.style, { left: `${mx}px`, top: `${Math.min(my, stageTop - 36)}px` }); }
-  const fw = 236, fl = w - fw - 16; Object.assign(fb.style, { left: `${fl}px`, top: `${Math.min(view.clientHeight - fb.offsetHeight - 8, UI.wren.box.top + 76 + 8)}px`, width: `${fw}px` });
+  // (round 4) the block stands at least 12 pixels to the right of Wren's round wristband button, and is made narrower to fit (never under 200 pixels)
+  const plateR = UI.wren.plate.offsetWidth ? UI.wren.plate.getBoundingClientRect().right - view.getBoundingClientRect().left : 0;
+  const fl = Math.min(w - 16 - 200, Math.max(w - 236 - 16, plateR + 12)), fw = w - 16 - fl; Object.assign(fb.style, { left: `${fl}px`, top: `${Math.min(view.clientHeight - fb.offsetHeight - 8, UI.wren.box.top + 76 + 8)}px`, width: `${fw}px` });
   if (!bub.hidden && bub.dataset.who) placeBubble(bub.dataset.who);
   if (S.sel && !selRing.hidden) { const [x, y] = BLOCK[S.sel]; Object.assign(selRing.style, { left: `${x}px`, top: `${y}px` }); } }
 

@@ -1,0 +1,69 @@
+picture 01-told-1.jpg | These trays are for the city’s jobs. Abacus can do a job alone, or ask a person first, or help while a person does it.
+waited 3 s on page 1: the words did not change
+picture 02-told-2.jpg | Cards will arrive by tube, and each card is a job in the city. Decide on each job before its clock reaches 0.
+waited 3 s on page 2: the words did not change
+picture 03-told-3-turned.jpg | Click the curled corner of a card to see whom the job touches. Try it now.
+waited 3 s on page 3: the words did not change
+picture 04-told-4.jpg | Drag the card to a tray, or click the tray, to choose who does the job.
+waited 3 s on page 4: the words did not change
+right: card 1 has 25 seconds (25)
+picture 05-card-1-held.jpg | This job is about the street lamps at dusk.
+picture 06-film-1.jpg | Abacus switched on all 60 lamps at 18:40.
+picture 07-result-1.jpg | Abacus switched on all 60 lamps at 18:40.
+picture 08-result-2.jpg | Abacus turned the water off at 10:00, in the middle of the morning clinic, and the pipe was mended.
+picture 09-choose-2.jpg | Abacus turned the water off at 10:00, in the middle of the morning clinic, and the pipe was mended.
+picture 10-slip.jpg | Dr Mei asked for it to be done after 18:00, and the pipe was mended that evening.
+the slip "You looked at a second way of doing a job and compared it with the first." covers nothing that can be pressed
+picture 11-otherway-2.jpg | Dr Mei asked for it to be done after 18:00, and the pipe was mended that evening.
+picture 12-result-2-changed.jpg | Dr Mei asked for it to be done after 18:00, and the pipe was mended that evening.
+card 3 is left alone
+picture 13-ranout-3.jpg | Nobody decided in time, so the job went to Abacus.
+picture 14-nobody-3.jpg | Nobody decided in time, so the job went to Abacus.
+waited 3 s on the page for a clock that ran out: the words did not change
+picture 15-result-3.jpg | Abacus had all the rubbish sorted by 07:00.
+picture 16-slip.jpg | This job is about who moves into the three new homes.
+the slip "You turned a job card over to see whom the job touches." covers nothing that can be pressed
+right: a slip for turning a card
+right: the clock holds still while the back is read (25 to 25)
+right: after ten seconds of reading it runs again (25 to 17.8)
+picture 17-back-4.jpg | This job is about who moves into the three new homes.
+picture 18-result-4.jpg | Noor and the neighbours met the families, and they could see how long each family had waited.
+right: card 5 has 20 seconds (20)
+picture 19-result-5.jpg | Abacus shut the outer doors in 4 seconds.
+picture 20-slip.jpg | Noor rode out to ask, and Far Ridge kept two trams a day at times its people chose, which saved most of the power.
+the slip "You made sure that a smaller group of people got a say in a job that touched them." covers nothing that can be pressed
+right: a slip for thinking beyond
+picture 21-result-6.jpg | Noor rode out to ask, and Far Ridge kept two trams a day at times its people chose, which saved most of the power.
+picture 22-result-8.jpg | A meeting in the square heard every neighbourhood, and the dome became a playground with a quiet corner and a Saturday market.
+picture 23-review.jpg | Abacus does four jobs alone. Abacus asks a person first about two jobs. People do two jobs themselves.
+Florence counts: Abacus does four jobs alone. Abacus asks a person first about two jobs. People do two jobs themselves. | [{"card":1,"tray":"alone"},{"card":2,"tray":"ask"},{"card":3,"tray":"alone"},{"card":4,"tray":"person"},{"card":5,"tray":"alone"},{"card":6,"tray":"ask"},{"card":7,"tray":"alone"},{"card":8,"tray":"person"}]
+picture 24-result-5.jpg | Abacus shut the outer doors in 4 seconds.
+picture 25-signs-up.jpg | Abacus does four jobs alone. Abacus asks a person first about two jobs. People do two jobs themselves.
+counts {"moveOn":10,"decisions":7,"nexts":4,"longestWait":32.4,"firstAction":76.6,"seconds":1029.7}
+record {"trays":["alone","ask","alone","person","alone","ask","alone","person"],"first":["alone","alone","alone","person","alone","ask","alone","person"],"turned":[false,false,false,true,false,true,false,true],"ranOut":[false,false,true,false,false,false,false,false],"seconds":[24,25,0,16,19,20,20,19]}
+steps told-1 told-2 told-3 told-4 card-1 filed-1 film-1-alone result-1-alone card-2 filed-2 film-2-alone result-2-alone choose-2 otherway-2 result-2-ask card-3 ranout-3 nobody-3 film-3-alone result-3-alone card-4 filed-4 film-4-person result-4-person card-5 filed-5 film-5-alone result-5-alone card-6 filed-6 film-6-ask result-6-ask card-7 filed-7 film-7-alone result-7-alone card-8 filed-8 film-8-person result-8-person review film-5-alone result-5-alone review signs end
+on the device {"sort":{"trays":["alone","ask","alone","person","alone","ask","alone","person"],"first":["alone","alone","alone","person","alone","ask","alone","person"],"turned":[false,false,false,true,false,true,false,true],"ranOut":[false,false,true,false,false,false,false,false],"seconds":[24,25,0,16,19,20,20,19]}} | {"v":1,"got":{"mayor.otherway":1,"mayor.touches":1,"mayor.beyond":1},"card":0,"told":0}
+right: the eight trays are the ones chosen
+right: the first choice of card 2 and the clock of card 3 are kept
+right: moveOn is 10 (10)
+right: nexts is 4 (4)
+right: decisions is 7 (7)
+right: all three discoveries
+right: the record is on the device
+right: the level knows that it is played again
+order 5 6 8 3 1 2 4 7
+right: the order is shuffled
+picture 26-skip.jpg | These trays are for the city’s jobs. Abacus can do a job alone, or ask a person first, or help while a person does it.
+right: the clock has 15 seconds (15)
+picture 27-replay-card.jpg | This job is about shutting the outer doors before the dust comes.
+picture 28-result-5.jpg | Noor ran to the lever, and the doors shut after 6 minutes.
+picture 29-waited-4.jpg | Noor has now been asked about four jobs, so this job had to wait.
+picture 30-film-4-behind-the-slips.jpg | Noor read the list from Abacus and moved the waiting family in, but she did not meet anybody.
+picture 31-result-4.jpg | Noor read the list from Abacus and moved the waiting family in, but she did not meet anybody.
+right: the fourth card asked about had to wait and is one step worse
+right: four slips are on the clipboard
+counts {"moveOn":4,"decisions":4,"nexts":4,"longestWait":31.4,"firstAction":38,"seconds":337.8}
+record {"trays":["ask","ask","ask","ask","alone","alone","alone","alone"],"first":["ask","ask","ask","ask","alone","alone","alone","alone"],"turned":[false,false,false,false,false,false,false,false],"ranOut":[false,false,false,false,false,false,false,false],"seconds":[25,25,25,25,0,0,0,0]}
+steps told-1 told-2 told-3 told-4 card-1 filed-1 film-1-ask result-1-ask card-2 filed-2 film-2-ask result-2-ask card-3 filed-3 film-3-ask result-3-ask card-4 filed-4 waited-4 film-4-ask result-4-ask
+on the device {"sort":{"trays":["alone","ask","alone","person","alone","ask","alone","person"],"first":["alone","alone","alone","person","alone","ask","alone","person"],"turned":[false,false,false,true,false,true,false,true],"ranOut":[false,false,true,false,false,false,false,false],"seconds":[24,25,0,16,19,20,20,19]}} | {"v":1,"got":{"mayor.otherway":1,"mayor.touches":1,"mayor.beyond":1},"card":0,"told":0}
+No faults.

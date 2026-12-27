@@ -1,0 +1,35 @@
+picture 01-start.jpg, step start
+sol 14.3: drinking tank 95.1, greenhouse tank 175.2, valve open
+passes: the drinking tank equals the model at sol 14.3
+passes: the drinking tank is not under 60
+picture 02-sol-14.jpg, step watch
+picture 03-first-evidence.jpg, step evidence
+passes: the ring on plates opened its sentence
+passes: the ring on good opened its sentence
+passes: the ring on water opened its sentence
+picture 04-first-note-water.jpg, step evidence
+passes: the ring on plants opened its sentence
+picture 05-first-note-plants.jpg, step evidence
+passes: no mark is drawn before the child has judged
+picture 06-first-marks.jpg, step marks
+result {"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":170,"drink":60}} marks tick, tick, cross, tick
+the second trial has begun
+picture 07-feed-frame.jpg, step watch
+passes: two beads moved from water to food (4211)
+picture 08-feed-moved.jpg, step watch
+picture 09-feed-evidence.jpg, step evidence
+passes: the ring on plates opened its sentence
+passes: the ring on good opened its sentence
+passes: the ring on water opened its sentence
+picture 10-feed-note-water.jpg, step evidence
+passes: the ring on plants opened its sentence
+picture 11-feed-note-plants.jpg, step evidence
+passes: no mark is drawn before the child has judged
+picture 12-feed-marks.jpg, step marks
+result {"plates":12,"kg":36,"good":8,"goods":[8,8,8],"health":6,"healths":[8,6,6],"tanks":{"green":170,"drink":60}} marks tick, tick, cross, tick
+FAULT: more plates are filled than without the change (12, then 12)
+counts {"moveOn":0,"decisions":6,"nexts":0,"longestWait":10.5,"firstAction":17.3}
+record {"v":1,"remix":{"runs":[],"kept":{"beads":[2,2,3,1],"marks":["tick","tick","tick","tick"]},"tries":1},"trial":{"runs":[{"beads":[2,2,3,1],"card":"N13","marks":["tick","tick","cross","tick"],"plates":12},{"beads":[4,2,1,1],"card":"N13","marks":["tick","tick","cross","tick"],"plates":12}],"tries":2,"beads":[4,2,1,1],"card":"N13","shortage":"melter","noticedAt":null,"valveClosedAt":null,"cardSwappedAt":null,"floatShut":true,"end":{"plates":12,"kg":36,"good":8,"goods":[8,8,8],"health":6,"healths":[8,6,6],"tanks":{"green":170,"drink":60}},"judged":"served","marks":["tick","tick","cross","tick"],"first":{"end":{"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":170,"drink":60}},"judged":"served"},"last":{"end":{"plates":12,"kg":36,"good":8,"goods":[8,8,8],"health":6,"healths":[8,6,6],"tanks":{"green":170,"drink":60}},"judged":"served"}}}
+discoveries {"v":1,"got":{"trial.outcomes":1},"card":0,"told":0}
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/5-harvest-trial/pictures/play-feed-1280x720-20261223-112459/sheet.jpg

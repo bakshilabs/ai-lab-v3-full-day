@@ -1,0 +1,80 @@
+home | 4 done | next: False Orders | You got messages moving through Canyon Mast again. Now try False Orders.
+picture 01-home-4.jpg | undefined | next: rm-sign btn sun | You got messages moving through Canyon Mast again. Now try False Orders.
+== 4-false-orders
+picture 02-title.jpg | told-1 | next: next | The lamp, the sent log and the gauges on this desk can each check an order.
+ok: order 1 is at rail
+picture 03-result-picture.jpg | carrying | next: nothing | The Ice Well changed to pump 1, and the needle fell back into its usual band.
+picture 04-result-1.jpg | result-1 | next: finish | Pebble and Tumble stayed parked in the garage.
+missing words shown [W4.18]
+ok: order 1 is marked tick
+ok: order 2 is marked tick
+picture 05-lamp-two.jpg | lamp-two | next: log | The two routes are side by side. One begins at the Landing Field, and the other begins at the sky bowl on Canyon Mast.
+picture 06-dish-log.jpg | dish-log | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 07-result-2.jpg | result-2 | next: finish | Noor read the Big Dish’s log, and the order was carried out.
+missing words shown [W4.18]
+ok: order 3 is marked tick
+ok: order 4 is marked cross
+ok: order 5 is marked tick
+ok: order 4 is marked tick
+picture 08-result-2-again.jpg | result-2 | next: finish | Noor read the Big Dish’s log, and the order was carried out.
+missing words shown [W4.18]
+picture 09-door-dark.jpg | door-dark | next: nothing | This order’s route begins at the Cliff Station, and the camera shows no picture. Nothing else on this desk can agree or disagree with this order.
+picture 10-call.jpg | call | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 11-result-3.jpg | result-3 | next: finish | Dr Ilse said on the radio that she sent the order, and the door was sealed.
+missing words shown [W4.18]
+ok: order 6 is marked tick
+picture 12-end.jpg | end | next: end | At least one false order was carried out.
+home | 5 done | next: Colony Blackout | You sorted all six orders. Now try Colony Blackout.
+picture 13-home-after-orders.jpg | undefined | next: rm-sign btn sun | You sorted all six orders. Now try Colony Blackout.
+== 5-colony-blackout
+picture 14-title.jpg | told-1 | next: next | [W5.22]
+missing words shown [W5.22]
+ok: rovers stands at stopped
+picture 15-false-bead.jpg | first-bead | next: hold | This order came in at a sky bowl while Kite was not overhead. The rovers’ minder will do whatever its lever lets it do.
+picture 16-heating-dark.jpg | night | next: nothing | You can still move the levers while the night goes on.
+picture 17-sheet-cross.jpg | sheet-cross | next: again | A false order was carried out, so the night has failed. You can live this night again.
+ok: the mark is a cross
+ok: no button leaves the first failed night
+picture 18-two-clips.jpg | board | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+ok: heating stands at self
+ok: heating stands at checked
+picture 19-sheet-tick.jpg | sheet-tick | next: finish | All five services are running, and no false order was carried out.
+missing words shown [W5.21]
+ok: the mark is a tick
+picture 20-end.jpg | end | next: end | You kept all five services running, and no false order was carried out.
+home | 6 done | next: The Rule at Dawn | You set the levers and saw the night through. Now try The Rule at Dawn.
+picture 21-home-after-night.jpg | undefined | next: rm-sign btn sun | You set the levers and saw the night through. Now try The Rule at Dawn.
+== 6-final-challenge
+picture 22-title.jpg | told-1 | next: next | The Big Dish can look at one place in the sky. Your flag gave us the first mark. Where should it look?
+picture 23-look-kite.jpg | look-kite | next: nothing | That is Kite, and its log shows that it sent none of these orders.
+picture 24-echo-1.jpg | echo-1 | next: hold | The dish’s log shows that a solar storm woke it. It is sending the orders it stored years ago all over again, and it copies the crest from the newest message it hears.
+picture 25-echo-2.jpg | echo-2 | next: hold | We can send it an order to sleep when it next passes, this evening. Until then, its orders will keep arriving.
+ok: the plate holds 1 and 3
+picture 26-gate.jpg | gate | next: nothing | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 27-result-cross.jpg | result-cross | next: change | Some of Old Echo’s orders passed, so this dawn has failed. You can change the rule and run the dawn again.
+ok: the mark is a cross
+ok: the plate cannot be fixed on a failed dawn
+ok: the plate holds 4 and 3
+picture 28-result-tick.jpg | result-tick | next: fix | All four real orders passed, and all four of Old Echo’s orders were stopped.
+ok: the mark is a tick
+picture 29-on-the-door.jpg | fixed | next: nothing | All four real orders passed, and all four of Old Echo’s orders were stopped.
+picture 30-end.jpg | end | next: end | Your rule lets all four real orders through and stops all four of Old Echo’s.
+home | 7 done | next: Network Builder | You fixed your rule to the Signal House door. Now you can build a network of your own, or go to the flagpole to finish.
+picture 31-home-after-rule.jpg | undefined | next: rm-sign btn sun | You fixed your rule to the Signal House door. Now you can build a network of your own, or go to the flagpole to finish.
+== 7-network-builder
+over the shelf IFRAME. [346,487]
+picture 32-network.jpg | sent | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+home | 8 done | next: Morning in the Yard | You fixed your rule to the Signal House door. Now you can build a network of your own, or go to the flagpole to finish.
+picture 33-home-after-creative.jpg | undefined | next: rm-sign btn sun | You fixed your rule to the Signal House door. Now you can build a network of your own, or go to the flagpole to finish.
+== 8-closing
+picture 34-board.jpg | board | next: board-next | 
+picture 35-q1.jpg | q1 | next: nothing | 
+picture 36-q2.jpg | q2 | next: nothing | 
+picture 37-q3.jpg | q3 | next: nothing | 
+picture 38-reveal.jpg | reveal | next: btn sun next | Well done, Communications Engineer!
+stamped false
+picture 39-hand-over.jpg | hand-over | next: finish | Well done, Communications Engineer!
+counts 
+record 
+discoveries 
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/game/pictures/j3-sample-1280x720-20261223-080248

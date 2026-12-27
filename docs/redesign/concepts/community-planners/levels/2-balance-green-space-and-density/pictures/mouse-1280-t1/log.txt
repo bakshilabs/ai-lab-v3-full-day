@@ -1,0 +1,7 @@
+ok    a double click turns one page and not two: told-2
+FAULT something lies over instruct-showme
+FAULT page 3 is not skipped: free
+FAULT waited 120 seconds for button instruct-last; the step is free
+STOPPED stuck: button instruct-last
+mouse at 1280 by 720: 2 pictures, 4 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/2-balance-green-space-and-density/pictures/mouse-1280-t1/sheet.jpg

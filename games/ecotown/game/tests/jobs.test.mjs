@@ -15,7 +15,8 @@ test('the break screen names the next part for every part but the last of the da
   assert.equal(nextPart('roads')?.title, 'Sky Routes'); assert.equal(nextPart('robots')?.title, 'Wildlife Detective');
   assert.equal(nextPart('film')?.title, 'Power City');
   assert.equal(nextPart('power')?.title, 'Festival Frenzy', 'chapter 2 follows chapter 1');
-  assert.equal(nextPart('rescue')?.title, 'Rocket Base'); assert.equal(nextPart('rocket'), null);
+  assert.equal(nextPart('rescue')?.title, 'Rocket Base'); assert.equal(nextPart('rocket')?.title, 'Space Station', 'chapter 3 follows chapter 2'); assert.equal(nextPart('mayor'), null);
+  assert.equal(nextPart('town')?.title, 'Community Planners'); assert.equal(nextPart('planners')?.title, 'City Streets');
 });
 
 test('every part has three or four talk-it-over questions for each age (docs/full-day-plan.md)', () => {

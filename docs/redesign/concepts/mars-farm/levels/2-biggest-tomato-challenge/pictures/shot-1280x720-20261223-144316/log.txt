@@ -1,0 +1,6 @@
+picture 01-cut.jpg, step cut
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/2-biggest-tomato-challenge/pictures/shot-1280x720-20261223-144316/sheet.jpg

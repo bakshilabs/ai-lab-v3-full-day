@@ -1,0 +1,18 @@
+picture 01-show-me-done.jpg | try | next: stamp | The stamp cancels an order. Drag it onto a card, or click the stamp and then the card. Nothing reaches Pebble until you send the message.
+picture 02-both-cancelled.jpg | r1-result | next: again | You cancelled both orders. Pebble stopped with no orders, so the camera lens did not arrive.The rover was left with no order that it could carry out, so its load did not arrive. You can run the road again.
+ok: the round ends with stranded
+ok: the mark is a cross
+ok: no button leaves the first failed run
+picture 03-slip.jpg | r1-sent | next: nothing | Your message takes time to get there. The ring on the road shows where the rover will be when it arrives.
+picture 04-sand.jpg | r1-sand | next: nothing | You cancelled the true order, so Pebble followed the false one and stopped itself in the soft sand.The rover reached the soft sand and is stuck. It will be towed back, and you can run the road again.
+picture 05-sand-result.jpg | r1-sand | next: tow | You cancelled the true order, so Pebble followed the false one and stopped itself in the soft sand.The rover reached the soft sand and is stuck. It will be towed back, and you can run the road again.
+ok: the round ends with sand
+ok: the mark is a cross
+ok: no button leaves the second failed run
+picture 06-tow.jpg | r1-sand | next: nothing | You cancelled the true order, so Pebble followed the false one and stopped itself in the soft sand.The rover reached the soft sand and is stuck. It will be towed back, and you can run the road again.
+FAULT stopped: frame.waitForFunction: Timeout 200000ms exceeded.
+picture 07-stopped.jpg | r1-sand | next: tow | The rover reached the soft sand and is stuck. It will be towed back, and you can run the road again.
+counts {"moveOn":0,"next":3,"decisions":8,"longestWait":12000,"repeats":2,"runs":0,"first":{"what":"next","ms":7075},"t0":7590.5}
+record null
+discoveries ["rover.check"]
+1 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/2-rover-rescue/pictures/again1-again-1280x720-20261223-100519

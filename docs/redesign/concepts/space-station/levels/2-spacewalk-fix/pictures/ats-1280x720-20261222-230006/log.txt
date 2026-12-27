@@ -1,0 +1,25 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-3.jpg step told-3
+picture 04-bobbin.jpg step bobbin
+picture 05-card.jpg step look
+picture 06-look.jpg step look
+picture 07-look-stub.jpg step look
+picture 08-look-bracket.jpg step look
+picture 09-look-corner.jpg step look
+picture 10-bolt.jpg step bolt
+picture 11-bolt-spanner.jpg step bolt
+picture 12-bolt-pliers.jpg step bolt
+picture 13-bolt-bar.jpg step bolt
+picture 14-panel.jpg step panel
+picture 15-tried-zara-both.jpg step tried
+picture 16-tried-bobbin-both.jpg step panel
+picture 17-tried-bobbin-bar.jpg step panel
+picture 18-tried-works.jpg step panel
+picture 19-corner.jpg step corner
+picture 20-corner-tape.jpg step corner
+picture 21-corner-strap.jpg step corner
+picture 22-corner-clamp.jpg step corner
+picture 23-done.jpg step done
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/2-spacewalk-fix/pictures/ats-1280x720-20261222-230006/sheet.jpg
+no page errors

@@ -1,0 +1,25 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-3.jpg step told-3
+picture 04-told-4.jpg step told-4
+picture 05-hand.jpg step hand
+picture 06-puff-0.jpg step hand
+picture 07-puff-1.jpg step hand
+picture 08-puff-2.jpg step hand
+picture 09-hand-bump.jpg step hand
+picture 10-asked.jpg step asked
+picture 11-guided.jpg step guided
+picture 12-compare.jpg step compare
+picture 13-real-30.jpg step real
+picture 14-real-20.jpg step bump
+picture 15-real-10.jpg step bump
+picture 16-aim.jpg step bump
+picture 17-bump.jpg step held
+picture 18-held.jpg step held
+picture 19-took.jpg step took
+picture 20-docked.jpg step docked
+picture 21-hand-not-docked.jpg step hand-not-docked
+picture 22-tank-empty.jpg step hand
+picture 23-real-again.jpg step took
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/3-docking-duel/pictures/ats-1280x720-20261222-224554/sheet.jpg
+no page errors

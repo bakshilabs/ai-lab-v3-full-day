@@ -1,0 +1,8 @@
+picture 01-garden.jpg step garden
+counts {"moveOn":3,"decisions":5,"nexts":4,"firstAction":11.2,"longestWait":12.5}
+seconds on the level clock, held places left out 238
+stored {"garden":{"colour":"pink","emblem":"star"},"opening":{"tried":{"bolts":["robot"],"bag":["astronaut"],"gauges":["florence"]}}}
+discoveries 
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/0-opening/pictures/mouse-careless-1280x720-20261223-131025/sheet.jpg
+no page errors

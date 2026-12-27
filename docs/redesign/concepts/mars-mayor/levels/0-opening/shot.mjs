@@ -1,0 +1,3 @@
+// The opening: a picture of every step to be judged.   node shot.mjs --all --both      node shot.mjs name="at=..."      (port 9501; see ../shared/shot.mjs)
+import { shots } from '../shared/shot.mjs'; import { fileURLToPath } from 'url';
+await shots(fileURLToPath(new URL('.', import.meta.url)), 9501, ['title', 'mars', ...[0, 0.2, 0.4, 0.55, 0.7, 0.85, 0.98].map((k) => [`ride-${k * 100}`, `at=ride&k=${k}`]), 'arrive', 'briefing', 'colour', ['colour-leaf', 'at=colour&colour=leaf'], ['colour-white', 'at=colour&colour=white'], ['colour-blue', 'at=colour&colour=blue'], 'emblem', 'name', ['name-longest', 'at=name&names=5-7'], 'sworn', 'again']);

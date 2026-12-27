@@ -1,0 +1,13 @@
+picture 01-mast-sets-off.jpg | step drive | outline on nothing
+picture 02-mast.jpg | step drive | outline on nothing
+Florence: A little whirl of dust is moving on the skyline.
+picture 03-camera-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 04-camera-1-nearer.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 05-photograph-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 06-album.jpg | step album | outline on nothing
+picture 07-start-again-asks.jpg | step reset | outline on nothing
+picture 08-started-again.jpg | step open | outline on nothing
+milliseconds from the evidence to its mark []
+counts {"moveOn":1,"decisions":10,"nexts":0,"longestWait":0,"firstAction":18.4,"failed":0}
+record {"at":[125.8,455.4,-3.519],"tracks":[[120,470],[120.9,467.7],[123.1,462.1],[125.8,455.4]],"light":"sunset","seen":[],"told":false,"album":[]}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/7-expedition-studio/pictures/v8-again-1280x720-20261223-133433/sheet.jpg | pictures 8 | slips 0 | faults 0

@@ -21,6 +21,9 @@ export const mix = (a, b, t) => '#' + c0.set(a).lerp(c1.set(b), Math.max(0, Math
 // c is the middle and r the two radii, in squares. t is the colour of the plot on the owner's map. lit is the ground of the town when it is finished.
 export const TOWNS = [
   { id: 'eco', n: 1, name: 'Eco Town', c: [0, 0], r: [15, 11], t: '#f1c7b6', lit: '#8fd65c' },
+  // Community Planners (24 Dec 2026) comes straight after Eco Town and has no number: the other towns keep 1 to 12. n is therefore a value that is written as nothing and is
+  // never less or more than a number, so that a page that writes `${t.n}` writes nothing, and a page that asks for the towns with t.n <= 6 finds the same six as before
+  { id: 'plan', n: { toString: () => '', valueOf: () => NaN }, name: 'Community Planners', c: [19.5, 7.5], r: [4, 2.8], t: '#d6d3cc', lit: '#8fd65c', small: 1 },
   { id: 'roads', n: 2, name: 'City Streets', c: [25, -6], r: [13, 11], t: '#d9cde0', lit: '#bcd9a6' },   // lit: the finished City Streets is the brighter, greener district (used only with streets: true)
   { id: 'sky', n: 3, name: 'Sky Routes', c: [3, -20], r: [14, 10.5], t: '#bcd3ea' },
   { id: 'robot', n: 4, name: 'Robot Farm', c: [-32, 15], r: [14, 10.5], t: '#cfe0b4' },
@@ -38,7 +41,8 @@ export const ROADS = [[1.5, -7.5, 12.5, -7.5], [12.5, -7.5, 12.5, 5.5], [12.5, 5
   [-24.5, 7.5, -24.5, -14.5], [-24.5, -14.5, -7.5, -14.5], [1.5, -0.5, -24.5, -0.5], [1.5, 5.5, 1.5, 7.5], [1.5, 7.5, -36.5, 7.5],
   [12.5, -5.5, 14.5, -5.5], [11.5, 5.5, 11.5, 11.5], [11.5, 11.5, 25.5, 11.5], [25.5, 4.5, 25.5, 13.5],
   [6.5, -13.5, 10.5, -13.5], [22.5, -19.5, 22.5, -28.5], [22.5, -28.5, 26.5, -28.5], [19.5, -26.5, 22.5, -26.5],
-  [-12.5, 7.5, -12.5, 10.5], [4.5, 5.5, 4.5, 15.5]];
+  [-12.5, 7.5, -12.5, 10.5], [4.5, 5.5, 4.5, 15.5],
+  [19.5, 11.5, 19.5, 9.5]];   // the lane from the Port Road north to Community Planners
 export const EDGE = { x0: -48, z0: -39, x1: 41, z1: 31 };                 // the squares that the owner's drawing shows
 const wob = (x, z) => Math.sin(x * 0.63 + z * 0.31) * 0.05 + Math.sin(z * 0.87 - x * 0.41) * 0.05;
 const ell = (t, x, z) => ((x - t.c[0]) / t.r[0]) ** 2 + ((z - t.c[1]) / t.r[1]) ** 2 + wob(x, z);
@@ -132,6 +136,11 @@ const LANDMARK = {
     [[-16, -1], [-6, -1], [8, -1], [18, -1], [-12, 1], [14, 1]].forEach(([x, side], i) => { const z = side < 0 ? 1 : 15; B(q, x, z, 7, 6, 0, i % 2 ? 9 : 6, p(WALLS[i % 4])); B(q, x, z - side * 3.5, 7, 1, 3.2, 0.5, p(AWN[i % 3])); });
     const bus = group(q, -8, 0, 7); B(bus, 0, 0, 6, 2.4, 0.3, 2.6, p('#e0503a')); B(bus, 0, 0, 6.1, 2.5, 1.7, 0.6, p('#dff1f7')); q.userData.bus = bus;
     for (let i = 0; i < 8; i++) ecoTree(q, -21 + i * 6, 10.4, 1, i); },
+  // Community Planners: the Old Bus in faded teal with a cream roof, the Planning Hut on its deck with a flag, and four tall poles with coloured cloth between them.
+  // Nothing is taller than Eco Town's wind turbines, and nothing is yellow
+  plan(q, p) { const X = -11, Z = 8.4; B(q, X, Z, 17, 5.6, 1.1, 5, p('#7fa9a5')); B(q, X, Z, 17.2, 5.8, 3.4, 1.7, p('#dff1f7')); for (let i = 0; i < 6; i++) B(q, X - 7.4 + i * 3, Z + 2.95, 0.6, 0.2, 3.4, 1.7, p('#7fa9a5'), { shadow: false }); B(q, X, Z, 17.6, 6.2, 6.1, 0.9, p('#f3e6cd')); for (const x of [X - 5.5, X + 5.5]) B(q, x, Z, 2.6, 6, 0, 2.2, p('#3a3f4c'));
+    B(q, 11.5, -6, 14, 11, 0, 1.8, p('#c8945a'), { tex: 'board' }); B(q, 11.5, -7.5, 9, 6.5, 1.8, 5.4, p('#d8b184')); B(q, 11.5, -4.2, 2.2, 0.2, 1.8, 3.8, p('#1f9a96'), { shadow: false }); steps(q, 11.5, -7.5, 10.4, 7.8, 7.2, 3, 1.1, [p('#c9573d'), p('#b9553a')], 0.72); B(q, 17, -2, 0.5, 0.5, 1.8, 13, p('#96653a')); B(q, 19, -2, 4, 0.3, 12, 2.6, p('#1f9a96'));
+    for (const [x, z] of [[-14, -11], [-5, -11], [-14, -2], [-5, -2]]) B(q, x, z, 0.8, 0.8, 0, 15, p('#96653a')); ['#d9694a', '#f0c9a0', '#8a5fc2'].forEach((c, i) => { const y = 1.4 + i * 4.6; for (const z of [-11, -2]) B(q, -9.5, z, 8.2, 0.3, y, 3.4, p(c)); for (const x of [-14, -5]) B(q, x, -6.5, 0.3, 8.2, y, 3.4, p(c)); }); },
   // Sky Routes: a control tower beside a landing pad, with two delivery drones in the air
   sky(q, p) { B(q, -8, 4, 5, 5, 0, 20, p('#e9eef5')); B(q, -8, 4, 8.5, 8.5, 20, 3.4, p('#6f8fc0')); B(q, -8, 4, 6, 6, 23.4, 1, p('#e9eef5')); B(q, 12, 2, 18, 18, 0, 0.6, p('#8fa3c0')); B(q, 12, 2, 13, 13, 0.6, 0.15, p('#ffd257'));
     for (const [x, z, y] of [[4, -10, 17], [18, 10, 12]]) { B(q, x, z, 3.2, 3.2, y, 1.3, p('#e0503a')); B(q, x, z, 7.5, 0.7, y + 1.3, 0.3, p('#2b3a55')); B(q, x, z, 0.7, 7.5, y + 1.3, 0.3, p('#2b3a55')); B(q, x, z, 2.2, 2.2, y - 1.8, 1.8, p('#c98a5a')); } },

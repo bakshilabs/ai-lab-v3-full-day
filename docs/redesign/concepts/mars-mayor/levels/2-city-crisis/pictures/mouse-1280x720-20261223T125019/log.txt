@@ -1,0 +1,6 @@
+right: a double click on Next turns one page
+picture 01-shown.jpg | Drag a block to another place, or click the block and then click the place.
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.
+{"step":"told-3","targets":{"place-1":[602,200,64,64],"place-2":[639.984375,120,64,64],"place-3":[530.09375,352.953125,64,64],"place-4":[473,118,64,64],"place-5":[949.984375,195.953125,64,64],"place-6":[377.96875,244.015625,64,64],"place-7":[556.984375,117.984375,64,64],"place-8":[857.9375,307.875,64,64],"place-9":[307.015625,176.015625,64,64],"place-10":[728.984375,195.96875,64,64],"place-11":[839.984375,195.984375,64,64],"place-12":[301.015625,329.046875,64,64],"block-1":[596.03125,486.609375,58,54],"block-2":[678.265625,486.609375,58,54],"block-3":[760.5,486.609375,58,54],"block-4":[596.03125,542.34375,58,54],"block-5":[678.265625,542.34375,58,54],"block-6":[760.5,542.34375,58,54],"back":[289.875,691,79.75,38],"next":[1145.9921875,653,101.0810546875,59.3599853515625]},"busy":false}
+picture 02-stopped.jpg | Drag a block to another place, or click the block and then click the place.
+1 FAULTS

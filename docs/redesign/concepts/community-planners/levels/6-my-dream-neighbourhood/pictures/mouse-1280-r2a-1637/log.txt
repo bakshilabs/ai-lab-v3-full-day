@@ -1,0 +1,28 @@
+ok    a double click on a tool leaves it open or closed
+ok    the tool "plant" is chosen
+ok    a double click on a choice puts nothing down
+ok    a tree let go in the sky is not put down
+ok    a tree let go over the band is not put down
+ok    round is put down at 25.3, -17.6, grass
+ok    a tree let go in the sky goes back to its place
+ok    a reload in the middle of a drag loses nothing
+ok    with the note closed a neighbour only waves
+ok    double clicks on the view and the light come back to where they were
+ok    the tool "plant" is chosen
+ok    a click 37 pixels from a dot puts the flower bed on that dot
+ok    the tool "paint" is chosen
+ok    a colour on a Top Yard block paints nothing, and the pot shakes
+ok    the tool "street" is chosen
+ok    postbox is put down at -7.4, 9.3, edge
+ok    planter is put down at -6.2, 9.3, edge
+ok    birdbox is put down at -3.25, 8.5, grass
+ok    market is put down at -4, 16.4, edge
+ok    covering something after making room: novak; moved: true
+ok    the tool "park" is chosen
+ok    after two hundred fast clicks 27 things stand on 27 places
+ok    a double click on "Undo" takes back two changes at most
+ok    after a double click on starting again there are 25 things
+ok    a double click on starting again does not clear the dream
+ok    a double click on "I have finished" ends once, and the record is unchanged
+mouse at 1280 by 720: 9 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/6-my-dream-neighbourhood/pictures/mouse-1280-r2a-1637/sheet.jpg

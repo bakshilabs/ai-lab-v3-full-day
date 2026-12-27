@@ -1,0 +1,47 @@
+bunk scoot: lifted, answered the click
+bunk heater: answered the click
+bunk sensor: a ring or a card lies over its middle
+bunk tester: a ring or a card lies over its middle
+bunk person: a ring or a card lies over its middle
+bunk person: answered the click
+picture 01-slip.jpg | With your tester beside it, the sensor showed 21, but your tester showed 9.
+the slip covers nothing that can be pressed
+picture 02-bunk.jpg | With your tester beside it, the sensor showed 21, but your tester showed 9.
+picture 03-bunk-mug.jpg | You held the warm mug to the sensor, and the sensor’s figure stayed at 21.
+common scoot: lifted, answered the click
+common vent: answered the click
+common sensor: answered the click
+common sensor: a ring or a card lies over its middle
+common airBottle: answered the click
+common heater: answered the click
+common tester: a ring or a card lies over its middle
+common person: answered the click
+common person: a ring or a card lies over its middle
+common person: answered the click
+picture 04-common.jpg | You held the warm mug to the sensor, and the sensor’s figure went up and came back down.
+water scoot: lifted, answered the click
+water tank: answered the click
+water pump: lifted, answered the click
+water melter: lifted, answered the click
+water sensor: a ring or a card lies over its middle
+water person: a ring or a card lies over its middle
+air scoot: lifted, answered the click
+air air: answered the click
+air vent: answered the click
+air vent: answered the click
+air sensor: a ring or a card lies over its middle
+air tester: a ring or a card lies over its middle
+air person: a ring or a card lies over its middle
+picture 05-air.jpg | You used the fan, and the sensor’s needle dipped and came back.
+18 toys answered
+picture 06-slip.jpg | It is breakfast time in the Common Room, and Mei cannot stop yawning.
+the slip covers nothing that can be pressed
+picture 07-slip.jpg | Your tester at the table showed that the air was at 4.
+the slip covers nothing that can be pressed
+picture 08-pillar.jpg | The air sensor on the pillar showed 4, so Keeper turned the air maker up. Now the sensor shows 8.
+picture 09-handover.jpg | The new sensor in the Bunk Room shows 19 degrees on its own window. Nothing from it is reaching Keeper.
+counts {"nexts":4,"moveOn":2,"decisions":16,"tests":9,"chimed":true,"firstAction":50.10529999999702,"longest":15.81109999999404,"seconds":1065.018200000003}
+record {"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["pillar"],"airKept":"pillar","third":false}
+steps told-1 told-2 base bunk base common base water base air base bunk new-sensor named-right hunt-2-told hunt-2 move place-pillar kept handover
+on the device {"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["pillar"],"airKept":"pillar","third":false}} | {"done":[1],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.source":1,"sensor.measure":1},"card":0,"told":0}
+No faults.

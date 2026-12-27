@@ -1,0 +1,87 @@
+  0       title: outline on Start
+  0 ok    nothing runs behind the title
+  0 ok    clicks on the world map change nothing
+  0       world-map: outline on sign-plan
+  0 ok    clicks in the ride change nothing
+  0       yard-after-skip: outline on Next
+ok    moved weed
+ok    moved weed
+ok    moved weed
+ok    moved weed
+ok    moved weed
+ok    moved weed
+ok    moved bus
+note  did not move flag 544,224
+note  did not move box 334,538
+note  did not move box 905,540
+ok    moved box
+toys: 8 of 11 moved
+  0       tovi-double-click: outline on nothing
+  0 ok    a double click on one neighbour is one neighbour
+level 0: 4 pictures, 0 faults, 131 seconds; finished 0
+ok    the opening goes straight into the first level
+ok    left-by-the-map-button: the map fits 
+ok    left-by-the-map-button: Florence says "The neighbours are here with their boxes. Click the sign on the hut door to start planning First Street."
+ok    left-by-the-map-button: the turning outline is on sign-place
+  1 ok    told-1: the words had not changed after 2 seconds
+  1 ok    told-2: the words had not changed after 2 seconds
+  1 ok    told-3: the words had not changed after 2 seconds
+  1 ok    round 1: the tin shows 5, the model says 5, and tin and table together hold 6
+  1 ok    greta: the words had not changed after 2 seconds
+  1 ok    greta-coins: the words had not changed after 2 seconds
+  1 ok    after Greta tipped ten coins in: the tin shows 11, the model says 11, and tin and table together hold 16
+  1 ok    school was not taken on D4
+  1 ok    school was not taken on the place off the table
+  1 ok    school was not taken on A1
+  1 ok    school was not taken on C2
+  1 ok    school was not taken on the place off the table
+  1 ok    both spare coins spent: the tin shows 3, the model says 3, and tin and table together hold 16
+  1 ok    plain0 was not taken on C1
+  1 ok    after the refused piece: the tin shows 3, the model says 3, and tin and table together hold 16
+  1 ok    everything placed: the tin shows 0, the model says 0, and tin and table together hold 16
+  1 ok    Pause holds the film at 5.0 of 10 seconds
+  1 ok    row wilf agrees with the model (1): Wilf reached the doctor’s and the shop, but the walk was longer than he would like.
+  1 ok    row novak agrees with the model (0): The school is beside the Port Road, so the twins heard lorries rumbling past all morning.
+  1 ok    row amir agrees with the model (0): Fewer than half the homes were close to the bakery, so most of Amir’s loaves stayed on his counter.
+  1 ok    row halima agrees with the model (0): The noise outside was too close, and it woke Halima up.
+  1 ok    row tovi agrees with the model (1): Tovi got to all three places by himself, but at least one trip was long.
+  1 ok    the tin's row agrees with 0 on the label: There are no spare coins left in the tin.
+  1 ok    the result list ends 147 pixels above the band
+  1 ok    after the walk the buttons are ask,watch,keep and the outline is on "ask" (it should be on "ask")
+  1 ok    keep-unhappy: the words had not changed after 2 seconds
+  1 ok    Pause holds the film at 5.6 of 10 seconds
+  1 ok    gate: the words had not changed after 2 seconds
+level 1: 23 pictures, 0 faults, 697 seconds; finished 0,1
+ok    after-level-1: the map fits 
+ok    after-level-1: Florence says "Your plan is painted on the ground. Click the sign up in the Top Yard to make room for more families."
+ok    after-level-1: the turning outline is on sign-poles
+  2 ok    told-1: the words had not changed after 2 seconds
+  2 ok    told-2: the words had not changed after 2 seconds
+  2 ok    told-3: the words had not changed after 2 seconds
+  2 ok    Greta says that the ground carries four
+  2 ok    the ring at the foot of frame 4 is there while the pointer is on the frame
+  2 ok    the frames of plots 4 and 0 changed places: 044434440 became 344404440
+  2 ok    the ring at the foot of frame 1 is there while the pointer is on the frame
+  2 ok    the frames of plots 1 and 8 changed places: 344404440 became 304404444
+  2 ok    every frame lies flat
+  2 ok    Pause holds the film at 9.3 of 12 seconds
+  2 ok    presses during the film change nothing
+  2 ok    row list agrees with the model (2): Every family has a home, and each one still has a coin in its purse. ✓
+  2 ok    row doors agrees with the model (2): There are enough front doors on the ground for all six families who asked for one. ✓
+  2 ok    row play agrees with the model (0): There was no sunny green big enough, so the children stood holding their ball. ✕
+  2 ok    row birds agrees with the model (0): The birds stayed down on the meadow, and Wilf had very little to watch. ✕
+  2 ok    row sun agrees with the model (0): Two or more blocks stood in the shade, and Marta pulled on her cardigan while the washing stayed damp. ✕
+  2 ok    the price board shows 2 coins for 36 homes
+  2 ok    the list ends 8 pixels above the photographs
+  2 ok    the card "play" is off the slip
+  2 ok    the card "play" is off the slip
+  2 ok    keep-unhappy: the words had not changed after 2 seconds
+  2 ok    Pause holds the film at 5.1 of 15 seconds
+  2 ok    Pause holds the film at 12.7 of 15 seconds
+  2 ok    moved-in: the words had not changed after 2 seconds
+level 2: 19 pictures, 0 faults, 629 seconds; finished 0,1,2
+ok    after-level-2: the map fits 
+ok    after-level-2: Florence says "Your neighbourhood is built and people have moved in. Click the sign by the calendar to choose the first upgrades."
+ok    after-level-2: the turning outline is on sign-year
+careless at 1280 by 720 from-0: 19 pictures on the sheet, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/game/pictures/play-careless-1280-w1/sheet-from-0.jpg

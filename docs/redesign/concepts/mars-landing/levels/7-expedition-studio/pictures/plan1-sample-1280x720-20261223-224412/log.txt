@@ -1,0 +1,23 @@
+picture 01-mast-ten-paces.jpg | step  | outline on nothing
+   band: This is an old weather mast from an earlier expedition in our story, and its cups still turn.
+picture 02-mast-four-paces.jpg | step  | outline on nothing
+picture 03-mast-frame.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   band: This is an old weather mast from an earlier expedition in our story, and its cups still turn.
+picture 04-crystals-ten-paces.jpg | step  | outline on nothing
+   band: This is Glitter Bank, a low bank of blue-green crystals that catch the sunlight.
+picture 05-crystals-frame.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   band: This is Glitter Bank, a low bank of blue-green crystals that catch the sunlight.
+picture 06-lip-ten-paces.jpg | step  | outline on nothing
+   band: This is the lip of a small crater, where you can look down into the round bowl.
+picture 07-lip-frame.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   band: This is the lip of a small crater, where you can look down into the round bowl.
+picture 08-cave-in.jpg | step drive | outline on nothing
+   band: This is the cave in Table Rock, where Dawdle’s lamps show layers of striped rock.
+picture 09-cave-turned.jpg | step drive | outline on nothing
+   band: This is the cave in Table Rock, where Dawdle’s lamps show layers of striped rock.
+picture 10-cave-side.jpg | step drive | outline on nothing
+   band: This is the cave in Table Rock, where Dawdle’s lamps show layers of striped rock.
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null,"failed":0}
+record {"at":[-455,548,1.6],"tracks":[],"light":"afternoon","seen":["rock"],"told":false,"album":[]}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/7-expedition-studio/pictures/plan1-sample-1280x720-20261223-224412/sheet.jpg | pictures 10 | slips 0 | faults 0

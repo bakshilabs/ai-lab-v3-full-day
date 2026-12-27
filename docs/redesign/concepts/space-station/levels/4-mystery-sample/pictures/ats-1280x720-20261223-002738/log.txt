@@ -1,0 +1,6 @@
+picture 01-free.jpg step free
+picture 02-test-look.jpg step free
+picture 03-full.jpg step free
+picture 04-done.jpg step done
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/4-mystery-sample/pictures/ats-1280x720-20261223-002738/sheet.jpg
+no page errors

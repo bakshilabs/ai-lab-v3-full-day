@@ -1,0 +1,18 @@
+picture 01-first-A-t45.jpg | step glide | outline on nothing
+picture 02-first-A-t72.jpg | step glide-dust-1 | outline on nothing
+picture 03-lever-by-the-handle.jpg | step glide-dust-2 | outline on nothing
+picture 04-first-A-t180.jpg | step glide-low | outline on nothing
+picture 05-result-1.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You moved the lever to Ping at 2,774 metres, and Petrel is now at 1,000 metres over your aim. No approach failed first. At the start Beady said your first choice was safe, with a confidence of 97. Now it says safe, with 98.
+picture 06-set-2-begins.jpg | step glide | outline on nothing
+picture 07-set-2-second-choice.jpg | step glide | outline on nothing
+picture 08-set-2-t60.jpg | step glide-dust-1 | outline on nothing
+picture 09-set-2-t100.jpg | step glide-dust-2 | outline on nothing
+picture 10-set-2-t180.jpg | step glide-low | outline on nothing
+picture 11-result-2.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You turned to your second choice at 5,369 metres, and Petrel is now at 1,000 metres over it. No approach failed first. At the start Beady said your first choice was safe, with a confidence of 97. Now it says safe, with 98.
+picture 12-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark [["approach 1",665],["approach 1",750]]
+counts {"moveOn":1,"decisions":3,"nexts":5,"longestWait":8.1,"firstAction":38.3,"failed":0}
+record {"storm":{"dir":"east","set":2,"approaches":[{"set":1,"off":0,"good":true,"aim":"A","lever":"dish","changes":[{"lever":"dish","at":2774}],"cards":[],"compared":false,"from":0},{"set":2,"off":0,"good":true,"aim":"C","lever":"both","changes":[{"aim":"second","at":5369}],"cards":[],"compared":false,"from":0}],"failed":0,"aim":"C","first":{"set":1,"off":0,"good":true,"aim":"A","lever":"dish","changes":[{"lever":"dish","at":2774}],"cards":[],"compared":false,"from":0}}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/4-dust-storm/pictures/v2-again-1280x720-20261223-133949/sheet.jpg | pictures 12 | slips 0 | faults 0

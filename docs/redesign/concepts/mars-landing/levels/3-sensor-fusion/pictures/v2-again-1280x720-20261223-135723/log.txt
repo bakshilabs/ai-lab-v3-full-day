@@ -1,0 +1,62 @@
+picture 01-m1.jpg | step m1 | outline on nothing
+Florence: Beady sees a dark patch and says not safe, with a confidence of 96. Ping shows flat ground. They disagree.
+picture 02-land-1-falling.jpg | step m1-closed | outline on nothing
+picture 03-land-1-bouncing.jpg | step m1-closed | outline on nothing
+picture 04-land-1.jpg | step land-1 | outline on BUTTON btn sun ins-next Next
+Florence: The Bouncer landed on its flag. You set the camera aside, and the dark patch was the shadow of the Bouncer’s own parachute.
+picture 05-m2.jpg | step m2 | outline on nothing
+Florence: Ping shows a spike 40 metres tall. Beady says safe, with a confidence of 97. They do not agree.
+picture 06-m3.jpg | step m3 | outline on nothing
+Florence: The height gauge says 300 metres and Ping says 120. The camera cannot help here.
+picture 07-land-2-falling.jpg | step m3-closed | outline on nothing
+picture 08-land-2-bouncing.jpg | step m3-closed | outline on nothing
+picture 09-land-2.jpg | step land-2 | outline on BUTTON btn sun ins-next Next
+Florence: The Bouncer landed on its flag, and it was a good landing. When you chose, nothing had yet shown which instrument was right.
+picture 10-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: A different instrument was fooled each time. First it was the camera, then Ping, and then the height gauge.
+picture 11-m1.jpg | step m1 | outline on nothing
+Florence: Ping shows a tall spike below us. Beady says not safe, with a confidence of 55. They disagree.
+picture 12-set2-m1-lay-moving.jpg | step m1 | outline on nothing
+picture 13-set2-m1-lay.jpg | step m1 | outline on nothing
+Florence: The camera and the height gauge agree. Ping stands apart.
+picture 14-set2-m1-lever-moving.jpg | step m1 | outline on nothing
+picture 15-set2-m1-lever.jpg | step m1 | outline on nothing
+Florence: The pale disc did not swing with the Bouncer. It grew smaller.
+picture 16-set2-m1-twice-moving.jpg | step m1 | outline on nothing
+picture 17-set2-m1-twice.jpg | step m1 | outline on nothing
+Florence: The second echo’s spike is lower and to one side of the first.
+picture 18-set2-land-1-falling.jpg | step m1-closed | outline on nothing
+picture 19-set2-land-1-bouncing.jpg | step m1-closed | outline on nothing
+picture 20-set2-land-1.jpg | step land-1 | outline on BUTTON btn sun ins-next Next
+Florence: The Bouncer landed on its flag. You set Ping aside, and its spike was an echo from the Bouncer’s own falling shell.
+picture 21-m2.jpg | step m2 | outline on nothing
+Florence: The camera and Ping show different ground straight below us. The two do not agree.
+picture 22-set2-m2-lay-moving.jpg | step m2 | outline on nothing
+picture 23-set2-m2-lay.jpg | step m2 | outline on nothing
+Florence: Ping and the height gauge agree. The camera stands apart.
+picture 24-set2-m2-lever-moving.jpg | step m2 | outline on nothing
+picture 25-set2-m2-lever.jpg | step m2 | outline on nothing
+Florence: Ping’s dot swung, but nothing on the camera screen moved.
+picture 26-set2-m2-twice-moving.jpg | step m2 | outline on nothing
+picture 27-set2-m2-twice.jpg | step m2 | outline on nothing
+Florence: Both echoes show the same flat line.
+picture 28-m3.jpg | step m3 | outline on nothing
+Florence: The height gauge says 150 metres and Ping says 60. The camera cannot help here.
+picture 29-set2-m3-lay-moving.jpg | step m3 | outline on nothing
+picture 30-set2-m3-lay.jpg | step m3 | outline on nothing
+Florence: Ping’s height and the height gauge’s height are apart. The camera gives no height.
+picture 31-set2-m3-twice-moving.jpg | step m3 | outline on nothing
+picture 32-set2-m3-twice.jpg | step m3 | outline on nothing
+Florence: Ping said 56 metres, and then 145.
+picture 33-set2-m3-holding.jpg | step m3-hold | outline on nothing
+picture 34-set2-land-2-falling.jpg | step m3-closed | outline on nothing
+picture 35-set2-land-2-bouncing.jpg | step m3-closed | outline on nothing
+picture 36-set2-land-2.jpg | step land-2 | outline on BUTTON btn sun ins-next Next
+Florence: The Bouncer landed on its flag. The hold showed that Ping was getting a second echo from a thin layer of dust.
+picture 37-result-set2.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: First Ping was fooled, then the camera, and then Ping again. No instrument is right every time.
+picture 38-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark [["distance 0",1380],["distance 0",1576],["row 1",1110],["row 2",1127],["distance 0",1245],["distance 0",1127],["row 1",1081],["row 2",902]]
+counts {"moveOn":5,"decisions":22,"nexts":10,"longestWait":36.9,"firstAction":27.9,"failed":0}
+record {"fusion":{"set":2,"m1":{"peg":"ping","ok":true,"looked":["strip","swing","ping"],"strip":true,"used":19.2,"ranout":false},"m2":{"peg":"camera","ok":true,"looked":["strip","swing","ping"],"strip":true,"used":18.1,"ranout":false},"m3":{"peg":"ping","ok":true,"looked":["strip","ping","hold"],"strip":true,"used":14.4,"ranout":false,"holdFirst":true,"held":true},"bouncers":[{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":1},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":2},{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":2,"n":1},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":2,"n":2}],"first":{"set":1,"m1":{"peg":"camera","ok":true,"looked":[],"strip":false,"used":5.1,"ranout":false},"m2":{"peg":"ping","ok":true,"looked":[],"strip":false,"used":5.3,"ranout":false},"m3":{"peg":"gauge","ok":true,"looked":[],"strip":false,"used":4.7,"ranout":false,"holdFirst":false,"held":false},"bouncers":[{"flag":"C","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":1},{"flag":"A","metres":0,"way":null,"ok":true,"bags":true,"set":1,"n":2}]}}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/3-sensor-fusion/pictures/v2-again-1280x720-20261223-135723/sheet.jpg | pictures 38 | slips 0 | faults 0

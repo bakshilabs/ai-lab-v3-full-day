@@ -1,0 +1,4 @@
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.
+{"step":"","targets":{"rulebook":[195.953125,420.40625,58,58],"last":[1145.9921875,657,95.359375,56]},"busy":false}
+picture 01-stopped.jpg | The city is using the rule book that Noor, the Town Clerk, set, and you can change it.
+1 FAULTS

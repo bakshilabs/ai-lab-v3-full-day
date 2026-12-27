@@ -1,0 +1,4 @@
+FAULT no button bolt6; the level is at bolts with bolt1 bolt2
+picture 01-fault.jpg step bolts
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/0-opening/pictures/mouse-careless-1280x720-20261223-125731/sheet.jpg
+no page errors

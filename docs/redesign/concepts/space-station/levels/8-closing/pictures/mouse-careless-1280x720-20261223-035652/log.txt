@@ -1,0 +1,8 @@
+picture 01-up.jpg step up
+counts {"moveOn":6,"decisions":3,"nexts":2,"firstAction":null,"longestWait":9.7}
+seconds on the level clock, held places left out 93
+stored {"debrief":{"answers":[0,1,0],"seen":true}}
+discoveries 
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/8-closing/pictures/mouse-careless-1280x720-20261223-035652/sheet.jpg
+no page errors

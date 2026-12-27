@@ -1,0 +1,4 @@
+// The final challenge: a picture of every step to be judged.   node shot.mjs --all --both      node shot.mjs name="at=..."      (port 9507; see ../shared/shot.mjs)
+import { shots } from '../shared/shot.mjs'; import { fileURLToPath } from 'url';
+const E = []; for (const n of [1, 2, 3, 4, 5]) for (const b of ['careful', 'machine', 'ask']) E.push([`e${n}-${b}`, `at=e${n}&book=${b}`]);
+await shots(fileURLToPath(new URL('.', import.meta.url)), 9507, ['told-1', 'told-2', ...E, 'e1-slips', 'e2-sheet', ['e2-sheet-person', 'at=e2-sheet&book=person'], 'e4-sheet', 'e5-bell', 'glide-2', 'wall', 'result', ['result-ask', 'at=result&book=ask'], 'result-lost', 'clerk-book', 'again', 'sunset', 'b1', ['b1-ask', 'at=b1&book=ask'], ['b3', 'at=b3&book=careful'], ['b3-machine', 'at=b3&book=machine'], ['b5', 'at=b5&book=careful'], ['b5-machine', 'at=b5&book=machine']]);

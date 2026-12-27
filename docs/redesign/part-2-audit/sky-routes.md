@@ -1,0 +1,84 @@
+# Sky Routes (game 3) against the Mini-Game Design Bible, Part 2
+
+This is a written comparison only. Nothing in the game was changed, no game was played whole, and no browser was opened; everything below comes from reading the code, the direction, the level briefs and the notes. The specification is `docs/briefs/mini-game-design-bible-part-2.txt`; the Sky Routes mission record is its lines 441 to 589. The game is in `docs/redesign/concepts/sky-routes/`.
+
+## 1. In short
+
+Sky Routes is built close to the specification's design: the child flies one drone by hand, places three landing pads, paints the rules of the sky, makes way for an emergency drone, and then watches thirty craft fly a whole day by the child's own rules. The built game has four mini-games and one level, Thirty in the Sky, that is both the fifth mini-game (Fleet Control) and the final challenge, so it does not have a separate final challenge after five mini-games. The game has no Discovery Points ledger at all, because the owner decided on 12 December 2026 that discoveries for games 1 to 3 would be settled after the next playtest. The closing already has a Mission Debrief and three non-blocking questions, but it has no postcard, no role badge, no Discovery Stamp and no fact, and its three questions are about the child's own evidence rather than the three prompts in the record. There is no creative exploration and no child-started read-aloud anywhere in the game. The Pilot Licence's guided flying is a good base for the approved "Drone Playground", but the playground itself would be a medium to large piece of new work.
+
+## 2. The mini-games
+
+The built levels are listed in `docs/redesign/concepts/sky-routes/game/game.js` lines 22 to 30, and the direction's table of levels is in `DIRECTION.md` lines 23 to 47. After the opening, Pilot Licence and Landing Pads can be played in either order; Sky Rules, Make Way! and Thirty in the Sky then open one after another (`game.js` lines 24 to 29).
+
+**Mini-game 1, Drone Pilot Licence (specification lines 453 to 473)** is `levels/1-pilot-licence/` (`level.js`, brief in `BRIEF.md`). The core interaction matches: the child steers, climbs and comes down with the mouse pointer, lands with a held button, and Florence warns when another drone comes near (`BRIEF.md` lines 7 to 44). The replay matches too: "Fly again, with wind and birds" adds a steady wind and a flock of herons (`BRIEF.md` line 135). What differs is that there is no flight score: Florence's report counts close calls, low flying over people and the landing, and the brief says plainly that it is "a report of what happened, not a score" (`BRIEF.md` line 30), as the owner's rules require. The level also shows thirty pilot-flown drones at the end to make the point that one person cannot watch them all (`BRIEF.md` lines 115 to 117). There is no step for checking hazards before take-off; "Take off" is pressed at once (`BRIEF.md` lines 48 to 54).
+
+**Mini-game 2, Landing Pad Planner (lines 475 to 495)** is `levels/2-landing-pads/`. It matches closely: the child drags three pads on to eight sites on a model of the town, sends parcels to each pad as a test, and sees walking times, noise at the school and in Old Town, an aeroplane climbing away and herons leaving their nests (`BRIEF.md`, the sections "The rules" and "`send`"). The closest place is not always acceptable, exactly as the record asks. What differs is the escalation: the record asks for new destinations and changing demand on replay, while the built level repeats the same town faster on a second try and keeps a list of earlier tries (`BRIEF.md`, "Trying again").
+
+**Mini-game 3, Airspace Rule Builder (lines 497 to 517)** is `levels/3-sky-rules/`. It matches: the child paints no-fly squares, sets a gap with a slider and chooses one or two heights, then sends eight flights in three waves, and loose rules bring close calls while rules that are too strict bring lateness (`BRIEF.md` lines 7, 27 and 92 to 121). The school, Heron Lake and the aeroplanes' way in stand for the record's airport and birds. The record's bad weather and sensor failures are not in this level; they appear later, in Thirty in the Sky.
+
+**Mini-game 4, Emergency Priority (lines 519 to 539)** is `levels/4-make-way/`. It matches: the child stretches a band to choose how wide a path the other 24 craft must clear for an emergency drone, and clicks one stray sky taxi by hand when it does not hear the rule; clearing too little delays the medicine and clearing everything delays the town (`BRIEF.md` lines 7 and 70 to 123). The record's escalation of emergencies in bad weather or with a pad closed is not in this level.
+
+**Mini-game 5, Fleet Control (lines 541 to 561), and the final challenge (lines 563 to 565)** are both `levels/5-thirty-in-the-sky/`. Thirty craft fly a whole day; the child cannot steer any of them, sets off the morning, afternoon and evening, sees what goes wrong when the wind blows, a pad closes or a drone's sensor breaks, chooses rule cards for those surprises and runs any part again (`BRIEF.md` lines 7, 36 to 61 and 114 to 150). This matches both the Fleet Control interaction (observe, adjust constraints, rerun) and the final challenge (manage a busy fleet with rules and human intervention). What differs is that the record describes Fleet Control and the final challenge as two things, and the built game has one level for both. The record also mentions pausing the simulation; the built level instead stops between the three parts of the day, and I did not check whether a part can be paused while it plays.
+
+The built game also has an opening, `levels/0-opening/` (a bus ride from City Streets, choosing the fleet's colour and a race between a drone and a van), and a closing, `levels/6-closing/` ("Your Rule Book"), which the record does not list as mini-games.
+
+## 3. Mission briefing
+
+The game opens with the bus ride from City Streets and then Florence's first words in the opening level (`levels/0-opening/level.js` lines 19 to 22): "This is Sky Routes. The town has bought drones to carry parcels and sky taxis to carry people, and it needs someone to plan the sky. That is you." followed by "I am Florence. I will help you test your ideas. First, choose a colour for your fleet." Sky Routes does not use the shared title screen with a "Start" button (`docs/redesign/concepts/world/title.js`) that Robot Farm uses; the new game goes straight into the opening (`game/game.js` line 469).
+
+The approved briefing (line 449) is: "Your delivery drones need to share the sky! They can fly on their own, but they still need rules and someone ready to help when things go wrong." It sets the role and the problem without giving away the answer, so it could join the opening rather than replace it. The natural place is the arrival words, `WORDS.arrive` in `levels/0-opening/level.js` lines 21 to 22, either as a new first sentence before the colour choice or in place of the first of the two sentences. If the shared title screen were added to Sky Routes, the briefing could also stand there under the game's name. Which of these is a design decision for the design agent; the sentence itself is locked and needs no writer.
+
+## 4. Discovery Points
+
+Sky Routes has no discovery ledger now. No file in `docs/redesign/concepts/sky-routes/` imports the shared module `docs/redesign/concepts/discovery/discovery.js`, and there is no `discoveries.js` for this game. This follows the owner's decision of 12 December 2026, recorded in `CLAUDE.md`, that discoveries for games 1 to 3 are decided after the next playtest. So every one of the fifteen ledger events in the record is missing as a trigger, the total is not 100, 75 is not used, and nothing can be earned at all.
+
+For each event, the built game already has a moment where a first-time trigger could sit:
+
+- Pilot Licence (line 473). Checking route hazards before take-off has no matching moment, because there is no pre-flight step. Testing a safer height, speed or path could sit on "Fly again, with wind and birds" or on choosing an earlier flight from the list. Adjusting after a near miss could sit on Florence's warnings during flight (`BRIEF.md` line 36).
+- Landing Pads (line 495). Inspecting people, noise and safety could sit on the neighbourhood and site signs. Comparing two pad locations could sit on the list "Pads you have tried". Revising on competing needs could sit on a second try that clears a noise or safety cross.
+- Sky Rules (line 517). Inspecting what each rule controls could sit on "Send one sky taxi with no rules" or on clicking a pin. Testing a weaker or stronger rule set could sit on a second test. Revising after a gap could sit on a later test that turns a cross into a tick.
+- Make Way! (line 539). Checking the emergency details could sit on clicking the emergency drone on the roof. Comparing two priorities could sit on "Try a different path". Intervening in automation with a reason could sit on clicking the stray taxi by hand.
+- Thirty in the Sky (line 561). Inspecting fleet status could sit on clicking a craft or a pin. Testing a revised allocation could sit on "Run the morning again" after a rule change. Balancing several drones as conditions change could sit on choosing a rule card for the wind, the closed pad or the broken sensor.
+
+These are only places where a trigger could go; which action earns which event, and the exact one-time condition, would be a design decision.
+
+## 5. Debrief, questions and reward
+
+The closing level (`levels/6-closing/level.js`) runs in this order: the town at night with yellow rings to click (`stepNight`, line 291); "Who decides?", where the child sorts five cards into what people decide and what the autopilot decides (`stepWho`, lines 319 to 354); the Mission Debrief as a rule book page, with a question "to talk about together" (`stepBook`, lines 304 to 310, and `mission-debrief.js` lines 111 to 118); Florence's three questions, which never block (`stepQuestions`, lines 312 to 315, with "Give me a hint" at `mission-debrief.js` line 15); and last a band of three jobs and a drone sent on to Robot Farm (`stepJobs`, lines 380 to 456). There is no postcard, no role badge, no Discovery Stamp and no fact card.
+
+The specification's order (lines 77 and 2809) is final challenge, creative exploration, debrief and recap, then postcard and badge with the stamp and fact if earned. The built order already puts the debrief and questions straight after the final challenge, so creative exploration would have to be put between Thirty in the Sky and the closing, and a postcard and badge reveal would follow the questions, in place of or beside the jobs band.
+
+The three recap prompts in the record (lines 575 to 579) are "Why does autonomy need boundaries?", "What makes an airspace rule useful?" and "When should a human intervene?". The built questions (`mission-debrief.js` lines 180, 199 and 222, designed in `QUIZ-RETHINK.md`) ask why the child's first and last day went differently, which gap kept drones safe and on time, and what the wide path did better than the child's other path. The first matches the idea of the first prompt through the child's own day boards, and the second matches the second prompt through the gap rule. The third is about the emergency path, not about when a person should step in; that idea is carried instead by the "Who decides?" card sort and by Florence's reply, as `QUIZ-RETHINK.md` lines 18 and 79 explain.
+
+The approved fact topic is "Flying Lifesavers", about drones delivering medicines and vaccines (line 587). Sky Routes has no fact at present. The approved badge is "Drone Mission Commander" and the approved career line is "Drone engineers design and test flying machines to help them operate safely." (line 583). The built closing shows three jobs instead: an air traffic controller, a drone pilot and a town planner (`level.js` line 424).
+
+## 6. Creative exploration
+
+The approved direction (line 569) is: "Drone Playground. Free/manual flight in creative mode, with landing pads, drone personalisation and optional fictional parcel deliveries. The existing guided Drone Pilot Licence mini-game remains in the core as an explicit exception; preserve its guided controls and AI autonomy/oversight learning. Unlimited, unstructured manual flight is available only during creative exploration."
+
+Much of this can be reused. The Pilot Licence already has the pointer steering, the held-button landing, the camera behind the drone, the landing beam and the wind and herons (`levels/1-pilot-licence/BRIEF.md` lines 7 to 44 and 135). The shared town and its drones, pads and sky taxis are in `district/` (`district.js`, `craft.js`, `layout.js`). The child's pads, colour, rules and first flight are already saved in the record `skyroutes.v1` and drawn on the town map (`game/game.js` lines 57 to 100). The opening's colour choice is a first piece of drone personalisation.
+
+What would be new is the playground itself: flight with no fixed route or end, placing extra pads, more ways to personalise a drone, optional parcel jobs, an exit at any time, undo and reset, and a creative save kept apart from the mission record, plus the "Continue Creating", "Replay Mission" and "My Discoveries" choices on reopening (lines 85 to 87). I judge this as medium to large work, because the flying is already built but the free mode, its saving and the three reopening choices do not exist in any form.
+
+## 7. Access and recovery
+
+- **Read-aloud.** There is none. No file in the game uses speech or a read-aloud control.
+- **One instruction at a time.** Florence's band usually holds one or two sentences per step (for example `levels/0-opening/level.js` lines 21 to 22). Sky Routes does not use the shared instruction pages with "Next" and "Back" (`docs/redesign/concepts/instruct/`) that Robot Farm uses. The Pilot Licence shows its controls on the picture as four arrows for the first six seconds of each flight instead of explaining them in words (`BRIEF.md` line 26), which matches "visual demonstration first".
+- **Hints after failed tries.** The question screens have "Give me a hint" (`mission-debrief.js` line 15). A locked sign on the town map makes Florence say which job opens it (`game.js` line 403). I did not check whether the levels give a visual hint after repeated unsuccessful clicks or drags.
+- **Undo and retry.** A placed landing pad can be picked up again; a painted no-fly square can be rubbed out; and every mini-game has a "try again" path that keeps a list of earlier tries which can be shown again ("Trying again" in each level's `BRIEF.md`).
+- **Replay of a finished mini-game.** Any played level can be opened again from its white sign on the town map, and the map then shows the newest choice (`game/game.js` lines 79 to 94 and 402 to 405). With no discovery ledger there is nothing to duplicate.
+- **Restart with confirmation.** "Start a new game" asks "Start again from the beginning? Your sky rules will be cleared." before it clears the record (`game/game.js` lines 36 and 378 to 379). The specification asks that earned achievements survive a restart; there are no achievements yet, so this is not yet tested.
+
+## 8. Disagrees with the owner's standing rules
+
+- The catalogue-wide baseline says Florence "can be incomplete or wrong" (line 39), and the Game 0 script gives her the line "Sometimes I get things wrong" (line 61). In Sky Routes Florence is never wrong and the autopilot makes the mistakes (`DIRECTION.md` line 17), as the owner's rule requires.
+- Pilot Licence's rules say near misses, restricted zones, noise and rough landings "reduce the flight score" (line 465). The owner's rule is no score, and the built report counts what happened without a score (`levels/1-pilot-licence/BRIEF.md` line 30).
+- The accessibility criteria ask for layouts that work "on the supported tablet and computer formats" (line 131). The owner's rule is laptop screens only and mouse only; the owner said that what works on laptops will also work on iPads.
+
+## 9. Questions only the owner can answer
+
+1. Should Thirty in the Sky stay as both the fifth mini-game and the final challenge, or does Sky Routes need a separate fifth mini-game before it?
+2. Should Sky Routes now get a Discovery Points ledger, given the owner's earlier decision to settle discoveries for games 1 to 3 after the next playtest?
+3. Should the approved briefing replace Florence's first sentence in the opening, stand before it, or go on a new title screen with a "Start" button like Robot Farm's?
+4. Should the approved career line for the Drone Mission Commander badge replace the three jobs in the closing, or stand beside them?
+5. Should Landing Pads gain the record's escalation of new destinations and changing demand, and should the Pilot Licence gain a check of hazards before take-off, or are the built versions enough?

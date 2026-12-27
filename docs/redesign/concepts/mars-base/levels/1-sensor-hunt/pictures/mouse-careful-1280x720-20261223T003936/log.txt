@@ -1,0 +1,43 @@
+bunk scoot: lifted, answered the click
+bunk heater: answered the click
+bunk sensor: a ring or a card lies over its middle
+bunk tester: a ring or a card lies over its middle
+bunk person: a ring or a card lies over its middle
+bunk person: answered the click
+picture 01-slip.jpg | The sensor shows 21, but your tester beside it shows 9.
+the slip covers nothing that can be pressed
+picture 02-bunk.jpg | The sensor shows 21, but your tester beside it shows 9.
+picture 03-bunk-mug.jpg | You held the warm mug to the sensor, and the sensor’s figure stayed at 21.
+common scoot: lifted, answered the click
+common vent: answered the click
+common sensor: answered the click
+common sensor: a ring or a card lies over its middle
+common heater: a ring or a card lies over its middle
+common tester: a ring or a card lies over its middle
+common person: answered the click
+common person: a ring or a card lies over its middle
+common person: answered the click
+picture 04-common.jpg | You held the warm mug to the sensor, and the sensor’s figure went up and came back down.
+water scoot: lifted, answered the click
+water tank: answered the click
+water melter: lifted, answered the click
+water sensor: a ring or a card lies over its middle
+water person: a ring or a card lies over its middle
+air scoot: lifted, answered the click
+air air: answered the click
+air vent: answered the click
+air vent: answered the click
+air sensor: a ring or a card lies over its middle
+air tester: a ring or a card lies over its middle
+air person: a ring or a card lies over its middle
+picture 05-air.jpg | You used the fan, and the sensor’s needle dipped and came back.
+15 toys answered
+picture 06-slip.jpg | The sensor shows 9, and your tester beside it shows 9 too.
+the slip covers nothing that can be pressed
+picture 07-pillar.jpg | The air sensor on the pillar showed 4, so Keeper turned the air maker up. Now the sensor shows 8.
+picture 08-handover.jpg | The new sensor in the Bunk Room shows 9 degrees on its own window. Nothing from it is reaching Keeper.
+counts {"nexts":3,"moveOn":2,"decisions":15,"tests":8,"firstAction":120.85619999999925,"longest":30.10810000000149,"seconds":2036.7385999999979}
+record {"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["pillar"],"airKept":"pillar","third":false}
+steps told-1 told-2 base bunk base common base water base air base bunk named-right hunt-2-told hunt-2 move place-pillar kept handover
+on the device {"hunt":{"named":["bunk-heat"],"testedFirst":true,"steps":0,"airPlaces":["pillar"],"airKept":"pillar","third":false}} | {"done":[1],"complete":false,"attempt":1} | {"v":1,"got":{"sensor.compare":1,"sensor.source":1,"sensor.measure":1},"card":0,"told":0}
+No faults.

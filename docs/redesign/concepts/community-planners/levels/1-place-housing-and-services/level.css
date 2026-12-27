@@ -1,0 +1,60 @@
+/* Level 1, Place Housing and Services. The layer #lay is the picture of the brief, 1280 by 570, laid over the 3D picture and scaled with it, so every place below is a place of the brief. */
+#lay { position: absolute; left: 0; top: 0; width: 1280px; height: 570px; transform-origin: 0 0; pointer-events: none; font-family: var(--ui-body, Inter, system-ui, sans-serif); color: #2a2430; }
+#lay > * { position: absolute; }
+#lay .hot { pointer-events: auto; }
+body.holding #lay .hot { pointer-events: none; }
+#marks { left: 0; top: 0; width: 1280px; height: 570px; overflow: visible; }
+/* the band: Florence's discovery glass stands at her feet, so her words begin to the right of it */
+.band .say { padding-left: 34px; }
+.band .say p:last-child { margin-bottom: 0; }
+.band .tray { max-width: none; flex: none; flex-wrap: nowrap; align-items: center; gap: 12px; }
+.band .tray.faces { max-width: none; flex-wrap: nowrap; justify-content: flex-end; gap: 8px; }
+.band .btn.small { min-height: 44px; padding: 0 16px; font-size: 16px; }
+.band .btn.face { width: 84px; height: 76px; min-height: 76px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 700 14px/14px var(--ui-body, Inter, sans-serif); }
+.band .btn.pair { width: 212px; padding-left: 0; padding-right: 0; text-align: center; }
+.band .btn.face svg { display: block; flex: none; }
+.band .btn.pause { display: inline-flex; align-items: center; gap: 10px; }
+/* the yellow tab on a neighbour's card: the whole card can be clicked, and the tab shows that it can */
+.tab { width: 34px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, -50%); }
+.tab i { position: absolute; left: 2px; top: 2px; width: 30px; height: 26px; box-sizing: border-box; background: var(--ui-sun, #ffd257); border: 2.5px solid #1f2a44; border-radius: 5px; box-shadow: 0 3px 0 #1f2a44; }
+.tab:hover i { translate: 0 -2px; }
+.tab.on i { translate: 0 3px; box-shadow: none; }
+.tab.hop i { animation: tabhop .42s var(--wait, 0s) ease-out 1; }
+@keyframes tabhop { 40% { translate: 0 -10px; } 75% { translate: 0 1px; } }
+/* "Clear the table": small and still, at the left end of the wooden tray */
+#clear { left: 400px; top: 530px; height: 32px; min-height: 0; padding: 0 9px; font: 700 14px/14px var(--ui-body, Inter, sans-serif); white-space: nowrap; }
+#clear[hidden] { display: none; }
+/* paper: pale, with a pin, no outline */
+.paper { background: #fffaf0; box-shadow: 0 3px 8px rgba(60, 34, 12, .35); box-sizing: border-box; }
+.paper::before { content: ''; position: absolute; left: 50%; top: -5px; width: 11px; height: 11px; margin-left: -5px; background: #c8372e; border-radius: 2px; }
+#need { z-index: 3; left: 1020px; top: 258px; width: 252px; padding: 10px 13px 8px; text-align: center; }
+#need p { margin: 6px 0 8px; font: 600 16px/1.3 var(--ui-body, Inter, sans-serif); text-align: left; }
+#list { left: 925px; top: 92px; width: 350px; padding: 7px 7px 5px 7px; pointer-events: auto; cursor: default; }
+#list .row { display: grid; grid-template-columns: 28px 1fr 18px; gap: 6px; align-items: center; margin: 0 0 3px; font: 500 16px/20px var(--ui-body, Inter, sans-serif); letter-spacing: -.18px; opacity: 0; transition: opacity .25s; }
+#list .row.in { opacity: 1; }
+#list .row:last-child { margin: 0; border-top: 1px solid #dccfb4; padding-top: 3px; }
+#list .mk { display: block; width: 18px; height: 18px; opacity: 0; transition: opacity .2s; }
+#list .mk.in { opacity: 1; }
+.mk.g { color: #17703c; } .mk.f { color: #6b5a1e; } .mk.p { color: #a8322a; }
+.coins { white-space: nowrap; }
+/* photographs pinned straight on the timber wall. The one on the table lies flat with a teal edge; the others are raised, and their yellow edge says that they can be clicked */
+.photo { padding: 0; background: #fffaf0; border: 3px solid var(--ui-sun, #ffd43b); border-radius: 3px; box-shadow: 0 4px 0 #1f2a44; cursor: pointer; box-sizing: border-box; color: #2a2430; text-align: left; }
+.photo::before { content: ''; position: absolute; left: 50%; top: -6px; width: 11px; height: 11px; margin-left: -5px; background: #c8372e; border-radius: 2px; }
+.photo canvas, .photo svg { position: static !important; display: block; } .photo .coins svg { display: inline-block; }
+.photo:not(.on):hover { translate: 0 -2px; box-shadow: 0 6px 0 #1f2a44; }
+.photo.on { border-color: #1f9a96; cursor: default; box-shadow: none; }
+.photo.big { left: 1042px; width: 222px; height: 170px; }
+.photo.big > * { position: absolute !important; }
+.photo.big b { left: 9px; top: 5px; font: 800 16px/18px var(--ui-body, Inter, sans-serif); }
+.photo.big canvas { left: 8px; top: 27px; }
+.photo.big .p { left: 100px; top: 32px; width: 112px; font: 600 14px/17px var(--ui-body, Inter, sans-serif); } .photo.big .p span { display: block; } .photo.big .p .coins svg { margin-right: 4px; }
+.photo.big .figs { left: 8px; bottom: 6px; display: flex; gap: 3px; }
+.photo.small { top: 24px; width: 50px; height: 54px; }
+/* Greta's words: a paper bubble at the left of the table, over the stove, clear of her face, the tin and the plots */
+#greta { left: 12px; top: 96px; width: 188px; padding: 11px 13px 12px; background: #fffaf0; border-radius: 14px; font: 600 15px/19px var(--ui-body, Inter, sans-serif); box-shadow: 0 3px 8px rgba(40, 24, 10, .3); }
+#greta::after { content: ''; position: absolute; right: -13px; top: 16px; border: 8px solid transparent; border-left: 14px solid #fffaf0; border-right: 0; }
+#greta.out { left: 262px; top: 78px; width: 250px; font-size: 17px; line-height: 22px; }
+#greta.out::after { right: auto; left: -13px; top: 60px; border: 8px solid transparent; border-right: 14px solid #fffaf0; border-left: 0; }
+#spareLab { font-size: 14px; }
+body { user-select: none; -webkit-user-select: none; }   /* a double click never marks the words */
+body.holding .nx { visibility: hidden; }   /* the frame round Wilf's place goes while the home is in the hand */

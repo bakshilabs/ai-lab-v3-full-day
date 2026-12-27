@@ -1,0 +1,27 @@
+right: a click on the sky changes nothing
+right: the middle of the fountain answers, not only its ring
+picture 01-another-slip.jpg | The wash-house is locked, and Dalia is still covered in flour.
+right: Pause holds the glide
+picture 02-paused.jpg | Find out who did this. Click the paper slip in the runner’s hand.
+picture 03-paused-ten-seconds.jpg | Find out who did this. Click the paper slip in the runner’s hand.
+right: three wrong orders leave the roll open
+right: a double click turns one page
+right: a plate dropped outside goes back
+right: a plate dropped on the card is fixed
+right: the bell dropped on the card hangs on its hook
+right: a click takes a plate off
+plates 2,3
+right: never more than two plates
+picture 04-three-tried.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+right: a double click runs one morning
+picture 05-nothing-fixed.jpg | Taps that people need were closed, and nobody was asked. The city used 300 litres of the usual 1,400 litres.
+toys: lamp lamp tube tube inlet inlet abacus tram person person person person person person person runner runner runner runner
+10 toys answered in the Rule Room
+picture 06-toys.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 07-kept.jpg | Your limits are fixed to the city now, and Abacus will keep to them.
+right: 24 toys answered in the square (fountain tap lamp lamp lamp lamp lamp tube tube inlet inlet abacus hen hen hen hen cat person person person person person person person person runner runner runner runner runner person person runner tube tube)
+counts {"moveOn":2,"decisions":9,"nexts":5,"longestWait":32,"firstAction":14.7,"seconds":465}
+record {"water":{"plates":[2],"bell":false,"litres":600,"marks":{"run":"cross","safe":"cross","trust":"cross"}},"first":{"plates":[],"bell":false,"litres":300,"marks":{"run":"cross","safe":"cross","trust":"cross"}},"trams":null,"traced":true,"tries":2}
+steps square look-fountain look-school look-sprinklers slip slip tube roll card told-1 told-2 told-1 told-2 bench held held bench held bench bench held bench held bench held bench bench morning result-0-0 bench held bench morning result-2-0 kept end
+on the device {"rule":{"traced":true,"tries":2,"first":{"plates":[],"bell":false,"litres":300,"marks":{"run":"cross","safe":"cross","trust":"cross"}},"water":{"plates":[2],"bell":false,"litres":600,"marks":{"run":"cross","safe":"cross","trust":"cross"}}}} | {"v":1,"got":{"far.trace":1,"far.bounds":1},"card":0,"told":0}
+No faults.

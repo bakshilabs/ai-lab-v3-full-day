@@ -1,0 +1,23 @@
+picture 01-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 03-told-3.jpg | step told-3 | outline on nothing
+picture 04-told-4.jpg | step told-4 | outline on BUTTON btn sun ins-next Begin the glide
+picture 05-glide-begins.jpg | step glide | outline on nothing
+picture 06-t120.jpg | step glide-dust-2 | outline on nothing
+picture 07-t180.jpg | step glide-low | outline on nothing
+picture 08-failed-1.jpg | step failed | outline on BUTTON btn sun again Fly the approach again
+Florence: The approach failed with Beady and Ping guiding. The ring ended 1,329 metres from the aim. It slid towards a place where Beady’s confidence was 99.
+picture 09-climb-1.jpg | step glide | outline on nothing
+picture 10-again-1.jpg | step glide | outline on nothing
+picture 11-failed-2.jpg | step failed | outline on BUTTON btn sun again Fly the approach again
+Florence: The approach failed with Beady and Ping guiding. The ring ended 1,331 metres from the aim. It slid towards a place where Beady’s confidence was 99.
+picture 12-climb-2.jpg | step glide | outline on nothing
+picture 13-again-2.jpg | step glide | outline on nothing
+picture 14-lever-to-the-dish.jpg | step glide-dust-1 | outline on nothing
+picture 15-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You made your change after an approach had failed, and Petrel is now at 1,000 metres over your aim. Two approaches failed first. At the start Beady said your first choice was not safe, with a confidence of 55. Now it says safe, with 98.
+picture 16-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark [["failed approach",1699],["failed approach",2160],["approach 1",843],["approach 2",763],["approach 3",656]]
+counts {"moveOn":1,"decisions":1,"nexts":5,"longestWait":10,"firstAction":42,"failed":2}
+record {"storm":{"dir":"west","set":1,"approaches":[{"set":1,"off":1329,"good":false,"aim":"C","lever":"both","changes":[],"cards":[],"compared":false,"from":0},{"set":1,"off":1331,"good":false,"aim":"C","lever":"both","changes":[],"cards":[],"compared":false,"from":60},{"set":1,"off":0,"good":true,"aim":"C","lever":"dish","changes":[{"lever":"dish","at":4017}],"cards":[],"compared":false,"from":60}],"failed":2,"aim":"C","first":{"set":1,"off":1329,"good":false,"aim":"C","lever":"both","changes":[],"cards":[],"compared":false,"from":0}}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/4-dust-storm/pictures/v2-careless-1280x720-20261223-114053/sheet.jpg | pictures 16 | slips 0 | faults 0

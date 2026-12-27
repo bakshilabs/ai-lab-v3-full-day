@@ -1,0 +1,26 @@
+passes: "Next" is there after "Show me"
+passes: "Pause" for 10 seconds: nothing moved
+picture 01-paused.jpg, step watch
+passes: the middle of the ring on drink opened its note
+passes: the middle of the ring on green opened its note
+passes: the middle of the ring on pipe opened its note
+passes: the middle of the ring on dibber opened its note
+passes: the middle of the ring on tomato opened its note
+passes: the middle of the ring on potato opened its note
+passes: the middle of the ring on lettuce opened its note
+passes: the middle of the ring on pilar opened its note
+passes: eight beads are still on the rods (1241)
+passes: the card in front has changed
+picture 02-careful-frame.jpg, step watch
+passes: the ring on plates opened its sentence
+passes: the ring on good opened its sentence
+passes: the ring on water opened its sentence
+passes: the ring on plants opened its sentence
+picture 03-careful-marks.jpg, step marks
+picture 04-careful-pointed.jpg, step pointed
+picture 05-careful-end.jpg, step end
+counts {"moveOn":1,"decisions":7,"nexts":3,"longestWait":12.2,"firstAction":20.7}
+record {"trial":{"runs":[{"beads":[2,2,3,1],"card":"N14","marks":["tick","tick","tick","tick"],"plates":12}],"tries":1,"beads":[2,2,3,1],"card":"N14","shortage":"melter","noticedAt":13,"valveClosedAt":null,"cardSwappedAt":13,"floatShut":false,"end":{"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":110,"drink":105}},"judged":"served","marks":["tick","tick","tick","tick"],"first":{"end":{"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":110,"drink":105}},"judged":"served"},"last":{"end":{"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":110,"drink":105}},"judged":"served"},"compared":true,"nextSeason":{"left":{"score":0,"plates":0,"green":0,"drink":120,"health":0},"right":{"score":63,"plates":12,"green":110,"drink":120,"health":8}},"pointed":"N8"}}
+discoveries {"v":1,"got":{"trial.outcomes":1,"trial.compare":1,"trial.longterm":1},"card":0,"told":0}
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/5-harvest-trial/pictures/mouse-1280x720-20261223-181424/sheet.jpg

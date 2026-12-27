@@ -1,0 +1,18 @@
+picture 01-rise-choice.jpg | step choice | outline on nothing
+picture 02-rise-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+rise | buttons {"rise":"4 per cent fuel to start","set":"4 per cent fuel to start","aside":"6 per cent fuel to start"} | card 4 + 4 / 56% | said Rising took 4 per cent of the fuel and setting down took 4, so 56 per cent is left.
+picture 03-set-rock-choice.jpg | step choice | outline on nothing
+picture 04-set-rock-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+set-rock | buttons {"rise":"4 per cent fuel to start","set":"4 per cent fuel to start","aside":"6 per cent fuel to start"} | card 4 + 8 + 4 / 48% | said The set-down that failed took 4 per cent of the fuel, the climb took 8 and the second set-down took 4, so 48 per cent is left.
+picture 05-set-clear-choice.jpg | step choice | outline on nothing
+picture 06-set-clear-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+set-clear | buttons {"rise":"4 per cent fuel to start","set":"4 per cent fuel to start","aside":"6 per cent fuel to start"} | card 4 / 60% | said Setting down took 4 per cent of the fuel and nothing else was needed, so 60 per cent is left.
+picture 07-aside-choice.jpg | step choice | outline on nothing
+picture 08-aside-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+aside | buttons {"rise":"4 per cent fuel to start","set":"4 per cent fuel to start","aside":"6 per cent fuel to start"} | card 6 + 3 + 4 + 4 / 47% | said Moving aside took 6 per cent of the fuel, waiting for Ping took 3, and moving back and setting down took 8, so 47 per cent is left.
+rise-clear | buttons {"rise":"4 per cent fuel to start","set":"4 per cent fuel to start","aside":"6 per cent fuel to start"} | card 4 + 4 / 56% | said Rising took 4 per cent of the fuel and setting down took 4, so 56 per cent is left.
+aside-clear | buttons {"rise":"4 per cent fuel to start","set":"4 per cent fuel to start","aside":"6 per cent fuel to start"} | card 6 + 3 + 4 + 4 / 47% | said Moving aside took 6 per cent of the fuel, waiting for Ping took 3, and moving back and setting down took 8, so 47 per cent is left.
+milliseconds from the evidence to its mark [["the look",1765]]
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":2.7,"firstAction":null,"failed":0}
+record {"touchdown":{"truth":"clear","order":["set","rise","aside"],"choice":"aside","used":17,"left":47,"failed":true,"flag":"foot"}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/6-touchdown/pictures/round2-parts-sample-1280x720-20261224-035532/sheet.jpg | pictures 8 | slips 0 | faults 0

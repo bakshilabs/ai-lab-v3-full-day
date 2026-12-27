@@ -155,17 +155,21 @@ tickers.push((t, d) => {
 
 // ---- things over the picture: bubbles over people and Tick, evidence cards under things, kept inside the picture --------------------------------
 const pins = new Set();
-function pinEl(e, where, o = {}) { layer.append(e); const p = { e, where, dy: o.dy || 0, below: !!o.below, maxR: o.maxR || null }; pins.add(p); placePin(p); return e; }
+function pinEl(e, where, o = {}) { layer.append(e); const p = { e, where, dy: o.dy || 0, below: !!o.below, maxR: o.maxR || null, side: !!o.side }; pins.add(p); placePin(p); return e; }
 function unpin(e) { if (!e) return; for (const p of pins) if (p.e === e) pins.delete(p); e.remove(); }
 function placePin(p) { const w = typeof p.where === 'function' ? p.where() : p.where; const q = Array.isArray(w) ? w : scr(w); if (!q) { p.e.style.display = 'none'; return; } p.e.style.display = '';
   const bw = p.e.offsetWidth, bh = p.e.offsetHeight, W = view.clientWidth, Hh = view.clientHeight, maxR = p.maxR ? p.maxR() : W - 8;
+  // (round 4: small faults) a bubble with o.side that has no room above the head would be pushed down over the face: it stands beside the head instead,
+  // on its left, with its foot at the chin and its tail at its right end
+  if (p.side && !p.below && q[1] + p.dy < bh + 8) { const k = W / 1280, x = Math.max(bw / 2 + 8, q[0] - 62 * k - bw / 2), y = Math.min(Hh - 8, Math.max(bh + 8, q[1] + 92 * k));
+    p.e.style.left = `${x}px`; p.e.style.top = `${y}px`; p.e.style.setProperty('--tail', `${bw - 20}px`); return; }
   const x = Math.max(bw / 2 + 8, Math.min(maxR - bw / 2, q[0])), y = p.below ? Math.min(Hh - bh - 8, q[1] + p.dy) : Math.max(bh + 8, q[1] + p.dy);
   p.e.style.left = `${x}px`; p.e.style.top = `${y}px`; p.e.style.setProperty('--tail', `${Math.max(20, Math.min(bw - 20, bw / 2 + (q[0] - x)))}px`); }
 tickers.push(() => { for (const p of pins) placePin(p); });
 const leverLeft = () => view.clientWidth * 0.772 - 58;
 let bubbleEl = null;
 function bubble(who, text) { unpin(bubbleEl); const e = el('div', `ef-bubble ${who}`); e.dataset.ef = `bubble-${who}`; const n = el('span', 'who'); n.textContent = who === 'gus' ? WD.gus : who === 'tick' ? WD.tick : WD.imaniName; e.append(n, document.createTextNode(text));
-  const where = who === 'gus' ? AT_GUS_HEAD : who === 'tick' ? AT_TICK : AT_IMANI; bubbleEl = pinEl(e, where, { dy: who === 'imani' ? 236 : -6 }); return e; }   // Imani's bubble sits lower, beside her, so that it never lies over the pinned strips
+  const where = who === 'gus' ? AT_GUS_HEAD : who === 'tick' ? AT_TICK : AT_IMANI; bubbleEl = pinEl(e, where, { dy: who === 'imani' ? 236 : -6, side: who === 'gus' }); return e; }   // Imani's bubble sits lower, beside her, so that it never lies over the pinned strips
 const bubbleOff = () => { unpin(bubbleEl); bubbleEl = null; };
 let cardEl = null;
 function card(text, where, o = {}) { unpin(cardEl); const e = el('div', `ef-card${o.cls ? ` ${o.cls}` : ''}`); e.dataset.ef = o.id || 'card'; if (o.node) e.append(o.node); else e.textContent = text;

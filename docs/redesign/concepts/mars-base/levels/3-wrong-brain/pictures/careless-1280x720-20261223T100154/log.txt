@@ -1,0 +1,43 @@
+42 of 42 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | Keeper has three cards, and each one is a different brain. Idris plugged them in without any labels.
+waited 3 s on told-1: the words did not change
+picture 02-told-2.jpg | Click a card to lift it, and read its back.
+picture 03-slip.jpg | Click a card to lift it, and read its back.
+FAULT: the slip "You lifted a card and read the rule on its back." covers card-pattern
+picture 04-card-back.jpg | Click a card to lift it, and read its back.
+waited 3 s on card-back: the words did not change
+picture 05-told-3.jpg | You can run a day again with any card. Nothing on this bench changes the real base until you keep it.
+waited 3 s on told-3: the words did not change
+picture 06-bench-heat.jpg | You can run a day again with any card. Nothing on this bench changes the real base until you keep it.
+picture 07-heat-found-running.jpg | The Pattern brain switched the heater on and off 14 times. The room swung between 12 and 24 degrees, and Idris woke up four times.
+picture 08-heat-found.jpg | The Pattern brain switched the heater on and off 14 times. The room swung between 12 and 24 degrees, and Idris woke up four times.
+heat-found: pattern on last gives cross, as the model says
+picture 09-line-card-in.jpg | The Pattern brain switched the heater on and off 14 times. The room swung between 12 and 24 degrees, and Idris woke up four times.
+picture 10-heat-line-8-running.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.Engineers call each of these brains a model, and a model is built for one kind of job.
+picture 11-heat-line-8.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.Engineers call each of these brains a model, and a model is built for one kind of job.
+heat-line-8: line on last gives cross, as the model says
+picture 12-model-word.jpg | The Line brain first switched the heater on at 8 degrees. The room stayed between 8 and 10 degrees all night.Engineers call each of these brains a model, and a model is built for one kind of job.
+waited 3 s on model-word: the words did not change
+picture 13-heat-kept.jpg | The heater in the real Bunk Room now follows your line.
+picture 14-jobs.jpg | The heater in the real Bunk Room now follows your line.
+picture 15-power-job.jpg | Today the sun starts to fade at 13:00.
+picture 16-power-line-sunny-running.jpg | The Line brain passed the day called “A sunny day”.
+picture 17-power-line-sunny.jpg | The Line brain passed the day called “A sunny day”.
+power-line-sunny: line on sunny gives tick, as the model says
+picture 18-power-line-calm-running.jpg | The Line brain passed the day called “A calm night”.
+picture 19-power-line-calm.jpg | The Line brain passed the day called “A calm night”.
+power-line-calm: line on calm gives tick, as the model says
+picture 20-today-forecast.jpg | Today the sun starts to fade at 13:00.
+picture 21-power-line-today-running.jpg | This card passed both easy days, but it did not pass the real one.
+picture 22-power-line-today.jpg | This card passed both easy days, but it did not pass the real one.
+power-line-today: line on today gives cross, as the model says
+picture 23-three-strips.jpg | This card passed both easy days, but it did not pass the real one.
+waited 3 s on three-strips: the words did not change
+picture 24-pump-job.jpg | Engineers call each of these brains a model, and a model is built for one kind of job.
+picture 25-pump-running.jpg | The shaking was not growing, so the Tomorrow brain expected no trouble. The pump jammed.
+picture 26-pump.jpg | The shaking was not growing, so the Tomorrow brain expected no trouble. The pump jammed.
+pump: tomorrow on morning gives cross, as the model says
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.     at /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/levels/3-wrong-brain/play.mjs:19:165
+{"step":"jobs","targets":{"job-heat":[75,161],"job-power":[77,300],"job-pump":[80,438]},"state":{"job":"pump","cards":{"heat":"pattern","power":"line","pump":"tomorrow"},"line":{"heat":8,"power":3},"day":"morning","kept":["power","pump"],"last":{"mark":"cross","card":"tomorrow","day":"morning"},"lifted":"","paused":false}}
+picture 27-stopped.jpg | The shaking was not growing, so the Tomorrow brain expected no trouble. The pump jammed.
+2 FAULTS

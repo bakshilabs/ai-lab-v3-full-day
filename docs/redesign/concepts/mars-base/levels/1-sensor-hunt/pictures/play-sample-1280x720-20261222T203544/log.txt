@@ -1,0 +1,9 @@
+42 of 42 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | Each room has a sensor. Keeper only knows what its sensors tell it.
+waited 3 s on told-1: the words did not change
+picture 02-told-2.jpg | Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+waited 3 s on told-2: the words did not change
+FAULT: stopped: page.waitForFunction: Timeout 240000ms exceeded.
+{"step":"told-2","targets":{"tester":[557,323],"instruct-back":[1057,648],"instruct-last":[1216,648]},"state":{"sensor":{"bunk":21,"common":16,"water":6,"air":9,"vent":9},"tester":8,"place":"middle","hunt":1,"clock":430,"gauges":{"air":10,"heat":7,"water":10},"step":0,"thing":"home","picked":""}}
+picture 03-stopped.jpg | Your tester shows that the air in the middle of the room is at 8.
+1 FAULTS

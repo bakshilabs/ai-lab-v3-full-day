@@ -105,7 +105,8 @@ function fitFolk(camera) {
     // (proud test, round 2, item 3) Tomas faces the child, turned 0.5 of a radian towards the hatch, and looks at the hatch
     { const tp = new THREE.Vector3(); tomas.root.getWorldPosition(tp); const ac = tomas.root.rotation.y, ah = Math.atan2(hw.x - tp.x, hw.z - tp.z); let d = ah - ac; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
       tomas.root.rotation.y = ac + Math.sign(d) * Math.min(Math.abs(d), TUNE('tomasTurn', [0.5])[0]); }
-    tomas.pose('stick'); tomas.look(hw.toArray()); }
+    // (round 4: small faults) he still stands turned towards the hatch, but looks at the child, so that his eyes are seen (?tomasLook=hatch for the old look)
+    tomas.pose('stick'); tomas.look(QS.get('tomasLook') === 'hatch' ? hw.toArray() : eye.toArray()); }
   imani.look(eye.toArray()); zara.look(eye.toArray());
   // the practice stick's stand stays at Zara's side: it is moved with her, in front of her right hand
   if (stand) { const z = new THREE.Vector3(); zara.root.getWorldPosition(z); const right = new THREE.Vector3(), up = new THREE.Vector3(), f = new THREE.Vector3(); camera.matrixWorld.extractBasis(right, up, f);

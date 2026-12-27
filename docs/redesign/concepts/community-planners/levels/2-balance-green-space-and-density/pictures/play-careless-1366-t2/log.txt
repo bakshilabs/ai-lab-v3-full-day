@@ -1,0 +1,13 @@
+ok    told-1: the words had not changed after 3 seconds
+ok    told-2: the words had not changed after 3 seconds
+ok    told-3: the words had not changed after 3 seconds
+ok    Greta says that the ground carries four
+ok    the frames of plots 4 and 0 changed places: 044434440 became 344404440
+ok    the frames of plots 1 and 8 changed places: 344404440 became 304404444
+ok    every frame lies flat
+ok    Pause holds the film at 10.9 of 12 seconds
+ok    presses during the film change nothing
+FAULT waited 240 seconds for the result; the step is free
+STOPPED stuck: the result
+careless at 1366 by 768: 14 pictures, 2 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/2-balance-green-space-and-density/pictures/play-careless-1366-t2/sheet.jpg

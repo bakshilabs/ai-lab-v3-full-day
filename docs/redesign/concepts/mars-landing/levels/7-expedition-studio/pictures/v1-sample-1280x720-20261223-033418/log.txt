@@ -1,0 +1,21 @@
+picture 01-open.jpg | step open | outline on nothing
+picture 02-the-pointer.jpg | step open | outline on nothing
+picture 03-mast-sets-off.jpg | step drive | outline on nothing
+FAULT Dawdle did not come to mast
+picture 04-mast.jpg | step drive | outline on nothing
+Florence: A leaning mast is standing on the skyline.
+picture 05-camera-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 06-camera-1-nearer.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 07-photograph-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 08-sunset.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+picture 09-high-step-sets-off.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+FAULT Dawdle did not come to step
+picture 10-high-step.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+Florence: A leaning mast is standing on the skyline.
+picture 11-camera-2.jpg | step drive | outline on nothing
+FAULT page.waitForFunction: Timeout 180000ms exceeded.
+picture 12-failed.jpg | step drive | outline on nothing
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":7,"nexts":0,"longestWait":0,"firstAction":40.1,"failed":0}
+record {"at":[14.7,430.4,-1.881],"tracks":[[120,470],[117.7,469],[115.2,468],[112.8,467],[110.3,465.9],[107.8,464.9],[105.3,463.9],[102.8,462.8],[100.3,461.8],[97.8,460.7],[95.4,459.7],[92.9,458.7],[90.4,457.6],[87.9,456.6],[85.4,455.5],[82.9,454.5],[80.5,453.5],[78.1,452.5],[75.8,451.6],[73.1,450.6],[70.8,449.8],[68.2,448.9],[65.7,447.9],[63.2,447],[60.6,446.1],[58.1,445.2],[55.5,444.3],[53,443.3],[50.5,442.4],[47.9,441.5],[45.4,440.6],[42.9,439.7],[40.1,438.7],[37.8,437.8],[35.3,437],[32.9,436.2],[29.9,435.2],[27.3,434.4],[24.7,433.6],[22.1,432.7],[19.7,432],[17.1,431.1],[14.7,430.4]],"light":"sunset","seen":[],"told":false,"album":[]}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/7-expedition-studio/pictures/v1-sample-1280x720-20261223-033418/sheet.jpg | pictures 12 | slips 0 | faults 3

@@ -1,0 +1,12 @@
+picture 01-show-me.jpg | Pick up a piece from the tray and put it on a lit square.
+right: a piece cannot stand on another
+right: Florence says that it has gone back to the tray
+picture 02-gone-back.jpg | That piece cannot stand there, so it has gone back to the tray.
+right: a piece let go in the sky is not placed
+after a double click 1
+right: 19 of 20 pieces answered
+picture 03-toys.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+picture 04-paint-in-hand.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+undone to 18
+picture 05-undone.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+No faults.

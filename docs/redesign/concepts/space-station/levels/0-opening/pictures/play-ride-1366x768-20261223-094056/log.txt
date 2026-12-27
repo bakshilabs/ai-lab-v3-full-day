@@ -1,0 +1,38 @@
+picture 01-title.jpg step title
+picture 02-map.jpg step map
+picture 03-sign.jpg step map
+picture 04-ride-1.jpg step ride
+picture 05-ride-2.jpg step told-1
+picture 06-hatch.jpg step told-1
+picture 07-told-1.jpg step told-1
+picture 08-told-2.jpg step told-2
+picture 09-told-3.jpg step told-3
+picture 10-told-4.jpg step told-4
+picture 11-jobs.jpg step jobs
+picture 12-bolts.jpg step bolts
+picture 13-bolts-asked.jpg step bolts-asked
+picture 14-bolts-robot.jpg step bolts-robot
+picture 15-bolts-done.jpg step bolts-robot
+picture 16-bag.jpg step bag
+picture 17-bag-asked.jpg step bag-asked
+picture 18-bag-robot-stops.jpg step bag-robot
+picture 19-bag-again.jpg step bag-asked
+picture 20-bag-astronaut.jpg step bag-astronaut
+picture 21-bag-done.jpg step bag-astronaut
+picture 22-gauges.jpg step gauges
+picture 23-gauges-asked.jpg step gauges-asked
+picture 24-gauges-florence.jpg step gauges-florence
+picture 25-gauges-done.jpg step gauges-florence
+picture 26-board.jpg step board
+picture 27-card-replay.jpg step board
+picture 28-garden.jpg step garden
+picture 29-garden-chosen.jpg step garden
+picture 30-end.jpg step end-tomas
+the record {"garden":{"colour":"blue","emblem":"wave"},"opening":{"tried":{"bolts":["robot"],"bag":["robot","astronaut"],"gauges":["florence"]}}}
+counts {"moveOn":5,"decisions":7,"nexts":4,"firstAction":47.6,"longestWait":100.2}
+seconds on the level clock, held places left out 667
+stored {"garden":{"colour":"blue","emblem":"wave"},"opening":{"tried":{"bolts":["robot"],"bag":["robot","astronaut"],"gauges":["florence"]}}}
+discoveries 
+played to the end at 1366
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/0-opening/pictures/play-ride-1366x768-20261223-094056/sheet.jpg
+no page errors

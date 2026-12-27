@@ -1,0 +1,29 @@
+ok: the name of mast shows
+ok: the name of dish shows
+ok: the name of big shows
+ok: the name of bowl shows
+ok: the name of relay shows
+ok: the name of brush shows
+ok: the name of pot shows
+ok: the name of dust shows
+picture 01-a-name.jpg | open | next: shelf-mast | This stretch of Mars is yours. Build a network on it in any way you like.
+living thing 0: moved
+living thing 1: moved
+living thing 2: moved
+living thing 3: moved
+living thing 4: moved
+living thing 5: moved
+living thing 6: moved
+living thing 7: moved
+living thing 8: nothing moved
+Mop swept
+picture 02-mop.jpg | open | next: shelf-mast | This stretch of Mars is yours. Build a network on it in any way you like.
+the dust devil tipped over
+picture 03-devil-down.jpg | open | next: shelf-mast | This stretch of Mars is yours. Build a network on it in any way you like.
+picture 04-devil-up.jpg | open | next: shelf-mast | This stretch of Mars is yours. Build a network on it in any way you like.
+9 living things answered
+FAULT only 9 living things answered
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":10326.39999999851}
+record {"pieces":[],"paint":{},"sats":[],"signal":{"colour":"sky","shape":"round"},"sending":["green"]}
+discoveries []
+1 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/7-network-builder/pictures/p11-mouse-1280x720-20261223-164346

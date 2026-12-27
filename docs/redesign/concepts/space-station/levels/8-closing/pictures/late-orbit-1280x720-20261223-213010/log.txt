@@ -1,0 +1,3 @@
+picture 01-debrief.jpg step debrief
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/8-closing/pictures/late-orbit-1280x720-20261223-213010/sheet.jpg
+0 page errors

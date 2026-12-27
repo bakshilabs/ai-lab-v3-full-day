@@ -1,0 +1,32 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-3.jpg step told-3
+picture 04-told-3-show-me.jpg step told-3
+picture 05-told-4.jpg step told-4
+picture 06-hand.jpg step hand
+picture 07-hand-not-docked.jpg step hand-not-docked
+picture 08-asked.jpg step asked
+picture 09-asked-2.jpg step asked
+picture 10-guided.jpg step guided
+diamonds clicked 8
+picture 11-compare-button.jpg step compare
+picture 12-slip-compare.jpg step compare
+picture 13-compare.jpg step compare
+picture 14-real.jpg step real
+picture 15-bump.jpg step bump
+picture 16-held.jpg step held
+picture 17-held-2.jpg step held
+picture 18-tank-empty.jpg step took
+picture 19-took.jpg step took
+diamonds clicked on the real approach 6
+picture 20-slip-takeover.jpg step docked
+picture 21-docked.jpg step docked
+step after Go on: end
+picture 22-end.jpg step end
+counts {"moveOn":6,"decisions":3,"nexts":6,"firstAction":230.9,"longestWait":13.7}
+seconds on the level clock, held places left out 364
+stored {"dock":{"first":{"hand":{"puffs":0,"approaches":3,"offset":null,"seconds":98,"docked":false,"zara":false},"guided":{"puffs":8,"approaches":1,"offset":1,"seconds":50,"docked":true,"marks":true},"real":{"bumps":2,"tookOverAt":12,"guided":true,"by":"child","tries":2}},"shown":{"hand":{"puffs":0,"approaches":3,"offset":null,"seconds":98,"docked":false,"zara":false},"guided":{"puffs":8,"approaches":1,"offset":1,"seconds":50,"docked":true,"marks":true},"real":{"bumps":2,"tookOverAt":12,"guided":true,"by":"child","tries":2}}}}
+discoveries {"v":1,"got":{"dock.compare":1,"dock.takeover":1},"card":0,"told":0}
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/3-docking-duel/pictures/play-careless-1280x720-20261223-102030/sheet.jpg
+no page errors

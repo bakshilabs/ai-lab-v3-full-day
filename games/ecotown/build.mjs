@@ -75,7 +75,7 @@ html = html.replace(/<script type="importmap">[\s\S]*?<\/script>\n?/, '')
   .replace('<script type="module" src="js/main.js"></script>', `<script type="module" src="assets/${jsName}"></script>`)
   .replace('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">');
 fs.writeFileSync(path.join(OUT, 'play.html'), html);
-// 5a. the AI Lab start page is the site's front door (index.html): the six parts.
+// 5a. the AI Lab start page is the site's front door (index.html): the nineteen games.
 // Its 3D island (js/home/island.js, with three.js) is a bundle of its own that hub.js loads after the first paint.
 const islandRes = await build({ entryPoints: [path.join(SRC, 'js', 'home', 'island.js')], bundle: true, format: 'esm', target: 'es2020', minify: true, legalComments: 'none', sourcemap: false, write: false, charset: 'utf8' });
 const islandJs = islandRes.outputFiles[0].text; const islandName = `island-${hash(islandJs)}.js`; fs.writeFileSync(path.join(A, islandName), islandJs);
@@ -132,12 +132,27 @@ for (const page of ['leader.html', 'trailer.html']) if (fs.existsSync(path.join(
     const levels = fs.readdirSync(path.join(RD, `concepts/${g}/levels`), { withFileTypes: true }).filter((e) => e.isDirectory() && /^\d-/.test(e.name)).map((e) => `levels/${e.name}`);
     for (const d of ['game', place, ...levels]) want.push(...dirFiles(`concepts/${g}/${d}`, play2));
   }
+  // Community Planners and chapter 3, games 13 to 18 (built 22 to 25 Dec 2026): Community Planners, Space Station, Mars Landing, Mars Base, Mars Farm, Mars Signal Crisis and Mars Mayor.
+  // Carried like games 7 to 12: each start page is eco-town/concepts/<game>/game/index.html, each has its own shared place (yard/, station/, basin/, hab/, dome/, ridge/, city/),
+  // and each level's page is opened in a frame from <game>/levels/. Some keep files that several levels share in levels/shared/ or levels/kit/. They also use the level kit,
+  // the pressable effects, the debrief, the discoveries, the instructions, the world files, the Mars chapter's shell and the places of the earlier games (all copied here).
+  // Their few pictures (postcards and a porthole) stand beside the code and are copied. Left out: pictures/ folders, notes, plans, demonstration and test pages, and scripts.
+  const play3 = (f) => (play2(f) || f === 'my-discoveries.html' || f.endsWith('.jpg')) && !/-test\./.test(f) && !f.startsWith('.');
+  const games19 = { 'community-planners': 'yard', 'space-station': 'station', 'mars-landing': 'basin', 'mars-base': 'hab', 'mars-farm': 'dome', 'mars-signal-crisis': 'ridge', 'mars-mayor': 'city' };
+  for (const [g, place] of Object.entries(games19)) {
+    const levels = fs.readdirSync(path.join(RD, `concepts/${g}/levels`), { withFileTypes: true }).filter((e) => e.isDirectory() && /^(\d-|shared$|kit$)/.test(e.name)).map((e) => `levels/${e.name}`);
+    for (const d of ['game', place, ...levels]) want.push(...dirFiles(`concepts/${g}/${d}`, play3));
+  }
+  want.push(...dirFiles('concepts/space-station/station/postcards', (f) => f.endsWith('.jpg')));   // the twenty postcards of Space Station, one for each patch
   // The shared world files (the world map screen that each game's globe button opens, the title beat and the arrival), the instructions the child moves
   // through and the discoveries (docs/redesign/BACKLOG-4-6-SHARED-PLAN.md, sections 1 to 4). Left out: their demonstration pages, scripts and pictures.
   want.push(...dirFiles('concepts/world', (f) => (/\.(js|css)$/.test(f) || f === 'index.html') && !/^demo/.test(f)));
+  want.push(...dirFiles('concepts/world/mars', (f) => (/\.(js|css)$/.test(f) || f === 'index.html') && !/^(demo|far-sheet)/.test(f)));   // the map of Mars (chapter 3)
+  want.push('concepts/world/mars/WORDS-WRITTEN.md');   // Mars Landing's opening reads its sentence MM1 from this file while it runs
+  want.push(...dirFiles('concepts/mars-chapter/shell', (f) => /\.(js|css)$/.test(f) && !/^demo/.test(f)));   // the Mars chapter's shared shell; the map uses far.js
   for (const d of ['instruct', 'discovery']) want.push(...dirFiles(`concepts/${d}`, (f) => /\.(js|css)$/.test(f) && !/^demo/.test(f)));
   for (const rel of want) { fs.mkdirSync(path.dirname(path.join(NEW, rel)), { recursive: true }); fs.copyFileSync(path.join(RD, rel), path.join(NEW, rel)); }
-  console.log(`eco-town/: the twelve games (Eco Town to Power City, then Festival Frenzy to Rocket Base), ${want.length} files`);
+  console.log(`eco-town/: the nineteen games (Eco Town to Power City with Community Planners, Festival Frenzy to Rocket Base, Space Station to Mars Mayor), ${want.length} files`);
 }
 
 // 5c2. the start page's background music (served from KV like the pictures, open to everyone like the start page): Land's piece

@@ -1,0 +1,29 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-3.jpg step told-3
+picture 04-bobbin-turns.jpg step bobbin
+picture 05-bobbin-stops.jpg step bobbin
+picture 06-look-stub.jpg step look
+picture 07-look-bracket.jpg step look
+picture 08-bolt.jpg step bolt
+picture 09-bolt-bar.jpg step bolt
+picture 10-pliers-slip.jpg step bolt
+picture 11-panel.jpg step panel
+picture 12-both-chosen.jpg step panel
+picture 13-tried-zara-both.jpg step tried
+picture 14-bobbin-bar-chosen.jpg step panel
+picture 15-tried-bobbin-bar.jpg step tried
+picture 16-works-chosen.jpg step panel
+picture 17-tried-works.jpg step tried
+picture 18-corner-bolts.jpg step corner
+picture 19-strap-fitted.jpg step corner
+picture 20-strap-shaken.jpg step corner
+picture 21-done.jpg step done
+picture 22-end.jpg step end
+counts {"moveOn":5,"decisions":14,"nexts":6,"firstAction":21.6,"longestWait":21.2}
+seconds on the level clock, held places left out 229
+stored {"walk":{"first":{"bolt":{"tool":"pliers","help":"none","tries":3},"panel":{"tried":["zara-holds-zara-bar","zara-holds-bobbin-bar"],"worked":"bobbin-holds"},"corner":{"fastening":"strap","held":false,"gap":4,"measured":false},"looks":["stub","bracket"],"bolts":6,"byHand":3},"shown":{"bolt":{"tool":"pliers","help":"none","tries":3},"panel":{"tried":["zara-holds-zara-bar","zara-holds-bobbin-bar"],"worked":"bobbin-holds"},"corner":{"fastening":"strap","held":false,"gap":4,"measured":false},"looks":["stub","bracket"],"bolts":6,"byHand":3}}}
+discoveries {"v":1,"got":{"walk.roles":1},"card":0,"told":0}
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/2-spacewalk-fix/pictures/play-careless-1280x720-20261223-213835/sheet.jpg
+no page errors

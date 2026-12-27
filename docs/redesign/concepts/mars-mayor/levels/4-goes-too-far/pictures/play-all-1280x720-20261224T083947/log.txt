@@ -1,0 +1,84 @@
+picture 01-square.jpg | This is the morning after your new water rule. Click anything that looks odd.
+waited 3 s on the first sentence: the words did not change
+picture 02-look-fountain.jpg | The fountain is dry, and Arlo has nowhere to float anything.
+picture 03-look-school.jpg | The school tap gives only a thimbleful, so the children are queueing with their cups. Find out who did this. Click the paper slip in the runner’s hand.
+picture 04-strip-back.jpg | The school tap gives only a thimbleful, so the children are queueing with their cups. Find out who did this. Click the paper slip in the runner’s hand.
+waited 3 s on the slip sentence: the words did not change
+picture 05-slip-open.jpg | The fountain is dry, and Arlo has nowhere to float anything.
+picture 06-glide-1.jpg | Find out who did this. Click the paper slip in the runner’s hand.
+picture 07-glide-2.jpg | Look for the order with the same number as the slip.
+picture 08-glide-3.jpg | Look for the order with the same number as the slip.
+picture 09-roll.jpg | Look for the order with the same number as the slip.
+right: after a wrong order the right one has the outline
+picture 10-wrong-order.jpg | Look for the order with the same number as the slip.
+picture 11-slip.jpg | Every order on the roll follows from this one rule. Abacus did exactly what the rule said.
+the slip "You followed one odd thing all the way back to the rule that caused it." covers nothing that can be pressed
+right: a slip for the order that was traced
+picture 12-card.jpg | Every order on the roll follows from this one rule. Abacus did exactly what the rule said.
+waited 3 s on card: the words did not change
+picture 13-told-1.jpg | These plates are limits that you can fix to the rule. There are two places for the four plates.
+waited 3 s on told-1: the words did not change
+picture 14-told-2.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+waited 3 s on told-2: the words did not change
+picture 15-bench.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 16-held.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+right: plate 3 is fixed by dragging
+picture 17-one-plate.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 18-film-3-0.jpg | Use as little water as you can.
+picture 19-result-3-0.jpg | Nothing was closed, but the leak was not mended either, so no water was saved. The city used 1,400 litres of the usual 1,400 litres.
+the slip came and went while a picture was being taken, and the discovery is on the device (2)
+right: a slip for the two mornings side by side
+right: with plate 3 the city uses 1,400 litres
+right: with a cross or dash the outline is on the card
+right: the card is clear
+right: plates 1 and 2 are fixed
+picture 20-result-12-0.jpg | The taps and plants were looked after, but the fountain was turned off without asking anybody. The city used 1,160 litres of the usual 1,400 litres.
+right: 1,160 litres
+right: the bell hangs on the card
+picture 21-bell-hung.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 22-result-12-1.jpg | The limits and the bell kept taps and plants looked after, and the leak was still mended. The city used 1,170 litres of the usual 1,400 litres.
+right: three ticks at 1,170 litres, and the outline is on the story button
+the slip came and went while a picture was being taken, and the discovery is on the device (3)
+right: a slip for the limits and the bell
+picture 23-three-tries.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 24-first-try-again.jpg | Nothing was closed, but the leak was not mended either, so no water was saved. The city used 1,400 litres of the usual 1,400 litres.
+picture 25-kept.jpg | Your limits are fixed to the city now, and Abacus will keep to them.
+counts {"moveOn":3,"decisions":8,"nexts":3,"longestWait":21.1,"firstAction":18.6,"seconds":385}
+record {"water":{"plates":[1,2],"bell":true,"litres":1170,"marks":{"run":"tick","safe":"tick","trust":"tick"}},"first":{"plates":[3],"bell":false,"litres":1400,"marks":{"run":"dash","safe":"tick","trust":"dash"}},"trams":null,"traced":true,"tries":3}
+steps square look-fountain look-school strip-back slip tube roll card told-1 told-2 bench held bench morning result-3-0 bench bench held bench held bench morning result-12-0 bench held bench morning result-12-1 bench result-3-0 bench result-12-1 kept end
+on the device {"rule":{"traced":true,"tries":3,"first":{"plates":[3],"bell":false,"litres":1400,"marks":{"run":"dash","safe":"tick","trust":"dash"}},"water":{"plates":[1,2],"bell":true,"litres":1170,"marks":{"run":"tick","safe":"tick","trust":"tick"}}}} | {"v":1,"got":{"far.trace":1,"far.bounds":1,"far.limits":1},"card":0,"told":0}
+right: the kept rule and the first run are in the record
+right: moveOn is 3 (3)
+right: nexts is 3 (3)
+right: decisions is at least 5 (8)
+right: all three discoveries
+right: the record is on the device
+picture 26-look-leak.jpg | A runner has mended a leak under the square, and that was exactly the right thing to do.
+picture 27-look-homes.jpg | The wash-house is locked, and Dalia is still covered in flour. Find out who did this. Click the paper slip in the runner’s hand.
+picture 28-look-sprinklers.jpg | The lettuces are drooping because the sprinklers are off. Find out who did this. Click the paper slip in the runner’s hand.
+picture 29-skip.jpg | These plates are limits that you can fix to the rule. There are two places for the four plates.
+picture 30-film-0-1.jpg | Use as little water as you can.
+picture 31-result-0-1.jpg | People were asked and everything stayed safe, but Noor was buried in slips. The city used 1,070 litres of the usual 1,400 litres.
+picture 32-result-1-1.jpg | The limits and the bell kept taps and plants looked after, and the leak was still mended. The city used 1,070 litres of the usual 1,400 litres.
+picture 33-kept-water.jpg | Your limits are fixed to the city now, and Abacus will keep to them.
+picture 34-trams-square.jpg | This is the morning after the new tram rule. Click anything that looks odd.
+picture 35-look-gates.jpg | The walkway gates are locked, so nobody can walk to the bakery or the school.
+picture 36-look-doors.jpg | The tram is leaving while Dalia is still lifting the pram on. Find out who did this. Click the paper slip in the runner’s hand.
+picture 37-look-school-gate.jpg | The school’s gate across the rail is locked, so three pupils must wait to ride one stop to school. Find out who did this. Click the paper slip in the runner’s hand.
+picture 38-look-hens.jpg | The hens are shut in a crate so that they cannot wander on to the rail. Find out who did this. Click the paper slip in the runner’s hand.
+picture 39-look-points.jpg | A runner has oiled the points, and that was a very good idea. Find out who did this. Click the paper slip in the runner’s hand.
+picture 40-slip-open.jpg | The tram is leaving while Dalia is still lifting the pram on.
+picture 41-glide-1.jpg | Find out who did this. Click the paper slip in the runner’s hand.
+picture 42-glide-2.jpg | Look for the order with the same number as the slip.
+picture 43-glide-3.jpg | Look for the order with the same number as the slip.
+picture 44-roll.jpg | Look for the order with the same number as the slip.
+picture 45-trams-bench.jpg | The bell makes Abacus ask a person. Pull the lever to run the morning again.
+picture 46-result-1-0.jpg | People could walk again, but the doors still shut after five seconds, and nobody was asked. 14 of 96 trams were late today.
+picture 47-result-12-1.jpg | The limits and the bell kept people able to walk and get on, and the points were still oiled. 21 of 96 trams were late today.
+picture 48-trams-kept.jpg | Your limits are fixed to the city now, and Abacus will keep to them.
+counts {"moveOn":4,"decisions":11,"nexts":2,"longestWait":22.2,"firstAction":8.8,"seconds":381.1}
+record {"water":{"plates":[1],"bell":true,"litres":1070,"marks":{"run":"tick","safe":"tick","trust":"tick"}},"first":{"plates":[],"bell":true,"litres":1070,"marks":{"run":"dash","safe":"tick","trust":"tick"}},"trams":{"plates":[1,2],"bell":true,"litres":21,"marks":{"run":"tick","safe":"tick","trust":"tick"}},"traced":true,"tries":4}
+steps square look-leak look-homes look-sprinklers slip tube roll card told-1 bench held bench morning result-0-1 bench held bench morning result-1-1 kept end square look-gates look-doors look-school-gate look-hens look-points slip tube roll card bench held bench morning result-1-0 bench held bench held bench morning result-12-1 kept-trams end
+on the device {"rule":{"traced":true,"tries":4,"first":{"plates":[3],"bell":false,"litres":1400,"marks":{"run":"dash","safe":"tick","trust":"dash"}},"water":{"plates":[1],"bell":true,"litres":1070,"marks":{"run":"tick","safe":"tick","trust":"tick"}},"trams":{"plates":[1,2],"bell":true,"litres":21,"marks":{"run":"tick","safe":"tick","trust":"tick"}}}} | {"v":1,"got":{"far.trace":1,"far.bounds":1,"far.limits":1},"card":0,"told":0}
+right: both mornings are in the record
+No faults.

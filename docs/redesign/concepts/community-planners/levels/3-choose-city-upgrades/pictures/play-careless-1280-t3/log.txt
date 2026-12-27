@@ -1,0 +1,31 @@
+ok    told-1: the words had not changed after 3 seconds
+ok    told-2: the words had not changed after 3 seconds
+ok    told-3: the words had not changed after 3 seconds
+ok    spring begins: the tin holds 3 coins and the model says 3
+ok    the slip "You looked at what an upgrade would change, and how many coins it takes, before you chose." covers nothing that can be pressed 
+ok    the sheet of shed shows 2 then 2, said with W84, form plain: The recycling shed takes three coins and will sort out the bins this season, but its lorry will rattle Wilf’s window every week.
+ok    "Also" is shown (wilf)
+ok    the tin can pay for it
+ok    a double click pins one card
+FAULT no Pause during the film
+ok    spring: the forecast 2 then 2, what happened 2 then not yet
+       The bins are tidy now, just as the forecast showed. The cars on the pavement are still waiting for help.
+ok    summer begins: the tin holds 2 coins and the model says 2
+ok    the sheet of bus shows 2 then 2, said with W86, form plain: The bus stop takes three coins and will clear the cars this season, but the bus will pass Halima’s window in the daytime.
+ok    "Also" is shown (halima)
+ok    1 coins are missing, there is no "Pin it", and Greta says: The tin does not hold enough coins for this one yet. You can choose another card.
+FAULT pressing where "Pin it" would be pins nothing
+FAULT a drag to the calendar pins nothing that the tin cannot pay for
+ok    the sheet of bus shows 2 then 2, said with W86, form plain: The bus stop takes three coins and will clear the cars this season, but the bus will pass Halima’s window in the daytime.
+ok    "Also" is shown (halima)
+ok    the tin can pay for it
+ok    the sheet of sun shows 1 then 2, said with W89, form plain: The solar panels take two coins, mean less power from the town this season and leave the town’s line quiet after that, and they bother no neighbour.
+ok    "Also" is not shown (nobody)
+ok    the tin can pay for it
+ok    after pinning: the tin holds 1 coins and the model says 1
+ok    Pause holds the film at 9.8 of 10 seconds
+ok    clicks on the rack during the film change nothing
+FAULT waited 240 seconds for step strips-summer; the step is strips-spring
+STOPPED stuck: step strips-summer
+careless at 1280 by 720: 15 pictures, 5 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/3-choose-city-upgrades/pictures/play-careless-1280-t3/sheet.jpg

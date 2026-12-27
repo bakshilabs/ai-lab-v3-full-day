@@ -1,0 +1,7 @@
+right: a click on the sky changes nothing
+right: the middle of the fountain answers, not only its ring
+picture 01-another-slip.jpg | The wash-house is locked, and Dalia is still covered in flour.
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.
+{"step":"roll","targets":{"order-1":[588.953125,70.3515625,554.9375,81.453125],"order-2":[588.953125,159.8046875,554.9375,81.453125],"order-3":[588.953125,249.2578125,554.9375,81.453125],"order-4":[588.953125,338.7109375,554.9375,81.453125],"order-5":[588.953125,428.1640625,554.9375,81.453125],"order-6":[588.953125,517.6171875,554.9375,81.453125]},"busy":false}
+picture 02-stopped.jpg | Look for the order with the same number as the slip.
+1 FAULTS

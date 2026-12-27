@@ -1,0 +1,14 @@
+picture 01-invite.jpg, step invite
+passes: nothing has the outline while the child plays
+picture 02-note.jpg, step note
+picture 03-ring-of-bees.jpg, step garland
+passes: three crops, and 67.5 litres are left
+passes: the paper garland hangs over the door
+picture 04-garland.jpg, step garland
+picture 05-growing.jpg, step garland
+passes: the record of the mission is the same, byte for byte
+counts {"moveOn":0,"decisions":0,"nexts":1,"longestWait":0,"firstAction":34.9}
+record {"v":1,"tuner":{"kept":{"beads":[2,2,2,2]}},"remix":{"tries":1,"kept":{"beads":[2,2,2,2]}}}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/7-greenhouse-studio/pictures/play-challenge-1280x720-20261223-140439/sheet.jpg

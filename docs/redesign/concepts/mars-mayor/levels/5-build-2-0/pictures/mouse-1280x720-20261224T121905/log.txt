@@ -1,0 +1,21 @@
+right: a double click on Next turns one page
+plates AB
+right: the rail never holds more than its slots
+picture 01-plates.jpg | To save power, Abacus gave Far Ridge no heat, so Tomas is sitting in three coats with a hot water bottle.
+picture 02-dropped-outside.jpg | To save power, Abacus gave Far Ridge no heat, so Tomas is sitting in three coats with a hot water bottle.
+picture 03-levers.jpg | To save power, Abacus gave Far Ridge no heat, so Tomas is sitting in three coats with a hot water bottle.
+right: Pause holds the film
+picture 04-paused.jpg | This is a look ahead at what Abacus would do with this part of your rule book.
+right: it is still held after ten seconds
+picture 05-after-asking.jpg | The broken lamp was mended in five minutes. A day later a meeting chose to build beside the tower, and Arlo helped to choose the spot.
+9 toys answered in the gallery (lamp lamp lamp lamp tube tram cat person abacus)
+right: 9 toys answered
+right: the small button puts the old rule book back
+picture 06-on.jpg | Tomorrow the rebuilt Abacus will run the city for a whole day to test your rule book. You can still change the rule book.
+7 toys answered in the square (abacus abacus runner runner runner runner runner person person)
+right: 7 toys answered in the square
+counts {"moveOn":1,"decisions":13,"nexts":5,"longestWait":38.6,"firstAction":11.1,"seconds":208}
+record {"first":"thrift","plates":[],"data":{"meters":true,"reports":false,"homes":false},"small":"alone","big":"alone","bell":false,"opening":{"first":"thrift","plates":[],"data":{"meters":true,"reports":false,"homes":false},"small":"alone","big":"alone","bell":false},"looks":["goals","asking"],"changedAfterLook":true}
+steps told-1 told-2 told-3 trial-goals ran-goals told-4 wall-goals wall-limits wall-data wall-asking trial-asking ran-asking switching on end
+on the device {"charter":{"first":"thrift","plates":[],"data":{"meters":true,"reports":false,"homes":false},"small":"alone","big":"alone","bell":false,"opening":{"first":"thrift","plates":[],"data":{"meters":true,"reports":false,"homes":false},"small":"alone","big":"alone","bell":false},"looks":["goals","asking"],"changedAfterLook":true}} | 
+No faults.

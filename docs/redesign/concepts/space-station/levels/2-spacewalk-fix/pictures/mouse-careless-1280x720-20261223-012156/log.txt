@@ -1,0 +1,4 @@
+FAULT no button hold; the level is at bobbin with pause
+picture 01-fault.jpg step bobbin
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/2-spacewalk-fix/pictures/mouse-careless-1280x720-20261223-012156/sheet.jpg
+no page errors

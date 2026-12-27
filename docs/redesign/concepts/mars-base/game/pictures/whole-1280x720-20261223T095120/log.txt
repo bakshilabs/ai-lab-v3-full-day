@@ -1,0 +1,15 @@
+---- 0-opening
+15 of 15 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-title.jpg | 
+picture 02-map.jpg | 
+FAULT: the band is empty at map
+waited 3 s on map: the words did not change
+FAULT: the sign on the map has no place
+FAULT: stopped: frame.waitForFunction: Timeout 420000ms exceeded.     at Object.waitForFunction (/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/game/play.mjs:9:333)
+{"step":"title","targets":{},"state":{"stripe":null,"flag":null,"ride":0,"paused":false}}
+picture 03-stopped.jpg | 
+FAULT: the band is empty at stopped
+4 faults in 0-opening
+FAULT: stopped: 0-opening did not give the page back
+picture 004-stopped.jpg | 
+5 FAULTS

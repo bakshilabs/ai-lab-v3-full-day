@@ -1,0 +1,19 @@
+points 40
+picture 01-board.jpg | board | next: board-next | 
+ok: prompt 1 word for word
+ok: prompt 2 word for word
+ok: prompt 3 word for word
+picture 02-q3.jpg | q3 | next: nothing | 
+picture 03-q3-yes.jpg | q3 | next: go-on | 
+ok: the stamp is false
+picture 04-reveal.jpg | reveal | next: btn sun next | Well done, Communications Engineer!
+ok: the approved words
+ok: the approved words
+ok: the approved words
+ok: no word of a stamp
+picture 05-hand-over.jpg | hand-over | next: finish | Well done, Communications Engineer!
+ok: the last button
+counts {"moveOn":1,"next":0,"decisions":3,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":10643.199999999255}
+record {"seen":true,"answers":[0,0,0]}
+discoveries ["chase.inspect","chase.compare","chase.trace","rover.check","rover.plans","rover.adapt"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/8-closing/pictures/again1-again-1280x720-20261223-104053

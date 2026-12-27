@@ -1,0 +1,79 @@
+picture 01-title.jpg | told-1 | next: next | [W5.22]
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+missing words shown [W5.22]
+picture 02-told-1.jpg | told-1 | next: next | [W5.22]
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+missing words shown [W5.22]
+picture 03-told-2.jpg | told-2 | next: next | A minder that acts by itself carries out every order straight away. One that acts on checked orders only waits for each order to be checked. A stopped minder does nothing.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 04-told-3.jpg | told-3 | next: next | Noor or I can check an order by hand. Between us we can check the orders of two services at a time. A lever needs a clip to stay in the middle notch.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 05-try.jpg | try | next: lever-rovers-stopped | Move a lever. You can drag its handle or click a notch.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+ok: rovers stands at stopped
+picture 06-tried.jpg | try | next: last | Move a lever. You can drag its handle or click a notch.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 07-clipboard-1.jpg | clipboard-1 | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 08-slip.jpg | clipboard-2 | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 09-clipboard-2.jpg | clipboard-2 | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 10-card-heating.jpg | card-heating | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 11-card-rovers.jpg | card-rovers | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 12-ready.jpg | card-rovers | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 13-false-bead.jpg | night | next: nothing | You can still move the levers while the night goes on.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 14-first-bead.jpg | first-bead | next: hold | This order came in at a sky bowl while Kite was not overhead. The rovers’ minder will do whatever its lever lets it do.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 15-lid.jpg | night | next: nothing | You can still move the levers while the night goes on.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 16-heating-off.jpg | night | next: nothing | You can still move the levers while the night goes on.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 17-heating-dark.jpg | night | next: nothing | You can still move the levers while the night goes on.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 18-heating-fault.jpg | night | next: nothing | You can still move the levers while the night goes on.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 19-storm.jpg | night | next: nothing | You can still move the levers while the night goes on.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 20-dawn.jpg | dawn | next: nothing | You can still move the levers while the night goes on.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 21-sheet-cross.jpg | sheet-cross | next: again | A false order was carried out, so the night has failed. You can live this night again.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+ok: the mark is a cross
+ok: no button leaves the first failed night
+picture 22-evidence-again.jpg | sheet-cross | next: again | A false order was carried out, so the night has failed. You can live this night again.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 23-two-clips.jpg | board | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+ok: heating stands at self
+picture 24-no-clip.jpg | no-clip | next: begin | Both clips are in use. Take another lever out of the middle notch to free one.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 25-slip.jpg | board | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+ok: heating stands at checked
+picture 26-board.jpg | board | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 27-at-the-tray.jpg | night | next: nothing | When you live the night again, it goes at twice the speed.You can still move the levers while the night goes on.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 28-moved-in-the-night.jpg | night | next: nothing | You can still move the levers while the night goes on.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+picture 29-slip.jpg | sheet-tick | next: finish | All five services are running, and no false order was carried out.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+missing words shown [W5.21]
+picture 30-sheet-tick.jpg | sheet-tick | next: finish | All five services are running, and no false order was carried out.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+missing words shown [W5.21]
+ok: the mark is a tick
+picture 31-first-night-again.jpg | sheet-tick | next: finish | A false order was carried out, so the night has failed. You can live this night again.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+missing words shown [W5.21]
+picture 32-end.jpg | end | next: end | You kept all five services running, and no false order was carried out.
+FAULT small words: b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px; b-tell cb-name 15px
+counts {"moveOn":1,"next":5,"decisions":10,"longestWait":10000,"repeats":1,"runs":0,"first":{"what":"next","ms":55129},"t0":12556.099999999627}
+record {"night":1,"opened":["echo","tonight"],"cards":["heating","rovers"],"levers":{"lamps":"stopped","water":"self","rovers":"stopped","heating":"checked","shutters":"checked"},"moves":2,"first":{"running":false,"failed":[],"falseDone":["heating","lamps","shutters"]},"last":{"running":true,"failed":[],"falseDone":[]},"tries":2}
+discoveries ["night.sources","night.priorities","night.protect"]
+32 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/5-colony-blackout/pictures/a-sample-1280x720-20261223-064056

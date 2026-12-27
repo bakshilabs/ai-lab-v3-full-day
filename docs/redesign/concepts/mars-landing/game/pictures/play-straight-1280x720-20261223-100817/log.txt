@@ -1,0 +1,53 @@
+picture 001-chart-before-studio.jpg
+Florence says: We have landed on Mars. Mars Expedition Studio is next, where you can explore with Dawdle. | marks {"flags":4,"bouncers":2,"glides":1,"descents":1,"changes":2,"petrel":1,"flag":1,"dawdle":0}
+== studio
+   picture 002-studio-open.jpg | step open | outline on nothing
+   picture 003-studio-the-pointer.jpg | step open | outline on nothing
+   picture 004-studio-mast-sets-off.jpg | step drive | outline on nothing
+   picture 005-studio-mast.jpg | step drive | outline on nothing
+   Florence: This is an old weather mast from an earlier expedition in our story, and its cups still turn.
+   picture 006-studio-camera-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 007-studio-camera-1-nearer.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 008-studio-photograph-1.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 009-studio-sunset.jpg | step drive | outline on nothing
+   picture 010-studio-high-step-sets-off.jpg | step drive | outline on nothing
+   FAULT Dawdle did not come to step
+   picture 011-studio-high-step.jpg | step drive | outline on nothing
+   Florence: There is a high ledge on the ridge, over there on the skyline.
+   picture 012-studio-camera-2.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 013-studio-camera-2-nearer.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 014-studio-photograph-2.jpg | step camera | outline on BUTTON btn st-shutter sun shutter
+   picture 015-studio-album.jpg | step album | outline on nothing
+   picture 016-studio-print.jpg | step print | outline on nothing
+   picture 017-studio-take-it-out.jpg | step print | outline on nothing
+   picture 018-studio-album-after.jpg | step album | outline on nothing
+   picture 019-studio-after-a-reload.jpg | step drive | outline on nothing
+   no counts Cannot read properties of null (reading 'times')
+   minutes on the wall clock 23.8
+picture 020-chart-before-closing.jpg
+Florence says: Your album is saved. Blue at Sunset is next, where we look back at landing day. | marks {"flags":4,"bouncers":2,"glides":1,"descents":1,"changes":2,"petrel":1,"flag":1,"dawdle":1}
+== closing
+   picture 021-closing-arrive.jpg | step arrive | outline on BUTTON btn sun ins-next Next
+   picture 022-closing-debrief.jpg | step debrief | outline on BUTTON btn sun next Go on
+   picture 023-closing-debrief-2.jpg | step debrief-2 | outline on BUTTON btn sun next Go on
+   picture 024-closing-ask.jpg | step ask | outline on BUTTON btn sun ins-next Next
+   picture 025-closing-q1.jpg | step q1 | outline on nothing
+   picture 026-closing-q1-hint.jpg | step q1 | outline on BUTTON btn dq-on Go on
+   picture 027-closing-q1-yes.jpg | step q1 | outline on BUTTON btn sun next dq-on Next question
+   picture 028-closing-q2-clue.jpg | step q2 | outline on nothing
+   picture 029-closing-q2-yes.jpg | step q2 | outline on BUTTON btn sun next dq-on Next question
+   picture 030-closing-q3.jpg | step q3 | outline on nothing
+   picture 031-closing-q3-b.jpg | step q3 | outline on BUTTON btn dq-on Go on
+   picture 032-closing-q3-shown.jpg | step q3 | outline on BUTTON btn sun next dq-on Go on
+   picture 033-closing-reveal.jpg | step reveal | outline on BUTTON btn sun next Go on
+   picture 034-closing-reveal-2.jpg | step reveal | outline on BUTTON btn sun next Keep the postcard
+   picture 035-closing-class.jpg | step class | outline on BUTTON btn sun ins-next Next
+   picture 036-closing-handover.jpg | step handover | outline on BUTTON btn sun ins-next Next
+   picture 037-closing-end.jpg | step end | outline on BUTTON btn sun ins-next Finish
+   kept on the device ["{\"answers\":{\"q1\":\"c\",\"q2\":\"a\",\"q3\":\"b\"}}","{\"attempt\":1,\"complete\":true,\"badge\":\"mars-navigator\",\"postcard\":true,\"stamp\":true}",36235]
+   Finish leads to http://localhost:9430/concepts/world/mars/index.html?from=mland
+   no counts Cannot read properties of null (reading 'times')
+   minutes on the wall clock 10.5
+after "Finish" the page is /world/mars/index.html?from=mland
+picture 038-chart-map-of-mars.jpg
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/game/pictures/play-straight-1280x720-20261223-100817/sheet.jpg | pictures 38 | slips 0 | faults 1

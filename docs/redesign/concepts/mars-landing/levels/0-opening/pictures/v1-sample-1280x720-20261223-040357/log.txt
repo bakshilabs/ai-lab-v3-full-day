@@ -1,0 +1,9 @@
+picture 01-title.jpg | step  | outline on BUTTON btn sun big next world-start Start
+FAULT the band is empty
+picture 02-the-map.jpg | step  | outline on I plate town wsign ch2 tap world-pop sign
+FAULT page.waitForFunction: Timeout 240000ms exceeded.
+picture 03-failed.jpg | step arrive | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark []
+counts {"moveOn":2,"decisions":0,"nexts":0,"longestWait":0,"firstAction":55.4,"failed":0}
+record {}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/0-opening/pictures/v1-sample-1280x720-20261223-040357/sheet.jpg | pictures 3 | slips 0 | faults 2

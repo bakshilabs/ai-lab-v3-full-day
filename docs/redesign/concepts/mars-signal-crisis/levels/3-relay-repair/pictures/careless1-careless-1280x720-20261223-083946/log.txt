@@ -1,0 +1,21 @@
+picture 01-after-double-clicks.jpg | try | next: test | Send the test pattern.
+picture 02-dropped-on-nothing.jpg | build | next: place-crater | A beam cannot go there. Choose one of the places whose ring is raised.
+ok: the dish is home
+ok: the dish is home again
+ok: no beam to a place that cannot be seen
+picture 03-cannot-go-there.jpg | build | next: place-crater | A beam cannot go there. Choose one of the places whose ring is raised.
+ok: a click in the band brings the dish home
+ok: the evening can be sent after three tests
+picture 04-cross.jpg | result | next: again | At least one place received changed messages.
+ok: the evening ends with a cross
+ok: no button leaves a result with changed messages
+picture 05-dash-missed.jpg | result | next: again | At least one place was not reached.
+missing words shown [W3.25]
+ok: the evening ends with a dash
+picture 06-another-window.jpg | look | next: place-canyon | The pattern that goes into Canyon Mast is not the pattern that comes out.
+picture 07-slip.jpg | end | next: end | You switched the mended mast on first, and you tested it afterwards.
+picture 08-end.jpg | end | next: end | You switched the mended mast on first, and you tested it afterwards.
+counts {"moveOn":1,"next":6,"decisions":12,"longestWait":8192,"repeats":1,"runs":2,"first":{"what":"next","ms":29660},"t0":8682.5}
+record null
+discoveries ["relay.verify"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/3-relay-repair/pictures/careless1-careless-1280x720-20261223-083946

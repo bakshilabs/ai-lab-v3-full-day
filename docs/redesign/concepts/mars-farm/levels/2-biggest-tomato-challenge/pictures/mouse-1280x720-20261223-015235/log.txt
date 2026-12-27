@@ -1,0 +1,28 @@
+passes: "Next" is there after "Show me"
+passes: "Pause" for 10 seconds: nothing moved
+picture 01-paused.jpg, step run
+picture 02-careful-stops.jpg, step stops
+passes: the middle of the card opened its note
+passes: the middle of the ring on the plant opened its note
+passes: the middle of the ring on the tank opened its note
+FAULT: 9 of 18 things that are only alive moved under the pointer
+picture 03-careful-tested.jpg, step tester
+FAULT: careful-sent: disc-slip disc-improve over btn sun on-pic Try counting something else
+picture 04-careful-sent.jpg, step sent
+picture 05-careful-dry.jpg, step dry
+picture 06-careful-end.jpg, step end
+passes: a second visit starts after "Skip the instructions"
+  careless: wish
+  careless: measure-0
+  careless: try-1
+  careless: try-2
+  careless: run
+  careless: to-stops
+  careless: stops
+  careless: look
+  careless: sent
+  careless: another
+FAULT: stopped: page.evaluate: Execution context was destroyed, most likely because of a navigation
+picture 07-stopped.jpg, step 
+3 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/2-biggest-tomato-challenge/pictures/mouse-1280x720-20261223-015235/sheet.jpg

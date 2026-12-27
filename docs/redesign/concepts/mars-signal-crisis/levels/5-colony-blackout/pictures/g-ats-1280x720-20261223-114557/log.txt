@@ -1,0 +1,11 @@
+picture 01-board.jpg | board | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+picture 02-first-bead.jpg | first-bead | next: hold | This order came in at a sky bowl while Kite was not overhead. The rovers’ minder will do whatever its lever lets it do.
+picture 03-night-0110.jpg | night-0110 | next: nothing | You can still move the levers while the night goes on.
+picture 04-check.jpg | check | next: nothing | You can still move the levers while the night goes on.
+picture 05-sheet-cross.jpg | sheet-cross | next: again | A false order was carried out, so the night has failed. You can live this night again.
+picture 06-sheet-tick.jpg | sheet-tick | next: finish | All five services are running, and no false order was carried out.
+missing words shown [W5.21]
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":11419.199999999255}
+record null
+discoveries ["night.protect"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/5-colony-blackout/pictures/g-ats-1280x720-20261223-114557

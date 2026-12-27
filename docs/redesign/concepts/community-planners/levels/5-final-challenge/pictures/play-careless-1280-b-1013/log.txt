@@ -1,0 +1,38 @@
+ok    told: the words had not changed after 3 seconds
+ok    the name of the piece stands over it while the pointer is on it
+ok    play from play to 1: -,-,-,- became -,play,-,-
+ok    garden from garden to 2 with two clicks: -,play,-,- became -,play,garden,-
+ok    bikes from bikes to 2: -,play,garden,- became -,play,bikes,-
+ok    bikes from 2 to away: -,play,bikes,- became -,play,-,-
+ok    garden from garden to 2: -,play,-,- became -,play,garden,-
+ok    bench from bench to away: -,play,garden,- became -,play,garden,-
+ok    stall from stall to 0: -,play,garden,- became stall,play,garden,-
+ok    halima says the wish and the card for garden is on the slip
+ok    the band is empty while a neighbour speaks
+ok    wish-halima: the papers cover no face, tab, place or photograph 
+ok    the card "garden" is off the slip
+ok    amir says the wish and the card for stall is on the slip
+ok    the band is empty while a neighbour speaks
+ok    wish-amir: the papers cover no face, tab, place or photograph 
+ok    the card "stall" is off the slip
+ok    Pause holds the film at 9.9 of 12 seconds
+ok    presses during the film change nothing
+ok    the list has five rows
+ok    row wilf agrees with the model (1): There was no bench yet, so Wilf stood at the edge with his hands in his pockets. –
+ok    row novak agrees with the model (2): The twins played hopscotch and went up and down on the see-saw. ✓
+ok    row amir agrees with the model (2): Amir sold buns from his stall, and people stopped as they passed. ✓
+ok    row halima agrees with the model (0): The ball flew into the garden, and Halima could not enjoy the quiet. ✕
+ok    row tovi agrees with the model (1): There were no bike stands yet, so Tovi waited at the edge with his bike. –
+ok    saturday-1: the papers cover no face, tab, place or photograph 
+ok    the ball flies into the garden: {"wilf":1,"novak":2,"amir":2,"halima":0,"tovi":1}
+ok    the turning outline is on nothing
+ok    keep-empty: the words had not changed after 3 seconds
+ok    Pause holds the film at 3.0 of 5 seconds
+ok    the turning outline is on own
+ok    cart: the words had not changed after 3 seconds
+field square {"saturdays":1,"order":["halima","amir"],"first":null,"places":["stall","play","garden",null],"waits":null,"moods":{"wilf":1,"novak":2,"amir":2,"halima":0,"tovi":1}}
+steps finished [5]   discoveries 
+ok    the reward is written: done true, stamp false, a copy of the record
+counts: decisions 12, move-on presses 2, first action after 61 seconds, chosen at the end: closing
+careless at 1280 by 720: 15 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/5-final-challenge/pictures/play-careless-1280-b-1013/sheet.jpg

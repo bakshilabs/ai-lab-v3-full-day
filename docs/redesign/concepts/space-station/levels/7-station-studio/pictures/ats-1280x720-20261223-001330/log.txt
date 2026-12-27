@@ -1,0 +1,13 @@
+picture 01-invite.jpg step invite
+picture 02-rooms.jpg step rooms
+picture 03-things.jpg step things
+picture 04-crew.jpg step crew
+picture 05-held-room.jpg step rooms
+picture 06-colours.jpg step colours
+picture 07-porthole.jpg step porthole
+picture 08-card-three.jpg step card-three
+picture 09-filled.jpg step things
+picture 10-night.jpg step night
+picture 11-sure.jpg step sure
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/7-station-studio/pictures/ats-1280x720-20261223-001330/sheet.jpg
+no page errors

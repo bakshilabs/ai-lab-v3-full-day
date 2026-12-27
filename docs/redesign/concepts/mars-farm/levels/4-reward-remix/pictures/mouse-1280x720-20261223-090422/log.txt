@@ -1,0 +1,14 @@
+picture 01-careful-cards.jpg, step told-2
+passes: "Next" is there after "Show me"
+passes: every bead was placed with a click and then a click
+passes: a bead is taken off again
+FAULT: a bead let go far away goes back to its rod
+passes: "Pause" for 10 seconds: nothing moved
+picture 02-paused.jpg, step result-a
+FAULT: stopped: nothing to press: pause, and there are rod0, rod1, rod2, rod3, paper00, run0, run1, keep, place0, place1, place2, place3, trayPlace
+picture 03-stopped.jpg, step result-a
+counts {"moveOn":0,"decisions":1,"nexts":3,"longestWait":1.8,"firstAction":29.5}
+record {"remix":{"runs":[{"beads":[2,1,2,3],"end":{"kg":12,"good":8,"left":40,"health":8},"marks":["tick","tick","dash","tick"]}],"looked":[],"kept":{"beads":[2,1,2,3],"marks":["tick","tick","dash","tick"]},"first":{"beads":[2,1,2,3],"marks":["tick","tick","dash","tick"]},"last":{"beads":[2,1,2,3],"marks":["tick","tick","dash","tick"]},"month":1,"tries":1}}
+discoveries null
+2 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/4-reward-remix/pictures/mouse-1280x720-20261223-090422/sheet.jpg

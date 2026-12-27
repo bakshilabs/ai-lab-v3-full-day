@@ -1,0 +1,23 @@
+picture 01-title.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 03-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 04-told-3.jpg | step told-3 | outline on nothing
+picture 05-told-3-show-me.jpg | step told-3 | outline on nothing
+picture 06-told-4.jpg | step told-4 | outline on BUTTON btn sun ins-next Next
+picture 07-told-5.jpg | step told-5 | outline on BUTTON btn sun ins-next Begin the descent
+picture 08-live.jpg | step live | outline on nothing
+picture 09-g1.jpg | step g1 | outline on nothing
+picture 10-g1-carried-on.jpg | step live | outline on nothing
+picture 11-g2-side-view.jpg | step g2 | outline on nothing
+picture 12-g3.jpg | step g3 | outline on nothing
+picture 13-slip.jpg | step g3 | outline on nothing
+picture 14-g3-side-view-3.jpg | step g3 | outline on nothing
+picture 15-slip.jpg | step g3 | outline on nothing
+picture 16-g3-both-ways.jpg | step g3 | outline on nothing
+picture 17-g3-take-over.jpg | step live | outline on nothing
+FAULT page.waitForFunction: Timeout 180000ms exceeded.
+picture 18-failed.jpg | step calledoff | outline on BUTTON btn sun again Fly the descent again
+milliseconds from the evidence to its mark [["called off",1843]]
+counts {"moveOn":0,"decisions":5,"nexts":5,"longestWait":8.3,"firstAction":61.2,"failed":1}
+record {"descent":{"attempts":[{"set":1,"gates":[{"gate":1,"again":false,"views":[],"both":false,"hovers":0,"used":17.2,"choice":"guide","spot":1},{"gate":2,"again":false,"views":[1],"both":false,"hovers":0,"used":20,"choice":"ranout","spot":1},{"gate":3,"again":false,"views":[3],"both":true,"hovers":1,"used":40,"choice":"ranout","spot":3},{"gate":3,"again":true,"views":[],"both":false,"hovers":0,"used":20,"choice":"ranout","spot":3}],"alarms":2,"fuel":20,"calledoff":true,"events":[{"kind":"gate","gate":1,"again":false,"over":1,"own":false,"cost":4.3,"move":false,"reading":[true,97]},{"kind":"gate","gate":2,"again":false,"over":1,"own":false,"cost":5,"move":false,"reading":[true,97]},{"kind":"gate","gate":3,"again":false,"over":3,"own":false,"cost":16,"move":true,"reading":[true,98]},{"kind":"climb","over":3,"cost":8},{"kind":"gate","gate":3,"again":true,"over":3,"own":false,"cost":5,"move":false,"reading":[true,98]},{"kind":"climb","over":3,"cost":8},{"kind":"end","over":3,"landed":false}]}],"practice":[],"first":{"set":1,"gates":[{"gate":1,"again":false,"views":[],"both":false,"hovers":0,"used":17.2,"choice":"guide","spot":1},{"gate":2,"again":false,"views":[1],"both":false,"hovers":0,"used":20,"choice":"ranout","spot":1},{"gate":3,"again":false,"views":[3],"both":true,"hovers":1,"used":40,"choice":"ranout","spot":3},{"gate":3,"again":true,"views":[],"both":false,"hovers":0,"used":20,"choice":"ranout","spot":3}],"alarms":2,"fuel":20,"calledoff":true,"events":[{"kind":"gate","gate":1,"again":false,"over":1,"own":false,"cost":4.3,"move":false,"reading":[true,97]},{"kind":"gate","gate":2,"again":false,"over":1,"own":false,"cost":5,"move":false,"reading":[true,97]},{"kind":"gate","gate":3,"again":false,"over":3,"own":false,"cost":16,"move":true,"reading":[true,98]},{"kind":"climb","over":3,"cost":8},{"kind":"gate","gate":3,"again":true,"over":3,"own":false,"cost":5,"move":false,"reading":[true,98]},{"kind":"climb","over":3,"cost":8},{"kind":"end","over":3,"landed":false}]}}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/5-final-descent/pictures/v1-sample-1280x720-20261223-020457/sheet.jpg | pictures 18 | slips 2 | faults 1

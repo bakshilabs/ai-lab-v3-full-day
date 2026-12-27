@@ -1,0 +1,29 @@
+      gather: outline on photo
+ok    gather: the words had not changed after 3 seconds
+      then-and-now: outline on on
+ok    then-and-now: the words had not changed after 3 seconds
+      debrief: outline on on
+      debrief-card: outline on on
+      debrief-page-2: outline on on
+ok    debrief-page-2: the words had not changed after 3 seconds
+      showed-goal: outline on Next
+ok    showed-goal: the words had not changed after 3 seconds
+      q1: outline on nothing
+      q1-hint: outline on nothing
+      q1-answered: outline on Next question
+      q2: outline on nothing
+      q2-other: outline on Go on
+      q2-answered: outline on Next question
+      q3: outline on nothing
+      q3-shown: outline on Go on
+      reward: outline on on
+      reward-fact: outline on on
+ok    reward-fact: the words had not changed after 3 seconds
+      reward-front: outline on on
+      goodbye: outline on world
+ok    goodbye: the words had not changed after 3 seconds
+steps finished [0,1,2,3,4,5,6,7]   rewards {"done":true,"stamp":true,"shown":"stamp","postcard":{"place":{"walks":3,"asked"   quiz {"q1":0,"q2":2,"q3":"q3-door1:2"}
+counts: decisions 7, "move on" 6, first action after 68 seconds, the whole after 844 seconds with the waits
+ok    the world map opens
+careful at 1280 by 720: 18 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/7-closing/pictures/play-careful-1280-a3/sheet.jpg

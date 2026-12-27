@@ -1,0 +1,13 @@
+ladder-1-zara-on-the-last-rung taken at zara-rung
+picture 01-ladder-1-zara-on-the-last-rung.jpg | step ladder-coming | outline on nothing
+ladder-2-her-first-boot taken at zara-ground
+picture 02-ladder-2-her-first-boot.jpg | step ladder-coming | outline on nothing
+ladder-3-tomas taken at tomas-climbs
+picture 03-ladder-3-tomas.jpg | step ladder-coming | outline on nothing
+ladder-4-noor taken at noor-climbs
+picture 04-ladder-4-noor.jpg | step ladder-coming | outline on nothing
+picture 05-down.jpg | step ladder | outline on BUTTON btn sun ins-next Next
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":58.1,"firstAction":null,"failed":0}
+record {"touchdown":{"truth":"rock","order":["aside","set","rise"],"choice":"rise","used":8,"left":22,"failed":false}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/6-touchdown/pictures/plan-ladder-1280x720-20261223-223250/sheet.jpg | pictures 5 | slips 0 | faults 0

@@ -1,0 +1,25 @@
+picture 01-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 03-told-3.jpg | step told-3 | outline on nothing
+picture 04-told-4.jpg | step told-4 | outline on BUTTON btn sun ins-next Next
+picture 05-told-5.jpg | step told-5 | outline on BUTTON btn sun ins-next Begin the descent
+picture 06-live.jpg | step live | outline on nothing
+picture 07-slip.jpg | step g3 | outline on BUTTON btn sun down Go on down
+picture 08-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You chose at three gates, and Petrel has reached the flat spot at the flag. You have 57 per cent of the fuel left. No descent was called off first. This afternoon there were long shadows, and Beady’s practice pictures had none.
+the model says {"ok":true,"fuel":57,"mine":57}
+picture 09-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+picture 10-practice-offered.jpg | step  | outline on BUTTON btn sun ins-next Begin the descent
+picture 11-practice-live.jpg | step live | outline on nothing
+picture 12-practice-g1.jpg | step g1 | outline on nothing
+picture 13-practice-g2.jpg | step g2 | outline on nothing
+picture 14-practice-g3.jpg | step g3 | outline on nothing
+picture 15-result.jpg | step result | outline on BUTTON btn sun ins-next Next
+Florence: You took over early and chose the foot of the bank, where Ping shows a slope of 14 degrees. You have 49 per cent of the fuel left. No descent was called off first. This afternoon there was fresh dust over everything, and Beady had never practised on that.
+the model says {"ok":true,"fuel":48.8,"mine":48.8}
+picture 16-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+attempts 1 practice 1 kept fuel 57
+milliseconds from the evidence to its mark [["gate 1",763],["gate 2",892],["gate 3",755]]
+counts {"moveOn":1,"decisions":9,"nexts":2,"longestWait":6.3,"firstAction":31.2,"failed":0}
+record {"descent":{"attempts":[{"set":1,"gates":[{"gate":1,"again":false,"views":[1],"both":false,"hovers":0,"used":14,"choice":"own","spot":1},{"gate":2,"again":false,"views":[1],"both":false,"hovers":0,"used":20,"choice":"ranout","spot":1},{"gate":3,"again":false,"views":[1],"both":false,"hovers":0,"used":17.9,"choice":"own","spot":1}],"alarms":0,"fuel":57,"landed":true,"events":[{"kind":"gate","gate":1,"again":false,"over":1,"own":true,"cost":3.5,"move":false,"reading":[true,97]},{"kind":"gate","gate":2,"again":false,"over":1,"own":false,"cost":5,"move":false,"reading":[true,97]},{"kind":"gate","gate":3,"again":false,"over":1,"own":true,"cost":4.475,"move":false,"reading":[false,96]},{"kind":"end","over":1,"landed":true}]}],"practice":[{"set":2,"gates":[{"gate":1,"again":false,"views":[3],"both":false,"hovers":0,"used":12.8,"choice":"own","spot":3},{"gate":2,"again":false,"views":[1],"both":false,"hovers":0,"used":10.3,"choice":"own","spot":1},{"gate":3,"again":false,"views":[1],"both":false,"hovers":0,"used":13.6,"choice":"own","spot":1}],"alarms":0,"fuel":48.8,"landed":true,"events":[{"kind":"gate","gate":1,"again":false,"over":3,"own":true,"cost":9.2,"move":true,"reading":[false,80]},{"kind":"gate","gate":2,"again":false,"over":1,"own":true,"cost":8.575,"move":true,"reading":[true,97]},{"kind":"gate","gate":3,"again":false,"over":1,"own":true,"cost":3.4,"move":false,"reading":[true,98]},{"kind":"end","over":1,"landed":true}]}],"first":{"set":1,"gates":[{"gate":1,"again":false,"views":[1],"both":false,"hovers":0,"used":14,"choice":"own","spot":1},{"gate":2,"again":false,"views":[1],"both":false,"hovers":0,"used":20,"choice":"ranout","spot":1},{"gate":3,"again":false,"views":[1],"both":false,"hovers":0,"used":17.9,"choice":"own","spot":1}],"alarms":0,"fuel":57,"landed":true,"events":[{"kind":"gate","gate":1,"again":false,"over":1,"own":true,"cost":3.5,"move":false,"reading":[true,97]},{"kind":"gate","gate":2,"again":false,"over":1,"own":false,"cost":5,"move":false,"reading":[true,97]},{"kind":"gate","gate":3,"again":false,"over":1,"own":true,"cost":4.475,"move":false,"reading":[false,96]},{"kind":"end","over":1,"landed":true}]},"fuel":57}}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/5-final-descent/pictures/v3-again-1280x720-20261223-112856/sheet.jpg | pictures 16 | slips 1 | faults 0

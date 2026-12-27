@@ -1,0 +1,24 @@
+picture 01-show-me-done.jpg | lamp | next: last | Lay a card on the lamp. You can drag it there, or click the card and then the lamp.
+picture 02-asked-1.jpg | result-1 | next: finish | Pebble and Tumble stayed parked in the garage.
+missing words shown [W4.18]
+picture 03-refused-1.jpg | result-1 | next: finish | Pebble and Tumble stayed parked in the garage.
+missing words shown [W4.18]
+ok: order 1 is marked cross
+picture 04-three-on-a-rail.jpg | hung | next: carry | When you have decided, put the card on one of the three rails. You can take it back again.
+FAULT card-3 and card-5 overlap
+picture 05-asked-2.jpg | result-2 | next: finish | You asked about more than two orders at once, so this answer came late.The shutters closed late, and the panels were half covered in dust.
+missing words shown [W4.18]
+ok: order 3 is marked dash
+picture 06-dust.jpg | carrying | next: nothing | Dust coated the solar panels.
+picture 07-refused-2.jpg | result-2 | next: finish | Pad 2 stayed full. A note went back to Earth, and it will take 20 minutes to get there.
+missing words shown [W4.18]
+ok: order 3 is marked cross
+ok: order 5 is marked cross
+picture 08-refused-3.jpg | result-3 | next: finish | Sand blew into the porch, and Dr Ilse had to sweep it out.
+missing words shown [W4.18]
+ok: order 6 is marked dash
+picture 09-end.jpg | end | next: end | No false order was carried out.
+counts {"moveOn":3,"next":3,"decisions":21,"longestWait":15162,"repeats":3,"runs":0,"first":{"what":"next","ms":58107},"t0":16834.5}
+record null
+discoveries []
+1 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/4-false-orders/pictures/again2-again-1280x720-20261223-105112

@@ -1,0 +1,25 @@
+ok    a double click on "Next" did not skip a page
+note  this level has no page to try, so there is no "Show me"
+ok    the third page came next
+ok    Florence's band has words while the third page waits
+ok    clicks on the picture skip no page
+note  did not move  toy building at 536,236
+note  did not move  toy building at 463,283
+ok    moved  toy building at 493,242 (1 thing)
+ok    moved  toy tree at 386,284 (1 thing)
+ok    moved  toy tree at 627,287 (2 thing)
+ok    moved  toy lamp at 628,282 (1 thing)
+ok    moved  toy lamp at 493,281 (2 thing)
+ok    moved  toy lamp at 525,301 (2 thing)
+ok    moved  toy tree at 779,289 (1 thing)
+ok    moved  toy tower at 714,204 (1 thing)
+ok    moved  toy person at 647,323 (1 thing)
+ok    moved  toy person at 852,315 (1 thing)
+note  did not move  toy person at 440,305
+note  did not move  toy crow at 839,414
+ok    10 toys answered the mouse
+ok    Florence's band has words after the toys
+note  only the toys were asked for
+STOPPED only the toys were asked for
+mouse: 2 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/3-choose-city-upgrades/pictures/mouse-v8-toys/sheet.jpg

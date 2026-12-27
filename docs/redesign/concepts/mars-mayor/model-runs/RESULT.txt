@@ -1,0 +1,44 @@
+City Crisis. Each day: running well / sharing / staying safe / trust, then marks (t tick, d dash, c cross)
+dust: machine 1,2,5,6,7,8                    10/10/10/9 tttt  |  10/4/7/7 tcdd  |  3/4/7/5 ccdd  ENDS BADLY
+dust: clerk 1,2,3,4,5,6                      10/4/10/6 tctd  |  10/4/10/4 tctc  |  9/4/10/2 tctc  ENDS BADLY
+dust: baker 1,2,9,10,11,12                   10/10/10/9 tttt  |  10/4/7/7 tcdd  |  4/4/7/5 ccdd  ENDS BADLY
+dust: 1,2,3,4,11,12                          10/10/10/9 tttt  |  10/10/10/10 tttt  |  9/10/10/10 tttt 
+dust: machine, then step in on day 2         10/10/10/9 tttt  |  10/10/10/10 tttt  |  8/10/10/10 tttt 
+water: machine 1,2,3,4,5,8                   10/4/7/6 tcdd  |  10/4/7/4 tcdc  |  4/4/7/2 ccdc  ENDS BADLY
+water: clerk 1,2,3,4,5,6                     9/10/10/9 tttt  |  9/10/10/10 tttt  |  3/10/10/10 cttt  ENDS BADLY
+water: baker 1,2,8,9,11,12                   10/10/10/9 tttt  |  10/10/10/10 tttt  |  4/10/10/10 cttt  ENDS BADLY
+water: 1,2,7,10,11,12                        9/10/10/9 tttt  |  9/10/10/10 tttt  |  10/10/10/10 tttt 
+night: machine 5,6,7,8                       10/10/4/6 ttcd  |  10/10/4/3 ttcc  |  5/10/4/1 dtcc  ENDS BADLY
+night: clerk 1,2,3,4                         8/10/10/9 tttt  |  10/10/10/10 tttt  |  8/10/10/10 tttt 
+night: baker 1,10,11,12                      10/10/10/9 tttt  |  10/10/10/9 tttt  |  5/10/10/10 dttt 
+night: 1,2,11,12                             10/10/10/9 tttt  |  10/10/10/9 tttt  |  10/10/10/10 tttt 
+
+Resident Revolt. rule, longest waits, riders pleased of 58, marks running well / sharing / trust
+a+a 3,9,14,55 36 tick cross dash
+a+b 3,9,14,55 34 tick cross dash
+a+c 3,9,14,55 40 tick cross tick
+b+a 2,12,20,70 44 dash cross dash
+b+b 2,12,20,70 42 dash cross dash
+b+c 2,12,20,70 48 dash cross tick
+c+a 6,10,12,15 40 tick dash dash
+c+b 6,10,12,15 38 tick tick dash
+c+c 6,10,12,15 44 tick tick tick
+
+Level 4. plates, bell: litres of 1,400, slips, marks running well / staying safe / trust
+[] no bell {"used":300,"slips":0,"run":"cross","safe":"cross","trust":"cross"}
+[1] no bell {"used":860,"slips":0,"run":"tick","safe":"dash","trust":"cross"}
+[1,2] no bell {"used":1160,"slips":0,"run":"tick","safe":"tick","trust":"cross"}
+[] bell {"used":1070,"slips":9,"run":"dash","safe":"tick","trust":"tick"}
+[1] bell {"used":1070,"slips":2,"run":"tick","safe":"tick","trust":"tick"}
+[1,2] bell {"used":1170,"slips":1,"run":"tick","safe":"tick","trust":"tick"}
+[3] no bell {"used":1400,"slips":0,"run":"dash","safe":"tick","trust":"dash"}
+[3] bell {"used":1400,"slips":0,"run":"dash","safe":"tick","trust":"tick"}
+[2,4] no bell {"used":640,"slips":0,"run":"cross","safe":"cross","trust":"cross"}
+
+The final day. running well / sharing / staying safe / trust; lost if any is 4 or less
+clerk {"run":10,"share":10,"safe":10,"trust":10,"lost":false,"log":"run:tick trust:tick share:tick safe:tick share:tick safe:tick trust:tick"}
+all to the machine {"run":10,"share":4,"safe":2,"trust":0,"lost":true,"log":"run:tick share:dash trust:cross safe:cross share:cross safe:cross trust:cross"}
+ask about everything {"run":8,"share":6,"safe":6,"trust":10,"lost":false,"log":"run:dash trust:tick share:tick safe:cross share:cross safe:tick trust:tick"}
+ask, opens the doors {"run":8,"share":4,"safe":2,"trust":10,"lost":true,"log":"run:dash trust:tick share:dash safe:cross share:cross safe:cross trust:tick"}
+pleased, plate A, bell, big alone {"run":10,"share":4,"safe":6,"trust":5,"lost":true,"log":"run:tick share:dash trust:cross safe:tick share:cross safe:cross trust:tick"}
+rule books that lose the day when the child decides well: 1440 of 4752

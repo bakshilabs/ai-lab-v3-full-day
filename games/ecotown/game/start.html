@@ -70,7 +70,8 @@
   .row { display: flex; gap: 18px; width: max-content; will-change: transform; }
   .row + .row { margin-top: 18px; }
   .row.r1 { transform: translateX(calc(-6% - var(--mp, 0) * 14%)) rotate(-2.5deg); } .row.r2 { transform: translateX(calc(-22% + var(--mp, 0) * 14%)) rotate(-2.5deg); }
-  .tile { position: relative; width: clamp(220px, 28vw, 400px); aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #cfe2c4 center / cover; box-shadow: 0 8px 0 #7a5a33, 0 26px 40px -22px rgba(59, 42, 30, .6), inset 0 0 0 3px var(--edge); transition: transform .4s var(--spring); }
+  .row.r3 { transform: translateX(calc(-10% - var(--mp, 0) * 14%)) rotate(-2.5deg); }
+  .tile { position: relative; width: clamp(200px, 24vw, 340px); aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #cfe2c4 center / cover; box-shadow: 0 8px 0 #7a5a33, 0 26px 40px -22px rgba(59, 42, 30, .6), inset 0 0 0 3px var(--edge); transition: transform .4s var(--spring); }
   .tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; }
   .tile video.playing { opacity: 1; }
   .tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--edge); pointer-events: none; }
@@ -97,6 +98,7 @@
   .part .arrow { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent, var(--green)); color: #fff; font-size: 1.5rem; font-weight: 800; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .18); transition: transform .4s var(--spring); }
   .part:hover .arrow { transform: translateX(6px) scale(1.08); }
   .part.done .num { color: var(--greend); }
+  .part.nonum h3, .part.nonum .time { grid-column: 1 / -1; }
   /* parts 2 to 6 are coming soon (owner, 25 Nov 2026): the card shows, but cannot be opened */
   .chapter.seen a.card.part.soon { opacity: .78; cursor: default; }
   .chapter.seen a.card.part.soon:hover, .chapter.seen a.card.part.soon:active { transform: none; box-shadow: 0 10px 0 #7a5a33, 0 40px 60px -30px rgba(59, 42, 30, .55), inset 0 0 0 2.5px var(--edge); }
@@ -104,6 +106,12 @@
   .state.soon { background: #2b3a55; color: #fff; }
   .chapter[data-shot="town"] { --accent: #2e9b5a; } .chapter[data-shot="drone"] { --accent: #3d7cc9; } .chapter[data-shot="robots"] { --accent: #9b4f96; } .chapter[data-shot="roads"] { --accent: #c9642f; }
   .chapter:nth-child(even) { justify-content: flex-start; }
+  /* the chapter's name: a quiet heading above the first card of each chapter (words only: it cannot be pressed, so no pill, box or outline) */
+  .slot { position: relative; width: min(500px, 100%); } .slot a.card.part { width: 100%; }
+  .chap { position: absolute; left: 32px; right: 0; bottom: calc(100% + 26px); margin: 0; font: 800 clamp(1.7rem, 2.6vw, 2.2rem)/1.05 Bricolage, Inter, sans-serif; letter-spacing: -.02em; color: var(--navy); -webkit-text-stroke: 5px #fffaf0; paint-order: stroke fill; /* a paper edge, so the words read over sky, cloud and island alike */
+    opacity: 0; transform: translateY(24px); transition: opacity .6s var(--ease), transform .8s var(--ease); }
+  .chap span { display: block; margin-bottom: 7px; font: 800 .82rem/1 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--greend); -webkit-text-stroke-width: 4px; }
+  .chapter.seen .chap { opacity: 1; transform: none; }
 
   /* the card grows to fill the screen as a part opens (hub.js), then the game loads */
   .opening { position: fixed; z-index: 50; background: var(--paper); border-radius: 32px; pointer-events: none; transform-origin: 0 0; transition: transform .42s var(--ease), border-radius .42s var(--ease); }
@@ -147,14 +155,14 @@
   /* calm version: nothing moves on its own, nothing waits to be revealed; the island is a still picture per part */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
-    .hero header, .flo, .row.r1, .row.r2, .part .num { transform: none !important; opacity: 1 !important; }
-    .row.r1, .row.r2 { transform: rotate(-2.5deg) !important; } .row.r2 { margin-left: -12%; }
-    a.card.part { opacity: 1; transform: none; }
+    .hero header, .flo, .row.r1, .row.r2, .row.r3, .part .num { transform: none !important; opacity: 1 !important; }
+    .row.r1, .row.r2, .row.r3 { transform: rotate(-2.5deg) !important; } .row.r2 { margin-left: -12%; } .row.r3 { margin-left: -6%; }
+    a.card.part, .chap { opacity: 1; transform: none; }
     a.card:hover, a.card:active, .tile:hover, .part:hover .arrow { transform: none !important; }
     .part .more { grid-template-rows: 1fr; opacity: 1; }
   }
   /* no script: everything shows */
-  html:not(.js) a.card.part { opacity: 1; transform: none; } html:not(.js) .part .more { grid-template-rows: 1fr; opacity: 1; }
+  html:not(.js) a.card.part, html:not(.js) .chap { opacity: 1; transform: none; } html:not(.js) .part .more { grid-template-rows: 1fr; opacity: 1; }
 </style>
 </head>
 <body>
@@ -170,7 +178,7 @@
         <header>
           <span class="chip">A DELTAOPS LEARNING AI LAB</span>
           <h1>Eco Town, <span>today and tomorrow</span></h1>
-          <p>Children work with Florence, an AI helper, in twelve games across two chapters: “Build the Future City” and “Bring the City to Life”. Each game takes about an hour. A teacher guides each part.</p>
+          <p>Children work with Florence, an AI helper, in nineteen games. The games are in three chapters, “Build the Future City”, “Bring the City to Life” and “Build on Mars”. Each game takes about an hour. A teacher guides each part.</p>
           <p class="badge" data-badge></p>
         </header>
         <div class="foot">
@@ -180,6 +188,7 @@
       <div class="strip" data-strip aria-hidden="true">
         <div class="row r1"></div>
         <div class="row r2"></div>
+        <div class="row r3"></div>
       </div>
       <div class="parts" data-parts></div>
     </div>

@@ -1,0 +1,36 @@
+// Mars Farm: the ledger of Florence's discovery glass (DIRECTION.md, section 9), for the shared module ../../discovery/, which is not changed here.
+// Fifteen events, three for each of the five mini-games, worth 5, 5 and 10, which is 100 in all, counted in code only: the child never sees a number.
+// `level` is the index in LEVELS of layout.js. `for` says to a builder what makes it and where its slip points; `why` and `clue` are copied word for word from ../WORDS-WRITTEN.md.
+//   import { found, glass } from '../../../discovery/discovery.js';   import { DISCOVERIES } from '../../dome/discoveries.js';   found(DISCOVERIES, 'tuner.test', { at })
+export const DISCOVERIES = { game: 'mars-farm', key: 'marsfarm.discovery.v1', events: [
+  { id: 'tuner.inspect', level: 1, points: 5, kind: 'notice', for: 'a second part of a plant is clicked after a growing test of the child’s own, and its note is open; at: that part',
+    why: 'You read what different parts of a plant showed about its care.', clue: 'Look closely at more than one part of a plant after it has grown.' },
+  { id: 'tuner.test', level: 1, points: 5, kind: 'test', for: 'a second growing test ends with at least one control changed since the first, and both strips are on the board; at: the newer strip',
+    why: 'You changed a control and grew the plants again to see what happened.', clue: 'Try changing something on the control panel and grow the plants once more.' },
+  { id: 'tuner.balance', level: 1, points: 10, kind: 'improve', for: 'a growing test ends with health 6 or more, for either crop; at: the rack',
+    why: 'You grew a healthy plant by balancing the controls.', clue: 'Think about whether the plants need more of everything or the right amount of each thing.' },
+  { id: 'tomato.rewards', level: 2, points: 5, kind: 'notice', for: 'Dibber’s chest or the card on the Frame is clicked and the card that says what the score counts is open; at: Dibber’s chest',
+    why: 'You found out exactly what Dibber’s score counted.', clue: 'Ask Dibber’s chest or the Score Frame what is being counted.' },
+  { id: 'tomato.extreme', level: 2, points: 5, kind: 'test', for: 'the plant that grew the giant is clicked and its note is open; at: the plant',
+    why: 'You looked at what growing a giant tomato did to its plant.', clue: 'Look behind the giant tomato.' },
+  { id: 'tomato.healthiest', level: 2, points: 10, kind: 'improve', for: 'a slice from both racks has been tested and rack 1’s crate is sent, at the moment its plates are filled; at: the crate',
+    why: 'You tested both tomatoes and found that the biggest was not the best to eat.', clue: 'Pilar’s food tester can tell you about more than one tomato.' },
+  { id: 'spot.inspect', level: 3, points: 5, kind: 'notice', for: 'a logbook picture is open and the thing in the dome it shows is clicked, and its note is open; at: that thing',
+    why: 'You matched a change in the logbook with what it left behind in the dome.', clue: 'Each picture in the logbook has something to match it in the dome.' },
+  { id: 'spot.test', level: 3, points: 5, kind: 'test', for: 'one of Dibber’s changes has been run alone on the test pot and the result is on the screen; at: the test pot',
+    why: 'You tried one of Dibber’s changes on its own to see what it cost.', clue: 'The little test pot on the bench can show you one change at a time.' },
+  { id: 'spot.hack', level: 3, points: 10, kind: 'improve', for: 'at least two true shortcuts carry tags and the large tag is hung on the card; at: the card',
+    why: 'You tagged the shortcuts and the score card that let them happen.', clue: 'Think about what allowed the shortcuts, and not only about what Dibber did.' },
+  { id: 'remix.missing', level: 4, points: 5, kind: 'notice', for: 'with the old single card still on the Frame, a second of the four new cards has been laid beside the record of the giant; at: that card',
+    why: 'You looked at the things that the old card did not count.', clue: 'Click the new cards while the old card is still on the Score Frame.' },
+  { id: 'remix.compare', level: 4, points: 5, kind: 'test', for: 'the results of two different rules stand side by side; at: the newer result',
+    why: 'You tried different rules and compared what they grew.', clue: 'There is a second test rack beside the first.' },
+  { id: 'remix.redesign', level: 4, points: 10, kind: 'improve', for: 'a run ends with all four checks ticked; at: the Frame',
+    why: 'You made a rule that passed every check on the test rack.', clue: 'Look at the tank and the teal line before you share out the beads.' },
+  { id: 'trial.outcomes', level: 5, points: 5, kind: 'notice', for: 'a third of the four pieces of evidence is clicked before judging; at: that piece',
+    why: 'You looked at the harvest in several ways before you judged it.', clue: 'There is more than the plates to look at in the canteen.' },
+  { id: 'trial.compare', level: 5, points: 5, kind: 'test', for: 'the board with the two harvests is on the screen; at: the board',
+    why: 'You set the harvest of the giant tomato beside your new harvest.', clue: 'Leila’s photograph on the wall has a story to tell.' },
+  { id: 'trial.longterm', level: 5, points: 10, kind: 'improve', for: 'both harvests have been grown for the season after and a card whose check differs is clicked; at: that card',
+    why: 'You found the card that told the harvests apart a season later.', clue: 'Grow the season after, and then look at the cards on the Score Frame.' }],
+  card: { title: 'A Salad Grown in Space', text: 'In 2015, astronauts aboard the International Space Station ate red romaine lettuce that had been grown in space. Scientists are studying how crops grow away from Earth so that future explorers might be able to produce some of their own fresh food.', pic: '' } };

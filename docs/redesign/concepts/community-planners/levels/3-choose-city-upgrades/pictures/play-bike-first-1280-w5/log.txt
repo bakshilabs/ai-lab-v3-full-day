@@ -1,0 +1,60 @@
+ok    told-1: the words had not changed after 3 seconds
+ok    told-2: the words had not changed after 3 seconds
+ok    told-3: the words had not changed after 3 seconds
+ok    spring begins: the tin holds 3 coins and the model says 3
+ok    a neighbour speaks for the cars
+ok    the band holds no sentence while the neighbour speaks
+ok    the cards for it lift in the rack
+ok    the slip "You looked at what an upgrade would change, and how many coins it takes, before you chose." covers nothing that can be pressed 
+ok    the sheet of bike shows 1 then 2, said with W87, form plain: The bike shelter takes two coins, means fewer cars this season and a clear pavement after that, and it bothers no neighbour.
+ok    "Also" is not shown (nobody)
+ok    the tin can pay for it
+ok    the band holds the forecast in words
+ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+ok    after pinning: the tin holds 1 coins and the model says 1
+ok    Pause holds the film at 5.8 of 10 seconds
+note  the slip had gone before it could be measured
+ok    spring: the forecast 1 then 2, what happened 1 then not yet
+       There are fewer cars now, and the pavement will be clear from next season, as the forecast showed. The bins are still waiting for help.
+ok    summer begins: the tin holds 3 coins and the model says 3
+ok    the sheet of sun shows 1 then 2, said with W89, form bike: The solar panels take two coins, bother no neighbour and mean less power from the town this season and a quiet line after that, and the bike shelter’s lamps will light so that bikes can charge there.
+ok    "Also" is shown (nobody, and the lamps)
+ok    the tin can pay for it
+ok    the band holds the forecast in words
+ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+ok    the lamps and the charging bikes are in the "Also" row
+ok    after pinning: the tin holds 1 coins and the model says 1
+ok    Pause holds the film at 4.1 of 10 seconds
+ok    summer: the forecast 1 then 2, what happened 1 then not yet
+ok    summer: both boxes of the sheet before match (1 then 2)
+       Less power comes from the town now, and the line will be quiet from next season, as the forecast showed. The bins are still waiting for help.
+ok    autumn begins: the tin holds 2 coins and the model says 2
+ok    the sheet of compost shows 1 then 2, said with W85, form plain: The compost corner takes one coin, makes the bins better this season and has them tidy after that, and it bothers no neighbour.
+ok    "Also" is not shown (nobody)
+ok    the tin can pay for it
+ok    the band holds the forecast in words
+ok    the buttons under the sheet are the same size and still: 206,52,quiet and 206,52,quiet
+ok    after pinning: the tin holds 1 coins and the model says 1
+ok    Pause holds the film at 5.0 of 10 seconds
+ok    autumn: the forecast 1 then 2, what happened 1 then not yet
+ok    autumn: both boxes of the sheet before match (1 then 2)
+       The bins are better now, and they will be tidy from next season, as the forecast showed.
+ok    Pause holds the film at 4.8 of 8 seconds
+ok    winter: the forecast 1 then 2, what happened 1 then 2
+       The bins are tidy now, just as the forecast showed.
+ok    the year sheet's twelve pictures agree with the model: 001212220122
+ok    row wilf agrees with the model (2): The waste point was tidy by winter, and the crows had gone.
+ok    row marta agrees with the model (2): The pavement was clear by winter, and Marta and the twins could walk straight along it.
+ok    row halima agrees with the model (2): The town’s power line was quiet by winter, because the neighbourhood made its own power.
+ok    the year sheet ends at 484 of 560
+ok    the tin's row: The bike shelter took two coins. The solar panels took two coins. The compost corner took one coin. Your upgrades took five coins, and one coin is in the tin.
+ok    "Keep this year" is the next press
+       The bins waited two seasons for help. The cars got help in spring, with no waiting. The power waited one season for help.
+ok    at the end of the year: the tin holds 1 coins and the model says 1
+ok    handover: the words had not changed after 3 seconds
+field year {"years":1,"order":["bike","sun","compost"],"stated":["cars",null,null],"waited":{"bins":3,"cars":1,"power":2},"winter":{"bins":2,"cars":2,"power":2},"touched":[],"left":1}
+steps finished [3]   discoveries {"v":1,"got":{"year.look":1,"year.need":1},"card":0,"told":0}
+counts: moving on 4, decisions 12, first action after 229 seconds of this slow machine
+discoveries shown: You looked at what an upgrade would change, and how many coins it takes, before you chose. | You chose something that needed help, built an upgrade for it and watched what happened.
+bike-first at 1280 by 720: 27 pictures, 0 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/3-choose-city-upgrades/pictures/play-bike-first-1280-w5/sheet.jpg

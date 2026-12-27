@@ -1,0 +1,38 @@
+// Mars Signal Crisis: the ledger of Florence's discovery glass (DIRECTION.md, section 9), for the shared module ../../discovery/, which is not changed here.
+// Fifteen events, three for each of the five mini-games, worth 5, 5 and 10. `for` says to a builder what earns it; `why` (the slip) and `clue` (the book) are copied word for word from D1 to D15 of
+// ../WORDS-WRITTEN.md. Ids are never renamed after release. The shell's reveal() shows the fact; factCard() is never called. The child never sees a number.
+//   import { found } from '../../../discovery/discovery.js';  import { DISCOVERIES } from '../../ridge/discoveries.js';  found(DISCOVERIES, 'chase.trace', { at, slip: 'top' })
+export const DISCOVERIES = { game: 'mars-signal-crisis', key: 'marssignal.discovery.v1', events: [
+  { id: 'chase.inspect', level: 1, points: 5, kind: 'notice', for: "the child has read the tapes of two different places and one of them is the Signal House",
+    why: "You read the tape at the Signal House and compared it with another place’s tape.", clue: "Look at the tape of the place that the message says it came from." },
+  { id: 'chase.compare', level: 1, points: 5, kind: 'test', for: "at a place whose tape holds two or more copies, the child has clicked two lines so that their times stand side by side",
+    why: "You put the times of two copies side by side.", clue: "When a tape has more than one line, look closely at each of them." },
+  { id: 'chase.trace', level: 1, points: 10, kind: 'improve', for: "a test from the child's flag matches all eleven places; made when the board shows",
+    why: "You found the place where the strange message came into the network.", clue: "Plant your flag and play the message to see whether every tape agrees." },
+  { id: 'rover.check', level: 2, points: 5, kind: 'notice', for: "before the first press of the send button in a round, the child has opened the route histories of both orders, or one of them and the route sheet",
+    why: "You looked up where the orders came from before you sent anything.", clue: "Before you send a message to a rover, look closely at what is on its board." },
+  { id: 'rover.plans', level: 2, points: 5, kind: 'test', for: "in round two, the child has previewed two different plans, at the moment the second ring and ghost are on the road",
+    why: "You tried out two plans on the road before you chose one.", clue: "Click a plan card to see what it would do, and then try another." },
+  { id: 'rover.adapt', level: 2, points: 10, kind: 'improve', for: "in round two, after the lost message, the child sent a plan that Tumble could carry out where it was when the message arrived, and Tumble is back on the marked road",
+    why: "You sent a plan that fitted where the rover would be when your message arrived.", clue: "Watch the ring on the road when a message takes time to arrive." },
+  { id: 'relay.inspect', level: 3, points: 5, kind: 'notice', for: "the child has opened the close-ups of two failures, one of them Canyon Mast's with its two patterns side by side",
+    why: "You saw that a mast which looked healthy was changing the pattern.", clue: "A lamp does not tell you everything, so look more closely at the masts." },
+  { id: 'relay.test', level: 3, points: 5, kind: 'test', for: "the child has sent the test pattern after placing at least one field dish, at the moment the arrival boards are up",
+    why: "You tested your new beams with your test pattern.", clue: "After you make a new beam, find out what arrives along it." },
+  { id: 'relay.verify', level: 3, points: 10, kind: 'improve', for: "after Rafi's repair, Canyon Mast is switched on and a whole pattern has been seen to come out of it, in whichever order",
+    why: "You sent a pattern through the mended mast and saw it come out whole.", clue: "A repair is not finished until you have seen it work." },
+  { id: 'orders.inspect', level: 4, points: 5, kind: 'notice', for: "one card has been on the lamp and has also had one other check",
+    why: "You checked one order in two different ways.", clue: "The lamp is not the only thing on the desk that can check an order." },
+  { id: 'orders.compare', level: 4, points: 5, kind: 'test', for: "two cards lie on the lamp together, one whose route begins at a known place and one whose route begins at a sky bowl with a question mark",
+    why: "You laid a route from a place we know beside a route from the sky.", clue: "The lamp has room for two cards at once." },
+  { id: 'orders.reject', level: 4, points: 10, kind: 'improve', for: "order 2 or order 4 hangs on the rail for not carrying out or for asking a person, and had been on the lamp or looked up in the sent log before; made when that batch's results show",
+    why: "You checked a false order and stopped it from being carried out.", clue: "Check an order before you choose which rail it goes on." },
+  { id: 'night.sources', level: 5, points: 5, kind: 'notice', for: "the child has opened both clipboards, before a night or during one",
+    why: "You read both clipboards to find out what was known.", clue: "Look at the window posts before the night or during it." },
+  { id: 'night.priorities', level: 5, points: 5, kind: 'test', for: "the child has opened the cards of two different services and has then moved a clip from one service's lever to another's",
+    why: "You moved a checking clip to where it was needed more.", clue: "Read the service cards, and then think about where the clips should go." },
+  { id: 'night.protect', level: 5, points: 10, kind: 'improve', for: "a night ends with all five services running and no false order carried out, on a board on which the child moved at least one lever; made when the morning sheet shows",
+    why: "You kept all five services running, and no false order was carried out.", clue: "Try the levers in different places and see how the night ends." },
+  ],
+  card: { title: 'The World’s Slowest Conversation', text: "Even though radio signals travel at the speed of light, a message between Earth and Mars can take several minutes to arrive. Depending on how far apart the planets are, a question and its reply could take around forty minutes!",
+    pic: '<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><path fill="#1b2350" d="M0 0h400v300H0z"/><path fill="#fff" d="M60 40h3v3h-3zM150 70h3v3h-3zM250 30h3v3h-3zM330 210h3v3h-3zM210 250h3v3h-3zM120 24h3v3h-3zM290 120h3v3h-3z"/><path fill="#a5472e" d="M0 90h50v20h30v30h20v90h-20v30H50v20H0z"/><path fill="#c26a49" d="M0 120h40v20h30v20H0zM0 200h60v16H0z"/><path fill="#f4f2ec" d="M82 118h10V98h10V82h16v14h-8v20h-8v24H82z"/><path fill="#1f9e98" d="M80 138h24v8H80z"/><path fill="#3f8fd0" d="M330 130h30v8h12v34h-12v8h-30v-8h-12v-34h12z"/><path fill="#5bb25a" d="M334 140h14v12h-14zM350 158h14v10h-14z"/><path fill="none" stroke="#dfe8ff" stroke-width="3" stroke-dasharray="4 9" d="M118 112C190 70 260 90 314 142M118 126c70 60 140 70 198 34"/><circle cx="222" cy="88" r="8" fill="#fff"/><circle cx="220" cy="176" r="8" fill="#9fd4ff"/></svg>' } };

@@ -96,3 +96,6 @@ body.locked .desk, body.locked .lever, body.locked .switches { filter: saturate(
 #ov > .told.over { display: block; }
 #ov .counts .ln.over { position: static; display: flex; gap: 8px; }
 #ov .heldlist .told.over { position: static; display: block; }
+
+/* (round 4) the discovery slip stands at the foot of the picture to the right of "Plans you have held" (16 + 170 wide), so it never lies over a held plan */
+.disc-slip[data-side="left"] { left: 202px !important; }

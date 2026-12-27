@@ -1,0 +1,9 @@
+picture 001-map-before-creative.jpg
+Florence says: Your city is lit, and you can open My Mars City or the closing on the roof.
+FAULT [data-k="sign-creative"] is covered at its middle
+== creative
+FAULT Error: the part creative did not open
+    at into (file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-mayor/game/play.mjs:13:252)
+    at async file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-mayor/game/play.mjs:22:51
+picture 002-creative-fault.jpg
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-mayor/game/pictures/play-straight-1280x720-20261223T120957/sheet.jpg | pictures 2 | slips 0 | faults 2

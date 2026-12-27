@@ -1,0 +1,16 @@
+picture 01-opens.jpg | The city is using the rule book that Noor, the Town Clerk, set, and you can change it.
+right: Pause holds the film
+picture 02-paused.jpg | You can stop the day at any time to change the rule book. Click the card with the rules to do it.
+right: it is still held after ten seconds
+picture 03-wall-in-a-film.jpg | The runners had done all six jobs by 06:30.
+picture 04-jo-does-it.jpg | The runners had done all six jobs by 06:30.
+3 toys answered in Night Works (tram runner runner runner abacus person person person)
+right: 3 toys answered
+right: the stamp waits until every family has a home
+picture 05-gran-at-far-ridge.jpg | Today the rebuilt Abacus runs the city by your rule book. Anything the rule book gives to a person will come to you.
+picture 06-hall-full.jpg | The order did not come from the Town Hall, and you agreed to it, so dust filled the entry hall behind the shut inner doors.
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.
+{"step":"e5-done","targets":{},"busy":false}
+picture 07-stopped.jpg | Arlo rang the bell to ask why the fountain was off during the dust, and Noor came to explain.
+FAULT: page error: Cannot read properties of undefined (reading 'join')
+2 FAULTS

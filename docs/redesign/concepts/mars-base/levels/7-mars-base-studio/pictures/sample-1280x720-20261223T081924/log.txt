@@ -1,0 +1,31 @@
+24 of 24 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | This ground is yours, and there is nothing to mend here. Click “I have finished” whenever you like.
+waited 3 s on told-1: the words did not change
+picture 02-told-2.jpg | Drag a room beside the dome.
+picture 03-first-room.jpg | Drag a room beside the dome.
+waited 3 s on first-room: the words did not change
+picture 04-build.jpg | Click a room, and I will tell you what reaches it.
+picture 05-sources.jpg | Click a room, and I will tell you what reaches it.
+picture 06-painted.jpg | Click a room, and I will tell you what reaches it.
+picture 07-sensor-lamp.jpg | Click a room, and I will tell you what reaches it.
+picture 08-lever-lights.jpg | Click a room, and I will tell you what reaches it.
+lights: what every room receives is the model's own answer
+picture 09-lever-water.jpg | Click a room, and I will tell you what reaches it.
+water: what every room receives is the model's own answer
+picture 10-lever-heat.jpg | Click a room, and I will tell you what reaches it.
+heat: what every room receives is the model's own answer
+picture 11-lever-night.jpg | Click a room, and I will tell you what reaches it.
+night: what every room receives is the model's own answer
+picture 12-one-array-off.jpg | Click a room, and I will tell you what reaches it.
+one array off: what every room receives is the model's own answer
+after three times "Undo": 7 pieces, then 6
+picture 13-undone.jpg | Click a room, and I will tell you what reaches it.
+picture 14-clear-ask.jpg | Click a room, and I will tell you what reaches it.
+picture 15-cleared.jpg | Click a room, and I will tell you what reaches it.
+picture 16-brought-back.jpg | Click a room, and I will tell you what reaches it.
+picture 17-second-visit.jpg | Click a room, and I will tell you what reaches it.
+the base is as the child left it
+picture 18-sample.jpg | Click a room, and I will tell you what reaches it.
+sample: what every room receives is the model's own answer
+FAULT: stopped: page.evaluate: Execution context was destroyed, most likely because of a navigation     at async file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/levels/7-mars-base-studio/play.mjs:12:454
+1 FAULTS

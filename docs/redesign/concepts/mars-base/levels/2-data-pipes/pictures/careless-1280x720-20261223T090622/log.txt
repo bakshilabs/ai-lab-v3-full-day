@@ -1,0 +1,55 @@
+33 of 33 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | You are under the floor now. The lit shapes in the pipes are the sensors’ data on its way to Keeper.
+waited 3 s on told-1: the words did not change
+picture 02-told-2.jpg | A triangle is heat data, a drop is water data and a ring is air data.
+waited 3 s on told-2: the words did not change
+picture 03-told-3.jpg | Click “Send the data” and watch where it goes.
+waited 3 s on told-3: the words did not change
+picture 04-as-found-running.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 05-as-found-upstairs.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 06-as-found.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+model {"heat":"open","water":"in:water","air":"in:air"} figure under the window – {"J1":"B","J2":"A","J3":"A","J4":"A"}
+picture 07-choose-a-signal.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 08-tracing.jpg | The heat signal ran out of an open pipe end.
+picture 09-traced.jpg | The heat signal ran out of an open pipe end.
+picture 10-air-in-heat-running.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.
+picture 11-air-in-heat-upstairs.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.The air number, 8, went to the heat brain, which read it as 8 degrees. The brain did the right thing for that number and turned the Common Room heater up to full.
+picture 12-air-in-heat.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.The air number, 8, went to the heat brain, which read it as 8 degrees. The brain did the right thing for that number and turned the Common Room heater up to full.
+model {"heat":"open","water":"in:water","air":"in:heat"} figure under the window 8 {"J1":"B","J2":"A","J3":"A","J4":"B"}
+picture 13-turned.jpg | The heat data ran out of an open pipe end. Keeper was told nothing about the Bunk Room.The air number, 8, went to the heat brain, which read it as 8 degrees. The brain did the right thing for that number and turned the Common Room heater up to full.
+picture 14-heat-in-water-running.jpg | The heat number, 14, went to the water brain, and the tank only holds 10. The brain did the right thing for that number, so Scoot opened the drain.
+picture 15-heat-in-water-upstairs.jpg | The heat number, 14, went to the water brain, and the tank only holds 10. The brain did the right thing for that number, so Scoot opened the drain.
+picture 16-heat-in-water.jpg | The heat number, 14, went to the water brain, and the tank only holds 10. The brain did the right thing for that number, so Scoot opened the drain.
+model {"heat":"in:water","water":"in:water","air":"in:air"} figure under the window 14 {"J1":"A","J2":"A","J3":"A","J4":"A"}
+picture 17-round1-right-film.jpg | Every signal reached its own funnel and no other.The right data has reached the right brain, so the Bunk Room heater has come on by itself.
+picture 18-round1-done.jpg | Every signal reached its own funnel and no other.The right data has reached the right brain, so the Bunk Room heater has come on by itself.
+waited 3 s on round1-done: the words did not change
+picture 19-round2-new.jpg | Emeka has added some new parts to the pipes.
+waited 3 s on W58: the words did not change
+picture 20-round2-page.jpg | A coil makes data late, and the wide pipe is the quick way. A copier sends the same data to two places.
+waited 3 s on W60: the words did not change
+picture 21-round2.jpg | A coil makes data late, and the wide pipe is the quick way. A copier sends the same data to two places.
+picture 22-copy-in-air-running.jpg | The air brain was told two different numbers in turn, 14 and 8.
+picture 23-copy-in-air-upstairs.jpg | The air brain was told two different numbers in turn, 14 and 8.
+picture 24-copy-in-air.jpg | The air brain was told two different numbers in turn, 14 and 8.
+model {"heat":"in:heat","water":"in:water","air":"in:air","alarm":"in:alarm","copy":"in:air"} figure under the window 14 {"J1":"A","J2":"B","J3":"B","J4":"A","J5":"B","J6":"B"}
+picture 25-traced-alarm.jpg | The door alarm signal ended at its own funnel.
+picture 26-strip-poor.jpg | Keeper’s lamp turned after 11 seconds, because the bells went round the coil and shared the wide pipe with the water.The air brain was told two different numbers in turn, 14 and 8.
+picture 27-all-right-running.jpg | Every signal reached its own funnel and no other.The wall in the Bunk Room now shows the heat.
+picture 28-all-right-upstairs.jpg | Every signal reached its own funnel and no other.The wall in the Bunk Room now shows the heat.
+picture 29-all-right.jpg | Every signal reached its own funnel and no other.The wall in the Bunk Room now shows the heat.
+model {"heat":"in:heat","water":"in:water","air":"in:air","alarm":"in:alarm","copy":"wall:bunk"} figure under the window 14 {"J1":"A","J2":"A","J3":"B","J4":"A","J5":"B","J6":"A"}
+picture 30-alarm-8-running.jpg | A coil makes data late, and the wide pipe is the quick way. A copier sends the same data to two places.
+picture 31-strip-8.jpg | Keeper’s lamp turned after 8 seconds, because the bells went round the coil.The wall in the Bunk Room now shows the heat.
+picture 32-all-right-again.jpg | Every signal reached its own funnel and no other.The wall in the Bunk Room now shows the heat.
+model {"heat":"in:heat","water":"in:water","air":"in:air","alarm":"in:alarm","copy":"wall:bunk"} figure under the window 14 {"J1":"A","J2":"A","J3":"B","J4":"A","J5":"A","J6":"A"}
+picture 33-alarm-2-running.jpg | Keeper’s lamp turned after 2 seconds.
+picture 34-strip-2.jpg | Keeper’s lamp turned after 2 seconds.The wall in the Bunk Room now shows the heat.
+waited 3 s on strip: the words did not change
+picture 35-handover.jpg | The Bunk Room heater is clicking on and off every few seconds.
+waited 3 s on handover: the words did not change
+counts {"nexts":5,"moveOn":0,"decisions":9,"tests":12,"firstAction":165.51170000000297,"longest":28.395,"seconds":915.2118000000007}
+record {"sends1":4,"failed":["open","air","water","copy"],"round1":true,"j2":"A","j5":"A","j6":"A","alarm":2,"sends2":3}
+steps start told-1 told-2 told-3 sending round1 round1 sending round1 sending round1 sending round1-done round2-new round2 sending round2 round2 round2 testing strip round2 sending round2 testing strip round2 sending round2 testing strip handover
+on the device {"pipes":{"sends1":4,"failed":["open","air","water","copy"],"round1":true,"j2":"A","j5":"A","j6":"A","alarm":2,"sends2":3}} | {"done":[2],"complete":false,"attempt":1} | {"v":1,"got":{"pipes.fail":1,"pipes.trace":1,"pipes.verify":1},"card":0,"told":0}
+No faults.

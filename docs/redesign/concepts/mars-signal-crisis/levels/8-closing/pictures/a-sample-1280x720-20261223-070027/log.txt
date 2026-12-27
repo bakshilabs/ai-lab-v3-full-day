@@ -1,0 +1,29 @@
+points 80
+picture 01-board.jpg | board | next: board-next | 
+picture 02-a-card-large.jpg | board | next: board-next | 
+ok: prompt 1 word for word
+picture 03-q1.jpg | q1 | next: nothing | 
+picture 04-q1-yes.jpg | q1 | next: go-on | 
+ok: prompt 2 word for word
+picture 05-q2.jpg | q2 | next: nothing | 
+picture 06-q2-hint.jpg | q2 | next: nothing | 
+picture 07-q2-other.jpg | q2 | next: nothing | 
+picture 08-q2-yes.jpg | q2 | next: go-on | 
+ok: prompt 3 word for word
+picture 09-q3.jpg | q3 | next: nothing | 
+picture 10-q3-other.jpg | q3 | next: nothing | 
+picture 11-q3-shown.jpg | q3 | next: go-on | 
+ok: the stamp is true
+picture 12-reveal.jpg | reveal | next: btn sun next | Well done, Communications Engineer!
+ok: the approved words
+ok: the approved words
+ok: the approved words
+picture 13-reveal-stamp.jpg | reveal | next: btn sun next | Well done, Communications Engineer!
+ok: the fact word for word
+picture 14-hand-over.jpg | hand-over | next: finish | Well done, Communications Engineer!
+ok: the last button
+ok: the record holds the first answers
+counts {"moveOn":2,"next":0,"decisions":3,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":9622.400000000373}
+record {"seen":true,"answers":[0,2,1]}
+discoveries ["chase.inspect","chase.compare","chase.trace","rover.check","rover.plans","rover.adapt","relay.inspect","relay.test","relay.verify","orders.inspect","orders.compare","orders.reject"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/8-closing/pictures/a-sample-1280x720-20261223-070027

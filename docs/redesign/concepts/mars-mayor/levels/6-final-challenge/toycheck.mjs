@@ -1,0 +1,7 @@
+// The last picture of the final challenge: which toys answer a click on their middle, and what stands in front of those that do not:   node toycheck.mjs [1280x720]   (port 9507)
+import { serve } from '../shared/serve.mjs'; import { fileURLToPath } from 'url';
+const size = process.argv.slice(2).find((x) => /^\d+x\d+$/.test(x)) || '1280x720', S = await serve(fileURLToPath(new URL('.', import.meta.url)), 9507).open(size), p = await S.page('at=sunset&record=none');
+await p.waitForFunction(() => window.ready && window.city && window.city.step === 'end' && !window.city.busy, null, { timeout: 420000, polling: 500 }); await p.waitForTimeout(1500);
+const L = await p.evaluate(async () => { const m = await import(new URL('scene.js', location.href)), all = window.city.toys(), names = m.C.toys.filter((t) => t.hit); return all.map((t) => { const q = m.A.pick({ clientX: t.at[0], clientY: t.at[1] }); let seen = null; for (const c of names) { if (c === q) seen = c.kind; } return { ...t, picked: seen }; }); });
+for (const t of L) { const a = await p.evaluate(() => window.city.poked()); await p.mouse.click(...t.at); await p.waitForTimeout(400); const b = await p.evaluate(() => [window.city.poked(), window.city.busy]); console.log(t.kind, t.at.map(Math.round).join(','), 'picked:', t.picked, 'answered:', b[0] > a, 'busy:', b[1]); }
+console.log(S.errors.join('\n') || 'no page errors'); await S.close();

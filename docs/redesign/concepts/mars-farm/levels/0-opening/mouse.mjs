@@ -1,0 +1,6 @@
+// The opening: the hand of a child (BUILDER-RULES.md, section 7), with the mouse alone.    --careful --size 1366x768
+import { hand } from '../shared/hand.mjs';
+const only = process.argv.includes('--careful'), H = await hand(import.meta.url, 'mouse'), { step, shot, wait, ok, get } = H, on = (q) => q.next || q.last || q.hold;
+try { await H.open(); await H.click('start'); await step('briefing'); await H.click(on); await step('sign'); await H.click('sign'); await step('ride'); await H.poke(6); await step('arrive'); await wait(500); if (!only) await H.hovers(8); await H.click(on); await step('dibber'); await H.click(on); await step('colour'); await H.dbl('leaf'); await wait(900); ok((await get(() => window.dome.band())) === 'leaf', 'a double click chooses the colour once'); await H.click('next'); await step('plant'); for (let i = 0; i < 4; i++) { await H.two(`seed-${i}`, `hole-${3 - i}`); await wait(500); } await shot('careful-planted'); await H.click(on); await step('why'); await H.click(on); await step('end'); await H.where('finish'); await shot('careful-end');
+  if (!only) { await H.open(); await H.monkey((q, st) => (st === 'plant' ? ['showme', 'last', 'next', 'hold'] : ['start', 'sign', 'skip', 'next', 'last', 'hold', 'coral']).find((k) => q[k]), (st) => st === 'end'); await shot('careless-end'); }
+} catch (e) { await H.fail(e); } await H.finish(true);

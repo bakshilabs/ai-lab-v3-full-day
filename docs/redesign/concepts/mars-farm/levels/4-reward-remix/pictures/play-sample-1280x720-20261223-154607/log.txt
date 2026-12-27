@@ -1,0 +1,33 @@
+picture 01-told-1.jpg, step told-1
+picture 02-told-2.jpg, step told-2
+picture 03-told-2-water.jpg, step told-2
+picture 04-told-2-food.jpg, step told-2
+picture 05-told-3.jpg, step told-3
+picture 06-told-3-done.jpg, step told-3
+passes: the beads stand at 2, 2, 2, 2
+picture 07-beads.jpg, step beads
+picture 08-run-a.jpg, step run-a
+picture 09-result-a.jpg, step result-a
+passes: rack a, piece 1: the sentence gives the figure of the row, 12
+passes: rack a, piece 2: the sentence gives the figure of the row, 8
+passes: rack a, piece 3: the sentence gives the figure of the row, 40
+picture 10-note-water-a.jpg, step result-a
+passes: rack a, piece 4: the sentence gives the figure of the row, 8
+passes: one bead moved from plants to water
+picture 11-run-b.jpg, step run-b
+picture 12-result-b.jpg, step result-b
+passes: rack b, piece 1: the sentence gives the figure of the row, 10
+passes: rack b, piece 2: the sentence gives the figure of the row, 8
+passes: rack b, piece 3: the sentence gives the figure of the row, 55
+picture 13-note-water-b.jpg, step result-b
+passes: rack b, piece 4: the sentence gives the figure of the row, 6
+passes: the first rule is put back from the glass with one click
+picture 14-history.jpg, step result-b
+passes: the second rule is put back as well
+passes: the kept rule on the Frame is bead for bead the child's
+picture 15-result.jpg, step result
+counts {"moveOn":1,"decisions":4,"nexts":3,"longestWait":3,"firstAction":40.6}
+record {"remix":{"runs":[{"beads":[2,2,2,2],"end":{"kg":12,"good":8,"left":40,"health":8},"marks":["tick","tick","dash","tick"]},{"beads":[2,2,3,1],"end":{"kg":10,"good":8,"left":55,"health":6},"marks":["tick","tick","tick","tick"]}],"looked":["kg","good","left","health"],"kept":{"beads":[2,2,3,1],"marks":["tick","tick","tick","tick"]},"first":{"beads":[2,2,2,2],"marks":["tick","tick","dash","tick"]},"last":{"beads":[2,2,3,1],"marks":["tick","tick","tick","tick"]},"month":1,"tries":1}}
+discoveries {"v":1,"got":{"remix.redesign":1,"remix.compare":1},"card":0,"told":0}
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/4-reward-remix/pictures/play-sample-1280x720-20261223-154607/sheet.jpg

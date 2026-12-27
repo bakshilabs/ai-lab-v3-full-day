@@ -1,0 +1,17 @@
+ok: 0 pieces stand
+ok: 0 pieces stand
+ok: 12 pieces stand
+picture 01-full.jpg | placed | next: nothing | The plain is full. Take a piece back to the shelf to make room.
+ok: no thirteenth piece
+ok: 11 pieces stand
+ok: the shelf is open again
+ok: 12 pieces stand
+picture 02-a-mast-dropped-on-the-crater.jpg | placed | next: nothing | The plain is full. Take a piece back to the shelf to make room.
+ok: dust on nothing does nothing
+ok: 0 satellites fly
+picture 03-satellites.jpg | satellites | next: nothing | The plain is full. Take a piece back to the shelf to make room.
+FAULT mars and node-s14 overlap
+counts {"moveOn":0,"next":0,"decisions":24,"longestWait":0,"repeats":0,"runs":0,"first":{"what":"shelf","ms":23117},"t0":14277.5}
+record {"pieces":[{"id":"p1","kind":"mast","x":-14.903325582466218,"z":-49.63725510949172},{"id":"p2","kind":"dish","x":-14.073785549364937,"z":-78.41158900573024},{"id":"p3","kind":"bowl","x":-34.05711522289124,"z":-96.40429900897361},{"id":"p4","kind":"relay","x":1.6922863653104478,"z":-41.89512969285057},{"id":"p5","kind":"big","x":10.55649645552475,"z":-61.96283239839419},{"id":"p6","kind":"mast","x":26.784298424432365,"z":-66.61329232667995},{"id":"p7","kind":"dish","x":5.593508104700736,"z":-51.35267278398426},{"id":"p8","kind":"bowl","x":44.087242067367995,"z":-97.48838208097345},{"id":"p9","kind":"relay","x":43.15248079491907,"z":-113.52556721718962},{"id":"p10","kind":"big","x":-3.3161512335011842,"z":-126.92907432876422},{"id":"p11","kind":"mast","x":-17.930352599744534,"z":-41.83238964365348},{"id":"p13","kind":"mast","x":22.41251316643141,"z":-78.31158900572954}],"paint":{},"sats":[{"id":"s14","ring":0,"ph":-6.793694113387989},{"id":"s15","ring":1,"ph":-4.391684730330766},{"id":"s16","ring":1,"ph":-5.834787959659744},{"id":"s17","ring":1,"ph":-3.541565034945725},{"id":"s18","ring":2,"ph":-2.3956497055539816}],"signal":{"colour":"sky","shape":"round"},"sending":["green"]}
+discoveries []
+1 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/7-network-builder/pictures/careless1-careless-1280x720-20261223-090707

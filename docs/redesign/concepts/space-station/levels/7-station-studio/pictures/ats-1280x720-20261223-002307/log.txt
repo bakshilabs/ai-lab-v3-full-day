@@ -1,0 +1,6 @@
+picture 01-rooms.jpg step rooms
+picture 02-things.jpg step things
+picture 03-night.jpg step night
+picture 04-filled.jpg step things
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/7-station-studio/pictures/ats-1280x720-20261223-002307/sheet.jpg
+no page errors

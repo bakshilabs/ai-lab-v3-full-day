@@ -1,0 +1,8 @@
+picture 01-arrive.jpg | The day is ending, and Noor has written down what you did as mayor.
+19 toys answered at the arrival (dish awning awning awning lamp lamp tube abacus tram tram bell bell person person person person runner runner inlet)
+right: toys answered at the arrival
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.
+{"step":"q1","targets":{"skip":[343.90625,695,187.8125,26.6875],"hint":[541.2890625,695,182.953125,30]},"busy":false}
+picture 02-stopped.jpg | 
+FAULT: the band is empty at stopped
+2 FAULTS

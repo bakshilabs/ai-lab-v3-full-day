@@ -506,3 +506,9 @@ Items that already read well on the builder’s pattern are marked “keep”. I
 - Hand-off Debugger, item 2: what the colour and the time stamp add to the message beside a pad. The brief gives no sentence for them, and I did not want to invent the colours.
 - Agent Jobs, item 4, second bullet: the cause I wrote (“its job was not given to the agent that fits it”) is my reading of tag 6 on the rack. The builder should check it against `port/sim.js` before it is used.
 - Items marked “keep” were not rewritten because they already read well in the house voice and match the brief’s own parts.
+
+## Round 4: small faults
+
+Hand-off Debugger, item 5, Florence's sentence as the plug scene appears, while Finn, Lofty and Tally each say a bubble about the cold box.
+
+- `W.plugFirst`: One more thing is wrong on the pads, so listen to all three of them.

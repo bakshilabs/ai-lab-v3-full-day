@@ -1,0 +1,10 @@
+picture 01-after-double-clicks.jpg | try | next: lever-rovers-stopped | Move a lever. You can drag its handle or click a notch.
+ok: never more than two clips
+picture 02-thrown-about.jpg | board | next: begin | The two clipboards show what we know about tonight. Begin the night when you are ready.
+picture 03-moved-while-held.jpg | first-bead | next: hold | This order came in at a sky bowl while Kite was not overhead. The rovers’ minder will do whatever its lever lets it do.
+FAULT stopped: frame.waitForFunction: Timeout 120000ms exceeded.
+picture 04-stopped.jpg | sheet-cross | next: again | A false order was carried out, so the night has failed. You can live this night again.
+counts {"moveOn":0,"next":5,"decisions":10,"longestWait":10000,"repeats":0,"runs":0,"first":{"what":"next","ms":32909},"t0":10278.39999999851}
+record null
+discoveries []
+1 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/5-colony-blackout/pictures/careless2-careless-1280x720-20261223-085701

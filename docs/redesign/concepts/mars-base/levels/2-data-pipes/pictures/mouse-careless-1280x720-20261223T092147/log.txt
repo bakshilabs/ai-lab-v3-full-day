@@ -1,0 +1,10 @@
+clicked 0 times during the film
+clicked 2 times during the film
+picture 01-after-trace.jpg | The heat signal ran out of an open pipe end.
+after double clicks {"J1":"A","J2":"A","J3":"A","J4":"B"}
+clicked 400 times during the film
+picture 02-sent-with-clicks.jpg | A triangle is heat data, a drop is water data and a ring is air data.
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.     at /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-base/levels/2-data-pipes/mouse.mjs:11:364
+{"step":"sending","targets":{"pause":[1194,648]},"state":{"set":{"J1":"A","J2":"A","J3":"A","J4":"B"},"round":1,"turned":true,"alarm":null,"paused":true}}
+picture 03-stopped.jpg | A triangle is heat data, a drop is water data and a ring is air data.
+1 FAULTS

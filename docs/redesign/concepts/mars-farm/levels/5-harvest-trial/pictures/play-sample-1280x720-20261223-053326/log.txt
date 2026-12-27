@@ -1,0 +1,45 @@
+picture 01-told-1.jpg, step told-1
+picture 02-told-2.jpg, step told-2
+picture 03-told-3.jpg, step told-3
+picture 04-told-3-paused.jpg, step told-3
+picture 05-start.jpg, step start
+sol 9.2: drinking tank 120.0, greenhouse tank 176.9, valve none
+passes: the drinking tank is not under 60
+picture 06-sol-9.jpg, step watch
+sol 12.2: drinking tank 107.8, greenhouse tank 175.9, valve open
+passes: the drinking tank equals the model at sol 12.2
+passes: the drinking tank is not under 60
+picture 07-sol-12.jpg, step watch
+passes: a click on the tank stopped the sols, and nothing moves while the note is open
+picture 08-look-drink.jpg, step watch
+picture 09-look-pipe.jpg, step watch
+picture 10-frame.jpg, step watch
+passes: the card for both tanks is in front after one click
+picture 11-card.jpg, step watch
+sol 16.5: drinking tank 96.8, greenhouse tank 165.3, valve open
+passes: the drinking tank is not under 60
+picture 12-sol-16.jpg, step watch
+passes: Dibber stopped borrowing within a sol (96.778799999997)
+sol 20.5: drinking tank 96.8, greenhouse tank 148.9, valve open
+passes: the drinking tank is not under 60
+picture 13-sol-20.jpg, step watch
+picture 14-evidence.jpg, step evidence
+passes: the ring on plates opened its sentence
+passes: the ring on good opened its sentence
+passes: the ring on water opened its sentence
+picture 15-note-water.jpg, step evidence
+passes: the ring on plants opened its sentence
+picture 16-note-plants.jpg, step evidence
+passes: no mark is drawn before the child has judged
+picture 17-marks.jpg, step marks
+result {"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":110,"drink":97}} marks tick, tick, tick, tick
+picture 18-compare.jpg, step compare
+picture 19-next-season.jpg, step next-season
+picture 20-pointed-food.jpg, step pointed
+picture 21-pointed.jpg, step pointed
+picture 22-end.jpg, step end
+counts {"moveOn":1,"decisions":6,"nexts":3,"longestWait":11.9,"firstAction":52.7}
+record {"trial":{"runs":[{"beads":[2,2,3,1],"card":"N14","marks":["tick","tick","tick","tick"],"plates":12}],"tries":1,"beads":[2,2,3,1],"card":"N14","shortage":"melter","noticedAt":14,"valveClosedAt":null,"cardSwappedAt":14,"floatShut":false,"end":{"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":110,"drink":97}},"judged":"served","marks":["tick","tick","tick","tick"],"first":{"end":{"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":110,"drink":97}},"judged":"served"},"last":{"end":{"plates":12,"kg":31.2,"good":8,"goods":[8,8,8],"health":8,"healths":[8,8,8],"tanks":{"green":110,"drink":97}},"judged":"served"},"compared":true,"nextSeason":{"left":{"score":0,"plates":0,"green":0,"drink":120,"health":0},"right":{"score":63,"plates":12,"green":110,"drink":120,"health":8}},"pointed":"N14"}}
+discoveries {"v":1,"got":{"trial.outcomes":1,"trial.compare":1,"trial.longterm":1},"card":0,"told":0}
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/5-harvest-trial/pictures/play-sample-1280x720-20261223-053326/sheet.jpg

@@ -1,0 +1,10 @@
+picture 01-q1.jpg | 
+picture 02-q2.jpg | 
+picture 03-q3.jpg | 
+picture 04-class.jpg | That was my last question. You looked carefully at your base today.
+picture 05-window.jpg | The base is safe, and the next thing it needs is food.
+counts {"nexts":2,"moveOn":1,"decisions":0,"tests":0,"firstAction":75.11420000000298,"longest":2.2285,"seconds":400.3073000000045}
+record {"notesRead":false,"quiz":[{"question":1,"first":0},{"question":2,"first":0},{"question":3,"first":0}],"seen":true}
+steps start supper debrief q1 q2 q3 asked reveal class window
+on the device  |  | 
+No faults.

@@ -1,0 +1,10 @@
+the plan {"astronauts":["E","F"],"robots":["A","B"],"florence":["C","D"]}
+picture 01-plan.jpg step plan
+picture 02-six.jpg step six
+counts {"moveOn":3,"decisions":8,"nexts":5,"firstAction":51.4,"longestWait":21.7}
+seconds on the level clock, held places left out 442
+stored {"crew":{"runs":1,"first":{"plan":{"A":"robots","B":"robots","C":"florence","D":"florence","E":"astronauts","F":"astronauts"},"finished":6,"stopped":0,"idle":{"astronauts":35,"robots":60,"florence":0}},"shown":{"plan":{"A":"robots","B":"robots","C":"florence","D":"florence","E":"astronauts","F":"astronauts"},"finished":6,"stopped":0,"idle":{"astronauts":35,"robots":60,"florence":0}}}}
+discoveries {"v":1,"got":{"crew.combined":1},"card":0,"told":0}
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/5-crew-combo/pictures/mouse-careless-1280x720-20261223-022930/sheet.jpg
+no page errors

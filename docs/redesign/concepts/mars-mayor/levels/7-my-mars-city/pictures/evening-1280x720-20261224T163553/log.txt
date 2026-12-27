@@ -1,0 +1,20 @@
+right: evening, the lamps soft: Evening has come and the sun’s power has faded, but the lamps are still on.
+picture 01-evening-lamps-on.jpg | Evening has come and the sun’s power has faded, but the lamps are still on.
+right: changed from soft to off in the evening: With the lamps off, people are carrying small lamps of their own.
+picture 02-changed-to-off.jpg | With the lamps off, people are carrying small lamps of their own.
+right: at noon nothing more is said of lamps off
+right: evening chosen with the lamps off: With the lamps off, people are carrying small lamps of their own.
+picture 03-evening-lamps-off.jpg | With the lamps off, people are carrying small lamps of their own.
+right: changed from off to bright: With bright lamps, some people have drawn their curtains.
+picture 04-changed-to-bright.jpg | With bright lamps, some people have drawn their curtains.
+right: the label Turn view left,"Turn view left"
+picture 05-label-left.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: the label Turn view right,"Turn view right"
+picture 06-label-right.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: the label Move closer,"Move closer"
+picture 07-label-near.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: the label Move away,"Move away"
+picture 08-label-far.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: too little power in the evening: There is not enough power for the last buildings, so their lamps are dim and a resident is pointing to an empty square.
+picture 09-too-little-power.jpg | There is not enough power for the last buildings, so their lamps are dim and a resident is pointing to an empty square.
+No faults.

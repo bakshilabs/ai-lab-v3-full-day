@@ -1,0 +1,26 @@
+passes: tomato in the near row is at most 106 pixels wide (plain, column 0)
+passes: tomato in the middle row is at most 87 pixels wide (plain, column 5)
+passes: tomato in the far row is at most 79 pixels wide (plain, column 0)
+passes: lettuce in the near row is at most 146 pixels wide (plain, column 0)
+passes: lettuce in the middle row is at most 126 pixels wide (plain, column 7)
+passes: lettuce in the far row is at most 106 pixels wide (plain, column 7)
+passes: potato in the near row is at most 137 pixels wide (plain, column 7)
+passes: potato in the middle row is at most 109 pixels wide (plain, column 7)
+passes: potato in the far row is at most 82 pixels wide (plain, column 0)
+passes: bean in the near row is at most 147 pixels wide (tall, column 7)
+passes: bean in the middle row is at most 127 pixels wide (tall, column 5)
+passes: bean in the far row is at most 107 pixels wide (tall, column 5)
+passes: strawberry in the near row is at most 147 pixels wide (plain, column 3)
+passes: strawberry in the middle row is at most 126 pixels wide (plain, column 7)
+passes: strawberry in the far row is at most 106 pixels wide (plain, column 7)
+passes: pumpkin in the near row is at most 147 pixels wide (big, column 0)
+passes: pumpkin in the middle row is at most 126 pixels wide (plain, column 0)
+passes: pumpkin in the far row is at most 106 pixels wide (plain, column 0)
+passes: sunflower in the near row is at most 147 pixels wide (tall, column 5)
+passes: sunflower in the middle row is at most 127 pixels wide (tall, column 7)
+passes: sunflower in the far row is at most 107 pixels wide (tall, column 7)
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/7-greenhouse-studio/pictures/play-sizes-1280x720-20261224-105848/sheet.jpg

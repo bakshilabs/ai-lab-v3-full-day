@@ -1,0 +1,10 @@
+picture 01-shown.jpg | Press the round button on a part to look ahead.
+picture 02-wall-start.jpg | Change any part and look again. When the rule book is ready, switch Abacus on.
+picture 03-ran-first.jpg | To save power, Abacus gave Far Ridge no heat, so Tomas is sitting in three coats with a hot water bottle.
+picture 04-unchanged.jpg | Tomorrow the rebuilt Abacus will run the city for a whole day to test your rule book. You can still change the rule book.
+counts {"moveOn":1,"decisions":1,"nexts":4,"longestWait":15.3,"firstAction":41.5,"seconds":147.4}
+record {"first":"thrift","plates":[],"data":{"meters":true,"reports":false,"homes":false},"small":"alone","big":"alone","bell":false,"opening":{"first":"thrift","plates":[],"data":{"meters":true,"reports":false,"homes":false},"small":"alone","big":"alone","bell":false},"looks":["goals"],"changedAfterLook":true}
+steps told-1 told-2 told-3 trial-bell told-3 told-4 wall-goals trial-goals ran-goals switching on end
+on the device {"charter":{"first":"thrift","plates":[],"data":{"meters":true,"reports":false,"homes":false},"small":"alone","big":"alone","bell":false,"opening":{"first":"thrift","plates":[],"data":{"meters":true,"reports":false,"homes":false},"small":"alone","big":"alone","bell":false},"looks":["goals"],"changedAfterLook":true}} | 
+right: the old rule book switched on unchanged is in the record
+No faults.

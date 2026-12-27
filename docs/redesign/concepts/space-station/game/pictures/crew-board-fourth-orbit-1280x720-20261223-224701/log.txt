@@ -1,0 +1,3 @@
+["The crew bolted the Garden on in orbit 4."]
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/game/pictures/crew-board-fourth-orbit-1280x720-20261223-224701/sheet.jpg
+0 page errors

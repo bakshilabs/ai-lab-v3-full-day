@@ -493,3 +493,146 @@ While the Sun Room picture shows, Florence's band still holds the sentence from 
 5. The lines spoken at the ending are no longer kept on the said slip in the Sun Room picture, because the slip would cover faces. The direction asks for the slip after any scene of two bubbles.
 6. In the quiet ending, missing music can be heard but not seen, because the record player is outside the picture.
 7. Florence's sentence during the shout is stale until the writer supplies the three sentences of part 5.
+
+---
+
+# Round 4: small faults
+
+This section was written on 21 December 2026 by a design agent that did not build the game. It closes the small faults listed under "Operation Surprise (game 9)" in `docs/redesign/FUTURE-UPDATES.md`. Unlike the earlier rounds, every decision here that moves a button, a slip, a bubble or a label was tried in the level itself and photographed before it was written down. The proof pictures are in `game/pictures/r4-after/`, with one sheet of all of them, `game/pictures/r4-after/sheet.jpg`. They were made on a slow machine without a graphics card, at 1280 by 720 unless the name says 1366.
+
+Two faults were found on the way that are not on the list and matter more than anything on it. They are items 1 and 8 below: Juno's button "Lights down. Everyone hide!" has been lying behind the round window, and the bakery's van has never been drawn in the ride.
+
+## Round 4, part 1. What is already in the code, behind the address switch `?r4`
+
+So that the pictures could be taken, the repairs were written into the code behind one switch. Without `?r4` in the address every page behaves exactly as it does on the live site. The builder's work is to make each of these the page's own and then take the switch out.
+
+- `levels/5-surprise-countdown/level.js`: the constant `R4` (just under `let hideBtn = null;`) and five places that read it, and one new value, `dadUp: 84`, in `SUNSET`.
+- `levels/0-opening/level.js`: one line in `makeVan` that reads `?r4`.
+- `game/game.js`: one line in `setMarks` that reads `?r4`.
+- `house/hat.js`: `hatWords(n, home)` takes a second value, and the hat has a new method `hat.home(true)`. This has no switch; it does nothing until something calls `home(true)`.
+- `levels/5-surprise-countdown/play.mjs` was repaired outright, with no switch (item 7).
+
+## Round 4, part 2. The points, one by one
+
+### 1. Juno's button can be seen (level 5, must; not on the list)
+
+**What was wrong.** At 17:52 the yellow button "Lights down. Everyone hide!" is meant to stand in the right-hand column. The shared button style (`level-kit/press.css`) gives every `.btn` `position: relative`, which wins over the level's `.sc-on { position: absolute }`, so `right: 16px` moved the button 16 pixels to the left of its place at the left edge instead. It lay from 16 pixels outside the left edge to 307 pixels in, behind the round window and behind the said slip. A child could see only a strip of yellow. The play scripts pressed it all the same, because they click the middle of the button's box and the window lets clicks through. Picture: `1-juno-button-before.jpg`.
+
+**What a child will now see.** The button stands at the right, under the hat's words, with the turning outline, clear of everything.
+
+**For the builder.** In `levels/5-surprise-countdown/level.js`, in the moment `hide(r)`, the line `Object.assign(b.style, { left: 'auto', right: '16px', top: '150px', transform: 'none', ...(R4 ? { position: 'absolute' } : {}) })` becomes `{ position: 'absolute', left: 'auto', right: '16px', top: '150px', transform: 'none' }`.
+
+**Proof.** `1-juno-button-and-slip-after-1280.jpg` and `1-juno-button-and-slip-after-1366.jpg` (address `levels/5-surprise-countdown/index.html?speed=1&at=hide&record=ready`). In the builder's picture the whole button must be inside the picture at the right: its box is 941 to 1264 across and 150 to 206 down at 1280 by 720, and 1027 to 1350 across at 1366 by 768. It must touch neither the hat's words above it nor a yellow ring.
+
+### 2. The said slip stands beside the round window (level 5)
+
+**What was wrong.** After Dad's question at 17:50 the slip with the two lines lay over the top half of the round window. In real play it goes at the child's next press, so when Juno's button is pressed with the mouse the window is free. But until that press it covered the window, and when the button is pressed by code (`?at=hide-done`, which is how the fault was first seen) it stayed over the Sun Room.
+
+**What a child will now see.** The slip stands to the right of the round window, as the direction says for levels that have a window. The window is never covered.
+
+**For the builder.** In the moment `question(r)`: `said.show(lines, R4 ? { beside: true } : {})` becomes `said.show(lines, { beside: true })`. Nothing else. The class `os-beside` already exists in `house/house.css` (left 248 pixels).
+
+**Proof.** The same two pictures as item 1, and `2-slip-while-hiding-after.jpg` (`?at=hide-done`): the slip's box is 248 to 668 across and 88 to 192 down, the round window (14 to 234 across) is whole, and the slip touches neither Nook's main switch (which begins 236 down at 1280 by 720) nor the hat.
+
+### 3. The ending where Dad knew (level 5)
+
+**What was wrong.** Three things. Dad's bubble stood at a fixed 410 pixels from the top, so it lay over Pia's mouth and chin, and at 1366 by 768, where the window sits lower, it lay higher on her face still. Florence's sentence about Juno's hands and Dad's grin came at the shout, about three and a half seconds before either happened. And Juno's hands on her hips cannot be seen at all: the table hides everything below her chin, at any pose. Picture: `3-knew-before.jpg`.
+
+**Decisions.** The bubble is measured from the bottom of the picture, like the window it belongs to. Florence's sentence about the owning up waits until Dad owns up. Juno keeps her pose (her arms come down while everybody else's stay up, and her frown shows), and the sentence is replaced by the writer so that it speaks of what can be seen. Raising Juno to show her hips would put her head over Aunt Mabel's and Mr Okoro's faces, so that was not done.
+
+**What a child will now see.** Everybody shouts "SURPRISE!". Florence says one sentence about the shout. Dad says "Oh! My! What a surprise!" in a bubble on the cloth beside his window. Juno's arms drop and she frowns. Dad grins and owns up, and only then does Florence's sentence about that appear. No bubble touches a face.
+
+**For the builder, the bubble.** In `dadSays`: the place becomes `() => [SUNSET.dadSpot[0], view.clientHeight - SUNSET.dadUp]` always (take out `R4` and the old branch). `dadUp` is 84. `dadSpot` keeps its first number, 248; its second number is no longer used and may go.
+
+**For the builder, Florence's two sentences (needs words A and B below first).** In `ending(r)`:
+- at the shout, `if (!(R4 && res.ending === 'knew')) says([SAY_SUN[res.ending] || SAY_SUN.quiet]);` becomes `says([sunSay(res)]);`, where `sunSay` is the small function given in item 4;
+- at Dad's second line, `if (R4) says([SAY_SUN.knew]);` becomes `says([SAY_SUN.knew]);`.
+`SAY_SUN.knew` takes the writer's new sentence B and `SAY_SUN.knewShout` is new, sentence A. Juno's pose and face are not changed.
+
+**Proof.** `3-knew-oh-my-after.jpg` (Dad's first line; in this proof the band still holds the sentence from before the key, which is where sentence A goes), `3-knew-owned-up-after-1280.jpg` and `3-knew-owned-up-after-1366.jpg`. Address: `?speed=1&at=ending-knew&record=ready`. In the builder's pictures: Dad's two-line bubble lies wholly on the cloth, its top edge at least 15 pixels below Pia's chin at both sizes (the proof has about 25 and 30), its tail points at the round window; no face is touched by anything; in the picture taken while Dad says his first line the band holds sentence A; in the picture taken when "Next" shows it holds sentence B.
+
+### 4. The quiet ending when nothing is missing from the picture (level 5)
+
+**What was wrong.** The list says that missing music can be heard but not seen. The real trouble is Florence's sentence: in the quiet ending she always says that there is a gap where something should be and that the room looks emptier. That is true when the balloons or the last guest are missing. It is not true when only the music is missing, or when the only thing that went wrong is that nobody hid in time: then the room is full, and Florence must not describe a gap.
+
+**Decision.** Nothing is added to the picture. Florence says a sentence that fits what went wrong (words C and D below).
+
+**For the builder (needs words C and D first).** Add to `SAY_SUN` the keys `quietMusic` and `quietCaught`, and beside it:
+
+`const sunSay = (res) => { const b = res.boxes; if (res.ending === 'surprise') return SAY_SUN.surprise; if (res.ending === 'knew') return SAY_SUN.knewShout; if (!b.balloons || !b.guest) return SAY_SUN.quiet; if (!b.hidden) return SAY_SUN.quietCaught; return SAY_SUN.quietMusic; };`
+
+**Proof the builder takes.** `--idle` of the level's play script ends quiet with several things missing and must still show the sentence that is there now. For the two new sentences, open `?speed=1&at=ending-quiet&record=ready` (nothing answered, so balloons and guest are missing: the old sentence) and play `--off` (Nook switched off: check which jobs were done in the printed result, and that the sentence shown matches the rule above). If no path of the script reaches "only the music missing", say so; the rule is four lines and can be read.
+
+### 5. The map's label once Dad is home (joined game)
+
+**What was wrong.** After the party the hat on Nook's hub said "Nook has 0 clues. Nook tells Dad at 12." Picture: `5-map-night-before.jpg`.
+
+**Decision.** Once the party is done, the label says only how many clues Nook has. "Nook has 0 clues." is the pay-off of the whole game (Nook forgot), so it stays; the second sentence goes. No new words are needed: it is the first of the two sentences that are there now. Inside a level that the child opens again from the map, the hat keeps both sentences, because that level is an earlier hour of the day.
+
+**For the builder.** `house/hat.js` is done. In `game/game.js`, in `setMarks`: `hatEl.home(h(6) && QS.has('r4'))` becomes `hatEl.home(h(6))`.
+
+**Proof.** `5-map-night-after-1280.jpg` and `5-map-night-after-1366.jpg` (address `game/index.html?map=6`). In the builder's picture the label reads "Nook has 0 clues." on one line beside the hat and no tag touches it (`window.game.clash` is empty). At `game/index.html?map=5` the label must still have both sentences.
+
+### 6. "and Nook tells at 12" (levels 5 and 6)
+
+**What was found.** No code cuts the words. The writer wrote the three forms of W25 without "Dad" (`WORDS-WRITTEN.md`, "W25"), because `WORDS-NEEDED.md` asked for a sentence that "says that Nook tells at 12". They stand in `levels/6-surprise/level.js` (`SAY.w25.surprise`, `.knew`, `.quiet`) and the third is repeated in `levels/5-surprise-countdown/level.js` (`SAY.flQuiet`).
+
+**For the builder.** When the writer has revised W25 (words E), put the three forms into `levels/6-surprise/level.js` and the third into `levels/5-surprise-countdown/level.js`, exactly as written. Proof: `levels/6-surprise` at its result card and `levels/5-surprise-countdown/index.html?speed=1&at=result&record=ready` after an `ending-quiet` run; the sentence must fit its place without being cut.
+
+### 7. The level's play script (level 5; done)
+
+**What was wrong.** `open()` gave the size to `ctx.newPage(...)`, which takes no size, so every page was 1280 by 720 whatever `--size` or `--at` asked for. And `--at` waited a fixed 9 or 18 seconds, which is too early on a slow machine.
+
+**What was done, in `levels/5-surprise-countdown/play.mjs`.** `open()` now calls `p.setViewportSize({ width: W, height: H })`. In `atScreens`, the endings wait until the step is `ended` and "Next" is in the band, then 1.5 seconds; `result` and `closer` wait for the step `result` and its marks, then 2.5 seconds; `again` waits for the step `ready` with a result held; `end` waits for the step `end`. The other screens keep their 3 or 6 seconds. The header says so.
+
+**Proof.** `7-play-script-at-1366-sheet.jpg`, from `play.mjs --at ending-surprise,ending-knew,again` (run `levels/5-surprise-countdown/pictures/run-20261221-095826-at/`): the three pictures are 1366 by 768, everybody is up at the surprise, and Dad's second line and "Next" are there in the ending where Dad knew. No page errors.
+
+**For the builder.** The same wrong line, `const p = await ctx.newPage({ viewport: { width: W, height: H } });`, is in the `open()` of `levels/1-cake-smuggler/play.mjs`, `2-guest-pass-dash/play.mjs`, `3-nooks-clue-chain/play.mjs`, `4-secret-spill/play.mjs` and `6-surprise/play.mjs`. In each, make it `const p = await ctx.newPage(); await p.setViewportSize({ width: W, height: H });` and change nothing else. Proof for each: one `--at` picture of any screen with `--size 1366x768` is 1366 by 768.
+
+### 8. The ride, and the van that was never drawn (level 0, must; this answers the reviewer's question)
+
+**What was found.** The list says the ride is unchanged and the question about it was never answered. The question was whether to shorten the ride because the van could not be seen and the ground was bare, and it waited for a machine with a graphics card. It does not need one. In `buildAll`, `house.van.visible = false` runs on the line before `van = makeVan(house.van)`, and a copy of a hidden thing is hidden. The van of the ride has never been drawn, on any machine, in the ride or at its stop by the porch. Picture: `8-ride-before-sheet.jpg` (six moments from the dive to the porch, no van in any, while Florence speaks of a white box).
+
+**Decision.** Show the van. The ride keeps its length: with the van in it the ride has its subject, Eco Town's houses and trees are drawn along the middle of the way, and only the first third crosses flat ground. Shortening is not needed.
+
+**For the builder.** In `levels/0-opening/level.js`, in `makeVan`, the line `if (new URLSearchParams(location.search).has('r4')) v.visible = true;` becomes `v.visible = true;`.
+
+**Proof.** `8-ride-after-sheet.jpg` (nine moments: the van is on the road in the first, second and fourth, behind Eco Town's trees in the third, and drawn up at the right of the porch in the fifth, which is also `8-ride-arrival-after.jpg`), and `8-porch-steps-after-sheet.jpg` (`?at=colour`, `look`, `test-gate`, `test-door` and `end`: the van stands just outside the right edge and covers nothing). In the builder's pictures the van must be in at least three pictures of the ride, and in none of the porch steps may it cover a person, a ring, a plate or the hat.
+
+**Still weak, and why it is left.** The cake box sits inside the van behind a window on its far side, so the child cannot see it when Florence says "That tall white box is a birthday cake." Turning the ride's camera or the van's fittings is a design round of its own, not a small repair. The smallest true repair is the sentence (words F).
+
+### 9. Left as they are
+
+- **The Sun Room is arranged differently in the ending and at the party.** Left, because the ending's picture depends on it (the cloth is what everybody hides behind and the cake at the table's end keeps Teddy's face clear), the party's picture was proved separately with the cake in the middle, and between the two the child sees the result at the front of the house and goes back to the map.
+- **Cake Smuggler's ending at the solid cabinet.** Left, because the level already ends with Juno carrying the box to the cabinet and the door shutting on it (`9-cake-smuggler-end-as-it-is.jpg`), and showing the box inside means rebuilding a piece of the shared house that seven pages use, for one picture.
+- **Missing music cannot be seen.** Nothing is added to the picture; Florence's sentence is made true instead (item 4).
+
+## Round 4, part 3. Words needed from the writer
+
+The builder cannot do items 3 (Florence's sentences), 4, 6 and the last part of 8 until these exist. Everything else needs no words.
+
+- **A. `levels/5-surprise-countdown/level.js`, `SAY_SUN.knewShout` (new).** Florence, in the ending where Dad knew, from the shout until Dad owns up (about five seconds). One short sentence about what can be seen: everybody is up and shouting, and Dad's mouth is wide open. It must be true whether or not the family hid in time, so it may not say that they sprang up from behind the table. It must not say that Dad is surprised or that the surprise worked, because he is pretending. About the length of the sentence that is there for the surprise.
+- **B. The same file, `SAY_SUN.knew` (replaces "Everybody is cheering as before, but Juno has her hands on her hips, and Dad is grinning because he has owned up.").** Shown from the moment Dad owns up until "Next". It must not mention hips or hands on hips. What can be seen: everybody else still has their arms up, Juno's arms have dropped and she is frowning, and Dad is grinning in the round window because he has owned up. The same length or shorter.
+- **C. The same file, `SAY_SUN.quietMusic` (new).** The quiet ending when only the music is missing. The room is full and everybody is shouting; there is no music, and Granny Wren is singing instead (that is what is heard). No gap, nothing emptier.
+- **D. The same file, `SAY_SUN.quietCaught` (new).** The quiet ending when the balloons and the last guest are there but nobody hid in time. Everybody is shouting, but they were still standing about when Dad came in. It must stay true when the music is also missing, so it may not say that music is playing. No gap, nothing emptier.
+- **E. W25, three forms: `levels/6-surprise/level.js`, `SAY.w25.surprise`, `.knew` and `.quiet`, and the third again in `levels/5-surprise-countdown/level.js`, `SAY.flQuiet`.** Each ends "and Nook tells at 12". Each must say whom Nook tells, as the label beside it does ("Nook tells Dad at 12."). In the first and third forms "he" already stands for Dad earlier in the sentence, so the writer chooses how to name him without a muddle. The places for the number stay.
+- **F. `levels/0-opening/level.js`, `W.ride2` ("That tall white box is a birthday cake. It is a secret. Keep it in mind.").** The child can see the van but not the box inside it. The sentence must say that the birthday cake is in a tall white box inside this van, without pointing at a box. It keeps "It is a secret" and the thought of keeping it in mind. About the same length.
+
+## Round 4, part 4. What the builder must check
+
+1. Take every `R4` and every `?r4` out: in `levels/5-surprise-countdown/level.js` (the constant and its five uses), `levels/0-opening/level.js` (one) and `game/game.js` (one). Afterwards `grep -n "r4\|R4"` over those three files finds only comments.
+2. `node --input-type=module --check` passes for `levels/5-surprise-countdown/level.js`, `levels/0-opening/level.js`, `game/game.js` and `house/hat.js`, and `node --check` for the six play scripts.
+3. Single pictures at 1280 by 720 and at 1366 by 768 for items 1, 2, 3 and 5, by the addresses given, with what must be true in each. One picture each for items 6 and 8.
+4. Level 5's own play script, one run at a time: the sample path (it presses Juno's button at its new place and must still end in a surprise the second time, with every face 90 pixels or more), `--idle` and `--off`. Then `--at hide,hide-done,ending-surprise,ending-knew,ending-quiet,result,again,end`, which must give pictures of 1366 by 768.
+5. Level 0's own play script once (the ride with the van, the porch steps, "Skip the ride" on the second visit).
+6. The hat's words in the other levels are unchanged: one `--at` picture of level 3 or 4 still reads "Nook tells Dad at 12."
+7. The joined game's `game/play.mjs` reads the hat's count, not its words, and presses Juno's button by its box, so it should not need changing; the main session decides when to run it. Its pictures `5-hide`, `5-ending-next` and the map after level 6 are the ones to look at.
+8. Bring up to date the level 5 `BRIEF.md` where it describes the ending where Dad knew and the slip, and add "Round 4 carried out" to `game/NOTES.md`. The comment at the top of `house/hat.js` is already up to date. Strike the closed points in `docs/redesign/FUTURE-UPDATES.md` only if the main session asks.
+
+## Round 4, part 5. Things for the owner
+
+1. Juno's button "Lights down. Everyone hide!" has been almost hidden behind the round window in the live game. A child who did not find it got the quiet ending without knowing why. Item 1 puts it in plain sight.
+2. The bakery's van has never been drawn in the opening ride of the live game. Item 8 shows it. The cake box inside it still cannot be seen from the ride's camera; if the owner wants the child to see the box itself, that is a new piece of design for the ride.
+3. After the party the map says only "Nook has 0 clues."
+4. In the ending where Dad knew, Florence now speaks twice, once at the shout and once when Dad owns up, and neither sentence mentions Juno's hips.
+5. The same fault as Juno's button (a yellow button placed by `right:` that the shared style moves to the left edge) may exist in other games; nobody has looked.

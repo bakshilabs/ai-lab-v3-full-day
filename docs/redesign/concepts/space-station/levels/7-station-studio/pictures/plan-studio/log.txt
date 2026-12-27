@@ -1,0 +1,6 @@
+picture 01-rooms.jpg step rooms
+picture 02-filled-rooms.jpg step rooms
+picture 03-things.jpg step things
+picture 04-crew.jpg step crew
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/7-station-studio/pictures/plan-studio/sheet.jpg
+no page errors

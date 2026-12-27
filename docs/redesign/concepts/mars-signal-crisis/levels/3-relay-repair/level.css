@@ -1,0 +1,14 @@
+/* Relay Repair: its own things over the shared look of the later levels (../../game/base.css). */
+.rr-round { position: absolute; left: 20px; top: 100px; width: 150px; height: 150px; border-radius: 50%; box-sizing: border-box; border: 6px solid #242b3f; overflow: hidden; box-shadow: 0 6px 16px rgba(10,16,30,.5); z-index: 5; pointer-events: none; animation: b-pop .2s ease-out; background: #c98a80; }
+.rr-round canvas { position: absolute; left: 0; top: 0; }
+.rr-switch { width: 150px; height: 56px; min-height: 56px; padding: 2px; }
+.rr-switch canvas { margin: 0 auto; border-radius: 9px; }
+.rr-lever { width: 112px; height: 58px; min-height: 58px; padding: 2px; }
+.rr-lever canvas { margin: 0 auto; border-radius: 9px; }
+.rr-board { position: absolute; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; animation: rr-up .3s cubic-bezier(.2,1.5,.4,1); }
+@keyframes rr-up { from { transform: translate(-50%, 10%) scale(.5); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
+.rr-dusk { position: absolute; inset: -80px 0; background: #1b2350; opacity: 0; transition: opacity 2.6s; pointer-events: none; z-index: 1; mix-blend-mode: multiply; }
+.rr-dusk.on { opacity: .42; }
+.rr-test, .rr-evening { width: 114px; min-height: 84px !important; font-size: 16px !important; }
+.ridge-ring.rr-up { opacity: 1 !important; } .ridge-ring.rr-up::before { border-width: 7px !important; } .ridge-ring.rr-up { transform: translate(-50%, -58%); }
+.ridge-ring.rr-low { opacity: .55; } .ridge-ring.rr-low::before { border-width: 3px !important; filter: none !important; }

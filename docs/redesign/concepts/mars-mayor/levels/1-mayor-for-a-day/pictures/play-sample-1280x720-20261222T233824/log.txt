@@ -1,0 +1,14 @@
+picture 01-told-1.jpg | These trays are for the city’s jobs. Abacus can do a job alone, or ask a person first, or help while a person does it.
+waited 30 s on page 1: the words did not change
+picture 02-told-2.jpg | Cards will arrive by tube, and each card is a job in the city. Decide on each job before its clock reaches 0.
+waited 30 s on page 2: the words did not change
+picture 03-told-3-turned.jpg | Click the curled corner of a card to see whom the job touches. Try it now.
+waited 30 s on page 3: the words did not change
+picture 04-told-4.jpg | Drag the card to a tray, or click the tray, to choose who does the job.
+waited 30 s on page 4: the words did not change
+right: card 1 has 25 seconds (25)
+picture 05-card-1-held.jpg | Nobody decided in time, so the job went to Abacus. Abacus switched on all 60 lamps at 18:40.
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.
+{"step":"result-1-alone","targets":{"otherway":[337.609375,691,175.21875,38],"story":[1146,657,143.71875,56]},"busy":false}
+picture 06-stopped.jpg | Nobody decided in time, so the job went to Abacus. Abacus switched on all 60 lamps at 18:40.
+1 FAULTS

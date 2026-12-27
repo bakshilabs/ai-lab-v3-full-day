@@ -1,0 +1,12 @@
+picture 01-told-1.jpg, step told-1
+picture 02-told-2.jpg, step told-2
+picture 03-told-3.jpg, step told-3
+picture 04-run-a.jpg, step result-a
+picture 05-result-b.jpg, step result-b
+picture 06-history.jpg, step history
+picture 07-result.jpg, step result
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/4-reward-remix/pictures/shot-1280x720-20261223-011111/sheet.jpg

@@ -95,6 +95,20 @@ dest.el.onclick = () => { if (!a.over) a.finish(); /* the dive and the ride */ }
 
 **Not done, and left to the owner or the directors.** Festival Frenzy's direction asks for the words "Chapter 2: Bring the City to Life" at the top of the map; they are not shown, because they are words a child reads that are not a town's name (`NEW-WORDS.md`). The directions differ on whether later towns are shown at all: Festival Frenzy wants towns 8 to 12 as pale landmarks without names, Rocket Base wants signs only on the towns of chapter 2; this module follows its brief (later towns shown as not yet open, with a grey number). On the world map screen in chapter 2 the six large signs of chapter 2 are crowded and cover each other and some ticks of chapter 1 (seen in a test picture at 1280 by 720 on 14 December 2026); in the openings the one yellow sign also covers a neighbouring tick in places (Festival Frenzy and City Streets, Operation Surprise and Wildlife Detective, Rescue Crew and Wildlife Detective). How to lay them out is a design question. The chapter 2 games' pages do not exist yet, so a press on a town of chapter 2 on the world map screen opens a page that is not there.
 
+## Chapter 3: games 13 to 18 (22 December 2026)
+
+`state.js` knows the six ids of chapter 3: `station`, `mland`, `mbase`, `mfarm`, `signal` and `mayor`. `ORDER3` lists them, `EVERY` lists all eighteen games, `worldState(id)` or `worldState(null, { chapter: 3 })` gives the state, and `chapter3Reached()` says whether a game of chapter 3 has been started or finished on this device. `ALL` is still the twelve towns of Earth. The map of Mars has its own folder, `mars/`, and its notes are in `mars/NOTES.md`.
+
+`mars/demo.js` is the pattern for the openings of games 14 to 18. In short:
+
+1. `worldState3(id)` from `mars/state3.js` gives the state.
+2. `marsLook(s, renderer)` and `VIEW` give the scene its sky, sun and camera. `buildMars(s, { stands: [], marks: readMarks(), albatross: true })` builds the land.
+3. `marsSigns({ s, plate, mars, state, map: false, into })` makes the signs. Its `place(w, h)` and `mars.sky(w, h)` are called whenever the picture or the sign changes size.
+4. `arrive3({ s, mars, signs, state, wait: true, note, done })` plays the arrival. `titleBeat` calls `begin()`. `done` is called as the arrival begins, so that Florence's first sentence is in her band from the first second.
+5. When the sign is pressed, the game takes over the camera and makes its own ride down.
+
+Space Station opens on the map of Earth with `mars/sky3.js`; `mars/demo-earth.js` is its pattern. `mars/index.html` is the map to come back to.
+
 ## `state.js`
 
 ```js
@@ -156,7 +170,7 @@ s.tick = (t, dt) => { world.tick(t); a.tick(t, dt); /* the opening's own */ };
 | `signs(id)` | Gives the opening's sign for a town id: a kit plate made by `plate()` (its `hide` is used) or a plain element (its `visibility` is used). Return `null` for a town with no sign. |
 | `state` | `worldState(here)`. `state.here` is the destination. |
 | `note(f, i)` | Called as each finished town appears, with the frequency of its note (523, 587, 659, 698 and 784 hertz for the first to the fifth, `NOTES`) and its place `i`. The opening plays it, for example `beep(f, 0.12)`. |
-| `done()` | Called once, when the destination's sign has popped (or at `finish()`). The opening makes the destination's sign the next press here and puts Florence's sentence in the band. |
+| `done()` | Called once, when the destination's sign has popped (or at `finish()`). The opening makes the destination's sign the next press here and puts Florence's sentence in the band. In chapter 2 (21 December 2026) it is called at the start of the arrival instead (at `begin()`, or at the first frame when there is no title), so that Florence's sentence is in her band from the start; the destination's sign still stays hidden until it pops last, so the one press still appears only when the ticks have finished. |
 | `wait` | `true`: the clouds cover the map until `begin()`. Use it with the title beat. Default `false` (the sequence starts at once). |
 | `instant` | `true`: the end state at once, with no sequence (the world map screen uses this). |
 | `ribbonWidth` | The ribbon's width in units. Default 0.5, as the plan says. |
@@ -174,7 +188,7 @@ What it does, in order (`TIMES` in the file):
 1. 0 to 1.2 seconds: eight flat white block clouds slide outward, four to the north and four to the south, and go on drifting east, coming round again from the west. Seen from the height of the map they are then out of the picture: a northern row left at the far edge of the map showed only as dark cloud shadows on the water, so the plan's "go on drifting slowly across the map" is not seen. Keeping some clouds in sight without covering a town is a design question for the plan's author.
 2. Each finished town starts under its own low bank of cloud. One after another, 0.7 seconds each, the bank lifts and thins away, the town's sign pops in, and `note()` is called. The towns of the chapter that are neither finished nor the destination show their signs when the clouds have parted.
 3. A ribbon of light (pale teal-white, glowing) grows along the roads from each finished town to the next as it appears, and then on to the destination. Each stretch is the shortest way over the road squares (`isRoad()`) between the road squares nearest the two towns' middles.
-4. The destination's sign pops last, 0.7 seconds after the last town, and `done()` is called. With five finished towns (Power City) the whole sequence takes 5.4 seconds.
+4. The destination's sign pops last, 0.7 seconds after the last town, and `done()` is called. With five finished towns (Power City) the whole sequence takes 5.4 seconds. Since 21 December 2026 the whole sequence takes at most `MOST` (4) seconds however many towns are finished: when the towns do not fit at 0.7 seconds each, each town's turn (and its stretch of ribbon and its bank of cloud) is shortened to share the time left, so Power City's and Rocket Base's five finished towns take 0.42 seconds each.
 5. In each finished town one thing moves: the red bus on the City Streets street (only when the world was built with `streets: true`), two drones circling the Sky Routes tower, a tractor along a Robot Farm row, and a heron crossing Wildlife Detective. They are built inside `world.marks[id]`, so a landmark that an opening hides (Robot Farm hides `world.marks.robot`) hides its mover too.
 
 The opening keeps its own signs and words: `arrive()` only hides them, pops them and shows them. A sign that pops gets the class `world-pop` for 0.45 seconds. Only the six towns of the chapter should have signs (section 2.5, item 6): an opening that makes signs for all twelve towns (Robot Farm today) makes only six.
@@ -232,3 +246,12 @@ Reviewers of games 7, 8, 11 and 12 reported three things about the world map scr
 **"Next" on Festival Frenzy after Impossible Inventions.** This is the rule working as intended. The world map screen marks as next the first town of chapter 2 that is not finished on this device. The play script of Impossible Inventions starts from an empty device and plays only game 8, so game 7 was not finished there, and Festival Frenzy was rightly the next town. (The openings, unlike this screen, count every earlier game as finished; whether this screen should do the same when the child comes from a later game is a question for the owner, and nothing was changed.)
 
 **Checking.** `signs-check.mjs` opens this screen with eight records (chapter 1: all six, three, and a gap; chapter 2: seven, eight, only game 8, all twelve, and a gap) at 1280 by 720 and 1366 by 768, saves a picture of each and lists any sign that touches another, the music button, the band or the edge: `NODE_PATH=$(npm root -g) node signs-check.mjs signs-repair/after`. Before the repair every record had touching signs; after it none has. The pictures are in `pictures/signs-repair/before/` and `pictures/signs-repair/after/`, with a contact sheet of each.
+
+## The town without a number: Community Planners (24 December 2026)
+
+Community Planners (`plan`) stands in chapter 1 straight after Eco Town, on a small plot east of the river. It has no number, and the other towns keep 1 to 12.
+
+- **`state.js`** has a new list, `CHAPTER1`: `eco`, `plan`, `roads`, `sky`, `robot`, `wild`, `power`. Everything that follows the order of chapter 1 reads it: what counts as finished before a game, what is next, the ribbon, the signs. `ALL` and `EVERY` hold the new town too. `ORDER` is still the six numbered games, because Power City's opening gives each town of `ORDER` a sign from its own table of six places and would stop with an error at a seventh. A new page should use `CHAPTER1`.
+- **`world.js`** gives the town as `n` a value that is written as nothing and is never less or more than a number. A page that writes `${t.n}` writes nothing, and a page that asks for the towns with `t.n <= 6` finds the same six as before.
+- **The world map screen** shows its sign with the name only. In chapters 2 and 3 it has a round tick like the other towns of chapter 1.
+- The pictures are in `pictures/community-planners/town-1/`, and the check of the signs in `pictures/community-planners/signs-1/`.

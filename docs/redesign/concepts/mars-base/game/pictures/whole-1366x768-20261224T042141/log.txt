@@ -1,0 +1,32 @@
+picture 001-base-before-closing.jpg | There were three troubles in the night, and they had one cause.
+plates hunt pipes chase crisis night studio closing opening
+---- 8-closing
+75 of 75 sentences are in WORDS-WRITTEN.md letter for letter
+picture 02-supper.jpg | It is supper time, and every light in the base is on.
+waited 3 s on supper: the words did not change
+picture 03-debrief.jpg | You tested the stuck sensor and then you named it.
+waited 3 s on debrief: the words did not change
+picture 04-notes.jpg | A bad decision can begin with what a sensor measures.
+picture 05-q1.jpg | 
+picture 06-q1-answered.jpg | 
+picture 07-q2.jpg | 
+picture 08-q2-clue.jpg | 
+picture 09-q2-hint.jpg | 
+picture 10-q2-answered.jpg | 
+picture 11-q3.jpg | 
+picture 12-q3-hint-1.jpg | 
+picture 13-q3-shown.jpg | 
+picture 14-postcard.jpg | You kept the base alive, so here are your postcard and your badge!
+waited 3 s on postcard: the words did not change
+picture 15-for-the-class.jpg | That was my last question. You looked carefully at your base today.
+waited 3 s on for-the-class: the words did not change
+picture 16-to-the-window.jpg | The base is safe, and the next thing it needs is food.
+picture 17-window.jpg | The base is safe, and the next thing it needs is food.
+the closing ends on the map of Mars
+picture 018-the-map-of-mars.jpg | This is the map of Mars. A tick shows a place that you have finished, and you can click a sign to go there.
+picture 019-finished-choices.jpg | The base is safe, and the next thing it needs is food.
+{"marsbase.v1":"{\"mark\":{\"stripe\":\"teal\",\"flag\":\"fern\"},\"hunt\":{\"named\":[\"bunk-heat\"],\"testedFirst\":true,\"steps\":0,\"airPlaces\":[\"pillar\"],\"airKept\":\"pillar\",\"third\":false},\"pipes\":{\"sends1\":3,\"failed\":[\"open\",\"water\"],\"round1\":true,\"j2\":\"A\",\"j5\":\"A\",\"j6\":\"A\",\"alarm\":2,\"sends2\":3},\"brains\":{\"heat\":{\"card\":\"line\",\"line\":19,\"runs\":4},\"power\":{\"card\":\"tomorrow\",\"runs\":5,\"sawEasyFail\":true},\"pump\":{\"card\":\"pattern\",\"runs\":1}},\"chase\":{\"case1\":{\"opened\":[\"action\",\"decision\",\"brain\",\"data\"],\"changed\":[],\"found\":true},\"case2\":{\"opened\":[\"action\",\"decision\",\"brain\",\"data\",\"sensor\",\"brain\"],\"changed\":[],\"first\":\"sensor\",\"line\":3}},\"crisis\":{\"set\":\"A\",\"response\":\"trace\",\"tried\":[\"trace\",\"common\"],\"repairs\":[{\"system\":\"air\",\"stage\":\"sensor\",\"right\":true,\"opened\":true,\"at\":60},{\"system\":\"heat\",\"stage\":\"data\",\"right\":true,\"opened\":true,\"at\":130},{\"system\":\"water\",\"stage\":\"brain\",\"right\":true,\"opened\":true,\"at\":200}],\"seconds\":220,\"lowest\":{\"air\":8,\"heat\":6,\"water\":3},\"wrong\":0,\"blind\":0,\"lost\":0,\"survived\":true},\"night\":{\"opened\":[\"heat.action\",\"heat.decision\",\"heat.brain\",\"water.brain\"],\"brains\":2,\"followed\":true,\"sawSensor\":true,\"sawBattery\":true,\"marks\":[\"power.sensor\"],\"wasted\":0,\"seconds\":95,\"lowest\":{\"air\":5,\"heat\":5,\"water\":5},\"lost\":0,\"bac
+picture 020-replay-ask.jpg | The base is safe, and the next thing it needs is food.
+after "Replay Mission" {"marsbase.v1":null,"marsbase.game.v1":"{\"done\":[],\"complete\":false,\"attempt\":2}","marsbase.discovery.v1":null,"marsbase.rewards.v1":"{\"attempt\":1,\"complete\":true,\"badge\":\"systems-architect\",\"postcard\":true,\"stamp\":false}","marsbase.studio.v1":null}
+picture 021-replay-opening.jpg | The base is safe, and the next thing it needs is food.
+No faults.

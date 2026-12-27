@@ -1,0 +1,10 @@
+== opening
+picture 001-opening-title.jpg
+FAULT Error: the step map did not come; the level is at title
+    at step (file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/station/level-tools.mjs:20:212)
+    at async file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/0-opening/play.mjs:5:278
+    at async run (file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/station/level-tools.mjs:33:118)
+    at async file:///home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/0-opening/play.mjs:4:1
+picture 002-opening-fault.jpg
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/game/pictures/play-straight-1280x720-20261223-044922/sheet.jpg
+no page errors 

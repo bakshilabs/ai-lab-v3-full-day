@@ -1,0 +1,13 @@
+picture 01-told-2.jpg | told-2 | next: last | You need a signal of your own, with a colour and a call sign. Then your messages can be told apart from everybody else’s.
+picture 02-card.jpg | card | next: card | Mop does whatever order it is sent. Click the card to send Mop an order.
+picture 03-strange.jpg | strange | next: hold | The order carries the crest and says it is from the Signal House. Mop obeyed it, as it obeys every order with the crest. The log does not show who sent it.
+picture 04-end.jpg | lid | next: nothing | The order carries the crest and says it is from the Signal House. Mop obeyed it, as it obeys every order with the crest. The log does not show who sent it.
+picture 05-title.jpg | title | next: start | 
+picture 06-sign.jpg | told-2 | next: last | You need a signal of your own, with a colour and a call sign. Then your messages can be told apart from everybody else’s.
+picture 07-ride-0.1.jpg | ride | next: nothing | The greenhouses are growing well, and we are taking fresh salad to the crew of the Signal House, where every message in the settlement passes through.
+picture 08-ride-0.45.jpg | ride | next: nothing | The greenhouses are growing well, and we are taking fresh salad to the crew of the Signal House, where every message in the settlement passes through.
+picture 09-ride-0.9.jpg | ride | next: nothing | The greenhouses are growing well, and we are taking fresh salad to the crew of the Signal House, where every message in the settlement passes through.
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":706.0999999996275}
+record null
+discoveries null
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/0-opening/pictures/t1-ats-1280x720-20261223-050724

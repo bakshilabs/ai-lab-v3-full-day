@@ -1,0 +1,15 @@
+24 of 24 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-shown.jpg | Drag a room beside the dome.
+a piece let go off the ground went back
+a piece let go on the book went back
+a piece let go on the control post went back
+a piece let go on a place that is taken went back
+picture 02-dropped.jpg | Click a room, and I will tell you what reaches it.
+picture 03-levers-clicked.jpg | Click a room, and I will tell you what reaches it.
+levers: what every room receives is the model's own answer
+picture 04-piece-double-clicked.jpg | The lever for the lights is off.
+counts {"nexts":2,"moveOn":0,"decisions":82,"tests":0,"firstAction":20.56959999999404,"longest":2.2988999999910593,"seconds":216.35729999999702}
+record {"opened":true}
+steps start told-1 told-2 build end
+on the device {"studio":{"opened":true}} | {"done":[7],"complete":false,"attempt":1} | 
+No faults.

@@ -1,0 +1,21 @@
+picture 01-fast-search.jpg, step search
+passes: log-0: nothing pressable is covered
+picture 02-log-0.jpg, step search
+passes: log-1: nothing pressable is covered
+picture 03-log-1.jpg, step search
+passes: log-2: nothing pressable is covered
+picture 04-log-2.jpg, step search
+passes: log-3: nothing pressable is covered
+passes: calendar: nothing pressable is covered
+picture 05-fast-calendar.jpg, step search
+picture 06-fast-pot.jpg, step pot-early
+picture 07-fast-tag-1.jpg, step tag-1
+picture 08-fast-bottle.jpg, step tag-1
+picture 09-fast-tag-2.jpg, step tag-2
+picture 10-fast-big.jpg, step big
+picture 11-fast-result.jpg, step result
+counts {"moveOn":1,"decisions":4,"nexts":0,"longestWait":6.6,"firstAction":33.8}
+record {"spotter":{"fast":{"case":"fast","opened":[0,1,2,3],"looked":["calendar","bottle"],"potted":["early"],"tags":[{"on":"calendar","kind":"early"},{"on":"bottle","kind":"F"}],"wrong":0,"big":true,"first":{"tags":[{"on":"calendar","kind":"early"},{"on":"bottle","kind":"F"}],"big":true},"last":{"tags":[{"on":"calendar","kind":"early"},{"on":"bottle","kind":"F"}],"big":true},"tries":1}}}
+discoveries {"v":1,"got":{"spot.inspect":1,"spot.test":1,"spot.hack":1},"card":0,"told":0}
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/3-shortcut-spotter/pictures/play-fast-1280x720-20261223-111714/sheet.jpg

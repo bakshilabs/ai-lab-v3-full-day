@@ -1,0 +1,22 @@
+picture 01-board.jpg, step board
+passes: 6 cards on the board
+picture 02-card-large.jpg, step board
+picture 03-q1.jpg, step q1
+picture 04-after.jpg, step after
+picture 05-postcard.jpg, step postcard
+passes: the stamp is false
+picture 06-send.jpg, step send
+picture 07-stutter.jpg, step stutter
+picture 08-stutter-2.jpg, step stutter-2
+picture 09-choices.jpg, step choices
+picture 10-my-discoveries.jpg, step choices
+picture 11-choices-again.jpg, step choices
+kept [{"answers":[],"hints":[false,false,false],"seen":true},"{\"attempt\":1,\"complete\":true,\"badge\":\"martian-farmer\",\"postcard\":true,\"stamp\":false}",114583]
+counts {"moveOn":1,"decisions":0,"nexts":4,"longestWait":3.7,"firstAction":36.7}
+passes: the last button leads to the map of Mars
+FAULT: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+FAULT: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+picture 12-mars-map.jpg, step 
+the shared map of Mars itself reported 2 missing files, which are not this level's
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/8-closing/pictures/play-skip-1280x720-20261223-120438/sheet.jpg

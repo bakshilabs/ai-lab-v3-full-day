@@ -1,0 +1,13 @@
+picture 01-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 03-told-3.jpg | step told-3 | outline on nothing
+picture 04-told-4.jpg | step told-4 | outline on BUTTON btn sun ins-next Next
+picture 05-told-5.jpg | step told-5 | outline on BUTTON btn sun ins-next Begin the descent
+picture 06-live.jpg | step live | outline on nothing
+picture 07-g1-spot-2.jpg | step g1 | outline on BUTTON btn sun down Go on down
+FAULT page.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect')
+picture 08-failed.jpg | step live | outline on nothing
+milliseconds from the evidence to its mark []
+counts {"moveOn":0,"decisions":2,"nexts":5,"longestWait":0,"firstAction":44.1,"failed":0}
+record {}
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/5-final-descent/pictures/v1-careless-1280x720-20261223-021617/sheet.jpg | pictures 8 | slips 0 | faults 1

@@ -1,0 +1,9 @@
+as it is 1544
+["QS SKIES SPEED THREE back cam canvas cur drawSky ease fit glide glowMarks hitBox hot hover newScene plate project renderer resize run setScene skyT start tw view wait",1019,153040]
+no shadow update 674
+half size 205
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/2-biggest-tomato-challenge/pictures/probe-1280x720-20261223-024816/sheet.jpg

@@ -1,0 +1,24 @@
+/* Community Planners, the opening. The layer #lay is the picture of the brief, 1280 by 570, laid over the 3D picture and scaled with it, so every place below is a place of the brief. */
+#lay { position: absolute; left: 0; top: 0; width: 1280px; height: 570px; transform-origin: 0 0; pointer-events: none; font-family: var(--ui-body, Inter, system-ui, sans-serif); color: #2a2430; }
+#lay > * { position: absolute; }
+#lay .hot { pointer-events: auto; }
+body { user-select: none; -webkit-user-select: none; }   /* a double click never marks the words */
+body.noglass .disc-glass { visibility: hidden; }
+/* the band: Florence's discovery glass stands at her feet, so her words begin to the right of it */
+.band .say { padding-left: 34px; }
+.band .say p:last-child { margin-bottom: 0; }
+.band .tray { max-width: none; flex: none; flex-wrap: nowrap; align-items: center; gap: 12px; }
+.band .btn.small { min-height: 44px; padding: 0 16px; font-size: 16px; }
+.band .btn.pause { display: inline-flex; align-items: center; gap: 10px; }
+/* each neighbour is pressed as a whole; the yellow ring at the feet shows that it can be, and the turning outline goes round the ring of the next one */
+.whom { padding: 0; border: 0; background: none; cursor: pointer; }
+#lay .nx { pointer-events: none; border-radius: 50%; transform: translate(-50%, -50%); }
+/* a neighbour's words: a paper bubble above the group, with its tail to the one who speaks */
+.bubble { width: 300px; box-sizing: border-box; padding: 12px 16px 13px; background: #fffaf0; border-radius: 14px; font: 600 18px/24px var(--ui-body, Inter, sans-serif); box-shadow: 0 3px 8px rgba(40, 24, 10, .3); }
+.bubble::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -14px; margin-left: -9px; border: 9px solid transparent; border-top: 15px solid #fffaf0; border-bottom: 0; }
+/* the briefing: a sheet of paper with a red pin and a curled corner. The place at its top right corner is kept for a speaker button */
+#brief { left: 380px; top: 140px; width: 520px; height: 220px; box-sizing: border-box; padding: 26px 58px 20px 30px; font: 600 23px/33px var(--ui-body, Inter, sans-serif); display: flex; align-items: center; filter: drop-shadow(0 3px 4px rgba(60, 34, 12, .35)); }
+#brief::before { content: ''; position: absolute; inset: 0; background: #fffaf0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px), calc(100% - 46px) 100%, 0 100%); }
+#brief i.pin { position: absolute; left: 254px; top: -6px; width: 13px; height: 13px; background: #c8372e; border-radius: 2px; }
+#brief i.curl { position: absolute; right: 0; bottom: 0; width: 46px; height: 46px; background: linear-gradient(135deg, #d8bd8a, #fff6dd 55%); clip-path: polygon(0 0, 100% 0, 0 100%); }
+#brief p { margin: 0; position: relative; }

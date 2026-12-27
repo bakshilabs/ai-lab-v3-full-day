@@ -1,4 +1,5 @@
-// The AI Lab series: one welcome and twelve parts (chapter 1, parts 1 to 6; chapter 2, parts 7 to 12). The start page (start.html, js/hub.js), the welcome film
+// The AI Lab series: one welcome and nineteen parts in three chapters (chapter 1, parts 1 to 6 with Community Planners, which has no number, second; chapter 2, parts 7 to 12;
+// chapter 3, parts 13 to 18). The start page (start.html, js/hub.js), the welcome film
 // (js/welcome.js) and the tests all read this one list. Pure: no page, no 3D. tests/series.test.mjs.
 export const WELCOME_KEY = 'ecotown.welcome'; export const SAVE_KEY = 'ecotown.save.v3';
 
@@ -8,6 +9,11 @@ export const PARTS = [
   { id: 'town', n: 1, icon: '🏡', title: 'Eco Town', time: 'about an hour', query: '?part=town', href: 'eco-town/concepts/game/index.html',
     blurb: 'Plan six places in a new town with Florence, your AI helper. Ask her for plans, test them in the town, then choose the best one.',
     how: ['Tap a word for each gap, then ask Florence for plans.', 'Press the big button to test every plan in the town.', 'Choose a plan, then build it. Each place joins your town.'] },
+  // Community Planners comes straight after Eco Town and has no number (n: null), as on the world map (docs/redesign/START-PAGE-NINETEEN-PLAN.md). A page of its own, so no query.
+  // Its words, and those of games 13 to 18 below, were written by a Sonnet 5.5 agent on 27 December 2026 (docs/redesign/START-PAGE-WORDS-PARTS-13-18-AND-PLANNERS.md).
+  { id: 'planners', n: null, icon: '🏘️', title: 'Community Planners', time: 'about an hour', href: 'eco-town/concepts/community-planners/game/index.html',
+    blurb: 'Plan a new neighbourhood on an old bus yard with Florence, your AI helper. Give her a goal, test her plan on the five new neighbours, then change it.',
+    how: ['Click Start on the title screen. After level 1, pick each new level on the game’s map. Each level opens the next.', 'Click and drag to place buildings and change their height, and to choose what the coins pay for.', 'Look at how each neighbour feels about your plan before you keep it.'] },
   // City Streets is the second game (owner, 30 Nov 2026): the six playable parts of the redesign, joined into one game. Its id stays 'roads'. The words on this card are placeholders written by Claude, not yet by OpenAI.
   { id: 'roads', n: 2, icon: '🚌', title: 'City Streets', time: 'about an hour', query: '?module=roads', href: 'eco-town/concepts/city-streets/game/index.html',
     blurb: 'Help a busy district get moving with Florence, your AI helper. Plan a bus route, lay out a street, test a self-driving shuttle and run a Monday morning.',
@@ -43,6 +49,26 @@ export const PARTS = [
     how: ['Click Start on the title screen. Then pick a level on the valley map. Each level opens the next.', 'Click on a machine’s answer to see which reports it used.', 'Choose to let it go ahead, to look first, or to change it.'] },
   { id: 'rocket', n: 12, icon: '🚀', title: 'Rocket Base', time: 'about an hour', href: 'eco-town/concepts/rocket-base/game/index.html', blurb: 'Get a rocket ready to fly with Florence, your AI helper. Test it in strange conditions, then decide whether it is safe to go.',
     how: ['Click Start on the title screen. Then pick a level on the base map. Each level opens the next.', 'Click to run each test and pin what you find on the Evidence Wall.', 'When a warning comes, look closer before you decide.'] },
+  // Space Station, Mars Landing, Mars Base, Mars Farm, Mars Signal Crisis and Mars Mayor are games 13 to 18, chapter 3 (built 22 to 25 Dec 2026; added to the start page 27 Dec 2026).
+  // Their ids are the ids of the map of Mars (ORDER3 in docs/redesign/concepts/world/state.js). Pages of their own (href), so no query.
+  { id: 'station', n: 13, icon: '🛰️', title: 'Space Station', time: 'about an hour', href: 'eco-town/concepts/space-station/game/index.html',
+    blurb: 'Join a space station crew with Florence, your AI helper. Decide which jobs suit a person, which suit the robot arm and which suit Florence.',
+    how: ['Click Start on the title screen. After the arrival, pick a level on the station map. Each level opens the next.', 'Click to catch crates, mend the station, dock a supply ship and give jobs to the team.', 'When a machine stops or goes wrong, look closely before you decide who should take over.'] },
+  { id: 'mland', n: 14, icon: '🪂', title: 'Mars Landing', time: 'about an hour', href: 'eco-town/concepts/mars-landing/game/index.html',
+    blurb: 'Land the first crew on Mars with Florence, your AI helper. Teach the camera to tell safe ground from unsafe, and take over when machines disagree.',
+    how: ['Click Start on the title screen. After the arrival, pick a level on the Landing Chart. Each level opens the next.', 'Click to sort practice pictures, check places to land and help steer the lander down.', 'When two instruments disagree, look at the evidence before you choose which one to trust.'] },
+  { id: 'mbase', n: 15, icon: '🏕️', title: 'Mars Base', time: 'about an hour', href: 'eco-town/concepts/mars-base/game/index.html',
+    blurb: 'Keep the first base on Mars running with Florence, your AI helper. When a machine goes wrong, follow the chain back to find where the fault began.',
+    how: ['Click Start on the title screen. After the arrival, pick a level on the base. Each level opens the next.', 'Click to test sensors, join up pipes, choose brain cards and send repairs.', 'Follow the chain from sensor to action, and look at the evidence before you change anything.'] },
+  { id: 'mfarm', n: 16, icon: '🍅', title: 'Mars Farm', time: 'about an hour', href: 'eco-town/concepts/mars-farm/game/index.html',
+    blurb: 'Grow food under a glass dome on Mars with Florence, your AI helper. A machine called Dibber chases a score, so set it to grow what people need.',
+    how: ['Click Start on the title screen. After the arrival, pick a level on the dome map. Each level opens the next.', 'Click and drag to set the controls, measure the plants and choose what Dibber’s score counts.', 'Look at the plants and the plates of food, not only at the score, before you decide.'] },
+  { id: 'signal', n: 17, icon: '📡', title: 'Mars Signal Crisis', time: 'about an hour', href: 'eco-town/concepts/mars-signal-crisis/game/index.html',
+    blurb: 'Keep messages moving between the colony’s masts with Florence, your AI helper. Find where signals came from and stop false orders being obeyed.',
+    how: ['Click Start on the title screen. After the arrival, pick a level on the ridge map. Each level opens the next.', 'Click to follow messages back, stamp false orders, set up dishes and move the levers.', 'Check where an order came in, and whether something else agrees, before you let it be carried out.'] },
+  { id: 'mayor', n: 18, icon: '🏛️', title: 'Mars Mayor', time: 'about an hour', href: 'eco-town/concepts/mars-mayor/game/index.html',
+    blurb: 'Be mayor of the first city on Mars with Florence, your AI helper. Decide what the city’s machine, Abacus, may do alone and when it must ask a person.',
+    how: ['Click Start on the title screen. After the arrival, pick a level on the city map. Each level opens the next.', 'Click to sort jobs, listen to residents and set the rules that Abacus follows.', 'Look at who each rule helps and who it leaves out before you keep it.'] },
 ];
 export const EVERYWHERE = ['“Back to my town” at the top left always takes you back.', 'The speaker button reads the words aloud.', 'Stuck? Tell your leader your badge name.'];
 
@@ -61,24 +87,27 @@ export const SCENES = [
 
 // What has been done, from the saved town (or null): for the ticks on the start page.
 // levelsDone: how many of the new Eco Town game's six levels are done on this device (null on a page that does not know); it decides the town's tick in place of the old game's save
-// partsDone: the ids of parts 2 to 12 that their own game on this device records as finished (gamesDone below); each counts as done like a finished module
-// partsStarted: the ids of parts 2 to 12 that their own game on this device records as part-way through (gamesStarted below); done wins over started
+// partsDone: the ids of the parts after Eco Town that their own game on this device records as finished (gamesDone below); each counts as done like a finished module
+// partsStarted: the ids of the parts after Eco Town that their own game on this device records as part-way through (gamesStarted below); done wins over started
 export function progress(save, welcomeSeen = false, levelsDone = null, partsDone = [], partsStarted = []) {
   const labs = save?.labs ? Object.values(save.labs).filter(Boolean).length : 0;
   const mods = { ...(save?.modules || {}) }; for (const id of partsDone || []) mods[id] = { ...(mods[id] || {}), done: true };
   for (const id of partsStarted || []) mods[id] = mods[id] || {};
   const state = (done, started) => (done ? 'done' : started ? 'started' : 'new');
   const townDone = levelsDone !== null ? levelsDone >= 6 : (labs >= 6 || !!save?.sessionDone || !!save?.completeShown);
+  // what to do next: the first unfinished part after the last finished one, so that a part passed over does not call a child back; when nothing after it is left, the first unfinished
+  // part on the page; null when all are finished (docs/redesign/START-PAGE-NINETEEN-PLAN.md, section 2). With nothing finished it is Eco Town. The welcome film is removed for now
+  // (owner 8 Dec 2026); welcomeSeen is kept so callers still work
+  const open = PARTS.filter((p) => !p.soon), isDone = (p) => (p.id === 'town' ? townDone : !!mods[p.id]?.done), last = open.map(isDone).lastIndexOf(true);
   return {
     welcome: welcomeSeen ? 'done' : 'new', hasTown: !!(save && save.cells && save.band),
     town: levelsDone !== null ? state(townDone, levelsDone > 0) : state(townDone, !!(save && save.cells && (save.cells.length || labs))),
     townNote: levelsDone === null && labs ? `${labs} of 6 missions done` : '',
     ...Object.fromEntries(PARTS.filter((p) => p.id !== 'town').map((p) => [p.id, p.soon ? 'soon' : state(!!mods[p.id]?.done, !!mods[p.id])])),
-    // what to do next: the first part not done (the welcome film is removed for now, owner 8 Dec 2026; welcomeSeen is kept so callers still work)
-    next: PARTS.find((p) => !p.soon && state(p.id === 'town' ? townDone : !!mods[p.id]?.done, false) !== 'done')?.id || null,
+    next: (open.slice(last + 1).find((p) => !isDone(p)) || open.find((p) => !isDone(p)))?.id || null,
   };
 }
-// Which of parts 2 to 12 are finished, read from each game's own record on this device (the same moment each game itself treats as finished).
+// Which of the parts after Eco Town are finished, read from each game's own record on this device (the same moment each game itself treats as finished).
 // get(key) returns the stored string or null (localStorage.getItem); nothing is written. A missing or broken record counts as not finished.
 //   roads  City Streets         "citystreets.game.v1"  the number of its seven steps that have ended: 7 when the closing has ended
 //   drone  Sky Routes           "skyroutes.game.v1"    the list of levels played: holds 6 (Your Rule Book) when finished
@@ -93,6 +122,10 @@ export function progress(save, welcomeSeen = false, levelsDone = null, partsDone
 //   port       Smart Port             "smartport.game.v1"    (port/record.js GAME_KEY)      6 is the closing
 //   rescue     Rescue Crew            "rescuecrew.game.v1"   (valley/record.js GAME_KEY)    6 is Lanterns on the Hill
 //   rocket     Rocket Base            "rocketbase.game.v1"   (game/game.js GAME_KEY)        6 is the closing
+//   planners   Community Planners     "planners.game.v1"     its list of finished steps holds 7, the closing
+//   chapter 3: each game keeps { done: [...], complete: true or false } and is finished when complete is true. It is also finished when its rewards record (the same key with
+//   .rewards.v1 in place of .game.v1) has once === true, so that it stays Done while the child replays it (docs/redesign/concepts/mars-chapter/shell/attempt.js)
+//   station "spacestation.game.v1", mland "marslanding.game.v1", mbase "marsbase.game.v1", mfarm "marsfarm.game.v1", signal "marssignal.game.v1", mayor "marsmayor.game.v1"
 //   The same tests are in docs/redesign/concepts/world/state.js (DONE and STARTED), which the world map uses.
 const steps = (v) => (Array.isArray(v) ? v : Array.isArray(v?.done) ? v.done : []);
 export const GAME_DONE = {
@@ -107,11 +140,21 @@ export const GAME_DONE = {
   port: ['smartport.game.v1', (v) => steps(v).includes(6)],
   rescue: ['rescuecrew.game.v1', (v) => steps(v).includes(6)],
   rocket: ['rocketbase.game.v1', (v) => steps(v).includes(6)],
+  planners: ['planners.game.v1', (v) => steps(v).includes(7)],
+  station: ['spacestation.game.v1', (v) => v?.complete === true],
+  mland: ['marslanding.game.v1', (v) => v?.complete === true],
+  mbase: ['marsbase.game.v1', (v) => v?.complete === true],
+  mfarm: ['marsfarm.game.v1', (v) => v?.complete === true],
+  signal: ['marssignal.game.v1', (v) => v?.complete === true],
+  mayor: ['marsmayor.game.v1', (v) => v?.complete === true],
 };
+// the rewards records of chapter 3: once === true means that the game has been finished at least once on this device
+export const GAME_REWARDS = { station: 'spacestation.rewards.v1', mland: 'marslanding.rewards.v1', mbase: 'marsbase.rewards.v1', mfarm: 'marsfarm.rewards.v1', signal: 'marssignal.rewards.v1', mayor: 'marsmayor.rewards.v1' };
 export function gamesDone(get) {
-  return Object.entries(GAME_DONE).filter(([, [key, fin]]) => { try { return !!fin(JSON.parse(get(key) || 'null')); } catch { return false; } }).map(([id]) => id);
+  const holds = (key, test) => { try { return !!test(JSON.parse(get(key) || 'null')); } catch { return false; } };
+  return Object.entries(GAME_DONE).filter(([id, [key, fin]]) => holds(key, fin) || (!!GAME_REWARDS[id] && holds(GAME_REWARDS[id], (v) => v?.once === true))).map(([id]) => id);
 }
-// Which of parts 2 to 12 are part-way through: at least one of its steps or levels has ended on this device, read from the same records as GAME_DONE
+// Which of the parts after Eco Town are part-way through: at least one of its steps or levels has ended on this device, read from the same records as GAME_DONE
 // (docs/redesign/START-PAGE-STARTED-STATE.md). Nothing is written. A missing or broken record counts as not started.
 export const GAME_STARTED = {
   roads: ['citystreets.game.v1', (v) => Number.isInteger(v) && v >= 1],
@@ -125,6 +168,13 @@ export const GAME_STARTED = {
   port: ['smartport.game.v1', (v) => steps(v).length >= 1],
   rescue: ['rescuecrew.game.v1', (v) => steps(v).length >= 1],
   rocket: ['rocketbase.game.v1', (v) => steps(v).length >= 1],
+  planners: ['planners.game.v1', (v) => steps(v).length >= 1],
+  station: ['spacestation.game.v1', (v) => Array.isArray(v?.done) && v.done.length >= 1],
+  mland: ['marslanding.game.v1', (v) => Array.isArray(v?.done) && v.done.length >= 1],
+  mbase: ['marsbase.game.v1', (v) => Array.isArray(v?.done) && v.done.length >= 1],
+  mfarm: ['marsfarm.game.v1', (v) => Array.isArray(v?.done) && v.done.length >= 1],
+  signal: ['marssignal.game.v1', (v) => Array.isArray(v?.done) && v.done.length >= 1],
+  mayor: ['marsmayor.game.v1', (v) => Array.isArray(v?.done) && v.done.length >= 1],
 };
 export function gamesStarted(get) {
   return Object.entries(GAME_STARTED).filter(([, [key, fin]]) => { try { return !!fin(JSON.parse(get(key) || 'null')); } catch { return false; } }).map(([id]) => id);
@@ -158,6 +208,20 @@ export const TALK = {
     s: ['Where did a machine give a wrong answer even though it sounded very sure?', 'How did you tell an old report from a new one, and a stuck sensor from a working one?', 'Why is letting everything go ahead, or checking everything, the wrong rule?', 'Who is responsible for an important decision when a machine has given its advice?'] },
   rocket: { j: ['Why is one test that passes not enough to say a rocket is ready?', 'What does a warning mean, and what should you do first?', 'Which test found something that an ordinary test would have missed?', 'When you were not sure, what did you decide, and why was that a good decision?'],
     s: ['Why did you test the rocket in strange conditions as well as ordinary ones?', 'How did you tell a sensor that was drifting from a real problem?', 'What should the rocket do by itself in an emergency, and what should it leave to a person?', 'How did the evidence from your four tests help you decide Go, Wait or No-Go?'] },
+  planners: { j: ['What goal did you give Florence, and what did you change after you tested her plan?', 'Which neighbour was not happy with a plan, and what did you do to help them?', 'Why could you not have everything you wanted at once?', 'Whose needs were the hardest to fit in, and how did you choose what to do?'],
+    s: ['How did changing the goal change the plan that Florence drew?', 'When two neighbours needed different things, how did you decide between them?', 'How did what really happened in a season compare with Florence’s forecast?', 'Who should decide what makes a neighbourhood a good place to live, and why?'] },
+  station: { j: ['Which jobs did the robot arm do well, and why did it miss the loose strap?', 'Why did Autodock need you to take over?', 'What did the Sorter need when it met a sample it had never seen?', 'Which job was best for a person, and which was best for Florence?'],
+    s: ['Why can a machine repeat a steady catch well but struggle when something changes?', 'Why should a machine that meets something new stop and hand it to a person?', 'How did you decide who should do each job: a person, a robot or Florence?', 'What did the team do better together than any one member could do alone?'] },
+  mland: { j: ['What did Beady learn from the practice pictures, and why was that not enough on Mars?', 'Why did Petrel need more than one instrument?', 'How did you find out which instrument had been fooled?', 'When did you take over from the landing guide, and what made you do it?'],
+    s: ['Why could Beady be very confident about ground and still be mistaken?', 'Why do instruments that measure in different ways make a landing safer?', 'When is “I do not know yet, let us look again” a good answer?', 'What should an automatic pilot do alone, and when should a person step in?'] },
+  mbase: { j: ['Which sensor was giving Keeper the wrong idea, and how did you find out?', 'What are the five stages from a sensor to an action?', 'Why can changing a part that is not broken make things worse?', 'In the night, what was the one cause of all the troubles?'],
+    s: ['Where did each fault begin: at a sensor, in the data or in a brain card?', 'Why can a good brain make a bad decision when its data is in the wrong place?', 'Why is it better to follow the evidence back than to guess at a repair?', 'Keeper was sure of its readings. What would you add so that someone notices a fault sooner?'] },
+  mfarm: { j: ['What did Dibber do when its score only counted the biggest tomato?', 'What shortcuts did you find in Dibber’s logbook?', 'What did you choose for Dibber’s score to count, and what did it grow then?', 'Why is a high score not the same as a good harvest?'],
+    s: ['How can a machine do exactly what its score says and still miss what people wanted?', 'Why is it hard to choose one number that shows that a job has been done well?', 'Which things did you decide Dibber should never do, however high the score, and why?', 'Why should a new goal be tested over a whole season before people trust it?'] },
+  signal: { j: ['How did you find where a strange message came from?', 'Why could a message with the right crest still be false?', 'What did you check before you let an order be carried out?', 'How did you keep messages moving when one mast could not be used?'],
+    s: ['Why does the way a message looks not tell you who sent it?', 'What is the risk of stopping every order, and what is the risk of obeying every one?', 'Why can a second way of checking, such as a gauge, show that an order is false?', 'What rule did you write for the machines, and what did it let through or stop?'] },
+  mayor: { j: ['Which jobs did you let Abacus do alone, and which did a person need to decide?', 'Who was left out by a rule, and how did you find out?', 'Why did Abacus do something silly when it was following its rule?', 'What limits did you give Abacus, and how can a resident ask for a decision to be checked?'],
+    s: ['Why can a rule that makes one number look good still be unfair to some people?', 'How did you decide what a machine may do alone and what it must ask about?', 'Who is responsible when a machine follows a bad rule?', 'Why should people be able to ask why a decision was made and have it checked again?'] },
 };
 // The part after this one in the day, or null at the end (for the break screen).
 // "Jobs that use this" (docs/curriculum.md): the last screen before the talk. [icon, job, what the person does (8–12), (13–17)].
@@ -203,6 +267,27 @@ export const JOBS = {
   rocket: [['🚀', 'Test director', 'Leads the checks before a rocket flies.', 'Leads launch tests, weighs the evidence and makes the final Go or No-Go decision.'],
     ['🛰️', 'Flight engineer', 'Looks after the machines that steer a rocket.', 'Designs and tests the navigation and control systems, and decides what they do when something fails.'],
     ['🔩', 'Launch technician', 'Checks and mends the parts of a rocket.', 'Inspects, tests and repairs rocket parts and sensors, and reports anything unusual.']],
+  planners: [['📐', 'Architect', 'Designs homes and other buildings for the people who will use them.', 'Designs buildings around what people need, within limits on space and money, and checks that they are safe.'],
+    ['🌳', 'Landscape designer', 'Plans parks and gardens where people and nature can live well.', 'Designs outdoor places with plants, paths and drainage, so that they are pleasant and cope with heavy rain.'],
+    ['🤝', 'Community worker', 'Listens to local people and helps them make their area better.', 'Brings neighbours together, finds out what different people need and helps them agree on changes.']],
+  station: [['🧑‍🚀', 'Astronaut', 'Lives and works in space, and mends things outside the station.', 'Runs experiments and repairs a spacecraft, and takes over when something unexpected happens.'],
+    ['🦾', 'Robot engineer', 'Builds robots and teaches them to do careful jobs.', 'Designs and tests robot arms, and decides which jobs they can do safely without a person.'],
+    ['🎧', 'Flight controller', 'Watches a spacecraft from Earth and helps its crew.', 'Monitors a spacecraft’s systems from the ground and advises the crew when a warning appears.']],
+  mland: [['🚀', 'Spacecraft engineer', 'Builds and tests the craft that travel to other planets.', 'Designs landers and their instruments, and tests how they behave when conditions are not as expected.'],
+    ['🗺️', 'Map maker', 'Makes maps that show what the ground is like.', 'Turns pictures and measurements from above into maps that show slopes, rocks and safe places.'],
+    ['🪨', 'Geologist', 'Studies rocks and ground to learn what they are like.', 'Studies rocks and landforms, and advises where it is safe to land, build and explore.']],
+  mbase: [['🫧', 'Life support engineer', 'Looks after the machines that give a crew air, water and warmth.', 'Designs and maintains the air, water and heating systems that people depend on in space.'],
+    ['🔧', 'Repair engineer', 'Finds out why a machine has stopped working and mends it.', 'Traces a fault through sensors, wiring and software, and repairs the part that caused it.'],
+    ['🦺', 'Safety inspector', 'Checks that places and machines are safe for people.', 'Inspects systems, looks into what caused a failure and recommends how to stop it happening again.']],
+  mfarm: [['🧑‍🌾', 'Farmer', 'Grows food and decides what a good harvest should be.', 'Runs a farm, balancing how much is grown against its quality, the water used and the health of the crops.'],
+    ['🌱', 'Plant scientist', 'Studies what plants need to grow well.', 'Tests how light, water, heat and feed change the way crops grow, including in unusual places.'],
+    ['💻', 'Computer programmer', 'Writes the instructions that tell a machine what to do.', 'Writes and tests software, and checks that a program does what people meant and not only what was written.']],
+  signal: [['🔌', 'Network engineer', 'Builds and looks after the links that let computers talk.', 'Designs and maintains networks with more than one route, so that messages still arrive when a part fails.'],
+    ['📻', 'Radio engineer', 'Sets up the masts and dishes that send signals.', 'Plans, installs and repairs radio equipment, and works out why a signal is weak or damaged.'],
+    ['🛡️', 'Computer security specialist', 'Stops people and machines from being tricked by false messages.', 'Protects computer systems, checks where messages really come from and looks into attacks.']],
+  mayor: [['🏛️', 'Mayor', 'Leads a town or city and helps decide what is best for people.', 'Represents a town or city, weighs different people’s needs and answers for the decisions that are made.'],
+    ['🗳️', 'Councillor', 'Is chosen by local people to speak for them.', 'Listens to residents, votes on local rules and services, and checks that decisions are fair.'],
+    ['🚨', 'Emergency planner', 'Plans what to do when something goes badly wrong.', 'Plans how a city keeps water, power and safety going during storms and breakdowns.']],
 };
 // The part after this one, for the break screen (null after the last part of the day).
 // the address that opens a part: the new Eco Town game has its own page, the other parts open in the game page

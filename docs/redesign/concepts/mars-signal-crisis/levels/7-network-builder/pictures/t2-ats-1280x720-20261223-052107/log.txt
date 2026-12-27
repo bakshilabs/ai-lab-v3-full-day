@@ -1,0 +1,6 @@
+picture 01-satellites.jpg | satellites | next: nothing | This stretch of Mars is yours. Build a network on it in any way you like.
+picture 02-open.jpg | open | next: shelf-mast | This stretch of Mars is yours. Build a network on it in any way you like.
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":7668.5999999996275}
+record {"pieces":[],"paint":{},"sats":[],"signal":{"colour":"sky","shape":"round"},"sending":["green"]}
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/7-network-builder/pictures/t2-ats-1280x720-20261223-052107

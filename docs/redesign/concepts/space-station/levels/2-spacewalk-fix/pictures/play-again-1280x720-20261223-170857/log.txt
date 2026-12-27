@@ -1,0 +1,53 @@
+picture 01-told-1.jpg step told-1
+picture 02-told-2.jpg step told-2
+picture 03-told-3.jpg step told-3
+picture 04-bobbin-turns.jpg step bobbin
+picture 05-bobbin-stops.jpg step bobbin
+picture 06-slip-limits.jpg step look
+picture 07-card.jpg step look
+picture 08-look-stub.jpg step look
+picture 09-look-bracket.jpg step look
+picture 10-look-edge.jpg step look
+picture 11-bolt.jpg step bolt
+picture 12-bolt-spanner.jpg step bolt
+picture 13-help-lamp.jpg step bolt
+picture 14-bolt-pliers.jpg step bolt
+picture 15-panel.jpg step panel
+picture 16-both-chosen.jpg step panel
+picture 17-tried-zara-both.jpg step tried
+picture 18-works-chosen.jpg step panel
+picture 19-tried-works.jpg step tried
+picture 20-slip-support.jpg step corner
+picture 21-corner-bolts.jpg step corner
+picture 22-tape-fitted.jpg step corner
+picture 23-tape-shaken.jpg step corner
+picture 24-strap-fitted.jpg step corner
+picture 25-strap-shaken.jpg step corner
+picture 26-clamp-fitted.jpg step corner
+picture 27-clamp-shaken.jpg step corner
+picture 28-done.jpg step done
+picture 29-again-stops.jpg step bobbin
+picture 30-look-stub.jpg step look
+picture 31-look-bracket.jpg step look
+picture 32-bolt.jpg step bolt
+picture 33-bolt-bar.jpg step bolt
+picture 34-pliers-slip.jpg step bolt
+picture 35-panel.jpg step panel
+picture 36-both-chosen.jpg step panel
+picture 37-tried-zara-both.jpg step tried
+picture 38-bobbin-bar-chosen.jpg step panel
+picture 39-tried-bobbin-bar.jpg step tried
+picture 40-works-chosen.jpg step panel
+picture 41-tried-works.jpg step tried
+picture 42-corner-bolts.jpg step corner
+picture 43-strap-fitted.jpg step corner
+picture 44-strap-shaken.jpg step corner
+picture 45-done.jpg step done
+picture 46-end.jpg step end
+counts {"moveOn":8,"decisions":40,"nexts":8,"firstAction":22.1,"longestWait":21.2}
+seconds on the level clock, held places left out 560
+stored {"walk":{"first":{"bolt":{"tool":"pliers","help":"lamp","tries":2},"panel":{"tried":["zara-holds-zara-bar"],"worked":"bobbin-holds"},"corner":{"fastening":"clamp","held":true,"gap":0,"measured":true},"looks":["stub","bracket","edge"],"bolts":6,"byHand":3},"shown":{"bolt":{"tool":"pliers","help":"none","tries":3},"panel":{"tried":["zara-holds-zara-bar","zara-holds-bobbin-bar"],"worked":"bobbin-holds"},"corner":{"fastening":"strap","held":false,"gap":4,"measured":false},"looks":["stub","bracket"],"bolts":6,"byHand":3}}}
+discoveries {"v":1,"got":{"walk.limits":1,"walk.roles":1,"walk.support":1},"card":0,"told":0}
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/2-spacewalk-fix/pictures/play-again-1280x720-20261223-170857/sheet.jpg
+no page errors

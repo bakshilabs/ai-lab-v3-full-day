@@ -1,0 +1,20 @@
+toy rover: answered the click
+toy person: answered the click
+toy person: answered the click
+toy person: answered the click
+toy person: answered the click
+5 toys answered
+5 of 5 toys were in the open
+picture 01-toys.jpg | It is 02:10, and the lights, the heat, the air and the water all changed in the same minute.
+picture 02-a-healthy-stage.jpg | This is the sensor stage of the heat line. Look at what went in and what came out.
+picture 03-paused.jpg | This pipe brings the power message from a sensor outside.
+the clock stood at 0 while the game was paused
+picture 04-triangle-in-hand.jpg | This pipe brings the power message from a sensor outside.
+picture 05-shown.jpg | Hold the mouse button and brush across the glass, or click on the glass.
+picture 06-backup.jpg | Scoot will brush the sensor every evening, so that dust does not build up.
+counts {"nexts":2,"moveOn":1,"decisions":4,"tests":1,"firstAction":124.73029999999702,"longest":46.60510000000149,"seconds":484.328700000003}
+record {"opened":["heat.sensor"],"brains":0,"followed":true,"sawSensor":false,"sawBattery":false,"marks":["power.sensor"],"wasted":0,"seconds":1,"lowest":{"heat":8,"water":8,"air":8},"lost":0,"backup":"pip","complete":true}
+steps start dark told-1 control control follow mast scoot-out brush recover backup end-words
+on the device {"night":{"opened":["heat.sensor"],"brains":0,"followed":true,"sawSensor":false,"sawBattery":false,"marks":["power.sensor"],"wasted":0,"seconds":1,"lowest":{"heat":8,"water":8,"air":8},"lost":0,"backup":"pip","complete":true}} | {"done":[6],"complete":true,"attempt":1} | 
+picture 07-second-visit.jpg | The board shows all three lines. You can click any tile to open it.
+No faults.

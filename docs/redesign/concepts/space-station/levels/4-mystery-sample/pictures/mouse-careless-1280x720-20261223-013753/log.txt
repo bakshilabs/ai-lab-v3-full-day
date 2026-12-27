@@ -1,0 +1,4 @@
+FAULT no button hold; the level is at told-3 with look magnet water lamp jar0 jar1 jar2 jar3 jar4 jar5 jar6 back showme
+picture 01-fault.jpg step told-3
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/levels/4-mystery-sample/pictures/mouse-careless-1280x720-20261223-013753/sheet.jpg
+no page errors

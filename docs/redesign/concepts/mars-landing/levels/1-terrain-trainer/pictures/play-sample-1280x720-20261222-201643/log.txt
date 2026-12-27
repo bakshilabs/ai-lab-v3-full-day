@@ -1,0 +1,35 @@
+picture 01-title.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 03-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 04-told-3.jpg | step told-3 | outline on BUTTON tt-card can next e1
+picture 05-told-3-show-me.jpg | step told-3 | outline on nothing
+picture 06-told-3-done.jpg | step told-3 | outline on BUTTON btn sun ins-next Next
+picture 07-sort-1-beady-says.jpg | step sort-1 | outline on nothing
+picture 08-sort-1-result.jpg | step sort-1 | outline on BUTTON btn sun ins-next Next
+Florence: You and Beady both said safe, with Beady’s confidence at 99. The side view shows the lander standing level.
+picture 09-sort-2-beady-says.jpg | step sort-2 | outline on nothing
+picture 10-sort-2-result.jpg | step sort-2 | outline on BUTTON btn sun ins-next Next
+Florence: You and Beady both said not safe, with Beady’s confidence at 99. The side view shows the lander rocking on a boulder.
+picture 11-sort-3-beady-says.jpg | step sort-3 | outline on nothing
+picture 12-sort-3-result.jpg | step sort-3 | outline on BUTTON btn sun ins-next Next
+Florence: You and Beady both said not safe, with Beady’s confidence at 99. The side view shows the lander tipping on the crater edge.
+picture 13-sort-4-beady-says.jpg | step sort-4 | outline on nothing
+picture 14-sort-4-result.jpg | step sort-4 | outline on BUTTON btn sun ins-next Next
+Florence: You and Beady both said safe, with Beady’s confidence at 99. The side view shows a slope, so this ground is not safe.From straight above at midday, a slope hardly shows.
+picture 15-sort-5-beady-says.jpg | step sort-5 | outline on nothing
+picture 16-sort-5-result.jpg | step sort-5 | outline on BUTTON btn sun ins-next Next
+Florence: You and Beady both said not safe, with Beady’s confidence at 73. The side view shows flat ground, so this ground is safe.Dark ground can be flat and firm.
+picture 17-row-first-running.jpg | step row-first | outline on BUTTON btn sun ins-next Next
+picture 18-row-first.jpg | step row-first | outline on BUTTON btn sun ins-next Next
+count: 2 ticks, and the words say "Beady was right about 2 of 6."
+picture 19-look.jpg | step look | outline on BUTTON btn sun b-plate next plate
+picture 20-pair.jpg | step look | outline on BUTTON btn sun b-plate next plate
+picture 21-slip.jpg | step look | outline on BUTTON btn sun ins-next Next
+picture 22-looked.jpg | step look | outline on BUTTON btn sun ins-next Next
+picture 23-shelf-forward.jpg | step look | outline on BUTTON btn sun ins-next Next
+picture 24-drawer.jpg | step drawer | outline on nothing
+picture 25-drawer-tipped-up.jpg | step drawer | outline on nothing
+picture 26-frames-full.jpg | step drawer | outline on nothing
+FAULT page.waitForFunction: Timeout 120000ms exceeded.
+picture 27-failed.jpg | step drawer | outline on nothing
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/1-terrain-trainer/pictures/play-sample-1280x720-20261222-201643/sheet.jpg | pictures 27 | slips 1 | faults 1

@@ -1,0 +1,36 @@
+// Mars Landing: the ledger of Florence's discovery glass (DIRECTION.md, section 9), for the shared module ../../discovery/, which is not changed here.
+// Fifteen events, three for each of the five mini-games, worth 5, 5 and 10. `level` is the index in LEVELS of layout.js. `for` says to a builder what earns it;
+// `why` and `clue` are copied word for word from ../WORDS-WRITTEN.md, "The discovery book", and the card's text from W8.17. Ids are never renamed after release.
+//   import { found, glass } from '../../../discovery/discovery.js';   import { DISCOVERIES } from '../../basin/discoveries.js';   found(DISCOVERIES, 'tt-look', { at })
+export const DISCOVERIES = { game: 'mars-landing', key: 'marslanding.discovery.v1', events: [
+  { id: 'tt-look', level: 1, points: 5, kind: 'notice', for: "the first press of Beady’s plate, with at least one picture on the stand",
+    why: "You opened what Beady looked at in a picture.", clue: "There is something on Beady’s chest that shows more about a picture." },
+  { id: 'tt-pair', level: 1, points: 5, kind: 'test', for: "the first time the stand holds one picture Beady got right and one it got wrong",
+    why: "You put a picture Beady got right beside one it did not.", clue: "Two pictures side by side can show you something that one picture cannot." },
+  { id: 'tt-shelf', level: 1, points: 10, kind: 'improve', for: "the first [Train again] after which at least one of t3 to t6 is right that was wrong on the first row",
+    why: "You added pictures to the shelf, and Beady got a new one right.", clue: "Think about which kinds of ground are missing from Beady’s shelf." },
+  { id: 'zs-two', level: 2, points: 5, kind: 'notice', for: "opening a second different check at one place",
+    why: "You checked the same place in two different ways.", clue: "One check tells you only one thing about a place." },
+  { id: 'zs-pair', level: 2, points: 5, kind: 'test', for: "the first time both clips of the compare strip hold cards of two different places",
+    why: "You held two places side by side to compare them.", clue: "It can help to see more than one place at the same time." },
+  { id: 'zs-safe', level: 2, points: 10, kind: 'improve', for: "the first accepted plan whose first choice had [Slope] or [Rocks] opened by the child before [Set the plan]",
+    why: "You chose a safe place after checking its slope or its rocks.", clue: "Something looks safe from above, so think about what else you can check." },
+  { id: 'sf-lay', level: 3, points: 5, kind: 'notice', for: "the first press of [Lay them together] while a moment is open",
+    why: "You laid the instruments’ readings together to see where they differ.", clue: "When the instruments disagree, there is a way to see all their accounts at once." },
+  { id: 'sf-test', level: 3, points: 5, kind: 'test', for: "the first use of [Swing] or [Ping twice] during a disagreement",
+    why: "You tested an instrument to see what really moved.", clue: "You can do something to the Bouncer and watch what changes." },
+  { id: 'sf-hold', level: 3, points: 10, kind: 'improve', for: "at the third moment, [Hold and check] before the doubt peg is hung",
+    why: "You held the Bouncer still and checked before you chose.", clue: "Sometimes it is best to wait and look before you decide." },
+  { id: 'ds-sky', level: 4, points: 5, kind: 'notice', for: "opening the 12:50 or the 13:00 weather picture for the first time",
+    why: "You opened a weather picture to see where the dust would go.", clue: "The ship has sent more than one picture of the weather." },
+  { id: 'ds-two', level: 4, points: 5, kind: 'test', for: "pressing [Compare the two plans] after changing the guide or the aim",
+    why: "You compared your first plan with your new one.", clue: "Once you have made a change, you can see where each plan would end." },
+  { id: 'ds-adapt', level: 4, points: 10, kind: 'improve', for: "after the dust arrives, changing the guide or the aim and reaching 1,000 metres with the ring on the aim",
+    why: "You changed the plan when the dust made the first one unsafe.", clue: "Watch what the dust does to the place you are aiming for." },
+  { id: 'fd-look', level: 5, points: 5, kind: 'notice', for: "opening Ping’s side view of any spot during the first window of gate 3, before it ends",
+    why: "You looked at Ping’s side view before you decided at the last gate.", clue: "When the light changes, look for evidence that the light cannot change." },
+  { id: 'fd-both', level: 5, points: 5, kind: 'test', for: "pressing [Show both ways] at any gate",
+    why: "You saw the guide’s way and your own way side by side.", clue: "There is a button that shows two ways down at once." },
+  { id: 'fd-right', level: 5, points: 10, kind: 'improve', for: "in one descent that lands, letting the guide carry on at gates 1 and 2 and taking over to spot 1 at gate 3",
+    why: "You let the guide carry on, and took over only when the evidence showed it mattered.", clue: "The guide is often right, so think about when it helps to take over." }],
+  card: { title: 'The Planet with Blue Sunsets', text: "On Earth, sunsets often look orange or red. On Mars, the sky near the setting Sun can appear blue! Tiny dust particles in the Martian atmosphere interact with sunlight differently, creating a spectacular sunset unlike the ones we usually see at home.", pic: '' } };

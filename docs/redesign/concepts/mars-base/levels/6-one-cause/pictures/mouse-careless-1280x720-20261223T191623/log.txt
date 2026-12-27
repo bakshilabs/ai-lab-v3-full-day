@@ -1,0 +1,13 @@
+clicked 2 times during the film
+picture 01-outlet-marked.jpg | Both of these brains were told that the power is at 0.
+picture 02-wire-tried.jpg | Emeka looked under the floor and found that the violet pipe was sound. It took 20 seconds.
+clicked 2 times during the film
+clicked 2 times during the film
+clicked 15 times during the film
+picture 03-backup.jpg | You saw what the brains had been told, you followed the violet line outside, and you brushed the dust from the sensor.
+picture 04-end-words.jpg | The base is safe, and every part of it is working together.
+counts {"nexts":4,"moveOn":1,"decisions":7,"tests":2,"firstAction":60.176,"longest":47.41919999999553,"seconds":473.058799999997}
+record {"opened":["heat.brain","air.brain"],"brains":2,"followed":true,"sawSensor":false,"sawBattery":false,"marks":["power.data","power.sensor"],"wasted":1,"seconds":24,"lowest":{"heat":8,"water":8,"air":8},"lost":0,"backup":"roof","complete":true}
+steps start dark told-1 control control control two-brains control control follow mast scoot-out brush recover backup end-words
+on the device {"night":{"opened":["heat.brain","air.brain"],"brains":2,"followed":true,"sawSensor":false,"sawBattery":false,"marks":["power.data","power.sensor"],"wasted":1,"seconds":24,"lowest":{"heat":8,"water":8,"air":8},"lost":0,"backup":"roof","complete":true}} | {"done":[6],"complete":true,"attempt":1} | 
+No faults.

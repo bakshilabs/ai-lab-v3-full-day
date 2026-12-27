@@ -1,0 +1,7 @@
+picture 01-told-1.jpg | told-1 | next: next | The Big Dish can look at one place in the sky. Your flag gave us the first mark. Where should it look?
+picture 02-plate.jpg | plate | next: run | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 03-gate.jpg | gate | next: nothing | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+counts {"moveOn":0,"next":0,"decisions":0,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":8623.099999999627}
+record null
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/6-final-challenge/pictures/t3-ats-1280x720-20261223-052138

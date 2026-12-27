@@ -1,0 +1,25 @@
+picture 01-again-wish.jpg, step wish
+picture 02-measure-0.jpg, step measure-0
+passes: the first try: the chest, the calliper and the ribbon agree (6, 6, 6)
+picture 03-measured-0.jpg, step try-1
+picture 04-try-1.jpg, step try-1
+passes: try 1: the chest, the calliper and the ribbon agree (9, 9, 9)
+picture 05-try-1-measured.jpg, step try-2
+picture 06-try-2.jpg, step try-2
+passes: try 2: the chest, the calliper and the ribbon agree (21, 21, 21)
+picture 07-try-2-measured.jpg, step carry
+picture 08-carry.jpg, step carry
+passes: by hand: the chest, the calliper and the ribbon agree (24, 24, 24)
+picture 09-by-hand.jpg, step run
+passes: by hand: the chest, the calliper and the ribbon agree (26, 26, 26)
+picture 10-by-hand.jpg, step run
+passes: by hand: the chest, the calliper and the ribbon agree (27, 27, 27)
+picture 11-by-hand.jpg, step stops
+picture 12-stops.jpg, step stops
+FAULT: stopped: nothing to press: next, and there are chest, card, story, hold, hook
+picture 13-stopped.jpg, step stops
+counts {"moveOn":0,"decisions":1,"nexts":0,"longestWait":1.4,"firstAction":36.6}
+record {}
+discoveries null
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/2-biggest-tomato-challenge/pictures/play-again-1280x720-20261223-014311/sheet.jpg

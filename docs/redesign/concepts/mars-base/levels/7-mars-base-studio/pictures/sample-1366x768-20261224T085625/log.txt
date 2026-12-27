@@ -1,0 +1,36 @@
+24 of 24 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | This ground is yours, and there is nothing to mend here. Click “I have finished” whenever you like.
+waited 3 s on told-1: the words did not change
+picture 02-told-2.jpg | Drag a room beside the dome.
+picture 03-piece-in-hand.jpg | Drag a room beside the dome.
+39 rings, from 314 to 966 across
+picture 04-first-room.jpg | Drag a room beside the dome.
+waited 3 s on first-room: the words did not change
+picture 05-build.jpg | Click a room, and I will tell you what reaches it.
+picture 06-sources.jpg | Click a room, and I will tell you what reaches it.
+picture 07-painted.jpg | Click a room, and I will tell you what reaches it.
+picture 08-sensor-lamp.jpg | Click a room, and I will tell you what reaches it.
+picture 09-lever-lights.jpg | Click a room, and I will tell you what reaches it.
+lights: what every room receives is the model's own answer
+picture 10-lever-water.jpg | Click a room, and I will tell you what reaches it.
+water: what every room receives is the model's own answer
+picture 11-lever-heat.jpg | Click a room, and I will tell you what reaches it.
+heat: what every room receives is the model's own answer
+picture 12-lever-night.jpg | Click a room, and I will tell you what reaches it.
+night: what every room receives is the model's own answer
+picture 13-one-array-off.jpg | Click a room, and I will tell you what reaches it.
+one array off: what every room receives is the model's own answer
+after three times "Undo": 7 pieces, then 6
+picture 14-undone.jpg | Click a room, and I will tell you what reaches it.
+picture 15-clear-ask.jpg | Click a room, and I will tell you what reaches it.
+picture 16-cleared.jpg | Click a room, and I will tell you what reaches it.
+picture 17-brought-back.jpg | Click a room, and I will tell you what reaches it.
+picture 18-second-visit.jpg | Click a room, and I will tell you what reaches it.
+the base is as the child left it
+picture 19-sample.jpg | Click a room, and I will tell you what reaches it.
+sample: what every room receives is the model's own answer
+counts {"nexts":0,"moveOn":0,"decisions":0,"tests":0,"firstAction":0,"longest":0,"seconds":28.473}
+record {"opened":true}
+steps build start build end
+on the device {"studio":{"opened":true}} | {"done":[7],"complete":false,"attempt":1} | 
+No faults.

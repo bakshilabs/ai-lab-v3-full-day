@@ -1,0 +1,8 @@
+picture 01-again-wish.jpg, step wish
+FAULT: stopped: nothing to press: skip, and there are next, hook
+picture 02-stopped.jpg, step wish
+counts {"moveOn":0,"decisions":0,"nexts":0,"longestWait":0,"firstAction":null}
+record {}
+discoveries null
+1 faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/2-biggest-tomato-challenge/pictures/play-again-1280x720-20261223-012447/sheet.jpg

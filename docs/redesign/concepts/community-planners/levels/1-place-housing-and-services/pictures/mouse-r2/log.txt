@@ -1,0 +1,11 @@
+ok    a double click on "Next" did not skip a page
+ok    the page about the dots came next
+ok    Florence's band has words while the third page waits
+ok    doctor was not taken on the place off the table
+ok    shop was not taken on the place off the table
+ok    Florence's band has words while Greta speaks
+ok    Greta's second sentence was not skipped by a double click
+FAULT waited 240 seconds for step round-2; the step is clear
+STOPPED stuck: step round-2
+mouse: 3 pictures, 2 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/1-place-housing-and-services/pictures/mouse-r2/sheet.jpg

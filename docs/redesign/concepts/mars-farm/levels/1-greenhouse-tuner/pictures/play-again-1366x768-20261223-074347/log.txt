@@ -1,0 +1,22 @@
+picture 01-told-1.jpg, step told-1
+picture 02-told-2.jpg, step told-2
+picture 03-told-3.jpg, step told-3
+passes: the handle of Water is under the pointer in the middle of a drag (2.8 pixels away)
+picture 04-told-3-done.jpg, step told-3
+picture 05-second-visit.jpg, step told-1
+passes: play starts at once after the skip
+picture 06-poor-tomatoes.jpg, step read
+picture 07-yusuf-set-tomatoes.jpg, step yusuf-set
+picture 08-lettuce.jpg, step lettuce
+picture 09-bolted.jpg, step read
+picture 10-yusuf-set-lettuce.jpg, step yusuf-set
+picture 11-end.jpg, step end
+passes: both cards carry Yusuf's numbers
+picture 12-tune-again.jpg, step set
+picture 13-tune-again-healthy.jpg, step read
+passes: the first result is still 0 and the last is 8
+counts {"moveOn":4,"decisions":4,"nexts":0,"longestWait":12,"firstAction":47.9}
+record {"tomato":{"tests":[{"W":2,"L":3,"H":3,"F":2,"health":8,"kg":12}],"kept":{"W":2,"L":3,"H":3,"F":2},"byKofi":false},"lettuce":{"tests":[],"kept":{"W":3,"L":2,"H":1,"F":1},"byKofi":false},"first":{"health":0},"last":{"health":8},"tries":2}
+discoveries {"v":1,"got":{"tuner.balance":1},"card":0,"told":0}
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/1-greenhouse-tuner/pictures/play-again-1366x768-20261223-074347/sheet.jpg

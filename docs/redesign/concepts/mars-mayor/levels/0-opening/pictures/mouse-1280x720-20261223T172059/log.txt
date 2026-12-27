@@ -1,0 +1,5 @@
+picture 01-skip-ride.jpg | The tram is taking us from the Big Dish to the city, where people are waiting for you.
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.
+{"step":"colour","targets":{"colour-leaf":[423.078125,462.15625,66,66],"colour-teal":[544.296875,462.15625,66,66],"colour-blue":[665.515625,462.15625,66,66],"colour-coral":[786.734375,462.15625,66,66],"colour-white":[907.9375,462.15625,66,66],"reset":[367.84375,691,235.6875,38]},"busy":false}
+picture 02-stopped.jpg | Click a colour for the city’s flag.
+1 FAULTS

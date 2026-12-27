@@ -36,7 +36,9 @@ if (B.controlWarmMesh) B.controlWarmMesh.visible = false;
 // (round 3, now the default; ?uptrail=lean east,height,lean north,radius to try others, ?uptrail=0 for the old arch) the closing's own white trail: it climbs steeply from the pad, so that the look upward can follow it
 // all the way and it reads as the path Kestrel took up; the base's leaning trail, which from the terrace looks like an arch that comes down, is hidden
 if (QS.get('uptrail') !== '0') { const U = TUNE('uptrail', [220, 900, 40, 1.6]); const [le = 220, hi = 900, ln = 40, ra = 1.6] = U; B.setTrail(false);
-  const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push(new THREE.Vector3(PX + le * t * t, 6 + hi * t, PZ - ln * t * t)); }
+  // (round 4: small faults) above t = 0.15 the lean grows no more (the trail goes on along its tangent there), so that its top no longer bends over like a hook; ?upt0=1 gives the round 3 trail back for checking
+  const T0 = +(QS.get("upt0") || 0.15), bend = (t) => (t <= T0 ? t * t : T0 * T0 + 2 * T0 * (t - T0));
+  const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push(new THREE.Vector3(PX + le * bend(t), 6 + hi * t, PZ - ln * bend(t))); }
   const curve = new THREE.CatmullRomCurve3(pts), geo = new THREE.TubeGeometry(curve, 120, ra, 12), pa = geo.attributes.position, c0 = new THREE.Vector3();
   for (let i = 0; i < pa.count; i++) { const k = Math.floor(i / 13) / 120, p = curve.getPointAt(Math.min(1, k)); c0.set(pa.getX(i), pa.getY(i), pa.getZ(i)).sub(p).multiplyScalar(1 + k * 4).add(p); pa.setXYZ(i, c0.x, c0.y, c0.z); }
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#f6f7fb', transparent: true, opacity: 0.85, depthWrite: false, fog: false })); B.g.add(m); }

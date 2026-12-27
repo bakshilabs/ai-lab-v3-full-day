@@ -1,0 +1,40 @@
+waited 3 s on invite: the words did not change
+picture 01-invite.jpg | This place is yours to build as you like. Nothing here is checked, and it will be kept for next time.
+picture 02-try.jpg | Pick up a piece from the tray and put it on a lit square.
+waited 3 s on try: the words did not change
+picture 03-dragging.jpg | Pick up a piece from the tray and put it on a lit square.
+right: the first piece was dragged on to a lit square
+the first piece stood after 32 seconds of this slow machine, the wait to read counted
+picture 04-free.jpg | People from the homes nearby are using this place.
+right: row stands at 8, 7
+right: play stands at 4, 7
+picture 05-homes-and-playground.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: tube stands at 7, 6
+right: tube stands at 6, 6
+picture 06-walkway.jpg | There is plenty of power, and everything is glowing.
+picture 07-ring.jpg | There is plenty of power, and everything is glowing.
+right: the roof of the row is painted
+picture 08-painted.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: rail stands at 6, 0
+right: rail stands at 5, 0
+right: rail stands at 4, 0
+right: stop stands at 4, 1
+picture 09-second-stop.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: the trams go only to the busiest stops
+picture 10-signpost.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+picture 11-quiet-stop.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+picture 12-signpost-turned.jpg | The gardens are lush, and the people at home wait a moment for their water.
+right: wind stands at 3, 5
+picture 13-evening.jpg | The sun’s power has faded, so the wind and the batteries are keeping the lamps on.
+picture 14-turned.jpg | The sun’s power has faded, so the wind and the batteries are keeping the lamps on.
+picture 15-cards.jpg | Pick a piece from the tray, or click an arm of the signpost to change a rule.
+right: undo went back two steps
+19 pieces at first, 28 now, 18 residents, sentences heard: Place near homes, Residents arrive, Plenty of power, Gardens first, Evening, Lamps off
+picture 16-back.jpg | This place is yours to build as you like. Nothing here is checked, and it will be kept for next time.
+right: the settlement is as it was left
+picture 17-reset-asks.jpg | This place is yours to build as you like. Nothing here is checked, and it will be kept for next time.
+right: no: nothing changed
+right: yes: the starting settlement is back
+right: the mission’s record is untouched
+picture 18-started-again.jpg | This place is yours to build as you like. Nothing here is checked, and it will be kept for next time.
+No faults.

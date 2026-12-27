@@ -1,0 +1,17 @@
+picture 01-at-told-1.jpg | step told-1 | outline on BUTTON btn sun ins-next Next
+picture 02-at-told-2.jpg | step told-2 | outline on BUTTON btn sun ins-next Next
+picture 03-at-told-3.jpg | step told-3 | outline on BUTTON tt-card can next e1
+picture 04-at-sort-1.jpg | step sort-1 | outline on BUTTON tt-card can next e1
+picture 05-at-sort-2.jpg | step sort-2 | outline on BUTTON tt-card can next e2
+picture 06-at-sort-3.jpg | step sort-3 | outline on BUTTON tt-card can next e3
+picture 07-at-sort-4.jpg | step sort-4 | outline on BUTTON tt-card can next t3
+picture 08-at-sort-5.jpg | step sort-5 | outline on BUTTON tt-card can next t4
+picture 09-at-row-first.jpg | step row-first | outline on BUTTON btn sun ins-next Next
+picture 10-at-look.jpg | step look | outline on BUTTON btn sun b-plate next plate
+picture 11-at-pair.jpg | step look | outline on BUTTON btn sun b-plate next plate
+picture 12-at-drawer.jpg | step drawer | outline on nothing
+picture 13-at-row-again-added-d1-d2-d3.jpg | step row-again | outline on BUTTON btn sun keep Keep this shelf
+picture 14-at-row-again-added-d4-d6-d7.jpg | step row-again | outline on BUTTON btn sun keep Keep this shelf
+picture 15-at-kept.jpg | step kept | outline on BUTTON btn sun ins-next Next
+picture 16-at-end.jpg | step end | outline on BUTTON btn sun ins-next Next
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-landing/levels/1-terrain-trainer/pictures/final-ats-1280x720-20261222-224950/sheet.jpg | pictures 16 | slips 0 | faults 0

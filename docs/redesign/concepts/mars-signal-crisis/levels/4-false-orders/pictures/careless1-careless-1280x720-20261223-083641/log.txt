@@ -1,0 +1,16 @@
+picture 01-after-a-double-click.jpg | try | next: card-1 | Lay a card on the lamp. You can drag it there, or click the card and then the lamp.
+ok: order 1 is at wire
+picture 02-dropped-on-nothing.jpg | try | next: card-1 | A card cannot go there. Put it on the lamp or on one of the three rails.
+ok: nothing is left in the hand
+ok: order 2 is at wire
+ok: both cards lie on the lamp
+picture 03-slip.jpg | log-none | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 04-quick-checks.jpg | gauge-lander | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 05-rovers-gone.jpg | result-1 | next: finish | Pebble and Tumble drove off to the Landing Field for nothing, and Idris had to run after them.
+missing words shown [W4.18]
+ok: order 2 is marked cross
+picture 06-sorted-again.jpg | again | next: nothing | When you sort the cards again, the results play at twice the speed.
+counts {"moveOn":0,"next":2,"decisions":5,"longestWait":8307,"repeats":0,"runs":0,"first":{"what":"next","ms":37608},"t0":11484}
+record null
+discoveries ["orders.compare","orders.inspect"]
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/4-false-orders/pictures/careless1-careless-1280x720-20261223-083641

@@ -1,0 +1,15 @@
+picture 01-invite.jpg, step invite
+passes: nothing has the outline while the child plays
+picture 02-garden.jpg, step night
+picture 03-fresh-asked.jpg, step fresh
+passes: the garden stays when the child keeps it
+passes: the bare dome has its first tomato and nothing else
+picture 04-cleared.jpg, step play
+passes: Undo brings the whole garden back
+picture 05-back-again.jpg, step play
+passes: the record of the mission is the same, byte for byte
+counts {"moveOn":0,"decisions":0,"nexts":1,"longestWait":0,"firstAction":40.5}
+record {"v":1,"tuner":{"kept":{"beads":[2,2,2,2]}},"remix":{"tries":1,"kept":{"beads":[2,2,2,2]}}}
+discoveries null
+no faults
+/home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-farm/levels/7-greenhouse-studio/pictures/play-fresh-1280x720-20261223-140657/sheet.jpg

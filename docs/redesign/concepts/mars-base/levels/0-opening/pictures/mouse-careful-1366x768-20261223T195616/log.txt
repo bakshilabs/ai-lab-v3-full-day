@@ -1,0 +1,11 @@
+0 toys answered
+0 of 0 toys were in the open
+FAULT: only 0 of 0 toys answered
+picture 01-toys.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 02-violet.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+picture 03-wheel.jpg | The base is run by its own computer, which is called Keeper. I will read out what each instrument shows and tell you which instrument showed it.
+counts {"nexts":1,"moveOn":0,"decisions":2,"tests":0,"firstAction":67.651,"longest":11.78709999999404,"seconds":105.35229999999702}
+record {"stripe":"violet","flag":"wheel"}
+steps start ride briefing stripe flag
+on the device {"mark":{"stripe":"violet","flag":"fern"}} |  | 
+1 FAULTS

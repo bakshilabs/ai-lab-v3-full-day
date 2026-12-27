@@ -1,0 +1,22 @@
+42 of 42 sentences are in WORDS-WRITTEN.md letter for letter
+picture 01-told-1.jpg | Each room has a sensor. Keeper only knows what its sensors tell it.
+picture 02-told-2.jpg | Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+picture 03-told-2-done.jpg | Drag your tester to a yellow ring. You can also click the tester and then click a ring.
+picture 04-base.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+figures at base agree with the instruments: 21, 16
+picture 05-film-repair.jpg | The old sensor showed 16, and the new sensor shows 16 too.That repair did not help, and the glass heat gauge now shows one less.
+picture 06-named-other.jpg | The old sensor showed 16, and the new sensor shows 16 too.That repair did not help, and the glass heat gauge now shows one less.
+figures at named-other agree with the instruments: 16, 16
+picture 07-named-other-again.jpg | The old sensor showed 16, and the new sensor shows 16 too.That repair did not help, and the glass heat gauge now shows one less.
+picture 08-noor.jpg | The old sensor showed 16, and the new sensor shows 16 too.That repair did not help, and the glass heat gauge now shows one less.
+picture 09-base-after.jpg | The Bunk Room sensor tells Keeper 21 degrees, and the Common Room sensor tells Keeper 16 degrees. Keeper’s alarm is on the Common Room.
+picture 10-bunk-third-step.jpg | The heat sensor in the Bunk Room shows 21 degrees.
+picture 11-named-right.jpg | The new sensor shows 9 degrees, and the old one showed 21. Holding the warm mug to the old sensor would have shown you that it was stuck.
+picture 12-slip.jpg | The sensor shows 9, and your tester beside it shows 9 too.
+the slip covers nothing that can be pressed
+picture 13-changed-air.jpg | The new sensor beside the vent shows 9, just as the old one did.That repair did not help, and the glass air gauge now shows one less.
+picture 14-changed-air-again.jpg | The new sensor beside the vent shows 9, just as the old one did.That repair did not help, and the glass air gauge now shows one less.
+FAULT: stopped: page.waitForFunction: Timeout 420000ms exceeded.
+{"step":"move","targets":{"put-vent":[850,138],"put-door":[1074,232],"put-pillar":[722,214],"put-sofa":[140,206],"lift":[847,131]},"state":{"sensor":{"bunk":9,"common":16,"water":6,"air":9,"vent":9},"tester":9,"place":"shelf","hunt":2,"clock":480,"gauges":{"air":5,"heat":10,"water":10},"step":2,"thing":"home","picked":""}}
+picture 15-stopped.jpg | The new sensor beside the vent shows 9, just as the old one did.That repair did not help, and the glass air gauge now shows one less.
+1 FAULTS

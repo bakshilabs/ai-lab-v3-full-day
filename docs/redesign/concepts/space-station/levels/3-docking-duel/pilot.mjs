@@ -1,0 +1,6 @@
+// The child at the docking screen, for play.mjs and mouse.mjs: it reads where the cross is and only clicks. byHand works out one puff at a time; marks clicks Florence's diamonds.
+export function pilot(X, M) { const { see, at, sleep } = M;
+  const place = (s, x, y) => { const [ax, ay] = s.screen.a, [bx, by] = s.screen.b, k = (by - ay) / 2 / 65; return [(ax + bx) / 2 + x * k, (ay + by) / 2 - y * k]; };
+  async function byHand(until, o = {}) { let n = 0; for (let a = 0; a < 900; a++) { const s = await see(), f = s.fly; if (until(s)) return n; if (f && f.flying && !f.auto && !(o.wait && o.wait(f))) { const T = Math.max(0.8, f.m / (o.speed || 0.6)), dx = -f.x / Math.min(T, 14) - f.vx, dy = -f.y / Math.min(T, 14) - f.vy, d = Math.hypot(dx, dy); if (d > 1.15) { await at(place(s, -dx / d * 30, -dy / d * 30)); n++; await sleep(500); continue; } } await sleep(300); } throw new Error('the craft was never docked by hand'); }
+  async function marks(until) { let n = 0; for (let a = 0; a < 900; a++) { const s = await see(); if (until(s)) return n; if (s.fly && s.fly.diamond) { await at(s.fly.diamond); n++; await sleep(250); continue; } await sleep(200); } throw new Error('the craft was never docked with the marks'); }
+  return { byHand, marks, place }; }

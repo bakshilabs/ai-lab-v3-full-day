@@ -1,0 +1,12 @@
+picture 01-told-1.jpg | told-1 | next: next | The lamp, the sent log and the gauges on this desk can each check an order.
+picture 02-lamp-two.jpg | lamp-two | next: log | The two routes are side by side. One begins at the Landing Field, and the other begins at the sky bowl on Canyon Mast.
+picture 03-dish-log.jpg | dish-log | next: card-3 | When you have decided, put the card on one of the three rails. You can take it back again.
+picture 04-result-1.jpg | result-1 | next: finish | Pebble and Tumble stayed parked in the garage.
+missing words shown [W4.18]
+FAULT page error: Cannot read properties of undefined (reading 'rail')     at http://localhost:9485/concepts/mars-signal-crisis/levels/4-false-orders/level.js:77:181
+FAULT stopped: page.waitForFunction: Timeout 240000ms exceeded.
+picture 05-stopped.jpg | result-2 | next: nothing | When you have decided, put the card on one of the three rails. You can take it back again.
+counts {"moveOn":0,"next":0,"decisions":5,"longestWait":0,"repeats":0,"runs":0,"first":null,"t0":12335.799999999814}
+record null
+discoveries ["orders.compare","orders.inspect"]
+2 faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/4-false-orders/pictures/t1-ats-1280x720-20261223-044749

@@ -69,6 +69,7 @@ const W = {
   marla: 'I will keep an eye on the pads myself for now.',
   finnCold: 'This cold box is warm. Its plug is on the ground.', loftyCold: 'Tally plugs in the cold boxes.', tallyCold: 'The pad has a plug. Lofty sets the box down beside it.',
   tag: 'Plug in a cold box while it waits on the pad.', plug: 'Each agent thought this was the other one’s job, so nobody did it. A tag hangs on one hook. Give it to one of them.',
+  plugFirst: 'One more thing is wrong on the pads, so listen to all three of them.',
   mine: 'Mine.', marlaNo: 'I cannot stand on the quay all day.', owner: 'Now the job has one owner. It does not matter much which of them it is. It matters that it is one of them.',
   next: 'Next', play: 'Play again', map: 'Go to the map of the port',
   end: 'Your box is on its way to the city. Every agent did its own job. The trouble was in a message between two of them, and you mended the message.',
@@ -360,6 +361,8 @@ async function keepIt() { if (ST.step !== 'result') return; C.moveOn++; const tr
   const car = Wd.car, P3 = PADS[3], from = new THREE.Vector3(P3.x + 0.4, 0, P3.z - 10), at = new THREE.Vector3(P3.x, 0, P3.z); car.rotation.y = Math.PI / 2; car.position.copy(from);
   await tw(1.2, (k) => car.position.lerpVectors(from, at, ease(k))); car.carry(Wd.b07); sound('crane', { gain: 0.3 });
   await tw(1.4, (k) => car.position.lerpVectors(at, from, ease(k))); car.position.copy(car.userData.home); car.rotation.y = car.userData.homeRot;
+  // the play script may hold the mended scene for its picture (PROUD-PLAN round 4 item 4); a child's game never sets holdMended
+  window.port.atMended = true; while (window.port.holdMended) await wait(0.1); window.port.atMended = false;
   await wait(r.mended ? 0.4 : 1.2); bubble('marla', null); toPlug(); }
 
 // ---- the cold box: a job with no owner, and the tag that gives it one ----------------------------------------------------------------------------------------
@@ -368,7 +371,7 @@ async function keepIt() { if (ST.step !== 'result') return; C.moveOn++; const tr
 const PLUG_CAM = { eye: [-0.6, 1.9, 0.4], at: [-4.5, 2.4, 13.0], fov: 58 };
 const TAG_AT = [-3.0, 0.1, 7.2];
 let tag3d = null, proofRun = 0;
-async function toPlug() { ST.step = 'plug'; ST.tag = null; clearBubbles(); flo([]);
+async function toPlug() { ST.step = 'plug'; ST.tag = null; clearBubbles(); flo([W.plugFirst]);   /* Florence speaks at once while the three bubbles come (PROUD-PLAN round 4 item 5) */
   await blink(() => { Wd.s.eye = [...PLUG_CAM.eye]; Wd.s.at = [...PLUG_CAM.at]; Wd.s.fov = PLUG_CAM.fov; Wd.reveal(2, 0.01);
     Wd.lofty.position.set(-7.4, 0, 6.6); Wd.faceTo(Wd.lofty, PLUG_CAM.eye[0], PLUG_CAM.eye[2]); Wd.lofty.ask(false);
     Wd.car.position.set(-1.0, 0, 14.0); Wd.car.rotation.y = Math.PI / 2; Wd.tally.scale.setScalar(1.25);

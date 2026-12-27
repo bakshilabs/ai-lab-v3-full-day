@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en-GB" data-press-kit>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mars Farm: the shared place</title>
+<!-- The sample pictures of the shared place (BUILDER-RULES.md). demo.html?shot=opening chooses the picture; the names are listed in demo.js. Nothing here is a level. -->
+<link rel="stylesheet" href="../../../ui/tokens.css">
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<link rel="stylesheet" href="../../pressable/pressable.css">
+<link rel="stylesheet" href="../../discovery/discovery.css">
+<style>
+  .top, .first, .fps, #label, .trial { display: none !important; }
+  .layer { position: absolute; inset: 0; z-index: 2; } .layer > * { pointer-events: auto; }
+  .bubble { position: absolute; max-width: 300px; padding: 10px 14px; background: #fffdf8; color: #1f2a44; font: 700 18px/1.3 var(--ui-font, 'Nunito', system-ui); border-radius: 14px; transform: translate(0, -100%); } .bubble::after { content: ''; position: absolute; left: 26px; bottom: -13px; border: 7px solid transparent; border-top-color: #fffdf8; }
+  .sol { position: absolute; color: #fff; font: 800 24px/1 var(--ui-font, 'Nunito', system-ui); paint-order: stroke fill; -webkit-text-stroke: 5px #1f2a44; white-space: nowrap; } .btn.on-pic { padding: 6px 12px; font-size: 18px; line-height: 1.15; } .btn.on-pic.sm { font-size: 15px; padding: 4px 8px; min-height: 40px; }
+</style>
+</head>
+<body>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

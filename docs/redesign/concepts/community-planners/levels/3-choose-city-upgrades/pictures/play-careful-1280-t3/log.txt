@@ -1,0 +1,102 @@
+ok    told-1: the words had not changed after 30 seconds
+ok    told-2: the words had not changed after 30 seconds
+ok    told-3: the words had not changed after 30 seconds
+ok    spring begins: the tin holds 3 coins and the model says 3
+ok    a neighbour speaks for the bins
+ok    the cards for it lift in the rack
+ok    bins-speak: the words had not changed after 30 seconds
+ok    the slip "You looked at what an upgrade would change, and how many coins it takes, before you chose." covers nothing that can be pressed 
+ok    the sheet of shed shows 2 then 2, said with W84, form plain: The recycling shed takes three coins and will sort out the bins this season, but its lorry will rattle Wilf’s window every week.
+ok    "Also" is shown (wilf)
+ok    the tin can pay for it
+ok    the slip "You compared the forecasts for two different ways of helping with the same thing." covers nothing that can be pressed 
+ok    the sheet of compost shows 1 then 2, said with W85, form plain: The compost corner takes one coin, makes the bins better this season and has them tidy after that, and it bothers no neighbour.
+ok    "Also" is not shown (nobody)
+ok    the tin can pay for it
+ok    forecast-compost: the words had not changed after 30 seconds
+ok    after pinning: the tin holds 2 coins and the model says 2
+ok    after taking the card back: the tin holds 3 coins and the model says 3
+ok    the sheet of compost shows 1 then 2, said with W85, form plain: The compost corner takes one coin, makes the bins better this season and has them tidy after that, and it bothers no neighbour.
+ok    "Also" is not shown (nobody)
+ok    the tin can pay for it
+ok    after pinning: the tin holds 2 coins and the model says 2
+ok    Pause holds the film at 6.8 of 10 seconds
+ok    the slip "You chose something that needed help, built an upgrade for it and watched what happened." covers nothing that can be pressed 
+ok    spring: the forecast 1 then 2, what happened 1 then not yet
+       The bins are better now, and they will be tidy from next season, as the forecast showed. The cars on the pavement are still waiting for help.
+ok    summer begins: the tin holds 4 coins and the model says 4
+ok    a neighbour speaks for the power
+ok    the cards for it lift in the rack
+ok    the sheet of sun shows 1 then 2, said with W89, form plain: The solar panels take two coins, mean less power from the town this season and leave the town’s line quiet after that, and they bother no neighbour.
+ok    "Also" is not shown (nobody)
+ok    the tin can pay for it
+ok    after pinning: the tin holds 2 coins and the model says 2
+ok    Pause holds the film at 6.1 of 10 seconds
+ok    summer: the forecast 1 then 2, what happened 1 then not yet
+ok    summer: both boxes of the sheet before match (1 then 2)
+       Less power comes from the town now, and the line will be quiet from next season, as the forecast showed. The cars on the pavement are still waiting for help.
+ok    autumn begins: the tin holds 3 coins and the model says 3
+ok    a neighbour speaks for the cars
+ok    the cards for it lift in the rack
+ok    the sheet of bike shows 1 then 2, said with W87, form power: The bike shelter takes two coins, means fewer cars this season and a clear pavement after that, bothers no neighbour, and its lamps will light so that bikes can charge there.
+ok    "Also" is shown (nobody, and the lamps)
+ok    the tin can pay for it
+ok    after pinning: the tin holds 1 coins and the model says 1
+ok    Pause holds the film at 7.9 of 10 seconds
+ok    autumn: the forecast 1 then 2, what happened 1 then not yet
+ok    autumn: both boxes of the sheet before match (1 then 2)
+       There are fewer cars now, and the pavement will be clear from next season, as the forecast showed.
+ok    Pause holds the film at 3.7 of 8 seconds
+ok    winter: the forecast 1 then 2, what happened 1 then 2
+       The pavement is clear now, just as the forecast showed.
+ok    the year sheet's twelve pictures agree with the model: 122200120122
+ok    row wilf agrees with the model (2): The waste point was tidy by winter, and the crows had gone.✓
+ok    row marta agrees with the model (2): The pavement was clear by winter, and Marta and the twins could walk straight along it.✓
+ok    row halima agrees with the model (2): The town’s power line was quiet by winter, because the neighbourhood made its own power.✓
+ok    the tin's row: The compost corner took one coin. The solar panels took two coins. The bike shelter took two coins. Your upgrades took five coins, and one coin is in the tin.
+ok    "Keep this year" is the next press
+       The bins got help in spring, with no waiting. The cars waited two seasons for help. The power waited one season for help.
+ok    at the end of the year: the tin holds 1 coins and the model says 1
+ok    a neighbour speaks for the cars
+ok    the cards for it lift in the rack
+ok    the sheet of bus shows 2 then 2, said with W86, form plain: The bus stop takes three coins and will clear the cars this season, but the bus will pass Halima’s window in the daytime.
+ok    "Also" is shown (halima)
+ok    the tin can pay for it
+ok    after pinning: the tin holds 0 coins and the model says 0
+ok    Pause holds the film at 7.6 of 10 seconds
+ok    spring: the forecast 2 then 2, what happened 2 then not yet
+       The pavement is clear now, just as the forecast showed. The bins are still waiting for help.
+ok    summer begins: the tin holds 2 coins and the model says 2
+ok    the sheet of sun shows 1 then 2, said with W89, form plain: The solar panels take two coins, mean less power from the town this season and leave the town’s line quiet after that, and they bother no neighbour.
+ok    "Also" is not shown (nobody)
+ok    the tin can pay for it
+ok    after pinning: the tin holds 0 coins and the model says 0
+ok    Pause holds the film at 6.5 of 10 seconds
+ok    summer: the forecast 1 then 2, what happened 1 then not yet
+ok    summer: both boxes of the sheet before match (2 then 2)
+       Less power comes from the town now, and the line will be quiet from next season, as the forecast showed. The bins are still waiting for help.
+ok    autumn begins: the tin holds 1 coins and the model says 1
+ok    the sheet of compost shows 1 then 2, said with W85, form plain: The compost corner takes one coin, makes the bins better this season and has them tidy after that, and it bothers no neighbour.
+ok    "Also" is not shown (nobody)
+ok    the tin can pay for it
+ok    after pinning: the tin holds 0 coins and the model says 0
+ok    Pause holds the film at 4.9 of 10 seconds
+ok    autumn: the forecast 1 then 2, what happened 1 then not yet
+ok    autumn: both boxes of the sheet before match (1 then 2)
+       The bins are better now, and they will be tidy from next season, as the forecast showed.
+ok    Pause holds the film at 4.8 of 8 seconds
+ok    winter: the forecast 1 then 2, what happened 1 then 2
+       The bins are tidy now, just as the forecast showed.
+ok    the year sheet's twelve pictures agree with the model: 001222220122
+ok    row wilf agrees with the model (2): The waste point was tidy by winter, and the crows had gone.✓
+ok    row marta agrees with the model (2): The pavement was clear by winter, and Marta and the twins could walk straight along it.✓
+ok    row halima agrees with the model (1): The town’s line was quiet by winter, but the bus passed Halima’s window while she was trying to sleep.–
+ok    the tin's row: The bus stop took three coins. The solar panels took two coins. The compost corner took one coin. Your upgrades took all six coins, and the tin is empty.
+ok    "Keep this year" is the next press
+       The bins waited two seasons for help. The cars got help in spring, with no waiting. The power waited one season for help.
+ok    at the end of the year: the tin holds 0 coins and the model says 0
+ok    the first year is shown again
+FAULT waited 240 seconds for step year-sheet; the step is earlier-year
+STOPPED stuck: step year-sheet
+careful at 1280 by 720: 52 pictures, 2 faults, 0 page errors
+contact sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/community-planners/levels/3-choose-city-upgrades/pictures/play-careful-1280-t3/sheet.jpg

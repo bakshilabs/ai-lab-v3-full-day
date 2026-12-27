@@ -1,0 +1,31 @@
+right: clicks on the picture and the lectern change nothing on a page
+right: a double click on Next turns one page
+picture 01-show-me.jpg | Click a resident to hear what they have to say.
+right: a click on the middle of tomas is heard as tomas (hear-tomas)
+right: a click on the middle of jo is heard as jo (hear-jo)
+right: a click on the middle of dalia is heard as dalia (hear-dalia)
+right: a click on the middle of arlo is heard as arlo (hear-arlo)
+right: a click on the middle of mei is heard as mei (hear-mei)
+right: a click on the middle of leila is heard as leila (hear-leila)
+picture 02-all-heard.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+right: a click elsewhere closes a gap
+right: and changes nothing
+picture 03-six-need-cards.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+picture 04-stops.jpg | Under this rule, 42 of 58 riders waited less than 10 minutes, and that is the number Abacus counts.
+right: Pause holds the week
+picture 05-paused.jpg | Send the trams so that most riders get a short wait, and have no trams at night.
+picture 06-paused-ten-seconds.jpg | Send the trams so that most riders get a short wait, and have no trams at night.
+right: nothing moves for ten seconds of Pause (0 small squares differ)
+right: a double click runs one week
+toys: lamp hen person
+no answer from person 244,109
+right: 2 toys in the picture answered a click
+right: the toys change nothing in the game
+picture 07-toys.jpg | Most riders had a short wait, but people at Far Ridge waited 55 minutes and the night shift had to walk for 40 minutes.
+picture 08-result-c-a.jpg | Far Ridge waited no longer than 15 minutes, but the night shift had to walk home for 40 minutes.
+picture 09-home.jpg | The waits are shorter now, but the night shift still has no tram home.
+counts {"moveOn":1,"decisions":4,"nexts":4,"longestWait":35.7,"firstAction":25.9,"seconds":224.3}
+record {"kept":{"who":"c","night":"a"},"first":{"who":"a","night":"a","waits":{"square":3,"green":9,"night":14,"far":55},"pleased":36,"marks":{"run":"tick","share":"cross","trust":"dash"}},"shown":{"who":"c","night":"a"},"heard":["leila","tomas","jo","dalia","arlo","mei"],"tries":2}
+steps told-1 told-2 hear-leila told-3 told-2 told-3 why hear-tomas hear-jo hear-dalia hear-arlo hear-mei hear-leila gap-1 gap-2 notebook stop-night stop-night stop-green stop-green stop-square stop-square week-a-a result-a-a gap-1 rule-ca hear-leila week-c-a result-c-a home end
+on the device {"tram":{"first":{"who":"a","night":"a","waits":{"square":3,"green":9,"night":14,"far":55},"pleased":36,"marks":{"run":"tick","share":"cross","trust":"dash"}},"shown":{"who":"c","night":"a"},"heard":["leila","tomas","jo","dalia","arlo","mei"],"tries":2,"kept":{"who":"c","night":"a"}}} | {"v":1,"got":{"revolt.why":1,"revolt.needs":1},"card":0,"told":0}
+No faults.

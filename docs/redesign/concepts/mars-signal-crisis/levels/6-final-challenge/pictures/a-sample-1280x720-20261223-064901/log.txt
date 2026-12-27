@@ -1,0 +1,30 @@
+picture 01-title.jpg | told-1 | next: next | The Big Dish can look at one place in the sky. Your flag gave us the first mark. Where should it look?
+picture 02-told-1.jpg | told-1 | next: next | The Big Dish can look at one place in the sky. Your flag gave us the first mark. Where should it look?
+picture 03-told-2.jpg | told-2 | next: last | The Big Dish can look at one place in the sky. Your flag gave us the first mark. Where should it look?
+picture 04-sky.jpg | sky | next: nothing | The Big Dish can look at one place in the sky. Your flag gave us the first mark. Where should it look?
+picture 05-turning.jpg | turning | next: nothing | The Big Dish can look at one place in the sky. Your flag gave us the first mark. Where should it look?
+picture 06-look-kite.jpg | look-kite | next: nothing | That is Kite, and its log shows that it sent none of these orders.
+picture 07-echo-1.jpg | echo-1 | next: hold | The dish’s log shows that a solar storm woke it. It is sending the orders it stored years ago all over again, and it copies the crest from the newest message it hears.
+picture 08-echo-2.jpg | echo-2 | next: hold | We can send it an order to sleep when it next passes, this evening. Until then, its orders will keep arriving.
+picture 09-told-3.jpg | told-3 | next: last | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 10-plate.jpg | plate | next: nothing | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 11-in-the-hand.jpg | holding | next: nothing | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+ok: the plate holds 1 and 3
+picture 12-rule-1.jpg | plate | next: run | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 13-gate.jpg | gate | next: nothing | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 14-run.jpg | gate | next: nothing | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 15-result-cross.jpg | result-cross | next: change | Some of Old Echo’s orders passed, so this dawn has failed. You can change the rule and run the dawn again.
+ok: the mark is a cross
+ok: the plate cannot be fixed on a failed dawn
+picture 16-card-large.jpg | card-large | next: change | Some of Old Echo’s orders passed, so this dawn has failed. You can change the rule and run the dawn again.
+ok: the plate holds 4 and 3
+picture 17-rule-2.jpg | plate | next: run | The gate will use your rule on every order by itself, so nobody has to check by hand. Drag a check to a socket, or click the check and then the socket.
+picture 18-result-tick.jpg | result-tick | next: fix | All four real orders passed, and all four of Old Echo’s orders were stopped.
+ok: the mark is a tick
+picture 19-earlier-rule.jpg | result-tick | next: change | Some of Old Echo’s orders passed, so this dawn has failed. You can change the rule and run the dawn again.
+picture 20-on-the-door.jpg | fixed | next: nothing | All four real orders passed, and all four of Old Echo’s orders were stopped.
+picture 21-end.jpg | end | next: end | Your rule lets all four real orders through and stops all four of Old Echo’s.
+counts {"moveOn":0,"next":5,"decisions":10,"longestWait":36858,"repeats":1,"runs":0,"first":{"what":"next","ms":43002},"t0":7256.700000001118}
+record {"looked":["kite","line"],"found":true,"first":{"checks":[1,3],"realPassed":3,"echoPassed":1},"last":{"checks":[3,4],"realPassed":4,"echoPassed":0},"tries":2,"fixed":[3,4],"done":true}
+discoveries []
+no faults /home/user/ai-lab-v3-full-day/docs/redesign/concepts/mars-signal-crisis/levels/6-final-challenge/pictures/a-sample-1280x720-20261223-064901

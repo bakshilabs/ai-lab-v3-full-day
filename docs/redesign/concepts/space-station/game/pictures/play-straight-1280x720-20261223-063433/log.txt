@@ -1,0 +1,33 @@
+picture 001-map-before-closing.jpg
+Florence says: This is Lantern, seen from outside. Each yellow plate is a place where there is work to do. Choose any yellow plate and click it.
+== closing
+picture 002-closing-sunrise.jpg
+picture 003-closing-reply.jpg
+picture 004-closing-debrief.jpg
+picture 005-closing-card-large.jpg
+picture 006-closing-debrief-page.jpg
+picture 007-closing-q1.jpg
+picture 008-closing-q1-yes.jpg
+picture 009-closing-q2.jpg
+picture 010-closing-q2-other.jpg
+picture 011-closing-q2-shown.jpg
+picture 012-closing-q3.jpg
+picture 013-closing-q3-hint.jpg
+picture 014-closing-q3-yes.jpg
+picture 015-closing-reveal.jpg
+picture 016-closing-reveal-stamp.jpg
+picture 017-closing-class.jpg
+picture 018-closing-red.jpg
+picture 019-closing-garden-ready.jpg
+picture 020-closing-up.jpg
+   closing: the record ["{\"garden\":{\"colour\":\"blue\",\"emblem\":\"wave\"},\"opening\":{\"tried\":{\"bolts\":[\"robot\"],\"bag\":[\"robot\",\"astronaut\"],\"gauges\":[\"florence\"]}},\"cargo\":{\"tags\":[\"hand\",\"hand\",\"hand\",\"repeat\",\"repeat\",\"repeat\",\"repeat\",\"hand\",\"repeat\",\"repeat\",\"repeat\",\"repeat\"],\"looked\":true,\"first\":{\"hand\":{\"caught\":3,\"bumps\":1},\"repeat\":{\"caught\":8,\"misses\":0},\"strap\":{\"repeatMisses\":2,\"caughtBy\":\"hand\"},\"measures\":{\"hand\":{\"cm\":6,\"seconds\":10,\"collisions\":1},\"repeat\":{\"cm\":0,\"seconds\":4,\"collisions\":0},\"strap\":{\"collisions\":2}}},\"shown\":{\"hand\":{\"caught\":3,\"bumps\":1},\"repeat\":{\"caught\":8,\"misses\":0},\"strap\":{\"repeatMisses\":2,\"caughtBy\":\"hand\"},\"measures\":{\"hand\":{\"cm\":6,\"seconds\":10,\"collisions\":1},\"repeat\":{\"cm\":0,\"seconds\":4,\"collisions\":0},\"strap\":{\"collisions\":2}}}},\"walk\":{\"first\":{\"bolt\":{\"tool\":\"pliers\",\"help\":\"lamp\",\"tries\":2},\"panel\":{\"tried\":[\"zara-holds-zara-bar\"],\"worked\":\"bobbin-holds\"},\"corner\":{\"fastening\":\"clamp\",\"held\":true,\"gap\":0,\"measured\":true},\"looks\":[\"stub\",\"bracket\",\"edge\"],\"bolts\":6,\"byHand\":3},\"shown\":{\"bolt\":{\"tool\":\"pliers\",\"help\":\"lamp\",\"tries\":2},\"panel\":{\"tried\":[\"zara-holds-zara-bar\"],\"worked\":\"bobbin-holds\"},\"corner\":{\"fastening\":\"clamp\",\"held\":true,\"gap\":0,\"measured\":true},\"looks\":[\"stub\",\"bracket\",\"edge\"],\"bolts\":6,\"byHand\":3}},\"dock\":{\"first\":{\"hand\":{\"puffs\":3,\"approaches\":2,\"offset\":1,\"seconds\":74,\"docked\":true,\"zara\":false},\"guided\":{\"puffs\":7,\"approaches\":1,\"offset\":2,\"seconds\":50,\"docked\":true,\"marks\":true},\"real\":{\"bumps\":0,\"tookOverAt\":14,\"guided\":true,\"by\":\"child\",\"tries\":1}},\"shown\":{\"hand\":{\"puffs\":3,\"approaches\":2,\"offset\":1,\"seconds\":74,\"docked\":true,\"zara\":false},\"guided\":{\"puffs\":7,\"approaches\":1,\"offset\":2,\"seconds\":50,\"docked\":true,\"marks\":true},\"real\":{\"bumps\":0,\"tookOverAt\":14,\"guided\":true,\"by\":\"child\",\"tries\":1}}},\"sample\":{\"first\":{\"testsBefore\":2,\"cells\":[\"water\",\"lamp\"],\"drawers\":[\"crystal\",\"new\"],\"sticker\":\"bubbles\",\"question\":2,\"lost\":2,\"left\":0.5,\"sample\":0},\"shown\":{\"testsBefore\":2,\"cells\":[\"water\",\"lamp\"],\"drawers\":[\"crystal\",\"new\"],\"sticker\":\"bubbles\",\"question\":2,\"lost\":2,\"left\":0.5,\"sample\":0}},\"crew\":{\"runs\":2,\"first\":{\"plan\":{\"A\":\"robots\",\"B\":\"robots\",\"C\":\"robots\",\"D\":\"robots\",\"E\":\"robots\",\"F\":\"robots\"},\"finished\":2,\"stopped\":2,\"idle\":{\"astronauts\":90,\"robots\":0,\"florence\":90}},\"shown\":{\"plan\":{\"A\":\"robots\",\"B\":\"robots\",\"C\":\"florence\",\"D\":\"florence\",\"E\":\"astronauts\",\"F\":\"astronauts\"},\"finished\":6,\"stopped\":0,\"idle\":{\"astronauts\":35,\"robots\":60,\"florence\":0}}},\"day\":{\"first\":{\"given\":[[\"unload\",\"robots\"],[\"path\",\"florence\"],[\"jars\",\"robots\"],[\"carry\",\"astronauts\"],[\"carry\",\"robots\"],[\"latch\",\"astronauts\"],[\"spill\",\"astronauts\"],[\"bolt\",\"robots\"]],\"stops\":2,\"spill\":{\"by\":\"astronauts\",\"caught\":6},\"boltedBefore\":\"third\",\"asked\":true,\"hose\":\"sleep\",\"dark\":false},\"shown\":{\"given\":[[\"unload\",\"robots\"],[\"path\",\"florence\"],[\"jars\",\"robots\"],[\"carry\",\"astronauts\"],[\"carry\",\"robots\"],[\"latch\",\"astronauts\"],[\"spill\",\"astronauts\"],[\"bolt\",\"robots\"]],\"stops\":2,\"spill\":{\"by\":\"astronauts\",\"caught\":6},\"boltedBefore\":\"third\",\"asked\":true,\"hose\":\"sleep\",\"dark\":false}},\"debrief\":{\"answers\":[1,1,2],\"seen\":true}}","{\"attempt\":1,\"complete\":true,\"badge\":\"station-commander\",\"postcard\":true,\"stamp\":true}"]
+   closing: counts null
+   closing: seconds on the level clock, held places left out 
+   closing: stored 
+   closing: discoveries 
+   minutes of the clock on the wall: 2.8
+after "Finish" the page is /world/index.html?from=station
+picture 021-closing-world.jpg
+played to the end at 1280
+sheet /home/user/ai-lab-v3-full-day/docs/redesign/concepts/space-station/game/pictures/play-straight-1280x720-20261223-063433/sheet.jpg
+no page errors 

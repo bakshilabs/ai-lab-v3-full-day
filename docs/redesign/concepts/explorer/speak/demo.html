@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Read-aloud: demonstration</title>
+<!-- For checking only; never copied to the site. EVERY SENTENCE HERE IS A SAMPLE THAT NEVER SHIPS. demo.html shows the band; ?view=board, question, pictures or sheet lays one over the picture. -->
+<link rel="stylesheet" href="../../../ui/tokens.css"><link rel="stylesheet" href="../../level-kit/kit.css"><link rel="stylesheet" href="../../debrief/debrief.css"><link rel="stylesheet" href="../../discovery/discovery.css">
+<script>document.documentElement.setAttribute('data-press-kit', '');</script>
+<style>.view { background: linear-gradient(#a9d8f0, #d7eef7 58%, #79b257 58%); } #label { display: none; } .paper { position: absolute; left: 300px; top: 120px; width: 420px; padding: 20px; background: #fffaf0; border: 2px solid #e6dcc6; font: 600 18px/1.4 var(--ui-body); } .paper p { margin: 0 0 8px; }</style></head>
+<body><script type="module">
+import { $, says, setTray, btn } from '../../level-kit/shell.js'; import { board, question, use } from '../../debrief/debrief.js'; import { glass } from '../../discovery/discovery.js'; import * as speak from '../speak.js'; import * as music from '../../game/music.js';
+const Q = new URLSearchParams(location.search), pic = (c, w = 260, h = 150) => `<div style="width:${w}px;height:${h}px;background:${c}"></div>`; use({ into: $('view'), say: says, tray: (e) => setTray(e), button: (l, k, f) => btn(l, k === 'sun' ? 'sun' : '', f) });
+says(['Sample one is the first sentence. Sample two is the second sentence.', 'Sample three stands in a line of its own.']); setTray([btn('Sample button', 'sun', () => {})]);
+if (Q.has('glass')) glass({ key: 'demo.discovery.v1', items: [] , ...(window.DISC || {}) });
+const D = window.demo = { speak, music, says, answer: null, sheet: null };
+if (Q.get('view') === 'board') board({ columns: [{ heading: 'Sample heading one', cards: [{ pic: pic('#7fb5d8', 200, 90), text: 'Sample card one says what happened.' }] }, { heading: 'Sample heading two', join: 'but', cards: [{ pic: pic('#e5b46a', 200, 90), text: 'Sample card two is good.' }, { pic: pic('#b7c97a', 200, 90), text: 'Sample card three costs more.' }] }, { heading: 'Sample heading three', cards: [{ pic: pic('#c98b8b', 200, 90), text: 'Sample card four says what you did.' }] }] }), says([]);
+if (/question|pictures/.test(Q.get('view') || '')) { const pics = Q.get('view') === 'pictures'; question({ number: 1, lead: 'Sample lead sentence before the question.', ask: 'Sample question: which of these three would you keep?', kind: pics ? 'pictures' : 'words', evidence: { pic: pic('#7fb5d8', 420, 230) }, right: 1, yes: () => 'Yes. Sample reply after the answer.', hint: 'Sample hint for another answer.',
+  answers: ['Sample answer one.', 'Sample answer two.', 'Sample answer three.'].map((text, i) => ({ text, pic: pic(['#e5b46a', '#b7c97a', '#c98b8b'][i], 130, 80) })) }).then((v) => { D.answer = v; }); }
+if (Q.get('view') === 'sheet') { const s = document.createElement('div'); s.className = 'paper'; s.innerHTML = '<p>Sample sheet, <b>first</b> sentence.</p><p>Sample sheet, second sentence.</p><button class="btn">Sample button on the sheet</button>'; $('view').append(s); D.sheet = s; speak.speakable(s); speak.speakable(s); }
+if (Q.has('frame')) { const f = document.createElement('iframe'); f.src = 'demo.html'; f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff'; $('view').append(f); D.frame = f; }
+D.ready = true;
+</script></body></html>
