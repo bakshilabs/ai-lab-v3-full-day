@@ -49,6 +49,8 @@ export function openCreative(o) {
   const after = (r) => { greet(r.fresh); still(); f.changed(); draw(); };
   const f = creativeFrame({ key, fresh: !!o.fresh, read: () => copy(w), onLeave: () => leave(),
     write(d) { const lit = w.light; w = sound(d, o.look); if (!W || lit !== w.light) { if (W) { stage(); draw(); } } else for (const k of W.sync(w, { quiet: true }).there) met.add(k); still(); draw(); } });
+  // starting again also puts down the chosen thing, and Florence says her first sentence
+  const again = f.reset.bind(f); f.reset = async () => { const did = await again(); if (did && !gone) { tool = null; said = null; base = 'R-create-how'; W.marks(null); draw(); speak(); } return did; };
   stage();
   const lamp = small('', () => { w.light = w.light ? 0 : 1; light = true; litOnce = true; stage(); light = false; draw(); beep(w.light ? 440 : 660, 0.1); after({ fresh: [...W.there] }); }), look = small('', () => { wentOnce = true; go(!above); });
   function go(up) { if (up === above) return; above = up; if (!up) tool = null; W.marks(null); draw(); speak(); const me = run; glide(up ? ABOVE : DOWN, 1.4).then(() => { if (me === run && !gone) W.marks(tool); }); if (up && tool) W.marks(tool); }

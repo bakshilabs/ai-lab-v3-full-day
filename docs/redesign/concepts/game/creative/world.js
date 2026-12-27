@@ -105,4 +105,4 @@ export function makeWorld(first, hooks = null) {
 
   const view = (v) => { Object.assign(s, { eye: [...v.eye], at: [...v.at], fov: v.fov, drop: v.drop || 0 }); };
   const r = sync(first, { quiet: true });
-  return { s, G, sync, marks: showMarks, view, there: r.there, thing: (n) => now.get(n), visitor: (k) => [...here.values()].find((o) => o.kind === k), family: fam, discard() { try { s.sun.shadow.map?.dispose(); s.sun.dispose(); } catch (e) { /* nothing to give back */ } } }; }
+  return { s, G, sync, marks: showMarks, marked: () => [...marks].filter(([, m]) => m.visible).map(([n]) => n), view, there: r.there, thing: (n) => now.get(n), visitor: (k) => [...here.values()].find((o) => o.kind === k), family: fam, discard() { try { s.sun.shadow.map?.dispose(); s.sun.dispose(); } catch (e) { /* nothing to give back */ } } }; }

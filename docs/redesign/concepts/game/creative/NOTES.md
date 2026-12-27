@@ -29,7 +29,7 @@ The plan is `../PART-2-PLAN.md`, sections 2.2, 7 and 8.1. This folder adds files
 | Postcard camera `eye [3.5, 5.2, 26]`, `at [0.5, 3.6, -2]`, `fov 40` | `eye [2.5, 6, 29]`, `at [-0.8, 3.4, -2]`, `fov 41` | The homes of Land were cut by the left edge and Food was almost hidden. |
 | Flower bed 1.6 wide | 0.85 of that in row C and the other narrow places | The place is 1.4 wide. |
 
-`A3`, `A5` and `A8` are still partly behind trees. Each can still be clicked, on a part about 12 pixels square.
+`A3`, `A5` and `A8` stood partly behind trees and have been taken away (change 3 of `PROUD-PLAN.md`).
 
 ## Choices where the plan was silent
 
@@ -38,4 +38,25 @@ The plan is `../PART-2-PLAN.md`, sections 2.2, 7 and 8.1. This folder adds files
 - Florence's sentence about an animal gives way to the first sentence when that animal has gone, so that she never says that it is evening by day.
 - The animals are drawn larger than life, because one unit is about 30 pixels from above.
 - The owl has a low note, because Land has no owl. Trees, clouds and the river of the valley also answer the pointer and a click.
-- The leave button carries the turning outline from the start, because the shared frame makes it so.
+
+## Round 1 carried out
+
+All eight changes of `PROUD-PLAN.md` are in, in its order. The whole play passed at 1280 by 720 and at 1366 by 768 with no page errors, and `sheet.jpg` and `sheet-1366.jpg` are new.
+
+| Change | What was done |
+|---|---|
+| 1 Outline | It leads to the light button after the sixth thing, then to the view button, then to nothing. `play.mjs` checks each step. |
+| 2 Down view | `at [0, 1.7, -1]`, the plan's own figure. The frog, both ducks, the lilies and the flag are whole at both sizes, by day and in the evening. |
+| 3 Hidden places | `A3`, `A5` and `A8` are gone: 50 places, 44 on the ground. |
+| 4 Chosen thing | A thick dark edge inside the button, and the button stays down. |
+| 5 Visitors | Up to 12 birds, 8 butterflies' beds and 8 neighbours. |
+| 6 "Take back" | Marks under every placed thing and under no free place, and `R-take-how` in the band. |
+| 7 Fireflies | Over the first three lilies in the evening, with `R-visit-firefly`. |
+| 8 Pictures | The three postcards were made again and show the same town. They were compared as screenshots, so edges and glow differ slightly from the stored files. The stored files were kept. |
+
+Choices where the plan was silent:
+
+- When the owl and the fireflies arrive together, the owl's sentence comes first and the fireflies' sentence six seconds later.
+- "Start again" also puts down the chosen thing, and the band goes back to the first sentence (the coordinator's decision after this round). It was checked with a short play of that step at both sizes, and picture 20 was taken again.
+
+Not judged: smooth movement and sound.
