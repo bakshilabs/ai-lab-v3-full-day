@@ -12,6 +12,9 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const args = process.argv.slice(2), has = (a) => args.includes(a), PORT = 8832;
+const OUT_AT = (process.argv.find((a) => a.startsWith('--out=')) || `--out=${here}`).slice(6);   // --out=<folder> writes the pictures there and leaves the kept ones as they are
+// the discoveries that this path has earned (game/PART-2-PLAN.md section 11)
+const discoveries = async (p) => { const got = await p.evaluate(() => { try { return Object.keys(JSON.parse(localStorage.getItem('powercity.discovery.v1') || '{}').got || {}); } catch (e) { return []; } }); console.log('DISCOVERIES', got.length, got.join(', ') || 'none'); return got; };
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -25,7 +28,7 @@ const open = async (W, H, query = '', keep = false) => { const p = await browser
   await p.addInitScript(() => { window.__snd = 0; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; for (const f of ['createOscillator', 'createBufferSource']) { const o = A.prototype[f]; A.prototype[f] = function (...a) { window.__snd++; return o.apply(this, a); }; } });
   await p.goto(`${URL}?fx=on${query ? '&' + query : ''}`); await p.waitForFunction(() => window.pc && window.pc.ready); await p.waitForTimeout(1200); await insAll(p); return p; };
 let shotN = 0;
-const shot = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const f = path.join(here, dir, `${String(++shotN).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 });
+const shot = async (p, dir, name) => { fs.mkdirSync(path.join(OUT_AT, dir), { recursive: true }); const f = path.join(OUT_AT, dir, `${String(++shotN).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 });
   const st = await p.evaluate(() => ({ step: window.pc.step, hour: window.pc.hour.toFixed(2), say: document.getElementById('say').innerText.replace(/\s+/g, ' ').slice(0, 90) })); console.log(path.relative(here, f), Math.round(fs.statSync(f).size / 1024) + ' KB', st.step, st.hour, '|', st.say); };
 // whether anything in the band or over the picture is cut, outside the window, or smaller than 14 pixels
 const fitCheck = (p, label) => p.evaluate(() => { const vw = innerWidth, vh = innerHeight, bad = [];
@@ -78,7 +81,7 @@ async function samplePath(dir) {
   await dragCard(p, 'monday'); await dragCard(p, 'thursday'); await waitStep(p, 'guess'); await p.waitForTimeout(2600); await shot(p, dir, 'second-guess');
   await press(p, 'Test the guess on a real Friday'); await waitStep(p, 'keep', 30000); await p.waitForTimeout(800); await shot(p, dir, 'second-result-all-close');
   await press(p, 'Keep these days'); await p.waitForTimeout(1400); await shot(p, dir, 'kept'); await fitCheck(p, 'end');
-  await counts(p); await p.close(); }
+  await counts(p); await discoveries(p); await p.close(); }
 
 async function carelessPath(dir) {
   const p = await open(1280, 720);
@@ -136,7 +139,7 @@ async function toyCheck(dir) { const p = await open(1280, 720); await dragBead(p
     if (n === 4 || n === 12) await shot(p, dir, `toys-after-${n}`); }
   console.log('TOYS that made no sound when clicked:', dead.length ? dead.join('; ') : 'none'); await p.close(); }
 
-async function sheet(dir, cols = 4) { const d = path.join(here, dir); if (!fs.existsSync(d)) return; const files = fs.readdirSync(d).filter((f) => f.endsWith('.jpg') && f !== 'sheet.jpg').sort(); if (!files.length) return;
+async function sheet(dir, cols = 4) { const d = path.join(OUT_AT, dir); if (!fs.existsSync(d)) return; const files = fs.readdirSync(d).filter((f) => f.endsWith('.jpg') && f !== 'sheet.jpg').sort(); if (!files.length) return;
   const cells = files.map((f) => `<figure><img src="data:image/jpeg;base64,${fs.readFileSync(path.join(d, f)).toString('base64')}"><figcaption>${f}</figcaption></figure>`).join('');
   const sp = await browser.newPage({ viewport: { width: cols * 490 + 20, height: 400 } }); await sp.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#f4efe4;font:600 14px system-ui,sans-serif;color:#1d2433}main{display:grid;grid-template-columns:repeat(${cols},480px);gap:10px;padding:10px}figure{margin:0}img{width:480px;display:block}figcaption{padding:3px 2px}</style><main>${cells}</main>`);
   await sp.screenshot({ path: path.join(d, 'sheet.jpg'), type: 'jpeg', quality: 80, fullPage: true }); await sp.close(); console.log('sheet', dir, files.length, 'pictures'); }

@@ -17,6 +17,8 @@ import { worldState, ORDER as CHAPTER } from '../../../world/state.js';
 import { titleBeat } from '../../../world/title.js';
 import { arrive } from '../../../world/arrive.js';
 import { pages, WORDS as INS } from '../../../instruct/instruct.js';
+import { briefing } from '../../../explorer/briefing.js';
+import { REWARDS } from '../../game/rewards-data.js';
 import { rideTram } from './ride-tram.js';
 import { lanternPole, switchSign, canalRing, pollutionBank, glowSprite, YELLOW } from './props.js';
 import { duskBand, districtFx } from './district-fx.js';
@@ -27,7 +29,7 @@ const DEG = Math.PI / 180;
 const PART = '0-opening', KEY = 'powercity.v1', OPENED = 'powercity.opening.opened';
 const W = {
   label: '',   // owner, 8 Dec 2026: the note is shown nowhere (PROUD-PLAN round 2, item 12)
-  map: ['The river is well again, and now Power City has asked for you. Click the Power City sign to ride the tram there.'],   // SHARED-WORDS-BACKLOG.md item 25
+  map: ['Power City has asked for you. Click the Power City sign to ride the tram there.'],   // S-map in game/PART-2-WORDS-WRITTEN.md
   ride1: ['This tram runs on power from Power City.'],
   ride2: ['It is getting dark, and every town is switching on its lights.'],
   ride3: ['All of that light has to come from somewhere.'],
@@ -309,6 +311,9 @@ function atSquare() { phase = 'arrive'; showWorld(false); for (const p of mapSig
 
 // ---- the square: steps 1 to 6 ------------------------------------------------------------------------------------------------------------------------
 async function squareReady() { phase = 'welcome'; window.pc.ready = false; setSun(13, 3, 60);
+  // (game/PART-2-PLAN.md section 4) the mission's briefing card stands over the square where the tram has just stopped, once in each attempt; the
+  // band is empty and no ring or sign shows until the child has pressed its button
+  ui({ say: [], tray: [] }); await briefing({ id: 'power', text: REWARDS.briefing });
   ui({ say: [W.welcome], tray: [] });
   // (proud plan item 3) the one title, "Welcome to Power City", shows when the picture arrives on the square, for three seconds in the kit's usual
   // title style, and then fades; the world map before it shows no title

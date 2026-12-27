@@ -229,3 +229,8 @@ Each id ends with the mission’s id from section 1.3 of the plan. Eco Town’s 
 
 **W-concept-eco.** Eco Town.
 > Testing an AI’s ideas
+
+## Replay question, nothing created yet
+
+**W-sh-replay-plain.** The replay question where there is only a badge and a postcard to keep.
+> Do you want to play the whole mission again from the beginning? Your badge and your postcard will be kept.

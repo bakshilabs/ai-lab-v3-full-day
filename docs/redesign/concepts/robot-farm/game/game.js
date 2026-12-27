@@ -4,7 +4,8 @@
 // Every level is opened from its own folder in a frame, exactly as it is. Where the direction is silent this page follows Sky Routes' joined game
 // (../../sky-routes/game/), and every such choice is written in QUESTIONS.md. There is no score, no money, no stars, no timer and no way to fail.
 // The record of the child's work (localStorage "robotfarm.v1") is written by the levels; this page only reads it, every time the map shows, and
-// keeps its own list of finished steps in "robotfarm.game.v1". Nothing is sent anywhere. EVERY WORD BELOW IS A PLACEHOLDER.
+// keeps its own list of finished steps in "robotfarm.game.v1". What a finished mission leaves (the postcard, the badge, the stamp) and how far its ending
+// has got are kept by ../../explorer/record.js (PART-2-PLAN.md, sections 6 and 8). Nothing is sent anywhere. EVERY WORD BELOW IS A PLACEHOLDER.
 import { $, btn, ui, esc, setPlace, PLACEHOLDER } from '../../level-kit/shell.js';
 import { THREE, setScene, start, QS, SPEED, cam, view, canvas, glide, tw, ease, plate, project, fit, resize, newScene } from '../../level-kit/stage.js';
 import { beep, chime } from '../../level-kit/sound.js';
@@ -28,6 +29,16 @@ import { cornerButton, showTitle } from '../../pressable/pressable.js';
 import { clickSetup } from '../farm/click.js';
 import { discoveries } from '../../discovery/discovery.js';
 import { DISCOVERIES } from '../farm/discoveries.js';
+import { REWARDS, KEYS, NAMES as LEVEL_NAMES } from './rewards-data.js';
+import { mission } from '../../explorer/record.js';
+import { closing, endingWaits } from '../../explorer/closing.js';
+import { myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
+import { askReplay } from '../../explorer/finished.js';
+import { playerReady } from '../../explorer/player.js';
+import { speakable } from '../../explorer/speak.js';
+
+await playerReady;   // which child is playing in this browser is settled before any record is read
+const m = mission('robot');
 
 // ---- music (DIRECTION.md section 9) ----------------------------------------------------------------------------------------------------------
 // The owner has not chosen music for Robot Farm. Until the owner does, the game reuses three of the four pieces the owner chose for Eco Town, through
@@ -74,7 +85,8 @@ const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`;
 // ---- the words (placeholders; DIRECTION.md gives none for the map, so these are written plainly and listed in QUESTIONS.md) ----------------------
 const W = {
   title: 'Robot Farm', next: 'Back to the farm map', nextOpening: 'Go to the farm map', back: 'Farm map', hub: 'AI Lab start page', world: 'World map',
-  reset: 'Start a new game', resetAsk: 'Start again from the beginning? Your robots\' books will be cleared.', resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
+  reset: 'Start a new game', 
+  loaded: (k) => (k === 1 ? 'The market truck is loaded with your 1 crate of apples.' : `The market truck is loaded with your ${k} crates of apples.`),   // M-after-harvest, PART-2-WORDS-WRITTEN.md
   books: 'Picture books', bookPrev: 'Turn back a page', bookNext: 'Turn the page', bookClose: 'Close the book', page: (a, b) => `Page ${a} of ${b}`,
   bookOf: { pip: "Pip's book", digby: "Digby's book", fern: "Fern's book", drip: "Drip's book" },
 };
@@ -127,7 +139,7 @@ function florence(list, rec) {
     if (doctorMark(d) !== 'tick') notes.push(`${doctorMark(d) === 'dash' ? 'One plant' : 'Two plants'} by the greenhouse turned brown.`);
     if (beds < 6) notes.push(`${beds} of 6 beds on the terraces are well.`);
     return `Robot Farm is finished. ${nOf(harvest.crates, 'crate', 'crates')} of food went to the city, and the robots are resting in their shed. ${notes.join(' ')}${notes.length ? ' ' : ''}You can play any part again, and the farm will show what you change.`; }
-  if (h(5)) return `The market truck is loaded with ${nOf(harvest.crates, 'crate', 'crates')} of apples. The supper is ready in the farmyard. Click the yellow sign in the farmyard.`;
+  if (h(5)) return W.loaded(harvest.crates);
   if (h(2) && h(3) && h(4)) return 'All four robots know their summer jobs. Now it is three months later, and the apples are ripe. Click the yellow sign in the orchard.';
   if (h(1)) { const done = [2, 3, 4].filter(h), left = [2, 3, 4].filter((i) => !h(i));
     if (!done.length) return `Pip's book hangs on the barn wall, and ${nOf(crates, 'crate', 'crates')} of tomatoes stand by the door. Three more robots are waiting for you: Digby in Long Field, Fern in the greenhouse and Drip at the water tower. Click a yellow sign. You can choose the order.`;
@@ -147,7 +159,7 @@ function whyLocked(i, list) { const L = LEVELS[i];
 // ---- the page ------------------------------------------------------------------------------------------------------------------------------
 setPlace({ number: 4, town: W.title, level: '', label: PLACEHOLDER });
 document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div class="bar" id="bar"></div><div id="hold"></div></div>');
-$('view').insertAdjacentHTML('beforeend', `<div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div><div class="bookcard" id="bookcard" hidden></div><div class="season" id="season"></div>`);
+$('view').insertAdjacentHTML('beforeend', `<div class="bookcard" id="bookcard" hidden></div><div class="season" id="season"></div>`);
 const app = document.querySelector('.app');
 // The signs that can be opened, the played signs (they open the level again) and the plate of the picture books can be pressed; the open sign is the next press.
 // The title of the map shows for three seconds when the map is first shown (showMap), so clickSetup shows none of its own
@@ -163,10 +175,11 @@ const globe = cornerButton({ into: view, icon: 'world', says: W.world, label: W.
 const mapBtns = document.createElement('div'); mapBtns.className = 'rf-mapbtns'; view.append(mapBtns);
 const musicWords = () => (musicOn() ? 'Music on' : 'Music off');
 const musicBtn = btn(musicWords(), 'small', () => { setMusic(!musicOn()); musicBtn.textContent = musicWords(); });
-mapBtns.append(btn(W.reset, 'small', () => askReset()), musicBtn);
-// (backlog plan 8; discovery/README.md) "My discoveries" is put first in the row by the module; the glass shows in the map's band, and the fact card
-// arrives on the map when it has just been unlocked
-const disc = discoveries(DISCOVERIES, { map: mapBtns, button: (label, kind, onClick) => btn(label, kind === 'sun' ? 'sun' : 'small', onClick), names: LEVELS.map((l) => l.name), finished: () => has(LEVELS.length - 1) });
+// (PART-2-PLAN.md section 8.1) "My discoveries" stands first in the row, once there is something in it; "Start a new game" shows once anything has been
+// played. The discovery module draws only the glass in the map's band
+const foundBtn = btn('My discoveries', 'small', () => showFound()), againBtn = btn(W.reset, 'small', () => startAgain());
+mapBtns.append(foundBtn, againBtn, musicBtn);
+const disc = discoveries(DISCOVERIES, { names: LEVEL_NAMES });
 let titled = false;
 
 // ---- the camera of the map: a high corner in the south-west, looking north-east across the yard (DIRECTION.md section 7) -----------------------
@@ -534,14 +547,31 @@ const holdForPicture =() => new Promise((go) => { if (!window.game.hold) return 
 let arrivals = 0;
 const wait = (sec) => tw(sec, () => {});
 function finishArrival(rec) { busy = false; window.game.arriving = false; if (!map) return; map.marks.set(rec, played); for (const g of Object.values(map.marks.groups)) g.scale.set(1, 1, 1); setTime(timeOf(played));
-  for (const sg of map.signs) sg.key = ''; styleSigns(map); ui({ step: W.title, say: florence(played, rec), tray: [], over: '' }); disc.refresh(); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showSigns(true); guardUntil = performance.now() + 600; window.game.mapShown++; air(); music(); }
+  for (const sg of map.signs) sg.key = ''; styleSigns(map); ui({ step: W.title, say: florence(played, rec), tray: [], over: '' }); disc.refresh(); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showSigns(!toEnd); guardUntil = performance.now() + 600; window.game.mapShown++; air(); music(); corner();
+  if (toEnd) { busy = true; wait(1).then(() => { busy = false; runEnding(); }); } }
 
 // the two quiet buttons at the top right of the map
 // "AI Lab start page" goes four folders up, as City Streets and Sky Routes do; on the AI Lab site that is where the start page is expected
 // (they are now the small buttons at the top right of the map, made once at the top of this file; corner() keeps the music words up to date)
-function corner() { musicBtn.textContent = musicWords(); }
-function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, '', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
-function newGame() { $('ask').hidden = true; played = []; saveGame(); writeRecord(null); disc.reset(); open(0, '', true); }
+function corner() { musicBtn.textContent = musicWords(); foundBtn.style.display = hasDiscoveries({ id: 'robot', D: DISCOVERIES }) ? '' : 'none'; againBtn.style.display = played.length ? '' : 'none'; }
+// a sheet over the map: "My discoveries" and "Start a new game". While one is open nothing on the map can be pressed
+const free = () => map && playing < 0 && !busy && !leaving && !ending && performance.now() >= guardUntil;
+function quiet(on) { busy = on; document.body.classList.toggle('rf-sheet', on); $('bookcard').hidden = true; showSigns(!on); if (!on) { ui({ step: W.title, say: florence(played, readRecord()), tray: [], over: '' }); corner(); guardUntil = performance.now() + 400; } }
+function showFound() { if (!free()) return; const o = { id: 'robot', rewards: REWARDS, D: DISCOVERIES, names: LEVEL_NAMES };
+  if (!m.everComplete()) { myDiscoveries(o); return; }   // before the mission has ever been finished it is the book alone, which has its own cover
+  quiet(true); myDiscoveries({ ...o, onDone: () => quiet(false) }); }
+async function startAgain() { if (!free()) return; quiet(true); if (!await askReplay({ id: 'robot', D: DISCOVERIES, keys: KEYS, onReplay: newGame })) quiet(false); }
+// a new attempt, from the opening; the postcard, the badge and the stamp stay (../../explorer/record.js)
+function newGame() { document.body.classList.remove('rf-sheet'); busy = false; played = []; saveGame(); writeRecord(null); disc.refresh(); open(0, '', true); }
+
+// ---- the ending, in the shared order (PART-2-PLAN.md section 6.3). It goes on from the part that was reached. The creative play is stage 2 of the plan
+// and is not built yet, so its step is left out. The supper plays every part in one frame, with no round map button over it -----------------------------
+const SUPPER = LEVELS.length - 1; let ending = false, waiting = null, toEnd = false;
+const until = (what) => new Promise((res) => { waiting = { what, res }; });
+async function runEnding() { if (ending) return; ending = true; toEnd = false; window.game.ending = true;
+  const part = (what, at) => () => { const p = until(what); if (playing !== SUPPER) open(SUPPER, `seg=ending${at ? `&at=${at}` : ''}`, true); return p; };
+  await closing({ id: 'robot', D: DISCOVERIES, steps: { debrief: part('debriefed'), questions: part('asked', 'q1'), reveal: part('revealed', 'reveal'), farewell: part('next', 'question') } });
+  ending = false; window.game.ending = false; leave(); }
 
 // ---- the picture books (DIRECTION.md section 7: they can be clicked on the map to see the child's own examples, page by page) -----------------------
 function bookRobots(list = played) { return ['pip', 'digby', 'fern', 'drip'].filter((r, k) => list.includes([1, 2, 3, 4][k])); }
@@ -559,14 +589,16 @@ function drawBook() { const rec = readRecord(), full = {}; for (const L of LEVEL
   if (bookAt > 0) bt.append(btn(W.bookPrev, 'sun', () => { bookAt--; sound('rustle', { gain: 0.4 }); drawBook(); }));
   if (bookAt < all.length - 1) bt.append(btn(W.bookNext, 'sun', () => { bookAt++; sound('rustle', { gain: 0.4 }); drawBook(); }));
   bt.append(btn(W.bookClose, '', () => { el.hidden = true; sound('tick', { gain: 0.4 }); }));
-  el.hidden = false; }
+  speakable(el); el.hidden = false; }
 
 // ---- clicking a sign ------------------------------------------------------------------------------------------------------------------------------
 const counts = { decisions: 0, longestWait: 0, waits: [] };
 function clickSign(i) { if (playing >= 0 || leaving || busy || performance.now() < guardUntil) return; const sg = map.signs[i - 1];
   if (!isOpen(i) && !has(i)) { sound('knock', { gain: 0.6 }); sg.p.el.classList.remove('rock'); void sg.p.el.offsetWidth; sg.p.el.classList.add('rock'); ui({ step: W.title, say: whyLocked(i, played), tray: [], over: '' }); return; }
+  // the supper's sign before this attempt's ending has been seen (a child who played the harvest before there was a postcard) leads to the ending itself
+  if (i === SUPPER && has(5) && !has(SUPPER) && !m.isComplete()) m.complete(DISCOVERIES);
   counts.decisions++; beep(660, 0.08); leaving = true; swayOn = false; $('bookcard').hidden = true; showSigns(false); const p = sg.p.pos, mix = (a, b, k) => a.map((v, n) => v + (b[n] - v) * k);
-  glide({ eye: mix(map.s.eye, [p.x, p.y, p.z], 0.45), at: [p.x, p.y - 3, p.z], fov: FOV }, 0.9).then(() => { leaving = false; open(i); }); }
+  glide({ eye: mix(map.s.eye, [p.x, p.y, p.z], 0.45), at: [p.x, p.y - 3, p.z], fov: FOV }, 0.9).then(() => { leaving = false; if (i === SUPPER && endingWaits('robot')) runEnding(); else open(i); }); }
 let leaving = false;
 
 // ---- playing a level ------------------------------------------------------------------------------------------------------------------------
@@ -589,9 +621,13 @@ function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, h
 function bar() { /* the map button over a level has nothing to close */ }
 function levelEnded() { if (playing < 0) return; if (ended !== playing) { ended = playing; if (!has(playing)) { played.push(playing); played.sort(); saveGame(); } } }
 // back to the farm map: the frame is taken away, and the map shows what the level added
-function leave() { if (playing < 0) return; playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); music(); }
+// (PART-2-PLAN.md section 6.1) the mission is complete when the child leaves New Season Harvest for the first time in this attempt, after its end; what was
+// found up to now counts for the stamp. The map then shows the truck being loaded, and the ending begins one second after it
+function leave() { if (playing < 0 || ending) return; if (playing === 5 && has(5) && !m.isComplete()) { m.complete(DISCOVERIES); toEnd = true; } playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
-  if (e.data.robotFarm === 'end') levelEnded(); else if (e.data.robotFarm === 'next') { levelEnded(); leave(); } });
+  const what = e.data.robotFarm; if (what === 'end' || what === 'next') levelEnded();
+  if (ending) { if (waiting && waiting.what === what) { const w = waiting; waiting = null; w.res(); } return; }   // 'debriefed', 'asked', 'revealed' and 'next' end the ending's four parts
+  if (what === 'next') leave(); });
 // an empty scene that costs nothing to draw, behind a level while it is played
 const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
 
@@ -616,9 +652,9 @@ window.game = { LEVELS, READY, counts, mapScene: () => (map ? map.s : null), map
   signState: () => (map ? map.signs.map((sg) => sg.p.el.className.replace('plate sign ', '')) : []),
   signSpots: () => (map ? map.signs.map((sg) => [sg.h, sg.dx, sg.dz]) : []),   // where each sign stands (post height and offsets), to check they stay put
   targets: () => { const t = {}; if (map && playing < 0) { for (const sg of map.signs) t[`sign${sg.i}`] = rectMid(sg.p.el); t.books = map.books.hide ? null : rectMid(map.books.el); }
-    // the round map button over a level, and the buttons on the map and in its question and book
+    // the round map button over a level, the buttons on the map and in its book, and those of the shared sheets over the map
     t.mapButton = playing >= 0 ? rectMid(playCorner.el.querySelector('.press-corner-btn')) : null;
-    for (const b of document.querySelectorAll('.rf-mapbtns .btn, #ask .btn, #bookcard .btn')) t[b.textContent.trim()] = rectMid(b);
+    for (const b of document.querySelectorAll('.rf-mapbtns .btn, #bookcard .btn, .ms-slip .btn, .ms-reveal .btn, .disc-book button')) t[b.textContent.trim()] = rectMid(b);
     if (map && playing < 0) { const r = canvas.getBoundingClientRect(), P = (o) => { const v = o.getWorldPosition(new THREE.Vector3()); return project(v.x, v.y + 1.2, v.z, r).map(Math.round); };
       t.alive = { nell: P(map.people.nell), joe: P(map.people.joe), kit: P(map.people.kit), mina: P(map.people.mina), biscuit: P(map.people.biscuit), pip: P(map.robots.pip), digby: P(map.robots.digby), drip: P(map.robots.drip) }; }
     return t; },
@@ -631,5 +667,10 @@ else if (mapAt >= 0 && mapAt < N) { played = Array.from({ length: mapAt + 1 }, (
   // ?look=i: for checking the marks only, the camera stands close to level i's place and stays still
   const li = QS.has('look') ? Math.floor(+QS.get('look')) : NaN; if (li >= 1 && li < N) { const g = map.marks.groups[li], pl = (g && g.userData.place) || LEVELS[li].at;
     swayOn = false; Object.assign(map.s, closeLook(li, pl)); showSigns(false); fit(); } }
+// (PART-2-PLAN.md section 8.3) ?open=replay, from the Explorer Passport, asks the shared question over the map; ?open=create shows the map until the creative play
+// is built. A child who left before the end of the ending goes on from the part that was reached, and a child who finished before there were rewards gets the ending once
+// (everComplete() also goes by the list of finished steps, so such a child is known by having no rewards)
+else if (QS.get('open') === 'replay' && m.everComplete()) { showMap(); guardUntil = 0; startAgain(); }
+else if (!(QS.get('open') === 'create' && m.everComplete()) && (endingWaits('robot') || (has(SUPPER) && !(m.rewards() || {}).once) || (m.isComplete() && m.stage() === 'farewell'))) { if (!m.isComplete()) m.complete(DISCOVERIES); setScene(empty); runEnding(); }
 else { const list = readGame(); if (!list || !list.includes(0)) { if (!list) writeRecord(null); played = []; saveGame(); setScene(empty); open(0, '', true); } else showMap(); }
 start();

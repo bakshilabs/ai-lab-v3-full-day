@@ -113,3 +113,5 @@ The shared parts of Part 2 (`docs/redesign/PART-2-SHARED-PLAN.md`) were joined i
 - **Ending.** The debrief, the questions, the reveal and the farewell go through `ending()`. The list of the ground's stripes moved to `hab/stripes.js`, so that the badge can be drawn without 3D.
 - **How the game opens.** The page waits for `playerReady`, then `howToOpen()` chooses between the title, the map, the rest of the ending, the three choices, the creative play (`?open=create`) and the question about a replay (`?open=replay`). A new player is offered "Start here" once.
 - **A finished mission.** The three choices, "My Discoveries" and "Replay Mission" are the shared ones. The Future Earth Explorer badge comes by itself in the reveal of the last of the eighteen missions.
+- **Whole play at 1280 by 720.** The sheet is `game/pictures/part2-whole-1280x720-20261227T141934/sheet.jpg`. It had no faults.
+- **At 1366 by 768.** Only the ending, the three choices, "My Discoveries" and the start of the creative play were played, without a fault. The whole game was not played at that size.

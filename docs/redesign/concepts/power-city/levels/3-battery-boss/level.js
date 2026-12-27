@@ -8,6 +8,7 @@ import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, tw, wa
 import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES, cleanLess } from '../../city/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';   // reading aloud, started by the child (Part 2)
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildCity, CAMERAS, COLOURS, PLACES } from '../../city/city.js';
 import { person } from '../../city/people.js';
@@ -183,7 +184,7 @@ for (let i = 0; i < 8; i++) {
   if (i === S.NOT_SURE) { card.classList.add('sway'); const [lo, hi] = S.BAND[FIT]; const band = document.createElement('i'); band.className = 'softband'; band.style.bottom = `${(lo - 1) * 4 - 3}px`; band.style.height = `${(hi - lo + 1) * 4 + 5}px`; card.querySelector('.se').prepend(band); }
   const hook = el('hook', '', 'button'); hook.dataset.i = i; hook.setAttribute('aria-label', `The hook for ${S.HOURS(i)}`);
   const tube = el('tube', '<i class="pf"></i><i class="rf"></i><i class="ticks"></i><i class="shine"></i>'); tube.dataset.i = i; tube.style.position = 'absolute';
-  const spk = el('spk'), puf = el('puf'); spk.dataset.i = i; puf.dataset.i = i;
+  const spk = el('sprk'), puf = el('puf'); spk.dataset.i = i; puf.dataset.i = i;
   COLS.push({ panel, chainA, chainB, card, hook, tube, pf: tube.querySelector('.pf'), rf: tube.querySelector('.rf'), spk, puf });
 }
 const NS = el('ns'); NS.textContent = W.notSure; NS.addEventListener('click', () => { if (clickRead(W.eveningRead)) looked(NS); });
@@ -351,7 +352,7 @@ function resultStep(R) { step = 'result'; lastR = R;
     R.totalEngine === 0 ? { text: W.noEngine, mark: 'g' } : { text: W.engine(R.totalEngine), mark: R.totalEngine === 1 ? 'f' : 'p' }];
   const paper = document.createElement('div'); paper.className = 'paper';
   paper.innerHTML = rows.map((r, i) => `<div class="res" style="--i:${i}"><span>${esc(r.text)}</span><i class="mark ${r.mark}" aria-label="${MNAME[r.mark]}">${MARKS[r.mark]}</i></div>`).join('');
-  resBand(true); setBase([florenceAfter(R)]); ui({ say: baseSay, tray: [paper] }); chime();
+  resBand(true); setBase([florenceAfter(R)]); ui({ say: baseSay, tray: [paper] }); speakable(paper); chime();
   Promise.all([delay(1700), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done');
     found(DISCOVERIES, 'battery.run', { at: paper });
     // battery.clean: no jars from the Old Engine, or fewer than an earlier try (the reason's form B, from the copy of the ledger cleanLess)

@@ -11,6 +11,7 @@ import { buildCity, CAMERAS, COLOURS } from '../../city/city.js';
 import { pages, point, WORDS as INS } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../city/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';   // reading aloud, started by the child (Part 2)
 import { jar, beads, puffCloud } from '../../city/things.js';
 import { M, G, U } from '../../city/mats.js';
 import { toWorld } from '../../city/layout.js';
@@ -314,7 +315,7 @@ function changed(what) {
   if (cloudState !== was && !night) { if (cloudState < was) snd.sparkle(); }
   if (what === 'wind' && windStop !== lastWindSnd) { lastWindSnd = windStop; snd.wind([0.04, 0.3, 0.6, 1][windStop]); if (windStop === 3) snd.whirr(); else if (windStop > 0) snd.whoosh(); }
   if (ch && rackOverride == null) { snd.jarTone(total / 10); clearTimeout(changed.t); changed.t = setTimeout(() => snd.jarTone(null), 900); }
-  countView(); if (step === 'play' || step === 'play0') checkTasks(before); }
+  countView(); triedLess(); if (step === 'play' || step === 'play0') checkTasks(before); }
 let stepT = 0;
 function tickPlace(t, dt) {
   // the hour moves towards day or night over about a second, forwards through dusk or dawn
@@ -380,6 +381,11 @@ function skySvg(k, cls = '') {
     <rect y="40" width="100" height="10" fill="${k.night ? '#b7bdc8' : '#dfe6d6'}"/><g fill="${k.night ? '#9aa3b5' : '#a9b6cf'}" stroke="${ink}" stroke-width=".8"><rect x="22" y="43" width="34" height="5"/><rect x="26" y="39" width="26" height="4"/><rect x="30" y="35.5" width="18" height="3.5"/></g>${shade}
     <path d="M${px} ${py} V48" stroke="${ink}" stroke-width="1.4"/><path d="M${px} ${py} L${tx.toFixed(1)} ${ty.toFixed(1)}" stroke="#e7a98c" stroke-width="4" stroke-linecap="round"/></svg>`; }
 let dayIdx = 0, plays = 0, said = [null, null, null, null], CARDS = [], earlier = null;
+// weather.less (game/PART-2-PLAN.md section 3): for a card that is "not sure" and whose other sky fills fewer jars than its best guess, tried[i] is
+// true once the rack on the deck has shown fewer jars than that best guess during the cards step, because the child set the sky above to try it
+let tried = [false, false, false, false];
+const lessCard = (i) => { const p = DAYS[dayIdx].parts[i]; return !!p.alt && jarsOf(p.alt) < jarsOf(p.sky); };
+function triedLess() { if (step !== 'cards') return; for (let i = 0; i < 4; i++) if (lessCard(i) && total < jarsOf(DAYS[dayIdx].parts[i].sky)) tried[i] = true; }
 const tries = [];
 function rackHtml(i) { const n = said[i]; const jarEl = (k) => `<i class="j${n != null && k < n ? ' on' : ''}" data-n="${k + 1}"></i>`;
   return `<div class="rack${n != null ? ' set' : ''}" data-card="${i}" aria-label="${esc(DAYS[dayIdx].parts[i].name)}"><div class="shelf">${[5, 6, 7, 8, 9].map(jarEl).join('')}</div><div class="shelf">${[0, 1, 2, 3, 4].map(jarEl).join('')}</div><div class="base${n === 0 ? ' on' : ''}" data-n="0">${esc(W.noJars)}</div></div>`; }
@@ -387,7 +393,7 @@ function cardEl(i) { const p = DAYS[dayIdx].parts[i], el = document.createElemen
   el.innerHTML = `<div class="sc-head"><b>${esc(p.name)}</b><span>${esc(p.alt ? W.notSure : W.sure)}</span></div><div class="sc-pics">${skySvg(p.sky, 'main')}${p.alt ? `<div class="sc-alt"><span>${esc(W.could)}</span>${skySvg(p.alt)}</div>` : ''}</div><div class="slot">${rackHtml(i)}</div>`;
   return el; }
 function cardsStep() {
-  step = 'cards'; task = -1; clearTimeout(restoreT); document.body.classList.add('cardsband'); said = [null, null, null, null]; setAct([]);
+  step = 'cards'; task = -1; clearTimeout(restoreT); document.body.classList.add('cardsband'); said = [null, null, null, null]; tried = [false, false, false, false]; setAct([]);
   F.eyeOn(1); F.print(1.1, 1.4 / SPEED); snd.tick(); later(0.45, () => snd.tick()); later(0.9, () => snd.tick());
   const row = document.createElement('div'); row.className = 'cards'; CARDS = [0, 1, 2, 3].map(cardEl); row.append(...CARDS);
   ACT_KEEP.el = earlier; setAct([]); setTray([row]);
@@ -442,13 +448,14 @@ function result(real) {
   CARDS[0].parentElement.classList.add('res');   // proud plan round 2, item 10: below 1100 pixels the result cards stand in two rows of two (level.css)
   CARDS.forEach((c, i) => { c.classList.remove('unsure'); c.querySelector('.sc-pics').remove(); c.querySelector('.slot').innerHTML = trioHtml(i, real[i]); });
   const marks = said.map((v, i) => { const d = Math.abs(v - real[i]); return d <= 1 ? 'g' : d === 2 ? 'f' : 'p'; });
+  speakable(CARDS[0].parentElement);   // the row of four result cards is read as one sheet
   tries.push({ day: dayIdx, said: said.slice(), real: real.slice(), marks });
   busy(true);
   // proud test round 1 (timing on a slow machine): each sentence and mark waits for its card's evidence (the three racks) to have finished
   // arriving, as well as for its usual moment, so that the mark can never come before the evidence; Florence's words wait for the last sentence.
   const lines = CARDS.map((c, i) => Promise.all([new Promise((r) => later(1.3 + i * 0.55, r)), animsDone(c.querySelector('.trio'))]).then(() => {
     const el = document.createElement('div'); el.className = 'sline'; el.innerHTML = `<span>${esc(W.line(said[i], D.parts[i].name, real[i]))}</span><i class="mark ${marks[i]}">${MARK[marks[i]]}</i>`; c.querySelector('.slot').append(el); beep(marks[i] === 'g' ? 760 : marks[i] === 'f' ? 560 : 420, 0.08); return animsDone(el); }));
-  Promise.all(lines).then(() => { const row = CARDS[0].parentElement; found(DISCOVERIES, 'weather.day', { at: row }); if (marks.filter((m) => m === 'g').length >= 3) found(DISCOVERIES, 'weather.count', { at: row }); }).then(() => later(0.4, () => { says([D.say]); busy(false); step = 'keep';
+  Promise.all(lines).then(() => { const row = CARDS[0].parentElement; found(DISCOVERIES, 'weather.day', { at: row }); const less = [0, 1, 2, 3].find((i) => lessCard(i) && tried[i] && said[i] < jarsOf(D.parts[i].sky)); if (less != null) found(DISCOVERIES, 'weather.less', { at: CARDS[less] }); }).then(() => later(0.4, () => { says([D.say]); busy(false); step = 'keep';
     later(0.6, () => setAct([btnEl(W.tryB, 'sun', tryAnother), btnEl(W.keepB, 'sun', keepDay)])); })); }
 // the arrival of a piece of the result: its own finite animations; 8 seconds is only a safety limit
 function animsDone(el, cap = 8) { if (!el) return Promise.resolve(); return Promise.race([Promise.all(el.getAnimations({ subtree: true }).filter((a) => !a.effect || a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, cap * 1000))]); }

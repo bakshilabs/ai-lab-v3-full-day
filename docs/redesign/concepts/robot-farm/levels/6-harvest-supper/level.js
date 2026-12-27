@@ -1,5 +1,8 @@
 // Level 6, the closing: Harvest Supper (BRIEF.md). The farmyard at 20:00 on the autumn night. The child opens the picture book they made,
-// sees the first day beside the last, chooses the missing example for three small puzzles, hears the teacher's question and says good night.
+// sees the first day beside the last, answers Florence's three questions, hears the teacher's question and says good night.
+// With ?seg=ending the game page plays it as the end of the mission, in pieces (../../game/PART-2-PLAN.md, section 6.2): after the debrief, the questions,
+// the reveal of the postcard and the badge, and the farewell it sends 'debriefed', 'asked', 'revealed', and 'end' with 'next'. &at=q1, &at=reveal and
+// &at=question start at that piece. Without it the supper plays whole, with no reveal, as its sign on the farm map opens it.
 // The place is in scene.js, the pages and sentences in book.js, the painted pictures in paint.js, the puzzles' pictures in thought.js and
 // the night's own sounds in night-sound.js. Every word for the child is a placeholder from the brief.
 import { setPlace, says, setTray, btn, $ } from '../../../level-kit/shell.js';
@@ -7,10 +10,12 @@ import { setScene, start, cam, view, glide, tw, wait, ease, hitBox, QS, SPEED, T
 import { chime, jingle, beep } from '../../../level-kit/sound.js';
 import { put, KEY } from '../../farm/record.js';
 import { load as loadRecord, MODE as RECORD_MODE } from './debrief-record.js';
-import { ask as askQuestions, QW, questions as quizList } from './quiz.js';
+import { ask as askQuestions, QW } from './quiz.js';
 import { alive } from '../../farm/alive.js';
-import { factCard } from '../../../discovery/discovery.js';
-import { DISCOVERIES } from '../../farm/discoveries.js';
+import { reveal } from '../../../explorer/reveal.js';
+import { mission } from '../../../explorer/record.js';
+import { speakable } from '../../../explorer/speak.js';
+import { REWARDS } from '../../game/rewards-data.js';
 import { sound, ambience } from '../../farm/farm-sound.js';
 import { TRIM } from '../../farm/robots.js';
 import { buildSupper, CAMS, TABLE, pxSize, headAt, onPage } from './scene.js';
@@ -19,7 +24,7 @@ import { example, result, wastedPic } from './paint.js';
 import { photo, thought, preload, portrait } from './thought.js';
 import { play as night, hush } from './night-sound.js';
 
-const PART = '6-harvest-supper', AT = QS.get('at') || 'open', NEXT = QS.get('next'), framed = window.parent !== window;
+const PART = '6-harvest-supper', AT = QS.get('at') || 'open', NEXT = QS.get('next'), framed = window.parent !== window, SEG = QS.get('seg') === 'ending';
 setPlace({ number: 4, town: 'Robot Farm', level: 'Harvest Supper' });
 const W = {
   open: 'The harvest is in, and the supper is for you. This is the book you made for the robots. Click it to open it.',
@@ -29,12 +34,10 @@ const W = {
   more: 'One more thing', skip: 'Skip this one',
   q: 'Why did the robot fail when the farm looked different from its examples?', q2: 'What would you show a robot that had to work at your school?',
   qSay: 'This question is for your whole class. Talk about it with your teacher.', night: 'Say good night',
-  jobs: { nell: 'A farmer grows the food we eat and looks after the land.', joe: 'A plant doctor finds out why a plant is ill and how to make it well.', kit: 'A robot trainer chooses the examples a robot learns from, and checks its work.' },
   bye: 'The city will eat well this winter. Good night, robot trainer. I wonder what Biscuit has heard, down by the river.', again: 'Play again',
   // the Mission Debrief (docs/redesign/DEBRIEF-AND-QUIZ.md, section 2 and game 4): the book's pages carry the three headings
   debriefSay: 'Here is your mission debrief. It shows what happened, and what you did.', threeQ: "Florence's three questions",
-  // (WORDS-BACKLOG.md, added 14 December, item 8) the button's words by how many questions this child is asked
-  qButton: { 3: "Florence's three questions", 2: "Florence's two questions", 1: "Florence's question", 0: "The teacher's question" },
+  goOn: 'Go on',   // E-after-questions, ../../game/PART-2-WORDS-WRITTEN.md
   title: 'Mission Debrief', happened: 'What happened', tradeoff: 'The important trade-off', did: 'What you did', but: 'but',
 };
 // Florence's three questions take the place of the three puzzles below. The puzzles' code is kept, unused, so that it can be put back:
@@ -59,6 +62,10 @@ const act = () => { if (acted) return; acted = true; counts.firstAction = Math.r
 // a wait is a time when the child has nothing to do; it is measured by the clock and given at normal speed
 let lockT = 0; const lock = () => { lockT = performance.now(); }; const unlock = () => { if (!lockT) return; counts.longestWait = Math.max(counts.longestWait, Math.round((performance.now() - lockT) * SPEED / 100) / 10); lockT = 0; };
 const farm = window.farm = { step: '', counts, ready: false, record: () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }, picks, pages: PAGES, firstLast: FL, tradeoff: TRADE, played, recordMode: RECORD_MODE, quiz: null };
+
+// what the game page hears; farm.told keeps the list for the check scripts
+farm.told = [];
+function tell(type) { farm.told.push(type); try { if (framed) window.parent.postMessage({ robotFarm: type, part: PART }, '*'); } catch (e) { /* played by itself */ } }
 
 // ---- the place --------------------------------------------------------------------------------------------------------------------------
 const S = buildSupper(rec); const s = S.s; if (QS.has('debug')) window.__S = { S, onPage, THREE };
@@ -160,7 +167,7 @@ async function stepFirstLast(instant = false) { farm.step = 'firstlast'; hideZoo
   const tr = el('div', 'rf-trade'); TRADE.forEach((c, i) => { if (i) { const j = el('span', 'rf-but', esc(W.but)); toys.label(j); tr.append(j); } tr.append(tradeCard(c, i > 0)); }); right.append(tr);
   fitFL(); requestAnimationFrame(fitFL);
   // the brief's sentence about the first time and now is said only when at least one level's first day and last can be shown
-  says(FL.some((x) => !x.empty) ? [W.debriefSay, W.fl] : [W.debriefSay]); go(OLD_PUZZLES ? W.threeQ : W.qButton[Math.min(3, quizList(rec, played).length)], () => (OLD_PUZZLES ? stepPuzzles() : stepQuiz(0))); }
+  says(FL.some((x) => !x.empty) ? [W.debriefSay, W.fl] : [W.debriefSay]); go(W.threeQ, () => { if (OLD_PUZZLES) return stepPuzzles(); if (SEG) tell('debriefed'); return stepQuiz(0); }); }
 // an evidence card of the plan's form: a white face, a yellow edge, a small yellow tab with a magnifying glass; under the pointer it lifts with the
 // soft note, and a click shows its picture 520 pixels wide with its sentence (a click anywhere closes it). A level not played gives a dashed card
 const LENS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>';
@@ -206,10 +213,14 @@ async function stepQuiz(n = 0) { clearBook(); S.book.visible = true; bookOff(); 
     onQuestion: (k) => { farm.step = `q${k + 1}`; sound('hm', { gain: 0.6 }); const jh = headPos(P.joe); allLook(jh); P.joe.face('grin'); setTimeout(() => { if (farm.step === `q${k + 1}`) lookCam(); }, 1400 / Math.max(1, SPEED)); },
     keep: (quiz) => { act(); keepQuiz(quiz); } }, n);
   keepQuiz(res.quiz);
-  // (backlog plan 8) the fact card comes after the three questions and before the farewell; when the glass is under three quarters Florence says,
-  // once, that a card is still face down
-  let fc = 'none'; try { fc = await factCard(DISCOVERIES, { finished: true, button: (label, onClick) => btn(label, 'sun', onClick) }); } catch (e) { /* the card is a small extra */ }
-  stepQuestion(false, res.thanked, fc === 'closed'); }
+  if (!SEG) { stepQuestion(false, res.thanked); return; }
+  // in the ending, Florence's thanks stays in the band (only when the third question was answered) with one button
+  farm.step = 'asked'; says(res.thanked ? [QW.thanks] : []); lookCam(); go(W.goOn, () => { tell('asked'); stepReveal(); }); }
+// ---- the reveal, only in the ending: the wide view of the table with everybody looking at the child, and over it the shared postcard, badge and stamp -----
+async function stepReveal(instant = false) { farm.step = 'reveal'; says([]); setTray([]); clearBook(); bookOff(); S.book.visible = true; talkOn = false; hush(0.25); lookCam();
+  if (instant) { s.eye = [...CAMS.wide.eye]; s.at = [...CAMS.wide.at]; s.fov = CAMS.wide.fov; } else { lock(); await glide(CAMS.wide, 2); unlock(); }
+  lookCam();
+  reveal({ ...REWARDS, stamped: mission('robot').stamped(), onDone: () => { clap(); night('clap'); if (R.pip.hop) R.pip.hop(); tell('revealed'); stepQuestion(); } }); }
 // Grandad Joe's dealing hand: his right arm reaches over the table and back
 function dealArm() { const J = P.joe.joints, sh = J.armR.sh, e = J.armR.el, r0 = sh.rotation.clone(), e0 = e.rotation.x; return tw(0.42, (k) => { const on = Math.sin(k * Math.PI); sh.rotation.x = r0.x - on * 0.75; sh.rotation.z = r0.z - on * 0.25; e.rotation.x = e0 + on * 0.6; }); }
 async function puzzle(i) { pz = i; pzDone = false; const Z = PUZZLES[i]; farm.step = `puzzle${i + 1}`; lock(); talkOn = false; hush(0.3); Deal.replaceChildren(); Big.className = 'big';
@@ -234,15 +245,14 @@ function clap() { for (const who of ['joe', 'mina', 'nell', 'kit', 'rosa']) { co
     tw(1.3, (k) => { const on = Math.min(1, k * 6, (1 - k) * 6), beat = Math.abs(Math.sin(k * Math.PI * 5)) * on; J.armL.sh.rotation.set(L0.x + (-1.1 - L0.x) * on, 0, L0.z + (-0.25 + beat * 0.35 - L0.z) * on); J.armR.sh.rotation.set(R0.x + (-1.1 - R0.x) * on, 0, R0.z + (0.25 - beat * 0.35 - R0.z) * on); J.armL.el.rotation.x = le + (-0.7 - le) * on; J.armR.el.rotation.x = re + (-0.7 - re) * on; if (k >= 1) p.face('grin'); }); } }
 
 // ---- step 5: the teacher's question ----------------------------------------------------------------------------------------------------
-const Q = el('div', 'qcard', `<p class="q">${esc(W.q)}</p><p class="q2">${esc(W.q2)}</p>`); L.append(Q); toys.label(Q);
-async function stepQuestion(instant = false, thanked = false, faceDown = false) { farm.step = 'question'; skipShow(false); Deal.replaceChildren(); ThBox.className = 'thought'; bookOff();
+const Q = el('div', 'qcard', `<p class="q">${esc(W.q)}</p><p class="q2">${esc(W.q2)}</p>`); L.append(Q); toys.label(Q); speakable(Q);
+async function stepQuestion(instant = false, thanked = false) { farm.step = 'question'; skipShow(false); Deal.replaceChildren(); ThBox.className = 'thought'; bookOff();
   // after the third of Florence's questions she thanks the child; after "Skip the questions" she goes straight on
-  const said = thanked ? [QW.thanks] : []; if (faceDown && DISCOVERIES.words && DISCOVERIES.words.closedCard) said.push(DISCOVERIES.words.closedCard); says(said);
+  const said = thanked ? [QW.thanks] : []; says(said);
   talkOn = false; hush(0.25); lock(); if (instant) { s.eye = [...CAMS.wide.eye]; s.at = [...CAMS.wide.at]; s.fov = CAMS.wide.fov; } else await glide(CAMS.wide, 2); unlock();
   lookCam(); says([...said, W.qSay]); Q.className = 'qcard on'; go(W.night, () => stepNight()); }
 
-// ---- steps 6 and 7: three jobs, and good night ------------------------------------------------------------------------------------------
-const Jobs = el('div', 'jobs'); L.append(Jobs);
+// ---- step 6: good night (the three job cards that hung here are gone: the badge carries the career sentence, PART-2-PLAN.md section 6.2) ------------------
 // (proud plan, round 2, item 1) the good night's helpers. The moon of the good night stands low in the north-north-east (21 degrees east of north,
 // 6.5 degrees up), its disc about 63 pixels across in the picture (the plan's range is 56 to 70); pale cream, as the shared sky draws it
 const MOON_NIGHT = new THREE.Vector3(0.356, 0.113, -0.928), MOON_PX = +QS.get('moonpx') || 63;
@@ -267,10 +277,6 @@ async function stepNight(instant = false) { farm.step = 'night'; skipShow(false)
   lock(); if (instant) { s.eye = [...CAMS.night.eye]; s.at = [...CAMS.night.at]; s.fov = CAMS.night.fov; rollRobots(0); nightMoon(); }
   else { const g = glide(CAMS.night, 2.5); rollRobots(2); let moved = false; tw(2.5, (k) => { if (moved || k < 0.5) return; if (!moonInView() || k >= 1) { moved = true; nightMoon(); } }); await g; if (!moved) nightMoon(); }
   says(W.bye); hush(0.6);
-  // the three job cards hang in a row above the table, in the order the three sit (Grandad Joe, Nell, Kit); they are not buttons, and the person nods when the pointer is on their card
-  for (const who of ['joe', 'nell', 'kit']) { const p = P[who], side = p.position.z > TABLE.z ? 1 : -1, c = el('div', `job ${who}`, `<p>${esc(W.jobs[who])}</p>`); c.dataset.who = who; Jobs.append(c); toys.label(c);
-    c.addEventListener('pointerenter', () => { p.nod && p.nod(); }); }
-  Jobs.className = 'jobs on hang'; ['joe', 'nell', 'kit'].forEach((w, k) => setTimeout(() => { const q = P[w]; q.face && q.face('grin'); q.nod && q.nod(); }, (250 * k + 150) / SPEED)); // each one nods as their card appears
   // Rosa waves and goes off to drive the truck
   const rosa = P.rosa; rosa.wave(); await wait(1.0); const r0 = rosa.position.clone(); rosa.rotation.y = Math.PI; rosa.pose('walk', 0);
   await tw(2.2, (k) => { rosa.position.set(r0.x - 0.4 * k, 0, r0.z - 6 * k); rosa.pose('walk', Math.sin(k * Math.PI * 7)); });
@@ -287,9 +293,9 @@ async function stepNight(instant = false) { farm.step = 'night'; skipShow(false)
   const bis = S.biscuit; bis.sit && bis.sit(true); const ear = bis.head.children.find((c) => c.rotation && Math.abs(c.rotation.z + 1.0) < 0.01); if (ear) ear.rotation.z = 0; bis.head.rotation.y = 0.9; await wait(0.6); bis.bark(); night('woof');
   S.farm.setClock(20, 5); await wait(0.5); lookCam(); unlock();
   if (OLD_PUZZLES || picks.length) put('supper', { picks: PUZZLES.map((_, k) => picks[k] ?? 'skipped'), done: true }); else keepQuiz(quizKept || (Array.isArray(rec.supper.quiz) ? rec.supper.quiz : []), true);
-  try { if (framed) window.parent.postMessage({ robotFarm: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
+  tell('end');
   jingle(); farm.done = true;
-  go(NEXT || W.again, () => { if (NEXT && framed) { try { window.parent.postMessage({ robotFarm: 'next', part: PART }, '*'); } catch (e) { /* played by itself */ } } else location.reload(); }); }
+  go(NEXT || W.again, () => { if (NEXT) tell('next'); if (!NEXT || (!framed && !SEG)) location.reload(); }); }
 
 // ---- where each target is on the screen, for the mouse script only -------------------------------------------------------------------
 Object.defineProperty(farm, 'targets', { get() { const out = {}; const c = (e) => { const b = e.getBoundingClientRect(); return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2), w: Math.round(b.width), h: Math.round(b.height), id: e.dataset.id || e.dataset.which || '' }; };
@@ -325,6 +331,7 @@ async function begin() { stepOpen(); await wait(0.1);
   if (AT === 'firstlast' || AT === 'debrief') await stepFirstLast(true);
   if (/^q[123]$/.test(AT)) { bookOff(); S.book.visible = true; stepQuiz(+AT[1] - 1); }
   if (AT.startsWith('puzzle')) { bookOff(); const n = Math.max(1, Math.min(3, +AT.slice(6) || 1)); for (let k = 0; k < n - 1; k++) picks[k] = 'skipped'; puzzle(n - 1); }
+  if (AT === 'reveal' && SEG) stepReveal(true);
   if (AT === 'question') await stepQuestion(true);
   if (AT === 'night') await stepNight(true);
   farm.ready = true; }

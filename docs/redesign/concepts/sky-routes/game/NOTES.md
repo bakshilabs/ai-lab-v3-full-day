@@ -129,3 +129,32 @@ Not checked: a live arrival on the map while the label is moving, and the sound 
 ## The Mission Debrief and Florence's three questions (7 December 2026)
 
 The closing level now ends with the Mission Debrief and Florence's three questions (`../levels/6-closing/NOTES.md` says how). `play.mjs` plays the new order, and `debrief-play.mjs` checks the debrief and the questions inside the game with real mouse clicks, with the sample, poor and empty records, a record with Make Way! skipped, a record with Make Way! played again, and at the four screen sizes. Its pictures and contact sheet are in `pictures/debrief/`.
+
+## Part 2 stage 1 carried out
+
+Stage 1 of `PART-2-PLAN.md`, "rewards and ending", was built on 27 December 2026 from the shared parts in `docs/redesign/concepts/explorer/`. Where the notes above speak of the jobs band, of "No, keep my game" or of "Your Rule Book" as a job, this section takes their place.
+
+**What the game now has**
+
+- **Data and pictures.** `../district/discoveries.js` holds the fifteen discoveries, which add up to 100. `rewards-data.js` holds the postcard's words, the badge, the fact, the briefing, the keys that a replay clears and the names of the levels. The pictures in `rewards/` are made by `rewards/shoot.html` with `../../explorer/art/shoot.mjs` (`?fx=on&shot=postcard`, `cover`, `fact` or `badge`).
+- **The start.** The offer of the introduction, the title over the town at 9:00, the bus ride, and the briefing card over the Depot roof, once in each attempt.
+- **The discoveries.** Levels 1 to 5 award them, and the discovery glass stands in the band of levels 0 to 5 and of the town map. Pilot Licence has "Look at the route". Landing Pads has four people to ask.
+- **The ending.** The end of Thirty in the Sky completes the attempt. After "Go on" on the night map come the night town and the rule book, the three questions, the postcard and the badge (with the stamp and the fact at 75 or more), the farewell and the three choices, with "Continue Creating" out of sight. A child who leaves comes back at the part that was reached. `../levels/6-closing/` takes `?seg=debrief` and `?seg=farewell`, and the jobs band is gone.
+- **The map's buttons** are "My discoveries" (when there are any), "Start a new game" and the music. "Start a new game" uses the shared question, and what was earned stays.
+- **Read-aloud** is on the briefing, the flight report, the licence card, the result rows, the day board and the turned postcard. The rule book is drawn by the shared `board()`, which brings its own button.
+
+**Not as written, or decided where the plan is silent**
+
+1. "Look at the route" is not offered on "Fly again, with wind and birds", because that flight has no step before the take-off.
+2. In Landing Pads the teacher, the pilot and the ranger are the figures that already stood there. Only the baker was added.
+3. The postcard's camera moved 2 units and its aim was turned, because the Glass Towers cut the clock. For the fact picture one farm was built in the picture script, because none of the land's farms stands beside the river far from a bridge.
+4. The signs are out of sight during the ending, and not only unpressable. "Your Rule Book" stays hidden for an attempt that was left during the farewell.
+5. After "Skip the questions" Florence's band holds only "Go on".
+6. The glass is smaller in the bands of Sky Rules, in the results of Landing Pads and Make Way!, and beside the rule board of Thirty in the Sky, where it lay over words or a button. In Sky Rules the first row's name moves 24 pixels beside the speaker button, not 44, because with 44 it ran into its sentence.
+7. With six signs and three small buttons the search for clear places needed more starts, so it may now try 400 and not 40.
+8. If a new attempt has nothing played and the child leaves the three choices for the town map, the opening begins, because every sign would be locked.
+9. Each discovery is worth 5 or 10, so "74 found" is checked with 70.
+
+**Left for later stages:** the Drone Playground with "Continue Creating" and its invitation, the new parts of the mini-games, and the new third question.
+
+**Scripts.** `play.mjs` plays the new order and writes `state-after-5.json` beside its pictures; `--from 7` plays the ending alone. `part2-check.mjs` holds the named checks 1 to 7, 9 and 10 and the check of the words. `careless.mjs`, `debrief-play.mjs` and the levels' own scripts follow the new order (`../levels/6-closing/play.mjs --seg` plays the two pieces; its `--feel` run was already out of date and was not repaired).

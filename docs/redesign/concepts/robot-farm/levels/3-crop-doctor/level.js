@@ -21,6 +21,7 @@ import { sfx } from './sfx.js';
 import { pages as instructPages, point, ghost } from '../../../instruct/instruct.js';
 import { DISCOVERIES, INSTRUCT_WORDS } from '../../farm/discoveries.js';
 import { glass as discoveryGlass, found } from '../../../discovery/discovery.js';
+import { speakable } from '../../../explorer/speak.js';
 
 const PART = '3-crop-doctor', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 setPlace({ number: 4, town: 'Robot Farm', level: 'Crop Doctor', label: '' });   // (round 2) nothing may say "trial" or "placeholder"
@@ -84,7 +85,7 @@ const el = (tag, cls, html = '') => { const e = document.createElement(tag); if 
 // the calendar, the cork board and the bottle (fixed places), and the stand's two buttons
 const cal = el('div', '', '<div class="page"><i></i><b>Day 1</b></div>'); cal.id = 'cal'; hud.append(cal); const calPage = cal.querySelector('.page'), calDay = cal.querySelector('b');
 const cork = el('div', ''); cork.id = 'cork'; hud.append(cork);
-{ const art = leafArt(); W.cards.forEach((w, k) => { const c = el('div', 'sym'), cv = document.createElement('canvas'); cv.width = cv.height = 96; art.paint(['blight', 'curled', 'old'][k], false); cv.getContext('2d').drawImage(art.hi, 0, 0, 96, 96); c.append(cv, el('span', '', w)); cork.append(c); }); }
+{ const art = leafArt(); W.cards.forEach((w, k) => { const c = el('div', 'sym'), cv = document.createElement('canvas'); cv.width = cv.height = 96; art.paint(['blight', 'curled', 'old'][k], false); cv.getContext('2d').drawImage(art.hi, 0, 0, 96, 96); c.append(cv, el('span', '', w)); cork.append(c); speakable(c); }); }
 // (backlog plan 8, doctor.compare) on a leaf Fern is not sure of, looking at two or more of the three cards before choosing
 const cardsLooked = {}; [...cork.querySelectorAll('.sym')].forEach((c, k) => c.addEventListener('pointerenter', () => { if (mode !== 'leaf' || acts[curL] || fernSays(curL).sure) return; const set = (cardsLooked[curL] ??= new Set()); set.add(k);
   if (set.size >= 2) { const r = cork.getBoundingClientRect(); found(DISCOVERIES, 'doctor.compare', { at: [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] }); } }));

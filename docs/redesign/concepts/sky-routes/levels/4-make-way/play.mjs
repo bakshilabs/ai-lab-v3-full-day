@@ -18,7 +18,7 @@ const out = again ? 'pictures/play-again' : 'pictures/play';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const URL = `http://localhost:${PORT}/concepts/sky-routes/levels/4-make-way/index.html`; let errors = 0, n = 0;
 const open = async (query) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(400000); p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
-  await p.addInitScript(() => { try { localStorage.setItem('skyroutes.v1', JSON.stringify({ colour: 'orange' })); } catch (e) { /* no record */ } }); await p.goto(`${URL}?fx=on&${query}`); await p.waitForFunction(() => window.sky && window.sky.step, null, { timeout: 400000 }); return p; };
+  await p.addInitScript(() => { try { localStorage.removeItem('skyroutes.discovery.v1'); localStorage.setItem('skyroutes.v1', JSON.stringify({ colour: 'orange' })); } catch (e) { /* no record */ } }); await p.goto(`${URL}?fx=on&${query}`); await p.waitForFunction(() => window.sky && window.sky.step, null, { timeout: 400000 }); return p; };
 // what is cut or too small: any text under 14 px, anything in the band or a sign that leaves the window, and any button of the list of tries that is cut
 const fitCheck = (p) => p.evaluate(() => { const bad = [], vw = innerWidth, vh = innerHeight;
   for (const el of document.querySelectorAll('.band *, .plate, .top *, #mins, #mins *')) { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); if (!r.width || cs.display === 'none' || el.closest('[hidden]') || el.closest('.plate[style*="display: none"]')) continue;
@@ -77,7 +77,8 @@ else {
   const t00 = Date.now();
   await shot('roof', 6000);
   const [ex, ey] = await spot('emergency'); await p.mouse.click(ex, ey); await step('path'); await shot('sky-screen', 2500);
-  // 1. no path
+  // 1. no path, after a look at the narrow one (way.check)
+  for (const w of ['narrow', 'none']) { await p.click(`.marks .btn[data-path="${w}"]`, { force: true }); await p.waitForTimeout(900); }
   await press('Send the emergency drone'); await step('run');
   await holdAt(5); await shot('no-path-5-seconds', 300); await goOn();
   await holdAt(15); await shot('no-path-15-seconds', 300); await goOn();
@@ -106,5 +107,6 @@ else {
   console.log(`   the whole play took ${Math.round((Date.now() - t00) / 1000)} s on this machine`);
   if (other) console.log(`   second check: the sample path's kept run took ${wide.minutes} minutes with ${wide.delayed} made to wait; the narrow run without Taxi 7 took ${other.minutes} minutes with ${other.delayed} made to wait: ${other.minutes !== wide.minutes || other.delayed !== wide.delayed ? 'DIFFERENT' : 'THE SAME'}`);
   console.log('counts', JSON.stringify(await p.evaluate(() => window.sky.counts))); console.log('   every wait:', (await p.evaluate(() => window.sky.waits)).join(', '));
+  console.log('discoveries earned:', await p.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('skyroutes.discovery.v1') || '{}').got) || {}).join(', ') || 'none')); 
   console.log('record skyroutes.v1:', await p.evaluate(() => window.sky.record())); const f = await fitCheck(p); console.log('   fit at the end', f.view, f.bad.length ? f.bad.join(' | ') : 'nothing cut or small'); await p.close(); }
 console.log(errors ? `${errors} page errors` : 'no page errors'); await browser.close(); srv.close(); process.exit(errors ? 1 : 0);

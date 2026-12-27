@@ -21,7 +21,7 @@ const BASE = `http://localhost:${port}`, URL = `${BASE}/concepts/sky-routes/leve
 const RECORD = { colour: 'orange', pads: bad ? [2, 3, 6] : [1, 3, 6], rules: { painted: [[4, 7], [10, 3], [11, 3], [10, 7], [11, 7]], zones: { school: true, lake: true, planes: true }, extra: 0, gap: 5, heights: 2 }, way: { path: 'wide', minutes: 6, delayed: 7, byHand: true } };
 const open = async (query) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(300000);
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
-  await p.addInitScript((rec) => { try { if (!sessionStorage.getItem('played')) { localStorage.setItem('skyroutes.v1', rec); sessionStorage.setItem('played', '1'); } } catch (e) { /* no record */ } }, JSON.stringify(RECORD));
+  await p.addInitScript((rec) => { try { if (!sessionStorage.getItem('played')) { localStorage.removeItem('skyroutes.discovery.v1'); localStorage.setItem('skyroutes.v1', rec); sessionStorage.setItem('played', '1'); } } catch (e) { /* no record */ } }, JSON.stringify(RECORD));
   await p.goto(`${URL}?speed=${speed}&${query}`); await p.waitForFunction(() => window.sky && window.sky.step, null, { timeout: 400000 }); return p; };
 const save = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const file = path.join(here, dir, `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 240000 }); console.log(`${dir}/${name}.jpg`, fs.statSync(file).size, 'bytes', await p.evaluate(() => window.sky.step)); return file; };
 // whether the board or the day board is inside the picture, and whether any button is cut or any text under 14 px
@@ -75,5 +75,6 @@ else {
     await press('See the whole day'); await step('day'); await shot('whole-day-after-again', 1500); }
   await press('Keep this day'); await step('end'); await shot('end', 4000);
   console.log('counts', JSON.stringify(await p.evaluate(() => window.sky.counts)));
+  console.log('discoveries earned:', await p.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('skyroutes.discovery.v1') || '{}').got) || {}).join(', ') || 'none')); 
   console.log('record written:', await p.evaluate(() => localStorage.getItem('skyroutes.v1'))); await p.close(); await sheet(out); }
 console.log(errors ? `${errors} page errors` : 'no page errors'); await browser.close(); srv.close(); process.exit(errors ? 1 : 0);

@@ -9,6 +9,7 @@ import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { pages, hold } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../city/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';   // reading aloud, started by the child (Part 2)
 import { buildCity, CAMERAS, COLOURS } from '../../city/city.js';
 import { citizen } from '../../city/people.js';
 import { tram } from '../../city/things.js';
@@ -444,7 +445,7 @@ const animsDone = (el, cap = 8) => Promise.race([Promise.all(el.getAnimations({ 
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 function resultStep(pair) { step = 'result'; const rows = resultsOf(pair), paper = document.createElement('div'); paper.className = 'paper';
   paper.innerHTML = rows.map((r, i) => `<div class="res" style="--i:${i}"><span>${esc(r.text)}</span><i class="mark ${r.mark}" aria-label="${r.mark === 'g' ? 'close' : r.mark === 'f' ? 'too low' : 'far too high'}">${MARKS[r.mark]}</i></div>`).join('');
-  resBand(true); ui({ step: W.s7T, say: W.s7, tray: [paper] }); chime();
+  resBand(true); ui({ step: W.s7T, say: W.s7, tray: [paper] }); speakable(paper); chime();
   Promise.all([delay(1500), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'keep';
     paper.classList.add('done'); found(DISCOVERIES, 'demand.test', { at: paper }); if (rows.every((r) => r.mark === 'g')) found(DISCOVERIES, 'demand.fit', { at: lanternAt(12) });
     const col = document.createElement('div'); col.className = 'col'; col.append(btn(W.keepB, 'sun', () => keep(pair)), btn(W.tryB, 'sun', () => tryOther(pair)));

@@ -33,14 +33,18 @@ async function postcard() {
   face(put(kit, spot(...num('kit', [4.1, -1.75]))), 0.1); kit.face('grin'); face(put(mina, spot(...num('mina', [4.0, 0.3]))), -0.05); mina.face('laugh');
   face(put(joe, spot(...num('joe', [5.6, -0.35]))), 0.1); joe.pose('hold'); joe.face('smile');
   put(O.truck, spot(...num('truck', [8.4, 2.6]))); O.truck.rotation.y = num('tt', [2.5])[0]; O.truck.fill(Array.from({ length: 10 }, (_, i) => [['red'], ['greening', 'red'], ['red', 'russet']][i % 3]));
+  // the crates are heaped, so that the apples in them can be seen from below
+  const AP = [mat('#c8322a', { clear: true, rough: 0.35 }), mat('#8fbf48', { clear: true, rough: 0.35 }), mat('#d6452c', { clear: true, rough: 0.35 })]; O.crates.forEach((c, i) => { for (let k = 0; k < 13; k++) ball(c, -0.3 + (k % 5) * 0.15, 0.42 + (k > 9 ? 0.1 : (k % 5 === 2 ? 0.05 : 0)), -0.16 + Math.floor(k / 5) * 0.16, 0.085, AP[(k + i) % 7 === 0 ? 1 : (k % 2 ? 0 : 2)], { seg: 12, seg2: 9 }); });
+  O.s.sun.intensity *= num('sun', [1.35])[0];
   O.truck.traverse((m) => { if (m.isMesh && m.geometry.type === 'PlaneGeometry') m.visible = false; });   // no words in the picture, so the truck's own sign is left off
-  O.s.tick = (t, dt) => { O.tick(t, dt); if (O.s.sky) O.s.sky.tick(t, cam.position); };
+  O.s.tick = (t, dt) => { O.tick(Math.min(t, 0.9), dt);   /* held before the first blink */ if (O.s.sky) O.s.sky.tick(t, cam.position); };
   setScene(O.s); start(); ready(8); }
 
 // ---- the cover: the farm map's own camera at 10:00 in summer, everyone in the map's places at the map's size, no signs -------------------------------------
 function cover() {
   const s = farmScene(10, { half: 70, centre: [4, 0, -4], minAspect: 1.5 }); farmCamera(s, { ...camOf({ eye: [-16, 24, 64], at: [4, 4, -14], fov: 46 }), near: 0.5, far: 3000 });
   const F = buildFarm(s, { season: 'summer', time: 10, emblem: null, near: [-2, -10] }), FIG = 3.0, cast = [], add = (o, turn) => { o.scale.setScalar(FIG); o.rotation.y = turn; cast.push(o); return o; }, at = (x, z, dy = 0) => [x, F.ground(x, z) + dy, z];
+  F.group.traverse((m) => { const t = m.isMesh && m.material.map, c = t && t.userData && t.userData.canvas; if (c && t.wrapS === THREE.ClampToEdgeWrapping && c.width > c.height * 1.2) m.visible = false; });   // no words in the picture: the painted signs are left off
   add(person(s.g, 'nell', { at: at(19.2, -16.2), pose: 'basket', mood: 'smile' }), -1.9); add(person(s.g, 'joe', { at: at(3.5, -19.8), pose: 'hips', mood: 'smile' }), -0.6);
   add(person(s.g, 'kit', { at: at(9.5, -27.5), pose: 'point', mood: 'grin' }), 0.5); add(person(s.g, 'mina', { at: at(12.5, -27), pose: 'cheer', mood: 'smile' }), -0.4); add(dog(s.g, { at: at(7.5, -14.5) }), -0.8);
   for (let i = 0; i < 3; i++) add(hen(s.g, { at: at(9 + i * 2.2, -33.5 + (i % 2) * 1.5), phase: i, colour: ['#9a5a2e', '#f0ede4', '#5a4a3a'][i] }), i * 2.1);
@@ -76,12 +80,13 @@ function fact() {
   for (const [dx, dz, sd] of [[-0.31, -0.02, 1.2], [-0.08, 0.07, 0.4], [0.35, -0.03, 2.3]]) berryPlant(s.g, [X + dx, top, Z + dz], sd);
   for (const [dx, dy, dz, k] of [[-0.36, 0.1, 0.17, 0.92], [-0.24, 0.085, 0.2, 0.85], [0.13, 0.082, 0.21, 0.88], [0.31, 0.1, 0.17, 0.95], [0.42, 0.085, 0.15, 0.85]]) strawberry(s.g, [X + dx, top + dy, Z + dz], k);
   strawberry(s.g, berry, 1.0);
+  { const [lx, ly, lz, rx, rz] = num('leaf', [-0.045, -0.012, 0.046, 0.75, 0.5]), l = group(s.g, berry[0] + lx, berry[1] + ly, berry[2] + lz); l.rotation.set(rx, 0, rz); ball(l, 0, 0, 0, 0.056, LEAF[1], { sy: 0.16, sz: 0.88, seg: 22, seg2: 14 }); box(l, 0, 0.008, 0, 0.09, 0.003, 0.005, STALK, { cast: false }); }   // the leaf it was half hidden under
   // the arm: white enamel with one teal joint, from the upper right, and three soft pale blue fingers closed round the berry. It is not Pip's
   const ENAMEL = mat('#f6f3ec', { clear: true, rough: 0.28 }), TEAL = mat('#13a294', { clear: true, rough: 0.3 }), SOFT = mat('#bcd9ee', { rough: 0.75 });
   const mid = [berry[0], berry[1] - 0.06, berry[2]], [tx, ty, tz] = num('tilt', [0.12, 0, -0.34]), H = group(s.g, ...mid); H.rotation.set(tx, ty, tz);
   for (let i = 0; i < 3; i++) { const f = group(H); f.rotation.y = num('fy', [0.9])[0] + i / 3 * Math.PI * 2; const u = group(f, 0, 0.06, 0.066); u.rotation.x = 0.16; rbox(u, 0, -0.06, 0, 0.03, 0.12, 0.03, 0.012, SOFT); }
-  cyl(H, 0, 0.115, 0, 0.055, 0.03, TEAL, { seg: 28 }); cyl(H, 0, 0.145, 0, 0.034, 0.2, ENAMEL, { seg: 24 });
-  const el = group(H, 0, 0.375, 0); ball(el, 0, 0, 0, 0.05, TEAL, { seg: 24 }); el.rotation.z = num('el', [-0.55])[0]; cyl(el, 0, 0.03, 0, 0.038, 0.9, ENAMEL, { seg: 24 });
+  cyl(H, 0, 0.115, 0, 0.055, 0.03, TEAL, { seg: 28 }); cyl(H, 0, 0.145, 0, 0.034, 0.12, ENAMEL, { seg: 24 });
+  const el = group(H, 0, 0.29, 0); ball(el, 0, 0, 0, 0.05, TEAL, { seg: 24 }); el.rotation.z = num('el', [-0.55])[0]; cyl(el, 0, 0.03, 0, 0.038, 0.9, ENAMEL, { seg: 24 });
   s.tick = (t, dt) => { F.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position); };
   setScene(s); start(); ready(); }
 

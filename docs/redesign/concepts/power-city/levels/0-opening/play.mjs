@@ -15,7 +15,8 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
 await new Promise((r) => srv.once('listening', r));
 const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; }, careless = args.includes('--careless'), size = opt('--size', '1280x720'), [W, H] = size.split('x').map(Number);
 const out = careless ? 'pictures/play-careless' : size === '1280x720' ? 'pictures/play' : `pictures/play-${size}`;
-fs.rmSync(path.join(here, out), { recursive: true, force: true }); fs.mkdirSync(path.join(here, out), { recursive: true });
+const OUT_AT = (process.argv.find((a) => a.startsWith('--out=')) || `--out=${here}`).slice(6);   // --out=<folder> writes the pictures there and leaves the kept ones as they are
+fs.rmSync(path.join(OUT_AT, out), { recursive: true, force: true }); fs.mkdirSync(path.join(OUT_AT, out), { recursive: true });
 const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 const URL = `http://localhost:${PORT}/${folder}/index.html`; let errors = 0, n = 0; const problems = [], t0 = Date.now(); let p;
 const ctx = await browser.newContext({ viewport: { width: W, height: H } });
@@ -32,7 +33,7 @@ const checkPage = (name) => p.evaluate(() => { const bad = [], vw = innerWidth, 
     const m = st.backgroundColor.match(/\d+/g); if (m) { const [R, G, B] = m.map(Number); const yellow = R > 220 && G > 190 && B < 120; const clickable = el.tagName === 'BUTTON' || el.classList.contains('tap') || st.cursor === 'pointer'; if (yellow && !clickable) bad.push(`${el.textContent.trim().slice(0, 40)} is yellow but cannot be clicked`); } }
   if (!document.querySelector('.say p') || !document.querySelector('.say').textContent.trim()) bad.push("Florence's box is empty");
   return bad; }).then((bad) => { for (const b of bad) { problems.push(`${name}: ${b}`); console.log(`   PROBLEM: ${b}`); } });
-const shot = async (name, ms = 1200) => { await p.waitForTimeout(ms); const file = path.join(here, out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); console.log(`${out}/${path.basename(file)}  ${Math.round((Date.now() - t0) / 1000)}s  ${await p.evaluate(() => window.pc.step)}`); await checkPage(name); };
+const shot = async (name, ms = 1200) => { await p.waitForTimeout(ms); const file = path.join(OUT_AT, out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); console.log(`${out}/${path.basename(file)}  ${Math.round((Date.now() - t0) / 1000)}s  ${await p.evaluate(() => window.pc.step)}`); await checkPage(name); };
 const until = (fn, arg, ms = 120000) => p.waitForFunction(fn, arg, { timeout: ms });
 const where = (name) => p.evaluate((q) => window.pc.where(q), name);
 const moveTo = async (xy) => { await p.mouse.move(xy[0], xy[1], { steps: 8 }); await p.waitForTimeout(250); };
@@ -43,6 +44,9 @@ const ORDER = ['homes', 'trams', 'shops', 'glasshouses', 'stadium', 'wheel'];
 // (backlog plan section 3) a new game opens on the title beat: press its Start, then wait for the arrival over the world map to end
 const startTitle = async (name) => { if (await p.locator('.world-start').count()) { await shot(name, 1200); const b = p.locator('.world-start'), box = await b.boundingBox(); await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2); }
   await until(() => !window.pc.arrive() || window.pc.arrive().over, null, 120000); };
+// (game/PART-2-PLAN.md section 4) the mission's briefing card over the square, once in each attempt: its button is pressed with the mouse
+const briefingCard = async (again = false) => { if (again) { await p.waitForTimeout(1500); console.log('the briefing card a second time:', await p.locator('.brief-go').count() ? 'SHOWN' : 'not shown'); return; }
+  const b = p.locator('.brief-go'); await b.waitFor({ state: 'visible', timeout: 120000 }); await p.waitForTimeout(900); await p.screenshot({ path: path.join(OUT_AT, out, 'the-briefing-card.jpg'), type: 'jpeg', quality: 84 }); const q = await b.boundingBox(); await moveTo([q.x + q.width / 2, q.y + q.height / 2]); await p.mouse.click(q.x + q.width / 2, q.y + q.height / 2); };
 // (backlog plan section 9.6) the job comes as two pages: "Next", then "Go to the city map"
 const jobPages = async () => { await until(() => document.querySelector('[data-instruct="last"], [data-instruct="next"]'), null, 60000); const b = p.locator('[data-instruct="last"], [data-instruct="next"]').first(), box = await b.boundingBox(); await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await until(() => [...document.querySelectorAll('button')].some((x) => x.textContent.trim() === 'Go to the city map'), null, 60000); await shot('the-job-page-two', 600); };
@@ -54,7 +58,7 @@ if (!careless) {
   await moveTo(await where('tram')); await shot('pointer-on-the-tram', 600);
   await clickAt('tram');
   for (const [sec, name] of [[1.5, 'dive'], [6, 'ride-eco-town'], [12, 'ride-the-bridge'], [18, 'ride-dusk'], [24, 'inside-the-tram']]) { await until((s) => window.pc.T >= s, sec); await shot(name, 0); }
-  await until(() => window.pc.step === 'welcome' && window.pc.ready); await shot('amara-and-the-lanterns', 1500);
+  await briefingCard(); await until(() => window.pc.step === 'welcome' && window.pc.ready); await shot('amara-and-the-lanterns', 1500);
   await moveTo(await where('lantern-mint')); await shot('pointer-on-mint', 600);
   await clickAt('lantern-sky'); await shot('the-light-flies-to-the-grid-hall', 700); await until(() => window.pc.step === 'switch'); await shot('sky-blue-chosen-signs-ready', 1500);
   for (const k of ORDER) { await moveTo(await where(`sign-${k}`)); await clickAt(`sign-${k}`); await shot(`switched-${k}`, 2200); }
@@ -68,7 +72,7 @@ if (!careless) {
   await shot('world-map', 1200);
   for (const xy of [[W * 0.2, H * 0.2], [W * 0.5, H * 0.9], [W * 0.9, H * 0.5]]) { await p.mouse.click(xy[0], xy[1]); } await shot('clicked-empty-places', 600);
   await clickAt('tram', true); await shot('double-clicked-the-tram', 1500);
-  await until(() => window.pc.step === 'welcome' && window.pc.ready); await shot('arrived', 800);
+  await briefingCard(); await until(() => window.pc.step === 'welcome' && window.pc.ready); await shot('arrived', 800);
   for (const k of ['homes', 'stadium']) await clickAt(`sign-${k}`); await shot('signs-clicked-before-a-colour', 600);
   // things that are not buttons answer too: Amara, the covered Forecaster, a jar
   for (const k of ['amara', 'cart', 'jars']) await clickAt(k); await shot('clicked-amara-the-cart-and-a-jar', 500);
@@ -85,14 +89,14 @@ if (!careless) {
   const b = p.locator('button:text-is("Go to the city map")'), box = await b.boundingBox(); await p.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
   // the page opens again by itself when played alone; the second opening offers "Skip the ride"
   await until(() => window.pc && window.pc.ready && window.pc.step === 'map', null, 60000); await shot('second-opening-map', 1500);
-  await press('Skip the ride'); await until(() => window.pc.step === 'welcome' && window.pc.ready); await shot('skipped-to-the-square', 1500);
+  await press('Skip the ride'); await briefingCard(true); await until(() => window.pc.step === 'welcome' && window.pc.ready); await shot('skipped-to-the-square', 1500);
   await report();
 }
 // the contact sheet of this run
-const files = fs.readdirSync(path.join(here, out)).filter((f) => /^\d\d-.*\.jpg$/.test(f)).sort();
+const files = fs.readdirSync(path.join(OUT_AT, out)).filter((f) => /^\d\d-.*\.jpg$/.test(f)).sort();
 const sheet = await browser.newPage({ viewport: { width: 1600, height: 400 } });
-await sheet.setContent(`<body style="margin:0;background:#1f2a44;font:600 14px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px">${files.map((f) => `<figure style="margin:0"><img style="width:100%;display:block" src="data:image/jpeg;base64,${fs.readFileSync(path.join(here, out, f)).toString('base64')}"><figcaption style="padding:3px 2px">${f}</figcaption></figure>`).join('')}</div></body>`);
-await sheet.waitForTimeout(500); const sheetFile = out === 'pictures/play' ? 'pictures/sheet.jpg' : `${out}/sheet.jpg`; await sheet.screenshot({ path: path.join(here, sheetFile), type: 'jpeg', quality: 80, fullPage: true }); console.log(sheetFile);
+await sheet.setContent(`<body style="margin:0;background:#1f2a44;font:600 14px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px">${files.map((f) => `<figure style="margin:0"><img style="width:100%;display:block" src="data:image/jpeg;base64,${fs.readFileSync(path.join(OUT_AT, out, f)).toString('base64')}"><figcaption style="padding:3px 2px">${f}</figcaption></figure>`).join('')}</div></body>`);
+await sheet.waitForTimeout(500); const sheetFile = out === 'pictures/play' ? 'pictures/sheet.jpg' : `${out}/sheet.jpg`; await sheet.screenshot({ path: path.join(OUT_AT, sheetFile), type: 'jpeg', quality: 80, fullPage: true }); console.log(sheetFile);
 console.log(`took ${Math.round((Date.now() - t0) / 1000)} seconds`);
 console.log(`page errors: ${errors}`); console.log(problems.length ? `problems: ${problems.length}` : 'every word whole, 14 px or more, nothing yellow that cannot be clicked, Florence always speaking');
 await browser.close(); srv.close();

@@ -18,7 +18,7 @@ const out = sitesArg ? `pictures/sites-${sitesArg}` : again ? 'pictures/play-aga
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const URL = `http://localhost:${PORT}/concepts/sky-routes/levels/2-landing-pads/index.html`; let errors = 0, n = 0;
 const open = async (query) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(300000); p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
-  await p.addInitScript(() => { try { localStorage.setItem('skyroutes.v1', JSON.stringify({ colour: 'orange' })); } catch (e) { /* no record */ } }); await p.goto(`${URL}?fx=on&${query}`); await p.waitForFunction(() => window.sky && window.sky.step, null, { timeout: 300000 }); return p; };
+  await p.addInitScript(() => { try { localStorage.removeItem('skyroutes.discovery.v1'); localStorage.setItem('skyroutes.v1', JSON.stringify({ colour: 'orange' })); } catch (e) { /* no record */ } }); await p.goto(`${URL}?fx=on&${query}`); await p.waitForFunction(() => window.sky && window.sky.step, null, { timeout: 300000 }); return p; };
 // what is cut or too small: any text under 14 px, anything in the band or a sign that leaves the window, and any button of the list of tries that is cut
 const fitCheck = (p) => p.evaluate(() => { const bad = [], vw = innerWidth, vh = innerHeight;
   for (const el of document.querySelectorAll('.band *, .plate, .top *')) { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); if (!r.width || cs.display === 'none' || el.closest('.plate[style*="display: none"]')) continue;
@@ -53,6 +53,7 @@ else {
     const [a, b, c] = sitesArg.split('').map((d) => `site${d}`); await drag('tray0', a); await drag('tray1', b); await drag('tray2', c); console.log('   signs:', await signs()); await shot('placed', 800);
     for (const q of [a, b, c]) { await p.evaluate(() => window.sky.holdClose(true)); await send(q); await shot(`close-${q}-held`, 1300); await p.evaluate(() => window.sky.holdClose(false)); } await shot('sending', 1500); await step('result'); await shot('result', 1500); await rows(`result for sites ${sitesArg}`);
   } else {
+    for (const k of ['teacher', 'ranger']) { await p.click(`.askb[data-k="${k}"]`, { force: true }); await p.waitForTimeout(1200); } await shot('two-people-heard', 300);   // pads.people
     // a press on a pad, caught at once: the swell and the ring of sparks; then the same press becomes the first drag
     { const [x0, y0] = await spot('tray0'), [x1, y1] = await spot('site1'); await p.mouse.move(x0, y0); await p.mouse.down(); await save(p, out, `${String(++n).padStart(2, '0')}-press-swell-sparks`, true);
       await p.mouse.move(x0 + 4, y0 - 4, { steps: 2 }); await p.mouse.move(x1, y1, { steps: 12 }); for (let i = 0; i < 3; i++) { await p.waitForTimeout(220 / Math.min(1, speed)); const [x2, y2] = await spot('site1'); await p.mouse.move(x2, y2, { steps: 4 }); } await p.mouse.up(); }
@@ -77,5 +78,6 @@ else {
     await p.evaluate(() => window.sky.diveAt(null)); await shot('built-end', 8000);
   }
   console.log('counts', JSON.stringify(await p.evaluate(() => window.sky.counts)));
+  console.log('discoveries earned:', await p.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('skyroutes.discovery.v1') || '{}').got) || {}).join(', ') || 'none')); 
   console.log('record skyroutes.v1:', await p.evaluate(() => window.sky.record())); const f = await fitCheck(p); console.log('   fit at the end', f.view, f.bad.length ? f.bad.join(' | ') : 'nothing cut or small'); await p.close(); }
 console.log(errors ? `${errors} page errors` : 'no page errors'); await browser.close(); srv.close(); process.exit(errors ? 1 : 0);

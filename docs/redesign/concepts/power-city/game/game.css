@@ -15,10 +15,6 @@
 /* the map's three small buttons can be pressed, so they are yellow (yellow means pressable) */
 #corner .btn.quiet { background: var(--ui-sun); }
 #corner .btn.quiet:hover { background: #ffdc78; }
-.ask { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; width: min(460px, calc(100% - 32px)); padding: 18px 20px 16px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: 0 6px 0 var(--ui-ink); }
-.ask[hidden] { display: none; }
-.ask p { margin: 0 0 14px; font: 700 19px/1.3 var(--ui-body); color: var(--ui-ink); }
-.ask .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 
 /* ---- a level's plate (DIRECTION.md section 7) --------------------------------------------------------------------------------------------
    A plate of copper and glass on a thin post over the level's own place, with a small picture and the level's name.
@@ -54,7 +50,12 @@
 .bar button:hover { background: #fff; } .bar button:focus-visible { outline: 3px solid var(--ui-sun); outline-offset: 2px; }
 .bar button:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b1222; }
 .app.asleep .view { flex: none; width: 4px; height: 4px; }
-.app.asleep #corner, .app.asleep #ask { display: none; }
+.app.asleep #corner { display: none; }
 
 /* The note that the words are placeholders is shown nowhere, not even on the map (owner, 8 Dec 2026). */
 html body .trial, html body .top .trial, html body #label.trial { display: none !important; }
+
+/* (27 Dec 2026, PART-2-PLAN.md) while a sheet of the shared parts lies over the map, and all through the ending, the plates and the map's own buttons are out of
+   sight; a button of the row that has nothing to do yet is not there, and the plate "Lights On" is not there before the farewell has been seen */
+#corner .btn[hidden], .plate.pcp[hidden] { display: none; }
+body.pc-sheet .plates, body.pc-sheet #corner, body.pc-sheet .view > .press-corner, body[data-ending] #corner, body[data-ending] .view > .press-corner { visibility: hidden; pointer-events: none; }

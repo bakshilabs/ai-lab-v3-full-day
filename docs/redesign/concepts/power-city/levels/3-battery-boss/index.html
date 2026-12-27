@@ -88,14 +88,15 @@
   .tube.ring { animation: tring .45s ease; }
   @keyframes tring { 25% { transform: rotate(4deg); } 60% { transform: rotate(-3deg); } }
   /* the sparks above a tube where light is wasted, and the puff under it where the Old Engine has to help; pale for the guess, bright for the real day */
-  .spk, .puf { display: flex; gap: 3px; pointer-events: auto; }
-  .spk i, .puf i { display: flex; align-items: center; gap: 2px; padding: 1px 5px 1px 3px; border-radius: 9px; font: 800 14px/1.1 var(--ui-display); font-style: normal; color: var(--ui-ink); animation: pop .3s var(--ui-ease-pop) both; }
-  .spk i svg, .puf i svg { width: 14px; height: 14px; }
-  .spk i.g { background: rgba(255, 255, 255, .86); border: 1.5px dashed #8f97a8; }
-  .spk i.r { background: color-mix(in srgb, var(--child) 70%, white); border: 1.5px solid var(--ui-ink); box-shadow: 0 0 10px var(--child); }
+  /* (Part 2) .sprk was .spk, which is the shared speaker button's own name */
+  .sprk, .puf { display: flex; gap: 3px; pointer-events: auto; }
+  .sprk i, .puf i { display: flex; align-items: center; gap: 2px; padding: 1px 5px 1px 3px; border-radius: 9px; font: 800 14px/1.1 var(--ui-display); font-style: normal; color: var(--ui-ink); animation: pop .3s var(--ui-ease-pop) both; }
+  .sprk i svg, .puf i svg { width: 14px; height: 14px; }
+  .sprk i.g { background: rgba(255, 255, 255, .86); border: 1.5px dashed #8f97a8; }
+  .sprk i.r { background: color-mix(in srgb, var(--child) 70%, white); border: 1.5px solid var(--ui-ink); box-shadow: 0 0 10px var(--child); }
   .puf i.g { background: rgba(226, 218, 206, .9); border: 1.5px dashed #8a7d6c; }
   .puf i.r { background: #6e6253; color: #fff; border: 1.5px solid #2c241c; }
-  .spk i.g svg { animation: twinkle 1.2s ease-in-out infinite; }
+  .sprk i.g svg { animation: twinkle 1.2s ease-in-out infinite; }
   @keyframes twinkle { 50% { transform: scale(.8) rotate(20deg); opacity: .7; } }
   @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
   /* ---- the band ---- */
@@ -142,7 +143,7 @@
   .panel:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6); }
   .panel.now { box-shadow: 0 0 0 3px var(--child); }
   /* the small marks over and under the tubes keep a pale or coloured ground, because the ground is what tells the guess from the real day; they lose their edges */
-  .spk i, .puf i { border: 0 !important; box-shadow: none !important; }
+  .sprk i, .puf i { border: 0 !important; box-shadow: none !important; }
   /* the result is paper the child reads: a pale edge, no dark edge */
   .paper { border: 2px solid #d8cdb4; }
   /* a hook that is taken is not a faded button: it is a plain dashed circle of the wall, with no fill */
@@ -157,7 +158,7 @@
   .press-title { top: 330px; }
   /* backlog plan section 6.2: the practice shows only the windows of the day; the numbers, tubes, hooks, plates, marks and the legend come with the plan */
   #ov.practice .card2, #ov.practice .tube, #ov.practice .hook, #ov.practice .job, #ov.practice .jname, #ov.practice .ns, #ov.practice .chain,
-  #ov.practice .spk:not(.pshow), #ov.practice .puf:not(.pshow), body.bb-practice .legend { visibility: hidden; }
+  #ov.practice .sprk:not(.pshow), #ov.practice .puf:not(.pshow), body.bb-practice .legend { visibility: hidden; }
   /* the window the practice asks for carries the pressable thing's own yellow look */
   .panel.ptry { box-shadow: 0 0 0 4px var(--ui-sun), 0 0 0 7px var(--ui-ink); cursor: pointer; }
   /* the round picture of the Old Engine, at the lower right of the scene, in the style of Blackout Challenge's round pictures of people */
@@ -165,7 +166,7 @@
   .epic canvas { width: 100%; height: 100%; display: block; } .epic[hidden] { display: none; }
   .epic.pop { animation: pop .4s var(--ui-ease-pop) both; }
   /* backlog plan 6.4 point 4 and 11.4: the marks of the last real day stay, pale, with the shared teal dashed ring, until the next run */
-  .spk i.last, .puf i.last { opacity: .6; outline: 2px dashed #16a3a3; outline-offset: 1px; }
+  .sprk i.last, .puf i.last { opacity: .6; outline: 2px dashed #16a3a3; outline-offset: 1px; }
   /* backlog plan 6.4 point 5: the small still yellow button that puts the jobs back */
   .btn.putback { background: var(--ui-sun); min-height: 44px; padding: 6px 14px; font-size: 17px; }
 </style>

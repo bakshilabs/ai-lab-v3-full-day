@@ -3,7 +3,7 @@
 // Small choices that the brief did not make are listed in QUESTIONS.md.
 import { $, ui, btn, says, setStep, setPlace, esc } from '../../../level-kit/shell.js';
 import { skyPress } from '../../press/press.js';
-import { glass, found } from '../../../discovery/discovery.js';
+import { glass as discoveryGlass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../district/discoveries.js';
 import { speakable } from '../../../explorer/speak.js';
 import { THREE, newScene, setScene, start, tw, glide, plate, hitBox, QS, SPEED, cam, ease, fit } from '../../../level-kit/stage.js';
@@ -674,6 +674,6 @@ if (['afternoon', 'evening', 'day'].includes(AT)) {
 // the buttons, the keys of the rule desk and of the surprise card, the pins (they open their sentence), the tab and the runs of the day card. A choice
 // key that is chosen now and a run that is shown now are not pressable. The thirty craft answer a click with a tag but change nothing: they are toys,
 // and so are the four counts (they make their pins jump); neither gets the effects or a lure
-glass(DISCOVERIES, { slip: 'top' });
+discoveryGlass(DISCOVERIES, { slip: 'top' });
 skyPress({ title: 'Thirty in the Sky', press: '.desk .cb, .plate.pin, .dtab, .daycard .rb, .daycard .pg, .daycard .again', next: '.spot .cb.nx',
   off: (el) => (el.classList.contains('cb') && el.classList.contains('on') && !!el.closest('.ch')) || (el.classList.contains('rb') && el.classList.contains('on')) });

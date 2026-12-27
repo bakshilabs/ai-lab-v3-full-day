@@ -20,7 +20,7 @@ const out = feel ? 'pictures/feel' : vary ? 'pictures/vary' : again ? 'pictures/
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const URL = `http://localhost:${PORT}/concepts/sky-routes/levels/3-sky-rules/index.html`; let errors = 0, n = 0;
 const open = async (query) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(300000); p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
-  await p.addInitScript(() => { try { localStorage.setItem('skyroutes.v1', JSON.stringify({ colour: 'orange', pads: [1, 3, 6] })); } catch (e) { /* no record */ } }); await p.goto(`${URL}?fx=on&${query}`); await p.waitForFunction(() => window.sky && window.sky.step, null, { timeout: 120000 }); return p; };
+  await p.addInitScript(() => { try { localStorage.removeItem('skyroutes.discovery.v1'); localStorage.setItem('skyroutes.v1', JSON.stringify({ colour: 'orange', pads: [1, 3, 6] })); } catch (e) { /* no record */ } }); await p.goto(`${URL}?fx=on&${query}`); await p.waitForFunction(() => window.sky && window.sky.step, null, { timeout: 120000 }); return p; };
 // what is cut or too small: any text under 14 px, anything in the band or a sign that leaves the window, and any button of the list of tests that is cut
 const fitCheck = (p) => p.evaluate(() => { const bad = [], vw = innerWidth, vh = innerHeight;
   for (const el of document.querySelectorAll('.band *, .plate, .top *')) { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); if (!r.width || cs.display === 'none' || cs.visibility === 'hidden' || el.closest('.plate[style*="display: none"]')) continue;
@@ -108,5 +108,6 @@ else {
     if (again) { const q = await open('speed=1'); const [x, y] = await q.evaluate(() => window.sky.cellSpot(10, 5)); await q.mouse.click(x, y); await q.waitForTimeout(600); await save(q, out, `${String(++n).padStart(2, '0')}-again-square-that-cannot-be-painted`); await q.close(); }
   }
   console.log('counts', JSON.stringify(await p.evaluate(() => window.sky.counts)));
+  console.log('discoveries earned:', await p.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('skyroutes.discovery.v1') || '{}').got) || {}).join(', ') || 'none')); 
   console.log('record skyroutes.v1:', await p.evaluate(() => window.sky.record())); await p.close(); }
 console.log(errors ? `${errors} page errors` : 'no page errors'); await browser.close(); srv.close(); process.exit(errors ? 1 : 0);

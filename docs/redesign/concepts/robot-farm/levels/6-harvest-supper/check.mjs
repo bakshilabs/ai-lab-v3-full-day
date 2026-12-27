@@ -1,5 +1,5 @@
 // Check pictures of several steps in one run, for building: NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node check.mjs [tag] [WxH] [names...]
-// Saves pictures/check/<tag>-<name>.jpg. Names: open, book, zoom, page2, page3, page4, firstlast, big, puzzle1, puzzle2, puzzle3, wrong, right, question, night.
+// Saves pictures/check/<tag>-<name>.jpg. Names: open, book, zoom, page2, page3, page4, firstlast, big, q1, q2, q3, question, reveal (the end of the mission's own piece), night.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const PORT = 8847, folder = path.relative(root, here).split(path.sep).join('/');
@@ -14,7 +14,7 @@ fs.mkdirSync(path.join(here, 'pictures', 'check'), { recursive: true });
 const load = async (at, extra = '') => { await p.goto(`http://localhost:${PORT}/${folder}/index.html?at=${at}${extra}${process.env.EXTRA || ''}`); await p.waitForFunction(() => window.farm && window.farm.ready, null, { timeout: 60000 }); await p.waitForTimeout(1500); };
 const shot = async (name) => { await p.screenshot({ path: path.join(here, 'pictures', 'check', `${tag}-${name}.jpg`), type: 'jpeg', quality: 86 }); console.log('saved', name); };
 const t = async (k, i = 0) => { const T = await p.evaluate(() => window.farm.targets); const a = T[k] && T[k][i]; if (!a) { console.log('no target', k, i, Object.keys(T)); return false; } await p.mouse.move(a.x, a.y, { steps: 4 }); await p.mouse.down(); await p.mouse.up(); return true; };
-const list = names.length ? names : ['open', 'book', 'zoom', 'page2', 'page3', 'page4', 'firstlast', 'big', 'puzzle1', 'wrong', 'right', 'puzzle2', 'puzzle3', 'question', 'night'];
+const list = names.length ? names : ['open', 'book', 'zoom', 'page2', 'page3', 'page4', 'firstlast', 'big', 'q1', 'q2', 'q3', 'question', 'reveal', 'night'];
 try {
   for (const n of list) {
     if (n === 'pictures') { await p.setViewportSize({ width: 1420, height: 1200 }); await p.goto(`http://localhost:${PORT}/${folder}/thought-test.html`); await p.waitForFunction(() => window.done, null, { timeout: 60000 }); await p.screenshot({ path: path.join(here, 'pictures', 'check', `${tag}-pictures.jpg`), type: 'jpeg', quality: 86, fullPage: true }); await p.setViewportSize({ width: W, height: H }); console.log('saved pictures'); }
@@ -27,6 +27,8 @@ try {
     if (/^puzzle\d$/.test(n)) { await load(n); await p.waitForTimeout(1500); await shot(n); }
     if (n === 'wrong') { await load('puzzle1'); await p.waitForTimeout(1500); await t('photo', 2); await p.waitForTimeout(300); await shot(n); }
     if (n === 'right') { await load('puzzle1'); await p.waitForTimeout(1500); await t('photo', 1); await p.waitForTimeout(700); await shot(n); }
+    if (/^q[123]$/.test(n)) { await load(n); await p.waitForTimeout(2500); await shot(n); }
+    if (n === 'reveal') { await load('reveal', '&seg=ending'); await p.waitForTimeout(2500); await shot(n); }
     if (n === 'question') { await load('question'); await shot(n); }
     if (n === 'truck') { await p.goto(`http://localhost:${PORT}/${folder}/index.html?at=night&debug`); await p.waitForFunction(() => window.farm && window.farm.ready, null, { timeout: 60000 });
       console.log(JSON.stringify(await p.evaluate(() => { const { S, onPage, THREE } = window.__S; return [-90, -70, -55, -46, -40, -30, -20, -10, 0, 10].map((x) => { const v = onPage(new THREE.Vector3(x, 1, -44.6)); return [x, Math.round(v.x), Math.round(v.y)]; }); })));

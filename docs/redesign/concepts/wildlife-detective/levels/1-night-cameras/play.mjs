@@ -47,7 +47,9 @@ try {
   // 1: agree
   await print(1); await step('photo'); await think(); await snap('photo-1'); await press('I agree with Spotter'); await step('rail'); await think(500); await snap('pinned-1');
   // 2: the field guide, something else: the mink (the next picture was removed, backlog plan 4.1)
-  await print(2); await step('photo'); await think(); await press('Open the field guide'); await think(); await snap('guide-2');
+  await print(2); await step('photo'); await think(); await press('Open the field guide'); await think();
+  for (const k of [0, 1]) { const g = await p.locator(`.gmark[data-i="${k}"]`).first().boundingBox(); await moveTo(g.x + g.width / 2, g.y + g.height / 2); await think(700); }   // two marked parts are rested on (cameras.clues)
+  await snap('guide-2');
   const mark = p.locator('.gmark').first(); const mb = await box(mark); await moveTo(mb.x + mb.width / 2, mb.y + mb.height / 2); await think(500); await snap('guide-2-pointer-on-a-part');
   await press('I think it is something else', true); await step('other'); await think(); await snap('choices-2');
   if (CARELESS) { await press('Back', true); await step('photo'); await press('I think it is something else', true); await step('other'); }   // leaves the choice half done and comes back
@@ -84,6 +86,7 @@ try {
   }
   await press('Go to the reserve map'); await think(400);
   const info = await p.evaluate(() => ({ step: window.wild.step, map: window.wild.mapPressed, counts: window.wild.counts, verdicts: window.wild.verdicts(), florence: window.wild.florence(), record: JSON.parse(window.wild.record() || '{}') }));
+  console.log('discoveries earned:', await p.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('wildlife.discovery.v1') || '{}').got) || {}).filter((k) => k.startsWith('cameras.')).join(', ')));
   console.log('step', info.step, 'map pressed', info.map); console.log('counts', JSON.stringify(info.counts)); console.log('verdicts', info.verdicts.join(' '));
   console.log('Florence:', info.florence.replace(/\n+/g, ' / ')); console.log('record', JSON.stringify(info.record.cameras ? info.record.cameras.photos.map((q) => [q.n, q.answer, q.choice, q.checks.join('+'), q.visited, q.truth]) : info.record));
 } catch (e) { errors.push(`PLAY STOPPED: ${e.message.split('\n')[0]}`); await snap('stopped').catch(() => {}); }

@@ -62,6 +62,7 @@ try {
   await press('Go to the reserve map'); await p.waitForTimeout(300); const final = await p.evaluate(() => window.wild.step);
   log('step after the last press:', final); log('record water:', JSON.stringify(rec.water)); log('counts:', JSON.stringify(counts));
   log(`play took ${Math.round((Date.now() - t0) / 1000)} s, of which ${Math.round(waitedMs / 1000)} s waiting for the level`);
+  log('discoveries earned:', await p.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('wildlife.discovery.v1') || '{}').got) || {}).filter((k) => k.startsWith('water.')).join(', ')));
   // the messages to a page that holds the level in a frame, and the words of ?next=
   const f = await browser.newPage({ viewport: { width: W, height: H } }); const got = [];
   await f.exposeFunction('gotMessage', (m) => got.push(m));

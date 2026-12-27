@@ -1,7 +1,7 @@
 // The Mission Debrief and Florence's three questions in Power City's closing (docs/redesign/DEBRIEF-AND-QUIZ.md, section 4, game 6; added on 7 Dec 2026 for the
 // joined game). The shared code in ../../../debrief/debrief.js runs the board and the questions, unchanged; this file makes their content from the record
 // powercity.v1 and draws the board as a length of the Forecaster's ribbon paper pegged to a copper line over the roof of the Grid Hall at 19:00.
-// They come after the three reasons on the ribbon and before the keeper's lantern. Nothing is counted or added up. The first answers are kept in the
+// They come after the three reasons on the ribbon; the reveal of the rewards and the farewell come after them (game/PART-2-PLAN.md section 7). Nothing is counted or added up. The first answers are kept in the
 // record on the device as quiz (or 'skipped'); nothing reads them and nothing is sent anywhere.
 // The board's sentences are as before. Florence's three questions were thought through again on 10 Dec 2026 (../../QUIZ-RETHINK.md); every sentence
 // of the questions is word for word from ../../QUIZ-WORDS.md, and anything that could not be built as written is noted in ../../game/QUESTIONS.md.
@@ -178,25 +178,15 @@ function hall(n, col) { const lit = n != null;
   <path d="M20 40L160 8l140 32v84H20z" fill="#3a3330" stroke="#1f2a44" stroke-width="3"/><rect x="34" y="46" width="252" height="70" rx="6" fill="${lit ? '#2c2433' : '#0d0f17'}" stroke="#6a6258" stroke-width="2"/>
   ${lit ? `${Array.from({ length: 10 }, (_, i) => `<g class="pc-hjar" style="animation-delay:${i * 0.06}s"><rect x="${44 + i * 24}" y="58" width="18" height="48" rx="5" fill="${i < n ? col : '#3a3446'}" stroke="#e9dcc4" stroke-width="1.5"/></g>`).join('')}<text x="160" y="37" text-anchor="middle" class="pc-hnum">${n}</text>` : ''}</svg>`; }
 
-// ---- the drawings of the two new questions (BACKLOG-PLAN sections 10.3 and 10.4); no words inside them ------------------------------------------------------
-// one place that can wait, small, with its ribbon bow when it waited
-const placeIcon = (k, col, bow) => `<svg class="pc-place" viewBox="-36 -40 72 70" aria-hidden="true"><g fill="${col}" stroke="${col}">${ICON[k]}</g>${bow ? '<g transform="translate(20 -26)"><path d="M0 0L-12-8V8z M0 0L12-8V8z" fill="#e0503a" stroke="#1f2a44" stroke-width="1.5"/><circle r="3.5" fill="#e0503a" stroke="#1f2a44" stroke-width="1.5"/></g>' : ''}</svg>`;
-// the Old Engine, cold or with its cloud
-const engSmall = (on) => `<svg class="pc-esmall" viewBox="0 0 90 60" aria-hidden="true"><rect x="6" y="28" width="60" height="26" rx="5" fill="${on ? '#5e5246' : '#4a4540'}"/><rect x="46" y="8" width="12" height="22" fill="#3f3a35"/><rect x="14" y="35" width="20" height="12" rx="2" fill="${on ? '#f0a24a' : '#3a332c'}"/>${on ? '<circle cx="62" cy="10" r="8" fill="#8a7d6c"/><circle cx="76" cy="7" r="10" fill="#8a7d6c" fill-opacity=".85"/>' : ''}</svg>`;
-// the homes, lit or dark
-const homes = (dark) => `<svg class="pc-homes" viewBox="0 0 70 60" aria-hidden="true"><path d="M6 56V26L24 10L42 26V56z" fill="${dark ? '#3a3446' : '#ffe3a8'}" stroke="#1f2a44" stroke-width="2.5"/><path d="M40 56V32L52 22L64 32V56z" fill="${dark ? '#3a3446' : '#ffe3a8'}" stroke="#1f2a44" stroke-width="2.5"/>${[[16, 32], [16, 44], [50, 38]].map(([x, y]) => `<rect x="${x}" y="${y}" width="9" height="8" fill="${dark ? '#151320' : '#ffc94a'}"/>`).join('')}</svg>`;
-// a storm part when its snapshot is missing: the city at night in the rain, lit or dark
-const nightPic = (dark) => `<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1c2236"/>${[[14, 40, 26], [46, 28, 30], [82, 46, 22], [110, 34, 34]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="${90 - y}" fill="#2c3550"/>${dark ? '' : `<rect x="${x + 6}" y="${y + 8}" width="6" height="6" fill="#ffc94a"/><rect x="${x + 14}" y="${y + 20}" width="6" height="6" fill="#ffc94a"/>`}`).join('')}${Array.from({ length: 14 }, (_, i) => `<path d="M${(i * 29) % 160 + 4} ${(i * 17) % 60 + 2}l-4 10" stroke="#9fb0d6" stroke-opacity=".7" stroke-width="1.6"/>`).join('')}</svg>`;
-function stormPart(p, col) { return `<div class="pc-spart"><b class="pc-shour">${p.hour}:00</b><span class="pc-spic">${p.pic ? `<img alt="" src="${p.pic}">` : nightPic(p.dark)}</span>
-  <span class="pc-sunder">${p.waits.map((k) => `<span class="pc-hopper">${placeIcon(k, col, true)}</span>`).join('')}<span class="pc-hopper">${engSmall(p.engine)}</span><span class="pc-hopper">${homes(p.dark)}</span></span></div>`; }
 // the Forecaster's second ribbon as it printed it at 23:00 (levels/5-blackout-challenge/level.js, drawRibbon): no wind, no wind, "not sure" with its soft
 // band from 3:00 to 5:00, and wind
 const WIND_I = '<svg viewBox="0 0 40 26" class="pc-wi"><path d="M3 8h20a4 4 0 1 0-4-4M3 14h28a4 4 0 1 1-4 4M3 20h14" fill="none" stroke-width="3" stroke-linecap="round"/></svg>';
 const STILL_I = '<svg viewBox="0 0 40 26" class="pc-wi"><path d="M20 24V9" stroke-width="3" stroke-linecap="round"/><path d="M20 9V1M20 9l-7 4M20 9l7 4" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4l4 4M34 4l-4 4" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>';
 const fcRibbon = () => `<div class="pc-fcrib">${[['23:00', STILL_I], ['1:00', STILL_I], ['3:00', WIND_I], ['5:00', WIND_I]].map(([h, ic], i) => `<span class="pc-fcard${i === 2 ? ' is-unsure' : ''}"><b>${h}</b>${ic}</span>`).join('')}<span class="pc-fcband"><span>${NOT_SURE}</span></span></div>`;
-// the two people's round pictures, small and plain in the block style
-const face = (who) => { const skin = who === 'bao' ? '#d9a27a' : '#8a5a3c', hair = who === 'bao' ? '#2a1d14' : '#1f2a44', top = who === 'bao' ? '#6cc8ff' : '#e0503a';
-  return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e9f0f3" stroke="#1f2a44" stroke-width="2.5"/><rect x="16" y="46" width="32" height="18" fill="${top}"/><rect x="20" y="16" width="24" height="26" rx="3" fill="${skin}"/><rect x="19" y="12" width="26" height="9" fill="${hair}"/>${who === 'bao' ? '<rect x="22" y="9" width="20" height="5" fill="#ffffff" stroke="#1f2a44" stroke-width="1"/>' : '<rect x="17" y="13" width="30" height="5" fill="#e0503a"/>'}<rect x="25" y="26" width="3" height="4" fill="#1f2a44"/><rect x="36" y="26" width="3" height="4" fill="#1f2a44"/><rect x="27" y="35" width="10" height="2" fill="#1f2a44"/></svg>`; };
+// (question 3) a row of five cards for 21:00, 23:00, 1:00, 3:00 and 5:00: the first guess, pale, or the real night, solid. The second ribbon begins at 23:00
+// and stands under the last four of the five columns, so that the hours of all three rows line up
+const NIGHT_HOURS = ['21:00', '23:00', '1:00', '3:00', '5:00'];
+const nightRow = (icons, real) => `<div class="pc-nrow${real ? ' is-real' : ''}">${icons.map((ic, i) => `<span class="pc-fcard" data-h="${i}"><b>${NIGHT_HOURS[i]}</b>${ic}</span>`).join('')}</div>`;
 const THE = { trams: 'the trams', glasshouses: 'the glasshouses', wheel: 'the Big Wheel', stadium: 'the stadium' };
 
 // ---- the board: three headings, always in this order ------------------------------------------------------------------------------------------------------------
@@ -214,7 +204,7 @@ export function columns(F, col, happened) {
     F.night ? { id: 'tries', pic: strip(F.strip, F.tries), text: F.tries > 1 ? `You tried the storm night ${F.tries} times and kept this one.` : 'You kept your first try of the storm night.' } : { empty: true, text: notPlayed('Blackout Challenge') }];
   return [{ key: 'happened', heading: 'What happened', cards: a }, { key: 'tradeoff', heading: 'The important trade-off', cards: b, join: b.length > 1 ? join : '' }, { key: 'did', heading: 'What you did', cards: c }]; }
 
-// ---- Florence's three questions (QUIZ-RETHINK.md section 2; every sentence word for word from QUIZ-WORDS.md, items 1 to 21) -------------------------------
+// ---- Florence's three questions (questions 1 and 2: QUIZ-RETHINK.md section 2, words from QUIZ-WORDS.md; question 3: game/PART-2-PLAN.md section 7.4) -------------------------------
 const restart = (t, c = 'pc-go') => { if (!t) return; t.classList.remove(c); void t.getBoundingClientRect(); t.classList.add(c); };
 const later = (ms, fn) => setTimeout(fn, ms);
 const jarsWord = (e) => (e === 1 ? '1 jar' : `${e} jars`);
@@ -235,45 +225,41 @@ export function questions(F, col) {
     hint: (i) => (i === 0 ? 'The evening was a clear night, with no cloud over the panels. Look for something that is on both cards.'
       : 'The afternoon had only a breeze, like the morning, and the morning came true. Look for something that is on both cards.') };
 
-  // ---- question 2 (BACKLOG-PLAN section 10.3, 12 Dec 2026): the trade-off in the child's own night. Every sentence is W57 to W63 of game/WORDS-BACKLOG.md
-  const T = F.storm, played = F.night, formB = played && F.ranOut;
-  const ev2 = `<div class="pc-qw2n">${played ? '' : `<p class="pc-qnote">${esc(notPlayed('Blackout Challenge'))}</p>`}
-    <p class="pc-lines"><span>For six hours, the storm filled no jars.</span><span>With everything on, the city would have used 17 jars, and the Jar Hall held 7.</span><span>The places that can never wait use 2 jars in each part, which is 6 jars in the whole storm.</span></p>
-    <div class="pc-parts">${T.map((p) => stormPart(p, col)).join('')}</div></div>`;
-  // the three pictures hop in turn, and under each the bows, the cloud or the dark homes hop once
-  const move2 = (el) => { el.querySelectorAll('.pc-spart').forEach((p, i) => later(i * 450, () => { restart(p.querySelector('.pc-spic')); later(250, () => p.querySelectorAll('.pc-hopper').forEach((x) => restart(x))); })); };
-  const costs = []; if (played) { if (F.waited.includes('trams') && F.tramLate) costs.push('the first tram left late'); if (F.glassAll) costs.push('the plants will be a day late');
-    if (F.waited.includes('wheel')) costs.push('the Big Wheel’s lights went off'); if (F.stadium) costs.push('the match will be finished tomorrow'); if (F.engineParts) costs.push('the Old Engine made pollution'); }
-  const yesA = played && costs.length ? `Yes. With everything on, the city would have used 17 jars, but the hall held 7. Something had to give. In your night, ${list(costs)}. Keeping the homes lit had a price, and you chose it.`
-    : 'Yes. With everything on, the city would have used 17 jars, but the hall held 7. Something had to give: places had to wait, or the Old Engine had to run and make pollution. Keeping the homes lit has a price, and a keeper chooses which price to pay.';
-  const darkParts = list(F.darkHours.map((h) => `the ${h}:00 part`));
-  const wind = 'The first line says the storm filled no jars for six hours. So no wind was coming to fill them.';
-  const q2 = formB ? { kind: 'words', ask: 'What could have kept your homes lit?', evidence: { pic: ev2, move: move2 },
-    answers: [{ text: 'Waiting for the wind to come back.' }, { text: 'Asking more places to wait, earlier in the night.' }, { text: 'Nothing could have kept them lit.' }], right: 1,
-    yes: () => `The homes went dark in ${darkParts}. The places that can never wait needed only 6 of the 7 jars, so the night could have been got through. You can try the night again from the map.`,
-    clue: 'Look at the third line. How many jars did the places that can never wait need, and how many did the hall hold?',
-    hint: (i) => (i === 0 ? wind : 'The places that can never wait needed only 6 jars, and the hall held 7. So there was a way.') }
-    : { kind: 'words', ask: 'In your night, what would have happened if everything had stayed on and the Old Engine had been off?', evidence: { pic: ev2, move: move2 },
-      answers: [{ text: 'The jars would have run out, and the homes would have gone dark.' }, { text: 'The wind would have come back in time to fill the jars.' }, { text: 'The jars held enough light for the whole storm.' }], right: 0,
-      yes: () => yesA,
-      clue: 'Look at the second line. Which is bigger, the 17 jars the city would use or the 7 jars the Jar Hall held?',
-      hint: (i) => (i === 1 ? wind : '17 is more than 7. The jars could not have held enough for the whole storm.') };
+  // ---- question 2: Battery Boss, "Where did most of the evening's light come from?" (QUIZ-RETHINK.md, question 2; words: QUIZ-WORDS.md items 8 to 15;
+  //      put back on 27 Dec 2026, game/PART-2-PLAN.md section 7.4, for the brief's prompt about what a battery does) ----------------------------------
+  const E = F.eve, a = E.before, b = E.after, e = E.engine, n = E.emptied, gave = a - b;
+  const ev2 = `<div class="pc-qw2">${F.battery ? '' : `<p class="pc-qnote">${esc(notPlayed('Battery Boss'))}</p>`}${dayJars(E, col)}
+    <div class="pc-eve"><p class="pc-lines"><span>The sun and wind filled 2 jars.</span><span>${esc(`The city emptied ${n} jars.`)}</span></p>
+      <div class="pc-engbox">${eveningEngine(e)}${e ? `<span class="pc-englab">${esc(e === 1 ? 'It made 1 jar.' : `It made ${e} jars.`)}</span>` : ''}</div></div></div>`;
+  // the jar for 18:00 hops, then the jar for 21:00, then a line of beads runs from the jars towards the city; the Old Engine's cloud puffs once if it ran
+  const move2 = (el) => { restart(el.querySelector('.pc-jar[data-k="5"]')); later(650, () => restart(el.querySelector('.pc-jar[data-k="6"]'))); el.querySelectorAll('.pc-bead').forEach((x) => restart(x));
+    if (e) later(2700, () => el.querySelectorAll('.pc-puff').forEach((x) => restart(x))); };
+  const q2 = { kind: 'pictures', ask: `In your evening, the sun and wind filled 2 jars, and the city emptied ${jarsWord(n)}. Where did most of the rest of the light come from?`, evidence: { pic: ev2, move: move2 },
+    answers: [{ text: 'The jars saved it earlier in the day.', pic: ANSWER_PICS[0](col) }, { text: 'The jars made it in the evening.', pic: ANSWER_PICS[1](col) }, { text: 'The Old Engine made it in the evening.', pic: ANSWER_PICS[2](col) }], right: gave > e ? 0 : 2,
+    yes: () => (!F.battery ? `Yes. The jars saved it earlier in the day. They went down from ${a} to ${b} during the evening, and they gave back light that the sun and wind had filled before. Jars do not make light. They save it.`
+      : e === 0 ? `Yes. The jars saved it earlier in the day. They went down from ${a} to ${b} during the evening, and they gave back light that the sun and wind had filled before. Jars do not make light. They save it. The Forecaster guessed the day, and you chose when the big jobs happened. Your jars were ready for the evening.`
+      : e === 1 ? `Yes. The jars saved most of it earlier in the day. They went down from ${a} to ${b} during the evening, and they gave back light that the sun and wind had filled before. Jars do not make light. They save it. The jars ran out before the evening ended, so the Old Engine made one more jar of light, and pollution with it. The Forecaster guessed the day, and you chose when the big jobs happened.`
+      : `Yes. The jars saved most of it earlier in the day. They went down from ${a} to ${b} during the evening, and they gave back light that the sun and wind had filled before. Jars do not make light. They save it. The jars ran out before the evening ended, so the Old Engine made the last ${e} jars, and pollution with it. The Forecaster guessed the day, and you chose when the big jobs happened.`),
+    clue: 'Look at the two numbers on the jars, before the evening and after it. Did the jars go up or down?',
+    hint: (i) => (i === 1 ? `The jars went down in the evening, from ${a} to ${b}. Jars that made light would go up.`
+      : e === 0 ? 'The Old Engine’s chimney was cold in your evening. Look at the two numbers on the jars.'
+      : e === 1 ? `The Old Engine made 1 jar. The jars went down from ${a} to ${b}. Which gave more?`
+      : `The Old Engine made ${e} jars. The jars went down from ${a} to ${b}. Which gave more?`) };
 
-  // ---- question 3 (BACKLOG-PLAN section 10.4): what the Forecaster could not tell you. Every sentence is W64 to W67; the two people's sentences are
-  //      the level's own (levels/5-blackout-challenge/level.js, W.ask.hospital and W.dara)
-  const chose = F.waitedStorm;
-  const ev3 = `<div class="pc-qw3n">${played ? '' : `<p class="pc-qnote">${esc(notPlayed('Blackout Challenge'))}</p>`}<div class="pc-q3row">
-    <div class="pc-q3l">${fcRibbon()}</div>
-    <div class="pc-q3r"><span class="pc-who"><span class="pc-face pc-nod">${face('bao')}</span><span class="pc-cap">Nurse Bao says the hospital can never wait. People there need its machines all night.</span></span>
-      <span class="pc-who"><span class="pc-face pc-nod">${face('dara')}</span><span class="pc-cap">Coach Dara says the match can be finished tomorrow afternoon if the lights must go off. The way out has its own lamps.</span></span>
-      <span class="pc-chose">${played && !chose.length ? `<span class="pc-none">${esc('You asked no place to wait in the storm.')}</span>` : chose.map((k) => `<span class="pc-hopper pc-bowed">${placeIcon(k, col, true)}</span>`).join('')}</span></div></div></div>`;   // (WORDS-BACKLOG, Added 14 December, C)
-  const q3 = { kind: 'words', ask: 'The Forecaster could not tell you one of these things. Which one?',
-    evidence: { pic: ev3, move: (el) => { el.querySelectorAll('.pc-nod').forEach((x) => restart(x)); el.querySelectorAll('.pc-bowed').forEach((x, i) => later(700 + i * 300, () => restart(x))); } },
-    answers: [{ text: 'How much wind the storm would bring.' }, { text: 'Which places should wait.' }, { text: 'When the storm might ease.' }], right: 1,
-    yes: () => (played ? `Yes. The Forecaster guesses the weather from patterns. It told you about the wind, and when the storm might ease, and said it was not sure. It cannot know what a hospital or a match needs. You asked the people and chose: ${chose.length ? `${list(chose.map((k) => THE[k]))} waited` : 'nothing waited'}. The choice was yours.`
-      : 'Yes. The Forecaster guesses the weather from patterns. It told you about the wind, and when the storm might ease, and said it was not sure. It cannot know what a hospital or a match needs, so people have to decide that.'),
-    clue: 'Read the four cards. What is each one about?',
-    hint: (i) => (i === 0 ? 'The first two cards show no wind at all, so the Forecaster did say.' : 'The third card gives a time, from 3:00 to 5:00, and says “not sure”. That tells you honestly.') };
+  // ---- question 3: Blackout Challenge, what changed when the first guess did not fit the real night (game/PART-2-PLAN.md section 7.4; every sentence is
+  //      Q3-... of game/PART-2-WORDS-WRITTEN.md) --------------------------------------------------------------------------------------------------------------
+  const ev3 = `<div class="pc-qw3n">${F.night ? '' : `<p class="pc-qnote">${esc(notPlayed('Blackout Challenge'))}</p>`}
+    <p class="pc-cap">The Forecaster’s first guess for the night</p>${nightRow([WIND_I, WIND_I, WIND_I, WIND_I, WIND_I], false)}
+    <p class="pc-cap">The real night</p>${nightRow([WIND_I, STILL_I, STILL_I, STILL_I, WIND_I], true)}
+    <p class="pc-cap">The Forecaster’s second guess, made after it knew about the storm</p><div class="pc-nrow is-second">${fcRibbon()}</div></div>`;
+  // the three stopped cards of the real night hop in turn, the "not sure" band pulses once, and the real night's 5:00 card hops
+  const move3 = (el) => { const real = [...el.querySelectorAll('.pc-nrow.is-real .pc-fcard')]; [1, 2, 3].forEach((k, i) => later(i * 400, () => restart(real[k]))); later(1400, () => restart(el.querySelector('.pc-fcband'))); later(2300, () => restart(real[4])); };
+  const ending = !F.night ? 'A keeper then changes the plan to fit the real night.' : F.waitedStorm.length ? `You changed the plan too. These places waited: ${list(F.waitedStorm.map((k) => THE[k]))}.` : F.engineParts ? 'You changed the plan too, and the Old Engine helped.' : 'This time you kept the plan as it was.';
+  const q3 = { kind: 'words', ask: 'The first guess did not fit the real night. What changed?', evidence: { pic: ev3, move: move3 },
+    answers: [{ text: 'Nothing changed. The wind was only late.' }, { text: 'The weather changed, so the guess and the plan had to change too' }, { text: 'The Forecaster stopped working, so its guesses were no use' }], right: 1,
+    yes: () => `Yes. The storm stopped the turbines, and the match went on late. The Forecaster guessed again once it knew about the storm, and the wind came back inside its “not sure” band. ${ending}`,
+    clue: 'Compare the first row with the second row, hour by hour.',
+    hint: (i) => (i === 0 ? 'The second row shows three parts of the night with no wind at all, so the wind was not only late.' : 'The second guess gave a time for the wind to come back. Look at the 5:00 card of the real night.') };
   return [q1, q2, q3]; }
 
 // ---- the board's look: the Forecaster's ribbon paper, pegged to a copper line. The line and the pegs are only alive (data-toy) ------------------------------------------------
@@ -295,15 +281,16 @@ function revealing(Q) { let moved = false, obs = null; const mv = Q.evidence.mov
 //   view      the element over the picture;  say(paragraphs) Florence's band;  onStep(name) tells the level which screen is showing ('debrief', 'q1', 'q2', 'q3', 'thanks')
 //   rec       the record to read;  keep(quiz) writes the first answers to the record;  reward() the beacon's ring of light;  happened  the sentence under the ribbon card
 //   col       the child's colour
-//   first     for checking only (?at=q1 | q2 | q3): the question to open at, with the board left out
-export async function runDebrief({ view, say, onStep, rec, keep, reward, happened, col, wait, first = 0 }) {
+//   first     for checking only (?at=q2 | q3): the question to open at
+//   withBoard false begins at the questions, for a child who left during them;  onBoardDone() is called when "Florence's three questions" is pressed
+export async function runDebrief({ view, say, onStep, rec, keep, reward, happened, col, wait, first = 0, withBoard = true, onBoardDone }) {
   use({ into: view, say: (ps) => say(ps), tray: (els) => setTray(els), button: (label, kind, fn) => btn(label, kind === 'sun' ? 'sun' : '', fn), note: () => beep(560, 0.09, 'sine', 0.05), ding: () => chime() });
   const F = facts(rec), body = document.body;
-  if (!first) { body.classList.add('pc-debrief'); onStep('debrief');
+  if (withBoard) { body.classList.add('pc-debrief'); onStep('debrief');
     const b = board({ title: 'Mission Debrief', cls: 'pc-board', frame: pegLine, columns: columns(F, col, happened) });
     say(['Here is your mission debrief. It shows what happened, and what you did.']);
     await new Promise((go) => { const q = btn('Florence\'s three questions', 'sun', go); q.classList.add('pc-right'); setTray([q]); });
-    b.close(); body.classList.remove('pc-debrief'); }
+    if (onBoardDone) onBoardDone(); b.close(); body.classList.remove('pc-debrief'); }
   body.classList.add('pc-quiz');
   const Q = questions(F, col), quiz = []; let skipped = false;
   for (let i = first; i < 3; i++) { onStep(`q${i + 1}`);

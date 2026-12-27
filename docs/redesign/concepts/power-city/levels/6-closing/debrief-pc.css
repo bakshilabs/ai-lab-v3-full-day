@@ -106,23 +106,17 @@ body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg
 @keyframes pc-light { from { filter: brightness(.3); } to { filter: none; } }
 .pc-q .dq-ev .pc-qw3 svg { max-height: none; }
 
-/* question 2 (12 Dec 2026, BACKLOG-PLAN section 10.3): three plain lines, then the child's three storm parts side by side, each with the bows of the places
-   that waited, the Old Engine cold or with its cloud, and the homes lit or dark. No ticks, dashes or crosses. All plain: no outline, pill or yellow */
-.pc-qw2n { display: flex; flex-direction: column; gap: 10px; }
-.pc-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.pc-spart { display: flex; flex-direction: column; gap: 4px; }
-.pc-shour { font: 800 18px/1.1 var(--ui-display); color: var(--ui-ink); font-variant-numeric: tabular-nums; }
-.pc-spic { display: block; transform-origin: center bottom; }
-.pc-spic img, .pc-q .dq-ev .pc-spic svg { display: block; width: 100%; height: 86px; object-fit: cover; border-radius: 6px; max-height: none; }
-.pc-sunder { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px 4px; }
-.pc-hopper { display: inline-block; transform-origin: center bottom; }
-.pc-q .dq-ev svg.pc-place { width: 36px; height: 35px; max-height: none; }
-.pc-q .dq-ev svg.pc-esmall { width: 45px; height: 30px; max-height: none; }
-.pc-q .dq-ev svg.pc-homes { width: 35px; height: 30px; max-height: none; }
-.pc-spic.pc-go, .pc-hopper.pc-go, .pc-nod.pc-go { animation: pc-hop 520ms var(--ui-ease-pop) both; }
-/* question 3 (BACKLOG-PLAN section 10.4): the Forecaster's second ribbon on the left; Nurse Bao and Coach Dara with their sentences on the right, and under
-   them the places the child asked to wait, with their bows */
-.pc-q3row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; align-items: start; }
+/* question 3 (27 Dec 2026, game/PART-2-PLAN.md section 7.4): the first guess, pale; the real night, solid; the second guess, pale, with its "not sure" band.
+   The five columns of the three rows are the same, so the hours stand under each other. The cards only tell: no yellow, no outline that looks like a button */
+.pc-qw3n { display: flex; flex-direction: column; gap: 5px; }
+.pc-qw3n .pc-cap { margin: 0; } .pc-qw3n .pc-nrow + .pc-cap { margin-top: 9px; }
+.pc-nrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.pc-nrow.is-second > .pc-fcrib { grid-column: 2 / -1; }
+.pc-nrow.is-real .pc-fcard { opacity: 1; background: color-mix(in srgb, var(--child) 34%, #ffffff); border-color: transparent; }
+.pc-q .dq-ev .pc-nrow.is-real svg.pc-wi { stroke: #1f2a44; }
+.pc-fcard.pc-go { animation: pc-hop 520ms var(--ui-ease-pop) both; }
+.pc-fcband.pc-go { animation: pc-pulse 800ms ease-in-out both; }
+@keyframes pc-pulse { 40% { transform: scale(1.22); } }
 .pc-fcrib { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding-bottom: 30px; }
 .pc-fcard { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; background: #fffdf6; border: 1px solid #ddd2b8; border-radius: 8px; opacity: .92; }
 .pc-fcard b { font: 800 17px/1 var(--ui-display); color: var(--ui-ink); font-variant-numeric: tabular-nums; }
@@ -133,15 +127,8 @@ body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg
 .pc-fcband span { font: italic 800 16px/1 var(--ui-body); color: #8a3d12; display: inline-block; animation: pcSway 2.6s ease-in-out infinite; }
 @keyframes pcSway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
 @media (prefers-reduced-motion: reduce) { .pc-fcband span { animation: none; } }
-.pc-q3r { display: flex; flex-direction: column; gap: 8px; }
-.pc-who { display: flex; align-items: flex-start; gap: 8px; }
-.pc-face { flex: none; display: block; transform-origin: center bottom; }
-.pc-q .dq-ev .pc-face svg { width: 52px; height: 52px; max-height: none; }
-.pc-chose { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; }
-.pc-chose .pc-none { font: 700 16px/1.25 var(--ui-body); color: var(--ui-ink); }   /* (14 Dec 2026) plain words, no box, no mark */
-.pc-q .dq-ev .pc-chose svg.pc-place { width: 44px; height: 43px; }
 
-@media (prefers-reduced-motion: reduce) { .pc-go, .pc-tap, .pc-light, .pc-hopper, .pc-spic, .pc-nod { animation: none !important; } .pc-bead { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pc-go, .pc-tap, .pc-light, .pc-puff { animation: none !important; } .pc-bead { opacity: 1; } }
 
 
 /* a big screen (1920 by 1080): the board and the questions are drawn larger, so that they fill the picture as they do on a laptop */

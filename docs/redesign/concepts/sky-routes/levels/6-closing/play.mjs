@@ -1,6 +1,7 @@
 // Plays the closing of Sky Routes on the sample path of BRIEF.md and saves a picture of every step in pictures/play/.
 //   node play.mjs                         the sample path with ?record=sample, then one picture of the rule book with ?record=poor
 //   node play.mjs --compare               the same screens with the two check records side by side, saved in pictures/compare/
+//   node play.mjs --seg                   the two pieces the joined game opens (seg=debrief and seg=farewell), and their messages
 //   node play.mjs --frame                 the last screen inside a frame: checks the last button and the messages to the joined game
 //   node play.mjs --at "name::query::ms"  single pictures (name :: the page's query :: how long to wait), saved in pictures/check/
 //   node play.mjs --feel                  the pictures for the checklist of Part B (LOOK-AND-FEEL-UPGRADE.md), saved in pictures/feel/
@@ -31,17 +32,29 @@ const press = (p, words) => p.click(`button:text-is("${words}")`, { force: true 
 const ring = (p, k) => p.click(`.ring[data-k="${k}"]`, { force: true });
 async function drag(p, card, box) { const a = await p.locator(`.wcard[data-card="${card}"]`).boundingBox(), b = await p.locator(`.dbox[data-box="${box}"]`).boundingBox();
   await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 10, a.y + a.height / 2 + 10, { steps: 2 }); await p.mouse.move(b.x + b.width / 2, b.y + b.height * 0.6, { steps: 10 }); await p.mouse.up(); }
+// Florence's three questions, answered as she is looking for (the third button, the middle card, the first button)
+async function questions(p) { await press(p, "Florence's three questions"); for (const [k, i] of [[1, 2], [2, 1], [3, 0]]) { await p.waitForFunction((q) => window.sky.step === `q${q}`, k); await p.waitForTimeout(900); await p.locator('.dq-ans').nth(i).click({ force: true }); await p.waitForTimeout(1500); await press(p, k < 3 ? 'Next question' : 'Go on'); } }
 
-if (args.includes('--at')) {
+if (args.includes('--seg')) {
+  // one piece of the closing inside a frame, as the joined game opens it, and the message it ends with: debrief ends with "asked", farewell with "next"
+  for (const seg of ['debrief', 'farewell']) { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(240000); p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
+    await p.goto(`http://localhost:${PORT}/concepts/sky-routes/levels/6-closing/BRIEF.md`).catch(() => {}); await p.setContent(`<body style="margin:0"><iframe style="border:0;width:${W}px;height:${H}px" src="${URL}?fx=on&speed=${speed}&record=sample&seg=${seg}"></iframe><script>window.msgs=[];addEventListener('message',(e)=>msgs.push(e.data&&e.data.skyRoutes));</script></body>`);
+    let g = null; for (let i = 0; i < 600 && !(g && await g.evaluate(() => window.ready && window.sky && window.sky.step).catch(() => false)); i++) { await p.waitForTimeout(500); g = p.frames().find((x) => x.url().includes('6-closing/index.html')); }
+    const go = (w) => g.click(`button:text-is("${w}")`, { force: true }), at = (s) => g.waitForFunction((q) => window.sky.step === q, s); fs.mkdirSync(path.join(here, 'pictures/check'), { recursive: true }); const pic = (name) => p.screenshot({ path: path.join(here, 'pictures/check', `seg-${name}.jpg`), type: 'jpeg', quality: 84, timeout: 180000 });
+    if (seg === 'debrief') { console.log('the debrief piece begins at', await g.evaluate(() => window.sky.step)); await g.evaluate(() => 0); await go('Next'); await at('who'); for (const [c, b] of [[1, 'people'], [2, 'people'], [3, 'people'], [4, 'autopilot'], [5, 'autopilot']]) { await g.click(`.wcard[data-card="${c}"]`, { force: true }); await g.click(`.dbox[data-box="${b}"]`, { force: true }); await p.waitForTimeout(900); }
+      await g.waitForSelector('button:text-is("Next")'); await go('Next'); await at('debrief'); await go("Florence's three questions"); await at('q1'); await go('Skip the questions'); await at('asked'); await p.waitForTimeout(1200); await pic('debrief-end'); await go('Go on'); }
+    else { await g.waitForSelector('.ring[data-k="drone"]'); await p.waitForTimeout(1500); await pic('farewell'); await g.click('.ring[data-k="drone"]', { force: true }); await at('end'); await p.waitForTimeout(1000); await pic('farewell-end'); await g.locator('.tray button').last().click({ force: true }); }
+    await p.waitForTimeout(800); const got = (await p.evaluate(() => window.msgs)).filter(Boolean), last = seg === 'debrief' ? 'asked' : 'next'; console.log(`messages of ${seg}: ${got.join(', ')}`, got.includes(last) ? '' : `WRONG: no "${last}"`); await p.close(); }
+} else if (args.includes('--at')) {
   for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 5000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name); await p.close(); }
 } else if (args.includes('--frame')) {
   // the last screen inside a frame, as the joined game shows it: the last button must be the joined game's own, never "Play again",
   // and the messages "end" and "next" must reach the page around it
   const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(240000); p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
   await p.goto(`http://localhost:${PORT}/concepts/sky-routes/levels/6-closing/BRIEF.md`).catch(() => {});
-  await p.setContent(`<body style="margin:0"><iframe id="f" style="border:0;width:${W}px;height:${H}px" src="${URL}?fx=on&speed=${speed}&record=sample&at=jobs&next=${encodeURIComponent('Go to Robot Farm')}"></iframe><script>window.msgs=[];addEventListener('message',(e)=>msgs.push(e.data));</script></body>`);
+  await p.setContent(`<body style="margin:0"><iframe id="f" style="border:0;width:${W}px;height:${H}px" src="${URL}?fx=on&speed=${speed}&record=sample&at=farewell&next=${encodeURIComponent('Go to Robot Farm')}"></iframe><script>window.msgs=[];addEventListener('message',(e)=>msgs.push(e.data));</script></body>`);
   const f = p.frameLocator('#f'), fr = () => p.frames().find((x) => x.url().includes('6-closing/index.html'));
-  await p.waitForFunction(() => true); for (let i = 0; i < 600 && !(fr() && await fr().evaluate(() => window.ready && window.sky && window.sky.step === 'jobs').catch(() => false)); i++) await p.waitForTimeout(500);
+  await p.waitForFunction(() => true); for (let i = 0; i < 600 && !(fr() && await fr().evaluate(() => window.ready && window.sky && window.sky.step === 'farewell').catch(() => false)); i++) await p.waitForTimeout(500);
   await p.waitForTimeout(4000); await f.locator('.ring[data-k="drone"]').click({ force: true }); await p.waitForTimeout(1500);
   const labels = await f.locator('.tray button').allTextContents(); console.log('buttons in the frame:', JSON.stringify(labels), labels.includes('Play again') ? 'WRONG: "Play again" shows' : '("Play again" does not show)');
   await p.waitForTimeout(8000); console.log('messages after the drone has gone:', JSON.stringify(await p.evaluate(() => window.msgs)));
@@ -74,33 +87,33 @@ if (args.includes('--at')) {
   await p.waitForFunction(() => window.sky.step === 'end', null, { timeout: 120000 }); await now('27-drone-is-a-star'); await at('28-farm-lights-answer', 2200);
   console.log('counts', JSON.stringify(await p.evaluate(() => window.sky.counts))); await p.close();
   // the glide to the hill lasts 2.5 seconds, which the software renderer cannot catch half-way, so it is played once more at a sixteenth of its speed (?speed is for checking only)
-  { const q = await open('record=sample&at=jobs&speed=0.06'); await q.waitForFunction(() => window.sky.step === 'jobs'); await q.waitForTimeout(3000); await save(q, 'pictures/feel', '22-glide-half-way'); await q.close(); }
+  { const q = await open('record=sample&at=farewell&speed=0.06'); await q.waitForFunction(() => window.sky.step === 'farewell'); await q.waitForTimeout(3000); await save(q, 'pictures/feel', '22-glide-half-way'); await q.close(); }
 } else if (args.includes('--compare')) {
   // the same screens for the two check records, so that the differences can be seen side by side
   for (const rec of ['sample', 'poor']) {
     const p = await open(`record=${rec}`), shot = async (name, ms = 1500) => { await p.waitForTimeout(ms); await save(p, 'pictures/compare', `${rec}-${name}`); };
     await shot('1-night', 4000);
     for (const k of ['pad', 'zone', 'flight', 'depot', 'hospital']) { if (await p.locator(`.ring[data-k="${k}"]`).count()) { await ring(p, k); await shot(`2-sign-${k}`, 1200); } else console.log(`${rec}: no ${k} ring, as the brief says`); }
-    await press(p, 'Open my rule book'); await shot('3-book', 3200); await p.close();
-    const q = await open(`record=${rec}&at=jobs`); await q.waitForFunction(() => document.querySelector('.ring[data-k="drone"]')); await q.waitForTimeout(1500); await save(q, 'pictures/compare', `${rec}-4-hill`); await q.close();
+    await p.close(); { const g = await open(`record=${rec}&at=debrief`); await g.waitForTimeout(3200); await save(g, 'pictures/compare', `${rec}-3-book`); await g.close(); }
+    const q = await open(`record=${rec}&at=farewell`); await q.waitForFunction(() => document.querySelector('.ring[data-k="drone"]')); await q.waitForTimeout(1500); await save(q, 'pictures/compare', `${rec}-4-hill`); await q.close();
   }
 } else {
   const p = await open('record=sample'), shot = async (name, ms = 1500) => { await p.waitForTimeout(ms); await save(p, 'pictures/play', `${String(++n).padStart(2, '0')}-${name}`); };
-  const firstAction = await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent === 'Open my rule book'); return b && b.offsetParent ? 0 : null; });
+  const firstAction = 0;
   await shot('night', 4000);
   await ring(p, 'pad'); await shot('pad-ring-sign', 1200);
   await ring(p, 'flight'); await shot('first-flight-sign', 1200);
-  await press(p, 'Open my rule book'); await shot('rule-book', 3200);
   await press(p, 'Next'); await shot('cards', 1500);
   await drag(p, 1, 'people'); await p.waitForTimeout(600);
   await drag(p, 4, 'people'); await p.waitForTimeout(500); await shot('card-4-in-people', 100); await p.waitForTimeout(2400 / speed); await shot('card-4-slid-across', 300);
   await drag(p, 2, 'people'); await p.waitForTimeout(500); await drag(p, 3, 'people'); await p.waitForTimeout(500); await drag(p, 5, 'autopilot');
   await p.waitForSelector('button:text-is("Next")'); await shot('all-five-placed', 1200);
-  await press(p, 'Next'); await p.waitForFunction(() => document.querySelector('.ring[data-k="drone"]')); await shot('hill', 1500);
+  await press(p, 'Next'); await shot('rule-book', 3200);
+  await questions(p); await p.waitForFunction(() => document.querySelector('.ring[data-k="drone"]')); await shot('hill', 1500);
   await ring(p, 'drone'); await shot('drone-at-2-seconds', 2000 / speed - 400 > 0 ? 2000 / speed - 400 : 100);
   await p.waitForFunction(() => window.sky.step === 'end', null, { timeout: 120000 }); await shot('end', 1500);
   console.log('counts', JSON.stringify({ ...(await p.evaluate(() => window.sky.counts)), firstAction }), `(the page was ready ${(p.t0 / 1000).toFixed(1)} s after it was opened on this machine)`);
   console.log('record written:', await p.evaluate(() => localStorage.getItem('skyroutes.v1'))); await p.close();
-  const q = await open('record=poor&at=book'); await q.waitForTimeout(3000); await save(q, 'pictures/play', `${String(++n).padStart(2, '0')}-poor-rule-book`); await q.close();
+  const q = await open('record=poor&at=debrief'); await q.waitForTimeout(3000); await save(q, 'pictures/play', `${String(++n).padStart(2, '0')}-poor-rule-book`); await q.close();
 }
 console.log(errors ? `${errors} page errors` : 'no page errors'); await browser.close(); srv.close(); process.exit(errors ? 1 : 0);

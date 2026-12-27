@@ -720,7 +720,7 @@ function hudFrame() {
 const sky = window.sky = {
   step: 'brief', counts: C, decisions: decisionLog, S: F,
   record: () => { try { return localStorage.getItem(REC) || ''; } catch (e) { return ''; } },
-  state: () => { const r = canvas.getBoundingClientRect(); return { x: F.x, y: F.y, z: F.z, heading: F.h, t: simT, phase: F.phase, step: sky.step, target: F.target, vy: F.vy, rate: F.rate, fov: FEEL.fov, roll: FEEL.roll, close: F.flight ? F.flight.close.length : 0, low: F.flight ? [...F.flight.low] : [], rect: { left: r.left, top: r.top, width: r.width, height: r.height } }; },
+  state: () => { const r = canvas.getBoundingClientRect(); return { x: F.x, y: F.y, z: F.z, heading: F.h, t: simT, phase: F.phase, step: sky.step, target: F.target, near: SAFER ? 1 : 0, vy: F.vy, rate: F.rate, fov: FEEL.fov, roll: FEEL.roll, close: F.flight ? F.flight.close.length : 0, low: F.flight ? [...F.flight.low] : [], rect: { left: r.left, top: r.top, width: r.width, height: r.height } }; },
   fly: (points) => new Promise((res) => { F.auto = { pts: points, i: 0 }; F.autoDone = res; }),
   land: (speed) => new Promise((res) => { F.landTo = speed; F.touchRes = res; }),
   pause: (on) => { setPaused(on); }, paused: () => PAUSED, pauseAfter: (name, sec) => { PAUSE_ON = { name, sec }; }, pauseAt: (t) => { PAUSE_AT = t; },

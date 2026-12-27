@@ -21,7 +21,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 const URL = `http://localhost:${PORT}/concepts/sky-routes/levels/0-opening/index.html`; let errors = 0, n = 0; const problems = [];
 const open = async (query) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(300000);
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE ERROR', m.text().slice(0, 300)); } });
-  await p.addInitScript(() => { try { if (!sessionStorage.getItem('played')) { localStorage.removeItem('skyroutes.v1'); sessionStorage.setItem('played', '1'); } } catch (e) { /* no record */ } });
+  await p.addInitScript(() => { try { if (!sessionStorage.getItem('played')) { localStorage.clear(); sessionStorage.setItem('played', '1'); } } catch (e) { /* no record */ } });
   await p.goto(`${URL}?fx=on${query ? '&' + query : ''}`); await p.waitForFunction(() => window.sky && window.journey, null, { timeout: 300000 }); return p; };
 // every word on the page that is in sight: is any of it cut by the edge of the window or of its box, or smaller than 14 pixels?
 const checkWords = (p, name) => p.evaluate(() => { const bad = [], vw = innerWidth, vh = innerHeight;
@@ -36,6 +36,7 @@ if (feel) {   // the moments of Part B, each held long enough to be pictured: th
   const p = await open('journey=off&speed=0.1'), shot = async (name, ms) => { await p.waitForTimeout(ms); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); };
   const clickAt = async (name) => { const xy = await p.evaluate((q) => window.sky.where(q), name); await p.mouse.move(xy[0], xy[1]); await p.waitForTimeout(200); await p.mouse.click(xy[0], xy[1]); };
   await p.waitForFunction(() => +(document.getElementById('cloudveil')?.style.opacity || 0) > 0.04, null, { timeout: 400000 }); await shot('glide-to-roof-through-the-cloud', 0);
+  await p.waitForSelector('.brief-go', { timeout: 400000 }); await shot('briefing-card', 1500); await p.click('.brief-go', { force: true });
   await p.waitForFunction(() => window.sky.step === 'colour' && window.sky.ready, null, { timeout: 400000 }); await shot('roof-arrived', 500);
   { const xy = await p.evaluate(() => window.sky.where('teal')); await p.mouse.move(xy[0], xy[1]); } await shot('pointer-on-teal-lifts', 4000);
   await p.mouse.click(...(await p.evaluate(() => window.sky.where('teal')))); await shot('press-swell-and-sparks', 300);
@@ -67,6 +68,7 @@ else {
     await p.evaluate(() => window.journey.holdAt([0.01, 2, 6, 11]));
     await press('Set off for Sky Routes');
     await holdAndShoot([[0.01, 'journey-0s'], [2, 'journey-2s'], [6, 'journey-6s'], [11, 'journey-11s']]);
+    await p.waitForSelector('.brief-go', { timeout: 400000 }); await shot('briefing-card', 1500); await p.click('.brief-go', { force: true });
     await until(() => window.sky.step === 'colour' && window.sky.ready); await shot('depot-roof', 800);
     await clickAt(first); await shot(`chose-${first}`, 1500 / speed);
     await clickAt(second); await shot(`chose-${second}`, 1500 / speed);

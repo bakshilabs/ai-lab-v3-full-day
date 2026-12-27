@@ -3,7 +3,7 @@
 // node play.mjs sample | players | careless | sizes | toys | sheet
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-const PORT = 8835, MODE = process.argv[2] || 'sample', OUT = path.join(here, 'pictures/play'), URL0 = `http://localhost:${PORT}/concepts/power-city/levels/4-grid-balancer/index.html`;
+const PORT = 8835, MODE = process.argv[2] || 'sample', OUT = (process.argv.find((a) => a.startsWith('--out=')) || `--out=${path.join(here, 'pictures/play')}`).slice(6), URL0 = `http://localhost:${PORT}/concepts/power-city/levels/4-grid-balancer/index.html`;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -95,6 +95,7 @@ try {
     log('overlaps seen', JSON.stringify(await p.evaluate(() => window.__ov)));
     await clickText(p, 'Keep my steadiest evening'); await p.waitForTimeout(1500); await shot(p, '13-kept-the-steadiest-line');
     log('runs', JSON.stringify(await p.evaluate(() => pc.runs().map((r) => ({ evening: r.evening, ribbon: r.ribbon, level: r.level, lamps: r.lamps, wasted: r.wasted, kept: r.kept })))));
+    log('DISCOVERIES', await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('powercity.discovery.v1') || '{}').got || {}).join(', ')));
     log('record', await p.evaluate(() => pc.record()));
     log('counts', JSON.stringify(await p.evaluate(() => pc.counts)), 'log', JSON.stringify(await p.evaluate(() => pc.log)));
     log('minutes at double speed', ((Date.now() - t0) / 60000).toFixed(1));

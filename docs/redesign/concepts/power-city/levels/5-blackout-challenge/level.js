@@ -8,6 +8,7 @@ import { THREE, setScene, start, QS, cam, view, canvas } from '../../../level-ki
 import { pages, hold, point, ghost, WORDS as INS } from '../../../instruct/instruct.js';
 import { glass, found as award } from '../../../discovery/discovery.js';   // "found" is this level's set of differences found
 import { DISCOVERIES } from '../../city/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';   // reading aloud, started by the child (Part 2)
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { COLOURS, PLACES } from '../../city/city.js';
 import { U } from '../../city/mats.js';
@@ -371,11 +372,12 @@ async function runPart() {
   await cutting; cutting = null;
   setJ(R.end, false); snd.jarTone(null); snd.tinkle(0); if (e) { city.setEngine(0.15); snd.engine(false); }
   tryParts[i] = { end: R.end, dark: R.dark }; tramRan[i] = !!R.ran.trams; bright[i] = 'none'; nowPart = i + 1; drawRibbon(); curStrip[i] = snapPic(); curRows[i] = rowOf(i, w, R.dark, R.end); beep(392 * Math.pow(2, J / 10), 0.12, 'triangle', 0.05);
-  busy(false);
-  if (i === 1) return gaugeStep();
-  if (i === 2) return notYetStep();
-  return dawnStep();
+  busy(false); const placeWaited = N.WAITABLE.some((k) => w[k]) || (i === 1 && !!w.stadium), then = i === 1 ? gaugeStep() : i === 2 ? notYetStep() : dawnStep();
+  responded(placeWaited, e, R.dark); return then;
 }
+// blackout.response (game/PART-2-PLAN.md section 3): the first time a part of the night, or the practice part, ends with the homes lit after the child
+// asked a place to wait or started the Old Engine for that part; it is shown at the line that says how many jars are left, or at Florence's sentence
+function responded(waited, engine, dark) { if (dark || !(waited || engine)) return; award(DISCOVERIES, 'blackout.response', { at: $('say').querySelector('.sum') || $('say').querySelector('p') || $('say') }); }
 // at the start of the next part the jars are as they are, and a place that was dark comes back unless the jars run out again
 function nextPart() { part++; darkNow = false; hospitalBattery = false; lights(); flows(); }
 
@@ -390,7 +392,6 @@ GRING.addEventListener('click', async () => { if (step !== 'gauge' || !gaugeArme
 async function onJar(k) { if (step !== 'jars') return; const right = J === 0 ? k === -1 : k === J - 1; decide(`clicked jar ${k + 1}${right ? ' (right)' : ''}`);
   if (k >= 0) { city.jars[k].poke(); snd.chime(city.jars[k].fill); }
   if (!right) { beep(300, 0.1); say(W.wrongJar, W.jarsAsk); return; }
-  award(DISCOVERIES, 'blackout.gauge', { at: GAUGE });
   step = 'mend'; busy(true); beep(660, 0.12, 'triangle', 0.07); city.showLines(true); await glideTo(cams.E0, 1.5); camMode = 'window'; viewNow = 'east';
   glassTap(); gaugeStuck = false; drawGauge(); busy(false); decideStep(W.mended(J)); }
 function glassTap() { nudge(GAUGE, 'tap', 600); snd.plink(); setTimeout(() => snd.click(), 120); }
@@ -467,7 +468,7 @@ async function resultStep(Nn) {
   // proud test round 1 (timing on a slow machine): the evidence comes first. The result rows wait for the five small pictures to be decoded and
   // for the strip's drop to end, as well as for the usual 1.6 seconds; Florence's last words wait for the rows to have arrived.
   const pics = [...STRIP.querySelectorAll('img')].map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()));
-  await Promise.all([sleep(1.6), animsDone(STRIP), ...pics]); resultEl = paper; band();
+  await Promise.all([sleep(1.6), animsDone(STRIP), ...pics]); resultEl = paper; band(); speakable(paper);
   const people = []; if (Nn.lampsWaitedAll) people.push(W.nell); if (Nn.stadiumWaited) people.push(W.daraAfter);
   // (14 Dec 2026, E) the plan counts as changed when any place was asked to wait or the Old Engine was started in any part of this night; this is read
   // from what the night already records (tryWaits, tryEngine), and nothing new is stored
@@ -548,7 +549,7 @@ async function prRun(done) {
   setJ(dark ? 0 : start - use, false); if (e) { city.setEngine(0.15); snd.engine(false); }
   const waited = N.WAITABLE.filter((k) => waits[k]);
   say(dark ? W.prOut : waited.length && e ? W.prBoth(placeList(waited)) : e ? W.prEngine : W.prPlaces(placeList(waited)));
-  step = 'prdone';
+  step = 'prdone'; responded(waited.length > 0, e, dark);
   const again = B(W.prAgain, () => { if (step !== 'prdone') return; moveOn('try the practice again'); prSetup(); step = 'practice'; setRings([...N.WAITABLE]); drawEngine(); updateSum(); setButtons([B(W.prB, () => prRun(done))]); });
   const next = B(INS.next, () => { if (step !== 'prdone') return; moveOn('practice done'); prReset(); done(); });
   setButtons(dark ? [again, next] : [next, again]); }

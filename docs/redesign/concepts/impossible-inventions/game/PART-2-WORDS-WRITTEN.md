@@ -96,3 +96,8 @@ Written for the "Words needed" section of `PART-2-PLAN.md` in this folder. Every
 
 **C-say-noseat.** Florence’s band, only if T4 needs it.
 > This machine has no seat, so Tin Pickle has nothing to ride in.
+
+## Reveal line for a child who changed nothing
+
+**R-line-plain.** Florence’s band at the reveal.
+> You wrote a brief, chose one of Popper’s ideas, built an invention and showed it at the fair.

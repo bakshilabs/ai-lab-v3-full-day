@@ -13,6 +13,7 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');   // SITE_ROOT: serve the built site (games/ecotown/dist/eco-town) instead of docs/redesign
 const PORT = +(process.env.PORT || 8829), args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
+// LOOK=plain: without the glow and the softer lighting, for a machine with software 3D that several builders share
 const SLOW = +process.env.SLOW || 1;   // SLOW: multiplies every waiting limit of this script, for a slow machine with software 3D (for example SLOW=20)
 // The routes of the release check (docs/redesign/BACKLOG-4-6-SHARED-PLAN.md section 7) that the flags above did not cover, added 14 Dec 2026:
 //   --size 1366x768   (routes A and H) the size of the window for an ordinary run and for the routes below (1280 by 720 when not given)
@@ -21,8 +22,11 @@ const SLOW = +process.env.SLOW || 1;   // SLOW: multiplies every waiting limit o
 //   --mistakes        (route C) levels 1 to 6 each by itself from the ready-made record with no discoveries: the straight route's first try (the weaker
 //                     plan), its "Try another" and the better plan; checks which discoveries were awarded and that none came twice (pictures/mistakes/)
 //   --questions       (route F) the questions inside the game, four times: with the hint, another answer first, two other answers, and skipped (pictures/questions/)
-//   --closings        (route G) the end with the glass under three quarters and with every discovery, back to the map, "My discoveries", "Start a new game"
-const SIZE = opt('--size', '1280x720').split('x').map(Number), ALT = has('--alt'), MISTAKES = has('--mistakes'), QUESTIONS = has('--questions'), CLOSINGS = has('--closings');
+//   --least           with --from/--to: the least that each level allows (careless.mjs starts it): the reveal must have no stamp and no word about one
+//   --closings        (route G) the ending with the glass under three quarters and with every discovery, back to the map, "My discoveries", "Start a new game"
+// (27 Dec 2026, PART-2-PLAN.md) after level 6 the game goes on by itself: the walk at dawn and its debrief, the three questions, the postcard and the badge, and the
+// farewell. --from 7 --to 7 plays that ending from pictures/state.json, and each level prints the discoveries on the device at its end
+const SIZE = opt('--size', '1280x720').split('x').map(Number), ALT = has('--alt'), MISTAKES = has('--mistakes'), LEAST = has('--least'), QUESTIONS = has('--questions'), CLOSINGS = has('--closings');
 const FROM = +opt('--from', 0), TO = +opt('--to', FROM), BACK = has('--back'), AGAIN6 = has('--rescue-again'), CARELESS = has('--careless'), RECORDS = opt('--records', ''), SIZES = has('--sizes'), SHEET = has('--sheet');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (process.env.SITE_ROOT && !q.url.startsWith('/api/')) console.log('MISSING FILE', q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
@@ -74,7 +78,7 @@ const nextLog = [];
 async function probe(page, name) { const out = [await page.evaluate(PROBE).catch(() => null)]; const fr = frameOf(page); if (fr && (await page.evaluate(() => window.game && window.game.playing >= 0).catch(() => false))) out.push(await fr.evaluate(PROBE).catch(() => null));
   const nexts = out.filter(Boolean).flatMap((o) => o.nexts); nextLog.push([name, nexts]); log(`  next on this screen: ${nexts.length} ${JSON.stringify(nexts)}`);
   for (const o of out.filter(Boolean)) { for (const g of o.glow) fail(`${name}: a yellow glow on ${g}`); if (o.trial) fail(`${name}: the placeholder note is on show`); } }
-async function shot(page, name, words = true) { shotN++; const f = path.join(OUT, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); log('picture', path.relative(here, f)); await probe(page, name); if (words) await checkWords(page, name); }
+async function shot(page, name, words = true) { shotN++; const f = path.join(OUT, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await paint(page, true); await page.screenshot({ path: f, type: 'jpeg', quality: 82, timeout: 240000 }); await paint(page, false); log('picture', path.relative(here, f)); await probe(page, name); if (words) await checkWords(page, name); }
 
 // ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
 async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { // (14 Dec 2026) The Case Board is open while its cards arrive and through its three instruction pages, but sets ready only after them: the level is
@@ -131,7 +135,7 @@ async function findingStep(H) { await H.press('Next');
     await H.sel('.rpart[data-part="pool"]', 'Kingfisher Pool'); log('  pressed "Kingfisher Pool"'); await sleep(1500); await shot(H.page, 'cameras-the-river-strip-answered'); await H.press('Next'); }
   const file = H.f.locator('[data-found-file]').first(); await file.waitFor({ state: 'visible', timeout: 120000 * SLOW }); await sleep(2500);
   const b = await file.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], 'Put it in the case file'); log('  pressed "Put it in the case file"');
-  const hold = H.f.locator('[data-instruct="hold"]').filter({ visible: true }).first(); try { await hold.waitFor({ state: 'visible', timeout: 20000 * SLOW }); await sleep(500); const c = await hold.boundingBox(); await H.click([c.x + c.width / 2, c.y + c.height / 2], 'Next'); log('  pressed the ranger\'s "Next"'); } catch (e) { /* no question from the ranger after this level */ } }
+  const hold = H.f.locator('[data-instruct="hold"]').filter({ visible: true }).first(); try { await hold.waitFor({ state: 'visible', timeout: 20000 * SLOW }); await sleep(900); await shot(H.page, 'the-ranger-asks'); const c = await hold.boundingBox(); await H.click([c.x + c.width / 2, c.y + c.height / 2], 'Next'); log('  pressed the ranger\'s "Next"'); } catch (e) { /* no question from the ranger after this level */ } }
 const SEEN = Object.fromEntries(['cameras', 'ripple', 'water', 'picture', 'board'].map((k) => [`instruct:seen:wildlife.${k}.told`, '1']));
 
 // ---- the reserve map ---------------------------------------------------------------------------------------------------------------------------
@@ -159,11 +163,21 @@ async function home(page, H, i, tag = '') { const t0 = Date.now();
   const say = await page.evaluate(() => window.game.say()); state.florence.push([i, say]); log('Florence on the map:', say); log('plates:', JSON.stringify(await page.evaluate(() => window.game.plateState()))); log('marks:', JSON.stringify(await page.evaluate(() => window.game.marks())));
   const c = await page.evaluate(() => window.game.clash); for (const x of c) fail(`map after ${NAMES[i]}: a plate touches ${x}`); }
 
+// ---- the reveal over the map (../../explorer/reveal.js): the postcard, the badge and, with 75 or more found, the stamp and the fact on the back ----------------
+const trayPress = async (page, words) => { const l = page.locator('#tray .btn, .ms-slip .btn', { hasText: words }).filter({ visible: true }).first(); await l.waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(500); const b = await l.boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 }); await sleep(150); await page.mouse.down(); await sleep(70); await page.mouse.up(); log(`  pressed "${words}"`); };
+async function reveal(page, tag = '') { await page.locator('.ms-sheet').waitFor({ state: 'visible', timeout: 180000 * SLOW }); await sleep(3500); await shot(page, `reveal${tag}`);
+  const plates = await page.evaluate(() => [...document.querySelectorAll('.plate.wdp, #mapbar .btn, .press-corner-btn')].filter((e) => { const s = getComputedStyle(e), b = e.getBoundingClientRect(); return b.width && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0.05; }).length); if (plates) fail(`the reveal: ${plates} plates or buttons of the map can be seen`);
+  const stamped = !!(await page.locator('#tray .btn', { hasText: 'Go on' }).count()); log('the reveal has a stamp:', stamped); if (!stamped && /stamp|Invisible Animal/i.test(await page.evaluate(() => document.body.innerText))) fail('a reveal without the stamp has a word about it'); state.stamped = stamped;
+  if (stamped) { await trayPress(page, 'Go on'); await sleep(5000); await shot(page, `reveal-turned${tag}`); } await trayPress(page, 'Keep the postcard'); }
+const ledger = (page) => page.evaluate(async () => { const { DISCOVERIES } = await import(new URL('./rewards-data.js', location.href).href); let got = {}; try { got = JSON.parse(localStorage.getItem('wildlife.discovery.v1')).got || {}; } catch (e) { /* none */ } return { found: Object.keys(got), sum: DISCOVERIES.events.reduce((s, e) => s + (got[e.id] ? e.points : 0), 0), missing: DISCOVERIES.events.filter((e) => !got[e.id]).map((e) => e.id) }; });
+
 // ---- the levels, each on its brief's sample path (the same path as the level's own play.mjs) ----------------------------------------------------
 const PATH = {
   async 0(page, L, H, o = {}) { // the opening fills the whole page; o.colour and o.landing for the replay from the map
     if (!o.landing) { if (await H.W(() => !!(window.wild && window.wild.title))) { await H.sel('.world-start', 'Start'); await H.until(() => window.wild.arrived, null, 120000 * SLOW); }
       await H.ready('map'); await sleep(900); await shot(page, 'opening-world-map'); await H.press('Travel to Riverbend Reserve'); await sleep(4500); await shot(page, 'opening-the-ride'); }
+    // the mission briefing, once in each attempt, before the ranger speaks
+    await H.until(() => window.wild.step === 'colour' || !!document.querySelector('.brief-go'), null, 120000 * SLOW); if (await H.box('.brief-go')) { await sleep(1500); await shot(page, 'opening-the-briefing'); await H.sel('.brief-go', 'Begin the mission'); }
     await H.ready('colour'); await sleep(800); await shot(page, `opening-landing${o.landing ? '-again' : ''}`);
     const c = H.f.getByText(o.colour || 'Turquoise', { exact: true }).first(); await c.waitFor({ state: 'visible' }); const b = await c.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], o.colour || 'Turquoise');
     await H.ready('find'); await sleep(900); await shot(page, 'opening-jetty');
@@ -173,7 +187,9 @@ const PATH = {
     const press = (w) => H.press(w, false), print = (n) => H.sel(`.print[data-n="${n}"]`, `print ${n}`);
     // (14 Dec 2026) opening photograph 1 brings the four instruction pages (the third asks the child to try the field guide); H.step presses them through
     await print(1); await H.f.waitForFunction(() => !!document.body.dataset.instruct, null, { timeout: 20000 * SLOW }).catch(() => {}); await sleep(1500); await shot(page, 'cameras-photograph-1-instructions'); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
-    await print(2); await H.step('photo'); await press('Open the field guide'); await sleep(900); await shot(page, 'cameras-field-guide'); await press('I think it is something else'); await H.step('other'); await press('A mink'); await H.step('rail');
+    await print(2); await H.step('photo'); await press('Open the field guide'); await sleep(900);
+    for (const k of [0, 1]) { const g = await H.wbox(`.gmark[data-i="${k}"]`); await page.mouse.move(g[0], g[1], { steps: 8 }); await sleep(900); }   // two marked parts are rested on
+    await shot(page, 'cameras-field-guide'); await press('I think it is something else'); await H.step('other'); await press('A mink'); await H.step('rail');
     await print(3); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
     await print(4); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
     await print(5); await H.step('photo'); await press('I agree with Spotter'); await H.step('rail');
@@ -220,14 +236,14 @@ const PATH = {
     { const g = await H.box('.grip'), t = await H.box('.ring[data-name="liftTo"]'); await page.mouse.move(g[0], g[1], { steps: 4 }); await page.mouse.down(); for (let i = 1; i <= 20; i++) { await page.mouse.move(g[0], g[1] + (t[1] - 40 - g[1]) * i / 20); await sleep(20); } await page.mouse.up(); }
     await sleep(1500); await shot(page, 'rain-buoy-3-lifted'); await H.ready('canoeDone'); await press('Back to the lab'); await H.ready('buoyCheck');
     await press('Go on'); await H.ready('trust'); await press('My own samples'); await H.ready('trust'); await press('See the whole rack'); await H.ready('result'); await sleep(900); await shot(page, 'rain-result'); },
-  async 4(page, L, H) { const world = async (x, z, y = 0.4) => H.at(await H.W(([a, b, c]) => window.wild.screen(a, b, c), [x, z, y]));
+  async 4(page, L, H, o = {}) { const world = async (x, z, y = 0.4) => H.at(await H.W(([a, b, c]) => window.wild.screen(a, b, c), [x, z, y]));
     const ring = () => H.W(() => window.wild.ring);
     await H.ready('platform'); await sleep(800); await shot(page, 'picture-the-platform');
     const d = await H.W(() => window.wild.debug().drone); await H.click(await world(d[0], d[2], d[1] + 0.1), 'the drone');
     await H.ready('layers'); await sleep(700); await shot(page, 'picture-high');
     for (let i = 0; i < 4; i++) { const l = H.f.locator('.lay').nth(i); await l.waitFor({ state: 'visible' }); const b = await l.boundingBox(); await H.ready(); await H.click([b.x + b.width / 2, b.y + b.height / 2], `layer ${i}`); await H.ready(); }
     await H.ready('patches'); await shot(page, 'picture-four-layers');
-    await H.sel('.ptag[data-patch="pipe"]', 'pipe'); await H.ready('low'); await H.press('Back up'); await H.ready('patches');
+    if (!o.least) { await H.sel('.ptag[data-patch="pipe"]', 'pipe'); await H.ready('low'); await H.press('Back up'); await H.ready('patches'); }
     await H.sel('.ptag[data-patch="pool"]', 'pool'); await H.ready('low'); await H.press('Carpet weed on water'); await H.ready(); await H.press('Back up'); await H.ready('ring');
     await H.drag(await H.box('.ringplate'), await world(13.2, -21.2)); await H.ready();
     { const r = await ring(), a = -Math.PI * 0.78; await H.drag(await H.box('#ringsvg .grip'), await world(0 + Math.cos(a) * r.r, 15 + Math.sin(a) * r.r)); await H.ready(); }
@@ -280,6 +296,7 @@ const PATH = {
     const waitStep = (s) => H.until((x) => window.wild && window.wild.step === x && window.wild.ready, s, 60000);
     if (!o.debriefOnly) for (let i = 0; i < 4; i++) { await waitStep(`s${i + 1}`); await sleep(600); if (i === 0) await shot(page, `dawn-stop-1${tag}`);
       await H.sel(`#targets .ring[data-name="${WHO[i]}"]`, WHO[i]); await sleep(1500); if (i < 3) { await H.f.locator('#targets .ring.feet').waitFor(); await H.sel('#targets .ring.feet', 'walk on'); } }
+    if (o.fromQuestions) await sleep(1); else {
     await waitStep('debrief'); await sleep(1000); await shot(page, `dawn-debrief${tag}`); log('debrief cards:', await H.W(() => [...document.querySelectorAll('.dq-card')].map((e) => `${e.classList.contains('is-empty') ? '[dashed] ' : ''}${(e.querySelector('.dq-text') || e).textContent.replace(/\s+/g, ' ').trim().slice(0, 90)}`).join(' | ')));
     if (o.stopAtDebrief) return;
     // (14 Dec 2026, repair pass) the debrief has two pages: "Turn the page" leads from the board to the notes page ("What happened", "What you did"),
@@ -292,22 +309,57 @@ const PATH = {
       const keys = (ev[id] || []).map((e) => e.key), want = keys.includes(key) ? key : keys[0]; if (want) { await H.sel(`.card[data-slip="${id}"][data-key="${want}"]`, want); await sleep(400); } }
     await sleep(600); await shot(page, `dawn-notebook-page${tag}`); await H.sel('#bookFoot .btn', 'the notebook button');
     await H.f.locator('.dq-q').waitFor(); await sleep(600); await shot(page, `dawn-question-1${tag}`); log('q1:', await H.W(() => window.wild.said));
-    // (backlog plan 11, 12 Dec 2026) question 1: the third card is the thing that was seen; question 2: one other answer, then Kingfisher Pool; question 3: the dark photograph
+    if (o.skip) { await H.pressText('.dq-skip', 'Skip the questions'); await sleep(900); } else {
+    // question 1: the third card is the thing that was seen; question 2: one other answer, then Kingfisher Pool; question 3: Buoy 3 and the tube of pool water
     await H.sel('.dq-ans >> nth=2', 'the card that was seen'); await sleep(900); await H.pressText('#acts .btn', 'Next question');
     await sleep(500); await H.pressText('.dq-ans', 'At the Old Pipe.'); await sleep(700); await shot(page, `dawn-question-2-hint${tag}`); await H.pressText('.dq-ans', 'At Kingfisher Pool.'); await sleep(1000); await H.pressText('#acts .btn', 'Next question');
     await sleep(600); const q3 = await H.W(() => window.wild.said); log('q3:', q3); state.q3 = state.q3 || {}; state.q3[tag || 'play'] = q3; await shot(page, `dawn-question-3${tag}`);
-    await H.pressText('.dq-ans', 'The photograph is too dark to tell us about any fish.'); await sleep(1100); await H.pressText('#acts .btn', 'Go on');
-    // (backlog plan 2) the fact card, or Florence's sentence that a card is still face down, held with "Next"
-    for (const sel of ['.dc-keep, button:has-text("Keep the card")', '[data-instruct="hold"]']) { const l = H.f.locator(sel).filter({ visible: true }).first(); try { await l.waitFor({ state: 'visible', timeout: 6000 * SLOW }); await sleep(800); await shot(page, `dawn-fact-card${tag}`); const b = await l.boundingBox(); await H.click([b.x + b.width / 2, b.y + b.height / 2], 'the fact card'); break; } catch (e) { /* not shown */ } }
-    await H.until(() => window.wild.step === 'end' && window.wild.ready, null, 60000); await sleep(600); await shot(page, `dawn-last${tag}`);
-    const quiz = await H.W(() => { try { return JSON.parse(localStorage.getItem('wildlife.v1')).dawn.quiz; } catch (e) { return null; } }); log('quiz kept:', JSON.stringify(quiz)); },
+    await H.pressText('.dq-ans', 'Check with something new, such as a second bottle of water or a look at the buoy'); await sleep(1100); await shot(page, `dawn-question-3-answered${tag}`); await H.pressText('#acts .btn', 'Go on'); } }
+    // in the game's own ending: one "Go on", the postcard with the badge over the map, then the farewell in the level's page again
+    if (await page.evaluate(() => window.game.ending)) { if ((await H.W(() => window.wild.step).catch(() => '')) !== 'done') { await waitStep('asked'); await sleep(900); await shot(page, `dawn-after-the-questions${tag}`); await H.pressText('#acts .btn', 'Go on'); }
+      await reveal(page, tag); L = await level(page, 7); H = hand(page, L); }
+    await H.until(() => window.wild.step === 'end' && window.wild.ready, null, 60000 * SLOW); await sleep(600); await shot(page, `dawn-last${tag}`);
+    const quiz = await H.W(() => { try { return JSON.parse(localStorage.getItem('wildlife.v1')).dawn.quiz; } catch (e) { return null; } }); log('quiz kept:', JSON.stringify(quiz)); return { L, H }; },
 };
+
+// ---- the least that each level allows (careless.mjs): it agrees with every machine, rests on nothing, tries nothing again and skips the questions ---------------
+const LEASTPATH = { 0: PATH[0], 6: PATH[6],
+  async 1(page, L, H) { await skipPages(H); await H.step('rail'); const press = (w) => H.press(w, false);
+    for (let n = 1; n <= 8; n++) { await H.sel(`.print[data-n="${n}"]`, `print ${n}`); if (n === 1) await H.f.waitForFunction(() => !!document.body.dataset.instruct, null, { timeout: 20000 * SLOW }).catch(() => {}); await H.step('photo'); await press('I agree with Spotter'); await H.step(n < 8 ? 'rail' : 'shutter'); }
+    await H.sel('.handleT', 'the shutter'); await H.step('window'); await sleep(1300); await H.sel('.ring[data-k="riffle"]', 'riffle'); await H.step('visit'); await sleep(2800); await press('Back to the Hide');
+    await H.step('result'); await sleep(2600); await shot(page, 'cameras-result'); },
+  async 2(page, L, H) { await skipPages(H); await H.ready('holt'); await H.press('Paddle after her'); await H.ready('fork'); await sleep(600); await H.press('The water ahead'); await sleep(500); await H.press('Follow the Tracker’s guess into the pool'); await H.ready('pool'); await sleep(700); await H.press('Turn round and follow her');
+    await H.ready('bridge'); await sleep(600); await H.press('Wait and listen'); await H.ready('afterBridge'); await H.press('Paddle on'); await H.ready(['find', 'compare', 'ask']);
+    if ((await H.W(() => window.wild.step)) === 'find') { for (const w of ['Flash', 'Old Grey', 'A trout']) await H.press(w); await H.ready(['compare', 'ask']); }
+    if ((await H.W(() => window.wild.step)) === 'compare') for (const w of ['Food', 'Quiet', 'A safe holt', 'Good water']) await H.press(w);
+    await H.ready('ask'); await sleep(600); await H.sel('button[aria-label^="Food:"]', 'the answer Food'); await H.step(['answered', 'result']); if ((await H.W(() => window.wild.step)) === 'answered') await H.press('Next'); await H.ready('result'); await sleep(900); await shot(page, 'ripple-result'); },
+  async 3(page, L, H) { const press = (w) => H.pressText('#acts button', w);   // five bottles, none of them from Kingfisher Pool
+    const sample = async (point, last) => { await H.ready('deck'); await H.sel(`.ring[data-name="${point}"]`, point); await H.ready('bank'); await H.drag(await H.box('.grip'), await H.box('.ring[data-name="dipRing"]')); await H.ready('bankFull'); await press('Back to the lab'); if (!last) await H.ready('deck'); };
+    const standOne = async () => { await H.ready('bench'); await H.drag(await H.box('.grip'), await H.box('.ring[data-name="stand"]')); };
+    await skipPages(H, 40000); await sample('S1'); await sample('S2'); await sample('S3', true); await H.ready('bench'); for (const id of ['oxygen', 'clear', 'strips']) { await H.drag(await H.box('.grip'), await H.box(`.ring[data-name="${id}"]`)); await sleep(700); await H.ready(); }
+    await standOne(); await sleep(1200); await standOne(); await H.ready('oneNotEnough'); await press('Take two more samples'); await sample('S5'); await sample('S6', true); await standOne(); await standOne(); await H.ready('result'); await sleep(900); await shot(page, 'rain-result'); },
+  async 5(page, L, H) { if (await H.W(() => window.wild.step === 'arriving')) { await sleep(1500); await H.click(H.at([200, 200]), 'the board, to end the arrival'); } await skipPages(H); await H.ready(); await sleep(900);
+    const strip = async (k) => { const b = await H.f.locator(`[data-drop="${k}"]`).first().boundingBox(); return [b.x + b.width / 2, b.y + Math.min(b.height / 2, 60)]; };
+    for (const [k, where] of [[1, 'hunter:not'], [2, 'hunter:fits'], [3, 'hunter:not'], [5, 'hunter:not'], [6, 'hunter:not'], [8, 'hunter:not']]) await H.drag(await H.box(`button.ecard[data-card="${k}"]`), await strip(where), 30);
+    await H.press('Weigh the theories'); for (let n = 0; n < 3; n++) { await H.until(() => ['stamp', 'ask'].includes(window.wild.step), null, 60000 * SLOW); if ((await H.W(() => window.wild.step)) !== 'ask') break; await sleep(1200); await H.press('Leave it'); await sleep(900); }
+    await H.until(() => window.wild.step === 'stamp', null, 60000 * SLOW); await sleep(1500); await H.sel('[data-instruct="hold"]', 'Next, after the board\'s words'); await sleep(900);
+    await H.drag(await H.wbox('.tool.pin'), await H.wbox('.theory[data-theory="hunter"] .tcard'), 26); await sleep(600); await shot(page, 'board-pinned'); await H.press('Present the case'); await H.until(() => window.wild.step === 'result' && window.wild.ranger() !== '', null, 60000 * SLOW); await sleep(1400); await shot(page, 'board-the-case'); },
+  7: (page, L, H) => PATH[7](page, L, H, { skip: true }) };
+LEASTPATH[4] = (page, L, H) => PATH[4](page, L, H, { least: true });
+
+// FAST=1: between the pictures only one frame in twenty is painted (the game itself runs every frame; what is drawn outside the frame loop, and everything while a level is not ready for a press, is always painted),
+// so that a machine with software 3D can play the whole game; before each picture two whole frames are painted
+const SPARE = () => { try { if (window.top === window) window.__paint = true; let skip = false, n = 0; const raf = window.requestAnimationFrame.bind(window), all = () => { try { return window.top.__paint; } catch (e) { return true; } };
+  window.requestAnimationFrame = (cb) => raf((t) => { if (window.__tick !== t) { window.__tick = t; n++; } skip = !all() && n % 20 !== 0 && (window.wild ? window.wild.ready === true : !!window.game); if (!skip) { try { window.top.__painted = (window.top.__painted || 0) + 1; } catch (e) { /* none */ } } try { cb(t); } finally { skip = false; } });
+  const G = WebGL2RenderingContext.prototype; for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements', 'clear', 'clearBufferfv', 'clearBufferfi', 'blitFramebuffer', 'generateMipmap', 'multiDrawElementsWEBGL']) { const f = G[k]; if (f) G[k] = function (...a) { if (!skip) return f.apply(this, a); }; } } catch (e) { /* played as it is */ } };
+const paint = async (page, on) => { if (!process.env.FAST) return; await page.evaluate((v) => { window.__paint = v; window.__painted = 0; }, on); if (on) await page.waitForFunction(() => window.__painted >= 4, null, { timeout: 60000 * SLOW }).catch(() => {}); };
 
 // ---- a run of the game ---------------------------------------------------------------------------------------------------------------------------
 async function openGame(query = '', storage = null, size = [1280, 720]) { const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] } }), page = await ctx.newPage();
   page.on('pageerror', (e) => fail(`page error: ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
-  await page.addInitScript((s) => { try { if (!sessionStorage.getItem('wd-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('wd-loaded', '1'); } } catch (e) { /* none */ } }, { ...SEEN, ...(storage || {}) });
-  await page.goto(`${GAME}?fx=on${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); return { ctx, page }; }
+  await page.addInitScript((s) => { try { if (!sessionStorage.getItem('wd-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('wd-loaded', '1'); } } catch (e) { /* none */ } }, { ...SEEN, 'explorer.v1': JSON.stringify({ offered: true }), ...(storage || {}) });
+  if (process.env.FAST) await page.addInitScript(SPARE);
+  await page.goto(`${GAME}?${process.env.LOOK || 'fx=on'}${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); await paint(page, false); return { ctx, page }; }
 async function sheetOf(dir, to, cols = 6) { if (!fs.existsSync(dir)) return; const files = fs.readdirSync(dir).filter((f) => /\.jpg$/.test(f) && !/sheet/.test(f)).sort(); if (!files.length) return; const W = Math.floor((2400 - 6) / cols) - 6;
   const pg = await browser.newPage({ viewport: { width: cols * (W + 6) + 6, height: 400 } });
   await pg.setContent(`<body style="margin:0;background:#1f2a44;font:600 14px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(${cols},${W}px);gap:6px;padding:6px">${files.map((f) => `<figure style="margin:0"><img style="width:${W}px;display:block" src="data:image/jpeg;base64,${fs.readFileSync(path.join(dir, f)).toString('base64')}"><figcaption style="padding:2px">${f.replace('.jpg', '')}</figcaption></figure>`).join('')}</div></body>`);
@@ -398,32 +450,23 @@ try {
   } else if (QUESTIONS) { // route F: the questions of The River at Dawn inside the game, from the map's ready-made record
     await questionsRoute({
       open: async (size) => { const { ctx, page } = await openGame('&step=7&part=at%3Dq1', {}, size); const L = await level(page, 7); return { ctx, page, L }; },
-      // after "Skip the questions" the level goes on to its farewell; with no fact card due, Florence's sentence that a card is face down waits first on one "Next"
-      farewell: () => !!window.wild && (window.wild.step === 'end' || !!document.querySelector('[data-instruct="hold"]') || !!document.querySelector('.disc-shade-card')),
+      // the level by itself goes from the questions straight on to its farewell
+      farewell: () => !!window.wild && window.wild.step === 'end',
       quizOf: (page, L) => L.f.evaluate(() => { try { return JSON.parse(localStorage.getItem('wildlife.v1')).dawn.quiz; } catch (e) { return null; } }) });
   } else if (CLOSINGS) { // route G: the two ends, the map afterwards, "My discoveries" and "Start a new game"
     OUT = path.join(PICS, 'closings'); fs.mkdirSync(OUT, { recursive: true }); shotN = 0; const DKEY = 'wildlife.discovery.v1';
     const pressAt = async (page, xy, why) => { if (!xy) throw new Error(`no "${why}" on the screen`); await page.mouse.move(xy[0], xy[1], { steps: 8 }); await sleep(200); await page.mouse.down(); await sleep(60); await page.mouse.up(); };
-    for (const full of [false, true]) { const name = full ? 'every-discovery' : 'under-three-quarters'; const { ctx, page } = await openGame('&step=7', {}, SIZE);
-      try { const D = await page.evaluate(async () => { const m = await import('../reserve/discoveries.js'), k = await import('../../discovery/discovery.js'); return { ids: m.DISCOVERIES.events.map((e) => e.id), closed: (m.DISCOVERIES.words || {}).closedCard || k.WORDS.closedCard }; });
-        await page.evaluate(([k, ids, all]) => { if (all) localStorage.setItem(k, JSON.stringify({ v: 1, got: Object.fromEntries(ids.map((i) => [i, 1])), card: 0, told: 0 })); else localStorage.removeItem(k); }, [DKEY, D.ids, full]);
-        const L = await level(page, 7); const H = hand(page, L); await chip(L, 7);
-        await L.f.evaluate(() => { window.__said = []; window.__card = false; new MutationObserver(() => { const s = document.getElementById('say'), t = s ? s.innerText.replace(/\s+/g, ' ').trim() : ''; if (t && window.__said[window.__said.length - 1] !== t) window.__said.push(t); if (document.querySelector('.disc-shade-card')) window.__card = true; }).observe(document.body, { childList: true, subtree: true, characterData: true }); });
-        await PATH[7](page, L, H, { tag: `-${name}` });
-        const seen = await L.f.evaluate(() => ({ said: window.__said, card: window.__card })); const said = seen.said.filter((t) => t.includes(D.closed.slice(0, 40))).length;
-        log(`${name}: the card shown ${seen.card}; Florence's sentence that a card is face down said ${said} time(s)`);
-        if (full && !seen.card) fail(`${name}: the fact card did not show`); if (!full && seen.card) fail(`${name}: the fact card showed with no discoveries`);
-        if (!full && said !== 1) fail(`${name}: Florence said that a card is face down ${said} times, not once`); if (full && said) fail(`${name}: Florence said that a card is face down although the card was shown`);
+    for (const full of [false, true]) { const name = full ? 'every-discovery' : 'under-three-quarters'; const ids = await (async () => { const { DISCOVERIES } = await import('./rewards-data.js'); return DISCOVERIES.events.map((e) => e.id); })();
+      const { ctx, page } = await openGame('', { 'wildlife.v1': JSON.stringify(RECS.full), 'wildlife.game.v1': JSON.stringify({ done: [0, 1, 2, 3, 4, 5, 6] }), ...(full ? { [DKEY]: JSON.stringify({ v: 1, got: Object.fromEntries(ids.map((i) => [i, 1])), card: 0, told: 0 }) } : {}) }, SIZE);
+      try { let L = await level(page, 7), H = hand(page, L); await chip(L, 7); const r = await PATH[7](page, L, H, { tag: `-${name}` }); H = r.H;
+        if (state.stamped !== full) fail(`${name}: the reveal ${full ? 'has no stamp' : 'has a stamp'}`);
         await home(page, H, 7, `-${name}`);
-        await viaCorner(page, 'My discoveries'); await page.waitForSelector('.disc-shade-book', { timeout: 20000 * SLOW }); await sleep(900); await shot(page, `${name}-my-discoveries`);
-        const book = await page.evaluate(() => ({ down: !!document.querySelector('.disc-facedown'), card: !!document.querySelector('.disc-cardbtn'), says: ((document.querySelector('.disc-cardsays') || {}).textContent || '').trim() })); log(`${name}: the book`, JSON.stringify(book));
-        if (full ? !book.card : !book.down) fail(`${name}: "My discoveries" does not show the ${full ? 'card' : 'face-down card'}`);
-        { const b = await page.locator('.disc-shut').first().boundingBox(); await pressAt(page, [b.x + b.width / 2, b.y + b.height / 2], 'close the book'); await sleep(700); }
-        if (full) { await mapReady(page); await viaCorner(page, 'Start a new game'); await sleep(600); await pressAt(page, (await G(page))['Yes, start a new game'], 'Yes, start a new game');
-          const L0 = await level(page, 0); await L0.f.waitForSelector('.world-start', { state: 'visible', timeout: 60000 * SLOW }).catch(() => fail('after "Start a new game" the title beat did not show')); await sleep(1200); await shot(page, 'new-game-the-title-beat');
-          const st = await page.evaluate((k) => ({ rec: window.game.record(), disc: localStorage.getItem(k), played: window.game.played }), DKEY); log('after "Start a new game":', JSON.stringify(st));
-          let got = 0; try { got = Object.keys(JSON.parse(st.disc).got || {}).length; } catch (e) { /* cleared */ } if (got) fail(`"Start a new game" kept ${got} discoveries`);
-          if (st.played.length) fail(`"Start a new game" kept the levels played ${JSON.stringify(st.played)}`); } }
+        await viaCorner(page, 'My discoveries'); await page.waitForSelector('.ms-sheet', { timeout: 20000 * SLOW }); await sleep(1500); await shot(page, `${name}-my-discoveries`); await trayPress(page, 'Back'); await sleep(900);
+        if (full) { await mapReady(page); await viaCorner(page, 'Start a new game'); await sleep(900); await shot(page, 'new-game-the-question'); await trayPress(page, 'Yes, play it again');
+          const L0 = await level(page, 0); await L0.f.waitForSelector('.brief-go', { state: 'visible', timeout: 120000 * SLOW }).catch(() => fail('after "Yes, play it again" the briefing did not show')); await sleep(1500); await shot(page, 'new-game-the-briefing');
+          const st = await page.evaluate((k) => ({ rec: window.game.record(), disc: localStorage.getItem(k), played: window.game.played, rewards: JSON.parse(localStorage.getItem('wildlife.rewards.v1')) }), DKEY); log('after "Yes, play it again":', JSON.stringify(st));
+          let got = 0; try { got = Object.keys(JSON.parse(st.disc).got || {}).length; } catch (e) { /* cleared */ } if (got) fail(`a replay kept ${got} discoveries`);
+          if (st.played.length) fail(`a replay kept the levels played ${JSON.stringify(st.played)}`); if (!st.rewards || !st.rewards.stamp) fail('a replay lost the stamp'); } }
       catch (e) { fail(`closings ${name}: ${e.message.split('\n')[0]}`); await shot(page, `${name}-stopped`, false); }
       await ctx.close(); }
   } else if (MISTAKES) { // route C: each level by itself, its first try (the weaker plan), "Try another" and the better plan, with the discoveries counted
@@ -501,20 +544,24 @@ try {
     // music off and on with the map's small button, and "Start a new game" answered no
     b = await G(page); const m0 = Object.keys(b).find((k) => /^Music (on|off)$/.test(k) && b[k]); if (!m0) throw new Error('no music button on the map'); await press(b[m0]); await sleep(300);
     b = await G(page); const m1 = Object.keys(b).find((k) => /^Music (on|off)$/.test(k) && b[k]); if (!m1 || m1 === m0) fail('the music button did not change'); else await press(b[m1]); await sleep(300);
-    await viaCorner(page, 'Start a new game'); await sleep(400); await shot(page, 'careless-new-game-question'); b = await G(page); await press(b['No, keep my game']); await sleep(400);
-    if (!(await page.evaluate(() => window.game.played)).includes(1)) fail('"No, keep my game" changed the game'); else log('"No, keep my game" kept the game');
+    await viaCorner(page, 'Start a new game'); await sleep(400); await shot(page, 'careless-new-game-question'); await trayPress(page, 'No, go back'); await sleep(900);
+    if (!(await page.evaluate(() => window.game.played)).includes(1)) fail('"No, go back" changed the game'); else log('"No, go back" kept the game');
     // "Start a new game" answered yes: the opening starts again from the beginning, with nothing played
-    await mapReady(page); await viaCorner(page, 'Start a new game'); await sleep(400); b = await G(page); await press(b['Yes, start a new game']); await sleep(400);
+    await mapReady(page); await viaCorner(page, 'Start a new game'); await sleep(900); await trayPress(page, 'Yes, play it again'); await sleep(400);
     L = await level(page, 0); await sleep(800); await shot(page, 'careless-new-game-started'); { const st = await page.evaluate(() => ({ played: window.game.played, playing: window.game.playing, record: window.game.record() }));
-      if (st.playing !== 0 || st.played.length || (st.record && st.record !== '{}' && st.record !== 'null')) fail(`"Yes, start a new game" left ${JSON.stringify(st)}`); else log('"Yes, start a new game" opened the opening with nothing played'); }
+      if (st.playing !== 0 || st.played.length || (st.record && st.record !== '{}' && st.record !== 'null')) fail(`"Yes, play it again" left ${JSON.stringify(st)}`); else log('"Yes, play it again" opened the opening with nothing played'); }
     await ctx.close();
   } else {
     const { ctx, page } = await openGame(lq(FROM), fresh ? {} : state.storage, SIZE); log(`run: levels ${FROM} to ${TO} at ${SIZE.join(' by ')}${ALT ? ', the other choices' : ''}`);
     for (let i = FROM; i <= TO; i++) { const t0 = Date.now();
-      let L; if (i === 0) L = await level(page, 0); else { await mapReady(page); await shot(page, `map-before-${NAMES[i]}`); L = await clickPlate(page, i, NAMES[i]); }
-      const H = hand(page, L); await chip(L, i);
-      try { await PATH[i](page, L, H, !ALT ? {} : i === 0 ? { colour: 'Coral' } : i === 2 ? { other: true } : i === 6 ? { again: true, barrier: 'brook' } : {}); } catch (e) { fail(`${NAMES[i]}: ${e.message.split('\n')[0]}`); await shot(page, `${NAMES[i]}-stopped`, false); break; }
-      await counts(L, i); await home(page, H, i); state.levels[i].seconds = Math.round((Date.now() - t0) / 1000); log(`${NAMES[i]} took ${state.levels[i].seconds} s with the map`);
+      let L; if (i === 0) L = await level(page, 0); else if (i === 7) L = await level(page, 7); else { await mapReady(page); await shot(page, `map-before-${NAMES[i]}`); L = await clickPlate(page, i, NAMES[i]); }
+      let H = hand(page, L); await chip(L, i);
+      try { const went = await (LEAST ? LEASTPATH : PATH)[i](page, L, H, !ALT ? {} : i === 0 ? { colour: 'Coral' } : i === 2 ? { other: true } : i === 6 ? { again: true, barrier: 'brook' } : {}); if (went && went.L) { L = went.L; H = went.H; } } catch (e) { fail(`${NAMES[i]}: ${e.message.split('\n')[0]}`); await shot(page, `${NAMES[i]}-stopped`, false); break; }
+      await counts(L, i);
+      if (i === 6) { await H.press('Go to the reserve map', false); await page.waitForFunction(() => window.game.ending && window.game.playing === 7, null, { timeout: 120000 * SLOW }); log('the ending has begun'); } else await home(page, H, i);
+      const led = await ledger(page); log(`discoveries: ${led.sum}; not found: ${led.missing.join(', ') || 'none'}`); if (LEAST) { if (led.sum >= 75) fail(`the least play ended at ${led.sum}, not under 75`); if (i === 7 && state.stamped) fail('the least play had a stamp'); }
+      else if (i === 7 && !ALT && led.sum !== 100) fail(`the sample path ended at ${led.sum}, not 100`); if (i === 7 && !ALT && !LEAST && !state.stamped) fail('the sample path had no stamp');
+      state.levels[i].seconds = Math.round((Date.now() - t0) / 1000); log(`${NAMES[i]} took ${state.levels[i].seconds} s with the map`);
       log('music:', JSON.stringify(await page.evaluate(() => window.game.music()))); await saveState(page); }
     log('record:', (await page.evaluate(() => window.game.record()) || '').replace(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/g, '<picture>').slice(0, 1400));
     await ctx.close(); }

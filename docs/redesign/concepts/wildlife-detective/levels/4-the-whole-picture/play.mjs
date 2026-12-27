@@ -57,6 +57,7 @@ try {
   await P.click(P.button('Go to the reserve map'), 'map'); await page.waitForTimeout(500);
   const rec = await page.evaluate(() => ({ step: window.wild.step, counts: window.wild.counts, record: window.wild.record() }));
   const secs = Math.round((Date.now() - t0) / 1000);
+  console.log('DISCOVERIES EARNED', await page.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('wildlife.discovery.v1') || '{}').got) || {}).filter((k) => k.startsWith('picture.')).join(', ')));
   console.log('STEP AT THE END', rec.step); console.log('RECORD', rec.record); console.log('COUNTS', JSON.stringify(rec.counts));
   console.log('PLAY TOOK', secs, 's at speed', SPEED, '(about', Math.round(secs * SPEED / 60 * 10) / 10, 'minutes of play at normal speed, less the loading)');
   await page.close();
