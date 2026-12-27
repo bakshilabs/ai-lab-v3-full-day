@@ -2,6 +2,26 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## Community Planners and the six Mars games join the site (27 December 2026)
+
+Released to both sites on 27 December 2026 by pull request 34 (`main` at `177d3d8a`). The owner said on 27 December 2026: "Prepare and release without my review".
+
+- **Community Planners** is a new game that follows Eco Town. It has no part number. The changed world map that shows it went live with it.
+- **Chapter 3, "Build on Mars"**, is parts 13 to 18: Space Station, Mars Landing, Mars Base, Mars Farm, Mars Signal Crisis and Mars Mayor, with the map of Mars.
+- **The start page** shows nineteen games in three chapters (`docs/redesign/START-PAGE-NINETEEN-PLAN.md`; words in `docs/redesign/START-PAGE-WORDS-PARTS-13-18-AND-PLANNERS.md`).
+- **The held work of 21 December** went live with it: the start page for twelve games, the two repairs in the shared code, and the small faults of games 7 to 12.
+- **Cloudflare.** The seven new games and the Mars chapter's shared files are served from Workers KV and not from inside the Worker script, which would have been too big with them (12.0 MB compressed against 7.8 MB now). `worker/deploy.mjs` uploads those folders (`KV_GAMES`) and `worker/router.js` serves them (`KV_GAME`) with the same session rule and headers as the other games. The router also lets through the start page's pictures in `img/home/tiles/twelve/` and `tiles/nineteen/`. A later game that is added to the site must be added to both lists, or the script grows again.
+
+What was checked. The site builds and no published file differs from its source. All 638 unit tests pass. On the built site, served locally, each of the seven new games passed a whole play at 1280 by 720, and the start page, all nineteen cards and both maps passed their checks; the record is `docs/redesign/RELEASE-CHECK-NINETEEN.md`. After the deploy, on the live Cloudflare site the start page answers and says nineteen games, every picture of the strip loads, `/assets/x.js` answers 403 and `/admin` redirects to Cloudflare Access.
+
+Still open:
+
+- Nobody has opened a new game on the live Cloudflare site with a join code. Without a code every game address shows the join page, so the serving of the seven games from Workers KV has been proved only by tests against a pretend store. The owner, or anyone with a code, should open one Mars game and Community Planners there.
+- Movement, sound and glow have not been judged by a person in any of the seven games.
+- On the Community Planners card of the start page, the island's front corner and two turbine tips run off the screen, as on Eco Town's card.
+- The known small faults of the Mars chapter are in `docs/redesign/concepts/mars-chapter/chapter-play/REPAIRS-DONE.md`.
+- This release also carries new shared files for the remainder of Part 2 (`concepts/explorer/`, `concepts/start-here/`, `concepts/game/creative/`, `concepts/city-streets/street-studio/`). No game uses them yet.
+
 ## Games 7 to 12 join the site as parts 7 to 12 (prepared 17 December 2026)
 
 Released to both sites on 17 December 2026 by pull request 33 (`main` at `e5e867ed`). The GitHub Pages workflow finished with success and the Cloudflare Worker `ecotown-future` was deployed from the same files. After the release the live GitHub Pages start page and each of the six new games were opened in a browser at 1280 by 720, with no page errors and no missing files; on Cloudflare the start page showed the new opening sentence and the six game addresses answered. No new game has been played whole on the live sites.
