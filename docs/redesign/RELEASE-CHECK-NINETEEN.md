@@ -45,6 +45,7 @@ Each game's own play script was used without a change. A small loader outside th
 
 - **Community Planners passed.** It had no faults, no page errors and no missing files. The sheet is `docs/redesign/concepts/community-planners/game/pictures/play-careful-1280-r19/sheet-from-0.jpg`.
 - **Space Station passed.** It had no page errors and no missing files. The sheet is `docs/redesign/concepts/space-station/game/pictures/play-straight-1280x720-20261227-024532/sheet.jpg`.
+- **Mars Landing passed, in two pieces.** The cloud machine restarted while the last part was being played, so the play went on from the record saved after the part before it. Neither piece had a fault of the game, a page error or a missing file. The sheet of both pieces is `docs/redesign/concepts/mars-landing/game/pictures/play-straight-1280x720-20261227-041546/sheet-whole-play.jpg`.
 <!-- PLAYS -->
 
 ## What is still open
