@@ -363,7 +363,10 @@ function placeGuide() { const fig = screen.querySelector('.pane.guide'); if (!fi
   guideFit = L.map((lb) => ({ label: lb.m.label, how: lb.how, x: lb.q ? lb.q.l : null, y: lb.q ? lb.q.t : null, w: lb.w, h: lb.h,
     hits: lb.q ? (inside(lb.q) ? 0 : 1) + fixed.filter(([o, p]) => hit(lb.q, o, p)).length + shown.filter((o) => o !== lb && hit(lb.q, o.q, 6)).length : 0 }));
   guideDim = { fw, fh }; }
-function lightPart(key, on) { if (on && key && step === 'photo' && panel === 'guide') { guideRested = true; if (oriented) { const m = screen.querySelector(`.gmark[data-k="${key}"]`); discFound(DISCOVERIES, 'cameras.guide', { at: m || undefined }); } }
+const restedParts = {};   // the marked parts of the field guide rested on, for each photograph
+function lightPart(key, on) { if (on && key && step === 'photo' && panel === 'guide') { guideRested = true;
+    // (Part 2, section 3.2) two different marked parts of the guide, rested on while the same photograph is open
+    if (oriented) { const parts = restedParts[openN] || (restedParts[openN] = new Set()); parts.add(key); if (parts.size >= 2) discFound(DISCOVERIES, 'cameras.clues', { at: screen.querySelector(`.gmark[data-k="${key}"]`) || undefined }); } }
   const hl = $('hl'); if (!hl) return; const b = P.photos[openN].marks[key]; if (!on || !b) { hl.classList.remove('on'); return; }
   const img = screen.querySelector('.pane.photo img'), fig = img.parentElement, iw = img.clientWidth, ih = img.clientHeight, ox = img.offsetLeft, oy = img.offsetTop;
   hl.style.left = `${ox + b[0] * iw}px`; hl.style.top = `${oy + b[1] * ih}px`; hl.style.width = `${b[2] * iw}px`; hl.style.height = `${b[3] * ih}px`; hl.classList.add('on'); voice('plink'); void fig; }
@@ -387,7 +390,8 @@ function check(n, k) { if (step !== 'photo' || openN !== n) return; if (!ans[n].
   const say = k === 'guide' ? W.guideSay : W.compareSay; drawScreen(); bandPhoto(n, [say]); drawBoard(); }
 function otherChoices(n) { if (step !== 'photo') return; step = 'other'; const row = document.createElement('div'); row.className = 'row choices';
   for (const t of PH[n].choices) { const b = btn('', 'sun choice', () => { if (step !== 'other') return; answer(n, 'else', t); }); b.innerHTML = `<img alt="" src="${P.icons[t]}"><span>${esc(NAME[t])}</span>`; row.append(b); }
-  row.append(btn(W.back, '', () => { step = 'photo'; bandPhoto(n, [W.open(n)]); })); ui({ say: [W.otherSay], tray: [row], wide: true }); voice('leaf'); }
+  row.append(btn(W.back, '', () => { step = 'photo'; bandPhoto(n, [W.open(n)]); })); ui({ say: [W.otherSay], tray: [row], wide: true }); voice('leaf');
+  if (ans[n].checks.size >= 1 || ans[n].clip) discFound(DISCOVERIES, 'cameras.species', { at: row }); }   // (Part 2, section 3.2) a check, and then the other animals it could be
 
 // ---- answering and pinning ---------------------------------------------------------------------------------------------------------------------
 async function answer(n, kind, choice = null) { const a = ans[n]; a.answer = kind; a.choice = choice;
@@ -478,7 +482,7 @@ async function visit(k) { if (step !== 'window') return; step = 'gliding'; showR
   await SCENES[k](); if (me === visitN && step === 'visit') snapClip(k, v); }
 function snapClip(k, v) { if (CLIPS[k]) return; CLIPS[k] = snapNow(s.scene, CAM.eye, CAM.at, CAM.fov); }
 const CLIPS = {};
-async function backToHide(k, v) { if (step !== 'visit') return; discFound(DISCOVERIES, 'cameras.look', { at: [view.getBoundingClientRect().left + view.clientWidth / 2, view.getBoundingClientRect().top + view.clientHeight / 2] }); snapClip(k, v); moved('back'); step = 'returning'; ui({ say: [], tray: [] }); resetScenes();
+async function backToHide(k, v) { if (step !== 'visit') return; snapClip(k, v); moved('back'); step = 'returning'; ui({ say: [], tray: [] }); resetScenes();
   applyLook(s, DAWN, { centre: [H.x + 10, H.z - 4], half: 60 }); ambience('dawn-clear', 'reedbeds', { weed: true });
   await camGo(DESK_DAWN, visited.size > 1 ? 1.2 : 2, [(CAM.eye[0] + DESK.eye[0]) / 2, CAM.eye[1] + 3, (CAM.eye[2] + DESK.eye[2]) / 2]);
   // the wall changes: each print of this place gets a small dawn photograph of the truth

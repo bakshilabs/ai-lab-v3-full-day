@@ -279,7 +279,7 @@ let rangerIn = 0, leanN = 0;
 // on a sign that stands over the water to the left of the stone
 const RANGER_SIGN_AT = [1.9, 0.5, -35.0];
 async function leanRanger(words) { ++leanN; ranger.visible = false; await wait(T(0.3));
-  if (words) { sayRanger.el.innerHTML = `<span class="who">${esc(WORDS.ranger)}</span>${esc(words)}`; sayRanger.hide = false; voice('step'); } }
+  if (words) { sayRanger.el.innerHTML = `<span class="who">${esc(WORDS.ranger)}</span>${esc(words)}`; speakable(sayRanger.el); sayRanger.hide = false; voice('step'); } }
 function hideRanger() { leanN++; rangerIn = 0; ranger.visible = false; sayRanger.hide = true; }
 const headOf = (p, up = 0.75) => { const v = new THREE.Vector3(); p.head.getWorldPosition(v); return [v.x, v.y + up, v.z]; };
 
@@ -622,7 +622,7 @@ async function rangerSide(words) { const me = stage.run, id = ++leanN;
   V.eye.set(c.x + rt[0] * 2.6 + f[0] * 1.8, 1.3, c.z + rt[1] * 2.6 + f[1] * 1.8); V.at.set(c.x - f[0] * 0.7, 0.75, c.z - f[1] * 0.7); V.fov = 50;
   await wait(T(0.4)); if (me !== stage.run || id !== leanN) return;
   ranger.look(V.eye.x, V.eye.z);
-  rangerFollow = true; sayRanger.el.innerHTML = `<span class="who">${esc(WORDS.ranger)}</span>${esc(words)}`; sayRanger.hide = false; voice('step');
+  rangerFollow = true; sayRanger.el.innerHTML = `<span class="who">${esc(WORDS.ranger)}</span>${esc(words)}`; speakable(sayRanger.el); sayRanger.hide = false; voice('step');
   ranger.point(STONE[0], 0.6, STONE[1]);
   // (backlog plan 5.3) her words stay until the child's next press, instead of leaving after 4.2 seconds
   await hold([], { say: () => {}, tray: setActs, button: btn, next: WORDS.nextW }); if (me !== stage.run || id !== leanN) return;
@@ -715,7 +715,7 @@ async function resultStep() {
   for (const c of show) { const el = postcardEl(c, 'float'); targets.append(el); floats.push(el); el.pos = c.at; el.side = FLOAT_SIDE[c.id] || [120, 0]; }
   placeFloats(); extra.includes(placeFloats) || extra.push(placeFloats);
   // the ranger's words stand over the canoe at the riffle
-  sayRanger.el.innerHTML = `<span class="who">${esc(WORDS.ranger)}</span>${esc(WORDS.ranger2)}`; sayRanger.hide = false; resultRangerAt = [19, 2, 8];
+  sayRanger.el.innerHTML = `<span class="who">${esc(WORDS.ranger)}</span>${esc(WORDS.ranger2)}`; speakable(sayRanger.el); sayRanger.hide = false; resultRangerAt = [19, 2, 8];
   // under the picture: the Tracker's label, then the plain evidence beside it, and only then a cross
   const card = document.createElement('div'); card.className = 'tres';
   card.innerHTML = `<div class="lab"><b>${esc(WORDS.trkName)}:</b> ${esc(WORDS.trkPool)}<span class="lamps">${sureHTML(5)}</span></div><div class="ev">${evidenceSvg()}</div><div class="mk" role="img" aria-label="cross">✕</div>`;

@@ -17,12 +17,15 @@ import { Boxes, vcMat, mistify } from '../../reserve/common.js';
 import { buildMap } from './worldmap.js';
 import { titleBeat } from '../../../world/title.js';
 import { findingFlow } from '../../reserve/found-step.js';
+import { briefing } from '../../../explorer/briefing.js';   // the mission briefing card (../../game/PART-2-PLAN.md section 4)
+import { speakable } from '../../../explorer/speak.js';
+import { REWARDS } from '../../game/rewards-data.js';
 import { boatHum, hollow, farBird } from './sounds.js';
 
 const PART = '0-the-quiet-river', KEY = 'wildlife.v1';
 // ---- the words, copied from BRIEF.md (map, the notebook names and the evidence pill are placeholders of this builder: QUESTIONS.md) ------------
 const WORDS = {
-  map: ['Your family has finished Robot Farm. The next place on the map is Riverbend Reserve.'],
+  map: ['This is the world map. Riverbend Reserve is here on the river, and its ranger has asked for your help.'],   // S-map-say of ../../game/PART-2-WORDS-WRITTEN.md
   travel: 'Travel to Riverbend Reserve', done: 'Finished', next: 'Next', you: 'Your family', skipRide: 'Skip the ride',   // (skipRide: the writer's T1)
   ranger1: 'Thank you for coming. Our river has gone quiet, and I cannot work out why.',
   colour: ['Hello, detective. Choose a colour. Everything you find out for yourself will be marked in it.'],
@@ -389,7 +392,9 @@ async function landing(direct) {
       const h = Math.min(1, k * 1.25); fam.position.lerpVectors(famFrom, famTo, ease(h)); fam.position.y += Math.sin(h * Math.PI) * 0.55; }); }
   fam.position.copy(famTo);
   ranger.look(LANDING.eye[0], LANDING.eye[2]); ranger.face('smile'); fam.look(-38, 1.2);
-  sayRanger.el.textContent = WORDS.ranger1; sayRanger.hide = false; extra.push(holdSigns);
+  // (Part 2, section 4) the mission briefing over the landing, once in an attempt, before the ranger's first words; nothing else is said or can be pressed meanwhile
+  ui({ say: [], tray: [] }); setActs([]); step = 'brief'; if (direct) await frames(2); await briefing({ id: 'wild', text: REWARDS.briefing }); step = 'landing';
+  sayRanger.el.textContent = WORDS.ranger1; speakable(sayRanger.el); speakable(sayAngler.el); sayRanger.hide = false; extra.push(holdSigns);
   ui({ say: WORDS.colour, tray: [] }); setActs([]);
   for (const n of NB) n.name.hide = false;
   step = 'colour'; ready = true;
@@ -495,7 +500,7 @@ async function dart() { if (fly.visible) { fly.act(); return; } fly.visible = tr
 
 function result() {
   step = 'result'; ready = true; jingle();
-  sayAngler.hide = true; sayRanger.el.textContent = WORDS.ranger2; sayRanger.hide = false; ranger.face('smile'); ranger.arms[1].rotation.x = -0.3; if (frame) frame.visible = false;
+  sayAngler.hide = true; sayRanger.el.textContent = WORDS.ranger2; speakable(sayRanger.el); sayRanger.hide = false; ranger.face('smile'); ranger.arms[1].rotation.x = -0.3; if (frame) frame.visible = false;
   says(resultWords(found, sawFly));
   const next = QS.get('next');
   // (BACKLOG-PLAN.md 1.5) the result is held with "Next"; the finding step follows, then the ranger's question, then the closing button as before

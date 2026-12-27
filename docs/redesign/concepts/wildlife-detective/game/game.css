@@ -19,10 +19,10 @@
 .app.asleep .map-globe { display: none; }
 /* the map's opening title sits below the row of small buttons, so that it never lies across them */
 .press-title { top: 72px; }
-.ask { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; width: min(480px, calc(100% - 32px)); padding: 18px 20px 16px; background: var(--ui-paper); border: 2px solid #e6dcc6; border-radius: 16px; box-shadow: 0 8px 30px rgba(20, 28, 44, 0.35); }
-.ask[hidden] { display: none; }
-.ask p { margin: 0 0 14px; font: 700 19px/1.3 var(--ui-body); color: var(--ui-ink); }
-.ask .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+/* (PART-2-PLAN.md 7.3 and 9.1) while a sheet lies over the map, and during the ending, nothing of the map can be pressed: the plates, the small buttons and the
+   round buttons are out of sight */
+body.wd-sheet .plates, body.wd-sheet #mapbar, body.wd-sheet .press-corner, body[data-ending] #mapbar, body[data-ending] .press-corner { visibility: hidden !important; pointer-events: none !important; }
+#mapbar .btn[hidden] { display: none; }
 
 /* ---- a level's plate (DIRECTION.md section 6, game/BRIEF.md "The signs") --------------------------------------------------------------------
    A timber plate on a thin post over the level's own place, with a small picture and the level's name at 18 pixels.
@@ -102,7 +102,7 @@
 #hold { flex: 1; min-height: 0; display: flex; position: relative; }
 .play iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block; }
 .app.asleep .view { flex: none; width: 4px; height: 4px; }
-.app.asleep #ask, .app.asleep .wdsay, .app.asleep .view .top { display: none; }
+.app.asleep .wdsay, .app.asleep .view .top { display: none; }
 
 /* The note that the words are placeholders is shown nowhere, not even on the map (owner, 8 Dec 2026). */
 html body .trial, html body .top .trial, html body #label.trial { display: none !important; }

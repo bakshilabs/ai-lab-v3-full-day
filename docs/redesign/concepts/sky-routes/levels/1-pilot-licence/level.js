@@ -7,6 +7,9 @@
 // in seconds of play. The kit's own animations (a wobble, a bounce, a wave) are only for the look and keep the kit's clock.
 import { $, ui, btn, says, setStep, setTray, setPlace, esc } from '../../../level-kit/shell.js';
 import { skyPress } from '../../press/press.js';
+import { glass, found } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../district/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';
 import { THREE, newScene, setScene, start, hitBox, plate, QS, SPEED, cam, view, canvas, ease, hover } from '../../../level-kit/stage.js';
 import { beep, chime as chime0, jingle as jingle0 } from '../../../level-kit/sound.js';
 import { B } from '../../../level-kit/blocks.js';
@@ -28,7 +31,9 @@ setPlace({ number: 3, town: 'Sky Routes', level: 'Pilot Licence', label: 'This i
 // ---- the words of the brief, word for word ----------------------------------------------------------------------------------------------
 const W = {
   briefStep: 'Pilot Licence', brief: ['Drones in the sky today: 1. You are flying it.', 'The grandmother at the Hill Homes is waiting for her new glasses. Please fly them to the Hill Top green.'],
-  takeOff: 'Take off', fly1Step: 'Fly to the Hill Top green', fly1: 'You have the drone. The yellow light shows where to land.', nearly: 'Nearly there. Fly over the yellow ring.',
+  takeOff: 'Take off', look: 'Look at the route', lookSay: 'The dashed line is the straight way to the Hill Top green. Click a yellow ring to see what is there.',
+  haz: { towers: 'These towers are very tall, so a drone must fly round them or over them.', people: 'People are on the square, and a low drone sounds loud to them.', hospital: 'An emergency drone can take off from this roof at any time.' },   // the six new sentences are game/PART-2-WORDS-WRITTEN.md's
+  fly1Step: 'Fly to the Hill Top green', fly1: 'You have the drone. The yellow light shows where to land.', nearly: 'Nearly there. Fly over the yellow ring.',
   landStep: 'Land gently', land: 'Hold the button to come down. Let go to slow down. Touch the pad slowly.', comeDown: 'Come down',
   emergency: 'An emergency drone is taking off from the hospital. Keep out of its way.', stay: 'Let us stay over the town.',
   warn: { left: 'Watch out! A drone is coming from your left.', right: 'Watch out! A drone is coming from your right.', ahead: 'Watch out! A drone is ahead of you.', behind: 'Watch out! A drone is behind you.' },
@@ -364,14 +369,24 @@ function othersStep(dt) {
   const vx = F.phase === 'fly' ? Math.sin(F.h) * F.sp : 0, vz = F.phase === 'fly' ? Math.cos(F.h) * F.sp - (F.wind ? 1.5 : 0) : 0;
   for (const o of F.others) { const rx = o.x - F.x, ry = o.y - F.y, rz = o.z - F.z, d = Math.hypot(rx, ry, rz);
     if (d < 5) { if (o.kind === 'heron') { if (!F.flight.close.some((c) => c.id === 'herons')) { for (const h of F.others) if (h.kind === 'heron' && h.scatter) h.scatter(); flap(); } closeCall('herons', [F.x, F.y, F.z]); } else closeCall(o.id, [F.x, F.y, F.z], o.c); }
-    if (o.kind === 'drone' && d < 14 && F.phase === 'fly' && rx * (o.vx - vx) + ry * o.vy + rz * (o.vz - vz) < 0 && simT - F.warnAt >= 3) warn(rx, rz); }
+    if (o.kind === 'drone' && d < 14 && F.phase === 'fly' && rx * (o.vx - vx) + ry * o.vy + rz * (o.vz - vz) < 0 && simT - F.warnAt >= 3) warn(rx, rz, o); }
+  saferStep(dt);
 }
-function warn(rx, rz) {
+// the discovery pilot.safer: while the warning is on show the child holds the button for a second without a break, or changes height by 4 units or more;
+// it is given when that other craft is more than 14 units away again. `at` is the place of the warning sign on the page
+let SAFER = null;
+function saferStep(dt) { const G = SAFER; if (!G) return;
+  if (!G.ok) { if (simT >= F.warnUntil || F.phase !== 'fly') { SAFER = null; return; } G.held = F.held && !F.auto ? G.held + dt : 0; if (G.held >= 1 || Math.abs(F.y - G.y0) >= 4) G.ok = true; return; }
+  if (F.others.includes(G.o) && Math.hypot(G.o.x - F.x, G.o.y - F.y, G.o.z - F.z) <= 14) return;
+  SAFER = null; found(DISCOVERIES, 'pilot.safer', { at: G.at }); }
+const midPage = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+function warn(rx, rz, o) {
   const fx = Math.sin(F.h), fz = Math.cos(F.h), a = rx * fx + rz * fz, r = rx * -Math.cos(F.h) + rz * Math.sin(F.h);
   const side = Math.abs(a) > Math.abs(r) ? (a > 0 ? 'ahead' : 'behind') : (r > 0 ? 'right' : 'left'), deg = { ahead: -90, behind: 90, left: 180, right: 0 }[side];
   F.warnAt = simT; F.warnUntil = simT + 3; F.warnIn = [dz(PTR.inside && !F.auto ? PTR.x : 0, 0.1), dz(PTR.inside && !F.auto ? PTR.y : 0, 0.12), F.held];
   if (F.auto) { const [px, py] = autoPointer(); F.warnIn = [dz(px, 0.1), dz(py, 0.12), false]; }
   const el = hud('warn'); el.className = `warn ${side}`; el.innerHTML = `${droneSvg(GREY, 46, 28)}${arrow(deg)}`; show(el, true); for (const h of helps) show(h, false);
+  if (!SAFER || !SAFER.ok) SAFER = { o, y0: F.y, held: 0, ok: false, at: midPage(el) };
   alert(); tell(W.warn[side], 3);
 }
 
@@ -401,7 +416,7 @@ function clearOthers() { for (const o of F.others) o.c.dispose(); F.others = [];
 // the town's quiet bed of open air at 10:00 (district Part A), started by the child's press on a take-off button; a second call only keeps it on
 async function takeOff(kind) {
   try { if (typeof SKS.ambience === 'function') SKS.ambience(10); } catch (e) { /* no sound is fine */ }
-  const id = ++flow, back = kind === 'back', from = back ? SITE1 : LAUNCH; sky.step = kind === 'back' ? 'fly2' : kind === 'again' ? 'again' : 'fly1';
+  SAFER = null; const id = ++flow, back = kind === 'back', from = back ? SITE1 : LAUNCH; sky.step = kind === 'back' ? 'fly2' : kind === 'again' ? 'again' : 'fly1';
   clearOthers(); clearLines(); hudOff(); parkEmergency();
   Object.assign(F, { waved: new Set(), lastY: 0, kind, phase: 'rise', target: back ? LAUNCH : SITE1, wind: kind === 'again', dist: 0, ev: {}, seen: new Set(), lowT: {}, warnAt: -99, warnIn: null, returning: false, down: false, landTo: null, vy: 0, flight: newFlight(kind), reland: null, base: [], tellUntil: 0, helpUntil: 0, warnUntil: 0, sp: 7, rate: 0 });
   F.restOff = back ? 0.17 : 0.97; parcel.visible = !back; parcel.position.y = 0; if (!back) glasses.visible = false;
@@ -496,7 +511,10 @@ function report(which) {
   ++flow; const fl = flights[shown]; sky.step = which === 'second' ? 'report2' : 'report1'; clearOthers(); hudOff(); F.phase = 'idle'; crewMan.setArms(['down', 'down']);
   clearLines(); drawFlight(fl); if (which === 'second') drawOthers(fl);
   toHigh(2); writeLicence(); evt('report');
-  const card = reportCard(fl), rc = hud('repCard'); rc.replaceChildren(card); show(rc, true);
+  const card = reportCard(fl), rc = hud('repCard'); rc.replaceChildren(card); show(rc, true); speakable(card);
+  // the discovery pilot.adjust: a flight back among five pilots with no close call, or fewer counted things than on the flight before it
+  { const counted = (f) => f.close.length + f.low.length + (f.landing === 'bumpy' ? 1 : 0), last = flights[shown - 1];
+    if ((fl.kind === 'back' && !fl.close.length) || (last && counted(last) >= 1 && counted(fl) < counted(last))) found(DISCOVERIES, 'pilot.adjust', { at: card }); }
   const make = () => { const again = fl.landing === 'bumpy' ? [btn(W.landStep, '', () => { beep(620); landAgain(which); })] : [];
     if (which === 'first') return [...again, btn(W.flyBack, 'sun', () => { beep(620); takeOff('back'); })];
     if (which === 'second') return [...again, btn(W.showThirty, 'sun', () => { beep(620); thirty(); })];
@@ -596,13 +614,13 @@ function endStep(keepCamera = false) {
   const tray = [licenceCard(), btn(W.again, '', () => { beep(620); takeOff('again'); })];
   if (FRAMED && NEXT) tray.push(btn(NEXT, 'sun', () => { try { window.parent.postMessage({ skyRoutes: 'next', part: PART }, '*'); } catch (e) { /* fine */ } }));
   else tray.push(btn(W.playAgain, 'sun', () => location.reload()));
-  ui({ step: W.endStep, say: W.end, tray }); writeLicence(); live(true);
+  ui({ step: W.endStep, say: W.end, tray }); speakable(tray[0]); writeLicence(); live(true);
   if (!keepCamera) { if (!endCounted) { C.moveOn++; endCounted = true; } jingle(); try { if (FRAMED) window.parent.postMessage({ skyRoutes: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ } }
 }
 let endCounted = false, clapUntil = 0;
 function lookFlight(i) {
   ++flow; shown = i; sky.step = 'look'; const fl = flights[i]; clearLines(); drawFlight(fl); if (fl.kind === 'back') drawOthers(fl); toHigh(2); writeLicence();
-  ui({ step: W.report, say: [W.report1[0]], tray: [reportCard(fl), btn(W.back, 'sun', () => { C.moveOn++; beep(520); endStep(); })] });
+  ui({ step: W.report, say: [W.report1[0]], tray: [reportCard(fl), btn(W.back, 'sun', () => { C.moveOn++; beep(520); endStep(); })] }); speakable(document.querySelector('.tray .paper'));
 }
 function writeLicence() { const fl = flights[shown]; if (!fl) return;
   // the town map draws licence.path as "Your first flight": the newest flight out from the Depot to the Hill Top green (the first flight, or a
@@ -616,10 +634,31 @@ function writeLicence() { const fl = flights[shown]; if (!fl) return;
 function briefStep() {
   sky.step = 'brief'; camSet(BRIEF_VIEW); F.x = LAUNCH[0]; F.z = LAUNCH[2]; F.y = LAUNCH[1] + 0.17; F.h = -Math.PI / 2; placeMe();
   const go = btn(W.takeOff, 'sun', () => { beep(620); clip(true); takeOff('out'); });
-  ui({ step: W.briefStep, say: W.brief, tray: [go] }); live(true); ambience(true);
+  ui({ step: W.briefStep, say: W.brief, tray: [btn(W.look, '', () => { beep(620); lookRoute(); }), go] }); live(true); ambience(true);
   // the crew member clips the parcel under the drone and gives a thumbs up
   after(1.4, () => clip(false));
 }
+
+// ---- "Look at the route" (game/PART-2-PLAN.md, section 5.1, stage 1) ------------------------------------------------------------------------------
+// From the high view a pale dashed line runs straight from the launch point to the Hill Top green, and three yellow rings, made as the closing level's rings
+// are made, each open a sign with one sentence. "Take off" is always there, so the look is never a gate.
+const GLASS_MID = [-9, -21], HAZ = [{ k: 'towers', at: [(GLASS_MID[0] + ST.x) / 2, 30, (GLASS_MID[1] + ST.z) / 2] }, { k: 'people', at: [PLACES.towerSquare.x, 1, PLACES.towerSquare.z] }, { k: 'hospital', at: [HOSP[0], HOSP[1] + 1, HOSP[2]] }];
+const route = { on: false, line: null, sign: null, open: null, opened: 0 };
+function lookRoute() {
+  if (route.on) return; clip(true); route.on = true; route.open = null; route.opened = 0; toHigh(2); showBeam(SITE1);
+  const a = [LAUNCH[0], 14, LAUNCH[2]], b = [SITE1[0], groundAt(SITE1[0], SITE1[2]) + 14, SITE1[2]], v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), len = v.length(), n = Math.floor(len / 4), mat = new THREE.MeshBasicMaterial({ color: '#fdf6e3', fog: false, depthTest: false });
+  route.line = new THREE.Group(); s.g.add(route.line);   // drawn over the towers it passes, so that the straight way can be followed with the eye
+  for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 2.4), mat), k = (i + 0.5) / n; m.position.set(a[0] + v.x * k, a[1] + v.y * k, a[2] + v.z * k); m.rotation.order = 'YXZ'; m.rotation.y = Math.atan2(v.x, v.z); m.rotation.x = -Math.asin(v.y / len); m.renderOrder = 4; route.line.add(m); }
+  route.sign = document.createElement('div'); route.sign.className = 'nsign'; route.sign.hidden = true; hud('marks').parentElement.append(route.sign);
+  for (const h of HAZ) { const e = h.el = document.createElement('button'); e.type = 'button'; e.className = 'ring'; e.dataset.pressShine = 'no'; e.dataset.k = h.k; e.setAttribute('aria-label', W.haz[h.k]); hud('marks').parentElement.append(e);
+    e.onclick = () => { beep(700); route.open = h; route.sign.textContent = W.haz[h.k]; route.sign.hidden = false; if (e.classList.contains('seen')) return;
+      e.classList.add('seen'); e.innerHTML = '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 14l5 5 11-12" fill="none" stroke="#1f2a44" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'; route.opened++; decide('a look at the route'); if (route.opened === 2) found(DISCOVERIES, 'pilot.route', { at: e }); }; }
+  ui({ step: W.briefStep, say: [W.lookSay], tray: [btn(W.takeOff, 'sun', () => { beep(620); setTray([]); endRoute(); camGo(BRIEF_VIEW, 1).then(() => takeOff('out')); })] });
+}
+function endRoute() { if (!route.on) return; route.on = false; route.line.removeFromParent(); route.line.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); route.sign.remove(); for (const h of HAZ) { h.el.remove(); h.el = null; } }
+function routeFrame(w, h) { if (!route.on) return;
+  for (const q of HAZ) { v3.set(...q.at).project(cam); q.px = (v3.x + 1) / 2 * w; q.py = (1 - v3.y) / 2 * h; q.el.style.left = `${q.px.toFixed(0)}px`; q.el.style.top = `${q.py.toFixed(0)}px`; }
+  if (route.open) { const e = route.sign, q = route.open, right = q.px < w * 0.62, sw = e.offsetWidth; e.style.left = `${clamp(right ? q.px + 44 : q.px - 44 - sw, 8, w - sw - 8).toFixed(0)}px`; e.style.top = `${clamp(q.py - e.offsetHeight / 2, 8, h - e.offsetHeight - 8).toFixed(0)}px`; } }
 function clip(now) { if (parcel.visible && !now) return; parcel.visible = true; if (sky.step === 'brief') { crewMan.setArms(['down', 'up']); beep(880, 0.05); } }
 
 // ---- ready-made flights for ?at= ---------------------------------------------------------------------------------------------------------------
@@ -657,7 +696,7 @@ function feelFrame(dt) {
   F.lastY = F.y; trailsFrame(); thirtyFrame(dt);
 }
 function hudFrame() {
-  const flying = F.phase === 'fly', w = view.clientWidth, h = view.clientHeight; marksFrame(w, h);
+  const flying = F.phase === 'fly', w = view.clientWidth, h = view.clientHeight; marksFrame(w, h); routeFrame(w, h);
   for (const el of helps) show(el, flying && simT < F.helpUntil && simT >= F.warnUntil);
   show(hud('warn'), flying && simT < F.warnUntil);
   show(hud('alt'), flying || F.phase === 'approach' || F.phase === 'down' || F.phase === 'rise');
@@ -698,5 +737,7 @@ else if (AT === 'end') { flights.push(readyFlight('out'), readyFlight('back')); 
 else briefStep();
 
 // ---- what can be pressed (the click revision, CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----------------------------------------------------------
-// only buttons can be pressed in this level. The thirty drones answer a click with a small tag, but change nothing: they are toys and get no lure
-skyPress({ title: 'Pilot Licence' });
+glass(DISCOVERIES, { slip: 'top' });
+// only buttons, and the rings of "Look at the route", can be pressed in this level. The thirty drones answer a click with a small tag, but change nothing: they are toys and get no lure
+// the first ring not yet opened is the next press while the child looks at the route
+skyPress({ title: 'Pilot Licence', press: '.ring', next: '.ring:not(.seen)' });

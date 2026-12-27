@@ -52,8 +52,8 @@ function facts(rec) {
   // (backlog plan 11, Q13 and Q14) what the child did, for the rebuilt debrief and the third question
   const photos = cam ? cam.photos : [], guide = photos.some((p) => p && Array.isArray(p.checks) && p.checks.includes('guide'));
   const rp = rec.ripple && typeof rec.ripple === 'object' ? rec.ripple : null, rtries = rp && Array.isArray(rp.tries) && rp.tries.length ? rp.tries : rp ? [rp] : [];
-  const trackerFirst = !!(rtries[0] && rtries[0].wentInPool), saidCannot = !!(photoOf(6) && photoOf(6).answer === 'cannot');
-  return { cam, guide, dawnVisit: visited.size > 0, ripple: rp, trackerFirst, saidCannot, pikeVisited, rs, tried, keptPlan, clear, pic, lit, threads, water, b3, pinned: rec.board && THEORY[rec.board.pinned] ? rec.board.pinned : null, board: rec.board || null,
+  const trackerFirst = !!(rtries[0] && rtries[0].wentInPool);
+  return { cam, guide, dawnVisit: visited.size > 0, ripple: rp, trackerFirst, pikeVisited, rs, tried, keptPlan, clear, pic, lit, threads, water, b3, pinned: rec.board && THEORY[rec.board.pinned] ? rec.board.pinned : null, board: rec.board || null,
     went, pinnedBranch, s1: sampled.has('S1'), s2: sampled.has('S2'), s4: sampled.has('S4'), sample: sampled.size > 0, ringPlace, asked, second: !!b3.secondSample, lifted: !!b3.lifted };
 }
 
@@ -138,9 +138,10 @@ const waterCell = (state, colour) => cell(state === 'none' ? `<path d="M11 3h10M
   : state === 'low' ? tube(colour || '#a6b57a', 9) : tube('#9ccfe4', 19));
 // question 3: the two machine words at the top, and the three ways to check
 const tubeSmall = (fill = '#a6b57a') => svg('0 0 32 40', `<path d="M11 4h10M12 4v26a4 4 0 0 0 8 0V4" fill="#fff" ${INK}/><path d="M13 22v8a3 3 0 0 0 6 0v-8z" fill="${fill}"/>`, 'wd-tube-pic');
-const liftedPic = () => svg('0 0 110 90', `<rect width="110" height="90" rx="6" fill="#dff0f6"/><rect y="70" width="110" height="20" fill="#7ab36a"/>
-  <g transform="translate(55 14)"><rect x="-22" y="0" width="44" height="36" rx="7" fill="#f3c33a" ${INK}/><rect x="-14" y="8" width="28" height="13" rx="2" fill="#1f2a44"/>
-  <g class="wd-weed"><path d="M-12 36c-4 12 4 16 0 26M6 36c4 10-4 16 2 24M-2 36c2 8-2 12 0 20" stroke="#3f8a3a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="-2" cy="46" rx="16" ry="8" fill="#5aa04a" opacity=".85"/></g></g>`, 'wd-lift-pic');
+// Buoy 3 on Kingfisher Pool, and the tube of the pool's water with little oxygen in it, each as wide as the frame (question 3)
+const buoyPic = () => svg('0 0 240 120', `<rect width="240" height="44" fill="#dff0f6"/><rect y="42" width="240" height="78" fill="#6fa84a"/><g fill="#5c9a3c"><ellipse cx="42" cy="66" rx="28" ry="6"/><ellipse cx="196" cy="94" rx="32" ry="7"/></g>
+  <ellipse cx="120" cy="86" rx="40" ry="11" fill="#2b4a55"/><rect x="98" y="44" width="44" height="42" rx="8" fill="#e07a3a" ${INK}/><rect x="106" y="54" width="28" height="13" rx="2" fill="#1f2a44"/><path d="M120 44V18" stroke="#1f2a44" stroke-width="4"/><circle cx="120" cy="15" r="6" fill="#8a5cf0" ${INK}/>`, 'wd-wide');
+const tubePic = (fill = '#a6b57a') => svg('0 0 240 120', `<rect width="240" height="120" fill="#efe6d2"/><rect y="102" width="240" height="18" fill="#c7b28f"/><path d="M98 10h44M102 10v82a18 18 0 0 0 36 0V10" fill="#fff" ${INK}/><path d="M104 80v12a16 16 0 0 0 32 0V80z" fill="${fill}"/>`, 'wd-wide');
 
 // ---- the board: a spread of the child's notebook ---------------------------------------------------------------------------------------------------
 function notebookFrame(sheet) { const nb = document.createElement('div'); nb.className = 'wd-nb';
@@ -227,19 +228,6 @@ const Q = {
   hint2: { pipeTested: 'The orange stain is only one kind of evidence. Look at what the water said there. Then look for the place where all four agree.',   // 16
     pipeUntested: 'The orange stain is only one kind of evidence. Look at what Ripple did there. Then look for the place where all four agree.',
     riffle: 'There are many fish there, and plenty of oxygen, so that place is well. Look for the place where every row shows trouble.' },
-  ask3: (yours) => (yours ? 'Buoy 3 said the oxygen was good. Your sample said there was too little. Here are three ways to check. Which one told us nothing new?'
-    : 'Buoy 3 said the oxygen was good. A sample said there was too little. Here are three ways to check. Which one told us nothing new?'),        // 17
-  panels: ['Buoy 3 said “Good” again', 'The second sample also showed too little oxygen', 'Weed was wrapped round its sensor'],                  // 18
-  did: 'You did this.',                                                                                                                          // 19
-  answers3: ['Asking Buoy 3 again.', 'Taking a second sample.', 'Lifting Buoy 3 out to look.'],                                                 // 20
-  yes3: 'Yes. Buoy 3 is the same machine, so it gave the same answer. A real check is a different piece of evidence.',                           // 21
-  asked1: 'You asked Buoy 3 again, and it said “Good” again.',                                                                                   // 22
-  askedN: (n) => `You asked Buoy 3 again ${n <= 4 ? `${NUMW[n]} times` : 'many times'}, and it said “Good” each time.`,
-  second3: 'You took a second sample, and it agreed with the first.', lifted3: 'You lifted Buoy 3 out, and the weed round its sensor showed why it was mistaken.',
-  general3: 'A second sample, or a look at the buoy itself, would have told us something new.',
-  clue3: 'Look at each of the three ways to check. Did it give us something we did not have before?',                                            // 23
-  hint3: ['That was new water from the pool, and it agreed with the first sample. Now two samples say the same. Look for the check that only asked the same thing again.',   // 24
-    'That showed weed round the sensor, which nobody had seen before. Look for the check that showed nothing we did not already have.'],
 };
 // (backlog plan 11, 12 Dec 2026) questions 1 and 3 replaced: words Q1 to Q7 and Q9 to Q13 of ../../game/WORDS-BACKLOG.md, word for word. The Buoy 3 question is retired
 const N = {
@@ -256,15 +244,15 @@ const N = {
     mink: 'Yes. This one was seen. You saw the mink at dawn with your own eyes. Spotter only guessed from a photograph, and the Tracker only guessed from old nights. Seeing settles more than a guess.',
     bottle: 'Yes. This one was seen. You took a bottle from the pool and saw the tube for yourself. Spotter and the Tracker only guessed. What you see for yourself is stronger than a very sure guess.',
     pole: 'Yes. This one was seen. The ranger pushed a pole through the carpet and found water under it. Spotter and the Tracker only guessed. Seeing is stronger than a very sure guess.' },
-  ask3: 'What can this photograph really tell us about the fish?',                                                                                // Q9
-  dark: 'Kingfisher Pool camera. Spotter said: No animals.', bright: 'Upper Riffle camera. Spotter said: Brown trout.',                          // Q10
-  both: 'Both cameras are the same kind, but the one in Kingfisher Pool is in murky water.',
-  answers3: ['There were no fish in the pool.', 'A fish was hiding in the dark.', 'The photograph is too dark to tell us about any fish.'],      // Q11
-  clue3: 'Look at how much of the dark photograph you can make out. Could a fish be shown in it?',                                                // Q12
-  hint3: ['An empty photograph is not the same as one that is too dark to show anything. Could you see a fish here if one was there?', 'Nothing in the photograph shows a fish. Look at what you can really see in it.'],
-  yes3: 'Yes. The photograph is too dark to show a fish, so it cannot tell us whether there were fish or not.',                                   // Q13
-  saidP: 'You said the same in Night Cameras: nobody can tell from this picture.',
-  ownS: 'What did tell us about the pool was your own sample, which showed too little oxygen.', sciX: 'What did tell us about the pool was the scientist’s sample, which showed too little oxygen.',
+  // the third question (../../game/PART-2-PLAN.md 7.2): two answers that do not agree; the words are ../../game/PART-2-WORDS-WRITTEN.md's
+  ask3: 'Buoy 3 said the oxygen in the pool was good, but the tube of pool water showed too little. Which of these would tell us something new?',
+  answers3: ['Ask Buoy 3 again', 'Believe the one that sounds more sure',
+    'Check with something new, such as a second bottle of water or a look at the buoy'],
+  hint3: ['The same buoy in the same place will give the same answer for the same reason.',
+    'The lamps show how sure a machine is. They do not show whether it is right.'],
+  clue3: 'Look at the two pictures. They come from two different kinds of check. What would a third kind be?',
+  yes3: 'Yes. When two answers do not agree, a new kind of evidence can settle it. Asking the same machine again cannot.',
+  second3: 'You took a second bottle of water to check.', lift3: 'You lifted Buoy 3 out and found the weed wrapped round it.', none3: 'The river scientist lifted Buoy 3 out and found weed round it.',
 };
 // the small pictures of question 1 and question 3: the photographs the levels made of the reserve when the record holds them (reserve/finding-pics.js), and
 // otherwise the drawings of finding-pics.js and of this file
@@ -326,14 +314,15 @@ export async function askQuestions({ rec, colour, moves = {}, onAnswer, from = 1
       hint: (i) => (i === 0 ? (f.s2 ? Q.hint2.pipeTested : Q.hint2.pipeUntested) : i === 2 ? Q.hint2.riffle : Q.clue2), reward: () => moves.q2 && moves.q2() });
     if (done(a2) === 'skipped') return skipRest(); }
 
-  // 3. (backlog plan 11, 12 Dec 2026) What can this photograph really tell us about the fish? The dark photograph of the pool's camera beside the bright one of the
-  // Upper Riffle; on the answer Florence was looking for, the dark photograph brightens a little and still shows nothing
-  const ev3 = `<div class="wd-q3n">${f.cam ? '' : plain(notPlayed('cameras').text)}<div class="wd-twin">
-      <figure class="wd-shot wd-dark"><span class="wd-photo">${imgOf(picOf(4))}</span><span class="wd-slip"><b>Spotter:</b> No animals. <span class="lamps">${sureHTML(4)}</span></span><figcaption>${esc(N.dark)}</figcaption></figure>
-      <figure class="wd-shot"><span class="wd-photo">${imgOf(picOf(1))}</span><figcaption>${esc(N.bright)}</figcaption></figure></div>${plain(N.both, 'wd-both')}</div>`;
+  // 3. (../../game/PART-2-PLAN.md 7.2) Buoy 3's reading and a tube of the same water do not agree: which check would tell us something new? At the left the machine's
+  // answer in the violet of the guesses with its lamps, at the right the child's own tube in the child's colour, or the river scientist's if the pool was not tested
+  const pool = PLACES.kingfisherPool.name;
+  const ev3 = `<div class="wd-q3n">${f.water ? '' : plain(notPlayed('water').text)}<div class="wd-twin">
+      <figure class="wd-shot"><span class="wd-photo">${buoyPic()}</span><span class="wd-slip"><b>Buoy 3:</b> Good. <span class="lamps">${sureHTML(5)}</span></span><figcaption>${esc(pool)}</figcaption></figure>
+      <figure class="wd-shot wd-mytube"><span class="wd-photo">${tubePic(f.s4 ? colour : undefined)}</span><span class="wd-found">${esc(Q.cells.pool.water)}</span><figcaption>${esc(pool)}</figcaption></figure></div></div>`;
   const a3 = await question({ number: 3, ask: N.ask3, kind: 'words', cls: 'wd-q wd-q3q',
-    evidence: { pic: ev3, move: (el) => { const d = el.querySelector('.wd-dark .wd-photo'); if (d) d.classList.add('is-lit'); } },
-    answers: N.answers3.map((t) => ({ text: t })), right: 2, clue: N.clue3,
-    yes: () => [N.yes3, f.saidCannot ? N.saidP : '', f.s4 ? N.ownS : N.sciX].filter(Boolean).join(' '), hint: (i) => N.hint3[i] || N.clue3, reward: () => moves.q3 && moves.q3() });
+    evidence: { pic: ev3, move: (el) => { timed([...el.querySelectorAll('.wd-photo')], 450, hop); } },
+    answers: N.answers3.map((x) => ({ text: x })), right: 2, clue: N.clue3,
+    yes: () => [N.yes3, f.second ? N.second3 : '', f.lifted ? N.lift3 : '', f.second || f.lifted ? '' : N.none3].filter(Boolean).join(' '), hint: (i) => N.hint3[i] || N.clue3, reward: () => moves.q3 && moves.q3() });
   if (done(a3) === 'skipped') return skipRest();
   document.body.classList.remove('quiz'); say([WORDS.thanks]); return answers; }

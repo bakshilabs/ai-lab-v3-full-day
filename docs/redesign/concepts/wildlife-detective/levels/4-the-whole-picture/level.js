@@ -513,7 +513,7 @@ function confirmRing() { if (!ring || !canRing() || step !== 'ring') return; fir
   tried.push({ x: Math.round(ring.x * 10) / 10, z: Math.round(ring.z * 10) / 10, r: Math.round(ring.r * 10) / 10, n }); writeRecord();
   // the replies are built from what the ring holds (the writer's words G1 to G4)
   kindsShow(); point(null);
-  if (all && !large) { ready = false; discFound(DISCOVERIES, 'picture.ring', { at: grip }); datesStep([WORDS.g1]); return; }
+  if (all && !large) { ready = false; discFound(DISCOVERIES, 'picture.agree', { at: grip }); datesStep([WORDS.g1]); return; }
   confirming = true; const goOn = btn(WORDS.goOn, 'sun', () => { if (!canRing() || step !== 'ring') return; ready = false; datesStep(); });
   goOn.classList.remove('sun');   // the way back to the ring is the likelier next press; "Go on" is still always there
   if (all) { says([WORDS.g2]); tray([btn(WORDS.makeSmaller, 'sun', () => change(() => { ring.r = Math.max(RMIN, ring.r - RSTEP); })), goOn]); return; }
@@ -551,13 +551,16 @@ async function glideTo(view, sec) { const a = { eye: V.eye.clone(), at: V.at.clo
     V.at.lerpVectors(a.at, b.at, ea); V.fov = a.fov + (b.fov - a.fov) * e; V.minA = a.minA + (b.minA - a.minA) * e; });
   return me === stage.run; }
 let lowNow = null, lowRepeat = false;
-async function flyDown(k) { if (!canPatch()) return; ready = false; firstAct(); discFound(DISCOVERIES, 'picture.low', { at: PATCHES[k] && PATCHES[k].el }); const again = lowSeen.has(k); lowRepeat = again; lowSeen.add(k); counts.decisions++; visited.add(k); PATCHES[k].el.classList.add('visited');
+async function flyDown(k) { if (!canPatch()) return; ready = false; firstAct(); const again = lowSeen.has(k); lowRepeat = again; lowSeen.add(k); counts.decisions++; visited.add(k); PATCHES[k].el.classList.add('visited');
   beep(620, 0.07); voice('drone'); const back = step; lowNow = { k, back }; mode = 'glide'; setActs([]); tray([]); swBox.hidden = true; hideArrows(); says(again ? [WORDS.twice] : []);
   stageLow(k); const L = LOWS[k]; const sec = again ? 1 : 3; waited(sec); if (k === 'pool') { pool.phase = 'walk'; cootP = cootWalk(again ? 1.5 : 3); }
   light([L.at[0], L.at[2]], 40, 1); ambience('after-rain', L.place, { weed: true });
   if (!(await glideTo(L, sec))) return; mode = 'low'; step = 'low';
   if (k === 'pool') { closeLane(); await poolReveal(again); return; }
-  says([k === 'pipe' && !SAMPLED.has('S2') ? WORDS.look.pipeNo : WORDS.look[k]]); await settle(); setActs([btn(WORDS.backUp, 'sun', backUp)]); ready = true; writeRecord(); }
+  says([k === 'pipe' && !SAMPLED.has('S2') ? WORDS.look.pipeNo : WORDS.look[k]]); 
+  // (Part 2, section 3.2) the child went to look where Spotter was least sure, from the patches or from the ring, before a ring was accepted
+  if (k === 'pipe' && (back === 'patches' || back === 'ring')) discFound(DISCOVERIES, 'picture.gap', { at: PATCHES.pipe.el });
+  await settle(); setActs([btn(WORDS.backUp, 'sun', backUp)]); ready = true; writeRecord(); }
 function stageLow(k) { restoreAll(); strand.visible = false; lane.visible = false; for (const d of dips) d.w = 0; owlBranch.visible = false; pipeFish.visible = false; pole.visible = false; well.visible = false; jumper.visible = false; dropsAt = null;
   const A = R.animals;
   if (k === 'wood') { const [x, z] = LOOK_AT.wood; owlBranch.visible = true; hold(A.hoot); A.hoot.position.set(x, gy(x, z, 1.5), z); A.hoot.rotation.y = -1.2; A.hoot.body.scale.setScalar(1.9); }
@@ -787,7 +790,7 @@ async function showResult(first) { step = 'result'; ready = false; tray([]); sho
   // (plan round 1, item 4) before any card: the arrows, handles, threads' pictures and legend fade (0.3 s), and the clear picture of the child's ring and
   // the Tracker's dotted guess holds for 2 seconds; then the ranger's card comes in at the right-hand edge, no wider than 340 pixels
   const me = stage.run; $('view').classList.add('clear'); await wait(0.3); await wait(2); if (me !== stage.run) return;
-  speech.innerHTML = `<span class="who">${esc(WORDS.rangerWho)}</span>${esc(WORDS.ranger)}`; speech.hidden = false;
+  speech.innerHTML = `<span class="who">${esc(WORDS.rangerWho)}</span>${esc(WORDS.ranger)}`; speech.hidden = false; speakable(speech);
   setActs([btn(WORDS.nextW, 'sun', finding)]); ready = true; }
 // (backlog plan 1.5) what we found: card 9 comes up from the ring, is put in the case file, and the ranger says the next question (none after this level)
 async function finding() { if (step !== 'result' || !ready) return; ready = false; step = 'finding'; setActs([]); const me = stage.run;
