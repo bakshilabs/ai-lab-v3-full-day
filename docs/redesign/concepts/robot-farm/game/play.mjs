@@ -291,7 +291,7 @@ const PATH = {
     await H.pages('New Season Harvest', { appear: 15, picture: 'harvest-instructions' });   // (backlog plan 10) the opening's first page is a shared instruction page
     await H.sel('button:has-text("Start the harvest")'); await sleep(4500); await shot(page, 'harvest-during-the-run'); await step('result'); /* (proud plan N2) Pip's eye during the run */ await sleep(1800); await shot(page, 'harvest-first-result');
     const close = async () => { const W = await H.E(() => innerWidth), Hh = await H.E(() => innerHeight); await H.click([Math.round(W * 0.55), Math.round(Hh * 0.68)], 'close the card'); };
-    if (!o.lazy) for (const id of ['r6', 'r4', 'r8']) { await role(`ring:${id}`); await sleep(900); await close(); } await sleep(3000);
+    for (const id of ['r6', 'r4', 'r8']) { await role(`ring:${id}`); await sleep(900); await close(); } await sleep(3000);
     if (!o.lazy) { await role('idea:crate'); await sleep(700); await H.sel('button:has-text("Try the next row")'); await step('ideas'); await sleep(1200); await shot(page, 'harvest-crate-result');
     await role('idea:rule'); await sleep(900); await H.sel('button:has-text("Try the next row")'); await step('ideas'); await sleep(1200); }
     await role('idea:camera'); await step('camera'); await sleep(500);

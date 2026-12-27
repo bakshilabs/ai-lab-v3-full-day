@@ -371,3 +371,41 @@ Questions 1 and 3 are replaced and question 2 keeps its table with the findings'
 - The Rescue Plan: while the barrier lines show, the ranger's bubble stands where it covers no line and no name: beside the ranger's head, then to its left, then below it, and if none of those is clear, the clear place nearest the first. At 1280x720 it now stands below the pool, clear of all three lines.
 - The play scripts of the Case Board and The River at Dawn were changed for the new buttons; The Rescue Plan has no new buttons and its script is unchanged. None of them was run.
 - Follow Ripple has the writer's four sets of words of 14 December (WORDS-BACKLOG.md, second list): the ripples' postcard says "We saw fresh ripples leading upstream.", a new postcard is made at the Upper Riffle once Ripple has eaten her fish ("Ripple was fishing at the Upper Riffle."; the check addresses that start after the riffle make it too), the first glide from the Otter Holt shows "The ranger is paddling away from the Otter Holt.", and the Kingfisher Pool postcard no longer has a time. Rain on the River's E2 is dropped, as the writer decided, and nothing was added there.
+
+## Part 2 stage 1 carried out
+
+Stage 1 of `PART-2-PLAN.md`, "rewards and ending", was built on 27 December 2026 from the shared parts in `docs/redesign/concepts/explorer/`. Where the notes above speak of the fact card, the face-down card, the dark photograph in the third question, or the answers "Yes, start a new game" and "No, keep my game", this section takes their place.
+
+**What the game now has**
+
+- **Data and pictures.** `rewards-data.js` holds the words, the badge, the fact, the briefing, the keys that a replay clears and the names of the levels. The pictures are in `rewards/` and are made by `rewards/shoot.html` with `../../explorer/art/shoot.mjs` (`?shot=postcard`, `cover`, `fact` or `badge`; `?cam=`, `?post=`, `?heron=` and `?ring=` try another arrangement). `postcard-s.jpg` and `cover-s.jpg` are 336 by 216, and the Passport's list has been made again with `ready.mjs`.
+- **The ledger.** `../reserve/discoveries.js` holds fifteen findings that add up to 100. The five new ones are `cameras.clues` (two marked parts of the field guide rested on in one photograph), `cameras.species` (a check, and then the other animals it could be), `water.habitat` (the pool and a place above it tested, a second bottle or the buoy lifted, and the samples trusted), `picture.agree` (the ring that holds all four kinds) and `picture.gap` (the flight down to the Old Pipe before the ring). `board.case` keeps its earlier sentence and trigger until the case report is built.
+- **The opening.** The mission briefing card comes once in each attempt at Brook Landing, before the ranger speaks.
+- **The River at Dawn in pieces.** It takes `?seg=debrief` and `?seg=farewell`, and without `seg` it plays whole. The fact card is gone. The third question sets Buoy 3's reading beside the child's own tube.
+- **The ending.** The end of The Rescue Plan with the pool clear completes the attempt. The walk at dawn with its debrief, the three questions, the postcard and the badge over the map (with the stamp and the fact at 75 or more), the farewell and the map's last change then follow. A child who leaves comes back at the part that was reached. A child who had finished before there were rewards sees the reveal alone.
+- **The map's buttons.** "My discoveries" shows once something has been found. "Start a new game" uses the shared question, what was earned stays, and the new attempt begins at the landing.
+- **Read-aloud** is on the briefing card and the postcard, where the shared parts put it, and on the game's own sheets: the ranger's, the angler's and the scientist's speech sheets in levels 0, 2, 3 and 4, the ranger's question after each finding (`../reserve/found-step.js`), and the speech sheet and the "Case file" on the map.
+
+**Not as written, or added where the plan is silent**
+
+1. The postcard: the kingfisher's post stands at `[-9, 12]` as the plan gives it, and from the plan's camera that is left of the middle, not in the upper right third. The notebook is turquoise, because coral cannot be seen against the child's red jumper, and one lily-free ring stands near the jetty, where the water is bright enough to show it.
+2. The badge: the trail camera's own measuring stick stands beside it, because it is part of `trailCamera()`.
+3. The third question shows Buoy 3 with five lit lamps and "Very sure", because the hint speaks of its lamps; level 3 itself shows no lamps for the buoys.
+4. The River at Dawn has no speech sheet of the ranger, so it has no speaker button of its own. The Case Board and The Rescue Plan get theirs in stage 2 with the rest of their changes.
+5. The map's speech bubble stays for 0.9 seconds after the pointer leaves the person, so that its speaker button can be reached.
+6. Each finding is worth 5 or 10, so "74 found" is checked with 70.
+
+**Left for later stages:** My Nature Reserve, the three choices, `?open=`, the case report with the new `board.case`, the added sentence of The Rescue Plan and the speaker buttons on its plan cards.
+
+**Scripts.** `play.mjs` plays the new order; `careless.mjs` (new) takes the least that each level allows; `part2-check.mjs` (new) holds the named checks 1, 2, 3, 4, 6, 7, 9, 12 and 13 of the plan and the check of the words. With `FAST=1`, `play.mjs` paints one frame in twenty between its pictures, so that a computer without a graphics card can play the whole game. The scripts of levels 1, 3 and 4 print the findings they earned.
+
+**What was played** (27 December 2026, in the cloud copy, on software 3D)
+
+- The whole game at 1280 by 720, in parts that carry one record: levels 0 and 1, and then levels 2 to 7 (`pictures/part2-stage1/w1280/`). It ended with 100 found and a stamp, with no fault. The first run stopped in Follow Ripple, because levels 2 and 4 did not import `speakable`; that was repaired and the run went on from level 2.
+- The Rescue Plan and the ending at 1366 by 768 (`w1366/`), and once more at 1280 by 720 without the glow (`plain/`): no fault.
+- The least play, levels 0 to 7: it ended with 35 found, the whole reveal, no stamp and no word about one (`pictures/careless-least/`). Its later starts were needed because the script itself pressed wrongly in The Case Board.
+- `part2-check.mjs` at 1366 by 768: 58 checks, no problem. At 1280 by 720 its first runs named three faults, all in the check itself (a wrong sample page of the notebook, the label of the AI idea, and a comparison); the repaired check has been run whole at 1366 by 768.
+- The speaker buttons were tried with a pretend voice: `../reserve/click.css` moves the words of a sheet to the right of its button, so that the first word is whole.
+- The contact sheet of the changed parts is `pictures/part2-stage1/sheet.jpg`.
+
+**Seen in the pictures.** With the glow on, software 3D draws black blotches over water, also in levels that were not changed (The Rescue Plan). The older pictures from a computer with a graphics card do not have them, and neither have pictures with `LOOK=plain`. The changed game has not been seen on a graphics card.
