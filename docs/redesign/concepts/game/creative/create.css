@@ -1,0 +1,9 @@
+/* create.css: the few styles of Eco Town's creative play, over the kit's own */
+.create-tools { position: absolute; right: 14px; top: 14px; z-index: 45; display: flex; gap: 8px; align-items: flex-start; } .create-tools[hidden] { display: none; }
+#tray.create-tray { gap: 8px 6px; align-items: stretch; flex-wrap: wrap; }
+#tray.create-tray .tok.mini { width: 88px; padding: 4px 3px 5px; font-size: 16px; line-height: 1.1; align-content: start; box-shadow: 0 5px 0 var(--ui-ink); }
+#tray.create-tray .tok.mini svg { width: 40px; height: 34px; justify-self: center; } #tray.create-tray .tok.mini.on { box-shadow: 0 0 0 var(--ui-ink); }
+#tray.create-tray .create-leave { margin-left: auto; align-self: center; }
+body[data-creating] .band:has(#tray.create-tray) .say { flex-basis: 100%; max-width: none; }   /* Florence's sentence has the whole width, so that it stays on one line and the picture keeps its height */
+/* the kit lays every canvas of the picture over all of it (.view canvas in kit.css), which also catches a canvas that is given to the shared sheets as a picture. Here it stays in its own frame (PENDING-EDITS.md, edit 5) */
+.view .ms-invite-pic > canvas, .view .ms-world-pic > canvas, .view .ms-front .paper > canvas, .view .ms-back .fact-pic > canvas { position: static; inset: auto; }
