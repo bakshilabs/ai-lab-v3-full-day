@@ -17,7 +17,7 @@ await new Promise((res) => server.listen(0, '127.0.0.1', res));
 const BASE = `http://127.0.0.1:${server.address().port}/concepts/discovery/demo.html`;
 await mkdir(OUT, { recursive: true });
 
-const SEVEN = ['a.notice', 'a.test', 'a.improve', 'b.notice', 'c.test', 'd.notice', 'e.improve'];   // seven found, eight not found (picture 6)
+const SEVEN = ['a.notice', 'a.test', 'a.improve', 'b.notice', 'c.test', 'd.notice', 'e.improve'];   // seven found; the eight others are not in the book (picture 6)
 const SHOTS = [
   { n: 1, name: 'empty-glass', q: '?disc=none' },
   { n: 2, name: 'award', q: '?disc=none', go: 'award', freeze: 330 },
@@ -25,15 +25,14 @@ const SHOTS = [
   { n: 4, name: 'full-glass', q: '?disc=all' },
   { n: 5, name: 'slip-right', q: '?disc=none&slip=right', go: 'award', freeze: 900 },
   { n: 6, name: 'book-seven-found', q: '', store: SEVEN, go: 'book' },
-  { n: 7, name: 'book-card-unlocked', q: '?disc=all&finished=1', go: 'book' },
-  { n: 8, name: 'fact-card', q: '?disc=all&finished=1', go: 'card', settle: 2200 },
+  { n: 7, name: 'book-all-found', q: '?disc=all&finished=1', go: 'book' },
 ];
 const SIZES = [[1280, 720], [1366, 768]];
 const only = process.argv[2] ? +process.argv[2] : 0;
 
 // the checks of section 1.8, run in the page on what the module drew
 const CHECK = () => {
-  const out = [], disc = [...document.querySelectorAll('.disc-glass, .disc-slip, .disc-book, .disc-fact, .disc-open')];
+  const out = [], disc = [...document.querySelectorAll('.disc-glass, .disc-slip, .disc-book, .disc-open')];
   const yellow = (c) => { const m = c.match(/\d+(\.\d+)?/g); if (!m) return false; const [r, g, b, a = 1] = m.map(Number); return a > 0.3 && r > 220 && g > 180 && b < 140; };
   for (const root of disc) for (const e of [root, ...root.querySelectorAll('*')]) { if (!e.getClientRects().length) continue; const cs = getComputedStyle(e);
     const own = [...e.childNodes].some((t) => t.nodeType === 3 && t.textContent.trim());
@@ -70,7 +69,6 @@ for (const [w, h] of SIZES) for (const s of SHOTS) {
       if (s.go === 'award') { await page.evaluate(() => window.demo.award()); await page.waitForTimeout(30);
         await page.evaluate((t) => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = Math.min(t, (a.effect.getComputedTiming().endTime || t)); } }, s.freeze); }
       if (s.go === 'book') { await page.evaluate(() => window.demo.disc.book()); await page.waitForTimeout(500); }
-      if (s.go === 'card') { await page.evaluate(() => { window.demo.card(); }); await page.waitForTimeout(s.settle); }
       const c = await page.evaluate(CHECK);
       await page.screenshot({ path: path.join(OUT, file), type: 'jpeg', quality: 86, timeout: 120000 });
       results.push({ file, faults: [...c.faults, ...errors], info: c.info }); files.push(file); console.log(`taken ${file}`); })()); await guard(ctx.close(), 30000).catch(() => {}); break;

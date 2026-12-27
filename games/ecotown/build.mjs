@@ -150,6 +150,8 @@ for (const page of ['leader.html', 'trailer.html']) if (fs.existsSync(path.join(
   want.push(...dirFiles('concepts/world/mars', (f) => (/\.(js|css)$/.test(f) || f === 'index.html') && !/^(demo|far-sheet)/.test(f)));   // the map of Mars (chapter 3)
   want.push('concepts/world/mars/WORDS-WRITTEN.md');   // Mars Landing's opening reads its sentence MM1 from this file while it runs
   want.push(...dirFiles('concepts/mars-chapter/shell', (f) => /\.(js|css)$/.test(f) && !/^demo/.test(f)));   // the Mars chapter's shared shell; the map uses far.js
+  want.push(...dirFiles('concepts/explorer', (f) => /\.(js|css)$/.test(f) && !/^demo/.test(f)));   // the shared Explorer code: the records and the catalogue, which the maps and the Mars shell import
+  want.push(...dirFiles('concepts/start-here', (f) => (/\.(js|css)$/.test(f) || f === 'offer.jpg' || f === 'index.html')));   // Game 0, "Start here": the check scripts, the demonstration page and the pictures stay out
   for (const d of ['instruct', 'discovery']) want.push(...dirFiles(`concepts/${d}`, (f) => /\.(js|css)$/.test(f) && !/^demo/.test(f)));
   for (const rel of want) { fs.mkdirSync(path.dirname(path.join(NEW, rel)), { recursive: true }); fs.copyFileSync(path.join(RD, rel), path.join(NEW, rel)); }
   console.log(`eco-town/: the nineteen games (Eco Town to Power City with Community Planners, Festival Frenzy to Rocket Base, Space Station to Mars Mayor), ${want.length} files`);

@@ -15,6 +15,12 @@
 .plates .plate.wsign.ch2 b { width: 24px; height: 24px; font-size: 14px; }
 .plates .plate.wsign.ch2 em { font-size: 14px; padding: 3px 7px 4px; }
 
+/* the sign to Game 0: a small board on a post with a flag. It is a yellow button like the other signs, and always still */
+.plates .plate.wsign.intro { pointer-events: auto; cursor: pointer; margin-top: -22px; padding: 6px 13px 7px; font-size: 16px; background-color: var(--ui-sun); border: 3px solid var(--ui-ink); border-radius: 8px; box-shadow: 0 4px 0 var(--ui-ink); color: var(--ui-ink); text-shadow: none; }
+.plates .plate.wsign.intro:hover { background-color: #ffdc78; }
+.wsign.intro .in-post { position: absolute; left: 50%; top: calc(100% + 3px); width: 7px; height: 22px; margin-left: -3px; background: var(--ui-ink); }
+.wsign.intro .in-flag { position: absolute; right: 12px; bottom: calc(100% + 2px); width: 3px; height: 20px; background: var(--ui-ink); } .wsign.intro .in-flag::after { content: ''; position: absolute; left: 3px; top: 0; border: 6px solid transparent; border-left: 14px solid #c8372e; border-right: 0; }
+
 /* the round house button and the words beside it under the pointer come from ../pressable/ (cornerButton with icon 'home' and says) */
 
 /* ---- the music button at the top right: a small still yellow button, never the next press ---- */

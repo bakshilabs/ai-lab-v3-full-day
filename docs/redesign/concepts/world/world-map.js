@@ -15,6 +15,7 @@ import { sky3, TICKS3 } from './mars/sky3.js';
 import { SIGN_AT2 as SIGN_AT_ALL, roundSign, MAP2 } from './signs2.js';
 import { arrive, mapLook } from './arrive.js';
 import { WORDS as W } from './words.js';
+import { word } from '../explorer/words.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, mix3 = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k);
 const smooth = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
@@ -59,6 +60,11 @@ if (CH2) for (const id of ALL) { const t = town(id), ch1 = CH3 || CHAPTER1.inclu
     p.el.innerHTML = `<b>${t.n}</b> <span>${t.name}</span> ${isDone ? `<em class="fin">${W.done}</em>` : isStarted ? `<em>${W.started}</em>` : isNext ? `<em>${W.next}</em>` : ''}`; }
   p.el.setAttribute('role', 'button'); p.el.onclick = () => go(id); signs[id] = p; }
 
+// ---- the way to Game 0, "Start here": a small yellow board on a post with a flag, on the grass at the lower left. It can always be pressed and never has the travelling outline ------
+const INTRO_AT = [CH3 ? -455 : CH2 ? -440 : -392, 0, 180];
+const intro = plate(s, '', INTRO_AT, 'town wsign nonum intro'); intro.el.innerHTML = `<i class="in-flag" aria-hidden="true"></i><span>${word('W-starthere-name')}</span><i class="in-post" aria-hidden="true"></i>`;
+intro.el.dataset.pressable = ''; intro.el.setAttribute('role', 'button'); intro.el.onclick = () => { if (going) return; going = true; const url = new URL('../start-here/index.html', location.href).href; window.world.went = url; if (!QS.has('nogo')) location.href = url; };
+
 // ---- the ribbon, the movers and the clouds, drawn at once (no cloud sequence here) -----------------------------------------------------------------
 const a = arrive({ THREE, scene: s, world, signs: (id) => signs[id], state: CH3 ? { done: ALL, here: null, chapter: 2 } : state, instant: true });
 const k3 = CH3 ? sky3({ s, plate, view: $('view'), state, map: true, words: W, onStation: () => { if (going) return; going = true; leave('station'); }, onMars: () => { if (going) return; going = true; location.href = new URL('mars/index.html', location.href).href; } }) : null;
@@ -79,7 +85,7 @@ s.tick = (t) => { const dt = lastT ? Math.min(0.25, t - lastT) : 0; lastT = t; w
   if (k3) k3.tick(t, dt, $('view').clientWidth, $('view').clientHeight); };
 
 // ---- a press on a sign: the camera dives towards that town for 0.8 seconds and the game opens ------------------------------------------------------
-function go(id) { if (going) return; going = true; for (const p of [...Object.values(signs), ...(k3 ? [k3.sign, k3.mars].filter(Boolean) : [])]) p.hide = true; const t = town(id), x = wx(t.c[0]), z = wz(t.c[1]);
+function go(id) { if (going) return; going = true; for (const p of [...Object.values(signs), intro, ...(k3 ? [k3.sign, k3.mars].filter(Boolean) : [])]) p.hide = true; const t = town(id), x = wx(t.c[0]), z = wz(t.c[1]);
   dive = { id, t: 0, from: { eye: [...s.eye], at: [...s.at], fov: s.fov }, to: { eye: [x, 60, z + 70], at: [x, 0, z], fov: 44 } }; }
 function leave(id) { const url = new URL(NAMES[id][1], location.href).href; window.world.went = url; if (!QS.has('nogo')) location.href = url; }
 

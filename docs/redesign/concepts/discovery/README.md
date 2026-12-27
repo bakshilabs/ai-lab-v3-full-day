@@ -2,10 +2,18 @@
 
 This folder carries out section 1 of `docs/redesign/BACKLOG-4-6-SHARED-PLAN.md` (12 December 2026) for Robot Farm, Wildlife Detective and Power City. It was built by an Opus builder from that plan without design decisions of its own. Like `../pressable/` and `../debrief/`, it depends on nothing else: without a game's own sounds it loads the level kit's sounds (`../level-kit/sound.js`) the first time a sound is wanted, and it is silent if the kit is not there.
 
+**Changed on 27 December 2026 (`docs/redesign/PART-2-SHARED-PLAN.md`, section 1.7).** These five points win over everything below that says otherwise, the copy of section 1.1 included.
+
+1. There is no fact card. The fact is on the back of the mission's postcard (`../explorer/reveal.js`). `factCard()` shows nothing and answers `'retired'`, so that a closing that still calls it goes straight on.
+2. There is no face-down card, no sentence about one, and no answer `'closed'`. The words `cardNotFinished`, `cardNeedsMore`, `cardNeedsBoth`, `keepCard` and `closedCard` are gone. A ledger that still has them is not harmed.
+3. The book lists only what was found. A discovery that is still open is not in it, and nothing says how many remain. A ledger's `clue` and `card` are no longer read.
+4. The book is opened from "My Discoveries" (`myDiscoveries()` in `../explorer/reveal.js`). Give `names` for its headings; without them a level has no heading.
+5. While a creative play is open (`<body data-creating>`, set by `../explorer/creative.js`), `found()` awards nothing and gives back `false`.
+
 The files:
 
-- `discovery.js` gives `glass()`, `found()`, `factCard()` and `discoveries()`, and `WORDS`, the module's own words (all placeholders or working names until the Sonnet writer's words are in; see `NEW-WORDS.md`).
-- `discovery.css` is the look of the glass, the award, the slip, the book and the card. A page loads it after `docs/redesign/ui/tokens.css`.
+- `discovery.js` gives `glass()`, `found()` and `discoveries()`, and `WORDS`, the module's own words (all placeholders or working names until the Sonnet writer's words are in; see `NEW-WORDS.md`).
+- `discovery.css` is the look of the glass, the award, the slip and the book. A page loads it after `docs/redesign/ui/tokens.css`.
 - `demo.html` is a page with the kit's band, a plain picture above it and buttons that call `found()` for a sample ledger of fifteen events. It takes `?disc=none`, `?disc=75` or `?disc=all`, `?finished=1` (the game's last level counts as played) and `?slip=right`.
 - `shots.mjs` takes the pictures of section 1.8 from the demo, runs that section's checks and makes `pictures/sheet.jpg`. Run it with `node docs/redesign/concepts/discovery/shots.mjs` (or with a picture number, to take one picture as a test).
 - `NEW-WORDS.md` lists every word the module shows, for the Sonnet writer.

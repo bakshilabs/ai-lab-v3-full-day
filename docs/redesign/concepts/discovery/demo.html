@@ -6,7 +6,7 @@
 <title>Discoveries demo</title>
 <!-- A demonstration of discovery.js and discovery.css (section 1.8 of docs/redesign/BACKLOG-4-6-SHARED-PLAN.md): the level kit's band, a plain picture above it, and buttons
      that call found() for a sample ledger of fifteen events. It is not part of any game. The words on the demo's own buttons, in Florence's band and in the sample ledger are
-     for the demo only; the module's words are placeholders until the Sonnet writer's words are in (NEW-WORDS.md).
+     for the demo only.
      For checking: ?disc=none, ?disc=75 or ?disc=all (the module's own), ?finished=1 (the game's last level counts as played), ?slip=right (the slip rises at the right). -->
 <link rel="stylesheet" href="../../ui/tokens.css">
 <link rel="stylesheet" href="../level-kit/kit.css">
@@ -30,7 +30,7 @@
 <body>
 <script type="module">
 import { $, btn, setTray, says, setPlace } from '../level-kit/shell.js';
-import { glass, found, factCard, discoveries } from './discovery.js';
+import { glass, found, discoveries } from './discovery.js';
 
 // a sample ledger in the form of section 1.1: five mini-game levels (1 to 5; the opening, 0, has none), each with 5, 5 and 10
 const LV = ['A', 'B', 'C', 'D', 'E'], KINDS = [['notice', 5, 'noticed'], ['test', 5, 'tested'], ['improve', 10, 'improved']];
@@ -56,10 +56,9 @@ const disc = discoveries(D, { map: row, button: (label, kind, onClick) => btn(la
 let lastId = null;
 const award = () => { const ev = D.events.find((e) => !disc.has(e.id)); if (!ev) return false; lastId = ev.id; return found(D, ev.id, { at: document.querySelector(`.t${ev.level}`) }); };
 const again = () => (lastId ? found(D, lastId, { at: document.querySelector('.t1') }) : false);
-const card = () => factCard(D, { finished: true, button: (label, onClick) => btn(label, 'sun', onClick) });
 says(['Demonstration page of the discovery glass. The buttons award the sample discoveries in order.']);
-setTray([btn('Award the next one', 'sun', award), btn('Award it again', '', again), btn('Closing card', '', card), btn('Start again', '', () => disc.reset())]);
-window.demo = { D, disc, award, again, card, found: (id, at) => found(D, id, { at }) };
+setTray([btn('Award the next one', 'sun', award), btn('Award it again', '', again), btn('Start again', '', () => disc.reset())]);
+window.demo = { D, disc, award, again, found: (id, at) => found(D, id, { at }) };
 </script>
 </body>
 </html>

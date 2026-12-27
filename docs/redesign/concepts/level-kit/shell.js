@@ -5,6 +5,7 @@
 // The page needs docs/redesign/ui/tokens.css and kit.css. This file puts the page together as soon as it is loaded.
 import { watchPressable, showTitle as pressTitle } from '../pressable/pressable.js';
 import { beep } from './sound.js';
+import { bandSpeaker } from '../explorer/speak.js';
 export const $ = (id) => document.getElementById(id);
 // What can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026). The kit is shared by Eco Town, City Streets and Sky Routes, so the revision
 // is turned on page by page: a page whose <html> element has the attribute data-press-kit gets the shared effects of ../pressable/ and the plain look of kit's press.css
@@ -55,6 +56,9 @@ if (PRESS_KIT) { const w = watchPressable({ press: PRESS, next: '[data-press-pic
   new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; again(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled', 'hidden', 'style'] }); again(); setInterval(again, 260); }
 // a press plays a small sound. Word buttons, colour squares and things a level already gives a sound of its own keep only theirs
 if (PRESS_KIT) document.addEventListener('click', (e) => { const b = e.target.closest('.btn, button.tok:not(.used), .press-corner-btn'); if (b && !b.disabled && !b.dataset.sound) beep(620, 0.05); }, true);
+
+// the speaker button on Florence's picture: a press reads her words aloud (../explorer/speak.js). On a device with no voice of its own there is no button
+bandSpeaker({ flo: $('flo'), say: $('say') });
 
 // Florence breathes: frames 0 to 3 of her sheet, three each second
 { let n = 0; setInterval(() => { n = (n + 1) % 4; $('flo').style.setProperty('--col', n); }, 333); }

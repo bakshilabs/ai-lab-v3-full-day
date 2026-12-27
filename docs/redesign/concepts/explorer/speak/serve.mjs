@@ -5,7 +5,7 @@ export const HERE = path.dirname(fileURLToPath(import.meta.url)), REPO = path.re
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
 export function overlay() { const files = new Map(); let laid = 0, there = 0;
   for (const [, name, old, now] of fs.readFileSync(path.join(HERE, '../PENDING-EDITS.md'), 'utf8').matchAll(/^## Edit \d+: `([^`]+)`$[\s\S]*?^Old:\n\n~~~js\n([\s\S]*?)\n~~~\n\nNew:\n\n~~~js\n([\s\S]*?)\n~~~$/gm)) { const f = path.join(REPO, name), t = files.get(f) ?? fs.readFileSync(f, 'utf8');
-    if (t.includes(now) && !old.includes(now)) { there++; continue; } if (t.split(old).length !== 2) throw new Error(`an edit to ${name} does not fit`); files.set(f, t.replace(old, () => now)); laid++; }
+    if (t.includes(now) && (!old.includes(now) || !t.includes(old))) { there++; continue; } if (t.split(old).length !== 2) throw new Error(`an edit to ${name} does not fit`); files.set(f, t.replace(old, () => now)); laid++; }
   return { files, laid, there }; }
 export async function serve() { const o = overlay(); console.log(`     ${o.laid} waiting edits laid over the files, ${o.there} already made`);
   const s = createServer(async (q, r) => { try { const p = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!p.startsWith(ROOT)) throw 0; const b = o.files.get(p) ?? await readFile(p); r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(b); } catch (e) { r.writeHead(404); r.end(); } });

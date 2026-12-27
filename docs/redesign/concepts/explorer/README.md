@@ -96,6 +96,12 @@ On the site with join codes it asks `/api/me` for the learner's id. When another
 
 `word('W-found-list')` gives the text of one id. The writer's text goes into `words-written.js` and nowhere else. A word that is not written yet gives an empty text and an error in the console, so that a child never sees an id, a bracket or a stand-in, and `words-check.mjs` fails until every word is there. Only Eco Town's concept label, `W-concept-eco`, is missing now; Eco Town's director asks for it as `R-concept`. Where the brief gave a word and the writer wrote a plainer one, the writer's is used.
 
+## The mission briefing card
+
+`await briefing({ id: 'robot', text: REWARDS.briefing })` from `briefing.js` shows the card over the game's own place, after its opening journey, and resolves when the child presses its button. It resolves at once if this attempt has had its briefing. The attempt is marked at the press, so a child who leaves before pressing meets the card again, and a replay shows it again. While it shows, `<body>` carries `data-brief="on"`; a game that draws lures in its picture stops them while that is there, and a game that gives its picture a fixed strip for Florence's band lets the picture fill the page.
+
+`node briefing-demo/check.mjs` checks the words, and `NODE_PATH=$(npm root -g) node briefing-demo/shots.mjs` takes the pictures and proves what the card does.
+
 ## Checking
 
 From this folder:

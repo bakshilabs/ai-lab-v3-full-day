@@ -22,8 +22,16 @@ let started = []; try { started = gamesStarted((k) => localStorage.getItem(k)); 
 const CHAPTERS = { town: ['Chapter 1', 'Build the Future City'], festival: ['Chapter 2', 'Bring the City to Life'], station: ['Chapter 3', 'Build on Mars'] };
 const P = progress(save, true, levels, finished, started); // no welcome film for now: the next thing is the first part not done after the last one finished (series.js progress)
 
+// Game 0, "Start here" (docs/redesign/PART-2-SHARED-PLAN.md, section 7.3). Its words are W-starthere-name and W-sh-card of docs/redesign/concepts/explorer/WORDS-WRITTEN.md
+const INTRO = 'eco-town/concepts/start-here/index.html'; if (new URLSearchParams(location.search).has('start-here')) location.replace(INTRO);
+let intro = null; try { intro = (JSON.parse(localStorage.getItem('explorer.v1') || 'null') || {}).startHere || null; } catch { /* storage off: not done */ }
+const introNext = !intro && PARTS.every((p) => P[p.id] === 'new' || P[p.id] === 'soon'); if (introNext) P.next = null;
+const introCard = `<section class="chapter" data-shot="town"><a class="card part nonum${introNext ? ' next' : ''}${intro === 'done' ? ' done' : ''}" data-part="start" href="${INTRO}">
+  <span class="nexttag">Next</span><img class="intro" src="img/home/start-here.webp" alt="" width="800" height="450"><h3>Start here</h3><div class="more"><div><p>Meet Florence and find out how to work with an AI, in five minutes.</p></div></div>
+  <div class="row2"><span class="state ${intro === 'done' ? 'done' : 'new'}" data-state="start">${LABEL[intro === 'done' ? 'done' : 'new']}</span><span class="arrow" aria-hidden="true">→</span></div></a></section>`;
+
 const chapHead = (p) => (CHAPTERS[p.id] ? `<div class="slot"><h2 class="chap"><span>${esc(CHAPTERS[p.id][0])}</span>${esc(CHAPTERS[p.id][1])}</h2>` : '');
-document.querySelector('[data-parts]').innerHTML = PARTS.map((p, i) => `<section class="chapter" data-shot="${p.id}" style="--i:${i}">${chapHead(p)}<a class="card part${typeof p.n === 'number' ? '' : ' nonum'}${p.soon ? ' soon' : ''}${P.next === p.id ? ' next' : ''}${P[p.id] === 'done' ? ' done' : ''}" data-part="${p.id}"${p.soon ? ' aria-disabled="true"' : ` href="${partHref(p, GAME)}"`}>
+document.querySelector('[data-parts]').innerHTML = introCard + PARTS.map((p, i) => `<section class="chapter" data-shot="${p.id}" style="--i:${i}">${chapHead(p)}<a class="card part${typeof p.n === 'number' ? '' : ' nonum'}${p.soon ? ' soon' : ''}${P.next === p.id ? ' next' : ''}${P[p.id] === 'done' ? ' done' : ''}" data-part="${p.id}"${p.soon ? ' aria-disabled="true"' : ` href="${partHref(p, GAME)}"`}>
   ${typeof p.n === 'number' ? `<span class="num" aria-hidden="true">${p.n}</span>` : ''}<span class="nexttag">Next</span>
   <h3>${esc(p.title)}</h3>${p.time ? `<span class="time">${esc(p.time)}</span>` : ''}<div class="more"><div><p>${esc(p.blurb)}</p></div></div>
   <div class="row2"><span class="state ${P[p.id]}" data-state="${p.id}">${esc(p.id === 'town' && P.town === 'started' && P.townNote ? `▶ ${P.townNote}` : p.id === 'town' && P.town === 'started' ? '▶ Carry on building' : LABEL[P[p.id]])}</span>${p.soon ? '' : '<span class="arrow" aria-hidden="true">→</span>'}</div></a>${chapHead(p) ? '</div>' : ''}</section>`).join('');

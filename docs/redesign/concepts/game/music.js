@@ -8,8 +8,9 @@ const PIECES = ['flowerbed-fields', 'summer-park', 'summer-sunday', 'eight-bit-m
 const KEY = 'eco-town-music', VOLUME = 0.22, FADE = 1.2;
 let AC = null, out = null, now = null, want = null; const BUF = {}; // want is the piece that should be playing, { name, vol }, or null
 let hidden = false; // the page is hidden: the music is paused, and nothing wakes it until the page shows again
+let low = false; // something is being read aloud: the music is at 30 per cent of its loudness
 let on = true; try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) { /* remembered nowhere: music is on */ }
-const ctx = () => { try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); out = AC.createGain(); out.connect(AC.destination); } if (AC.state === 'suspended' && !hidden) AC.resume(); } catch (e) { AC = null; } return AC; };
+const ctx = () => { try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); out = AC.createGain(); out.gain.value = low ? 0.3 : 1; out.connect(AC.destination); } if (AC.state === 'suspended' && !hidden) AC.resume(); } catch (e) { AC = null; } return AC; };
 const load = (name) => (BUF[name] = BUF[name] || fetch(new URL(`./music/${name}.mp3`, import.meta.url)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('no music')))).then((b) => AC.decodeAudioData(b)));
 const ramp = (g, v) => { try { const t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + FADE); } catch (e) { /* no sound */ } };
 function fadeOut() { if (!now) return; const { src, g } = now; now = null; try { ramp(g, 0); src.stop(AC.currentTime + FADE + 0.05); } catch (e) { /* already stopped */ } }
@@ -28,5 +29,10 @@ export const isOn = () => on;
 export function setOn(v) { on = !!v; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) { /* not remembered */ } if (on && want) start(want); else fadeOut(); }
 // the page is hidden (another tab, a minimised window) or shown again: the music pauses where it is and goes on from there
 export function hush(h) { hidden = !!h; if (!AC) return; try { if (hidden) AC.suspend(); else AC.resume(); } catch (e) { /* no sound */ } }
+// something is read aloud (../explorer/speak.js): all the music falls to 30 per cent in 0.3 seconds, and comes back in 0.6 seconds afterwards. speak.js tells it by the event
+// 'explorer:reading', which it also sends from inside a level's frame
+export function duck(v) { if (low === !!v) return; low = !!v; if (!AC) return; try { const t = AC.currentTime, g = out.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(low ? 0.3 : 1, t + (low ? 0.3 : 0.6)); } catch (e) { /* no sound */ } }
+if (typeof addEventListener === 'function') addEventListener('explorer:reading', (e) => duck(e.detail));
+export const loudness = () => (out ? out.gain.value : null); // for checking only
 // for checking only: what is playing now
 export const playing = () => (now && AC ? { name: now.name, vol: now.vol, gain: now.g.gain.value, state: AC.state, time: AC.currentTime } : null);

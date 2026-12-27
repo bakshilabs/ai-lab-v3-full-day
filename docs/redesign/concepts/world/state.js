@@ -34,6 +34,7 @@
 //                        before `here` and those finished on this device (never `here`); chapter 3; towns ORDER3; order EVERY
 //   chapter3Reached()    true when a chapter 3 game is finished or started on this device (or named in ?worlddone= / ?worldstarted=)
 //   chapter2Reached()    true when a chapter 2 game is finished or started on this device (or named in ?worlddone= / ?worldstarted=)
+import { finished, started } from '../explorer/catalogue.js';
 export const ORDER = ['eco', 'roads', 'sky', 'robot', 'wild', 'power'];
 export const CHAPTER1 = ['eco', 'plan', 'roads', 'sky', 'robot', 'wild', 'power'];
 export const ORDER2 = ['fest', 'inv', 'surp', 'port', 'resc', 'rock'];
@@ -42,50 +43,9 @@ export const ORDER3 = ['station', 'mland', 'mbase', 'mfarm', 'signal', 'mayor'];
 export const EVERY = [...ALL, ...ORDER3];
 export const chapterOf = (id) => (CHAPTER1.includes(id) ? 1 : ORDER2.includes(id) ? 2 : ORDER3.includes(id) ? 3 : null);
 
-// The tests below are copied from the start page, because a file under docs/redesign/concepts/ cannot import from games/:
-//   GAME_DONE and GAME_STARTED in games/ecotown/game/js/series.js (City Streets, Sky Routes, Robot Farm, Wildlife Detective, Power City), and for Eco Town
-//   the list 'eco-town-game-1' (games/ecotown/game/js/hub.js and progress() in series.js: six levels from 0 to 5 is done, one or more is started).
-// If the start page's tests change, change these to match.
-// chapter 3: every game keeps { done: [finished levels], complete: true or false }, written through ../mars-chapter/shell/attempt.js. A game that was completed once also has
-// once: true in <prefix>.rewards.v1, and stays finished here while the child replays it (../mars-chapter/chapter-play/REPAIR-PLAN.md, point 2)
-const KEY3 = { station: 'spacestation.game.v1', mland: 'marslanding.game.v1', mbase: 'marsbase.game.v1', mfarm: 'marsfarm.game.v1', signal: 'marssignal.game.v1', mayor: 'marsmayor.game.v1' };
-const table3 = (test) => Object.fromEntries(ORDER3.map((id) => [id, [KEY3[id], test]]));
-const steps = (v) => (Array.isArray(v) ? v : Array.isArray(v?.done) ? v.done : []);
-const ecoLevels = (v) => (Array.isArray(v) ? new Set(v.filter((i) => Number.isInteger(i) && i >= 0 && i < 6)).size : 0);
-const DONE = {
-  eco: ['eco-town-game-1', (v) => ecoLevels(v) >= 6],
-  plan: ['planners.game.v1', (v) => steps(v).includes(7)],   // Community Planners: its list of finished steps holds 7, the closing
-  roads: ['citystreets.game.v1', (v) => Number.isInteger(v) && v >= 7],
-  sky: ['skyroutes.game.v1', (v) => Array.isArray(v) && v.includes(6)],
-  robot: ['robotfarm.game.v1', (v) => Array.isArray(v) && v.includes(6)],
-  wild: ['wildlife.game.v1', (v) => Array.isArray(v?.done) && [0, 1, 2, 3, 4, 5, 6, 7].every((i) => v.done.includes(i))],
-  power: ['powercity.v1', (v) => Array.isArray(v?.done) && v.done.includes(6)],
-  // chapter 2: each game's own list of finished steps (its direction, section "The record"); finished when its last level, 6, is in that list.
-  // The directions say "a list"; a list kept as { done: [...] } is read too, until the joined games are built
-  fest: ['festival.game.v1', (v) => steps(v).includes(6)],
-  inv: ['inventions.game.v1', (v) => steps(v).includes(6)],
-  surp: ['opsurprise.game.v1', (v) => steps(v).includes(6)],
-  port: ['smartport.game.v1', (v) => steps(v).includes(6)],
-  resc: ['rescuecrew.game.v1', (v) => steps(v).includes(6)],
-  rock: ['rocketbase.game.v1', (v) => steps(v).includes(6)],
-  ...table3((v) => v?.complete === true),
-};
-const STARTED = {
-  eco: ['eco-town-game-1', (v) => ecoLevels(v) >= 1],
-  plan: ['planners.game.v1', (v) => steps(v).length >= 1],
-  roads: ['citystreets.game.v1', (v) => Number.isInteger(v) && v >= 1],
-  sky: ['skyroutes.game.v1', (v) => Array.isArray(v) && v.length >= 1],
-  robot: ['robotfarm.game.v1', (v) => Array.isArray(v) && v.length >= 1],
-  wild: ['wildlife.game.v1', (v) => Array.isArray(v?.done) && v.done.length >= 1],
-  power: ['powercity.v1', (v) => Array.isArray(v?.done) && v.done.length >= 1],
-  fest: ['festival.game.v1', (v) => steps(v).length >= 1],
-  inv: ['inventions.game.v1', (v) => steps(v).length >= 1],
-  surp: ['opsurprise.game.v1', (v) => steps(v).length >= 1],
-  port: ['smartport.game.v1', (v) => steps(v).length >= 1],
-  resc: ['rescuecrew.game.v1', (v) => steps(v).length >= 1],
-  rock: ['rocketbase.game.v1', (v) => steps(v).length >= 1],
-  ...table3((v) => Array.isArray(v?.done) && v.done.length >= 1),
-};
+// "Finished" and "started" are read by ../explorer/catalogue.js, the one place for every mission's tests. A mission that was completed once (`once: true` in <prefix>.rewards.v1) stays finished
+// here while the child replays it. The start page keeps a second copy in games/ecotown/game/js/series.js; ../explorer/done-agree.mjs fails when the two disagree.
+const DONE = finished, STARTED = started;
 // world.js id -> [start page id (series.js), the game's page from this folder (concepts/world/)]
 export const NAMES = {
   eco: ['town', '../game/index.html'],
@@ -110,9 +70,8 @@ export const NAMES = {
   mayor: [null, '../mars-mayor/game/index.html'],
 };
 
-const get = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };   // the device's memory may be off: nothing is finished
-const read = (table, ids = CHAPTER1) => ids.filter((id) => { const [key, test] = table[id]; try { return !!test(JSON.parse(get(key) || 'null')); } catch (e) { return false; } });
-const doneOf3 = () => ORDER3.filter((id) => { if (read(DONE, [id]).length) return true; try { return JSON.parse(get(KEY3[id].replace('.game.v1', '.rewards.v1')) || 'null')?.once === true; } catch (e) { return false; } });
+const read = (test, ids = CHAPTER1) => ids.filter((id) => test(id));   // the device's memory may be off: nothing is finished
+const doneOf3 = () => read(DONE, ORDER3);
 const fromQuery = (name) => { try { const q = new URLSearchParams(location.search); if (!q.has(name)) return null; return q.get(name).split(',').filter((id) => EVERY.includes(id)); } catch (e) { return null; } };
 
 export function worldState(here = null, { chapter } = {}) {
