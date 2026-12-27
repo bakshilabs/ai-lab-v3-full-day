@@ -196,7 +196,9 @@ async function guests(p) {
   await next(); await press(p, '[data-instruct="showme"]'); await sec(p, 6.7); await next();
   await drag('thin', 'trolley'); await sec(p, 0.6); await next(); await next('last'); await sec(p, 0.8);
   await length('short'); await waitHere(['dot', 'pop']); await sec(p, 1.5); await shot('2-porch');
-  const hear = async (id) => { await still(id); await clickXY(...await spot(id)); await sec(p, 0.6); };   // ask the visitors what they came for, as the level's own sample path does
+  const hear = async (id) => { await still(id); const at = await spot(id);
+    const on = await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.dataset.gp || e.className || e.tagName) : 'nothing'; }, at); await clickXY(...at); await sec(p, 0.6);
+    console.log(`  asked ${id} at ${at.map(Math.round)}, on ${on}`, JSON.stringify(await p.evaluate(() => window.discovery.got().filter((k) => /^pass/.test(k))))); };   // ask the visitors what they came for, as the level's own sample path does
   await hear('dot'); await hear('pop');
   await giveAll([['dot', 'thin', 'short'], ['pop', 'broad', 'always']]);
   await waitHere(['mabel']); await sec(p, 1.6); await hear('mabel'); await giveAll([['mabel', 'thin', 'short']], { click: true });

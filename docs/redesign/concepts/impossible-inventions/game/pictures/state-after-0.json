@@ -1,8 +1,0 @@
-{
- "explorer.v1": "{\"offered\":true}",
- "inventions.game.v1": "{\"done\":[0]}",
- "inventions.ride.seen": "1",
- "inventions.attempt.v1": "{\"n\":1,\"complete\":false,\"briefed\":true}",
- "inventions.v1": "{\"mark\":{\"paint\":\"teal\",\"stamp\":\"cog\"}}",
- "instruct:seen:inventions.opening.told": "1"
-}

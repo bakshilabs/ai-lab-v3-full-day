@@ -1,0 +1,16 @@
+{
+ "instruct:seen:inventions.crash.told": "1",
+ "instruct:seen:inventions.brief.told": "1",
+ "explorer.v1": "{\"offered\":true}",
+ "instruct:seen:inventions.opening.told": "1",
+ "inventions.attempt.v1": "{\"n\":1,\"complete\":false,\"briefed\":true}",
+ "inventions.discovery.v1": "{\"v\":1,\"got\":{\"brief.need\":1,\"brief.compare\":1,\"brief.solvable\":1,\"storm.assume\":1,\"storm.combine\":1,\"storm.reject\":1,\"build.inspect\":1,\"build.test\":1,\"build.revise\":1,\"crash.inspect\":1,\"crash.test\":1,\"crash.improve\":1,\"show.brief\":1,\"show.alt\":1,\"show.defend\":1},\"card\":0,\"told\":0}",
+ "instruct:seen:inventions.show.told": "1",
+ "instruct:seen:inventions.show.defence.told": "1",
+ "inventions.game.v1": "{\"done\":[0,1,2,3,4,5]}",
+ "instruct:seen:inventions.build.told": "1",
+ "inventions.ride.seen": "1",
+ "inventions.v1": "{\"mark\":{\"paint\":\"teal\",\"stamp\":\"cog\"},\"brief\":{\"who\":\"pickle\",\"need\":\"loft\",\"rules\":[\"quiet\",\"gentle\",\"stairs\"]},\"storm\":{\"rail\":[\"hoist\",\"crawler\",\"balloons\",\"pod\",\"basket\",\"tub\",\"cushion\",\"strap\"],\"out\":[\"rocketKennel\",\"boing\"]},\"build\":{\"wayUp\":\"hoist\",\"seat\":\"pod\",\"extras\":[\"strap\"],\"name\":[\"Sausage\",\"Lift\"]},\"crash\":{\"build\":{\"wayUp\":\"hoist\",\"seat\":\"pod\",\"extras\":[\"strap\",\"umbrella\"]},\"tested\":true},\"showdown\":{\"rosette\":\"made\"}}",
+ "instruct:seen:inventions.storm.told": "1",
+ "instruct:seen:inventions.brief.rules.told": "1"
+}

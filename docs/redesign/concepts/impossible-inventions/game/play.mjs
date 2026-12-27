@@ -31,7 +31,7 @@ const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.findIndex((
 const FROM = +opt('--from', 0), TO = +opt('--to', 6), [VW, VH] = String(opt('--size', '1280x720')).split('x').map(Number), RUN = opt('--run', `run-${Date.now()}`);
 const BACK = flag('--back'), CARELESS = flag('--careless'), WANDER = flag('--wander'), QUESTIONS = flag('--questions'), CLOSINGS = flag('--closings');
 const out = path.join(here, 'pictures', RUN); fs.mkdirSync(out, { recursive: true });
-const STATE = path.join(here, 'pictures', 'state.json');
+const STATE = path.join(here, 'pictures', CARELESS ? 'state-careless.json' : 'state.json');
 const GAME = `http://localhost:${PORT}/${folder}/index.html`, WORLD = `http://localhost:${PORT}/concepts/world/index.html`;
 const LEVELS = ['0-opening', '1-crazy-brief', '2-idea-storm', '3-frankenstein-builder', '4-crash-test', '5-inventor-showdown', '6-prize-giving'];
 const T0 = Date.now(), problems = [], shots = [], log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
@@ -123,8 +123,8 @@ async function closingPlay(mode = 'straight') { const sub = 6; let n = 0; const 
   const holds = async (name) => { const h = FL().locator('.tray [data-instruct="hold"]').first(); await h.waitFor({ state: 'visible', timeout: 180000 }); await sleep(500); await lp(name); for (let k = 0; k < 4 && await h.isVisible().catch(() => false); k++) { await h.click({ force: true, timeout: 5000 }).catch(() => {}); await sleep(1200); } };
   await inSeg('ride'); await sleep(4500); await lp('open');
   // the lantern answers only once the opening has settled (step 'open', not busy): wait for that, however slowly the page draws
-  for (let k = 0; k < 600 && !(await P.evaluate(() => !!(window.fair && window.fair.state && window.fair.state.step === 'open' && !window.fair.state.busy)).catch(() => false)); k++) await sleep(100);
-  const t = Date.now(); await fclick('lantern', 300); await sleep(2600); await lp('ride'); await holds('in-bed'); log(`  from the lantern to the photograph's view: ${((Date.now() - t) / 1000).toFixed(1)}s`);
+  for (let k = 0; k < 600 && !(await P.evaluate(() => !!(window.fair && window.fair.state && window.fair.state.step === 'open' && window.fair.state.view === 'court' && !window.fair.state.busy)).catch(() => false)); k++) await sleep(100);
+  const t = Date.now(); await sleep(1500); await fclick('lantern', 300); await sleep(2600); await lp('ride'); await holds('in-bed'); log(`  from the lantern to the photograph's view: ${((Date.now() - t) / 1000).toFixed(1)}s`);
   for (let k = 0; k < 900 && !(await P.evaluate(() => !!(window.fair.targets && window.fair.targets.shutter)).catch(() => false)); k++) await sleep(100); await sleep(900); await lp('photo');
   if ((await game(() => window.game.stage())) !== null) fail('the ending began before the photograph'); await fclick('shutter', 700); await lp('flash'); await tray('Go on').waitFor({ state: 'visible', timeout: 90000 }); await sleep(900); await lp('print');
   const kept = await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('inventions.postcard.v1') || 'null'); return v ? { rank: v.rank, kb: Math.round(v.jpeg.length / 1024) } : null; }); log(`  the kept photograph: ${JSON.stringify(kept)}`); if (!kept) fail('the photograph was not kept for the postcard');
