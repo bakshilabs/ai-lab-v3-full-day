@@ -1,0 +1,3 @@
+// node shot.mjs <file.jpg> [x]: the invitation's picture, 800 by 450, from index.html?shot=invite (x is how far along the street the two children are). It uses the same server as play.mjs, so the waiting edits are in it
+import { open } from './test-server.mjs'; const to = process.argv[2] || new URL('./invite.jpg', import.meta.url).pathname, h = await open({ width: 800, height: 450, port: 9566 });
+await h.p.goto(`${h.url}?shot=invite&fx=on${process.argv[3] ? `&x=${process.argv[3]}` : ''}`); await h.p.waitForFunction(() => window.shotReady === true); await h.p.waitForTimeout(300); await h.p.screenshot({ path: to, type: 'jpeg', quality: 88, timeout: 300000 }); console.log(h.errors.length ? h.errors : `made ${to}`); await h.close();
