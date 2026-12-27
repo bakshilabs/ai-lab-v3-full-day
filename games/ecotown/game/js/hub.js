@@ -1,4 +1,4 @@
-// The AI Lab start page (start.html): the twelve parts (chapter 1, then chapter 2), with what has been done so far. The welcome film was removed for now (owner, 8 Dec 2026).
+// The AI Lab start page (start.html): the nineteen parts in three chapters, with what has been done so far. The welcome film was removed for now (owner, 8 Dec 2026).
 // It reads the saved town on this device for the ticks. It sends nothing.
 // Motion: a live 3D island behind the page (js/home/island.js, loaded after the first paint), Florence as a sprite
 // that waves and points, a strip of the game's build films, and one screen per part that the island glides to.
@@ -14,17 +14,17 @@ let save = null, levels = 0;
 try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { /* storage off: everything shows as not started */ }
 // the new Eco Town game keeps the levels done in its own key (docs/redesign/concepts/game/game.js)
 try { const d = JSON.parse(localStorage.getItem('eco-town-game-1') || '[]'); levels = Array.isArray(d) ? new Set(d.filter((i) => Number.isInteger(i) && i >= 0 && i < 6)).size : 0; } catch { /* nothing remembered */ }
-// parts 2 to 12 are new games too, each keeping its own record on this device (series.js GAME_DONE): a finished game shows the same Done mark
+// the parts after Eco Town are new games too, each keeping its own record on this device (series.js GAME_DONE): a finished game shows the same Done mark
 let finished = []; try { finished = gamesDone((k) => localStorage.getItem(k)); } catch { /* storage off: nothing finished */ }
 // a game part-way through shows "Carry on" (series.js GAME_STARTED; docs/redesign/START-PAGE-STARTED-STATE.md)
 let started = []; try { started = gamesStarted((k) => localStorage.getItem(k)); } catch { /* storage off: nothing started */ }
-// the two chapters and the part each begins with (the names are the owner's)
-const CHAPTERS = { town: ['Chapter 1', 'Build the Future City'], festival: ['Chapter 2', 'Bring the City to Life'] };
-const P = progress(save, true, levels, finished, started); // no welcome film for now: the next thing is the first part not done
+// the three chapters and the part each begins with (the names are the owner's)
+const CHAPTERS = { town: ['Chapter 1', 'Build the Future City'], festival: ['Chapter 2', 'Bring the City to Life'], station: ['Chapter 3', 'Build on Mars'] };
+const P = progress(save, true, levels, finished, started); // no welcome film for now: the next thing is the first part not done after the last one finished (series.js progress)
 
 const chapHead = (p) => (CHAPTERS[p.id] ? `<div class="slot"><h2 class="chap"><span>${esc(CHAPTERS[p.id][0])}</span>${esc(CHAPTERS[p.id][1])}</h2>` : '');
-document.querySelector('[data-parts]').innerHTML = PARTS.map((p, i) => `<section class="chapter" data-shot="${p.id}" style="--i:${i}">${chapHead(p)}<a class="card part${p.soon ? ' soon' : ''}${P.next === p.id ? ' next' : ''}${P[p.id] === 'done' ? ' done' : ''}" data-part="${p.id}"${p.soon ? ' aria-disabled="true"' : ` href="${partHref(p, GAME)}"`}>
-  <span class="num" aria-hidden="true">${p.n}</span><span class="nexttag">Next</span>
+document.querySelector('[data-parts]').innerHTML = PARTS.map((p, i) => `<section class="chapter" data-shot="${p.id}" style="--i:${i}">${chapHead(p)}<a class="card part${typeof p.n === 'number' ? '' : ' nonum'}${p.soon ? ' soon' : ''}${P.next === p.id ? ' next' : ''}${P[p.id] === 'done' ? ' done' : ''}" data-part="${p.id}"${p.soon ? ' aria-disabled="true"' : ` href="${partHref(p, GAME)}"`}>
+  ${typeof p.n === 'number' ? `<span class="num" aria-hidden="true">${p.n}</span>` : ''}<span class="nexttag">Next</span>
   <h3>${esc(p.title)}</h3>${p.time ? `<span class="time">${esc(p.time)}</span>` : ''}<div class="more"><div><p>${esc(p.blurb)}</p></div></div>
   <div class="row2"><span class="state ${P[p.id]}" data-state="${p.id}">${esc(p.id === 'town' && P.town === 'started' && P.townNote ? `▶ ${P.townNote}` : p.id === 'town' && P.town === 'started' ? '▶ Carry on building' : LABEL[P[p.id]])}</span>${p.soon ? '' : '<span class="arrow" aria-hidden="true">→</span>'}</div></a>${chapHead(p) ? '</div>' : ''}</section>`).join('');
 document.querySelector('[data-version]').textContent = `Eco Town ${buildLabel()}`;
@@ -42,10 +42,14 @@ const scene = $('[data-scene]'), hero = $('.hero'), strip = $('[data-strip]'), c
 // Florence waves hello and points; she waves again when touched
 const flo = createFlorence($('[data-florence]'), { calm });
 
-// the picture strip: one picture of each of the twelve games, chapter 1 (games 1 to 6) in the first row and chapter 2 (games 7 to 12) in the second (img/home/tiles/twelve/)
-const TILES = ['01-eco-town', '02-city-streets', '03-sky-routes', '04-robot-farm', '05-wildlife-detective', '06-power-city', '07-festival-frenzy', '08-impossible-inventions', '09-operation-surprise', '10-smart-port', '11-rescue-crew', '12-rocket-base'].map((f) => `twelve/${f}`);
+// the picture strip: one picture of each of the nineteen games, a row for each chapter: chapter 1 with Community Planners second, chapter 2, chapter 3 (img/home/tiles/twelve/ and nineteen/)
+const TILES = [
+  ['twelve/01-eco-town', 'nineteen/01b-community-planners', 'twelve/02-city-streets', 'twelve/03-sky-routes', 'twelve/04-robot-farm', 'twelve/05-wildlife-detective', 'twelve/06-power-city'],
+  ['twelve/07-festival-frenzy', 'twelve/08-impossible-inventions', 'twelve/09-operation-surprise', 'twelve/10-smart-port', 'twelve/11-rescue-crew', 'twelve/12-rocket-base'],
+  ['nineteen/13-space-station', 'nineteen/14-mars-landing', 'nineteen/15-mars-base', 'nineteen/16-mars-farm', 'nineteen/17-mars-signal-crisis', 'nineteen/18-mars-mayor'],
+];
 const rows = $$('.strip .row');
-TILES.forEach((f, i) => { rows[i < TILES.length / 2 ? 0 : 1].insertAdjacentHTML('beforeend', `<div class="tile" style="background-image:url(img/home/tiles/${f}.webp)"></div>`); });
+TILES.forEach((row, i) => row.forEach((f) => rows[i].insertAdjacentHTML('beforeend', `<div class="tile" style="background-image:url(img/home/tiles/${f}.webp)"></div>`)));
 
 // the island: a still picture at once, the live one after the first paint
 let island = null, shot = 'hero';
@@ -57,9 +61,9 @@ function showStill(name) {
   for (const [n, img] of stills) img.classList.toggle('on', n === name);
 }
 const shiftFor = (s) => (tall() ? { x: 0, y: s === 'hero' ? 0.07 : -0.19, z: s === 'hero' ? 1.3 : 1.1 } : { x: s === 'hero' ? 0.22 : 0.24, y: 0, z: 1 });
-// the island has a camera shot and a still picture for the welcome and for every part, 1 to 12 (js/home/island.js SHOTS, tools/stills.mjs);
+// the island has a camera shot and a still picture for the welcome and for every part (js/home/island.js SHOTS, tools/stills.mjs);
 // the line "if (!ISLAND_SHOTS.includes(s)) s = 'power'" below is now only a safeguard
-const ISLAND_SHOTS = ['hero', 'town', 'drone', 'robots', 'roads', 'film', 'power', 'festival', 'inventions', 'surprise', 'port', 'rescue', 'rocket'];
+const ISLAND_SHOTS = ['hero', 'town', 'planners', 'drone', 'robots', 'roads', 'film', 'power', 'festival', 'inventions', 'surprise', 'port', 'rescue', 'rocket', 'station', 'mland', 'mbase', 'mfarm', 'signal', 'mayor'];
 function setShot(s) {
   if (!s) return; if (!ISLAND_SHOTS.includes(s)) s = 'power'; shot = s;
   scene.classList.toggle('at-hero', s === 'hero');

@@ -171,6 +171,7 @@ export function createIsland(canvas, { reduced = false } = {}) {
   const SHOTS = {
     hero: { t: [1.5, -2.5, 0.5], r: 40, phi: 1.14, th: 0.62 },
     town: { t: [7, 0, -1.8], r: 25, phi: 1.0, th: 0.95 },
+    planners: { t: [7, 0, -1.8], r: 29, phi: 0.85, th: 1.9 }, // Community Planners: Eco Town again, from another side (docs/redesign/START-PAGE-NINETEEN-PLAN.md)
     drone: { follow: 'drone', r: 21, phi: 1.12, th: 0.4 },
     robots: { follow: 'robot', r: 18, phi: 1.0, th: -0.35 },
     roads: { follow: 'car', r: 20, phi: 1.02, th: 1.4 },
@@ -183,6 +184,13 @@ export function createIsland(canvas, { reduced = false } = {}) {
     port: { t: [0, -2.5, 0], r: 60, phi: 0.9, th: 3.4 },
     rescue: { t: [0, -2.5, 0], r: 60, phi: 1.12, th: 4.0 },
     rocket: { t: [0, -2.5, 0], r: 60, phi: 0.9, th: 4.6 },
+    // chapter 3 (parts 13 to 18): the whole island from further off still, a new side for each card (docs/redesign/START-PAGE-NINETEEN-PLAN.md)
+    station: { t: [0, -2.5, 0], r: 72, phi: 0.95, th: 5.2 },
+    mland: { t: [0, -2.5, 0], r: 72, phi: 0.7, th: 5.8 },
+    mbase: { t: [0, -2.5, 0], r: 72, phi: 0.95, th: 6.4 },
+    mfarm: { t: [0, -2.5, 0], r: 72, phi: 0.7, th: 7.0 },
+    signal: { t: [0, -2.5, 0], r: 72, phi: 0.95, th: 7.6 },
+    mayor: { t: [0, -2.5, 0], r: 72, phi: 0.7, th: 8.2 },
   };
   let shot = 'hero'; const cam = { t: new THREE.Vector3(1.5, -1.5, 0.5), r: 70, phi: 1.2, th: 0.2, sx: 0, sy: 0 };
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 }; let heroP = 0, zoom = 1, shift = { x: 0, y: 0 }; let orbit = 0;

@@ -70,7 +70,8 @@
   .row { display: flex; gap: 18px; width: max-content; will-change: transform; }
   .row + .row { margin-top: 18px; }
   .row.r1 { transform: translateX(calc(-6% - var(--mp, 0) * 14%)) rotate(-2.5deg); } .row.r2 { transform: translateX(calc(-22% + var(--mp, 0) * 14%)) rotate(-2.5deg); }
-  .tile { position: relative; width: clamp(220px, 28vw, 400px); aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #cfe2c4 center / cover; box-shadow: 0 8px 0 #7a5a33, 0 26px 40px -22px rgba(59, 42, 30, .6), inset 0 0 0 3px var(--edge); transition: transform .4s var(--spring); }
+  .row.r3 { transform: translateX(calc(-10% - var(--mp, 0) * 14%)) rotate(-2.5deg); }
+  .tile { position: relative; width: clamp(200px, 24vw, 340px); aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #cfe2c4 center / cover; box-shadow: 0 8px 0 #7a5a33, 0 26px 40px -22px rgba(59, 42, 30, .6), inset 0 0 0 3px var(--edge); transition: transform .4s var(--spring); }
   .tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; }
   .tile video.playing { opacity: 1; }
   .tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--edge); pointer-events: none; }
@@ -97,6 +98,7 @@
   .part .arrow { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent, var(--green)); color: #fff; font-size: 1.5rem; font-weight: 800; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .18); transition: transform .4s var(--spring); }
   .part:hover .arrow { transform: translateX(6px) scale(1.08); }
   .part.done .num { color: var(--greend); }
+  .part.nonum h3, .part.nonum .time { grid-column: 1 / -1; }
   /* parts 2 to 6 are coming soon (owner, 25 Nov 2026): the card shows, but cannot be opened */
   .chapter.seen a.card.part.soon { opacity: .78; cursor: default; }
   .chapter.seen a.card.part.soon:hover, .chapter.seen a.card.part.soon:active { transform: none; box-shadow: 0 10px 0 #7a5a33, 0 40px 60px -30px rgba(59, 42, 30, .55), inset 0 0 0 2.5px var(--edge); }
@@ -153,8 +155,8 @@
   /* calm version: nothing moves on its own, nothing waits to be revealed; the island is a still picture per part */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
-    .hero header, .flo, .row.r1, .row.r2, .part .num { transform: none !important; opacity: 1 !important; }
-    .row.r1, .row.r2 { transform: rotate(-2.5deg) !important; } .row.r2 { margin-left: -12%; }
+    .hero header, .flo, .row.r1, .row.r2, .row.r3, .part .num { transform: none !important; opacity: 1 !important; }
+    .row.r1, .row.r2, .row.r3 { transform: rotate(-2.5deg) !important; } .row.r2 { margin-left: -12%; } .row.r3 { margin-left: -6%; }
     a.card.part, .chap { opacity: 1; transform: none; }
     a.card:hover, a.card:active, .tile:hover, .part:hover .arrow { transform: none !important; }
     .part .more { grid-template-rows: 1fr; opacity: 1; }
@@ -176,7 +178,7 @@
         <header>
           <span class="chip">A DELTAOPS LEARNING AI LAB</span>
           <h1>Eco Town, <span>today and tomorrow</span></h1>
-          <p>Children work with Florence, an AI helper, in twelve games across two chapters: “Build the Future City” and “Bring the City to Life”. Each game takes about an hour. A teacher guides each part.</p>
+          <p>Children work with Florence, an AI helper, in nineteen games. The games are in three chapters, “Build the Future City”, “Bring the City to Life” and “Build on Mars”. Each game takes about an hour. A teacher guides each part.</p>
           <p class="badge" data-badge></p>
         </header>
         <div class="foot">
@@ -186,6 +188,7 @@
       <div class="strip" data-strip aria-hidden="true">
         <div class="row r1"></div>
         <div class="row r2"></div>
+        <div class="row r3"></div>
       </div>
       <div class="parts" data-parts></div>
     </div>
