@@ -158,3 +158,13 @@ Stage 1 of `PART-2-PLAN.md`, "rewards and ending", was built on 27 December 2026
 **Left for later stages:** the Drone Playground with "Continue Creating" and its invitation, the new parts of the mini-games, and the new third question.
 
 **Scripts.** `play.mjs` plays the new order and writes `state-after-5.json` beside its pictures; `--from 7` plays the ending alone. `part2-check.mjs` holds the named checks 1 to 7, 9 and 10 and the check of the words. `careless.mjs`, `debrief-play.mjs` and the levels' own scripts follow the new order (`../levels/6-closing/play.mjs --seg` plays the two pieces; its `--feel` run was already out of date and was not repaired).
+
+**What was played**, in the cloud copy
+
+- **The whole game at 1280 by 720** (`play.mjs`): 0 page errors, and it ended with 90 found. Three times the label "Your first flight" had no free place on the finished map. The search in `unclutter()` now goes on until the label has a clear place as well as the signs, and the label may stand a little farther from its line. The finished map with three sets of pads, and the map after three levels, were then opened at both sizes without a notice. The whole game was not played again after that repair.
+- **The ending alone at 1366 by 768** (`play.mjs --from 7 --size 1366x768`): 0 page errors and no problems.
+- **`part2-check.mjs`**: over its runs every named check has passed at 1280 by 720 or at 1366 by 768, and all but two at both. Check 7 found a fault, now repaired: a child whose old record held the old closing too went past the ending. The two were faults of the script itself, now repaired. Check 4's look at the new attempt's opening has passed at 1280 by 720 only. Leaving during the farewell has passed at 1366 by 768 only; the script had expected the farewell again, where section 9.4 gives the three choices.
+- **The careless play, `debrief-play.mjs` (all its sizes) and the closing's `--seg`**: 0 page errors and no problems.
+- **The scripts of levels 0 to 5**, once each: 0 page errors, and each level earned the discoveries that section 11 asks for. Thirty in the Sky's script calls "Back to the sky" and "Keep this day" cut, because it measures the turning outline too. In the pictures both are whole.
+
+The contact sheet of the changed parts is `pictures/part2-stage1/sheet.jpg`. Sound, the read-aloud voice, smooth movement and glow could not be judged here.

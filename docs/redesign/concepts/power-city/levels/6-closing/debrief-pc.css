@@ -75,7 +75,7 @@ body.pc-debrief #ov > .port, body.pc-quiz #ov > .port, body.pc-debrief #ov > svg
 
 /* question 2: the Jar Hall's day with the hours, the two numbers of the evening, the two lines of words and the Old Engine */
 .pc-q .dq-ev svg.pc-day { max-height: 270px; }
-.pc-day .pc-hour { font: 700 17px var(--ui-body); fill: #f3ead8; }
+.pc-day .pc-hour { font: 700 21.6px var(--ui-body); fill: #f3ead8; }
 .pc-day .pc-big { font: 800 34px var(--ui-display); fill: #ffffff; }
 .pc-jar { transform-box: fill-box; transform-origin: center bottom; }
 .pc-bead { opacity: 0; }

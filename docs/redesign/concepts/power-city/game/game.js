@@ -146,7 +146,8 @@ const plateOff = (el) => el.classList.contains('away') || !!(window.game && wind
 setInterval(() => { const open = [...document.querySelectorAll('.plate.pcp.open')].filter((el) => !plateOff(el));
   document.querySelectorAll('.plate.pcp.pc-next').forEach((el) => { if (open.length !== 1 || el !== open[0]) el.classList.remove('pc-next'); });
   if (open.length === 1) open[0].classList.add('pc-next'); }, 250);
-watchPressable({ press: '.plate.pcp.open, .plate.pcp.played, #corner .btn', next: '.plate.pcp.pc-next', off: (el) => (el.matches('.plate') && plateOff(el)) || (el.closest('#corner') && !!(window.game && window.game.busy)) });
+// (Part 2) the band's own buttons under the postcard and the badge are marked too, and the yellow one is the next press
+watchPressable({ press: '.plate.pcp.open, .plate.pcp.played, #corner .btn, #tray .btn', next: '.plate.pcp.pc-next, #tray .btn.sun', off: (el) => (el.matches('.plate') && plateOff(el)) || (el.closest('#corner') && !!(window.game && window.game.busy)) });
 let titled = false;
 
 // ---- the camera of the map: low and close from the south-east, in blue evening light, drifting very slowly (DIRECTION.md section 7) --------------

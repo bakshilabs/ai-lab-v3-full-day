@@ -1,17 +1,17 @@
 {
  "storage": {
   "instruct:seen:robotfarm.harvest.told": "1",
-  "robotfarm.game.v1": "[0,1,2,3,4,5]",
+  "robotfarm.game.v1": "[0,1,2,3,4,5,6]",
   "instruct:seen:robotfarm.table.peppers.told": "1",
   "explorer.v1": "{\"offered\":true}",
   "instruct:seen:robotfarm.table.told": "1",
   "instruct:seen:robotfarm.table.purple.told": "1",
-  "robotfarm.rewards.v1": "{\"once\":true,\"shown\":false,\"attempt\":1,\"stamp\":true}",
-  "robotfarm.attempt.v1": "{\"n\":1,\"complete\":true,\"stage\":\"debrief\",\"briefed\":true}",
+  "robotfarm.rewards.v1": "{\"once\":true,\"shown\":true,\"attempt\":1,\"stamp\":true,\"complete\":true,\"badge\":\"robot-trainer\",\"postcard\":true,\"seen\":1}",
+  "robotfarm.attempt.v1": "{\"n\":1,\"complete\":true,\"stage\":\"over\",\"briefed\":true}",
   "instruct:seen:robotfarm.weeds.told": "1",
   "robotfarm.discovery.v1": "{\"v\":1,\"got\":{\"table.missing\":1,\"table.why\":1,\"table.lopsided\":1,\"weeds.shade\":1,\"weeds.mud\":1,\"doctor.look\":1,\"doctor.revise\":1,\"water.soil\":1,\"water.rain\":1,\"harvest.why\":1,\"harvest.test\":1,\"harvest.update\":1},\"card\":0,\"told\":0}",
   "instruct:seen:robotfarm.water.told": "1",
-  "robotfarm.v1": "{\"emblem\":\"bee\",\"table\":{\"book\":[{\"id\":\"ripe1\",\"label\":\"Ripe\"},{\"id\":\"green-medium\",\"label\":\"Not ripe yet\"},{\"id\":\"brown-medium\",\"label\":\"Rotten\"},{\"id\":\"ripe-small\",\"label\":\"Ripe\"},{\"id\":\"ripe-big\",\"label\":\"Ripe\"},{\"id\":\"half-medium\",\"label\":\"Not ripe yet\"},{\"id\":\"mouldy-medium\",\"label\":\"Rotten\"},{\"id\":\"green-small\",\"label\":\"Not ripe yet\"},{\"id\":\"m1\",\"label\":\"Ripe\"},{\"id\":\"m5\",\"label\":\"Rotten\"}],\"first\":{\"right\":8,\"wrong\":2,\"asked\":2},\"last\":{\"right\":12,\"wrong\":0,\"asked\":0},\"purple\":{\"right\":8,\"wrong\":0,\"asked\":0},\"tries\":4,\"firstBook\":[{\"id\":\"ripe1\",\"label\":\"Ripe\"},{\"id\":\"ripe2\",\"label\":\"Ripe\"},{\"id\":\"ripe3\",\"label\":\"Ripe\"},{\"id\":\"ripe4\",\"label\":\"Ripe\"},{\"id\":\"ripe5\",\"label\":\"Ripe\"},{\"id\":\"ripe6\",\"label\":\"Ripe\"},{\"id\":\"green-medium\",\"label\":\"Not ripe yet\"},{\"id\":\"brown-medium\",\"label\":\"Rotten\"}],\"firstTries\":2,\"peppers\":{\"first\":{\"right\":5,\"wrong\":3},\"last\":{\"right\":8,\"wrong\":0},\"swapped\":[\"s1\",\"s3\"],\"tries\":2}},\"weeds\":{\"firstTags\":[{\"row\":1,\"col\":6,\"label\":\"Pull\"},{\"row\":1,\"col\":7,\"label\":\"Pull\"},{\"row\":1,\"col\":8,\"label\":\"Pull\"}],\"firstWrong\":[{\"row\":3,\"col\":0,\"did\":\"pull\"},{\"row\":3,\"col\":1,\"did\":\"pull\"},{\"row\":3,\"col\":2,\"did\":\"pull\"},{\"row\":3,\"col\":3,\"did\":\"pull\"},{\"row\":3,\"col\":4,\"did\":\"pull\"},{\"row\":3,\"col\":5,\"did\":\"pull\"},{\"row\":3,\"col\":6,\"did\":\"pull\"},{\"row\":3,\"col\":7,\"did\":\"pull\"},{\"row\":3,\"col\":8,\"did\":\"pull\"},{\"row\":4,\"col\":3,\"did\":\"pull\"},{\"row\":3,\"col\":9,\"did\":\"pull\"}],\"tags\":[{\"row\":1,\"col\":6,\"label\":\"Pull\"},{\"row\":1,\"col\":7,\"label\":\"Pull\"},{\"row\":1,\"col\":8,\"label\":\"Pull\"},{\"row\":3,\"col\":9,\"label\":\"Keep\"},{\"row\":1,\"col\":3,\"label\":\"Pull\"},{\"row\":1,\"col\":4,\"label\":\"Keep\"},{\"row\":1,\"col\":0,\"label\":\"Keep\"}],\"pumpkin\":\"kept\",\"first\":{\"right\":5,\"cropsPulled\":10,\"weedsLeft\":0,\"asked\":3},\"last\":{\"right\":3,\"cropsPulled\":7,\"weedsLeft\":1,\"asked\":7},\"tries\":2},\"doctor\":{\"acts\":{\"A\":\"treat\",\"B\":\"leave\",\"C\":\"leave\",\"D\":\"watch\",\"E\":\"treat\",\"F\":\"leave\"},\"added\":[\"C\",\"E\"],\"first\":{\"spread\":2,\"wasted\":1},\"last\":{\"spread\":0,\"wasted\":0},\"second\":{\"sure\":3,\"sureWrong\":0,\"asked\":2},\"tries\":2},\"water\":{\"saturday\":[1,3,4,6],\"uses\":{\"weather\":true,\"probe\":false,\"colour\":false},\"sunday\":[],\"first\":{\"well\":4,\"thirsty\":1,\"flooded\":1},\"last\":{\"well\":3,\"thirsty\":3,\"flooded\":0,\"saved\":4},\"tries\":3,\"sundayUnsure\":[1,2,3,4,5,6],\"rainMoved\":[5,6]},\"harvest\":{\"ideas\":[\"crate\",\"rule\",\"camera\"],\"photos\":[{\"apple\":\"russet1\",\"label\":\"Ripe\"},{\"apple\":\"red-shade1\",\"label\":\"Ripe\"},{\"apple\":\"greening1\",\"label\":\"Ripe\"}],\"first\":{\"right\":6,\"thrown\":4,\"left\":2,\"rottenSent\":0},\"last\":{\"right\":12,\"thrown\":0,\"left\":0,\"rottenSent\":0},\"crates\":10,\"tries\":5}}",
+  "robotfarm.v1": "{\"emblem\":\"bee\",\"table\":{\"book\":[{\"id\":\"ripe1\",\"label\":\"Ripe\"},{\"id\":\"green-medium\",\"label\":\"Not ripe yet\"},{\"id\":\"brown-medium\",\"label\":\"Rotten\"},{\"id\":\"ripe-small\",\"label\":\"Ripe\"},{\"id\":\"ripe-big\",\"label\":\"Ripe\"},{\"id\":\"half-medium\",\"label\":\"Not ripe yet\"},{\"id\":\"mouldy-medium\",\"label\":\"Rotten\"},{\"id\":\"green-small\",\"label\":\"Not ripe yet\"},{\"id\":\"m1\",\"label\":\"Ripe\"},{\"id\":\"m5\",\"label\":\"Rotten\"}],\"first\":{\"right\":8,\"wrong\":2,\"asked\":2},\"last\":{\"right\":12,\"wrong\":0,\"asked\":0},\"purple\":{\"right\":8,\"wrong\":0,\"asked\":0},\"tries\":4,\"firstBook\":[{\"id\":\"ripe1\",\"label\":\"Ripe\"},{\"id\":\"ripe2\",\"label\":\"Ripe\"},{\"id\":\"ripe3\",\"label\":\"Ripe\"},{\"id\":\"ripe4\",\"label\":\"Ripe\"},{\"id\":\"ripe5\",\"label\":\"Ripe\"},{\"id\":\"ripe6\",\"label\":\"Ripe\"},{\"id\":\"green-medium\",\"label\":\"Not ripe yet\"},{\"id\":\"brown-medium\",\"label\":\"Rotten\"}],\"firstTries\":2,\"peppers\":{\"first\":{\"right\":5,\"wrong\":3},\"last\":{\"right\":8,\"wrong\":0},\"swapped\":[\"s1\",\"s3\"],\"tries\":2}},\"weeds\":{\"firstTags\":[{\"row\":1,\"col\":6,\"label\":\"Pull\"},{\"row\":1,\"col\":7,\"label\":\"Pull\"},{\"row\":1,\"col\":8,\"label\":\"Pull\"}],\"firstWrong\":[{\"row\":3,\"col\":0,\"did\":\"pull\"},{\"row\":3,\"col\":1,\"did\":\"pull\"},{\"row\":3,\"col\":2,\"did\":\"pull\"},{\"row\":3,\"col\":3,\"did\":\"pull\"},{\"row\":3,\"col\":4,\"did\":\"pull\"},{\"row\":3,\"col\":5,\"did\":\"pull\"},{\"row\":3,\"col\":6,\"did\":\"pull\"},{\"row\":3,\"col\":7,\"did\":\"pull\"},{\"row\":3,\"col\":8,\"did\":\"pull\"},{\"row\":4,\"col\":3,\"did\":\"pull\"},{\"row\":3,\"col\":9,\"did\":\"pull\"}],\"tags\":[{\"row\":1,\"col\":6,\"label\":\"Pull\"},{\"row\":1,\"col\":7,\"label\":\"Pull\"},{\"row\":1,\"col\":8,\"label\":\"Pull\"},{\"row\":3,\"col\":9,\"label\":\"Keep\"},{\"row\":1,\"col\":3,\"label\":\"Pull\"},{\"row\":1,\"col\":4,\"label\":\"Keep\"},{\"row\":1,\"col\":0,\"label\":\"Keep\"}],\"pumpkin\":\"kept\",\"first\":{\"right\":5,\"cropsPulled\":10,\"weedsLeft\":0,\"asked\":3},\"last\":{\"right\":3,\"cropsPulled\":7,\"weedsLeft\":1,\"asked\":7},\"tries\":2},\"doctor\":{\"acts\":{\"A\":\"treat\",\"B\":\"leave\",\"C\":\"leave\",\"D\":\"watch\",\"E\":\"treat\",\"F\":\"leave\"},\"added\":[\"C\",\"E\"],\"first\":{\"spread\":2,\"wasted\":1},\"last\":{\"spread\":0,\"wasted\":0},\"second\":{\"sure\":3,\"sureWrong\":0,\"asked\":2},\"tries\":2},\"water\":{\"saturday\":[1,3,4,6],\"uses\":{\"weather\":true,\"probe\":false,\"colour\":false},\"sunday\":[],\"first\":{\"well\":4,\"thirsty\":1,\"flooded\":1},\"last\":{\"well\":3,\"thirsty\":3,\"flooded\":0,\"saved\":4},\"tries\":3,\"sundayUnsure\":[1,2,3,4,5,6],\"rainMoved\":[5,6]},\"harvest\":{\"ideas\":[\"crate\",\"rule\",\"camera\"],\"photos\":[{\"apple\":\"russet1\",\"label\":\"Ripe\"},{\"apple\":\"red-shade1\",\"label\":\"Ripe\"},{\"apple\":\"greening1\",\"label\":\"Ripe\"}],\"first\":{\"right\":6,\"thrown\":4,\"left\":2,\"rottenSent\":0},\"last\":{\"right\":12,\"thrown\":0,\"left\":0,\"rottenSent\":0},\"crates\":10,\"tries\":5},\"supper\":{\"picks\":[\"closest-other\",\"carrot\",\"two-close\"],\"quiz\":[\"closest-other\",\"carrot\",\"two-close\"],\"done\":true}}",
   "robotfarm.opening.ride": "1",
   "instruct:seen:robotfarm.doctor.told": "1"
  },
@@ -65,6 +65,14 @@
    "firstAction": 14,
    "decisionList": 14,
    "seconds": 1428
+  },
+  "6": {
+   "moveOn": 4,
+   "decisions": 7,
+   "longestWait": 17.6,
+   "firstAction": 95.5,
+   "decisionList": null,
+   "seconds": 1261
   }
  },
  "signClicks": 5,
@@ -92,6 +100,10 @@
   [
    5,
    20.79870000000298
+  ],
+  [
+   6,
+   39.667
   ]
  ]
 }

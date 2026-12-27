@@ -25,6 +25,7 @@ let errors = 0;
 const open = async (W, H, query = '', rec = null) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(120000);
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE', m.text().slice(0, 300)); } });
   await p.addInitScript((r) => { try { localStorage.removeItem('powercity.v1'); if (r) localStorage.setItem('powercity.v1', r); } catch (e) { /* none */ } }, rec);
+  if (has('--voice')) { const v = await import('../../../explorer/speak/serve.mjs'); await p.addInitScript(v.pretend, { voices: v.VOICES, ms: 600, late: 0 }); }
   await p.addInitScript(() => { window.__snd = 0; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; for (const f of ['createOscillator', 'createBufferSource']) { const o = A.prototype[f]; A.prototype[f] = function (...a) { window.__snd++; return o.apply(this, a); }; } });
   await p.goto(`${URL}?fx=on${query ? '&' + query : ''}`); await p.waitForFunction(() => window.pc && window.pc.ready); await p.waitForTimeout(1200); await practise(p); return p; };
 let shotN = 0;
@@ -147,6 +148,9 @@ async function sheet(dir, cols = 4) { const d = path.join(OUT_AT, dir); if (!fs.
 
 try {
   if (has('--test')) { const p = await open(1280, 720); await shot(p, 'pictures/test', 'start'); await fitCheck(p, 'start'); await press(p, 'Run the day'); await p.waitForTimeout(6200); await shot(p, 'pictures/test', 'half-run'); await waitStep(p, 'choose', 30000); await p.waitForTimeout(600); await shot(p, 'pictures/test', 'result'); await fitCheck(p, 'result'); await p.close(); }
+  // --voice: only the result sheet with its speaker button, at both sizes (--1366: only the second)
+  else if (has('--voice')) { for (const [W, H] of [[1280, 720], [1366, 768]]) { if (has('--1366') && W !== 1366) continue; const p = await open(W, H, 'speed=2'); for (const [j, i] of [['trams', 3], ['glasshouses', 4], ['water', 5]]) { await clickAt(p, await plate(p, j)); await p.waitForTimeout(600); await clickAt(p, await hook(p, i)); await p.waitForTimeout(800); }
+    await press(p, 'Run the day'); await waitStep(p, 'choose', 200000); await p.waitForTimeout(7000); await shot(p, 'pictures/voice', `result-${W}`); await fitCheck(p, `result ${W}`); await p.close(); } }
   else if (has('--careless')) { await carelessPath('pictures/careless'); await sheet('pictures/careless'); }
   else if (has('--sizes')) { await sizes('pictures/sizes'); await sheet('pictures/sizes'); }
   else if (has('--drag')) { await dragTest('pictures/drag'); }

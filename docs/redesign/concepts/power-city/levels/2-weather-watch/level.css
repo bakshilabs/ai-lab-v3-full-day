@@ -163,3 +163,12 @@ body.cardsband:not(:has(.cards.res)) .band { height: 384px; min-height: 384px; }
 
 /* (Part 2, section 5) the shared speaker button stands on the corner of the row of result cards; the cards move 44 pixels to the right of it */
 .cards.res:has(> .spk-corner > .spk-btn) { padding-left: 44px; }
+
+/* (27 Dec 2026) the middle column of a result card is wide enough for "Forecaster's", so that it does not run into "The real day"; the three racks stay the same size */
+@media (min-width: 1101px) {
+  .cards.res .trio { gap: 4px; justify-content: space-between; }
+  .cards.res .mini { flex: 1 1 60px; align-items: center; }
+  .cards.res .mini.f { flex: 0 0 90px; }
+  .cards.res .mrack { width: 60px; }
+}
+@media (min-width: 1340px) { .cards.res .mrack { width: 68px; } }
