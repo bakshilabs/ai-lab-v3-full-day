@@ -9,9 +9,10 @@ import { makeAlive, sway, hop } from './alive.js';
 import { person, LOOKS } from './people.js';
 
 export const VIEW = { eye: [0, 1.9, 15], at: [0, 0.75, 0], fov: 34 };
-export const AT = { tree: [-6.2, -0.4], florence: [-3.0, 7.3], cart: [-0.9, 7.0], bench: [1.4, 0.6], shade: [-3.0, 0.45], sun: [1.3, 2.7], gate: [1.35, 4.8], swing: [5.2, -3.4], swingBench: [-0.4, -0.7], swingRoom: [2.9, 2.7], bed: [4.0, 5.1], pond: [9.4, -1.5], kids: [1.25, 0.9], granTree: [-4.4, -0.9] };
+export const AT = { tree: [-6.2, -0.4], florence: [-3.0, 7.3], cart: [-0.9, 7.0], bench: [1.4, 0.6], shade: [-3.0, 0.45], sun: [1.3, 2.7], gate: [1.35, 4.8], swing: [5.2, -3.4], swingBench: [-0.4, -0.7], swingRoom: [2.9, 2.7], bed: [4.0, 5.1], pond: [9.4, -1.5], kids: [1.25, -1.1], granTree: [-4.4, -0.9] };
 // how far a shadow falls for each metre of height, along x and z: at 10:30 and at 12:00
 const SHADOW = [[0.25, -0.85], [0.7, -0.2]];
+const NOON = 2;   // how much the light behind the child gains by midday, so that the houses are as bright at 12:00 as at 10:30
 const thud = () => { beep(150, 0.12); beep(95, 0.2, 'sine', 0.12); };
 
 export function buildPark(s) {
@@ -51,7 +52,7 @@ export function buildPark(s) {
   const sit = (o, x, y, z, q) => { o.position.set(x, y, z); o.userData.y0 = y; o.scale.setScalar(q); };
 
   // ---- the outlines on the grass: pale and still for a plan, strong yellow for a place that can be pressed ------------------------------------------------------------------
-  const outlines = [], outline = (x, z, w, d, press = false) => { const o = group(g, x, 0.02, z), m = M(press ? '#ffd84a' : '#fff0a6', { unlit: true, raw: true }), t = press ? 0.2 : 0.15, n = Math.round(w / 0.5), q = Math.round(d / 0.45); B(o, 0, 0, w, d, 0, 0.03, '#fff0a6', { op: press ? 0.3 : 0.34, unlit: true, raw: true });
+  const outlines = [], outline = (x, z, w, d, press = false) => { const o = group(g, x, 0.02, z), m = M(press ? '#ffd84a' : '#fff0a6', { unlit: true, raw: true }), t = press ? 0.32 : 0.15, n = Math.round(w / 0.5), q = Math.round(d / 0.45); B(o, 0, 0, w, d, 0, 0.03, '#fff0a6', { op: press ? 0.3 : 0.34, unlit: true, raw: true });
     for (let i = 0; i < n; i++) for (const sz of [-1, 1]) B(o, -w / 2 + (i + 0.5) * w / n, sz * d / 2, w / n * 0.68, t, 0.02, 0.09, '', { mat: m, shadow: false }); for (let i = 0; i < q; i++) for (const sx of [-1, 1]) B(o, sx * w / 2, -d / 2 + (i + 0.5) * d / q, t, d / q * 0.68, 0.02, 0.09, '', { mat: m, shadow: false }); outlines.push(o); return o; };
   const clearOutlines = () => { for (const o of outlines.splice(0)) g.remove(o); };
 
@@ -65,12 +66,14 @@ export function buildPark(s) {
   const drops = [0, 1, 2, 3, 4, 5, 6, 7].map(() => { const d = B(g, 0, 0, 0.14, 0.14, 0, 0.2, '#d9f4ff', { unlit: true, raw: true, shadow: false }); d.visible = false; return d; });
   const bikes = [0, 1].map((i) => { const b = group(g, 0, 0, 6.6 + i * 0.1); for (const z of [-0.52, 0.52]) for (const a of [0, Math.PI / 4]) { const w = group(b, 0, 0.36, z); w.rotation.x = a; B(w, 0, 0, 0.07, 0.6, -0.3, 0.6, '#2a3040'); } B(b, 0, 0, 0.08, 0.9, 0.56, 0.08, i ? '#2f8fb5' : '#d8503c'); B(b, 0, -0.28, 0.08, 0.08, 0.36, 0.5, '#4a556e'); B(b, 0, 0.42, 0.08, 0.08, 0.36, 0.64, '#4a556e'); B(b, 0, 0.42, 0.5, 0.08, 0.98, 0.07, '#4a556e'); B(b, 0, -0.28, 0.2, 0.3, 0.84, 0.08, '#2a3040');
     const r = person(b, { k: 0.84, skin: i ? '#f1c9a0' : '#8a5a3c', hair: '#3a2a1c', style: 'short', shirt: i ? '#ef8a3c' : '#4a9f8a', legs: '#33415f', shoes: '#ffffff', hat: null }); r.pose('ride', true); r.g.position.set(0, 0.24, -0.26); b.visible = false; b.rider = r; return b; });
+  // the yellow disc on the grass under Gran's feet, while she can be pressed
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.95, 40), new THREE.MeshBasicMaterial({ color: getComputedStyle(document.documentElement).getPropertyValue('--ui-sun').trim() || '#ffd257', transparent: true, opacity: 0.55, depthWrite: false })); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.03; disc.visible = false; g.add(disc);
   // the sun mark that shimmers over Gran while she sits in the sun
   const heat = group(g); { const y = M('#ffb02e', { unlit: true, raw: true }), c = group(heat); B(c, 0, 0, 0.34, 0.08, -0.17, 0.34, '', { mat: y, shadow: false }); for (let i = 0; i < 8; i++) { const r = group(heat); r.rotation.z = i * Math.PI / 4; B(r, 0, 0, 0.08, 0.06, 0.27, 0.16, '', { mat: y, shadow: false }); } } heat.visible = false;
 
   // ---- time: the sign, the sun and the haze of light move together ---------------------------------------------------------------------------------------------------------------------------
-  const time = (q) => { const x = SHADOW[0][0] + (SHADOW[1][0] - SHADOW[0][0]) * q, z = SHADOW[0][1] + (SHADOW[1][1] - SHADOW[0][1]) * q; s.sun.position.set(-x * 34, 34, -z * 34); s.sun.target.position.set(0, 0, 0); sign(630 + 90 * q); };
-  const k = { THREE, A, tree, pond, ducks, cart, THINGS, seat, folk, ball, bikes, patch, outline, clearOutlines, sign: sg, time, quiet: false, riding: null, heat, thud, clouds,
+  const time = (q) => { const x = SHADOW[0][0] + (SHADOW[1][0] - SHADOW[0][0]) * q, z = SHADOW[0][1] + (SHADOW[1][1] - SHADOW[0][1]) * q; s.sun.position.set(-x * 34, 34, -z * 34); s.sun.target.position.set(0, 0, 0); fill.intensity = 0.95 + NOON * q; sign(630 + 90 * q); };
+  const k = { THREE, disc, A, tree, pond, ducks, cart, THINGS, seat, folk, ball, bikes, patch, outline, clearOutlines, sign: sg, time, quiet: false, riding: null, heat, thud, clouds,
     onCart() { for (const [n, [x, y, z, q]] of Object.entries(ONCART)) sit(THINGS[n], AT.cart[0] + x, y, AT.cart[1] + z, q); },
     put(n, [x, z]) { sit(THINGS[n], x, 0, z, 1); },
     drop(sec, x, z) { drops.forEach((d) => { d.visible = true; }); return { frame(q) { drops.forEach((d, i) => { const a = i * 0.785; d.position.set(x + Math.cos(a) * q * 1.1, 0.1 + Math.sin(q * Math.PI) * (0.9 + (i % 3) * 0.25), z + Math.sin(a) * q * 0.8); }); }, end() { drops.forEach((d) => { d.visible = false; }); } }; },

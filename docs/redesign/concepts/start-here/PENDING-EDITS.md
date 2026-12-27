@@ -104,7 +104,7 @@ New:
 
 ## Edit 6: `games/ecotown/build.mjs`
 
-The built site gains Game 0 (builder G's file). `concepts/explorer/` is copied by the last edit of `../explorer/PENDING-EDITS.md`.
+The built site gains Game 0 (builder G's file). Its music, `concepts/game/music.js` and `concepts/game/music/summer-park.mp3`, is already copied by the lines for `concepts/game/`, so nothing more is needed for it. `concepts/explorer/` is copied by the last edit of `../explorer/PENDING-EDITS.md`.
 
 Old:
 
@@ -170,6 +170,38 @@ New:
 ~~~css
   .part.nonum h3, .part.nonum .time { grid-column: 1 / -1; }
   .part .intro { grid-column: 1 / -1; display: block; width: 100%; height: auto; border-radius: 16px; margin-bottom: 18px; }   /* the picture of Game 0's card */
+~~~
+
+## Edit 10: `docs/redesign/concepts/explorer/words.js`
+
+The two sentences of the proud plan (Builder A's files). Until this is made, `words.js` in this folder holds them and `../explorer/words-check.mjs` says that it does not know the two ids.
+
+Old:
+
+~~~js
+'W-sh-clue', 'W-sh-ask-2',
+~~~
+
+New:
+
+~~~js
+'W-sh-clue', 'W-sh-clue-f', 'W-sh-chosen', 'W-sh-ask-2',
+~~~
+
+## Edit 11: `docs/redesign/concepts/explorer/words-written.js`
+
+Old:
+
+~~~js
+  'W-sh-decide': 
+~~~
+
+New:
+
+~~~js
+  'W-sh-clue-f': 'That is a clue. Gran has just told us something that nobody had told me before, and now we can use it.',
+  'W-sh-chosen': 'You, a person, chose where the swing should go, and now the family is enjoying the park.',
+  'W-sh-decide': 
 ~~~
 
 ## One new picture for the start page

@@ -216,3 +216,16 @@ Each id ends with the mission’s id from section 1.3 of the plan. Eco Town’s 
 
 **W-sh-card.** The start page card.
 > Meet Florence and find out how to work with an AI, in five minutes.
+
+## Game 0, proud plan
+
+**W-sh-clue-f.** Florence, scene 4, while Gran’s clue card is close.
+> That is a clue. Gran has just told us something that nobody had told me before, and now we can use it.
+
+**W-sh-chosen.** Florence, scene 6, after the swing has hopped to the chosen place.
+> You, a person, chose where the swing should go, and now the family is enjoying the park.
+
+## Eco Town concept label
+
+**W-concept-eco.** Eco Town.
+> Testing an AI’s ideas
