@@ -64,6 +64,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const button = (cls, html, label, fn, into = layer) => { const b = el('button', cls, html); b.type = 'button'; if (label) b.setAttribute('aria-label', label); b.addEventListener('click', (e) => { e.stopPropagation(); fn(e); }); into.append(b); return b; };
 if (!FRAMED) cornerButton({ into: view, icon: 'map', says: W.map, label: W.map, buttonClass: 'btn', map: () => { location.href = '../../game/index.html'; } });
 glass(DISCOVERIES, { slip: 'top' });
+if (SEG) document.body.dataset.seg = SEG;   // in the ending the glass is out of sight until the farewell, as in ../../../explorer/explorer.css (level.css)
 clickSetup({ level: 'close', press: '.cl-can, .cl-ring', next: '.cl-next', title: 'Lights on the water', small: 'Smart Port', lures: false });
 let floNow = []; const flo = (l) => { floNow = [].concat(l).filter(Boolean); says(floNow); };
 life.label($('say'));

@@ -97,3 +97,6 @@ html, body { background: #1b2340; }
   box-shadow: 0 3px 8px rgba(20,28,48,.28); pointer-events: none; transform-origin: 50% 100%; animation: iiPop .22s ease-out; }
 .ii-bub::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -11px; margin-left: -10px; border: 11px solid transparent; border-bottom: 0; border-top-color: #fffdf7; }
 @keyframes iiPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+/* room for the read-aloud button at the corner of an opened small print (../../../explorer/speak.js): the first line begins to the right of it */
+.ii-ticket .fold:has(> .spk-corner > .spk-btn) .guess { text-indent: 22px; }
+.ii-ticket .fold:has(> .spk-corner > .spk-btn) { margin-top: 24px; }

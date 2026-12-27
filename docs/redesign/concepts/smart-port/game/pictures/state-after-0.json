@@ -1,6 +1,8 @@
 {
  "smartport.v1": "{\"flag\":{\"flag\":\"stripes\",\"inside\":\"bicycles\",\"first\":{\"moved\":0},\"last\":{\"moved\":3},\"tries\":2}}",
  "instruct:seen:smartport.opening.told": "1",
+ "explorer.v1": "{\"offered\":true}",
  "smartport.opening.ride": "1",
- "smartport.game.v1": "{\"done\":[0]}"
+ "smartport.game.v1": "{\"done\":[0]}",
+ "smartport.attempt.v1": "{\"n\":1,\"complete\":false,\"briefed\":true}"
 }

@@ -90,3 +90,6 @@ body[data-ss-view="change"] .ct-wall { opacity: 1; }
    the brief card hangs low enough (above) that a slip of four lines does not touch it */
 .disc-slip[data-side="top"] { top: 8px !important; translate: none !important; }
 .ii-bub.far::after { display: none; }
+/* room for the read-aloud button at the corner of a request card (../../../explorer/speak.js): the name and the first line begin to the right of it */
+.ss-card:has(> .spk-corner > .spk-btn) .nm { margin-left: 42px; }
+.ss-card:has(> .spk-corner > .spk-btn) .words { text-indent: 34px; }

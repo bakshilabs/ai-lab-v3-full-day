@@ -199,7 +199,8 @@ function placeHat() { if (!map || !hatEl) return; const v = new THREE.Vector3();
 // a click on Nook's hub (the clue shelf) looks through the cards one by one, each with the device that recorded it
 function hubAt() { if (!map) return null; const v = new THREE.Vector3(); map.house.hub.root.getWorldPosition(v); v.project(cam); return [(v.x + 1) / 2 * view.clientWidth, (1 - v.y) / 2 * view.clientHeight]; }
 function nextCard() { const cards = shelfOf(readRecord()); if (!cards.length) { hatEl.close(); snd('nook'); return; } cardAt = (cardAt + 1) % cards.length; const c = CARDS[cards[cardAt]] || {};
-  const el = hatEl.open({ device: c.device || '', text: c.text || '' }); el.classList.add('os-mapcard'); const [x, y] = hubAt(); el.style.left = `${Math.round(Math.min(view.clientWidth - 280, x + 60))}px`; el.style.top = `${Math.round(Math.max(70, y - 40))}px`; snd('tock'); }
+  const el = hatEl.open({ device: c.device || '', text: c.text || '' }); el.classList.add('os-mapcard'); const [x, y] = hubAt(), heardCard = !!el.querySelector('.spk-btn');   // its speaker button hangs on the corner, clear of the hat's words
+  el.style.left = `${Math.round(Math.min(view.clientWidth - (heardCard ? 312 : 280), x + 60))}px`; el.style.top = `${Math.round(Math.max(70, y - 40) + (heardCard ? 14 : 0))}px`; snd('tock'); }
 
 // ---- the tags: their state, and where they stand so that none touches another, the hat, the list or the buttons ------------------------------------
 function styleTags(M) { const next = nextTag(); for (const t of M.tags) { const i = t.i, st = has(i) ? 'played' : isOpen(i) ? 'open' : 'locked';
@@ -387,6 +388,6 @@ async function begin() { played = readDone();
   if (endingWaits('surp')) { setScene(empty); ending(); return; }
   if (m.everComplete() && (m.isComplete() || (!played.length && !m.briefed()))) { choices(); return; }
   if (has(0)) { showMap(); return; }
-  setScene(empty); if (!played.length && !m.briefed()) await offerStartHere({ name: W.title, then: location.href });
+  setScene(empty); if (!played.length && !m.briefed()) { app.classList.add('night'); await offerStartHere({ name: W.title, then: location.href }); }   // the house map's buttons and list stay out of sight behind the offer
   open(0, m.everComplete() ? 'journey=off' : ''); }
 start();

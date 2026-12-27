@@ -86,7 +86,7 @@ if (ats) { // single steps
   // the team, the flag and the box
   await button(p, 'Meet the team');
   // the mission briefing over the row of five agents, once in each attempt
-  await p.waitForSelector('.brief-card .brief-go', { timeout: 60000 }); await p.waitForTimeout(1500); await shot(p, 'briefing');
+  await p.waitForFunction(() => !!document.querySelector('.brief-card .brief-go'), null, { timeout: 90000 }); await p.waitForTimeout(1500); await shot(p, 'briefing');
   const bf = await p.evaluate(() => { const c = document.querySelector('.brief-card'), r = c.getBoundingClientRect(); return { step: window.port.step, text: c.innerText.replace(/\s+/g, ' '), cut: c.scrollHeight > c.clientHeight + 2 || r.top < 0 || r.bottom > innerHeight, bubble: document.querySelectorAll('.bubble:not([hidden])').length }; });
   note(`briefing: ${JSON.stringify(bf)}`); if (bf.cut) bad('the briefing card is cut off'); await press(p, '.brief-go');
   await p.waitForFunction(() => window.port.step === 'flag', null, { timeout: 60000 }); await p.waitForTimeout(800); await shot(p, 'team');

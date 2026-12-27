@@ -107,3 +107,15 @@ The reviewer's round 2 left two things to do: to put the town on the shared worl
 The openings of the other chapter 1 and chapter 2 games and of Space Station were each opened once on their map, with no page errors. "Skip the ride" on the opening's world map was pressed once by itself and leads to the yard. Movement, sound and glow were not judged by a person.
 
 **Still open.** The map in the Sky Routes opening gives every town a small sign, so Community Planners has one there too, with an empty round mark in front of its name. The site's build file does not copy this game yet, so the two must be released together, or the sign on the world map would lead to a missing page.
+
+## Part 2 shared parts
+
+The shared parts of Part 2 (`docs/redesign/PART-2-SHARED-PLAN.md`) were joined into Community Planners on 27 December 2026. Every sentence comes from the writers' files unchanged, and `mars-chapter/shell/part2-check.mjs` compares them word for word.
+
+- **Rewards.** `game/rewards-data.js` holds the postcard, badge, stamp fact, career sentence, briefing and invitation in one object, `REWARDS`, with `DISCOVERIES` and `NAMES`. It loads nothing in 3D, because the Passport reads it. The pictures are in `game/rewards/`.
+- **Opening.** The shared briefing card replaced the sheet on the wall of the hut. Florence's sentence W11 still stands in her band beneath it.
+- **Creative play.** My Dream Neighbourhood opens with the shared invitation in each visit, with the idea of the note on the deck as its optional challenge. The note is still on the deck.
+- **Ending.** The mission is complete at the end of the Square, and the stamp is settled then. The photograph, the debrief, the questions, the reveal and the goodbye go through `ending()`. `reward.js`, `finished.js` and `my-discoveries.js` are now short calls to the shared `reveal()`, `finishedChoices()` and `myDiscoveries()`. The postcard is still a photograph of the child's own neighbourhood. The Passport shows the ready-made one in `game/rewards/`.
+- **No longer used.** `game/reward.css`, `game/my-discoveries.css`, `game/my-discoveries.html`, `game/ledger.js` and the pictures of the old reward in `game/proofs.mjs` belong to the old stand-ins. They were left in place because nothing was to be deleted.
+- **How the game opens.** The page waits for `playerReady`, then `howToOpen()` chooses between the title, the map, the rest of the ending, the three choices, the creative play (`?open=create`) and the question about a replay (`?open=replay`). A new player is offered "Start here" once.
+- **A finished mission.** The three choices, "My Discoveries" and "Replay Mission" are the shared ones. The Future Earth Explorer badge comes by itself in the reveal of the last of the eighteen missions.

@@ -14,8 +14,11 @@ import { sfx, bed } from '../../yard/sounds.js';
 import { field, record, has, finish, quiz, saveQuiz, rewards, saveRewards, dream } from '../../yard/record.js';
 import { layer, still, sleep, film, filmAt, runFilm, pauseButton } from '../0-opening/frame.js';
 import { photoScene, schoolTime, crop, MAPSKY } from '../../game/photo.js';
-import { showReward } from '../../game/reward.js';
-import { settle } from '../../game/ledger.js';
+import { ownRewards, factPicture } from '../../game/reward.js';
+import { NAMES } from '../../game/rewards-data.js';
+import { reveal } from '../../../explorer/reveal.js';
+import { mission } from '../../../explorer/record.js';
+import { ending } from '../../../mars-chapter/shell/ending.js';
 import { RECS } from './records.js';
 import { story } from './story.js';
 import * as P from './pics.js';
@@ -28,7 +31,8 @@ const post = (m) => { try { if (parent !== window) parent.postMessage({ planners
 cornerButton({ into: view, map: () => post('map'), label: W.B.map });
 const S = story(REC, TEST ? null : has('polesYard') ? record().polesYard : null), { lay, el } = layer(), G = { step: '', moveOn: 0, decisions: 0, t0: performance.now(), firstAct: 0, done: false, order: null, right: 0, story: S };
 // the reward: what was earned is read from the device; played alone, or for a picture, ?stamp= says it
-glass(DISCOVERIES, { slip: 'top' }); if (!TEST && !rewards().done) saveRewards({ done: true, postcard: REC }); const STAMP = QS.has('stamp') ? QS.get('stamp') !== '0' : TEST ? false : settle(), CARD = (!TEST && rewards().postcard) || REC;
+glass(DISCOVERIES, { slip: 'top' }); const M = mission('plan'); if (!TEST && !M.isComplete()) M.complete(DISCOVERIES);   // the closing opened by itself; in the joined game the final challenge has already said so
+const card0 = () => { const p = rewards().postcard; return p && typeof p === 'object' ? p : null; }; if (!TEST && !card0()) saveRewards({ done: true, postcard: REC }); const STAMP = QS.has('stamp') ? QS.get('stamp') !== '0' : TEST ? false : M.stamped(), CARD = (!TEST && card0()) || REC; void NAMES;
 const setStep = (n) => { G.step = n; }, act = () => { G.decisions++; if (!G.firstAct) G.firstAct = performance.now(); }, flo = (t) => says([].concat(t || []));
 use({ into: view, say: says, tray: setTray, button: (label, kind, fn) => btn(label, kind === 'sun' ? 'sun' : 'small', fn), note: () => sfx('beep'), ding: () => sfx('glad') });
 let toys = null, bedOn = null; addEventListener('pointerdown', () => { bedOn ??= bed('summer'); }, { once: true });
@@ -38,7 +42,7 @@ const press = (label, id, beside = []) => new Promise((go) => { const from = per
 const held = async (words) => { setTray([]); if (!AT) await sleep(0.4); await hold([words], { say: (p) => says(p), tray: setTray, button: btn }); G.moveOn++; };
 
 // ---- 1. the photograph -------------------------------------------------------------------------------------------------------------------------------------------------
-let Y = null; function gather() { Y = photoScene(REC); Y.s.tick = (t, dt) => { Y.tick(t, dt); runFilm(t); }; setScene(Y.s); toys = makeAlive(Y.s, Y.things, { busy: () => !!filmAt() || !!document.querySelector('.dq-q, .dq-board, .cp-page, #album.on, .cp-rw') }); glassOn(true); flo(W.W215); setStep('gather'); }
+let Y = null; function gather() { Y = photoScene(REC); Y.s.tick = (t, dt) => { Y.tick(t, dt); runFilm(t); }; setScene(Y.s); toys = makeAlive(Y.s, Y.things, { busy: () => !!filmAt() || !!document.querySelector('.dq-q, .dq-board, .cp-page, #album.on, .ms-reveal') }); glassOn(true); flo(W.W215); setStep('gather'); }
 const album = el('div', 'album'), mine = el('div', '', 'snapshot'), first = el('div', '', 'snapshot'), flash = el('div', 'flash'), CROP = [250, 0, 780, 570];
 const put = (e, x, y, w, h, r = 0) => { Object.assign(e.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, transform: `rotate(${r}deg)` }); e.style.position = 'absolute'; };
 const RIGHT = [650, 74, 604, 446, 1], LEFT = [26, 74, 604, 446, -1];
@@ -81,7 +85,7 @@ async function ask(n) { const Q = askOf(n), right = Q.o.indexOf(0); G.order = Q.
 async function questions(from = 1) { for (let n = from; n <= S.count; n++) if (!(await ask(n))) break; G.moveOn++; }
 
 // ---- 6 and 7. the reward and the goodbye ------------------------------------------------------------------------------------------------------------------------------------------------------
-async function reward(at = '', stamp = STAMP) { glassOn(false); setStep('reward'); await showReward({ record: CARD, stamp, into: view, at, keep: !TEST, onStep: setStep }); G.moveOn++; }
+async function reward(at = '', stamp = STAMP) { glassOn(false); setTray([]); setStep('reward'); await new Promise((done) => { const r = reveal({ ...ownRewards(CARD), into: view, stamped: stamp, keep: TEST ? false : undefined, onDone: done }); window.reveal = r; if (stamp && at) r.press(); }); setTray([]); G.moveOn++; }
 // a child who has a dream neighbourhood sees it here, with its own lamps (level 6 keeps it, and its draw.js draws it)
 async function goodbye() { const D = TEST && !QS.has('dream') ? null : dream(), own = D?.from && Array.isArray(D.things) ? await import('../6-my-dream-neighbourhood/draw.js').catch(() => null) : null, V = pic(CAMERAS.map), s = V.use(lightScene('goodbye', { half: 46, focus: [0, 0, 0] })), site = own ? own.dreamSite(s, D.from, { night: true, folk: false, time: '20:45' }) : buildSite(s, { stage: 5, rec: REC, folk: false, time: '20:45' }), deck = buildDeck(s, V, { night: true }), mine = own?.makeDream(s, site, { night: true, V, deck }), sky = clouds(s, MAPSKY, { hex: '#8f8fc0', op: 0.6 }), greta = deck.greta; schoolTime(site, '20:45'); mine?.sync(D.things, { quiet: true }); const at = V.deep(1000, 575, 4.3); greta.root.position.set(at[0], greta.root.position.y, at[2]); greta.face(V.turn(at) - 0.2); greta.look(V.C.eye); greta.pose('stand');
   s.tick = (t, dt) => { site.tick(t, dt); sky.tick(t); greta.tick(t, dt); mine?.tick(t, dt); runFilm(t); }; setScene(s); toys?.stop?.(); toys = makeAlive(s, [...site.things, ...sky.things, ...asThings([greta])], { busy: () => !!filmAt() }); document.body.dataset.dq = ''; document.body.removeAttribute('data-dq'); glassOn(true); setStep('goodbye'); setTray([]);
@@ -93,7 +97,9 @@ async function prepare() { const l = [() => P.grey(), () => P.painted(REC), () =
 const box = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 window.yard = { G, get step() { return G.step; }, film: filmAt, targets: () => ({ buttons: Object.fromEntries([...document.querySelectorAll('button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && !e.disabled && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.press-corner, .dq-measure'); }).map((e) => [e.dataset.id || (e.dataset.card ? `card-${e.dataset.card}` : '') || (e.classList.contains('dq-ans') ? `answer-${[...e.parentNode.children].indexOf(e) + 1}` : '') || (e.dataset.instruct ? `instruct-${e.dataset.instruct}` : '') || (e.classList.contains('dq-on') ? 'on' : e.classList.contains('dq-skip') ? 'skip' : e.classList.contains('dq-hint') ? 'hint' : e.innerText), box(e)])) }), toys: () => (toys?.list || []).map((t) => { const p = new THREE.Vector3(); (t.hit || t.obj).getWorldPosition(p); const q = p.project(cam), r = view.getBoundingClientRect(); return { kind: t.kind, at: [r.left + (q.x + 1) / 2 * r.width, r.top + (1 - q.y) / 2 * r.height] }; }) };
 const pose = async () => { const how = QS.get('q') || (/-other$/.test(AT) ? 'other' : /-shown$/.test(AT) ? 'shown' : ''); if (!how) return; await sleep(0.5); const b = [...document.querySelectorAll('.dq-q > .dq-body .dq-ans')], wrong = b.filter((_, i) => i !== G.right); if (how === 'hint') document.querySelector('.dq-hint')?.click(); else if (how === 'yes') b[G.right].click(); else { wrong[0].click(); if (how === 'shown') { await sleep(1); wrong[1].click(); } } };
-if (AT) { gather(); const showed = { 'showed-goal': 'goal', 'showed-fix': 'fix', 'showed-wait': 'wait' }[AT];
+if (AT === 'fact-picture') { view.append(factPicture()); start(); } else if (AT) { gather(); const showed = { 'showed-goal': 'goal', 'showed-fix': 'fix', 'showed-wait': 'wait' }[AT];
   if (AT === 'gather') press(W.B.photo, 'photo'); else if (AT === 'photo') { photo(); poseMine(0); album.classList.add('on'); flash.remove(); setTray([]); } else if (AT === 'then-and-now') { thenNow(); press(W.B.next, 'on'); } else if (AT.startsWith('debrief')) debrief(AT === 'debrief' ? 1 : 2); else if (showed) held(W.SHOWED[showed]); else if (/^q\d/.test(AT)) { ask(+AT[1]); pose(); } else if (AT.startsWith('reward')) reward(AT.replace('reward-', '').replace('no-stamp', 'badge'), /stamp|fact/.test(AT) && !/no-stamp/.test(AT)); else if (AT === 'goodbye') goodbye(); start(); }
-else { const go = async () => { gather(); await press(W.B.photo, 'photo'); void prepare(); await take(); await press(W.B.next, 'on'); albumOff(); await debrief(); if (S.showed) { setStep(`showed-${S.showed}`); await held(W.SHOWED[S.showed]); } await questions(); await reward(); await goodbye(); }; void go(); start(); }
+else { const go = async () => { gather(); setTray([]); await ending({ id: 'plan', D: DISCOVERIES, keep: !TEST, steps: {
+  async debrief() { await press(W.B.photo, 'photo'); void prepare(); await take(); await press(W.B.next, 'on'); albumOff(); await debrief(); if (S.showed) { setStep(`showed-${S.showed}`); await held(W.SHOWED[S.showed]); } },
+  async questions() { flo([]); await questions(); }, reveal: () => reward(), farewell: () => goodbye() } }); }; void go(); start(); }
 let n = 0; const seen = () => { if (++n < 8) requestAnimationFrame(seen); else window.ready = true; }; requestAnimationFrame(seen); void SPEED;

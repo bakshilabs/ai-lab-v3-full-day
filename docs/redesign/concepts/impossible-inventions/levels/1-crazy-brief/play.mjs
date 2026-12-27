@@ -74,12 +74,12 @@ async function straight(again = false, second = false) {
 }
 
 // through an instruction run or a held sentence to its end, however slowly the page draws
-async function through() { for (let k = 0, still = 0; k < 60 && still < 3; k++) { const l = page.locator('.tray [data-instruct="next"], .tray [data-instruct="last"], .tray [data-instruct="hold"]').first(); if (await l.isVisible().catch(() => false)) { still = 0; await l.click({ force: true, timeout: 5000 }).catch(() => {}); await sleep(700); } else { still++; await sleep(500); } } }
+async function through() { for (let k = 0, still = 0; k < 150 && still < 3; k++) { const l = page.locator('.tray [data-instruct="next"], .tray [data-instruct="last"], .tray [data-instruct="hold"], .tray [data-instruct="showme"]').first(); if (await l.isVisible().catch(() => false)) { still = 0; await l.click({ force: true, timeout: 5000 }).catch(() => {}); await sleep(700); } else { still = await page.evaluate(() => !!document.body.dataset.instruct) ? 0 : still + 1; await sleep(500); } } }
 // the careless path, for ../../game/play.mjs --careless: the shortest way through the level, with nothing looked at that need not be
 async function careless() {
   await page.goto(URL0); await sleep(1800);
   await through();
-  await pullAndWait('c-nobody'); await lookAt('pickle', 4300); await pullAndWait('c-first', 4600);
+  await pullAndWait('c-nobody'); await lookAt('pickle', 4300); await clickAt('who:down', 300); await clickAt('need:down', 300); await pullAndWait('c-first', 4600);
   await through();
   await clickAt('ticket:sparkly', 700); await pullAndWait('c-sparkly');
   await through();

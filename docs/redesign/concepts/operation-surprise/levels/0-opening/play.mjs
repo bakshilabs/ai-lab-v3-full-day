@@ -28,7 +28,7 @@ const b = await chromium.launch({ timeout: 180000, args: process.platform === 'd
 const SLOW = process.platform === 'darwin' ? 1 : 10;   // the cloud copy draws one or two pictures a second: every limit is longer there
 const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
 const page = await ctx.newPage(); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', (e.stack || e.message).split('\n').slice(0, 4).join(' | ')); }); page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); });
-await page.route('**/game/index.html', (r) => r.abort());   // the house map of the joined game is not built yet: the last press stays on this page
+await page.route('**/game/index.html', (r) => r.fulfill({ status: 204 }));   // the last press would open the joined game: here it stays on this page
 let n = 0;
 const sleep = (ms) => page.waitForTimeout(ms);
 async function shot(name, o = {}) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); await check(name, o); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }

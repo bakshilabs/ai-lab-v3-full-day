@@ -196,12 +196,15 @@ async function guests(p) {
   await next(); await press(p, '[data-instruct="showme"]'); await sec(p, 6.7); await next();
   await drag('thin', 'trolley'); await sec(p, 0.6); await next(); await next('last'); await sec(p, 0.8);
   await length('short'); await waitHere(['dot', 'pop']); await sec(p, 1.5); await shot('2-porch');
+  const hear = async (id) => { await still(id); await clickXY(...await spot(id)); await sec(p, 0.6); };   // ask the visitors what they came for, as the level's own sample path does
+  await hear('dot'); await hear('pop');
   await giveAll([['dot', 'thin', 'short'], ['pop', 'broad', 'always']]);
-  await waitHere(['mabel']); await sec(p, 1.6); await giveAll([['mabel', 'thin', 'short']], { click: true });
+  await waitHere(['mabel']); await sec(p, 1.6); await hear('mabel'); await giveAll([['mabel', 'thin', 'short']], { click: true });
   await giveAll([['cousins', 'thin', 'party'], ['okoro', 'middle', 'short']]); await sec(p, 0.5); await shot('2-ready');
   await pressText(p, 'Open the front door'); await sec(p, 5); await shot('2-run');
   await until(p, () => window.surprise.step === 'tuesday'); await sec(p, 1.5);
   await next('hold'); await until(p, () => window.surprise.step === 'result'); await sec(p, 4); await shot('2-result');
+  await press(p, '[data-gp="face-pop"]'); await sec(p, 0.8); await press(p, '[data-gp="face-mabel"]'); await sec(p, 1); await shot('2-two-trails');
   await pressText(p, 'Change the bands'); await sec(p, 1);
   await giveAll([['pop', 'thin', 'short'], ['mabel', 'thin', 'party'], ['okoro', 'thin', 'short']]);
   await pressText(p, 'Open the front door'); await until(p, () => window.surprise.step === 'tuesday'); await sec(p, 1.5);
@@ -279,7 +282,8 @@ async function countdown(p) {
   await until(p, () => !!document.querySelector('[data-instruct="next"]'), null, 60000); await sec(p, 0.6);
   await next(); await press(p, '[data-instruct="showme"]'); await sec(p, 2.6); await until(p, () => !!document.querySelector('[data-instruct="next"]'), null, 20000); await sec(p, 0.4);
   await next(); await next(); await next('last'); await sec(p, 0.6);
-  await press(p, '.os-vision button'); await sec(p, 0.6);
+  if (!/is on/.test(await p.locator('.os-vision').first().innerText())) { await press(p, '.os-vision button'); await sec(p, 0.6); }   // "Show me" may have turned it on already
+  await press(p, sc('ring-music')); await sec(p, 0.5); await press(p, sc('ring-peep')); await sec(p, 0.5); await press(p, sc('ring-meter')); await sec(p, 0.8); await shot('5-cards'); await press(p, sc('ring-meter'));   // three cards looked at, as the level's own sample path does
   await setChip('music', 'speakers'); await setChip('peep', 'chime'); await sec(p, 0.4); await shot('5-set');
   await press(p, sc('start')); await sec(p, 1.0); await shot('5-run-starts');
   // the half hour: whatever the house asks is answered as the level's sample path answers it (the questions depend on the record of the levels before)
@@ -296,6 +300,7 @@ async function countdown(p) {
   // round 3: the ending is seen inside the Sun Room
   if (!await p.evaluate(() => document.body.classList.contains('sc-sun'))) problem('Surprise Countdown: the ending is not in the Sun Room');
   await press(p, `#tray ${sc('next')}`); await until(p, () => window.surprise.step === 'result' && !!document.querySelector('#tray [data-sc="go-on"]'), null, 120000); await sec(p, 0.6); await shot('5-result');
+  await press(p, sc('pic-0')); await sec(p, 0.5); await press(p, sc('pic-1')); await sec(p, 1.0); await shot('5-result-closer');
   const a = await p.evaluate(() => window.surprise.agree && window.surprise.agree()); console.log('  the counts agree:', JSON.stringify(a)); if (a && !a.ok) problem('Surprise Countdown: the counts do not agree');
   await press(p, sc('go-on')); await sec(p, 1.0); await until(p, () => !!document.querySelector(`#tray button`), null, 60000); await sec(p, 1.5); await shot('5-end');
 }

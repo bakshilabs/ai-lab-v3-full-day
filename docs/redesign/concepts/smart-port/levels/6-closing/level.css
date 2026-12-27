@@ -131,3 +131,6 @@
 /* on a question screen Florence's band holds only "Skip the questions" and "Give me a hint", and the discovery glass at the band's left lay over
    "Skip the questions"; it is hidden while a question is open, as in Festival Frenzy's finale (a notice never covers something that can be pressed) */
 body[data-dq="on"] .disc-glass { visibility: hidden; }
+
+/* the piece ?seg=debrief of the ending: the discovery glass is out of sight until the farewell, the same in every mission */
+body[data-seg="debrief"] .disc-glass { display: none; }

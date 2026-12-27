@@ -64,3 +64,27 @@ The new line to put before it is:
 ```
 
 This line has not been run in the build.
+
+## From the builder of the six Mars games and Community Planners
+
+All seven games now load `explorer/player.js` first, and each has `game/rewards-data.js` and its pictures in `game/rewards/`. Each game answers `?open=create` and `?open=replay`.
+
+### For the builder of the start page and the build
+
+These new files are loaded by the games and must be in the built site. Please check that the build's own search finds them:
+
+- `docs/redesign/concepts/mars-chapter/shell/ending.js` and `docs/redesign/concepts/mars-chapter/shell/opening.js`
+- `docs/redesign/concepts/mars-base/hab/stripes.js`
+- `docs/redesign/concepts/mars-mayor/city/emblem-pics.js`
+- `docs/redesign/concepts/mars-signal-crisis/game/rewards-art.js`
+- `game/rewards-data.js` and the pictures in `game/rewards/` of all seven games
+
+Four files of Community Planners are no longer loaded by anything and may stay out of the built site: `game/reward.css`, `game/my-discoveries.css`, `game/my-discoveries.html` and `game/ledger.js`. They were left in place because nothing may be deleted in this step.
+
+### For the builder of the Passport and the maps
+
+The seven games are ready for the Passport, but its list, `docs/redesign/concepts/explorer/rewards-ready.js`, is outside my folders, so I have not changed it. `ready.mjs --check` says the list is out of date. Please run this:
+
+```
+node docs/redesign/concepts/explorer/passport/ready.mjs
+```

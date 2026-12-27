@@ -135,7 +135,7 @@ cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.toMap, says: W.
 // what can be pressed on the map: the boards that can be played, and the small buttons; the one next press is the board
 // of the first level open and not yet played
 const boardOff = (el) => el.classList.contains('away') || busy;
-watchPressable({ press: '.plate.spb.open, .plate.spb.played, #corner .btn', next: '.plate.spb.sp-next', off: (el) => (el.matches('.plate') && boardOff(el)) || (!!el.closest('#corner') && busy) });
+watchPressable({ press: '.plate.spb.open, .plate.spb.played, #corner .btn, #tray .btn', next: '.plate.spb.sp-next, #tray .btn.sun', off: (el) => (el.matches('.plate') && boardOff(el)) || (!!el.closest('#corner') && busy) });
 
 // ---- the port map scene ----------------------------------------------------------------------------------------------------------------------------
 // PROUD-PLAN item 6: lower, from a high corner over the sea, with the sky let in (was eye 10, 46, 62, at -16, 4, -4, fov 42)
@@ -396,6 +396,6 @@ else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1);
 else if (endingWaits('port') || (m.isComplete() && m.stage() === 'farewell')) { setScene(empty); runEnding(); }
 else { played = readDone(); if (played.includes(0)) showMap(); else { setScene(empty); beginGame(); } }
 // a game of which nothing has been played: the offer of the introduction to a new player, then the opening; a later attempt begins on the quay
-async function beginGame() { if (m.attempt() > 1) { open(0, 'at=told1', true); return; } await offerStartHere({ name: W.title, then: location.href }); open(0, '', true); }
+async function beginGame() { if (m.attempt() > 1) { open(0, 'at=told1', true); return; } document.body.classList.add('sp-sheet'); await offerStartHere({ name: W.title, then: location.href }); document.body.classList.remove('sp-sheet'); open(0, '', true); }   // the map's buttons are out of sight behind the offer
 start();
 void fit; void resize; void sq;

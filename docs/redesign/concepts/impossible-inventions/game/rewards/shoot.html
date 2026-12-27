@@ -16,12 +16,12 @@ const frames = (n) => new Promise((ok) => { const a = window.frames_ || 0, w = (
 const done = async () => { window.hold = true; await frames(3); window.shotReady = true; };
 
 if (shot === 'postcard') { // the fair photograph of the ready-made record, half a second into the cheer, with the camera that the child's own photograph has
-  const [{ makeWorld, CAM }, record, { HOURS }] = await Promise.all([import('../../levels/6-prize-giving/scene.js'), import('../../yard/record.js'), import('../../yard/layout.js')]);
+  const [{ makeWorld, CAM, POSTCARD_SHIFT }, record, { HOURS }] = await Promise.all([import('../../levels/6-prize-giving/scene.js'), import('../../yard/record.js'), import('../../yard/layout.js')]);
   if (q.has('hour')) HOURS.prize = q.get('hour') === 'showdown' ? HOURS.showdown : +q.get('hour');
   const B = record.READY.build, Wd = makeWorld({ paint: 'teal', stamp: 'cog', name: `The ${B.name[0]} ${B.name[1]}` });
   Wd.setInvention({ wayUp: 'hoist', seat: 'pod', extras: ['strap', 'umbrella'] }); setScene(Wd.s); Wd.restPose(); Wd.photoView();
   // the scene's own camera keeps the photograph's whole width in a picture of this shape, so that everybody is in it
-  Wd.setCam({ ...CAM.photo, ...(q.has('cam') ? JSON.parse(q.get('cam')) : {}) });
+  Wd.setCam(CAM.photo); { const own = Wd.s.camera, A = innerWidth / innerHeight, SH = q.has('shift') ? +q.get('shift') : POSTCARD_SHIFT; Wd.s.camera = (c) => { c.aspect = A; own(c); c.setViewOffset(1, 1, 0, -SH / 2, 1, 1); c.aspect = A; }; }
   // the Sausage Lift itself on the ground at the end of the row, beside its name, so that everybody stands round it (it hangs on the tower in the level)
   { Wd.inv.root.parent.visible = false; const { invention } = await import('../../yard/parts.js'), I = invention(Wd.yard.root, { wayUp: 'hoist', seat: 'pod', extras: ['strap', 'umbrella'] }, { scale: q.has('sc') ? +q.get('sc') : 0.46 }); I.root.position.set(...(q.has('inv') ? JSON.parse(q.get('inv')) : [-4.45, 0, -5.5])); I.root.rotation.y = q.has('ry') ? +q.get('ry') : -0.35; }
   // the rosette of the ready-made record, pinned to the corner of the name board, without its words

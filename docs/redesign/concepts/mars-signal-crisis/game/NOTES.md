@@ -114,3 +114,14 @@ This follows the section "Round 2" of `PROUD-PLAN.md`, point by point.
 - `levels/3-relay-repair/level.js`: `seen: KEEP ? 'marssignal.relay.told' : null` became `seen: KEEP ? runKey('marssignal', 'marssignal.relay.told') : null`.
 - `levels/1-signal-chase/level.js`: `seen: KEEP ? 'marssignal.chase.told' : null` became `seen: KEEP ? runKey('marssignal', 'marssignal.chase.told') : null`.
 - `levels/4-false-orders/level.js`: `seen: KEEP ? 'marssignal.orders.told' : null` became `seen: KEEP ? runKey('marssignal', 'marssignal.orders.told') : null`.
+
+## Part 2 shared parts
+
+The shared parts of Part 2 (`docs/redesign/PART-2-SHARED-PLAN.md`) were joined into Mars Signal Crisis on 27 December 2026. Every sentence comes from the writers' files unchanged, and `mars-chapter/shell/part2-check.mjs` compares them word for word.
+
+- **Rewards.** `game/rewards-data.js` holds the postcard, badge, stamp fact, career sentence, briefing and invitation in one object, `REWARDS`, with `DISCOVERIES` and `NAMES`. It loads nothing in 3D, because the Passport reads it. The pictures are in `game/rewards/`.
+- **Opening.** The shared briefing card replaced the first spoken page.
+- **Creative play.** Network Builder opens with the shared invitation and its optional challenge.
+- **Ending.** The debrief, the questions, the reveal and the farewell go through `ending()`. The badge and the fact's picture moved to `game/rewards-art.js`, so that they can be drawn without 3D.
+- **How the game opens.** The page waits for `playerReady`, then `howToOpen()` chooses between the title, the map, the rest of the ending, the three choices, the creative play (`?open=create`) and the question about a replay (`?open=replay`). A new player is offered "Start here" once.
+- **A finished mission.** The three choices, "My Discoveries" and "Replay Mission" are the shared ones. The Future Earth Explorer badge comes by itself in the reveal of the last of the eighteen missions.

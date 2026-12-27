@@ -17,8 +17,8 @@ const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu
 const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const notes = [], problems = [], shots = []; let n = 0, errors = 0;
 const note = (s) => { console.log(s); notes.push(s); }, bad = (s) => { console.log('PROBLEM', s); problems.push(s); };
-async function open(ctx, q = '') { const p = await ctx.newPage(); p.on('pageerror', (e) => { errors++; bad(`page error: ${e.message}`); }); p.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) { errors++; bad(`console: ${m.text()}`); } });
-  await p.goto(`${URL0}?speed=${SPEED}${q}`); await p.waitForFunction(() => window.port && window.port.targets && window.port.targets.can && document.querySelector('#say'), null, { timeout: 90000 }); await p.waitForTimeout(2500); return p; }
+async function open(ctx, q = '') { const p = await ctx.newPage(); p.on('pageerror', (e) => { errors++; bad(`page error: ${(e.stack || e.message).split('\n').slice(0, 3).join(' | ')}`); }); p.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) { errors++; bad(`console: ${m.text()}`); } });
+  await p.goto(`${URL0}?speed=${SPEED}${q}`, { timeout: 180000 }); await p.waitForFunction(() => window.port && window.port.targets && window.port.targets.can && document.querySelector('#say'), null, { timeout: 90000 }); await p.waitForTimeout(2500); return p; }
 async function shot(p, name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}${W === 1280 ? '' : '-' + W}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 }); shots.push(f);
   const nx = await p.evaluate(() => [...document.querySelectorAll('.sp-next')].filter((e) => e.offsetParent !== null && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden').length); if (nx > 1) bad(`${name}: ${nx} things have the turning outline`);
   const ov = await p.evaluate(() => window.port.overlaps()); if (ov.out.length) bad(`${name}: ${ov.out.join('; ')}`);
@@ -61,7 +61,7 @@ async function piece(seg) { const tag = seg, ctx = await b.newContext({ viewport
   await ask(p, 1, [1]); await ask(p, 2, [2]); await ask(p, 3, [1]); await until(p, 'asked'); await p.waitForTimeout(600); await gone(p, tag); await shot(p, `${tag}-asked`); await said(p, `${tag} asked`); if (!(await say(p))) bad(`${tag}: no thanks after the third answer`);
   await at(p, 'tray', 'cl-goon'); if (await sent(p) !== 'debriefed,asked') bad(`${tag}: it sent ${await sent(p)}`); else note(`${tag}: it sent debriefed, then asked`);
   // starting at the first question, and passing the questions over
-  const q = await open(ctx, '&record=sample&disc=all&seg=debrief&at=q1'); await ask(q, 1, [], { skip: true }); await until(q, 'asked'); await shot(q, `${tag}-skipped`); if (await say(q)) bad(`${tag}: Florence gives thanks for questions that were passed over`); if (!(await xy(q, 'tray', 'cl-goon'))) bad(`${tag}: no way on after the skip`);
+  await p.close(); const q = await open(ctx, '&record=sample&disc=all&seg=debrief&at=q1'); await ask(q, 1, [], { skip: true }); await until(q, 'asked'); await shot(q, `${tag}-skipped`); if (await say(q)) bad(`${tag}: Florence gives thanks for questions that were passed over`); if (!(await xy(q, 'tray', 'cl-goon'))) bad(`${tag}: no way on after the skip`);
   await ctx.close(); }
 
 async function whole(r) { if (r === 4) return piece('debrief'); if (r === 5) return piece('farewell'); const R = [null, { rec: 'sample', disc: 'all' }, { rec: 'poor', disc: 'none' }, { rec: 'none', disc: '75' }][r]; const tag = `r${r}`;

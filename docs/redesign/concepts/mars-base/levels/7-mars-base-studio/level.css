@@ -11,3 +11,5 @@
 .btn.st-away { position: absolute; transform: translate(-50%, 0); z-index: 12; font-size: 18px; padding: 8px 14px; white-space: nowrap; pointer-events: auto; }
 body[data-instruct] .st-lever, body[data-instruct] .st-idea { pointer-events: none; }
 body.no-glass .disc-glass { display: none; }
+/* while the shared invitation is up, the empty tool sheets do not show beside it */
+body:has(.ms-inviting) .st-paper { visibility: hidden; }

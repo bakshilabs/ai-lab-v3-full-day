@@ -131,3 +131,6 @@ body.ct-dim #view canvas { filter: none; }
 /* PROUD-PLAN item 10: the discovery slip's top edge is 8 pixels from the top of the window whatever its number of lines, and it grows downwards;
    the brief card hangs low enough (above) that a slip of four lines does not touch it */
 .disc-slip[data-side="top"] { top: 8px !important; translate: none !important; }
+/* room for the read-aloud button at the corner of the label (../../../explorer/speak.js), which can be pressed although the label itself cannot */
+.ii-card > .spk-corner { pointer-events: auto; }
+.ii-card:has(> .spk-corner > .spk-btn) p { padding-left: 14px; }

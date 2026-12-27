@@ -11,7 +11,7 @@ export const REWARDS = {
     career: 'Logistics planners coordinate people, transport and resources to make sure goods reach the right place.',
     colour: '#1f7f86', picture: 'rewards/badge.png' },
   fact: { title: 'A Fridge That Crosses Oceans', text: 'Some shipping containers are enormous refrigerators! They keep foods such as bananas and other fruit at the right temperature during long journeys across oceans. Without this clever technology, many of these foods would spoil before they ever reached the shops.', picture: 'rewards/fact.jpg' },
-  concept: 'AI agents working together',
+  concept: 'AI helpers working together',
   briefing: 'This port has a team of AI helpers, each with a different job. They need to communicate and work together. Can you keep everything moving when things get busy?',
 };
 export const KEYS = ['smartport.v1', 'smartport.game.v1'];   // what a replay clears; the quiz answers are inside smartport.v1

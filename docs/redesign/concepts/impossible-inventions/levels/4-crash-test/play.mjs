@@ -108,7 +108,7 @@ async function again() {
   const f = await fair(); console.log('  again: crash', JSON.stringify(f.record), 'build', JSON.stringify(f.build)); }
 
 // through an instruction run or a held sentence to its end, however slowly the page draws
-async function through() { for (let k = 0, still = 0; k < 60 && still < 3; k++) { const l = page.locator('.tray [data-instruct="next"], .tray [data-instruct="last"], .tray [data-instruct="hold"]').first(); if (await l.isVisible().catch(() => false)) { still = 0; await l.click({ force: true, timeout: 5000 }).catch(() => {}); await sleep(700); } else { still++; await sleep(500); } } }
+async function through() { for (let k = 0, still = 0; k < 150 && still < 3; k++) { const l = page.locator('.tray [data-instruct="next"], .tray [data-instruct="last"], .tray [data-instruct="hold"], .tray [data-instruct="showme"]').first(); if (await l.isVisible().catch(() => false)) { still = 0; await l.click({ force: true, timeout: 5000 }).catch(() => {}); await sleep(700); } else { still = await page.evaluate(() => !!document.body.dataset.instruct) ? 0 : still + 1; await sleep(500); } } }
 // the careless path, for ../../game/play.mjs --careless: the shortest way through the level, with nothing looked at that need not be
 async function careless() {
   await page.goto(URL0); await sleep(3500);
@@ -116,12 +116,12 @@ async function careless() {
   const to = page.locator('.tray button:has-text("Take it to the tower")').first();
   for (const k of ['weigh', 'ride', 'wriggle', 'rain']) { if (await to.isVisible().catch(() => false)) break; await clickAt(`ctl:${k}`, 300); await idle(); await sleep(600);
     for (let j = 0; j < 6; j++) { const h = page.locator('[data-instruct="hold"]').first(); if (!(await h.isVisible().catch(() => false))) break; await h.click({ force: true }); await sleep(1500); } }
-  await shot('c-tests'); await bandText('Take it to the tower', 400); await idle(); await sleep(600); await shot('c-end');
+  await shot('c-tests'); await bandText('Take it to the tower', 400); await idle(); await sleep(600); if (await page.evaluate(() => window.fair.step) !== 'end' && await to.isVisible()) { await bandText('Take it to the tower', 400); await idle(); await sleep(600); } await shot('c-end');
   const f = await fair(); console.log('  careless discoveries', (f.got || []).join(', ')); return f; }
 
 try {
   if (args.at) { for (const at of String(args.at).split(',')) { const p2 = await ctx.newPage(); p2.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', at, e.message); }); await p2.evaluate(() => 0).catch(() => {}); await p2.goto(`${URL0}?at=${at}${args.q ? `&${args.q}` : ''}`);
-      await p2.waitForTimeout(['ride', 'wriggle', 'rain', 'rainfail'].includes(at) ? 11000 : at === 'end' || at === 'change' ? 8000 : 4500);
+      await p2.waitForTimeout(['ride', 'wriggle', 'rain', 'rainfail'].includes(at) ? 11000 : ['end', 'change', 'label'].includes(at) ? 12000 : 4500);
       const f = path.join(out, `${at}.jpg`); await p2.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f);
       if (args.probe) console.log(at, JSON.stringify(await p2.evaluate(() => window.fair.boxes()))); console.log(at, 'saved'); await p2.close(); } }
   else if (args.again) await again();

@@ -71,3 +71,14 @@ The chapter repair plan (`../../mars-chapter/chapter-play/REPAIR-PLAN.md`, point
 | 0.85 | `#ac5d32`, 44 per cent | `#6f3a21`, 28 per cent |
 
 The hue is between 19 and 22 degrees everywhere, which passes. No figure passes the lightness in both pictures, because a figure that is dark enough by day is too dark in the evening. The plan says to stop there, so the figure stands at 1 and the look of the game has not changed. The design agent has to decide what comes next.
+
+## Part 2 shared parts
+
+The shared parts of Part 2 (`docs/redesign/PART-2-SHARED-PLAN.md`) were joined into Mars Mayor on 27 December 2026. Every sentence comes from the writers' files unchanged, and `mars-chapter/shell/part2-check.mjs` compares them word for word.
+
+- **Rewards.** `game/rewards-data.js` holds the postcard, badge, stamp fact, career sentence, briefing and invitation in one object, `REWARDS`, with `DISCOVERIES` and `NAMES`. It loads nothing in 3D, because the Passport reads it. The pictures are in `game/rewards/`.
+- **Opening.** The shared briefing card replaced the briefing on the instruction page. The sash still comes into the picture and the residents clap first.
+- **Creative play.** My Mars City opens with the shared invitation in each visit. Its optional ideas are the residents' three postcards inside the play, so the invitation has no challenge of its own.
+- **Ending.** The debrief, the questions, the reveal and the farewell go through `ending()`. The postcard's title is the name the child gave the city. The drawings of the emblems moved to `city/emblem-pics.js`, so that the badge can be drawn without 3D.
+- **How the game opens.** The page waits for `playerReady`, then `howToOpen()` chooses between the title, the map, the rest of the ending, the three choices, the creative play (`?open=create`) and the question about a replay (`?open=replay`). A new player is offered "Start here" once.
+- **A finished mission.** The three choices, "My Discoveries" and "Replay Mission" are the shared ones. The Future Earth Explorer badge comes by itself in the reveal of the last of the eighteen missions.

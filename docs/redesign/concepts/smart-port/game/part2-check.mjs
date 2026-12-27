@@ -12,7 +12,7 @@ let bad = 0; const ok = (name, yes, more = '') => { if (!yes) bad++; console.log
 const has = (c) => only.includes(c), sumOf = (got) => D.events.reduce((s, e) => s + (got[e.id] ? e.points : 0), 0), upTo = (n) => { const got = {}; let s = 0; for (const e of [...D.events].sort((a, b) => b.points - a.points || 0)) if (s + e.points <= n) { got[e.id] = 1; s += e.points; } return got; };
 
 // ---- the words, and check 1 ----
-if (has('words')) { const flat = (s) => s.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' '), written = flat(fs.readFileSync(path.join(here, 'PART-2-WORDS-WRITTEN.md'), 'utf8')), brief = flat(fs.readFileSync(path.join(here, 'PART-2-PLAN.md'), 'utf8'));
+if (has('words')) { const flat = (s) => s.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' '), written = flat(fs.readFileSync(path.join(here, 'PART-2-WORDS-WRITTEN.md'), 'utf8')), brief = flat(fs.readFileSync(path.join(here, 'PART-2-PLAN.md'), 'utf8') + fs.readFileSync(path.join(here, '../../explorer/WORDS-WRITTEN.md'), 'utf8'));
   const all = [R.title, R.line, R.fact.title, R.fact.text, R.concept, R.briefing, R.badge.title, R.badge.career], miss = all.filter((s) => typeof s !== 'string' || !s.trim() || !(written.includes(flat(s)) || brief.includes(flat(s))));
   ok('words: every reward word is the writer\'s or the brief\'s', !miss.length, miss.join(' | ')); const old = D.events.filter((e) => !e.why || !e.why.trim()); ok('words: every discovery has its sentence', !old.length);
   for (const id of ['jobs.inspect', 'cranes.bottleneck', 'rush.inspect']) ok(`words: ${id}`, written.includes(flat(D.events.find((e) => e.id === id).why))); }
@@ -31,7 +31,7 @@ async function at(mem, url = 'index.html?speed=6&stay=1') { const c = await b.ne
   await p.goto(`${BASE}rewards/postcard-s.jpg`); await p.evaluate((m) => { localStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, mem); await p.goto(BASE + url); return p; }
 const frame = (p, seg) => p.frames().find((f) => f.url().includes('/levels/') && (!seg || f.url().includes(seg)));
 const until = async (p, fn, ms = 180000) => { for (let i = 0; i < ms / 250; i++) { const v = await fn().catch(() => null); if (v) return v; await p.waitForTimeout(250); } return null; };
-const stepOf = (p, seg) => until(p, async () => { const f = frame(p, seg); return f && await f.evaluate(() => window.port && window.port.targets && window.port.targets.can && window.port.step); });
+const stepOf = (p, seg) => until(p, async () => { const f = frame(p, seg); return f && await f.evaluate(() => window.port && window.port.targets && window.port.targets.can && window.port.step !== 'start' && window.port.step); });
 const words = async (p) => { let t = await p.evaluate(() => document.body.innerText); for (const f of p.frames()) if (f.url().includes('/levels/')) t += ` ${await f.evaluate(() => document.body.innerText).catch(() => '')}`; t = t.replace(/\s+/g, ' '); texts.push(t); return t; };
 const pic = async (p, n) => { const f = path.join(out, `${String(shots.length + 1).padStart(2, '0')}-${n}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 180000 }); shots.push(f); };
 const mem = (p, k) => p.evaluate((key) => JSON.parse(localStorage.getItem(key) || 'null'), k), press = async (p, w) => { const l = p.locator('#tray .btn, .ms-slip .btn', { hasText: w }).first(); await l.waitFor({ state: 'visible' }); await l.click({ force: true }); };

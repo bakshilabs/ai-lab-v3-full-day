@@ -109,13 +109,15 @@ async function again() {
   const f = await fair(); console.log('  again: showdown', JSON.stringify(f.record), 'build', JSON.stringify(f.build)); }
 
 // through an instruction run or a held sentence to its end, however slowly the page draws
-async function through() { for (let k = 0, still = 0; k < 60 && still < 3; k++) { const l = page.locator('.tray [data-instruct="next"], .tray [data-instruct="last"], .tray [data-instruct="hold"]').first(); if (await l.isVisible().catch(() => false)) { still = 0; await l.click({ force: true, timeout: 5000 }).catch(() => {}); await sleep(700); } else { still++; await sleep(500); } } }
+async function through() { for (let k = 0, still = 0; k < 150 && still < 3; k++) { const l = page.locator('.tray [data-instruct="next"], .tray [data-instruct="last"], .tray [data-instruct="hold"], .tray [data-instruct="showme"]').first(); if (await l.isVisible().catch(() => false)) { still = 0; await l.click({ force: true, timeout: 5000 }).catch(() => {}); await sleep(700); } else { still = await page.evaluate(() => !!document.body.dataset.instruct) ? 0 : still + 1; await sleep(500); } } }
 // the careless path, for ../../game/play.mjs --careless: the shortest way through the level, with nothing looked at that need not be
+async function held1() { const h = page.locator('[data-instruct="hold"]').first(); if (await h.isVisible().catch(() => false)) { await h.click({ force: true }); await sleep(600); } }
 async function careless() {
   await page.goto(URL0); await sleep(4000); await clickAt('starter', 0); await page.locator('[data-instruct="hold"]').first().waitFor({ state: 'visible', timeout: 90000 }); await held(); await idle(); await sleep(500);
   await through();
   await shot('c-requests'); await bandText('This is my invention', 600); await sleep(400); await held(); await sleep(600);
   await through();
+  for (const w of ['juno', 'nan', 'fizz']) if (await page.evaluate((x) => !!window.fair.targets[`card:${x}`], w)) { await clickAt(`card:${w}`, 500); const l = page.locator('.tray button:has-text("Leave it unanswered")').first(); if (!(await l.isVisible().catch(() => false))) await clickAt(await page.evaluate(() => Object.keys(window.fair.targets).find((k) => k.startsWith('rule:') && window.fair.targets[k])), 1200); await held1(); if (await l.isVisible().catch(() => false)) await bandText('Leave it unanswered', 700); }   // each request gets the first rule on the card, or is left unanswered
   await bandText('Hear the result', 300); await page.locator('.tray button:has-text("Go to the yard map")').waitFor({ state: 'visible', timeout: 90000 }); await sleep(800); await shot('c-end');
   const f = await fair(); console.log('  careless discoveries', (f.got || []).join(', ')); return f; }
 
