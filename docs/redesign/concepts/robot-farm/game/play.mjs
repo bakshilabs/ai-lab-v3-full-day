@@ -84,11 +84,11 @@ async function pressCheck(page, name) { const a = await page.evaluate(PRESSCHECK
   pressLog.push({ name, ...all }); log(`next on ${name}: ${all.next.length} [${all.next.join(' | ')}]${all.clipped.length ? ` CLIPPED ${all.clipped.join('; ')}` : ''}`);
   if (all.note) fail(`${name}: the placeholder note is shown`); for (const g of all.glow) fail(`${name}: a glow or animation on a pressable thing: ${g}`);
   try { fs.appendFileSync(path.join(PICS, 'next-log.jsonl'), JSON.stringify({ name, ...all }) + '\n'); } catch (e) { /* none */ } }
-async function shot(page, name, words = true) { shotN++; const f = path.join(PLAY, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); log('picture', path.basename(f)); await pressCheck(page, name); if (words) await checkWords(page, name); }
+async function shot(page, name, words = true) { shotN++; const f = path.join(PLAY, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82, timeout: 30000 * SLOW }); log('picture', path.basename(f)); await pressCheck(page, name); if (words) await checkWords(page, name); }
 
 // ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
 const frameOf = (page) => page.frames().find((f) => f !== page.mainFrame() && /\/levels\//.test(f.url())) || null;
-async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { try { if (await f.evaluate(() => !!(window.farm && (window.farm.ready !== false || document.querySelector('.world-start'))))) break; } catch (e) { /* loading */ } }
+async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { try { if (await f.evaluate(() => !!document.querySelector('.sh-offer button') || !!(window.farm && (window.farm.ready !== false || document.querySelector('.world-start'))))) break; } catch (e) { /* loading */ } }
     if (Date.now() - t0 > 90000 * SLOW) throw new Error(`level ${i} did not open`); await sleep(200); }
   const f = frameOf(page), box = await (await page.$('#hold iframe')).boundingBox(); return { f, ox: box.x, oy: box.y }; }
 function hand(page, L) {

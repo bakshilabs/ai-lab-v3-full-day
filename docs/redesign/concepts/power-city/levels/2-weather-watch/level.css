@@ -160,3 +160,6 @@ body.cardsband:not(:has(.cards.res)) .band { height: 384px; min-height: 384px; }
 
 /* (backlog build, 12 Dec 2026) the instruction pattern's "Next" in the tray beside the cards keeps its own height and is not stretched to the cards' */
 .tray > .btn[data-instruct] { align-self: center; }
+
+/* (Part 2, section 5) the shared speaker button stands on the corner of the row of result cards; the cards move 44 pixels to the right of it */
+.cards.res:has(> .spk-corner > .spk-btn) { padding-left: 44px; }

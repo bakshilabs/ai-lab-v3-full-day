@@ -19,6 +19,7 @@ import { pages, hold as holdOn, point, ghost as showHand } from '../../../instru
 import { glass as discGlass, found as discFound } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../reserve/discoveries.js';
 import { findingFlow } from '../../reserve/found-step.js';
+import { speakable } from '../../../explorer/speak.js';   // the speaker button on the ranger's sheet (../../game/PART-2-PLAN.md section 9.4)
 
 const PART = '4-the-whole-picture', KEY = 'wildlife.v1';
 // ---- the words, copied from BRIEF.md. Those marked (builder) are placeholders of this builder where the brief gives none: see QUESTIONS.md ----------

@@ -127,8 +127,8 @@ async function chip(L, i) { const c = await L.f.evaluate(() => ({ n: (document.g
 const counts = async (L, i) => { const c = await L.f.evaluate(() => ({ ...(window.pc.counts || {}) })); state.levels[i] = { ...c }; log(`counts ${NAMES[i]}`, JSON.stringify(c)); };
 // back to the map by the level's own last button, then the arrival: a picture while the new light arrives, and one when it has come
 async function home(page, H, i) { if (i === 5) { // "Keep this night" leads into the ending: the light arrives with no plates, and then the closing's first half opens
-    await H.press('Back to the city map'); await page.waitForFunction(() => window.game.ending && window.game.playing < 0, null, { timeout: 30000 * SLOW }); await sleep(2600); await shot(page, 'map-after-5-blackout-challenge-before-the-ending', false);
-    if (await page.evaluate(() => [...document.querySelectorAll('.plate.pcp')].some((p) => getComputedStyle(p).visibility !== 'hidden' && p.getBoundingClientRect().width))) fail('a plate shows while the ending runs'); await level(page, 6); await sleep(1500); return; }
+    await page.evaluate(() => { window.game.hold = true; }); await H.press('Back to the city map'); await page.waitForFunction(() => window.game.halfway, null, { timeout: 30000 * SLOW }); await shot(page, 'map-after-5-blackout-challenge-before-the-ending', false);
+    if (await page.evaluate(() => [...document.querySelectorAll('.plate.pcp')].some((p) => getComputedStyle(p).visibility !== 'hidden' && p.getBoundingClientRect().width))) fail('a plate shows while the ending runs'); await page.evaluate(() => { window.game.hold = false; }); await level(page, 6); await sleep(1500); return; }
   const words = i === 0 ? 'Go to the city map' : 'Back to the city map'; const t0 = Date.now();
   if (i === 6) { const b = await H.box('button[data-go="back"]'); await H.click(b, words); } else await H.press(words);
   await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 * SLOW }); await sleep(1500); await shot(page, `map-after-${NAMES[i]}-the-light-arrives`, false);
@@ -322,7 +322,9 @@ async function reveals(page) { await page.waitForSelector('.ms-sheet', { timeout
   await press('Keep the postcard'); }
 
 // ---- a run of the game: open the page, play levels FROM to TO, keep the state ------------------------------------------------------------------
-async function openGame(query = '', storage = null, size = [1280, 720]) { const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] } }), page = await ctx.newPage();
+// --voice: the page is given the pretend voice of the read-aloud checks, so that the speaker buttons show in the pictures
+async function openGame(query = '', storage = null, size = [1280, 720]) { const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+  if (has('--voice')) { const v = await import('../../explorer/speak/serve.mjs'); await ctx.addInitScript(v.pretend, { voices: v.VOICES, ms: 600, late: 0 }); } const page = await ctx.newPage();
   page.on('pageerror', (e) => fail(`page error: ${e.message} ${(e.stack || '').split('\n').slice(1, 4).join(' | ')}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
   await page.addInitScript((s) => { try { if (!sessionStorage.getItem('pc-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('pc-loaded', '1'); } } catch (e) { /* none */ } }, storage || {});
   await page.goto(`${GAME}?fx=on${SPEEDQ ? `&speed=${SPEEDQ}` : ''}${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); return { ctx, page }; }

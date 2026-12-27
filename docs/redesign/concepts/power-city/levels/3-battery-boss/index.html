@@ -169,6 +169,8 @@
   .sprk i.last, .puf i.last { opacity: .6; outline: 2px dashed #16a3a3; outline-offset: 1px; }
   /* backlog plan 6.4 point 5: the small still yellow button that puts the jobs back */
   .btn.putback { background: var(--ui-sun); min-height: 44px; padding: 6px 14px; font-size: 17px; }
+  /* (Part 2, section 5) the shared speaker button stands on the sheet's corner; the sheet's words move 44 pixels to the right of it */
+  .band.res .paper:has(> .spk-corner > .spk-btn) { padding-left: 57px; }
 </style>
 </head>
 <body>

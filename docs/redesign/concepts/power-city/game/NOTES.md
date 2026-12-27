@@ -306,3 +306,30 @@ An Opus builder carried out the rest of `BACKLOG-PLAN.md` in the plan's order of
 - **The "not sure" words in question 3** are plain italic words with the level's gentle sway, with no pill (`levels/6-closing/debrief-pc.css`). Seen in `6-closing/q3-nowait-1-asked.jpg`.
 - **Grid Balancer's forecast cards.** The 20:00 card's words were 12.5 and 13 pixels. The strip of cards is now 72 pixels high (it was 52) and each card 66 (it was 46), the rail and the balance stand 20 pixels higher to make the room, and every word on the cards is 14 pixels; the bright line may wrap. A sweep of every visible word at 17:30, 19:30 and 21:30 found nothing under 14 pixels. Pictures `4-grid/18`, `19` and `20` were taken again; the earlier Grid pictures still show the old height.
 - **The writer's words of 14 December** (`WORDS-BACKLOG.md`, "Added 14 December", A to F) are in. A: the second sentence on Weather Watch's cards page, with Florence pointing at the cards (seen in `2-weather/14`). B: the places inside the practice sentence (`W.inNames`; code only). C: "You asked no place to wait in the storm." under the people in question 3 (seen with the checking record `?record=nowait`, `6-closing/q3-nowait-1-asked.jpg`). D: the names were confirmed and nothing changed. E: the result caption has two forms; the night counts as changed when any place was asked to wait or the Old Engine was started in any part, read from what the night already records (`tryWaits`, `tryEngine`), so nothing new is stored (code only; the night was not played again). F: the Jar Hall card's three forms (seen in `6-closing/q0-sample-debrief-board.jpg`). `NEW-WORDS.md` items 6 to 9 are therefore answered.
+
+## Part 2 stage 1 carried out
+
+Stage 1 of `PART-2-PLAN.md`, "rewards and ending", was built on 27 December 2026 from the shared parts in `docs/redesign/concepts/explorer/`. Where the notes above speak of the fact card, the jobs, the question about the storm's jars or the old slip of "Start a new game", this section takes their place.
+
+**What the game now has**
+
+- **Data and pictures.** `rewards-data.js` holds the words, the badge, the fact, the briefing, the keys that a replay clears and the postcard for each colour of light. `../city/discoveries.js` holds the fifteen findings, which add up to 100, without a face-down card. The pictures are in `rewards/` and are made by `rewards/shoot.html` with `../../explorer/art/shoot.mjs`.
+- **The opening.** The mission briefing card comes once in each attempt, over Canal Square, before Amara speaks.
+- **Triggers and read-aloud.** The new triggers of the plan's section 3 are in levels 1 to 5, and the five result sheets have the shared speaker button.
+- **The closing in pieces.** `../levels/6-closing/` takes `?seg=debrief` and `?seg=farewell`. The fact card and the job cards are gone. Question 2 is about the evening in Battery Boss again, and question 3 lays the first guess, the real night and the second guess under one another.
+- **The ending.** "Keep this night" completes the attempt. The light arrives over the city with no plates, and then come the Mission Debrief, the three questions, the postcard and the badge (with the stamp and the fact at 75 or more), the lantern and the five towns, and the world map. A child who leaves comes back at the part that was reached.
+- **The map.** The plate "Lights On" shows only after the farewell has been seen, and plays only the farewell. "My discoveries" and "Start a new game" stand in the corner, and the slip is the shared one.
+
+**Choices where the plan is silent, or not as written**
+
+1. The people on the postcard stand beside and behind the square's bench, so Amara's legs are hidden by it, and only a part of the Big Wheel is in the picture at the plan's own camera.
+2. The fact picture uses a shifted lens, so that the pipes stand upright.
+3. Every finding is worth 5 or 10, so "just below 75" is checked with 70.
+4. A class in Battery Boss was called `.spk`, which is the shared speaker button's name. It is now `.sprk`.
+5. A record that was finished as far as Blackout Challenge before this release, without the closing, opens at the ending, so that the postcard can still be earned.
+
+**Left for later stages:** the creative exploration, "Continue Creating" and the three choices.
+
+**Scripts.** `play.mjs` plays the new order (`--voice` shows the speaker buttons), `careless.mjs` plays the whole game by clicking through, and `part2-check.mjs` holds the named checks 1 to 7, 10 and 11 of the plan and the check of the words. The closing's `play.mjs` has the modes `segs` and `questions`.
+
+**What was played**, in the cloud copy. The whole game at 1280 by 720 (`pictures/part2-stage1/whole`) ended with 85 of 100 found, a stamp, no problems and no page errors. The ending alone at 1366 by 768 (`ending-1366`) and the whole careless route (`careless`, 35 of 100 found, no stamp) had no problems. After those plays the words of the five result sheets were moved 44 pixels to the right of the speaker button, as section 5 of the plan asks; the change shows only where the device has a voice. `part2-check.mjs` passed over three runs: the two faults left from the first run were in the check itself, and both parts were corrected and passed afterwards. The moved words have been seen in pictures in every result sheet but Battery Boss's, which uses the same rule as Demand Detective's. Weather Watch's own sample play earned `weather.less`. `../levels/6-closing/quiz-check.mjs` was cut down for the new third question and has not been run. The contact sheet is `pictures/part2-stage1/sheet.jpg`.

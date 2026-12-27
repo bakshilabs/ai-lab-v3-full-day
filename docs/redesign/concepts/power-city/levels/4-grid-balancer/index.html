@@ -164,6 +164,8 @@
   /* section 7.1, point 6: the "Pause" button in the band */
   .tray .btn.pause { min-width: 120px; }
   body.gb-paused .ring, body.gb-paused .tapb { opacity: .55; }
+  /* (Part 2, section 5) the shared speaker button stands on the sheet's corner; the sheet's words move 44 pixels to the right of it */
+  .band.res .respaper:has(> .spk-corner > .spk-btn) { padding-left: 57px; }
 </style>
 </head>
 <body>

@@ -19,6 +19,7 @@ import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass as discGlass, found as discFound } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../reserve/discoveries.js';
 import { findingFlow } from '../../reserve/found-step.js';
+import { speakable } from '../../../explorer/speak.js';   // the speaker button on the ranger's sheet (../../game/PART-2-PLAN.md section 9.4)
 
 const PART = '2-follow-ripple', KEY = 'wildlife.v1';
 // ---- the numbers that Florence says, kept once, so that her words and anything on screen read the same value ------------------------------

@@ -316,18 +316,19 @@ function unclutter() { if (!map || playing >= 0) return; const signs = shownSign
   const cost = (k, o) => own(o.b).reduce((n, w) => n + (w === 'the edge' ? 400 : 100), 0) + signs.reduce((n, _, m) => n + (m !== k && meet(o.b.box, pick[m].b.box, GAP) ? 100 : 0), 0) + o.d;
   // a few starts from different heights, each improved sign by sign, and the best whole layout kept (a fixed sequence, so every load gives the same layout)
   const descend = () => { for (let round = 0; round < 6; round++) for (let k = 0; k < signs.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; } return pick.reduce((n, o, k) => n + cost(k, o), 0); };
-  let bestAll = [...pick], bestCost = descend(); bestAll = [...pick]; let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  for (let start = 0; start < 400 && bestCost >= 100; start++)   /* six signs beside the wider row of three small buttons needed more starts than the 40 there were */ { opts.forEach((list, k) => { pick[k] = list[Math.floor(rnd() * list.length)]; }); const c = descend(); if (c < bestCost) { bestCost = c; bestAll = [...pick]; } }
+  // the label "Your first flight" slides along its own line to the first place that no sign, button, pad or person covers (the middle first), close to the
+  // line before farther from it; the layout of the signs is searched on until the label has such a place too (Part 2, stage 1)
+  const LL = layers.line && layers.line.curve ? layers.line : null, labelAt = () => { if (!LL) return { hit: 0 }; const el = LL.label.el, lw = (el.offsetWidth || 140) + 8, lh = (el.offsetHeight || 30) + 6; let least = null;
+    for (const dy of [3, -3, 7, 12, -8, 17, -13, 22]) for (let d = 0; d <= 0.4801; d += 0.04) for (const t of d ? [0.5 - d, 0.5 + d] : [0.5]) { const q = LL.curve.getPointAt(t), c = P([q.x, q.y + dy, q.z]), box = [c[0] - lw / 2, c[1] - lh, c[0] + lw / 2, c[1]];
+      if (!(box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4)) continue;
+      const hit = pick.filter((o) => meet(box, o.b.box, 6)).length + rects.filter((o) => meet(box, o.box)).length + blockers.filter((o) => meet(box, o.box)).length; if (!least || hit < least.hit) least = { hit, q, dy }; if (!hit) return least; }
+    return least || { hit: 1, q: LL.curve.getPointAt(0.5), dy: 3 }; };
+  let bestCost = descend(), bestAll = [...pick], bestLabel = labelAt(); let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let start = 0; start < 400 && (bestCost >= 100 || bestLabel.hit); start++)   /* six signs beside the wider row of three small buttons needed more starts than the 40 there were */ { opts.forEach((list, k) => { pick[k] = list[Math.floor(rnd() * list.length)]; }); const c = descend(); if (bestCost < 100 && c >= 100) continue; const q = labelAt(); if (bestCost >= 100 ? c < bestCost : q.hit < bestLabel.hit) { bestCost = c; bestAll = [...pick]; bestLabel = q; } }
   bestAll.forEach((o, k) => { pick[k] = o; });
   const why = {};
-  // the label "Your first flight" slides along its own line to the first place that no sign, button or pill covers (the middle first)
-  const L = layers.line; if (L && L.curve) { const el = L.label.el, lw = (el.offsetWidth || 140) + 8, lh = (el.offsetHeight || 30) + 6; let found = false;
-    const tries = []; for (const dy of [3, -3, 7, 12]) for (let d = 0; d <= 0.4801; d += 0.04) for (const t of d ? [0.5 - d, 0.5 + d] : [0.5]) tries.push([t, dy]); let least = null;
-    for (const [t, dy] of tries) { const q = L.curve.getPointAt(t), c = P([q.x, q.y + dy, q.z]), box = [c[0] - lw / 2, c[1] - lh, c[0] + lw / 2, c[1]];
-      const inside = box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4, hit = pick.filter((o) => meet(box, o.b.box, 6)).length + rects.filter((o) => meet(box, o.box)).length + blockers.filter((o) => meet(box, o.box)).length, clear = inside && !hit;
-      if (inside && (!least || hit < least.hit)) least = { hit, q, dy };
-      if (clear) { L.label.pos.set(q.x, q.y + dy, q.z); found = true; break; } }
-    if (!found) { const m = least ? least.q : L.curve.getPointAt(0.5), dy = least ? least.dy : 3; L.label.pos.set(m.x, m.y + dy, m.z); why['Your first flight'] = ['no free place on its line; put where least covers it, in front of the signs']; }
+  if (LL) { const L = LL, el = L.label.el, found = !bestLabel.hit, m = bestLabel.q; L.label.pos.set(m.x, m.y + bestLabel.dy, m.z);
+    if (!found) { why['Your first flight'] = ['no free place on its line; put where least covers it, in front of the signs']; }
     el.classList.toggle('front', !found); L.label.off = [0, 0]; el.style.translate = ''; }
   const moved = []; signs.forEach((sg, k) => { sg.place(pick[k].h, pick[k].dx); moved.push([LEVELS[sg.i].name, `post ${pick[k].h - LEVELS[sg.i].base}`, `east ${pick[k].dx}`]);
     const f = [...own(pick[k].b), ...signs.filter((o, m) => m !== k && meet(pick[k].b.box, pick[m].b.box, GAP)).map((o) => LEVELS[o.i].name)]; if (f.length) why[LEVELS[sg.i].name] = f; });
@@ -518,7 +519,7 @@ else if (mapAt >= 0 && mapAt < N) { fromNothing(); played = Array.from({ length:
 else begin();
 // what the page does when it opens (PART-2-PLAN.md, section 9.4)
 async function begin() { const list = readGame(), want = QS.get('open'); if (!list || !list.includes(0)) { if (!list) { writeRecord(null); clearNewest(); } played = []; saveGame(); }
-  if (played.includes(5) && !m.isComplete() && !m.everComplete()) m.complete(DISCOVERIES);   // a record from before the postcard and the badge is brought forward, and its ending then waits as any other child's
+  if (played.includes(5) && !m.isComplete() && (!m.everComplete() || !m.rewards())) m.complete(DISCOVERIES);   // a record from before the postcard and the badge is brought forward, and its ending then waits as any other child's, even when the old closing was played too
   const ever = m.everComplete(), waits = endingWaits('sky'), fresh = m.isComplete() || (!played.length && !m.briefed());
   if (want === 'replay' && ever) { bareMap(); if (!await askReplay({ id: 'sky', D: DISCOVERIES, keys: KEYS, onReplay: newGame })) { if (!played.length) showChoices(); else { quiet(false); ui({ step: W.title, say: florence(played), tray: [], over: '' }); } } return; }
   if (waits) { bareMap(); runEnding(); return; }

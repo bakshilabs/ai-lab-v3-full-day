@@ -316,6 +316,7 @@ export async function ask(ctx, n = 0) {
 .rf-fbook .rf-agrp { flex-direction: row; align-items: center; gap: 10px; }
 .rf-fbook .rf-alab { width: 112px; flex: none; text-align: left; white-space: normal; }
 .rf-fbook .rf-aths { flex-wrap: wrap; max-width: 310px; }
+.rf-evC .rf-fbook .rf-aths { gap: 10px; } .rf-evC .rf-fbook { gap: 11px; }
 .sup .rf-ev canvas.rf-chosen { outline: 3px solid #1f2a44; outline-offset: 2px; }
 .rf-key { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .rf-swatch { display: block; width: 18px; height: 18px; flex: none; border-radius: 4px; background: #f4ecdc; outline: 3px solid #1f2a44; outline-offset: 2px; margin: 0 4px; }

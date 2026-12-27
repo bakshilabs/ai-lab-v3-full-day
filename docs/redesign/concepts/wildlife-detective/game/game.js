@@ -149,7 +149,7 @@ const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn', label: W.
 // (reserve/click.css); a locked plate has no box at all. While a sheet is over the map ("My discoveries", the question of "Start a new game" or the reveal), the plates
 // are out of sight. The small buttons of the map are pressable but never the next press.
 // (started once this module has run to its end, because the test below reads "playing" and "busy", which are declared further down)
-setTimeout(() => watchPressable({ press: '.plate.wdp.open, #mapbar .btn', next: '.plate.wdp.open', sparkles: false,
+setTimeout(() => watchPressable({ press: '.plate.wdp.open, #mapbar .btn, #tray .btn', next: '.plate.wdp.open, #tray .btn.sun', sparkles: false,
   off: (el) => playing >= 0 || (el.classList.contains('plate') && (busy || el.classList.contains('away'))) }), 0);
 // A finished plate can be pressed to play its part again, but it is not the point now: it is "quiet" (still, with no glow and no shine,
 // reserve/click.css). The shared code has no quiet kind, so these plates are marked here and the shared watcher leaves them alone (data-press-own).

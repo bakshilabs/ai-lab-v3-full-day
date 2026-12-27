@@ -95,7 +95,8 @@ async function samplePath(dir) {
   await setRacks(p, [8, 6, 3, 4], dir, 'four-racks-set'); await fitCheck(p, 'racks set');
   await p.waitForTimeout(700); await press(p, 'Let tomorrow come'); await p.waitForTimeout(1400); await shot(p, dir, 'tomorrow-morning');
   await p.waitForTimeout(5000); await shot(p, dir, 'tomorrow-afternoon-cloud-early'); await p.waitForTimeout(3000); await shot(p, dir, 'tomorrow-evening-storm');
-  await waitStep(p, 'result', 30000); await p.waitForTimeout(700); await shot(p, dir, 'result-evidence-first');
+  await p.waitForFunction(() => ['result', 'keep'].includes(window.pc.step), null, { timeout: 120000 });   // (a slow computer can pass the first step while a picture is saved)
+  await p.waitForTimeout(700); await shot(p, dir, 'result-evidence-first');
   await waitStep(p, 'keep', 30000); await p.waitForTimeout(900); await shot(p, dir, 'result-sentences-and-florence'); await fitCheck(p, 'result');
   await press(p, 'Try another day'); await waitStep(p, 'cards'); await p.waitForTimeout(2600); await shot(p, dir, 'second-day-cards-earlier-kept');
   await setRacks(p, [7, 5, 8, 1]); await p.waitForTimeout(700); await press(p, 'Let tomorrow come'); await waitStep(p, 'keep', 40000); await p.waitForTimeout(900); await shot(p, dir, 'second-day-result'); await fitCheck(p, 'second result');

@@ -44,7 +44,7 @@ const seen = (p) => p.evaluate(() => [...document.querySelectorAll('.press-corne
 try {
   { READY = {}; const p = await at({}, 'index.html?fx=on&step=7'); READY = await until(p, () => mem(p, 'wildlife.v1')); await p.context().close(); }
   // ---- 2: the stamp at 75 and not below ----
-  if (has('2')) for (const [n, wanted] of [[70, false], [75, true]]) { const p = await at(memory({ got: upTo(n), attempt: { n: 1, complete: true, briefed: true, stage: 'debrief' } })); const s = await stepOf(p, 'seg=debrief'); ok(`2: with ${n} found the ending begins at the walk`, s === 's1', String(s)); await words(p);
+  if (has('2')) for (const [n, wanted] of [[70, false], [75, true]]) { const p = await at(memory({ got: upTo(n) })); const s = await stepOf(p, 'seg=debrief'); ok(`2: with ${n} found the ending begins at the walk`, s === 's1', String(s)); await words(p);
     await send(p, 'debriefed'); await p.waitForTimeout(1500); await send(p, 'asked'); await sheet(p); const t = await words(p); await pic(p, `with-${n}`); ok(`2: with ${n} found, ${wanted ? 'a stamp' : 'no stamp and no word about one'}`, wanted ? !!(await p.locator('#tray .btn', { hasText: 'Go on' }).count()) : !/stamp|Invisible/i.test(t) && !!(await p.locator('#tray .btn', { hasText: 'Keep the postcard' }).count()));
     ok('2: no plate and no button of the map during the reveal', (await seen(p)) === 0, String(await seen(p)));
     if (wanted) { await press(p, 'Go on'); await p.waitForTimeout(6000); await pic(p, 'turned'); ok('2: the postcard turns over to the fact', (await words(p)).includes(R.fact.title)); }
