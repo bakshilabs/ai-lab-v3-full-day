@@ -150,3 +150,43 @@ This round carried out the section "Round 4: small faults" of `PROUD-PLAN.md`. T
 **The whole game at 1280 by 720**, in parts. `pictures/r4-whole/` played levels 0 to 3 in 56 minutes with no problems and no page errors. `pictures/r4-whole-b/` played Go Viral! and Fake Out! with no problems, then stopped in the finale after question 3: the fact card was showing but the finale's script did not see its step change within three minutes (3 problems that follow from that one stop, no page errors). The shared discovery code had been changed by another agent that morning, but the level's own play of the finale passed after that change. Played again unchanged from the finale (`pictures/r4-whole-c/`), it passed with no problems and no page errors and ended on the world map with Festival Frenzy finished. The careless route (`pictures/r4-careless-b/`, on the finished game) passed with no problems: it double-clicked Pick the Line-up, pressed the round map button inside it, and came back to the home view. An earlier careless run (`pictures/r4-careless/`) used the record left by the stopped finale. `pictures/state.json` was put back as it was.
 
 **Not done by this builder.** `docs/redesign/FUTURE-UPDATES.md` was not marked, because this builder was told to work only inside the Festival Frenzy folder. Nothing was judged with glow, soft shadows, sound or movement at full speed; the rings of Tip's shout still need a look on a computer with a graphics card.
+
+## Part 2 stage 1 carried out (27 December 2026)
+
+This section records stage 1, "rewards and ending", of `PART-2-PLAN.md` in this folder. Stage 2, the creative exploration, is not built, and "Continue Creating" is shown nowhere. Where this section and an older one disagree, this one is right: the old fact card, the jobs and the boards of the finale are gone, and "Start a new game" no longer clears the flight already seen.
+
+**What the game now has**
+
+- A new player is first offered the five-minute start with Florence. After the title, the world map and the flight, the mission briefing stands alone over the festival, once in each attempt.
+- The ledger has fifteen discoveries that add up to 100, with no clues and no card.
+- The finale is cut into three pieces, `?seg=show`, `?seg=debrief` and `?seg=farewell`, and the game page joins them with the shared ending: the light show, the Mission Debrief, the three questions, the postcard with its badge, stamp, fact and career sentence over the night scene, the farewell, and the world map. A child who leaves comes back at the part that was reached.
+- The postcard shows the emblem the child chose (kite, wave, leaf or drum).
+- "My discoveries" and "Start a new game" stand at the top right of the home view. A new attempt keeps the badge, the postcard and the stamp, and starts at the gate with the briefing, without the title, the map and the flight.
+- The banners are plain cloth while a sheet or a question stands over the home view, because yellow is kept for what can be pressed.
+- The speech bubbles in levels 2 to 5, the plan cards in Go Viral! and the source page in Fake Out! can be read aloud. The buttons show only on a computer with a voice of its own, and the words make room for them.
+- The reward pictures and the page that makes them (`shoot.html`) are in `rewards/`. They are taken with `explorer/art/shoot.mjs`; the address needs `&fx=on` for the glow, and `&emblem=` chooses the postcard's emblem.
+
+**Where the plan could not be followed to the letter**
+
+- Section 9.3, step 1, asks for a finished list while `everComplete()` is false. `everComplete()` counts a finished list, so this can never be true. The page asks instead whether this first attempt has been completed in the new record.
+- The crew notice in Fake Out! has no speaker button. Once it is posted it exists only as a drawing in the 3D picture, so there is no sheet to read.
+- The speaker button of a plan card in Go Viral! stands inside the card, at its left. On the card's corner it was drawn outside the picture.
+- With the plan's camera, the emblem on the postcard stands between about a quarter and a half of the height, so it is not wholly in the upper third. Nothing is cut off. Crumbs is partly covered by Tariq's ball.
+- While an attempt is not finished, the sheets stand over the home view as it is at that moment, and not over the night scene.
+- The plan asks for whole and careless plays at both sizes. The whole play was made at 1280 by 720 and only the ending at 1366 by 768.
+
+**What was played (cloud copy, no graphics card)**
+
+- The whole game at 1280 by 720 (`pictures/p2-whole-1/`): no problems and no page errors, in 71 minutes. The sample path found all fifteen discoveries, so it had 100 of 100 before the finale and earned the stamp. The plain cloth of the banners and the room for the speaker buttons were changed after this play and were checked in the shorter runs below.
+- The ending alone at 1366 by 768 (`pictures/p2-ending-1366/`): no problems.
+- `--careless` (`pictures/p2-careless-b/`), `--questions` and `--closings` at 1280 by 720: no problems. The careless ending has no stamp. Its 25 discoveries are set by the script (the first of each level); levels 1 to 5 were not played carelessly from start to finish.
+- An earlier careless run (`pictures/p2-careless/`) reported that a closed banner gave no sentence. The picture shows the sentence; the script read it after a slow picture, when its time was over. The script now reads it first.
+- `part2-check.mjs`: checks words, 1, 2, 3, 5, 6, 7, 8, 10 and 11 at 1280 by 720, and words, 6, 7, 10 and 11 at 1366 by 768. In the first run one check compared against the wrong words for the AI idea; the check was corrected, and it passed at 1366 by 768. "Just below 75" was tested with 70, because every discovery is worth 5 or 10.
+- The speaker buttons were looked at with a pretend voice at both sizes. The real voice was not heard.
+- Sound, glow and smooth movement need a person at a classroom computer.
+- The contact sheet of the changed parts is `pictures/part2-stage1/sheet.jpg`.
+
+**Seen and left as it is**
+
+- After the third question, its own "Go on" is followed by a "Go on" in Florence's band, so there are two in a row, as the plan says.
+- In Go Viral! at 1280 by 720, "Hold this plan and count" covers the lower edge of the words "More people watch" and "Tip shouts louder". At 1366 by 768 it does not.
