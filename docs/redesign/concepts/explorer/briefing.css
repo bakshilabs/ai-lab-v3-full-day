@@ -1,0 +1,18 @@
+/* The mission briefing card (docs/redesign/PART-2-SHARED-PLAN.md, section 5). briefing.js loads this file by itself.
+   The card is paper: no outline, no hard shadow and no button look. Yellow is only on its button and on its speaker button. */
+/* what is out of sight while the card shows: the same as during the title beat (../world/world.css), and the glass with the band that it stands in */
+body[data-brief="on"] .band, body[data-brief="on"] .press-corner, body[data-brief="on"] .plates, body[data-brief="on"] .disc-glass,
+body[data-brief="on"] .press-title, body[data-brief="on"] #label, body[data-brief="on"] .world-tools { display: none !important; }
+/* nothing else in the picture can be pressed now, so nothing else looks as if it could */
+body[data-brief="on"] [data-press]:not(.brief-cover *) { visibility: hidden !important; }
+
+.brief-cover { position: absolute; inset: 0; z-index: 70; cursor: default; }
+.brief-cover * { box-sizing: border-box; }
+.brief-card { position: absolute; left: 50%; top: 56%; translate: -50% -50%; width: 760px; padding: 28px 40px 30px; background: #fffaf0; color: #1f2a44; border-radius: 10px; box-shadow: 0 10px 34px rgba(20, 28, 48, .28);
+  font-family: 'Inter', system-ui, sans-serif; }
+.brief-card h2 { margin: 0 0 14px; font: 800 30px/1.15 'Bricolage', 'Inter', system-ui, sans-serif; color: inherit; }
+.brief-words { display: flex; align-items: flex-start; gap: 14px; }
+.brief-words > p { flex: 1; min-width: 0; margin: 0; font: 500 24px/1.4 'Inter', system-ui, sans-serif; color: inherit; overflow-wrap: break-word; }
+.brief-words > :not(p) { flex: none; margin-top: -3px; }   /* the speaker button, 40 pixels, level with the middle of the first line */
+.brief-foot { display: flex; justify-content: flex-end; margin-top: 24px; }
+.btn.brief-go { background: var(--ui-sun, #ffd257); cursor: pointer; white-space: nowrap; }

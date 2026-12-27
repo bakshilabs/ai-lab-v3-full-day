@@ -1,0 +1,10 @@
+// node words-check.mjs: every word that Game 0 asks for is written in ../explorer/WORDS-WRITTEN.md and comes to the page unchanged; Florence is never wrong or unsure in any of them; and a missing word fails
+import fs from 'node:fs'; import path from 'node:path'; import { HERE } from './run.mjs'; import { WORDS, IDS, word } from '../explorer/words.js';
+const bad = [], used = new Set(), page = new Map([...fs.readFileSync(path.join(HERE, '../explorer/WORDS-WRITTEN.md'), 'utf8').matchAll(/^\*\*(W-[\w-]+)\.\*\*[^\n]*\n> (.+)$/gm)].map((m) => [m[1], m[2]]));
+for (const f of ['level.js', 'offer.js', 'park.js', 'people.js', 'alive.js']) { const code = fs.readFileSync(path.join(HERE, f), 'utf8').replace(/^\s*\/\/.*$/gm, ''); for (const [, id] of code.matchAll(/['"`](W-[a-z0-9-]*[a-z0-9])['"`]/g)) used.add(id); }
+for (const id of ['W-sh-opt-shade', 'W-sh-opt-sun', 'W-sh-opt-gate', 'W-sh-close-1', 'W-sh-close-2', 'W-sh-close-3', 'W-starthere-name', 'W-sh-card']) used.add(id);
+const all = IDS.filter((id) => id.startsWith('W-sh-')); for (const id of all) if (!used.has(id)) bad.push(`${id} is written and never shown`);
+for (const id of used) { if (!WORDS[id]) bad.push(`${id} is missing`); else if (page.get(id) !== WORDS[id]) bad.push(`${id} is not as the writer wrote it`); if (/\b(wrong|mistake|not sure|unsure|might be|sometimes|trial|placeholder|your name)\b/i.test(WORDS[id] || '')) bad.push(`${id} breaks a rule: ${WORDS[id]}`); }
+{ const was = console.error; let told = 0; console.error = () => { told++; }; if (word('W-sh-no-such-word') !== '' || !told) bad.push('a missing word must show nothing and be an error on the page'); console.error = was; }
+if (!WORDS['W-sh-ask-2'].includes('…')) bad.push('W-sh-ask-2 has no gap'); const cards = fs.readFileSync(path.join(HERE, 'PENDING-EDITS.md'), 'utf8'); for (const id of ['W-starthere-name', 'W-sh-card']) if (!cards.includes(`>${WORDS[id]}<`)) bad.push(`the start page's card in PENDING-EDITS.md does not hold ${id} as written`);
+for (const b of bad) console.log(`FAIL ${b}`); console.log(bad.length ? `${bad.length} FAILED` : `all ${used.size} words are there, as written`); process.exit(bad.length ? 1 : 0);

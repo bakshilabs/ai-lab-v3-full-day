@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Test pictures for the rewards demo</title>
+<!-- Test material for this demo only, and an example of the page that ../art/shoot.mjs opens: ?shot=postcard, badge, invite, world-old or world-new. It is no game's picture. -->
+<style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style></head>
+<body><canvas id="c"></canvas><script type="module">
+import { THREE, B, group } from '../../level-kit/blocks.js';
+const shot = new URLSearchParams(location.search).get('shot') || 'postcard', badge = shot === 'badge', s = new THREE.Scene(), r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight, false); r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; s.background = new THREE.Color(badge ? '#fffdf6' : '#f0c9a4');
+s.add(new THREE.HemisphereLight('#ffffff', '#c98f6d', 1.9)); const d = new THREE.DirectionalLight('#fff3dd', 2.6); d.position.set(-7, 12, 8); d.castShadow = !badge; d.shadow.mapSize.set(2048, 2048); d.shadow.normalBias = 0.04; Object.assign(d.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 }); s.add(d);
+const plant = (x, z, k, fruit, pot = '#f3f4f2') => { const g = group(s, x, 0, z); g.scale.setScalar(k); B(g, 0, 0, 1.5, 1.5, 0, 1, pot); B(g, 0, 0, 1.2, 1.2, 1, 0.12, '#6b4630'); B(g, 0, 0, 0.24, 0.24, 1.1, 2.1, '#3f8a45'); for (const [a, b, y, w] of [[0.5, 0, 1.6, 1], [-0.55, 0.1, 2, 1.1], [0.1, 0.5, 2.4, 1], [-0.1, -0.5, 1.9, 1], [0, 0, 3.1, 1.2]]) B(g, a, b, w, w * 0.8, y, 0.42, '#4fa356'); for (const [a, b, y] of [[0.62, 0.55, 1.45], [-0.6, 0.6, 1.8], [0.35, 0.95, 2.25]]) B(g, a, b, 0.5, 0.5, y, 0.5, fruit); };
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 200);
+if (badge) { plant(0, 0, 1, '#d5321f'); cam.position.set(4.6, 4.6, 9.4); cam.lookAt(0, 1.75, 0); }
+else { B(s, 0, 0, 80, 80, -0.4, 0.4, '#b4502f'); for (const [x, z, w, h] of [[-16, -22, 9, 5], [-4, -26, 12, 7], [11, -24, 10, 5], [22, -20, 8, 4]]) B(s, x, z, w, 6, 0, h, '#9b5036'); const many = shot === 'world-old' ? 4 : shot === 'world-new' ? 7 : 6, cols = shot === 'world-new' ? ['#8a5fc2', '#e8772e'] : ['#d5321f', '#e8772e'];
+  for (let i = 0; i < many; i++) plant(-7.2 + i % 4 * 4.6, i < 4 ? 0 : 4.4, 1, cols[i % 2], shot === 'world-new' ? '#3568ae' : '#f3f4f2'); cam.position.set(4, 8.5, 22); cam.lookAt(0, 1.8, 0); }
+r.render(s, cam); requestAnimationFrame(() => { r.render(s, cam); window.shotReady = true; });
+</script></body></html>

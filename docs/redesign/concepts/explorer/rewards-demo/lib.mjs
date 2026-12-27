@@ -1,0 +1,21 @@
+// lib.mjs: the local server and browser that shots.mjs and play.mjs share. Ports 9550 and 9551. root=<a copy of docs/redesign> serves a copy with the waiting edits made in place of this one.
+import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+export const HERE = path.dirname(fileURLToPath(import.meta.url)), ARG = Object.fromEntries(process.argv.slice(2).map((a) => a.split('='))), ROOT = ARG.root ? path.resolve(ARG.root) : path.resolve(HERE, '../../..');
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg', '.png': 'image/png' };
+export async function serve(port) { const s = createServer(async (q, r) => { try { const p = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!p.startsWith(ROOT)) throw 0; const b = await readFile(p); r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); } catch (e) { r.writeHead(404); r.end(); } });
+  await new Promise((ok, no) => { s.once('error', no); s.listen(port, '127.0.0.1', ok); }); return { url: `http://127.0.0.1:${port}/concepts/explorer/rewards-demo/demo.html`, close: () => s.close() }; }
+export const browser = () => chromium.launch({ timeout: 180000 });
+// a pretend voice of the device itself, because this container has none: it keeps what it was asked to say
+const VOICE = () => { window.SAID = []; const s = { getVoices: () => [{ name: 'Pretend', lang: 'en-GB', localService: true }], speak: (u) => window.SAID.push(u.text), cancel() {}, pause() {}, resume() {}, addEventListener() {} }; Object.defineProperty(window, 'speechSynthesis', { value: s, configurable: true }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; };
+// a page of the demo with a record already on the device
+export async function open(b, base, q, { set = {}, w = 1280, h = 720, voice = false, still = false } = {}) { const c = await b.newContext({ viewport: { width: w, height: h }, ...(still ? { reducedMotion: 'reduce' } : {}) }), p = await c.newPage(), errors = []; p.setDefaultTimeout(120000);
+  p.on('pageerror', (x) => errors.push(String(x))); p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); }); p.on('response', (r) => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) errors.push(`missing ${r.url()}`); });
+  if (voice) await c.addInitScript(VOICE); await c.addInitScript((s) => { if (!sessionStorage.getItem('set')) { sessionStorage.setItem('set', '1'); for (const k in s) localStorage.setItem(k, JSON.stringify(s[k])); } }, set);
+  await p.goto(`${base}?${q}`); await ready(p); return { p, c, errors }; }
+export const ready = (p) => p.waitForFunction(() => window.demo && window.demo.ready && [...document.querySelectorAll('.ms-badge')].every((x) => 'drawn' in x.dataset) && [...document.images].every((i) => i.complete));
+const PREFIXES = ['ecogame', 'citystreets', 'skyroutes', 'robotfarm', 'wildlife', 'powercity', 'festival', 'inventions', 'opsurprise', 'smartport', 'rescuecrew', 'rocketbase', 'spacestation', 'marslanding', 'marsbase', 'marsfarm', 'marssignal', 'marsmayor'];
+export const all = (n = 18, more = {}) => ({ ...Object.fromEntries(PREFIXES.filter((p) => p !== 'marsfarm').slice(0, n - 1).map((p) => [`${p}.rewards.v1`, { once: true, stamp: false, shown: true }])), ...farm(false, false), ...more });
+export const farm = (stamp, shown = true, got = []) => ({ 'marsfarm.game.v1': { done: [0, 1, 2, 3, 4, 5, 6], complete: true, attempt: 1 }, 'marsfarm.rewards.v1': { once: true, attempt: 1, stamp, shown, ...(shown ? { badge: 'martian-farmer', postcard: true, seen: 1 } : {}) }, ...(got.length ? { 'marsfarm.discovery.v1': { v: 1, got: Object.fromEntries(got.map((i) => [i, 1])) } } : {}) });
+export const SEVEN = ['tuner.inspect', 'tuner.test', 'tuner.balance', 'tomato.extreme', 'spot.test', 'remix.compare', 'trial.longterm'];
+export const next = (p) => p.click('#tray .btn.sun');

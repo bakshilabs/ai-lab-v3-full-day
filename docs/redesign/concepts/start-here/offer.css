@@ -1,0 +1,9 @@
+/* The offer of Game 0 to a new player: a pale paper sheet over the world of the game's title. The sheet only tells; the two yellow buttons are the only things on the page that can be pressed. */
+.sh-offer { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; background: rgba(20, 28, 48, .42); color: #1f2a44; font: 600 22px/1.38 Inter, system-ui, sans-serif; animation: sh-in .3s ease-out both; } @keyframes sh-in { from { opacity: 0; } }
+.sh-offer .sh-sheet { position: relative; box-sizing: border-box; width: 848px; max-height: calc(100vh - 24px); padding: 20px 24px 24px; background: #fffaf0; box-shadow: 0 10px 34px rgba(20, 28, 48, .4); display: grid; gap: 14px; justify-items: center; }
+.sh-offer img { display: block; width: 800px; height: min(450px, calc(100vh - 262px)); object-fit: cover; object-position: 50% 62%; }
+.sh-offer p { margin: 0; width: 800px; text-wrap: pretty; }
+.sh-offer .sh-row { display: flex; gap: 26px; justify-content: flex-end; align-items: center; width: 800px; }
+.sh-offer button { position: relative; min-height: 56px; padding: 10px 26px; background: #ffd257; border: 3px solid #1f2a44; border-radius: 16px; box-shadow: 0 5px 0 #1f2a44; color: #1f2a44; font: 800 22px/1.1 Bricolage, Inter, system-ui, sans-serif; cursor: pointer; } .sh-offer button:hover { background: #ffdc78; box-shadow: 0 8px 0 #1f2a44; } .sh-offer button:active { box-shadow: 0 0 0 #1f2a44; }
+.sh-offer button:focus-visible { outline: 4px solid #2a6fdb; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .sh-offer { animation: none; } }

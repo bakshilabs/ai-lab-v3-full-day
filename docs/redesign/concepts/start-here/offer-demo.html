@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en-GB" data-press-kit>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The offer of Game 0</title>
+<!-- For checking only: stands in for a joined game's page, with the world behind it, and calls offerStartHere() as a game will. offer-check.mjs uses it. The built site does not copy it. -->
+<link rel="stylesheet" href="../../ui/tokens.css">
+<link rel="stylesheet" href="../level-kit/kit.css">
+<link rel="stylesheet" href="../world/world.css">
+<link rel="stylesheet" href="../world/world-map.css">
+</head>
+<body>
+<script type="module">
+if (!new URLSearchParams(location.search).has('back')) await import('../world/world-map.js');
+const { offerStartHere } = await import('./offer.js');
+window.ready = true; await offerStartHere({ name: 'Robot Farm', then: location.href }); window.goneOn = true;
+</script>
+</body>
+</html>
