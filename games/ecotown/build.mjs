@@ -157,7 +157,12 @@ for (const page of ['leader.html', 'trailer.html']) if (fs.existsSync(path.join(
   want.push(...dirFiles('concepts/explorer/art', (f) => f.endsWith('.png')));   // the Future Earth Explorer badge; the scripts that take pictures stay out
   // each game's reward pictures, <game>/game/rewards/ (PART-2-SHARED-PLAN.md, section 1.6), as the games arrive. Their data, game/rewards-data.js, comes with the game's code; Eco Town's files are named one by one above, so its own is added here
   for (const rel of ['concepts/game', ...fs.readdirSync(path.join(RD, 'concepts')).map((g) => `concepts/${g}/game`)]) if (fs.existsSync(path.join(RD, rel, 'rewards'))) want.push(...dirFiles(`${rel}/rewards`, (f) => /\.(jpg|png)$/.test(f)));
-  want.push(...dirFiles('concepts/game', (f) => f === 'rewards-data.js'));
+  want.push(...dirFiles('concepts/game', (f) => ['rewards-data.js', 'discoveries.js', 'marks.js', 'level-extras.js'].includes(f)));
+  // Eco Town's creative play (Part 2): the page and its code, without the page that only the play scripts use
+  want.push(...dirFiles('concepts/game/creative', (f) => (/\.(js|css)$/.test(f) || f === 'index.html') && f !== 'check-page.js'));
+  // the creative play of Sky Routes, Robot Farm and Wildlife Detective (Part 2 stage 2), each in a folder of its own beside the game
+  for (const d of ['sky-routes/drone-playground', 'robot-farm/my-farm', 'wildlife-detective/my-reserve']) want.push(...dirFiles(`concepts/${d}`, (f) => /\.(js|css)$/.test(f) || f === 'index.html'));
+  want.push(...dirFiles('concepts/wildlife-detective/my-reserve/icons', (f) => f.endsWith('.png')));
   for (const d of ['instruct', 'discovery']) want.push(...dirFiles(`concepts/${d}`, (f) => /\.(js|css)$/.test(f) && !/^demo/.test(f)));
   for (const rel of want) { fs.mkdirSync(path.dirname(path.join(NEW, rel)), { recursive: true }); fs.copyFileSync(path.join(RD, rel), path.join(NEW, rel)); }
   console.log(`eco-town/: the nineteen games (Eco Town to Power City with Community Planners, Festival Frenzy to Rocket Base, Space Station to Mars Mayor), ${want.length} files`);
