@@ -536,3 +536,80 @@ None.
 ## Questions only the owner can answer
 
 None are new. The earlier ones (the opening's first sentence, Florence's band, the size of the Mission Debrief, the music) are still open and were not touched.
+
+---
+
+## Part 2 stage 2: My Robot Farm
+
+Written on 28 December 2026 by a design agent that did not design or build My Robot Farm. It was judged from the pictures in `pictures/part2-stage2/` (the contact sheet, and at full size the pictures of the patch, the four tabs, the rain, the run, the three cards, the invitation and the farm map), against section 7 of `PART-2-PLAN.md`, the builder's notes and the brief's rule for creative exploration. Nothing was rendered or run for this review, and most of the pictures have no glow. Movement, sound and the feel of dragging were not judged.
+
+### The four questions
+
+1. **Is it long enough for about nine minutes?** Yes, but only just, and only for a child who takes to the loop of tagging, sending the robot and looking at what it saw. There is plenty to make (seven plants on 36 squares, four robots with colours, emblems and hats, eight farm things, rain). What may cut the time short is that the result of a run is hard to read from above, so the reason to change the examples and send the robot again is weaker than it should be.
+2. **Does it need more activities or scenes?** No. It has the right parts and a good second view behind the robot. It needs the parts it has to be easier to read: the card, the shaded side of the patch and the marks the robot leaves.
+3. **Am I proud of it?** Not yet. The invitation, the view behind the robot, the robot's hats and the tidy tray are work to be proud of. The card of what the robot saw, which is the heart of the activity, is not.
+4. **Am I impressed by the experience?** In part. The run along the rows would impress a child. The build view would not: the child's patch is small in the picture, its left third is almost black, and the lower third of the picture is empty ground.
+
+### What holds
+
+Florence says nothing that is wrong and never judges; only the robot is unsure. Everything is done with the mouse. Yellow fill is only on things that can be pressed, "Send the robot" is plain words until a plant has a tag, and only "Send the robot" has the travelling outline. The words fit their buttons. The world is kept and comes back, as the picture opened from the Passport shows.
+
+### The work, most important first
+
+Each item names its file. Paths without a folder are in `../my-farm/`. Nothing here changes a level, the ledger, the rewards or a sentence that already exists.
+
+**1. The card must never show without its sentence.** When two examples are equally close, `showCard()` in `main.js` uses `NEEDED.eyeTie`, which is empty, so the card shows two pictures and no sentence. The builder's own note says that several plants in most runs are left for this reason. Put the writer's sentence (Words needed, 1) into `NEEDED.eyeTie` in `words.js`. Until that sentence exists, change nothing else for this item, and the main session must not release My Robot Farm without it.
+
+**2. The pictures on the card must be readable.** A plant in the shade is painted at 0.42 of its colour on soil that is darkened in the same way, so dark kale or a thistle in the shade is a nearly black square. Two changes:
+- `../farm/produce.js`, `mosaic()`: in the line that darkens for shade, replace `c.multiplyScalar(0.42).lerp(C('#1c2a30'), 0.25)` with `c.multiplyScalar(cond.shadeK ?? 0.42).lerp(C('#1c2a30'), cond.shadeK ? 0.12 : 0.25)`. With no `shadeK` every level paints exactly as now.
+- `main.js`, `showCard()`: `cond` becomes `(z) => ({ mud: z === 'mud', shade: z === 'shade', shadeK: 0.68, bg: '#a88a62' })`, and `closestCond` with no example becomes `{ bg: '#a88a62' }`. The paler soil is what lets a dark plant be seen against it. A flower is still hidden in the shade, as now.
+- Proof: the three card pictures again (keep, pull, not sure), each with an example that stands in the shade. It is met when the shape of the plant can be told from the soil in both pictures at the size of the contact sheet. If it is not met: `shadeK` 0.8, and no more.
+
+**3. The card must not cover the plants, and the two plants it speaks of must be marked in the patch.** Now the card stands over one half of the patch, and in the "pull" picture it covers the very example it shows.
+- `my-farm.css`: add `--rf-pic: 132px;` to the `.rf-card` rule.
+- `main.js`, `showCard()`: remove the two `Object.assign(card.el.style, …)` and `card.el.style.top` settings and the `maxWidth` line, so that the card stands where `eye.js` puts it, in the middle at the bottom of the picture, over the empty ground and the southern row of things. Keep `card.el.dataset.cell`.
+- `patch.js`: add `mark(list)`, returned with the other functions. For each square in `list` it shows that square's pale ring (`c.pale.visible = true`) at a scale of 1.35; `mark([])` puts every pale ring back to what `glow()` last set and to scale 1.
+- `main.js`: `showCard(i)` calls `p.mark([i, j])`, where `j` is the square of the closest example (the number in `d.closest.id`, which is `sq` and the number; with no example, `p.mark([i])`). Every place that calls `card.hide()` also calls `p.mark([])`; do this by wrapping `card.hide` once, straight after `matchCard()`.
+- Proof: the three card pictures at 1280 by 720 and at 1366 by 768. It is met when no square of the patch is under the card and both rings can be seen. If a square is still under the card at 1280 by 720: `--rf-pic: 116px`, and no more.
+
+**4. The shaded side of the patch is too dark in the build view.** The shaded soil is close to black with a blue cast, and the robot waits in the darkest corner. In `patch.js`, in `s.camera`, change `fill.intensity = 1.9 * high * dimK` to `fill.intensity = 2.8 * high * dimK`, and `s.sun.intensity = SUN * dimK` to `s.sun.intensity = SUN * dimK * (1 - 0.1 * high)`. The view behind the robot is not changed, because `high` is 0 there.
+- Proof: picture T1 (the patch at the start) before and after. Measure the average of red, green and blue over a block of 40 by 40 pixels of bare shaded soil just south of the robot, and over a block of bare sunlit soil east of the patch. It is met when the shaded block is between 55 and 85 (it is about 30 now) and the sunlit block has changed by less than 12. If it is not met: 3.4 and `0.15 * high`, and no more; then report the two figures.
+
+**5. A click after a run must not take away an example.** Florence says to click any plant, but a click on a tagged plant, or on a plant the robot did not reach, lifts it out and clears the whole result. In `main.js`, in the `pointerup` listener, before the line that lifts: if `cell !== undefined && p.last.size && !p.last.has(cell)`, lift nothing, play `sound('tick', { gain: 0.3 })`, give the plant's tag (or the plant, if it has no tag) one hop of 0.12 high in 0.25 seconds through a new `p.hop(cell)` in `patch.js`, and return. Dragging, the tools, the rain, the robot's dress and "Put the plants back" still clear the result as now. Farm things are still lifted by a click.
+- So that the child can always get back to lifting plants: `backB` shows whenever `p.last.size` is more than 0, not only when a plant is on the heap. While no plant is on the heap its name is the writer's new name (Words needed, 2), in `W.clear`. Until that name exists, `backB` shows as now.
+- Add to `creative-play.mjs`: after a run, a click on a tagged plant leaves `read()` unchanged and `last()` the same length.
+
+**6. The basket must read as a basket from above.** Do not change `basket()` in `../farm/folk.js`. In `patch.js`, in `MAKE.basket`, after `basket(g)` and before the scale, add to `b`, in the basket's own measures: a rim of four thin boxes in `#c99a5a` round the top edge (two 0.46 by 0.03 by 0.03 at z plus and minus 0.145, two 0.03 by 0.03 by 0.32 at x plus and minus 0.215, all at y 0.17); six eggs, each a ball of radius 0.05 scaled 1.25 in height, in `#f3ead8` with roughness 0.5, at y 0.19 and at (x, z) of (-0.12, -0.05), (0, -0.06), (0.12, -0.05), (-0.07, 0.06), (0.06, 0.07) and (0.14, 0.05); and a handle that can be seen from the south, a half ring of radius 0.2 and thickness 0.028 in `#6e4520`, standing across the middle at y 0.17. Hide the basket's own thin handle (the last thing `basket()` adds).
+- Proof: the picture of all eight farm things. It is met when the basket is plainly not the same kind of thing as the crate beside it.
+
+**7. The marks the robot leaves are too small from above.** In `patch.js`, `makeFlag()`: the stick becomes 0.72 high and 0.02 in radius, and the flag's three points become (0, 0.72, 0), (0.38, 0.6, 0) and (0, 0.48, 0). The nine sticks of a pulled square become 0.34 high and 0.045 square, in `#c99a5a`. Nothing is added to a kept plant.
+- Proof: the picture "the robot has finished". It is met when flags and rings of sticks can be counted on the contact sheet.
+
+**8. Two pairs of plant tools look alike.** Lettuce and Pumpkin have the same picture, and Carrot and Thistle nearly so. In `icons.js`, `plantPic()`, after `paintThing()`, draw at the centre of the 80 by 80 picture, each with an ink edge of 2: for `pumpkin` an orange disc (`#e9873a`) of radius 12; for `carrot` an orange disc of radius 6; for `thistle` a purple disc (`#9a3fbf`) of radius 9; for `bindweed` a white disc (`#fbfaf6`) of radius 8. Kale, lettuce and dock stay as they are.
+- Proof: the picture of the Plants tab. It is met when all seven pictures differ at the size of the contact sheet.
+
+**9. The card says where each plant stood.** The card shows that the two pictures differ but not why. Under each of the two pictures add one line of plain words at 14 pixels, weight 700, with no box, pill or outline: the writer's three short labels for shade, mud and sun (Words needed, 3), chosen by `p.zoneOf(i)` for the plant and by the example's `zone`. Put them in `words.js` as `W.zone = { shade, mud, sun }`, and add them in `showCard()` as a `<small>` in each `figure`, made once as the tag picture is. Until the labels exist, add nothing.
+
+**10. The child's robot shows on the sign of My Robot Farm on the farm map.** The sign's small picture is the same for every child. In `game.js`, where the sign is made and each time the map is shown: read the kept world with `get(REWARDS.creative.key)` (the same `get` that `../../explorer/creative.js` uses); if there is one, replace the sign's `<img>` with the head from `HEAD[world.robot.who]` of `../my-farm/icons.js`, with every `TRIM[who]` in that string replaced by `PAINTS[world.robot.paint]`. So that `game.js` need not load `patch.js`, move the list `PAINTS` into `icons.js` and import it from there in `patch.js`. With no kept world the sign is as now. The picture is 40 by 34 in the tile, as the heads are in the tray.
+- Proof: the picture of the farm map after a visit in which the robot was changed to Pip in orange. It is met when the sign shows Pip's head in orange and the sign's place and size are unchanged.
+
+**11. The three names that show under the pointer.** Put the writer's names from `WORDS-NEEDED-STAGE-2.md` (items 2 and 3: the button that takes the hat off, the six colours, the four emblems) into `words.js` and pass them as the `name` of each button in `TOOLS.robot`, with `words` false as now. Until they exist, change nothing.
+
+### Left as it is, on purpose
+
+- The build view's camera, although the patch is small in the picture and the ground south of it is empty. A better view needs test pictures by a designer, not a builder's guess; item 3 puts the card in that empty ground, which uses it.
+- The colour buttons, emblem buttons and hat buttons have pictures and no words. They are clear enough.
+- The view behind the robot, the invitation, the three choices and the Passport's page.
+
+### Words needed
+
+For the writer. The reviewer wrote none of these.
+
+1. **`words.js`, `NEEDED.eyeTie`.** The sentence on the card when the robot left a plant because two of its examples were equally close and had different tags. It must be true of that case (the sentence "No example was close enough" is not), must say that the robot was not sure and left the plant, must not say that anyone was right or wrong, and uses `{name}` for the robot. Two or three lines at 16 pixels in a column 300 pixels wide.
+2. **`words.js`, `W.clear`.** The name of the small yellow button that shows after a run in which no plant was pulled. A press takes the robot's flags away so that the child can change the patch again. Two to four words; it stands under "Send the robot" on a button 122 pixels wide and may wrap to two lines.
+3. **`words.js`, `W.zone.shade`, `W.zone.mud`, `W.zone.sun`.** Three labels of two to four words each, one under each picture on the card, saying where that plant stood: in the oak's shade, in the wet mud, or in the sun. If Weed Hunt already has such labels, use those words unchanged.
+4. Items 2 and 3 of `WORDS-NEEDED-STAGE-2.md` (for item 11 above) still stand.
+
+### What the main session must check afterwards
+
+`creative-play.mjs` at 1280 by 720 and at 1366 by 768 with no page error; the proofs of items 2, 3, 4, 6, 7 and 8 at full size; one Weed Hunt picture of Digby's card, to show that `mosaic()` paints the levels as before; and that `my-farm` is in the list of folders that `games/ecotown/build.mjs` copies, which the builder may not change.

@@ -159,3 +159,58 @@ Written for the "Words needed" section of `PART-2-PLAN.md`. Every text in a bloc
 
 **C-eye-unsure.** The card’s sentence.
 > No example was close enough, so {name} was not sure and left this plant for you.
+
+## Stage 2 additions
+
+**C-eye-tie** (`NEEDED.eyeTie` in `../my-farm/words.js`). The card’s sentence, two equally close examples with different tags.
+> Two examples were just as close, but one was tagged “Keep” and one was tagged “Pull”. So {name} was not sure and left this plant for you.
+
+**C-hat-none** (`W.hats.none` in `../my-farm/words.js`). Under the pointer, hat button.
+> No hat
+
+**C-colour-red** (colour button in `../my-farm/main.js`).
+> Red
+
+**C-colour-teal** (colour button).
+> Blue-green
+
+**C-colour-purple** (colour button).
+> Purple
+
+**C-colour-blue** (colour button).
+> Blue
+
+**C-colour-orange** (colour button).
+> Orange
+
+**C-colour-green** (colour button).
+> Green
+
+**C-emblem-apple** (emblem button in `../my-farm/main.js`).
+> Apple
+
+**C-emblem-bee** (emblem button).
+> Bee
+
+**C-emblem-raindrop** (emblem button).
+> Raindrop
+
+**C-emblem-leaf** (emblem button).
+> Leaf
+
+## Stage 2 review additions
+
+**C-eye-tie** (`NEEDED.eyeTie` in `../my-farm/words.js`). The card’s sentence, two equally close examples with different tags. This shorter sentence replaces the one under “Stage 2 additions”, so that it fits the card.
+> Two examples were just as close, but their tags were different. So {name} was not sure and left this plant.
+
+**C-clear** (`W.clear`). The small button after a run in which no plant was pulled.
+> Take the flags away
+
+**C-zone-shade** (`W.zone.shade`). Under a picture on the card. The same words as in Weed Hunt.
+> In the oak’s shade
+
+**C-zone-mud** (`W.zone.mud`). Under a picture on the card. The same words as in Weed Hunt.
+> In the wet mud
+
+**C-zone-sun** (`W.zone.sun`). Under a picture on the card. The same words as in Weed Hunt.
+> In the hot sun
