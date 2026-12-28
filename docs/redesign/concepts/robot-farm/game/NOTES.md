@@ -257,3 +257,11 @@ Stage 1 of `PART-2-PLAN.md` (rewards and ending) was built on 27 December 2026 b
 
 **Scripts.** `play.mjs` plays the new order, and `--lazy` plays every level without "try again". `--from 6 --to 6` plays the ending alone from the memory a whole play leaves. `discoveries-check.mjs --sums` proves the sums. `part2-check.mjs` proves checks 1 to 6, 9 and 10 of the plan's section 11, and the words. The old route `--closings` of `play.mjs` is replaced by it.
 
+**Plays and checks (27 and 28 December 2026, in the cloud copy)**
+- The whole game at 1280 by 720 (`pictures/part2-stage1/play-1280b/`): the opening to New Season Harvest and the ending were played in two runs from one saved memory, because one run may take two hours here at most. Every level and the whole ending passed. The second run stopped at the very last picture, the farm map at night, because taking it lasted too long; that map was then reached in the next play.
+- The ending alone at 1366 by 768 to the farm map (`pictures/part2-stage1/ending-1366/`): no problems.
+- The careless path (`pictures/part2-stage1/lazy/`): no problems. `discoveries-check.mjs --sums`: the straight path finds 85 of 100 and gets the stamp; the careless path finds 45, and gets the postcard and the badge without a stamp.
+- `part2-check.mjs` (`pictures/part2-stage1/check-1/`): every check passes. `quiz-check.mjs --words` passes for all twelve records. `explorer/done-agree.mjs` and `ready.mjs --check` pass.
+- The supper's own `play.mjs --ending` passed the whole ending with and without a stamp; it then stopped while loading the third of its short starts, which `part2-check.mjs` proves instead.
+- Two older faults were found and put right. In question 2 the tags of the small plants were painted outside their pictures, so the child could not see them (`quiz.js`). In `play.mjs` the presses on Weed Hunt's second row landed on the leaves of the first row, so in these pictures Digby does worse than the tags the script meant (3 of 18 at the end); the script now presses higher, which was tried in the level alone, and the whole play was not run again.
+- One contact sheet of the changed parts is `pictures/part2-stage1/sheet.jpg`. Sound, smooth movement and glow need a person to judge.

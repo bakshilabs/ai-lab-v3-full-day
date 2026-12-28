@@ -119,6 +119,9 @@ function hand(page, L) {
   };
   return H; }
 
+// (28 Dec 2026) the leaves of Weed Hunt's row 1 hide the foot of a plant in row 2, so a press there reached row 1: the press goes a little higher, on the plant's own leaves
+const leaves = (xy, key) => (xy && /^2:/.test(key) ? [xy[0], xy[1] - 24] : xy);
+
 // ---- the farm map -------------------------------------------------------------------------------------------------------------------------
 const G = (page) => page.evaluate(() => window.game.targets());
 async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 60000 * SLOW }); await sleep(700); }
@@ -223,7 +226,7 @@ const PATH = {
     // one click on purpose on the sky, away from every plant: Florence says how to tag (the sentence must fit in her band)
     { const W = await H.E(() => innerWidth); await H.click([Math.round(W * 0.5), 70], 'a missed click'); await sleep(900); const s = await H.E(() => window.farm.say());
       log('after a missed click Florence says:', s); if (!/yellow ring/.test(s)) fail(`Weed Hunt: a missed click did not give the tagging sentence (it said "${s}")`); await shot(page, 'weeds-missed-click'); }
-    const tag = async (key, label) => { let t = await H.T(); await H.click(t[`plant:${key}`], key); await sleep(250); t = await H.T(); await H.click(t[t.keep ? (label === 'Keep' ? 'keep' : 'pull') : 'changeTag'], label); await sleep(500); };
+    const tag = async (key, label) => { let t = await H.T(); await H.click(leaves(t[`plant:${key}`], key), key); await sleep(250); t = await H.T(); await H.click(t[t.keep ? (label === 'Keep' ? 'keep' : 'pull') : 'changeTag'], label); await sleep(500); };
     // (backlog plan 4.3) one press on "Send Digby" sends Digby down both test rows: there is no fourth-row button
     const run = async (name) => { let t = await H.T(); await H.click(t.send3, 'send3'); await H.until(() => window.farm.step === 'row4', 'row 4', 40);
       await H.until(() => window.farm.mode() === 'result' && !window.farm.busy() && document.querySelector('[data-role=finish]'), 'the result', 60); await sleep(600); await shot(page, name); };
@@ -511,7 +514,7 @@ if (MARKS) { // each level's mark before and after a change of its field, seen c
   const { ctx, page } = await openGame(); await mapReady(page); await shot(page, 'back-map-at-the-start');
   // Weed Hunt again, careless this time: the first six tags only, then Finish; the map must show the weeds that were left
   { const L = await clickSign(page, 2, 'back-weed-hunt'); const H = hand(page, L); await chip(L, 2); await H.pages('Weed Hunt again', { appear: 30, picture: 'back-weeds-instructions' }); await H.until(() => window.farm.mode() === 'tag' && !window.farm.busy(), 'tags', 30); await sleep(800);
-    const tag = async (key, label) => { let t = await H.T(); await H.click(t[`plant:${key}`], key); await sleep(250); t = await H.T(); await H.click(t[t.keep ? (label === 'Keep' ? 'keep' : 'pull') : 'changeTag'], label); await sleep(500); };
+    const tag = async (key, label) => { let t = await H.T(); await H.click(leaves(t[`plant:${key}`], key), key); await sleep(250); t = await H.T(); await H.click(t[t.keep ? (label === 'Keep' ? 'keep' : 'pull') : 'changeTag'], label); await sleep(500); };
     const say0 = await H.E(() => window.farm.say()); log('Weed Hunt on a replay opens with:', say0);
     // a replay starts with the tags of the last game kept; the careless child sends Digby at once
     // the careless child tags as few plants as Digby will take, all in the sunny end, and sends him at once

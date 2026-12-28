@@ -118,9 +118,9 @@ function tagOn(x, label, cx, base, k) { x.fillStyle = '#c9b48a'; x.fillRect(cx -
   if (label === 'Keep') { x.fillStyle = '#2f9a55'; x.beginPath(); x.arc(cx, base - 56 * k, 15 * k, 0, 7); x.fill(); x.stroke(); }
   else { x.fillStyle = '#7b3fb5'; x.beginPath(); x.rect(cx - 14 * k, base - 70 * k, 28 * k, 28 * k); x.fill(); x.stroke(); } }
 // question 2's answer cards: one tagged plant in the sun, painted as a person sees it (as the book's pages paint it), with its tag planted beside it
-function plantCard(kind, label, w = 200, h = 150) { const [c, x] = canvas(w, h); x.fillStyle = '#f4ecdc'; x.fillRect(0, 0, w, h);
+function plantCard(kind, label, w = 200, h = 150, k = 1.25) { const [c, x] = canvas(w, h); x.fillStyle = '#f4ecdc'; x.fillRect(0, 0, w, h);
   x.fillStyle = '#6a4a2c'; x.fillRect(0, h - 22, w, 22); const s = h - 14; paintThing(x, weedPlant(kind, 'sun'), w * 0.06, h - 22 - s + 14, s, {});
-  x.fillStyle = '#6a4a2c'; x.fillRect(0, h - 22, w, 22); tagOn(x, label, w * 0.84, h - 16, 1.25); return c; }
+  x.fillStyle = '#6a4a2c'; x.fillRect(0, h - 22, w, 22); tagOn(x, label, w * 0.84, h - 16, k); return c; }
 
 // ---- the evidence of each question ---------------------------------------------------------------------------------------------------------
 // (backlog plan 9.2, 14 Dec 2026; PART-2-PLAN.md section 5, 27 Dec 2026) Each question is made from this child's own record, with a short ladder of forms: the
@@ -151,7 +151,7 @@ function evC(f) { const box = el('div', 'rf-ev rf-evC'), cols = el('div', 'rf-co
   const a = el('div', 'rf-col'); a.append(example({ thing: f.d.thing }, 104), pipBox('unsure', f.label));
   const b = el('div', 'rf-col'); b.append(pageBook(f.book, HEADS.concat(f.book.map((e) => e.label).filter((l, i, all) => !HEADS.includes(l) && all.indexOf(l) === i)), 'pip')); cols.append(a, b); box.append(cols); return box; }
 // the child's tags, each a small plant in the sun with its tag planted beside it
-function tagStrip(tags) { const s = el('div', 'rf-tagstrip'); for (const t of tags) { const c = plantCard(t.plant.kind, t.label, 76, 57); c.dataset.id = t.plant.id; s.append(c); } return s; }
+function tagStrip(tags) { const s = el('div', 'rf-tagstrip'); for (const t of tags) { const c = plantCard(t.plant.kind, t.label, 76, 57, 0.55); c.dataset.id = t.plant.id; s.append(c); } return s; }
 // question 2, form A: the muddy crop as a person sees it, beside Digby's eye; after the answer, the closest tagged plant as Digby sees it, joined to it.
 // Under them, the child's own first tags
 const digbySees = (plant) => ({ ...plant, ...see(plant, SPECS.weeds) });
