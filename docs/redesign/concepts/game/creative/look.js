@@ -18,10 +18,11 @@ const BRICKS = ['#c9775a', '#bb6b4f'], SAND = '#f1dfae';
 const must = (v, what) => { if (!v) throw new Error(`look.js: ${what} is not where ../town.js had it`); return v; };
 export function dresser(s, lit = false) {
   const spots = SPOTS.map(([x, y, z], i) => must(s.g.children.find((c) => c.isGroup && c.position.x === x && c.position.y === y && c.position.z === z && c.children.length > 2), `place ${i + 1}`));
-  const homes = spots.map((p) => p.children.filter((c) => c.isGroup).at(-1)), kids = homes.map((h) => [...h.children]), extra = homes.map(() => []);
+  const homes = [], kids = [], extra = SPOTS.map(() => []);                          // a place that is not built yet has no home here; take() below finds it when it is raised
   const sand = []; s.g.traverse((m) => { if (m.isMesh && m.material === M(SAND)) sand.push(m); });
   const isG = (i, ...ns) => ns.forEach((n) => must(kids[i][n] && kids[i][n].isGroup, `part ${n} of place ${i + 1}`));
-  isG(0, 2, 3); isG(1, 19, 20); isG(2, 1); isG(3, 1, 2, 3, 4); isG(4, 4, 5, 6, 7); isG(5, 1); must(sand.length >= 9, 'the path');
+  const PARTS = [[2, 3], [19, 20], [1], [1, 2, 3, 4], [4, 5, 6, 7], [1]]; must(sand.length >= 9, 'the path');
+  const take = (i) => { const h = s.homeOf(i); if (homes[i] === h) return !!h; homes[i] = h; kids[i] = h ? [...h.children] : []; extra[i] = []; for (const k of Object.keys(cot)) if (k.startsWith(`${i}.`)) delete cot[k]; if (h) isG(i, ...PARTS[i]); return !!h; };
   const cot = {};                                                                    // the homes that have been built again with a colour of their own
   const swap = (i, k, make) => { const was = cot[`${i}.${k}`] || kids[i][k]; homes[i].remove(was); cot[`${i}.${k}`] = make(homes[i]); };
   const add = (i, fn) => { const g = group(homes[i]); fn(g); extra[i].push(g); return g; };
@@ -44,5 +45,6 @@ export function dresser(s, lit = false) {
     (l) => { if (l.roof || cot['5.1']) swap(5, 1, (g) => cottage(g, 0.6, 0.12, -1.1, { s: 5.2, d: 2.8, tall: 2.5, roof: l.roof || '#d2553a', wall: '#fbf1d8', chimney: false, garden: false, awake: lit, glow: lit, door: '#3f78b5' })); for (const k of [8, 9, 10]) kids[5][k].material = M(l.roof || (k === 9 ? '#c24a32' : '#d2553a'));
       if (l.flag) { kids[5][12].material = GL(l.flag); const folk = kids[5].filter((c) => c.isGroup).slice(-5, -1); for (const f of folk) { const bag = f.children.find((m) => m.isMesh && Math.abs(m.position.z + 0.3) < 0.001); if (bag) paint(bag, l.flag); } } },
   ];
-  return { home: (i) => homes[i], spots, dress(i, look) { for (const g of extra[i].splice(0)) { homes[i].remove(g); s.spin = s.spin.filter((h) => { for (let p = h; p; p = p.parent) if (p === homes[i]) return true; return false; }); } DRESS[i](look || {}); } };
+  for (const i of SPOTS.keys()) take(i);
+  return { home: (i) => homes[i], spots, dress(i, look) { if (!take(i)) return; for (const g of extra[i].splice(0)) { homes[i].remove(g); s.spin = s.spin.filter((h) => { for (let p = h; p; p = p.parent) if (p === homes[i]) return true; return false; }); } DRESS[i](look || {}); } };
 }

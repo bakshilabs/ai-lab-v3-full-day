@@ -13,7 +13,7 @@ import * as stage from '../../level-kit/stage.js';
 // everything that can be pressed in any of the eight levels (the audit names each one)
 export const PRESS = ['button', '.plate.tap', '.plate.nb', '.photo .pt', '.pp.on', '.handleT', '.ring', '.grip', '.tlabel', '.loop', '.trythumb', '.ptag', '.arrowp',
   '.ringplate', '.datep', '.pcask', '.cmp', '.lay', '.tool', '.dpin', '.ecard', '#book .slip', '#book .card', '#book .space.open', '#book.full .glued',
-  '.tcard.target', '.strip.target', '.ctray.target', '.theory .slip.target', '#ringsvg .handle', '#ringsvg .grip', '.gap', '.word', '.tok', '.sw'].join(', ');
+  '.rslip', '.rplace.target', '.tcard.target', '.strip.target', '.ctray.target', '.theory .slip.target', '#ringsvg .handle', '#ringsvg .grip', '.gap', '.word', '.tok', '.sw'].join(', ');
 // the order in which the one next press is chosen: the yellow button that moves the story on first, then a thing to drag, then a place to press
 export const NEXT_ORDER = ['.btn.sun, .btn.big, .dq-btn.dq-sun', '.handleT', '.ringplate', '.grip', '.loop.due', '.loop', '.ring', '.pp.due', '.plate.tap, .plate.nb', '.photo .pt', '.arrowp.said', '.arrowp', '.datep'];   // .arrowp.said: The Whole Picture's arrow that Florence last spoke of (plan round 1, item 4)
 // things that match but cannot be pressed now: done, used, set aside, faded out or not taking the pointer

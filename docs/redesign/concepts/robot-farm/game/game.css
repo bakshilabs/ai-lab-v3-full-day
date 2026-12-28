@@ -94,7 +94,7 @@
    and "AI Lab start page" are in the map's own corner button. The opening of a new game fills the whole page with no corner button, as it had no bar. */
 .bar { display: none !important; }
 .play > .press-corner { left: 14px; top: 14px; z-index: 30; }
-.play.whole > .press-corner, .play[hidden] > .press-corner, .app.asleep .view .press-corner { display: none !important; }
+.play.whole:not(.mine) > .press-corner, .play[hidden] > .press-corner, .app.asleep .view .press-corner { display: none !important; }
 .press-corner-menu .btn { min-height: 48px; padding: 8px 16px; font: 800 18px/1.1 var(--ui-display); white-space: nowrap; }
 
 /* the signs: an open sign and a played sign can both be pressed, so both have the yellow face, the dark wooden edge and the hard shadow, and the
@@ -151,3 +151,6 @@ html body .trial, html body .top .trial, html body #label.trial { display: none 
    buttons and its globe are out of sight. The first heading and line of a picture book keep clear of its speaker button */
 body.rf-sheet .rf-mapbtns, body.rf-sheet .view > .press-corner, body[data-ending] .rf-mapbtns, body[data-ending] .view > .press-corner { visibility: hidden; pointer-events: none; }
 .bookcard:has(> .spk-corner > .spk-btn) > h2, .bookcard:has(> .spk-corner > .spk-btn) > .line { padding-left: 44px; }
+
+/* (PART-2-PLAN.md section 8) My Robot Farm fills the whole page and keeps the round map button over it; its sign is a played tile without a tick, drawn once */
+.plate.sign.mine { z-index: 3; }

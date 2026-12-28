@@ -12,12 +12,12 @@
    Yellow when the job is open, white with a tick when it is done, grey with a small lock when it is not open yet */
 .plate.sign { pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 6px 14px 6px 6px; font: 800 18px/1.1 var(--ui-display); background: #fff; border-radius: 14px; z-index: 3; }
 .plate.sign img { width: 52px; height: 52px; flex: none; display: block; }
-.plate.sign.open { background: var(--ui-sun, #ffd257); }   /* the shared effects replace the nod (since 8 Dec 2026: a turning outline on the next press, no glow) */
+.plate.sign.open, .plate.sign.made { background: var(--ui-sun, #ffd257); }   /* the shared effects replace the nod (since 8 Dec 2026: a turning outline on the next press, no glow) */
 /* a played sign can be clicked to play again, so it looks like a white button: hard shadow and a hover (7 Dec 2026) */
-.plate.sign.open, .plate.sign.played { box-shadow: 0 5px 0 var(--ui-ink); }
+.plate.sign.open, .plate.sign.played, .plate.sign.made { box-shadow: 0 5px 0 var(--ui-ink); }
 .plate.sign.played, .plate.sign.played[data-press] { background: #fff; }   /* played: a quiet white button with the effects, but not the next press */
 .plate.sign.played:hover { background: #eef3fb; box-shadow: 0 7px 0 var(--ui-ink); }
-.plate.sign.open:hover { box-shadow: 0 7px 0 var(--ui-ink); }
+.plate.sign.open:hover, .plate.sign.made:hover { box-shadow: 0 7px 0 var(--ui-ink); }
 .plate.sign.locked { background: #e4e7ec; color: #5f6878; border-color: #8f98aa; box-shadow: 0 4px 0 #8f98aa; cursor: default; }
 .plate.sign.locked img { opacity: 0.55; }
 @keyframes nod { 0%, 100% { transform: translate(-50%, -100%); } 50% { transform: translate(-50%, calc(-100% - 5px)); } }

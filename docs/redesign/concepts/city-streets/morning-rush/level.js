@@ -5,6 +5,8 @@ import { $, ui, btn, says, setStep, setTray, setPlace, sentenceRow, esc } from '
 import { B, blk, group, fig, place, soft, FAMILY, SHIRTS, SKIN, HAIR, THREE, dimLeaves } from '../../level-kit/blocks.js';
 import { newScene, setScene, start, tw, wait, glide, hitBox, plate, glowMarks, hot, ease, QS } from '../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
+import { glass, found } from '../../discovery/discovery.js'; import { DISCOVERIES } from '../district/discoveries.js';   // the discovery glass in Florence's band (../game/PART-2-PLAN.md, section 3)
+import { speakable } from '../../explorer/speak.js';   // the yellow button that reads a card aloud
 import { buildDistrict, districtLook } from '../district/district.js';
 import { tag } from '../alive/alive.js'; import { aliveDistrict, looseThing } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { readRecord, writeRush, monday, changesFor, apply, tenWords, CHECKS, POLL, BOARD, POSTS, SHUTTLE, NIGHT_CHECKS, night, nightReport, shuttleByDay, shuttleByNight } from './model.js';
@@ -276,7 +278,7 @@ function stepStamp() { S.step = 'stamp'; signsOn(false); M.marks.visible = false
 function stepChange(again = false) { S.step = 'change'; clear(); const words = [undefined], sentence = ['Florence, please suggest one change that helps', CHECKS.map((c) => c.goal), '.']; let offered = [];
   const draw = () => setTray(sentenceRow(sentence, words, 0, () => {}, (gap, n) => { words[0] = n; beep(560 + n * 60); offer(n); draw(); }), true);
   const offer = (n) => { offered = changesFor(CHECKS[n].id, rec); says([`You asked me to help ${CHECKS[n].goal}, so I looked only at that. Here are two changes.`]); $('over').className = 'over pair';
-    $('over').innerHTML = offered.map((c, i) => { const t = S.tries.find((q) => q.change.id === c.id); return `<div class="card two"><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${t ? `<p class="was">You have tried this. ${esc(did(S.o1, t.o2, CHECKS))}</p>` : ''}<button class="btn sun" data-c="${i}">Choose this change</button></div>`; }).join(''); $('over').querySelectorAll('button').forEach((b) => { b.onclick = () => putChange(offered[+b.dataset.c]); }); };
+    $('over').innerHTML = offered.map((c, i) => { const t = S.tries.find((q) => q.change.id === c.id); return `<div class="card two"><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${t ? `<p class="was">You have tried this. ${esc(did(S.o1, t.o2, CHECKS))}</p>` : ''}<button class="btn sun" data-c="${i}">Choose this change</button></div>`; }).join(''); $('over').querySelectorAll('.card').forEach((c) => speakable(c)); $('over').querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => putChange(offered[+b.dataset.c]); }); };
   ui({ step: 'One change', say: again ? ['I have taken that change out of the town again. The town is as it was on the first Monday.', 'Tell me which of the four rows I should help this time.'] : ['You may make one change before the next Monday. Tell me which of the four rows I should help.'], tray: [], wide: true }); draw(); }
 async function putChange(ch) { S.step = 'put'; clear(); beep(600); const { x, z } = scene.town.toWorld(ch.spot[0], ch.spot[1]); S.change = ch; S.o2 = apply(S.o1, ch); signsOn(false); M.marks.visible = false; M.big.visible = true; M.rows.visible = false;
   ui({ step: ch.title, say: ['I am putting it into the town now.'], tray: [] });
@@ -299,7 +301,8 @@ function stepCompare() { S.step = 'compare'; noteTry(); if (S.plate2) S.plate2.h
   const tried = S.tries.length > 1 ? { label: 'Changes you have tried', items: S.tries.map((t) => ({ words: t.change.title, on: t.change.id === S.change.id, tip: did(S.o1, t.o2, CHECKS) })) } : null;
   ov.innerHTML = board({ title: 'What changed?', checks: CHECKS, cols: [{ name: 'First Monday', o: S.o1 }, { name: `Second Monday: ${S.change.title.toLowerCase()}`, o: S.o2 }], tried });
   showOn(); ov.querySelectorAll('.trybtn').forEach((b) => { b.onclick = () => { const t = S.tries[+b.dataset.t]; if (S.step !== 'compare' || t.change.id === S.change.id) return; beep(600); S.change = t.change; S.o2 = t.o2; secondTown(1); stepCompare(); }; });
-  ui({ step: 'What changed?', say: ['What changed? Look at all four rows, not only the one you asked about.', S.change.why], tray: [btn('Keep the change', 'sun', () => keep(true)), btn('Try a different change', '', () => { beep(520); firstTown(); stepChange(true); }), btn('Go back to the first Monday', '', () => keep(false))] }); }
+  ui({ step: 'What changed?', say: ['What changed? Look at all four rows, not only the one you asked about.', S.change.why], tray: [btn('Keep the change', 'sun', () => keep(true)), btn('Try a different change', '', () => { beep(520); firstTown(); stepChange(true); }), btn('Go back to the first Monday', '', () => keep(false))] });
+  if (S.tries.length > 1) found(DISCOVERIES, 'rush.again', { at: ov.querySelector('.trybtn.on') || ov.querySelector('.board') }); }
 
 // 7. Friday night: the concert ends, and the Monday plan meets a different evening
 function nightScene() { scene = makeTown({ better: 0.65, dark: 1, hour: 9 }); N = buildNight(scene); cam(scene, NCAM.wide); scene.aim(-12, 14); scene.scene.fog.density *= 0.7; setScene(scene); }
@@ -321,7 +324,7 @@ const TELL = {
   posts: ['With the barriers down, cars can drive up to the gate to collect people.', 'With the barriers up, only buses may pass. Cars wait at a collecting place two streets away, and people can walk along the road.'],
   shuttle: ['The shuttles stay in their parking space.', 'One shuttle has eight seats. These shuttles carry anyone from the queue.', 'One shuttle has eight seats. These shuttles take people who cannot walk far to their own doors.'],
 };
-function turn(what) { S.set[what] = (S.set[what] + 1) % TELL[what].length; beep(520 + S.set[what] * 90, 0.1); if (what === 'posts') chime(); N.show(S.set); N.queue.forEach((p) => { p.visible = true; }); S.turned = true;
+function turn(what) { S.set[what] = (S.set[what] + 1) % TELL[what].length; beep(520 + S.set[what] * 90, 0.1); if (what === 'posts') chime(); N.show(S.set); S.looked = (S.looked || new Set()).add(what); if (S.looked.size === 3) found(DISCOVERIES, 'rush.gate', { at: N.plates[what].el }); N.queue.forEach((p) => { p.visible = true; }); S.turned = true;
   says([TELL[what][S.set[what]], what === 'shuttle' && S.set.shuttle && !shuttleByNight(rec) ? 'The shuttle has not passed its test in the dark, so I cannot send it tonight.' : '']); }
 async function stepGate(again = false) { S.step = 'gate'; clear(); await glide(NCAM.gate, 1.6); N.show(S.set); N.play(S.set, S.fri, 0); N.show(S.set); N.frail.forEach((p) => { p.visible = true; }); N.shuttles.forEach((v) => { v.visible = true; v.position.set(v.userData.home[0], 0.1, v.userData.home[1]); }); setClock('Saturday night', 9, 0);
   for (const p of Object.values(N.plates)) p.hide = false; N.boardFrame.visible = N.signFrame.visible = N.postPlace.visible = true;
@@ -329,7 +332,8 @@ async function stepGate(again = false) { S.step = 'gate'; clear(); await glide(N
 
 // 9. Saturday night, with the child's settings
 function stepSaturdayEnd() { S.step = 'saturdayEnd'; noteNight(); const rep = nightReport(S.set, rec, S.sat);
-  ui({ step: `Saturday night, ${S.sat.clock[0]}:${String(S.sat.clock[1]).padStart(2, '0')}`, say: [rep[0], rep[1], rep[3]], tray: [evidence('Home by eleven', S.sat.home), btn('Change one thing', '', () => stepGate(true)), btn('See the two nights', 'sun', stepNights)] }); }
+  ui({ step: `Saturday night, ${S.sat.clock[0]}:${String(S.sat.clock[1]).padStart(2, '0')}`, say: [rep[0], rep[1], rep[3]], tray: [evidence('Home by eleven', S.sat.home), btn('Change one thing', '', () => stepGate(true)), btn('See the two nights', 'sun', stepNights)] });
+  if (S.nights.length > 1) found(DISCOVERIES, 'rush.again', { at: document.querySelector('#tray .ev') }); }
 
 // 10. the two nights side by side, and a colour for the lanterns of concert nights
 const CLOSING = 'Our Monday plan still works for Monday mornings, and concert nights now have a plan of their own. When something changes in the town, please ask me to check the plan again.';
@@ -341,7 +345,7 @@ function stepNights() { S.step = 'nights'; noteNight(); const rep = nightReport(
   showOn(); ov.querySelectorAll('.trybtn').forEach((b) => { b.onclick = () => { const t = S.nights[+b.dataset.t]; if (S.step !== 'nights' || setKey(t.set) === setKey(S.set)) return; beep(600); S.set = { ...t.set }; S.sat = t.r; N.show(S.set); N.play(S.set, S.sat, 1); setClock('Saturday night', S.sat.clock[0], S.sat.clock[1]); stepNights(); }; });
   const sws = document.createElement('div'); sws.className = 'ev'; sws.innerHTML = 'Lanterns for concert nights<div style="display:flex;gap:8px;margin-top:4px">' + LANTERNS.map(([name, hex], i) => `<button class="sw${i === S.lantern ? ' on' : ''}" data-c="${i}" style="background:${hex}" aria-label="${name}" title="${name}"></button>`).join('') + '</div>';
   sws.querySelectorAll('.sw').forEach((b) => { b.onclick = () => { S.lantern = +b.dataset.c; N.lanternMat.color.copy(hot(LANTERNS[S.lantern][1], 1.9)); N.lanterns.visible = true; sws.querySelectorAll('.sw').forEach((q) => q.classList.toggle('on', q === b)); beep(660 + S.lantern * 70, 0.12); ov.innerHTML = ''; }; });
-  ui({ step: 'One plan for each kind of day', say: [rep[2], many ? '' : CLOSING], tray: [sws, btn('Try different settings', '', () => { beep(520); stepGate(true); }), btn('Finish', 'sun', stepEnd)] }); }
+  ui({ step: 'One plan for each kind of day', say: [rep[2], many ? '' : CLOSING], tray: [sws, btn('Try different settings', '', () => { beep(520); stepGate(true); }), btn('Finish', 'sun', () => { const up = NIGHT_CHECKS.filter((c) => (c.id === 'poll' ? S.sat.poll < S.fri.poll : S.sat[c.id] > S.fri[c.id])).length; if (up >= 2) found(DISCOVERIES, 'rush.nights', { at: ov.querySelector('.board h2 span:nth-of-type(2)') }); stepEnd(); })] }); }
 function stepEnd() { S.step = 'end'; clear(); jingle(); writeRush({ change: S.change ? (S.kept ? S.change.title : `${S.change.title} (tried, then taken back)`) : '', concert: [BOARD[S.set.board], POSTS[S.set.posts], SHUTTLE[S.set.shuttle]] });
   const framed = window.parent !== window, next = QS.get('next'); try { if (framed) window.parent.postMessage({ cityStreetsPart: 'end', part: 'morning-rush' }, '*'); } catch (e) { /* played by itself */ }
   const tray = [btn('Play again', framed && next ? '' : 'sun', () => location.reload())]; if (framed && next) tray.unshift(btn(next, 'sun', () => window.parent.postMessage({ cityStreetsPart: 'next', part: 'morning-rush' }, '*')));
@@ -361,3 +365,4 @@ else if (SKIP === 'gate') { nightScene(); start(); stepGate(); }
 else if (SKIP === 'saturday') { nightScene(); start(); runNight('Saturday night', S.set, S.sat, stepSaturdayEnd); }
 else if (SKIP === 'nights') { nightScene(); start(); N.show(S.set); N.play(S.set, S.sat, 1); stepNights(); }
 else stepStart();
+glass(DISCOVERIES, { slip: 'top' });

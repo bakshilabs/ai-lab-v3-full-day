@@ -9,6 +9,7 @@
 import { $, ui, btn, says, setStep, setPlace } from '../../level-kit/shell.js';
 import { setScene, start, glide, wait, run, project } from '../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
+import { glass, found } from '../../discovery/discovery.js'; import { DISCOVERIES } from '../district/discoveries.js';   // the discovery glass in Florence's band (../game/PART-2-PLAN.md, section 3)
 import { makeHall, CAMS } from './hall.js';
 import { iconEl } from './icons.js';
 import * as snd from './sound.js';
@@ -101,11 +102,11 @@ function board() { const me = run; if (S.inBay) { S.inBay = false; scene.fromBay
   ui({ step: 'The test chart', say: [countLine(), !open ? W.hintNew : bad.length ? W.hintFail : S.mixes.length < 2 ? W.hintMix : noFail ? W.hintNoMixFail : W.hintMore], tray: [rowEl('', tiles), ...more] }); return me; }
 
 // One situation, set up by hand. Each is set up in a different way, and the run button waits until it is ready
-function setupTile(test) { S.now = test.id; drawBoard(); const kinds = handsOf(test), go = btn(W.run, 'sun big', () => runTest(test)); go.disabled = true; cam(CAMOF[kinds[0]]);
+function setupTile(test) { S.byHand = test.id; S.now = test.id; drawBoard(); const kinds = handsOf(test), go = btn(W.run, 'sun big', () => runTest(test)); go.disabled = true; cam(CAMOF[kinds[0]]);
   ui({ step: `Set up: ${test.name}`, say: [W.how[kinds[0]]], tray: [btn(W.back, '', board), go] });
   scene.hands(kinds, S.mem, (ok) => { go.disabled = !ok; says(ok ? [W.how[kinds[0]], W.ready] : [W.how[kinds[0]]]); }); }
 // A mixed test: one tap sets each half up again as the child set it up before, first the weather or light and then what is on the lane
-function setupMix(test) { S.now = test.id; scene.clear(); drawBoard(); const [a, b] = handsOf(test), go = btn(W.run, 'sun big', () => runTest(test)); go.disabled = true;
+function setupMix(test) { S.byHand = test.id; S.now = test.id; scene.clear(); drawBoard(); const [a, b] = handsOf(test), go = btn(W.run, 'sun big', () => runTest(test)); go.disabled = true;
   const stage = (kind, then) => { let once = false; cam(CAMOF[kind]); says([W.quick[kind]]); scene.hands([kind], S.mem, (ok) => { if (ok && !once) { once = true; then(); } }, true); };
   ui({ step: `Set up: ${test.name}`, say: [], tray: [btn(W.back, '', board), go] });
   stage(a, () => stage(b, () => { go.disabled = false; says([W.ready]); })); }
@@ -118,19 +119,24 @@ async function retest(test) { const me = run; if (S.inBay) { S.inBay = false; sc
 async function runTest(test, view = 'main') { const me = run; scene.noHands(); scene.tag(null); scene.result(''); ui({ step: `Testing: ${test.name}`, say: [W.running], tray: [] }); cam(view, 1.0);
   const old = S.res[test.id], r = judge(test), stop = await scene.drive(r.out, { seen: test.seen, t: test.t, mem: S.mem, low: view === 'front' }); if (me !== run) return;
   const ok = r.out === 'pass'; scene.result(`Stopped ${stripes(stop)}`, ok); scene.react(ok ? 'cheer' : 'worry'); if (ok) chime(); else snd.low(); await wait(1.1); if (me !== run) return;
-  S.res[test.id] = { ...r, stop }; if (test.mix && !S.mixes.includes(test.id)) S.mixes.push(test.id); if (!ok) S.failedOnce.add(test.id); S.now = null; drawBoard();
+  S.res[test.id] = { ...r, stop }; if (test.mix && !S.mixes.includes(test.id)) S.mixes.push(test.id); if (!ok) S.failedOnce.add(test.id); S.now = null; drawBoard(); const hand = S.byHand === test.id; S.byHand = null;
   // after a practice, Florence says whether it changed this test. A set that does not match changes nothing
   let say = report(test, r, stop); const set = S.lastSet && SETS[S.lastSet]; if (old && set) { if (!ok && old.out !== 'pass') say = [`The shuttle worked through 400 ${set.what}. That practice did not match this test, so nothing changed.`, say[1]]; else if (ok && old.out !== 'pass') say.unshift('The shuttle has now practised on hundreds of drives that match this test. This time it went differently.'); }
-  S.lastSet = null; ui({ step: `${test.name}: ${ok ? 'passed' : 'did not pass'}`, say, tray: [btn(W.next, 'sun', board)] }); }
+  S.lastSet = null; ui({ step: `${test.name}: ${ok ? 'passed' : 'did not pass'}`, say, tray: [btn(W.next, 'sun', board)] });
+  if (hand && test.id !== 'clear') found(DISCOVERIES, 'shuttle.condition', { at: tilePlace(test.id) }); if (ok && old && old.out !== 'pass') found(DISCOVERIES, 'shuttle.retest', { at: tilePlace(test.id) }); }
+// where a test's tile on the chart is on the page (the sizes are those of s.board in hall.js), or nothing when the picture does not show it now
+function tilePlace(id) { let r = 0, i = ORDER.indexOf(id); if (i < 0) { r = 1; i = S.mixes.indexOf(id); } const b = $('c').getBoundingClientRect(), [x, y] = project(-2.5 + ((291 + 160 * i) / 1500 - 0.5) * 12.5, 4.92 + (0.5 - (113 + 216 * r) / 440) * 3.66, -7.3, b); return x > b.left && x < b.right && y > b.top && y < b.bottom ? [x, y] : null; }
 
 // The practice bay: a shelf of practice sets. The child taps a crate (in the hall or under the picture) and starts the practice
 async function bay() { const me = run; scene.clear(); S.inBay = true; S.now = null; ui({ step: 'The practice room', say: [], tray: [] }); cam('bay', 2); await scene.toBay(); if (me !== run) return;
   let fresh = false; if (S.mixes.length && !S.mixSets) { S.mixSets = true; fresh = true; for (const id of ['animalsMix', 'childrenMix']) scene.addCrate(id, SETS[id].icon, SETS[id].lines, W.done); } shelf(null, fresh); }
 function shelf(chosen = null, fresh = false) { const bad = fails().map((id) => mk(id).name), ids = Object.keys(SETS).filter((id) => S.mixSets || !id.endsWith('Mix'));
-  const crates = ids.map((id) => tok(SETS[id].icon, SETS[id].name, { on: id === chosen, small: S.skills.has(id) ? W.done : '400 drives', fn: () => { beep(520); shelf(id); } })), tray = [rowEl('', crates), btn(W.back, '', board)];
+  const crates = ids.map((id) => tok(SETS[id].icon, SETS[id].name, { on: id === chosen, small: S.skills.has(id) ? W.done : '400 drives', fn: () => pickSet(id) })), tray = [rowEl('', crates), btn(W.back, '', board)];
   if (chosen) tray.push(btn(W.startPractice, 'sun big', () => practise(chosen)));
   ui({ step: 'The practice room', say: chosen ? [W.setIs(SETS[chosen].what), S.skills.has(chosen) ? W.setOld : W.setNew] : [fresh ? W.bayNew : W.bay, bad.length ? W.bayPick(list(bad)) : W.bayNone], tray });
-  scene.shelf((id) => { beep(520); shelf(id); }, chosen); }
+  scene.shelf(pickSet, chosen); }
+// the child clicks a crate, and Florence says what the set holds
+function pickSet(id) { beep(520); shelf(id); if (fails().length && !S.skills.has(id)) found(DISCOVERIES, 'shuttle.set', { at: document.querySelector('.mixrow .tok.on') }); }
 async function practise(id) { const me = run, set = SETS[id]; ui({ step: W.count(0), say: [W.practising(set.what)], tray: [] });
   await scene.practise(id, set.cuts, (n) => setStep(W.count(n)), S.practised ? 7 : 12); /* the first night is shown in full, and later nights pass more quickly */ if (me !== run) return; S.skills.add(id); S.lastSet = id; S.practised++;
   const bad = fails().map(mk); ui({ step: 'Morning in the practice room', say: [W.morning(set.what), bad.length ? W.morningPick : W.morningNone], tray: [...bad.map((t) => btn(W.testAgain(t.name), 'sun', () => retest(t))), btn(W.otherSet, '', () => shelf()), btn(W.back, '', board)] }); }
@@ -163,7 +169,7 @@ function boot() { snd.quiet(); scene = setScene(makeHall()); S = { res: { clear:
   for (const id of ['rain', 'night', 'animals', 'children', 'clear']) scene.addCrate(id, SETS[id].icon, SETS[id].lines, W.done); drawBoard();
   // "?at=board", "?at=bay", "?at=mix" or "?at=plate" starts later in the part, for checking only. The results are still worked out by judge()
   const at = QS.get('at'); if (at && at !== 'start') { S.mem.cones = [true, false, false, true, true, false]; for (const id of ORDER) S.res[id] = { ...judge(mk(id)), stop: 0 }; if (at === 'mix' || at === 'plate') { for (const k of ['rain', 'night', 'animals', 'children']) S.skills.add(k); S.practised = 4; for (const id of ORDER) S.res[id] = judge(mk(id)); }
-    if (at === 'plate') { S.mixes = ['dog+dark', 'cyclist+rain']; for (const id of S.mixes) S.res[id] = judge(mk(id)); } drawBoard(); ({ board, bay, mix: board, plate: finale }[at] || board)(); } else intro(); }
+    if (at === 'plate') { S.mixes = ['dog+dark', 'cyclist+rain']; for (const id of S.mixes) S.res[id] = judge(mk(id)); } drawBoard(); ({ board, bay, mix: board, plate: finale }[at] || board)(); } else intro(); glass(DISCOVERIES, { slip: 'top' }); }
 setPlace({ number: 2, town: 'City Streets', level: W.part, label: W.label });
 boot(); start();
 // for the script that plays the part through (play.mjs)

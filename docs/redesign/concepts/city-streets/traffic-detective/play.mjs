@@ -5,14 +5,14 @@
 // It prints one line for each picture and every page error. It serves docs/redesign on port 8812 and uses the pre-installed Playwright Chromium.
 // The sample child follows the journeys in the order driver, walk to school, nurse, bus, van, and at the end tries cars, vehicles and then people.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
-const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..'), PORT = 8812;
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..'), PORT = +(process.env.PORT || 8812);
 const SPEED = +(process.env.SPEED || 1), GO = process.env.GO || '', STOP = +(process.env.STOP || 999), out = path.resolve(here, process.env.OUT || 'pictures/play'), LONG = 600000;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 let errors = 0, n = 0; p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CON', m.text()); } }); p.setDefaultTimeout(LONG);
-const done = async (code) => { console.log(`${n} pictures, ${errors} page errors`); await b.close(); srv.close(); process.exit(code); };
+const done = async (code) => { console.log('the discoveries:', await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('citystreets.discovery.v1') || '{}').got || {}).join(', ')).catch(() => 'the page is gone')); console.log(`${n} pictures, ${errors} page errors`); await b.close(); srv.close(); process.exit(code); };
 fs.mkdirSync(out, { recursive: true }); if (!GO && !process.env.OUT) for (const f of fs.readdirSync(out)) if (f.endsWith('.jpg')) fs.unlinkSync(path.join(out, f));
 const shot = async (name, ms = 900) => { await p.waitForTimeout(ms / SPEED + 250); const file = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: LONG }); console.log(path.basename(file), fs.statSync(file).size, 'bytes'); if (n >= STOP) await done(0); };
 const want = (w) => p.waitForFunction((w) => window.td && window.td.want === w, w, { timeout: LONG });

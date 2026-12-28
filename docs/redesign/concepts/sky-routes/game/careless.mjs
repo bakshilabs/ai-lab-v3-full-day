@@ -62,6 +62,11 @@ await save('postcard-without-a-stamp'); const poorWords = await p.evaluate(() =>
 await p.locator('#tray .btn', { hasText: 'Keep the postcard' }).click({ force: true }); await p.waitForFunction(() => window.game.playing === 6 && window.game.frame.src.includes('seg=farewell')); await p.waitForTimeout(6000); await save('farewell');
 await p.evaluate(() => localStorage.setItem('skyroutes.attempt.v1', JSON.stringify({ n: 1, complete: true, stage: 'over', briefed: true })));   // the farewell itself is played by play.mjs
 await p.goto(`http://localhost:${PORT}/concepts/sky-routes/game/index.html`); await p.waitForSelector('.ms-choices'); await p.waitForTimeout(1500);
+// the Drone Playground: sixty random clicks anywhere in it but on the way out, and then out by the round map button and back to the choices
+await p.locator('.ms-choices button', { hasText: 'Continue Creating' }).click({ force: true }); await p.waitForFunction(() => { const q = document.querySelector('#hold iframe'); return q && q.contentWindow.playground && q.contentWindow.playground.first(); }); await p.waitForTimeout(3000); { const g = p.frames().find((q) => q.url().includes('/drone-playground/')); await g.locator('#tray .btn', { hasText: 'Start creating' }).click({ force: true });
+  for (let k = 0; k < 60; k++) { const [x, y] = spot(60), way = await g.evaluate(([a, c]) => !!(document.elementFromPoint(a, c) || document.body).closest('.leave'), [x, y]); if (way) continue; await p.mouse.click(x, y); await p.waitForTimeout(rnd(80, 400)); }
+  await save('playground-after-careless-clicks'); await nexts('the playground'); console.log('   the creative world:', await p.evaluate(() => localStorage.getItem('skyroutes.creative.v1'))); }
+await corner('Town map'); await onMap(); await p.waitForTimeout(1500); await save('map-with-the-playground-sign'); await p.goto(`http://localhost:${PORT}/concepts/sky-routes/game/index.html`); await p.waitForSelector('.ms-choices'); await p.waitForTimeout(1500);
 // "Replay Mission": no first, then yes; the opening of a new game must begin
 const again = p.locator('.ms-choices button', { hasText: 'Replay Mission' }), slip = (w) => p.locator('.ms-slip .btn', { hasText: w });
 await again.click(); await p.waitForSelector('.ms-slip'); await p.waitForTimeout(600); await save('replay-question');

@@ -1,6 +1,6 @@
 # Edits that wait, in files outside this folder
 
-Nothing here is made yet. The rewiring of the game's opening and ending is a later step for another builder; edits 1 and 2 give that builder the calls.
+Edits 1, 2 and 3 were made on 28 December 2026, in the form that `../NOTES.md` describes. Edits 4 and 5 still wait.
 
 ## 1. `../game.js`: the import
 

@@ -48,8 +48,16 @@ body:not(.home) .cs-home-tools { display: none; }
 .prog .ui-progress li.is-done::after { content: '\2713'; display: block; margin-top: 2px; color: var(--ui-good); font: 900 16px/1 var(--ui-display); text-align: center; }
 .prog .ui-progress li.is-now { width: auto; height: auto; color: var(--ui-ink); background: none; font-size: 28px; border-bottom: 4px solid var(--ui-ink); }
 .ui-progress .is-done.is-now { outline: none; }
-#homeNext.homenext { position: absolute; left: 78px; top: 14px; z-index: 45; min-height: 48px; padding: 6px 18px; font-size: 19px; }
-#homeNext.homenext[hidden] { display: none; }   /* the id: the kit's press.css gives every .btn position: relative, which put this button under the band */
+/* 28 Dec 2026 (PART-2-PLAN.md, section 9.2): a part that has been played is a small round yellow button with its tick, raised and still */
+.prog .ui-progress { align-items: center; }
+.prog .ui-progress li.is-done::after { content: none; }
+.cs-again { position: relative; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 2px solid var(--ui-ink); border-radius: 50%; background: var(--ui-sun); color: var(--ui-ink); box-shadow: 0 4px 0 var(--ui-ink); font: 800 20px/1 var(--ui-display); cursor: pointer; }
+.cs-again:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ui-ink); } .cs-again:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ui-ink); }
+.cs-again i { position: absolute; right: -8px; top: -9px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--ui-good); color: #fff; font: 900 13px/1 var(--ui-display); }
+.prog .ui-progress { gap: 13px; padding: 9px 9px 7px 0; }
 
 /* The note that the words are placeholders is not shown anywhere in the game, the start screen included (owner, 8 Dec 2026) */
 #label.trial { display: none !important; }
+
+/* 28 Dec 2026 (Part 2): the kit lays every canvas in the picture over the whole of it; the two drawings of streets in the replay question stay inside their frames */
+#view .ms-world-pic > canvas { position: static; inset: auto; width: 100%; height: 100%; }

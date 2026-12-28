@@ -125,11 +125,11 @@ Add it after the first part, with one space between.
 
 With the child's choice:
 
-> You chose {goal} for me to start with. After my questions, you can give the town more than one goal.
+> You chose {goal} for me to start with. On the goal board, you were able to give the town more than one goal.
 
 Without the child's choice:
 
-> After my questions, you can give the town more than one goal.
+> On the goal board, you were able to give the town more than one goal.
 
 ### 8. The hint for the button
 

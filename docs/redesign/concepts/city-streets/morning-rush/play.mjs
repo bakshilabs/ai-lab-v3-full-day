@@ -50,4 +50,5 @@ else {
     await press('See the two nights'); await shot('again-two-nights', 1500); await p.click('.trybtn:not(.on)', { force: true }); await shot('again-first-saturday-shown-again', 1500); }
   await p.click('.sw[data-c="1"]', { force: true }); await shot('lantern-colour', 1500); await press('Finish'); await shot('end', 1500);
   console.log('record written:', await p.evaluate(() => localStorage.getItem('citystreets.v1'))); await p.close(); }
+console.log('the discoveries:', await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('citystreets.discovery.v1') || '{}').got || {}).join(', ')).catch(() => 'the page is gone'));
 console.log(errors ? `${errors} page errors` : 'no page errors'); await browser.close(); srv.close(); process.exit(errors ? 1 : 0);

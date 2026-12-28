@@ -1,0 +1,33 @@
+/* My Robot Farm (../game/PART-2-PLAN.md, sections 7.3 and 7.5). The band keeps Weed Hunt's height, so the picture never changes size. */
+html, body { background: #9fc8e6; }
+.step { display: none !important; }
+.band { height: 196px; min-height: 196px; box-sizing: border-box; align-items: center; }
+.band .right { display: flex; align-items: center; gap: 14px; min-width: 0; height: 100%; }
+.say { flex: 1 1 250px; min-width: 210px; max-width: 420px; padding: 0 6px !important; font-size: 18px; line-height: 1.3; }
+.tray { flex: 0 1 auto; flex-wrap: nowrap !important; justify-content: flex-end; align-items: center; gap: 11px; }
+#fade { position: fixed; inset: 0; z-index: 50; background: #9fc8e6; pointer-events: none; transition: opacity .5s ease; } #fade.gone { opacity: 0; }
+
+/* every button here is still: a yellow fill, a dark edge and a hard shadow; only "Send the robot" ever has the turning outline */
+.app .mt { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin: 0; padding: 3px 4px; box-sizing: border-box; background: var(--ui-sun); border: 2px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); color: var(--ui-ink); font: 700 15px/1.08 var(--ui-body); text-align: center; cursor: pointer; transition: translate .12s, box-shadow .12s, background .12s; }
+.app .mt:hover { background: #ffdc78; translate: 0 -2px; box-shadow: 0 6px 0 var(--ui-ink); }
+.app .mt:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ui-ink); }
+.app .mt.on, .app .mt.on:hover { translate: 0 3px; border-width: 3px; box-shadow: none; background: #ffe9a8; }
+.mt.on .tk { display: block; } .tk { display: none; position: absolute; right: -9px; top: -10px; width: 20px; height: 20px; z-index: 2; pointer-events: none; }
+.mt canvas, .mt svg:not(.tk) { flex: none; width: 40px; height: 34px; object-fit: contain; display: block; pointer-events: none; }
+.tabs { display: flex; flex-direction: column; gap: 7px; } .app .tabs .mt { width: 154px; height: 34px; font: 800 16px/1 var(--ui-display); }
+.tools { display: grid; gap: 8px 8px; align-content: center; } .tools.four { grid-template-columns: repeat(4, 100px); } .tools.four .mt { height: 76px; } .tools.four .mt canvas { width: 38px; height: 38px; }
+.tools.four { width: 424px; }
+.tools.bot { display: flex; flex-direction: column; gap: 12px; width: 424px; align-items: center; } .bot .rw { display: flex; gap: 14px; } .bot .gp { display: flex; gap: 5px; }
+.app .bot .mt { width: 44px; height: 44px; padding: 0; border-radius: 50%; } .bot .mt svg:not(.tk) { width: 34px; height: 30px; } .bot .mt canvas { width: 36px; height: 36px; }
+.app .bot .mt.col { width: 32px; height: 32px; align-self: center; background: var(--c); border-width: 3px; } .app .bot .mt.col:hover { background: var(--c); filter: brightness(1.1); } .app .bot .mt.col.on { outline: 3px solid var(--ui-ink); outline-offset: 2px; } .bot .mt.col .tk { right: -10px; top: -11px; }
+.tools.teach { display: flex; gap: 12px; width: 424px; justify-content: center; } .app .teach .mt { width: 122px; height: 104px; font: 800 18px/1.1 var(--ui-display); gap: 6px; } .teach .mt svg:not(.tk) { width: 54px; height: 45px; }
+.go { display: flex; flex-direction: column; gap: 10px; align-items: stretch; width: 122px; }
+.app .go .mt { width: 122px; min-height: 62px; padding: 6px 8px; font: 800 18px/1.1 var(--ui-display); border-width: 3px; } .app .go .mt.back { min-height: 46px; font-size: 16px; border-width: 2px; }
+/* no plant has a tag yet: the button's words stand there as plain words */
+.app .go .mt.not, .app .go .mt.not:hover, .app .go .mt.not:active { background: none; border-color: transparent; box-shadow: none; translate: none; cursor: default; }
+.tray .btn.leave { width: 122px; min-height: 62px; padding: 6px 8px; font: 800 18px/1.1 var(--ui-display); white-space: normal; border-width: 3px; box-shadow: 0 4px 0 var(--ui-ink); }
+.app .tray .mt.stopIt { min-width: 200px; min-height: 62px; padding: 8px 22px; font: 800 21px/1.1 var(--ui-display); border-width: 3px; }
+.corner { position: absolute; right: 12px; top: 12px; z-index: 5; display: flex; gap: 10px; } .corner[hidden] { display: none; }
+.rf-card { z-index: 8 !important; border-color: transparent !important; } .rf-card p:empty { display: none; }
+@media (max-height: 700px) { .band { height: 180px; min-height: 180px; } }
+@media (min-width: 1340px) { .say { font-size: 19px; } }

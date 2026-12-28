@@ -2,7 +2,7 @@
 // Plan and The River at Dawn carry none. The `why` sentences are the writer's (WORDS-BACKLOG.md and, for the five new ids, PART-2-WORDS-WRITTEN.md), and
 // `words` are the shared words of SHARED-WORDS-BACKLOG.md part 1. `level` is the index in LEVELS. The fact is on the postcard (game/rewards-data.js).
 // Five older ids (cameras.guide, cameras.look, water.buoy, picture.low, picture.ring) may still stand in a child's stored ledger; they are not counted.
-// `board.case` keeps its earlier sentence and trigger until the case report is built (stage 2; the new sentence is D-board.case).
+// `board.case` is given when the child presents a theory the board holds highest and at most one slip of the case report was sent back (stage 2).
 const ev = (id, level, points, kind, why) => ({ id, level, points, kind, why });
 
 export const DISCOVERIES = {
@@ -23,7 +23,7 @@ export const DISCOVERIES = {
     ev('picture.gap', 4, 10, 'improve', 'You went to look at the patch Spotter was least sure about, before drawing your ring.'),
     ev('board.weigh', 5, 5, 'notice', 'You gave each theory a fair hearing by pinning cards under more than one of them.'),
     ev('board.stamp', 5, 5, 'test', 'You answered a machine’s answer with a card that shows why it cannot be trusted.'),
-    ev('board.case', 5, 10, 'improve', 'You pinned your case on the theory that your own board held highest.'),
+    ev('board.case', 5, 10, 'improve', 'You sorted what was seen, what you worked out and what nobody knows yet.'),
   ],
   words: {
     glassSays: 'Your discoveries',

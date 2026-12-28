@@ -9,7 +9,7 @@
 // draws in software, so the whole part takes about ten minutes. Do not install Playwright, and run one recording at a time.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const { chromium } = createRequire('/')('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
-const out = path.resolve(here, process.argv[2] || 'pictures/play'), SPEED = +(process.env.SPEED || 1), AT = process.env.AT || 'start', STOP = +(process.env.STOP || 999), PORT = 8815, LONG = 240000;
+const out = path.resolve(here, process.argv[2] || 'pictures/play'), SPEED = +(process.env.SPEED || 1), AT = process.env.AT || 'start', STOP = +(process.env.STOP || 999), PORT = +(process.env.PORT || 8815), LONG = 240000;
 fs.mkdirSync(out, { recursive: true });
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
@@ -67,5 +67,6 @@ try {
     await click('Build a mixed test'); await tok('Rain'); await tok('Cyclist'); await click('Set up this test'); await tap('lever', 0, 1900); await tap('side', 0, 800); await shot('mix-cyclist-rain-set-up', 300); await runIt('mix-cyclist-rain'); }
   if (from < 4) { await shot('board-end', 1500); await click('Put on the label'); } await shot('plate', 3000); await holdOn(); await click('Take the first ride'); await p.waitForFunction(() => window.trial.cur.held >= 1); await shot('ride-start', 0); await p.evaluate(() => { window.trial.cur.released = 1; }); await p.waitForFunction(() => window.trial.cur.held >= 2); await shot('ride-middle', 0); await holdOff(); await has('Play again'); await shot('ride-end', 800);
   console.log('RECORD', await p.evaluate(() => localStorage.getItem('citystreets.v1')));
+  console.log('the discoveries:', await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('citystreets.discovery.v1') || '{}').got || {}).join(', ')));
   await finish();
 } catch (e) { errors++; console.log('FAILED', e.message.split('\n')[0]); try { await p.screenshot({ path: path.join(out, 'failed.jpg'), type: 'jpeg', quality: 70, timeout: 60000 }); } catch (x) { /* no picture */ } await finish(1); }

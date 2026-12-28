@@ -13,6 +13,7 @@
 //   digby   parts.scanner(on) lights the scanner underneath, parts.claw { arm, fingers }
 //   fern    parts.telescope(k) slides the magnifying lens out, from 0 (in) to 1 (out); parts.lensAt() is where the lens is in the world
 //   drip    parts.water(n) shows n of the four bands of water in the clear tank (it can be a fraction), parts.trunk (the hose's joints), parts.spray(on)
+//   o.trim: another trim colour (My Robot Farm paints the robot with it); without it the robot has its own colour
 //   TRIM: the trim colour of each robot;  EMBLEMS: the names of the four badges
 import { THREE, mat, box, cyl, ball, rbox, group, canvasTex, hash } from './mats.js';
 export const TRIM = { pip: '#f2604f', digby: '#13a294', fern: '#8a5ad6', drip: '#3f9fe6' };
@@ -71,7 +72,7 @@ const wheel = (p, x, y, z, r, w, trim) => { const g = group(p, x, y, z); cyl(g, 
 function badge(p, name, x, y, z, r, ry) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 32), new THREE.MeshStandardMaterial({ map: emblemTex(name || 'apple'), roughness: 0.25, envMapIntensity: 1.2 })); m.position.set(x, y, z); m.rotation.y = ry; m.visible = !!name; p.add(m); return m; }
 
 export function robot(parent, name = 'pip', o = {}) {
-  const trim = TRIM[name], T = mat(trim, { clear: true, rough: 0.3 }), root = group(parent, ...(o.at || [0, 0, 0]), o.turn || 0); root.name = name; root.userData.kind = 'robot'; root.userData.robot = name;
+  const trim = o.trim || TRIM[name], T = mat(trim, { clear: true, rough: 0.3 }), root = group(parent, ...(o.at || [0, 0, 0]), o.turn || 0); root.name = name; root.userData.kind = 'robot'; root.userData.robot = name;
   const body = group(root); const parts = {}; let face, lamp, head, badges = [], height = 1;
   if (name === 'pip') {
     wheel(body, 0, 0.1, 0.2, 0.1, 0.07, trim); for (const s of [-1, 1]) wheel(body, s * 0.22, 0.1, -0.16, 0.1, 0.07, trim);

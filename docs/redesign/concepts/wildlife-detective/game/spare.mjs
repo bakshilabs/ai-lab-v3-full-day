@@ -1,0 +1,8 @@
+// For a computer without a graphics card (FAST=1): the pages paint one frame in twenty, so that the scripts can play the whole game; before each picture four whole
+// frames are painted. Taken out of play.mjs so that creative-play.mjs and part2-check.mjs can use it too.
+//   await page.addInitScript(SPARE)              before the page opens
+//   await paint(page, true) ... paint(page, false)   round each picture
+export const SPARE = () => { try { if (window.top === window) window.__paint = true; let skip = false, n = 0; const raf = window.requestAnimationFrame.bind(window), all = () => { try { return window.top.__paint; } catch (e) { return true; } };
+  window.requestAnimationFrame = (cb) => raf((t) => { if (window.__tick !== t) { window.__tick = t; n++; } skip = !all() && n % 20 !== 0 && (window.wild ? window.wild.ready === true : !!(window.game || window.studio)); if (!skip) { try { window.top.__painted = (window.top.__painted || 0) + 1; } catch (e) { /* none */ } } try { cb(t); } finally { skip = false; } });
+  const G = WebGL2RenderingContext.prototype; for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements', 'clear', 'clearBufferfv', 'clearBufferfi', 'blitFramebuffer', 'generateMipmap', 'multiDrawElementsWEBGL']) { const f = G[k]; if (f) G[k] = function (...a) { if (!skip) return f.apply(this, a); }; } } catch (e) { /* played as it is */ } };
+export const paint = async (page, on) => { await page.evaluate((v) => { window.__paint = v; window.__painted = 0; }, on).catch(() => {}); if (on) await page.waitForFunction(() => window.__painted >= 4, null, { timeout: 400000 }).catch(() => {}); };

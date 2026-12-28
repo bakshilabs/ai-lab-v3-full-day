@@ -108,7 +108,7 @@ for (const page of ['leader.html', 'trailer.html']) if (fs.existsSync(path.join(
   // City Streets, the second game (owner, 30 Nov 2026): its start page is eco-town/concepts/city-streets/game/index.html. It uses the same kit, and each part's page is opened in a frame.
   // Left out: each part's storyboard scenes, wireframe words, demo and recording scripts, notes and pictures.
   const play = (f) => (/\.(js|css)$/.test(f) || f === 'index.html' || f === 'closing.html') && !/^(scenes|wireframe|demo)/.test(f);
-  for (const d of ['game', 'journey', 'district', 'alive', 'opening-and-recap', 'traffic-detective', 'build-the-network', 'redesign-the-street', 'shuttle-test', 'morning-rush']) want.push(...dirFiles(`concepts/city-streets/${d}`, play));
+  for (const d of ['game', 'journey', 'district', 'alive', 'opening-and-recap', 'traffic-detective', 'build-the-network', 'redesign-the-street', 'shuttle-test', 'morning-rush', 'street-studio']) want.push(...dirFiles(`concepts/city-streets/${d}`, play));   // the Street Studio's picture for its invitation is one of the reward pictures below
   // The Mission Debrief and Florence's three questions (owner, 7 Dec 2026), shared by Eco Town, City Streets and Sky Routes; and the Eco Town game's own debrief files.
   want.push(...dirFiles('concepts/debrief', (f) => /\.(js|css)$/.test(f)), 'concepts/game/records.js', 'concepts/game/notice-board.js', 'concepts/game/notice-board.css');
   // Sky Routes, the third game (id 'drone'): its start page is eco-town/concepts/sky-routes/game/index.html, its town is concepts/sky-routes/district/, and each level's page

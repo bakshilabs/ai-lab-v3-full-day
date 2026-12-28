@@ -12,6 +12,10 @@ After the sixth level the town is shown at dusk with every window lit, and the c
 
 There is no score, no coins, no stars, no timer and no way to fail. Any level may be played again by clicking its sign, whether it is done or not. "Start a new town" empties the town again, after Florence has asked whether the child is sure.
 
+## Part 2 carried out (28 December 2026)
+
+The opening, the ending, the discoveries, the rewards and the creative play were added on 28 December 2026. What was built, what was checked and what was not is in `NOTES.md`. Where the text below says that the three jobs follow the questions, the postcard, the badge and the farewell now follow them.
+
 ## The Mission Debrief and Florence's three questions (7 December 2026)
 
 After the finished town at dusk, "Next" now opens the Mission Debrief, then Florence's three questions, then the jobs, as `docs/redesign/DEBRIEF-AND-QUIZ.md` says for Eco Town. The debrief is the town notice board, a paper sheet on two wooden posts under a small roof, laid over the town at dusk. Its three headings are "What happened", "The important trade-off" and "What you did", and its evidence cards are made from what each level sent with its end message. The three questions come one at a time; "Skip the questions" and "Go on" always lead on at once, and the jobs are the same for every child. Nothing is counted.

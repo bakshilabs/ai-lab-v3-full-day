@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Eco Town: the reward pictures</title>
+<!-- The scenes of the reward pictures (PART-2-PLAN.md, section 8.2), each built from the game's own town and blocks. It is opened by ../../explorer/art/shoot.mjs and by
+     no child: ?shot=postcard, cover, fact, badge or invite. ?cam=ex,ey,ez,ax,ay,az,fov tries another camera for fact and badge. How each picture was made is in ../NOTES.md. -->
+<link rel="stylesheet" href="../../level-kit/kit.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fffdf6; }
+  body * { visibility: hidden; }
+  .app, .app * { transform: none !important; }
+  #view { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; }
+  #shot, #c.show { visibility: visible !important; border-radius: 0 !important; }
+  #shot { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9; }
+</style>
+</head>
+<body>
+<script type="module" src="shoot.js"></script>
+</body>
+</html>

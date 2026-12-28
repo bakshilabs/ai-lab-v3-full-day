@@ -149,3 +149,6 @@ svg.bars .arrow4 { fill: none; stroke: var(--mine); stroke-width: 9; stroke-line
 
 /* (backlog plan 1.5) the evidence pile in the corner is removed from every level: it was explained nowhere. The case file holds the findings now. */
 .top .evid { display: none !important; }
+/* a plan card with its speaker button (../../../explorer/speak.js), which stands over the corner of the card's picture and not over its words */
+.planhold { position: relative; display: block; }
+.planhold > .spk-corner { left: -10px; top: -12px; }

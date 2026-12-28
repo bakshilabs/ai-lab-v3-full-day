@@ -12,7 +12,7 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');   // SITE_ROOT: serve the built site (games/ecotown/dist/eco-town) instead of docs/redesign
 const PORT = +process.env.PORT || 8818, args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const SLOW = +process.env.SLOW || 1;   // SLOW: multiplies every waiting limit of this script, for a slow machine with software 3D (for example SLOW=20)
+const SLOW = +process.env.SLOW || 1;   // SLOW: multiplies every waiting limit of this script, for a slow machine with software 3D (for example SLOW=20). QUERY: what the game's address ends with instead of fx=on (for example QUERY='plain&speed=3')
 // an option this script does not know stops it before anything is opened or any picture or pictures/state.json is replaced (a run with an unknown
 // "--careless" once played from a fresh start and replaced the saved state, 8 Dec 2026)
 { const KNOWN = ['--from', '--to', '--size-list', '--pics', '--extra-query', '--size'], FLAGS = ['--back', '--marks', '--sizes', '--sheet', '--extras', '--closing', '--alt', '--mistakes', '--questions', '--careless', '--lazy'];
@@ -88,7 +88,8 @@ async function shot(page, name, words = true) { shotN++; const f = path.join(PLA
 
 // ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
 const frameOf = (page) => page.frames().find((f) => f !== page.mainFrame() && /\/levels\//.test(f.url())) || null;
-async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { try { if (await f.evaluate(() => !!document.querySelector('.sh-offer button') || !!(window.farm && (window.farm.ready !== false || document.querySelector('.world-start'))))) break; } catch (e) { /* loading */ } }
+async function level(page, i) { const t0 = Date.now(); let made = false; for (;;) { if (i === 6 && !made && page.frames().some((q) => q.url().includes('/my-farm/'))) { made = true; await myRobotFarm(page); }   // the ending opens My Robot Farm before Harvest Supper
+    const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { try { if (await f.evaluate(() => !!document.querySelector('.sh-offer button') || !!(window.farm && (window.farm.ready !== false || document.querySelector('.world-start'))))) break; } catch (e) { /* loading */ } }
     if (Date.now() - t0 > 90000 * SLOW) throw new Error(`level ${i} did not open`); await sleep(200); }
   const f = frameOf(page), box = await (await page.$('#hold iframe')).boundingBox(); return { f, ox: box.x, oy: box.y }; }
 function hand(page, L) {
@@ -124,7 +125,17 @@ const leaves = (xy, key) => (xy && /^2:/.test(key) ? [xy[0], xy[1] - 24] : xy);
 
 // ---- the farm map -------------------------------------------------------------------------------------------------------------------------
 const G = (page) => page.evaluate(() => window.game.targets());
-async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 60000 * SLOW }); await sleep(700); }
+// (PART-2-PLAN.md section 8.3) a finished farm opens on the three choices: "Go to the map" is pressed with the mouse
+async function mapReady(page) { await page.waitForFunction(() => window.game && window.game.playing < 0 && (document.querySelector('.ms-finished .ms-sheet') || (!window.game.busy && !window.game.arriving)), null, { timeout: 60000 * SLOW });
+  if (await page.locator('.ms-finished').count()) { await sleep(1200); await shot(page, 'the-three-choices'); await centre(page, page, '.ms-finished button', 'Go to the map'); } await page.waitForFunction(() => window.game && window.game.playing < 0 && !window.game.busy && !window.game.arriving, null, { timeout: 60000 * SLOW }); await sleep(700); }
+async function centre(page, where, sel, words) { const l = where.locator(sel, words ? { hasText: words } : {}).first(); await l.waitFor({ state: 'visible', timeout: 60000 * SLOW }); const r = await l.boundingBox(); await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2, { steps: 4 }); await sleep(150); await page.mouse.down(); await sleep(60); await page.mouse.up(); await sleep(500); }
+// (PART-2-PLAN.md section 7) the creative play in the ending: the invitation, three plants, two tags, one run, and "I've finished for now". Every tool is in creative-play.mjs
+async function myRobotFarm(page) { const at = () => page.frames().find((q) => q.url().includes('/my-farm/')), ready = async () => { for (let n = 0; n < 1200 * SLOW; n++) { const q = at(); if (q && await q.evaluate(() => !!(window.myFarm && window.myFarm.ready)).catch(() => false)) return q; await sleep(200); } throw new Error('My Robot Farm did not open'); }, F = await ready();
+  await sleep(1800); await shot(page, 'my-robot-farm-invitation'); await centre(page, F, '#tray .btn'); const is = (w) => F.waitForFunction((x) => window.myFarm.phase === x, w, { timeout: 120000 * SLOW }); await is('build'); await sleep(900);
+  const hit = async (i, h) => { const [x, y] = await F.evaluate(([k, up]) => window.myFarm.cell(k, up), [i, h]); await page.mouse.move(x - 4, y, { steps: 3 }); await page.mouse.move(x, y); await sleep(200); await page.mouse.down(); await sleep(60); await page.mouse.up(); await sleep(450); }, tool = (n) => centre(page, F, `.tools .mt:nth-child(${n})`);
+  for (const i of [0, 4, 8]) await hit(i, 0.45); for (const [n, i] of [[1, 0], [5, 4], [4, 8]]) { await tool(n); await hit(i, 0.02); } await centre(page, F, '.tabs [data-tab="teach"]'); await tool(1); await hit(0, 0.45); await tool(2); await hit(4, 0.45); await shot(page, 'my-robot-farm-two-tags');
+  const w = await F.evaluate(() => window.myFarm.read()); if (w.plants[0] !== 'carrot' || w.plants[4] !== 'thistle' || w.plants[8] !== 'pumpkin' || w.tags[0] !== 'Keep' || w.tags[4] !== 'Pull') fail(`My Robot Farm: ${JSON.stringify([w.plants, w.tags])}`);
+  await centre(page, F, '.go .send'); await is('run'); await is('build'); await sleep(900); await shot(page, 'my-robot-farm-after-the-run'); const seen = await F.evaluate(() => window.myFarm.last().length); if (seen !== w.plants.filter((k, i) => k && !w.tags[i]).length) fail(`My Robot Farm: the robot saw ${seen} plants`); log('My Robot Farm:', seen, 'plants seen'); await centre(page, F, '.tray .leave'); }
 async function clickSign(page, i, name) { await mapReady(page); const t = await G(page); const xy = t[`sign${i}`]; if (!xy) throw new Error(`no sign ${i} on the map`);
   await page.mouse.move(xy[0], xy[1], { steps: 12 }); await sleep(450); await shot(page, `map-${name}-sign-under-the-pointer`); await page.mouse.down(); await sleep(70); await page.mouse.up(); state.signClicks++;
   return level(page, i); }
@@ -148,7 +159,8 @@ const counts = async (L, i) => { const c = await L.f.evaluate(() => { const k = 
 async function home(page, H, i) { const words = i === 0 ? NEXT0 : NEXT; const t0 = Date.now();
   try { await H.text(words); } catch (e) { if (i === 0) await H.click(await H.where('go'), 'go'); else throw e; }
   await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 * SLOW }); await sleep(2300); await shot(page, `map-after-${NAMES[i]}-arriving`, false);
-  await page.waitForFunction((k) => !window.game.arriving && (k === 5 || !window.game.busy), i, { timeout: 30000 * SLOW }); const a = await page.evaluate(() => window.game.lastArrival);
+  if (i === 6) await mapReady(page);   // after the farewell the three choices stand over the night map, in place of the arrival
+  await page.waitForFunction((k) => !window.game.arriving && (k === 5 || !window.game.busy), i, { timeout: 30000 * SLOW }); const a = await page.evaluate(() => window.game.lastArrival || 0);
   state.arrivals.push([i, a]); log(`arrival took ${a.toFixed(1)} s (the whole return ${((Date.now() - t0) / 1000).toFixed(1)} s)`); await sleep(i === 5 ? 200 : 900); await shot(page, `map-after-${NAMES[i]}`);
   const say = await page.evaluate(() => window.game.say()); log('Florence on the map:', say);
   if ([1, 4, 5, 6].includes(i)) await measures(page, `map-after-${NAMES[i]}`);   // (closing the open items, A)
@@ -360,7 +372,7 @@ const PATH = {
 async function openGame(query = '', storage = null) { const ctx = await browser.newContext({ viewport: { width: SIZE[0], height: SIZE[1] } }), page = await ctx.newPage();
   page.on('pageerror', (e) => fail(`page error: ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
   await page.addInitScript((s) => { try { if (!sessionStorage.getItem('rf-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('rf-loaded', '1'); } } catch (e) { /* none */ } }, storage || (FROM === 0 && !BACK ? {} : state.storage));
-  await page.goto(`${GAME}?fx=on${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); return { ctx, page }; }
+  await page.goto(`${GAME}?${process.env.QUERY || 'fx=on'}${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); return { ctx, page }; }
 
 async function sheetOf(files, to, cols) { const pg = await browser.newPage({ viewport: { width: 1600, height: 400 } });
   await pg.setContent(`<body style="margin:0;background:#1f2a44;font:600 13px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:5px;padding:5px">${files.map((f) => `<figure style="margin:0"><img style="width:100%;display:block" src="data:image/jpeg;base64,${fs.readFileSync(f).toString('base64')}"><figcaption style="padding:2px">${path.basename(f, '.jpg')}</figcaption></figure>`).join('')}</div></body>`);

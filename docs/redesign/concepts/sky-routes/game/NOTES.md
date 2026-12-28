@@ -168,3 +168,44 @@ Stage 1 of `PART-2-PLAN.md`, "rewards and ending", was built on 27 December 2026
 - **The scripts of levels 0 to 5**, once each: 0 page errors, and each level earned the discoveries that section 11 asks for. Thirty in the Sky's script calls "Back to the sky" and "Keep this day" cut, because it measures the turning outline too. In the pictures both are whole.
 
 The contact sheet of the changed parts is `pictures/part2-stage1/sheet.jpg`. Sound, the read-aloud voice, smooth movement and glow could not be judged here.
+
+## Part 2 stage 2 carried out
+
+**What was built.** The Drone Playground of section 8 of `PART-2-PLAN.md` stands in `../drone-playground/`: `playground.js` (the place, the tools, the flight, saving), `flight.js` (Pilot Licence's flight, with its numbers unchanged), `things.js` (tails, tops, trails, gifts, the five rings), `words.js`, `playground.css`, and `shot.js`, which poses the invitation's picture. It keeps its own world under `skyroutes.creative.v1` and changes nothing else on the device.
+
+**How it is joined.** `game.js` has the `creative` part of the ending, before the Mission Debrief. "Continue Creating", `?open=create` and the new sign "Drone Playground" on the finished town map open the same page. `rewards-data.js` has the `creative` entry, `rewards/invite.jpg` is its picture, and `'sky'` is gone from `CREATIVE_WAITS`. A child who leaves the creative part of the ending by the round map button sees the map with "Go on", and the ending goes on at the Mission Debrief, also when the game is opened again.
+
+**What was chosen where the plan was open, or where a picture showed a fault**
+
+- Three of the twelve places moved by up to 3 units, because a tree or a wall stood there: Kite Park (−13.8, 19.8), Tower Square (4.5, −21) and the fields (−15, −48). The south green is as planned. The waiting person stands 3 units from the middle of the pad, clear of its rim, and gifts and people moved a little at the pads where something was in the way.
+- The view of the pads has its eye at (−22, 110, 80), looks at (−10, 0, 6) and has a field of view of 38. The plan's numbers left the south green out of the picture, and the glass towers hid the fields.
+- The five rings are out of sight in the view of the pads, where they looked like more rings to press.
+- "Landing pad" is already chosen when its tab opens. A press on a pad lifts it out, and a pad can be carried to another place.
+- The view on the ground turns by an angle measured for each pad, so that nothing stands before the eye. The drone stands turned, so that its tail and top show.
+- The band is 210 pixels high the whole time, with Florence's sentence on top. Her sentence stays, so that the band is never empty.
+- While the drone comes down, the sentence about landing stays in the band. In the plan it shows once, for six seconds.
+- The names of the round buttons of "My drone" show under the pointer only. The three skies always show their names.
+- The way out has the shared words "I’ve finished for now". A child who leaves in the middle of a flight keeps everything that was made.
+- "Undo" and coming back put the drone on the Depot's roof. "Undo" goes back as far as the start of the visit.
+- The first world has the fleet's colour and the child's own three pads.
+- The invitation's picture is posed on Lakeside green, a little away from pad 6, because homes hid that pad.
+- The map plays the same music in the playground as on the town map.
+
+**Repaired on the way.** "Undo" in the view of the pads threw the child back to the Depot. It now stays in that view. The two-line sentence in the air and at the invitation has room in the band.
+
+**Scripts.** `../drone-playground/play.mjs` plays it from a finished game with the real mouse, and `drive.mjs` beside it holds the steps that `play.mjs`, `careless.mjs` and `part2-check.mjs` here also use. `part2-check.mjs` has a new check 8 and follows the new order. The pictures were taken with the town held still for a moment during a flight.
+
+**What was played**, in the cloud copy, each time in a new folder under `pictures/part2-stage2/`
+
+- `../drone-playground/play.mjs` at 1280 by 720 (`play-1280-final`) and at 1366 by 768 (`play-1366`): every check passed, with 0 page errors and no missing file. It enters from the finished game, from the sign and from the Explorer Passport, uses every tool, delivers two gifts, leaves in the middle of a flight, comes back and finds the same world.
+- `part2-check.mjs` at 1280 by 720 (`check`): 0 problems. It was not run again at 1366 by 768.
+- The ending alone (`play.mjs --from 7`, `ending`) at 1280 by 720: 0 page errors, and it ends with "Continue Creating" among the three choices.
+- `careless.mjs` (`careless`): 0 page errors. `explorer/done-agree.mjs` passes.
+
+After the play at 1366 by 768, four small things changed: the sentence that stays while the drone comes down, trail bits that are out of sight close to the eye, the width of the gift buttons in a window under 1340 pixels, and a longer wait in `drive.mjs`. The first three were seen at 1280 by 720 only.
+
+**Not done, and why.** The whole game from its first level was not played again, because no level changed. A replay never asks whether to start from the new mission's world, as the plan says. Smooth movement, sound and glow could not be judged on this machine. No word was missing, so there is no `WORDS-NEEDED-STAGE-2.md`.
+
+**For the main session.** `games/ecotown/build.mjs` must copy `concepts/sky-routes/drone-playground/`, and the game page must be released together with it.
+
+The contact sheet is `pictures/part2-stage2/sheet.jpg`.

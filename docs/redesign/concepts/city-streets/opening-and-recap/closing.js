@@ -20,6 +20,12 @@ import { B, blk, group, fig, FAMILY, GL, hot, QS, PI, INK, PAPER, TEAL, readReco
 
 setPlace({ number: 2, town: 'City Streets', level: 'The town’s own goals' }); setLabel();
 
+// ---- the three pieces (../game/PART-2-PLAN.md, section 7.1) --------------------------------------------------------------------------------------
+// ?seg=goals plays the ride home and the Goal board, up to the goals on the bridge and the gate lifting; ?seg=debrief plays the Mission Debrief and Florence's three
+// questions; ?seg=farewell plays the buses driving away. The page of the whole game opens them one at a time, with the Street Studio between the first and the second.
+// Without seg the page plays from start to end as it did before
+const SEG = ['goals', 'debrief', 'farewell'].includes(QS.get('seg')) ? QS.get('seg') : null, GO_ON = 'Go on', TO_START = 'Back to the start screen';
+
 // ---- the record of the child's work, with a ready-made value for anything that is missing ---------------------------------------------------
 // ?record=sample, poor or none uses a ready-made record (or none) instead of the device's, for checking only, and then nothing is written to the device
 const REC_Q = ['sample', 'poor', 'none'].includes(QS.get('record')) ? QS.get('record') : null;
@@ -113,7 +119,7 @@ const say = { street: () => { const parts = KINDS.filter((k) => kind(k)).map((k)
   rush: () => `In the morning rush you made one change: ${rush.change}.${rush.concert.length ? ' When the concert came, you changed the plan again.' : ''}` };
 // 1. the ride home, in three looks: the family's faces, the street from above the deck, and the way ahead to the bridge from behind the family
 function stepRide() { G.step = 'ride'; ride = 'faces'; busV = 1.25; ui({ step: 'The ride home', say: ['Look at Cross Street now. You chose what mattered here, and I helped you do it.', 'It is 6:00 in the evening, and we are riding home to Eco Town.'], tray: [btn('Look at the street', 'sun', lookStreet)] }); }
-async function lookStreet() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = 'street'; spacePlates.forEach((p) => { p.hide = false; }); G.step = 'street'; ui({ step: 'The street you laid out', say: [say.street(), say.route()], tray: [btn('Next', 'sun', lookSide)] }); }); busy = false; }
+async function lookStreet() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { ride = 'street'; spacePlates.forEach((p) => { p.hide = false; }); G.step = 'street'; ui({ step: 'The street you laid out', say: [say.street(), say.route()], tray: [btn('Next', 'sun', SEG === 'goals' ? () => toGoals() : lookSide)] }); }); busy = false; }
 // 2. the Mission Debrief: the bus stops at the shelter halfway along Cross Street, and the poster in its glass case shows what happened, the important trade-off
 // and what the child did (shelter-poster.js). Then Florence's three questions, one at a time. "Skip the questions" and "Go on" always lead to the Goal board at once
 const D = facts(rec), DQ = { lead: 'I have three questions about today. There is no score. If you are not sure, press “Give me a hint”.' /* Eco Town's sentence, word for word (../QUIZ-RETHINK.md, section 3) */, say: 'Here is your mission debrief. It shows what happened, and what you did.',
@@ -135,29 +141,38 @@ const keepQuiz = () => { if (!REC_Q) writeRecord({ quiz: [...quiz] }); };
 async function lookSide() { if (busy) return; busy = true; beep(520, 0.1); await cut(() => { atStop(); showDebrief(); }); busy = false; }
 function showDebrief() { closeBoard(); G.step = 'debrief'; document.body.classList.add('debrief');
   shownBoard = dqBoard({ title: 'Mission Debrief', frame: shelter(D.goal), columns: columns(D, say), cls: 'cs-board' });
-  ui({ step: '', say: [DQ.say], tray: [btn(DQ.three, 'sun', () => ask(0))] }); }
+  ui({ step: '', say: [DQ.say], tray: [btn(DQ.three, 'sun', () => { if (SEG) tellParent('debriefed', 'closing'); ask(0); })] }); }
 async function ask(n) { closeBoard(); document.body.classList.add('quiz'); ui({ step: '', say: [], tray: [] }); const qs = questions(D); quiz.length = Math.min(quiz.length, n); let skipped = false;
   for (let k = n; k < 3; k++) { G.step = `q${k + 1}`; const p = question({ ...qs[k], number: k + 1, of: 3, lead: k === 0 ? DQ.lead : undefined, cls: 'cs-q',
       reward: (i, el) => { lamp(el, 'green'); clap(); } });
     const scr = $('view').querySelector('.dq-q.cs-q'); if (scr) { questionCase(scr, D.goal); for (const t of scr.querySelectorAll('.cs-gf')) toy(t); }
     const a = await p; quiz[k] = a; if (a === 'skipped') { for (let j = k + 1; j < 3; j++) quiz[j] = 'skipped'; skipped = true; } keepQuiz(); if (skipped) break; }
-  document.body.classList.remove('quiz'); toGoals(!skipped); }
+  document.body.classList.remove('quiz'); if (SEG === 'debrief') asked(!skipped); else toGoals(!skipped); }
+// the end of the debrief piece: the poster and the questions are put away, the bus stands at the shelter, and one button goes on
+function asked(thanks) { G.step = 'asked'; clapping++; closeBoard(); beep(520, 0.1); ui({ step: '', say: thanks ? [DQ.thanks] : [], tray: [btn(GO_ON, 'sun', () => tellParent('asked', 'closing'))] }); }
 // 3. the child chooses the district's own goals
 const chosenRow = () => { const row = el('div', 'chosen'); for (let n = 0; n < 3; n++) row.append(G.picked[n] ? cardPic(G.picked[n], 120) : el('div', 'slot', 'An empty place')); return row; };
 function goalsUi() { const names = chosen().map((id) => WORDS[id]), n = names.length, listed = n > 1 ? `${names.slice(0, -1).join(', ')} and ${names[n - 1]}` : names[0];
   ui({ step: 'Choose the town’s own goals', say: n === 0 ? [...(thanked ? [DQ.thanks] : []), 'This morning the Goal frame was empty and I waited. Now you know the town.', 'What matters most to you here? Click up to three pictures on the board.'] : n < 3 ? [`You have chosen: ${listed}.`, 'You can choose up to three. Click a chosen picture to take it back.'] : [`You have chosen: ${listed}.`, 'You decide what is best, and I work towards it.'],
     tray: [chosenRow(), ...(n ? [btn(n === 1 ? 'Put this goal on the bridge' : 'Put these goals on the bridge', n === 3 ? 'sun big' : 'sun', openDistrict)] : [])] }); gb.paint(); }
 let thanked = false;   // after the third question Florence thanks the child once, on the Goal board
-async function toGoals(thanks = false) { if (busy) return; busy = true; thanked = thanks === true; clapping++; closeBoard(); beep(520, 0.1); await cut(() => { ride = null; busV = 0; theBus.position.x = -44; standing.visible = true; lookFrom(s, L, [-62.6, 3.4, 13.5], [-52.2, 5.25, 13.5], 49, [-50, 10]) /* repair 1 Dec 2026: looks a little higher so the board title clears the step pill */; G.step = 'goals'; goalsUi(); }); busy = false; }
+async function toGoals(thanks = false) { if (busy) return; busy = true; thanked = thanks === true; clapping++; closeBoard(); beep(520, 0.1); await cut(() => { ride = null; busV = 0; spacePlates.forEach((p) => { p.hide = true; }); theBus.position.x = -44; standing.visible = true; lookFrom(s, L, [-62.6, 3.4, 13.5], [-52.2, 5.25, 13.5], 49, [-50, 10]) /* repair 1 Dec 2026: looks a little higher so the board title clears the step pill */; G.step = 'goals'; goalsUi(); }); busy = false; }
 function toggle(id) { if (busy || !id) return; const i = G.picked.indexOf(id), free = G.picked.indexOf(null); if (i >= 0) { G.picked[i] = null; beep(380, 0.1); } else if (free >= 0) { G.picked[free] = id; chime(); } else { beep(300, 0.12); return; } goalsUi(); }
 // 4. the goals go on the bridge, and the district opens
+function onBridge() { ride = null; busV = 0; standing.visible = false; theBus.position.set(-50, 0.1, 1.5); family(theBus, { heads: [0.2, 0, -0.5], arms: [['up', 'up'], ['up', 'up'], ['up', 'up']], glad: true }); pod.visible = false; lookFrom(s, L, [-90, 4.2, -5.4], [-66, 9.7, 0.3], 56, [-62, 0]); gate.sign(chosen()); }
 async function openDistrict() { if (busy || !chosen().length) return; busy = true; G.step = 'open'; writeRecord({ districtGoals: chosen().map((id) => WORDS[id]) }); chime();
-  await cut(() => { standing.visible = false; theBus.position.set(-50, 0.1, 1.5); family(theBus, { heads: [0.2, 0, -0.5], arms: [['up', 'up'], ['up', 'up'], ['up', 'up']], glad: true }); pod.visible = false; lookFrom(s, L, [-90, 4.2, -5.4], [-66, 9.7, 0.3], 56, [-62, 0]); gate.sign(chosen());
+  await cut(() => { onBridge();
     ui({ step: 'The goals go on the bridge', say: ['Your goals are on the bridge for everyone to see.'] }); });
   for (let n = 1; n <= 3; n++) { await wait(0.55); gate.light(n); beep(520 + n * 130, 0.14); } await wait(0.4); await tw(1.3, (k) => gate.lift(k * k * (3 - 2 * k))); jingle();
-  await tw(6.5, (k) => { const e = k * k * (3 - 2 * k); theBus.position.x = -50 - 26 * e; greenBus.position.x = -79 + 36 * e; });
+  if (SEG === 'goals') { G.step = 'set'; tellParent('complete', 'closing'); ui({ step: 'The goals go on the bridge', say: ['Your goals are on the bridge for everyone to see.'], tray: [btn(QS.get('alone') ? TO_START : GO_ON, 'sun', () => tellParent('next', 'goals'))] }); busy = false; return; }
+  await busesGo(); }
+// the family's bus drives home over the bridge and the green bus comes in; then the line for the leader
+async function busesGo() { await tw(6.5, (k) => { const e = k * k * (3 - 2 * k); theBus.position.x = -50 - 26 * e; greenBus.position.x = -79 + 36 * e; });
   G.step = 'end'; tellParent('end', 'closing'); const lead = el('div', 'leader', '<b>For the leader.</b> Ask the group the question from the brief: “When Florence followed your goal but the town still turned out badly, what was missing from the goal or the plan?”');
-  ui({ step: 'The town is open', say: ['Your goals are on the bridge for everyone to see.', 'You decided what is best here, and I will work towards it.'], tray: [lead, btn('Play again', '', () => location.reload())], wide: true }); busy = false; }
+  ui({ step: 'The town is open', say: ['Your goals are on the bridge for everyone to see.', 'You decided what is best here, and I will work towards it.'], tray: [lead, SEG ? btn(TO_START, 'sun', () => tellParent('next', 'farewell')) : btn('Play again', '', () => location.reload())], wide: true }); busy = false; }
+// the farewell piece: the bridge with the child's goals on it and the gate already open
+function farewell() { busy = true; G.step = 'open'; const ids = list(rec.districtGoals).map((w) => GOALS.find((id) => WORDS[id] === w)).filter(Boolean).slice(0, 3); G.picked = [0, 1, 2].map((n) => ids[n] || null);
+  onBridge(); for (let n = 1; n <= 3; n++) gate.light(n); gate.lift(1); ui({ step: 'The town is open', say: ['Your goals are on the bridge for everyone to see.'], tray: [] }); }
 
 // ---- every picture ----------------------------------------------------------------------------------------------------------------------------------
 let lastT = 0;
@@ -168,6 +183,8 @@ s.tick = (t) => { const dt = Math.min(1.5, lastT ? t - lastT : 0) * SPEED; lastT
 
 window.part = { G, s, better, street, route, D, quiz, debrief: showDebrief, ask, get busy() { return busy; }, spot: (name, id) => gb.at(id) }; window.partProject = project;
 async function go() { try { await document.fonts.load('800 20px Nunito'); } catch (e) { /* the boards still draw with the next font in the list */ } gb.paint();
+  if (SEG === 'farewell') { farewell(); setScene(s); start(); busesGo(); return; }   // the buses go after setScene, which stops every movement that has begun
+  if (SEG === 'debrief') { atStop(); setScene(s); if (QS.get('at') === 'q1') ask(0); else showDebrief(); start(); return; }
   ride = 'faces'; rideCam(); setScene(s); stepRide(); start();
   // ?at=debrief, q1, q2 or q3 opens those screens straight away, for checking (the plan's section 3)
   const at = QS.get('at'), q = { q1: 0, q2: 1, q3: 2 }[at]; if (at === 'debrief' || q !== undefined) { atStop(); if (q === undefined) showDebrief(); else ask(q); return; }

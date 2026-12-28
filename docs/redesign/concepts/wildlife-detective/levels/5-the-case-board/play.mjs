@@ -9,7 +9,7 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
-const PORT = 8826, BASE = `http://localhost:${PORT}`, LEVEL = '/concepts/wildlife-detective/levels/5-the-case-board/index.html', NEXT = 'On to the rescue plan';
+const PORT = +(process.env.PORT || 8826), BASE = `http://localhost:${PORT}`, LEVEL = '/concepts/wildlife-detective/levels/5-the-case-board/index.html', NEXT = 'On to the rescue plan';
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; }, AGAIN = args.includes('--again');
 const [W, H] = opt('--size', '1280x720').split('x').map(Number), REC = opt('--record', 'ready');
 const ALT = { colour: 'rose', quiet: ['kingfisher', 'otter'], cameras: { photos: [{ n: 2, answer: 'agree', visited: false, truth: null }, { n: 3, answer: 'agree', visited: false, truth: null }], visited: ['riffle', 'reedbeds'] },
@@ -21,9 +21,9 @@ const FRAME = `<!doctype html><meta charset="utf-8"><title>frame</title><style>h
 const srv = http.createServer((rq, r) => { const u = rq.url.split('?')[0]; if (u === '/__frame.html') { r.setHeader('content-type', 'text/html; charset=utf-8'); return r.end(FRAME); }
   const f = path.join(root, decodeURIComponent(u)); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
-const out = path.join(here, 'pictures', 'play'); fs.mkdirSync(out, { recursive: true });
+const OUTN = opt('--out', ''), out = path.join(here, 'pictures', OUTN || 'play');   // --out <name>: a folder of its own, which is not cleared fs.mkdirSync(out, { recursive: true });
 const tag = `${AGAIN ? 'again-' : ''}${REC === 'ready' ? '' : `${REC}-`}${W === 1280 && H === 720 ? '' : `${W}x${H}-`}`;
-for (const f of fs.readdirSync(out)) if (f.startsWith(tag) && /^\d/.test(f.slice(tag.length)) && f.endsWith('.jpg')) fs.unlinkSync(path.join(out, f));
+if (!OUTN) for (const f of fs.readdirSync(out)) if (f.startsWith(tag) && /^\d/.test(f.slice(tag.length)) && f.endsWith('.jpg')) fs.unlinkSync(path.join(out, f));
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const errors = [], shots = [], problems = []; let n = 0, mx = W / 2, my = H / 2;
 const t0 = Date.now(), secs = () => ((Date.now() - t0) / 1000).toFixed(1);
@@ -91,6 +91,11 @@ try {
   if (!stamped) problems.push('no slip could be stamped with a reason');
   // the detective's pin
   await drag(fr.locator('.tool.pin'), fr.locator('.theory[data-theory="weed"] .tcard'), 'the pin to the carpet weed theory'); await shot('pinned-the-theory');
+  // the case report (../../game/PART-2-PLAN.md section 5): one slip by two clicks, one by a drag; with --again the unknown slip is first put on another line and sent back
+  await click(button('Write the case report'), 'Write the case report'); await until(() => window.wild.step === 'report', 'the case report'); await page.waitForTimeout(900); await shot('the-case-report');
+  { const slip = (k) => fr.locator(`.rslip[data-slip-row="${k}"]`).first(), row = (k) => fr.locator(`.rplace[data-row="${k}"]`); if (AGAIN) { await click(slip('unknown'), 'the unknown slip'); await click(row('worked'), 'the middle line'); await page.waitForTimeout(1100); await shot('the-slip-is-sent-back'); console.log(`        Florence: ${await wild(() => window.wild.florence())}`); }
+    await click(slip('seen'), 'the seen slip'); await click(row('seen'), 'the first line'); await page.waitForTimeout(700); await drag(slip('worked'), row('worked'), 'the worked-out slip to the middle line'); await page.waitForTimeout(700); await click(slip('unknown'), 'the unknown slip'); await click(row('unknown'), 'the last line'); }
+  await until(() => window.wild.step === 'ready', 'the report to be done'); await page.waitForTimeout(700); await shot('the-report-is-folded'); console.log(`        Florence: ${await wild(() => window.wild.florence())}`); if ((await wild(() => window.wild.report.sentBack)) !== (AGAIN ? 1 : 0)) problems.push('the count of slips sent back is wrong');
   // present
   await click(button('Present the case'), 'Present the case'); await page.waitForTimeout(1500); await shot('the-camera-turns');
   await until(() => window.wild.step === 'result' && window.wild.ranger() !== '', 'the case to be read', 20000); await page.waitForTimeout(1200); await shot('the-case');
@@ -111,7 +116,7 @@ try {
   const sheet = await browser.newPage({ viewport: { width: cols * (tw + 12) + 12, height: rows * (th + 34) + 12 } });
   await sheet.setContent(`<style>body{margin:0;padding:6px;background:#2b2b2b;display:grid;grid-template-columns:repeat(${cols},${tw}px);gap:12px;font:600 13px system-ui;color:#eee}figure{margin:0}img{width:${tw}px;height:${th}px;display:block}figcaption{padding:3px 0}</style>${imgs}`);
   await sheet.waitForTimeout(300); const sf = path.join(out, `${tag}sheet.jpg`); await sheet.screenshot({ path: sf, type: 'jpeg', quality: 82, fullPage: true });
-  if (!tag) fs.copyFileSync(sf, path.join(here, 'pictures', 'sheet.jpg'));
+  if (!tag && !OUTN) fs.copyFileSync(sf, path.join(here, 'pictures', 'sheet.jpg'));
   console.log(`sheet: ${sf}`);
 } catch (e) { problems.push(`stopped: ${e.message.split('\n')[0]}`); }
 finally { await browser.close(); srv.close(); }
