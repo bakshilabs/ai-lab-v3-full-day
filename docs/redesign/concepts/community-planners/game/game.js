@@ -1,21 +1,25 @@
 // Community Planners, the whole game (../DIRECTION.md sections 5 to 10, ../BUILDER-RULES.md section 11). The game's own map is the neighbourhood from the deck (map.js), and a round yellow sign at a level's own place opens that level from its own
 // folder in a frame that fills the page. The order is the opening, levels 1 to 5, then the dream neighbourhood if the child wants it, the closing, and the world map. A finished mission opens with the three choices (finished.js).
 // What is kept on the device is ../yard/record.js's; this page only adds step 6, once the child has put something into the dream neighbourhood. NOTES.md gives the words that may stand in the address.
+import { playerReady } from '../../explorer/player.js';
 import { btn, says, setTray, setPlace } from '../../level-kit/shell.js';
 import { newScene, setScene, start, view, QS } from '../../level-kit/stage.js';
 import { markPressable } from '../../pressable/pressable.js';
-import { forget } from '../../instruct/instruct.js';
 import { glass } from '../../discovery/discovery.js';
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush } from '../../game/music.js';
 import { DISCOVERIES } from '../yard/discoveries.js';
 import { makeAlive } from '../yard/alive.js';
 import { sfx, bed } from '../yard/sounds.js';
-import { record, finished, finish, replay, rewards, dream, READY, RECORDS } from '../yard/record.js';
+import { record, finished, finish, rewards, dream, READY, RECORDS } from '../yard/record.js';
 import { layer, still } from '../levels/0-opening/frame.js';
 import { plan, same } from '../levels/6-my-dream-neighbourhood/dream.js';
 import { mapScene, putSigns, openSigns, nextSign, stageOf } from './map.js';
-import { myDiscoveries } from './my-discoveries.js';
-import { finishedChoices } from './finished.js';
+import { openDiscoveries, anythingFound } from './my-discoveries.js';
+import { threeChoices, askAgain } from './finished.js';
+import { ownRewards } from './reward.js';
+import { mission } from '../../explorer/record.js';
+import { howToOpen } from '../../mars-chapter/shell/opening.js';
+import { offerStartHere } from '../../explorer/start-here.js';
 import * as W from './map-words.js';
 const WORLD = new URL('../../world/index.html?from=plan', import.meta.url).href;
 const PARTS = { opening: '0-opening', place: '1-place-housing-and-services', poles: '2-balance-green-space-and-density', year: '3-choose-city-upgrades', doors: '4-resident-challenges', square: '5-final-challenge', paint: '6-my-dream-neighbourhood', closing: '7-closing' }, KEY = Object.keys(PARTS), FIELD = ['place', 'poles', 'year', 'doors', 'square'];
@@ -38,22 +42,22 @@ function drawSigns(d) { lay.replaceChildren(); const n = nextSign(d), P = putSig
 function sentence(d) { const n = stageOf(d); if (d.includes(7) && n === 5) return W.M10; return n === 5 && map.dream ? W.M[6] : W.M[n]; }
 
 // ---- the map ----
-function clear() { toys?.stop(); toys = null; beds?.stop(); beds = null; choices?.away(); choices = null; lay.replaceChildren(); G.places = {}; veil(false); busy = false; }
+function clear() { toys?.stop(); toys = null; beds?.stop(); beds = null; choices?.close(); choices = null; lay.replaceChildren(); G.places = {}; veil(false); busy = false; }
 function show(o) { map = mapScene(rec(), done(), o); setScene(map.s); toys = makeAlive(map.s, map.things, { busy: () => busy }); beds = bed(map.stage < 2 ? 'winter' : map.stage < 5 ? 'spring' : 'summer'); glass(DISCOVERIES, { slip: 'top' }); G.shown++; guard = performance.now() + 500; tune(); }
 function showMap() { G.part = null; clear(); show({ dream: own() }); if (sample !== null && QS.has('dream')) map.dream = true; drawSigns(done()); setStep('map'); rest(); hideFrame(); }
-function rest() { const d = done(); busy = false; lay.inert = false; says([sentence(d)]); const m = minis([d.includes(7) && mini(W.B.replay, 'replay', () => askReplay(rest)), mini(W.B.found, 'found', () => showFound(rest)), d.includes(7) && mini(W.B.arrival, 'arrival', () => open('opening', { again: 1 })), mini(W.B.world, 'world', toWorld), musicButton()]), go = d.includes(5) && !d.includes(7) ? press(W.B.photo, map.dream ? 'sun' : '', 'photo', () => open('closing')) : null; if (go && !map.dream) still(go); setTray([m, go].filter(Boolean)); }
+function rest() { const d = done(); busy = false; lay.inert = false; says([sentence(d)]); const m = minis([d.includes(7) && mini(W.B.replay, 'replay', () => askReplay(rest)), anythingFound() && mini(W.B.found, 'found', () => showFound(rest)), d.includes(7) && mini(W.B.arrival, 'arrival', () => open('opening', { again: 1 })), mini(W.B.world, 'world', toWorld), musicButton()]), go = d.includes(5) && !d.includes(7) ? press(W.B.photo, map.dream ? 'sun' : '', 'photo', () => open('closing')) : null; if (go && !map.dream) still(go); setTray([m, go].filter(Boolean)); }
 const minis = (l, one) => { const e = document.createElement('div'); e.className = `minis${one ? ' one' : ''}`; e.append(...l.filter(Boolean)); return e; };
 function musicButton() { const b = mini(musicOn() ? W.B.on : W.B.off, 'music', () => { setMusic(!musicOn()); b.textContent = musicOn() ? W.B.on : W.B.off; tune(); }); return b; }
 function toWorld() { G.toWorld = true; location.href = WORLD; }
 // "Replay Mission" asks once. The rewards and the dream neighbourhood are never cleared
 // while the game asks something or shows a sheet, the signs are away, because they cannot be pressed
 const veil = (on) => { lay.inert = on; lay.style.visibility = on ? 'hidden' : ''; for (const i in G.places || {}) G.places[i].obj.visible = !on; };
-function askReplay(back) { busy = true; veil(true); choices?.hide(true); setStep('replay-ask'); says([W.W259[0]]); const yes = still(press(W.W259[1], 'even', 'replay-yes', () => { if (sample === null) { replay(); forget(); } open('opening'); })), no = still(press(W.W259[2], 'even', 'replay-no', () => { choices?.hide(false); veil(false); setStep(choices ? 'choices' : 'map'); back(); })); setTray([yes, no]); }
-async function showFound(back) { busy = true; veil(true); says([]); choices?.hide(true); await myDiscoveries({ into: view, onStep: setStep }); veil(false); choices?.hide(false); setStep(choices ? 'choices' : 'map'); guard = performance.now() + 350; back(); }
+async function askReplay(back) { if (sample !== null) return; busy = true; veil(true); setStep('replay-ask'); setTray([]); if (await askAgain({ into: view, onReplay: () => open('opening') })) return; veil(false); setStep('map'); guard = performance.now() + 350; back(); }
+const mine = () => { const p = rewards().postcard; return ownRewards(p && typeof p === 'object' ? p : null); };
+function showFound(back) { const s = openDiscoveries({ into: view, rewards: mine(), onDone: () => { veil(false); setStep('map'); guard = performance.now() + 350; back(); } }); if (s) { busy = true; veil(true); setStep('my-discoveries'); } }
 
 // ---- the three choices on a finished mission ----
-function showChoices() { G.part = null; clear(); show({ dream: own(), dusk: true }); busy = true; choices = finishedChoices({ into: view, onCreate: () => open('paint', { from: 'continue' }), onReplay: () => askReplay(three), onFound: () => showFound(three) }); setStep('choices'); three(); hideFrame(); }
-function three() { says([W.W258]); setTray([minis([mini(W.B.mine, 'mine', showMap)], true)]); }
+function showChoices() { G.part = null; clear(); show({ dream: own(), dusk: true }); busy = true; veil(true); says([W.W258]); setTray([]); choices = threeChoices({ into: view, rewards: mine(), onCreate: () => open('paint', { from: 'continue' }), onReplay: () => open('opening'), onMap: showMap }); setStep('choices'); hideFrame(); }
 
 // ---- a level in its frame. What the child sees now stays until the level has drawn its first picture ----
 function open(part, q = {}) { const Q = new URLSearchParams(q); for (const k of ['speed', 'fx']) if (QS.has(k)) Q.set(k, QS.get(k)); if (sample !== null) Q.set('rec', QS.get('rec') || 'one'); const f = document.createElement('iframe'), old = frame, t0 = performance.now(); frame = f; from = q; G.part = part; G.ready = false; busy = true; setStep('opening-a-level'); box.classList.add('on'); f.title = W.NAMES[KEY.indexOf(part) - 1] || document.title; f.src = `../levels/${PARTS[part]}/index.html${Q.size ? `?${Q}` : ''}`;
@@ -64,6 +68,7 @@ function hideFrame() { box.classList.remove('on'); box.replaceChildren(); frame 
 // what a level says when it ends, and when its round map button is pressed. A message from a level that has gone is not heard
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.planners || e.data.part !== G.part) return; const what = e.data.planners, part = G.part, again = !!from?.again, cont = from?.from === 'continue';
   if (part === 'paint' && sample === null && dream()?.things?.length && finished().includes(5)) finish(6);
+  if (part === 'square' && what === 'end' && sample === null) mission('plan').complete(DISCOVERIES);   // the end of the final challenge: the mission is complete and the stamp is settled
   if (what === 'world') { toWorld(); return; } if (what === 'map') { showMap(); return; } if (what !== 'end') return;
   if (part === 'opening' && !again) { open('place'); return; } if (part === 'square' && e.data.next === 'paint') { open('paint'); return; }
   if (part === 'square' || part === 'paint') { if (part === 'paint' && cont && done().includes(7)) showChoices(); else open('closing'); return; } showMap(); });
@@ -75,4 +80,6 @@ addEventListener('click', (e) => { if (e.detail > 1 && e.target.closest?.('butto
 
 // ---- what the play script reads. Nothing here presses anything ----
 window.game = { G, get step() { return G.step; }, get frame() { return frame?.contentWindow || null; }, get map() { return map; }, done, record, rewards, music: () => (heard ? want() : null), signs: () => Object.fromEntries(Object.entries(G.places || {}).map(([i, p]) => [KEY[i], { at: page(p.mid), mid: p.mid, over: p.over }])), poke: () => toys, buttons: () => Object.fromEntries([...document.querySelectorAll('.app [data-id]')].filter((e) => e.tagName === 'BUTTON' && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden').map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.id, [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]]; })) };
-setScene(empty); start(); void first; const d0 = done(); if (sample === null && !d0.length) open('opening'); else if (QS.has('choices') || (sample === null && d0.includes(7) && rewards().done)) showChoices(); else showMap(); window.ready = true;
+setScene(empty); start(); void first; // which page the game opens with is the shared rule of all missions (../../mars-chapter/shell/opening.js)
+await playerReady; const d0 = done(), way = window.game.way = sample !== null ? (QS.has('choices') ? 'choices' : 'map') : howToOpen({ id: 'plan', done: d0 });
+if (way === 'title') { window.ready = true; await offerStartHere({ name: 'Community Planners', then: location.href }); open('opening'); } else if (way === 'create') open('paint', { from: 'continue' }); else if (way === 'ending') open('closing'); else if (way === 'choices') showChoices(); else { showMap(); if (way === 'replay') askReplay(() => (mission('plan').isComplete() ? showChoices() : rest())); } window.ready = true;

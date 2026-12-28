@@ -14,6 +14,8 @@
          It is kept as low as the words allow, so that the town above it stays large ---- */
   .band { min-height: 0; padding: 6px 12px 8px 4px; grid-template-columns: 92px minmax(0, 1fr); }
   .band .flo { width: 88px; height: 116px; }
+  /* the discovery glass is smaller where the band and Florence are smaller, so that it never lies over a word or a button (Part 2, stage 1) */
+  .band .disc-glass { left: 66px; bottom: 6px; width: 36px; height: 36px; }
   .right { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "say btns" "main main"; gap: 6px 12px; align-items: center; }
   .say { grid-area: say; max-width: none; font-size: 16px; align-self: center; line-height: 1.25; padding: 6px 14px 7px; }
   .say p + p { margin-top: 2px; }
@@ -168,6 +170,10 @@
 </style>
 <!-- the click revision (7 Dec 2026): the effects shared by every game, then the Sky Routes rules for what can be pressed and what only tells -->
 <link rel="stylesheet" href="../../../pressable/pressable.css">
+<link rel="stylesheet" href="../../../discovery/discovery.css">
+<style>  /* where the speaker button would stand on a sheet's first words, that line moves right by 44 pixels (PART-2-PLAN.md section 6) */
+  .rows:has(> .spk-corner > .spk-btn) .rrow:first-child .pic b { padding-left: 24px; }   /* 24 here: with 44 the name ran into the sentence beside it */
+</style>
 <link rel="stylesheet" href="../../press/press.css">
 <!-- The note that the words are placeholders is not shown in any level or on any start screen (owner, 8 Dec 2026). -->
 <style>#label.trial { display: none !important; }</style>

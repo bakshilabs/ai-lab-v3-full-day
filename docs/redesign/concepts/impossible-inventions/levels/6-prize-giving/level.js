@@ -1,15 +1,17 @@
 // The Prize-Giving, level 6 and the closing of Impossible Inventions (levels/6-prize-giving/BRIEF.md), built on the shared yard (../../yard/) and the level kit.
-// At 20:30 on the fair stage: the bedtime ride on the real tower, the Mission Debrief (../../../debrief/ board()), Florence's questions (question()), the fact
-// card (../../../discovery/ factCard()), the fair photograph and good night. Everything shown is made from the record (debrief-record.js says which one).
+// At 20:30 on the fair stage: the bedtime ride on the real tower, the Mission Debrief (../../../debrief/ board()), Florence's questions (question()), the fair
+// photograph and good night. Inside the joined game's ending the page is cut into three pieces, ?seg=ride, ?seg=debrief and ?seg=farewell (../../game/PART-2-PLAN.md, section 6.1).
+// Everything shown is made from the record (debrief-record.js says which one).
 // Every sentence is the brief's own or ../../WORDS-WRITTEN.md's; the forms made from their examples are listed in ../../game/NEW-WORDS.md (The Prize-Giving).
 import { btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
 import { setScene, start, QS, tw, wait, view } from '../../../level-kit/stage.js';
 import { hold } from '../../../instruct/instruct.js';
-import { glass, factCard } from '../../../discovery/discovery.js';
+import { glass } from '../../../discovery/discovery.js';
 import { cornerButton } from '../../../pressable/pressable.js';
 import { use, board, question } from '../../../debrief/debrief.js';
 import { DISCOVERIES } from '../../yard/discoveries.js';
 import * as record from '../../yard/record.js';
+import { POSTCARD_KEY } from '../../game/rewards-data.js';
 import { alive } from '../../yard/alive.js';
 import { clickLevel } from '../../yard/click.js';
 import { sound, ambience } from '../../yard/yard-sound.js';
@@ -23,7 +25,7 @@ import { which, played, field } from './debrief-record.js';
 import { plan, QW } from './quiz.js';
 import { shot, url, img, inventionWith, ideaWith, folks, dog, rainy } from './mini.js';
 
-const PART = '6-prize-giving', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window, RQ = QS.get('record');
+const PART = '6-prize-giving', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window, RQ = QS.get('record'), SEG = ['ride', 'debrief', 'farewell'].includes(QS.get('seg')) ? QS.get('seg') : null;
 setPlace({ number: 8, town: 'Impossible Inventions', level: 'The Prize-Giving', label: '' });
 
 // ---- the words: BRIEF.md and WORDS-WRITTEN.md; the forms made from their examples are in game/NEW-WORDS.md ------------------------------------------------
@@ -34,6 +36,8 @@ const W = {
   bedRide: 'The invention is carrying Pickle up the tower to bed.',
   notReady: 'The invention is not ready for Pickle yet. It is still yours, and you can go back and change it whenever you like.',
   lookBack: 'Let us look back over the day.',
+  // the three pieces of the ending: E-ride-bed, E-ride-done and E-after-questions of ../../game/PART-2-WORDS-WRITTEN.md
+  rideBed: 'Pickle is in bed. There is time for one photograph of your invention before the fair closes.', rideDone: 'Go on', afterQuestions: 'Go on',
   debrief: 'Here is your mission debrief. It shows what happened, and what you did.',
   heads: { happened: 'What happened', trade: 'The important trade-off', did: 'What you did' },
   favourite: 'Popper’s favourite', sixIdeas: 'Popper made 6 ideas in 6 seconds.', rodeIt: 'Pickle rode it.', onlyTin: 'Only Tin Pickle could ride it.',
@@ -79,7 +83,7 @@ Wd.stageView(); Wd.setCam(CAM.stage);
 const layer = document.createElement('div'); layer.id = 'ii'; view.append(layer);
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 if (!FRAMED) cornerButton({ into: view, icon: 'map', says: W.yardMapCorner, label: W.yardMapCorner, buttonClass: 'btn sun', map: () => { location.href = '../../game/index.html'; } });
-glass(DISCOVERIES, { slip: 'top' });
+glass(DISCOVERIES, SEG === 'debrief' ? { show: false } : { slip: 'top' });   // the glass is out of sight from the debrief to the reveal (../../../explorer/closing.js)
 document.documentElement.style.setProperty('--pg-paint', PAINT);
 use({ into: view, say: (ps) => says(ps), tray: (els) => setTray(els), button: (l, k, f) => btn(l, k, f), note: () => sound('hm', { gain: 0.25 }), ding: () => sound('bell', { gain: 0.45 }) });
 
@@ -160,7 +164,9 @@ async function sendToBed() { if (ST.step !== 'open') return;
     if (RIDER !== 'pickle' && !said && t > 0.9) { said = true; bubble('nan', W.nanTonight); } }
   C.longestWait = Math.max(C.longestWait, (performance.now() - t0) / 1000);
   if (RIDER !== 'pickle') { ST.busy = false; await heldFlo(W.notReady); ST.busy = true; closeBubble('nan'); }
+  else if (SEG === 'ride') { ST.busy = false; await heldFlo(W.rideBed); ST.busy = true; }
   else { ST.busy = false; await heldFlo(W.lookBack); ST.busy = true; ST.lookedBack = true; }   // PROUD-PLAN item 2: the loft view is held until "Next"
+  if (SEG === 'ride') { flo([]); await toPhoto(); return; }   // the first piece of the ending: from the loft straight to the photograph
   await camTo(CAM.stage, 0.9); Wd.restPose(); Wd.stageView(); ST.view = 'stage'; ST.busy = false;
   if (!ST.lookedBack) await heldFlo(W.lookBack); openDebrief(); }
 
@@ -224,7 +230,7 @@ function openDebrief(page = 1) { ST.step = 'debrief'; ST.page = page; ST.view = 
   sound('whirr', { gain: 0.25, toy: true });
   flo([W.debrief]);
   B.turn = page === 1 ? (notes.length ? btn(W.turn, 'sun', () => { C.pagePresses++; openDebrief(2); }) : null) : btn(W.back, 'sun', () => { C.pagePresses++; openDebrief(1); });
-  B.toQ = btn(qWord(), 'sun', () => { C.moveOn++; closeDebrief(); askQuestions(); });
+  B.toQ = btn(qWord(), 'sun', () => { C.moveOn++; closeDebrief(); if (SEG === 'debrief') tell('debriefed'); askQuestions(); });
   setTray([B.turn, el('span', 'ii-push'), B.toQ].filter(Boolean)); }
 function closeDebrief() { if (deb) deb.close(); deb = null; }
 
@@ -241,19 +247,14 @@ async function askQuestions(from = 0) { ST.step = 'questions'; glass(DISCOVERIES
     if (skipped) { ST.quiz[i] = 'skipped'; continue; } ST.step = Q[i].id;
     const opts = Q[i].make(i + 1, of, i === from ? QW.lead[of] : undefined); const p = question(opts); const sheet = [...document.querySelectorAll('.dq-q')].pop(); if (Q[i].id === 'q1' && sheet) ticketDrawings(sheet);
     const a = await p; ST.quiz[i] = a; for (const s of qctx.stops.splice(0)) s(); if (a === 'skipped') skipped = true; }
-  writeClosing(); glass(DISCOVERIES, { show: true });
+  writeClosing(); if (!SEG) glass(DISCOVERIES, { show: true });
   if (of && !skipped) flo([QW.closing[of]]);
-  await showCard(); }
-
-// ---- step 5: the fact card ------------------------------------------------------------------------------------------------------------------------
-// a small fanfare on a toy trumpet, made from the yard's horn and bell (the yard has no trumpet: QUESTIONS.md), played softly
-const fanfare = () => { sound('horn', { gain: 0.22, toy: true }); setTimeout(() => sound('horn', { gain: 0.26, toy: true }), 180); setTimeout(() => sound('bell', { gain: 0.3 }), 420); };
-async function showCard() { ST.step = 'card'; setTray([]); await wait(Q.length ? 1.4 : 0.2);
-  const res = await factCard(DISCOVERIES, { finished: true, button: (label, fn) => btn(label, 'sun', () => { C.moveOn++; fn(); }), sound: { card: fanfare } });
-  ST.card = res; if (res === 'closed') await heldFlo(DISCOVERIES.words.closedCard);
-  await photoStep(); }
+  if (SEG === 'debrief') { ST.step = 'asked'; B.asked = btn(W.afterQuestions, 'sun', () => { C.moveOn++; setTray([]); tell('asked'); }); setTray([el('span', 'ii-push'), B.asked]); return; }
+  await wait(of ? 1.4 : 0.2); await photoStep(); }
 
 // ---- step 6: the fair photograph --------------------------------------------------------------------------------------------------------------------
+// from the loft the camera goes across the yard to the photograph's view; the people take their places while it is on its way
+async function toPhoto() { ST.busy = true; ST.view = 'photo'; const go = camTo(CAM.photo, 1.6); await wait(0.6); Wd.restPose(); Wd.photoView(); await go; await photoStep(); }
 async function photoStep() { ST.step = 'photo'; ST.busy = true; setTray([]); flo([W.camera]); Wd.photoView(); ST.view = 'photo'; await camTo(CAM.photo, 1.0); Wd.setCam(CAM.photo); ST.busy = false; }
 async function takePhoto() { if (ST.busy || ST.shutter || ST.step !== 'photo') return; ST.shutter = true; C.moveOn++; sound('tick', { gain: 1 });
   // the soft "pff" of the flash, and the picture becomes a photograph with a white border, the invention's name in the child's colour and the maker's mark
@@ -261,18 +262,30 @@ async function takePhoto() { if (ST.busy || ST.shutter || ST.step !== 'photo') r
   { const F = Wd.F; F.juno.cheer(1.0); F.gus.cheer(1.0); F.nanDot.wave(1.5); F.bao.wave(1.5); F.pickle.wag(1.5); } await wait(0.5);
   setTimeout(() => sound('pop', { gain: 0.35 }), 90); Wd.flashBulb.material = Wd.flashBulb.material.clone(); Wd.flashBulb.material.emissive && Wd.flashBulb.material.emissive.set('#ffffff');
   flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
-  const pic = Wd.snap(480, 300); ST.photo = pic;
+  const pic = Wd.snap(480, 300); ST.photo = pic; if (SEG === 'ride') keepPostcard(Wd.snapWhole(840, 540));
+  hangPrint(pic); print.classList.add('on');
+  writeClosing(); if (SEG === 'ride') { tell('complete'); flo([]); } await wait(1.6);
+  if (SEG === 'ride') { ST.step = 'done'; B.done = btn(W.rideDone, 'sun', () => { C.moveOn++; setTray([]); tell('next'); }); setTray([el('span', 'ii-push'), B.done]); return; }
+  await goodNight(); }
+// the print: the photograph with a white border, the invention's name in the child's colour and the maker's mark
+function hangPrint(pic) {
   const mark = document.createElement('canvas'); mark.width = mark.height = 64; const mx = mark.getContext('2d'); mx.fillStyle = '#fbf3e4'; mx.beginPath(); mx.arc(32, 32, 30, 0, 7); mx.fill(); mx.lineWidth = 4; mx.strokeStyle = PAINT; mx.beginPath(); mx.arc(32, 32, 27, 0, 7); mx.stroke(); drawStamp(mx, MARK.stamp || 'cog', 32, 32, 20, PAINT);
-  print.innerHTML = `<img alt="" src="${pic}"><figcaption><img class="mk" alt="" src="${mark.toDataURL()}"><span></span></figcaption>`; print.querySelector('span').textContent = NAME; print.classList.add('on');
-  writeClosing(); await wait(1.6); await goodNight(); }
+  print.innerHTML = `<img alt="" src="${pic}"><figcaption><img class="mk" alt="" src="${mark.toDataURL()}"><span></span></figcaption>`; print.querySelector('span').textContent = NAME; }
+// the child's own photograph is the front of the postcard (../../game/PART-2-PLAN.md, section 6.2). A kept one gives way only to one that went as well or better, so a replay never takes a good one away
+const RANK = { made: 2, brief: 1, workshop: 0 };
+function keptPostcard() { try { const v = JSON.parse(localStorage.getItem(POSTCARD_KEY) || 'null'); return v && v.v === 1 && typeof v.jpeg === 'string' && v.jpeg.startsWith('data:image/') ? v : null; } catch (e) { return null; } }
+function keepPostcard(jpeg) { if (RQ || !jpeg) return; try { const rank = RANK[ROSETTE] ?? 0, was = keptPostcard(); if (was && was.rank > rank) return; localStorage.setItem(POSTCARD_KEY, JSON.stringify({ v: 1, jpeg, rank })); } catch (e) { /* no room: the ready-made postcard is used */ } }
+// the last piece of the ending: the photograph's view at night with the print hung, and good night
+async function farewell() { ST.step = 'farewell'; ST.view = 'photo'; Wd.photoView(); Wd.setCam(CAM.photo); const old = record.get('closing') || {}, kept = keptPostcard(), pic = kept ? kept.jpeg : old.photograph; if (pic) { hangPrint(pic); print.classList.add('on'); } await wait(0.8); await goodNight(); }
 
 // ---- step 7: good night ---------------------------------------------------------------------------------------------------------------------------
 async function goodNight() { ST.step = 'end'; const J = Wd.F.juno; J.pose('hold'); J.torso.rotation.x = 0.18; bubble('juno', W.juno, { stay: true });
   envelope.classList.add('on'); sound('pock', { gain: 0.3 });
-  flo([W.night]); B.last = btn(NEXT || (FRAMED ? W.worldMap : W.yardMap), 'sun', () => leave()); setTray([el('span', 'ii-push'), B.last]);
+  flo([W.night]); B.last = btn(NEXT || (SEG === 'farewell' ? W.worldMap : W.yardMap), 'sun', () => leave()); setTray([el('span', 'ii-push'), B.last]);
   sound('bell', { gain: 0.3 }); setTimeout(() => sound('tick', { gain: 0.5 }), 220);
-  try { if (FRAMED) window.parent.postMessage({ impossibleInventions: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ } }
-function leave() { C.moveOn++; writeClosing(true); try { if (FRAMED) window.parent.postMessage({ impossibleInventions: 'next', part: PART }, '*'); else location.href = '../../game/index.html'; } catch (e) { /* nothing */ } }
+  if (!SEG) tell('end'); }
+function tell(what) { try { if (FRAMED) window.parent.postMessage({ impossibleInventions: what, part: PART, ...(SEG ? { seg: SEG } : {}) }, '*'); } catch (e) { /* played by itself */ } }
+function leave() { C.moveOn++; writeClosing(true); try { if (FRAMED) tell('next'); else location.href = '../../game/index.html'; } catch (e) { /* nothing */ } }
 
 // ---- the record: closing { quiz, photograph }; written only for the child's own record, never for a ready-made one ----------------------------------------
 function writeClosing(done = false) { if (RQ) return; try { const old = record.get('closing') || {}; const v = { quiz: ST.quiz.length ? [...ST.quiz] : old.quiz || [] };
@@ -283,7 +296,7 @@ function writeClosing(done = false) { if (RQ) return; try { const old = record.g
 // ---- the one next press, marked .ii-next for ../../yard/click.js; band buttons that are not it are still (.ii-still) ---------------------------------------
 function nextThing() { if (document.body.dataset.instruct || ST.busy || ST.holding) return null;
   if (ST.step === 'open') return lantern; if (ST.step === 'debrief') return document.querySelector('.dq-big') ? null : B.toQ || null;
-  if (ST.step === 'photo') return ST.shutter ? null : shutter; if (ST.step === 'end') return B.last || null; return null; }
+  if (ST.step === 'photo') return ST.shutter ? null : shutter; if (ST.step === 'done') return B.done || null; if (ST.step === 'asked') return B.asked || null; if (ST.step === 'end') return B.last || null; return null; }
 setInterval(() => { const n = nextThing(); for (const e of document.querySelectorAll('.ii-next')) if (e !== n) e.classList.remove('ii-next'); if (n) n.classList.add('ii-next');
   for (const b of Object.values(B)) if (b) b.classList.toggle('ii-still', b !== n && ['debrief', 'end'].includes(ST.step)); }, 120);
 clickLevel({ press: '.pg-lantern, .pg-shutter', next: '.ii-next', notNext: '.ii-still', off: (e) => e.style.visibility === 'hidden' });
@@ -291,11 +304,12 @@ clickLevel({ press: '.pg-lantern, .pg-shutter', next: '.ii-next', notNext: '.ii-
 // ---- starting the level, or opening it at one step (?at=) -----------------------------------------------------------------------------------------
 window.fair.quiz = () => (Q || []).map((q) => ({ id: q.id, answer: q.answer(), sample: q.sample || null, broken: q.broken || null, ok: q.ok || null, yes: q.yes }));
 async function begin() { const at = AT || 'open'; Q = plan(raw, qctx);
+  if (SEG === 'farewell') { await farewell(); return; }
+  if (SEG === 'debrief' && !AT) { ST.step = 'look'; ST.view = 'stage'; Wd.stageView(); Wd.setCam(CAM.stage); await heldFlo(W.lookBack); openDebrief(); return; }
   if (at === 'open') { await opening(); return; }
   if (at === 'bed') { await opening(); await sendToBed(); return; }
   if (at === 'debrief' || at === 'debrief.2') { openDebrief(at === 'debrief.2' ? 2 : 1); return; }
   if (/^q[123]$/.test(at)) { const k = Q.findIndex((q) => q.id === at); await askQuestions(Math.max(0, k)); return; }
-  if (at === 'card') { await showCard(); return; }
   if (at === 'photo') { await photoStep(); return; }
   if (at === 'end') { await photoStep(); await takePhoto(); return; } }
 requestAnimationFrame(() => requestAnimationFrame(() => begin()));

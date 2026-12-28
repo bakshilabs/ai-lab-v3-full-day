@@ -12,6 +12,9 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const args = process.argv.slice(2), has = (a) => args.includes(a), PORT = 8836;
+const OUT_AT = (process.argv.find((a) => a.startsWith('--out=')) || `--out=${here}`).slice(6);   // --out=<folder> writes the pictures there and leaves the kept ones as they are
+// the discoveries that this path has earned (game/PART-2-PLAN.md section 11)
+const discoveries = async (p) => { const got = await p.evaluate(() => { try { return Object.keys(JSON.parse(localStorage.getItem('powercity.discovery.v1') || '{}').got || {}); } catch (e) { return []; } }); console.log('DISCOVERIES', got.length, got.join(', ') || 'none'); return got; };
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -24,7 +27,7 @@ const open = async (W, H, query = '', rec = null) => { const p = await browser.n
   await p.addInitScript(() => { window.__snd = 0; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; for (const f of ['createOscillator', 'createBufferSource']) { const o = A.prototype[f]; A.prototype[f] = function (...a) { window.__snd++; return o.apply(this, a); }; } });
   await p.goto(`${URL}?fx=on${query ? '&' + query : ''}`); await p.waitForFunction(() => window.pc && window.pc.ready); await p.waitForTimeout(1500); return p; };
 let shotN = 0;
-const shot = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const f = path.join(here, dir, `${String(++shotN).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 });
+const shot = async (p, dir, name) => { fs.mkdirSync(path.join(OUT_AT, dir), { recursive: true }); const f = path.join(OUT_AT, dir, `${String(++shotN).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 });
   const st = await p.evaluate(() => ({ step: window.pc.step, view: window.pc.view, jars: window.pc.jars, gauge: window.pc.gauge, say: document.getElementById('say').innerText.replace(/\s+/g, ' ').slice(0, 110) })); console.log(path.relative(here, f), Math.round(fs.statSync(f).size / 1024) + ' KB', st.step, st.view, 'jars', st.jars, 'gauge', st.gauge, '|', st.say); };
 // whether anything is cut, outside the window, smaller than 14 pixels, or whether a name covers a ring
 const fitCheck = (p, label) => p.evaluate(() => { const vw = innerWidth, vh = innerHeight, bad = []; const R = (e) => e.getBoundingClientRect(); const shown = (e) => e.getClientRects().length && getComputedStyle(e).display !== 'none' && !e.closest('[hidden]');
@@ -114,7 +117,7 @@ async function samplePath(dir) {
   await waitStep(p, 'dawn', 60000); await p.waitForTimeout(500); await shot(p, dir, 'try-again-dawn-everything-dark');
   for (const side of ['east', 'west']) { if ((await p.evaluate(() => window.pc.view)) !== side) await turnTo(p, side); for (const k of ['trams', 'glasshouses', 'wheel', 'hospital', 'homes']) { if (await box(p, `.ring[data-place="${k}"]`)) await ring(p, k); } }
   await waitStep(p, 'choose', 60000); await p.waitForTimeout(800); await shot(p, dir, 'second-result'); await fitCheck(p, 'second result');
-  await press(p, 'Keep this night'); await p.waitForTimeout(1500); await shot(p, dir, 'kept'); await counts(p); await p.close(); }
+  await press(p, 'Keep this night'); await p.waitForTimeout(1500); await shot(p, dir, 'kept'); await counts(p); await discoveries(p); await p.close(); }
 
 // clicks every ring of the places listed that is showing, in either window
 const ringsBoth = async (p, ids) => { for (const side of ['east', 'west']) { if ((await p.evaluate(() => window.pc.view)) !== side) await turnTo(p, side); for (const k of ids) if (await box(p, `.ring[data-place="${k}"]`)) await ring(p, k); } };
@@ -149,7 +152,7 @@ async function carelessPath(dir) {
   await waitStep(p, 'dawn', 60000); await p.waitForTimeout(500); await shot(p, dir, 'dawn'); await fitCheck(p, 'careless dawn');
   for (let i = 0; i < 3 && (await p.evaluate(() => window.pc.step)) === 'dawn'; i++) await ringsBoth(p, ['wheel', 'homes', 'hospital', 'glasshouses', 'trams']);
   await waitStep(p, 'choose', 60000); await p.waitForTimeout(600); await shot(p, dir, 'result'); await fitCheck(p, 'careless result');
-  await press(p, 'Keep this night'); await p.waitForTimeout(1200); await shot(p, dir, 'kept'); await counts(p); await p.close(); }
+  await press(p, 'Keep this night'); await p.waitForTimeout(1200); await shot(p, dir, 'kept'); await counts(p); await discoveries(p); await p.close(); }
 
 // the main steps at a smaller size, quickly, with the fit check at each
 async function sizePath(dir, W, H) {
@@ -189,7 +192,7 @@ try {
 } catch (e) { errors++; console.log('FAILED', e.message.split('\n').slice(0, 3).join(' ')); }
 finally { console.log('page errors:', errors); await browser.close(); srv.close(); }
 
-async function sheet(dir, cols = 4) { const d = path.join(here, dir); if (!fs.existsSync(d)) return; const files = fs.readdirSync(d).filter((f) => f.endsWith('.jpg') && f !== 'sheet.jpg').sort(); if (!files.length) return;
+async function sheet(dir, cols = 4) { const d = path.join(OUT_AT, dir); if (!fs.existsSync(d)) return; const files = fs.readdirSync(d).filter((f) => f.endsWith('.jpg') && f !== 'sheet.jpg').sort(); if (!files.length) return;
   const cells = files.map((f) => `<figure><img src="data:image/jpeg;base64,${fs.readFileSync(path.join(d, f)).toString('base64')}"><figcaption>${f}</figcaption></figure>`).join('');
   const sp = await browser.newPage({ viewport: { width: cols * 490 + 20, height: 400 } }); await sp.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#f4efe4;font:600 14px system-ui,sans-serif;color:#1d2433}main{display:grid;grid-template-columns:repeat(${cols},480px);gap:10px;padding:10px}figure{margin:0}img{width:480px;display:block}figcaption{padding:3px 2px}</style><main>${cells}</main>`);
   await sp.screenshot({ path: path.join(d, 'sheet.jpg'), type: 'jpeg', quality: 80, fullPage: true }); await sp.close(); console.log('sheet', dir, files.length, 'pictures'); }

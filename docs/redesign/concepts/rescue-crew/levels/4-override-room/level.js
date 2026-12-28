@@ -146,7 +146,7 @@ const pos = (e, x, y, w) => { e.style.left = `${Math.round(x)}px`; e.style.top =
 // where each thing lies on the table (in table pixels)
 const L = {
   // the slip and the links stand 70 table pixels left of the middle, so that Captain Ife's face and the wall clock are clear (PROUD-PLAN items 27, 29)
-  slip: [250, 6, 480], linkY: 100, linkW: 224, linkX: [282, 518, 754], zoneY: 194, zoneB: 366,
+  slip: [205, 6, 525], linkY: 100, linkW: 224, linkX: [282, 518, 754], zoneY: 194, zoneB: 366,
   hub: [640, 590], arm: 130, notch: 52, plateR: [232, 192], plateA: 64, plateW: 136,
   give: [934, 494], anyway: [350, 494], qs: [26, 226, 312], tray: [990, 318, 280, 136], earlier: [26, 290, 312],
   roundBig: [600, 176, 340], roundSmall: [858, 302, 168], stamp: [436, 272], fact: [512, 218, 236], mark: [380, 332],

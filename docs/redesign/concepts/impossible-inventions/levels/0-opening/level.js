@@ -18,6 +18,8 @@ import { arrive as arriveMap, mapLook } from '../../../world/arrive.js';
 import { titleBeat } from '../../../world/title.js';
 import { DISCOVERIES } from '../../yard/discoveries.js';
 import * as record from '../../yard/record.js';
+import { briefing } from '../../../explorer/briefing.js';
+import { REWARDS } from '../../game/rewards-data.js';
 import { alive } from '../../yard/alive.js';
 import { clickLevel } from '../../yard/click.js';
 import { sound, ambience } from '../../yard/yard-sound.js';
@@ -243,7 +245,8 @@ function toLane() { buildAll(); yard.root.visible = true; showWorld(false); if (
 // ---- the arrival: a bubble pops on the camera, the title shows for three seconds, and the pages ---------------------------------------------------------
 let cornerMade = false;
 function corner() { if (cornerMade) return; cornerMade = true; if (!FRAMED) cornerButton({ into: view, icon: 'map', says: W.yardMap, label: W.yardMap, buttonClass: 'btn sun', map: () => { location.href = '../../game/index.html'; } }); glass(DISCOVERIES, { slip: 'top' }); }
-async function arrival(o = {}) { ST.step = 'arrive'; ST.phase = 'arrive'; setTray([]); corner();
+async function arrival(o = {}) { ST.step = 'arrive'; ST.phase = 'arrive'; setTray([]); corner(); flo([]);
+  await briefing({ id: 'inv', text: REWARDS.briefing });   // the shared mission card, once in each attempt (explorer/briefing.js); nothing else shows while it stands
   if (!o.quiet) { const pop = el('div', 'ii-pop'); layer.append(pop); sound('pop', { gain: 1 }); setTimeout(() => sound('pop', { gain: 0.6 }), 120); setTimeout(() => pop.remove(), 900); }
   showTitle(view, W.game, W.title); flo([]); await wait(o.quiet ? 0.2 : 3.0);
   await arrivePages(); toPull(); }

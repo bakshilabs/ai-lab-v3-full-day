@@ -41,6 +41,8 @@
   /* the director's decision 1: on the result the band is a compact panel, wider rather than taller, so that the sky screen is never shrunk */
   .band:has(.tray.res) { min-height: 0; padding-top: 8px; padding-bottom: 8px; grid-template-columns: 72px minmax(0, 1fr); }
   .band:has(.tray.res) .flo { width: 72px; height: 100px; }
+  /* the discovery glass is smaller where the band and Florence are smaller, so that it never lies over a word or a button (Part 2, stage 1) */
+  .band:has(.tray.res) .disc-glass { left: 54px; bottom: 6px; width: 34px; height: 34px; }
   .band:has(.tray.res) .right { flex-wrap: nowrap; align-items: center; gap: 12px; }
   .band:has(.tray.res) .say { flex: 0 1 390px; min-width: 260px; font-size: 16px; line-height: 1.3; padding: 8px 14px 9px; }
   .band:has(.tray.res) .say p + p { margin-top: 4px; }
@@ -96,6 +98,7 @@
 </style>
 <!-- the click revision (7 Dec 2026): the effects shared by every game, then the Sky Routes rules for what can be pressed and what only tells -->
 <link rel="stylesheet" href="../../../pressable/pressable.css">
+<link rel="stylesheet" href="../../../discovery/discovery.css">
 <link rel="stylesheet" href="../../press/press.css">
 <!-- The note that the words are placeholders is not shown in any level or on any start screen (owner, 8 Dec 2026). -->
 <style>#label.trial { display: none !important; }</style>

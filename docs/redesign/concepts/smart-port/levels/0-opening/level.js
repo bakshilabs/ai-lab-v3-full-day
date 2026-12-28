@@ -14,6 +14,9 @@ import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { glass } from '../../../discovery/discovery.js';
 import { cornerButton } from '../../../pressable/pressable.js';
+import { briefing } from '../../../explorer/briefing.js';
+import { mission } from '../../../explorer/record.js';
+import { REWARDS } from '../../game/rewards-data.js';
 import { buildWorld } from '../../../city-streets/journey/world.js';
 import { worldState } from '../../../world/state.js';
 import { chapterSigns, MAP2, SIGN_AT2 } from '../../../world/signs2.js';
@@ -28,7 +31,7 @@ import { sound, ambience } from '../../port/port-sound.js';
 import { opening, OPENING } from '../../port/sim.js';
 import { waterBus, flagTex } from '../../port/boxes.js';
 import { MAP_POS, toScene3, path, drive, rideCam, TIMES, STOP } from './ride.js';
-import { makeQuay, TOY_CAM, PLACE_AT, COUNT_AT, SPOT } from './scene.js';
+import { makeQuay, TOY_CAM, PLACE_AT, COUNT_AT, SPOT, rel } from './scene.js';
 
 const PART = '0-opening', NEXT = QS.get('next'), FRAMED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
 const STEPS = ['title', 'map', 'ride', 'told1', 'told2', 'told3', 'toy', 'paused', 'result', 'again', 'team', 'flag', 'box', 'end'];
@@ -282,6 +285,14 @@ async function teamStep(o = {}) { ST.phase = 'team'; ST.step = 'team'; setTray([
   Q.atlas.lookAt3 && Q.atlas.lookAt3(...Q.team.lofty.userData.row.map((v, i) => (i === 1 ? 1.6 : v))); Q.atlas.userData.busy = 2;
   waited((performance.now() - T0) / 1000);
   dropBubbles(); bubble('marla', W.marlaTeam); Q.setHour(6.85);
+  // the mission briefing, once in each attempt, with the whole team standing round it (game/PART-2-PLAN.md section 4). Marla's sentence is read first
+  if (!mission('port').briefed()) { if (!o.fast) await wait(3); ST.phase = 'brief'; ST.step = 'brief'; dropBubbles();
+    // the camera steps back and looks down, so that the five agents stand in a row above the card and are not behind it; it comes back when the card has gone
+    const [r0, f0, h, down, fov] = (QS.get('bcam') || '-2.3,-3,4.5,5.3,40').split(',').map(Number), over = { eye: rel(r0, f0, h), at: rel(r0, f0 + 10, h - down), fov };
+    if (o.fast) Object.assign(Q.s, over); else await glide(over, 1.2);
+    await briefing({ id: 'port', text: REWARDS.briefing });
+    const back = { eye: [...TOY_CAM.eye], at: [...TOY_CAM.at], fov: TOY_CAM.fov }; if (o.fast) Object.assign(Q.s, back); else await glide(back, 1.2);
+    ST.phase = 'team'; ST.step = 'team'; }
   flagStep(); }
 
 // ---- the house flag ------------------------------------------------------------------------------------------------------------------------------------

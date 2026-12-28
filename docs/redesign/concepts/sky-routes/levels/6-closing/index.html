@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sky Routes: Your Rule Book</title>
 <!-- Step 6 of Sky Routes, the closing. Every word on the page is a placeholder, word for word from BRIEF.md.
-     ?at=who, ?at=debrief (or ?at=book), ?at=q1, ?at=q2, ?at=q3 and ?at=jobs open a later step, ?record=sample, ?record=poor and ?record=none use a ready-made record or none, ?speed=N plays faster. All are for checking only. -->
+     ?at=who, ?at=debrief (or ?at=book), ?at=q1, ?at=q2, ?at=q3 and ?at=farewell open a later step, ?seg=debrief and ?seg=farewell play one piece (level.js says how), ?record=sample, ?record=poor and ?record=none use a ready-made record or none, ?speed=N plays faster. All are for checking only. -->
 <link rel="stylesheet" href="../../../../ui/tokens.css">
 <link rel="stylesheet" href="../../../level-kit/kit.css">
 <link rel="stylesheet" href="../../../debrief/debrief.css">
@@ -66,12 +66,6 @@
   .wcard.placed { position: relative; }
   .wcard.land::after { content: ''; position: absolute; left: 50%; bottom: -24px; width: 104px; height: 24px; margin-left: -52px; border: 4px solid rgba(150, 120, 80, .75); border-radius: 50%; pointer-events: none; animation: dust .5s ease-out forwards; }
   .dbox.hot { background: var(--ui-sun); cursor: pointer; outline: 4px dashed var(--ui-ink); outline-offset: -12px; }
-  /* ---- the three jobs, in the band ---- */
-  .jobs { flex: 1 1 0; min-width: 0; } .jobs > b { display: block; margin-bottom: 5px; font: 800 18px/1.1 var(--ui-display); }
-  .jobs .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .job { padding: 6px 10px 7px; background: #fff; border: 3px solid var(--ui-ink); border-radius: 12px; font: 600 17px/1.25 var(--ui-body); } .job b { font-family: var(--ui-display); font-weight: 800; }
-  .band.jobsband .say { flex-basis: 100%; max-width: none; } .band.jobsband .tray { flex: 1 1 100%; justify-content: space-between; flex-wrap: nowrap; align-items: end; } .band.jobsband .tray .btn { flex: none; }
-  .band.jobsband { min-height: 0; } .band.jobsband .flo { height: 140px; width: 108px; }
 
   /* ---- feel (LOOK-AND-FEEL-UPGRADE.md, Part B) ---- */
   /* B4: the page behind everything is sky blue, and the level fades in from it once its first picture is drawn */
@@ -110,9 +104,9 @@
   .ring { animation: none; } .ring:hover { filter: none; }
   /* the sign a ring opens only tells: a pale ground for reading over the night town, with no ink edge and no hard shadow */
   .nsign { border: 0 !important; box-shadow: 0 6px 18px rgba(5, 8, 20, .35) !important; }
-  /* the rule book, its two days and the three jobs only tell: a soft paper edge in place of the thick ink edge */
+  /* the rule book and its two days only tell: a soft paper edge in place of the thick ink edge */
   .book { border: 2px solid #e6dcc6 !important; box-shadow: 0 10px 30px rgba(5, 8, 20, .4) !important; }
-  .book .bhead { border-bottom-width: 2px; } .book .day, .job { border: 2px solid #e6dcc6 !important; box-shadow: none !important; }
+  .book .bhead { border-bottom-width: 2px; } .book .day { border: 2px solid #e6dcc6 !important; box-shadow: none !important; }
   /* a card already in a box only tells */
   .wcard.placed { border: 2px solid #e6dcc6 !important; box-shadow: none !important; }
 </style>

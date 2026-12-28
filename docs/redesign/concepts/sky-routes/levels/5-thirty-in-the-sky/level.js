@@ -3,13 +3,16 @@
 // Small choices that the brief did not make are listed in QUESTIONS.md.
 import { $, ui, btn, says, setStep, setPlace, esc } from '../../../level-kit/shell.js';
 import { skyPress } from '../../press/press.js';
+import { glass as discoveryGlass, found } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../district/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';
 import { THREE, newScene, setScene, start, tw, glide, plate, hitBox, QS, SPEED, cam, ease, fit } from '../../../level-kit/stage.js';
 import { B, group, familyGroup } from '../../../level-kit/blocks.js';
 import { chime, beep } from '../../../level-kit/sound.js';
 import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
 import { drone, emergencyDrone, taxi, noFly, crew, nurse, baker, fleetColour } from '../../district/craft.js';
 import { findWay } from '../../district/routes.js';
-import { groundAt, SITES, POINTS, toSquare, kindAt } from '../../district/layout.js';
+import { groundAt, SITES, POINTS, PLACES, toSquare, kindAt } from '../../district/layout.js';
 import { alert as ping, whoosh, urgent, flap, thud, hum, wind as windSound, ambience } from '../../district/sky-sound.js';
 import * as Mo from './model.js';
 
@@ -243,6 +246,8 @@ async function runPart(part, { instant = false } = {}) {
   const run = { part, i, rules: snapRules(), events: Mo.partEvents(part, R, [cp[0], cp[2]]).map((e) => ({ ...e, u: (e.min - c0) / (c1 - c0) * 10 })), clock: c0, closedIdx, pins: [] };
   for (const p of PARTS) showPinsOf(p, -1); sentence.hide = true; sentenceOf = null;   /* only this run's pins stand, and a note left open from an earlier part closes (REVIEW-played.md, second play) */
   list.push(run); S.shown[part] = i; S.totalRuns++; behindN = 0; if (!instant) hideSpot();
+  // the discovery fleet.rule: this part sets off with at least one rule changed since the last part that flew in this visit
+  if (!instant) { const now0 = JSON.stringify(snapRules()), b = document.activeElement; if (S.flewWith && S.flewWith !== now0) found(DISCOVERIES, 'fleet.rule', { at: b && b.matches('.btn, .again') ? b : $('tray').querySelector('.btn') }); S.flewWith = now0; }
   if (!instant) { S.step = `${part}-run`; ui({ step: 'Thirty in the Sky', say: repeat && !S.saidFaster ? ['This part goes by faster now.'] : ['Craft in the sky today: 30. Nobody can steer thirty by hand, so the autopilot flies them all by your rules.'], tray: [] });   /* Florence's box is never empty (REVIEW-played.md, fault 9): until the part's first beat she keeps the opening's own first sentence */ if (repeat) S.saidFaster = true; showCounts(true);
     S.camFrom = Math.abs(theta - thetaOf(c0)) > 0.01 ? { a: theta, t0: performance.now() } : null; }   // B1.1: the camera glides to the part's view over its first 1.2 seconds, so that no wait is added
   if (!instant) try { ambience(c0 / 60); } catch (e) { /* no sound */ }   // B5.1: the shared bed of open air, at the part's time
@@ -254,9 +259,12 @@ async function runPart(part, { instant = false } = {}) {
   if (instant) for (let k = 1; k <= 100; k++) advance(k / 10, true);
   else await runClock(S.dur, (k) => advance(k * 10, false));
   S.running = false; if (part === 'afternoon') windSound(false);
-  S.busy = false; if (!instant) { saveTries(); afterPart(run); } else setTheta(thetaOf(c1));
+  S.busy = false; if (!instant) { saveTries(); afterPart(run);
+    // the discovery fleet.calm: nothing went wrong in this part, and the child has chosen a rule for every surprise the part brings
+    if (!run.events.length && Mo.PART_CARDS[part].every((k) => run.rules[k] !== 'none')) found(DISCOVERIES, 'fleet.calm', { at: pageOf(PLACES.skyTower.x, PLACES.skyTower.clockY, PLACES.skyTower.z) }); } else setTheta(thetaOf(c1));
   return run; }
 
+const pageOf = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam), r = document.getElementById('c').getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
 // ---- the pins ---------------------------------------------------------------------------------------------------------------------------------------
 const ICON = {
   close: '<svg viewBox="0 0 24 24" class="ico"><rect class="f" x="9.6" y="2.5" width="4.8" height="13" rx="2.4"/><circle class="f" cx="12" cy="20" r="2.6"/></svg>',
@@ -280,7 +288,8 @@ const pinY = (ev) => (ev.kind === 'close' ? 21 : ev.kind === 'late' ? 22 : ev.ki
 const sentence = plate(s, '', [0, 0, 0], 'sentence'); sentence.hide = true; let sentenceOf = null;
 function makePin(ev, run) { const p = plate(s, '', [ev.x, pinY(ev), ev.z], `pin k-${ev.kind}`); p.el.innerHTML = ICON[ev.kind]; p.el.dataset.pressShine = 'no'; /* its ::after is its tail (the click revision keeps it, without the shine) */ p.ev = ev; p.part = run.part; p.el.setAttribute('role', 'button'); p.el.setAttribute('aria-label', ev.text);
   p.el.onclick = (e) => { e.stopPropagation(); openSentence(p); }; run.pins.push(p); fan(); }
-function openSentence(p) { if (sentenceOf === p && !sentence.hide) { sentence.hide = true; sentenceOf = null; return; } sentenceOf = p; sentence.el.textContent = p.ev.text; sentence.pos.copy(p.pos); sentence.el.style.marginLeft = p.el.style.marginLeft; sentence.el.style.marginTop = `${(p.off ? p.off[1] : 0) - 78}px`; sentence.hide = false; }
+function openSentence(p) { if (sentenceOf === p && !sentence.hide) { sentence.hide = true; sentenceOf = null; return; } sentenceOf = p; sentence.el.textContent = p.ev.text; sentence.pos.copy(p.pos); sentence.el.style.marginLeft = p.el.style.marginLeft; sentence.el.style.marginTop = `${(p.off ? p.off[1] : 0) - 78}px`; sentence.hide = false;
+  if (!S.running && (S.step.startsWith('after-') || S.step === 'day')) found(DISCOVERIES, 'fleet.status', { at: p.el }); }
 const visiblePins = () => { const r = runNow(); if (r) return r.pins; return PARTS.flatMap((part) => { const q = S.runs[part][S.shown[part]]; return q ? q.pins : []; }); };
 function showPinsOf(part, i) { for (const r of S.runs[part]) for (const p of r.pins) p.hide = r.i !== i; if (sentenceOf && sentenceOf.hide) { sentence.hide = true; sentenceOf = null; } fan(); }
 function fan() { /* the pins are spread each frame by layoutPins */ }
@@ -361,7 +370,7 @@ function renderDay(line = null) { const d = dayNow(), good = KINDS.every((k) => 
   for (const old of document.querySelectorAll('.dcounts, .daycard')) old.remove();
   const dcs = document.createElement('div'); dcs.className = 'dcounts';
   dcs.innerHTML = KINDS.map((k) => { const m = Mo.MARKS[k](d[k]); return `<div class="dc">${ICON[k]}<span>${esc(Mo.COUNT_SENTENCE[k](d[k]))}</span><i class="mark ${m}">${{ g: '✓', f: '–', p: '✕' }[m]}</i></div>`; }).join('');
-  $('say').before(dcs);
+  $('say').before(dcs); speakable(dcs);
   const box = document.createElement('div'); box.className = 'daycard' + (S.dayOpen ? '' : ' shut');
   // a compact tab that opens on a press (the director, after the review): shut, it is one small key with a picture of three rows of tries
   box.innerHTML = `<button class="dtab" aria-expanded="${!!S.dayOpen}"><svg viewBox="0 0 40 28" aria-hidden="true"><g fill="currentColor"><rect x="2" y="3" width="8" height="5" rx="1.5"/><rect x="12" y="3" width="8" height="5" rx="1.5"/><rect x="2" y="11.5" width="8" height="5" rx="1.5"/><rect x="12" y="11.5" width="8" height="5" rx="1.5"/><rect x="22" y="11.5" width="8" height="5" rx="1.5"/><rect x="2" y="20" width="8" height="5" rx="1.5"/></g><path class="chev" d="M31 9 l4 -4 l4 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Mornings, Afternoons, Evenings</span></button>` + PARTS.map((p) => `<div class="drow" data-part="${p}"><b>${{ morning: 'Mornings', afternoon: 'Afternoons', evening: 'Evenings' }[p]}</b><button class="pg" data-d="-1" hidden>Earlier</button><div class="rbs"></div><button class="pg" data-d="1" hidden>More</button><button class="btn again" data-again="${p}">Run the ${p} again</button></div>`).join('');
@@ -665,5 +674,6 @@ if (['afternoon', 'evening', 'day'].includes(AT)) {
 // the buttons, the keys of the rule desk and of the surprise card, the pins (they open their sentence), the tab and the runs of the day card. A choice
 // key that is chosen now and a run that is shown now are not pressable. The thirty craft answer a click with a tag but change nothing: they are toys,
 // and so are the four counts (they make their pins jump); neither gets the effects or a lure
+discoveryGlass(DISCOVERIES, { slip: 'top' });
 skyPress({ title: 'Thirty in the Sky', press: '.desk .cb, .plate.pin, .dtab, .daycard .rb, .daycard .pg, .daycard .again', next: '.spot .cb.nx',
   off: (el) => (el.classList.contains('cb') && el.classList.contains('on') && !!el.closest('.ch')) || (el.classList.contains('rb') && el.classList.contains('on')) });

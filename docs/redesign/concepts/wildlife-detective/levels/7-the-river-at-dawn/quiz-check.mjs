@@ -28,7 +28,7 @@ const RECORDS = {
     picture: { label: 'Meadow grass', ring: { x: 13.6, z: -21.2, r: 6, place: 'the Old Pipe' }, lit: 1, threads: { cameras: false, ripple: false, water: false, air: true } },
     board: { stamps: [], pinned: 'pipe' }, rescue: { tries: [{ plan: 'pipe', barrier: null, clear: false, patch: false }], kept: null, clear: false } },
 };
-// (backlog plan 11, 12 Dec 2026) question 3 is now the dark photograph, and the answer Florence is looking for is its third
+// (../../game/PART-2-PLAN.md section 8, 27 Dec 2026) question 3 is Buoy 3 and the tube of pool water, and the answer Florence is looking for is its third
 const RIGHT = [2, 1, 2], OTHER = { full: [0, 0, 1], none: [1, 2, 0], other: [0, 0, 1] };
 const b = await chromium.launch(); const errors = [], report = [], made = [];
 // --one-sheet (12 Dec 2026): the check of BACKLOG-4-6-SHARED-PLAN.md section 5.4 with ../../../debrief/one-sheet-check.mjs: the record "full", three questions by four

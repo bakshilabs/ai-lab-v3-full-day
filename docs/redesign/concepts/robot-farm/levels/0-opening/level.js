@@ -18,6 +18,9 @@ import { sound, ambience } from '../../farm/farm-sound.js';
 import { put } from '../../farm/record.js';
 import { makeJourney } from './journey/flight.js';
 import { titleBeat } from '../../../world/title.js';
+import { offerStartHere } from '../../../explorer/start-here.js';
+import { briefing } from '../../../explorer/briefing.js';
+import { REWARDS } from '../../game/rewards-data.js';
 import { airTaxi, fleetColour } from './taxi.js';
 
 const PART = '0-opening';
@@ -217,8 +220,10 @@ const centre = (el) => { const b = el.getBoundingClientRect(); return [Math.roun
 let busy = false, book = [], badgeHits = [];
 // (backlog plan 2.2) the button "Fly to Robot Farm" and Florence's sentence come when the arrival has ended and Robot Farm's sign has popped
 let titleB = null;
-function showMap() { step = 'map'; setScene(J.s); say([]); setAct([]); setGo(null); counts.firstAction = 0;
-  if (NEWGAME) titleB = titleBeat({ name: 'Robot Farm', onStart: () => { counts.firstAction = Math.round(performance.now() / 100) / 10; J.arr.begin(); } }); }
+async function showMap() { step = 'map'; setScene(J.s); say([]); setAct([]); setGo(null); counts.firstAction = 0;
+  // (PART-2-PLAN.md section 4) a player who has never met Florence is offered Game 0 once, before the title. It gives back at once when there is nothing to offer
+  if (NEWGAME) { let then = location.href; try { if (framed) then = window.parent.location.href; } catch (e) { /* its own page */ } await offerStartHere({ name: 'Robot Farm', then });
+    titleB = titleBeat({ name: 'Robot Farm', onStart: () => { counts.firstAction = Math.round(performance.now() / 100) / 10; J.arr.begin(); } }); } }
 // (shared travel rule T8) a child who has seen the ride before gets a small still yellow "Skip the ride" button during it
 const RIDE = 'robotfarm.opening.ride'; let rideSeen = false; try { rideSeen = !!localStorage.getItem(RIDE); } catch (e) { rideSeen = false; }
 function skipBtn() { const b = button(W.skip, 'sun', skipRide); b.dataset.pressOwn = ''; b.dataset.press = 'quiet'; b.style.fontSize = '0.85em'; return b; }   // still: not the next press
@@ -235,12 +240,16 @@ function landingTick(dt) { const L = J.TIMES.land, veil = $('veil'), tx = F.taxi
     const c = ease(Math.min(1, Math.max(0, (k - 0.6) / 1.6))); F.s.at = LAND_AT.map((v, i) => v + (PLAY.at[i] - v) * c);
     if (k >= 1.6 && !tx.landed) { tx.landed = true; hum(0, 0.8); sound('crow'); sound('knock', { gain: 0.6 }); }
     if (k >= 1.9 && !F.nell.waved) { F.nell.waved = true; F.nell.wave(1.4); }
-    if (k >= L) live(); return; }
+    if (k >= L) arrived(); return; }
   // after the landing: the taxi waits a moment with its door open, closes it, and flies away over the barn to the north-west
   if (flyOffT === null) return; flyOffT += dt; const f = flyOffT; if (f < 0) return;
   if (f < 0.5) tx.door(1 - f / 0.5); else if (f < 1.1) tx.spin((f - 0.5) / 0.6); else if (f < 5.2) { const u = (f - 1.1) / 4.1, e = u * u; tx.spin(1); tx.group.position.set(TAXI_AT[0] - 26 * e, y0 + 14 * ease(Math.min(1, u * 1.4)), TAXI_AT[1] - 9 * e); tx.group.rotation.y = 0.1 - 1.2 * ease(Math.min(1, u * 2)); if (!tx.hummed) { tx.hummed = true; hum(0.35, 0.5); } }
   else { tx.group.visible = false; hum(0, 1); flyOffT = null; } }
-function live() { step = 'tomato'; landT = -1; F.s.at = [...PLAY.at]; const v = $('veil'); if (v) v.style.opacity = '0'; F.taxi.door(1); flyOffT = -1.4;     // the taxi waits 1.4 seconds with its door open
+// (PART-2-PLAN.md section 4) the mission briefing stands over the farmyard once in each attempt, and only when the opening is played from its start. Until its
+// button is pressed the band is out of sight, nothing in the yard can be pressed and the tomato has no ring; the yard goes on living behind it
+async function arrived() { settle(); step = 'brief'; say([]); await briefing({ id: 'robot', text: REWARDS.briefing }); live(); }
+function settle() { landT = -1; F.s.at = [...PLAY.at]; const v = $('veil'); if (v) v.style.opacity = '0'; F.taxi.door(1); flyOffT = -1.4; }     // the taxi waits 1.4 seconds with its door open
+function live() { step = 'tomato';
   say(W.meet); item('basket-tomato').on = true; counts.firstAfterLanding = Math.round((J.TIMES.land - 1.6) * 10) / 10; counts.flyToYard = Math.round((J.TIMES.hand + J.TIMES.land) * 10) / 10; window.farm.ready = true; }
 
 // ---- a click on a thing ------------------------------------------------------------------------------------------------------------------------------
@@ -366,7 +375,7 @@ const AT = QS.get('at');
 if (QS.has('check')) window.journey = J;   // for the heading check of the flight only (backlog plan 2.2)
 if (!AT || AT === 'map') { showMap(); start(); }
 else { // straight into the farmyard
-  setScene(F.s); start(); handOver(); landT = -1; live(); F.taxi.group.visible = false; flyOffT = null;
+  setScene(F.s); start(); handOver(); settle(); live(); F.taxi.group.visible = false; flyOffT = null;
   const v = $('veil'); if (v) v.style.opacity = '0';
   if (AT === 'show' || AT === 'emblem' || AT === 'end') { book = [asExample(item('basket-tomato').thing, 'Tomato', SPECS.opening)]; step = 'show'; say(W.one); item('basket-tomato').on = false; for (const x of items) x.on = x.id !== 'basket-tomato'; F.pip.lamp('sure'); openEye(); eye.show(item('basket-tomato').thing, {}, { now: true });
     if (AT !== 'show') { for (const it of items.slice(1, 4)) { it.result = decide(it.thing, book, SPECS.opening); it.shown = true; } toBadges(); if (AT === 'end') choose('apple'); } }

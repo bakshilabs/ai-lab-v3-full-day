@@ -15,6 +15,7 @@ export const WRITTEN = {
   'W-passport-say-none': 'Each mission you finish will put a postcard and a badge here.',
   'W-passport-close': 'Close the Passport',
   'W-passport-back': 'Back to chapter',
+  'W-concept-eco': 'Testing an AI’s ideas',
   'W-concept-plan': 'Working with AI',
   'W-concept-roads': 'Choosing the right goal',
   'W-concept-sky': 'People watching over machines',
@@ -58,6 +59,8 @@ export const WRITTEN = {
   'W-sh-again': 'I put the bench where you asked, but Gran did not want to stay there. Look at the clue again and ask me once more.',
   'W-sh-predict': 'The blue patch is where I predict the tree’s shadow will be at 12:00. Let’s build it and check.',
   'W-sh-right': 'The shadow is just where I predicted, and Gran is cool. Your clear words and our check made the plan better.',
+  'W-sh-clue-f': 'That is a clue. Gran has just told us something that nobody had told me before, and now we can use it.',
+  'W-sh-chosen': 'You, a person, chose where the swing should go, and now the family is enjoying the park.',
   'W-sh-decide': 'Both places are good for the swing. By the bench, Gran can watch. By the flower bed, there is more room to run. Which is better is for the people who use the park to say, so you decide.',
   'W-sh-card-bench': 'Gran can watch the children',
   'W-sh-card-room': 'There is more room to run',
@@ -69,4 +72,5 @@ export const WRITTEN = {
   'W-sh-offer-yes': 'Start here first',
   'W-sh-offer-no': 'Go to',
   'W-sh-card': 'Meet Florence and find out how to work with an AI, in five minutes.',
+  'W-sh-replay-plain': 'Do you want to play the whole mission again from the beginning? Your badge and your postcard will be kept.',
 };

@@ -1,0 +1,47 @@
+/* passport.css: the Explorer Passport and its button on the maps (docs/redesign/PART-2-SHARED-PLAN.md, section 4). passport.js loads it by itself, with explorer.css for the paper sheets.
+   Every size inside the sheet is written for a sheet of 1248 by 498 (a picture of 1280 by 530) and keeps its share of a larger one through --u.
+   Yellow is only on what can be pressed; paper, names, labels and pictures of missions not completed have no outline, pill or box. */
+.pp-cover { background: rgba(20, 28, 48, .5); }
+.pp-sheet { position: absolute; inset: 16px; background: #fffaf0; color: #1f2a44; border-radius: 10px; box-shadow: 0 10px 34px rgba(20, 28, 48, .4); container-type: size; font-family: 'Inter', system-ui, sans-serif; }
+.pp-in { --u: min(100cqw / 1248, 100cqh / 498); position: absolute; inset: 0; display: flex; flex-direction: column; }
+.pp-strip { flex: none; height: calc(64 * var(--u)); padding: 0 calc(18 * var(--u)) 0 calc(24 * var(--u)); display: flex; align-items: center; gap: calc(22 * var(--u)); }
+.pp-title { margin: 0; font: 800 calc(30 * var(--u))/1.05 'Bricolage', 'Inter', sans-serif; white-space: nowrap; }
+.pp-nav { display: flex; gap: calc(12 * var(--u)); align-items: center; }
+.pp-nav .btn.ms-small { min-height: calc(42 * var(--u)); padding: 4px calc(13 * var(--u)); font-size: calc(17 * var(--u)); white-space: nowrap; }
+.pp-nav .pp-start { margin-right: calc(10 * var(--u)); }
+/* the page that is open: its button is pressed in, with its dark edge and no shadow. It is yellow like every button; a press shows the same page again */
+.pp-nav .btn.pp-tab.on, .pp-nav .btn.pp-tab.on:hover { box-shadow: none; translate: 0 4px; }
+.pp-explorer { margin-left: auto; display: flex; align-items: center; gap: calc(9 * var(--u)); font: 800 calc(17 * var(--u))/1.1 'Bricolage', 'Inter', sans-serif; }
+.pp-explorer .ms-badge { position: static; inset: auto; width: calc(56 * var(--u)); height: calc(56 * var(--u)); flex: none; display: block; } .pp-explorer span { width: min-content; min-width: calc(100 * var(--u)); }
+
+.pp-page { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; padding-bottom: calc(6 * var(--u)); }
+.pp-row { display: flex; justify-content: center; gap: calc(22 * var(--u)); }
+.pp-place { width: calc(280 * var(--u)); height: calc(200 * var(--u)); padding: 0; margin: 0; border: 0; background: none; color: inherit; font-family: inherit; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pp-place.can { cursor: pointer; transition: translate 110ms; } .pp-place.can:hover { translate: 0 -4px; } .pp-place.can:active { translate: 0 2px; }
+.pp-place.can:focus-visible { outline: 4px solid #2a6fdb; outline-offset: 2px; }
+.pp-top { position: relative; flex: none; width: calc(224 * var(--u)); height: calc(144 * var(--u)); }
+.pp-pic { position: absolute; inset: 0; overflow: hidden; background: #f1e9d8; } .pp-pic > * { position: static; display: block; width: 100%; height: 100%; object-fit: cover; }
+/* not completed: the picture is washed 65 per cent towards the paper, and lies flat */
+.pp-place:not(.fin) .pp-pic::after { content: ''; position: absolute; inset: 0; background: rgba(255, 250, 240, .65); }
+.pp-place.can .pp-pic { rotate: -2deg; border: calc(4 * var(--u)) solid #fff; background: #fff; box-shadow: calc(3 * var(--u)) calc(4 * var(--u)) 0 rgba(31, 42, 68, .42); }
+.pp-top .ms-badge { position: absolute; inset: auto; left: calc(-20 * var(--u)); bottom: calc(-10 * var(--u)); width: calc(64 * var(--u)); height: calc(64 * var(--u)); }
+.pp-stamp { position: absolute; right: calc(-14 * var(--u)); top: calc(-6 * var(--u)); width: calc(44 * var(--u)); height: calc(44 * var(--u)); rotate: -12deg; } .pp-stamp svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pp-tick { position: absolute; left: calc(-12 * var(--u)); top: calc(-4 * var(--u)); width: calc(26 * var(--u)); height: calc(26 * var(--u)); display: grid; place-items: center; border-radius: 50%; background: var(--ui-good, #1c7a45); color: #fff; font: 800 calc(16 * var(--u))/1 'Bricolage', 'Inter', sans-serif; }
+.pp-lens { position: absolute; right: calc(-12 * var(--u)); bottom: calc(-6 * var(--u)); width: calc(36 * var(--u)); height: calc(36 * var(--u)); display: grid; place-items: center; border-radius: 50%; background: var(--ui-sun, #ffd257); border: 2px solid #1f2a44; box-shadow: 0 3px 0 #1f2a44; } .pp-lens svg { width: 62%; height: 62%; }
+.pp-place.can:hover .pp-lens { background: #ffdc78; box-shadow: 0 5px 0 #1f2a44; }
+.pp-name { margin-top: calc(11 * var(--u)); font: 800 calc(18 * var(--u))/1.12 'Bricolage', 'Inter', sans-serif; white-space: nowrap; } .pp-name em { margin-left: calc(4 * var(--u)); font: 600 calc(15 * var(--u))/1 'Inter', sans-serif; color: #4a556e; }
+.pp-concept { margin-top: calc(3 * var(--u)); font: 500 calc(15 * var(--u))/1.2 'Inter', system-ui, sans-serif; }
+
+/* a mission's page: the sheet of "My Discoveries" fills the Passport's own paper. Its host is larger by what that sheet leaves free (88 and 90 per cent of its picture) */
+.pp-mission { position: absolute; left: 50%; top: 50%; width: calc(100% / .88); height: calc(100% / .9); translate: -50% -50%; }
+.pp-mission .ms-reveal { background: none; box-shadow: none; }
+/* the badge is smaller here than on the reveal (200 pixels), because the two buttons stand under it in the same column */
+.pp-mission .ms-right .ms-badge { width: min(200px, 25cqh); height: min(200px, 25cqh); }
+.pp-two { display: flex; flex-direction: column; gap: 11px; margin-top: 14px; }
+.btn.pp-go { width: 300px; min-height: 50px; padding: 6px 14px; font: 800 21px/1.1 var(--ui-display, 'Bricolage', system-ui, sans-serif); background: var(--ui-sun, #ffd257); cursor: pointer; } .btn.pp-go::before, .btn.pp-go::after { content: none; }
+
+/* ---- the button on both maps: 56 pixels, to the left of the music button and 12 pixels from it. The buttons beside it keep the places they had ---- */
+.pp-open { position: relative; flex: none; width: 56px; height: 56px; margin: -8px 4px 0 0; }
+.pp-open-btn { width: 56px; height: 56px; border-width: 2px; box-shadow: 0 3px 0 var(--ui-ink, #1f2a44); } .pp-open-btn svg { width: 36px; height: 36px; }
+.pp-says { position: absolute; left: 50%; top: calc(100% + 10px); translate: -50% 0; opacity: 0; transition: opacity 120ms; pointer-events: none; white-space: nowrap; font: 800 18px/1 var(--ui-display, system-ui, sans-serif); }
+.pp-open-btn:hover ~ .pp-says, .pp-open-btn:focus-visible ~ .pp-says { opacity: 1; }

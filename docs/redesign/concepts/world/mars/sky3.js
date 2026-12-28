@@ -3,6 +3,7 @@
 //   const k = sky3({ s, plate, view, state, map, words, onStation, onMars, wait });
 //     state      worldState3('station') in the opening, worldState3() on the world map screen;   map   true on the world map screen
 //     wait       true: the sky is as always until begin() (the opening calls it when the towns are uncovered); false: the sky is there at once
+//     marsAt     where the red disc stands, as shares of the picture (default MARS_AT); only the badge's picture gives its own
 //     words      { done, started, next } from ../words.js
 //   k.begin()    the camera tips up 2.5 degrees and its view widens by 6 in 1.2 seconds, the top fifth of the sky turns deep blue, six stars come out, the bright point crosses, and the sign pops last
 //   k.view(V)    the page's camera view { eye, at, fov } tipped up as far as it is now: the page gives this to the scene in place of V
@@ -16,7 +17,7 @@ import { WORDS3 as W3 } from './words3.js';
 export const TICKS3 = { rock: [29.5, 10, -25.5], wild: [-2, 10, 13] };
 export const TIP = 2.5, WIDER = 6, TIPTIME = 1.2, STATION_AT = [0.62, 0.14], MOVED = [0, -40], MARS_AT = [0.84, 0.12], DISC = 44, BESIDE = 52;
 const clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
-export function sky3({ s, plate, view, state, map = false, words, onStation = () => {}, onMars = () => {}, wait = false }) {
+export function sky3({ s, plate, view, state, map = false, words, marsAt = MARS_AT, onStation = () => {}, onMars = () => {}, wait = false }) {
   let T = wait ? -1 : TIPTIME, over = false, held = false; const g = new THREE.Group(); s.g.add(g);
   // the sky: a deep blue laid over the top fifth of the picture. It is a sheet right in front of the camera and not the scene's background, because the map's pale ground reaches the picture's top
   const c = document.createElement('canvas'); c.width = 8; c.height = 256; { const x = c.getContext('2d'), G = x.createLinearGradient(0, 0, 0, 256); for (const [p, col] of [[0, 'rgba(18,32,84,1)'], [0.45, 'rgba(26,46,110,1)'], [0.68, 'rgba(58,92,164,.86)'], [0.86, 'rgba(104,150,208,.42)'], [1, 'rgba(150,196,226,0)']]) G.addColorStop(p, col); x.fillStyle = G; x.fillRect(0, 0, 8, 256); }
@@ -38,7 +39,7 @@ export function sky3({ s, plate, view, state, map = false, words, onStation = ()
       const k = smooth(T / TIPTIME), u = (2 * 300 * Math.tan((cam.fov * Math.PI) / 360)) / h, late = clamp((T - 0.6) / 0.6);
       put(sheet, w / 2, (h * DEEP) / 2, w, h, u, k); sheet.scale.set(w * u * 1.02, h * DEEP * u * 1.02, 1);
       STARS.forEach((e, i) => put(e.m, e.px * w, e.py * h, w, h, u, late * (0.75 + 0.25 * Math.sin(t * 1.3 + i * 2)))); const m = (t * 0.018 + 0.3) % 1, px = (0.1 + 0.86 * m) * w, py = (0.035 + 0.02 * Math.sin(m * 3.1)) * h; put(point, px, py, w, h, u, late); for (const r of rays) put(r, px, py, w, h, u, late * 0.6);
-      if (disc) for (const m2 of disc) put(m2, MARS_AT[0] * w, MARS_AT[1] * h, w, h, u, late);
-      sign.pos.copy(at(STATION_AT[0] * w, STATION_AT[1] * h + MOVED[1] + (sign.el.offsetHeight || 44) / 2, w, h, 200)); if (mars) mars.pos.copy(at(MARS_AT[0] * w - BESIDE, MARS_AT[1] * h + (mars.el.offsetHeight || 62) - 19, w, h, 200));
+      if (disc) for (const m2 of disc) put(m2, marsAt[0] * w, marsAt[1] * h, w, h, u, late);
+      sign.pos.copy(at(STATION_AT[0] * w, STATION_AT[1] * h + MOVED[1] + (sign.el.offsetHeight || 44) / 2, w, h, 200)); if (mars) mars.pos.copy(at(marsAt[0] * w - BESIDE, marsAt[1] * h + (mars.el.offsetHeight || 62) - 19, w, h, 200));
       if (T >= TIPTIME && !over) { over = true; sign.hide = false; sign.el.classList.add('world-pop'); if (mars) mars.hide = false; if (!map) sign.el.classList.add('tap'); api.onOver && api.onOver(); } } };
   return api; }

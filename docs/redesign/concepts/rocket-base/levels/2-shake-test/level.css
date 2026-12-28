@@ -121,6 +121,8 @@
 
 /* proud test, round 1, item S4: the two long buttons on the desk wrap their words and grow, so that every word shows */
 .btn.st-launch, .btn.st-change { white-space: normal; height: auto; min-height: 60px; line-height: 1.15; overflow: visible; text-overflow: clip; }
+/* release check, 28 Dec 2026: the column of buttons is 12 pixels wider, so that "Run the long launch shake" stands on two whole lines */
+.st-btns { width: 140px; }
 /* item S3: each part's history is one row of its own, with symbols at least 22 pixels tall and figures of at least 14 pixels */
 .st-hist { flex-wrap: nowrap; max-width: none; gap: 6px 10px; align-items: flex-end; }
 .st-hist .h > svg { width: 26px !important; height: 26px !important; }

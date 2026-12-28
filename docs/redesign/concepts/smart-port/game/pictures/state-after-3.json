@@ -1,4 +1,5 @@
 {
+ "explorer.v1": "{\"offered\":true}",
  "instruct:seen:smartport.cranes.told2": "1",
  "instruct:seen:smartport.cranes.told": "1",
  "smartport.opening.ride": "1",
@@ -7,5 +8,6 @@
  "instruct:seen:smartport.opening.told": "1",
  "instruct:seen:smartport.jobs.told": "1",
  "instruct:seen:smartport.sort.told": "1",
- "smartport.game.v1": "{\"done\":[0,1,2,3]}"
+ "smartport.game.v1": "{\"done\":[0,1,2,3]}",
+ "smartport.attempt.v1": "{\"n\":1,\"complete\":false,\"briefed\":true}"
 }

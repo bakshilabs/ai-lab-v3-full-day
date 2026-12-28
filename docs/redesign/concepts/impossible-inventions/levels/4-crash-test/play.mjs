@@ -5,7 +5,7 @@
 //   options: --size=1366x768   --again (the rocket boosters, the kennel pod and the glitter trail, with only "sparkle" on the brief)
 //            --return (play twice; the second time skips the instructions)   --at=<step>[,<step>...] (single pictures of single page loads)   --probe
 // It serves docs/redesign on port 8908 (or uses the server that is already there) and prints the counts, the discoveries, the record and the times.
-import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const PORT = 8908, folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
@@ -18,6 +18,7 @@ const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
 let n = 0, failed = 0; const log = [], T0 = Date.now(); const shots = [];
+if (args.voice) { const { pretend, VOICES } = await import(pathToFileURL(path.join(root, 'concepts/explorer/speak/serve.mjs')).href); await ctx.addInitScript(pretend, { voices: VOICES, ms: 600 }); }   // --voice: a pretend voice of this device, so that the speaker buttons are drawn
 const page = await ctx.newPage(); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message); }); page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); });
 const sleep = (ms) => page.waitForTimeout(ms);
 async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); await check(name); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }
@@ -53,8 +54,8 @@ async function straight(second = false) {
   if (second) { const skip = await page.locator('[data-instruct="skip"]').count(); console.log(`  second play: "Skip the instructions" ${skip ? 'is offered' : 'is NOT offered'}`); if (!skip) failed++; await band('[data-instruct="skip"]', 700); await shot('skipped'); }
   else { await shot('open.1'); await band('[data-instruct="last"], [data-instruct="next"]', 700); }
   await shot('weigh');
-  await test('weigh', 'weigh-result'); await shot('after-weigh');
-  await test('ride', 'ride-result'); await test('wriggle', 'wriggle-result');
+  await test('weigh', 'weigh-result'); if (!second && (await fair()).got.includes('crash.test')) { console.log('  crash.test was awarded for one kind of test'); failed++; } await shot('after-weigh');
+  await test('ride', 'ride-result'); if (!(await fair()).got.includes('crash.test')) { console.log('  crash.test NOT awarded at the second, different test'); failed++; } await test('wriggle', 'wriggle-result');
   // the rain: the wheel is clicked shut once during the ride, then opened again
   // (the second click lands where the first did, as soon as the rain runs, however slowly the page draws)
   await clickAt('ctl:rain', 0); for (let i = 0; i < 100 && (await page.evaluate(() => window.fair.state.running)) !== 'rain'; i++) await sleep(100); await sleep(300); await page.mouse.down(); await sleep(50); await page.mouse.up(); await sleep(300); await idle(); await sleep(400); await shot('rain-shut');
@@ -106,9 +107,21 @@ async function again() {
   await bandText('Test it again', 400); await idle(); await bandText('Run all four again', 300); await idle(); await sleep(600); await shot('again-tested');
   const f = await fair(); console.log('  again: crash', JSON.stringify(f.record), 'build', JSON.stringify(f.build)); }
 
+// through an instruction run or a held sentence to its end, however slowly the page draws
+async function through() { for (let k = 0, still = 0; k < 150 && still < 3; k++) { const l = page.locator('.tray [data-instruct="next"], .tray [data-instruct="last"], .tray [data-instruct="hold"], .tray [data-instruct="showme"]').first(); if (await l.isVisible().catch(() => false)) { still = 0; await l.click({ force: true, timeout: 5000 }).catch(() => {}); await sleep(700); } else { still = await page.evaluate(() => !!document.body.dataset.instruct) ? 0 : still + 1; await sleep(500); } } }
+// the careless path, for ../../game/play.mjs --careless: the shortest way through the level, with nothing looked at that need not be
+async function careless() {
+  await page.goto(URL0); await sleep(3500);
+  await through();
+  const to = page.locator('.tray button:has-text("Take it to the tower")').first();
+  for (const k of ['weigh', 'ride', 'wriggle', 'rain']) { if (await to.isVisible().catch(() => false)) break; await clickAt(`ctl:${k}`, 300); await idle(); await sleep(600);
+    for (let j = 0; j < 6; j++) { const h = page.locator('[data-instruct="hold"]').first(); if (!(await h.isVisible().catch(() => false))) break; await h.click({ force: true }); await sleep(1500); } }
+  await shot('c-tests'); await bandText('Take it to the tower', 400); await idle(); await sleep(600); if (await page.evaluate(() => window.fair.step) !== 'end' && await to.isVisible()) { await bandText('Take it to the tower', 400); await idle(); await sleep(600); } await shot('c-end');
+  const f = await fair(); console.log('  careless discoveries', (f.got || []).join(', ')); return f; }
+
 try {
   if (args.at) { for (const at of String(args.at).split(',')) { const p2 = await ctx.newPage(); p2.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', at, e.message); }); await p2.evaluate(() => 0).catch(() => {}); await p2.goto(`${URL0}?at=${at}${args.q ? `&${args.q}` : ''}`);
-      await p2.waitForTimeout(['ride', 'wriggle', 'rain', 'rainfail'].includes(at) ? 11000 : at === 'end' || at === 'change' ? 8000 : 4500);
+      await p2.waitForTimeout(['ride', 'wriggle', 'rain', 'rainfail'].includes(at) ? 11000 : ['end', 'change', 'label'].includes(at) ? 12000 : 4500);
       const f = path.join(out, `${at}.jpg`); await p2.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f);
       if (args.probe) console.log(at, JSON.stringify(await p2.evaluate(() => window.fair.boxes()))); console.log(at, 'saved'); await p2.close(); } }
   else if (args.again) await again();

@@ -3,7 +3,8 @@
 //   node quiz-check.mjs [records] [sizes]     records: a comma list of sample, none, mixed, shade (default all four); sizes: 1280x720,1366x768 (default)
 //   node quiz-check.mjs --words               prints, for the records made for each form (14 Dec 2026), the questions asked, their forms, the brains' answers and Florence's replies
 //   node quiz-check.mjs --forms [names]       pictures of each form, asked and after the answer Florence was looking for, into ../../game/pictures/backlog-build/
-//   (since 14 Dec 2026 a record can leave a question out; the default run and --one-sheet below still expect the three questions of the record "sample")
+//   (since 27 Dec 2026 every record is asked three questions, PART-2-PLAN.md section 5. --words also proves that: three questions with slots 1 to 3 for every
+//   record, which form each takes, and that the third and fourth places of question 3 each give a tomato that Pip is not sure of; it fails otherwise)
 //   node quiz-check.mjs --sheet               makes the contact sheets sheet.jpg, sheet-2.jpg, ... of the pictures already taken
 //   node quiz-check.mjs --one-sheet           the check of BACKLOG-4-6-SHARED-PLAN.md section 5.4: the record "sample", the three questions' four states at 1280x720 and
 //                                             question 1's four states at 1366x768, measured with ../../../debrief/one-sheet-check.mjs, into pictures/quiz-rethink/sheet-one-sheet.jpg
@@ -50,7 +51,7 @@ const MIXED = { emblem: 'bee',
 const SHADE = { ...JSON.parse(JSON.stringify(MIXED)) }; SHADE.harvest.photos = [{ apple: 'red-shade1', label: 'Rotten' }];
 
 // ---- (backlog plan 9.3, 14 Dec 2026) the forms of each question, made from records written for them -------------------------------------------------
-// Each record below is a whole record on the device; the ladder in quiz.js picks one form of each question from it, or leaves the question out.
+// Each record below is a whole record on the device; the ladder in quiz.js picks one form of each question from it.
 // --words prints, for every record, the questions asked with their form, the answer marked right, what the robot's brain says, and Florence's reply.
 // --forms [names] takes pictures of the forms into ../../game/pictures/backlog-build/ (supper-<record>-q<slot>-<state>.jpg), one browser at a time.
 const READY = (await import('../../farm/record.js')).READY, CP = (v) => JSON.parse(JSON.stringify(v));
@@ -61,31 +62,39 @@ const FORMS = {
   sample: mkRec(() => {}),
   // question 1 form B: a first book with no wrong tomato, and Kit's peppers played (two swaps, then 8 of 8)
   peppers: mkRec((r) => { r.table.firstBook = pg([['ripe1', R_], ['ripe-small', R_], ['ripe-big', R_], ['green-medium', N_], ['half-medium', N_], ['brown-medium', X_], ['mouldy-medium', X_], ['green-small', N_]]); r.table.first = { right: 12, wrong: 0, asked: 0 }; }),
-  // question 1 form C, the "far" case: no wrong tomato, Pip asked about two, and no peppers
+  // question 1 form B without its closing sentence and question 3's "far" case: no wrong tomato, Pip asked about two, and no peppers
   far: mkRec((r) => { r.table.firstBook = pg([['ripe1', R_], ['ripe-small', R_], ['ripe-big', R_], ['green-medium', N_], ['green-small', N_], ['half-medium', N_], ['mouldy-medium', X_]]); r.table.first = { right: 10, wrong: 0, asked: 2 }; delete r.table.peppers; }),
-  // question 1 form C, the "tie" case
+  // the same, with question 3's "tie" case
   tie: mkRec((r) => { r.table.firstBook = pg([['ripe1', R_], ['ripe-big', R_], ['green-medium', N_], ['green-big', N_], ['brown-medium', X_], ['mouldy-medium', X_], ['brown-small', X_]]); r.table.first = { right: 10, wrong: 0, asked: 2 }; delete r.table.peppers; }),
   // question 2 form B: an older record without first tags, in which Mina's pumpkin was pulled up
   older: mkRec((r) => { delete r.weeds.firstTags; delete r.weeds.firstWrong; r.weeds.pumpkin = 'pulled'; r.weeds.tags = [{ row: 1, col: 6, label: 'Keep' }, { row: 2, col: 6, label: 'Pull' }, { row: 2, col: 8, label: 'Pull' }]; }),
   // question 2 form A with the ending "You added muddy plants ..." (a muddy crop tagged "Keep it", the same number pulled at the end)
   mudsame: mkRec((r) => { r.weeds.tags.push({ row: 1, col: 3, label: 'Keep' }); r.weeds.last.cropsPulled = 4; }),
-  // Weed Hunt not played: two questions
+  // Weed Hunt not played: question 2 is the red apples in the shadow
   noweeds: mkRec((r) => { delete r.weeds; }),
-  // question 2 left out: first tags with no muddy crop pulled; and the reply's ending when the child took no photographs
+  // no muddy crop pulled, so question 2 is the red apples; and the reply's ending when the child took no photographs
   nomud: mkRec((r) => { r.weeds.firstWrong = []; r.harvest.photos = []; }),
-  // Training Table and Weed Hunt not played: one question
+  // Training Table and Weed Hunt not played: question 3 is asked from the ready-made book
   onlyharvest: mkRec((r) => { delete r.table; delete r.weeds; }),
-  // nothing fits: no question at all
+  // nothing that the questions read was played
   nothing: mkRec((r) => { delete r.table; delete r.weeds; delete r.harvest; }),
+  // no record at all (--words also takes the poor record of debrief-record.js, in the page)
+  empty: {},
 };
 if (flag('--words')) { const p = await b.newPage(); p.on('pageerror', (e) => console.log('ERR', e.message));
   await p.goto(`${base}?record=none&at=open`); await p.waitForFunction(() => window.farm && window.farm.ready, null, { timeout: 240000 });
-  const res = await p.evaluate(async (FORMS) => { const Q = await import('./quiz.js'), out = {};
+  let bad = 0; const must = (ok, what) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${what}`); if (!ok) bad++; };
+  const res = await p.evaluate(async (FORMS) => { const Q = await import('./quiz.js'), out = {}; FORMS.poor = (await import('./debrief-record.js')).POOR;
     for (const [k, rec] of Object.entries(FORMS)) { const played = Object.fromEntries(['table', 'weeds', 'doctor', 'water', 'harvest'].map((f) => [f, !!rec[f]]));
       out[k] = Q.questions(rec, played).map((q) => ({ slot: q.slot, form: q.form, ask: q.ask, answers: q.answers.map((a) => a.text), right: q.right, yes: [].concat(q.yes(q.right)), clue: q.clue, hints: q.answers.map((_, i) => (i === q.right ? '' : q.hint(i))), check: q.check || null })); }
     return out; }, FORMS);
   for (const [k, qs] of Object.entries(res)) { console.log(`\n== ${k}: ${qs.length} question${qs.length === 1 ? '' : 's'}`); for (const q of qs) { console.log(` slot ${q.slot + 1}, form ${q.form}, right ${q.right}, brain ${JSON.stringify(q.check)}`); console.log('   ask:', q.ask); q.answers.forEach((a, i) => console.log(`   ${i === q.right ? '*' : ' '} ${a}${q.hints[i] ? `   [hint: ${q.hints[i]}]` : ''}`)); console.log('   yes:', q.yes.join(' | ')); } }
-  await b.close(); srv.close(); process.exit(0); }
+  console.log('');
+  for (const [k, qs] of Object.entries(res)) must(qs.length === 3 && qs.every((q, i) => q.slot === i && q.ask && q.answers.length === 3 && q.yes.join('').trim() && !/undefined|null/.test(q.yes.join(' '))) && 'AB'.includes(qs[0].form) && 'DE3'.includes(qs[1].form) && qs[2].form === 'C', `${k}: three questions, forms ${qs.map((q) => q.form).join(', ')}, question 3 from place ${qs[2] && qs[2].check.place}`);
+  must(Object.values(res).every((qs) => /false positive\.$/.test(qs[1].yes.join(' '))), 'every reply of question 2 ends by naming the false positive');
+  const help = await p.evaluate(async () => { const Q = await import('./quiz.js'); return [2, 3].map((k) => { const f = Q.HELP[k]({}); return f && { tomato: f.d.thing.id, sure: f.d.sure, why: f.d.why, would: f.would, label: f.label }; }); });
+  help.forEach((h, k) => must(h && h.sure === false && h.would, `place ${k + 3} of question 3 gives a tomato that Pip is not sure of: ${JSON.stringify(h)}`));
+  await b.close(); srv.close(); process.exit(bad ? 1 : 0); }
 if (flag('--forms')) { const dir = path.resolve(here, '../../game/pictures/backlog-build'); fs.mkdirSync(dir, { recursive: true });
   const names = plain.length ? plain[0].split(',') : ['sample', 'peppers', 'far', 'tie', 'older', 'noweeds'], only = plain[1] ? plain[1].split(',').map(Number) : null;   // [names] [slots to picture, 1 to 3]
   for (const name of names) { const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }), p = await ctx.newPage(); p.setDefaultTimeout(240000);

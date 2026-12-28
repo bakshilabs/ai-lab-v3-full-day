@@ -9,18 +9,25 @@
 // plain list that holds each finished level twice, by its number (0 to 6, which ../../world/state.js reads: finished when 6 is in it) and by its name
 // ('opening' ... 'finale', which the finale and ../ground/record.js read). The discoveries are kept by ../../discovery/.
 // A new game (no step finished) opens the opening at its title screen, which leads through the world map and the flight; a game part-way through opens on
-// the home view. The finale's last press goes to the world map screen.
+// the home view. When the light show has ended the attempt is complete, and the ending follows in the order that every mission shares
+// (../../explorer/closing.js; PART-2-PLAN.md section 7): the Mission Debrief, the three questions, the postcard and the badge over the night scene, and the
+// farewell, whose last press goes to the world map screen. An ending that was left goes on from the part that was reached. A replay begins at the gate.
 //   ?step=N    opens level N inside the game with the ready-made record of the levels before it (for checking)
 //   ?map=N     shows the home view as when levels 0 to N are done, with the ready-made record (add &keep to keep the device's record)
-//   ?finale=1  the leader's link: opens the finale from the home view, whatever has been played
-import { $, btn, ui, esc, setPlace } from '../../level-kit/shell.js';
+//   ?finale=1  the leader's link: opens the light show from the home view, whatever has been played
+//   ?open=replay  asks "Do you want to play the mission again?" over the night scene, once the game has been finished
+import { playerReady } from '../../explorer/player.js';
+import { mission } from '../../explorer/record.js';
+import { closing, endingWaits } from '../../explorer/closing.js';
+import { reveal, myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
+import { askReplay } from '../../explorer/finished.js';
+import { offerStartHere } from '../../explorer/start-here.js';
+import { DISCOVERIES, REWARDS, POSTCARDS, KEYS as CLEARS, NAMES } from './rewards-data.js';
+import { $, btn, ui, setPlace } from '../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, project, fit, newScene } from '../../level-kit/stage.js';
 import { chime } from '../../level-kit/sound.js';
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
 import { watchPressable, cornerButton } from '../../pressable/pressable.js';
-import { discoveries } from '../../discovery/discovery.js';
-import { forget } from '../../instruct/instruct.js';
-import { DISCOVERIES } from '../ground/discoveries.js';
 import { buildGround } from '../ground/ground.js';
 import { CAMERAS, A, cellX, cellZ, KINDS, EMBLEM_COLOUR } from '../ground/layout.js';
 import { named } from '../ground/folk.js';
@@ -31,6 +38,7 @@ import { snd, ambience } from '../ground/fest-sound.js';
 import { M, group, cyl } from '../ground/mats.js';
 import * as record from '../ground/record.js';
 import { READY } from '../levels/6-finale/words.js';
+await playerReady;   // whose record this is, before anything is read
 
 // ---- music (DIRECTION.md section 9) -------------------------------------------------------------------------------------------------------------
 // The owner has not chosen music for Festival Frenzy. Until the owner does, the game plays the four pieces the owner chose for Eco Town, through the same
@@ -52,7 +60,7 @@ export const LEVELS = [
   { id: '5-fake-out', key: 'fake', name: 'Fake Out!' },
   { id: '6-finale', key: 'finale', name: 'The finale' },
 ];
-const N = LEVELS.length, KEYS = LEVELS.map((L) => L.key), page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => KEYS.indexOf(part);
+const N = LEVELS.length, KEYS = LEVELS.map((L) => L.key), page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => (part === 'show' || part === 'farewell' ? 6 : KEYS.indexOf(part));   // the finale's pieces name themselves in their last message
 // the time of day on the home view follows how far the child has got (DIRECTION.md section 7): each level's own hour, from 14:30 to 21:30
 const HOUR_OF = [14.5, 15, 16.5, 18, 19.5, 21, 21.5];
 const WORLD = '../../world/index.html?from=fest';
@@ -61,7 +69,7 @@ const WORLD = '../../world/index.html?from=fest';
 // borrowed until the writer gives this game its own (all listed in NEW-WORDS.md)
 const W = {
   title: 'Festival Frenzy', world: 'World map',
-  reset: 'Start a new game', resetAsk: 'Start again from the beginning?', resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
+  reset: 'Start a new game',
   musicOn: 'Music on', musicOff: 'Music off',
   locked: (first) => `${first} comes first, so this banner is not open yet.`,
   next: (lv) => `Next is ${lv}${/[!?]$/.test(lv) ? '' : '.'} Click its banner.`,   // a name that ends with "!" takes no full stop after it
@@ -77,6 +85,7 @@ const readDone = () => { try { const v = JSON.parse(localStorage.getItem(GAME_KE
   return [...out].sort((a, b) => a - b); } catch (e) { return []; } };
 const writeDone = (d) => { try { if (!d) { localStorage.removeItem(GAME_KEY); return; } const list = []; for (const i of d) list.push(KEYS[i], i); localStorage.setItem(GAME_KEY, JSON.stringify(list)); } catch (e) { /* the levels still play */ } };
 let played = readDone();
+const m = mission('fest'), D = DISCOVERIES;
 const has = (i, list = played) => list.includes(i);
 const isOpen = (i, list = played) => { for (let k = 0; k < i; k++) if (!list.includes(k)) return false; return true; };
 const firstOpen = (list = played) => { for (let k = 0; k < N; k++) if (!list.includes(k)) return k; return -1; };
@@ -87,30 +96,27 @@ const emblemOf = (r) => { const e = r.emblem; return typeof e === 'string' ? e :
 function florence(list) { const nx = firstOpen(list); return nx < 0 ? W.all : W.next(LEVELS[nx].name); }
 const whyLocked = (i, list) => { for (let k = 0; k < i; k++) if (!list.includes(k)) return W.locked(LEVELS[k].name); return ''; };
 
-let home = null, busy = false, guardUntil = 0, sayTimer = 0;
+let home = null, night = false, busy = false, guardUntil = 0, sayTimer = 0;
 let playing = -1, frame = null, ended = -1, watcher = 0;
 
 // ---- the page ------------------------------------------------------------------------------------------------------------------------------
 setPlace({ number: 7, town: W.title, level: '', label: '' });
 document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div id="hold"></div></div>');
-$('view').insertAdjacentHTML('beforeend', `<div id="names"></div><div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div>`);
+$('view').insertAdjacentHTML('beforeend', '<div id="names"></div>');
 const app = document.querySelector('.app');
 const musicBtn = btn(musicOn() ? W.musicOn : W.musicOff, 'quiet', () => { setMusic(!musicOn()); musicBtn.textContent = musicOn() ? W.musicOn : W.musicOff; music(); });
 const homeButtons = document.createElement('div'); homeButtons.className = 'corner'; homeButtons.id = 'corner';
-const resetBtn = btn(W.reset, 'quiet', () => askReset());
-homeButtons.append(resetBtn, musicBtn);
+const foundBtn = btn(D.words.myDiscoveries, 'quiet', () => showFound()), resetBtn = btn(W.reset, 'quiet', () => startAgain());
+homeButtons.append(foundBtn, resetBtn, musicBtn);
 $('view').append(homeButtons);
-// the discovery book: "My discoveries" joins the small buttons at the front of the row (DIRECTION.md section 7); the book lists the five middle levels
-const disc = discoveries(DISCOVERIES, { map: homeButtons, button: (label, kind, onClick) => btn(label, kind === 'sun' ? 'sun' : 'quiet', onClick), names: LEVELS.map((L) => L.name), finished: () => played.includes(6) });
-{ const mine = [...homeButtons.children].find((b) => b !== resetBtn && b !== musicBtn); if (mine) homeButtons.prepend(mine); }
-// "Start a new game" shows only when there is something to start again
-const showReset = () => { resetBtn.hidden = !played.length && !Object.keys(rec()).length; };
+// "My discoveries" shows when there is something in it, and "Start a new game" only when there is something to start again (PART-2-PLAN.md section 9.2)
+const showReset = () => { foundBtn.hidden = !hasDiscoveries({ id: 'fest', D }); resetBtn.hidden = !played.length && !Object.keys(rec()).length; };
 // the round globe button at the top left of the home view goes to the world map screen; over a level the round map button goes back to the home view
 cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { if (busy || performance.now() < guardUntil) return; location.href = WORLD; } });
 cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.title, map: () => leave() });
-// what can be pressed on the home view: the small buttons and the answers of "Start again?" (the banners are drawn in the picture, and the next one has
+// what can be pressed on the home view: the small buttons (the banners are drawn in the picture, and the next one has
 // its own turning outline there, BUILDER-RULES.md section 11 item 3)
-watchPressable({ press: '#ask .btn, #corner .btn', off: (el) => !!el.closest('#corner') && busy });
+watchPressable({ press: '#corner .btn', off: (el) => !!el.closest('#corner') && busy });
 
 // ---- the home view scene ------------------------------------------------------------------------------------------------------------------------
 const HOME = CAMERAS.home;
@@ -180,7 +186,7 @@ function styleBanners(H) { const nx = firstOpen();
 const V = new THREE.Vector3();
 const clothAt = (b) => { b.cloth.updateMatrixWorld(true); return b.cloth.getWorldPosition(new THREE.Vector3()); };
 function placeNames() { if (!home) return; const r = canvas.getBoundingClientRect(), vr = view.getBoundingClientRect();
-  LEVELS.forEach((L, i) => { const b = home.ground.banners[L.key], e = home.names[i]; if (!b || !e) return; const top = b.top(); V.copy(top); const [x, y] = project(V.x, V.y + 0.15, V.z, r);
+  LEVELS.forEach((L, i) => { const b = home.ground.banners[L.key], e = home.names[i]; if (!b || !e) return; if (night) { e.hidden = true; return; } const top = b.top(); V.copy(top); const [x, y] = project(V.x, V.y + 0.15, V.z, r);
     const inside = x > vr.left + 20 && x < vr.right - 20 && y > vr.top + 70 && y < vr.bottom; e.hidden = !inside; e.style.left = `${Math.round(x - vr.left)}px`; e.style.top = `${Math.round(y - vr.top)}px`; }); }
 // the point of a banner to press: the middle of its cloth, or, when the band or the edge of the picture hides that, the lowest point of the cloth that can be seen
 function bannerScreen(i) { if (!home) return null; const b = home.ground.banners[LEVELS[i].key]; if (!b) return null; const c = clothAt(b), r = canvas.getBoundingClientRect(), top = b.top();
@@ -194,7 +200,7 @@ function bannerScreen(i) { if (!home) return null; const b = home.ground.banners
 // ---- showing the home view, and coming back from a level ---------------------------------------------------------------------------------------------
 function say(text, holdMs = 0) { clearTimeout(sayTimer); ui({ step: '', say: [text], tray: [], over: '' });
   if (holdMs) sayTimer = setTimeout(() => { if (playing < 0 && !busy) ui({ step: '', say: [florence(played)], tray: [], over: '' }); }, holdMs); }
-function showHome(from = -1) {
+function showHome(from = -1) { night = false; quiet(false, true);
   const r = rec(); played = readDone();
   app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren();
   home = makeHome(r, played); setScene(home.s); styleBanners(home); showReset(); say(florence(played));
@@ -219,7 +225,7 @@ async function glideTo(i) { busy = true; document.body.classList.add('ff-gliding
   window.game.lastGlide = (performance.now() - T0) / 1000; finishShow(); }
 const holdForPicture = () => new Promise((go) => { if (!window.game.hold) return go(); const w = () => { if (!window.game.hold) go(); else setTimeout(w, 100); }; w(); });
 function finishShow() { busy = false; document.body.classList.remove('ff-gliding'); if (!home) return; for (const g of Object.values(home.marks.groups)) g.scale.set(1, 1, 1);
-  styleBanners(home); say(florence(played)); guardUntil = performance.now() + 600; window.game.homeShown++; music(); disc.refresh(); }
+  styleBanners(home); say(florence(played)); guardUntil = performance.now() + 600; window.game.homeShown++; music(); }
 
 // ---- the banners answer the mouse: a banner that can be played opens its level; one not open yet flaps and Florence says what comes first -----------------
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -231,18 +237,42 @@ view.addEventListener('pointermove', (e) => { if (!home || playing >= 0) return;
   view.classList.toggle('ff-hand', i >= 0 && (isOpen(i) || has(i))); if (i !== over && i >= 0) { try { snd.flutter(true); } catch (er) { /* no sound */ } } over = i; });
 view.addEventListener('click', (e) => { if (!home || playing >= 0 || busy || performance.now() < guardUntil) return; if (e.target !== canvas) return; const i = bannerAt(e); if (i >= 0) clickBanner(i); });
 
-// ---- "Start a new game" (DIRECTION.md section 7) ---------------------------------------------------------------------------------------------------
-function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, 'sun', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
-function newGame() { $('ask').hidden = true; played = []; writeDone(null); record.clearAll(); disc.reset();
-  try { for (let k = localStorage.length - 1; k >= 0; k--) { const n = localStorage.key(k); if (n && n.startsWith('instruct:seen:festival.')) forget(n.slice('instruct:seen:'.length)); } localStorage.removeItem('festival.flight.seen'); } catch (e) { /* nothing more to forget */ }
-  open(0, '', true); }
+// ---- a sheet over the home view: "My discoveries" and "Start a new game" (PART-2-PLAN.md section 9.2). While one is open nothing behind it can be pressed ------
+function quiet(on, only = false) { busy = on; document.body.classList.toggle('ff-sheet', on); if (only || !home) return; if (on) { plainBanners(); clearTimeout(sayTimer); ui({ step: '', say: [], tray: [], over: '' }); } else { styleBanners(home); say(florence(played)); showReset(); guardUntil = performance.now() + 400; } }
+// yellow is kept for what can be pressed, so the banners are plain cloth while none of them answers
+const plainBanners = () => LEVELS.forEach((L) => { const b = home.ground.banners[L.key]; if (b) { b.g.visible = true; b.state('cream'); } });
+const free = () => home && !night && playing < 0 && !busy;
+function showFound() { if (!free()) return; const o = { id: 'fest', rewards: mine(), D, names: NAMES }; if (!m.everComplete()) { myDiscoveries(o); return; }   // before the mission is finished it is the book alone, which has its own cover
+  quiet(true); myDiscoveries({ ...o, onDone: () => quiet(false) }); }
+async function startAgain() { if (!free()) return; quiet(true); if (!await askReplay({ id: 'fest', D, keys: CLEARS, onReplay: newGame })) quiet(false); }
+// a new attempt: the postcard, the badge and the stamp stay (../../explorer/record.js). It begins at the gate, without the title, the world map and the flight
+function newGame() { quiet(false, true); night = false; played = readDone(); open(0, 'at=arrive-1', true); }
+// the postcard carries the emblem the child chose
+const mine = () => ({ ...REWARDS, picture: POSTCARDS[emblemOf(rec())] || POSTCARDS.kite });
+
+// ---- the night scene (PART-2-PLAN.md section 9.1): the finished festival at 21:30, with no name, no banner that answers and no words in the band ------------
+function nightScene() { playing = -1; ended = -1; clearInterval(watcher); frame = null; app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); night = true; quiet(true, true);
+  clearTimeout(sayTimer); ui({ step: '', say: [], tray: [], over: '' }); home = makeHome(rec(), LEVELS.map((L, i) => i)); setScene(home.s); plainBanners();
+  try { ambience.set({ people: 140, evening: 1, bubble: false, stage: 'brass' }); } catch (e) { /* no sound */ } music(); }
+
+// ---- the ending, in the shared order (PART-2-PLAN.md section 7). It goes on from the part that was reached ---------------------------------------------------
+let ending = false, waiting = null; const until = (what) => new Promise((res) => { waiting = { what, res }; });
+async function runEnding() { if (ending) return; ending = true; window.game.ending = true;
+  await closing({ id: 'fest', D, steps: {
+    debrief: () => { const p = until('debriefed'); open(6, 'seg=debrief', true); return p; },
+    questions: () => { const p = until('asked'); if (playing !== 6) open(6, 'seg=debrief&at=q1', true); return p; },
+    reveal: () => new Promise((go) => { nightScene(); reveal({ ...mine(), stamped: m.stamped(), onDone: () => go() }); }),
+    farewell: () => { const p = until('next'); night = false; quiet(false, true); open(6, 'seg=farewell', true); return p; } } });
+  ending = false; window.game.toWorld = true; if (!QS.has('stay')) location.href = WORLD; }
 
 // ---- clicking a banner -------------------------------------------------------------------------------------------------------------------------
 const counts = { decisions: 0, banners: 0 };
 function clickBanner(i) { if (playing >= 0 || busy || performance.now() < guardUntil || !home) return; const b = home.ground.banners[LEVELS[i].key]; counts.banners++;
   if (!isOpen(i) && !has(i)) { try { snd.flutter(); } catch (e) { /* no sound */ } if (b && b.flap) b.flap(); say(whyLocked(i, played), 3500); return; }
   counts.decisions++; try { snd.flutter(); } catch (e) { /* no sound */ } busy = true;
-  setTimeout(() => { busy = false; open(i); }, 350); }
+  setTimeout(() => { busy = false; openFinale(i) || open(i); }, 350); }
+// the finale's banner: the light show while this attempt is not complete, the waiting ending when it was left, and afterwards the whole finale by itself
+function openFinale(i) { if (i !== 6) return false; if (endingWaits('fest')) runEnding(); else open(6, m.isComplete() ? '' : 'seg=show'); return true; }
 
 // ---- playing a level ------------------------------------------------------------------------------------------------------------------------
 // The level's own page in a frame that fills the page. Its address carries ?next= with the words of its last button (the finale's is W42, which leads to
@@ -259,11 +289,13 @@ function watch() { if (playing !== 0 || !frame) return; try { const ph = frame.c
   $('play').classList.toggle('whole', !ph || ['boot', 'title', 'map', 'flight', 'land'].includes(ph)); } catch (e) { /* not yet loaded */ } }
 function levelEnded(i) { if (i < 0) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((a, b) => a - b)); else writeDone(d); played = readDone(); }
 // back to the home view: the frame is taken away, and the home view shows what the level added
-function leave() { if (playing < 0) return; const was = playing; playing = -1; clearInterval(watcher); frame = null; showHome(ended === was ? was : -1); music(); }
+function leave() { if (playing < 0 || ending) return; if (playing === 6 && endingWaits('fest')) { runEnding(); return; } const was = playing; playing = -1; clearInterval(watcher); frame = null; showHome(ended === was ? was : -1); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.festivalFrenzy) return;
   const i = byPart(e.data.part); if (i !== playing) return; const what = e.data.festivalFrenzy;
-  if (what === 'end') levelEnded(i);
-  else if (what === 'next') { levelEnded(i);
+  if (what === 'complete' && i === 6) { levelEnded(6); if (!m.isComplete()) m.complete(D); return; }   // the final challenge ends with the light show
+  if (what === 'end' || what === 'next') levelEnded(i);
+  if (ending) { if (waiting && waiting.what === what) { const w = waiting; waiting = null; w.res(); } return; }
+  if (what === 'next') { if (e.data.part === 'show') { runEnding(); return; }
     if (i === 6) { window.game.toWorld = true; if (!QS.has('stay')) location.href = WORLD; return; }
     leave(); } });
 // an empty scene that costs nothing to draw, behind a level while it is played
@@ -280,7 +312,7 @@ document.addEventListener('visibilitychange', () => hush(document.hidden));
 
 // ---- what the play script reads ---------------------------------------------------------------------------------------------------------------------
 const rectMid = (el) => { if (!el || !el.offsetParent) return null; const q = el.getBoundingClientRect(); if (!q.width) return null; return [Math.round(q.left + q.width / 2), Math.round(q.top + q.height / 2)]; };
-window.game = { LEVELS, counts, homeShown: 0, hold: false, halfway: false, lastGlide: 0, toWorld: false,
+window.game = { LEVELS, counts, homeShown: 0, hold: false, halfway: false, lastGlide: 0, toWorld: false, ending: false, mission: m, get night() { return night; },
   record: () => { try { return localStorage.getItem(record.KEY); } catch (e) { return 'cannot be read'; } },
   steps: () => { try { return localStorage.getItem(GAME_KEY); } catch (e) { return null; } },
   get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy; },
@@ -292,7 +324,7 @@ window.game = { LEVELS, counts, homeShown: 0, hold: false, halfway: false, lastG
   targets: () => { const t = {}; if (home && playing < 0) LEVELS.forEach((L, i) => { t[`banner${i}`] = bannerScreen(i); });
     for (const b of document.querySelectorAll('#play .press-corner-btn')) { const m = rectMid(b); if (m) t.home = m; }
     for (const b of document.querySelectorAll('.view .press-corner-btn')) { const m = rectMid(b); if (m) t[W.world] = m; }
-    for (const b of document.querySelectorAll('#corner .btn, #ask .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
+    for (const b of document.querySelectorAll('#corner .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
     return t; },
   music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }),
   // the screen box of each banner's cloth (for the checks of the home view)
@@ -305,8 +337,19 @@ window.game = { LEVELS, counts, homeShown: 0, hold: false, halfway: false, lastG
 const FIELDS = ['emblem', 'lineup', 'routes', 'bubble', 'viral', 'fake'];
 function readyBefore(n) { record.clearAll(); for (let k = 0; k < Math.min(n, FIELDS.length); k++) record.writeField(FIELDS[k], JSON.parse(JSON.stringify(READY[FIELDS[k]]))); writeDone(Array.from({ length: n }, (_, k) => k)); }
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
-if (jump >= 0 && jump < N) { readyBefore(jump); played = readDone(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
+if (jump >= 0 && jump < N) { readyBefore(jump); played = readDone(); setScene(empty); open(jump, QS.get('part') || (jump === 6 ? 'seg=show' : ''), jump === 0); }
 else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1); showHome(); }
-else if (QS.get('finale') === '1') { played = readDone(); showHome(); setTimeout(() => { if (playing < 0) open(6); }, 1200); }
-else { played = readDone(); if (!played.includes(0)) { setScene(empty); open(0, '', true); } else showHome(); }
+else if (QS.get('finale') === '1') { played = readDone(); showHome(); setTimeout(() => { if (playing < 0) open(6, 'seg=show'); }, 1200); }
+else begin();
+// what the game does when it opens (PART-2-PLAN.md section 9.3)
+async function begin() { played = readDone();
+  // a child who finished the game before there were rewards gets the ending and the reveal. (everComplete() also goes by the list of finished steps, so the
+  // question here is whether a finish has ever been written into the rewards)
+  if (has(6) && !(m.rewards() || {}).once && !m.isComplete()) m.complete(D);
+  if (QS.get('open') === 'replay' && m.everComplete()) { nightScene(); const yes = await askReplay({ id: 'fest', D, keys: CLEARS, onReplay: newGame }); if (yes) return; played = readDone(); }
+  if (endingWaits('fest') || (m.isComplete() && m.stage() === 'farewell')) { setScene(empty); runEnding(); return; }
+  if (played.includes(0)) { showHome(); return; }
+  // nothing of this attempt has been played: a later attempt begins at the gate; a first one after the offer of the introduction to a new player
+  night = false; quiet(false, true); home = null; setScene(empty); if (m.attempt() > 1) { open(0, 'at=arrive-1', true); return; }
+  document.body.classList.add('ff-sheet'); await offerStartHere({ name: W.title, then: location.href }); document.body.classList.remove('ff-sheet'); open(0, '', true); }
 start();

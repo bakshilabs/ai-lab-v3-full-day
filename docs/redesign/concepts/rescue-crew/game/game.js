@@ -9,25 +9,34 @@
 // as a plain list that holds each finished level twice, by its number (0 to 6, which ../../world/state.js reads: finished when 6 is in it) and by its
 // name. The discoveries are kept by ../../discovery/ under rescuecrew.discovery.v1.
 // A new game (no step finished) opens the opening at its title screen, which leads through the world map and the ride; a game part-way through opens
-// on the valley map. The closing's last press goes to the world map screen.
+// on the valley map. Crisis Command is the final challenge: when it ends the attempt is complete, and the ending follows in the order that every mission
+// shares (../../explorer/closing.js; PART-2-PLAN.md section 7): the Mission Debrief, the three questions, the postcard and the badge over the valley map at
+// 18:00, and the farewell, whose last press goes to the world map screen. An ending that was left goes on from the part that was reached.
 //   ?step=N     opens level N inside the game with the ready-made record of the levels before it (for checking)
 //   ?map=N      shows the valley map as when levels 0 to N are done, with the ready-made record (add &keep to keep the device's record)
 //   ?closing=1  the leader's link: opens the closing from the valley map, whatever has been played
 //   ?stay       the closing's last press stays on the valley map instead of going to the world map (for checking)
-import { $, btn, ui, esc, setPlace } from '../../level-kit/shell.js';
+import { playerReady } from '../../explorer/player.js';
+import { mission } from '../../explorer/record.js';
+import { closing, endingWaits } from '../../explorer/closing.js';
+import { reveal, myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
+import { askReplay } from '../../explorer/finished.js';
+import { offerStartHere } from '../../explorer/start-here.js';
+import { DISCOVERIES, REWARDS, KEYS as CLEAR_KEYS, NAMES } from './rewards-data.js';
+import { $, btn, ui, setPlace } from '../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, project, fit, newScene } from '../../level-kit/stage.js';
 import { chime } from '../../level-kit/sound.js';
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
 import { watchPressable, cornerButton } from '../../pressable/pressable.js';
-import { discoveries } from '../../discovery/discovery.js';
-import { forget } from '../../instruct/instruct.js';
-import { DISCOVERIES } from '../valley/discoveries.js';
 import { buildValley } from '../valley/valley.js';
 import { alive } from '../valley/alive.js';
 import { SOUND } from '../valley/valley-sound.js';
 import { PLACES, ROADS, COLOURS, STATION, heightAt, WATER } from '../valley/layout.js';
 import { flag as smallFlag } from '../valley/machines.js';
 import * as record from '../valley/record.js';
+
+await playerReady;   // which child is playing in this browser is settled before any record is read
+const mine = mission('resc');
 
 // ---- music (DIRECTION.md section 10) ----------------------------------------------------------------------------------------------------------
 // The owner has not chosen music for Rescue Crew, and the summer pieces do not suit snow well. Until the owner chooses, the game plays the four pieces
@@ -59,7 +68,7 @@ const WORLD = '../../world/index.html?from=resc';
 // other joined games use, borrowed until the writer gives this game its own (all listed in NEW-WORDS.md)
 const W = {
   title: 'Rescue Crew', world: 'World map', valley: 'Valley map',                       // W1
-  reset: 'Start a new game', resetAsk: 'Start again from the beginning?', resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
+  reset: 'Start a new game',
   musicOn: 'Music on', musicOff: 'Music off',
   locked: (first) => `${first} comes first, so this signboard is not open yet.`,
   next: (lv) => `Next is ${lv}. Click its signboard.`,
@@ -90,24 +99,22 @@ let playing = -1, frame = null, ended = -1, watcher = 0;
 // ---- the page ------------------------------------------------------------------------------------------------------------------------------
 setPlace({ number: 11, town: W.title, level: '', label: '' });
 document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div id="hold"></div></div>');
-$('view').insertAdjacentHTML('beforeend', `<div id="names"></div><div id="signs"></div><div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div>`);
+$('view').insertAdjacentHTML('beforeend', `<div id="names"></div><div id="signs"></div>`);
 const app = document.querySelector('.app');
 const musicBtn = btn(musicOn() ? W.musicOn : W.musicOff, 'quiet', () => { setMusic(!musicOn()); musicBtn.textContent = musicOn() ? W.musicOn : W.musicOff; music(); });
 const homeButtons = document.createElement('div'); homeButtons.className = 'corner'; homeButtons.id = 'corner';
-const resetBtn = btn(W.reset, 'quiet', () => askReset());
-homeButtons.append(resetBtn, musicBtn);
+const foundBtn = btn(DISCOVERIES.words.myDiscoveries, 'quiet', () => showFound());   // PART-2-PLAN.md section 9.1
+const resetBtn = btn(W.reset, 'quiet', () => startAgain());
+homeButtons.append(foundBtn, resetBtn, musicBtn);
 $('view').append(homeButtons);
-// the discovery book: "My discoveries" joins the small buttons at the front of the row (DIRECTION.md section 7); the book lists the five mini-games
-const disc = discoveries(DISCOVERIES, { map: homeButtons, button: (label, kind, onClick) => btn(label, kind === 'sun' ? 'sun' : 'quiet', onClick), names: LEVELS.map((L) => L.name), finished: () => played.includes(6) });
-{ const mine = [...homeButtons.children].find((b) => b !== resetBtn && b !== musicBtn); if (mine) homeButtons.prepend(mine); }
-// "Start a new game" shows only when there is something to start again
-const showReset = () => { let any = false; try { any = !!localStorage.getItem(record.KEY); } catch (e) { /* nothing kept */ } resetBtn.hidden = !played.length && !any; };
+// "My discoveries" shows once there is something in it; "Start a new game" shows only when there is something to start again
+const showReset = () => { foundBtn.hidden = !hasDiscoveries({ id: 'resc', D: DISCOVERIES }); let any = false; try { any = !!localStorage.getItem(record.KEY); } catch (e) { /* nothing kept */ } resetBtn.hidden = !played.length && !any; };
 // the round globe button at the top left of the valley map goes to the world map screen; over a level the round map button goes back to the valley map
 cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { if (busy || performance.now() < guardUntil) return; location.href = WORLD; } });
 cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.valley, says: W.valley, map: () => leave() });
-// what can be pressed on the valley map: the small buttons, the answers of "Start again?" and the signboards that can be played; the signboard of the
+// what can be pressed on the valley map: the small buttons and the signboards that can be played; the signboard of the
 // first level that is not finished is the one next press (BUILDER-RULES.md section 12 item 3)
-watchPressable({ press: '#ask .btn, #corner .btn, #signs .rc-sign', next: '#signs .rc-sign.is-next', off: (el) => busy && (!!el.closest('#corner') || !!el.closest('#signs')) });
+watchPressable({ press: '#corner .btn, #signs .rc-sign, #tray .btn', next: '#signs .rc-sign.is-next, #tray .btn.sun', off: (el) => busy && (!!el.closest('#corner') || !!el.closest('#signs')) });
 
 // ---- the valley map scene: built once, and dressed again from the record each time it is shown ---------------------------------------------------------
 const CREAM = '#efe6d4';
@@ -285,7 +292,7 @@ function styleSigns() { const nx = firstOpen(), col = COLOURS[((field('crew') ||
   LEVELS.forEach((L, i) => { const sg = S.signs[i], st2 = has(i) ? 'played' : i === nx ? 'next' : isOpen(i) ? 'open' : 'locked'; sg.set(st2, col);
     const hs = home.hits[i]; hs.classList.toggle('is-next', st2 === 'next'); hs.setAttribute('aria-label', L.name); }); }
 function showHome(from = -1) {
-  played = readDone(); buildHome();
+  played = readDone(); buildHome(); showSigns(true);
   app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren();
   const box = $('names'), hits = $('signs'); box.replaceChildren(); hits.replaceChildren();
   home = { names: [], hits: [] };
@@ -317,20 +324,43 @@ async function glideTo(i) { busy = true; document.body.classList.add('rc-gliding
   window.game.lastGlide = (performance.now() - T0) / 1000; finishShow(); }
 const holdForPicture = () => new Promise((go) => { if (!window.game.hold) return go(); const w = () => { if (!window.game.hold) go(); else setTimeout(w, 100); }; w(); });
 function finishShow() { busy = false; document.body.classList.remove('rc-gliding'); if (!home) return; for (const g of Object.values(S.groups)) g.scale.set(1, 1, 1);
-  styleSigns(); say(florence(played)); guardUntil = performance.now() + 600; window.game.homeShown++; music(); disc.refresh(); }
+  styleSigns(); say(florence(played)); guardUntil = performance.now() + 600; window.game.homeShown++; music(); }
 
-// ---- "Start a new game" (DIRECTION.md section 6 item 5) --------------------------------------------------------------------------------------------
-function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, 'sun', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
-function newGame() { $('ask').hidden = true; played = []; writeDone(null); record.reset(); disc.reset();
-  try { for (let k = localStorage.length - 1; k >= 0; k--) { const n = localStorage.key(k); if (n && n.startsWith('instruct:seen:rescuecrew.')) forget(n.slice('instruct:seen:'.length)); } localStorage.removeItem('rescuecrew.opening.ride'); } catch (e) { /* nothing more to forget */ }
-  open(0, '', true); }
+// ---- a sheet over the map: "My discoveries" and "Start a new game" (PART-2-PLAN.md section 9.1). While one is open nothing on the map can be pressed ------
+// while the sheet is up the signboards are out of the picture too, because a yellow board that cannot be pressed would mislead
+function showSigns(on) { if (S) for (const sg of S.signs) sg.g.visible = on; }
+function quiet(on) { busy = on; document.body.classList.toggle('rc-sheet', on); if (!home) return; showSigns(!on); if (!on) { styleSigns(); say(florence(played)); showReset(); guardUntil = performance.now() + 400; } }
+const free = () => home && playing < 0 && !busy;
+function showFound() { if (!free()) return; if (!mine.everComplete()) { myDiscoveries({ id: 'resc', rewards: REWARDS, D: DISCOVERIES, names: NAMES }); return; }   // before the mission is finished it is the book alone, which has its own cover
+  quiet(true); myDiscoveries({ id: 'resc', rewards: REWARDS, D: DISCOVERIES, names: NAMES, onDone: () => quiet(false) }); }
+async function startAgain() { if (!free()) return; quiet(true); if (!await askReplay({ id: 'resc', D: DISCOVERIES, keys: CLEAR_KEYS, onReplay: newGame })) quiet(false); }
+// a new attempt: the postcard, the badge and the stamp stay (../../explorer/record.js). It begins in the tower room, without the title, the world map and the ride
+function newGame() { document.body.classList.remove('rc-sheet'); busy = false; played = readDone(); open(0, REPLAY_AT, true); }
+const REPLAY_AT = 'at=colour&brief=1';
+
+// ---- the ending, in the shared order (PART-2-PLAN.md section 7). It goes on from the part that was reached ---------------------------------------------------
+let ending = false, waiting = null; const until = (what) => new Promise((res) => { waiting = { what, res }; });
+async function runEnding() { if (ending) return; ending = true; window.game.ending = true;
+  await closing({ id: 'resc', D: DISCOVERIES, steps: {
+    debrief: () => { const p = until('debriefed'); open(6, 'seg=debrief', true); return p; },
+    questions: () => { const p = until('asked'); if (playing !== 6) open(6, 'seg=debrief&at=q1', true); return p; },
+    reveal: showReveal,
+    farewell: () => { const p = until('next'); document.body.classList.remove('rc-sheet'); open(6, 'seg=farewell', true); return p; } } });
+  ending = false; window.game.ending = false; window.game.toWorld = true; if (QS.has('stay')) leave(); else location.href = WORLD; }
+// the postcard and the badge over the valley at 18:00, with the road lamps and every window lit, no signboard, and nothing to press but the sheet's own buttons
+const EVENING = [0, 1, 2, 3, 4, 5];
+const showReveal = () => new Promise((go) => { playing = -1; ended = -1; clearInterval(watcher); frame = null; home = null; buildHome(); app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); $('names').replaceChildren(); $('signs').replaceChildren();
+  busy = true; document.body.classList.add('rc-sheet'); played = readDone(); dress(EVENING); showSigns(false);
+  setScene(S.s); cam.far = 1400; Object.assign(S.s, { eye: [...S.C.eye], at: [...S.C.at], fov: S.C.fov }); fit(); placeSigns(); try { SOUND.ambience('valley'); } catch (e) { /* no sound */ } music();
+  reveal({ ...REWARDS, stamped: mine.stamped(), onDone: () => { busy = false; go(); } }); });
 
 // ---- clicking a signboard ------------------------------------------------------------------------------------------------------------------------
 const counts = { decisions: 0, signs: 0 };
 function clickSign(i) { if (playing >= 0 || busy || performance.now() < guardUntil || !home) return; counts.signs++;
   if (!isOpen(i) && !has(i)) { S.signs[i].shakeSnow(); say(whyLocked(i, played), 3500); return; }
   counts.decisions++; try { SOUND.clink(); } catch (e) { /* no sound */ } busy = true;
-  setTimeout(() => { busy = false; open(i); }, 350); }
+  // signboard 6 before this attempt's ending has been seen (a child who played Crisis Command before there was a postcard) leads to the ending itself
+  setTimeout(() => { busy = false; if (i === 6 && has(5) && !has(6) && !mine.isComplete()) mine.complete(DISCOVERIES); if (i === 6 && endingWaits('resc')) { runEnding(); return; } open(i); }, 350); }
 
 // ---- playing a level ------------------------------------------------------------------------------------------------------------------------
 // The level's own page in a frame that fills the page. Its address carries ?next= with the words of its last button (the closing's is W2, which leads
@@ -340,18 +370,20 @@ function open(i, extra = '', whole = false) { playing = i; ended = -1; try { SOU
   const q = new URLSearchParams(); q.set('next', i === 6 ? W.toWorld : W.goOn); for (const k of ['speed', 'fx', 'plain', 'fps', 'disc']) if (QS.has(k)) q.set(k, QS.get(k));
   frame = document.createElement('iframe'); frame.title = LEVELS[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
   const qs = [q.toString(), extra].filter(Boolean).join('&'); frame.src = `${page(i)}${qs ? `?${qs}` : ''}`; $('hold').replaceChildren(frame);
-  $('play').classList.toggle('whole', whole || i === 0); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music();
+  document.body.classList.remove('rc-sheet'); $('play').classList.toggle('whole', whole || i === 0); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music();
   clearInterval(watcher); watcher = setInterval(watch, 250); }
 // while the opening shows its title screen, the world map or the ride, the page has no controls; the round map button comes when the tower room appears
 function watch() { if (playing !== 0 || !frame) return; try { const ph = frame.contentWindow.rescue && frame.contentWindow.rescue.phase;
-  $('play').classList.toggle('whole', !ph || ['boot', 'title', 'map', 'dive', 'ride', 'night', 'settle'].includes(ph)); } catch (e) { /* not yet loaded */ } }
-function levelEnded(i) { if (i < 0) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((a, b) => a - b)); else writeDone(d); played = readDone(); }
+  $('play').classList.toggle('whole', !ph || ['boot', 'title', 'map', 'dive', 'ride', 'night', 'settle', 'brief'].includes(ph)); } catch (e) { /* not yet loaded */ } }
+function levelEnded(i) { if (i < 0) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((a, b) => a - b)); else writeDone(d); played = readDone();
+  if (i === 5 && !mine.isComplete()) mine.complete(DISCOVERIES); }   // the final challenge is over: this attempt is complete, and the postcard, the badge and perhaps the stamp are the child's
 // back to the valley map: the frame is taken away, and the valley map shows what the level added
-function leave() { if (playing < 0) return; const was = playing; playing = -1; clearInterval(watcher); frame = null; showHome(ended === was ? was : -1); music(); }
+function leave() { if (playing < 0 || ending) return; if (playing === 5 && ended === 5 && endingWaits('resc')) { runEnding(); return; } const was = playing; playing = -1; clearInterval(watcher); frame = null; showHome(ended === was ? was : -1); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.rescueCrew) return;
   const i = byPart(e.data.part); if (i !== playing) return; const what = e.data.rescueCrew;
-  if (what === 'end') levelEnded(i);
-  else if (what === 'next') { levelEnded(i);
+  if (what === 'end' || what === 'next') levelEnded(i);
+  if (ending) { if (waiting && waiting.what === what) { const w = waiting; waiting = null; w.res(); } return; }
+  if (what === 'next') {
     if (i === 6 && !QS.has('stay')) { window.game.toWorld = true; location.href = WORLD; return; }
     leave(); } });
 // an empty scene that costs nothing to draw, behind a level while it is played
@@ -369,7 +401,7 @@ document.addEventListener('visibilitychange', () => hush(document.hidden));
 // ---- what the play script reads ---------------------------------------------------------------------------------------------------------------------
 const rectMid = (el) => { if (!el || el.hidden || !el.offsetParent) return null; const q = el.getBoundingClientRect(); if (!q.width) return null; return [Math.round(q.left + q.width / 2), Math.round(q.top + q.height / 2)]; };
 const signScreen = (i) => { if (!home || !S) return null; const r = canvas.getBoundingClientRect(), b = S.signs[i].board, v = new THREE.Vector3(); b.updateMatrixWorld(true); v.setFromMatrixPosition(b.matrixWorld); return project(v.x, v.y, v.z, r).map(Math.round); };
-window.game = { LEVELS, counts, homeShown: 0, hold: false, halfway: false, lastGlide: 0, toWorld: false,
+window.game = { LEVELS, counts, homeShown: 0, hold: false, halfway: false, lastGlide: 0, toWorld: false, ending: false, mission: mine,
   record: () => { try { return localStorage.getItem(record.KEY); } catch (e) { return 'cannot be read'; } },
   steps: () => { try { return localStorage.getItem(GAME_KEY); } catch (e) { return null; } },
   get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy; },
@@ -382,7 +414,7 @@ window.game = { LEVELS, counts, homeShown: 0, hold: false, halfway: false, lastG
   targets: () => { const t = {}; if (home && playing < 0) LEVELS.forEach((L, i) => { t[`sign${i}`] = rectMid(home.hits[i]) || signScreen(i); });
     for (const b of document.querySelectorAll('#play .press-corner-btn')) { const m = rectMid(b); if (m) t.home = m; }
     for (const b of document.querySelectorAll('.view .press-corner-btn')) { const m = rectMid(b); if (m) t[W.world] = m; }
-    for (const b of document.querySelectorAll('#corner .btn, #ask .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
+    for (const b of document.querySelectorAll('#corner .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
     return t; },
   music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
 
@@ -394,5 +426,10 @@ const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has(
 if (jump >= 0 && jump < N) { readyBefore(jump); played = readDone(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
 else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1); if (QS.has('glide')) { window.game.hold = true; showHome(mapAt); } else showHome(); }   // ?map=N&glide: for pictures, the glide to level N's place, held at its mark (round 4)
 else if (QS.get('closing') === '1') { played = readDone(); showHome(); setTimeout(() => { if (playing < 0) open(6); }, 1200); }
-else { played = readDone(); if (!played.includes(0)) { setScene(empty); open(0, '', true); } else showHome(); }
+// ?open=replay, from the Explorer Passport, asks the shared question over the finished map, as "Start a new game" does
+else if (QS.get('open') === 'replay' && mine.everComplete()) { showHome(); startAgain(); }
+else if (endingWaits('resc') || (mine.isComplete() && mine.stage() === 'farewell')) { setScene(empty); runEnding(); }
+else { played = readDone(); if (played.includes(0)) showHome(); else { setScene(empty); beginGame(); } }
+// a game of which nothing has been played: the offer of the introduction to a new player, then the opening; a later attempt begins in the tower room
+async function beginGame() { if (mine.attempt() > 1) { open(0, REPLAY_AT, true); return; } document.body.classList.add('rc-sheet'); await offerStartHere({ name: W.title, then: location.href }); document.body.classList.remove('rc-sheet'); open(0, 'brief=1', true); }   // the map's buttons are out of sight behind the offer
 start();

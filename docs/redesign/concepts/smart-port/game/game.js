@@ -9,20 +9,26 @@
 // What is remembered: the levels write the record smartport.v1 (../port/record.js); this page keeps its own list of finished steps under
 // smartport.game.v1 as { done: [...] } (DIRECTION.md section 9; ../../world/state.js reads it). The discoveries are kept by ../../discovery/.
 // A new game (no step finished) opens the opening at its title screen, which leads through the world map and the ride; a game part-way through opens
-// on the port map. The closing's last press goes to the world map screen.
+// on the port map. Port Rush is the final challenge: when it ends the attempt is complete, and the ending follows in the order that every mission shares
+// (../../explorer/closing.js; PART-2-PLAN.md section 7): the Mission Debrief, the three questions, the postcard and the badge over the sunset port map, and
+// the farewell, whose last press goes to the world map screen. An ending that was left goes on from the part that was reached.
 // Every sentence a child reads here comes from ../WORDS-WRITTEN.md or the levels' own words; the few that no document gives are borrowed from the
 // other games and listed in NEW-WORDS.md.
 //   ?step=N   opens level N inside the game with the ready-made record of the levels before it (for checking)
 //   ?map=N    shows the map as when levels 0 to N are done, with the ready-made record (add &keep to keep the device's record)
+import { playerReady } from '../../explorer/player.js';
+import { mission } from '../../explorer/record.js';
+import { closing, endingWaits } from '../../explorer/closing.js';
+import { reveal, myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
+import { askReplay } from '../../explorer/finished.js';
+import { offerStartHere } from '../../explorer/start-here.js';
+import { DISCOVERIES, REWARDS, KEYS, NAMES } from './rewards-data.js';
 import { $, btn, ui, esc, setPlace } from '../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, project, fit, resize, newScene } from '../../level-kit/stage.js';
 import { plate } from '../../level-kit/stage.js';
 import { chime } from '../../level-kit/sound.js';
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
 import { watchPressable, cornerButton } from '../../pressable/pressable.js';
-import { discoveries } from '../../discovery/discovery.js';
-import { forget } from '../../instruct/instruct.js';
-import { DISCOVERIES } from '../port/discoveries.js';
 import { portScene, portCamera, buildPort } from '../port/port.js';
 import { PLACES, CRANE_PLACES, BERTHS, PADS, TURNTABLE, QUAY_EDGE, SHIPS, TUBE, sq } from '../port/layout.js';
 import { mat, box, cyl, group, hash } from '../port/mats.js';
@@ -32,6 +38,9 @@ import { container, ship, carrier } from '../port/boxes.js';
 import * as record from '../port/record.js';
 import { alive } from '../port/alive.js';
 import { sound, ambience } from '../port/port-sound.js';
+
+await playerReady;   // which child is playing in this browser is settled before any record is read
+const m = mission('port');
 
 // ---- music (DIRECTION.md section 10) -------------------------------------------------------------------------------------------------------------
 // The owner has not chosen music for Smart Port. Until the owner does, the game plays the four pieces the owner chose for Eco Town, through the same
@@ -72,7 +81,7 @@ const HOURS = [6.0, 7.5, 9.67, 10.5, 16.0, 17.5, 21.0];
 // the words: WORDS-WRITTEN.md item 81 and the opening's own last sentence; the rest is borrowed from the other games and listed in NEW-WORDS.md
 const W = {
   title: 'Smart Port', toMap: 'Go to the map of the port', world: 'World map',                                                          // item 81; NEW-WORDS.md
-  reset: 'Start a new game', resetAsk: 'Start again from the beginning?', resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',   // NEW-WORDS.md
+  reset: 'Start a new game',                                                                                                         // NEW-WORDS.md
   musicOn: 'Music on', musicOff: 'Music off',                                                                                         // NEW-WORDS.md
   afterOpening: 'First the team needs its jobs. Atlas is holding all of them.',                                                        // the opening's own end
   locked: (first) => `${first} comes first, so this board is not open yet.`,                                                          // NEW-WORDS.md
@@ -89,8 +98,10 @@ const readDone = () => { try { const v = JSON.parse(localStorage.getItem(GAME_KE
 const writeDone = (d) => { try { if (d) localStorage.setItem(GAME_KEY, JSON.stringify({ done: d })); else localStorage.removeItem(GAME_KEY); } catch (e) { /* the levels still play */ } };
 let played = readDone();
 const has = (i, list = played) => list.includes(i);
-const isOpen = (i, list = played) => LEVELS[i].needs.every((k) => list.includes(k));
-const openNotPlayed = (list = played) => LEVELS.map((L, i) => i).filter((i) => i > 0 && isOpen(i, list) && !list.includes(i));
+// the ending has been seen in some attempt, or this attempt has come past its reveal: only then does board 6 open the whole closing by itself
+const endingSeen = () => { const g = m.rewards() || {}; return played.includes(6) || !!g.shown || ['farewell', 'over'].includes(m.stage()); };
+const isOpen = (i, list = played) => LEVELS[i].needs.every((k) => list.includes(k)) || (i === 6 && endingSeen());
+const openNotPlayed = (list = played) => LEVELS.map((L, i) => i).filter((i) => i > 0 && LEVELS[i].needs.every((k) => list.includes(k)) && !list.includes(i));   // the closing is named next only after Port Rush
 // the one next press: the board of the first level that is open and not yet played; while two stand open together (Container Sort and Crane Scheduler,
 // the child chooses the order) the first of them carries it, as the direction says (section 7)
 const nextOne = (list = played) => { const o = openNotPlayed(list); return o.length ? o[0] : -1; };
@@ -109,25 +120,22 @@ let playing = -1, frame = null, ended = -1, watcher = 0;
 // ---- the page ------------------------------------------------------------------------------------------------------------------------------
 setPlace({ number: 10, town: W.title, level: '', label: '' });
 document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div id="hold"></div></div>');
-$('view').insertAdjacentHTML('beforeend', `<div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div>`);
 const app = document.querySelector('.app');
 const musicBtn = btn(musicOn() ? W.musicOn : W.musicOff, 'quiet', () => { setMusic(!musicOn()); musicBtn.textContent = musicOn() ? W.musicOn : W.musicOff; music(); });
 const mapButtons = document.createElement('div'); mapButtons.className = 'corner'; mapButtons.id = 'corner';
-const resetBtn = btn(W.reset, 'quiet', () => askReset());
-mapButtons.append(resetBtn, musicBtn);
+const foundBtn = btn(DISCOVERIES.words.myDiscoveries, 'quiet', () => showFound());
+const resetBtn = btn(W.reset, 'quiet', () => startAgain());
+mapButtons.append(foundBtn, resetBtn, musicBtn);
 $('view').append(mapButtons);
-// the discovery book: "My discoveries" stands first in the row at the top right (BUILDER-RULES.md section 11, duty 4)
-const disc = discoveries(DISCOVERIES, { map: mapButtons, button: (label, kind, onClick) => btn(label, kind === 'sun' ? 'sun' : 'quiet', onClick), names: LEVELS.map((L) => L.name), finished: () => played.includes(6) });
-{ const mine = [...mapButtons.children].find((b) => b !== resetBtn && b !== musicBtn); if (mine) mapButtons.prepend(mine); }
-// "Start a new game" shows only when there is something to start again (DIRECTION.md section 7)
-const showReset = () => { resetBtn.hidden = !played.length; };
+// "My discoveries" stands first in the row, once there is something in it; "Start a new game" shows only when there is something to start again
+const showReset = () => { foundBtn.hidden = !hasDiscoveries({ id: 'port', D: DISCOVERIES }); resetBtn.hidden = !played.length; };
 // the round globe button at the top left of the map goes to the world map screen; over a level the round map button goes back to the port map
 cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { if (busy || performance.now() < guardUntil) return; location.href = WORLD; } });
 cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.toMap, says: W.toMap, map: () => leave() });
-// what can be pressed on the map: the boards that can be played, the small buttons and the answers of "Start again?"; the one next press is the board
+// what can be pressed on the map: the boards that can be played, and the small buttons; the one next press is the board
 // of the first level open and not yet played
-const boardOff = (el) => el.classList.contains('away') || busy || !$('ask').hidden;
-watchPressable({ press: '.plate.spb.open, .plate.spb.played, #ask .btn, #corner .btn', next: '.plate.spb.sp-next', off: (el) => (el.matches('.plate') && boardOff(el)) || (!!el.closest('#corner') && busy) });
+const boardOff = (el) => el.classList.contains('away') || busy;
+watchPressable({ press: '.plate.spb.open, .plate.spb.played, #corner .btn, #tray .btn', next: '.plate.spb.sp-next, #tray .btn.sun', off: (el) => (el.matches('.plate') && boardOff(el)) || (!!el.closest('#corner') && busy) });
 
 // ---- the port map scene ----------------------------------------------------------------------------------------------------------------------------
 // PROUD-PLAN item 6: lower, from a high corner over the sea, with the sky let in (was eye 10, 46, 62, at -16, 4, -4, fov 42)
@@ -262,27 +270,46 @@ async function glideTo(i) { busy = true; document.body.classList.add('sp-gliding
 const holdForPicture = () => new Promise((go) => { if (!window.game.hold) return go(); const w = () => { if (!window.game.hold) go(); else setTimeout(w, 100); }; w(); });
 function finishShow() { busy = false; document.body.classList.remove('sp-gliding'); if (!map) return; for (const g of Object.values(map.marks.groups)) g.scale.set(1, 1, 1);
   for (const b of map.boards) b.key = ''; styleBoards(map); showBoards(true); say(florence(played)); showReset();
-  guardUntil = performance.now() + 600; window.game.mapShown++; music(); disc.refresh(); }
+  guardUntil = performance.now() + 600; window.game.mapShown++; music(); }
 
 // ---- looking closely at the Port Board or the child's box: one click goes close, the next click anywhere comes back -------------------------------------
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-view.addEventListener('click', async (e) => { if (!map || playing >= 0 || busy || performance.now() < guardUntil) return; if (e.target.closest && e.target.closest('button, .plate, [data-press], .ask')) return;
+view.addEventListener('click', async (e) => { if (!map || playing >= 0 || busy || performance.now() < guardUntil) return; if (e.target.closest && e.target.closest('button, .plate, [data-press], .ms-cover')) return;
   if (look) { look = null; busy = true; await glide({ eye: [...MAPCAM.eye], at: [...MAPCAM.at], fov: MAPCAM.fov }, 0.9, unclear); unclear(); busy = false; showBoards(true); return; }
   const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, cam);
   for (const c of map.marks.close) { const hit = ray.intersectObject(c.obj, true)[0]; if (!hit) continue; look = c; busy = true; showBoards(false); await glide({ eye: c.eye, at: c.at, fov: 40 }, 0.9, () => clearFor(c)); busy = false; window.game.looked++; return; } });
 
-// ---- "Start a new game" (DIRECTION.md section 7) ---------------------------------------------------------------------------------------------------
-function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, 'sun', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
-function newGame() { $('ask').hidden = true; played = []; writeDone(null); record.clear(); disc.reset();
-  try { for (let k = localStorage.length - 1; k >= 0; k--) { const n = localStorage.key(k); if (n && n.startsWith('instruct:seen:smartport.')) forget(n.slice('instruct:seen:'.length)); } localStorage.removeItem('smartport.opening.ride'); } catch (e) { /* nothing more to forget */ }
-  open(0, '', true); }
+// ---- a sheet over the map: "My discoveries" and "Start a new game" (PART-2-PLAN.md section 9.1). While one is open nothing on the map can be pressed ------
+function quiet(on) { busy = on; document.body.classList.toggle('sp-sheet', on); if (!map) return; for (const b of map.boards) b.key = ''; styleBoards(map); showBoards(!on); if (!on) { say(florence(played)); showReset(); guardUntil = performance.now() + 400; } }
+const free = () => map && playing < 0 && !busy && !look;
+function showFound() { if (!free()) return; if (!m.everComplete()) { myDiscoveries({ id: 'port', rewards: REWARDS, D: DISCOVERIES, names: NAMES }); return; }   // before the mission is finished it is the book alone, which has its own cover
+  quiet(true); myDiscoveries({ id: 'port', rewards: REWARDS, D: DISCOVERIES, names: NAMES, onDone: () => quiet(false) }); }
+async function startAgain() { if (!free()) return; quiet(true); if (!await askReplay({ id: 'port', D: DISCOVERIES, keys: KEYS, onReplay: newGame })) quiet(false); }
+// a new attempt: the postcard, the badge and the stamp stay (../../explorer/record.js). It begins on the quay, without the title, the world map and the ride
+function newGame() { document.body.classList.remove('sp-sheet'); busy = false; played = readDone(); open(0, 'at=told1', true); }
+
+// ---- the ending, in the shared order (PART-2-PLAN.md section 7). It goes on from the part that was reached ---------------------------------------------------
+let ending = false, waiting = null; const until = (what) => new Promise((res) => { waiting = { what, res }; });
+async function runEnding() { if (ending) return; ending = true; window.game.ending = true;
+  await closing({ id: 'port', D: DISCOVERIES, steps: {
+    debrief: () => { const p = until('debriefed'); open(6, 'seg=debrief', true); return p; },
+    questions: () => { const p = until('asked'); if (playing !== 6) open(6, 'seg=debrief&at=q1', true); return p; },
+    reveal: showReveal,
+    farewell: () => { const p = until('next'); document.body.classList.remove('sp-sheet'); open(6, 'seg=farewell', true); return p; } } });
+  ending = false; window.game.toWorld = true; if (!QS.has('stay')) location.href = WORLD; }
+// the postcard and the badge over the sunset port map, with Kittiwake at her berth, no board and nothing to press but the sheet's own buttons
+const SUNSET = [0, 1, 2, 3, 4, 5];
+const showReveal = () => new Promise((go) => { playing = -1; ended = -1; clearInterval(watcher); frame = null; app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); look = null;
+  busy = true; document.body.classList.add('sp-sheet'); map = makeMap(record.all(), SUNSET); setScene(map.s); styleBoards(map); showBoards(false); try { ambH = ambience(map.hour) || null; } catch (e) { /* no sound */ } music();
+  reveal({ ...REWARDS, stamped: m.stamped(), onDone: () => { busy = false; go(); } }); });
 
 // ---- clicking a board --------------------------------------------------------------------------------------------------------------------------
 const counts = { decisions: 0, boards: 0 };
 function clickBoard(i) { if (playing >= 0 || busy || performance.now() < guardUntil || !map) return; const b = map.boards[i]; counts.boards++;
   if (!isOpen(i) && !has(i)) { try { sound('bonk', { gain: 0.6 }); } catch (e) { /* no sound */ } b.p.el.classList.remove('rattle'); void b.p.el.offsetWidth; b.p.el.classList.add('rattle'); say(whyLocked(i, played), 3500); return; }
   counts.decisions++; try { sound('tubeIn', { gain: 0.5 }); } catch (e) { /* no sound */ } busy = true; showBoards(false);
-  setTimeout(() => { busy = false; open(i, i === 0 ? LEVELS[0].replay : ''); }, 350); }
+  // board 6 before this attempt's ending has been seen (a child who played Port Rush before there was a postcard) leads to the ending itself
+  setTimeout(() => { busy = false; if (i === 6 && has(5) && !has(6) && !m.isComplete()) m.complete(DISCOVERIES); if (i === 6 && endingWaits('port')) { runEnding(); return; } open(i, i === 0 ? LEVELS[0].replay : ''); }, 350); }
 
 // ---- playing a level ------------------------------------------------------------------------------------------------------------------------
 // The level's own page in a frame that fills the page. Levels 1 to 5 get "?next=" with the words of the round map button (item 81) for their last
@@ -296,14 +323,16 @@ function open(i, extra = '', whole = false) { playing = i; ended = -1; try { if 
   clearInterval(watcher); watcher = setInterval(watch, 250); }
 // while the opening shows its title screen, the world map or the ride, the page has no controls; the round map button comes when the port appears
 function watch() { if (playing !== 0 || !frame) return; try { const ph = frame.contentWindow.port && frame.contentWindow.port.phase;
-  $('play').classList.toggle('whole', !ph || ['boot', 'title', 'map', 'ride'].includes(ph)); } catch (e) { /* not yet loaded */ } }
-function levelEnded(i) { if (i < 0) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((a, b) => a - b)); played = readDone(); }
+  $('play').classList.toggle('whole', !ph || ['boot', 'title', 'map', 'ride', 'brief'].includes(ph)); } catch (e) { /* not yet loaded */ } }
+function levelEnded(i) { if (i < 0) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((a, b) => a - b)); played = readDone();
+  if (i === 5 && !m.isComplete()) m.complete(DISCOVERIES); }   // the final challenge is over: this attempt is complete, and the postcard, the badge and perhaps the stamp are the child's
 // back to the port map: the frame is taken away, and the map shows what the level added
-function leave() { if (playing < 0) return; const was = playing; playing = -1; clearInterval(watcher); frame = null; showMap(ended === was ? was : -1); music(); }
+function leave() { if (playing < 0 || ending) return; if (playing === 5 && ended === 5 && endingWaits('port')) { runEnding(); return; } const was = playing; playing = -1; clearInterval(watcher); frame = null; showMap(ended === was ? was : -1); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.smartPort) return;
   const i = byPart(e.data.part); if (i !== playing) return; const what = e.data.smartPort;
-  if (what === 'end') levelEnded(i);
-  else if (what === 'next') { levelEnded(i); if (i === 6) { window.game.toWorld = true; if (!QS.has('stay')) location.href = WORLD; return; } leave(); } });
+  if (what === 'end' || what === 'next') levelEnded(i);
+  if (ending) { if (waiting && waiting.what === what) { const w = waiting; waiting = null; w.res(); } return; }
+  if (what === 'next') { if (i === 6) { window.game.toWorld = true; if (!QS.has('stay')) location.href = WORLD; return; } leave(); } });
 // an empty scene that costs nothing to draw, behind a level while it is played
 const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
 
@@ -330,12 +359,12 @@ function closeAt(c) { const bb = new THREE.Box3().setFromObject(c.obj); if (bb.i
     const [px, py] = project(L(bb.min.x, bb.max.x, fx), L(bb.min.y, bb.max.y, fy), L(bb.min.z, bb.max.z, fz), r);
     if (!(px > r.left + 8 && px < r.right - 8 && py > r.top + 8 && py < r.bottom - 8)) continue;
     if (wide.some((w) => px > w[0] && px < w[2] && py > w[1] && py < w[3])) continue;
-    const el = document.elementFromPoint(px, py); if (!el || !view.contains(el) || (el.closest && el.closest('button, .plate, [data-press], .ask, #corner, .band'))) continue;
+    const el = document.elementFromPoint(px, py); if (!el || !view.contains(el) || (el.closest && el.closest('button, .plate, [data-press], .ms-cover, #corner, .band'))) continue;
     ptr.set(((px - r.left) / r.width) * 2 - 1, -((py - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, cam); if (!ray.intersectObject(c.obj, true)[0]) continue;
     return [Math.round(px), Math.round(py)]; }
   return null; }
 const rectMid = (el) => { if (!el || !el.offsetParent) return null; const q = el.getBoundingClientRect(); if (!q.width) return null; return [Math.round(q.left + q.width / 2), Math.round(q.top + q.height / 2)]; };
-window.game = { LEVELS, counts, mapShown: 0, hold: false, halfway: false, lastGlide: 0, looked: 0, toWorld: false,
+window.game = { LEVELS, counts, mapShown: 0, hold: false, halfway: false, lastGlide: 0, looked: 0, toWorld: false, ending: false, mission: m,
   record: () => { try { return localStorage.getItem(record.KEY); } catch (e) { return 'cannot be read'; } },
   get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy; }, get looking() { return !!look; },
   // true once the map accepts presses (it ignores them for 600 ms after it settles); for the play script only
@@ -347,7 +376,7 @@ window.game = { LEVELS, counts, mapShown: 0, hold: false, halfway: false, lastGl
   targets: () => { const t = {}; if (map && playing < 0) for (const b of map.boards) t[`board${b.i}`] = rectMid(b.p.el);
     for (const b of document.querySelectorAll('#play .press-corner-btn')) { const m = rectMid(b); if (m) t.toMap = m; }
     for (const b of document.querySelectorAll('.view .press-corner-btn')) { const m = rectMid(b); if (m) t.world = m; }
-    for (const b of document.querySelectorAll('#corner .btn, #ask .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
+    for (const b of document.querySelectorAll('#corner .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
     t.nextCount = document.querySelectorAll('[data-press="next"]').length;
     if (map && playing < 0) for (const c of map.marks.close) { const m = closeAt(c); if (m) t[c.name] = m; }
     return t; },
@@ -364,6 +393,11 @@ function readyBefore(n) { record.clear(); for (let k = 0; k < Math.min(n, FIELDS
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
 if (jump >= 0 && jump < N) { readyBefore(jump); played = readDone(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
 else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1); showMap(); }
-else { played = readDone(); if (!played.includes(0)) { setScene(empty); open(0, '', true); } else showMap(); }
+// ?open=replay, from the Explorer Passport, asks the shared question over the finished map, as "Start a new game" does
+else if (QS.get('open') === 'replay' && m.everComplete()) { showMap(); startAgain(); }
+else if (endingWaits('port') || (m.isComplete() && m.stage() === 'farewell')) { setScene(empty); runEnding(); }
+else { played = readDone(); if (played.includes(0)) showMap(); else { setScene(empty); beginGame(); } }
+// a game of which nothing has been played: the offer of the introduction to a new player, then the opening; a later attempt begins on the quay
+async function beginGame() { if (m.attempt() > 1) { open(0, 'at=told1', true); return; } document.body.classList.add('sp-sheet'); await offerStartHere({ name: W.title, then: location.href }); document.body.classList.remove('sp-sheet'); open(0, '', true); }   // the map's buttons are out of sight behind the offer
 start();
 void fit; void resize; void sq;

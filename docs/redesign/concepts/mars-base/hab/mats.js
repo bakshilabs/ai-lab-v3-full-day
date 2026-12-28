@@ -8,7 +8,7 @@ export { THREE };
 const cache = new Map(), texCache = new Map(), rnd = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 export const COL = { white: '#f4f4f1', shell: '#f1f0ec', grey: '#dfe1e4', steel: '#b6bcc6', dark: '#454c5a', ink: '#1d2433', black: '#23262e', brass: '#96805a', brassDark: '#6f5d3f', glass: '#a9d3e6', floor: '#e9dfcf', teal: '#1f9e98', redorange: '#e2572c', blue: '#3a7fc0', green: '#4c9b62', warm: '#ffdcb6', rock: '#9b5038', rockDark: '#6f3527', rockPale: '#c98a66', ground: '#a55a3c', alarm: '#e8552d', solar: '#1f2a4c', orange: '#e8742f', cream: '#fff1dc' };
 export const SYSTEM = { heat: '#ea7a35', water: '#3489d6', air: '#43a867', power: '#8763d2' };
-export const STRIPES = { teal: '#1f9e98', coral: '#ef6f5e', sky: '#4ea4e6', leaf: '#4caf4f', violet: '#8a62c8', sand: '#cbb99a' };   // sand is only for the studio's paint
+import { STRIPES } from './stripes.js'; export { STRIPES };
 const speck = (x, w, h, r, n, base, vary, sx = 2, sy = 2, tint = [0, 0, 0]) => { for (let i = 0; i < n; i++) { const g = base + r() * vary; x.fillStyle = `rgb(${g + tint[0]},${g + tint[1]},${g + tint[2]})`; x.fillRect(r() * w, r() * h, sx, sy); } };
 const PICS = {
   panel(x, w, h, r) { x.fillStyle = '#fafaf8'; x.fillRect(0, 0, w, h); speck(x, w, h, r, 700, 238, 17, 3, 2); x.fillStyle = 'rgba(90,98,112,.32)'; x.fillRect(0, 0, w, 2); x.fillRect(0, 0, 2, h); x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(0, 2, w, 1); x.fillRect(2, 0, 1, h); x.fillStyle = 'rgba(80,88,100,.4)'; for (const [a, b] of [[9, 9], [w - 12, 9], [9, h - 12], [w - 12, h - 12]]) x.fillRect(a, b, 4, 4); },

@@ -198,6 +198,8 @@
   .btn.nod { animation: none; }
   /* the top of the picture is the guess for the night, so the title of the level shows for its three seconds just under it */
   .press-title { top: 104px; }
+  /* (Part 2, section 5) the shared speaker button stands on the sheet's corner; the sheet's words move 44 pixels to the right of it */
+  .band:has(.paper) .paper:has(> .spk-corner > .spk-btn) { padding-left: 56px; }
 </style>
 </head>
 <body>

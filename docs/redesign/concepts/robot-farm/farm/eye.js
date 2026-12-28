@@ -10,6 +10,7 @@
 // thing is any object with the traits produce.js draws (colour, size, skin, and so on); cond is the light it was seen in ({ mud, shade, dark }).
 import { paintMosaic, paintThing } from './produce.js';
 import { TRIM } from './robots.js';
+import { speakable } from '../../explorer/speak.js';
 
 const NAMES = { pip: 'Pip', digby: 'Digby', fern: 'Fern', drip: 'Drip' };
 let css = false; function style() { if (css) return; css = true; const s = document.createElement('style'); s.textContent = `
@@ -44,7 +45,7 @@ export function robotEye(view, o = {}) { style(); const robot = o.robot || 'pip'
   e.clear(); return e; }
 
 export function matchCard(view, o = {}) { style(); const robot = o.robot || 'pip', el = document.createElement('div'); el.className = 'rf-card';
-  el.innerHTML = `<figure><b>What ${NAMES[robot]} saw</b><canvas width="168" height="168"></canvas></figure><i class="rf-join" aria-hidden="true"></i><figure><b>Its closest example</b><canvas width="168" height="168"></canvas></figure><p></p>`; view.append(el);
+  el.innerHTML = `<figure><b>What ${NAMES[robot]} saw</b><canvas width="168" height="168"></canvas></figure><i class="rf-join" aria-hidden="true"></i><figure><b>Its closest example</b><canvas width="168" height="168"></canvas></figure><p></p>`; view.append(el); speakable(el);   // read aloud (PART-2-PLAN.md section 10)
   const [a, b] = el.querySelectorAll('canvas'), p = el.querySelector('p');
   return { el, show({ seen, closest, cond = {}, closestCond = {}, words = '', picture = false }) { const xa = a.getContext('2d'), xb = b.getContext('2d'); xa.clearRect(0, 0, 168, 168); xb.clearRect(0, 0, 168, 168);
       paintMosaic(xa, seen, cond, 0, 0, 168); if (closest && picture) paintThing(xb, closest, 0, 0, 168, closestCond); else if (closest) paintMosaic(xb, closest, closestCond, 0, 0, 168); else { xb.fillStyle = '#0f1724'; xb.fillRect(0, 0, 168, 168); xb.fillStyle = '#a8d8ff'; xb.font = '700 17px system-ui'; xb.textAlign = 'center'; xb.fillText('No example', 84, 90); }

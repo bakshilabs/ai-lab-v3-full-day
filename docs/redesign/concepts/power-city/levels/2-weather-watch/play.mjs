@@ -13,6 +13,9 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const args = process.argv.slice(2), has = (a) => args.includes(a), PORT = 8833;
+const OUT_AT = (process.argv.find((a) => a.startsWith('--out=')) || `--out=${here}`).slice(6);   // --out=<folder> writes the pictures there and leaves the kept ones as they are
+// the discoveries that this path has earned (game/PART-2-PLAN.md section 11)
+const discoveries = async (p) => { const got = await p.evaluate(() => { try { return Object.keys(JSON.parse(localStorage.getItem('powercity.discovery.v1') || '{}').got || {}); } catch (e) { return []; } }); console.log('DISCOVERIES', got.length, got.join(', ') || 'none'); return got; };
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -31,7 +34,7 @@ const toCards = async (p) => { await p.waitForFunction(() => document.querySelec
   await p.waitForTimeout(20000); const after = await p.evaluate(() => [window.pc.step, document.getElementById('say').innerText]); console.log('  the list after 20 seconds without a press:', before[0] === after[0] && before[1] === after[1] ? 'unchanged' : 'CHANGED', after[0]);
   await insNext(p); await insNext(p); };
 let shotN = 0;
-const shot = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const f = path.join(here, dir, `${String(++shotN).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 });
+const shot = async (p, dir, name) => { fs.mkdirSync(path.join(OUT_AT, dir), { recursive: true }); const f = path.join(OUT_AT, dir, `${String(++shotN).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 });
   const st = await p.evaluate(() => ({ step: window.pc.step, total: window.pc.total, sky: window.pc.sky(), say: document.getElementById('say').innerText.replace(/\s+/g, ' ').slice(0, 100) })); console.log(path.relative(here, f), Math.round(fs.statSync(f).size / 1024) + ' KB', st.step, 'jars', st.total, JSON.stringify(st.sky), '|', st.say); };
 // whether anything in the band or over the picture is cut, outside the window, or smaller than 14 pixels
 const fitCheck = (p, label) => p.evaluate(() => { const vw = innerWidth, vh = innerHeight, bad = [];
@@ -87,16 +90,18 @@ async function samplePath(dir) {
   await dayNight(p); await windTo(p, 3, 30); await p.waitForTimeout(2600); await shot(p, dir, 'storm-by-day-turbines-stop-all-ticked');
   await toCards(p); await waitStep(p, 'cards', 30000); await p.waitForTimeout(2600); await shot(p, dir, 'four-sky-cards'); await fitCheck(p, 'cards');
   await p.mouse.move(...(await box(p, '.scard[data-part="Afternoon"] .sc-head'))); await p.waitForTimeout(600); await shot(p, dir, 'afternoon-not-sure-hint');
-  await windTo(p, 1); await cloudTo(p, 'half'); await p.waitForTimeout(800); await shot(p, dir, 'trying-the-afternoon-sky');
-  await setRacks(p, [8, 6, 5, 4], dir, 'four-racks-set'); await fitCheck(p, 'racks set');
+  // the afternoon's card is "not sure": the child tries its other sky, thick cloud, sees fewer jars, and counts on less than the best guess
+  await windTo(p, 1); await cloudTo(p, 'over'); await p.waitForTimeout(800); await shot(p, dir, 'trying-the-afternoon-sky');
+  await setRacks(p, [8, 6, 3, 4], dir, 'four-racks-set'); await fitCheck(p, 'racks set');
   await p.waitForTimeout(700); await press(p, 'Let tomorrow come'); await p.waitForTimeout(1400); await shot(p, dir, 'tomorrow-morning');
   await p.waitForTimeout(5000); await shot(p, dir, 'tomorrow-afternoon-cloud-early'); await p.waitForTimeout(3000); await shot(p, dir, 'tomorrow-evening-storm');
-  await waitStep(p, 'result', 30000); await p.waitForTimeout(700); await shot(p, dir, 'result-evidence-first');
+  await p.waitForFunction(() => ['result', 'keep'].includes(window.pc.step), null, { timeout: 120000 });   // (a slow computer can pass the first step while a picture is saved)
+  await p.waitForTimeout(700); await shot(p, dir, 'result-evidence-first');
   await waitStep(p, 'keep', 30000); await p.waitForTimeout(900); await shot(p, dir, 'result-sentences-and-florence'); await fitCheck(p, 'result');
   await press(p, 'Try another day'); await waitStep(p, 'cards'); await p.waitForTimeout(2600); await shot(p, dir, 'second-day-cards-earlier-kept');
   await setRacks(p, [7, 5, 8, 1]); await p.waitForTimeout(700); await press(p, 'Let tomorrow come'); await waitStep(p, 'keep', 40000); await p.waitForTimeout(900); await shot(p, dir, 'second-day-result'); await fitCheck(p, 'second result');
   await press(p, 'Keep this day'); await p.waitForTimeout(1500); await shot(p, dir, 'kept'); await fitCheck(p, 'end');
-  await counts(p); await p.close(); }
+  await counts(p); await discoveries(p); await p.close(); }
 
 async function carelessPath(dir) {
   const p = await open(1280, 720);
@@ -127,7 +132,7 @@ async function carelessPath(dir) {
   await setRacks(p, [10, 10, 10, 10]); await p.waitForTimeout(700); const t0 = Date.now(); await press(p, 'Let tomorrow come'); await waitStep(p, 'result', 40000); console.log('  the third day passed in', ((Date.now() - t0) / 1000).toFixed(1), 's (double speed)');
   await waitStep(p, 'keep', 40000); await p.waitForTimeout(800); await shot(p, dir, 'third-day-result-two-earlier-days');
   const kb = await box(p, 'button:text-is("Keep this day")'); await clickAt(p, kb); await p.waitForTimeout(60); await clickAt(p, kb); await p.waitForTimeout(1400); await shot(p, dir, 'kept-pressed-twice');
-  await counts(p); await p.close(); }
+  await counts(p); await discoveries(p); await p.close(); }
 
 async function sizes(dir) {
   for (const [W, H] of [[1280, 680], [1024, 768]]) { const tag = `${W}x${H}`;
@@ -165,18 +170,18 @@ async function toys() {
   for (const [n, sel] of [['Florence', '#flo'], ['the counter', '.count'], ['Florence\'s words', '#say'], ['the name "A storm"', '.wname:text-is("A storm")']]) { const xy = await box(p, sel); const a = await pcv(p, () => window.__snd); await clickAt(p, xy); await p.waitForTimeout(400); const b = await pcv(p, () => window.__snd); report.push(`${n}: ${b > a ? 'answered with a sound' : 'NO SOUND'}`); }
   console.log('TOYS\n  ' + report.join('\n  ')); await shot(p, 'pictures/drag', 'after-toys'); await p.close(); }
 
-async function sheet(dir, cols = 3) { const files = fs.readdirSync(path.join(here, dir)).filter((f) => f.endsWith('.jpg') && f !== 'sheet.jpg').sort(); if (!files.length) return;
+async function sheet(dir, cols = 3) { const files = fs.readdirSync(path.join(OUT_AT, dir)).filter((f) => f.endsWith('.jpg') && f !== 'sheet.jpg').sort(); if (!files.length) return;
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1800, height: 1000 } });
-  const html = `<body style="margin:0;background:#222;display:grid;grid-template-columns:repeat(${cols},1fr);gap:6px;padding:6px;font:13px sans-serif;color:#eee">${files.map((f) => `<figure style="margin:0"><img src="data:image/jpeg;base64,${fs.readFileSync(path.join(here, dir, f)).toString('base64')}" style="width:100%;display:block"><figcaption>${f}</figcaption></figure>`).join('')}</body>`;
-  await p.setContent(html); await p.waitForTimeout(300); const h = await p.evaluate(() => document.body.scrollHeight); await p.setViewportSize({ width: 1800, height: h }); await p.screenshot({ path: path.join(here, dir, 'sheet.jpg'), type: 'jpeg', quality: 80, fullPage: true }); await b.close(); console.log('sheet', dir, files.length, 'pictures'); }
+  const html = `<body style="margin:0;background:#222;display:grid;grid-template-columns:repeat(${cols},1fr);gap:6px;padding:6px;font:13px sans-serif;color:#eee">${files.map((f) => `<figure style="margin:0"><img src="data:image/jpeg;base64,${fs.readFileSync(path.join(OUT_AT, dir, f)).toString('base64')}" style="width:100%;display:block"><figcaption>${f}</figcaption></figure>`).join('')}</body>`;
+  await p.setContent(html); await p.waitForTimeout(300); const h = await p.evaluate(() => document.body.scrollHeight); await p.setViewportSize({ width: 1800, height: h }); await p.screenshot({ path: path.join(OUT_AT, dir, 'sheet.jpg'), type: 'jpeg', quality: 80, fullPage: true }); await b.close(); console.log('sheet', dir, files.length, 'pictures'); }
 
 try {
-  const fresh = (d) => fs.rmSync(path.join(here, d), { recursive: true, force: true });
+  const fresh = (d) => fs.rmSync(path.join(OUT_AT, d), { recursive: true, force: true });
   if (has('--test')) { fresh('pictures/test'); await test('pictures/test'); }
   else if (has('--careless')) { fresh('pictures/careless'); await carelessPath('pictures/careless'); }
   else if (has('--sizes')) { fresh('pictures/sizes'); await sizes('pictures/sizes'); }
   else if (has('--drag')) { fresh('pictures/drag'); await drags('pictures/drag'); }
   else if (has('--toys')) { await toys(); }
   else if (!has('--sheet')) { fresh('pictures/play'); await samplePath('pictures/play'); }
-  if (has('--sheet')) { for (const d of ['pictures/play', 'pictures/careless', 'pictures/sizes', 'pictures/drag', 'pictures/test']) if (fs.existsSync(path.join(here, d))) await sheet(d); }
+  if (has('--sheet')) { for (const d of ['pictures/play', 'pictures/careless', 'pictures/sizes', 'pictures/drag', 'pictures/test']) if (fs.existsSync(path.join(OUT_AT, d))) await sheet(d); }
 } finally { if (browser) await browser.close(); srv.close(); console.log('page errors', errors); }

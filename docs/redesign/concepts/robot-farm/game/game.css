@@ -17,10 +17,6 @@
 .corner { position: absolute; right: 16px; top: 78px; z-index: 4; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .btn.quiet { min-height: 40px; padding: 6px 14px; font: 700 15px/1.1 var(--ui-body); background: var(--ui-paper); box-shadow: 0 3px 0 var(--ui-ink); border-width: 2px; }
 .btn.quiet:hover { background: #fff; }
-.ask { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; width: min(460px, calc(100% - 32px)); padding: 18px 20px 16px; background: var(--ui-paper); border: 3px solid var(--ui-ink); border-radius: 16px; box-shadow: 0 6px 0 var(--ui-ink); }
-.ask[hidden] { display: none; }
-.ask p { margin: 0 0 14px; font: 700 19px/1.3 var(--ui-body); color: var(--ui-ink); }
-.ask .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 
 /* ---- a level's painted wooden signboard (DIRECTION.md section 7) ------------------------------------------------------------------------
    A board with a dark wooden frame, the level's picture and its name, standing on its post over the level's own place on the farm.
@@ -86,7 +82,7 @@
 .bar button:hover { background: #fff; } .bar button:focus-visible { outline: 3px solid var(--ui-sun); outline-offset: 2px; }
 .bar button:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b1222; }
 .app.asleep .view { flex: none; width: 4px; height: 4px; }
-.app.asleep #corner, .app.asleep #ask, .app.asleep #bookcard { display: none; }
+.app.asleep #corner, .app.asleep #bookcard { display: none; }
 
 /* the warm wash that hides the moment the farm turns from summer to autumn */
 /* the change to autumn: a warm glow round the edges of the picture only, so that the farm stays in sight while it changes */
@@ -110,8 +106,8 @@
 .plate.sign.locked img { opacity: 0.85; filter: grayscale(0.6); }
 .plate.books { animation: none; }
 
-/* the question before a new game, and the picture books, are papers the child reads: a soft edge and no button shadow (their buttons are yellow) */
-.ask, .bookcard { border: 2px solid rgba(34, 48, 74, .16); box-shadow: 0 14px 34px rgba(20, 24, 40, .38); }
+/* the picture books are papers the child reads: a soft edge and no button shadow (their buttons are yellow) */
+.bookcard { border: 2px solid rgba(34, 48, 74, .16); box-shadow: 0 14px 34px rgba(20, 24, 40, .38); }
 .bookcard .ex canvas, .bookcard .clue canvas { border-width: 1px; border-color: rgba(34, 48, 74, .3); }
 /* while a level is played the map's view is put to sleep at 4 pixels; its placeholder label would then stand outside the window */
 .app.asleep .view .top { display: none !important; }
@@ -150,3 +146,8 @@ html body .trial, html body .top .trial, html body #label.trial { display: none 
 
 /* the round button is 48 by 48 pixels in every game (BACKLOG-4-6-SHARED-PLAN.md, section 3.3): the kit's .btn would make it 56 pixels tall */
 .press-corner-btn.btn { min-height: 0; padding: 0; }
+
+/* (PART-2-PLAN.md section 8.1, 27 Dec 2026) while a sheet stands over the map ("My discoveries", "Start a new game") or the ending plays, the map's small
+   buttons and its globe are out of sight. The first heading and line of a picture book keep clear of its speaker button */
+body.rf-sheet .rf-mapbtns, body.rf-sheet .view > .press-corner, body[data-ending] .rf-mapbtns, body[data-ending] .view > .press-corner { visibility: hidden; pointer-events: none; }
+.bookcard:has(> .spk-corner > .spk-btn) > h2, .bookcard:has(> .spk-corner > .spk-btn) > .line { padding-left: 44px; }

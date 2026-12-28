@@ -1,25 +1,28 @@
 // The finale, level 6 of Festival Frenzy (levels/6-finale/BRIEF.md), built on the shared festival ground (../../ground/), the level kit and the shared
 // debrief (../../../debrief/) and discovery (../../../discovery/) code. At 21:30 in the plaza in front of the Main Stage, among the people the child helped.
 // Marlo's button starts the show: twelve drones draw the child's emblem over the stage. Then the Mission Debrief on a cloth banner, Florence's questions
-// (only about levels that were played), the fact card if it has turned face up, three jobs, the question for the class, and the end, when the drones fly
+// (only about levels that were played), the question for the class, and the end, when the drones fly
 // home and an odd light blinks to the north. Everything is made from the child's own record (words.js); nothing can be failed and nothing blocks the way.
-// ?at=<name> opens one step (show, debrief, debrief-2, q1, q2, q3, card, card-closed, jobs, class, end); ?speed=N plays faster; ?next=<words> names the
-// last button inside the joined game. For ?at=card and ?at=card-closed the play script adds ?disc=all or ?disc=none (the discovery module's own checks).
+// ?seg= plays one piece of it for the joined game (../../game/PART-2-PLAN.md section 7.1): show (Marlo's button and the light show), debrief (the Mission
+// Debrief and the questions; with &at=q1 the questions alone) or farewell (the class question and the last picture). Without it the pieces follow each
+// other. The reveal of the postcard and the badge stands between them, on the game's own page.
+// ?at=<name> opens one step (show, debrief, debrief-2, q1, q2, q3, class, end); ?speed=N plays faster; ?next=<words> names the last button inside the
+// joined game.
 import { $, says, setTray, btn, setPlace, showTitle } from '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, QS, cam, view, tw, wait, glide, ease } from '../../../level-kit/stage.js';
 import { chime, jingle, beep } from '../../../level-kit/sound.js';
-import { hold } from '../../../instruct/instruct.js';
-import { glass, factCard } from '../../../discovery/discovery.js';
+import { glass } from '../../../discovery/discovery.js';
 import { use, board, question } from '../../../debrief/debrief.js';
 import { DISCOVERIES } from '../../ground/discoveries.js';
 import { readAll, readField, writeField, gameSteps, markStep } from '../../ground/record.js';
 import { makeAlive, aliveLabel } from '../../ground/alive.js';
 import { snd, ambience } from '../../ground/fest-sound.js';
-import { buildPlace, droneShow, camAt, showCam, endCam, endSpot, END, spot, toEye, JOBS, BACK, AT as SPOTS, TILT } from './scene.js';
+import { buildPlace, droneShow, camAt, showCam, endCam, endSpot, END, spot, toEye, AT as SPOTS, TILT } from './scene.js';
 import { W, facts, deeds, didCards, asked, leadFor, q1Yes, q2Yes, notices, chose, planCounts, READY, STEPS, ORDER } from './words.js';
 import { lineupPic, buzzPic, wheelPic, didPic, q1Evidence, q2Evidence, q3Evidence, windowPic, page2Html } from './pictures.js';
 
-const PART = 'finale', AT_ = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
+const PART = 'finale', AT_ = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window, SEG = ['show', 'debrief', 'farewell'].includes(QS.get('seg')) ? QS.get('seg') : null;
+const tell = (what, part) => { try { if (FRAMED) window.parent.postMessage({ festivalFrenzy: what, part }, '*'); } catch (e) { /* played by itself */ } };
 // address-only switches for proof pictures: ?end=<JSON> replaces values of the last picture (scene.js END); ?oddhold=1 keeps the odd light lit
 { const q = QS.get('end'); if (q) { try { Object.assign(END, JSON.parse(q)); } catch (e) { /* not JSON: the picture is as built */ } } }
 const ODD_HOLD = QS.get('oddhold') === '1';
@@ -51,7 +54,7 @@ const STRING_MOVE = (x, y, z) => (Math.abs(x) < 3.39 && y < 4.3 && z > -11.7 && 
   for (const l of ground.lanterns) { const d = STRING_MOVE(l.position.x, l.position.y + 0.35, l.position.z); if (d) l.position.set(l.position.x + d[0], l.position.y + d[1], l.position.z + d[2]); } }
 Object.assign(s, { still: true, minAspect: 1.7 }); { const c = camAt(); s.eye = c.eye; s.at = c.at; s.fov = c.fov; }
 const alive = makeAlive(s); alive.ground(ground); alive.add(tip, 'tip'); alive.add(crumbs, 'dog');
-for (const n of ['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines', 'luna', 'checker', 'designer']) alive.add(people[n], 'person'); for (const b of people.badgers) alive.add(b, 'performer', { sound: 'music' });
+for (const n of ['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines', 'luna']) alive.add(people[n], 'person'); for (const b of people.badgers) alive.add(b, 'performer', { sound: 'music' });
 ambience.set({ people: 200, evening: 1, stage: 'brass' });
 
 // ---- the overlay over the picture ---------------------------------------------------------------------------------------------------------------
@@ -73,7 +76,7 @@ const rectIn = (e) => { if (!e || e.hidden || e.closest('[hidden]')) return null
 
 // ---- the state of the level ----------------------------------------------------------------------------------------------------------------------
 const C = { moveOn: 0, decisions: 0, pages: 0, longestWait: 0, firstAction: null };
-const S = { step: 'start', busy: false, page: 1, quiz: {}, asked: asked(F), card: null, t0: performance.now() };
+const S = { step: 'start', busy: false, page: 1, quiz: {}, asked: asked(F), t0: performance.now() };
 let waitFrom = null; const busyFrom = () => { if (waitFrom === null) waitFrom = performance.now(); };
 const readyAgain = () => { if (waitFrom !== null) { C.longestWait = Math.max(C.longestWait, Math.round((performance.now() - waitFrom) / 100) / 10); waitFrom = null; } };
 const setStep = (name) => { S.step = name; document.body.dataset.step = name; };
@@ -103,7 +106,12 @@ async function lightShow(quick = false) { setStep('show'); S.busy = true; busyFr
   // the crowd cheers, Bo points, and Crumbs barks once; the camera comes back down while they cheer
   jingle(); for (const n of ['pia', 'tariq', 'wren', 'marlo']) people[n].cheer(2.0); people.bo.pose('point'); crumbs.spin(); try { snd.bark(); } catch (e) { /* no sound */ }
   if (!quick) { glide(base, 1.4); tw(1.4, (k) => show.late(ease(k))); await wait(1.4); } else { s.eye = base.eye; s.at = base.at; s.fov = base.fov; } show.late(1);
-  people.bo.pose('stand'); for (const n of ['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines']) people[n].look([0, 1.35, -6]); S.busy = false; await debrief(); }
+  people.bo.pose('stand'); for (const n of ['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines']) people[n].look([0, 1.35, -6]); S.busy = false; if (quick) await debrief(); else showDone(); }
+// the final challenge ends here (../../game/PART-2-PLAN.md section 7.2): Florence's sentence stays, and one button goes on
+function showDone() { setStep('show-done'); save(); markStep('finale'); tell('complete', PART);
+  const b = btn(W.showDone, 'sun', () => { if (S.busy) return tooEarly(); C.moveOn++; setTray([]); setNext(null); if (SEG === 'show' && FRAMED) tell('next', 'show'); else debrief(); }); setTray([sp(), b]); setNext(b); }
+// the place as the light show leaves it, for the later pieces: the emblem over the stage, the friends in their places, and the camera down again
+function afterShow() { launch.hidden = true; show.go(); show.hang(); show.late(1); const c = camAt(); s.eye = c.eye; s.at = c.at; s.fov = c.fov; people.marlo.pose('clipboard'); people.bo.pose('stand'); for (const n of ['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines']) people[n].look([0, 1.35, -6]); }
 
 // ---- step 3: the Mission Debrief, a long cloth banner from the front of the stage roof -------------------------------------------------------------------
 use({ into: view, say: (ps) => sayNow(ps), tray: (els) => setTray(els), button: (label, kind, fn) => { const b = btn(label, kind === 'sun' ? 'sun' : '', fn); if (kind !== 'sun') still(b); return b; }, note: () => beep(560, 0.09), ding: chime });
@@ -124,7 +132,7 @@ async function debrief(at2 = false) { setStep('debrief'); S.busy = true; busyFro
   for (const t of page2.querySelectorAll('[data-toy]')) aliveLabel(t);
   banner.classList.add('unroll'); await wait(1.1); S.busy = false; readyAgain(); sayNow(W.debrief); debriefTray(); if (at2) turnPage(); }
 let bTurn = null, bGo = null;
-function debriefTray() { const two = S.page === 2; bTurn = still(btn(two ? W.back : W.turn, 'sun turn', () => turnPage())); bGo = btn(W.goOn, 'sun', () => { if (S.busy) return tooEarly(); C.moveOn++; toQuestions(); });
+function debriefTray() { const two = S.page === 2; bTurn = still(btn(two ? W.back : W.turn, 'sun turn', () => turnPage())); bGo = btn(W.goOn, 'sun', () => { if (S.busy) return tooEarly(); C.moveOn++; if (SEG === 'debrief') tell('debriefed', PART); toQuestions(); });
   setTray([bTurn, sp(), bGo]); setNext(bGo); }
 function turnPage() { if (S.busy || !banner) return; S.page = S.page === 1 ? 2 : 1; setStep(S.page === 2 ? 'debrief-2' : 'debrief'); banner.classList.remove('flip'); void banner.offsetWidth; banner.classList.add('flip');
   try { snd.flutter(); } catch (e) { /* no sound */ } setTimeout(() => { B.sheet.style.display = S.page === 2 ? 'none' : ''; page2.hidden = S.page !== 2; }, 220);
@@ -134,7 +142,10 @@ function turnPage() { if (S.busy || !banner) return; S.page = S.page === 1 ? 2 :
 async function toQuestions() { setStep('questions'); setNext(null); if (banner) banner.classList.add('rolled'); for (const b of view.querySelectorAll('.dq-big')) b.remove();
   const list = S.asked; let n = 0;
   for (const q of list) { n++; const a = await ask(q, n, list.length); if (a === 'skipped') { S.quiz[q] = S.quiz[q] ?? 'skipped'; for (const r of list.slice(n)) S.quiz[r] = 'skipped'; save(); break; } }
-  save(); await cardStep(); }
+  save(); afterQuestions(); }
+// one button after the questions, with the banner rolled up
+function afterQuestions() { setStep('asked'); says([]);
+  const b = btn(W.afterQuestions, 'sun', () => { C.moveOn++; setTray([]); setNext(null); if (SEG === 'debrief') tell('asked', PART); if (SEG !== 'debrief' || !FRAMED) classStep(); }); setTray([sp(), b]); setNext(b); }
 function ask(q, number, of) { setStep(`q${number}`); const lead = number === 1 ? leadFor(of) : undefined; let first = null;
   const record = (i) => { if (first === null) { first = i; S.quiz[q] = i; C.decisions++; save(); } };
   const common = { number, of, lead, cls: 'ff-q', words: { hint: 'Give me a hint' } };
@@ -148,39 +159,17 @@ function ask(q, number, of) { setStep(`q${number}`); const lead = number === 1 ?
   const sheet = [...view.querySelectorAll('.dq-q')].pop(); if (sheet) sheet.addEventListener('click', (e) => { const b = e.target.closest('.dq-ans'); if (!b || b.disabled) return; const i = [...sheet.querySelectorAll('.dq-ans')].indexOf(b); if (i >= 0) record(i); }, true);
   return pr.then((a) => { if (a === 'skipped') { if (first === null) S.quiz[q] = 'skipped'; } else if (first === null) record(a); return a; }); }
 
-// ---- step 5: the fact card, if it has turned face up; Florence's one sentence once, if it is still face down -----------------------------------------------
-async function cardStep() { setStep('card'); setTray([]); says([]); let r = 'none';
-  try { r = await factCard(DISCOVERIES, { finished: true, button: (label, onClick) => { const b = btn(label, 'sun', () => { C.moveOn++; onClick(); }); return b; } }); } catch (e) { r = 'none'; }
-  S.card = r; if (r === 'closed') { setStep('card-closed'); await hold([W.faceDown], { say: sayNow, tray: setTray, button: (l, c, f) => btn(l, c, () => { C.pages++; f(); }) }); }
-  await jobs(); }
-
-// ---- step 6: three jobs in a pool of stage light at the left -------------------------------------------------------------------------------------------------
-const boards = W.jobs.map(([name, rest]) => { const b = el('div', 'nameboard', `<b>${name}:</b> ${rest}`); b.hidden = true; aliveLabel(b); return b; });
-const JOB_PEOPLE = () => [people.marlo, people.checker, people.designer];
-const placeBoards = () => { if (boards[0].hidden) return; JOB_PEOPLE().forEach((p, i) => { const v = worldOf(p.root); const [x, y] = scr(new THREE.Vector3(v.x, 1.15 * (p.k || 1), v.z)); boards[i].style.left = `${Math.round(x - 104)}px`; boards[i].style.top = `${Math.round(Math.min(y, view.clientHeight - boards[i].offsetHeight - 8))}px`; }); };
-async function jobs(quick = false) { setStep('jobs'); S.busy = true; busyFrom(); setTray([]); sayNow(W.jobsSay); P.setPool(0); tw(1.2, (u) => P.setPool(u));
-  // Pia and Tariq step back to make room; the fact-checker and the app designer step forward beside Marlo
-  for (const [n, sp2] of Object.entries(BACK)) { const [x, z] = spot(...sp2); people[n].walk([[people[n].root.position.x, people[n].root.position.z], [x, z]], 1.6); }
-  const to = (p, sp2) => { const [x, z] = spot(...sp2); return [x, z]; };
-  people.checker.root.visible = true; people.designer.root.visible = true;
-  for (const [p, key] of [[people.marlo, 'marlo'], [people.checker, 'checker'], [people.designer, 'designer']]) { const [x, z] = to(p, JOBS[key]); if (quick) { p.at(x, 0, z); } else p.walk([[p.root.position.x, p.root.position.z], [x, z]], 1.5); }
-  await wait(quick ? 0.1 : 2.4); for (const [p, key] of [[people.marlo, 'marlo'], [people.checker, 'checker'], [people.designer, 'designer']]) { const [x, z] = to(p, JOBS[key]); p.stop(); p.at(x, 0, z); p.face(toEye(x, z) + 0.15); p.look([0, 1.3, -6]); p.feel('smile'); }
-  for (const n of Object.keys(BACK)) { const [x, z] = spot(...BACK[n]); people[n].stop(); people[n].at(x, 0, z); people[n].face(toEye(x, z)); }
-  for (const b of boards) b.hidden = false; placeBoards(); try { snd.stamp(); } catch (e) { /* no sound */ }
-  S.busy = false; readyAgain(); const b = btn(W.goOn, 'sun', () => { if (S.busy) return tooEarly(); C.moveOn++; classStep(); }); setTray([sp(), b]); setNext(b); }
-
-// ---- step 7: the question for the class, on three cloth signs held up by Tip, Luna Loop and Pia -------------------------------------------------------------
+// ---- step 5: the question for the class, on three cloth signs held up by Tip, Luna Loop and Pia -------------------------------------------------------------
 const signs = W.signs.map((t) => { const e = el('div', 'clothsign', `<span>${t}</span>`); e.hidden = true; aliveLabel(e); return e; });
 const HOLDERS = () => [tip, people.luna, people.pia];
 const placeSigns = () => { if (signs[0].hidden) return; HOLDERS().forEach((p, i) => { const v = worldOf(p.head); const [x, y] = scr(new THREE.Vector3(v.x, v.y + (p === tip ? 1.0 : 1.35 * (p.k || 1)), v.z)); signs[i].style.left = `${Math.round(x - signs[i].offsetWidth / 2)}px`; signs[i].style.top = `${Math.round(Math.max(44, y - signs[i].offsetHeight - 36))}px`; }); };
-async function classStep() { setStep('class'); for (const b of boards) b.hidden = true; P.setPool(0);
-  // the jobs' people step back, and Pia comes back to her place
-  people.checker.root.visible = false; people.designer.root.visible = false; { const [x, z] = spot(...SPOTS.marlo); people.marlo.at(x, 0, z); people.marlo.face(toEye(x, z) - 0.35); }
+async function classStep() { setStep('class');
+  { const [x, z] = spot(...SPOTS.marlo); people.marlo.at(x, 0, z); people.marlo.face(toEye(x, z) - 0.35); }
   for (const n of ['pia', 'tariq']) { const [x, z] = spot(...SPOTS[n]); people[n].at(x, 0, z); people[n].face(toEye(x, z) - 0.2); }
   people.luna.at(-2.3, 1.3, P.stageZ + 2.3); people.luna.face(0.1); people.pia.pose('up'); people.luna.pose('up'); tip.spin && tip.spin(); for (const e of signs) e.hidden = false; placeSigns(); try { snd.flutter(); } catch (e) { /* no sound */ }
   sayNow(W.classSay); const b = btn(W.goOn, 'sun', () => { if (S.busy) return tooEarly(); C.moveOn++; theEnd(); }); setTray([sp(), b]); setNext(b); }
 
-// ---- step 8: the end. The emblem breaks into twelve lights that fly home to the Sky Tower; one odd light blinks to the north ------------------------------------
+// ---- step 6: the end. The emblem breaks into twelve lights that fly home to the Sky Tower; one odd light blinks to the north ------------------------------------
 // the end's camera: the kit's own camera, with the frame lifted by lens.shift of its height (THREE's view offset), so that the camera stays level
 const lens = { shift: 0 };
 function lensCam(c) { const f = s.fov * Math.PI / 180, min = s.minAspect || 1.9; c.fov = c.aspect >= min ? s.fov : 2 * Math.atan(Math.tan(f / 2) * min / c.aspect) * 180 / Math.PI;
@@ -207,9 +196,9 @@ async function theEnd(quick = false) { setStep('end'); S.busy = true; busyFrom()
   // (round 4) a soft halo round the odd light, END.halo times as wide as the light, in the light's own colour
   if (END.halo && !oddHalo) { oddHalo = new THREE.Mesh(new THREE.SphereGeometry(0.7 * END.halo, 20, 14), new THREE.MeshBasicMaterial({ color: '#8affb8', transparent: true, opacity: END.haloOpacity || 0.3, depthWrite: false })); ground.beyond.oddLight.add(oddHalo); }
   sayNow(W.endSay); jingle();
-  try { if (FRAMED) window.parent.postMessage({ festivalFrenzy: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
+  tell('end', PART);
   S.busy = false; readyAgain(); const b = btn(NEXT || W.toMap, 'sun', () => { C.moveOn++; save({ done: true }); markStep('finale');
-    try { if (FRAMED && NEXT) window.parent.postMessage({ festivalFrenzy: 'next', part: PART }, '*'); else location.href = new URL('../../../world/index.html?from=fest', location.href).href; } catch (e) { location.href = '../../../world/index.html?from=fest'; } });
+    try { if (FRAMED && NEXT) tell('next', 'farewell'); else location.href = new URL('../../../world/index.html?from=fest', location.href).href; } catch (e) { location.href = '../../../world/index.html?from=fest'; } });
   setTray([sp(), b]); setNext(b); }
 
 const V_D = new THREE.Vector3();
@@ -220,17 +209,16 @@ s.tick = (t, dt) => { ground.tick(t, dt); for (const m of P.moving) m.tick && m.
     if (END.dim) { const lit = ODD_HOLD || u < 0.3 || (u >= 0.6 && u < 0.9); o.visible = true; o.scale.setScalar((END.size || 2.2) * (lit ? 1 : END.dim)); if (oddHalo) { oddHalo.visible = lit; oddHalo.material.color.set(u < 0.6 ? '#8affb8' : '#ff8ad8'); } }
     // (round 2 item 2) the twelve drone lights going home stay at least 4 pixels across however far they fly
     const fpx = (view.clientHeight / 2) / Math.tan(cam.fov * Math.PI / 360); for (const d of ground.drones.list) { d.light.getWorldPosition(V_D); const dist = V_D.distanceTo(cam.position); d.light.scale.setScalar(Math.max(1, (4 * dist / fpx) / 0.18)); } }
-  placeLaunch(); placeBoards(); placeSigns(); };
+  placeLaunch(); placeSigns(); };
 
 // ---- what a play script reads (window.fest) ------------------------------------------------------------------------------------------------------
 const rectOf = (e) => { if (!e || e.hidden || e.closest('[hidden]') || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
 const trayBtn = (words) => [...document.querySelectorAll('#tray button')].find((b) => b.textContent.trim() === words) || null;
 window.fest = { counts: C, get step() { return S.step; }, get busy() { return S.busy; }, get page() { return S.page; }, record: () => readField(PART, null), words: () => $('say').textContent, sayLog: () => sayLog.slice(),
-  facts: () => ({ played: [...F.played], asked: S.asked.slice(), did: didCards(F), deeds: deeds(F), look: LOOK, quiz: { ...S.quiz }, card: S.card, plans: !!S.plans, emblem: EMB, ready: S.ready }),
+  facts: () => ({ played: [...F.played], asked: S.asked.slice(), did: didCards(F), deeds: deeds(F), look: LOOK, quiz: { ...S.quiz }, seg: SEG, plans: !!S.plans, emblem: EMB, ready: S.ready }),
   targets: () => ({ launch: rectOf(launch), turn: rectOf(trayBtn(W.turn)), back: rectOf(trayBtn(W.back)), goOn: rectOf(trayBtn(W.goOn)), cards: [...view.querySelectorAll('.dq-card:not(.is-empty)')].map(rectOf), big: rectOf(view.querySelector('.dq-big')),
     answers: [...view.querySelectorAll('.dq-q .dq-ans')].map((b) => (b.disabled || b.classList.contains('is-fold') ? null : rectOf(b))), hint: rectOf([...document.querySelectorAll('#tray button')].find((b) => /hint/i.test(b.textContent))),
-    skip: rectOf(trayBtn('Skip the questions')), nextQ: rectOf(trayBtn('Next question')), keep: rectOf([...document.querySelectorAll('button')].find((b) => /Keep the card/.test(b.textContent))), hold: rectOf(document.querySelector('#tray [data-instruct="hold"]')),
-    last: rectOf(trayBtn(NEXT || W.toMap)), pick: rectOf(document.querySelector('.next')), outlined: [...document.querySelectorAll('.next')].filter((e) => rectOf(e)).length }),
+    skip: rectOf(trayBtn('Skip the questions')), nextQ: rectOf(trayBtn('Next question')),     last: rectOf(trayBtn(NEXT || W.toMap)), pick: rectOf(document.querySelector('.next')), outlined: [...document.querySelectorAll('.next')].filter((e) => rectOf(e)).length }),
   // measures the show's picture for PROUD-PLAN items 2 and 3: the emblem's box on the screen, and what of the bunting, lanterns, beams and roof lies in it
   measure: () => { const w = view.clientWidth, h = view.clientHeight, cpos = cam.position, inBox = (b, x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
     const pts = []; const tp = show.tube.geometry.attributes.position; show.sky.updateMatrixWorld(); const v = new THREE.Vector3();
@@ -249,12 +237,14 @@ window.fest = { counts: C, get step() { return S.step; }, get busy() { return S.
     BX.setFromObject(crumbs.root); const cy = [BX.min.y, BX.max.y].map((y) => scr(new THREE.Vector3((BX.min.x + BX.max.x) / 2, y, (BX.min.z + BX.max.z) / 2))[1]); const crumbsPx = Math.round(Math.abs(cy[0] - cy[1]));
     return { odd: oddPx, nearestLights: near2, crumbs: crumbsPx, emblem: em, inside: em.x >= 0 && em.y >= 0 && em.x + em.w <= w && em.y + em.h <= h, bunting: bunt, lanterns: lant, roofTop, clocks, faces: Object.fromEntries(['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines'].map((n) => [n, faceOf(people[n])]).concat([['tip', faceOf(tip)]])), h }; },
   protect: () => ({ faces: Object.fromEntries(['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines'].map((n) => [n, faceOf(people[n])])), tall: Object.fromEntries(['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines'].map((n) => [n, tall(people[n])]).concat([['tip', tall(tip)]])),
-    banner: banner && !banner.classList.contains('rolled') && !banner.classList.contains('gone') ? rectIn(banner.querySelector('.cloth')) : null, boards: boards.map(rectIn), signs: signs.map(rectIn) }),
+    banner: banner && !banner.classList.contains('rolled') && !banner.classList.contains('gone') ? rectIn(banner.querySelector('.cloth')) : null, signs: signs.map(rectIn) }),
   cam: () => ({ p: cam.position.toArray(), fov: cam.fov, aspect: cam.aspect }) };
 
 // ---- starting the level, or one step of it (?at=) -----------------------------------------------------------------------------------------------
-setScene(s); start(); glass(DISCOVERIES, { slip: 'top' }); showTitle();
+setScene(s); start(); if (SEG !== 'debrief') glass(DISCOVERIES, { slip: 'top' }); if (!SEG || SEG === 'show') showTitle();
 async function begin() { await wait(0.3);
+  if (SEG === 'debrief') { afterShow(); if (AT_ === 'q1') toQuestions(); else await debrief(); return; }
+  if (SEG === 'farewell') { afterShow(); await classStep(); return; }
   switch (AT_) {
     case 'show': launch.hidden = true; lightShow(); return;
     // proof pictures of the light show (PROUD-PLAN item 2): the drawing held half done, or the finished emblem, seen from the show's camera
@@ -263,8 +253,6 @@ async function begin() { await wait(0.3);
     case 'debrief': case 'debrief-2': await lightShow(true); if (AT_ === 'debrief-2') turnPage(); return;
     case 'q1': case 'q2': case 'q3': { show.go(); show.hang(); show.late(1); S.quizOnly = true; const k = { q1: 'wren', q2: 'ines', q3: 'notices' }[AT_]; const list = S.asked.includes(k) ? S.asked : [...S.asked, k];
       setStep('questions'); const n = list.indexOf(k) + 1; await ask(k, n, list.length); return; }
-    case 'card': case 'card-closed': show.go(); show.hang(); show.late(1); await cardStep(); return;
-    case 'jobs': show.go(); show.hang(); show.late(1); await jobs(true); return;
     case 'class': show.go(); show.hang(); show.late(1); await classStep(); return;
     case 'end': show.go(); show.hang(); show.late(1); await theEnd(); return;
     default: await opening(); }

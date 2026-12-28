@@ -1,9 +1,10 @@
 // The AI Lab start page (start.html): the nineteen parts in three chapters, with what has been done so far. The welcome film was removed for now (owner, 8 Dec 2026).
-// It reads the saved town on this device for the ticks. It sends nothing.
+// It reads the saved town on this device for the ticks. It sends nothing. In the built site build.mjs puts docs/redesign/concepts/explorer/player.js in front of it, which looks
+// whether another child has joined in this browser and then swaps the records and loads the page again (docs/redesign/PART-2-SHARED-PLAN.md, section 7.4).
 // Motion: a live 3D island behind the page (js/home/island.js, loaded after the first paint), Florence as a sprite
 // that waves and points, a strip of the game's build films, and one screen per part that the island glides to.
 // With reduced motion, Save-Data or no WebGL the island is a still picture per part and no film plays.
-import { PARTS, LABEL, SAVE_KEY, progress, partHref, gamesDone, gamesStarted } from './series.js';
+import { PARTS, LABEL, SAVE_KEY, progress, partHref, gamesDone, gamesStarted, onceDone } from './series.js';
 import { GAME, buildLabel } from './version.js';
 import { createFlorence } from './home/florence.js';
 import { startMusic } from './home/music.js';
@@ -14,6 +15,7 @@ let save = null, levels = 0;
 try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { /* storage off: everything shows as not started */ }
 // the new Eco Town game keeps the levels done in its own key (docs/redesign/concepts/game/game.js)
 try { const d = JSON.parse(localStorage.getItem('eco-town-game-1') || '[]'); levels = Array.isArray(d) ? new Set(d.filter((i) => Number.isInteger(i) && i >= 0 && i < 6)).size : 0; } catch { /* nothing remembered */ }
+try { if (onceDone('town', (k) => localStorage.getItem(k))) levels = 6; } catch { /* storage off */ } // completed once: Eco Town stays Done while it is replayed
 // the parts after Eco Town are new games too, each keeping its own record on this device (series.js GAME_DONE): a finished game shows the same Done mark
 let finished = []; try { finished = gamesDone((k) => localStorage.getItem(k)); } catch { /* storage off: nothing finished */ }
 // a game part-way through shows "Carry on" (series.js GAME_STARTED; docs/redesign/START-PAGE-STARTED-STATE.md)
@@ -22,8 +24,16 @@ let started = []; try { started = gamesStarted((k) => localStorage.getItem(k)); 
 const CHAPTERS = { town: ['Chapter 1', 'Build the Future City'], festival: ['Chapter 2', 'Bring the City to Life'], station: ['Chapter 3', 'Build on Mars'] };
 const P = progress(save, true, levels, finished, started); // no welcome film for now: the next thing is the first part not done after the last one finished (series.js progress)
 
+// Game 0, "Start here" (docs/redesign/PART-2-SHARED-PLAN.md, section 7.3). Its words are W-starthere-name and W-sh-card of docs/redesign/concepts/explorer/WORDS-WRITTEN.md
+const INTRO = 'eco-town/concepts/start-here/index.html'; if (new URLSearchParams(location.search).has('start-here')) location.replace(INTRO);
+let intro = null; try { intro = (JSON.parse(localStorage.getItem('explorer.v1') || 'null') || {}).startHere || null; } catch { /* storage off: not done */ }
+const introNext = !intro && PARTS.every((p) => P[p.id] === 'new' || P[p.id] === 'soon'); if (introNext) P.next = null;
+const introCard = `<section class="chapter" data-shot="town"><a class="card part nonum${introNext ? ' next' : ''}${intro === 'done' ? ' done' : ''}" data-part="start" href="${INTRO}">
+  <span class="nexttag">Next</span><img class="intro" src="img/home/start-here.webp" alt="" width="800" height="450"><h3>Start here</h3><div class="more"><div><p>Meet Florence and find out how to work with an AI, in five minutes.</p></div></div>
+  <div class="row2"><span class="state ${intro === 'done' ? 'done' : 'new'}" data-state="start">${LABEL[intro === 'done' ? 'done' : 'new']}</span><span class="arrow" aria-hidden="true">→</span></div></a></section>`;
+
 const chapHead = (p) => (CHAPTERS[p.id] ? `<div class="slot"><h2 class="chap"><span>${esc(CHAPTERS[p.id][0])}</span>${esc(CHAPTERS[p.id][1])}</h2>` : '');
-document.querySelector('[data-parts]').innerHTML = PARTS.map((p, i) => `<section class="chapter" data-shot="${p.id}" style="--i:${i}">${chapHead(p)}<a class="card part${typeof p.n === 'number' ? '' : ' nonum'}${p.soon ? ' soon' : ''}${P.next === p.id ? ' next' : ''}${P[p.id] === 'done' ? ' done' : ''}" data-part="${p.id}"${p.soon ? ' aria-disabled="true"' : ` href="${partHref(p, GAME)}"`}>
+document.querySelector('[data-parts]').innerHTML = introCard + PARTS.map((p, i) => `<section class="chapter" data-shot="${p.id}" style="--i:${i}">${chapHead(p)}<a class="card part${typeof p.n === 'number' ? '' : ' nonum'}${p.soon ? ' soon' : ''}${P.next === p.id ? ' next' : ''}${P[p.id] === 'done' ? ' done' : ''}" data-part="${p.id}"${p.soon ? ' aria-disabled="true"' : ` href="${partHref(p, GAME)}"`}>
   ${typeof p.n === 'number' ? `<span class="num" aria-hidden="true">${p.n}</span>` : ''}<span class="nexttag">Next</span>
   <h3>${esc(p.title)}</h3>${p.time ? `<span class="time">${esc(p.time)}</span>` : ''}<div class="more"><div><p>${esc(p.blurb)}</p></div></div>
   <div class="row2"><span class="state ${P[p.id]}" data-state="${p.id}">${esc(p.id === 'town' && P.town === 'started' && P.townNote ? `▶ ${P.townNote}` : p.id === 'town' && P.town === 'started' ? '▶ Carry on building' : LABEL[P[p.id]])}</span>${p.soon ? '' : '<span class="arrow" aria-hidden="true">→</span>'}</div></a>${chapHead(p) ? '</div>' : ''}</section>`).join('');

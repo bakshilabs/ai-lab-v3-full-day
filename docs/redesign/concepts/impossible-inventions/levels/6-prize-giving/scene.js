@@ -41,6 +41,7 @@ export const PLACE = {
   pPopper: [SX - 2.95, 0, FRONT + 0.6], pPickle: [SX - 1.15, 0, FRONT + 1.75], pBoard: [SX - 0.15, 0, FRONT + 1.7], tripod: [SX - 1.31, 0, FRONT + 4.01],   // moved with the photograph's eye (round 2 item 2)
  
   ...(TUNE.place || {}) };
+export const POSTCARD_SHIFT = 0;   // how far down the row stands in the postcard's copy of the photograph
 export const DUR = 6;   // the bedtime ride
 const lerp = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k), cl = (k) => Math.max(0, Math.min(1, k)), seg = (t, a, b) => cl((t - a) / (b - a));
 const STAIRWAY = (w) => w === 'crawler' || w === 'carpet';
@@ -214,9 +215,17 @@ export function makeWorld(o = {}) {
       const [fx, fy] = focus ? toView(focus) : [W / 2, H * 0.5]; const ch = H * 0.9, cw = Math.min(W, ch * w / h); const cx = Math.max(0, Math.min(W - cw, fx - cw / 2)), cy = Math.max(0, Math.min(H - ch, fy - ch / 2));
       const o2 = document.createElement('canvas'); o2.width = w; o2.height = h; o2.getContext('2d').drawImage(c, cx * k, cy * k, cw * k, ch * k, 0, 0, w, h); return o2.toDataURL('image/jpeg', 0.82); } catch (e) { return ''; } }
 
+  // the postcard's copy of the photograph: the same moment and camera in a picture of the postcard's own shape, so that everybody in the row is in it.
+  // setViewOffset() sets the camera's shape to a square, so the shape is given again after it: the people are as tall as they are.
+  // It is drawn in a corner of the canvas and copied at once; the next picture of the game draws over it
+  function snapWhole(w = 840, h = 540) { const W = view.clientWidth, H = view.clientHeight, was = cam.aspect; try { const vh = Math.min(H, W * h / w), vw = vh * w / h, c = renderer.domElement, k = c.width / W;
+      renderer.setRenderTarget(null); renderer.setViewport(0, 0, vw, vh); cam.aspect = w / h; s.camera(cam); cam.aspect = w / h; cam.setViewOffset(1, 1, 0, -POSTCARD_SHIFT / 2, 1, 1); cam.aspect = w / h; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); renderer.render(s.scene, cam);
+      const o2 = document.createElement('canvas'); o2.width = w; o2.height = h; o2.getContext('2d').drawImage(c, 0, (H - vh) * k, vw * k, vh * k, 0, 0, w, h); return o2.toDataURL('image/jpeg', 0.8); } catch (e) { return ''; }
+    finally { renderer.setViewport(0, 0, W, H); cam.aspect = was; s.camera(cam); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); } }
+
   s.tick = (t, dt) => { yard.tick(t, dt); if (inv) inv.tick(t, dt); winPickle.tick(t, dt);
     for (const l of lanterns) l.rotation.z = Math.sin(t * 1.3 + l.position.x) * 0.08; };
-  return { s, yard, F, setInvention, get inv() { return inv; }, pose, restPose, stageView, photoView, towerCast, setCam, camNow, mixCam, camOf, anchors, measure, snap, drawName, nameBoard, tripod, flashBulb, C,
+  return { s, yard, F, setInvention, get inv() { return inv; }, pose, restPose, stageView, photoView, towerCast, setCam, camNow, mixCam, camOf, anchors, measure, snap, snapWhole, drawName, nameBoard, tripod, flashBulb, C,
     followBed, loftCam, T_IN };
 }
 export function toView(v) { const r = view.getBoundingClientRect(); const [x, y] = project(v.x, v.y, v.z, r); return [x - r.left, y - r.top]; }

@@ -2,11 +2,9 @@
 // On the Grid Hall's roof at 19:00 on the evening after the storm, the child opens the three places where the Forecaster's guess and the real shift
 // parted, takes the keeper's lantern, turns to the east and sends the evening's light to the five other towns of chapter 1, and the chapter ends on the
 // world map. The round pictures are drawn fresh from the shared city and the child's own record (shift.js); nothing is read from a stored image.
-// Every word on the screen is a placeholder from the brief; the few the brief does not give are listed in QUESTIONS.md.
+// The words come from the brief and from the writer's files in ../../game/; the few the brief does not give are listed in QUESTIONS.md.
 import { $, ui, btn, says, setPlace, esc, setTray } from '../../../level-kit/shell.js';
 import { hold } from '../../../instruct/instruct.js';
-import { factCard, WORDS as DW } from '../../../discovery/discovery.js';
-import { DISCOVERIES } from '../../city/discoveries.js';
 import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, renderer, tw, wait, SPEED, drawSky } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildCity } from '../../city/city.js';
@@ -16,6 +14,9 @@ import { readShift } from './shift.js';
 import { runDebrief, recordFor } from './debrief-pc.js';
 import { buildWorld, TOWNS, wx, wz } from '../../../city-streets/journey/world.js';
 
+// (game/PART-2-PLAN.md section 7.1) ?seg=debrief plays the three reasons, the Mission Debrief and Florence's three questions; ?seg=farewell plays the keeper's
+// lantern, the five towns and the world map. Without it both play, one after the other, so that the level can be checked by itself
+const SEG = QS.get('seg');
 const PART = '6-closing', LEVEL = 6, NEXT = QS.get('next'), FRAMED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
 setPlace({ number: 6, town: 'Power City,', level: 'Lights On', label: '' });
 
@@ -39,7 +40,6 @@ const W = {
   has: (name) => `${name} has its light.`,
   waiting: (n) => `${['No', 'One', 'Two', 'Three', 'Four', 'Five'][n]} ${n === 1 ? 'town is' : 'towns are'} still waiting. Click another.`,
   six: 'Six towns, and every one of them alight. You planned the land, the streets, the sky, the farm and the river, and now you keep the lights on for all of them.',
-  jobs: ['A weather forecaster uses patterns and measurements to say what the weather will probably do.', 'An electrical engineer plans how power gets to homes, trams and hospitals.', 'A wind turbine technician looks after turbines and mends them.'],
   seeMap: 'See the world map',
   chapter: 'Chapter 1 is complete. You built the future city.',
   map: 'The future city is built and running. Next, we bring it to life.',
@@ -255,25 +255,23 @@ function openReason(R) { if (step !== 'reasons' || R.opened) return; R.opened = 
 const waitFor = (f, max) => new Promise((res) => { const t0 = performance.now(); const go = () => { if (f() || performance.now() - t0 > max * 1000 / SPEED) res(); else requestAnimationFrame(go); }; go(); });
 async function afterReasons(R) { step = 'reasonsDone'; busy(true); const me = R.port; await waitFor(() => me.k < 0 || me.k >= 1, 3.6); await wait(0.6); busy(false);
   // (BACKLOG-PLAN section 9.6) W.three stays, with one "Next", until the child goes on to the Mission Debrief
-  await hold([W.three], { say: (ps) => say(...ps), tray: (els) => setTray(els), button: (l, c, fn) => btn(l, c, fn) }); setTray([]); await debriefPart();
-  // (BACKLOG-PLAN section 2.1; shared plan 1.6) the fact card after the three questions and before the farewell; when it is still face down and Florence
-  // has not said so before, she says it once
-  try { const fc = await factCard(DISCOVERIES, { finished: true, button: (label, onClick) => btn(label, 'sun', onClick) }); if (fc === 'closed') { say((DISCOVERIES.words || {}).closedCard || DW.closedCard); await wait(3); } } catch (e) { /* the card is a small extra */ }
-  lanternReady(); }
+  await hold([W.three], { say: (ps) => say(...ps), tray: (els) => setTray(els), button: (l, c, fn) => btn(l, c, fn) }); setTray([]); await debriefPart(); afterQuestions(); }
+// the game page is told when the questions are over; the rewards then take this page's place, and the farewell is opened after them
+function afterQuestions() { tell('asked'); if (SEG === 'debrief') { step = 'asked'; say(); return; } lanternReady(); }
 // (joined game, 7 Dec 2026) the Mission Debrief and Florence's three questions come after the three reasons and before the keeper's lantern
 // (docs/redesign/DEBRIEF-AND-QUIZ.md, game 6). ?record=sample | poor | none and ?at=debrief | q1 | q2 | q3 are for checking only
-function debriefPart(first = 0) { const which = QS.get('record');
+function debriefPart(first = 0, withBoard = true) { const which = QS.get('record');
   // PROUD-PLAN item 22: when the debrief board opens, the three round pictures, their captions and their threads fade out in 0.4 seconds and do not come back
   for (const R of REASONS) { const P0 = R.port; for (const e of [P0.el, P0.thread]) { e.style.transition = 'opacity .4s ease'; e.style.opacity = '0'; }
     setTimeout(() => { P0.open = false; P0.el.classList.remove('open'); P0.el.classList.add('gone'); P0.thread.style.display = 'none'; }, 400); }
-  return runDebrief({ view, say: (ps) => say(ps), onStep: (n) => { step = n; }, rec: recordFor(which, readRec()), col: COL, happened: W.three, wait, first,
+  return runDebrief({ view, say: (ps) => say(ps), onStep: (n) => { step = n; }, rec: recordFor(which, readRec()), col: COL, happened: W.three, wait, first, withBoard, onBoardDone: () => tell('debriefed'),
     keep: (quiz) => { if (!which) writeRec((r) => { r.quiz = quiz; }); },
     reward: () => { ring1K = 0; beaconK = Math.max(beaconK, 1.6); snd.chime(1); } }); }
 
 // ---- step 3: the keeper's lantern -------------------------------------------------------------------------------------------------------------------
 const LRING = mkRing(false, () => takeLantern()); LRING.dataset.thing = 'lantern';
 let lanFly = -1; const LAN_FROM = new THREE.Vector3(), LAN_TO = new THREE.Vector3(city.beacon.position.x, ROOF + 2.9, city.beacon.position.z);
-function lanternReady() { step = 'lantern'; AM.pose('hold'); snd.lightOn(); say(W.three, W.lantern); setTimeout(() => { if (step === 'lantern') { LRING.classList.remove('gone'); busy(false); } }, 500 / SPEED); }
+function lanternReady() { step = 'lantern'; AM.pose('hold'); snd.lightOn(); say(W.lantern); setTimeout(() => { if (step === 'lantern') { LRING.classList.remove('gone'); busy(false); } }, 500 / SPEED); }
 async function takeLantern() { if (step !== 'lantern') return; step = 'lanternGo'; moveOn('take the lantern'); LRING.classList.add('gone'); busy(true); snd.lightOn();
   // the lantern rises to the beacon behind the camera; the beacon doubles in brightness and sends one slow ring of light out over the city
   LAN_FROM.copy(lanAt()); LAN.position.copy(LAN_FROM); AML.visible = false; LAN.visible = true; lanFly = 0; await tw(1.8, (k) => { lanFly = k; }); LAN.visible = false; lanFly = -1;
@@ -303,22 +301,15 @@ async function lightTown(T) { if (step !== 'towns' || T.order >= 0) return; deci
   const left = 5 - lit; say(W.has(T.name), left ? W.waiting(left) : '');
   await wait(3); T.port.size = 86; if (left === 0) sixAlight(); }
 
-// ---- step 5 and 6: six towns alight, and the people who do this work ---------------------------------------------------------------------------------------
+// ---- step 5: six towns alight, then the button to the world map ---------------------------------------------------------------------------------------
 async function sixAlight() { if (step !== 'towns') return; step = 'six'; busy(true); TW.pulse(); beaconK = 2.6; waveK = 0; jingle(); snd.chime(1); say(W.six);
   for (const p of [FAM.a, FAM.b, FAM.o, FAM.y, AM]) p.cheer(2.6); city.flow('homes', 8); city.flow('ridge', 8);
-  await wait(3.4); step = 'jobs'; const cards = document.createElement('div'); cards.className = 'jobs';
-  const ICON = [ // small pictures: a weather mast with a cloud, a plan of power lines to a home, and a turbine with a spanner
-    '<svg viewBox="0 0 48 48"><rect x="22" y="14" width="4" height="30" fill="#8a7a5c"/><path d="M10 20a8 8 0 0 1 14-6 7 7 0 0 1 13 3 6 6 0 0 1-1 12H12a6 6 0 0 1-2-9z" fill="#e8eef6" stroke="#1f2a44" stroke-width="2"/><path d="M30 8l10-4" stroke="#1f2a44" stroke-width="2"/></svg>',
-    '<svg viewBox="0 0 48 48"><path d="M6 38V22l10-8 10 8v16z" fill="#fff6e2" stroke="#1f2a44" stroke-width="2"/><rect x="12" y="26" width="7" height="6" fill="#ffb469"/><path d="M26 20h16M34 20v20M28 40h12" stroke="#1f2a44" stroke-width="2"/><circle cx="42" cy="20" r="3" fill="' + COL + '" stroke="#1f2a44" stroke-width="1.5"/></svg>',
-    '<svg viewBox="0 0 48 48"><rect x="21" y="18" width="4" height="26" fill="#f2f2ee" stroke="#1f2a44" stroke-width="1.5"/><circle cx="23" cy="16" r="3" fill="#f2f2ee" stroke="#1f2a44" stroke-width="1.5"/><path d="M23 16L12 6M23 16l14-2M23 16l-3 13" stroke="#1f2a44" stroke-width="3" stroke-linecap="round"/><path d="M34 34l8 8M36 30a4 4 0 1 0 4 4" stroke="#c8963e" stroke-width="3" fill="none"/></svg>'];
-  W.jobs.forEach((txt, i) => { const c = document.createElement('div'); c.className = 'job'; c.innerHTML = `${ICON[i]}<span>${esc(txt)}</span>`; c.onclick = () => { c.classList.remove('tilt'); void c.offsetWidth; c.classList.add('tilt'); snd.click(); }; cards.append(c); });
-  document.querySelector('.band').classList.add('jobsband'); ui({ say: [W.six], tray: [cards] }); say(W.six);
-  setTimeout(() => { const b = btn(W.seeMap, 'sun', seeMap); b.dataset.go = 'map'; ui({ say: sayNow, tray: [cards, b] }); busy(false); }, 700 / SPEED); }
+  await wait(3.4); step = 'sixDone'; const b = btn(W.seeMap, 'sun', seeMap); b.dataset.go = 'map'; ui({ say: sayNow, tray: [b] }); busy(false); }
 
 // ---- step 7: the chapter ends on the world map ------------------------------------------------------------------------------------------------------------
 let MAP = null;
-async function seeMap() { if (step !== 'jobs') return; step = 'mapGo'; moveOn('see the world map'); busy(true); ui({ say: sayNow, tray: [] }); $('fade').classList.remove('gone'); $('fade').classList.add('in'); await new Promise((r) => setTimeout(r, 700));
-  for (const e of OV.querySelectorAll('.ring, .rname, .port')) { e.classList.remove('open', 'lit'); e.classList.add('gone'); } for (const T of TW.list) T.port.open = false; THREADS.style.display = 'none'; document.querySelector('.band').classList.remove('jobsband');
+async function seeMap() { if (step !== 'sixDone') return; step = 'mapGo'; moveOn('see the world map'); busy(true); ui({ say: sayNow, tray: [] }); $('fade').classList.remove('gone'); $('fade').classList.add('in'); await new Promise((r) => setTimeout(r, 700));
+  for (const e of OV.querySelectorAll('.ring, .rname, .port')) { e.classList.remove('open', 'lit'); e.classList.add('gone'); } for (const T of TW.list) T.port.open = false; THREADS.style.display = 'none';
   MAP = buildMap(); setScene(MAP.s); cam.far = 3000; cam.updateProjectionMatrix(); step = 'map'; $('fade').classList.remove('in'); $('fade').classList.add('gone');
   writeRec((r) => { const d = Array.isArray(r.done) ? r.done : []; if (!d.includes(LEVEL)) d.push(LEVEL); r.done = d; }); tell('end');
   jingle(); say(W.map); const t = document.createElement('div'); t.className = 'chapter'; t.textContent = W.chapter; t.onclick = () => { t.classList.remove('wig'); void t.offsetWidth; t.classList.add('wig'); snd.chime(0.8); }; OV.append(t);
@@ -354,7 +345,7 @@ let frame = 0;
 s.tick = (t, dt) => { city.tick(t, dt); TW.tick(t, dt); tickLines(t, dt); tickRings(dt); frame++;
   // the beacon behind the camera: doubled once the keeper's lantern reaches it
   // (in the east view the beacon stands just outside the picture, so its glow is kept soft there and does not wash over Amara)
-  const east = ['towns', 'six', 'jobs'].includes(step); city.beacon.visible = !east;
+  const east = ['towns', 'six', 'sixDone'].includes(step); city.beacon.visible = !east;
   floodCover.visible = east; for (const b of floodBeams) b.visible = !east;   // PROUD-PLAN round 2, item 7: no white lamp in the view of the towns
   // PROUD-PLAN round 2, item 7 (= round 1, item 25): Amara and the four of the family smile from the first picture of the closing to the last
   for (const p of [AM, FAM.a, FAM.b, FAM.o, FAM.y]) p.smile(1);
@@ -381,7 +372,7 @@ function layout(t, dt) { const Wv = view.clientWidth, Hv = view.clientHeight;
       P0.el.style.left = `${xs[i] - (gap - 16) / 2}px`; P0.el.style.top = `${y0}px`; if (P0.open) { P0.thread.style.display = ''; P0.thread.setAttribute('x1', xs[i]); P0.thread.setAttribute('y1', y0 + h); P0.thread.setAttribute('x2', pts[i][0]); P0.thread.setAttribute('y2', pts[i][1] - 30); } }); }
   if (step === 'lantern' || step === 'lanternGo') { const [x, y] = toPx(LAN.visible ? LAN.position : lanAt()); LRING.style.left = `${x}px`; LRING.style.top = `${y}px`; }
   // the towns: a ring over each, its name beside it, and its round picture above it once it is lit
-  if (['towns', 'six', 'jobs', 'turn'].includes(step)) for (const T of TW.list) { const [x, y] = toPx(new THREE.Vector3(...T.ring)); T.ringEl.style.left = `${x}px`; T.ringEl.style.top = `${y}px`;
+  if (['towns', 'six', 'sixDone', 'turn'].includes(step)) for (const T of TW.list) { const [x, y] = toPx(new THREE.Vector3(...T.ring)); T.ringEl.style.left = `${x}px`; T.ringEl.style.top = `${y}px`;
     T.nameEl.style.left = `${clamp(x - T.nameEl.offsetWidth / 2, 6, Wv - 6 - T.nameEl.offsetWidth)}px`; T.nameEl.style.top = `${y + 42}px`;
     const P0 = T.port, cur = parseFloat(P0.lens.style.width) || P0.size, sz = cur + (P0.size - cur) * Math.min(1, dt * 6); P0.lens.style.width = P0.lens.style.height = `${sz}px`; P0.el.style.left = `${x - sz / 2 - 5}px`; P0.el.style.top = `${Math.max(74, y - 44 - sz)}px`; }
   // the round pictures move while they open, and the small town pictures stay alive (one each few frames)
@@ -421,12 +412,14 @@ const pc = window.pc = { ready: false, log: [], counts: C, get step() { return s
 const AT = QS.get('at');
 setScene(s); start();
 requestAnimationFrame(async () => { pc.ready = true;
+  // the farewell, and the questions of a child who left during them, begin on the roof with the ribbon held out and nothing else of the three reasons
+  if (SEG === 'farewell' || (SEG === 'debrief' && AT === 'q1')) { ribbonK = 1; setTimeout(() => $('fade').classList.add('gone'), 300); if (SEG === 'farewell') { ui({ say: [], tray: [] }); lanternReady(); } else { await debriefPart(0, false); afterQuestions(); } return; }
   if (!AT) { begin(); return; }
   $('fade').classList.add('gone'); ribbonK = 1; step = 'reasons'; for (const R of REASONS) { R.opened = true; R.port.open = true; R.port.el.classList.remove('gone'); R.port.k = 0; } openedN = 3;
   if (AT === 'reasons') { say(W.three); return; }
-  if (AT === 'debrief' || /^q[123]$/.test(AT)) { await debriefPart(AT === 'debrief' ? 0 : +AT[1] - 1); lanternReady(); return; }
+  if (AT === 'debrief' || /^q[123]$/.test(AT)) { await debriefPart(AT === 'debrief' ? 0 : +AT[1] - 1, AT === 'debrief'); afterQuestions(); return; }
   if (AT === 'lantern') { lanternReady(); return; }
   for (const R of REASONS) { R.port.el.classList.remove('open'); R.port.el.classList.add('gone'); R.port.open = false; } ribbonK = 0; s.eye = [...EYE2]; s.at = atOf(V2, EYE2); s.fov = V2.fov; for (const [key, p] of [['a', FAM.a], ['o', FAM.o], ['b', FAM.b], ['amara', AM]]) stand(p, SPOT2[key], EYE2); FAM.o.pose('stand'); AM.pose('stand'); shoulders(); F.root.visible = false; AML.visible = false; beaconK = 2;
   step = 'towns'; for (const T of TW.list) { T.ringEl.classList.remove('gone'); T.nameEl.classList.remove('gone'); } counter(1); say(W.turn);
   if (AT === 'towns') return; for (const id of ORDER) lightTown(TW.byId(id));
-  if (AT === 'lit') return; if (AT === 'map') { await waitFor(() => step === 'jobs', 30); seeMap(); } });
+  if (AT === 'lit') return; if (AT === 'map') { await waitFor(() => step === 'sixDone', 30); seeMap(); } });

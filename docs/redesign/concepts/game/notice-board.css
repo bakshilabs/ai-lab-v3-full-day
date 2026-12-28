@@ -22,6 +22,8 @@ body.debrief .tray .btn.sun { margin-left: auto; }
 .et-pin.et-tl { left: 7px; top: 7px; } .et-pin.et-tr { right: 7px; top: 7px; background: #3f78b5; } .et-pin.et-bl { left: 7px; bottom: 7px; background: #2e9b5a; } .et-pin.et-br { right: 7px; bottom: 7px; background: #ff8fbe; }
 .et-paper .dq-title { margin-left: 14px; font-size: 26px; }
 .et-paper .dq-head { font-size: 19px; }
+/* release check, 28 Dec 2026: the raised edge of the cards reaches 6 pixels below them, so the sentence under them stands 14 pixels lower (the general rule for paragraphs had taken its margin away) */
+.et-paper .dq-col > .dq-note { margin-top: 14px; }
 
 /* ---- the pictures on the cards, made from the child's record ---------------------------------------------------------------------------------- */
 .et-tag { display: flex; align-items: center; gap: 7px; }

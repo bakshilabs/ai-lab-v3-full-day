@@ -7,6 +7,7 @@ import { $, ui, btn, says, setPlace, esc, setTray } from '../../../level-kit/she
 import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../city/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';   // reading aloud, started by the child (Part 2)
 import { THREE, newScene, setScene, start, hitBox, QS, cam, view, canvas, SPEED, tw } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildCity, COLOURS, PLACES } from '../../city/city.js';
@@ -259,16 +260,20 @@ const canChange = () => step === 'example' || ((step === 'hold' || step === 'sta
 const sidesSeen = { made: false, used: false };
 function sidesCheck(d0) { if (!['run', 'hold', 'starting'].includes(step)) return; const d1 = sidesNow().diff; if (Math.abs(d1) >= Math.abs(d0)) return;
   if (d0 >= 2) sidesSeen.made = true; if (d0 <= -2) sidesSeen.used = true; if (sidesSeen.made && sidesSeen.used) found(DISCOVERIES, 'balance.sides', { at: hubAt() }); }
+// balance.actions (game/PART-2-PLAN.md section 3): within one real evening the tap turned to "Pour from the jars" or "Fill the jars", and one of the
+// three things made to wait or come back; awarded at the second of the two kinds. startRun() begins a new count for each evening
+const kindsSeen = { tap: false, thing: false };
+function actionSeen(kind, el) { if (!['run', 'hold', 'starting'].includes(step)) return; kindsSeen[kind] = true; if (kindsSeen.tap && kindsSeen.thing) found(DISCOVERIES, 'balance.actions', { at: el }); }
 const hubAt = () => { const r = OV.getBoundingClientRect(); return [r.left + L.c, r.top + L.beamY]; };
 function thingClick(n) { acted(); if (!canChange()) { nudge(RINGS[n], 'lift', 300); snd.click(); return; }
-  const d0 = sidesNow().diff; R.things[n] = !R.things[n]; sidesCheck(d0); decide(`${n} ${R.things[n] ? 'on' : 'off'} at ${clockText()}`); showThings(); const on = R.things[n];
+  const d0 = sidesNow().diff; R.things[n] = !R.things[n]; sidesCheck(d0); actionSeen('thing', RINGS[n]); decide(`${n} ${R.things[n] ? 'on' : 'off'} at ${clockText()}`); showThings(); const on = R.things[n];
   if (on) { snd.click(); setTimeout(() => snd.lightOn(), 90); } else snd.lightsOut();
 }
 function tapClick(t) { acted(); if (!canChange()) { nudge(PLATES[t], 'lift', 300); snd.click(); return; }
   if (t === 'fill' && R.jars >= S.JARS_MAX - 1e-6) { R.tap = 'rest'; showTap(); clunk('full'); return; }
   if (t === 'pour' && R.jars <= 1e-6) { R.tap = 'rest'; showTap(); clunk('empty'); return; }
   if (R.tap === t) { nudge(PLATES[t], 'lift', 300); snd.tick(); return; }
-  const d0 = sidesNow().diff; R.tap = t; sidesCheck(d0); decide(`tap ${t} at ${clockText()}`); showTap(); snd.tick(); beep(t === 'rest' ? 440 : t === 'fill' ? 520 : 360, 0.14, 'triangle', 0.06);
+  const d0 = sidesNow().diff; R.tap = t; sidesCheck(d0); if (t !== 'rest') actionSeen('tap', PLATES[t]); decide(`tap ${t} at ${clockText()}`); showTap(); snd.tick(); beep(t === 'rest' ? 440 : t === 'fill' ? 520 : 360, 0.14, 'triangle', 0.06);
   // (section 7.3, point 6) the evening's own sentence comes back when the tap is next moved after a clunk
   if (step === 'run' && (baseSay[0] === W.full || baseSay[0] === W.empty)) setBase([eveSay()]);
   if (t === 'fill') fillDone(); }
@@ -358,7 +363,7 @@ function hungLayout() { if (!L) return; HUNG.innerHTML = ''; const kept = runs.f
 function resetRun(evName, withRibbon) { ev = evName; ribbon = withRibbon; R = S.newRun(ev); fine = []; clockOn = false; lastHour = -1; state = 'level'; exDrop = 0;
   showThings(); showTap(); city.setJars(R.jars, true); dClock.textContent = '17:00'; city.setHour(17); lastSetHour = 17;
   RIB.classList.toggle('on', ribbon); NOWM.classList.toggle('on', true); if (ribbon) makeRibbon(); else { RIB.innerHTML = ''; CARDS.length = 0; } F.eyeOn(ribbon ? 1 : 0); nowAt = -2; placeNow(); drawPaper(); }
-function startRun(evName, withRibbon) { busy(false); resetRun(evName, withRibbon); runN++; resBand(false);
+function startRun(evName, withRibbon) { busy(false); kindsSeen.tap = kindsSeen.thing = false; resetRun(evName, withRibbon); runN++; resBand(false);
   setBase([eveSay()]); runBand(); step = 'run'; clockOn = true; lastHour = 0; F.print && F.print(0.6, 1.2); snd.tick(); }
 // (section 7.3, point 6) Florence's sentence no longer changes with the hour; on the first evening with the forecast, once 20:00 has passed,
 // the 20:00 card carries a second, bright line of what really happened (point 5), and it stays for the rest of the evening
@@ -394,9 +399,8 @@ function resultStep(run) { step = 'result'; busy(false);
   if (!hadFc) col.append(btn(W.playFc, 'sun', () => go(() => forecastPages())), again);
   else if (!hadParade) col.append(btn(W.parade, 'sun', () => go(() => paradePage())), again);
   else col.append(btn(W.keep, 'sun', keepSteadiest), again, btn(W.other, 'sun', () => go(() => startRun(ev === 'first' ? 'parade' : 'first', true), true)));
-  setBase(words); resBand(true); ui({ say: baseSay, tray: [paper, col] });
+  setBase(words); resBand(true); ui({ say: baseSay, tray: [paper, col] }); speakable(paper);
   Promise.all([delay(1700), animsDone(paper)]).then(() => { if (step !== 'result') return; step = 'choose'; paper.classList.add('done');
-    if (run.ribbon && run.ev === 'first' && runs.some((r) => !r.ribbon)) found(DISCOVERIES, 'balance.compare', { at: HUNG.querySelector('.hline') || HUNG });
     if (run.level >= 5 && run.lamps >= S.PLANTS_NEED) found(DISCOVERIES, 'balance.both', { at: paper });
     col.style.visibility = 'visible'; col.querySelectorAll('.btn').forEach((b) => { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }); snd.tick(); }); }
 function go(fn, decision = false) { if (step !== 'choose') return; step = 'between'; acted(); if (decision) decide('play another evening'); else C.moveOn++; beep(520, 0.08); fn(); }

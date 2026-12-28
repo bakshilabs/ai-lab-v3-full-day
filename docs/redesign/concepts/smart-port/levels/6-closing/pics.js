@@ -1,5 +1,5 @@
 // The small pictures of the closing, made from the record: the evidence cards of the Mission Debrief, the pictures of Florence's three questions,
-// the photograph from the city, the five round portraits and the three jobs. They are drawings in the port's block style. Words inside a picture
+// the photograph from the city, the five round portraits. They are drawings in the port's block style. Words inside a picture
 // are only the words the levels themselves showed (a slip, a bubble, a tag, a digital clock), at 14 pixels or more where the picture is shown.
 import { FLAG_COLOUR } from './words.js';
 import { TRIM } from '../../port/agents.js';
@@ -158,15 +158,9 @@ export function photoPic(f) { const W = 420, H = 300, what = f.inside;
     ${kid(60, '#ec6a52', held(0))}${kid(232, '#4f9a3f', held(1))}${kid(258, '#7f5ac2', held(2))}
     ${Array.from({ length: 10 }, (_, i) => `<circle cx="${(i * 41 + 12) % 390}" cy="${(i * 13 + 6) % 60}" r="1.4" fill="#fff"/>`).join('')}</g>`, 'A photograph of box 07 under the clock tower of City Streets', 'cl-photo-svg'); }
 
-// ---- the five round portraits and the three jobs -------------------------------------------------------------------------------------------------
+// ---- the five round portraits --------------------------------------------------------------------------------------------------------------------
 export const portrait = (name) => `<svg viewBox="-55 -55 110 110" class="cl-face" aria-hidden="true"><circle r="52" fill="#26365e"/><circle r="52" fill="none" stroke="${TRIM[name]}" stroke-width="5" opacity=".9"/>
   <g transform="translate(0 6)"><rect x="-30" y="-30" width="60" height="50" rx="16" fill="#f2f4f6" stroke="${INK}" stroke-width="3"/><rect x="-22" y="-22" width="44" height="28" rx="8" fill="#1d2433"/>
   <g class="cl-eyes"><circle cx="-10" cy="-8" r="5.5" fill="#bff3ff"/><circle cx="10" cy="-8" r="5.5" fill="#bff3ff"/></g><path d="M-8 0q8 5 16 0" stroke="#bff3ff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
   <rect x="-30" y="14" width="60" height="7" fill="${TRIM[name]}"/>${name === 'atlas' ? '<circle cx="-36" cy="-4" r="9" fill="#c99a48" stroke="#1f2a44" stroke-width="2"/><circle cx="36" cy="-4" r="9" fill="#c99a48" stroke="#1f2a44" stroke-width="2"/>' : ''}
   <circle cx="0" cy="-40" r="${name === 'beacon' ? 9 : 6}" fill="${name === 'beacon' ? '#e8fbff' : TRIM[name]}" stroke="${INK}" stroke-width="2"/></g></svg>`;
-export const JOB_LOOK = [{ hat: '#f4f2ec', peak: '#1d2a4a', coat: '#22315a', skin: '#f6d8bd' }, { hat: '#ec7a2c', peak: '#ec7a2c', coat: '#ec7a2c', skin: '#9a643f' }, { hat: '#1f7f86', peak: '#1f7f86', coat: '#1f7f86', skin: '#d39a6c' }];
-export const jobFace = (k) => { const L = JOB_LOOK[k]; return `<svg viewBox="-40 -40 80 92" class="cl-jobface" aria-hidden="true"><circle r="38" cy="4" fill="#26365e"/>
-  <path d="M-30 52q0 -30 30 -30t30 30z" fill="${L.coat}" stroke="${INK}" stroke-width="2.4"/>${k === 1 ? '<path d="M-26 40h52" stroke="#f4f2ec" stroke-width="4"/>' : ''}
-  <circle cy="-2" r="16" fill="${L.skin}" stroke="${INK}" stroke-width="2.4"/><circle cx="-6" cy="-3" r="2" fill="${INK}"/><circle cx="6" cy="-3" r="2" fill="${INK}"/><path d="M-5 5q5 4 10 0" stroke="${INK}" stroke-width="2" fill="none"/>
-  ${k === 1 ? `<path d="M-18 -10q18 -20 36 0z" fill="${L.hat}" stroke="${INK}" stroke-width="2.4"/><path d="M-21 -10h42" stroke="${INK}" stroke-width="2.4"/>` : `<path d="M-17 -12h34v-8a17 8 0 0 0 -34 0z" fill="${L.hat}" stroke="${INK}" stroke-width="2.4"/><path d="M-19 -12h30l6 4h-36z" fill="${L.peak}" stroke="${INK}" stroke-width="1.6"/>`}
-  <g class="cl-hand"><circle cx="26" cy="22" r="6" fill="${L.skin}" stroke="${INK}" stroke-width="2"/></g></svg>`; };

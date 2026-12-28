@@ -1,2 +1,3 @@
-// The owner's approved mission briefing, word for word (DIRECTION.md, section 6; play.mjs compares it with ../../WORDS-WRITTEN.md).
-export const BRIEFING = 'Growing food on Mars is quite an adventure. Florence will help your greenhouse learn, but you must decide what a successful harvest looks like.';
+// The approved briefing stands with the other shared data, in ../../game/rewards-data.js.
+import { REWARDS } from '../../game/rewards-data.js';
+export const BRIEFING = REWARDS.briefing;

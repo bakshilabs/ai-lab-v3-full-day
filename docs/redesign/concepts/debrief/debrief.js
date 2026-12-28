@@ -14,6 +14,7 @@
 //   note     the game's soft note (for the kit: () => beep(560, 0.09)); ding: the game's ding (for the kit: chime)
 // EVERY WORD BELOW IS A PLACEHOLDER from the plan. A game may give its own words in `words`.
 
+import { speaker } from '../explorer/speak.js';   // the speaker button of the board and of each question (reading aloud)
 let ENV = {};
 // use(env) keeps the things above for every later call, so that a game sets them once
 export const use = (env) => { ENV = { ...ENV, ...env }; return ENV; };
@@ -58,6 +59,7 @@ export function board({ title = 'Mission Debrief', frame, columns = [], env, cls
   cols.forEach((c, k) => { const col = el('section', `dq-col dq-col${k + 1}${c.cards.length > 1 && c.join ? ' dq-pair' : ''}`), h = el('h3', 'dq-head', esc(c.heading)); h.dataset.toy = ''; col.append(h);
     const box = el('div', 'dq-cards'); c.cards.forEach((card, i) => { if (i && c.join) { const j = el('span', 'dq-join', esc(c.join)); j.dataset.toy = ''; box.append(j); } box.append(cardEl(card, E, into)); }); col.append(box);
     if (c.note) { const n = el('p', 'dq-note', esc(c.note)); n.dataset.toy = ''; col.append(n); } if (c.key) col.dataset.col = c.key; row.append(col); });
+  sheet.firstChild.append(speaker({ read: () => [...row.querySelectorAll('.dq-head, .dq-card .dq-text')] }));
   sheet.append(row); const outer = (frame ? frame(sheet) : null) || sheet, wrap = el('div', `dq-board ${cls}`); wrap.append(outer); into.append(wrap); toys(wrap, E);
   return { el: wrap, sheet, close: () => { wrap.remove(); for (const b of into.querySelectorAll('.dq-big')) b.remove(); } }; }
 
@@ -98,6 +100,7 @@ export function question({ number = 1, of = 3, evidence = {}, ask = '', kind = '
   const btns = answers.map((a, i) => { const b = el('button', `dq-ans${kind === 'pictures' ? ' dq-picans' : ''}`); b.type = 'button';
     if (kind === 'pictures') { const p = el('span', 'dq-pic'); put(p, a.pic); b.append(p, el('span', 'dq-bar', esc(a.text))); } else b.textContent = a.text;
     b.addEventListener('pointerenter', () => { if (!b.disabled) note(E); }); b.onclick = () => pick(i); list.append(b); return b; });
+  askEl.prepend(speaker({ read: () => [scr.querySelector('.dq-lead'), askEl, ...btns.map((b) => b.querySelector('.dq-bar') || b), fb], onShow: () => requestAnimationFrame(() => refit()) }));
   toys(scr, E);
   let first, others = 0, settled = false, done;
   // the evidence is drawn at its own size whenever it fits the room there really is (coordinator's decision, 12 Dec 2026): the sheet's inner width less a column

@@ -1,18 +1,20 @@
 // Plays the whole game of Sky Routes from the town map, with the sample path of every level's own play script, and saves pictures in pictures/play/.
 //   node play.mjs                  the whole game in the order of BRIEF.md: the opening; Landing Pads; Pilot Licence; Sky Rules; Make Way!; Thirty in the Sky;
-//                                  Your Rule Book; then Landing Pads again from the map with pads 1, 3 and 7; then a locked sign clicked in a ?map=0 game;
+//                                  then the ending in the shared order ("Go on", the night town and the rule book, the three questions, the postcard and the badge,
+//                                  the farewell, the three choices); then Landing Pads again from the map with pads 1, 3 and 7; then a locked sign clicked in a ?map=0 game;
 //                                  then the pointer rested on the nurse
 //   node play.mjs --from 3 --to 4  plays only the levels from position 3 to position 4 of that order (1 is the opening), with the ready-made record before them
+//   node play.mjs --from 7           the ending alone, with the whole ledger of the sample path, for the other window size (--size 1366x768)
 //   node play.mjs --size 1024x768  another window (the default is 1280x720, so a level has 1280x680 under the bar of the game)
 //   node play.mjs --journey        plays the bus ride of the opening too (it is left out by default with ?journey=off, because it takes long on this machine)
-// It serves docs/redesign on port 8860 with its own server and uses the pre-installed Playwright Chromium with software WebGL. It saves a picture of the map
+// It serves docs/redesign on port 9571 with its own server and uses the pre-installed Playwright Chromium with software WebGL. It saves a picture of the map
 // each time it shows, one at the start and one at the end of each level, prints the record after each level and every page error, and prints the four counts
 // of the whole game. It ends with the contact sheet pictures/play/sheet.jpg.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.json': 'application/json' };
 const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
-const PORT = +opt('--port', 8860), size = opt('--size', '1280x720'), [W, H] = size.split('x').map(Number), from = +opt('--from', 1), to = +opt('--to', 7), journey = args.includes('--journey');
+const PORT = +opt('--port', 9571), size = opt('--size', '1280x720'), [W, H] = size.split('x').map(Number), from = +opt('--from', 1), to = +opt('--to', 7), journey = args.includes('--journey');
 const every = args.includes('--every');   // also a picture of each new step of a level, taken just before its first press (the click revision, 7 Dec 2026)
 const out = opt('--out', null) || (size === '1280x720' && from === 1 && to === 7 ? 'pictures/play' : `pictures/play-${size}-${from}-${to}`);
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (process.env.SITE_ROOT && !q.url.startsWith("/api/")) console.log("MISSING FILE", q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
@@ -28,7 +30,7 @@ const ID = ['0-opening', '1-pilot-licence', '2-landing-pads', '3-sky-rules', '4-
 
 async function openGame(query, clear = true) { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(T);
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE ERROR', m.text().slice(0, 300)); } });
-  if (clear) await p.addInitScript(() => { try { if (window === window.top && !sessionStorage.getItem('played')) { localStorage.removeItem('skyroutes.v1'); localStorage.removeItem('skyroutes.game.v1'); sessionStorage.setItem('played', '1'); } } catch (e) { /* no record */ } });
+  if (clear) await p.addInitScript(() => { try { if (window === window.top && !sessionStorage.getItem('played')) { localStorage.clear(); sessionStorage.setItem('played', '1'); } } catch (e) { /* no record */ } });
   await p.goto(`${URL}?fx=on${journey ? '' : '&journey=off'}${query ? `&${query}` : ''}`); await p.waitForFunction(() => window.game, null, { timeout: T }); return p; }
 // every word in sight on the game's own page: cut, past the window, or under 14 pixels (the levels check their own words with their own scripts)
 const checkWords = (p, name) => p.evaluate(() => { const bad = [], vw = innerWidth, vh = innerHeight;
@@ -68,6 +70,8 @@ const LEVEL = {
   async 0(p, { f, ox, oy }) { const M = mouseIn(p, ox, oy), press = pressIn(f);
     const clickAt = async (name) => { const xy = await f.evaluate((q) => window.sky.where(q), name); await M.move(xy[0], xy[1]); await p.waitForTimeout(300); await M.click(xy[0], xy[1]); };
     if (journey) { await f.waitForSelector('button:text-is("Set off for Sky Routes")', { timeout: T }); await save(p, 'opening-start'); await press('Set off for Sky Routes'); }
+    // the briefing card stands over the Depot roof before the level writes anything in the band
+    await f.waitForSelector('.brief-go', { timeout: T }); await p.waitForTimeout(2500); await save(p, 'opening-briefing'); await f.click('.brief-go', { force: true });
     await until(f, () => window.sky.step === 'colour' && window.sky.ready); if (!journey) await save(p, 'opening-start');
     await clickAt('teal'); await p.waitForTimeout(3000); await clickAt('orange'); await p.waitForTimeout(3000);
     await press('This is our colour'); await until(f, () => window.sky.step === 'race' && window.sky.ready);
@@ -76,13 +80,15 @@ const LEVEL = {
   async 1(p, { f, ox, oy }) { const M = mouseIn(p, ox, oy), press = pressIn(f), step = (s) => until(f, (q) => window.sky.step === q, s);
     const simT = () => f.evaluate(() => window.sky.state().t), waitSim = (t) => f.waitForFunction((v) => window.sky.state().t >= v, t, { polling: 200, timeout: T });
     const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TURN = 70 * Math.PI / 180;
-    const fly = async (pts) => { let i = 0, lastX = -1, lastY = -1; await until(f, () => window.sky.state().phase === 'fly');
-      for (;;) { const st = await f.evaluate(() => window.sky.state()); if (st.phase !== 'fly') break; let w = pts[i]; while (i < pts.length - 1 && Math.hypot(w[0] - st.x, w[2] - st.z) < 8) w = pts[++i];
+    // the button of the mouse is held while another craft is near, which slows the drone (pilot.safer)
+    let held = false; const fly = async (pts) => { let i = 0, lastX = -1, lastY = -1; await until(f, () => window.sky.state().phase === 'fly');
+      for (;;) { const st = await f.evaluate(() => window.sky.state()); if (st.phase !== 'fly') break; if (!!st.near !== held) { held = !!st.near; if (held) await M.down(); else await M.up(); } let w = pts[i]; while (i < pts.length - 1 && Math.hypot(w[0] - st.x, w[2] - st.z) < 8) w = pts[++i];
         const err = wrap(Math.atan2(w[0] - st.x, w[2] - st.z) - st.heading), rate = clamp(err * 2.5, -TURN, TURN), tt = -rate / TURN, px = Math.abs(tt) < 0.01 ? 0 : Math.sign(tt) * (0.1 + 0.9 * Math.abs(tt));
         const cr = clamp((w[1] - st.y) * 1.5, -5, 5) / 5, py = Math.abs(cr) < 0.01 ? 0 : Math.sign(cr) * (0.12 + 0.88 * Math.abs(cr)), r = st.rect;
-        const x = Math.round(r.left + (px + 1) / 2 * (r.width - 1)), y = Math.round(r.top + (1 - py) / 2 * (r.height - 1)); if (x !== lastX || y !== lastY) { await M.move(x, y, { steps: 3 }); lastX = x; lastY = y; } else await p.waitForTimeout(120); } };
+        const x = Math.round(r.left + (px + 1) / 2 * (r.width - 1)), y = Math.round(r.top + (1 - py) / 2 * (r.height - 1)); if (x !== lastX || y !== lastY) { await M.move(x, y, { steps: 3 }); lastX = x; lastY = y; } else await p.waitForTimeout(120); } if (held) { held = false; await M.up(); } };
     const land = async (v) => { await until(f, () => window.sky.state().phase === 'down'); await f.evaluate((q) => window.sky.land(q), v); };
     await p.waitForTimeout(4000); await save(p, 'pilot-licence-start');
+    await press('Look at the route'); await waitSim((await simT()) + 2.5); for (const k of ['towers', 'people']) { await f.click(`.ring[data-k="${k}"]`, { force: true, timeout: T }); await p.waitForTimeout(1200); } await save(p, 'pilot-licence-route');
     await press('Take off'); await fly([[20, 20, -9], [16, 30, -30], [-9, 32, -32], [-40, 20, -33], [-57, 18, -33]]); await land(1.5); await step('report1'); await waitSim((await simT()) + 2.2);
     await press('Fly back to the Depot'); await fly([[-40, 20, -33], [-9, 32, -30], [20, 24, -14], [39, 5, -9]]); await land(3); await step('report2'); await waitSim((await simT()) + 2.2);
     await press('Show me thirty'); await f.waitForSelector('button:text-is("Next")', { timeout: T }); await press('Next'); await step('end'); await waitSim((await simT()) + 1.8); },
@@ -92,6 +98,7 @@ const LEVEL = {
       for (let i = 0; i < 4; i++) { const [x1, y1] = await spot(b); await M.move(x1, y1, { steps: i ? 4 : 12 }); await p.waitForTimeout(220); } await M.up(); await p.waitForTimeout(400); };
     const send = async (site) => { const k = +site.replace('site', ''); for (let t = 0; t < 20; t++) { await still(); await p.waitForTimeout(600); const q = await f.evaluate((m) => window.sky.sendPx(m), k); if (!q) { await p.waitForTimeout(500); continue; } const [x, y] = q; await M.click(x, y);   /* second repairs: parcels go by the "Send parcels here" button; a click on a pad picks it up */ try { await f.waitForFunction((q) => window.sky.sentSites().includes(q), k, { timeout: 45000 }); return; } catch (e) { console.log(`   the click on ${site} did not send its parcels; clicking again`); } } };
     await p.waitForTimeout(4000); await save(p, sites.length === 1 ? 'landing-pads-again-start' : 'landing-pads-start');
+    if (sites.length > 1) { for (const k of ['teacher', 'ranger']) { await f.click(`.askb[data-k="${k}"]`, { force: true, timeout: T }); await p.waitForTimeout(1200); } await save(p, 'landing-pads-people'); }
     const [first, second] = sites; await drag('tray0', `site${first[0]}`); await drag('tray1', `site${first[1]}`); await drag('tray2', `site${first[2]}`);
     for (const s of first) await send(`site${s}`); await step('result');
     if (second) { await press('Move the pads and try again'); await step('send'); await drag('site5', `site${second[0]}`); await drag('site8', `site${second[1]}`);
@@ -107,9 +114,10 @@ const LEVEL = {
     const heights = async (h) => { await f.click(`.pick[data-h="${h}"]`, { timeout: T }); await p.waitForTimeout(300); };
     const waves = async () => { await press('Send the first 3 flights'); await step('test');
       for (;;) { if (await f.evaluate(() => window.sky.step) === 'result') break; for (const w of ['Send the next 3 flights', 'Send the last 2 flights']) { const b = f.locator(`button:text-is("${w}")`); if (await b.count() && await b.isVisible() && await b.isEnabled()) await b.click(); } await p.waitForTimeout(150); } };
+    const pin = async () => { const b = f.locator('.plate.pin').first(); if (await b.count()) { await b.click({ force: true, timeout: T }); await p.waitForTimeout(1200); await save(p, 'sky-rules-pin'); } };
     await p.waitForTimeout(4000); await save(p, 'sky-rules-start');
     await press('Send one sky taxi with no rules'); await p.waitForTimeout(6000);
-    await paint([4, 7]); await waves(); await p.waitForTimeout(1500);
+    await paint([4, 7]); await waves(); await p.waitForTimeout(1500); if (!short) await pin();
     // played again after Thirty in the Sky: only the school's square is closed, and these rules are kept
     if (short) { await press('Keep these rules'); await step('end'); await p.waitForTimeout(4000); return; }
     await press('Change my rules and test again'); await step('build'); await paint([10, 3], [11, 3]); await paint([10, 7], [11, 7]); await paint([7, 6], [7, 7]); await paint([8, 6], [8, 7]); await dragGap(20); await heights(2); await waves(); await p.waitForTimeout(1500);
@@ -124,6 +132,7 @@ const LEVEL = {
     const warned = () => window.sky.S.run && window.sky.S.run.warnedAt !== null && window.sky.S.run.t >= window.sky.S.run.warnedAt + 1;
     await p.waitForTimeout(6000); await save(p, 'make-way-start');
     await clickCraft('emergency'); await step('path'); await p.waitForTimeout(2500);
+    if (!short) { await f.click('.marks .btn[data-path="narrow"]', { force: true, timeout: T }); await p.waitForTimeout(900); await f.click('.marks .btn[data-path="none"]', { force: true, timeout: T }); await p.waitForTimeout(900); }
     await press('Send the emergency drone'); await step('run'); await holdAt(17); await clickCraft('crosser4'); await goOn(); await step('result'); await p.waitForTimeout(1500);
     // played again after Thirty in the Sky: the first path is kept
     if (short) { await press('Keep this path'); await step('end'); await p.waitForTimeout(2500); return; }
@@ -134,17 +143,20 @@ const LEVEL = {
     const run = async (button, part) => { await press(button); await step(`after-${part}`); await p.waitForTimeout(1000); };
     const rules = async (...choices) => { await press('My rules'); await step('rules'); for (const c of choices) { await press(c); await p.waitForTimeout(300); } };
     await p.waitForTimeout(4000); await save(p, 'thirty-in-the-sky-start');
-    await run('Start the morning', 'morning'); await rules('Send drones in small groups'); await press('Back to the sky'); await step('after-morning'); await run('Run the morning again', 'morning');
+    await run('Start the morning', 'morning'); { const b = f.locator('.plate.pin').first(); if (await b.count()) { await b.click({ force: true, timeout: T }); await p.waitForTimeout(1200); await save(p, 'thirty-in-the-sky-pin'); } } await rules('Send drones in small groups'); await press('Back to the sky'); await step('after-morning'); await run('Run the morning again', 'morning');
     await run('Start the afternoon', 'afternoon'); await rules('Fly slowly and leave a bigger gap', 'Take the parcel back to the Depot'); await press('Back to the sky'); await step('after-afternoon'); await run('Run the afternoon again', 'afternoon');
     await rules('Go to the next nearest pad'); await press('Back to the sky'); await step('after-afternoon'); await run('Run the afternoon again', 'afternoon');
     await run('Start the evening', 'evening'); await rules('Land on the nearest pad and call for help'); await press('Back to the sky'); await step('after-evening'); await run('Run the evening again', 'evening');
     await press('See the whole day'); await step('day'); await p.waitForTimeout(1500); await press('Keep this day'); await step('end'); await p.waitForTimeout(4000); },
-  async 6(p, { f }) { const press = pressIn(f), ring = (k) => f.click(`.ring[data-k="${k}"]`, { force: true, timeout: T });
+  // the two pieces of the closing: `debrief` ends on "Go on" after the questions, `farewell` on the last button
+  async 6(p, { f }, piece = 'debrief') { const press = pressIn(f), ring = (k) => f.click(`.ring[data-k="${k}"]`, { force: true, timeout: T });
     const drag = async (card, box) => { const a = await f.locator(`.wcard[data-card="${card}"]`).boundingBox(), b = await f.locator(`.dbox[data-box="${box}"]`).boundingBox();
       await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 10, a.y + a.height / 2 + 10, { steps: 2 }); await p.mouse.move(b.x + b.width / 2, b.y + b.height * 0.6, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(500); };
-    await f.waitForFunction(() => window.ready, null, { timeout: T }); await p.waitForTimeout(4000); await save(p, 'rule-book-start');
+    await f.waitForFunction(() => window.ready, null, { timeout: T }); if (piece === 'farewell') { await f.waitForFunction(() => document.querySelector('.ring[data-k="drone"]'), null, { timeout: T }); await p.waitForTimeout(3000); await save(p, 'farewell-start');
+      await ring('drone'); await until(f, () => window.sky.step === 'end'); await p.waitForTimeout(1500); await save(p, 'farewell-end'); return; }
+    await p.waitForTimeout(4000); await save(p, 'rule-book-start');
     if (await f.locator('.ring[data-k="pad"]').count()) await ring('pad'); await p.waitForTimeout(1200); if (await f.locator('.ring[data-k="flight"]').count()) await ring('flight'); await p.waitForTimeout(1200);
-    // since the Mission Debrief (DEBRIEF-AND-QUIZ.md, game 3): the night, then "Who decides?", then the rule book as the debrief, then Florence's three questions, then the jobs
+    // since the Mission Debrief (DEBRIEF-AND-QUIZ.md, game 3): the night, then "Who decides?", then the rule book as the debrief, then Florence's three questions
     await press('Next'); await p.waitForTimeout(1500);
     await drag(1, 'people'); await drag(4, 'people'); await p.waitForTimeout(2400); await drag(2, 'people'); await drag(3, 'people'); await drag(5, 'autopilot');
     await f.waitForSelector('button:text-is("Next")', { timeout: T }); await p.waitForTimeout(1200); await press('Next'); await until(f, () => window.sky.step === 'debrief'); await p.waitForTimeout(3200); await save(p, 'rule-book-debrief');
@@ -154,27 +166,48 @@ const LEVEL = {
         await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2, { steps: 4 }); await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(1600); }
       if (k === 2) await save(p, 'rule-book-question2');
       await press(k < 3 ? 'Next question' : 'Go on'); }
-    await f.waitForFunction(() => document.querySelector('.ring[data-k="drone"]'), null, { timeout: T }); await p.waitForTimeout(1500);
-    await ring('drone'); await until(f, () => window.sky.step === 'end'); await p.waitForTimeout(1500); },
+    await until(f, () => window.sky.step === 'asked'); await p.waitForTimeout(1500); await save(p, 'questions-end'); },
 };
 
 // plays level i from the moment its frame opens to the press on "Back to the town map"; prints its counts and the record
+const ledger = (p) => p.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('skyroutes.discovery.v1') || '{}').got) || {}));
+const { DISCOVERIES: D } = await import('./rewards-data.js'), sumOf = (ids) => D.events.reduce((s, e) => s + (ids.includes(e.id) ? e.points : 0), 0);
+// the ending (PART-2-PLAN.md section 7): from the night map with "Go on" to the three choices
+async function ending(p) { const seg = async (name) => { await p.waitForFunction((q) => window.game.playing === 6 && window.game.frame && window.game.frame.src.includes('seg=' + q), name, { timeout: T }); return frameOf(p, 6); };
+  await p.waitForFunction(() => window.game.playing < 0 && !window.game.arriving && !window.game.afterThirty && document.querySelector('#tray .btn'), null, { timeout: T }); await p.waitForTimeout(2500); await save(p, 'after-thirty'); shown++;
+  fs.writeFileSync(path.resolve(here, out, 'state-after-5.json'), await p.evaluate(() => JSON.stringify(Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])))));   // the device's memory as the ending begins, for part2-check.mjs
+  await p.click('#tray button:text-is("Go on")', { force: true });
+  let c = await seg('debrief'); await LEVEL[6](p, c); await c.f.click('button:text-is("Go on")', { force: true, timeout: T });
+  await p.waitForSelector('.ms-sheet', { timeout: T }); await p.waitForTimeout(3000); await save(p, 'reveal'); shown++;
+  const stamp = sumOf(await ledger(p)) >= 75, tray = () => p.evaluate(() => [...document.querySelectorAll('#tray .btn')].map((b) => b.textContent.trim())); let words = await tray(); console.log('   reveal, buttons: ' + JSON.stringify(words));
+  if (stamp !== words.includes('Go on')) problems.push('the reveal: stamp ' + stamp + ', buttons ' + words);
+  if (stamp) { await p.click('#tray button:text-is("Go on")', { force: true }); await p.waitForTimeout(4000); await save(p, 'reveal-turned'); }
+  await p.click('#tray button:text-is("Keep the postcard")', { force: true, timeout: T });
+  c = await seg('farewell'); await LEVEL[6](p, c, 'farewell'); await c.f.click('button:text-is("Back to the town map")', { force: true, timeout: T });
+  await p.waitForSelector('.ms-choices', { timeout: T }); await p.waitForTimeout(2500); await save(p, 'three-choices'); shown++; const ch = await p.evaluate(() => [...document.querySelectorAll('.ms-choices button')].filter((b) => b.offsetWidth).map((b) => b.textContent.trim())); console.log('   the three choices show: ' + JSON.stringify(ch)); if (ch.includes('Continue Creating')) problems.push('"Continue Creating" shows in stage 1');
+  await p.click('.ms-choices button:text-is("My Discoveries")', { force: true }); await p.waitForTimeout(4000); await save(p, 'my-discoveries'); await p.keyboard.press('Escape'); const close = await p.evaluate(() => [...document.querySelectorAll('#tray .btn')].map((b) => b.textContent.trim())); console.log('   My Discoveries, buttons: ' + JSON.stringify(close)); for (let k = 0; k < 3 && !(await p.evaluate(() => { const s = document.querySelector('.ms-choices'); return s && s.style.visibility !== 'hidden'; })); k++) { await p.locator('#tray .btn').last().click({ force: true }); await p.waitForTimeout(2000); }
+  await p.locator('.ms-choices button').last().click({ force: true }); await p.waitForTimeout(2500); await save(p, 'map-the-end');
+  console.log('   the attempt and the rewards: ' + await p.evaluate(() => localStorage.getItem('skyroutes.attempt.v1') + ' ' + localStorage.getItem('skyroutes.rewards.v1')) + '; signs ' + JSON.stringify(await p.evaluate(() => window.game.why))); }
+
 async function play(p, i, pos, run = LEVEL[i]) { const ctx = await frameOf(p, i); shotP = p; shotLevel = NAMES[pos - 1]; shotLast = ''; const t0 = Date.now(); await run(p, ctx);
   const c = await ctx.f.evaluate(() => window.sky.counts || null).catch(() => null); levelCounts.push([NAMES[pos - 1], c]);
   await save(p, `${NAMES[pos - 1]}-end`); console.log(`   ${NAMES[pos - 1]} took ${Math.round((Date.now() - t0) / 1000)} s on this machine; its counts ${JSON.stringify(c)}`);
   // the arrival of what the level added is held half-way for one picture (director's answer 6), then let go
   const k0 = await p.evaluate(() => { window.game.hold = true; window.game.halfway = false; return window.game.mapShown; });
-  await ctx.f.click('button:text-is("Back to the town map")', { force: true, timeout: T }); console.log(`   record after ${NAMES[pos - 1]}: ${await record(p)}`);
+  await ctx.f.click('button:text-is("Back to the town map")', { force: true, timeout: T }); console.log(`   record after ${NAMES[pos - 1]}: ${await record(p)}`); { const got = await ledger(p); console.log(`   discoveries of level ${i}: ${got.filter((d) => D.events.some((e) => e.id === d && e.level === i)).join(', ') || 'none'}; ${sumOf(got)} so far`); }
   const how = await p.waitForFunction((k) => (window.game.halfway ? 'held' : window.game.mapShown > k && !window.game.arriving ? 'none' : false), k0, { timeout: T }).then((h) => h.jsonValue());
   if (how === 'held') { await p.waitForTimeout(800); await save(p, `arrival-${NAMES[pos - 1]}`); } else console.log(`   no arrival after ${NAMES[pos - 1]} (nothing on the map changed)`);
   await p.evaluate(() => { window.game.hold = false; }); }
 
 const t00 = Date.now();
 const p = await openGame(from > 1 ? `map=${ORDER[from - 2]}` : '');
-if (from > 1) { await mapShot(p, `before-${NAMES[from - 1]}`); }
-for (let pos = from; pos <= to; pos++) { const i = ORDER[pos - 1];
+if (from === 1) { await p.waitForSelector('.sh-offer, .world-title', { timeout: T }); if (await p.locator('.sh-offer').count()) { await p.waitForTimeout(1500); await p.locator('.sh-offer button').first().click(); } await p.waitForSelector('.world-title', { timeout: T }); await p.waitForTimeout(2500); await save(p, 'title'); shown = await p.evaluate(() => window.game.mapShown); await p.click('.world-start'); }
+if (from === 7) await p.evaluate((ids) => localStorage.setItem('skyroutes.discovery.v1', JSON.stringify({ v: 1, got: Object.fromEntries(ids.map((d) => [d, 1])), card: 0, told: 0 })), D.events.map((e) => e.id).filter((d) => d !== 'pilot.adjust'));
+if (from === 7) { await p.evaluate(() => { const r = JSON.parse(localStorage.getItem('skyroutes.rewards.v1')); r.stamp = true; localStorage.setItem('skyroutes.rewards.v1', JSON.stringify(r)); }); }
+if (from > 1 && from < 7) { await mapShot(p, `before-${NAMES[from - 1]}`); }
+for (let pos = from; pos <= to; pos++) { const i = ORDER[pos - 1]; if (pos === 7) { await ending(p); break; }
   if (pos > 1) await clickSign(p, i);
-  await play(p, i, pos); await mapShot(p, pos < 7 ? `after-${NAMES[pos - 1]}` : 'the-end'); }
+  await play(p, i, pos); if (pos < 6) await mapShot(p, `after-${NAMES[pos - 1]}`); }
 const g = await p.evaluate(() => ({ counts: window.game.counts, played: window.game.played }));
 // the whole game's four counts: presses that only move on and real decisions are added up over the map and every level; the longest wait and the
 // time to the first possible action are the largest of any level and the map
@@ -183,7 +216,7 @@ console.log(`whole game: moveOn ${sum('moveOn')}, decisions ${sum('decisions')},
 for (const [name, c] of levelCounts) console.log(`   ${name}: ${JSON.stringify(c)}`);
 console.log(`levels played: ${JSON.stringify(g.played)}; the whole run took ${Math.round((Date.now() - t00) / 60000)} minutes on this machine`);
 
-if (from === 1 && to === 7) {
+if (from === 1 && to === 7) { const all = sumOf(await ledger(p)); console.log(`   the whole play ends at ${all}`); if (all !== 90) problems.push(`the whole play ends at ${all} and not at 90`);
   // Landing Pads again from the map: the pads go to 1, 3 and 7 and are kept; the map must show the pad moved
   await clickSign(p, 2); await play(p, 2, 2, (q, ctx) => LEVEL[2](q, ctx, [[1, 3, 7]])); await mapShot(p, 'after-landing-pads-again');
   const pads = await p.evaluate(() => JSON.parse(localStorage.getItem('skyroutes.v1')).pads); console.log(`   pads after playing again: ${JSON.stringify(pads)} ${JSON.stringify(pads) === '[1,3,7]' ? '(right)' : '(NOT 1, 3 and 7)'}`); const shownPads = await p.evaluate(() => window.game.padsShown()); console.log(`   pads on the map: ${JSON.stringify(shownPads)} ${JSON.stringify(shownPads) === '[1,3,7]' ? '(the newest choice)' : '(NOT the newest choice)'}`);

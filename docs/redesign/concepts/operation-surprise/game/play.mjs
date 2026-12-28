@@ -2,28 +2,32 @@
 // level's own window.surprise.targets and the elements of the level's page inside the frame) and then moves, presses and releases the mouse there.
 // It never calls a function of the game or of a level to make anything happen. Each level is played by its own sample path (its play.mjs).
 //   NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node play.mjs --from 0 --to 0      the opening, from a fresh start
-//   ... --from 1 --to 1, --from 2 --to 2, ... --from 6 --to 6     (one level a run; run them one after another; --from 0 --to 6 plays it all at once)
+//                                (the offer of Game 0 passed over, Start, the world map, the ride, the briefing card, the porch)
+//   ... --from 1 --to 1, --from 2 --to 2, ... --from 5 --to 5     (one level a run; run them one after another; --from 0 --to 5 plays it all at once).
+//                     In an attempt that is not complete yet, Surprise Countdown goes on by "Go on" into the ending of the game: the candles, the debrief,
+//                     the three questions, the clue choice, the reveal with the stamp and the turned postcard, the farewell, "Finish", the world map,
+//                     and the game opened again with its choices. The discoveries that were earned are printed and kept in pictures/earned.json
 //   --back            goes back into finished levels from the map (Cake Smuggler left half-way by the map button, Nook's Clue Chain opened again)
 //   --careless        a careless child on the map (locked tags, many quick presses, empty places, the hub, the music) and in a level's frame
 //   --questions       the closing's three questions inside the game: with the hint, with another answer first, and the one meant; every question
 //                     sheet measured by ../../debrief/one-sheet-check.mjs
-//   --closings        the end with too few discoveries (?disc=none: the card face down), "Finish" and the world map, the house map afterwards,
-//                     "My discoveries", and "Start a new game" (the record cleared, the opening's title again)
+//   --ending          the ending alone, from a device whose Surprise Countdown has just been kept (used at 1366 by 768)
+//   --closings        the whole party from its tag, "Finish" and the world map, the choices of a finished game, "My Discoveries", the house map, and
+//                     "Start a new game" with its question (no, then yes: a new attempt, on the porch with the briefing card)
 //   --test            one test picture: the house map as when the opening and Cake Smuggler are done (?map=1)
 //   --size 1366x768   the size of the window (1280 by 720 when not given); --speed 2 passes ?speed=2 to the levels
 // Every run writes its pictures to a new folder pictures/run-<time>-<kind>/ with a contact sheet (sheet.jpg). The device memory (localStorage) is
-// carried from one straight run to the next in pictures/state.json. Port 8909; if another script already serves docs/redesign there, it uses that.
+// carried from one straight run to the next in pictures/state.json. Port 9643, or the next free one.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
-const PORT = 8909, folder = path.relative(root, here).split(path.sep).join('/');
+let PORT = 9643; const folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
-let own = true;
-await new Promise((res) => { srv.once('listening', res); srv.once('error', (e) => { if (e.code === 'EADDRINUSE') { own = false; console.log('port 8909 is already served; using that server'); res(); } else throw e; }); srv.listen(PORT); });
+await new Promise((res) => { srv.once('listening', res); srv.on('error', (e) => { if (e.code === 'EADDRINUSE' && PORT < 9649) srv.listen(++PORT); else throw e; }); srv.listen(PORT); });
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
-const FROM = +opt('--from', 0), TO = +opt('--to', FROM), SPEED = opt('--speed', ''), BACK = has('--back'), CARELESS = has('--careless'), QUESTIONS = has('--questions'), CLOSINGS = has('--closings'), TEST = has('--test');
+const FROM = +opt('--from', 0), TO = +opt('--to', FROM), SPEED = opt('--speed', ''), BACK = has('--back'), CARELESS = has('--careless'), QUESTIONS = has('--questions'), CLOSINGS = has('--closings'), ENDING = has('--ending'), TEST = has('--test');
 const [W, H] = opt('--size', '1280x720').split('x').map(Number);
-const kind = TEST ? 'test' : BACK ? 'back' : CARELESS ? 'careless' : QUESTIONS ? 'questions' : CLOSINGS ? 'closings' : `straight-${FROM}-${TO}`;
+const kind = TEST ? 'test' : BACK ? 'back' : CARELESS ? 'careless' : QUESTIONS ? 'questions' : CLOSINGS ? 'closings' : ENDING ? 'ending' : `straight-${FROM}-${TO}`;
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '').replace('T', '-');
 const out = path.join(here, 'pictures', `run-${stamp}-${kind}${W === 1280 && H === 720 ? '' : `-${W}x${H}`}`); fs.mkdirSync(out, { recursive: true });
 const STATE = path.join(here, 'pictures', 'state.json');
@@ -34,11 +38,12 @@ let errors = 0, n = 0; const shots = [], T0 = Date.now();
 const problem = (why) => { errors++; console.log('  PROBLEM', why); };
 
 // on the Mac the shim gives the Mac's own graphics; in the cloud copy the browser draws with SwiftShader (BUILDER-RULES.md section 5)
-const b = await chromium.launch({ args: process.platform === 'darwin' ? ['--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ timeout: 180000, args: process.platform === 'darwin' ? ['--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: W, height: H } });
 const page = await ctx.newPage();
 const seenErr = new Map();
 page.on('pageerror', (e) => { const m = (e.stack || e.message).split('\n').slice(0, 3).join(' | '), c = (seenErr.get(m) || 0) + 1; seenErr.set(m, c); if (c <= 2) problem(`page error: ${m}`); else errors++; });
+page.on('response', (q) => { if (q.status() === 404) problem(`missing file: ${q.url()}`); });
 page.on('console', (m) => { if (m.type() === 'error') console.log('  CONSOLE', m.text().slice(0, 400)); });
 const sleep = (ms) => page.waitForTimeout(ms);
 
@@ -91,29 +96,31 @@ async function atMap(name, o = {}) {
 async function clickTag(i) { const t = await G(() => window.game.targets()); const at = t[`tag${i}`]; if (!at) throw new Error(`no tag ${i} on the map`); await clickXY(at[0], at[1], 500); }
 async function lastPress(p, i) { const sel = i === 0 ? '#tray button:has-text("Start Operation Surprise")' : i === 6 ? '[data-os6="finish"]' : `button:has-text("${BACKW}")`;
   await press(p, sel, { after: 800, timeout: 90000 }); }
+const complete = () => G(() => { try { return JSON.parse(localStorage.getItem('opsurprise.attempt.v1')).complete === true; } catch (e) { return false; } });
 async function mapButton() { const t = await G(() => window.game.targets()); if (!t.mapButton) throw new Error('no map button over the level'); await clickXY(t.mapButton[0], t.mapButton[1], 600); }
 
 // ---- the levels, by their own sample paths -------------------------------------------------------------------------------------------------------
 async function opening(p) {
-  const tgt = async (k) => { for (let i = 0; i < 80; i++) { const q = await p.evaluate((key) => window.surprise && window.surprise.targets[key], k); if (q) return q; await sleep(100); } throw new Error(`no target ${k}`); };
+  const tgt = async (k) => { for (let i = 0; i < 80 * SLOW; i++) { const q = await p.evaluate((key) => window.surprise && window.surprise.targets[key], k); if (q) return q; await sleep(100); } throw new Error(`no target ${k}`); };
   const at = async (k, wait = 350) => { const [x, y] = await tgt(k); await clickXY(x, y, wait); };
-  const band = async (sel, wait = 400) => { const l = p.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 30000 }); await l.click({ force: true }); await sleep(wait); };
+  const band = async (sel, wait = 400) => { const l = p.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 30000 * SLOW }); await l.click({ force: true }); await sleep(wait); };
   const bandText = (t, wait) => band(`#tray button:has-text("${t}")`, wait);
   const NEXT = '[data-instruct="next"], [data-instruct="last"]';
-  const phaseIs = async (ph, ms = 30000) => { for (let i = 0; i < ms / 100; i++) { if ((await p.evaluate(() => window.surprise.phase)) === ph) return; await sleep(100); } problem(`the opening's phase ${ph} did not come`); };
+  const phaseIs = async (ph, ms = 30000) => { for (let i = 0; i < ms * SLOW / 100; i++) { if ((await p.evaluate(() => window.surprise.phase)) === ph) return; await sleep(100); } problem(`the opening's phase ${ph} did not come`); };
   await sleep(2000); await shot('0-title');
   await sleep(2500); const st = await p.evaluate(() => window.surprise.step); if (st !== 'title') problem(`the opening moved behind the title: ${st}`);
   const corner = await G(() => document.getElementById('play').classList.contains('nocorner')); if (!corner) problem('the map button shows over the title');
   await band('button.world-start', 300);
-  for (let i = 0; i < 160; i++) { if (await p.evaluate(() => !!document.querySelector('.plate.tap'))) break; await sleep(100); }
+  for (let i = 0; i < 160 * SLOW; i++) { if (await p.evaluate(() => !!document.querySelector('.plate.tap'))) break; await sleep(100); }
   await sleep(400); await shot('0-world-map'); await at('sign', 200);
   const r0 = Date.now(); for (const t of [2500, 6500, 10500]) { await sleep(Math.max(0, t - (Date.now() - r0))); if ((await p.evaluate(() => window.surprise.phase)) !== 'ride') break; await shot(`0-ride-${t / 1000}s`); }
-  await phaseIs('arrive', 20000); await sleep(4000); await shot('0-arrive');
-  await p.locator(NEXT).first().waitFor({ state: 'visible', timeout: 20000 }); await sleep(300); await shot('0-told-1');
+  await phaseIs('arrive', 20000); await p.locator('.brief-go').waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(1500); await shot('0-briefing');
+  if (!await p.evaluate(() => document.body.dataset.brief === 'on')) problem('the briefing card is not marked on the page'); await band('.brief-go', 300); await sleep(4000); await shot('0-arrive');
+  await p.locator(NEXT).first().waitFor({ state: 'visible', timeout: 20000 * SLOW }); await sleep(300); await shot('0-told-1');
   await band(NEXT); await band(NEXT); await band(NEXT, 600); await shot('0-colour');
   await at('roll:teal', 1300); await at('roll:violet', 1300); await shot('0-violet');
   await band('[data-instruct="hold"]', 300); await sleep(3800);
-  await p.locator(NEXT).first().waitFor({ state: 'visible', timeout: 15000 }); await sleep(300); await shot('0-vision-1');
+  await p.locator(NEXT).first().waitFor({ state: 'visible', timeout: 15000 * SLOW }); await sleep(300); await shot('0-vision-1');
   await band(NEXT); await band('[data-instruct="showme"]', 1500); await sleep(3800); await at('vision', 900); await shot('0-vision-on');
   await band(NEXT); await band(NEXT, 700); await shot('0-look');
   await at('ring:peep', 700); await at('ring:gateSensor', 700); await at('ring:letterbox', 700);
@@ -189,12 +196,17 @@ async function guests(p) {
   await next(); await press(p, '[data-instruct="showme"]'); await sec(p, 6.7); await next();
   await drag('thin', 'trolley'); await sec(p, 0.6); await next(); await next('last'); await sec(p, 0.8);
   await length('short'); await waitHere(['dot', 'pop']); await sec(p, 1.5); await shot('2-porch');
+  const hear = async (id) => { await still(id); const at = await spot(id);
+    const on = await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.dataset.gp || e.className || e.tagName) : 'nothing'; }, at); await clickXY(...at); await sec(p, 0.6);
+    console.log(`  asked ${id} at ${at.map(Math.round)}, on ${on}`, JSON.stringify(await p.evaluate(() => window.discovery.got().filter((k) => /^pass/.test(k))))); };   // ask the visitors what they came for, as the level's own sample path does
+  await hear('dot'); await hear('pop');
   await giveAll([['dot', 'thin', 'short'], ['pop', 'broad', 'always']]);
-  await waitHere(['mabel']); await sec(p, 1.6); await giveAll([['mabel', 'thin', 'short']], { click: true });
+  await waitHere(['mabel']); await sec(p, 1.6); await hear('mabel'); await giveAll([['mabel', 'thin', 'short']], { click: true });
   await giveAll([['cousins', 'thin', 'party'], ['okoro', 'middle', 'short']]); await sec(p, 0.5); await shot('2-ready');
   await pressText(p, 'Open the front door'); await sec(p, 5); await shot('2-run');
   await until(p, () => window.surprise.step === 'tuesday'); await sec(p, 1.5);
   await next('hold'); await until(p, () => window.surprise.step === 'result'); await sec(p, 4); await shot('2-result');
+  await press(p, '[data-gp="face-pop"]'); await sec(p, 0.8); await press(p, '[data-gp="face-mabel"]'); await sec(p, 1); await shot('2-two-trails');
   await pressText(p, 'Change the bands'); await sec(p, 1);
   await giveAll([['pop', 'thin', 'short'], ['mabel', 'thin', 'party'], ['okoro', 'thin', 'short']]);
   await pressText(p, 'Open the front door'); await until(p, () => window.surprise.step === 'tuesday'); await sec(p, 1.5);
@@ -272,7 +284,8 @@ async function countdown(p) {
   await until(p, () => !!document.querySelector('[data-instruct="next"]'), null, 60000); await sec(p, 0.6);
   await next(); await press(p, '[data-instruct="showme"]'); await sec(p, 2.6); await until(p, () => !!document.querySelector('[data-instruct="next"]'), null, 20000); await sec(p, 0.4);
   await next(); await next(); await next('last'); await sec(p, 0.6);
-  await press(p, '.os-vision button'); await sec(p, 0.6);
+  if (!/is on/.test(await p.locator('.os-vision').first().innerText())) { await press(p, '.os-vision button'); await sec(p, 0.6); }   // "Show me" may have turned it on already
+  await press(p, sc('ring-music')); await sec(p, 0.5); await press(p, sc('ring-peep')); await sec(p, 0.5); await press(p, sc('ring-meter')); await sec(p, 0.8); await shot('5-cards'); await press(p, sc('ring-meter'));   // three cards looked at, as the level's own sample path does
   await setChip('music', 'speakers'); await setChip('peep', 'chime'); await sec(p, 0.4); await shot('5-set');
   await press(p, sc('start')); await sec(p, 1.0); await shot('5-run-starts');
   // the half hour: whatever the house asks is answered as the level's sample path answers it (the questions depend on the record of the levels before)
@@ -289,6 +302,7 @@ async function countdown(p) {
   // round 3: the ending is seen inside the Sun Room
   if (!await p.evaluate(() => document.body.classList.contains('sc-sun'))) problem('Surprise Countdown: the ending is not in the Sun Room');
   await press(p, `#tray ${sc('next')}`); await until(p, () => window.surprise.step === 'result' && !!document.querySelector('#tray [data-sc="go-on"]'), null, 120000); await sec(p, 0.6); await shot('5-result');
+  await press(p, sc('pic-0')); await sec(p, 0.5); await press(p, sc('pic-1')); await sec(p, 1.0); await shot('5-result-closer');
   const a = await p.evaluate(() => window.surprise.agree && window.surprise.agree()); console.log('  the counts agree:', JSON.stringify(a)); if (a && !a.ok) problem('Surprise Countdown: the counts do not agree');
   await press(p, sc('go-on')); await sec(p, 1.0); await until(p, () => !!document.querySelector(`#tray button`), null, 60000); await sec(p, 1.5); await shot('5-end');
 }
@@ -303,6 +317,7 @@ async function party(p, o = {}) {
     if (q.two) { await answer('other2'); await sec(p, 3); await shot(`6-quiz-${k}-two-others`); if (measure) { const m = await measure(p.frame); if (m.bad.length) problem(`question ${k} after two others: ${m.bad.join('; ')}`); } }
     if (!q.two) { await answer('yes'); await sec(p, 2.6); await shot(`6-quiz-${k}-yes`); }
     await press(p, '.dq-on', { after: 700 }); };
+  if (await p.locator('.disc-glass').count() && o.seg) problem('the discovery glass shows in the ending');
   await sec(p, 1.2); await shot('6-title'); await sec(p, 3.0);
   await until(p, () => !!document.querySelector('[data-os6="see"]'), null, 60000); await sec(p, 0.4); await shot('6-cheer');
   await press(p, os6('see'), { after: 900 }); await shot('6-debrief');
@@ -314,9 +329,7 @@ async function party(p, o = {}) {
   await press(p, os6('hold'), { after: 700 });
   await press(p, os6('forget'), { after: 900 }); await sec(p, 2.2); await shot('6-forgotten');
   await until(p, () => !!document.querySelector('#tray [data-os6="next"]'), null, 60000); await sec(p, 0.3);
-  await press(p, os6('next'), { after: 1500 }); await shot('6-card');
-  if (await p.locator('[data-os6="card"]').count()) await press(p, os6('card'), { after: 800 });
-  else if (await p.locator('#tray [data-os6="next"]').count()) await press(p, os6('next'), { after: 800 });
+  await press(p, os6('next'), { after: 1500 }); if (o.seg) return;
   await sec(p, 2.0); await until(p, () => !!document.querySelector('[data-os6="finish"]'), null, 60000); await sec(p, 0.4); await shot('6-end');
 }
 const PLAY = [opening, cake, guests, chain, spill, countdown, party];
@@ -327,30 +340,55 @@ const keep = async () => { const s = await page.evaluate(() => ({ ...localStorag
 const gameUrl = (q = '') => `${BASE}index.html${q || SPEED ? '?' : ''}${[q, SPEED ? `speed=${SPEED}` : ''].filter(Boolean).join('&')}`;
 
 async function playLevel(i, how = 'tag') {
+  const was = i === 5 ? await complete() : null;
   if (how === 'tag') { await clickTag(i); }
   const p = await levelPage(i); console.log(`level ${i} (${LEVEL[i]}) opened in the frame; its address ${p.frame.url().replace(BASE, '')}`);
   const t = Date.now(); await PLAY[i](p); console.log(`  level ${i} took ${Math.round((Date.now() - t) / 1000)}s`);
   if (i === 6) return p;
+  if (i === 5 && was !== null && !was) { if (!await G(() => JSON.parse(localStorage.getItem('opsurprise.attempt.v1') || '{}').complete)) problem('the mission is not complete at the end of Surprise Countdown');
+    await press(p, '#tray button:has-text("Go on")', { after: 800, timeout: 90000 }); return ending(); }
   await lastPress(p, i); await atMap(`map-after-${i}`); }
 
+// the level's frame as the game page sets it for a piece of the ending
+const pieceIs = async (part) => { await page.waitForFunction((x) => window.game.ending() === x, part, { timeout: 180000 * SLOW, polling: 100 }); const c = await G(() => document.getElementById('play').classList.contains('nocorner')); if (part !== 'reveal' && !c) problem(`the map button shows in the ${part}`); };
+const whole = { evaluate: (...a) => page.evaluate(...a), locator: (s) => page.locator(s), waitForFunction: (...a) => page.waitForFunction(...a) };
+async function earned() { const e = await G(() => { try { return JSON.parse(localStorage.getItem('opsurprise.discovery.v1') || '{}'); } catch (x) { return {}; } }); const ids = Object.keys(e.got || {}); console.log('  discoveries earned:', JSON.stringify(ids)); return ids; }
+async function theReveal(name = 'reveal') { await page.waitForFunction(() => window.game.night && document.querySelector('.ms-reveal') && document.querySelector('#tray button'), null, { timeout: 180000 * SLOW, polling: 100 }); await sleep(4000); await shot(name);
+  const stamped = await G(() => JSON.parse(localStorage.getItem('opsurprise.rewards.v1') || '{}').stamp === true); console.log('  the stamp:', stamped);
+  if (stamped) { await press(whole, '#tray button', { after: 300 }); await page.waitForFunction(() => document.querySelector('.ms-turn.over') && document.querySelector('#tray button'), null, { timeout: 60000 * SLOW, polling: 100 }); await sleep(5000); await shot(`${name}-stamped`); }
+  await press(whole, '#tray button', { after: 800 }); return stamped; }
+async function theChoices(name) { await page.waitForFunction(() => window.game && window.game.night && document.querySelector('.ms-choices'), null, { timeout: 180000 * SLOW, polling: 100 }); await sleep(3000); await shot(name);
+  const c = await G(() => ({ words: [...document.querySelectorAll('.ms-choices button')].filter((e) => e.offsetParent).map((e) => e.innerText.trim()), band: document.getElementById('say').innerText.trim() + document.getElementById('tray').innerText.trim(), other: [...document.querySelectorAll('#corner .btn, .press-corner-btn, .plate.ostag, .oslist, .os-hat')].filter((e) => e.offsetParent).length })); console.log('  the choices:', JSON.stringify(c));
+  if (c.words.length !== 3) problem('the finished game does not show its three buttons'); if (c.band) problem('Florence\'s band is not empty behind the choices'); if (c.other) problem('something of the house map shows on the night map'); }
+async function ending() { await pieceIs('debrief'); let p = await levelPage(6); await party(p, { seg: true }); await pieceIs('reveal'); await earned(); await theReveal();
+  await pieceIs('farewell'); p = await levelPage(6); const os6 = (k) => `[data-os6="${k}"]`; await p.locator(os6('finish')).waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sec(p, 0.4); await shot('farewell');
+  const goes = page.waitForURL(/world\/index\.html/, { timeout: 30000 * SLOW }).then(() => true).catch(() => false); await press(p, os6('finish'), { after: 800 }); const went = await goes; console.log(`  "Finish" went to the world map: ${went}`); if (!went) problem('"Finish" did not go to the world map');
+  await sleep(9000); await shot('world-after'); const s = await page.evaluate(() => ({ ...localStorage })); console.log('  on the device:', s['opsurprise.game.v1'], s['opsurprise.attempt.v1'], s['opsurprise.rewards.v1']); if (!/6/.test(s['opsurprise.game.v1'])) problem('the party is not in the finished list');
+  await page.goto(gameUrl()); shown = 0; await theChoices('opened-again'); }
+async function endingOnly() { await page.goto(`${BASE}game.css`); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('explorer.v1', '{"offered":true}'); localStorage.setItem('opsurprise.game.v1', '[0,1,2,3,4,5]'); });
+  if (fs.existsSync(STATE)) { const s = JSON.parse(fs.readFileSync(STATE, 'utf8')); await page.evaluate((s) => { for (const k of ['opsurprise.v1', 'opsurprise.discovery.v1']) if (s[k]) localStorage.setItem(k, s[k]); }, s); } else console.log('  no pictures/state.json: the ending is played with no discoveries, so without the stamp');
+  await page.goto(gameUrl()); await ending(); }
+// a finished game opens with its three choices; "Go to the map" is the way to its house map
+async function toMap(name) { await page.waitForFunction(() => window.game && (window.game.mapShown || document.querySelector('.ms-choices')), null, { timeout: 180000 * SLOW, polling: 100 }); if (await page.locator('.ms-choices').count()) await press(whole, '.ms-choices .ms-small', { after: 300 }); return atMap(name); }
+
 async function straight() {
-  if (FROM === 0) { await page.goto(gameUrl()); await page.evaluate(() => localStorage.clear()); await page.goto(gameUrl()); await playLevel(0, 'opened'); }
+  if (FROM === 0) { await page.goto(gameUrl()); await page.evaluate(() => localStorage.clear()); await page.goto(gameUrl()); await page.locator('.sh-offer').waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(1500); await shot('offer');
+    await press(whole, '.sh-row button >> nth=0', { after: 300 }); await playLevel(0, 'opened'); }
   else { let s = null; try { s = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { /* none */ }
     if (s) { await restore(s); await page.goto(gameUrl()); } else { console.log('no pictures/state.json: the map is opened with the ready-made record'); await page.goto(gameUrl(`map=${FROM - 1}`)); }
-    await atMap(`map-before-${FROM}`); }
+    await toMap(`map-before-${FROM}`); }
   for (let i = Math.max(1, FROM); i <= TO; i++) {
     const before = await G(() => window.game.done()); if (!before.includes(i - 1)) problem(`level ${i - 1} is not marked done before level ${i}`);
-    if (i === 6) { const p = await playLevel(6); const goes = page.waitForURL(/world\/index\.html/, { timeout: 30000 }).then(() => true).catch(() => false);
-      await lastPress(p, 6); const went = await goes; console.log(`  "Finish" went to the world map: ${went}`); if (!went) problem('"Finish" did not go to the world map');
-      else { await sleep(7000); await shot('world-after'); const s = await page.evaluate(() => ({ ...localStorage })); console.log('  the finished list', s['opsurprise.game.v1']); await sleep(1); }
-      await page.goto(gameUrl()); shown = 0; await atMap('map-after-6'); }   // a fresh page counts its maps from 0 again
+    if (i === 6) { const p = await playLevel(6); const goes = page.waitForURL(/world\/index\.html/, { timeout: 30000 * SLOW }).then(() => true).catch(() => false);
+      await lastPress(p, 6); if (!await goes) problem('"Finish" did not go to the world map'); await page.goto(gameUrl()); shown = 0; await theChoices('after-6'); }
     else await playLevel(i); }
+  if (TO < 5 || !await complete()) await earned(); else { const e = await earned(); fs.writeFileSync(path.join(here, 'pictures', 'earned.json'), JSON.stringify(e)); }
   await keep(); }
 
 async function back() {
   let s = null; try { s = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { /* none */ }
   if (s) { await restore(s); await page.goto(gameUrl()); } else await page.goto(gameUrl('map=6'));
-  await atMap('back-map');
+  await toMap('back-map');
   await clickTag(1); let p = await levelPage(1); await sec(p, 6); await shot('back-cake-again'); await mapButton(); await atMap('back-map-after-cake');
   const done = await G(() => window.game.done()); if (!done.includes(1)) problem('Cake Smuggler lost its mark after leaving half-way');
   await clickTag(3); p = await levelPage(3); await sec(p, 8); await shot('back-chain-again'); await mapButton(); await atMap('back-map-after-chain');
@@ -370,24 +408,21 @@ async function careless() {
 async function questionsOnly() { await page.goto(gameUrl('step=6')); const p = await levelPage(6); await party(p, { measure: true }); }
 
 async function closings() {
-  await page.goto(gameUrl('step=6&disc=none&stay=1')); let p = await levelPage(6);
-  const os6 = (k) => `[data-os6="${k}"]`;
-  await until(p, () => !!document.querySelector('[data-os6="see"]'), null, 60000); await press(p, os6('see'), { after: 900 }); await press(p, os6('questions'), { after: 900 });
-  for (let k = 1; k <= 3; k++) { await until(p, (v) => window.surprise.step === `quiz-${v}` && !!document.querySelector('.dq-q .dq-ans'), k, 60000); const r = await p.evaluate(() => window.surprise.right); await press(p, `.dq-q .dq-ans >> nth=${r}`, { after: 2600 }); await press(p, '.dq-on', { after: 700 }); }
-  await until(p, () => !!document.querySelector('[data-os6="hold"]'), null, 60000); await press(p, os6('hold'), { after: 700 }); await press(p, os6('forget'), { after: 3100 });
-  await until(p, () => !!document.querySelector('#tray [data-os6="next"]'), null, 60000); await press(p, os6('next'), { after: 1500 }); await shot('closings-card-face-down');
-  if (await p.locator('#tray [data-os6="next"]').count()) await press(p, os6('next'), { after: 800 });
-  await until(p, () => !!document.querySelector('[data-os6="finish"]'), null, 60000); await sec(p, 0.6); await shot('closings-end');
-  await lastPress(p, 6); await sleep(800); const to = await G(() => window.game.toWorld); console.log(`  "Finish" asks for the world map: ${to}`); if (!to) problem('"Finish" did not ask for the world map');
-  await page.goto(`${BASE}../../world/index.html?from=surp`); await sleep(7000); await shot('closings-world');
-  await page.goto(gameUrl()); await atMap('closings-map');
-  const t = await G(() => window.game.targets()); const dk = Object.keys(t).find((k) => /discover/i.test(k) && t[k]);
-  if (dk) { await clickXY(t[dk][0], t[dk][1], 900); await shot('closings-discoveries'); await press({ locator: (s) => page.locator(s) }, '.disc-shut', { after: 500 }); } else problem('no "My discoveries" button on the map');
-  const nk = Object.keys(t).find((k) => /new game/i.test(k) && t[k]);
-  if (nk) { await clickXY(t[nk][0], t[nk][1], 600); const p0 = await levelPage(0); await sleep(3000); await shot('closings-new-game');
-    const st = await p0.evaluate(() => window.surprise.step); const rec = await G(() => window.game.record()); console.log(`  after "Start a new game": the opening's step ${st}, the record ${JSON.stringify(rec)}, done ${JSON.stringify(await G(() => window.game.done()))}`);
-    if (st !== 'title') problem('"Start a new game" did not show the title'); }
-  else problem('no "Start a new game" button on the map'); }
+  await page.goto(gameUrl('step=6&stay=1')); const p = await levelPage(6); await party(p); await lastPress(p, 6); await sleep(800);
+  const to = await G(() => window.game.toWorld); console.log(`  "Finish" asks for the world map: ${to}`); if (!to) problem('"Finish" did not ask for the world map');
+  await page.evaluate(() => { const m = { n: 1, complete: true, stage: 'over', briefed: true }; localStorage.setItem('opsurprise.attempt.v1', JSON.stringify(m)); localStorage.setItem('opsurprise.rewards.v1', JSON.stringify({ once: true, attempt: 1, stamp: true, badge: 'privacy-protector', postcard: true, shown: true, seen: 1 })); });
+  await page.goto(`${BASE}../../world/index.html?from=surp`); await sleep(9000); await shot('closings-world');
+  await page.goto(gameUrl()); shown = 0; await theChoices('closings-choices');
+  await press(whole, '.ms-choices button:has-text("My Discoveries")', { after: 2500 }); await shot('closings-discoveries'); await press(whole, '#tray button', { after: 800 }); if (!await page.locator('.ms-choices').isVisible()) problem('"My Discoveries" did not come back to the choices');
+  await toMap('closings-map'); let t = await G(() => window.game.targets());
+  const names = Object.keys(t).filter((k) => /discover|new game|Music/i.test(k) && t[k]); console.log('  the row:', names.join(', ')); if (names.length !== 3) problem('the row of small buttons is not whole');
+  await clickXY(...t['My discoveries'], 2500); await shot('closings-map-discoveries'); await press(whole, '#tray button', { after: 800 }); await atMap('closings-map-back');
+  t = await G(() => window.game.targets()); await clickXY(...t['Start a new game'], 1500); await page.locator('.ms-slip').waitFor({ state: 'visible' }); await shot('closings-question');
+  await press(whole, '.ms-no', { after: 800 }); await atMap('closings-said-no'); if ((await G(() => window.game.done())).length !== 7) problem('"no" changed the finished list');
+  t = await G(() => window.game.targets()); await clickXY(...t['Start a new game'], 1500); await press(whole, '.ms-yes', { after: 800 });
+  const p0 = await levelPage(0); await p0.locator('.brief-go').waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(1500); await shot('closings-new-attempt');
+  console.log(`  the new attempt: ${p0.frame.url().replace(BASE, '')} the record ${JSON.stringify(await G(() => window.game.record()))}, done ${JSON.stringify(await G(() => window.game.done()))}`); if ((await G(() => window.game.done())).length) problem('the finished list was not cleared');
+  if (!await G(() => JSON.parse(localStorage.getItem('opsurprise.rewards.v1')).stamp)) problem('the stamp was lost'); }
 
 async function test() { await page.goto(gameUrl('map=1')); await atMap('test-map', { wait: 4000 }); }
 
@@ -397,11 +432,12 @@ try {
   else if (CARELESS) await careless();
   else if (QUESTIONS) await questionsOnly();
   else if (CLOSINGS) await closings();
+  else if (ENDING) await endingOnly();
   else await straight();
 } catch (e) { problem(`FAILED ${e.message.split('\n').slice(0, 3).join(' ')}`); await page.screenshot({ path: path.join(out, 'failed.jpg'), type: 'jpeg', quality: 80 }).catch(() => {}); shots.push(path.join(out, 'failed.jpg')); }
 const real = shots.filter((f) => fs.existsSync(f));
 if (real.length) { const cells = real.map((f) => `<figure><img src="data:image/jpeg;base64,${fs.readFileSync(f).toString('base64')}"><figcaption>${path.basename(f)}</figcaption></figure>`).join('');
   const sp = await b.newPage({ viewport: { width: 4 * 400 + 50, height: 400 } }); await sp.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#f4efe4;font:600 13px system-ui,sans-serif;color:#1d2433}main{display:grid;grid-template-columns:repeat(4,400px);gap:10px;padding:10px}figure{margin:0}img{width:400px;display:block;border-radius:4px}figcaption{padding:2px 0 0}</style><main>${cells}</main>`);
   await sp.screenshot({ path: path.join(out, 'sheet.jpg'), type: 'jpeg', quality: 78, fullPage: true }); console.log('sheet', path.join(out, 'sheet.jpg')); }
-await b.close(); if (own) srv.close();
+await b.close(); srv.close();
 console.log(`${Math.round((Date.now() - T0) / 1000)}s in all`); console.log(errors ? `${errors} problems` : 'no problems'); process.exit(errors ? 1 : 0);

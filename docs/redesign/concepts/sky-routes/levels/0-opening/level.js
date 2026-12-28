@@ -14,11 +14,14 @@ import * as SND from '../../district/sky-sound.js';
 import { buildJourney, toWorld } from './journey/streets-to-sky.js';
 import { makeCamera, swell, sparks, dust, wisp, ribbon, pennant, flock } from './feel.js';
 import { skyPress, lure, autoLures } from '../../press/press.js';
+import { glass } from '../../../discovery/discovery.js';
+import { DISCOVERIES, REWARDS } from '../../game/rewards-data.js';
+import { briefing } from '../../../explorer/briefing.js';
 
 const PART = '0-opening', KEY = 'skyroutes.v1';
 const WORDS = {
   arriveT: 'Welcome to Sky Routes',
-  arrive: ['This is Sky Routes. The town has bought drones to carry parcels and sky taxis to carry people, and it needs someone to plan the sky. That is you.',
+  arrive: ['Here is the Depot roof, and the town’s new fleet is waiting for you.',
     'I am Florence. I will help you test your ideas. First, choose a colour for your fleet.'],
   chosen: (c) => `Your whole fleet will be ${c}.`,
   ours: 'This is our colour',
@@ -61,7 +64,7 @@ window.addEventListener('pointerdown', () => { try { if (SND.ambience) SND.ambie
 // ---- the band keeps one height for the whole level -------------------------------------------------------------------------------------------
 // played review, second play (6 December 2026): the picture shrank when Florence's words grew, so things moved under the pointer. The band is given the
 // height that the longest words of the level need, once, at the start and when the window changes size, so that the picture never changes size in play
-function fixBand() { const band = document.querySelector('.band'), say = $('say'); if (!band || !say) return; const keep = say.innerHTML;
+function fixBand() { const band = document.querySelector('.band'), say = $('say'); if (!band || !say || document.body.dataset.brief === 'on') return;   /* the band is out of sight while the mission card stands */ const keep = say.innerHTML;
   band.style.height = ''; let h = band.getBoundingClientRect().height;
   for (const ps of [[...WORDS.arrive, WORDS.chosen('purple')], [...WORDS.race, WORDS.wait('drone', 'van')], WORDS.raced]) { says(ps); h = Math.max(h, band.getBoundingClientRect().height); }
   say.innerHTML = keep; band.style.height = `${Math.ceil(h)}px`; }
@@ -91,7 +94,9 @@ function takeOver(first) {
   if (theBus.fam) for (const f of theBus.fam) f.visible = false;
   buildRoof(); buildRace();
   if (first === 'race') { race(true); return; }
-  arrive(first === 'colour');
+  if (first === 'colour') { arrive(true); return; }
+  // the shared mission card, once in each attempt, over the place where the bus stopped (game/PART-2-PLAN.md, section 4); nothing else shows while it stands
+  step = 'briefing'; briefing({ id: 'sky', text: REWARDS.briefing }).then(() => arrive(false));
 }
 
 // ---- arrive and colour: the Depot roof ------------------------------------------------------------------------------------------------------
@@ -383,5 +388,6 @@ function playAgain() { counts.moveOn++; const q = new URLSearchParams(location.s
 
 // ---- what can be pressed (the click revision, CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----------------------------------------------------------
 // the names of the four drones can be pressed while the colour is chosen; the van and the drone of the race get lures from their tappable boxes
+glass(DISCOVERIES, { slip: 'top' });
 skyPress({ title: 'Welcome to Sky Routes', press: '.plate.pickname', next: '.pick-colour .plate.pickname', off: (el) => el.classList.contains('pickname') && !(roof.ready && step === 'colour') });
 autoLures(s, { beam: 3 });

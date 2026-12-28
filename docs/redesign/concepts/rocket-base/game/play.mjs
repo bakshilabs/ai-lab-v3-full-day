@@ -5,19 +5,23 @@
 // Levels 0 to 5 are played by their OWN sample paths: this script reads each level's play.mjs, takes its helpers (the lines after its browser is made
 // and before its main part) and its sample path (the opening: from "const p = await open();" to its "--early" part; levels 1 to 5: the branch
 // "mode === 'sample'"), and runs them against the level's frame inside the game through a stand-in for the level's own page, so that the joined play
-// stays up with every level's own script. The levels' waits on a page that must stand still are shortened to 2 seconds. The closing, whose own script
-// starts from ready-made records, is played here along its path with the record the earlier levels made, using the closing's own helpers.
+// stays up with every level's own script. The levels' waits on a page that must stand still are shortened to 2 seconds. T-Minus 60's last button, "Go on",
+// leads into the ending, which is played here as number 6 with the record the earlier levels made: the Mission Debrief and the three questions, the
+// postcard, the badge and the stamp over the base map, the farewell, and the world map (PART-2-PLAN.md section 8).
 //
 //   NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node <this folder>/play.mjs --run=w1                  the whole game, 0 to 6
 //   --from N --to M   only levels N to M (a run that does not start at 0 carries the device's memory from pictures/state-after-<N-1>.json)
 //   --size 1366x768   the window's size (1280x720 when not given)
 //   --speed N         the levels' animations N times faster (1 when not given; for checking only)
+//                     --from 6 plays the ending alone
 //   --back            after the levels: the opening again from the launch lawn's signboard (at the paint tins), and Engine Fire and Shake Test again
 //                     (second plays, "Skip the instructions"), each left by the round map button; every signboard still open afterwards
 //   --careless        a careless child on the base map: a signboard not open yet, the Evidence Wall opened and closed, "Start a new game" answered
-//                     "No", a double click on a signboard, the round map button in the middle of a level
-//   --questions       the closing's questions with the hint, two other answers (Florence shows the answer she meant) and "Skip the questions"
-//   --closings        the closing with no discoveries (the card face down), "My discoveries" on the map, and "Start a new game" (the title again)
+//                     "No", a double click on a signboard, the round map button in the middle of a level;
+//                     then the whole ending with only the first discovery of each level, which has no stamp and no word about one
+//   --questions       the ending's questions with the hint, two other answers (Florence shows the answer she meant) and "Skip the questions"
+//   --closings        the ending with no discoveries, "My discoveries" on the map, the closing from its signboard, and "Start a new game" (the lawn, no ride)
+// The ids of the discoveries that the levels earned are written to pictures/earned.json, which part2-check.mjs reads.
 // Every picture is written to pictures/<run>/ with a number (the levels' own pictures in pictures/<run>/L<n>/), and pictures/<run>/sheet.jpg holds small
 // copies of all of them in order. A run folder that exists already is refused, so nothing is written over. It serves docs/redesign on port 8912 (or
 // the next free port) and stops its own server at the end.
@@ -40,12 +44,12 @@ const fail = (m) => { problems.push(m); console.log('PROBLEM', m); };
 
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
 const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
-const page = await ctx.newPage(); page.setDefaultTimeout(60000);
+const page = await ctx.newPage(); page.setDefaultTimeout(240000);
 let pageErrors = 0; page.on('pageerror', (e) => { pageErrors++; fail(`page error: ${(e.stack || e.message).split('\n').slice(0, 3).join(' | ')}`); });
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
 page.on('response', (r) => { if (r.status() === 404) console.log('MISSING', r.url().replace(`http://localhost:${PORT}`, '')); });
 const sleep = (ms) => page.waitForTimeout(ms);
-let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(out, `${String(N).padStart(3, '0')}-${sub}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); shots.push(f); return f; };
+let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(out, `${String(N).padStart(3, '0')}-${sub}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82, timeout: 180000 }); shots.push(f); return f; };
 
 // ---- the game page ------------------------------------------------------------------------------------------------------------------------------
 const game = (fn, arg) => page.evaluate(fn, arg);
@@ -80,7 +84,7 @@ async function levelReady(id, ms = 120000) { for (let i = 0; i < ms / 100; i++) 
 // level, closing it and its start-up scripts are left to the game, which has already opened the level in its frame.
 function stand(id) { const F = async () => { for (let i = 0; i < 600; i++) { const f = lvlFrame(id); if (f) return f; await sleep(100); } throw new Error(`the frame of ${id} has gone`); };
   const Fnow = () => { const f = lvlFrame(id); if (!f) throw new Error(`the frame of ${id} has gone`); return f; };
-  return { mouse: page.mouse, keyboard: page.keyboard, screenshot: (o) => page.screenshot(o), waitForTimeout: (ms) => page.waitForTimeout(ms), close: async () => {}, isClosed: () => false,
+  return { mouse: page.mouse, keyboard: page.keyboard, screenshot: (o) => page.screenshot({ timeout: 180000, ...o }), waitForTimeout: (ms) => page.waitForTimeout(ms), close: async () => {}, isClosed: () => false,
     on: () => {}, addInitScript: async () => {}, goto: async () => { await levelReady(id); }, setViewportSize: async () => {}, waitForURL: (u, o) => page.waitForURL(u, o), url: () => Fnow().url(),
     evaluate: async (fn, arg) => (await F()).evaluate(fn, arg), waitForFunction: async (fn, arg, o) => (await F()).waitForFunction(fn, arg, o), waitForSelector: async (s, o) => (await F()).waitForSelector(s, o),
     locator: (sel) => Fnow().locator(sel), click: async (sel, o) => (await F()).click(sel, o), $: async (s) => (await F()).$(s), $$: async (s) => (await F()).$$(s),
@@ -104,9 +108,9 @@ function levelScript(id, sub, mainText) { const src = fs.readFileSync(path.join(
   const make = new Fn(...names, body);
   return () => make(fakeCtx(id), path, fs, lout, VW, VH, VH, 2000, 'sample', [], [], path.join(gameDir, 'levels', id), root, PORT, folder, '', 'joined', '', '', '', true, null, () => null, measureSheet, RUN, [], 0, 0); }
 
-// ---- the closing, along its path with the record the earlier levels made, with the closing's own helpers ------------------------------------------------
-const closingMain = (MODE) => `
-  await open(); await pause(1500); await shot('title');
+// ---- the ending: the two pieces of the closing with the closing's own helpers, and the reveal between them ----------------------------------------------
+const debriefMain = (MODE) => `
+  await open(); await pause(1500);
   await radioAndClipboard({});
   await click('[data-cl="turn"]'); await step('notes'); await pause(2000); await shot('notes'); await click('[data-cl="back"]'); await step('debrief'); await pause(800);
   await click('[data-cl="questions"]');
@@ -117,14 +121,33 @@ const closingMain = (MODE) => `
     if (${JSON.stringify(MODE)} === 'questions' && k <= 2) { for (const i of [0, 1, 2].filter((x) => x !== r)) { await answer(i); await pause(1500); await shot(st + '-other-' + i); } await pause(2600); await shot(st + '-meant'); await sheetCheck(st + '-meant'); }
     else { await answer(r); await pause(2600); await shot(st + '-answered'); }
     await click('.dq-on'); await pause(700); }
-  await step(['card', 'jobs', 'no-card'], 60000); await pause(1500); const st2 = await page.evaluate(() => window.base.step); log('after the questions the step is', st2);
-  if (st2 === 'card') { await shot('card'); if (await page.locator('.disc-keep').count()) await click('.disc-keep'); else fault('the fact card shows no keep button'); }
-  else if (st2 === 'no-card') { await shot('no-card'); await click('[data-cl="cardnext"]'); }
-  await step('jobs'); await pause(800); await shot('jobs-1'); await pause(2200); await centre('[data-cl="goon"]', 30000); await pause(400); await shot('jobs-all');
-  await click('[data-cl="goon"]'); await step('red-light'); await pause(1500); await shot('red-light');
-  await click('[data-cl="hold"]'); await step('up'); const upT0 = await page.evaluate(() => performance.now()); await pause(1200); await shot('mars'); /* (round 4) "rising" is taken 4 seconds after the look upward's step began, by the page's own clock, before the fade at about 5.1 seconds */ { const now = await page.evaluate(() => performance.now()); await pause(Math.max(0, upT0 + 4000 - now)); } await shot('rising'); await pause(2600); await shot('world'); await pause(2500); await shot('space');
-  await step('end', 60000); await pause(1500); await shot('end');
+  await step('after', 60000); await pause(1200); await shot('after');
+  if (await page.locator('.disc-card, .disc-keep, [data-cl="cardnext"], .cl-job').count()) fault('the old fact card or the job cards are on the page');
   log('record', JSON.stringify(await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('rocketbase.v1') || '{}').debrief || null; } catch (e) { return null; } })));`;
+const farewellMain = () => `
+  await open(); await step('red-light'); await pause(1500); await shot('red-light');
+  await click('[data-cl="hold"]'); await step('up'); const upT0 = await page.evaluate(() => performance.now()); await pause(1200); await shot('mars'); { const now = await page.evaluate(() => performance.now()); await pause(Math.max(0, upT0 + 4000 - now)); } await shot('rising'); await pause(2600); await shot('world'); await pause(2500); await shot('space');
+  await step('end', 60000); await pause(1500); await shot('end');`;
+// the reveal over the sunrise base map (T5): no signboard and no button of the map, the postcard and the badge, and the stamp when it was earned
+async function playReveal(tag, stamp) { await page.waitForSelector('.ms-sheet', { timeout: 120000 }); await sleep(3000);
+  const look = () => game(() => { const vis = (e) => { const q = e.getBoundingClientRect(), st = getComputedStyle(e); return q.width > 2 && st.visibility !== 'hidden' && st.display !== 'none' && +st.opacity > 0.05; };
+    const sh = document.querySelector('.ms-sheet').getBoundingClientRect(); return { boards: [...document.querySelectorAll('.plate.rbs, .plate.rbl, #corner .btn, .view .press-corner-btn')].filter(vis).length, out: sh.left < 0 || sh.top < 0 || sh.right > innerWidth || sh.bottom > innerHeight,
+      pics: [...document.querySelectorAll('.ms-sheet img')].filter((i) => !i.complete || !i.naturalWidth).length, card: (document.querySelector('.ms-front img') || {}).src || '', words: document.body.innerText.replace(/\s+/g, ' '), tray: [...document.querySelectorAll('#tray .btn')].map((e) => e.textContent.trim()) }; });
+  const check = (k, v) => { if (v.boards) fail(`[${k}] ${v.boards} signboards or buttons of the map can be seen`); if (v.out) fail(`[${k}] the sheet goes past the window`); if (v.pics) fail(`[${k}] ${v.pics} pictures did not load`); if (/\bpoints?\b|\b(R|D|C|A|N|Q|E|F|W)-[a-z]/.test(v.words)) fail(`[${k}] an id or the word points can be read`); };
+  const press1 = async (words) => { const l = page.locator('#tray .btn', { hasText: words }).first(); await l.waitFor({ state: 'visible', timeout: 60000 }); const bx = await l.boundingBox(); await press([bx.x + bx.width / 2, bx.y + bx.height / 2], 300); };
+  let v = await look(); check(tag, v); await pic(`${tag}-reveal`); log(`  reveal: ${JSON.stringify(v.tray)} ${v.card.split('/').pop()} ${v.words.slice(0, 330)}`);
+  const colour = await page.evaluate(() => (JSON.parse(localStorage.getItem('rocketbase.v1') || '{}').patch || {}).colour); if (!v.card.endsWith(colour === 'coral' ? 'postcard.jpg' : `postcard-${colour}.jpg`)) fail(`[${tag}] the postcard ${v.card} is not in the colour ${colour}`);
+  if (stamp) { if (!v.tray.includes('Go on')) fail(`[${tag}] the stamp was earned and the reveal has no "Go on" (${v.tray})`); else { await press1('Go on'); await sleep(6000); v = await look(); check(`${tag} turned`, v); await pic(`${tag}-reveal-turned`); log(`  turned: ${v.words.slice(0, 500)}`); if (!/The Rocket That Comes Back/.test(v.words)) fail(`[${tag}] the turned postcard does not show the fact`); } }
+  else if (v.tray.includes('Go on') || /stamp/i.test(v.words)) fail(`[${tag}] a stamp is named although it was not earned`);
+  await press1('Keep the postcard'); }
+const segReady = async (seg) => { for (let i = 0; i < 1800; i++) { const f = lvlFrame(LEVELS[6]); if (f && f.url().includes(`seg=${seg}`)) break; await sleep(100); } await levelReady(LEVELS[6]); if (!lvlFrame(LEVELS[6]).url().includes(`seg=${seg}`)) fail(`the piece ${seg} did not open`); };
+const ledger = () => page.evaluate(async () => { const { DISCOVERIES: D } = await import(new URL('./rewards-data.js', location.href).href); const g = (JSON.parse(localStorage.getItem('rocketbase.discovery.v1') || '{}').got) || {}; return { sum: D.events.reduce((t, e) => t + (g[e.id] ? e.points : 0), 0), ids: Object.keys(g), missing: D.events.filter((e) => !g[e.id]).map((e) => e.id) }; });
+async function wholeEnding(tag, mode, stamp) { await segReady('debrief'); if (await game(() => { const c = document.querySelector('#play .press-corner'); return !!c && getComputedStyle(c).display !== 'none'; })) fail('the round map button shows during the ending');
+  await sleep(1500); const a = await runLevel(6, `${tag}-debrief`, debriefMain(mode)); await lastPress('[data-cl="goon"]');
+  await playReveal(tag, stamp); await segReady('farewell'); await sleep(1500); const c = await runLevel(6, `${tag}-farewell`, farewellMain());
+  await lastPress(LAST[6]); await toWorld(); return { errors: (a ? a.errors : 1) + (c ? c.errors : 1) }; }
+// the answers of the shared slip "Start a new game"
+const slip = async (sel) => { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 30000 }); const q = await l.boundingBox(); return [q.x + q.width / 2, q.y + q.height / 2]; };
 
 // ---- opening a level from the base map, and coming back ------------------------------------------------------------------------------------------
 async function fromMap(i, pre = true) { const g = await mapReady(); if (pre) { await sleep(3000); await checkMap(`before-${LEVELS[i]}`); await pic(`map-before-${i}`); }
@@ -156,22 +179,25 @@ async function toWorld() { for (let k = 0; k < 200 && !page.url().includes('/wor
 const store = async () => page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; });
 const saveState = async (i) => { try { const st = JSON.stringify(await store(), null, 1); fs.writeFileSync(STATE, st); if (i !== undefined) fs.writeFileSync(STATE.replace('.json', `-after-${i}.json`), st); } catch (e) { /* the page has gone */ } };
 async function restore(s) { await page.goto(`${GAME}${AND}map=0&keep`).catch(() => {}); await page.evaluate((st) => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v); }, s); }
-async function lastPress(sel) { const f = lvlFrame(LEVELS[6]); const l = f.locator(sel).last(); await l.waitFor({ state: 'visible', timeout: 30000 }); const bx = await l.boundingBox(); log(`  the last button says "${(await l.textContent()).trim()}"`); await press([bx.x + bx.width / 2, bx.y + bx.height / 2], 500); }
+async function lastPress(sel, lv = 6) { const f = lvlFrame(LEVELS[lv]); const l = f.locator(sel).last(); await l.waitFor({ state: 'visible', timeout: 30000 }); const bx = await l.boundingBox(); log(`  the last button says "${(await l.textContent()).trim()}"`); await press([bx.x + bx.width / 2, bx.y + bx.height / 2], 500); }
 const results = {};
 try {
-  if (FROM === 0 && !QUESTIONS && !CLOSINGS && !CARELESS && !BACK) { await page.goto(GAME); await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); }
+  if (FROM === 0 && !QUESTIONS && !CLOSINGS && !CARELESS && !BACK) await restore({});
   else if (FROM > 0 || QUESTIONS || CLOSINGS) { let st = {}; try { const snap = STATE.replace('.json', `-after-${(QUESTIONS || CLOSINGS ? 6 : FROM) - 1}.json`); st = JSON.parse(fs.readFileSync(fs.existsSync(snap) ? snap : STATE, 'utf8')); } catch (e) { fail('no pictures/state.json: run the earlier levels first'); } await restore(st); }
   const LOOP = !(QUESTIONS || CLOSINGS || ((CARELESS || BACK) && !argv.includes('--from')));
   for (let i = FROM; i <= TO && LOOP; i++) { const id = LEVELS[i]; log(`== ${id}`); const t = Date.now();
-    await page.goto(GAME);
-    if (i === 0) { await levelReady(id); await sleep(2500); const st = await lvlFrame(id).evaluate(() => window.base.step); log(`  a new game opened the opening at "${st}"`); if (st !== 'title') fail(`a new game did not open the opening at its title screen (${st})`);
+    if (i < 6 || FROM === 6) await page.goto(GAME);
+    if (i === 6) { const L = await ledger(); log(`  discoveries before the ending: ${JSON.stringify(L)}`); if (L.sum < 75) fail(`the whole play ends at ${L.sum}, under 75: ${L.missing}`);
+      const e = await wholeEnding('ending', 'straight', L.sum >= 75); results[id] = { minutes: +((Date.now() - t) / 60000).toFixed(1), levelChecks: e.errors }; await saveState(6); log(`  the ending took ${((Date.now() - t) / 60000).toFixed(1)} minutes`); continue; }
+    if (i === 0) { const no = page.locator('.sh-offer button', { hasText: 'Rocket Base' }).first(); await no.waitFor({ state: 'visible', timeout: 90000 }); await sleep(800); await pic('offer'); { const q = await no.boundingBox(); await press([q.x + q.width / 2, q.y + q.height / 2], 300); }
+      await levelReady(id); await sleep(2500); const st = await lvlFrame(id).evaluate(() => window.base.step); log(`  a new game opened the opening at "${st}"`); if (st !== 'title') fail(`a new game did not open the opening at its title screen (${st})`);
       const corner = await game(() => !!document.querySelector('#play:not(.whole) > .press-corner')); if (corner) fail('the round map button shows over the title screen'); }
     else await fromMap(i);
-    const r = await runLevel(i, i, i === 6 ? closingMain('straight') : null);
+    const r = await runLevel(i, i, null);
     results[id] = { minutes: +((Date.now() - t) / 60000).toFixed(1), levelChecks: r ? r.errors : 'stopped' };
-    if (i < 6) await backToMap(i);
-    else { await lastPress(LAST[6]); await toWorld(); }
-    await saveState(i); log(`  ${id} took ${((Date.now() - t) / 60000).toFixed(1)} minutes`); }
+    if (i < 5) await backToMap(i);
+    else { await saveState(5); fs.writeFileSync(path.join(here, 'pictures', 'earned.json'), JSON.stringify((await ledger()).ids)); if (TO === 6) await lastPress('#tray button:has-text("Go on")', 5); }   // T-Minus 60 is the final challenge: its last button leads into the ending
+    if (i < 5) await saveState(i); log(`  ${id} took ${((Date.now() - t) / 60000).toFixed(1)} minutes`); }
   if (BACK) { log('== back into finished levels'); if (!argv.includes('--from')) { try { await restore(JSON.parse(fs.readFileSync(STATE.replace('.json', '-after-6.json'), 'utf8'))); } catch (e) { fail('--back needs pictures/state-after-6.json'); } }
     await page.goto(GAME); await mapReady(); await sleep(3000);
     await fromMap(0, false); { const f = lvlFrame(LEVELS[0]); await sleep(2500); const st = await f.evaluate(() => window.base.step); log(`  the opening again starts at "${st}"`); if (st !== 'paint') fail(`the launch lawn's signboard opened the opening at "${st}", not at the paint tins`); await pic('back-opening');
@@ -192,20 +218,22 @@ try {
     if (wl) { await press(wl, 1200); await pic('careless-evidence-wall'); const gw = await G(); if (!gw.looking) fail(`a click on Launch Control did not open the Evidence Wall${gw.playing >= 0 ? ` (it opened level ${gw.playing})` : ''}`);
       if (gw.looking) { await press([VW / 2, 120], 900); await pic('careless-wall-closed'); if ((await G()).looking) fail('a click on the Evidence Wall did not close it'); } }
     else fail('Launch Control has no place on the map where a click reaches it');
-    await press(await gameTarget('Start a new game'), 500); await pic('careless-ask'); await press(await gameTarget('No, keep my game'), 500); g = await G(); if (!g.played.length) fail('"No, keep my game" lost the game');
+    await press(await gameTarget('Start a new game'), 500); await pic('careless-ask'); await press(await slip('.ms-no'), 500); g = await mapReady(); await sleep(800); if (!g.played.length) fail('the answer that goes back lost the game');
     const nx = g.boards.findIndex((s) => /open/.test(s) && !/played/.test(s)); const i = nx > 0 ? nx : 1; const bt = await gameTarget(`board${i}`); await press(bt, 40); await press(bt, 300); await levelReady(LEVELS[i]); await sleep(4000); await pic('careless-in-level');
     const frames = page.frames().filter((f) => /\/levels\//.test(f.url())).length; if (frames !== 1) fail(`a double click on a signboard opened ${frames} levels`);
-    await press(await gameTarget('toMap'), 500); await mapReady(); await sleep(3000); await pic('careless-map-again'); await checkMap('careless'); g = await G(); if (g.played.includes(i) && !JSON.parse(st0['rocketbase.game.v1'] || '{"done":[]}').done.includes(i)) fail('leaving a level by the round map button counted it as played'); }
-  if (QUESTIONS || CLOSINGS) { await page.goto(GAME); let g = await mapReady(); for (let k = 0; k <= 5; k++) if (!g.played.includes(k)) fail(`--questions and --closings need levels 0 to 5 played (pictures/state-after-5.json); ${k} is not`);
-    if (CLOSINGS) { await page.evaluate(() => localStorage.removeItem('rocketbase.discovery.v1')); await page.goto(GAME); g = await mapReady(); }
-    await fromMap(6); await runLevel(6, QUESTIONS ? 'questions' : 'closings', closingMain(QUESTIONS ? 'questions' : 'straight'));
-    await lastPress(LAST[6]); await toWorld();
-    if (CLOSINGS) { await page.goto(GAME); await mapReady(); await sleep(3000); await pic('closings-map'); await press(await gameTarget('My discoveries'), 1400); await pic('closings-my-discoveries'); await page.mouse.click(VW / 2, VH - 30); await sleep(700);
-      await page.keyboard.press('Escape').catch(() => {}); await sleep(500);
-      await press(await gameTarget('Start a new game'), 500); await press(await gameTarget('Yes, start a new game'), 500); await levelReady('0-opening'); await sleep(2500); await pic('closings-new-game');
-      const s = await page.evaluate(() => ({ rec: localStorage.getItem('rocketbase.v1'), steps: localStorage.getItem('rocketbase.game.v1'), disc: localStorage.getItem('rocketbase.discovery.v1') }));
-      log(`  after "Start a new game": ${JSON.stringify(s)}`); if (s.steps && (JSON.parse(s.steps).done || []).length) fail('"Start a new game" kept the finished steps');
-      const st = await lvlFrame('0-opening').evaluate(() => window.base.step).catch(() => null); if (st !== 'title') fail(`"Start a new game" did not show the title screen (${st})`); } }
+    await press(await gameTarget('toMap'), 500); await mapReady(); await sleep(3000); await pic('careless-map-again'); await checkMap('careless'); g = await G(); if (g.played.includes(i) && !JSON.parse(st0['rocketbase.game.v1'] || '{"done":[]}').done.includes(i)) fail('leaving a level by the round map button counted it as played');
+    // a child who clicked through: only the first discovery of each level, and a question passed over; the ending must be whole, without a stamp and without a word about one
+    let st5 = null; try { st5 = JSON.parse(fs.readFileSync(STATE.replace('.json', '-after-5.json'), 'utf8')); } catch (e) { fail('--careless needs pictures/state-after-5.json for its ending'); }
+    if (st5) { await restore(st5); await page.evaluate(async () => { const { DISCOVERIES: D } = await import(new URL('./rewards-data.js', location.href).href); const seen = new Set(), got = {}; for (const e of D.events) if (!seen.has(e.level)) { seen.add(e.level); got[e.id] = 1; } localStorage.setItem('rocketbase.discovery.v1', JSON.stringify({ v: 1, got, card: 0, told: 0 })); localStorage.removeItem('rocketbase.rewards.v1'); const a = JSON.parse(localStorage.getItem('rocketbase.attempt.v1') || '{}'); delete a.stage; localStorage.setItem('rocketbase.attempt.v1', JSON.stringify({ ...a, complete: false })); });
+      const L = await ledger(); log(`  careless discoveries: ${L.sum} ${L.ids}`); if (L.sum >= 75) fail('the careless ledger is not below 75'); await page.goto(GAME); await wholeEnding('careless', 'questions', false); } }
+  if (QUESTIONS || CLOSINGS) { if (CLOSINGS) await page.evaluate(() => { localStorage.removeItem('rocketbase.discovery.v1'); localStorage.removeItem('rocketbase.rewards.v1'); const a = JSON.parse(localStorage.getItem('rocketbase.attempt.v1') || '{}'); delete a.stage; localStorage.setItem('rocketbase.attempt.v1', JSON.stringify({ ...a, complete: false })); });
+    await page.goto(GAME); await wholeEnding(QUESTIONS ? 'questions' : 'closings', QUESTIONS ? 'questions' : 'straight', QUESTIONS);
+    if (CLOSINGS) { await page.goto(GAME); await mapReady(); await sleep(3000); await pic('closings-map'); await checkMap('closings'); await press(await gameTarget('My discoveries'), 2500); await pic('closings-my-discoveries');
+      if (!/Mission Safety Lead/.test(await game(() => document.body.innerText))) fail('"My discoveries" does not show the badge'); { const l = page.locator('#tray .btn').last(), q = await l.boundingBox(); await press([q.x + q.width / 2, q.y + q.height / 2], 500); } await mapReady(); await sleep(1500);
+      await fromMap(6, false); if (/seg=/.test(lvlFrame(LEVELS[6]).url())) fail('signboard 6 of a finished game does not open the whole closing'); await pic('closings-board-6'); await press(await gameTarget('toMap'), 500); await mapReady(); await sleep(2500);
+      await press(await gameTarget('Start a new game'), 900); await pic('closings-ask'); await press(await slip('.ms-yes'), 500); await levelReady('0-opening'); await lvlFrame('0-opening').locator('.brief-go').waitFor({ state: 'visible', timeout: 90000 }); await sleep(1500); await pic('closings-new-game');
+      const s = await store(); log(`  after "Start a new game": ${JSON.stringify(s).slice(0, 700)}`); if ((JSON.parse(s['rocketbase.game.v1'] || '{"done":[]}').done || []).length) fail('"Start a new game" kept the finished steps'); if (!JSON.parse(s['rocketbase.rewards.v1'] || '{}').shown) fail('"Start a new game" lost the postcard and the badge');
+      const ph = await lvlFrame('0-opening').evaluate(() => window.base.phase).catch(() => null); if (ph !== 'brief') fail(`a new attempt did not begin on the launch lawn with its briefing (${ph})`); } }
 } catch (e) { fail(`the run stopped: ${e.message.split('\n')[0]}`); await page.screenshot({ path: path.join(out, 'failed.jpg') }).catch(() => {}); shots.push(path.join(out, 'failed.jpg')); }
 
 // ---- the contact sheet: small copies of every picture, in order ---------------------------------------------------------------------------------------

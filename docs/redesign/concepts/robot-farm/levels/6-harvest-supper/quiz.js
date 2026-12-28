@@ -1,6 +1,8 @@
 // Florence's questions at the Harvest Supper. First thought through again on 10 December 2026 (../../QUIZ-RETHINK.md), and on 14 December 2026 made from
-// each child's own record (../../game/BACKLOG-PLAN.md, section 9): each question has a short ladder of forms, the first form that fits the record is asked,
-// and a question that fits nothing is left out, so a child may be asked two questions or one. Every sentence a child reads here is the writer's, copied word
+// each child's own record (../../game/BACKLOG-PLAN.md, section 9): each question has a short ladder of forms, and the first form that fits the record is asked.
+// Since 27 December 2026 every child is asked three questions (../../game/PART-2-PLAN.md, section 5): why varied examples matter (form A, else B), what a false
+// positive is (form D, else E, else the red apples in the shadow, form 3) and when a robot should ask for help (form C, for everybody). The sentences of `P2` are
+// in ../../game/PART-2-WORDS-WRITTEN.md. Every other sentence a child reads here is the writer's, copied word
 // for word from ../../game/WORDS-BACKLOG.md (items 68 to 100) and, for question 3's answers, labels and hints, ../../QUIZ-WORDS.md.
 // The shared code in ../../../debrief/debrief.js runs each question (the answers, "Give me a hint", "Go on", "Skip the questions"); this file makes the
 // questions from the record and stages them: each question's evidence, Grandad Joe dealing the picture answers of question 2 on to the table like cards,
@@ -13,17 +15,12 @@ import { portrait } from './thought.js';
 import { example, cut } from './paint.js';
 import { weedOf } from './book.js';
 import { DATA, SPECS, weedPlant, digby, decide, see, asExample, sortAll } from '../../farm/brain.js';
+import { READY } from '../../farm/record.js';
 import { WEED_PATCH } from '../../farm/layout.js';
 import { paintMosaic, paintThing } from '../../farm/produce.js';
 import { TRIM } from '../../farm/robots.js';
 
-// (backlog plan 9.2, 14 Dec 2026) Florence's opening and closing words have one form for each number of questions (WORDS-BACKLOG.md items 68 and 70);
-// ask() sets QW.lead and QW.thanks to the form for the questions this child is really asked
-const LEAD = { 3: 'I have three questions about today. There is no score. If you are not sure, press “Give me a hint”.',
-  2: 'I have two questions about today. There is no score. If you are not sure, press “Give me a hint”.',
-  1: 'I have one question about today. There is no score. If you are not sure, press “Give me a hint”.' };
-const THANKS = { 3: 'Thank you. Those were my three questions.', 2: 'Thank you. Those were my two questions.', 1: 'Thank you. That was my one question.' };
-export const QW = { lead: LEAD[3], thanks: THANKS[3] };
+export const QW = { lead: 'I have three questions about today. There is no score. If you are not sure, press “Give me a hint”.', thanks: 'Thank you. Those were my three questions.' };
 // the writer's words, WORDS-BACKLOG.md items 71 to 100 (questions 1 and 2 by form, question 3), and QUIZ-WORDS.md for question 3's answers, labels and hints
 const QT = {
   // question 1, form A: the first belt put a tomato in the wrong crate (items 71 to 76)
@@ -77,6 +74,11 @@ const QT = {
     clue: 'Look at the two round windows. They show what Pip saw in the sun and in the shadow.',
     hintNoRed: 'Look at Pip’s book. Two of its pages show red apples. And Pip picked the red apples in the sun.', hintForgot: 'Pip picked every red apple in the sun. What was different about the ones it threw away?' },
 };
+// the writer's sentences of ../../game/PART-2-WORDS-WRITTEN.md: Q-fp-digby and Q-fp-pip give the mistake of question 2 its name; Q3-ask-would and Q3-label-would
+// stand in for form C's question and label when this child did not see Pip ask about the tomato that is shown
+const P2 = { fpDigby: 'Digby said “weed” about a plant that was really a crop. People who build robots call this kind of mistake a false positive.',
+  fpPip: 'Pip said “rotten” about apples that were really good. People who build robots call this kind of mistake a false positive.',
+  askWould: 'With this book, Pip would ask Grandad Joe about this tomato. Why would Pip ask?', labelWould: 'With this book, Pip is not sure and would ask.' };
 // the names of Weed Hunt's two tags, as its buttons say them (WORDS-BACKLOG.md, "How to read this file")
 const TAGNAME = { Keep: 'Keep it', Pull: 'Pull it up' };
 // the names on the crates and the plank are the signs of Training Table (1-training-table/scene.js); the book's three labels are those of every book
@@ -116,13 +118,13 @@ function tagOn(x, label, cx, base, k) { x.fillStyle = '#c9b48a'; x.fillRect(cx -
   if (label === 'Keep') { x.fillStyle = '#2f9a55'; x.beginPath(); x.arc(cx, base - 56 * k, 15 * k, 0, 7); x.fill(); x.stroke(); }
   else { x.fillStyle = '#7b3fb5'; x.beginPath(); x.rect(cx - 14 * k, base - 70 * k, 28 * k, 28 * k); x.fill(); x.stroke(); } }
 // question 2's answer cards: one tagged plant in the sun, painted as a person sees it (as the book's pages paint it), with its tag planted beside it
-function plantCard(kind, label, w = 200, h = 150) { const [c, x] = canvas(w, h); x.fillStyle = '#f4ecdc'; x.fillRect(0, 0, w, h);
+function plantCard(kind, label, w = 200, h = 150, k = 1.25) { const [c, x] = canvas(w, h); x.fillStyle = '#f4ecdc'; x.fillRect(0, 0, w, h);
   x.fillStyle = '#6a4a2c'; x.fillRect(0, h - 22, w, 22); const s = h - 14; paintThing(x, weedPlant(kind, 'sun'), w * 0.06, h - 22 - s + 14, s, {});
-  x.fillStyle = '#6a4a2c'; x.fillRect(0, h - 22, w, 22); tagOn(x, label, w * 0.84, h - 16, 1.25); return c; }
+  x.fillStyle = '#6a4a2c'; x.fillRect(0, h - 22, w, 22); tagOn(x, label, w * 0.84, h - 16, k); return c; }
 
 // ---- the evidence of each question ---------------------------------------------------------------------------------------------------------
-// (backlog plan 9.2, 14 Dec 2026) Each question is made from this child's own record, with a short ladder of forms: the first form whose condition is
-// true is used, and when none is, the question is left out and Florence asks fewer. Every answer marked right is the one the robot's own brain gives.
+// (backlog plan 9.2, 14 Dec 2026; PART-2-PLAN.md section 5, 27 Dec 2026) Each question is made from this child's own record, with a short ladder of forms: the
+// first form whose condition is true is used, and the last form of each ladder needs no record. Every answer marked right is the one the robot's own brain gives.
 const TOM = Object.fromEntries([...DATA.table.crate, ...DATA.table.midnight].map((t) => [t.id, t]));
 const HEADS = [SIGN.ripe, SIGN.notRipe, SIGN.rotten], LOWER = { [SIGN.ripe]: 'ripe', [SIGN.notRipe]: 'not ripe yet', [SIGN.rotten]: 'rotten' };
 const wrongToms = (k) => (k === 0 ? 'none' : toms(k));
@@ -144,12 +146,12 @@ function evA(f) { const box = el('div', 'rf-ev rf-evA'), cols = el('div', 'rf-co
 // question 1, form B: Kit's six pages, and the three peppers Pip put in the wrong crate with Kit's book, in those crates
 function evB(f) { const box = el('div', 'rf-ev rf-evB'); box.append(pageBook(f.book, [SIGN.good, SIGN.old], 'pip', [], 68));   // (repair, 14 Dec 2026) Kit's wrinkled peppers drawn larger so that their creases read
   const row = el('div', 'rf-crates'); for (const [sign, things] of f.crates) if (things.length) row.append(crateBox(sign, things, 64 * Math.max(2, things.length) + 30, 116, 0.56)); box.append(row); return box; }
-// question 1, form C: the tomato Pip asked about, Pip with its blue lamp, and the child's first book
+// form C: the tomato Pip asks about, Pip with its blue lamp and its label, and the book Pip looks in under the headings that book has
 function evC(f) { const box = el('div', 'rf-ev rf-evC'), cols = el('div', 'rf-cols2');
-  const a = el('div', 'rf-col'); a.append(example({ thing: f.d.thing }, 104), pipBox('unsure', QT.C.unsure));
-  const b = el('div', 'rf-col'); b.append(pageBook(f.book, HEADS, 'pip')); cols.append(a, b); box.append(cols); return box; }
+  const a = el('div', 'rf-col'); a.append(example({ thing: f.d.thing }, 104), pipBox('unsure', f.label));
+  const b = el('div', 'rf-col'); b.append(pageBook(f.book, HEADS.concat(f.book.map((e) => e.label).filter((l, i, all) => !HEADS.includes(l) && all.indexOf(l) === i)), 'pip')); cols.append(a, b); box.append(cols); return box; }
 // the child's tags, each a small plant in the sun with its tag planted beside it
-function tagStrip(tags) { const s = el('div', 'rf-tagstrip'); for (const t of tags) { const c = plantCard(t.plant.kind, t.label, 76, 57); c.dataset.id = t.plant.id; s.append(c); } return s; }
+function tagStrip(tags) { const s = el('div', 'rf-tagstrip'); for (const t of tags) { const c = plantCard(t.plant.kind, t.label, 76, 57, 0.55); c.dataset.id = t.plant.id; s.append(c); } return s; }
 // question 2, form A: the muddy crop as a person sees it, beside Digby's eye; after the answer, the closest tagged plant as Digby sees it, joined to it.
 // Under them, the child's own first tags
 const digbySees = (plant) => ({ ...plant, ...see(plant, SPECS.weeds) });
@@ -195,8 +197,8 @@ const workedOf = (row, col) => { if (col >= 9) return weedPlant('pumpkin', 'sun'
   const kind = DATA.weeds.testRows[zi][row === 3 ? j : 3 + j]; return weedPlant(kind, zone, `${kind}-${row}-${col}`); };
 const tagPlants = (list) => (Array.isArray(list) ? list : []).filter((t) => t && (t.label === 'Keep' || t.label === 'Pull')).map((t) => ({ plant: weedOf(t), label: t.label, at: t }));
 
-// question 1: the first form whose condition is true in the record, or null
-function q1Of(t, played) { if (!played.table || !t) return null;
+// question 1: form A when its condition is true in the record, else form B, which every child can be asked because Kit's book is the same for everybody
+function q1Of(t, played) { if (!played.table || !t) t = {};
   const book = bookOf(t.firstBook), first = book.length ? sortAll(DATA.table.belt, book, SPECS.table) : null;
   // form A: the first belt put a tomato in the wrong crate; the first such tomato, and the page Pip chose for it
   const wrong = first && first.out.find((d) => d.sure && d.answer !== d.thing.truth);
@@ -208,26 +210,19 @@ function q1Of(t, played) { if (!played.table || !t) return null;
     return { form: 'A', robot: 'pip', kind: 'words', ids: ['closest-other', 'nothing-like', 'too-many'], ask: QT.A.ask, answers: QT.A.answers.map((text) => ({ text })), right: 0,
       yes: () => [`${QT.A.yes} ${end}`], hint: (i) => (i === 1 ? QT.A.hintNone : QT.A.hintMany), clue: QT.A.clue, evidence: () => evA(f), move: MOVE.A,
       check: { form: 'A', tomato: wrong.thing.id, truth: wrong.thing.truth, answer: wrong.answer, page: wrong.closest.id, pageLabel: wrong.closest.label } }; }
-  // form B: the child played Kit's peppers; the wrong peppers are those of Kit's book, worked out by Pip's brain
-  if (t.peppers && t.peppers.first) { const kit = DATA.table.kitBook.map((k) => asExample(k, k.truth, SPECS.table)), r = sortAll(DATA.table.pepperBelt, kit, SPECS.table);
+  // form B: the wrong peppers are those of Kit's book, worked out by Pip's brain. When the record does not show that the child played the peppers, Florence's
+  // reply has no closing sentence about what the child did
+  { const kit = DATA.table.kitBook.map((k) => asExample(k, k.truth, SPECS.table)), r = sortAll(DATA.table.pepperBelt, kit, SPECS.table);
     const bad = r.out.filter((d) => d.sure && d.answer !== d.thing.truth), greenOld = bad.filter((d) => d.thing.colour === 'green' && d.answer === SIGN.old);
-    if (greenOld.length) { const p = t.peppers, sw = Array.isArray(p.swapped) ? p.swapped : [], lastR = p.last ? p.last.right : null;
-      const end = !sw.length || lastR === null ? QT.B.kept : lastR >= 8 ? QT.B.all8 : QT.B.some(lastR);
+    { const did = !!(t.peppers && t.peppers.first), p = t.peppers || {}, sw = Array.isArray(p.swapped) ? p.swapped : [], lastR = p.last ? p.last.right : null;
+      const end = !did ? '' : !sw.length || lastR === null ? QT.B.kept : lastR >= 8 ? QT.B.all8 : QT.B.some(lastR);
       const f = { book: kit, crates: [[SIGN.good, bad.filter((d) => d.answer === SIGN.good).map((d) => d.thing)], [SIGN.old, bad.filter((d) => d.answer === SIGN.old).map((d) => d.thing)]] };
       return { form: 'B', robot: 'pip', kind: 'words', ids: ['colour', 'skin', 'size'], ask: QT.B.ask, answers: QT.B.answers.map((text) => ({ text })), right: 0,
-        yes: () => [`${QT.B.yes} ${end}`], hint: (i) => (i === 1 ? QT.B.hintSkin : QT.B.hintSize), clue: QT.B.clue, evidence: () => evB(f), move: MOVE.B,
-        check: { form: 'B', wrong: bad.map((d) => `${d.thing.id}:${d.answer}`) } }; } }
-  // form C: Pip only asked; the first tomato it asked about, and whether no page was close ("far") or two headings were equally close ("tie")
-  const asked = first && first.wrong === 0 && first.out.find((d) => !d.sure && (d.why === 'far' || d.why === 'tie'));
-  if (asked) { const right = asked.why === 'far' ? 0 : 1, f = { d: asked, book };
-    return { form: 'C', robot: 'pip', kind: 'words', ids: ['none-close', 'two-close', 'always-first'], ask: QT.C.ask, answers: QT.C.answers.map((text) => ({ text })), right,
-      yes: () => [right === 0 ? QT.C.yesFar : QT.C.yesTie], hint: (i) => (i === 0 ? QT.C.hintTie : i === 1 ? QT.C.hintFar : QT.C.hintFirst), clue: QT.C.clue,
-      evidence: () => { const box = evC(f); if (right === 1) for (const e of asked.nearest) box.querySelectorAll(`[data-id="${e.id}"]`).forEach((c) => c.classList.add('rf-near')); return box; }, move: MOVE.C,
-      check: { form: 'C', tomato: asked.thing.id, why: asked.why, nearest: asked.nearest.map((e) => `${e.id}:${e.label}`) } }; }
-  return null; }
-
-// question 2: the first form whose condition is true in the record, or null
-function q2Of(w, played) { if (!played.weeds || !w) return null;
+        yes: () => [end ? `${QT.B.yes} ${end}` : QT.B.yes], hint: (i) => (i === 1 ? QT.B.hintSkin : QT.B.hintSize), clue: QT.B.clue, evidence: () => evB(f), move: MOVE.B,
+        check: { form: 'B', wrong: bad.map((d) => `${d.thing.id}:${d.answer}`), greenOld: greenOld.length, played: did } }; } } }
+// question 2: form D, else form E, else the red apples in the shadow (form 3). Florence's reply ends by giving the mistake its name
+function q2Of(rec, played) { const w = rec.weeds; return (played.weeds && w && weedsOf(w)) || applesOf(rec.harvest, played); }
+function weedsOf(w) {
   // form A: the first run pulled up a muddy crop. Digby's own brain, given the child's first tags, names the closest tagged plant
   if (Array.isArray(w.firstTags) && w.firstTags.length) { const tags = tagPlants(w.firstTags);
     for (const x of (Array.isArray(w.firstWrong) ? w.firstWrong : []).filter((x) => x && x.did === 'pull')) { const plant = workedOf(x.row, x.col); if (!plant.crop || plant.zone !== 'mud') continue;
@@ -242,43 +237,58 @@ function q2Of(w, played) { if (!played.weeds || !w) return null;
       const f = { plant, closest, tags };
       return { form: 'D', robot: 'digby', kind: 'pictures', ids: cards.map((g) => g.plant.kind), ask: QT.D.ask(plant.kind),
         answers: cards.map((g) => ({ text: QT.D.card(g.plant.kind, TAGNAME[g.label]), pic: () => plantCard(g.plant.kind, g.label) })), right,
-        yes: () => [`${QT.D.yes(`a ${plant.kind}`, `the ${closest.plant.kind}`, TAGNAME[closest.label])} ${end}`], hint: (i) => (i === cleanAt ? QT.D.hintClean : QT.D.hintThird), clue: QT.D.clue,
+        yes: () => [`${QT.D.yes(`a ${plant.kind}`, `the ${closest.plant.kind}`, TAGNAME[closest.label])} ${end} ${P2.fpDigby}`], hint: (i) => (i === cleanAt ? QT.D.hintClean : QT.D.hintThird), clue: QT.D.clue,
         evidence: () => evD(f), move: MOVE.D, check: { form: 'D', plant: plant.id, act: D.act, closest: D.closest.id, dist: D.dist, cards: cards.map((g) => `${g.plant.id}:${g.label}`) } }; } }
   // form B: an older record with no first tags, when Mina's pumpkin was pulled up and the closest tagged plant was a weed
   if (!Array.isArray(w.firstTags) && w.pumpkin === 'pulled') { const tags = tagPlants(w.tags), plant = weedPlant('pumpkin', 'sun', 'pumpkin'), D = digby(plant, tags);
     if (D.act === 'pull' && D.closest && !D.closest.crop && !tags.some((g) => g.plant.kind === 'pumpkin')) { const f = { plant, tags };
       return { form: 'E', robot: 'digby', kind: 'words', ids: ['no-pumpkin', 'too-small', 'along-ground'], ask: QT.E.ask, answers: QT.E.answers.map((text) => ({ text })), right: 0,
-        yes: () => [QT.E.yes], hint: (i) => (i === 1 ? QT.E.hintSmall : QT.E.hintGround), clue: QT.E.clue, evidence: () => evE(f), move: MOVE.E,
+        yes: () => [`${QT.E.yes} ${P2.fpDigby}`], hint: (i) => (i === 1 ? QT.E.hintSmall : QT.E.hintGround), clue: QT.E.clue, evidence: () => evE(f), move: MOVE.E,
         check: { form: 'E', act: D.act, closest: D.closest.id } }; } }
   return null; }
 
-// question 3: the first harvest was the same for every child; Florence's reply ends with what this child did (item 100)
-function q3Of(h, played) { if (!played.harvest || !h) return null;
+// the red apples in the shadow: the first harvest was the same for every child; Florence's reply says what this child did (item 100) when the harvest was played
+function applesOf(h, played) { const did = !!(played.harvest && h); if (!did) h = {};
   const ph = Array.isArray(h.photos) ? h.photos : [], k = h.last ? h.last.right : 0;
   const of = (p) => DATA.harvest.photos.find((a) => a.id === p.apple) || {}, redShade = (p) => { const a = of(p); return a.kind === 'red' && a.shadow; };
-  const end = ph.some((p) => redShade(p) && p.label === SIGN.ripe) ? QT.q3.ripe(k) : ph.some(redShade) ? QT.q3.other(k) : ph.length ? QT.q3.none(photos(ph.length), k) : QT.q3.end(k);
+  const end = !did ? '' : ph.some((p) => redShade(p) && p.label === SIGN.ripe) ? QT.q3.ripe(k) : ph.some(redShade) ? QT.q3.other(k) : ph.length ? QT.q3.none(photos(ph.length), k) : QT.q3.end(k);
   // the answer is confirmed with Pip's brain: a red apple in the evening shadow, against the August book
   const P3 = decide(RED_SH, DATA.harvest.august.map((a) => ({ ...a, label: a.truth })), SPECS.harvest);
   return { form: '3', robot: 'pip', kind: 'words', ids: ['dark', 'no-red', 'forgot'], ask: QT.q3.ask, answers: QT.q3.answers.map((text) => ({ text })), right: 0,
-    yes: () => [`${QT.q3.yes} ${end}`], hint: (i) => (i === 1 ? QT.q3.hintNoRed : QT.q3.hintForgot), clue: QT.q3.clue, evidence: () => ev3(), move: MOVE[3],
+    yes: () => [[QT.q3.yes, end, P2.fpPip].filter(Boolean).join(' ')], hint: (i) => (i === 1 ? QT.q3.hintNoRed : QT.q3.hintForgot), clue: QT.q3.clue, evidence: () => ev3(), move: MOVE[3],
     check: { answer: P3.answer, closest: P3.closest && P3.closest.id } }; }
 
-// The questions this child is asked, in order, each with its slot (0, 1 or 2: the question from Training Table, Weed Hunt or New Season Harvest).
-// A slot whose level was not played, or whose record fits none of its forms, is left out
+// question 3: form C for every child, with the first of four places that gives a tomato Pip is not sure of (PART-2-PLAN.md, section 5): the child's first book
+// on the first belt; the child's last book on the belt of Midnight tomatoes; the ready-made first book on those two belts; the opening's green tomato against
+// its one-tomato book. In the last two this child did not see it happen, so the question and the label say "would"
+export const HELP = [
+  (t) => unsureOf(DATA.table.belt, bookOf(t && t.firstBook), SPECS.table, false),
+  (t) => unsureOf(DATA.table.midnight, bookOf(t && t.book), SPECS.table, false),
+  () => { const b = bookOf(READY.table.firstBook || READY.table.book); return unsureOf(DATA.table.belt, b, SPECS.table, true) || unsureOf(DATA.table.midnight, b, SPECS.table, true); },
+  () => unsureOf(DATA.opening.things.filter((x) => x.id === 'green-tomato'), [asExample(DATA.opening.example, 'Tomato', SPECS.opening)], SPECS.opening, true),
+];
+function unsureOf(things, book, spec, would) { if (!book.length) return null; const d = sortAll(things, book, spec).out.find((x) => !x.sure && (x.why === 'far' || x.why === 'tie')); return d ? { d, book, would, label: would ? P2.labelWould : QT.C.unsure } : null; }
+function q3Of(t, played) { if (!played.table) t = null;
+  let f = null, at = 0; for (; at < HELP.length && !f; at++) f = HELP[at](t);
+  const asked = f.d, right = asked.why === 'far' ? 0 : 1;
+  return { form: 'C', robot: 'pip', kind: 'words', ids: ['none-close', 'two-close', 'always-first'], ask: f.would ? P2.askWould : QT.C.ask, answers: QT.C.answers.map((text) => ({ text })), right,
+    yes: () => [right === 0 ? QT.C.yesFar : QT.C.yesTie], hint: (i) => (i === 0 ? QT.C.hintTie : i === 1 ? QT.C.hintFar : QT.C.hintFirst), clue: QT.C.clue,
+    evidence: () => { const box = evC(f); if (right === 1) for (const e of asked.nearest) box.querySelectorAll(`[data-id="${e.id}"]`).forEach((c) => c.classList.add('rf-near')); return box; }, move: MOVE.C,
+    check: { form: 'C', place: at, tomato: asked.thing.id, why: asked.why, nearest: asked.nearest.map((e) => `${e.id}:${e.label}`) } }; }
+
+// The three questions, in order, each with its slot (0, 1 or 2)
 export function questions(rec, played) {
-  return [q1Of(rec.table, played), q2Of(rec.weeds, played), q3Of(rec.harvest, played)].map((q, slot) => (q ? { ...q, slot } : null)).filter(Boolean); }
+  return [q1Of(rec.table, played), q2Of(rec, played), q3Of(rec.table, played)].map((q, slot) => ({ ...q, slot })); }
 // the list of the last ask(), for the play scripts: each question's slot, form, answer ids and the answer marked right
 export let current = [];
 
 // Asks the questions from slot n (0, 1 or 2). ctx gives the stage: { into, rec, played, robots, joeHand(), dealArm(), night(name), clap(), wait(s),
-// onQuestion(slot, q), keep(quiz) }. Resolves with { quiz, thanked }: quiz holds, for each of the three slots, the id of the answer clicked first, or 'skipped'
-// (also for a slot that was left out); thanked is true when Florence asked at least one question and the child went through them or pressed "Skip the questions"
+// onQuestion(slot, q), keep(quiz) }. Resolves with { quiz, thanked }: quiz holds, for each of the three slots, the id of the answer clicked first, or 'skipped';
+// thanked is true when the third question was answered, and false after "Skip the questions"
 export async function ask(ctx, n = 0) {
   use({ into: ctx.into, say: says, tray, button: (label, kind, fn) => btn(label, kind === 'sun' ? 'sun' : '', fn), note: () => beep(560, 0.09), ding: chime });
   const list = questions(ctx.rec, ctx.played), quiz = ['skipped', 'skipped', 'skipped'];
   current = list.map((q) => ({ slot: q.slot, form: q.form, ids: q.ids, right: q.right }));
-  QW.lead = LEAD[list.length] || LEAD[3]; QW.thanks = THANKS[list.length] || THANKS[3];
-  if (!list.length) return { quiz, thanked: false };
   document.body.classList.add('rf-quiz');
   for (let k = 0; k < list.length; k++) { const q = list[k]; if (q.slot < n) continue; const R = ctx.robots[q.robot];
     if (R) R.lamp('unsure'); if (ctx.onQuestion) ctx.onQuestion(q.slot, q);
@@ -292,8 +302,8 @@ export async function ask(ctx, n = 0) {
     if (q.kind === 'pictures') deal(ctx, scr, k);
     const a = await pending; if (R) R.lamp('sure');
     quiz[q.slot] = a === 'skipped' || a === undefined ? 'skipped' : q.ids[a] || 'skipped';
-    // (WORDS-BACKLOG.md item 70) Florence's closing words come after the last question and also after "Skip the questions"
-    if (a === 'skipped') { ctx.keep([...quiz]); document.body.classList.remove('rf-quiz'); tray([]); return { quiz, thanked: true }; }
+    // (PART-2-PLAN.md section 6.2) Florence's closing words come only when the third question was answered
+    if (a === 'skipped') { ctx.keep([...quiz]); document.body.classList.remove('rf-quiz'); tray([]); return { quiz, thanked: false }; }
     ctx.keep([...quiz]); }
   document.body.classList.remove('rf-quiz'); tray([]); return { quiz, thanked: true };
 }
@@ -304,8 +314,9 @@ export async function ask(ctx, n = 0) {
 .rf-cols2 { display: grid; grid-template-columns: auto auto; gap: 22px; align-items: start; }
 .rf-fbook { flex-direction: column; gap: 6px; padding: 8px 12px 10px; }
 .rf-fbook .rf-agrp { flex-direction: row; align-items: center; gap: 10px; }
-.rf-fbook .rf-alab { width: 112px; text-align: left; white-space: normal; }
+.rf-fbook .rf-alab { width: 112px; flex: none; text-align: left; white-space: normal; }
 .rf-fbook .rf-aths { flex-wrap: wrap; max-width: 310px; }
+.rf-evC .rf-fbook .rf-aths { gap: 10px; } .rf-evC .rf-fbook { gap: 11px; }
 .sup .rf-ev canvas.rf-chosen { outline: 3px solid #1f2a44; outline-offset: 2px; }
 .rf-key { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .rf-swatch { display: block; width: 18px; height: 18px; flex: none; border-radius: 4px; background: #f4ecdc; outline: 3px solid #1f2a44; outline-offset: 2px; margin: 0 4px; }

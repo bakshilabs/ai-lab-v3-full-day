@@ -25,7 +25,7 @@ async function open(ctx, q) { const p = await ctx.newPage(); await p.setViewport
 async function shot(p, name) { const file = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file); console.log('picture', path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB'); }
 const sec = (p, s) => p.waitForTimeout(s * 1000 / SPEED);
 const step = (p) => p.evaluate(() => window.surprise && window.surprise.step);
-const until = (p, fn, arg, t = 120000) => p.waitForFunction(fn, arg, { timeout: t, polling: 100 });
+const until = (p, fn, arg, t = 120000) => p.waitForFunction(fn, arg, { timeout: t * (process.platform === "darwin" ? 1 : 6), polling: 100 });
 // a real mouse click in the middle of an element
 async function press(p, sel, o = {}) { const l = p.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: o.timeout || 30000 }); const box = await l.boundingBox(); await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await p.waitForTimeout(o.after ?? 300); }
 const pressText = (p, text, o) => press(p, `#tray button:has-text("${text}")`, o);
@@ -48,11 +48,13 @@ async function kitchenRun(p) {
 async function gardenRun(p) {
   await press(p, '[data-cs="sign-garden"]'); await sec(p, 4.2); await shot(p, 'garden-page-1');
   const cv = await p.locator('#c').boundingBox(), mx = cv.x + cv.width * 0.5, my = cv.y + cv.height * 0.55;
-  await p.mouse.move(mx, my); await p.mouse.down(); await sec(p, 1.2); await p.mouse.up(); await sec(p, 0.4);
+  await p.mouse.move(mx, my); await p.mouse.down(); await sec(p, 1.2);
+  await until(p, () => { const n = document.querySelector('[data-instruct="next"]'); return n && n.getClientRects().length > 0; });   // drawn slowly, 1.2 seconds of the wall clock may not be a step yet
+  await p.mouse.up(); await sec(p, 0.4);
   await next(p, 'next'); await shot(p, 'garden-page-2'); await next(p, 'last'); await sec(p, 0.4);
   // walk by holding the mouse button, and let go before a danger; one stepping stone is taken out of time on purpose (one splash)
   let down = false, shotLawn = false, shotGreen = false; const t0 = Date.now(); gardenRun.logs = 0;
-  while (Date.now() - t0 < 180000) {
+  while (Date.now() - t0 < 180000 * (process.platform === 'darwin' ? 1 : 6)) {
     const g = await p.evaluate(() => { const G = window.surprise.garden, st = window.surprise.step; if (!G) return { st }; const [e, s] = G.at();
       return { st, scene: G.scene, u: G.u, len: G.len(), fork: G.fork, e, s, wet: [G.sprWet(0), G.sprWet(1)], munch: G.munchE(), lined: [G.lined(1), G.lined(3)], doors: [G.doorK(0), G.doorK(1)] }; });
     if (g.st !== 'garden') break;

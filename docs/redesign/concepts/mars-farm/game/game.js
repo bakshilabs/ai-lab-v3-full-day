@@ -1,12 +1,14 @@
+import { playerReady } from '../../explorer/player.js';
 // Mars Farm, the whole game (../DIRECTION.md sections 5 to 9, ../BUILDER-RULES.md section 12). Its home is the dome map (map.js), built from the record every time it is shown, with a sign for each of the nine parts. A sign opens
 // its part from the part's own folder in a frame that fills the page, as it is. The three choices on a finished mission, the attempts, the stamp and the rewards are the shared shell's, and the world button goes to the map of Mars.
 import { says, setTray, btn, setPlace } from '../../level-kit/shell.js';
 import { newScene, setScene, start, view } from '../../level-kit/stage.js';
 import { watchPressable, cornerButton, markPressable } from '../../pressable/pressable.js';
-import { discoveries } from '../../discovery/discovery.js';
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush as hidden } from '../../game/music.js';
-import { finishedChoices, askReplay, PASSPORT } from '../../mars-chapter/shell/finished.js';
+import { finishedChoices, askReplay } from '../../mars-chapter/shell/finished.js';
 import { gameRecord, stampEarned } from '../../mars-chapter/shell/attempt.js';
+import { howToOpen, foundButton } from '../../mars-chapter/shell/opening.js';
+import { offerStartHere } from '../../explorer/start-here.js';
 import * as L from '../dome/layout.js';
 import { DISCOVERIES } from '../dome/discoveries.js';
 import { record, ready, colour, KEYS } from '../dome/record.js';
@@ -14,7 +16,7 @@ import { cardFace } from '../dome/frame.js';
 import { sfx } from '../dome/dome-sound.js';
 import { domeMap, SIGN } from './map.js';
 import { WD, NAMES } from './words.js';
-import { PREFIX, TITLE, LINE, badge, fact, kept } from '../levels/8-closing/rewards-data.js';
+import { PREFIX, REWARDS } from './rewards-data.js';
 const $ = (id) => document.getElementById(id), QS = new URLSearchParams(location.search), WORLD = '../../world/mars/index.html?from=mfarm', NAME = { opening: WD.N41.opening, tuner: 'Greenhouse Tuner', tomato: 'Biggest Tomato Challenge', spotter: 'Shortcut Spotter', remix: 'Reward Remix', trial: 'Harvest Trial', storm: WD.N40, studio: 'Mars Greenhouse Studio', closing: WD.N41.closing }, STORM = 6, STUDIO = 7, CLOSING = 8, FIELD = ['band', 'tuner', 'tomato', 'spotter', 'remix', 'trial', 'storm'];
 // the creative activity, Mars Greenhouse Studio: its sign, "Continue Creating" and the storm's last button open it
 export const HAS_STUDIO = true;
@@ -26,9 +28,9 @@ const sentence = (d) => { const all = order.every((i) => d.includes(i) || (i ===
 // ---- the page ----
 document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div id="hold"></div></div>'); const app = document.querySelector('.app'), layer = document.createElement('div'); layer.className = 'dm-lay'; view.append(layer); const row = document.createElement('div'); row.className = 'corner'; row.id = 'corner'; let playing = -1, frame = null, map = null, choices = null, sheet = null, guard = 0, ended = -1, first = true; const window_ = window.game = { shown: 0, counts: { signs: 0 } };
 const small = (t, f) => { const b = btn(t, 'quiet', () => { if (!choices && !(map && map.gliding)) f(); }); b.type = 'button'; b.dataset.press = 'wait'; b.dataset.pressRing = 'no'; b.dataset.pressOwn = ''; return b; }, reset = small('Start a new game', () => askReplay({ ...shell(), onReplay: newGame })), music = small(musicOn() ? 'Music on' : 'Music off', () => { setMusic(!musicOn()); music.textContent = musicOn() ? 'Music on' : 'Music off'; tune(); }); row.append(reset, music); view.append(row);
-const book = discoveries(DISCOVERIES, { map: row, button: (l, k, f) => btn(l, k === 'sun' ? 'sun' : 'quiet', f), names: LEVELS.map((q) => q.name), finished: () => done().includes(CLOSING) }); for (const b of [...row.children]) if (b !== reset && b !== music) { b.dataset.press = 'wait'; b.dataset.pressRing = 'no'; b.dataset.pressOwn = ''; row.prepend(b); }
+const book = foundButton({ id: 'mfarm', D: DISCOVERIES, rewards: REWARDS, names: LEVELS.map((q) => q.name), into: view, make: small, onOpen: (s) => { choices = s; }, onDone: () => { choices = null; guard = performance.now() + 500; } }); row.prepend(book.el);
 cornerButton({ into: view, icon: 'world', says: 'World map', label: 'World map', buttonClass: 'btn sun', map: () => { location.href = WORLD; } }); watchPressable({ press: '.dm-sign.btn', sparkles: false, off: () => !!choices });
-const shell = () => ({ prefix: PREFIX, into: view, D: DISCOVERIES, keys: [KEYS.record], passport: PASSPORT.marsfarm, rewards: { picture: kept() || '', title: TITLE, line: LINE, badge, fact } });
+const shell = () => ({ id: 'mfarm', into: view, D: DISCOVERIES, keys: [KEYS.record], names: LEVELS.map((q) => q.name), rewards: REWARDS });
 
 // ---- the map ----
 const TICK = '<svg class="tick" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="#127f7b" stroke="#fff" stroke-width="2.4"/><path d="M7.4 13.6l3.8 3.9 7.4-8.6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -53,4 +55,8 @@ function tune() { if (!heard) return; const m = want(); if (m) playPiece(...m); 
 
 // ---- what the play script reads, and the beginning ----
 Object.defineProperties(window_, { playing: { get: () => playing }, done: { get: () => done() }, complete: { get: () => G.isComplete() }, music: { get: () => (heard ? want() : null) }, marks: { get: () => (map ? map.count : null) }, gliding: { get: () => !!(map && map.gliding) } });
-start(); const how = QS.get('open'); if (how === 'replay' || (sample === null && !done().length)) { setScene(empty); newGame(); } else { showMap(); if (sample === null ? G.isComplete() && done().includes(CLOSING) && how !== 'create' : QS.has('choices')) choices = finishedChoices({ ...shell(), mapWord: 'Open the dome map', onCreate: () => { choices = null; if (HAS_STUDIO) open(STUDIO); }, onReplay: newGame, onDiscoveries() {}, onMap: () => { choices = null; guard = performance.now() + 500; } }); } window.ready = true;
+// which page a game opens with is the shared rule of all missions (../../mars-chapter/shell/opening.js); a sample writes nothing and shows its map
+const three = () => { choices = finishedChoices({ ...shell(), mapWord: 'Open the dome map', onCreate: () => { choices = null; if (HAS_STUDIO) open(STUDIO); }, onReplay: newGame, onMap: () => { choices = null; guard = performance.now() + 500; } }); };
+await playerReady; start(); const way = sample !== null ? (QS.has('choices') ? 'choices' : 'map') : howToOpen({ id: 'mfarm', done: done() }); window_.way = way;
+if (way === 'title') { setScene(empty); window.ready = true; await offerStartHere({ name: 'Mars Farm', then: location.href }); newGame(); } else if (way === 'create' || way === 'ending') { setScene(empty); open(way === 'create' ? STUDIO : CLOSING); }
+else { showMap(); if (way === 'choices') three(); if (way === 'replay') askReplay({ ...shell(), onReplay: newGame }).then((yes) => { if (!yes && G.isComplete()) three(); }); } window.ready = true;

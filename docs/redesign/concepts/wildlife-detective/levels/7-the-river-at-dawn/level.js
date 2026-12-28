@@ -4,8 +4,13 @@
 // ranger hands over the notebook, and the child sorts three machine answers, taken from the child's own record, into "I trusted it", "I questioned it"
 // and "I did not trust it", gluing the evidence that made them decide beside each. Florence reads the page back exactly. The notebook goes on the shelf
 // in the Hide, the camera rises once over the living river, and the Mission Debrief with Florence's three questions follows (debrief.js).
+// It can also play one of its two pieces, for the ending that the game's page runs (../../game/PART-2-PLAN.md section 7):
+//   no ?seg=        the whole of it, which the plate on the map opens; it sends 'end', and 'next' on its last button
+//   ?seg=debrief    the walk, the notebook, the Mission Debrief and the three questions; it sends 'debriefed' when the questions begin, and 'asked' when the
+//                   button after them is pressed. ?seg=debrief&at=q1 starts at the first question, with the child's own saved page
+//   ?seg=farewell   the last picture, from the child's saved page; it writes nothing. It sends 'end' and 'next' as the whole of it does
 // Addresses for checking: ?at=s1 | s2 | s3 | s4 | book | full | last | debrief, ?speed=N, ?next=<words>, ?ready, ?fx=on, ?plain.
-// EVERY WORD ON SCREEN IS A PLACEHOLDER. The words the brief did not give are marked (builder) and listed in QUESTIONS.md.
+// The words the brief did not give are marked (builder) and listed in QUESTIONS.md.
 import { newScene, setScene, start, cam, tw, wait, ease, hitBox, project, QS, canvas, THREE } from '../../../level-kit/stage.js';
 import * as stage from '../../../level-kit/stage.js';
 import { btn, $, setPlace, says, esc } from '../../../level-kit/shell.js';
@@ -20,11 +25,9 @@ import { plant } from '../../reserve/flora.js';
 import * as P from './props.js';
 import { initDebrief, showDebrief, askQuestions } from './closing-debrief.js';
 import { findings, checks } from '../../reserve/findings.js';
-import { factCard } from '../../../discovery/discovery.js';
-import { hold } from '../../../instruct/instruct.js';
-import { DISCOVERIES } from '../../reserve/discoveries.js';
 
-const PART = '7-the-river-at-dawn', KEY = 'wildlife.v1', AT = QS.get('at'), NEXT = QS.get('next');
+const PART = '7-the-river-at-dawn', KEY = 'wildlife.v1', AT = QS.get('at'), NEXT = QS.get('next'), SEG = QS.get('seg');
+if (SEG) document.body.dataset.seg = SEG;
 const FRAMED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
 const tell = (what) => { try { if (FRAMED) window.parent.postMessage({ wildlife: what, part: PART }, '*'); } catch (e) { /* played by itself */ } };
 
@@ -68,6 +71,7 @@ const W = {
   last: 'A machine’s answer is a guess, even when it is very sure. You checked. Riverbend Reserve is alive because of it.',
   power: 'Power City has a question about tomorrow’s weather. They will need a detective who checks.',
   map: 'Go to the reserve map', again: 'Play again',
+  goOn: 'Go on',   // E-after-questions of ../../game/PART-2-WORDS-WRITTEN.md
 };
 const NUM = ['No things were', 'One thing was', 'Two things were', 'Three things were', 'Four things were'];
 const BACK = ['', 'It is back.', 'Both are back.', 'All three are back.', 'All four are back.'];
@@ -502,14 +506,13 @@ const quizMoves = {
   q2: () => { kingfisherDives(); },
   q3: () => { otterRolls(); } };
 async function toQuestions(ev, from = 1) {
-  if (step !== 'book' || !pageFull()) return; step = 'quiz'; ready = true; closed = true; if (from === 1) counts.moveOn++; saveRecord(); beep(600, 0.1); voice('rustle');
+  if (step !== 'book' || !pageFull()) return; if (SEG === 'debrief') tell('debriefed'); step = 'quiz'; ready = true; closed = true; if (from === 1) counts.moveOn++; saveRecord(); beep(600, 0.1); voice('rustle');
   if (from === 1) await Promise.all([classDone(book, 'shut'), wait(0.8)]); else { book.classList.add('shut'); await wait(0.01); } /* (8 Dec 2026) the book has closed before it goes */ book.hidden = true; document.body.classList.remove('booking');
   const pike = pageNow.pike, e = pike && EVID.pike.find((x) => x.key === pike.evidence);
   quiz = await askQuestions({ rec: readRecord(), colour: COL, pageEvidence: e ? e.text : null, moves: quizMoves, from, onAnswer: (a) => { quiz = a; saveRecord(); } });
   saveRecord(); if (!quiz.includes('skipped')) await wait(1.6);
-  // (backlog plan 2) the fact card, after the three questions and before the farewell; when a card is still face down, Florence says so once, held with "Next"
-  const fc = await factCard(DISCOVERIES, { finished: true, button: (label, onClick) => btn(label, 'sun', onClick) });
-  if (fc === 'closed') await hold([DISCOVERIES.words.closedCard], { say: says, tray: setActs, button: btn, next: 'Next' });
+  // in the piece ?seg=debrief Florence's present sentence stays, with one button that ends the piece
+  if (SEG === 'debrief') { step = 'asked'; ready = true; const go = btn(W.goOn, 'sun', () => { if (step !== 'asked') return; step = 'done'; go.disabled = true; counts.moveOn++; beep(660, 0.1); tell('asked'); }); setActs([go]); return; }
   await lastPicture(false); }
 function openBook() { step = 'book'; ready = true; says([]); book.hidden = false; book.classList.remove('shut'); requestAnimationFrame(() => book.classList.add('open'));
   document.body.classList.add('booking'); voice('rustle'); drawBook(); }
@@ -551,11 +554,15 @@ setView(STOP[0]); setScene(s); start();
 requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.remove('on', 'first')));
 const fillSample = () => { const plan = { trout: ['trusted', 'visit'], otter: ['questioned', 'guide'], pike: ['not', 'visit'] };
   for (const id of ORDER) { const [sp, ev] = plan[id] || ['questioned', null]; pageNow[id].space = sp; pageNow[id].evidence = EVID[id].find((e) => e.key === ev)?.key || EVID[id][0]?.key || null; } };
+// the child's own page, from the record. If something is missing from it, the notebook stays open and the child finishes it before the questions
+const fillSaved = () => { const d = REC.dawn || {}; if (Array.isArray(d.greeted)) greeted = [...d.greeted];
+  for (const k of Array.isArray(d.slips) ? d.slips : []) { if (!k || !pageNow[k.id] || !SPACE_IDS.includes(k.space)) continue; pageNow[k.id].space = k.space; pageNow[k.id].evidence = EVID[k.id].find((e) => e.key === k.evidence)?.key || null; } };
 (async () => {
+  if (SEG === 'farewell') { await lastPicture(false); return; }
   if (!AT || AT === 's1') await atStop(0, true);
   else if (['s2', 's3', 's4'].includes(AT)) { const n = Number(AT[1]) - 1; if (n === 3) { famOnJetty(); springPlaces(true); } await atStop(n, true); }
   else if (['book', 'full', 'debrief', 'q1', 'q2', 'q3'].includes(AT)) { stopN = 3; setView(STOP[3]); const [rx, rz] = STOP[3].ranger; ranger.position.set(rx, J.y ?? 0.76, rz); famOnJetty(); springPlaces(true); faceRanger(STOP[3]); light([-10, 15]);
     if (AT === 'debrief') openSpread();
-    else { if (AT !== 'book') fillSample(); openBook(); if (AT[0] === 'q') await toQuestions(null, Number(AT[1])); } }
+    else { if (SEG) fillSaved(); else if (AT !== 'book') fillSample(); openBook(); if (AT[0] === 'q' && pageFull()) await toQuestions(null, Number(AT[1])); } }
   else if (AT === 'last' || AT === 'shelf') { fillSample(); closed = true; saveRecord(); await lastPicture(AT === 'last'); }
 })();

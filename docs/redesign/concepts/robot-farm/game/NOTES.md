@@ -227,3 +227,41 @@ A helper made these repairs at the main session's request. It added no new sente
 **The discoveries check.** `discoveries-check.mjs` served the wrong folder (one folder too low), so every page was blank and all fifteen events failed at first; the server root was corrected. In the second run thirteen events passed (true the first time, false the second). Two paths of the check itself were wrong: `water.rain` waited for the rain's held words without pressing their button, and `harvest.update` tried Kit's crate, which gets no more apples right than the first run and so cannot award it. Both paths were corrected (`water.rain` now presses the held words' button; `harvest.update` uses the camera run of `?at=dusk`) and run again: both passed. So all fifteen events are awarded the first time and not again. The failure pictures in `pictures/discoveries-check/` are from the runs before these repairs.
 
 **Not done.** The wrong picture `harvest-01-crate-look-down-crate-idea-run.jpg` was not deleted, because the helper may not delete files; the main session or the owner can remove it. The New Season Harvest heap view is unchanged.
+
+## Part 2 stage 1 carried out
+
+Stage 1 of `PART-2-PLAN.md` (rewards and ending) was built on 27 December 2026 by an Opus builder, who did the work of builders A, B, C and D in that order. No words were written for it: every sentence is in `PART-2-WORDS-WRITTEN.md` or `../../explorer/WORDS-WRITTEN.md`.
+
+**What the game has now**
+- A new player is first offered the introduction ("Start here"), and then meets the title, the world map and the flight as before. After the landing the mission briefing card shows once in each attempt, before the child shows Pip the tomato.
+- When the child leaves New Season Harvest after its end, by its last button or by the round map button, the attempt is complete. The farm map shows the loaded truck, the signs stay out of sight, and a second later the ending begins: the picture book and the Mission Debrief, three questions, the postcard "The Robot That Learned From You" with the Robot Trainer badge and its career sentence over the supper table, the question for the class and the good night, whose last button goes to the farm map. With discoveries worth 75 or more, the postcard is stamped and turns over to the fact about the strawberry-picking robot. An ending that was left goes on from the part that was reached.
+- Harvest Supper always asks three questions. The second names the robot's mistake a false positive.
+- The farm map has "My discoveries" (once there is something in it) and "Start a new game", which now asks the shared question. A new game keeps the postcard, the badge and the stamp.
+- The discoveries are the same fifteen, worth 100 in all (`../farm/discoveries.js`). The old fact card and its clues, the three job cards and the game's own question before a new game are gone.
+- The Harvest Supper sign opens the whole supper once the ending has been seen, and nothing in it changes the rewards.
+- The five sheets of section 10 have a speaker button where the computer has a voice.
+
+**Files.** New: `rewards-data.js`, `rewards/` (the pictures, and `shoot.html` and `shoot.js`, which make them) and `part2-check.mjs`. Changed: `game.js`, `game.css`, `play.mjs`, `discoveries-check.mjs`, `../farm/discoveries.js`, `../farm/eye.js`, `../levels/0-opening/level.js`, `../levels/3-crop-doctor/level.js`, `../levels/4-water-predictor/` (`level.js`, `level.css`) and `../levels/6-harvest-supper/` (`level.js`, `quiz.js`, `supper.css`, `drive.mjs`, `play.mjs`, `check.mjs`, `quiz-check.mjs`). `explorer/passport/ready.mjs` was run and wrote this game into `explorer/rewards-ready.js`. No other shared file was changed, and none needs to be.
+
+**How the reward pictures are made.** From the repository's folder: `node docs/redesign/concepts/explorer/art/shoot.mjs "concepts/robot-farm/game/rewards/shoot.html?shot=<name>" <file> <width> <height>`, with the shots `postcard` (1120 by 720), `fact` (800 by 600), `badge` (512 by 512) and `cover`. The small copies are 336 by 216.
+
+**Not exactly as the plan has it**
+- The postcard is lit at 17:06 and not at 17:30, because the later light turned everything red. Biscuit the dog is not in the picture.
+- A child whose device says that all seven parts were played before there were rewards is recognised by the rewards record and not by the shared "ever complete" test, because that test also counts the old list. The ending then runs once.
+- A child who had finished New Season Harvest before there were rewards, and presses the Harvest Supper sign, is led into the ending. The plan does not name this case.
+- The briefing card stands over much of Pip and Nell. Its place is set by the shared card.
+- In question 3 the tomatoes of the book stand a little further apart, because the outlines of the closest pages touched one another.
+- The supper's older scripts `mouse.mjs`, `debrief.mjs` and `shot.mjs` still play the puzzles of before. The plan does not name them, so they were left.
+
+**Left for the later stages.** My Robot Farm, the three choices with "Continue Creating" and its sign on the map are stage 2. `?open=create` shows the farm map until then.
+
+**Scripts.** `play.mjs` plays the new order, and `--lazy` plays every level without "try again". `--from 6 --to 6` plays the ending alone from the memory a whole play leaves. `discoveries-check.mjs --sums` proves the sums. `part2-check.mjs` proves checks 1 to 6, 9 and 10 of the plan's section 11, and the words. The old route `--closings` of `play.mjs` is replaced by it.
+
+**Plays and checks (27 and 28 December 2026, in the cloud copy)**
+- The whole game at 1280 by 720 (`pictures/part2-stage1/play-1280b/`): the opening to New Season Harvest and the ending were played in two runs from one saved memory, because one run may take two hours here at most. Every level and the whole ending passed. The second run stopped at the very last picture, the farm map at night, because taking it lasted too long; that map was then reached in the next play.
+- The ending alone at 1366 by 768 to the farm map (`pictures/part2-stage1/ending-1366/`): no problems.
+- The careless path (`pictures/part2-stage1/lazy/`): no problems. `discoveries-check.mjs --sums`: the straight path finds 85 of 100 and gets the stamp; the careless path finds 45, and gets the postcard and the badge without a stamp.
+- `part2-check.mjs` (`pictures/part2-stage1/check-1/`): every check passes. `quiz-check.mjs --words` passes for all twelve records. `explorer/done-agree.mjs` and `ready.mjs --check` pass.
+- The supper's own `play.mjs --ending` passed the whole ending with and without a stamp; it then stopped while loading the third of its short starts, which `part2-check.mjs` proves instead.
+- Two older faults were found and put right. In question 2 the tags of the small plants were painted outside their pictures, so the child could not see them (`quiz.js`). In `play.mjs` the presses on Weed Hunt's second row landed on the leaves of the first row, so in these pictures Digby does worse than the tags the script meant (3 of 18 at the end); the script now presses higher, which was tried in the level alone, and the whole play was not run again.
+- One contact sheet of the changed parts is `pictures/part2-stage1/sheet.jpg`. Sound, smooth movement and glow need a person to judge.

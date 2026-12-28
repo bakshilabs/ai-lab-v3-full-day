@@ -27,8 +27,8 @@ export const IDS = [
   'W-passport-name', 'W-passport-say', 'W-passport-say-none', 'W-passport-close', 'W-passport-back',
   'W-concept-eco', ...Object.keys(BRIEF).filter((k) => k.startsWith('W-concept-')),
   'W-brief-go', 'W-brief-wild', 'W-brief-rescue', 'W-brief-mland', 'W-brief-eco', 'W-speak-read', 'W-speak-pause', 'W-speak-on',
-  'W-starthere-name', 'W-sh-hello', 'W-sh-next', 'W-sh-build', 'W-sh-skip', 'W-sh-go', 'W-sh-ask-1', 'W-sh-ask-go', 'W-sh-why', 'W-sh-clue', 'W-sh-ask-2', 'W-sh-opt-shade', 'W-sh-opt-sun', 'W-sh-opt-gate',
-  'W-sh-again', 'W-sh-predict', 'W-sh-right', 'W-sh-decide', 'W-sh-card-bench', 'W-sh-card-room', 'W-sh-close-1', 'W-sh-close-2', 'W-sh-close-3', 'W-sh-bye', 'W-sh-offer', 'W-sh-offer-yes', 'W-sh-offer-no', 'W-sh-card',
+  'W-starthere-name', 'W-sh-hello', 'W-sh-next', 'W-sh-build', 'W-sh-skip', 'W-sh-go', 'W-sh-ask-1', 'W-sh-ask-go', 'W-sh-why', 'W-sh-clue', 'W-sh-clue-f', 'W-sh-chosen', 'W-sh-ask-2', 'W-sh-opt-shade', 'W-sh-opt-sun', 'W-sh-opt-gate',
+  'W-sh-again', 'W-sh-predict', 'W-sh-right', 'W-sh-decide', 'W-sh-card-bench', 'W-sh-card-room', 'W-sh-close-1', 'W-sh-close-2', 'W-sh-close-3', 'W-sh-bye', 'W-sh-offer', 'W-sh-offer-yes', 'W-sh-offer-no', 'W-sh-card', 'W-sh-replay-plain',
 ];
 const real = (t) => typeof t === 'string' && t.trim() !== '';
 export const WORDS = { ...KEPT };

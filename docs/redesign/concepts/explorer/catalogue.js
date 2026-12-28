@@ -8,6 +8,7 @@
 //                              list                 the key that holds its list of finished steps
 //                              attempt              where its attempt is kept: 'game' in <prefix>.game.v1 (the six Mars missions), 'own' in <prefix>.attempt.v1 (the other thirteen)
 //                              creative             the key of its creative world
+//                              creativeMade         false while its creative play is not built (CREATIVE_WAITS below), so that nothing promises to keep what the child created
 //   CHAPTERS                 the owner's names of the three chapters
 //   finished(id, read)       true when the mission has been completed at least once: its list says so, or its rewards say `once: true` (Community Planners says `done: true`)
 //   started(id, read)        true when at least one step of the present attempt has ended (a finished mission is usually "started" too; ask finished() first)
@@ -21,9 +22,12 @@ const steps = (v) => (Array.isArray(v) ? v : Array.isArray(v?.done) ? v.done : [
 const ecoLevels = (v) => (Array.isArray(v) ? new Set(v.filter((i) => Number.isInteger(i) && i >= 0 && i < 6)).size : 0);
 const some = (v) => steps(v).length >= 1, holds = (n) => (v) => steps(v).includes(n), plainList = (v) => (Array.isArray(v) ? v : []), inDone = (v) => (Array.isArray(v?.done) ? v.done : []);
 
+// the missions whose creative play is not built yet. Take an id out when its "Continue Creating" opens something: the replay question (finished.js) then speaks of the things the child has created
+const CREATIVE_WAITS = ['sky', 'robot', 'wild', 'power', 'fest', 'inv', 'surp', 'port', 'resc', 'rock'];
+
 // id, number, name, chapter, prefix, folder, the list's key, is the list finished, is it started. A row may name its own key for the creative world
 const row = (id, n, name, chapter, prefix, folder, list, done, begun, more = {}) => Object.freeze({ id, n, name, chapter, prefix, folder, page: folder === 'game' ? 'game/index.html' : `${folder}/game/index.html`, data: folder === 'game' ? 'game/rewards-data.js' : `${folder}/game/rewards-data.js`,
-  concept: `W-concept-${id}`, list, attempt: 'own', creative: `${prefix}.creative.v1`, done, begun, ...more });
+  concept: `W-concept-${id}`, list, attempt: 'own', creative: `${prefix}.creative.v1`, creativeMade: !CREATIVE_WAITS.includes(id), done, begun, ...more });
 const mars = (id, n, name, prefix, folder, world = 'creative') => row(id, n, name, 3, prefix, folder, `${prefix}.game.v1`, (v) => v?.complete === true, (v) => inDone(v).length >= 1, { attempt: 'game', creative: `${prefix}.${world}.v1` });
 const chapter2 = (id, n, name, prefix, folder) => row(id, n, name, 2, prefix, folder, `${prefix}.game.v1`, holds(6), some);
 

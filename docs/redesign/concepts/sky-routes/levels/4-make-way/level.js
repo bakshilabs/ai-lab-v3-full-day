@@ -3,6 +3,9 @@
 // which has no drawing in it, so that check.mjs can run the same flights in Node. Choices the brief did not make are in QUESTIONS.md.
 import { $, esc, setPlace, btn, ui, says } from '../../../level-kit/shell.js';
 import { skyPress, lure, autoLures } from '../../press/press.js';
+import { glass, found } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../district/discoveries.js';
+import { speaker } from '../../../explorer/speak.js';
 import { THREE, newScene, setScene, start, tw, ease, glide, cam, view, canvas, renderer, QS, SPEED, hitBox, plate, project, hover } from '../../../level-kit/stage.js';
 import { B, group, fig } from '../../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
@@ -347,7 +350,7 @@ function skyView() { skyFrame(); Object.assign(s, SKY, { still: true, minAspect:
 
 // the four marks in the band of the page, and the fact Florence says when the width changes
 function marks() { const box = document.createElement('div'); box.className = 'marks'; for (const p of MD.PATHS) { const b = btn(MD.PATH_NAME[p], `sun${p === S.path ? ' on' : ''}`, () => choose(p, true)); b.dataset.path = p; b.setAttribute('aria-pressed', p === S.path); box.append(b); } return box; }
-function choose(p, counted) { if (S.step !== 'path') return; const changed = p !== S.path; S.path = p; drawPath(p); for (const b of document.querySelectorAll('.marks .btn')) { b.classList.toggle('on', b.dataset.path === p); b.setAttribute('aria-pressed', b.dataset.path === p); } if (changed) { beep(440 + MD.PATHS.indexOf(p) * 110); says([W.fact[p], W.path[1]]); if (counted) { counts.decisions++; unrollPath(); } } }
+function choose(p, counted) { if (S.step !== 'path') return; const changed = p !== S.path; S.path = p; drawPath(p); for (const b of document.querySelectorAll('.marks .btn')) { b.classList.toggle('on', b.dataset.path === p); b.setAttribute('aria-pressed', b.dataset.path === p); } if (changed) { beep(440 + MD.PATHS.indexOf(p) * 110); says([W.fact[p], W.path[1]]); if (counted) { counts.decisions++; unrollPath(); noteWidth(); } } }
 function stepPath(again) {
   setStepName('path'); busy(false); S.running = false; S.run = null; S.idleT = 0; S.trailBase = 0; S.said = ''; S.alerted = false; minsEl.hidden = true; insetEl.hidden = true;
   for (const k of crafts) { k.hist = []; k.sign.hide = true; dim(k, false); } ring7.visible = false; sign7.hide = true; widthSign.hide = false;
@@ -368,10 +371,13 @@ canvas.addEventListener('pointerdown', (e) => { if (S.step !== 'path') return; c
 canvas.addEventListener('pointermove', (e) => { if (S.step !== 'path') return; if (drag.on) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true; if (drag.moved) { const pt = groundPoint(e); if (pt) { choose(widthFrom(pt), false); followPointer(drag.on, pt); } } } if (drag.on || drag.carrying || handleAt(e)) view.classList.add('can'); });
 canvas.addEventListener('pointerup', (e) => {
   if (S.step !== 'path') return;
-  if (drag.on) { const was = drag.from, h = drag.on; if (!drag.moved) { drag.carrying = true; } else { drag.carrying = false; if (S.path !== was) counts.decisions++; drag.on = null; settle(h); return; } drag.on = null; return; }
-  if (drag.carrying) { const pt = groundPoint(e); drag.carrying = false; if (pt) { const was = S.path; choose(widthFrom(pt), false); if (S.path !== was) counts.decisions++; for (const h of handles) settle(h, true); } }
+  if (drag.on) { const was = drag.from, h = drag.on; if (!drag.moved) { drag.carrying = true; } else { drag.carrying = false; if (S.path !== was) { counts.decisions++; noteWidth(); } drag.on = null; settle(h); return; } drag.on = null; return; }
+  if (drag.carrying) { const pt = groundPoint(e); drag.carrying = false; if (pt) { const was = S.path; choose(widthFrom(pt), false); if (S.path !== was) { counts.decisions++; noteWidth(); } for (const h of handles) settle(h, true); } }
 });
 // the marks count as a decision in choose(); a drag counts once, when the handle is let go
+// the discovery way.check: before the first flight of the visit the child has set the path to a second width, by a handle or by a button of the band
+const widthsSet = new Set();
+function noteWidth() { if (S.runs) return; widthsSet.add(S.path); if (widthsSet.size === 2) found(DISCOVERIES, 'way.check', { at: spotOf('handleNorth') }); }
 
 // ---- a flight ---------------------------------------------------------------------------------------------------------------------------------
 async function send() {
@@ -386,7 +392,8 @@ async function send() {
   for (const [i, k] of crafts.entries()) k.hit = k.hit || hitBox(s, s.g, 0, -50, 0, 16, 6, 16, () => S.step === 'run' && S.running && S.run && !S.run.touchdown && !S.run.craft[i].clicked && !S.run.craft[i].down, () => clickCraft(i));
   S.running = true; busy(false); placeRun(S.run); talk(S.run); FEEL.eRate = 1; humOn();
 }
-function clickCraft(i) { const R = S.run; if (!R || !R.click(R.craft[i].id)) return; counts.decisions++; const k = crafts[i]; pressFx(k.api.body, [k.api.x, k.api.y, k.api.z], 2.5 * SIZE.now); beep(520 + (counts.decisions % 6) * 60); placeRun(R); talk(R); }
+// the discovery way.byhand: Taxi 7 is clicked after Florence's warning and before the emergency drone had to stop for it
+function clickCraft(i) { const R = S.run, own = R && R.craft[i].taxi7 && R.warnedAt !== null && !R.events.some((e) => e.kind === 'taxi7wait'); if (!R || !R.click(R.craft[i].id)) return; if (own) found(DISCOVERIES, 'way.byhand', { at: spotOf('taxi7') }); counts.decisions++; const k = crafts[i]; pressFx(k.api.body, [k.api.x, k.api.y, k.api.z], 2.5 * SIZE.now); beep(520 + (counts.decisions % 6) * 60); placeRun(R); talk(R); }
 // the click areas follow their craft
 const followHits = () => { for (const [i, k] of crafts.entries()) if (k.hit) { const c = S.run && S.step === 'run' ? S.run.craft[i] : null; if (c) k.hit.mesh.position.set(c.x, c.y - 1, c.z); else k.hit.mesh.position.set(0, -60, 0); } };
 const tick0 = s.tick; s.tick = (t, dt) => { tick0(t, dt); followHits(); feelTick(); };
@@ -397,7 +404,9 @@ function countsBox() { const row = document.createElement('div'); row.className 
 async function finishRun() {
   const R = S.run, T0 = performance.now(), ms = () => Math.round(performance.now() - T0); S.running = false; insetEl.hidden = true; humOff(); await riseBack(); WAITS.push(`(rise back ${ms()} ms)`); man.waving = 0; const res0 = R.result(); if (markMed(res0.minutes) === 'g' && markAll(res0.delayed) === 'g') setTimeout(goodWave, 100); else chime();
   for (const k of crafts) k.sign.hide = true; ring7.visible = false; sign7.hide = true;
-  const t = { path: R.path, R, result: R.result(), snapshot: snap(R) }; S.tries.push(t); S.shown = S.tries.length - 1; showResult(false); WAITS.push(`(result shown ${ms()} ms)`);
+  const t = { path: R.path, R, result: R.result(), snapshot: snap(R) }; S.tries.push(t); S.shown = S.tries.length - 1; showResult(false);
+  if (S.different && S.tries.length > 1 && S.tries[S.tries.length - 2].path !== t.path) found(DISCOVERIES, 'way.compare', { at: document.querySelector('.rrow') }); S.different = false;   // way.compare: a flight after "Try a different path" with another width than the flight before it
+  WAITS.push(`(result shown ${ms()} ms)`);
 }
 // what a flight left behind: where every craft and the emergency drone stood at the end, so that an earlier flight can be shown again without flying
 const snap = (R) => ({ craft: R.craft.map((c) => [c.x, c.y, c.z, c.heading, c.down && !c.clicked && R.path === 'whole']), e: [MD.B[0], eY(groundAt(MD.B[0], MD.B[1]), ESKY), MD.B[1]] });
@@ -439,9 +448,11 @@ function showResult(fade = true) {
   if (fade) crossfade(); const t = S.tries[S.shown]; setStepName('result'); busy(false); S.path = t.path; drawPath(t.path); widthSign.hide = true; showSnap(t.snapshot); minsEl.hidden = true; setMinutes(t.result.minutes);
   for (const k of crafts) { k.sign.hide = true; k.hist = []; } ring7.visible = false; sign7.hide = true; insetEl.hidden = true; resetMan();
   const res = document.createElement('div'); res.className = 'rows'; res.style.display = 'contents'; res.innerHTML = resultRows(t);
-  const btns = document.createElement('div'); btns.className = 'rbtns'; btns.append(btn(W.again, '', () => { beep(480); crossfade(); stepPath(true); }), btn(W.keep, 'sun', keep));
+  const btns = document.createElement('div'); btns.className = 'rbtns'; btns.append(btn(W.again, '', () => { beep(480); crossfade(); S.different = true; stepPath(true); }), btn(W.keep, 'sun', keep));
   ui({ step: W.resultTitle, say: florenceSays(t.result), tray: [] });
-  const tray = $('tray'); tray.className = 'tray res'; tray.replaceChildren(...res.children, triedList(), btns); requestAnimationFrame(pageList); markSounds(t);
+  const tray = $('tray'); tray.className = 'tray res'; tray.replaceChildren(...res.children, triedList(), btns);
+  { const rows = [...tray.querySelectorAll('.rrow')], sp = speaker({ read: () => rows }); sp.classList.add('spk-corner'); rows[0].style.position = 'relative'; rows[0].append(sp); }   // one read-aloud button for the two rows, which stand in the tray's own grid without a sheet round them
+  requestAnimationFrame(pageList); markSounds(t);
 }
 
 // ---- the end ------------------------------------------------------------------------------------------------------------------------------------
@@ -584,4 +595,5 @@ if (AT === 'path' || AT === 'run' || AT === 'result' || AT === 'end' || TRIED.le
 // widths are equal choices, so none of them is pushed forward
 autoLures(s, { beam: (p) => (p.mesh.geometry.parameters.width > 10 ? 0 : 3), r: (p) => (p.mesh.geometry.parameters.width > 10 ? 4.2 : 4), small: (p) => p.mesh.geometry.parameters.width > 10 });
 for (const h of handles) lure(h.g, { r: 5.6, beam: 0, can: () => S.step === 'path' && h.g.visible && !drag.on });
+glass(DISCOVERIES, { slip: 'top' });
 skyPress({ title: 'Make Way!', press: '.trybtn, .pg', next: '.btn.big, .rbtns .btn.sun', kitNext: false, off: (el) => el.classList.contains('on') && (el.closest('.marks') || el.classList.contains('trybtn')) });

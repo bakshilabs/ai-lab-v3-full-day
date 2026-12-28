@@ -120,6 +120,8 @@
   .slot.full { background: #f4f1e8; border: 1.5px solid #b9b09a; box-shadow: none; }
   .cards.off .day:not(.used) { background: #f4f1e8; border: 1.5px solid #b9b09a; box-shadow: none; cursor: default; transform: none; pointer-events: none; }
   .cards.off .day svg { border: 1.5px solid #b9b09a; }
+  /* (Part 2, section 5) the shared speaker button stands on the sheet's corner; the sheet's words move 44 pixels to the right of it */
+  .band.res .paper:has(> .spk-corner > .spk-btn) { padding-left: 57px; }
 </style>
 </head>
 <body>

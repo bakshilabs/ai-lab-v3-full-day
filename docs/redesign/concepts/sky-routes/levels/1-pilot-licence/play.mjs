@@ -23,7 +23,7 @@ await new Promise((r) => srv.once('listening', r));
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const URL = `http://localhost:${PORT}/concepts/sky-routes/levels/1-pilot-licence/index.html`; let errors = 0, n = 0;
 const open = async (query) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(300000); p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
-  await p.addInitScript(() => { try { localStorage.removeItem('skyroutes.v1'); } catch (e) { /* no record */ } }); await p.goto(`${URL}?fx=on&${query}`); await p.waitForFunction(() => window.sky && window.sky.step, null, { timeout: 300000 }); return p; };
+  await p.addInitScript(() => { try { localStorage.removeItem('skyroutes.v1'); localStorage.removeItem('skyroutes.discovery.v1'); } catch (e) { /* no record */ } }); await p.goto(`${URL}?fx=on&${query}`); await p.waitForFunction(() => window.sky && window.sky.step, null, { timeout: 300000 }); return p; };
 const save = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const file = path.join(here, dir, `${name}.jpg`); await p.evaluate(() => window.sky.pause(true)); await p.waitForTimeout(300);
   await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 240000 }); const st = await p.evaluate(() => window.sky.state()); await p.evaluate(() => window.sky.pause(false));
   console.log(`${dir}/${name}.jpg`, fs.statSync(file).size, 'bytes', st.step, `t=${st.t.toFixed(1)}`, st.phase === 'fly' ? `drone at ${Math.round(st.x)}, ${Math.round(st.y)}, ${Math.round(st.z)}` : ''); };
@@ -38,14 +38,17 @@ const fitCheck = (p) => p.evaluate(() => { const vw = innerWidth, vh = innerHeig
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TURN = 70 * Math.PI / 180;
 // Flies the drone with the real mouse through the points, until the landing starts. shots is a list of [seconds since take-off, name].
 async function flyMouse(p, pts, shots, t0, prefix) {
-  let i = 0, k = 0, moves = 0, lastX = -1, lastY = -1; await p.waitForFunction(() => window.sky.state().phase === 'fly');
+  let i = 0, k = 0, moves = 0, lastX = -1, lastY = -1, down = false;   // the button of the mouse is held while another craft is near, which slows the drone (pilot.safer)
+  await p.waitForFunction(() => window.sky.state().phase === 'fly');
   for (;;) { const st = await p.evaluate(() => window.sky.state()); if (st.phase !== 'fly') break;
+    if (!!st.near !== down) { down = !!st.near; if (down) await p.mouse.down(); else await p.mouse.up(); }
     if (k < shots.length && st.t - t0 >= shots[k][0]) { await save(p, out, `${String(++n).padStart(2, '0')}-${prefix}${shots[k][1]}`); k++; continue; }
     let w = pts[i]; while (i < pts.length - 1 && Math.hypot(w[0] - st.x, w[2] - st.z) < 8) w = pts[++i];
     const err = wrap(Math.atan2(w[0] - st.x, w[2] - st.z) - st.heading), rate = clamp(err * 2.5, -TURN, TURN), tt = -rate / TURN, px = Math.abs(tt) < 0.01 ? 0 : Math.sign(tt) * (0.1 + 0.9 * Math.abs(tt));
     const cr = clamp((w[1] - st.y) * 1.5, -5, 5) / 5, py = Math.abs(cr) < 0.01 ? 0 : Math.sign(cr) * (0.12 + 0.88 * Math.abs(cr)), r = st.rect;
     const x = Math.round(r.left + (px + 1) / 2 * (r.width - 1)), y = Math.round(r.top + (1 - py) / 2 * (r.height - 1));
     if (x !== lastX || y !== lastY) { await p.mouse.move(x, y, { steps: 3 }); moves++; lastX = x; lastY = y; } else await p.waitForTimeout(120); }
+  if (down) await p.mouse.up();
   for (; k < shots.length; k++) console.log(`   (no picture at ${shots[k][0]} s: the landing had begun)`);
   return moves;
 }
@@ -66,7 +69,7 @@ const after = (p, name, sec) => p.evaluate(([a, b]) => window.sky.pauseAfter(a, 
 const flyTo = (p, pts) => p.evaluate((q) => { window.sky.fly(q); }, pts);
 if (feelRun) {
   const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(300000); p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
-  await p.addInitScript(() => { try { localStorage.removeItem('skyroutes.v1'); } catch (e) { /* no record */ } }); await p.goto(`${URL}?fx=on`);
+  await p.addInitScript(() => { try { localStorage.removeItem('skyroutes.v1'); localStorage.removeItem('skyroutes.discovery.v1'); } catch (e) { /* no record */ } }); await p.goto(`${URL}?fx=on`);
   fs.mkdirSync(path.join(here, 'pictures/feel'), { recursive: true }); await p.screenshot({ path: path.join(here, 'pictures/feel/f01-before-first-picture.jpg'), type: 'jpeg', quality: 84 }); console.log('pictures/feel/f01-before-first-picture.jpg');
   await p.waitForFunction(() => window.sky && window.sky.firstAt); await p.waitForTimeout(3500); await p.evaluate(() => window.sky.pause(true)); await held(p, 'f02-first-picture-faded-in');
   await after(p, 'takeoff', 0.2); await press(p, 'Take off'); await held(p, 'f03-camera-0.2s-into-take-off');
@@ -169,7 +172,8 @@ else if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((
 else {
   const p = await open(`speed=${speed}`);
   await p.waitForTimeout(4000); await save(p, out, `${String(++n).padStart(2, '0')}-brief`); console.log('   fit', JSON.stringify(await fitCheck(p)));
-  // the first flight, to the Hill Top green
+  // the look at the route, with two rings opened (pilot.route), then the first flight, to the Hill Top green
+  await press(p, 'Look at the route'); await waitSim(p, (await simT(p)) + 2.5); for (const k of ['towers', 'people']) { await p.click(`.ring[data-k="${k}"]`, { force: true }); await p.waitForTimeout(1200); } await save(p, out, `${String(++n).padStart(2, '0')}-route`); console.log('   fit', JSON.stringify(await fitCheck(p)));
   await press(p, 'Take off'); let t0 = await simT(p);
   let moves = await flyMouse(p, FLY1, [[3, 'fly1-3s'], [8, 'fly1-8s'], [14, 'fly1-14s'], [20, 'fly1-20s']], t0, '');
   console.log(`   first flight: ${moves} mouse moves, ${(await simT(p) - t0).toFixed(1)} s to the landing`);
@@ -194,6 +198,7 @@ else {
   console.log('decisions:', JSON.stringify(await p.evaluate(() => window.sky.decisions)));
   const c = await p.evaluate(() => window.sky.counts);
   console.log(`moveOn ${c.moveOn}, decisions ${c.decisions}, longestWait ${c.longestWait} s, firstAction ${c.firstAction} s`);
+  console.log('discoveries earned:', await p.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('skyroutes.discovery.v1') || '{}').got) || {}).join(', ') || 'none')); 
   console.log('record written:', await p.evaluate(() => window.sky.record())); await p.close();
   if (careless) {   // a careless flight: low over Tower Square and straight at the Glass Towers, landed by holding "Come down" with the mouse
     const q = await open(`speed=${speed}&at=fly1`); const t1 = await simT(q);

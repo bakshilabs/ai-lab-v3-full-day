@@ -1,5 +1,7 @@
 # The finale (level 6): the builder's notes
 
+The fact card and the jobs described below were taken out on 27 December 2026, and the finale is played in three pieces. "Part 2 stage 1 carried out" in `../../game/NOTES.md` is right where this file disagrees.
+
 Written on 16 December 2026 by the level's builder, after three rounds of pictures and the whole plays listed below.
 
 ## What was played

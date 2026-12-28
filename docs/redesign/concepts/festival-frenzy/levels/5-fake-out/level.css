@@ -162,3 +162,7 @@ body.locked #ov .cplate, body.locked #ov .yring { cursor: default; }
 
 /* the evidence cards belong to part one; in part two and at the end the tray is put away */
 .view #ov .cards.gone { display: none; }
+
+/* the speaker button on a sheet (../../game/PART-2-PLAN.md section 6): the words make room for it, only while this device has a voice of its own */
+.bub:has(> .spk-corner > .spk-btn) { padding-left: 30px; }
+.srcpage:has(> .spk-corner > .spk-btn) p { padding-left: 16px; }

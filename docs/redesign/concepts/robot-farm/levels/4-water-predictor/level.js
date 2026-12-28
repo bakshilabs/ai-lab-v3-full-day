@@ -20,6 +20,7 @@ import * as REC from '../../farm/record.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { DISCOVERIES, INSTRUCT_WORDS } from '../../farm/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';
 
 const PART = '4-water-predictor', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 setPlace({ number: 4, town: 'Robot Farm', level: 'Water Predictor', label: '' });   // (round 2) nothing may say "trial" or "placeholder"
@@ -487,7 +488,7 @@ function panelHtml(i) { const B = BEDS[i], R = READ(), probed = st.probed.has(i)
 <div class="chain"><figure><figcaption>${esc(W.B.chain[0])}</figcaption>${tile(seen)}</figure><i class="arr"></i><figure><figcaption>${esc(W.B.chain[1])}</figcaption>${ex ? tile(ex) : `<div class="tile">${esc(W.noEx)}</div>`}</figure><i class="arr"></i><figure><figcaption>${esc(W.B.chain[2])}</figcaption><div class="tile flagt">${SVG.flag(dk)}</div></figure></div>
 <p class="pflag">${esc(W.B.flag[dk])}</p>`; }
 function openPanel(i) { const res = st.step === 'result1' || st.step === 'result2', first = !st.opened.has(i); st.open = i; st.opened.add(i); const { words, lit } = reasonOf(i);
-  panel.innerHTML = panelHtml(i); panel.classList.toggle('ro', res);
+  panel.innerHTML = panelHtml(i); panel.classList.toggle('ro', res); if (res) speakable(panel);   // a result card can be read aloud
   if (!res) { const row = document.createElement('div'); row.className = 'pbtns'; chW.classList.toggle('on', st.plan[i] === 'water'); chN.classList.toggle('on', st.plan[i] === 'none'); row.append(chW, chN); panel.append(row); }
   bed[i].rise = 0.6; sfx.flap(); diaryNow(lit);
   // during the instruction run the band has no room for both: the panel takes the diary's place until the run ends

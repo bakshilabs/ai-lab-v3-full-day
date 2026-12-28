@@ -6,6 +6,7 @@
 // each level, because they are built from the child's record there.
 import { hold } from '../../instruct/instruct.js';
 import { foundCount } from './findings.js';
+import { speakable } from '../../explorer/speak.js';
 
 const W = {
   file: 'Put it in the case file',                                                     // K1
@@ -63,7 +64,7 @@ export function foundStep({ cards = [], say, tray, button, colour = '#16a3a3', f
 
 // the ranger's question after the cards are filed (1.6): her words on paper by the band, held with "Next"
 export async function rangerHold(text, { say, tray, button, next } = {}) {
-  const r = mk('div', 'fs-ranger', `<b>${esc(W.ranger)}</b><p>${esc(text)}</p>`); r.dataset.rangerSays = ''; host().appendChild(r);
+  const r = mk('div', 'fs-ranger', `<b>${esc(W.ranger)}</b><p>${esc(text)}</p>`); r.dataset.rangerSays = ''; host().appendChild(r); speakable(r);
   { const band = document.querySelector('.band'); if (band) r.style.bottom = `${Math.round(window.innerHeight - band.getBoundingClientRect().top + 14)}px`; }
   r.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320 });
   try { await hold([], { say: () => say([]), tray, button, next }); } finally { r.remove(); } }

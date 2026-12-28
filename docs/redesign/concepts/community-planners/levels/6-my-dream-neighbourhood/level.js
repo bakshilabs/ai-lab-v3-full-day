@@ -18,6 +18,8 @@ import { WALLS, DOORS, FOR, TREES, SQUARE, REACH, LIMIT, load, fresh, keep, plan
 import { findSpots } from './spots.js';
 import { dreamSite, makeDream, HOMES } from './draw.js';
 import { ICON, drop, doorIcon, modelIcons } from './icons.js';
+import { invite } from '../../../explorer/creative.js';
+import { REWARDS } from '../../game/rewards-data.js';
 import * as W from './words.js';
 
 const AT = QS.get('at') || '', NINE = (+QS.get('nine') || 540) * 1000, WHO = ['wilf', 'novak', 'amir', 'halima', 'tovi'];
@@ -143,7 +145,9 @@ function demoLines(n) { const A = P.Q.anchors().filter((a) => a.p && !blocked(a.
 if (AT) { if (/^(street-view)/.test(AT) || QS.get('view') === 'street') G.view = 'street'; if (AT === 'dusk' || QS.get('light') === 'dusk') G.light = 'dusk'; }
 build();
 if (AT && AT !== 'invite') { const n = +QS.get('n') || { full: 150, trail: 6, note: 6, 'again-ask': 12 }[AT] || 26; demo(n); P.Q.sync(D.things, { quiet: true }); setTimeout(aside, 300); demoLines(AT === 'full' ? Math.max(0, 150 - D.things.length) : 9); if (AT !== 'full') D.things.push({ id: ++D.n, kind: 'paint', on: 'halima', wall: WALLS.Lilac, door: DOORS.Orange }, { id: ++D.n, kind: 'paint', on: 'plain0', wall: WALLS['Sky blue'], door: DOORS.Red }); G.stamp = 1; P.Q.sync(D.things, { quiet: true }); G.used = true; }
+// the invitation comes first in each visit, over the neighbourhood itself; the tools come after its button
+if (!AT || AT === 'invite') { noteEl.hidden = true; dots.style.visibility = 'hidden'; G.ask = ['invite']; start(); window.ready = true; await new Promise((go) => invite({ ...REWARDS.creative, picture: REWARDS.creative.invite, id: 'plan', into: view, onStart: go })); G.ask = null; dots.style.visibility = ''; G.t0 = performance.now(); if (!AT) setStep('free'); }
 note(); tray();
 if (got.ask) { setStep('new-plan'); question(W.W212, ['keep-dream', 'new-dream'], [() => { D.seen = got.now; save(); setStep('free'); note(); }, () => { D = fresh(got.now); model.waits = PIECES5.find((k) => !(D.from.square?.places || []).includes(k)) || null; SP = null; save(); build(); setStep('free'); note(); }]); } else if (!AT) save();
 if (W.TOOL[AT]) { pick(AT); if (QS.get('pick')) { G.choice = QS.get('pick'); row?.querySelector(`[data-id="pick-${G.choice}"]`)?.classList.add('on'); if (QS.get('x')) G.ptr = [+QS.get('x'), +QS.get('y')]; } } if (AT === 'note' || AT === 'trail') { G.note = true; note(); } if (AT === 'trail') setTimeout(() => { trailOf(QS.get('who') || 'halima'); G.trail.t += 600000; G.trail.pts = walks(G.trail.w); G.trail.t = performance.now() - 1500; G.trail.hold = true; }, 300); if (AT === 'again-ask') askAgain(); if (AT) setStep(AT);
-if (!AT) showTitle(view, 'Community Planners', W.TITLE, 3000); start(); window.ready = true;
+if (!AT) showTitle(view, 'Community Planners', W.TITLE, 3000); if (AT && AT !== 'invite') start(); window.ready = true;

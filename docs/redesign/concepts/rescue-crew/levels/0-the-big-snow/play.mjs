@@ -52,10 +52,10 @@ async function stays(name) { if (args.quick) return; const a = await ev(() => [w
 const info = () => ev(() => ({ step: window.rescue.step, counts: window.rescue.counts, record: window.rescue.record(), got: window.discovery ? window.discovery.got() : [], sizes: window.rescue.sizes(), music: window.game.music() }));
 
 async function straight() {
-  await newPage(URL0); await sleep(1500);
+  await newPage(`${URL0}?brief=1`); await sleep(1500);
   const t = await ev(() => ({ built: window.rescue.towerBuilt(), title: !!document.querySelector('.world-start'), shown: window.rescue.counts.startShown, done: window.rescue.worldDone() }));
   console.log(`  title: tower built ${t.built}, Start shown ${t.title} after ${t.shown} s, finished games from worldState('resc'): ${JSON.stringify(t.done)}`);
-  if (t.built || !t.title || t.shown > 4) failed++; if (!t.done || t.done.length !== 10) failed++;
+  if (t.built || !t.title || t.shown > 4) failed++; if (!t.done || t.done.length !== 11) failed++;
   await shot('title');
   await band('.world-start', 600); const mu = await ev(() => window.game.music()); console.log('  music after Start:', JSON.stringify(mu && mu.wanted)); if (!mu || !mu.wanted) failed++;
   await sleep(1200); await shot('map-arrive');
@@ -64,7 +64,10 @@ async function straight() {
   await clickAt('sign', 1200); await shot('dive');
   await sleep(3000); await shot('ride-1'); await sleep(4000); await shot('ride-2'); await sleep(3500); await shot('ride-3');
   await waitFor(() => window.rescue.step === 'night', 150000, 'the night'); await sleep(1500); await shot('night');
-  await waitFor(() => window.rescue.phase === 'colour', 150000, 'the tower'); await sleep(600); await shot('colour');
+  // the mission briefing card, once in an attempt, with its one button as the only next press
+  await waitFor(() => ['brief', 'colour'].includes(window.rescue.phase), 150000, 'the tower'); await sleep(900);
+  if (await ev(() => window.rescue.phase === 'brief')) { await page.locator('.brief-go').waitFor({ state: 'visible', timeout: 25000 }); await sleep(500); await shot('brief'); await band('.brief-go', 700); } else { console.log('  no briefing card before the colours'); failed++; }
+  await waitFor(() => window.rescue.phase === 'colour', 30000, 'the colours'); await sleep(600); await shot('colour');
   await clickAt('flag:purple', 1100); await shot('purple'); await clickAt('flag:teal', 1100); await clickAt('badge:lantern', 900); await shot('emblem');
   console.log('  sizes', JSON.stringify(await ev(() => window.rescue.sizes())));
   await bandText('Meet Tally', 400); await waitFor(() => window.rescue.step === 'tally-1' && document.querySelector('[data-instruct="next"]'), 15000, 'the first page about Tally'); await sleep(500); await shot('tally-1'); await stays('tally-1');

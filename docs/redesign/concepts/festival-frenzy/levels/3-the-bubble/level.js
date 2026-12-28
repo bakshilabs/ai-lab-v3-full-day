@@ -10,6 +10,7 @@ import { THREE, newScene, setScene, start, QS, cam, view, canvas, tw, wait, SPEE
 import { chime, jingle } from '../../../level-kit/sound.js';
 import { pages, hold, ghost, point } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
+import { speakable } from '../../../explorer/speak.js';   // the speaker buttons on the sheets that hold a whole sentence (../../game/PART-2-PLAN.md section 6)
 import { DISCOVERIES } from '../../ground/discoveries.js';
 import { KINDS, KIND, A } from '../../ground/layout.js';
 import { BO, hour, learn } from '../../ground/tip.js';
@@ -253,7 +254,7 @@ function clearRail() { for (const h of holes) h.replaceChildren(); linesEl.hidde
 function clearResult() { if (S.mode !== 'result') return; S.mode = 'set'; S.result = null; S.shown = null; clearRail(); closeWhy(); useBtn.hidden = true; setTray([]); bAgain = bFinish = null; drawTries(); markNext(); }
 function changeAgain() { if (S.busy) return; clearResult(); setStep('again'); stand(S.windows.length ? W.wheelPage : W.lookOut); markNext(); }
 function placeBubble() { const f = boFace(); const bw = bub.offsetWidth, right = f.x + f.w + 14 + bw <= view.clientWidth - 16; bub.className = right ? 'bub' : 'bub r'; Object.assign(bub.style, { left: `${right ? f.x + f.w + 14 : Math.max(16, f.x - 14 - bw)}px`, top: `${Math.max(84, f.y - 4)}px` }); }
-function boSays(text) { if (!text) { bub.hidden = true; return; } bub.textContent = text; bub.hidden = false; placeBubble(); bo.talk(1.2); }
+function boSays(text) { if (!text) { bub.hidden = true; return; } bub.textContent = text; bub.hidden = false; speakable(bub); placeBubble(); bo.talk(1.2); }
 function dropToken(i, v, quick = false) { const t = el('button', `token${quick ? '' : ' drop'}`, tokenSvg(v), holes[i]); t.type = 'button'; t.setAttribute('aria-label', `${A[v.id].name}`); still(t); t.dataset.i = i;
   t.onclick = (e) => { e.stopPropagation(); tokenWhy(i); };
   const sm = el('div', 'sm', '', holes[i]); sm.innerHTML = '<i></i>'.repeat(v.smiles); if (!quick) { snd.clack(); if (v.smiles >= 3) setTimeout(() => snd.tink(v.smiles), 120); } return t; }

@@ -13,6 +13,9 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const args = process.argv.slice(2), has = (a) => args.includes(a), PORT = 8834;
+const OUT_AT = (process.argv.find((a) => a.startsWith('--out=')) || `--out=${here}`).slice(6);   // --out=<folder> writes the pictures there and leaves the kept ones as they are
+// the discoveries that this path has earned (game/PART-2-PLAN.md section 11)
+const discoveries = async (p) => { const got = await p.evaluate(() => { try { return Object.keys(JSON.parse(localStorage.getItem('powercity.discovery.v1') || '{}').got || {}); } catch (e) { return []; } }); console.log('DISCOVERIES', got.length, got.join(', ') || 'none'); return got; };
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -22,10 +25,11 @@ let errors = 0;
 const open = async (W, H, query = '', rec = null) => { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(120000);
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE', m.text().slice(0, 300)); } });
   await p.addInitScript((r) => { try { localStorage.removeItem('powercity.v1'); if (r) localStorage.setItem('powercity.v1', r); } catch (e) { /* none */ } }, rec);
+  if (has('--voice')) { const v = await import('../../../explorer/speak/serve.mjs'); await p.addInitScript(v.pretend, { voices: v.VOICES, ms: 600, late: 0 }); }
   await p.addInitScript(() => { window.__snd = 0; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; for (const f of ['createOscillator', 'createBufferSource']) { const o = A.prototype[f]; A.prototype[f] = function (...a) { window.__snd++; return o.apply(this, a); }; } });
   await p.goto(`${URL}?fx=on${query ? '&' + query : ''}`); await p.waitForFunction(() => window.pc && window.pc.ready); await p.waitForTimeout(1200); await practise(p); return p; };
 let shotN = 0;
-const shot = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const f = path.join(here, dir, `${String(++shotN).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 });
+const shot = async (p, dir, name) => { fs.mkdirSync(path.join(OUT_AT, dir), { recursive: true }); const f = path.join(OUT_AT, dir, `${String(++shotN).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86 });
   const st = await p.evaluate(() => ({ step: window.pc.step, jars: window.pc.jars.toFixed(1), say: document.getElementById('say').innerText.replace(/\s+/g, ' ').slice(0, 100) })); console.log(path.relative(here, f), Math.round(fs.statSync(f).size / 1024) + ' KB', st.step, 'jars', st.jars, '|', st.say); };
 // whether anything in the band or over the picture is cut, outside the window, smaller than 14 pixels, or covering a tube or a hook
 const fitCheck = (p, label) => p.evaluate(() => { const vw = innerWidth, vh = innerHeight, bad = [];
@@ -68,7 +72,7 @@ async function samplePath(dir) {
   const p = await open(1280, 720); await shot(p, dir, 'the-jar-hall'); await fitCheck(p, 'start');
   await p.waitForTimeout(2600); await shot(p, dir, 'florence-says-what-to-do');
   await rest(p, await box(p, '.puf[data-i="7"] i')); await shot(p, dir, 'resting-on-the-puff-at-night');
-  await rest(p, await box(p, '.spk[data-i="4"] i')); await shot(p, dir, 'resting-on-the-sparks-at-noon');
+  await rest(p, await box(p, '.sprk[data-i="4"] i')); await shot(p, dir, 'resting-on-the-sparks-at-noon');
   await rest(p, await box(p, '.card2[data-i="6"]')); await shot(p, dir, 'resting-on-the-evening-card');
   await drag(p, await plate(p, 'trams'), await hook(p, 3), 30, { at: 0.6, dir, name: 'dragging-the-trams-the-hooks-light' }); await shot(p, dir, 'trams-under-9');
   await clickAt(p, await plate(p, 'glasshouses')); await p.waitForTimeout(500); await shot(p, dir, 'glasshouses-picked-the-empty-hooks-pulse');
@@ -124,7 +128,7 @@ async function toyCheck(dir) { const p = await open(1280, 720); await p.waitForT
   const Wh = (n, k) => p.evaluate(([a, b]) => window.pc.where(a, b), [n, k]);
   const T = [['Amara', () => Wh('amara')], ['the Forecaster', () => Wh('forecaster')], ['the first hall keeper', () => Wh('keeper', 0)], ['the second hall keeper', () => Wh('keeper', 1)],
     ['a full jar', () => Wh('jar', 0)], ['an empty jar', () => Wh('jar', 6)], ['the panel for 6:00 to 9:00', () => box(p, '.panel[data-i="2"]')], ['the panel for 21:00 to 24:00', () => box(p, '.panel[data-i="7"]')],
-    ['the card for noon', () => box(p, '.card2[data-i="4"]')], ['the evening card', () => box(p, '.card2[data-i="6"]')], ['the tube for the morning', () => box(p, '.tube[data-i="3"]')], ['the pale sparks at noon', () => box(p, '.spk[data-i="4"] i')],
+    ['the card for noon', () => box(p, '.card2[data-i="4"]')], ['the evening card', () => box(p, '.card2[data-i="6"]')], ['the tube for the morning', () => box(p, '.tube[data-i="3"]')], ['the pale sparks at noon', () => box(p, '.sprk[data-i="4"] i')],
     ['the pale puff at night', () => box(p, '.puf[data-i="7"] i')], ['the names of the stacks', () => box(p, '.legend')], ['the stone wall at the right', () => [1250, 330]], ['the city through the glass', () => [700, 330]],
     ['the hall floor', () => [560, 515]], ['Florence', () => box(p, '#flo')], ['Florence\'s words', () => box(p, '#say')], ['the shafts of sun in the air', () => [430, 380]]];
   const dead = []; let n = 0;
@@ -137,13 +141,16 @@ async function toyCheck(dir) { const p = await open(1280, 720); await p.waitForT
     if (n === 4 || n === 12) await shot(p, dir, `toys-after-${n}`); }
   console.log('TOYS that made no sound when clicked:', dead.length ? dead.join('; ') : 'none'); await p.close(); }
 
-async function sheet(dir, cols = 4) { const d = path.join(here, dir); if (!fs.existsSync(d)) return; const files = fs.readdirSync(d).filter((f) => f.endsWith('.jpg') && f !== 'sheet.jpg').sort(); if (!files.length) return;
+async function sheet(dir, cols = 4) { const d = path.join(OUT_AT, dir); if (!fs.existsSync(d)) return; const files = fs.readdirSync(d).filter((f) => f.endsWith('.jpg') && f !== 'sheet.jpg').sort(); if (!files.length) return;
   const cells = files.map((f) => `<figure><img src="data:image/jpeg;base64,${fs.readFileSync(path.join(d, f)).toString('base64')}"><figcaption>${f}</figcaption></figure>`).join('');
   const sp = await browser.newPage({ viewport: { width: cols * 490 + 20, height: 400 } }); await sp.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#f4efe4;font:600 14px system-ui,sans-serif;color:#1d2433}main{display:grid;grid-template-columns:repeat(${cols},480px);gap:10px;padding:10px}figure{margin:0}img{width:480px;display:block}figcaption{padding:3px 2px}</style><main>${cells}</main>`);
   await sp.screenshot({ path: path.join(d, 'sheet.jpg'), type: 'jpeg', quality: 80, fullPage: true }); await sp.close(); console.log('sheet', dir, files.length, 'pictures'); }
 
 try {
   if (has('--test')) { const p = await open(1280, 720); await shot(p, 'pictures/test', 'start'); await fitCheck(p, 'start'); await press(p, 'Run the day'); await p.waitForTimeout(6200); await shot(p, 'pictures/test', 'half-run'); await waitStep(p, 'choose', 30000); await p.waitForTimeout(600); await shot(p, 'pictures/test', 'result'); await fitCheck(p, 'result'); await p.close(); }
+  // --voice: only the result sheet with its speaker button, at both sizes (--1366: only the second)
+  else if (has('--voice')) { for (const [W, H] of [[1280, 720], [1366, 768]]) { if (has('--1366') && W !== 1366) continue; const p = await open(W, H, 'speed=2'); for (const [j, i] of [['trams', 3], ['glasshouses', 4], ['water', 5]]) { await clickAt(p, await plate(p, j)); await p.waitForTimeout(600); await clickAt(p, await hook(p, i)); await p.waitForTimeout(800); }
+    await press(p, 'Run the day'); await waitStep(p, 'choose', 200000); await p.waitForTimeout(7000); await shot(p, 'pictures/voice', `result-${W}`); await fitCheck(p, `result ${W}`); await p.close(); } }
   else if (has('--careless')) { await carelessPath('pictures/careless'); await sheet('pictures/careless'); }
   else if (has('--sizes')) { await sizes('pictures/sizes'); await sheet('pictures/sizes'); }
   else if (has('--drag')) { await dragTest('pictures/drag'); }

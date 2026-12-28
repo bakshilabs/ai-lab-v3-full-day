@@ -79,7 +79,8 @@ fs.writeFileSync(path.join(OUT, 'play.html'), html);
 // Its 3D island (js/home/island.js, with three.js) is a bundle of its own that hub.js loads after the first paint.
 const islandRes = await build({ entryPoints: [path.join(SRC, 'js', 'home', 'island.js')], bundle: true, format: 'esm', target: 'es2020', minify: true, legalComments: 'none', sourcemap: false, write: false, charset: 'utf8' });
 const islandJs = islandRes.outputFiles[0].text; const islandName = `island-${hash(islandJs)}.js`; fs.writeFileSync(path.join(A, islandName), islandJs);
-const hubRes = await build({ entryPoints: [path.join(SRC, 'js', 'hub.js')], bundle: true, format: 'esm', target: 'es2020', minify: true, legalComments: 'none', sourcemap: false, write: false, charset: 'utf8',
+// The page looks first which child is playing in this browser (explorer/player.js, PART-2-SHARED-PLAN.md section 7.4). It goes into this bundle, because the start page is open to everyone and the games' folder is not
+const hubRes = await build({ stdin: { contents: "import '../../../../docs/redesign/concepts/explorer/player.js'; import './hub.js';", resolveDir: path.join(SRC, 'js'), sourcefile: 'start-page.js' }, bundle: true, format: 'esm', target: 'es2020', minify: true, legalComments: 'none', sourcemap: false, write: false, charset: 'utf8',
   define: { __ECO_BUILD__: JSON.stringify(BUILD), __ECO_HUB__: JSON.stringify('./'), __ECO_GAME__: JSON.stringify('play.html'), __ECO_ISLAND__: JSON.stringify(`./${islandName}`) } });
 const hubJs = hubRes.outputFiles[0].text; const hubName = `hub-${hash(hubJs)}.js`; fs.writeFileSync(path.join(A, hubName), hubJs);
 let hub = fs.readFileSync(path.join(SRC, 'start.html'), 'utf8');
@@ -150,6 +151,13 @@ for (const page of ['leader.html', 'trailer.html']) if (fs.existsSync(path.join(
   want.push(...dirFiles('concepts/world/mars', (f) => (/\.(js|css)$/.test(f) || f === 'index.html') && !/^(demo|far-sheet)/.test(f)));   // the map of Mars (chapter 3)
   want.push('concepts/world/mars/WORDS-WRITTEN.md');   // Mars Landing's opening reads its sentence MM1 from this file while it runs
   want.push(...dirFiles('concepts/mars-chapter/shell', (f) => /\.(js|css)$/.test(f) && !/^demo/.test(f)));   // the Mars chapter's shared shell; the map uses far.js
+  execFileSync(process.execPath, [path.join(RD, 'concepts/explorer/passport/ready.mjs'), '--check'], { stdio: 'inherit' });   // the Passport's list of missions with pictures is up to date (explorer/rewards-ready.js)
+  want.push(...dirFiles('concepts/explorer', (f) => /\.(js|css)$/.test(f) && !/^demo/.test(f)));   // the shared Explorer code: the records and the catalogue, which the maps and the Mars shell import
+  want.push(...dirFiles('concepts/start-here', (f) => (/\.(js|css)$/.test(f) || f === 'offer.jpg' || f === 'index.html')));   // Game 0, "Start here": the check scripts, the demonstration page and the pictures stay out
+  want.push(...dirFiles('concepts/explorer/art', (f) => f.endsWith('.png')));   // the Future Earth Explorer badge; the scripts that take pictures stay out
+  // each game's reward pictures, <game>/game/rewards/ (PART-2-SHARED-PLAN.md, section 1.6), as the games arrive. Their data, game/rewards-data.js, comes with the game's code; Eco Town's files are named one by one above, so its own is added here
+  for (const rel of ['concepts/game', ...fs.readdirSync(path.join(RD, 'concepts')).map((g) => `concepts/${g}/game`)]) if (fs.existsSync(path.join(RD, rel, 'rewards'))) want.push(...dirFiles(`${rel}/rewards`, (f) => /\.(jpg|png)$/.test(f)));
+  want.push(...dirFiles('concepts/game', (f) => f === 'rewards-data.js'));
   for (const d of ['instruct', 'discovery']) want.push(...dirFiles(`concepts/${d}`, (f) => /\.(js|css)$/.test(f) && !/^demo/.test(f)));
   for (const rel of want) { fs.mkdirSync(path.dirname(path.join(NEW, rel)), { recursive: true }); fs.copyFileSync(path.join(RD, rel), path.join(NEW, rel)); }
   console.log(`eco-town/: the nineteen games (Eco Town to Power City with Community Planners, Festival Frenzy to Rocket Base, Space Station to Mars Mayor), ${want.length} files`);

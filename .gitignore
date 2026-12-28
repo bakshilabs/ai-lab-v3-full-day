@@ -15,3 +15,6 @@ docs/redesign/concepts/rocket-base/**/pictures/
 
 # Every game: play pictures stay out of the repository unless added by name with "git add -f".
 docs/redesign/concepts/**/pictures/
+
+# whole-play pictures of the release check stay out; reports and sheets are added by name
+docs/redesign/part-2-join/release-check/**

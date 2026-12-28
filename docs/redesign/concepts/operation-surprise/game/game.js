@@ -6,14 +6,19 @@
 // Every sentence comes from ../WORDS-WRITTEN.md (W3 to W8) or from the direction; the few words that no document gives are listed in NEW-WORDS.md.
 // The record of the child's work (opsurprise.v1) is written by the levels; this page reads it every time the map shows. Its own list of finished
 // levels is opsurprise.game.v1 (an array of level numbers), which the world map reads. Nothing is sent anywhere.
+import { playerReady } from '../../explorer/player.js';
 import { $, btn, ui, setPlace } from '../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, plate, fit, resize, newScene, SPEED } from '../../level-kit/stage.js';
 import { chime } from '../../level-kit/sound.js';
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
 import { watchPressable, showTitle, cornerButton } from '../../pressable/pressable.js';
-import { discoveries } from '../../discovery/discovery.js';
-import { forget as forgetPages } from '../../instruct/instruct.js';
-import { DISCOVERIES, LEVEL_NAMES } from '../house/discoveries.js';
+import { mission } from '../../explorer/record.js';
+import { closing, endingWaits } from '../../explorer/closing.js';
+import { reveal, myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
+import { askReplay, finishedChoices } from '../../explorer/finished.js';
+import { offerStartHere } from '../../explorer/start-here.js';
+import { speakable } from '../../explorer/speak.js';
+import { DISCOVERIES, REWARDS, KEYS, NAMES } from './rewards-data.js';
 import { buildHouse } from '../house/house.js';
 import { buildFolk } from '../house/folk.js';
 import { CAMERAS, HOURS, PARTY, toWorld } from '../house/layout.js';
@@ -22,6 +27,9 @@ import { makeAlive } from '../house/alive.js';
 import { sound, ambience } from '../house/house-sound.js';
 import { CARDS, shelf, cardsOf, biggest, tellsDad } from '../house/nook.js';
 import { READY } from '../house/record.js';
+
+await playerReady;   // whose records are out is settled before any of them is read
+const m = mission('surp');
 
 // ---- music (DIRECTION.md section 9): the owner has not chosen music for Operation Surprise, so the four pieces chosen for Eco Town are used ------
 //   the house map and the opening: Summer Sunday; Cake Smuggler and Guest Pass Dash: Summer Park; Nook's Clue Chain: Summer Sunday;
@@ -48,6 +56,7 @@ const WORLD = '../../world/index.html?from=surp';
 
 const W = {
   title: 'Operation Surprise',
+  countOn: 'Go on',                                                                                                       // E-count-on (PART-2-WORDS-WRITTEN.md)
   back: 'Back to the map of the house',                                                                                   // W3
   waiting: 'Click a gift tag with a yellow face to do that job. You can do any job you have already done again.',          // W4
   tells: (job, n) => `Nook now holds enough clues to tell Dad if he asks. ${job} gave Nook the most, with ${n} clues. You can do that job another way, or you can go on.`,   // W5
@@ -71,7 +80,8 @@ let memDone = null;
 const writeDone = (list) => { memDone = list; try { if (list) localStorage.setItem(GAME, JSON.stringify(list)); else localStorage.removeItem(GAME); } catch (e) { /* kept in memory */ } };
 let played = readDone();
 const has = (i, list = played) => list.includes(i);
-const isOpen = (i, list = played) => LEVELS[i].needs.every((n) => list.includes(n));
+let allOpen = false;   // after "the map" on the three choices every tag can be opened (PART-2-PLAN.md section 9.3)
+const isOpen = (i, list = played) => allOpen || LEVELS[i].needs.every((n) => list.includes(n));
 // Nook's shelf on the map: after "Forget today's clues" at the party the shelf is empty (the party's brief)
 const shelfOf = (rec) => (isObj(rec.party) && rec.party.forgot && has(6) ? [] : shelf(rec));
 
@@ -92,11 +102,13 @@ const app = document.querySelector('.app');
 let map = null, busy = false, guardUntil = 0, hatEl = null, cardAt = -1;
 let playing = -1, frame = null, ended = -1, watcher = 0;
 let heard = false;
+let night = false, over = null;   // the night map is up; the part of the ending that is waiting for a message from its frame: { word, go }
 const row = document.createElement('div'); row.className = 'corner'; row.id = 'corner';
-const resetBtn = btn(W.reset, 'quiet', () => newGame());
+const foundBtn = btn(DISCOVERIES.words.myDiscoveries, 'quiet', () => showFound());
+const resetBtn = btn(W.reset, 'quiet', () => askNew());
 const musicBtn = btn(musicOn() ? W.musicOn : W.musicOff, 'quiet', () => { setMusic(!musicOn()); musicBtn.textContent = musicOn() ? W.musicOn : W.musicOff; music(); });
-row.append(resetBtn, musicBtn); view.append(row);
-const disc = discoveries(DISCOVERIES, { map: row, button: (label, kind, onClick) => btn(label, kind === 'sun' ? 'sun' : 'quiet', onClick), names: LEVEL_NAMES, finished: () => played.includes(6) });
+row.append(foundBtn, resetBtn, musicBtn); view.append(row);
+const refreshRow = () => { foundBtn.style.display = hasDiscoveries({ id: 'surp', D: DISCOVERIES }) ? '' : 'none'; resetBtn.style.display = played.length ? '' : 'none'; };
 // the round globe button on the house map goes up to the world map; over a level the round map button comes back to the house map
 cornerButton({ into: view, icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { if (busy || performance.now() < guardUntil) return; location.href = WORLD; } });
 cornerButton({ into: $('play'), icon: 'map', buttonClass: 'btn sun', label: W.back, says: W.back, map: () => leave() });
@@ -187,7 +199,8 @@ function placeHat() { if (!map || !hatEl) return; const v = new THREE.Vector3();
 // a click on Nook's hub (the clue shelf) looks through the cards one by one, each with the device that recorded it
 function hubAt() { if (!map) return null; const v = new THREE.Vector3(); map.house.hub.root.getWorldPosition(v); v.project(cam); return [(v.x + 1) / 2 * view.clientWidth, (1 - v.y) / 2 * view.clientHeight]; }
 function nextCard() { const cards = shelfOf(readRecord()); if (!cards.length) { hatEl.close(); snd('nook'); return; } cardAt = (cardAt + 1) % cards.length; const c = CARDS[cards[cardAt]] || {};
-  const el = hatEl.open({ device: c.device || '', text: c.text || '' }); el.classList.add('os-mapcard'); const [x, y] = hubAt(); el.style.left = `${Math.round(Math.min(view.clientWidth - 280, x + 60))}px`; el.style.top = `${Math.round(Math.max(70, y - 40))}px`; snd('tock'); }
+  const el = hatEl.open({ device: c.device || '', text: c.text || '' }); el.classList.add('os-mapcard'); const [x, y] = hubAt(), heardCard = !!el.querySelector('.spk-btn');   // its speaker button hangs on the corner, clear of the hat's words
+  el.style.left = `${Math.round(Math.min(view.clientWidth - (heardCard ? 312 : 280), x + 60))}px`; el.style.top = `${Math.round(Math.max(70, y - 40) + (heardCard ? 14 : 0))}px`; snd('tock'); }
 
 // ---- the tags: their state, and where they stand so that none touches another, the hat, the list or the buttons ------------------------------------
 function styleTags(M) { const next = nextTag(); for (const t of M.tags) { const i = t.i, st = has(i) ? 'played' : isOpen(i) ? 'open' : 'locked';
@@ -197,7 +210,7 @@ function styleTags(M) { const next = nextTag(); for (const t of M.tags) { const 
 // the tag the child is most likely to play next: the first open tag not yet played (direction section 7; QUESTIONS.md)
 const nextTag = () => { for (let i = 1; i < N; i++) if (isOpen(i) && !has(i)) return i; return -1; };
 function showTags(on) { if (!map) return; for (const t of map.tags) { t.p.el.classList.toggle('away', !on); t.rib.visible = on; } }
-function unclutter() { if (!map || playing >= 0) return; resize(); const r = view.getBoundingClientRect(); if (r.width < 100) return; fit();
+function unclutter() { if (!map || playing >= 0 || night) return; resize(); const r = view.getBoundingClientRect(); if (r.width < 100) return; fit();
   const P = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * r.width, (1 - v.y) / 2 * r.height]; };
   const keep = [...document.querySelectorAll('#corner .btn, .view .press-corner-btn, .oslist, .os-hat svg, .os-hat .os-tell')].filter((el) => el.offsetParent || el.closest('svg')).map((el) => { const q = el.getBoundingClientRect(); return [q.left - r.left - 8, q.top - r.top - 8, q.right - r.left + 8, q.bottom - r.top + 8]; }).filter((q) => q[2] > q[0]);
   // Nook's hub can be clicked to look through the clue cards, so no tag may stand over it (whole play, 16 Dec 2026: Cake Smuggler's tag covered it)
@@ -233,28 +246,35 @@ new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutt
 const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(); let lastMove = 0;
 function under(e) { const r = canvas.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam);
   const hit = ray.intersectObjects([map.house.root], true).find((x) => x.object.visible); return hit ? hit.object : null; }
-canvas.addEventListener('pointermove', (e) => { if (!map || playing >= 0 || busy) return; const now = performance.now(); if (now - lastMove < 120) return; lastMove = now; map.alive.hover(under(e)); });
-canvas.addEventListener('click', (e) => { if (!map || playing >= 0 || busy) return; heard = true; back();
+canvas.addEventListener('pointermove', (e) => { if (!map || playing >= 0 || busy || night) return; const now = performance.now(); if (now - lastMove < 120) return; lastMove = now; map.alive.hover(under(e)); });
+canvas.addEventListener('click', (e) => { if (!map || playing >= 0 || busy || night) return; heard = true; back();
   const hub = hubAt(), r = view.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   if (hub && Math.hypot(x - hub[0], y - hub[1]) < 56) { nextCard(); return; }
   if (map.alive.poke(under(e))) return;
   const ring = document.createElement('i'); ring.className = 'osring'; ring.style.left = `${x}px`; ring.style.top = `${y}px`; view.append(ring); setTimeout(() => ring.remove(), 600); snd('pat'); });
 
 // ---- showing the map, and the glide to the place of the level just played -------------------------------------------------------------------------
-function showMap(fromLevel = -1) {
-  const rec = readRecord(); played = readDone();
-  app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren();
+function wakeMap(rec) { app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren();
   const colour = PARTY[rec.colour] ? rec.colour : 'teal';
   if (!map || map.colour !== colour) { if (hatEl) hatEl.el.remove(); map = makeMap(rec); hatEl = makeHat(view, { colour }); hatEl.el.classList.add('os-onhub'); }
-  setScene(map.s); Object.assign(map.s, { eye: [...CAM.eye], at: [...CAM.at], fov: CAM.fov }); fit();
+  setScene(map.s); Object.assign(map.s, { eye: [...CAM.eye], at: [...CAM.at], fov: CAM.fov }); fit(); }
+// the night map (PART-2-PLAN.md section 9.1): the same scene and camera as when every level is done, with nothing on it that tells or can be pressed.
+// It stands behind the reveal, the three choices, "My discoveries" and the replay question
+const quietBand = () => ui({ step: '', say: [], tray: [], over: '' });
+function nightMap() { if (night) { quietBand(); return; } glides++; busy = false; window.game.arriving = false; playing = -1; ended = -1; clearInterval(watcher); frame = null; night = true; titled = true; app.classList.add('night');
+  const rec = readRecord(); played = readDone(); wakeMap(rec); hatEl.close(); setMarks(map, rec, [0, 1, 2, 3, 4, 5, 6]); showTags(false); quietBand(); window.game.nights++; music(); }
+function day() { night = false; app.classList.remove('night'); }
+function showMap(fromLevel = -1) {
+  const rec = readRecord(); played = readDone(); day(); wakeMap(rec);
   setMarks(map, rec, played); for (const t of map.tags) t.key = ''; styleTags(map); drawList(); hatEl.close(); cardAt = -1;
-  resetBtn.style.display = played.length ? '' : 'none';
+  refreshRow();
   say(florence(played, rec));
   if (!titled) { titled = true; showTitle(view, '', W.title); }
   requestAnimationFrame(() => requestAnimationFrame(unclutter));
   if (fromLevel >= 1 && LEVELS[fromLevel].tag) glideTo(fromLevel, rec); else finish(rec);
 }
-function drawList() { const rec = readRecord(); for (const ln of list.querySelectorAll('.ln')) { const j = +ln.dataset.line, done = has(j), good = done && listGood(rec, j); ln.classList.toggle('done', done); ln.classList.toggle('poor', done && !good); ln.querySelector('em').textContent = done ? LIST_WORDS[j - 1][good ? 1 : 2] : ''; } }
+function drawList() { const rec = readRecord(); for (const ln of list.querySelectorAll('.ln')) { const j = +ln.dataset.line, done = has(j), good = done && listGood(rec, j); ln.classList.toggle('done', done); ln.classList.toggle('poor', done && !good); ln.querySelector('em').textContent = done ? LIST_WORDS[j - 1][good ? 1 : 2] : ''; }
+  if (list.querySelector('.ln.done')) speakable(list); else { const s = list.querySelector(':scope > .spk-corner'); if (s) s.remove(); } }
 const lerpN = (a, b, k) => a + (b - a) * k, mixV = (a, b, k) => a.map((v, j) => lerpN(v, b[j], k));
 function glide(to, sec) { const s = map.s, from = { eye: [...s.eye], at: [...s.at], fov: s.fov }; return tw(sec, (k) => { const e = ease(k); s.eye = mixV(from.eye, to.eye, e); s.at = mixV(from.at, to.at, e); s.fov = lerpN(from.fov, to.fov, e); fit(); }); }
 let glides = 0;
@@ -266,18 +286,13 @@ async function glideTo(i, rec) { busy = true; window.game.arriving = true; showT
   window.game.lastGlide = (performance.now() - T0) / 1000; finish(rec); }
 const holdForPicture = () => new Promise((go) => { if (!window.game.hold) return go(); const w = () => { if (!window.game.hold) go(); else setTimeout(w, 100); }; w(); });
 function finish(rec) { busy = false; window.game.arriving = false; if (!map) return; for (const t of map.tags) t.key = ''; styleTags(map); showTags(true); say(florence(played, rec));
-  requestAnimationFrame(() => requestAnimationFrame(unclutter)); setTimeout(unclutter, 500); setTimeout(unclutter, 1300); guardUntil = performance.now() + 600; window.game.mapShown++; music(); disc.refresh();
+  requestAnimationFrame(() => requestAnimationFrame(unclutter)); setTimeout(unclutter, 500); setTimeout(unclutter, 1300); guardUntil = performance.now() + 600; window.game.mapShown++; music(); refreshRow();
   // when Nook's hat stands at 12 or more, the tag of the level that added the most gives one small swing (direction section 7)
   if (tellsDad(shelfOf(rec).length)) { const lv = biggest(rec), t = lv && map.tags.find((q) => q.i === FIELD_LEVEL[lv]); if (t) { t.p.el.classList.remove('nudge'); void t.p.el.offsetWidth; t.p.el.classList.add('nudge'); } } }
 // Florence's words stay until the child presses something (direction section 11); a sentence about a locked tag gives way at the next press
 let held = false;
 function say(text) { held = false; ui({ step: W.title, say: [text], tray: [], over: '' }); }
 function back() { if (held && playing < 0 && !busy) say(florence(played, readRecord())); }
-
-// "Start a new game" clears the record, the list of finished levels, the discoveries and this game's instruction pages, and starts the opening
-function newGame() { if (busy) return; writeRecord(null); writeDone([]); played = []; disc.reset();
-  try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('instruct:seen:opsurprise')) forgetPages(k.slice('instruct:seen:'.length)); } } catch (e) { /* nothing kept */ }
-  open(0, true); }
 
 // ---- clicking a tag ---------------------------------------------------------------------------------------------------------------------------
 const counts = { decisions: 0 };
@@ -288,21 +303,45 @@ function clickTag(i) { if (playing >= 0 || busy || performance.now() < guardUnti
 // ---- playing a level --------------------------------------------------------------------------------------------------------------------------
 // The level's own page in a frame that fills the page. Levels 1 to 5 get "?next=" with W3 for their last button; the opening keeps its own last
 // button ("Start Operation Surprise") and the party keeps "Finish", which goes on to the world map.
-function open(i, whole = false, extra = '') { playing = i; ended = -1; hatEl && hatEl.close();
-  const q = new URLSearchParams(); if (i >= 1 && i <= 5) q.set('next', W.back); for (const k of ['speed', 'fx', 'disc']) if (QS.has(k)) q.set(k, QS.get(k));
+// (Surprise Countdown, in an attempt that is not complete yet, gets "Go on": the ending of the game follows it)
+function open(i, extra = '') { day(); playing = i; ended = -1; hatEl && hatEl.close();
+  const q = new URLSearchParams(); if (i >= 1 && i <= 5) q.set('next', i === 5 && !m.isComplete() ? W.countOn : W.back); for (const k of ['speed', 'fx', 'disc']) if (QS.has(k)) q.set(k, QS.get(k));
   frame = document.createElement('iframe'); frame.title = LEVELS[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
   frame.src = `${page(i)}?${q}${extra ? `&${extra}` : ''}`; $('hold').replaceChildren(frame);
-  $('play').classList.toggle('nocorner', i === 0); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); ambience(null); music();
+  $('play').classList.toggle('nocorner', i === 0 || !!over); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); ambience(null); music();
   clearInterval(watcher); watcher = setInterval(corner, 250); }
 // the round map button is not shown over the opening's title, world map and ride (direction section 6), nor while the opening of a new game runs
-function corner() { if (playing !== 0) { $('play').classList.remove('nocorner'); return; } let st = null; try { st = frame && frame.contentWindow.surprise && frame.contentWindow.surprise.step; } catch (e) { /* not loaded */ }
+// and it is not shown in the debrief, the questions and the farewell of the game's ending
+function corner() { if (over) { $('play').classList.add('nocorner'); return; } if (playing !== 0) { $('play').classList.remove('nocorner'); return; } let st = null; try { st = frame && frame.contentWindow.surprise && frame.contentWindow.surprise.step; } catch (e) { /* not loaded */ }
   $('play').classList.toggle('nocorner', !has(0) || !st || ['title', 'map', 'ride'].includes(st)); }
-function levelEnded(i) { if (i < 0) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((x, y) => x - y)); played = readDone(); }
-function leave() { if (playing < 0) return; const from = playing; playing = -1; clearInterval(watcher); frame = null; showMap(ended === from ? from : -1); music(); if (heard) ambience('morning'); }
+function levelEnded(i) { if (i < 0) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((x, y) => x - y)); played = readDone();
+  if (i === 5 && !m.isComplete()) m.complete(DISCOVERIES); }   // the final challenge is over, whatever its ending was: the mission is complete
+function leave() { if (playing < 0) return; if (playing === 5 && ended === 5 && endingWaits('surp')) { ending(); return; } const from = playing; playing = -1; clearInterval(watcher); frame = null; showMap(ended === from ? from : -1); music(); if (heard) ambience('morning'); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.operationSurprise) return;
   const i = byPart(e.data.part); if (i !== playing) return;
-  if (e.data.operationSurprise === 'end') levelEnded(i);
-  else if (e.data.operationSurprise === 'next') { levelEnded(i); if (i === 6) { window.game.toWorld = true; if (!QS.has('stay')) location.href = WORLD; } else leave(); } });
+  const word = e.data.operationSurprise; if (word === 'end') levelEnded(i);
+  if (over) { if (word === over.word) { const o = over; over = null; o.go(); } return; }   // a part of the ending is over
+  if (word === 'next') { levelEnded(i); if (i === 6) { window.game.toWorld = true; if (!QS.has('stay')) location.href = WORLD; } else leave(); } });
+
+// ---- the ending, in the brief's order (PART-2-PLAN.md section 6.3); the creative play is stage 2 and is left out of the steps ------------------
+const part = (word, extra = null) => new Promise((go) => { over = { word, go }; if (extra !== null) open(6, extra); corner(); });
+const showReveal = () => new Promise((go) => { nightMap(); reveal({ ...REWARDS, stamped: m.stamped(), onDone: go }); });
+async function ending() {
+  await closing({ id: 'surp', D: DISCOVERIES, steps: {
+    debrief: () => part('debriefed', 'seg=debrief'),
+    // the frame of the debrief goes on into the questions; a game opened again here begins at the first question, or at Nook's shelf when the answers are kept
+    questions: () => { const p = readRecord().party, kept = isObj(p) && Array.isArray(p.quiz) && p.quiz.length > 0; return part('asked', playing === 6 ? null : `seg=debrief&from=${kept ? 'clues' : 'questions'}`); },
+    reveal: showReveal,
+    farewell: () => part('next', 'seg=farewell') } });
+  window.game.toWorld = true; if (!QS.has('stay')) location.href = WORLD; }
+
+// ---- a finished game: the three choices, the replay and "My discoveries" ------------------------------------------------------------------------
+const onReplay = () => { heard = true; allOpen = false; played = readDone(); open(0, 'journey=off'); };
+const replay = () => askReplay({ id: 'surp', D: DISCOVERIES, keys: KEYS, onReplay });
+function choices() { nightMap(); const c = finishedChoices({ id: 'surp', D: DISCOVERIES, keys: KEYS, rewards: REWARDS, names: NAMES, onReplay, onMap: () => { allOpen = true; showMap(); } });
+  c.create.style.display = 'none'; }   // stage 1: nothing lies behind "Continue Creating" yet
+async function askNew() { if (busy || night) return; if (m.everComplete()) nightMap(); if (!await replay() && night) showMap(); }
+function showFound() { if (busy || night) return; hatEl.close(); if (m.everComplete()) nightMap(); myDiscoveries({ id: 'surp', rewards: REWARDS, D: DISCOVERIES, names: NAMES, onDone: () => showMap() }); }
 const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
 
 // ---- music and the house's own sounds --------------------------------------------------------------------------------------------------------
@@ -317,7 +356,8 @@ document.addEventListener('visibilitychange', () => hush(document.hidden));
 const rectMid = (el) => { if (!el || !el.offsetParent) return null; const q = el.getBoundingClientRect(); if (!q.width) return null; return [Math.round(q.left + q.width / 2), Math.round(q.top + q.height / 2)]; };
 window.game = { LEVELS, counts, mapShown: 0, arriving: false, hold: false, halfway: false, clash: [], lastGlide: 0, toWorld: false,
   record: () => readRecord(), done: () => readDone(),
-  get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy; },
+  get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy; }, get night() { return night; }, nights: 0,
+  stage: () => m.stage(), ending: () => document.body.dataset.ending || null,
   say: () => $('say').innerText.replace(/\s+/g, ' ').trim(),
   tagState: () => (map ? map.tags.map((t) => t.p.el.className.replace('plate ostag ', '')) : []),
   hat: () => (hatEl ? hatEl.n : null), shelf: () => (map ? shelfOf(readRecord()).length : null),
@@ -337,7 +377,17 @@ function readyBefore(n) { const r = {}; const copy = (o) => JSON.parse(JSON.stri
   for (let i = 0; i < n; i++) { const f = LEVELS[i].field; if (i === 0) { r.colour = READY.colour; r.opening = copy(READY.opening); } else r[f] = copy(READY[f]); }
   return r; }
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
-if (jump >= 0 && jump < N) { if (!QS.has('keep')) { writeRecord(readyBefore(jump)); writeDone(Array.from({ length: jump }, (_, k) => k)); } played = readDone(); setScene(empty); open(jump, false, QS.get('part') || ''); }
+if (jump >= 0 && jump < N) { if (!QS.has('keep')) { writeRecord(readyBefore(jump)); writeDone(Array.from({ length: jump }, (_, k) => k)); } played = readDone(); setScene(empty); open(jump, QS.get('part') || ''); }
 else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) { writeRecord(readyBefore(mapAt + 1)); writeDone(Array.from({ length: mapAt + 1 }, (_, k) => k)); } showMap(); }
-else { played = readDone(); if (!played.includes(0)) { setScene(empty); open(0, true); } else showMap(); }
+else begin();
+async function begin() { played = readDone();
+  if (QS.get('open') === 'replay' && m.everComplete()) { nightMap(); if (!await replay()) choices(); return; }
+  // a device that finished the game before the rewards were built (section 6.3): the reveal by itself, or the ending from its beginning
+  if (has(6) && (!m.rewards() || (endingWaits('surp') && !m.stage()))) { m.complete(DISCOVERIES); await showReveal(); choices(); return; }
+  if (has(5) && !has(6) && !m.isComplete()) m.complete(DISCOVERIES);
+  if (endingWaits('surp')) { setScene(empty); ending(); return; }
+  if (m.everComplete() && (m.isComplete() || (!played.length && !m.briefed()))) { choices(); return; }
+  if (has(0)) { showMap(); return; }
+  setScene(empty); if (!played.length && !m.briefed()) { app.classList.add('night'); await offerStartHere({ name: W.title, then: location.href }); }   // the house map's buttons and list stay out of sight behind the offer
+  open(0, m.everComplete() ? 'journey=off' : ''); }
 start();

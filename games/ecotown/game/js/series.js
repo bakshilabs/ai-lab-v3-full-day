@@ -123,10 +123,10 @@ export function progress(save, welcomeSeen = false, levelsDone = null, partsDone
 //   rescue     Rescue Crew            "rescuecrew.game.v1"   (valley/record.js GAME_KEY)    6 is Lanterns on the Hill
 //   rocket     Rocket Base            "rocketbase.game.v1"   (game/game.js GAME_KEY)        6 is the closing
 //   planners   Community Planners     "planners.game.v1"     its list of finished steps holds 7, the closing
-//   chapter 3: each game keeps { done: [...], complete: true or false } and is finished when complete is true. It is also finished when its rewards record (the same key with
-//   .rewards.v1 in place of .game.v1) has once === true, so that it stays Done while the child replays it (docs/redesign/concepts/mars-chapter/shell/attempt.js)
+//   chapter 3: each game keeps { done: [...], complete: true or false } and is finished when complete is true.
+//   Any game is also finished when its rewards record says that it has been completed once (GAME_REWARDS below)
 //   station "spacestation.game.v1", mland "marslanding.game.v1", mbase "marsbase.game.v1", mfarm "marsfarm.game.v1", signal "marssignal.game.v1", mayor "marsmayor.game.v1"
-//   The same tests are in docs/redesign/concepts/world/state.js (DONE and STARTED), which the world map uses.
+//   The same tests are in docs/redesign/concepts/explorer/catalogue.js, which the world maps use.
 const steps = (v) => (Array.isArray(v) ? v : Array.isArray(v?.done) ? v.done : []);
 export const GAME_DONE = {
   roads: ['citystreets.game.v1', (v) => Number.isInteger(v) && v >= 7],
@@ -148,11 +148,16 @@ export const GAME_DONE = {
   signal: ['marssignal.game.v1', (v) => v?.complete === true],
   mayor: ['marsmayor.game.v1', (v) => v?.complete === true],
 };
-// the rewards records of chapter 3: once === true means that the game has been finished at least once on this device
-export const GAME_REWARDS = { station: 'spacestation.rewards.v1', mland: 'marslanding.rewards.v1', mbase: 'marsbase.rewards.v1', mfarm: 'marsfarm.rewards.v1', signal: 'marssignal.rewards.v1', mayor: 'marsmayor.rewards.v1' };
+// every game's rewards record: `once: true` means that the game has been completed at least once on this device (Community Planners writes `done: true` for the same), so a game stays Done while
+// the child replays it (docs/redesign/PART-2-SHARED-PLAN.md, section 1.3). The prefixes are those of docs/redesign/concepts/explorer/catalogue.js; its done-agree.mjs fails when the two disagree
+export const GAME_REWARDS = { town: 'ecogame.rewards.v1', planners: 'planners.rewards.v1', roads: 'citystreets.rewards.v1', drone: 'skyroutes.rewards.v1', robots: 'robotfarm.rewards.v1', film: 'wildlife.rewards.v1', power: 'powercity.rewards.v1',
+  festival: 'festival.rewards.v1', inventions: 'inventions.rewards.v1', surprise: 'opsurprise.rewards.v1', port: 'smartport.rewards.v1', rescue: 'rescuecrew.rewards.v1', rocket: 'rocketbase.rewards.v1',
+  station: 'spacestation.rewards.v1', mland: 'marslanding.rewards.v1', mbase: 'marsbase.rewards.v1', mfarm: 'marsfarm.rewards.v1', signal: 'marssignal.rewards.v1', mayor: 'marsmayor.rewards.v1' };
+const holdsIn = (get) => (key, test) => { try { return !!test(JSON.parse(get(key) || 'null')); } catch { return false; } };
+export const onceDone = (id, get) => !!GAME_REWARDS[id] && holdsIn(get)(GAME_REWARDS[id], (v) => v?.once === true || v?.done === true);   // the start page asks this for Eco Town too
 export function gamesDone(get) {
-  const holds = (key, test) => { try { return !!test(JSON.parse(get(key) || 'null')); } catch { return false; } };
-  return Object.entries(GAME_DONE).filter(([id, [key, fin]]) => holds(key, fin) || (!!GAME_REWARDS[id] && holds(GAME_REWARDS[id], (v) => v?.once === true))).map(([id]) => id);
+  const holds = holdsIn(get);
+  return Object.entries(GAME_DONE).filter(([id, [key, fin]]) => holds(key, fin) || onceDone(id, get)).map(([id]) => id);
 }
 // Which of the parts after Eco Town are part-way through: at least one of its steps or levels has ended on this device, read from the same records as GAME_DONE
 // (docs/redesign/START-PAGE-STARTED-STATE.md). Nothing is written. A missing or broken record counts as not started.

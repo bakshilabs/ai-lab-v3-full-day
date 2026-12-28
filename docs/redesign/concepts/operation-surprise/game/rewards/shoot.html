@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en-GB" data-press-kit>
+<head>
+<meta charset="utf-8">
+<title>Operation Surprise: the reward pictures</title>
+<!-- Builds the scene of each reward picture from the game's own house and people (PART-2-PLAN.md, section 7) and sets window.shotReady.
+     shoot.html?shot=postcard | cover | fact | badge. The pictures are taken with ../../../explorer/art/shoot.mjs. No page of the game opens this one. -->
+<link rel="stylesheet" href="../../../../ui/tokens.css">
+<link rel="stylesheet" href="../../../level-kit/kit.css">
+<link rel="stylesheet" href="../../house/house.css">
+<style>
+  html, body { margin: 0; overflow: hidden; }
+  #view { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; z-index: 99; }
+  #view > *:not(canvas), .band, .top, .first { display: none !important; }
+</style>
+</head>
+<body>
+<script type="module" src="shoot.js"></script>
+</body>
+</html>

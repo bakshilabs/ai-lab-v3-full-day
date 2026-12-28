@@ -9,6 +9,7 @@ import { pages, point, ghost, hold } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { cornerButton } from '../../../pressable/pressable.js';
 import { DISCOVERIES } from '../../yard/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';
 import * as record from '../../yard/record.js';
 import { alive } from '../../yard/alive.js';
 import { clickLevel } from '../../yard/click.js';
@@ -348,7 +349,7 @@ async function runTest(k, o = {}) { if (ST.busy && !o.chain) return; ST.busy = t
   await showPlate(k, out, spd);
   recordRun(k, out);
   // discoveries: all four tests run, with the fourth result on its plate; and the same test passing after one change
-  if (allRun() && !ST.testFound) { ST.testFound = true; found(DISCOVERIES, 'crash.test', { at: gantry }); }
+  if (TESTS.filter((q) => ST.plates[q].runs.length).length >= 2 && !ST.testFound) { ST.testFound = true; found(DISCOVERIES, 'crash.test', { at: gantry }); }
   if (out.pass && failedBefore !== null && ST.changes > failedBefore) { found(DISCOVERIES, 'crash.improve', { at: plates[k] }); P.failAt = null; }
   if (!out.pass) { if (!(k === 'rain' && !ST.rainFailSeen)) bubble('juno', W.juno); if (!ST.gusSaid && !(k === 'rain' && !ST.rainFailSeen)) { ST.gusSaid = true; bubble('gus', W.gusOnce); } sound('bonk', { gain: 0.25, toy: true }); }
   if (!ST.flop && !out.pass) { const kind = out.egg === 'smashed' ? 'smashed' : k === 'rain' ? 'soaked' : k === 'wriggle' ? 'fell' : k === 'weigh' ? 'nolift' : null; if (kind) { ST.flop = kind; writeCrash(); } }
@@ -435,7 +436,7 @@ function showMeHandle() { const R = ST.replay; const hp = () => { const m = mid(
 function clickPart(id) { const R = ST.replay; if (!R || ST.busy || document.body.dataset.instruct === 'on') return; C.decisions++;
   if (R.failed.includes(id)) { if (R.got) return; R.got = true; sound('pop', { gain: 0.6 }); sound('tick', { gain: 1 });
     const lab = el('div', 'ct-label'); lab.dataset.part = id; lab.textContent = W.label(R.k); tags.append(lab); ST.labels.push({ test: R.k, part: id }); writeCrash();
-    foundCard = el('div', 'ii-card'); foundCard.innerHTML = '<p></p>'; foundCard.querySelector('p').textContent = cardWords(R.k, R.key, id, R.run); layer.append(foundCard);
+    foundCard = el('div', 'ii-card'); foundCard.innerHTML = '<p></p>'; foundCard.querySelector('p').textContent = cardWords(R.k, R.key, id, R.run); layer.append(foundCard); speakable(foundCard);
     found(DISCOVERIES, 'crash.inspect', { at: prings[id] }); ST.found = true; R.say = cardWords(R.k, R.key, id, R.run);
     if (R.k === 'rain' && !ST.umbrella) { ST.umbrella = true; ST.holding = true; band(); restFlo(); return heldBy('nan', W.umbrella).then(() => { ST.holding = false; band(); restFlo(); }); }
     band(); restFlo(); return; }

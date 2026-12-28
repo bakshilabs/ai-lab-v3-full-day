@@ -7,6 +7,7 @@
 // ../../game/NEW-WORDS.md.
 //   ?at= title map ride arrive told-1 told-2 told-3 colour colour-chosen clue vision-1 vision-2 vision-3 look test test-door test-gate glass end
 //   ?speed=N plays the animations faster (for checking only); ?next=<words> names the last button inside the joined game;
+//   ?journey=off (with no ?at=) begins on the porch without the title, the map and the ride, and writes the record: a replay (game/PART-2-PLAN.md, section 4);
 //   ?record=ready|none never writes to the device; ?disc is read by the discovery module.
 import '../../../level-kit/shell.js';
 import { btn, says, setTray, setPlace, ui } from '../../../level-kit/shell.js';
@@ -31,6 +32,8 @@ import { makeAlive } from '../../house/alive.js';
 import { sound, ambience } from '../../house/house-sound.js';
 import { CARDS, PALE } from '../../house/nook.js';
 import { load, save } from '../../house/record.js';
+import { REWARDS } from '../../game/rewards-data.js';
+import { briefing } from '../../../explorer/briefing.js';
 import { MAP_ROT, MAP_POS, toScene3, STOP, OPEN, BAKERY, TIMES, path, drive, rideCam } from './route.js';
 import { basket, bunting, bicycle, balloons, walkie, bakery, COLOURS } from './props.js';
 
@@ -39,6 +42,7 @@ const STEPS = ['title', 'map', 'ride', 'arrive', 'told-1', 'told-2', 'told-3', '
 // the title shows only on a new game: a game part-way through on this device starts on the world map
 const begun = (() => { const r = load(); return !!(r.colour || r.opening); })();
 let at = STEPS.includes(RAW_AT) ? RAW_AT : 'title'; if (!RAW_AT && begun) at = 'map';
+const PORCH = !RAW_AT && QS.get('journey') === 'off'; if (PORCH) at = 'arrive';
 const JOURNEY = ['title', 'map', 'ride'].includes(at), WRITE = !RAW_AT || JOURNEY;
 // a step after the first clue opens quickly: the clue lands at once
 const FAST = !JOURNEY && !['arrive', 'told-1', 'told-2', 'told-3', 'colour', 'colour-chosen', 'clue'].includes(at);
@@ -286,7 +290,9 @@ let cornerMade = false;
 function corner() { if (cornerMade) return; cornerMade = true;
   if (!FRAMED) cornerButton({ into: view, icon: 'map', says: W.houseMap, label: W.houseMap, buttonClass: 'btn sun', map: () => { location.href = '../../game/index.html'; } });
   glass(DISCOVERIES, { slip: 'top' }); hat.el.style.display = ''; }
-async function arrival(o = {}) { ST.step = 'arrive'; ST.phase = 'arrive'; setTray([]); corner(); C.t0 = performance.now();
+async function arrival(o = {}) { ST.step = 'arrive'; ST.phase = 'arrive'; setTray([]); corner();
+  // the mission briefing card over the porch: nothing moves on until its button is pressed (it returns at once when this attempt has had it)
+  ui({ say: [] }); await briefing({ id: 'surp', text: REWARDS.briefing }); if (ST.phase !== 'arrive') return; C.t0 = performance.now();
   // Florence's own sentence for the arrival (PROUD-PLAN item 5c), while Dad's scene plays
   says([W.arrive]);
   await dadScene(o); if (ST.phase !== 'arrive') return; await toldPages(0); }

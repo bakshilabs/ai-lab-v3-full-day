@@ -1,7 +1,8 @@
 // Mars Greenhouse Studio (BRIEF.md and ANSWERS.md in this folder): the child's own dome in a blue sunset. Nothing is asked, marked or counted, and nothing is written to the mission's record.
 // The garden is kept by the chapter's creativeFrame() under marsfarm.studio.v1. Every sentence is the writer's, through words.js. How the crops grow is in growing.js, what stands in the dome in things.js.
 import { part, L, D, HEX, AT, KEEP, THREE, V, tw, wait, ease, lerp, el, group, says, setTray, btn, view, canvas, cam, QS, pauseButton } from '../shared/kit.js';
-import { creativeFrame } from '../../../mars-chapter/shell/creative.js';
+import { creativeFrame, invite } from '../../../mars-chapter/shell/creative.js';
+import { REWARDS } from '../../game/rewards-data.js';
 import { box, cyl, ball, beam, disc, flat, glow, mat, puff, canvasTex, pressMat, COL } from '../../dome/mats.js';
 import { face, tank } from '../../dome/tools.js';
 import { frame, card3 } from '../../dome/frame.js';
@@ -131,5 +132,5 @@ Object.assign(window.dome, { garden: read, poly: () => TILES.map((t) => t.poly.m
 P.start(); const free1 = () => { setTray([frameC.leaveButton]); P.next(null); says([WD.W211]); P.busy(false); P.step('play'); };
 const GARDEN = { v: 1, items: [['bean', 0, 2], ['tomato', 2, 2], ['sunflower', 5, 2], ['bees', 7, 2], ['lettuce', 1, 1], ['fountain', 3, 1], ['potato', 5, 1], ['flag', 7, 1], ['pumpkin', 0, 0], ['strawberry', 2, 0], ['gnome', 4, 0], ['bench', 6, 0], ['mobile', 0, 1], ['painted', 6, 2], ['rocks', 7, 0]].map(([k, i, j]) => ({ k, x: r3(GX(i)), z: r3(GZ(j) - MID) })), strings: [{ k: 'lights', a: PAIRS[0].a.n, b: PAIRS[0].b.n }, { k: 'bunting', a: PAIRS[3].a.n, b: PAIRS[3].b.n }], light: { colour: 'pink', level: 2, night: false }, water: { kind: 'drip', amount: 2 }, rule: { beads: [1, 1, 1, 1], big: false, tall: false }, garland: false };
 if (AT && AT !== 'invite') { window.dome.step = ''; const T = { crops: 0, decor: 1, light: 2, water: 3, rule: 4 }; if (AT !== 'play') { const g = JSON.parse(JSON.stringify(GARDEN)); if (AT === 'night') { g.light.night = true; g.light.colour = 'violet'; } if (AT === 'water') g.water.kind = 'mist'; if (AT === 'tall') g.rule.tall = true; if (AT === 'big') g.rule.big = true; write(g); } P.step(AT); setTray([frameC.leaveButton]); says([WD.W211]); if (AT in T) { TAB = T[AT]; shelf(); } if (['grown', 'tall', 'big', 'garland', 'saved'].includes(AT)) { P.step('growing'); await growIt(); if (AT === 'saved') { write(read()); } P.step(AT); } if (AT === 'note') P.h.note.fn(); if (AT === 'fresh') frameC.resetButton.click(); }
-else { setTray([frameC.leaveButton]); await P.pages([{ name: 'invite', say: WD.W210, show: () => P.aim(() => P.rectPic(12, 90, 182, 520), press) }], 'marsfarm.studio.told'); free1(); }
+else { P.step('invite'); invite({ picture: REWARDS.creative.invite, line: REWARDS.creative.line, challenge: REWARDS.creative.challenge, id: 'mfarm', into: view, onStart: free1 }); }   // the shared invitation, once in each visit; the note of the door goes on holding the optional idea
 void wait; void ease; void QS; void glow;

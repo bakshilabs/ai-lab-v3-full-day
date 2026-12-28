@@ -5,7 +5,7 @@
 //   options: --size=1366x768   --again (the try-again path)   --return (play twice; the second time skips the instructions)
 //            --at=<step>[,<step>...] (single pictures of single page loads)   --still (wait 30 seconds on every page and held sentence)
 // It serves docs/redesign on port 8908 (or uses the server that is already there) and prints the counts, the discoveries, the record and the times.
-import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const PORT = 8908, folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
@@ -18,6 +18,7 @@ const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
 let n = 0, failed = 0; const log = [], T0 = Date.now(); const shots = [];
+if (args.voice) { const { pretend, VOICES } = await import(pathToFileURL(path.join(root, 'concepts/explorer/speak/serve.mjs')).href); await ctx.addInitScript(pretend, { voices: VOICES, ms: 600 }); }   // --voice: a pretend voice of this device, so that the speaker buttons are drawn
 const page = await ctx.newPage(); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message); }); page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); });
 const sleep = (ms) => page.waitForTimeout(ms);
 async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); await check(name); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }
@@ -71,6 +72,19 @@ async function straight(again = false, second = false) {
   await bandText('Take the brief', 1400); await shot('card'); await still('card'); await band('[data-instruct="hold"]', 1200); await shot('end'); await sleep(3500); await shot('end-later');
   const f = await fair(); console.log('  step', f.step, 'counts', JSON.stringify(f.counts)); console.log('  discoveries', f.got.join(', ')); console.log('  record brief', JSON.stringify(f.record)); return f;
 }
+
+// through an instruction run or a held sentence to its end, however slowly the page draws
+async function through() { for (let k = 0, still = 0; k < 150 && still < 3; k++) { const l = page.locator('.tray [data-instruct="next"], .tray [data-instruct="last"], .tray [data-instruct="hold"], .tray [data-instruct="showme"]').first(); if (await l.isVisible().catch(() => false)) { still = 0; await l.click({ force: true, timeout: 5000 }).catch(() => {}); await sleep(700); } else { still = await page.evaluate(() => !!document.body.dataset.instruct) ? 0 : still + 1; await sleep(500); } } }
+// the careless path, for ../../game/play.mjs --careless: the shortest way through the level, with nothing looked at that need not be
+async function careless() {
+  await page.goto(URL0); await sleep(1800);
+  await through();
+  await pullAndWait('c-nobody'); await lookAt('pickle', 4300); await clickAt('who:down', 300); await clickAt('need:down', 300); await pullAndWait('c-first', 4600);
+  await through();
+  await clickAt('ticket:sparkly', 700); await pullAndWait('c-sparkly');
+  await through();
+  await bandText('Take the brief', 1400); await band('[data-instruct="hold"]', 1200); await shot('c-end'); await sleep(3500);
+  const f = await fair(); console.log('  careless discoveries', (f.got || []).join(', ')); return f; }
 
 try {
   if (args.at) { for (const at of String(args.at).split(',')) { const p2 = await ctx.newPage(); await p2.goto(`${URL0}?at=${at}`); await p2.waitForTimeout(at === 'card' || at === 'end' ? 4000 : 2600); const f = path.join(out, `${at}.jpg`); await p2.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); console.log(at, 'saved'); await p2.close(); } }

@@ -1,13 +1,16 @@
 // Rocket Base, level 6: the closing, "Towards the red light" (BRIEF.md). The roof terrace of Launch Control at 06:35 on day three: the radio call from
-// Kestrel, the Mission Debrief on Captain Imani's clipboard and its notes page, Florence's questions, the fact card if it has turned face up, three real
-// jobs, the second radio call, and the look up the white trail to the world of twelve games and the red light of Mars. Nothing here can go wrong and
-// nothing blocks the way. Every sentence a child reads is from BRIEF.md or ../../WORDS-WRITTEN.md (W45 to W102); game/NEW-WORDS.md lists what is missing.
-//   ?at= radio clipboard debrief notes q1 q2 q3 card no-card jobs red-light up
+// Kestrel, the Mission Debrief on Captain Imani's clipboard and its notes page, Florence's questions, the second radio call, and the look up the white
+// trail to the world of twelve games and the red light of Mars. Nothing here can go wrong and nothing blocks the way. Every sentence a child reads is from
+// BRIEF.md, ../../WORDS-WRITTEN.md (W45 to W102) or ../../game/PART-2-WORDS-WRITTEN.md (E-after-questions and F-ch3).
+//   ?seg=debrief    the radio call, the clipboard, the debrief, the notes and the questions, for the game's ending: the page sends `debriefed` when the way on
+//                   to the questions is pressed, and `asked` when the button after them is pressed. With &at=q1 it starts at the first question
+//   ?seg=farewell   the second radio call and the look upward, to the last button. Without seg the closing plays whole (signboard 6 on the base map)
+//   ?at= radio clipboard debrief notes q1 q2 q3 after red-light up
 //   ?record=sample|poor|none|failsafe|nogo|two   a record made for checking (nothing is written to the device from it); without it the device's record
 //   ?disc=none|75|all   the discovery module's own;   ?next=<words>  names the last button in the joined game, which then goes to the world map screen
 import { says, setTray, btn, setPlace } from '../../../level-kit/shell.js';
 import { hold } from '../../../instruct/instruct.js';
-import { glass, factCard, WORDS as DISC_WORDS } from '../../../discovery/discovery.js';
+import { glass } from '../../../discovery/discovery.js';
 import { use, board, question } from '../../../debrief/debrief.js';
 import { showTitle } from '../../../pressable/pressable.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
@@ -20,11 +23,12 @@ import { READINGS, NEXT_MORNING, TESTED_TO } from '../../base/wind-model.js';
 import { LEVEL_NAMES } from '../../base/layout.js';
 import * as PIC from './pics.js';
 import { THREE, view, QS, SPEED, sfx as sfx0, AT, B, imani, gus, priya, wen, flop, flump, tick, layer, el, tickers, go, DS, dsk, scr, headTop, setLayout, LAYOUT, FACE, turnFace,
-  radioPoint, radioLamp, clipPoint, jobFrame, capWrap, CAP, capRed, zara, tomas, tickPrint, VIEW, WORLDVIEW, showWorld, makeWorld, amb, probe, COLOUR, CAMFIT, A as ALIVE } from './scene.js';
+  radioPoint, radioLamp, clipPoint, capWrap, CAP, capRed, zara, tomas, tickPrint, VIEW, WORLDVIEW, showWorld, makeWorld, amb, probe, COLOUR, CAMFIT, A as ALIVE } from './scene.js';
 
 const PART_ID = 'closing';
 const FRAMED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
-const NEXT_WORDS = QS.get('next') || '';
+const NEXT_WORDS = QS.get('next') || '', SEG = ['debrief', 'farewell'].includes(QS.get('seg')) ? QS.get('seg') : '';
+const tell = (what) => { try { if (FRAMED) parent.postMessage({ rocketBase: what, part: PART_ID }, '*'); } catch (e) { /* alone */ } };
 const sfx = (n) => { try { sfx0(n); } catch (e) { /* no sound */ } };
 const sleep = (sec) => new Promise((r) => setTimeout(r, sec * 1000 / SPEED));
 const copy = (o) => JSON.parse(JSON.stringify(o));
@@ -100,16 +104,14 @@ const WD = {
   gauge: { usual: 'usual', names: { heat1: 'Heat 1', heat2: 'Heat 2', press1: 'Pressure 1', press2: 'Pressure 2', shake1: 'Shake 1', shake2: 'Shake 2' } },
   firing1: 'Firing 1', firing2: 'Firing 2',
   panel: { heights: { high: 'High', middle: 'Middle', ground: 'Ground' }, tested: 'Tested to here' }, groundLine: 'Ground wind under 20',
-  // the jobs, and the end
-  jobs: [['gus', 'Rocket engineer.', 'Builds engines and rockets, and finds out why something went wrong.'], ['priya', 'Test engineer.', 'Tries to make a machine fail on the ground, so that it cannot fail when people depend on it.'],
-    ['wen', 'Weather forecaster.', 'Measures the sky and says what it is likely to do next.']],
-  jobsSay: 'These are real jobs. People do them at every launch.', goOn: 'Go on', next: 'Next',
+  // the end
+  goOn: 'Go on', next: 'Next',
   zara2: 'There is a small red light ahead of us, a long way off. We are going to need a good team when we get there.',
   w71: 'That is Kestrel, calling again from space.', mars: 'That is Mars.',
   // proud test, round 1 (WORDS-WRITTEN.md, P4-8): Florence during the look upward
   upTrail: 'The white trail is the path Kestrel took from the pad up into the sky.', upMars: 'The small red light far away is Mars, where Kestrel is going.',
   chapter: 'Chapter 2: Bring the City to Life', allSix: 'All six games finished',
-  last: 'You built a city, you brought it to life, and you made its first rocket safe to fly. The next chapter is up there.', ch3: 'Chapter 3 is coming.', finish: 'Finish',
+  last: 'You built a city, you brought it to life, and you made its first rocket safe to fly. The next chapter is up there.', ch3: 'Chapter 3, on Mars, is ready for you.', finish: 'Finish',
   liftOff: 'Lift-off',
   who: { zara: 'Zara', imani: 'Captain Imani', wen: 'Wen' },
 };
@@ -251,12 +253,12 @@ const C = { moveOn: 0, nexts: 0, decisions: 0, longestWait: 0, firstAction: null
 const T0 = performance.now();
 document.addEventListener('pointerdown', () => { if (C.firstAction == null) C.firstAction = Math.round((performance.now() - T0) / 100) / 10; }, true);
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); if (!b) return;
-  if (b.dataset.instruct === 'hold') C.nexts++; else if (b.classList.contains('dq-on') || b.dataset.cl === 'questions' || b.dataset.cl === 'goon' || b.dataset.cl === 'finish' || b.classList.contains('disc-keep')) C.moveOn++;
+  if (b.dataset.instruct === 'hold') C.nexts++; else if (b.classList.contains('dq-on') || b.dataset.cl === 'questions' || b.dataset.cl === 'goon' || b.dataset.cl === 'finish') C.moveOn++;
   else if (b.classList.contains('dq-ans') && !b.classList.contains('is-other') && !b.classList.contains('is-meant')) C.decisions++; }, true);
 function setStep(p) { S.part = p; document.body.dataset.clStep = p; }
 window.base = { get step() { return S.part; }, counts: C, record: () => copy({ debrief: debriefValue() }), facts: () => copy({ D, DID: DID.map((d) => d[0]), notes: notesLines().map((l) => l[1]), qs: S.qs.map((q) => ({ key: q.key, right: q.right, of: q.of })), R }), probe, targets };
 function debriefValue() { return { notesRead: S.notesRead, quiz: S.qs.map((q, i) => ({ question: q.key, first: S.first[i] ?? 'skipped' })), seen: true }; }
-const writeRecord = () => { if (AT || RQ === 'none' || S.written) return; S.written = true; try { REC.save('debrief', debriefValue()); } catch (e) { /* the device keeps nothing */ } };
+const writeRecord = () => { if ((AT && !SEG) || RQ === 'none' || S.written) return; S.written = true; try { REC.save('debrief', debriefValue()); } catch (e) { /* the device keeps nothing */ } };
 function targets() { const r = (e) => { if (!e || !e.isConnected || e.hidden || e.closest('[hidden]')) return null; const b = e.getBoundingClientRect(); return b.width ? [Math.round(b.left + b.width / 2), Math.round(b.top + b.height / 2)] : null; };
   const o = {}; for (const e of document.querySelectorAll('[data-cl], [data-instruct]')) { const k = e.dataset.cl || `instruct-${e.dataset.instruct}`; const p = r(e); if (p && !o[k]) o[k] = p; } return o; }
 
@@ -283,9 +285,6 @@ curl.addEventListener('click', () => { sfx('rattle'); curl.classList.remove('wig
 // the ring over Imani's clipboard: the next press in step 2
 const clipRing = el('button', 'cl-cring'); clipRing.type = 'button'; clipRing.dataset.cl = 'clipboard'; clipRing.hidden = true; clipRing.setAttribute('aria-label', WD.title); layer.append(clipRing);
 clipRing.addEventListener('click', (e) => { e.stopPropagation(); if (S.part === 'clipboard') debrief(); });
-// the three job cards, which stay up once they are shown
-const jobCards = WD.jobs.map(([who, title, text]) => { const c = el('div', `cl-job ${who}`); c.dataset.toy = ''; c.innerHTML = `<b>${title}</b> ${text}`; c.hidden = true; layer.append(c); c.addEventListener('click', () => { sfx('swish'); c.classList.remove('wiggle'); void c.offsetWidth; c.classList.add('wiggle'); }); return c; });
-const JOB_AT = { gus: [196, 8], priya: [770, 6], wen: [1010, 4] };
 // the words of step 8 on the picture, white with a thin dark edge and no band
 const chapterEl = el('div', 'cl-chapter cl-tell'); chapterEl.innerHTML = `<b>${WD.chapter}</b><span>${WD.allSix}</span>`; chapterEl.hidden = true; layer.append(chapterEl);
 const space = el('div', 'cl-space'); space.innerHTML = `<div class="stars"></div><div class="mars"></div><p class="cl-tell cl-ch3" hidden>${WD.ch3}</p>`; layer.append(space);
@@ -294,7 +293,6 @@ const fade = el('div', 'cl-fade'); layer.append(fade);
 
 // everything over the picture keeps its place as the picture changes size, each frame
 const k = () => dsk();
-function at(e, x, y) { const [px, py] = DS(x, y); e.style.left = `${px}px`; e.style.top = `${py}px`; e.style.transform = `scale(${k()})`; }
 function placeAll() {
   const V = view.getBoundingClientRect(), K = k();
   // the capsule's round picture, above the radio
@@ -308,7 +306,6 @@ function placeAll() {
   { const p = tick && tick.root.visible ? scr(tickPrint()) : null; curl.hidden = !p || VIEW.up > 0.02 || VIEW.mode !== 'terrace'; if (p) { curl.style.left = `${p[0] - 10 * K}px`; curl.style.top = `${p[1] - 4 * K}px`; curl.style.transform = `scale(${K})`; } }
   // the ring over the clipboard
   if (!clipRing.hidden) { const p = scr(clipPoint()); if (p) { const s0 = 120 * K; clipRing.style.width = `${s0}px`; clipRing.style.height = `${s0 * 1.15}px`; clipRing.style.left = `${p[0] - s0 / 2}px`; clipRing.style.top = `${p[1] - s0 * 0.6}px`; } }
-  for (const c of jobCards) if (!c.hidden) { const who = [...c.classList].find((x) => JOB_AT[x]); at(c, ...JOB_AT[who]); }
   if (!chapterEl.hidden) { chapterEl.style.transform = `translate(-50%, 0) scale(${Math.max(0.8, K)})`; }
 }
 tickers.push(() => { placeAll(); pickNext(); });
@@ -319,10 +316,9 @@ function pickNext() {
   if (S.part === 'radio' || S.part === 'red-light') next = document.querySelector('[data-cl="hold"]');
   else if (S.part === 'clipboard') next = clipRing.hidden ? null : clipRing;
   else if (S.part === 'debrief' || S.part === 'notes') next = document.querySelector('[data-cl="questions"]');
-  else if (S.part === 'jobs') next = document.querySelector('[data-cl="goon"]');
-  else if (S.part === 'no-card') next = document.querySelector('[data-cl="cardnext"]');
+  else if (S.part === 'after') next = document.querySelector('[data-cl="goon"]');
   else if (S.part === 'end') next = document.querySelector('[data-cl="finish"]');
-  for (const b of document.querySelectorAll('.next')) if (b !== next && !b.closest('.dq-q') && !b.classList.contains('dq-on') && !b.classList.contains('disc-keep')) b.classList.remove('next');
+  for (const b of document.querySelectorAll('.next')) if (b !== next && !b.closest('.dq-q') && !b.classList.contains('dq-on')) b.classList.remove('next');
   if (next && !next.classList.contains('next')) next.classList.add('next');
   for (const b of document.querySelectorAll('#tray .btn.sun')) { if (b.dataset.still || b.closest('.dq-q') || b.classList.contains('dq-on') || b.classList.contains('dq-skip') || b.classList.contains('dq-hint')) continue;
     if (b === next) { if (b.hasAttribute('data-press-own')) delete b.dataset.pressOwn; } else if (!b.hasAttribute('data-press-own')) Object.assign(b.dataset, { pressOwn: '', press: 'wait' }); }
@@ -379,7 +375,7 @@ function debrief(o = {}) {
   if (o.card) setTimeout(() => S.board.el.querySelector('.dq-card:not(.is-empty)')?.click(), 80);
   if (o.notes) turnPage(2, true);
 }
-function bandDebrief() { const q = mk(wayOnWords, () => { quiz(); }, 'questions'); setTray([gap(), q]); }
+function bandDebrief() { const q = mk(wayOnWords, () => { tell('debriefed'); quiz(); }, 'questions'); setTray([gap(), q]); }
 function turnPage(n, instant = false) { if (!S.board) return; sfx('swish'); S.page = n; S.board.sheet.hidden = n !== 1; S.page2.hidden = n !== 2; setStep(n === 2 ? 'notes' : 'debrief');
   for (const b of view.querySelectorAll('.dq-big')) b.remove();
   S.turn.textContent = n === 1 ? WD.turn : WD.w67; S.turn.dataset.cl = n === 1 ? 'turn' : 'back';
@@ -391,52 +387,27 @@ function turnPage(n, instant = false) { if (!S.board) return; sfx('swish'); S.pa
 // ============================================================================================================================================
 async function quiz(o = {}) {
   const my = ++S.gen; setStep('q1'); bubbleOff(); if (S.board) { S.board.close(); S.board = null; } S.page2 = null; setLayout('side'); if (imani) imani.pose('clip');
-  glass(DISCOVERIES, { slip: 'top', show: false });
   const qs = S.qs = questions(); S.first = [];
-  if (!qs.length) { glass(DISCOVERIES, { slip: 'top', show: true }); writeRecord(); return fact(); }
+  if (!qs.length) { writeRecord(); return SEG ? after() : redLight(); }
   for (let i = 0; i < (o.from || 0); i++) S.first.push('skipped');
   for (let i = o.from || 0; i < qs.length; i++) { setStep(`q${i + 1}`); S.qNow = qs[i];
     const a = await question(qs[i]); if (my !== S.gen) return;
     if (a === 'skipped') { while (S.first.length < qs.length) S.first.push('skipped'); break; }
     S.first.push(a); }
   writeRecord();
-  glass(DISCOVERIES, { slip: 'top', show: true });
+  if (SEG) return after();
   if (S.first.some((x) => x !== 'skipped')) { says([WD.w102]); await sleep(1.6); if (my !== S.gen) return; }
-  fact();
+  redLight();
 }
+// the end of the questions in the game's ending: Florence's closing sentence, if the last question was answered, and the one button on to the postcard
+function after() { ++S.gen; setStep('after'); setLayout('main'); setTray([]); const last = S.first[S.first.length - 1]; says(last !== undefined && last !== 'skipped' ? [WD.w102] : []);
+  setTray([gap(), mk(WD.goOn, () => { setTray([]); tell('asked'); }, 'goon')]); }
 
 // ============================================================================================================================================
-// Step 6: the fact card, through the shared discovery module only
-// ============================================================================================================================================
-async function fact() {
-  const my = ++S.gen; setStep('card'); bubbleOff(); setTray([]); setLayout('main');
-  let res = 'none'; try { res = await factCard(DISCOVERIES, { finished: true, button: (label, onClick) => { const b = btn(label, 'sun', () => onClick()); b.type = 'button'; b.dataset.cl = 'keep'; return b; } }); } catch (e) { /* the card is a small extra */ }
-  if (my !== S.gen) return;
-  jobs({ closed: res === 'closed' });
-}
-
-// ============================================================================================================================================
-// Step 7: three jobs
-// ============================================================================================================================================
-async function jobs(o = {}) {
-  const my = ++S.gen; setStep(o.closed ? 'no-card' : 'jobs'); setLayout('main'); setTray([]);
-  if (o.closed) { const words = (DISCOVERIES.words && DISCOVERIES.words.closedCard) || DISC_WORDS.closedCard;
-    await new Promise((done) => { says([words]); const n = mk(WD.next, () => { C.moveOn++; done(); }, 'cardnext'); setTray([gap(), n]); }); if (my !== S.gen) return; setTray([]); setStep('jobs'); }
-  says([WD.jobsSay]); const t0 = performance.now();
-  for (let i = 0; i < WD.jobs.length; i++) { const who = WD.jobs[i][0], p = { gus, priya, wen }[who];
-    stepForward(who, true); jobCards[i].hidden = false; jobCards[i].classList.add('rise'); sfx('swish'); if (p) p.nod();
-    await sleep(2); if (my !== S.gen) return; stepForward(who, false); }
-  C.longestWait = Math.max(C.longestWait, Math.round((performance.now() - t0) / 100) / 10 * SPEED);
-  const b = mk(WD.goOn, () => { redLight(); }, 'goon'); setTray([gap(), b]);
-}
-// a person steps forward: their place in the picture comes a little nearer, and goes back
-function stepForward(who, on) { if (on) jobFrame(who); setLayout(on ? `job-${who}` : 'main', 0.5); }
-
-// ============================================================================================================================================
-// Step 8: the radio once more, held, and then looking up
+// Step 6: the radio once more, held, and then looking up
 // ============================================================================================================================================
 async function redLight() {
-  const my = ++S.gen; setStep('red-light'); setLayout('main'); for (const c of jobCards) c.hidden = true;
+  const my = ++S.gen; setStep('red-light'); setLayout('main');
   openCapsule(true); CAP.point = 1; capRed.visible = true; bubble('zara', WD.zara2);
   if (imani) { FACE.imani = 1; turnFace(); imani.nod(0.6); imani.fx.wince = { t: 0, s: 0.9 }; }
   await held([WD.w71]); if (my !== S.gen) return;
@@ -465,7 +436,7 @@ async function up() {
   endStep();
 }
 function endStep() { setStep('end'); space.classList.add('on', 'mars-on'); says(S.marsSaid ? [WD.upMars, WD.last] : [WD.last]); space.querySelector('.cl-ch3').hidden = false; jingle();
-  try { if (FRAMED) parent.postMessage({ rocketBase: 'end', part: PART_ID }, '*'); } catch (e) { /* alone */ }
+  tell('end');
   const f = mk(NEXT_WORDS || WD.finish, () => {
     if (FRAMED) { try { parent.postMessage({ rocketBase: 'next', part: PART_ID, to: '../../world/index.html?from=rock' }, '*'); } catch (e) { /* alone */ } return; }
     if (NEXT_WORDS) { location.href = new URL('../../../world/index.html?from=rock', location.href).href; return; }
@@ -476,7 +447,7 @@ function endStep() { setStep('end'); space.classList.add('on', 'mars-on'); says(
 // The start, and ?at=
 // ============================================================================================================================================
 setPlace({ number: 6, town: 'Rocket Base', level: WD.name, label: '' });
-glass(DISCOVERIES, { slip: 'top' });
+glass(DISCOVERIES, { slip: 'top', show: false });   // the glass has nothing to do in the closing, so it is out of sight in every piece
 go(); amb('breeze', 0.22, 2); amb('sea', 0.16, 2);
 const ready = new Promise((res) => { const f = () => { if (window.ready) { tickers.splice(tickers.indexOf(f), 1); res(); } }; tickers.push(f); });
 const answerOf = (q, kind) => { const right = [].concat(q.right)[0]; return kind === 'yes' ? right : [0, 1, 2].find((i) => i !== right); };
@@ -487,13 +458,12 @@ async function jump(at0) {
   if (at0 === 'debrief') return debrief();
   if (at0 === 'notes') return debrief({ notes: true });
   const m = at0.match(/^q(\d)$/); if (m) { const k0 = +m[1] - 1; if (k0 >= QN) { return quiz({ from: Math.max(0, QN - 1) }); } return quiz({ from: k0 }); }
-  if (at0 === 'card') return fact();
-  if (at0 === 'no-card') return jobs({ closed: true });
-  if (at0 === 'jobs') return jobs();
-  if (at0 === 'red-light') { for (const c of jobCards) c.hidden = false; return redLight(); }
+  if (at0 === 'after') { S.first = ['yes', 'yes', 'yes']; return after(); }
+  if (at0 === 'red-light') return redLight();
   if (at0 === 'up') { ++S.gen; VIEW.up = 1; CAMFIT.w = 0; showWorld(); chapterEl.hidden = true; WORLDVIEW.k = 1; return endStep(); }
   return radioCall();
 }
 if (AT) jump(AT);
+else if (SEG === 'farewell') ready.then(() => sleep(0.6)).then(() => redLight());
 else { showTitle(view, 'Rocket Base', WD.name, 3000); ready.then(() => sleep(3.2)).then(() => radioCall()); }   // the call comes in when the title has gone, so that Zara's words never sit under it
 void answerOf; void flop; void flump; void ALIVE; void THREE;

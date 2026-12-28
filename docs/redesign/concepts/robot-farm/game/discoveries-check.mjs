@@ -3,6 +3,8 @@
 // found() gave true the first time (window.discovery.last names the event and the device now holds it) and false after (the same path played again
 // on the same device leaves window.discovery.last without that event).
 //   node discoveries-check.mjs [--only table.why,weeds.mud] [--list]
+//   node discoveries-check.mjs --sums [--attentive <state.json>] [--careless <state.json>]   (27 Dec 2026, PART-2-PLAN.md section 3) opens no browser: the ledger adds
+//     up to 100, the straight play of play.mjs reached 75 or more, and the play of play.mjs --lazy ended under 75 and still has the postcard and the badge
 // It serves docs/redesign on port 8846 and stops its own server. Renders in the cloud are slow (one or two pictures a second): one event takes one to
 // three minutes there. On a failure it saves a picture in pictures/discoveries-check/.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -79,6 +81,13 @@ async function cdPages(h) { await h.until(() => document.body.dataset.instruct =
   await h.click(await h.farm(() => { const b = document.querySelector('[data-instruct=last]'); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
   await h.until(() => !document.body.dataset.instruct, 20); await h.pause(800); }
 
+if (process.argv.includes('--sums')) { const { DISCOVERIES: D } = await import('../farm/discoveries.js'); let bad = 0; const ok = (yes, what) => { console.log(`${yes ? 'PASS' : 'FAIL'} ${what}`); if (!yes) bad++; };
+  const sum = (got) => D.events.reduce((n, e) => n + (got[e.id] ? e.points : 0), 0), all = sum(Object.fromEntries(D.events.map((e) => [e.id, 1]))); ok(all === 100 && D.events.length === 15, `fifteen discoveries add up to ${all}`);
+  const state = (n, d) => { try { return JSON.parse(fs.readFileSync(path.resolve(here, String(arg(n, d))), 'utf8')).storage; } catch (e) { return null; } }, J = (s) => { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
+  for (const [name, flag, file, rule] of [['the straight path', '--attentive', 'pictures/state.json', (n) => n >= 75], ['the careless path', '--careless', 'pictures/part2-stage1/lazy/state.json', (n) => n < 75]]) { const st = state(flag, file); if (!st) { ok(false, `${name}: no saved state; run play.mjs first`); continue; }
+    const got = J(st['robotfarm.discovery.v1']).got || {}, n = sum(got), r = J(st['robotfarm.rewards.v1']); ok(rule(n), `${name} ends at ${n} (not found: ${D.events.filter((e) => !got[e.id]).map((e) => e.id).join(', ') || 'none'})`);
+    ok(r.shown && r.postcard && r.badge === 'robot-trainer' && r.stamp === (n >= 75), `${name} has the postcard and the badge, and ${r.stamp ? 'the stamp' : 'no stamp'}`); }
+  process.exit(bad ? 1 : 0); }
 if (process.argv.includes('--list')) { console.log(Object.keys(PATHS).join('\n')); process.exit(0); }
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));

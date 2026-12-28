@@ -1,7 +1,7 @@
 // Step 6 of Sky Routes, the closing: Your Rule Book. Built from BRIEF.md on the shared town (../../district/) and the level kit.
 // Every word a child reads is a placeholder, word for word from BRIEF.md (book.js holds the sentences that are made from the record).
 // The level reads the whole record and writes only whoDecides and done.
-import { $, esc, setPlace, btn, ui, says } from '../../../level-kit/shell.js';
+import { $, esc, setPlace, setTray, btn, ui, says } from '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, tw, ease, glide, fit, cam, view, QS, SPEED } from '../../../level-kit/stage.js';
 import { B, group, FAMILY } from '../../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
@@ -14,6 +14,14 @@ import { paper, sparks, dust, swell, soft, inView } from './feel.js';
 import * as BK from './book.js';
 import * as MD from './mission-debrief.js';
 import { skyPress } from '../../press/press.js';
+
+// The closing in pieces (game/PART-2-PLAN.md, section 7.1), so that the joined game can put the reveal between them:
+//   no ?seg=        the whole closing, without the jobs; it sends 'end' and 'next' as before
+//   ?seg=debrief    the night, "Who decides?", the rule book page and the three questions; it sends 'debriefed' when the button of the rule book page is pressed
+//                   and 'asked' when the button after the questions is pressed. ?seg=debrief&at=q1 starts at the first question
+//   ?seg=farewell   the hill, the family and the drone sent to Robot Farm; it sends 'end' when the drone has gone and 'next' on the last button
+const SEG = QS.get('seg'), GO_ON = 'Go on';   // GO_ON: E-after-questions of game/PART-2-WORDS-WRITTEN.md
+const tell = (what) => { try { if (window.parent !== window) window.parent.postMessage({ skyRoutes: what, part: '6-closing' }, '*'); } catch (e) { /* played by itself */ } };
 
 // B4: the level shows only sky blue until its first picture is drawn, and then fades in over 0.4 seconds
 const veil = document.createElement('div'); veil.id = 'veil'; document.body.append(veil);
@@ -304,14 +312,19 @@ function turnAgain() { if (mode === 'circle') return; mode = 'circle'; circRate 
 function stepBook() {
   sky.step = 'debrief'; ringsOn = false; signEl.hidden = true; openRing = null; circling = true; turnAgain();
   document.querySelector('.band').classList.add('bookband');
-  MD.debrief(dctx, moveOn(() => stepQuestions(0)));
+  MD.debrief(dctx, moveOn(() => { if (SEG === 'debrief') tell('debriefed'); stepQuestions(0); }));
   // the book opens like a real book (its cover swings open with a soft paper sound), and its lines write themselves in one after another
   setTimeout(() => paper(0.42, 1300, 2600, 0.06), 120); for (let i = 0; i < 9; i++) setTimeout(() => paper(0.12, 2800, 3600, 0.012), 700 + i * 120);
   soft();
 }
 function stepQuestions(n) {
   sky.step = `q${n + 1}`; ringsOn = false; signEl.hidden = true; openRing = null; document.querySelector('.band').classList.remove('bookband'); MD.placeQuestions(dctx); turnAgain();
-  MD.ask(dctx, n, (thanked) => { MD.close(); stepJobs(thanked); });
+  MD.ask(dctx, n, (thanked) => { MD.close(); if (SEG === 'debrief') stepAsked(thanked); else stepFarewell(thanked); });
+}
+// the end of the piece ?seg=debrief: the town at night, Florence's thanks if all three questions were answered, and one button
+function stepAsked(thanked) {
+  sky.step = 'asked'; ringsOn = false; signEl.hidden = true;
+  ui({ step: '', say: thanked ? [MD.W.thanks] : [], tray: [btn(GO_ON, 'sun', moveOn(() => { setTray([]); tell('asked'); }))] }); soft();
 }
 
 // ---- who decides -----------------------------------------------------------------------------------------------------------------------------
@@ -377,9 +390,8 @@ function stepWho() {
 }
 
 // ---- on to Robot Farm -------------------------------------------------------------------------------------------------------------------------
-async function stepJobs(thanked = false) {
-  sky.step = 'jobs'; MD.close(); document.querySelector('.band').classList.remove('bookband'); ringsOn = false; circling = false; signEl.hidden = true;
-  document.querySelector('.band').classList.add('jobsband');
+async function stepFarewell(thanked = false) {
+  sky.step = 'farewell'; MD.close(); document.querySelector('.band').classList.remove('bookband'); ringsOn = false; circling = false; signEl.hidden = true;
   applyLook(s, lookStreet, { centre: [-60, -30] });
   // From among the people craft are drawn at size 1 (DIRECTION.md section 5). The drones that land on a pad where the family stands are taken out of
   // this picture, and the one tree of the Hill Top green that stands between the camera and the family is hidden (QUESTIONS.md, 8)
@@ -421,9 +433,7 @@ async function stepJobs(thanked = false) {
     // B2.2: the drone lifts 0.3 units while the pointer rests on its ring
     if (!flying) { lift += (liftTo - lift) * Math.min(1, dt * 10); d.set(D0[0], D0[1] + lift, D0[2], SW); }
     if (starOn) { starM.opacity = starOn * (0.82 + 0.18 * Math.sin(t * 5.3) * Math.sin(t * 2.1)); haloM.opacity = starOn * (0.55 + 0.2 * Math.sin(t * 1.7)); } };
-  const jobsHtml = `<div class="jobs"><b>People who do this work</b><div class="row"><div class="job"><b>Air traffic controller.</b> Watches the sky and keeps aircraft safely apart.</div><div class="job"><b>Drone pilot.</b> Flies a drone and looks after it.</div><div class="job"><b>Town planner.</b> Decides where things like landing pads should go.</div></div></div>`;
-  const setTrayJobs = (buttons) => { const t = $('tray'); t.className = 'tray wide'; t.innerHTML = jobsHtml; for (const x of buttons) t.append(x); soft(['tray']); };
-  ui({ step: 'On to Robot Farm', say: [...(thanked ? [MD.W.thanks] : []), 'The farm robots at Robot Farm have asked for help. They need to learn what a ripe tomato looks like. Click your drone to send them a box of seeds.'], tray: [] }); soft(); setTrayJobs([]);
+  ui({ step: 'On to Robot Farm', say: [...(thanked ? [MD.W.thanks] : []), 'The farm robots at Robot Farm have asked for help. They need to learn what a ripe tomato looks like. Click your drone to send them a box of seeds.'], tray: [] }); soft();
   counts.longestWait = Math.max(counts.longestWait, 2.5);
   mode = 'glide'; lean = null;
   // the independent review: the camera is a little closer to the family than the brief's, so that they are about 120 pixels tall
@@ -443,7 +453,7 @@ async function stepJobs(thanked = false) {
     droneHum = SS.hum('drone');
     const last = framed && NEXT ? btn(NEXT, 'sun', () => { counts.moveOn++; end(); try { window.parent.postMessage({ skyRoutes: 'next', part: '6-closing' }, '*'); } catch (e) { /* played by itself */ } })
       : btn('Play again', 'sun', () => { counts.moveOn++; location.reload(); });
-    setTrayJobs([last]);
+    setTray([last]); soft(['tray']);
     // it rises, then flies away to the south-west towards the far lights, growing small, in 6 seconds; its light becomes one more star in the sky above Robot Farm
     const P1 = [D0[0], 15, D0[2]], P2 = [-160, 36, 74], hd = SW; flying = true;
     tw(6, (k) => { let p; if (k < 0.2) { const e = ease(k / 0.2); p = [D0[0], D0[1] + lift + (P1[1] - D0[1] - lift) * e, D0[2]]; } else { const e = (k - 0.2) / 0.8, f = e * e * (3 - 2 * e) * 0.35 + e * 0.65; p = P1.map((v, i) => v + (P2[i] - v) * f); }
@@ -453,18 +463,18 @@ async function stepJobs(thanked = false) {
         // and the lights of Robot Farm come on one after another, as if in answer
         answer.forEach(([m, c, glow], j) => setTimeout(() => { m.color.copy(c); if (glow) glow.visible = true; if (j === answer.length - 1) beep(990, 0.12, 'sine', 0.035); }, (700 + j * 150) / SPEED)); } });
   };
-  sky.step = 'jobs';
+  sky.step = 'farewell';
 }
 
 // ---- the click revision (7 Dec 2026): what can be pressed waits with the shared effects; a ring not yet opened is the next press ----
-skyPress({ title: 'Your Rule Book', press: '.ring, .wcard, .dbox.hot, .dq-card:not(.is-empty), .dq-ans', next: '.ring:not(.seen)',
+skyPress({ title: SEG === 'farewell' ? '' : 'Your Rule Book', press: '.ring, .wcard, .dbox.hot, .dq-card:not(.is-empty), .dq-ans', next: '.ring:not(.seen)',
   off: (el) => el.classList.contains('placed') || el.classList.contains('gone') || el.classList.contains('drag') || (el.classList.contains('dbox') && !el.classList.contains('hot'))
     || ['is-other', 'is-off', 'is-meant'].some((c) => el.classList.contains(c)) });
 
 // ---- the start and the address --------------------------------------------------------------------------------------------------------------
-const at = QS.get('at');
-stepNight();
+const at = QS.get('at') || (SEG === 'farewell' ? 'farewell' : null);
+if (at !== 'farewell') stepNight();
 if (at === 'book' || at === 'debrief') stepBook();
 else if (at === 'q1' || at === 'q2' || at === 'q3') stepQuestions(+at[1] - 1);
 else if (at === 'who') stepWho();
-else if (at === 'jobs') stepJobs();
+else if (at === 'farewell') stepFarewell();

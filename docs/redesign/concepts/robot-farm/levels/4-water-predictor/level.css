@@ -215,3 +215,6 @@ html, body { background: #f1d9a8; }
 .tank .tw { display: flex; flex-direction: column; gap: 1px; } .tank .bedcount { width: auto; font: inherit; text-align: left; padding: 0; color: inherit; }
 .right > .tray { flex: 0 1 auto; } .right > .say { flex: 1 1 260px; max-width: none; }
 .tray .bedpanel > * { flex-shrink: 0; } .tray .bedpanel .pflag { margin: 1px 0 2px; }
+
+/* (PART-2-PLAN.md section 10) the bed's name keeps clear of the speaker button on a result card's corner */
+.bedpanel.ro { position: relative; } .bedpanel:has(> .spk-corner > .spk-btn) .ph { padding-left: 44px; }

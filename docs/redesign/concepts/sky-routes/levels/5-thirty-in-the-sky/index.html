@@ -90,6 +90,8 @@
   .spot .cb { min-height: 60px; font-size: 16px; padding: 4px 8px; } .spot .cb.on { padding: 4px 26px 4px 8px; }
   @keyframes spotIn { from { opacity: 0; transform: translateY(10px) scale(.96); } }
   .boarding .say { display: none; }
+  /* the discovery glass is smaller where the band and Florence are smaller, so that it never lies over a word or a button (Part 2, stage 1) */
+  .boarding .band .disc-glass { left: 36px; bottom: 4px; width: 28px; height: 28px; }
   .boarding .band { min-height: 0; padding-top: 5px; padding-bottom: 5px; grid-template-columns: 46px minmax(0, 1fr); } .boarding .flo { width: 46px; height: 60px; }
   .boarding .tray .btn { min-height: 48px; padding-top: 4px; padding-bottom: 4px; }   /* the band is kept low while the desk is open, so that every rule fits above it (REVIEW-played.md, fault 6) */
 
@@ -164,6 +166,7 @@
 </style>
 <!-- the click revision (7 Dec 2026): the effects shared by every game, then the Sky Routes rules for what can be pressed and what only tells -->
 <link rel="stylesheet" href="../../../pressable/pressable.css">
+<link rel="stylesheet" href="../../../discovery/discovery.css">
 <link rel="stylesheet" href="../../press/press.css">
 <!-- The note that the words are placeholders is not shown in any level or on any start screen (owner, 8 Dec 2026). -->
 <style>#label.trial { display: none !important; }</style>

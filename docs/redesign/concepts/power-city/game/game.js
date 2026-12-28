@@ -4,7 +4,17 @@
 // Every level is opened from its own folder in a frame, as it is. Where the direction is silent this page follows Robot Farm's and Sky Routes' joined
 // games, and every such choice is written in QUESTIONS.md. There is no score, no money, no stars, no timer and no way to fail.
 // The record of the child's work (localStorage "powercity.v1", DIRECTION.md section 8) is written by the levels; this page reads it every time the map
-// shows, and only adds a finished level to its list "done" if a level did not. Nothing is sent anywhere. EVERY WORD BELOW IS A PLACEHOLDER.
+// shows, and only adds a finished level to its list "done" if a level did not. Nothing is sent anywhere.
+// (27 Dec 2026, PART-2-PLAN.md stage 1) when Blackout Challenge ends the mission is complete. The light arrives on the city map, and then the ending runs in the
+// shared order of ../../explorer/closing.js: the Mission Debrief and Florence's three questions (the closing's first half), the postcard, the badge and
+// perhaps the stamp over the lit city, and the keeper's lantern and the five towns (the closing's second half). A child who left comes back to the part reached.
+import { playerReady } from '../../explorer/player.js';
+import { mission } from '../../explorer/record.js';
+import { closing, endingWaits } from '../../explorer/closing.js';
+import { reveal, myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
+import { askReplay } from '../../explorer/finished.js';
+import { offerStartHere } from '../../explorer/start-here.js';
+import { DISCOVERIES, REWARDS, KEYS, NAMES } from './rewards-data.js';
 import { $, btn, ui, esc, setPlace } from '../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, plate, project, fit, resize, newScene } from '../../level-kit/stage.js';
 import { chime } from '../../level-kit/sound.js';
@@ -14,8 +24,9 @@ import { childGlow, paleMat } from '../city/mats.js';
 import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
 // what can be pressed, and less clutter (docs/redesign/CLICKABLE-AND-CLUTTER.md, owner 7 Dec 2026): the shared effects, used unchanged; CLICK-AUDIT.md
 import { watchPressable, showTitle, cornerButton, makeLures } from '../../pressable/pressable.js';
-import { discoveries } from '../../discovery/discovery.js';
-import { DISCOVERIES } from '../city/discoveries.js';
+
+await playerReady;   // which child is playing in this browser is settled before any record is read
+const m = mission('power');
 
 // ---- music (DIRECTION.md section 9) ----------------------------------------------------------------------------------------------------------
 // The owner has not chosen music for Power City. Until the owner does, the game plays the four pieces the owner chose for Eco Town, through the same
@@ -58,7 +69,7 @@ const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`, b
 
 const W = {
   title: 'Power City', next: 'Back to the city map', nextOpening: 'Go to the city map', back: 'City map', hub: 'AI Lab start page', world: 'World map',
-  reset: 'Start a new game', resetAsk: 'Start again from the beginning? Your city will go dark again.', resetYes: 'Yes, start a new game', resetNo: 'No, keep my game',
+  reset: 'Start a new game',
   musicOn: 'Music on', musicOff: 'Music off',
 };
 const listOf = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -98,7 +109,7 @@ function shown(rec) { const r = isObj(rec) ? rec : {};
 function florence(list, rec) { const h = (i) => list.includes(i), S = shown(rec);
   if (h(6)) return 'Power City shines from end to end, and your light runs out over the land to the other five towns. You can play any part again, and the city will show what you change.';
   if (h(5)) { const rb = S.waited.length ? ` A small ribbon hangs at each place that waited in the storm: ${listOf(S.waited.map((k) => PLACE_NAMES[k] || k))}.` : '';
-    return `The storm is over and the whole city is lit.${rb} ${S.engine5 ? 'The Old Engine had to help in the night, so it still stands warm.' : 'Your night never needed the Old Engine, so it is out for good.'} The last part, Lights On, is open on the roof of the Grid Hall. Click its yellow plate.`; }
+    return `The storm is over and the whole city is lit.${rb} ${S.engine5 ? 'The Old Engine had to help in the night, so it still stands warm.' : 'Your night never needed the Old Engine, so it is out for good.'}`; }
   if (h(4)) return 'Canal Square, the Big Wheel and Neon Row are lit, and your steadiest evening glows as a ribbon round the Grid Hall\'s balcony. A storm is coming. Blackout Challenge is open at the north end of Windy Ridge. Click its yellow plate.';
   if (h(3)) return `${S.jars === 0 ? 'Your plan used every jar in the Jar Hall by the end of the day' : `The Jar Hall holds ${nOf(S.jars, 'jar', 'jars')} from your plan`}, and small signs show when the trams, the glasshouses and the water pump do their big jobs. ${S.engine3 ? 'The Old Engine still had to help, so its pollution still rises.' : 'The Old Engine was not needed, so its pollution has stopped.'} Grid Balancer is open on the Copper Bridge. Click its yellow plate.`;
   if (h(1) && h(2)) return 'Now you know how the city uses power and how the weather makes it. Battery Boss is open in the Jar Hall. Click its yellow plate.';
@@ -118,24 +129,25 @@ setPlace({ number: 6, town: W.title, level: '', label: '' });
 // to the world map, where "AI Lab start page" now is, and "Start a new game" and the music are ordinary small buttons in a row at its top right, with
 // their existing words; the plates keep clear of both (unclutter).
 document.body.insertAdjacentHTML('beforeend', '<div class="play ui" id="play" hidden><div id="hold"></div></div>');
-$('view').insertAdjacentHTML('beforeend', `<div class="ask" id="ask" hidden><p>${esc(W.resetAsk)}</p><div class="row"></div></div>`);
 const app = document.querySelector('.app');
 const musicBtn = btn(musicOn() ? W.musicOn : W.musicOff, 'quiet', () => { setMusic(!musicOn()); musicBtn.textContent = musicOn() ? W.musicOn : W.musicOff; music(); });
 const mapButtons = document.createElement('div'); mapButtons.className = 'corner'; mapButtons.id = 'corner';
-mapButtons.append(btn(W.reset, 'quiet', () => askReset()), musicBtn);
+// "My discoveries" stands first in the row, once there is something in it; "Start a new game" shows only when there is something to start again
+const foundBtn = btn(DISCOVERIES.words.myDiscoveries, 'quiet', () => showFound()), resetBtn = btn(W.reset, 'quiet', () => startAgain());
+mapButtons.append(foundBtn, resetBtn, musicBtn);
 $('view').append(mapButtons);
-// the discovery book (BACKLOG-PLAN section 2.1): "My discoveries" joins the map's small buttons; the glass is drawn again each time the map shows
-const disc = discoveries(DISCOVERIES, { map: mapButtons, button: (label, kind, onClick) => btn(label, kind === 'sun' ? 'sun' : 'quiet', onClick), names: LEVELS.map((L) => L.name), finished: () => played.includes(6) });
+const showRow = () => { foundBtn.hidden = !hasDiscoveries({ id: 'power', D: DISCOVERIES }); resetBtn.hidden = !played.length; };
 const globe = cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { if (busy || performance.now() < guardUntil) return; location.href = '../../world/index.html?from=power'; } });   // (14 Dec 2026) a double click on the map button over a level lands on the globe in the same corner: the globe waits as the plates do
 cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.back, says: W.back, map: () => leave() });
-// the plates that can be played, the answers of "Start again?" and the map's small buttons are marked by the shared helper; a plate is off while it is
+// the plates that can be played and the map's small buttons are marked by the shared helper; a plate is off while it is
 // put away for the arrival of the new light. Only one thing is "next" (owner, 8 Dec 2026): the open plate when exactly one is open; when two are open
-// (Demand Detective and Weather Watch after the opening) the child chooses the order, so neither is marked, and "Start again?" leans neither way.
-const plateOff = (el) => el.classList.contains('away') || !!(window.game && window.game.busy) || !$('ask').hidden;   // while "Start again?" asks, the plates wait
+// (Demand Detective and Weather Watch after the opening) the child chooses the order, so neither is marked.
+const plateOff = (el) => el.classList.contains('away') || !!(window.game && window.game.busy);
 setInterval(() => { const open = [...document.querySelectorAll('.plate.pcp.open')].filter((el) => !plateOff(el));
   document.querySelectorAll('.plate.pcp.pc-next').forEach((el) => { if (open.length !== 1 || el !== open[0]) el.classList.remove('pc-next'); });
   if (open.length === 1) open[0].classList.add('pc-next'); }, 250);
-watchPressable({ press: '.plate.pcp.open, .plate.pcp.played, #ask .btn, #corner .btn', next: '.plate.pcp.pc-next', off: (el) => (el.matches('.plate') && plateOff(el)) || (el.closest('#corner') && !!(window.game && window.game.busy)) });
+// (Part 2) the band's own buttons under the postcard and the badge are marked too, and the yellow one is the next press
+watchPressable({ press: '.plate.pcp.open, .plate.pcp.played, #corner .btn, #tray .btn', next: '.plate.pcp.pc-next, #tray .btn.sun', off: (el) => (el.matches('.plate') && plateOff(el)) || (el.closest('#corner') && !!(window.game && window.game.busy)) });
 let titled = false;
 
 // ---- the camera of the map: low and close from the south-east, in blue evening light, drifting very slowly (DIRECTION.md section 7) --------------
@@ -290,12 +302,14 @@ function buildMarks(M) {
 }
 
 // ---- the plates: their state, and where they stand so that none touches another, a face, the jars or the buttons at the top ------------------------
-function stylePlates(M) { for (const pl of M.plates) { const i = pl.i, st = has(i) ? 'played' : isOpen(i) ? 'open' : 'locked';
+// (PART-2-PLAN.md section 7) the plate "Lights On" is not on the map before this attempt's farewell has been seen, because the ending leads to it by itself
+const shownPlate = (i) => i !== 6 || has(6);
+function stylePlates(M) { for (const pl of M.plates) { const i = pl.i; pl.p.el.hidden = !shownPlate(i); if (!shownPlate(i)) pl.post.visible = false; const st = has(i) ? 'played' : isOpen(i) ? 'open' : 'locked';
   if (pl.key === st) continue; pl.key = st; pl.p.el.className = `plate pcp ${st}${busy ? ' away' : ''}`;
   pl.p.el.innerHTML = `<img alt="" src="${artOf(LEVELS[i].pic)}"><span class="nm">${esc(LEVELS[i].name)}</span>${st === 'played' ? '<i class="tick" aria-label="played"></i>' : st === 'locked' ? '<i class="lock" aria-hidden="true"></i>' : ''}`;
   // a played or locked plate shows its name only under the pointer (click-game.css), so a screen reader is given it here
   pl.p.el.setAttribute('aria-label', LEVELS[i].name); pl.p.el.setAttribute('role', 'button'); } }
-function showPlates(on) { if (!map) return; for (const pl of map.plates) { pl.p.el.classList.toggle('away', !on); pl.post.visible = on; } }
+function showPlates(on) { if (!map) return; for (const pl of map.plates) { pl.p.el.classList.toggle('away', !on); pl.post.visible = on && shownPlate(pl.i); } }
 // Plates stand over their own places; where two would touch, a post is made taller or shorter, or moved a little to one side. Worked out on the screen
 // at the camera's middle position each time the map shows, because the picture's shape depends on the window.
 function unclutter() { if (!map || playing >= 0) return; resize(); const r = canvas.getBoundingClientRect(); if (r.width < 100 || r.height < 100) return; const M = map, s = M.s, save = [...s.eye]; s.eye = [...EYE]; fit();
@@ -316,23 +330,25 @@ function unclutter() { if (!map || playing >= 0) return; resize(); const r = can
   // start each plate where it touches no button, face, jar or mark, then let the plates step out of one another's way
   { const alone = (o) => out(o.b) + keep.reduce((n, q) => n + (meet(o.b, q) > 0 ? 400000 : 0), 0) + o.d; opts.forEach((list, k) => { pick[k] = list.reduce((a, o) => (alone(o) < alone(a) ? o : a), list[0]); }); }
   for (let round = 0; round < 12; round++) for (let k = 0; k < pick.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; }
+  // (a plate that is not on the map was still given a place, so that the others stand where they stood before it appears)
   M.plates.forEach((pl, k) => pl.place(pick[k].h, pick[k].dx, pick[k].dz));
   const clash = []; pick.forEach((o, k) => { if (out(o.b)) clash.push(`${LEVELS[k].name}: the edge`); keep.forEach((q) => { if (meet(o.b, q)) clash.push(`${LEVELS[k].name}: a button, a face, the jars or a mark of the child's work (${q.map(Math.round)})`); }); pick.forEach((p, m) => { if (m > k && meet(o.b, p.b, 4)) clash.push(`${LEVELS[k].name} and ${LEVELS[m].name}`); }); });
   s.eye = save; fit(); window.game.clash = clash; }
 new ResizeObserver(() => { if (map && playing < 0) requestAnimationFrame(unclutter); }).observe(view);
 
 // ---- showing the map, and the arrival of the new light ------------------------------------------------------------------------------------------
-function showMap(before = null, playedBefore = null) {
+function showMap(before = null, playedBefore = null, plates = true) { const mine = ++maps;
   const rec = readRecord(); played = doneOf(rec); const oldRec = before || rec, oldList = playedBefore || played;
   app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); swayOn = true;
   if (!map) map = makeMap(oldRec); setScene(map.s); Object.assign(map.s, { eye: [...EYE], at: [...AT], fov: FOV }); map.city.setAlive(true);
-  map.marks.set(oldRec, oldList, true); for (const pl of map.plates) pl.key = ''; stylePlates(map); say(florence(oldList, oldRec));
+  map.marks.set(oldRec, oldList, true); for (const pl of map.plates) pl.key = ''; stylePlates(map); showRow(); say(ending ? '' : florence(oldList, oldRec));
   // the title of the map shows as plain words for three seconds the first time the map shows (it was a pill at the top all the time)
-  if (!titled) { titled = true; showTitle($('view'), '', W.title); }
+  if (!titled && !ending) { titled = true; showTitle($('view'), '', W.title); }
   requestAnimationFrame(unclutter);
   const changed = JSON.stringify(rec) !== JSON.stringify(oldRec) || oldList.join() !== played.join();
-  if (!before || !changed) { finishArrival(rec); return; }
-  arrive(rec, oldRec, oldList); }
+  if (!before || !changed) { finishArrival(rec, plates); return Promise.resolve(mine); }
+  return arrive(rec, oldRec, oldList, plates).then(() => mine); }
+let maps = 0;
 // the city as it was for half a second, then a chime, and the new light arrives district by district over two seconds (DIRECTION.md section 7)
 // (PROUD-PLAN item 4) after parts 0 to 4 the camera first glides to a near view of the part's place, so that the child sees the mark the work left;
 // after Blackout Challenge and the closing it stays wide, because the whole city changes
@@ -342,7 +358,7 @@ const NEAR = { 0: [PLACES.canalSquare.x, 0, PLACES.canalSquare.z], 1: [-24, 0, 1
 const lerpN = (a, b, k) => a + (b - a) * k, mixV = (a, b, k) => a.map((v, j) => lerpN(v, b[j], k));
 function glide(to, sec) { const s = map.s, from = { eye: [...s.eye], at: [...s.at], fov: s.fov };
   return tw(sec, (k) => { const e = ease(k); s.eye = mixV(from.eye, to.eye, e); s.at = mixV(from.at, to.at, e); s.fov = lerpN(from.fov, to.fov, e); fit(); }); }
-async function arrive(rec, oldRec, oldList) {
+async function arrive(rec, oldRec, oldList, plates = true) {
   busy = true; window.game.arriving = true; showPlates(false); const me = ++arrivals, T0 = performance.now();
   const part = ended >= 0 ? ended : -1, near = NEAR[part];
   if (near) { say(florence(played, rec)); await glide({ eye: [near[0] + 18, near[1] + 22, near[2] + 34], at: [near[0], near[1] + 4, near[2]], fov: FOV }, 1.2); }
@@ -356,31 +372,52 @@ async function arrive(rec, oldRec, oldList) {
   const grow = (k) => { for (const i of fresh) { const g = groups[i]; if (g) g.scale.set(1, Math.max(0.001, ease(k)), 1); } };
   await tw(2, grow); if (me !== arrivals) return; grow(1); window.game.halfway = true; await holdForPicture(); window.game.halfway = false;
   if (near) { await wait(1.5); if (me !== arrivals) return; await glide({ eye: [...EYE], at: [...AT], fov: FOV }, 1.2); if (me !== arrivals) return; }
-  window.game.lastArrival = (performance.now() - T0) / 1000; finishArrival(rec); }
+  window.game.lastArrival = (performance.now() - T0) / 1000; finishArrival(rec, plates); }
 const holdForPicture = () => new Promise((go) => { if (!window.game.hold) return go(); const w = () => { if (!window.game.hold) go(); else setTimeout(w, 100); }; w(); });
 let arrivals = 0;
 const wait = (sec) => tw(sec, () => {});
-function finishArrival(rec) { busy = false; window.game.arriving = false; if (!map) return; for (const g of Object.values(map.marks.groups)) g.scale.set(1, 1, 1);
-  for (const pl of map.plates) pl.key = ''; stylePlates(map); say(florence(played, rec)); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showPlates(true); guardUntil = performance.now() + 600; window.game.mapShown++; music(); disc.refresh(); }
+function finishArrival(rec, plates = true) { busy = !plates; window.game.arriving = false; if (!map) return; for (const g of Object.values(map.marks.groups)) g.scale.set(1, 1, 1);
+  for (const pl of map.plates) pl.key = ''; stylePlates(map); say(ending ? '' : florence(played, rec)); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showPlates(plates); guardUntil = performance.now() + 600; window.game.mapShown++; music(); showRow(); }
 function say(text, hold = 0) { clearTimeout(sayTimer); ui({ step: W.title, say: [text], tray: [], over: '' });
   if (hold) sayTimer = setTimeout(() => { if (playing < 0 && !busy) ui({ step: W.title, say: [florence(played, readRecord())], tray: [], over: '' }); }, hold); }
 
-// The map's small controls are in its round corner button (made at the top of the page). "AI Lab start page" goes four folders up, as City Streets,
-// Sky Routes and Robot Farm do
-function askReset() { if (busy) return; const a = $('ask'); a.hidden = false; a.querySelector('.row').replaceChildren(btn(W.resetYes, 'sun', newGame), btn(W.resetNo, 'sun', () => { a.hidden = true; })); }
-function newGame() { $('ask').hidden = true; played = []; writeRecord(null); disc.reset(); if (map) map.marks.set({}, [], true); open(0, '', true); }
+// ---- the map's small buttons (PART-2-PLAN.md section 9.1) ------------------------------------------------------------------------------------------
+// while a sheet of the shared parts lies over the map, the plates and the map's own buttons are out of sight
+function quiet(on) { busy = on; document.body.classList.toggle('pc-sheet', on); if (!map) return; showPlates(!on); if (!on) { say(florence(played, readRecord())); showRow(); guardUntil = performance.now() + 400; } }
+const free = () => map && playing < 0 && !busy && !ending;
+function showFound() { if (!free()) return; const o = { id: 'power', rewards: { ...REWARDS }, D: DISCOVERIES, names: NAMES };
+  if (!m.everComplete()) { myDiscoveries(o); return; }   // before the mission is finished it is the book alone, which has its own cover
+  quiet(true); myDiscoveries({ ...o, onDone: () => quiet(false) }); }
+async function startAgain() { if (!free()) return; quiet(true); if (!await askReplay({ id: 'power', D: DISCOVERIES, keys: KEYS, onReplay: newGame })) quiet(false); }
+// a new attempt: the postcard, the badge and the stamp stay (../../explorer/record.js)
+function newGame() { document.body.classList.remove('pc-sheet'); busy = false; played = []; if (map) map.marks.set({}, [], true); open(0, '', true); }
+
+// ---- the ending, in the shared order (PART-2-PLAN.md section 7). It goes on from the part that was reached ------------------------------------------
+let waiting = null; const until = (what) => new Promise((res) => { waiting = { what, res }; });
+// the two halves of the closing are its own pages, ?seg=debrief and ?seg=farewell; while the ending runs, nothing on this page can be pressed but the rewards
+async function runEnding(before = null, list = null) { if (ending) return; ending = true; window.game.ending = true; document.body.classList.add('pc-sheet'); music();
+  await showMap(before, list, false); if (before) await wait(1.2);   // the light of the last level arrives over the city, with no plates and nothing said
+  await closing({ id: 'power', D: DISCOVERIES, steps: {
+    debrief: () => { const p = until('debriefed'); open(6, 'seg=debrief', true); return p; },
+    questions: () => { const p = until('asked'); if (playing !== 6) open(6, 'seg=debrief&at=q1', true); return p; },
+    reveal: showReveal,
+    farewell: () => { const p = until('next'); open(6, 'seg=farewell', true); return p; } } });
+  ending = false; window.game.ending = false; document.body.classList.remove('pc-sheet'); levelEnded(6); const was = snap, had = snapList; dropFrame(); showMap(was, had); music(); }
+// the postcard and the badge over the fully lit city, with no plate and nothing to press but the sheet's own buttons
+const showReveal = () => new Promise((go) => { dropFrame(); document.body.classList.add('pc-sheet'); showMap(null, null, false); map.city.lightAll(1, true);
+  reveal({ ...REWARDS, stamped: m.stamped(), onDone: go }); });
 
 // ---- clicking a plate -----------------------------------------------------------------------------------------------------------------------------
 const counts = { decisions: 0 };
-function clickPlate(i) { if (playing >= 0 || busy || performance.now() < guardUntil) return; const pl = map.plates[i];
+function clickPlate(i) { if (ending || playing >= 0 || busy || performance.now() < guardUntil) return; const pl = map.plates[i];
   if (!isOpen(i) && !has(i)) { try { map.city.snd.click(); } catch (e) { /* no sound */ } pl.p.el.classList.remove('rock'); void pl.p.el.offsetWidth; pl.p.el.classList.add('rock'); say(whyLocked(i, played), 3000); return; }
   counts.decisions++; try { map.city.snd.lightOn(); } catch (e) { /* no sound */ } busy = true; swayOn = false; showPlates(false);
-  setTimeout(() => { busy = false; open(i); }, 350); }
+  setTimeout(() => { busy = false; open(i, i === 6 ? 'seg=farewell' : ''); }, 350); }   // after the ending, "Lights On" plays only the lantern and the five towns
 
 // ---- playing a level ------------------------------------------------------------------------------------------------------------------------
 // The level's own page in a frame under a narrow bar (the opening of a new game fills the whole page). Its address carries "?next=" with the words of
 // its last button, and speed and fx from this page's address. extra is a piece of the level's own address, for checking only.
-let playing = -1, frame = null, ended = -1, snap = null, snapList = null, tidier = null, watcher = 0;
+let ending = false, playing = -1, frame = null, ended = -1, snap = null, snapList = null, tidier = null, watcher = 0;
 function open(i, extra = '', whole = false) { playing = i; ended = -1; snap = readRecord(); snapList = doneOf(snap); if (map) map.city.setAlive(false);
   const q = new URLSearchParams(); q.set('next', i === 0 ? W.nextOpening : W.next); for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
   if (tidier) tidier.disconnect(); tidier = null;
@@ -393,18 +430,21 @@ function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, h
   tidier = new f.contentWindow.MutationObserver(hide); tidier.observe(d.documentElement, { childList: true, subtree: true, characterData: true }); hide();
   // under the game's bar a level is 40 pixels shorter, and on a short window the kit makes the placeholder label smaller than 14 pixels
   const st = d.createElement('style'); st.textContent = '.top .trial { font-size: 14px !important; }'; d.head.append(st); } catch (e) { /* the level is left as it is */ } }
-function levelEnded(i) { if (i < 0) return; ended = i; const r = readRecord(), d = doneOf(r); if (!d.includes(i)) { r.done = [...d, i].sort(); writeRecord(r); } played = doneOf(readRecord()); }
+function levelEnded(i) { if (i < 0) return; ended = i; const r = readRecord(), d = doneOf(r); if (!d.includes(i)) { r.done = [...d, i].sort(); writeRecord(r); } played = doneOf(readRecord());
+  if (i === 5 && !m.isComplete()) m.complete(DISCOVERIES); }   // "Keep this night": this attempt is complete, and the postcard, the badge and perhaps the stamp are the child's
+const dropFrame = () => { playing = -1; clearInterval(watcher); if (tidier) tidier.disconnect(); tidier = null; frame = null; };
 // back to the city map: the frame is taken away, and the map shows what the level added
-function leave() { if (playing < 0) return; playing = -1; clearInterval(watcher); if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); music(); }
+function leave() { if (playing < 0 || ending) return; const last = playing === 5 && ended === 5; dropFrame(); if (last && endingWaits('power')) { runEnding(snap, snapList); return; } showMap(snap, snapList); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.powerCity) return;
   const i = Number.isInteger(e.data.level) ? e.data.level : byPart(e.data.part); if (i !== playing) return;
+  if (ending) { if (waiting && waiting.what === e.data.powerCity) { const w = waiting; waiting = null; w.res(); } return; }
   if (e.data.powerCity === 'end') levelEnded(i); else if (e.data.powerCity === 'next') { levelEnded(i); leave(); } });
 // an empty scene that costs nothing to draw, behind a level while it is played
 const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
 
 // ---- music ------------------------------------------------------------------------------------------------------------------------------------------
 let heard = false;
-function tune() { if (playing < 0) return MUSIC.map; if (playing !== 5) return MUSIC.levels[playing];
+function tune() { if (ending) return MUSIC.levels[6]; if (playing < 0) return MUSIC.map; if (playing !== 5) return MUSIC.levels[playing];
   // Blackout Challenge: no music during the storm, and Flowerbed Fields softly when the wind returns at first light
   try { const st = frame && frame.contentWindow.pc && frame.contentWindow.pc.step; if (DAWN_STEPS.includes(st)) return MUSIC.dawn; } catch (e) { /* not yet loaded */ } return null; }
 function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
@@ -422,10 +462,10 @@ window.game = { LEVELS, counts, mapShown: 0, arriving: false, hold: false, halfw
   say: () => $('say').innerText.replace(/\s+/g, ' ').trim(),
   plateState: () => (map ? map.plates.map((pl) => pl.p.el.className.replace('plate pcp ', '')) : []),
   targets: () => { const t = {}; if (map && playing < 0) for (const pl of map.plates) t[`plate${pl.i}`] = rectMid(pl.p.el);
-    // the round map button over a level's frame (as "City map", what it does), the map's small buttons and the answers of "Start again?", by their
+    // the round map button over a level's frame (as "City map", what it does), the map's small buttons and the buttons of the shared sheets, by their
     // words; a button out of sight never replaces one in sight
     for (const b of document.querySelectorAll('#play .press-corner-btn')) { const m = rectMid(b); if (m) t[W.back] = m; }
-    for (const b of document.querySelectorAll('#corner .btn, #ask .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
+    for (const b of document.querySelectorAll('#corner .btn, .ms-slip .btn, .ms-sheet .btn, #tray .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
     // what is marked "next" now, for the checks (owner, 8 Dec 2026: at most one thing)
     t.nextCount = document.querySelectorAll('[data-press="next"]').length;
     if (map && playing < 0) { const r = canvas.getBoundingClientRect(), P = (o) => { const v = o.getWorldPosition(new THREE.Vector3()); return project(v.x, v.y + 1.4, v.z, r).map(Math.round); };
@@ -443,5 +483,12 @@ function readyBefore(n) { const r = { colour: 'sky', done: Array.from({ length: 
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
 if (jump >= 0 && jump < N) { writeRecord(readyBefore(jump)); played = doneOf(readRecord()); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
 else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) writeRecord(readyBefore(mapAt + 1)); showMap(); }
-else { played = doneOf(readRecord()); if (!played.includes(0)) { setScene(empty); open(0, '', true); } else showMap(); }
+// ?open=replay, from the Explorer Passport, asks the shared question over the finished map, as "Start a new game" does
+else if (QS.get('open') === 'replay' && m.everComplete()) { showMap(); startAgain(); }
+else { played = doneOf(readRecord());
+  // a child who finished Blackout Challenge before there was a postcard, and had not seen the closing, goes on to the ending
+  if (played.includes(5) && !played.includes(6) && !m.isComplete()) m.complete(DISCOVERIES);
+  if (endingWaits('power') || (m.isComplete() && m.stage() === 'farewell')) runEnding(); else if (played.includes(0)) showMap(); else { setScene(empty); beginGame(); } }
+// a game of which nothing has been played: a new player is first offered the introduction to Florence
+async function beginGame() { if (m.attempt() === 1) { document.body.classList.add('pc-sheet'); await offerStartHere({ name: W.title, then: location.href }); document.body.classList.remove('pc-sheet'); } open(0, '', true); }
 start();

@@ -22,9 +22,11 @@ export const KIT_NEXT = '.btn.sun, .btn.big';
 // chosen and carries data-sky-next, which is the only thing the shared watcher marks "next". If its outline would be cut off by a parent that clips
 // (overflow), or the thing already draws its own ::before, it gets data-press-ring="no" (the shared plain outline that steps outward).
 // window.skyNext() says what was chosen and why, for the check scripts.
-const clips = (el) => { const r = el.getBoundingClientRect(); for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a);
+// The outline reaches 9 pixels past the button and 1 more is kept free. Under the pointer the button has grown a little (pressable.css), and that 1 pixel is not asked for:
+// without this, "Keep the postcard" lost its outline exactly while the pointer rested on it
+const clips = (el) => { const r = el.getBoundingClientRect(), d = el.matches(':hover') ? 9 : 10; for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a);
   if (cs.overflow === 'visible' && cs.overflowX === 'visible' && cs.overflowY === 'visible') continue; const q = a.getBoundingClientRect();
-  if (r.left - 10 < q.left || r.top - 10 < q.top || r.right + 10 > q.right || r.bottom + 10 > q.bottom) return true; } return getComputedStyle(el).overflow !== 'visible'; };
+  if (r.left - d < q.left || r.top - d < q.top || r.right + d > q.right || r.bottom + d > q.bottom) return true; } return getComputedStyle(el).overflow !== 'visible'; };
 const ownBefore = (el) => { if (el.dataset.press === 'next') return el.dataset.skyOwnBefore === '1'; const c = getComputedStyle(el, '::before').content; const own = !!c && c !== 'none' && c !== 'normal'; el.dataset.skyOwnBefore = own ? '1' : '0'; return own; };
 function canPressNow(el, off) { if (el.disabled || el.getAttribute('aria-disabled') === 'true' || el.hasAttribute('data-press-own') || off(el)) return false; const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;
   if (r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0'; }

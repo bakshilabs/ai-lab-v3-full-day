@@ -236,16 +236,15 @@ async function openPart(p) {
   closePic.innerHTML = closeSVG(p, st); closeWords.textContent = WD[st]; close.dataset.state = st; close.hidden = false; askB.hidden = !(st === 'moved' && MEASURE[p]);
   if (!S.readSince.has(p)) { S.readSince.add(p); addHistory(p, { kind: 'look', strength: S.last.strength, way: S.last.way, state: st, launch: !!S.last.launch, ordinary: !!S.last.ordinary }); }
   if (S.last.own || S.last.launch) S.readOwn.add(p);
-  // discoveries: the third part read after a shake of the child's own; a part whose history shows two different results
+  // the discovery: the third part read after a shake of the child's own. Florence's sentence about a part with two different results is said once
   if (S.own.length && S.readOwn.size >= 3) found(DISCOVERIES, 'shake.inspect', { at: pagePt(ringPos[p]) });
   const looks = (S.hist[p] || []).filter((h) => h.kind === 'look'), states = new Set(looks.map((h) => h.state));
-  if (states.size >= 2) { found(DISCOVERIES, 'shake.compare', { at: pagePt(histPt(p)) }); if (!S.once.compare) { S.once.compare = true; once(WD.compare); } }
+  if (states.size >= 2 && !S.once.compare) { S.once.compare = true; once(WD.compare); }
   // Florence's standing words after three parts have been read
   if (S.readSince.size >= 3 && S.own.length >= 1) florence(S.own.length >= 2 && !weight(S.braces).over ? [WD.launch] : [WD.again7]);
   updateNext();
   liftTo(p, 0.8).then(() => { if (S.closeup === p && !S.busy) torchOn(p); });
 }
-const histPt = (p) => { const r = hist[p].getBoundingClientRect(), v = view.getBoundingClientRect(); return [r.left - v.left + r.width / 2, r.top - v.top + r.height / 2]; };
 function addHistory(p, h) { (S.hist[p] = S.hist[p] || []).push(h); if (h.kind === 'look' && !h.ordinary) (S.seen[p] = S.seen[p] || []).push({ strength: h.strength, way: h.way, state: h.state }); drawHistory(p); }
 function drawHistory(p) { const e = hist[p], hs = S.hist[p] || []; e.hidden = hs.length === 0;
   e.innerHTML = hs.map((h) => (h.kind === 'look' ? `<span class="h ${h.state}">${lineSVG(h.state)}<small><b>${h.strength}</b>${waySVG(h.way, 13)}</small></span>` : `<span class="h m">${GAUGE_SVG}<small><b>${h.mm}</b>mm</small></span>`)).join(''); }
@@ -256,6 +255,8 @@ async function measure(p) {
   await sleep(2); S.busy = false; if (!S.measured.includes(p)) S.measured.push(p);
   addHistory(p, { kind: 'measure', mm: MEASURE[p].mm });
   bubble('priya', WD.answer[p]); once(WD.measure); measureBubble = false; setTimeout(() => { measureBubble = true; }, 0);
+  // the discovery: a second, different part has been measured, and Priya's answer for it is on the screen (game/PART-2-PLAN.md section 3)
+  if (new Set(S.measured).size >= 2) found(DISCOVERIES, 'shake.compare', { at: pagePt(ringPos[p]) });
   setStep('measure'); updateNext(); }
 
 // ---- the braces: drag one onto a part, or click it and then click the part; drag or click it back to the trolley -------------------------------------
@@ -373,8 +374,7 @@ const writeRecordQuiet = () => { if (S.first) writeRecord(); };
 function improveAfter(r, launch) {
   for (const p of S.braces) if (S.looseEver.has(p) && S.braceAt[p] !== undefined && r.states[p] === 'firm' && wasLooseBefore(p)) { found(DISCOVERIES, 'shake.improve', { at: pagePt(ringPos[p]) }); return; }
   if (S.measured.includes('pipeBracket') && S.braces.includes('pipeBracket')) { found(DISCOVERIES, 'shake.improve', { at: pagePt(ringPos.pipeBracket) }); return; }
-  if (launch) { for (const p of ['cableBundle', 'cameraPod']) if (S.measured.includes(p) && !S.braces.includes(p)) { found(DISCOVERIES, 'shake.improve', { at: pagePt(ringPos[p]) }); return; }
-    if (S.launches.length === 1 && r.held === 8) found(DISCOVERIES, 'shake.improve', { at: pagePt(ringPos.boltRing) }); } }
+  if (launch) { for (const p of ['cableBundle', 'cameraPod']) if (S.measured.includes(p) && !S.braces.includes(p)) { found(DISCOVERIES, 'shake.improve', { at: pagePt(ringPos[p]) }); return; } } }
 // the part came loose in a shake that happened before its brace went on
 const wasLooseBefore = (p) => S.all.slice(0, S.braceAt[p]).some((l) => l.includes(p));
 

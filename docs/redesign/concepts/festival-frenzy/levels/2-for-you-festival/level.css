@@ -81,3 +81,6 @@ html, body { background: #1b2340; }
 .marble { left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset -3px -4px 0 rgba(0,0,0,.18), inset 3px 3px 0 rgba(255,255,255,.35), 0 3px 6px rgba(20,24,40,.35); z-index: 6; }
 .fade { inset: 0; background: #fff8ea; opacity: 0; pointer-events: none; z-index: 20; }
 .act-sp { flex: 1 1 auto; }
+
+/* the speaker button on a sheet (../../game/PART-2-PLAN.md section 6): the words make room for it, only while this device has a voice of its own */
+.bub:has(> .spk-corner > .spk-btn) { padding-left: 30px; }

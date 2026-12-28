@@ -1,9 +1,11 @@
 // Plays Lights On with a real mouse and saves pictures to pictures/play/.
 // It never calls the level's functions: it moves the mouse and clicks at pixel positions, and only reads window.pc to know where things are and what happened.
-// node play.mjs test | sample | empty | careless | sizes | toys | sheet
+// node play.mjs test | sample | segs | questions | empty | careless | sizes | toys | sheet   [--out=<folder>] [--size=1366x768]
+// (27 Dec 2026) segs plays the two halves as the game opens them: ?seg=debrief to the end of the questions, ?seg=debrief&at=q1, and ?seg=farewell
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-const PORT = 8837, MODE = process.argv[2] || 'sample', OUT = path.join(here, 'pictures/play'), URL0 = `http://localhost:${PORT}/concepts/power-city/levels/6-closing/index.html`;
+const ARG = (n) => (process.argv.find((a) => a.startsWith('--' + n + '=')) || '').split('=')[1], [SW, SH] = (ARG('size') || '1280x720').split('x').map(Number);
+const PORT = 8837, MODE = process.argv[2] || 'sample', OUT = ARG('out') || path.join(here, 'pictures/play'), URL0 = `http://localhost:${PORT}/concepts/power-city/levels/6-closing/index.html`;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -28,6 +30,8 @@ async function open(w = 1280, h = 720, q = '', rec = null) {
   await p.goto(URL0 + q); await p.waitForFunction(() => window.pc && window.pc.ready, null, { timeout: 120000 }); await p.waitForTimeout(800);
   p.__ctx = ctx; CUR = p; return p; }
 let CUR = null;
+// the Mission Debrief and then "Skip the questions"
+async function skipQuestions(p) { await waitStep(p, 'debrief'); await clickText(p, "Florence's three questions"); await waitStep(p, 'q1'); await clickText(p, 'Skip the questions'); }
 const close = async (p) => { await p.__ctx.close(); };
 const shot = async (p, name) => { await p.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: 84 }); log('picture', name); };
 async function clickAt(p, x, y) { await p.mouse.move(x - 30, y + 20); await p.mouse.move(x, y, { steps: 8 }); await p.mouse.down(); await p.waitForTimeout(60); await p.mouse.up(); }
@@ -50,7 +54,7 @@ const sizes = (p, label) => p.evaluate(() => { const o = {}; for (const e of doc
 const townWidths = (p, label) => p.evaluate(() => pc.townBoxes ? pc.townBoxes() : null).then((o) => log('town widths', label, JSON.stringify(o)));
 
 // the careful path: read, open the three places, take the lantern, send the light to every town, read the jobs, see the map, go back
-async function careful(p, tag, pics = true) {
+async function careful(p, tag, pics = true, upTo = '') {
   const t0 = Date.now(); await waitStep(p, 'reasons'); if (pics) { await p.waitForTimeout(400); await shot(p, `${tag}01-ribbon`); await sizes(p, tag + 'reasons'); }
   await p.waitForTimeout(4000);   // a careful child reads the first sentence
   const order = ['evening', 'stadium', 'gauge'];
@@ -58,11 +62,13 @@ async function careful(p, tag, pics = true) {
   // (backlog plan section 9) Florence's sentence waits on one "Next"; then the Mission Debrief and the three questions (sections 10 and 2), and the fact card if it opens
   await clickSel(p, '[data-instruct="hold"]'); await waitStep(p, 'debrief'); await p.waitForTimeout(1200); if (pics) await shot(p, `${tag}03b-mission-debrief`);
   await clickText(p, "Florence's three questions"); await waitStep(p, 'q1'); await p.waitForTimeout(900);
-  const ans = async (k) => { await clickSel(p, `.dq-answers .dq-ans:nth-child(${k + 1})`); await p.waitForTimeout(1500); };
+  await questionsPart(p, tag, pics); if (upTo === 'questions') return (Date.now() - t0) / 1000;
+  await farewellPart(p, tag, pics); const secs = (Date.now() - t0) / 1000; log('careful play took', secs.toFixed(0), 'seconds before the last click'); return secs; }
+async function questionsPart(p, tag, pics) { const ans = async (k) => { await clickSel(p, `.dq-answers .dq-ans:nth-child(${k + 1})`); await p.waitForTimeout(3200); };
   await ans(2); await clickText(p, 'Next question'); await waitStep(p, 'q2'); await p.waitForTimeout(900); if (pics) await shot(p, `${tag}03c-question-2`);
-  await ans(0); await clickText(p, 'Next question'); await waitStep(p, 'q3'); await p.waitForTimeout(900); if (pics) await shot(p, `${tag}03d-question-3`);
-  await ans(1); await clickText(p, 'Go on'); await p.waitForTimeout(2500);
-  if (await p.locator('.disc-keep').count()) { if (pics) await shot(p, `${tag}03e-fact-card`); await clickSel(p, '.disc-keep'); }
+  await ans(0); if (pics) await shot(p, `${tag}03c-question-2-answered`); await clickText(p, 'Next question'); await waitStep(p, 'q3'); await p.waitForTimeout(900); if (pics) await shot(p, `${tag}03d-question-3`);
+  await ans(1); if (pics) await shot(p, `${tag}03d-question-3-answered`); await clickText(p, 'Go on'); }
+async function farewellPart(p, tag, pics) {
   await waitStep(p, 'lantern'); await p.waitForTimeout(700); if (pics) { await shot(p, `${tag}04-three-open-and-lantern`); await yellowCheck(p, tag + 'lantern'); }
   await p.waitForTimeout(2500); await clickSel(p, '.ring[data-thing="lantern"]'); await p.waitForTimeout(1300); if (pics) await shot(p, `${tag}05-lantern-rising`);
   await p.waitForTimeout(1300); if (pics) await shot(p, `${tag}06-beacon-ring`);
@@ -72,28 +78,42 @@ async function careful(p, tag, pics = true) {
   const towns = ['ecoTown', 'clockTower', 'skyTower', 'redBarn', 'rangerStation'];
   for (let i = 0; i < 5; i++) { await clickSel(p, `.ring[data-town="${towns[i]}"]`); if (pics && i === 0) { await p.waitForTimeout(1600); await shot(p, `${tag}09-beads-running`); }
     await p.waitForTimeout(i === 0 ? 2800 : 4400); if (pics && i === 0) await shot(p, `${tag}10-eco-town-answers`); if (pics && i === 2) await shot(p, `${tag}11-three-lit`); }
-  await waitStep(p, ['six', 'jobs']); await p.waitForTimeout(1200); if (pics) await shot(p, `${tag}12-six-alight`);
-  await waitStep(p, 'jobs'); await p.locator('button[data-go="map"]').waitFor({ state: 'visible' }); await p.waitForTimeout(600); if (pics) { await shot(p, `${tag}13-jobs`); await yellowCheck(p, tag + 'jobs'); }
-  await p.waitForTimeout(5000); await clickSel(p, 'button[data-go="map"]');
+  await waitStep(p, ['six', 'sixDone']); await p.waitForTimeout(1200); if (pics) await shot(p, `${tag}12-six-alight`);
+  await waitStep(p, 'sixDone'); await p.locator('button[data-go="map"]').waitFor({ state: 'visible' }); await p.waitForTimeout(600); if (pics) { await shot(p, `${tag}13-see-the-world-map`); await yellowCheck(p, tag + 'six'); }
+  await p.waitForTimeout(1500); await clickSel(p, 'button[data-go="map"]');
   await waitStep(p, 'map'); await p.locator('button[data-go="back"]').waitFor({ state: 'visible' }); await p.waitForTimeout(1500); if (pics) await shot(p, `${tag}14-world-map`);
-  await p.waitForTimeout(3000); const secs = (Date.now() - t0) / 1000; await report(p, tag + 'before the last click');
-  await clickSel(p, 'button[data-go="back"]'); await p.waitForTimeout(400);
-  log('careful play took', secs.toFixed(0), 'seconds before the last click'); return secs; }
+  await p.waitForTimeout(3000); await report(p, tag + 'before the last click');
+  await clickSel(p, 'button[data-go="back"]'); await p.waitForTimeout(400); }
 
 try {
   if (MODE === 'test') { for (const [q, n] of [['', 'test-start'], ['?at=lantern', 'test-lantern'], ['?at=towns', 'test-towns'], ['?at=lit', 'test-lit']]) { const p = await open(1280, 720, q, FILLED); await p.waitForTimeout(n === 'test-start' ? 5000 : n === 'test-lit' ? 9000 : 2500); await shot(p, n); const r = await p.evaluate(() => ({ step: pc.step, lit: pc.order(), shift: pc.shift.evening, gauge: pc.shift.gaugeTrue })); log(n, JSON.stringify(r)); if (n === 'test-towns') { await townWidths(p, n); await sizes(p, n); for (const [x, y] of [[885, 12], [886, 44], [886, 82], [884, 106], [884, 140], [883, 160]]) log('pick', x, y, JSON.stringify(await p.evaluate(([x, y]) => pc.pick(x, y), [x, y]))); } await close(p); } }
   if (MODE === 'map') { const p = await open(1280, 720, '?at=map', FILLED); await waitStep(p, 'map'); await p.waitForTimeout(2500); await shot(p, 'test-map'); await close(p); }
-  if (MODE === 'sample') { const p = await open(1280, 720, '', FILLED); await watch(p); const secs = await careful(p, ''); const r = await report(p, 'sample'); log('seconds', secs); await close(p); }
+  // what the page told the game page: kept by a listener, because a page that is not in a frame tells nobody
+  if (MODE === 'segs') { const holder = async (q) => { const ctx = await browser.newContext({ viewport: { width: SW, height: SH } }); await ctx.addInitScript((r) => { if (!localStorage.getItem('powercity.v1')) localStorage.setItem('powercity.v1', r); }, JSON.stringify(FILLED));
+      const top = await ctx.newPage(); top.on('pageerror', (e) => { errors.push(e.message); log('PAGE ERROR', e.message); }); await top.goto(URL0.replace('index.html', 'debrief-pc.js')); await top.setContent(`<body style="margin:0"><iframe id="f" src="${URL0 + q}" style="border:0;width:100vw;height:100vh;display:block"></iframe>`);
+      await top.evaluate(() => { window.told = []; addEventListener('message', (e) => { if (e.data && e.data.powerCity) told.push(e.data.powerCity); }); }); const fr = await (await top.waitForSelector('#f')).contentFrame(); await fr.waitForFunction(() => window.pc && window.pc.ready, null, { timeout: 120000 });
+      const p = { mouse: top.mouse, evaluate: (...a) => fr.evaluate(...a), waitForFunction: (...a) => fr.waitForFunction(...a), locator: (...a) => fr.locator(...a), waitForTimeout: (...a) => top.waitForTimeout(...a), screenshot: (...a) => top.screenshot(...a), __ctx: ctx, told: () => top.evaluate(() => told) }; CUR = p; return p; };
+    let p = await holder('?seg=debrief'); await careful(p, 'a-', true, 'questions'); await p.waitForTimeout(2600); log('told after the questions', JSON.stringify(await p.told()), 'step', await p.evaluate(() => pc.step)); await close(p);
+    p = await holder('?seg=debrief&at=q1'); await waitStep(p, 'q1'); await p.waitForTimeout(900); await shot(p, 'b-first-question'); log('board left out', await p.locator('.dq-board').count() === 0); await questionsPart(p, 'b-', false); await p.waitForTimeout(2600); log('told from the first question', JSON.stringify(await p.told())); await close(p);
+    p = await holder('?seg=farewell'); await waitStep(p, 'lantern'); await p.waitForTimeout(1500); await farewellPart(p, 'c-', true); log('told by the farewell', JSON.stringify(await p.told())); await close(p); }
+  // questions 2 and 3 with every shape of record: the engine cold, one jar and more, each of the two levels not played, nobody waited, and the engine used
+  if (MODE === 'questions') { const J = (jobs) => ({ ...FILLED.battery, jobs }), N = (o) => ({ ...FILLED.night, ...o }); const none = N({ waits: [{}, {}, {}, {}], strip: [] });
+    const recs = { full: FILLED, 'engine-more': { ...FILLED, battery: J({ trams: 6, glasshouses: 6, water: 6 }) }, 'nothing-played': { colour: 'mint', done: [0] }, 'nobody-waited': { ...FILLED, night: none }, 'engine-helped': { ...FILLED, night: { ...none, engine: [false, true, true, false], engineParts: 2 } } };
+    for (const [n, rec] of Object.entries(recs)) for (const q of [2, 3]) { if (q === 2 && n.startsWith('nobody')) continue; const p = await open(SW, SH, `?at=q${q}`, rec); await waitStep(p, 'q' + q); await p.waitForTimeout(900); await shot(p, `q${q}-${n}`);
+      if (n === 'full') { await clickSel(p, '.dq-hintb, .dq-hint'); await p.waitForTimeout(700); await shot(p, `q${q}-${n}-hint`); }
+      await clickSel(p, `.dq-answers .dq-ans:nth-child(${q === 2 ? 2 : 1})`); await p.waitForTimeout(1200); if (n === 'full' || n === 'engine-more') await shot(p, `q${q}-${n}-other`); await clickSel(p, `.dq-answers .dq-ans:nth-child(${q === 2 ? 1 : 2})`); await p.waitForTimeout(4200); await shot(p, `q${q}-${n}-answered`);
+      log(n, 'q' + q, JSON.stringify(await p.evaluate(() => { const small = [...document.querySelectorAll('.dq-ev *')].filter((e) => e.children.length === 0 && e.textContent.trim()).map((e) => [e.textContent.trim().slice(0, 24), Math.round(parseFloat(getComputedStyle(e).fontSize) * (e.getBoundingClientRect().width / (e.offsetWidth || e.getBoundingClientRect().width || 1)) * 10) / 10]).filter((x) => x[1] < 14); return { smallerThan14: small.slice(0, 6), says: (document.querySelector('.dq-fb') || {}).textContent }; }))); await close(p); } }
+  if (MODE === 'sample') { const p = await open(SW, SH, '', FILLED); await watch(p); const secs = await careful(p, ''); const r = await report(p, 'sample'); log('seconds', secs); await close(p); }
   if (MODE === 'empty') { const p = await open(1280, 720, '', null); await watch(p); await waitStep(p, 'reasons'); await p.waitForTimeout(400); await shot(p, 'e01-empty-ribbon');
-    for (const id of ['evening', 'stadium', 'gauge']) { await clickSel(p, `.ring[data-reason="${id}"]`); await p.waitForTimeout(3700); } await shot(p, 'e02-empty-three-open');
+    for (const id of ['evening', 'stadium', 'gauge']) { await clickSel(p, `.ring[data-reason="${id}"]`); await p.waitForTimeout(3700); } await shot(p, 'e02-empty-three-open'); await clickSel(p, '[data-instruct="hold"]'); await skipQuestions(p); await waitStep(p, 'lantern'); await p.waitForTimeout(600);
     await clickSel(p, '.ring[data-thing="lantern"]'); await waitStep(p, 'towns'); await p.waitForTimeout(500); await clickSel(p, '.ring[data-town="skyTower"]'); await p.waitForTimeout(6500); await shot(p, 'e03-empty-sky-tower'); await report(p, 'empty'); await close(p); }
   if (MODE === 'careless') { const p = await open(1280, 720, '', FILLED); await watch(p);
     // clicks everywhere at once: on rings before the ribbon is out, many times on the same ring, on the lantern while pictures still open, on every town quickly
     for (let i = 0; i < 6; i++) await clickAt(p, 300 + i * 120, 330); await waitStep(p, 'reasons');
     for (const id of ['gauge', 'gauge', 'evening', 'stadium']) { try { await clickAt(p, ...(await p.locator(`.ring[data-reason="${id}"]`).first().boundingBox().then((b) => b ? [b.x + b.width / 2, b.y + b.height / 2] : [640, 360]))); } catch (e) { /* gone */ } await p.waitForTimeout(250); }
-    await waitStep(p, 'lantern'); await clickSel(p, '.ring[data-thing="lantern"]'); await clickAt(p, 640, 300); await clickAt(p, 640, 300);
+    await clickSel(p, '[data-instruct="hold"]'); await skipQuestions(p); await waitStep(p, 'lantern'); await clickSel(p, '.ring[data-thing="lantern"]'); await clickAt(p, 640, 300); await clickAt(p, 640, 300);
     await waitStep(p, 'towns'); for (const id of ['rangerStation', 'redBarn', 'ecoTown', 'skyTower', 'clockTower']) { await clickSel(p, `.ring[data-town="${id}"]`); await p.waitForTimeout(200); } await shot(p, 'c01-careless-all-at-once');
-    await waitStep(p, 'jobs'); for (let i = 0; i < 3; i++) await clickAt(p, 300 + i * 200, 650); await clickSel(p, 'button[data-go="map"]'); await clickAt(p, 640, 400);
+    await waitStep(p, 'sixDone'); for (let i = 0; i < 3; i++) await clickAt(p, 300 + i * 200, 650); await clickSel(p, 'button[data-go="map"]'); await clickAt(p, 640, 400);
     await waitStep(p, 'map'); await p.locator('button[data-go="back"]').waitFor({ state: 'visible' }); await report(p, 'careless before the last click'); await clickSel(p, 'button[data-go="back"]'); await clickSel(p, 'button[data-go="back"]').catch(() => {}); await close(p); }
   if (MODE === 'sizes') { for (const [w, h] of [[1280, 680], [1024, 768], [1600, 900]]) { const tag = `s${w}x${h}-`; for (const [q, n] of [['?at=reasons', 'reasons'], ['?at=towns', 'towns'], ['?at=lit', 'lit']]) { const p = await open(w, h, q, FILLED); await watch(p); await p.waitForTimeout(n === 'lit' ? 9000 : 3200); await shot(p, tag + n); await sizes(p, tag + n); if (n === 'towns') await townWidths(p, tag); const r = await p.evaluate(() => window.__ov); log(tag + n, JSON.stringify(r)); await close(p); } } }
   if (MODE === 'toys') { const p = await open(1280, 720, '', FILLED); await waitStep(p, 'reasons'); await p.waitForTimeout(500); const res = [];
@@ -103,10 +123,10 @@ try {
     await poke('Florence', await box('#flo'));
     await shot(p, 't01-toys-roof');
     // on to the towns, and the toys there
-    for (const id of ['evening', 'stadium', 'gauge']) { await clickSel(p, `.ring[data-reason="${id}"]`); await p.waitForTimeout(3700); } await poke('a round picture', await box('.port.open')); await clickSel(p, '.ring[data-thing="lantern"]'); await waitStep(p, 'towns'); await p.waitForTimeout(500);
+    for (const id of ['evening', 'stadium', 'gauge']) { await clickSel(p, `.ring[data-reason="${id}"]`); await p.waitForTimeout(3700); } await poke('a round picture', await box('.port.open')); await clickSel(p, '[data-instruct="hold"]'); await skipQuestions(p); await waitStep(p, 'lantern'); await clickSel(p, '.ring[data-thing="lantern"]'); await waitStep(p, 'towns'); await p.waitForTimeout(500);
     for (const n of ['town:ecoTown', 'town:skyTower', 'star9', 'star10', 'parentA', 'amara']) await poke(n, await where(n)); await poke('a town name', await box('.rname:not(.gone)')); await poke('the counter', await box('.count'));
     await clickSel(p, '.ring[data-town="ecoTown"]'); await p.waitForTimeout(6000); await poke('a lit town', await where('town:ecoTown')); await poke('a small town picture', await box('.port.open'));
-    for (const id of ['clockTower', 'skyTower', 'redBarn', 'rangerStation']) { await clickSel(p, `.ring[data-town="${id}"]`); await p.waitForTimeout(400); } await waitStep(p, 'jobs'); await p.locator('button[data-go="map"]').waitFor({ state: 'visible' }); await poke('a job card', await box('.job'));
+    for (const id of ['clockTower', 'skyTower', 'redBarn', 'rangerStation']) { await clickSel(p, `.ring[data-town="${id}"]`); await p.waitForTimeout(400); } await waitStep(p, 'sixDone'); await p.locator('button[data-go="map"]').waitFor({ state: 'visible' });
     await clickSel(p, 'button[data-go="map"]'); await waitStep(p, 'map'); await p.waitForTimeout(1500); await poke('a map name', await box('.mname.lit')); await poke('the chapter title', await box('.chapter'));
     log('star places', JSON.stringify(await p.evaluate(() => [0, 1, 3, 5, 8, 9, 10].map((k) => pc.where('star' + k).map(Math.round)))), 'older child', JSON.stringify(await p.evaluate(() => pc.where('olderChild'))));
     log('toys (name, sounds started on click)'); for (const r of res) log('  ', r[0], r[1]); log('toys with no sound', res.filter((r) => !(r[1] > 0)).map((r) => r[0]).join(', ') || 'none'); await close(p); }

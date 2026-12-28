@@ -2,6 +2,9 @@
 // The child paints no-fly zones on the town, sets the gap and the heights, and sends eight flights in three waves. The sums are in model.js.
 import { $, btn, esc, ui, says, setStep, setPlace, meter, MARK } from '../../../level-kit/shell.js';
 import { skyPress } from '../../press/press.js';
+import { glass, found } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../district/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';
 import { THREE, newScene, setScene, start, glide, plate, project, cam, canvas, QS, SPEED, ease, hot, view } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
@@ -230,7 +233,7 @@ function stepBuild(first = false) {
 // "Send one sky taxi with no rules": one sky taxi from the launch point straight to the West stop at height 22 in 6 seconds. It is a help, not a gate
 let oneTaxi = null;
 function sendOneTaxi() {
-  if (S.step !== 'build') return; const me = ++taxiBusy; beep(560, 0.08); clearSigns(); T.heldAt = null;
+  if (S.step !== 'build') return; S.solo = true; const me = ++taxiBusy; beep(560, 0.08); clearSigns(); T.heldAt = null;
   if (!oneTaxi) oneTaxi = taxi(s.g, { colour: COLOUR, size: CRAFT / 1.6, high: true }); const L = POINTS.launch, D = POINTS.stops.west, lift = 0.7 * CK;
   const path = [[L[0], L[1], L[2]], [L[0], 22, L[2]], [D[0], 22, D[2]], [D[0], D[1], D[2]]], lens = [22 - L[1], Math.hypot(D[0] - L[0], D[2] - L[2]), 22 - D[1]], total = lens.reduce((a, b) => a + b, 0);
   oneTaxi.group.visible = true; const heading = Math.atan2(D[0] - L[0], D[2] - L[2]); let told = false; const t0 = performance.now();
@@ -279,7 +282,7 @@ function addPin(pin) {
   const open = (sticky) => { closePinSay(); pinSay = plate(s, p.text, [p.at[0], p.y, p.at[2]], 'pinsay'); pinSay.of = p; pinSay.sticky = sticky; p.el.classList.add('open'); spreadPins(clearNums(untangle())); };
   p.el.addEventListener('pointerenter', () => { if (pinSay && pinSay.sticky) return; open(false); });
   p.el.addEventListener('pointerleave', () => { if (pinSay && pinSay.of === p && !pinSay.sticky) closePinSay(); });
-  p.el.addEventListener('click', (e) => { e.stopPropagation(); const was = pinSay && pinSay.of === p && pinSay.sticky; if (was) { closePinSay(); return; } beep(660, 0.06); open(true); });
+  p.el.addEventListener('click', (e) => { e.stopPropagation(); const was = pinSay && pinSay.of === p && pinSay.sticky; if (was) { closePinSay(); return; } beep(660, 0.06); open(true); if (S.step === 'test' || S.step === 'result') found(DISCOVERIES, 'rules.look', { at: p.el }); });
   return p; }
 // the pins never overlap: each frame they are pushed apart on the screen until their middles are at least 50 pixels apart, and clear of the speech, place and closed signs
 function spreadPins(avoid = []) { if (!pins.length) return; const placed = [...avoid];
@@ -328,6 +331,8 @@ function startTest() {
   if (S.step !== 'build') return; taxiBusy++; if (oneTaxi) oneTaxi.group.visible = false; closePinSay(); clearSigns(); clearPins(); clearFlights();
   for (const c of town.children) c.coverEars(false); town.herons.settle(); town.plane.park();
   const rules = { painted: paintedList(), gap: S.gap, heights: S.heights }; R = runTest(rules, PADS);
+  // the discovery rules.test: these rules differ from what flew before them in this visit (the last test, or the one sky taxi with no rules)
+  { const last = S.tests[S.tests.length - 1], as = (r) => JSON.stringify([r.painted, r.gap, r.heights]); if ((S.solo && rules.painted.length) || (last && as(last.rules) !== as(rules))) found(DISCOVERIES, 'rules.test', { at: document.querySelector('.btn.send') }); }
   S.rate = S.tests.length ? 2 : 1; fadePlates(); endCut(); S.step = 'test'; document.body.className = 'test'; demoVisible(false); showHover(null);
   // a craft and its number sign for every flight, and the line of its way ahead of it
   flights = R.flights.map((f) => { const c = f.craft === 'taxi' ? taxi(s.g, { colour: COLOUR, size: CRAFT / 1.6, high: true }) : drone(s.g, { colour: COLOUR, size: CRAFT / 1.6, high: true }); c.group.visible = false;
@@ -408,15 +413,17 @@ function rowsOf(r) {
   return rows; }
 function floSays(r, rows) { const out = []; if (Object.values(r.flown).some(Boolean)) out.push(W.res.area); if (r.closeCalls.length) out.push(W.res.close); if (r.headOnSlow) out.push(W.res.headOn);
   if (r.rules.gap === 20 && r.late.length) out.push(W.res.big); if (r.longWay) out.push(W.res.long); if (rows.every((q) => q.mark === 'g')) out.push(W.res.all); return out; }
-function finishTest() { const test = { rules: R.rules, R }; S.tests.push(test); S.shown = S.tests.length - 1; swingTowards(0); for (const q of flights) q.line.visible = false; stepResult(true); }
+function finishTest() { const test = { rules: R.rules, R }; S.tests.push(test); S.shown = S.tests.length - 1; swingTowards(0); for (const q of flights) q.line.visible = false; stepResult(true);
+  // the discovery rules.revise: after "Change my rules and test again" at least one of the three rows has a better mark than in the result the child came from
+  if (S.cameFrom) { const rank = { p: 0, f: 1, g: 2 }, was = rowsOf(S.cameFrom.R), k = rowsOf(R).findIndex((q, i) => rank[q.mark] > rank[was[i].mark]); S.cameFrom = null; if (k >= 0) found(DISCOVERIES, 'rules.revise', { at: document.querySelectorAll('.rrow')[k] }); } }
 function stepResult(fresh = false) {
   fadePlates(); endCut(); areaSigns(false); S.step = 'result'; document.body.className = 'result'; ending = false; demoVisible(false); const test = S.tests[S.shown], r = test.R, rows = rowsOf(r);
   const main = document.createElement('div'); main.className = 'main';
   main.innerHTML = `<div class="resgrid"><div class="rows">${rows.map((q, k) => `<div class="rrow${fresh ? ' arrive' : ''}" style="--k:${k}"><div class="pic"><b>${esc(q.check)}</b><span>${q.pic}</span></div><div>${q.text.map((x) => `<p>${esc(x)}</p>`).join('')}</div><i class="mark ${q.mark}">${MARK[q.mark]}</i></div>`).join('')}</div>
     <div class="tried"><b>Rules you have tried</b><div class="tryrow"><div class="chips">${S.tests.map((t, k) => `<button class="trybtn${k === S.shown ? ' on' : ''}" data-t="${k}" aria-pressed="${k === S.shown}">${esc(testName(k))}</button>`).join('')}</div><div class="pager" hidden><button class="pg" data-d="-1">▲ Earlier</button><button class="pg" data-d="1">▼ More</button></div></div><p class="shown">${esc(rulesLine(test.rules))}</p></div></div>`;
   const btns = document.createElement('div'); btns.className = 'btns';
-  btns.append(btn('Keep these rules', 'sun', keepRules), btn('Change my rules and test again', '', () => { beep(500, 0.08); const t = S.tests[S.shown].rules; setPainted(t.painted); S.gap = t.gap; S.heights = t.heights; stepBuild(); }));
-  ui({ step: 'What happened', say: floSays(r, rows), tray: [btns, main] });
+  btns.append(btn('Keep these rules', 'sun', keepRules), btn('Change my rules and test again', '', () => { beep(500, 0.08); S.cameFrom = S.tests[S.shown]; const t = S.tests[S.shown].rules; setPainted(t.painted); S.gap = t.gap; S.heights = t.heights; stepBuild(); }));
+  ui({ step: 'What happened', say: floSays(r, rows), tray: [btns, main] }); speakable(main.querySelector('.rows'));
   showOn(); main.querySelectorAll('.trybtn').forEach((b) => { b.onclick = () => { const k = +b.dataset.t; if (k === S.shown) return; beep(600, 0.08); S.shown = k; showTest(S.tests[k]); stepResult(); }; });
   if (fresh) rows.forEach((q, k) => setTimeout(() => beep({ g: 880, f: 600, p: 300 }[q.mark], 0.12, q.mark === 'p' ? 'sine' : 'triangle', q.mark === 'p' ? 0.05 : 0.07), (k * 350 + 260) / SPEED));
   if (fresh && rows.every((q) => q.mark === 'g')) setTimeout(() => { sChime(); lightWave(); moment('lightwave'); }, (2 * 350 + 600) / SPEED); }
@@ -559,4 +566,5 @@ if (QS.get('lowhold')) { cut = { name: QS.get('lowhold'), w: 1 }; document.body.
 // the settings of the gap and the heights, the knob of the slider, the pins of a result (they open their words), the earlier tests and the buttons.
 // A setting already chosen is not pressable. The squares of the town are painted by click or drag on the whole board: a lure on each of about ninety
 // squares would bury the town, and lures on some would steer the child's rules, so the board keeps its own yellow outline under the pointer (CLICK-AUDIT.md)
+glass(DISCOVERIES, { slip: 'top' });
 skyPress({ title: 'Sky Rules', press: '.stop, .pick, .slider .knob, .plate.pin, .trybtn, .pg', off: (el) => ((el.classList.contains('stop') || el.classList.contains('pick') || el.classList.contains('trybtn')) && el.classList.contains('on')) || (el.classList.contains('knob') && S.step !== 'build') });

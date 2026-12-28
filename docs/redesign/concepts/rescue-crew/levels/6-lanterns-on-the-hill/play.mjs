@@ -3,7 +3,7 @@
 // window.rescue.targets; the band's buttons are pressed by their words. Run it by its full path:
 //   NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node <this folder>/play.mjs --run=r1
 //   options: --size=1366x768   --at=<step>[,<step>...] (single pictures; add --record=sample|poor|none|notriage and --disc=none|75|all)
-//            --only=sample|variants (the sample path alone, or the other records alone)
+//            --only=sample|variants|pieces (the sample path alone, the other records alone, or the pieces ?seg= that the game's ending plays)
 // Besides the rules' checks (one next press, no forbidden words, no yellow on things that only tell) it checks that every sentence of the debrief
 // agrees with the record it was made from, that the three columns on the page of notes hold exactly the answers of the day book, that a held
 // sentence stays for 30 seconds, and that no tick or cross shows on a question sheet before the child has answered. It prints the counts and the
@@ -28,9 +28,9 @@ async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(
 async function check(name) { const r = await page.evaluate(() => { const vis = (e) => { const q = e.getBoundingClientRect(); return q.width > 2 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]') && getComputedStyle(e).display !== 'none'; };
     const nx = [...document.querySelectorAll('.pc-next')].filter(vis);
     const text = document.body.innerText; const bad = ['points', 'score', 'trial', 'placeholder', 'lens', 'solution', 'smoke'].filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(text.replace(/There is no score\./g, '')));
-    // nothing that only tells is yellow: the headings, the banner, the job signs and "Question 1 of 3"
+    // nothing that only tells is yellow: the headings, the banner and "Question 1 of 3"
     const yellow = (e) => { const c = getComputedStyle(e).backgroundColor.match(/\d+/g); return c && +c[0] > 225 && +c[1] > 180 && +c[2] < 130 && (c[3] === undefined || +c[3] > 0); };
-    const tells = [...document.querySelectorAll('.dq-head, .dq-title, .dq-place, .dq-join, .dq-note, .lh-banner, .lh-banner *, .lh-sign, .lh-sign *, .lh-lines *, .lh-colhead, .lh-ring-words')].filter(vis).filter(yellow).map((e) => e.className);
+    const tells = [...document.querySelectorAll('.dq-head, .dq-title, .dq-place, .dq-join, .dq-note, .lh-banner, .lh-banner *, .lh-lines *, .lh-colhead, .lh-ring-words')].filter(vis).filter(yellow).map((e) => e.className);
     // no tick or cross on a question sheet before the child has answered
     const q = document.querySelector('.dq-q'); const marks = q && !q.querySelector('.is-other, .is-meant') ? [...q.querySelectorAll('.lh-mark')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').length : 0;
     const say = document.getElementById('say').innerText.trim(), bub = window.rescue.bubble();
@@ -80,25 +80,22 @@ async function sample() {
   await ans(2, 3500); await shot('q2-yes');
   await bandText('Next question', 1500); await page.waitForSelector('.dq-q'); await sleep(2000); await shot('q3');
   await ans(0); await shot('q3-other'); await ans(2, 3800); await shot('q3-meant');
-  await bandText('Go on', 2500); await shot('card'); expect('the fact card is shown with "Keep the card"', (await page.locator('button:has-text("Keep the card")').count()) > 0);
-  await press('button:has-text("Keep the card")', 1500); await waitStep('question', 20000); await sleep(1500); await shot('question');
-  await bandText('Say good night', 1200); await shot('jobs'); await waitStep('end', 20000); await waitHold(); await sleep(1500); await shot('end-ife');
-  const [sx, sy] = await target('sign:juno'); await page.mouse.move(sx, sy, { steps: 4 }); await sleep(300);
+  await bandText('Go on', 1500); await waitStep('question', 20000); await sleep(1500); await shot('question');
+  await bandText('Say good night', 1200); await shot('night'); await waitStep('end', 40000); await waitHold(); await sleep(1500); await shot('end-ife');
+  await faces('sample');
   await hold(1200); await shot('end');
   const f = await R(() => ({ counts: window.rescue.counts, record: window.rescue.record(), quiz: window.rescue.state.quiz }));
   console.log('  counts', JSON.stringify(f.counts)); console.log('  record', JSON.stringify(f.record));
   expect('the record holds the stamp, three first answers and done', f.record && f.record.stamped === true && f.record.done === true && f.record.quiz.length === 3 && f.record.quiz[0].answer === 0 && f.record.quiz[1].answer === 2 && f.record.quiz[2].answer === 0, JSON.stringify(f.record));
-  expect('the counts: 4 presses that move on before the last button, at least 5 decisions, the first action within 6 seconds', f.counts.moveOn === 4 && f.counts.decisions >= 5 && f.counts.firstAction != null, JSON.stringify(f.counts));
+  expect('the counts: 3 presses that move on before the last button, at least 5 decisions, the first action within 6 seconds', f.counts.moveOn === 3 && f.counts.decisions >= 5 && f.counts.firstAction != null, JSON.stringify(f.counts));
   expect('the last button says "Play again" when the level is opened alone', (await page.locator('.band button:has-text("Play again")').count()) === 1);
 }
 
 async function variants() {
-  // no fact card: Florence's sentence about the face-down card at the good night; "Skip the questions" on question 1
+  // "Skip the questions" on question 1
   await fresh('record=sample&disc=none'); await sleep(1500); await hold(900); await clickAt('book', 1600); await bandText('Florence has three questions', 1500); await page.waitForSelector('.dq-q'); await sleep(1500);
   await press('.dq-skip', 2500); await waitStep('question', 20000); await sleep(1200); await shot('none-question');
-  await bandText('Say good night', 1200); await waitStep('end', 20000); await waitHold(); await hold(1200); await waitStep('end-closed', 10000); await waitHold(); await sleep(600); await shot('none-end-closed');
-  expect('Florence says the sentence about the face-down card', /face down/.test(await R(() => window.rescue.florence())));
-  await hold(900); await shot('none-end');
+  await bandText('Say good night', 1200); await waitStep('end', 40000); await waitHold(); await hold(1200); await shot('none-end');
   const rq = await R(() => window.rescue.record()); expect('after "Skip the questions" the record holds one skipped question', rq && rq.quiz.length === 1 && rq.quiz[0].answer === 'skipped', JSON.stringify(rq));
   // a day in which the child changed nothing and tried nothing twice
   await fresh('record=poor&at=debrief'); await sleep(6000); await shot('poor-debrief'); await agree('poor');
@@ -113,12 +110,35 @@ async function variants() {
   expect('with no record every card is empty', (await page.locator('.dq-card.is-empty').count()) === 6);
 }
 
-const LONG = ['question', 'jobs', 'end', 'end-closed', 'card'];
+// Captain Ife, Sam, Juno and Nurse Lin are among the faces nearest the camera when the lanterns are lifted (../../game/PART-2-PLAN.md section 7.4)
+async function faces(tag) { const f = await R(() => window.rescue.faces()); console.log(`  [${tag}] faces`, Object.entries(f).filter(([, q]) => q.x1 > 0 && q.x0 < 1280).sort((a, z) => z[1].h - a[1].h).map(([k, q]) => `${k} ${q.h}`).join(', ')); }
+// the two pieces of the closing that the game's ending plays, and the messages they send. The page is its own parent here, so the messages are heard by a frame round it
+async function framed(q) { await newPage(); const plain = new URL('/a-page-round-the-level.html', URL0).href; await page.route(plain, (rt) => rt.fulfill({ contentType: 'text/html', body: '<!doctype html><title>round the level</title><body></body>' })); await page.goto(plain); await page.evaluate(() => { try { localStorage.clear(); } catch (e) { /* nothing kept */ } });
+  await page.evaluate((src) => { document.body.innerHTML = `<iframe src="${src}" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>`; window.heard = []; window.addEventListener('message', (e) => { if (e.data && e.data.rescueCrew) window.heard.push(e.data.rescueCrew); }); }, `${URL0}?${q}`); await sleep(6000);
+  return page.frames().find((x) => x !== page.mainFrame() && x.url().includes('6-lanterns')); }
+async function pieces() {
+  const heard = () => page.evaluate(() => window.heard.join(' ')), pressIn = async (fr, sel, wait = 1200) => { const l = fr.locator(sel).last(); await l.waitFor({ state: 'visible', timeout: 60000 }); await l.click({ force: true }); await sleep(wait); };
+  const until = async (fr, st) => { for (let i = 0; i < 300; i++) { if (await fr.evaluate((s) => window.rescue.step === s, st)) return true; await sleep(200); } expect(`the step ${st}`, false, await fr.evaluate(() => window.rescue.step)); return false; };
+  const snap = async (name) => { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 120000 }); shots.push(f); };
+  let fr = await framed('seg=debrief&record=sample&disc=75'); await until(fr, 'arrive'); await pressIn(fr, '[data-instruct="hold"]'); await until(fr, 'book');
+  const bk = await fr.evaluate(() => window.rescue.targets.book); await page.mouse.click(bk[0], bk[1]); await sleep(1800); await pressIn(fr, '.band button:has-text("Florence has three questions")', 2500); await snap('piece-q1');
+  expect('?seg=debrief sends "debriefed" when the questions are opened', (await heard()) === 'debriefed', await heard());
+  await pressIn(fr, '.dq-skip', 2500); await until(fr, 'asked'); await sleep(600); await snap('piece-asked');
+  const say = await fr.evaluate(() => ({ say: window.rescue.florence(), tray: [...document.querySelectorAll('#tray button')].map((e) => e.textContent.trim()), glass: [...document.querySelectorAll('.disc-glass')].filter((e) => e.getClientRects().length).length }));
+  expect('after the questions Florence has one sentence and one button', say.tray.length === 1 && say.tray[0] === 'Go on' && /something for you to keep/.test(say.say), JSON.stringify(say)); expect('the glass is out of sight', say.glass === 0);
+  await pressIn(fr, '#tray button', 600); expect('the button sends "asked"', (await heard()) === 'debriefed asked', await heard());
+  fr = await framed('seg=debrief&at=q1&record=sample&disc=75'); await fr.locator('.dq-q').first().waitFor({ state: 'visible', timeout: 60000 }); expect('?seg=debrief&at=q1 opens at the first question', (await fr.evaluate(() => window.rescue.step)) === 'q1');
+  fr = await framed('seg=farewell&record=sample&disc=75'); await until(fr, 'question'); await sleep(1200); await snap('piece-farewell'); expect('the farewell has no Day Book', !(await fr.evaluate(() => window.rescue.targets.book)));
+  await pressIn(fr, '.band button:has-text("Say good night")'); await until(fr, 'end'); await sleep(600); expect('the farewell sends "end"', (await heard()) === 'end', await heard()); await pressIn(fr, '[data-instruct="hold"]', 1500); await snap('piece-end');
+  await pressIn(fr, '#tray button', 600); expect('the last button sends "next"', (await heard()) === 'end next', await heard());
+}
+
+const LONG = ['question', 'night', 'end'];
 try {
   if (args.at) { for (const at of String(args.at).split(',')) { await newPage(); await page.goto(URL0); await page.evaluate(() => { try { localStorage.clear(); } catch (e) { /* nothing kept */ } });
-    await page.goto(`${URL0}?at=${at}&record=${args.record || 'sample'}&disc=${args.disc || '75'}`); await page.waitForTimeout(LONG.includes(at) ? 12000 : 7000); n++;
+    await page.goto(`${URL0}?at=${at}&record=${args.record || 'sample'}&disc=${args.disc || '75'}${args.seg ? `&seg=${args.seg}` : ''}`); await page.waitForTimeout(LONG.includes(at) ? 12000 : 7000); n++;
     const f = path.join(out, `${String(n).padStart(2, '0')}-${at}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); await check(at); } }
-  else { if (args.only !== 'variants') await sample(); if (args.only !== 'sample') await variants(); }
+  else { if (!args.only || args.only === 'sample') await sample(); if (!args.only || args.only === 'variants') await variants(); if (!args.only || args.only === 'pieces') await pieces(); }
   console.log(log.join('\n'));
 } catch (e) { console.log('FAILED', e.message); failed++; if (page) { await page.screenshot({ path: path.join(out, 'failed.jpg') }).catch(() => {}); shots.push(path.join(out, 'failed.jpg')); } }
 try {

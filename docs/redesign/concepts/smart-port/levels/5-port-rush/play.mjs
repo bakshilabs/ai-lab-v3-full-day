@@ -34,13 +34,15 @@ const still = async (p, k) => { if (!STILL) return; const look = () => p.evaluat
 const sizes = async (p, k) => note(`sizes at ${k}: ${JSON.stringify(await p.evaluate(() => window.port.sizes()))}`);
 // runs the hours of a shift: answers each question that comes from the list, opens a canister when asked, takes pictures on the way
 async function runShift(p, name, answers = {}, o = {}) { const T0 = Date.now(); let hour = 1, shotsTaken = new Set();
+  const notesToOpen = [].concat(o.openNote || []);
   for (let guard = 0; guard < 4000; guard++) { const s = await p.evaluate(() => ({ step: window.port.step, q: window.port.state.q, min: window.port.state.min, hour: window.port.state.hour, paused: window.port.state.paused }));
     if (s.step === 'result') break;
     if (s.step === 'between') { await shot(p, `${name}-between${hour}`); hour++; await button(p, hour === 2 ? 'second hour' : 'third hour'); continue; }
     if (s.q) { await p.waitForTimeout(700); if (!shotsTaken.has(s.q)) { shotsTaken.add(s.q); await shot(p, `${name}-q-${s.q}`); } await at(p, 'answer', answers[s.q]); continue; }
     if (o.pause && s.hour === 1 && s.min > 20 && !o.paused) { o.paused = true; await button(p, 'Pause'); const m0 = await p.evaluate(() => window.port.state.min); await p.waitForTimeout(2500); await shot(p, `${name}-paused`); const m1 = await p.evaluate(() => window.port.state.min); if (Math.abs(m1 - m0) > 0.01) bad(`the clock ran while paused: ${m0} to ${m1}`); await button(p, 'Carry on'); continue; }
     for (const [k, m] of Object.entries(o.shotsAt || {})) if (s.min >= m && !shotsTaken.has(k)) { shotsTaken.add(k); await shot(p, `${name}-${k}`); }
-    if (o.openNote && s.min >= o.openNote.min && !shotsTaken.has('note')) { shotsTaken.add('note'); await at(p, 'cap', o.openNote.id); await p.waitForTimeout(1000); const m0 = await p.evaluate(() => window.port.state.min); await p.waitForTimeout(1500); const m1 = await p.evaluate(() => window.port.state.min); if (Math.abs(m1 - m0) > 0.01) bad('the clock ran while a card was open'); await shot(p, `${name}-card-${o.openNote.id}`); await elsewhere(p); if (await p.evaluate(() => window.port.state.ev)) bad('a click elsewhere did not close the card'); continue; }
+    const N = notesToOpen.find((k) => s.min >= k.min && !shotsTaken.has(`note-${k.id}`));
+    if (N) { shotsTaken.add(`note-${N.id}`); await at(p, 'cap', N.id); await p.waitForTimeout(1000); const m0 = await p.evaluate(() => window.port.state.min); await p.waitForTimeout(1500); const m1 = await p.evaluate(() => window.port.state.min); if (Math.abs(m1 - m0) > 0.01) bad('the clock ran while a card was open'); await shot(p, `${name}-card-${N.id}`); await elsewhere(p); if (await p.evaluate(() => window.port.state.ev)) bad('a click elsewhere did not close the card'); continue; }
     await p.waitForTimeout(150); }
   note(`${name}: the shift took ${Math.round((Date.now() - T0) / 100) / 10} s at speed ${SPEED}`);
   await p.waitForTimeout(2200 / SPEED + 800); const r = await p.evaluate(() => window.port.result());
@@ -73,7 +75,7 @@ if (ats) { // single steps
   for (let k = 2; k <= 6; k++) await at(p, 'end', k, 'agents');
   await shot(p, 'set');
   await button(p, 'Start the first hour'); await p.waitForTimeout(800); await shot(p, 'held'); note(`held: ${await say(p)}`); await button(p, 'Next');
-  const r1 = await runShift(p, 'shift1', {}, { pause: true, openNote: { min: 141, id: 'e7' }, shotsAt: { early: 12, hour1end: 50, kittiwake: 62, hour3: 128, wind: 145 } });
+  const r1 = await runShift(p, 'shift1', {}, { pause: true, openNote: [{ min: 30, id: 'e1' }, { min: 141, id: 'e7' }], shotsAt: { early: 12, hour1end: 50, kittiwake: 62, hour3: 128, wind: 145 } });
   if (r1.moved !== 25 || r1.asks !== 0 || r1.medicine !== '20:10' || r1.wrong.join() !== 'dinners,wind') bad(`the first shift should be 25, 0, dinners and wind, 20:10: ${JSON.stringify(r1)}`);
   // the second shift: switches 3 to 6 on "Ask me first"
   await button(p, 'Run the shift again'); await p.waitForFunction(() => window.port.step === 'board', null, { timeout: 30000 }); await p.waitForTimeout(500);
@@ -86,7 +88,7 @@ if (ats) { // single steps
   await at(p, 'shot', 1); await p.waitForTimeout(900); await shot(p, 'shot2-large'); await elsewhere(p);
   await button(p, 'Keep this shift'); await p.waitForFunction(() => window.port.step === 'end', null, { timeout: 60000 }); await p.waitForTimeout(1500); await shot(p, 'end');
   const st = await p.evaluate(() => ({ got: window.discovery && window.discovery.got ? window.discovery.got() : null, rec: window.port.record(), counts: window.port.counts, say: document.querySelector('#say').innerText }));
-  note(`end says: ${st.say}`); note(`discoveries: ${JSON.stringify(st.got)}`); note(`record: ${JSON.stringify(st.rec).slice(0, 600)}`); note(`counts: ${JSON.stringify(st.counts)}`);
+  note(`end says: ${st.say}`); note(`discoveries: ${JSON.stringify(st.got)}`); for (const id of ['rush.inspect', 'rush.compare', 'rush.coordinate']) if (!JSON.stringify(st.got || {}).includes(id)) bad(`the sample path did not earn ${id}`); note(`record: ${JSON.stringify(st.rec).slice(0, 600)}`); note(`counts: ${JSON.stringify(st.counts)}`);
   if (!st.rec || st.rec.last.moved !== 24 || st.rec.first.moved !== 25 || st.rec.tries !== 2) bad(`the record is not as played: ${JSON.stringify(st.rec)}`);
   // the second play: the pages can be skipped, the held sentence shows once again in that play, and no discovery comes twice
   const p2 = await open(ctx); const sk = await p2.locator('[data-instruct="skip"]').count(); if (!sk) bad('no skip on the second play'); else { await press(p2, '[data-instruct="skip"]'); note('the second play offers the skip'); }

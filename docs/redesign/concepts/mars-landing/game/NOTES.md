@@ -94,3 +94,16 @@ The last round (24 December 2026). No sentence was added and no whole play was m
 - `levels/2-landing-zone-scout/level.js`: `seen: 'marslanding.scout.told'` became `seen: runKey('marslanding', 'marslanding.scout.told')`.
 - `levels/5-final-descent/level.js`: `seen: 'marslanding.descent.told'` became `seen: runKey('marslanding', 'marslanding.descent.told')`.
 - `levels/1-terrain-trainer/level.js`: `seen: 'marslanding.trainer.told'` became `seen: runKey('marslanding', 'marslanding.trainer.told')`.
+
+## Part 2 shared parts
+
+The shared parts of Part 2 (`docs/redesign/PART-2-SHARED-PLAN.md`) were joined into Mars Landing on 27 December 2026. Every sentence comes from the writers' files unchanged, and `mars-chapter/shell/part2-check.mjs` compares them word for word.
+
+- **Rewards.** `game/rewards-data.js` holds the postcard, badge, stamp fact, career sentence, briefing and invitation in one object, `REWARDS`, with `DISCOVERIES` and `NAMES`. It loads nothing in 3D, because the Passport reads it. The pictures are in `game/rewards/`.
+- **Opening.** The shared briefing card replaced the two spoken pages of the briefing. Its text is W0.3, whose two parts stand together.
+- **Creative play.** Expedition Studio opens with the shared invitation and its optional challenge.
+- **Ending.** The debrief, the questions, the reveal and the farewell go through `ending()`. `levels/8-closing/rewards-data.js` now only passes on `game/rewards-data.js`.
+- **How the game opens.** The page waits for `playerReady`, then `howToOpen()` chooses between the title, the map, the rest of the ending, the three choices, the creative play (`?open=create`) and the question about a replay (`?open=replay`). A new player is offered "Start here" once.
+- **A finished mission.** The three choices, "My Discoveries" and "Replay Mission" are the shared ones. The Future Earth Explorer badge comes by itself in the reveal of the last of the eighteen missions.
+- **Whole play at 1280 by 720.** The sheet is `game/pictures/part2-straight-1280x720-20261227-132751/sheet.jpg`. It had one report, in Dust Storm: a discovery slip was passing over the large weather picture as it left. The picture taken at that moment shows the slip clear of it, and this work did not change that level.
+- **At 1366 by 768.** Only the ending, the three choices, "My Discoveries" and the start of the creative play were played, without a fault. The whole game was not played at that size.

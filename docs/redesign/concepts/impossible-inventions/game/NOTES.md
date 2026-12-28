@@ -138,3 +138,42 @@ The whole game was played at 1280 by 720 in two parts: `r4-a` (levels 0 to 3, no
 ### Noticed
 
 Single pictures of The Prize-Giving taken with `?at=photo` or `?at=end` on a busy machine showed the stage very close up, although the same code earlier gave the wide view and the level's whole plays show the wide view. The same happened with the earlier `level.css`, so it is not from this round; it may be a fault of starting the level at that step and is worth a look.
+
+## Part 2 stage 1 carried out (27 December 2026)
+
+This section records stage 1, "rewards and ending", of `PART-2-PLAN.md` in this folder. Stage 2, the Invention Workshop, is not built, and "Continue Creating" is shown nowhere. Where this section and an older one disagree, this one is right.
+
+**What the game now has**
+
+- A new player is first offered the five-minute start with Florence. After the title, the world map and the ride, the mission briefing stands alone over the yard, once in each attempt.
+- The ledger of discoveries still adds up to 100 and has the two changed triggers. `build.revise` needs a problem that was put right, and `crash.test` is given at the second, different test. The old fact card and its words are gone.
+- The Prize-Giving is cut into three pieces, `?seg=ride`, `?seg=debrief` and `?seg=farewell`, and the game page puts the shared ending together from them: the bedtime ride and the fair photograph, the Mission Debrief, the three questions, the postcard with its badge, stamp and fact over the night scene, good night, and the world map. A child who leaves comes back at the part that was reached. Played again from its banner after the end, the level runs whole, as before, and goes back to the yard map.
+- The child's own photograph is the front of the postcard. It is kept in `inventions.postcard.v1` and is replaced only by one that ends at least as well.
+- "My discoveries" on the yard map shows the book while the mission has never been finished, and the postcard afterwards. "Start a new game" asks the shared question; it keeps the rewards and the photograph, and the new attempt starts in the yard with the briefing, without the title, the world map and the ride.
+- The small print in Idea Storm, the part label in Frankenstein Builder, the label in Crash Test and the three request cards in Inventor Showdown can be read aloud. The first line of each makes room for the button, which shows only on a computer with a voice of its own.
+- The five reward pictures and the page that makes them (`shoot.html`) are in `rewards/`.
+
+**Where the plan could not be followed to the letter**
+
+- Section 8.3, point 3, asks for a finished list while `everComplete()` is false. `everComplete()` counts a finished list, so this can never be true. The page asks instead whether this first attempt has been completed in the new record.
+- The invention hangs on the tower and cannot be seen from the photograph's place. In the ready-made postcard a smaller Sausage Lift stands at the end of the row. The child's own photograph shows the people and the invention's name board, but not the invention. Whether it should be in it is a question of design.
+- A plain cut of 840 by 540 took half of Nan Dot and all of Mr Bao away. `snapWhole()` in the level's `scene.js` draws the same moment from the same place in the postcard's own shape, so everybody is in it.
+- The level's own camera calls three.js's `setViewOffset(1, 1, …)`, which sets the camera's shape to a square, so everything in the Prize-Giving is drawn too wide and too low. The postcards are drawn in the right shape. The level itself was left as it is, because its views were judged like that.
+- While an attempt is not finished, "My discoveries" and the replay question stand over the yard map as it is at that moment, with its banners and buttons put away, and not over the night scene, which would show things that have not happened yet.
+
+**The scripts**
+
+- `play.mjs` plays the new order. `--careless` now clicks through the whole game by each level's own `careless()`. The careless child on the yard map is `--wander`.
+- `part2-check.mjs` proves the plan's checks 1 to 7, 10 and 11, at either size.
+- Each level's `play.mjs` prints the discoveries it earned. Frankenstein Builder has `--clean`, the Prize-Giving has `--seg=ride`, `--seg=debrief` and `--seg=farewell`, and `--voice` gives levels 1 to 5 a pretend voice so that the read-aloud buttons are drawn.
+- `part2-state.json` is the device's memory of a good play of levels 0 to 5, with the record of a careless one under `poor`. The check and `--closings` start from it. A careless play keeps its own memory in `pictures/state-careless*.json`.
+
+**What was played (cloud copy, no graphics card)**
+
+- The whole game at 1280 by 720: every level and the new ending, no page error, all fifteen discoveries, the stamp earned, the world map showing the game finished. The levels' own checks named only slow timings and the overlaps already known in Crazy Brief and Idea Storm.
+- The ending alone at 1366 by 768: passed.
+- The careless play ended with a whole reveal without a stamp (15 of 100). It was played in three pieces, levels 0 to 3, 4, and 5 to 6, because the play script itself had to be repaired twice on the way.
+- `part2-check.mjs` passed at both sizes, and `explorer/done-agree.mjs` passes.
+- In two early runs of `--closings` one press on the lantern in the Prize-Giving was not answered. In eight tries made on purpose the only unanswered press was one made from a position that was one slow picture old, and the second press always worked. The script now presses again and says so.
+- Sound, the voice, glow and smooth movement need a person at a classroom computer.
+- The contact sheet of the changed parts is `pictures/part2-stage1/sheet.jpg`.

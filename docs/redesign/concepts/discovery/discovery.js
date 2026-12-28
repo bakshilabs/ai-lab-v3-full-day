@@ -1,4 +1,4 @@
-// Discoveries: Florence's discovery glass, the award of a discovery, the discovery book and the fact card.
+// Discoveries: Florence's discovery glass, the award of a discovery and the discovery book. The fact is on the postcard now (../explorer/reveal.js), so there is no fact card here.
 // Built from section 1 of docs/redesign/BACKLOG-4-6-SHARED-PLAN.md (12 December 2026). The interface is section 1.1 of that plan; README.md in this folder
 // repeats it word for word. This file depends on nothing else. Without a game's own sounds it plays the level kit's sounds (../level-kit/sound.js), which it
 // loads only when a sound is first wanted, so the module still works where the kit is missing (then it is silent).
@@ -8,13 +8,8 @@
 export const WORDS = {
   glassSays: 'Your discoveries',                                         // under the pointer, above the glass (1.2; working name)
   myDiscoveries: 'My discoveries',                                       // the button on the game's map (1.5; working name)
-  bookTitle: '[placeholder: the title of the discovery book]',           // 1.5
-  closeBook: '[placeholder: close the book]',                            // the one yellow button that closes the book (1.5)
-  cardNotFinished: '[placeholder: the card turns over once the last part of the game has been played]',                     // 1.6, form 1
-  cardNeedsMore: '[placeholder: look closely and play parts again from the map to find more discoveries and turn the card over]', // 1.6, form 2
-  cardNeedsBoth: '[placeholder: finish the game and find more discoveries to turn the card over]',                           // 1.6, form 3
-  keepCard: 'Keep the card',                                             // 1.6 (working name)
-  closedCard: '[placeholder: Florence says, once, that a card is still face down in My discoveries, and that playing parts again from the map and looking closely can turn it over]', // 1.6
+  bookTitle: 'Your discovery book',                                      // 1.5; the writer's words, as the games' ledgers have them
+  closeBook: 'Close the book',                                           // the one yellow button that closes the book (1.5)
 };
 const words = (D) => ({ ...WORDS, ...((D && D.words) || {}) });
 
@@ -22,7 +17,7 @@ const TEAL = '#16a3a3', INK = '#1f2a44';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-// overlays (the ring, the dot, the slip, the book and the card) go inside the kit's page element (.ui) when there is one, because the kit's button look applies only inside it
+// overlays (the ring, the dot, the slip and the book) go inside the kit's page element (.ui) when there is one, because the kit's button look applies only inside it
 const host = () => document.querySelector('.ui') || document.body;
 
 // ---- the small pictures of the three kinds (1.3): an eye for notice, two things side by side for test, an arrow that bends upward for improve ----
@@ -36,13 +31,12 @@ const kindPic = (k) => KIND[k] || KIND.notice;
 // ---- sounds (1.3): the game's own, or the level kit's ----
 let KIT = null;
 const kit = () => KIT || (KIT = import(new URL('../level-kit/sound.js', import.meta.url).href).catch(() => ({})));
-let SOUND = null;   // the sounds the game passed last: { found, improve, card }
+let SOUND = null;   // the sounds the game passed last: { found, improve }
 const takeSound = (o) => { if (o && o.sound) SOUND = { ...(SOUND || {}), ...o.sound }; };
 const safe = (fn) => { try { fn(); } catch (e) { /* no sound */ } };
 const sound = {
   found() { if (SOUND && SOUND.found) return safe(SOUND.found); kit().then((k) => { if (!k.beep) return; safe(() => k.beep(784, 0.12)); setTimeout(() => safe(() => k.beep(1047, 0.14)), 90); }); },
   improve() { if (SOUND && SOUND.improve) return safe(SOUND.improve); kit().then((k) => { if (!k.beep) return; safe(() => k.beep(784, 0.12)); setTimeout(() => safe(() => k.beep(1047, 0.14)), 90); setTimeout(() => safe(() => k.chime && k.chime()), 270); }); },
-  card() { if (SOUND && SOUND.card) return safe(SOUND.card); kit().then((k) => safe(() => k.jingle && k.jingle())); },
   soft() { kit().then((k) => safe(() => k.beep && k.beep(560, 0.09))); },   // the soft note of a toy, as the debrief's toys use it
 };
 
@@ -74,7 +68,7 @@ function check(D) {
   const ev = D.events || [], sum = ev.reduce((s, e) => s + (+e.points || 0), 0), seen = new Set();
   if (sum !== 100) console.warn(`discovery: the ledger of ${D.game} adds up to ${sum}, not 100`);
   for (const e of ev) { if (seen.has(e.id)) console.warn(`discovery: the id ${e.id} is used more than once in ${D.game}`); seen.add(e.id);
-    if (!e.why || !e.clue) console.warn(`discovery: the event ${e.id} in ${D.game} needs both a why and a clue`); }
+    if (!e.why) console.warn(`discovery: the event ${e.id} in ${D.game} needs a why`); }
 }
 
 // ---- for the play scripts only: window.discovery gives got(), share() and last ----
@@ -165,6 +159,7 @@ function slip(ev) { const s = el('div', `disc-slip disc-${ev.kind || 'notice'}`,
 export function found(D, id, o = {}) {
   try {
     check(D); expose(D); takeSound(o);
+    if (typeof document !== 'undefined' && document.body && document.body.dataset.creating !== undefined) return false;   // the creative play earns nothing (../explorer/creative.js sets this)
     const ev = D.events.find((e) => e.id === id); if (!ev) { console.warn(`discovery: ${id} is not in the ledger of ${D.game}`); return false; }
     const st = read(D); if (st.got[id]) return false;
     st.got[id] = 1; write(D, st); LAST = { id, at: Date.now() };
@@ -177,92 +172,40 @@ export function found(D, id, o = {}) {
   } catch (e) { console.warn('discovery: found() failed quietly', e); return false; }
 }
 
-// ---- the fact card (1.6) ----
-const unlocked = (D, st, finished) => shareOf(D, st) >= 0.75 && !!finished;
+// ---- the fact card is retired (docs/redesign/PART-2-SHARED-PLAN.md, section 1.7): the fact is on the back of the postcard. A closing that still calls this goes straight on ----
+export const factCard = async () => 'retired';
 const fallbackButton = (label, kind, onClick) => { const b = el('button', `disc-btn${kind === 'sun' ? ' disc-sun' : ''}`); b.type = 'button'; b.textContent = label; b.onclick = onClick; return b; };
-// makes a button with the game's own look: factCard's button is (label, onClick); discoveries' button is (label, kind, onClick)
-const mk2 = (fn) => (label, onClick) => (fn ? fn(label, onClick) : fallbackButton(label, 'sun', onClick));
+// makes a button with the game's own look: (label, kind, onClick)
 const mk3 = (fn) => (label, kind, onClick) => (fn ? fn(label, kind, onClick) : fallbackButton(label, kind, onClick));
 
-function cardBox(D, makeBtn, onKeep) {
-  const c = D.card || {}, box = el('div', 'disc-fact');
-  box.innerHTML = `<div class="disc-fact-pic">${c.pic || ''}</div><h2 class="disc-fact-title">${esc(c.title)}</h2><p class="disc-fact-text">${esc(c.text)}</p><div class="disc-fact-row"></div><div class="disc-fact-back" aria-hidden="true"></div>`;
-  // "Keep the card" is the next press (1.6); the level kit gives the class next the turning outline
-  const b = makeBtn(words(D).keepCard, onKeep); b.classList.add('disc-keep', 'next'); box.querySelector('.disc-fact-row').append(b); return box; }
-// (21 Dec 2026) the card and its shade stand in the picture above Florence's band and never cover the band: the room is the space from the top of the
-// window to the top of the kit's band (each game's band has its own height, so it is measured); a band that is hidden or not at the bottom gives the
-// whole window. If the card is taller than that room, its picture is lowered (discovery.css) and then the whole card is made smaller in step, never
-// below 0.8, so that its words stay at 14 pixels or more; anything still too tall scrolls inside the shade rather than being cut off
-function roomAbove() { const b = document.querySelector('.band'), H = innerHeight; if (!b) return H; const r = b.getBoundingClientRect();
-  return r.height > 0 && r.top > H * 0.4 && r.top < H ? Math.floor(r.top) : H; }
-function fitCard(shade, box) { const room = roomAbove(); shade.style.bottom = `${innerHeight - room}px`; shade.style.setProperty('--disc-room', `${room}px`);
-  box.style.zoom = ''; const need = box.offsetHeight + 32, k = Math.max(0.8, Math.min(1, room / need)); if (k < 1) box.style.zoom = k.toFixed(3);
-  shade.style.overflow = need * k > room + 1 ? 'auto' : ''; }
-// shows the card large. fromGlass: it lifts from the glass and turns face up (the closing, or the map after a replay); otherwise it simply opens (from the book)
-function showCard(D, makeBtn, fromGlass) { return new Promise((res) => {
-  const shade = el('div', 'disc-shade disc-shade-card'), g = glassIn(), from = fromGlass && shown(g) ? lensOf(g) : null; let closing = false, watch = null;
-  const refit = () => fitCard(shade, box), stopFit = () => { removeEventListener('resize', refit); if (watch) watch.disconnect(); };
-  const close = async () => { if (closing) return; closing = true; stopFit();
-    if (from && !reduced()) { const r = box.getBoundingClientRect(); await box.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${from.x - (r.left + r.width / 2)}px, ${from.y - (r.top + r.height / 2)}px) scale(.06)`, opacity: 0.2 }], { duration: 500, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {}); if (g) pop(g, D, null); }
-    shade.remove(); res(); };
-  const box = cardBox(D, makeBtn, close); shade.append(box); host().append(shade);
-  refit(); addEventListener('resize', refit); const band = document.querySelector('.band'); if (band && typeof ResizeObserver !== 'undefined') { watch = new ResizeObserver(refit); watch.observe(band); }
-  shade.addEventListener('click', (e) => { if (e.target === shade && !from) close(); });
-  if (!from || reduced()) { box.querySelector('.disc-fact-back').remove(); if (fromGlass) sound.card(); return; }
-  if (g) g.classList.add('dg-give');
-  const r = box.getBoundingClientRect(), dx = from.x - (r.left + r.width / 2), dy = from.y - (r.top + r.height / 2);
-  box.animate([{ transform: `translate(${dx}px, ${dy}px) scale(.06)`, opacity: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 600, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished.then(async () => {
-    await box.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg)' }], { duration: 220, easing: 'ease-in' }).finished;
-    box.querySelector('.disc-fact-back').remove(); sound.card();
-    await box.animate([{ transform: 'rotateY(-90deg)' }, { transform: 'rotateY(0)' }], { duration: 240, easing: 'ease-out' }).finished;
-    if (g) g.classList.remove('dg-give'); }).catch(() => {});
-}); }
-
-export async function factCard(D, o = {}) {
-  check(D); expose(D); takeSound(o);
-  const st = read(D);
-  if (shareOf(D, st) < 0.75) { if (o.finished && !st.told) { st.told = 1; write(D, st); return 'closed'; } return 'none'; }
-  if (!unlocked(D, st, o.finished) || st.card || typeof document === 'undefined') return 'none';
-  st.card = 1; write(D, st);
-  await showCard(D, mk2(o.button), true);
-  return 'shown';
-}
-
-// ---- the discovery book (1.5) ----
+// ---- the discovery book (1.5): only what was found. Nothing in it says what is still open, or that anything is ----
 function openBook(D, O) {
   const old = document.querySelector('.disc-shade-book'); if (old) return;
-  const W = words(D), st = read(D), finished = !!(O.finished && O.finished()), btn3 = mk3(O.button), names = O.names || [];
+  const W = words(D), st = read(D), btn3 = mk3(O.button), names = O.names || [];
   const shade = el('div', 'disc-shade disc-shade-book'), book = el('div', 'disc-book'), head = el('div', 'disc-book-head');
   const close = () => { shade.remove(); document.removeEventListener('keydown', key); };
   const key = (e) => { if (e.key === 'Escape') close(); };
   head.append(el('h2', 'disc-book-title', esc(W.bookTitle)));
   const shut = btn3(W.closeBook, 'sun', close); shut.classList.add('disc-shut'); head.append(shut);
-  const levels = [...new Set(D.events.map((e) => e.level))].sort((a, b) => a - b), left = el('div', 'disc-col'), right = el('div', 'disc-col');
-  levels.forEach((lv, k) => { const sec = el('section', 'disc-level'); sec.append(el('h3', '', esc(names[lv] || '')));
-    const ul = el('ul'); for (const e of D.events.filter((x) => x.level === lv)) { const got = !!st.got[e.id];
-      ul.append(el('li', got ? 'is-found' : 'is-open', `<span class="disc-mark">${got ? kindPic(e.kind) : ''}</span><span class="disc-line">${esc(got ? e.why : e.clue)}</span>`)); }
+  const mine = D.events.filter((e) => st.got[e.id]), levels = [...new Set(mine.map((e) => e.level))].sort((a, b) => a - b), left = el('div', 'disc-col'), right = el('div', 'disc-col');
+  levels.forEach((lv, k) => { const sec = el('section', 'disc-level'); if (names[lv]) sec.append(el('h3', '', esc(names[lv])));
+    const ul = el('ul'); for (const e of mine.filter((x) => x.level === lv)) ul.append(el('li', 'is-found', `<span class="disc-mark">${kindPic(e.kind)}</span><span class="disc-line">${esc(e.why)}</span>`));
     sec.append(ul); (k < Math.ceil(levels.length / 2) ? left : right).append(sec); });
-  const place = el('div', 'disc-cardplace');
-  if (unlocked(D, st, finished)) { const b = el('button', 'disc-cardbtn', `<span class="disc-cardpic">${(D.card && D.card.pic) || ''}</span>`); b.type = 'button';
-    b.setAttribute('aria-label', (D.card && D.card.title) || ''); b.onclick = () => { shade.style.visibility = 'hidden'; showCard(D, (l, f) => btn3(l, 'sun', f), false).then(() => { shade.style.visibility = ''; }); }; place.append(b); }
-  else { const enough = shareOf(D, st) >= 0.75; place.append(el('div', 'disc-facedown'), el('p', 'disc-cardsays', esc(!finished && enough ? W.cardNotFinished : finished ? W.cardNeedsMore : W.cardNeedsBoth))); }
-  right.append(place);
   const body = el('div', 'disc-book-body'); body.append(left, right); book.append(head, body); shade.append(book); host().append(shade);
   shade.addEventListener('click', (e) => { if (e.target === shade) close(); }); document.addEventListener('keydown', key);
 }
 
-// ---- the game page (1.1): the "My discoveries" button, the glass on the map, the card after a replay, and the reset ----
+// ---- the game page (1.1): the "My discoveries" button, the glass on the map and the reset ----
 export function discoveries(D, O = {}) {
   check(D); expose(D); takeSound(O);
+  let openBtn = null; const see = () => { if (openBtn) openBtn.style.display = shareOf(D, read(D)) > 0 || (O.finished && O.finished()) ? '' : 'none'; };   // before the mission is finished the button is there only once something was found
   const api = {
     book() { if (typeof document !== 'undefined') openBook(D, O); },
     has: (id) => !!read(D).got[id],
     share: () => shareOf(D, read(D)),
-    reset() { forget(D); LAST = null; drawGlass(typeof document !== 'undefined' ? glassIn() : null, D); },
-    refresh() { if (typeof document === 'undefined') return Promise.resolve('none'); glass(D, { band: O.band }); const st = read(D);
-      if (!unlocked(D, st, O.finished && O.finished()) || st.card || document.querySelector('.disc-shade-card')) return Promise.resolve('none');
-      st.card = 1; write(D, st); return showCard(D, (l, f) => mk3(O.button)(l, 'sun', f), true).then(() => 'shown'); },
+    reset() { forget(D); LAST = null; drawGlass(typeof document !== 'undefined' ? glassIn() : null, D); see(); },
+    refresh() { if (typeof document !== 'undefined') glass(D, { band: O.band }); see(); return Promise.resolve('none'); },
   };
-  if (O.map && typeof document !== 'undefined') { const b = mk3(O.button)(words(D).myDiscoveries, 'small', () => api.book()); b.classList.add('disc-open'); O.map.prepend(b); }
+  if (O.map && typeof document !== 'undefined') { const b = mk3(O.button)(words(D).myDiscoveries, 'small', () => api.book()); b.classList.add('disc-open'); O.map.prepend(b); openBtn = b; see(); }
   return api;
 }

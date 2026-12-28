@@ -102,3 +102,16 @@ The four places with the full look are in `pictures/round-2/sheet-all.jpg`. The 
 The chapter repair plan (`../../mars-chapter/chapter-play/REPAIR-PLAN.md`, point 7) reports one click on the Water room that did nothing. **The cause was not found.** The new route `--route=room-clicks` of `levels/5-life-support-crisis/play.mjs` clicks the Heat room and the Water room 0, 100, 300, 600 and 1,200 milliseconds after the view of the base has come back, and once more at 0. Before the repair every one of the 24 clicks at the two sizes opened its room, with the level free, the step `base` and the ring under the pointer. The runs begin from the level's own `?at=air-repaired` and `?at=heat-repaired`, in which the storm's clock stands still.
 
 The repairs that the plan asks for in that case are in `level.js`. The rings of the rooms show only when the picture of the base has been drawn and the level is free. A press on a ringed room that opened nothing is remembered and acted on once, as soon as the level is free, within two seconds. After the repair all 24 clicks opened their rooms, and the level's straight play passed at 1366 by 768. The logs are `../../mars-chapter/chapter-play/pictures/repairs/room-clicks-before-*.log` and `room-clicks-after-*.log`.
+
+## Part 2 shared parts
+
+The shared parts of Part 2 (`docs/redesign/PART-2-SHARED-PLAN.md`) were joined into Mars Base on 27 December 2026. Every sentence comes from the writers' files unchanged, and `mars-chapter/shell/part2-check.mjs` compares them word for word.
+
+- **Rewards.** `game/rewards-data.js` holds the postcard, badge, stamp fact, career sentence, briefing and invitation in one object, `REWARDS`, with `DISCOVERIES` and `NAMES`. It loads nothing in 3D, because the Passport reads it. The pictures are in `game/rewards/`.
+- **Opening.** The shared briefing card replaced the game's own page, and the sentence about the keeper follows it.
+- **Creative play.** Mars Base Studio opens with the shared invitation and its optional challenge, and one spoken page follows.
+- **Ending.** The debrief, the questions, the reveal and the farewell go through `ending()`. The list of the ground's stripes moved to `hab/stripes.js`, so that the badge can be drawn without 3D.
+- **How the game opens.** The page waits for `playerReady`, then `howToOpen()` chooses between the title, the map, the rest of the ending, the three choices, the creative play (`?open=create`) and the question about a replay (`?open=replay`). A new player is offered "Start here" once.
+- **A finished mission.** The three choices, "My Discoveries" and "Replay Mission" are the shared ones. The Future Earth Explorer badge comes by itself in the reveal of the last of the eighteen missions.
+- **Whole play at 1280 by 720.** The sheet is `game/pictures/part2-whole-1280x720-20261227T141934/sheet.jpg`. It had no faults.
+- **At 1366 by 768.** Only the ending, the three choices, "My Discoveries" and the start of the creative play were played, without a fault. The whole game was not played at that size.

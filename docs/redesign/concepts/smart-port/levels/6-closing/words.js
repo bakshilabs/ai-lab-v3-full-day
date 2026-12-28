@@ -13,18 +13,13 @@ export const W = {
   first: 'Your first try', kept: 'What you kept',
   lead: 'I have three questions about today. There is no score. If you are not sure, press “Give me a hint”.',
   thanks: 'Thank you. Those were my three questions.',
-  // the module's own sentence for a card still face down (docs/redesign/SHARED-WORDS-BACKLOG.md item 9, written for every game)
-  closed: 'There is still a card lying face down in “My discoveries”. If you play parts again from the map and look closely, it can turn over.',
-  jobs: ['A harbour master decides which ship comes in, and when.', 'A crane driver lifts the boxes between the ship and the quay.', 'A lorry driver takes the boxes on to the shops and the hospital.'],
-  jobsSay: 'These are real jobs in a real port. People do them alongside the machines.',
-  next: 'Next',
+  goOn: 'Go on',   // E-after-questions of ../../game/PART-2-WORDS-WRITTEN.md
   photo: 'This one has come all the way down the tube from the city.',
   finn: 'Your box got there.',
   lamp: 'Kittiwake is leaving on the tide. Beacon will see her out. Click Beacon’s lamp to say goodnight.',
   end: 'Goodnight, Smart Port. Something is stirring across the river, but that is for another day.',
   world: 'Go to the map of the whole world',
   map: 'Go to the map of the port',
-  card: 'The box that fits everywhere',
   doNote: 'This is what you did today. The agents lifted, carried and loaded. You gave them their jobs, mended their message and chose what they had to ask.',
   empty: (name) => `You did not play ${name} this time.`,
 };

@@ -52,3 +52,16 @@ Not done: nothing of the plan is left out. One thing was seen and left alone, be
 
 - The small button of the three choices says "Open the dome map". In the closing that button used to go to the map of Mars, like the button beside it. It now goes to the dome's own map, through the new message `dome` that `game.js` understands.
 - The white sheet at the door of the dome stood at full strength for longer than 0.4 seconds. It now rises to 0.7 in 0.3 seconds, falls in 0.3 seconds, and is the pale green-white `#eef7ea`.
+
+## Part 2 shared parts
+
+The shared parts of Part 2 (`docs/redesign/PART-2-SHARED-PLAN.md`) were joined into Mars Farm on 27 December 2026. Every sentence comes from the writers' files unchanged, and `mars-chapter/shell/part2-check.mjs` compares them word for word.
+
+- **Rewards.** `game/rewards-data.js` holds the postcard, badge, stamp fact, career sentence, briefing and invitation in one object, `REWARDS`, with `DISCOVERIES` and `NAMES`. It loads nothing in 3D, because the Passport reads it. The pictures are in `game/rewards/`.
+- **Opening.** The shared briefing card replaced the game's own briefing page, once in each attempt.
+- **Creative play.** Greenhouse Studio opens with the shared invitation, which carries the optional challenge, and then gives its own tools.
+- **Ending.** The debrief, the questions, the reveal and the farewell go through `ending()`, so that a child who leaves part-way comes back to the same part.
+- **How the game opens.** The page waits for `playerReady`, then `howToOpen()` chooses between the title, the map, the rest of the ending, the three choices, the creative play (`?open=create`) and the question about a replay (`?open=replay`). A new player is offered "Start here" once.
+- **A finished mission.** The three choices, "My Discoveries" and "Replay Mission" are the shared ones. The Future Earth Explorer badge comes by itself in the reveal of the last of the eighteen missions.
+- **Whole play at 1280 by 720.** The sheet is `game/pictures/part2-1280x720-20261227-121907/sheet.jpg`. It had no faults.
+- **At 1366 by 768.** Only the ending, the three choices, "My Discoveries" and the start of the creative play were played, without a fault. The whole game was not played at that size.

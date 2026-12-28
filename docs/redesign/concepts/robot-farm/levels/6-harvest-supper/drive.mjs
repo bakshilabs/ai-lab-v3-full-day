@@ -37,7 +37,7 @@ export async function useRecord(page, name) { const rec = RECORDS[name]; await p
 
 // ---- the mouse ------------------------------------------------------------------------------------------------------------------------
 export const targets = (page) => page.evaluate(() => window.farm && window.farm.targets);
-export async function waitTarget(page, kind, i = 0, timeout = 30000) { const t0 = Date.now(); while (Date.now() - t0 < timeout) { const T = await targets(page); if (T && T[kind] && T[kind][i]) return T[kind][i]; await page.waitForTimeout(100); } throw new Error(`no target ${kind} ${i}`); }
+export async function waitTarget(page, kind, i = 0, timeout = 180000) { const t0 = Date.now(); while (Date.now() - t0 < timeout) { const T = await targets(page); if (T && T[kind] && T[kind][i]) return T[kind][i]; await page.waitForTimeout(100); } throw new Error(`no target ${kind} ${i}`); }
 // moves to the dead middle of a target in steps, presses and releases, with real pauses
 export async function clickAt(page, a, o = {}) { await page.mouse.move(a.x, a.y, { steps: o.steps ?? 8 }); await page.waitForTimeout(o.pause ?? 120); await page.mouse.down(); await page.waitForTimeout(60); await page.mouse.up(); }
 export async function click(page, kind, i = 0, o = {}) { const a = await waitTarget(page, kind, i, o.timeout); await clickAt(page, a, o); return a; }
@@ -59,3 +59,15 @@ export async function checkFirstLast(page) { return page.evaluate(() => [...docu
   else { ok = n[0] === f && (/the same at the end/.test(line) ? l === f : n.length === 2 ? l === f && f === n[1] : n[2] === l); }
   return { id, line, first: f, last: l, ok }; })); }
 export const sayText = (page) => page.evaluate(() => document.getElementById('say').textContent.trim());
+// ---- Florence's three questions (PART-2-PLAN.md section 5) ---------------------------------------------------------------------------------
+// answers them with the mouse: a hint and then the right answer; another answer and then the right one; the right answer. shot(name) takes a picture.
+// skip: the slot (1 to 3) at which "Skip the questions" is pressed. Gives back the first answers as ids, as the record keeps them
+export async function answerThree(page, shot = async () => {}, skip = 0) { const first = [];
+  for (let k = 1; k <= 3; k++) { await page.waitForFunction((n) => window.farm.step === `q${n}` && document.querySelectorAll('.dq-q').length === 1 && [...document.querySelectorAll('.dq-q .dq-ans')].every((x) => !x.classList.contains('rf-deal') || x.classList.contains('ready')), k, { timeout: 180000 });
+    const q = await page.evaluate(async () => (await import('./quiz.js')).current); if (q.length !== 3) throw new Error(`${q.length} questions in place of three`); const { right, ids, form } = q[k - 1], other = right === 0 ? 1 : 0;
+    await page.waitForTimeout(1200); await shot(`q${k}${form}-asked`); if (skip === k) { await click(page, 'qskip'); while (first.length < 3) first.push('skipped'); return first; }
+    if (k === 1) { await click(page, 'qhint'); await page.waitForTimeout(700); await shot(`q${k}${form}-hint`); }
+    const press = async (i) => { const a = (await targets(page)).answer; const t = a.find((x) => x.id === ids[i]); await clickAt(page, t); };
+    if (k === 2) { first.push(ids[other]); await press(other); await page.waitForTimeout(900); } else first.push(ids[right]);
+    await press(right); await page.waitForTimeout(3000); await shot(`q${k}${form}-answered`); await click(page, 'qsun', 0, { timeout: 60000 }); }
+  return first; }

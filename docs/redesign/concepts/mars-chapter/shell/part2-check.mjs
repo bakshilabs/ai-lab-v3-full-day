@@ -1,0 +1,14 @@
+// Compares every sentence of a game's game/rewards-data.js with the writers' files and the approved brief, word for word, and checks that its pictures exist.
+//   node part2-check.mjs [game folder ...]        with no name, the six Mars games and Community Planners
+// A sentence that stands in none of the files, or an empty one, is a fault. It reads no browser and changes nothing.
+import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
+const C = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), GAMES = ['community-planners', 'space-station', 'mars-landing', 'mars-base', 'mars-farm', 'mars-signal-crisis', 'mars-mayor'];
+const squash = (t) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim(), read = (f) => (fs.existsSync(f) ? squash(fs.readFileSync(f, 'utf8').replace(/^> ?/gm, '')) : '');
+const shared = [read(`${C}/explorer/WORDS-WRITTEN.md`), read(`${C}/mars-chapter/shell/WORDS-WRITTEN.md`), read(path.resolve(C, '../../briefs/mini-game-design-bible-part-2.txt'))]; let bad = 0;
+globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 }; globalThis.document = globalThis.document || { baseURI: 'http://x/' };
+for (const g of process.argv.slice(2).length ? process.argv.slice(2) : GAMES) { const f = `${C}/${g}/game/rewards-data.js`; if (!fs.existsSync(f)) { bad++; console.log(g, 'FAULT: no game/rewards-data.js'); continue; }
+  const M = await import(pathToFileURL(f).href), R = M.REWARDS, texts = [...shared, read(`${C}/${g}/WORDS-WRITTEN.md`), read(`${C}/${g}/game/WORDS-WRITTEN.md`)], flat = (v) => (v && typeof v === 'object' ? Object.values(v).flatMap(flat) : typeof v === 'string' && v.startsWith('<svg') ? [] : [v]), say = (n, v, must = true) => { const all = v ? flat(v) : []; if (!all.length || all.some((w) => !w)) { if (must) { bad++; console.log(g, 'FAULT: no words for', n); } return; } for (const w of all) { const at = texts.findIndex((t) => t.includes(squash(w))); if (at < 0) { bad++; console.log(g, `FAULT: ${n} is in no writer's file:`, w); } } };
+  say('title', M.titleWords ? M.titleWords() : R.title); say('line', R.line); say('fact', [R.fact.title, R.fact.text]); say('concept', R.concept); say('briefing', R.briefing); say('creative line', R.creative.line); say('challenge', R.creative.challenge, false); for (const n of (M.NAMES || []).slice(1)) say('name of a part', n);
+  for (const k of [R.small, R.cover, R.creative.invite]) { const p = path.resolve(C, g, 'game', k); if (!fs.existsSync(p)) { bad++; console.log(g, 'FAULT: no picture', k); } } if (!R.picture) { bad++; console.log(g, 'FAULT: no postcard'); }
+  console.log(g, 'read:', R.title, '|', R.concept, '|', (M.NAMES || []).slice(1).join(', ')); }
+console.log(bad ? `${bad} faults` : 'no faults'); process.exit(bad ? 1 : 0);

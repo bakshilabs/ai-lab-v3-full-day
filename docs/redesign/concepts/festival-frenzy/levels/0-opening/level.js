@@ -9,6 +9,8 @@ import { THREE, newScene, setScene, start, QS, cam, view, canvas, renderer, plat
 import { beep, jingle } from '../../../level-kit/sound.js';
 import { pages, hold, point } from '../../../instruct/instruct.js';
 import { glass } from '../../../discovery/discovery.js';
+import { briefing } from '../../../explorer/briefing.js';
+import { REWARDS } from '../../game/rewards-data.js';
 import { buildWorld } from '../../../city-streets/journey/world.js';
 import { worldState } from '../../../world/state.js';
 import { chapterSigns, MAP2, SIGN_AT2 } from '../../../world/signs2.js';
@@ -195,7 +197,7 @@ function buildGate() {
   sg.tick = (t, dt) => { ground.tick(t, dt); for (const m of moving) if (m.tick) m.tick(t, dt); alive.tick(t, dt); ringPulse(t); if (ST.round) drawRound(t); place(); };
   ground.lookout.clock('14:30');
 }
-const ringPulse = (t) => { if (ring) ring.scale.setScalar(1 + Math.sin(t * 3) * 0.04); };
+const ringPulse = (t) => { if (document.body.dataset.brief === 'on') { if (ring) ring.scale.setScalar(1); return; } if (ring) ring.scale.setScalar(1 + Math.sin(t * 3) * 0.04); };
 
 // ---- the layer's furniture: zones over Tip, the rope and the visitor; the white ring over the jars; the pole of flags; the round picture -------------
 const tipZone = zone('Tip', () => tipClick()), ropeZone = zone('the rope', () => openRope()), visZone = zone('visitor', () => askTip());
@@ -248,8 +250,12 @@ async function land() { ST.phase = 'land'; setStep('arrive-1'); setTray([]); say
   // Marlo hurries up from the Long Walk with her clipboard
   F.marlo.walk([P.marloIn, P.marlo0], 3.4); snd.flutter();
   await wait(1.6); F.marlo.stop(); F.marlo.at(P.marlo0[0], 0, P.marlo0[1]); F.marlo.face(toward(P.marlo0, EYE2) + 0.25); F.marlo.look(CAM0.eye);
-  glass(DISCOVERIES, { slip: 'top' }); showTitle(); readyAgain();
+  glass(DISCOVERIES, { slip: 'top' }); readyAgain();
+  await mission(); showTitle();
   await arrivePages(0); }
+// the shared mission briefing card, once in each attempt, over the gate where the journey ends (../../game/PART-2-PLAN.md section 4). The phase stays 'land'
+// while it shows, so that the joined game keeps its round corner button out of sight
+const mission = () => { ST.phase = 'land'; return briefing({ id: 'fest', text: REWARDS.briefing }); };
 
 // ---- the instruction run: two pages --------------------------------------------------------------------------------------------------------------------
 // a rectangle round a thing in the picture, for point(), kept wholly inside the picture
@@ -388,6 +394,7 @@ async function begin() {
     arr.finish(); setOff(); C.moveOn--; return; }
   // a step at the gate: the gate at once, the balloon already tied, no journey
   const fast = { fast: true }; glass(DISCOVERIES, { slip: 'top' }); ambience.set({ people: 20, evening: 0, stage: 'brass' });
+  if (at === 'arrive-1') await mission();   // a replay begins here
   if (at === 'arrive-1' || at === 'arrive-2') { await arrivePages(at === 'arrive-2' ? 1 : 0); return; }
   if (at === 'tip') { pagesLeftAt = performance.now(); toHello(); return; }
   if (at === 'jars') { pagesLeftAt = performance.now(); ST.phase = 'tip'; await meetTip(); return; }

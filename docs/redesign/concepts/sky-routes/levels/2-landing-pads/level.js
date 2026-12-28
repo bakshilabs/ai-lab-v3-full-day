@@ -13,6 +13,9 @@ import { inPlot, kindAt, groundAt, COLS, ROWS, SQ, POINTS } from '../../district
 import * as SKY from '../../district/sky-sound.js';
 const { bell, alert: alertSound, flap, whoosh } = SKY;
 import * as Mo from './model.js';
+import { glass, found } from '../../../discovery/discovery.js';
+import { DISCOVERIES } from '../../district/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';
 
 const PART = '2-landing-pads', KEY = 'skyroutes.v1';
 setPlace({ number: 3, town: 'Sky Routes', level: 'Landing Pads', label: 'This is a trial level. Its words are placeholders.' });
@@ -250,6 +253,24 @@ function speechTick() { for (const p of Object.values(speech)) { const off = !p.
 const headOf = (n) => (typeof SPEAK[n].head === 'function' ? SPEAK[n].head() : SPEAK[n].head);
 function bubble(n, up) { const p = speech[n], o = SPEAK[n]; p.up = up; if (up) { const h = headOf(n); p.pos.set(h[0], h[1] + (n === 5 ? 7 : 2.5), h[2]); } else p.pos.set(...o.at);
   p.el.classList.toggle('up', up); p.el.classList.toggle(o.cls, !up); p.line.visible = !p.hide && !up; }
+// ---- the four people the child can ask (game/PART-2-PLAN.md, section 5.2, stage 1) ------------------------------------------------------------------
+// The teacher, the pilot and the ranger already stand on the table for the events of the sending, so they are the ones who are asked; the baker is new. Over each head
+// stands a round yellow button with a speech bubble, before the first pad of a try is sent. A click opens that person's speech sign for 5 seconds, one sign at a time.
+// The three sentences are the town map's own (W.people in ../../game/game.js, word for word); the baker's is game/PART-2-WORDS-WRITTEN.md's.
+const bakerFig = child(s.g, { ...LOOKS.baker, k: BIG }, { at: [51, 0, 36], heading: -0.2 });
+const ASK = [{ id: 'teacher', f: teacherFig, text: 'Please keep the sky above our school quiet.' }, { id: 'pilot', f: pilotFig, text: 'Aeroplanes land over the meadow. They cannot stop for a drone.' },
+  { id: 'ranger', f: rangerFig, text: 'The herons nest on this lake.' }, { id: 'baker', f: bakerFig, text: 'The windows in Old Town lane are very close to the street. We like quiet.' }];
+const asked = new Set(); let askOpen = null;
+for (const a of ASK) { const p = a.f.group.position; a.at = [p.x, p.y + 7.9, p.z];
+  a.sign = plate(s, a.text, a.at, 'speech asksay'); a.sign.hide = true; a.sign.el.style.pointerEvents = 'none';
+  const e = a.el = document.createElement('button'); e.type = 'button'; e.className = 'askb'; e.dataset.k = a.id; e.dataset.pressShine = 'no'; e.setAttribute('aria-label', a.text);
+  e.innerHTML = '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4 5h18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H13l-6 5v-5H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="#fff" stroke="#1f2a44" stroke-width="2.6" stroke-linejoin="round"/><path d="M8 11.6h.01M13 11.6h.01M18 11.6h.01" stroke="#1f2a44" stroke-width="3.2" stroke-linecap="round"/></svg>';
+  view.append(e); e.onclick = () => { beep(660, 0.07); askOpen = { a, until: performance.now() + 5000 / SPEED }; a.f.wave(1.6); asked.add(a.id); if (asked.size === 2) found(DISCOVERIES, 'pads.people', { at: e }); }; }
+function askTick() { const on = (S.step === 'place' || S.step === 'send') && !S.locked && !S.sending && !S.held && !S.sel && S.pads.every((P) => !P.sent && !P.busy), r = view.getBoundingClientRect();
+  if (askOpen && (!on || performance.now() > askOpen.until)) askOpen = null;
+  for (const a of ASK) { a.el.hidden = !on || (askOpen && askOpen.a === a); a.sign.hide = !(askOpen && askOpen.a === a); if (on) { const q = spotOf(...a.at); a.el.style.left = `${q[0] - r.left}px`; a.el.style.top = `${q[1] - r.top}px`; }
+    if (!a.sign.hide) { const el = a.sign.el; el.style.marginLeft = ''; const b = el.getBoundingClientRect(), dx = Math.max(0, r.left + 8 - b.left) - Math.max(0, b.right - (r.right - 8)); if (dx) el.style.marginLeft = `${Math.round(dx)}px`; } } }
+
 // ---- the Depot, the eight sites with their rings and names, and the tray ----------------------------------------------------------------------
 const DEPOT_DOOR = [39, 0, -1.5];
 const depotSign = plate(s, 'The Depot. People can collect parcels here too.', [95, -0.6, -12], 'depot'); const depotLine = leader([45, 2.5, -9], [95, -0.6, -12]);
@@ -441,6 +462,7 @@ function setDown(P, note) { const id = P.anim + 1; glide(P, padAt(P), P.base[1] 
 function placeOn(P, n) {
   if (P.site === n) { putPad(P); return; }
   const before = Mo.walks(placedSites()); if (P.sent) clearSent(P);
+  if (P.site) { const q = spotOf(sites[n].x, sites[n].y + 0.5, sites[n].z); found(DISCOVERIES, 'pads.compare', { at: q }); }   // a pad that stood on one site is set on another, so the walk has been said for both
   clearPreview(P); P.site = n; if (!P.seq) P.seq = ++S.seqN; counts.decisions++;
   const pitch = 520 + 90 * placed().length; setDown(P, () => beep(pitch, 0.1));
   const after = Mo.walks(placedSites()); setSigns();
@@ -597,7 +619,7 @@ function showResult() {
   box.innerHTML = `<div class="rows">${rowsHtml(t.sites)}</div><div class="side"><div class="btns"></div><div class="tried"><b>Pads you have tried</b><div class="tryrow"><div class="chips">${S.tries.map((q, i) => `<button class="trybtn${i === S.shown ? ' on' : ''}" data-t="${i}" aria-pressed="${i === S.shown}">${esc(Mo.tryName(i))}</button>`).join('')}</div><div class="pager" hidden><button class="pg" data-d="-1">Earlier</button><button class="pg" data-d="1">More</button></div></div><p class="shown">${esc(Mo.siteList(t.sites))}</p></div></div>`;
   box.querySelector('.btns').append(btn('Keep these pads', 'sun', keep), btn('Move the pads and try again', '', again));
   for (const b of box.querySelectorAll('.trybtn')) b.onclick = () => { const i = +b.dataset.t; if (i === S.shown) return; beep(560, 0.06); showTry(i); };
-  ui({ step: 'What happened', say: Mo.resultSay(t.sites), tray: [box], wide: true }); setFlags(t.sites);
+  ui({ step: 'What happened', say: Mo.resultSay(t.sites), tray: [box], wide: true }); speakable(box.querySelector('.rows')); setFlags(t.sites);
   requestAnimationFrame(pager); chime();
   // the rows arrive one at a time, 0.35 seconds apart: the picture, then the sentence, then the mark, which draws itself with its own small sound
   const run = stage.run; document.querySelectorAll('.rrow').forEach((row, i) => { setTimeout(() => { if (run !== stage.run) return; row.classList.add('in');
@@ -628,7 +650,9 @@ function again() { beep(520, 0.06); $('view').parentElement.classList.remove('lp
   ui({ step: all ? 'Send the parcels' : 'Place 3 landing pads', say: words, tray: [] }); rings(); }
 
 // ---- keeping the pads, and the built town ---------------------------------------------------------------------------------------------------------
-function keep() { counts.moveOn++; const list = S.tries[S.shown].sites; writePads(list); built(list); }
+function keep() { counts.moveOn++; const list = S.tries[S.shown].sites;
+  { const now0 = Mo.results(list), rough = S.tries.some((t, i) => i !== S.shown && [Mo.results(t.sites)].some((r) => r.quiet.mark === 'p' || r.safe.mark === 'p')); if (now0.quiet.mark === 'g' && now0.safe.mark === 'g' && (asked.size >= 2 || rough)) found(DISCOVERIES, 'pads.needs', { at: document.querySelectorAll('.rrow')[1] }); }
+  writePads(list); built(list); }
 // the last spot of the dive of "Your pads are built" (after the played review): spots round the pad are tried in turn, lowest and nearest the old
 // direction first, and the first one wins where nothing at all stands between the camera and the pad, its rim and the visitor's last spot, nothing
 // stands within 5 units in front of the lens anywhere in the picture, and the camera's way down from above is open
@@ -696,7 +720,7 @@ function built(list) {
 
 // ---- the tick, the start, and the address for checking --------------------------------------------------------------------------------------------
 // the signs on the floor beside the board are kept inside the window: in a narrow window a sign slides inwards along its line (QUESTIONS.md 7)
-const floorSigns = () => [...document.querySelectorAll('.plate.depot, .plate.speech')];
+const floorSigns = () => [...document.querySelectorAll('.plate.depot, .plate.speech:not(.asksay)')];
 function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
   // a group's sign that would run under the band in a close view waits out of sight until the camera is back
   const only = CLOSE.k > 0.2 && S.sending ? Mo.SITES[S.sending.site].serves : null; const pills = [...document.querySelectorAll('.top > *')].map((q) => q.getBoundingClientRect());   // a sign that would sit under a pill at the top waits out of sight
@@ -740,7 +764,7 @@ function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
       const was = P.sendAt ? [own.cx + P.sendAt[0], own.cy + P.sendAt[1]] : null;
       const at = (was && clear(was) ? was : null) || spots.find(clear) || spots.find(([x, y]) => { const b = { l: x, r: x + w, t: y - 7, b: y + h + 6 }; return b.l > cr.left + 4 && b.r < cr.right - 4 && b.t > cr.top + 4 && b.b < cr.bottom - 4 && ![...discs.values()].some((q) => hits(b, q, 1)) && !done.some((q) => hits(b, q, 4)); }) || spots[0];
       const nod = parseFloat(getComputedStyle(P.sendSign.el).marginTop) || 0; P.sendAt = [at[0] - own.cx, at[1] - own.cy]; P.sendSign.el.style.translate = `${Math.round(at[0] - B0.l)}px ${Math.round(at[1] - B0.t + nod)}px`;   /* the nod still shows */ done.push({ l: at[0], r: at[0] + w, t: at[1], b: at[1] + h }); } } }
-s.tick = (t) => { S.tt = t; if (S.step !== 'result') flagG.visible = false; leanTick(now()); speechTick(); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const f of roomPeople) f.tick(t); for (const d of flying) d.tick(t); rings(t); limitSigns(); };
+s.tick = (t) => { S.tt = t; if (S.step !== 'result') flagG.visible = false; leanTick(now()); speechTick(); askTick(); bakerFig.tick(t); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const f of roomPeople) f.tick(t); for (const d of flying) d.tick(t); rings(t); limitSigns(); };
 // after the review: at most four signs on show at once. Speech comes first, then 'Send parcels here', then the name of the ring under a held pad,
 // then the walk signs (one that has just changed or is under the pointer before the others), and the Depot sign last
 function limitSigns() { let room = 4; const keep = (el, on) => { const ok = on && room > 0; if (ok) room--; el.style.visibility = ok ? '' : 'hidden'; };
@@ -785,7 +809,7 @@ window.sky.where = () => ({ fov: Math.round(cam.fov * 10) / 10, groups: Object.f
 const AT_STEP = QS.get('at'), PADS = (QS.get('pads') || '').split('').map(Number).filter((n) => n >= 1 && n <= 8).slice(0, 3);
 const TRIED = (QS.get('tried') || '').split(',').map((t) => t.split('').map(Number).filter((n) => n >= 1 && n <= 8)).filter((t) => t.length === 3);
 for (const t of TRIED) S.tries.push({ sites: t });
-const opening = ['A drone needs a safe place to land. The town can build 3 landing pads. There are 4 neighbourhoods, and 8 places a pad could go.', 'People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring, or click a pad and then click a ring.'];
+const opening = ['A drone needs a safe place to land. The town can build 3 landing pads. There are 4 neighbourhoods, and 8 places a pad could go.', 'People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring, or click a pad and then click a ring.', 'Four people are standing by places they care about. Click their speech buttons to ask them.'];
 if (AT_STEP === 'built' && PADS.length === 3) built(PADS);
 else if ((AT_STEP === 'send' || AT_STEP === 'result') && PADS.length === 3) {
   arrange(PADS); toSend(); ui({ step: 'Send the parcels', say: ['All 3 pads are placed. Now send the parcels: click \u201cSend parcels here\u201d beside each pad. To move a pad first, drag it, or click it and then click a ring.'], tray: [] });
@@ -804,4 +828,5 @@ for (const P of S.pads) { const at = () => P.base, free = () => movable(P) && !S
   lure(s.g, { r: PADR * 1.08, beam: 3, follow: at, can: () => free() && !P.site });
   lure(s.g, { r: PADR * 1.02, beam: 0, small: true, follow: at, can: () => free() && !!P.site }); }
 for (const st of sites) { if (!st) continue; lure(s.g, { x: st.x, y: st.y, z: st.z, r: 5.2, beam: 0, can: () => { const m = S.held || S.sel; return !!m && !S.pads.some((P) => P.site === st.n && P !== m); } }); }
-skyPress({ title: 'Landing Pads', press: '.trybtn, .pg', next: '.plate.send', off: (el) => el.classList.contains('trybtn') && el.classList.contains('on') });
+glass(DISCOVERIES, { slip: 'top' });
+skyPress({ title: 'Landing Pads', press: '.trybtn, .pg, .askb', next: '.plate.send', off: (el) => el.classList.contains('trybtn') && el.classList.contains('on') });

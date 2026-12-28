@@ -44,6 +44,13 @@ const sizes = async (p, where) => { const bx = await p.evaluate(() => window.bas
 async function watchFlight(p, name, shotsAt = [700, 1500]) { let least = 1e9; const t0 = Date.now(); let k = 0; while (Date.now() - t0 < 6000) { const ph = await phase(p); const [px, up] = await p.evaluate(() => [window.base.modelPx(), (window.base.modelAt() || [0, 0])[1]]); if (ph === 'flying' && up > 0.45) least = Math.min(least, px); /* in the air only, not lying on the grass */ if (k < shotsAt.length && Date.now() - t0 > shotsAt[k]) { await shot(p, `${name}-flight-${k + 1}`); k++; } if (ph !== 'flying' && Date.now() - t0 > 500) break; await sleep(80); }
   const lie = await p.evaluate(() => window.base.modelAt()); console.log(`   ${name}: the model was at least ${least} pixels tall in flight, and lies at ${JSON.stringify(lie)} (in the launcher's own units)`); if (least < 60) console.log(`   note: the model was ${least} pixels tall at its smallest`); }
 
+// a later attempt: the attempt's record is cleared as the shared replay does it, and the level opens with ?begin=lawn
+async function replay() { { const c = await ctx.newPage(); await c.goto(`http://localhost:${PORT}/${folder}/play.mjs`); await c.evaluate(() => { for (const k of Object.keys(localStorage)) if (/^rocketbase\.|attempt/.test(k)) localStorage.removeItem(k); }); await c.close(); }
+  const q = await open('&begin=lawn'); await q.waitForSelector('.brief-go', { state: 'visible', timeout: 90000 }); await sleep(1200); await shot(q, 'replay-brief');
+  if (await q.evaluate(() => !!document.querySelector('.plate.nexttown'))) fail('a replay shows the world map'); await press(q, '.brief-go'); await until(q, () => window.base.phase === 'pages', null, 30000); await sleep(2500); await shot(q, 'replay-told-1');
+  await press(q, '[data-instruct="last"], [data-instruct="next"]'); await sleep(900); await at(q, (await T(q)).tins.teal, 'the teal tin'); await sleep(900); await at(q, (await T(q)).patches.comet, 'the comet patch'); await sleep(600); await press(q, '#tray .btn.sun'); await sleep(600);
+  const rec = await q.evaluate(() => window.base.record()); console.log('   the record of the replay:', JSON.stringify(rec)); if (!rec || rec.colour !== 'teal' || rec.patch !== 'comet') fail('the replay does not write the record'); await q.close(); }
+
 try {
   if (ATS) {
     for (const a of ATS) { let done = false; for (let k = 1; k <= 3 && !done; k++) { try { const p = await open(`&at=${a}`);
@@ -52,6 +59,7 @@ try {
       if (opt('--probe')) { const [px, py] = opt('--probe').split(',').map(Number); console.log('   at', px, py, ':', JSON.stringify(await p.evaluate(([x, y]) => document.elementsFromPoint(x, y).slice(0, 6).map((e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${[...e.classList].join('.')}`), [px, py]))); }
       if (opt('--js')) console.log('   js:', JSON.stringify(await p.evaluate(opt('--js'))));
       await p.close(); done = true; } catch (e) { console.log(a, 'attempt', k, 'failed:', e.message.split('\n')[0]); } } } }
+  else if (args.includes('--replay')) { await replay(); }
   else {
     const p = await open();
     // the title: only the name and "Start"; the lawn has not been built behind it
@@ -64,6 +72,8 @@ try {
     await at(p, (await T(p)).sign, 'the sign "Rocket Base"'); let empty = 0, changed = 0; const w0 = await p.evaluate(() => window.base.words());
     for (let s = 1; s <= 16; s++) { await sleep(1000); const w = await p.evaluate(() => window.base.words()), ph = await phase(p); if (ph === 'ride' && !w) empty++; if (ph === 'ride' && w !== w0) changed++; if ([1, 3, 5, 7, 9, 11].includes(s) && ph === 'ride') await shot(p, `ride-${s}s`); if (ph !== 'ride') break; }
     console.log('   the band was empty during the ride', empty, 'times, and changed', changed, 'times'); if (empty || changed) fail('the band did not keep its one sentence during the ride');
+    // the briefing card stands over the lawn, once in each attempt
+    await until(p, () => window.base.phase === 'brief', null, 60000); await p.waitForSelector('.brief-go', { state: 'visible', timeout: 60000 }); await sleep(1200); await shot(p, 'brief'); await press(p, '.brief-go');
     await until(p, () => window.base.phase === 'pages', null, 60000); await sleep(1500); await shot(p, 'told-1'); await sizes(p, 'arrival'); await oneOutline(p, 'told-1');
     if (!QUICK) { const a0 = await p.evaluate(() => window.base.words() + '|' + window.base.bubble()); await sleep(30000); const a1 = await p.evaluate(() => window.base.words() + '|' + window.base.bubble()); console.log('   the page after 30 seconds:', a0 === a1 ? 'the same words' : `CHANGED to ${a1}`); if (a0 !== a1) fail('the words of the page changed'); }
     await press(p, '[data-instruct="last"], [data-instruct="next"]'); await sleep(900);
@@ -94,11 +104,13 @@ try {
     // --early: the second visit opens on the map; the sign is pressed the moment it shows, and "Skip the ride" is used
     { const q = await open(); await sleep(400); console.log('   the second visit opens on:', await q.evaluate(() => window.base.step)); if ((await T(q)).start) await at(q, (await T(q)).start, 'Start'); await until(q, () => { const d = document.querySelector('.plate.nexttown'); return !!(window.base.targets().signEarly && d && !d.getAnimations().some((a) => a.animationName === 'world-pop' && a.playState === 'running')); }, null, 120000); /* (21 Dec 2026) the sign shows only at the end of the arrival: wait until it is shown and its pop has finished */ await at(q, (await T(q)).signEarly, 'the sign, at once'); await sleep(1200); await shot(q, 'early-ride');
       const sk = await q.evaluate(() => !!document.querySelector('#tray .skip')); console.log('   "Skip the ride" offered:', sk); if (!sk) fail('no "Skip the ride"');
-      await press(q, '#tray .skip'); await until(q, () => window.base.phase === 'pages', null, 60000); await sleep(2500); await shot(q, 'early-landed');
+      await press(q, '#tray .skip'); await sleep(1500); if (await q.evaluate(() => !!document.querySelector('.brief-card'))) fail('the briefing card shows a second time in one attempt'); await until(q, () => window.base.phase === 'pages', null, 60000); await sleep(2500); await shot(q, 'early-landed');
       const si = await q.evaluate(() => !!document.querySelector('[data-instruct="skip"]')); console.log('   "Skip the instructions" offered:', si); if (si) { await press(q, '[data-instruct="skip"]'); await sleep(900); await shot(q, 'early-skipped'); } await q.close(); }
     // --back: the base map's signboard opens the level at the paint tins, with the child's own colour and patch on the rocket
     { const q = await open('&at=paint'); await sleep(3000); await shot(q, 'back-paint'); console.log('   back at the tins with', JSON.stringify(await q.evaluate(() => [window.base.state.colour, window.base.state.patch]))); await oneOutline(q, 'back at paint');
       await at(q, (await T(q)).tins.violet, 'the violet tin'); await sleep(2400); await shot(q, 'back-violet'); await q.close(); }
+    // --replay: a later attempt opens on the lawn, with the briefing card and without the title, the map or the ride; and the record is written
+    { await replay(); }
   }
   // the contact sheet, in order
   const cols = 4, cw = 400, ch = Math.round(cw * H / W);

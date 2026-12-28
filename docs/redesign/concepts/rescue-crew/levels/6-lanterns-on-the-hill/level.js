@@ -1,15 +1,15 @@
 // Lanterns on the Hill, level 6 of Rescue Crew and its closing (BRIEF.md), built on the shared valley (../../valley/), the level kit and the shared
 // modules (debrief, discovery, instruct, pressable). The station yard at 18:00: the people the child helped come up the hill with lanterns; the
 // station's Day Book on its crate opens as the Mission Debrief, with a second page of notes and the commander's mark; Florence asks her questions
-// (those whose level is in the record); the fact card turns over if enough was found; a banner carries the teacher's question; three wooden signs
-// name three jobs; and everyone says good night while a white light climbs the rocket stand far away. Every sentence is made from the record. Every
+// (those whose level is in the record); a banner carries the teacher's question; and everyone says good night while a white light climbs the rocket
+// stand far away. Every sentence is made from the record. Every
 // sentence comes from BRIEF.md or ../../WORDS-WRITTEN.md (W numbers); the sentences made from the brief's own patterns, and the missing ones, are
 // listed in ../../game/NEW-WORDS.md under "Lanterns on the Hill".
 import { $, btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
 import { THREE, setScene, start, QS, tw, cam, view, SPEED, ease, glide } from '../../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { hold } from '../../../instruct/instruct.js';
-import { glass, factCard } from '../../../discovery/discovery.js';
+import { glass } from '../../../discovery/discovery.js';
 import { use, board, question } from '../../../debrief/debrief.js';
 import { cornerButton } from '../../../pressable/pressable.js';
 import { DISCOVERIES } from '../../valley/discoveries.js';
@@ -22,11 +22,17 @@ import { alive } from '../../valley/alive.js';
 import * as PIC from './pics.js';
 import { makeScene } from './scene.js';
 
-const PART = '6-lanterns-on-the-hill', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
+// ?seg= plays a piece of the closing for the game's ending (../../game/PART-2-PLAN.md section 7.2):
+//   no ?seg=        the whole closing, which the signboard and the leader's link open; it sends 'end', and 'next' on its last button
+//   ?seg=debrief    the lanterns, the Day Book, the Mission Debrief and its notes, and the questions; it sends 'debriefed' when "Florence has three questions"
+//                   is pressed and 'asked' when the button after the questions is pressed. ?seg=debrief&at=q1 starts at the first question
+//   ?seg=farewell   everyone already in the yard, the class's question on the banner, and good night; it sends 'end' and 'next' as the whole closing does
+const PART = '6-lanterns-on-the-hill', AT = QS.get('at'), SEG = QS.get('seg'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 // a record for checking the level alone: ?record=sample | poor | none, and ?record=notriage (the ready-made day without Triage Desk)
 { const r = QS.get('record'); if (r) { record.useSample(r === 'notriage' ? 'sample' : r);
   if (r === 'notriage') { try { const v = JSON.parse(localStorage.getItem(record.KEY) || '{}'); delete v.triage; localStorage.setItem(record.KEY, JSON.stringify(v)); } catch (e) { /* the ready-made day */ } } } }
 setPlace({ number: 11, town: 'Rescue Crew', level: 'Lanterns on the Hill', label: '' });
+const tell = (what) => { try { if (FRAMED) window.parent.postMessage({ rescueCrew: what, part: PART }, '*'); } catch (e) { /* played by itself */ } };
 const sleep = (sec) => new Promise((r) => setTimeout(r, sec * 1000 / SPEED));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -46,9 +52,7 @@ const W = {
   floClass: 'This question is for your whole class. Talk about it with your teacher.',
   underBanner: 'Think of Tally. Who was in charge today, and why?',
   goodNightBtn: 'Say good night',
-  jobs: { sam: 'An emergency call handler answers the telephone when someone needs help, and finds out what is really happening.',
-    juno: 'A search and rescue volunteer goes out in all weathers to find people and bring them home.',
-    lin: 'A community nurse visits people in their homes and makes sure they are well.' },
+  afterSay: 'Those were my three questions. I have something for you to keep.', afterGo: 'Go on',                    // E-after-say, E-after-questions (../../game/PART-2-WORDS-WRITTEN.md)
   ifeRocket: 'That is the rocket stand. They are testing something up there tomorrow. They will want someone who knows when to look first.',
   goodNight: 'Good night, Commander. The valley is warm tonight.',
   toMap: 'Go to the world map', playAgain: 'Play again', mapWords: 'Valley map',                                       // W2, W1
@@ -138,7 +142,7 @@ Object.assign(s, { eye: [...X.CAMS.yard.eye], at: [...X.CAMS.yard.at], fov: X.CA
 for (const [n, p] of Object.entries(X.VIS)) life.add(p.root, 'thing', (ev) => { p.wave(1.6); p.look([cam.position.x, cam.position.y, cam.position.z]); clearTimeout(p.lt); p.lt = setTimeout(() => p.look(null), 1800); if (ev === 'click') { p.smile(2); SOUND.hm(); } if (n === 'pop' && ev === 'click') SOUND.flap(); });
 
 // ---- the state -----------------------------------------------------------------------------------------------------------------------------------------
-const ST = { step: 'start', stamped: false, quiz: [], closed: false, board: null, page: null, held: false, signedOnce: false, ended: false };
+const ST = { step: 'start', stamped: false, quiz: [], board: null, page: null, held: false, signedOnce: false, ended: false };
 
 // ---- the layer over the picture: a box of 1280 by 528 picture pixels, scaled to the picture -----------------------------------------------------------
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; };
@@ -158,12 +162,10 @@ html(book, `<i class="lh-plate"></i><span class="lh-cover">${PIC.emblem(record.g
 book.addEventListener('click', (e) => { e.stopPropagation(); if (ST.step === 'book') openBook(); });
 // Captain Ife's bubble
 const bub = el('div', 'rc-bubble lh-bubble'); bub.hidden = true; box.append(bub);
-// the banner, and the three job signs
+// the banner
 const banner = el('div', 'lh-banner'); banner.hidden = true; html(banner, `<div class="lh-cloth"><p class="lh-banner-words"></p></div><p class="lh-under"></p>`); box.append(banner);
 banner.querySelector('.lh-banner-words').textContent = W.banner; banner.querySelector('.lh-under').textContent = W.underBanner;
 banner.dataset.toy = ''; banner.addEventListener('pointerenter', () => { banner.classList.remove('lh-sway'); void banner.offsetWidth; banner.classList.add('lh-sway'); SOUND.flap(); });
-const signs = Object.fromEntries(['sam', 'juno', 'lin'].map((n) => { const g = el('div', 'lh-sign'); g.append(el('p', 'lh-sign-words', W.jobs[n]), el('i', 'lh-sign-post')); g.hidden = true; g.dataset.toy = '';
-  g.addEventListener('pointerenter', () => { g.classList.remove('lh-nod'); void g.offsetWidth; g.classList.add('lh-nod'); SOUND.creak(); }); g.addEventListener('click', () => { g.classList.remove('lh-nod'); void g.offsetWidth; g.classList.add('lh-nod'); SOUND.creak(); }); box.append(g); return [n, g]; }));
 
 // ---- speech: Captain Ife's bubble above her head ------------------------------------------------------------------------------------------------------
 function bubbleSay(words) { bub.replaceChildren(el('p', 'lh-bub-words', words)); bub.hidden = false; SOUND.hm(); P.ife.nod(); placeBubble(); }
@@ -325,7 +327,7 @@ function q3() { const O = R.override, first = O.first || O.decisions, fb = first
 const QUESTIONS = () => [HAS.search && q1, HAS.triage && q2, HAS.override && q3].filter(Boolean).map((f) => f());
 
 async function toQuestions(from = 0, then) {
-  if (ST.step === 'questions' || ST.step.startsWith('q')) return; moveOn();
+  if (ST.step === 'questions' || ST.step.startsWith('q')) return; moveOn(); if (SEG === 'debrief') tell('debriefed');
   if (ST.board) ST.board.el.hidden = true; if (notesEl) notesEl.hidden = true; for (const b of view.querySelectorAll('.dq-big')) b.remove();
   left.replaceChildren(); setTray([]); SOUND.rustle(); book.hidden = true; await runQuestions(from, then); }
 async function runQuestions(from = 0, then) {
@@ -336,39 +338,34 @@ async function runQuestions(from = 0, then) {
     if (then) { then(q.id); then = null; }
     const a = await pr; ST.quiz.push({ question: q.id, answer: a }); saveClosing(); if (a === 'skipped') break; }
   if (list.length) moveOn();   // the questions' own buttons ("Next question", "Go on" or "Skip the questions") count as one press that moves on
-  glass(DISCOVERIES, { show: true }); ST.step = 'card'; await factCardStep(); }
+  if (SEG === 'debrief') { afterQuestions(); return; }
+  glass(DISCOVERIES, { show: true }); await teacherQuestion(); }
+// in the piece ?seg=debrief one button ends the piece, with the camera still on the yard; the postcard follows on the game's own page
+function afterQuestions() { ST.step = 'asked'; toCam(X.CAMS.yard, 1.2); say([W.afterSay]); const go = btn(W.afterGo, 'sun', () => { go.disabled = true; moveOn(); tell('asked'); }); setTray([go]); }
 // a first answer is a decision, counted when it is clicked
 document.addEventListener('click', (e) => { const a = e.target.closest('.dq-ans'); if (a && !a.disabled && !document.querySelector('.dq-q .dq-ans.is-other, .dq-q .dq-ans.is-meant')) decide(); }, true);
 
-// ---- step 5: the fact card ----------------------------------------------------------------------------------------------------------------------------------------
-async function factCardStep() {
-  let r = 'none'; try { r = await factCard(DISCOVERIES, { finished: true, button: (label, onClick) => btn(label, 'sun', () => { moveOn(); onClick(); }) }); } catch (e) { /* the card is a small extra */ }
-  ST.closed = r === 'closed'; await teacherQuestion(); }
-
-// ---- step 6: the teacher's question on the banner -------------------------------------------------------------------------------------------------------------------
+// ---- step 5: the teacher's question on the banner -------------------------------------------------------------------------------------------------------------------
 async function teacherQuestion() {
   ST.step = 'question'; setTray([]); busy(true); await toCam(X.CAMS.whole, 2); busy(false);
   banner.hidden = false; placeLayer(); banner.classList.add('lh-unroll'); SOUND.flap(); say([W.floClass]);
   setTray([btn(W.goodNightBtn, 'sun', () => goodNight())]); }
 
-// ---- steps 7 and 8: three jobs, and good night ------------------------------------------------------------------------------------------------------------------------
+// ---- step 6: good night ------------------------------------------------------------------------------------------------------------------------
 async function goodNight() {
   if (ST.ended) return; ST.ended = true; moveOn(); setTray([]); say([]); banner.classList.remove('lh-unroll'); banner.classList.add('lh-roll'); SOUND.flap();
-  ST.step = 'jobs'; busy(true); await sleep(0.5); banner.hidden = true;
-  // the people of the good night walk to their places near the camera while the three signs rise (PROUD-PLAN item 14)
-  tw(2.4, (k) => X.gather(k));
-  for (const [n, g] of Object.entries(signs)) { g.hidden = false; g.classList.add('lh-rise'); SOUND.crunch(); await sleep(0.25); }
-  placeLayer(); await sleep(1.1);
+  ST.step = 'night'; busy(true); await sleep(0.5); banner.hidden = true;
+  // the people of the good night walk to their places near the camera (PROUD-PLAN item 14)
+  tw(2.4, (k) => X.gather(k)); await sleep(0.75);
   // everyone lifts their lantern; Mr Finch, last, lifts his flask an inch; Maple stands, ears up, and looks to the north-east
   Object.entries(X.VIS).forEach(([n, p], i) => setTimeout(() => { if (p !== X.VIS.finch && !X.GATHER[n]) p.cheer(2.4); }, i * 60)); for (const n of X.CREW) if (!X.GATHER[n]) P[n].wave(2.2);  // the seven in GATHER are walking (round 2 item 1) [0, 200, 420].forEach((t) => setTimeout(() => SOUND.clink(), t));
   await sleep(1.3); tw(0.6, (k) => { X.flask.position.y = 0.86 + 0.08 * ease(k); });
   await sleep(2.0);
-  // then the camera comes close: the signs go, so that nothing covers a face; Captain Ife speaks of the rocket stand on the left, its light on the right
-  for (const g of Object.values(signs)) g.hidden = true; X.faceLamp.intensity = 4; await toCam(X.CAMS.near, 2.2); V.maple.lie(false); V.maple.at(...X.st(X.GATHER.maple[0], 0, X.GATHER.maple[1])).face(X.GATHER.maple[2]); SOUND.woof('task'); V.maple.wagNow && V.maple.wagNow();
+  // then the camera comes close; Captain Ife speaks of the rocket stand on the left, its light on the right
+  X.faceLamp.intensity = 4; await toCam(X.CAMS.near, 2.2); V.maple.lie(false); V.maple.at(...X.st(X.GATHER.maple[0], 0, X.GATHER.maple[1])).face(X.GATHER.maple[2]); SOUND.woof('task'); V.maple.wagNow && V.maple.wagNow();
   tw(4, (k) => X.climb(ease(k))); busy(false);
-  ST.step = 'end'; try { if (FRAMED) window.parent.postMessage({ rescueCrew: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ }
+  ST.step = 'end'; tell('end');
   await hold([W.ifeRocket], IFE_HOLD); bubbleHide();
-  if (ST.closed) { ST.step = 'end-closed'; const cw = (DISCOVERIES.words || {}).closedCard; await hold([W.goodNight, cw], HOLD); ST.step = 'end'; }
   say([W.goodNight]); X.S.setTime(18, 5); jingle(); saveClosing(true);
   setTray([btn(NEXT || (FRAMED ? W.toMap : W.playAgain), 'sun', () => { moveOn(); try { if (FRAMED) window.parent.postMessage({ rescueCrew: 'next', part: PART }, '*'); else location.href = location.pathname; } catch (e) { location.href = location.pathname; } })]); }
 
@@ -376,12 +373,6 @@ async function goodNight() {
 function placeLayer() {
   if (!book.hidden) { const [x, y] = proj(new THREE.Vector3(...X.CRATE_TOP)); pos(book, x - 75, y - 52); }
   if (!banner.hidden) { const [x, y] = proj(X.w(0.8, 6.6, 0.4)); pos(banner, clamp(x - 430, 12, 1268 - 860), clamp(y - 40, 10, 200)); }
-  // each sign stands near its person; the row is then pushed apart so that no sign covers another
-  const row = Object.entries(signs).filter(([, g]) => !g.hidden).map(([n, g]) => { const p = P[n].root.position; const [x, y] = proj(new THREE.Vector3(p.x, p.y, p.z).add(new THREE.Vector3(0, 0, 0.9)));
-    return { g, w: g.offsetWidth, h: g.offsetHeight, x: x - g.offsetWidth / 2, y: 520 - g.offsetHeight }; }).sort((a, b) => a.x - b.x); // planted in the snow along the foot of the picture, in its lowest third (PROUD-PLAN item 14)
-  if (row.length) { const gap = 14, total = row.reduce((s2, r) => s2 + r.w, 0) + gap * (row.length - 1); const mid = row.reduce((s2, r) => s2 + r.x + r.w / 2, 0) / row.length;
-    let x = clamp(mid - total / 2, 8, 1272 - total); for (const r of row) { r.x = Math.max(r.x, x); x = r.x + r.w + gap; }
-    const over = x - gap - 1272; if (over > 0) row.forEach((r) => { r.x -= over; }); for (const r of row) pos(r.g, Math.max(8, r.x), r.y); }
   placeBubble(); }
 s.tick = (t, dt) => { V.tick(t, dt, cam.position); for (const p of Object.values(X.VIS)) p.tick(t, dt); placeLayer(); };
 window.addEventListener('resize', () => { fit(); });
@@ -391,14 +382,15 @@ window.addEventListener('resize', () => { fit(); });
 // ---- the round map button, the discovery glass, what can be pressed ------------------------------------------------------------------------------------------------------
 if (!FRAMED) cornerButton({ into: view, icon: 'map', says: W.mapWords, label: W.mapWords, buttonClass: 'btn sun', map: () => { location.href = '../../game/index.html'; } });
 glass(DISCOVERIES, { slip: 'top' });
-clickLevel({ press: '.lh-daybook, .lh-stamp, .lh-ring', next: '.lh-daybook', notNext: '.lh-turn', off: (e) => (e.matches('.lh-daybook') && ST.step !== 'book'), title: ['Rescue Crew', 'Lanterns on the Hill'] });
+if (SEG) document.body.dataset.seg = SEG;   // in the ending the glass is out of sight until the farewell (level.css), as ../../../explorer/explorer.css has it on the game's page
+clickLevel({ press: '.lh-daybook, .lh-stamp, .lh-ring', next: '.lh-daybook', notNext: '.lh-turn', off: (e) => (e.matches('.lh-daybook') && ST.step !== 'book'), title: SEG === 'farewell' ? false : ['Rescue Crew', 'Lanterns on the Hill'] });   // the farewell opens with the banner where the title would stand
 
 // ---- what a play script may read -----------------------------------------------------------------------------------------------------------------------------------------
 const centre = (e) => { if (!e || e.hidden || e.closest('[hidden]')) return null; const r = e.getBoundingClientRect(); if (r.width < 2) return null; return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; };
 const targets = new Proxy({}, { get(o, key) { const [a, b] = String(key).split(':');
   if (a === 'book') return centre(book); if (a === 'card') return centre(view.querySelector(`.dq-card[data-card="${b}"]`)); if (a === 'big') return centre(view.querySelector('.dq-big'));
   if (a === 'stamp') return centre(notesEl && notesEl.querySelector('.lh-stamp')); if (a === 'ring') return centre(notesEl && notesEl.querySelector('.lh-ring'));
-  if (a === 'sign') return centre(signs[b]); if (a === 'person') { const p = X.VIS[b] || P[b]; if (!p) return null; const v = p.head.getWorldPosition(new THREE.Vector3()).project(cam), r = view.getBoundingClientRect(); return [Math.round(r.left + (v.x + 1) / 2 * r.width), Math.round(r.top + (1 - v.y) / 2 * r.height)]; }
+  if (a === 'person') { const p = X.VIS[b] || P[b]; if (!p) return null; const v = p.head.getWorldPosition(new THREE.Vector3()).project(cam), r = view.getBoundingClientRect(); return [Math.round(r.left + (v.x + 1) / 2 * r.width), Math.round(r.top + (1 - v.y) / 2 * r.height)]; }
   return null; } });
 const columnsNow = () => (notesEl ? Object.fromEntries([...notesEl.querySelectorAll('.lh-col')].map((c) => [c.dataset.answer, c.querySelectorAll('.lh-slip').length])) : null);
 window.rescue = { get step() { return ST.step === 'debrief' && view.querySelector('.dq-big') ? 'debrief-card' : ST.step; }, counts: C, targets, state: ST, part: PART,
@@ -429,8 +421,7 @@ async function jump(at) {
       if (m[2] === 'hint') document.querySelector('.dq-hint').click();
       if (m[2] === 'other') document.querySelectorAll('.dq-q .dq-ans')[q.right === 0 ? 1 : 0].click();
       if (m[2] === 'yes') document.querySelectorAll('.dq-q .dq-ans')[q.right].click(); }); return; }
-  if (at === 'card') { toCam(X.CAMS.book, 0.1); book.hidden = true; ST.step = 'card'; return factCardStep(); }
   if (at === 'question') { book.hidden = true; return teacherQuestion(); }
-  if (at === 'jobs' || at === 'end' || at === 'end-closed') { book.hidden = true; ST.closed = at === 'end-closed'; await teacherQuestion(); return goodNight(); }
+  if (at === 'night' || at === 'end') { book.hidden = true; await teacherQuestion(); return goodNight(); }
 }
-if (AT) jump(AT); else setTimeout(() => arrive(), 250);
+if (AT) jump(AT); else if (SEG === 'farewell') { X.arrive(1); teacherQuestion(); } else setTimeout(() => arrive(), 250);

@@ -139,3 +139,16 @@ Two last changes followed on the same day. The rows of the corner tray are now 1
 
 - `station/level.js`: `seen: `spacestation.${id}.told`` became `seen: runKey('spacestation', `spacestation.${id}.told`)`.
 - `levels/1-cargo-catch/level.js`: `seen: 'spacestation.cargo.told'` became `seen: runKey('spacestation', 'spacestation.cargo.told')`.
+
+## Part 2 shared parts
+
+The shared parts of Part 2 (`docs/redesign/PART-2-SHARED-PLAN.md`) were joined into Space Station on 27 December 2026. Every sentence comes from the writers' files unchanged, and `mars-chapter/shell/part2-check.mjs` compares them word for word.
+
+- **Rewards.** `game/rewards-data.js` holds the postcard, badge, stamp fact, career sentence, briefing and invitation in one object, `REWARDS`, with `DISCOVERIES` and `NAMES`. It loads nothing in 3D, because the Passport reads it. The pictures are in `game/rewards/`.
+- **Opening.** The shared briefing card comes after the hatch, and the spoken page that held the briefing before has gone.
+- **Creative play.** Station Studio opens with the shared invitation and its optional challenge. The studio's own idea card still holds the same sentence, because the child may open it again there.
+- **Ending.** The debrief, the questions, the reveal and the farewell go through `ending()`.
+- **How the game opens.** The page waits for `playerReady`, then `howToOpen()` chooses between the title, the map, the rest of the ending, the three choices, the creative play (`?open=create`) and the question about a replay (`?open=replay`). A new player is offered "Start here" once.
+- **A finished mission.** The three choices, "My Discoveries" and "Replay Mission" are the shared ones. The Future Earth Explorer badge comes by itself in the reveal of the last of the eighteen missions.
+- **Whole play at 1280 by 720.** The sheet is `game/pictures/part2-straight-1280x720-20261227-124757/sheet.jpg`. It had no faults.
+- **At 1366 by 768.** Only the ending, the three choices, "My Discoveries" and the start of the creative play were played, without a fault. The whole game was not played at that size.

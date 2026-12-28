@@ -41,19 +41,6 @@ html, body { background: #161a30; }
 .count i b.on { background: var(--child); border-color: #1f2a44; box-shadow: 0 0 6px var(--child); }
 .count.bump { animation: bump .4s ease; } @keyframes bump { 40% { transform: scale(1.06); } }
 
-/* the cards of the people who do this work: not buttons, no yellow, no button shadow */
-.jobs { display: flex; gap: 10px; flex: 1 1 auto; min-width: 0; }
-.job { flex: 1 1 0; min-width: 0; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px 9px; background: #fbf7ec; border: 2px solid #c9b994; border-radius: 12px; font: 600 15px/1.27 var(--ui-body); color: var(--ui-ink); transition: transform .2s; cursor: default; }
-.job svg { flex: none; width: 46px; height: 46px; }
-.job:hover { transform: translateY(-3px) rotate(-.6deg); }
-.job.tilt { animation: tilt .45s ease; } @keyframes tilt { 30% { transform: rotate(-2deg) translateY(-3px); } 70% { transform: rotate(1.5deg); } }
-/* with the job cards, Florence's words take the first row and the cards with the button the second, so that nothing is squeezed */
-.band.jobsband { height: auto; min-height: 206px; padding-top: 8px; padding-bottom: 10px; }
-.band.jobsband .say { flex: 1 1 100%; max-width: 900px; font-size: 17px; padding: 7px 16px 8px; }
-.band.jobsband .tray { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; }
-.band.jobsband .tray > .btn { align-self: center; flex: none; }
-@media (max-width: 1100px) { .band.jobsband .say { font-size: 16px; } .job { font-size: 14px; } .job svg { width: 36px; height: 36px; } }
-
 /* the end of the chapter, over the world map */
 /* (it sits over the empty sea at the bottom right, so that no town is under it) */
 .chapter { right: 18px; bottom: 18px; max-width: min(420px, 36%); font-size: 24px !important; padding: 12px 20px 14px; background: rgba(20, 24, 48, .82); border: 2px solid color-mix(in srgb, var(--child) 70%, white); border-radius: 18px; box-shadow: 0 0 30px color-mix(in srgb, var(--child) 40%, transparent);

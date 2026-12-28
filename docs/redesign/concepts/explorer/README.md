@@ -96,6 +96,26 @@ On the site with join codes it asks `/api/me` for the learner's id. When another
 
 `word('W-found-list')` gives the text of one id. The writer's text goes into `words-written.js` and nowhere else. A word that is not written yet gives an empty text and an error in the console, so that a child never sees an id, a bracket or a stand-in, and `words-check.mjs` fails until every word is there. Only Eco Town's concept label, `W-concept-eco`, is missing now; Eco Town's director asks for it as `R-concept`. Where the brief gave a word and the writer wrote a plainer one, the writer's is used.
 
+## The mission briefing card
+
+`await briefing({ id: 'robot', text: REWARDS.briefing })` from `briefing.js` shows the card over the game's own place, after its opening journey, and resolves when the child presses its button. It resolves at once if this attempt has had its briefing. The attempt is marked at the press, so a child who leaves before pressing meets the card again, and a replay shows it again. While it shows, `<body>` carries `data-brief="on"`; a game that draws lures in its picture stops them while that is there, and a game that gives its picture a fixed strip for Florence's band lets the picture fill the page.
+
+`node briefing-demo/check.mjs` checks the words, and `NODE_PATH=$(npm root -g) node briefing-demo/shots.mjs` takes the pictures and proves what the card does.
+
+## The Explorer Passport
+
+`passport.js` lays the Passport over a map. Both maps call it, and no game does.
+
+```js
+import { openPassport, passportButton, passportAsked } from '../explorer/passport.js';
+tools.append(passportButton({ chapter: 1 }), musicButton);        // the round booklet button, to the left of the music button
+if (passportAsked()) openPassport({ chapter: 1 });                // the start page opens the map with ?passport=1
+```
+
+It reads the same records as the maps' ticks and writes nothing. It gets a mission's postcard, cover, badge and fact from that game's `game/rewards-data.js`, and shows the button for the book of discoveries when that file also exports `DISCOVERIES` and `NAMES`. `rewards-ready.js` lists the missions whose `rewards-data.js`, `postcard-s.jpg` and `cover-s.jpg` are there, so that no missing file is asked for. **Run `node passport/ready.mjs` after a game's rewards have been added.** Until then that mission shows plain paper in place of its picture and cannot be pressed.
+
+`art/explorer-badge.mjs` takes the Future Earth Explorer badge's picture from the map of Earth. `passport/shots.mjs` takes the Passport's pictures and checks them, and makes `passport/sheet.jpg`.
+
 ## Checking
 
 From this folder:
@@ -106,5 +126,7 @@ node player-check.mjs                                          # two learners in
 NODE_PATH=$(npm root -g) node player-browser-check.mjs         # the same in a real browser, with the page that loads again
 node done-agree.mjs                                            # the catalogue against the start page; --strict lets nothing wait
 node words-check.mjs                                           # fails while a word is missing
+node passport/ready.mjs --check                                # fails when the list of missions that the Passport can show is out of date
+NODE_PATH=$(npm root -g) node passport/shots.mjs               # the Passport's pictures and checks
 node apply-pending.mjs --check                                 # whether the waiting edits still fit
 ```

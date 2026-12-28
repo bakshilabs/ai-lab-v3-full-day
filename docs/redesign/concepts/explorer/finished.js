@@ -4,7 +4,8 @@
 //     rewards     the game's REWARDS, for "My Discoveries"
 //     mapWord     the words of the small button, where another button of the same screen opens another map; without it the button has the shared words
 //     also: into, words, names and openBook (for the book of what was found), onDiscoveries (only a notice that the button was pressed), passport (a concept label of the game's own)
-//   askReplay({ id, D, keys, onReplay })   "Start a new game" on a game's own map: the same question and the same new attempt; a promise of true or false
+//   askReplay({ id, D, keys, onReplay })   "Start a new game" on a game's own map: the same question and the same new attempt; a promise of true or false.
+//     The question speaks of the things the child has created only when the game's creative play is built (creativeMade in catalogue.js); a game's own words.replayAsk always wins
 // It grew out of ../mars-chapter/shell/finished.js. The Mars games' older calls, by `prefix`, still work.
 import { $ } from '../level-kit/shell.js';
 import { wordsWith, WORDS } from './words.js';
@@ -15,7 +16,7 @@ import { reveal, bookOf, conceptOf } from './reveal.js';
 
 export const PASSPORT = Object.fromEntries(MISSIONS.map((m) => [m.prefix, WORDS[m.concept]]));   // the AI concept labels by prefix, as the Mars games ask for them
 
-export async function askReplay(o) { const W = wordsWith(o.words), row = rowOf(o); const yes = await ask({ into: o.into || $('view'), text: W.replayAsk, yes: W.replayYes, no: W.replayNo }); if (!yes) return false;
+export async function askReplay(o) { const W = wordsWith(o.words), row = rowOf(o), text = row && !row.creativeMade && !(o.words && o.words.replayAsk) ? W['W-sh-replay-plain'] : W.replayAsk; const yes = await ask({ into: o.into || $('view'), text, yes: W.replayYes, no: W.replayNo }); if (!yes) return false;
   if (row) mission(row.id).replay({ D: o.D, keys: o.keys || [] }); else newAttempt(o.prefix, o.D, o.keys || []); if (o.onReplay) o.onReplay(); return true; }
 
 export function finishedChoices(o) { const W = wordsWith(o.words), into = o.into || $('view'), row = rowOf(o), c = cover(into, 'ms-finished'), s = el('div', 'ms-sheet ms-choices'), away = () => c.away();

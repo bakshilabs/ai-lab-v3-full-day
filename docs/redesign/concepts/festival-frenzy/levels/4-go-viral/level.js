@@ -10,6 +10,7 @@ import { THREE, newScene, setScene, start, QS, cam, view, canvas, tw, wait, rend
 import { chime, jingle } from '../../../level-kit/sound.js';
 import { pages, hold, ghost, point } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
+import { speakable, speaker } from '../../../explorer/speak.js';   // the speaker buttons on the sheets that hold a whole sentence (../../game/PART-2-PLAN.md section 6)
 import { DISCOVERIES } from '../../ground/discoveries.js';
 import { KIND, ROOMS } from '../../ground/layout.js';
 import { PLANS, stageOf } from '../../ground/tip.js';
@@ -64,7 +65,7 @@ const desk = el('div', 'desk'); el('div', 'wood', '', desk);
 const pauseBtn = still(btn(W.pause, 'sun pause', () => togglePause())); desk.append(pauseBtn); pauseBtn.hidden = true;
 const slatBox = el('div', 'slats', '', desk);
 const slatEl = {}; const NUMS = [];
-for (let i = 0; i < 5; i++) { const n = el('div', 'num', String(i + 1), slatBox); n.style.top = `${i * 67}px`; NUMS.push(n); }
+for (let i = 0; i < 5; i++) { const n = el('div', 'num', String(i + 1), slatBox); NUMS.push(n); }
 const PIC = { luna: 'loop', badgers: 'brass', pixelTent: 'games', pizzaWheel: 'food', climbingWall: 'sport' };
 function slatHtml(p) { return `<span class="pic">${kindSvg(KIND_OF[p], 34)}</span><span class="nm"><b>${NAME[p]}</b><i>${placeOf(p, D.lunaStage)}</i></span>`; }
 // a ring of three chalked arrows: the left word up to the top word, the top word down to the right word, and the right word back to the left word
@@ -150,7 +151,7 @@ const RC = new THREE.Raycaster(), NDC = new THREE.Vector2();
 function hidByPeople(p, pts) { const w = view.clientWidth, h = view.clientHeight;
   for (const [sx, sy] of pts) { NDC.set(sx / w * 2 - 1, -(sy / h * 2 - 1)); RC.setFromCamera(NDC, cam); if (RC.intersectObjects([marlo.root, tip.root], true).length) return true; } return false; }
 function layout() { const w = view.clientWidth, h = view.clientHeight;
-  L.deskX = w - 16 - 320; L.deskY = 8; Object.assign(desk.style, { left: `${L.deskX}px`, top: `${L.deskY}px` });
+  fitSlats(h); L.deskX = w - 16 - 320; L.deskY = 8; Object.assign(desk.style, { left: `${L.deskX}px`, top: `${L.deskY}px` });
   // (round 3) the three round pictures, 108 pixels across, in a row at the top ending 12 pixels left of the desk
   const rr = L.deskX - 12; L.round = 108; Object.assign(rounds.style, { left: `${rr - 3 * L.round - 2 * 8}px`, top: '8px' });
   for (const c of roundC) Object.assign(c.style, { width: `${L.round}px`, height: `${L.round}px` });
@@ -185,7 +186,9 @@ function layout() { const w = view.clientWidth, h = view.clientHeight;
   if (whyEl) placeWhy(); }
 
 // ---- the slats: drawn in the desk's order; dragged, or clicked then clicked -----------------------------------------------------------------------
-const SLAT_H = 64, SLAT_GAP = 3;
+// (Part 2 repairs) on a low screen the slats are 60 pixels high instead of 64, so that the loop's words on the chalk stand clear of "Hold this plan and count" under them
+let SLAT_H = 64; const SLAT_GAP = 3;
+function fitSlats(h) { const v = h < 560 ? 60 : 64; if (v === SLAT_H && NUMS[4].style.top) return; SLAT_H = v; desk.style.setProperty('--slat-h', `${v}px`); NUMS.forEach((n, i) => { n.style.top = `${yOf(i)}px`; }); drawSlats(); }
 const yOf = (i) => i * (SLAT_H + SLAT_GAP);
 for (const p of ['luna', 'badgers', 'pixelTent', 'pizzaWheel', 'climbingWall']) { const b = still(el('button', 'slat', '', slatBox)); b.type = 'button'; b.dataset.place = p; b.dataset.instructTry = ''; b.setAttribute('aria-label', NAME[p]); slatEl[p] = b;
   b.addEventListener('pointerdown', (e) => slatDown(e, p)); }
@@ -249,7 +252,9 @@ function putBack() { if (S.busy) return tooEarly(); pressed(); const to = copyDe
 // ---- step 6: Florence's two plans --------------------------------------------------------------------------------------------------------------
 function miniDesk(d) { return `<svg class="mini" viewBox="0 0 60 64" aria-hidden="true">${d.order.map((p, i) => `<rect x="2" y="${2 + i * 12}" width="56" height="10" rx="2" fill="#f4ead6" stroke="#8a6440" stroke-width="1"/><rect x="2" y="${2 + i * 12}" width="10" height="10" rx="2" fill="${KIND[KIND_OF[p]].colour}"/>${p === 'luna' ? `<rect x="16" y="${5 + i * 12}" width="${d.lunaStage === 'main' ? 36 : 20}" height="4" rx="2" fill="#7b52c9"/>` : ''}`).join('')}</svg>`; }
 function planCards() { return [['share', W.tryShare], ['room', W.tryRoom]].map(([k, words]) => { const d = PLANS[k], c = el('div', 'pcard', `${miniDesk(d)}<span class="lv">${horn(3 - MEGA.indexOf(d.megaphone))}<span>${W.lever[MEGA.indexOf(d.megaphone)]}</span>${d.secondShow ? '<i class="two">2</i>' : ''}</span>`, null);
-  const b = still(btn(words, 'sun', () => tryPlan(k))); c.append(b); return c; }); }
+  const b = still(btn(words, 'sun', () => tryPlan(k))); c.append(b);
+  // the plan's name is on its button, which speakable() passes over, so the button is named here and is read with the word for how loudly Tip shouts
+  const h = speaker({ read: () => [b, c.querySelector('.lv > span')] }); c.prepend(h); return c; }); }
 function askFlorence() { if (S.busy) return tooEarly(); pressed(); S.plansAsked = true; REC.askedFlorence = true; save(); C.decisions++; stand(W.plans); setStep('plans'); deskTray(); }
 function tryPlan(k) { if (S.busy) return tooEarly(); pressed(); const d = copyDesk(PLANS[k]), moved = d.lunaStage !== D.lunaStage; D = d; drawSlats(); boardShow(); drawControls(); if (moved) actsCross(); C.decisions++; firstActed(); changed('child'); }
 
@@ -361,7 +366,7 @@ async function trend(o = {}) { S.mode = 'trend'; setBusy(true); stand(W.page1);
   // beat 3: the streams turn to the Little Stage until 150 are there
   setStep('trend-3'); snd.whoosh(); ambience.set({ people: 300 }); await wait(4); setBusy(false); setNext(null); await held(W.beat3);
   setStep('surge'); }
-async function loopStep() { S.mode = 'loop'; setStep('loop'); chalk.hidden = false; layout(); bub.textContent = W.marlo; bub.hidden = false; marlo.talk && marlo.talk(1.6); snd.creak();
+async function loopStep() { S.mode = 'loop'; setStep('loop'); chalk.hidden = false; layout(); bub.textContent = W.marlo; bub.hidden = false; speakable(bub); marlo.talk && marlo.talk(1.6); snd.creak();
   stand(W.clickTop); drawSlats(); markNext(); }
 async function loopWhy() { pressed(); firstActed(); S.chosen = 'luna'; drawSlats(); const words = whyWords('luna', 0, liveAt('luna')); whyEl = el('div', 'why', '<p></p>'); whyEl.querySelector('p').textContent = words; whyEl.dataset.for = 'luna'; placeWhy();
   found(DISCOVERIES, 'viral.why', { at: rectXY(slatEl.luna) }); setStep('why'); bub.hidden = true; S.mode = 'why'; setNext(null); await held(words); closeWhy(); S.chosen = null; drawSlats(); await deskPages(); }

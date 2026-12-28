@@ -1,0 +1,14 @@
+// NODE_PATH=$(npm root -g) node explorer-badge.mjs: takes the Future Earth Explorer badge's picture from the shared world scene (docs/redesign/PART-2-SHARED-PLAN.md, section 1.5) and saves
+// explorer-badge.png beside this file, 512 by 512: the map of Earth from straight above, every town finished, with the red disc of Mars at the top right of the sky.
+// ?badge=1 (world-map.js) hides the signs, the band and the buttons. The badge's notched edge is not in the picture: badgeCanvas() in ../reveal.js draws it.
+import { createServer } from 'node:http'; import { readFile, writeFile } from 'node:fs/promises'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module'; import { MISSIONS } from '../catalogue.js';
+const { chromium } = createRequire(import.meta.url)('playwright'), HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../../..'), OUT = process.argv[2] ? path.resolve(process.argv[2]) : path.join(HERE, 'explorer-badge.png');
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg' };
+const server = createServer(async (q, r) => { try { const p = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!p.startsWith(ROOT)) throw 0; const b = await readFile(p); r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); } catch (e) { r.writeHead(404); r.end(); } });
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); let good = false; const b = await chromium.launch({ timeout: 180000 });
+for (let t = 1; t <= 3 && !good; t++) { const c = await b.newContext({ viewport: { width: 1280, height: 1024 } }); try { const p = await c.newPage(); p.setDefaultTimeout(300000);
+  await p.goto(`http://127.0.0.1:${server.address().port}/concepts/world/index.html?badge=1&nogo&chapter=3&worlddone=${MISSIONS.map((m) => m.id)}`); await p.waitForFunction(() => window.world && !window.world.rising && window.world.sky && window.world.sky.over); await p.waitForTimeout(4000);
+  const big = await p.screenshot({ type: 'png', clip: { x: 128, y: 0, width: 1024, height: 1024 }, timeout: 300000 }), q = await c.newPage();
+  const data = await q.evaluate(async (src) => { const i = new Image(); i.src = src; await i.decode(); const n = document.createElement('canvas'); n.width = n.height = 512; const x = n.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 512, 512); return n.toDataURL('image/png').split(',')[1]; }, `data:image/png;base64,${big.toString('base64')}`);
+  await writeFile(OUT, Buffer.from(data, 'base64')); good = true; console.log(`made ${OUT}`); } catch (x) { console.log(`try ${t} failed: ${x.message.split('\n')[0]}`); } await c.close(); }
+await b.close(); server.close(); process.exit(good ? 0 : 1);

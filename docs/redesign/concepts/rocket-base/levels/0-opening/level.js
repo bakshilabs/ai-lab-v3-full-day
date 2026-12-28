@@ -4,7 +4,8 @@
 // built once, when the convoy arrives, and never behind the title screen or the map. Every sentence comes from BRIEF.md or ../../WORDS-WRITTEN.md
 // (W1 to W3); the few places where no sentence is written use the nearest written one and are listed in ../../game/NEW-WORDS.md.
 // ?at=<name> opens one step alone (title, map, ride, told-1, paint, patch, ordinary, passed, asked, unusual, idea, end); ?speed=N plays the animations
-// faster, for checking only; ?next=<words> names the last button inside the joined game; ?record=none never writes to the device.
+// faster, for checking only; ?begin=lawn is a real play that starts on the launch lawn, with no title, no map and no ride (a later attempt, after
+// "Replay Mission"); ?next=<words> names the last button inside the joined game; ?record=none never writes to the device.
 import { says, setTray, btn, setPlace } from '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, QS, cam, view, plate, drawSky, tw, wait, SPEED } from '../../../level-kit/stage.js';
 import { beep, jingle } from '../../../level-kit/sound.js';
@@ -17,6 +18,9 @@ import { chapterSigns, MAP2 } from '../../../world/signs2.js';
 import { arrive as arriveMap, mapLook } from '../../../world/arrive.js';
 import { titleBeat } from '../../../world/title.js';
 import { DISCOVERIES } from '../../base/discoveries.js';
+import { briefing } from '../../../explorer/briefing.js';
+import { mission } from '../../../explorer/record.js';
+import { REWARDS } from '../../game/rewards-data.js';
 import * as REC from '../../base/record.js';
 import { BANDS } from '../../base/mats.js';
 import { PATCHES, patchTexture } from '../../base/rocket.js';
@@ -71,7 +75,7 @@ const STEPS = ['title', 'map', 'ride', 'told-1', 'paint', 'patch', 'ordinary', '
 const RIDE_KEY = 'rocketbase.ride.seen';
 const store = { get(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }, set(k) { try { localStorage.setItem(k, '1'); } catch (e) { /* the level still plays */ } } };
 // the title shows on a new game only: once the ride has been seen, the level opens on the world map and offers "Skip the ride"
-const at = STEPS.includes(AT_) ? AT_ : (store.get(RIDE_KEY) ? 'map' : 'title'), JOURNEY = ['title', 'map', 'ride'].includes(at);
+const LAWN = QS.get('begin') === 'lawn' && !AT_, at = STEPS.includes(AT_) ? AT_ : LAWN ? 'land' : (store.get(RIDE_KEY) ? 'map' : 'title'), JOURNEY = ['title', 'map', 'ride'].includes(at);
 const NOWRITE = !!AT_ && AT_ !== 'paint' || QS.get('record') === 'none';
 setPlace({ number: 12, town: W.game, level: W.level, label: '' });
 { const lb = document.getElementById('label'); if (lb) lb.hidden = true; }
@@ -99,7 +103,7 @@ const still = (b) => { b.dataset.pressOwn = ''; b.dataset.press = 'quiet'; b.dat
 let nextEl = null;
 function setNext(b) { if (nextEl === b) return; if (nextEl) still(nextEl); nextEl = b || null; if (b) { delete b.dataset.pressOwn; delete b.dataset.press; delete b.dataset.pressShine; delete b.dataset.pressRing; b.classList.add('next'); } }
 const sp = () => { const e = document.createElement('span'); e.className = 'act-sp'; return e; };
-const fadeEl = el('div', 'rb-fade');
+const fadeEl = el('div', 'rb-fade'); if (LAWN) { fadeEl.style.transition = 'none'; fadeEl.style.opacity = '1'; }
 const zone = (label, fn) => { const b = el('button', 'zone'); b.type = 'button'; b.setAttribute('aria-label', label); b.hidden = true; still(b); b.onclick = (e) => { e.stopPropagation(); fn(e); }; return b; };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, mix3 = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k);
 const smooth = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
@@ -188,7 +192,7 @@ function ensureLawn() { if (ST.lawnBuilt) return; ST.lawnBuilt = true;
 function toLawn() { ensureLawn(); setScene(L.s); cam.near = 0.1; cam.far = 900; start(); }
 
 // ---- the arrival: the fade, the camera settling at a child's eye height in one move, Imani stepping forward ----------------------------------------
-async function land() { ST.phase = 'land'; setStep('told-1'); setTray([]); sayNow([W.ride]);
+async function land() { ST.phase = 'land'; setStep('told-1'); setTray([]); sayNow(LAWN ? [] : [W.ride]);
   if (hum) hum.level(0.0001, 1.2);
   fadeEl.style.transition = 'opacity .5s'; fadeEl.style.opacity = '1'; await new Promise((r) => setTimeout(r, 520 / SPEED));
   toLawn(); if (!sea) { sea = loop('sea'); sea.level(0.1, 1.5); }
@@ -205,7 +209,17 @@ async function land() { ST.phase = 'land'; setStep('told-1'); setTray([]); sayNo
 function ringRect(obj, pad = 12) { const b = boxPx(obj), vr = view.getBoundingClientRect(), x0 = Math.max(30, b.x - pad), y0 = Math.max(30, b.y - pad), x1 = Math.min(view.clientWidth - 30, b.x + b.w + pad), y1 = Math.min(view.clientHeight - 30, b.y + b.h + pad);
   return { x: vr.left + (x0 + x1) / 2, y: vr.top + (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; }
 let ringT = 0;
-async function toldPages() { ST.phase = 'pages'; setNext(null);
+// while the briefing card shows, Imani stands at its right and Tomas, whose half face would show there, stands behind it; both come back when the card has gone
+let cardHome = null;
+async function besideCard(on) { const I = L.imani.root, M = L.tomas.root, turn = (o) => Math.atan2(CAM0.eye[0] - o.x, CAM0.eye[2] - o.z);
+  if (on) cardHome = [I.position.clone(), M.position.clone(), I.rotation.y, M.rotation.y];
+  const [ideg, mdeg] = (QS.get('beside') || '47,16').split(',').map(Number), at2 = (d, g, y) => { const [x, z] = L.spot(d, g); return new THREE.Vector3(x, y, z); }, a = [I.position.clone(), M.position.clone(), I.rotation.y, M.rotation.y];
+  const b = on ? [at2(3.9, ideg, a[0].y), at2(5.4, mdeg, a[1].y)] : cardHome; if (on) b.push(turn(b[0]) + 0.1, a[3]);
+  await tw(0.8, (q) => { const e = smooth(q); I.position.lerpVectors(a[0], b[0], e); M.position.lerpVectors(a[1], b[1], e); I.rotation.y = lerp(a[2], b[2], e); M.rotation.y = lerp(a[3], b[3], e); }); }
+async function toldPages() { setNext(null);
+  // the mission briefing, once in each attempt, over the lawn where the ride ends (game/PART-2-PLAN.md section 4); it resolves at once when it has been read
+  if (!mission('rock').briefed()) { ST.phase = 'brief'; sayNow([]); bubble(null); await besideCard(true); await briefing({ id: 'rock', text: REWARDS.briefing }); await besideCard(false); }
+  ST.phase = 'pages';
   const list = [{ say: [W.told1], show: () => { setStep('told-1'); bubble('imani', W.imani1);
     // (round 4: small faults) the ring round Kestrel waits until the level's title has faded, so that the ring never runs through the title
     const me = ++ringT; const ring = () => { if (me !== ringT) return; if (document.querySelector('.press-title:not(.gone)')) { setTimeout(ring, 200); return; } point(() => ringRect(L.B.rocket.root, 10)); placeBubble(); }; ring(); },
@@ -323,6 +337,7 @@ if (JOURNEY) {
 if (JOURNEY) glass(DISCOVERIES, { show: false });
 
 async function begin() {
+  if (at === 'land') { await land(); return; }
   if (JOURNEY) {
     ST.phase = 'map'; setTray([]);
     arr = arriveMap({ THREE, scene: wg, world, signs: (id) => signs[id], state: WS, wait: at === 'title', note: (f) => beep(f, 0.12),
