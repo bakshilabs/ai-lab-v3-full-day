@@ -15,7 +15,7 @@ export const REWARDS = {
   badge: { slug: 'energy-engineer', title: 'Energy Engineer', career: 'Energy engineers design systems that balance electricity generation, storage and demand.', colour: '#b8683a', picture: 'rewards/badge.png' },
   fact: { title: 'The Power Beneath Your Feet', text: 'Deep under the ground there are rocks and fluids that hold natural heat. A fluid is something that can flow, such as water. In suitable places, engineers can use this heat to make electricity. This is called geothermal energy, which means energy from the heat of the Earth.', picture: 'rewards/fact.jpg' },
   concept: 'Forecasts and uncertainty',
-  briefing: 'The city needs electricity day and night. Florence can predict what might happen, but the weather and people\'s needs can change. Can you keep the city powered?',
+  briefing: 'The city needs electricity day and night. The Forecaster guesses what might happen, but the weather and people\'s needs can change. Can you keep the city powered?',
 };
 export const KEYS = ['powercity.v1'];   // what a replay clears; the list of finished levels and the first answers to the questions are inside it
 export const NAMES = ['Welcome to Power City', 'Demand Detective', 'Weather Watch', 'Battery Boss', 'Grid Balancer', 'Blackout Challenge', 'Lights On'];
