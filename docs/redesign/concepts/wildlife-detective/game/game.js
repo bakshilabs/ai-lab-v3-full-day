@@ -644,6 +644,8 @@ function readyBefore(n) { const r = {}; const seen = ['jetty', 'footbridge', 'ri
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
 if (jump >= 0 && jump < N) { if (!QS.has('keep')) writeRecord(readyBefore(jump)); writeDone(Array.from({ length: jump }, (_, k) => k)); played = doneOf(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
 else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) { writeRecord(readyBefore(mapAt + 1)); writeDone(Array.from({ length: mapAt + 1 }, (_, k) => k)); } showMap(); }
+// ?open=replay, from the Explorer Passport, asks the shared question over the finished map, as "Start a new game" does
+else if (QS.get('open') === 'replay' && m.everComplete()) { showMap(); startAgain(); }
 else { played = doneOf(); if (has(6) && rescued(readRecord()) && !m.isComplete()) m.complete(DISCOVERIES);   // a child who won The Rescue Plan before there were rewards (section 6)
   if (endingWaits('wild') || (m.isComplete() && m.stage() === 'farewell')) { setScene(empty); runEnding(); }
   else if (!played.includes(0)) { setScene(empty); beginGame(); } else showMap(); }

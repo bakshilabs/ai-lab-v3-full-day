@@ -2,6 +2,18 @@
 
 The owner asked on 17 December 2026 for notes to be saved about updates that can be made later. This page lists them in one place. It is a list of possibilities and known faults, not a plan: nothing here is done until the owner asks for it. The full record behind each point is in the file named beside it.
 
+## Left open by the release of 28 December 2026 (Part 2, first stage)
+
+- **Rescue Crew, Override Room:** the list of earlier answers shows a tick or cross without its label "Using the evidence", so "in time" can stand beside a cross and "10 minutes late" beside a tick. A design agent should decide.
+- **Briefing cards** hide a character's face in Rescue Crew and Robot Farm.
+- **Wildlife Detective:** question 3 shows Buoy 3 with five lamps while level 3 shows none; the postcard's kingfisher is left of centre; the water's black blotches under software 3D have not been seen on a real graphics card.
+- **Passport:** the white words under the map's round button are small and faint; Eco Town and City Streets are empty places until they have rewards.
+- **Sky Routes:** "Florence's three questions" may lose its turning outline under the pointer.
+- **Space Station** says "Keep my postcard" and has its own replay question; the other games share one wording.
+- **Mars Base:** the closing question lies over the lamp and gauge. **Mars Farm:** the map button covers part of the first storm card. **Operation Surprise:** the finished map still asks the child to click a tag with a yellow face.
+- **Power City's `part2-check.mjs`** still expects the brief's own briefing sentence.
+- Smaller overlaps named by the levels' own checks are in `docs/redesign/part-2-join/release-check/*/REPORT.md`.
+
 ## Work done on 21 December 2026 (in the working copy, not released)
 
 The owner said "All" to the three kinds of work in these notes. The sections below still describe the games as they are on the live sites. This section says what has been repaired in the working copy since, and what is still open there. Each game's own account is the section "Round 4: small faults" in its `game/NOTES.md`.

@@ -21,6 +21,8 @@
 /* the lamps sit at the slip's lower right corner, beside the short last line, so that the links can hang higher */
 .ov-slip .rc-slip { position: relative; }
 .ov-slip .rc-lamps { position: absolute; right: 12px; bottom: 7px; margin: 0; }
+/* release check, 28 Dec 2026: the words keep clear of the lamps: an empty space as wide as the lamps and their words ends the last line, and goes on to a line of its own when the line is full */
+.ov-slip .rc-slip-words::after { content: ''; display: inline-block; width: 150px; height: 1em; vertical-align: bottom; }
 .ov-slip.in { animation: ov-slide .55s ease-out; }
 @keyframes ov-slide { from { transform: translateY(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
 

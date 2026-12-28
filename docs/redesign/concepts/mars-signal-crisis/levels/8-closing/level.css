@@ -4,3 +4,5 @@
 .cl-board .dq-pic canvas, .dq-big .dq-pic canvas { width: 100% !important; height: auto !important; display: block; } .cl-board .dq-text { font-size: 17px; line-height: 1.25; }
 .cl-hand { position: absolute; z-index: 6; transform: translate(-50%, -50%); filter: drop-shadow(0 4px 5px rgba(20,28,48,.4)); }
 .view .dq-board canvas, .view .dq-q canvas, .view .dq-big canvas, .view .cl-hand canvas { position: static; inset: auto; display: block; } .cl-q.dq-q { top: 10px; max-width: 1150px; }
+/* release check, 28 Dec 2026: Florence's band is 110 pixels high while a question is open, so the picture reaches down to it */
+html body[data-dq="on"] #view { bottom: 110px; }

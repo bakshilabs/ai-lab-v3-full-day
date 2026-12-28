@@ -483,6 +483,8 @@ function readyBefore(n) { const r = { colour: 'sky', done: Array.from({ length: 
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
 if (jump >= 0 && jump < N) { writeRecord(readyBefore(jump)); played = doneOf(readRecord()); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
 else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) writeRecord(readyBefore(mapAt + 1)); showMap(); }
+// ?open=replay, from the Explorer Passport, asks the shared question over the finished map, as "Start a new game" does
+else if (QS.get('open') === 'replay' && m.everComplete()) { showMap(); startAgain(); }
 else { played = doneOf(readRecord());
   // a child who finished Blackout Challenge before there was a postcard, and had not seen the closing, goes on to the ending
   if (played.includes(5) && !played.includes(6) && !m.isComplete()) m.complete(DISCOVERIES);

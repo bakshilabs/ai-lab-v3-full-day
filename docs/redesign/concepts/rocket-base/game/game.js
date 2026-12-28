@@ -388,6 +388,8 @@ else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1);
 else begin();
 // what opens (PART-2-PLAN.md section 10.2, without the three choices, which are stage 2)
 async function begin() { played = readDone();
+  // ?open=replay, from the Explorer Passport, asks the shared question over the finished map, as "Start a new game" does
+  if (QS.get('open') === 'replay' && mine.everComplete()) { showMap(); startAgain(); return; }
   if (has(5) && !has(6) && !mine.isComplete()) { keepColour(); mine.complete(DISCOVERIES); }   // a child who launched Kestrel before there was a postcard: the ending follows
   if (endingWaits('rock')) { setScene(empty); runEnding(); return; }
   if (has(0)) { showMap(); return; }

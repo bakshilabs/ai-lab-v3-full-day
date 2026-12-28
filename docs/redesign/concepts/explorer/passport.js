@@ -56,7 +56,7 @@ export function openPassport({ into = $('view'), chapter = 1 } = {}) {
   // ---- a mission's page: the sheet of "My Discoveries", with the owner's two other choices under the badge ----
   async function open(id) { const m = MISSIONS.find((x) => x.id === id), x = await load(m); if (!x || one || api.closed) return; host = el('div', 'pp-mission'); inside.style.visibility = 'hidden'; sheet.append(host); api.mission = id; const { R, D, names } = x;
     one = reveal({ ...R, id, prefix: undefined, into: host, stamped: hasStamp(id), again: { passport: word(m.concept), openBook: bookOf({ D, names }) } });
-    const at = (how) => { const u = pageOf(m); u.searchParams.set('open', how); return u; }, two = el('div', 'pp-two'); two.append(still(WORDS.create, 'pp-go', () => go(at('create'))), still(WORDS.replay, 'pp-go', () => go(at('replay')))); one.el.querySelector('.ms-right').append(two);
+    const at = (how) => { const u = pageOf(m); u.searchParams.set('open', how); return u; }, two = el('div', 'pp-two'); if (m.creativeMade) two.append(still(WORDS.create, 'pp-go', () => go(at('create')))); two.append(still(WORDS.replay, 'pp-go', () => go(at('replay')))); one.el.querySelector('.ms-right').append(two);
     setTray([small(word('W-passport-back'), back1), closeBtn()]); dispatchEvent(new Event('resize')); }
   function back1() { if (!one) return; one.close(); one = null; host.remove(); inside.style.visibility = ''; api.mission = null; }
   const closeBtn = () => btn(word('W-passport-close'), 'sun next', close);

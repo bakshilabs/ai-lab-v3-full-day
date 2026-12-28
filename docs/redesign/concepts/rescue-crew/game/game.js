@@ -426,6 +426,8 @@ const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has(
 if (jump >= 0 && jump < N) { readyBefore(jump); played = readDone(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
 else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1); if (QS.has('glide')) { window.game.hold = true; showHome(mapAt); } else showHome(); }   // ?map=N&glide: for pictures, the glide to level N's place, held at its mark (round 4)
 else if (QS.get('closing') === '1') { played = readDone(); showHome(); setTimeout(() => { if (playing < 0) open(6); }, 1200); }
+// ?open=replay, from the Explorer Passport, asks the shared question over the finished map, as "Start a new game" does
+else if (QS.get('open') === 'replay' && mine.everComplete()) { showHome(); startAgain(); }
 else if (endingWaits('resc') || (mine.isComplete() && mine.stage() === 'farewell')) { setScene(empty); runEnding(); }
 else { played = readDone(); if (played.includes(0)) showHome(); else { setScene(empty); beginGame(); } }
 // a game of which nothing has been played: the offer of the introduction to a new player, then the opening; a later attempt begins in the tower room

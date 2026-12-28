@@ -393,6 +393,8 @@ function readyBefore(n) { record.clear(); for (let k = 0; k < Math.min(n, FIELDS
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
 if (jump >= 0 && jump < N) { readyBefore(jump); played = readDone(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
 else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1); showMap(); }
+// ?open=replay, from the Explorer Passport, asks the shared question over the finished map, as "Start a new game" does
+else if (QS.get('open') === 'replay' && m.everComplete()) { showMap(); startAgain(); }
 else if (endingWaits('port') || (m.isComplete() && m.stage() === 'farewell')) { setScene(empty); runEnding(); }
 else { played = readDone(); if (played.includes(0)) showMap(); else { setScene(empty); beginGame(); } }
 // a game of which nothing has been played: the offer of the introduction to a new player, then the opening; a later attempt begins on the quay

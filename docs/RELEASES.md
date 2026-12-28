@@ -2,6 +2,26 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## Part 2, first stage: Game 0, the Explorer Passport and each game's postcard and badge (28 December 2026)
+
+The owner said on 27 December 2026 "Carry out the remainder of the brief" and "Release it when you are ready". This is the first stage of that work, complete in itself.
+
+- **Game 0, "Start here"**, is a five-minute introduction to Florence. It opens from the world map, and each game offers it once to a new child.
+- **The Explorer Passport** opens from the world map, the map of Mars and the start page. It shows each finished mission with its postcard and badge.
+- **Games 3 to 12** (Sky Routes to Rocket Base) each have a mission briefing card, a completion postcard, a role badge with one career sentence, and a Discovery Stamp with a fact on the back of the postcard for a child with 75 or more discoveries. The old jobs screens and separate fact cards are gone. A finished game offers "Replay Mission" and "My discoveries".
+- **The six Mars games and Community Planners** use the shared briefing card, reveal, three choices and read-aloud.
+- **Read-aloud** is started by the child with a speaker button.
+- **Power City's briefing** names the Forecaster as the one who guesses (owner, 28 December 2026: "You decide").
+- **Wildlife Detective** has the "Case file" and a new third question. **Sky Routes** opens with a title screen.
+
+**What was checked.** Every changed game was played whole on the built site at 1280 by 720 with no page errors and no missing files (`docs/redesign/part-2-join/release-check/`, three reports and a contact sheet for each game). Nine faults found by those plays were repaired afterwards (`release-check/repairs/` and `release-check/replay/`); the repaired places were pictured from the source, and no game was played whole again after them. 639 unit tests pass.
+
+**On Cloudflare** the reward pictures of games 3 to 12 are served from Workers KV, like the Mars games, to keep the Worker script under its size limit.
+
+**Not in this stage.** Eco Town and City Streets have no postcard or badge yet and show as empty places in the Passport. The creative play of games 1 to 12 is not built, so "Continue Creating" is offered only in the Mars games and Community Planners. The brief's own mini-games, where they differ from the built ones, are not started.
+
+**Known faults.** Wildlife Detective's water shows black blotches on a machine without a graphics card; nobody has seen it on a real one. In Rescue Crew's Override Room a sentence saying "in time" can stand beside a cross, because the mark is for using the evidence and its label is not shown; this needs a design decision. Whole plays at 1366 by 768 were run only for endings. Smaller faults are listed in the three reports.
+
 ## Community Planners and the six Mars games join the site (27 December 2026)
 
 Released to both sites on 27 December 2026 by pull request 34 (`main` at `177d3d8a`). The owner said on 27 December 2026: "Prepare and release without my review".
