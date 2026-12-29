@@ -25,4 +25,12 @@ export const W = {
   low: 'The jars are empty, so the lights are low until the sun or the wind comes back.',
   storm: 'In a storm the turbines stop turning, to keep themselves safe. More wind does not always mean more power.',
 };
-export const NEEDED = { colours: { mint: '', sky: '', violet: '', rose: '' } };
+// the additions of the review of 29 December 2026 ("Stage 2 review additions" in the writer's file). A sentence that is empty is never shown: the opening sentence stands
+export const NEEDED = {
+  lowAny: 'There is no saved light left, so the lights are low. The island is using more than it is making.',
+  full: 'The jars are full, and the island is making more light than it is using.',
+  noJars: 'The island has light to spare, and there is no jar to save it in.',
+  even: 'The island is making just as much light as it is using, so no jar is filling or emptying.',
+  whereHouse: 'A house can go on any glowing square of meadow or shore. Click one, or click a house to change the colour of its roof.',
+  colours: { mint: 'Mint green', sky: 'Sky blue', violet: 'Purple', rose: 'Pink' },
+};

@@ -18,8 +18,11 @@ html, body { background: #4a5a86; }
 
 .tabs { display: flex; flex-direction: column; gap: 7px; } .app .tabs .mt { width: 142px; height: 35px; font: 800 16px/1 var(--ui-display); }
 .tools { display: flex; flex-direction: column; gap: 18px; width: 494px; align-items: center; } .tools .rw { display: flex; gap: 7px; align-items: center; } .tools .sp { width: 8px; }
+/* the names of the rooms and the machines; the door or the ring of the name under the pointer is drawn larger */
+.app .mt.name { height: 46px; padding: 0 12px; font: 800 15px/1.1 var(--ui-display); white-space: nowrap; } .app .mc-layer .mt.hot { scale: 1.15; }
 /* a colour: a white raised plate with a disc of the colour inside a dark ring */
 .app .mt.col { width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #fff; } .app .mt.col:hover { background: #fff; } .mt.col i { width: 27px; height: 27px; border-radius: 50%; background: var(--c); border: 3px solid var(--ui-ink); box-sizing: content-box; } .app .mt.col.on, .app .mt.col.on:hover { background: #fff; }
+.app .mt.col i { display: flex; align-items: center; justify-content: center; } .app .mt.col i svg { width: 16px; height: 16px; overflow: visible; }
 .app .mt.pic, .app .mt.time { width: 46px; height: 46px; padding: 0; } .mt.pic canvas { width: 34px; height: 34px; } .mt.time svg:not(.tk) { width: 40px; height: 34px; }
 .app .mt.snow { width: 178px; height: 46px; flex-direction: row; gap: 6px; font-size: 16px; } .mt.snow svg:not(.tk) { width: 32px; height: 30px; }
 .app .mt.go { width: 128px; min-height: 64px; padding: 6px 8px; border-width: 3px; font: 800 18px/1.1 var(--ui-display); } .app .mt.go.wide { width: auto; min-width: 220px; padding: 8px 22px; font-size: 21px; }
@@ -34,7 +37,9 @@ html, body { background: #4a5a86; }
 .app .mt.ring { width: 62px; height: 62px; border-radius: 50%; background: transparent; border: 6px solid #ffdf3d; box-shadow: 0 0 0 2px var(--ui-ink), inset 0 0 0 2px var(--ui-ink); } .app .mt.ring:hover { background: rgba(255, 223, 61, .2); box-shadow: 0 0 0 2px var(--ui-ink), inset 0 0 0 2px var(--ui-ink); scale: 1.08; }
 .mc-corner { position: absolute; right: 12px; top: 12px; z-index: 6; display: flex; gap: 10px; }
 .mc-flash { position: absolute; inset: 0; z-index: 9; background: #fff; pointer-events: none; }
-.mc-photo { position: absolute; left: 50%; top: 50%; z-index: 8; width: 520px; padding: 14px; box-sizing: border-box; background: #fff; box-shadow: 8px 10px 0 rgba(20, 28, 48, .55); pointer-events: none; transform: translate(-50%, -50%) rotate(2deg); animation: mc-slide .5s ease-out; } .view .mc-photo canvas { position: static; display: block; width: 100%; height: auto; }
+.mc-photo { position: absolute; left: 50%; top: 50%; z-index: 8; width: min(74%, 920px); padding: 16px 16px 44px; box-sizing: border-box; background: #fff; box-shadow: 8px 10px 0 rgba(20, 28, 48, .55); pointer-events: none; transform: translate(-50%, -50%) rotate(2deg); animation: mc-slide .5s ease-out; } .view .mc-photo canvas { position: static; display: block; width: 100%; height: auto; }
+.mc-veil { position: absolute; inset: 0; z-index: 7; background: rgba(20, 28, 48, .55); pointer-events: none; }
 @keyframes mc-slide { from { transform: translate(-50%, 90%) rotate(-6deg); } }
 body[data-shot] .band, body[data-shot] .mc-layer, body[data-shot] .mc-corner, body[data-shot] #fade { display: none !important; }
 @media (min-width: 1340px) { .say { font-size: 19px; } }
+.say.long { font-size: 17px; }

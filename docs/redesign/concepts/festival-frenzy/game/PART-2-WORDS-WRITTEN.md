@@ -106,3 +106,16 @@ Written for the "Words needed" section of `PART-2-PLAN.md`. Every text in a bloc
 
 **C-say-back.** The walk is over.
 > You are back above the festival, and you can go on changing it.
+
+## Stage 2 review additions
+
+These are the spoken names of the three round curtain colour buttons in the “Main Stage” tab. A screen reader says them.
+
+**NEEDED.curtains[0].** The wine red curtain.
+> Dark red
+
+**NEEDED.curtains[1].** The deep blue curtain.
+> Dark blue
+
+**NEEDED.curtains[2].** The teal curtain.
+> Blue green

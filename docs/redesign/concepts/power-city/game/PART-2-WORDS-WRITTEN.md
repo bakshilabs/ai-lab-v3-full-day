@@ -210,3 +210,37 @@ Written for the "Words needed" section of `PART-2-PLAN.md`. Every text in a bloc
 ## Briefing, changed on 28 December 2026
 
 The owner left the decision to Claude ("You decide"), and the writer reworded the second sentence so that the guesses belong to the Forecaster and not to Florence. The briefing now reads: "The city needs electricity day and night. The Forecaster guesses what might happen, but the weather and people's needs can change. Can you keep the city powered?" The game's `part2-check.mjs` still expects the brief's own sentence and reports this as one word fault.
+
+## Stage 2 review additions
+
+Written for the "Words needed" list in "Part 2 stage 2: Light Up My Island" of `PROUD-PLAN.md`. The key of each entry is the reviewer's.
+
+**NEEDED.lowAny.** Florence’s band.
+> There is no saved light left, so the lights are low. The island is using more than it is making.
+
+**NEEDED.full.** Florence’s band.
+> The jars are full, and the island is making more light than it is using.
+
+**NEEDED.noJars.** Florence’s band.
+> The island has light to spare, and there is no jar to save it in.
+
+**NEEDED.even.** Florence’s band.
+> The island is making just as much light as it is using, so no jar is filling or emptying.
+
+**NEEDED.whereHouse.** Florence’s band, House tool held.
+> A house can go on any glowing square of meadow or shore. Click one, or click a house to change the colour of its roof.
+
+**NEEDED.colours.mint.** Name of the colour button.
+> Mint green
+
+**NEEDED.colours.sky.** Name of the colour button.
+> Sky blue
+
+**NEEDED.colours.violet.** Name of the colour button.
+> Purple
+
+**NEEDED.colours.rose.** Name of the colour button.
+> Pink
+
+**creative.challenge.** Under the picture of the invitation.
+> You could try to keep every light on the island bright through a night with no wind.

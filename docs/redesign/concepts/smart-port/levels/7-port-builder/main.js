@@ -10,7 +10,7 @@ import { get } from '../../port/record.js';
 import { sound, ambience } from '../../port/port-sound.js';
 import { REWARDS } from '../../game/rewards-data.js';
 import { makeDock, HOURS } from './dock.js';
-import { left, mid, at, GATE, COLS, ROWS, canPlace } from './build-sim.js';
+import { left, mid, at, GATE, COLS, ROWS, canPlace, START } from './build-sim.js';
 import { PAINT } from './pieces.js';
 import { sampleWorld } from './sample.js';
 import { ICON } from './icons.js';
@@ -18,12 +18,15 @@ import { W } from './words.js';
 
 setPlace({ number: 10, town: 'Smart Port', level: 'Port Builder', label: '' });
 const D = makeDock({ flag: (get('flag') || {}).flag }), WORK = ['berth', 'crane', 'road', 'bay', 'remove'], DECO = ['lamp', 'mast', 'tree', 'bench', 'hut'];
-let tool = null, phase = 'invite', changes = 0, looked = false, busy = false;   // phase: invite, build or look
+let tool = null, phase = 'invite', changes = 0, looked = false, busy = false, spot = 0;   // phase: invite, build or look
 
 // ---- the buttons ----
 const TICK = '<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1f2a44"/><path d="M6.500 12.500l3.800 3.800 7.200-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function still(cls, name, pic, fn, words = true) { const b = document.createElement('button'); b.type = 'button'; b.className = `mt ${cls}`; Object.assign(b.dataset, { pressOwn: '', press: 'quiet', pressShine: 'no', pressRing: 'no' }); if (pic) b.innerHTML = pic;
-  if (words && name) { const t = document.createElement('span'); t.textContent = name; b.append(t); } else if (name) b.setAttribute('aria-label', name); b.insertAdjacentHTML('beforeend', TICK); b.addEventListener('click', () => { if (busy || phase === 'invite' || b.classList.contains('not')) return; sound('tick', { gain: 0.5 }); fn(); }); return b; }
+  if (words && name) { const t = document.createElement('span'); t.textContent = name; b.append(t); } else if (name) b.setAttribute('aria-label', name); b.insertAdjacentHTML('beforeend', TICK); b.addEventListener('click', () => { if (busy || phase === 'invite') return; if (b.classList.contains('not')) { sound('tick', { gain: 0.3 }); refuse(b.dataset.tool); return; } sound('tick', { gain: 0.5 }); fn(); }); return b; }
+// a plain tool chooses nothing and leaves no square yellow: Florence says why, until the next click anywhere
+function refuse(k) { if (tool) { tool = null; draw(); } says([left(D.w, k) <= 0 ? W.say.noneLeft : W.say.noRoom]); addEventListener('pointerdown', () => { if (phase === 'build') tellBuild(); }, { once: true, capture: true }); }
+const tellBuild = () => says([tool ? W.say[tool] || W.say.deco : W.say.open]);
 const marked = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); return b; };
 const div = (cls, ...kids) => { const d = document.createElement('div'); d.className = cls; d.append(...kids); return d; };
 // a piece of which none is left, or that no free square can take now, is plain and cannot be chosen
@@ -35,15 +38,17 @@ const changed = () => { changes++; f.changed(); };
 
 // what stands in the band, which squares are yellow and what Florence says, all from the state
 function draw() { if (tool && gone(tool)) tool = null; D.glow(phase === 'build' ? tool : null); corner.hidden = phase !== 'build'; if (phase === 'invite') return;
-  if (phase === 'look') { setTray([still('backTo', W.back, null, () => goBack())]); says([W.say.look]); return; }
+  if (phase === 'look') { setTray([still('backTo nextView', W.next, null, () => goNext()), still('backTo', W.back, null, () => goBack())]); says([W.say.look]); return; }
   const cols = div('cols', ...PAINT.map((c, i) => { const b = marked(still('col', W.colours[i], null, () => { if (D.w.colour === i) return; D.paint(i); changed(); draw(); }, false), D.w.colour === i); b.style.setProperty('--c', c); b.dataset.colour = i; return b; }));
   const hour = (on, name) => { const b = marked(still('hour', name, null, () => setNight(on)), D.w.night === on); b.dataset.night = on; b.querySelector('.tk').remove(); return b; };
   const look = still('look', W.look, null, () => goLook()); if (!looked && changes >= 5) { look.dataset.press = 'next'; delete look.dataset.pressRing; }
   setTray([div('tools', ...[...WORK, ...DECO].map(toolButton)), cols, div('eye', div('switch', hour(false, W.day), hour(true, W.night)), look), f.leaveButton]);
-  says([tool ? W.say[tool] || W.say.deco : W.say.open]); }
+  tellBuild(); }
 
-// ---- the two views, and day and night ----
-async function goLook() { looked = true; tool = null; phase = 'look'; busy = true; draw(); await D.look('quay'); busy = false; }
+// ---- the build view, the three places of "Look around", and day and night ----
+const PLACES = ['sea', 'gate', 'quay'];
+async function goLook() { looked = true; tool = null; phase = 'look'; busy = true; spot = 0; draw(); await D.look(PLACES[spot]); busy = false; }
+async function goNext() { spot = (spot + 1) % PLACES.length; busy = true; await D.look(PLACES[spot]); busy = false; }
 async function goBack() { busy = true; await D.look('build'); phase = 'build'; busy = false; draw(); }
 async function setNight(on) { if (D.w.night === on) return; busy = true; fade.classList.add('on'); await wait(320); D.night(on); ambience(HOURS[on ? 1 : 0]); changed(); draw(); await frames(2); fade.classList.remove('on'); busy = false; }
 
@@ -66,7 +71,8 @@ setScene(D.s); start(); clickSetup({ level: 'builder', lures: false }); draw();
 addEventListener('pointerdown', () => ambience(HOURS[D.w.night ? 1 : 0]), { once: true });
 frames(3).then(() => fade.classList.remove('on'));
 const begin = () => { phase = 'build'; draw(); };
-if (QS.get('invite') === 'no') begin(); else invite({ id: 'port', picture: REWARDS.creative.invite, line: REWARDS.creative.line, challenge: REWARDS.creative.challenge, onStart: begin });
+// the invitation is only for a dock that still is the starting dock: a child who comes back to work of their own goes on at once
+if (QS.get('invite') === 'no' || JSON.stringify(D.read().cells) !== JSON.stringify(START.cells)) begin(); else invite({ id: 'port', picture: REWARDS.creative.invite, line: REWARDS.creative.line, challenge: REWARDS.creative.challenge, onStart: begin });
 
 // for the script that plays it with the mouse: where things are on the page and what the state is; it only reads
 window.builder = { ready: true, get phase() { return phase; }, get busy() { return busy; }, get tool() { return tool; }, get changes() { return changes; }, get steps() { return f.steps; }, read: D.read, dock: D, left: (k) => left(D.w, k), can: (k) => D.can(k), GATE,

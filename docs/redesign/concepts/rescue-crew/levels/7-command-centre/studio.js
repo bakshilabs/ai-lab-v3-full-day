@@ -34,10 +34,12 @@ const WALL_Z = -3.3, WALL_Y = 2.1;
 export function makeStudio() {
   const X = makeScene(), { s, V, P, S, st } = X; X.barrier.visible = false; X.piece.visible = false; V.bus.root.visible = false;
   // Nurse Lin has no place in Crisis Command. Here she works in the Override Room, so that every room has someone in it; and Kofi
-  // stands to the left of Trundle, because at his place in Crisis Command he hides the crew hall's spots;
-  // Bo stands in front of the partition, clear of the plough when it comes out of its bay
-  const HOME = { ...X.HOME, lin: [-1.35, F, 1.1, 0.5], kofi: [-1.35, 0, 2.6, 0.5], bo: [1.7, 0, 4.1, 0.35] }, POSE = { sam: 'write', bo: 'hold', kofi: 'stand', ife: 'point', juno: 'hold', lin: 'stand' }, DOG = [-6.55, 0, 2.5, 0.6];
+  // stands further out than in the first build, because further in he hides one of the hall's spots;
+  // Bo stands at the end of the partition, out of the crew hall's doorway and clear of the plough, whose side is at 2.33 when it stands out of its bay
+  const HOME = { ...X.HOME, lin: [-1.35, F, 1.1, 0.5], kofi: [-1.35, 0, 3.6, 0.5], bo: [1.8, 0, 4.1, 0.35] }, POSE = { sam: 'write', bo: 'hold', kofi: 'stand', ife: 'point', juno: 'hold', lin: 'stand' }, DOG = [-6.55, 0, 2.5, 0.6];
   for (const n of TURN) P[n].root.visible = true;
+  // four of the valley's lumps of old snow lie under the station and stood up through its floors; this page's own copy of them is drawn without those four
+  { V.root.updateMatrixWorld(true); const M = new THREE.Matrix4(), v = new THREE.Vector3(), none = new THREE.Matrix4().makeScale(0, 0, 0); for (const m of V.root.children) if (m.isInstancedMesh && m.material.color && m.material.color.getHexString() === 'eef2fa') { for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); v.setFromMatrixPosition(M).applyMatrix4(m.matrixWorld); const x = v.x - STATION.at[0], z = v.z - STATION.at[1]; if (x > -7.4 && x < 10.4 && z > -3.6 && z < 3.6) m.setMatrixAt(i, none); } m.instanceMatrix.needsUpdate = true; } }
   const life = alive(s, V), hexOf = (m) => m && m.color ? `#${m.color.getHexString()}` : '';
 
   // ---- the boards that can be painted: each gets copies of its own, so that nothing outside the station changes colour ----
@@ -155,8 +157,8 @@ export function makeStudio() {
   // ---- the views ----
   const C = (e, a, fov) => ({ eye: st(...e), at: st(...a), fov }), VIEWS = { whole: { ...X.CAMS.station },
     // Crisis Command's own room cameras stand inside the rooms and leave the front half of each floor out of the picture, so each stands further back here, on the open side (NOTES.md)
-    call: C([-4.5, 2.5, 7.2], [-4.5, 1.0, 0], 46), map: C([-4.1, F + 2.9, 7.4], [-4.5, F + 0.95, 0], 46), deck: C([6.1, F + 2.6, 7.4], [6.1, F + 0.9, 0], 46), hall: C([0.5, 2.7, 7.6], [1.2, 1.1, 0], 50), override: C([0, F + 2.6, 7.2], [0, F + 1.1, 0], 42),
-    photo: C([-4, 2.6, 26], [1.5, 6.1, 0], 43) };
+    call: C([-7.1, 3.2, 6.2], [-4.9, 0.4, 0], 46), map: C([-4.1, F + 2.9, 7.4], [-4.5, F + 0.95, 0], 46), deck: C([6.1, F + 2.6, 7.4], [6.1, F + 0.9, 0], 46), hall: C([0.2, 4.0, 8.4], [-0.2, 0.6, -0.8], 46), override: C([0, F + 2.6, 7.2], [0, F + 1.1, 0], 42),
+    photo: C([-3, 2.4, 24], [1.2, 4.6, 0], 43) };
   // a machine view stands as the plan says, with the picture's middle raised a little so that what the machine wears is whole in it; where Tally stands close by a wall on its left it is seen from its right (Trundle too, because Bo stands on its left), and from higher, over the furniture
   function machineView(n) { const r = V[n].root.position, q = tops[n], car = n in out, x = r.x - STATION.at[0], y = r.y - st(0, 0, 0)[1], z = car ? -0.4 + OUT : r.z - STATION.at[1], tal = n === 'tally', wallBy = tal && x < 0;
     return C([x + (wallBy ? -0.7 : n === 'trundle' ? -0.9 : 0.9), y + q.h + (tal ? 1.5 : n === 'trundle' ? 1.1 : 0.6), z + (car ? 6.5 + 2.3 : n === 'trundle' ? 4.4 : 3.4)], [x, y + (q.h + q.low) / 2 + (car ? 0.45 : n === 'scout' ? 0.15 : 0.35), z + (car ? 1.2 : 0)], car ? 44 : 40); }

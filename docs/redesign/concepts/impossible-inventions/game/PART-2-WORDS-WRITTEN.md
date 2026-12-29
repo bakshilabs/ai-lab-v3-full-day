@@ -101,3 +101,8 @@ Written for the "Words needed" section of `PART-2-PLAN.md` in this folder. Every
 
 **R-line-plain.** Florence’s band at the reveal.
 > You wrote a brief, chose one of Popper’s ideas, built an invention and showed it at the fair.
+
+## Stage 2 review additions
+
+**C-say-full.** Florence’s band in the shed, as the resting sentence, while six inventions hang on the board and the one on the stand is not among them.
+> The board holds six inventions. To make room, click one of them and then click “Take it down”.

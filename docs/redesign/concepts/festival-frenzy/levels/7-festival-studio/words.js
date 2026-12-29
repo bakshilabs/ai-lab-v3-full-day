@@ -1,6 +1,6 @@
 // words.js: every word of the Festival Studio, copied without a change from ../../game/PART-2-WORDS-WRITTEN.md. The names of the visitors and of the four
-// emblems are the game's own (../2-for-you-festival/scene.js and ../0-opening/words.js). NEEDED holds places that still wait for the writer
-// (../../game/WORDS-NEEDED-STAGE-2.md); an empty place shows nothing.
+// emblems are the game's own (../2-for-you-festival/scene.js and ../0-opening/words.js). NEEDED holds the names that
+// were asked for in ../../game/WORDS-NEEDED-STAGE-2.md, copied from the same file's "Stage 2 review additions".
 export const W = {
   tabs: { move: 'Move things', stage: 'Main Stage', dress: 'Decorate', visitors: 'Visitors' },
   acts: { brass: 'The Brass Badgers', loop: 'Luna Loop', controller: 'The giant controller players', pizza: 'The pizza dough cook', skip: 'The skippers', paint: 'The painter' },
@@ -15,4 +15,4 @@ export const W = {
     back: 'You are back above the festival, and you can go on changing it.' },
   hours: ['15:00', '19:30', '21:30'],
 };
-export const NEEDED = { curtains: ['', '', ''] };   // the spoken names of the three round colour buttons
+export const NEEDED = { curtains: ['Dark red', 'Dark blue', 'Blue green'] };   // the spoken names of the three round colour buttons

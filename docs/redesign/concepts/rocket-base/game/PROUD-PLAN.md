@@ -442,3 +442,88 @@ None. Florence's three sentences during the lift-off and her sentence about the 
 - The crowd stands on the open grass just south of the base's plot, about 100 units from the pad, and not on the launch lawn. From the lawn Kestrel is too near to be seen whole; this was the cause of both earlier failures.
 - In the closing the white trail is drawn steeper than the one on the base map, so that it reads as going up. The map keeps the leaning trail.
 - On the cloud machine the flame has no glow and the people's cheering was seen only as still pictures; how the climb moves, and the sound, have not been seen.
+
+---
+
+## Part 2 stage 2: Flight Playground
+
+Written on 29 December 2026 by an independent design reviewer who did not design or build the playground. It was judged from the contact sheet `pictures/part2-stage2/sheet.jpg` and from eleven full-size pictures in `pictures/part2-stage2/play-1366-a/` and `play-1280-a/` (03, 04, 07, 09, 10, 11, 13, 14, 15, 16, 17, 19), with section 9 of `PART-2-PLAN.md`, the builder's notes ("Part 2 stage 2 carried out" in `NOTES.md`), the brief's rule for creative exploration and the code of `../levels/7-rocket-playground/`. Nothing was rendered or run. Movement, the feel of the stick and sound were not judged. The file `WORDS-NEEDED-STAGE-2.md` does not exist, so there was nothing in it to take up.
+
+All file names below are in `../levels/7-rocket-playground/` unless a path is given. The builder makes no design decision: where something here cannot be done as written, the builder stops at that item, leaves it, and says so in `NOTES.md`.
+
+### The four questions
+
+1. **Is it long enough for about nine minutes?** Not yet. The workshop is worth about two minutes and the flying about three or four: launch, steer, stand, flop, splash, land on the pad in four places, bump a balloon. After the pad has been reached two or three times there is nothing new to find, and a flight leaves no mark behind it. I judge it at five to six minutes for most children.
+2. **Does it need more activities or scenes?** It needs no more scenes. The two views are right and the workshop is the best picture of the set. It needs two small things to do in the sky that the child's own choices change: a trail that stays, so that the child can draw with the rocket, and balloons that take the rocket's colour (items 4 and 5).
+3. **Am I proud of it?** Nearly. The idea is right for the brief (foam, an air plunger, nothing tested, a rocket that lands on its tail), the workshop is charming, the band is clean, and the yellow rule holds everywhere I looked. I am not proud of the flying view yet, because the rocket and the place it will come down are harder to read than they should be.
+4. **Am I impressed by the experience?** By the workshop, yes. By the flight, not yet from pictures: the rocket is about 100 pixels tall in a busy picture, and the instruction for an unfamiliar control is three sentences of words with no demonstration.
+
+### Can the rocket be seen in flight?
+
+It can be seen in open sky when its colours differ from the sky, as in pictures 14 and 17. It cannot be relied on. The body may be sky blue against a blue sky or white against the white tower, tanks, domes and balloons, and the first rocket of every child is white. The trim is coral for most children, and in picture 13 the coral fins and ribbons lie in front of the red launch tower and are lost. On its stand in the playground view (pictures 10 and 11) the rocket is small, stands close beside Priya and in front of the dome and the bench, and is the least noticeable thing at the left. The child also cannot tell from the picture where the rocket will come down, because the eye is almost level with the sand. Items 1 and 2 repair this without taking any colour away from the child.
+
+### Decisions on what the builder left open
+
+- **The launch tower is not small in the playground view.** It stays where the base has it. The view is not changed. Item 1 answers the harm it does.
+- **The camera moved upward, the fading push at the ends, the upright discs, the deck chair on its plank deck, "Launch" on the stand, the hiding of "Move the landing pad" in the air, and the landing sentence going when the rocket leaves:** all stand as built.
+- **The outline on "To the playground" through the whole first visit to the workshop** stands.
+- **`counts` in `level.js`** may stay, because it is read only by the play script. It must never be shown to the child.
+
+### The work, most important first
+
+**1. A dark edge round the rocket in the playground view.**
+File `craft.js`. For each mesh of the body, the two bands, the nose (all three kinds, with the ball of nose 2) and the fins (all three kinds), add a second mesh of the same geometry as its child, with `new THREE.MeshBasicMaterial({ color: '#1d2438', side: THREE.BackSide })`, `castShadow = false`, `receiveShadow = false`, scaled so that it stands 0.05 units outside the part on every side (for the body cylinder: 1.12 in x and z, 1.02 in y; for the others 1.1 in every direction about the part's own middle). Not on the window, the patch or the nozzle. Keep the edges in one list and give `K.edge(on)` that shows or hides them all. File `level.js`, in `go(v)`: call `K.edge(v === 'play')` beside `S.setView(v)`, and call `K.edge(false)` when the level opens in the workshop. The invitation picture is not made again.
+Done when: with a white body and with a sky body, the rocket in the air and on its stand in the playground view has a dark edge that can be seen at 1366 by 768, and the workshop view looks as in picture 07.
+
+**2. Show where the rocket will come down.**
+File `scene.js`: add one flat mark, `new THREE.Mesh(new THREE.CircleGeometry(0.9, 32), new THREE.MeshBasicMaterial({ color: '#1d2438', transparent: true, opacity: 0.4, depthWrite: false }))`, lying flat, and export `under(x, show, height)`, which puts it at `(x, floor(x).y + 0.04, PZ)`, shows it only when `show` is true, and scales it from 1 when `height` is 0 to 0.5 when `height` is 9 or more. On the sea it lies on `SEA_Y + 0.04`. Also export `padOver(on)`, which makes the pad's teal ring glow as `padGlad()` makes it glow, at half that strength, for as long as `on` is true, with no flag, no sound and no cheering.
+File `level.js`, in the tick that flies the rocket: while `F.phase === 'fly'`, call `S.under(F.x, true, F.y - S.floor(F.x).y)` and `S.padOver(S.floor(F.x).kind === 'pad')`; in every other phase call `S.under(0, false, 0)` and `S.padOver(false)`.
+Done when: a picture of a flight over the sand shows the dark mark on the sand under the rocket, and a picture of a flight over the pad shows the ring glowing before the rocket has landed.
+
+**3. Show the stick before asking for it, and take the instruction away when it is out of date.**
+File `level.css`: add a keyframe animation `stick-show` to `.knob.next` only: over 2.6 seconds, repeating, the knob stays still for the first 1.2 seconds, moves 24 pixels up in 0.4 seconds, stays 0.5 seconds, and comes back in 0.5 seconds (animate `translate`, and keep the travelling outline it already has). `.stick.held .knob` has `animation: none`.
+File `level.js`: at the place where `sticked` is set to `true`, add: if `$('say').textContent === C['C-say-fly']`, call `says([])`. So the sentence that names "Launch" never stands beside a rocket that the child is already steering (as it does in pictures 13 and 14).
+Done when: a picture taken after the launch and before the first hold shows the knob raised in its ring, and a picture taken during a steered flight shows an empty band.
+
+**4. The trail stays in the sky, so that the child can draw with the rocket.**
+File `craft.js`, in `trails(parent)`: add a pool of 130 "sky marks". While `on` is true, every 0.11 seconds one mark is left at the place of the tail and does not move sideways. A mark lives 14 seconds and fades evenly to nothing over its last 3. By the kind of trail: `0`, a soft white round sprite 0.55 units across at opacity 0.85 (the puff's own picture); `1`, a flat square 0.3 units across in the trim colour, `side: THREE.DoubleSide`, turning by one whole turn every 4 seconds; `2`, the bubble sprite 0.42 units across, rising by 0.12 units a second. The live trail behind the nozzle stays as it is. Add `T.stop()`, which hides the live trail and keeps the marks; `T.clear()` goes on taking everything out, marks included. `T.set(kind, hex)` changes the colour of marks left from then on only.
+File `level.js`: in `back()` call `S.trail.stop()` in place of `S.trail.clear()`. `go(v)`, "Start again" and leaving the level still call `clear()`. Marks are never saved.
+Done when: one picture shows a loop or a zigzag of marks in the sky behind a rocket, for each of the three kinds of trail.
+
+**5. A balloon takes the rocket's colour when the rocket bumps it.**
+File `scene.js`, in the object each balloon gives back: add `paint(hex)`, which sets the colour of that balloon's ball (give each ball its own clone of the material) and of the small bar on its card to `hex`, and makes the ball swell to 1.25 times its size and come back in 0.3 seconds. File `level.js`, in `touch()`: when `b.swing(...)` gives true, also call `b.paint(BANDS[W.trim])`. A click of the mouse on a balloon swings it as now and does not paint it. A painted balloon keeps its colour until the level is left or "Start again" is confirmed; it is not saved and "Undo" does not touch it.
+Done when: a picture shows one balloon in the trim colour of the rocket and two still pale.
+
+**6. The pad's flag wears the rocket's trim colour.**
+File `scene.js`: export `padFlag(hex)`, which sets the colour of the cloth of the pad's flag (in `flagG`). File `level.js`: call `S.padFlag(BANDS[W.trim])` in `write(data)` and in `part(what, v)` when `what === 'trim'`.
+Done when: with a violet trim, the picture of the rocket standing on the pad shows a violet flag.
+
+**7. The yellow discs say what they are for, and they move while they wait.**
+File `scene.js`, the `discs`: replace the plain yellow face with a canvas picture 256 pixels square: the ground `#ffcf4a`, and in its middle the landing pad as seen from above at six tenths of the disc's width (a teal ring `#1f9a96` 14 pixels wide round a white middle). In `tick(t, dt)`, while `picking` is true, each shown disc rises and falls by 0.12 units with a period of 1.3 seconds, each a third of a period after the one at its left. Their size, places, lean and click areas do not change.
+Done when: picture 11 taken again shows three yellow discs each carrying the small teal ring.
+
+**8. Gus and Priya answer a flop and a splash as well as the pad.**
+File `level.js`, in `landed(e)`: for `flop` and for `splash`, call `S.gus.cheer(0.8)` and `S.priya.cheer(0.8)` 0.6 seconds after the landing (after the "flumpf" or the splash). The pad keeps its longer cheer of 1.7 with the jingle, and a plain stand keeps none. If `cheer` cannot take a shorter time, leave this item and say so.
+Done when: the picture of a flop taken 1 second after it shows both with their arms up.
+
+**9. Florence tells the child, once, about drawing in the sky and painting the balloons.**
+File `words.js`: add the key `C-say-sky` with the writer's sentence (see "Words needed"). File `level.js`: the first time in a visit that the rocket comes back to its stand (the end of `back()`, or a landing whose `kind` is `'stand'`) after at least one landing of any kind, call `once('C-say-sky')`. It goes, like the landing sentences, when the rocket next leaves the stand. Until the writer's sentence exists, do not show anything in its place. Add the key to the comparison in `play.mjs`.
+Done when: a picture of the rocket back on its stand after its first flight shows the writer's sentence in the band, and it fits without touching the buttons at 1280 by 720.
+
+**10. Pictures and checks.**
+File `play.mjs`: add pictures for items 1 to 9 as each "Done when" asks, at 1366 by 768, and one of item 9 at 1280 by 720, into a new folder `../../game/pictures/part2-stage2-round1/` (do not delete or overwrite the folders that exist), with one contact sheet. Run `flight-check.mjs` again and say in `NOTES.md` that its numbers are unchanged, because no item here changes `flight.js`.
+
+### Words needed
+
+For the Sonnet writer, to be added to `PART-2-WORDS-WRITTEN.md` and then to `words.js`.
+
+| Key | Exact place | Purpose | Room |
+|---|---|---|---|
+| `C-say-sky` | Florence's band in the playground view, where `C-say-fly` stands, the first time in a visit that the rocket is back on its stand after a flight | To tell the child two things that can be done freely: the rocket's trail stays in the sky for a little while, so the child can draw with it, and a balloon turns the colour of the rocket's nose and fins when the rocket bumps it. It must not sound like a task or a test, must say "click" if it names a press and never "tap", and must not promise anything is kept. | One or two short sentences, 26 words at most, in the same room as `C-say-fly` (three lines at 1280 by 720) |
+
+No other sentence or name is needed. The names of the trails, noses and fins, and Florence's other sentences, stand as written.
+
+### What was and was not checked
+
+- Checked in pictures: the yellow rule (every yellow thing seen can be pressed; Florence and the two small ink labels of the Paint tab have no outline, pill or box), no clock, no "tap", Florence never wrong, the invitation, the three choices, the replay question and the start-again question.
+- Not checked: movement, the feel and speed of the stick, sound, whether nine minutes is reached by real children, and the pictures of `play-1366-b`. Items 4 and 5 are judged on paper only; the life of a mark (14 seconds) and the size of the mark under the rocket are first values, and the next reviewer should look at their pictures before anything else.

@@ -5,7 +5,7 @@ import { $, says, setTray, btn, setPlace } from '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, glide, project, QS, cam, view, canvas, tw } from '../../../level-kit/stage.js';
 import { creativeFrame, invite } from '../../../explorer/creative.js';
 import { VISITORS } from '../../ground/tip.js';
-import { KINDS, KIND, EMBLEMS } from '../../ground/layout.js';
+import { KINDS, KIND, A, EMBLEMS } from '../../ground/layout.js';
 import { kindSvg, emblemSvg } from '../../ground/signs.js';
 import { readField } from '../../ground/record.js';
 import { aliveLabel } from '../../ground/alive.js';
@@ -22,7 +22,7 @@ const s = newScene(40, { haze: 0 }), st = makeStudio(s, { emblem: SHOT ? 'kite' 
 let phase = 'invite', tab = null, tool = null, back = 'build', walkedOnce = false, askedWalk = false, busy = false;   // phase: invite, build or walk
 
 // ---- the buttons ------------------------------------------------------------------------------------------------------------------------------------------
-const el = (tag, id, into) => { const e = document.createElement(tag); if (id) e.id = id; if (into) into.append(e); return e; }, ov = el('div', 'ov', view), tabsEl = el('div', 'tabs', ov), toolsEl = el('div', 'tools', ov), corner = el('div', 'corner', ov), fd = el('div', 'fade', ov);
+const el = (tag, id, into) => { const e = document.createElement(tag); if (id) e.id = id; if (into) into.append(e); return e; }, ov = el('div', 'ov', view), tabsEl = el('div', 'tabs', ov), toolsEl = el('div', 'tools', ov), corner = el('div', 'corner', ov), fd = el('div', 'fade', ov), nameEl = el('div', 'name', ov); nameEl.hidden = true;
 const TICK = '<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1f2a44"/><path d="M6.5 12.5l3.800 3.800 7.200-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const still = (b) => { b.classList.remove('next'); Object.assign(b.dataset, { pressOwn: '', press: 'quiet', pressShine: 'no', pressRing: 'no' }); return b; }, next = (b) => { for (const k of ['pressOwn', 'press', 'pressShine', 'pressRing']) delete b.dataset[k]; b.classList.add('next'); return b; };
 function plate(key, words, pic, fn, on = false, cls = '') { const b = still(document.createElement('button')); b.type = 'button'; b.className = `pl8 ${cls}${on ? ' on' : ''}`; b.dataset.key = key; b.innerHTML = pic || ''; if (words) { const t = el('span', '', b); t.textContent = words; } b.insertAdjacentHTML('beforeend', TICK); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = () => { if (phase !== 'build' || busy) return; snd.clack(true); fn(); }; return b; }
@@ -70,6 +70,15 @@ st.choose((id) => { if (busy) return;
   if (tab === 'dress' && DRESS.includes(tool)) { st.dress(id, w.dress[id] === tool ? null : tool); snd.pop(); f.changed(); return; }
   if (tab === 'visitors' && tool === 'board') { st.board(w.board === id ? null : id); snd.clack(); f.changed(); } }, () => phase === 'build' && !busy);
 
+// ---- the name and kind of the stand under the pointer, while the rings are on -----------------------------------------------------------------------------------------
+let named = null; // (a stand that carries a figure or the small board has its name a little higher, so that neither covers the other)
+function nameTick() { const place = phase === 'build' && st.view === 'build' && st.ringsShown ? st.hovered() : null, id = place && st.standOn(place); if (!id) { nameEl.hidden = true; return; }
+  if (named !== id) { named = id; nameEl.innerHTML = kindSvg(A[id].kind, 22); el('span', '', nameEl).textContent = A[id].name.replace(/^the /, ''); } nameEl.hidden = false;
+  const p = st.rings[place].g.position, v = view.getBoundingClientRect(), [x, y] = project(p.x, st.marked(id) ? 6.8 : 5.4, p.z, { left: 0, top: 0, width: v.width, height: v.height }), W2 = nameEl.offsetWidth, H2 = nameEl.offsetHeight, top = Math.max(6, y - H2); let left = Math.min(Math.max(x - W2 / 2, 8), v.width - W2 - 8);
+  for (const c of [tabsEl, toolsEl, corner]) { const r = c.getBoundingClientRect(), a = r.left - v.left, b = r.right - v.left; if (!r.height || top > r.bottom - v.top + 4 || top + H2 < r.top - v.top - 4 || left > b + 10 || left + W2 < a - 10) continue; left = c === toolsEl ? a - 10 - W2 : b + 10; }   // it never goes under a column of buttons
+  nameEl.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`; }
+{ const tick = s.tick; s.tick = (t, dt) => { tick(t, dt); nameTick(); }; }
+
 // ---- the walk ---------------------------------------------------------------------------------------------------------------------------------------------------------
 async function fade(fn) { fd.style.opacity = 0; await tw(0.25, (k) => { fd.style.opacity = k; }); fn(); await tw(0.25, (k) => { fd.style.opacity = 1 - k; }); }
 let ending = false;
@@ -79,9 +88,10 @@ async function endWalk() { if (ending || phase !== 'walk') return; ending = true
 // ---- the frame, or the one picture for the invitation -----------------------------------------------------------------------------------------------------------------------
 let f = null; const full = () => { const p = st.read(); for (const [a, b] of [['pixelTent', 'noodleCart'], ['drumCircle', 'hoopLane'], ['potteryWheel', 'badgeBench']]) [p.plotOf[a], p.plotOf[b]] = [p.plotOf[b], p.plotOf[a]]; delete p.evening;
   return { ...p, act: 'paint', curtain: 2, hour: 1, drones: true, board: 'potteryWheel', dress: { noodleCart: 'lanterns', giantChess: 'balloons', fruitKebabBar: 'streamers', littleStage: 'balloons', robotRace: 'lanterns', paintWall: 'streamers' } }; };
-if (SHOT) { document.body.classList.add('shot'); st.write(full()); st.pick('wren'); st.ringsAt(false); Object.assign(s, { minAspect: 1, eye: [0, 42, 47], at: [0, 1.2, -1], fov: 40 }); const g = st.ground.acts.ukuleleTree.g; g.position.y = 2.6; g.rotation.y += 0.5; st.ground.drones.k = 1; setScene(s); start(); let n = 0; const go = () => { if (++n > 26) window.shotReady = true; else requestAnimationFrame(go); }; requestAnimationFrame(go); }
-else { f = creativeFrame({ key: REWARDS.creative.key, read: st.read, write: (d) => { busy = false; tool = null; st.write(d); if (st.visitor) st.pick(st.visitor); if (phase === 'build') draw(); }, onLeave: () => { try { if (parent !== window) parent.postMessage({ festivalFrenzy: 'left', part: 'studio' }, '*'); } catch (e) { /* played by itself */ } } });
-  still(f.leaveButton); corner.append(f.undoButton, f.resetButton); setScene(s); start(); draw(); $('tray').replaceChildren();
+if (SHOT) { document.body.classList.add('shot'); st.write(full()); st.hour(0); st.pick('wren'); st.ringsAt(false); Object.assign(s, { minAspect: 1, eye: [0, 42, 47], at: [0, 1.2, -1], fov: 40 }); const g = st.ground.acts.ukuleleTree.g; g.position.y = 2.6; g.rotation.y += 0.5; st.ground.drones.k = 1; setScene(s); start(); let n = 0; const go = () => { if (++n > 26) window.shotReady = true; else requestAnimationFrame(go); }; requestAnimationFrame(go); }
+else { const first = JSON.stringify(st.read()), again = () => { if (f) f.resetButton.hidden = f.steps === 0 && JSON.stringify(st.read()) === first; };   // "Start again" is not shown while there is nothing to start again from
+  f = creativeFrame({ key: REWARDS.creative.key, read: st.read, onHistory: again, write: (d) => { busy = false; tool = null; st.write(d); if (st.visitor) st.pick(st.visitor); if (phase === 'build') draw(); }, onLeave: () => { try { if (parent !== window) parent.postMessage({ festivalFrenzy: 'left', part: 'studio' }, '*'); } catch (e) { /* played by itself */ } } });
+  again(); still(f.leaveButton); corner.append(f.undoButton, f.resetButton); setScene(s); start(); draw(); $('tray').replaceChildren();
   const begin = () => { phase = 'build'; says([W.say.open]); draw(); }; if (QS.get('invite') === 'no') begin(); else invite({ id: 'fest', picture: REWARDS.creative.invite, line: REWARDS.creative.line, challenge: REWARDS.creative.challenge, onStart: begin }); }
 
 // ---- for the script that plays it with the mouse: where things are on the page and what the state is; it only reads -----------------------------------------------------------------

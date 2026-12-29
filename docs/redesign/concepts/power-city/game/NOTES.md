@@ -373,3 +373,23 @@ Stage 2 of `PART-2-PLAN.md`, the creative exploration "Light Up My Island" and i
 
 **Not judged here:** the sounds, the voice, smooth movement and the glow need a person on a classroom laptop. Nobody has tried the island with children. The careless route (`careless.mjs`) and the whole game from its beginning were not played again.
 **The ending from the island to the city map** was played with `play.mjs --from 6 --to 6` at 1280 by 720 (`pictures/part2-stage2/ending-1280`) with no problems: the island with six things, the debrief, the three questions, the reveal with the stamp, the farewell, the three choices and the map. An earlier run at 1366 by 768 (`ending-1366`) was stopped at the three choices, because the script waited for a map that was not yet shown; the script is corrected.
+
+## Part 2 stage 2 review carried out
+
+The section "Part 2 stage 2: Light Up My Island" of `PROUD-PLAN.md` was carried out on 29 December 2026. The new sentences were copied from "Stage 2 review additions" in `PART-2-WORDS-WRITTEN.md` without a change. The picture names below are in `pictures/part2-stage2-r1/b-1366`; the same pictures are in `b-1280`.
+
+1. **Done.** "Until the sun or the wind comes back" is said only when the sky has "No wind". Otherwise Florence says `NEEDED.lowAny`. Pictures `19`, `20` and `26`.
+2. **Done.** The three cases have their own sentences, `full`, `noJars` and `even`, and the sentence also follows when the jars become full while the child looks. Pictures `21`, `23` and `22`.
+3. **Done differently.** With `0.1 + 0.9 * litNow` low lights still could not be told from full ones, so the figure is `litNow`, as the plan allows. That was not enough either, because `uLit` only chooses how many windows are lit and not how bright they are, so the brightness of the windows (`uWinK`) is multiplied by the same figure in the same loop of `island.js`. The beacon, its halo, the lanterns, the Big Wheel's lamps and the pools of light follow it too. The lanterns keep their plain colour by day. The share of the light and its floor of a quarter are unchanged, and no light is fully out. Pictures `17` and `18`.
+4. **Done.** The three choices are out of sight while the replay question shows, and are back after "No, go back". **This is in the shared file `../../explorer/finished.js`, so it shows in every game with the three choices.** Only Power City was played with it. Pictures `37` and `38`.
+5. **Done.** With the House tool held a click on a standing house changes its roof, and the House tool has its new sentence. One small addition: while the pointer rests on a house with this tool, the house answers and the square behind it does not light up, as with no tool, because the click now belongs to the house. Picture `10`.
+6. **Done.** The four colours of light have names. The play script reads each `title` and `aria-label`.
+7. **Done.** The idea stands under the picture of the invitation. At 1280 by 720 the picture gives way a little, and all is whole. Picture `02`.
+8. **Done.** The beads themselves could be capped from `island.js` without changing `../city/things.js`, so no line was lifted. A bead nearer than 30 units is drawn at the size it has at 30 units. The rule goes by distance and not by view, so that the beads do not jump while the view glides; in the build view the eye is always further away. Picture `27`.
+9. **Done.** Nothing else was changed.
+
+**What was played.** `creative-play.mjs` whole at 1366 by 768 (`b-1366`) and 1280 by 720 (`b-1280`), each with 0 problems, no page errors and no missing files. `part2-check.mjs --only=words,8,9` at 1280 by 720 (`check-1280`), with 0 problems. `a-1366` is an earlier whole play, before the second change of item 3. `pictures/part2-stage2-r1/sheet.jpg` shows each item, with three "before" pictures.
+
+**Still open, for a design decision.** By day, under a clear sky with no wind, an island with many houses can use more than it makes with empty jars. Florence then says "until the sun or the wind comes back" while the sun is shining, because item 1 keeps that sentence for every sky with "No wind". `NEEDED.lowAny` would be true there; the change would be one condition in `skyLine` of `../island/main.js`.
+
+**Not judged:** sound, smooth movement and glow.

@@ -10,6 +10,7 @@ body[data-studio="shout"] .ps-tray, body[data-studio="shout"] .ps-rail, body[dat
 .app .pb:hover { background: #ffdc78; translate: 0 -2px; box-shadow: 0 6px 0 var(--ui-ink); }
 .app .pb:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ui-ink); }
 .app .pb.on, .app .pb.on:hover { translate: 0 3px; border-width: 3px; box-shadow: none; background: #ffe9a8; }
+.app .pb.tab.on, .app .pb.tab.on:hover, .app .pb.tool.on, .app .pb.tool.on:hover { box-shadow: inset 0 -5px 0 var(--ui-ink); }   /* the open tab and the tool in the hand */
 .app .pb > svg { flex: none; pointer-events: none; }
 
 /* the three small buttons that choose which tools the rail shows, and the big button beside the way out */
@@ -22,14 +23,20 @@ body[data-studio="shout"] .ps-tray, body[data-studio="shout"] .ps-rail, body[dat
 .app .pb.tool { width: 152px; height: 44px; flex: none; padding: 0 8px; display: flex; align-items: center; gap: 9px; text-align: left; } .pb.tool svg { width: 30px; height: 30px; }
 .colours { display: flex; gap: 8px; margin-top: 4px; min-height: 32px; } .app .pb.col { width: 32px; height: 32px; padding: 0; border: 3px solid var(--ui-ink); border-radius: 50%; background: var(--c); box-shadow: 0 3px 0 var(--ui-ink); } .app .pb.col:hover { background: var(--c); filter: brightness(1.1); } .app .pb.col.on { background: var(--c); box-shadow: none; }
 .app .pb.col .tk { display: none; position: absolute; right: -8px; top: -9px; width: 19px; height: 19px; } .app .pb.col.on .tk { display: block; }
-.faces { display: grid; grid-template-columns: 56px 56px; gap: 8px 14px; margin-bottom: 2px; } .app .pb.face { width: 56px; height: 56px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
-.pb.face .nm { position: absolute; left: 62px; top: 50%; translate: 0 -50%; opacity: 0; transition: opacity .12s; pointer-events: none; white-space: nowrap; z-index: 3; font: 800 18px/1 var(--ui-display); font-style: normal; color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7), 0 0 2px rgba(20,28,48,.9); } .pb.face:hover { z-index: 4; } .pb.face:hover .nm { opacity: 1; }
-/* the five helpers: the thing's name in plain ink on paper, and its choices under it */
-.ps-rail.helpers { width: 284px; gap: 5px; padding: 7px 8px 7px; align-items: stretch; background: #fbf6ea; border-radius: 8px; bottom: auto; }
-.helper b { display: block; margin: 0 0 3px; font: 800 15px/1.05 var(--ui-body); color: var(--ui-ink); } .choices { display: flex; flex-wrap: wrap; gap: 5px 5px; }
-.helper.blinds { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .helper.blinds b { margin: 0; }
-.app .pb.choice { min-height: 25px; padding: 3px 7px 4px; border-radius: 8px; box-shadow: 0 2px 0 var(--ui-ink); font: 700 14px/1.05 var(--ui-body); display: inline-flex; align-items: center; gap: 5px; text-align: left; } .app .pb.choice:hover { translate: 0 -1px; box-shadow: 0 3px 0 var(--ui-ink); } .app .pb.choice.on, .app .pb.choice.on:hover { translate: 0 2px; border-width: 2px; box-shadow: none; outline: 1px solid var(--ui-ink); }
-.pb.choice svg { width: 24px; height: 24px; } .pb.choice:has(svg) { padding: 0 9px !important; }
+.faces { display: grid; grid-template-columns: 56px 56px; gap: 8px 14px; margin-bottom: 2px; } .app .pb.face.on, .app .pb.face.on:hover, .app .pb.choice.on, .app .pb.choice.on:hover { background: var(--ui-sun); }
+.app .pb.face .tk { display: none; position: absolute; right: -4px; top: -4px; width: 20px; height: 20px; } .app .pb.face.on .tk { display: block; } .app .pb.face:not(.on) > svg:not(.tk) { opacity: .45; }
+.app .pb.face { width: 56px; height: 56px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.nm { position: absolute; pointer-events: none; white-space: nowrap; font: 800 18px/1 var(--ui-display); font-style: normal; color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7), 0 0 2px rgba(20,28,48,.9); }
+.pb.face .nm { left: 62px; top: 50%; translate: 0 -50%; opacity: 0; transition: opacity .12s; z-index: 3; } .pb.face:hover { z-index: 4; } .pb.face:not(.on):hover .nm { opacity: 1; }
+.ps-name { z-index: 5; translate: -50% -50%; } .ps-name[hidden] { display: none; }   /* the name of somebody who is in the room stands over the head */
+/* the five helpers: one large button for each, with one open at a time and its choices under it */
+.ps-rail.helpers { width: 268px; gap: 8px; padding: 0; align-items: stretch; bottom: auto; }
+.app .pb.tool.helper-head { width: 268px; min-height: 44px; height: auto; padding: 6px 12px; font: 800 16px/1.15 var(--ui-body); }
+.app .pb.choice { width: 244px; margin-left: 24px; min-height: 36px; flex: none; padding: 5px 10px 5px 34px; border-radius: 10px; box-shadow: 0 3px 0 var(--ui-ink); font: 700 15px/1.15 var(--ui-body); display: flex; align-items: center; text-align: left; }
+.app .pb.choice:hover { translate: 0 -1px; box-shadow: 0 4px 0 var(--ui-ink); } .app .pb.choice.on, .app .pb.choice.on:hover { translate: 0 2px; border-width: 2px; box-shadow: none; }
+.pb.choice .tk { display: none; position: absolute; left: 8px; top: 50%; margin-top: -10px; width: 20px; height: 20px; } .pb.choice.on .tk { display: block; }
+/* the blinds have their small drawing where the others have the tick, so their tick stands at the right */
+.pb.choice.drawn > svg:not(.tk) { position: absolute; left: 5px; top: 50%; margin-top: -12px; width: 24px; height: 24px; } .app .pb.choice.drawn { padding-right: 34px; } .pb.choice.drawn .tk { left: auto; right: 8px; }
 
 /* the rings over the room, and the small buttons above the heads */
 .ps-rings { position: absolute; inset: 0; z-index: 4; pointer-events: none; }

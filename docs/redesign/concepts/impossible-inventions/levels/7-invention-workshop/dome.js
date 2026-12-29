@@ -2,8 +2,10 @@
 // the four films are those of ../4-crash-test/scene.js, unchanged; result(), playFilm(), cues(), animateControl() and the four controls are copied from that level's level.js,
 // without its plates, marks, bubbles, sentences, replay, records and discoveries. Nothing here says how a test went.
 //   const D = makeDome({ paint, stamp, layer, told, life })   made once in a visit
-//   D.show(inv)   puts the invention on the practice tower and rests; D.place() lays the controls over the desk; D.stop() ends a film (when the child goes back)
-import { view } from '../../../level-kit/stage.js';
+//   D.show(inv)   puts the invention on the practice tower, shows it close for a moment with Tin Pickle in it, and rests; D.place() lays the controls over the desk;
+//   D.stop()      ends a film or the close look (when the child goes back)
+// The controls are never grey: they fade out while a film plays, and a machine that cannot lift Tin Pickle keeps only its weigh-in after the first film (PROUD-PLAN.md, Part 2 stage 2).
+import { view, fit } from '../../../level-kit/stage.js';
 import { PARTS, facts, egg, loudParts } from '../../yard/judge.js';
 import { sound, partSound } from '../../yard/yard-sound.js';
 import { alive } from '../../yard/alive.js';
@@ -17,12 +19,15 @@ const SVG = {
   rain: `<svg viewBox="0 0 100 100"><g class="wheel"><circle cx="50" cy="50" r="38" fill="none" stroke="#c8343a" stroke-width="9"/>${[0, 60, 120].map((a) => `<rect x="46" y="14" width="8" height="72" rx="3" fill="#a3282e" transform="rotate(${a} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="9" fill="#3a3f4a"/></g></svg>`,
 };
 const REST = 1500;   // the film's last moment stays this long, in milliseconds
+const LOOK = 2400, LOOK_BACK = 0;   // the close look when the machine arrives, in milliseconds, and how far its camera stands back from Crash Test's own place for it, along its own line
+const FILM_FOV = 48, CLOSER = 0.5, WIDER = 0.4;   // the picture closes in to this angle while a film plays; the seconds in and out
+const SEATED = 0.9;   // a moment of the ride, in the film's written seconds, when Tin Pickle sits in the machine and it has not moved yet
 
 function result(kind, inv) { const f = facts(inv); return { kind, inv: JSON.parse(JSON.stringify(inv)), weight: f.weight, carry: f.carry, lifts: f.lifts, holds: f.holds, dry: f.dry, egg: egg(inv), loud: loudParts(inv).length > 0, stairs: !PARTS[inv.wayUp].onStairs }; }
 
 export function makeDome({ paint, stamp, layer, onFilm = () => {} }) {
-  const Wd = makeWorld({ paint, stamp }); let shown = false, playing = null, inv = null, turn = 0;
-  const life = alive(Wd.yard, { busy: () => !shown || !!playing });
+  const Wd = makeWorld({ paint, stamp }); let shown = false, playing = null, looking = false, grounded = false, inv = null, turn = 0;
+  const life = alive(Wd.yard, { busy: () => !shown || !!playing || looking });
   const ctl = {}, lab = {};
   for (const k of TESTS) { const b = document.createElement('button'); b.className = `ct-ctl ct-${k}`; b.innerHTML = SVG[k]; b.dataset.test = k; b.setAttribute('aria-label', NAMES[k]); b.onclick = () => run(k); layer.append(b); ctl[k] = b;
     const l = document.createElement('div'); l.className = 'ii-told ct-clab'; l.textContent = NAMES[k]; layer.append(l); lab[k] = l; }
@@ -47,12 +52,23 @@ export function makeDome({ paint, stamp, layer, onFilm = () => {} }) {
     if (k === 'ride') { b.querySelector('.key').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(720deg)' }], { duration: 1000, easing: 'ease-in-out' }); b.querySelector('.fill').animate([{ strokeDashoffset: 276 }, { strokeDashoffset: 0 }], { duration: 1000 }); }
     if (k === 'wriggle') b.querySelector('.knob').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(140deg)' }, { transform: 'rotate(0)' }], { duration: 900 });
     if (k === 'rain') b.querySelector('.wheel').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 900 }); }
-  const plain = (on) => { for (const b of Object.values(ctl)) b.classList.toggle('off', on); };
-  async function run(k) { if (playing || !shown || !inv) return; const id = ++turn; playing = k; D.played++; const kind = onFilm(k, inv) || k; plain(true); animateControl(k);
-    const whole = await playFilm(kind, result(kind, inv), id); if (whole) await new Promise((r) => setTimeout(r, REST)); if (id !== turn) return; Wd.restPose(); playing = null; plain(false); }
+  // the controls and their names fade out and in; "gone" ones are not there at all
+  const away = (on) => { for (const k of TESTS) for (const e of [ctl[k], lab[k]]) e.classList.toggle('away', on || (grounded && k !== 'weigh')); };
+  const wide = () => Wd.rigCam().fov, mix = (a, b, q) => a + (b - a) * q * q * (3 - 2 * q);
+  const over = (sec, id, fn) => new Promise((res) => { const t0 = performance.now(), step = () => { if (id !== turn) { res(false); return; } const q = Math.min(1, (performance.now() - t0) / (sec * 1000)); fn(q); if (q >= 1) res(true); else requestAnimationFrame(step); }; requestAnimationFrame(step); });
+  async function run(k) { if (playing || looking || !shown || !inv) return; const id = ++turn; playing = k; D.played++; const kind = onFilm(k, inv) || k; animateControl(k); away(true); over(CLOSER, id, (q) => { Wd.s.fov = mix(wide(), D.filmFov, q); });
+    const whole = await playFilm(kind, result(kind, inv), id); if (whole) await new Promise((r) => setTimeout(r, REST)); if (id !== turn) return;
+    Wd.restPose(); grounded = !facts(inv).lifts; away(false); if (await over(WIDER, id, (q) => { Wd.s.fov = mix(D.filmFov, wide(), q); })) playing = null; }
+  // the close look: Crash Test's own camera for changing a part, with Tin Pickle in the seat. A click on the picture ends it
+  const closeCam = () => { const c = Wd.changeCam(), d = Math.hypot(...c.eye.map((v, i) => v - c.at[i])); return { ...c, eye: c.eye.map((v, i) => c.at[i] + (v - c.at[i]) * (1 + D.lookBack / d)) }; };
+  const seated = () => Wd.pose('ride', { ...result('ride', inv), loud: false }, SEATED * DUR.ride / AUTH.ride);
+  function look() { const id = ++turn; looking = true; away(true); Object.assign(Wd.s, closeCam()); seated(); fit();
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (id === turn) setTimeout(() => endLook(id), LOOK); })); }   // counted from the first picture that was drawn
+  function endLook(id = turn) { if (!looking || id !== turn) return; looking = false; Object.assign(Wd.s, Wd.rigCam()); Wd.restPose(); away(false); fit(); }
+  view.addEventListener('pointerdown', (e) => { if (looking && e.button === 0 && !e.target.closest('.press-corner')) endLook(); });
   function place() { const Wv = view.clientWidth, Hv = view.clientHeight, sc = Hv / 520, cs = Math.round(96 * sc), cy = Hv - cs / 2 - 30 * sc, x0 = Wv * 0.37, x1 = Wv * 0.74;
     TESTS.forEach((k, i) => { const x = x0 + (x1 - x0) * i / 3, b = ctl[k], l = lab[k]; b.style.width = b.style.height = `${cs}px`; b.style.left = `${x - cs / 2}px`; b.style.top = `${cy - cs / 2}px`; l.style.left = `${x}px`; l.style.top = `${cy + cs / 2 + 2 * sc}px`; }); }
-  const D = { world: Wd, ctl, played: 0, get playing() { return playing; }, place,
-    show(parts) { shown = true; inv = JSON.parse(JSON.stringify(parts)); Wd.setInvention(inv); for (const p of Object.values(Wd.inv.parts)) life.part(p); Object.assign(Wd.s, Wd.rigCam()); Wd.restPose(); plain(false); place(); },
-    stop() { shown = false; turn++; playing = null; plain(false); Wd.restPose(); } };
+  const D = { world: Wd, ctl, played: 0, filmFov: FILM_FOV, lookBack: LOOK_BACK, result, get playing() { return playing; }, get looking() { return looking; }, place,
+    show(parts) { shown = true; inv = JSON.parse(JSON.stringify(parts)); Wd.setInvention(inv); for (const p of Object.values(Wd.inv.parts)) life.part(p); playing = null; grounded = false; place(); look(); },
+    stop() { shown = false; looking = false; turn++; playing = null; Object.assign(Wd.s, Wd.rigCam()); Wd.restPose(); } };
   return D; }

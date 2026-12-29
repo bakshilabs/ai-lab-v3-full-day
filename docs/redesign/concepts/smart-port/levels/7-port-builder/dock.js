@@ -4,7 +4,7 @@
 //   D.write(world), D.read()           the whole dock built at once from a world, with the ships at their berths and the bays empty
 //   D.put(kind, c, r), D.lift(c, r), D.paint(n)    one change; D.night(on) builds the whole scene again at the other hour
 //   D.glow(tool)                       the yellow plates: a piece's name, 'remove' or null;  D.pick(e) the square under the pointer that can be pressed;  D.over(sq)
-//   D.look('build' | 'quay', seconds)  the camera
+//   D.look('build' | 'sea' | 'gate' | 'quay', seconds)  the camera: the build view and the three places of "Look around"
 import { THREE, setScene, canvas, cam, tw, glide, SPEED } from '../../../level-kit/stage.js';
 import { portScene, portCamera, buildPort } from '../../port/port.js';
 import { container, ship, carrier, lorry } from '../../port/boxes.js';
@@ -15,7 +15,8 @@ import { sound } from '../../port/port-sound.js';
 import { START, COLS, ROWS, S, X0, Z0, GATE, SHIPS, T, key, at, mid, sideOf, alongOf, canPlace, tidy, dock, shipAt, onWay } from './build-sim.js';
 import { MAKE, TOP, roads, ground } from './pieces.js';
 
-export const VIEWS = { build: { eye: [112, 44, 44], at: [84.5, 1, 6], fov: 40 }, quay: { eye: [61.5, 2.4, 11.9], at: [104, 5, 9.5], fov: 52 } }, HOURS = [10, 20.5];
+export const VIEWS = { build: { eye: [112, 44, 44], at: [84.5, 1, 6], fov: 40 }, quay: { eye: [61.5, 2.4, 11.9], at: [104, 5, 9.5], fov: 52 },
+  sea: { eye: [121, 6, 31], at: [84, 3, 3], fov: 46 }, gate: { eye: [58, 5, -24], at: [88, 3, 6], fov: 50 } }, HOURS = [10, 20.5];
 const HOIST = 8.95, copy = (v) => JSON.parse(JSON.stringify(v)), ez = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, lerp = (a, b, k) => a + (b - a) * k, part = (t, a, b) => ez((t - a) / (b - a));
 const LORRY = ['#1f7f86', '#2c5aa8', '#4f9a3f', '#7f5ac2'], quiet = (n, o) => { try { sound(n, o); } catch (e) { /* no sound */ } };
 
@@ -27,9 +28,11 @@ export function makeDock(o = {}) { const D = { w: tidy(copy(o.world || START)), 
       port.lighthouse.traverse((m) => { if (m.geometry && m.geometry.type === 'ConeGeometry' && m.geometry.parameters.height > 60) m.visible = false; }); for (const c of Object.values(port.cranes)) c.lights(0.35); }
     const land = ground(s.g);
     const sc = { s, port, land, tide: port.tide(), n }; sc.life = alive(s, { port, holding: () => scene !== sc || holding() }); for (const g of [land.gate]) { g.userData.poke = (c) => { g.userData.wob = c ? 0.5 : 0.2; quiet('ring', { gain: c ? 0.4 : 0.2 }); }; sc.life.add(g); }
-    if (n) { s.hemi.intensity *= 2.6; s.sun.intensity *= 1.8; }                 // a brighter moon, so that the pieces can be told apart while the child builds
+    if (n) { s.hemi.intensity *= 2.6; s.sun.intensity *= 1.8; sc.hemi0 = s.hemi.intensity; }                 // a brighter moon, so that the pieces can be told apart while the child builds
     s.tick = (t, dt) => { port.tick(t, dt); if (s.sky) s.sky.tick(t, cam.position); work(t, dt); sc.life.tick(t, dt); }; return sc; }
-  function stand(n) { if (scene && scene.n === n) return; const old = scene; if (old) for (const x of lives) old.life.remove(x); scene = shelf[n] || (shelf[n] = make(n)); Object.assign(scene.s, copy(VIEWS[D.view])); scene.s.g.add(live); for (const x of lives) scene.life.add(x); D.s = scene.s; if (old) setScene(scene.s); }
+  // from the ground the night is lit a little more than from above, so that the child's colour can be told
+  const lightUp = () => { if (shelf[1]) shelf[1].s.hemi.intensity = shelf[1].hemi0 * (D.view === 'build' ? 1 : 1.6); };
+  function stand(n) { if (scene && scene.n === n) return; const old = scene; if (old) for (const x of lives) old.life.remove(x); scene = shelf[n] || (shelf[n] = make(n)); lightUp(); Object.assign(scene.s, copy(VIEWS[D.view])); scene.s.g.add(live); for (const x of lives) scene.life.add(x); D.s = scene.s; if (old) setScene(scene.s); }
   const livesOn = (x) => { lives.push(x); if (scene) scene.life.add(x); return x; }, livesOff = (x) => { const i = lives.indexOf(x); if (i >= 0) lives.splice(i, 1); for (const n in shelf) shelf[n].life.remove(x); };
   const toy = (g, hover, click, k = 1) => { g.userData.poke = (c) => { g.userData.wob = Math.max(g.userData.wob || 0, (c ? 1 : 0.35) * k); const n = c ? click : hover; if (n) quiet(n, { gain: c ? 0.5 : 0.28 }); }; return livesOn(g); };
 
@@ -95,5 +98,5 @@ export function makeDock(o = {}) { const D = { w: tidy(copy(o.world || START)), 
   D.lift = (c, r) => { const k = key(c, r); if (k === GATE || !D.w.cells[k]) return false; delete D.w.cells[k]; sim.sync(D.w); settle(); D.glow(glowing); quiet('plop', { gain: 0.8 }); return true; };
   D.paint = (n) => { D.w.colour = n; settle(null, true); };
   D.night = (on) => { D.w.night = on; const s = sim; stand(on ? 1 : 0); void s; for (const f of fleet) { f.id = null; f.g.visible = false; f.g.position.z = 9999; } settle(null, true); D.glow(glowing); };
-  D.look = async (v, sec = 1.4) => { D.view = v; if (v === 'quay') hideNear(); if (!sec) Object.assign(scene.s, copy(VIEWS[v])); else await glide(copy(VIEWS[v]), sec); hideNear(); };
+  D.look = async (v, sec = 1.4) => { D.view = v; lightUp(); if (v === 'quay') hideNear(); if (!sec) Object.assign(scene.s, copy(VIEWS[v])); else await glide(copy(VIEWS[v]), sec); hideNear(); };
   D.items = items; D.plates = plates; D.live = live; D.write(D.w); void tw; void box; void alongOf; return D; }

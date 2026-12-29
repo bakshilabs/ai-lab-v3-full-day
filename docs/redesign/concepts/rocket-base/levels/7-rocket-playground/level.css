@@ -14,6 +14,7 @@ body.inviting .tray { gap: 12px; }
 .stick { position: relative; width: 132px; height: 132px; border-radius: 50%; border: 3px solid var(--ui-ink); flex: none; cursor: grab; touch-action: none; user-select: none; } .stick.held { cursor: grabbing; }
 .stick::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(var(--ui-ink), var(--ui-ink)) center / 2px 82% no-repeat, linear-gradient(var(--ui-ink), var(--ui-ink)) center / 82% 2px no-repeat; opacity: .22; }
 .knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); translate: var(--kx, 0) var(--ky, 0); transition: translate .12s ease-out; }
+/* before the first hold the knob shows the move by itself */ @keyframes stick-show { 0%, 46.2% { translate: 0 0; } 61.5%, 80.8% { translate: 0 -24px; } 100% { translate: 0 0; } } .knob.next { animation: stick-show 2.6s ease-in-out infinite; } .stick.held .knob { animation: none; }
 .stick.held .knob { transition: none; box-shadow: 0 2px 0 var(--ui-ink); } .stick:hover .knob { background: #ffdc78; } .knob::after { border-radius: 50% !important; }
 /* the workshop's tabs: the open one is pressed in */
 .tabs { display: flex; flex-direction: column; gap: 9px; } .tray .tab.btn { width: 92px; min-height: 42px; padding: 3px 8px 5px; font: 800 19px/1.1 var(--ui-display); border-radius: 13px; box-shadow: 0 4px 0 var(--ui-ink); }

@@ -206,3 +206,29 @@ The builder carried out stage 2 of `PART-2-PLAN.md`: My Rescue Command Centre, a
 - The whole game was not played again from the start, because levels 1 to 5 were not changed. The opening was played twice inside the game. The first time the script's click on the world map's sign was missed and the opening stopped there. The second time (`pictures/s2-opening/`) it reached the valley map, and its own checks counted one finding, which was not traced. The opening's files were not changed.
 - `valley/day-check.mjs` gives 25 passed, and `explorer/done-agree.mjs` and `ready.mjs --check` pass.
 - The contact sheet is `pictures/part2-stage2/sheet.jpg`. Sound, smooth movement, glow and the length of the play need a person to judge.
+
+## Part 2 stage 2 review carried out
+
+This carries out the section "Part 2 stage 2: My Rescue Command Centre" of `PROUD-PLAN.md`, item by item, on 29 December 2026.
+
+1. **The names of the rooms and machines: done.** Five room buttons and six machine buttons stand in two rows, Florence says the two new sentences, the rings have names, and the door or ring of the name under the pointer is drawn 1.15 times its size. `.tools` did not have to be widened.
+2. **The photograph: done.** The card, the white edge and the veil are as written. At 20 units the feet of the crew, Maple and Tally were cut off, so the camera stands at the plan's limit, z 24. The whole line, their feet, Tally and the tower's clock are in the picture. Maple is in it too, but the tips of her feet touch its lower edge. A second photograph works.
+3. **The crew hall: done differently.** The camera is as written. Raising it to 5.2 did not free the place behind Kofi, so Kofi now stands at [-1.35, 0, 3.6] in place of [-1.35, 0, 2.6]. All four places are then clear of people and Maple; the plain foot of the wall covers a narrow edge of one. Bo could not stand at [3.0, 0, 4.4], because the plough comes out of its bay to that place and covered him. He stands at [1.8, 0, 4.1], at the end of the partition, so he is still near the camera in Trundle's view, as before.
+4. **The Call Room: done differently, and the test is only partly met.** The figure in the plan made it worse: about 14 and 31 in a hundred of the two back places could be seen, and two thirds of each place on the wall was behind the ceiling. No height up to 4.4 mended it. The camera now stands to the left, `C([-7.1, 3.2, 6.2], [-4.9, 0.4, 0], 46)`. About 64, 60, 96 and 84 in a hundred of the four floor places can be seen, and both places on the wall are whole. Before the review the first two were 53 and 33. Sam hides part of the first and the desk part of the second. Reaching three quarters needs one of the places, Sam or the desk to move, which is a design decision. The street fills the left quarter of this view.
+5. **"Click something you have put in": done.** It shows in a room in which something has been put down in this visit, as long as something stands there and no tool is chosen. It needs six lines at 17 pixels, not five, at 1280 by 720, and it fits the band. A chosen thing stays chosen after it is placed, so the child reads "Click a glowing place." until the thing's button is pressed again or the child clicks elsewhere. Few children may therefore meet the new sentence; whether a tool should be put away after each placing is for the design agent.
+6. **The turning outline from the tenth change: done.**
+7. **The invitation's picture: done,** with the sample world as written. No script read a figure that had to change.
+8. **Two paints alike: done.** Only Scout had such a pair, and Scout now has five discs.
+9. **The curved arrow on the first disc: done.** It has a thin white edge, because the dark arrow could not be seen on the dark green of the Override Room and of Tally.
+10. **A click on the crew and on Maple: checked, no repair needed.** All six people wave with a sound, and Maple answers with a movement and a bark.
+11. **The checks: done, with two exceptions.** The pictures are in `pictures/part2-stage2-r1/`, the folder the task named, and not in `part2-stage2-round1/`. The finding in `pictures/s2-opening/` was the opening's own limit of 4 seconds for "Start" to show: it showed after 4.4 seconds on the busy machine. It is not a fault of stage 2 and the opening was not changed.
+
+**Found and repaired on the way.** Four of the valley's lumps of old snow stood up through the station's floors, in the Call Room and the crew hall. `studio.js` leaves those four out on this page only.
+
+**Scripts.** `../levels/7-command-centre/play.mjs` checks each item above. It now takes the lamp by its shade for the drag. `part2-check.mjs` also accepts words from the Resource Board, where "Rescue truck" and "Medic van" come from.
+
+**Plays and checks**
+- `creative-play.mjs` at 1280 by 720 (`a-1280/`) and 1366 by 768 (`b-1366/`): no page errors and one problem in each, the drag of the lamp. The script aimed at the lamp's pole, which is a few pixels wide, and missed it. With the drag by the shade, every tool was played again at 1366 by 768 (`c-1366/`) with no problems.
+- `../levels/7-command-centre/play.mjs` at 1280 by 720 (`../levels/7-command-centre/pictures/r1/`), with the drag by the shade: no problems.
+- `part2-check.mjs` at 1280 by 720 (`check-1280/`) and at 1366 by 768 (`check-1366/`): everything passes except the check of the words, which did not know the two names from the Resource Board. That check was put right and passes on its own (`words/`).
+- The contact sheet is `pictures/part2-stage2-r1/sheet.jpg`. Sound, smooth movement and the length of the play need a person to judge.

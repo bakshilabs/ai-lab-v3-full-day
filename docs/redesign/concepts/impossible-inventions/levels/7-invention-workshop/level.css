@@ -6,7 +6,6 @@ html, body { background: #1b2340; }
 .say p { margin: 0 0 4px; }
 .tray { flex: 1 1 100%; flex-wrap: nowrap; justify-content: flex-start; }
 .tray .btn { white-space: nowrap; }
-.tray .btn:disabled { visibility: visible; }   /* a button that cannot be used now stays in its place, plain and with no yellow */
 .tray .ii-push { flex: 1 1 auto; }
 .tray .btn.down { background: #f0bd2c; transform: translateY(4px); box-shadow: 0 1px 0 #26355e; }
 .trial { display: none !important; }
@@ -16,6 +15,11 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 #ii[hidden], #dome[hidden] { display: none; }
 #ii > *, #dome > * { position: absolute; }
 .ii-told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font-weight: 800; pointer-events: none; }
+
+/* the child's name for the machine, after its mark: plain words, in the shed under the stand and in the dome at the top of the picture */
+.iw-name { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 20px; line-height: 1.2; transform: translateX(-50%); }
+.iw-name img { width: 30px; height: 30px; display: block; }
+#dome .iw-name { font-size: 24px; left: 50%; top: 14px; }
 
 /* ---- "Undo" and "Start again", to the right of the round map button ---- */
 .iw-back { position: absolute; z-index: 6; left: 84px; top: 12px; display: flex; gap: 10px; }
@@ -50,18 +54,22 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 /* ---- a yellow ring round a place on the stand ---- */
 .ii-ring { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 5px solid var(--ui-sun, #ffd23f); background: transparent; padding: 0;
   box-shadow: 0 0 0 2px #26355e, inset 0 0 0 2px #26355e, 0 3px 0 rgba(20,28,48,.5); cursor: pointer; pointer-events: auto; transition: transform 120ms; }
+.ii-ring.filled:not(.small) { width: 48px; height: 48px; margin: -24px 0 0 -24px; border-width: 4px; }   /* a fitted way up and a fitted seat: smaller, so that the machine is seen */
 .ii-ring.small { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
 .ii-ring img { width: 100%; height: 100%; display: block; border-radius: 50%; pointer-events: none; }
 .ii-ring:hover { transform: scale(1.08); }
 .ii-ring:active { transform: scale(.96); }
 .ii-ring.target:not(.filled) { background: rgba(255,210,63,.18); }
 .ii-plbl { font-size: 17px; white-space: nowrap; }
+/* while the pointer is away from the picture the rings and their names fade, and they are back at once when it returns */
+#ii.calm .ii-ring, #ii.calm .ii-plbl { opacity: 0; transition: opacity 200ms; }
 
 /* ---- the weight dial and its line ---- */
 .ii-dial { pointer-events: none; filter: drop-shadow(0 4px 5px rgba(20,28,48,.45)); }
 .ii-dial svg { width: 100%; height: 100%; display: block; }
 .ii-dial .fig { font: 900 17px "Trebuchet MS", system-ui, sans-serif; fill: #fff; }
 .ii-dline { font-size: 16px; line-height: 1.2; text-align: center; }
+.ii-dline span { display: block; } .ii-dline.less span + span { font-size: 14px; }
 
 /* ---- the board of kept inventions, in the chalkboard's box ---- */
 .iw-empty { display: flex; align-items: center; justify-content: center; padding: 0 34px; box-sizing: border-box; text-align: center; color: #eef3ea; font: 700 21px/1.35 "Trebuchet MS", system-ui, sans-serif; opacity: .92; pointer-events: none; }
@@ -95,8 +103,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .ii-nameboard .stamp { width: 58px; height: 58px; background-size: cover; border-radius: 50%; transform: rotate(-12deg); }
 @keyframes iiPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* ---- the Crash Dome: the four controls on the desk, each with its yellow part; plain while a film plays ---- */
-.ct-ctl { padding: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 5px 3px rgba(20,28,48,.45)); transition: transform 120ms; }
+/* ---- the Crash Dome: the four controls on the desk, each with its yellow part; away while a film plays ---- */
+.ct-ctl { padding: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 5px 3px rgba(20,28,48,.45)); transition: transform 120ms, opacity 300ms, visibility 0s; }
 .ct-ctl svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .ct-ctl:hover { transform: translateY(-3px); } .ct-ctl:active { transform: translateY(2px); }
 .ct-ctl .arm, .ct-ctl .key, .ct-ctl .knob, .ct-ctl .wheel { transform-box: view-box; transform-origin: 50px 50px; }
@@ -104,11 +112,10 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .ct-ride { border-radius: 22px; background: var(--ui-sun, #ffd23f); border: 3px solid #26355e; box-shadow: 0 5px 0 #26355e; }
 .ct-wriggle svg > circle:first-child { stroke: var(--ui-sun, #ffd23f); stroke-width: 8; }
 .ct-rain::before, .ct-wriggle::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 7px solid var(--ui-sun, #ffd23f); }
-.ct-ctl.off { cursor: default; pointer-events: none; }
-.ct-ctl.off.ct-ride { background: #d9d4c8; box-shadow: none; } .ct-ctl.off.ct-weigh .arm circle { fill: #d9d4c8; } .ct-ctl.off.ct-wriggle svg > circle:first-child { stroke: #d9d4c8; }
-.ct-ctl.off.ct-rain::before, .ct-ctl.off.ct-wriggle::before { border-color: #d9d4c8; }
+.ct-clab { transition: opacity 300ms, visibility 0s; }
+.ct-ctl.away, .ct-clab.away { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 300ms, visibility 0s 300ms; }
 .ct-clab { font-size: 17px; white-space: nowrap; transform: translateX(-50%); }
 
 /* ---- the picture for the invitation: nothing in it is a button (?picture=1) ---- */
-body.iw-picture .band, body.iw-picture .iw-back, body.iw-picture .press-corner, body.iw-picture .iw-tabs, body.iw-picture .ii-ring, body.iw-picture .ii-plbl, body.iw-picture .ii-plab, body.iw-picture .ii-dline { display: none !important; }
+body.iw-picture .band, body.iw-picture .iw-back, body.iw-picture .press-corner, body.iw-picture .iw-tabs, body.iw-picture .ii-ring, body.iw-picture .ii-plbl, body.iw-picture .ii-plab, body.iw-picture .ii-dline, body.iw-picture .iw-name { display: none !important; }
 body.iw-picture [data-press]::before, body.iw-picture [data-press]::after { content: none !important; }

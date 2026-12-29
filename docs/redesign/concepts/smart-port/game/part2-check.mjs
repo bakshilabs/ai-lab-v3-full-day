@@ -1,6 +1,6 @@
 // The named checks of PART-2-PLAN.md section 11, and that every word equals PART-2-WORDS-WRITTEN.md. Port Builder's own checks (8) are in creative-play.mjs,
 // which uses every tool with the mouse; what the cargo does is proved by ../levels/7-port-builder/build-sim-check.mjs.
-//   NODE_PATH=$(npm root -g) node <this folder>/part2-check.mjs --run=p1 [--size 1366x768] [--only=words,1,2,3,4,5,6,7]
+//   NODE_PATH=$(npm root -g) node <this folder>/part2-check.mjs --run=p1 [--size 1366x768] [--only=words,1,2,3,4,5,6,7] [--port=9820]
 // It sets the device's memory by hand and opens the game at the place to be checked; the whole game is played by play.mjs. Every discovery is worth 5 or 10,
 // so "just below 75" is 70. Pictures go to pictures/<run>/; a folder that exists is refused. It serves docs/redesign on a free port from 9820 to 9824.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -24,7 +24,7 @@ if (has('1')) { ok('1: the ledger adds up to 100', sumOf(Object.fromEntries(D.ev
 // ---- the browser ----
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.wav': 'audio/wav' };
 const missing = [], srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (!/favicon/.test(q.url)) missing.push(q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
-let PORT = 9820; for (;;) { const free = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (free) break; if (++PORT > 9824) throw new Error('no free port'); }
+const P0 = +opt('port', 9820); let PORT = P0; for (;;) { const free = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (free) break; if (++PORT > P0 + 4) throw new Error('no free port'); }
 const BASE = `http://localhost:${PORT}/${folder}/`, b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu'] }), errors = [], shots = [], texts = [];
 const LIST = { done: [0, 1, 2, 3, 4, 5] };
 const memory = (o = {}) => ({ 'smartport.v1': JSON.stringify({ ...READY }), 'smartport.game.v1': JSON.stringify(o.list || LIST), 'smartport.discovery.v1': JSON.stringify({ v: 1, got: o.got || {}, card: 0, told: 0 }), 'explorer.v1': JSON.stringify({ offered: true }),
@@ -39,7 +39,7 @@ const pic = async (p, n) => { const f = path.join(out, `${String(shots.length + 
 const mem = (p, k) => p.evaluate((key) => JSON.parse(localStorage.getItem(key) || 'null'), k), press = async (p, w) => { const l = p.locator('#tray .btn, .ms-slip .btn', { hasText: w }).first(); await l.waitFor({ state: 'visible' }); await l.click({ force: true }); };
 const sheet = (p) => p.waitForSelector('.ms-sheet').then(() => p.waitForTimeout(3500));
 const builderUp = (p) => until(p, async () => { const f = p.frames().find((q) => q.url().includes('/7-port-builder/')); return f && await f.evaluate(() => !!(window.builder && window.builder.ready)) ? f : null; });
-const startIt = async (p, f) => { await f.locator('#tray .btn').first().click({ force: true }); await until(p, () => f.evaluate(() => builder.phase === 'build')); };
+const startIt = async (p, f) => { if (await f.evaluate(() => builder.phase === 'build')) return; await f.locator('#tray .btn').first().click({ force: true }); await until(p, () => f.evaluate(() => builder.phase === 'build')); };
 const choicesUp = (p) => p.waitForSelector('.ms-finished .ms-sheet').then(() => p.waitForTimeout(1500));
 const mapUp = (p) => until(p, () => p.evaluate(() => window.game && window.game.ready));
 

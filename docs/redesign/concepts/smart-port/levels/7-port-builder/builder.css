@@ -24,6 +24,7 @@ html, body { background: #fffdf6; }
 .app .switch .mt { height: 46px; font: 800 16px/1 var(--ui-display); }
 .app .mt.look { width: 136px; min-height: 62px; padding: 6px 8px; font: 800 18px/1.1 var(--ui-display); border-width: 3px; }
 .app .mt.backTo { min-width: 220px; min-height: 62px; padding: 8px 22px; font: 800 21px/1.1 var(--ui-display); border-width: 3px; }
+.app .mt.nextView { min-width: 180px; }
 .tray .btn.leave { width: 118px; min-height: 100px; padding: 6px 8px; font: 800 18px/1.1 var(--ui-display); white-space: normal; border-width: 3px; box-shadow: 0 4px 0 var(--ui-ink); }
 .corner { position: absolute; right: 12px; top: 12px; z-index: 5; display: flex; gap: 10px; } .corner[hidden] { display: none; }
 @media (max-height: 700px) { .band { height: 180px; min-height: 180px; } #fade { bottom: 180px; } .tools { gap: 8px; } .tools .mt { height: 74px; } }

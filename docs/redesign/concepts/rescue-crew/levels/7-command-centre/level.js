@@ -23,34 +23,41 @@ const TICK = '<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 const div = (cls, ...kids) => { const d = document.createElement('div'); d.className = cls; d.append(...kids); return d; };
 function still(cls, name, pic, fn, { words = true, on = false } = {}) { const b = document.createElement('button'); b.type = 'button'; b.className = `mt ${cls}${on ? ' on' : ''}`; Object.assign(b.dataset, { pressOwn: '', press: 'quiet', pressShine: 'no', pressRing: 'no' }); if (typeof pic === 'string') b.innerHTML = pic; else if (pic) b.append(pic);
   if (words && name) { const t = document.createElement('span'); t.textContent = name; b.append(t); } else if (name) { b.title = name; b.setAttribute('aria-label', name); } b.insertAdjacentHTML('beforeend', TICK); if (on) b.setAttribute('aria-pressed', 'true'); b.addEventListener('click', () => { SOUND.click(); fn(b); }); return b; }
-const disc = (name, hex, on, fn) => { const b = still('col', name, '<i></i>', fn, { words: false, on }); b.style.setProperty('--c', hex); return b; };
+const disc = (name, hex, on, fn, back = false) => { const b = still('col', name, `<i>${back ? BACK : ''}</i>`, fn, { words: false, on }); b.style.setProperty('--c', hex); return b; };
+// the first disc of a room or a machine is the way back to its first colour: a small curved arrow lies over the colour
+const BACK = '<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3.200 5.600 H9.600 A3.700 3.700 0 0 1 9.600 13 H5.400 M6 2.600 L3 5.600 L6 8.600" stroke="#fff" stroke-width="4.400"/><path d="M3.200 5.600 H9.600 A3.700 3.700 0 0 1 9.600 13 H5.400 M6 2.600 L3 5.600 L6 8.600" stroke="#1d2433" stroke-width="2.200"/></g></svg>';
+// the paints of a room or a machine: a paint that looks the same as the first colour is left out, and the first disc then carries its tick
+const paints = (list, built, now, fn) => { const same = (hex) => !!hex && hex.toLowerCase() === built.toLowerCase(); return div('paints', ...list.map(([k, hex], i) => { if (i && same(hex)) return null; const b = disc(W.names[k], hex || built, now === i || (!i && same(list[now][1])), act(() => fn(i)), !i); b.dataset.paint = i; return b; }).filter(Boolean)); };
 const did = () => { if (f.changed()) { changes++; mind(); } }, ready = () => phase === 'build' && !moving;
 const act = (fn) => () => { if (!ready()) return; fn(); did(); draw(); };
 
 const layer = div('mc-layer'), corner = div('mc-corner'); view.append(layer, corner);
 const DOOR = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="4" width="16" height="25" rx="2" fill="#fff" stroke="#1d2433" stroke-width="2.6"/><circle cx="20" cy="17" r="1.8" fill="#1d2433"/></svg>', cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const doors = Object.keys(ROOMS).map((r) => { const b = still('door', cap(W.rooms[r]), DOOR, () => { if (ready()) openRoom(r); }, { words: false }); b.dataset.room = r; layer.append(b); return b; });
-const rings = MACHINES.map((n) => { const b = still('ring', '', null, () => { if (ready()) openMachine(n); }, { words: false }); b.dataset.machine = n; layer.append(b); return b; });
+const rings = MACHINES.map((n) => { const b = still('ring', W.machines[n], null, () => { if (ready()) openMachine(n); }, { words: false }); b.dataset.machine = n; layer.append(b); return b; });
 const photoB = still('go', W.photo, null, () => { if (ready()) photograph(); }), backB = still('go wide', W.photoBack, null, () => backFromPhoto());
 
-// what may be the next press: only the photograph button, from the third change of a visit until it has been pressed once
-function mind() { const next = changes >= 3 && !photoed; photoB.dataset.press = next ? 'next' : 'quiet'; if (next) delete photoB.dataset.pressRing; else photoB.dataset.pressRing = 'no'; }
+// what may be the next press: only the photograph button, from the tenth change of a visit until it has been pressed once
+function mind() { const next = changes >= 10 && !photoed; photoB.dataset.press = next ? 'next' : 'quiet'; if (next) delete photoB.dataset.pressRing; else photoB.dataset.pressRing = 'no'; }
 const TOOLS = {
   crew: () => { const w = X.w(), cur = w.emblem; return div('tools crew', div('rw', ...Object.keys(CREW).map((k) => disc(W.names[k], CREW[k], w.colour === k, act(() => X.setCrew({ colour: k }))))),
     div('rw', ...PICTURES.map((k) => still('pic', W.names[k], picIcon(k), act(() => X.setCrew({ picture: k })), { words: false, on: cur.picture === k })), div('sp'), ...GROUNDS.map((k) => still('pic', W.names[k], groundIcon(k), act(() => X.setCrew({ ground: k })), { words: false, on: cur.ground === k })))); },
   station: () => { const w = X.w(); return div('tools', div('rw', ...BOARDS.map(([k, hex], i) => disc(W.names[k], hex, w.boards === i, act(() => X.setBoards(i))))),
     div('rw', ...Object.keys(TIMES).map((k) => still('time', W.times[k], TIME_PIC[k], act(() => X.setTime(k, true)), { words: false, on: w.time === k })), div('sp'), still('snow', W.snow, SNOW_PIC, act(() => X.setSnow(!w.snow)), { on: w.snow }))); },
-  rooms: () => div('tools'), machines: () => div('tools') };
-const say = () => (tool ? W.sayTool : place ? W.sayRoom : machine ? W.sayMachine : W.sayOpen);
+  rooms: () => names(Object.keys(ROOMS), (r) => cap(W.rooms[r]), doors, 'room', openRoom), machines: () => names(MACHINES, (n) => W.machines[n], rings, 'machine', openMachine) };
+// the names of the rooms or of the machines, three to a row; while the pointer is over a name, its door or ring over the picture is drawn larger
+function names(list, word, marks, key, open) { const all = list.map((k) => { const b = still('name', word(k), null, () => { if (ready()) open(k); }), m = marks.find((q) => q.dataset[key] === k); b.dataset[key] = k; b.addEventListener('pointerenter', () => m.classList.add('hot')); b.addEventListener('pointerleave', () => m.classList.remove('hot')); return b; }); return div('tools', div('rw', ...all.slice(0, 3)), div('rw', ...all.slice(3))); }
+const filled = new Set();   // the rooms in which something has been put down in this visit
+const say = () => (tool ? W.sayTool : place ? (filled.has(place) && X.listOf(place).length ? W.sayPlaced : W.sayRoom) : machine ? W.sayMachine : tab === 'rooms' ? W.sayRooms : tab === 'machines' ? W.sayMachines : W.sayOpen);
 
 // what stands in the band and over the picture, all from the state
-function draw() { const build = phase === 'build'; corner.hidden = !build; layer.hidden = !build; doors.forEach((b) => { b.hidden = !(build && tab === 'rooms' && !place); }); rings.forEach((b) => { b.hidden = !(build && tab === 'machines' && !machine && !tool && !moving); });
+function draw() { const build = phase === 'build'; for (const b of [...doors, ...rings]) b.classList.remove('hot'); corner.hidden = !build; layer.hidden = !build; doors.forEach((b) => { b.hidden = !(build && tab === 'rooms' && !place); }); rings.forEach((b) => { b.hidden = !(build && tab === 'machines' && !machine && !tool && !moving); });
   X.life.pause(!build || !!tool || !!drag); X.glow(!build ? null : tool === 'tally' ? 'tally' : tool ? { room: place, wall: onWall(tool) } : null); lastMark = null; if (phase === 'invite') return;
   if (phase === 'photo') { setTray([backB]); backB.style.visibility = photoUp ? '' : 'hidden'; says(photoUp ? [W.sayPhoto] : []); return; }
-  says([say()]); const w = X.w();
-  if (place) setTray([still('back', W.roomBack, null, () => { if (ready()) whole(); }), div('paints', ...ROOM_PAINTS.map(([k, hex], i) => disc(W.names[k], hex || ROOMS[place].built, w.rooms[place].paint === i, act(() => X.paintRoom(place, i))))),
+  says([say()]); $('say').classList.toggle('long', say() === W.sayPlaced); const w = X.w();
+  if (place) setTray([still('back', W.roomBack, null, () => { if (ready()) whole(); }), paints(ROOM_PAINTS, ROOMS[place].built, w.rooms[place].paint, (i) => X.paintRoom(place, i)),
     div('things', ...KINDS.filter(() => true).map((k) => { const none = onWall(k) && !ROOMS[place].wall.length, b = still('thing', W.things[k], THING[k], () => { if (!ready()) return; tool = tool === k ? null : k; draw(); }, { on: tool === k }); if (none) b.style.visibility = 'hidden'; return b; })), f.leaveButton]);
-  else if (machine) { const q = w.machines[machine]; setTray([still('back', W.machineBack, null, () => { if (ready()) whole(); }), div('paints', ...MACHINE_PAINTS.map(([k, hex], i) => disc(W.names[k], hex || X.firstPaint[machine], q.paint === i, act(() => X.paintMachine(machine, i))))),
+  else if (machine) { const q = w.machines[machine]; setTray([still('back', W.machineBack, null, () => { if (ready()) whole(); }), paints(MACHINE_PAINTS, X.firstPaint[machine], q.paint, (i) => X.paintMachine(machine, i)),
     div('things four', ...EXTRAS.map((k) => still('thing', W.extras[k], EXTRA_PIC[k], act(() => X.wear(machine, k)), { on: q.extra === k }))), ...(machine === 'tally' ? [still('go', W.tallyMove, null, () => { if (ready()) { tool = 'tally'; machine = null; X.look2('whole'); draw(); } })] : []), f.leaveButton]); }
   else setTray([div('tabs', ...Object.keys(TOOLS).map((k) => { const b = still('tab', W.tabs[k], null, () => { if (!ready()) return; tab = k; tool = null; draw(); }, { on: tab === k }); b.dataset.tab = k; return b; })), TOOLS[tab](), photoB, f.leaveButton]); }
 function openRoom(r) { place = r; tool = null; X.look2(r); draw(); } function openMachine(n) { machine = n; tool = null; X.look2(n); draw(); } function whole() { place = machine = tool = null; X.look2('whole'); draw(); }
@@ -67,13 +74,13 @@ canvas.addEventListener('pointerup', (e) => { if (!drag) return; const d = drag;
 canvas.addEventListener('pointercancel', () => { if (drag) { X.carry(drag.o, null); drag = null; draw(); } });
 canvas.addEventListener('click', async (e) => { if (!ready() || !tool || performance.now() - swallow < 60) return; const o = X.pickSpot(e);
   if (tool === 'tally') { tool = null; if (o && o.tally !== X.w().machines.tally.room) { moving = true; draw(); await X.moveTally(o.tally); moving = false; did(); } draw(); return; }
-  if (!o) tool = null; else { X.place(place, tool, o.spot); did(); } draw(); });
+  if (!o) tool = null; else { X.place(place, tool, o.spot); filled.add(place); did(); } draw(); });
 
 // ---- the crew photograph ----
-let photoUp = false, paper = null;
+let photoUp = false, paper = null; const veil = div('mc-veil');
 async function photograph() { photoed = true; phase = 'photo'; photoUp = false; tool = place = machine = null; mind(); draw(); if (!await X.gather() || phase !== 'photo') return; const pic = X.snap(), fl = div('mc-flash'); view.append(fl); SOUND.camera(); setTimeout(() => fl.remove(), 150);
-  paper = div('mc-photo', pic); view.append(paper); photoUp = true; draw(); }
-function backFromPhoto() { if (phase !== 'photo') return; if (paper) paper.remove(); paper = null; phase = 'build'; X.home(); X.look2('whole'); draw(); }
+  paper = div('mc-photo', pic); view.append(veil, paper); photoUp = true; draw(); }
+function backFromPhoto() { if (phase !== 'photo') return; if (paper) paper.remove(); veil.remove(); paper = null; phase = 'build'; X.home(); X.look2('whole'); draw(); }
 
 // ---- the frame: it brings back the world that is kept ----
 const SAMPLE = QS.get('world') === 'sample'; if (SAMPLE || SHOT) X.write(sampleWorld()); else X.write(X.first());

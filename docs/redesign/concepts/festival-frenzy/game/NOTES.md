@@ -229,3 +229,20 @@ This section records stage 2 of `PART-2-PLAN.md`: the creative exploration, "Fes
 - The names of the three curtain buttons for a screen reader are not written yet (`WORDS-NEEDED-STAGE-2.md`).
 - Sound, glow, smooth movement, and whether the studio holds a child for nine minutes need a person at a classroom computer.
 - At the Maze of Mirrors the visitor and the stand's own person cover part of its sign during the walk.
+
+## Part 2 stage 2 review carried out (29 December 2026)
+
+This records the section "Part 2 stage 2: Festival Studio" of `PROUD-PLAN.md`, item by item. The files changed are in `../levels/7-festival-studio/`, with `rewards/invite.jpg`.
+
+1. **A stand tells its name and kind: done, with one small difference.** Where a stand carries a figure or the small board, its name stands a little higher (6.8 in place of 5.4), because at 5.4 it covered them. The kind's sign has no dark edge, as planned, and is faint where it falls on a striped awning or on dark grass.
+2. **The kind beside each figure: done.** The figure is now a little to the left of its stand and the disc a little to the right, because the sprite is centred over the stand.
+3. **The stand on the Big Board.** Change A is done, with one difference: at a stop the small board stands 4 units to the left and not 2.4, because at 2.4 it covered the wider figure of item 2. When a visitor is chosen, the stand on the board is always one of the four stops, so the board without a figure is seen only while no visitor is chosen. **Change B is not done.** `crowdPlan` does give standing figures only, but at thirteen of the nineteen places the group stands inside the walking figures (at eleven of them for most of the time), and in the test picture the two crowds ran together. The plan says to leave it out then.
+4. **Larger dressings: done.**
+5. **The walk's camera further to the side: done.** At the Maze of Mirrors, the Pixel Tent and the Climbing Wall the visitor's face is clear and the sign's first word can be read. The Main Stage has no wooden sign; the performer and the visitor are both clear. At the Pixel Tent a lamp post crosses the left end of the sign, over its kind sign.
+6. **The invitation's picture: done,** at 15:00, taken after items 2 to 4.
+7. **The curtain buttons' names: done,** copied from the writer's "Stage 2 review additions".
+8. **"Start again" hidden in the first world: done,** through the shared frame's `onHistory`.
+9. **The drones' ring and lamps: done.** At 1280 by 720 the top of the ring is close to the top edge of the picture.
+10. **Pictures kept beside the sheet: done differently.** They are in the new folder `pictures/part2-stage2-r1/` (`play-1280/`, `play-1366/` and `sheet.jpg`), as this round's task asked, so the earlier sheet is not replaced.
+
+**What was played (cloud copy, no graphics card):** `../levels/7-festival-studio/play.mjs`, with the added pictures and checks, whole at 1280 by 720 and at 1366 by 768. Everything passed, with no page errors. The smallest ring is 40 pixels at 1280 by 720. `part2-check.mjs` and the whole game were not run again, because nothing outside the studio changed but the invitation's picture. Sound, glow and smooth movement were not judged.

@@ -13,4 +13,5 @@ export const C = {
   'C-say-flop': 'It came down fast and flopped over. It is foam, so nothing is broken. “Back to the stand” fetches it.',
   'C-say-splash': 'Your rocket is floating. “Back to the stand” fetches it.',
   'C-say-pad': 'Your rocket is standing on the landing pad, like a rocket that comes back.',
+  'C-say-sky': 'Your trail stays for a while, so you can draw in the sky. Balloons your rocket bumps turn the colour of its nose and fins.',
 };

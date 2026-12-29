@@ -25,10 +25,11 @@ setPlace({ number: 8, town: 'Impossible Inventions', level: '', label: '' });
 const W = {
   tabs: { ways: 'Ways up', seats: 'Seats', extras: 'Extras', paint: 'Paint', mark: 'Mark' },
   name: 'Name it', keep: 'Keep it on the board', dome: 'Wheel it to the Crash Dome', back: 'Back to my shed', stand: 'Put it on the stand', down: 'Take it down', empty: 'Inventions you keep will hang here.',
+  full: 'The board holds six inventions. To make room, click one of them and then click “Take it down”.',
   open: 'Every part is on the pegboard. Build, paint and name whatever you like, and keep your favourites on the board.', held: 'Click a glowing place to fit it there.',
   inDome: 'Tin Pickle will try your machine. Click any of the four controls as often as you like.',
   heavy: 'This machine cannot lift Tin Pickle, so it stays on the ground.',
-  yardMap: 'Yard map', wayUp: 'Way up', seat: 'Seat', extra: 'Extra', weight: (w) => `Weight ${w}.`, carry: (w, way, c) => `Weight ${w}. ${way} can carry ${c}.`,
+  yardMap: 'Yard map', wayUp: 'Way up', seat: 'Seat', extra: 'Extra', weight: (w) => `Weight ${w}.`, carry: (way, c) => `${way} can carry ${c}.`,
   reels: [['Sausage', 'Pickle', 'Wonder', 'Sky', 'Loft'], ['Lift', 'Hoist', 'Express', 'Wagon', 'Whizzer']],
 };
 const PAINTS = ['teal', 'coral', 'navy', 'plum', 'green'], MOST = 6;
@@ -52,7 +53,9 @@ const inv = () => ({ wayUp: ST.fit.way, seat: ST.fit.seat, extras: ['x0', 'x1', 
 const now = () => ({ ...inv(), paint: ST.paint, stamp: ST.stamp, name: [...ST.name] });
 const placeOf = (id) => PLACES.find((p) => ST.fit[p] === id) || null;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), sorted = (v) => ({ ...v, extras: [...v.extras].sort() });
-const canKeep = () => { const n = now(); return !!(n.wayUp || n.seat || n.extras.length) && ST.kept.length < MOST && !ST.kept.some((k) => same(sorted(k), sorted(n))); };
+const anything = () => { const n = inv(); return !!(n.wayUp || n.seat || n.extras.length); }, onBoard = () => ST.kept.some((k) => same(sorted(k), sorted(now())));
+const canKeep = () => anything() && ST.kept.length < MOST && !onBoard();
+const full = () => ST.kept.length >= MOST && anything() && !onBoard();   // the machine on the stand could hang only if one came down
 
 // ---- the shed ---------------------------------------------------------------------------------------------------------------------------------------------------
 const first = mission();
@@ -67,11 +70,13 @@ const layer = el('div'); layer.id = 'ii'; const domeLayer = el('div'); domeLayer
 if (PICTURE) document.body.classList.add('iw-picture');
 if (!FRAMED) cornerButton({ into: view, icon: 'map', says: W.yardMap, label: W.yardMap, buttonClass: 'btn sun', map: () => { location.href = '../../game/index.html'; } });
 let floNow = ''; const flo = (t) => { if (t !== floNow) { floNow = t; says([t]); } };
-const restFlo = () => { if (ST.open && !ST.inDome) flo(ST.held || ST.drag ? W.held : W.open); };
+const restFlo = () => { if (ST.open && !ST.inDome) flo(ST.held || ST.drag ? W.held : full() ? W.full : W.open); };
+// the rings and the names of the places fade while the pointer is away from the picture and nothing is held
+let away = false; addEventListener('resize', () => { dialWide = dogX = 0; }); document.fonts?.ready?.then(() => { dialWide = 0; }); document.addEventListener('pointermove', (e) => { away = !view.contains(e.target); }); document.documentElement.addEventListener('pointerleave', () => { away = true; });
 
 // the child's paint and mark, on everything that carries them
 const wear = (paint, stamp) => { setChild(COL.paints[paint]); setMark(stamp, COL.paints[paint]); };
-function dress() { for (const y of [dome && dome.world.yard, Wd.yard]) if (y) { y.setPaint(ST.paint); y.setStamp(ST.stamp); } drawBoardStamp(); }
+function dress() { for (const y of [dome && dome.world.yard, Wd.yard]) if (y) { y.setPaint(ST.paint); y.setStamp(ST.stamp); } drawBoardStamp(); drawTold(); }
 
 // ---- the row of tabs, and the pegboard under it -------------------------------------------------------------------------------------------------------------
 const tabRow = el('div', 'iw-tabs'); layer.append(tabRow); const tabBtn = {};
@@ -104,10 +109,10 @@ layer.append(dial); life.label(dial);
 const MAXW = 32, ang = (w) => -135 + 270 * Math.min(1, w / MAXW);
 { const g = dial.querySelector('.ticks'); for (let w = 0; w <= MAXW; w += 2) { const a = (ang(w) - 90) * Math.PI / 180, r0 = w % 8 === 0 ? 38 : 42; const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
   l.setAttribute('x1', 60 + Math.cos(a) * r0); l.setAttribute('y1', 60 + Math.sin(a) * r0); l.setAttribute('x2', 60 + Math.cos(a) * 47); l.setAttribute('y2', 60 + Math.sin(a) * 47); l.setAttribute('stroke', '#3a3f4a'); l.setAttribute('stroke-width', w % 8 === 0 ? 2.4 : 1.2); g.append(l); } }
-const dialLine = el('div', 'ii-told ii-dline'); layer.append(dialLine); life.label(dialLine); let needle = 9, wasHeavy = false;
+const dialLine = el('div', 'ii-told ii-dline', '<span></span><span></span>'); layer.append(dialLine); life.label(dialLine); let needle = 9, wasHeavy = false, dialWide = 0;
 function weighNow(quiet) { const I = inv(), f = facts(I), w = f.weight; dial.querySelector('.fig').textContent = String(w); const peg = dial.querySelector('.peg');
   if (I.wayUp) { const a = (ang(f.carry) - 90) * Math.PI / 180; peg.setAttribute('transform', `translate(${60 + Math.cos(a) * 53} ${60 + Math.sin(a) * 53})`); peg.style.display = ''; } else peg.style.display = 'none';
-  dialLine.textContent = I.wayUp ? W.carry(w, nm(I.wayUp), f.carry) : W.weight(w);
+  const [l1, l2] = dialLine.children; l1.textContent = W.weight(w); l2.textContent = I.wayUp ? W.carry(nm(I.wayUp), f.carry) : ''; dialWide = 0;
   const heavy = !!I.wayUp && !f.lifts; if (heavy && !wasHeavy && !quiet) sound('clank', { gain: 0.35 }); wasHeavy = heavy; Wd.setHeavy(heavy);
   const from = needle, turn = (v) => dial.querySelector('.needle').setAttribute('transform', `rotate(${ang(v)} 60 60)`); if (quiet) { needle = w; turn(w); return; }
   tw(0.5, (q) => { needle = from + (w - from) * (1 - Math.pow(1 - q, 3)) + Math.sin(q * 14) * (1 - q) * 0.4; turn(needle); }).then(() => { needle = w; turn(w); }); }
@@ -130,8 +135,8 @@ function openSlip(i) { if (ST.busy) return; const was = ST.slip; closeSlip(); if
 function closeSlip() { if (slip) slip.remove(); slip = null; ST.slip = -1; for (const t of tabs) t.classList.remove('open'); }
 function placeSlip() { if (!slip) return; const t = tabs[ST.slip]; if (!t) return; const w = slip.offsetWidth, h = slip.offsetHeight; slip.style.left = `${Math.max(8, t.offsetLeft - w - 8)}px`; slip.style.top = `${Math.max(6, Math.min(view.clientHeight - h - 8, t.offsetTop + t.offsetHeight / 2 - h / 2))}px`; }
 document.addEventListener('pointerdown', (e) => { if (slip && !e.target.closest('.iw-slip, .iw-kept')) closeSlip(); }, true);
-function putOn(v) { ST.fit = { way: v.wayUp, seat: v.seat, x0: null, x1: null, x2: null, step: v.extras.includes('step') ? 'step' : null }; v.extras.filter((e) => e !== 'step').forEach((e, i) => { ST.fit[`x${i}`] = e; }); ST.paint = v.paint; ST.stamp = v.stamp; ST.name = [...v.name]; dress(); rebuild(true); if (nameBoard) drawName(); }
-function keepIt() { if (ST.busy || !canKeep()) return; ST.kept.push(now()); drawKept(); const t = tabs[tabs.length - 1]; place1(); t.animate([{ transform: 'translateY(-16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'ease-out' }); sound('pock', { gain: 0.5 }); changed(); }
+function putOn(v) { ST.fit = { way: v.wayUp, seat: v.seat, x0: null, x1: null, x2: null, step: v.extras.includes('step') ? 'step' : null }; v.extras.filter((e) => e !== 'step').forEach((e, i) => { ST.fit[`x${i}`] = e; }); ST.paint = v.paint; ST.stamp = v.stamp; ST.name = [...v.name]; dress(); rebuild(true); drawTold(); if (nameBoard) drawName(); }
+function keepIt() { if (ST.busy || !canKeep()) return; ST.kept.push(now()); drawKept(); const t = tabs[tabs.length - 1]; place1(); t.animate([{ transform: 'translateY(-16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'ease-out' }); t.style.zIndex = 1; t.animate([{ scale: 1 }, { scale: 1.12 }, { scale: 1 }], { duration: 400, easing: 'ease-in-out' }).finished.then(() => { t.style.zIndex = ''; }, () => {}); sound('pock', { gain: 0.5 }); changed(); }
 
 function swingName() { if (ST.busy) return; ST.held = null; sound('clank', { gain: 0.5 }); if (nameBoard) { const n = nameBoard; nameBoard = null; n.style.pointerEvents = 'none'; n.querySelectorAll('button').forEach((b) => { b.disabled = true; }); n.animate([{ transform: 'none', opacity: 1 }, { transform: 'rotateX(80deg)', opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.then(() => n.remove(), () => n.remove()); band(); restFlo(); return; }
   nameBoard = el('div', 'ii-nameboard'); nameBoard.innerHTML = `<div class="reels">${[0, 1].map((r) => `<div class="reel"><button class="ii-arrow up" data-r="${r}" data-d="up" aria-label="up"></button><span class="word"></span><button class="ii-arrow down" data-r="${r}" data-d="down" aria-label="down"></button></div>`).join('')}</div><i class="stamp"></i>`;
@@ -139,7 +144,13 @@ function swingName() { if (ST.busy) return; ST.held = null; sound('clank', { gai
   layer.append(nameBoard); drawName(); drawBoardStamp(); placeNameBoard(); nameBoard.animate([{ transform: 'rotateX(80deg)', opacity: 0 }, { transform: 'rotateX(-12deg)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 650, easing: 'ease-out' }); band(); restFlo(); }
 function drawName() { const ws = nameBoard.querySelectorAll('.word'); ws[0].textContent = `The ${W.reels[0][ST.name[0]]}`; ws[1].textContent = W.reels[1][ST.name[1]]; }
 function drawBoardStamp() { if (nameBoard) nameBoard.querySelector('.stamp').style.backgroundImage = `url(${markPic(ST.stamp, COL.paints[ST.paint], 96)})`; }
-function turnReel(r, d) { if (ST.busy || !nameBoard) return; ST.name[r] = (ST.name[r] + d + 5) % 5; drawName(); sound('tick', { gain: 1.2 }); sound('pock', { gain: 0.3 }); Wd.pickleLook(); nameBoard.querySelectorAll('.word')[r].animate([{ transform: `translateY(${d * 14}px)`, opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 200 }); changed(); }
+function turnReel(r, d) { if (ST.busy || !nameBoard) return; ST.name[r] = (ST.name[r] + d + 5) % 5; drawName(); drawTold(); sound('tick', { gain: 1.2 }); sound('pock', { gain: 0.3 }); Wd.pickleLook(); nameBoard.querySelectorAll('.word')[r].animate([{ transform: `translateY(${d * 14}px)`, opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 200 }); changed(); }
+// the name and the mark of the machine, as plain words: under the stand in the shed, and at the top of the picture in the dome
+const toldShed = el('div', 'ii-told iw-name', '<img alt="" draggable="false"><span></span>'), toldDome = toldShed.cloneNode(true); layer.append(toldShed); domeLayer.append(toldDome);
+function drawTold() { for (const t of [toldShed, toldDome]) { t.firstChild.src = markPic(ST.stamp); t.lastChild.textContent = nameOf(ST); } }
+// the first pixel of a figure from the left, from its own corners (a box round it would be much too wide)
+function leftOf(o) { const v = new THREE.Vector3(); let x = 1e9; o.updateMatrixWorld(true); o.traverse((m) => { const a = m.isMesh && m.visible && m.geometry && m.geometry.attributes.position; if (a) for (let i = 0; i < a.count; i++) x = Math.min(x, toView(v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld))[0]); }); return x; }
+let dogX = 0; function placeTold() { const on = !nameBoard && !slip && !ST.busy && anything(); vis(toldShed, on); if (!on) return; if (!dogX) dogX = leftOf(Wd.F.pickle.root); toldShed.style.left = `${Math.min(toView(Wd.anchors.cradle())[0], dogX - 6 - toldShed.offsetWidth / 2)}px`;   /* a long name moves to the left, clear of Pickle */ toldShed.style.top = `${view.clientHeight - 10 - toldShed.offsetHeight}px`; }
 function placeNameBoard() { if (!nameBoard) return; const [x, y] = toView(Wd.anchors.top()); nameBoard.style.left = `${x - nameBoard.offsetWidth / 2}px`; nameBoard.style.top = `${Math.max(6, y - nameBoard.offsetHeight + 8)}px`; }
 
 // ---- placing everything over the picture, every frame ------------------------------------------------------------------------------------------------------------
@@ -161,20 +172,22 @@ function place1() {
     q.b.style.width = q.b.style.height = `${plate}px`; q.b.style.left = `${cx - plate / 2}px`; q.b.style.top = `${cy - plate / 2}px`; if (q.lab) { q.lab.style.left = `${cx}px`; q.lab.style.top = `${cy + plate / 2 + gap}px`; }
     if (q.tab === 'paint' || q.tab === 'mark') q.b.classList.toggle('chosen', ST[q.tab === 'paint' ? 'paint' : 'stamp'] === q.id); else { q.b.classList.toggle('empty', !!placeOf(q.id) || !!(ST.drag && ST.drag.id === q.id)); q.b.classList.toggle('held', ST.held === q.id); } }
   // the places on the stand: a ring round each place a held part can go, and round each fitted part (a click sends it back)
-  const has = ST.held || (ST.drag && ST.drag.id), kind = has ? kindOf(has) : null;
+  const has = ST.held || (ST.drag && ST.drag.id), kind = has ? kindOf(has) : null; layer.classList.toggle('calm', away && !has);
   for (const p of PLACES) { const a = p === 'way' ? Wd.anchors.socket() : p === 'seat' ? Wd.anchors.cradle() : p === 'step' ? Wd.SG.localToWorld(stepAt.set(1.05, 0.34, 0.35)) : Wd.anchors.bracket(+p[1]), [x, y] = toView(a); placeXY[p] = [x, y];
     const fits = !!kind && KIND[p] === kind, on = !ST.busy && !slip && (fits || (!kind && !nameBoard && !!ST.fit[p])); vis(rings[p], on); rings[p].style.left = `${x}px`; rings[p].style.top = `${y}px`; rings[p].classList.toggle('filled', !!ST.fit[p]); rings[p].classList.toggle('target', fits);
     if (KIND[p] === 'extra') { const want = ST.fit[p] || ''; if (rings[p].dataset.has !== want) { rings[p].dataset.has = want; rings[p].innerHTML = want ? `<img alt="" src="${PICS[want]}">` : ''; } }
-    const l = labs[p]; vis(l, !nameBoard && !slip && (p !== 'step' || fits)); if (p === 'way') { const [, ty] = toView(Wd.anchors.top()); l.style.left = `${x - l.offsetWidth / 2}px`; l.style.top = `${Math.min(ty - l.offsetHeight + 4 * sc, y - (rings[p].offsetWidth || 64) * 0.7 - l.offsetHeight - 4)}px`; }
+    const l = labs[p]; vis(l, !nameBoard && !slip && (p === 'step' ? fits : fits || !ST.fit[p]));   /* a name only for an empty place, or while a part of its kind is held */
+     if (p === 'way') { const [, ty] = toView(Wd.anchors.top()); l.style.left = `${x - l.offsetWidth / 2}px`; l.style.top = `${Math.min(ty - l.offsetHeight + 4 * sc, y - (rings[p].offsetWidth || 64) * 0.7 - l.offsetHeight - 4)}px`; }
     else if (p === 'seat') { l.style.left = `${x - 44 * sc - l.offsetWidth}px`; l.style.top = `${y - l.offsetHeight / 2}px`; } else { l.style.left = `${x + 34 * sc}px`; l.style.top = `${y - l.offsetHeight / 2}px`; } }
   // the dial on the left post, and its line under it
   const [dx, dy] = toView(Wd.anchors.dial()), ds = Math.round(112 * sc); dial.style.width = dial.style.height = `${ds}px`; dial.style.left = `${dx - ds + 10 * sc}px`; dial.style.top = `${dy - ds / 2}px`; vis(dial, !nameBoard);
-  const dr = dx + 12 * sc, dl = Math.max(dr - 150 * sc, pb.x + pb.w + 6);   /* clear of the last tab */ dialLine.style.width = `${dr - dl}px`; dialLine.style.left = `${dl}px`; dialLine.style.top = `${dy + ds / 2 + 2 * sc}px`; vis(dialLine, !nameBoard);
+  if (!dialWide) { const most = 230 * view.clientWidth / 1280, need = () => { dialLine.style.width = 'max-content'; return Math.ceil(dialLine.getBoundingClientRect().width) + 1; }; dialLine.classList.remove('less'); let w = need(); if (w > most) { dialLine.classList.add('less'); w = need(); } dialWide = Math.min(most, w); }   // the weight on one line, and what the way up can carry under it
+  const dl = Math.max(dx - ds / 2 + 10 * sc - dialWide / 2, pb.x + pb.w + 6);   /* clear of the last tab */ dialLine.style.width = `${dialWide}px`; dialLine.style.left = `${dl}px`; dialLine.style.top = `${dy + ds / 2 + 2 * sc}px`; vis(dialLine, !nameBoard);
   // the board: six tabs in two columns and three rows, or the words of the empty slate
   const cb = Wd.chalkBox(), tw2 = TW * sc, th = TH * sc, gx = (cb.w - 2 * tw2) / 3, gy = (cb.h - 3 * th) / 4; Object.assign(emptyWords.style, { left: `${cb.x}px`, top: `${cb.y}px`, width: `${cb.w}px`, height: `${cb.h}px` }); vis(emptyWords, !ST.kept.length);
   tabs.forEach((t, i) => { t.style.width = `${tw2}px`; t.style.height = `${th}px`; t.style.left = `${cb.x + gx + (i % 2) * (tw2 + gx)}px`; t.style.top = `${cb.y + gy + Math.floor(i / 2) * (th + gy)}px`; });
   const line = dashSvg.firstChild, near = ST.drag && ST.drag.moved ? nearest(ST.drag.x, ST.drag.y, kindOf(ST.drag.id)) : null; dashSvg.style.display = near ? '' : 'none'; if (near) { line.setAttribute('x1', ST.drag.x); line.setAttribute('y1', ST.drag.y); line.setAttribute('x2', placeXY[near][0]); line.setAttribute('y2', placeXY[near][1]); }
-  placeNameBoard(); placeSlip(); }
+  placeNameBoard(); placeSlip(); placeTold(); }
 function loop() { if (!ST.inDome) { place1(); aim(); } else if (dome) dome.place(); requestAnimationFrame(loop); }
 // the places of the targets in page pixels, for the play scripts only
 function aim() { for (const k of Object.keys(targets)) delete targets[k]; for (const p of PLACES) targets[`place:${p}`] = pageXY(placeXY[p]); for (const p of PLACES) targets[`ring:${p}`] = shown(rings[p]) ? mid(rings[p]) : null; for (const q of Object.values(plates)) targets[`plate:${q.id}`] = shown(q.b) && !q.b.classList.contains('empty') ? mid(q.b) : null; }
@@ -211,7 +224,7 @@ async function toDome() { if (ST.busy || !ST.fit.way) return; ST.held = null; cl
   if (!dome) dome = makeDome({ paint: ST.paint, stamp: ST.stamp, layer: domeLayer, onFilm }); dress(); ST.inDome = true; ST.busy = false; layer.hidden = true; domeLayer.hidden = false; dome.show(parts); setScene(dome.world.s); ambience('dome'); band(); flo(W.inDome); }
 // Test picture T4: the ride, the wriggle and the rain carry a machine up even when it cannot lift him, which its weigh-in denies, so such a machine shows the weigh-in in their place and
 // Florence says why. With no seat every film is sensible as it is (Tin Pickle rides on the bare cradle and falls off when he wriggles), so nothing takes its place
-const onFilm = (k, I) => { const heavy = !facts(I).lifts; flo(heavy && k !== 'weigh' ? W.heavy : W.inDome); return heavy ? 'weigh' : k; };
+const onFilm = (k, I) => { const heavy = !facts(I).lifts; if (heavy) flo(W.heavy); return heavy ? 'weigh' : k; };   // the sentence stays: after it only the weigh-in is left (dome.js)
 function toShed() { if (!ST.inDome) return; dome.stop(); ST.inDome = false; domeLayer.hidden = true; layer.hidden = false; layer.style.visibility = ''; Wd.ST.position.copy(S0); Wd.ST.scale.setScalar(1); if (trolley) trolley.visible = false;
   Wd.F.juno.root.position.copy(J0.p); Wd.F.juno.face(J0.r); Wd.F.juno.pose('lean'); setScene(Wd.s); ambience('shed'); sound('clank', { gain: 0.3 }); rebuild(true); band(); restFlo(); }
 

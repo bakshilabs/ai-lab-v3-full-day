@@ -39,19 +39,19 @@ function draw() { corner.hidden = phase !== 'build'; if (phase === 'invite') ret
   if (!jetty && !visited && changes >= 3) { go.dataset.press = 'next'; delete go.dataset.pressRing; }
   const tabs = div('tabs', ...Object.keys(W.tabs).map((k) => { const b = marked(still('tab', W.tabs[k], null, () => { tab = k; tool = null; line = 'open'; draw(); }), tab === k); b.dataset.tab = k; return b; }));
   setTray(jetty ? [skies(), go, f.leaveButton] : [tabs, tab === 'sky' ? skies() : div('tools', ...TOOLS[tab].map(toolButton)), go, f.leaveButton]); talk(); }
-function talk() { if (phase === 'build') says([tool ? W.where[tool] : W[line]]); }
-// the sentence that says what the light is doing now. Where the writer has none that is true (nothing to spare and nothing short, or no jar with room), the opening sentence stands
-const skyLine = (mood = I.state().mood) => { const m = mood; return m === 'spare' && I.count('jars') ? 'spare' : m === 'pour' ? 'pour' : m === 'low' ? 'low' : 'open'; };
+function talk() { if (phase === 'build') says([tool ? (tool === 'house' && NEEDED.whereHouse) || W.where[tool] : W[line] || NEEDED[line]]); }
+// the sentence that says what the light is doing now. W.low speaks of the wind coming back, so it is said only when there is no wind. Where the writer has no sentence that is true, the opening sentence stands
+const skyLine = (m = I.state().mood) => { const jars = I.count('jars') > 0, or = (k) => (NEEDED[k] ? k : 'open'); if ((m === 'spare' || m === 'full') && !jars) return or('noJars'); if (m === 'low') return I.sky.wind === 0 ? 'low' : or('lowAny'); return m === 'spare' || m === 'pour' ? m : m === 'full' || m === 'even' ? or(m) : 'open'; };
 function after(ofSky) { changes++; if (ofSky) { const stopped = I.sky.wind === 3 && I.count('turbine') > 0; line = stopped && !storms ? 'storm' : skyLine(); if (stopped) storms = true; } f.changed(); draw(); }
-// the jars run dry or begin to fill while the child is looking: the sentence follows, but only when it was already about the light
-I.onMood = (m) => { if (['spare', 'pour', 'low'].includes(line) && !tool) { const n = skyLine(m); if (n !== line && n !== 'open') { line = n; talk(); } } };
+// the jars run dry, begin to fill or are full while the child is looking: the sentence follows, but only when it was already about the light
+I.onMood = (m) => { if (['spare', 'pour', 'low', 'lowAny', 'full', 'noJars', 'even'].includes(line) && !tool) { const n = skyLine(m); if (n !== line && n !== 'open') { line = n; talk(); } } };
 async function turn(v) { if (moving) return; moving = true; tool = null; if (v === 'jetty') visited = true; line = line === 'storm' ? 'storm' : skyLine(); const p = I.look(v); draw(); await p; moving = false; }
 
-// ---- the pointer over the island: with a tool a click uses it; without one a click turns a house's roof to the next colour, and anything else answers as a toy ----
+// ---- the pointer over the island: with a tool a click uses it; without one, or with the House tool, a click turns a house's roof to the next colour, and anything else answers as a toy ----
 const inBuild = () => phase === 'build' && !moving && !busy;
 let lastMove = 0; canvas.addEventListener('pointermove', (e) => { if (!inBuild()) { view.classList.remove('can'); return; } const now = performance.now(); if (now - lastMove < 40) return; lastMove = now; view.classList.toggle('can', I.over(e)); });
 canvas.addEventListener('pointerleave', () => { I.over(null); view.classList.remove('can'); });
-canvas.addEventListener('click', (e) => { if (!inBuild()) return; I.over(e); const o = I.pick(e); if (I.tool) { const i = I.target(o); if (i < 0) { snd.click(); return; } const used = tool; if (used === 'remove') I.take(i); else I.put(i, used); if (used === 'wheel' || used === 'hotrock') { tool = null; line = 'open'; } after(false); I.over(e); return; }
+canvas.addEventListener('click', (e) => { if (!inBuild()) return; I.over(e); const o = I.pick(e); if (I.tool) { if (tool === 'house' && o.thing !== undefined && I.things.get(o.thing).kind === 'house') { I.recolour(o.thing); after(false); I.over(e); return; } const i = I.target(o); if (i < 0) { snd.click(); return; } const used = tool; if (used === 'remove') I.take(i); else I.put(i, used); if (used === 'wheel' || used === 'hotrock') { tool = null; line = 'open'; } after(false); I.over(e); return; }
   if (o.thing !== undefined) { if (I.things.get(o.thing).kind === 'house' && I.view === 'build') { I.recolour(o.thing); after(false); } else I.toy(o.thing); return; } if (o.toy) o.toy(); });
 
 // ---- the frame: it brings back the world that is kept ----

@@ -193,3 +193,20 @@ Stage 2 of `PART-2-PLAN.md`, the creative play "Port Builder", was built on 28 D
 **Scripts.** `creative-play.mjs` uses every tool with the mouse and holds the plan's check 8; it is also Port Builder's own play script. `part2-check.mjs` has the new checks 3 and 6, and its checks 2 and 5 know the new order. `play.mjs` plays Port Builder inside the ending. `--gap` and `--plain` make a slow machine usable.
 
 **What was played**, in the cloud copy, in the folders of `pictures/part2-stage2/`. Port Builder with every tool at 1280 by 720 (`a1` and `a2`) and at 1366 by 768 (`b`), the named checks at 1280 by 720 (`check-1280`, all of them) and at 1366 by 768 (`check-1366`, checks 2, 3 and 6), and the whole ending from Port Builder to the world map (`ending`), each with no problems and 0 page errors. `sheet.jpg` there shows 27 pictures. The five mini-games were not played again, because nothing in them changed. The glow was left out of the long plays, and sound, smooth movement and glow need a person on a classroom laptop. `build-sim-check.mjs`, `../port/sim-check.mjs`, `explorer/done-agree.mjs` and `explorer/passport/ready.mjs --check` pass.
+
+## Part 2 stage 2 review carried out
+
+The section "Part 2 stage 2: Port Builder" of `PROUD-PLAN.md` was carried out on 29 December 2026. The new sentences are copied from the last section of `PART-2-WORDS-WRITTEN.md`.
+
+1. **The first sentence and the invitation: done.** The invitation shows only while the kept pieces are the starting ones. A child who has changed only the colour or the hour still sees it, because the plan compares the pieces alone.
+2. **Three places in "Look around": done.** `sea` and `gate` passed their test at the plan's first figures, by day, with the sample dock and the starting dock. On a full dock a ship at the east quay takes nearly a third of the width of the `sea` picture.
+3. **The light by night: done** with 1.6. Violet was compared with the dark blue at the same light and with violet at 2.1. It can be told from the blue at 1.6, although it looks bluer than by day, and 2.1 hardly changed it.
+4. **A plain tool answers: done.** If another tool was chosen at that moment, it is put down, so that no yellow square shows beside the sentence.
+5. **The storage bay's floor: done.** The slab is 0.06 high and sunk by 0.01, because its top and the middle white line would otherwise lie at the same height and flicker.
+6. **The names of the colours: done.** `WORDS-NEEDED-STAGE-2.md` has nothing open.
+7. **The bench: nothing changed.** Its front already points to +z, with the small slant. From `sea` the person faces the child but is very small.
+8. **The scripts and the proof: done differently.** The pictures are in `pictures/part2-stage2-r1/` and not in `part2-stage2-proud/`, as the builder was told. `sheet.jpg` there shows each item. `part2-check.mjs` has a new `--port`. It and `play.mjs` now know that the invitation may be absent, and `play.mjs` knows the second button; `play.mjs` was not run again.
+
+**Seen, and left for a design agent:** Florence says "seen from the quay" in all three places, as the plan decided, although the first place is over the water.
+
+**What was played:** `creative-play.mjs` at 1280 by 720 (`a1280`) and at 1366 by 768 (`b1366`), `part2-check.mjs` at 1280 by 720 (`check-1280`) and `build-sim-check.mjs`, each with no problems and 0 page errors. The glow was left out of the creative plays. Smooth movement, sound and glow need a person on a classroom laptop.

@@ -236,3 +236,14 @@ Written for the "Words needed" section of `PART-2-PLAN.md` in this folder. Every
 
 **C-name-graphite.** Label for “graphite”.
 > slate grey
+
+## Stage 2 review additions
+
+**C-say-rooms.** Florence’s band on the whole view while the “Rooms” tab is open.
+> Click a door, or the name of a room, to go inside that room and change it.
+
+**C-say-machines.** Florence’s band on the whole view while the “Machines” tab is open.
+> Click a ring, or the name of a machine, to paint that machine and give it something to wear.
+
+**C-say-placed.** Florence’s band in a room, after the first thing of the visit is placed.
+> Click something you have put in to take it out, or drag it to another glowing place. You can choose another thing too.

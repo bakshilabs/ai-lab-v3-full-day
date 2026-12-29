@@ -636,3 +636,108 @@ The builder cannot do items 3 (Florence's sentences), 4, 6 and the last part of 
 3. After the party the map says only "Nook has 0 clues."
 4. In the ending where Dad knew, Florence now speaks twice, once at the shout and once when Dad owns up, and neither sentence mentions Juno's hips.
 5. The same fault as Juno's button (a yellow button placed by `right:` that the shared style moves to the left edge) may exist in other games; nobody has looked.
+
+---
+
+## Part 2 stage 2: Surprise Party Studio
+
+Written on 29 December 2026 by a design agent that did not design or build the studio. It was judged from the pictures in `pictures/part2-stage2/` (the contact sheet, and pictures 02, 04, 11, 13, 14, 16, 19 and 29 at full size), from section 8 of `PART-2-PLAN.md`, from "Part 2 stage 2 carried out" in `NOTES.md`, from `WORDS-NEEDED-STAGE-2.md` and from the code in `levels/7-party-studio/`. Nothing was run or rendered, so sound, movement and the smoothness of the shout were not judged.
+
+### The four questions
+
+1. **Is it long enough for about nine minutes?** Not quite. There are about forty places to click and the shout can be repeated, which is five or six minutes for a child of ten before the choices run out. Each kind of thing has one colour for all of it, so a second party looks much like the first. Items 6 and 7 give the missing minutes without a new scene.
+2. **Does it need more activities or scenes?** It needs no new scene and no new tab. The one room, three tabs and the shout are the right size. It needs the two small enrichments of items 6 and 8, so that more of what the child chooses can be seen in the room.
+3. **Am I proud of it?** Not yet. The room, the Decorate tab, the rings and the shout are good work, and the picture of the shout is one a child would want to make again. The Helpers tab is not good enough to show: thirteen small buttons and five headings in a paper box, with the chosen one hardly different from the others.
+4. **Am I impressed by the experience?** By the shout, yes: the room goes dark, everybody springs up in the hats and poses the child gave them, and the confetti is in the child's colours. By the Guests tab, partly. By the Helpers tab, no.
+
+### What is good and must not change
+
+The view from the doorway, the size of the faces, the nine balloon places, the lower lanterns in deep orange with dark hoops, the low light with no lantern, the rings of the bunting along the strings, the two rows of the band's tray, the shout, and Florence saying nothing while everybody hides. The builder's departures from the plan for the balloons, the lanterns, the bunting, Pia and Leo, and the sugar flowers are all accepted as they stand.
+
+### The plan, in order of importance
+
+Every item is in `levels/7-party-studio/` unless it says otherwise. No shared file and no other level is changed. After the items, `play.mjs` is brought up to date and the pictures of item 12 are made.
+
+**1. The Helpers tab becomes five large buttons with one open at a time, and loses its paper box.** Today (pictures 14 and 29) it is a paper box 284 pixels wide holding five headings in plain ink and thirteen buttons 25 pixels high with words at 14 pixels, which a child cannot read at a glance and can hardly hit. It also has a box round things that only tell.
+
+- In `level.js`, `TABS.helpers` builds, for each of the five helpers in the present order, one yellow button of the class `pb tool helper-head`, with the helper's name as its words and no small picture. A click on it opens that helper and closes the one that was open; a click on the open one leaves it open. A new variable `openHelper` holds the id, begins as `'music'`, and is kept while the child changes tabs within a visit.
+- Directly under the open helper's button, and above the next helper's button, stand that helper's choices, one under the other, each a yellow button of the class `pb choice`. The other four helpers show no choices.
+- In `level.css`: `.ps-rail.helpers` has `width: 268px`, `gap: 8px`, `padding: 0`, `align-items: stretch` and no background and no rounded corners. `.pb.tool.helper-head` has `width: 268px`, `min-height: 44px`, `height: auto`, `padding: 6px 12px` and `font: 800 16px/1.15 var(--ui-body)`; its words may wrap to two lines. The open one has the class `on`. `.pb.choice` has `width: 244px`, `margin-left: 24px`, `min-height: 36px`, `padding: 5px 10px 5px 34px`, `border-radius: 10px`, `box-shadow: 0 3px 0 var(--ui-ink)` and `font: 700 15px/1.15 var(--ui-body)`; its words may wrap to two lines. The rules `.helper b`, `.helper.blinds` and `.pb.choice:has(svg)` are removed.
+- The two buttons of the blinds keep their small drawings, 24 pixels, at the left inside the button where the other choices have their tick's place, and gain their words (item 3).
+- A card that a choice gives still flies from the button that was clicked.
+- The whole rail must end at least 16 pixels above Florence's band at 1280 by 720 with each helper open in turn (the tallest is a helper with three choices of two lines each; if that one does not fit, the rail's `top` goes from 70 to 62 pixels and the gap from 8 to 6, and if it still does not fit the builder reports).
+- No button of the rail may lie within 12 pixels of a face at 1280 by 720 with all eight people in. If one does, the widths go down together by steps of 8 pixels to no less than 244 for the helper buttons.
+
+**2. What is chosen carries a tick, so that it can be told from what is not.** Today a chosen choice, a tab that is open and a guest who is in the room are only a little paler than the others (pictures 11 and 14); pale also reads as "cannot be pressed".
+
+- The dark round tick that the colour buttons already use (`TICK` in `level.js`, the class `tk`) is added to every `pb choice` and every `pb face`. In `level.css` it shows only with the class `on`: on a choice it is 20 pixels, at `left: 8px`, centred in the height; on a face it is 20 pixels at `right: -4px; top: -4px`.
+- `.app .pb.choice.on` keeps the yellow fill of `var(--ui-sun)` (not the pale `#ffe9a8`), and loses its `outline`.
+- `.app .pb.face.on` keeps the yellow fill too. A face whose person is out of the room has its drawn face at `opacity: .45` and no tick.
+- `.app .pb.tab.on` and `.app .pb.tool.on` keep the pale fill and gain `box-shadow: inset 0 -5px 0 var(--ui-ink)`, a dark bar along the foot, so that the open tab and the tool in the hand read as "this one" and not as switched off.
+
+**3. The two buttons of the blinds get their words.** The builder left this for a decision: the buttons carry words as well as drawings, and with item 1 there is room for more than one word. The writer writes `C-blinds-open` and `C-blinds-closed` (see "Words needed"); they go into `NEEDED` in `level.js`. The room given in `WORDS-NEEDED-STAGE-2.md` (one word of six letters) is replaced by the room given below.
+
+**4. Florence's sentence must fit the tab and the tool that the child is looking at.** Today the Guests tab says "click a yellow ring" although it has no rings (pictures 11 and 13), the Tablecloth tool says the same although it has only colours, and the Helpers tab goes back to "click a yellow ring" after the first change (picture 16).
+
+- In `level.js`, `sentence()` chooses in this order: after a shout, `W.saySurprise`; on the Helpers tab, always `W.sayHelpers` (the variable `helped` and the rule "the first time in a visit" are removed); on the Guests tab, the new `W.sayGuests`; with the Tablecloth tool, the new `W.sayCloth`; with a tool that has rings, `W.sayTool`; otherwise `W.sayOpen`.
+- After a shout, `said = 'surprise'` is cleared at the child's next click on a tab, a tool or a ring, as it is today.
+- Both new sentences come from the writer ("Words needed").
+
+**5. A clue card must not lie over the child's cake.** A card that flies to Nook's hat opens beside it and stays open, over the candles and the top of the cake (pictures 16, 19 and 20), also at the moment of the shout.
+
+- In `level.js`, after every `await hat.card(...)` in `fillHat()` that ends with the card open, and after the one in `shout()`, the studio waits 4 seconds and then calls `hat.close()`, if `turn` is still the same. The count beside the hat stays.
+- In `shout()`, the card `heard-surprise` flies 3.9 seconds after the spring (when the word has gone and the tools are back), not 1 second after it, so that nothing covers the cake while "SURPRISE!" stands.
+- A card opened by a click on the hat stays until the next click anywhere, as today.
+
+**6. Each balloon and each paper hat keeps the colour it was given.** This is the one change that makes a second and third party look different, and it is where the missing minutes come from. Bunting and the tablecloth keep one colour for the whole kind.
+
+- In `core.js`: an entry of `w.balloons` is `false` or one of the four colour names; a guest's `hat` is `false` or a colour name. When a world is read, `true` is taken as the kind's colour in `colours.balloons` or `colours.hats`, so that a saved world and `sampleWorld()` still load, and `v` stays 1. Each of the ten balloons has a material of its own. The rule "every third one is cream" is removed. `person(id)` gives the hat the guest's own colour.
+- In `level.js`: a click on an empty balloon ring puts a balloon there in the colour now ticked in the colour row; a click on a filled ring takes it away, as today. A click on the small hat button puts on a hat in the colour now ticked, or takes it off. A click on a colour button with the Balloon or Paper hat tool only changes which colour is ticked (`colours.balloons` or `colours.hats`), changes nothing in the room, and is not a step for "Undo". With Bunting and Tablecloth the colour buttons work as today.
+- The confetti of the shout takes the colours of the bunting and the cloth and every colour that a balloon or a hat in the room has.
+- `sampleWorld()` in `core.js` is not changed, so `rewards/invite.jpg` need not be made again.
+
+**7. Pointing at a face button shows who it is in the room.** Eight small faces are hard to match to eight people (picture 11); the name shows only beside the button.
+
+- In `level.js`, while the pointer is over a `pb face` whose person is in the room, that person makes one small hop (the 0.35 second spring of `r.rise`, 0.15 units high, once for each time the pointer comes on) and the person's name stands 30 pixels above the head in the picture, in white with the dark edge, 18 pixels, as the class `nm` has it. The name beside the button is then not shown. For a person who is out, the name beside the button shows as today.
+- The name over the head follows `r.head(id)` through `scr()` and is taken away when the pointer leaves.
+
+**8. Two helpers' choices can be seen in the room.** A child's choices must leave a visible mark, and today only the hat's count changes.
+
+- The blinds: in `level.js`, choosing "closed" calls `r.house.blinds(k)` with `k` going from 0 to 1 in 0.8 seconds, and "open" back to 0; `r.write()` sets it at once without movement.
+- The music: with the choice `player`, the record of the old record player (`r.house.disc`) turns at one turn in 1.8 seconds; with the other two it is still.
+- The builder says in `NOTES.md` whether the blinds and the record player are inside the studio's picture. If one of them is not, it is left as built and nothing else is added for it.
+
+**9. The small button above a head stands beside a paper hat, not above its tip.** In picture 13 the pose button of the tallest guest stands in the bunting, far above the head, because it sits above the hat. In `level.js`, `place()` puts a `ring small` 26 pixels above the top of the head itself when the person has no hat; when the person has a hat, it stands at the same height and 30 pixels to the right of the head's middle. If `r.head(id)` gives the hat's tip, the studio works out the head's top without the hat.
+
+**10. The helper buttons of item 1 answer the same as the other tools.** The sound on opening a helper is `snd('tick')`, the same as picking a tool; the sound of a choice stays `snd('latch')`. Opening a helper is not a step for "Undo" and does not count towards the three changes before the travelling outline.
+
+**11. `play.mjs` follows the changes.** It opens each helper before clicking its choices, proves that only one helper is open at a time, proves that a balloon and a hat keep their colours when the ticked colour changes, that "Undo" brings a taken balloon back in its own colour, that Florence's sentence is the right one on each tab and with the Tablecloth tool, and that a card opened by a choice is closed 4 seconds later with the count unchanged. Check 9 of section 10 of `PART-2-PLAN.md` ("each colour changes only its own kind") is read as: bunting and cloth change only their own kind, and the colour buttons of balloons and hats change nothing already in the room.
+
+**12. Pictures to make, one browser at a time, into a new folder `pictures/part2-stage2-round1/` with one contact sheet.** At 1366 by 768: the Helpers tab with each of the five helpers open (five pictures); the Helpers tab just after a choice, with the card open, and five seconds later; the Guests tab with two people out and the pointer over a face whose person is in the room; the Paper hat tool with hats in three colours and one guest wearing a hat; balloons in four colours; the Tablecloth tool with Florence's sentence; the shout with the hall speaker on its first choice, at the moment of the word and five seconds later; the blinds closed. At 1280 by 720: the Helpers tab with the tallest helper open and all eight people in; the Guests tab. The old pictures are not deleted.
+
+### Decisions on what the builder left open
+
+- **The helpers' panel at 284 pixels:** replaced by item 1. The measure that failed (540 pixels of height for five helpers shown at once) no longer applies, because only one helper is open.
+- **Nine balloon places:** accepted. No tenth place is added.
+- **The lanterns, closer, lower and smaller:** accepted.
+- **The labels of the blinds:** words and drawings together (item 3).
+- **`folk.headTop()` counting the head's scale twice:** left alone in the shared file; the studio goes on working out the place itself (item 9).
+- **"SURPRISE!" is not read aloud by a button:** accepted.
+- **A child who closes the page during the creative play comes back at the debrief:** accepted.
+
+### Words needed
+
+For the Sonnet writer. Nobody else writes these. "Click" is used, never "tap".
+
+| Key | Exact place | Purpose | Room |
+|---|---|---|---|
+| `C-blinds-open` | The Helpers tab, under the open helper "The Sun Room's blinds", on the first of its two choice buttons, to the right of the small drawing of a blind rolled up. Goes into `NEEDED.open` in `levels/7-party-studio/level.js`. | Names the choice in which the blinds are open, so that the camera on the patio can see the glow of the party. It must read as one of two choices, like the other helpers' choices in Surprise Countdown. | A button 244 pixels wide with words at 15 pixels: up to about 24 letters on a line, and at most two lines. |
+| `C-blinds-closed` | The same place, on the second button, beside the drawing of a blind let down. Goes into `NEEDED.closed`. | Names the choice in which the blinds are closed, so that the camera sees nothing. | The same. |
+| `C-say-guests` | Florence's band while the Guests tab is open and no shout has just happened. Goes into `W.sayGuests`. | Tells the child that a click on a face brings that person in or sends them out, and that with "Paper hat" or "Pose" chosen a click on the small button above a head changes that person. It must not speak of rings. | Florence's band: at most two lines of about 50 letters each, like `C-say-open`. |
+| `C-say-cloth` | Florence's band while the Tablecloth tool is selected. Goes into `W.sayCloth`. | Tells the child to click one of the four colours for the tablecloth. It must not speak of rings. | One line of about 50 letters. |
+
+`C-say-helpers` stays as written; it now stands for as long as the Helpers tab is open. `C-say-tool` stays as written; it is still true after item 6, because a click on a filled ring still takes the thing away.
+
+### What was not judged
+
+The tune, the cheer, the sounds of the tools and the smoothness of the duck and the spring cannot be judged from pictures. Nobody has looked at whether the blinds or the record player are inside the studio's view (item 8 asks the builder to say). The studio was not judged inside the ending of the whole game, only by itself.

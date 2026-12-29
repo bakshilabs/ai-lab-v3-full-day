@@ -76,3 +76,17 @@ Written for the "Words needed" section of `PART-2-PLAN.md` in this folder. Every
 
 **C-say-surprise.** Florence’s band after a shout.
 > What a party you have made! It is full of your own ideas.
+
+## Stage 2 review additions
+
+**C-blinds-open.** The first of the two choice buttons for the Sun Room’s blinds.
+> Open, so the glow can be seen
+
+**C-blinds-closed.** The second of the two choice buttons for the Sun Room’s blinds.
+> Closed, so the glow stays in
+
+**C-say-guests.** Florence’s band on the Guests tab.
+> Click a face to bring them in or send them out. With “Paper hat” or “Pose”, click the button over a head.
+
+**C-say-cloth.** Florence’s band with the Tablecloth tool.
+> Click one of the four colours for the tablecloth.

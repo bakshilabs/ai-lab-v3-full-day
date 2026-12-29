@@ -14,7 +14,7 @@ export const REWARDS = {
   concept: 'AI helpers working together',
   briefing: 'This port has a team of AI helpers, each with a different job. They need to communicate and work together. Can you keep everything moving when things get busy?',
   creative: { key: 'smartport.creative.v1', invite: 'rewards/invite.jpg', fromMission: false,
-    line: 'The East Dock is empty, and it is yours to lay out however you like. Nothing here is tested.',
+    line: 'The East Dock is new and yours to lay out. A few pieces are there already, which you can change or take away. Nothing here is tested.',
     challenge: 'Here’s an idea: make a dock that looks good and still has room for the cargo.' },
 };
 export const KEYS = ['smartport.v1', 'smartport.game.v1'];   // what a replay clears; the quiz answers are inside smartport.v1

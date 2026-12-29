@@ -275,3 +275,20 @@ Stage 2 of `PART-2-PLAN.md`: the creative play "Flight Playground" and its joini
 
 - `../levels/7-rocket-playground/play.mjs` was run at 1280 by 720 and at 1366 by 768, `part2-check.mjs` has the new checks 3, 6 and 8 at both sizes, and `play.mjs --from 6` plays the ending with the playground first. In `play.mjs` a finished game's three choices are now answered with "Go to the map", and `--port` sets the first port.
 - `pictures/part2-stage2/sheet.jpg` is the contact sheet of 28 pictures. The pictures come from `pictures/p2s2-ending/`, `pictures/part2-stage2/play-1280-a/` and `pictures/part2-stage2/play-1366-a/`.
+
+## Part 2 stage 2 review carried out (29 December 2026, cloud copy)
+
+The ten items of "Part 2 stage 2: Flight Playground" at the end of `PROUD-PLAN.md`. The files are in `../levels/7-rocket-playground/`.
+
+1. **A dark edge round the rocket: done.** The body has the scales the plan gives. For the bands, noses and fins the edge is made to stand exactly 0.05 units outside the part, because a scale of 1.1 leaves a thin fin or the small ball almost without an edge. The workshop has no edge.
+2. **Where the rocket will come down: done differently.** The mark is flat, as planned, but it is drawn without the depth test, because the slope of the sand and the flowers in front hid it. It can be seen over the lower sand and the sea. Over the grass and the top of the sand it cannot be seen, because the eye is level with the ground there. Even over the lower sand it is only a thin, faint band, at the most about 30 pixels wide and 4 high at 1366 by 768 in the picture taken, so the next reviewer should look at it first. The pad's ring glows before a landing.
+3. **The stick shows its move, and the old instruction goes: done.**
+4. **The trail stays in the sky: done.** The marks are left only in the playground's flights, so that the trail shown in the workshop leaves none. Moving the landing pad from under a rocket also keeps the marks now. While the child does not push the stick, no mark is left, so a drawing has gaps.
+5. **A bumped balloon takes the rocket's colour: done.** "Start again" makes the balloons pale again.
+6. **The pad's flag wears the trim colour: done.**
+7. **The yellow discs carry the landing pad and move: done.** The area that can be clicked stays still.
+8. **Gus and Priya answer a flop and a splash: done.** After a flop they begin 0.64 seconds after the landing, just after the "flumpf".
+9. **Florence tells about the sky once: done,** with the writer's sentence. If the very first landing of a visit is on the stand, she says her sentence about a gentle landing first, and this one comes the next time.
+10. **Pictures and checks: done.** The pictures are in `pictures/part2-stage2-r1/` (the name the task gave, in place of `part2-stage2-round1`), and `sheet.jpg` there shows each item. `play.mjs` has a new part, `review`, and passed whole at 1366 by 768 (`play-1366-a`) and at 1280 by 720 (`play-1280-a`) with no page errors. The mark of item 2 was changed while `play-1366-a` ran, so `play-1366-b` plays the `review` part again with the final files. The numbers of `flight-check.mjs` are unchanged, because `flight.js` was not changed.
+
+Movement, sound and the feel of the stick were not judged, because the pages draw only a few pictures a second in this container. `part2-check.mjs` and the ending in `play.mjs` of the game were not run again.
