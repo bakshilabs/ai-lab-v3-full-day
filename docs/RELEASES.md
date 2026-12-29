@@ -4,7 +4,7 @@ Each build carries a version, the commit it was built from and the date. They sh
 
 ## Part 2, second stage: creative play in games 1 to 12, and Eco Town's and City Streets' postcards (29 December 2026)
 
-The second stage of "Carry out the remainder of the brief" (owner, 27 December 2026), released under "Release it when you are ready".
+Released to both sites on 29 December 2026 by pull request 36 (`main` at `7bae5116`). It is the second stage of "Carry out the remainder of the brief" (owner, 27 December 2026), released under "Release it when you are ready". On the live GitHub Pages site eight changed pages were opened in a browser with no page errors; on Cloudflare the deploy finished and the new addresses answer, but nobody has opened a game there with a join code.
 
 - **Eco Town and City Streets** now have the mission briefing card, the completion postcard, the role badge with its career sentence, the Discovery Stamp with a fact, and the three choices "Continue Creating", "Replay Mission" and "My Discoveries". Eco Town's six levels are unchanged.
 - **Every one of games 1 to 12 has its creative play**, opened by "Continue Creating" and from the Explorer Passport: Eco Town (the town comes alive), City Streets (Street Studio), Sky Routes (Drone Playground), Robot Farm (My Farm), Wildlife Detective (My Reserve), Power City (Light Up My Island), Festival Frenzy (Festival Studio), Impossible Inventions (Invention Workshop), Operation Surprise (Surprise Party Studio), Smart Port (Port Builder), Rescue Crew (My Rescue Command Centre) and Rocket Base (Flight Playground). Nothing in creative play is a test, and Florence is never wrong in it.
