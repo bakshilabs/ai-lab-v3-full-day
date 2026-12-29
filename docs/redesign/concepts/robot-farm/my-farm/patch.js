@@ -6,6 +6,7 @@
 //   p.plantAt(i, kind), p.lift(i), p.movePlant(a, b), p.setTag(i, label | null), p.addThing(kind, spot), p.liftThing(spot), p.moveThing(a, b), p.setRobot({...}), p.rain(on)
 //   p.run({ onSee })          the robot works the rows; it resolves when the robot is back at its waiting place;  p.stop() ends it at any moment
 //   p.putBack()               the pulled plants stand in their squares again, and the rings of sticks and the flags are gone;  p.last: Map of square -> what the robot decided
+//   p.mark([i, j])          the squares that the card speaks of have their pale rings, larger;  p.mark([]) takes them away;  p.hop(i) one small hop of the tag, or of the plant
 //   p.glow('cells' | 'spots' | 'tags' | null)   what can be pressed now;  p.pick(e, 'cells' | 'spots' | 'tags' | 'all') gives { cell } or { spot } under the pointer
 import { view, canvas, cam, tw, ease, THREE } from '../../level-kit/stage.js';
 import { mat, box, cyl, ball, group, hash, canvasTex } from '../farm/mats.js';
@@ -17,8 +18,9 @@ import { basket, hen, duck, bees } from '../farm/folk.js';
 import { plant, pumpkin } from '../farm/produce.js';
 import { alive } from '../farm/alive.js';
 import { sound } from '../farm/farm-sound.js';
+import { PAINTS } from './icons.js';
 
-export const PAINTS = ['#f2604f', '#13a294', '#8a5ad6', '#3f9fe6', '#e9873a', '#3fb07a'];
+export { PAINTS };
 export const PLANTS = ['carrot', 'lettuce', 'kale', 'pumpkin', 'thistle', 'dock', 'bindweed'];
 export const THINGS = ['crate', 'basket', 'pumpkin', 'hen', 'duck', 'hive', 'scarecrow', 'lantern'];
 export const HATS = ['none', 'straw', 'woolly', 'flowers'];
@@ -81,7 +83,7 @@ export function makePatch({ emblem = null } = {}) {
   const zoneOf = (i, rain = w.rain) => { const z = P.zones[i % 9]; return z === 'sun' && rain ? 'mud' : z; };
 
   // ---- plants ----
-  const SCALE = 2.15, MUDC = new THREE.Color('#4a301a'), MUDS = new Map(), MUDSPOT = mat('#3a2412', { rough: 0.35 }), MUDPOOL = new THREE.MeshPhysicalMaterial({ color: '#4a2f18', roughness: 0.12, clearcoat: 1, envMapIntensity: 1.6 }), ROOTM = mat('#5a3a22', { tex: 'earth', rough: 1, bump: 2 }), STICK = mat('#9a7048', { rough: 0.9 });
+  const SCALE = 2.15, MUDC = new THREE.Color('#4a301a'), MUDS = new Map(), MUDSPOT = mat('#3a2412', { rough: 0.35 }), MUDPOOL = new THREE.MeshPhysicalMaterial({ color: '#4a2f18', roughness: 0.12, clearcoat: 1, envMapIntensity: 1.6 }), ROOTM = mat('#5a3a22', { tex: 'earth', rough: 1, bump: 2 }), STICK = mat('#c99a5a', { rough: 0.9 });
   function splashMud(root) { root.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(root), cut = bb.min.y + (bb.max.y - bb.min.y) * 2 / 3, c = new THREE.Vector3();
     root.traverse((m) => { if (!m.isMesh || !m.material || !m.material.color) return; new THREE.Box3().setFromObject(m).getCenter(c); if (c.y > cut) return; const key = m.material.uuid; if (!MUDS.has(key)) { const mm = m.material.clone(); mm.color = MUDC.clone(); mm.roughness = Math.min(mm.roughness ?? 1, 0.45); MUDS.set(key, mm); } m.material = MUDS.get(key); });
     const p0 = root.position, seed = Math.round((p0.x * 7 + p0.z * 13) * 10), n = 3 + Math.abs(seed) % 2; for (let i = 0; i < n; i++) { const h = (k) => hash(seed + i, k); ball(root, bb.min.x - p0.x + (bb.max.x - bb.min.x) * (0.2 + 0.6 * h(71)), cut - p0.y + (bb.max.y - cut) * (0.25 + 0.6 * h(72)), bb.min.z - p0.z + (bb.max.z - bb.min.z) * (0.2 + 0.6 * h(73)), 0.045 + 0.03 * h(74), MUDSPOT, { sy: 0.55 }); } }
@@ -91,7 +93,7 @@ export function makePatch({ emblem = null } = {}) {
   const hit = (x, z, bw, h, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, h, d), HID); m.position.set(x, GY(x, z) + h / 2 - 0.05, z); s.g.add(m); return m; };
   const cells = Array.from({ length: 36 }, (_, i) => { const [x, z] = cellAt(i), c = { i, x, z, gy: GY(x, z), root: null, kind: null, muddy: false, square: square(x, z), flat: hit(x, z, 1.14, 0.1, 0.98), tall: hit(x, z, 0.96, 0.78, 0.8) };
     c.pale = new THREE.Mesh(ringG, PALE); c.pale.position.set(x, c.gy + 0.05, z); c.pale.visible = false; s.g.add(c.pale);
-    c.sticks = group(s.g, x, c.gy, z); for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2; box(c.sticks, Math.cos(a) * 0.34, 0, Math.sin(a) * 0.3, 0.03, 0.24, 0.03, STICK); } c.sticks.visible = false; return c; });
+    c.sticks = group(s.g, x, c.gy, z); for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2; box(c.sticks, Math.cos(a) * 0.34, 0, Math.sin(a) * 0.3, 0.045, 0.34, 0.045, STICK); } c.sticks.visible = false; return c; });
   let toys = null;
   function drawPlant(c) { const kind = w.plants[c.i], muddy = zoneOf(c.i) === 'mud'; if (c.root && c.kind === kind && c.muddy === muddy) return; if (c.root) { if (toys) toys.remove(c.plant); s.g.remove(c.root); c.root = null; } if (c.pool) c.pool.visible = false; c.kind = kind; c.muddy = muddy; if (!kind) return;
     c.root = group(s.g, c.x, c.gy, c.z); c.plant = plant(c.root, kind, { at: [0, 0.02, 0], mud: muddy, scale: kind === 'pumpkin' ? 2.4 : SCALE, seed: c.i * 3 + 14 }); if (muddy) { splashMud(c.root); if (!c.pool) { c.pool = new THREE.Mesh(new THREE.CircleGeometry(0.36, 24), MUDPOOL); c.pool.rotation.x = -Math.PI / 2; c.pool.scale.set(1, 0.75, 1); c.pool.position.set(c.x, c.gy + 0.012, c.z); s.g.add(c.pool); } c.pool.visible = true; }
@@ -104,7 +106,7 @@ export function makePatch({ emblem = null } = {}) {
     if (label === 'Keep') { cyl(face, 0, -0.012, 0, 0.15, 0.024, WHITE, { seg: 24 }); cyl(face, 0, -0.008, 0, 0.125, 0.028, GREEN, { seg: 24 }); } else { box(face, 0, -0.012, 0, 0.28, 0.024, 0.28, WHITE); box(face, 0, -0.008, 0, 0.23, 0.028, 0.23, BROWN); }
     g.userData.kind = 'sign'; if (toys) toys.add(g); if (drop) tw(0.35, (k) => { g.position.y = c.gy + (1 - k) * 0.6; g.scale.setScalar(0.4 + 0.6 * ease(k)); }); }
   const flagM = new THREE.MeshStandardMaterial({ color: '#8fc8f8', side: THREE.DoubleSide, roughness: 0.6, emissive: '#5f8fbf', emissiveIntensity: 0.25 });
-  function makeFlag(c) { const g = group(s.g, c.x - 0.36, c.gy, c.z + 0.3); cyl(g, 0, 0, 0, 0.014, 0.5, WHITE); const f = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.5, 0), new THREE.Vector3(0.24, 0.42, 0), new THREE.Vector3(0, 0.34, 0)]), flagM); f.geometry.computeVertexNormals(); g.add(f); g.rotation.y = -0.6; g.userData.kind = 'flag'; if (toys) toys.add(g); return g; }
+  function makeFlag(c) { const g = group(s.g, c.x - 0.36, c.gy, c.z + 0.3); cyl(g, 0, 0, 0, 0.02, 0.72, WHITE); const f = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.72, 0), new THREE.Vector3(0.38, 0.6, 0), new THREE.Vector3(0, 0.48, 0)]), flagM); f.geometry.computeVertexNormals(); g.add(f); g.rotation.y = -0.6; g.userData.kind = 'flag'; if (toys) toys.add(g); return g; }
 
   // ---- the hats ----
   const STRAW = mat('#d9b96a', { tex: 'straw', bump: 0.6, rough: 0.9 }), PINK = mat('#e0679a', { rough: 0.6 }), RIM = mat('#4f8f3a', { rough: 0.7 });
@@ -126,7 +128,10 @@ export function makePatch({ emblem = null } = {}) {
 
   // ---- the farm things ----
   const things = new Map(), MAKE = {
-    crate: (g) => crate(g, { fill: '#d42f27' }), basket: (g) => { const b = basket(g); b.scale.setScalar(1.45); b.userData.kind = 'crate'; return b; }, pumpkin: (g) => pumpkin(g, { size: 0.3 }),
+    crate: (g) => crate(g, { fill: '#d42f27' }), basket: (g) => { const b = basket(g); b.children.at(-1).visible = false;   /* its own thin handle; seen from above it needs a rim, eggs and a thicker handle */
+      const M = mat('#c99a5a', { rough: 0.9 }), E = mat('#f3ead8', { rough: 0.5 }); for (const k of [-1, 1]) { box(b, 0, 0.17, k * 0.145, 0.46, 0.03, 0.03, M); box(b, k * 0.215, 0.17, 0, 0.03, 0.03, 0.32, M); }
+      for (const [x, z] of [[-0.12, -0.05], [0, -0.06], [0.12, -0.05], [-0.07, 0.06], [0.06, 0.07], [0.14, 0.05]]) ball(b, x, 0.19, z, 0.05, E, { sy: 1.25 });
+      const h = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.028, 8, 24, Math.PI), mat('#6e4520', { rough: 0.9 })); h.position.y = 0.17; h.castShadow = true; b.add(h); b.scale.setScalar(1.45); b.userData.kind = 'crate'; return b; }, pumpkin: (g) => pumpkin(g, { size: 0.3 }),
     hen: (g, t) => { const o = hen(g, { colour: t.spot % 2 ? '#f0ede4' : '#9a5a2e', phase: t.spot }); o.scale.setScalar(1.35); return o; }, duck: (g, t) => { const o = duck(g, { at: [0, 0.05, 0], phase: t.spot }); o.scale.setScalar(1.35); return o; },
     hive: (g, t) => { const h = group(g), W = mat('#f4efe4', { rough: 0.7 }), L = mat('#8a6440', { rough: 0.9 }); for (const x of [-0.2, 0.2]) for (const z of [-0.2, 0.2]) box(h, x, 0, z, 0.05, 0.22, 0.05, L); box(h, 0, 0.22, 0, 0.5, 0.45, 0.5, W); box(h, 0, 0.42, 0.252, 0.51, 0.015, 0.012, L, { cast: false }); box(h, 0, 0.27, 0.252, 0.2, 0.035, 0.012, mat('#3a2a20', { rough: 0.9 }), { cast: false });
       const R = mat('#b5653a', { rough: 0.8 }); for (const k of [-1, 1]) { const r = box(h, k * 0.15, 0.7, 0, 0.36, 0.03, 0.6, R); r.rotation.z = -k * 0.55; } const sh = new THREE.Shape(); sh.moveTo(-0.25, 0); sh.lineTo(0.25, 0); sh.lineTo(0, 0.15); const gab = new THREE.ExtrudeGeometry(sh, { depth: 0.5, bevelEnabled: false }); const gm = new THREE.Mesh(gab, W); gm.position.set(0, 0.67, -0.25); gm.castShadow = true; h.add(gm);
@@ -210,12 +215,12 @@ export function makePatch({ emblem = null } = {}) {
   const camNow = () => { const b = camFn(); if (!camFrom || camK >= 1) return b; return { eye: mix(camFrom.eye, b.eye, camK), at: mix(camFrom.at, b.at, camK), fov: camFrom.fov + (b.fov - camFrom.fov) * camK }; };
   const lookFrom = (name, sec = 1.6) => { camFrom = camNow(); camFn = typeof name === 'function' ? name : name === 'row' ? rowPose : buildPose; if (!sec) { camK = 1; return Promise.resolve(); } camK = 0; return tw(sec, (k) => { camK = ease(k); }); };
   const fill = new THREE.HemisphereLight('#fff3d6', '#b89a72', 0); s.g.add(fill);
-  s.camera = (c) => { const v = camNow(), high = Math.min(1, Math.max(0, (v.eye[1] - v.at[1] - 1.5) / 3)); fill.intensity = 1.9 * high * dimK; s.sun.intensity = SUN * dimK; if (farm.oak) farm.oak.visible = v.eye[1] - v.at[1] < 9 && !v.noOak; const f = v.fov * Math.PI / 180; c.fov = c.aspect >= 1.9 ? v.fov : 2 * Math.atan(Math.tan(f / 2) * 1.9 / c.aspect) * 180 / Math.PI; c.near = 0.05; c.far = 900; c.position.set(...v.eye); c.lookAt(...v.at); };
+  s.camera = (c) => { const v = camNow(), high = Math.min(1, Math.max(0, (v.eye[1] - v.at[1] - 1.5) / 3)); fill.intensity = 3.4 * high * dimK; s.sun.intensity = SUN * dimK * (1 - 0.15 * high); if (farm.oak) farm.oak.visible = v.eye[1] - v.at[1] < 9 && !v.noOak; const f = v.fov * Math.PI / 180; c.fov = c.aspect >= 1.9 ? v.fov : 2 * Math.atan(Math.tan(f / 2) * 1.9 / c.aspect) * 180 / Math.PI; c.near = 0.05; c.far = 900; c.position.set(...v.eye); c.lookAt(...v.at); };
 
   // ---- what can be pressed, and what is under the pointer ----
-  let glowing = null, over = null;
+  let glowing = null, over = null, marks = [];
   const free = (sp) => !w.things.some((t) => t.spot === sp.k);
-  function glow(what) { glowing = what; for (const c of cells) { c.square.visible = what === 'cells' && !w.plants[c.i]; c.pale.visible = what === 'tags' && !!w.plants[c.i]; } for (const sp of spots) sp.square.visible = what === 'spots' && free(sp); }
+  function glow(what) { glowing = what; for (const c of cells) { c.square.visible = what === 'cells' && !w.plants[c.i]; c.pale.visible = marks.includes(c.i) || (what === 'tags' && !!w.plants[c.i]); } for (const sp of spots) sp.square.visible = what === 'spots' && free(sp); }
   const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
   function pick(e, what) { const r = canvas.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam); const list = [], sure = [];
     if (what === 'cells') for (const c of cells) if (!w.plants[c.i]) list.push([c.flat, { cell: c.i }]); if (what === 'spots') for (const sp of spots) if (free(sp)) list.push([sp.flat, { spot: sp.k }]);
@@ -223,7 +228,9 @@ export function makePatch({ emblem = null } = {}) {
     // the plant, tag, flag or ring of sticks that is really under the pointer comes first; the invisible boxes, which are easier to meet, come after
     let best = null, bd = 1e9; for (const [m, o] of sure) { const h = ray.intersectObject(m, true)[0]; if (h && h.distance < bd) { bd = h.distance; best = o; } } if (best) return best; for (const [m, o] of list) { const h = ray.intersectObject(m, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = o; } } return best; }
   const groundAt = (e) => { const r = canvas.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam); return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -G0), new THREE.Vector3()); };
-  const setOver = (o) => { over = o; for (const c of cells) c.square.material = o && o.cell === c.i ? YEL2 : YEL; for (const sp of spots) sp.square.material = o && o.spot === sp.k ? YEL2 : YEL; for (const c of cells) c.pale.scale.setScalar(o && o.cell === c.i ? 1.15 : 1); };
+  const setOver = (o) => { over = o; for (const c of cells) c.square.material = o && o.cell === c.i ? YEL2 : YEL; for (const sp of spots) sp.square.material = o && o.spot === sp.k ? YEL2 : YEL; for (const c of cells) c.pale.scale.setScalar(marks.includes(c.i) ? 1.35 : o && o.cell === c.i ? 1.15 : 1); };
+  const mark = (list) => { marks = [...list]; glow(glowing); for (const c of cells) c.pale.scale.setScalar(marks.includes(c.i) ? 1.35 : 1); };
+  const hop = (i) => { const c = cells[i], g = c.tag || c.root; if (g) tw(0.25, (k) => { g.position.y = c.gy + 0.12 * Math.sin(k * Math.PI); }); };
   // a thing or a plant follows the pointer while it is dragged
   const carry = (o, e) => { const g = o.cell !== undefined ? cells[o.cell].root : things.get(o.spot)?.g; if (!g) return; if (!e) { const c = o.cell !== undefined ? cells[o.cell] : things.get(o.spot); g.position.set(c.x, GY(c.x, c.z), c.z); return; } const p = groundAt(e); if (p) g.position.set(p.x, GY(p.x, p.z) + 0.25, p.z); };
 
@@ -234,5 +241,5 @@ export function makePatch({ emblem = null } = {}) {
     for (const th of things.values()) { if (th.o.tick) th.o.tick(t, dt); if (th.goal !== undefined) wander(th, dt); if (th.trip) fly(th, dt, t);
       if (th.kind === 'scarecrow' && running && Math.hypot(bot.position.x - th.x, bot.position.z - th.z) < 3) th.o.hat.rotation.z = Math.sin(t * 9) * 0.16; else if (th.kind === 'scarecrow' && !th.o.userData.tip && Math.abs(th.o.hat.rotation.z) > 0.001 && th.near) th.o.hat.rotation.z = 0; if (th.kind === 'scarecrow') th.near = running;
       if (th.lamp) { const u = th.o.userData; u.swing = (u.swing || 0) * 0.985; th.lamp.rotation.z = Math.sin(t * 5) * (0.04 + u.swing); } } };
-  return { s, farm, w, cells, spots, things, last, pulled, GY, read, write, fresh, zoneOf, book, decide, plantAt, lift, movePlant, setTag, addThing, liftThing, moveThing, setRobot, rain, run, stop, putBack: endRun, glow, pick, setOver, carry, lookFrom, rowPose, buildPose, toys, set holding(f) { holding = f; }, get bot() { return bot; }, get running() { return running; }, get glowing() { return glowing; }, get over() { return over; }, hatOf, standAt, reach, holdPoint, heapAt, get view() { return view; } };
+  return { s, farm, w, cells, spots, things, last, pulled, GY, read, write, fresh, zoneOf, book, decide, plantAt, lift, movePlant, setTag, addThing, liftThing, moveThing, setRobot, rain, run, stop, putBack: endRun, glow, mark, hop, pick, setOver, carry, lookFrom, rowPose, buildPose, toys, set holding(f) { holding = f; }, get bot() { return bot; }, get running() { return running; }, get glowing() { return glowing; }, get over() { return over; }, hatOf, standAt, reach, holdPoint, heapAt, get view() { return view; } };
 }

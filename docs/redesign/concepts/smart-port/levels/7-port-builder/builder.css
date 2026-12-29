@@ -1,0 +1,30 @@
+/* Port Builder (../../game/PART-2-PLAN.md, section 8.4). The band never changes its height, so the picture never changes size. */
+html, body { background: #fffdf6; }
+.step { display: none !important; }
+.band { height: 196px; min-height: 196px; box-sizing: border-box; align-items: center; }
+.band .right { display: flex; align-items: center; gap: 14px; min-width: 0; height: 100%; }
+.say { flex: 1 1 230px; min-width: 200px; max-width: 420px; padding: 0 6px !important; font-size: 18px; line-height: 1.28; }
+.tray { flex: 0 1 auto; flex-wrap: nowrap !important; justify-content: flex-end; align-items: center; gap: 14px; }
+/* the paper colour that covers the first moment and the change between day and night */
+#fade { position: fixed; inset: 0 0 196px 0; z-index: 50; background: #fffdf6; pointer-events: none; opacity: 0; transition: opacity .3s ease; } #fade.on { opacity: 1; }
+
+/* the tools: still yellow buttons with a dark edge and a hard shadow. Only "Look around" ever has the turning outline */
+.app .mt { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; margin: 0; padding: 3px 2px; box-sizing: border-box; background: var(--ui-sun); border: 2px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); color: var(--ui-ink); font: 700 15px/1.05 var(--ui-body); text-align: center; cursor: pointer; transition: translate .12s, box-shadow .12s, background .12s; }
+.app .mt:hover { background: #ffdc78; translate: 0 -2px; box-shadow: 0 6px 0 var(--ui-ink); }
+.app .mt:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ui-ink); }
+.app .mt.on, .app .mt.on:hover { translate: 0 3px; border-width: 3px; box-shadow: none; background: #ffe9a8; }
+.mt svg:not(.tk) { flex: none; width: 44px; height: 31px; display: block; pointer-events: none; }
+.tk { display: none; position: absolute; right: -9px; top: -10px; width: 20px; height: 20px; z-index: 2; pointer-events: none; } .mt.on .tk { display: block; }
+.tools { display: grid; grid-template-columns: repeat(5, 84px); gap: 11px 8px; } .tools .mt { height: 77px; }
+/* none left: no yellow and no button's look */
+.app .mt.not, .app .mt.not:hover, .app .mt.not:active { background: none; border-color: transparent; box-shadow: none; translate: none; cursor: default; } .mt.not svg { opacity: .55; }
+.cols { display: grid; grid-template-columns: repeat(2, 36px); gap: 14px 12px; }
+.app .mt.col, .app .mt.col:hover { width: 36px; height: 36px; padding: 0; border-radius: 50%; border-width: 3px; background: var(--c); } .app .mt.col:hover { filter: brightness(1.1); } .app .mt.col.on { outline: 3px solid var(--ui-ink); outline-offset: 2px; } .mt.col .tk { right: -10px; top: -11px; }
+.eye { display: flex; flex-direction: column; gap: 14px; width: 136px; } .switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.app .switch .mt { height: 46px; font: 800 16px/1 var(--ui-display); }
+.app .mt.look { width: 136px; min-height: 62px; padding: 6px 8px; font: 800 18px/1.1 var(--ui-display); border-width: 3px; }
+.app .mt.backTo { min-width: 220px; min-height: 62px; padding: 8px 22px; font: 800 21px/1.1 var(--ui-display); border-width: 3px; }
+.tray .btn.leave { width: 118px; min-height: 100px; padding: 6px 8px; font: 800 18px/1.1 var(--ui-display); white-space: normal; border-width: 3px; box-shadow: 0 4px 0 var(--ui-ink); }
+.corner { position: absolute; right: 12px; top: 12px; z-index: 5; display: flex; gap: 10px; } .corner[hidden] { display: none; }
+@media (max-height: 700px) { .band { height: 180px; min-height: 180px; } #fade { bottom: 180px; } .tools { gap: 8px; } .tools .mt { height: 74px; } }
+@media (min-width: 1340px) { .say { font-size: 19px; } }

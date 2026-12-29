@@ -2,12 +2,13 @@
 //   node play.mjs                 the sample path at 1280 by 720 (kitchen, then the garden, keep the garden run), then a second run that checks "Skip the instructions"
 //   node play.mjs --route tubes   the same, with the tubes in place of the garden (one scan, one loop, Pause and Carry on, a lever clicked while paused)
 //   node play.mjs --at all        the key screens by ?at= at 1366 by 768 (or --at kitchen-beep,result for some of them)
+//   node play.mjs --discovery     two ways with the same number of clues earn nothing for being compared, and two ways that differ do (game/PART-2-PLAN.md, section 3); --port gives the port
 //   node play.mjs --test          one test picture (?at=choose) at 1280 by 720
 //   --size 1366x768 changes the size of the sample path; --speed 2 plays faster.
 // Each run writes its pictures to a new folder under pictures/ and makes a contact sheet there (sheet.jpg). Port 8909.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../../..');
-const PORT = 8909, folder = path.relative(root, here).split(path.sep).join('/');
+const PORT = process.argv.includes('--port') ? +process.argv[process.argv.indexOf('--port') + 1] : 8909, folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -110,8 +111,11 @@ async function samplePath() {
   await shot(p, 'second-kitchen'); await p.close(); await ctx.close();
 }
 async function atScreens(list) { for (const name of list) { const ctx = await b.newContext(); for (let i = 0; i < 3; i++) { try { const p = await open(ctx, `&at=${name}&record=none`); await sec(p, /tubes$|paused/.test(name) ? 3 : /garden-lawn|kitchen-beep|kitchen-frosty|kitchen-ladle/.test(name) ? 2.5 : 5); await shot(p, name); await p.close(); break; } catch (e) { console.log(name, 'try', i + 1, 'failed:', e.message.split('\n')[0]); } } await ctx.close(); } }
+// the discovery for comparing two ways: only when the numbers of clues differ
+async function discovery() { for (const [at, want] of [['result-same', false], ['result-differ', true]]) { const ctx = await b.newContext(), p = await open(ctx, `&at=${at}&record=none`); await until(p, () => !!document.querySelector('[data-cs="keep"]')); await sec(p, 1.5); await shot(p, at); const got = (await p.evaluate(() => { try { return Object.keys(JSON.parse(localStorage.getItem('opsurprise.discovery.v1') || '{}').got || {}); } catch (e) { return []; } })), yes = got.includes('cake.ways'); console.log(at, 'found:', got.join(' ') || 'nothing', yes === want ? '(right)' : '(WRONG)'); if (yes !== want) errors++; await ctx.close(); } }
 try {
-  if (TEST) await atScreens(['choose']);
+  if (args.includes('--discovery')) await discovery();
+  else if (TEST) await atScreens(['choose']);
   else if (AT) await atScreens(AT === 'all' ? KEYS : AT.split(','));
   else await samplePath();
 } catch (e) { errors++; console.log('FAILED', e.message.split('\n').slice(0, 3).join(' ')); }

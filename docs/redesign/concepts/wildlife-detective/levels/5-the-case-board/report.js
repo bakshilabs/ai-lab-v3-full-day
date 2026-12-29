@@ -22,7 +22,7 @@ export const B = {
 export const ROWS = ['seen', 'worked', 'unknown'];
 const ICON = {
   seen: '<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M3 15q17-21 34 0q-17 21-34 0z"/><circle cx="20" cy="15" r="5.5" class="full"/></svg>',
-  worked: '<svg viewBox="0 0 40 30" aria-hidden="true"><rect x="2" y="13" width="12" height="14" rx="1.5"/><rect x="26" y="13" width="12" height="14" rx="1.5"/><path d="M8 13q12-20 24 0"/></svg>',
+  worked: '<svg viewBox="0 0 40 30" aria-hidden="true"><rect x="2" y="6" width="13" height="18" rx="1.5"/><rect x="25" y="6" width="13" height="18" rx="1.5"/><path d="M8.5 11h23"/><circle cx="8.5" cy="11" r="2" class="full"/><circle cx="31.5" cy="11" r="2" class="full"/></svg>',
   unknown: '<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M13 10q1-7 8-7q8 0 8 6q0 4-5 6q-3 1.5-3 5"/><circle cx="21" cy="26" r="1.8" class="full"/></svg>',
 };
 const QUESTION = '<svg class="rq" viewBox="0 0 30 60" aria-hidden="true"><path d="M5 20q0-13 11-13q11 0 11 11q0 7-7 11q-4 3-4 11"/><circle cx="16" cy="51" r="3.6"/></svg>';
@@ -40,14 +40,15 @@ export function openReport({ ov, slips, onSentBack = () => {}, onPlaced = () => 
   const on = {}; let held = null, press = null, ghost = null, busy = false, over = false;
   const tray = () => setTray(order.filter((r) => !on[r]).map((r) => bySlip[r]), true);
   const free = (r) => !place[r].firstElementChild || place[r].firstElementChild === bySlip[held];
-  const show = () => { for (const r of ROWS) { place[r].classList.toggle('target', !!held && free(r)); place[r].classList.remove('near'); bySlip[r].classList.toggle('held', held === r); } };
+  const show = () => { for (const r of ROWS) { place[r].classList.toggle('target', !!held && free(r)); place[r].classList.remove('near'); if (!place[r].classList.contains('target')) place[r].dataset.press = 'off';   // a line that cannot be pressed now has no stripe of light either, which would cross the slip on it
+    bySlip[r].classList.toggle('held', held === r); } };
   const inside = (r, x, y, by = 0) => { const b = place[r].getBoundingClientRect(); return x >= b.left - by && x <= b.right + by && y >= b.top - by && y <= b.bottom + by; };
   const at = (x, y, by) => ROWS.find((r) => free(r) && inside(r, x, y, by));
   function drop() { if (ghost) { ghost.remove(); ghost = null; } if (held) bySlip[held].classList.remove('dragging'); held = null; show(); }
   function take(r) { held = r; voice('leaf'); beep(700, 0.03, 'square', 0.025); show(); }
-  async function put(r, row) { const b = bySlip[r]; drop(); if (busy || over) return; busy = true; delete on[r]; place[row].append(b); b.classList.add('on');
+  async function put(r, row) { const b = bySlip[r]; drop(); if (busy || over) return; busy = true; delete on[r]; place[row].append(b); b.classList.add('on'); b.dataset.pressShine = 'no';   // no stripe of light over a slip that lies on a line
     if (r === row) { on[r] = true; voice('pin'); beep(520, 0.08); tray(); onPlaced(r); busy = false; if (ROWS.every((x) => on[x])) finish(); return; }
-    voice('leaf'); await wait(0.6); const a = b.getBoundingClientRect(); b.classList.remove('on'); tray(); const z = b.getBoundingClientRect();
+    voice('leaf'); await wait(0.6); const a = b.getBoundingClientRect(); b.classList.remove('on'); delete b.dataset.pressShine; tray(); const z = b.getBoundingClientRect();
     b.animate([{ transform: `translate(${a.left - z.left}px, ${a.top - z.top}px)` }, { transform: 'none' }], { duration: 420 / SPEED, easing: 'ease-in-out' }); beep(300, 0.05, 'sine', 0.02);
     says([B.why[r]]); onSentBack(r); busy = false; }
   async function finish() { over = true; removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointerdown', down, true); setTray([]); chime(); says([B.done]); await onDone.nod?.(); await wait(0.9); onDone(sheet, dim); }

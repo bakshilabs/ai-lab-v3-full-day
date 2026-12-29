@@ -190,3 +190,42 @@ This section records stage 1, "rewards and ending", of `PART-2-PLAN.md` in this 
 
 - After the third question, its own "Go on" is followed by a "Go on" in Florence's band, so there are two in a row, as the plan says.
 - In Go Viral! at 1280 by 720, "Hold this plan and count" covers the lower edge of the words "More people watch" and "Tip shouts louder". At 1366 by 768 it does not.
+
+## Part 2 stage 2 carried out (28 December 2026)
+
+This section records stage 2 of `PART-2-PLAN.md`: the creative exploration, "Festival Studio", and its joining to the ending, the three choices and the Explorer Passport. Where the section on stage 1 says that "Continue Creating" is shown nowhere, this one is right.
+
+**What is built**
+
+- The studio is in `../levels/7-festival-studio/`. It has four tabs: "Move things" (two stands change places), "Main Stage" (six acts and three curtain colours), "Decorate" (three dressings, four emblems, three times of day and the drones) and "Visitors" (Tip's four ideas for Ines, Tariq or Wren, the Big Board, and the walk along the route). It saves after every change under `festival.creative.v1`. It counts, times and judges nothing, and it never writes to the record, the discoveries or the rewards.
+- The ending now begins with the studio. Its own leave button and the round corner button both go on to the Mission Debrief. A child who closes the page there comes back at the debrief.
+- A finished game opens on the night scene with the three choices. "Go to the map" shows the home view. "Continue Creating" and the Passport's `?open=create` open the studio, and leaving it leads to the three choices.
+- `rewards/invite.jpg` is the invitation's picture. It is taken from the studio itself with `?shot=invite&fx=on`. The invitation's words are in `rewards-data.js`.
+- `fest` is taken out of `CREATIVE_WAITS` in `../../explorer/catalogue.js`, so the replay question speaks of the things the child has created.
+- The studio plays the music of the home view.
+
+**Where the plan could not be followed to the letter, and what was chosen**
+
+- The plan's camera for the build view cuts off the gate and the south of the ground at 1280 by 720. The camera stands at `[0, 63, 49.8]`, looks at `[0, 0, 0.5]` and has a field of view of 30, which is below the plan's 36. With 36, the smallest ring was under 40 pixels. The smallest ring is now 40 pixels at 1280 by 720. The very top of the Main Stage is still cut.
+- The stage view's camera is nearer than the plan's, because the performer would have been about 68 pixels high. The performer is now 90 pixels or more.
+- The ground's ring of drones is above the top edge of the build view, so "Drone lights" seemed to do nothing. In the studio the ring lies flat, lower and in front of the stage's roof, and the drones are larger with their lamps on top.
+- The tied balloon is hidden from above, because it would cover stands. It is there during the walk.
+- The chosen visitor stands large just inside the gate and not under it, where the arch would hide the face. The streamers are wider than the plan's (0.14), and the balloons and lanterns a little larger, so that they can be seen from above.
+- The haze is thinner in the build view, because that camera stands far away.
+- The first festival has the light of 17:00, and no time of day is shown as chosen until the child chooses one. This is kept in the saved festival as `evening`.
+- All the walking of one walk takes about eight seconds, as in For You Festival, with 2.2 seconds at each stop.
+
+**What was played (cloud copy, no graphics card)**
+
+- `../levels/7-festival-studio/play.mjs` at 1280 by 720 and 1366 by 768, with the real mouse, from a finished game: every tool, three walks (one to its end, one that ends at a bench, one left in the middle), leaving, coming back, "Start again", "Undo", and in from the Passport. Everything passed, with no page errors. The drones' larger lamps were changed between the two plays.
+- `part2-check.mjs` at 1280 by 720, with every check (`pictures/s2-check-1/`), and its words and check 4 at 1366 by 768 (`pictures/s2-check-1366/`): no problems.
+- `play.mjs --ending` at 1280 by 720 (`pictures/s2-ending/`): from the light show through the studio, the debrief, the questions, the reveal and the farewell to the world map, with no problems.
+- `../../explorer/done-agree.mjs` and `../../explorer/passport/ready.mjs --check` pass.
+- The contact sheet is `pictures/part2-stage2/sheet.jpg`.
+
+**Not done, and seen**
+
+- The whole game from the opening, the careless play, `--closings` and `--questions` were not played again. Their scripts were changed for the studio and the three choices.
+- The names of the three curtain buttons for a screen reader are not written yet (`WORDS-NEEDED-STAGE-2.md`).
+- Sound, glow, smooth movement, and whether the studio holds a child for nine minutes need a person at a classroom computer.
+- At the Maze of Mirrors the visitor and the stand's own person cover part of its sign during the walk.

@@ -45,7 +45,11 @@ export const WORDS = {
   'C-photo-drop': "Do not keep it",
   'C-album-full': "The album holds eight photographs. Click the one that your new photograph will take the place of.",
   'C-album-close': "Close",
-  'C-say-open': "You can make homes round the pool and let animals in. Each animal stays where it finds the home it likes.",
+  'C-photo-take': "Take a photograph",
+  'C-camera-back': "Back to the reserve",
+  'C-say-camera': "This is what your trail camera sees, and you can take a photograph whenever you like.",
+  'C-say-camera-empty': "No animal is here just now, but animals come and go, some by day and some by night.",
+  'C-say-open': "You can make homes round the pool and let animals in. Each animal stays where it finds the home it likes. Click a trail camera to look through it.",
   'C-say-tool': "Click a glowing place to put it there.",
   'C-say-night': "Some animals are going to sleep now, and others are coming out.",
 };

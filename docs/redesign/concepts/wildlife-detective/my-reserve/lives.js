@@ -16,7 +16,7 @@ import { voice } from '../reserve/reserve-sound.js';
 import { PLOTS, NEEDS, isLand } from './homes.js';
 export const LANDING = [-39, 0.5], EDGES = [[-41, 0], [-44, 42], [62, -8], [64, 30], [34, 52]];
 // every animal is drawn with large: true. The small ones are drawn larger again, so that each is at least 28 pixels long in this one high view
-export const SIZE = { dragonfly: 2.7, frog: 3.4, vole: 2.6, trout: 2.1, kingfisher: 4, heron: 1.15, hare: 1.9, deer: 1.2, owl: 1.7, fox: 1.15, badger: 1.25, otter: 1.15 };
+export const SIZE = { dragonfly: 2.7, frog: 3.4, vole: 2.6, trout: 2.1, kingfisher: 4, heron: 1.15, hare: 1.9, deer: 1.2, owl: 2.1, fox: 1.5, badger: 1.6, otter: 1.5 };
 const COUNT = { hare: 2, deer: 2 }, FLY = new Set(['dragonfly', 'kingfisher', 'owl', 'heron']), SPEED = { dragonfly: 9, frog: 6, vole: 5, trout: 6, kingfisher: 14, heron: 3.4, hare: 8, deer: 5, owl: 9, fox: 6, badger: 3.6, otter: 5.5 };
 const ease = (k) => k * k * (3 - 2 * k), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export function makeAnimal(parent, kind, pos = [0, 0, 0], i = 0) { const o = { large: true, scale: SIZE[kind] * (i ? 0.86 : 1), tag: false }; if (kind === 'trout') { const g = A.troutShoal(parent, 9, pos, { large: true }); for (const f of g.fish) f.scale.setScalar(SIZE.trout); return g; }

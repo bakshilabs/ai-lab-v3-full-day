@@ -2,8 +2,12 @@
 import { paintThing } from '../farm/produce.js';
 import { weedPlant } from '../farm/brain.js';
 import { emblemTex, TRIM } from '../farm/robots.js';
+// the six colours that the child can give the robot; the map's sign (../game/game.js) uses them too, without loading patch.js
+export const PAINTS = ['#f2604f', '#13a294', '#8a5ad6', '#3f9fe6', '#e9873a', '#3fb07a'];
 const INK = '#1f2a44', svg = (body, vb = '0 0 48 40') => `<svg viewBox="${vb}" aria-hidden="true" stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">${body}</svg>`;
-export const plantPic = (kind) => { const c = document.createElement('canvas'); c.width = c.height = 80; const x = c.getContext('2d'); x.beginPath(); x.arc(40, 40, 39, 0, 7); x.clip(); paintThing(x, weedPlant(kind, 'sun'), 0, 0, 80, {}); return c; };
+// a disc in the middle tells apart the plants whose small pictures are alike (Part 2 stage 2 review, item 8)
+const DISC = { pumpkin: ['#e9873a', 12], carrot: ['#e9873a', 6], thistle: ['#9a3fbf', 9], bindweed: ['#fbfaf6', 8] };
+export const plantPic = (kind) => { const c = document.createElement('canvas'); c.width = c.height = 80; const x = c.getContext('2d'); x.beginPath(); x.arc(40, 40, 39, 0, 7); x.clip(); paintThing(x, weedPlant(kind, 'sun'), 0, 0, 80, {}); const d = DISC[kind]; if (d) { x.beginPath(); x.arc(40, 40, d[1], 0, 7); x.fillStyle = d[0]; x.fill(); x.strokeStyle = INK; x.lineWidth = 2; x.stroke(); } return c; };
 export const emblemPic = (name) => { const t = emblemTex(name), from = t.userData.canvas || t.image, c = document.createElement('canvas'); c.width = c.height = 88; c.getContext('2d').drawImage(from, 0, 0, 88, 88); return c; };
 const eyes = (y, a = 17, b = 31) => `<circle cx="${a}" cy="${y}" r="3.4" fill="#dff7ff" stroke="none"/><circle cx="${b}" cy="${y}" r="3.4" fill="#dff7ff" stroke="none"/><path d="M20 ${y + 6}q4 3.4 8 0" stroke="#dff7ff"/>`;
 export const HEAD = {

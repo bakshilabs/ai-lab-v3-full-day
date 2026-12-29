@@ -10,7 +10,7 @@ const STONE = ['#d9b27a', '#dcb886', '#cfa66e', '#e0bd8a', '#d4ab74'], VERDI = '
 const roofCol = (i) => (hash(i, 7) > 0.35 ? VERDI : COPPER);
 
 // one sandstone building: a plinth, the walls with windows, a cornice and a stepped copper roof
-function building(b, x, z, w, d, h, o = {}) {
+export function building(b, x, z, w, d, h, o = {}) {
   const i = o.i ?? Math.floor(hash(x, z) * 100), st = o.stone || STONE[i % STONE.length], dist = o.dist || 'workshops';
   b.box('stone', x, z, w + 0.24, d + 0.24, 0, 0.6, '#b8925e', { dist });
   b.box('stone', x, z, w, d, 0, h, st, { dist, win: o.win ?? 1, flood: o.flood || 0 });
@@ -26,10 +26,10 @@ function building(b, x, z, w, d, h, o = {}) {
 }
 // a tree in blocks: a trunk and three leafy cubes in different greens
 const LEAVES = ['#4f8a3a', '#5f9c44', '#3f7a34', '#6aa84a', '#4a8a50'];
-function tree(b, x, z, s = 1, y = 0, i = 0) { b.box('plain', x, z, 0.36 * s, 0.36 * s, y, 1.6 * s, '#6a4a30'); const c = LEAVES[i % LEAVES.length];
+export function tree(b, x, z, s = 1, y = 0, i = 0) { b.box('plain', x, z, 0.36 * s, 0.36 * s, y, 1.6 * s, '#6a4a30'); const c = LEAVES[i % LEAVES.length];
   b.box('plain', x, z, 2.4 * s, 2.2 * s, y + 1.4 * s, 1.6 * s, c); b.box('plain', x + 0.2 * s, z - 0.1 * s, 1.7 * s, 1.7 * s, y + 2.8 * s, 1.1 * s, LEAVES[(i + 1) % LEAVES.length]); b.box('plain', x - 0.5 * s, z + 0.4 * s, 1.1 * s, 1.0 * s, y + 2.1 * s, 0.9 * s, LEAVES[(i + 2) % LEAVES.length]); }
 // a street lamp of black iron with an amber lantern
-function lamp(b, x, z, dist, y = 0) { b.box('plain', x, z, 0.34, 0.34, y, 0.3, IRON); b.box('plain', x, z, 0.14, 0.14, y, 4.0, IRON); b.box('plain', x, z, 0.5, 0.5, y + 4.0, 0.12, IRON); b.box('glow', x, z, 0.4, 0.4, y + 4.12, 0.55, '#ffc98a', { dist, lamp: 1, k: 3.2 }); b.box('plain', x, z, 0.56, 0.56, y + 4.67, 0.16, IRON); }
+export function lamp(b, x, z, dist, y = 0) { b.box('plain', x, z, 0.34, 0.34, y, 0.3, IRON); b.box('plain', x, z, 0.14, 0.14, y, 4.0, IRON); b.box('plain', x, z, 0.5, 0.5, y + 4.0, 0.12, IRON); b.box('glow', x, z, 0.4, 0.4, y + 4.12, 0.55, '#ffc98a', { dist, lamp: 1, k: 3.2 }); b.box('plain', x, z, 0.56, 0.56, y + 4.67, 0.16, IRON); }
 
 export function buildPlaces(parent, o = {}) {
   const groups = {}, lamps = [], trees = [], signs = [];

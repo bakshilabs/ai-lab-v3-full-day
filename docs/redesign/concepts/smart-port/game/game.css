@@ -33,8 +33,8 @@ body.sp-sheet .plates, body.sp-sheet #corner, body.sp-sheet .view > .press-corne
 .plate.spb .no { font: 900 30px/1 var(--ui-display); min-width: 24px; text-align: center; }
 .plate.spb .nm { display: inline; }
 /* a played board or one not open yet shows only its number (and its tick) until the pointer is on it, so that the boards do not cover the port */
-.plate.spb.played .nm, .plate.spb.locked .nm { display: none; }
-.plate.spb.played:hover .nm, .plate.spb.locked:hover .nm { display: inline; }
+.plate.spb.played .nm, .plate.spb.locked .nm, .plate.spb.again .nm { display: none; }   /* again: every board of a finished mission whose new attempt has not begun */
+.plate.spb.played:hover .nm, .plate.spb.locked:hover .nm, .plate.spb.again:hover .nm { display: inline; }
 .plate.spb.played { padding: 5px 10px 6px 8px; gap: 8px; }
 .plate.spb.played .no { font-size: 24px; }
 .plate.spb.locked { background: #8ea0b4; color: #1d2a40; border-color: #5d6f86; box-shadow: none; cursor: default; }

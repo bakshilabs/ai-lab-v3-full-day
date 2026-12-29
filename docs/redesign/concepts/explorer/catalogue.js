@@ -23,7 +23,7 @@ const ecoLevels = (v) => (Array.isArray(v) ? new Set(v.filter((i) => Number.isIn
 const some = (v) => steps(v).length >= 1, holds = (n) => (v) => steps(v).includes(n), plainList = (v) => (Array.isArray(v) ? v : []), inDone = (v) => (Array.isArray(v?.done) ? v.done : []);
 
 // the missions whose creative play is not built yet. Take an id out when its "Continue Creating" opens something: the replay question (finished.js) then speaks of the things the child has created
-const CREATIVE_WAITS = ['power', 'fest', 'inv', 'surp', 'port', 'resc', 'rock'];
+const CREATIVE_WAITS = [];
 
 // id, number, name, chapter, prefix, folder, the list's key, is the list finished, is it started. A row may name its own key for the creative world
 const row = (id, n, name, chapter, prefix, folder, list, done, begun, more = {}) => Object.freeze({ id, n, name, chapter, prefix, folder, page: folder === 'game' ? 'game/index.html' : `${folder}/game/index.html`, data: folder === 'game' ? 'game/rewards-data.js' : `${folder}/game/rewards-data.js`,

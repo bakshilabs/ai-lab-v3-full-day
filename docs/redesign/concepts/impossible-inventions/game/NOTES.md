@@ -177,3 +177,27 @@ This section records stage 1, "rewards and ending", of `PART-2-PLAN.md` in this 
 - In two early runs of `--closings` one press on the lantern in the Prize-Giving was not answered. In eight tries made on purpose the only unanswered press was one made from a position that was one slow picture old, and the second press always worked. The script now presses again and says so.
 - Sound, the voice, glow and smooth movement need a person at a classroom computer.
 - The contact sheet of the changed parts is `pictures/part2-stage1/sheet.jpg`.
+
+## Part 2 stage 2 carried out (28 December 2026)
+
+This section records stage 2 of `PART-2-PLAN.md`: the Invention Workshop, and its joining to the ending, the yard map, the three choices and the Explorer Passport. Where this section and an older one disagree, this one is right.
+
+**What the game now has**
+
+- The Invention Workshop is in `../levels/7-invention-workshop/`. The child builds any machine from the eighteen parts, paints it, marks it, names it, keeps up to six on the board, and tries any of them in the Crash Dome as often as they like. Its own `NOTES.md` says how it is made and what was chosen in it.
+- In the ending the workshop comes straight after the fair photograph and before the Mission Debrief. Leaving it by its own button or by the round map button goes on to the debrief, and a child who closes the page during the workshop comes back at the debrief.
+- A finished game opens on the night scene with the three choices, "Continue Creating", "Replay Mission" and "My Discoveries", and a smaller "Go to the map". A new attempt in which the briefing has been read or a level played opens as before.
+- The yard map has a small button "Continue Creating" between "My discoveries" and "Start a new game". It shows only when the mission has been finished once.
+- `?open=create`, which the Passport uses, opens the workshop and then the three choices. `'inv'` is no longer in `CREATIVE_WAITS` of `explorer/catalogue.js`, so the replay question now says that the things the child created will be kept.
+- The workshop's music is Flowerbed Fields at 0.14, as in Frankenstein Builder, because it is the same shed and the plan names no piece.
+
+**Where the plan was open or was not followed to the letter**
+
+- Checks 8 and 9 of the plan are in `../levels/7-invention-workshop/play.mjs` and not in `part2-check.mjs`, because they need the workshop's own mouse play.
+- The writer's sentence for a machine without a seat is not used. Test picture T4 showed that the films make sense without a seat.
+- No sentence was missing, so there is no list of words needed.
+
+**The scripts**
+
+- `../levels/7-invention-workshop/play.mjs` plays the workshop in four parts. `--gap=1200` makes it about twice as quick on a machine without a graphics card.
+- `play.mjs` goes through the workshop in the ending, with three changes, one invention kept and one test in the dome, and takes `--port`. `part2-check.mjs` takes `--port` too, and expects the three choices where a finished game used to open on the yard map.

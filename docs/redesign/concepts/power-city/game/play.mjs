@@ -128,13 +128,25 @@ const counts = async (L, i) => { const c = await L.f.evaluate(() => ({ ...(windo
 // back to the map by the level's own last button, then the arrival: a picture while the new light arrives, and one when it has come
 async function home(page, H, i) { if (i === 5) { // "Keep this night" leads into the ending: the light arrives with no plates, and then the closing's first half opens
     await page.evaluate(() => { window.game.hold = true; }); await H.press('Back to the city map'); await page.waitForFunction(() => window.game.halfway, null, { timeout: 30000 * SLOW }); await shot(page, 'map-after-5-blackout-challenge-before-the-ending', false);
-    if (await page.evaluate(() => [...document.querySelectorAll('.plate.pcp')].some((p) => getComputedStyle(p).visibility !== 'hidden' && p.getBoundingClientRect().width))) fail('a plate shows while the ending runs'); await page.evaluate(() => { window.game.hold = false; }); await level(page, 6); await sleep(1500); return; }
+    if (await page.evaluate(() => [...document.querySelectorAll('.plate.pcp')].some((p) => getComputedStyle(p).visibility !== 'hidden' && p.getBoundingClientRect().width))) fail('a plate shows while the ending runs'); await page.evaluate(() => { window.game.hold = false; }); await islandPart(page); await level(page, 6); await sleep(1500); return; }
   const words = i === 0 ? 'Go to the city map' : 'Back to the city map'; const t0 = Date.now();
   if (i === 6) { const b = await H.box('button[data-go="back"]'); await H.click(b, words); } else await H.press(words);
   await page.waitForFunction(() => window.game.playing < 0, null, { timeout: 20000 * SLOW }); await sleep(1500); await shot(page, `map-after-${NAMES[i]}-the-light-arrives`, false);
+  // (28 Dec 2026) a finished city shows the three choices over the map, and "Go to the map" gives the map back
+  if (i === 6) { const go = page.locator('.ms-finished button', { hasText: 'Go to the map' }).first(); await go.waitFor({ state: 'visible', timeout: 30000 * SLOW }).catch(() => fail('the finished game has no three choices')); await sleep(2500); await shot(page, 'the-three-choices', false); await go.click(); }
   await page.waitForFunction(() => !window.game.arriving && !window.game.busy, null, { timeout: 30000 * SLOW }); const a = await page.evaluate(() => window.game.lastArrival);
   state.arrivals.push([i, a]); log(`arrival took ${(+a).toFixed(1)} s (the whole return ${((Date.now() - t0) / 1000).toFixed(1)} s)`); await sleep(900); await shot(page, `map-after-${NAMES[i]}`);
   log('Florence on the map:', await page.evaluate(() => window.game.say())); log('plates:', JSON.stringify(await page.evaluate(() => window.game.plateState()))); }
+
+// (28 Dec 2026, PART-2-PLAN.md stage 2) the ending begins with the island: the invitation, six things put down, night, a storm, the jetty and the leave button.
+// A child who only clicks through leaves it at once. An ending that was left before goes on without it
+async function islandPart(page) { const at = () => page.frames().find((f) => /power-city\/island\/|6-closing/.test(f.url())); for (const t = Date.now(); !at() && Date.now() - t < 60000 * SLOW;) await sleep(200); const f = at(); if (!f) { fail('nothing opened in the ending'); return; } if (!f.url().includes('/island/')) return;
+  await f.waitForFunction(() => window.island && window.island.ready, null, { timeout: 120000 * SLOW }); const press = async (s) => { const l = f.locator(s).first(); await l.waitFor({ state: 'visible', timeout: 60000 * SLOW }); const b = await l.boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await sleep(60); await page.mouse.up(); await sleep(400); };
+  await sleep(1500); await shot(page, 'the-island-invitation', false); await press('#tray .btn'); await f.waitForFunction(() => window.island.phase === 'build', null, { timeout: 60000 * SLOW }); await sleep(800);
+  if (!CWHOLE) { for (const [tab, tool, c, r] of [['places', 'house', 5, 6], ['places', 'park', 7, 6], ['places', 'wheel', 9, 6], ['lights', 'lanterns', 7, 7], ['power', 'turbine', 2, 3], ['power', 'hotrock', 9, 5]]) { await press(`.tabs [data-tab="${tab}"]`); await press(`.tools [data-tool="${tool}"]`); const [x, y] = await f.evaluate(([a, b]) => window.island.square(a, b, 0), [c, r]); await page.mouse.move(x, y); await page.mouse.down(); await sleep(60); await page.mouse.up(); await sleep(400); await press(`.tools [data-tool="${tool}"]`).catch(() => {}); }
+    const n = await f.evaluate(() => window.island.read().things.length); if (n !== 17) fail(`the island holds ${n} things, not 17`); await shot(page, 'the-island-six-things', false); await press('.tabs [data-tab="sky"]'); await press('.skies [data-sky="night"]'); await sleep(2500); await shot(page, 'the-island-at-night', false); await press('.skies [data-sky="wind3"]'); await sleep(1200); await shot(page, 'the-island-in-a-storm', false); await press('.skies [data-sky="wind1"]');
+    await press('.visit'); await f.waitForFunction(() => window.island.view === 'jetty' && !window.island.moving, null, { timeout: 60000 * SLOW }); await sleep(3000); await shot(page, 'the-island-from-the-jetty', false); }
+  await press('.leave'); }
 
 // ---- the seven levels, each on its brief's sample path (the same path as the level's own play.mjs) ----------------------------------------------
 const PATH = {
@@ -324,7 +336,7 @@ async function reveals(page) { await page.waitForSelector('.ms-sheet', { timeout
 // ---- a run of the game: open the page, play levels FROM to TO, keep the state ------------------------------------------------------------------
 // --voice: the page is given the pretend voice of the read-aloud checks, so that the speaker buttons show in the pictures
 async function openGame(query = '', storage = null, size = [1280, 720]) { const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
-  if (has('--voice')) { const v = await import('../../explorer/speak/serve.mjs'); await ctx.addInitScript(v.pretend, { voices: v.VOICES, ms: 600, late: 0 }); } const page = await ctx.newPage();
+  if (has('--voice')) { const v = await import('../../explorer/speak/serve.mjs'); await ctx.addInitScript(v.pretend, { voices: v.VOICES, ms: 600, late: 0 }); } const page = await ctx.newPage(); page.setDefaultTimeout(30000 * SLOW);
   page.on('pageerror', (e) => fail(`page error: ${e.message} ${(e.stack || '').split('\n').slice(1, 4).join(' | ')}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
   await page.addInitScript((s) => { try { if (!sessionStorage.getItem('pc-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('pc-loaded', '1'); } } catch (e) { /* none */ } }, storage || {});
   await page.goto(`${GAME}?fx=on${SPEEDQ ? `&speed=${SPEEDQ}` : ''}${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); return { ctx, page }; }
@@ -490,7 +502,7 @@ try {
     const { ctx, page } = await openGame('', fresh ? {} : state.storage, SIZE); log(`run: levels ${FROM} to ${TO} at ${SIZE.join(' by ')}`);
     for (let i = FROM; i <= TO; i++) { const t0 = Date.now();
       let L; if (i === 0) { const no = page.locator('.sh-offer button', { hasText: 'Power City' }).first(); await no.waitFor({ state: 'visible', timeout: 90000 * SLOW }); await sleep(800); await shot(page, 'the-offer-of-the-introduction', false); await no.click(); L = await level(page, 0); await sleep(1500); }
-      else if (i === 6 && !(await page.evaluate(() => window.game.played.includes(6)))) L = await level(page, 6);   // the ending is running already, or goes on from where the last run left it
+      else if (i === 6 && !(await page.evaluate(() => window.game.played.includes(6)))) { await islandPart(page); L = await level(page, 6); }   // the ending is running already, or goes on from where the last run left it
       else { await mapReady(page); await shot(page, `map-before-${NAMES[i]}`); L = await clickPlate(page, i, NAMES[i]); }
       let H = hand(page, L); await chip(L, i);
       try { const r = await PATH[i](page, L, H, { alt: ALT, careless: CWHOLE }); if (r && r.H) { L = r.L; H = r.H; } } catch (e) { fail(`${NAMES[i]}: ${e.message.split('\n')[0]}`); await shot(page, `${NAMES[i]}-stopped`, false); break; }

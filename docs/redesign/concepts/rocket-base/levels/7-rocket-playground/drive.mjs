@@ -1,0 +1,23 @@
+// Plays the Flight Playground with the real mouse, for its own play.mjs and for ../../game/play.mjs and ../../game/part2-check.mjs.
+//   const d = driver(p, f)      p is the Playwright page and f the frame the playground stands in (or the page itself)
+//   await d.begin()             waits for the page and presses "Start creating"
+//   await d.tab('paint'), d.pick('nose-2'), d.toFly(), d.toShop(), d.pad(3)     the workshop and the landing pad
+//   await d.launch(), d.steer({ to: 38, high: 5, until, each }), d.letGo(), d.down(), d.back()     the flight, steered as a child does: the button is held on the stick
+//   await d.undo(), d.reset(yes), d.leave()
+const T = 600000;
+export function driver(p, f = p) { const ev = (fn, a) => f.evaluate(fn, a), until = (fn, a) => f.waitForFunction(fn, a, { timeout: T, polling: 50 }), offset = async () => { if (f === p || !f.frameElement) return [0, 0]; const b = await (await f.frameElement()).boundingBox(); return [b.x, b.y]; };
+  const click = async (sel, words) => { const l = words ? f.locator(sel, { hasText: words }).first() : f.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: T }); await p.waitForTimeout(120); await l.click({ force: true, timeout: T }); await p.waitForTimeout(250); };
+  let held = false, C = null; const middle = async () => { if (!C) { const b = await f.locator('#stick').boundingBox(); C = [b.x + b.width / 2, b.y + b.height / 2]; } return C; };
+  const d = { state: () => ev(() => window.playground.state()), world: () => ev(() => window.playground.read()),
+    async begin() { await until(() => window.playground && window.playground.first()); await p.waitForTimeout(500); await click('#tray .btn', 'Start creating'); await until(() => window.playground.mode() === 'shop'); },
+    tab: (k) => click(`[data-tab="${k}"]`), async pick(k) { await click(`[data-pick="${k}"]`); await p.waitForTimeout(500); }, toFly: async () => { await click('.fly'); await until(() => window.playground.mode() === 'play' && window.playground.first() && !window.playground.state().busy); C = null; }, toShop: async () => { await click('.shop'); await until(() => window.playground.mode() === 'shop' && window.playground.first() && !window.playground.state().busy); },
+    async padTool() { await click('.mover'); await until(() => window.playground.tool()); await p.waitForTimeout(400); }, async pad(i) { if (!await ev(() => window.playground.tool())) await d.padTool(); const [ox, oy] = await offset(), q = await ev((k) => window.playground.disc(k), i); await p.mouse.move(ox + q[0] - 4, oy + q[1] - 3); await p.waitForTimeout(250); await p.mouse.move(ox + q[0], oy + q[1]); await p.waitForTimeout(250); await p.mouse.down(); await p.mouse.up(); await until((k) => window.playground.W.pad === k, i); },
+    async launch() { await click('.launch'); await until(() => window.playground.F.phase === 'fly'); },
+    async hold(sx, sy) { const [x, y] = await middle(); if (!held) { await p.mouse.move(x, y); await p.mouse.down(); held = true; } await p.mouse.move(x + sx * 35, y - sy * 35); }, async letGo() { if (held) { await p.mouse.up(); held = false; } },
+    // flies towards x and a height until `until` says stop. Every answer the page gives is one look, as a child looks
+    async steer({ to, high = 5, until: stop, each = null, ms = T }) { const t0 = Date.now(); for (;;) { const s = await d.state(); if (s.phase !== 'fly' || stop(s) || Date.now() - t0 > ms) return s; if (each) await each(s); const sx = Math.max(-1, Math.min(1, (to - s.x) * 0.3 - s.vx * 0.32)), sy = Math.max(0, Math.min(1, 0.47 + (high - s.y) * 0.2 - s.vy * 0.16)); await d.hold(sx, sy); await p.waitForTimeout(25); } },
+    // comes down gently on x: it hovers over the place, and then sinks slowly
+    async land(to, each = null) { await d.steer({ to, high: 1.5, until: (s) => Math.abs(s.x - to) < 0.9 && Math.abs(s.vx) < 1, each }); for (;;) { const s = await d.state(); if (s.phase !== 'fly') break; const sx = Math.max(-1, Math.min(1, (to - s.x) * 0.3 - s.vx * 0.32)); await d.hold(sx, s.vy < -1.6 ? 0.9 : 0.25); await p.waitForTimeout(20); } await d.letGo(); },
+    down: () => until(() => window.playground.F.phase !== 'fly'), back: async () => { await click('.back'); await until(() => window.playground.F.phase === 'ready'); }, pause: (on) => ev((v) => window.playground.pause(v), on),
+    undo: () => click('.corner2 button', 'Undo'), async reset(yes = true) { await click('.corner2 button', 'Start again'); await f.waitForSelector('.ms-slip'); await p.waitForTimeout(400); if (d.onAsk) await d.onAsk(); await click('.ms-slip .btn', yes ? 'Yes, start again' : 'No, keep it'); await p.waitForTimeout(500); }, leave: () => click('.leave') };
+  return d; }

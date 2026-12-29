@@ -453,3 +453,38 @@ Stage 1 of `PART-2-PLAN.md`, "rewards and ending", was built on 27 December 2026
 - The photograph of the perch posts at night shows posts and water and hardly an animal, when nothing that is awake lives there.
 - Movement, sound and glow have not been seen on a machine with a graphics card. With glow on, the water shows the known black patches here.
 - `games/ecotown/build.mjs` must copy `concepts/wildlife-detective/my-reserve/`. It was not changed here.
+
+## Part 2 stage 2 review carried out
+
+(29 December 2026; the section "Part 2 stage 2: My Nature Reserve" at the end of `PROUD-PLAN.md`. Every sentence is copied from `PART-2-WORDS-WRITTEN.md`. The main session decided yes on looking through a trail camera.)
+
+1. **Looking through a trail camera: done, with four differences.** The two yellow buttons are 106 pixels high and not 84, because the picture and two lines of words do not fit in 84. An animal that walks past no longer moves the camera's eye. The eye of L4 starts from the other side (-0.6), because from the first side a tree filled the left third of the picture; the other nine eyes are where they were. The sentence that opens the reserve is now two lines long, so the empty space above and below Florence's words is smaller and the band keeps its height. A camera cannot be clicked during the two seconds in which the light changes.
+2. **Night photographs: done differently.** `LAMP` is 0.45, and the fox and the badger can be named at the album's size. At 0.45 the sky was pale pink, so through a camera the sky alone keeps the full night: dark blue with stars. **The owl was not seen in a photograph:** it perches above the top edge of the picture at its own trees. `lives.js` was not to be changed for this, so it needs a design decision.
+3. **The child's own places: done, with one addition.** Seven and a half units are cleared round the land places, and sixteen pale stones stand round every home on land. The reeds and the willow in front of L5 are also left out, because they covered the log pile.
+4. **Night animals: done.** `DARK` is 0.68 and the four sizes are changed. Measured in the wide view at 1280 by 720, longest side: owl 54, fox 43, badger 70, otter 65 pixels.
+5. **The tick on a chosen button: done.**
+6. **The speaker button and the lowest tab: done.** They stand 26 pixels apart.
+7. **No shine over photographs or placed slips: done.** Each was caught four times. A line of the report also kept its own stripe after a slip was put on it; a line that cannot be pressed is now marked as off.
+8. **The picture for "What we worked out": done**, on the open and on the folded report.
+9. **Standing cameras: done.** They are drawn at 2.1 times their size and rock gently. None is cut by the lower edge, so L1 and L2 keep 2.1.
+10. **Nothing there: done, with one addition.** Florence does not say that no animal is here while an animal farther off can be seen in the picture, because she would be wrong.
+11. **The pin on the plan card: done.**
+12. **Checks:** see below. The pictures are in `pictures/part2-stage2-r1/` (the folder named in the builder's brief) and not in `part2-stage2b/`.
+
+A world saved before this work opens unchanged (checked at both sizes in the pictures' script).
+
+**What was checked** (in the cloud copy, on software 3D, with `FAST=1`)
+
+- `creative-play.mjs` at 1280 by 720 and at 1366 by 768: 22 checks each, no faults and no page errors. The sentence of item 10 was repaired after the 1280 run and before the 1366 run; at 1280 it was checked by itself (`items-1280/through-a-camera-*.jpg`).
+- `part2-check.mjs` at 1280 by 720, the words and checks 8, 10 and 11: 0 problems. It was not run at 1366 by 768. The marking of the report's lines (item 7) was repaired after it, and was then checked by itself at both sizes.
+- The end of the game from level 5 to the three choices at 1280 by 720, without the glow: 0 problems (`end-w1280/`).
+- `play.mjs`, `creative-play.mjs` and `part2-check.mjs` now go in through the camera, take the photograph and come back.
+
+**Contact sheet:** `pictures/part2-stage2-r1/sheet.jpg`. The single pictures of the items are in `items-1280/` and `items-1366/`.
+
+**Seen in the pictures**
+
+- In the daytime no animal comes near L5, L6 or W3 with the homes of the sample world, so their pictures show the home alone or an animal farther off.
+- Through the camera of L4 the deer stands close with its back to the child.
+- The Hide fills about a quarter of the picture at L1.
+- Movement and sound have not been judged by a person.

@@ -10,7 +10,7 @@
 // smartport.game.v1 as { done: [...] } (DIRECTION.md section 9; ../../world/state.js reads it). The discoveries are kept by ../../discovery/.
 // A new game (no step finished) opens the opening at its title screen, which leads through the world map and the ride; a game part-way through opens
 // on the port map. Port Rush is the final challenge: when it ends the attempt is complete, and the ending follows in the order that every mission shares
-// (../../explorer/closing.js; PART-2-PLAN.md section 7): the Mission Debrief, the three questions, the postcard and the badge over the sunset port map, and
+// (../../explorer/closing.js; PART-2-PLAN.md section 7): Port Builder, the creative play (levels/7-port-builder/; it is no level and has no board), the Mission Debrief, the three questions, the postcard and the badge over the sunset port map, and
 // the farewell, whose last press goes to the world map screen. An ending that was left goes on from the part that was reached.
 // Every sentence a child reads here comes from ../WORDS-WRITTEN.md or the levels' own words; the few that no document gives are borrowed from the
 // other games and listed in NEW-WORDS.md.
@@ -20,7 +20,7 @@ import { playerReady } from '../../explorer/player.js';
 import { mission } from '../../explorer/record.js';
 import { closing, endingWaits } from '../../explorer/closing.js';
 import { reveal, myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
-import { askReplay } from '../../explorer/finished.js';
+import { askReplay, finishedChoices } from '../../explorer/finished.js';
 import { offerStartHere } from '../../explorer/start-here.js';
 import { DISCOVERIES, REWARDS, KEYS, NAMES } from './rewards-data.js';
 import { $, btn, ui, esc, setPlace } from '../../level-kit/shell.js';
@@ -75,12 +75,14 @@ export const LEVELS = [
 for (const t of (QS.get('bd') || '').split(';')) { const v = t.split(',').map(Number); if (v.length === 5 && v.every(Number.isFinite) && LEVELS[v[0]]) Object.assign(LEVELS[v[0]], { at: v.slice(1, 4), up: v[4] }); }
 const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.id === part);
 const WORLD = '../../world/index.html?from=port';
+// Port Builder, the creative play (PART-2-PLAN.md section 8.7): number 7 in name only. It is not in LEVELS, has no board, and is never written into the list
+const BUILDER = 7, BUILDER_PART = '7-port-builder', BUILDER_PAGE = `../levels/${BUILDER_PART}/index.html`;
 // the light of the map follows how many levels are done: dawn, early morning, bright morning, cloud shadows, fog, sunset and night (section 7)
 const HOURS = [6.0, 7.5, 9.67, 10.5, 16.0, 17.5, 21.0];
 
 // the words: WORDS-WRITTEN.md item 81 and the opening's own last sentence; the rest is borrowed from the other games and listed in NEW-WORDS.md
 const W = {
-  title: 'Smart Port', toMap: 'Go to the map of the port', world: 'World map',                                                          // item 81; NEW-WORDS.md
+  title: 'Smart Port', builder: 'Port Builder', toMap: 'Go to the map of the port', world: 'World map',                                                          // item 81; NEW-WORDS.md
   reset: 'Start a new game',                                                                                                         // NEW-WORDS.md
   musicOn: 'Music on', musicOff: 'Music off',                                                                                         // NEW-WORDS.md
   afterOpening: 'First the team needs its jobs. Atlas is holding all of them.',                                                        // the opening's own end
@@ -100,7 +102,8 @@ let played = readDone();
 const has = (i, list = played) => list.includes(i);
 // the ending has been seen in some attempt, or this attempt has come past its reveal: only then does board 6 open the whole closing by itself
 const endingSeen = () => { const g = m.rewards() || {}; return played.includes(6) || !!g.shown || ['farewell', 'over'].includes(m.stage()); };
-const isOpen = (i, list = played) => LEVELS[i].needs.every((k) => list.includes(k)) || (i === 6 && endingSeen());
+let allOpen = false;   // a finished mission whose new attempt has not begun: every board can be played again
+const isOpen = (i, list = played) => allOpen || LEVELS[i].needs.every((k) => list.includes(k)) || (i === 6 && endingSeen());
 const openNotPlayed = (list = played) => LEVELS.map((L, i) => i).filter((i) => i > 0 && LEVELS[i].needs.every((k) => list.includes(k)) && !list.includes(i));   // the closing is named next only after Port Rush
 // the one next press: the board of the first level that is open and not yet played; while two stand open together (Container Sort and Crane Scheduler,
 // the child chooses the order) the first of them carries it, as the direction says (section 7)
@@ -124,11 +127,12 @@ const app = document.querySelector('.app');
 const musicBtn = btn(musicOn() ? W.musicOn : W.musicOff, 'quiet', () => { setMusic(!musicOn()); musicBtn.textContent = musicOn() ? W.musicOn : W.musicOff; music(); });
 const mapButtons = document.createElement('div'); mapButtons.className = 'corner'; mapButtons.id = 'corner';
 const foundBtn = btn(DISCOVERIES.words.myDiscoveries, 'quiet', () => showFound());
+const builderBtn = btn(W.builder, 'quiet', () => clickBuilder());
 const resetBtn = btn(W.reset, 'quiet', () => startAgain());
-mapButtons.append(foundBtn, resetBtn, musicBtn);
+mapButtons.append(foundBtn, builderBtn, resetBtn, musicBtn);
 $('view').append(mapButtons);
-// "My discoveries" stands first in the row, once there is something in it; "Start a new game" shows only when there is something to start again
-const showReset = () => { foundBtn.hidden = !hasDiscoveries({ id: 'port', D: DISCOVERIES }); resetBtn.hidden = !played.length; };
+// "My discoveries" stands first in the row, once there is something in it; "Port Builder" shows once the mission has ever been finished; "Start a new game" shows only when there is something to start again
+const showReset = () => { foundBtn.hidden = !hasDiscoveries({ id: 'port', D: DISCOVERIES }); builderBtn.hidden = !m.everComplete(); resetBtn.hidden = !played.length; };
 // the round globe button at the top left of the map goes to the world map screen; over a level the round map button goes back to the port map
 cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { if (busy || performance.now() < guardUntil) return; location.href = WORLD; } });
 cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.toMap, says: W.toMap, map: () => leave() });
@@ -230,10 +234,10 @@ function buildMarks(Mp, rec, list) {
 
 // ---- the boards: their state, and where they stand ------------------------------------------------------------------------------------------------
 function styleBoards(Mp) { const nx = nextOne();
-  for (const b of Mp.boards) { const i = b.i, st = has(i) ? 'played' : isOpen(i) ? 'open' : 'locked', key = `${st}${i === nx ? '-next' : ''}${busy ? '-away' : ''}`;
-    const show = i > 0 || has(0); b.p.el.style.display = show ? '' : 'none'; b.posts.visible = show;
+  for (const b of Mp.boards) { const i = b.i, st = has(i) ? 'played' : isOpen(i) ? 'open' : 'locked', again = allOpen && st === 'open', key = `${st}${again ? '-again' : ''}${i === nx ? '-next' : ''}${busy ? '-away' : ''}`;
+    const show = i > 0 || has(0) || allOpen; b.p.el.style.display = show ? '' : 'none'; b.posts.visible = show;
     if (b.key === key) continue; b.key = key;
-    b.p.el.className = `plate spb ${st}${i === nx ? ' sp-next' : ''}${busy ? ' away' : ''}`;
+    b.p.el.className = `plate spb ${st}${again ? ' again' : ''}${i === nx ? ' sp-next' : ''}${busy ? ' away' : ''}`;
     b.p.el.innerHTML = `<span class="no">${esc(LEVELS[i].no)}</span><span class="nm">${esc(LEVELS[i].name)}</span>${st === 'played' ? '<i class="tick" aria-hidden="true"></i>' : ''}`;
     b.p.el.setAttribute('aria-label', LEVELS[i].name); b.p.el.setAttribute('role', st === 'locked' ? 'img' : 'button'); } }
 function showBoards(on) { if (!map) return; for (const b of map.boards) b.p.el.classList.toggle('away', !on); }
@@ -286,17 +290,26 @@ function showFound() { if (!free()) return; if (!m.everComplete()) { myDiscoveri
   quiet(true); myDiscoveries({ id: 'port', rewards: REWARDS, D: DISCOVERIES, names: NAMES, onDone: () => quiet(false) }); }
 async function startAgain() { if (!free()) return; quiet(true); if (!await askReplay({ id: 'port', D: DISCOVERIES, keys: KEYS, onReplay: newGame })) quiet(false); }
 // a new attempt: the postcard, the badge and the stamp stay (../../explorer/record.js). It begins on the quay, without the title, the world map and the ride
-function newGame() { document.body.classList.remove('sp-sheet'); busy = false; played = readDone(); open(0, 'at=told1', true); }
+function newGame() { allOpen = false; document.body.classList.remove('sp-sheet'); busy = false; played = readDone(); open(0, 'at=told1', true); }
 
 // ---- the ending, in the shared order (PART-2-PLAN.md section 7). It goes on from the part that was reached ---------------------------------------------------
 let ending = false, waiting = null; const until = (what) => new Promise((res) => { waiting = { what, res }; });
 async function runEnding() { if (ending) return; ending = true; window.game.ending = true;
   await closing({ id: 'port', D: DISCOVERIES, steps: {
+    creative: () => openBuilder('ending=1'),
     debrief: () => { const p = until('debriefed'); open(6, 'seg=debrief', true); return p; },
     questions: () => { const p = until('asked'); if (playing !== 6) open(6, 'seg=debrief&at=q1', true); return p; },
     reveal: showReveal,
     farewell: () => { const p = until('next'); document.body.classList.remove('sp-sheet'); open(6, 'seg=farewell', true); return p; } } });
   ending = false; window.game.toWorld = true; if (!QS.has('stay')) location.href = WORLD; }
+// ---- Port Builder, and the three choices on a finished port (sections 8.7 and 9.2) ----------------------------------------------------------------------------
+// openBuilder() gives back a promise that is kept when the child leaves, by the page's own button or by the round map button. Nothing of it touches the list
+let builderLeft = null;
+function openBuilder(extra = '') { document.body.classList.remove('sp-sheet'); busy = false; open(BUILDER, extra); return new Promise((res) => { builderLeft = res; }); }
+function leaveBuilder() { const f = builderLeft; builderLeft = null; if (!f) return; if (!ending) { playing = -1; clearInterval(watcher); frame = null; } f(); }
+async function clickBuilder() { if (!free() || performance.now() < guardUntil) return; counts.decisions++; await openBuilder(); showMap(); music(); }
+function choices() { showMap(); music(); quiet(true); finishedChoices({ id: 'port', D: DISCOVERIES, keys: KEYS, rewards: REWARDS, names: NAMES, onCreate: async () => { await openBuilder(); choices(); }, onReplay: newGame,
+  onMap: () => { allOpen = !played.length; quiet(false); } }); }
 // the postcard and the badge over the sunset port map, with Kittiwake at her berth, no board and nothing to press but the sheet's own buttons
 const SUNSET = [0, 1, 2, 3, 4, 5];
 const showReveal = () => new Promise((go) => { playing = -1; ended = -1; clearInterval(watcher); frame = null; app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); look = null;
@@ -317,8 +330,8 @@ function clickBoard(i) { if (playing >= 0 || busy || performance.now() < guardUn
 // level's own address. whole: the opening of a new game, with its title screen, world map and ride, and no round map button until the port appears.
 function open(i, extra = '', whole = false) { playing = i; ended = -1; try { if (ambH) ambH.stop(); ambH = null; } catch (e) { /* no sound */ } map = null; mapToken++;
   const q = new URLSearchParams(); if (i >= 1 && i <= 5) q.set('next', W.toMap); for (const k of ['speed', 'fx', 'plain', 'fps', 'disc']) if (QS.has(k)) q.set(k, QS.get(k));
-  frame = document.createElement('iframe'); frame.title = LEVELS[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
-  const qs = [q.toString(), extra].filter(Boolean).join('&'); frame.src = `${page(i)}${qs ? `?${qs}` : ''}`; $('hold').replaceChildren(frame);
+  frame = document.createElement('iframe'); frame.title = i === BUILDER ? W.builder : LEVELS[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
+  const qs = [q.toString(), extra].filter(Boolean).join('&'); frame.src = `${i === BUILDER ? BUILDER_PAGE : page(i)}${qs ? `?${qs}` : ''}`; $('hold').replaceChildren(frame);
   $('play').classList.toggle('whole', whole); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music();
   clearInterval(watcher); watcher = setInterval(watch, 250); }
 // while the opening shows its title screen, the world map or the ride, the page has no controls; the round map button comes when the port appears
@@ -327,9 +340,10 @@ function watch() { if (playing !== 0 || !frame) return; try { const ph = frame.c
 function levelEnded(i) { if (i < 0) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((a, b) => a - b)); played = readDone();
   if (i === 5 && !m.isComplete()) m.complete(DISCOVERIES); }   // the final challenge is over: this attempt is complete, and the postcard, the badge and perhaps the stamp are the child's
 // back to the port map: the frame is taken away, and the map shows what the level added
-function leave() { if (playing < 0 || ending) return; if (playing === 5 && ended === 5 && endingWaits('port')) { runEnding(); return; } const was = playing; playing = -1; clearInterval(watcher); frame = null; showMap(ended === was ? was : -1); music(); }
+function leave() { if (playing === BUILDER) { leaveBuilder(); return; } if (playing < 0 || ending) return; if (playing === 5 && ended === 5 && endingWaits('port')) { runEnding(); return; } const was = playing; playing = -1; clearInterval(watcher); frame = null; showMap(ended === was ? was : -1); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.smartPort) return;
-  const i = byPart(e.data.part); if (i !== playing) return; const what = e.data.smartPort;
+  const i = e.data.part === BUILDER_PART ? BUILDER : byPart(e.data.part); if (i !== playing) return; const what = e.data.smartPort;
+  if (i === BUILDER) { if (what === 'left' || what === 'next') leaveBuilder(); return; }
   if (what === 'end' || what === 'next') levelEnded(i);
   if (ending) { if (waiting && waiting.what === what) { const w = waiting; waiting = null; w.res(); } return; }
   if (what === 'next') { if (i === 6) { window.game.toWorld = true; if (!QS.has('stay')) location.href = WORLD; return; } leave(); } });
@@ -338,7 +352,7 @@ const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3
 
 // ---- music ------------------------------------------------------------------------------------------------------------------------------------------
 let heard = false;
-const tune = () => (playing < 0 ? MUSIC.map : MUSIC.levels[playing]);
+const tune = () => (playing < 0 || playing === BUILDER ? MUSIC.map : MUSIC.levels[playing]);
 function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
 const first = () => { if (heard) return; heard = true; setTimeout(music, 50); };
 addEventListener('pointerdown', first, true);
@@ -393,9 +407,13 @@ function readyBefore(n) { record.clear(); for (let k = 0; k < Math.min(n, FIELDS
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
 if (jump >= 0 && jump < N) { readyBefore(jump); played = readDone(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
 else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1); showMap(); }
+// ?open=create, from the Explorer Passport, opens Port Builder; when the child leaves it the three choices show
+else if (QS.get('open') === 'create' && m.everComplete()) { setScene(empty); openBuilder().then(choices); }
 // ?open=replay, from the Explorer Passport, asks the shared question over the finished map, as "Start a new game" does
 else if (QS.get('open') === 'replay' && m.everComplete()) { showMap(); startAgain(); }
 else if (endingWaits('port') || (m.isComplete() && m.stage() === 'farewell')) { setScene(empty); runEnding(); }
+// a finished port of which nothing new has been played shows the three choices over its map
+else if (m.everComplete() && (m.isComplete() || (!readDone().length && !m.briefed()))) choices();
 else { played = readDone(); if (played.includes(0)) showMap(); else { setScene(empty); beginGame(); } }
 // a game of which nothing has been played: the offer of the introduction to a new player, then the opening; a later attempt begins on the quay
 async function beginGame() { if (m.attempt() > 1) { open(0, 'at=told1', true); return; } document.body.classList.add('sp-sheet'); await offerStartHere({ name: W.title, then: location.href }); document.body.classList.remove('sp-sheet'); open(0, '', true); }   // the map's buttons are out of sight behind the offer

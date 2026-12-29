@@ -28,7 +28,7 @@ html, body { background: #2a2440; }
 .plancard img { width: 132px; height: 88px; object-fit: cover; border-radius: 8px; border: 2px solid var(--ui-ink); }
 .plancard b { display: block; font: 800 19px/1.15 var(--ui-display); margin-bottom: 3px; }
 .plancard small { display: block; font: 600 15px/1.25 var(--ui-body); }
-.mypin { position: absolute; top: -12px; right: 14px; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0 14%, var(--mine) 16%); border: 3px solid var(--ui-ink); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+.mypin { position: absolute; top: -18px; right: -6px; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0 14%, var(--mine) 16%); border: 3px solid var(--ui-ink); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
 .mypin::after { content: ""; position: absolute; left: 50%; top: 100%; width: 3px; height: 10px; margin-left: -1.5px; background: #4a4f55; }
 
 /* the small Day 21 pictures of earlier tries, with their plan's name: yellow frames, because each can be clicked to see its proofs again */

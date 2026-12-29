@@ -1,13 +1,14 @@
 // Plays Guest Pass Dash in a real browser with the mouse, and takes pictures (BRIEF.md, "The sample path for play.mjs").
 //   node play.mjs                 the sample path at 1280 by 720, then a second run that checks "Skip the instructions"
 //   node play.mjs --at all        the key screens by ?at= at 1366 by 768 (or --at porch,result for some of them)
+//   node play.mjs --discovery     two visitors with bands of the same width earn nothing for being compared, and a third with another width does (game/PART-2-PLAN.md, section 3); --port gives the port
 //   node play.mjs --test          one test picture (?at=porch-3) at 1280 by 720
 //   --size 1366x768 changes the size of the sample path; --speed 2 plays faster.
 // Each run writes its pictures to a new folder under pictures/ and makes a contact sheet there (sheet.jpg). Port 8909; if another level's script
 // already serves the same folder on that port, this one uses it.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../../..');
-const PORT = 8909, folder = path.relative(root, here).split(path.sep).join('/');
+const PORT = process.argv.includes('--port') ? +process.argv[process.argv.indexOf('--port') + 1] : 8909, folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 let own = true;
@@ -88,8 +89,13 @@ async function samplePath() {
   await shot(p, 'second-skip'); await p.close(); await ctx.close();
 }
 async function atScreens(list) { for (const name of list) { const ctx = await b.newContext(); for (let i = 0; i < 3; i++) { try { const p = await open(ctx, `&at=${name}&record=none`); await sec(p, name === 'run' ? 5 : name === 'trolley' ? 5 : name === 'end' ? 6 : 3); await shot(p, name); await p.close(); break; } catch (e) { console.log(name, 'try', i + 1, 'failed:', e.message.split('\n')[0]); } } await ctx.close(); } }
+// the discovery for comparing two trails: only when the two bands have different widths
+async function discovery() { const ctx = await b.newContext(), p = await open(ctx, '&at=result&record=none'); await until(p, () => !!document.querySelector('[data-gp="go-on"]')); await sec(p, 1); const bands = await p.evaluate(() => window.surprise.bands), ids = Object.keys(bands), a = ids.find((x) => ids.some((y) => y !== x && bands[y].width === bands[x].width)), same = ids.find((y) => y !== a && bands[y].width === bands[a].width), other = ids.find((y) => bands[y].width !== bands[a].width);
+  const got = async () => (await p.evaluate(() => { try { return Object.keys(JSON.parse(localStorage.getItem('opsurprise.discovery.v1') || '{}').got || {}); } catch (e) { return []; } })).includes('pass.trails'), face = (id) => press(p, `[data-gp="face-${id}"]`); await face(a); await face(same); await sec(p, 1); const one = await got(); await shot(p, 'two-of-one-width'); await face(other); await sec(p, 1); const two = await got(); await shot(p, 'another-width');
+  console.log(`${a} and ${same}, both ${bands[a].width}: ${one ? 'found (WRONG)' : 'nothing (right)'}; then ${other}, ${bands[other].width}: ${two ? 'found (right)' : 'nothing (WRONG)'}`); if (one || !two) errors++; await ctx.close(); }
 try {
-  if (args.includes('--drag')) { const [at, id, width] = opt('--drag').split(','); const ctx = await b.newContext(); const p = await open(ctx, `&at=${at}&record=none`); await sec(p, 3);
+  if (args.includes('--discovery')) await discovery();
+  else if (args.includes('--drag')) { const [at, id, width] = opt('--drag').split(','); const ctx = await b.newContext(); const p = await open(ctx, `&at=${at}&record=none`); await sec(p, 3);
     await drag(p, width, id, { shot: 'dragging' }); await sec(p, 0.6); await shot(p, 'dropped'); console.log('chips', await p.locator('[data-gp="chip-short"]').count(), 'bands', JSON.stringify(await p.evaluate(() => window.surprise.bands))); }
   else if (args.includes('--eval')) { const ctx = await b.newContext(); const p = await open(ctx, `&at=${opt('--eval', 'porch-3')}&record=none`); await sec(p, 3); console.log(JSON.stringify(await p.evaluate(opt('--js', '1')))); await shot(p, 'eval');
     if (opt('--clip', '')) { const [x, y, w, h] = opt('--clip').split(',').map(Number); const file = path.join(out, 'clip.png'); await p.screenshot({ path: file, clip: { x, y, width: w, height: h } }); shots.push(file); console.log('clip', file); } }

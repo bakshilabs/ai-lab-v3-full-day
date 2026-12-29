@@ -1,0 +1,13 @@
+// icons.js: the small pictures on Port Builder's tools. C stands for the chosen colour, so the crane, the flag mast and the hut show the paint that is chosen.
+const INK = '#1f2a44', svg = (b) => `<svg viewBox="0 0 48 36" aria-hidden="true" stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">${b}</svg>`;
+export const ICON = {
+  berth: () => svg('<path d="M3 32q5-4 10 0t10 0 10 0 10 0" stroke="#2f7fd0" stroke-width="3"/><path d="M8 27v-8h-2v-4h9v4h-2v8z" fill="#3a3f48"/><path d="M33 27V17"/><rect x="24" y="3" width="18" height="15" rx="2" fill="#fff"/><path d="M31 8l3-2v9" stroke-width="2.6"/>'),
+  crane: (c) => svg(`<path d="M10 33V12M22 33V12M10 22h12" stroke="${INK}" stroke-width="6"/><path d="M10 33V12M22 33V12M10 22h12" stroke="${c}" stroke-width="3"/><rect x="5" y="6" width="40" height="6" rx="1" fill="#fff"/><path d="M38 12v8"/><rect x="31" y="20" width="14" height="4" fill="#3a3f48"/>`),
+  road: () => svg('<path d="M14 3h20l10 30H4z" fill="#4a4d55"/><path d="M24 6v4M24 15v5M24 25v6" stroke="#fff" stroke-width="3"/>'),
+  bay: () => svg('<path d="M3 30h42" stroke="#fff" stroke-width="5"/><path d="M3 33h42"/><rect x="5" y="17" width="18" height="12" fill="#1f9a96"/><rect x="25" y="17" width="18" height="12" fill="#ec6a52"/><rect x="15" y="5" width="18" height="12" fill="#2c5aa8"/><path d="M11 17v12M17 17v12M31 17v12M37 17v12M21 5v12M27 5v12" stroke-width="1.2"/>'),
+  remove: () => svg('<path d="M24 21V4M16 11l8-8 8 8" stroke-width="3.4"/><path d="M8 25h32v8H8z" fill="#f4f2ec"/><path d="M14 25v8M34 25v8" stroke-width="1.2"/>'),
+  lamp: () => svg('<path d="M24 33V13M17 33h14" stroke-width="3.4"/><rect x="17" y="4" width="14" height="10" rx="2" fill="#fff3d6"/><path d="M9 5l4 2M9 13l4-1M39 5l-4 2M39 13l-4-1"/>'),
+  mast: (c) => svg(`<path d="M13 34V3" stroke-width="3"/><path d="M14 4h25v13H14z" fill="${c}"/><path d="M14 10.500h25" stroke="#fff" stroke-width="3"/><path d="M14 21l10 3-10 3z" fill="${c}"/>`),
+  tree: () => svg('<path d="M24 24v-6" stroke-width="4"/><path d="M12 19V11h5V6h4V2h7v4h4v5h5v8z" fill="#5b9a3e"/><path d="M14 24h20l-2 10H16z" fill="#b5653f"/>'),
+  bench: () => svg('<path d="M9 21v12M39 21v12" stroke-width="3"/><rect x="4" y="19" width="40" height="5" rx="1" fill="#a9713f"/><rect x="4" y="8" width="40" height="7" rx="1" fill="#a9713f"/><path d="M9 15v4M39 15v4"/>'),
+  hut: (c) => svg(`<rect x="8" y="15" width="32" height="18" fill="#fff"/><path d="M4 15v-4h7V7h6V3h14v4h6v4h7v4z" fill="${c}"/><rect x="13" y="20" width="8" height="13" fill="${c}"/><rect x="26" y="20" width="9" height="7" fill="#cfe6f3"/>`) };

@@ -19,7 +19,7 @@ import { W, NEEDED } from './words.js';
 
 setPlace({ number: 4, town: 'Robot Farm', level: 'My Robot Farm', label: '' });
 const p = makePatch({ emblem: get('emblem') || 'apple' }), named = (t) => t.split('{name}').join(W.robots[p.w.robot.who]);
-const card = matchCard(view, { robot: 'pip' });
+const card = matchCard(view, { robot: 'pip' }), shut = card.hide; card.hide = () => { shut(); p.mark([]); };   // whatever closes the card also takes its two rings away
 let tab = 'plants', tool = null, phase = 'invite', sentOnce = false, drag = null;   // phase: invite, build, run or back
 
 // ---- the buttons ----
@@ -32,8 +32,8 @@ const pickTool = (t) => { card.hide(); tool = tool === t ? null : t; draw(); };
 const TOOLS = {
   plants: () => div('tools four', ...PLANTS.map((k) => marked(still('', W.plants[k], plantPic(k), () => pickTool(k)), tool === k))),
   robot: () => { const r = p.w.robot, set = (o) => () => { card.hide(); p.setRobot(o); f.changed(); draw(); }; return div('tools bot',
-    div('rw', div('gp', ...Object.keys(HEAD).map((k) => marked(still('', W.robots[k], HEAD[k], set({ who: k }), false), r.who === k))), div('gp', ...EMBLEMS.map((k) => marked(still('emb', '', emblemPic(k), set({ emblem: k }), false), r.emblem === k)))),
-    div('rw', div('gp', ...PAINTS.map((c, i) => { const b = marked(still('col', '', null, set({ paint: i }), false), r.paint === i); b.style.setProperty('--c', c); return b; })), div('gp', ...HATS.map((k) => marked(still('', W.hats[k], HAT[k], set({ hat: k }), false), r.hat === k))))); },
+    div('rw', div('gp', ...Object.keys(HEAD).map((k) => marked(still('', W.robots[k], HEAD[k], set({ who: k }), false), r.who === k))), div('gp', ...EMBLEMS.map((k) => marked(still('emb', W.emblems[k], emblemPic(k), set({ emblem: k }), false), r.emblem === k)))),
+    div('rw', div('gp', ...PAINTS.map((c, i) => { const b = marked(still('col', W.colours[i], null, set({ paint: i }), false), r.paint === i); b.style.setProperty('--c', c); return b; })), div('gp', ...HATS.map((k) => marked(still('', W.hats[k], HAT[k], set({ hat: k }), false), r.hat === k))))); },
   things: () => div('tools four', ...THINGS.map((k) => marked(still('', W.things[k], THING[k], () => pickTool(k)), tool === k))),
   teach: () => div('tools teach', marked(still('', W.keep, TAG.Keep, () => pickTool('Keep')), tool === 'Keep'), marked(still('', W.pull, TAG.Pull, () => pickTool('Pull')), tool === 'Pull'),
     still('', p.w.rain ? W.sun : W.rain, p.w.rain ? SKY.sun : SKY.rain, async () => { if (raining) return; card.hide(); raining = true; const on = !p.w.rain; const done = p.rain(on); f.changed(); draw(); await done; raining = false; })) };
@@ -49,21 +49,23 @@ function draw() { p.glow(phase === 'build' ? kindOfTool() : null); corner.hidden
   const tags = p.w.tags.filter(Boolean).length, plain = p.w.plants.filter((k, i) => k && !p.w.tags[i]).length;
   sendB.classList.toggle('not', !tags); if (tags) sendB.removeAttribute('aria-disabled'); else sendB.setAttribute('aria-disabled', 'true');
   const next = !sentOnce && tags >= 2 && plain >= 1; sendB.dataset.press = next ? 'next' : tags ? 'quiet' : 'off'; if (next) delete sendB.dataset.pressRing; else sendB.dataset.pressRing = 'no';
+  backB.querySelector('span').textContent = p.pulled.length ? W.back : W.clear;
   const tabs = div('tabs', ...Object.keys(TOOLS).map((k) => { const b = marked(still('tab', W.tabs[k], null, () => { tab = k; tool = null; card.hide(); draw(); }), tab === k); b.dataset.tab = k; return b; }));
-  setTray([tabs, TOOLS[tab](), div('go', sendB, ...(p.pulled.length ? [backB] : [])), f.leaveButton]);
+  setTray([tabs, TOOLS[tab](), div('go', sendB, ...(p.last.size ? [backB] : [])), f.leaveButton]);
   says([tool ? (tab === 'teach' ? W.sayTag : W.sayTool) : p.last.size ? named(W.sayRan) : W.sayOpen]); }
 
 // ---- the run ----
 async function send() { sentOnce = true; tool = null; card.hide(); phase = 'run'; draw(); const glide = p.lookFrom('row', 1.6); void glide; await p.run(); phase = 'back'; draw(); await Promise.all([p.lookFrom('build', 1.6), p.s.home]); phase = 'build'; draw(); }
 
 // ---- the card of what the robot saw ----
-function showCard(i) { const d = p.last.get(i); if (!d) return; const cond = (z) => ({ mud: z === 'mud', shade: z === 'shade' }), c = d.closest, words = d.act === 'keep' ? W.eyeKept : d.act === 'pull' ? W.eyePulled : d.why === 'tie' ? NEEDED.eyeTie : W.eyeUnsure;
+function showCard(i) { const d = p.last.get(i); if (!d) return; const cond = (z) => ({ mud: z === 'mud', shade: z === 'shade', shadeK: 0.68, bg: '#a88a62' }), c = d.closest, words = d.act === 'keep' ? W.eyeKept : d.act === 'pull' ? W.eyePulled : d.why === 'tie' ? NEEDED.eyeTie : W.eyeUnsure;
   const [a, b] = card.el.querySelectorAll('figure b'); a.textContent = named(W.eyeSaw); b.textContent = W.eyeClosest;
-  card.show({ seen: weedPlant(p.w.plants[i], p.zoneOf(i)), cond: cond(p.zoneOf(i)), closest: c, closestCond: c ? cond(c.zone) : {}, words: named(words) });
-  // the closest example is shown with its tag, and the card stands on the side of the picture where the plant is not
-  let t = card.el.querySelector('.tagpic2'); if (!t) { t = document.createElement('i'); t.className = 'tagpic2'; t.style.cssText = 'position:absolute;width:54px;height:45px;right:-4px;bottom:-4px'; const fig = card.el.querySelectorAll('figure')[1]; fig.style.position = 'relative'; fig.append(t); } t.innerHTML = c && d.why !== 'tie' ? TAG[c.label] : '';
-  const x = project(p.cells[i].x, p.cells[i].gy, p.cells[i].z, { left: 0, top: 0, width: view.clientWidth, height: view.clientHeight })[0], left = x > view.clientWidth / 2; Object.assign(card.el.style, { left: left ? '16px' : 'auto', right: left ? 'auto' : '16px', bottom: 'auto', top: `${Math.max(16, Math.round((view.clientHeight - card.el.offsetHeight) / 2))}px`, transform: 'none' });
-  card.el.style.maxWidth = `${Math.round(view.clientWidth * 0.5 - 20)}px`; card.el.dataset.cell = i; card.el.style.top = `${Math.max(70, Math.round((view.clientHeight - card.el.offsetHeight) / 2))}px`; sound('tick', { gain: 0.5 }); }
+  card.show({ seen: weedPlant(p.w.plants[i], p.zoneOf(i)), cond: cond(p.zoneOf(i)), closest: c, closestCond: c ? cond(c.zone) : { bg: '#a88a62' }, words: named(words) });
+  // under each picture: where that plant stood
+  [p.zoneOf(i), c && c.zone].forEach((z, k) => { const fig = card.el.querySelectorAll('figure')[k]; let l = fig.querySelector('small'); if (!l) { l = document.createElement('small'); fig.append(l); } l.textContent = W.zone[z] || ''; });
+  // the closest example is shown with its tag, and both plants have a ring in the patch. The card stands where farm/eye.js puts it, at the bottom
+  let t = card.el.querySelector('.tagpic2'); if (!t) { t = document.createElement('i'); t.className = 'tagpic2'; t.style.cssText = 'position:absolute;width:54px;height:45px;right:calc(50% - var(--rf-pic) / 2 - 10px);bottom:17px'; const fig = card.el.querySelectorAll('figure')[1]; fig.style.position = 'relative'; fig.append(t); } t.innerHTML = c && d.why !== 'tie' ? TAG[c.label] : '';
+  card.el.dataset.cell = i; p.mark(c ? [i, +c.id.slice(2)] : [i]); sound('tick', { gain: 0.5 }); }
 card.el.addEventListener('pointerdown', (e) => e.stopPropagation());
 
 // ---- the pointer over the patch: with a tool a click uses it; without one a click lifts a thing out (or shows the card after a run) and a drag moves it ----
@@ -74,7 +76,10 @@ canvas.addEventListener('pointermove', (e) => { if (!inBuild()) { view.classList
 canvas.addEventListener('pointerdown', (e) => { if (!inBuild() || e.button) return; card.hide(); if (tool) return; const o = p.pick(e, 'all'); if (o) { drag = { o, x: e.clientX, y: e.clientY, on: false }; try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* the drag ends at the edge */ } } });
 canvas.addEventListener('pointerup', (e) => { if (!drag) return; const d = drag; drag = null; if (!inBuild()) return; const cell = d.o.cell;
   if (d.on) { const to = p.pick(e, cell !== undefined ? 'cells' : 'spots'); if (to && cell !== undefined) p.movePlant(cell, to.cell); else if (to) p.moveThing(d.o.spot, to.spot); else p.carry(d.o, null); f.changed(); draw(); swallow = performance.now(); return; }
-  if (cell !== undefined && p.last.has(cell)) { showCard(cell); return; } if (cell !== undefined) p.lift(cell); else p.liftThing(d.o.spot); f.changed(); draw(); });
+  if (cell !== undefined && p.last.has(cell)) { showCard(cell); return; }
+  // after a run a click takes no example away: the tag, or a plant that the robot did not reach, only answers with a hop
+  if (cell !== undefined && p.last.size) { sound('tick', { gain: 0.3 }); p.hop(cell); return; }
+  if (cell !== undefined) p.lift(cell); else p.liftThing(d.o.spot); f.changed(); draw(); });
 canvas.addEventListener('pointercancel', () => { if (drag) { p.carry(drag.o, null); drag = null; draw(); } });
 let swallow = 0;
 canvas.addEventListener('click', (e) => { if (!inBuild() || !tool || performance.now() - swallow < 60) return; const o = p.pick(e, kindOfTool()); if (!o) return;
@@ -92,6 +97,6 @@ const begin = () => { phase = 'build'; draw(); };
 if (QS.get('invite') === 'no') begin(); else invite({ id: 'robot', picture: REWARDS.creative.invite, line: REWARDS.creative.line, challenge: REWARDS.creative.challenge, onStart: begin });
 
 // for the script that plays it with the mouse: where things are on the page and what the state is; it only reads
-window.myFarm = { ready: true, get phase() { return phase; }, get tab() { return tab; }, get tool() { return tool; }, get raining() { return raining; }, get steps() { return f.steps; }, read: p.read, patch: p, last: () => [...p.last].map(([i, d]) => [i, d.act, d.why]), decide: (i) => p.decide(i).act, pulled: () => [...p.pulled],
+window.myFarm = { ready: true, get phase() { return phase; }, get tab() { return tab; }, get tool() { return tool; }, get raining() { return raining; }, get steps() { return f.steps; }, read: p.read, patch: p, last: () => [...p.last].map(([i, d]) => [i, d.act, d.why, d.closest ? +d.closest.id.slice(2) : -1]), decide: (i) => p.decide(i).act, pulled: () => [...p.pulled],
   cell: (i, h = 0) => { const c = p.cells[i]; return project(c.x, c.gy + h, c.z, canvas.getBoundingClientRect()).map(Math.round); }, spot: (k, h = 0) => { const q = p.spots[k], t = p.things.get(k), x = t ? t.g.position.x : q.x, z = t ? t.g.position.z : q.z; return project(x, p.GY(x, z) + h, z, canvas.getBoundingClientRect()).map(Math.round); },
   bot: (h = 0.4) => { const b = p.bot.position; return project(b.x, b.y + h, b.z, canvas.getBoundingClientRect()).map(Math.round); }, card: () => (card.el.classList.contains('on') ? card.el.innerText.replace(/\s+/g, ' ').trim() : ''), say: () => $('say').innerText.trim(), moving: () => document.querySelectorAll('[data-press="next"]').length };

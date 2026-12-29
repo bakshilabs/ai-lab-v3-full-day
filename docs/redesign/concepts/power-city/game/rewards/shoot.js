@@ -79,4 +79,8 @@ function badge() {
   const v = camOf({ eye: [0, 3.1, 8.2], at: [0, 1.32, 0], fov: 30 }), k = new THREE.PerspectiveCamera(v.fov, innerWidth / innerHeight, 0.1, 100); k.position.set(...v.eye); k.lookAt(...v.at);
   r.render(s, k); requestAnimationFrame(() => { r.render(s, k); window.shotReady = true; }); }
 
-({ postcard, cover, fact, badge })[shot]();
+// ---- the invitation: the child's island at night from its jetty, with three islanders on the shore (stage 2; the scene is ../../island/) ----------------------------
+async function invite() { const [{ makeIsland, VIEWS }, { inviteWorld }] = await Promise.all([import('../../island/island.js'), import('../../island/sample.js')]), I = makeIsland({ colour, view: 'jetty' }), s = I.s; I.write(inviteWorld()); I.setStock(5); Object.assign(s, camOf(VIEWS.jetty));
+  setScene(s); start(); for (let i = 0; i < WARM; i++) s.tick(20 + i * 0.1, 0.1); I.toShore(3, true); for (const p of I.crowd) if (p.shore) p.wave(1e4).smile(1e4); const { tick } = s; s.tick = (t, dt) => { I.setStock(5); tick(t, dt); }; ready(30); }
+
+({ postcard, cover, fact, badge, invite })[shot]();

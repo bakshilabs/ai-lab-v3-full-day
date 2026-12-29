@@ -154,3 +154,4 @@ body.rf-sheet .rf-mapbtns, body.rf-sheet .view > .press-corner, body[data-ending
 
 /* (PART-2-PLAN.md section 8) My Robot Farm fills the whole page and keeps the round map button over it; its sign is a played tile without a tick, drawn once */
 .plate.sign.mine { z-index: 3; }
+.plate.sign.mine svg { width: 40px; height: 34px; margin: 3px 0; flex: none; display: block; }

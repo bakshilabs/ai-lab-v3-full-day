@@ -1,0 +1,24 @@
+/* The Festival Studio (../../game/PART-2-PLAN.md, section 8.3): four tabs at the left of the picture, the open tab's tools at the right, "Undo" and "Start again"
+   at the lower left, and nothing over the ground. Yellow only on what can be pressed; the jars and the figures only tell and have no box. */
+html, body { background: #1b2340; }
+.band { height: 190px; min-height: 190px; } .step, #label { display: none !important; }
+.say { font-size: 20px; line-height: 1.3; } .tray { margin-left: auto; flex: 0 1 auto; flex-wrap: nowrap; gap: 14px; }
+#ov { position: absolute; inset: 0; z-index: 3; pointer-events: none; } #ov > * { position: absolute; } #ov [hidden] { display: none !important; }
+#fade { inset: 0; background: #1b2340; opacity: 0; z-index: 9; }
+body.quiet #tabs, body.quiet #tools, body.quiet #corner { visibility: hidden; }
+#tabs { left: 16px; top: 96px; display: flex; flex-direction: column; gap: 12px; } #corner { left: 16px; bottom: 16px; display: flex; gap: 10px; }
+#tools { right: 16px; top: 16px; width: 190px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+/* every plate: a yellow fill, a dark edge and a hard shadow, and still; the chosen one is pressed in with no shadow */
+.app .pl8 { position: relative; display: flex; align-items: center; gap: 8px; box-sizing: border-box; margin: 0; padding: 3px 8px; min-height: 52px; pointer-events: auto; cursor: pointer; background: var(--ui-sun); border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 5px 0 var(--ui-ink); color: var(--ui-ink); font: 800 17px/1.08 var(--ui-display); text-align: left; transition: translate .12s, box-shadow .12s, background .12s; }
+.app .pl8:hover { background: #ffdc78; translate: 0 -2px; box-shadow: 0 7px 0 var(--ui-ink); } .app .pl8:active { translate: 0 4px; box-shadow: 0 1px 0 var(--ui-ink); }
+.app .pl8.on, .app .pl8.on:hover { translate: 0 4px; box-shadow: none; background: #ffe9a8; }
+.pl8 svg { flex: none; pointer-events: none; display: block; } #tabs .pl8 { width: 160px; height: 52px; }
+.row { display: flex; justify-content: space-between; } .row.mid { justify-content: center; gap: 16px; }
+.app .pl8.rnd { width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; justify-content: center; } .app .pl8.col { background: var(--c); } .app .pl8.col:hover, .app .pl8.col.on { background: var(--c); }
+.app .pl8.hr { flex-direction: column; justify-content: center; gap: 1px; width: 58px; padding: 3px 0; font-size: 16px; }
+.pl8 .tk { display: none; position: absolute; right: -8px; top: -9px; width: 20px; height: 20px; } .pl8.on .tk { display: block; } #tabs .tk { display: none !important; }
+.jars { display: flex; justify-content: space-between; padding: 2px 2px 0; pointer-events: auto; } .jars svg { filter: drop-shadow(0 1px 2px rgba(20,28,48,.8)); }
+#corner > * { pointer-events: auto; }
+.tray .btn { min-height: 60px; font: 800 20px/1.1 var(--ui-display); padding: 8px 20px; white-space: nowrap; }
+@media (max-width: 1320px) { .say { font-size: 19px; } }
+body.shot .band { display: none; } body.shot #ov { display: none; }

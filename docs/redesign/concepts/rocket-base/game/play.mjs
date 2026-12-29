@@ -6,7 +6,8 @@
 // and before its main part) and its sample path (the opening: from "const p = await open();" to its "--early" part; levels 1 to 5: the branch
 // "mode === 'sample'"), and runs them against the level's frame inside the game through a stand-in for the level's own page, so that the joined play
 // stays up with every level's own script. The levels' waits on a page that must stand still are shortened to 2 seconds. T-Minus 60's last button, "Go on",
-// leads into the ending, which is played here as number 6 with the record the earlier levels made: the Mission Debrief and the three questions, the
+// leads into the ending, which is played here as number 6 with the record the earlier levels made: the Flight Playground (the invitation, three choices, one launch, the
+// leave button), the Mission Debrief and the three questions, the
 // postcard, the badge and the stamp over the base map, the farewell, and the world map (PART-2-PLAN.md section 8).
 //
 //   NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node <this folder>/play.mjs --run=w1                  the whole game, 0 to 6
@@ -16,6 +17,7 @@
 //                     --from 6 plays the ending alone
 //   --back            after the levels: the opening again from the launch lawn's signboard (at the paint tins), and Engine Fire and Shake Test again
 //                     (second plays, "Skip the instructions"), each left by the round map button; every signboard still open afterwards
+//   --port N          the port to begin with (8912 when not given)
 //   --careless        a careless child on the base map: a signboard not open yet, the Evidence Wall opened and closed, "Start a new game" answered
 //                     "No", a double click on a signboard, the round map button in the middle of a level;
 //                     then the whole ending with only the first discovery of each level, which has no stamp and no word about one
@@ -25,13 +27,14 @@
 // Every picture is written to pictures/<run>/ with a number (the levels' own pictures in pictures/<run>/L<n>/), and pictures/<run>/sheet.jpg holds small
 // copies of all of them in order. A run folder that exists already is refused, so nothing is written over. It serves docs/redesign on port 8912 (or
 // the next free port) and stops its own server at the end.
+import { driver } from '../levels/7-rocket-playground/drive.mjs';
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
 const folder = path.relative(root, here).split(path.sep).join('/'), gameDir = path.resolve(here, '..');
 const { measureSheet } = await import(path.join(here, '../../debrief/one-sheet-check.mjs'));
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.wav': 'audio/wav' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
-let PORT = 8912; for (;;) { const ok = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (ok) break; PORT++; if (PORT > 8940) throw new Error('no free port'); }
+const PORT0 = +((process.argv.join(' ').match(/--port[ =](\d+)/) || [])[1] || 8912); let PORT = PORT0; for (;;) { const ok = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (ok) break; PORT++; if (PORT > PORT0 + 28) throw new Error('no free port'); }
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.findIndex((a) => a === k || a.startsWith(`${k}=`)); if (i < 0) return d; const a = argv[i]; return a.includes('=') ? a.split('=').slice(1).join('=') : argv[i + 1]; }, flag = (k) => argv.includes(k);
 const FROM = +opt('--from', 0), TO = +opt('--to', 6), [VW, VH] = String(opt('--size', '1280x720')).split('x').map(Number), RUN = opt('--run', `run-${Date.now()}`), SPEED = +opt('--speed', 1);
 const BACK = flag('--back'), CARELESS = flag('--careless'), QUESTIONS = flag('--questions'), CLOSINGS = flag('--closings');
@@ -142,7 +145,13 @@ async function playReveal(tag, stamp) { await page.waitForSelector('.ms-sheet', 
   await press1('Keep the postcard'); }
 const segReady = async (seg) => { for (let i = 0; i < 1800; i++) { const f = lvlFrame(LEVELS[6]); if (f && f.url().includes(`seg=${seg}`)) break; await sleep(100); } await levelReady(LEVELS[6]); if (!lvlFrame(LEVELS[6]).url().includes(`seg=${seg}`)) fail(`the piece ${seg} did not open`); };
 const ledger = () => page.evaluate(async () => { const { DISCOVERIES: D } = await import(new URL('./rewards-data.js', location.href).href); const g = (JSON.parse(localStorage.getItem('rocketbase.discovery.v1') || '{}').got) || {}; return { sum: D.events.reduce((t, e) => t + (g[e.id] ? e.points : 0), 0), ids: Object.keys(g), missing: D.events.filter((e) => !g[e.id]).map((e) => e.id) }; });
-async function wholeEnding(tag, mode, stamp) { await segReady('debrief'); if (await game(() => { const c = document.querySelector('#play .press-corner'); return !!c && getComputedStyle(c).display !== 'none'; })) fail('the round map button shows during the ending');
+// the creative play, the ending's first part: the invitation, three choices in the workshop, one launch, and the leave button
+async function creativeStep(tag) { let f = null; for (let i = 0; i < 1800 && !(f = page.frames().find((x) => x.url().includes('/7-rocket-playground/'))); i++) await sleep(100); if (!f) throw new Error('the Flight Playground did not open'); if (!/ending=1/.test(f.url())) fail(`the playground of the ending opened at ${f.url()}`);
+  const d = driver(page, f); await f.waitForSelector('.ms-invite'); await sleep(2500); await pic(`${tag}-invitation`); await d.begin(); await d.pick('nose-1'); await d.tab('paint'); await d.pick('body-sky'); await d.tab('trail'); await d.pick('trail-2'); await pic(`${tag}-workshop`); await d.toFly(); await sleep(1500); await d.launch(); await sleep(1200); await pic(`${tag}-launch`); await d.down(); await sleep(2500); await pic(`${tag}-landed`);
+  const w = await d.world(), corner = await game(() => { const c = document.querySelector('#play .press-corner'); return !!c && getComputedStyle(c).display !== 'none'; }); if (w.nose !== 1 || w.body !== 'sky' || w.trail !== 2) fail(`the choices of the workshop did not stay: ${JSON.stringify(w)}`); if (!corner) fail('the round map button is not there in the creative play'); await d.leave(); log(`  the creative play: ${JSON.stringify(w)}`); }
+// a finished game opens with the three choices: "Go to the map" makes the base map pressable
+async function choicesToMap(tag) { await page.waitForSelector('.ms-choices', { timeout: 300000 }); await sleep(3000); await pic(`${tag}-choices`); const q = await page.locator('.ms-choices button', { hasText: /map/i }).last().boundingBox(); await press([q.x + q.width / 2, q.y + q.height / 2], 500); return mapReady(); }
+async function wholeEnding(tag, mode, stamp) { await creativeStep(tag); await segReady('debrief'); if (await game(() => { const c = document.querySelector('#play .press-corner'); return !!c && getComputedStyle(c).display !== 'none'; })) fail('the round map button shows during the ending');
   await sleep(1500); const a = await runLevel(6, `${tag}-debrief`, debriefMain(mode)); await lastPress('[data-cl="goon"]');
   await playReveal(tag, stamp); await segReady('farewell'); await sleep(1500); const c = await runLevel(6, `${tag}-farewell`, farewellMain());
   await lastPress(LAST[6]); await toWorld(); return { errors: (a ? a.errors : 1) + (c ? c.errors : 1) }; }
@@ -199,7 +208,7 @@ try {
     else { await saveState(5); fs.writeFileSync(path.join(here, 'pictures', 'earned.json'), JSON.stringify((await ledger()).ids)); if (TO === 6) await lastPress('#tray button:has-text("Go on")', 5); }   // T-Minus 60 is the final challenge: its last button leads into the ending
     if (i < 5) await saveState(i); log(`  ${id} took ${((Date.now() - t) / 60000).toFixed(1)} minutes`); }
   if (BACK) { log('== back into finished levels'); if (!argv.includes('--from')) { try { await restore(JSON.parse(fs.readFileSync(STATE.replace('.json', '-after-6.json'), 'utf8'))); } catch (e) { fail('--back needs pictures/state-after-6.json'); } }
-    await page.goto(GAME); await mapReady(); await sleep(3000);
+    await page.goto(GAME); await choicesToMap('back'); await sleep(3000);
     await fromMap(0, false); { const f = lvlFrame(LEVELS[0]); await sleep(2500); const st = await f.evaluate(() => window.base.step); log(`  the opening again starts at "${st}"`); if (st !== 'paint') fail(`the launch lawn's signboard opened the opening at "${st}", not at the paint tins`); await pic('back-opening');
       await press(await gameTarget('toMap'), 500); await mapReady(); await sleep(3000); await checkMap('back-after-opening'); }
     for (const i of [1, 2]) { await fromMap(i, false); const f = lvlFrame(LEVELS[i]); await f.locator('[data-instruct="skip"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
@@ -228,7 +237,7 @@ try {
       const L = await ledger(); log(`  careless discoveries: ${L.sum} ${L.ids}`); if (L.sum >= 75) fail('the careless ledger is not below 75'); await page.goto(GAME); await wholeEnding('careless', 'questions', false); } }
   if (QUESTIONS || CLOSINGS) { if (CLOSINGS) await page.evaluate(() => { localStorage.removeItem('rocketbase.discovery.v1'); localStorage.removeItem('rocketbase.rewards.v1'); const a = JSON.parse(localStorage.getItem('rocketbase.attempt.v1') || '{}'); delete a.stage; localStorage.setItem('rocketbase.attempt.v1', JSON.stringify({ ...a, complete: false })); });
     await page.goto(GAME); await wholeEnding(QUESTIONS ? 'questions' : 'closings', QUESTIONS ? 'questions' : 'straight', QUESTIONS);
-    if (CLOSINGS) { await page.goto(GAME); await mapReady(); await sleep(3000); await pic('closings-map'); await checkMap('closings'); await press(await gameTarget('My discoveries'), 2500); await pic('closings-my-discoveries');
+    if (CLOSINGS) { await page.goto(GAME); await choicesToMap('closings'); await sleep(3000); await pic('closings-map'); await checkMap('closings'); await press(await gameTarget('My discoveries'), 2500); await pic('closings-my-discoveries');
       if (!/Mission Safety Lead/.test(await game(() => document.body.innerText))) fail('"My discoveries" does not show the badge'); { const l = page.locator('#tray .btn').last(), q = await l.boundingBox(); await press([q.x + q.width / 2, q.y + q.height / 2], 500); } await mapReady(); await sleep(1500);
       await fromMap(6, false); if (/seg=/.test(lvlFrame(LEVELS[6]).url())) fail('signboard 6 of a finished game does not open the whole closing'); await pic('closings-board-6'); await press(await gameTarget('toMap'), 500); await mapReady(); await sleep(2500);
       await press(await gameTarget('Start a new game'), 900); await pic('closings-ask'); await press(await slip('.ms-yes'), 500); await levelReady('0-opening'); await lvlFrame('0-opening').locator('.brief-go').waitFor({ state: 'visible', timeout: 90000 }); await sleep(1500); await pic('closings-new-game');

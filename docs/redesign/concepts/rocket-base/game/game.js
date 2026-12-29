@@ -9,8 +9,9 @@
 // rocketbase.game.v1 as { done: [...] } (DIRECTION.md section 8; ../../world/state.js reads it). The discoveries are kept by ../../discovery/.
 // A new game (no step finished) opens the opening at its title screen, which leads through the world map and the ride; a game part-way through opens
 // on the base map. The closing's last press goes to the world map screen.
-// The mission's reward and ending (PART-2-PLAN.md, stage 1): the first time in an attempt that T-Minus 60 is over the mission is complete, and
-// runEnding() plays the shared ending: the debrief, the three questions, the postcard and the badge, and the farewell.
+// The mission's reward and ending (PART-2-PLAN.md): the first time in an attempt that T-Minus 60 is over the mission is complete, and runEnding() plays the
+// shared ending: the creative play, the debrief, the three questions, the postcard and the badge, and the farewell. The creative play, the Flight
+// Playground (../levels/7-rocket-playground/), is not in LEVELS, has no signboard and never changes the list. A finished game opens with the three choices.
 // Every sentence a child reads here comes from ../WORDS-WRITTEN.md (W158 to W170) or the levels' own words; the few that no document gives are
 // borrowed from the other games and listed in NEW-WORDS.md.
 //   ?step=N   opens level N inside the game with the ready-made record of the levels before it (for checking)
@@ -24,7 +25,7 @@ import { watchPressable, cornerButton } from '../../pressable/pressable.js';
 import { mission } from '../../explorer/record.js';
 import { closing, endingWaits } from '../../explorer/closing.js';
 import { reveal, myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
-import { askReplay } from '../../explorer/finished.js';
+import { askReplay, finishedChoices } from '../../explorer/finished.js';
 import { offerStartHere } from '../../explorer/start-here.js';
 import { DISCOVERIES, REWARDS, KEYS, NAMES, POSTCARDS, POSTCARD_KEY } from './rewards-data.js';
 import { buildBase, CAMERAS } from '../base/base.js';
@@ -61,7 +62,7 @@ export const LEVELS = [
   { id: '5-t-minus-60', part: 'count', sign: 'count', needs: [4] },
   { id: '6-closing', part: 'closing', sign: 'closing', needs: [5] },
 ];
-const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.part === part);
+const N = LEVELS.length, PLAY = N, page = (i) => `../levels/${i === PLAY ? '7-rocket-playground' : LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.part === part);
 const WORLD = '../../world/index.html?from=rock';
 const GAME_KEY = 'rocketbase.game.v1';
 // the light of the map follows how many levels are done, from the afternoon of day one to the sunrise of day three (section 7): each count of finished
@@ -72,6 +73,7 @@ const HOURS = [16, 16, 19.67, 9, 12.5, 17, 6.58, 6.58];   // (proud test, round 
 const W = {
   title: 'Rocket Base', toMap: 'The base map', world: 'World map',                                                                   // W170; NEW-WORDS.md
   reset: 'Start a new game',                                                                                                          // NEW-WORDS.md
+  playground: 'Flight Playground',                                                                                                    // C-map-button (PART-2-WORDS-WRITTEN.md)
   goOn: 'Go on',                                                                                                                      // E-after-questions (PART-2-WORDS-WRITTEN.md)
   musicOn: 'Music on', musicOff: 'Music off',                                                                                         // NEW-WORDS.md
   states: ['Welcome to the base. The first test is at the bunker on the cliff, where Gus is waiting.',                               // W158
@@ -86,7 +88,7 @@ const W = {
   paint: 'Change Kestrel’s colour and patch',                                                                                        // W169
   clock: 'Launch in 2 days', liftOff: 'Lift-off',                                                                                     // the opening's lawn clock; T-Minus 60's brief
 };
-const NAME = (i) => (i === 0 ? W.paint : LEVEL_NAMES[i]);
+const NAME = (i) => (i === 0 ? W.paint : i === PLAY ? W.playground : LEVEL_NAMES[i]);
 
 // ---- what is remembered ------------------------------------------------------------------------------------------------------------------------
 const isObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
@@ -121,10 +123,11 @@ const mapButtons = document.createElement('div'); mapButtons.className = 'corner
 // "My discoveries" stands first in the row at the top right (PART-2-PLAN.md section 10.1)
 const foundBtn = btn(DISCOVERIES.words.myDiscoveries, 'quiet', () => showFound());
 const resetBtn = btn(W.reset, 'quiet', () => startAgain());
-mapButtons.append(foundBtn, resetBtn, musicBtn);
+const playBtn = btn(W.playground, 'quiet', () => { if (free()) playground('map'); });   // once a mission has been finished (PART-2-PLAN.md section 10.1)
+mapButtons.append(foundBtn, playBtn, resetBtn, musicBtn);
 $('view').append(mapButtons);
 // "Start a new game" shows only when there is something to start again (DIRECTION.md section 7)
-const showReset = () => { resetBtn.hidden = !played.length; foundBtn.hidden = !hasDiscoveries({ id: 'rock', D: DISCOVERIES }); };
+const showReset = () => { resetBtn.hidden = !played.length; playBtn.hidden = !mine.everComplete(); foundBtn.hidden = !hasDiscoveries({ id: 'rock', D: DISCOVERIES }); };
 // the round globe button at the top left of the map goes to the world map screen; over a level the round map button goes back to the base map
 cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn sun', map: () => { if (busy || performance.now() < guardUntil) return; location.href = WORLD; } });
 cornerButton({ into: $('play'), buttonClass: 'btn sun', label: W.toMap, says: W.toMap, map: () => leave() });
@@ -292,10 +295,11 @@ async function startAgain() { if (!free()) return; quiet(true); if (!await askRe
 // a new attempt: the postcard, the badge and the stamp stay (../../explorer/record.js). It begins on the launch lawn, without the title, the world map and the ride
 function newGame() { document.body.classList.remove('rb-sheet'); busy = false; played = readDone(); open(0, 'begin=lawn', true); }
 
-// ---- the ending, in the shared order (PART-2-PLAN.md section 8). It goes on from the part that was reached; the creative play is stage 2 and is left out ----
+// ---- the ending, in the shared order (PART-2-PLAN.md section 8). It goes on from the part that was reached ----
 let ending = false, waiting = null; const until = (what) => new Promise((res) => { waiting = { what, res }; });
 async function runEnding() { if (ending) return; ending = true; window.game.ending = true;
   await closing({ id: 'rock', D: DISCOVERIES, steps: {
+    creative: () => { const p = until('left'); playground('ending'); return p; },
     debrief: () => { const p = until('debriefed'); open(6, 'seg=debrief', true); return p; },
     questions: () => { const p = until('asked'); if (playing !== 6) open(6, 'seg=debrief&at=q1', true); return p; },
     reveal: showReveal,
@@ -306,6 +310,16 @@ function bareMap(list) { playing = -1; ended = -1; clearInterval(watcher); frame
   busy = true; document.body.classList.add('rb-sheet'); if (map && map.life) map.life.stop(); map = makeMap(REC.record(), list); setScene(map.s); styleBoards(map); showBoards(false); quietBand(); }
 const showReveal = () => new Promise((go) => { bareMap(played); window.game.bare++; music();
   reveal({ ...rewardsNow(), stamped: mine.stamped(), onDone: () => { busy = false; go(); } }); });
+
+// ---- the creative play and the three choices of a finished game (PART-2-PLAN.md sections 9.7 and 10.2) ------------------------------------------
+let playFrom = 'map';   // where the playground was opened from: the ending, the three choices (or the Explorer Passport), or the map's own button
+function playground(from) { playFrom = from; document.body.classList.remove('rb-sheet'); busy = false; open(PLAY, from === 'ending' ? 'ending=1' : ''); }
+function leavePlay() { if (playFrom === 'ending') { if (waiting && waiting.what === 'left') { const w = waiting; waiting = null; w.res(); } return; } if (playFrom === 'choices') { showChoices(); return; } playing = -1; clearInterval(watcher); frame = null; showMap(); music(); }
+// nothing of a new attempt has been played: this attempt is finished, or its list is empty and its briefing card has not been read
+const restful = () => mine.everComplete() && (mine.isComplete() || (!played.length && !mine.briefed()));
+function showChoices() { bareMap(played); window.game.bare++; music(); finishedChoices({ id: 'rock', D: DISCOVERIES, keys: KEYS, rewards: rewardsNow(), names: NAMES, onCreate: () => playground('choices'), onReplay: newGame,
+  onMap: () => { if (!played.length) { newGame(); return; }   // an attempt that has not begun yet has no signboard to press: it begins on the launch lawn
+    quiet(false); try { ambH = loop('sea'); ambH.level(0.08, 1.5); } catch (e) { /* no sound */ } window.game.mapShown++; music(); } }); }
 
 // ---- clicking a signboard ----------------------------------------------------------------------------------------------------------------------
 const counts = { decisions: 0, boards: 0 };
@@ -332,8 +346,9 @@ function watch() { if (playing !== 0 || !frame) return; try { const w = frame.co
 function levelEnded(i) { if (i < 0) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((a, b) => a - b)); played = readDone();
   if (i === 5) { keepColour(); if (!mine.isComplete()) mine.complete(DISCOVERIES); } }   // the final challenge is over: this attempt is complete, and the postcard, the badge and perhaps the stamp are the child's
 // back to the base map: the frame is taken away, and the map shows what the level added. After T-Minus 60 the ending comes first, once in an attempt
-function leave() { if (playing < 0 || ending) return; if (playing === 5 && ended === 5 && endingWaits('rock')) { runEnding(); return; } const was = playing; playing = -1; clearInterval(watcher); frame = null; showMap(ended === was ? was : -1); music(); }
+function leave() { if (playing === PLAY) { leavePlay(); return; } if (playing < 0 || ending) return; if (playing === 5 && ended === 5 && endingWaits('rock')) { runEnding(); return; } const was = playing; playing = -1; clearInterval(watcher); frame = null; showMap(ended === was ? was : -1); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.rocketBase) return;
+  if (e.data.part === 'playground') { if (playing === PLAY && e.data.rocketBase === 'left') leavePlay(); return; }
   const i = byPart(e.data.part); if (i !== playing) return; const what = e.data.rocketBase;
   if (what === 'end' || what === 'next') levelEnded(i);
   if (ending) { if (waiting && waiting.what === what) { const w = waiting; waiting = null; w.res(); } return; }   // a part of the ending is over
@@ -343,7 +358,7 @@ const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3
 
 // ---- music ------------------------------------------------------------------------------------------------------------------------------------------
 let heard = false;
-const tune = () => (playing < 0 ? MUSIC.map : MUSIC.levels[playing]);
+const tune = () => (playing < 0 || playing === PLAY ? MUSIC.map : MUSIC.levels[playing]);
 function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
 const first = () => { if (heard) return; heard = true; setTimeout(music, 50); };
 addEventListener('pointerdown', first, true);
@@ -386,12 +401,14 @@ const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has(
 if (jump >= 0 && jump < N) { readyBefore(jump); played = readDone(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
 else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1); showMap(QS.has('glide') ? Math.floor(+QS.get('glide')) : -1); }   // ?glide=i plays the glide back from level i (for checking)
 else begin();
-// what opens (PART-2-PLAN.md section 10.2, without the three choices, which are stage 2)
+// what opens (PART-2-PLAN.md section 10.2)
 async function begin() { played = readDone();
-  // ?open=replay, from the Explorer Passport, asks the shared question over the finished map, as "Start a new game" does
-  if (QS.get('open') === 'replay' && mine.everComplete()) { showMap(); startAgain(); return; }
+  // from the Explorer Passport: ?open=create opens the playground, and ?open=replay asks the shared question over the base map with nothing to press
+  if (QS.get('open') === 'create' && mine.everComplete()) { setScene(empty); playground('choices'); return; }
+  if (QS.get('open') === 'replay' && mine.everComplete()) { bareMap(played); if (!await askReplay({ id: 'rock', D: DISCOVERIES, keys: KEYS, onReplay: newGame })) { if (restful()) showChoices(); else quiet(false); } return; }
   if (has(5) && !has(6) && !mine.isComplete()) { keepColour(); mine.complete(DISCOVERIES); }   // a child who launched Kestrel before there was a postcard: the ending follows
   if (endingWaits('rock')) { setScene(empty); runEnding(); return; }
+  if (restful()) { showChoices(); return; }
   if (has(0)) { showMap(); return; }
   if (mine.attempt() > 1) { setScene(empty); open(0, 'begin=lawn', true); return; }   // a later attempt begins on the lawn
   bareMap([]); await offerStartHere({ name: W.title, then: location.href }); document.body.classList.remove('rb-sheet'); busy = false; open(0, '', true); }

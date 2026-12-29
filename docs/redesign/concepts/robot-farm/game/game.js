@@ -12,7 +12,7 @@ import { beep, chime } from '../../level-kit/sound.js';
 import { farmScene, farmCamera, buildFarm, truck, crate } from '../farm/farm.js';
 import { farmLook, lightScene } from '../farm/sky.js';
 import { mat, box, cyl, group } from '../farm/mats.js';
-import { robot } from '../farm/robots.js';
+import { robot, TRIM } from '../farm/robots.js';
 import { person, dog, hen, goat, cat } from '../farm/folk.js';
 import { plant, pumpkin } from '../farm/produce.js';
 import { alive } from '../farm/alive.js';
@@ -32,6 +32,8 @@ import { DISCOVERIES } from '../farm/discoveries.js';
 import { REWARDS, KEYS, NAMES as LEVEL_NAMES } from './rewards-data.js';
 import { mission } from '../../explorer/record.js';
 import { closing, endingWaits } from '../../explorer/closing.js';
+import { get } from '../../explorer/keep.js';
+import { HEAD, PAINTS } from '../my-farm/icons.js';
 import { myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
 import { askReplay, finishedChoices } from '../../explorer/finished.js';
 import { playerReady } from '../../explorer/player.js';
@@ -208,6 +210,9 @@ function signPic(kind) {
     x.strokeStyle = INK; x.lineWidth = 4; x.fillStyle = '#d9b96a'; x.beginPath(); x.roundRect(42, 20, 44, 28, 10); x.fill(); x.stroke(); x.fillStyle = '#f2604f'; x.fillRect(44, 38, 40, 8); x.fillStyle = '#d9b96a'; x.beginPath(); x.ellipse(64, 50, 48, 9, 0, 0, 7); x.fill(); x.stroke(); }
   return c.toDataURL('image/png'); }
 const PICS = {}; const picOf = (k) => (PICS[k] = PICS[k] || signPic(k));
+// the sign of My Robot Farm shows the head of the child's own robot in its colour, once a world of the child's is kept (Part 2 stage 2 review, item 10)
+function dressMine(el) { const r = (get(REWARDS.creative.key) || {}).robot, head = r && HEAD[r.who], paint = r && PAINTS[r.paint];
+  el.innerHTML = `${head && paint ? head.replaceAll(TRIM[r.who], paint) : `<img alt="" src="${picOf('mine')}">`}<span class="nm">${esc(REWARDS_MINE)}</span>`; }
 
 // a little hop of a figure on the map, from wherever it stands now
 function hopOn(o) { if (o.userData.hopping) return; o.userData.hopping = true; const y0 = o.position.y;
@@ -255,7 +260,7 @@ function makeMap(season, time, emblem) {
   // (PART-2-PLAN.md section 8.2) the sign of My Robot Farm, in Long Field: it looks like a played sign and is there once the mission has ever been finished.
   // It is not one of LEVELS, so it is placed by itself, after the other six (placeMine)
   { const post = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1, 0.45), POST), p = plate(s, '', [0, 0, 0], 'sign'); post.castShadow = true; post.visible = false; s.g.add(post);
-    p.el.className = 'plate sign played mine away'; p.el.innerHTML = `<img alt="" src="${picOf('mine')}"><span class="nm">${esc(REWARDS_MINE)}</span>`; p.el.addEventListener('click', clickMine); p.el.addEventListener('pointerenter', () => { if (!p.el.classList.contains('away')) sound('tick', { gain: 0.35 }); });
+    p.el.className = 'plate sign played mine away'; dressMine(p.el); p.el.addEventListener('click', clickMine); p.el.addEventListener('pointerenter', () => { if (!p.el.classList.contains('away')) sound('tick', { gain: 0.35 }); });
     M.mine = { post, p, place: (h, dx = 0, dz = 0) => { const x = MINE_AT[0] + dx, z = MINE_AT[1] + dz, g = Y(x, z); post.scale.y = h; post.position.set(x, g + h / 2, z); p.pos.set(x, g + h, z); } }; M.mine.place(3); }
   // the picture books on the barn's notice board (DIRECTION.md section 7): one yellow plate at the board, to open them page by page
   M.books = plate(s, '', [F.places.board.x + 0.6, F.places.board.y + 1.6, F.places.board.z], 'books'); M.books.el.addEventListener('click', openBooks); M.books.el.addEventListener('pointerenter', () => sound('tick', { gain: 0.35 }));
@@ -527,7 +532,7 @@ function showMap(before = null, playedBefore = null) {
   const rec = readRecord(), oldRec = before || rec, oldList = playedBefore || played;
   app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); swayOn = true;
   const t0 = timeOf(oldList), t1 = timeOf(played), s0 = seasonOf(oldList), s1 = seasonOf(played);
-  useMap(s0, t0, oldRec); setScene(map.s); Object.assign(map.s, { eye: [...EYE], at: [...AT], fov: FOV }); setTime(t0);
+  useMap(s0, t0, oldRec); dressMine(map.mine.p.el); setScene(map.s); Object.assign(map.s, { eye: [...EYE], at: [...AT], fov: FOV }); setTime(t0);
   map.marks.set(oldRec, oldList); for (const sg of map.signs) sg.key = ''; styleSigns(map); corner(); ui({ step: W.title, say: florence(oldList, oldRec), tray: [], over: '' });
   // the map shows no title: at the top centre it lay over the Training Table sign, a pressable thing (seen in the after sheets, 7 Dec 2026);
   // the map's own signs say where the child is, and the corner button carries the game's name

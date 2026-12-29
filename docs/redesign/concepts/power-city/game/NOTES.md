@@ -335,3 +335,41 @@ Stage 1 of `PART-2-PLAN.md`, "rewards and ending", was built on 27 December 2026
 **What was played**, in the cloud copy. The whole game at 1280 by 720 (`pictures/part2-stage1/whole`) ended with 85 of 100 found, a stamp, no problems and no page errors. The ending alone at 1366 by 768 (`ending-1366`) and the whole careless route (`careless`, 35 of 100 found, no stamp) had no problems. After those plays the words of the five result sheets were moved 44 pixels to the right of the speaker button, as section 5 of the plan asks; the change shows only where the device has a voice. `part2-check.mjs` passed over three runs: the two faults left from the first run were in the check itself, and both parts were corrected and passed afterwards. Weather Watch's own sample play earned `weather.less`. The contact sheet is `pictures/part2-stage1/sheet.jpg`.
 
 **Closed before the release (27 Dec 2026).** Battery Boss's result sheet was pictured with its speaker button at both sizes (`../levels/3-battery-boss/play.mjs --voice`), and no word is covered. `quiz-check.mjs` runs with no faults on the records `sample` and `none` at both sizes; it had measured a hidden copy of the picture and an empty line of words, and it also found a real fault, the hours under the jars of question 2 at 11 pixels, which are now 14 or more. On Weather Watch's result cards the middle column is wider, so "Forecaster's" stands clear of "The real day". The buttons under the postcard had no turning outline because `game.js` did not mark the band's buttons; it does now, as the other games do.
+
+## Part 2 stage 2 carried out
+
+Stage 2 of `PART-2-PLAN.md`, the creative exploration "Light Up My Island" and its joining, was built on 28 December 2026.
+
+**What the game now has**
+
+- **The island**, in `../island/`. `index.html` is the page, `main.js` its band, tools and pointer, `island.js` the place and its rules, `words.js` the writer's words, `icons.js` the pictures on the tools (made from the island's own things), and `sample.js` the worlds for pictures. The world is kept in `powercity.creative.v1`. For checking, the page takes `?plain`, `?speed=`, `?invite=no`, `?world=full` and `?look=jetty`; a sample world never touches the child's own.
+- **The joining**, in `game.js`. The ending now begins with the island, over the arrival of the light. Leaving it, by its own button or by the round map button, goes on to the Mission Debrief. A finished city opens on the three choices over the lit map, with no plates, and "Go to the map" shows every plate. The Explorer Passport opens `?open=create` and `?open=replay`. The island is not a level: it has no plate and never changes the list of finished levels.
+- **`rewards/invite.jpg`**, the picture of the invitation, made with the new shot `invite` in `rewards/shoot.js`.
+- **Outside this folder**, only `'power'` was taken out of `CREATIVE_WAITS` in `../../explorer/catalogue.js`. In `../city/places.js` the word `export` was put before three functions.
+
+**The build of the site must copy `power-city/island/`.** `games/ecotown/build.mjs` was not changed.
+
+**Choices where the plan is silent, or not as written**
+
+1. The build view looks at the point 0, 2, 0 and not 0, 0, 2, because the blade of a turbine on the hilltop was cut at the top.
+2. The hot rock station is drawn at 0.68 of its size, so that it fits its square. The Big Wheel, at 0.6, leans a little over its neighbours.
+3. When the Big Wheel or the hot rock station has been put down, its tool stays as a picture and a name without the look of a button.
+4. When every jar is full, when there is spare light and no jar house, and when made and used are equal, Florence says her opening sentence, because no sentence was written for these (`WORDS-NEEDED-STAGE-2.md`).
+5. Thick cloud and a storm turn the lamps and the windows on by day, so that the dimming can be seen. The share of windows that are lit follows the square root of the light, so that a quarter of the light still looks like a lit village.
+6. The steam of the spring and of the hot rock station is made of plain white balls, because the city's shared clouds turn dark blue at night.
+7. From night to day the time goes on through the dawn and never backwards.
+8. Two or three islanders come to the water and wave when the child stands on the jetty. In that view a click on a house only makes it answer and does not change its roof.
+9. The bead lines meet at the light tower and lift over the hill.
+10. "Undo" does not change how much light the jars hold. They are half full at the start of each visit.
+11. The picture of the invitation has the Big Wheel on another square than the plan's example, so that it can be seen.
+12. After "Go to the map" on a city whose replay was left at its title, every plate is open, as in Robot Farm.
+13. The music over the island is the city map's, in the ending as well.
+
+**Scripts.** `creative-play.mjs` plays the island with the real mouse and is also the island's own play script. Use `--gap=1500` on a machine without a graphics card: it leaves time between two drawings, so that presses are not held back. `part2-check.mjs` now holds checks 1 to 11; `--only=8,9` runs those of this stage. `play.mjs` plays the island at the beginning of the ending and the three choices at its end, and `careless.mjs` leaves the island at once.
+
+**What was played**, in the cloud copy. `creative-play.mjs` at 1366 by 768 (`pictures/part2-stage2/b-1366`) and at 1280 by 720 (`b-1280` and `a3`): every tool, the sky, the jetty, "Undo", "Start again", leaving, a reload, the Explorer Passport, the replay question and the ending, with no page errors and no missing files. The "PROBLEM" lines in the first runs were faults of the script (a storm in cloud compared with a clear sky, and lights read before they had finished dimming), and are corrected. `part2-check.mjs` ran whole at 1280 by 720 (`check-1280`); its two problems were again the script's own, and checks 3, 8 and 9 then passed at 1366 by 768 (`check-1366`). The contact sheet is `pictures/part2-stage2/sheet.jpg`.
+
+**The band under the farewell.** "Keep the postcard" used to stay on the city map's band, hidden under the farewell. It is now taken away when the farewell opens.
+
+**Not judged here:** the sounds, the voice, smooth movement and the glow need a person on a classroom laptop. Nobody has tried the island with children. The careless route (`careless.mjs`) and the whole game from its beginning were not played again.
+**The ending from the island to the city map** was played with `play.mjs --from 6 --to 6` at 1280 by 720 (`pictures/part2-stage2/ending-1280`) with no problems: the island with six things, the debrief, the three questions, the reveal with the stamp, the farewell, the three choices and the map. An earlier run at 1366 by 768 (`ending-1366`) was stopped at the three choices, because the script waited for a map that was not yet shown; the script is corrected.

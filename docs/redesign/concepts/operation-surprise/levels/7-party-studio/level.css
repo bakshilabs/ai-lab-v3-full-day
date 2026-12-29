@@ -1,0 +1,48 @@
+/* The Surprise Party Studio (../../game/PART-2-PLAN.md, section 8). Yellow fill, a dark edge and a hard shadow only on what can be pressed; no text is smaller than 14 pixels. */
+.top { display: none !important; }
+.band { height: 190px; min-height: 190px; }
+.say { flex: 1 1 340px !important; max-width: 640px; }
+.tray { flex: none !important; margin-left: auto; }
+.ps-tray { display: flex; flex-direction: column; gap: 16px; align-items: stretch; } .ps-tabs, .ps-low { display: flex; gap: 14px; justify-content: flex-end; }
+body[data-studio="shout"] .ps-tray, body[data-studio="shout"] .ps-rail, body[data-studio="shout"] .ps-corner, body[data-studio="shout"] .ps-rings, body[data-studio="invite"] .ps-rail, body[data-studio="invite"] .ps-corner, body[data-studio="invite"] .ps-hat { visibility: hidden; }
+
+.app .pb { position: relative; margin: 0; box-sizing: border-box; background: var(--ui-sun); border: 2px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); color: var(--ui-ink); font: 700 16px/1.1 var(--ui-body); cursor: pointer; transition: translate .12s, box-shadow .12s, background .12s; }
+.app .pb:hover { background: #ffdc78; translate: 0 -2px; box-shadow: 0 6px 0 var(--ui-ink); }
+.app .pb:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ui-ink); }
+.app .pb.on, .app .pb.on:hover { translate: 0 3px; border-width: 3px; box-shadow: none; background: #ffe9a8; }
+.app .pb > svg { flex: none; pointer-events: none; }
+
+/* the three small buttons that choose which tools the rail shows, and the big button beside the way out */
+.app .pb.tab { min-width: 118px; height: 42px; padding: 0 16px; font: 800 18px/1 var(--ui-display); }
+.app .btn.ps-big { min-height: 60px; padding: 8px 26px; font: 800 24px/1.1 var(--ui-display); white-space: nowrap; }
+.app .btn.leave { min-height: 60px; padding: 8px 18px; font: 800 18px/1.1 var(--ui-display); white-space: nowrap; }
+
+/* the rail of tools, over the dark side of the bookcase */
+.ps-rail { position: absolute; left: 12px; top: 70px; width: 164px; bottom: 16px; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 9px; pointer-events: none; } .ps-rail > * { pointer-events: auto; }
+.app .pb.tool { width: 152px; height: 44px; flex: none; padding: 0 8px; display: flex; align-items: center; gap: 9px; text-align: left; } .pb.tool svg { width: 30px; height: 30px; }
+.colours { display: flex; gap: 8px; margin-top: 4px; min-height: 32px; } .app .pb.col { width: 32px; height: 32px; padding: 0; border: 3px solid var(--ui-ink); border-radius: 50%; background: var(--c); box-shadow: 0 3px 0 var(--ui-ink); } .app .pb.col:hover { background: var(--c); filter: brightness(1.1); } .app .pb.col.on { background: var(--c); box-shadow: none; }
+.app .pb.col .tk { display: none; position: absolute; right: -8px; top: -9px; width: 19px; height: 19px; } .app .pb.col.on .tk { display: block; }
+.faces { display: grid; grid-template-columns: 56px 56px; gap: 8px 14px; margin-bottom: 2px; } .app .pb.face { width: 56px; height: 56px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.pb.face .nm { position: absolute; left: 62px; top: 50%; translate: 0 -50%; opacity: 0; transition: opacity .12s; pointer-events: none; white-space: nowrap; z-index: 3; font: 800 18px/1 var(--ui-display); font-style: normal; color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7), 0 0 2px rgba(20,28,48,.9); } .pb.face:hover { z-index: 4; } .pb.face:hover .nm { opacity: 1; }
+/* the five helpers: the thing's name in plain ink on paper, and its choices under it */
+.ps-rail.helpers { width: 284px; gap: 5px; padding: 7px 8px 7px; align-items: stretch; background: #fbf6ea; border-radius: 8px; bottom: auto; }
+.helper b { display: block; margin: 0 0 3px; font: 800 15px/1.05 var(--ui-body); color: var(--ui-ink); } .choices { display: flex; flex-wrap: wrap; gap: 5px 5px; }
+.helper.blinds { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .helper.blinds b { margin: 0; }
+.app .pb.choice { min-height: 25px; padding: 3px 7px 4px; border-radius: 8px; box-shadow: 0 2px 0 var(--ui-ink); font: 700 14px/1.05 var(--ui-body); display: inline-flex; align-items: center; gap: 5px; text-align: left; } .app .pb.choice:hover { translate: 0 -1px; box-shadow: 0 3px 0 var(--ui-ink); } .app .pb.choice.on, .app .pb.choice.on:hover { translate: 0 2px; border-width: 2px; box-shadow: none; outline: 1px solid var(--ui-ink); }
+.pb.choice svg { width: 24px; height: 24px; } .pb.choice:has(svg) { padding: 0 9px !important; }
+
+/* the rings over the room, and the small buttons above the heads */
+.ps-rings { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.app .pb.ring { position: absolute; pointer-events: auto; width: 40px; height: 40px; margin: -20px 0 0 -20px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 223, 61, .16); box-shadow: inset 0 0 0 6px #ffdf3d, inset 0 0 0 7.5px #c99a12, 0 0 0 2px #1f2a44; }
+.app .pb.ring:hover { translate: 0 0; scale: 1.12; background: rgba(255, 223, 61, .45); } .app .pb.ring:active { translate: 0 0; scale: .94; }
+.app .pb.ring.small { width: 26px; height: 26px; margin: -13px 0 0 -13px; background: var(--ui-sun); border: 2px solid var(--ui-ink); box-shadow: 0 2px 0 var(--ui-ink); display: grid; place-items: center; } .pb.ring.small svg { width: 18px; height: 18px; }
+
+/* "Undo" and "Start again", left of Nook's hat (level.js sets the right edge) */
+.ps-corner { position: absolute; top: 12px; z-index: 6; display: flex; gap: 10px; }
+.ps-hat .os-tell { white-space: nowrap; } .ps-hat svg { pointer-events: auto; cursor: default; }
+
+/* the shout */
+.ps-dim { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .5s ease; background: radial-gradient(ellipse at 50% 60%, rgba(20, 30, 80, .35), rgba(10, 16, 50, .62)); }
+.ps-shout { position: absolute; left: 0; right: 0; top: 6px; z-index: 5; text-align: center; pointer-events: none; font: 900 76px/1 var(--font-ui, system-ui, sans-serif); letter-spacing: .04em; color: #fff; text-shadow: 0 4px 0 rgba(20, 28, 48, .9), 0 0 4px rgba(20, 28, 48, .8), 0 0 2px rgba(20, 28, 48, .95); transition: opacity .35s ease; } .ps-shout.gone { opacity: 0; }
+.view .ps-confetti { z-index: 5; pointer-events: none; }
+.ps-tap { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .8); pointer-events: none; z-index: 5; animation: ps-tap .6s ease-out forwards; } @keyframes ps-tap { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }

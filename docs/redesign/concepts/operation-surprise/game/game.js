@@ -37,7 +37,7 @@ const m = mission('surp');
 export const MUSIC = {
   map: { piece: 'summer-sunday', vol: 0.12 },
   levels: [{ piece: 'summer-sunday', vol: 0.12 }, { piece: 'summer-park', vol: 0.10 }, { piece: 'summer-park', vol: 0.10 }, { piece: 'summer-sunday', vol: 0.12 },
-    { piece: 'eight-bit-medium', vol: 0.10 }, null, { piece: 'flowerbed-fields', vol: 0.10 }],
+    { piece: 'eight-bit-medium', vol: 0.10 }, null, { piece: 'flowerbed-fields', vol: 0.10 }, null],   // the last is the studio, which plays the party's own tune
 };
 
 // ---- the levels (DIRECTION.md sections 7 and 12) --------------------------------------------------------------------------------------------
@@ -51,7 +51,9 @@ export const LEVELS = [
   { id: '5-surprise-countdown', name: 'Surprise Countdown', field: 'countdown', needs: [2, 3, 4], tag: [26, 31, 5.6] },   // over the Sun Room
   { id: '6-surprise', name: 'Surprise!', field: 'party', needs: [5], tag: [34, 31, 3.0] },                         // the Sun Room's garden door
 ];
-const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.id === part);
+// the Surprise Party Studio (PART-2-PLAN.md section 8): the creative play. It opens in the same frame but is no level: no tag, no place in the list, nothing that must be done
+const STUDIO = LEVELS.length, PLACES = [...LEVELS, { id: '7-party-studio', name: 'Operation Surprise' }];
+const N = LEVELS.length, page = (i) => `../levels/${PLACES[i].id}/index.html`, byPart = (part) => PLACES.findIndex((L) => L.id === part);
 const WORLD = '../../world/index.html?from=surp';
 
 const W = {
@@ -306,28 +308,32 @@ function clickTag(i) { if (playing >= 0 || busy || performance.now() < guardUnti
 // (Surprise Countdown, in an attempt that is not complete yet, gets "Go on": the ending of the game follows it)
 function open(i, extra = '') { day(); playing = i; ended = -1; hatEl && hatEl.close();
   const q = new URLSearchParams(); if (i >= 1 && i <= 5) q.set('next', i === 5 && !m.isComplete() ? W.countOn : W.back); for (const k of ['speed', 'fx', 'disc']) if (QS.has(k)) q.set(k, QS.get(k));
-  frame = document.createElement('iframe'); frame.title = LEVELS[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
+  frame = document.createElement('iframe'); frame.title = PLACES[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
   frame.src = `${page(i)}?${q}${extra ? `&${extra}` : ''}`; $('hold').replaceChildren(frame);
-  $('play').classList.toggle('nocorner', i === 0 || !!over); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); ambience(null); music();
+  $('play').classList.toggle('nocorner', i === 0 || (!!over && i !== STUDIO)); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); ambience(null); music();
   clearInterval(watcher); watcher = setInterval(corner, 250); }
 // the round map button is not shown over the opening's title, world map and ride (direction section 6), nor while the opening of a new game runs
-// and it is not shown in the debrief, the questions and the farewell of the game's ending
-function corner() { if (over) { $('play').classList.add('nocorner'); return; } if (playing !== 0) { $('play').classList.remove('nocorner'); return; } let st = null; try { st = frame && frame.contentWindow.surprise && frame.contentWindow.surprise.step; } catch (e) { /* not loaded */ }
+// and it is not shown in the debrief, the questions and the farewell of the game's ending. Over the studio it is shown, and does the same as the studio's own way out
+function corner() { if (over && playing !== STUDIO) { $('play').classList.add('nocorner'); return; } if (playing !== 0) { $('play').classList.remove('nocorner'); return; } let st = null; try { st = frame && frame.contentWindow.surprise && frame.contentWindow.surprise.step; } catch (e) { /* not loaded */ }
   $('play').classList.toggle('nocorner', !has(0) || !st || ['title', 'map', 'ride'].includes(st)); }
 function levelEnded(i) { if (i < 0) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((x, y) => x - y)); played = readDone();
   if (i === 5 && !m.isComplete()) m.complete(DISCOVERIES); }   // the final challenge is over, whatever its ending was: the mission is complete
-function leave() { if (playing < 0) return; if (playing === 5 && ended === 5 && endingWaits('surp')) { ending(); return; } const from = playing; playing = -1; clearInterval(watcher); frame = null; showMap(ended === from ? from : -1); music(); if (heard) ambience('morning'); }
+// (the studio is never in the list of finished levels: it sends only "left")
+function leave() { if (playing < 0) return; if (playing === STUDIO) { if (over) { const o = over; over = null; o.go(); } return; } if (playing === 5 && ended === 5 && endingWaits('surp')) { ending(); return; } const from = playing; playing = -1; clearInterval(watcher); frame = null; showMap(ended === from ? from : -1); music(); if (heard) ambience('morning'); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.operationSurprise) return;
   const i = byPart(e.data.part); if (i !== playing) return;
   const word = e.data.operationSurprise; if (word === 'end') levelEnded(i);
   if (over) { if (word === over.word) { const o = over; over = null; o.go(); } return; }   // a part of the ending is over
   if (word === 'next') { levelEnded(i); if (i === 6) { window.game.toWorld = true; if (!QS.has('stay')) location.href = WORLD; } else leave(); } });
 
-// ---- the ending, in the brief's order (PART-2-PLAN.md section 6.3); the creative play is stage 2 and is left out of the steps ------------------
+// ---- the ending, in the brief's order (PART-2-PLAN.md section 6.3): the creative play, the debrief and the questions, the reveal, the farewell ----
 const part = (word, extra = null) => new Promise((go) => { over = { word, go }; if (extra !== null) open(6, extra); corner(); });
+// the studio saves at every change, so it can be left at any time by its own button or by the round map button
+const studio = () => new Promise((go) => { over = { word: 'left', go }; open(STUDIO); corner(); });
 const showReveal = () => new Promise((go) => { nightMap(); reveal({ ...REWARDS, stamped: m.stamped(), onDone: go }); });
 async function ending() {
   await closing({ id: 'surp', D: DISCOVERIES, steps: {
+    creative: studio,
     debrief: () => part('debriefed', 'seg=debrief'),
     // the frame of the debrief goes on into the questions; a game opened again here begins at the first question, or at Nook's shelf when the answers are kept
     questions: () => { const p = readRecord().party, kept = isObj(p) && Array.isArray(p.quiz) && p.quiz.length > 0; return part('asked', playing === 6 ? null : `seg=debrief&from=${kept ? 'clues' : 'questions'}`); },
@@ -338,8 +344,7 @@ async function ending() {
 // ---- a finished game: the three choices, the replay and "My discoveries" ------------------------------------------------------------------------
 const onReplay = () => { heard = true; allOpen = false; played = readDone(); open(0, 'journey=off'); };
 const replay = () => askReplay({ id: 'surp', D: DISCOVERIES, keys: KEYS, onReplay });
-function choices() { nightMap(); const c = finishedChoices({ id: 'surp', D: DISCOVERIES, keys: KEYS, rewards: REWARDS, names: NAMES, onReplay, onMap: () => { allOpen = true; showMap(); } });
-  c.create.style.display = 'none'; }   // stage 1: nothing lies behind "Continue Creating" yet
+function choices() { nightMap(); const c = finishedChoices({ id: 'surp', D: DISCOVERIES, keys: KEYS, rewards: REWARDS, names: NAMES, onReplay, onMap: () => { allOpen = true; showMap(); }, onCreate: () => { heard = true; studio().then(choices); } }); }
 async function askNew() { if (busy || night) return; if (m.everComplete()) nightMap(); if (!await replay() && night) showMap(); }
 function showFound() { if (busy || night) return; hatEl.close(); if (m.everComplete()) nightMap(); myDiscoveries({ id: 'surp', rewards: REWARDS, D: DISCOVERIES, names: NAMES, onDone: () => showMap() }); }
 const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
@@ -377,11 +382,13 @@ function readyBefore(n) { const r = {}; const copy = (o) => JSON.parse(JSON.stri
   for (let i = 0; i < n; i++) { const f = LEVELS[i].field; if (i === 0) { r.colour = READY.colour; r.opening = copy(READY.opening); } else r[f] = copy(READY[f]); }
   return r; }
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
-if (jump >= 0 && jump < N) { if (!QS.has('keep')) { writeRecord(readyBefore(jump)); writeDone(Array.from({ length: jump }, (_, k) => k)); } played = readDone(); setScene(empty); open(jump, QS.get('part') || ''); }
+if (jump === STUDIO) { if (!QS.has('keep')) { writeRecord(readyBefore(N)); writeDone(Array.from({ length: N }, (_, k) => k)); } played = readDone(); setScene(empty); studio().then(() => (m.everComplete() ? choices() : showMap())); }
+else if (jump >= 0 && jump < N) { if (!QS.has('keep')) { writeRecord(readyBefore(jump)); writeDone(Array.from({ length: jump }, (_, k) => k)); } played = readDone(); setScene(empty); open(jump, QS.get('part') || ''); }
 else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) { writeRecord(readyBefore(mapAt + 1)); writeDone(Array.from({ length: mapAt + 1 }, (_, k) => k)); } showMap(); }
 else begin();
 async function begin() { played = readDone();
   if (QS.get('open') === 'replay' && m.everComplete()) { nightMap(); if (!await replay()) choices(); return; }
+  if (QS.get('open') === 'create' && m.everComplete()) { setScene(empty); await studio(); choices(); return; }   // "Continue Creating" in the Explorer Passport
   // a device that finished the game before the rewards were built (section 6.3): the reveal by itself, or the ending from its beginning
   if (has(6) && (!m.rewards() || (endingWaits('surp') && !m.stage()))) { m.complete(DISCOVERIES); await showReveal(); choices(); return; }
   if (has(5) && !has(6) && !m.isComplete()) m.complete(DISCOVERIES);

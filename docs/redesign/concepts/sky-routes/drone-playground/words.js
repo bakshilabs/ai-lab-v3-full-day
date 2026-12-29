@@ -33,7 +33,8 @@ export const P = {
   "P-say-fly": "Steer with your pointer as before. Hold the mouse button to fly slowly. Move the pointer below the picture to make the drone hover.",
   "P-say-near": "To land here, fly slowly over the ring, and then hold “Come down”.",
   "P-say-pads": "Click a glowing ring to put a pad there. Someone will come to wait at it.",
-  "P-say-gift": "Your gift will stay here."
+  "P-say-gift": "Your gift will stay here.",
+  "P-say-pads-move": "You can click a pad to take it away, or drag it to another place."
 };
 export const OLD = { takeOff: 'Take off', comeDown: 'Come down', stay: 'Let us stay over the town.', help: { l: 'Turn left', r: 'Turn right', u: 'Climb', d: 'Come lower' },
   colours: { orange: 'Orange', teal: 'Teal', pink: 'Pink', purple: 'Purple' }, left: (n) => `${n} left` };

@@ -1,6 +1,6 @@
 // What Festival Frenzy gives when its mission is finished (PART-2-PLAN.md section 2). It is data only and loads nothing that draws, because the Passport
 // reads it too. The words are PART-2-WORDS-WRITTEN.md's; the badge's title and the career sentence are the brief's, word for word. The `creative` entry
-// comes with the Festival Studio in stage 2 (section 12). The pictures are made by rewards/shoot.html (how: NOTES.md, "Part 2 stage 1 carried out").
+// is the Festival Studio's (../levels/7-festival-studio/): its own key on the device and its invitation. The pictures are made by rewards/shoot.html (how: NOTES.md, "Part 2 stage 1 carried out").
 export { DISCOVERIES } from '../ground/discoveries.js';
 export const REWARDS = {
   id: 'fest',
@@ -13,6 +13,8 @@ export const REWARDS = {
   fact: { title: 'The Musical Fingerprint',
     text: 'A music recognition app can work out which song is playing. It makes a digital signature from the song’s sound and compares it with a collection of songs it already knows, to find a match. This is a little like knowing a person by their fingerprint, but with music instead.',
     picture: 'rewards/fact.jpg' },
+  creative: { key: 'festival.creative.v1', invite: 'rewards/invite.jpg', line: 'The festival is yours now. Move things about, dress it and light it as you like. Nothing here is a test.',
+    challenge: 'Here is an idea to try. Help a visitor discover something unexpected.' },
   concept: 'Algorithmic recommendations',
   briefing: 'Have you ever wondered why a computer keeps suggesting things you might like? At Festival Frenzy, a guide machine called Tip learns from what visitors do. Discover how its suggestions shape what people see, choose and miss.',
 };

@@ -20,10 +20,10 @@
 //   --questions       the ending with the hint, another answer, two other answers (Florence shows the answer she meant) and "Skip"
 //   --closings        the ending with no discoveries (no stamp), "My discoveries" on the map, and "Start a new game" (the briefing in the yard, without the ride)
 // Every picture is written to pictures/<run>/ with a number, and pictures/<run>/sheet.jpg holds small copies of all of them in order.
-// It serves docs/redesign on port 8908 (or uses the server already there).
+// It serves docs/redesign on port 8908, or on the one given with --port (or uses the server already there).
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
-const PORT = 8908, folder = path.relative(root, here).split(path.sep).join('/'), gameDir = path.resolve(here, '..');
+const PORT = +(((process.argv.join(' ').match(/--port[= ](\d+)/)) || [])[1] || 8908), folder = path.relative(root, here).split(path.sep).join('/'), gameDir = path.resolve(here, '..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.wav': 'audio/wav' };
 let srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => { srv.once('error', () => { srv = null; res(); }); srv.listen(PORT, res); });
@@ -128,10 +128,17 @@ async function closingPlay(mode = 'straight') { const sub = 6; let n = 0; const 
   await P.evaluate(() => { window.heard = []; for (const t of ['pointerdown', 'pointerup', 'click']) document.addEventListener(t, (e) => window.heard.push(`${t}:${e.target.className || e.target.tagName}`), true); });
   for (let k = 0; k < 3; k++) { await fclick('lantern', 300); await sleep(2600); const s = await P.evaluate(() => ({ step: window.fair.state.step, wanted: window.fair.state.bedWanted, busy: window.fair.state.busy, view: window.fair.state.view, heard: window.heard.splice(0) })); if (s.step !== 'open') break; log(`  the lantern did not answer press ${k + 1}: ${JSON.stringify(s)}`); }
   await lp('ride'); await holds('in-bed'); log(`  from the lantern to the photograph's view: ${((Date.now() - t) / 1000).toFixed(1)}s`);
-  for (let k = 0; k < 900 && !(await P.evaluate(() => !!(window.fair.targets && window.fair.targets.shutter)).catch(() => false)); k++) await sleep(100); await sleep(900); await lp('photo');
+  for (let k = 0; k < 900 && !(await P.evaluate(() => !!(window.fair.targets && window.fair.targets.shutter)).catch(() => false)); k++) { const h = FL().locator('.tray [data-instruct="hold"]').first(); if (k % 30 === 29) { if (await h.isVisible().catch(() => false)) await h.click({ force: true, timeout: 5000 }).catch(() => {}); if (k % 150 === 149) log(`  waiting for the camera: ${JSON.stringify(await P.evaluate(() => { const s = window.fair.state; return { step: s.step, view: s.view, busy: s.busy, holding: s.holding }; }).catch((e) => e.message))}`); } await sleep(100); }   /* on a slow machine a held sentence may miss its press */ await sleep(900); await lp('photo');
   if ((await game(() => window.game.stage())) !== null) fail('the ending began before the photograph'); await fclick('shutter', 700); await lp('flash'); await tray('Go on').waitFor({ state: 'visible', timeout: 90000 }); await sleep(900); await lp('print');
   const kept = await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('inventions.postcard.v1') || 'null'); return v ? { rank: v.rank, kb: Math.round(v.jpeg.length / 1024) } : null; }); log(`  the kept photograph: ${JSON.stringify(kept)}`); if (!kept) fail('the photograph was not kept for the postcard');
-  await pressTray('Go on', 300); await inSeg('debrief'); await holds('look-back'); await sleep(1200); await lp('debrief');
+  await pressTray('Go on', 300);
+  // the Invention Workshop comes first: the invitation, three changes, one invention kept, one test in the dome, and leaving (its own whole play is ../levels/7-invention-workshop/play.mjs)
+  { const w = () => page.frames().find((f) => f.url().includes('/7-invention-workshop/')), wait = async (fn, what) => { for (let k = 0; k < 1800; k++) { if (await (async () => fn())().catch(() => false)) return; await sleep(100); } throw new Error(`the Invention Workshop: ${what} did not come`); };
+    const wb = async (sel, after = 400) => { const l = w().locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 120000 }); const r = await l.boundingBox(); await press([r.x + r.width / 2, r.y + r.height / 2], after); };
+    await wait(() => w().locator('#tray button:has-text("Start creating")').isVisible(), 'the invitation'); await sleep(1500); await pic('invitation', 'workshop'); await wb('#tray button:has-text("Start creating")', 1200);
+    if (!quick) { await wb('[data-tab=paint]'); await wb('[data-paint=plum]'); await wb('[data-paint=coral]'); await wb('[data-tab=mark]'); await wb('[data-mark=paw]'); await wb('#tray button:has-text("Keep it on the board")', 900); await pic('one-kept', 'workshop'); await wb('#tray button:has-text("Wheel it")'); await wait(() => w().evaluate(() => window.fair.step === 'dome'), 'the dome'); await sleep(1500); await wb('.ct-ctl[data-test=ride]', 3200); await pic('one-test', 'workshop'); }
+    await wb('#tray button:has-text("I’ve finished for now")', 300); }
+  await inSeg('debrief'); await holds('look-back'); await sleep(1200); await lp('debrief');
   if (!quick && await trayVisible('Turn the page', 3000)) { await pressTray('Turn the page', 900); await lp('debrief.2'); await pressTray('Turn back', 900); }
   const qBtn = FL().locator('.tray button:has-text("Florence’s")').first(); await qBtn.waitFor({ state: 'visible', timeout: 60000 }); const qb = await qBtn.boundingBox(); await press([qb.x + qb.width / 2, qb.y + qb.height / 2], 2500);
   for (let q = 0; q < 3; q++) { await lp(`q${q + 1}`);

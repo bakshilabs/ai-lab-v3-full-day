@@ -1,6 +1,6 @@
 // What the child gets at the end of Impossible Inventions, as data only (docs/redesign/PART-2-SHARED-PLAN.md, sections 1.3 and 1.5; game/PART-2-PLAN.md, section 2).
 // Used by the game page, the Explorer Passport and ../../explorer/passport/ready.mjs, so this file loads nothing that draws. The words are the writer's
-// (game/PART-2-WORDS-WRITTEN.md, copied unchanged). The pictures are made by rewards/shoot.html; "invite" waits for the Invention Workshop.
+// (game/PART-2-WORDS-WRITTEN.md, copied unchanged). The pictures are made by rewards/shoot.html; the creative play is ../levels/7-invention-workshop/.
 import { DISCOVERIES } from '../yard/discoveries.js';
 export { DISCOVERIES };
 export const REWARDS = {

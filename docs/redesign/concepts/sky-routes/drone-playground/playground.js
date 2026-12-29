@@ -70,10 +70,10 @@ const levelAt = (n, x, z) => (n === 5 ? PLACE[5][1] - 0.25 : [1, 2, 7].includes(
 function waiterAt(n) { const [ux, uz] = towards(n), a = PLACE[n], o = WAIT_AT[n] || [ux * 3, uz * 3], x = a[0] + o[0], z = a[2] + o[1], h = Math.atan2(-o[0], -o[1]), y = levelAt(n, x, z), own = OWN[n], p = own || child(s.g, KIDS[KID[n]]); p.set(x, y, z, h); p.setArms(['down', 'down']); let up = false, until = 0;
   return { p, y, hop: 0, look(on) { if (on !== up) { up = on; p.lookUp(on); } }, hold(sec, arms) { p.setArms(arms); if (up) p.lookUp(true); until = simT + sec; },
     tick(t) { if (!own) p.tick(t); if (until && simT > until) { until = 0; p.setArms(['down', 'down']); if (up) p.lookUp(true); } p.group.rotation.z = until ? Math.sin(t * 9) * 0.05 : 0; if (this.hop > 0) { this.hop = Math.max(0, this.hop - 1 / 30); p.group.position.y = y + Math.sin(this.hop * Math.PI) * 0.35; } },
-    away() { p.group.rotation.z = 0; if (own) { p.set(...home.get(own)); p.lookUp(false); p.setArms(own === P0.crew[0] ? ['fwd', 'fwd'] : ['down', 'down']); } else p.dispose(); } }; }
+    away() { p.group.rotation.z = 0; p.group.scale.setScalar(1); if (own) { p.set(...home.get(own)); p.lookUp(false); p.setArms(own === P0.crew[0] ? ['fwd', 'fwd'] : ['down', 'down']); } else p.dispose(); } }; }
 
 // ---- pads and gifts ----
-function addPad(n) { if (W.pads.has(n) || !PLACE[n] || W.pads.size >= MAX) return false; const p = pad(s.g, { at: PLACE[n], colour: W.drone.colour, lights: true }); W.pads.set(n, { n, p, w: waiterAt(n), lift: 0, up: false }); retarget(); return true; }
+function addPad(n) { if (W.pads.has(n) || !PLACE[n] || W.pads.size >= MAX) return false; const p = pad(s.g, { at: PLACE[n], colour: W.drone.colour, lights: true }), cone = p.group.children.find((m) => m.material && m.material.blending === THREE.AdditiveBlending); W.pads.set(n, { n, p, cone, w: waiterAt(n), lift: 0, up: false }); retarget(); return true; }
 function liftPad(n) { const q = W.pads.get(n); if (!q) return; q.p.dispose(); q.w.away(); W.pads.delete(n); retarget(); if (standing === n) stand(0); }
 const giftSpot = (n) => { const [ux, uz] = towards(n), a = PLACE[n], o = GIFT_AT[n] || [-ux * 4.5, -uz * 4.5], x = a[0] + o[0], z = a[2] + o[1]; return [x, levelAt(n, x, z), z]; };
 function addGift(n, kind) { dropGift(n); const g = makeGift(s.g, kind, giftSpot(n), W.drone.colour, () => { const q = W.pads.get(n); if (q) q.w.hop = 1; }); g.place = n; W.gifts.set(n, g); g.hit = hitBox(s, g.group, 0, 0, 0, 1.8, kind === 'kite' ? 6 : 3, 1.8, still, () => { g.poke(); beep(740, 0.05); }, { toy: true }); g.hit.poke = g.poke; return g; }
@@ -87,7 +87,7 @@ function write(d) { flow++; const q = d && typeof d === 'object' ? d : {}, r = q
   W.drone = { colour: FLEET[r.colour] ? r.colour : 'orange', tail: int(r.tail, 3), top: int(r.top, 4), trail: int(r.trail, 3) }; W.sky = PRESETS[q.sky] ? q.sky : 'morning';
   for (const n of [...W.pads.keys()]) liftPad(n); for (const n of [...W.gifts.keys()]) dropGift(n); F.restOff = 0.17;
   for (const n of new Set(Array.isArray(q.pads) ? q.pads : [])) addPad(n); for (const g of Array.isArray(q.gifts) ? q.gifts : []) if (g && PLACE[g.place] && GIFTS.includes(g.kind)) addGift(g.place, g.kind);
-  retarget(); dress(); stand(0); setHour(PRESETS[W.sky]); if (ready) { MODE = tab === 'pads' ? 'pads' : 'ground'; view0(); draw(); } }   // in the view of the pads the child stays there
+  retarget(); dress(); stand(0); setHour(PRESETS[W.sky]); if (ready) { MODE = tab === 'pads' ? 'pads' : 'ground'; padsBase(); view0(); draw(); } }   // in the view of the pads the child stays there
 // the first world, and the world after "Start again": the fleet's colour and three pads of the mission's record (the newest choice, as the town map reads it)
 function firstWorld() { const get = (k) => { try { const r = JSON.parse(localStorage.getItem(k) || '{}'); return r && typeof r === 'object' && !Array.isArray(r) ? r : {}; } catch (e) { return {}; } }, r = get(REC), newest = get(NEWEST), p = !(newest.pads === 'own') && r.fleet && Array.isArray(r.fleet.pads) ? r.fleet.pads : r.pads;
   const pads = Array.isArray(p) ? p.filter((n) => Number.isInteger(n) && n >= 1 && n <= 8).slice(0, 3) : []; return { v: 1, drone: { colour: r.fleet && FLEET[r.fleet.colour] ? r.fleet.colour : 'orange', tail: 0, top: 0, trail: 0 }, sky: 'morning', pads: pads.length ? pads : [1, 3, 6], gifts: [] }; }
@@ -134,11 +134,13 @@ function choose(what, v) { if (W.drone[what] === v) return; W.drone[what] = v; d
 function tools() { const col = fleetColour(W.drone.colour), D = W.drone;
   if (tab === 'drone') { const set = (what, words, pics) => el('set', ...words.map((id, i) => round(P[id], pics[i], D[what] === i, () => choose(what, i))));
     return el('tools', el('row2', el('set', ...Object.keys(OLD.colours).map((c) => round(OLD.colours[c], fleetColour(c), D.colour === c, () => choose('colour', c)))), set('tail', [0, 1, 2, 3].map((i) => `P-tail-${i}`), PIC.tail(col))), el('row2', set('trail', [0, 1, 2, 3].map((i) => `P-trail-${i}`), PIC.trail), set('top', [0, 1, 2, 3, 4].map((i) => `P-top-${i}`), PIC.top))); }
-  if (tab === 'pads') { const left = MAX - W.pads.size, b = tool(P['P-tool-pad'], PIC.pad(col), padTool && left > 0, () => { padTool = !padTool; beep(700, 0.05); draw(); }), n = document.createElement('b'); n.textContent = OLD.left(left); if (!left) { b.classList.add('used'); b.onclick = null; } return el('tools', el('padrow', b, n)); }
+  if (tab === 'pads') { const left = MAX - W.pads.size, b = tool(P['P-tool-pad'], PIC.pad(col), padTool && left > 0, () => { padTool = !padTool; beep(700, 0.05); padsBase(); draw(); }), n = document.createElement('b'); n.textContent = OLD.left(left); if (!left) { b.classList.add('used'); b.onclick = null; } return el('tools', el('padrow', b, n)); }
   if (tab === 'parcel') { const pics = PIC.gift(col); return el('tools', el('gifts', ...[...GIFTS, 'none'].map((k) => tool(P[`P-gift-${k}`], pics[k], (gift || 'none') === k, () => { if ((gift || 'none') === k) return; clip(k === 'none' ? null : k); beep(620, 0.05); draw(); })))); }
   return el('tools', el('set', ...Object.keys(PRESETS).map((k) => round(P[`P-sky-${k}`], PIC.sky[k], W.sky === k, () => setSky(k), true)))); }
 function setSky(k) { if (W.sky === k) return; W.sky = k; const a = hourNow, b = PRESETS[k], id = flow; beep(700, 0.05); frame.changed(); draw(); let n = 0; sTw(1.2, (q) => { if (id !== flow || W.sky !== k) return; if (q >= 1 || n++ % 2 === 0) setHour(a + (b - a) * ease(q)); }); quietly(() => SKS.ambience(b)); }
-function openTab(k) { if (tab === k) return; beep(660, 0.05); const was = tab; tab = k; if (k === 'pads') { MODE = 'pads'; camGo(PADS_VIEW, 1.4); } else if (was === 'pads') { MODE = 'ground'; camGo(groundView(), 1.4); } setBase(P[k === 'pads' ? 'P-say-pads' : 'P-say-open']); draw(); }
+// Florence speaks of the glowing rings only while they glow
+const padsBase = () => { if (tab === 'pads') setBase(P[padTool && W.pads.size < MAX ? 'P-say-pads' : 'P-say-pads-move']); };
+function openTab(k) { if (tab === k) return; beep(660, 0.05); const was = tab; tab = k; if (k === 'pads') { MODE = 'pads'; camGo(PADS_VIEW, 1.4); } else if (was === 'pads') { MODE = 'ground'; camGo(groundView(), 1.4); } if (k === 'pads') padsBase(); else { if (was === 'pads') tellUntil = 0; setBase(P['P-say-open']); } draw(); }
 let offBtn = null; const leaveEnd = (first) => el('ends', ...(first ? [first] : []), frame.leaveButton);
 function draw() { if (!frame || MODE === 'invite') return; document.body.classList.toggle('flying', MODE === 'fly'); drawRings();
   if (MODE === 'fly') { setTray([leaveEnd()]); $('tray').classList.add('pg'); return; }
@@ -147,8 +149,11 @@ function draw() { if (!frame || MODE === 'invite') return; document.body.classLi
 
 // ---- the glowing rings ----
 let rings = [], nearRing = null;
-function drawRings() { for (const r of rings) clear(r.group); rings = []; if (MODE === 'pads' && (drag || (padTool && W.pads.size < MAX))) for (const n of ALL) if (!W.pads.has(n) || (drag && drag.n === n)) { const r = makeRing(s.g, PLACE[n]); r.n = n; rings.push(r); } }
-function nearChanged(t) { if (nearRing) { clear(nearRing.group); nearRing = null; } if (t) { nearRing = makeRing(s.g, t.at, t.pad + 0.35); if (F.phase === 'fly') { beep(880, 0.05); once('P-say-near', 6); } } }
+function drawRings() { for (const r of rings) clear(r.group); rings = []; if (MODE === 'pads' && (drag || (padTool && W.pads.size < MAX))) for (const n of ALL) if (!W.pads.has(n) || (drag && drag.n === n)) { const r = makeRing(s.g, PLACE[n], 0.4, true); r.n = n; rings.push(r); } }
+function nearChanged(t) { if (nearRing) { clear(nearRing.group); nearRing = null; } if (t) { nearRing = makeRing(s.g, t.at, t.pad + 0.35); if (F.phase === 'fly') {
+  // a column of light stands on the ring, so that the ring can be found when it lies below the picture
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, 14, 40, 1, true), new THREE.MeshBasicMaterial({ color: '#ffdf3d', transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); col.position.y = 7; nearRing.group.add(col);
+  beep(880, 0.05); once('P-say-near', 6); } } }
 
 // ---- the pads view: a press on a ring puts a pad there, a press on a pad lifts it out, and a pad can be dragged to another free place ----
 let drag = null, hot = null; const v3 = new THREE.Vector3(), ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
@@ -158,11 +163,11 @@ canvas.addEventListener('pointermove', (e) => { if (MODE !== 'pads') { hot = nul
   hot = placeAt(e); if (hot && !W.pads.has(hot) && !(padTool && W.pads.size < MAX)) hot = null; view.classList.toggle('can', !!hot); });
 canvas.addEventListener('pointerdown', (e) => { if (MODE !== 'pads' || e.button !== 0) return; const n = placeAt(e); if (n && W.pads.has(n)) { drag = { n, x: e.clientX, y: e.clientY, moved: false }; try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } } });
 canvas.addEventListener('pointerup', (e) => { if (MODE !== 'pads') return; const n = placeAt(e);
-  if (drag) { const d = drag; drag = null; view.classList.remove('drag'); if (!d.moved) { liftPad(d.n); beep(420, 0.07); frame.changed(); draw(); return; }
+  if (drag) { const d = drag; drag = null; view.classList.remove('drag'); if (!d.moved) { liftPad(d.n); beep(420, 0.07); frame.changed(); padsBase(); draw(); return; }
     if (n && n !== d.n && !W.pads.has(n)) { liftPad(d.n); putPad(n); return; } W.pads.get(d.n).p.group.position.set(...PLACE[d.n]); draw(); return; }
   if (n && !W.pads.has(n) && padTool) putPad(n); });
 canvas.addEventListener('pointercancel', () => { if (drag) { W.pads.get(drag.n).p.group.position.set(...PLACE[drag.n]); drag = null; view.classList.remove('drag'); draw(); } });
-function putPad(n) { if (!addPad(n)) return; beep(620, 0.08); dustRing([PLACE[n][0], PLACE[n][1] + 0.4, PLACE[n][2]]); W.pads.get(n).w.hold(1.6, ['up', 'up']); frame.changed(); draw(); }
+function putPad(n) { if (!addPad(n)) return; beep(620, 0.08); dustRing([PLACE[n][0], PLACE[n][1] + 0.4, PLACE[n][2]]); W.pads.get(n).w.hold(1.6, ['up', 'up']); frame.changed(); padsBase(); once('P-say-pads-move', 7); draw(); }
 
 // ---- the pointer in a flight ----
 const PTR = FL.PTR; const point = (e) => { const r = canvas.getBoundingClientRect(); PTR.x = ((e.clientX - r.left) / r.width) * 2 - 1; PTR.y = -(((e.clientY - r.top) / r.height) * 2 - 1); PTR.inside = Math.abs(PTR.x) <= 1 && Math.abs(PTR.y) <= 1; };
@@ -175,15 +180,15 @@ async function takeOff() { if (F.phase !== 'ground' || drag) return; const id = 
   F.phase = 'fly'; if (!flights++) helpUntil = simT + 6; }
 // a hoop turns once and gives twelve sparks and a note when the drone flies through it. Nothing is counted
 function flown(x0, y0, z0, dt) { const a = [x0, y0, z0], b = [F.x, F.y, F.z]; trail.move(W.drone.trail, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), [F.x - Math.sin(F.h) * 1.2, F.y + 0.2, F.z - Math.cos(F.h) * 1.2]);
-  for (const h of hoops) if (h.crossed(a, b)) { chime(); PG.hoops = (PG.hoops || 0) + 1; sTw(0.8, (k) => h.spin(k >= 1 ? 0 : ease(k))); burst(h.H.at, { n: 12, hex: h.H.hex, size: 0.42, r0: 4, r1: 7.5, rise: 0, sec: 0.8, turn: h.H.ew ? Math.PI / 2 : 0 }); } }
+  for (const h of hoops) if (h.crossed(a, b)) { h.light(); chime(); PG.hoops = (PG.hoops || 0) + 1; sTw(0.8, (k) => h.spin(k >= 1 ? 0 : ease(k))); burst(h.H.at, { n: 12, hex: h.H.hex, size: 0.42, r0: 4, r1: 7.5, rise: 0, sec: 0.8, turn: h.H.ew ? Math.PI / 2 : 0 }); } }
 async function approach() { setBase(P['P-say-near']); const id = flow, t = F.near, [tx, ty, tz] = t.at, a = [F.x, F.y, F.z], y1 = clamp(F.y, ty + 6, ty + 8); F.phase = 'approach'; F.target = t; F.held = false; if (F.auto) { F.auto = null; if (F.autoDone) F.autoDone(); F.autoDone = null; } quietly(() => { if (windOn) { SKS.wind(false); windOn = false; } });
   camGo(FL.landView(), 1); await sTw(1, (k) => { const e = ease(k); F.x = a[0] + (tx - a[0]) * e; F.y = a[1] + (y1 - a[1]) * e; F.z = a[2] + (tz - a[2]) * e; place(TILT * (1 - k), 0); }); if (id !== flow) return;
   const b = btn(OLD.comeDown, 'sun big hold off', null); b.onclick = null; const on = (e) => { e.preventDefault(); F.down = true; if (e.pointerId !== undefined) try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } }, off = () => { F.down = false; };
   b.addEventListener('pointerdown', on); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, off); b.addEventListener('contextmenu', (e) => e.preventDefault()); setTray([leaveEnd(b)]); $('tray').classList.add('pg'); F.phase = 'down'; F.vy = 0; }
-async function touch(v) { const id = flow, gentle = v <= 2 + 1e-9, t = F.target, padAt = [t.at[0], t.at[1] + t.pad + 0.1, t.at[2]]; F.phase = 'landed'; F.down = false; standing = t.place; nearChanged(null); F.near = null; draw(); hushFlight(); thud(gentle); dustRing(padAt); rimRun(padAt); sTw(1.5, (k) => { ROT.rate = 1 - ease(k); });
+async function touch(v) { const id = flow, gentle = v <= 2 + 1e-9, t = F.target, padAt = [t.at[0], t.at[1] + t.pad + 0.1, t.at[2]]; F.phase = 'landed'; F.down = false; standing = t.place; nearChanged(null); F.near = null; draw(); hushFlight(); thud(gentle); dustRing(padAt); rimRun(padAt); sTw(1.5, (k) => { ROT.rate = 1 - ease(k); }); camGo(groundView(), 0.9);   // the camera glides close as soon as the drone touches
   if (!gentle) { me.bounce(); if (parcel) { const p = parcel, y = p.position.y; sTw(0.6, (k) => { p.position.y = y + Math.abs(Math.sin(k * Math.PI * 2)) * 0.35 * (1 - k); }); } }
   if (F.touchRes) { F.touchRes(); F.touchRes = null; } const q = W.pads.get(t.place);
-  if (q && gift) { const kind = gift; await sWait(0.5); if (id !== flow) return; clip(null); F.y = FL.restOn(t); place(); q.w.hold(1.1, ['fwd', 'fwd']); const held = makeParcel(q.w.p.group, RIBBON(kind, W.drone.colour), 0.95); held.scale.setScalar(0.62); held.position.z = 0.6; await sWait(0.7); if (id !== flow) { clear(held); return; } clear(held);
+  if (q && gift) { const kind = gift; await sWait(1.0); if (id !== flow) return; clip(null); F.y = FL.restOn(t); place(); q.w.hold(1.1, ['fwd', 'fwd']); const held = makeParcel(q.w.p.group, RIBBON(kind, W.drone.colour), 0.95); held.scale.setScalar(0.62); held.position.z = 0.6; await sWait(0.7); if (id !== flow) { clear(held); return; } clear(held);
     const g = addGift(t.place, kind), at = giftSpot(t.place); burst([at[0], at[1] + 1, at[2]], { n: 12, hex: RIBBON(kind, W.drone.colour), size: 0.34, r0: 0.4, r1: 2.8, rise: 1, sec: 0.6 }); chime(); sTw(0.45, (k) => { const e = 1 + 0.25 * Math.sin(k * Math.PI); g.group.scale.setScalar(Math.max(0.05, ease(k) * e)); }); q.w.hold(3, ['up', 'up']); PG.delivered = kind; frame.changed(); once('P-say-gift', 6); await sWait(1.6); }
   else { if (q) q.w.hold(3, ['up', 'up']); else { crewMan.setArms(['up', 'up']); sTw(2, (k) => { if (k >= 1) crewMan.setArms(['down', 'down']); }); } await sWait(1.2); } if (id !== flow) return;
   const h1 = wrap(headingFrom(t) + TURNED), h0 = F.h, dh = wrap(h1 - h0); F.phase = 'ground'; MODE = 'ground'; setBase(P['P-say-open']); draw(); camGo(groundView(), 1); sTw(0.8, (k) => { if (F.phase !== 'ground') return; F.h = h0 + dh * ease(k); place(); }); }
@@ -200,13 +205,20 @@ hitBox(s, s.g, LAUNCH[0], LAUNCH[1], LAUNCH[2], 3, 2.6, 3, () => still() && stan
 for (const p of folk) hitBox(s, p.group, 0, 0, 0, 1.4, 2.2, 1.4, still, () => { p.wave(2); beep(700, 0.05); }, { toy: true }).poke = () => p.wave(1.2);
 hitBox(s, s.g, PLACES.skyTower.x, 0, PLACES.skyTower.z, 8, 36, 8, still, () => sfx(SKS.bell), { toy: true });
 
+// a warm lamp over the waiting person at the pad where the drone stands, at sunset and at night; and people and gifts are larger in the view of the pads
+const LAMP = 12, lamp = new THREE.PointLight('#ffe2b8', 0, 9, 1.4), BIG = 1.8; s.g.add(lamp); let big = 1, grown = false;
+const sizes = (k) => { for (const q of W.pads.values()) q.w.p.group.scale.setScalar(k); for (const g of W.gifts.values()) g.group.scale.setScalar(k); };
+
 // ---- every picture ----
 function stepSim(dt) { simT += dt; if (F.phase === 'fly') { FL.flyStep(dt); place(F.pitch, F.roll); if (F.near && F.slow) approach(); } else if (F.phase === 'down') { const v = FL.downStep(dt); place(); if (humS && humS.speed) quietly(() => humS.speed(0.3 - Math.min(1, F.vy / 6) * 0.25)); if (v !== null) touch(v); } trail.tick(dt, camMode === 'follow' ? cam.position : null); runTws(); }
 let lastHover = null, firstDone = false;
 s.tick = (t) => { const now = performance.now() / 1000; if (lastNow === null) { lastNow = now; requestAnimationFrame(() => requestAnimationFrame(() => { $('skyfade').classList.add('gone'); firstDone = true; })); } const dt = PAUSED ? 0 : Math.min(0.25, Math.max(0, now - lastNow)) * SPEED; lastNow = now; acc += dt; let n = 0; while (acc >= STEP - 1e-9 && n++ < 400) { stepSim(STEP); acc -= STEP; }
   const fly = F.phase === 'fly', sp = fly ? F.sp : F.phase === 'rise' ? 3 : 0; ROT.t += dt * ROT.rate; feel(dt, fly); town.tick(t); me.tick(ROT.t); tail.tick(t, sp); top.tick(SHOT ? ROT.t : t, sp); townSees(); FL.turnCamera(dt); if (camMode === 'follow') { const v = FL.followView(dt); CAM.eye = v.eye; CAM.at = v.at; CAM.fov = v.fov; }
   for (const h of hoops) { h.tick(t); h.group.visible = MODE !== 'pads' || camMode === 'tween'; }   // the hoops are not shown in the view of the pads, where they looked like more rings to press
-  for (const g of W.gifts.values()) g.tick(t); for (const q of W.pads.values()) { q.w.tick(t); if (!drag || drag.n !== q.n) { q.lift += ((hot === q.n ? 0.5 : 0) - q.lift) * 0.3; q.p.group.position.y = PLACE[q.n][1] + q.lift; } } for (const r of rings) { r.hot = hot === r.n; r.tick(t); } if (nearRing) nearRing.tick(t);
+  const landed = (F.phase === 'ground' || F.phase === 'landed') && MODE !== 'pads', at = landed && standing > 0 && W.pads.has(standing) ? standing : 0;   // the pad's beam of light sinks while the drone stands on it
+  lamp.intensity = at ? LAMP * NIGHT.v : 0; if (at) { const a = PLACE[at], w = W.pads.get(at).w.p.group.position; lamp.position.set((a[0] + w.x) / 2, a[1] + 3.2, (a[2] + w.z) / 2); }
+  big += ((MODE === 'pads' ? BIG : 1) - big) * 0.15; if (big > 1.005) { grown = true; sizes(big); } else if (grown) { grown = false; sizes(1); }
+  for (const g of W.gifts.values()) g.tick(t); for (const q of W.pads.values()) { q.w.tick(t); if (!drag || drag.n !== q.n) { q.lift += ((hot === q.n ? 0.5 : 0) - q.lift) * 0.3; q.p.group.position.y = PLACE[q.n][1] + q.lift; } if (q.cone) q.cone.scale.y += ((landed && standing === q.n ? 0.02 : 1) - q.cone.scale.y) * 0.2; } for (const r of rings) { r.hot = hot === r.n; r.tick(t); } if (nearRing) nearRing.tick(t);
   if (hover !== lastHover) { lastHover = hover; if (hover && hover.poke) hover.poke(); }
   if (tellUntil && simT > tellUntil) { tellUntil = 0; say(base); } hudFrame(fly); };
 function feel(dt, fly) { const kf = 1 - Math.exp(-dt / 0.45), kr = 1 - Math.exp(-dt / 0.3); FEEL.fov += ((fly ? (F.slow ? 56 : F.go < 0.5 ? 60 : 66) : 60) - FEEL.fov) * kf; FEEL.roll += ((fly ? clamp(F.rate * 0.08, -0.1, 0.1) : 0) - FEEL.roll) * kr;
@@ -218,7 +230,7 @@ function hudFrame(fly) { const w = view.clientWidth, h = view.clientHeight; for 
 // ---- window.playground, for the play script ----
 const PG = window.playground = { S: F, world: read, places: PLACE, gift: () => gift, standing: () => standing, mode: () => MODE, tab: () => tab, hour: () => hourNow, stand: (n) => { stand(n); MODE = 'ground'; camSet(groundView()); }, first: () => firstDone, trail: () => trail.count, hoops: 0,
   state: () => { const r = canvas.getBoundingClientRect(); return { x: F.x, y: F.y, z: F.z, heading: F.h, t: simT, phase: F.phase, vy: F.vy, near: F.near ? F.near.place : null, go: F.go, rect: { left: r.left, top: r.top, width: r.width, height: r.height } }; },
-  screen: (n) => { const a = PLACE[n], r = canvas.getBoundingClientRect(); return project(a[0], a[1] + 0.4, a[2], r); }, fly: (pts, slow = false) => new Promise((res) => { F.auto = { pts, i: 0, slow }; F.autoDone = res; }), auto: (o) => { F.auto = o; }, land: (v) => new Promise((res) => { F.landTo = v; F.touchRes = res; }), town, hoopList: hoops, THREE, giftSpot: (n) => giftSpot(n), pause: (on) => { PAUSED = !!on; document.body.classList.toggle('held', PAUSED); }, look: (v) => camSet(v) };
+  screen: (n) => { const a = PLACE[n], r = canvas.getBoundingClientRect(); return project(a[0], a[1] + 0.4, a[2], r); }, fly: (pts, slow = false) => new Promise((res) => { F.auto = { pts, i: 0, slow }; F.autoDone = res; }), auto: (o) => { F.auto = o; }, land: (v) => new Promise((res) => { F.landTo = v; F.touchRes = res; }), town, hoopList: hoops, parts: () => ({ me, W, cam, hud: { lamp, big } }), THREE, giftSpot: (n) => giftSpot(n), pause: (on) => { PAUSED = !!on; document.body.classList.toggle('held', PAUSED); }, look: (v) => camSet(v) };
 
 // ---- start ----
 write(firstWorld());

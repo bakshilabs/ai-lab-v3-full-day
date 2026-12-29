@@ -209,3 +209,22 @@ After the play at 1366 by 768, four small things changed: the sentence that stay
 **For the main session.** `games/ecotown/build.mjs` must copy `concepts/sky-routes/drone-playground/`, and the game page must be released together with it.
 
 The contact sheet is `pictures/part2-stage2/sheet.jpg`.
+
+## Part 2 stage 2 review carried out
+
+This carries out the section "Part 2 stage 2: Drone Playground" of `PROUD-PLAN.md`. All changes are in `../drone-playground/` (`playground.js`, `things.js`, `words.js` and `play.mjs`).
+
+1. **The handing over from close by: done.** The camera glides to the ground view at the touch, and the person takes the box one second after it. In the morning (cake, place 1), at sunset (kite, place 5) and at night (lantern, place 9) the drone, the person and the gift are all in the picture 0.4 seconds after the gift appears, and the drone is 230 to 245 pixels wide at 1366 by 768. No number in `EYE_TURN` changed.
+2. **The pink hoop: done, but its last test is not met.** The hoop stands at (3, 26, −6). The nearest thing to it is the clock tower's balcony, 3.7 units away, so it is clear. The drone no longer grazes the clock. The clock tower's head still passes at the side of the picture and fills up to about a third of the width for about one second before the hoop when flying west, and just after it when flying east. The hoop is 12 units to the side of the tower, and at that distance the head is always wider than a sixth of the picture for a moment. The other place in the plan, z −32, is 14 units from the tower and was not flown; it would have nearly the same fault. The two straight test flights were pictured at dusk (16:50), because of the sky fault named below; the night flight of the whole play was at 20:00. A larger distance is a design decision.
+3. **The pad's beam: done.** It sinks while the drone stands on the pad, and the other beams stand.
+4. **The waiting person's light: done, with `K` = 12.** At 6 the night picture was clear, but the ranger's green top at sunset was still close to the dark behind it.
+5. **Florence's sentence in the pads view: done,** with the writer's `P-say-pads-move`. "Undo" and "Start again" in that view set the sentence too. When the child leaves the view, the 7 seconds end at once, so that the sentence is never said away from the pads.
+6. **The free places: done.**
+7. **People and gifts in the view of the pads: done, at 1.8.** At 2.2 the neighbour at Tower Square covered the middle of the pad. At 1.8 the neighbour there still covers part of the "H", but the middle can be seen. A person who goes home from a pad goes back to the usual size.
+8. **The bubbles: done.** The widest is 37 pixels at 1366 by 768 and 34 at 1280 by 720.
+9. **The column on the near ring: done as written, but its test is met only when the pad lies ahead.** When the drone comes near a pad that lies beside or behind it, as in picture 18 of the whole play, the column is outside the picture while the sentence shows. The same happens for the last seconds of the sentence after the drone has flown past. The column also stays while the drone comes down, because the ring stays.
+10. **The mark on a hoop: done.**
+
+**What was played**, in the cloud copy, into `pictures/part2-stage2-r1/`: `play.mjs` at 1366 by 768 (`play-1366`) and at 1280 by 720 (`play-1280`). Every check passed at both sizes, with 0 page errors and no missing file. `items-1366` and `items-1280` hold the test pictures of the single items. `play.mjs` has one new check, for the sentence with eight pads. The contact sheet is `pictures/part2-stage2-r1/sheet.jpg`. `part2-check.mjs` was not run again.
+
+**Seen on the way and not changed.** If the child presses "Take off" within about a second of choosing a sky, the sky stops halfway and the clock shows a time in between, such as 16:50 (`setSky` in `playground.js` stops when `flow` changes). The saved sky is right. The sparks of a delivery are large, see-through squares now that the camera is close. Movement, sound and glow could not be judged here.
