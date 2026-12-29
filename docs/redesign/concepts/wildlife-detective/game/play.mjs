@@ -78,7 +78,8 @@ const nextLog = [];
 async function probe(page, name) { const out = [await page.evaluate(PROBE).catch(() => null)]; const fr = frameOf(page); if (fr && (await page.evaluate(() => window.game && window.game.playing >= 0).catch(() => false))) out.push(await fr.evaluate(PROBE).catch(() => null));
   const nexts = out.filter(Boolean).flatMap((o) => o.nexts); nextLog.push([name, nexts]); log(`  next on this screen: ${nexts.length} ${JSON.stringify(nexts)}`);
   for (const o of out.filter(Boolean)) { for (const g of o.glow) fail(`${name}: a yellow glow on ${g}`); if (o.trial) fail(`${name}: the placeholder note is on show`); } }
-async function shot(page, name, words = true) { shotN++; const f = path.join(OUT, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await paint(page, true); await page.screenshot({ path: f, type: 'jpeg', quality: 82, timeout: 240000 }); await paint(page, false); log('picture', path.relative(here, f)); await probe(page, name); if (words) await checkWords(page, name); }
+const KEEP = process.env.KEEP ? new RegExp(process.env.KEEP) : null;   // KEEP: only the pictures whose names match are painted and saved; the words and the presses are checked at every one all the same
+async function shot(page, name, words = true) { if (KEEP && !KEEP.test(name)) { log(`no picture kept of ${name}`); await probe(page, name); if (words) await checkWords(page, name); return; } shotN++; const f = path.join(OUT, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await paint(page, true); await page.screenshot({ path: f, type: 'jpeg', quality: 82, timeout: 240000 }); await paint(page, false); log('picture', path.relative(here, f)); await probe(page, name); if (words) await checkWords(page, name); }
 
 // ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
 async function level(page, i) { const t0 = Date.now(); for (;;) { const f = frameOf(page); if (f && f.url().includes(NAMES[i])) { // (14 Dec 2026) The Case Board is open while its cards arrive and through its three instruction pages, but sets ready only after them: the level is
@@ -371,7 +372,7 @@ const SPARE = () => { try { if (window.top === window) window.__paint = true; le
 const paint = async (page, on) => { if (!process.env.FAST) return; await page.evaluate((v) => { window.__paint = v; window.__painted = 0; }, on); if (on) await page.waitForFunction(() => window.__painted >= 4, null, { timeout: 60000 * SLOW }).catch(() => {}); };
 
 // ---- a run of the game ---------------------------------------------------------------------------------------------------------------------------
-async function openGame(query = '', storage = null, size = [1280, 720]) { const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] } }), page = await ctx.newPage();
+async function openGame(query = '', storage = null, size = [1280, 720]) { const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] } }), page = await ctx.newPage(); page.setDefaultTimeout(30000 * SLOW);
   page.on('pageerror', (e) => fail(`page error: ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
   await page.addInitScript((s) => { try { if (!sessionStorage.getItem('wd-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('wd-loaded', '1'); } } catch (e) { /* none */ } }, { ...SEEN, 'explorer.v1': JSON.stringify({ offered: true }), ...(storage || {}) });
   if (process.env.FAST) await page.addInitScript(SPARE);

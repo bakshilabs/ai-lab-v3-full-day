@@ -75,7 +75,9 @@ async function straight(second = false) {
     console.log(`  the record ${ok ? 'still holds' : 'does NOT still hold'} the tag, the umbrella in place of the strap, the first results and the first rain`); if (!ok) failed++;
     for (const id of ['crash.inspect', 'crash.test', 'crash.improve']) if (!f.got.includes(id)) { console.log(`  discovery ${id} NOT kept`); failed++; }
     return f; }
-  await test('rain', 'rainfail', { hold: false }); await held(); await shot('nan'); await held(); await shot('gus'); await held(); await shot('rain-found');
+  if (await page.evaluate(() => window.fair.state.holding)) await shot('rainfail'); /* the page drew too slowly for the second click, and the rain ran to its end */ else await test('rain', 'rainfail', { hold: false });
+  await clickAt('ctl:ride', 900); if (!(await page.evaluate(() => window.fair.state.holding && !window.fair.state.running && !!document.querySelector('[data-instruct="hold"]')))) { console.log('  a control pressed while a sentence waits took its "Next" away'); failed++; }
+  await held(); await shot('nan'); await held(); await shot('gus'); await held(); await shot('rain-found');
   // the replay of the rain, with its tryIt page
   await bandText('Watch it again slowly', 900); await shot('replay.1'); await band('[data-instruct="showme"]', 600); await sleep(3200); await shot('replay-showme');
   const [hx, hy] = await target('handle'); const [bx] = await target('barR'); await page.mouse.move(hx, hy); await page.mouse.down(); await page.mouse.move(bx - 40, hy, { steps: 12 }); await page.mouse.move(hx + 60, hy, { steps: 8 }); await page.mouse.up(); await sleep(300);

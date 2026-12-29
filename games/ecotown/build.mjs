@@ -156,7 +156,7 @@ for (const page of ['leader.html', 'trailer.html']) if (fs.existsSync(path.join(
   want.push(...dirFiles('concepts/start-here', (f) => (/\.(js|css)$/.test(f) || f === 'offer.jpg' || f === 'index.html')));   // Game 0, "Start here": the check scripts, the demonstration page and the pictures stay out
   want.push(...dirFiles('concepts/explorer/art', (f) => f.endsWith('.png')));   // the Future Earth Explorer badge; the scripts that take pictures stay out
   // each game's reward pictures, <game>/game/rewards/ (PART-2-SHARED-PLAN.md, section 1.6), as the games arrive. Their data, game/rewards-data.js, comes with the game's code; Eco Town's files are named one by one above, so its own is added here
-  for (const rel of ['concepts/game', ...fs.readdirSync(path.join(RD, 'concepts')).map((g) => `concepts/${g}/game`)]) if (fs.existsSync(path.join(RD, rel, 'rewards'))) want.push(...dirFiles(`${rel}/rewards`, (f) => /\.(jpg|png)$/.test(f)));
+  for (const rel of ['concepts/game', ...fs.readdirSync(path.join(RD, 'concepts')).map((g) => `concepts/${g}/game`)]) if (fs.existsSync(path.join(RD, rel, 'rewards'))) want.push(...dirFiles(`${rel}/rewards`, (f) => /\.(jpg|png)$/.test(f) || f === 'station.js'));   // station.js: Power City's island reads it while it runs
   want.push(...dirFiles('concepts/game', (f) => ['rewards-data.js', 'discoveries.js', 'marks.js', 'level-extras.js'].includes(f)));
   // Eco Town's creative play (Part 2): the page and its code, without the page that only the play scripts use
   want.push(...dirFiles('concepts/game/creative', (f) => (/\.(js|css)$/.test(f) || f === 'index.html') && f !== 'check-page.js'));

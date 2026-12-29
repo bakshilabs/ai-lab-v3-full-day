@@ -4,10 +4,10 @@
 //   part 1: the way in and every tool; part 2: the sky, what the light does, the jetty and "Start again"; part 3: leaving, the Passport and the replay question;
 //   part 4: the ending begins with the island. A part that is run without part 1 begins with a world made ready. --plain leaves the glow out, which is quicker on
 //   a machine without a graphics card, and --gap=1500 leaves that many milliseconds free between two drawings, so that presses are not held back
-// Pictures go to pictures/<run>/; a folder that exists is refused. It serves docs/redesign on the port given.
+// Pictures go to pictures/<run>/; a folder that exists is refused. It serves docs/redesign on the port given, or the folder in SITE_ROOT (the built site, games/ecotown/dist/eco-town).
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 import { REWARDS as R } from './rewards-data.js'; import { fullWorld, FIRST } from '../island/sample.js'; import { W as T, NEEDED as N } from '../island/words.js';
-const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');
 const opt = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const [W, H] = opt('size', '1280x720').split('x').map(Number), PORT = +opt('port', 9801), SPEED = opt('speed', '4'), PARTS = opt('parts', '1,2,3,4').split(','), PLAIN = process.argv.includes('--plain') ? '&plain' : '', part = (n) => PARTS.includes(String(n)), out = path.join(here, 'pictures', opt('run', `creative-${Date.now()}`));
 if (fs.existsSync(out)) { console.log('that run folder exists already; give a new --run'); process.exit(2); } fs.mkdirSync(out, { recursive: true });

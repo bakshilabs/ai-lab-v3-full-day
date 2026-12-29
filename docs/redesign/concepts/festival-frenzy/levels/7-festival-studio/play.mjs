@@ -1,6 +1,7 @@
 // Plays the Festival Studio as a child meets it: from a finished Festival Frenzy, with the real mouse, every tool of the four tabs, the walk, leaving, coming back, and in from
 // the Explorer Passport. It is check 9 of ../../game/PART-2-PLAN.md section 11 too.
 //   NODE_PATH=$(npm root -g) node play.mjs --size 1280x720 --out <a new folder> [--port 9807] [--only words,open,move,stage,dress,visitors,walk,back,reset,passport]
+//   --site <address>  plays the built site instead: the address of the folder that holds concepts/, for example http://localhost:9930/eco-town
 // It deletes nothing: a folder that exists is refused. It prints a line for each check and leaves with 1 when one failed. A slow page is not a fault.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 import { W, NEEDED } from './words.js';
@@ -13,8 +14,8 @@ if (has('words')) { const written = flat(fs.readFileSync(path.resolve(here, '../
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.wav': 'audio/wav' };
 const missing = [], errors = [], srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (!/favicon/.test(q.url)) missing.push(q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
-await new Promise((r) => srv.once('listening', r)); const B = `http://localhost:${PORT}/concepts/`, GAME = `${B}festival-frenzy/game/index.html`;
-const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: VW, height: VH } }); p.setDefaultTimeout(300000); p.on('pageerror', (e) => { errors.push(e.message); console.log('PAGE ERROR', e.message); });
+await new Promise((r) => srv.once('listening', r)); const B = `${opt('site', `http://localhost:${PORT}`).replace(/\/$/, '')}/concepts/`, GAME = `${B}festival-frenzy/game/index.html`;
+const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: VW, height: VH } }); p.setDefaultTimeout(300000); p.on('pageerror', (e) => { errors.push(e.message); console.log('PAGE ERROR', e.message); }); p.on('response', (r) => { if (opt('site', '') && r.status() === 404 && !/favicon/.test(r.url())) missing.push(r.url()); });
 const KEY = 'festival.creative.v1', get = (k) => p.evaluate((q) => JSON.parse(localStorage.getItem(q) || 'null'), k), others = () => p.evaluate((k) => JSON.stringify(Object.keys(localStorage).filter((x) => x !== k && !/music|sound|speak/i.test(x)).sort().map((x) => [x, localStorage.getItem(x)])), KEY), same = (a, c) => JSON.stringify(a) === JSON.stringify(c);
 const said = []; async function pic(name) { for (const f of p.frames()) said.push(await f.evaluate(() => document.body.innerText).catch(() => '')); const f = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86, timeout: 300000 }); console.log(`   ${path.basename(f)}`); }
 

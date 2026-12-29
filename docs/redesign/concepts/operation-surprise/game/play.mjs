@@ -17,22 +17,24 @@
 //                     "Start a new game" with its question (no, then yes: a new attempt, on the porch with the briefing card)
 //   --test            one test picture: the house map as when the opening and Cake Smuggler are done (?map=1)
 //   --size 1366x768   the size of the window (1280 by 720 when not given); --speed 2 passes ?speed=2 to the levels
+//   --site <games/ecotown/dist>   plays the built site in place of docs/redesign; --out <folder>  the folder under pictures/ for the runs
 // Every run writes its pictures to a new folder pictures/run-<time>-<kind>/ with a contact sheet (sheet.jpg). The device memory (localStorage) is
 // carried from one straight run to the next in pictures/state.json. Port 9643, or the next free one, or --port.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
 let PORT = +(process.argv[process.argv.indexOf('--port') + 1] && process.argv.includes('--port') ? process.argv[process.argv.indexOf('--port') + 1] : 9643); const folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.json': 'application/json' };
-const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
+const SITE = process.argv.includes('--site') ? path.resolve(process.argv[process.argv.indexOf('--site') + 1]) : '';   // the built site, served in place of docs/redesign
+const srv = http.createServer((q, r) => { const f = path.join(SITE || root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(SITE || root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => { srv.once('listening', res); srv.on('error', (e) => { if (e.code === 'EADDRINUSE' && PORT < 9649 && !process.argv.includes('--port')) srv.listen(++PORT); else throw e; }); srv.listen(PORT); });
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
 const FROM = +opt('--from', 0), TO = +opt('--to', FROM), SPEED = opt('--speed', ''), BACK = has('--back'), CARELESS = has('--careless'), QUESTIONS = has('--questions'), CLOSINGS = has('--closings'), ENDING = has('--ending'), TEST = has('--test');
 const [W, H] = opt('--size', '1280x720').split('x').map(Number);
 const kind = TEST ? 'test' : BACK ? 'back' : CARELESS ? 'careless' : QUESTIONS ? 'questions' : CLOSINGS ? 'closings' : ENDING ? 'ending' : `straight-${FROM}-${TO}`;
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '').replace('T', '-');
-const out = path.join(here, 'pictures', `run-${stamp}-${kind}${W === 1280 && H === 720 ? '' : `-${W}x${H}`}`); fs.mkdirSync(out, { recursive: true });
+const out = path.join(here, 'pictures', opt('--out', ''), `run-${stamp}-${kind}${W === 1280 && H === 720 ? '' : `-${W}x${H}`}`); fs.mkdirSync(out, { recursive: true });
 const STATE = path.join(here, 'pictures', 'state.json');
-const BASE = `http://localhost:${PORT}/${folder}/`;
+const BASE = `http://localhost:${PORT}/${SITE ? 'eco-town/' : ''}${folder}/`;
 const BACKW = 'Back to the map of the house';
 const LEVEL = ['0-opening', '1-cake-smuggler', '2-guest-pass-dash', '3-nooks-clue-chain', '4-secret-spill', '5-surprise-countdown', '6-surprise', '7-party-studio'];
 let errors = 0, n = 0; const shots = [], T0 = Date.now();
@@ -41,7 +43,7 @@ const problem = (why) => { errors++; console.log('  PROBLEM', why); };
 // on the Mac the shim gives the Mac's own graphics; in the cloud copy the browser draws with SwiftShader (BUILDER-RULES.md section 5)
 const b = await chromium.launch({ timeout: 180000, args: process.platform === 'darwin' ? ['--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: W, height: H } });
-const page = await ctx.newPage();
+const page = await ctx.newPage(); if (process.platform !== 'darwin') page.setDefaultTimeout(300000);   // a machine that draws one picture a second needs more than half a minute
 const seenErr = new Map();
 page.on('pageerror', (e) => { const m = (e.stack || e.message).split('\n').slice(0, 3).join(' | '), c = (seenErr.get(m) || 0) + 1; seenErr.set(m, c); if (c <= 2) problem(`page error: ${m}`); else errors++; });
 page.on('response', (q) => { if (q.status() === 404) problem(`missing file: ${q.url()}`); });
@@ -379,7 +381,7 @@ async function toMap(name) { await page.waitForFunction(() => window.game && (wi
 
 async function straight() {
   if (FROM === 0) { await page.goto(gameUrl()); await page.evaluate(() => localStorage.clear()); await page.goto(gameUrl()); await page.locator('.sh-offer').waitFor({ state: 'visible', timeout: 60000 * SLOW }); await sleep(1500); await shot('offer');
-    await press(whole, '.sh-row button >> nth=0', { after: 300 }); await playLevel(0, 'opened'); }
+    await press(whole, '.sh-row button >> nth=0', { after: 300 }); await playLevel(0, 'opened'); await keep(); }
   else { let s = null; try { s = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { /* none */ }
     if (s) { await restore(s); await page.goto(gameUrl()); } else { console.log('no pictures/state.json: the map is opened with the ready-made record'); await page.goto(gameUrl(`map=${FROM - 1}`)); }
     await toMap(`map-before-${FROM}`); }
@@ -387,7 +389,7 @@ async function straight() {
     const before = await G(() => window.game.done()); if (!before.includes(i - 1)) problem(`level ${i - 1} is not marked done before level ${i}`);
     if (i === 6) { const p = await playLevel(6); const goes = page.waitForURL(/world\/index\.html/, { timeout: 30000 * SLOW }).then(() => true).catch(() => false);
       await lastPress(p, 6); if (!await goes) problem('"Finish" did not go to the world map'); await page.goto(gameUrl()); shown = 0; await theChoices('after-6'); }
-    else await playLevel(i); }
+    else await playLevel(i); if (i < TO) await keep(); }   // kept after every level, so that a run that is cut off can go on with --from
   if (TO < 5 || !await complete()) await earned(); else { const e = await earned(); fs.writeFileSync(path.join(here, 'pictures', 'earned.json'), JSON.stringify(e)); }
   await keep(); }
 

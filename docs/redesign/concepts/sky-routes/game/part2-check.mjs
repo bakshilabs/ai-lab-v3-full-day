@@ -1,10 +1,10 @@
 // The named checks of PART-2-PLAN.md section 11 that belong to stage 1 (1 to 7, 9 and 10), and that every reward word is the writer's or the brief's.
 //   node part2-check.mjs [--size 1366x768] [--only words,1,2,3,4,5,6,7] [--out <dir>] [--state <the state-after-5.json that play.mjs wrote>]
 // It sets the device's memory by hand and opens the game at the place to be checked; the whole game is played by play.mjs. Every discovery is worth 5 or 10,
-// so "just below 75" is 70. Pictures and sheet.jpg go to pictures/part2-check/ unless --out is given. It serves docs/redesign on a free port from 9575 to 9579.
+// so "just below 75" is 70. Pictures and sheet.jpg go to pictures/part2-check/ unless --out is given. It serves docs/redesign on a free port from 9575 to 9579 (or the five from --port); SITE_ROOT=<dist/eco-town> checks the built site instead.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 import { DISCOVERIES as D, REWARDS as R } from './rewards-data.js'; import { driver } from '../drone-playground/drive.mjs';
-const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..'), folder = path.relative(root, here).split(path.sep).join('/');
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..'), folder = 'concepts/sky-routes/game';
 const opt = (k, d) => { const a = process.argv, i = a.indexOf(`--${k}`); return i < 0 ? d : a[i + 1]; };
 const [W, H] = opt('size', '1280x720').split('x').map(Number), out = path.resolve(here, opt('out', 'pictures/part2-check')), only = opt('only', 'words,1,2,3,4,5,6,7,8').split(','), T = 600000;
 fs.mkdirSync(out, { recursive: true });
@@ -18,8 +18,8 @@ if (has('1')) { const total = sumOf(Object.fromEntries(D.events.map((e) => [e.id
   try { const st = JSON.parse(fs.readFileSync(path.resolve(here, opt('state', 'pictures/part2-stage1/state-after-5.json')), 'utf8')), s = sumOf(JSON.parse(st['skyroutes.discovery.v1']).got); ok('1: the last whole play ended at 90', s === 90, String(s)); } catch (e) { ok('1: the last whole play ended at 90', false, 'no state-after-5.json; run play.mjs first'); } }
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.wav': 'audio/wav' };
-const missing = [], srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (!/favicon/.test(q.url)) missing.push(q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
-let PORT = 9575; for (;;) { const free = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (free) break; if (++PORT > 9579) throw new Error('no free port'); }
+const missing = [], srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (!/favicon|^\/api\//.test(q.url)) missing.push(q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
+let PORT = +opt('port', 9575); const LAST = PORT + 4; for (;;) { const free = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (free) break; if (++PORT > LAST) throw new Error('no free port'); }
 const BASE = `http://localhost:${PORT}/${folder}/`, b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), errors = [], shots = [], texts = [];
 const RECORD = JSON.stringify({ colour: 'orange', pads: [1, 3, 6] });
 const memory = (o = {}) => ({ 'skyroutes.v1': o.record || RECORD, 'skyroutes.game.v1': JSON.stringify(o.list || [0, 1, 2, 3, 4, 5]), ...(o.old ? {} : { 'skyroutes.discovery.v1': JSON.stringify({ v: 1, got: o.got || {}, card: 0, told: 0 }) }), 'explorer.v1': JSON.stringify({ offered: true }),

@@ -527,7 +527,7 @@ function shot(kind) {
 function questionPic(lines) {
   const ans = lines[1] ? lines[1].text : ''; const who = lines[1] ? lines[1].who : 'nook';
   const wrap = (t, n) => { const out = []; let cur = ''; for (const w of t.split(' ')) { if ((cur + ' ' + w).trim().length > n) { out.push(cur.trim()); cur = w; } else cur += ` ${w}`; } if (cur.trim()) out.push(cur.trim()); return out; };
-  const L = wrap(ans, 26).slice(0, 3);
+  const L = wrap(ans, 19).slice(0, 5);   // the widest line that stays inside the bubble
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="330" height="216" viewBox="0 0 330 216"><image href="${DAD_PIC}" x="0" y="0" width="216" height="216"/>
   <rect x="150" y="20" width="172" height="${30 + L.length * 22}" rx="12" fill="${who === 'nook' ? '#e8fbff' : '#fffaf0'}" stroke="#1f2a44" stroke-width="2"/>
   ${L.map((t, i) => `<text x="236" y="${46 + i * 22}" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="15" fill="#1f2a44">${esc(t)}</text>`).join('')}</svg>`;

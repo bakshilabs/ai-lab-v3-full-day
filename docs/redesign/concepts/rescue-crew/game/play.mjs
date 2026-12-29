@@ -21,6 +21,7 @@
 //                     new game" (the briefing card again, in the tower room)
 // Every picture is written to pictures/<run>/ with a number, and pictures/<run>/sheet.jpg holds small copies of all of them in order.
 //   --port=9826       the port (8911 when not given)
+//   --site=http://localhost:9950/eco-town   plays the built site on a server that is already there, in place of docs/redesign
 // The ending begins with the creative play, My Rescue Command Centre: the invitation, three changes, one photograph and the leave button (from Part 2 stage 2).
 // A finished game opened again shows its three choices, and "Go to the map" leads to the valley map.
 // It serves docs/redesign on that port (or uses the server already there).
@@ -28,16 +29,17 @@ import { createRequire } from 'module'; import fs from 'fs'; import http from 'h
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
 const PORT = +((process.argv.find((a) => a.startsWith('--port=')) || '=8911').split('=')[1]), gameDir = path.resolve(here, '..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.wav': 'audio/wav' };
-let srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
-await new Promise((res) => { srv.once('error', () => { srv = null; res(); }); srv.listen(PORT, res); });
+const SITE = (process.argv.find((a) => a.startsWith('--site=')) || '').slice(7);
+let srv = SITE ? null : http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
+if (srv) await new Promise((res) => { srv.once('error', () => { srv = null; res(); }); srv.listen(PORT, res); });
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.findIndex((a) => a === k || a.startsWith(`${k}=`)); if (i < 0) return d; const a = argv[i]; return a.includes('=') ? a.split('=').slice(1).join('=') : argv[i + 1]; }, flag = (k) => argv.includes(k);
 const FROM = +opt('--from', 0), TO = +opt('--to', 6), [VW, VH] = String(opt('--size', '1280x720')).split('x').map(Number), RUN = opt('--run', `run-${Date.now()}`);
 const BACK = flag('--back'), CARELESS = flag('--careless'), QUESTIONS = flag('--questions'), CLOSINGS = flag('--closings');
 const out = path.join(here, 'pictures', RUN); if (fs.existsSync(out)) { console.log('the folder', RUN, 'is there already; choose a new name'); process.exit(2); } fs.mkdirSync(out, { recursive: true });
 const STATE = path.join(here, 'pictures', 'state.json');
-const GAME = `http://localhost:${PORT}/concepts/rescue-crew/game/index.html`;
+const GAME = `${SITE || `http://localhost:${PORT}`}/concepts/rescue-crew/game/index.html`;
 const LEVELS = ['0-the-big-snow', '1-triage-desk', '2-search-drone', '3-resource-board', '4-override-room', '5-crisis-command', '6-lanterns-on-the-hill'];
-const T0 = Date.now(), problems = [], shots = [], log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
+const T0 = Date.now(), missing = [], problems = [], shots = [], log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
 const fail = (m) => { problems.push(m); console.log('PROBLEM', m); };
 
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
@@ -48,7 +50,7 @@ await ctx.addInitScript(() => { const put = (m) => { try { (window.top.__rcError
 const page = await ctx.newPage(); page.setDefaultTimeout(60000);
 let pageErrors = 0; page.on('pageerror', (e) => { pageErrors++; fail(`page error: ${(e.stack || e.message).split('\n').slice(0, 3).join(' | ')}`); });
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
-page.on('response', (r) => { if (r.status() === 404) console.log('MISSING', r.url().replace(`http://localhost:${PORT}`, '')); });
+page.on('response', (r) => { if (r.status() === 404 && !/favicon/.test(r.url())) { missing.push(r.url()); fail(`missing file: ${r.url()}`); } });
 const sleep = (ms) => page.waitForTimeout(ms);
 let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(out, `${String(N).padStart(3, '0')}-${sub}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82, timeout: 120000 }).catch(() => {}); shots.push(f); return f; };
 let frameErrors = 0; const readErrors = async (where) => { const e = await page.evaluate(() => { const l = window.__rcErrors || []; window.__rcErrors = []; return l; }).catch(() => []);
@@ -257,5 +259,5 @@ try { const ok = shots.filter((f) => fs.existsSync(f)); const cells = ok.map((f)
   await sp.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 120000 }).catch(() => {});
   await sp.screenshot({ path: path.join(out, 'sheet.jpg'), type: 'jpeg', quality: 72, fullPage: true, timeout: 180000 }); console.log('sheet', path.join(out, 'sheet.jpg'), ok.length, 'pictures'); } catch (e) { console.log('no sheet:', e.message); }
 await b.close(); if (srv) srv.close();
-console.log('minutes per level', JSON.stringify(results)); console.log(`page errors: ${pageErrors}; errors inside the frames: ${frameErrors}; minutes: ${((Date.now() - T0) / 60000).toFixed(1)}`);
+console.log('minutes per level', JSON.stringify(results)); console.log(`page errors: ${pageErrors}; errors inside the frames: ${frameErrors}; missing files: ${missing.length}; minutes: ${((Date.now() - T0) / 60000).toFixed(1)}`);
 console.log(problems.length ? `${problems.length} problems:\n- ${problems.join('\n- ')}` : 'no problems'); process.exit(problems.length ? 1 : 0);

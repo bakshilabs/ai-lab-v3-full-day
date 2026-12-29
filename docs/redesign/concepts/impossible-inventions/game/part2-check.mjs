@@ -1,6 +1,6 @@
 // Proves the rewards and the ending of Impossible Inventions (PART-2-PLAN.md, section 10: checks 1 to 7, 10 and 11), each as a named check. Checks 8 and 9, which
 // belong to the Invention Workshop, are in ../levels/7-invention-workshop/play.mjs.
-//   NODE_PATH=$(npm root -g) node game/part2-check.mjs [--size=1366x768] [--pictures=<folder>] [--only=<letters>] [--port=<number>]
+//   NODE_PATH=$(npm root -g) node game/part2-check.mjs [--size=1366x768] [--pictures=<folder>] [--only=<letters>] [--port=<number>] [--site=http://127.0.0.1:9935/eco-town, another copy such as the built site]
 // The states of the device are set by hand, so that nothing has to be played through. What the straight and the careless whole plays earned is read from
 // pictures/earned-straight.json and pictures/earned-careless.json, which play.mjs writes. It serves docs/redesign on the port given, or on the first free port from 9580 to 9589.
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -23,7 +23,7 @@ for (const f of [REWARDS.picture, REWARDS.small, REWARDS.cover, REWARDS.fact.pic
 // ---- the browser ----
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.wav': 'audio/wav', '.webp': 'image/webp' };
 let srv, PORT = +args.port || 9580; for (const last = PORT + 10; PORT < last; PORT++) { srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }); if (await new Promise((y) => { srv.once('error', () => y(false)); srv.listen(PORT, '127.0.0.1', () => y(true)); })) break; }
-const GAME = `http://127.0.0.1:${PORT}/concepts/impossible-inventions/game/index.html`, LEVEL = `http://127.0.0.1:${PORT}/concepts/impossible-inventions/levels/6-prize-giving/index.html`, BLANK = GAME.replace('index.html', 'game.css');
+const SITE = args.site || `http://127.0.0.1:${PORT}`, GAME = `${SITE}/concepts/impossible-inventions/game/index.html`, LEVEL = `${SITE}/concepts/impossible-inventions/levels/6-prize-giving/index.html`, BLANK = GAME.replace('index.html', 'game.css');
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] }), ctx = await b.newContext({ viewport: { width: VW, height: VH } }), page = await ctx.newPage(); page.setDefaultTimeout(120000);
 const errors = [], missing = [], seenText = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('response', (r) => { if (r.status() === 404 && !/favicon/.test(r.url())) missing.push(r.url().replace(/.*concepts/, '')); });
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) errors.push(m.text().slice(0, 200)); });

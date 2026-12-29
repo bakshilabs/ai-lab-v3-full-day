@@ -3,15 +3,17 @@
 //   ... --size 1366x768    one size only;   ... --only 4,5   these checks only (the sweep of words, errors and files always runs)
 // Check 1 reads pictures/earned.json, the discoveries that the last whole `play.mjs --from ... --to 5` earned. Where a check only needs a level to have ended, the message
 // that the level sends is sent from inside its own frame; the buttons themselves are pressed with the mouse. The real presses inside the levels are play.mjs's.
+//   --site <games/ecotown/dist>   checks the built site in place of docs/redesign; --out <folder>  the folder under pictures/
 // The pictures go to pictures/part2-check-<time>/. Port 9645, or the next free one, or --port.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 import { DISCOVERIES } from '../house/discoveries.js';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, SIZES = opt('--size', '1280x720,1366x768').split(',').map((s) => s.split('x').map(Number)), ONLY = opt('--only', '');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.json': 'application/json' };
-const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
+const SITE = process.argv.includes('--site') ? path.resolve(process.argv[process.argv.indexOf('--site') + 1]) : '';   // the built site, served in place of docs/redesign
+const srv = http.createServer((q, r) => { const f = path.join(SITE || root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(SITE || root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 let port = +opt('--port', 9645); await new Promise((res) => { srv.once('listening', res); srv.on('error', (e) => { if (e.code === 'EADDRINUSE' && port < 9649 && !args.includes('--port')) srv.listen(++port); else throw e; }); srv.listen(port); });
-const URL0 = `http://localhost:${port}/concepts/operation-surprise/game/index.html`, out = path.join(here, 'pictures', `part2-check-${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}`); fs.mkdirSync(out, { recursive: true });
+const URL0 = `http://localhost:${port}/${SITE ? 'eco-town/' : ''}concepts/operation-surprise/game/index.html`, out = path.join(here, 'pictures', opt('--out', ''), `part2-check-${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}`); fs.mkdirSync(out, { recursive: true });
 let bad = 0, good = 0; const say = (v, what, more = '') => { if (v) good++; else bad++; console.log(`${v ? 'ok  ' : 'FAIL'} ${what}${more ? ` (${more})` : ''}`); };
 const b = await chromium.launch({ timeout: 180000, args: process.platform === 'darwin' ? ['--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const LONG = { timeout: 600000, polling: 150 };

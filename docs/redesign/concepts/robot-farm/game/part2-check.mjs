@@ -4,7 +4,7 @@
 // so "just below 75" is 70. Pictures go to pictures/<run>/; a folder that exists is refused. It serves docs/redesign on a free port from 9570 to 9579, or on the port given.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 import { DISCOVERIES as D, REWARDS as R, KEYS } from './rewards-data.js'; import { READY } from '../farm/record.js';
-const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..'), folder = path.relative(root, here).split(path.sep).join('/');
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), source = path.resolve(here, '../../..'), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : source, folder = path.relative(source, here).split(path.sep).join('/');   // SITE_ROOT: serve the built site (games/ecotown/dist/eco-town) instead of docs/redesign
 const opt = (k, d) => { const a = process.argv, i = a.findIndex((x) => x === `--${k}` || x.startsWith(`--${k}=`)); return i < 0 ? d : a[i].includes('=') ? a[i].slice(k.length + 3) : a[i + 1]; };
 const [W, H] = opt('size', '1280x720').split('x').map(Number), out = path.join(here, 'pictures', opt('run', `part2-check-${Date.now()}`)), only = opt('only', 'words,1,2,3,4,5,6,7').split(',');
 if (fs.existsSync(out)) { console.log('that run folder exists already; give a new --run'); process.exit(2); } fs.mkdirSync(out, { recursive: true });

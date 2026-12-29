@@ -5,6 +5,7 @@
 //                                  then the pointer rested on the nurse
 //   node play.mjs --from 3 --to 4  plays only the levels from position 3 to position 4 of that order (1 is the opening), with the ready-made record before them
 //   node play.mjs --from 7           the ending alone, with the whole ledger of the sample path, for the other window size (--size 1366x768)
+//   node play.mjs --from 8           only what follows the ending: the levels played again from the map, the locked sign and the nurse
 //   node play.mjs --size 1024x768  another window (the default is 1280x720, so a level has 1280x680 under the bar of the game)
 //   node play.mjs --journey        plays the bus ride of the opening too (it is left out by default with ?journey=off, because it takes long on this machine)
 // It serves docs/redesign on port 9571 with its own server and uses the pre-installed Playwright Chromium with software WebGL. It saves a picture of the map
@@ -219,7 +220,8 @@ console.log(`whole game: moveOn ${sum('moveOn')}, decisions ${sum('decisions')},
 for (const [name, c] of levelCounts) console.log(`   ${name}: ${JSON.stringify(c)}`);
 console.log(`levels played: ${JSON.stringify(g.played)}; the whole run took ${Math.round((Date.now() - t00) / 60000)} minutes on this machine`);
 
-if (from === 1 && to === 7) { const all = sumOf(await ledger(p)); console.log(`   the whole play ends at ${all}`); if (all !== 90) problems.push(`the whole play ends at ${all} and not at 90`);
+if (from === 8 || (from === 1 && to === 7)) { const all = sumOf(await ledger(p)); if (from === 1) { console.log(`   the whole play ends at ${all}`); if (all !== 90) problems.push(`the whole play ends at ${all} and not at 90`); }
+  await p.waitForFunction(() => window.game.mapShown >= 1 && !window.game.arriving && window.game.playing < 0, null, { timeout: T }); shown = await p.evaluate(() => window.game.mapShown);   // the ending with the creative play shows the map a different number of times
   // Landing Pads again from the map: the pads go to 1, 3 and 7 and are kept; the map must show the pad moved
   await clickSign(p, 2); await play(p, 2, 2, (q, ctx) => LEVEL[2](q, ctx, [[1, 3, 7]])); await mapShot(p, 'after-landing-pads-again');
   const pads = await p.evaluate(() => JSON.parse(localStorage.getItem('skyroutes.v1')).pads); console.log(`   pads after playing again: ${JSON.stringify(pads)} ${JSON.stringify(pads) === '[1,3,7]' ? '(right)' : '(NOT 1, 3 and 7)'}`); const shownPads = await p.evaluate(() => window.game.padsShown()); console.log(`   pads on the map: ${JSON.stringify(shownPads)} ${JSON.stringify(shownPads) === '[1,3,7]' ? '(the newest choice)' : '(NOT the newest choice)'}`);

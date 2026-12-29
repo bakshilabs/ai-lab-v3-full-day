@@ -2,10 +2,10 @@
 //   NODE_PATH=$(npm root -g) node <this folder>/part2-check.mjs --run=p1 [--size=1366x768] [--only=words,1,2,3,4,5,6,7,8,9] [--port=9620]
 // It sets the device's memory by hand and opens the game at the place to be checked; the whole game is played by play.mjs and careless.mjs. Every discovery is worth
 // 5 or 10, so "just below 75" is 70. Pictures go to pictures/part2-stage1/<run>/, or to pictures/<run>/ when the run
-// has a folder in its name. It serves docs/redesign on the first free port of ten, from 9620 or from the port given.
+// has a folder in its name. It serves docs/redesign on the first free port of ten, from 9620 or from the port given; with SITE_ROOT it serves that folder (the built site, games/ecotown/dist/eco-town).
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 import { DISCOVERIES as D, REWARDS as R, KEYS } from './rewards-data.js'; import { fullWorld } from '../island/sample.js';
-const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..'), folder = path.relative(root, here).split(path.sep).join('/');
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), src = path.resolve(here, '../../..'), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : src, folder = path.relative(src, here).split(path.sep).join('/');
 const opt = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const { WORDS } = await import('../../explorer/words-written.js').then((m) => ({ WORDS: Object.values(m).find((v) => v && v['W-concept-power']) })), IDEA = WORDS['W-concept-power'];   // the shared label of the AI idea
 const [W, H] = opt('size', '1280x720').split('x').map(Number), RUN = opt('run', 'check'), out = path.join(here, 'pictures', RUN.includes('/') ? RUN : `part2-stage1/${RUN}`), only = opt('only', 'words,1,2,3,4,5,6,7,8,9').split(','); fs.mkdirSync(out, { recursive: true });

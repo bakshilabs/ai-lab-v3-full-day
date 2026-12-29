@@ -23,6 +23,7 @@
 // Every picture is written to pictures/<run>/ with a number, and pictures/<run>/sheet.jpg holds small copies of all of them in order.
 // The ending begins with a short visit to the Festival Studio: the invitation, one change in each of its four tabs, a walk, and "I've finished for now".
 // It serves docs/redesign on port 8907, or on the one of --port=N (or uses the server already there).
+//   --site=<address>  plays the built site instead: the address of the folder that holds concepts/, for example http://localhost:9930/eco-town
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
 const PORT = +(process.argv.find((a) => a.startsWith('--port=')) || '--port=8907').slice(7), gameDir = path.resolve(here, '..');
@@ -34,7 +35,7 @@ const FROM = +opt('--from', 0), TO = +opt('--to', 6), [VW, VH] = String(opt('--s
 const BACK = flag('--back'), CARELESS = flag('--careless'), QUESTIONS = flag('--questions'), CLOSINGS = flag('--closings'), ENDING = flag('--ending'), ALONE = QUESTIONS || CLOSINGS || ENDING;
 const out = path.join(here, 'pictures', RUN); if (fs.existsSync(out)) { console.log('the folder', RUN, 'is there already; choose a new name'); process.exit(2); } fs.mkdirSync(out, { recursive: true });
 const STATE = path.join(here, 'pictures', 'state.json');
-const GAME = `http://localhost:${PORT}/concepts/festival-frenzy/game/index.html`;
+const SITE = String(opt('--site', `http://localhost:${PORT}`)).replace(/\/$/, ''), GAME = `${SITE}/concepts/festival-frenzy/game/index.html`;
 const LEVELS = ['0-opening', '1-swipe-the-line-up', '2-for-you-festival', '3-the-bubble', '4-go-viral', '5-fake-out', '6-finale'];
 const T0 = Date.now(), problems = [], shots = [], log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
 const fail = (m) => { problems.push(m); console.log('PROBLEM', m); };
@@ -44,7 +45,7 @@ const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
 const page = await ctx.newPage(); page.setDefaultTimeout(180000);   // three minutes: the cloud machine is shared with other renders and a step can take longer than one
 let pageErrors = 0; page.on('pageerror', (e) => { pageErrors++; fail(`page error: ${(e.stack || e.message).split('\n').slice(0, 3).join(' | ')}`); });
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
-page.on('response', (r) => { if (r.status() === 404) console.log('MISSING', r.url().replace(`http://localhost:${PORT}`, '')); });
+let missing = 0; page.on('response', (r) => { if (r.status() === 404 && !/favicon/.test(r.url())) { missing++; console.log('MISSING', r.url()); } });
 const sleep = (ms) => page.waitForTimeout(ms);
 let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(out, `${String(N).padStart(3, '0')}-${sub}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); shots.push(f); return f; };
 
@@ -204,5 +205,5 @@ try { const ok = shots.filter((f) => fs.existsSync(f)); const cells = ok.map((f)
   await sp.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 120000 }).catch(() => {});
   await sp.screenshot({ path: path.join(out, 'sheet.jpg'), type: 'jpeg', quality: 72, fullPage: true, timeout: 180000 }); console.log('sheet', path.join(out, 'sheet.jpg'), ok.length, 'pictures'); } catch (e) { console.log('no sheet:', e.message); }
 await b.close(); if (srv) srv.close();
-console.log('minutes per level', JSON.stringify(results)); console.log(`page errors: ${pageErrors}; minutes: ${((Date.now() - T0) / 60000).toFixed(1)}`);
+console.log('minutes per level', JSON.stringify(results)); console.log(`page errors: ${pageErrors}; missing files: ${missing}; minutes: ${((Date.now() - T0) / 60000).toFixed(1)}`);
 console.log(problems.length ? `${problems.length} problems:\n- ${problems.join('\n- ')}` : 'no problems'); process.exit(problems.length ? 1 : 0);

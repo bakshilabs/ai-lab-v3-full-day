@@ -8,6 +8,9 @@
 //   --records         the map with a full record, an empty record and one with a level skipped, at four sizes (pictures/records/)
 //   --sizes           the first screen of every level inside the game at four sizes (pictures/sizes/)
 //   --speed 2         passes ?speed=2 to the levels (for the live evenings of Grid Balancer)
+//   --plain           leaves the glow out, which is quicker on a machine without a graphics card
+//   --gap 600         leaves that many milliseconds free between two drawings, so that presses are not held back on a slow machine (as in creative-play.mjs);
+//                     the long drags then also take fewer steps
 //   --sheet           makes the contact sheets again from the pictures already saved
 // The device memory (localStorage) is carried from one run to the next in pictures/state.json, with the counts so far.
 // Port 8838, with its own web server that it stops at the end.
@@ -15,7 +18,7 @@ import { createRequire } from 'module'; import fs from 'fs'; import http from 'h
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');   // SITE_ROOT: serve the built site (games/ecotown/dist/eco-town) instead of docs/redesign
 const PORT = +process.env.PORT || 8838, args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
 const SLOW = +process.env.SLOW || 1;   // SLOW: multiplies every waiting limit of this script, for a slow machine with software 3D (for example SLOW=20)
-const FROM = +opt('--from', 0), TO = +opt('--to', FROM), SPEEDQ = opt('--speed', ''), BACK = has('--back'), CARELESS = has('--careless'), RECORDS = has('--records'), SIZES = has('--sizes'), SHEET = has('--sheet');
+const FROM = +opt('--from', 0), TO = +opt('--to', FROM), SPEEDQ = opt('--speed', ''), BACK = has('--back'), CARELESS = has('--careless'), RECORDS = has('--records'), SIZES = has('--sizes'), SHEET = has('--sheet'), GAP = +opt('--gap', 0);
 // --size 1024x768: the size of the window for an ordinary run (1280 by 720 when not given). --proof: a few extra pictures that PROUD-PLAN.md's
 // round 1 asks for (the last second of the ride, the day cards while they can be chosen, Battery Boss as Florence's second sentence arrives, a
 // lightning strike in each window of Blackout Challenge, the close view of the jars, the debrief board two seconds after it settles)
@@ -174,7 +177,7 @@ const PATH = {
     // (backlog plan section 9) the street's page waits for "Next" before the bead can be dragged; after all 24 lanterns are lit the level shows its own
     // "Next", and after the third flag Florence's sentence waits for one "Next" (both are pressed by H.step)
     await H.insAll('Demand Detective, the first page', 20); await sleep(600);
-    const bead = async (toHour, steps = 120) => { const b = await H.box('#bead'), rr = await L.f.locator('#rail').boundingBox(); const tx = rr.x + rr.width * toHour / 24; await page.mouse.move(b[0], b[1], { steps: 4 }); await page.mouse.down(); for (let k = 1; k <= steps; k++) { await page.mouse.move(b[0] + (tx - b[0]) * k / steps, b[1]); await sleep(16); } await page.mouse.up(); await sleep(400); };
+    const bead = async (toHour, steps = 120) => { if (GAP) steps = Math.ceil(steps / 4); const b = await H.box('#bead'), rr = await L.f.locator('#rail').boundingBox(); const tx = rr.x + rr.width * toHour / 24; await page.mouse.move(b[0], b[1], { steps: 4 }); await page.mouse.down(); for (let k = 1; k <= steps; k++) { await page.mouse.move(b[0] + (tx - b[0]) * k / steps, b[1]); await sleep(16); } await page.mouse.up(); await sleep(400); };
     const lantern = (i) => H.pc((k) => window.pc.lantern(k), i), place = (n) => H.box(`.pring[aria-label="${n}"]`);
     if (PROOF) { await bead(7.0, 40); await sleep(900); await shot(page, 'proof-demand-7am-people-in-windows'); }   // PROUD-PLAN round 2, item 6
     await bead(19.2, 160); await sleep(600); await shot(page, 'demand-dragged-to-the-evening'); await bead(23.9, 40); await bead(0.5, 60); await sleep(500); await shot(page, 'demand-all-lanterns-lit'); await H.step('flags'); await sleep(700);
@@ -336,10 +339,11 @@ async function reveals(page) { await page.waitForSelector('.ms-sheet', { timeout
 // ---- a run of the game: open the page, play levels FROM to TO, keep the state ------------------------------------------------------------------
 // --voice: the page is given the pretend voice of the read-aloud checks, so that the speaker buttons show in the pictures
 async function openGame(query = '', storage = null, size = [1280, 720]) { const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+  if (GAP) await ctx.addInitScript((gap) => { const raf = window.requestAnimationFrame.bind(window); let list = [], on = false, n = 0; const run = (t) => { const l = list; list = []; on = false; for (const [, cb] of l) cb(t); if (list.length) go(); }, go = () => { if (on) return; on = true; setTimeout(() => raf(run), gap); }; window.requestAnimationFrame = (cb) => { list.push([++n, cb]); go(); return n; }; window.cancelAnimationFrame = (id) => { list = list.filter((q) => q[0] !== id); }; }, GAP);
   if (has('--voice')) { const v = await import('../../explorer/speak/serve.mjs'); await ctx.addInitScript(v.pretend, { voices: v.VOICES, ms: 600, late: 0 }); } const page = await ctx.newPage(); page.setDefaultTimeout(30000 * SLOW);
   page.on('pageerror', (e) => fail(`page error: ${e.message} ${(e.stack || '').split('\n').slice(1, 4).join(' | ')}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
   await page.addInitScript((s) => { try { if (!sessionStorage.getItem('pc-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('pc-loaded', '1'); } } catch (e) { /* none */ } }, storage || {});
-  await page.goto(`${GAME}?fx=on${SPEEDQ ? `&speed=${SPEEDQ}` : ''}${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); return { ctx, page }; }
+  await page.goto(`${GAME}?${has('--plain') ? 'plain=1' : 'fx=on'}${SPEEDQ ? `&speed=${SPEEDQ}` : ''}${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); return { ctx, page }; }
 async function sheetOf(dir, to, cols = 6) { const files = fs.readdirSync(dir).filter((f) => /\.jpg$/.test(f) && !/sheet/.test(f)).sort(); if (!files.length) return; const W = 376;
   const pg = await (browser || await chromium.launch()).newPage({ viewport: { width: cols * (W + 6) + 6, height: 400 } });
   await pg.setContent(`<body style="margin:0;background:#1f2a44;font:600 13px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(${cols},${W}px);gap:6px;padding:6px">${files.map((f) => `<figure style="margin:0"><img style="width:${W}px;display:block" src="data:image/jpeg;base64,${fs.readFileSync(path.join(dir, f)).toString('base64')}"><figcaption style="padding:2px">${f.replace('.jpg', '')}</figcaption></figure>`).join('')}</div></body>`);

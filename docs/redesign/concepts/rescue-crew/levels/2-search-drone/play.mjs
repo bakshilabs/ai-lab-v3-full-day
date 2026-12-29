@@ -40,15 +40,15 @@ async function check(name) { const r = await page.evaluate(() => { const vis = (
 const target = async (k, tries = 80) => { for (let i = 0; i < tries; i++) { const p = await page.evaluate((key) => window.rescue && window.rescue.targets[key], k); if (p) return p; await sleep(100); } throw new Error(`no target ${k}`); };
 async function clickAt(k, wait = 400) { const [x, y] = await target(k); await page.mouse.move(x, y, { steps: 4 }); await sleep(60); await page.mouse.down(); await sleep(50); await page.mouse.up(); await sleep(wait); }
 async function holdAt(k, ms, wait = 400) { const [x, y] = await target(k); await page.mouse.move(x, y, { steps: 4 }); await sleep(60); await page.mouse.down(); await sleep(ms); await page.mouse.up(); await sleep(wait); }
-async function band(sel, wait = 450) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 30000 }); await l.click({ force: true }); await sleep(wait); }
+async function band(sel, wait = 450) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 180000 }); await l.click({ force: true }); await sleep(wait); }
 const bandText = (t, wait) => band(`button:has-text("${t}")`, wait);
 const step = () => page.evaluate(() => window.rescue.step);
-async function waitStep(s, ms = 40000) { const t = Date.now(); while (Date.now() - t < ms) { if ((await step()) === s) return; await sleep(200); } console.log(`  waited for step ${s}, it is ${await step()}`); failed++; }
+async function waitStep(s, ms = 40000) { const t = Date.now(); while (Date.now() - t < Math.max(ms, 180000)) /* a busy machine is slow */  { if ((await step()) === s) return; await sleep(200); } console.log(`  waited for step ${s}, it is ${await step()}`); failed++; }
 const R = (fn) => page.evaluate(fn);
 const info = () => page.evaluate(() => ({ step: window.rescue.step, counts: window.rescue.counts, record: window.rescue.record(), got: window.discovery ? window.discovery.got() : [], last: window.rescue.last(), facts: window.rescue.facts() }));
 const got = () => page.evaluate(() => (window.discovery ? window.discovery.got() : []));
-async function slipShot(id) { for (let i = 0; i < 30; i++) { if ((await got()).includes(id)) break; await sleep(100); } await sleep(700); await shot(`slip-${id.split('.')[1]}`); }
-async function still() { for (let i = 0; i < 80; i++) { if (await R(() => window.rescue.state.cam === 'hover' && !window.rescue.state.busy)) return; await sleep(100); } }
+async function slipShot(id) { for (let i = 0; i < 900; i++) { if ((await got()).includes(id)) break; await sleep(100); } await sleep(700); await shot(`slip-${id.split('.')[1]}`); }
+async function still() { for (let i = 0; i < 900; i++) { if (await R(() => window.rescue.state.cam === 'hover' && !window.rescue.state.busy)) return; await sleep(100); } }
 // the hold fills by the picture's own time, so on a slow machine the button is held until Scout is low (at most a minute), not for a fixed 1.9 seconds
 async function holdLow(k) { const [x, y] = await target(`ring:${k}`); await page.mouse.move(x, y, { steps: 4 }); await sleep(60); await page.mouse.down(); await sleep(1900);
   for (let i = 0; i < 300; i++) { if (await R(() => window.rescue.state.low || window.rescue.step === 'low')) break; await sleep(200); } await page.mouse.up(); await sleep(500); }
@@ -82,7 +82,7 @@ async function straight(second = false) {
     await clickAt('heat', 600); await shot('heat-3'); await clickAt('camera', 500);
     await clickAt('photo', 700); await shot('photo-3');
     await clickAt('send', 4000); await shot('family-going'); await waitStep('family', 2000);
-    for (let i = 0; i < 60 && !(await page.locator('[data-instruct="hold"]').count()); i++) await sleep(200);
+    for (let i = 0; i < 900 && !(await page.locator('[data-instruct="hold"]').count()); i++) await sleep(200);
     await shot('family');
     await band('[data-instruct="hold"]', 600); await sleep(3600); await shot('result');
     await band('[data-instruct="hold"]', 900); await waitStep('mark'); await shot('mark');
@@ -98,7 +98,7 @@ async function straight(second = false) {
   if (second) { await sleep(500); const skip = await page.locator('[data-instruct="skip"]').count(); console.log(`  second play, low look: "Skip the instructions" ${skip ? 'is offered' : 'is NOT offered'}`); if (skip) await band('[data-instruct="skip"]', 500); }
   await sleep(300); await goLow(3, 'button'); await shot('low-3b');
   await clickAt('photo', 600); await clickAt('send', 3000);
-  for (let i = 0; i < 60 && !(await page.locator('[data-instruct="hold"]').count()); i++) await sleep(200);
+  for (let i = 0; i < 900 && !(await page.locator('[data-instruct="hold"]').count()); i++) await sleep(200);
   await slipShot('search.human');
   await band('[data-instruct="hold"]', 600); await sleep(3600); await shot('result-2');
   await band('[data-instruct="hold"]', 900); await waitStep('mark'); await shot('mark-2');

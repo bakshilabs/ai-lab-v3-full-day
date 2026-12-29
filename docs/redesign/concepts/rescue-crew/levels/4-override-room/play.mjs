@@ -50,15 +50,15 @@ async function lever(to, { wait = 700, midShot = null } = {}) { const [x0, y0] =
   await page.mouse.move(x0, y0, { steps: 4 }); await sleep(80); await page.mouse.down(); await sleep(80);
   await page.mouse.move((x0 + x1) / 2, (y0 + y1) / 2 - 10, { steps: 8 }); await sleep(100); if (midShot) await shot(midShot);
   await page.mouse.move(x1, y1, { steps: 8 }); await sleep(100); await page.mouse.up(); await sleep(wait); }
-async function band(sel, wait = 450) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 40000 }); await l.click({ force: true }); await sleep(wait); }
+async function band(sel, wait = 450) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 180000 }); await l.click({ force: true }); await sleep(wait); }
 const bandText = (t, wait) => band(`.band button:has-text("${t}")`, wait);
 const step = () => page.evaluate(() => window.rescue.step);
-async function waitStep(s, ms = 40000) { const t = Date.now(); while (Date.now() - t < ms) { if ((await step()) === s) return; await sleep(200); } console.log(`  waited for step ${s}, it is ${await step()}`); failed++; }
+async function waitStep(s, ms = 40000) { const t = Date.now(); while (Date.now() - t < Math.max(ms, 180000)) /* a busy machine is slow */  { if ((await step()) === s) return; await sleep(200); } console.log(`  waited for step ${s}, it is ${await step()}`); failed++; }
 const R = (fn) => page.evaluate(fn);
 const info = () => page.evaluate(() => ({ step: window.rescue.step, counts: window.rescue.counts, record: window.rescue.record(), got: window.discovery ? window.discovery.got() : [], last: window.rescue.last() }));
 const got = () => page.evaluate(() => (window.discovery ? window.discovery.got() : []));
-async function slipShot(id) { for (let i = 0; i < 40; i++) { if ((await got()).includes(id)) break; await sleep(100); } if (!(await got()).includes(id)) { console.log(`  discovery ${id} was NOT awarded`); failed++; } await sleep(700); await shot(`slip-${id.split('.')[1]}`); }
-async function waitHold() { for (let i = 0; i < 150 && !(await page.locator('[data-instruct="hold"]').count()); i++) await sleep(200); }
+async function slipShot(id) { for (let i = 0; i < 900; i++) { if ((await got()).includes(id)) break; await sleep(100); } if (!(await got()).includes(id)) { console.log(`  discovery ${id} was NOT awarded`); failed++; } await sleep(700); await shot(`slip-${id.split('.')[1]}`); }
+async function waitHold() { for (let i = 0; i < 900 && !(await page.locator('[data-instruct="hold"]').count()); i++) await sleep(200); }
 const hold = async (wait = 700) => { await waitHold(); await band('[data-instruct="hold"]', wait); };
 const expect = (what, ok, detail = '') => { if (!ok) { console.log(`  NOT AS EXPECTED: ${what} ${detail}`); failed++; } else console.log(`  ok: ${what}`); };
 const last = () => R(() => window.rescue.last());

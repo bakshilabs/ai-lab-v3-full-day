@@ -5,7 +5,8 @@
 // It never clears a folder: give each run an --out of its own.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 import { SPARE, paint } from './spare.mjs'; import { pretend, VOICES } from '../../explorer/speak/serve.mjs';
-const { chromium } = createRequire(import.meta.url)('playwright'), HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../../..'), arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
+// SITE_ROOT: serve the built site (games/ecotown/dist/eco-town) instead of docs/redesign, as play.mjs does
+const { chromium } = createRequire(import.meta.url)('playwright'), HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(process.env.SITE_ROOT || path.join(HERE, '../../..')), arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const [W, H] = arg('size', '1280x720').split('x').map(Number), PORT = +arg('port', 9780), OUT = path.resolve(HERE, arg('out', `pictures/part2-stage2/w${W}`)); fs.mkdirSync(OUT, { recursive: true });
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', T[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT, '127.0.0.1'); await new Promise((ok) => srv.once('listening', ok));

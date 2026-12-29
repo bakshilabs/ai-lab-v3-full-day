@@ -12,6 +12,10 @@
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');   // SITE_ROOT: serve the built site (games/ecotown/dist/eco-town) instead of docs/redesign
 const PORT = +process.env.PORT || 8818, args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const FAST = !!process.env.FAST;   // FAST=1: the farm's big 3D picture is drawn only while a picture is being taken; everything else (time, words, buttons, the mouse) runs as always. For a machine without a graphics card
+const SKIPDRAW = () => { if (!/\/robot-farm\//.test(location.pathname)) return; for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const P = WebGL2RenderingContext.prototype, was = P[k]; P[k] = function (...a) { const c = this.canvas; if (!window.__draw && c.isConnected && c.width * c.height > 200000) return; return was.apply(this, a); }; } };
+const drawing = async (page, on) => { if (!FAST) return; for (const f of page.frames()) await f.evaluate((v) => { window.__draw = v; return v ? new Promise((res) => { let n = 3; const go = () => (--n ? requestAnimationFrame(go) : res()); requestAnimationFrame(go); setTimeout(res, 60000); }) : 0; }, on).catch(() => {}); };
+const GAP = +process.env.GAP || 0;   // GAP: leaves that many milliseconds free between two drawings (for example GAP=600), so that presses are not held back on a slow machine (as in creative-play.mjs)
 const SLOW = +process.env.SLOW || 1;   // SLOW: multiplies every waiting limit of this script, for a slow machine with software 3D (for example SLOW=20). QUERY: what the game's address ends with instead of fx=on (for example QUERY='plain&speed=3')
 // an option this script does not know stops it before anything is opened or any picture or pictures/state.json is replaced (a run with an unknown
 // "--careless" once played from a fresh start and replaced the saved state, 8 Dec 2026)
@@ -84,7 +88,7 @@ async function pressCheck(page, name) { const a = await page.evaluate(PRESSCHECK
   pressLog.push({ name, ...all }); log(`next on ${name}: ${all.next.length} [${all.next.join(' | ')}]${all.clipped.length ? ` CLIPPED ${all.clipped.join('; ')}` : ''}`);
   if (all.note) fail(`${name}: the placeholder note is shown`); for (const g of all.glow) fail(`${name}: a glow or animation on a pressable thing: ${g}`);
   try { fs.appendFileSync(path.join(PICS, 'next-log.jsonl'), JSON.stringify({ name, ...all }) + '\n'); } catch (e) { /* none */ } }
-async function shot(page, name, words = true) { shotN++; const f = path.join(PLAY, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82, timeout: 30000 * SLOW }); log('picture', path.basename(f)); await pressCheck(page, name); if (words) await checkWords(page, name); }
+async function shot(page, name, words = true) { shotN++; const f = path.join(PLAY, `${String(shotN).padStart(3, '0')}-${name}.jpg`); await drawing(page, true); await page.screenshot({ path: f, type: 'jpeg', quality: 82, timeout: 30000 * SLOW }); await drawing(page, false); log('picture', path.basename(f)); await pressCheck(page, name); if (words) await checkWords(page, name); }
 
 // ---- the frame of the level being played, and the mouse in it -----------------------------------------------------------------------------
 const frameOf = (page) => page.frames().find((f) => f !== page.mainFrame() && /\/levels\//.test(f.url())) || null;
@@ -166,7 +170,7 @@ async function home(page, H, i) { const words = i === 0 ? NEXT0 : NEXT; const t0
   if ([1, 4, 5, 6].includes(i)) await measures(page, `map-after-${NAMES[i]}`);   // (closing the open items, A)
   // (proud plan M4) after Water Predictor (the last summer map, every robot at work) and on the finished night map: a second picture four seconds
   // later, with where each walker stood in both, so that the farm can be seen going about its work
-  if (i === 4 || i === 6) { const w0 = await page.evaluate(() => window.game.walkers()); await sleep(4000 * SLOW);   /* the map moves its walkers by at most 0.1 s a frame, so a slow page needs SLOW times as long for 4 s of walking */ const w1 = await page.evaluate(() => window.game.walkers()); await shot(page, `map-after-${NAMES[i]}-4-seconds-later`);
+  if (i === 4 || i === 6) { const w0 = await page.evaluate(() => window.game.walkers()), t0 = Date.now(); let w1; const went = (n) => { const a = w0.find((w) => w.name === n), b = w1.find((w) => w.name === n); return !a || !b || Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) >= 3; }; do { await sleep(4000); w1 = await page.evaluate(() => window.game.walkers()); } while (!(went('fern') && went('nell')) && Date.now() - t0 < 4000 * SLOW);   /* the map moves its walkers by at most 0.1 s a frame, so a slow page may need SLOW times as long for 4 s of walking; they walk to and fro, so it looks every 4 s */ await shot(page, `map-after-${NAMES[i]}-4-seconds-later`);
     log('walkers (name, on, part of the path, screen place then and 4 s later):', w0.map((w, k) => `${w.name} ${w.on ? 'on' : 'off'} ${w.clip}${w.why ? ` (meets ${w.why})` : ''} [${w.at}] -> [${w1[k] ? w1[k].at : '?'}]`).join('; '));
     for (const [k, w] of w0.entries()) if (w.on && w.clip > 0 && !w.name.startsWith('hen') && w1[k] && Math.hypot(w.at[0] - w1[k].at[0], w.at[1] - w1[k].at[1]) < 1) log(`note: ${w.name} stood in the same place in both pictures`);
     // (closing the open items, A) on the map after Water Predictor: Fern clip 1 and Nell clip 0.9 or more, each with no sign named, each moved 3 pixels or more
@@ -371,6 +375,8 @@ const PATH = {
 // ---- a part of the game: open the page, play levels FROM to TO, keep the state ------------------------------------------------------------------
 async function openGame(query = '', storage = null) { const ctx = await browser.newContext({ viewport: { width: SIZE[0], height: SIZE[1] } }), page = await ctx.newPage();
   page.on('pageerror', (e) => fail(`page error: ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fail(`console error: ${m.text().slice(0, 200)}`); });
+  if (FAST) await ctx.addInitScript(SKIPDRAW);
+  if (GAP) await ctx.addInitScript((gap) => { const raf = window.requestAnimationFrame.bind(window); let list = [], on = false, n = 0; const run = (t) => { const l = list; list = []; on = false; for (const [, cb] of l) cb(t); if (list.length) go(); }, go = () => { if (on) return; on = true; setTimeout(() => raf(run), gap); }; window.requestAnimationFrame = (cb) => { list.push([++n, cb]); go(); return n; }; window.cancelAnimationFrame = (id) => { list = list.filter((q) => q[0] !== id); }; }, GAP);
   await page.addInitScript((s) => { try { if (!sessionStorage.getItem('rf-loaded') && window.top === window) { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('rf-loaded', '1'); } } catch (e) { /* none */ } }, storage || (FROM === 0 && !BACK ? {} : state.storage));
   await page.goto(`${GAME}?${process.env.QUERY || 'fx=on'}${query}`); await page.waitForFunction(() => window.game, null, { timeout: 60000 * SLOW }); return { ctx, page }; }
 

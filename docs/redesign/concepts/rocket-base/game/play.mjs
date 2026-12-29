@@ -33,14 +33,16 @@ const require = createRequire('/'), { chromium } = require('playwright'), here =
 const folder = path.relative(root, here).split(path.sep).join('/'), gameDir = path.resolve(here, '..');
 const { measureSheet } = await import(path.join(here, '../../debrief/one-sheet-check.mjs'));
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.wav': 'audio/wav' };
-const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
+// --site <folder>   the built site (games/ecotown/dist) is served and played in place of docs/redesign; the levels' scripts are still read from here
+const SITE = (process.argv.join('\n').match(/--site[=\n]([^\n]+)/) || [])[1], served = SITE ? path.resolve(SITE) : root, UNDER = SITE ? 'eco-town/' : '';
+const srv = http.createServer((q, r) => { const f = path.join(served, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(served) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 const PORT0 = +((process.argv.join(' ').match(/--port[ =](\d+)/) || [])[1] || 8912); let PORT = PORT0; for (;;) { const ok = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (ok) break; PORT++; if (PORT > PORT0 + 28) throw new Error('no free port'); }
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.findIndex((a) => a === k || a.startsWith(`${k}=`)); if (i < 0) return d; const a = argv[i]; return a.includes('=') ? a.split('=').slice(1).join('=') : argv[i + 1]; }, flag = (k) => argv.includes(k);
 const FROM = +opt('--from', 0), TO = +opt('--to', 6), [VW, VH] = String(opt('--size', '1280x720')).split('x').map(Number), RUN = opt('--run', `run-${Date.now()}`), SPEED = +opt('--speed', 1);
 const BACK = flag('--back'), CARELESS = flag('--careless'), QUESTIONS = flag('--questions'), CLOSINGS = flag('--closings');
 const out = path.join(here, 'pictures', RUN); if (fs.existsSync(out)) { console.log('that run folder exists already; give a new --run'); srv.close(); process.exit(2); } fs.mkdirSync(out, { recursive: true });
 const STATE = path.join(here, 'pictures', 'state.json');
-const GAME = `http://localhost:${PORT}/${folder}/index.html${SPEED !== 1 ? `?speed=${SPEED}` : ''}`, AND = SPEED !== 1 ? '&' : '?';
+const GAME = `http://localhost:${PORT}/${UNDER}${folder}/index.html${SPEED !== 1 ? `?speed=${SPEED}` : ''}`, AND = SPEED !== 1 ? '&' : '?';
 const LEVELS = ['0-opening', '1-engine-fire', '2-shake-test', '3-navigation-malfunction', '4-abort-drill', '5-t-minus-60', '6-closing'];
 const T0 = Date.now(), problems = [], shots = [], log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
 const fail = (m) => { problems.push(m); console.log('PROBLEM', m); };

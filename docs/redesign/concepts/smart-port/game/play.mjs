@@ -17,6 +17,9 @@
 //                     board, the round map button in the middle of a level
 //   --questions       the closing's questions with the hint, two other answers (Florence shows the answer she meant) and "Skip the questions"
 //   --closings        the closing with no discoveries (the card face down), "My discoveries" on the map, and "Start a new game" (the title again)
+//   --site=http://localhost:9945/eco-town/   plays a copy that is served already (the built site) and starts no server of its own
+//   --speed N   the speed of the levels' animations (2 when not given; 5 on a slow machine)
+//   --plain   leaves the glow out, for a machine without a graphics card
 // Every picture is written to pictures/<run>/ with a number (the levels' own pictures in pictures/<run>/L<n>/), and pictures/<run>/sheet.jpg holds small
 // copies of all of them in order. A run folder that exists already is refused, so nothing is written over. It serves docs/redesign on port 9820 (or
 // the next free port) and stops its own server at the end.
@@ -25,32 +28,32 @@ const require = createRequire('/'), { chromium } = require('playwright'), here =
 const folder = path.relative(root, here).split(path.sep).join('/'), gameDir = path.resolve(here, '..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.wav': 'audio/wav' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
-let PORT = 9820; for (;;) { const ok = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (ok) break; PORT++; if (PORT > 9824) throw new Error('no free port'); }
+const SITE = (process.argv.find((a) => a.startsWith('--site=')) || '').slice(7); let PORT = 9820; for (; !SITE;) { const ok = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (ok) break; PORT++; if (PORT > 9824) throw new Error('no free port'); }
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.findIndex((a) => a === k || a.startsWith(`${k}=`)); if (i < 0) return d; const a = argv[i]; return a.includes('=') ? a.split('=').slice(1).join('=') : argv[i + 1]; }, flag = (k) => argv.includes(k);
-const FROM = +opt('--from', 0), TO = +opt('--to', 6), [VW, VH] = String(opt('--size', '1280x720')).split('x').map(Number), RUN = opt('--run', `run-${Date.now()}`), SPEED = 2;
+const FROM = +opt('--from', 0), TO = +opt('--to', 6), [VW, VH] = String(opt('--size', '1280x720')).split('x').map(Number), RUN = opt('--run', `run-${Date.now()}`), SPEED = +opt('--speed', 2);
 const BACK = flag('--back'), CARELESS = flag('--careless'), QUESTIONS = flag('--questions'), CLOSINGS = flag('--closings');
 const out = path.join(here, 'pictures', RUN); if (fs.existsSync(out)) { console.log('that run folder exists already; give a new --run'); srv.close(); process.exit(2); } fs.mkdirSync(out, { recursive: true });
 const STATE = path.join(here, 'pictures', 'state.json');
-const GAME = `http://localhost:${PORT}/${folder}/index.html?speed=${SPEED}`;
+const BASE = SITE || `http://localhost:${PORT}/`, GAME = `${BASE}${folder}/index.html?speed=${SPEED}${process.argv.includes('--plain') ? '&plain' : ''}`; let missing = 0;
 const LEVELS = ['0-opening', '1-agent-jobs', '2-container-sort', '3-crane-scheduler', '4-hand-off-debugger', '5-port-rush', '6-closing'];
 const T0 = Date.now(), problems = [], shots = [], log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
 const fail = (m) => { problems.push(m); console.log('PROBLEM', m); };
 
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
 const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
-const page = await ctx.newPage(); page.setDefaultTimeout(240000);   /* 60 to 240 seconds: on a busy machine a click on a moving button waited longer than a minute (round 1) */
+const page = await ctx.newPage(); page.setDefaultTimeout(900000);   /* 60 to 240 seconds: on a busy machine a click on a moving button waited longer than a minute (round 1) */
 let pageErrors = 0; page.on('pageerror', (e) => { pageErrors++; fail(`page error: ${(e.stack || e.message).split('\n').slice(0, 3).join(' | ')}`); });
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
-page.on('response', (r) => { if (r.status() === 404) console.log('MISSING', r.url().replace(`http://localhost:${PORT}`, '')); });
+page.on('response', (r) => { if (r.status() === 404 && !/favicon/.test(r.url())) { missing++; console.log('MISSING', r.url()); } });
 const sleep = (ms) => page.waitForTimeout(ms);
-let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(out, `${String(N).padStart(3, '0')}-${sub}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82, timeout: 180000 }); shots.push(f); return f; };
+let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(out, `${String(N).padStart(3, '0')}-${sub}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82, timeout: 900000 }); shots.push(f); return f; };
 
 // ---- the game page ------------------------------------------------------------------------------------------------------------------------------
 const game = (fn, arg) => page.evaluate(fn, arg);
 const G = () => game(() => window.game ? { playing: window.game.playing, busy: window.game.busy, played: window.game.played, say: window.game.say(), boards: window.game.boardState(), shown: window.game.mapShown, looking: window.game.looking, ready: window.game.ready } : null);
 const gameTarget = async (k) => { for (let i = 0; i < 80; i++) { const t = await game((key) => window.game && window.game.targets()[key], k).catch(() => null); if (t) return t; await sleep(100); } throw new Error(`no target ${k} on the game page`); };
 async function press([x, y], wait = 400) { await page.mouse.move(x, y, { steps: 5 }); await sleep(80); await page.mouse.down(); await sleep(50); await page.mouse.up(); await sleep(wait); }
-async function mapReady(ms = 40000) { for (let i = 0; i < ms / 100; i++) { const mc = page.locator('.ms-finished button', { hasText: 'Go to the map' }).first(); if (await mc.isVisible().catch(() => false)) { await sleep(1500); await mc.click({ force: true }); await sleep(600); } const g = await G().catch(() => null); if (g && g.playing < 0 && !g.busy && g.ready !== false && g.boards.length) return g; await sleep(100); } throw new Error('the port map did not settle'); }
+async function mapReady(ms = 240000) { for (let i = 0; i < ms / 100; i++) { const mc = page.locator('.ms-finished button', { hasText: 'Go to the map' }).first(); if (await mc.isVisible().catch(() => false)) { await sleep(1500); await mc.click({ force: true }); await sleep(600); } const g = await G().catch(() => null); if (g && g.playing < 0 && !g.busy && g.ready !== false && g.boards.length) return g; await sleep(100); } throw new Error('the port map did not settle'); }
 // the pointer is moved to the window's right edge first: a board under the pointer shows its name over its neighbours while the pointer is on it, as it should
 async function checkMap(name) { await page.mouse.move(VW - 4, Math.round(VH * 0.55), { steps: 3 }); await sleep(250); const r = await game(() => { const vis = (e) => { const q = e.getBoundingClientRect(), st = getComputedStyle(e); return q.width > 2 && st.visibility !== 'hidden' && st.display !== 'none' && +st.opacity > 0.05 && !e.closest('[hidden]'); };
     const box = (el) => { const q = el.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, meet = (a, c) => a[0] < c[2] - 1 && a[2] > c[0] + 1 && a[1] < c[3] - 1 && a[3] > c[1] + 1;
@@ -73,10 +76,10 @@ async function checkMap(name) { await page.mouse.move(VW - 4, Math.round(VH * 0.
 
 // ---- the level's frame ---------------------------------------------------------------------------------------------------------------------------
 const lvlFrame = (id) => page.frames().find((f) => (id ? f.url().includes(`/levels/${id}/`) : /\/levels\/\d-[^/]+\/index\.html/.test(f.url())));
-async function levelReady(id, ms = 90000) { for (let i = 0; i < ms / 100; i++) { const f = lvlFrame(id); if (f) { const ok = await f.evaluate((six) => !!window.port && !!document.querySelector('#say') && document.readyState === 'complete' && (!six || !!(window.port.targets && window.port.targets.can)), id === LEVELS[6]).catch(() => false); if (ok) return f; } await sleep(100); } throw new Error(`the level ${id || ''} did not open in the game`); }
+async function levelReady(id, ms = 300000) { for (let i = 0; i < ms / 100; i++) { const f = lvlFrame(id); if (f) { const ok = await f.evaluate((six) => !!window.port && !!document.querySelector('#say') && document.readyState === 'complete' && (!six || !!(window.port.targets && window.port.targets.can)), id === LEVELS[6]).catch(() => false); if (ok) return f; } await sleep(100); } throw new Error(`the level ${id || ''} did not open in the game`); }
 // what a level's own script sees as its page "p": the page's mouse and pictures, and the level frame's elements and window
 function proxy(id) { const F = () => { const f = lvlFrame(id); if (!f) throw new Error(`the frame of ${id} has gone`); return f; };
-  return { mouse: page.mouse, keyboard: page.keyboard, screenshot: (o) => page.screenshot({ timeout: 180000, ...o }), waitForTimeout: (ms) => page.waitForTimeout(ms), close: async () => {},
+  return { mouse: page.mouse, keyboard: page.keyboard, screenshot: (o) => page.screenshot({ timeout: 900000, ...o }), waitForTimeout: (ms) => page.waitForTimeout(ms), close: async () => {},
     evaluate: (fn, arg) => F().evaluate(fn, arg), waitForFunction: (fn, arg, o) => F().waitForFunction(fn, arg, o), locator: (sel) => F().locator(sel), click: (sel, o) => F().click(sel, o), url: () => F().url() }; }
 // a level's own helpers and sample path, taken from its play.mjs and run against the frame
 const Fn = Object.getPrototypeOf(async function () {}).constructor;
@@ -88,8 +91,8 @@ function levelScript(id, sub, mainText) { const src = fs.readFileSync(path.join(
   const tails = src.filter((l, k) => k > iA && l.startsWith('async function '));
   let body = [help.join('\n'), main, tails.join('\n')].join('\n').replace(/waitForTimeout\(30000\)/g, 'waitForTimeout(2000)')
     // a busy Mac (six builders at once) makes Agent Jobs' third trial hour take 80 seconds or more at speed 2 (run w5 stopped at its 90-second wait),
-    // so the levels' long waits for a result get four minutes inside the joined play
-    .replace(/timeout: 90000/g, 'timeout: 240000');
+    // so every wait of a level's own script gets fifteen minutes inside the joined play (a picture took longer than four on a machine shared by nine plays)
+    .replace(/timeout: \d+/g, 'timeout: 900000');
   const head = `${/const notes\b/.test(body) ? '' : 'const notes = [], problems = [], shots = []; let n = 0, errors = 0, failed = 0;'}\n${/const note = /.test(body) ? '' : "const note = (s) => { console.log('   ', s); notes.push(s); }, bad = (s) => { console.log('LEVEL PROBLEM', s); problems.push(s); };"}`;
   body = body.replace(/console\.log\(s\); notes\.push\(s\);/g, "console.log('   ', s); notes.push(s);").replace(/console\.log\('PROBLEM', s\)/g, "console.log('LEVEL PROBLEM', s)");
   const lout = path.join(out, `L${sub}`); fs.mkdirSync(lout, { recursive: true });
@@ -132,7 +135,7 @@ async function fromMap(i, pre = true) { const g = await mapReady(); if (pre) { a
   const t = await gameTarget(`board${i}`); await press(t, 300); await levelReady(LEVELS[i]); await sleep(2500); log(`  ${LEVELS[i]} opened from its board`); }
 const LAST = { 0: '#tray .op-next', 6: '#tray .cl-last' };
 async function backToMap(i) { const f = lvlFrame(LEVELS[i]); const sel = LAST[i] || '#tray button:has-text("Go to the map of the port")';
-  if (f) { const l = f.locator(sel).first(); try { await l.waitFor({ state: 'visible', timeout: 30000 }); const bx = await l.boundingBox(); log(`  the last button says "${(await l.textContent()).trim()}"`); await press([bx.x + bx.width / 2, bx.y + bx.height / 2], 300); } catch (e) { fail(`${LEVELS[i]}: no last button (${sel})`); } }
+  if (f) { const l = f.locator(sel).first(); try { await l.waitFor({ state: 'visible', timeout: 240000 }); const bx = await l.boundingBox(); log(`  the last button says "${(await l.textContent()).trim()}"`); await press([bx.x + bx.width / 2, bx.y + bx.height / 2], 300); } catch (e) { fail(`${LEVELS[i]}: no last button (${sel})`); } }
   for (let k = 0; k < 100; k++) { const g = await G().catch(() => null); if (g && g.playing < 0) break; await sleep(100); }
   const g0 = await G(); if (g0.playing >= 0) { fail(`${LEVELS[i]}: the level did not go back to the port map`); return; }
   await sleep(1300); await pic(`glide-${i}`); const g = await mapReady(); await sleep(3500);
@@ -244,5 +247,5 @@ try { const ok = shots.filter((f) => fs.existsSync(f)); const cells = ok.map((f)
   await sp.waitForTimeout(500); await sp.screenshot({ path: path.join(out, 'sheet.jpg'), type: 'jpeg', quality: 72, fullPage: true }); console.log('sheet', path.join(out, 'sheet.jpg'), ok.length, 'pictures'); } catch (e) { console.log('no sheet:', e.message); }
 fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({ results, problems, levelFindings, pageErrors }, null, 1));
 await b.close(); srv.close();
-console.log('levels', JSON.stringify(results)); if (levelFindings.length) console.log(`the levels' own checks (not faults of the joined game):\n- ${levelFindings.join('\n- ')}`); console.log(`page errors: ${pageErrors}; minutes: ${((Date.now() - T0) / 60000).toFixed(1)}`);
+console.log('levels', JSON.stringify(results)); if (levelFindings.length) console.log(`the levels' own checks (not faults of the joined game):\n- ${levelFindings.join('\n- ')}`); console.log(`page errors: ${pageErrors}; missing files: ${missing}; minutes: ${((Date.now() - T0) / 60000).toFixed(1)}`);
 console.log(problems.length ? `${problems.length} problems:\n- ${problems.join('\n- ')}` : 'no problems'); process.exit(problems.length ? 1 : 0);

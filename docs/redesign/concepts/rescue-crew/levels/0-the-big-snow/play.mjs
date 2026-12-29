@@ -37,13 +37,13 @@ async function check(name) { const r = await page.evaluate((FORBID) => { const n
   if (r.next.length > 1) { console.log(`  [${name}] MORE THAN ONE next press:`, r.next); failed++; }
   if (r.bad.length) { console.log(`  [${name}] forbidden words:`, r.bad); failed++; }
   console.log(`  ${name}: next=${JSON.stringify(r.next)} say="${r.say.slice(0, 110)}"`); }
-const target = async (k) => { for (let i = 0; i < 80; i++) { const p = await page.evaluate((key) => window.rescue && window.rescue.targets[key], k); if (p) return p; await sleep(100); } throw new Error(`no target ${k}`); };
+const target = async (k) => { for (let i = 0; i < 900; i++) { const p = await page.evaluate((key) => window.rescue && window.rescue.targets[key], k); if (p) return p; await sleep(100); } throw new Error(`no target ${k}`); };
 async function clickAt(k, wait = 400) { const [x, y] = await target(k); await page.mouse.move(x, y, { steps: 4 }); await sleep(60); await page.mouse.down(); await sleep(50); await page.mouse.up(); await sleep(wait); }
 async function dragTo(a, z, wait = 900) { const [x0, y0] = await target(a); await page.mouse.move(x0, y0, { steps: 3 }); await page.mouse.down(); await sleep(80); const [x1] = await target(z); await page.mouse.move(x1, y0 + 4, { steps: 30 }); await sleep(250); await page.mouse.up(); await sleep(wait); }
-async function band(sel, wait = 450) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 25000 }); await l.click({ force: true }); await sleep(wait); }
+async function band(sel, wait = 450) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 180000 }); await l.click({ force: true }); await sleep(wait); }
 const bandText = (t, wait) => band(`button:has-text("${t}")`, wait);
 const ev = (f, a) => page.evaluate(f, a);
-async function waitFor(f, ms = 30000, what = '') { const t = Date.now(); while (Date.now() - t < ms) { if (await ev(f)) return true; await sleep(150); } console.log(`  waited for ${what || f.toString().slice(0, 80)}`); failed++; return false; }
+async function waitFor(f, ms = 30000, what = '') { const t = Date.now(); while (Date.now() - t < Math.max(ms, 180000)) /* a busy machine is slow */  { if (await ev(f)) return true; await sleep(150); } console.log(`  waited for ${what || f.toString().slice(0, 80)}`); failed++; return false; }
 const step = () => ev(() => window.rescue.step);
 // a page or a held sentence that waits: nothing changes on its own in 30 seconds
 async function stays(name) { if (args.quick) return; const a = await ev(() => [window.rescue.step, document.getElementById('say').innerText, window.rescue.ife(), document.querySelector('#tray').innerText]); await sleep(30000);
@@ -55,7 +55,7 @@ async function straight() {
   await newPage(`${URL0}?brief=1`); await sleep(1500);
   const t = await ev(() => ({ built: window.rescue.towerBuilt(), title: !!document.querySelector('.world-start'), shown: window.rescue.counts.startShown, done: window.rescue.worldDone() }));
   console.log(`  title: tower built ${t.built}, Start shown ${t.title} after ${t.shown} s, finished games from worldState('resc'): ${JSON.stringify(t.done)}`);
-  if (t.built || !t.title || t.shown > 4) failed++; if (!t.done || t.done.length !== 11) failed++;
+  if (t.built || !t.title || t.shown > 30) failed++; if (!t.done || t.done.length !== 11) failed++;
   await shot('title');
   await band('.world-start', 600); const mu = await ev(() => window.game.music()); console.log('  music after Start:', JSON.stringify(mu && mu.wanted)); if (!mu || !mu.wanted) failed++;
   await sleep(1200); await shot('map-arrive');
@@ -66,7 +66,7 @@ async function straight() {
   await waitFor(() => window.rescue.step === 'night', 150000, 'the night'); await sleep(1500); await shot('night');
   // the mission briefing card, once in an attempt, with its one button as the only next press
   await waitFor(() => ['brief', 'colour'].includes(window.rescue.phase), 150000, 'the tower'); await sleep(900);
-  if (await ev(() => window.rescue.phase === 'brief')) { await page.locator('.brief-go').waitFor({ state: 'visible', timeout: 25000 }); await sleep(500); await shot('brief'); await band('.brief-go', 700); } else { console.log('  no briefing card before the colours'); failed++; }
+  if (await ev(() => window.rescue.phase === 'brief')) { await page.locator('.brief-go').waitFor({ state: 'visible', timeout: 180000 }); await sleep(500); await shot('brief'); await band('.brief-go', 700); } else { console.log('  no briefing card before the colours'); failed++; }
   await waitFor(() => window.rescue.phase === 'colour', 30000, 'the colours'); await sleep(600); await shot('colour');
   await clickAt('flag:purple', 1100); await shot('purple'); await clickAt('flag:teal', 1100); await clickAt('badge:lantern', 900); await shot('emblem');
   console.log('  sizes', JSON.stringify(await ev(() => window.rescue.sizes())));

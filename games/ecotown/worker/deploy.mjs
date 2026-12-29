@@ -24,7 +24,7 @@ const VOICE_FILES = files.filter((p) => p.includes(`${path.sep}voice${path.sep}`
 // the new game's background music is large too, so it goes to KV with the pictures and films
 // the reward pictures of games 3 to 12 (28 Dec 2026) go to KV for the same reason of size
 // and so do Community Planners and games 13 to 18 with the Mars chapter's shared files (27 Dec 2026): with them the script would pass Cloudflare's size limit. router.js KV_GAME serves the same folders
-const KV_GAMES = 'community-planners|space-station|mars-landing|mars-base|mars-farm|mars-signal-crisis|mars-mayor|mars-chapter|sky-routes\/game\/rewards|robot-farm\/game\/rewards|wildlife-detective\/game\/rewards|power-city\/game\/rewards|festival-frenzy\/game\/rewards|impossible-inventions\/game\/rewards|operation-surprise\/game\/rewards|smart-port\/game\/rewards|rescue-crew\/game\/rewards|rocket-base\/game\/rewards';
+const KV_GAMES = 'community-planners|space-station|mars-landing|mars-base|mars-farm|mars-signal-crisis|mars-mayor|mars-chapter|sky-routes\/game\/rewards|robot-farm\/game\/rewards|wildlife-detective\/game\/rewards|power-city\/game\/rewards|festival-frenzy\/game\/rewards|impossible-inventions\/game\/rewards|operation-surprise\/game\/rewards|smart-port\/game\/rewards|rescue-crew\/game\/rewards|rocket-base\/game\/rewards|game\/rewards|city-streets\/game\/rewards';
 const MEDIA_FILES = files.filter((p) => new RegExp(`^(img|videos|home-music)/|^eco-town/concepts/(game/music|${KV_GAMES})/`).test(path.relative(DIST, p).split(path.sep).join('/'))); for (const m of MEDIA_FILES) files.splice(files.indexOf(m), 1);
 const KVAPI = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/storage/kv/namespaces`;
 let kvId = null;

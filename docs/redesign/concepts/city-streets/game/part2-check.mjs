@@ -5,7 +5,7 @@
 // 5 or 10, so "just below 75" is 70 here.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 import { DISCOVERIES as D } from '../district/discoveries.js';
-const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..'), folder = path.relative(root, here).split(path.sep).join('/');
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), source = path.resolve(here, '../../..'), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : source, folder = `${fs.existsSync(path.join(root, 'eco-town')) ? 'eco-town/' : ''}${path.relative(source, here).split(path.sep).join('/')}`; // SITE_ROOT=<games/ecotown/dist> plays the built site
 const opt = (k, d) => { const a = process.argv, i = a.indexOf(`--${k}`); return i < 0 ? d : a[i + 1]; }, [W, H] = opt('size', '1280x720').split('x').map(Number), only = opt('only', 'words,1,2,3,4,5,6,7,8').split(','), out = path.resolve(here, opt('out', 'pictures/part2/check')), PORT = +opt('port', 9766), T = 600000; fs.mkdirSync(out, { recursive: true });
 const src = fs.readFileSync(path.join(here, 'rewards-data.js'), 'utf8').replace(/^export \{.*$/m, ''), { REWARDS: R } = await import(`data:text/javascript,${encodeURIComponent(src)}`);
 let bad = 0, n = 0; const ok = (name, yes, more = '') => { if (!yes) bad++; console.log(`${yes ? 'ok     ' : 'PROBLEM'} ${name}${more && !yes ? `: ${more}` : ''}`); }, has = (c) => only.includes(c), J = JSON.stringify;
