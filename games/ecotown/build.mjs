@@ -119,7 +119,7 @@ for (const page of ['leader.html', 'trailer.html']) if (fs.existsSync(path.join(
   // They also use the level kit, the pressable effects, the debrief, the Eco Town music and City Streets' journey and district files (all copied above).
   const games46 = { 'robot-farm': ['game', 'farm', 'levels/0-opening', 'levels/0-opening/journey', 'levels/1-training-table', 'levels/2-weed-hunt', 'levels/3-crop-doctor', 'levels/4-water-predictor', 'levels/5-new-season-harvest', 'levels/6-harvest-supper'],
     'wildlife-detective': ['game', 'reserve', 'levels/0-the-quiet-river', 'levels/1-night-cameras', 'levels/2-follow-ripple', 'levels/3-rain-on-the-river', 'levels/4-the-whole-picture', 'levels/5-the-case-board', 'levels/6-the-rescue-plan', 'levels/7-the-river-at-dawn'],
-    'power-city': ['game', 'city', 'levels/0-opening', 'levels/1-demand-detective', 'levels/2-weather-watch', 'levels/3-battery-boss', 'levels/4-grid-balancer', 'levels/5-blackout-challenge', 'levels/6-closing'] };
+    'power-city': ['game', 'city', 'island', 'levels/0-opening', 'levels/1-demand-detective', 'levels/2-weather-watch', 'levels/3-battery-boss', 'levels/4-grid-balancer', 'levels/5-blackout-challenge', 'levels/6-closing'] };
   for (const [g, dirs] of Object.entries(games46)) for (const d of dirs) want.push(...dirFiles(`concepts/${g}/${d}`, play));
   // Chapter 2, games 7 to 12 (built 14 to 17 Dec 2026): Festival Frenzy, Impossible Inventions, Operation Surprise, Smart Port, Rescue Crew and Rocket Base.
   // Carried exactly like games 4 to 6: each start page is eco-town/concepts/<game>/game/index.html, each has its own shared place (ground/, yard/, house/,

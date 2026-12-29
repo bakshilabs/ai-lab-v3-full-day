@@ -201,3 +201,13 @@ This section records stage 2 of `PART-2-PLAN.md`: the Invention Workshop, and it
 
 - `../levels/7-invention-workshop/play.mjs` plays the workshop in four parts. `--gap=1200` makes it about twice as quick on a machine without a graphics card.
 - `play.mjs` goes through the workshop in the ending, with three changes, one invention kept and one test in the dome, and takes `--port`. `part2-check.mjs` takes `--port` too, and expects the three choices where a finished game used to open on the yard map.
+
+**What was played (cloud copy, no graphics card, 28 and 29 December 2026)**
+
+- The workshop's own play passed with every tool at 1280 by 720 and at 1366 by 768, with no page error. At 1280 by 720 it also played the four tests for ten different inventions, and the ending left by both buttons; those two parts were not played at 1366 by 768.
+- In the first run at 1280 by 720 one check failed, and the check itself was wrong: a new attempt counts as begun only when its briefing has been read. The corrected check passed at 1366 by 768.
+- `part2-check.mjs` passed at both sizes, and `explorer/done-agree.mjs` and `explorer/passport/ready.mjs --check` passed.
+- The Prize-Giving was played from the lantern through the photograph, the workshop, the debrief, the questions, the postcard and good night to the world map at 1280 by 720, without a problem. The levels before it were not played again, because nothing in them changed.
+- After the plays the words under the dial were moved clear of the "Mark" tab, which covered their first letters at 1366 by 768. Two pictures at both sizes show it.
+- Sound, music, glow and smooth movement need a person at a classroom computer.
+- The contact sheet is `pictures/part2-stage2/sheet.jpg`. Pictures 1 to 28 are at 1280 by 720 and the last two at 1366 by 768. In the pictures of the workshop taken before the last change the words under the dial stand a little further left.
