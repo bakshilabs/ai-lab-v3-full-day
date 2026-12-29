@@ -20,6 +20,7 @@ import { titleBeat } from '../../../world/title.js';
 import { DISCOVERIES } from '../../base/discoveries.js';
 import { briefing } from '../../../explorer/briefing.js';
 import { mission } from '../../../explorer/record.js';
+import { speakable } from '../../../explorer/speak.js';
 import { REWARDS } from '../../game/rewards-data.js';
 import * as REC from '../../base/record.js';
 import { BANDS } from '../../base/mats.js';
@@ -170,7 +171,7 @@ const patchBtns = PATCHES.map((p) => { const b = el('button', 'rb-pick rb-patch'
 
 // a speech bubble above one speaker's head; one at a time
 const HEAD = { imani: () => L.imani.head, zara: () => L.zara.head, tick: () => L.tick.head, tomas: () => L.tomas.head };
-function bubble(who, text) { if (!text) { bub.hidden = true; bubWho = null; return; } bubWho = who; bub.innerHTML = `<span class="who">${W.who[who] || ''}</span>`; bub.append(document.createTextNode(text)); bub.hidden = false; bub.style.animation = 'none'; void bub.offsetWidth; bub.style.animation = ''; placeBubble(); sfx(who === 'tick' ? 'note' : 'hello'); }
+function bubble(who, text) { if (!text) { bub.hidden = true; bubWho = null; return; } bubWho = who; bub.innerHTML = `<span class="who">${W.who[who] || ''}</span>`; bub.append(document.createTextNode(text)); bub.hidden = false; speakable(bub); bub.style.animation = 'none'; void bub.offsetWidth; bub.style.animation = ''; placeBubble(); sfx(who === 'tick' ? 'note' : 'hello'); }
 function placeBubble() { if (!bubWho || !L) return; const h = HEAD[bubWho](); h.getWorldPosition(V); V.y += bubWho === 'tick' ? 1.6 : 0.7; const [x, y] = scr(V.clone()); const w = bub.offsetWidth, vw = view.clientWidth;
   let left = clamp(x, w / 2 + 10, vw - w / 2 - 10);
   // (round 4: small faults) the bubble stands clear of a dashed ring in the picture: it moves sideways, to the speaker's side of the ring where it fits, until it no longer meets the ring

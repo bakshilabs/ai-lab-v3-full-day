@@ -304,3 +304,11 @@ Written for the "Words needed" section of `PART-2-PLAN.md`. Every text in a bloc
 
 **P-say-pads-move.** Florence’s band in the pads view, when no ring glows, and once after the first pad is put down.
 > You can click a pad to take it away, or drag it to another place.
+
+## Stage 3 review additions
+
+**Q3-aside.** The small line over the row of craft on both cards of the third question.
+> These craft heard and moved aside
+
+**Q3-b.** Second answer to the third question (it replaces the earlier Q3-b).
+> Every time, because each craft needs sending down by hand

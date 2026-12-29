@@ -228,3 +228,126 @@ This carries out the section "Part 2 stage 2: Drone Playground" of `PROUD-PLAN.m
 **What was played**, in the cloud copy, into `pictures/part2-stage2-r1/`: `play.mjs` at 1366 by 768 (`play-1366`) and at 1280 by 720 (`play-1280`). Every check passed at both sizes, with 0 page errors and no missing file. `items-1366` and `items-1280` hold the test pictures of the single items. `play.mjs` has one new check, for the sentence with eight pads. The contact sheet is `pictures/part2-stage2-r1/sheet.jpg`. `part2-check.mjs` was not run again.
 
 **Seen on the way and not changed.** If the child presses "Take off" within about a second of choosing a sky, the sky stops halfway and the clock shows a time in between, such as 16:50 (`setSky` in `playground.js` stops when `flow` changes). The saved sky is right. The sparks of a delivery are large, see-through squares now that the camera is close. Movement, sound and glow could not be judged here.
+
+## Part 2 stage 3 carried out
+
+This carries out stage 3 of `PART-2-PLAN.md` (sections 5.1, 5.2, 5.3 and 7.5). Every sentence is the writer's, unchanged, from `PART-2-WORDS-WRITTEN.md`. No word was missing.
+
+**F. Pilot Licence (`../levels/1-pilot-licence/`).** The aeroplanes' way in over the meadow is the two squares of Sky Rules, up to 30 units high. Six orange and white marker boards stand at its two ends. The route has a fourth ring with `F-haz-planes`. A flight through the way in counts once in each flight: the warning note, Florence's sentence, and an orange sign with an aeroplane for 3 seconds. The report has a row of five wings and a row about the way in. The licence card shows the wings of the flight on show, and the record's `licence` holds `wings` and `planes`.
+
+- The marker boards are small from the air and cannot be seen in the picture from inside the way in.
+
+**G. Landing Pads (`../levels/2-landing-pads/`).** "Plan again for market day" stands to the left of the last button. A press goes back to the table with the pads where they are. Twelve parcel boxes stand on the Depot's roof under `L-market-sign`, and the Depot's sign changes. `walks`, `results` and `resultSay` in `model.js` take a flag `market`. An earlier try of an ordinary day keeps its own walks when it is shown again, and the pile goes away while it is on show. "Keep these pads" writes `padsMarket: true` when the kept try was made on market day.
+
+- The step opens with "Send parcels here" on the three pads, as after a moved pad, because the pads already stand. The child can move a pad first.
+- The two signs of the Depot show beside the usual four signs on market day, except while a pad is held.
+
+All 56 choices on market day, from `model.js`. No choice has three ticks. Sites 1, 3 and 7 are the best, with a dash and two ticks. Three more choices are quiet and safe but have a cross for the walk: 1, 3, 6; 1, 6, 7; and 3, 6, 7.
+
+| Sites | Hill Homes | West Homes | Lakeside Homes | Old Town | Short walk | Quiet | Safe sky |
+|---|---|---|---|---|---|---|---|
+| 1, 2, 3 | 1 | 1 | 18 | 13 | cross | cross | tick |
+| 1, 2, 4 | 1 | 1 | 18 | 2 | cross | cross | cross |
+| 1, 2, 5 | 1 | 1 | 1 | 13 | cross | cross | cross |
+| 1, 2, 6 | 1 | 1 | 2 | 13 | cross | cross | tick |
+| 1, 2, 7 | 1 | 1 | 6 | 2 | dash | cross | tick |
+| 1, 2, 8 | 1 | 1 | 18 | 1 | cross | cross | tick |
+| 1, 3, 4 | 1 | 2 | 18 | 2 | cross | tick | cross |
+| 1, 3, 5 | 1 | 2 | 1 | 13 | cross | tick | cross |
+| 1, 3, 6 | 1 | 2 | 2 | 13 | cross | tick | tick |
+| 1, 3, 7 | 1 | 2 | 6 | 2 | dash | tick | tick |
+| 1, 3, 8 | 1 | 2 | 18 | 1 | cross | cross | tick |
+| 1, 4, 5 | 1 | 22 | 1 | 2 | cross | tick | cross |
+| 1, 4, 6 | 1 | 22 | 2 | 2 | cross | tick | cross |
+| 1, 4, 7 | 1 | 22 | 6 | 2 | cross | tick | cross |
+| 1, 4, 8 | 1 | 22 | 18 | 1 | cross | cross | cross |
+| 1, 5, 6 | 1 | 22 | 1 | 13 | cross | tick | cross |
+| 1, 5, 7 | 1 | 22 | 1 | 2 | cross | tick | cross |
+| 1, 5, 8 | 1 | 22 | 1 | 1 | cross | cross | cross |
+| 1, 6, 7 | 1 | 22 | 2 | 2 | cross | tick | tick |
+| 1, 6, 8 | 1 | 22 | 2 | 1 | cross | cross | tick |
+| 1, 7, 8 | 1 | 22 | 6 | 1 | cross | cross | tick |
+| 2, 3, 4 | 22 | 1 | 18 | 2 | cross | cross | cross |
+| 2, 3, 5 | 22 | 1 | 1 | 13 | cross | cross | cross |
+| 2, 3, 6 | 22 | 1 | 2 | 13 | cross | cross | tick |
+| 2, 3, 7 | 22 | 1 | 6 | 2 | cross | cross | tick |
+| 2, 3, 8 | 22 | 1 | 18 | 1 | cross | cross | tick |
+| 2, 4, 5 | 22 | 1 | 1 | 2 | cross | cross | cross |
+| 2, 4, 6 | 22 | 1 | 2 | 2 | cross | cross | cross |
+| 2, 4, 7 | 22 | 1 | 6 | 2 | cross | cross | cross |
+| 2, 4, 8 | 22 | 1 | 18 | 1 | cross | cross | cross |
+| 2, 5, 6 | 22 | 1 | 1 | 13 | cross | cross | cross |
+| 2, 5, 7 | 22 | 1 | 1 | 2 | cross | cross | cross |
+| 2, 5, 8 | 22 | 1 | 1 | 1 | cross | cross | cross |
+| 2, 6, 7 | 22 | 1 | 2 | 2 | cross | cross | tick |
+| 2, 6, 8 | 22 | 1 | 2 | 1 | cross | cross | tick |
+| 2, 7, 8 | 22 | 1 | 6 | 1 | cross | cross | tick |
+| 3, 4, 5 | 22 | 2 | 1 | 2 | cross | tick | cross |
+| 3, 4, 6 | 22 | 2 | 2 | 2 | cross | tick | cross |
+| 3, 4, 7 | 22 | 2 | 6 | 2 | cross | tick | cross |
+| 3, 4, 8 | 22 | 2 | 18 | 1 | cross | cross | cross |
+| 3, 5, 6 | 22 | 2 | 1 | 13 | cross | tick | cross |
+| 3, 5, 7 | 22 | 2 | 1 | 2 | cross | tick | cross |
+| 3, 5, 8 | 22 | 2 | 1 | 1 | cross | cross | cross |
+| 3, 6, 7 | 22 | 2 | 2 | 2 | cross | tick | tick |
+| 3, 6, 8 | 22 | 2 | 2 | 1 | cross | cross | tick |
+| 3, 7, 8 | 22 | 2 | 6 | 1 | cross | cross | tick |
+| 4, 5, 6 | 22 | 22 | 1 | 2 | cross | tick | cross |
+| 4, 5, 7 | 22 | 22 | 1 | 2 | cross | tick | cross |
+| 4, 5, 8 | 22 | 22 | 1 | 1 | cross | cross | cross |
+| 4, 6, 7 | 22 | 22 | 2 | 2 | cross | tick | cross |
+| 4, 6, 8 | 22 | 22 | 2 | 1 | cross | cross | cross |
+| 4, 7, 8 | 22 | 22 | 6 | 1 | cross | cross | cross |
+| 5, 6, 7 | 22 | 22 | 1 | 2 | cross | tick | cross |
+| 5, 6, 8 | 22 | 22 | 1 | 1 | cross | cross | cross |
+| 5, 7, 8 | 22 | 22 | 1 | 1 | cross | cross | cross |
+| 6, 7, 8 | 22 | 22 | 2 | 1 | cross | cross | tick |
+
+**H. Thirty in the Sky (`../levels/5-thirty-in-the-sky/`).** "Pause", "Carry on" and the signs over the craft are built as the plan says. The part's clock now runs on its own count of time, so it can stop. The state of a craft comes from the same places and rules that move it. The time paused is taken off the counted wait, and the "Pause" button does not count as something to do, so the wait is still measured as before.
+
+- When the child pauses during the short view from the street, the picture goes to the usual view of the town, because from the street almost no craft can be seen or clicked. It goes back when the child carries on. The plan does not speak of this.
+- Only one sign is open at a time, a craft's or a pin's. Both close at "Carry on".
+- Cars, walkers and birds go on moving while the sky is still.
+
+**I. The third question (`../levels/6-closing/`).** The two cards, the mark "This was your game", the movement, the three replies, the clue and the hints are built. The minutes are the ones that `node ../levels/4-make-way/check.mjs` prints for the wide path: **8 minutes** (22.25 seconds, 6 craft waiting) when nobody clicks Taxi 7, and **6 minutes** (16.63 seconds, 7 craft waiting) when Taxi 7 is sent down. The first answer is always the one Florence is looking for. `wayRight()` and the old words are gone, and `WAY_GAME` stays.
+
+- The craft that moved aside are drawn with `waitPic()` in a row at the top of each card. That is why the left card has six and the right card has seven.
+- `../levels/6-closing/taxi-check.mjs` measures the old third question's taxi and no longer applies.
+- `quiz-check.mjs` takes `--out`, `--port` and `--from 2`.
+
+**Scripts.** The play scripts of the three levels take `--out <folder>`. New runs are `--planes` in Pilot Licence, `--market` in Landing Pads and `--pause` in Thirty in the Sky. Landing Pads also takes `--port`.
+
+**Checks (29 December 2026, in the cloud copy, on a slow shared machine).** The pictures are in `pictures/part2-stage3/`, and `sheet.jpg` there shows every change.
+
+- The new runs of the three levels passed at 1280x720 and 1366x768, and each level's ordinary play with `--again` passed at 1280x720. There was no page error. Thirty in the Sky's script still calls "Back to the sky", "Keep this day" and "Carry on" cut, because it measures the turning outline too. In the pictures they are whole.
+- While the day is paused, the clock, every craft and the streaks of wind moved by nothing, and the smallest place to click on a craft was 63 pixels.
+- `quiz-check.mjs` passed with every record at both sizes: 50 screens, no fault.
+- The whole game was played with `play.mjs` at 1280x720 through the whole ending. The run was stopped by its time limit of two hours while it was playing parts again from the map, so that last piece was run once more with `--from 8` and passed.
+- That play showed "Plan again for market day" above "Back to the town map" and not beside it. The two buttons now stand in one row, and the run with `--from 8` shows it.
+- `part2-check.mjs` found 0 problems, with the memory this play left. The ending passed at 1366x768.
+- The longest wait in Thirty in the Sky was 12.1 seconds in the whole play. Its script at double speed with `--again` printed 96.1 seconds. The cause was not looked for: it may be the slow machine or the count itself.
+
+**Not judged:** the movement, the sound and the glow, because this machine shows about one picture a second.
+
+## Part 2 stage 3 review carried out
+
+This carries out the last section of `PROUD-PLAN.md`, "Part 2 stage 3" (29 December 2026). The two new sentences are the writer's, unchanged. The pictures are in `pictures/part2-stage3-r1/`, and `sheet.jpg` there shows every change at both sizes.
+
+1. **The aeroplanes' way in can be seen in the air.** Done with the plan's numbers. The frame is seen from the route view and from inside the way in. On the report it cannot be seen at either size, because the report card lies over that part of the town. No fallback fits this, so it was left.
+2. **The report shows which rows cost a wing.** Done. The pale wings at the ends of the rows add up to the pale wings in the first row with one, two and three wings given up. No sentence wraps to three lines.
+3. **Market day looks like market day.** Done at 1.7 times the size. The pile hides no ring and no label.
+4. **One sign for the Depot.** Done. The sign moves up only for an overlap of more than 4 pixels. Without that it jumped up and down by 81 pixels, because the empty edge of the plate just touches a speech button and the picture sways by less than a pixel. No fallback was needed. The word "minutes" lies over the small white aeroplane on the board.
+5. **The clicked craft has a ring.** Done with the fallback radius of 2.4. With 3.4 the ring was about 370 pixels wide in the picture, and with 2.4 it is about 260, which is still more than the 140 the plan asks for. The pin behind the sign turns pale and lets clicks through.
+6. **The pause mark.** Done in the middle, 18 pixels under the top. At 1280 by 720 in the afternoon its foot touches the top of a yellow pin. It is clear of "Strong wind", of the discovery's note and of the clock.
+7. **The row of craft is the same on both cards, with its line.** Done, and `quiz-check.mjs` now checks both. The row did not need to be smaller.
+8. **The second answer.** The writer's sentence is in, but it takes three lines at both sizes and the plan asks for two at most. It is whole and nothing overlaps, and the plan gives no fallback, so it was left.
+9. **The script no longer calls whole buttons cut.** Done. The outline is not an element of its own but the button's `::before`, so the button's words are measured against the button's own box. The script also prints the longest wait beside each picture.
+10. **The long wait.** Nothing was changed. `play.mjs --again` at normal speed measured a longest wait of 10.7 seconds, in the first afternoon. The 96.1 seconds did not come back. The earlier run was at double speed, and other builders' browsers were running on the machine during this one.
+
+**Checks (29 December 2026, in the cloud copy, on a slow shared machine).** There was no page error in any run.
+
+- `--planes`, `--market` and `--pause` passed at 1280 by 720 and 1366 by 768. Pilot Licence with `--again` passed at both sizes, and Landing Pads' ordinary play and Thirty in the Sky with `--again` passed at 1280 by 720.
+- `quiz-check.mjs --from 2` passed with all seven records at both sizes: 58 screens, no fault.
+- The whole game was played once with `play.mjs` at 1280 by 720, through the ending and the levels played again from the map, and passed. The folders whose names end in `b` hold the final state of Landing Pads and of the pause. The folders of the same names without `b`, and `first/` and `q3-first/`, are earlier tries.
+
+**Not judged:** the movement, the sound and the turning outline, because this machine shows about one picture a second.

@@ -10,6 +10,7 @@ import { chime, jingle } from '../../../level-kit/sound.js';
 import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { cornerButton } from '../../../pressable/pressable.js';
+import { speakable } from '../../../explorer/speak.js';   // the test card can be read aloud
 import { DISCOVERIES, INSTRUCT_WORDS } from '../../port/discoveries.js';
 import * as record from '../../port/record.js';
 import { alive } from '../../port/alive.js';
@@ -247,7 +248,7 @@ async function collarClick(k) { if (ST.walking || ST.testing || !['tests'].inclu
   sound('tubeIn', { gain: 0.6 }); C.longestWait = Math.max(C.longestWait, Math.round((performance.now() - T0) / 100) / 10 * SPEED); ST.testing = false; openTest(k); }
 function openTest(k) { const d = W.test[k]; ST.testOpen = k; ST.tested.add(k); card.dataset.agent = '';
   card.innerHTML = `<section class="wide"><h3>${esc(W.said)}</h3>${slipHtml([d.said])}</section><i class="hd-arrow" aria-hidden="true">→</i><section class="wide${k === 'lt' ? ' withpane' : ''}"><h3>${esc(W.true)}</h3>${slipHtml([d.true])}${k === 'lt' ? '<div class="hd-pane"></div>' : ''}</section>`;
-  if (k === 'lt') card.querySelector('.hd-pane').append(replayCanvas('lofty', 'lt')); card.hidden = false; flo([d.say]);
+  if (k === 'lt') card.querySelector('.hd-pane').append(replayCanvas('lofty', 'lt')); card.hidden = false; speakable(card); flo([d.say]);
   if (k === 'lt') found(DISCOVERIES, 'handoff.test', { at: collars.lt }); markNext(); }
 function closeTest() { if (!ST.testOpen) return; const k = ST.testOpen; ST.testOpen = null; card.hidden = true; card.replaceChildren(); if (k === 'lt' && ST.step === 'tests') toMend(); markNext(); }
 

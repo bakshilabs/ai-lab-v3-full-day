@@ -9,6 +9,7 @@ import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { cornerButton } from '../../../pressable/pressable.js';
+import { speakable } from '../../../explorer/speak.js';   // an agent's card can be read aloud
 import { DISCOVERIES, INSTRUCT_WORDS } from '../../port/discoveries.js';
 import * as record from '../../port/record.js';
 import { alive } from '../../port/alive.js';
@@ -159,7 +160,7 @@ view.addEventListener('click', (ev) => { if (ST.chosen === null || !canHang()) r
 // ---- the agents' cards --------------------------------------------------------------------------------------------------------------------------
 // A click on an agent, away from its hooks, opens its card beside it. It stays open until the child clicks anywhere else or opens another card
 let card = null, cardWho = null;
-function openCard(who) { closeCard(); cardWho = who; card = el('div', 'aj-card', `<div class="aj-plan">${planPic(who)}</div><div><b>${esc(NAME[who])}</b><p>${esc(W.card[who])}</p></div>`); layer.append(card); placeCard(); sound(who === 'marla' ? 'hm' : who, { gain: 0.5 });
+function openCard(who) { closeCard(); cardWho = who; card = el('div', 'aj-card', `<div class="aj-plan">${planPic(who)}</div><div><b>${esc(NAME[who])}</b><p>${esc(W.card[who])}</p></div>`); layer.append(card); placeCard(); speakable(card); sound(who === 'marla' ? 'hm' : who, { gain: 0.5 });
   if (ST.step === 'row') ST.step = 'card'; firstAct();
   if (TOLD5.includes(who)) { ST.cards.add(who); if (TOLD5.every((a) => ST.cards.has(a))) found(DISCOVERIES, 'jobs.inspect', { at: card }); } }
 function closeCard() { if (card) card.remove(); card = null; cardWho = null; if (ST.step === 'card') ST.step = 'row'; }

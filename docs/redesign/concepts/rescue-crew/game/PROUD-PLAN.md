@@ -491,3 +491,85 @@ The six machine names in item 1 are existing words of the game and are not for t
 ### What was and was not checked
 
 Looked at: the contact sheet and pictures 02, 04, 08, 09, 11, 13, 14, 15, 17, 18, 22, 23, 24, 25, 28 and 30 of the play at 1280 by 720. The pictures at 1366 by 768 were seen only on the contact sheet. Not judged, because it cannot be judged from pictures: sound, the smoothness of the walks and glides, how the crew's use of a thing reads in movement, and whether children stay for nine minutes. The new camera figures in items 2, 3 and 4 are figures on paper, each with a test and a rule for mending it; none was rendered.
+
+---
+
+## Part 2 stage 3
+
+Written on 29 December 2026 by a design reviewer who did not design or build this game. It judges only the stage 3 work: the clock that runs by itself in Crisis Command, "Pause", and the speaker buttons on the game's own sheets. It was judged from `pictures/part2-stage3/sheet.jpg`, from seven full pictures in `pictures/part2-stage3/speaker/` and `../levels/5-crisis-command/pictures/s3-clock/`, and from the changed code where a picture left doubt. Nothing was rendered or played.
+
+### The four questions
+
+**Does each change do what the brief's record asks?** Mostly yes. The record says Crisis Command happens "in real time" and that "speed and care must coexist", and the running clock, the bell and the quarter that passes by itself give the level that for the first time. The speaker buttons are on every sheet that the plan lists. What falls short of the record: the child is never told that the clock now runs, so the real time is a surprise and not a rule of the game.
+
+**Is it clear what to click and what happened?** Not yet. "Pause" and "Carry on" are clear buttons. But the opening still says only that a button lets a quarter pass "when you are ready"; the only sign of running time is a clock about 100 pixels wide; in a room the only warning is a bell, which a classroom with the sound off never hears; and while "Pause" is on, Florence's band still tells the child to click a room, although no room can be clicked.
+
+**Am I proud of it?** Of the speaker buttons, yes: they are small, in one place on each sheet, and cover no words. Of the clock, not yet, for the reasons above. The work is careful and close to the plan; the faults are gaps in the plan as much as in the building.
+
+**Would a child notice and enjoy it?** A child will notice it only when a slip closes in their hands, and that will feel unfair and not exciting. With the six repairs below a child will see the time coming, and the hurry becomes part of the game.
+
+### The work, most important first
+
+A builder carries these out without design decisions. Every sentence comes from the writer ("Words needed" below); until a sentence has arrived, the builder leaves the old words in place and builds the rest. Test pictures go to a new folder `pictures/part2-stage3-r1/`, at 1280 by 720 and at 1366 by 768, with the clock running at its real 120 seconds unless an item says otherwise.
+
+**1. Tell the child, before the first quarter, that the clock runs by itself.**
+- File: `../levels/5-crisis-command/level.js`.
+- Change: add `runs` to `W` (word `K-runs`). In `opening()`, add one page after the page that says `W.p4`: `{ say: [W.runs], show: () => point(null) }`, said in Florence's band like `W.p4`. During that page the tower clock is in view, as it already is.
+- A child who has already seen the opening pages (the mark `rescuecrew.command.start`) must still meet the sentence once: before `stationWords()` at the start of the first quarter, if the mark `rescuecrew.command.clock` is not set, call `await hold([W.runs], HOLD)` and set the mark. The page in `opening()` sets the same mark, so that nobody reads the sentence twice.
+- `../levels/5-crisis-command/BRIEF.md`: one sentence added to the section on the clock saying this.
+- Test picture: `01-runs` shows the whole station with the sentence in the band and the tower clock in view.
+- Fallback: if the extra page disturbs the order of `pages()`, leave `opening()` as it is and use only the `hold()` before the first quarter, for every child.
+
+**2. Every clock shows that the quarter is nearly over.** The bell alone is not enough, because sound may be off and the band keeps its words in a room.
+- File: `../valley/station.js`, `digitalClock()`: `set(hh, mm, warn)` takes a third value. The picture is drawn again when the figures or `warn` change. With `warn` true the figures are `#ffb347` and the frame is drawn `#ffb347` with `lineWidth` 10; otherwise it is drawn exactly as today. `setTime(h, m, warn)` passes the value on. Nothing else in that file changes, and every other caller keeps its two values.
+- File: `../levels/5-crisis-command/level.js`: in the clock's interval, `X.setTime(Q[ST.q] + m, undefined, m >= 13)` (the builder keeps whatever form of the first two values works today and adds the third). When a quarter begins and in `passQuarter()`, the clocks are drawn without `warn`. If `X.setTime` is a wrapper in `scene.js`, the wrapper passes the third value on; that is the only change allowed in `scene.js`.
+- In the same place, where the bell sounds: if the child is in a room and no slip, source card, large thing or "Change it" sheet is open (`ST.step === 'room'`), Florence also says `W.soon`. With something open, the band keeps its words, as built.
+- Test pictures: `02-warn-station` (whole station at 15:43, the tower clock amber) and `03-warn-room` (a room with a slip open at a time ending in 43 or 44, the wall clock amber).
+- Fallback: if the amber figures are hard to read on the tower at 1280 by 720, keep the figures `#ffe6c8` and draw only the amber frame at `lineWidth` 14. Never red, because red stands for a cross in this game.
+
+**3. "Pause" must look and read as a pause.**
+- File: `../levels/5-crisis-command/level.js`: add `paused` to `W` (word `K-paused`). The function `say` remembers the last sentences it was given (`let lastSay`). `setPause(true)` calls the band with `[W.paused]` without changing `lastSay`; `setPause(false)` says `lastSay` again. A speech bubble that is showing stays as it is.
+- File: `../levels/5-crisis-command/level.css`: while the layer has `cc-paused`, the picture is dimmed: `body:has(.cc-layer.cc-paused) canvas { filter: saturate(.4) brightness(.82); }`. The grey buttons and "Carry on" with its turning outline stay as built.
+- Test pictures: `04-paused-station` and `05-paused-room`: the band holds only the pause sentence, the picture is duller than in `01-runs`, and "Carry on" is the one yellow thing besides the round map button and the speaker buttons.
+- Fallback: if the level's canvas cannot be reached by that selector or the filter makes the page slow, add a `div` of class `cc-veil` inside the layer, under the buttons, with `position: absolute; inset: 0; background: rgba(26, 32, 58, .38); pointer-events: none;`, shown only with `cc-paused`.
+
+**4. Say what happened to a slip that the clock closed.**
+- File: `../levels/5-crisis-command/level.js`: `timeUp()` notes, before it closes anything, whether a slip, a source card, a large thing or a "Change it" sheet was open (`const cut = ...`), and passes it on, so that `passQuarter(true, cut)` says `[W.passed, W.cut]` when `cut` is true and `[W.passed]` otherwise. Add `cut` to `W` (word `K-cut`). What the level does with the slip does not change.
+- Test picture: `06-cut`, taken as the quarter passes after the play script left a slip open: both sentences fit in the band at both sizes.
+- Fallback: if two sentences do not fit while the quarter passes, say `W.cut` alone as the first sentence of the next quarter, before the sentence about the rooms.
+
+**5. Nothing is yellow while a quarter passes.** In "The quarter passes by itself" the four door buttons are still yellow and cannot be pressed. This was true before stage 3, but the quarter now passes without the child's press, so a child will click them.
+- File: `../levels/5-crisis-command/level.js`: `passQuarter()` sets `layer.classList.add('cc-passing')` at its start and removes it at its end (in a `finally`, so that it can never stay).
+- File: `../levels/5-crisis-command/level.css`: add `.cc-passing .cc-box button, .cc-passing .cc-box .rc-openable` to the rule that greys the buttons under `cc-paused`.
+- Test picture: `07-passing`: the door buttons are grey at 15:45 and yellow again in the next quarter (`08-next`).
+- Fallback: if the door buttons are not inside `.cc-box`, use the class they do have (`.cc-plate`) in the same rule.
+
+**6. The first fact card in Triage Desk and Search Drone keeps its words in place.** The speaker button pushes the first card's words 44 pixels to the right, so the two cards no longer match.
+- Files: `../levels/1-triage-desk/level.css` line 97 and `../levels/2-search-drone/level.css` line 114: remove the `padding-left` rule, and add `.rc-facts > .spk-corner { left: -40px; top: 0; }` and `.sd-facts > .spk-corner { left: -40px; top: 0; }`, so that the button stands just outside the first card's left edge.
+- Test pictures: `09-triage-facts` and `10-search-facts` at both sizes, made as the pictures in `pictures/part2-stage3/speaker/` were made: the button covers no word, no ring, no person and no other button, and is wholly inside the picture.
+- Fallback: if the button would cover something or leave the picture at either size, put the old rule back for that level and leave it as built.
+
+**7. Checks.** After the items: `../levels/5-crisis-command/play.mjs` with `--clock` at both sizes, the level's whole sample path once at 1280 by 720, the plays of levels 1 and 2, `../valley/day-check.mjs`, and one play of any other level that shows a station clock (the opening), to prove that the change to `digitalClock()` altered nothing there. One contact sheet, `pictures/part2-stage3-r1/sheet.jpg`.
+
+### Decisions on what the builder left open
+
+- **"This time each quarter passes twice as fast."** The quarter stays at 80 seconds in "Run the evening again", as the plan says; 60 seconds would be too little for a child of eight to read a slip. The sentence is replaced by the writer's `K-again`, which says that the clock runs faster and gives no figure.
+- **Nothing can be pressed while "Pause" is on.** This is right and stays; item 3 makes it read as a pause.
+- **"Compare the two ways" has no speaker button of its own.** Right: it is not a sheet, and the band already has one.
+- **The play script uses quarters of 40 minutes for the sample path.** Accepted for the slow machine, because the real 120 seconds are proved separately.
+- **The length of a quarter** (120 seconds) cannot be judged from pictures. It stays, and it is listed for the owner's own play.
+
+### Words needed
+
+For the Sonnet 5.5 writer, to `tools/text/prompt.md` and the owner's word rules. No sentence may say or suggest that Florence can be wrong, incomplete or unsure, and none may say "tap", "swipe", "points", "score" or "timer". All stand in Florence's band in Crisis Command, which holds four lines of about 30 letters.
+
+| Id | Where it stands | What it must say | Greatest length |
+|---|---|---|---|
+| `K-runs` (`W.runs`) | The band, as the last opening page, before the first quarter | That the clocks in the station now run by themselves, that a quarter of an hour passes by itself when the clock reaches it, and that "Pause" holds the time | 28 words |
+| `K-paused` (`W.paused`) | The band while "Pause" is on, on the whole station and in a room | That the time is standing still, and that the child clicks "Carry on" to go on | 16 words |
+| `K-cut` (`W.cut`) | The band, after `K-passed`, when the clock closed something the child had open | That the slip the child was looking at has no answer yet and is still waiting in its room | 20 words |
+| `K-again` (the last sentence of `W.backTo`) | The held sentence before "Run the evening again"; it replaces only "This time each quarter passes twice as fast." | That this time the clock runs faster. No figure and no "twice" | 10 words |
+
+### What was and was not checked
+
+Looked at: the contact sheet; `board-facts-1-1280`, `crisis-slip-c-1280` and `triage-facts-1280` in `pictures/part2-stage3/speaker/`; pictures 01, 02, 05 and 06 in `../levels/5-crisis-command/pictures/s3-clock/`. The pictures at 1366 by 768 were seen only on the contact sheet. Read: the clock, "Pause" and the words in `../levels/5-crisis-command/level.js`, the pause rule in its `level.css`, `digitalClock()` in `../valley/station.js`, and the speaker rules in the levels' style files. Not judged, because pictures cannot show it: whether 120 seconds feels fair, the bell, the voice of the speaker buttons, and smooth movement. The owner's own play is the test of those.

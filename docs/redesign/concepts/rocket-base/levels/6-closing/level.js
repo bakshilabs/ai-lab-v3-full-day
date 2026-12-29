@@ -1,7 +1,7 @@
 // Rocket Base, level 6: the closing, "Towards the red light" (BRIEF.md). The roof terrace of Launch Control at 06:35 on day three: the radio call from
 // Kestrel, the Mission Debrief on Captain Imani's clipboard and its notes page, Florence's questions, the second radio call, and the look up the white
 // trail to the world of twelve games and the red light of Mars. Nothing here can go wrong and nothing blocks the way. Every sentence a child reads is from
-// BRIEF.md, ../../WORDS-WRITTEN.md (W45 to W102) or ../../game/PART-2-WORDS-WRITTEN.md (E-after-questions and F-ch3).
+// BRIEF.md, ../../WORDS-WRITTEN.md (W45 to W102) or ../../game/PART-2-WORDS-WRITTEN.md (E-after-questions, F-ch3 and Q-nogo).
 //   ?seg=debrief    the radio call, the clipboard, the debrief, the notes and the questions, for the game's ending: the page sends `debriefed` when the way on
 //                   to the questions is pressed, and `asked` when the button after them is pressed. With &at=q1 it starts at the first question
 //   ?seg=farewell   the second radio call and the look upward, to the last button. Without seg the closing plays whole (signboard 6 on the base map)
@@ -13,13 +13,13 @@ import { hold } from '../../../instruct/instruct.js';
 import { glass } from '../../../discovery/discovery.js';
 import { use, board, question } from '../../../debrief/debrief.js';
 import { showTitle } from '../../../pressable/pressable.js';
+import { speakable } from '../../../explorer/speak.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { DISCOVERIES } from '../../base/discoveries.js';
 import * as REC from '../../base/record.js';
 import { PART, TROUBLE, list, cap } from '../../base/evidence.js';
 import { burn } from '../../base/engine-model.js';
-import { MEASURE } from '../../base/shake-model.js';
-import { READINGS, NEXT_MORNING, TESTED_TO } from '../../base/wind-model.js';
+import { READINGS, NEXT_MORNING, TESTED_TO, morning } from '../../base/wind-model.js';
 import { LEVEL_NAMES } from '../../base/layout.js';
 import * as PIC from './pics.js';
 import { THREE, view, QS, SPEED, sfx as sfx0, AT, B, imani, gus, priya, wen, flop, flump, tick, layer, el, tickers, go, DS, dsk, scr, headTop, setLayout, LAYOUT, FACE, turnFace,
@@ -84,14 +84,6 @@ const WD = {
   w78: 'Yes. The engine’s own fail-safe stopped firing 2, and the gauges had agreed with each other the whole time. When one sensor disagrees with its partner, doubt the sensor. When both agree and both are outside the usual band, the thing they measure has changed.',
   w79: 'Look at the two gauges that share a name, such as Shake 1 and Shake 2. Do the partners agree?',
   w80: 'In firing 1, Heat 2 was far outside its band, and the engine was healthy. Look at it again.', w81: 'Look at firing 1. Heat 1 stayed inside its usual band there as well.',
-  w82: 'The cable bundle moved 4 millimetres. Its limit is 10.', w83: 'The camera pod moved 1 millimetre. Its limit is 1. It moved only in a shake harder than a launch.', w84: 'The fuel pipe bracket moved 2 millimetres. Its limit is 1.',
-  w85: 'All three parts moved a little, and their paint lines looked the same. Which one had to have a brace?',
-  w86: 'Yes. The fuel pipe bracket had to have a brace, and you asked Priya to measure it before you decided. A mark shows that something moved. Only a measurement against its own limit shows whether that matters.',
-  w87: 'Yes. The fuel pipe bracket had to have a brace, and it came loose in the long launch shake without one. A mark shows that something moved. Only a measurement against its own limit shows whether that matters.',
-  w88: 'Yes. The paint showed that the fuel pipe bracket had moved. Only Priya’s gauge could show that it was over its limit. A mark shows that something moved. Only a measurement against its own limit shows whether that matters.',
-  w89: 'Compare how far each part moved with its own limit, not with the other parts.', w90: 'Cables are made to bend. Look at the cable bundle’s limit.',
-  w91: 'The camera pod reached its limit but did not pass it, and it moved that far only in a shake harder than a launch.',
-  verdict: { cableBundle: 'It is fine.', cameraPod: 'It is on the limit. I would not spend a brace on it, but I will write it down.', pipeBracket: 'It needs a brace.' },   // Priya's own words in Shake Test
   w92: 'At 05:42 the wind high above the pad was 95 kilometres an hour, and Kestrel had been tested to 50. What did the team know at that moment?',
   w93: 'Nobody could say that Kestrel was safe, because it had never been tested in wind that strong.', w94: 'Kestrel was safe to fly, because all twelve of Tick’s checks had passed.', w95: 'Kestrel was sure to break, because 95 is far above 50.',
   w96: 'Yes. You waited, and the balloons showed the wind fall inside the tested line. A test proves what was tested and nothing beyond it. Beyond the line nobody knows, so stopping to find out is a real answer.',
@@ -100,6 +92,20 @@ const WD = {
   w99: 'Look at the black line and its label. Then look on Tick’s list for a line about the wind high up.', w100: 'Tick’s one line about wind is about the wind on the ground.',
   w101: 'The label says how far the testing went. It says nothing about what happens above that line.',
   w102: 'That was my last question for today.',
+  // question 3 (game/PART-2-WORDS-WRITTEN.md, "Stage 3 additions", Q-nogo)
+  nogo: { ask: 'Three mornings began the same way, with the high wind at 95. What did No-Go give up, and what did it keep?',
+    rowGo: 'After Go, the fail-safe stopped the clock at T-minus 10.',
+    rowWait: 'After Wait, the wind fell to 35 and Kestrel lifted off at 06:24.',
+    rowNogo: 'After No-Go, the next morning’s wind was 30 and Kestrel lifted off then.',
+    a1: 'It gave up the whole mission, and Kestrel did not get to fly at all.',
+    a2: 'It gave up one day, and kept Kestrel out of a wind that nobody had tested.',
+    a3: 'It gave up nothing at all, because Kestrel still got to launch in the end.',
+    replyWait: 'That morning you chose Wait. No-Go gave up a day, and kept Kestrel out of a wind nobody had tested. Stopping costs something real, and it can still be the right decision when nobody knows what would happen.',
+    replyNogo: 'That morning you chose No-Go. You gave up a day, and kept Kestrel out of a wind nobody had tested. Stopping costs something real, and it can still be the right decision when nobody knows what would happen.',
+    replyGo: 'That morning you chose Go, and the fail-safe stopped the clock. Stopping costs something real, and it can still be the right decision when nobody knows what would happen.',
+    hint: 'Look at how rows 2 and 3 end.',
+    hintA1: 'Look at what happened the next morning in row 3.',
+    hintA3: 'Compare the day of the lift-off in rows 2 and 3.' },
   // the words already on the earlier levels' screens, used in the pictures
   gauge: { usual: 'usual', names: { heat1: 'Heat 1', heat2: 'Heat 2', press1: 'Pressure 1', press2: 'Pressure 2', shake1: 'Shake 1', shake2: 'Shake 2' } },
   firing1: 'Firing 1', firing2: 'Firing 2',
@@ -148,8 +154,8 @@ const PRESETS = {
   // No-Go at 95, and the launch the next morning
   nogo: () => ({ ...copy(SAMPLE), count: { fixes: [], looked: ['balloon', 'tick'], decisions: [{ time: '05:42', highWind: 95, choice: 'nogo', pinned: 'balloon', covered: true }], stoppedByFailsafe: false, launched: { day: 4, time: '06:24' },
     first: { choice: 'nogo', pinned: 'balloon', covered: true }, tries: 1 } }),
-  // Shake Test was not played
-  two: () => { const r = copy(SAMPLE); delete r.shake; return r; },
+  // Engine Fire was not played, so its question is left out
+  two: () => { const r = copy(SAMPLE); delete r.engine; return r; },
 };
 const FIELDS = ['engine', 'shake', 'nav', 'abort', 'count'];
 const RQ = QS.get('record') || '';
@@ -218,24 +224,27 @@ function q1() { const e = R.engine; if (!e || !e.a || !e.b || !e.a.response || !
     evidence: { pic, move: (box) => { const signs = [...box.querySelectorAll('.cl-sign')]; signs.forEach((s, i) => setTimeout(() => { s.classList.add('on'); sfx('note'); }, 350 + i * 500));
       setTimeout(() => { const j = box.querySelector('.cl-eng'); if (j) j.classList.add('on'); sfx('hiss'); }, 350 + signs.length * 500); } },
     reward: () => lift(gus, 'mug'), cls: 'cl-q cl-q1s' }; }
-function q2() { const s = R.shake; if (!s || !s.first) return null;
-  const order = ['cableBundle', 'cameraPod', 'pipeBracket'], caps = { cableBundle: WD.w82, cameraPod: WD.w83, pipeBracket: WD.w84 };
-  const right = order.findIndex((p) => MEASURE[p].mm > MEASURE[p].limit);
-  const measured = s.measured || [], braced = (s.braces || []).includes('pipeBracket'), cameLoose = (s.first.loose || []).includes('pipeBracket');
-  const reply = !measured.length ? WD.w88 : (cameLoose || !braced) ? WD.w87 : measured.includes('pipeBracket') ? WD.w86 : WD.w88;
-  const rows = order.map((p) => ({ part: p, mm: MEASURE[p].mm, limit: MEASURE[p].limit, caption: caps[p], verdict: WD.verdict[p] }));
-  return { key: 'shake', kind: 'pictures', ask: WD.w85, right, answers: order.map((p) => ({ pic: `<span class="cl-ap">${PIC.closeSVG(p, 'moved')}</span>`, text: cap(PART[p]) })),
-    clue: WD.w89, hint: (i) => (i === 0 ? WD.w90 : WD.w91), yes: () => [reply],
-    evidence: { pic: PIC.notebookHTML(rows), move: (box) => { const rs = [...box.querySelectorAll('.cl-row')]; rs.forEach((r, i) => setTimeout(() => { r.classList.add('pulse'); sfx('tick'); const v = r.querySelector('.cl-verdict'); if (v) v.hidden = false; }, 250 + i * 700)); } },
-    reward: () => tap(priya), cls: 'cl-q cl-q2s' }; }
-function q3() { if (!decisions.length) return null;
+function q2() { if (!decisions.length) return null;
   const right = READINGS[0].high > TESTED_TO ? 0 : 0;   // the reading is above the tested line, and no test in the record covers it (base/wind-model.js)
   const first = decisions[0].choice, reply = first === 'wait' ? WD.w96 : first === 'nogo' ? WD.w97 : WD.w98;
   const pic = `<div class="cl-q3">${PIC.panelSVG(READINGS[0], WD.panel, TESTED_TO)}${PIC.tickListHTML(WD.groundLine)}</div>`;
   return { key: 'count', kind: 'words', ask: WD.w92, right, answers: [WD.w93, WD.w94, WD.w95].map((text) => ({ text })), clue: WD.w99, hint: (i) => (i === 1 ? WD.w100 : WD.w101), yes: () => [reply],
     evidence: { pic, move: (box) => { const so = box.querySelectorAll('.cl-sock')[0]; if (so) so.classList.add('flap'); sfx('flap');
       setTimeout(() => { const h = box.querySelector('.cl-beyond'); if (h) h.setAttribute('opacity', '1'); sfx('pop'); }, 700); setTimeout(() => { const g = box.querySelector('.cl-ground'); if (g) g.classList.add('lift'); sfx('slide'); }, 1400); } },
-    reward: () => { if (wen) { wen.pose('point'); wen.fx.skyward = { t: 0, s: 1.6 }; setTimeout(() => wen.pose('pocket'), 1800); } }, cls: 'cl-q cl-q3s' }; }
+    reward: () => { if (wen) { wen.pose('point'); wen.fx.skyward = { t: 0, s: 1.6 }; setTimeout(() => wen.pose('pocket'), 1800); } }, cls: 'cl-q cl-q3s' }; }   // the built third question, now the second (its styles keep their names)
+// question 3 (game/PART-2-PLAN.md, section 8.4): one morning played three ways by the model, each beginning at 05:42 with the high wind at 95
+function threeMornings() { const play = (ds) => { const M = morning(); return ds.map((d) => M.decide(d)); }, wait = play(['wait', 'wait', 'go']), nogo = play(['nogo', 'go']);
+  return [{ choice: 'go', end: play(['go'])[0] }, { choice: 'wait', end: wait[wait.length - 1] }, { choice: 'nogo', end: nogo[nogo.length - 1] }]; }
+function q3() { if (!decisions.length) return null; const rows = threeMornings(), [, wait, nogo] = rows, first = decisions[0].choice;
+  // the answer Florence means is found from the model: the row for No-Go ends in a launch, and on a later day than the row for Wait
+  const right = nogo.end.outcome === 'launch' && nogo.end.nextMorning && !wait.end.nextMorning ? 1 : -1; if (right < 0) console.warn('closing: the wind model no longer ends No-Go with a launch one day later');
+  const caps = { go: WD.nogo.rowGo, wait: WD.nogo.rowWait, nogo: WD.nogo.rowNogo };
+  const pic = PIC.morningsHTML(rows.map((r) => ({ choice: r.choice, high: r.end.high, time: r.end.reading.time, launch: r.end.outcome === 'launch', caption: caps[r.choice], patch: r.choice === first ? stampSVG(46) : '' })), { tested: TESTED_TO, testedWords: WD.panel.tested, colour: COLOUR_OF() });
+  return { key: 'nogo', kind: 'words', ask: WD.nogo.ask, right: Math.max(0, right), answers: [WD.nogo.a1, WD.nogo.a2, WD.nogo.a3].map((text) => ({ text })), clue: WD.nogo.hint, hint: (i) => (i === 0 ? WD.nogo.hintA1 : WD.nogo.hintA3),
+    yes: () => [first === 'wait' ? WD.nogo.replyWait : first === 'nogo' ? WD.nogo.replyNogo : WD.nogo.replyGo],
+    evidence: { pic, move: (box) => { const go = (sel, at, n) => setTimeout(() => { const e = box.querySelector(sel); if (e) e.classList.add('pulse'); sfx(n); }, at); go('[data-row="nogo"] .cl-day', 250, 'note'); go('[data-row="go"] .cl-oct', 1050, 'clunk'); go('.cl-tested', 1850, 'pop'); } },
+    reward: () => { if (imani) imani.nod(); }, cls: 'cl-q cl-q3n' }; }
+// the order is the brief's: what an unusual reading should trigger, what testing proves, why No-Go can be correct
 function questions() { const qs = [q1(), q2(), q3()].filter(Boolean); const lead = qs.length === 3 ? WD.lead3 : qs.length === 2 ? WD.w68 : WD.w69;
   return qs.map((q, i) => ({ ...q, number: i + 1, of: qs.length, lead: i === 0 ? lead : undefined })); }
 const QN = questions().length;
@@ -243,7 +252,6 @@ const wayOnWords = QN >= 3 ? WD.questions3 : WD.w58;
 
 // the small rewards of the people
 function lift(p) { if (!p) return; const t0 = performance.now(); const f = () => { const q = (performance.now() - t0) / 1400 * SPEED; if (q >= 1) { tickers.splice(tickers.indexOf(f), 1); p.pose('mug'); return; } p.RA.rotation.x = -1.5 - 1.1 * Math.sin(q * Math.PI); }; tickers.push(f); sfx('clack'); }
-function tap(p) { if (!p) return; const t0 = performance.now(); const f = () => { const q = (performance.now() - t0) / 1200 * SPEED; if (q >= 1) { tickers.splice(tickers.indexOf(f), 1); p.pose('pocket'); p.LA.rotation.x = -0.6; return; } p.RA.rotation.x = -1.1 + Math.sin(q * Math.PI * 4) * 0.25; }; tickers.push(f); sfx('tick'); p.nod(); }
 
 // ============================================================================================================================================
 // The state, the counts, what a play script may read
@@ -271,7 +279,7 @@ const held = (words) => hold([].concat(words), { say: says, tray: (els) => setTr
 
 // ---- the bubbles beside the people, and the capsule's round picture --------------------------------------------------------------------------------------
 let bubbleEl = null, bubbleWho = '';
-function bubble(who, text) { bubbleOff(); const e = el('div', `cl-bubble ${who}`); e.dataset.cl = `bubble-${who}`; const n = el('span', 'who'); n.textContent = WD.who[who] || ''; e.append(n, document.createTextNode(text)); layer.append(e); bubbleEl = e; bubbleWho = who; placeAll(); return e; }
+function bubble(who, text) { bubbleOff(); const e = el('div', `cl-bubble ${who}`); e.dataset.cl = `bubble-${who}`; const n = el('span', 'who'); n.textContent = WD.who[who] || ''; e.append(n, document.createTextNode(text)); layer.append(e); speakable(e); bubbleEl = e; bubbleWho = who; placeAll(); return e; }
 function bubbleOff() { if (bubbleEl) bubbleEl.remove(); bubbleEl = null; bubbleWho = ''; }
 function openCapsule(on) { capWrap.hidden = !on; if (on) { sfx('dial'); setTimeout(() => sfx('bzzt'), 200); radioLamp(true); } else radioLamp(false); placeAll(); }
 // Tick's curl of paper
@@ -354,9 +362,11 @@ function columns() {
   return [{ heading: WD.h1, key: 'happened', cards: col1 }, { heading: WD.h2, key: 'trade', join: WD.but, note: D.tradeNote || undefined, cards: col2 }, { heading: WD.h3, key: 'did', cards: col3 }];
 }
 function clipFrame(sheet) { const c = el('div', 'cl-clip'); const clamp = el('span', 'cl-clamp'); clamp.dataset.toy = ''; clamp.addEventListener('click', () => sfx('clunk'));
-  const stamp = el('span', 'cl-stamp'); stamp.dataset.toy = ''; stamp.innerHTML = `<svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="none" stroke="${patchHex()}" stroke-width="4" stroke-dasharray="2 3"/><circle cx="30" cy="30" r="21" fill="${patchHex()}" opacity=".85"/><path d="M30 12 C25 18 24 26 25 36 H35 C36 26 35 18 30 12 Z" fill="#fff"/><path d="M25 36 L21 44 H26 Z M35 36 L39 44 H34 Z" fill="#fff"/></svg>`;
+  const stamp = el('span', 'cl-stamp'); stamp.dataset.toy = ''; stamp.innerHTML = stampSVG(60);
   stamp.addEventListener('click', () => { sfx('thunk'); stamp.classList.remove('wiggle'); void stamp.offsetWidth; stamp.classList.add('wiggle'); });
   c.append(clamp, stamp, sheet); return c; }
+// the child's patch as a stamp: on the clipboard, and at the end of the child's own row in question 3
+function stampSVG(size) { return `<svg viewBox="0 0 60 60" width="${size}" height="${size}" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="none" stroke="${patchHex()}" stroke-width="4" stroke-dasharray="2 3"/><circle cx="30" cy="30" r="21" fill="${patchHex()}" opacity=".85"/><path d="M30 12 C25 18 24 26 25 36 H35 C36 26 35 18 30 12 Z" fill="#fff"/><path d="M25 36 L21 44 H26 Z M35 36 L39 44 H34 Z" fill="#fff"/></svg>`; }
 function patchHex() { const BAND = { teal: '#1f9a96', coral: '#ef6f5e', navy: '#24365e', orange: '#e2572c', purple: '#8a62c8', red: '#d23a2e', blue: '#3b6fd6', green: '#3f9a4a' }; return BAND[COLOUR_OF()] || '#1f9a96'; }
 function debrief(o = {}) {
   ++S.gen; setStep('debrief'); S.page = 1; bubbleOff(); clipRing.hidden = true; openCapsule(false); setLayout('side'); sfx('swish');
@@ -368,7 +378,7 @@ function debrief(o = {}) {
   const L = notesLines();
   p2.innerHTML = `<h2 class="dq-title" data-toy>${WD.title}</h2><div class="cl-notes">${L.map(([b, t, empty]) => `<div class="cl-note${empty ? ' is-empty' : ''}" data-toy><span class="cl-nb">${PIC.BADGE[b === 'did' ? 'did' : b](30)}</span><p>${t}</p></div>`).join('')}</div>
     <svg class="cl-sign-name" viewBox="0 0 220 60" width="220" height="60" aria-hidden="true"><path d="M8 44 C20 10 34 10 30 40 C28 54 46 20 58 22 C70 24 56 50 72 46 C88 42 92 16 104 20 C116 24 102 52 120 46 C138 40 150 24 162 30 C170 34 166 44 176 42 C190 40 200 34 214 30" fill="none" stroke="#24365e" stroke-width="3.4" stroke-linecap="round"/></svg>`;
-  S.clip.append(p2); S.page2 = p2;
+  S.clip.append(p2); S.page2 = p2; speakable(p2);
   // "Turn the page": a small still yellow button on the board's lower edge
   const turn = mk(WD.turn, () => turnPage(S.page === 1 ? 2 : 1), 'turn', { still: true, cls: 'small cl-turn' }); S.clip.append(turn); S.turn = turn;
   says([WD.debrief]); bandDebrief();

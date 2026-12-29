@@ -8,6 +8,8 @@
 //   --size 1024x768 or 1280x680 changes the size, --speed 2 plays twice as fast, --port changes the port (8822)
 //   node play.mjs --repairs       the repairs of REVIEW-played.md faults 9 to 12, played with the real mouse, saved in pictures/repairs/
 //   node play.mjs --feel          pictures of the feel (LOOK-AND-FEEL-UPGRADE.md part B), each taken at a set moment, saved in pictures/feel/
+//   node play.mjs --planes        a flight through the aeroplanes' way in, truly flown: the warning, the report with its wings and the record (Part 2, stage 3)
+//   --out <folder>                saves the pictures of a run in another folder
 //   node play.mjs --at "name::at=end::6000" ...   single pictures of later steps, saved in pictures/check/, each with a check that nothing is cut
 // It serves docs/redesign on port 8822 and uses the pre-installed Playwright Chromium with software WebGL. It prints one line for each picture,
 // every page error, the four counts and the record skyroutes.v1.
@@ -16,7 +18,7 @@ const require = createRequire('/'), { chromium } = require('playwright'), here =
 const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
 const feelRun = args.includes('--feel'), repairsRun = args.includes('--repairs');
 const PORT = +opt('--port', 8822), speed = +opt('--speed', 1), single = args.includes('--at'), again = args.includes('--again'), careless = !args.includes('--no-careless') && !again;
-const [W, H] = opt('--size', '1280x720').split('x').map(Number), out = again ? 'pictures/play-again' : 'pictures/play';
+const [W, H] = opt('--size', '1280x720').split('x').map(Number), out = opt('--out', again ? 'pictures/play-again' : 'pictures/play'), planesRun = args.includes('--planes');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -167,7 +169,16 @@ else if (repairsRun) {
   await shot(t, 'r12-d-thirty-drones-title-without-a-count'); await t.waitForSelector('button:text-is("Next")'); await shot(t, 'r13-a-after-the-thirty-florence-speaks');
   pr = await readProbe(t); console.log(`   probe of the thirty: ${pr.samples} samples, Florence's box empty ${pr.empty.length} times`); await t.close();
 }
-else if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 6000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, 'pictures/check', name);
+else if (planesRun) {   // the sample's first flight, but by way of the meadow, low
+  const p = await open(`speed=${speed}`); await p.waitForTimeout(2500); await press(p, 'Look at the route'); await waitSim(p, (await simT(p)) + 2.5); await p.waitForTimeout(600); await save(p, out, `${String(++n).padStart(2, '0')}-route-four-rings`);
+  await p.click('.ring[data-k="planes"]', { force: true }); await p.waitForTimeout(900); await save(p, out, `${String(++n).padStart(2, '0')}-route-meadow-sign`); console.log('   fit', JSON.stringify(await fitCheck(p)));
+  console.log('   rings:', JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('.ring')].map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.k, Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }))));
+  await after(p, 'planes', 1); await press(p, 'Take off'); let t0 = await simT(p);
+  const flying = flyMouse(p, [[30, 14, 4], [44, 14, 15], [30, 20, 10], [4, 30, -2], [-24, 26, -20], [-57, 18, -33]], [], t0, ''); await p.waitForFunction(() => window.sky.paused(), null, { polling: 60 }); await p.waitForTimeout(300);
+  fs.mkdirSync(path.join(here, out), { recursive: true }); await p.screenshot({ path: path.join(here, out, `${String(++n).padStart(2, '0')}-in-the-way-in.jpg`), type: 'jpeg', quality: 84, timeout: 240000 }); console.log('   Florence:', await p.evaluate(() => document.getElementById('say').textContent), '| fit', JSON.stringify(await fitCheck(p))); await p.evaluate(() => window.sky.pause(false));
+  await flying; await land(p, 1.5); await report(p, 'planes-report', 'report1'); console.log('   report:', await cardText(p)); console.log('   fit', JSON.stringify(await fitCheck(p)));
+  console.log('flights:', JSON.stringify(await p.evaluate(() => window.sky.flights()))); const L = JSON.parse(await p.evaluate(() => window.sky.record())).licence; console.log('record:', JSON.stringify({ ...L, path: L.path.length })); await p.close(); }
+else if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 6000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms); await save(p, opt('--out', 'pictures/check'), name);
   console.log('   fit', JSON.stringify(await fitCheck(p))); await p.close(); } }
 else {
   const p = await open(`speed=${speed}`);

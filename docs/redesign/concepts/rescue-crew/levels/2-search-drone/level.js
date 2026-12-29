@@ -13,6 +13,7 @@ import { DISCOVERIES } from '../../valley/discoveries.js';
 import * as record from '../../valley/record.js';
 import { search, SEARCH, clock, hm } from '../../valley/day.js';
 import { note, slip, sourceCard, photo, portrait, lamps } from '../../valley/cards.js';
+import { speakable } from '../../../explorer/speak.js';
 import { clickLevel, instructOff } from '../../valley/click.js';
 import { SOUND } from '../../valley/valley-sound.js';
 import { alive } from '../../valley/alive.js';
@@ -410,7 +411,7 @@ async function result(first) {
   // the camera rises in three seconds until the whole wood and its fields lie below
   ST.cam = 'anim'; const from = { eye: X.CAM.eye.clone(), at: X.CAM.at.clone(), fov: X.CAM.fov }; await tw(3, (k) => X.setCam(X.mix(from, X.OVER, ease(k))));
   drawTracks(res, true); SOUND.scrape(); drawStops(res);
-  facts.replaceChildren(el('div', 'rc-fact', W.wasted(r.wasted)), el('div', 'rc-fact', W.reached(clock(r.family)))); facts.hidden = false;
+  facts.replaceChildren(el('div', 'rc-fact', W.wasted(r.wasted)), el('div', 'rc-fact', W.reached(clock(r.family)))); facts.hidden = false; speakable(facts);
   if (first) writeRecord(res);
   for (const p of ST.pins) { p.el.classList.add('open'); p.el.classList.remove('new'); }
   await hold([W.result(r)], HOLD);
@@ -427,7 +428,7 @@ function tracksPic(t) { const map = ([x, z]) => [((x + 60) / 62 * 40 + 2).toFixe
   let s2 = '<svg viewBox="0 0 44 36" aria-hidden="true"><rect width="44" height="36" rx="3" fill="#eef3fb"/>'; for (const tr of t.r.trips) { const [x, z] = map(X.tripStand[tr.mark]); s2 += `<line x1="${cx}" y1="${cz}" x2="${x}" y2="${z}" stroke="${tr.wasted ? '#c84a3a' : '#2f9a4c'}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${x}" cy="${z}" r="2.6" fill="#1d2433"/>`; }
   return `${s2}<circle cx="${cx}" cy="${cz}" r="2.6" fill="#3d5fa8"/></svg>`; }
 function showTry(i) { if (ST.step !== 'mark') return; ST.showing = i; const res = ST.tries[i]; drawTracks(res, i > 0); drawStops(res);
-  facts.replaceChildren(el('div', 'rc-fact', W.wasted(res.r.wasted)), el('div', 'rc-fact', W.reached(clock(res.r.family)))); showMark(res); }
+  facts.replaceChildren(el('div', 'rc-fact', W.wasted(res.r.wasted)), el('div', 'rc-fact', W.reached(clock(res.r.family)))); speakable(facts); showMark(res); }
 
 // ---- step 9: looking closer: Scout's mark beside what was really there -----------------------------------------------------------------------------
 function inspect(p) { if (!['mark', 'result'].includes(ST.step)) return; acted(); const prev = ST.step; ST.step = 'inspect'; SOUND.camera('toy');

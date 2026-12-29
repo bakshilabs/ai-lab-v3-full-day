@@ -29,8 +29,9 @@ const R = Mo.startRules(rec);
 for (const k of Mo.SURPRISE) { const v = QS.get(k); if (v && Mo.CARDS[k].choices.some(([c]) => c === v)) R[k] = v; }   // ?rush=groups and so on, for checking only
 const shownCount = {};   // the number each count shows, for rolling (B2.6)
 const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: null };
+let pauseTag = null;   // the craft whose sign is open while the day is paused (see "Pause" below)
 const S = { step: 'morning', pads: [...rec.pads], part: null, run: null, u: 0, clock: 480, running: false, busy: false, holdAt: QS.get('hold') ? +QS.get('hold') : null, heldAt: -1, heldMs: 0,
-  runs: { morning: [], afternoon: [], evening: [] }, shown: {}, restored: {}, flow: null, seenDay: false, first: null, totalRuns: 0, saidFaster: false, boardOpen: false, page: {}, h: -1, mi: -1 };
+  runs: { morning: [], afternoon: [], evening: [] }, paused: false, pausedAt: 0, pausedMs: 0, shown: {}, restored: {}, flow: null, seenDay: false, first: null, totalRuns: 0, saidFaster: false, boardOpen: false, page: {}, h: -1, mi: -1 };
 
 // ---- the town, seen from high up ---------------------------------------------------------------------------------------------------------
 let lookT = 8, look = districtLook({ time: 8, view: 'high' });
@@ -169,7 +170,7 @@ function smooth(sec = 1) { const now = performance.now(); for (const c of C) { i
 function place(c, noOff = false) { let p = basePos(c); const o = override(c); c.ovW = o ? o[1] : 0; if (o) p = lerp3(p, o[0], o[1]);
   const st = c.st, u = S.u; if (st && S.run && st.run === S.run) { if (u >= st.u0 && u < st.tE) { const a = ease(clamp((u - st.u0) / (st.tE - st.u0))); p = st.prev ? lerp3(st.prev, st.target, a) : lerp3(p, st.target, a); }
     else if (u >= st.tE && u < st.hE) p = st.target; else if (u >= st.hE && u < st.rE) p = lerp3(st.target, p, ease((u - st.hE) / (st.rE - st.hE))); }
-  if (!noOff) { const k = 1 - ease(clamp((performance.now() - c.offT) / c.offD)); if (k > 0) p = [p[0] + c.off[0] * k, p[1] + c.off[1] * k, p[2] + c.off[2] * k]; }
+  if (!noOff) { const k = 1 - ease(clamp(((S.paused ? S.pausedAt : performance.now()) - c.offT) / c.offD)); if (k > 0) p = [p[0] + c.off[0] * k, p[1] + c.off[1] * k, p[2] + c.off[2] * k]; }
   if (S.step === 'end' && c.loop) p = lerp3(p, endLoop(c.loop), ease(clamp((performance.now() - S.endT0) / 1000 * SPEED / 2.5)));
   return p; }
 /* The last picture is the shared town's hilltop-19 (LOOK-AND-FEEL-UPGRADE.md, Part B, moment 4): during the 2.5-second glide every craft leaves its
@@ -183,7 +184,7 @@ function layout() { let p; const now = performance.now(), dt = Math.min(0.2, (no
     if (S.running && c.kind !== 'em') { const E = [c.A, c.B].find((e) => e && flat2(p, e[0], e[2]) < 1.5), up = E ? p[1] - E[1] : 9; if (up > 1) c.up = true; else if (up < 0.1 && c.up) { c.up = false; landed(c, p); } }
     if (FEEL.hover === c) p = [p[0], p[1] + 0.3, p[2]];
     c.cr.set(p[0], p[1], p[2], c.hd); const cp = cam.position, d = Math.hypot(p[0] - cp.x, p[1] - cp.y, p[2] - cp.z);
-    c.cr.group.scale.setScalar(c.swell * (S.step === 'end' ? 1.4 : c.base * clamp(d / 105, S.nearView ? 0.4 : 0.7, 1.8)));   /* the last picture: about the size of hilltop-19's craft */   // a far craft is drawn larger, so that every craft is about 30 pixels across or more
+    c.cr.group.scale.setScalar((c === pauseTag ? 1.25 : 1) * c.swell * (S.step === 'end' ? 1.4 : c.base * clamp(d / 105, S.nearView ? 0.4 : 0.7, 1.8)));   /* the last picture: about the size of hilltop-19's craft */   // a far craft is drawn larger, so that every craft is about 30 pixels across or more
     if (now > c.wobbleTill) c.cr.setTilt(mv > 0.02 && p[1] > 6 ? 0.16 : 0, 0); c.shown = FEEL.hover === c ? [p[0], p[1] - 0.3, p[2]] : p;
   } }
 
@@ -196,7 +197,7 @@ const HOLD = { close: 0.6, late: 1.2, noisy: 1.2, depot: 0.8 };
 const free = (c, u) => !c.st || c.st.run !== S.run || u >= c.st.rE;
 function pick(x, z, n, ok) { const u = S.u, list = C.filter((c) => c.kind === 'drone' && c.ovW < 0.01 && ok(c)); list.sort((a, b) => (free(b, u) - free(a, u)) || flat2(a.shown || basePos(a), x, z) - flat2(b.shown || basePos(b), x, z)); return list.slice(0, n); }
 function steer(c, ev, target, u0) { const prev = c.st && c.st.run === S.run && u0 < c.st.rE && u0 >= c.st.tE ? c.st.target : null, tE = ev.u, hE = tE + HOLD[ev.kind];
-  c.st = { run: S.run, u0: Math.min(u0, tE - 0.05), tE, hE, rE: hE + 1.5, target, prev }; }
+  c.st = { run: S.run, kind: ev.kind, u0: Math.min(u0, tE - 0.05), tE, hE, rE: hE + 1.5, target, prev }; }
 let behindN = 0;
 function assign(ev, u0) { ev.assigned = true; const run = S.run, x = ev.x, z = ev.z, broken = run.part === 'evening' && run.rules.sensor !== 'none' + 'x';
   const notBroken = (c) => !(broken && c.k === 17); ev.who = [];
@@ -237,8 +238,10 @@ function advance(uNew, instant) { const run = S.run, u0 = S.u;
 function camBlend(th) { const B = S.camFrom; if (!B) return th; const k = (performance.now() - B.t0) / 1000 * SPEED / 1.2; if (k >= 1) { S.camFrom = null; return th; } return B.a + (th - B.a) * ease(k); }
 
 // A part runs as a share k from 0 to 1. Only the recording script uses S.holdAt: the part stops there until the script lets it go on, so that a picture can be taken.
-async function runClock(sec, fn) { let from = 0; for (;;) { const to = Math.max(from, Math.min(1, S.holdAt ?? 1)), d = Math.max(0.05, sec * (to - from)), due = performance.now() + d * 1000 / SPEED; await tw(d, (k) => fn(from + (to - from) * k)); if (to >= 1) return;
-  S.heldAt = to; const h0 = Math.min(performance.now(), due);   /* a hold counts from the moment the clock reached it, not from the slow recording machine's next picture */ while ((S.holdAt ?? 1) === to) await new Promise((r) => setTimeout(r, 100)); S.heldMs += performance.now() - h0; S.heldAt = -1; from = to; } }
+// The clock of a part moves only while the day is not paused ("Pause", game/PART-2-PLAN.md, section 5.3)
+const runFor = (d, fn) => new Promise((res) => { let el = 0, last = performance.now(); const step = () => { const n = performance.now(), go = !S.paused; if (go) el += (n - last) / 1000 * SPEED; last = n; const k = Math.min(1, el / d); if (go) fn(k); if (k >= 1) res(); else requestAnimationFrame(step); }; requestAnimationFrame(step); });
+async function runClock(sec, fn) { let from = 0; for (;;) { const to = Math.max(from, Math.min(1, S.holdAt ?? 1)), d = Math.max(0.05, sec * (to - from)), due = performance.now() + d * 1000 / SPEED; const w0 = S.pausedMs; await runFor(d, (k) => fn(from + (to - from) * k)); if (to >= 1) return;
+  S.heldAt = to; const h0 = Math.min(performance.now(), due + S.pausedMs - w0);   /* a hold counts from the moment the clock reached it, not from the slow recording machine's next picture */ while ((S.holdAt ?? 1) === to) await new Promise((r) => setTimeout(r, 100)); S.heldMs += performance.now() - h0; S.heldAt = -1; from = to; } }
 
 async function runPart(part, { instant = false } = {}) {
   if (S.busy) return; S.busy = true;
@@ -248,7 +251,7 @@ async function runPart(part, { instant = false } = {}) {
   list.push(run); S.shown[part] = i; S.totalRuns++; behindN = 0; if (!instant) hideSpot();
   // the discovery fleet.rule: this part sets off with at least one rule changed since the last part that flew in this visit
   if (!instant) { const now0 = JSON.stringify(snapRules()), b = document.activeElement; if (S.flewWith && S.flewWith !== now0) found(DISCOVERIES, 'fleet.rule', { at: b && b.matches('.btn, .again') ? b : $('tray').querySelector('.btn') }); S.flewWith = now0; }
-  if (!instant) { S.step = `${part}-run`; ui({ step: 'Thirty in the Sky', say: repeat && !S.saidFaster ? ['This part goes by faster now.'] : ['Craft in the sky today: 30. Nobody can steer thirty by hand, so the autopilot flies them all by your rules.'], tray: [] });   /* Florence's box is never empty (REVIEW-played.md, fault 9): until the part's first beat she keeps the opening's own first sentence */ if (repeat) S.saidFaster = true; showCounts(true);
+  if (!instant) { S.step = `${part}-run`; ui({ step: 'Thirty in the Sky', say: repeat && !S.saidFaster ? ['This part goes by faster now.'] : ['Craft in the sky today: 30. Nobody can steer thirty by hand, so the autopilot flies them all by your rules.'], tray: [pauseBtn()] });   /* Florence's box is never empty (REVIEW-played.md, fault 9): until the part's first beat she keeps the opening's own first sentence */ if (repeat) S.saidFaster = true; showCounts(true);
     S.camFrom = Math.abs(theta - thetaOf(c0)) > 0.01 ? { a: theta, t0: performance.now() } : null; }   // B1.1: the camera glides to the part's view over its first 1.2 seconds, so that no wait is added
   if (!instant) try { ambience(c0 / 60); } catch (e) { /* no sound */ }   // B5.1: the shared bed of open air, at the part's time
   S.run = run; S.part = part; S.u = 0; S.clock = c0; S.dur = repeat ? 8 : 10;   /* a repeat was 5 seconds, too short to watch (REVIEW-played.md, fault 15); 8 keeps it a little faster, as Florence says */ town.plane.park(); S.planeEv = null; town.herons.settle();
@@ -288,7 +291,7 @@ const pinY = (ev) => (ev.kind === 'close' ? 21 : ev.kind === 'late' ? 22 : ev.ki
 const sentence = plate(s, '', [0, 0, 0], 'sentence'); sentence.hide = true; let sentenceOf = null;
 function makePin(ev, run) { const p = plate(s, '', [ev.x, pinY(ev), ev.z], `pin k-${ev.kind}`); p.el.innerHTML = ICON[ev.kind]; p.el.dataset.pressShine = 'no'; /* its ::after is its tail (the click revision keeps it, without the shine) */ p.ev = ev; p.part = run.part; p.el.setAttribute('role', 'button'); p.el.setAttribute('aria-label', ev.text);
   p.el.onclick = (e) => { e.stopPropagation(); openSentence(p); }; run.pins.push(p); fan(); }
-function openSentence(p) { if (sentenceOf === p && !sentence.hide) { sentence.hide = true; sentenceOf = null; return; } sentenceOf = p; sentence.el.textContent = p.ev.text; sentence.pos.copy(p.pos); sentence.el.style.marginLeft = p.el.style.marginLeft; sentence.el.style.marginTop = `${(p.off ? p.off[1] : 0) - 78}px`; sentence.hide = false;
+function openSentence(p) { if (sentenceOf === p && !sentence.hide) { sentence.hide = true; sentenceOf = null; return; } dropPauseTag(); sentenceOf = p; sentence.el.textContent = p.ev.text; sentence.pos.copy(p.pos); sentence.el.style.marginLeft = p.el.style.marginLeft; sentence.el.style.marginTop = `${(p.off ? p.off[1] : 0) - 78}px`; sentence.hide = false;
   if (!S.running && (S.step.startsWith('after-') || S.step === 'day')) found(DISCOVERIES, 'fleet.status', { at: p.el }); }
 const visiblePins = () => { const r = runNow(); if (r) return r.pins; return PARTS.flatMap((part) => { const q = S.runs[part][S.shown[part]]; return q ? q.pins : []; }); };
 function showPinsOf(part, i) { for (const r of S.runs[part]) for (const p of r.pins) p.hide = r.i !== i; if (sentenceOf && sentenceOf.hide) { sentence.hide = true; sentenceOf = null; } fan(); }
@@ -480,10 +483,36 @@ function keepDay() { counts.moveOn++; let o = {}; try { const t = localStorage.g
   // the family stands 13 units in front of the camera, on the flat top of the hill, so that they are seen whole above the paper band
   if (!family) family = familyGroup(group(s.g, -54.2, 9, -30.2), 2.1);
   glide({ eye: [-66, 12.5, -36], at: [12, 14, -18], fov: 50 }, 2.5); chime(); try { ambience(19); } catch (e) { /* no sound */ } }
-function clickCraft(c) { pressed(c); const t = c.tagPlate = c.cr.tag(`${c.kind === 'taxi' ? 'Sky taxi' : 'Drone'} ${c.k}. The autopilot is flying it by your rules.`); setTimeout(() => { if (t && t.el.isConnected && t.el.textContent.startsWith(c.kind === 'taxi' ? 'Sky taxi' : 'Drone')) c.cr.tag(null); }, 3000); }
+// ---- "Pause" (game/PART-2-PLAN.md, section 5.3, stage 3) ------------------------------------------------------------------------------------------------
+// While a part plays the tray holds one still yellow button. A press stops the part's clock and every craft where it is (the rotors go on turning);
+// a click on a craft then opens a sign with its name and its state. The rules board stays shut, and the time paused is taken off the wait that is counted.
+let sayBefore = '';
+// the craft that was clicked is drawn 1.25 times as large with a flat white ring round it, and a pin behind its sign turns pale while the sign is open (game/PROUD-PLAN.md, Part 2 stage 3, item 5; radius 2.4 and not 3.4, because the ring was 370 pixels wide in the test picture)
+const lookRing = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.2, 8, 48), new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, depthTest: false })); lookRing.rotation.x = Math.PI / 2; lookRing.renderOrder = 50;
+function palePins() { const sg = document.querySelector('.plate.craftsign'), q = sg && sg.getBoundingClientRect(); for (const e of document.querySelectorAll('.plate.pin')) { const r = e.getBoundingClientRect(), on = !!q && r.width > 0 && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; e.style.opacity = on ? '0.25' : ''; e.style.pointerEvents = on ? 'none' : ''; } }
+// two white bars at the top of the picture while the sky is paused (item 6)
+const pauseMark = document.createElement('div'); pauseMark.className = 'pausemark'; pauseMark.hidden = true; pauseMark.setAttribute('aria-hidden', 'true'); pauseMark.innerHTML = '<i></i><i></i>'; $('view').append(pauseMark);
+const pauseBtn = () => { const b = btn('Pause', '', pauseDay); b.classList.add('pausebtn'); return b; };
+function pauseDay() { if (!S.running || S.paused) return; S.paused = true; pauseMark.hidden = false; S.pausedAt = performance.now(); beep(520, 0.07); if (S.part === 'afternoon' && S.u < 2.5) windSound(false); streaks.classList.add('held');
+  sayBefore = $('say').innerHTML; says(['The sky is holding still. Click any craft or pin to look at it.']); const b = btn('Carry on', 'sun', carryOn); b.classList.add('pausebtn'); setTray([b]); }
+function carryOn() { if (!S.paused) return; const ms = performance.now() - S.pausedAt; S.paused = false; pauseMark.hidden = true; S.pausedMs += ms; S.heldMs += ms; for (const c of C) { c.offT += ms; c.wobbleTill += ms; c.pick.mesh.scale.setScalar(1); } dropPauseTag(); sentence.hide = true; sentenceOf = null; streaks.classList.remove('held'); beep(620, 0.07);
+  if (S.part === 'afternoon' && S.u < 2.5) windSound(true); $('say').innerHTML = sayBefore; setTray([pauseBtn()]); }
+function dropPauseTag() { lookRing.removeFromParent(); if (pauseTag) { pauseTag.cr.tag(null); pauseTag.tagPlate = null; pauseTag = null; } }
+// the state of a craft, from the same places and rules that move it
+function craftState(c) { const p = c.shown || basePos(c), stands = c.kind === 'em' ? [[HOSP[c.k][0], 15, HOSP[c.k][1]], [36, 0, 33]] : [c.A, c.B, c.groundSpot, c.awaySpot, c.landSpot];
+  if (stands.some((e) => e && flat2(p, e[0], e[2]) < 4 && Math.abs(p[1] - e[1]) < 0.8)) return 'Landed';
+  if (c.k === 29) return S.run.rules.way === 'none' && S.clock >= 1056 && S.clock < 1070 ? 'Waiting' : 'Flying';
+  const st = c.st, u = S.u; if (st && st.run === S.run && st.kind === 'late' && u >= st.tE && u < st.hE) return 'Waiting';
+  return rate(c, u) === 0 && (c.ovW < 0.01 || c.ovW > 0.9) ? 'Waiting' : 'Flying'; }
+function lookAt(c) { pressed(c); if (pauseTag === c) { dropPauseTag(); return; } dropPauseTag(); sentence.hide = true; sentenceOf = null; const t = c.tagPlate = c.cr.tag(' '); if (t) { t.el.classList.add('craftsign'); t.el.innerHTML = `<b>${c.kind === 'taxi' ? 'Sky taxi' : 'Drone'} ${c.k}</b><span>${craftState(c)}</span>`; } pauseTag = c; c.cr.group.add(lookRing);
+  const r = $('c').getBoundingClientRect(), q = window.sky.craftSpot(c.k - 1); found(DISCOVERIES, 'fleet.status', { at: q || [r.left + r.width / 2, r.top + r.height / 2] }); }
+// while paused every craft can be clicked in a square of at least 44 pixels (48 are given)
+function pausePicks() { if (!S.paused) return; const h = $('c').clientHeight; for (const c of C) { if (!c.shown) continue; const d = Math.hypot(c.shown[0] - cam.position.x, c.shown[1] - cam.position.y, c.shown[2] - cam.position.z), px = h / (2 * Math.tan(cam.fov * Math.PI / 360) * d) * c.cr.group.scale.x; c.pick.mesh.scale.set(Math.max(1, 48 / (px * 3.2)), Math.max(1, 48 / (px * 2.6)), Math.max(1, 48 / (px * 3.2))); } }
+function clickCraft(c) { if (S.paused) { lookAt(c); return; } pressed(c); const t = c.tagPlate = c.cr.tag(`${c.kind === 'taxi' ? 'Sky taxi' : 'Drone'} ${c.k}. The autopilot is flying it by your rules.`); setTimeout(() => { if (t && t.el.isConnected && t.el.textContent.startsWith(c.kind === 'taxi' ? 'Sky taxi' : 'Drone')) c.cr.tag(null); }, 3000); }
 
 // ---- every picture ---------------------------------------------------------------------------------------------------------------------------------
-s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t); layoutPins();
+let windT = 0;
+s.tick = (t) => { town.tick(t); if (!S.paused) windT = t; pausePicks(); for (const c of C) c.cr.tick(t); layoutPins();
   // the shared town's clouds drift at the height of this level's camera: a cloud that comes near the camera is hidden, so that it never fills the picture
   const cp = cam.position; for (const cl of town.clouds.list) { const q = cl.p.getWorldPosition(wv); cl.p.visible = Math.hypot(q.x - cp.x, q.y - cp.y, q.z - cp.z) > 90; }
   if (S.step === 'end') { endLook(cp); const now = performance.now(), dt = Math.min(0.2, (now - (S.endLast || now)) / 1000) * SPEED; S.endLast = now; for (const c of C) if (c.kind !== 'em') c.tau += dt; }
@@ -492,8 +521,8 @@ s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t); layoutPins();
   const market = part === 'morning' && u >= 5; pile.visible = market; marketSign.hide = !market;
   // the strong wind
   const windy = part === 'afternoon' && S.running && u < 2.5, lean = part === 'afternoon' && S.running ? win(u, 0, 2.5, 0.4) : 0;
-  streaks.hidden = !windy; windSign.hidden = !windy; for (const tr of trees) tr.rotation.z = tr.userData.z0 - 0.16 * lean * (1 + 0.15 * Math.sin(t * 6 + tr.position.x));
-  if (sock) { if (lean > 0) { sock.rotation.y = Math.PI / 2; sock.rotation.x = -0.05; sock.rotation.z = Math.sin(t * 11) * 0.1; } else { sock.rotation.y = sockY; sock.rotation.x = 0; } }
+  streaks.hidden = !windy; windSign.hidden = !windy; for (const tr of trees) tr.rotation.z = tr.userData.z0 - 0.16 * lean * (1 + 0.15 * Math.sin(windT * 6 + tr.position.x));
+  if (sock) { if (lean > 0) { sock.rotation.y = Math.PI / 2; sock.rotation.x = -0.05; sock.rotation.z = Math.sin(windT * 11) * 0.1; } else { sock.rotation.y = sockY; sock.rotation.x = 0; } }
   // the closed pad
   const closed = part === 'afternoon' && run && u >= 5 && u < 7.5; repair.visible = closed; repairSign.hide = !closed;
   for (const [n, p] of town.pads.entries()) p.setLights(!(closed && n === run.closedIdx));
@@ -508,11 +537,12 @@ s.tick = (t) => { town.tick(t); for (const c of C) c.cr.tick(t); layoutPins();
   if (S.planeEv && S.running && u >= S.planeEv.u0) { const k = clamp((u - S.planeEv.u0) / (S.planeEv.tE - S.planeEv.u0)); town.plane.craft.set(-20 + 56 * k, 22 - 5 * k, 15, Math.PI / 2); }
   const bandOn = part === 'evening' && r && r.way === 'wide' && S.clock >= 1049 && e29Frac(S.clock, 'wide') < 1; band.visible = bandOn;
   if (bandOn) { const p = d29.shown || e29Pos(), q = [36, 22, 27], from = [p[0], 22, p[2]], len = Math.max(0.1, Math.hypot(q[0] - from[0], q[2] - from[2])); band.position.set((from[0] + q[0]) / 2, 22, (from[2] + q[2]) / 2); band.rotation.y = Math.atan2(q[0] - from[0], q[2] - from[2]); band.scale.set(9, 1, len); }
-  layout(); dodge(); keepTags(); feelTick(t); placeSpot(); };
+  layout(); dodge(); keepTags(); palePins(); feelTick(t); placeSpot(); };
 // a craft's small sign near the edge of the picture is moved sideways so that its words stay whole inside the picture
 function keepTags() { const v = $('view').getBoundingClientRect(); for (const c of C) { const t = c.tagPlate; if (!t || !t.el || !t.el.isConnected) continue;
     const m = parseFloat(t.el.style.marginLeft) || 0, r = t.el.getBoundingClientRect(), L = r.left - m, R = r.right - m; let k = 0;
-    if (R > v.right - 10) k = v.right - 10 - R; if (L + k < v.left + 10) k = v.left + 10 - L; if (Math.abs(k - m) > 0.5) t.el.style.marginLeft = k ? `${k}px` : ''; } }
+    if (R > v.right - 10) k = v.right - 10 - R; if (L + k < v.left + 10) k = v.left + 10 - L; if (Math.abs(k - m) > 0.5) t.el.style.marginLeft = k ? `${k}px` : '';
+    if (t.el.classList.contains('craftsign')) { const n = parseFloat(t.el.style.marginTop) || 0, T = r.top - n, B = r.bottom - n; let q = 0; if (T < v.top + 10) q = v.top + 10 - T; if (B + q > v.bottom - 10) q = v.bottom - 10 - B; if (Math.abs(q - n) > 0.5) t.el.style.marginTop = q ? `${q}px` : ''; } } }
 // a sign (market day, closed for repair, the broken sensor) that a pin would cover is lifted above the pins, so that its words stay whole
 function dodge() { const pins = visiblePins().filter((p) => !p.hide && p.el.style.display !== 'none').map((p) => p.el.getBoundingClientRect());
   for (const sg of [marketSign, repairSign, sensorSign]) { if (sg.hide || sg.el.style.display === 'none') { sg.lift = 0; sg.el.style.marginTop = ''; continue; }
@@ -572,7 +602,7 @@ function* cutEyeGen(T, eye, A, near = false) { const base = Math.atan2(eye[0] - 
   S.cutScore = bs; return best || [T[0], T[1] + 3, T[2] + 18]; }
 // the search runs a few spots in each frame (stepCut, called by the tick), so that pressing a start button never stalls the picture
 function stepCut(budget) { const c = S.cut; if (!c || !c.gen || c.eye) return; const t0 = performance.now(); for (;;) { const r = c.gen.next(); if (r.done) { c.eye = r.value; c.gen = null; S.cutMs = Math.round(performance.now() - c.t0); return; } if (performance.now() - t0 > budget) return; } }
-function cutView(eye) { const c = S.cut; if (!c || !S.running || c.run !== S.run) return null; const r = 0.4, u0 = c.u - 0.5, k = win(S.u, u0, u0 + 2 - r, r); if (k <= 0) return null;
+function cutView(eye) { const c = S.cut; if (!c || !S.running || c.run !== S.run || S.paused) return null;   /* while paused the street view gives way to the view of the town, where the craft and the pins can be clicked */ const r = 0.4, u0 = c.u - 0.5, k = win(S.u, u0, u0 + 2 - r, r); if (k <= 0) return null;
   if (!c.eye) stepCut(1e9);
   return [k, c.eye, c.at]; }
 function camera(t) { if (S.step === 'end') return; stepCut(8); const idle = !S.running && !S.boardOpen; FEEL.idle += ((idle ? 1 : 0) - FEEL.idle) * 0.05;
@@ -586,7 +616,7 @@ function camera(t) { if (S.step === 'end') return; stepCut(8); const idle = !S.r
   /* REVIEW-played.md, third play: in the morning's low view in Market Row a car or bus once drove through the camera and filled the picture with a dark
      block. While a low view is on, any vehicle of the town within a few units of the camera is left out of the picture. */
   for (const v of (town.traffic && town.traffic.list) || []) v.p.visible = !(near && Math.hypot(v.x - eye[0], v.z - eye[2]) < 5 + v.len / 2);   // in a low view a craft close by is drawn nearer its true size, so it does not fill the picture for (const c of C) for (const h of c.halo) h.scale.setScalar(near ? 1.2 : 3.4);
-  const dip = cv ? Math.max(0, 1 - Math.abs(cv[0] - 0.5) / 0.5) : 0; if (!dipEl.isConnected) $('view').append(dipEl); dipEl.style.opacity = (dip * dip * 0.92).toFixed(3);
+  const dip = cv && !S.paused ? Math.max(0, 1 - Math.abs(cv[0] - 0.5) / 0.5) : 0; if (!dipEl.isConnected) $('view').append(dipEl); dipEl.style.opacity = (dip * dip * 0.92).toFixed(3);
   s.eye = eye; s.at = at; s.fov = fov; }
 const dipEl = Object.assign(document.createElement('div'), { className: 'dip' });
 // small things that open and fade: sparks (B2.1), the white ring of a close call (B3.1), dust rings of landings (B3.5) and the day's wave of light (B3.3)
@@ -632,14 +662,14 @@ let fleetHum = null;   // B5.2: the fleet's hum, louder when craft are near the 
 function feelTick(t) { const dt = Math.max(0, t - lastT); lastT = t; camera(t); stepFx();
   if (S.running && !fleetHum) { try { fleetHum = hum('drone'); } catch (e) { fleetHum = { near() {}, stop() {} }; } }
   if (fleetHum) { const cp = cam.position; let dmin = Infinity; for (const c of C) if (c.shown) dmin = Math.min(dmin, Math.hypot(c.shown[0] - cp.x, c.shown[1] - cp.y, c.shown[2] - cp.z)); try { fleetHum.near(S.step === 'end' ? 0.15 : clamp(1 - (dmin - 90) / 120) * (S.running ? 1 : 0.4)); } catch (e) { /* no sound */ } }
-  const windy = S.part === 'afternoon' && S.running && S.u < 2.5; if (windy) windOff += dt * 18;
+  const windy = S.part === 'afternoon' && S.running && S.u < 2.5; if (windy && !S.paused) windOff += dt * 18;
   town.clouds.list.forEach((cl, i) => { if (windOff) cl.p.position.x = ((cl.p.position.x + windOff + 260) % 520 + 520) % 520 - 260; const q = cl.p.getWorldPosition(wv), cp = cam.position; cl.p.visible = Math.hypot(q.x - cp.x, q.y - cp.y, q.z - cp.z) > 90; });   // hidden near the camera after the wind has moved it
   const h = FEEL.hover; halo.visible = !!h && S.step !== 'end'; if (h) { const p = h.shown; halo.position.set(p[0], p[1] + 1.2, p[2]); halo.scale.setScalar(h.kind === 'taxi' ? 4.2 : 3.4); } }
 
 // ---- counting for the lessons -----------------------------------------------------------------------------------------------------------------------
 let waitFrom = null, held0 = 0, seenControl = false;
 /* The wait is stamped the moment the buttons change (a watcher on the page), not by a timer: on the slow recording machine a timer fires up to a second late, and that lateness was being counted as waiting. */
-function watchWait() { const can = !!document.querySelector('#tray button:not(:disabled), .board:not([hidden]) button:not(:disabled)');
+function watchWait() { const can = !!document.querySelector('#tray button:not(:disabled):not(.pausebtn), .board:not([hidden]) button:not(:disabled)');
   if (can) { if (!seenControl) { seenControl = true; counts.firstAction = Math.round(performance.now() / 100) / 10; }
     if (waitFrom !== null) { const w = (performance.now() - waitFrom - (S.heldMs - held0)) / 1000 * SPEED; counts.longestWait = Math.max(counts.longestWait, Math.round(w * 10) / 10); waitFrom = null; } }
   else if (seenControl && waitFrom === null) { waitFrom = performance.now(); held0 = S.heldMs; } }
@@ -647,7 +677,8 @@ new MutationObserver(watchWait).observe(document.body, { subtree: true, childLis
 setInterval(watchWait, 100);
 
 // ---- for the play script -------------------------------------------------------------------------------------------------------------------------------
-window.sky = { S, R, counts, get step() { return S.step; }, record: () => { try { return localStorage.getItem('skyroutes.v1'); } catch (e) { return null; } },
+window.sky = { crafts: () => C.map((c) => { const h = $('c').clientHeight, p = c.shown || [0, 0, 0], q = new THREE.Vector3(...p).project(cam).z < 1 ? window.sky.craftSpot(c.k - 1) : [-999, -999], d = Math.hypot(p[0] - cam.position.x, p[1] - cam.position.y, p[2] - cam.position.z), k = h / (2 * Math.tan(cam.fov * Math.PI / 360) * d) * c.cr.group.scale.x; return { k: c.k, kind: c.kind, at: p, x: q[0], y: q[1], px: Math.min(3.2 * k * c.pick.mesh.scale.x, 2.6 * k * c.pick.mesh.scale.y), state: S.run ? craftState(c) : '' }; }),   // for --pause of play.mjs
+  S, R, counts, get step() { return S.step; }, record: () => { try { return localStorage.getItem('skyroutes.v1'); } catch (e) { return null; } },
   rule(card, choice) { if (card === 'zones') { for (const [a, v] of Object.entries(choice)) if (!Mo.lockedAreas(S.pads)[a] && R.zones[a] !== v) { R.zones[a] = v; counts.decisions++; } updateGlass(); if (!board.hidden) renderBoard(); return true; }
     const c = Mo.CARDS[card].choices.find(([v, w]) => v === choice || w === choice); return c ? setRule(card, c[0]) : false; },
   pinSpot(n) { const p = visiblePins().filter((q) => !q.hide)[n]; if (!p) return null; const r = p.el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },

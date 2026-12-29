@@ -3,12 +3,16 @@
 // buttons are pressed by their instruction marks or their words. Run it by its full path:
 //   NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node <this folder>/play.mjs --run=r1
 //   options: --size=1366x768   --second (play again; the second time skips the instructions)   --at=<step>[,<step>...] (single pictures)
-// Besides the rules' checks it leaves a slip open for 60 seconds and checks that the clock did not move, takes an answer back from the spike and
+//            --port=9970   --clock (only the proofs of the running clock)   --noclock (leave those proofs out)
+// The clock runs by itself (PART-2-PLAN.md section 5). The sample path is played with the clock running, but with quarters of 40 minutes, because a
+// machine without a graphics card needs far more than 120 seconds for its clicks and pictures. clockProof() then proves with the real 120 seconds
+// that a quarter passes by itself, and that an open slip closes without an answer, and that "Pause" holds the time.
+// Besides the rules' checks it takes an answer back from the spike and
 // gives it again, takes a picture of the discovery slip at each of the three awards, checks the three count cards against day.js, and prints the
 // counts, the discoveries and the record. It serves docs/redesign on port 8911 (or uses the server that is already there).
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-const PORT = 8911, folder = path.relative(root, here).split(path.sep).join('/');
+const PORT = +((process.argv.find((a) => a.startsWith('--port=')) || '=8911').split('=')[1]), folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 let srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => { srv.once('error', () => { srv = null; res(); }); srv.listen(PORT, res); });
@@ -19,9 +23,9 @@ const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
 let n = 0, failed = 0; const log = [], T0 = Date.now(); const shots = [];
-const page = await ctx.newPage(); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message, (e.stack || '').split('\n')[1] || ''); }); page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
+const page = await ctx.newPage(); page.setDefaultTimeout(180000); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message, (e.stack || '').split('\n')[1] || ''); }); page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
 const sleep = (ms) => page.waitForTimeout(ms);
-async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); await check(name); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }
+async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 240000 }); shots.push(f); await check(name); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }
 async function check(name) { const r = await page.evaluate(() => { const vis = (e) => { const q = e.getBoundingClientRect(); return q.width > 2 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]') && getComputedStyle(e).display !== 'none'; };
     const nx = [...document.querySelectorAll('.pc-next')].filter(vis);
     const text = document.body.innerText; const bad = ['points', 'score', 'trial', 'placeholder', 'lens', 'solution', 'smoke'].filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(text));
@@ -72,9 +76,6 @@ async function quarter(name, repeat = false) { if (inRoom) await back(); await c
 async function evening(first) {
   // 15:30: a in the Call Room, b in the bays
   if (first) { await room('call'); await shot('room-call'); await clickAt('clip:a', 700); await shot('slip-a');
-    // the 60-second check: a slip lies open and the clock does not move
-    const c0 = await R(() => window.rescue.clock()); await sleep(60000); const c1 = await R(() => window.rescue.clock());
-    expect('a slip lay open for 60 seconds and the clock stayed at 15:30', c0 === '15:30' && c1 === '15:30', `${c0} ${c1}`);
     await clickAt('slipwords', 700); await shot('source-a'); await clickAt('slipwords', 400);
     await clickAt('ans:go', 900); await shot('a-spike'); await back(); await shot('station-after-a');
     await room('bays'); await shot('room-bays'); await clickAt('clip:b', 700); await clickAt('ans:go', 900); await shot('b-spike');
@@ -107,10 +108,30 @@ async function evening(first) {
   await waitHold(); await sleep(600); await shot(first ? 'result' : 'result-again');
 }
 
+// the three proofs of the running clock, each on a page of its own that has seen the instructions
+async function clockProof() {
+  const now = () => R(() => ({ clock: window.rescue.clock(), step: window.rescue.step, q: window.rescue.state.q, sec: window.rescue.state.sec, room: window.rescue.state.room, open: window.rescue.state.open, say: window.rescue.florence(), a: window.rescue.answers(), panel: !document.querySelector('.cc-panel').hidden, off: document.querySelectorAll('[data-press]:not(.cc-pause)').length }));
+  const until = async (fn, ms) => { const t = Date.now(); let v = await now(); while (!fn(v) && Date.now() - t < ms) { await sleep(150); v = await now(); } return v; };
+  // 1: nothing is pressed
+  await page.goto(`${URL0}?at=station`); await waitStep('station'); const t0 = Date.now(), len = await R(() => window.rescue.quarterLen()); let v = await until((x) => x.sec > 0, 60000);
+  v = await until((x) => x.clock >= '15:43', 300000); expect('at 15:43 Florence says that the quarter is nearly over', v.clock === '15:43' && /nearly over/.test(v.say), JSON.stringify(v)); await shot('clock-nearly-over');
+  v = await until((x) => x.step === 'passing', 300000); const took = (Date.now() - t0) / 1000; expect('a quarter passes by itself, with its sentence', v.step === 'passing' && /has passed/.test(v.say), JSON.stringify(v)); await shot('clock-passes');
+  v = await until((x) => x.q === 1 && x.step === 'station', 120000); expect(`a quarter of ${len} seconds took ${took.toFixed(0)} seconds and led to 15:45, and nothing was answered`, len === 120 && took >= 110 && v.q === 1 && !v.a.a && !v.a.b, JSON.stringify(v)); await shot('clock-next-quarter');
+  // 2: a slip lies open
+  await page.goto(`${URL0}?at=slip-a`); await waitStep('slip'); v = await now(); expect('the slip is open', v.open === 'a' && v.panel, JSON.stringify(v)); await R(() => window.rescue.setQuarter(45)); await sleep(1500); await shot('clock-slip-open');
+  v = await until((x) => x.step === 'passing', 300000); expect('when the quarter is up the open slip closes without an answer and the whole station shows', v.step === 'passing' && !v.open && !v.panel && !v.room && !v.a.a, JSON.stringify(v)); expect('Florence says that the slip has no answer yet', /has passed/.test(v.say) && /has no answer yet/.test(v.say), v.say);
+  v = await until((x) => x.q === 1 && x.step === 'station', 120000); expect('the slip waits on its clip', v.q === 1 && !v.a.a, JSON.stringify(v));
+  // 3: "Pause", on the whole station and in a room
+  await page.goto(`${URL0}?at=station`); await waitStep('station'); await until((x) => x.clock >= '15:31', 90000);
+  for (const place of ['station', 'room']) { if (place === 'room') { await clickAt('plate:call', 1500); await waitStep('room'); }
+    await clickAt('pause', 500); const a = await now(); await sleep(place === 'room' ? 10000 : 20000); const z = await now(); expect(`"Pause" held the clock (${place})`, a.sec === z.sec && a.clock === z.clock, `${a.clock} ${a.sec} ${z.clock} ${z.sec}`); await shot(`clock-paused-${place}`); expect(`the band says only that the time stands still (${place})`, z.say.trim() === 'The time is standing still. Click “Carry on” when you want to go on.', z.say);
+    if (place === 'room') { const [x, y] = await target('clip:a'); await page.mouse.click(x, y); await sleep(600); expect('nothing opens while it is paused', (await now()).step === 'room'); }
+    await clickAt('pause', 500); const y2 = await until((q) => q.sec > z.sec, 20000); expect(`"Carry on" lets it run again (${place})`, y2.sec > z.sec); } }
+
 async function straight(second = false) {
-  await page.goto(URL0); await sleep(2500); await shot('start-1');
+  await page.goto(URL0); await sleep(2500); await R(() => window.rescue.setQuarter(2400)); await shot('start-1');
   if (second) { const skip = await page.locator('[data-instruct="skip"]').count(); console.log(`  second play: "Skip the instructions" ${skip ? 'is offered' : 'is NOT offered'}`); if (!skip) failed++; await band('[data-instruct="skip"]', 1000); await shot('second-station'); const f = await info(); return f; }
-  await band('[data-instruct="next"]', 600); await shot('start-2'); await band('[data-instruct="next"]', 600); await shot('start-3'); await band('[data-instruct="next"]', 600); await shot('start-4');
+  await band('[data-instruct="next"]', 600); await shot('start-2'); await band('[data-instruct="next"]', 600); await shot('start-3'); await band('[data-instruct="next"]', 600); await shot('start-4'); await band('[data-instruct="next"]', 600); await shot('start-5'); expect('the last page says that the clocks run by themselves', /run by themselves/.test(await R(() => window.rescue.florence())));
   await band('[data-instruct="last"], [data-instruct="next"]', 800); await waitStep('station', 8000); await shot('station');
   // a click on the snow that does nothing
   await clickAt('snow', 500); await shot('w10');
@@ -136,10 +157,11 @@ async function straight(second = false) {
 const LONG = ['tower', 'result', 'marks', 'inspect', 'log', 'again', 'end', 'passing', 'quarter-1615', 'look-back'];
 try {
   if (args.at) { for (const at of String(args.at).split(',')) { const p2 = await ctx.newPage(); p2.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', at, e.stack); });
-    await p2.goto(`${URL0}?at=${at}`); await p2.waitForTimeout(LONG.includes(at) ? 14000 : 6000); const f = path.join(out, `${at}.jpg`); await p2.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); console.log(at, 'saved', await p2.evaluate(() => `${window.rescue.step} ${window.rescue.clock()}`)); await p2.close(); } }
+    await p2.goto(`${URL0}?at=${at}&clock=off`); await p2.waitForTimeout(LONG.includes(at) ? 14000 : 6000); const f = path.join(out, `${at}.jpg`); await p2.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); console.log(at, 'saved', await p2.evaluate(() => `${window.rescue.step} ${window.rescue.clock()}`)); await p2.close(); } }
+  else if (args.clock) await clockProof();
   else { await page.goto(URL0); await page.evaluate(() => { try { localStorage.clear(); } catch (e) { /* nothing kept */ } });
     const first = await straight(false); expect('the three discoveries came in the order note, changed, evening', first.got.filter((g) => g.startsWith('command.')).join() === 'command.note,command.changed,command.evening', first.got.join());
-    if (args.second) { await straight(true); } }
+    if (args.second) { await straight(true); } if (!args.noclock) await clockProof(); }
   console.log(log.join('\n'));
 } catch (e) { console.log('FAILED', e.message); failed++; await page.screenshot({ path: path.join(out, 'failed.jpg') }).catch(() => {}); shots.push(path.join(out, 'failed.jpg')); }
 try {

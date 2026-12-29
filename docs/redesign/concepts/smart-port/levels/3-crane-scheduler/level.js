@@ -1,7 +1,8 @@
 // Crane Scheduler, level 3 of Smart Port (levels/3-crane-scheduler/BRIEF.md), built on the shared port (../../port/) and the level kit.
 // Three agents booked the cranes on lists of their own, and the cranes dithered. The child makes one plan that all of them can see: hour by
 // hour from 10:00 to 16:00, the child slides the three cranes along their one rail and works the hour, with the tide falling to low water at
-// 14:00. Every sentence comes from the brief or ../../WORDS-WRITTEN.md; the sentences that are still missing are listed in ../../game/NEW-WORDS.md,
+// 14:00. From 11:00 the port clock runs: a thin white ring round its figures fills in 20 seconds, and when it is full the next hour is worked from
+// wherever the cranes stand (game/PART-2-PLAN.md section 5). Every sentence comes from the brief or ../../WORDS-WRITTEN.md; the sentences that are still missing are listed in ../../game/NEW-WORDS.md,
 // and their places use the nearest written sentence. What every hour lifts comes from port/sim.js cranes(), never from this file.
 import { $, btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
 import { setScene, start, QS, tw, wait, view, SPEED, THREE } from '../../../level-kit/stage.js';
@@ -9,6 +10,7 @@ import { chime, jingle } from '../../../level-kit/sound.js';
 import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { cornerButton } from '../../../pressable/pressable.js';
+import { speakable } from '../../../explorer/speak.js';   // the card of the tide, the sign and the buffer can be read aloud
 import { DISCOVERIES, INSTRUCT_WORDS } from '../../port/discoveries.js';
 import * as record from '../../port/record.js';
 import { alive } from '../../port/alive.js';
@@ -32,7 +34,9 @@ const W = {
   plan2: 'Then slide the cranes to where they should work this hour. Drag a crane by its cab, or click the cab and then click a white square.',
   cards: { tide: 'Low water is at 14:00. Northern Star is deep. It must be empty by 14:00 or it will sit on the mud until this evening.',
     sign: 'Jonah is oiling crane C. It cannot move or lift until 11:00.', buffer: 'The cranes share one rail. They cannot pass each other.' },
-  work: 'Work this hour', back: 'Go back one hour',
+  work: 'Work this hour', pause: 'Pause', carry: 'Carry on',   // WORDS-WRITTEN.md items 2 and 3
+  clock: 'From now on the clock keeps going. The next hour starts when the ring round the clock is full. You can click “Pause” at any time.',   // K-clock of ../../game/PART-2-WORDS-WRITTEN.md
+  paused: 'The clock is waiting. You can still move the cranes. Click “Carry on” to start the ring again.',   // K-paused of the same file
   low: (n) => `It is low water, and Northern Star still has ${n} ${n === 1 ? 'load' : 'loads'} on deck. It must wait for this evening’s tide.`,
   sailed: (k, t) => `${SHIP_NAME[k]} sailed at ${t}`, waiting: 'Northern Star is waiting for the evening tide', still: (k, n) => `${SHIP_NAME[k]} still has ${n} ${n === 1 ? 'load' : 'loads'}`,
   idle: (n) => (n === 0 ? 'No crane stood with nothing to lift.' : n === 1 ? 'A crane stood with nothing to lift for 1 hour.' : `A crane stood with nothing to lift for ${n} hours.`),
@@ -52,7 +56,7 @@ function hourSay(hr) { const n = Object.values(hr.lifts).filter(Boolean).length;
 // ---- the state -------------------------------------------------------------------------------------------------------------------------------
 const START = { ...CRANES.start }, FULL = { star: CRANES.ships.star.loads, otter: CRANES.ships.otter.loads, puffin: CRANES.ships.puffin.loads };
 const pad = (plan) => { const p = plan.map((x) => ({ ...x })); while (p.length < 6) p.push({ ...(p[p.length - 1] || START) }); return p; };
-const ST = { step: 'open', h: 0, plan: [], cur: { ...START }, chosen: null, cards: new Set(), anyMoved: false, triedMove: false, tries: [], showing: -1, running: false, demo: false, viewing: -1, muddle: 0 };
+const ST = { step: 'open', h: 0, plan: [], cur: { ...START }, chosen: null, cards: new Set(), anyMoved: false, triedMove: false, tries: [], showing: -1, running: false, demo: false, viewing: -1, muddle: 0, ring: 0, paused: false, ringHeld: false, tideRead: false };
 const C = { moveOn: 0, decisions: 0, pages: 0, longestWait: 0, firstAction: null, leftPages: null };
 const firstAct = () => { if (C.firstAction === null && C.leftPages !== null) C.firstAction = Math.round((performance.now() - C.leftPages) / 100) / 10; };
 
@@ -69,7 +73,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const button = (cls, html, label, fn) => { const b = el('button', cls, html); b.type = 'button'; if (label) b.setAttribute('aria-label', label); b.addEventListener('click', (e) => { e.stopPropagation(); fn(e); }); layer.append(b); return b; };
 if (!FRAMED) cornerButton({ into: view, icon: 'map', says: W.map, label: W.map, buttonClass: 'btn', map: () => { location.href = '../../game/index.html'; } });
 glass(DISCOVERIES);
-clickSetup({ level: 'cranes', press: '.cr-ring, .cr-plate, .cr-thing, .cr-frame.can, .cr-try', next: '.cr-next', title: 'Crane Scheduler', small: 'Smart Port', lures: false });
+clickSetup({ level: 'cranes', press: '.cr-ring, .cr-plate, .cr-thing, .cr-frame.can, .cr-try', next: '.cr-next', noNext: '.cr-pause', title: 'Crane Scheduler', small: 'Smart Port', lures: false });
 let floNow = []; const flo = (lines) => { floNow = [].concat(lines).filter(Boolean); says(floNow); };
 life.label($('say'));
 window.port = { world: Wd, get step() { return ST.step; }, record: () => record.get('cranes'), counts: C, state: ST, part: PART, targets: {} };
@@ -98,6 +102,8 @@ const things = { tide: button('cr-thing', '', 'The tide board', () => openCard('
   bufAB: button('cr-thing', '', 'The buffer', () => openCard('buffer')), bufBC: button('cr-thing', '', 'The buffer', () => openCard('buffer')) };
 for (const [k, t] of Object.entries(things)) { t.dataset.thing = k; t.hidden = true; }
 const card = el('div', 'cr-card paper'); card.hidden = true; layer.append(card);
+// the thin white ring round the port clock's figures, which fills while the clock runs (it only tells, so it cannot be clicked)
+const clockRing = el('div', 'cr-clock'); clockRing.hidden = true; layer.append(clockRing);
 // the strip of six small frames along the top, the earlier plan's strip pale above it
 const stripPale = el('div', 'cr-strip pale'); stripPale.hidden = true; layer.append(stripPale);
 const strip = el('div', 'cr-strip'); layer.append(strip);
@@ -156,14 +162,14 @@ document.addEventListener('pointerdown', (ev) => { if (ST.chosen && !ev.target.c
   if (!card.hidden && !ev.target.closest('.cr-card, .cr-thing, .cr-ring')) closeCard(); }, true);
 
 // ---- the three things that are true for everyone ----------------------------------------------------------------------------------------------
-function openCard(kind, fromBuffer = false) { if (instructOn() && !fromBuffer) return; card.innerHTML = `<p>${esc(W.cards[kind])}</p>`; card.hidden = false; card.dataset.kind = kind; sound('tick', { gain: 0.5 });
+function openCard(kind, fromBuffer = false) { if (instructOn() && !fromBuffer) return; card.innerHTML = `<p>${esc(W.cards[kind])}</p>`; card.hidden = false; card.dataset.kind = kind; speakable(card); sound('tick', { gain: 0.5 });
   if (kind === 'sign') { spyShow('jonah'); sound('creak', { gain: 0.35 }); } else if (spyOn === 'jonah') spyShow(null);
-  if (!instructOn()) { firstAct(); ST.cards.add(kind); if (ST.cards.size === 3) found(DISCOVERIES, 'cranes.inspect', { at: card }); } markNext(); }
+  if (!instructOn()) { firstAct(); ST.cards.add(kind); if (kind === 'tide' && ST.step === 'plan' && !ST.running && ST.h === 0) ST.tideRead = true; if (ST.cards.size === 3) found(DISCOVERIES, 'cranes.inspect', { at: card }); } markNext(); }
 function closeCard() { card.hidden = true; if (spyOn === 'jonah') spyShow(null); }
 
 // ---- working an hour ----------------------------------------------------------------------------------------------------------------------------
 let hourRun = 0;
-async function workHour() { if (ST.running || ST.step !== 'plan' || ST.h >= 6) return; firstAct(); ST.running = true; ST.chosen = null; Wd.showDash(null); closeCard(); markNext();
+async function workHour() { if (ST.running || ST.step !== 'plan' || ST.h >= 6) return; firstAct(); ST.running = true; ST.ring = 0; ST.chosen = null; Wd.showDash(null); closeCard(); markNext();
   const me = ++hourRun, T = ST.fast ? 2 : 4, T0 = performance.now(), h = ST.h; ST.step = 'hour';
   ST.plan.push({ ...ST.cur }); const res = simCranes(pad(ST.plan)), hr = res.hours[h]; setTray([]); window.port.lastHour = hr;
   // the cranes that can lift swing one load each; two cranes at one ship take the two top loads
@@ -181,12 +187,28 @@ async function workHour() { if (ST.running || ST.step !== 'plan' || ST.h >= 6) r
   Wd.lofty.face('happy'); if (spyOn === 'lofty') spyShow(null);
   C.longestWait = Math.max(C.longestWait, Math.round((performance.now() - T0) / 100) / 10 * SPEED);
   ST.running = false;
-  const say = [hourSay(hr)]; if (ST.h === 4 && left.star > 0) say.push(W.low(left.star));
+  const say = [ST.h === 1 && ST.tries.length === 0 ? W.clock : hourSay(hr)]; if (ST.h === 4 && left.star > 0) say.push(W.low(left.star));
   if (ST.h >= 6 || allSailed(ST.plan, ST.h)) { flo(say); return finishPlan(); }
   ST.step = 'plan'; flo(say); planTray(); markNext(); }
-function backHour() { if (ST.running || ST.step !== 'plan' || ST.h === 0) return; hourRun++; const p = ST.plan.pop(); ST.h--; ST.cur = { ...p }; applyState(ST.h, ST.plan, ST.cur); stripNow(); closeCard(); spyShow(null);
-  sound('flaps', { gain: 0.4 }); flo(ST.h ? [hourSay(simCranes(pad(ST.plan)).hours[ST.h - 1])] : [W.plan1]); planTray(); markNext(); }
-function planTray() { const b = btn(W.back, 'cr-back', backHour); b.hidden = ST.h === 0; const w = btn(W.work, 'cr-work', workHour); setTray([b, w]); }
+// from 11:00 a small still button beside "Work this hour" stops the ring and lets it go on again; at 10:00 nothing runs
+function planTray() { const w = btn(W.work, 'cr-work', workHour); if (ST.h === 0) { setTray([w]); return; }
+  const b = btn(ST.paused ? W.carry : W.pause, 'sun small cr-pause', togglePause); b.dataset.pressShine = 'no'; setTray([b, w]); }
+function togglePause() { if (ST.running || ST.step !== 'plan' || ST.h === 0) return; ST.paused = !ST.paused; sound('tick', { gain: 0.4 }); planTray(); markNext(); sayPaused(); }
+// while the port is paused, Florence's band gains one last line. If that would make more than four lines, the line stands alone until "Carry on". The next flo() takes it away
+function sayPaused() { says(floNow); if (!ST.paused) return; if (!W.paused) { console.log('words missing: K-paused'); return; }
+  const line = () => { const p = el('p', 'cr-paused-say', esc(W.paused)); $('say').append(p); }; line();
+  const n = [...$('say').querySelectorAll('p')].reduce((s, p) => s + Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)), 0); if (n > 4) { $('say').replaceChildren(); line(); } }
+
+// ---- the running clock -----------------------------------------------------------------------------------------------------------------------------
+// The ring runs only while an hour after the first is being planned. It waits while a crane is held or chosen, while a card, an instruction page or the discovery
+// book is open, and while the port is paused. It never takes a crane out of the child's hand
+const RING_S = 20, SOON = [0.75, 0.8, 0.85, 0.9, 0.95];   // from the first of these the ring beats, and at each one there is a soft tick
+const ringOn = () => ST.step === 'plan' && !ST.running && ST.h >= 1 && ST.h < 6;
+const ringWaits = () => !!drag || !!ST.chosen || !card.hidden || instructOn() || ST.paused || ST.ringHeld || !!document.querySelector('.disc-shade-book');
+let ringT = performance.now();
+function ringFrame() { const now = performance.now(), dt = Math.min(1, (now - ringT) / 1000); ringT = now; const runs = ringOn() && !ringWaits(), was = ST.ring;
+  if (runs) { ST.ring = Math.min(1, was + dt * SPEED / RING_S); if (SOON.some((k) => was < k && ST.ring >= k)) sound('tick', { gain: 0.25 }); }
+  clockRing.classList.toggle('soon', (runs || AT === 'soon') && ringOn() && ST.ring >= SOON[0]); if (runs && ST.ring >= 1) workHour(); }
 
 // ---- the result: the quay as the six hours left it, then the white words, Florence's sentence and the two marks -------------------------------
 let marksT = 0;
@@ -216,7 +238,8 @@ function showResult(i, fresh = false) { ST.showing = i; ST.viewing = -1; const {
   // a late ship wears the teal dashed ring
   point(res.late.map((k) => () => { const r = Wd.rectOf(Wd.SH[k].g), v = view.getBoundingClientRect(); return { x: v.left + (r.x0 + r.x1) / 2, y: v.top + (r.y0 + r.y1) / 2, w: Math.min(360, r.x1 - r.x0 + 30), h: Math.min(170, r.y1 - r.y0 + 30) }; }));
   flo(sentence(res));
-  if (fresh) { if (res.onTime === 3) found(DISCOVERIES, 'cranes.bottleneck', { at: strip });
+  // every ship in time, and not by a lucky first plan: a second or later plan, or the tide board read before this plan's 10:00 hour was worked (PART-2-PLAN.md section 3)
+  if (fresh) { if (res.onTime === 3 && (ST.tries.length >= 2 || ST.tideRead)) found(DISCOVERIES, 'cranes.bottleneck', { at: strip });
     if (ST.tries.length >= 2) { const a = pad(ST.tries[ST.tries.length - 2].plan), b = pad(plan); if (a.some((p, j) => p.A !== b[j].A || p.B !== b[j].B || p.C !== b[j].C)) found(DISCOVERIES, 'cranes.compare', { at: strip }); } }
   resultTray(); }
 function viewHour(k) { const { plan, h } = ST.tries[ST.showing]; if (ST.viewing === k) { showResult(ST.showing); return; } ST.viewing = k; sound('flaps', { gain: 0.35 }); point(null); resWords.hidden = true; marks.hidden = true; marksT++;
@@ -226,7 +249,7 @@ function resultTray() { const { res } = ST.tries[ST.showing]; const again = btn(
   const box = el('div', 'cr-tries'); box.append(...tries); setTray([again, box, keep]); ST.goodNow = res.late.length === 0 && res.idle <= 1; markNext(); }
 async function blink(fn) { fade.classList.add('on'); await wait(0.5); fn(); await wait(0.05); fade.classList.remove('on'); }
 async function planAgain() { point(null); marksT++; resWords.hidden = true; marks.hidden = true; const last = ST.tries[ST.tries.length - 1];
-  await blink(() => { hourRun++; ST.plan = []; ST.h = 0; ST.cur = { ...START }; ST.viewing = -1; ST.fast = true; applyState(0, [], START); stripPale.hidden = false; drawStrip(stripPale, last.plan, last.h); stripNow(); });
+  await blink(() => { hourRun++; ST.plan = []; ST.h = 0; ST.cur = { ...START }; ST.viewing = -1; ST.fast = true; ST.tideRead = false; ST.ring = 0; applyState(0, [], START); stripPale.hidden = false; drawStrip(stripPale, last.plan, last.h); stripNow(); });
   ST.step = 'plan'; flo([W.plan2]); planTray(); markNext(); }
 
 // ---- the Port Board ------------------------------------------------------------------------------------------------------------------------------
@@ -254,7 +277,12 @@ function markNext() { for (const e of document.querySelectorAll('.cr-next')) e.c
 // ---- every picture: the overlays follow the 3D picture ---------------------------------------------------------------------------------------------
 const setXY = (e, x, y) => { e.style.left = `${Math.round(x)}px`; e.style.top = `${Math.round(y)}px`; };
 function box(e, R, pad = 8, min = 60) { let w = R.x1 - R.x0 + pad * 2, h = R.y1 - R.y0 + pad * 2; const cx = (R.x0 + R.x1) / 2, cy = (R.y0 + R.y1) / 2; w = Math.max(min, w); h = Math.max(min, h); setXY(e, cx - w / 2, cy - h / 2); e.style.width = `${Math.round(w)}px`; e.style.height = `${Math.round(h)}px`; }
-function layout() { requestAnimationFrame(layout); const vw = view.clientWidth, vh = view.clientHeight, tryPage = document.body.dataset.instruct === 'try' && ST.tryPage;
+// the ring: a pale track and a white line that grows clockwise from the top of the clock
+let ringKey = ''; function drawRing(R) { const w = Math.round(R.x1 - R.x0) + 12, h = Math.round(R.y1 - R.y0) + 12, key = `${w}x${h}`; setXY(clockRing, (R.x0 + R.x1) / 2 - w / 2, (R.y0 + R.y1) / 2 - h / 2);
+  if (key !== ringKey) { ringKey = key; const r = 14, a = 4, x = w - a, y = h - a, d = `M${w / 2} ${a}H${x - r}A${r} ${r} 0 0 1 ${x} ${a + r}V${y - r}A${r} ${r} 0 0 1 ${x - r} ${y}H${a + r}A${r} ${r} 0 0 1 ${a} ${y - r}V${a + r}A${r} ${r} 0 0 1 ${a + r} ${a}Z`;
+    clockRing.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path class="u" d="${d}"/><path class="t" d="${d}"/><path class="e" d="${d}" pathLength="100"/><path class="f" d="${d}" pathLength="100"/></svg>`; }
+  for (const p of clockRing.querySelectorAll('.e, .f')) p.style.strokeDasharray = `${(ST.ring * 100).toFixed(1)} 200`; }
+function layout() { requestAnimationFrame(layout); ringFrame(); const vw = view.clientWidth, vh = view.clientHeight, tryPage = document.body.dataset.instruct === 'try' && ST.tryPage;
   const showPlan = (ST.step === 'plan' && !ST.running) || tryPage;
   for (const L of ['A', 'B', 'C']) { const r = rings[L], show = showPlan && (tryPage ? L !== 'C' : canMove(L) || drag); r.hidden = !(show && (canMove(L) || (drag && drag.L === L))); if (!r.hidden) { const [x, y] = Wd.cabXY(L); setXY(r, x - 36, y - 36); r.classList.toggle('held', ST.chosen === L); } }
   const L = ST.chosen; const can = L ? reach(L) : [];
@@ -264,6 +292,7 @@ function layout() { requestAnimationFrame(layout); const vw = view.clientWidth, 
   things.sign.hidden = !thingsOn; if (!things.sign.hidden) box(things.sign, Wd.rectOf(Wd.signMesh), 6);
   things.bufAB.hidden = !thingsOn; if (!things.bufAB.hidden) box(things.bufAB, Wd.rectOf(Wd.buffers.A.east), 10, 60);
   things.bufBC.hidden = !thingsOn; if (!things.bufBC.hidden) box(things.bufBC, Wd.rectOf(Wd.buffers.B.east), 10, 60);
+  clockRing.hidden = !ringOn(); clockRing.classList.toggle('paused', ST.paused); if (!clockRing.hidden) drawRing(Wd.rectOf(Wd.clockMesh));
   // the strips along the top, starting 80 pixels from the left so that the round map button stays clear
   setXY(stripPale, 80, 6); setXY(strip, 80, stripPale.hidden ? 6 : 6 + 92);
   // the agents' lists beside the spyglass; Lofty's bubble under the spyglass; the muddle's words over the rail
@@ -339,19 +368,20 @@ async function go() { applyState(0, [], START); stripNow(); await wait(0.3);
   if (AT === 'plan10') return;
   if (AT === 'card') { openCard('tide'); return; }
   if (AT === 'hour') { workHour(); return; }
-  if (AT === 'lowwater') { instant(SAMPLE1, 4); flo([hourSay(simCranes(pad(ST.plan)).hours[3]), W.low(leftAfter(ST.plan, 4).star)]); markNext(); return; }
+  if (AT === 'clock' || AT === 'soon') { ST.ringHeld = true; ST.ring = AT === 'soon' ? 0.9 : 0.5; clockRing.classList.toggle('held', AT === 'soon'); instant(SAMPLE1, 2); flo([hourSay(simCranes(pad(ST.plan)).hours[1])]); planTray(); markNext(); return; }   /* 12:00 with the ring half full, standing still (test picture T8); ?at=soon is the same in the last seconds, at the beat's widest */
+  if (AT === 'lowwater') { ST.ringHeld = true; instant(SAMPLE1, 4); planTray(); flo([hourSay(simCranes(pad(ST.plan)).hours[3]), W.low(leftAfter(ST.plan, 4).star)]); markNext(); return; }
   if (AT === 'result' || AT === 'again') { instant(SAMPLE1); finishPlan(); if (AT === 'again') await planAgain(); return; }
   if (AT === 'result2') { instant(SAMPLE1); finishPlan(); ST.plan = []; ST.h = 0; instant(SAMPLE2); finishPlan(); return; }   /* the second result with both tries (for checking; final-check repair 17 Dec 2026) */
   if (AT === 'board' || AT === 'end') { instant(SAMPLE1); finishPlan(); ST.plan = []; ST.h = 0; instant(SAMPLE2); finishPlan(); await putOnBoard(); return; }
   runPages1(0); }
 // for the play script: where each target is on the page now
 const ctr = (e) => { if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; };
-window.port.targets = { ring: (L) => ctr(rings[L]), plate: (P) => ctr(plates[P]), thing: (k) => ctr(things[k]), frame: (k) => ctr(strip.querySelector(`[data-frame="${k}"]`)),
+window.port.targets = { ring: (L) => ctr(rings[L]), plate: (P) => ctr(plates[P]), thing: (k) => ctr(things[k]), pause: () => ctr(document.querySelector('#tray .cr-pause')), frame: (k) => ctr(strip.querySelector(`[data-frame="${k}"]`)),
   cab: (L) => { const [x, y] = Wd.cabXY(L), v = view.getBoundingClientRect(); return [v.left + x, v.top + y]; },
   railAt: (P) => { const [x] = Wd.toView([PX[P], 14.4, RAIL_Z + 4.2]), [, y] = Wd.cabXY('A'), v = view.getBoundingClientRect(); return [v.left + x, v.top + y]; } };
 window.port.result = () => (ST.tries.length && ST.showing >= 0 ? { ...ST.tries[ST.showing].res, say: floNow.join(' '), lines: [...resWords.querySelectorAll('.cr-line')].map((p) => p.textContent) } : null);
 window.port.overlaps = () => { const R = {}; const add = (k, e) => { if (e && !e.hidden && e.offsetParent !== null) { const r = e.getBoundingClientRect(); if (r.width) R[k] = r; } };
-  add('strip', strip.children.length ? strip : null); add('stripPale', stripPale); add('spy', spy.el.style.display === 'none' ? null : spy.el); add('card', card); add('lists', lists); add('bub', bub); add('marks', marks);
+  add('strip', strip.children.length ? strip : null); add('stripPale', stripPale); add('spy', spy.el.style.display === 'none' ? null : spy.el); add('card', card); add('lists', lists); add('bub', bub); add('marks', marks); add('clock', clockRing);
   for (const L of ['A', 'B', 'C']) add(`ring${L}`, rings[L]); for (const P of PLACE_LIST) add(`plate${P}`, plates[P]); for (const k of Object.keys(things)) add(k, things[k]);
   resWords.querySelectorAll('.cr-line').forEach((p, i) => { if (!resWords.hidden) add(`line${i}`, p); });
   const out = []; const ks = Object.keys(R); for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) { const a = R[ks[i]], c = R[ks[j]]; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) out.push(`${ks[i]} overlaps ${ks[j]}`); }

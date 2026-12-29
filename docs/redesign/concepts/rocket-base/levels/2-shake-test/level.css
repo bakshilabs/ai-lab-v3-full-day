@@ -128,3 +128,6 @@
 .st-hist .h > svg { width: 26px !important; height: 26px !important; }
 .st-hist small { font-size: 15px; gap: 3px; }
 .st-hist small svg { width: 16px; height: 16px; }
+
+/* (Part 2, stage 3) the speaker button on the top left corner of what a person or a machine says: the words begin to the right of it, so that it covers none of them */
+.st-bubble:has(.spk-btn) { padding-left: 34px; max-width: 310px; }

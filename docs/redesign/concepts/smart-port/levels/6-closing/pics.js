@@ -3,6 +3,7 @@
 // are only the words the levels themselves showed (a slip, a bubble, a tag, a digital clock), at 14 pixels or more where the picture is shown.
 import { FLAG_COLOUR } from './words.js';
 import { TRIM } from '../../port/agents.js';
+import { TAGPIC } from '../1-agent-jobs/pics.js';
 
 const INK = '#1f2a44';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -90,8 +91,9 @@ export function switchesPic(sw, small = false) { const W = small ? 150 : 240, H 
       + (ask ? `<path d="M${rx + rw - rh / 2} ${ry - 2}v-${small ? 8 : 10}l${small ? 7 : 9} 3l-${small ? 7 : 9} 3" fill="#ec6a52" stroke="${INK}" stroke-width="1"/>` : ''); }
   return svg(W, H, g, 'The six switches as they were set', small ? 'cl-sw-small' : ''); }
 // the page of notes: the team at their posts (Agent Jobs), the rows (Container Sort), the ships and the tide (Crane Scheduler)
-export function jobsPic(reached) { const W = 240, H = 150; let g = `<rect width="${W}" height="${H}" rx="10" fill="#e9edf2"/><rect y="104" width="${W}" height="46" fill="#c9c6be"/>`;
-  ['atlas', 'beacon', 'lofty', 'tally', 'rumble'].forEach((n, i) => { g += agentG(n, 30 + i * 45, 52, 1.05); });
+// holders: the agents who hold a job; the others are drawn pale. Without the list every agent is drawn in full, as on the page of notes
+export function jobsPic(reached, holders = null) { const W = 240, H = 150; let g = `<rect width="${W}" height="${H}" rx="10" fill="#e9edf2"/><rect y="104" width="${W}" height="46" fill="#c9c6be"/>`;
+  ['atlas', 'beacon', 'lofty', 'tally', 'rumble'].forEach((n, i) => { const a = agentG(n, 30 + i * 45, 52, 1.05); g += holders && !holders.includes(n) ? `<g opacity=".22">${a}</g>` : a; });
   for (let i = 0; i < 6; i++) { const x = 10 + i * 38, on = i < reached; g += `<rect x="${x}" y="116" width="34" height="14" rx="2" fill="#3a3f48"/><circle cx="${x + 7}" cy="132" r="4" fill="#2a2b30"/><circle cx="${x + 27}" cy="132" r="4" fill="#2a2b30"/>${on ? `<rect x="${x + 2}" y="104" width="28" height="12" fill="${['#ec6a52', '#1f9a96', '#2c5aa8'][i % 3]}" stroke="${INK}" stroke-width="1.4"/>` : ''}`; }
   return svg(W, H, g, 'The team at their posts, and the boxes that reached their lorries'); }
 export function sortPic(good, of = 11) { const W = 240, H = 150; let g = `<rect width="${W}" height="${H}" rx="10" fill="#c9c6be"/>`;
@@ -112,10 +114,21 @@ export const ownerIcon = (o) => svg(64, 44, o === 'marla' ? `<circle cx="32" cy=
 export const stampIcon = () => svg(64, 44, `<rect x="10" y="20" width="44" height="18" rx="3" fill="#f7f1e2" stroke="${INK}" stroke-width="1.6"/><path d="M16 27h22" stroke="#7f5ac2" stroke-width="3"/><rect x="38" y="2" width="12" height="14" rx="2" fill="#9a7048" stroke="${INK}" stroke-width="1.4"/><rect x="34" y="15" width="20" height="5" fill="#7f5ac2" stroke="${INK}" stroke-width="1.4"/>`, 'A stamped slip');
 
 // ---- Florence's three questions ---------------------------------------------------------------------------------------------------------
-// Question 1: the three pads in the fog by Finn's lantern; Tally in pale see-through blue lifting a box from pad 1
-export function q1Pic(f) { const W = 420, H = 260;
+// Question 1: three trial hours of Agent Jobs with Sea Otter's same six boxes, one under another. Each row has the ship with the boxes that are still on it, the closing's own
+// picture of the team and the lorries (jobsPic), the row's name and its figure, and the nine jobs, each under the face of the one who holds it.
+// rows: [{ name, owners, reached }]. The rings and Beacon's flag lie over the picture and move when Florence shows the answer she means (level.css)
+const holder = (o) => (o === 'marla' ? `<svg class="cl-team-who" viewBox="-17 -28 34 62" aria-hidden="true"><path d="M-14 32V14q0 -9 9 -9h10q9 0 9 9V32z" fill="#22315a" stroke="${INK}" stroke-width="2"/><circle cy="-8" r="12" fill="#f6d8bd" stroke="${INK}" stroke-width="2"/><path d="M-14 -14h28v-8h-28z" fill="#f4f2ec" stroke="${INK}" stroke-width="1.8"/><circle cx="-4" cy="-7" r="1.8" fill="${INK}"/><circle cx="4" cy="-7" r="1.8" fill="${INK}"/></svg>` : `<svg class="cl-team-who" viewBox="-17 -28 34 62" aria-hidden="true">${agentG(o, 0, 0, 1)}</svg>`);
+const PLACE = [75, 120, 165, 210];
+function seaOtter(left) { let g = `<rect width="110" height="100" rx="10" fill="#bfe1f2"/><rect y="70" width="110" height="30" fill="#3d78b8"/>`; const C6 = ['#ec6a52', '#1f9a96', '#2c5aa8', '#4f9a3f', '#eef0f2', '#7f5ac2'];
+  for (let i = 0; i < 6; i++) { const x = 10 + (i % 3) * 24, y = 42 - Math.floor(i / 3) * 15, on = i < left; g += on ? `<rect x="${x}" y="${y}" width="22" height="13" rx="1.5" fill="${C6[i]}" stroke="${INK}" stroke-width="1.6"/>` : `<rect x="${x + 0.5}" y="${y + 0.5}" width="21" height="12" rx="1.5" fill="none" stroke="#6f8398" stroke-width="1.4" stroke-dasharray="3 2.5"/>`; }
+  return svg(110, 100, `${g}<rect x="86" y="30" width="14" height="26" fill="#f4f2ec" stroke="${INK}" stroke-width="1.6"/><path d="M4 56h102l-10 26H14z" fill="#1f7f86" stroke="${INK}" stroke-width="2"/>`, 'Sea Otter', 'cl-team-ship'); }
+export function q1Pic(rows) { return `<span class="cl-q1">${rows.map((r, i) => { const over = i === 0 ? `<g class="cl-hop"><circle cx="0" cy="54" r="21" fill="none" stroke="${TRIM.atlas}" stroke-width="5"/></g>`
+    : i === 1 ? PLACE.map((x, k) => `<circle class="cl-pulse" style="--k:${k}" cx="${x}" cy="54" r="21" fill="none" stroke="#fff" stroke-width="5"/>`).join('') : `<path d="M96 96V8" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><g class="cl-bflag"><path d="M96 78h20l-5 7 5 7H96z" fill="#e0893a" stroke="${INK}" stroke-width="1.5"/></g>`;
+  return `<span class="cl-team" data-team="${i}">${seaOtter(6 - r.reached)}<span class="cl-team-pic">${jobsPic(r.reached, Object.values(r.owners).filter((o) => o !== 'marla'))}<svg class="cl-team-over" viewBox="0 0 240 150" aria-hidden="true">${over}</svg></span><span class="cl-team-r"><span class="cl-team-name"><b>${esc(r.name)}</b><b class="cl-team-n">${r.reached} of 6</b></span><span class="cl-team-own">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<span class="cl-team-job${i === 2 ? (r.owners[n] === rows[1].owners[n] ? ' same' : ' odd') : ''}">${holder(r.owners[n])}${TAGPIC[n]}</span>`).join('')}</span></span></span>`; }).join('')}</span>`; }
+// Question 2: the three pads in the fog by Finn's lantern; Tally in pale see-through blue lifting a box from pad 1
+export function q2Pic(f) { const W = 420, H = 260;
   const pad = (x, n) => `<g transform="translate(${x} 176)"><path d="M-56 0h112l18 40h-148z" fill="#8d96a3" stroke="#5d6573" stroke-width="2"/><text x="0" y="32" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="16" fill="#f4f6f8">${n}</text></g>`;
-  return `<span class="cl-q1">${svg(W, H, `<defs><radialGradient id="fogL" cx=".18" cy=".85" r=".7"><stop offset="0" stop-color="#ffe6b4" stop-opacity=".9"/><stop offset=".35" stop-color="#d8dde4" stop-opacity=".5"/><stop offset="1" stop-color="#aab4c2" stop-opacity="0"/></radialGradient></defs>
+  return `<span class="cl-q2">${svg(W, H, `<defs><radialGradient id="fogL" cx=".18" cy=".85" r=".7"><stop offset="0" stop-color="#ffe6b4" stop-opacity=".9"/><stop offset=".35" stop-color="#d8dde4" stop-opacity=".5"/><stop offset="1" stop-color="#aab4c2" stop-opacity="0"/></radialGradient></defs>
     <rect width="${W}" height="${H}" rx="12" fill="#aab4c2"/><rect width="${W}" height="${H}" rx="12" fill="url(#fogL)"/>
     ${pad(80, 1)}${pad(210, 2)}${pad(340, 3)}
     <rect x="44" y="180" width="72" height="30" rx="4" fill="#6f7886" opacity=".7"/>
@@ -123,22 +136,10 @@ export function q1Pic(f) { const W = 420, H = 260;
     ${boxG(300, 128, 80, 48, 'coral', { flag: f.flag, number: '07' })}${insideG(f.inside, 340, 104, 0.9)}
     <g transform="translate(18 236)"><rect x="-8" y="-24" width="16" height="22" rx="3" fill="#ffd27a" stroke="${INK}" stroke-width="2"/><path d="M-6 -28h12" stroke="${INK}" stroke-width="2"/></g>
     <path d="M0 70q60 -18 120 0t120 0t120 0t120 0" stroke="#fff" stroke-width="18" opacity=".25" fill="none"/>`, 'Three pads in the fog')}
-    <span class="cl-q1-tally">${svg(90, 120, `<g opacity=".55">${boxG(12, 6, 66, 32, 'coral')}<path d="M20 38v14M70 38v14" stroke="#9fd0ff" stroke-width="3"/>${agentG('tally', 45, 80, 1.15, { ghost: true })}</g>`, 'Tally')}</span></span>`; }
+    <span class="cl-q2-tally">${svg(90, 120, `<g opacity=".55">${boxG(12, 6, 66, 32, 'coral')}<path d="M20 38v14M70 38v14" stroke="#9fd0ff" stroke-width="3"/>${agentG('tally', 45, 80, 1.15, { ghost: true })}</g>`, 'Tally')}</span></span>`; }
 // the three slips of the answers, as in Hand-off Debugger; the second gains the child's stamped lines in violet when Florence shows why
 export const slipPic = (words, i) => `<span class="cl-aslip" data-slip="${i}"><span class="cl-aslip-p">${esc(words)}</span><span class="cl-aslip-v"></span></span>`;
 export const STAMP_WORDS = STAMP;
-// Question 2: pad 2 by the lantern, box 09 with its plug lying on the stone and its lamp dark, the two agents with one free hook each, the tag on the stone
-export function q2Pic(Q) { const W = 440, H = 280;
-  return `<span class="cl-q2">${svg(W, H, `<defs><radialGradient id="fogL2" cx=".5" cy=".9" r=".75"><stop offset="0" stop-color="#ffe6b4" stop-opacity=".85"/><stop offset=".4" stop-color="#d8dde4" stop-opacity=".45"/><stop offset="1" stop-color="#aab4c2" stop-opacity="0"/></radialGradient></defs>
-    <rect width="${W}" height="${H}" rx="12" fill="#aab4c2"/><rect width="${W}" height="${H}" rx="12" fill="url(#fogL2)"/>
-    <path d="M140 214h160l22 46h-204z" fill="#8d96a3" stroke="#5d6573" stroke-width="2"/>
-    ${boxG(166, 156, 108, 58, 'white', { fridge: true, number: '09', lamp: '#55606f', fs: 18 })}
-    <path d="M268 200q30 30 10 52" stroke="${INK}" stroke-width="3" fill="none"/><rect x="270" y="248" width="16" height="9" rx="2" fill="#3a3f48"/>
-    <rect x="300" y="236" width="10" height="26" fill="#3a3f48"/><circle cx="305" cy="232" r="6" fill="#5d6573" stroke="${INK}" stroke-width="1.5"/>
-    ${agentG('lofty', 62, 170, 1.9)}${agentG('tally', 378, 170, 1.9)}
-    <path d="M86 178h14v10" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M354 178h-14v10" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`, 'Pad 2 in the fog with box 09')}
-    <span class="cl-bub cl-bub-l">${esc(Q.lofty)}</span><span class="cl-bub cl-bub-r">${esc(Q.tally)}</span>
-    <span class="cl-tag">${esc(Q.tag)}</span><i class="cl-plug"></i></span>`; }
 // Question 3: three evenings, one under another, each headed by the board of switches set that way and its four lines (the words of Port Rush)
 export function q3Pic(evenings, linesOf) { return `<span class="cl-q3">${evenings.map((e, i) => `<span class="cl-eve" data-eve="${i}">${switchesPic(e.sw, true)}<span class="cl-lines">${linesOf(e.r).map((l, j) => `<span class="cl-line" data-l="${j}">${esc(l)}<i class="cl-mk"></i></span>`).join('')}</span></span>`).join('')}<span class="cl-eve cl-mine" hidden></span></span>`; }
 

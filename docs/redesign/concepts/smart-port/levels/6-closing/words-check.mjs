@@ -12,7 +12,7 @@ const recs = {
 };
 let bad = 0;
 for (const [name, R] of Object.entries(recs)) { const r = rush({ switches: R.sw, answers: R.ans });
-  const lines = [happened1(r), happened2(R.handoff), moved(r), protectedLine(r), tradeNote(r, alone), messageLine(R.handoff), switchesLine(R.sw), jobsLine(R.atlas, R.reached), sortLine(R.sortGood, 11, R.stamped), cranesLine(R.cranes), flagLine(R.flag), ownerLine(R.owner), stampLine(R.stamped), q1Yes(R.handoff), q2Yes(R.handoff.plug), q3Yes(r)];
+  const lines = [happened1(r), happened2(R.handoff), moved(r), protectedLine(r), tradeNote(r, alone), messageLine(R.handoff), switchesLine(R.sw), jobsLine(R.atlas, R.reached), sortLine(R.sortGood, 11, R.stamped), cranesLine(R.cranes), flagLine(R.flag), ownerLine(R.owner), stampLine(R.stamped), ...q1Yes(R.reached >= 6 ? 1 : -1), q2Yes(R.handoff), q3Yes(r)];
   console.log(`\n${name}: moved ${r.moved}, asked ${r.asks}, wrong [${r.wrong}], medicine ${r.medicine}${r.onTime ? ' in time' : ' late'}`); for (const l of lines) console.log(`  ${l}`);
   const all = lines.join(' ');
   if (!all.includes(r.medicine)) { bad++; console.log('  PROBLEM: the medicine time is missing'); }

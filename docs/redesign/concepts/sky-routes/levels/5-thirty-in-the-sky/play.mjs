@@ -3,6 +3,8 @@
 //   node play.mjs --again            the same, and before keeping the day: "First" in "Afternoons", then "Run the whole day again" (pictures/play-again/)
 //   node play.mjs --bad              a record with a pad on the school roof (pads 2, 3, 6): after the first morning "Move the pad" is pressed (pictures/play-bad/)
 //   node play.mjs --speed 3          everything three times as fast, for a quick check
+//   node play.mjs --pause            Part 2, stage 3: the morning and the afternoon are paused, a drone, a sky taxi and a pin are clicked, and the day is carried on
+//   --out <folder>                   saves the pictures of a run in another folder
 //   --size 1024x768 changes the size of the pictures, --port the port (8826)
 //   node play.mjs --at "name::at=day&rush=groups::6000" ...   single pictures of later steps (name :: the page's query :: how long to wait), saved in pictures/check/
 // It serves docs/redesign and uses the pre-installed Playwright Chromium with software WebGL. It prints one line for each picture, every page error,
@@ -11,7 +13,8 @@ import { createRequire } from 'module'; import fs from 'fs'; import http from 'h
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
 const port = +opt('--port', 8826), speed = +opt('--speed', 1), single = args.includes('--at'), again = args.includes('--again'), bad = args.includes('--bad'), [W, H] = opt('--size', '1280x720').split('x').map(Number);
-const out = again ? 'pictures/play-again' : bad ? 'pictures/play-bad' : 'pictures/play';
+const pauseRun = args.includes('--pause');
+const out = opt('--out', '') ? opt('--out', '') : again ? 'pictures/play-again' : bad ? 'pictures/play-bad' : 'pictures/play';
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(port);
 await new Promise((r) => srv.once('listening', r));
@@ -23,10 +26,12 @@ const open = async (query) => { const p = await browser.newPage({ viewport: { wi
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
   await p.addInitScript((rec) => { try { if (!sessionStorage.getItem('played')) { localStorage.removeItem('skyroutes.discovery.v1'); localStorage.setItem('skyroutes.v1', rec); sessionStorage.setItem('played', '1'); } } catch (e) { /* no record */ } }, JSON.stringify(RECORD));
   await p.goto(`${URL}?speed=${speed}&${query}`); await p.waitForFunction(() => window.sky && window.sky.step, null, { timeout: 400000 }); return p; };
-const save = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const file = path.join(here, dir, `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 240000 }); console.log(`${dir}/${name}.jpg`, fs.statSync(file).size, 'bytes', await p.evaluate(() => window.sky.step)); return file; };
+const save = async (p, dir, name) => { fs.mkdirSync(path.join(here, dir), { recursive: true }); const file = path.join(here, dir, `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 240000 }); console.log(`${dir}/${name}.jpg`, fs.statSync(file).size, 'bytes', await p.evaluate(() => `${window.sky.step}, longest wait so far ${window.sky.counts.longestWait}`)); return file; };
 // whether the board or the day board is inside the picture, and whether any button is cut or any text under 14 px
 const fitOf = (p) => p.evaluate(() => { const v = document.getElementById('view').getBoundingClientRect(), app = document.querySelector('.app').getBoundingClientRect(), small = [], cut = [];
   for (const el of document.querySelectorAll('.board:not([hidden]) *, .tray *, .say *')) { if (!el.offsetParent || !el.childNodes.length || ![...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) continue; const fs = parseFloat(getComputedStyle(el).fontSize); if (fs < 14) small.push(el.textContent.trim().slice(0, 30));
+    // a button's turning outline (its ::before) lies outside the button and is not part of it, so a button's words are measured against the button's own box
+    if (el.tagName === 'BUTTON') { const g = document.createRange(); g.selectNodeContents(el); const w = g.getBoundingClientRect(), b = el.getBoundingClientRect(); if (w.left < b.left - 1 || w.right > b.right + 1 || w.top < b.top - 2 || w.bottom > b.bottom + 2) cut.push(el.textContent.trim().slice(0, 30)); continue; }
     if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2) cut.push(el.textContent.trim().slice(0, 30)); }
   for (const el of document.querySelectorAll('.board:not([hidden]) button, .tray button')) { const r = el.getBoundingClientRect(); if (!r.width) continue; if (r.bottom > app.bottom + 1 || r.right > app.right + 1 || r.left < app.left - 1) cut.push(`outside: ${el.textContent.trim().slice(0, 30)}`);
     const box = el.closest('.rbs, .board'); if (box) { const b = box.getBoundingClientRect(); if (r.bottom > b.bottom + 1 || r.right > b.right + 1) cut.push(`clipped: ${el.textContent.trim().slice(0, 30)}`); } }
@@ -39,7 +44,7 @@ const sheet = async (dir) => { const files = fs.readdirSync(path.join(here, dir)
 
 if (single) { for (const a of args.slice(args.indexOf('--at') + 1).filter((q) => q.includes('::'))) { const [name, query, ms = 5000] = a.split('::'); const p = await open(query); await p.waitForTimeout(+ms);
   if (query.includes('board=1')) { await p.click('button:text-is("My rules")', { force: true }); await p.waitForTimeout(1200); }
-  await save(p, 'pictures/check', name); console.log('   fit', JSON.stringify(await fitOf(p))); await p.close(); } }
+  await save(p, opt('--out', 'pictures/check'), name); console.log('   fit', JSON.stringify(await fitOf(p))); await p.close(); } }
 else {
   const p = await open(''), shot = async (name, ms = 1500) => { await p.waitForTimeout(ms); await save(p, out, `${String(++n).padStart(2, '0')}-${name}`); };
   const press = (words) => p.click(`button:text-is("${words}")`, { force: true }), step = (name) => p.waitForFunction((s) => window.sky.step === s, name);
@@ -49,6 +54,20 @@ else {
   const rules = async (...choices) => { await press('My rules'); await step('rules'); for (const c of choices) { await press(c); await p.waitForTimeout(300); } };
   const fit = async (label) => { const f = await fitOf(p); console.log(`   fit of ${label}`, JSON.stringify(f), f.small.length || f.cut.length || f.overflowCols.some((v) => v > 1) ? 'NOT RIGHT' : 'right'); };
 
+  if (pauseRun) { const S3 = () => p.evaluate(() => ({ u: window.sky.S.u, crafts: window.sky.crafts() })), say = () => p.evaluate(() => document.getElementById('say').textContent);
+    const click = async (i) => { const q = await p.evaluate((k) => window.sky.craftSpot(k), i); await p.mouse.click(q[0], q[1]); await p.waitForTimeout(1200); return p.evaluate(() => [...document.querySelectorAll('.craftsign')].map((e) => [...e.children].map((c) => c.textContent).join(' | ')).join(' ; ')); };
+    const still = async (label) => { const a = await S3(); await p.waitForTimeout(6000); const b = await S3(); const far = Math.max(...a.crafts.map((c, i) => Math.hypot(...c.at.map((v, j) => v - b.crafts[i].at[j])))); console.log(`   ${label}: the clock moved ${(b.u - a.u).toFixed(3)}, the farthest a craft moved ${far.toFixed(2)}, smallest click area ${Math.min(...b.crafts.map((c) => c.px)).toFixed(0)} px, states ${JSON.stringify(b.crafts.reduce((o, c) => ({ ...o, [c.state]: (o[c.state] || 0) + 1 }), {}))}`); return b.crafts; };
+    // a craft well inside the picture, clear of the others and of the signs
+    const pickOne = (list, ok) => list.map((c, i) => ({ ...c, i })).filter((c) => ok(c) && c.x > 260 && c.x < W - 260 && c.y > 150 && c.y < H * 0.62).sort((a, b) => list.filter((q) => Math.hypot(q.x - a.x, q.y - a.y) < 60).length - list.filter((q) => Math.hypot(q.x - b.x, q.y - b.y) < 60).length)[0];
+    await shot('first-screen', 4000); await hold(0.62); await press('Start the morning'); await held(0.62); await shot('morning-with-the-pause-button', 800); await press('Pause'); await hold(1); await p.waitForTimeout(1500);
+    let list = await still('morning paused'); console.log('   Florence:', await say()); const drone = pickOne(list, (c) => c.kind === 'drone' && c.state === 'Flying'); console.log('   clicked', drone && drone.k, '->', drone && await click(drone.i)); await shot('morning-paused-craft-sign', 600);
+    const pin = await p.evaluate(() => window.sky.pinSpot(0)); if (pin) { await p.mouse.click(pin[0], pin[1]); await shot('morning-paused-pin-sign', 1000); } else console.log('   no pin yet');
+    console.log('   rules button in the tray:', await p.evaluate(() => [...document.querySelectorAll('#tray button')].map((b) => b.textContent).join(', '))); await press('Carry on'); await step('after-morning'); console.log('   counts', JSON.stringify(await p.evaluate(() => window.sky.counts)));
+    await hold(0.14); await press('Start the afternoon'); await held(0.14); await press('Pause'); await hold(1); await p.waitForTimeout(1500); list = await still('afternoon paused in the wind');
+    const st0 = await p.evaluate(() => [...document.querySelectorAll('.streaks i')].map((e) => e.getBoundingClientRect().left)); await p.waitForTimeout(2500); const st1 = await p.evaluate(() => [...document.querySelectorAll('.streaks i')].map((e) => e.getBoundingClientRect().left)); console.log('   the wind\'s streaks moved', Math.max(...st0.map((v, i) => Math.abs(v - st1[i]))).toFixed(1), 'px');
+    const other = pickOne(list, (c) => c.kind === 'taxi') || pickOne(list, () => true); console.log('   clicked', other.k, '->', await click(other.i)); await shot('afternoon-paused-craft-sign', 600); { const f = await fitOf(p); console.log('   fit', JSON.stringify(f)); }
+    await press('Carry on'); await shot('afternoon-carries-on', 400); await step('after-afternoon'); await shot('afternoon-ends', 1500); console.log('   counts', JSON.stringify(await p.evaluate(() => window.sky.counts)));
+    console.log('   discoveries earned:', await p.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('skyroutes.discovery.v1') || '{}').got) || {}).join(', ') || 'none')); console.log(errors ? `${errors} page errors` : 'no page errors'); await browser.close(); srv.close(); process.exit(errors ? 1 : 0); }
   await shot('first-screen', 4000);
   await runTo('Start the morning', 'morning', [0.3, 0.6], ['morning-at-3-seconds', 'morning-at-6-seconds']); await shot('morning-ends', 1500);
   const pin = await p.evaluate(() => window.sky.pinSpot(0)); if (pin) { await p.mouse.click(pin[0], pin[1]); await shot('first-pin', 1000); } else console.log('NO PIN after the first morning');

@@ -124,3 +124,10 @@
 .btn.nm-y.nm-fly:not(:disabled) { background: var(--ui-sun, #ffd257); background-image: none; filter: none; opacity: 1; }
 /* item 6: the wind map and the route plan keep one place whether Fly is shown or not */
 .nm-layer .nm-cards .nm-fly[hidden] { display: block !important; visibility: hidden; }
+
+/* (Part 2, stage 3) the speaker button on the top left corner of what a person or a machine says: the words begin to the right of it, so that it covers none of them */
+.nm-bubble:has(.spk-btn) { padding-left: 34px; max-width: 350px; }
+/* a card opened from the panel is drawn at 1.9 times its size; its speaker button keeps the size it has everywhere else */
+.nm-card.lifted > .spk-corner { left: -11px; top: -11px; transform: scale(.526); transform-origin: 0 0; }
+/* (Part 2, stage 3 review) the opened route plan stands at the right end of the panel: it moves left so that its right edge is 12 pixels inside the picture */
+.nm-card.lifted[data-thing="routePlan"]:not(:hover) { translate: -27px 0; }

@@ -8,6 +8,7 @@ import { wait } from '../../../level-kit/stage.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { showTitle } from '../../../pressable/pressable.js';
+import { speakable } from '../../../explorer/speak.js';
 import { DISCOVERIES } from '../../base/discoveries.js';
 import * as REC from '../../base/record.js';
 import { fly, FREEZE, CULPRIT, FUEL_USUAL, SOURCES } from '../../base/compass-model.js';
@@ -95,7 +96,7 @@ const writeRecord = () => { if (AT || QS.get('record') === 'none') return; try {
 // Florence's words in play: her standing words, and a sentence said once, which takes their place until the child's next click (the band never grows)
 function florence(lines) { if (lines) S.line = [].concat(lines); says(S.once ? [S.once] : S.line); }
 function once(line) { S.once = line; florence(); }
-document.addEventListener('pointerdown', () => { if (S.phase === 'pages' || S.phase === 'held') return; if (S.once) { S.once = ''; florence(); } }, true);
+document.addEventListener('pointerdown', (e) => { if (S.phase === 'pages' || S.phase === 'held' || (e.target.closest && e.target.closest('.spk'))) return; if (S.once) { S.once = ''; florence(); } }, true);
 
 // ---- the instrument panel over the foot of the picture -----------------------------------------------------------------------------------------
 // From left to right: the three instruments, the roll of tape on its plate, the screen "Where are we?", the fuel gauge, and the two cards with the
@@ -139,7 +140,7 @@ function sign(text, who = '') { signEl.innerHTML = who ? `<small>${who}</small>$
 const stickBox = el('div', 'nm-stickers'); track(stickBox, () => DS(520, 300));
 function drawStickers() { stickBox.innerHTML = S.stickers.map((k) => `<i class="stk">${troublePic(k, 24)}</i>`).join(''); }
 let bubbleEl = null;
-function bubble(who, text) { bubbleOff(); const e = el('div', `nm-bubble ${who}`); e.dataset.nm = `bubble-${who}`; const n = el('span', 'who'); n.textContent = WD.who[who]; e.append(n, document.createTextNode(text)); layer.append(e); bubbleEl = e; placeBubble(); return e; }
+function bubble(who, text) { bubbleOff(); const e = el('div', `nm-bubble ${who}`); e.dataset.nm = `bubble-${who}`; const n = el('span', 'who'); n.textContent = WD.who[who]; e.append(n, document.createTextNode(text)); layer.append(e); speakable(e); bubbleEl = e; placeBubble(); return e; }
 function bubbleOff() { if (bubbleEl) bubbleEl.remove(); bubbleEl = null; }
 function placeBubble() { const e = bubbleEl; if (!e) return; const k = dsk();
   if (e.classList.contains('zara')) { const [x, y] = DS(262, 28); e.style.left = `${x}px`; e.style.top = `${y}px`; }
@@ -158,7 +159,7 @@ document.addEventListener('pointerdown', (e) => { if (!bigStrip.hidden && S.phas
 function stripHTML(st, withMark = true) { const rows = st.solved.map((x) => `<li>${troublePic(x.trouble, 26)}<span>${foundLine(x.trouble, x.tries)}</span></li>`).join('');
   return `<ol>${rows}<li class="last">${mark('star', 22, '#1f2a44').replace('<svg', '<svg class="cmp"')}<span>${WD.lastLine}</span>${withMark ? `<i class="mark ${st.mark}">${MARK[st.mark]}</i>` : '<i class="mark"></i>'}</li></ol>`; }
 function addPin(i) { const st = S.strips[i]; const b = el('button', 'nm-pin'); b.type = 'button'; b.dataset.nm = `strip-${i + 1}`; b.innerHTML = `<span class="pics">${st.solved.map((x) => troublePic(x.trouble, 18)).join('')}</span><i class="mark ${st.mark}">${MARK[st.mark]}</i>`;
-  b.addEventListener('click', (e) => { e.stopPropagation(); if (S.busy) return; bigStrip.innerHTML = stripHTML(st); bigStrip.hidden = false; bigStrip.classList.remove('printing'); sfx('note'); }); pinBox.append(b); }
+  b.addEventListener('click', (e) => { e.stopPropagation(); if (S.busy) return; bigStrip.innerHTML = stripHTML(st); bigStrip.hidden = false; speakable(bigStrip); bigStrip.classList.remove('printing'); sfx('note'); }); pinBox.append(b); }
 
 // ---- the badge Tomas paints at the end -----------------------------------------------------------------------------------------------------------
 const badge = el('div', 'nm-badge'); badge.innerHTML = BADGE_SVG; badge.hidden = true; layer.append(badge);
@@ -198,7 +199,7 @@ const LOOK_ORDER = ['star', 'gyro', 'radar', 'fuel', 'windMap', 'routePlan'];
 function canLook() { return S.phase === 'frozen' && !S.busy && !S.held && !PAUSE.on; }
 function where(v) { return Math.abs(v) < 0.15 ? 'centre' : v > 1 ? 'farRight' : null; }
 let lifted = null;
-function unlift() { if (lifted) lifted.classList.remove('lifted'); lifted = null; }
+function unlift() { if (lifted) { lifted.classList.remove('lifted'); const s = lifted.querySelector(':scope > .spk-corner'); if (s) s.remove(); } lifted = null; }
 document.addEventListener('pointerdown', (e) => { if (lifted && !e.target.closest('.nm-card')) unlift(); }, true);
 function lookAt(k) {
   if (!canLook()) return; const r = S.res.rings[Math.min(S.res.rings.length, S.frozen) - 1]; sfx('look'); unlift();

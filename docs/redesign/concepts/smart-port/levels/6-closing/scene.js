@@ -116,7 +116,7 @@ export function makeWorld({ flag = 'stripes', flagColour = '#ec6a52', cam: camOv
 
   // ---- every frame ----------------------------------------------------------------------------------------------------------------------------
   s.tick = (t, dt) => { port.tick(t, dt); for (const o of cast) o.tick && o.tick(t, dt); for (const f of extra) f(t, dt); if (s.sky) s.sky.tick(t, cam.position);
-    for (const x of cans) { x.f = (x.f + dt * 0.022) % 1; x.c.position.copy(route.getPointAt(x.f)); }
+    for (const x of cans) { x.f = (((x.f + dt * 0.022) % 1) + 1) % 1; /* on a very slow start the first step of time can be below nought */ x.c.position.copy(route.getPointAt(x.f)); }
     const now = performance.now() / 1000; lampTick(now);
     const sp = now - spinT; port.lighthouse.userData.spin = (port.lighthouse.userData.spin || 0) + (sp >= 0 && sp < 2 ? dt * 3.2 * Math.sin(sp / 2 * Math.PI) : 0);
     for (const b of blue) { b.sw.rotation.y = t * 2.6; b.lm.emissiveIntensity = 4 * b.on; b.bm.opacity = 0.32 * b.on; b.pl.intensity = 24 * b.on; if (b.halo) b.halo.visible = b.on > 0.05; } };

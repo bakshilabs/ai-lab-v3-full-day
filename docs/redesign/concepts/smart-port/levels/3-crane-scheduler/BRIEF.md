@@ -1,5 +1,7 @@
 # Level 3: Crane Scheduler
 
+**Changed on 29 December 2026 (Part 2, stage 3).** Section 5 of `../../game/PART-2-PLAN.md` replaces two things in this brief: the sentence "No clock runs while the child thinks" and step 6, "Going back". The 10:00 hour is still calm. From 11:00 a thin white ring round the port clock's figures fills in 20 seconds, and when it is full the next hour is worked from wherever the cranes stand. The small button "Pause" stops the ring, and "Go back one hour" is gone. The discovery `cranes.bottleneck` now needs a second plan, or the tide board read before the 10:00 hour (section 3 of the same plan).
+
 Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first. The words in quotation marks below are the working words for the child's screen. Use them exactly as written until the Sonnet 5.5 writer's words arrive, write none of your own, and show no note anywhere that says "trial" or "placeholder". This brief was revised on 14 December 2026 to agree with `docs/redesign/GAMES-7-12-UPDATE.md`. About 9 minutes. Port 9104.
 
 ## What this level is for

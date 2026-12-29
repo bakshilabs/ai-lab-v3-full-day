@@ -11,19 +11,19 @@ const [W, H] = arg('size', '1280x720').split('x').map(Number), outName = arg('ou
 const out = path.join(here, 'pictures', outName); if (fs.existsSync(out)) { console.log('that folder exists already; give a new --out'); process.exit(2); } fs.mkdirSync(out, { recursive: true });
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
-let PORT = 8910; for (;;) { const ok = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (ok) break; PORT++; if (PORT > 8930) throw new Error('no free port'); }
+let PORT = +arg('port', '8910'); for (;;) { const ok = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (ok) break; PORT++; if (PORT > 9984) throw new Error('no free port'); }
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu'] });
 const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const notes = [], problems = [], shots = []; let n = 0, errors = 0;
 const note = (s) => { console.log(s); notes.push(s); }, bad = (s) => { console.log('PROBLEM', s); problems.push(s); };
 async function open(ctx, q = '') { const p = await ctx.newPage(); p.on('pageerror', (e) => { errors++; bad(`page error: ${e.message}`); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; bad(`console: ${m.text()}`); } });
-  await p.goto(`${URL0}?speed=${SPEED}${q}`); await p.waitForFunction(() => window.port && document.querySelector('#say'), null, { timeout: 90000 }); await p.waitForTimeout(2500); return p; }
-async function shot(p, name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}${W === 1280 ? '' : '-' + W}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86, timeout: 300000 });   /* (round 4) a busy shared machine took over 30 seconds for one picture */ shots.push(f);
+  await p.goto(`${URL0}?speed=${SPEED}${q}`); await p.waitForFunction(() => window.port && document.querySelector('#say'), null, { timeout: 900000 }); await p.waitForTimeout(2500); return p; }
+async function shot(p, name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}${W === 1280 ? '' : '-' + W}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86, timeout: 900000 });   /* (round 4) a busy shared machine took over 30 seconds for one picture */ shots.push(f);
   const nx = await p.evaluate(() => [...document.querySelectorAll('.sp-next, .pr-next')].filter((e) => e.offsetParent !== null && getComputedStyle(e).display !== 'none').length); if (nx > 1) bad(`${name}: ${nx} things have the turning outline`);
   const ov = await p.evaluate(() => window.port.overlaps()); if (ov.out.length) bad(`${name}: ${ov.out.join('; ')}`);
   note(`${path.basename(f)}  ${Math.round(fs.statSync(f).size / 1024)} KB  outline on ${nx}  ${JSON.stringify(ov.rects)}`); }
 const say = (p) => p.evaluate(() => document.querySelector('#say').innerText.trim());
-const press = async (p, sel, i = 0) => { const el = p.locator(sel).nth(i); await el.waitFor({ state: 'visible', timeout: 30000 }); const bx = await el.boundingBox(); await p.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); await p.waitForTimeout(500); };
+const press = async (p, sel, i = 0) => { const el = p.locator(sel).nth(i); await el.waitFor({ state: 'visible', timeout: 900000 }); const bx = await el.boundingBox(); await p.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); await p.waitForTimeout(500); };
 const button = (p, words) => press(p, `#tray button:has-text("${words}")`);
 const xy = (p, what, ...a) => p.evaluate(([w, a]) => window.port.targets[w](...a), [what, a]);
 const at = async (p, what, ...a) => { let c = null; for (let k = 0; k < 20 && !c; k++) { c = await xy(p, what, ...a); if (!c) await p.waitForTimeout(300); } if (!c) { bad(`no ${what} ${a.join(' ')} on the screen`); return false; } await p.mouse.click(c[0], c[1]); await p.waitForTimeout(450); return true; };
@@ -54,22 +54,22 @@ async function runShift(p, name, answers = {}, o = {}) { const T0 = Date.now(); 
   await shot(p, `${name}-result`); return r; }
 
 if (ats) { // single steps
-  for (const a of ats.split(',')) { let done = false; for (let k = 1; k <= 3 && !done; k++) { const ctx = await b.newContext({ viewport: { width: W, height: H } }); try { const p = await open(ctx, `&at=${a}${arg('q', '')}`);
+  for (const a of ats.split(',')) { let done = false; for (let k = 1; k <= 3 && !done; k++) { const ctx = await b.newContext({ viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); try { const p = await open(ctx, `&at=${a}${arg('q', '')}`);
     await p.waitForTimeout(['result', 'compare', 'end'].includes(a) ? 9000 : ['ready'].includes(a) ? 3000 : 4500);
     if (arg('eval', '')) note(`${a} eval: ${JSON.stringify(await p.evaluate(arg('eval', '')))}`);
     await shot(p, a); await sizes(p, a); done = true; } catch (e) { console.log(a, 'attempt', k, 'failed', e.message.split('\n')[0]); } await ctx.close(); } }
 } else {
-  const ctx = await b.newContext({ viewport: { width: W, height: H } }); const p = await open(ctx);
+  const ctx = await b.newContext({ viewport: { width: W, height: H } }); ctx.setDefaultTimeout(900000); const p = await open(ctx);
   // the pages: read 1; on 2 "Show me", then open the card of switch 4, "Next"; on 3 "Back" and "Next", set switch 1 to "Agents decide", "Next"
   const s1 = await say(p); note(`page 1 says ${words(s1)} words`); await shot(p, 'told1'); await sizes(p, 'told1'); await still(p, 1);
   await press(p, '[data-instruct="next"]'); await shot(p, 'told2'); await still(p, 2);
-  await press(p, '[data-instruct="showme"]'); await p.waitForTimeout(1500); await shot(p, 'showme'); await p.waitForTimeout(4000); await p.waitForFunction(() => !document.querySelector('.ins-ghost'), null, { timeout: 60000 }).catch(() => bad('the drawn pointer of "Show me" did not go')); // its timers stretch on a slow machine
+  await press(p, '[data-instruct="showme"]'); await p.waitForTimeout(1500); await shot(p, 'showme'); await p.waitForTimeout(4000); await p.waitForFunction(() => !document.querySelector('.ins-ghost'), null, { timeout: 900000 }).catch(() => bad('the drawn pointer of "Show me" did not go')); // its timers stretch on a slow machine
   if (await p.evaluate(() => window.port.state.cardKind)) bad('the card of Show me is still open'); if (await p.evaluate(() => window.port.state.cardSeen)) bad('Show me counted as a card the child opened');
   await at(p, 'pic', 4); await p.waitForTimeout(700); await shot(p, 'card4');
   await press(p, '[data-instruct="next"]'); note(`page 3 says ${words(await say(p))} words`); await press(p, '[data-instruct="back"]'); await press(p, '[data-instruct="next"]');
   await shot(p, 'told3'); await still(p, 3);
   await at(p, 'end', 1, 'agents'); await p.waitForTimeout(500); await shot(p, 'set1');
-  await press(p, '[data-instruct="last"], [data-instruct="next"]'); await p.waitForFunction(() => window.port.step === 'board', null, { timeout: 30000 }); await p.waitForTimeout(600);
+  await press(p, '[data-instruct="last"], [data-instruct="next"]'); await p.waitForFunction(() => window.port.step === 'board', null, { timeout: 900000 }); await p.waitForTimeout(600);
   if (await p.locator('.pr-next:visible, .sp-next:visible').count()) bad('something has the turning outline while the switches are being set');
   await at(p, 'pic', 6); await p.waitForTimeout(600); await shot(p, 'card6'); await elsewhere(p); if (await p.evaluate(() => window.port.state.cardKind)) bad('a click elsewhere did not close the card of switch 6');
   for (let k = 2; k <= 6; k++) await at(p, 'end', k, 'agents');
@@ -78,7 +78,7 @@ if (ats) { // single steps
   const r1 = await runShift(p, 'shift1', {}, { pause: true, openNote: [{ min: 30, id: 'e1' }, { min: 141, id: 'e7' }], shotsAt: { early: 12, hour1end: 50, kittiwake: 62, hour3: 128, wind: 145 } });
   if (r1.moved !== 25 || r1.asks !== 0 || r1.medicine !== '20:10' || r1.wrong.join() !== 'dinners,wind') bad(`the first shift should be 25, 0, dinners and wind, 20:10: ${JSON.stringify(r1)}`);
   // the second shift: switches 3 to 6 on "Ask me first"
-  await button(p, 'Run the shift again'); await p.waitForFunction(() => window.port.step === 'board', null, { timeout: 30000 }); await p.waitForTimeout(500);
+  await button(p, 'Run the shift again'); await p.waitForFunction(() => window.port.step === 'board', null, { timeout: 900000 }); await p.waitForTimeout(500);
   for (let k = 3; k <= 6; k++) await at(p, 'end', k, 'ask'); await shot(p, 'set2');
   await button(p, 'Start the first hour'); await p.waitForTimeout(700); if (await p.evaluate(() => window.port.step) === 'ready') bad('the held sentence showed a second time in one play');
   const r2 = await runShift(p, 'shift2', { e2: 'open', e4: 'one', e5: 'first', e7: 'stop' }, { shotsAt: { medicine: 92, hospital: 96 } });
@@ -86,7 +86,7 @@ if (ats) { // single steps
   if (!r2.small.length) bad('the first shift is not in small above the second'); if (!/What changed\?/.test(r2.say)) bad('Florence did not ask "What changed?"');
   if (await p.locator('.pr-try').count()) { await press(p, '.pr-try', 0); await p.waitForTimeout(900); await shot(p, 'try1-again'); await press(p, '.pr-try', 0); await p.waitForTimeout(900); }
   await at(p, 'shot', 1); await p.waitForTimeout(900); await shot(p, 'shot2-large'); await elsewhere(p);
-  await button(p, 'Keep this shift'); await p.waitForFunction(() => window.port.step === 'end', null, { timeout: 60000 }); await p.waitForTimeout(1500); await shot(p, 'end');
+  await button(p, 'Keep this shift'); await p.waitForFunction(() => window.port.step === 'end', null, { timeout: 900000 }); await p.waitForTimeout(1500); await shot(p, 'end');
   const st = await p.evaluate(() => ({ got: window.discovery && window.discovery.got ? window.discovery.got() : null, rec: window.port.record(), counts: window.port.counts, say: document.querySelector('#say').innerText }));
   note(`end says: ${st.say}`); note(`discoveries: ${JSON.stringify(st.got)}`); for (const id of ['rush.inspect', 'rush.compare', 'rush.coordinate']) if (!JSON.stringify(st.got || {}).includes(id)) bad(`the sample path did not earn ${id}`); note(`record: ${JSON.stringify(st.rec).slice(0, 600)}`); note(`counts: ${JSON.stringify(st.counts)}`);
   if (!st.rec || st.rec.last.moved !== 24 || st.rec.first.moved !== 25 || st.rec.tries !== 2) bad(`the record is not as played: ${JSON.stringify(st.rec)}`);

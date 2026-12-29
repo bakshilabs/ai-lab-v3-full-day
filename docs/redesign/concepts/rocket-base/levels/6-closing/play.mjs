@@ -1,24 +1,24 @@
 // The closing: plays the level with the mouse, as BRIEF.md "The sample path for play.mjs" says, and takes a picture at each step.
 //   node play.mjs              the sample path at 1280 by 720: 30 seconds without the mouse on each radio call; open one evidence card and close it; the
-//                              notes page and back; question 1 answered as Florence means; question 2 with the hint, another picture, then the bracket;
-//                              question 3 with two other answers; the radio; looking up; Finish to the world map
+//                              notes page and back; question 1 answered as Florence means; question 2 (what the team knew) with the hint, another answer, then hers;
+//                              question 3 (No-Go) with two other answers; the radio; looking up; Finish to the world map
 //   node play.mjs --again      a record with a No-Go and ?disc=none: "Skip the questions" on question 1
 //   node play.mjs --failsafe   a record in which the fail-safe stopped the count
-//   node play.mjs --two        a record without Shake Test: "Question 1 of 2"
+//   node play.mjs --two        a record without Engine Fire: "Question 1 of 2"
 //   node play.mjs --poor       the record in which the child looked at nothing (?record=poor)
 //   node play.mjs --seg=debrief   the game's first piece in a frame: the messages `debriefed` and `asked`, and the record; then again from ?at=q1
 //   node play.mjs --seg=farewell  the game's last piece in a frame: the messages `end` and `next`
 //   node play.mjs --ats        every ?at= name opened alone, one picture each
 //   node play.mjs --probe      one picture of the first step and where everything stands, for framing
 //   --size 1366x768            another screen size; --short waits 3 seconds instead of 30 (for checking only)
-// Port 8912. Each run writes to a new folder under pictures/, with a contact sheet (sheet.jpg) and log.txt at the end. Exit code 1 when anything failed.
+// Port 8912, or the one given with --port. Each run writes to a new folder under pictures/, with a contact sheet (sheet.jpg) and log.txt at the end. Exit code 1 when anything failed.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../../../..');
 const { measureSheet } = await import(path.join(here, '../../../debrief/one-sheet-check.mjs'));
-const PORT = 8912, folder = path.relative(root, here).split(path.sep).join('/'), argv = process.argv.slice(2);
+const argv = process.argv.slice(2), PORT = argv.includes('--port') ? +argv[argv.indexOf('--port') + 1] : 8912, folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); r.setHeader('cache-control', 'no-store'); fs.createReadStream(f).pipe(r); });
-for (let i = 0; ; i++) { const ok = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (ok) break; if (i > 90) { console.log('port 8912 stayed busy'); process.exit(2); } console.log('port 8912 is busy; waiting'); await new Promise((r) => setTimeout(r, 10000)); }
+for (let i = 0; ; i++) { const ok = await new Promise((res) => { srv.once('error', () => res(false)); srv.listen(PORT, () => res(true)); }); if (ok) break; if (i > 90) { console.log('the port stayed busy'); process.exit(2); } console.log('the port is busy; waiting'); await new Promise((r) => setTimeout(r, 10000)); }
 const SEG = (argv.find((a) => a.startsWith('--seg=')) || '').slice(6);
 const mode = SEG ? `seg-${SEG}` : ['again', 'failsafe', 'two', 'poor', 'ats', 'probe'].find((m) => argv.includes(`--${m}`)) || 'sample';
 const size = (argv.includes('--size') && argv[argv.indexOf('--size') + 1]) ? argv[argv.indexOf('--size') + 1] : '1280x720'; const [W, Hh] = size.split('x').map(Number);
@@ -28,13 +28,13 @@ const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '').
 const out = path.join(here, 'pictures', `play-${mode}-${W}x${Hh}-${stamp}`); fs.mkdirSync(out, { recursive: true });
 const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
-const ctx = await b.newContext({ viewport: { width: W, height: Hh } });
+const ctx = await b.newContext({ viewport: { width: W, height: Hh } }); ctx.setDefaultTimeout(240000);
 let page, n = 0, errors = 0; const shots = [], notes = [];
 const log = (...a) => { console.log(...a); notes.push(a.join(' ')); };
 const fault = (m) => { errors++; log('FAULT:', m); };
 async function open(q = '') { page = await ctx.newPage(); page.on('pageerror', (e) => { errors++; log('ERR', e.message, (e.stack || '').split('\n').slice(1, 3).join(' ')); }); page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') log('CONSOLE', m.type(), m.text().slice(0, 300)); });
   await page.addInitScript(() => { try { localStorage.clear(); } catch (e) { /* none */ } window.__slips = 0; new MutationObserver((ms) => { for (const m of ms) for (const e of m.addedNodes) if (e.nodeType === 1 && /disc-slip/.test(String(e.className))) window.__slips++; }).observe(document, { childList: true, subtree: true }); });
-  await page.goto(`${URL0}${q ? `?${q}` : ''}${extra ? `&${extra}` : ''}`); await page.waitForFunction(() => window.ready, null, { timeout: 180000 }); }
+  await page.goto(`${URL0}${q ? `?${q}` : ''}${extra ? `&${extra}` : ''}`, { timeout: 180000 }); await page.waitForFunction(() => window.ready, null, { timeout: 180000 }); }
 async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 80 }); shots.push([f, name]);
   const s = await page.evaluate(() => ({ step: window.base && window.base.step, say: (document.getElementById('say') || {}).textContent || '', next: [...document.querySelectorAll('.next')].filter((e) => e.offsetParent || e.getClientRects().length).map((e) => e.dataset.cl || e.dataset.instruct || e.textContent.trim().slice(0, 30)).join(' | ') }));
   log('picture', path.basename(f), 'step', s.step, 'next', s.next || '(none)', '| says', s.say.slice(0, 200)); }
@@ -56,15 +56,15 @@ async function heights(name) { const p = await page.evaluate(() => window.base.p
 
 // the first steps, the same on every path
 async function radioAndClipboard(o = {}) {
-  await step('radio', 180000); await centre('[data-cl="hold"]'); await pause(1500); await shot('radio'); await heights('radio');
+  await step('radio', 480000); await centre('[data-cl="hold"]'); await pause(1500); await shot('radio'); await heights('radio');
   if (o.wait) await waits('radio'); await click('[data-cl="hold"]');
   await step('clipboard'); await pause(1200); await shot('clipboard'); await click('[data-cl="clipboard"]'); await step('debrief'); await pause(1400); await shot('debrief'); }
 async function questionsWithAll(kind = 'right') { // answers every question as Florence means it
-  for (let k = 1; k <= 3; k++) { const st = await page.evaluate(() => window.base.step); if (!/^q\d$/.test(st)) break; await pause(900); await answer(await right()); await pause(2600); await shot(`${st}-answered`); await click('.dq-on'); await pause(700); } void kind; }
+  const qn = await page.evaluate(() => window.base.facts().qs.length); for (let k = 1; k <= qn; k++) { const st = await page.evaluate(() => window.base.step); if (!/^q\d$/.test(st)) break; await pause(900); await answer(await right()); await pause(2600); await shot(`${st}-answered`); await click('.dq-on'); await pause(700); } void kind; }
 async function toTheEnd(o = {}) {
   await step('red-light'); await pause(1500); await shot('red-light'); if (o.wait) await waits('red-light');
   await click('[data-cl="hold"]'); await step('up'); const upT0 = await page.evaluate(() => performance.now()); await pause(1200); await shot('mars'); /* (round 4) "rising" is taken 4 seconds after the look upward's step began, by the page's own clock, before the fade at about 5.1 seconds */ { const now = await page.evaluate(() => performance.now()); await pause(Math.max(0, upT0 + 4000 - now)); } await shot('rising'); await pause(2600); await shot('world'); await pause(2500); await shot('space');
-  await step('end', 60000); await pause(1500); await shot('end');
+  await step('end', 480000); await pause(1500); await shot('end');
   const c = await page.evaluate(() => window.base.counts); log('counts', JSON.stringify(c));
   const r = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('rocketbase.v1') || '{}').debrief || null; } catch (e) { return null; } }); log('record', JSON.stringify(r));
   if (o.world) { await click('[data-cl="finish"]'); await page.waitForURL(/world\/index\.html/, { timeout: 60000 }); await pause(6000); await shot('world-map'); }

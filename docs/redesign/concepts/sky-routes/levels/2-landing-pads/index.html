@@ -17,10 +17,13 @@
   .plate.nb.left { transform: translate(calc(-100% - 6px), -50%); } .plate.nb.below { transform: translate(-50%, 6px); }
   /* with no buttons to show, Florence's words take the whole band, so that the picture keeps as much height as it can */
   .tray:empty { display: none; } .tray:empty ~ .say, .say:has(+ .tray:empty) { max-width: none; }
+  /* "Plan again for market day" stands to the left of the last button, in one row, whichever words the last button has */
+  .tray:has(.mkday) { flex: none; flex-wrap: nowrap; }
   /* the name of a site, shown only while a pad is held */
   .plate.site { font-size: 16px; padding: 4px 9px 5px; }
   /* the fixed sign at the Depot and the four speech signs stand on the floor beside the board, each joined by a thin line to its building or speaker */
   .plate.depot { white-space: normal; width: 300px; line-height: 1.2; font-size: 16px; text-align: center; transform: translate(0, -50%); }
+  .plate.depot.mkt { width: 250px; text-align: left; } .plate.depot.mkt b, .plate.depot.mkt span { display: block; } .plate.depot.mkt span { margin-top: 3px; }   /* market day: both sentences on one sign */
   /* a drag across the board must not select the words of the signs */
   .plate, .view { -webkit-user-select: none; user-select: none; }
   .plate.send { font-size: 18px; padding: 7px 14px 8px; }
@@ -95,6 +98,8 @@
   .askb { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 4px 0 var(--ui-ink); cursor: pointer; z-index: 1; }
   .askb[hidden] { display: none; } .askb svg { width: 24px; height: 24px; } .askb:hover { filter: brightness(1.08); }
   .plate.asksay { white-space: normal; width: 250px; padding: 8px 12px 9px; font: 800 16px/1.25 var(--ui-display); text-align: center; border-radius: 14px; transform: translate(-50%, -100%); z-index: 4; }
+  /* market day (game/PART-2-PLAN.md, 5.2, stage 3): the sign over the pile on the Depot's roof, and the small parcel before the name of a try made that day */
+  .plate.market { white-space: normal; width: 200px; line-height: 1.1; text-align: left; transform: translate(8%, -100%); } .trybtn .pcl { width: 18px; height: 16px; margin-right: 6px; vertical-align: -2px; }
   .trybtn.on { background: none; border-color: transparent; box-shadow: none; transform: none; }
   .pg:disabled { visibility: hidden; }
 </style>

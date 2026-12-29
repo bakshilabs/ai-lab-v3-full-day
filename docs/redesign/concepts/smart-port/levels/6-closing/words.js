@@ -84,23 +84,29 @@ export function stampLine(stamped) { const s = (stamped || []).map((n) => String
   return s.length === 1 ? `You stamped the slip of box ${s[0]}.` : `You stamped the slips of ${join(s.map((n) => `box ${n}`))}.`; }
 
 // ---- Florence's three questions (items 50 to 78) --------------------------------------------------------------------------------------------------
-export const Q1 = { ask: 'Which of these three messages left out something the next agent needed?',
+// question 1: why the work is shared between agents that are each made for one job (game/PART-2-PLAN.md section 7.4; the words are Q-spec-* of ../../game/PART-2-WORDS-WRITTEN.md)
+export const Q1 = { rows: ['Atlas has every job', 'Every job is with the one it fits', 'Beacon was given the lifting'],
+  ask: 'Why did the team in the second row get every box to its lorry?',
+  answers: ['Because the new agents are quicker machines than Atlas, so they finished in time.',
+    'Each job is with the one who can see and reach its place, so jobs happen at the same time.',
+    'Because the second team had fewer boxes from Sea Otter to move than the first team had.'],
+  clue: 'Look at the third row. Beacon is a new agent too.',
+  hint: { 0: 'Beacon is one of the new agents, and when it had the lifting, not one box moved. So being quick is not the reason.', 2: 'All three rows had the same six boxes from Sea Otter.' },
+  yes: 'One machine can only be in one place, and a new agent cannot do a job that does not fit it. A team works when every job has an owner who can see and reach its place.',
+  own: ['The team you kept is like the one in the first row.', 'The team you kept is like the one in the second row.', 'The team you kept is like the one in the third row.'] };
+// row: the number of the row that is the child's own kept team, or -1
+export const q1Yes = (row) => (row >= 0 ? [Q1.yes, Q1.own[row]] : [Q1.yes]);
+// question 2: the three messages
+export const Q2 = { ask: 'Which of these three messages left out something the next agent needed?',
   slips: ['Box 08 to Long Stay. Box 07 to the lorry at 16:00. Box 09 is cold.', 'A box is on the quay.', 'Box 07 is in row B, place 4, for the lorry at 16:00.'],
   names: ['Beacon to Lofty', 'Lofty to Tally', 'Tally to Rumble'],
   clue: 'Read each message. Could the next agent tell from it which box was meant and where it stood?',
   hint: { 0: 'Look at how much that message names. Is it the same as in the others?', 2: 'This message names a box, a place and a time. What had Tally been told before writing it?' } };
-export function q1Yes(h) { const base = 'Yes. Every agent did its own job, and the gap was in what Lofty passed on.'; if (!h) return base;
+export function q2Yes(h) { const base = 'Yes. Every agent did its own job, and the gap was in what Lofty passed on.'; if (!h) return base;
   const ls = h.lines || [];
   if (ls.includes('number') && ls.includes('pad')) return `${base} You added which box and which pad, so Tally went straight to each box.`;
   if (ls.includes('number')) return `${base} You added which box, so Tally found each one by looking at the pads in turn.`;
   const n = h.last.right; return `${base} Your message still does not say which box, ${n === 0 ? 'and no box reached the right place' : n === 1 ? 'and 1 box reached the right place' : `and ${n} boxes reached the right place`}. You can mend it from the port map.`; }
-export const Q2 = { ask: 'Why was the cold box on pad 2 never plugged in?',
-  answers: ['The job was Lofty’s, and Lofty left it undone.', 'The job was Tally’s, and Tally left it undone.', 'The job was nobody’s, and each left it to the other.'],
-  lofty: 'Tally plugs in the cold boxes.', tally: 'The pad has a plug. Lofty sets the box down beside it.', tag: 'Plug in a cold box while it waits on the pad.',
-  clue: 'Look at where the job tag is. Whose hook is it on?',
-  hint: { 0: 'On whose hook does the tag for this job hang?', 1: 'What does each of the two agents say about whose job it is?' } };
-export function q2Yes(plug) { const base = 'Yes. Neither agent was lazy. A job with no owner is not done.'; if (!plug) return base;
-  return `${base} You gave the job to ${AGENT[plug]}, and ${AGENT[plug]} plugged in every cold box from then on.`; }
 export const Q3 = { ask: 'Which of these three evenings is the best one for the city?',
   answers: ['The evening when the agents asked a person about nothing.', 'The evening when the agents asked a person about the four things that matter.', 'The evening when the agents asked a person about everything.'],
   clue: 'Read all four lines for each evening, and not only the largest number.',

@@ -25,6 +25,7 @@ import { watchPressable, cornerButton } from '../../pressable/pressable.js';
 import { mission } from '../../explorer/record.js';
 import { closing, endingWaits } from '../../explorer/closing.js';
 import { reveal, myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
+import { speakable } from '../../explorer/speak.js';
 import { askReplay, finishedChoices } from '../../explorer/finished.js';
 import { offerStartHere } from '../../explorer/start-here.js';
 import { DISCOVERIES, REWARDS, KEYS, NAMES, POSTCARDS, POSTCARD_KEY } from './rewards-data.js';
@@ -272,7 +273,7 @@ function openWall() { const rec = REC.record(), L = (() => { try { return cardLi
   const done = [[1, 'engine'], [2, 'shake'], [3, 'nav'], [4, 'abort']].filter(([i]) => has(i));
   if (!done.length) return false;
   $('wall').innerHTML = done.map(([i, k], j) => `<div class="card" style="--tilt:${[-1.2, 0.8, -0.6, 1.1][j]}deg"><h3>${esc(LEVEL_NAMES[i])}</h3>${[].concat(L[k] || []).map((t) => `<p>${esc(t)}</p>`).join('')}</div>`).join('');
-  $('wall').hidden = false; wallOpen = true; showBoards(false); sfx('slide'); window.game.looked++; return true; }
+  $('wall').hidden = false; speakable($('wall')); wallOpen = true; showBoards(false); sfx('slide'); window.game.looked++; return true; }
 function closeWall() { $('wall').hidden = true; wallOpen = false; showBoards(true); }
 view.addEventListener('click', (e) => { if (!map || playing >= 0 || busy || performance.now() < guardUntil) return;
   if (wallOpen) { closeWall(); return; }

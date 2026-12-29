@@ -41,7 +41,7 @@ const band = (path, x0, x1, y) => (path === 'none' ? `<path d="M${x0} ${y}H${x1}
 // card 1 of the trade-off: the urgent flight along the cleared path to Old Town
 const urgentPic = (path) => `<svg class="sr-way" viewBox="0 0 220 92" aria-hidden="true">${band(path, 30, 190, 46)}${hospital(30, 40)}${house(194, 44)}${path === 'none' ? `${droneIcon('#c9c9cf').replace('<svg', '<svg x="92" y="20" width="28" height="20"')}${droneIcon('#c9c9cf').replace('<svg', '<svg x="124" y="52" width="28" height="20"')}` : ''}${urgent(110, 46, 1.15)}</svg>`;
 // card 2 of the trade-off: the drones of the child's colour that had to wait, each with a small pause mark, or, with no path, the drones flying on
-// max, per and step: the Mission Debrief draws at most 14, seven to a row; the third question draws every one, up to 24, eight to a row and further apart so they can be counted (QUIZ-RETHINK.md, section 4, item 5)
+// max, per and step: at most 14, seven to a row
 const waitPic = (path, delayed, col, max = 14, per = 7, step = 29) => { const n = path === 'none' ? 5 : Math.min(max, delayed), rows = Math.max(1, Math.ceil(n / per)), wide = Math.max(220, per * step + 6);
   const icons = Array.from({ length: n }, (_, k) => { const x = 8 + (k % per) * step, y = 10 + Math.floor(k / per) * 38;
     return `${droneIcon(col).replace('<svg', `<svg x="${x}" y="${y + 8}" width="27" height="20"`)}${path === 'none' ? `<path d="M${x - 2} ${y + 18}h-6M${x - 2} ${y + 24}h-9" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>` : `<g fill="${INK}"><rect x="${x + 9}" y="${y}" width="3" height="7" rx="1"/><rect x="${x + 15}" y="${y}" width="3" height="7" rx="1"/></g>`}`; }).join('');
@@ -49,8 +49,7 @@ const waitPic = (path, delayed, col, max = 14, per = 7, step = 29) => { const n 
 // a paper slip with two drones and the measured gap between them, for the second question; the gap opens on the card Florence was looking for
 const slip = (col, gap) => { const w = { 1: 26, 5: 70, 20: 118 }[gap] || 70;
   return `<span class="sr-slip is-rule" style="--gap:${w}px"><span class="sr-pair">${droneIcon(col, 'a')}<span class="sr-meas"><i></i></span>${droneIcon(col, 'b')}</span></span>`; };
-// the cab of a sky taxi in the child's colour (from the third question's old picture), drawn small on the pale blue band in front of the emergency drone
-// (at x 157 and scale .44, 71 per cent of its first size, so that its rotors keep a clear gap of about 8.6 units from the drone's right rotor and about 2.4 from the house's roof)
+// the cab of a sky taxi in the child's colour (from the third question's old picture), drawn small, for the third question
 const cab = (col, x, y) => `<g class="sr-cab"><g transform="translate(${x} ${y}) scale(.44)"><rect x="-22" y="-10" width="44" height="20" rx="7" fill="${col}" stroke="${INK}" stroke-width="2.8"/><rect x="-12" y="-6" width="24" height="9" rx="3" fill="#cfe9ff" stroke="${INK}" stroke-width="2"/><g fill="#fff" stroke="${INK}" stroke-width="2">${[[-24, -14], [24, -14]].map(([a, b]) => `<ellipse cx="${a}" cy="${b}" rx="10" ry="3"/>`).join('')}</g></g></g>`;
 // the two small pictures of the counts on the day boards, used as pins in the second question: "!" for a close call, a clock for a late flight
 const PIN = {
@@ -124,7 +123,7 @@ function loop(ctx, el) { const r = el.getBoundingClientRect(), v = ctx.ov.getBou
   box.style.left = `${r.left - v.left + r.width / 2}px`; box.style.top = `${r.top - v.top + r.height / 2}px`; box.style.setProperty('--r', `${Math.min(r.width, r.height) * 0.42}px`);
   box.innerHTML = [0, 1, 2].map((k) => `<span style="animation-delay:${k * 0.18}s"><i>${droneIcon(ctx.COL)}</i></span>`).join(''); ctx.ov.append(box); setTimeout(() => box.remove(), 3000); }
 // The three questions as rethought on 10 Dec 2026 (../../QUIZ-RETHINK.md, sections 2 and 3). Every sentence is word for word from ../../QUIZ-WORDS.md;
-// the item numbers in the comments are that file's. The answer Florence is looking for is worked out from the evidence on the screen, never written in.
+// the item numbers in the comments are that file's. The third question was replaced in Part 2, stage 3, and its words are in ../../game/PART-2-WORDS-WRITTEN.md. The answer Florence is looking for is worked out from the evidence on the screen, never written in.
 const later = (fn, ms) => setTimeout(fn, ms);
 const pulseEl = (e, delay = 0) => { if (!e) return; later(() => { e.classList.remove('sr-pulse'); void e.offsetWidth; e.classList.add('sr-pulse'); }, delay); };
 
@@ -149,24 +148,35 @@ export const GAP_COUNTS = [1, 5, 20].map((gap) => { const R = { ...startRules(DA
   return { gap, words: SKY_CARDS.gap.choices.find(([k]) => k === gap)[1], close: c.close, late: c.late }; });
 const times = (n) => (n === 1 ? '1 time' : `${n} times`);
 
-// ---- question 3: the four paths of Make Way! ---------------------------------------------------------------------------------------------------
-const PATH_NAME = { none: 'No path', narrow: 'Narrow path', wide: 'Wide path', whole: 'The whole sky' };
-const PATH_LOWER = { none: 'no path', narrow: 'the narrow path', wide: 'the wide path', whole: 'the whole sky' };
-// The game's numbers for each path with Taxi 7 sent down by hand: minutes and the craft made to wait. The plan copied them from the brief of Make Way!
-// (none 14 and 0, narrow 10 and 5, wide 6 and 7, whole 6 and 24); its model, as printed by levels/4-make-way/check.mjs and written in that level's
-// QUESTIONS.md, gives no path 13 minutes and the narrow path 9, so those numbers are used here, as the plan asks when the two differ.
+// ---- question 3: Taxi 7, whose radio is broken (Part 2, stage 3: game/PART-2-PLAN.md, section 7.5) ------------------------------------------------
+// The game's numbers for each path with Taxi 7 sent down by hand: minutes and the craft made to wait, as printed by levels/4-make-way/check.mjs
 export const WAY_GAME = { none: { minutes: 13, delayed: 0 }, narrow: { minutes: 9, delayed: 5 }, wide: { minutes: 6, delayed: 7 }, whole: { minutes: 6, delayed: 24 } };
+// the wide path with nobody sending Taxi 7 down, as printed by the same script
+export const WAY_LEFT = { minutes: 8, delayed: 6 };
 const minutesPh = (n) => (n === 1 ? '1 minute' : `${n} minutes`);
-const hadToWait = (n) => (n === 0 ? 'no craft had to wait' : n === 1 ? '1 craft had to wait' : `${n} craft had to wait`);
-const didWait = (n) => (n === 0 ? 'none did' : n === 1 ? '1 did' : `${n} did`);
-const waited = (n) => (n === 0 ? 'no craft waited' : n === 1 ? '1 craft waited' : `${n} craft waited`);
 // the minutes drawn as the figures of a small digital clock
 const clockFig = (n) => `<span class="sr-fig" aria-hidden="true">${String(n).padStart(2, '0')}</span>`;
-// the flight from the hospital to Old Town along a path, with the cab of a sky taxi waiting out of sight for the movement
-const flightPic = (path, col, withCab) => urgentPic(path).replace('</svg>', `${withCab ? cab(col, 157, 46) : ''}</svg>`);
-
-// Which answers of question 3 the evidence supports: 0 when the wide path held up fewer craft, 1 when its medicine was sooner
-const wayRight = (L, R) => [L.delayed > R.delayed ? 0 : -1, L.minutes > R.minutes ? 1 : -1].filter((k) => k >= 0);
+// The words are the writer's, unchanged: ../../game/PART-2-WORDS-WRITTEN.md, "The third question"
+const Q3 = {
+  radio: 'Taxi 7’s radio is broken', left: 'Nobody stepped in', right: 'A person sent Taxi 7 down', yours: 'This was your game',
+  ask: 'The rule moved the other craft, but Taxi 7 could not hear it. When did a person need to step in?',
+  a: 'When the rule could not reach a craft', b: 'Every time, because each craft needs sending down by hand', aside: 'These craft heard and moved aside', c: 'Never, because the rule did everything',
+  hand: 'Yes. Your rule did most of the work in a moment. Taxi 7 could not hear it, and you saw that and sent it down by hand. A person watches for what a rule cannot reach.',
+  waited: 'Yes. The rule did most of the work in a moment. Taxi 7 could not hear it. In your game the emergency drone waited for Taxi 7, and the medicine took longer. A person watches for what a rule cannot reach.',
+  plain: 'Yes. The rule did most of the work in a moment. Taxi 7 could not hear it, so a person needed to send it down by hand. People watch for what a rule cannot reach.',
+  clue: 'Look at Taxi 7’s sign, and at what the other craft did.', hintB: 'The rule moved the other craft by itself, so nobody had to send them down one by one.', hintC: 'Taxi 7 flew on even with the rule. Look at what its sign says.',
+};
+// a small radio with a red line through it, and a hand
+const radio = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-5 -5L3 -12" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/><rect x="-9" y="-6" width="18" height="12" rx="2.5" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="-3.5" cy="0" r="3" fill="none" stroke="${INK}" stroke-width="1.6"/><path d="M3 -2h3.5M3 2h3.5" stroke="${INK}" stroke-width="1.6"/><path d="M-10 9L10 -11" stroke="#e5484d" stroke-width="3" stroke-linecap="round"/></g>`;
+const hand = (x, y) => `<g class="sr-hand" transform="translate(${x} ${y})"><path d="M-6 9V-1l-3.6-3.2a2.1 2.1 0 0 1 2.9-3L-3.4-4.4V-11a1.9 1.9 0 0 1 3.8 0v5a1.9 1.9 0 0 1 3.7.2 1.8 1.8 0 0 1 3.5.6V9z" fill="#ffd9b8" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/></g>`;
+// One card of the third question: at the top the craft that heard the rule, moved aside and waiting; under them Taxi 7's sign; then the wide path from the
+// hospital to Old Town (urgentPic's own pieces). down: Taxi 7 stands low beside a hand and the emergency drone flies on; otherwise it is on the line and the drone has stopped
+const taxiPic = (col, down, waiting) => { const y = 100, tx = down ? 150 : 146, ty = down ? 137 : y, dx = down ? 118 : 92;
+  const aside = waitPic('wide', waiting, col).replace('<svg class="sr-wait"', '<svg class="sr-aside" x="12" y="0" width="216" height="49"');
+  return `<svg class="sr-q3pic" viewBox="0 0 240 164" aria-hidden="true"><text class="sr-q3aside" x="12" y="11" font-size="12" font-weight="700" fill="#4a556e">${esc(Q3.aside)}</text><g transform="translate(0 14)">${aside}<rect x="34" y="52" width="196" height="23" rx="5" fill="#e9eef5"/>${radio(48, 65)}<text x="63" y="68.6" font-size="13.4" font-weight="800" fill="${INK}">${esc(Q3.radio)}</text>
+    ${band('wide', 34, 206, y)}<path d="M4 145H236" stroke="#7bbf5a" stroke-width="4" stroke-linecap="round"/>${hospital(30, y + 8)}${house(214, y + 24)}<path d="M${tx} 75V${ty - 13}" stroke="${INK}" stroke-width="1.6"/>
+    <g class="sr-q3dr">${down ? `<path d="M${dx - 22} ${y - 5}h-10M${dx - 22} ${y + 5}h-14" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>` : ''}${urgent(dx, y, 1.05)}${down ? '' : `<g class="sr-q3stop" fill="${INK}"><rect x="${dx + 22}" y="${y - 5}" width="3.4" height="10" rx="1"/><rect x="${dx + 28}" y="${y - 5}" width="3.4" height="10" rx="1"/></g>`}</g>
+    <g class="sr-q3taxi"><g transform="translate(${tx} ${ty}) scale(1.35)">${cab(col, 0, 0)}</g></g>${down ? hand(tx + 33, ty - 5) : ''}</g></svg>`; };
 
 function qs(ctx) { const { E, rec, P, COL, dayBoard, sameDays, RULE_ICONS } = ctx, f = E.fleet;
   // ---- question 1 ----
@@ -209,35 +219,16 @@ function qs(ctx) { const { E, rec, P, COL, dayBoard, sameDays, RULE_ICONS } = ct
     pulse: () => { const s = document.querySelector('.dq-picans.is-meant .sr-slip'); if (s) { s.classList.remove('apart'); void s.offsetWidth; s.classList.add('apart'); } } };
 
   // ---- question 3 ----
-  const w = P.way ? rec.way : null, kept = w ? w.path : null;
-  const childNums = w ? { minutes: Number.isInteger(w.minutes) ? w.minutes : WAY_GAME[kept].minutes, delayed: Number.isInteger(w.delayed) ? w.delayed : WAY_GAME[kept].delayed } : null;
-  let left = w && kept !== 'wide' ? kept : 'whole';
-  let L = { path: left, ...(w && kept === left ? childNums : WAY_GAME[left]), yours: !!w && kept === left }, R = { path: 'wide', ...(w && kept === 'wide' ? childNums : WAY_GAME.wide), yours: !!w && kept === 'wide' };
-  let ok3 = wayRight(L, R), fellBack = false;
-  // a quick child who cleared the way by hand can make neither answer so: then the game's whole sky and wide path are shown, without "Your path"
-  if (!ok3.length) { fellBack = !!w; left = 'whole'; L = { path: 'whole', ...WAY_GAME.whole, yours: false }; R = { path: 'wide', ...WAY_GAME.wide, yours: false }; ok3 = wayRight(L, R); }
-  const card = (c) => `<div class="sr-pcard${c.yours ? ' is-yours' : ''}" data-path="${c.path}">${c.yours ? `<span class="sr-yours">${esc('Your path')}</span>` : '<span class="sr-yours" aria-hidden="true"></span>'}<b class="sr-pn">${esc(PATH_NAME[c.path])}</b>
-    ${flightPic(c.path, COL, c.yours && c.path !== 'none')}<div class="sr-prow" data-row="minutes">${clockFig(c.minutes)}<span>${esc(minutesPh(c.minutes))}</span></div>
-    <div class="sr-prow" data-row="wait">${waitPic(c.path, c.delayed, COL, 24, 8, c.path === 'none' ? 46 : 36)}<span>${esc(waited(c.delayed))}</span></div></div>`;
-  const q3 = { kind: 'words', ask: `Look at ${PATH_LOWER[left]} and the wide path. What did the wide path do better?`,
-    evidence: { pic: `<div class="sr-q3n">${P.way ? '' : `<p class="sr-note">${esc(W.notPlayed(NAME.way))}</p>`}<div class="sr-pcards">${card(L)}${card(R)}</div></div>`,
-      // the row that differs pulses on the left card and then on the right; then the taxi on the child's own card sinks down or flies on
-      move: (el) => { const rows = ok3.map((k) => (k === 0 ? 'wait' : 'minutes')), cs = el.querySelectorAll('.sr-pcard');
-        rows.forEach((r) => { pulseEl(cs[0] && cs[0].querySelector(`[data-row="${r}"]`)); pulseEl(cs[1] && cs[1].querySelector(`[data-row="${r}"]`), 700); });
-        const mineCard = el.querySelector('.sr-pcard.is-yours .sr-cab'); if (mineCard) later(() => mineCard.classList.add(w.byHand ? 'is-down' : 'is-on'), 1500); } },
-    answers: [{ text: 'Fewer craft had to wait.' }, { text: 'The medicine arrived sooner.' }, { text: 'The drone flew a shorter way.' }], right: ok3,
-    yes: () => { const Ln = PATH_LOWER[left], out = [];
-      const waitS = `With ${Ln}, ${hadToWait(L.delayed)}. With the wide path, ${didWait(R.delayed)}.`, minS = `With ${Ln}, the medicine took ${minutesPh(L.minutes)}. With the wide path, it took ${minutesPh(R.minutes)}.`;
-      out.push(ok3.includes(0) ? `Yes. ${waitS}${ok3.includes(1) ? ` ${minS}` : ''}` : `Yes. ${minS}`);
-      if (left === 'whole' && L.minutes === R.minutes) out.push('The medicine was just as fast.');
-      out.push(w ? 'You chose the path, and the autopilot cleared it in a moment.' : 'The autopilot clears the path in a moment, and a person chooses it.');   // the second form is for a child who did not play Make Way! (NEW-WORDS.md)
-      if (w) { out.push(fellBack ? `You kept ${PATH_LOWER[kept]}. The medicine took ${minutesPh(childNums.minutes)}, and ${hadToWait(childNums.delayed)}.` : `You kept ${PATH_LOWER[kept]}.`);
-        if (kept !== 'none') out.push(w.byHand ? 'Taxi 7’s radio was broken, so your rule could not move it. You sent it down by hand.' : 'Taxi 7’s radio was broken, so your rule could not move it. The emergency drone waited for it.'); }
-      return out.join(' '); },
-    clue: 'Look at one thing at a time. Look at the clocks first, then at the waiting craft. Find the one where the wide path has the smaller number.',
-    hint: (i) => (i === 2 ? 'Both flights went the same way, from the hospital to Old Town. Look at the clocks and at the waiting craft.'
-      : i === 1 ? (L.minutes === R.minutes ? 'Both clocks show the same time. Look at the waiting craft.' : 'The wide path was not sooner. Look at the waiting craft.')
-        : `With ${PATH_LOWER[left]}, ${waited(L.delayed)}. With the wide path, ${waited(R.delayed)}. Look at the clocks.`) };
+  // the child's own card: the one that matches what happened to Taxi 7, when a path was kept for the rule to clear
+  const w = P.way ? rec.way : null, cleared = !!w && w.path !== 'none', byHand = cleared && !!w.byHand;
+  const card = (down, name, n, yours) => `<div class="sr-pcard${yours ? ' is-yours' : ''}" data-card="${down ? 'down' : 'left'}">${yours ? `<span class="sr-yours">${esc(Q3.yours)}</span>` : '<span class="sr-yours" aria-hidden="true"></span>'}<b class="sr-pn">${esc(name)}</b>
+    ${taxiPic(COL, down, WAY_LEFT.delayed)}<div class="sr-prow" data-row="minutes">${clockFig(n.minutes)}<span>${esc(minutesPh(n.minutes))}</span></div></div>`;
+  const q3 = { kind: 'words', ask: Q3.ask,
+    evidence: { pic: `<div class="sr-q3n">${P.way ? '' : `<p class="sr-note">${esc(W.notPlayed(NAME.way))}</p>`}<div class="sr-pcards">${card(false, Q3.left, WAY_LEFT, cleared && !byHand)}${card(true, Q3.right, WAY_GAME.wide, byHand)}</div></div>`,
+      // on the left card the taxi flies on while the drone waits; on the right card the taxi sinks to the ground
+      move: (el) => { el.querySelectorAll('.sr-pcard').forEach((c) => { c.classList.remove('is-moving'); void c.offsetWidth; c.classList.add('is-moving'); }); } },
+    answers: [{ text: Q3.a }, { text: Q3.b }, { text: Q3.c }], right: 0,
+    yes: () => (!cleared ? Q3.plain : byHand ? Q3.hand : Q3.waited), clue: Q3.clue, hint: (i) => (i === 1 ? Q3.hintB : Q3.hintC) };
   return [q1, q2, q3]; }
 
 // Asks the questions from number n (0, 1 or 2), keeps the answer clicked first for each in the record's quiz (or 'skipped'), and then calls onEnd(thanked):

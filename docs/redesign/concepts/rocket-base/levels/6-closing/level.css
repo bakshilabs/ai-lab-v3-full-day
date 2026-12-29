@@ -83,16 +83,18 @@
 @keyframes cl-jet { 50% { transform: translateX(2px); } }
 .cl-sign { opacity: 0; transition: opacity .35s, transform .35s; transform-box: fill-box; transform-origin: center; transform: scale(.4); }
 .cl-sign.on { opacity: 1; transform: none; }
-.cl-book { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; background: repeating-linear-gradient(#fdfbf4 0 25px, #d9e4ef 25px 26px); border-radius: 4px; box-shadow: inset 4px 0 0 #e8a0a0; }
-.cl-row { display: flex; align-items: center; gap: 10px; }
-.cl-part svg { display: block; width: 100px; height: 70px; border-radius: 4px; }
-.cl-rcol { display: flex; flex-direction: column; gap: 2px; width: 290px; }
-.cl-bar { display: block; }
-.cl-cap, .cl-verdict { margin: 0; font: 700 15px/1.25 var(--ui-body, system-ui, sans-serif); color: var(--ink); }
-.cl-verdict { color: #145e5c; font-style: italic; }
-.cl-row.pulse .cl-limit { animation: cl-pulse .6s ease 2; transform-box: fill-box; transform-origin: center; }
-@keyframes cl-pulse { 50% { transform: scaleY(1.25); } }
-.cl-ap svg { display: block; width: 120px; height: 84px; border-radius: 4px; }
+/* question 3: three rows, one morning each */
+.cl-morns { display: flex; flex-direction: column; gap: 6px; width: 588px; padding: 8px 10px; background: #16203a; border-radius: 8px; box-sizing: border-box; }
+.cl-mrow { display: flex; align-items: center; gap: 10px; }
+.cl-mpic { position: relative; flex: none; width: 138px; height: 92px; } .cl-mpic > svg:first-child { display: block; width: 138px; height: 92px; border-radius: 6px; }
+.cl-day { position: absolute; right: -8px; bottom: -4px; width: 46px; height: 46px; }
+.cl-mwind { position: relative; flex: none; width: 168px; } .cl-wind { display: block; }
+.cl-tested { position: absolute; left: 65px; top: 34px; translate: -50% 0; white-space: nowrap; font: 800 14px/1.1 var(--ui-body, system-ui, sans-serif); color: #fff; }
+.cl-mrow .cl-cap { flex: 1; min-width: 0; margin: 0; font: 700 15px/1.25 var(--ui-body, system-ui, sans-serif); color: #fff; }
+.cl-keep { white-space: nowrap; }
+.cl-mine { flex: none; width: 46px; height: 46px; } .cl-mine svg { display: block; }
+.cl-day.pulse, .cl-oct.pulse, .cl-tested.pulse { animation: cl-pulse .6s ease 2; transform-box: fill-box; transform-origin: center; }
+@keyframes cl-pulse { 50% { transform: scale(1.25); } }
 .cl-q3 { display: flex; align-items: flex-start; gap: 12px; padding: 8px; background: #16203a; border-radius: 8px; }
 .cl-panel { display: block; }
 .cl-sock.flap { animation: cl-flap .3s linear infinite; }
@@ -124,3 +126,7 @@
 .cl-space.mars-on .mars { opacity: 1; transform: none; }
 .cl-ch3 { position: absolute; left: 0; right: 0; top: calc(40% + 40px); margin: 0; text-align: center; font: 800 26px/1.2 var(--ui-body, system-ui, sans-serif); animation: cl-in 1s ease both; }
 body[data-cl-step="up"] .disc-glass, body[data-cl-step="end"] .disc-glass { visibility: hidden; }
+
+/* (Part 2, stage 3) the speaker button on the top left corner of what a person or a machine says: the words begin to the right of it, so that it covers none of them */
+.cl-bubble:has(.spk-btn) { padding-left: 34px; width: 340px; margin-left: -20px; } .cl-bubble.wen:has(.spk-btn) { width: 220px; }
+.cl-page2:has(.spk-btn) .dq-title { padding-left: 26px; }

@@ -3,11 +3,15 @@
 // `level` is the index in LEVELS of base/layout.js (1 Engine Fire ... 5 T-Minus 60); the opening and the closing have none. `for` says what each one is
 // awarded for, and `why` is the writer's sentence that the child reads. An id never changes. base/discoveries-check.mjs proves the sums.
 // T-Minus 60, filled in by its level's builder from its brief ("Discoveries"), DIRECTION.md section 9 and the writer's W44 and W115 to W117
+const HATCH_MARK = 'rocketbase.compare.hatch'; let hatchMark = false;
+export function markCompare(hatch) { hatchMark = !!hatch; try { if (hatch) localStorage.setItem(HATCH_MARK, '1'); else localStorage.removeItem(HATCH_MARK); } catch (e) { /* the device keeps nothing */ } }
+function comparedHatch() { try { return localStorage.getItem(HATCH_MARK) === '1'; } catch (e) { return hatchMark; } }
 const COUNT = [
   { id: 'count.review', level: 5, points: 5, kind: 'notice', for: 'the child has asked all five stations and has opened at least one card on the Evidence Wall to read it',
     why: 'You went back to what the tests found.' },
-  { id: 'count.compare', level: 5, points: 5, kind: 'test', for: 'at the warning, the child has looked at both Tick’s checklist and the balloon panel, at the moment the second of the two is forward',
-    why: 'You compared what Tick checks with what the balloon measured.' },
+  { id: 'count.compare', level: 5, points: 5, kind: 'test', for: 'at the warning, the child has looked at both Tick’s checklist and the balloon panel, at the moment the second of the two is forward; on a run with the hatch warning, at both Tick’s checklist and one of the three things that show the hatch',
+    // the sentence follows the warning it was earned on: levels/5-t-minus-60/level.js sets the mark just before the award
+    get why() { return comparedHatch() ? 'You compared what Tick checks with another way of seeing the hatch.' : 'You compared what Tick checks with what the balloon measured.'; } },
   { id: 'count.justify', level: 5, points: 10, kind: 'improve', for: 'the child has kept a decision with evidence pinned to it that covers it',
     why: 'You pinned evidence that measured the very thing your decision was about.' },
 ];
@@ -15,8 +19,8 @@ const COUNT = [
 const ABORT = [
   { id: 'abort.triggers', level: 4, points: 5, kind: 'notice', for: 'the child has clicked the third of the three trouble lamps and its card is open',
     why: 'You found out what each trouble means.' },
-  { id: 'abort.timing', level: 4, points: 5, kind: 'test', for: 'the child has run the same trouble at both moments and the second result is on the board',
-    why: 'You ran the same trouble before the engines started and after lift-off, and saw that it needed a different plan.' },
+  { id: 'abort.timing', level: 4, points: 5, kind: 'test', for: 'in the live drill, one alarm has one result answered by the child’s hand and one answered by the board when the clock ran out, at the moment the second is shown',
+    why: 'You answered an alarm yourself, and let your board answer that alarm too.' },
   { id: 'abort.safest', level: 4, points: 10, kind: 'improve', for: 'a full drill has ended with 6 of 6 safe, after the child moved at least one plug because of what a drill showed',
     why: 'You changed the plan after the drill showed you something, and now every drill ends safely.' },
 ];

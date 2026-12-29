@@ -16,6 +16,7 @@ import { DISCOVERIES } from '../../valley/discoveries.js';
 import * as record from '../../valley/record.js';
 import { TRIAGE, OVERRIDE, triage as triageRun, board as boardRun, clock } from '../../valley/day.js';
 import { slip as slipPaper, note, photo, needCard } from '../../valley/cards.js';
+import { speakable } from '../../../explorer/speak.js';
 import { clickLevel } from '../../valley/click.js';
 import { SOUND } from '../../valley/valley-sound.js';
 import { alive } from '../../valley/alive.js';
@@ -273,7 +274,7 @@ function notesPage() {
 }
 function showNotes() {
   if (ST.board) ST.board.el.hidden = true; for (const b of view.querySelectorAll('.dq-big')) b.remove();
-  if (!notesEl) { notesEl = notesPage(); view.append(notesEl); }
+  if (!notesEl) { notesEl = notesPage(); view.append(notesEl); speakable(notesEl); }
   notesEl.hidden = false; SOUND.rustle(); ST.page = 'notes'; ST.step = ST.stamped ? 'stamp' : 'notes'; say([W.floNotes]);
   if (!ST.signedOnce) { ST.signedOnce = true; const p = notesEl.querySelector('.lh-sigpath'); p.classList.add('lh-signing'); P.ife.nod(); }
   left.replaceChildren(btn(W.backBtn, 'sun lh-small lh-turn', () => { acted(); ST.step = 'debrief'; showDebrief(); SOUND.rustle(); }));

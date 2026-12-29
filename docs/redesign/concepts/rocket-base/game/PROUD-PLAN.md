@@ -527,3 +527,112 @@ No other sentence or name is needed. The names of the trails, noses and fins, an
 
 - Checked in pictures: the yellow rule (every yellow thing seen can be pressed; Florence and the two small ink labels of the Paint tab have no outline, pill or box), no clock, no "tap", Florence never wrong, the invitation, the three choices, the replay question and the start-again question.
 - Not checked: movement, the feel and speed of the stick, sound, whether nine minutes is reached by real children, and the pictures of `play-1366-b`. Items 4 and 5 are judged on paper only; the life of a mark (14 seconds) and the size of the mark under the rocket are first values, and the next reviewer should look at their pictures before anything else.
+
+---
+
+## Part 2 stage 3
+
+Written on 29 December 2026 by a design reviewer who did not design or build the game. It judges only stage 3 of `PART-2-PLAN.md` (the live drill of Abort Drill, the hatch warning of T-Minus 60, the new third question, and the speaker buttons), from `pictures/part2-stage3/sheet.jpg` and the full-size pictures of the level plays of 29 December. Nothing was rendered or played for this review.
+
+### The four questions
+
+**Does each change do what the brief's record asks?** Yes, in substance. Abort Drill now has failures that come closer to launch with less time, and a child can compare answering at once with letting the board answer, which is what the record's "delayed versus immediate response" asks. T-Minus 60 now has a second final warning for which the right call is to launch, which is the record's "different final warnings change whether the correct call is launch or delay". The third question is the record's "Why can No-Go be correct?". The speaker buttons are the brief's child-started read-aloud.
+
+**Is it clear what to click and what happened?** Mostly. In the live drill the lit lamp and the four yellow posts are clear, but nothing marks which square of the board the alarm belongs to, the bar that counts the time is thin and easy to miss, and the cards of the earlier drills cover the heading "After lift-off". When an alarm is run again, the earlier result shrinks to a mark 12 pixels wide. On the hatch morning Florence's band is empty at two moments when the child most needs a sentence, the ring for Tick's checklist sits beside the paper and not round it, and the pad camera's picture shows the hatch so small that the sentence under it has to be believed and cannot be seen.
+
+**Am I proud of it?** Of the hatch morning's idea and of the third question, yes. Of the live drill, not yet: it is correct, but it does not feel urgent, because the time pressure is a thin white line.
+
+**Would a child notice and enjoy it?** A child would notice the hatch morning and the next morning's two steady lamps, and would enjoy being right to say Go. A child would probably not feel the live drill's hurry, and would not notice Tomas pressing the hatch.
+
+### What the builder left open, decided
+
+- The words of a bubble begin 34 pixels from its left edge when the speaker button is there. This stands.
+- On a hatch morning the wind panel shows the calm reading (30 high up). This stands.
+- A hatch morning never writes the launch in the record. This stands.
+- The third question's bars, the black line and the calendar page stand. "Tested to here" moves (item 11).
+- The heat picture of Engine Fire above its sentence stands.
+- The missing sentence for a covered decision on a hatch morning is needed. It becomes two sentences (item 6).
+- The speaker buttons of the wind map card and the route plan card are removed (item 12). Florence's band already reads the sentence about each card and has its own button; a button that reads two words is noise.
+- The route plan card that passes the right edge is repaired (item 12).
+- The earlier drills' cards that cover "After lift-off" are hidden during the live drill (item 3). Outside the live drill they stay as they are.
+
+### The repairs
+
+Each item names its file, its change, its test picture and a fallback. Keep every earlier picture folder; write new pictures to `pictures/part2-stage3-round1/`.
+
+**1. The live alarm's own square on the board is marked.**
+File `../levels/4-abort-drill/level.js`, in `alarm(a)`: straight after `setStep(...)` add `CELL[a.s].classList.add('now')`, and remove that class in the last line of `alarm`, where `setClock(null)` is called. File `../levels/4-abort-drill/level.css`: add `.ad-cell.now .ad-disc { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--ink); animation: ad-now .8s ease-in-out infinite alternate; }` and `@keyframes ad-now { to { scale: 1.08; } }`. The ring is white with an ink edge and never yellow, because the disc cannot be pressed during an alarm.
+Test picture: the first alarm (as `39-live-1-alarm`) at 1280 by 720 shows a white ring round the disc of "Hatch sensor blinks" under "On the pad", and round no other disc.
+Fallback: if the animation disturbs the disc's own press effect afterwards, keep the ring and leave out the animation.
+
+**2. The bar that counts the time is easy to see and turns coral near its end.**
+File `../levels/4-abort-drill/level.css`, `.ad-bar`: `width: 300px; height: 18px; top: -20px; border-width: 3px;`. Add `.ad-bar.low i { background: #e2572c; }`. File `level.js`, in `runBar`, inside `fn`: `barEl.classList.toggle('low', B2.t / B2.sec > 0.7)`, and remove the class in `B2.done`.
+Test picture: one alarm with about a quarter of its time left shows a thick bar, coral, under the drill clock, touching neither the clock's figures nor the column headings.
+Fallback: if the bar touches the headings, keep `top: -14px` and `height: 14px` and keep the colour change.
+
+**3. The earlier drills' cards do not cover the board during the live drill.**
+File `level.js`, in `dress(on)`: add `chips.hidden = on;`. File `level.css`: add `.ad-chips[hidden] { display: none; }`.
+Test picture: the live drill's first page (as `38-live-told`) shows the whole heading "After lift-off" and no card of an earlier drill; the picture after "Change the board and drill again" shows the cards back.
+Fallback: `chips.style.visibility = on ? 'hidden' : ''`.
+
+**4. An alarm run again shows the earlier result large enough to read, and which came first.**
+File `level.js`, in `drawLive`: the three pictures of `small` become 18 pixels (`goesOn(18)`, `parachute(18)`, `octagon(18)`), and between the `.was` span and the `.is` span add `<svg class="then" width="10" height="14" viewBox="0 0 10 14"><path d="M2 2l6 5-6 5" fill="none" stroke="#1f2a44" stroke-width="2.5" stroke-linecap="round"/></svg>` when `v.before` exists. File `level.css`: `.ad-cell .res.live { left: -12px; width: 266px; }`, `.ad-cell.air .res.live { right: -12px; }`, `.ad-cell .res.live .was { opacity: .75; }`.
+Test picture: `50-live-hatch-again-both` taken again shows, from left to right, the earlier mark with "Answered by you", a small arrowhead, and the new result with "Answered by your board", none of it touching a wire's end or the next column's disc.
+Fallback: if it does not fit, keep the 12 pixel pictures and add only the arrowhead.
+
+**5. Nothing else changes in Abort Drill.** The three times (20, 14 and 8 seconds), "Pause", the sentences and the discovery stand.
+
+**6. Florence speaks when the pinned evidence covers the decision on a hatch morning.**
+File `../levels/5-t-minus-60/level.js`: add `coveredGo` and `coveredWait` to `WD.hatch` with the writer's sentences (see "Words needed"). In the line that begins `if (S.hatch) w = hatchCovers(d, k, S.waits) ? ' '`, replace `' '` with `(d === 'go' ? WD.hatch.coveredGo : WD.hatch.coveredWait)`.
+Test picture: `14-hatch-pin-panel` taken again (Wait, with the hatch panel pinned) shows the writer's sentence in the band, not touching "Keep decision and evidence"; and one picture of Go with the capsule screen pinned shows the other sentence.
+Fallback: until the writer's sentences exist, change nothing.
+
+**7. Florence says what is happening while Tomas presses the hatch.**
+File `level.js`, in `hatchWait()`: replace `says([' '])` with `says([WD.hatch.pressing])`, the writer's sentence. File `../base/hatch-model.js`: `WAIT_SECONDS` from 3 to 4.5, so that the sentence can be read while he presses.
+Test picture: `16-hatch-tomas` taken again shows the sentence in the band while Tomas leans to the hatch on the Crew console.
+Fallback: until the sentence exists, change only `WAIT_SECONDS`.
+
+**8. The ring for Tick's checklist goes round the checklist.**
+File `level.js`, in both places where `LOOKR.tick` is placed (the placing function and `resetMorning`): on a hatch morning use `placeDesign(LOOKR.tick, 894, 302)`, `style.width = '170px'`, `style.height = '142px'`, and `LOOKR.tick.classList.toggle('square', S.hatch)`; on a wind morning clear the height and the class so that it is exactly as before.
+Test picture: `30-nogo-look` taken again shows a rounded yellow frame round the whole paper of the checklist, not covering Tick's sign and not touching the Crew console's frame.
+Fallback: if the frame covers Tick's sign or the wind panel's last row, leave the ring as it is and say so.
+
+**9. The pad camera shows the hatch large.**
+File `../levels/5-t-minus-60/scene.js`: the default of `PADCAM` from `[-0.2, 1, 5.8, 40]` to `[-0.2, 0.5, 3.2, 34]`.
+Test picture: `32-nogo-camera` taken again shows the round hatch at about one third of the height of the opened picture, with part of the teal crew arm still in the picture; the small screen in the room shows the same picture.
+Fallback: if the crew arm leaves the picture or the hatch is cut, use `[-0.2, 0.7, 4.2, 36]`; if that fails as well, put the first values back.
+
+**10. The small decision cards at the result do not let a card's words show between them.**
+File `../levels/5-t-minus-60/level.css`, `.tm-row`: add `padding: 3px; border-radius: 6px; background: #fbf8f0;`.
+Test picture: `26-result` taken again shows "05:40 Wait" and "05:45 Go" on one plain strip, with no letters of the Navigation card between or beside them.
+Fallback: none needed; if the strip covers the card's title, leave the row as it was.
+
+**11. "Tested to here" stands under the first bar of the third question.**
+File `../levels/6-closing/pics.js`, in the function that returns `cl-morns`: change `i === rows.length - 1` to `i === 0`.
+Test picture: `15-q3` taken again shows "Tested to here" under the black line of the 95 bar, touching neither the figure 95 nor the second row's picture. The hint's pulse still finds it.
+Fallback: if it touches the second row, put it back under the third bar.
+
+**12. Three speaker button repairs.**
+(a) File `../levels/3-navigation-malfunction/level.js`: remove the two calls `speakable(lifted)` in the branches `windMap` and `routePlan`.
+(b) File `../levels/3-navigation-malfunction/level.css`: for the lifted route plan card only, move it left so that its right edge is 12 pixels inside the picture at 1280 by 720 (a `translate` on that card's lifted state; do not change its size).
+(c) File `game.css` beside `game.js` (or the rule in `game.js` that places the band on the base map): give Florence's speaker button on the base map the same `--spk-in` and `--spk-up` that a level's band gives it, so that it stands beside her sentence and not under her feet.
+Test pictures: the wind map card and the route plan card with no speaker button and the route plan card whole; the Evidence Wall picture with Florence's button level with her sentence.
+Fallback: for (b) and (c), if the place cannot be found in one rule, leave it and say so; (a) has no fallback.
+
+**13. Pictures and checks.**
+Take the test pictures above at 1280 by 720, and items 1, 2, 4, 6, 8 and 9 also at 1366 by 768, into `pictures/part2-stage3-round1/` with one contact sheet. The pictures of items 6, 7 and 12 must be taken with the speaker buttons showing, as on the stage 3 sheet. Run Abort Drill's sample and `--again`, T-Minus 60's `--hatch-wait`, the closing's sample and `part2-check.mjs`, and say in `NOTES.md` under "Part 2 stage 3 review carried out" what passed.
+
+### Words needed
+
+For the Sonnet writer, to be added to `PART-2-WORDS-WRITTEN.md`. No sentence may say or suggest that Florence can be wrong, incomplete or unsure; the sensor is the thing that falls short.
+
+| Id | Where it stands | What it must say | Greatest length |
+|---|---|---|---|
+| `N-hatch-covered-go` | Florence's band in T-Minus 60, on a hatch morning, when the child has chosen Go and pinned the hatch panel, the pad camera or the capsule screen | That the child chose Go and pinned something that shows the hatch is shut, and that this is a decision the child can explain. In the manner of the wind morning's sentence for a covered decision. | 28 words |
+| `N-hatch-covered-wait` | The same place, when the child has chosen Wait and pinned the hatch panel before any wait | That the child chose Wait and pinned the panel where one sensor is blinking, and that waiting gives the crew time to check the hatch. | 28 words |
+| `N-hatch-pressing` | Florence's band during the wait on a hatch morning, while the wall clock moves on five minutes | That Tomas is pressing the hatch from inside to check it. | 12 words |
+
+### What was and was not checked
+
+- Checked in pictures: the live drill told, an alarm, each result, the result of all three and an alarm run again; the hatch warning held, the panel and the camera opened, Zara's answer, a pinned decision, the wait, Go, No-Go and the next morning; the third question asked and answered; the speaker buttons of the opening, Engine Fire, Shake Test, Navigation Malfunction, the closing and the Evidence Wall on the sheet.
+- Not checked: sound and the voice, the pace of the three alarms for a child who reads slowly, movement, the `--careless`, `--back` and `--questions` routes, and anything on the built site. The values in items 2, 8 and 9 are first values on paper; look at their pictures before anything else.
