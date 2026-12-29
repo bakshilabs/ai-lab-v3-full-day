@@ -169,9 +169,9 @@ async function result(run, o = {}) {
   const sent = el('div', 'cs-sent'); sent.innerHTML = `<p class="cs-tell"><span>The cake has ${fl} of 10 sugar flowers in place.</span><i class="cs-mark ${mCake}" hidden>${MARK[mCake]}</i></p><p class="cs-tell"><span>Nook collected ${nc} ${nc === 1 ? 'clue' : 'clues'} on this way.</span><i class="cs-mark ${mClue}" hidden>${MARK[mClue]}</i></p>`;
   ev.append(sent); await dl(0.7); for (const m of sent.querySelectorAll('.cs-mark')) m.hidden = false; if (mCake === 'g' && mClue === 'g') chime();
   holdSay(FLO[run.route]);
-  // discoveries: a second different way; a careful way
+  // discoveries: two ways that differ in how many clues they gave (game/PART-2-PLAN.md, section 3: the numbers can then be compared); a careful way
   const ways = routesTried(); const cakeEl = cake.getBoundingClientRect();
-  if (ways.length >= 2 && !o.review) found(DISCOVERIES, 'cake.ways', { at: [cakeEl.left + cakeEl.width / 2, cakeEl.top + cakeEl.height / 2] });
+  if (new Set(ways.map((r) => lastRun(r).clues.length)).size >= 2 && !o.review) found(DISCOVERIES, 'cake.ways', { at: [cakeEl.left + cakeEl.width / 2, cakeEl.top + cakeEl.height / 2] });
   if (nc <= 1 && fl >= 7 && !o.review) { const r = (cards[0] || hat.el).getBoundingClientRect(); found(DISCOVERIES, 'cake.careful', { at: [r.left + r.width / 2, r.top + r.height / 2] }); }
   // trying again, and keeping
   const again = btn('Try another way', '', () => { decide(); partOne({}); }); again.dataset.cs = 'again';
@@ -274,6 +274,7 @@ async function jump(at) {
   const route = at.split('-')[0];
   if (at === 'told-1' || at === 'told-2') { const p = partOne({ pages: true }); if (at === 'told-2') { await wait(0.4); vision.set(true); await wait(0.3); window.surprise.partOne.openCard('frosty'); await wait(0.4); const n = document.querySelector('[data-instruct="next"]'); if (n) n.click(); } return p; }
   if (at === 'choose') return partOne({});
+  if (at === 'result-same' || at === 'result-differ') { rec.runs.push({ route: 'kitchen', flowers: 10, clues: at === 'result-same' ? ['door-card'] : ['bakery-label', 'box-seen', 'cake-seen'], choices: {} }, { route: 'garden', flowers: 8, clues: ['door-card'], choices: {} }); return result(rec.runs[1]); }
   if (at === 'choose-again') { rec.runs.push({ route: 'kitchen', flowers: 10, clues: ['bakery-label', 'box-seen', 'cake-seen', 'candles-seen', 'box-opened'], choices: sample.kitchen }); return partOne({}); }
   if (['kitchen', 'garden', 'tubes'].includes(route)) { const pagesOn = /told/.test(at); if (pagesOn) told[route] = true; const fn = R[route];
     const p = fn({ pages: pagesOn, at }); if (at === 'garden-told-2' || at === 'tubes-told-2') { await wait(0.5); if (route === 'garden') { /* walk a step by holding */ const c = document.getElementById('c'), r = c.getBoundingClientRect(); c.dispatchEvent(new PointerEvent('pointerdown', { button: 0, clientX: r.left + 300, clientY: r.top + 300, bubbles: true })); await wait(1.0); window.dispatchEvent(new PointerEvent('pointerup', { button: 0 })); }

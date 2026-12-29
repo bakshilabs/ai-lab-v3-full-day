@@ -1,4 +1,5 @@
-// The four scenes of shoot.html (PART-2-PLAN.md, section 7): the postcard, the cover, the fact's picture and the badge. The figures of the Sun
+// The five scenes of shoot.html (PART-2-PLAN.md, section 7): the postcard, the cover, the fact's picture, the badge and the invitation to the
+// Surprise Party Studio, which is the studio's own room with a full party in it. The figures of the Sun
 // Room view and the five boxes of the party cloth are copied from levels/5-surprise-countdown/level.js (SUNSET, sunCloth), which does not export them.
 import '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, QS, fit } from '../../../level-kit/stage.js';
@@ -6,6 +7,7 @@ import { buildHouse } from '../../house/house.js';
 import { buildFolk } from '../../house/folk.js';
 import { CAMERAS, HOURS, PARTY, toWorld } from '../../house/layout.js';
 import { cakeBox } from '../../levels/1-cake-smuggler/props.js';
+import { makeStudio, sampleWorld, confetti } from '../../levels/7-party-studio/core.js';
 
 const V = (a) => new THREE.Vector3(...a), W = (e, s, y = 0) => V(toWorld(e, s, y)), TEAL = PARTY.teal, mat = (c) => new THREE.MeshLambertMaterial({ color: c });
 const box = (g, w, h, d, x, y, z, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof c === 'string' ? mat(c) : c); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
@@ -74,6 +76,8 @@ function badge() {
   Object.assign(s, { eye: [-1.35, 1.35, 3.1], at: [0, 0.31, 0], fov: +(QS.get('fov') || 17) });
 }
 
-({ postcard, cover, fact, badge })[QS.get('shot')]();
-let n = 0; const tick = s.tick; s.tick = (t, dt) => { if (tick) tick(t, dt); fit(); if (++n === 8) window.shotReady = true; };
+function invite() { const r = makeStudio('teal'); s = r.s; s.minAspect = 1; s.fov = +(QS.get('fov') || 46); r.write(sampleWorld()); s.after = () => confetti(Object.values(r.w.colours).map((c) => PARTY[c]), 3, 0.28); }
+
+({ postcard, cover, fact, badge, invite })[QS.get('shot')]();
+let n = 0; const tick = s.tick; s.tick = (t, dt) => { if (tick) tick(t, dt); fit(); n++; if (n === 4 && s.after) s.after(); if (n === 8) window.shotReady = true; };
 setScene(s); start();

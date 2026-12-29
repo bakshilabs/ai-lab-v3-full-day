@@ -2,6 +2,25 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## Part 2, second stage: creative play in games 1 to 12, and Eco Town's and City Streets' postcards (29 December 2026)
+
+The second stage of "Carry out the remainder of the brief" (owner, 27 December 2026), released under "Release it when you are ready".
+
+- **Eco Town and City Streets** now have the mission briefing card, the completion postcard, the role badge with its career sentence, the Discovery Stamp with a fact, and the three choices "Continue Creating", "Replay Mission" and "My Discoveries". Eco Town's six levels are unchanged.
+- **Every one of games 1 to 12 has its creative play**, opened by "Continue Creating" and from the Explorer Passport: Eco Town (the town comes alive), City Streets (Street Studio), Sky Routes (Drone Playground), Robot Farm (My Farm), Wildlife Detective (My Reserve), Power City (Light Up My Island), Festival Frenzy (Festival Studio), Impossible Inventions (Invention Workshop), Operation Surprise (Surprise Party Studio), Smart Port (Port Builder), Rescue Crew (My Rescue Command Centre) and Rocket Base (Flight Playground). Nothing in creative play is a test, and Florence is never wrong in it.
+- **The replay question** ("Do you want to play the whole mission again?") now hides the three choices behind it, in every game.
+- **Repairs found by the plays:** in Impossible Inventions' Crash Test a child could lose the "Next" button for good by pressing a test control too early; in Operation Surprise's Surprise Countdown Nook's words were cut off in one small result picture.
+
+**How it was made.** For each game an Opus builder built the creative play from the game's `PART-2-PLAN.md`, a Fable design agent that did not build it judged it from pictures ("Part 2 stage 2" in each `game/PROUD-PLAN.md`), the writer supplied the words (`game/PART-2-WORDS-WRITTEN.md`) and a builder carried the plan out once ("Part 2 stage 2 review carried out" in `game/NOTES.md`). One round only.
+
+**What was checked.** Each of the twelve games was played on the built site at 1280 by 720 from its first screen to the map, with the ending and creative play again at 1366 by 768, with no page errors; one contact sheet for each game is in `game/pictures/part2-stage-b/sheet.jpg`. On this slow machine most games were played in joined parts on one device record, not in one sitting, and often with the glow off. Power City's island could not open on the first build because `game/rewards/station.js` was not copied; `build.mjs` was corrected and the island then opened on the built site, but Power City's whole play had run on a copy with that file added. The Crash Test and Surprise Countdown repairs were opened on the rebuilt site without a new whole play. 639 unit tests pass and `explorer/done-agree.mjs --strict` passes.
+
+**On Cloudflare** the reward pictures of Eco Town and City Streets also come from Workers KV.
+
+**Not in this stage.** The brief's own mini-games, where they differ from the built ones, are not started.
+
+**Known faults.** These are listed in `docs/redesign/FUTURE-UPDATES.md`, first section. Movement, sound and glow have not been judged by a person.
+
 ## Part 2, first stage: Game 0, the Explorer Passport and each game's postcard and badge (28 December 2026)
 
 The owner said on 27 December 2026 "Carry out the remainder of the brief" and "Release it when you are ready". This is the first stage of that work, complete in itself.

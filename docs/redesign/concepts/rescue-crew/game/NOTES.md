@@ -167,3 +167,68 @@ Stage 1 of `PART-2-PLAN.md` (rewards and ending) was built on 27 December 2026 b
 - `part2-check.mjs` (`pictures/s1-check2/`, and `s1-check3/` for check 5 again after the label was put right): every check passes. `valley/day-check.mjs` gives 25 passed, `explorer/done-agree.mjs` and `ready.mjs --check` pass, and the question sheet check passes in every state.
 - The opening's own play reported one problem: it expected ten finished games on the world map, and there are now eleven with Community Planners. The number in the script was put right. The whole play ran the opening again afterwards without a problem.
 - One contact sheet of the changed parts is `pictures/part2-stage1/sheet.jpg`. Sound, smooth movement and glow need a person to judge.
+
+## Part 2 stage 2 carried out
+
+The builder carried out stage 2 of `PART-2-PLAN.md`: My Rescue Command Centre, and its joining to the ending, the map, the three choices and the Explorer Passport.
+
+**What a child has now**
+- My Rescue Command Centre is a new page, `../levels/7-command-centre/`. Beacon Station stands open like a doll's house. The child chooses the crew's colour and emblem, paints the outside boards and the five places, sets the time of day and the snow, puts ten kinds of thing in the rooms, paints the six machines and gives each something to wear, moves Tally, and takes a crew photograph. The crew walk to the things and use them, and Maple lies in her bed. Nothing is timed, counted or judged, and nothing is written to the record, the discoveries or the rewards.
+- After Crisis Command the ending opens the Command Centre first. When the child leaves it, by its own button or by the round map button, the ending goes on at the debrief as before.
+- A finished game opens on the three choices, "Continue Creating", "Replay Mission" and "My discoveries", with "Go to the map" under them. The valley map has an eighth signboard, which is no level and never the next press. The Passport's two addresses, `?open=create` and `?open=replay`, work.
+- The replay question now says that the things the child has created will be kept, because `'resc'` was taken out of `CREATIVE_WAITS` in `../../explorer/catalogue.js`. Nothing else was changed in the shared folders.
+
+**Files.** New: `../levels/7-command-centre/` (`index.html`, `level.js`, `level.css`, `studio.js`, `things.js`, `emblem.js`, `words.js`, `sample.js`, `play.mjs`), `rewards/invite.jpg` and `creative-play.mjs`. Changed: `game.js`, `rewards-data.js`, `play.mjs` and `part2-check.mjs`. The invitation's picture is made with `node docs/redesign/concepts/explorer/art/shoot.mjs "concepts/rescue-crew/levels/7-command-centre/index.html?shot=invite" <file> 800 450`.
+
+**Not exactly as the plan has it.** Each of these was the simplest thing where the plan was open or did not fit the place.
+- The room cameras. Crisis Command's cameras stand inside the rooms and leave the front half of each floor out of the picture, so the Command Centre has its own, further back on the open side.
+- The spots. Seven floor spots were moved by less than one unit: the first and fourth in the Call Room, the first and third in the Map Room, the third and fourth in the Override Room, and the fourth in the crew hall. Two spots could not be mended so: the first two in the Call Room lie behind Sam's desk and behind Tally, so that only part of each glowing square can be seen. A click on the part that shows works, and a tall thing put there can be seen over them.
+- Nurse Lin works in the Override Room, because the plan gives her no place. Bo and Kofi stand about two units from their places in Crisis Command, so that they hide neither the crew hall's spots nor the plough.
+- The vehicles. The deck comes down to their roofs, so a hat on a vehicle would stick through the floor above. A vehicle therefore rolls out of its bay by three and a half units while its own view is open, and stays out as long as it wears something.
+- The machine views look a little higher than the plan's, so that a hat or a flag is whole in the picture. Tally by a wall is seen from its other side and from higher, over the furniture.
+- The crew's line for the photograph stands one and a half units further forward than the plan's, because the lane's fence crossed the crew there. The camera is the postcard's place with a slightly wider view. The vehicles' lamps are on only in the photograph.
+- Maple's bed is 1.4 by 1.0 units and not 0.9 by 0.7, because Maple would hide the smaller one.
+- The six machines are ringed by round buttons on the page and not by rings on the ground. They have no name under the pointer, because the plan asks for none and none is written.
+- In the crew hall and on the drone deck, which have no place on a wall, the buttons for the lights and the pennant are not shown. The photograph button shows only on the whole view.
+- The crew hall's own plain walls take its paint too. The deck's first colour stays coral whatever the outside boards are. The cross on the medic van is not painted.
+- After a reload the bed that Maple uses is the last one in the order of the rooms, because the kept data has no order between rooms.
+- On the three choices of a finished game the signboards are out of the picture, as they are behind the other sheets.
+
+**Left for the later stage.** The running clock in Crisis Command and the speaker buttons on the game's own sheets are stage 3.
+
+**Scripts.** `../levels/7-command-centre/play.mjs` plays the Command Centre alone. `creative-play.mjs` plays the same tour inside the joined game, and then leaving, the signboard, the Passport and the replay question. `part2-check.mjs` now proves checks 1 to 10. `play.mjs` plays the creative step at the start of the ending. `--port` chooses the port in each. `--gap=1500` leaves time between two drawings, because this machine has no graphics card.
+
+**Plays and checks (28 and 29 December 2026, in the cloud copy)**
+- `creative-play.mjs` at 1280 by 720 (`pictures/part2-stage2/d/`) and at 1366 by 768 (`pictures/part2-stage2/b-1366/`): no problems and no page errors. An earlier run (`c/`) saw nobody use a thing within 90 seconds, because the walks were counted in drawings. They are now counted in time.
+- The Command Centre alone, with a reload (`../levels/7-command-centre/pictures/b/`): no problems.
+- `part2-check.mjs` (`pictures/s2-check/`): every check passes at 1280 by 720. It was not run at 1366 by 768.
+- The ending alone at 1280 by 720 (`pictures/s2-ending/`) and at 1366 by 768 (`pictures/s2-ending-1366/`), the ending with one discovery (`pictures/s2-closings2/`) and the careless ending (`pictures/s2-careless2/`): no page errors. The first reported that no button had the turning outline on the turned postcard. The outline is in the picture taken just before, so the script now looks again for up to six seconds.
+- The whole game was not played again from the start, because levels 1 to 5 were not changed. The opening was played twice inside the game. The first time the script's click on the world map's sign was missed and the opening stopped there. The second time (`pictures/s2-opening/`) it reached the valley map, and its own checks counted one finding, which was not traced. The opening's files were not changed.
+- `valley/day-check.mjs` gives 25 passed, and `explorer/done-agree.mjs` and `ready.mjs --check` pass.
+- The contact sheet is `pictures/part2-stage2/sheet.jpg`. Sound, smooth movement, glow and the length of the play need a person to judge.
+
+## Part 2 stage 2 review carried out
+
+This carries out the section "Part 2 stage 2: My Rescue Command Centre" of `PROUD-PLAN.md`, item by item, on 29 December 2026.
+
+1. **The names of the rooms and machines: done.** Five room buttons and six machine buttons stand in two rows, Florence says the two new sentences, the rings have names, and the door or ring of the name under the pointer is drawn 1.15 times its size. `.tools` did not have to be widened.
+2. **The photograph: done.** The card, the white edge and the veil are as written. At 20 units the feet of the crew, Maple and Tally were cut off, so the camera stands at the plan's limit, z 24. The whole line, their feet, Tally and the tower's clock are in the picture. Maple is in it too, but the tips of her feet touch its lower edge. A second photograph works.
+3. **The crew hall: done differently.** The camera is as written. Raising it to 5.2 did not free the place behind Kofi, so Kofi now stands at [-1.35, 0, 3.6] in place of [-1.35, 0, 2.6]. All four places are then clear of people and Maple; the plain foot of the wall covers a narrow edge of one. Bo could not stand at [3.0, 0, 4.4], because the plough comes out of its bay to that place and covered him. He stands at [1.8, 0, 4.1], at the end of the partition, so he is still near the camera in Trundle's view, as before.
+4. **The Call Room: done differently, and the test is only partly met.** The figure in the plan made it worse: about 14 and 31 in a hundred of the two back places could be seen, and two thirds of each place on the wall was behind the ceiling. No height up to 4.4 mended it. The camera now stands to the left, `C([-7.1, 3.2, 6.2], [-4.9, 0.4, 0], 46)`. About 64, 60, 96 and 84 in a hundred of the four floor places can be seen, and both places on the wall are whole. Before the review the first two were 53 and 33. Sam hides part of the first and the desk part of the second. Reaching three quarters needs one of the places, Sam or the desk to move, which is a design decision. The street fills the left quarter of this view.
+5. **"Click something you have put in": done.** It shows in a room in which something has been put down in this visit, as long as something stands there and no tool is chosen. It needs six lines at 17 pixels, not five, at 1280 by 720, and it fits the band. A chosen thing stays chosen after it is placed, so the child reads "Click a glowing place." until the thing's button is pressed again or the child clicks elsewhere. Few children may therefore meet the new sentence; whether a tool should be put away after each placing is for the design agent.
+6. **The turning outline from the tenth change: done.**
+7. **The invitation's picture: done,** with the sample world as written. No script read a figure that had to change.
+8. **Two paints alike: done.** Only Scout had such a pair, and Scout now has five discs.
+9. **The curved arrow on the first disc: done.** It has a thin white edge, because the dark arrow could not be seen on the dark green of the Override Room and of Tally.
+10. **A click on the crew and on Maple: checked, no repair needed.** All six people wave with a sound, and Maple answers with a movement and a bark.
+11. **The checks: done, with two exceptions.** The pictures are in `pictures/part2-stage2-r1/`, the folder the task named, and not in `part2-stage2-round1/`. The finding in `pictures/s2-opening/` was the opening's own limit of 4 seconds for "Start" to show: it showed after 4.4 seconds on the busy machine. It is not a fault of stage 2 and the opening was not changed.
+
+**Found and repaired on the way.** Four of the valley's lumps of old snow stood up through the station's floors, in the Call Room and the crew hall. `studio.js` leaves those four out on this page only.
+
+**Scripts.** `../levels/7-command-centre/play.mjs` checks each item above. It now takes the lamp by its shade for the drag. `part2-check.mjs` also accepts words from the Resource Board, where "Rescue truck" and "Medic van" come from.
+
+**Plays and checks**
+- `creative-play.mjs` at 1280 by 720 (`a-1280/`) and 1366 by 768 (`b-1366/`): no page errors and one problem in each, the drag of the lamp. The script aimed at the lamp's pole, which is a few pixels wide, and missed it. With the drag by the shade, every tool was played again at 1366 by 768 (`c-1366/`) with no problems.
+- `../levels/7-command-centre/play.mjs` at 1280 by 720 (`../levels/7-command-centre/pictures/r1/`), with the drag by the shade: no problems.
+- `part2-check.mjs` at 1280 by 720 (`check-1280/`) and at 1366 by 768 (`check-1366/`): everything passes except the check of the words, which did not know the two names from the Resource Board. That check was put right and passes on its own (`words/`).
+- The contact sheet is `pictures/part2-stage2-r1/sheet.jpg`. Sound, smooth movement and the length of the play need a person to judge.

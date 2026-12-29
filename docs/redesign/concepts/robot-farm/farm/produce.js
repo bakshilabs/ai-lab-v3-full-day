@@ -167,7 +167,7 @@ export function mosaic(thing, cond = {}) {
     else { const inside = d < rr; if (!inside) c = C(bg).multiplyScalar(0.85 + h * 0.25);
       else { if (t.colour === 'half') c = C(j < 4 ? '#7fb43a' : '#e0882f'); else c = C(col); c.multiplyScalar(0.85 + h * 0.3 - (dx + dy > 2 ? 0.12 : 0) + (dx + dy < -3 ? 0.12 : 0)); if (j === Math.round(3.6 - rr) && Math.abs(dx) < 1) c = C('#3f8a2e');
         if (t.skin === 'mouldy' && h > 0.62) c = C('#ecebe2'); if (t.skin === 'wrinkled' && h > 0.68) c = C('#3a2616'); } }
-    if (shadowRed && c) c.lerp(C('#3a1c22'), 0.55); if (cond.mud || t.zone === 'mud') c.lerp(C('#6a4a2c'), 0.55); if (cond.shade || t.zone === 'shade') c.multiplyScalar(0.42).lerp(C('#1c2a30'), 0.25); if (cond.dusk) c.lerp(C('#2a2a50'), 0.25);
+    if (shadowRed && c) c.lerp(C('#3a1c22'), 0.55); if (cond.mud || t.zone === 'mud') c.lerp(C('#6a4a2c'), 0.55); if (cond.shade || t.zone === 'shade') c.multiplyScalar(cond.shadeK ?? 0.42).lerp(C('#1c2a30'), cond.shadeK ? 0.12 : 0.25); if (cond.dusk) c.lerp(C('#2a2a50'), 0.25);
     out.push('#' + c.getHexString()); }
   return out;
 }

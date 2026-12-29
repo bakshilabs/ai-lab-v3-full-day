@@ -10,17 +10,19 @@
 // ('opening' ... 'finale', which the finale and ../ground/record.js read). The discoveries are kept by ../../discovery/.
 // A new game (no step finished) opens the opening at its title screen, which leads through the world map and the flight; a game part-way through opens on
 // the home view. When the light show has ended the attempt is complete, and the ending follows in the order that every mission shares
-// (../../explorer/closing.js; PART-2-PLAN.md section 7): the Mission Debrief, the three questions, the postcard and the badge over the night scene, and the
+// (../../explorer/closing.js; PART-2-PLAN.md section 7): the creative play in the Festival Studio (../levels/7-festival-studio/), the Mission Debrief, the three questions, the postcard and the badge over the night scene, and the
 // farewell, whose last press goes to the world map screen. An ending that was left goes on from the part that was reached. A replay begins at the gate.
+// A finished game opens on the night scene with the three choices: "Continue Creating" (the studio, which comes back to the choices), "Replay Mission" and "My Discoveries".
 //   ?step=N    opens level N inside the game with the ready-made record of the levels before it (for checking)
 //   ?map=N     shows the home view as when levels 0 to N are done, with the ready-made record (add &keep to keep the device's record)
 //   ?finale=1  the leader's link: opens the light show from the home view, whatever has been played
+//   ?open=create  opens the Festival Studio, and then the three choices, once the game has been finished (the Explorer Passport's "Continue Creating")
 //   ?open=replay  asks "Do you want to play the mission again?" over the night scene, once the game has been finished
 import { playerReady } from '../../explorer/player.js';
 import { mission } from '../../explorer/record.js';
 import { closing, endingWaits } from '../../explorer/closing.js';
 import { reveal, myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
-import { askReplay } from '../../explorer/finished.js';
+import { askReplay, finishedChoices } from '../../explorer/finished.js';
 import { offerStartHere } from '../../explorer/start-here.js';
 import { DISCOVERIES, REWARDS, POSTCARDS, KEYS as CLEARS, NAMES } from './rewards-data.js';
 import { $, btn, ui, setPlace } from '../../level-kit/shell.js';
@@ -60,6 +62,7 @@ export const LEVELS = [
   { id: '5-fake-out', key: 'fake', name: 'Fake Out!' },
   { id: '6-finale', key: 'finale', name: 'The finale' },
 ];
+const STUDIO = 7;   // the creative play: it is never in LEVELS, it has no banner and it never changes the list of finished steps
 const N = LEVELS.length, KEYS = LEVELS.map((L) => L.key), page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => (part === 'show' || part === 'farewell' ? 6 : KEYS.indexOf(part));   // the finale's pieces name themselves in their last message
 // the time of day on the home view follows how far the child has got (DIRECTION.md section 7): each level's own hour, from 14:30 to 21:30
 const HOUR_OF = [14.5, 15, 16.5, 18, 19.5, 21, 21.5];
@@ -259,11 +262,19 @@ function nightScene() { playing = -1; ended = -1; clearInterval(watcher); frame 
 let ending = false, waiting = null; const until = (what) => new Promise((res) => { waiting = { what, res }; });
 async function runEnding() { if (ending) return; ending = true; window.game.ending = true;
   await closing({ id: 'fest', D, steps: {
+    creative: () => new Promise((go) => { openStudio(go); }),
     debrief: () => { const p = until('debriefed'); open(6, 'seg=debrief', true); return p; },
     questions: () => { const p = until('asked'); if (playing !== 6) open(6, 'seg=debrief&at=q1', true); return p; },
     reveal: () => new Promise((go) => { nightScene(); reveal({ ...mine(), stamped: m.stamped(), onDone: () => go() }); }),
     farewell: () => { const p = until('next'); night = false; quiet(false, true); open(6, 'seg=farewell', true); return p; } } });
   ending = false; window.game.toWorld = true; if (!QS.has('stay')) location.href = WORLD; }
+
+// ---- the Festival Studio, and the three choices of a finished game (PART-2-PLAN.md sections 8.8 and 9.3) -------------------------------------------------------
+// the studio's own leave button and the round corner button do the same: in the ending they go on to the debrief, and otherwise back to the three choices
+let studioDone = null;
+function openStudio(done) { night = false; quiet(false, true); studioDone = done; open(STUDIO); }
+function leaveStudio() { const go = studioDone; studioDone = null; if (go) go(); }
+function choices() { nightScene(); finishedChoices({ id: 'fest', D, keys: CLEARS, rewards: mine(), names: NAMES, onCreate: () => openStudio(choices), onReplay: newGame, onMap: () => showHome() }); }
 
 // ---- clicking a banner -------------------------------------------------------------------------------------------------------------------------
 const counts = { decisions: 0, banners: 0 };
@@ -280,8 +291,8 @@ function openFinale(i) { if (i !== 6) return false; if (endingWaits('fest')) run
 // map button until the festival appears.
 function open(i, extra = '', whole = false) { playing = i; ended = -1; try { ambience.stop(); } catch (e) { /* no sound */ } home = null; $('names').replaceChildren();
   const q = new URLSearchParams(); q.set('next', i === 6 ? W.toWorld : W.goOn); for (const k of ['speed', 'fx', 'plain', 'fps', 'disc']) if (QS.has(k)) q.set(k, QS.get(k));
-  frame = document.createElement('iframe'); frame.title = LEVELS[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
-  const qs = [q.toString(), extra].filter(Boolean).join('&'); frame.src = `${page(i)}${qs ? `?${qs}` : ''}`; $('hold').replaceChildren(frame);
+  frame = document.createElement('iframe'); frame.title = i === STUDIO ? W.title : LEVELS[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
+  const qs = [q.toString(), extra].filter(Boolean).join('&'); frame.src = `${i === STUDIO ? '../levels/7-festival-studio/index.html' : page(i)}${qs ? `?${qs}` : ''}`; $('hold').replaceChildren(frame);
   $('play').classList.toggle('whole', whole || i === 0); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music();
   clearInterval(watcher); watcher = setInterval(watch, 250); }
 // while the opening shows its title screen, the world map or the flight, the page has no controls; the round map button comes when the festival appears
@@ -289,8 +300,9 @@ function watch() { if (playing !== 0 || !frame) return; try { const ph = frame.c
   $('play').classList.toggle('whole', !ph || ['boot', 'title', 'map', 'flight', 'land'].includes(ph)); } catch (e) { /* not yet loaded */ } }
 function levelEnded(i) { if (i < 0) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((a, b) => a - b)); else writeDone(d); played = readDone(); }
 // back to the home view: the frame is taken away, and the home view shows what the level added
-function leave() { if (playing < 0 || ending) return; if (playing === 6 && endingWaits('fest')) { runEnding(); return; } const was = playing; playing = -1; clearInterval(watcher); frame = null; showHome(ended === was ? was : -1); music(); }
+function leave() { if (playing === STUDIO) { leaveStudio(); return; } if (playing < 0 || ending) return; if (playing === 6 && endingWaits('fest')) { runEnding(); return; } const was = playing; playing = -1; clearInterval(watcher); frame = null; showHome(ended === was ? was : -1); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.festivalFrenzy) return;
+  if (playing === STUDIO) { if (e.data.festivalFrenzy === 'left') leaveStudio(); return; }
   const i = byPart(e.data.part); if (i !== playing) return; const what = e.data.festivalFrenzy;
   if (what === 'complete' && i === 6) { levelEnded(6); if (!m.isComplete()) m.complete(D); return; }   // the final challenge ends with the light show
   if (what === 'end' || what === 'next') levelEnded(i);
@@ -303,7 +315,7 @@ const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3
 
 // ---- music ------------------------------------------------------------------------------------------------------------------------------------------
 let heard = false;
-const tune = () => (playing < 0 ? MUSIC.home : MUSIC.levels[playing]);
+const tune = () => (playing < 0 || playing === STUDIO ? MUSIC.home : MUSIC.levels[playing]);
 function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
 const first = () => { if (heard) return; heard = true; setTimeout(music, 50); };
 addEventListener('pointerdown', first, true);
@@ -346,8 +358,11 @@ async function begin() { played = readDone();
   // a child who finished the game before there were rewards gets the ending and the reveal. (everComplete() also goes by the list of finished steps, so the
   // question here is whether a finish has ever been written into the rewards)
   if (has(6) && !(m.rewards() || {}).once && !m.isComplete()) m.complete(D);
+  if (QS.get('open') === 'create' && m.everComplete()) { openStudio(choices); return; }
   if (QS.get('open') === 'replay' && m.everComplete()) { nightScene(); const yes = await askReplay({ id: 'fest', D, keys: CLEARS, onReplay: newGame }); if (yes) return; played = readDone(); }
   if (endingWaits('fest') || (m.isComplete() && m.stage() === 'farewell')) { setScene(empty); runEnding(); return; }
+  // a finished game, with nothing of a new attempt played yet, meets the three choices
+  if (m.everComplete() && (m.isComplete() || (!played.length && !m.briefed()))) { choices(); return; }
   if (played.includes(0)) { showHome(); return; }
   // nothing of this attempt has been played: a later attempt begins at the gate; a first one after the offer of the introduction to a new player
   night = false; quiet(false, true); home = null; setScene(empty); if (m.attempt() > 1) { open(0, 'at=arrive-1', true); return; }

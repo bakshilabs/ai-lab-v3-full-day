@@ -162,3 +162,51 @@ Stage 1 of `PART-2-PLAN.md`, "rewards and ending", was built on 27 December 2026
 **Scripts.** `play.mjs` plays the new order (`--careless`, `--questions` and `--closings` end with an ending of their own). `part2-check.mjs` holds the named checks 1, 2, 4, 5, 7, 9 and 10 of the plan and the check of the words.
 
 **What was played**, in the cloud copy. The whole game at 1280 by 720 (`p2s1-whole2`) had no problems and 0 page errors, and ended with all 100 found. The levels' own layout checks still named small overlaps in Container Sort, Crane Scheduler and Hand-off Debugger, which this stage did not touch. The ending alone at 1366 by 768 (`p2s1-ending-1366`), the careless route (`p2s1-careless`) and the ending without findings followed by a replay (`p2s1-closings`) had no problems. The careless route did not play the five levels again: its ledger was set by hand to the first finding of each, 25 in all, and its ending was then played whole, without a stamp. `--questions` was not run by itself; the careless route plays the same questions. The contact sheet of the changed parts is `pictures/part2-stage1/sheet.jpg`. After these plays one line changed: the map's buttons are hidden behind the offer of the introduction (`pictures/part2-stage1/offer.jpg`).
+
+## Part 2 stage 2 carried out
+
+Stage 2 of `PART-2-PLAN.md`, the creative play "Port Builder", was built on 28 December 2026. It takes the place of what the section above says about Port Builder, "Continue Creating", the three choices and `?open=`.
+
+**What the game now has**
+
+- **Port Builder** in `../levels/7-port-builder/`: `main.js` (the band, the tools and the pointer), `dock.js` (the picture), `pieces.js` (the nine pieces, the ground and the gate), `build-sim.js` (the rules of the dock at work, without a picture), `build-sim-check.mjs` (their proof), `sample.js`, `words.js`, `icons.js` and `builder.css`. It uses the shared port and changes nothing in it.
+- **The way in.** It is the first part of the ending (`?ending=1`), and it opens from "Continue Creating", from the button "Port Builder" on the port map, and from the Passport's `?open=create`. The round map button does the same as the leave button. It is never written into the list of finished steps.
+- **The three choices** stand over the port map when a finished game is opened of which nothing new has been played.
+- **The replay question** speaks of the things the child has created, because `port` was taken out of `CREATIVE_WAITS` in `../../explorer/catalogue.js`.
+- **The invitation's picture**, `rewards/invite.jpg`, is made by `rewards/shoot.html?shot=invite&fx=on`.
+
+**Not as written, or chosen where the plan is silent**
+
+1. The build view aims at 84.5, 1, 6 and not at 82, 1, 0. At the plan's aim the south-east square was cut by Florence's band. The eye was not moved, and the smallest square is 74 by 38 pixels at 1280 by 720.
+2. The quay view stands at 61.5, 2.4, 11.9 and looks at 104, 5, 9.5. At the plan's place a crane on the sample dock and the box at its foot filled the picture. What stands on the two squares at the west end of the quay, where the camera stands, is not drawn during this view.
+3. The carrier takes a box out to the gate only while a lorry stands there. With strict turn and turn about, the bays never held more than one box; now they fill, and ten boxes leave the starting dock in 180 seconds.
+4. A crane's boom turns towards the ship, because a crane two squares away cannot reach it straight ahead. Two cranes at one ship take boxes in the order in which they stand, so that their booms never cross.
+5. A tool is also plain when no free square can take its piece. This happens with berths, which may not stand close together.
+6. "Undo" and "Start again" build the whole dock again, as the plan says, so the ships are back at their berths and the bays are empty.
+7. By night the moonlight is stronger, the old quay's floodlights are weaker and the lighthouse's beam is left out, in Port Builder only. From above, the beam was a hard tube of light and the child's pieces were hard to tell apart.
+8. When a new attempt was asked for and nothing of it has been played, "Go to the map" opens every board. The boards then show only their numbers until the pointer is on them, because seven names lay over one another.
+9. The invitation's picture is taken 72 seconds after the dock is built and not 40, because at 40 seconds the ship at the south berth had just left.
+10. The four colour buttons have no written names. They are listed in `WORDS-NEEDED-STAGE-2.md`.
+
+**Left for stage 3:** the clock in Crane Scheduler, the new first question, and the read-aloud buttons on the game's own sheets.
+
+**Scripts.** `creative-play.mjs` uses every tool with the mouse and holds the plan's check 8; it is also Port Builder's own play script. `part2-check.mjs` has the new checks 3 and 6, and its checks 2 and 5 know the new order. `play.mjs` plays Port Builder inside the ending. `--gap` and `--plain` make a slow machine usable.
+
+**What was played**, in the cloud copy, in the folders of `pictures/part2-stage2/`. Port Builder with every tool at 1280 by 720 (`a1` and `a2`) and at 1366 by 768 (`b`), the named checks at 1280 by 720 (`check-1280`, all of them) and at 1366 by 768 (`check-1366`, checks 2, 3 and 6), and the whole ending from Port Builder to the world map (`ending`), each with no problems and 0 page errors. `sheet.jpg` there shows 27 pictures. The five mini-games were not played again, because nothing in them changed. The glow was left out of the long plays, and sound, smooth movement and glow need a person on a classroom laptop. `build-sim-check.mjs`, `../port/sim-check.mjs`, `explorer/done-agree.mjs` and `explorer/passport/ready.mjs --check` pass.
+
+## Part 2 stage 2 review carried out
+
+The section "Part 2 stage 2: Port Builder" of `PROUD-PLAN.md` was carried out on 29 December 2026. The new sentences are copied from the last section of `PART-2-WORDS-WRITTEN.md`.
+
+1. **The first sentence and the invitation: done.** The invitation shows only while the kept pieces are the starting ones. A child who has changed only the colour or the hour still sees it, because the plan compares the pieces alone.
+2. **Three places in "Look around": done.** `sea` and `gate` passed their test at the plan's first figures, by day, with the sample dock and the starting dock. On a full dock a ship at the east quay takes nearly a third of the width of the `sea` picture.
+3. **The light by night: done** with 1.6. Violet was compared with the dark blue at the same light and with violet at 2.1. It can be told from the blue at 1.6, although it looks bluer than by day, and 2.1 hardly changed it.
+4. **A plain tool answers: done.** If another tool was chosen at that moment, it is put down, so that no yellow square shows beside the sentence.
+5. **The storage bay's floor: done.** The slab is 0.06 high and sunk by 0.01, because its top and the middle white line would otherwise lie at the same height and flicker.
+6. **The names of the colours: done.** `WORDS-NEEDED-STAGE-2.md` has nothing open.
+7. **The bench: nothing changed.** Its front already points to +z, with the small slant. From `sea` the person faces the child but is very small.
+8. **The scripts and the proof: done differently.** The pictures are in `pictures/part2-stage2-r1/` and not in `part2-stage2-proud/`, as the builder was told. `sheet.jpg` there shows each item. `part2-check.mjs` has a new `--port`. It and `play.mjs` now know that the invitation may be absent, and `play.mjs` knows the second button; `play.mjs` was not run again.
+
+**Seen, and left for a design agent:** Florence says "seen from the quay" in all three places, as the plan decided, although the first place is over the water.
+
+**What was played:** `creative-play.mjs` at 1280 by 720 (`a1280`) and at 1366 by 768 (`b1366`), `part2-check.mjs` at 1280 by 720 (`check-1280`) and `build-sim-check.mjs`, each with no problems and 0 page errors. The glow was left out of the creative plays. Smooth movement, sound and glow need a person on a classroom laptop.

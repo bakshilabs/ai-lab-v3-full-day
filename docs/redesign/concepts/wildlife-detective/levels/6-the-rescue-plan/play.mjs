@@ -4,10 +4,11 @@
 //   node play.mjs                      careful: the pinned plan, the barrier below the pool, every raft dragged, the field guide, agree, keep
 //   node play.mjs --mode=again         try again: the pipe first, the case board, another plan, the brook barrier, see again below, keep
 //   node play.mjs --mode=careless      careless: clicks on nothing, drops rafts in the water, clicks a raft then the heap, lets the crew finish
+//   --out=<name> writes to pictures/<name>/ and clears nothing
 //   add --size=1024x768 (or 1366x768, 1920x1080) for another window size
 import fs from 'fs'; import path from 'path'; import { serve, launch, BASE, args, outDir } from './serve.mjs';
 const A = args(), MODE = A.mode || 'careful', [W, H] = (A.size || '1280x720').split('x').map(Number);
-const out = outDir(`play-${MODE}${W === 1280 && H === 720 ? '' : `-${W}x${H}`}`, true);
+const out = A.out ? outDir(A.out) : outDir(`play-${MODE}${W === 1280 && H === 720 ? '' : `-${W}x${H}`}`, true);
 const srv = await serve(), browser = await launch(), t0 = Date.now();
 const log = (...a) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...a);
 let n = 0, fr = null, page = null; const errors = [];

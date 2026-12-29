@@ -96,7 +96,11 @@ export function makeTown({ built = new Set(), next = 0, dusk = false, onPick = (
     p.lure = hitBox(s, p.g, 0, 0, 0, PW + 1, 6, PD + 1, () => s.open || s.toys, () => (s.open ? onPick(i) : s.poke(i)), { lureCan: () => s.open }).lure; return p; });
   // the yellow lure of the place that comes next is the strongest; the places that can be played again have a quieter one (owner, 7 Dec 2026)
   s.lureNext = (n) => { for (const p of places) if (p.lure) p.lure.small = p.i !== n; }; s.lureNext(next);
-  const raise = (p) => { if (p.home) return; p.home = group(p.g); p.people = BUILD[p.i](p.home, dusk, s).map((f) => ({ f, y: f.position.y })); p.site.visible = false; };
+  const raise = (p) => { if (p.home) return; p.home = group(p.g); p.people = BUILD[p.i](p.home, dusk, s).map((f) => ({ f, y: f.position.y })); p.site.visible = false; if (s.onRaise) s.onRaise(p.i); };
+  // the child's own colours and plans (Part 2, 28 Dec 2026): creative/look.js dresses a place that is built. homeOf(i) gives it the built place, onRaise(i) is called when a place is raised,
+  // and relook(i) takes a built place away and raises it again, without the dust, for a level that was played again
+  s.onRaise = null; s.homeOf = (i) => places[i].home;
+  s.relook = (i) => { const p = places[i], old = p.home; if (!old) return; s.spin = s.spin.filter((h) => { for (let q = h; q; q = q.parent) if (q === old) return false; return true; }); p.g.remove(old); p.home = null; raise(p); };
   for (const p of places) if (built.has(p.i)) raise(p);
   // the family stands on the path beside the place that comes next, and walks along the path when it changes
   const fam = group(g), at = { t: next < 0 ? MIDDLE : STOPS[next] }, stand = () => { const [x, y, z] = lineAt(at.t); fam.position.set(x, y + 0.07, z + (z > 0 ? 0.2 : 0.1)); };
@@ -111,8 +115,6 @@ export function makeTown({ built = new Set(), next = 0, dusk = false, onPick = (
   s.walkTo = async (i) => { const me = run, from = at.t, to = i < 0 ? MIDDLE : STOPS[i]; mark(-1); if (Math.abs(to - from) > 0.01) await tw(Math.min(3.2, 0.6 + Math.abs(to - from) * 0.09), (t) => { at.t = from + (to - from) * ease(t); stand(); fam.position.y += Math.abs(Math.sin(t * 16)) * 0.14; }); if (me !== run) return false; mark(i); return true; };
   // for the closing picture the camera comes down to the family in the middle of the town
   s.closer = () => glide({ eye: [1.5, 6.4, 27.5], at: [0, 3.1, -1], fov: 36 }, 2.4);
-  // and it looks a little lower while the cards of the jobs lie over the bottom of the picture, so that the family stays in view above them
-  s.aboveCards = () => glide({ eye: [1.5, 7.6, 29.5], at: [0, 0.7, -1], fov: 36 }, 1.4);
   s.tick = (t) => { for (const h of s.spin) h.rotation.z = t * 1.1; for (const p of places) p.people.forEach((q, k) => { q.f.position.y = q.y + (p.hop || 0) + Math.abs(Math.sin(t * (dusk ? 3.2 : 2) + k * 1.7 + p.i)) * (dusk ? 0.16 : 0.05); }); if (dusk) fam.children.forEach((m, k) => { m.position.y = Math.abs(Math.sin(t * 3 + k)) * 0.12; }); };
   // For the Mission Debrief (7 Dec 2026). flash(i) makes the windows and lights of place i flash once (every place when i is -1); poke(i) is a click on a place while the
   // town is only alive (s.toys): its people hop and its windows flash, and onPoke(i) lets the page play the soft note. Nothing here can be pressed like a button

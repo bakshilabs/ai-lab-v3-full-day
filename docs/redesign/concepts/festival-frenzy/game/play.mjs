@@ -21,10 +21,12 @@
 //   --closings        the finale with nothing found, "My discoveries" on the home view, the finale's banner of a finished game, and "Start a new game"
 //   --ending          the ending alone, from the end of the light show, with what the whole play found (needs pictures/state-after-5.json)
 // Every picture is written to pictures/<run>/ with a number, and pictures/<run>/sheet.jpg holds small copies of all of them in order.
-// It serves docs/redesign on port 8907 (or uses the server already there).
+// The ending begins with a short visit to the Festival Studio: the invitation, one change in each of its four tabs, a walk, and "I've finished for now".
+// It serves docs/redesign on port 8907, or on the one of --port=N (or uses the server already there).
+//   --site=<address>  plays the built site instead: the address of the folder that holds concepts/, for example http://localhost:9930/eco-town
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
-const PORT = 8907, gameDir = path.resolve(here, '..');
+const PORT = +(process.argv.find((a) => a.startsWith('--port=')) || '--port=8907').slice(7), gameDir = path.resolve(here, '..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.wav': 'audio/wav' };
 let srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => { srv.once('error', () => { srv = null; res(); }); srv.listen(PORT, res); });
@@ -33,7 +35,7 @@ const FROM = +opt('--from', 0), TO = +opt('--to', 6), [VW, VH] = String(opt('--s
 const BACK = flag('--back'), CARELESS = flag('--careless'), QUESTIONS = flag('--questions'), CLOSINGS = flag('--closings'), ENDING = flag('--ending'), ALONE = QUESTIONS || CLOSINGS || ENDING;
 const out = path.join(here, 'pictures', RUN); if (fs.existsSync(out)) { console.log('the folder', RUN, 'is there already; choose a new name'); process.exit(2); } fs.mkdirSync(out, { recursive: true });
 const STATE = path.join(here, 'pictures', 'state.json');
-const GAME = `http://localhost:${PORT}/concepts/festival-frenzy/game/index.html`;
+const SITE = String(opt('--site', `http://localhost:${PORT}`)).replace(/\/$/, ''), GAME = `${SITE}/concepts/festival-frenzy/game/index.html`;
 const LEVELS = ['0-opening', '1-swipe-the-line-up', '2-for-you-festival', '3-the-bubble', '4-go-viral', '5-fake-out', '6-finale'];
 const T0 = Date.now(), problems = [], shots = [], log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
 const fail = (m) => { problems.push(m); console.log('PROBLEM', m); };
@@ -43,7 +45,7 @@ const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
 const page = await ctx.newPage(); page.setDefaultTimeout(180000);   // three minutes: the cloud machine is shared with other renders and a step can take longer than one
 let pageErrors = 0; page.on('pageerror', (e) => { pageErrors++; fail(`page error: ${(e.stack || e.message).split('\n').slice(0, 3).join(' | ')}`); });
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
-page.on('response', (r) => { if (r.status() === 404) console.log('MISSING', r.url().replace(`http://localhost:${PORT}`, '')); });
+let missing = 0; page.on('response', (r) => { if (r.status() === 404 && !/favicon/.test(r.url())) { missing++; console.log('MISSING', r.url()); } });
 const sleep = (ms) => page.waitForTimeout(ms);
 let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(out, `${String(N).padStart(3, '0')}-${sub}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); shots.push(f); return f; };
 
@@ -130,8 +132,17 @@ async function playReveal(tag, stamp) { await page.waitForSelector('.ms-sheet', 
   if (stamp) { if (!v.tray.includes('Go on')) fail(`[${tag}] the stamp was earned and the reveal has no "Go on" (${v.tray})`); else { await press1('Go on'); await sleep(7000); v = await look(); check(`${tag} turned`, v); await pic(`${tag}-reveal-turned`); log(`  turned: ${v.words.slice(0, 500)}`); if (!/The Musical Fingerprint/.test(v.words)) fail(`[${tag}] the turned postcard does not show the fact`); } }
   else if (v.tray.includes('Go on') || /stamp/i.test(v.words)) fail(`[${tag}] a stamp is named although it was not earned`);
   await press1('Keep the postcard'); }
-// the whole ending from the debrief; the light show, when it is wanted, has been played before
-async function wholeEnding(tag, R, stamp) { await segReady('debrief'); if (await game(() => { const c = document.querySelector('#play .press-corner'); return !!c && getComputedStyle(c).display !== 'none'; })) fail('the round map button shows during the ending');
+// a short visit to the Festival Studio, as the ending opens it: one change in each tab, a walk that is left, and the leave button (its own play.mjs uses every tool)
+async function studioVisit(tag) { let f = null; for (let i = 0; i < 1800 && !f; i++) { f = page.frames().find((x) => x.url().includes('/7-festival-studio/')) || null; if (f && !(await f.evaluate(() => !!(window.studio && window.studio.ready)).catch(() => false))) f = null; if (!f) await sleep(100); } if (!f) throw new Error('the Festival Studio did not open');
+  const T = 300000, tray = async (words) => { const l = f.locator('#tray .btn', { hasText: words }).first(); await l.waitFor({ state: 'visible', timeout: T }); const q = await l.boundingBox(); await press([q.x + q.width / 2, q.y + q.height / 2], 500); }, S = (c) => f.evaluate(c), key = async (k) => press(await S(`studio.button('${k}')`), 900), stand = async (id) => press(await S(`studio.stand('${id}')`), 900), is = (c) => f.waitForFunction(c, null, { timeout: T });
+  await f.waitForSelector('.ms-invite', { timeout: T }); await sleep(2500); await pic(`${tag}-studio-invitation`); await tray(''); await is(() => studio.phase === 'build'); await sleep(2000);
+  await key('tab-move'); await stand('noodleCart'); await is(() => studio.lifted === 'noodleCart'); await stand('giantChess'); await is(() => !studio.lifted && !studio.busy); await key('tab-stage'); await sleep(4000); await key('act-controller'); await key('tab-dress'); await sleep(4000); await key('hour-1'); await key('deco-lanterns'); await stand('fruitKebabBar'); await key('tab-visitors'); await key('visitor-wren'); await sleep(1500); await pic(`${tag}-studio`);
+  const w = await S(() => studio.read()); if (w.plotOf.noodleCart === 'noodleCart' || w.act !== 'controller' || w.hour !== 1 || w.dress.fruitKebabBar !== 'lanterns') fail(`the studio did not take every change: ${JSON.stringify(w)}`);
+  await tray('Walk the route'); await is(() => studio.phase === 'walk' && studio.stop === 0); await pic(`${tag}-studio-walk`); await tray('Back to the festival'); await is(() => studio.phase === 'build'); await sleep(800); await tray('finished for now'); }
+// a finished game opens on the three choices; "Go to the map" shows its home view
+async function toHome(name) { await page.waitForSelector('.ms-choices', { timeout: 300000 }); await sleep(2500); if (name) await pic(name); const q = await page.locator('.ms-choices button', { hasText: 'Go to the map' }).first().boundingBox(); await press([q.x + q.width / 2, q.y + q.height / 2], 400); return homeReady(); }
+// the whole ending from the creative play; the light show, when it is wanted, has been played before
+async function wholeEnding(tag, R, stamp) { await studioVisit(tag); await segReady('debrief'); if (await game(() => { const c = document.querySelector('#play .press-corner'); return !!c && getComputedStyle(c).display !== 'none'; })) fail('the round map button shows during the ending');
   await piece('debrief', R, `${tag}-debrief`); await playReveal(tag, stamp); await segReady('farewell'); await piece('farewell', R, `${tag}-farewell`);
   if (!/world\/index\.html\?from=fest/.test(page.url())) fail(`the finale's last press went to ${page.url()}`);
   const w = await page.evaluate(() => window.world ? { done: window.world.state && window.world.state.done } : null).catch(() => null); log(`  world map: ${JSON.stringify(w)}`);
@@ -161,9 +172,9 @@ try {
     if (i < 6) { await playLevel(i); await backHome(i); }
     else { const L = await ledger(); log(`  discoveries before the finale: ${L.sum} of 100; found ${L.got.join(', ')}; not found ${L.missing.join(', ') || 'none'}`); if (L.sum < 75) fail(`the sample path reaches ${L.sum}, below 75`);
       await showPiece({}, '6-show'); await wholeEnding('ending', {}, L.sum >= 75);
-      await page.goto(GAME); const g = await homeReady(); await sleep(1500); await pic('finished-home'); if (g.played.length !== 7) fail('a finished game does not open on its home view with every banner played'); }
+      await page.goto(GAME); const g = await toHome('finished-choices'); await sleep(1500); await pic('finished-home'); if (g.played.length !== 7) fail('the home view of a finished game does not show every banner played'); }
     results[id] = +((Date.now() - t) / 60000).toFixed(1); await saveState(i); log(`  ${id} took ${results[id]} minutes`); }
-  if (BACK) { log('== back into Pick the Line-up'); await page.goto(GAME); await fromHome(1); await sleep(1500); await pic('back-open', 'L1b');
+  if (BACK) { log('== back into Pick the Line-up'); await page.goto(GAME); if (JSON.parse((await store())['festival.game.v1'] || '[]').includes(6)) await toHome(); await fromHome(1); await sleep(1500); await pic('back-open', 'L1b');
     const sk = await lvlFrame().evaluate(() => !!document.querySelector('[data-instruct="skip"]')).catch(() => false); log(`  "Skip the instructions" offered: ${sk}`); if (!sk) fail('no "Skip the instructions" on the second visit');
     if (sk) { const e = await lvlFrame().$('[data-instruct="skip"]'); await e.click(); await sleep(1500); await pic('back-skipped', 'L1b'); }
     await press(await gameTarget('home'), 800); await homeReady(); await pic('back-home'); const g = await G(); log(`  banners after going back: ${JSON.stringify(g.banners)}`); }
@@ -180,7 +191,7 @@ try {
   if (ENDING) { log('== the ending alone'); await before6(null); const L = await ledger(); log(`  discoveries: ${L.sum}`); await page.goto(GAME); await fromHome(6); await showPiece({}, 'ending-show'); await wholeEnding('ending', {}, L.sum >= 75); }
   if (QUESTIONS || CLOSINGS) { await before6(CLOSINGS ? {} : null); const L = await ledger(); await page.goto(GAME); const g = await homeReady(); for (let k = 0; k <= 5; k++) if (!g.played.includes(k)) fail(`--questions and --closings need levels 0 to 5 played (pictures/state-after-5.json); ${k} is not`);
     const tag = QUESTIONS ? 'questions' : 'closings'; await fromHome(6); await showPiece({}, `${tag}-show`); await wholeEnding(tag, QUESTIONS ? { skip: true } : {}, L.sum >= 75);
-    if (CLOSINGS) { await page.goto(GAME); await homeReady(); await sleep(1500); await pic('closings-home'); await press(await gameTarget('My discoveries'), 2500); await pic('closings-my-discoveries');
+    if (CLOSINGS) { await page.goto(GAME); await toHome('closings-choices'); await sleep(1500); await pic('closings-home'); await press(await gameTarget('My discoveries'), 2500); await pic('closings-my-discoveries');
       if (!/Algorithm Explorer/.test(await game(() => document.body.innerText))) fail('"My discoveries" does not show the badge'); await page.locator('#tray .btn').last().click(); await homeReady(); await sleep(1200);
       await press(await gameTarget('banner6'), 500); await levelReady(LEVELS[6]); if (/seg=/.test(lvlFrame().url())) fail('the finale’s banner of a finished game does not open the whole finale'); await sleep(2000); await pic('closings-banner-6'); await press(await gameTarget('home'), 800); await homeReady();
       await press(await gameTarget('Start a new game'), 900); await pic('closings-ask'); await press(await slip('Yes'), 500); await levelReady('0-opening'); await lvlFrame().waitForSelector('.brief-go', { state: 'visible', timeout: 180000 }); await sleep(2500); await pic('closings-new-game');
@@ -194,5 +205,5 @@ try { const ok = shots.filter((f) => fs.existsSync(f)); const cells = ok.map((f)
   await sp.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 120000 }).catch(() => {});
   await sp.screenshot({ path: path.join(out, 'sheet.jpg'), type: 'jpeg', quality: 72, fullPage: true, timeout: 180000 }); console.log('sheet', path.join(out, 'sheet.jpg'), ok.length, 'pictures'); } catch (e) { console.log('no sheet:', e.message); }
 await b.close(); if (srv) srv.close();
-console.log('minutes per level', JSON.stringify(results)); console.log(`page errors: ${pageErrors}; minutes: ${((Date.now() - T0) / 60000).toFixed(1)}`);
+console.log('minutes per level', JSON.stringify(results)); console.log(`page errors: ${pageErrors}; missing files: ${missing}; minutes: ${((Date.now() - T0) / 60000).toFixed(1)}`);
 console.log(problems.length ? `${problems.length} problems:\n- ${problems.join('\n- ')}` : 'no problems'); process.exit(problems.length ? 1 : 0);

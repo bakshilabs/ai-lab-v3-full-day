@@ -43,7 +43,7 @@ async function turnWheel(p, from, to, mid) { const t = await T(p), c = t.wheelCe
   for (let k = 1; k <= steps; k++) { const q = pt(A[from] + (A[to] - A[from]) * k / steps); await p.mouse.move(q.x, q.y); await sleep(40); } if (mid) await shot(p, mid); await p.mouse.up(); await sleep(700); console.log('   wheel', from, '->', to, '| now', await p.evaluate(() => window.fest.wheel())); }
 // clicks a pale place, then "Open a window here" on its card
 async function openAt(p, id, cardShot) { await settled(p); await at(p, (await T(p)).places[id], id); await sleep(900); if (cardShot) await shot(p, cardShot); await at(p, (await T(p)).openHere, `Open a window here (${id})`); await sleep(900); }
-async function test(p, mid) { await settled(p); await at(p, (await T(p)).test, 'Give Bo his hour'); await heldIfAny(p, 'fair', 4000); if (mid) { await until(p, () => window.fest.hourAt() >= 3, null, 180000); await sleep(400); await shot(p, mid); }
+async function test(p, mid) { await settled(p); await at(p, (await T(p)).test, 'Give Bo his hour'); /* a slow page needs longer to show the fair test page: wait until it is there or the hour has begun */ await until(p, () => !!document.querySelector('[data-instruct="hold"]') || window.fest.hourAt() >= 1, null, 60000).catch(() => {}); if (await p.evaluate(() => !!document.querySelector('[data-instruct="hold"]'))) await heldIfAny(p, 'fair', 60000); if (mid) { await until(p, () => window.fest.hourAt() >= 3, null, 180000); await sleep(400); await shot(p, mid); }
   await until(p, () => window.fest.phase === 'result' && !window.fest.busy); await sleep(1400);
   const r = await p.evaluate(() => ({ result: window.fest.result(), lines: window.fest.lines(), wheel: window.fest.wheel(), windows: window.fest.windows() })); console.log('   result', r.result.smiles, 'of 24 |', r.lines.join(' / '), '| wheel', r.wheel, 'windows', r.windows.join('+')); return r; }
 
@@ -57,7 +57,7 @@ try {
     await shot(p, 'page-1'); const w0 = await p.evaluate(() => window.fest.words()); if (!QUICK) { await sleep(30000); const w1 = await p.evaluate(() => window.fest.words()); console.log('   page after 30 seconds:', w0 === w1 ? 'the same words' : `CHANGED to ${w1}`); if (w0 !== w1) errors++; }
     await press(p, '[data-instruct="last"], [data-instruct="next"]'); await settled(p); await sleep(700); await shot(p, 'bubble');
     // step 5 first: the hour with nothing changed
-    await test(p, 'hour-closed'); await shot(p, 'result-closed'); await heldIfAny(p, 'learned-1', 6000); await settled(p);
+    await test(p, 'hour-closed'); await shot(p, 'result-closed'); await heldIfAny(p, 'learned-1', 15000); await settled(p);
     // step 2: looking out at two pale places
     await at(p, (await T(p)).places.potteryWheel, 'Pottery Wheel'); await sleep(900); await shot(p, 'card-pottery');
     await at(p, (await T(p)).places.climbingWall, 'Climbing Wall'); await sleep(900); await shot(p, 'card-climbing');
@@ -68,11 +68,11 @@ try {
     // a third place clicked while two windows would be too many is tried after the making window opens
     await openAt(p, 'potteryWheel'); await settled(p); await at(p, (await T(p)).notches[3], 'notch 3 (most)'); await sleep(900); await shot(p, 'two-windows');
     await at(p, (await T(p)).places.pizzaWheel, 'Pizza Wheel'); await sleep(700); if ((await T(p)).openHere) { await at(p, (await T(p)).openHere, 'Open a window here (third)'); await sleep(700); await shot(p, 'two-enough'); }
-    await test(p, 'hour-music-making'); await shot(p, 'result-music-making'); await heldIfAny(p, 'learned-2', 6000); await settled(p);
+    await test(p, 'hour-music-making'); await shot(p, 'result-music-making'); await heldIfAny(p, 'learned-2', 15000); await settled(p);
     // Put the bubble back, then the sport window two in four
     await at(p, (await T(p)).again, 'Change the bubble and try again'); await settled(p); await at(p, (await T(p)).putBack, 'Put the bubble back'); await sleep(900); await shot(p, 'put-back');
     await openAt(p, 'climbingWall'); await settled(p); await at(p, (await T(p)).notches[2], 'notch 2'); await sleep(900); await shot(p, 'sport-window');
-    const r3 = await test(p, 'hour-sport'); await shot(p, 'result-sport'); await heldIfAny(p, 'learned-3', 6000); await settled(p);
+    const r3 = await test(p, 'hour-sport'); await shot(p, 'result-sport'); await heldIfAny(p, 'learned-3', 15000); await settled(p);
     // step 8: the why card of a sport token
     const sportAt = r3.result ? await p.evaluate(() => { const t = window.fest.tries(); return t.length; }) : 0; void sportAt;
     const toks = (await T(p)).tokens; const visits = await p.evaluate(() => [...document.querySelectorAll('#ov .token')].map((t) => t.getAttribute('aria-label')));

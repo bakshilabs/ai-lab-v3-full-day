@@ -40,7 +40,10 @@ export const LEVELS = [
   { id: '5-thirty-in-the-sky', name: 'Thirty in the Sky', writes: ['fleet'], sign: [12, 14, -12], base: 0, pic: 'many', needs: [1, 2, 3, 4], why: 'First play the four other games.' },
   { id: '6-closing', name: 'Your Rule Book', writes: ['whoDecides', 'done'], sign: [24, 22, -24], base: 0, pic: 'book', needs: [5], why: 'First play Thirty in the Sky.' },
 ];
-const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`;
+const N = LEVELS.length, page = (i) => (i === PLAY ? '../drone-playground/index.html' : `../levels/${LEVELS[i].id}/index.html`);
+// the creative play, the Drone Playground (PART-2-PLAN.md section 8): it has a sign on the map once a mission is complete, but it is no level: it is not in LEVELS, it is never a next job and it
+// changes nothing in the list of what has been played. SPOTS is the levels and it, for the signs
+const PLAY = N, SPOTS = [...LEVELS, { id: 'drone-playground', name: 'Drone Playground', sign: [-12, 20, 18], base: 0, pic: 'star' }];
 
 // ---- the words (placeholders, from the brief) ------------------------------------------------------------------------------------------------
 const W = {
@@ -150,6 +153,7 @@ function signTexture(kind, locked, col, asImage = false) {
   else if (kind === 'urgent') { x.strokeStyle = '#3d7bff'; x.lineWidth = 7; for (const a of [-2.4, -1.57, -0.74]) { x.beginPath(); x.moveTo(128 + Math.cos(a) * 44, 88 + Math.sin(a) * 44); x.lineTo(128 + Math.cos(a) * 74, 88 + Math.sin(a) * 74); x.stroke(); }
     x.fillStyle = '#3d7bff'; x.beginPath(); x.arc(128, 92, 16, 0, 7); x.fill(); droneAt(128, 150, 1.0, '#e5484d'); R(119, 168, 18, 6, '#e5484d'); R(125, 162, 6, 18, '#e5484d'); }
   else if (kind === 'many') { for (const [a, b, s] of [[70, 80, 0.42], [128, 64, 0.42], [186, 80, 0.42], [90, 132, 0.42], [166, 132, 0.42], [72, 184, 0.42], [128, 188, 0.42], [184, 184, 0.42], [128, 128, 0.42]]) droneAt(a, b - 8, s, col); }
+  else if (kind === 'star') { droneAt(128, 158, 1.05, col); x.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 - Math.PI / 2, d = k % 2 ? 17 : 38; x[k ? 'lineTo' : 'moveTo'](128 + Math.cos(a) * d, 62 + Math.sin(a) * d); } x.closePath(); x.fillStyle = '#e8c46a'; x.fill(); x.strokeStyle = NAVY; x.lineWidth = 7; x.lineJoin = 'round'; x.stroke(); }
   else if (kind === 'book') { x.fillStyle = col; x.beginPath(); x.moveTo(40, 86); x.lineTo(128, 100); x.lineTo(216, 86); x.lineTo(216, 192); x.lineTo(128, 206); x.lineTo(40, 192); x.fill();
     x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(50, 80); x.lineTo(124, 94); x.lineTo(124, 194); x.lineTo(50, 182); x.fill(); x.beginPath(); x.moveTo(206, 80); x.lineTo(132, 94); x.lineTo(132, 194); x.lineTo(206, 182); x.fill();
     x.strokeStyle = '#9aa3b5'; x.lineWidth = 5; for (let k = 0; k < 5; k++) { x.beginPath(); x.moveTo(62, 108 + k * 16); x.lineTo(112, 116 + k * 16); x.stroke(); x.beginPath(); x.moveTo(144, 116 + k * 16); x.lineTo(194, 108 + k * 16); x.stroke(); } }
@@ -163,7 +167,7 @@ function signTexture(kind, locked, col, asImage = false) {
 // the town. The plate is an HTML plate that can be clicked; its post is in the town. Yellow when the job is open, white with a tick when it is done,
 // grey with a small lock when it is not open yet
 function makeSign(s, i) {
-  const L = LEVELS[i], root = new THREE.Group(); root.position.set(...L.sign); s.g.add(root);
+  const L = SPOTS[i], root = new THREE.Group(); root.position.set(...L.sign); s.g.add(root);
   const post = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1, 8), new THREE.MeshLambertMaterial({ color: '#2b3550' })); post.castShadow = true; s.g.add(post);
   const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.3, 16), new THREE.MeshLambertMaterial({ color: '#1f2a44' })); s.g.add(foot);
   const strip = plate(s, '', [0, 0, 0], 'sign'); strip.el.onclick = () => clickSign(i);
@@ -173,22 +177,22 @@ function makeSign(s, i) {
   // the click revision (7 Dec 2026): a pulsing yellow ring at the foot of the post of a sign that can be pressed, big for an open job, quiet for one played
   const foot0 = () => [root.position.x, L.base, root.position.z], canPress = () => playing < 0 && !leaving && !busy && !still && !strip.hide;
   lure(s.g, { r: 3, beam: 3.5, follow: foot0, can: () => canPress() && sg.state === 'open' });
-  lure(s.g, { r: 2.4, beam: 0, small: true, follow: foot0, can: () => canPress() && sg.state === 'played' });
+  lure(s.g, { r: 2.4, beam: 0, small: true, follow: foot0, can: () => canPress() && (sg.state === 'played' || sg.state === 'made') });
   return sg;
 }
 function styleSign(sg, colour) {
-  const i = sg.i, state = has(i) ? 'played' : isOpen(i) ? 'open' : 'locked', col = fleetColour(okColour(colour) ? colour : 'orange'), key = `${state}${col}`;
+  const i = sg.i, state = i === PLAY ? 'made' : has(i) ? 'played' : isOpen(i) ? 'open' : 'locked', col = fleetColour(okColour(colour) ? colour : 'orange'), key = `${state}${col}`;
   if (sg.key === key) return; sg.key = key; sg.state = state;
-  if (!sg.pics[key]) sg.pics[key] = signTexture(LEVELS[i].pic, state === 'locked', col, true);
+  if (!sg.pics[key]) sg.pics[key] = signTexture(SPOTS[i].pic, state === 'locked', col, true);
   sg.strip.el.className = `plate sign ${state}`;
-  sg.strip.el.innerHTML = `<img alt="" src="${sg.pics[key]}"><span class="nm">${esc(LEVELS[i].name)}</span>${state === 'played' ? '<i class="tick" aria-label="played"></i>' : state === 'locked' ? '<i class="lock" aria-hidden="true"></i>' : ''}`;
+  sg.strip.el.innerHTML = `<img alt="" src="${sg.pics[key]}"><span class="nm">${esc(SPOTS[i].name)}</span>${state === 'played' ? '<i class="tick" aria-label="played"></i>' : state === 'locked' ? '<i class="lock" aria-hidden="true"></i>' : ''}`;
 }
 
 // Your Rule Book is no job any more: its sign is out of sight, and takes no part in the nudging, until the farewell has been played (PART-2-PLAN.md, 9.2).
 // While something stands over the map (the title, the way to the ending, the postcard, the three choices) no sign shows at all, and nothing on the town
 // can be pressed: `still` is on, and <body> carries sr-still, which also puts the map's own small buttons and labels away (game.css)
 let still = false;
-const signShows = (sg) => !still && (sg.i !== 6 || has(6));
+const signShows = (sg) => !still && (sg.i === PLAY ? m.everComplete() : sg.i !== 6 || has(6));   // the playground's sign stands there for good once a mission has been completed
 function showSigns() { for (const sg of signs) { const on = signShows(sg); sg.strip.hide = !on; sg.root.visible = sg.post.visible = sg.foot.visible = on; } }
 function quiet(on) { still = on; document.body.classList.toggle('sr-still', on); if (on) for (const p of folk) p.say.hide = true; showSigns(); discoveryGlass(DISCOVERIES, { show: !on }); if (!on) requestAnimationFrame(unclutter); }   // the discovery glass stands in the band of the map, and is away with the signs during the ending
 
@@ -276,7 +280,7 @@ function placePeople(s) { for (const [name, [x, y, z, h]] of Object.entries(PEOP
 function makeMap() { const look = districtLook({ time: 9, view: 'high' }), s = newScene(108, look); applyLook(s, look, { centre: [-3, -3] });
   town = buildDistrict(s.g, { hour: 9, minute: 0, night: look.night, people: true, pads: [], colour: 'orange', stops: true });
   Object.assign(s, { eye: [...EYE], at: [...AT], fov: FOV, still: true, minAspect: 2.4, bloom: look.bloom });   // a narrower window sees more above and below, never less of the town's width
-  placePeople(s); for (let i = 1; i < N; i++) signs.push(makeSign(s, i));
+  placePeople(s); for (let i = 1; i < N; i++) signs.push(makeSign(s, i)); signs.push(makeSign(s, PLAY));
   reasonP = plate(s, '', [0, 0, 0], 'reason'); reasonP.hide = true;
   const up = new THREE.Vector3(), v = new THREE.Vector3();
   s.tick = (t, dt) => { town.tick(t); if (layers.fleet && layers.fleet.tick) layers.fleet.tick(t, dt);
@@ -302,13 +306,13 @@ function unclutter() { if (!map || playing >= 0) return; const signs = shownSign
   const blockers = [...padsOf(readRecord()).map((n) => { const c = P(SITES[n - 1].at), e = P([SITES[n - 1].at[0] + 4.5, SITES[n - 1].at[1], SITES[n - 1].at[2]]), rr = Math.max(14, Math.abs(e[0] - c[0])); return { box: [c[0] - rr, c[1] - rr * 0.7, c[0] + rr, c[1] + rr * 0.7], name: `pad ${n}` }; }), ...folk.map((f) => { const c = P(f.head); return { box: [c[0] - 16, c[1] - 22, c[0] + 16, c[1] + 30], name: f.name }; })];
   const rects = [...document.querySelectorAll('.top .trial, .press-corner, #corner')].filter((el) => el.style.display !== 'none' && el.getBoundingClientRect().width).map((el) => { const q = el.getBoundingClientRect(); return { box: [q.left - 6, q.top - 6, q.right + 6, q.bottom + 6], name: el.textContent.slice(0, 20) }; });
   const meet = (p, q, g = 0) => !(p[2] + g < q[0] || p[0] - g > q[2] || p[3] + g < q[1] || p[1] - g > q[3]);
-  const boxAt = (sg, y, dx) => { const L = LEVELS[sg.i], c = P([L.sign[0] + dx, y, L.sign[2]]), w = sg.strip.el.offsetWidth || 200, h = sg.strip.el.offsetHeight || 70; return { c, box: [c[0] - w / 2, c[1] - h, c[0] + w / 2, c[1]] }; };
+  const boxAt = (sg, y, dx) => { const L = SPOTS[sg.i], c = P([L.sign[0] + dx, y, L.sign[2]]), w = sg.strip.el.offsetWidth || 200, h = sg.strip.el.offsetHeight || 70; return { c, box: [c[0] - w / 2, c[1] - h, c[0] + w / 2, c[1]] }; };
   const own = (b) => [...blockers.filter((o) => meet(b.box, o.box)).map((o) => o.name), ...rects.filter((o) => meet(b.box, o.box)).map((o) => o.name),
     ...(b.box[1] < r.top + 4 || b.box[3] > r.bottom - 4 || b.box[0] < r.left + 4 || b.box[2] > r.right - 4 ? ['the edge'] : [])];
   // each post may be from 6 to 50 high, in steps of 2, and stand up to 24 to either side; short posts over the sign's own place are preferred
-  const opts = signs.map((sg) => { const L = LEVELS[sg.i], want = L.base + 14, list = []; for (let h = L.base + 6; h <= L.base + 50; h += 2) list.push(h);
+  const opts = signs.map((sg) => { const L = SPOTS[sg.i], want = L.base + 14, list = []; for (let h = L.base + 6; h <= L.base + 50; h += 2) list.push(h);
     return list.flatMap((h) => [0, -4, 4, -8, 8, -12, 12, -16, 16, -20, 20, -24, 24].map((dx) => ({ h, dx, b: boxAt(sg, h, dx), d: Math.abs(h - want) * 0.6 + Math.abs(dx) * 1.5 }))); });
-  const pick = signs.map((sg, k) => opts[k].find((o) => o.h === LEVELS[sg.i].base + 14 && o.dx === 0));
+  const pick = signs.map((sg, k) => opts[k].find((o) => o.h === SPOTS[sg.i].base + 14 && o.dx === 0));
   const ribbon = layers.line && layers.line.curve ? Array.from({ length: 48 }, (_, k) => { const q = layers.line.curve.getPointAt(k / 47); return P([q.x, q.y, q.z]); }) : [];
   const hides = (b) => ribbon.reduce((n, c) => n + (c[0] > b.box[0] && c[0] < b.box[2] && c[1] > b.box[1] && c[1] < b.box[3] ? 1 : 0), 0);
   // the ribbon of the first flight runs under the signs, so a sign is nudged a little to leave as much of it showing as it can
@@ -330,10 +334,10 @@ function unclutter() { if (!map || playing >= 0) return; const signs = shownSign
   if (LL) { const L = LL, el = L.label.el, found = !bestLabel.hit, m = bestLabel.q; L.label.pos.set(m.x, m.y + bestLabel.dy, m.z);
     if (!found) { why['Your first flight'] = ['no free place on its line; put where least covers it, in front of the signs']; }
     el.classList.toggle('front', !found); L.label.off = [0, 0]; el.style.translate = ''; }
-  const moved = []; signs.forEach((sg, k) => { sg.place(pick[k].h, pick[k].dx); moved.push([LEVELS[sg.i].name, `post ${pick[k].h - LEVELS[sg.i].base}`, `east ${pick[k].dx}`]);
-    const f = [...own(pick[k].b), ...signs.filter((o, m) => m !== k && meet(pick[k].b.box, pick[m].b.box, GAP)).map((o) => LEVELS[o.i].name)]; if (f.length) why[LEVELS[sg.i].name] = f; });
+  const moved = []; signs.forEach((sg, k) => { sg.place(pick[k].h, pick[k].dx); moved.push([SPOTS[sg.i].name, `post ${pick[k].h - SPOTS[sg.i].base}`, `east ${pick[k].dx}`]);
+    const f = [...own(pick[k].b), ...signs.filter((o, m) => m !== k && meet(pick[k].b.box, pick[m].b.box, GAP)).map((o) => SPOTS[o.i].name)]; if (f.length) why[SPOTS[sg.i].name] = f; });
   // the people stand at least a sign's width away from every sign (answer 3); any that does not is reported, so that it can be moved
-  const near = {}; for (const f of folk) { const c = P(f.head); for (const o of pick) { const b = o.b.box, w = b[2] - b[0], dx = Math.max(b[0] - c[0], 0, c[0] - b[2]), dy = Math.max(b[1] - c[1], 0, c[1] - b[3]), d = Math.hypot(dx, dy); if (d < w) (near[f.name] = near[f.name] || []).push(`${LEVELS[signs[pick.indexOf(o)].i].name} ${Math.round(d)} of ${Math.round(w)}`); } }
+  const near = {}; for (const f of folk) { const c = P(f.head); for (const o of pick) { const b = o.b.box, w = b[2] - b[0], dx = Math.max(b[0] - c[0], 0, c[0] - b[2]), dy = Math.max(b[1] - c[1], 0, c[1] - b[3]), d = Math.hypot(dx, dy); if (d < w) (near[f.name] = near[f.name] || []).push(`${SPOTS[signs[pick.indexOf(o)].i].name} ${Math.round(d)} of ${Math.round(w)}`); } }
   signBoxes = pick.map((o) => o.b.box); map.eye = save; fit(); window.game.moved = moved; window.game.why = why; window.game.near = near; }
 let signBoxes = [];
 function shownSigns() { showSigns(); return signs.filter(signShows); }
@@ -427,9 +431,9 @@ function placeSpeech(f) { const r = canvas.getBoundingClientRect(), el = f.say.e
 canvas.addEventListener('pointerleave', () => { for (const p of folk) p.say.hide = true; view.style.cursor = ''; });
 const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: 0 };
 function clickSign(i) { if (playing >= 0 || leaving || still) return; const sg = signs[i - 1];
-  if (!isOpen(i) && !has(i)) { beep(300, 0.08); reasonP.hide = true; /* Florence says which job opens it (review repair c); the plate under the sign said the same and covered the sign beside it */ ui({ step: W.title, say: LEVELS[i].why, tray: [], over: '' }); return; }
+  if (i !== PLAY && !isOpen(i) && !has(i)) { beep(300, 0.08); reasonP.hide = true; /* Florence says which job opens it (review repair c); the plate under the sign said the same and covered the sign beside it */ ui({ step: W.title, say: LEVELS[i].why, tray: [], over: '' }); return; }
   counts.decisions++; beep(660, 0.08); leaving = true; swayOn = false; reasonP.hide = true; const p = sg.root.position, mix = (a, b, k) => a.map((v, n) => v + (b[n] - v) * k);
-  glide({ eye: mix(map.eye, [p.x, p.y, p.z], 0.45), at: [p.x, p.y - 4, p.z], fov: FOV }, 1).then(() => { leaving = false; open(i, i === 6 ? 'seg=debrief' : ''); }); }   // the Rule Book opened again is the debrief and the questions only; it changes no stage of the ending
+  glide({ eye: mix(map.eye, [p.x, p.y, p.z], 0.45), at: [p.x, p.y - 4, p.z], fov: FOV }, 1).then(() => { leaving = false; if (i === PLAY) { playground(); return; } open(i, i === 6 ? 'seg=debrief' : ''); }); }   // the Rule Book opened again is the debrief and the questions only; it changes no stage of the ending
 let leaving = false;
 
 // ---- playing a level ------------------------------------------------------------------------------------------------------------------------
@@ -439,7 +443,7 @@ let playing = -1, frame = null, ended = -1, tidier = null, snap = null, snapList
 function open(i, extra = '', whole = false) { playing = i; ended = -1; snap = readRecord(); snapList = [...played];
   const q = new URLSearchParams(); q.set('next', W.next); for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k)); if (i === 0 && QS.has('journey')) q.set('journey', QS.get('journey'));
   if (tidier) tidier.disconnect(); tidier = null;
-  frame = document.createElement('iframe'); frame.title = LEVELS[i].name; const f = frame; f.addEventListener('load', () => { tidy(f); hearPress(f); });
+  frame = document.createElement('iframe'); frame.title = SPOTS[i].name; const f = frame; f.addEventListener('load', () => { tidy(f); hearPress(f); });
   frame.src = `${page(i)}?${q}${extra ? `&${extra}` : ''}`; $('hold').replaceChildren(frame, levelCorner.el);
   $('play').classList.toggle('whole', whole); bar(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music(); }
 // a level's last screen must not offer "Play again" inside the game: any button with exactly those words is put out of sight (the levels are not changed)
@@ -448,32 +452,42 @@ function tidy(f) { if (f !== frame) return; try { const d = f.contentDocument, h
 // the level shows its own chip, name and placeholder note, so the bar above it holds only the "Town map" button (director's answer 5), and the music button
 // with the same words as Eco Town's and City Streets' (added with the music, 7 December 2026; SOUND-NOTES.md)
 function bar() { levelCorner.close(); levelCorner.el.hidden = $('play').classList.contains('whole'); }
-function levelEnded() { if (playing < 0) return; if (ended !== playing) { ended = playing; if (!has(playing)) { played.push(playing); played.sort(); saveGame(); }
+function levelEnded() { if (playing < 0 || playing === PLAY) return; if (ended !== playing) { ended = playing; if (!has(playing)) { played.push(playing); played.sort(); saveGame(); }
     if (playing === 5 && !m.isComplete()) m.complete(DISCOVERIES); } }   // the final challenge is over: this attempt is complete, and the postcard, the badge and perhaps the stamp are the child's
 // back to the town map: the frame is taken away, and the map shows what the level added
 function dropFrame() { playing = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; }
-function leave() { if (playing < 0 || window.game.ending) return; const toEnding = ended === 5 && endingWaits('sky'); dropFrame(); if (toEnding) { window.game.afterThirty = true; quiet(true); } if (snap) { snap.__newest = { ...newest }; noteNewest(snap, readRecord()); } showMap(snap, snapList); music(); }
+// The Drone Playground opens in the same frame. from says what shows when the child leaves it: 'map' (its sign), 'choices' ("Continue Creating") or 'ending' (its own part of the ending).
+// The round corner button leaves it for the map in every case. In the ending the map then has "Go on", and the ending goes on at the Mission Debrief
+let playFrom = 'map';
+function playground(from = 'map') { playFrom = from; open(PLAY); }
+function leavePlay(toMap) { const from = playFrom; dropFrame();
+  if (from === 'ending') { waiting = null; window.game.ending = false; window.game.afterThirty = true; quiet(true); showMap(); music(); return; }
+  if (from === 'choices' && !toMap) { showChoices(); return; } if (!played.length) { showChoices(); return; } quiet(false); showMap(); music(); }
+function leave() { if (playing === PLAY) { leavePlay(true); return; } if (playing < 0 || window.game.ending) return; const toEnding = ended === 5 && endingWaits('sky'); dropFrame(); if (toEnding) { window.game.afterThirty = true; quiet(true); } if (snap) { snap.__newest = { ...newest }; noteNewest(snap, readRecord()); } showMap(snap, snapList); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
   const what = e.data.skyRoutes; if (what === 'end') levelEnded(); else if (what === 'next') levelEnded(); else if (what === 'duck') duck();
   if (window.game.ending) { if (waiting && waiting.what === what) { const w = waiting; waiting = null; w.res(); } return; }
+  if (what === 'left' && playing === PLAY) { leavePlay(false); return; }
   if (what === 'next' || what === 'asked') leave(); });
 
-// ---- the ending, in the shared order (PART-2-PLAN.md section 7). It goes on from the part that was reached. The creative play comes with stage 2 -----------
+// ---- the ending, in the shared order (PART-2-PLAN.md section 7). It goes on from the part that was reached -----------
 let waiting = null; const until = (what) => new Promise((res) => { waiting = { what, res }; });
 // the night map after Thirty in the Sky: Florence says one sentence, and "Go on" is the only thing to press
 function goOnToEnding() { window.game.afterThirty = false; ui({ step: W.title, say: [W.say.H], tray: [btn(W.goOn, 'sun big', () => { counts.moveOn++; runEnding(); })], over: '' }); }
 const bareMap = () => { if (playing >= 0) dropFrame(); quiet(true); showMap(); ui({ step: W.title, say: [], tray: [], over: '' }); music(); };
 async function runEnding() { if (window.game.ending) return; window.game.ending = true;
   await closing({ id: 'sky', D: DISCOVERIES, steps: {
-    debrief: () => { const p = until('debriefed'); open(6, 'seg=debrief', true); return p; },
+    creative: () => { const p = until('left'); playground('ending'); return p; },
+    debrief: () => { const p = until('debriefed'); if (playing === PLAY) dropFrame(); open(6, 'seg=debrief', true); return p; },
     questions: () => { const p = until('asked'); if (playing !== 6) open(6, 'seg=debrief&at=q1', true); return p; },
     reveal: () => new Promise((onDone) => { bareMap(); reveal({ ...REWARDS, stamped: m.stamped(), onDone }); }),
     farewell: () => { const p = until('next'); open(6, 'seg=farewell', true); return p; } } });
   window.game.ending = false; showChoices(); }
-// the three choices over the map. "Continue Creating" is out of sight until the Drone Playground exists (stage 2)
+// the three choices over the map
 function showChoices() { bareMap(); const c = finishedChoices({ id: 'sky', D: DISCOVERIES, keys: KEYS, rewards: REWARDS, names: NAMES, onReplay: newGame,
+    onCreate: () => { window.game.choices = null; playground('choices'); },
     onMap: () => { window.game.choices = null; if (!played.length) { newGame(); return; } quiet(false); ui({ step: W.title, say: florence(played), tray: [], over: '' }); } });
-  c.create.style.display = 'none'; window.game.choices = c; }
+  window.game.choices = c; }
 // an empty scene that costs nothing to draw, behind a level while it is played
 const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
 
@@ -488,7 +502,8 @@ const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3
 export const MUSIC = {
   map: { piece: 'flowerbed-fields', vol: 0.16 }, mapNight: { piece: 'flowerbed-fields', vol: 0.12 },
   levels: [{ piece: 'flowerbed-fields', vol: 0.16 }, { piece: 'flowerbed-fields', vol: 0.16 }, { piece: 'flowerbed-fields', vol: 0.16 }, { piece: 'flowerbed-fields', vol: 0.16 },
-    { piece: 'summer-sunday', vol: 0.12 }, { piece: 'summer-sunday', vol: 0.12 }, { piece: 'flowerbed-fields', vol: 0.12 }],
+    { piece: 'summer-sunday', vol: 0.12 }, { piece: 'summer-sunday', vol: 0.12 }, { piece: 'flowerbed-fields', vol: 0.12 },
+    { piece: 'flowerbed-fields', vol: 0.16 }],   // the last is the Drone Playground: the map's piece, as loud as on the map
 };
 let heard = false, duckTimer = 0;
 const tune = () => (playing >= 0 ? MUSIC.levels[playing] : timeOf(played) >= 19 ? MUSIC.mapNight : MUSIC.map);
@@ -511,7 +526,7 @@ window.game = { LEVELS, READY, counts, ending: false, afterThirty: false, choice
   // where things are on the page, for the script that plays the game through
   signSpot: (i) => { const q = signs[i - 1].strip.el.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; },
   personSpot: (name) => { const f = folk.find((p) => p.name === name), r = canvas.getBoundingClientRect(); return project(f.head[0], f.head[1] - 1.5, f.head[2], r); },
-  open, leave, showMap,
+  open, leave, showMap, playground, PLAY,
   // for checking only: whether the music has begun, whether it is on, and what is playing
   music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
 if (jump >= 0 && jump < N) { fromNothing(); played = Array.from({ length: jump }, (_, k) => k); saveGame(); writeRecord(readyBefore(jump)); clearNewest(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
@@ -523,7 +538,8 @@ async function begin() { const list = readGame(), want = QS.get('open'); if (!li
   const ever = m.everComplete(), waits = endingWaits('sky'), fresh = m.isComplete() || (!played.length && !m.briefed());
   if (want === 'replay' && ever) { bareMap(); if (!await askReplay({ id: 'sky', D: DISCOVERIES, keys: KEYS, onReplay: newGame })) { if (!played.length) showChoices(); else { quiet(false); ui({ step: W.title, say: florence(played), tray: [], over: '' }); } } return; }
   if (waits) { bareMap(); runEnding(); return; }
-  if (ever && (fresh || want === 'create')) { showChoices(); return; }
+  if (ever && want === 'create') { bareMap(); playground('choices'); return; }   // "Continue Creating" in the Explorer Passport
+  if (ever && fresh) { showChoices(); return; }
   if (played.length) { showMap(); return; }
   // nothing played yet: the town at 9:00 behind the offer of the introduction and the title. A later attempt begins on the Depot roof, without the bus ride
   bareMap(); await offerStartHere({ name: W.title, then: location.href }); window.game.title = titleBeat({ name: W.title, onStart: () => { quiet(false); open(0, m.attempt() === 1 ? '' : 'journey=off', true); } }); }
@@ -531,4 +547,4 @@ start();
 
 // ---- what can be pressed (the click revision, CLICKABLE-AND-CLUTTER.md, 7 December 2026) ----------------------------------------------------------
 // the open signs are the next press; a played sign can be played again, so it has the effects too but quieter; a locked sign is plain words (game.css)
-skyPress({ press: '.plate.sign.open, .plate.sign.played', next: '.plate.sign.open, #tray .btn.sun, .world-start', kitNext: false, off: (el) => el.classList.contains('sign') && (leaving || still || playing >= 0) });
+skyPress({ press: '.plate.sign.open, .plate.sign.played, .plate.sign.made', next: '.plate.sign.open, #tray .btn.sun, .world-start', kitNext: false, off: (el) => el.classList.contains('sign') && (leaving || still || playing >= 0) });

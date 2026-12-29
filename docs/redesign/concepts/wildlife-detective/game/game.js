@@ -6,14 +6,15 @@
 // was when the child leaves a level half-way with the bar's button (QUESTIONS.md). The list of finished levels is this page's own ("wildlife.game.v1").
 // Nothing is sent anywhere. No score, no money, no stars, no timer, no way to fail.
 // When the final challenge has been won the page runs the shared ending (PART-2-PLAN.md section 7): the walk at dawn with its debrief, the three questions,
-// the reveal of the postcard and the badge over this map, and the farewell.
+// the reveal of the postcard and the badge over this map, and the farewell. Before the debrief comes the child's own reserve (../my-reserve/, plan section 8), which is
+// not a level: it has no plate and never changes the list. A finished game opens on the three choices of ../../explorer/finished.js, over the map.
 // Addresses for checking: ?step=N opens level N with a ready-made record of levels 0 to N-1; ?map=N shows the map after level N; ?journey=off opens the
 // opening at the landing; ?cam=ex,ey,ez,ax,ay,az,fov tries another map camera; ?keep keeps the record with ?map=.
 import { playerReady } from '../../explorer/player.js';
 import { mission } from '../../explorer/record.js';
 import { closing, endingWaits } from '../../explorer/closing.js';
 import { reveal, myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
-import { askReplay } from '../../explorer/finished.js';
+import { askReplay, finishedChoices } from '../../explorer/finished.js';
 import { offerStartHere } from '../../explorer/start-here.js';
 import { speakable } from '../../explorer/speak.js';
 import { $, btn, ui, esc, setPlace } from '../../level-kit/shell.js';
@@ -54,10 +55,10 @@ export const LEVELS = [
   { id: '6-the-rescue-plan', name: 'The Rescue Plan', place: 'anglersJetty', pic: 'barrier' },
   { id: '7-the-river-at-dawn', name: 'The River at Dawn', place: 'kingfisherBank', pic: 'sun' },
 ];
-const N = LEVELS.length, page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.id === part);
+const N = LEVELS.length, RESERVE = N, page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.id === part);
 const PARTS = [['colour', 'quiet'], ['cameras'], ['ripple'], ['water'], ['picture'], ['board'], ['rescue'], ['dawn']];
 const W = {
-  title: 'Wildlife Detective', next: 'Go to the reserve map', back: 'Wildlife Detective map', hub: 'AI Lab start page', world: 'World map',
+  title: 'Wildlife Detective', next: 'Go to the reserve map', goOn: 'Go on', back: 'Wildlife Detective map', hub: 'AI Lab start page', world: 'World map',
   reset: 'Start a new game',
   musicOn: 'Music on', musicOff: 'Music off', notTested: 'Not tested',
   // the case file (WORDS-BACKLOG.md K3 to K8)
@@ -144,7 +145,7 @@ let foundBtn = null; const showFoundBtn = () => { foundBtn.hidden = !hasDiscover
 const disc = discoveries(DISCOVERIES, { names: NAMES });
 const globe = cornerButton({ into: $('view'), icon: 'world', says: W.world, label: W.world, buttonClass: 'btn', map: () => { if (busy || performance.now() < guardUntil) return; location.href = '../../world/index.html?from=wild'; } });   // (14 Dec 2026) a double click on the map button over a level lands on the globe in the same corner: the globe waits as the plates do
 globe.el.classList.add('map-globe');
-const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn', label: W.back, says: W.back, map: () => leave() });
+const playCorner = cornerButton({ into: $('play'), buttonClass: 'btn', label: W.back, says: W.back, map: () => { if (playing === RESERVE) leaveReserve(); else leave(); } });
 // the plates that can be pressed: the open plate is the one next press (the shared turning outline); a finished plate can be played again and is quiet
 // (reserve/click.css); a locked plate has no box at all. While a sheet is over the map ("My discoveries", the question of "Start a new game" or the reveal), the plates
 // are out of sight. The small buttons of the map are pressable but never the next press.
@@ -503,7 +504,8 @@ function finishArrival(rec) { busy = false; window.game.arriving = false; if (!m
   // (repairs after the release of 9 December, repair 6, point 36) the last map is held for 3 seconds only on the way back from The River at Dawn;
   // when it shows for any other reason its buttons are there at once
   const st = stageOf(played); notUntil = st === 4 ? performance.now() + 4000 : 0; tagsShow(); holdBar(st >= 8 && backFrom === 7, 3); backFrom = -1;
-  for (const pl of map.plates) pl.key = ''; stylePlates(map); say(florence(played, rec)); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showPlates(true); guardUntil = performance.now() + 600; window.game.mapShown++; music(); showFoundBtn(); try { disc.refresh(); } catch (e) { /* the map plays on */ } }
+  for (const pl of map.plates) pl.key = ''; stylePlates(map); say(florence(played, rec)); requestAnimationFrame(() => requestAnimationFrame(unclutter)); showPlates(true); guardUntil = performance.now() + 600; window.game.mapShown++; music(); showFoundBtn(); try { disc.refresh(); } catch (e) { /* the map plays on */ }
+  if (choicesAfter) { choicesAfter = false; setTimeout(() => { if (free()) showChoices(); }, 1200); } }
 function say(text, hold = 0) { clearTimeout(sayTimer); ui({ step: W.title, say: [text], tray: [], over: '' });
   if (hold) sayTimer = setTimeout(() => { if (playing < 0 && !busy) ui({ step: W.title, say: [florence(played, readRecord())], tray: [], over: '' }); }, hold); }
 
@@ -512,7 +514,19 @@ function quiet(on) { busy = on; document.body.classList.toggle('wd-sheet', on); 
 const free = () => map && playing < 0 && !busy;
 function showFound() { if (!free()) return; if (!m.everComplete()) { closeCaseFile(); myDiscoveries({ id: 'wild', rewards: REWARDS, D: DISCOVERIES, names: NAMES }); return; }   // before the mission is finished it is the book alone, which has its own cover
   quiet(true); myDiscoveries({ id: 'wild', rewards: REWARDS, D: DISCOVERIES, names: NAMES, onDone: () => quiet(false) }); }
-async function startAgain() { if (!free()) return; quiet(true); if (!await askReplay({ id: 'wild', D: DISCOVERIES, keys: KEYS, onReplay: newGame })) quiet(false); }
+async function startAgain(no = () => quiet(false)) { if (!free()) return; quiet(true); if (!await askReplay({ id: 'wild', D: DISCOVERIES, keys: KEYS, onReplay: newGame })) no(); }
+// the three choices of a finished mission, over the living map with nothing on it to press (PART-2-PLAN.md 9.2)
+function showChoices() { quiet(true); window.game.choices = true; const gone = (f) => () => { window.game.choices = false; f(); };
+  finishedChoices({ id: 'wild', D: DISCOVERIES, keys: KEYS, rewards: REWARDS, names: NAMES, onCreate: gone(create), onReplay: gone(newGame), onMap: gone(() => quiet(false)) }); }
+
+// ---- My Nature Reserve (../my-reserve/, PART-2-PLAN.md section 8) in the frame. It is over when the page says that the child has left it, and the round corner button does the same -----
+let reserveOver = null, reserveNight = false;
+function openReserve() { closeCaseFile(); document.body.classList.remove('wd-sheet'); playing = RESERVE; ended = -1; snap = null; reserveNight = false; mute(true); speech.who = null; $('wdsay').hidden = true; if (tidier) tidier.disconnect(); tidier = null;
+  const q = new URLSearchParams(); for (const k of ['fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
+  frame = document.createElement('iframe'); frame.title = ''; frame.allow = 'autoplay'; const f = frame; f.addEventListener('load', () => hearPress(f)); frame.src = `../my-reserve/index.html?${q}`; $('hold').replaceChildren(frame);
+  $('play').classList.remove('whole'); playCorner.close(); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music(); return new Promise((res) => { reserveOver = res; }); }
+function leaveReserve() { if (!reserveOver) return; const go = reserveOver; reserveOver = null; beep(660, 0.08); go(); }
+async function create() { await openReserve(); playing = -1; frame = null; busy = false; showMap(); music(); showChoices(); }
 // a new attempt: the postcard, the badge and the stamp stay (../../explorer/record.js). It begins at Brook Landing with the briefing, without the title and the ride
 function newGame() { document.body.classList.remove('wd-sheet'); busy = false; forgetPics(); played = []; open(0, 'at=landing', true); }
 // a first attempt begins with the offer of Game 0 (once on a device), and then the title, the world map and the ride of level 0
@@ -521,14 +535,16 @@ async function beginGame() { if (m.attempt() > 1) { open(0, 'at=landing', true);
 // ---- the ending, in the shared order (PART-2-PLAN.md section 7). It goes on from the part that was reached ------------------------------------------
 let ending = false, waiting = null; const until = (what) => new Promise((res) => { waiting = { what, res }; });
 async function runEnding() { if (ending) return; ending = true; window.game.ending = true; played = doneOf();
-  // a child who walked the river at dawn before there were rewards has only the reveal to see
-  const all = { debrief: () => { const p = until('debriefed'); open(7, 'seg=debrief', true); return p; },
+  // a child who walked the river at dawn before there were rewards has only the reserve to make and the reveal to see
+  const all = { creative: openReserve,
+    debrief: () => { const p = until('debriefed'); open(7, 'seg=debrief', true); return p; },
     questions: () => { const p = until('asked'); if (playing !== 7) open(7, 'seg=debrief&at=q1', true); return p; },
     reveal: showReveal,
     farewell: () => { const p = until('next'); document.body.classList.remove('wd-sheet'); open(7, 'seg=farewell', true); return p; } };
-  const old = has(7); await closing({ id: 'wild', D: DISCOVERIES, steps: old ? { reveal: showReveal } : all });
+  const old = has(7); await closing({ id: 'wild', D: DISCOVERIES, steps: old ? { creative: openReserve, reveal: showReveal } : all });
   ending = false; window.game.ending = false; document.body.classList.remove('wd-sheet'); busy = false;
-  if (old) { showMap(); music(); } else { levelEnded(7); leave(); } }
+  if (old) { showMap(); music(); showChoices(); } else { levelEnded(7); choicesAfter = true; leave(); } }
+let choicesAfter = false;   // after the farewell the last change arrives on the map, and then the three choices show
 // the postcard and the badge over the map as it stands after The Rescue Plan, with nothing on it to press and no words in the band
 const showReveal = () => new Promise((go) => { playing = -1; ended = -1; if (tidier) tidier.disconnect(); tidier = null; frame = null; app.classList.remove('asleep'); $('play').hidden = true; $('hold').replaceChildren(); mute(false);
   busy = true; document.body.classList.add('wd-sheet'); const list = doneOf().filter((i) => i < 7), rec = readRecord(); if (map) { map.alive.stop(); map.s.g.clear(); }
@@ -568,7 +584,8 @@ function clickPlate(i) { if (playing >= 0 || busy || performance.now() < guardUn
 let playing = -1, frame = null, ended = -1, snap = null, snapList = null, tidier = null;
 function open(i, extra = '', whole = false) { closeCaseFile(); playing = i; ended = -1; snap = readRecord(); snapList = doneOf(); mute(true); speech.who = null; $('wdsay').hidden = true;
   if (i === 0 && QS.get('journey') === 'off' && !extra) extra = 'at=landing';
-  const q = new URLSearchParams(); q.set('next', W.next); for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
+  const q = new URLSearchParams(); q.set('next', i === 6 && !m.isComplete() ? W.goOn : W.next);   // (PART-2-PLAN.md section 6) the plan that wins the final challenge goes on to the ending and not to the map
+  for (const k of ['speed', 'fx', 'plain', 'fps']) if (QS.has(k)) q.set(k, QS.get(k));
   if (QS.has('lspeed')) q.set('speed', QS.get('lspeed'));   // ?lspeed=2 plays the levels (not the map) faster, for checking only
   if (tidier) tidier.disconnect(); tidier = null;
   frame = document.createElement('iframe'); frame.title = LEVELS[i].name; frame.allow = 'autoplay'; const f = frame; f.addEventListener('load', () => { tidy(f); hearPress(f); });
@@ -586,6 +603,7 @@ function leave() { if (playing < 0 || ending) return; if (playing === 6 && ended
     if (!keepTry) { for (const k of PARTS[i]) { if (k in snap) r[k] = snap[k]; else delete r[k]; } writeRecord(r); } }
   playing = -1; backFrom = i; if (tidier) tidier.disconnect(); tidier = null; frame = null; showMap(snap, snapList); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.wildlife) return;
+  if (playing === RESERVE) { if (e.data.part !== 'my-reserve') { if (e.data.wildlife === 'reserve-light') { reserveNight = !!e.data.night; music(); } return; } if (e.data.wildlife === 'left') leaveReserve(); return; }
   const i = byPart(e.data.part); if (i !== playing) return;
   if (ending) { if (waiting && waiting.what === e.data.wildlife) { const w = waiting; waiting = null; w.res(); } return; }   // the ending hears only the word it waits for
   // (backlog plan 8.1, item 4) "Go and check" on the Case Board: its board is already saved; the level of that card opens, and when it ends the board
@@ -598,7 +616,7 @@ const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3
 
 // ---- music ---------------------------------------------------------------------------------------------------------------------------------------
 let heard = false;
-const tune = () => (playing < 0 ? MUSIC.map : MUSIC.levels[playing]);
+const tune = () => (playing < 0 ? MUSIC.map : playing === RESERVE ? (reserveNight ? null : MUSIC.map) : MUSIC.levels[playing]);   // in the child's own reserve the map's piece plays by day, and at night the owl and the river are heard alone
 function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
 const first = () => { if (heard) return; heard = true; setTimeout(() => { music(); if (map && playing < 0) ambience(map.look.name, 'map'); }, 50); };
 addEventListener('pointerdown', first, true);
@@ -608,7 +626,7 @@ document.addEventListener('visibilitychange', () => hush(document.hidden));
 
 // ---- for the script that plays the game through: where things are, so that it can move and press the real mouse ------------------------------------
 const rectMid = (el) => { if (!el || !el.offsetParent) return null; const q = el.getBoundingClientRect(); if (!q.width) return null; return [Math.round(q.left + q.width / 2), Math.round(q.top + q.height / 2)]; };
-window.game = { LEVELS, counts, ending: false, mission: m, folder: () => (frame ? LEVELS[playing].id : ''), mapShown: 0, arriving: false, hold: false, halfway: false, clash: [], lastArrival: 0,
+window.game = { LEVELS, counts, ending: false, mission: m, choices: false, folder: () => (frame ? (playing === RESERVE ? 'my-reserve' : LEVELS[playing].id) : ''), mapShown: 0, arriving: false, hold: false, halfway: false, clash: [], lastArrival: 0,
   record: () => { try { return localStorage.getItem(RECORD); } catch (e) { return 'cannot be read'; } }, list: () => doneOf(),
   get played() { return [...played]; }, get playing() { return playing; }, get ended() { return ended; }, get busy() { return busy; },
   say: () => $('say').innerText.replace(/\s+/g, ' ').trim(),
@@ -644,9 +662,12 @@ function readyBefore(n) { const r = {}; const seen = ['jetty', 'footbridge', 'ri
 const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has('map') ? Math.floor(+QS.get('map')) : NaN;
 if (jump >= 0 && jump < N) { if (!QS.has('keep')) writeRecord(readyBefore(jump)); writeDone(Array.from({ length: jump }, (_, k) => k)); played = doneOf(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
 else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) { writeRecord(readyBefore(mapAt + 1)); writeDone(Array.from({ length: mapAt + 1 }, (_, k) => k)); } showMap(); }
-// ?open=replay, from the Explorer Passport, asks the shared question over the finished map, as "Start a new game" does
-else if (QS.get('open') === 'replay' && m.everComplete()) { showMap(); startAgain(); }
+// from the Explorer Passport: ?open=create opens the child's own reserve and then the three choices; ?open=replay asks the shared question over the finished map
+else if (QS.get('open') === 'create' && m.everComplete()) { played = doneOf(); create(); }
+else if (QS.get('open') === 'replay' && m.everComplete()) { showMap(); startAgain(showChoices); }
 else { played = doneOf(); if (has(6) && rescued(readRecord()) && !m.isComplete()) m.complete(DISCOVERIES);   // a child who won The Rescue Plan before there were rewards (section 6)
   if (endingWaits('wild') || (m.isComplete() && m.stage() === 'farewell')) { setScene(empty); runEnding(); }
+  // a finished mission of which nothing new has been played opens on the three choices (section 9.2)
+  else if (m.everComplete() && (m.isComplete() || (!played.length && !m.briefed()))) { showMap(); showChoices(); }
   else if (!played.includes(0)) { setScene(empty); beginGame(); } else showMap(); }
 start();

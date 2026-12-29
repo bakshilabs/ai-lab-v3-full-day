@@ -437,3 +437,90 @@ The owner's earlier questions (the first sentence about the previous game, Flore
 1. The brief for Blackout Challenge says that lightning "lights the whole room white for an instant". In the picture this made the storm look like a grey day and washed out the rings the child must click, so item 1 makes the strike a flash of cold blue with one bright bolt. Is the owner content with that, or should the room still go white?
 2. Is 1024 by 768 (an iPad held sideways) the smallest screen the games must work on? Several layouts need their own arrangement at that size, as item 10 shows. If the smallest real screen is a laptop at 1280 by 720 or wider, that work can stop.
 3. The words in "Words needed" above have now waited through two rounds. May a Sonnet 5.5 writer be started for them, under the writing rule of 8 December 2026?
+
+---
+
+## Part 2 stage 2: Light Up My Island
+
+Written on 29 December 2026 by a design agent that did not design or build the island. It was judged from the pictures in `pictures/part2-stage2/` (the contact sheet first, then eleven pictures of `b-1366` at full size), from section 8 of `PART-2-PLAN.md`, from "Part 2 stage 2 carried out" in `NOTES.md`, from `WORDS-NEEDED-STAGE-2.md`, and from the code of `../island/main.js`, `../island/island.js` and `../../explorer/finished.js`. Nothing was rendered or played for this judgment. Movement, sound and glow were not judged.
+
+### The four questions
+
+1. **Is it long enough for about nine minutes?** Yes, for a child who likes to build. There are eleven kinds of thing, about ninety squares, twenty-four skies, four colours of light, four roof colours and the view from the jetty, and the fullest island in the pictures is far from the first one. A child who does not like building will be done in three or four minutes, and may leave at any time, which the brief allows.
+2. **Does it need more activities or scenes?** No new scene. It needs three small things: the lights must visibly go low, the roof colours must be easy to find, and the invitation may carry one optional idea to try, which the brief allows where it suits.
+3. **Am I proud of it?** Not yet. The island by day, the full island at night and the jetty are good pictures, and the rules of the land are taught by the glowing squares without a word of telling off. But Florence says things that are not true in four cases, and the owner's first rule is that she never does.
+4. **Am I impressed by the experience?** By the full island at night and by standing on the jetty, yes. By the first night on the starting island, no: "the jars are giving light back" (`16`) and "the lights are low" (`17`) are the same picture, so the one thing the island is meant to show cannot be seen.
+
+### What is good and must not change
+
+The build view and the jetty view; the yellow glowing squares; the four tabs with the open one pressed in and ticked; the used-up Big Wheel and hot rock station tools shown as a picture and a name without a button; "Undo" and "Start again" in the corner; the confirmed "Start again"; the kept world after a reload and from the Explorer Passport; the builder's departures 1 to 13, all of which stand.
+
+### The plan, in order of importance
+
+**Item 1. Florence never says "until the sun or the wind comes back" while the wind is blowing.**
+What is wrong: `20-on-the-jetty-at-night` and `25-start-again-asks` show a strong wind, turning turbines with beads on their lines, and Florence saying the lights are low "until the sun or the wind comes back". After the first storm of a visit the same sentence is said in a storm. It is untrue.
+Decision: the written sentence `W.low` is used only when the sky's wind is "No wind". In every other case of the mood `low` a new sentence, `W.lowAny`, is used, which names no weather (Words needed 1).
+Build this. In `../island/words.js` add `lowAny: ''` to `NEEDED`. In `../island/main.js`, `skyLine`: where it returns `'low'`, return `'low'` when `I.sky.wind === 0`, otherwise `'lowAny'` when `NEEDED.lowAny` is not empty, otherwise `'open'`. `talk()` reads `W[line] || NEEDED[line]`. Add `'lowAny'` to the list in `I.onMood`. Until the writer's sentence arrives the opening sentence stands in that case, because it is true.
+Proof: one picture at night with a strong wind and empty jars, and one in a storm after the first, neither with the words "comes back".
+
+**Item 2. Three more cases where the opening sentence stands in for a missing one.**
+What is wrong: when every jar is full, when there is light to spare and no jar house, and when exactly as much is made as used, Florence repeats "This island is your own…" after a change of the sky (the builder's departure 4). It is true but it answers nothing, and the child has just changed the sky to see an answer.
+Decision: three sentences, one for each case (Words needed 2, 3 and 4). None may say that anything is good, right or better.
+Build this. In `words.js` add `full: ''`, `noJars: ''` and `even: ''` to `NEEDED`. In `main.js`, `skyLine` returns `'full'` for the mood `full` with at least one jar house, `'noJars'` for the moods `spare` and `full` with no jar house, and `'even'` for the mood `even`, each only when its sentence in `NEEDED` is not empty, otherwise `'open'` as now. Add the three to the list in `I.onMood`, and let `I.onMood` also change to them.
+Proof: `island.say()` read in each of the three cases by the play script, and one picture of each.
+
+**Item 3. Low lights must look low.**
+What is wrong: in `16-night-the-jars-give-light-back` and `17-night-the-lights-are-low` the windows and the lamp's pool of light look the same. The square root in `island.js` (the builder's departure 5) lifts a quarter of the light to a half, which the eye reads as full.
+Build this. In `../island/island.js`, in the line that sets `U.uLit.value[k] = Math.sqrt(litNow)`, set it to `0.1 + 0.9 * litNow` (a quarter of the light then shows as about a third). The beacon of the light tower, the lanterns and the pools of light under lamps must follow the same figure; if any of them does not read `uLit`, multiply its brightness by the same figure in the same frame loop. The share of the light itself, and its floor of a quarter, do not change.
+Proof: pictures `16` and `17` taken again and put side by side; at the size of the contact sheet a person must be able to say which is which. If they still cannot, change `0.1 + 0.9 * litNow` to `litNow` and say so in the notes. No light may be fully out.
+
+**Item 4. The replay question is one box, not a box inside a box.**
+What is wrong: `31-the-replay-question` shows the question's paper slip lying on the larger, now empty, paper of the three choices. Two outlines round one sentence breaks the owner's rule on clutter.
+Decision: while the question shows, the paper of the three choices is out of sight, as it already is while "My Discoveries" shows.
+Build this. In `../../explorer/finished.js`, in `finishedChoices`, in the handler of `replay`: set `s.style.visibility = 'hidden'` before `askReplay(...)` is awaited, and set `s.style.visibility = ''` when it answers false. This is a shared file, so the change shows in every game with the three choices; tell the main session so in the report.
+Proof: picture `31` again with one paper slip over the lit city and nothing behind it but the city, and the three choices back after "No, go back".
+
+**Item 5. A house's roof colour can be found.**
+What is wrong: a click on a house changes its roof only when no tool is held. After putting a house down the House tool stays held, so a child who clicks the new house hears a soft sound and nothing happens. No sentence says roofs can change. This is the island's most personal mark and most children will never find it.
+Decision: with the House tool held, a click on a house that stands changes its roof to the next colour, exactly as with no tool. The House tool's sentence is written again to say so (Words needed 5); until then the present sentence stays.
+Build this. In `main.js`, in the canvas `click` handler, in the branch `if (I.tool)`: before the test `i < 0`, if `tool === 'house'` and `o.thing !== undefined` and that thing is a house, call `I.recolour(o.thing)`, then `after(false)`, `I.over(e)` and return. In `words.js` add `whereHouse: ''` to `NEEDED`; `talk()` uses it for the House tool when it is not empty.
+Proof: the play script clicks a standing house three times with the House tool held; `island.read()` shows its `roof` change three times; one picture.
+
+**Item 6. The four colours of light have names.**
+What is wrong: the four round colour buttons have no name for the pointer or for a screen reader (`WORDS-NEEDED-STAGE-2.md`, 1).
+Build this. Nothing but the words (Words needed 6); `main.js` already puts `NEEDED.colours` on the buttons.
+Proof: the `title` and `aria-label` of each button read by the play script.
+
+**Item 7. One optional idea on the invitation.**
+What is wrong: nothing is wrong. The brief allows an optional challenge where it suits, and the island has a natural one: keeping the lights bright through a night with no wind. Without it a child who has put down ten things may not think of trying the sky at all.
+Decision: one sentence under the picture of the invitation, offered and never checked (Words needed 7). Nothing on the island knows whether the child does it, and Florence never refers to it again.
+Build this. In `rewards-data.js`, `creative.challenge` becomes the writer's sentence. Nothing else changes; `invite()` already shows it and makes the picture give way to the words.
+Proof: picture `02-invitation` again at 1366 by 768 and 1280 by 720, with the picture, the sentence and "Start creating" all whole.
+
+**Item 8. Beads close to the eye on the jetty.**
+What is wrong: in `21-on-the-jetty-by-day` the beads of the line from the sun terrace pass close to the eye and are drawn as large pale blobs across the hill and a house.
+Build this. In `island.js`, while the view is the jetty, give the beads a largest drawn size equal to the size a bead has at 30 units from the eye. If the size is set in the city's shared bead material and cannot be capped from the island without changing `../city/things.js`, do not change that file: instead lift the bead lines that pass within 20 units of the jetty's eye from 4 to 7 units above the ground in the jetty view only, and say which was done.
+Proof: picture `21` again with no bead wider than a lamp's head.
+
+**Item 9. Nothing else changes.**
+The empty band beside Florence under the three choices is as section 9.2 of the plan asks and is the same in every game; it is left. The Big Wheel leaning over its neighbours is left. No new tool, tab, view or thing is added.
+
+### Words needed
+
+A separate writer writes these. The builder leaves each place as described until its words arrive. No sentence may say that anything is good, bad, right, wrong, better or worse, and none may say Florence is unsure. Say "click", "light", "jars", "the island". About ninety letters in three lines of Florence's band unless said otherwise; if a clear sentence needs more, the band's text column is made wider, not the sentence shorter.
+
+1. `NEEDED.lowAny` in `../island/words.js`. Florence's band, when the jars are empty and the island uses more light than it makes, in any sky but "No wind" (a breeze, a strong wind or a storm, by day or at night). It says that the jars are empty and that the lights are low because the island is using more than it is making now. It names no weather and promises nothing "comes back".
+2. `NEEDED.full`. Florence's band, when more light is made than used and every jar is full. It says what is so: the jars are full and there is light to spare.
+3. `NEEDED.noJars`. Florence's band, when more light is made than used and the island has no jar house. It says what is so: there is light to spare and no jar to save it in. It does not tell the child to build one.
+4. `NEEDED.even`. Florence's band, when exactly as much light is made as used. It says what is so: the island is making just as much light as it is using, and the jars stay as they are.
+5. `NEEDED.whereHouse`. Florence's band while the House tool is held; it replaces `W.where.house`. It keeps that sentence's meaning (a house can go on any glowing square of meadow or shore, click one) and adds that a click on a house changes the colour of its roof. Up to about 120 letters.
+6. `NEEDED.colours.mint`, `.sky`, `.violet`, `.rose`. The name of each colour of light, one or two words each, shown when the pointer rests on its round button and said by a screen reader.
+7. `creative.challenge` in `rewards-data.js`. One sentence under the picture of the invitation, read as an idea to try and not as a task: whether the child can keep every light on the island bright through a night with no wind. Up to about 90 letters. It must not use "must", "test", "win" or "challenge".
+
+### Checks the builder owes
+
+1. `node --check` on every changed file.
+2. `creative-play.mjs` whole at 1366 by 768 and at 1280 by 720 into a new folder `pictures/part2-stage2-r1/`, with a contact sheet; earlier pictures are not deleted. Plain node commands only; if a command is refused or asks for permission, stop and report.
+3. `part2-check.mjs --only=8,9` at 1280 by 720, because item 4 changes the three choices.
+4. For every item: done and proved with the picture named, or built and waiting for words, or not built, with the figure used in item 3.
+5. A reminder for the main session, not for the builder: `games/ecotown/build.mjs` must copy `power-city/island/`, and item 4 changes a file every game shares.

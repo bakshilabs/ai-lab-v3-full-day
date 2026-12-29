@@ -7,11 +7,13 @@
 //   node debrief-check.mjs skipped   the same with a record in which Plan the Bus Route and Traffic Detective were not played; "Skip the questions" on question 1
 //   node debrief-check.mjs sizes     the whole game at 1024 by 768, 1366 by 768 and 1920 by 1080: the debrief and the three questions
 //   node debrief-check.mjs poor      the debrief with the poor record, and the debrief after Redesign the Street wrote a different street (as when it is played again)
-// It serves docs/redesign on port 8834 and uses the pre-installed Playwright Chromium. It prints each picture, the page errors, any word smaller than 14 pixels,
+// Since Part 2 (28 Dec 2026) the debrief comes after the Street Studio, as a piece of its own (closing.html?seg=debrief), and after the questions Florence says thank you and
+// "Go on" leads to the postcard. The Goal board comes before the debrief and is played by play.mjs.
+// It serves docs/redesign on port 9769 and uses the pre-installed Playwright Chromium. It prints each picture, the page errors, any word smaller than 14 pixels,
 // anything cut off, and any count, tick, cross, star or the words "score", "right" and "wrong" that it finds in the band or over the picture.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
-const MODE = process.argv[2] || 'played', PORT = 8834, BAR = 0 /* 8 Dec 2026: the game has had no bar above a part since 7 Dec (play.mjs uses 0 too), so the window is 1280 by 720 */, out = path.join(here, 'pictures/debrief'); fs.mkdirSync(out, { recursive: true });
+const MODE = process.argv[2] || 'played', PORT = 9769, BAR = 0 /* 8 Dec 2026: the game has had no bar above a part since 7 Dec (play.mjs uses 0 too), so the window is 1280 by 720 */, out = path.join(here, 'pictures/part2/debrief'); fs.mkdirSync(out, { recursive: true });
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => srv.listen(PORT, res));
@@ -42,13 +44,13 @@ async function audit(name) { const r = await F.evaluate(() => { const view = doc
   if (r.small.length) console.log('  SMALL WORDS:', r.small.join(' | ')); if (r.cut.length) console.log('  CUT:', r.cut.join(' | ')); if (r.bad.length) console.log('  PLACE:', r.bad.join(' | ')); if (r.found.length) console.log('  WORDS FOUND:', r.found.join(', '));
   fs.appendFileSync(path.join(out, 'words.txt'), `${name}: ${r.words}\n`); }
 // the whole game at step 7 with its ready-made record; the closing is played with the mouse to the debrief
-async function inGame(w, h) { await page(w, h); await p.goto(`http://localhost:${PORT}/concepts/city-streets/game/index.html?step=7`); await p.waitForFunction(() => window.game && window.game.frame);
-  F = await (await p.waitForSelector('#hold iframe')).contentFrame(); await F.waitForFunction(() => window.part && window.part.G.step === 'ride'); await p.waitForTimeout(6000);
-  await press('Look at the street'); await step('street'); await p.waitForTimeout(1500); await press('Next'); await step('debrief'); }
+async function inGame(w, h) { await page(w, h); await p.goto(`http://localhost:${PORT}/concepts/city-streets/game/index.html?step=7`); await p.waitForFunction(() => window.game && window.game.frame); const SAMPLE = await p.evaluate(() => JSON.parse(localStorage.getItem('citystreets.v1')));
+  await p.goto(`http://localhost:${PORT}/concepts/city-streets/game/rewards/postcard-s.jpg`);
+  await p.evaluate((m) => { localStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, JSON.stringify(v)); }, { 'explorer.v1': { offered: true }, 'citystreets.v1': SAMPLE, 'citystreets.game.v1': 7, 'citystreets.attempt.v1': { n: 1, complete: true, briefed: true, stage: 'debrief' } });
+  await p.goto(`http://localhost:${PORT}/concepts/city-streets/game/index.html`); await p.waitForFunction(() => window.game && window.game.frame); F = await (await p.waitForSelector('#hold iframe[src*="seg=debrief"]')).contentFrame(); await step('debrief'); await p.waitForTimeout(6000); }
 // the closing by itself at the size it has in the game, with this record on the device
 async function alone(w, h, rec) { await page(w, h - BAR); await p.addInitScript((r) => { try { if (r) localStorage.setItem('citystreets.v1', JSON.stringify(r)); else localStorage.removeItem('citystreets.v1'); } catch (e) { /* none */ } }, rec);
-  await p.goto(`http://localhost:${PORT}/concepts/city-streets/opening-and-recap/closing.html`); F = p.mainFrame(); await F.waitForFunction(() => window.part && window.part.G.step === 'ride'); await p.waitForTimeout(6000);
-  await press('Look at the street'); await step('street'); await p.waitForTimeout(1500); await press('Next'); await step('debrief'); }
+  await p.goto(`http://localhost:${PORT}/concepts/city-streets/opening-and-recap/closing.html?seg=debrief`); F = p.mainFrame(); await step('debrief'); await p.waitForTimeout(6000); }
 const record = () => F.evaluate(() => localStorage.getItem('citystreets.v1'));
 
 try {
@@ -62,23 +64,20 @@ try {
     await answer(0); await shot('played-06-q1-other-hint', 600);
     await answer(1); await shot('played-08-q1-second-other-meant-shown', 1300); await press('Next question'); await step('q2'); await shot('played-09-q2-asked');
     await answer(0); await shot('played-10-q2-meant-reward', 1300); await press('Next question'); await step('q3'); await shot('played-11-q3-asked');
-    await answer(2); await shot('played-12-q3-other-hint', 600); const t0 = Date.now(); await press('Go on'); await step('goals'); console.log('  "Go on" reached the Goal board in', Date.now() - t0, 'ms (the cut between views takes about half a second)');
-    await shot('played-13-after-go-on-goal-board', 800); console.log('  quiz in the record:', JSON.parse(await record()).quiz);
-    // the rest of the closing, to the end of the game
-    for (const id of ['safe', 'air', 'hospital']) { const q = await F.evaluate((id) => window.partProject(...window.part.spot('goal', id), document.getElementById('c').getBoundingClientRect()), id); const fb = await (await p.$('#hold iframe')).boundingBox(); await p.mouse.click(q[0] + fb.x, q[1] + fb.y); await p.waitForTimeout(900); }
-    await press('Put these goals on the bridge'); await step('end'); await p.waitForFunction(() => window.game.ended === 6); await shot('played-14-the-end', 1500);
-    console.log('  the record at the end:', await record()); }
+    await answer(2); await shot('played-12-q3-other-hint', 600); const t0 = Date.now(); await press('Go on'); await step('asked'); console.log('  "Go on" reached Florence\'s thank you in', Date.now() - t0, 'ms (the cut between views takes about half a second)');
+    await shot('played-13-after-go-on-thank-you', 800); console.log('  quiz in the record:', JSON.parse(await record()).quiz);
+    await press('Go on'); await p.waitForSelector('.ms-reveal'); await p.waitForTimeout(3000); await p.screenshot({ path: path.join(out, 'played-14-the-postcard.jpg'), type: 'jpeg', quality: 86 }); }
   if (MODE === 'empty') { await alone(1280, 720, null); await shot('empty-01-debrief', 1500); await press("Florence's three questions"); await step('q1'); await shot('empty-02-q1-asked');
     await answer(2); await shot('empty-03-q1-meant', 1300); await press('Next question'); await step('q2'); await shot('empty-04-q2-asked');
     await answer(1); await shot('empty-05-q2-other-hint', 600); await answer(2); await shot('empty-06-q2-second-other', 1300); await press('Next question'); await step('q3'); await shot('empty-07-q3-asked');
-    await answer(1); await shot('empty-08-q3-meant', 1300); await press('Go on'); await step('goals'); await shot('empty-09-goal-board-thanks', 800); console.log('  quiz in the record:', JSON.parse(await record()).quiz); }
+    await answer(1); await shot('empty-08-q3-meant', 1300); await press('Go on'); await step('asked'); await shot('empty-09-thank-you', 800); console.log('  quiz in the record:', JSON.parse(await record()).quiz); }
   if (MODE === 'skipped') { const rec = { goal: 'bus', street: ['walking', 'cars', 'bikes', 'bus', 'trees', 'walking'], shuttle: { passed: ['clear', 'rain'], notPassed: ['dog'], untested: ['fog', 'snow', 'ice', 'dog+rain'] }, rush: { change: 'One more bus instead of forty cars (tried, then taken back)', concert: [] } };
     await alone(1280, 720, rec); await shot('skipped-01-debrief', 1500); await press("Florence's three questions"); await step('q1'); await shot('skipped-02-q1-asked');
-    const t0 = Date.now(); await press('Skip the questions'); await step('goals'); console.log('  "Skip the questions" reached the Goal board in', Date.now() - t0, 'ms'); await shot('skipped-03-after-skip', 800); console.log('  quiz in the record:', JSON.parse(await record()).quiz);
+    const t0 = Date.now(); await press('Skip the questions'); await step('asked'); console.log('  "Skip the questions" reached Florence\'s thank you in', Date.now() - t0, 'ms'); await shot('skipped-03-after-skip', 800); console.log('  quiz in the record:', JSON.parse(await record()).quiz);
     await alone(1280, 720, rec); await press("Florence's three questions"); await step('q1'); await answer(2); await press('Next question'); await step('q2'); await shot('skipped-04-q2-no-detective-record'); await answer(0); await shot('skipped-05-q2-meant', 1300); }
   if (MODE === 'sizes') for (const [w, h] of [[1024, 768], [1366, 768], [1920, 1080]]) { const tag = `size-${w}x${h}`; await inGame(w, h); await shot(`${tag}-debrief`, 1500);
     await press("Florence's three questions"); await step('q1'); await shot(`${tag}-q1`); await answer(2); await shot(`${tag}-q1-meant`, 1300); await press('Next question'); await step('q2'); await shot(`${tag}-q2`);
-    await answer(1); await shot(`${tag}-q2-hint`, 600); await answer(0); await press('Next question'); await step('q3'); await shot(`${tag}-q3`); await answer(1); await press('Go on'); await step('goals'); }
+    await answer(1); await shot(`${tag}-q2-hint`, 600); await answer(0); await press('Next question'); await step('q3'); await shot(`${tag}-q3`); await answer(1); await press('Go on'); await step('asked'); }
   if (MODE === 'poor') { const POOR = { goal: 'cars', detective: { asked: ['cars'] }, route: { stops: ['Shops', 'Crossroads', 'Offices'], servesFarHomes: false }, street: ['walking', 'parking', 'cars', 'cars', 'parking', 'walking'],
       shuttle: { passed: ['clear', 'cones', 'cyclist'], notPassed: ['rain', 'dog', 'crossing', 'dark'], untested: ['fog', 'snow', 'ice'] }, rush: { change: 'Longer green lights on Cross Street', concert: [] } };   // the same as POOR in shelter-poster.js
     await alone(1280, 720, POOR); await shot('poor-01-debrief', 1500);

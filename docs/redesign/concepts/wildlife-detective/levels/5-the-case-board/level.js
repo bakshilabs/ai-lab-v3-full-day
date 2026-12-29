@@ -15,6 +15,8 @@ import { findings, checks, WEIGHS, weighsOf, ASK_ORDER, reasonFor as reasonLine,
 import { pages, point, ghost as showHand } from '../../../instruct/instruct.js';
 import { glass as discGlass, found as discFound } from '../../../discovery/discovery.js';
 import { DISCOVERIES } from '../../reserve/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';
+import { B, openReport, foldedReport } from './report.js';   // the case report (../../game/PART-2-PLAN.md section 5)
 
 const PART = '5-the-case-board', KEY = 'wildlife.v1', AT = QS.get('at'), NEXT = QS.get('next');
 const FRAMED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
@@ -91,6 +93,7 @@ let pinOrder = [];            // card numbers in the order they were pinned
 const stamps = {};            // slip id -> { reason: card number | null }
 let pinTheory = null, asked = null, looked = false, weighs = 0, shown = { hunter: 0, pipe: 0, weed: 0 }, weighed = null, dirty = false, marks = [];
 let step = 'loading', ready = false, reasonFor = null, held = null, presented = 0, tries = 0, endSent = false, mapPressed = false;
+let report = null, folded = null;   // the case report: { seen: a card's number, sentBack, done }; it is written into the record when it is done, and moving the pin keeps it
 const pinnedCount = () => Object.keys(pins).length;
 // The one function from which the heights, the step markers, Florence's sentences, the highest theory and the case are all computed
 // (backlog plan 8.3) the heights come from the shared table: a pin that agrees with it adds the card's whole row, so a card that fits two theories
@@ -129,7 +132,7 @@ function caseWords() { const b = weighed || boardNow(), t = TH[pinTheory], fits 
 function saveRecord() { const b = weighed || boardNow();
   writePart('board', { pins: Object.fromEntries(Object.entries(pins).map(([n, p]) => [n, { ...p }])), order: [...pinOrder], tray: CARD_LIST.filter((c) => !pins[c.n]).map((c) => c.n),
     cards: Object.fromEntries(CARD_LIST.map((c) => [c.n, c.text])), asked: asked ? { ...asked } : null, askedCards: [...askedCards], looked, weighs, heights: Object.fromEntries(THEORIES.map((t) => [t.id, b[t.id].net])),
-    stamps: Object.entries(stamps).map(([slip, v]) => ({ slip, reason: v.reason, words: SL[slip].who + ': ' + SL[slip].text })), pinned: pinTheory, presented: presented > 0, highest: highest(b), tries }); }
+    stamps: Object.entries(stamps).map(([slip, v]) => ({ slip, reason: v.reason, words: SL[slip].who + ': ' + SL[slip].text })), pinned: pinTheory, presented: presented > 0, highest: highest(b), tries, ...(report && report.done ? { report: { seen: report.seen, sentBack: report.sentBack, done: true } } : {}) }); }
 
 // =====================================================================================================================================================
 // The room: the inside of the Ranger Station at 19:30, the cork board on the long wall, the people at both sides of it
@@ -465,7 +468,7 @@ const tool = (kind) => { const b = document.createElement('button'); b.className
     : `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 30 L30 56" class="needle"/><circle cx="30" cy="22" r="14" class="head"/><circle cx="25" cy="17" r="4" class="shine"/></svg><span>${esc(W.pin)}</span>`;
   b.onpointerdown = (ev) => press(ev, { kind, el: b }); b.onclick = (ev) => ev.preventDefault(); b.onpointerenter = () => voice(kind === 'stamp' ? 'chink' : 'leaf'); return b; };
 let weighBtn = null;
-function band(extra = null) { if (document.body.dataset.instruct) return; if (['presenting', 'result', 'weighing', 'loading', 'returning', 'arriving', 'told', 'finished'].includes(step)) return; const say = [], tray = [];
+function band(extra = null) { if (document.body.dataset.instruct) return; if (['presenting', 'result', 'weighing', 'loading', 'returning', 'arriving', 'told', 'finished', 'report'].includes(step)) return; const say = [], tray = [];
   if (step === 'ask') return;
   if (step === 'reason') { ui({ say: extra || [W.whySay], tray: [] }); return; }
   if (!weighed) { if (extra) say.push(...extra); else { if (FOUND.meadow) say.push(W.meadow); say.push(W.start); } if (asked && asked.answer === 'yes' && !extra) say.splice(0, say.length, W.moveIt);
@@ -473,7 +476,7 @@ function band(extra = null) { if (document.body.dataset.instruct) return; if (['
   else { if (extra) say.push(...extra); else if (!validStamps().length) say.push(stampNext ? W.stampSay : boardWords(weighed)); else say.push(W.pinSay); if (dirty && !extra) say.push(W.changed);
     if (!validStamps().length && !stampNext && !extra) { step = 'stamp'; const nb = btn(W.nextW, 'sun ins-next', () => { if (stampNext) return; stampNext = true; chime(); band(); }); nb.dataset.instruct = 'hold'; ui({ say, tray: [nb] }); return; }
     if (!validStamps().length) { step = 'stamp'; tray.push(tool('stamp')); }
-    else { step = pinTheory ? 'ready' : 'choose'; if (!pinTheory) tray.push(tool('pin')); tray.push(tool('stamp')); if (pinTheory) tray.push(btn(W.present, 'sun', () => present())); }
+    else { step = pinTheory ? 'ready' : 'choose'; if (!pinTheory) tray.push(tool('pin')); tray.push(tool('stamp')); if (pinTheory) tray.push(report && report.done ? btn(W.present, 'sun', () => present()) : btn(B.open, 'sun', () => writeReport())); }
     tray.push(btn(W.weighAgain, '', () => weigh(true))); }
   ui({ say, tray }); boardEl.classList.toggle('pinStep', step === 'choose'); }
 
@@ -540,7 +543,25 @@ function liftStamp(id) { if (!stamps[id] || !['stamp', 'choose', 'ready', 'reaso
 
 // ---- the detective's pin ---------------------------------------------------------------------------------------------------------------------------
 function pinOn(id) { pinTheory = id; decide(`pin theory ${id}`); voice('pin'); beep(880, 0.08); pinEl.hidden = false; pinEl.classList.remove('popin'); void pinEl.offsetWidth; pinEl.classList.add('popin'); placeCards();
-  const tc = themEl[id].querySelector('.tcard').getBoundingClientRect(), vr = view.getBoundingClientRect(), w = onBoard(tc.left - vr.left + tc.width / 2, tc.top - vr.top); lookAt(w[0], w[2] + 0.6); murmur(); saveRecord(); step = 'ready'; band(); }
+  const tc = themEl[id].querySelector('.tcard').getBoundingClientRect(), vr = view.getBoundingClientRect(), w = onBoard(tc.left - vr.left + tc.width / 2, tc.top - vr.top); lookAt(w[0], w[2] + 0.6); murmur(); if (folded) folded.set(reportSlips()); saveRecord(); step = 'ready'; band(); }
+
+// ---- the case report (../../game/PART-2-PLAN.md section 5): after the pin, before presenting ----------------------------------------------------------
+// the seen slip: the child's own found card on "Fits" under the pinned theory with the greatest weight for it (the first pinned if two are equal), else the first
+// found card pinned anywhere, else finding 10
+function seenCard() { const found = (n) => CARDS[n] && !CARDS[n].alt; let best = null, w = -Infinity;
+  for (const n of pinOrder) { const p = pins[n]; if (!p || p.theory !== pinTheory || p.strip !== 'fits' || !found(n)) continue; const x = weighsOf(CARDS[n])[pinTheory] || 0; if (x > w) { w = x; best = n; } }
+  return best ?? pinOrder.find(found) ?? 10; }
+const cardPic = (n) => PIC.card[CARDS[n].alt ? `${n}alt` : n] || PIC.card[n];
+const reportSlips = () => [{ row: 'seen', pic: cardPic(report.seen), text: CARDS[report.seen].text }, { row: 'worked', pic: PIC.theory[pinTheory], text: B.worked[pinTheory] }, { row: 'unknown', pic: cardPic(10), text: B.unknown, mark: true }];
+const showFolded = () => { if (!folded) folded = foldedReport(stripEl.tray, reportSlips()); };
+function writeReport() { if (step !== 'ready' || !pinTheory || (report && report.done)) return; if (held) putBack(false); hideNote(); rangerSay.hidden = true; moved('report'); step = 'report'; report = { seen: seenCard(), sentBack: 0, done: false }; ui({ say: [], tray: [] });
+  const done = async (sheet, dim) => { report.done = true; showFolded(); const a = sheet.getBoundingClientRect(), z = folded.el.getBoundingClientRect(); folded.el.style.visibility = 'hidden'; voice('leaf');
+    dim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500 / SPEED, fill: 'forwards' });
+    sheet.animate([{ transform: 'translate(-50%, -50%)' }, { transform: `translate(calc(-50% + ${z.left + z.width / 2 - a.left - a.width / 2}px), calc(-50% + ${z.top + z.height / 2 - a.top - a.height / 2}px)) scale(${z.width / a.width}, ${z.height / a.height}) rotate(-3deg)` }], { duration: 500 / SPEED, easing: 'ease-in-out', fill: 'forwards' });
+    await wait(0.5); folded.el.style.visibility = ''; reportNow.close(); reportNow = null; saveRecord(); step = 'ready'; band([B.done]); };
+  done.nod = async () => { for (const p of Object.values(BODY)) if (p.visible && p.nod) p.nod(); murmur(); };
+  reportNow = openReport({ ov, slips: reportSlips(), onSentBack: (r) => { report.sentBack++; decide(`report: ${r} sent back`); }, onPlaced: (r) => decide(`report: ${r}`), onDone: done }); }
+let reportNow = null;
 
 // =====================================================================================================================================================
 // Presenting the case: the camera turns once to the people, who face the child; Florence reads the case from the board; the people answer
@@ -556,17 +577,17 @@ async function walkPeople(to, sec) { const from = {}; for (const [k, p] of Objec
       const walkDir = Math.atan2(bx - a.x, bz - a.z), moving = Math.hypot(bx - a.x, bz - a.z) > 0.2; let r = moving && k < 0.8 ? walkDir : tr; let d = r - p.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); p.rotation.y += d * Math.min(1, 0.12 + k * 0.3); } });
   for (const [n, p] of Object.entries(BODY)) p.rotation.y = to === PSPOT ? faceCam(to[n][0], to[n][1]) : to[n][2];
   if (to !== PSPOT) { if (angler.sit) angler.sit(true, 0.5); } }
-async function present() { if (!['ready'].includes(step) || !pinTheory || !validStamps().length) return; if (held) putBack(false); hideNote(); moved('present');
+async function present() { if (!['ready'].includes(step) || !pinTheory || !validStamps().length || !(report && report.done)) return; if (held) putBack(false); hideNote(); moved('present');
   if (dirty || !weighed) { await weigh(true); step = 'ready'; }
   step = 'presenting'; ui({ say: [], tray: [] }); presented++; const sec = presented > 1 ? 1.5 : 3; waited(sec);
   // (plan round 2, item 4) from the start of presenting, nothing on the board is yellow and the stamp cannot be lifted (level.css, .cboard.away)
   boardEl.classList.add('away'); await closing();
   for (const p of Object.values(BODY)) p.visible = true;
   await Promise.all([walkPeople(PSPOT, sec * 0.95), camGo(PRES, sec)]);   // (8 Dec 2026) the people have arrived before the result
-  const b = weighed, hi = highest(b), ok = hi.includes(pinTheory); step = 'result'; saveRecord(); if (ok) discFound(DISCOVERIES, 'board.case', { at: [innerWidth / 2, innerHeight * 0.4] }); chime(); setTimeout(() => beep(392, 0.6, 'sine', 0.04), 120);
+  const b = weighed, hi = highest(b), ok = hi.includes(pinTheory); step = 'result'; saveRecord(); if (ok && report.sentBack <= 1) discFound(DISCOVERIES, 'board.case', { at: [innerWidth / 2, innerHeight * 0.4] }); chime(); setTimeout(() => beep(392, 0.6, 'sine', 0.04), 120);
   ui({ say: [caseWords()], tray: [] });
   await wait(0.9);
-  rangerSay.innerHTML = `<b>The ranger</b><p>${esc(ok ? W.rangerYes : W.rangerNo(TH[pinTheory].name, TH[hi[0]].name))}</p>`; rangerSay.hidden = false; layout(); ranger.face('smile'); if (ok) { angler.nod(); setTimeout(() => angler.nod(), 900); ranger.wave && ranger.wave(); } else ranger.nod();
+  rangerSay.innerHTML = `<b>The ranger</b><p>${esc(ok ? W.rangerYes : W.rangerNo(TH[pinTheory].name, TH[hi[0]].name))}</p>`; speakable(rangerSay); rangerSay.hidden = false; layout(); ranger.face('smile'); if (ok) { angler.nod(); setTimeout(() => angler.nod(), 900); ranger.wave && ranger.wave(); } else ranger.nod();
   await wait(0.6); const last = FRAMED && NEXT ? NEXT : W.map;
   // (the brief: when the pinned theory is the highest there is one button only; otherwise "Move my pin" and the last button)
   ui({ say: [caseWords()], tray: ok ? [btn(last, 'sun', goMap)] : [btn(W.movePin, 'sun', () => backToBoard(true)), btn(last, 'sun', goMap)] });
@@ -620,6 +641,7 @@ s.tick = (t, dt) => { R.tick(t, dt); if (midLamp) midLamp.intensity = 0; tickLea
 setScene(s); start();
 window.addEventListener('resize', () => { lastKey = ''; });
 window.wild = { get step() { return step; }, endArrive: () => arriveEnd && arriveEnd(), tryCard: () => tellTryCard, get ready() { return ready; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts, decisions: decisionLog,
+  get report() { return report ? { ...report } : null; },
   florence: () => $('say').innerText, ranger: () => (rangerSay.hidden ? '' : rangerSay.innerText), heights: () => ({ ...shown }), board: () => ({ pins: { ...pins }, stamps: JSON.parse(JSON.stringify(stamps)), pinTheory, weighed: weighed ? Object.fromEntries(THEORIES.map((t) => [t.id, weighed[t.id].net])) : null }),
   cards: () => CARD_LIST.map((c) => ({ n: c.n, text: c.text, alt: !!c.alt })), found: FOUND, get weighTook() { return weighTook; },
   // (plan round 2, item 4) which sizes the board took, whether everything fitted, and who is drawn
@@ -668,6 +690,7 @@ function restoreBoard(B0) { rangerSay.hidden = true;
   if (weighs > 0 && pinnedCount()) { weighed = boardNow(); for (const t of THEORIES) shown[t.id] = weighed[t.id].net; }
   for (const st of Array.isArray(B0.stamps) ? B0.stamps : []) if (st && SL[st.slip]) { stamps[st.slip] = { reason: st.reason != null && CARDS[st.reason] && reasonHolds(st.slip, st.reason) ? st.reason : null }; const e = slipEl[st.slip]; e.classList.add('stamped'); e.querySelector('.print').hidden = false; }
   if (B0.pinned && TH[B0.pinned] && weighed) { pinTheory = B0.pinned; pinEl.hidden = false; }
+  if (B0.report && B0.report.done && pinTheory) { report = { seen: CARDS[B0.report.seen] ? +B0.report.seen : 10, sentBack: +B0.report.sentBack || 0, done: true }; showFolded(); }
   if (G) { const g = G; G = null; layoutBoard(g.w, g.h); } drawMoved(); placeCards();
   const onward = () => (!weighed ? 'pin' : !validStamps().length ? 'stamp' : pinTheory ? 'ready' : 'choose');
   if (B0.presented && weighed && pinTheory) { step = 'finished'; presented = 1; endSent = true;
@@ -685,7 +708,7 @@ requestAnimationFrame(() => requestAnimationFrame(async () => {
   // (backlog plan 8.1, items 2 and 3) the cards arrive from the case file, then three pages
   if (!AT || AT === 'arrive' || AT === 'told') { step = 'arriving'; await arrive(); await tellBoard(); }
   step = 'pin'; ready = true; counts.firstAction = Math.round(performance.now() / 100) / 10;
-  rangerSay.innerHTML = `<b>The ranger</b><p>${esc(W.ranger)}</p>`; rangerSay.hidden = false; layout(); setTimeout(() => { if (step === 'pin' && !weighed) { rangerSay.hidden = true; } }, 7000);
+  rangerSay.innerHTML = `<b>The ranger</b><p>${esc(W.ranger)}</p>`; speakable(rangerSay); rangerSay.hidden = false; layout(); setTimeout(() => { if (step === 'pin' && !weighed) { rangerSay.hidden = true; } }, 7000);
   ranger.wave && ranger.wave(); band();
   if (!AT || AT === 'pin') return;
   if (AT === 'pictures') { ov.innerHTML = `<div class="picsheet">${Object.entries({ ...PIC.card, ...Object.fromEntries(Object.entries(PIC.theory).map(([k, v]) => [`theory-${k}`, v])) }).map(([k, u]) => `<figure><img src="${u}"><figcaption>${k}</figcaption></figure>`).join('')}</div>`; return; }
@@ -695,5 +718,5 @@ requestAnimationFrame(() => requestAnimationFrame(async () => {
   pinIt(SAMPLE.filter((p) => String(p[0]) !== QS.get('drop'))); if (AT === 'pinned') return;   // (?drop=N leaves card N in the tray, for the before-and-after proof of one pin)
   await weigh(false); if (AT === 'weighed') return;
   stampSlip('pike'); if (AT === 'reason') return; chooseReason(3); if (AT === 'choose') return;
-  pinOn('weed'); if (AT === 'present' || AT === 'result') present();
+  pinOn('weed'); if (AT === 'report') { writeReport(); return; } if (AT === 'pin-on') return; report = { seen: 10, sentBack: 0, done: true }; showFolded(); band(); if (AT === 'present' || AT === 'result') present();
 }));

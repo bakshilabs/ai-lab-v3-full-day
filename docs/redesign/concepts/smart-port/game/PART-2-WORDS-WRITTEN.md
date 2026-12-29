@@ -155,3 +155,31 @@ Written for the "Words needed" section of `PART-2-PLAN.md` in this folder. Every
 
 **B-say-look.** Florence’s band in the quay view.
 > This is your dock, seen from the quay.
+
+## Stage 2 review additions
+
+Written for "Words needed" in the section "Part 2 stage 2: Port Builder" of `PROUD-PLAN.md`. R-invite here replaces the R-invite above.
+
+**R-invite.** Florence’s band on the invitation.
+> The East Dock is new and yours to lay out. A few pieces are there already, which you can change or take away. Nothing here is tested.
+
+**B-look-next.** The new button in the quay view.
+> Next place
+
+**B-say-none-left.** Florence’s band after a click on a plain tool with every piece on the dock.
+> All of these pieces are on the dock already. Take one away, and you can put it somewhere else.
+
+**B-say-no-room.** Florence’s band after a click on a plain tool that no free square can take.
+> There is no free place for this piece just now. A ship needs a long stretch of quay to itself. Take a berth away to make room.
+
+**B-colour-1.** Name of the first colour button (`#ec6a52`).
+> Red
+
+**B-colour-2.** Name of the second colour button (`#1f9a96`).
+> Blue-green
+
+**B-colour-3.** Name of the third colour button (`#7f5ac2`).
+> Purple
+
+**B-colour-4.** Name of the fourth colour button (`#2c5aa8`).
+> Dark blue

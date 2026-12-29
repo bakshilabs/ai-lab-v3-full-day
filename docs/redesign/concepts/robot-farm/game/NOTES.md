@@ -265,3 +265,49 @@ Stage 1 of `PART-2-PLAN.md` (rewards and ending) was built on 27 December 2026 b
 - The supper's own `play.mjs --ending` passed the whole ending with and without a stamp; it then stopped while loading the third of its short starts, which `part2-check.mjs` proves instead.
 - Two older faults were found and put right. In question 2 the tags of the small plants were painted outside their pictures, so the child could not see them (`quiz.js`). In `play.mjs` the presses on Weed Hunt's second row landed on the leaves of the first row, so in these pictures Digby does worse than the tags the script meant (3 of 18 at the end); the script now presses higher, which was tried in the level alone, and the whole play was not run again.
 - One contact sheet of the changed parts is `pictures/part2-stage1/sheet.jpg`. Sound, smooth movement and glow need a person to judge.
+
+## Part 2 stage 2 carried out
+
+My Robot Farm (sections 7, 8 and 9 of `PART-2-PLAN.md`) is built in `../my-farm/` and joined to the game.
+
+**What is where.**
+- `my-farm/patch.js` is the place: the patch, the plants, tags, robot, hats, eight farm things, rain, the run, the two views and the picking. It has no buttons and no words, so `rewards/shoot.js` can use it for the invitation's picture. The ground, shade, tags, flags and sticks were copied from Weed Hunt; nothing of Weed Hunt is imported or changed.
+- `my-farm/main.js` is the page: the tray, the pointer, the card and the shared `creativeFrame()` and `invite()`. `words.js` holds every word, `icons.js` the small pictures, and `sample.js` a full sample world for checks (`?world=full`) and for the picture.
+- `farm/robots.js` has one new option, `trim`. Without it every robot is as before.
+- `game.js` has the creative step of the ending, the sign, the three choices, `?open=create`, and the round map button over My Robot Farm. `rewards-data.js` has the `creative` entry, and `robot` is out of `CREATIVE_WAITS`.
+
+**Figures.** The hats stand above the middle of each head at 0.405 (Pip), 0.345 (Digby), 0.345 (Fern) and 0.365 (Drip); the plan's figures sank them into the rounded heads. The lamp, and Pip's camera eye, stand on the hat, so that the lamp's answer can still be seen. The build view looks at z 20.35 with a field of view of 41.5, so that the southern row of things is whole.
+
+**Chosen, where the plan was open.**
+- After a run, a click on a plant that the robot saw shows its card. A click on any other plant still lifts it out, and a drag moves any plant.
+- A plant that is moved takes its tag with it. A plant that is lifted out loses its tag.
+- Digby rolls over the row. The other three robots roll half a metre beside it, because they cannot straddle a plant.
+- The farm's own crops and bean canes that would stand among the two rows of things are folded away, in this page only.
+- During a run only "Stop the robot" can be pressed. "Undo" and "Start again" are away until the robot is back.
+- When the child opens My Robot Farm from its sign, leaving gives the map. From the three choices or the Passport, leaving gives the three choices.
+- On a finished farm whose new attempt was left at its title, "Go to the map" shows every sign open, as section 8.3 says.
+- The sign of My Robot Farm has no tick, because nothing in it is finished or unfinished.
+
+**Checks.** `creative-play.mjs` plays everything with the mouse, and it is also My Robot Farm's own play script (check 8 and T12). `part2-check.mjs` has check 7 and now meets the three choices. `play.mjs` plays a short visit in the ending. `creative-play.mjs` takes `--parts=`, `--plain` and `--gap=`, because a machine without a graphics card needs a second or more for one drawing; with `--plain` its pictures have no glow. `play.mjs` takes QUERY for the same reason. Results on 28 December 2026: `creative-play.mjs` passed at 1280 by 720 and at 1366 by 768 with no page error and no missing file (the runs `a3` and `b1` hold every part and report one problem each, a fault of the script and not of the game, which `c1280` and `c1366` play again and pass); `part2-check.mjs` passed with 0 problems (`check1`); `play.mjs --from 6 --to 6` passed with 0 problems (`play3`), from the farm map through My Robot Farm and the whole ending to the three choices and the map; levels 0 to 5 were not played again, because nothing in them changed. `done-agree.mjs` and `passport/ready.mjs --check` pass. The pictures are in `pictures/part2-stage2/`, and `sheet.jpg` there is the contact sheet.
+
+**Not done.** Three sets of words are missing (`WORDS-NEEDED-STAGE-2.md`): the card's sentence when two examples are equally close, the name of the "no hat" button, and the names of the colours and emblems. `games/ecotown/build.mjs` copies a list of folders for Robot Farm (`games46`, line 120), and `my-farm` must be added to that list before the site is built again; the builder may not change that file. Sound, music and smooth movement have not been judged by a person.
+
+## Part 2 stage 2 review carried out
+
+The section "Part 2 stage 2: My Robot Farm" of `PROUD-PLAN.md` was carried out on 28 December 2026, in its order. Every new sentence is copied from "Stage 2 additions" and "Stage 2 review additions" of `PART-2-WORDS-WRITTEN.md`.
+
+1. **The sentence for two equally close examples: done.** `NEEDED.eyeTie` holds the version of "Stage 2 review additions".
+2. **Readable pictures on the card: done,** with `shadeK` 0.68. The colours of all seven plants in all three places, and of a tomato in four lights, were compared before and after without `shadeK` and are exactly the same, so every level paints as before. `weed-hunt-card.jpg` shows Digby's card.
+3. **The card below the plants, with two rings: done differently.** At 132 pixels the card still lay over the southern row at 1280 by 720, so the pictures are 116 pixels, as the plan allows. That was not enough either, because the labels of item 9 make the card taller. The card therefore also has less space inside it (8 pixels above and below), stands 6 pixels from the bottom of the picture and not 18, and has picture columns of 150 pixels, so that the second title stays on two lines. It now begins just below the southern row's rings. The sizes in `my-farm.css` need `!important`, because the card's own style is added to the page later.
+4. **The shaded side: done as written, and not met.** With 2.8 and `0.1 * high` the shaded block went from 18.8 to 20.3, and the sunlit block from 69.8 to 73.8. With the last values that the plan allows, 3.4 and `0.15 * high`, which are in the game now, the shaded block is 21.0 and the sunlit block 76.5. The plan asks for 55 to 85 in the shade. The soil's own colour in the shade is very dark, so more of this light hardly lifts it; another way needs a design decision.
+5. **A click after a run takes no example away: done.** `p.hop(cell)` is new. The small button shows after every run and says "Take the flags away" while no plant is on the heap. `creative-play.mjs` proves the click on a tagged plant.
+6. **The basket: done.** The dark handle is there, but from above the eggs and the pale rim are what is seen first.
+7. **Flags and rings of sticks: done.**
+8. **The pictures of the plants: done.**
+9. **Where each plant stood: done.** The tag beside the second picture and the line between the pictures were moved up by the height of the label, so that they stay beside the pictures.
+10. **The child's robot on the sign: done.** `PAINTS` is in `icons.js`; `game.js` draws the sign again each time the map is shown. The head is 40 by 34 and the sign is still 56 high. Pip's orange parts are small at that size.
+11. **The names under the pointer: done** for the "No hat" button, the six colours and the four emblems. The script reads the names of all 18 buttons.
+
+**Seen in the pictures, and left.** On a card for a tie only one of the two equally close examples is shown, without its tag, as before. In Weed Hunt the dashed rings lie over Digby's card; that file was not changed. The invitation's picture was not made again, so it does not show the larger flags.
+
+**Checks.** `creative-play.mjs` passed whole at 1280 by 720 with 0 problems (`pictures/part2-stage2-r1/play-1280/`). At 1366 by 768 (`play-1366/`) every tool, run and card passed, and then the script missed the sign on the swaying farm map, a fault of the script; it now looks the sign up again before each move, and part 3 was played again and passed with 0 problems (`play-1366-part3/`). No run had a page error or a missing file. The contact sheet is `pictures/part2-stage2-r1/sheet.jpg`. The plays ran with `--plain --gap=2000`, so there is no glow in the pictures. Sound and smooth movement have not been judged by a person. `my-farm` is now in the folders that `games/ecotown/build.mjs` copies (another agent added it).

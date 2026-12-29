@@ -299,3 +299,8 @@ Written for the "Words needed" section of `PART-2-PLAN.md`. Every text in a bloc
 
 **P-say-gift.** Florence’s band at the first delivery.
 > Your gift will stay here.
+
+## Stage 2 review additions
+
+**P-say-pads-move.** Florence’s band in the pads view, when no ring glows, and once after the first pad is put down.
+> You can click a pad to take it away, or drag it to another place.

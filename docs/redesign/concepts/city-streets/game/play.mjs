@@ -7,22 +7,25 @@
 //   node play.mjs --out pictures/check   saves the pictures in another folder
 //   node play.mjs --most             also keeps, for each step, a picture of the screen with the most things that can be pressed (pictures/revision-dec8/most-buttons/)
 // The seven steps are: 1 the opening, 2 Traffic Detective, 3 Build the Bus Network, 4 Redesign the Street, 5 the Shuttle Test, 6 Morning Rush, 7 the closing.
-// It serves docs/redesign on port 8818 and stops that server at the end. It uses the pre-installed Playwright Chromium (do not install Playwright).
+// It serves docs/redesign on port 9768 (--port gives another) and stops that server at the end. It uses the pre-installed Playwright Chromium (do not install Playwright).
 // The window is 1280 by 720. Since 7 Dec 2026 the game has no bar above a part (its controls are in the round corner button), so every part fills the window.
 // Every press is made with the mouse at the place where the thing is drawn (7 Dec 2026), never by calling click() inside the page, because pressable things now
 // move while they wait and a real child presses them with the mouse.
+//   node play.mjs --size 1366x768 another window (1280 by 720 unless it is given)
+// Since Part 2 (28 Dec 2026) it plays the new order: the offer of Game 0 passed over, "Start", the journey, the briefing card, the seven parts, the invitation, three
+// changes in the Street Studio and one walk to school, the debrief, the three questions, the reveal, the farewell and the three choices.
 //   careless.mjs plays each part carelessly (random presses, the corner button), and going back into a part from the start screen
 // The click sequences were taken from the parts' own play scripts on 30 Nov 2026, without their holds and their pictures in between. If a part's buttons
 // are renamed, the step that uses them here stops, says what it was waiting for, saves "failed.jpg", and the script ends.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
-const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..');
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.resolve(here, '../../..'), PRE = fs.existsSync(path.join(root, 'eco-town')) ? '/eco-town' : ''; // SITE_ROOT=<games/ecotown/dist> plays the built site
 const args = process.argv.slice(2), opt = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
-const SPEED = +opt('--speed', 1) || 1, FROM = Math.max(1, Math.min(7, +opt('--from', 1) || 1)), TO = Math.max(FROM, Math.min(7, +opt('--to', 7) || 7)), out = path.resolve(here, opt('--out', 'pictures/play')), PORT = 8818, LONG = 900000, BAR = 0;
+const SPEED = +opt('--speed', 1) || 1, FROM = Math.max(1, Math.min(7, +opt('--from', 1) || 1)), TO = Math.max(FROM, Math.min(7, +opt('--to', 7) || 7)), out = path.resolve(here, opt('--out', 'pictures/play')), PORT = +opt('--port', 9768), [WIDE, HIGH] = opt('--size', '1280x720').split('x').map(Number), LONG = 900000, BAR = 0;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (process.env.SITE_ROOT && !q.url.startsWith("/api/")) console.log("MISSING FILE", q.url); r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res, rej) => { srv.once('error', rej); srv.listen(PORT, res); });
 fs.mkdirSync(out, { recursive: true });
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 + BAR }, deviceScaleFactor: 1 });
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: WIDE, height: HIGH + BAR }, deviceScaleFactor: 1 });
 let errors = 0, pictures = 0, now = 'the start screen'; p.setDefaultTimeout(LONG);
 p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', `(${now})`, e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE ERROR', `(${now})`, m.text()); } });
 // ---- 8 Dec 2026 (owner's revision): a quiet watch in every page and frame. For each screen (known by Florence's first words) it notes how many things that can be
@@ -44,7 +47,7 @@ const mostIv = setInterval(mostTick, 2000);
 const t0 = Date.now(), mins = () => `${((Date.now() - t0) / 60000).toFixed(1)} min`;
 const finish = async (code = 0) => { clearInterval(mostIv); await printWatch(p.mainFrame(), 'the game page'); console.log(`DONE: ${pictures} pictures, ${errors} page errors, ${mins()}`); await b.close(); srv.close(); process.exit(code || (errors ? 1 : 0)); };
 const shot = async (name) => { const file = path.join(out, `${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 180000 }); pictures++; console.log(`${name}.jpg`, Math.round(fs.statSync(file).size / 1024), 'KB,', mins()); };
-const record = () => p.evaluate(() => window.game.record());
+const record = () => p.evaluate(() => window.game.record()), ledger = () => p.evaluate(async () => { const { discoveries } = await import('../../discovery/discovery.js'), { DISCOVERIES } = await import('../district/discoveries.js'), d = discoveries(DISCOVERIES); return `${Math.round(d.share() * 100)}: ${localStorage.getItem(DISCOVERIES.key)}`; });
 
 // ---- the part that is being played: its frame, and the helpers that every step uses --------------------------------------------------------------
 let F = null, OFF = [0, BAR];                                             // the frame of the part, and where its top left corner is on the page
@@ -112,7 +115,7 @@ const PLAY = [
     await press('Change the street'); await pause(2600); await lay('walking', 0); await pause(1500); await lay('trees', 1); await lay('cars', 2); await lay('cars', 3); await lay('bus', 4); await lay('walking', 5); await pause(900); await runIt();
     await press('Ask Florence'); await pause(1800); await press('the air stays cleanest'); await pause(400); await press('Ask Florence'); await phase('laid'); await pause(600); await runIt();
     await press('Ask again'); await pause(600); await press('the most people get through'); await pause(400); await press('Ask Florence'); await phase('laid'); await pause(600); await runIt();
-    await press('Keep a street'); await pause(1800); const mine = await F.evaluate(() => window.part.state.runs.slice(-5).findIndex((q) => q.key === 'mine')); await hit(`[data-keep="${mine}"]`); await pause(1800);
+    await press('Keep a street'); await pause(1800); const mine = await F.evaluate(() => window.part.state.runs.slice(-5).findIndex((q) => q.key === 'mine')); await hit(`[data-keep="${mine}"]`); await phase('shelter'); await pause(1500); await tap('shelter', 1); await phase('crossing'); await pause(1500);
     await tap('crossing', 1); await pause(2400); await hit('.sw[data-c="1"]'); await pause(900); await press('Finish the street'); await phase('end'); } },
   // 5 the Shuttle Test: the clear road, six situations set up by hand, five practice sets and retests, two mixed tests, the plate and the first ride
   { name: 'shuttle-test', ready: () => until(() => window.trial && window.trial.cur), play: async () => {
@@ -153,25 +156,39 @@ const PLAY = [
     const step = (name) => until((name) => window.part.G.step === name && !window.part.busy, name);
     const tap = async (name, id) => mouse(await F.evaluate(([name, id]) => window.partProject(...window.part.spot(name, id), document.getElementById('c').getBoundingClientRect()), [name, id]), 700);
     console.log('  the closing built the district at better =', await F.evaluate(() => window.part.better));
-    await pause(2500); await click('Look at the street'); await step('street'); await pause(1800); await click('Next'); await step('debrief'); await pause(1800);
-    // the Mission Debrief and Florence's three questions (7 Dec 2026): the answer Florence was looking for each time, then "Next question" and "Go on"
-    await click("Florence's three questions"); for (const [k, right] of [[1, 2], [2, 0], [3, 1]]) /* the answers Florence is looking for since 10 Dec 2026 (../QUIZ-RETHINK.md) */ { await step(`q${k}`); await pause(900); await css(`.dq-q .dq-ans:nth-child(${right + 1})`); await pause(1500); await click(k < 3 ? 'Next question' : 'Go on'); }
+    await pause(2500); await click('Look at the street'); await step('street'); await pause(1800); await click('Next');
     await step('goals'); await pause(1500); for (const id of ['safe', 'air', 'hospital']) { await tap('goal', id); await pause(900); }
-    await click('Put these goals on the bridge'); await step('end'); } },
+    await click('Put these goals on the bridge'); await step('set'); } },
 ];
 
+// ---- the ending, from the goals on the bridge to the three choices (PART-2-PLAN.md, sections 7 and 8) --------------------------------------------------
+const theFrame = async (has) => { await p.waitForFunction((has) => { const f = document.querySelector('#hold iframe'); return f && f.src.includes(has); }, has); const el = await p.waitForSelector('#hold iframe'); F = await el.contentFrame(); const box = await el.boundingBox(); OFF = [box.x, box.y]; };
+async function ending() { now = 'the ending'; await click('Go on'); await theFrame('street-studio'); await until(() => window.studio && document.querySelector('.ms-inviting')); await pause(2500); await shot('8a-the-invitation');
+  await click('Start creating'); await until(() => window.studio.S.ready); await pause(3000); await shot('8b-the-street-studio');
+  const at = async (name, i) => mouse(await F.evaluate(([a, i]) => window.studio.project(...window.studio.at(a, i)), [name, i]), 120);
+  await css('[data-tab="extras"]'); await css('[data-tool="bench"]'); await at('spot', 1); await css('[data-tool="tub"]'); await at('spot', 3); await css('[data-tool="bunting"]'); await at('bunting', 1); await pause(1500); await shot('8c-three-changes');
+  await css('[data-act="walk"]'); await until(() => window.studio.S.p && window.studio.S.p.x > -36); await shot('8d-the-walk-to-school'); await until(() => window.studio.S.mode === 'build'); await pause(800); await css('[data-act="leave"]');
+  await theFrame('seg=debrief'); await until(() => window.part && window.part.G.step === 'debrief'); await pause(2500); await shot('9a-the-mission-debrief'); await click("Florence's three questions");
+  for (const [k, right] of [[1, 2], [2, 0], [3, 1]]) /* the answers Florence is looking for since 10 Dec 2026 (../QUIZ-RETHINK.md) */ { await until((k) => window.part.G.step === `q${k}`, k); await pause(1500); await shot(`9b-question-${k}`); await css(`.dq-q .dq-ans:nth-child(${right + 1})`); await pause(1500); await click(k < 3 ? 'Next question' : 'Go on'); }
+  await until(() => window.part.G.step === 'asked'); await pause(1200); await shot('9c-after-the-questions'); await click('Go on');
+  await p.waitForSelector('.ms-reveal'); await p.waitForTimeout(5000); await shot('9d-the-postcard-and-the-badge'); const stamped = await p.evaluate(() => window.game.mission.stamped()); console.log('  the stamp:', stamped);
+  if (stamped) { await pageClick('Go on'); await p.waitForSelector('.ms-turn.over'); await p.waitForTimeout(4000); await shot('9e-the-fact'); }
+  await p.waitForSelector('#tray .btn.next'); await pageClick(await p.evaluate(() => document.querySelector('#tray .btn.next').textContent.trim()));
+  await theFrame('seg=farewell'); await until(() => window.part && window.part.G.step === 'open'); await pause(3000); await shot('9f-the-farewell'); await has('Back to the start screen'); await pause(600); await shot('9g-the-end-of-the-farewell'); await click('Back to the start screen');
+  await p.waitForFunction(() => window.game.choices && window.game.step === -1); await p.waitForTimeout(6000); await shot('9h-the-three-choices'); }
+
 try {
-  const base = `http://localhost:${PORT}/concepts/city-streets/game/index.html?fx=on&speed=${SPEED}`;
-  if (FROM === 1) { await p.goto(base); await p.waitForFunction(() => window.game && window.game.home); await p.waitForTimeout(8000); await shot('0-start-screen'); await pageClick('Start');
+  const base = `http://localhost:${PORT}${PRE}/concepts/city-streets/game/index.html?fx=on&speed=${SPEED}`;
+  if (FROM === 1) { await p.goto(base); await p.waitForFunction(() => window.game && window.game.home); await p.waitForTimeout(8000); { const q = await (await p.waitForFunction(() => { const x = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Go to City Streets'); if (!x) return null; const r = x.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })).jsonValue(); await shot('0-the-offer'); await p.mouse.click(q[0], q[1]); } await p.waitForTimeout(3000); await shot('0-start-screen'); await pageClick('Start');
     now = 'the journey'; await p.waitForFunction(() => window.game.journey, null, { timeout: LONG }); const jf = await (await p.waitForSelector('#hold iframe')).contentFrame(); await jf.waitForSelector('button:text-is("Set off for City Streets")', { timeout: LONG }); await p.waitForTimeout(6000); await shot('0b-the-journey-map');
-    { const q = await (await jf.waitForFunction(() => { const x = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Set off for City Streets'); const r = x.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })).jsonValue(); const fb = await (await p.$('#hold iframe')).boundingBox(); await p.mouse.click(q[0] + fb.x, q[1] + fb.y); } console.log('  the journey has set off'); await p.waitForFunction(() => !window.game.journey && window.game.step === 0 && document.querySelectorAll('#hold iframe').length === 1, null, { timeout: LONG }); console.log('  the journey has handed over to part 1,', mins()); }
+    { const q = await (await jf.waitForFunction(() => { const x = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Set off for City Streets'); const r = x.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })).jsonValue(); const fb = await (await p.$('#hold iframe')).boundingBox(); await p.mouse.click(q[0] + fb.x, q[1] + fb.y); } console.log('  the journey has set off'); await p.waitForSelector('.brief-go'); await p.waitForTimeout(3000); await shot('0c-the-briefing'); { const q = await p.locator('.brief-go').boundingBox(); await p.mouse.click(q.x + q.width / 2, q.y + q.height / 2); } await p.waitForFunction(() => !window.game.journey && window.game.step === 0 && document.querySelectorAll('#hold iframe').length === 1, null, { timeout: LONG }); console.log('  the journey has handed over to part 1,', mins()); }
   else await p.goto(`${base}&step=${FROM}`);
   for (let i = FROM - 1; i < TO; i++) { const S = PLAY[i], tag = `${i + 1}`; now = `step ${tag}, ${S.name}`; console.log(`STEP ${tag}: ${S.name}, ${mins()}`);
     await enter(i); mostStep = i; mostN = 0; await S.ready(); await p.waitForTimeout(6000); console.log('  the record as the step begins:', await record()); await shot(`${tag}a-${S.name}-start`);
-    await S.play(); await ended(i); await pause(2500); await shot(`${tag}b-${S.name}-end`); console.log('  the record as the step ends:', await record());
+    await S.play(); await ended(i); await pause(2500); await shot(`${tag}b-${S.name}-end`); console.log('  the record as the step ends:', await record()); console.log('  the discoveries:', await ledger());
     await printWatch(F, `step ${tag}`); mostStep = -1;
     console.log('  buttons on the last screen:', await F.evaluate(() => [...document.querySelectorAll('button')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.textContent).join(' | ')));
     if (i < 6 && i + 1 < TO) await click(S.next || 'Go on to the next part'); }
-  if (TO === 7) { now = 'back at the start screen'; await pageClick('Back to the start screen'); await p.waitForFunction(() => window.game.step === -1 && window.game.home); await p.waitForTimeout(8000); await shot('8-back-at-the-start-screen'); }
-  console.log('THE RECORD AT THE END:', await record()); await finish();
+  if (TO === 7) await ending();
+  console.log('THE RECORD AT THE END:', await record()); console.log('THE DISCOVERIES AT THE END:', await ledger()); console.log('THE REWARDS:', await p.evaluate(() => localStorage.getItem('citystreets.rewards.v1'))); await finish();
 } catch (e) { errors++; console.log('FAILED in', now, '-', e.message.split('\n')[0]); try { await shot('failed'); console.log('  the record:', await record()); } catch (x) { /* no picture */ } await finish(1); }

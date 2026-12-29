@@ -630,3 +630,91 @@ None. No sentence was added or changed. The windows' names in The Bubble are the
 - **The rings of Tip's shout are new.** They cannot be judged for speed or softness on this machine; someone should watch them once on a computer with a graphics card.
 - **Not done, with reasons above:** the Big Wheel and the Kite Workshop behind Go Viral!'s controls; Go Viral!'s two plans as two pages; an open window under the round map button in The Bubble.
 - **Not checked by the design agent:** no level was played whole after these changes, nothing was looked at with glow or soft shadows, and the play script's careless route was not run.
+
+---
+
+# Part 2 stage 2: Festival Studio
+
+Written on 29 December 2026 by an independent design reviewer who did not design or build the studio. It was judged from pictures only: the contact sheet `pictures/part2-stage2/sheet.jpg`, and eleven full-size pictures of the same play at 1366 by 768. The full-size pictures are not beside the sheet; they were found in the builder's scratch folder (`fest-stage2/q1/`), so the builder should copy the final play's pictures into `pictures/part2-stage2/` when this plan is carried out. Nothing was rendered or played for this review. Movement, sound, glow and the length of a real child's visit were not judged.
+
+## The four questions
+
+1. **Is it long enough for about nine minutes?** Not quite. There is plenty to change (nineteen stands to move, six acts, three curtains, three dressings, four emblems, three times of day, the drones, three visitors, the Big Board and the walk), but most of it is seen once and is then finished. I would expect five or six good minutes from most children. What can fill nine minutes is the loop of changing the festival and walking a visitor through it again, and that loop is weaker than it should be, because from above the child cannot tell what any stand is and cannot see what the Big Board did.
+2. **Does it need more activities or scenes?** No new activity and no new scene. It needs the ones it has to show their results: the names and kinds of stands, the kind of each of Tip's four stops, a mark that can be seen where a stand is on the Big Board, and dressings that can be seen from above.
+3. **Am I proud of it?** Nearly. The build view is tidy, the buttons follow the yellow rule, the stage view and the walk at sunset are handsome, the clock is digital, Florence says little and is never wrong, and every sentence says "click". I am not yet proud of the Visitors tab, which is the heart of the game's idea and is the hardest part to read.
+4. **Am I impressed by the experience?** By the walk through a festival the child has arranged, yes. By the high view, not yet: several of the child's choices leave a mark that is too small to notice from there.
+
+## The builder's departures from the plan, decided
+
+- **The field of view of 30 and the cut top of the Main Stage: accepted.** The stage's front, curtain and performer are all in the picture, and the stage has its own view. Do not change the build camera.
+- **The nearer stage camera: accepted.** The picture is good.
+- **The low, flat ring of drones: accepted** as it is, with one change of size in item 9.
+- **The hidden tied balloon, the visitor inside the gate, the thinner haze and the 17:00 light of the first festival: accepted.**
+- **The covered sign at the Maze of Mirrors: repaired** by item 5.
+
+## The plan, in order of importance
+
+Repairs and small enrichments only. The builder makes no design decisions; where an item cannot be done as written, the builder stops that item and reports. No file outside `levels/7-festival-studio/` changes, except `rewards/invite.jpg` in item 6 and the scripts' pictures. No sentence for children is written by the builder.
+
+**1. A stand tells its name and kind when the pointer is over it (build view).**
+- Fault: from above the nineteen stands are small and have no names, so a child cannot choose which to move, dress or put on the Big Board with any reason, and cannot connect a visitor's jars with the stands.
+- Change, `levels/7-festival-studio/level.js` and `level.css`: add one element `#name` inside `#ov`. On every frame, when `phase === 'build'`, the view is the build view and `st.hovered()` gives a stand, show in it the kind's sign (`kindSvg(A[id].kind, 22)`) followed by the same words as that stand's own wooden sign (the name in `ground/layout.js` without a leading "the "), and place it centred above the stand with `project(x, 5.4, z)` of the ring of `w.plotOf[id]`. Otherwise hide it.
+- Look: white words, 800 weight, 18 pixels, in the display font, with the thin dark edge `#141c30` that the figures 1 to 4 have; no fill, no box, no outline, no shadow plate; `pointer-events: none`. Keep it inside the picture: if it would pass the left or right edge or go under a column of buttons, shift it sideways until it is clear.
+- The rings are on in "Move things", with a dressing chosen and with the Big Board tool chosen, so the name shows in those three states. Do not change when the stands can be clicked.
+- No new words: the names are the game's own.
+
+**2. Each of Tip's four stops shows its kind beside its figure.**
+- Fault: the ribbon and the figures 1 to 4 show where Tip sends the visitor but not what kind of thing each stop is, so the jars at the right and the route on the ground do not explain each other.
+- Change, `scene.js`, `figure(n)` and its use in `lay()`: make the texture 256 by 128. The figure stays as it is in the left half. In the right half draw a round cream disc (`#fbf6ec`, radius 46, centre 192, 64) with a dark edge 6 wide (`#141c30`), and on it the sign of that stop's kind in the kind's colour, drawn with the canvas drawing that `ground/signs.js` already gives (`drawPath`), about 60 across. Key the texture by figure and kind. Set the sprite's scale to 6.2 across and 3.1 high. For a stop on the Main Stage the kind is the kind of the act (`kindOf`).
+- The disc is the same sign on cream that stands under each jar, so it reads as a picture and not as a button. It is not yellow.
+
+**3. The stand on the Big Board can be seen from above, and people gather at it.**
+- Fault: putting a stand on the Big Board changes one slat of a board that the tool column almost hides and adds a Tip post too small to notice from above. The child's choice leaves no mark they can see, and "Tip tells everyone about it" is not shown.
+- Change A, `scene.js`, `putBoard(id)`: add one sprite to `figG` over the stand's place, at height 4.6 and 2.6 units across, showing a small board (two posts and three slats, the top slat in the stand's kind colour, white with the dark edge `#141c30`, drawn on a 128 by 128 canvas). If the stand is also one of the four stops, put the board sprite 2.4 units to the left of the figure's sprite so that neither covers the other. Remove it when no stand is on the board. Lay it again whenever stands change places.
+- Change B, `scene.js`: when a stand is on the board, twelve small figures stand in two rows of six in front of it, facing it. Build them as a second small crowd on a group of their own with `buildCrowd(group, crowdPlan(12, { groups: [{ at: <the stand's front>, face: <the stand's place>, count: 12, rows: 2, gap: 0.62 }], seed: 7 }), { THREE, scale: FIG3, band: '#3fe0d0' })`, tick it with the main crowd, hide it during the walk as the main crowd is hidden, and build it again when the board's stand or its place changes. If `crowdPlan` does not give standing figures only with these arguments, or the group stands inside walking figures in the test picture, the builder leaves change B out and reports; change A alone still stands.
+
+**4. Dressings that can be seen from above.**
+- Fault: in the build view the balloons are just visible and the lanterns and streamers are almost lost, so "Decorate" leaves a faint mark.
+- Change, `scene.js`, `MAKE`: balloons, radius 0.42 to 0.6 and the post 3.0 to 3.6 high (lift the balls and their strings by the same 0.6). Lanterns, sphere radius 0.25 to 0.36. Streamers, plane width 0.14 to 0.26 and the edge offset `0.11` to `0.2`, and the ball on the pole 0.12 to 0.3. Nothing else about them changes.
+
+**5. The walk's camera stands further to the side at a stop.**
+- Fault: at the Maze of Mirrors the stand's own person stands straight behind the visitor's head and the two cover the sign.
+- Change, `scene.js`: `SIDES` becomes `[0.55, -0.55, 0.8, -0.8, 0.3, -0.3]`. Nothing else in the walk changes.
+- Check with pictures of a stop at the Maze of Mirrors, the Pixel Tent, the Climbing Wall and the Main Stage: the visitor's face is clear of the stand's person, and at least the first word of the sign can be read. If a stop is worse than before, report it with its picture; do not tune further.
+
+**6. A brighter picture on the invitation.**
+- Fault: the invitation's picture is brown and dim, and smaller and duller than the live festival behind it, so the invitation makes the studio look worse than it is.
+- Change, `level.js`, the `SHOT` branch: after `st.write(full())` call `st.hour(0)` (the light of 15:00), and keep everything else. Take `rewards/invite.jpg` again with `?shot=invite&fx=on`. The picture then shows the ribbon, the figures with their kind signs (item 2), the board mark (item 3) and the larger dressings (item 4), so take it after those items.
+
+**7. The curtain buttons' names for a screen reader.**
+- Change: put the writer's three names into `NEEDED.curtains` in `words.js`. See "Words needed".
+
+**8. "Start again" does not stand alone in the first world.**
+- Fault: when nothing has been changed, "Start again" is a yellow button that does nothing useful.
+- Change, `level.js`: hide `f.resetButton` (the `hidden` attribute) while `f.steps` is 0 and the festival equals the first world, and show it after the first change, as "Undo" already appears then. If the shared frame does not allow this from the level, leave it and report.
+
+**9. The drones' lamps a little larger in the high view at night.**
+- Fault: at 21:30 from above the twelve drones read as scattered dots near the stage.
+- Change, `scene.js`, last lines: the ring's radius across from 6.5 to 8, so that the ring is plainly a ring wider than the stage's roof; the lamps' scale from 2.4 to 3. Position and height stay.
+
+**10. The pictures are kept beside the sheet.**
+- Change: the play script's final pictures at 1280 by 720 and 1366 by 768 are copied into `pictures/part2-stage2/play-1280/` and `play-1366/`, with a new `sheet.jpg`, so that the next reviewer finds them.
+
+## Checks after the work
+
+One play of `levels/7-festival-studio/play.mjs` at 1280 by 720 and one at 1366 by 768, with these added pictures: the pointer over a stand in "Move things" (item 1); a route with its four kind signs (item 2); a stand on the Big Board that is not a stop, and one that is (item 3); one stand of each dressing at 15:00 and at 21:30 (item 4); the four stops of item 5; the invitation (item 6); the first world with no "Start again" (item 8); the drones at 21:30 (item 9). No page errors. The smallest ring must still be 40 pixels at 1280 by 720.
+
+## Words needed
+
+For the Sonnet 5.5 writer. Nothing else in this plan needs a new sentence or name.
+
+1. **Key `NEEDED.curtains[0]`, `[1]` and `[2]`** (also listed in `WORDS-NEEDED-STAGE-2.md`).
+   - Place: `levels/7-festival-studio/words.js`. They are the spoken names (`aria-label`) of the three round colour buttons under the six act plates in the "Main Stage" tab, in this order: the wine red curtain, the deep blue curtain, the teal curtain.
+   - Purpose: a screen reader says the name; a child with a mouse never sees it.
+   - Room: one or two words each, not shown on screen, so there is no limit of width.
+
+## Not judged, and left for the owner or a person at a classroom computer
+
+- Whether a real child stays for nine minutes.
+- Sound, glow, the hop of two stands, the glide to the stage and the smoothness of the walk.
+- The play at 1280 by 720 was seen only on the contact sheet, not at full size.

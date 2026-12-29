@@ -20,21 +20,26 @@
 //   --closings        the ending with only one discovery (no stamp), "My discoveries" on the valley map, signboard 6 of a finished game, and "Start a
 //                     new game" (the briefing card again, in the tower room)
 // Every picture is written to pictures/<run>/ with a number, and pictures/<run>/sheet.jpg holds small copies of all of them in order.
-// It serves docs/redesign on port 8911 (or uses the server already there).
+//   --port=9826       the port (8911 when not given)
+//   --site=http://localhost:9950/eco-town   plays the built site on a server that is already there, in place of docs/redesign
+// The ending begins with the creative play, My Rescue Command Centre: the invitation, three changes, one photograph and the leave button (from Part 2 stage 2).
+// A finished game opened again shows its three choices, and "Go to the map" leads to the valley map.
+// It serves docs/redesign on that port (or uses the server already there).
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
-const PORT = 8911, gameDir = path.resolve(here, '..');
+const PORT = +((process.argv.find((a) => a.startsWith('--port=')) || '=8911').split('=')[1]), gameDir = path.resolve(here, '..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.wav': 'audio/wav' };
-let srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
-await new Promise((res) => { srv.once('error', () => { srv = null; res(); }); srv.listen(PORT, res); });
+const SITE = (process.argv.find((a) => a.startsWith('--site=')) || '').slice(7);
+let srv = SITE ? null : http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
+if (srv) await new Promise((res) => { srv.once('error', () => { srv = null; res(); }); srv.listen(PORT, res); });
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.findIndex((a) => a === k || a.startsWith(`${k}=`)); if (i < 0) return d; const a = argv[i]; return a.includes('=') ? a.split('=').slice(1).join('=') : argv[i + 1]; }, flag = (k) => argv.includes(k);
 const FROM = +opt('--from', 0), TO = +opt('--to', 6), [VW, VH] = String(opt('--size', '1280x720')).split('x').map(Number), RUN = opt('--run', `run-${Date.now()}`);
 const BACK = flag('--back'), CARELESS = flag('--careless'), QUESTIONS = flag('--questions'), CLOSINGS = flag('--closings');
 const out = path.join(here, 'pictures', RUN); if (fs.existsSync(out)) { console.log('the folder', RUN, 'is there already; choose a new name'); process.exit(2); } fs.mkdirSync(out, { recursive: true });
 const STATE = path.join(here, 'pictures', 'state.json');
-const GAME = `http://localhost:${PORT}/concepts/rescue-crew/game/index.html`;
+const GAME = `${SITE || `http://localhost:${PORT}`}/concepts/rescue-crew/game/index.html`;
 const LEVELS = ['0-the-big-snow', '1-triage-desk', '2-search-drone', '3-resource-board', '4-override-room', '5-crisis-command', '6-lanterns-on-the-hill'];
-const T0 = Date.now(), problems = [], shots = [], log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
+const T0 = Date.now(), missing = [], problems = [], shots = [], log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
 const fail = (m) => { problems.push(m); console.log('PROBLEM', m); };
 
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
@@ -45,7 +50,7 @@ await ctx.addInitScript(() => { const put = (m) => { try { (window.top.__rcError
 const page = await ctx.newPage(); page.setDefaultTimeout(60000);
 let pageErrors = 0; page.on('pageerror', (e) => { pageErrors++; fail(`page error: ${(e.stack || e.message).split('\n').slice(0, 3).join(' | ')}`); });
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
-page.on('response', (r) => { if (r.status() === 404) console.log('MISSING', r.url().replace(`http://localhost:${PORT}`, '')); });
+page.on('response', (r) => { if (r.status() === 404 && !/favicon/.test(r.url())) { missing.push(r.url()); fail(`missing file: ${r.url()}`); } });
 const sleep = (ms) => page.waitForTimeout(ms);
 let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(out, `${String(N).padStart(3, '0')}-${sub}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82, timeout: 120000 }).catch(() => {}); shots.push(f); return f; };
 let frameErrors = 0; const readErrors = async (where) => { const e = await page.evaluate(() => { const l = window.__rcErrors || []; window.__rcErrors = []; return l; }).catch(() => []);
@@ -106,6 +111,17 @@ function levelScript(id, i) { const src = fs.readFileSync(path.join(gameDir, 'le
   const lshots = [];
   return { run: () => make(P, CTX, { quick: true }, lout, lshots, `${GAME}`, b, PORT, `concepts/rescue-crew/levels/${id}`, path.join(gameDir, 'levels', id), root, fs, path, VW, VH, RUN, null), shots: lshots }; }
 
+// ---- a finished game opened again: the three choices, then the valley map -------------------------------------------------------------------------------
+async function openMap(shot) { await page.goto(GAME); for (let i = 0; i < 1200; i++) { const s = await game(() => ({ cards: !!document.querySelector('.ms-finished .ms-sheet'), up: !!(window.game && window.game.playing < 0 && !window.game.busy && window.game.homeShown > 0) })).catch(() => ({})); if (s.cards) { await sleep(2000);
+    const w = await game(() => [...document.querySelectorAll('.ms-finished button')].map((e) => e.textContent.trim())); for (const k of ['Continue Creating', 'Replay Mission', 'My discoveries']) if (!w.some((q) => q.toLowerCase() === k.toLowerCase())) fail(`the three choices have no "${k}" (${w})`); if (shot) await pic(shot);
+    const bx = await page.locator('.ms-finished button', { hasText: 'Go to the map' }).first().boundingBox(); await press([bx.x + bx.width / 2, bx.y + bx.height / 2], 900); return; } if (s.up) return; await sleep(100); } throw new Error('the game showed neither the three choices nor its valley map'); }
+
+// ---- the creative play at the start of the ending: the invitation, three changes, one photograph and the leave button -----------------------------------
+async function creative(quick) { current = '7-command-centre'; await levelReady(current); await sleep(2000); await pic('invitation', 'L7'); await pressText('Start creating', 1500); const cs = () => F(() => ({ steps: centre.steps, phase: centre.phase, up: centre.photoUp }));
+  if (!quick) { for (const [sel, n] of [['.tools .mt.col', 2], ['.tools .mt.pic', 0], ['.tools .mt.pic', 8]]) await press(await F(([s, k]) => { const q = document.querySelectorAll(s)[k].getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, [sel, n]), 500);
+    const s = await cs(); if (s.steps !== 3) fail(`three changes in the Command Centre are ${s.steps} steps`); await pic('three-changes', 'L7'); await pressText('Crew photograph', 500); for (let i = 0; i < 300 && !(await cs()).up; i++) await sleep(200); await sleep(1500); await pic('photograph', 'L7'); await pressText('Back to my station', 1500); }
+  await pressIn('.btn.leave', 800); }
+
 // ---- the closing, played on the record the day made --------------------------------------------------------------------------------------------------
 const F = async (fn, arg) => onFrame('evaluate', fn, arg);
 const fstep = () => F(() => window.rescue.step).catch(() => null);
@@ -124,13 +140,13 @@ async function playReveal(tag, stamp) { await page.waitForSelector('.ms-sheet', 
   const check = (k, v) => { if (v.boards) fail(`[${k}] ${v.boards} signboards or buttons of the map can be seen`); if (v.out) fail(`[${k}] the sheet goes past the window`); if (v.pics) fail(`[${k}] ${v.pics} pictures did not load`); if (v.next !== 1) fail(`[${k}] ${v.next} next presses`); if (/\bpoints?\b|\b(R|D|B|K|Q|E|W|C)-[a-z]/.test(v.words)) fail(`[${k}] an id or the word points can be read`); };
   const press1 = async (words) => { const l = page.locator('#tray .btn', { hasText: words }).first(); await l.waitFor({ state: 'visible', timeout: 60000 }); const bx = await l.boundingBox(); await press([bx.x + bx.width / 2, bx.y + bx.height / 2], 300); };
   let v = await look(); check(tag, v); await pic('reveal', tag); log(`  reveal: ${JSON.stringify(v.tray)} ${v.words.slice(0, 330)}`);
-  if (stamp) { if (!v.tray.includes('Go on')) fail(`[${tag}] the stamp was earned and the reveal has no "Go on" (${v.tray})`); else { await press1('Go on'); await sleep(6000); v = await look(); check(`${tag} turned`, v); await pic('reveal-turned', tag); log(`  turned: ${v.words.slice(0, 500)}`); if (!/The Rescue Robot/.test(v.words)) fail(`[${tag}] the turned postcard does not show the fact`); } }
+  if (stamp) { if (!v.tray.includes('Go on')) fail(`[${tag}] the stamp was earned and the reveal has no "Go on" (${v.tray})`); else { await press1('Go on'); await sleep(6000); v = await look(); for (let k = 0; k < 6 && !v.next; k++) { await sleep(1000); v = await look(); } check(`${tag} turned`, v); await pic('reveal-turned', tag); log(`  turned: ${v.words.slice(0, 500)}`); if (!/The Rescue Robot/.test(v.words)) fail(`[${tag}] the turned postcard does not show the fact`); } }
   else if (v.tray.includes('Go on') || /stamp/i.test(v.words)) fail(`[${tag}] a stamp is named although it was not earned`);
   await press1('Keep the postcard'); }
 const ledger = () => page.evaluate(async () => { const { DISCOVERIES: D } = await import(new URL('./rewards-data.js', location.href).href); const g = (JSON.parse(localStorage.getItem('rescuecrew.discovery.v1') || '{}').got) || {}; return { sum: D.events.reduce((s, e) => s + (g[e.id] ? e.points : 0), 0), missing: D.events.filter((e) => !g[e.id]).map((e) => e.id) }; });
 // the whole ending, as the game runs it
 async function closing({ skip = false, tag = 'L6' } = {}) {
-  const L = await ledger(); log(`  discoveries before the ending: ${JSON.stringify(L)}`); const stamp = L.sum >= 75;
+  const L = await ledger(); log(`  discoveries before the ending: ${JSON.stringify(L)}`); const stamp = L.sum >= 75; await creative(skip);
   await segReady('debrief'); if (await game(() => { const c = document.querySelector('#play .press-corner'); return !!c && getComputedStyle(c).display !== 'none'; })) fail('the round map button shows during the ending');
   await sleep(3000); await pic('arrive', 'L6');
   await pressIn('[data-instruct="hold"]', 900, 20000); await waitStep('book'); await sleep(600); await pic('book', 'L6');
@@ -164,8 +180,9 @@ async function closing({ skip = false, tag = 'L6' } = {}) {
   fail('the closing never offered "Go to the world map"'); return false; }
 
 // ---- opening a level from the valley map, and coming back ------------------------------------------------------------------------------------------
-async function fromMap(i) { await homeReady(); await checkHome(`before-${LEVELS[i]}`); await pic(`map-before-${i}`);
-  const t = await gameTarget(`sign${i}`); await press(t, 300); current = LEVELS[i]; const f = await levelReady(LEVELS[i]); log(`  ${LEVELS[i]} opened from its signboard`); return f; }
+async function fromMap(i, ending = false) {   // ending: signboard 6 before the ending has been seen, which leads to the creative play first
+  await homeReady(); await checkHome(`before-${LEVELS[i]}`); await pic(`map-before-${i}`);
+  const t = await gameTarget(`sign${i}`); await press(t, 300); current = ending ? '7-command-centre' : LEVELS[i]; const f = await levelReady(current); log(`  ${current} opened from its signboard`); return f; }
 async function backHome(i) { // the level's last button, if the level's own path did not press it
   await page.evaluate(() => { if (window.game) window.game.hold = true; }).catch(() => {});   // the glide waits at its mark for the picture (PROUD-PLAN item 19)
   for (let k = 0; k < 80; k++) { const g = await G(); if (g.playing < 0) break; const f = lvlFrame(); const bt = f ? await f.evaluate(() => { const e = [...document.querySelectorAll('#tray .btn.sun')].find((x) => x.textContent.trim() === 'Go on' && x.offsetParent); if (!e) return null; const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }).catch(() => null) : null;
@@ -205,18 +222,18 @@ try {
     else { await page.goto(GAME); await fromMap(i); }
     await playLevel(i);
     if (i < 5) await backHome(i);
-    else if (i === 5) { if (!(await game(() => window.game.mission.isComplete()))) fail('the end of Crisis Command did not complete the attempt'); await saveState(5); if (TO >= 6) { const at = await byText('Go on'); if (at) { await pic('last-button-5'); await press(at, 600); } else if (!/seg=debrief/.test(lvlFrame() ? lvlFrame().url() : '')) fail('Crisis Command has no last button "Go on"'); } }   // the final challenge: its last button leads into the ending
+    else if (i === 5) { if (!(await game(() => window.game.mission.isComplete()))) fail('the end of Crisis Command did not complete the attempt'); await saveState(5); if (TO >= 6) { const at = await byText('Go on'); if (at) { await pic('last-button-5'); await press(at, 600); } else if (!/7-command-centre/.test(lvlFrame() ? lvlFrame().url() : '')) fail('Crisis Command has no last button "Go on"'); } }   // the final challenge: its last button leads into the ending
     else { await sleep(2000); const steps = await page.evaluate(() => localStorage.getItem('rescuecrew.game.v1')).catch(() => null); log(`  after the closing: ${page.url().replace(/^.*?\/concepts\//, '')}, steps ${steps}`);
       if (!/world\/index\.html\?from=resc/.test(page.url())) fail(`the closing's last press went to ${page.url()}`);
       const w = await page.evaluate(() => window.world ? { done: window.world.state && window.world.state.done } : null).catch(() => null); log(`  world map: ${JSON.stringify(w)}`);
       if (w && Array.isArray(w.done) && !w.done.includes('resc')) fail('the world map does not show Rescue Crew as finished'); await sleep(3000); await pic('world-map', 'world');
-      await page.goto(GAME); const g = await homeReady(); await sleep(600); await pic('map-at-night'); log(`  coming back from the world map: the valley map at hour ${g.hour}`); if (!(g.hour >= 19)) fail('coming back after the closing did not show the valley map at night'); }
+      await openMap('three-choices'); const g = await homeReady(); await sleep(600); await pic('map-at-night'); log(`  coming back from the world map: the valley map at hour ${g.hour}`); if (!(g.hour >= 19)) fail('coming back after the closing did not show the valley map at night'); }
     results[id] = +((Date.now() - t) / 60000).toFixed(1); if (i !== 5) await saveState(i); log(`  ${id} took ${results[id]} minutes`); }
-  if (BACK) { log('== back into Triage Desk'); await page.goto(GAME); await fromMap(1); await sleep(2500); await pic('back-open', 'L1b');
+  if (BACK) { log('== back into Triage Desk'); await openMap(); await fromMap(1); await sleep(2500); await pic('back-open', 'L1b');
     const sk = await lvlFrame().evaluate(() => !!document.querySelector('[data-instruct="skip"]')).catch(() => false); log(`  "Skip the instructions" offered: ${sk}`); if (!sk) fail('no "Skip the instructions" on the second visit');
     if (sk) { const at = await visibleIn('[data-instruct="skip"]'); if (at) await press(at, 1500); await pic('back-skipped', 'L1b'); }
     await press(await gameTarget('home'), 800); await homeReady(); await pic('back-map'); const g = await G(); log(`  signboards after going back: ${JSON.stringify(g.signs)}`); }
-  if (CARELESS) { log('== careless'); await page.goto(GAME); let g = await homeReady(); await pic('careless-map');
+  if (CARELESS) { log('== careless'); await openMap(); let g = await homeReady(); await pic('careless-map');
     const locked = g.signs.findIndex((s) => s === 'locked'); if (locked > 0) { await press(await gameTarget(`sign${locked}`), 600); const s = (await G()).say; await pic('careless-locked'); log(`  a signboard not open: "${s}"`); if (!/comes first/.test(s)) fail('a signboard that is not open gave no sentence'); }
     if (await game(() => !!window.game.targets()['Start a new game'])) { await press(await gameTarget('Start a new game'), 500); await sleep(900); await pic('careless-ask'); await slip('No, go back'); g = await homeReady(); if (!g.played.length) fail('"No, go back" lost the game'); }
     const nx = g.signs.findIndex((s) => s === 'next' || s === 'played'); const i = nx >= 0 ? nx : 1; const bt = await gameTarget(`sign${i}`); await press(bt, 40); await press(bt, 300); current = LEVELS[i]; await levelReady(LEVELS[i]); await sleep(4000); await pic('careless-in-level');
@@ -224,11 +241,11 @@ try {
     if (i !== 0) { await press(await gameTarget('home'), 500); await homeReady(); await pic('careless-map-again'); await checkHome('careless'); }
     // a child who clicked through: nothing found, every question passed over; the ending must be whole, without a stamp and without a word about one
     let st5 = null; try { st5 = JSON.parse(fs.readFileSync(STATE.replace('.json', '-after-5.json'), 'utf8')); } catch (e) { fail('--careless needs pictures/state-after-5.json for its ending'); }
-    if (st5) { await restore(notYetComplete(st5, {})); await page.goto(GAME); await fromMap(6); await closing({ skip: true, tag: 'careless' }); await sleep(3000); } }
+    if (st5) { await restore(notYetComplete(st5, {})); await page.goto(GAME); await fromMap(6, true); await closing({ skip: true, tag: 'careless' }); await sleep(3000); } }
   if (QUESTIONS || CLOSINGS) {
     if (CLOSINGS) await restore(notYetComplete(await store(), { 'triage.ask': 1 }));
-    await page.goto(GAME); if (CLOSINGS) await fromMap(6); try { await closing({ skip: QUESTIONS, tag: QUESTIONS ? 'questions' : 'closings' }); } catch (e) { fail(`the ending stopped: ${e.message.split('\n')[0]}`); }
-    if (CLOSINGS) { await sleep(2500); await page.goto(GAME); await homeReady(); await pic('closings-map'); await press(await gameTarget('My discoveries'), 1200); await sleep(3000); await pic('closings-my-discoveries'); { const l = page.locator('#tray .btn', { hasText: 'Back' }).first(), bx = await l.boundingBox(); await press([bx.x + bx.width / 2, bx.y + bx.height / 2], 600); } await homeReady();
+    await page.goto(GAME); if (CLOSINGS) await fromMap(6, true); try { await closing({ skip: QUESTIONS, tag: QUESTIONS ? 'questions' : 'closings' }); } catch (e) { fail(`the ending stopped: ${e.message.split('\n')[0]}`); }
+    if (CLOSINGS) { await sleep(2500); await openMap(); await homeReady(); await pic('closings-map'); await press(await gameTarget('My discoveries'), 1200); await sleep(3000); await pic('closings-my-discoveries'); { const l = page.locator('#tray .btn', { hasText: 'Back' }).first(), bx = await l.boundingBox(); await press([bx.x + bx.width / 2, bx.y + bx.height / 2], 600); } await homeReady();
       await fromMap(6); await sleep(2500); if (/seg=/.test(lvlFrame().url())) fail('signboard 6 of a finished game does not open the whole closing'); await pic('closings-board-6'); await press(await gameTarget('home'), 800); await homeReady();
       await press(await gameTarget('Start a new game'), 900); await pic('closings-ask'); await slip('Yes, play it again'); current = '0-the-big-snow'; const lf = await levelReady('0-the-big-snow'); await lf.locator('.brief-go').waitFor({ state: 'visible', timeout: 90000 }); await sleep(1200); await pic('closings-new-game');
       const s = await store(); log(`  after "Yes, play it again": ${JSON.stringify(s).slice(0, 700)}`); if (s['rescuecrew.v1'] || (s['rescuecrew.game.v1'] && JSON.parse(s['rescuecrew.game.v1']).length)) fail('the new game kept the record or the finished steps'); if (!JSON.parse(s['rescuecrew.rewards.v1'] || '{}').shown) fail('the new game lost the postcard and the badge');
@@ -242,5 +259,5 @@ try { const ok = shots.filter((f) => fs.existsSync(f)); const cells = ok.map((f)
   await sp.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 120000 }).catch(() => {});
   await sp.screenshot({ path: path.join(out, 'sheet.jpg'), type: 'jpeg', quality: 72, fullPage: true, timeout: 180000 }); console.log('sheet', path.join(out, 'sheet.jpg'), ok.length, 'pictures'); } catch (e) { console.log('no sheet:', e.message); }
 await b.close(); if (srv) srv.close();
-console.log('minutes per level', JSON.stringify(results)); console.log(`page errors: ${pageErrors}; errors inside the frames: ${frameErrors}; minutes: ${((Date.now() - T0) / 60000).toFixed(1)}`);
+console.log('minutes per level', JSON.stringify(results)); console.log(`page errors: ${pageErrors}; errors inside the frames: ${frameErrors}; missing files: ${missing.length}; minutes: ${((Date.now() - T0) / 60000).toFixed(1)}`);
 console.log(problems.length ? `${problems.length} problems:\n- ${problems.join('\n- ')}` : 'no problems'); process.exit(problems.length ? 1 : 0);

@@ -303,7 +303,7 @@ clickLevel({ press: '.ct-ctl, .ct-hist, .ct-add, .ct-handle, .ct-step, .ct-pring
 
 // ---- running a test -------------------------------------------------------------------------------------------------------------------------------
 let rid = 0;
-function pressControl(k) { if (ST.busy && !(k === 'rain' && ST.running === 'rain')) return; if (ST.step === 'end' || ST.view !== 'rig' || ST.room) return;
+function pressControl(k) { if (ST.busy && !(k === 'rain' && ST.running === 'rain')) return; if (ST.step === 'end' || ST.view !== 'rig' || ST.room || ST.holding) return;   // while Florence's sentence waits for "Next", a new test would take its "Next" away for good
   if (k === 'rain' && ST.running === 'rain') { ST.abort = true; return; }
   if (k !== 'weigh' && !weighPassed()) { flap.onclick(); return; }
   C.decisions++; runTest(k); }   // which test to run is the child's choice (QUESTIONS.md, Crash Test)

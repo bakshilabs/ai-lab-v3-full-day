@@ -31,13 +31,13 @@ async function check(name) { const r = await page.evaluate(() => { const nx = [.
   if (r.covers.length) { console.log(`  [${name}] the slip covers`, r.covers); failed++; }
   if (!r.say) { console.log(`  [${name}] nobody is speaking`); }
   console.log(`  ${name}: next=${JSON.stringify(r.next)} say="${r.say.slice(0, 110)}"`); }
-const target = async (k) => { for (let i = 0; i < 60; i++) { const p = await page.evaluate((key) => window.rescue && window.rescue.targets[key], k); if (p) return p; await sleep(100); } throw new Error(`no target ${k}`); };
+const target = async (k) => { for (let i = 0; i < 900; i++) { const p = await page.evaluate((key) => window.rescue && window.rescue.targets[key], k); if (p) return p; await sleep(100); } throw new Error(`no target ${k}`); };
 async function clickAt(k, wait = 400) { const [x, y] = await target(k); await page.mouse.move(x, y, { steps: 4 }); await sleep(60); await page.mouse.down(); await sleep(50); await page.mouse.up(); await sleep(wait); }
 async function drag(a, z, wait = 600) { const [x0, y0] = await target(a), [x1, y1] = await target(z); await page.mouse.move(x0, y0, { steps: 3 }); await page.mouse.down(); await sleep(80); await page.mouse.move(x0 + 10, y0 - 10, { steps: 2 }); await page.mouse.move(x1, y1, { steps: 14 }); await sleep(120); await page.mouse.up(); await sleep(wait); }
-async function band(sel, wait = 450) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 20000 }); await l.click({ force: true }); await sleep(wait); }
+async function band(sel, wait = 450) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 180000 }); await l.click({ force: true }); await sleep(wait); }
 const bandText = (t, wait) => band(`button:has-text("${t}")`, wait);
 const step = () => page.evaluate(() => window.rescue.step);
-async function waitStep(s, ms = 30000) { const t = Date.now(); while (Date.now() - t < ms) { if ((await step()) === s) return; await sleep(200); } console.log(`  waited for step ${s}, it is ${await step()}`); failed++; }
+async function waitStep(s, ms = 30000) { const t = Date.now(); while (Date.now() - t < Math.max(ms, 180000)) /* a busy machine is slow */  { if ((await step()) === s) return; await sleep(200); } console.log(`  waited for step ${s}, it is ${await step()}`); failed++; }
 const hooks = () => page.evaluate(() => window.rescue.state.hooks.join(''));
 const info = () => page.evaluate(() => ({ step: window.rescue.step, counts: window.rescue.counts, record: window.rescue.record(), got: window.discovery ? window.discovery.got() : [], last: window.rescue.last() }));
 
@@ -55,7 +55,7 @@ async function straight(second = false) {
   if (second) await band('[data-instruct="skip"]');
   if (!second) { await band('[data-instruct="next"]'); await shot('ringback-2'); await band('[data-instruct="showme"]', 3600);
     // handover pass: wait until the drawn pointer has finished (in r7 and r8 the drag started while "Show me" still played, so A was never rung)
-    await page.waitForFunction(() => !document.querySelector('.ins-playing') && !document.querySelector('.rc-token.rc-ghosted'), null, { timeout: 15000 }).catch(() => { console.log('  [ringback-shown] "Show me" did not finish'); failed++; });
+    await page.waitForFunction(() => !document.querySelector('.ins-playing') && !document.querySelector('.rc-token.rc-ghosted'), null, { timeout: 180000 }).catch(() => { console.log('  [ringback-shown] "Show me" did not finish'); failed++; });
     await sleep(300); await shot('ringback-shown'); }
   await drag('token', 'card:A', 900); await shot('rung-A');
   if (!second) await band('[data-instruct="last"], [data-instruct="next"]');
@@ -72,7 +72,9 @@ async function straight(second = false) {
   for (let i = 2; i < 6; i++) await drag(`card:${tally[i]}`, `hook:${i + 1}`, 600);
   console.log('  hooks', await hooks()); await shot('ready');
   await clickAt('send', 2500); await shot('test-1');
-  await band('.rc-left button', 300); await shot('paused'); await sleep(1500); await band('.rc-left button', 300);
+  // on a busy machine the morning can be over before the pause button is reached: then there is nothing to pause
+  const pause = () => page.locator('.rc-left button').first().click({ force: true, timeout: 5000 }).then(() => true).catch(() => false);
+  if ((await step()) !== 'result' && await pause()) { await sleep(300); await shot('paused'); await sleep(1500); if ((await step()) !== 'result') await pause(); await sleep(300); } else console.log('  the morning was over before it could be paused');
   await waitStep('result', 40000); await sleep(800); await shot('result');
   await band('[data-instruct="hold"]', 1200); await shot('mark');
   await clickAt('round:D', 1200); await shot('inspect-D'); await clickAt('overlay', 700);

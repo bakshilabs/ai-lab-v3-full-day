@@ -20,7 +20,7 @@ import { playerReady } from '../../explorer/player.js';
 import { mission } from '../../explorer/record.js';
 import { closing, endingWaits } from '../../explorer/closing.js';
 import { reveal, myDiscoveries, hasDiscoveries } from '../../explorer/reveal.js';
-import { askReplay } from '../../explorer/finished.js';
+import { askReplay, finishedChoices } from '../../explorer/finished.js';
 import { offerStartHere } from '../../explorer/start-here.js';
 import { DISCOVERIES, REWARDS, KEYS as CLEAR_KEYS, NAMES } from './rewards-data.js';
 import { $, btn, ui, setPlace } from '../../level-kit/shell.js';
@@ -58,7 +58,10 @@ export const LEVELS = [
   { id: '5-crisis-command', key: 'command', name: 'Crisis Command' },
   { id: '6-lanterns-on-the-hill', key: 'closing', name: 'Lanterns on the Hill' },
 ];
-const N = LEVELS.length, KEYS = LEVELS.map((L) => L.key), page = (i) => `../levels/${LEVELS[i].id}/index.html`, byPart = (part) => LEVELS.findIndex((L) => L.id === part);
+// the creative play (PART-2-PLAN.md section 8): it has a signboard on the map once a mission has been finished, but it is no level: it is not in LEVELS, it is
+// never the next press, and it changes nothing in the list of finished steps. SPOTS is the levels and it, for the signboards
+const N = LEVELS.length, PLAY = N, SPOTS = [...LEVELS, { id: '7-command-centre', name: 'My Rescue Command Centre' }];
+const KEYS = LEVELS.map((L) => L.key), page = (i) => `../levels/${SPOTS[i].id}/index.html`, byPart = (part) => SPOTS.findIndex((L) => L.id === part);
 // the time on the valley map follows the levels done (DIRECTION.md section 7): the hour of the next level, and night after the closing
 const HOUR_AFTER = [7.5, 10, 12, 14.5, 15.6, 18, 20.5];
 const hourOf = (list) => { const top = list.length ? Math.max(...list) : -1; return top < 0 ? 6.5 : HOUR_AFTER[top]; };
@@ -85,7 +88,8 @@ const readDone = () => { try { const v = JSON.parse(localStorage.getItem(GAME_KE
 const writeDone = (d) => { try { if (!d) { localStorage.removeItem(GAME_KEY); return; } const list = []; for (const i of d) list.push(KEYS[i], i); localStorage.setItem(GAME_KEY, JSON.stringify(list)); } catch (e) { /* the levels still play */ } };
 let played = readDone();
 const has = (i, list = played) => list.includes(i);
-const isOpen = (i, list = played) => { for (let k = 0; k < i; k++) if (!list.includes(k)) return false; return true; };
+let openAll = false;   // the three choices were left for a map on which nothing of the new attempt has been played: every signboard is open
+const isOpen = (i, list = played) => { if (openAll || i === PLAY) return true; for (let k = 0; k < i; k++) if (!list.includes(k)) return false; return true; };
 const firstOpen = (list = played) => { for (let k = 0; k < N; k++) if (!list.includes(k)) return k; return -1; };
 const field = (f) => (record.has(f) ? record.get(f) : null);
 
@@ -147,6 +151,7 @@ const SIGN_AT = [
   { base: [0.63, 0.56], h: 4.5 },   // 4 Override Room
   { base: [0.52, 0.27], h: 5.5 },   // 5 Crisis Command (round 4: lower, so that its larger board and its turning outline stay inside the picture)
   { base: [0.53, 0.63], h: 4 },     // 6 Lanterns on the Hill
+  { base: [0.76, 0.44], h: 5 },     // My Rescue Command Centre, only when a mission has been finished
 ];
 // the point of the snow under a place on the picture (the valley map's camera must be on the stage)
 const ground = new THREE.Raycaster(), NEAR = 1.5, BOARD = 1.0;   // the boards keep their size in the valley: seen 1.5 times nearer, they are 1.5 times larger on the picture (PROUD-PLAN item 18)
@@ -177,11 +182,15 @@ function paintNames() { const names = LEVELS.map((L) => L.name), cv0 = document.
   LEVELS.forEach((L, i) => { let t = inkTex.get(i); if (!t) { const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; inkTex.set(i, t); }
     const x = t.image.getContext('2d'); x.clearRect(0, 0, CW, CH); x.font = `800 ${size}px Bricolage, Inter, system-ui, sans-serif`; x.fillStyle = '#1d2233'; x.textAlign = 'center'; x.textBaseline = 'middle';
     const lines = wrapName(x, L.name, CW - 2 * PAD), lh = size * 1.06, top = (CH - 40) / 2 - (lines.length - 1) * lh / 2;   // the band of the crew's colour takes the lowest 40 pixels
-    lines.forEach((l, j) => x.fillText(l, CW / 2, top + j * lh)); t.needsUpdate = true; }); return inkTex; }
+    lines.forEach((l, j) => x.fillText(l, CW / 2, top + j * lh)); t.needsUpdate = true; });
+  // the Command Centre's longer name stands on three lines, in letters that fit the board without the band of colour
+  { let t = inkTex.get(PLAY); if (!t) { const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; inkTex.set(PLAY, t); }
+    const x = t.image.getContext('2d'), f = Math.min(88, nameSize(cv0, [SPOTS[PLAY].name], CW - 2 * PAD, 3)); x.clearRect(0, 0, CW, CH); x.font = `800 ${f}px Bricolage, Inter, system-ui, sans-serif`; x.fillStyle = '#1d2233'; x.textAlign = 'center'; x.textBaseline = 'middle'; const lines = wrapName(x, SPOTS[PLAY].name, CW - 2 * PAD); lines.forEach((l, j) => x.fillText(l, CW / 2, CH / 2 + 4 + (j - (lines.length - 1) / 2) * f * 1.04)); t.needsUpdate = true; }
+  return inkTex; }
 try { document.fonts.load('800 60px Bricolage').then(() => { paintNames(); }).catch(() => {}); } catch (e) { /* the fallback letters are used */ }
 const wood = new THREE.MeshLambertMaterial({ color: '#8a6a48' }), snowM = new THREE.MeshLambertMaterial({ color: '#f4f7fb' });
 function buildSigns(s, V, life) {
-  return LEVELS.map((L, i) => {
+  return SPOTS.map((L, i) => {
     // placed on the snow by placeSigns() when the valley map is first shown; the board faces the map's camera, turned only about the upright
     const g = new THREE.Group(), h = SIGN_AT[i].h; V.root.add(g);
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, h, 8), wood); post.position.y = h / 2; post.castShadow = true; g.add(post);
@@ -211,12 +220,12 @@ function buildSigns(s, V, life) {
 
 // the names over the signboards and the places to press, placed on the page every picture
 function placeOverlay() { if (!home) return; const r = canvas.getBoundingClientRect(), vr = view.getBoundingClientRect();
-  LEVELS.forEach((L, i) => { const sg = S.signs[i], nm = home.names[i], hs = home.hits[i];
+  SPOTS.forEach((L, i) => { const sg = S.signs[i], nm = home.names[i], hs = home.hits[i];
     const c = sg.corners().map((v) => project(v.x, v.y, v.z, r)); const xs = c.map((p) => p[0]), ys = c.map((p) => p[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
     const inside = cx > vr.left + 10 && cx < vr.right - 10 && cy > vr.top + 10 && cy < vr.bottom - 10;
     if (nm) { nm.hidden = !inside; nm.style.left = `${Math.round(cx - vr.left)}px`; nm.style.top = `${Math.round(y0 - vr.top - 19)}px`; /* 6 pixels above its board's turning outline, which is drawn 13 pixels past the board (4 for the place to press, 9 for the outline), so that no name lies across it (PROUD-PLAN item 18) */ }
-    if (hs) { hs.hidden = !inside || sg.state === 'locked'; const w = Math.max(64, x1 - x0 + 8), h = Math.max(48, y1 - y0 + 8);
+    if (hs) { hs.hidden = !inside || sg.state === 'locked' || !sg.g.visible; const w = Math.max(64, x1 - x0 + 8), h = Math.max(48, y1 - y0 + 8);
       hs.style.left = `${Math.round(cx - vr.left)}px`; hs.style.top = `${Math.round(cy - vr.top)}px`; hs.style.width = `${Math.round(w)}px`; hs.style.height = `${Math.round(h)}px`; } }); }
 
 // ---- the marks of the child's work (DIRECTION.md section 5), each level's own group, made from the record ----------------------------------------------
@@ -289,7 +298,7 @@ function dress(list, skip = -1) { const { V, marks } = S; marks.clear(); S.group
 function say(text, holdMs = 0) { clearTimeout(sayTimer); ui({ step: '', say: [text], tray: [], over: '' });
   if (holdMs) sayTimer = setTimeout(() => { if (playing < 0 && !busy) ui({ step: '', say: [florence(played)], tray: [], over: '' }); }, holdMs); }
 function styleSigns() { const nx = firstOpen(), col = COLOURS[((field('crew') || {}).colour)] || COLOURS.teal;
-  LEVELS.forEach((L, i) => { const sg = S.signs[i], st2 = has(i) ? 'played' : i === nx ? 'next' : isOpen(i) ? 'open' : 'locked'; sg.set(st2, col);
+  SPOTS.forEach((L, i) => { const sg = S.signs[i], st2 = i === PLAY ? 'open' : has(i) ? 'played' : i === nx ? 'next' : isOpen(i) ? 'open' : 'locked'; sg.set(st2, col);
     const hs = home.hits[i]; hs.classList.toggle('is-next', st2 === 'next'); hs.setAttribute('aria-label', L.name); }); }
 function showHome(from = -1) {
   played = readDone(); buildHome(); showSigns(true);
@@ -297,7 +306,7 @@ function showHome(from = -1) {
   const box = $('names'), hits = $('signs'); box.replaceChildren(); hits.replaceChildren();
   home = { names: [], hits: [] };
   // round 4: the names are painted on the boards themselves (paintNames), so no white name floats above a board any more
-  LEVELS.forEach((L, i) => {
+  SPOTS.forEach((L, i) => {
     const h = document.createElement('button'); h.type = 'button'; h.className = 'rc-sign'; h.hidden = true; h.addEventListener('click', () => clickSign(i)); hits.append(h); home.hits.push(h); });
   dress(played, from); setScene(S.s); cam.far = 1400; Object.assign(S.s, { eye: [...S.C.eye], at: [...S.C.at], fov: S.C.fov }); fit(); placeSigns();
   styleSigns(); showReset(); say(florence(played));
@@ -328,20 +337,31 @@ function finishShow() { busy = false; document.body.classList.remove('rc-gliding
 
 // ---- a sheet over the map: "My discoveries" and "Start a new game" (PART-2-PLAN.md section 9.1). While one is open nothing on the map can be pressed ------
 // while the sheet is up the signboards are out of the picture too, because a yellow board that cannot be pressed would mislead
-function showSigns(on) { if (S) for (const sg of S.signs) sg.g.visible = on; }
+function showSigns(on) { if (S) for (const sg of S.signs) sg.g.visible = on && (sg.i !== PLAY || mine.everComplete()); }
 function quiet(on) { busy = on; document.body.classList.toggle('rc-sheet', on); if (!home) return; showSigns(!on); if (!on) { styleSigns(); say(florence(played)); showReset(); guardUntil = performance.now() + 400; } }
 const free = () => home && playing < 0 && !busy;
 function showFound() { if (!free()) return; if (!mine.everComplete()) { myDiscoveries({ id: 'resc', rewards: REWARDS, D: DISCOVERIES, names: NAMES }); return; }   // before the mission is finished it is the book alone, which has its own cover
   quiet(true); myDiscoveries({ id: 'resc', rewards: REWARDS, D: DISCOVERIES, names: NAMES, onDone: () => quiet(false) }); }
+// the three choices of a finished mission over the valley map, with nothing on the map to press (section 9.2)
+function showChoices() { playing = -1; ended = -1; clearInterval(watcher); frame = null; glides++; showHome(); quiet(true); music(); ui({ step: '', say: played.length === N ? [florence(played)] : [], tray: [], over: '' });
+  window.game.choices = finishedChoices({ id: 'resc', D: DISCOVERIES, keys: CLEAR_KEYS, rewards: REWARDS, names: NAMES, onReplay: () => { window.game.choices = null; newGame(); },
+    onCreate: () => { window.game.choices = null; commandCentre('choices'); }, onMap: () => { window.game.choices = null; openAll = !played.length; quiet(false); } }); }
+// My Rescue Command Centre in the frame. from says what shows when the child leaves it, by its own button or by the round map button: 'map' (its signboard),
+// 'choices' ("Continue Creating" and the Passport) or 'ending' (its own part of the ending, which then goes on)
+let playFrom = 'map';
+function commandCentre(from) { playFrom = from; open(PLAY, from === 'ending' ? 'ending=1' : ''); }
+function leaveCentre() { if (playFrom === 'ending') { if (waiting && waiting.what === 'left') { const w = waiting; waiting = null; w.res(); } return; }
+  if (playFrom === 'choices') { showChoices(); return; } playing = -1; clearInterval(watcher); frame = null; showHome(); music(); }
 async function startAgain() { if (!free()) return; quiet(true); if (!await askReplay({ id: 'resc', D: DISCOVERIES, keys: CLEAR_KEYS, onReplay: newGame })) quiet(false); }
 // a new attempt: the postcard, the badge and the stamp stay (../../explorer/record.js). It begins in the tower room, without the title, the world map and the ride
-function newGame() { document.body.classList.remove('rc-sheet'); busy = false; played = readDone(); open(0, REPLAY_AT, true); }
+function newGame() { openAll = false; document.body.classList.remove('rc-sheet'); busy = false; played = readDone(); open(0, REPLAY_AT, true); }
 const REPLAY_AT = 'at=colour&brief=1';
 
 // ---- the ending, in the shared order (PART-2-PLAN.md section 7). It goes on from the part that was reached ---------------------------------------------------
 let ending = false, waiting = null; const until = (what) => new Promise((res) => { waiting = { what, res }; });
 async function runEnding() { if (ending) return; ending = true; window.game.ending = true;
   await closing({ id: 'resc', D: DISCOVERIES, steps: {
+    creative: () => { const p = until('left'); document.body.classList.remove('rc-sheet'); commandCentre('ending'); return p; },
     debrief: () => { const p = until('debriefed'); open(6, 'seg=debrief', true); return p; },
     questions: () => { const p = until('asked'); if (playing !== 6) open(6, 'seg=debrief&at=q1', true); return p; },
     reveal: showReveal,
@@ -359,6 +379,7 @@ const counts = { decisions: 0, signs: 0 };
 function clickSign(i) { if (playing >= 0 || busy || performance.now() < guardUntil || !home) return; counts.signs++;
   if (!isOpen(i) && !has(i)) { S.signs[i].shakeSnow(); say(whyLocked(i, played), 3500); return; }
   counts.decisions++; try { SOUND.clink(); } catch (e) { /* no sound */ } busy = true;
+  if (i === PLAY) { setTimeout(() => { busy = false; commandCentre('map'); }, 350); return; }
   // signboard 6 before this attempt's ending has been seen (a child who played Crisis Command before there was a postcard) leads to the ending itself
   setTimeout(() => { busy = false; if (i === 6 && has(5) && !has(6) && !mine.isComplete()) mine.complete(DISCOVERIES); if (i === 6 && endingWaits('resc')) { runEnding(); return; } open(i); }, 350); }
 
@@ -368,20 +389,21 @@ function clickSign(i) { if (playing >= 0 || busy || performance.now() < guardUnt
 // round map button until the tower room appears.
 function open(i, extra = '', whole = false) { playing = i; ended = -1; try { SOUND.ambience(null); } catch (e) { /* no sound */ } home = null; $('names').replaceChildren(); $('signs').replaceChildren();
   const q = new URLSearchParams(); q.set('next', i === 6 ? W.toWorld : W.goOn); for (const k of ['speed', 'fx', 'plain', 'fps', 'disc']) if (QS.has(k)) q.set(k, QS.get(k));
-  frame = document.createElement('iframe'); frame.title = LEVELS[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
+  frame = document.createElement('iframe'); frame.title = SPOTS[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
   const qs = [q.toString(), extra].filter(Boolean).join('&'); frame.src = `${page(i)}${qs ? `?${qs}` : ''}`; $('hold').replaceChildren(frame);
   document.body.classList.remove('rc-sheet'); $('play').classList.toggle('whole', whole || i === 0); $('play').hidden = false; app.classList.add('asleep'); setScene(empty); music();
   clearInterval(watcher); watcher = setInterval(watch, 250); }
 // while the opening shows its title screen, the world map or the ride, the page has no controls; the round map button comes when the tower room appears
 function watch() { if (playing !== 0 || !frame) return; try { const ph = frame.contentWindow.rescue && frame.contentWindow.rescue.phase;
   $('play').classList.toggle('whole', !ph || ['boot', 'title', 'map', 'dive', 'ride', 'night', 'settle', 'brief'].includes(ph)); } catch (e) { /* not yet loaded */ } }
-function levelEnded(i) { if (i < 0) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((a, b) => a - b)); else writeDone(d); played = readDone();
+function levelEnded(i) { if (i < 0 || i === PLAY) return; ended = i; const d = readDone(); if (!d.includes(i)) writeDone([...d, i].sort((a, b) => a - b)); else writeDone(d); played = readDone();
   if (i === 5 && !mine.isComplete()) mine.complete(DISCOVERIES); }   // the final challenge is over: this attempt is complete, and the postcard, the badge and perhaps the stamp are the child's
 // back to the valley map: the frame is taken away, and the valley map shows what the level added
-function leave() { if (playing < 0 || ending) return; if (playing === 5 && ended === 5 && endingWaits('resc')) { runEnding(); return; } const was = playing; playing = -1; clearInterval(watcher); frame = null; showHome(ended === was ? was : -1); music(); }
+function leave() { if (playing === PLAY) { leaveCentre(); return; } if (playing < 0 || ending) return; if (playing === 5 && ended === 5 && endingWaits('resc')) { runEnding(); return; } const was = playing; playing = -1; clearInterval(watcher); frame = null; showHome(ended === was ? was : -1); music(); }
 addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow || !isObj(e.data) || !e.data.rescueCrew) return;
   const i = byPart(e.data.part); if (i !== playing) return; const what = e.data.rescueCrew;
   if (what === 'end' || what === 'next') levelEnded(i);
+  if (what === 'left' && i === PLAY) { leaveCentre(); return; }
   if (ending) { if (waiting && waiting.what === what) { const w = waiting; waiting = null; w.res(); } return; }
   if (what === 'next') {
     if (i === 6 && !QS.has('stay')) { window.game.toWorld = true; location.href = WORLD; return; }
@@ -391,7 +413,7 @@ const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3
 
 // ---- music ------------------------------------------------------------------------------------------------------------------------------------------
 let heard = false;
-const tune = () => (playing < 0 ? MUSIC.home : MUSIC.levels[playing]);
+const tune = () => (playing < 0 || playing === PLAY ? MUSIC.home : MUSIC.levels[playing]);
 function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
 const first = () => { if (heard) return; heard = true; setTimeout(music, 50); };
 addEventListener('pointerdown', first, true);
@@ -408,10 +430,10 @@ window.game = { LEVELS, counts, homeShown: 0, hold: false, halfway: false, lastG
   // true for the short moment after the valley map settles in which a click on it is ignored on purpose (guardUntil)
   get guarded() { return performance.now() < guardUntil; },
   say: () => ($('say') ? $('say').innerText.replace(/\s+/g, ' ').trim() : ''),
-  signState: () => (home ? S.signs.map((sg) => sg.state) : []),
+  signState: () => (home ? S.signs.slice(0, N).map((sg) => sg.state) : []), get board8() { return !!(home && S.signs[PLAY].g.visible); }, choices: null,
   hour: () => (S ? S.V.hour : null),
   names: () => (home ? home.names.map((e) => (e.hidden ? null : (() => { const q = e.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.top), Math.round(q.right), Math.round(q.bottom)]; })())) : []),
-  targets: () => { const t = {}; if (home && playing < 0) LEVELS.forEach((L, i) => { t[`sign${i}`] = rectMid(home.hits[i]) || signScreen(i); });
+  targets: () => { const t = {}; if (home && playing < 0) LEVELS.forEach((L, i) => { t[`sign${i}`] = rectMid(home.hits[i]) || signScreen(i); }); if (home && playing < 0 && S.signs[PLAY].g.visible) t.centre = rectMid(home.hits[PLAY]);
     for (const b of document.querySelectorAll('#play .press-corner-btn')) { const m = rectMid(b); if (m) t.home = m; }
     for (const b of document.querySelectorAll('.view .press-corner-btn')) { const m = rectMid(b); if (m) t[W.world] = m; }
     for (const b of document.querySelectorAll('#corner .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
@@ -426,9 +448,12 @@ const jump = QS.has('step') ? Math.floor(+QS.get('step')) : NaN, mapAt = QS.has(
 if (jump >= 0 && jump < N) { readyBefore(jump); played = readDone(); setScene(empty); open(jump, QS.get('part') || '', jump === 0); }
 else if (mapAt >= 0 && mapAt < N) { if (!QS.has('keep')) readyBefore(mapAt + 1); if (QS.has('glide')) { window.game.hold = true; showHome(mapAt); } else showHome(); }   // ?map=N&glide: for pictures, the glide to level N's place, held at its mark (round 4)
 else if (QS.get('closing') === '1') { played = readDone(); showHome(); setTimeout(() => { if (playing < 0) open(6); }, 1200); }
-// ?open=replay, from the Explorer Passport, asks the shared question over the finished map, as "Start a new game" does
-else if (QS.get('open') === 'replay' && mine.everComplete()) { showHome(); startAgain(); }
+// from the Explorer Passport: ?open=create opens the Command Centre, and ?open=replay asks the shared question over the map; both end at the three choices
+else if (QS.get('open') === 'create' && mine.everComplete()) { played = readDone(); setScene(empty); commandCentre('choices'); }
+else if (QS.get('open') === 'replay' && mine.everComplete()) { showHome(); quiet(true); ui({ step: '', say: [], tray: [], over: '' }); askReplay({ id: 'resc', D: DISCOVERIES, keys: CLEAR_KEYS, onReplay: newGame }).then((yes) => { if (!yes) showChoices(); }); }
 else if (endingWaits('resc') || (mine.isComplete() && mine.stage() === 'farewell')) { setScene(empty); runEnding(); }
+// a finished mission of whose next attempt nothing has been played: the three choices over the valley map
+else if (mine.everComplete() && (mine.isComplete() || (!readDone().length && !mine.briefed()))) showChoices();
 else { played = readDone(); if (played.includes(0)) showHome(); else { setScene(empty); beginGame(); } }
 // a game of which nothing has been played: the offer of the introduction to a new player, then the opening; a later attempt begins in the tower room
 async function beginGame() { if (mine.attempt() > 1) { open(0, REPLAY_AT, true); return; } document.body.classList.add('rc-sheet'); await offerStartHere({ name: W.title, then: location.href }); document.body.classList.remove('rc-sheet'); open(0, 'brief=1', true); }   // the map's buttons are out of sight behind the offer

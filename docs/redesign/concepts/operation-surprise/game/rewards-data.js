@@ -13,7 +13,7 @@ export const REWARDS = {
   fact: { title: 'The Photograph with a Secret', text: 'A digital photograph can hold information that you cannot see in the picture itself. Some cameras save details about where a photograph was taken inside the file. This information is called metadata. It reminds us that sharing a picture can sometimes mean sharing more than we realise.', picture: 'rewards/fact.jpg' },
   concept: 'Privacy and consent',
   briefing: 'You’re planning a surprise party in Florence’s smart house! She can help with the preparations, but some information needs to stay secret. Can you get everything ready without spoiling the surprise?',
-  // the creative play is stage 2: its picture is not made yet, and "Continue Creating" stays out of sight until it is
+  // the creative play: ../levels/7-party-studio/. Its picture is made by rewards/make.mjs
   creative: { key: 'opsurprise.creative.v1', invite: 'rewards/invite.jpg', line: 'The Sun Room is yours now. Dress it for any party you like. Nothing here is tested.',
               challenge: 'Here’s an idea: get a surprise ready while the house collects only what it needs. Nook’s hat shows what is collected.', fromMission: false },
 };

@@ -108,7 +108,7 @@ for (const page of ['leader.html', 'trailer.html']) if (fs.existsSync(path.join(
   // City Streets, the second game (owner, 30 Nov 2026): its start page is eco-town/concepts/city-streets/game/index.html. It uses the same kit, and each part's page is opened in a frame.
   // Left out: each part's storyboard scenes, wireframe words, demo and recording scripts, notes and pictures.
   const play = (f) => (/\.(js|css)$/.test(f) || f === 'index.html' || f === 'closing.html') && !/^(scenes|wireframe|demo)/.test(f);
-  for (const d of ['game', 'journey', 'district', 'alive', 'opening-and-recap', 'traffic-detective', 'build-the-network', 'redesign-the-street', 'shuttle-test', 'morning-rush']) want.push(...dirFiles(`concepts/city-streets/${d}`, play));
+  for (const d of ['game', 'journey', 'district', 'alive', 'opening-and-recap', 'traffic-detective', 'build-the-network', 'redesign-the-street', 'shuttle-test', 'morning-rush', 'street-studio']) want.push(...dirFiles(`concepts/city-streets/${d}`, play));   // the Street Studio's picture for its invitation is one of the reward pictures below
   // The Mission Debrief and Florence's three questions (owner, 7 Dec 2026), shared by Eco Town, City Streets and Sky Routes; and the Eco Town game's own debrief files.
   want.push(...dirFiles('concepts/debrief', (f) => /\.(js|css)$/.test(f)), 'concepts/game/records.js', 'concepts/game/notice-board.js', 'concepts/game/notice-board.css');
   // Sky Routes, the third game (id 'drone'): its start page is eco-town/concepts/sky-routes/game/index.html, its town is concepts/sky-routes/district/, and each level's page
@@ -119,7 +119,7 @@ for (const page of ['leader.html', 'trailer.html']) if (fs.existsSync(path.join(
   // They also use the level kit, the pressable effects, the debrief, the Eco Town music and City Streets' journey and district files (all copied above).
   const games46 = { 'robot-farm': ['game', 'farm', 'levels/0-opening', 'levels/0-opening/journey', 'levels/1-training-table', 'levels/2-weed-hunt', 'levels/3-crop-doctor', 'levels/4-water-predictor', 'levels/5-new-season-harvest', 'levels/6-harvest-supper'],
     'wildlife-detective': ['game', 'reserve', 'levels/0-the-quiet-river', 'levels/1-night-cameras', 'levels/2-follow-ripple', 'levels/3-rain-on-the-river', 'levels/4-the-whole-picture', 'levels/5-the-case-board', 'levels/6-the-rescue-plan', 'levels/7-the-river-at-dawn'],
-    'power-city': ['game', 'city', 'levels/0-opening', 'levels/1-demand-detective', 'levels/2-weather-watch', 'levels/3-battery-boss', 'levels/4-grid-balancer', 'levels/5-blackout-challenge', 'levels/6-closing'] };
+    'power-city': ['game', 'city', 'island', 'levels/0-opening', 'levels/1-demand-detective', 'levels/2-weather-watch', 'levels/3-battery-boss', 'levels/4-grid-balancer', 'levels/5-blackout-challenge', 'levels/6-closing'] };
   for (const [g, dirs] of Object.entries(games46)) for (const d of dirs) want.push(...dirFiles(`concepts/${g}/${d}`, play));
   // Chapter 2, games 7 to 12 (built 14 to 17 Dec 2026): Festival Frenzy, Impossible Inventions, Operation Surprise, Smart Port, Rescue Crew and Rocket Base.
   // Carried exactly like games 4 to 6: each start page is eco-town/concepts/<game>/game/index.html, each has its own shared place (ground/, yard/, house/,
@@ -156,8 +156,13 @@ for (const page of ['leader.html', 'trailer.html']) if (fs.existsSync(path.join(
   want.push(...dirFiles('concepts/start-here', (f) => (/\.(js|css)$/.test(f) || f === 'offer.jpg' || f === 'index.html')));   // Game 0, "Start here": the check scripts, the demonstration page and the pictures stay out
   want.push(...dirFiles('concepts/explorer/art', (f) => f.endsWith('.png')));   // the Future Earth Explorer badge; the scripts that take pictures stay out
   // each game's reward pictures, <game>/game/rewards/ (PART-2-SHARED-PLAN.md, section 1.6), as the games arrive. Their data, game/rewards-data.js, comes with the game's code; Eco Town's files are named one by one above, so its own is added here
-  for (const rel of ['concepts/game', ...fs.readdirSync(path.join(RD, 'concepts')).map((g) => `concepts/${g}/game`)]) if (fs.existsSync(path.join(RD, rel, 'rewards'))) want.push(...dirFiles(`${rel}/rewards`, (f) => /\.(jpg|png)$/.test(f)));
-  want.push(...dirFiles('concepts/game', (f) => f === 'rewards-data.js'));
+  for (const rel of ['concepts/game', ...fs.readdirSync(path.join(RD, 'concepts')).map((g) => `concepts/${g}/game`)]) if (fs.existsSync(path.join(RD, rel, 'rewards'))) want.push(...dirFiles(`${rel}/rewards`, (f) => /\.(jpg|png)$/.test(f) || f === 'station.js'));   // station.js: Power City's island reads it while it runs
+  want.push(...dirFiles('concepts/game', (f) => ['rewards-data.js', 'discoveries.js', 'marks.js', 'level-extras.js'].includes(f)));
+  // Eco Town's creative play (Part 2): the page and its code, without the page that only the play scripts use
+  want.push(...dirFiles('concepts/game/creative', (f) => (/\.(js|css)$/.test(f) || f === 'index.html') && f !== 'check-page.js'));
+  // the creative play of Sky Routes, Robot Farm and Wildlife Detective (Part 2 stage 2), each in a folder of its own beside the game
+  for (const d of ['sky-routes/drone-playground', 'robot-farm/my-farm', 'wildlife-detective/my-reserve']) want.push(...dirFiles(`concepts/${d}`, (f) => /\.(js|css)$/.test(f) || f === 'index.html'));
+  want.push(...dirFiles('concepts/wildlife-detective/my-reserve/icons', (f) => f.endsWith('.png')));
   for (const d of ['instruct', 'discovery']) want.push(...dirFiles(`concepts/${d}`, (f) => /\.(js|css)$/.test(f) && !/^demo/.test(f)));
   for (const rel of want) { fs.mkdirSync(path.dirname(path.join(NEW, rel)), { recursive: true }); fs.copyFileSync(path.join(RD, rel), path.join(NEW, rel)); }
   console.log(`eco-town/: the nineteen games (Eco Town to Power City with Community Planners, Festival Frenzy to Rocket Base, Space Station to Mars Mayor), ${want.length} files`);

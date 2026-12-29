@@ -1,4 +1,4 @@
-// The four reward pictures of stage 1 (PART-2-PLAN.md section 9), each built from the shared farm in ../../farm/. shoot.html?shot=... opens one, and
+// The four reward pictures of stage 1 and the invitation of stage 2 (PART-2-PLAN.md section 9), each built from the shared farm in ../../farm/. shoot.html?shot=... opens one, and
 // window.shotReady is true when it has been drawn. Nothing here is loaded by the game.
 import '../../../level-kit/shell.js';
 import { setScene, start, QS, cam, THREE } from '../../../level-kit/stage.js';
@@ -103,4 +103,11 @@ function badge() {
   const v = camOf({ eye: [0, 0.95, 5.2], at: [0.03, 0.55, 0], fov: 17 }), k = new THREE.PerspectiveCamera(v.fov, innerWidth / innerHeight, 0.1, 50); k.position.set(...v.eye); k.lookAt(...v.at);
   for (let i = 0; i < 90; i++) pip.tick(1 + i * 0.016, 0.016); r.render(s, k); requestAnimationFrame(() => { r.render(s, k); window.shotReady = true; }); }
 
-({ postcard, cover, fact, badge })[shot]();
+// ---- the invitation of My Robot Farm (section 9): the row view of the page itself on its sample world -----------------------------------------------------
+async function invite() {
+  const [{ makePatch }, { sampleWorld }] = await Promise.all([import('../../my-farm/patch.js'), import('../../my-farm/sample.js')]), P = makePatch({ emblem: 'bee' }); P.write(sampleWorld());
+  const c = P.cells[num('cell', [16])[0]], [x, z] = P.standAt(c, -1), b = P.bot; b.position.set(x, P.GY(x, z), z); b.rotation.y = num('turn', [-0.75])[0]; b.userData.busy = true; P.reach(1, 1); b.updateMatrixWorld(true);
+  const h = P.holdPoint(), [ox, oy, oz] = num('hold', [0, -0.45, 0]); c.root.position.set(h.x + ox, h.y + oy, h.z + oz); c.root.rotation.set(0, 0, num('lean', [0.12])[0]); c.root.scale.setScalar(0.85); c.roots.visible = true; c.sticks.visible = true;
+  const v = camOf(P.rowPose()); P.lookFrom(() => v, 0); const tick = P.s.tick; P.s.tick = (t, dt) => tick(Math.min(t, 0.9), dt); setScene(P.s); start(); ready(8); }
+
+({ postcard, cover, fact, badge, invite })[shot]();

@@ -98,3 +98,33 @@ The window of the play-through is 1280 by 760, so that each part has exactly 128
 ## The Mission Debrief and Florence's three questions (7 December 2026)
 
 The closing (step 7) now shows the Mission Debrief on a bus-shelter poster and then Florence's three questions, before the Goal board. How it works is written in `../opening-and-recap/NOTES.md`. For the game this changed three small things. Traffic Detective is listed as writing `detective`, the ready-made record `READY` has `detective: { asked: ['cars', 'vehicles', 'people'] }` (the words the part's own play script chooses), and `play.mjs` passes the debrief and answers the three questions with the answer Florence was looking for. `debrief-check.mjs` plays the debrief and the questions with real mouse clicks at the four screen sizes and with a played, an empty and a partly played record, and saves its pictures and a contact sheet in `pictures/debrief/`.
+
+## Part 2 carried out (28 December 2026)
+
+This section says how `PART-2-PLAN.md` was carried out. Where it disagrees with an older section above, this section is right.
+
+**What the child meets now.** The first visit offers "Start here" once, and the child can go straight on. "Start" plays the journey, then the shared briefing card over car town, then the six parts, then the goals on the bridge. The Street Studio opens by itself with its invitation, and any moment of it can be left. Then come the Mission Debrief, Florence's three questions, the postcard with the badge and (with enough discoveries) the stamp and the fact, a short farewell on the bridge, and the three choices over the green street.
+
+**What was built.**
+- `rewards-data.js` holds the title, line, badge, fact, briefing and invitation. `rewards/` holds the pictures and the page they were taken from (`shoot.html`, `shoot.js`). `explorer/passport/ready.mjs` lists the mission as ready.
+- `game.js` was rewritten round the shared record `mission('roads')`: the squares of finished parts can be pressed, the ending is remembered stage by stage, `?open=create` and `?open=replay` work, and "Replay Mission" keeps every reward.
+- `../district/discoveries.js` is the ledger. The five parts call it, and the opening shows the glass. Redesign the Street gained the descriptions of the strips, the bus stop's place, the friend who walks to it, and `streetMore` in the record.
+- `../opening-and-recap/closing.js` plays in three pieces (`?seg=goals`, `debrief`, `farewell`). Without `seg` it plays as before.
+- The edits in `../street-studio/PENDING-EDITS.md` were applied. `games/ecotown/build.mjs` copies the `street-studio` folder; that script was not run.
+
+**Choices made where the plan was open.**
+- The first place for the bus stop stands one unit further west than in the plan, because a street lamp stood in it.
+- The band in Redesign the Street is at least 256 high, which an earlier repair had set; the plan says 244.
+- `street.revise` counts only when "Change the street" comes from a result after the first one, because the first street is the game's and not the child's.
+- When the child leaves the Street Studio with the round button before the ending is over, the start screen shows one sentence and "Carry on", which goes on with the ending.
+- A game that was finished before Part 2 existed is counted as completed, and its ending waits to be seen.
+- The last square played by itself plays only the goals, and ends with "Back to the start screen".
+- The debrief and the farewell do not show the opening title, because they are pieces of the ending; the title lay over the debrief's board.
+- The small button on the choices keeps the shared words "Go to the map". The music of the closing plays on through the postcard.
+- On the postcard the clock tower stands left of the middle and not in the upper right third, because of the way the street runs; the whole clock can be seen.
+
+**The scripts.** `play.mjs` plays the whole new order, and `--size 1366x768 --from 7` plays only the ending. `creative-play.mjs` plays every tool of the Street Studio from a finished game. `part2-check.mjs` makes the named checks of section 11 of the plan. `careless.mjs` and `debrief-check.mjs` follow the new order. Their pictures go to `pictures/part2/`, and the contact sheet is `pictures/part2/sheet.jpg`.
+
+**What was checked (28 December 2026).** The whole game was played at 1280 by 720 to the three choices with no page error. That play found 13 of the 15 discoveries, which is the attentive path of the plan, and got the stamp. The ending was played at 1366 by 768. `part2-check.mjs` and `creative-play.mjs` passed at both sizes, except that at 1280 by 720 `creative-play.mjs` ran with two wrong places for the last two decorations and a wrong expectation of the round corner button; the script was put right and then passed at 1366 by 768. The Explorer Passport shows the mission with its postcard and badge.
+
+**What is not done, or not known.** The voice that reads the words aloud, the sound, and how smooth the movement is could not be judged on this machine. The parts' own play scripts now print the discoveries they earn, but they were not run again by themselves, because the whole play covers the same steps. On Cloudflare the pictures in `game/rewards/` may need adding to `KV_GAMES` in `worker/deploy.mjs` and `KV_GAME` in `worker/router.js`; neither file was changed. The kit's rule for every canvas in the picture (`.view canvas` in `level-kit/kit.css`) also catches the drawings in the shared question about two worlds; `game.css` corrects it here, and another game that gives a canvas to that question will need the same line.

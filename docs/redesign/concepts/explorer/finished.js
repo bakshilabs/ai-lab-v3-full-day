@@ -21,7 +21,7 @@ export async function askReplay(o) { const W = wordsWith(o.words), row = rowOf(o
 
 export function finishedChoices(o) { const W = wordsWith(o.words), into = o.into || $('view'), row = rowOf(o), c = cover(into, 'ms-finished'), s = el('div', 'ms-sheet ms-choices'), away = () => c.away();
   const create = still(W.create, 'ms-choice', () => { away(); if (o.onCreate) o.onCreate(); });
-  const replay = still(W.replay, 'ms-choice', async () => { if (await askReplay({ ...o, into, onReplay: null })) { away(); if (o.onReplay) o.onReplay(); } });
+  const replay = still(W.replay, 'ms-choice', async () => { s.style.visibility = 'hidden'; if (await askReplay({ ...o, into, onReplay: null })) { away(); if (o.onReplay) o.onReplay(); } else s.style.visibility = ''; });   // only one sheet of paper at a time: the three choices are out of sight while the question shows
   const found = still(W.discoveries, 'ms-choice', () => { if (o.onDiscoveries) o.onDiscoveries(); if (!o.rewards) return; s.style.visibility = 'hidden';
     reveal({ ...o.rewards, id: row && row.id, prefix: o.prefix, words: o.words, into, again: { passport: conceptOf(o, row), openBook: bookOf(o) }, onDone: () => { s.style.visibility = ''; } }); });
   const map = small(o.mapWord || W.toMap, () => { away(); if (o.onMap) o.onMap(); });

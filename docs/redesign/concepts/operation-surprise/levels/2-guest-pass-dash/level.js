@@ -508,7 +508,8 @@ function lookCloser(entry, id) {
   const face = rowEl.querySelector(`[data-gp="face-${id}"]`); if (face) face.classList.remove('fault');
   if (!S.lit.includes(id)) S.lit.push(id);
   holdSay(closerWords(x));
-  if (S.lit.length === 2) { const pts = entry.trails[id].pts; const end = pts.length ? pagePt(W(pts[pts.length - 1][0], pts[pts.length - 1][1], H.f0)) : null; found(DISCOVERIES, 'pass.trails', { at: end || undefined }); }
+  // two visitors whose bands have different widths (game/PART-2-PLAN.md, section 3): their trails can then be compared. found() awards it only once
+  if (new Set(S.lit.map((v) => entry.bands[v].width)).size >= 2) { const pts = entry.trails[id].pts; const end = pts.length ? pagePt(W(pts[pts.length - 1][0], pts[pts.length - 1][1], H.f0)) : null; found(DISCOVERIES, 'pass.trails', { at: end || undefined }); }
   // after a second try, the visitor's two trails side by side in the close-up window: Before and After
   if (S.tries.length >= 2) { const i = S.tries.indexOf(entry), a = i > 0 ? S.tries[i - 1] : S.tries[0], b = i > 0 ? entry : S.tries[1];
     pairEl.innerHTML = `<figure><figcaption class="gp-tell">Before</figcaption>${miniPlan(a, id, 150)}</figure><figure><figcaption class="gp-tell">After</figcaption>${miniPlan(b, id, 150)}</figure>`; pairEl.hidden = false; }

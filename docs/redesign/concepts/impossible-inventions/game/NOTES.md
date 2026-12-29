@@ -177,3 +177,52 @@ This section records stage 1, "rewards and ending", of `PART-2-PLAN.md` in this 
 - In two early runs of `--closings` one press on the lantern in the Prize-Giving was not answered. In eight tries made on purpose the only unanswered press was one made from a position that was one slow picture old, and the second press always worked. The script now presses again and says so.
 - Sound, the voice, glow and smooth movement need a person at a classroom computer.
 - The contact sheet of the changed parts is `pictures/part2-stage1/sheet.jpg`.
+
+## Part 2 stage 2 carried out (28 December 2026)
+
+This section records stage 2 of `PART-2-PLAN.md`: the Invention Workshop, and its joining to the ending, the yard map, the three choices and the Explorer Passport. Where this section and an older one disagree, this one is right.
+
+**What the game now has**
+
+- The Invention Workshop is in `../levels/7-invention-workshop/`. The child builds any machine from the eighteen parts, paints it, marks it, names it, keeps up to six on the board, and tries any of them in the Crash Dome as often as they like. Its own `NOTES.md` says how it is made and what was chosen in it.
+- In the ending the workshop comes straight after the fair photograph and before the Mission Debrief. Leaving it by its own button or by the round map button goes on to the debrief, and a child who closes the page during the workshop comes back at the debrief.
+- A finished game opens on the night scene with the three choices, "Continue Creating", "Replay Mission" and "My Discoveries", and a smaller "Go to the map". A new attempt in which the briefing has been read or a level played opens as before.
+- The yard map has a small button "Continue Creating" between "My discoveries" and "Start a new game". It shows only when the mission has been finished once.
+- `?open=create`, which the Passport uses, opens the workshop and then the three choices. `'inv'` is no longer in `CREATIVE_WAITS` of `explorer/catalogue.js`, so the replay question now says that the things the child created will be kept.
+- The workshop's music is Flowerbed Fields at 0.14, as in Frankenstein Builder, because it is the same shed and the plan names no piece.
+
+**Where the plan was open or was not followed to the letter**
+
+- Checks 8 and 9 of the plan are in `../levels/7-invention-workshop/play.mjs` and not in `part2-check.mjs`, because they need the workshop's own mouse play.
+- The writer's sentence for a machine without a seat is not used. Test picture T4 showed that the films make sense without a seat.
+- No sentence was missing, so there is no list of words needed.
+
+**The scripts**
+
+- `../levels/7-invention-workshop/play.mjs` plays the workshop in four parts. `--gap=1200` makes it about twice as quick on a machine without a graphics card.
+- `play.mjs` goes through the workshop in the ending, with three changes, one invention kept and one test in the dome, and takes `--port`. `part2-check.mjs` takes `--port` too, and expects the three choices where a finished game used to open on the yard map.
+
+**What was played (cloud copy, no graphics card, 28 and 29 December 2026)**
+
+- The workshop's own play passed with every tool at 1280 by 720 and at 1366 by 768, with no page error. At 1280 by 720 it also played the four tests for ten different inventions, and the ending left by both buttons; those two parts were not played at 1366 by 768.
+- In the first run at 1280 by 720 one check failed, and the check itself was wrong: a new attempt counts as begun only when its briefing has been read. The corrected check passed at 1366 by 768.
+- `part2-check.mjs` passed at both sizes, and `explorer/done-agree.mjs` and `explorer/passport/ready.mjs --check` passed.
+- The Prize-Giving was played from the lantern through the photograph, the workshop, the debrief, the questions, the postcard and good night to the world map at 1280 by 720, without a problem. The levels before it were not played again, because nothing in them changed.
+- After the plays the words under the dial were moved clear of the "Mark" tab, which covered their first letters at 1366 by 768. Two pictures at both sizes show it.
+- Sound, music, glow and smooth movement need a person at a classroom computer.
+- The contact sheet is `pictures/part2-stage2/sheet.jpg`. Pictures 1 to 28 are at 1280 by 720 and the last two at 1366 by 768. In the pictures of the workshop taken before the last change the words under the dial stand a little further left.
+
+## Part 2 stage 2 review carried out (29 December 2026)
+
+This section records the plan "Part 2 stage 2: Invention Workshop" at the end of `PROUD-PLAN.md` (the plan calls this section "Part 2 stage 2, proud round carried out"). Only files in `../levels/7-invention-workshop/` changed. The pictures are in `pictures/part2-stage2-r1/`: `sheet.jpg` is the contact sheet, `tests/` holds the test pictures, and `a1280/` and `a1366/` are the two plays.
+
+1. **The close look in the dome: done, with one pass condition not met.** The machine arrives in Crash Test's own close camera for 2.4 seconds, counted from the first drawn picture, with Tin Pickle in the seat and without the controls. A click on the picture ends it. The camera stands where Crash Test puts it (no step back). The whole machine is in the picture and nobody stands in front of it, but it is about 215 pixels wide for the balloon bunch with the tin tub and about 240 for the rope hoist with the pod, not 300. (The box that the scene itself measures round them is 301 and 298.) The plan's remedy, moving the camera back, would only make the machine smaller, so the look was kept as it is and not left out. The hoist's two ropes go up out of the picture to the tower's beam. In the deep tub and the pod little of Tin Pickle shows, because he sits low in them.
+2. **The picture closes in during a film: done, with 48 in place of 42.** At 42 Tin Pickle on the net after the rocket ride was cut off by the top of the picture, and he still was at 46. At 48 the machine, the net and he are in the picture. The front edge of the desk covers the very foot of a machine on the ground, at every angle. The controls and their names fade out in 0.3 seconds and come back after the film, and the grey state is gone. The controls can be pressed again when the picture has gone back to 60.
+3. **The name and the mark in both scenes: done.** In the shed the words keep 6 pixels clear of Pickle, so they stand a little to the left of the middle of the stand, more so for a long name.
+4. **A machine that cannot lift: done.** After its first film only "Weigh-in" is left and Florence's sentence stays. A machine that is shown newly has all four controls again.
+5. **No dashed buttons: done.**
+6. **The full board: done.** `C-say-full` is the resting sentence while six inventions hang and the one on the stand is not among them. While the stand is empty there is nothing to keep, so `C-say-open` stays. The new tab grows to 1.12 and back in 0.4 seconds; this movement was not seen in a still picture.
+7. **The rings and the place names: done.** "Extra" beside the low step's place still shows only while the low step is held, as before.
+8. **The words under the dial: done.** The box stands under the middle of the dial, or against the last tab where there is no room. The second line's letters are 14 pixels where it does not fit at 16. At 1280 by 720 only the rocket boosters need three lines; at 1366 by 768 no way up does. The words are clear of Juno's face. For the balloon bunch the end of the line lies over a balloon.
+9. **The outline after the first visit: seen.** Back in the shed nothing has the turning outline, at both sizes (`a1280/22-back-in-the-shed.jpg`, `a1366/22-back-in-the-shed.jpg`), and the play script checks it.
+10. **Plays, pictures and notes: done.** `play.mjs` of the workshop follows items 1 to 6. All four of its parts passed at 1280 by 720 and at 1366 by 768 with no problem and no page error, and `part2-check.mjs` passed at 1280 by 720. The game's own `play.mjs` was not changed and not run again; it waits until a control can be seen before it presses it. Movement, sound and the turning outline in motion were not judged.

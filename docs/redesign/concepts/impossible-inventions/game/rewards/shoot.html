@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><title>The reward pictures of Impossible Inventions</title>
 <!-- The page that ../../../explorer/art/shoot.mjs opens to make the reward pictures (docs/redesign/PART-2-SHARED-PLAN.md, section 1.6; ../PART-2-PLAN.md, section 9):
-     ?shot=postcard (1120 by 720), cover (336 by 216), fact (800 by 600) or badge (512 by 512, png). Nothing is on it but the canvas. -->
+     ?shot=postcard (1120 by 720), cover (336 by 216), fact (800 by 600), badge (512 by 512, png) or invite (800 by 450: the Invention Workshop itself, without its buttons). Nothing is on it but the canvas. -->
 <link rel="stylesheet" href="../../../level-kit/kit.css">
 <style>html, body { margin: 0; height: 100%; overflow: hidden; } .app, .view { position: fixed !important; inset: 0; width: auto !important; height: auto !important; margin: 0; padding: 0; border: 0; border-radius: 0; } .band, .view > :not(canvas) { display: none !important; } #c { display: block; width: 100vw; height: 100vh; }</style>
 <script>
@@ -27,6 +27,10 @@ if (shot === 'postcard') { // the fair photograph of the ready-made record, half
   // the rosette of the ready-made record, pinned to the corner of the name board, without its words
   { const r = group(Wd.nameBoard, 0.6, -0.28, 0.09); for (const sx of [-1, 1]) { const tail = box(r, sx * 0.045, -0.24, 0, 0.06, 0.2, 0.012, childMat(0.8)); tail.rotation.z = sx * 0.25; } const d = (rad, z, m) => { const e = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, 0.014, 24), m); e.rotation.x = Math.PI / 2; e.position.z = z; r.add(e); }; d(0.12, 0.01, childMat(1)); d(0.055, 0.02, M('#fbf3e4')); }
   start(); await wait(0.6); const F = Wd.F; F.juno.cheer(1.0); F.gus.cheer(1.0); F.nanDot.wave(1.5); F.bao.wave(1.5); F.pickle.wag(1.5); await wait(0.5); await done();
+} else if (shot === 'invite') { // the Invention Workshop's own page over the whole window, as ?picture=1 shows it (../../levels/7-invention-workshop/level.js)
+  const i = document.createElement('iframe'); i.style.cssText = 'position:fixed;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transform:scale(.625);border:0;z-index:9';   // a page of the ordinary size, made smaller; the picture is taller than the level's own, so the camera takes in a little more and the pegboard is narrower, clear of Juno
+  i.src = `../../levels/7-invention-workshop/index.html?picture=1&tune=${encodeURIComponent(JSON.stringify({ cam: { fov: 42 }, boards: { peg: [8, 282, 318, 230], chalk: [916, 6, 312, 262] } }))}`; document.body.append(i);
+  const w = () => (i.contentWindow && i.contentWindow.pictured ? (window.shotReady = true) : setTimeout(w, 200)); w();
 } else if (shot === 'cover') { // the yard map's own camera at half past nine, without banners or poles
   const { buildYard } = await import('../../yard/yard.js'); const s = newScene(40), yard = buildYard(s, { hour: 9.5 }); Object.assign(s, { eye: [-34.2, 15, 36.4], at: [-3, 1.6, 0], fov: 40, minAspect: 1.5 }); if (s.scene.fog && s.scene.fog.density) s.scene.fog.density *= 0.5;
   s.tick = (t, dt) => yard.tick(t, dt); setScene(s); start(); await wait(0.5); await done();

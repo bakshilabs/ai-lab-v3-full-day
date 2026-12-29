@@ -1,0 +1,26 @@
+/* Light Up My Island (../game/PART-2-PLAN.md, section 8.7). The band keeps one height, so the picture never changes size. */
+html, body { background: #9cc8ee; }
+.band { height: 196px; min-height: 196px; box-sizing: border-box; align-items: center; }
+.band .right { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; height: 100%; }
+.band .say { flex: 1 1 230px; min-width: 200px; max-width: 420px; padding: 0 4px 0 6px; font-size: 18px; line-height: 1.3; }
+.tray { flex: 0 0 auto; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 11px; }
+#fade { position: fixed; inset: 0; z-index: 50; background: #9cc8ee; pointer-events: none; transition: opacity .5s ease; } #fade.gone { opacity: 0; }
+
+/* every button here is still: a yellow fill, a dark edge and a hard shadow; only "Stand on the jetty" ever has the turning outline */
+.app .mt { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; margin: 0; padding: 4px; box-sizing: border-box; background: var(--ui-sun); border: 2px solid var(--ui-ink); border-radius: 12px; box-shadow: 0 4px 0 var(--ui-ink); color: var(--ui-ink); font: 700 15px/1.05 var(--ui-body); text-align: center; cursor: pointer; transition: translate .12s, box-shadow .12s, background .12s; }
+.app .mt:hover { background: #ffdc78; translate: 0 -2px; box-shadow: 0 6px 0 var(--ui-ink); }
+.app .mt:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ui-ink); }
+.app .mt.on, .app .mt.on:hover { translate: 0 3px; border-width: 3px; box-shadow: none; background: #ffe9a8; }
+.mt.on .tk { display: block; } .tk { display: none; position: absolute; right: -8px; top: -9px; width: 20px; height: 20px; z-index: 2; pointer-events: none; }
+.mt .pic { flex: none; width: 74px; height: 50px; border-radius: 7px; object-fit: cover; display: block; pointer-events: none; overflow: hidden; } .mt .pic svg { width: 100%; height: 100%; display: block; }
+.tabs { display: flex; flex-direction: column; gap: 8px; } .app .tabs .mt { width: 164px; height: 36px; font: 800 16px/1 var(--ui-display); }
+.tools { width: 396px; display: grid; grid-template-columns: repeat(3, 128px); gap: 9px 6px; align-content: center; justify-content: center; } .app .tools .mt { height: 78px; padding: 4px 0; white-space: nowrap; }
+/* the island has its one Big Wheel or hot rock station already: its picture and name stay, and it is no button */
+.app .tools .mt.not, .app .tools .mt.not:hover, .app .tools .mt.not:active { background: none; border-color: transparent; box-shadow: none; translate: none; cursor: default; }
+.skies { width: 396px; display: flex; flex-direction: column; gap: 11px; } .skies .rw { display: flex; gap: 8px; align-items: center; justify-content: space-between; } .skies .gp { display: flex; gap: 8px; }
+.app .skies .mt { height: 42px; padding: 2px 6px; flex: 1 1 0; } .app .skies .gp .mt { flex: none; width: 84px; }
+.app .skies .mt.col { width: 36px; height: 36px; flex: none; padding: 0; border-radius: 50%; background: var(--c); border-width: 3px; } .app .skies .mt.col:hover { background: var(--c); filter: brightness(1.08); } .app .skies .mt.col.on { outline: 3px solid var(--ui-ink); outline-offset: 2px; translate: none; } .skies .mt.col .tk { right: -10px; top: -12px; } .skies .gp.cols { gap: 13px; padding-right: 8px; }
+.app .tray .mt.visit, .tray .btn.leave { width: 112px; min-height: 76px; padding: 6px 6px; font: 800 18px/1.1 var(--ui-display); white-space: normal; border: 3px solid var(--ui-ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ui-ink); }
+.corner { position: absolute; right: 12px; top: 12px; z-index: 5; display: flex; gap: 10px; } .corner[hidden] { display: none; }
+@media (max-height: 700px) { .band { height: 184px; min-height: 184px; } }
+@media (min-width: 1340px) { .band .say { font-size: 19px; } .tray { gap: 14px; } }

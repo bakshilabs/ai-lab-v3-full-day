@@ -21,7 +21,7 @@
 .press-title { top: 72px; }
 /* (PART-2-PLAN.md 7.3 and 9.1) while a sheet lies over the map, and during the ending, nothing of the map can be pressed: the plates, the small buttons and the
    round buttons are out of sight */
-body.wd-sheet .plates, body.wd-sheet #mapbar, body.wd-sheet .press-corner, body[data-ending] #mapbar, body[data-ending] .press-corner { visibility: hidden !important; pointer-events: none !important; }
+body.wd-sheet .plates, body.wd-sheet #mapbar, body.wd-sheet .press-corner, body[data-ending] #mapbar, body[data-ending]:not([data-ending="creative"]) .press-corner { visibility: hidden !important; pointer-events: none !important; }
 #mapbar .btn[hidden] { display: none; }
 
 /* ---- a level's plate (DIRECTION.md section 6, game/BRIEF.md "The signs") --------------------------------------------------------------------

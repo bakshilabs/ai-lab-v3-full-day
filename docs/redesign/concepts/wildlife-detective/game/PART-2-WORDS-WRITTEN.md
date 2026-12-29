@@ -279,3 +279,25 @@ Written for the "Words needed" section of `PART-2-PLAN.md`. Every text in a bloc
 
 **C-say-night.** Florence’s band, the first night.
 > Some animals are going to sleep now, and others are coming out.
+
+## Stage 2 additions
+
+**C-frame-title** (`frame.title` in `openReserve()` of `game.js`). The name a screen reader says for the page of the creative play.
+> My Nature Reserve
+
+## Stage 2 review additions
+
+**C-photo-take.** The yellow button while the child looks through a trail camera.
+> Take a photograph
+
+**C-camera-back.** The yellow button that goes back to the view of the whole reserve.
+> Back to the reserve
+
+**C-say-camera.** Florence’s band while the child looks through a trail camera.
+> This is what your trail camera sees, and you can take a photograph whenever you like.
+
+**C-say-camera-empty.** Florence’s band while the child looks through a camera and no animal is near.
+> No animal is here just now, but animals come and go, some by day and some by night.
+
+**C-say-open** (replaces the earlier sentence). Florence’s band when the studio opens.
+> You can make homes round the pool and let animals in. Each animal stays where it finds the home it likes. Click a trail camera to look through it.

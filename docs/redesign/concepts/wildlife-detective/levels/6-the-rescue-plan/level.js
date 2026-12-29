@@ -18,6 +18,7 @@ import { plant } from '../../reserve/flora.js';
 import { mink as makeMink } from '../../reserve/animals.js';
 import { shoot, photo, underwater, tube, emptyNet, PW, PH } from './pics.js';
 import { CAMERAS, SAMPLES } from '../../reserve/layout.js';
+import { speakable, speaker } from '../../../explorer/speak.js';
 
 const PART = '6-the-rescue-plan', KEY = 'wildlife.v1', AT = QS.get('at'), NEXT = QS.get('next');
 const FRAMED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
@@ -33,11 +34,12 @@ if (QS.has('ready')) { try { const r = readRecord(); localStorage.setItem(KEY, J
   ripple: { fork: 'guess', footbridge: 'signs', answer: 'food', journeys: 1 },
   water: { sampled: ['S1', 'S2', 'S4', 'S5', 'S3'], untested: ['S6'], buoy3: { askedAgain: 2, secondSample: false, lifted: true }, trust: 'samples', rounds: 1 },
   picture: { label: 'Carpet weed on water', lit: 4, arrow: 'downstream' },
-  board: { pinned: 'weed', heights: { hunter: -2, pipe: -1, weed: 5 }, stamps: [{ slip: 'pike', reason: 3, words: 'Spotter: Pike.' }], presented: true }, ...r })); } catch (e) { /* none */ } }
+  board: { pinned: 'weed', heights: { hunter: -2, pipe: -1, weed: 5 }, stamps: [{ slip: 'pike', reason: 3, words: 'Spotter: Pike.' }], presented: true, report: { seen: 10, sentBack: 0, done: true } }, ...r })); } catch (e) { /* none */ } }
 const REC = readRecord();
 const COLOUR = MINE[REC.colour] ? REC.colour : 'turquoise', COL = MINE[COLOUR];
 document.documentElement.style.setProperty('--mine', COL); document.documentElement.style.setProperty('--guess', GUESS);
 const BOARD = REC.board || {}, PINNED = ['hunter', 'pipe', 'weed'].includes(BOARD.pinned) ? BOARD.pinned : null;
+const REPORTED = !!(BOARD.report && BOARD.report.done);   // the child wrote the case report on The Case Board (../../game/PART-2-PLAN.md section 6)
 const ARROW = (REC.picture && ['east', 'downstream', 'west', 'upstream'].includes(REC.picture.arrow)) ? REC.picture.arrow : null;
 
 // ---- the words of the brief, word for word (the ones marked * are this builder's placeholders, listed in QUESTIONS.md) --------------------------
@@ -68,6 +70,8 @@ const W = {
   capDark: "The pool's underwater camera is dark green.", capClear: "The pool's underwater camera.", tubeBad: 'Too little oxygen for fish.', tubeGood: 'Plenty of oxygen for fish.',
   capNet: "The angler's net is empty.", capBuoy: 'Buoy 3 is clean.', buoyRead: 'Good.', capPatch: 'A new patch at the Reedbeds.',
   spotter: 'Brown trout.', yourBoard: 'Your case board', notTrusted: 'Not trusted',                                                 // * the last two
+  // the line of the child's case report that said what nobody knew yet (../../game/PART-2-WORDS-WRITTEN.md, F-)
+  knownNow: 'Your report said nobody knew yet whether the fish would come back. Now you have seen it.', stillUnknown: 'The fish have not come back, so that line of your report is still open. You can try another plan.',
   tryWas: 'Your earlier try', day: 'Day',                                                                                          // *
 };
 const PLANS = {
@@ -275,7 +279,7 @@ let sayTok = 0;
 function rangerSays(text) { const tok = ++sayTok; if (!text) { rsay.hidden = true; return; }
   if (rangerOut) { const r0 = ranger.rotation.y, r1 = faceEye(ranger); if (Math.abs(wrapA(r1 - r0)) > 0.02) { rsay.hidden = true; tw(0.4, (q) => { ranger.rotation.y = r0 + wrapA(r1 - r0) * ease(q); }).then(() => { if (tok === sayTok) showRangerSpeech(text); }); return; } }
   showRangerSpeech(text); }
-function showRangerSpeech(text) { rsay.innerHTML = `<b>The ranger</b><p>${esc(text)}</p>`; rsay.hidden = false; placeSpeech(); ranger.face('smile'); }
+function showRangerSpeech(text) { rsay.innerHTML = `<b>The ranger</b><p>${esc(text)}</p>`; speakable(rsay); rsay.hidden = false; placeSpeech(); ranger.face('smile'); }
 function placeSpeech() { if (rsay.hidden) return; ranger.head.getWorldPosition(v3); const [hx, hy] = proj(v3.x, v3.y + 0.3, v3.z), W2 = view.clientWidth;
   const w = rsay.offsetWidth, h = rsay.offsetHeight; let x = hx + 46, y = Math.max(74, hy - h - 6); if (x + w > W2 - 12) x = W2 - 12 - w;
   // (repair pass, 14 Dec 2026) while the barrier lines show, the bubble stands where it covers none of them or their names: beside the head, then to its left, then below it
@@ -368,7 +372,7 @@ async function startPlans(first = false) {
   step = 'plans'; plan = null; current = null; proofs.hidden = true; inset.hidden = true; sheet.hidden = true; showBars = false;
   if (!first) await resetPool();
   rangerSays(W.rangerAsk); says([W.floPlan]); setActs([]);
-  trayNow(ORDER.map(planCard)); }
+  trayNow(ORDER.map((id) => { const b = planCard(id), w = document.createElement('span'), sp = speaker({ read: () => b }); w.className = 'planhold'; sp.classList.add('spk-corner'); w.append(b, sp); return w; })); }
 async function choosePlan(id) { if (step !== 'plans') return; decide(`plan:${id}`); plan = id; beep(560, 0.08); rangerSays(''); setTray(triesEls(), true);
   if (id === 'weed') return barrierStep(); return jobStep(); }
 
@@ -598,7 +602,7 @@ async function showProofs(list, { keep = false } = {}) { proofs.hidden = false; 
 async function wrongResult(thumb = day21Shot()) { step = 'result';
   const list = [{ k: 'cam', img: UW.dark, cap: W.capDark, mark: 'f' }, { k: 'tube', img: PIC.tubeBad, cap: W.tubeBad, mark: 'f' }, { k: 'net', img: PIC.net, cap: W.capNet, mark: 'f' }];
   current = { plan, barrier: null, clear: false, patch: false, thumb, proofs: list, flo: [W.wrongFlo[plan]] }; tries.push(current); poolState = 'grown';
-  await showProofs(list); says([W.wrongFlo[plan]]); setTray(triesEls(), true); await wait(0.5); rangerSays(W.rangerWrong); angler.face('thought');
+  await showProofs(list); says([W.wrongFlo[plan], REPORTED && W.stillUnknown]); setTray(triesEls(), true); await wait(0.5); rangerSays(W.rangerWrong); angler.face('thought');
   setActs([btn(W.tryAnother, 'sun', () => { decide('try another plan'); startPlans(); }), btn(W.caseBoard, 'sun', openBoard)]); saveRecord(); requestAnimationFrame(fitProofs); }
 async function goodResult(thumb = day21Shot()) { const patch = bar !== 'below'; step = 'spotter';
   // (repairs after the release of 9 Dec 2026, repair 3f) the two volunteers stay out of the picture through the result, as through the weeks; resetPool brings them back
@@ -614,7 +618,7 @@ async function agree() { if (step !== 'spotter') return; decide(guideOpened ? 'a
   if (current.patch) rest.push({ k: 'patch', img: patchShot(), cap: W.capPatch, mark: 'f' });
   await showProofs(rest, { keep: true });
   current.proofs = [...proofs.querySelectorAll('figure')].map((f) => f.outerHTML); current.flo = [W.floGood, current.patch ? W.floPatch : W.floCaught];
-  says(current.flo); step = 'result'; ranger.face('smile'); ranger.wave();
+  says([...current.flo, REPORTED && W.knownNow]); step = 'result'; ranger.face('smile'); ranger.wave();
   setActs([btn(W.again, 'sun', seeAgain), btn(W.keep, 'sun', keepThis)]); saveRecord(); requestAnimationFrame(fitProofs); }
 function openGuide() { if (step !== 'spotter') return; if (!guideOpened) decide('open the field guide'); guideOpened = true; voice('leaf');
   sheet.innerHTML = `<div class="page guide"><header><h2>${esc(W.trout)}</h2><button class="btn sun" id="closeSheet">${esc(W.closeGuide)}</button></header><img alt="" src="${UW.clear}"></div>`; sheet.hidden = false;

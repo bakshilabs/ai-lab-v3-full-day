@@ -513,3 +513,79 @@ One sentence, for `levels/4-hand-off-debugger/level.js`, key `W.plugFirst`. Flor
 2. Crane Scheduler's board now stands by the quay shed and not under crane B.
 3. In Port Rush the cranes' booms are open frames and not solid girders. In the other levels and on the map they are still solid, so the cranes look a little different in that one level. If the open booms are liked, they could become the port's look everywhere; that would need every level's pictures taken again.
 4. Hand-off Debugger still has two short fades close together after "Keep this change". They should be watched once on a real laptop.
+
+---
+
+## Part 2 stage 2: Port Builder
+
+Written on 29 December 2026 by a design agent who did not design or build Port Builder. It is judged from the contact sheet `pictures/part2-stage2/sheet.jpg` and from nine of the pictures in `pictures/part2-stage2/b/` at full size (02, 04, 07, 09, 10, 13, 14, 15 and 19), with the plan (`PART-2-PLAN.md`, section 8 and stage 2), the builder's notes ("Part 2 stage 2 carried out" in `NOTES.md`), `WORDS-NEEDED-STAGE-2.md`, the brief's rule for creative exploration, and the code of `levels/7-port-builder/`. Nothing was rendered or run for this section, so every figure for a camera or a light below is a figure on paper with a named test picture and a rule for what to do if the test fails. The builder makes no design decisions: where a test fails, the builder does what the item says and reports it.
+
+### The four questions
+
+1. **Is it long enough for about nine minutes?** Nearly. Forty squares, nine kinds of piece, four colours, day and night, and a dock that really works will hold a child who likes building for nine minutes. A child who fills the dock in four minutes has only one more thing to go and see, the quay view, and that view is the weakest picture in the game.
+2. **Does it need more activities or scenes?** No new activity. It needs the looking to be worth as much as the building: more than one place to stand, and a night view in which the child's own colour and lamps can be seen.
+3. **Am I proud of it?** Of the build view, yes: it is clear, the yellow squares are unmistakable, the tools that cannot be used lose their button look as the owner's rule asks, and the cargo moves through whatever the child lays out. Of the quay view and of the first sentence, no.
+4. **Am I impressed by the experience?** By the working dock, yes. Not yet by the moment that should be the reward, standing on your own dock by night.
+
+### What holds
+
+Florence says nothing that could be wrong. Every sentence says "click". Yellow fill is only on things that can be pressed; the chosen tool is pale with a tick, and a tool that cannot be used is plain. There is no clock, count or mark. The child's colour, flag and pieces are kept and shown again. Both changes of camera that the builder made were right to make; the build view is good as it stands and is not changed here.
+
+### The work, most important first
+
+**1. The first sentence is untrue, and the invitation comes back every time.** Florence says "The East Dock is empty" while the picture above her shows a full dock and the dock behind it has ten pieces. The starting dock stays (decision 12 of the plan is right: the child sees cargo move before reading anything), so the sentence changes.
+- `game/rewards-data.js`, `creative.line`: replace with the writer's new `R-invite` (see "Words needed").
+- `levels/7-port-builder/main.js`, last lines: show the invitation only while the kept dock is the starting dock. After `creativeFrame(...)` is made, compare `JSON.stringify(D.read().cells)` with `JSON.stringify(START.cells)` (import `START` from `./build-sim.js`). If they differ, call `begin()` and do not call `invite()`. `?invite=no` keeps its meaning.
+- Done when: a child who has changed the dock, left and pressed "Continue Creating" stands in the build view at once with the tools in the band; a new child still sees the invitation.
+
+**2. "Look around" has three places to stand, and the first is from the sea.** The present view looks along the quay, so any crane on the south quay fills half the picture (pictures 13 and 15), the seated person is cut by the left edge, and the flag and most of the child's pieces cannot be seen. The decision: keep that place as the third of three, and add two from which nothing the child can place is close to the eye.
+- `levels/7-port-builder/dock.js`, `VIEWS`: keep `build` and `quay` as they are and add `sea: { eye: [121, 6, 31], at: [84, 3, 3], fov: 46 }` (over the water beyond the south-east corner, looking back across the dock to the land) and `gate: { eye: [58, 5, -24], at: [88, 3, 6], fov: 50 }` (on the empty paving north-west of the grid, looking across the dock to the water).
+- `dock.js`, `hideNear`: hide the pieces on `0,3` and `0,4` only while `D.view === 'quay'` (as now); in `sea` and `gate` nothing is hidden.
+- `main.js`: `goLook()` glides to `sea`. In the phase `look` the tray holds two buttons: a new still button with class `mt backTo nextView` and the writer's word `B-look-next`, which glides to the next of `sea`, `gate`, `quay` and round again (it is `busy` while the camera glides, 1.4 seconds), and "Back to building" as now. Neither has the turning outline. Florence's sentence stays `W.say.look` in all three.
+- `builder.css`: `.app .mt.nextView { min-width: 180px; }`; the two buttons stand side by side with the tray's present gap.
+- Test pictures, at 1366 by 768, by day, with `?world=full` (the sample world) and again with the starting dock: one of each place. A place passes when no single piece or ship covers more than a third of the picture's width and at least one crane, the gate's road and the water can all be seen. If `sea` or `gate` fails, raise its eye by 3 (the second figure of `eye`) and test once more; if it fails again, leave that place out of the round and report it. `quay` is not tested again.
+
+**3. The dock by night is too dark from the ground.** In picture 15 the child's violet crane reads as navy and the paving is nearly black. The build view by night (picture 14) is right and stays as it is.
+- `dock.js`, `make(n)`: after the line that multiplies `s.hemi.intensity` by 2.6, keep that value as `sc.hemi0`. In `D.look`, once `D.view` is set and for both night and day scenes on the shelf, set `shelf[1].s.hemi.intensity = shelf[1].hemi0 * (v === 'build' ? 1 : 1.6)` when `shelf[1]` exists; do the same in `stand()` for a night scene made while a look view is on.
+- Test picture: `sea` by night with `?world=full` and colour 2 (violet). It passes when the cranes' legs can be told as violet and not blue, and the stars and the lit windows are still plainly brighter than the ground. If the legs cannot be told, use 2.1 in place of 1.6 and stop there.
+
+**4. A plain tool gives no answer when clicked.** With two berths down, "Berth" is plain from then on; with three huts, "Hut". A child who clicks it gets nothing, which feels broken.
+- `main.js`, `still()` and `toolButton()`: a click on a tool with the class `not` plays `sound('tick', { gain: 0.3 })` and makes Florence say one sentence until the next click anywhere: `W.say.noneLeft` when `left(D.w, k) <= 0`, otherwise `W.say.noRoom`. It chooses no tool and shows no yellow squares. The tool keeps its plain look and `cursor: default`.
+- `words.js`: add `say.noneLeft` and `say.noRoom` from the writer (`B-say-none-left`, `B-say-no-room`).
+
+**5. An empty storage bay can hardly be seen.** In pictures 07 and 09 an empty bay is a thin white outline on paving of the same grey, so a child cannot tell a bay from bare ground until a box arrives.
+- `levels/7-port-builder/pieces.js`, `bay`: give the bay a floor slab, 5.2 by 5.2 and 0.06 high, of `#b7c2cf` (a cool blue-grey, not yellow), under its present white lines; keep the lines. No other change to the piece.
+- Done when: in the build view by day and by night an empty bay is plainly a different surface from the paving and from a road.
+
+**6. The four colour buttons have no names.** `words.js`, `W.colours`: fill with the writer's four names (`B-colour-1` to `B-colour-4`). They are heard by a screen reader and never shown. `WORDS-NEEDED-STAGE-2.md` then has nothing left open; the builder adds a line there saying so.
+
+**7. The seated person on a bench faces away from the look views.** A bench brings a person, which is the only face on the dock. `pieces.js`, `bench`: no change to the piece. `dock.js`, `addItem`: after a bench is made, turn it so that its seat faces the south water: set `g.rotation.y` so that the bench's front points to +z (the builder reads the bench's own front from `pieces.js`; the present turn of `Math.PI / 5` inside the piece is kept as a small slant). Test: in the `sea` picture of item 2 with the sample world, the person's face can be seen. If the bench already faces +z, change nothing and say so.
+
+**8. The scripts and the proof.**
+- `game/creative-play.mjs`: the look step presses the new button twice and takes a picture at each of the three places by day and by night; it clicks a plain tool once and checks that Florence's sentence changes and that no tool is chosen; it leaves with a changed dock, opens Port Builder again and checks that no invitation shows.
+- Run it at 1280 by 720 and at 1366 by 768 into a new folder `pictures/part2-stage2-proud/` (do not delete or overwrite `part2-stage2/`), make one contact sheet `sheet.jpg` there, and run `build-sim-check.mjs` and `part2-check.mjs`. Add "Part 2 stage 2, proud plan carried out" to `NOTES.md` with each item as done, changed by its own fallback, or not done and why.
+
+### Decided here, so that the builder need not ask
+
+- The starting dock keeps its ten pieces; the sentence changes, not the dock.
+- The build view stays at the builder's aim of 84.5, 1, 6.
+- The lighthouse's beam stays out and the old quay's floodlights stay turned down by night in Port Builder.
+- A crane or bay that cannot work where it stands gets no warning sign. Nothing here is tested, and Florence's sentence for the tool already says what the piece needs.
+- The stock of each piece stays as it is, and no number is shown on a tool.
+- "Port Builder" on the port map stays one of the four small buttons.
+
+### Words needed
+
+For the writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. No sentence may say or suggest that Florence can be wrong or unsure; none may say "tap", "locked", "score" or "points". If a clear sentence needs more room than is given, the place is made larger.
+
+| Key | Exact place | Purpose | Room |
+|---|---|---|---|
+| `R-invite` (replaces the present one) | Florence's band on the invitation; `game/rewards-data.js`, `creative.line`, and `PART-2-WORDS-WRITTEN.md` | That the East Dock is new and is the child's own to lay out; that a small beginning already stands there and may be changed or taken away; that nothing here is tested. It must not say the dock is empty. | 30 words; the band holds four lines of 18px at 420px wide |
+| `B-look-next` | The new button in the quay view; `words.js`, `W.next` | To go and stand at the next place | 3 words |
+| `B-say-none-left` | Florence's band after a click on a plain tool of which every piece is on the dock; `words.js`, `W.say.noneLeft` | That all of these pieces are already on the dock, and that taking one away gives it back to place somewhere else | 24 words |
+| `B-say-no-room` | Florence's band after a click on a plain tool that no free square can take now (in practice the berth); `words.js`, `W.say.noRoom` | That there is no free place for this piece just now, because a ship needs a long stretch of quay to itself, and that taking a berth away makes room | 28 words |
+| `B-colour-1`, `B-colour-2`, `B-colour-3`, `B-colour-4` | `words.js`, `W.colours`, in the order `#ec6a52`, `#1f9a96`, `#7f5ac2`, `#2c5aa8`; heard by a screen reader, never shown | The name of each colour button (the plan calls them coral, teal, violet and blue) | 1 or 2 words each |
+
+### What was and was not checked for this section
+
+Looked at: the contact sheet of 27 pictures and nine pictures at full size, all at 1366 by 768. Read: the code of `main.js`, `dock.js`, the head of `build-sim.js`, `sample.js`, `words.js`, `builder.css` and the shared `creativeFrame()` and `invite()`. Not done: nothing was rendered, played or timed; the two new standing places and the night light are untested figures; movement, sound and the turning outline were not judged; the pictures at 1280 by 720 (`a1`, `a2`) were not opened.

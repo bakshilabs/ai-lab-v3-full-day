@@ -111,3 +111,6 @@
 .cs-click .band { padding-right: 28px; }
 /* 8 Dec 2026: the sign of the next town on the world map had the class "next", which the kit reads as "this is the most likely next press", so the sign took the
    turning outline while Florence asks for the button "Set off for City Streets". The class is now "nexttown" (journey.js, journey.css and the rules above) */
+
+/* 28 Dec 2026 (Part 2): Florence sometimes says five lines here, and the handle of the discovery glass touched the first word of the last one; the glass stands 8 pixels further to the left */
+.band .disc-glass { left: 86px; }

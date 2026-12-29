@@ -19,32 +19,34 @@
 //                     button in the middle of a level, a double click on a banner
 //   --questions       the ending with the hint, another answer, two other answers (Florence shows the answer she meant) and "Skip"
 //   --closings        the ending with no discoveries (no stamp), "My discoveries" on the map, and "Start a new game" (the briefing in the yard, without the ride)
+//   --slow 2.5        gives the levels' own scripts 2.5 times their waits, for a machine that is busy with other work
 // Every picture is written to pictures/<run>/ with a number, and pictures/<run>/sheet.jpg holds small copies of all of them in order.
-// It serves docs/redesign on port 8908 (or uses the server already there).
+// It serves docs/redesign on port 8908, or on the one given with --port (or uses the server already there).
+//   --site=http://localhost:9935/eco-town   plays another copy, such as the built site (the address in front of "/concepts/"), from its own server
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
-const PORT = 8908, folder = path.relative(root, here).split(path.sep).join('/'), gameDir = path.resolve(here, '..');
+const PORT = +(((process.argv.join(' ').match(/--port[= ](\d+)/)) || [])[1] || 8908), folder = path.relative(root, here).split(path.sep).join('/'), gameDir = path.resolve(here, '..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json', '.wav': 'audio/wav' };
 let srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => { srv.once('error', () => { srv = null; res(); }); srv.listen(PORT, res); });
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.findIndex((a) => a === k || a.startsWith(`${k}=`)); if (i < 0) return d; const a = argv[i]; return a.includes('=') ? a.split('=').slice(1).join('=') : argv[i + 1]; }, flag = (k) => argv.includes(k);
 const FROM = +opt('--from', 0), TO = +opt('--to', 6), [VW, VH] = String(opt('--size', '1280x720')).split('x').map(Number), RUN = opt('--run', `run-${Date.now()}`);
-const BACK = flag('--back'), CARELESS = flag('--careless'), WANDER = flag('--wander'), QUESTIONS = flag('--questions'), CLOSINGS = flag('--closings');
+const SLOW = +opt('--slow', 1), BACK = flag('--back'), CARELESS = flag('--careless'), WANDER = flag('--wander'), QUESTIONS = flag('--questions'), CLOSINGS = flag('--closings');
 const out = path.join(here, 'pictures', RUN); fs.mkdirSync(out, { recursive: true });
 const STATE = path.join(here, 'pictures', CARELESS ? 'state-careless.json' : 'state.json');
-const GAME = `http://localhost:${PORT}/${folder}/index.html`, WORLD = `http://localhost:${PORT}/concepts/world/index.html`;
+const SITE = opt('--site', `http://localhost:${PORT}`), GAME = `${SITE}/${folder}/index.html`, WORLD = `${SITE}/concepts/world/index.html`;
 const LEVELS = ['0-opening', '1-crazy-brief', '2-idea-storm', '3-frankenstein-builder', '4-crash-test', '5-inventor-showdown', '6-prize-giving'];
 const T0 = Date.now(), problems = [], shots = [], log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
 const fail = (m) => { problems.push(m); console.log('PROBLEM', m); };
 
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] });
 const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
-const page = await ctx.newPage(); page.setDefaultTimeout(60000);
+const page = await ctx.newPage(); page.setDefaultTimeout(180000);
 let pageErrors = 0; page.on('pageerror', (e) => { pageErrors++; fail(`page error: ${(e.stack || e.message).split('\n').slice(0, 3).join(' | ')}`); });
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
 page.on('response', (r) => { if (r.status() === 404) console.log('MISSING', r.url().replace(`http://localhost:${PORT}`, '')); });
 const sleep = (ms) => page.waitForTimeout(ms);
-let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(out, `${String(N).padStart(3, '0')}-${sub}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); shots.push(f); return f; };
+let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(out, `${String(N).padStart(3, '0')}-${sub}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82, timeout: 300000 }); shots.push(f); return f; };
 
 // ---- the game page ------------------------------------------------------------------------------------------------------------------------------
 const game = (fn, arg) => page.evaluate(fn, arg);
@@ -73,7 +75,7 @@ async function levelReady(id, ms = 180000) { for (let i = 0; i < ms / 100; i++) 
 // what a level's own script sees as "page": the page's mouse and pictures, and the level frame's elements and window
 const FL = () => page.frameLocator('#hold iframe'), seen = new Map();
 const P = {
-  mouse: page.mouse, keyboard: page.keyboard, screenshot: (o) => page.screenshot(o), waitForTimeout: (ms) => page.waitForTimeout(ms),
+  mouse: page.mouse, keyboard: page.keyboard, screenshot: (o) => page.screenshot({ timeout: 300000, ...o }), waitForTimeout: (ms) => page.waitForTimeout(ms * SLOW),
   setDefaultTimeout: () => {}, route: async () => {}, on: () => {},
   url: () => (lvlFrame() ? lvlFrame().url() : page.url()),
   goto: async () => { await levelReady(); },
@@ -88,7 +90,7 @@ const P = {
 const Fn = Object.getPrototypeOf(async function () {}).constructor;
 function levelScript(id, sub) { const src = fs.readFileSync(path.join(gameDir, 'levels', id, 'play.mjs'), 'utf8').split('\n');
   const a = src.findIndex((l) => l.startsWith('const sleep')), z = src.findIndex((l, k) => k > a && l.startsWith('try {')); if (a < 0 || z < 0) throw new Error(`cannot read the sample path of ${id}`);
-  const body = src.slice(a, z).join('\n').replace(/\bpage\./g, 'P.');
+  const body = src.slice(a, z).join('\n').replace(/\bpage\./g, 'P.').replace(/timeout: (\d{5,})/g, (m, d) => `timeout: ${Math.round(d * SLOW * 3)}`);
   const lout = path.join(out, `L${sub}`); fs.mkdirSync(lout, { recursive: true });
   const make = new Fn('P', 'args', 'out', 'path', 'fs', 'URL0', 'VW', 'VH', 'here', `let n = 0, failed = 0; const log = [], T0 = Date.now(), shots = [];\n${body}\nreturn { straight: typeof straight === 'function' ? straight : null, careless: typeof careless === 'function' ? careless : null, getFailed: () => failed, shots, log };`);
   return make(P, { run: RUN }, lout, path, fs, `http://localhost:${PORT}/concepts/impossible-inventions/levels/${id}/index.html`, VW, VH, path.join(gameDir, 'levels', id)); }
@@ -120,7 +122,9 @@ async function checkReveal(stamped) { const r = await game(() => { const vis = (
 async function closingPlay(mode = 'straight') { const sub = 6; let n = 0; const lp = async (name) => { n++; await pic(`${String(n).padStart(2, '0')}-${name}`, `L${sub}`); }, quick = mode === 'careless';
   const fclick = async (k, wait = 500) => press(await ftarget(k), wait);
   const visible = async (sel) => (await FL().locator(sel).first().isVisible().catch(() => false));
-  const holds = async (name) => { const h = FL().locator('.tray [data-instruct="hold"]').first(); await h.waitFor({ state: 'visible', timeout: 180000 }); await sleep(500); await lp(name); for (let k = 0; k < 4 && await h.isVisible().catch(() => false); k++) { await h.click({ force: true, timeout: 5000 }).catch(() => {}); await sleep(1200); } };
+  const holds = async (name) => { const h = FL().locator('.tray [data-instruct="hold"]').first(); await h.waitFor({ state: 'visible', timeout: 180000 }); await sleep(500); await lp(name); for (let k = 0; k < 4 && await h.isVisible().catch(() => false); k++) { await pressHold(); await sleep(1200); } };
+  // the held sentence's button, pressed where it stands: a locator's own click gives up after its time on a slow machine
+  const pressHold = async () => { const p = await P.evaluate(() => { const e = document.querySelector('.tray [data-instruct="hold"]'), r = e && e.getBoundingClientRect(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; }).catch(() => null); if (p) await press(p, 300); };
   await inSeg('ride'); await sleep(4500); await lp('open');
   // the lantern answers only once the opening has settled (step 'open', not busy): wait for that, however slowly the page draws
   for (let k = 0; k < 600 && !(await P.evaluate(() => !!(window.fair && window.fair.state && window.fair.state.step === 'open' && window.fair.state.view === 'court' && !window.fair.state.busy)).catch(() => false)); k++) await sleep(100);
@@ -128,10 +132,17 @@ async function closingPlay(mode = 'straight') { const sub = 6; let n = 0; const 
   await P.evaluate(() => { window.heard = []; for (const t of ['pointerdown', 'pointerup', 'click']) document.addEventListener(t, (e) => window.heard.push(`${t}:${e.target.className || e.target.tagName}`), true); });
   for (let k = 0; k < 3; k++) { await fclick('lantern', 300); await sleep(2600); const s = await P.evaluate(() => ({ step: window.fair.state.step, wanted: window.fair.state.bedWanted, busy: window.fair.state.busy, view: window.fair.state.view, heard: window.heard.splice(0) })); if (s.step !== 'open') break; log(`  the lantern did not answer press ${k + 1}: ${JSON.stringify(s)}`); }
   await lp('ride'); await holds('in-bed'); log(`  from the lantern to the photograph's view: ${((Date.now() - t) / 1000).toFixed(1)}s`);
-  for (let k = 0; k < 900 && !(await P.evaluate(() => !!(window.fair.targets && window.fair.targets.shutter)).catch(() => false)); k++) await sleep(100); await sleep(900); await lp('photo');
+  for (let k = 0; k < 900 && !(await P.evaluate(() => !!(window.fair.targets && window.fair.targets.shutter)).catch(() => false)); k++) { const h = FL().locator('.tray [data-instruct="hold"]').first(); if (k % 30 === 29) { if (await h.isVisible().catch(() => false)) await pressHold(); if (k % 150 === 149) log(`  waiting for the camera: ${JSON.stringify(await P.evaluate(() => { const s = window.fair.state; return { step: s.step, view: s.view, busy: s.busy, holding: s.holding }; }).catch((e) => e.message))}`); } await sleep(100); }   /* on a slow machine a held sentence may miss its press */ await sleep(900); await lp('photo');
   if ((await game(() => window.game.stage())) !== null) fail('the ending began before the photograph'); await fclick('shutter', 700); await lp('flash'); await tray('Go on').waitFor({ state: 'visible', timeout: 90000 }); await sleep(900); await lp('print');
   const kept = await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('inventions.postcard.v1') || 'null'); return v ? { rank: v.rank, kb: Math.round(v.jpeg.length / 1024) } : null; }); log(`  the kept photograph: ${JSON.stringify(kept)}`); if (!kept) fail('the photograph was not kept for the postcard');
-  await pressTray('Go on', 300); await inSeg('debrief'); await holds('look-back'); await sleep(1200); await lp('debrief');
+  await pressTray('Go on', 300);
+  // the Invention Workshop comes first: the invitation, three changes, one invention kept, one test in the dome, and leaving (its own whole play is ../levels/7-invention-workshop/play.mjs)
+  { const w = () => page.frames().find((f) => f.url().includes('/7-invention-workshop/')), wait = async (fn, what) => { for (let k = 0; k < 1800; k++) { if (await (async () => fn())().catch(() => false)) return; await sleep(100); } throw new Error(`the Invention Workshop: ${what} did not come`); };
+    const wb = async (sel, after = 400) => { const l = w().locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 120000 }); const r = await l.boundingBox(); await press([r.x + r.width / 2, r.y + r.height / 2], after); };
+    await wait(() => w().locator('#tray button:has-text("Start creating")').isVisible(), 'the invitation'); await sleep(1500); await pic('invitation', 'workshop'); await wb('#tray button:has-text("Start creating")', 1200);
+    if (!quick) { await wb('[data-tab=paint]'); await wb('[data-paint=plum]'); await wb('[data-paint=coral]'); await wb('[data-tab=mark]'); await wb('[data-mark=paw]'); await wb('#tray button:has-text("Keep it on the board")', 900); await pic('one-kept', 'workshop'); await wb('#tray button:has-text("Wheel it")'); await wait(() => w().evaluate(() => window.fair.step === 'dome'), 'the dome'); await sleep(1500); await wb('.ct-ctl[data-test=ride]', 3200); await pic('one-test', 'workshop'); }
+    await wb('#tray button:has-text("I’ve finished for now")', 300); }
+  await inSeg('debrief'); await holds('look-back'); await sleep(1200); await lp('debrief');
   if (!quick && await trayVisible('Turn the page', 3000)) { await pressTray('Turn the page', 900); await lp('debrief.2'); await pressTray('Turn back', 900); }
   const qBtn = FL().locator('.tray button:has-text("Florence’s")').first(); await qBtn.waitFor({ state: 'visible', timeout: 60000 }); const qb = await qBtn.boundingBox(); await press([qb.x + qb.width / 2, qb.y + qb.height / 2], 2500);
   for (let q = 0; q < 3; q++) { await lp(`q${q + 1}`);

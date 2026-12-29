@@ -1,0 +1,34 @@
+/* The Flight Playground's own band and what lies over its picture (../../game/PART-2-PLAN.md, section 9.5). The band keeps the kit's height. */
+html, body { background: #8fc8f0; }
+#label.trial { display: none !important; }
+#fade { position: fixed; inset: 0; z-index: 50; background: #dcebf5; pointer-events: none; transition: opacity .2s ease; } #fade.gone { opacity: 0; }
+.band { height: 190px; min-height: 0; padding-top: 8px; padding-bottom: 10px; }
+.right { flex-wrap: nowrap; gap: 0 22px; }
+.right .say { flex: 1 1 0; min-width: 0; max-width: none; padding: 0; font-size: 20px; line-height: 1.26; } .say p { animation: fadeUp .4s ease both; } @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.tray { flex: none; flex-wrap: nowrap; gap: 24px; } body[data-view="shop"] .tray { gap: 15px; } body[data-view="shop"] .right .say { font-size: 18px; line-height: 1.24; }
+body.inviting .tray { gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.tray .btn { min-height: 0; } .stack .btn { font: 800 18px/1.15 var(--ui-display); padding: 8px 14px 9px; min-height: 48px; border-radius: 14px; width: 176px; }
+.tray .big.btn { font: 800 25px/1.1 var(--ui-display); width: 190px; min-height: 84px; padding: 10px 14px; } .tray .leave.btn { font: 800 18px/1.15 var(--ui-display); width: 112px; min-height: 64px; padding: 6px 10px; } .tray .fly.big.btn { width: 146px; font-size: 21px; padding: 10px 4px; }
+/* the stick: a dark ring drawn on the paper, and a round yellow knob that follows the mouse while its button is held */
+.stick { position: relative; width: 132px; height: 132px; border-radius: 50%; border: 3px solid var(--ui-ink); flex: none; cursor: grab; touch-action: none; user-select: none; } .stick.held { cursor: grabbing; }
+.stick::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(var(--ui-ink), var(--ui-ink)) center / 2px 82% no-repeat, linear-gradient(var(--ui-ink), var(--ui-ink)) center / 82% 2px no-repeat; opacity: .22; }
+.knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); translate: var(--kx, 0) var(--ky, 0); transition: translate .12s ease-out; }
+/* before the first hold the knob shows the move by itself */ @keyframes stick-show { 0%, 46.2% { translate: 0 0; } 61.5%, 80.8% { translate: 0 -24px; } 100% { translate: 0 0; } } .knob.next { animation: stick-show 2.6s ease-in-out infinite; } .stick.held .knob { animation: none; }
+.stick.held .knob { transition: none; box-shadow: 0 2px 0 var(--ui-ink); } .stick:hover .knob { background: #ffdc78; } .knob::after { border-radius: 50% !important; }
+/* the workshop's tabs: the open one is pressed in */
+.tabs { display: flex; flex-direction: column; gap: 9px; } .tray .tab.btn { width: 92px; min-height: 42px; padding: 3px 8px 5px; font: 800 19px/1.1 var(--ui-display); border-radius: 13px; box-shadow: 0 4px 0 var(--ui-ink); }
+.tray .tab.btn.on, .tray .tab.btn.on:hover { box-shadow: none; transform: translateY(4px); cursor: default; background: #e9b93f; }
+.rows { width: 588px; display: flex; flex-direction: column; gap: 11px; } .row { display: flex; gap: 6px; align-items: center; }
+/* a plate: a small picture with its name under it */
+.tray .plateb.btn { position: relative; width: 192px; height: 76px; padding: 2px 4px 3px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; border-radius: 14px; box-shadow: 0 4px 0 var(--ui-ink); } .plateb svg { width: 64px; height: 50px; flex: none; display: block; } .plateb span { font: 800 16px/1.05 var(--ui-display); white-space: nowrap; }
+.row.tall .plateb.btn { height: 118px; } .row.tall .plateb svg { width: 84px; height: 84px; }
+.tray .plateb.btn.on, .tray .plateb.btn.on:hover, .tray .rnd.btn.on, .tray .rnd.btn.on:hover { box-shadow: inset 0 0 0 2px var(--ui-ink); transform: translateY(4px); cursor: default; }
+.row b { width: 60px; font: 800 16px/1.12 var(--ui-display); color: var(--ui-ink); } .tray .rnd.btn { position: relative; width: 52px; height: 52px; padding: 0; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 4px 0 var(--ui-ink); }
+.rnd i { width: 36px; height: 36px; border-radius: 50%; border: 2px solid rgba(29,36,56,.55); background: center / 116% no-repeat; } .row .gapw { width: 4px; }
+.plateb.on::before, .rnd.on::before { content: ''; position: absolute; z-index: 2; right: -8px; top: -9px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; background: var(--ui-good, #2f9e5b) no-repeat center / 15px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.4 3.4L13 4.6' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.corner2 { position: absolute; right: 12px; top: 12px; z-index: 4; display: flex; gap: 12px; } body.inviting .corner2 { display: none; }
+
+@media (min-width: 1340px) { body[data-view="play"] .tray { gap: 30px; } }
+.view.can { cursor: pointer; }
+body.shot .band, body.shot .corner2, body.shot .plates, body.shot .press-title { display: none !important; } body.shot .view { height: 100vh; }

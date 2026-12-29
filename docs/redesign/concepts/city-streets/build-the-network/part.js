@@ -5,6 +5,7 @@
 import { $, btn, ui, says, setTray, setPlace, sentenceRow, esc } from '../../level-kit/shell.js';
 import { setScene, start, tw, wait, glide, run, hover, project, QS, THREE } from '../../level-kit/stage.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
+import { glass, found as award } from '../../discovery/discovery.js'; import { DISCOVERIES } from '../district/discoveries.js';   // the discovery glass in Florence's band (../game/PART-2-PLAN.md, section 3)
 import { buildRoom, SHIRT, BY } from './room.js';
 import { STOPS, PLACE_NAMES, FLORENCE, LEAVES, BELL, PER_STOP, morning, clockText } from './model.js';
 import { showStreet } from './street.js';
@@ -80,7 +81,7 @@ function card(i, title, keep) { const { m } = S.mornings[i], el = document.creat
 function meet() { S.busy = false; names(true); rail(false); clock(LEAVES - 15, false); R.mood(0); glide(R.VIEWS.table, 0.1);
   const go = btn('Plan a bus route', 'sun', ask); go.disabled = true;
   ui({ step: 'Who needs to travel this morning?', say: ['These twelve people all need to be somewhere before the bell rings at 09:00.', 'Click three people to see where each one is going.'], tray: [go] });
-  taps((p) => { beep(520 + S.met.size * 60); S.met.add(p.id); p.mark.visible = false; showThread(p); says([`This is ${p.who}, from ${PLACE_NAMES[p.homeName]}. ${cap(p.who)} must be at ${PLACE_NAMES[p.to]} before the bell.`, S.met.size < 3 ? 'Click another person.' : 'You can click more people, or plan a bus route.']); if (S.met.size >= 3) go.disabled = false; });
+  taps((p) => { beep(520 + S.met.size * 60); S.met.add(p.id); p.mark.visible = false; showThread(p); if (S.met.size === 3) award(DISCOVERIES, 'route.people', { at: window.part.at('peg', p.id) }); says([`This is ${p.who}, from ${PLACE_NAMES[p.homeName]}. ${cap(p.who)} must be at ${PLACE_NAMES[p.to]} before the bell.`, S.met.size < 3 ? 'Click another person.' : 'You can click more people, or plan a bus route.']); if (S.met.size >= 3) go.disabled = false; });
   for (const p of Object.values(R.pegs)) p.mark.visible = true; }
 
 // ---- step 2: ask Florence for a route ---------------------------------------------------------------------------------------------------------------
@@ -127,7 +128,9 @@ async function lineUp(m) { const me = run; taps(null); clearTags('say:'); clearT
   taps((p) => { const r = S.mornings[S.shown].m.people.find((q) => q.id === p.id); beep(600); talk(spoke(r), [p.g.position.x, p.g.position.y + 3, p.g.position.z]); });
   const n = S.mornings.length; S.shown = n - 1;
   if (n === 1) { S.held = 0; return settled('The first morning', [report(m), 'The route is yours now. You can move the bus stops and start the morning again.']); }
-  ui({ step: 'Which morning would you keep?', say: ['No route gets all twelve people there on time.'], tray: [card(S.held, S.held ? `Morning ${S.held + 1}, the one you kept` : S.mornings[0].title, true), card(n - 1, `Morning ${n}, your new route`, true)] }); $('tray').classList.add('cards'); }
+  ui({ step: 'Which morning would you keep?', say: ['No route gets all twelve people there on time.'], tray: [card(S.held, S.held ? `Morning ${S.held + 1}, the one you kept` : S.mornings[0].title, true), card(n - 1, `Morning ${n}, your new route`, true)] }); $('tray').classList.add('cards');
+  // somebody who was late or left at home in the morning the child was keeping is on time now
+  const was = S.mornings[S.held].m.people; if (S.held !== n - 1 && was.some((q) => q.result !== 'onTime' && m.people.find((r) => r.id === q.id).result === 'onTime')) award(DISCOVERIES, 'route.better', { at: $('tray').querySelectorAll('.mcard')[1] }); }
 // the child keeps one of the two mornings. Its people go to the rail and its pins go back on the table
 function choose(i) { const { m, pins } = S.mornings[i]; chime(); S.held = i; if (S.shown !== i) { S.shown = i; talk(''); onRail(m, 0.6); } setPins(pins, false); R.mood(1);
   settled('The morning you are keeping', [`You are keeping ${i ? `morning ${i + 1}` : 'Florence\'s morning'}. ${report(m)}`, 'You can change the route again, or make this your bus line.']); }
@@ -136,7 +139,7 @@ function settled(step, say) { const first = S.mornings.length === 1, change = bt
 
 // ---- step 6: the route is the child's own ---------------------------------------------------------------------------------------------------------
 function edit() { const me = run; taps(null); rail(false); names(true); R.mood(0); glide(R.VIEWS.table, 1.2); sendHome(0.7); clock(LEAVES - 15, false); setPins(S.mornings[S.held].pins, false);
-  const go = btn('Start the morning', 'sun big', () => runMorning()), back = btn('Put Florence\'s stops back', '', () => { beep(400); setPins(S.mornings[0].pins); tell(null); });
+  const go = btn('Start the morning', 'sun big', () => { const now = [...pinsNow()].sort().join(); if (S.mornings.every((q) => [...q.pins].sort().join() !== now)) { const b = R.bus.position; award(DISCOVERIES, 'route.second', { at: project(b.x, b.y + 0.6, b.z, $('c').getBoundingClientRect()) }); } runMorning(); }), back = btn('Put Florence\'s stops back', '', () => { beep(400); setPins(S.mornings[0].pins); tell(null); });
   const tell = (o) => { const n = S.pins.size; go.disabled = n === 0; says(['Click a yellow place to put a bus stop there. Click a bus stop to take it away. Every stop makes the ride longer for everyone on the bus.',
     o ? (o.pinned ? `The ${o.name} stop is on the route. Its footpath goes to ${[...new Set(o.serves.map((id) => PLACE_NAMES[id]))].join(' and ')}.` : `The ${o.name} stop is off the route.`) : `Your route has ${n} ${n === 1 ? 'stop' : 'stops'}.`]); };
   ui({ step: 'Make the route your own', say: [], tray: [back, go] }); tell(null);
@@ -169,3 +172,4 @@ const TRY = QS.get('try'), second = [...FLORENCE.fast, 'farHomes'];
 if (QS.has('street')) { setPins(FLORENCE.fast, false); S.kept = morning(pinsNow()); S.colour = 2; S.name = 1; street(); }
 else if (TRY) { names(false); clock(BELL + 13, true); S.mornings.push({ title: 'Florence\'s fast route', m: morning(FLORENCE.fast), pins: FLORENCE.fast }); setPins(second, false); if (TRY === 'run') runMorning(); else { const m = morning(second); S.mornings.push({ title: 'Your route, morning 2', m, pins: m.pins }); lineUp(m); } }
 else { setPins([], false); meet(); }
+glass(DISCOVERIES, { slip: 'top' });

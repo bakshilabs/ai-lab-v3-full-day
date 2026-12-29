@@ -1,6 +1,6 @@
 // NODE_PATH=$(npm root -g) node play.mjs [width] [height]: plays the creative play with the mouse, from the invitation to coming back, and saves the pictures of the contact sheet into pictures/play-<width>/
 import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { serve, browser, open } from './lib.mjs';
-const [W = 1280, H = 720] = process.argv.slice(2).map(Number), here = fileURLToPath(new URL('.', import.meta.url)), OUT = `${here}pictures/play-${W}`; fs.mkdirSync(OUT, { recursive: true });
+const [W = 1280, H = 720] = process.argv.slice(2).map(Number), here = fileURLToPath(new URL('.', import.meta.url)), OUT = process.env.OUT || `${here}pictures/play-${W}`; fs.mkdirSync(OUT, { recursive: true });
 let bad = 0, n = 0; const ok = (v, what) => { console.log(`${v ? 'ok  ' : 'FAIL'} ${what}`); if (!v) bad++; };
 try { execFileSync(process.execPath, [`${here}make-words.mjs`, '--check']); ok(true, 'every word is the writer’s and none is missing'); } catch (e) { ok(false, `words: ${e.stdout}`); }
 const S = await serve(), b = await browser(), KEY = 'ecogame.creative.v1', url = `${S.url}?at=play&fx=on&looks=b`; let { c, p, errors } = await open(b, url, W, H); const all = [errors];

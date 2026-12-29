@@ -6,6 +6,8 @@ import { ui, btn, setPlace, $ } from '../../level-kit/shell.js';
 import { newScene, setScene, start, plate, glowMarks, hitBox, project, hover, SPEED, cur } from '../../level-kit/stage.js';
 import { frame } from '../../level-kit/blocks.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
+import { glass } from '../../discovery/discovery.js'; import { DISCOVERIES } from '../district/discoveries.js';   // the discovery glass in Florence's band (../game/PART-2-PLAN.md, section 3)
+import { speakable } from '../../explorer/speak.js';   // the yellow button that reads the three results aloud
 import { buildDistrict, districtLook } from '../district/district.js';
 import { tag } from '../alive/alive.js'; import { aliveDistrict, looseThing } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { B, blk, group, fig, FAMILY, GL, hot, QS, PI, INK, YEL, PAPER, TEAL, readRecord, writeRecord, tellParent, cut, board, R, O, T, PIC, WORDS, card, pic, person, kid, walkers, car, bus as makeBus, family, fromBus,
@@ -192,12 +194,12 @@ function liveBox(r) { const w = el('div', 'live'); w.dataset.alive = 'panel'; w.
 function resultCards(choose) { return ['cars', 'bus', 'crossing'].map((id) => { const r = G.results[id], left = `<div class="rl"><div class="rh"><canvas data-pic="${id}" width="100" height="50"></canvas><b>${WORDS[id]}</b></div>${choose ? `<button class="btn sun" data-goal="${id}">Start with this goal</button>` : ''}</div>`;
     if (!r) return `<div class="card rc none">${left}<div class="rf"><p>You have not tried this goal.</p></div></div>`;
     return `<div class="card rc">${left}<div class="rf"><p><b>${r.cars}</b> cars got through</p><p>The bus: <b class="txt">${busWords(r).toLowerCase()}</b></p><p><b>${r.crossed}</b> crossed on foot, <b>${r.waiting}</b> still waiting</p></div></div>`; }).join(''); }
-function showCards(choose) { const o = $('over'); o.innerHTML = resultCards(choose); o.querySelectorAll('canvas[data-pic]').forEach((c) => { const k = c.getContext('2d'); PIC[c.dataset.pic](k); }); o.querySelectorAll('[data-goal]').forEach((b) => { b.onclick = () => { if (busy) return; pickCard(b.dataset.goal); finish(); }; }); }
+function showCards(choose) { const o = $('over'); o.innerHTML = resultCards(choose); o.querySelectorAll('canvas[data-pic]').forEach((c) => { const k = c.getContext('2d'); PIC[c.dataset.pic](k); }); o.querySelectorAll('[data-goal]').forEach((b) => { b.onclick = () => { if (busy) return; pickCard(b.dataset.goal); finish(); }; }); speakable(o); }
 
 // ---- the steps ------------------------------------------------------------------------------------------------------------------------------
 // 1. the view from the bridge
 function stepBridge() { G.step = 'bridge'; resetStreet('arrive'); clearCrowd(); camBridge(); family(theBus, { heads: [0.55, 0.2, -0.5], arms: [['down', 'down'], ['up', 'up'], ['down', 'up']] }); boardG.visible = false; box.p.visible = false;
-  ui({ step: 'The view from the bridge', say: ['Welcome to City Streets. This is the first bus into the new town.', 'It is 8:00 on Monday morning, and Cross Street is full of cars.'], tray: [btn('Drive into the town', 'sun big', drive)] }); }
+  ui({ step: 'The view from the bridge', say: ['This is the first bus of the morning into the town.', 'It is 8:00 on Monday morning, and Cross Street is full of cars.'], tray: [btn('Drive into the town', 'sun big', drive)] }); }
 // the bus rolls off the bridge and stops at the back of the queue; the camera comes down onto the top deck behind the family
 async function drive() { if (busy) return; busy = true; beep(440, 0.12); ui({ step: 'The view from the bridge', say: ['Here we go.'] }); busV.hold = false; LANES.E.spawning = true; boardG.visible = true; mapMesh.paint(mapDraw);
   const a = { eye: [...s.eye], at: [...s.at], fov: s.fov }; let k = 0; glideTo = (dt) => { k = Math.min(1, k + dt / 5.5); const e = k * k * (3 - 2 * k), r = RIDE.board, be = fromBus(theBus, ...r.eye); s.eye = a.eye.map((v, i) => v + (be[i] - v) * e); s.at = a.at.map((v, i) => v + (r.atW[i] - v) * e); s.fov = a.fov + (r.fov - a.fov) * e; };
@@ -247,7 +249,7 @@ async function finish() { if (busy || !box.id) return; busy = true; G.goal = box
   // 10 Dec 2026 (../QUIZ-RETHINK.md, section 4, step 1): beside the goal, every goal tried and what it did to the street, for Florence's first question in the closing
   const results = {}; for (const id of G.tried) { const r = G.results[id]; if (r) results[id] = { cars: r.cars, busMin: r.busMin, crossed: r.crossed, waiting: r.waiting }; }
   writeRecord({ goal: G.goal, goals: { tried: [...G.tried], results } }); jingle(); G.step = 'end'; box.lamp('amber'); ride = 'box'; tellParent('end', 'opening');
-  ui({ step: 'Find out what people need', say: [`I will start with your goal: ${WORDS[G.goal]}.`, 'Now let us find out what the people of the town need.'], tray: [btn('Go on to Traffic Detective', 'sun', () => { tellParent('next', 'opening'); if (window.parent === window) ui({ step: 'The end of the opening', say: ['This is the end of the opening. The next part of City Streets is Traffic Detective.'], tray: [btn('Play again', '', () => location.reload())] }); }), btn('Play again', '', () => location.reload())] }); busy = false; }
+  ui({ step: 'Find out what people need', say: [`I will start with your goal: ${WORDS[G.goal]}.`, 'Now let us find out what the people of the town need.'], tray: [btn(QS.get('alone') ? 'Back to the start screen' : 'Go on to Traffic Detective', 'sun', () => { tellParent('next', 'opening'); if (window.parent === window) ui({ step: 'The end of the opening', say: ['This is the end of the opening. The next part of City Streets is Traffic Detective.'], tray: [btn('Play again', '', () => location.reload())] }); }), btn('Play again', '', () => location.reload())] }); busy = false; }
 
 // ---- every picture ------------------------------------------------------------------------------------------------------------------------------
 let lastT = 0, blink = 0;
@@ -267,4 +269,4 @@ window.part = { G, s, lanes: LANES, crowd, get busy() { return busy; }, get test
 async function go() { try { await document.fonts.load('800 20px Nunito'); } catch (e) { /* the boards still draw with the next font in the list */ } mapMesh.paint(mapDraw); box.paint(); walkSign(false);
   camBridge(); setScene(s); stepBridge(); start();
   if (QS.get('hold')) holds.push(...QS.get('hold').split('_').map(Number)); const j = QS.get('jump'); if (j === 'results') { G.tried = ['cars', 'bus']; G.results = { cars: { cars: 44, busMin: null, crossed: 0, waiting: 11, done: true }, bus: { cars: 27, busMin: 1, crossed: 0, waiting: 11, done: true } }; busV.hold = false; toChoose(); } else if (j) { busV.hold = false; resetStreet('junction'); if (j.startsWith('visit-')) { resetStreet('arrive'); busV.hold = false; busV.p = 42.5; boardG.visible = true; G.step = 'board'; visit(j.slice(6)); } else if (j === 'creep') { resetStreet('arrive'); busV.p = 42.5; busV.hold = false; LANES.E.spawning = true; boardG.visible = true; ride = 'board'; G.step = 'board'; toBox(); } else if (j === 'board') { resetStreet('arrive'); busV.p = 42.5; busV.hold = false; boardG.visible = true; stepBoard(); } else if (j === 'box') { stepBox(true); if (QS.get('card')) pickCard(QS.get('card')); } else if (j === 'choose') { G.tried = ['cars', 'bus']; toChoose(); } else if (j.startsWith('run-')) { G.step = 'box'; runGoal(j.slice(4)); } } }
-go();
+go(); glass(DISCOVERIES, { slip: 'top' });

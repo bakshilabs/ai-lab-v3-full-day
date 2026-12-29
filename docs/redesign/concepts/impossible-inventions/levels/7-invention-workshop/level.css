@@ -1,0 +1,121 @@
+/* The Invention Workshop (../../game/PART-2-PLAN.md, section 7), from Frankenstein Builder's and Crash Test's own sheets. Yellow only on what can be pressed;
+   words on the picture are white with a thin dark edge; paper is pale, with no yellow and no button shadow. */
+html, body { background: #1b2340; }
+.band { height: 200px; min-height: 200px; align-items: center; }
+.say { font-size: 19px; line-height: 1.28; max-width: 760px; }
+.say p { margin: 0 0 4px; }
+.tray { flex: 1 1 100%; flex-wrap: nowrap; justify-content: flex-start; }
+.tray .btn { white-space: nowrap; }
+.tray .ii-push { flex: 1 1 auto; }
+.tray .btn.down { background: #f0bd2c; transform: translateY(4px); box-shadow: 0 1px 0 #26355e; }
+.trial { display: none !important; }
+body.dragging, body.dragging * { cursor: grabbing !important; }
+
+#ii, #dome { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+#ii[hidden], #dome[hidden] { display: none; }
+#ii > *, #dome > * { position: absolute; }
+.ii-told { color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); font-weight: 800; pointer-events: none; }
+
+/* the child's name for the machine, after its mark: plain words, in the shed under the stand and in the dome at the top of the picture */
+.iw-name { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 20px; line-height: 1.2; transform: translateX(-50%); }
+.iw-name img { width: 30px; height: 30px; display: block; }
+#dome .iw-name { font-size: 24px; left: 50%; top: 14px; }
+
+/* ---- "Undo" and "Start again", to the right of the round map button ---- */
+.iw-back { position: absolute; z-index: 6; left: 84px; top: 12px; display: flex; gap: 10px; }
+.iw-back[hidden] { display: none; }
+
+/* ---- the row of five tabs above the pegboard ---- */
+.iw-tabs { display: flex; gap: 6px; }
+#ii .iw-tab { flex: 1 1 auto; height: 40px; padding: 0 8px; border: 3px solid #26355e; border-radius: 12px; background: var(--ui-sun, #ffd23f); box-shadow: 0 4px 0 #26355e; color: #1d2433; font: 800 17px/1 "Trebuchet MS", system-ui, sans-serif;
+  white-space: nowrap; cursor: pointer; pointer-events: auto; }
+#ii .iw-tab:not(.open):hover { background: #ffdc78; }
+#ii .iw-tab:active { transform: translateY(3px); box-shadow: 0 1px 0 #26355e; }
+#ii .iw-tab.open { background: #f0bd2c; border-color: #101833; box-shadow: none; transform: translateY(4px); }
+
+/* ---- the pegboard's plates ---- */
+.ii-plate { padding: 4px; border: 3px solid #26355e; border-radius: 16px; background: var(--ui-sun, #ffd23f); box-shadow: 0 5px 0 #26355e, 0 9px 14px rgba(20,28,48,.35);
+  cursor: grab; pointer-events: auto; touch-action: none; transition: transform 120ms, background 120ms; }
+.ii-plate.pick { cursor: pointer; }
+.ii-plate img { width: 100%; height: 100%; display: block; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(20,28,48,.35)); }
+.ii-plate .hook { position: absolute; left: 50%; top: -13px; width: 12px; height: 16px; margin-left: -6px; border: 3px solid #a8602e; border-bottom: 0; border-radius: 8px 8px 0 0; background: transparent; }
+.ii-plate:hover { background: #ffdc78; transform: translateY(-2px); }
+.ii-plate:active { transform: translateY(3px); box-shadow: 0 2px 0 #26355e; }
+.ii-plate.held { transform: translateY(-6px) rotate(-3deg); box-shadow: 0 10px 0 #26355e, 0 16px 18px rgba(20,28,48,.4); }
+.ii-plate.empty { background: transparent; border-color: rgba(38,53,94,.25); box-shadow: none; cursor: default; pointer-events: none; }
+.ii-plate.empty img { opacity: .12; filter: grayscale(1); }
+/* the chosen paint and the chosen mark: a dark ring and a tick */
+.ii-plate .tick { display: none; position: absolute; right: -11px; top: -11px; width: 28px; height: 28px; border-radius: 50%; background: #26355e; }
+.ii-plate.chosen { outline: 5px solid #26355e; outline-offset: 1px; }
+.ii-plate.chosen .tick { display: block; }
+.ii-plab { font-size: 14px; line-height: 1.05; text-align: center; transform: translateX(-50%); }
+.ii-plab.paint::first-letter { text-transform: uppercase; }
+
+/* ---- a yellow ring round a place on the stand ---- */
+.ii-ring { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 5px solid var(--ui-sun, #ffd23f); background: transparent; padding: 0;
+  box-shadow: 0 0 0 2px #26355e, inset 0 0 0 2px #26355e, 0 3px 0 rgba(20,28,48,.5); cursor: pointer; pointer-events: auto; transition: transform 120ms; }
+.ii-ring.filled:not(.small) { width: 48px; height: 48px; margin: -24px 0 0 -24px; border-width: 4px; }   /* a fitted way up and a fitted seat: smaller, so that the machine is seen */
+.ii-ring.small { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+.ii-ring img { width: 100%; height: 100%; display: block; border-radius: 50%; pointer-events: none; }
+.ii-ring:hover { transform: scale(1.08); }
+.ii-ring:active { transform: scale(.96); }
+.ii-ring.target:not(.filled) { background: rgba(255,210,63,.18); }
+.ii-plbl { font-size: 17px; white-space: nowrap; }
+/* while the pointer is away from the picture the rings and their names fade, and they are back at once when it returns */
+#ii.calm .ii-ring, #ii.calm .ii-plbl { opacity: 0; transition: opacity 200ms; }
+
+/* ---- the weight dial and its line ---- */
+.ii-dial { pointer-events: none; filter: drop-shadow(0 4px 5px rgba(20,28,48,.45)); }
+.ii-dial svg { width: 100%; height: 100%; display: block; }
+.ii-dial .fig { font: 900 17px "Trebuchet MS", system-ui, sans-serif; fill: #fff; }
+.ii-dline { font-size: 16px; line-height: 1.2; text-align: center; }
+.ii-dline span { display: block; } .ii-dline.less span + span { font-size: 14px; }
+
+/* ---- the board of kept inventions, in the chalkboard's box ---- */
+.iw-empty { display: flex; align-items: center; justify-content: center; padding: 0 34px; box-sizing: border-box; text-align: center; color: #eef3ea; font: 700 21px/1.35 "Trebuchet MS", system-ui, sans-serif; opacity: .92; pointer-events: none; }
+#ii .iw-kept { box-sizing: border-box; padding: 3px 4px 0; border: 3px solid #26355e; border-radius: 10px; background: var(--ui-sun, #ffd23f); box-shadow: 0 3px 0 #26355e; color: #1d2433; cursor: pointer; pointer-events: auto;
+  display: flex; flex-direction: column; align-items: center; font: 800 14px/1 "Trebuchet MS", system-ui, sans-serif; }
+.iw-kept img { display: block; width: 100%; flex: 1 1 0; min-height: 0; object-fit: cover; border-radius: 5px; pointer-events: none; }
+.iw-kept span { flex: none; padding: 2px 0 3px; width: 100%; text-align: center; }   /* a long name takes two lines, and the picture gives way */
+#ii .iw-kept:hover { background: #ffdc78; }
+#ii .iw-kept:active, #ii .iw-kept.open { transform: translateY(2px); box-shadow: 0 1px 0 #26355e; }
+/* the paper slip beside a tab */
+.iw-slip { z-index: 8; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 15px; border-radius: 8px; background: #fbf3e2; box-shadow: 0 8px 16px rgba(20,28,48,.45); pointer-events: auto; animation: iiPop .2s ease-out; }
+#ii .iw-slip button { padding: 9px 14px; border: 3px solid #26355e; border-radius: 12px; background: var(--ui-sun, #ffd23f); box-shadow: 0 4px 0 #26355e; color: #1d2433; font: 800 17px/1.1 "Trebuchet MS", system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+#ii .iw-slip button:hover { background: #ffdc78; }
+#ii .iw-slip button:active { transform: translateY(3px); box-shadow: 0 1px 0 #26355e; }
+
+/* the part being dragged, and the dashed line to the nearest place it can go */
+.ii-drag { pointer-events: none; z-index: 5; filter: drop-shadow(0 10px 8px rgba(20,28,48,.45)); transform: rotate(-4deg) scale(1.06); }
+.ii-dash { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; filter: drop-shadow(0 1px 1px rgba(20,28,48,.8)); }
+
+/* ---- the name board ---- */
+.ii-nameboard { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 10px; background: linear-gradient(#b07a48, #8a5a36); border: 4px solid #5a3a22; box-shadow: 0 8px 14px rgba(20,28,48,.45), inset 0 2px 0 rgba(255,230,190,.35); transform-origin: 50% 0; pointer-events: none; }
+.ii-nameboard .reels { display: flex; gap: 12px; }
+.ii-nameboard .reel { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ii-nameboard .word { min-width: 132px; padding: 5px 10px; text-align: center; border-radius: 5px; background: #f3e6c8; color: #3a2414; font: 900 24px/1.1 Georgia, "Times New Roman", serif; box-shadow: inset 0 2px 4px rgba(60,30,10,.35); }
+.ii-arrow { position: relative; width: 58px; height: 40px; padding: 0; border: 3px solid #26355e; border-radius: 10px; background: var(--ui-sun, #ffd23f); box-shadow: 0 4px 0 #26355e; cursor: pointer; pointer-events: auto; }
+.ii-arrow::after { content: ''; position: absolute; left: 50%; top: 50%; margin: -6px 0 0 -10px; border: 10px solid transparent; }
+.ii-arrow.up::after { border-top: 0; border-bottom: 12px solid #26355e; }
+.ii-arrow.down::after { border-bottom: 0; border-top: 12px solid #26355e; }
+.ii-arrow:hover { background: #ffdc78; }
+.ii-arrow:active { transform: translateY(3px); box-shadow: 0 1px 0 #26355e; }
+.ii-nameboard .stamp { width: 58px; height: 58px; background-size: cover; border-radius: 50%; transform: rotate(-12deg); }
+@keyframes iiPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---- the Crash Dome: the four controls on the desk, each with its yellow part; away while a film plays ---- */
+.ct-ctl { padding: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 5px 3px rgba(20,28,48,.45)); transition: transform 120ms, opacity 300ms, visibility 0s; }
+.ct-ctl svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ct-ctl:hover { transform: translateY(-3px); } .ct-ctl:active { transform: translateY(2px); }
+.ct-ctl .arm, .ct-ctl .key, .ct-ctl .knob, .ct-ctl .wheel { transform-box: view-box; transform-origin: 50px 50px; }
+.ct-ctl .arm { transform-origin: 50px 70px; }
+.ct-ride { border-radius: 22px; background: var(--ui-sun, #ffd23f); border: 3px solid #26355e; box-shadow: 0 5px 0 #26355e; }
+.ct-wriggle svg > circle:first-child { stroke: var(--ui-sun, #ffd23f); stroke-width: 8; }
+.ct-rain::before, .ct-wriggle::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 7px solid var(--ui-sun, #ffd23f); }
+.ct-clab { transition: opacity 300ms, visibility 0s; }
+.ct-ctl.away, .ct-clab.away { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 300ms, visibility 0s 300ms; }
+.ct-clab { font-size: 17px; white-space: nowrap; transform: translateX(-50%); }
+
+/* ---- the picture for the invitation: nothing in it is a button (?picture=1) ---- */
+body.iw-picture .band, body.iw-picture .iw-back, body.iw-picture .press-corner, body.iw-picture .iw-tabs, body.iw-picture .ii-ring, body.iw-picture .ii-plbl, body.iw-picture .ii-plab, body.iw-picture .ii-dline, body.iw-picture .iw-name { display: none !important; }
+body.iw-picture [data-press]::before, body.iw-picture [data-press]::after { content: none !important; }

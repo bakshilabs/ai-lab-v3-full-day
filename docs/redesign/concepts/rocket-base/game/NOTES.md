@@ -240,3 +240,55 @@ An Opus builder carried out stage 1 of `PART-2-PLAN.md` ("rewards and ending"), 
 - The speaker buttons on the people's bubbles, on the level sheets and on the Evidence Wall are stage 3 in the plan and are not there yet.
 - The shared question of "Start a new game" speaks of "the things you have created", which exist only from stage 2.
 - Sound, the voice, smooth movement and glow need a person on a classroom laptop.
+
+## Part 2 stage 2 carried out (28 December 2026, cloud copy)
+
+Stage 2 of `PART-2-PLAN.md`: the creative play "Flight Playground" and its joining to the ending, the base map, the three choices and the Explorer Passport. Stage 3 (the live drill of Abort Drill) is not done.
+
+### What was built
+
+- **The playground** is the new folder `../levels/7-rocket-playground/`. `flight.js` is the flight without any drawing (`flight-check.mjs` proves its numbers), `craft.js` is the foam rocket and its trails, `scene.js` is the beach, the workshop and the people, `level.js` joins them to the shared frame, and `words.js` holds the writer's sentences. `play.mjs` plays it with the real mouse and also proves that each sentence is the writer's.
+- **The workshop** has three noses, three kinds of fins, the body's six colours, five colours for the nose and fins, the four patches and three trails. The first rocket wears the colour and the patch of the child's own Kestrel.
+- **The playground view** has the stand, the landing pad with its four places (three discs show the free ones), "Launch", the stick, and "Back to the stand". The rocket can stand, stand on the pad, flop on the sand or splash in the sea.
+- **The game** (`game.js`): after T-Minus 60 the ending begins with the playground and then goes on to the debrief as before. A finished game opens with the three choices over the base map, with a small button to the map. The map's corner has a "Flight Playground" button once the mission has been finished. `?open=create` and `?open=replay` are the Passport's two ways in. The replay question now speaks of the things the child has created.
+- `rewards/invite.jpg` is the invitation's picture. It is made from the playground itself (`rewards/make.mjs invite.jpg`).
+- `rock` was taken out of `CREATIVE_WAITS` in `../../explorer/catalogue.js`. No other shared file was changed.
+
+### What was chosen where the plan left it open
+
+- The playground's camera is moved a little upward, so that the whole flight is in the picture. The greatest height of 13 is measured at the rocket's nose; measured at its tail, the rocket left the top of the picture.
+- With the plan's numbers alone the rocket could drift past the ends of the beach. The stick's push therefore fades near each end, and the air grows thicker there and at the top.
+- Booster's deck chair stands on a small plank deck, because the ground at the right falls below the picture, and it stands nearer to the eye than planned so that it does not hide the far place of the landing pad.
+- The discs that show where the pad can go stand upright, because the eye is almost level with the sand.
+- "Move the landing pad" is hidden while the rocket is in the air. If the pad is moved from under a standing rocket, the rocket settles where it is.
+- The stand counts as a landing place, so "Launch" shows again there. A rocket that lands on the raft outside the ring simply stands.
+- "To the playground" has the turning outline in the workshop throughout the first visit to it. The leave button never has it.
+- What Florence says about a landing goes when the rocket leaves that place, so that "Your rocket is floating" never stands beside a flying rocket.
+- When a child chose to begin again but has played nothing yet, a finished game still offers the three choices, and "Go to the map" begins on the launch lawn.
+
+### What could not be done or judged
+
+- The launch tower is not small in the playground's view, as the plan asks. It stands where the base has it, and its top leaves the picture.
+- Sound, the feel of the stick and the smoothness of the flight cannot be judged in this container, where the pages draw only a few pictures a second.
+
+### The checks and pictures
+
+- `../levels/7-rocket-playground/play.mjs` was run at 1280 by 720 and at 1366 by 768, `part2-check.mjs` has the new checks 3, 6 and 8 at both sizes, and `play.mjs --from 6` plays the ending with the playground first. In `play.mjs` a finished game's three choices are now answered with "Go to the map", and `--port` sets the first port.
+- `pictures/part2-stage2/sheet.jpg` is the contact sheet of 28 pictures. The pictures come from `pictures/p2s2-ending/`, `pictures/part2-stage2/play-1280-a/` and `pictures/part2-stage2/play-1366-a/`.
+
+## Part 2 stage 2 review carried out (29 December 2026, cloud copy)
+
+The ten items of "Part 2 stage 2: Flight Playground" at the end of `PROUD-PLAN.md`. The files are in `../levels/7-rocket-playground/`.
+
+1. **A dark edge round the rocket: done.** The body has the scales the plan gives. For the bands, noses and fins the edge is made to stand exactly 0.05 units outside the part, because a scale of 1.1 leaves a thin fin or the small ball almost without an edge. The workshop has no edge.
+2. **Where the rocket will come down: done differently.** The mark is flat, as planned, but it is drawn without the depth test, because the slope of the sand and the flowers in front hid it. It can be seen over the lower sand and the sea. Over the grass and the top of the sand it cannot be seen, because the eye is level with the ground there. Even over the lower sand it is only a thin, faint band, at the most about 30 pixels wide and 4 high at 1366 by 768 in the picture taken, so the next reviewer should look at it first. The pad's ring glows before a landing.
+3. **The stick shows its move, and the old instruction goes: done.**
+4. **The trail stays in the sky: done.** The marks are left only in the playground's flights, so that the trail shown in the workshop leaves none. Moving the landing pad from under a rocket also keeps the marks now. While the child does not push the stick, no mark is left, so a drawing has gaps.
+5. **A bumped balloon takes the rocket's colour: done.** "Start again" makes the balloons pale again.
+6. **The pad's flag wears the trim colour: done.**
+7. **The yellow discs carry the landing pad and move: done.** The area that can be clicked stays still.
+8. **Gus and Priya answer a flop and a splash: done.** After a flop they begin 0.64 seconds after the landing, just after the "flumpf".
+9. **Florence tells about the sky once: done,** with the writer's sentence. If the very first landing of a visit is on the stand, she says her sentence about a gentle landing first, and this one comes the next time.
+10. **Pictures and checks: done.** The pictures are in `pictures/part2-stage2-r1/` (the name the task gave, in place of `part2-stage2-round1`), and `sheet.jpg` there shows each item. `play.mjs` has a new part, `review`, and passed whole at 1366 by 768 (`play-1366-a`) and at 1280 by 720 (`play-1280-a`) with no page errors. The mark of item 2 was changed while `play-1366-a` ran, so `play-1366-b` plays the `review` part again with the final files. The numbers of `flight-check.mjs` are unchanged, because `flight.js` was not changed.
+
+Movement, sound and the feel of the stick were not judged, because the pages draw only a few pictures a second in this container. `part2-check.mjs` and the ending in `play.mjs` of the game were not run again.

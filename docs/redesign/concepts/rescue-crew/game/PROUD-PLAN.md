@@ -401,3 +401,93 @@ When the words of part 5 have come, put them in (items 3 and 6) and take `L3 ?at
 2. **The same pattern is in every mini-game's result.** A sentence that names the aim stands beside a tick, a dash or a cross: "The people who could not wait were reached first" with a cross (`L1/22-mark.jpg`), "The sled team went only where it was needed" with a dash (`L2/23-mark.jpg`), "People still waiting after the hour" with a dash (`L3/13-mark1.jpg`). A child reads the sentence as true and then sees a cross. I recommend the writer words each as a short name of the check and not as a statement, as the Eco Town checks are. This is a change of words in five levels and needs the owner's yes.
 3. **White words on white snow.** The rule that words on the picture are white is kept, with a firmer dark edge (item 10). In a game that is mostly snow they will always be harder to read than in the other games. If the owner finds them faint when playing, the next step would be the owner's to choose.
 4. **Music, and the world map's overlapping signs,** as in the plan above: not judged here and not this game's builder's work.
+
+---
+
+## Part 2 stage 2: My Rescue Command Centre
+
+This section was written on 29 December 2026 by a design agent who did not design or build the Command Centre. It was judged from pictures that already existed: the contact sheet `pictures/part2-stage2/sheet.jpg` and seventeen full-size pictures of the play at 1280 by 720 in `pictures/part2-stage2/d/`. Nothing was rendered or run for it. `PART-2-PLAN.md` (section 8 and stage 2), the builder's notes ("Part 2 stage 2 carried out" in `NOTES.md`), the brief's rule for creative exploration and the code of `../levels/7-command-centre/` were read. There is no file `WORDS-NEEDED-STAGE-2.md`; the words in the Command Centre are the writer's, from `PART-2-WORDS-WRITTEN.md`.
+
+### The four questions
+
+1. **Is it long enough for about nine minutes?** Nearly. There is a great deal to change: eight crew colours, six emblem pictures and three grounds, six colours of boards, four times of day and the snow, five places with six paints and ten kinds of thing each, six machines with six paints and three things to wear, Tally's four places, and the photograph. A child who likes decorating will fill nine minutes. A child who does not will be done in about five, mostly because the play does not lead them from the outside of the station into the rooms and on to the machines (items 1 and 6).
+2. **Does it need more activities or scenes?** It needs no new scene and no new kind of activity. The brief asks for free creating with nothing tested, and this is that. It needs two small enrichments: named buttons for the rooms and the machines, so that the child sees how much there is (item 1), and a photograph that is worth taking more than once (item 2).
+3. **Am I proud of it?** Not yet, but it is close. The open station as a doll's house is a strong picture, every choice leaves a mark that can be seen at once, and the crew walking to the things and using them is the best idea in it. Three places let it down: the crew hall's view, the photograph, and the empty band on two of the four tabs.
+4. **Am I impressed by the experience?** In part. The whole view in a child's own colours, at night with the lights on, is impressive. The first minute in a room is not: two of the Call Room's four places are half hidden, the crew hall is a picture of two people's backs and a dog, and nothing tells the child that a thing can be lifted out or dragged.
+
+### What holds, and should not be changed
+
+- Florence is never wrong, and says nothing about whether the station is good.
+- Everything yellow can be pressed: the tabs, the tool buttons, the round door buttons, the rings on the machines and the glowing places on the floor. Florence's sentence has no box. The clocks show figures. The words say "click".
+- Nothing is counted, timed or judged, and the child's world is kept.
+- The builder's departures from the plan in `NOTES.md` are all accepted as they stand, except the two that items 3 and 4 change (the crew hall's and the Call Room's cameras).
+
+### Faults, in order of importance
+
+All files are in `../levels/7-command-centre/` unless another folder is given. The builder makes no design decision; where an item gives a rule for mending a figure, the builder follows the rule and reports the figure it ended with.
+
+**1. On the "Rooms" and "Machines" tabs the band is empty and Florence does not say what to click** (`08-the-five-doors.jpg`, `17-the-six-machines-ringed.jpg`). The five door buttons all show the same door, and a ring covers the machine it stands on, so a child cannot tell what is offered without moving the pointer over each one.
+- `level.js`, `TOOLS.rooms`: in place of the empty `div('tools')`, return two rows of buttons made with `still('name', …)`, one for each room in the order call, map, override, hall, deck, three in the first row and two in the second. Each button's words are `cap(W.rooms[r])`, and a click does `openRoom(r)`, as the door button does.
+- `level.js`, `TOOLS.machines`: the same, six buttons in two rows of three, in the order of `MACHINES`, each doing `openMachine(n)`. Their words are new entries `W.machines` in `words.js`, copied from words the game already uses: `tally: 'Tally'`, `scout: 'Scout'`, `trundle: 'Trundle'`, `plough: 'The plough'`, `truck: 'Rescue truck'`, `van: 'Medic van'`. The same six names are given to the rings as their `title` and `aria-label`.
+- `level.css`: add `.app .mt.name { height: 46px; padding: 0 12px; font: 800 15px/1.1 var(--ui-display); white-space: nowrap; }`. If a row is wider than the 494 pixels of `.tools`, the builder widens `.tools` for these two tabs only and does not shorten a name.
+- `level.js`, `say()`: on the whole view with the "Rooms" tab open and no tool chosen, Florence says `W.sayRooms`; with the "Machines" tab open, `W.sayMachines` (see "Words needed"). The door buttons and the rings stay as they are.
+- While the pointer is over a name button, the matching door button or ring over the picture is drawn 1.15 times its size, and it goes back when the pointer leaves.
+
+**2. The photograph is a small copy laid over the very thing it shows** (`25-the-crew-photograph.jpg`). The card is 520 pixels wide, so each person in it is about 25 pixels tall, and it covers the station in the picture behind it.
+- `level.css`, `.mc-photo`: width `min(74%, 920px)` in place of `520px`; padding `16px 16px 44px` (a wider white edge underneath, as a printed photograph has); keep the turn of 2 degrees and the slide.
+- `level.js`, `photograph()`: before the card is added, add a veil `div('mc-veil')` to `view`, and remove it in `backFromPhoto()`. `level.css`: `.mc-veil { position: absolute; inset: 0; z-index: 7; background: rgba(20, 28, 48, .55); pointer-events: none; }`.
+- `studio.js`, `VIEWS.photo`: bring the camera nearer, from `C([-4, 2.6, 26], [1.5, 6.1, 0], 43)` to `C([-3, 2.4, 20], [1.2, 4.6, 0], 43)`. The test: the whole line of the crew with their feet, Maple, Tally, and the tower's clock are in the picture. If the clock is cut off, move the eye back by 1 unit of z at a time, to 24 at most.
+- A second photograph in one visit must work as the first does (the button stays; it already does).
+
+**3. The crew hall's view shows two people's backs and hides the places** (`14-crew-hall-furnished.jpg`). Bo stands almost against the camera, and the floor where things go is behind Kofi.
+- `studio.js`, `VIEWS.hall`: from `C([0.5, 2.7, 7.6], [1.2, 1.1, 0], 50)` to `C([0.2, 4.0, 8.4], [-0.2, 0.6, -0.8], 46)`, so that the view looks down into the narrow hall.
+- `studio.js`, `HOME`: Bo from `[1.7, 0, 4.1, 0.35]` to `[3.0, 0, 4.4, 0.35]`, in front of the plough's bay and out of the hall's doorway.
+- The test: with "Armchair" chosen in the crew hall, all four glowing places are whole in the picture with no person or dog in front of them. If one is not, raise the eye by 0.3 units of y at a time, to 5.2 at most, and report.
+
+**4. Two of the Call Room's four places are half hidden** (`09-the-armchair-and-the-glowing-places.jpg`). The builder left this as it was; the decision is to raise the camera, not to move the places again.
+- `studio.js`, `VIEWS.call`: from `C([-4.5, 2.5, 7.2], [-4.5, 1.0, 0], 46)` to `C([-4.5, 3.5, 7.4], [-4.5, 0.7, -0.4], 46)`.
+- The test: with "Armchair" chosen, at least three quarters of each of the four glowing places can be seen, and both places on the back wall are whole. If not, raise the eye by 0.3 units of y at a time, to 4.4 at most, and report.
+
+**5. Nothing tells the child that a thing can be taken out or moved.** A click on a placed thing lifts it out and a drag moves it, and a child finds this only by accident.
+- `level.js`, `say()`: in a room, once the first thing of this visit has been placed there and while no tool is chosen, Florence says `W.sayPlaced` in place of `W.sayRoom` (see "Words needed"). If the sentence does not fit the band at 1280 by 720, the band's sentence is given more width by narrowing nothing else: let it wrap to five lines at 17 pixels.
+
+**6. The turning outline goes to "Crew photograph" too soon.** After three changes it points at the photograph, which a child reads as "you are done", about half a minute into a play meant for nine.
+- `level.js`, `mind()`: `changes >= 3` becomes `changes >= 10`.
+
+**7. The invitation's picture does not show a station someone has made their own** (`02-invitation.jpg`). It is dark, three rooms are unpainted and bare, and only one vehicle is changed.
+- `sample.js`: the sample world becomes `time: 'dusk'`, `boards: 2`, `colour: 'purple'`, emblem star on shield, snow on; Call Room `paint: 2` with armchair at spot 2, rug at spot 3 and string of lights at spot 4; Map Room `paint: 1` with trolley at spot 1, plant at spot 3, lamp at spot 0 and pennant at spot 4; Override Room `paint: 4` with bookshelf at spot 1; crew hall `paint: 3` with Maple's bed at spot 2; drone deck `paint: 0` with radio at spot 1; Tally `paint: 3`, bobble hat, in the Call Room; Scout `paint: 5`, bobble hat; Trundle `paint: 4`, flag; plough `paint: 4`, lamp; truck `paint: 1`, lamp; van `paint: 3`, flag.
+- Make `rewards/invite.jpg` again with the command in `NOTES.md`. `shoot()` in `level.js` is not changed (Sam in the armchair, Captain Ife at the trolley).
+- If `part2-check.mjs` or a play script reads a figure from the sample world, it is changed to match and the change is reported.
+
+**8. Two paints look the same** (`18-scout-painted-and-dressed.jpg`: two white discs for Scout). The first disc is the machine's or room's first colour, and for some it is the same as a paint further along.
+- `level.js`, `draw()`, in both rows of paints: a disc after the first one is left out when its colour is the same as the first colour of this room or machine (compare the six-figure colours without regard to capitals). The numbers kept in the child's world do not change. If a kept world holds the paint that is left out, the first disc carries the tick.
+
+**9. The first disc of the paints does not say that it is the way back.**
+- `level.js`: the first disc in a room and at a machine (`'built'`) gets a small curved arrow drawn over the colour (an SVG of 16 pixels, dark, in the middle of the disc), so that it reads as "as it was" without a word. No word is added.
+
+**10. A click on a crew member or on Maple on the whole view must do something.** The standard is that everything a child sees responds. The builder first checks, in the play, whether each of the six people and Maple answers a click with a movement and a sound (`alive()` in `../../valley/alive.js` is already used). For any who do not, `studio.js` adds them with `life.add(…)` as the things are added, with the person's wave (`p.wave(2)`) and Maple's wag (`V.maple.wagNow()`), and the click sound the valley already uses for people. This is a check and a repair, not a new activity.
+
+**11. Checks that were left out.** After the items above: run `../levels/7-command-centre/play.mjs`, `creative-play.mjs` at 1280 by 720 and at 1366 by 768, and `part2-check.mjs` at both sizes (it was not run at 1366 by 768). Trace the one finding that the opening's own checks counted in `pictures/s2-opening/` and report what it was; change the opening only if the finding is a fault of stage 2. Make one new contact sheet in a new folder `pictures/part2-stage2-round1/`; do not delete the old pictures.
+
+### Decisions on what the builder left open
+
+- The room cameras further back, Nurse Lin in the Override Room, the vehicles rolling out while they wear something, Maple's larger bed, the rings as round buttons on the page, no lights or pennant in the crew hall and on the drone deck, the deck's first colour staying coral, the unpainted cross on the medic van, and the bed Maple uses after a reload: all stay as built.
+- The machines now have names, from words the game already uses (item 1).
+- The two half-hidden places in the Call Room are mended by the camera (item 4), not by moving them.
+- The signboards being out of the picture on the three choices is right and stays.
+
+### Words needed
+
+For the Sonnet 5.5 writer, to `tools/text/prompt.md` and the owner's word rules. No sentence may say or suggest that Florence can be wrong, and none may say "tap", "points" or "score" or judge the child's station.
+
+| Key | Exact place | Purpose | Room |
+|---|---|---|---|
+| `C-say-rooms` (`W.sayRooms`) | Florence's band on the whole view while the "Rooms" tab is open | To say that the child clicks a door, or a room's name, to go into that room and change it | 20 words; the band holds four lines of about 26 letters at 18 pixels |
+| `C-say-machines` (`W.sayMachines`) | Florence's band on the whole view while the "Machines" tab is open | To say that the child clicks a ring, or a machine's name, to paint that machine and give it something to wear | 22 words; the same room |
+| `C-say-placed` (`W.sayPlaced`) | Florence's band in a room, after the child has placed the first thing of the visit | To say that a click on a thing takes it out again, that a thing can be dragged to another glowing place, and that the child can choose another thing | 28 words; the band may wrap to five lines |
+
+The six machine names in item 1 are existing words of the game and are not for the writer.
+
+### What was and was not checked
+
+Looked at: the contact sheet and pictures 02, 04, 08, 09, 11, 13, 14, 15, 17, 18, 22, 23, 24, 25, 28 and 30 of the play at 1280 by 720. The pictures at 1366 by 768 were seen only on the contact sheet. Not judged, because it cannot be judged from pictures: sound, the smoothness of the walks and glides, how the crew's use of a thing reads in movement, and whether children stay for nine minutes. The new camera figures in items 2, 3 and 4 are figures on paper, each with a test and a rule for mending it; none was rendered.

@@ -2,6 +2,25 @@
 
 The owner asked on 17 December 2026 for notes to be saved about updates that can be made later. This page lists them in one place. It is a list of possibilities and known faults, not a plan: nothing here is done until the owner asks for it. The full record behind each point is in the file named beside it.
 
+## Left open by the release of 29 December 2026 (Part 2, second stage)
+
+Each needs a design decision or the owner's word unless it says otherwise.
+
+- **Eco Town:** the farewell still says "The next town opens next week". In Land, "How high the river is" shows no meter during the rain (`levels/land/index.html`, line 26: `.mrow > span` also hides the bar; older than this stage). On the map, "My discoveries" slightly covers the Food sign. Pending edit 5 in `game/creative/PENDING-EDITS.md` still waits.
+- **City Streets:** the journey says "You have finished Eco Town" on a device where it is not finished; the postcard's clock tower stands left of middle.
+- **Sky Routes, Drone Playground:** "Take off" within about a second of choosing a sky freezes the sky and clock halfway; the landing column can be out of the picture.
+- **Robot Farm, My Farm:** shaded soil is much darker than the plan's target; the tie card shows one of two examples.
+- **Wildlife Detective, My Reserve:** the owl perches above the camera's view; by day no animal is near three camera places; the night photograph shows no clear animal.
+- **Power City:** the third light is "Violet" in the opening and "Purple" on the island.
+- **Festival Frenzy, Festival Studio:** the twelve watchers were left out; the kind sign beside a hovered name is faint on dark grass.
+- **Impossible Inventions, Invention Workshop:** the close look at the machine is about 220 pixels wide, against 300 planned. After the ending the Rocket Base sign on the world map is cut at the top at 1366 by 768.
+- **Operation Surprise, Surprise Party Studio:** the bookcase hides the record player; the invitation picture shows cream balloons that the studio no longer has; gift tags on the house map look smudged (`.plate.ostag` in `game/game.css` needs no text shadow).
+- **Smart Port, Port Builder:** Florence says "seen from the quay" in all three views, and the first is over the water.
+- **Rescue Crew, My Rescue Command Centre:** two floor places in the Call Room are partly hidden.
+- **Rocket Base, Flight Playground:** the mark under the rocket cannot be seen over grass. The opening map's sign reads "12Rocket BaseNext" without spaces, and the farewell says "All six games finished" when only Rocket Base is finished.
+- **Every game:** Florence's band is empty behind the three choices and the replay question.
+- **Still to build:** the brief's own mini-games where they differ (later stages of each game's `PART-2-PLAN.md`).
+
 ## Left open by the release of 28 December 2026 (Part 2, first stage)
 
 - **Rescue Crew, Override Room:** the list of earlier answers shows a tick or cross without its label "Using the evidence", so "in time" can stand beside a cross and "10 minutes late" beside a tick. A design agent should decide.

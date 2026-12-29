@@ -5,6 +5,7 @@
 //                                  then the pointer rested on the nurse
 //   node play.mjs --from 3 --to 4  plays only the levels from position 3 to position 4 of that order (1 is the opening), with the ready-made record before them
 //   node play.mjs --from 7           the ending alone, with the whole ledger of the sample path, for the other window size (--size 1366x768)
+//   node play.mjs --from 8           only what follows the ending: the levels played again from the map, the locked sign and the nurse
 //   node play.mjs --size 1024x768  another window (the default is 1280x720, so a level has 1280x680 under the bar of the game)
 //   node play.mjs --journey        plays the bus ride of the opening too (it is left out by default with ?journey=off, because it takes long on this machine)
 // It serves docs/redesign on port 9571 with its own server and uses the pre-installed Playwright Chromium with software WebGL. It saves a picture of the map
@@ -171,12 +172,15 @@ const LEVEL = {
 
 // plays level i from the moment its frame opens to the press on "Back to the town map"; prints its counts and the record
 const ledger = (p) => p.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('skyroutes.discovery.v1') || '{}').got) || {}));
-const { DISCOVERIES: D } = await import('./rewards-data.js'), sumOf = (ids) => D.events.reduce((s, e) => s + (ids.includes(e.id) ? e.points : 0), 0);
+const { driver, visit } = await import('../drone-playground/drive.mjs'), { DISCOVERIES: D } = await import('./rewards-data.js'), sumOf = (ids) => D.events.reduce((s, e) => s + (ids.includes(e.id) ? e.points : 0), 0);
 // the ending (PART-2-PLAN.md section 7): from the night map with "Go on" to the three choices
 async function ending(p) { const seg = async (name) => { await p.waitForFunction((q) => window.game.playing === 6 && window.game.frame && window.game.frame.src.includes('seg=' + q), name, { timeout: T }); return frameOf(p, 6); };
   await p.waitForFunction(() => window.game.playing < 0 && !window.game.arriving && !window.game.afterThirty && document.querySelector('#tray .btn'), null, { timeout: T }); await p.waitForTimeout(2500); await save(p, 'after-thirty'); shown++;
   fs.writeFileSync(path.resolve(here, out, 'state-after-5.json'), await p.evaluate(() => JSON.stringify(Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])))));   // the device's memory as the ending begins, for part2-check.mjs
   await p.click('#tray button:text-is("Go on")', { force: true });
+  // the creative part (stage 2): the invitation, a tail and a top, one pad, a gift, a flight with a delivery, and the way out
+  await p.waitForFunction(() => window.game.playing === window.game.PLAY, null, { timeout: T }); let g = null; await p.waitForFunction(() => { const q = document.querySelector('#hold iframe'); return q && q.contentWindow.playground && q.contentWindow.playground.first(); }, null, { timeout: T }); g = p.frames().find((q) => q.url().includes('/drone-playground/')); await p.waitForTimeout(2500); await save(p, 'playground-invitation'); shown++;
+  const d = driver(p, g); await d.begin(); await d.pick('Ribbon'); await d.pick('Star'); await d.tab('pads'); await d.place(5); await d.tab('parcel'); await d.tool('Kite'); await p.waitForTimeout(1500); await save(p, 'playground-tools'); await visit(d, 5, { near: () => save(p, 'playground-flight') }); await p.waitForTimeout(3000); await save(p, 'playground-delivered'); const made = await d.world(); console.log('   the creative world: ' + JSON.stringify(made)); if (made.gifts.length !== 1) problems.push('no gift was delivered in the playground'); await d.leave();
   let c = await seg('debrief'); await LEVEL[6](p, c); await c.f.click('button:text-is("Go on")', { force: true, timeout: T });
   await p.waitForSelector('.ms-sheet', { timeout: T }); await p.waitForTimeout(3000); await save(p, 'reveal'); shown++;
   const stamp = sumOf(await ledger(p)) >= 75, tray = () => p.evaluate(() => [...document.querySelectorAll('#tray .btn')].map((b) => b.textContent.trim())); let words = await tray(); console.log('   reveal, buttons: ' + JSON.stringify(words));
@@ -184,7 +188,7 @@ async function ending(p) { const seg = async (name) => { await p.waitForFunction
   if (stamp) { await p.click('#tray button:text-is("Go on")', { force: true }); await p.waitForTimeout(4000); await save(p, 'reveal-turned'); }
   await p.click('#tray button:text-is("Keep the postcard")', { force: true, timeout: T });
   c = await seg('farewell'); await LEVEL[6](p, c, 'farewell'); await c.f.click('button:text-is("Back to the town map")', { force: true, timeout: T });
-  await p.waitForSelector('.ms-choices', { timeout: T }); await p.waitForTimeout(2500); await save(p, 'three-choices'); shown++; const ch = await p.evaluate(() => [...document.querySelectorAll('.ms-choices button')].filter((b) => b.offsetWidth).map((b) => b.textContent.trim())); console.log('   the three choices show: ' + JSON.stringify(ch)); if (ch.includes('Continue Creating')) problems.push('"Continue Creating" shows in stage 1');
+  await p.waitForSelector('.ms-choices', { timeout: T }); await p.waitForTimeout(2500); await save(p, 'three-choices'); shown++; const ch = await p.evaluate(() => [...document.querySelectorAll('.ms-choices button')].filter((b) => b.offsetWidth).map((b) => b.textContent.trim())); console.log('   the three choices show: ' + JSON.stringify(ch)); if (!ch.includes('Continue Creating')) problems.push('"Continue Creating" is not offered');
   await p.click('.ms-choices button:text-is("My Discoveries")', { force: true }); await p.waitForTimeout(4000); await save(p, 'my-discoveries'); await p.keyboard.press('Escape'); const close = await p.evaluate(() => [...document.querySelectorAll('#tray .btn')].map((b) => b.textContent.trim())); console.log('   My Discoveries, buttons: ' + JSON.stringify(close)); for (let k = 0; k < 3 && !(await p.evaluate(() => { const s = document.querySelector('.ms-choices'); return s && s.style.visibility !== 'hidden'; })); k++) { await p.locator('#tray .btn').last().click({ force: true }); await p.waitForTimeout(2000); }
   await p.locator('.ms-choices button').last().click({ force: true }); await p.waitForTimeout(2500); await save(p, 'map-the-end');
   console.log('   the attempt and the rewards: ' + await p.evaluate(() => localStorage.getItem('skyroutes.attempt.v1') + ' ' + localStorage.getItem('skyroutes.rewards.v1')) + '; signs ' + JSON.stringify(await p.evaluate(() => window.game.why))); }
@@ -216,7 +220,8 @@ console.log(`whole game: moveOn ${sum('moveOn')}, decisions ${sum('decisions')},
 for (const [name, c] of levelCounts) console.log(`   ${name}: ${JSON.stringify(c)}`);
 console.log(`levels played: ${JSON.stringify(g.played)}; the whole run took ${Math.round((Date.now() - t00) / 60000)} minutes on this machine`);
 
-if (from === 1 && to === 7) { const all = sumOf(await ledger(p)); console.log(`   the whole play ends at ${all}`); if (all !== 90) problems.push(`the whole play ends at ${all} and not at 90`);
+if (from === 8 || (from === 1 && to === 7)) { const all = sumOf(await ledger(p)); if (from === 1) { console.log(`   the whole play ends at ${all}`); if (all !== 90) problems.push(`the whole play ends at ${all} and not at 90`); }
+  await p.waitForFunction(() => window.game.mapShown >= 1 && !window.game.arriving && window.game.playing < 0, null, { timeout: T }); shown = await p.evaluate(() => window.game.mapShown);   // the ending with the creative play shows the map a different number of times
   // Landing Pads again from the map: the pads go to 1, 3 and 7 and are kept; the map must show the pad moved
   await clickSign(p, 2); await play(p, 2, 2, (q, ctx) => LEVEL[2](q, ctx, [[1, 3, 7]])); await mapShot(p, 'after-landing-pads-again');
   const pads = await p.evaluate(() => JSON.parse(localStorage.getItem('skyroutes.v1')).pads); console.log(`   pads after playing again: ${JSON.stringify(pads)} ${JSON.stringify(pads) === '[1,3,7]' ? '(right)' : '(NOT 1, 3 and 7)'}`); const shownPads = await p.evaluate(() => window.game.padsShown()); console.log(`   pads on the map: ${JSON.stringify(shownPads)} ${JSON.stringify(shownPads) === '[1,3,7]' ? '(the newest choice)' : '(NOT the newest choice)'}`);

@@ -9,13 +9,13 @@
 // make it the bus line, choose green and a name, and see the bus in the street. The last line printed before the errors is the record.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
-const PORT = 8813, SPEED = +(process.env.SPEED || 1), STOP = +(process.env.STOP || 999), out = path.join(here, process.env.OUT || 'pictures/play'); fs.mkdirSync(out, { recursive: true });
+const PORT = +(process.env.PORT || 8813), SPEED = +(process.env.SPEED || 1), STOP = +(process.env.STOP || 999), out = path.join(here, process.env.OUT || 'pictures/play'); fs.mkdirSync(out, { recursive: true });
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 let errors = 0, n = 0; p.setDefaultTimeout(240000); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CON', m.text()); } });
-const done = async () => { console.log('page errors:', errors); await b.close(); srv.close(); process.exit(errors ? 1 : 0); };
+const done = async () => { console.log('the discoveries:', await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('citystreets.discovery.v1') || '{}').got || {}).join(', ')).catch(() => 'the page is gone')); console.log('page errors:', errors); await b.close(); srv.close(); process.exit(errors ? 1 : 0); };
 const pause = (ms) => p.waitForTimeout(ms / SPEED + 300);
 const shot = async (name, ms = 900) => { await pause(ms); const file = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84, timeout: 180000 }); console.log(path.basename(file), fs.statSync(file).size, 'bytes'); if (n >= STOP) await done(); };
 // every wait asks the page from here twice a second, and says what the page shows if it has waited for two minutes

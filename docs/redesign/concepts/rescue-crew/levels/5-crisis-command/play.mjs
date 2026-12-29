@@ -46,15 +46,15 @@ async function check(name) { const r = await page.evaluate(() => { const vis = (
   console.log(`  ${name}: step=${r.step} clock=${r.clock} next=${JSON.stringify(r.next)} say="${r.say.slice(0, 110)}"`); }
 const target = async (k, tries = 80) => { for (let i = 0; i < tries; i++) { const p = await page.evaluate((key) => window.rescue && window.rescue.targets[key], k); if (p) return p; await sleep(100); } throw new Error(`no target ${k}`); };
 async function clickAt(k, wait = 450) { const [x, y] = await target(k); await page.mouse.move(x, y, { steps: 4 }); await sleep(60); await page.mouse.down(); await sleep(50); await page.mouse.up(); await sleep(wait); }
-async function band(sel, wait = 450) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 40000 }); await l.click({ force: true }); await sleep(wait); }
+async function band(sel, wait = 450) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 180000 }); await l.click({ force: true }); await sleep(wait); }
 const bandText = (t, wait) => band(`.band button:has-text("${t}")`, wait);
 const step = () => page.evaluate(() => window.rescue.step);
-async function waitStep(list, ms = 40000) { const want = [].concat(list); const t = Date.now(); while (Date.now() - t < ms) { if (want.includes(await step())) return; await sleep(200); } console.log(`  waited for step ${want.join('|')}, it is ${await step()}`); failed++; }
+async function waitStep(list, ms = 40000) { const want = [].concat(list); const t = Date.now(); while (Date.now() - t < Math.max(ms, 180000)) /* a busy machine is slow */  { if (want.includes(await step())) return; await sleep(200); } console.log(`  waited for step ${want.join('|')}, it is ${await step()}`); failed++; }
 const R = (fn, a) => page.evaluate(fn, a);
 const info = () => page.evaluate(() => ({ step: window.rescue.step, counts: window.rescue.counts, record: window.rescue.record(), got: window.discovery ? window.discovery.got() : [], result: window.rescue.result() }));
 const got = () => page.evaluate(() => (window.discovery ? window.discovery.got() : []));
-async function slipShot(id) { for (let i = 0; i < 40; i++) { if ((await got()).includes(id)) break; await sleep(100); } if (!(await got()).includes(id)) { console.log(`  discovery ${id} was NOT awarded`); failed++; } await sleep(700); await shot(`slip-${id.split('.')[1]}`); }
-async function waitHold() { for (let i = 0; i < 150 && !(await page.locator('[data-instruct="hold"]').count()); i++) await sleep(200); }
+async function slipShot(id) { for (let i = 0; i < 900; i++) { if ((await got()).includes(id)) break; await sleep(100); } if (!(await got()).includes(id)) { console.log(`  discovery ${id} was NOT awarded`); failed++; } await sleep(700); await shot(`slip-${id.split('.')[1]}`); }
+async function waitHold() { for (let i = 0; i < 900 && !(await page.locator('[data-instruct="hold"]').count()); i++) await sleep(200); }
 const hold = async (wait = 700) => { await waitHold(); await band('[data-instruct="hold"]', wait); };
 const expect = (what, ok, detail = '') => { if (!ok) { console.log(`  NOT AS EXPECTED: ${what} ${detail}`); failed++; } else console.log(`  ok: ${what}`); };
 
@@ -102,7 +102,7 @@ async function evening(first) {
   if (first) await shot('last-flag');
   await room('map'); if (first) await shot('k-back'); await clickAt('clip:k', 700); if (first) await shot('k-back-slip'); await clickAt('ans:change', 700); await clickAt('choice:0', 900); await back();
   if (first) await shot('last');
-  await clickAt('quarter', 900); await waitStep('tower', 6000); await sleep(first ? 2500 : 1500); if (first) await shot('tower');
+  await clickAt('quarter', 900); await waitStep(['tower', 'result'], 6000); await sleep(first ? 2500 : 1500); if (first) await shot('tower');
   await waitStep('result', 30000); await sleep(first ? 3000 : 2000); if (first) await shot('result-places');
   await waitHold(); await sleep(600); await shot(first ? 'result' : 'result-again');
 }

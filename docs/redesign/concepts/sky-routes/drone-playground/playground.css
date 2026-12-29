@@ -1,0 +1,46 @@
+/* The Drone Playground's own band and what lies over its picture. The four pale arrows, the speed sign and the speed lines are those of Pilot Licence. */
+html, body { background: #8fc8f0; }
+#label.trial { display: none !important; }
+#skyfade { position: fixed; inset: 0; z-index: 50; background: #8fc8f0; pointer-events: none; transition: opacity .4s ease; } #skyfade.gone { opacity: 0; }
+/* the band keeps one height all the time: Florence's sentence along the top, and under it one row of tabs, tools and buttons */
+.band { height: 210px; min-height: 0; align-content: center; }
+.right { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 6px; }
+.right .say { flex: none; max-width: none; padding: 0 4px; font-size: 20px; line-height: 1.28; min-height: 26px; }
+.tray { flex: none; min-height: 144px; justify-content: flex-end; } body.flying .tray, body.inviting .tray { min-height: 112px; }   /* in the air and at the invitation the sentence may take two lines */
+.tray.pg { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 18px; }
+.say p { animation: fadeUp .4s ease both; } @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.tabs { display: flex; flex-direction: column; gap: 7px; flex: none; width: 146px; }
+.tray .tab.btn { min-height: 31px; padding: 1px 8px 2px; font: 800 17px/1.1 var(--ui-display); border-radius: 11px; border-width: 2px; background: var(--ui-sun); box-shadow: 0 3px 0 var(--ui-ink); }
+.tray .tab.btn.on, .tray .tab.btn.on:hover { box-shadow: none; transform: translateY(3px); border-width: 3px; cursor: default; background: #e9b93f; }
+.tools { flex: 1 1 auto; display: flex; flex-direction: column; gap: 0; justify-content: center; min-width: 0; }
+.row2 { display: flex; gap: 34px; align-items: center; } .set { display: flex; gap: 12px; }
+/* a round button; its name shows under it while the pointer rests on it */
+.it { position: relative; padding-bottom: 21px; } .it.named { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; width: 104px; } .it > span { position: absolute; left: 50%; bottom: 1px; translate: -50% 0; white-space: nowrap; font: 700 15px/1 var(--ui-body); color: var(--ui-ink); opacity: 0; pointer-events: none; }
+.it:hover > span { opacity: 1; } .it.named > span { position: static; translate: none; opacity: 1; font-size: 17px; }
+.tray .rnd.btn { width: 50px; height: 50px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--ui-sun); border-width: 3px; box-shadow: 0 4px 0 var(--ui-ink); }
+.it.named .rnd.btn { width: 72px; height: 72px; } .rnd svg { width: 34px; height: 34px; display: block; } .it.named .rnd svg { width: 50px; height: 50px; }
+.tray .rnd.btn.on, .tray .rnd.btn.on:hover { transform: translateY(3px); box-shadow: inset 0 0 0 2px var(--ui-ink); }
+.rnd.on::before { content: ''; position: absolute; right: -7px; top: -7px; width: 21px; height: 21px; border-radius: 50%; border: 2px solid #fff; background: var(--ui-good, #2f9e5b) no-repeat center / 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.4 3.4L13 4.6' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+/* a tool with its picture and its name */
+.gifts { display: grid; grid-template-columns: repeat(4, 140px); gap: 12px 10px; }
+.tray .tool.btn { position: relative; display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 4px 10px 4px 7px; font: 800 18px/1.1 var(--ui-display); text-align: left; border-radius: 14px; background: var(--ui-sun); box-shadow: 0 4px 0 var(--ui-ink); }
+.tool svg { width: 42px; height: 42px; flex: none; } .tray .tool.btn.on, .tray .tool.btn.on:hover { box-shadow: inset 0 0 0 3px var(--ui-ink); transform: translateY(4px); }
+.tray .tool.btn.used { background: none; border-color: transparent; box-shadow: none; cursor: default; transform: none; }
+.padrow { display: flex; align-items: center; gap: 20px; } .padrow .tool.btn { min-height: 76px; font-size: 21px; padding: 6px 18px 6px 12px; } .padrow .tool svg { width: 54px; height: 54px; } .padrow b { font: 700 20px/1.2 var(--ui-body); }
+.ends { display: flex; gap: 16px; margin-left: auto; align-items: center; flex: none; } .ends .off { font: 800 27px/1.1 var(--ui-display); min-height: 76px; padding: 10px 26px; } .ends .leave { min-height: 60px; width: 140px; padding: 6px 10px; font-size: 19px; line-height: 1.12; }
+.hold { touch-action: none; user-select: none; }
+.corner2 { position: absolute; right: 12px; top: 12px; z-index: 4; display: flex; gap: 12px; } body.flying .corner2, body.inviting .corner2 { display: none; }
+@media (min-width: 1340px) { .gifts { grid-template-columns: repeat(4, 160px); } .tabs { width: 160px; } .set { gap: 14px; } .row2 { gap: 44px; } }
+/* over the picture during a flight */
+#hud { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; } #hud > * { position: absolute; }
+.help { display: flex; align-items: center; gap: 8px; padding: 8px 14px; font: 800 20px/1.1 var(--ui-display); color: #fff; text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.7); }
+.help svg { width: 30px; height: 30px; flex: none; filter: drop-shadow(0 2px 0 rgba(20,28,48,.85)) drop-shadow(0 0 2px rgba(20,28,48,.7)); } .help svg path { stroke: #fff; }
+.help.l { left: 16px; top: 66%; transform: translateY(-50%); } .help.r { right: 16px; top: 66%; transform: translateY(-50%); } .help.u { left: 50%; top: 78px; transform: translateX(-50%); } .help.d { left: 50%; bottom: 14px; transform: translateX(-50%); }
+.speed { display: flex; align-items: center; gap: 6px; padding: 7px 10px; margin-top: -24px; background: var(--ui-paper); border: 2px solid #e6dcc6; border-radius: 12px; }
+.speed .bar { height: 22px; border: 2px solid var(--ui-ink); border-radius: 6px; transition: width .1s; } .speed .bar.ok { background: #1c9a55; } .speed .bar.fast { background: #ff8a2a; } .speed svg { width: 26px; height: 26px; }
+.speedlines { inset: 0; transition: opacity .3s; } .speedlines i { position: absolute; left: 50%; top: 46%; width: 150px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.8)); transform-origin: 0 50%; animation: zoom .7s linear infinite; }
+@keyframes zoom { from { transform: rotate(var(--a)) translateX(260px); opacity: 0; } 35% { opacity: .75; } to { transform: rotate(var(--a)) translateX(760px); opacity: 0; } }
+.wisp { inset: 0; opacity: 0; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.4) 0%, rgba(255,255,255,.75) 45%, rgba(255,255,255,.95) 100%); } .wisp.on { animation: wisp 1.5s ease-in-out both; } @keyframes wisp { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }
+body.held .speedlines i, body.held .wisp { animation-play-state: paused !important; }
+.view.can { cursor: pointer; } .view.drag { cursor: grabbing; }
+body.shot .band, body.shot .corner2, body.shot .plates, body.shot #hud, body.shot .press-title { display: none !important; }

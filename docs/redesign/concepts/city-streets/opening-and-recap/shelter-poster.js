@@ -158,7 +158,7 @@ export function questions(D) {
     evidence: { pic: rowsPic(R, D.goal ? '' : notPlayed('goal').text),
       move: (el) => [R.waiting, R.crossing].forEach((g, k) => { play(el.querySelector(`[data-row="${g}"] .cs-rowcard`), 'cs-hop', k * 0.45); play(el.querySelector(`[data-row="${g}"] .cs-foot`), 'cs-under', 1.1 + k * 0.8); }) },
     answers: [{ text: 'Because there were too many cars on the street.' }, { text: 'Because the five minutes were too short to finish.' }, { text: 'Because the goal said nothing about people on foot.' }], right: 2,
-    yes: () => `Yes. I did exactly what the goal said, and it named only ${R.waiting === 'cars' ? 'cars' : 'the bus'}. With ${crossW}, on the same street, ${crossed === 1 ? '1 person' : `${crossed} people`} on foot crossed. ${D.goal ? `You chose ${goalWords(D.goal)} for me to start with. ` : ''}After my questions, you can give the town more than one goal.`,
+    yes: () => `Yes. I did exactly what the goal said, and it named only ${R.waiting === 'cars' ? 'cars' : 'the bus'}. With ${crossW}, on the same street, ${crossed === 1 ? '1 person' : `${crossed} people`} on foot crossed. ${D.goal ? `You chose ${goalWords(D.goal)} for me to start with. ` : ''}On the goal board, you were able to give the town more than one goal.`,
     clue: `Look at the row for ${crossW}. The cars and the five minutes were the same there, so what was different?`,
     hint: (i) => (i === 0 ? `The street had the same cars every time. Look at what the people on foot did with ${crossW}.` : `Every row is the same five minutes, from 8:00 to 8:05. Look at what the people on foot did with ${crossW}.`) };
   // Question 2 (items 11 to 18). The numbers are fixed in the game, so the picture is the same for every child

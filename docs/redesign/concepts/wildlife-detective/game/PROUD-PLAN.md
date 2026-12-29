@@ -894,3 +894,161 @@ None.
 ## Questions for the owner
 
 1. **Someone still has to play it, with the sound on.** Section G proves that each toy moves and makes its sound. It cannot say whether the movements are large enough to notice or pleasant to find. The timber panel's rock of 0.01 radians, for one, is about two pixels. Will you play it, or should a reviewer?
+
+---
+
+# Part 2 stage 2: My Nature Reserve
+
+(28 December 2026. Written by a design agent who did not design or build this stage. Judged from the pictures in `pictures/part2-stage2/` only: the contact sheet first, then about twenty pictures at full size at 1280 by 720 and 1366 by 768. Nothing was rendered or played for this review. The black patches on the water are this machine's known fault and were not judged. Movement, sound and the turning outline were not seen.)
+
+## What was judged
+
+The case report on the Case Board, the added sentence on the result of The Rescue Plan, and the creative play My Nature Reserve with its invitation, its three tabs, day and night, the photographs, the album, leaving, coming back and the three choices.
+
+## The four questions
+
+**1. Is it long enough for about nine minutes?** Nearly, and on paper yes. Eight homes on ten places, twelve animals that each want something different, day and night, three cameras and eight photographs are enough to fill nine minutes for a curious child. As built, I think most children will stop after four or five minutes, because the reward for each thing they do is too small to see. With item 1 below it will hold nine minutes.
+
+**2. Does it need more activities or scenes?** It needs no new activity. It needs one new view: a way to see an animal close up while it moves. The brief's direction for this game ends with "watch animated animal activity", and that is the part that is missing. The child can make homes and let animals in, but in the one high view a fox is a few dozen pixels long, four of the six land places are small rings at the far end of the pool, and at night almost nothing can be found. The only close look is a still photograph taken blind.
+
+**3. Am I proud of it?** Not yet. The case report I am proud of: it is clear, short, kind when a slip is wrong, and it comes back on Day 21 with a sentence that means something. The reserve is carefully made and breaks none of the owner's rules, but it does not yet give a child the delight that its idea deserves.
+
+**4. Am I impressed by the experience?** By the case report and the Rescue Plan's new sentence, yes. By My Nature Reserve, not yet. The first picture of the reserve is beautiful, and the band of tools is tidy and easy to read. But the child's own mark is hard to find: the reserve round the places is already full of reeds, flowers and trees, so a reed bed that the child has made looks like the reeds that were always there, and two worlds made by two children would look almost the same from this view.
+
+## On the five things the builder asked about
+
+- **The view's look-at point moved further than the plan allows.** Accepted. The two nearest places are large, clear of Florence's band and the best part of the picture. The cost is that places L3, L4, L5 and L6 are small and far away; items 1 and 3 answer that without moving the view again.
+- **Animals look small in the wide view.** This is the main fault. Item 1 is the answer, and item 4 helps at night.
+- **Some night photographs are dark or empty.** A fault. Items 1 and 2 answer it.
+- **The folded report at the right end of the cork.** Accepted as it is. It is plain to see, it covers nothing that is needed, and its three small pictures are recognisable.
+- **The pin that touches the word "carpet".** A small fault that is older than this work. Item 11 repairs it.
+
+## The plan for the builder
+
+Repairs and small enrichments only, in order of importance. Files are given from `docs/redesign/concepts/wildlife-detective/`. The builder writes no sentence for children: every new word is listed under "Words needed" and comes from the writer. Each item ends with the picture that proves it, at 1280 by 720 and at 1366 by 768.
+
+### 1. Looking through a trail camera (the close view that is missing)
+
+File: `my-reserve/studio.js` (function `take`, the hit box that calls it, `draw`, and `FIRST`), and `my-reserve/words.js` for the new words.
+
+Today a click on a camera takes a photograph at once, from a place the child has never seen. Change it so that a click on a camera lets the child look through it, in the whole picture, and take photographs from there.
+
+- **Going in.** A click on a standing camera (the same hit box and the same conditions as now) no longer calls `take(id)`. It sets `S.look = id` and moves the scene's view in 0.8 seconds, with the kit's `tw` and `ease`, from `VIEW` to: eye `eyeOf(id, y)` exactly as `take` works it out today, looking at `[px, py + 0.9, pz]`, field of view 50. The camera's own model is hidden while the child looks through it, as `take` hides it today. The yellow rings and squares are never shown in this view.
+- **At night** the look in this view is `look(LAMP)` and not `look(S.nightK * DARK)`, so that the child sees what the photograph will show. On the way back it returns to `look(S.nightK * DARK)`.
+- **The band in this view.** The three tabs, the tools and the light button are not shown. The tray holds two raised yellow buttons, side by side at its left, each 200 pixels wide and 84 high with words of 20 pixels: `C-photo-take` (with the small camera picture `PIC.camera` at 40 pixels over its words) and `C-camera-back`. The shared leave button stays at the right end. Florence says `C-say-camera`. "Undo" and "Start again" in the corner are hidden in this view.
+- **Taking a photograph.** `C-photo-take` does what `take(id)` does today from the lines `snapNow(...)` onwards, with the same eye, the same point looked at and the same sheet with `C-photo-keep` and `C-photo-drop`. When that sheet closes, the child is still looking through the camera and may take another.
+- **Coming back.** `C-camera-back` moves the view back to `VIEW` in 0.8 seconds, sets `S.look = null`, shows the camera's model again and calls `draw()`. The round map button and the leave button leave the reserve as now, from either view.
+- **The animals go on living** while the child looks: `step` runs as now. Nothing else changes in `lives.js`.
+- **Dragging a camera** works as now and only from the wide view.
+- **The first world.** In `FIRST`, `cameras: []` becomes `cameras: ['W1']`, so that a camera stands beside the water lilies from the first second, with its lamp blinking because the dragonfly is there. `clean()` already accepts it.
+- **`window.studio`** gains `lookIn(id)` and `lookOut()` for the play scripts, and `creative-play.mjs` in `game/` is changed to go in, take the photograph and come back.
+
+Proof: for each of the ten places, one picture through its camera by day with the home that the sample world `SAMPLE` gives it and an animal in the picture where one lives there; and the same for L5 (log pile) and L3 (trees) at night with the fox, the badger and the owl let in. If a tree or a reed bed fills more than a third of any of these pictures, the builder moves that place's eye round the place by the steps `eyeOf` already tries, and reports which.
+
+### 2. Night photographs that show the animal
+
+File: `my-reserve/studio.js`, the constant `LAMP`.
+
+`LAMP` is 0.62 today, and the fox in the album picture (`check-1366/08-album-full.jpg`) is hard to find. Change `LAMP` to 0.45. Make the night pictures of item 1 again. The test is: at the album's size (220 pixels wide) the fox, the badger and the owl can each be named at a glance. If they cannot at 0.45, go to 0.35 and stop there; report the value kept. A night photograph must still look like night (a dark blue sky).
+
+### 3. The child's own places must stand out from the reserve round them
+
+Files: `my-reserve/studio.js` (the line that calls `R.clearFlora` for every place) and `my-reserve/homes.js` (`buildHome`).
+
+- In `studio.js`, the ready-made plants are cleared for 5 units round each place. Change 5 to 7.5 for the six land places, for every kind of plant, so that each place is an open lawn with the child's home alone on it. Water places stay at 5.
+- In `buildHome`, every land home gets a border of sixteen pale stones in a ring of radius 4.3 units round its middle: each a block 0.55 wide, 0.3 high and 0.55 deep, in `#e8e2d0` and `#d6cfba` by turns, turned by `hash` so that no two sit alike, standing on the ground at their own spot (`R.groundAt`). The stones belong to the home's group, so they grow with it, leave with it and come back with "Undo". Water homes get no border.
+
+Proof: the picture "homes, every place filled" from the high view at both sizes, beside the same picture of today. Each of the six land homes must be found at a glance, the four far ones included.
+
+### 4. The night animals must be findable in the wide view
+
+Files: `my-reserve/studio.js` (the constant `DARK`) and `my-reserve/lives.js` (`SIZE`).
+
+- `DARK` from 0.8 to 0.68.
+- `SIZE`: `fox` 1.15 to 1.5, `badger` 1.25 to 1.6, `otter` 1.15 to 1.5, `owl` 1.7 to 2.1. No other animal changes.
+
+Proof: one picture of the high view at night with the log pile on L1, trees on L2, flowers on L5 and gravel on W4, and the owl, fox, badger and otter all let in, taken when all four are out. Each must be at least 40 pixels long on the picture at 1280 by 720 and plain against the ground. If the night no longer reads as night at 0.68 (the sky must stay dark blue and the lamps must still glow), use 0.74 and report it.
+
+### 5. An animal that lives in the reserve must be marked plainly on its button
+
+File: `my-reserve/studio.css`, the rule `.tray .tools .tok.on`.
+
+In `creative-w1366/07-animals-the-fullest-reserve-by-day.jpg` the buttons of the animals that live in the reserve cannot be told from the others: every button has the same dark edge. Keep the pressed-in look and add a mark that is not colour alone: `.tray .tools .tok.on::before`, a round ink disc 22 pixels across at the button's top right corner (4 pixels in from the top and the right), filled `var(--ui-ink)`, holding a white tick (`content: "\2713"`, white, bold, 15 pixels, centred). Because the shared shine uses `::after`, use `::before` and leave `::after` alone. The same rule marks a selected home tool and the selected camera tool, which is wanted.
+
+Proof: the animals tab with four animals living there and eight not, at both sizes.
+
+### 6. The speaker button touches the lowest tab
+
+File: `my-reserve/studio.css`, the rule `.tray.studio`.
+
+At both sizes Florence's round speaker button touches or covers the left edge of the "Cameras" tab. Add `padding-left: 26px` to `.tray.studio`. The row still fits at 1280 (the builder proves it in the picture; if the row no longer fits, take the 26 pixels from the `gap` between the tools and the two end buttons, never from a button's words).
+
+Proof: any picture of the band at 1280 by 720 and at 1366 by 768 with the three tabs and the speaker button apart by at least 8 pixels.
+
+### 7. The shine must not wash over a photograph or over words
+
+Files: `my-reserve/studio.js` (function `cards`) and `levels/5-the-case-board/report.js`.
+
+- In `check-1366/08-album-full.jpg` pale stripes cross the photographs that the child is asked to choose between. In `cards`, give each `button.pic` the attribute `data-press-shine="no"` (the shared opt-out in `../../pressable/`). The yellow frame of the swap cards already says that they can be pressed.
+- In `check-1366/10-case-report.jpg` the same stripe crosses the sentence of a slip that already lies on its line, and the words go pale as it passes. In `report.js`, a slip that is lying on a line of the sheet gets `data-press-shine="no"`; a slip in the tray keeps its shine.
+
+Proof: the album when it is full, and the case report with one slip placed, each caught four times half a second apart; no picture shows a stripe over a photograph or over a placed slip.
+
+### 8. The picture for "What we worked out" looks like headphones
+
+File: `levels/5-the-case-board/report.js`, the second of the three heading pictures (the one with two `rect` and the path `M8 13q12-20 24 0`). The same drawing is used small on the folded report, and both change.
+
+Replace its contents with two cards side by side joined by a straight string between two pins: `<rect x="2" y="6" width="13" height="18" rx="1.5"/><rect x="25" y="6" width="13" height="18" rx="1.5"/><path d="M8.5 11h23"/><circle cx="8.5" cy="11" r="2" class="full"/><circle cx="31.5" cy="11" r="2" class="full"/>`. The view box, the stroke and the size stay.
+
+Proof: the open report and the folded report at 1366 by 768.
+
+### 9. A camera that stands in the reserve must look like something to press
+
+File: `my-reserve/studio.js`, `standCamera` and `step`.
+
+After item 1 a standing camera is the way into the best part of the play, yet in the wide view it is a small grey box. In `step`, while the wide view shows, no tool is held and no sheet is open, every standing camera rocks gently: `c.g.rotation.z = Math.sin(S.t * 2.2 + i) * 0.07` (where `i` is its place in `S.w.cameras`), and is upright (0) at every other time. Change the scale in `standCamera` from 1.7 to 2.1. Its lamp blinks as now. Nothing yellow is added in the picture, and the light button keeps the only turning outline.
+
+Proof: the wide view by day with three cameras standing, at both sizes; each camera is plain to find and none is cut by the lower edge of the picture (if the camera of L1 or L2 is cut at 2.1, use 1.9 for those two and report it).
+
+### 10. Looking through a camera when nothing is there
+
+File: `my-reserve/studio.js`, the view of item 1.
+
+A camera beside an empty place, or beside a home whose animals are asleep, shows an empty picture. That is true to a real trail camera and it stays; nothing is marked. Florence says `C-say-camera-empty` in place of `C-say-camera` while `L.near(...PLOTS[id], 9)` is false, and goes back to `C-say-camera` when an animal comes within 9 units. She says nothing about whether the photograph is good.
+
+Proof: one picture through the camera of an empty place, with the sentence in the band.
+
+### 11. The pin on the plan card touches a word
+
+File: `levels/6-the-rescue-plan/` style sheet, the rule `.mypin` (`top: -12px; right: 14px`).
+
+Change it to `top: -18px; right: -6px`, so that the pin hangs on the card's corner and no longer on its first line of words. The rule `.brow .mypin` is left as it is.
+
+Proof: `speakers/plans-1280.jpg` and `plans-1366.jpg` made again; the pin touches no letter and is not cut by the edge of the band.
+
+### 12. Checks to run when the items above are done
+
+`creative-play.mjs` at both sizes, `part2-check.mjs` (checks 8, 10 and 11 above all), the end of the game from level 5 at 1280 by 720, and one new contact sheet in a new folder `pictures/part2-stage2b/`. Nothing in the older folder is deleted. The saved world keeps its key and its shape, so a reserve that a child has already made must open unchanged; the builder proves it by opening a world saved before this work.
+
+## Left as it is, on purpose
+
+- The view of the reserve, the ten places, the eight homes and the twelve animals.
+- The height of Florence's band in the reserve. It takes about a third of the screen, which is a lot, but every button in it is needed and clear, and the view of item 1 gives the picture back.
+- The folded report's place on the cork.
+- The three sentences on the result of The Rescue Plan. They make the band tall at 1366 by 768, but the river, the day sign and the three checks all stay in view, and each sentence is needed.
+- The Hide in the middle of the foreground. It is large, but it hides no place.
+
+## Words needed
+
+For the writer. Each is for My Nature Reserve (`my-reserve/words.js`), written to the house rules, with no judgment of the child's reserve or photograph.
+
+1. `C-photo-take`: the words on the yellow button that takes a photograph while the child is looking through a trail camera. Two or three words.
+2. `C-camera-back`: the words on the yellow button that takes the child from the camera's view back to the view of the whole reserve. Up to four words.
+3. `C-say-camera`: Florence's one sentence in the band while the child is looking through a trail camera. It tells the child that this is what the camera sees and that a photograph can be taken at any moment.
+4. `C-say-camera-empty`: Florence's one sentence in the band while the child is looking through a camera and no animal is near. It says, without blame, that no animal is here just now, and that animals come and go (some by day, some by night). Florence is not unsure and is not wrong; she only says what the camera shows.
+5. `C-say-open` (already written) should be looked at again by the writer, for one added short sentence that tells the child that a trail camera can be clicked to look through it. If the band cannot hold the longer text on one line at 1280 by 720, it wraps to two lines; no word is cut.
+
+## Questions for the owner
+
+1. Item 1 changes what a click on a trail camera does: the child first looks through the camera and then chooses when to take the photograph. The plan the stage was built from has the click take the photograph at once. I recommend the change, because it is the only place where a child can watch an animal close up.
+2. Nobody has seen the reserve move or heard it. Whether the animals' movements are charming enough to watch for a minute at a time can only be judged by playing it on a machine with a graphics card.

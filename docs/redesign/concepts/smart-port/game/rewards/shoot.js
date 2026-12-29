@@ -1,4 +1,4 @@
-// The four reward pictures of stage 1 (PART-2-PLAN.md section 10), each built from the shared port in ../../port/. shoot.html?shot=... opens one, and
+// The four reward pictures of stage 1 and the invitation of Port Builder (PART-2-PLAN.md section 10), each built from the shared port in ../../port/. shoot.html?shot=... opens one, and
 // window.shotReady is true when it has been drawn. Nothing here is loaded by the game.
 import '../../../level-kit/shell.js';
 import { setScene, start, QS, cam, THREE } from '../../../level-kit/stage.js';
@@ -83,4 +83,9 @@ function badge() {
   const v = camOf({ eye: [16, 5.4, 6.0], at: [0.4, 1.8, 0], fov: 22 }), k = new THREE.PerspectiveCamera(v.fov, innerWidth / innerHeight, 0.1, 200); k.position.set(...v.eye); k.lookAt(...v.at);
   r.render(s, k); requestAnimationFrame(() => { r.render(s, k); window.shotReady = true; }); }
 
-({ postcard, cover, fact, badge })[shot]();
+// ---- the invitation: Port Builder's own build view by day on the sample dock, 72 seconds after it was built, so that a ship lies at both berths and boxes are in the bays and on the road ----
+async function invite() {
+  const { makeDock, VIEWS } = await import('../../levels/7-port-builder/dock.js'), { sampleWorld } = await import('../../levels/7-port-builder/sample.js');
+  const D = makeDock({ flag: 'stripes', world: sampleWorld() }); Object.assign(D.s, camOf(VIEWS.build)); D.sim.step(+(QS.get('after') || 72)); setScene(D.s); start(); ready(8); }
+
+({ postcard, cover, fact, badge, invite })[shot]();

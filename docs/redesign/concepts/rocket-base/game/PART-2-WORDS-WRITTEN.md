@@ -249,3 +249,8 @@ Written for the "Words needed" section of `PART-2-PLAN.md` in this folder. Every
 
 **Q-nogo-hint-a3.** Hint after the third answer.
 > Compare the day of the lift-off in rows 2 and 3.
+
+## Stage 2 review additions
+
+**C-say-sky.** Florence’s band in the playground, the first time the rocket is back on its stand after a flight.
+> Your trail stays for a while, so you can draw in the sky. Balloons your rocket bumps turn the colour of its nose and fins.

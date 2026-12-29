@@ -3,7 +3,7 @@ import { createRequire } from 'module'; import fs from 'fs'; import http from 'h
 const require = createRequire('/');
 export const { chromium } = require('playwright');
 export const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-export const PORT = 8827, BASE = `http://localhost:${PORT}/concepts/wildlife-detective/levels/6-the-rescue-plan/`;
+export const PORT = +(process.env.PORT || 8827), BASE = `http://localhost:${PORT}/concepts/wildlife-detective/levels/6-the-rescue-plan/`;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.json': 'application/json' };
 export async function serve() { const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(PORT);
   await new Promise((r) => srv.once('listening', r)); return srv; }

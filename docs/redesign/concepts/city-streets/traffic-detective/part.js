@@ -7,6 +7,7 @@ import { B, blk, group, place, THREE } from '../../level-kit/blocks.js';
 import { newScene, setScene, start, plate, glowMarks, hitBox, tw, wait, ease, back, project, canvas, QS, SPEED } from '../../level-kit/stage.js';
 import { $, ui, btn, says, setPlace, meter, sentenceRow, esc } from '../../level-kit/shell.js';
 import { beep, chime, jingle } from '../../level-kit/sound.js';
+import { glass, found } from '../../discovery/discovery.js'; import { DISCOVERIES } from '../district/discoveries.js';   // the discovery glass in Florence's band (../game/PART-2-PLAN.md, section 3)
 import { buildDistrict, districtLook } from '../district/district.js';
 import { tag } from '../alive/alive.js'; import { aliveDistrict, looseThing } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { sign, text, rr, car, plainVan, openCar, heroVan, bus, WHO, anyone, person, PINS, pinCanvas, drawPlan, toPlan, PW, PH, INK, NO } from './things.js';
@@ -82,6 +83,7 @@ looseThing(g, { kind: 'sign', x: BX - 0.12, z: BZ, w: 1.2, d: BW + 1.8, y0: 0, y
 const planSign = sign(g, BX, BY + BH / 2, BZ, BW, BH, drawPlan('cars'), { ry: PI / 2, px: PW / BW, tint: '#d6d1c5' });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => planSign.paint(drawPlan(mode)));
 let mode = 'cars'; const onBoard = (x, z) => { const [a, b] = toPlan(x, z); return [BX + 0.07, BY + (1 - b / PH) * BH, BZ - (a / PW - 0.5) * BW]; };
+const onPage = (x, y, z) => project(x, y, z, canvas.getBoundingClientRect());   // where a place in the scene is on the page
 function addPin(kind, x, z) { const [px, py, pz] = onBoard(x, z), m = sign(g, px, py, pz, 0.74, 0.74, (k, W) => k.drawImage(pinCanvas(kind, W), 0, 0), { ry: PI / 2, px: 160, tint: '#f2efe8' }); m.material.transparent = true; pinMeshes.push(m);
   tw(0.5, (k) => { m.scale.setScalar(0.3 + 0.7 * back(k)); m.position.x = px + 0.9 * (1 - ease(k)); }); return m; }
 const VIEW = { board: { eye: [4.1, 2.4, BZ + 2.4], at: [BX, 3.9, BZ + 2.2], fov: 46 }, pins: { eye: [0.9, 5.1, BZ], at: [BX, 5.1, BZ], fov: 46 }, count: { eye: [-1.2, 5.72, BZ], at: [BX, 5.72, BZ], fov: 46 } };
@@ -210,7 +212,7 @@ RUN.van = async (j) => { auto = true; show({ clock: true }); sunAt(-20, 18); van
 
 // ---- the photographs and the pin ---------------------------------------------------------------------------------------------------------------
 function photoStep(j) { td.state = 'photos'; show({}); sunAt(-6, 10); setCam(VIEW.pins, true); let k = -1; const name = PINS.find((q) => q[0] === j.pin)[1];
-  const put = btn('Put my pin here', 'sun', () => { const ph = j.photos[k]; td.pins[j.id] = { photo: k, kind: j.pin }; j.pinned = ph; td.done[j.id] = true; $('over').innerHTML = ''; $('over').classList.remove('photos'); addPin(j.pin, ...ph[2]); beep(520, 0.1); setTimeout(() => beep(780, 0.12), 120);
+  const put = btn('Put my pin here', 'sun', () => { const ph = j.photos[k]; td.pins[j.id] = { photo: k, kind: j.pin }; j.pinned = ph; td.done[j.id] = true; $('over').innerHTML = ''; $('over').classList.remove('photos'); addPin(j.pin, ...ph[2]); if (Object.keys(td.pins).length === 2) { const q = onBoard(...ph[2]); found(DISCOVERIES, 'detective.journeys', { at: onPage(q[0], q[1], q[2]) }); } beep(520, 0.1); setTimeout(() => beep(780, 0.12), 120);
     ui({ step: 'Your pin is in', say: [`Your pin marks the place of the photograph "${ph[0]}".`, 'At the end I will count what is at each place you pinned.'], over: null }); td.want = ''; wait(2.4).then(() => boardStep(false)); }); put.disabled = true;
   const tag = document.createElement('div'); tag.className = 'pintag'; tag.dataset.alive = 'panel'; const words = document.createElement('span'); words.innerHTML = `The pin for this journey<b>${esc(name)}</b>`; tag.append(pinCanvas(j.pin, 128), words);
   const unit = NOTE[j.id] || 'Minutes lost here';
@@ -236,7 +238,9 @@ const pinMeshes = []; function countStep() { td.state = 'count'; for (const m of
   const tally = document.createElement('div'); tally.className = 'tally'; tally.dataset.alive = 'panel';
   const pick = async (gap, w) => { if (busy) return; busy = true; td.want = ''; words[0] = w; mode = SENTENCE[1][w]; askedFor(mode); strip.visible = false; draw();
     for (const [n, total] of STAGES[w].entries()) { planSign.paint(drawPlan(mode, n)); totalPlate.hide = false; totalPlate.el.textContent = many(total, w); beep(440 + n * 70, 0.09); if (n === (w === 2 ? 3 : 1) && w) { note(`fill-${w}`); await until(() => !td.hold); } await wait(n === STAGES[w].length - 1 ? 0.5 : 1.1); }
-    tried[w] = true; strip.paint(stripDraw(w)); strip.visible = true; if (w === 2) chime(); busy = false; draw(); };
+    tried[w] = true; strip.paint(stripDraw(w)); strip.visible = true; if (w === 2) chime(); busy = false; draw();
+    if (Object.keys(tried).length === 2) found(DISCOVERIES, 'detective.words', { at: onPage(BX, BY + BH / 2, BZ) });
+    if (w === 2 && JOURNEYS.filter((j) => j.pinned && j.pinned[1] > 0).length >= 4) found(DISCOVERIES, 'detective.people', { at: onPage(BX, BY - 0.42, BZ) }); };
   const draw = () => { const [sen, row] = sentenceRow(SENTENCE, words, 0, () => {}, pick), w = words[0]; sen.style.flexBasis = 'auto'; tally.innerHTML = [0, 1, 2].map((q) => `<span class="${tried[q] ? 'on' : ''}"><b>${tried[q] ? STAGES[q][STAGES[q].length - 1] : '?'}</b> ${UNIT[q][1]}</span>`).join('');
     ui({ step: 'What should Florence count?', say: w === undefined ? ['All five pins are in. My map still shows what I was first asked to count, which is cars. Choose a word to change what I count. You may try each one.'] : busy ? [`I am counting the ${UNIT[w][1]} at each place.`] : [`${COUNTED[w]} The sign under the map shows what I count at your pins.`],
       tray: [sen, row, ...(Object.keys(tried).length && !busy ? [btn('Go on', 'sun', endStep)] : [])], wide: true }); $('say').after(tally); td.want = busy ? '' : 'word'; };
@@ -250,6 +254,6 @@ let lastT = 0; s.tick = (t, dt0) => { const real = Math.min(1.5, lastT ? t - las
   if (camT) { const q = pose(), k = 1 - Math.exp(-Math.min(0.5, real / SPEED) * camRate * Math.min(SPEED, 3)); for (let i = 0; i < 3; i++) { s.eye[i] += (q.eye[i] - s.eye[i]) * k; s.at[i] += (q.at[i] - s.at[i]) * k; } s.fov += (q.fov - s.fov) * k; }
   const pulse = 1 + Math.sin(t * 4.2) * 0.05; vanMark.scale.set(pulse, 1, pulse); for (const m of marks) m.scale.set(pulse, 1, pulse); for (const j of JOURNEYS) if (j.mark.visible) j.mark.scale.set(pulse, 1, pulse); heroMark.scale.set(pulse, 1, pulse); postS.ring.scale.set(pulse, 1, pulse); postI.ring.scale.set(pulse, 1, pulse);
   if (waits.length) waits = waits.filter((w) => { if (!w.fn()) return true; w.res(); return false; }); };
-setScene(s); start();
+setScene(s); start(); glass(DISCOVERIES, { slip: 'top' });
 // ?go=<a journey> starts at that journey, and ?go=count starts at the last step with five pins in. Both are for checking only.
 const GO = QS.get('go'); if (GO === 'count') { for (const j of JOURNEYS) { td.done[j.id] = true; j.pinned = j.photos[1]; addPin(j.pin, ...j.pinned[2]); } boardStep(false); } else if (RUN[GO]) { td.done.driver = true; boardStep(true); choose(JOURNEYS.find((j) => j.id === GO)); } else boardStep(true);

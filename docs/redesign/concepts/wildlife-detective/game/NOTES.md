@@ -409,3 +409,82 @@ Stage 1 of `PART-2-PLAN.md`, "rewards and ending", was built on 27 December 2026
 - The contact sheet of the changed parts is `pictures/part2-stage1/sheet.jpg`.
 
 **Seen in the pictures.** With the glow on, software 3D draws black blotches over water, also in levels that were not changed (The Rescue Plan). The older pictures from a computer with a graphics card do not have them, and neither have pictures with `LOOK=plain`. The changed game has not been seen on a graphics card.
+
+## Part 2 stage 2 carried out
+
+(28 December 2026; `PART-2-PLAN.md` sections 5, 6, 7.4, 8 and 10. No sentence was written here: every word comes from `PART-2-WORDS-WRITTEN.md` or `../../explorer/WORDS-WRITTEN.md`. The one name that is missing is in `WORDS-NEEDED-STAGE-2.md`.)
+
+**What changed**
+
+- **The case report** (`../levels/5-the-case-board/report.js`). When the pin is on, the band offers the report before "Present the case". Three slips go on three lines by two clicks or by a drag. A slip on another line goes back and Florence says what kind of sentence it is. The finished report folds into a small card on the cork, moving the pin keeps it, and it is saved as `board.report`. The finding `board.case` now needs a report with at most one slip sent back.
+- **The Rescue Plan** speaks of the report when the river is seen on Day 21, and its three plan cards and the ranger's sheet have speaker buttons.
+- **My Nature Reserve** (`../my-reserve/`): ten places, eight homes, twelve animals, three trail cameras, day and night, eight photographs, "Undo", "Start again". It is saved under `wildlife.creative.v1` and `wildlife.creative.photos.v1`.
+- **The game page.** The ending begins with My Nature Reserve, and the three choices show over the map after the farewell. A finished game opens on the three choices. `?open=create` and `?open=replay` work, so the Passport's two buttons do. A child who finished before there were rewards visits the reserve and then sees the reveal. `wild` is out of `CREATIVE_WAITS` in `../../explorer/catalogue.js`.
+
+**Not as written, or added where the plan is silent**
+
+1. The view of the reserve is `EYE [-61, 32, 18]`, `at [-13, 0, 17]`, `fov 40`. The plan's `[-56, 30, 18]`, `[6, 0, 16]` and 36 hid the two nearest places behind Florence's band. The point that is looked at moved further than the plan allows for.
+2. The Lookout Oak is not drawn there and the trees in front of the two nearest places are left out, because they stood over them. L2 stands at `[-33.5, 11.5]` and L3 at `[31, 9.5]`, clear of the path.
+3. The cameras of L1 and L2 stand a little to the side, on the path between them, so that the lower edge of the picture does not cut them. A camera is drawn at 1.7 times its size.
+4. A photograph is taken from up to 9 units away and 3.2 units up, and not from the camera's own eye at 5 units and 1.2, which was among the reeds of its own place. If a tree stands in between, it is taken from nearer or from the side.
+5. The night of the reserve stops at 0.8 of the darkest night, and a photograph by night is lit to 0.62 of it, so that the animals can be seen.
+6. A camera that is dragged onto Florence's band is taken away. Put down anywhere else that is not a free place, it goes back. Homes are lifted only while the homes tab is open. A camera can be clicked with any tab open when no tool is held.
+7. The folded report lies at the right end of the cork tray and not at the board's lower left corner, because the card that is still unpinned lies there and hid it.
+8. The sentence about the report is not kept in the picture of an earlier try.
+9. The round map button leaves the reserve in the same way as its own last button. In the ending both go on to the walk at dawn; afterwards both lead to the three choices.
+10. The last button of The Rescue Plan says "Go on" while the mission is not finished, because it leads to the reserve and not to the map.
+
+**Scripts.** `creative-play.mjs` (new) plays the creative play from a finished record; `play.mjs` and `careless.mjs` take in the report, the reserve and the three choices; `part2-check.mjs` has checks 5, 8, 10 and 11 as well; the play scripts of levels 5 and 6 take a folder of their own with `--out`. `spare.mjs` (new) holds the sparing of pictures for `FAST=1`.
+
+**What was checked** (with `FAST=1`, which paints one frame in twenty; the pictures of the parts are in `pictures/part2-stage2/`)
+
+- The end of the game, levels 5 to the three choices, played with a record in which levels 0 to 4 are done: 0 problems at 1280 by 720 (100 discoveries), 0 problems at 1366 by 768, and 0 problems on the careless route at 1280 by 720 (no stamp). Levels 0 to 4 were not played again, because nothing in them was changed.
+- `creative-play.mjs`: no faults and no page errors at both sizes.
+- `part2-check.mjs`: at 1366 by 768, checks 4, 5, 7, 8, 10 and 11 with 0 problems. At 1280 by 720 every check passed over two runs. The first run reported two problems in check 11, because the script clicked a slip that was still flying back; the script now waits, and the run was made again with 0 problems.
+- The Passport's mission page shows "Continue Creating" at both sizes, and it opens the reserve.
+- `../../explorer/done-agree.mjs` passes.
+
+**Contact sheet:** `pictures/part2-stage2/sheet.jpg`.
+
+**Left as it is**
+
+- `../levels/6-the-rescue-plan/play.mjs` stops at the rafts. It still drags them to the heap, and the level has asked for a click on the rope since before this work. The game's own play does that step rightly.
+- The teal pin on the plan card "Clear the carpet weed." touches the last letter of "carpet". This is older than this work.
+- The photograph of the perch posts at night shows posts and water and hardly an animal, when nothing that is awake lives there.
+- Movement, sound and glow have not been seen on a machine with a graphics card. With glow on, the water shows the known black patches here.
+- `games/ecotown/build.mjs` must copy `concepts/wildlife-detective/my-reserve/`. It was not changed here.
+
+## Part 2 stage 2 review carried out
+
+(29 December 2026; the section "Part 2 stage 2: My Nature Reserve" at the end of `PROUD-PLAN.md`. Every sentence is copied from `PART-2-WORDS-WRITTEN.md`. The main session decided yes on looking through a trail camera.)
+
+1. **Looking through a trail camera: done, with four differences.** The two yellow buttons are 106 pixels high and not 84, because the picture and two lines of words do not fit in 84. An animal that walks past no longer moves the camera's eye. The eye of L4 starts from the other side (-0.6), because from the first side a tree filled the left third of the picture; the other nine eyes are where they were. The sentence that opens the reserve is now two lines long, so the empty space above and below Florence's words is smaller and the band keeps its height. A camera cannot be clicked during the two seconds in which the light changes.
+2. **Night photographs: done differently.** `LAMP` is 0.45, and the fox and the badger can be named at the album's size. At 0.45 the sky was pale pink, so through a camera the sky alone keeps the full night: dark blue with stars. **The owl was not seen in a photograph:** it perches above the top edge of the picture at its own trees. `lives.js` was not to be changed for this, so it needs a design decision.
+3. **The child's own places: done, with one addition.** Seven and a half units are cleared round the land places, and sixteen pale stones stand round every home on land. The reeds and the willow in front of L5 are also left out, because they covered the log pile.
+4. **Night animals: done.** `DARK` is 0.68 and the four sizes are changed. Measured in the wide view at 1280 by 720, longest side: owl 54, fox 43, badger 70, otter 65 pixels.
+5. **The tick on a chosen button: done.**
+6. **The speaker button and the lowest tab: done.** They stand 26 pixels apart.
+7. **No shine over photographs or placed slips: done.** Each was caught four times. A line of the report also kept its own stripe after a slip was put on it; a line that cannot be pressed is now marked as off.
+8. **The picture for "What we worked out": done**, on the open and on the folded report.
+9. **Standing cameras: done.** They are drawn at 2.1 times their size and rock gently. None is cut by the lower edge, so L1 and L2 keep 2.1.
+10. **Nothing there: done, with one addition.** Florence does not say that no animal is here while an animal farther off can be seen in the picture, because she would be wrong.
+11. **The pin on the plan card: done.**
+12. **Checks:** see below. The pictures are in `pictures/part2-stage2-r1/` (the folder named in the builder's brief) and not in `part2-stage2b/`.
+
+A world saved before this work opens unchanged (checked at both sizes in the pictures' script).
+
+**What was checked** (in the cloud copy, on software 3D, with `FAST=1`)
+
+- `creative-play.mjs` at 1280 by 720 and at 1366 by 768: 22 checks each, no faults and no page errors. The sentence of item 10 was repaired after the 1280 run and before the 1366 run; at 1280 it was checked by itself (`items-1280/through-a-camera-*.jpg`).
+- `part2-check.mjs` at 1280 by 720, the words and checks 8, 10 and 11: 0 problems. It was not run at 1366 by 768. The marking of the report's lines (item 7) was repaired after it, and was then checked by itself at both sizes.
+- The end of the game from level 5 to the three choices at 1280 by 720, without the glow: 0 problems (`end-w1280/`).
+- `play.mjs`, `creative-play.mjs` and `part2-check.mjs` now go in through the camera, take the photograph and come back.
+
+**Contact sheet:** `pictures/part2-stage2-r1/sheet.jpg`. The single pictures of the items are in `items-1280/` and `items-1366/`.
+
+**Seen in the pictures**
+
+- In the daytime no animal comes near L5, L6 or W3 with the homes of the sample world, so their pictures show the home alone or an animal farther off.
+- Through the camera of L4 the deer stands close with its back to the child.
+- The Hide fills about a quarter of the picture at L1.
+- Movement and sound have not been judged by a person.
