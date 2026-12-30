@@ -2,6 +2,17 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## Part 2, third stage: the brief's own changes inside Sky Routes, Rescue Crew, Rocket Base and Smart Port (30 December 2026)
+
+Released to both sites on 30 December 2026 by pull request PRNUM. It is the last stage of "Carry out the remainder of the brief" (owner, 27 December 2026), released under "Release it when you are ready". The plans of the other eight of games 1 to 12 name no such changes.
+
+- **Sky Routes:** Pilot Licence has the aeroplanes' way in (a place drones keep out of), a fourth ring and five wings as the flight score; Landing Pads has a market day, when the Depot is full; Thirty in the Sky has "Pause"; the third question is new (when a person needs to step in).
+- **Rescue Crew:** in Crisis Command the station clock now runs by itself, with "Pause" and "Carry on", a warning before a quarter of an hour ends, and a sentence when a slip closes without an answer. The sheets have speaker buttons.
+- **Rocket Base:** Abort Drill ends with a live drill of three alarms, each with less time; T-Minus 60 has a second warning (a hatch sensor) on which "Go" can be the right decision; the third question is new; the sheets have speaker buttons.
+- **Smart Port:** Crane Scheduler has a clock that works the hour by itself, with "Pause" and "Carry on" ("Go back one hour" is gone); the first question is new (why a team of specialists); the sheets have speaker buttons.
+- **How it was made and checked:** an Opus builder built each game's changes from the writer's sentences, an independent Fable design agent judged them from pictures ("Part 2 stage 3" in each `game/PROUD-PLAN.md`), and a builder carried the repairs out. Each of the four games then passed a whole play on the built site at 1280 by 720, with the ending at 1366 by 768, with no page errors and no missing files; the plays were in joined parts and mostly without glow. Contact sheets are `game/pictures/part2-stage3-site/sheet.jpg` in each game. Unit tests: 639 pass. Nobody has judged the pace of the new clocks, the sound, the voice or the movement.
+- **Known small faults** are in the first section of `docs/redesign/FUTURE-UPDATES.md`.
+
 ## Part 2, second stage: creative play in games 1 to 12, and Eco Town's and City Streets' postcards (29 December 2026)
 
 Released to both sites on 29 December 2026 by pull request 36 (`main` at `7bae5116`). It is the second stage of "Carry out the remainder of the brief" (owner, 27 December 2026), released under "Release it when you are ready". On the live GitHub Pages site eight changed pages were opened in a browser with no page errors; on Cloudflare the deploy finished and the new addresses answer, but nobody has opened a game there with a join code.
