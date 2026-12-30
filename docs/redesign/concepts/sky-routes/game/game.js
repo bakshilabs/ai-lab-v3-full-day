@@ -276,6 +276,11 @@ function placePeople(s) { for (const [name, [x, y, z, h]] of Object.entries(PEOP
   const box = new THREE.Mesh(new THREE.BoxGeometry(4.5, 8, 4.5), HID); box.position.set(x, y + 4, z); s.g.add(box);
   const say = plate(s, W.people[name], [x, y + 2.4, z], 'speech'); say.hide = true; folk.push({ name, box, say, head: [x, y + 5.6, z] }); } }
 
+// the air over the Depot and over each pad, where the fleet rises and lands, as rectangles on the screen: the label of the first flight keeps out of them
+// where a clear place exists, but they never hide it (PROUD-PLAN.md, small faults of 30 Dec 2026, item 1)
+const IN_AIR = 'no clear place outside the air over the Depot and the pads; it stands in that air';
+const columnsOf = (r) => [POINTS.launch, ...padsOf(readRecord()).map((n) => SITES[n - 1].at)].map((a) => { const c = project(a[0], a[1], a[2], r); return [c[0] - 70, c[1] - 150, c[0] + 70, c[1] + 12]; });
+
 // ---- building the map -------------------------------------------------------------------------------------------------------------------
 function makeMap() { const look = districtLook({ time: 9, view: 'high' }), s = newScene(108, look); applyLook(s, look, { centre: [-3, -3] });
   town = buildDistrict(s.g, { hour: 9, minute: 0, night: look.night, people: true, pads: [], colour: 'orange', stops: true });
@@ -322,17 +327,20 @@ function unclutter() { if (!map || playing >= 0) return; const signs = shownSign
   const descend = () => { for (let round = 0; round < 6; round++) for (let k = 0; k < signs.length; k++) { let best = pick[k], bc = cost(k, best); for (const o of opts[k]) { const c = cost(k, o); if (c < bc) { bc = c; best = o; } } pick[k] = best; } return pick.reduce((n, o, k) => n + cost(k, o), 0); };
   // the label "Your first flight" slides along its own line to the first place that no sign, button, pad or person covers (the middle first), close to the
   // line before farther from it; the layout of the signs is searched on until the label has such a place too (Part 2, stage 1)
-  const LL = layers.line && layers.line.curve ? layers.line : null, labelAt = () => { if (!LL) return { hit: 0 }; const el = LL.label.el, lw = (el.offsetWidth || 140) + 8, lh = (el.offsetHeight || 30) + 6; let least = null;
+  const LL = layers.line && layers.line.curve ? layers.line : null, columns = columnsOf(r), labelIn = (strict) => { if (!LL) return { hit: 0 }; const el = LL.label.el, lw = (el.offsetWidth || 140) + 8, lh = (el.offsetHeight || 30) + 6; let least = null;
     for (const dy of [3, -3, 7, 12, -8, 17, -13, 22]) for (let d = 0; d <= 0.4801; d += 0.04) for (const t of d ? [0.5 - d, 0.5 + d] : [0.5]) { const q = LL.curve.getPointAt(t), c = P([q.x, q.y + dy, q.z]), box = [c[0] - lw / 2, c[1] - lh, c[0] + lw / 2, c[1]];
       if (!(box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4)) continue;
-      const hit = pick.filter((o) => meet(box, o.b.box, 6)).length + rects.filter((o) => meet(box, o.box)).length + blockers.filter((o) => meet(box, o.box)).length; if (!least || hit < least.hit) least = { hit, q, dy }; if (!hit) return least; }
+      const hit = pick.filter((o) => meet(box, o.b.box, 6)).length + rects.filter((o) => meet(box, o.box)).length + blockers.filter((o) => meet(box, o.box)).length + (strict ? columns.filter((o) => meet(box, o)).length : 0); if (!least || hit < least.hit) least = { hit, q, dy }; if (!hit) return least; }
     return least || { hit: 1, q: LL.curve.getPointAt(0.5), dy: 3 }; };
+  // first a place outside the air over the Depot and the pads as well; only if there is none, any clear place
+  const labelAt = () => { const a = labelIn(true); if (!a.hit) return a; const b = labelIn(false); b.inColumn = true; return b; };
   let bestCost = descend(), bestAll = [...pick], bestLabel = labelAt(); let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let start = 0; start < 400 && (bestCost >= 100 || bestLabel.hit); start++)   /* six signs beside the wider row of three small buttons needed more starts than the 40 there were */ { opts.forEach((list, k) => { pick[k] = list[Math.floor(rnd() * list.length)]; }); const c = descend(); if (bestCost < 100 && c >= 100) continue; const q = labelAt(); if (bestCost >= 100 ? c < bestCost : q.hit < bestLabel.hit) { bestCost = c; bestAll = [...pick]; bestLabel = q; } }
   bestAll.forEach((o, k) => { pick[k] = o; });
   const why = {};
   if (LL) { const L = LL, el = L.label.el, found = !bestLabel.hit, m = bestLabel.q; L.label.pos.set(m.x, m.y + bestLabel.dy, m.z);
     if (!found) { why['Your first flight'] = ['no free place on its line; put where least covers it, in front of the signs']; }
+    else if (bestLabel.inColumn) why['Your first flight'] = [IN_AIR];
     el.classList.toggle('front', !found); L.label.off = [0, 0]; el.style.translate = ''; }
   const moved = []; signs.forEach((sg, k) => { sg.place(pick[k].h, pick[k].dx); moved.push([SPOTS[sg.i].name, `post ${pick[k].h - SPOTS[sg.i].base}`, `east ${pick[k].dx}`]);
     const f = [...own(pick[k].b), ...signs.filter((o, m) => m !== k && meet(pick[k].b.box, pick[m].b.box, GAP)).map((o) => SPOTS[o.i].name)]; if (f.length) why[SPOTS[sg.i].name] = f; });
@@ -349,13 +357,16 @@ function shownSigns() { showSigns(); return signs.filter(signShows); }
 function guardLabel() { const L = layers.line; if (!map || playing >= 0 || !L || !L.label || !L.curve) return; const p = L.label, el = p.el, r = canvas.getBoundingClientRect(); if (r.width < 100) return;
   const keep = [...signs.filter(signShows).map((sg) => sg.strip.el), ...document.querySelectorAll('.top .trial, .press-corner, #corner')].map((e) => e.getBoundingClientRect()).filter((q) => q.width).map((q) => [q.left - 8, q.top - 8, q.right + 8, q.bottom + 8]);
   if (el.offsetWidth) { p.w = el.offsetWidth; p.h = el.offsetHeight; } const lw = p.w || 140, lh = p.h || 30, meet = (a, b) => !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]);
-  const free = (c, o) => { const x = c[0] + o[0], y = c[1] + o[1], box = [x - lw / 2, y - lh, x + lw / 2, y]; return box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4 && !keep.some((k) => meet(box, k)); };
-  p.off = p.off || [0, 0]; if (!p.hide && free(project(p.pos.x, p.pos.y, p.pos.z, r), p.off)) return;
+  const columns = columnsOf(r), free = (c, o, strict = true) => { const x = c[0] + o[0], y = c[1] + o[1], box = [x - lw / 2, y - lh, x + lw / 2, y]; return box[0] > r.left + 4 && box[2] < r.right - 4 && box[1] > r.top + 4 && box[3] < r.bottom - 4 && !keep.some((k) => meet(box, k)) && !(strict && columns.some((k) => meet(box, k))); };
+  // window.game.why says so while the label stands in the air over the Depot or a pad
+  const tell = (air) => { const w = window.game.why; if (!w) return; const was = w['Your first flight'], is = !!was && was[0] === IN_AIR; if (air && !was) w['Your first flight'] = [IN_AIR]; else if (!air && is) delete w['Your first flight']; };
+  p.off = p.off || [0, 0]; const here = p.hide ? null : project(p.pos.x, p.pos.y, p.pos.z, r); if (here && free(here, p.off)) { tell(false); return; }
   // first on its own line, then standing a little beside it (up to about 70 pixels), always as near the line as it can be
   const offs = [[0, 0], [0, -14], [0, 18], [-40, 0], [40, 0], [0, -30], [0, 34], [-40, -22], [40, -22], [-40, 26], [40, 26], [-75, 0], [75, 0], [0, -48], [0, 52], [-75, -30], [75, -30], [-75, 34], [75, 34]];
   const ts = []; for (let d = 0; d <= 0.4801; d += 0.04) for (const t of d ? [0.5 - d, 0.5 + d] : [0.5]) ts.push(t);
-  for (const o of offs) for (const t of ts) { const q = L.curve.getPointAt(t), c = project(q.x, q.y + 3, q.z, r);
-    if (free(c, o)) { p.pos.set(q.x, q.y + 3, q.z); p.off = o; el.style.translate = `${o[0]}px ${o[1]}px`; p.hide = false; el.classList.remove('front'); return; } }
+  const seen = ts.map((t) => { const q = L.curve.getPointAt(t); return [q, project(q.x, q.y + 3, q.z, r)]; });
+  // the strict search first; if only the air over the Depot or a pad is in the way, the label stays where it is; then the search as it always was
+  for (const strict of [true, false]) { if (!strict && here && free(here, p.off, false)) { tell(true); return; } for (const o of offs) for (const [q, c] of seen) { if (free(c, o, strict)) { tell(!strict); p.pos.set(q.x, q.y + 3, q.z); p.off = o; el.style.translate = `${o[0]}px ${o[1]}px`; p.hide = false; el.classList.remove('front'); return; } } }
   p.hide = true; }
 
 // the signs are placed again whenever the picture changes size (the view is only 4 pixels high while a level plays)

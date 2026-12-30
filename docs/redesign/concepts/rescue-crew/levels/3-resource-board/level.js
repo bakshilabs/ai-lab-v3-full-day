@@ -198,7 +198,8 @@ function place() {
   const act = active();
   for (const id of ORDER) {
     const [bx, by] = bpos(id);
-    const c = cards[id]; if (!c.hidden) setXY(c, bx, by - 54, 'b');
+    // while something waits on the shelf, a card stands clear of it and its small pointer still points at its place (PROUD-PLAN.md, "Small faults", item 7)
+    const c = cards[id]; if (!c.hidden) { const cx = shelfList.children.length ? Math.max(bx, 253) : bx; setXY(c, cx, by - 54, 'b'); c.style.setProperty('--tail', `${75 + bx - cx}px`); }
     for (const i of [0, 1]) { const d = docks[id][i], show = placing && act.includes(id); on(d, show); if (show) { const [x, y] = dockPos(id, i); setXY(d, x, y); } }
     // handover pass: at 54 and 58 pixels a flag's time ran under the next place's waiting figure (pictures/a1/mark1.jpg)
     if (!flags[id].hidden) setXY(flags[id], bx + 40, by - 26);

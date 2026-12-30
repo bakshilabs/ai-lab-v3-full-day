@@ -283,3 +283,26 @@ This carries out the section "Part 2 stage 3" of `PROUD-PLAN.md`, item by item, 
 - Search Drone (`s3r1-play/`): no problems. Triage Desk stopped once at "Pause" for the reason above (`s3r1-play/`) and passes with the repaired script (`s3r1-play2/`).
 - `../valley/day-check.mjs`: 25 passed.
 - The whole game at 1280 by 720 in three runs, each from the record of the run before: `pictures/s3r1-whole-a/` (the opening to Search Drone), `s3r1-whole-b/` (Resource Board and Override Room) and `s3r1-whole-c/` (Crisis Command and the ending). No page errors, no missing files and no problems. The opening shows the station's clocks as before.
+
+## Small faults carried out (30 December 2026)
+
+This carries out the section "Small faults: repair plan (30 December 2026)" of `PROUD-PLAN.md`, item by item. No sentence was written or changed. Nothing in a shared folder was changed.
+
+1. **Override Room, a mark always stands with its label: done.** "Using the evidence" stands beside every tick and cross in the list of earlier answers and on the three slips. The list shows the two newest earlier answers. It ends 22 pixels above the band at 1280 by 720. The label takes two lines on the three slips at both sizes, so the fallback was not needed.
+2. **Crisis Command, a clock in the Map Room: done. A clock in the vehicle bays: not done.** The Map Room's clock stands on its post beside the Snow Table, and it is whole and clear of everything with a slip, "Change it" or the source card open. In the bays both places in the plan failed: at `(1.94, 2.45)`, 0.8 wide, and at `(1.94, 2.6)`, 0.7 wide, the clock runs through the partition, which hides the hour, so that only ":30" can be read. The bays are therefore as they were, as the plan says. A test picture with the clock at `clockAt(2.35, 2.45, 2.45, 0.8)` showed it whole above Bo's hat and clear of the slip, but that place is a design decision and was not built.
+3. **Crisis Command, the two sentences wait for "Next": done.** The clock stood still for ten seconds behind them, and the door buttons are grey. The same happens in "Run the evening again". Without an open slip only the first sentence shows, without "Next".
+4. **Lanterns on the Hill, the note under the trade-off cards: done.** Each sentence stands under its own card in two lines, 21 pixels or more from the fold, and the book is no taller. The fallback was not needed.
+5. **My Rescue Command Centre, the second floor place of the Call Room: done.** It is at `[-4.05, 2.95]`, its whole square is in view, and it touches no other square. Sam uses the bookshelf there from its east side. The near side of his wheelchair stands close against the bookshelf in the picture.
+6. **The Big Snow, Captain Ife's face beside the briefing card: done with the fallback.** Looking lower was tried at 9.5, 11 and 13 degrees. His face was clear at 11 and 13, but the right edge of Tally's dial was outside the picture at all three. The camera therefore turns 13.5 degrees to the right while the card shows, and his whole face stands left of the card. Part of Tally's dial is behind the card. The camera does not turn when the attempt has already had its card.
+7. **Resource Board, Brook House's card and "Still waiting": done.** With the camera leaning in, there are 6 pixels between the shelf's cards and Brook House's card and 7 between that card and the next at 1280 by 720. The fallback was not needed.
+8. **The two faults repaired earlier: confirmed.** "Very sure" lies on no words on the Mill Lane slip. The magnifier of an open slip is whole in the Map Room and the bays at both sizes. It goes past the picture's top right corner only while the pointer is on the slip, because the slip grows under the pointer.
+
+**Scripts.** `play.mjs` of level 4 checks that every mark has its label. `play.mjs --clock` of level 5 checks the held sentences, makes the pictures of the rooms' clocks, and stands the time still while it makes a picture. `play.mjs` of level 0 takes `--port=` and waits longer for a slow machine.
+
+**Plays and checks.** The machine had no graphics card and ran short of memory, so the plays drew the large picture only while a picture was being made, with the glow off.
+- Each changed level's own `play.mjs` at 1280 by 720: levels 0, 3, 4, 5, 6 and 7, no problems and no page errors. Level 7 also at 1366 by 768. Level 6's `quiz-check.mjs --one-sheet` passes.
+- `play.mjs --clock` of level 5 at both sizes: no problems.
+- `../valley/day-check.mjs`: 25 passed.
+- `part2-check.mjs` at 1280 by 720: no problems, in two runs, because the browser was stopped for lack of memory near the end of the first.
+- The whole game at 1280 by 720 in five parts, each from the record of the part before: `pictures/sf-whole-a/` (the opening to Search Drone), `sf-whole-b/` (Resource Board), `sf-whole-4-5/`, `sf-whole-5-5/` and `sf-whole-6-5/`. No page errors, no missing files and no problems in these parts. The first two runs stopped in the level after them when the browser ran out of memory, and that level was played again in the next part. The folders `sf-whole-4-1`, `sf-whole-5-1` and `sf-whole-6-1` are tries that stopped at a time limit.
+- The proof pictures at both sizes and the contact sheet `sheet.jpg` are in `pictures/small-faults-r1/`.

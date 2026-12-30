@@ -40,7 +40,7 @@ export const WRITTEN = {
   'W-brief-mland': 'You’re getting ready to land on Mars! But its surface doesn’t always look like the practice map, and the lander’s information might be incomplete. Can you adapt your plan and begin exploring?',
   'W-brief-eco': 'Welcome to Eco Town! With Florence, you are planning a new town that is good to live in and good for nature. Florence can suggest plans. How will you test them and decide which one to choose?',
   'W-speak-read': 'Read this aloud',
-  'W-speak-pause': 'Pause',
+  'W-speak-pause': 'Pause the reading',
   'W-speak-on': 'Carry on reading',
   'W-starthere-name': 'Start here',
   'W-sh-hello': 'Hi! I’m Florence, your AI helper and adventure companion. I can help you with ideas, find patterns and make predictions. I know only what I am told and what I can measure, so let’s work it out together.',
@@ -72,5 +72,6 @@ export const WRITTEN = {
   'W-sh-offer-yes': 'Start here first',
   'W-sh-offer-no': 'Go to',
   'W-sh-card': 'Meet Florence and find out how to work with an AI, in five minutes.',
+  'W-choices-say': 'You have finished this mission. Now you can choose what to do next.',
   'W-sh-replay-plain': 'Do you want to play the whole mission again from the beginning? Your badge and your postcard will be kept.',
 };

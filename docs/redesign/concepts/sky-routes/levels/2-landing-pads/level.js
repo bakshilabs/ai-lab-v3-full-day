@@ -284,9 +284,10 @@ const pileBox = (x, y, z, k) => { const g = new THREE.Group(), a = 0.8 * k; g.po
 [[0.5, 0], [1.5, 0], [0.5, 1], [1.5, 1]].forEach(([i, k]) => pileBox(38.7 + i * 2.15, 7, -13.4 + k * 2.15, 2.4));
 [[0.6, 0.5], [1.5, 0.5]].forEach(([i, k]) => pileBox(38.7 + i * 2.15, 9, -13.4 + k * 2.15, 2.4));
 // on market day the Depot has one sign that holds both sentences, and its line ends on the top of the pile (item 4)
+const MKT_AT = [68, -0.6, 23], DEPOT_AT = [95, -0.6, -12];   // on market day the sign hangs lower, clear of the white aeroplane (small faults, 30 Dec 2026, item 5)
 function setMarket(on) { if (S.mk === on) return; S.mk = on; pileG.visible = on; depotSign.el.classList.toggle('mkt', !!on); depotSign.el.style.marginTop = '';
   if (on) depotSign.el.innerHTML = '<b>Market day. The Depot is very busy.</b><span>You can still collect parcels here, but today it takes 10 minutes longer.</span>'; else depotSign.el.textContent = 'The Depot. People can collect parcels here too.';
-  moveLeader(depotLine, on ? [PILE[0], PILE_TOP, PILE[2]] : [45, 2.5, -9], [95, -0.6, -12]); }
+  moveLeader(depotLine, on ? [PILE[0], PILE_TOP, PILE[2]] : [45, 2.5, -9], on ? MKT_AT : DEPOT_AT); depotSign.pos.set(...(on ? MKT_AT : DEPOT_AT)); }
 const YELLOW = new THREE.Color('#ffdf3d');
 const ringMat = () => new THREE.MeshBasicMaterial({ color: YELLOW.clone(), transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide });
 // where each site's name sign sits while a pad is held, as a CSS transform from the middle of its ring, chosen so that no name covers another ring, a sign or a face (QUESTIONS.md 5)

@@ -18,7 +18,8 @@ body.quiet #tabs, body.quiet #tools, body.quiet #corner { visibility: hidden; }
 .app .pl8.hr { flex-direction: column; justify-content: center; gap: 1px; width: 58px; padding: 3px 0; font-size: 16px; }
 .pl8 .tk { display: none; position: absolute; right: -8px; top: -9px; width: 20px; height: 20px; } .pl8.on .tk { display: block; } #tabs .tk { display: none !important; }
 /* the name and kind of the stand under the pointer: white words with a thin dark edge, never a box */
-#name { left: 0; top: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap; pointer-events: none; color: #fff; font: 800 18px/1.1 var(--ui-display); } #name svg { flex: none; }
+#name { left: 0; top: 0; display: flex; align-items: center; gap: 7px; white-space: nowrap; pointer-events: none; color: #fff; font: 800 18px/1.1 var(--ui-display); } #name svg { flex: none; }
+#name .kd { flex: none; box-sizing: border-box; width: 30px; height: 30px; border-radius: 50%; background: #fbf6ec; border: 3px solid #141c30; display: grid; place-items: center; }
 #name span { -webkit-text-stroke: 4px #141c30; paint-order: stroke fill; }
 .jars { display: flex; justify-content: space-between; padding: 2px 2px 0; pointer-events: auto; } .jars svg { filter: drop-shadow(0 1px 2px rgba(20,28,48,.8)); }
 #corner > * { pointer-events: auto; }

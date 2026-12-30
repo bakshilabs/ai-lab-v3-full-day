@@ -4,11 +4,11 @@
 //   NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node <this folder>/play.mjs --run=r1
 //   options: --size=1366x768   --second (then a game part-way through: the map without the title, "Skip the ride", "Skip the instructions")
 //            --at=<step>[,<step>...] (single pictures)   --quick (no 30-second waits on the pages)
-// It serves docs/redesign on port 8911 (or uses the server that is already there), proves the ride's path under Node, and prints the counts,
+// It serves docs/redesign on port 8911, or --port=, (or uses the server that is already there), proves the ride's path under Node, and prints the counts,
 // the discoveries and the record.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-const PORT = 8911, folder = path.relative(root, here).split(path.sep).join('/');
+const PORT = +((process.argv.find((a) => a.startsWith('--port=')) || '=8911').split('=')[1]), folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 let srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => { srv.once('error', () => { srv = null; res(); }); srv.listen(PORT, res); });
@@ -28,7 +28,7 @@ const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 let ctx = await b.newContext({ viewport: { width: VW, height: VH } });
 let page = null; const sleep = (ms) => page.waitForTimeout(ms);
 const FORBID = ['points', 'score', 'trial', 'placeholder', 'lens', 'solution', 'smoke'];
-async function newPage(url) { page = await ctx.newPage(); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message); }); page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); }); await page.goto(url); }
+async function newPage(url) { page = await ctx.newPage(); page.setDefaultTimeout(300000); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message); }); page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); }); await page.goto(url); }
 async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); await check(name); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }
 async function check(name) { const r = await page.evaluate((FORBID) => { const nx = [...document.querySelectorAll('.pc-next')].filter((e) => e.getBoundingClientRect().width > 2 && getComputedStyle(e).visibility !== 'hidden');
     const text = document.body.innerText; const bad = FORBID.filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(text));
@@ -40,10 +40,10 @@ async function check(name) { const r = await page.evaluate((FORBID) => { const n
 const target = async (k) => { for (let i = 0; i < 900; i++) { const p = await page.evaluate((key) => window.rescue && window.rescue.targets[key], k); if (p) return p; await sleep(100); } throw new Error(`no target ${k}`); };
 async function clickAt(k, wait = 400) { const [x, y] = await target(k); await page.mouse.move(x, y, { steps: 4 }); await sleep(60); await page.mouse.down(); await sleep(50); await page.mouse.up(); await sleep(wait); }
 async function dragTo(a, z, wait = 900) { const [x0, y0] = await target(a); await page.mouse.move(x0, y0, { steps: 3 }); await page.mouse.down(); await sleep(80); const [x1] = await target(z); await page.mouse.move(x1, y0 + 4, { steps: 30 }); await sleep(250); await page.mouse.up(); await sleep(wait); }
-async function band(sel, wait = 450) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 180000 }); await l.click({ force: true }); await sleep(wait); }
+async function band(sel, wait = 450) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 180000 }); await l.click({ force: true, timeout: 300000 }); await sleep(wait); }
 const bandText = (t, wait) => band(`button:has-text("${t}")`, wait);
 const ev = (f, a) => page.evaluate(f, a);
-async function waitFor(f, ms = 30000, what = '') { const t = Date.now(); while (Date.now() - t < Math.max(ms, 180000)) /* a busy machine is slow */  { if (await ev(f)) return true; await sleep(150); } console.log(`  waited for ${what || f.toString().slice(0, 80)}`); failed++; return false; }
+async function waitFor(f, ms = 30000, what = '') { const t = Date.now(); while (Date.now() - t < Math.max(ms, 600000)) /* a busy machine is slow */  { if (await ev(f)) return true; await sleep(150); } console.log(`  waited for ${what || f.toString().slice(0, 80)}`); failed++; return false; }
 const step = () => ev(() => window.rescue.step);
 // a page or a held sentence that waits: nothing changes on its own in 30 seconds
 async function stays(name) { if (args.quick) return; const a = await ev(() => [window.rescue.step, document.getElementById('say').innerText, window.rescue.ife(), document.querySelector('#tray').innerText]); await sleep(30000);

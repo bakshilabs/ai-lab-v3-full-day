@@ -12,4 +12,6 @@ export const W = {
     deco: 'This makes the dock your own, and it can go on any free square.',
     noneLeft: 'All of these pieces are on the dock already. Take one away, and you can put it somewhere else.',
     noRoom: 'There is no free place for this piece just now. A ship needs a long stretch of quay to itself. Take a berth away to make room.',
-    look: 'This is your dock, seen from the quay.' } };
+    look: { sea: 'This is your dock, seen from out on the water, facing the land.',
+      gate: 'This is your dock, seen from the land, looking out to the water.',
+      quay: 'This is your dock, seen from the quay.' } } };

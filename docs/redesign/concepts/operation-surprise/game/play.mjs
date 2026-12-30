@@ -230,7 +230,7 @@ async function chain(p) {
   await until(p, () => window.surprise.step === 'guess'); await sec(p, 1.2); await shot('3-guess');
   await press(p, '[data-cc="bell"]'); await until(p, () => window.surprise.step === 'back' && !!document.querySelector('[data-cc^="rail-"]')); await sec(p, 1); await shot('3-rail');
   const rail = await p.evaluate(() => [...document.querySelectorAll('[data-cc^="rail-"]')].map((e) => e.dataset.cc)); console.log('  the rail holds', JSON.stringify(rail));
-  for (const id of ['rail-joined-eat', 'rail-joined-birthday', 'rail-lights']) await tryPress(p, `[data-cc="${id}"]`, { after: 1200 });
+  for (const id of ['rail-joined-eat', 'rail-joined-birthday', 'rail-lights']) await tryPress(p, `[data-cc="${id}"]`, { after: 1200, timeout: SLOW > 1 ? 30000 : 4000 });   // four seconds are too short where one or two pictures a second are drawn
   await until(p, () => window.surprise.step === 'parts', null, 30000); await sec(p, 0.8); await shot('3-parts');
   await next(); await next(); await press(p, '[data-instruct="showme"]'); await sec(p, 4.9); await next('last'); await sec(p, 0.8);
   await drag('funnel', 'peep'); await clickFit('funnel', 'list'); await drag('funnel', 'lights'); await sec(p, 0.8); await shot('3-fitted');
@@ -362,7 +362,7 @@ async function theReveal(name = 'reveal') { await page.waitForFunction(() => win
   await press(whole, '#tray button', { after: 800 }); return stamped; }
 async function theChoices(name) { await page.waitForFunction(() => window.game && window.game.night && document.querySelector('.ms-choices'), null, { timeout: 180000 * SLOW, polling: 100 }); await sleep(3000); await shot(name);
   const c = await G(() => ({ words: [...document.querySelectorAll('.ms-choices button')].filter((e) => e.offsetParent).map((e) => e.innerText.trim()), band: document.getElementById('say').innerText.trim() + document.getElementById('tray').innerText.trim(), other: [...document.querySelectorAll('#corner .btn, .press-corner-btn, .plate.ostag, .oslist, .os-hat')].filter((e) => e.offsetParent).length })); console.log('  the choices:', JSON.stringify(c));
-  if (c.words.length !== 4 || !/Continue Creating/.test(c.words.join())) problem('the finished game does not show its three choices and the way to the map'); if (c.band) problem('Florence\'s band is not empty behind the choices'); if (c.other) problem('something of the house map shows on the night map'); }
+  if (c.words.length !== 4 || !/Continue Creating/.test(c.words.join())) problem('the finished game does not show its three choices and the way to the map'); if (c.band !== 'You have finished this mission. Now you can choose what to do next.') problem('Florence does not say her sentence behind the choices'); if (c.other) problem('something of the house map shows on the night map'); }
 // the creative play in the ending: the invitation, three changes, one shout, and out by its own button
 async function theStudio() { const p = await levelPage(7); await pieceIs('creative'); await sec(p, 1); await shot('7-invitation'); await press(p, '#tray .btn', { after: 900 });
   await press(p, '[data-ps="lantern"]'); for (const k of [1, 2, 3]) await press(p, `[data-ps="lantern-${k}"]`); await sec(p, 0.5); await shot('7-three-lanterns');

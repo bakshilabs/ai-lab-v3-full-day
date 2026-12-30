@@ -43,5 +43,7 @@
 /* ---- the button on both maps: 56 pixels, to the left of the music button and 12 pixels from it. The buttons beside it keep the places they had ---- */
 .pp-open { position: relative; flex: none; width: 56px; height: 56px; margin: -8px 4px 0 0; }
 .pp-open-btn { width: 56px; height: 56px; border-width: 2px; box-shadow: 0 3px 0 var(--ui-ink, #1f2a44); } .pp-open-btn svg { width: 36px; height: 36px; }
-.pp-says { position: absolute; left: 50%; top: calc(100% + 10px); translate: -50% 0; opacity: 0; transition: opacity 120ms; pointer-events: none; white-space: nowrap; font: 800 18px/1 var(--ui-display, system-ui, sans-serif); }
-.pp-open-btn:hover ~ .pp-says, .pp-open-btn:focus-visible ~ .pp-says { opacity: 1; }
+.pp-open .pp-says { position: absolute; left: 50%; top: calc(100% + 12px); translate: -50% 0; opacity: 0; transition: opacity 120ms; pointer-events: none; white-space: nowrap;
+  font: 800 21px/1 var(--ui-display, system-ui, sans-serif); letter-spacing: 0.01em;
+  text-shadow: -2px 0 0 #141c30, 2px 0 0 #141c30, 0 -2px 0 #141c30, 0 3px 0 #141c30, -1.5px -1.5px 0 #141c30, 1.5px -1.5px 0 #141c30, -1.5px 2px 0 #141c30, 1.5px 2px 0 #141c30, 0 0 5px rgba(20, 28, 48, .8); }
+.pp-open .pp-open-btn:hover ~ .pp-says, .pp-open .pp-open-btn:focus-visible ~ .pp-says { opacity: 1; }

@@ -83,7 +83,7 @@ const still = () => F.phase === 'ground' && MODE !== 'pads' && !SHOT;
 // ---- the world as it is saved, and the world as it is built from what was saved ----
 const int = (v, m) => (Number.isInteger(v) && v >= 0 && v <= m ? v : 0);
 const read = () => ({ v: 1, drone: { ...W.drone }, sky: W.sky, pads: [...W.pads.keys()].sort((a, b) => a - b), gifts: [...W.gifts.values()].map((g) => ({ place: g.place, kind: g.kind })).sort((a, b) => a.place - b.place) });
-function write(d) { flow++; const q = d && typeof d === 'object' ? d : {}, r = q.drone || {}; stws.length = 0; trail.clear(); nearChanged(null); standing = 0; gift = null;
+function write(d) { flow++; skyRun++; const q = d && typeof d === 'object' ? d : {}, r = q.drone || {}; stws.length = 0; trail.clear(); nearChanged(null); standing = 0; gift = null;
   W.drone = { colour: FLEET[r.colour] ? r.colour : 'orange', tail: int(r.tail, 3), top: int(r.top, 4), trail: int(r.trail, 3) }; W.sky = PRESETS[q.sky] ? q.sky : 'morning';
   for (const n of [...W.pads.keys()]) liftPad(n); for (const n of [...W.gifts.keys()]) dropGift(n); F.restOff = 0.17;
   for (const n of new Set(Array.isArray(q.pads) ? q.pads : [])) addPad(n); for (const g of Array.isArray(q.gifts) ? q.gifts : []) if (g && PLACE[g.place] && GIFTS.includes(g.kind)) addGift(g.place, g.kind);
@@ -137,7 +137,8 @@ function tools() { const col = fleetColour(W.drone.colour), D = W.drone;
   if (tab === 'pads') { const left = MAX - W.pads.size, b = tool(P['P-tool-pad'], PIC.pad(col), padTool && left > 0, () => { padTool = !padTool; beep(700, 0.05); padsBase(); draw(); }), n = document.createElement('b'); n.textContent = OLD.left(left); if (!left) { b.classList.add('used'); b.onclick = null; } return el('tools', el('padrow', b, n)); }
   if (tab === 'parcel') { const pics = PIC.gift(col); return el('tools', el('gifts', ...[...GIFTS, 'none'].map((k) => tool(P[`P-gift-${k}`], pics[k], (gift || 'none') === k, () => { if ((gift || 'none') === k) return; clip(k === 'none' ? null : k); beep(620, 0.05); draw(); })))); }
   return el('tools', el('set', ...Object.keys(PRESETS).map((k) => round(P[`P-sky-${k}`], PIC.sky[k], W.sky === k, () => setSky(k), true)))); }
-function setSky(k) { if (W.sky === k) return; W.sky = k; const a = hourNow, b = PRESETS[k], id = flow; beep(700, 0.05); frame.changed(); draw(); let n = 0; sTw(1.2, (q) => { if (id !== flow || W.sky !== k) return; if (q >= 1 || n++ % 2 === 0) setHour(a + (b - a) * ease(q)); }); quietly(() => SKS.ambience(b)); }
+let skyRun = 0;   // the change of light has its own count, so that "Take off" does not stop it halfway
+function setSky(k) { if (W.sky === k) return; W.sky = k; const a = hourNow, b = PRESETS[k], id = ++skyRun; beep(700, 0.05); frame.changed(); draw(); let n = 0; sTw(1.2, (q) => { if (id !== skyRun || W.sky !== k) return; if (q >= 1 || n++ % 2 === 0) setHour(a + (b - a) * ease(q)); }); quietly(() => SKS.ambience(b)); }
 // Florence speaks of the glowing rings only while they glow
 const padsBase = () => { if (tab === 'pads') setBase(P[padTool && W.pads.size < MAX ? 'P-say-pads' : 'P-say-pads-move']); };
 function openTab(k) { if (tab === k) return; beep(660, 0.05); const was = tab; tab = k; if (k === 'pads') { MODE = 'pads'; camGo(PADS_VIEW, 1.4); } else if (was === 'pads') { MODE = 'ground'; camGo(groundView(), 1.4); } if (k === 'pads') padsBase(); else { if (was === 'pads') tellUntil = 0; setBase(P['P-say-open']); } draw(); }
@@ -152,7 +153,8 @@ let rings = [], nearRing = null;
 function drawRings() { for (const r of rings) clear(r.group); rings = []; if (MODE === 'pads' && (drag || (padTool && W.pads.size < MAX))) for (const n of ALL) if (!W.pads.has(n) || (drag && drag.n === n)) { const r = makeRing(s.g, PLACE[n], 0.4, true); r.n = n; rings.push(r); } }
 function nearChanged(t) { if (nearRing) { clear(nearRing.group); nearRing = null; } if (t) { nearRing = makeRing(s.g, t.at, t.pad + 0.35); if (F.phase === 'fly') {
   // a column of light stands on the ring, so that the ring can be found when it lies below the picture
-  const col = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, 14, 40, 1, true), new THREE.MeshBasicMaterial({ color: '#ffdf3d', transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); col.position.y = 7; nearRing.group.add(col);
+  const hCol = Math.max(14, 36 - t.at[1]);   // as tall as the sky the drone can fly in
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, hCol, 40, 1, true), new THREE.MeshBasicMaterial({ color: '#ffdf3d', transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); col.position.y = hCol / 2; nearRing.group.add(col);
   beep(880, 0.05); once('P-say-near', 6); } } }
 
 // ---- the pads view: a press on a ring puts a pad there, a press on a pad lifts it out, and a pad can be dragged to another free place ----

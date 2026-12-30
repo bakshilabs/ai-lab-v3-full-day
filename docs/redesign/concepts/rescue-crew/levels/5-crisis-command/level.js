@@ -386,6 +386,8 @@ async function quarterPasses(bySelf, cut) { ST.warned = false; ST.passing = true
   ST.q = to; clockBack(); X.setTime(to < 6 ? Q[to] : END); SOUND.chime();
   for (const k of IDS) { const a = ST.A[k]; if (a.look && !a.back && a.look.q === from) a.look.back = true; }
   ST.passing = false; drawStation(); writeDaybook();
+  // the clock closed a slip without an answer: the two sentences wait for "Next" (PROUD-PLAN.md, "Small faults", item 3)
+  if (bySelf && cut) { ST.step = 'quarter-cut'; await hold([W.passed, W.cut], HOLD); }
   // 16:15: the snow thickens and Captain Ife puts a striped barrier on the Snow Table's Farm Lane
   if (to === 3) { ST.step = 'quarter-1615'; V.setSnowfall(1.0); P.ife.pose('point'); P.ife.look(X.w(-4.4, 4.4, 0.3).toArray()); SOUND.knock(); await sleep(0.6); X.barrier.visible = true; SOUND.clink(); await sleep(1.4); V.setSnowfall(0.75); P.ife.look(null);
     await hold([W.changed], HOLD); }

@@ -573,3 +573,141 @@ For the Sonnet 5.5 writer, to `tools/text/prompt.md` and the owner's word rules.
 ### What was and was not checked
 
 Looked at: the contact sheet; `board-facts-1-1280`, `crisis-slip-c-1280` and `triage-facts-1280` in `pictures/part2-stage3/speaker/`; pictures 01, 02, 05 and 06 in `../levels/5-crisis-command/pictures/s3-clock/`. The pictures at 1366 by 768 were seen only on the contact sheet. Read: the clock, "Pause" and the words in `../levels/5-crisis-command/level.js`, the pause rule in its `level.css`, `digitalClock()` in `../valley/station.js`, and the speaker rules in the levels' style files. Not judged, because pictures cannot show it: whether 120 seconds feels fair, the bell, the voice of the speaker buttons, and smooth movement. The owner's own play is the test of those.
+
+---
+
+## Small faults: repair plan (30 December 2026)
+
+This section was written by a design agent that did not build the game. It takes every fault of Rescue Crew that the first three sections of `docs/redesign/FUTURE-UPDATES.md` leave open and that lives in this game's own files. The builder carries it out item by item, makes no design decision of its own, writes no sentence, and changes no file in `explorer/`, `world/`, `debrief/`, `pressable/`, `instruct/` or `level-kit/`. Every sentence used below is already in the game and is reused unchanged, so no words are needed from the writer.
+
+All positions are for a picture of 1280 by 720, in which the scene is 530 pixels high and Florence's band is the 190 pixels under it. Every proof picture is also made at 1366 by 768. No picture was rendered for this plan. The positions in items 2, 5 and 6 were worked out by arithmetic from the cameras in the code, and checked against existing pictures of the same views, so each of those items has a test that the builder's picture must pass and a fallback for when it does not.
+
+Paths below start at `docs/redesign/concepts/rescue-crew/`.
+
+### 1. Override Room: a tick or cross always stands with its label
+
+**The fault.** In `levels/4-override-room/level.js` the list of earlier answers (`drawEarlier`, line 404) and the three slips at the end (`toSummary`, line 439) show the mark without the words "Using the evidence". The mark then seems to judge the sentence beside it, so "in time" can stand beside a cross and "10 minutes late" beside a tick (`docs/redesign/part-2-join/release-check/b/rescue-crew/whole/L4/56-lane3-mark.jpg` and `47-summary.jpg`).
+
+**The decision.** The mark judges the child's answer, not what happened. So it never stands alone: wherever it shows, the words `W.fitted` ("Using the evidence", unchanged) stand directly beside it, and a thin line parts it from the sentence about what happened. This is the same order as the big result: the stamp, what happened, and then "Using the evidence" with its mark.
+
+**The change in the list of earlier answers.**
+- In `drawEarlier`, each `.ov-early` holds the small stamp and one new `div.ov-early-body`. The body holds first `span.ov-early-words` (the fact, as now) and then a new `div.ov-early-mark`, which holds `span` with `W.fitted` and the mark `i.mark`.
+- In `level.css`: `.ov-early-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }` and `.ov-early-mark { display: flex; align-items: center; gap: 8px; padding-top: 5px; border-top: 1px solid rgba(29, 36, 51, .2); font: 800 14px/1.2 var(--ui-body, system-ui), sans-serif; color: #1d2433; }`. The mark in it is 26 by 26 pixels with a 16 pixel sign (`.ov-early .mark`).
+- The list shows at most the two newest earlier answers: `ST.tries[ST.d].slice(0, -1).slice(-2)`. Three cards never fitted above the band, also before this change. Every try stays in the record as now.
+- The list begins 18 pixels higher: `earlier: [26, 272, 312]` in `L` (line 152).
+
+**The change on the three slips.** In `toSummary`, `.ov-sumrow` holds the small stamp, then a new `span.ov-sumlabel rc-on-picture` with `W.fitted`, then the mark. In `level.css`: `.ov-sumrow { gap: 8px; }`, `.ov-sumlabel { width: 76px; font-size: 15px; line-height: 1.2; }` (it wraps to two lines, "Using the" and "evidence"), and the mark there is 32 by 32 pixels with a 20 pixel sign. The row is then 196 pixels wide in a column of 197.
+
+**Fallback.** If "Using the evidence" takes three lines or the row is wider than its column at either size, the label and the mark go on a line of their own under the stamp (`.ov-sumrow { flex-wrap: wrap; }`, the label without a fixed width and with `flex-basis` so that it starts a new line together with the mark), and `.ov-sumline` moves from `top: 400px` to `top: 444px` to make room. If two earlier cards end lower than 8 pixels above the band, the list begins at 262 and not 272.
+
+**Proof.** Play the lane decision three times ("Go ahead" after "Look first", then "Change it", then "Go ahead"), and make one picture at the third mark and one of the three slips, at both sizes. In both pictures every tick and cross has "Using the evidence" touching it and no mark stands nearer to a fact sentence than to its label; the two earlier cards and the three columns lie on nothing and end above the band. The level's `play.mjs` checks that every `.mark` in `.ov-earlier` and `.ov-sum` has the label as its neighbour.
+
+### 2. Crisis Command: a clock that can be read in the Map Room and in the vehicle bays
+
+**The fault.** The Map Room's wall clock hangs at `F + 2.95` on the back wall, above the top of the room's picture, and in the first view of the bays the wall clock is behind the vehicles. With a slip open in those rooms the amber clock cannot be seen and the bell is the only warning.
+
+**The decision.** Each of the two rooms gets one more small clock that stands inside the picture, clear of the open slip, the buttons, the photograph and the source cards. No clock is drawn on the page itself: the station's clocks are things in the room, and they stay so. The cameras do not move.
+
+**The change,** in `levels/5-crisis-command/scene.js`, after line 45. Both clocks are made with `clockAt`, so they are in `S.clocks` and take the time and the amber warning like the others. Both go into one new group, `roomClocks`, which is added to `S.root` and given back in the scene's `api`.
+- **Map Room:** `clockAt(-2.6, F + 1.33, -0.9, 0.6)`, a clock 0.6 wide and 0.225 high that stands on a post beside the east edge of the Snow Table and faces the camera. Behind it, a cream board 0.72 wide, 0.35 high and 0.04 deep at `z = -0.93`, colour `#f4f2ec`, so that the dark clock does not stand against the dark green door. Under it, a post 0.08 by 0.08 from `F` to `F + 1.2` at `(-2.6, -0.93)`, colour `#2a2a30`. In the room's picture its middle should be near 966 across and 297 down, and it should be about 150 pixels wide.
+- **Vehicle bays:** `clockAt(1.94, 2.45, 2.45, 0.8)`, a clock 0.8 wide that hangs from the ceiling above Bo on a rod 0.04 by 0.04 from `y = 2.57` to `y = F`, colour `#2a2a30`. In the room's picture its middle should be near 405 across and 58 down, about 133 pixels wide, above Bo's hat and left of the plough's cab.
+- In `levels/7-command-centre/studio.js`, line 35, add `X.roomClocks.visible = false;` beside `X.barrier.visible = false;`. My Rescue Command Centre has its own cameras and floor places, and the two clocks are not wanted there.
+
+**The test.** In each room, with a slip open, with "Change it" open, and with a source card or the photograph enlarged: the whole clock is in the picture, nothing on the page lies on it, its figures are at least 24 pixels high, and it lies on no ring, no person's face and no place on the Snow Table. In the picture of the whole station the new clocks hide no face and no door button.
+
+**Fallback.** Map Room: if the post's clock fails the test, use instead `clockAt(-3.3, F + 0.86, -3.32, 0.8)`, on the back wall under the right-hand window, between the sill and the table (near 725 across and 240 down). Bays: if the hanging clock hides Bo's face in the whole-station picture, raise it to `y = 2.6` with width 0.7; if it still fails, leave the bays as they are and say so, because the bays' own wall clock shows as soon as a vehicle has left.
+
+**Proof.** Four pictures at each size: the Map Room with slip g open at 16:15; the same in the last two minutes of the quarter, with the figures amber; the bays with slip b open at 15:30; the whole station. Add the pictures to the level's `play.mjs --clock` run.
+
+### 3. Crisis Command: the two sentences after the clock closes a slip wait for "Next"
+
+**The fault.** When a quarter passes by itself with a slip open, Florence says `W.passed` and `W.cut` together, and they stand in the band only while the quarter passes: four seconds, and two seconds in "Run the evening again". That is not long enough to be sure a child has read that the slip has no answer.
+
+**The decision.** How long a sentence should stand cannot be judged on this machine, so the repair does not choose a longer time. When the clock has closed a slip without an answer, the two sentences are held until the child clicks "Next", in the same way as the sentence about the Snow Table at 16:15. `W.passed` alone (six words, nothing lost) stays as it is.
+
+**The change,** in `levels/5-crisis-command/level.js`, in `quarterPasses`, after line 388 (`ST.passing = false; drawStation(); writeDaybook();`) and before the 16:15 block: `if (bySelf && cut) { ST.step = 'quarter-cut'; await hold([W.passed, W.cut], HOLD); }`. Line 374 stays, so the sentences also stand while the quarter passes. `'quarter-cut'` is not in `COUNTS`, so the clock does not run and "Pause" does not show while the sentences are held. The layer keeps `cc-passing` during the hold, so the door buttons stay grey, as behind the 16:15 sentence. At 16:15 the cut sentences come first and the sentence about the barrier second.
+
+**Fallback.** None is needed. If `hold` cannot be used at that place for a reason in the code, leave the fault and report the reason; do not lengthen the passing.
+
+**Proof.** `play.mjs --clock`: open slip a, let the quarter end by itself, and make one picture after the vehicles have stopped: both sentences stand in the band with "Next", every door button is grey, the clock shows 15:45 and does not move for ten seconds. After "Next" the band has the station's usual words and the clock runs. A second picture with no slip open shows `W.passed` alone and no "Next". Also once in "Run the evening again".
+
+### 4. Lanterns on the Hill: the sentence under the trade-off cards does not cross the fold of the Day Book
+
+**The fault.** On the Mission Debrief the slanted sentence `W.tradeNote` runs in one block under both trade-off cards and across the fold in the middle of the book (`game/pictures/s3r1-whole-c/008-L6-debrief.jpg`: "everyone" lies on the fold).
+
+**The decision.** The note has two sentences and the column has two cards, one on each page. Each sentence stands under its own card: "Nobody could have helped everyone at once." on the left page under the places that were helped, and "Choosing who waits is part of being in charge." on the right page under the places that waited. The words and their order do not change, and the note is no taller than now.
+
+**The change.**
+- In `levels/6-lanterns-on-the-hill/level.js`, in `showDebrief`, straight after `board(...)` has made `ST.board`: find `.dq-col[data-col="tradeoff"] .dq-note` in `ST.board.el`; if it is there, split its text at the first full stop that is followed by a space, and replace its content with two `span` elements, the first sentence and the second, with one space as a text node between them (so that reading aloud and the scripts still find the same text). The shared `debrief.js` is not touched.
+- In `level.css`: `.lh-board .dq-col[data-col="tradeoff"] .dq-note { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 42px; }`. The gap is the width that "but" and its two gaps take between the cards, so each sentence is as wide as its card and the fold runs through the gap.
+
+**Fallback.** If either sentence takes three lines at 1280 by 720, widen the middle column, `.lh-board .dq-cols.dq-n3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); }`, which keeps the fold in the middle. The size of the letters does not change.
+
+**Proof.** The debrief at both sizes from a record with a Resource Board (`play.mjs --from 6` in the game folder): no letter of the note lies within 9 pixels of the middle of the book, each sentence is under its own card, and the book is no taller than in `008-L6-debrief.jpg`. One more picture with the note pressed, to see that it still answers as a toy.
+
+### 5. My Rescue Command Centre: the Call Room's second floor place moves to where it can be seen
+
+**The fault.** In `levels/7-command-centre/studio.js`, line 25, the first two floor places of the Call Room are partly hidden: `[-5.7, -2.5]` behind Sam and the rails, and `[-2.5, -2.3]` behind the far end of the desk, where only a sliver shows (`levels/7-command-centre/pictures/r1/09-the-armchair-and-the-glowing-places.jpg`).
+
+**The decision.**
+- **The second place moves** to the open floor in front of the desk: `[-2.5, -2.3]` becomes `[-4.05, 2.95]`. From the room's camera no floor behind the desk can be seen whole, because the line of sight to it passes through the desk, so no place in the back right corner can be mended. In the picture the new place should lie near 871 across and 440 down, between the fourth place and the third.
+- **The first place stays** where it is, about two thirds in view. Only moving Sam, his desk or the rails would free it, and Sam at his desk is what the room is about. A click on the part that shows works, and a tall thing put there stands in view. This is a "leave it".
+- A kept world that has a thing on the second place shows that thing at the new place. The sample world for the invitation uses places 2, 3 and 4 only, so `rewards/invite.jpg` does not change.
+
+**The second change, so that nobody stands inside the desk.** In `use` (line 127) a person who uses a thing at a front place stands behind it. Behind the new place is the desk. After `at` is worked out, add: if `at` lies inside one of `R.solid`, each widened by 0.3 on every side, then `at = [x + 0.85, z]`, so the person stands beside the thing on its east side. `behind` keeps its value for `sit`, so the person still faces the open front.
+
+**Fallback.** If in the picture the new square touches the third or fourth square, try `[-4.05, 2.85]`, then `[-4.0, 2.95]`. If a square still touches, or a person still stands in the desk, put the second place back to `[-2.5, -2.3]`, take the second change out, and report it as left.
+
+**Proof.** `levels/7-command-centre/play.mjs` at both sizes: the Call Room with a thing chosen (four glowing squares, three of them whole and none touching another); the bookshelf on the new place with Sam using it (Sam stands on the floor beside it, not in the desk, and his wheelchair is whole); the armchair on the new place with Sam in it. The script has no check of how much of a place can be seen, so the builder judges the second place from the picture: its whole square, all four edges, is in view.
+
+### 6. The Big Snow: Captain Ife's face shows while the mission briefing card is up
+
+**The fault.** The shared briefing card stands in the middle of the picture, and in the watch tower it covers Captain Ife's face (`game/pictures/s3r1-whole-a/L0/09-brief.jpg`). The card's place belongs to the shared card and does not change.
+
+**The decision.** The room's own camera looks a little lower while the card shows, so that Captain Ife's head rises above the card and Tally's dial shows to the right of it. When the child clicks "Begin the mission" the camera comes back to the room's usual view before Captain Ife's first sentence.
+
+**The change,** in `levels/0-the-big-snow/level.js`, in `toColour` (line 224), inside the `if`:
+- Before `await briefing(...)`: `const d = Math.hypot(X.ROOM.at[0] - X.ROOM.eye[0], X.ROOM.at[1] - X.ROOM.eye[1], X.ROOM.at[2] - X.ROOM.eye[2]) * Math.tan(9.5 * Math.PI / 180);` and `await glide({ eye: [...X.ROOM.eye], at: [X.ROOM.at[0], X.ROOM.at[1] - d, X.ROOM.at[2]], fov: X.ROOM.fov }, 0.6);`. When the room is opened at once (`settle(true)` and a step opened by its address), set `X.s` to that view without a glide.
+- After the briefing: `await glide({ eye: [...X.ROOM.eye], at: [...X.ROOM.at], fov: X.ROOM.fov }, 0.6);` and then `layout()`, before `acted()`.
+- Captain Ife goes on looking at the child (`lookChild()` is not changed).
+
+**The test.** With the card up, at both sizes: Captain Ife's whole face, from the brim of his hat to his chin, is above the card's top edge with at least 8 pixels between them, and Tally's dial is whole to the right of the card. If 9.5 degrees does not do it, the builder may use any angle from 8 to 13 degrees that passes; that is a measurement, not a design decision.
+
+**Fallback.** If no angle in that range passes, or the room's telescope code moves the camera back, turn the camera to the right instead by 13.5 degrees about the eye (the same height), so that Captain Ife's face stands left of the card; Tally's dial is then behind the card, which is accepted. If neither works, leave it and report.
+
+**Proof.** Three pictures at each size, with `?brief=1`: the card up; the room just after "Begin the mission" (the same view as `10-colour.jpg`, with the flags in their places); and the card up after the ride was skipped.
+
+### 7. Resource Board: Brook House's card does not lie on "Still waiting"
+
+**The fault.** After the first hour, when places are still waiting, the card of Brook House on the table lies over the right edge of the two cards on the waiting shelf (`docs/redesign/part-2-join/release-check/b/rescue-crew/whole/L3/14-picture.jpg`).
+
+**The change.**
+- In `levels/3-resource-board/level.css`, line 46: `.rb-shelf { left: 6px; width: 166px; }` (from 10 and 182). The words in the shelf's cards wrap to more lines; nothing is shortened.
+- In `level.js`, line 201: while the shelf holds at least one card (`shelfList.children.length`), a place's card is drawn no further left than a middle of 253 pixels: `const cx = shelfList.children.length ? Math.max(bx, 253) : bx; setXY(c, cx, by - 54, 'b'); c.style.setProperty('--tail', `${75 + bx - cx}px`);`. In `level.css`, line 12, the card's small pointer takes `left: var(--tail, 50%)`, so it still points at its place.
+
+**Fallback.** If Brook House's card then touches the card of the bridge hill at 1280 by 720, make the shelf 158 wide and the limit 245. If it still touches, leave it and report.
+
+**Proof.** The picture after the first hour with two places waiting (the sample path's `14-picture`), at both sizes: at least 6 pixels between the shelf's cards and Brook House's card and between Brook House's card and the next card, the pointer under the card points at Brook House, and every word on the shelf's cards is whole. One picture while placing in the second hour, to see that the docks and pieces at Brook House are not covered.
+
+### 8. Two faults that are already repaired: proof only
+
+- **Override Room, "Very sure" over "10 minutes" on the Mill Lane slip.** Repaired on 28 December 2026 (`levels/4-override-room/level.css`, lines 24 and 25). The pictures for item 1 show the slip; nothing else is to be done.
+- **Crisis Command, the round magnifier of an open slip cut off at the top right corner.** The slip has stood lower and further left since stage 3 (`levels/5-crisis-command/pictures/s3r1-play/33-g-slip.jpg` shows the magnifier whole). The pictures for item 2 show an open slip in two rooms at both sizes; if the magnifier is whole in all of them, nothing is to be done. If it is cut at 1366 by 768, report it and change nothing.
+
+### Left out, because they are not in this game's own files
+
+- Florence's band is empty behind the three choices and the replay question: `explorer/`.
+- The place of the briefing card itself, and the speaker button's two bars while it reads: `explorer/`.
+- The white words under the map's round button in the Passport: `explorer/`.
+
+Not taken up, because only a person can judge them: the pace of the 120 seconds, the bell, the read-aloud voice, and smooth movement.
+
+### Checks the builder owes
+
+After all items: each changed level's own `play.mjs` at 1280 by 720, `levels/5-crisis-command/play.mjs --clock` at both sizes, `valley/day-check.mjs`, `game/part2-check.mjs`, and one contact sheet of the proof pictures in a new folder `game/pictures/small-faults/`. A whole play of the game is owed before any release. The builder adds a section "Small faults carried out" to `game/NOTES.md`, item by item, saying which fallback was used and what was left.
+
+### Words needed
+
+| Id | Where it shows | What it must say | Limit |
+|---|---|---|---|
+| none | | Every sentence in this plan is already in the game and is reused unchanged: `W.fitted` ("Using the evidence") in item 1, `W.passed` and `W.cut` in item 3, and `W.tradeNote` in item 4, whose two sentences are shown apart but are not changed. | |

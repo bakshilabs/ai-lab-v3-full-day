@@ -34,5 +34,10 @@ html, body { background: #9fc8e6; }
 .rf-card figure small { display: block; margin-top: 4px; height: 17px; font-size: 14px; line-height: 17px; font-weight: 700; white-space: nowrap; }
 .rf-card figure { width: 150px !important; } .rf-card figure b { margin-bottom: 4px !important; }   /* wide enough for the second title to stay on two lines */
 .rf-card .rf-join { margin-bottom: calc(var(--rf-pic) / 2 + 21px) !important; }
+/* two equally close examples with different tags: a third picture, and one title over both examples (three columns of 150, the line, and the sentence's own 300) */
+.rf-card.tie { width: max-content; max-width: min(880px, calc(100% - 32px)) !important; }
+.rf-card figure.tie2[hidden] { display: none; }
+.rf-card.tie figure:nth-of-type(2) b { width: 310px; white-space: nowrap; justify-content: center; }
+.rf-card.tie figure.tie2 canvas { width: var(--rf-pic); height: var(--rf-pic); }
 @media (max-height: 700px) { .band { height: 180px; min-height: 180px; } }
 @media (min-width: 1340px) { .say { font-size: 19px; } }

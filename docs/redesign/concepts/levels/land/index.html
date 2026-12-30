@@ -23,7 +23,8 @@
   .plate.talk.worry { background: #f1e7d3; } .plate.talk.worry::after { border-top-color: #f1e7d3; }
   .plate.talk.worry::before { content: "!"; display: inline-block; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; background: var(--ui-ink); color: #fff; font: 800 14px/18px var(--ui-display); text-align: center; }
   .sws { grid-template-columns: repeat(4, 44px); } .sw { width: 44px; height: 44px; }
-  .meterbox small, .mrow em, .mrow > span { display: none; } .mrow { grid-template-columns: auto; padding: 0; }
+  .meterbox small, .mrow em, .mrow > span:not(.mbar) { display: none; } .mrow { grid-template-columns: auto; padding: 0; }
+  .meterbox { gap: 6px; } .meterbox .mrow .mbar { display: flex; gap: 4px; padding: 3px; } .meterbox .mrow .mbar i { flex: 1; width: auto; height: 20px; }
   /* the kit's sign that keeps the first result in view sits at the bottom left of the picture, over the river, so that it does not hide the homes */
   #first.first { top: auto; bottom: 16px; }
   @media (max-width: 1100px) { .lookbar { top: 70px; gap: 10px; } .lookchip { font-size: 16px; min-height: 46px; } .plate.talk { font-size: 14px; } }

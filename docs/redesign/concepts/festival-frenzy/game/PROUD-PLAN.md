@@ -718,3 +718,76 @@ For the Sonnet 5.5 writer. Nothing else in this plan needs a new sentence or nam
 - Whether a real child stays for nine minutes.
 - Sound, glow, the hop of two stands, the glide to the stage and the smoothness of the walk.
 - The play at 1280 by 720 was seen only on the contact sheet, not at full size.
+
+---
+
+# Small faults: repair plan (30 December 2026)
+
+Written by a design agent who did not build the game. It takes every fault of Festival Frenzy that is named in the first three sections of `docs/redesign/FUTURE-UPDATES.md` (the releases of 30, 29 and 28 December 2026) and that lives in the game's own files. The release of 30 December names no fault of this game. The release of 29 December names two, both in Festival Studio. The release of 28 December points to the release check's report (`docs/redesign/part-2-join/release-check/b/REPORT.md`), which names two small overlaps. That makes four items. Each was judged from the code and from existing pictures; one arrangement (item 1) was proved with a calculation under Node and not with a picture. Nothing was rendered or played, and movement, sound and glow were not judged.
+
+The builder makes no design decisions. Where an item cannot be done as written, the builder uses the fallback written under it, and reports. No sentence for children is written or reworded. No file outside `levels/7-festival-studio/` and `levels/2-for-you-festival/` changes, except pictures.
+
+## 1. Festival Studio: the twelve watchers at the stand on the Big Board
+
+- **Fault.** The earlier plan (stage 2, item 3, change B) asked for twelve small figures standing in front of the stand on the Big Board, to show "Tip tells everyone about it". The builder left them out, rightly, because in front of thirteen of the nineteen places they stood inside the walking figures.
+- **Decision.** The watchers are built, but they do not stand in front of the stand on the path. They stand on the grass at one side of the stand (or in front of it where the front is clear), just outside its yellow ring, in two rows of six, facing the stand. I worked out one such place for each of the nineteen places with `ground/layout.js` and the walkers' loops in `ground/crowd.js`: at every place below, each of the twelve figures is at least 0.8 units from the middle line of every walkers' loop (a walker needs 0.55), at least 2.2 units from the middle of every other stand, at least 2.3 from the middle of its own stand, and clear of the benches, posts and landmarks as far as the layout's data tells.
+- **File and place.** `levels/7-festival-studio/scene.js`.
+- **The exact change.**
+  1. Add one table beside `BIG`, keyed by the place (the plot, not the stand that is on it). Each value is the middle of the front row, as world x and z:
+     `const WATCH = { drumCircle: [-17.2, -13.5], littleStage: [-11.2, -4.5], ukuleleTree: [-5.2, 10.5], pixelTent: [14.2, 10.5], mazeOfMirrors: [20.2, 16.5], giantChess: [9.8, 10.5], robotRace: [22.1, 4.5], pizzaWheel: [4.5, 3.8], noodleCart: [-4.5, 4.1], iceLollyLab: [-10.5, 3.8], fruitKebabBar: [10.5, 3.8], goalWall: [17.2, -13.5], climbingWall: [22.5, -5.2], skippingSquare: [15.8, -7.5], hoopLane: [14.2, -1.8], potteryWheel: [-17.2, 10.5], badgeBench: [-15.8, 13.5], kiteWorkshop: [-24.8, 16.5], paintWall: [-14.2, 4.5] };`
+  2. Add a group of its own, `watchG = group(R)`, and a function that clears it and, when a stand is on the board, builds the watchers at the place that stand is on now (`p = w.plotOf[w.board]`): `buildCrowd(watchG, crowdPlan(12, { groups: [{ at: WATCH[p], face: [cellX(A[p].cell[0]), cellZ(A[p].cell[1])], count: 12, rows: 2, gap: 0.62 }], seed: 7 }), { THREE, scale: FIG3, band: '#3fe0d0' })`. The second row stands behind the first, further from the stand; `crowdPlan` does this by itself.
+  3. Call that function wherever `putBoard` is called and wherever stands change places (the same moments at which `lay()` is called), so the watchers follow the stand to its new place. While a stand is lifted, hide `watchG` if the lifted stand is the one on the board.
+  4. Tick the watchers with the main crowd, hide `watchG` during the walk and show it again afterwards exactly as `crowdG` is hidden and shown, and add `watchG` to the set `thin`.
+  5. Nothing else changes: the small board mark over the stand (change A) stays, the main crowd of 110 stays, and no ring, sprite or camera moves.
+- **Fallback.** If at one place the picture shows a watcher standing in a bench, a post, a lamp, a tree, a string of lights' pole or a neighbouring stand, use the other side of that stand for that place only, at the same distance: these places have a second clear side: `drumCircle: [-21.8, -13.5]`, `littleStage: [-15.8, -4.5]`, `mazeOfMirrors: [24.8, 16.5]`, `robotRace: [17.2, 4.5]`, `badgeBench: [-11.2, 13.5]`, `kiteWorkshop: [-20.2, 16.5]`. If neither side is clean, that place alone gets no watchers (`WATCH[p]` left out, and the function builds nothing there), and the builder names the place in the notes. If the watchers cannot be ticked, hidden or rebuilt without touching `ground/crowd.js`, leave the whole item out and report; `ground/` is not to be changed.
+- **Proof.** Under Node first: for each of the nineteen places, build the plan of step 2 together with the main plan's walkers and print the smallest distance between any watcher and any walker over 40 seconds of `crowdSim`; every figure must be 0.6 or more. Then pictures of the build view at 1280 by 720 and 1366 by 768 in the Visitors tab with no visitor chosen: one with the board at a side place (Pottery Wheel), one at a front place (Pizza Wheel), one at the tightest place (Paint Wall, and Robot Race), and one after the stand on the board has changed places with another. In each, twelve figures stand in two rows beside or before the stand, none inside a walker, a bench or a ring, and none under the small board mark or the name of item 2. One picture with Wren chosen, where the stand on the board is a stop: the watchers cover neither the figure 1 to 4, its kind disc, nor the ribbon's end. One picture during a walk: no watchers. The smallest ring is still 40 pixels at 1280 by 720.
+
+## 2. Festival Studio: the kind sign beside a hovered name is faint
+
+- **Fault.** In the build view the name of the stand under the pointer is white with a dark edge and reads well, but the small kind sign before it is drawn in the kind's own colour with no edge. Violet, blue and green signs almost vanish on dark grass at 19:30 and 21:30 and on striped awnings (`pictures/part2-stage2-r1/play-1280/07-name-drumCircle.jpg` and `20-board-not-a-stop.jpg`).
+- **Decision.** The sign stands on the same small round cream disc with a dark edge that already carries the kind beside each of Tip's four stops and under each jar. The child then meets one token for "kind" in all three places. The disc is cream, never yellow, has no shadow and does not move, so it reads as a picture and not as a button; it carries a picture, not words, so the rule against boxes round telling words is kept. The name itself stays as it is.
+- **File and place.** `levels/7-festival-studio/level.js`, `nameTick()`, the line that fills `nameEl`; `levels/7-festival-studio/level.css`, the rules for `#name`.
+- **The exact change.** In `nameTick()` wrap the sign: `nameEl.innerHTML = '<i class="kd">' + kindSvg(A[id].kind, 18) + '</i>';` (the sign goes from 22 to 18 pixels so that the disc stays small). In `level.css` add: `#name .kd { flex: none; box-sizing: border-box; width: 30px; height: 30px; border-radius: 50%; background: #fbf6ec; border: 3px solid #141c30; display: grid; place-items: center; }` and change the gap of `#name` from 6 to 7 pixels. The existing code that keeps the name inside the picture measures `nameEl.offsetWidth`, so it needs no change.
+- **Fallback.** If the disc at 30 pixels covers a figure, a kind disc or the board mark of a neighbouring stand in the proof pictures, make it 26 pixels with the sign at 16. If it still looks like a button to the main session, drop the disc and draw the sign white with the same thin dark edge as the words (`kindSvg(kind, 22, '#fff')` with `filter: drop-shadow(0 0 1.5px #141c30) drop-shadow(0 0 1.5px #141c30)`); the kind is then told by the sign's shape alone.
+- **Proof.** Pictures at 1280 by 720 with the pointer resting on: the Drum Circle (violet, on grass) and the Pottery Wheel (blue, on dark grass) at 21:30; the Noodle Cart (coral, on a striped awning) and the Goal Wall (green, on grass) at 15:00; and one stand that is a stop, where the name stands higher. In each the sign can be told at a glance, and the disc covers no figure, disc or board mark. One of them again at 1366 by 768.
+
+## 3. For You Festival: the row of shoe marks on a visitor's card
+
+- **Fault.** On each visitor's card the walking marks wrap by chance. The row is 72 pixels wide and holds the shoe and five marks, so Ines (6 marks) has one mark alone on a second line, Wren (8) has three, and Tariq (11) has three lines, the last of which reaches the card's lower edge (`docs/redesign/part-2-join/release-check/b/festival-frenzy/whole/L2/40-earlier-walk.jpg`).
+- **Decision.** The marks stand in tidy rows of six beside the shoe: one row for Ines, two for Wren and Tariq, never three. The card keeps its size, and nothing else on it moves.
+- **File and place.** `levels/2-for-you-festival/level.css`, the three rules that begin `.feet` (lines 22 to 24). The walk view's large marks (`.walkfeet`) are a different class and are not touched.
+- **The exact change.**
+  - `.feet { display: grid; grid-template-columns: 18px repeat(6, 6px); column-gap: 2px; row-gap: 3px; align-items: center; width: auto; }` (this replaces the flex rule).
+  - `.feet .shoe { width: 18px; height: 12px; grid-column: 1; grid-row: 1; }`
+  - `.feet i { width: 6px; height: 9px; ... }` (the width goes from 7 to 6; everything else in the rule stays), and add `.feet i:nth-of-type(6n + 1) { grid-column: 2; }` so that a second row starts under the first mark and not under the shoe.
+  - The column is then 66 pixels wide inside the 74 of `.who`, and at most 24 pixels high (12 for the first row, 3, 9), so the name, the ribbon and the marks take 60 of the 64 pixels inside the card.
+- **Fallback.** If two rows still come within 4 pixels of the card's lower edge in the picture, change the gap of `.rc .who` from 5 to 3 pixels. Do not make the card taller and do not remove marks.
+- **Proof.** One picture of the three cards face up before any walk, and one after a walk by each visitor (the state of `40-earlier-walk.jpg`, and one with Tariq's card face up), at 1280 by 720 and 1366 by 768. The script prints each `.feet` box and its card's box: every `.feet` lies wholly inside `.who`, its foot is at least 4 pixels above the card's lower edge, Ines has one row, Wren and Tariq two. Hollow marks (walked) can still be told from full ones at full size.
+
+## 4. Fake Out!: the discovery message at the top of the clip's window — leave it
+
+- **Fault as recorded.** "The discovery message covers part of the top edge of the clip's window for a moment" (`.../whole/L5/07-odd-marked.jpg`).
+- **Decision: leave it as it is.** In the picture the message lies above the clip's window, which begins 12 pixels below it. What it covers is a short piece of the yellow frame of the phone behind the window, for the few seconds it shows. It covers no word, no button, no part of the clip and none of the evidence. Every other place is worse: to the left is the round map button, lower down is the button "Pause Tip's boost while we check", to the right are "Close" and the crew's notice, and the foot of the picture holds the two evidence cards and "Stop here". The message's code is shared (`docs/redesign/concepts/discovery/`), and a rule for this level alone would move it onto something that matters more.
+- **Proof.** None needed; no file changes.
+
+## Checks after the work
+
+- `levels/7-festival-studio/play.mjs` whole at 1280 by 720 and at 1366 by 768, with the added pictures of items 1 and 2, and no page errors.
+- `levels/2-for-you-festival/play.mjs` whole at 1280 by 720, with the pictures of item 3, and no page errors.
+- The whole game does not need to be played again for these three changes, because no shared file, no step and no sentence changes. The invitation's picture (`rewards/invite.jpg`) is taken with no stand on the Big Board unless the saved festival has one; if the picture's festival has a stand on the board, take the picture again so that it shows the watchers, and look at it.
+- A contact sheet of the new pictures goes in a new folder `pictures/small-faults/`, so that earlier sheets are not replaced.
+
+## Words needed
+
+| Id | Where it shows | What it must say | Limit in words |
+| --- | --- | --- | --- |
+| none | | No item adds or changes a sentence. Item 2 shows the game's own names of the stands, unchanged. | |
+
+## Not in this plan, because the fault is in shared files
+
+- Florence's band is empty behind the three choices and behind the replay question (the shared ending in `docs/redesign/concepts/explorer/`). It is seen in Festival Frenzy as in every game.
+- On the reward, the turning outline reaches "Keep the postcard" about a second after the postcard turns (`explorer/`, seen in Festival Frenzy in the release check).
+
+## Not judged
+
+Whether the watchers idle or cheer pleasantly, the speed of anything, sound and glow need a person at a computer with a graphics card.

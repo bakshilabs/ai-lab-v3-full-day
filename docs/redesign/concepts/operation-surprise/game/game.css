@@ -16,7 +16,8 @@ html body .trial, html body .top .trial, html body #label.trial { display: none 
    a click swings it and Florence says in a full sentence what has to be done first. */
 /* PROUD-PLAN item 4b (17 Dec 2026): smaller tags, 16-pixel words, 40 pixels high, so that they hang beside the house and not over it */
 .plate.ostag { pointer-events: auto; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px 4px 9px; font: 800 16px/1.1 var(--ui-display);
-  color: var(--ui-ink); background: #fffdf6; border: 3px solid #6b3f22; border-radius: 8px 14px 14px 8px; z-index: 3; white-space: nowrap; transform-origin: 50% -10px; }
+  color: var(--ui-ink); background: #fffdf6; border: 3px solid #6b3f22; border-radius: 8px 14px 14px 8px; z-index: 3; white-space: nowrap; transform-origin: 50% -10px;
+  text-shadow: none; }   /* the shared plate's dark shadow is for white words on a picture; these words are dark */
 /* the tag's hole is its own element: ::before belongs to the shared turning outline (../../pressable/pressable.css), which it would otherwise shrink */
 .plate.ostag .hole { width: 10px; height: 10px; border-radius: 50%; background: #fff8ec; border: 2px solid #6b3f22; flex: none; }
 .plate.ostag.open, .plate.ostag.played { cursor: pointer; background: var(--ui-sun, #ffd257); box-shadow: 0 5px 0 #3a2312; }

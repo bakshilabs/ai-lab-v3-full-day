@@ -21,13 +21,18 @@ export const ANIMALS = Object.keys(NEEDS);
 export function livesAt(plots, kind) { const [a, b] = NEEDS[kind].homes, A = IDS.filter((i) => plots[i] === a), B = b ? IDS.filter((i) => plots[i] === b) : [null]; let best = null, bd = 1e9;
   for (const i of A) for (const j of B) { const d = j ? Math.hypot(PLOTS[i][0] - PLOTS[j][0], PLOTS[i][1] - PLOTS[j][1]) : 0; if (d < bd) { bd = d; best = [i, j]; } } return best; }
 
+// the low stump in front of the trees, on the side that the child looks from: the owl's perch (west and south of the middle of the place, and how high its top is)
+export const STUMP = [-2.4, 0.3, 0.5];
 const round = (n, r, seed, fn) => { const out = []; for (let i = 0; i < n; i++) { const a = i * 2.4 + hash(seed, i), q = Math.sqrt((i + 0.6) / n) * r; out.push(fn(Math.cos(a) * q, Math.sin(a) * q, hash(i, seed + 3), i)); } return out; };
 export function buildHome(parent, R, kind, x, z) { const g = new THREE.Group(); g.name = `home:${kind}`; parent.add(g); const gy = (X, Z) => R.groundAt(X, Z), y0 = HOMES[kind].on === 'W' ? 0 : gy(x, z), s = Math.round(x * 3 + z); let posts = null; g.userData.y = y0;
   const at = (n, r, seed, size, tint) => round(n, r, s + seed, (dx, dz, h, i) => [x + dx, gy(x + dx, z + dz), z + dz, size[0] + h * (size[1] - size[0]), h * 6, tint ? tint[i % tint.length] : undefined]);
   const solid = (b, X = x, Y = y0, Z = z, ry = 0) => { const q = new THREE.Group(); q.position.set(X, Y, Z); q.rotation.y = ry; const m = b.mesh(vcMat('plain')); m.castShadow = true; m.receiveShadow = true; q.add(m); g.add(q); return q; };
+  // a thing made of blocks answers the pointer with a small shake
+  const shake = (q, more) => { let busy = false; const x0 = q.position.x; q.look = () => {}; q.act = () => { if (busy) return; busy = true; const t0 = performance.now(), f = () => { const k = Math.min(1, (performance.now() - t0) / 420); q.position.x = x0 + Math.sin(k * 24) * 0.09 * (1 - k); if (k < 1) requestAnimationFrame(f); else { q.position.x = x0; busy = false; } }; f(); if (more) more(); }; };
   if (kind === 'reeds') { plant(g, 'reed', at(40, 3.4, 1, [1, 1.45])); plant(g, 'sedge', at(10, 3.5, 2, [1, 1.4])); }
   else if (kind === 'flowers') { plant(g, 'grass', at(30, 3.5, 1, [0.9, 1.2])); plant(g, 'flowers', at(40, 3.5, 2, [1.1, 1.6], ['#ffffff', '#f2b8c8', '#a37fc0', '#6f8fd8', '#ffffff', '#f1a7c4', '#f6f3ee'])); }
-  else if (kind === 'trees') { const T = (dx, dz, k) => [x + dx, gy(x + dx, z + dz), z + dz, k, (dx + dz) * 2]; plant(g, 'alder', [T(1.7, -1.5, 0.86), T(1.4, 2, 0.72)]); plant(g, 'hazel', [T(-1.3, -2.4, 0.8), T(-0.9, 2.9, 0.7)]); plant(g, 'fern', at(8, 3.8, 3, [1, 1.4])); }
+  else if (kind === 'trees') { const T = (dx, dz, k) => [x + dx, gy(x + dx, z + dz), z + dz, k, (dx + dz) * 2]; plant(g, 'alder', [T(1.7, -1.5, 0.86), T(1.4, 2, 0.72)]); plant(g, 'hazel', [T(-1.3, -2.4, 0.8), T(-0.9, 2.9, 0.7)]); plant(g, 'fern', at(8, 3.8, 3, [1, 1.4]));
+    const b = new Boxes(), X = x + STUMP[0], Z = z + STUMP[1]; b.box(0, 0, 0, 0.9, STUMP[2], 0.9, '#6e533c', { top: '#8d6d50' }); b.box(0, 0.12, 0.46, 0.3, 0.25, 0.06, '#4b8b44'); shake(solid(b, X, gy(X, Z), Z, 0.3)); }
   else if (kind === 'logs') { const b = new Boxes(); for (let i = 0; i < 3; i++) b.box(0, 0, (i - 1) * 0.62, 3, 0.5, 0.5, '#6e533c', { top: '#8d6d50' }); for (let i = 0; i < 2; i++) b.box((i - 0.5) * 1.1, 0.5, 0, 0.5, 0.5, 3, '#6e533c', { top: '#8d6d50' }); solid(b, x - 0.4, y0, z, 0.35);
     const m = new Boxes(); m.box(0, 0, 0, 2, 1.2, 1, '#3f7a3a', { top: '#4b8b44' }); m.box(0.3, 1.1, 0.1, 1.1, 0.4, 0.7, '#478741', { top: '#549850' }); for (let i = 0; i < 6; i++) m.box(-0.75 + i * 0.3, 0.35 + hash(i, 5) * 0.6, 0.52, 0.14, 0.14, 0.08, '#2a1838'); solid(m, x + 1.6, y0, z - 1.9, -Math.PI / 2 + 0.3);
     plant(g, 'fern', [[-2.6, 1.6], [2.2, 2.2], [-1.9, -2.6], [0.4, 3]].map(([dx, dz], i) => [x + dx, gy(x + dx, z + dz), z + dz, 1 + i * 0.1, i])); }
@@ -39,7 +44,7 @@ export function buildHome(parent, R, kind, x, z) { const g = new THREE.Group(); 
   if (HOMES[kind].on === 'L') { const b = new Boxes(); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, dx = Math.cos(a) * 4.3, dz = Math.sin(a) * 4.3; b.box(dx, gy(x + dx, z + dz) - y0, dz, 0.55, 0.3, 0.55, i % 2 ? '#d6cfba' : '#e8e2d0', { ry: hash(i, s + 9) * Math.PI }); } solid(b); }
   g.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) o.receiveShadow = true; }); mistify(g);
   // the homes made of blocks answer the pointer as one thing; the plants answer by themselves (reserve/alive.js)
-  if (kind === 'logs' || kind === 'bank' || kind === 'gravel' || kind === 'post') { let busy = false; g.look = () => {}; g.act = () => { if (busy) return; busy = true; const t0 = performance.now(), f = () => { const k = Math.min(1, (performance.now() - t0) / 420); g.position.x = Math.sin(k * 24) * 0.09 * (1 - k); if (k < 1) requestAnimationFrame(f); else { g.position.x = 0; busy = false; } }; f(); if (kind === 'gravel' || kind === 'post') R.ring(x, z, 1.4); }; }
+  if (kind === 'logs' || kind === 'bank' || kind === 'gravel' || kind === 'post') shake(g, () => { if (kind === 'gravel' || kind === 'post') R.ring(x, z, 1.4); });
   return { g, posts, kind, x, z }; }
 // taken out: its shapes are given back, and its plants no longer catch the pointer
-export function dropHome(h) { h.g.removeFromParent(); h.g.traverse((o) => { if (o.isInstancedMesh) o.count = 0; if (o.isMesh) o.geometry.dispose(); }); }
+export function dropHome(h) { h.g.removeFromParent(); h.g.traverse((o) => { if (o.isInstancedMesh) o.count = 0; if (o.isMesh) o.geometry.dispose(); }); h.g.clear(); }   // cleared, so that the stump no longer answers the pointer

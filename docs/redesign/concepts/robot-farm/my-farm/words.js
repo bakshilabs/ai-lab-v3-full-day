@@ -15,7 +15,7 @@ export const W = {
   sayTag: 'Click a plant to tie this tag to it. Tagged plants are your robot’s examples.',
   sayRun: '{name} is working along the rows, using the examples you gave.',
   sayRan: '{name} has finished. Click any plant to see what {name} saw.',
-  eyeSaw: 'What {name} saw', eyeClosest: 'The closest example in its book',
+  eyeSaw: 'What {name} saw', eyeClosest: 'The closest example in its book', eyeClosestTwo: 'The two closest examples in its book',
   eyeKept: '{name} kept this plant, because its closest example was tagged “Keep”.',
   eyePulled: '{name} pulled this plant, because its closest example was tagged “Pull”.',
   eyeUnsure: 'No example was close enough, so {name} was not sure and left this plant for you.' };

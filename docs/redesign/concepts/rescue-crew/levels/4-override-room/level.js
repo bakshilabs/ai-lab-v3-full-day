@@ -149,7 +149,7 @@ const L = {
   // the slip and the links stand 70 table pixels left of the middle, so that Captain Ife's face and the wall clock are clear (PROUD-PLAN items 27, 29)
   slip: [205, 6, 525], linkY: 100, linkW: 224, linkX: [282, 518, 754], zoneY: 194, zoneB: 366,
   hub: [640, 590], arm: 130, notch: 52, plateR: [232, 192], plateA: 64, plateW: 136,
-  give: [934, 494], anyway: [350, 494], qs: [26, 226, 312], tray: [990, 318, 280, 136], earlier: [26, 290, 312],
+  give: [934, 494], anyway: [350, 494], qs: [26, 226, 312], tray: [990, 318, 280, 136], earlier: [26, 272, 312],
   roundBig: [600, 176, 340], roundSmall: [858, 302, 168], stamp: [436, 272], fact: [512, 218, 236], mark: [380, 332],
 };
 
@@ -401,8 +401,9 @@ function showMark(tr) { const i = tr.d; ST.step = 'mark'; const m = tr.mark;
   const on = i < 2 && !ST.fromSummary;   // a decision reopened from the three slips goes back to them with "Finish"
   const onB = btn(on ? W.nextD : W.finish, `sun ${m === 'tick' ? '' : 'ov-still'}`, () => (on ? nextDecision() : toSummary()));
   setTray([againB, onB]); }
-function drawEarlier() { const list = ST.tries[ST.d].slice(0, -1); if (!list.length || ST.step === 'summary') { earlier.hidden = true; return; }
-  earlier.replaceChildren(...list.map((t) => { const e = el('div', 'ov-early'); const st = el('div', 'ov-stamp small'); drawStamp(st, t); e.append(st, el('span', 'ov-early-words', D[t.d].fact(t.time)), el('i', `mark ${t.mark === 'tick' ? 'g' : 'p'}`, t.mark === 'tick' ? '✓' : '✕')); return e; }));
+// the mark judges the child's answer, so it always stands with its label, W.fitted; the two newest earlier answers show (PROUD-PLAN.md, "Small faults", item 1)
+function drawEarlier() { const list = ST.tries[ST.d].slice(0, -1).slice(-2); if (!list.length || ST.step === 'summary') { earlier.hidden = true; return; }
+  earlier.replaceChildren(...list.map((t) => { const e = el('div', 'ov-early'); const st = el('div', 'ov-stamp small'); drawStamp(st, t); const body = el('div', 'ov-early-body'), mk = el('div', 'ov-early-mark'); mk.append(el('span', '', W.fitted), el('i', `mark ${t.mark === 'tick' ? 'g' : 'p'}`, t.mark === 'tick' ? '✓' : '✕')); body.append(el('span', 'ov-early-words', D[t.d].fact(t.time)), mk); e.append(st, body); return e; }));
   earlier.hidden = ST.step !== 'result' && ST.step !== 'mark' && ST.step !== 'held'; }
 
 // ---- the record ---------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -436,7 +437,7 @@ async function toSummary(quiet = false) { if (ST.step !== 'mark' && !quiet) retu
   const n = [0, 1, 2].filter((i) => ST.last[i] && ST.last[i].mark === 'tick').length;
   sumBox.replaceChildren(...D.map((d, i) => { const t = ST.last[i]; const col = el('div', 'ov-sumcol');
     const sl = el('div', 'ov-sumslip'); sl.append(slip({ words: d.slip, lamps: d.lamps, sure: d.sure })); openable(sl.firstChild, {}); sl.dataset.i = i; sl.addEventListener('click', () => reopen(i)); col.append(sl);
-    if (t) { const row = el('div', 'ov-sumrow'); const st = el('div', 'ov-stamp small'); drawStamp(st, t); row.append(st, el('i', `mark ${t.mark === 'tick' ? 'g' : 'p'}`, t.mark === 'tick' ? '✓' : '✕')); col.append(row, el('div', 'ov-sumfact', d.fact(t.time))); }
+    if (t) { const row = el('div', 'ov-sumrow'); const st = el('div', 'ov-stamp small'); drawStamp(st, t); row.append(st, el('span', 'ov-sumlabel rc-on-picture', W.fitted), el('i', `mark ${t.mark === 'tick' ? 'g' : 'p'}`, t.mark === 'tick' ? '✓' : '✕')); col.append(row, el('div', 'ov-sumfact', d.fact(t.time))); }
     return col; }));
   sumBox.hidden = false; sumLine.textContent = W.sumLine(n); sumLine.hidden = false; SOUND.rustle();
   if (quiet) { setTray([btn(W.finish, 'sun', () => toEnd())]); return; }

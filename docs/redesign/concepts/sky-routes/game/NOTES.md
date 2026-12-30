@@ -351,3 +351,28 @@ This carries out the last section of `PROUD-PLAN.md`, "Part 2 stage 3" (29 Decem
 - The whole game was played once with `play.mjs` at 1280 by 720, through the ending and the levels played again from the map, and passed. The folders whose names end in `b` hold the final state of Landing Pads and of the pause. The folders of the same names without `b`, and `first/` and `q3-first/`, are earlier tries.
 
 **Not judged:** the movement, the sound and the turning outline, because this machine shows about one picture a second.
+
+## Small faults carried out (30 December 2026)
+
+This carries out the last section of `PROUD-PLAN.md`, "Small faults: repair plan (30 December 2026)". No sentence was written or changed. No shared folder was changed. The pictures are in `pictures/small-faults-r1/`, and `sheet.jpg` there shows every item at both sizes.
+
+1. **"Your first flight" on the night map.** Done with the plan's numbers, and the fallback was not needed. Every letter is read in all 24 crops (`1-label-crops-three-times.jpg`), and the label touches no sign and no button. At 1366 by 768 the label finds a place outside the air over the Depot and the pads. At 1280 by 720 there is no such place, so it stands in that air, and `window.game.why` now says so. The Drone Playground's play accepts that one reason. `play.mjs` still prints it as a problem.
+2. **The flight report.** Done. The card stands on the left after a flight through the aeroplanes' way in, and the whole frame is seen. It stands on the right after another flight. The place where the flight landed is seen.
+3. **The ring round the clicked craft.** Left as it is, as the plan says.
+4. **The third question.** Done with 575 pixels and 12.8. Every answer takes two lines. The baseline of the line over the craft was also moved from 11 to 12, because the larger line stood about one pixel above its picture in `quiz-check.mjs`.
+5. **The Depot's market day sign.** Done with a number that is not in the plan. With `[68, -0.6, 27]` the last line lay on the "Safe sky" flag. Moving the third number to 24 was not enough. The plan's last fallback, `[62, -0.6, 27]` with 280 pixels, did not save a line, and the sign jumped up over the aeroplane at 1280 by 720. So the sign is at `[68, -0.6, 23]`, 250 pixels wide, and hangs 8 pixels higher (`translate(0, -8px)` instead of `4px`). It is clear of the aeroplane and the flag at both sizes. The thin line runs towards the sign, but the houses and trees hide its last part.
+6. **"Take off" straight after choosing a sky.** Done. The hour reaches 20 after "Night" and 10 after "Morning".
+7. **The column of light over the near ring.** Done. At 12 units above the pad the column is seen with the pad 5 units to one side and with the pad ahead. The drone was put in its place by the proof script and not flown there. The fallback was not needed.
+8. **"Florence's three questions".** Done. The button ends 20.8 pixels from the edge at both sizes and has the turning outline with the pointer on it.
+9. **"Send parcels here".** Nothing was changed. The corner moves less than 2 pixels sideways but about 4.5 pixels down under the pointer, apart from its nod. The rule in the plan was tried and made no difference, because `level.js` places the sign by its own corner in every picture, so it was taken out again.
+
+`play.mjs` had a fault of its own: `--from 4` opened a map where Sky Rules was still locked. That is repaired. It also has `--no-glow`, which leaves the glow out.
+
+**Checks (30 December 2026, in the cloud copy).** The final run of every check had no page error.
+
+- `--planes` and `--market` passed at both sizes. `quiz-check.mjs --from 2` measured all seven records at both sizes. The record "sample" was run again after the last change to item 4, and it had no fault.
+- The whole game was played with `play.mjs` at 1280 by 720 in eight parts (`game-part-1` to `game-part-8`), without the glow, and every part passed. The parts did not share one record: each began from the ready-made record for its place in the game. The machine ran out of memory while other builders' browsers ran, so several runs were stopped by the system and started again.
+- The Drone Playground's own play passed whole at 1280 by 720.
+- `part2-check.mjs` found 0 problems, run in pieces for the same reason, with the memory of the play of 29 December.
+
+**Not judged:** the movement, the sound and the glow.

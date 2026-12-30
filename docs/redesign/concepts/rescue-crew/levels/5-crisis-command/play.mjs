@@ -114,13 +114,22 @@ async function clockProof() {
   const until = async (fn, ms) => { const t = Date.now(); let v = await now(); while (!fn(v) && Date.now() - t < ms) { await sleep(150); v = await now(); } return v; };
   // 1: nothing is pressed
   await page.goto(`${URL0}?at=station`); await waitStep('station'); const t0 = Date.now(), len = await R(() => window.rescue.quarterLen()); let v = await until((x) => x.sec > 0, 60000);
-  v = await until((x) => x.clock >= '15:43', 300000); expect('at 15:43 Florence says that the quarter is nearly over', v.clock === '15:43' && /nearly over/.test(v.say), JSON.stringify(v)); await shot('clock-nearly-over');
-  v = await until((x) => x.step === 'passing', 300000); const took = (Date.now() - t0) / 1000; expect('a quarter passes by itself, with its sentence', v.step === 'passing' && /has passed/.test(v.say), JSON.stringify(v)); await shot('clock-passes');
+  v = await until((x) => x.clock >= '15:43', 300000); expect('at 15:43 Florence says that the quarter is nearly over', v.clock === '15:43' && /nearly over/.test(v.say), JSON.stringify(v));
+  const p0 = Date.now(); await R(() => { window.rescue.state.paused = true; }); await shot('clock-nearly-over'); await R(() => { window.rescue.state.paused = false; }); const held = Date.now() - p0;   // the time stands still while the picture is made
+ 
+  v = await until((x) => x.step === 'passing', 300000); const took = (Date.now() - t0 - held) / 1000; await R(() => window.rescue.setQuarter(1e6)); /* the next quarter waits: on a slow machine a picture can take longer than a quarter */ expect('a quarter passes by itself, with its sentence', v.step === 'passing' && /has passed/.test(v.say), JSON.stringify(v)); await shot('clock-passes');
   v = await until((x) => x.q === 1 && x.step === 'station', 120000); expect(`a quarter of ${len} seconds took ${took.toFixed(0)} seconds and led to 15:45, and nothing was answered`, len === 120 && took >= 110 && v.q === 1 && !v.a.a && !v.a.b, JSON.stringify(v)); await shot('clock-next-quarter');
   // 2: a slip lies open
   await page.goto(`${URL0}?at=slip-a`); await waitStep('slip'); v = await now(); expect('the slip is open', v.open === 'a' && v.panel, JSON.stringify(v)); await R(() => window.rescue.setQuarter(45)); await sleep(1500); await shot('clock-slip-open');
   v = await until((x) => x.step === 'passing', 300000); expect('when the quarter is up the open slip closes without an answer and the whole station shows', v.step === 'passing' && !v.open && !v.panel && !v.room && !v.a.a, JSON.stringify(v)); expect('Florence says that the slip has no answer yet', /has passed/.test(v.say) && /has no answer yet/.test(v.say), v.say);
+  // the two sentences wait for "Next", the clock stands still and the doors stay grey (game/PROUD-PLAN.md, "Small faults", item 3)
+  v = await until((x) => x.step === 'quarter-cut' && x.q === 1, 120000); await waitHold(); await sleep(400); v = await now(); expect('both sentences wait for "Next" at 15:45', v.step === 'quarter-cut' && v.clock === '15:45' && /has passed/.test(v.say) && /has no answer yet/.test(v.say), JSON.stringify(v)); await shot('clock-cut-held');
+  { await sleep(10000); const z = await now(); expect('the clock stood still for ten seconds, and the doors are grey', z.sec === v.sec && z.clock === v.clock && z.step === 'quarter-cut' && await R(() => !!document.querySelector('.cc-passing')), JSON.stringify(z)); } await band('[data-instruct="hold"]', 900);
   v = await until((x) => x.q === 1 && x.step === 'station', 120000); expect('the slip waits on its clip', v.q === 1 && !v.a.a, JSON.stringify(v));
+  // the clock in the room's own picture, with a slip open: the Map Room at 16:15 and amber, the bays at 15:30, and the whole station (item 2)
+  for (const at of ['slip-g', 'slip-b']) { await page.goto(`${URL0}?at=${at}`); await waitStep('slip'); await R(() => window.rescue.setQuarter(1e6)); await sleep(1500); await shot(`clock-room-${at}`);
+    if (at === 'slip-g') { await R(() => { window.rescue.setQuarter(1200); window.rescue.state.sec = 1060; }); await sleep(1500); await shot('clock-room-slip-g-amber'); } }
+  await page.goto(`${URL0}?at=station&clock=off`); await waitStep('station'); await sleep(1500); await shot('clock-whole-station');
   // 3: "Pause", on the whole station and in a room
   await page.goto(`${URL0}?at=station`); await waitStep('station'); await until((x) => x.clock >= '15:31', 90000);
   for (const place of ['station', 'room']) { if (place === 'room') { await clickAt('plate:call', 1500); await waitStep('room'); }

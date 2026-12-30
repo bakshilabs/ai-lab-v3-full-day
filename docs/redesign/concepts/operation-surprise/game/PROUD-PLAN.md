@@ -741,3 +741,88 @@ For the Sonnet writer. Nobody else writes these. "Click" is used, never "tap".
 ### What was not judged
 
 The tune, the cheer, the sounds of the tools and the smoothness of the duck and the spring cannot be judged from pictures. Nobody has looked at whether the blinds or the record player are inside the studio's view (item 8 asks the builder to say). The studio was not judged inside the ending of the whole game, only by itself.
+
+---
+
+## Small faults: repair plan (30 December 2026)
+
+This section was written by a design agent that did not build the game. It takes the faults of Operation Surprise that are listed in the first three sections of `docs/redesign/FUTURE-UPDATES.md` (left open by the releases of 28, 29 and 30 December 2026) and that live in the game's own files. There are four. The section of 30 December names no fault of this game. The builder carries the items out in the order given, makes no design decision of its own and writes no sentence that a child reads. Every picture is taken at 1366 by 768 unless the item says otherwise, into a new pictures folder, with one browser at a time.
+
+The decisions were tried in test pictures before they were written down: the studio as it stands, with the bookcase hidden, and with the record player at six places. The builder does not need those pictures; the values below are the ones that worked.
+
+### 1. Surprise Party Studio: the record player cannot be seen
+
+**File and place.** `levels/7-party-studio/core.js`, in `makeStudio()`, straight after the line that begins `house.slideBookcase(1, 0);` (line 44), and the `s.tick` line (line 90).
+
+**What is wrong.** From the studio's doorway the dark end of the slid bookcase fills the right edge of the picture, from 1235 pixels to the edge. The record player stands at east 32.6, south 34, which is behind that end and also outside the picture. Moving it along the floor does not help: at every floor place that is inside the picture the cake or the table hides it (tried at east 31.0, south 34.3, and at east 30.6, south 33.4).
+
+**The decision.** In the studio only, the bookcase is not drawn, and the old record player stands, at half size, on the east end of the long table, to the right of the cake. The house in every other level is not touched.
+
+**The exact change.**
+
+1. After `house.slideBookcase(1, 0);` add `house.bookcase.visible = false;`. The camera in the studio never moves, so the missing bookcase is never seen from another side.
+2. In the same place, set the record player `house.things.recordPlayer`: its position to east 29.6, south 31.0 (in the group's own numbers, `x = 29.6 - 27` and `z = 21 - 31.0`), its height to the table top, which is the height at which the cake's root stands (1.43 in the test), its scale to 0.5 (`scale.setScalar(0.5)`), and its turn to `rotation.y = Math.PI * 1.85`. With this turn the horn points up and to the right, away from the balloons.
+3. So that the child can see that the record player is the one playing, although the turning record is above the eye's height: in `s.tick`, while `w.helpers.music === 'player'`, the horn (the last child of the record player's group, the cone) swells and shrinks in time with the tune: `horn.scale.setScalar(1 + 0.06 * Math.abs(Math.sin(t * Math.PI / 0.84)))`. With any other choice of music its scale is 1. The record's own turning stays as it is.
+
+Nothing else moves: the cake, the ten balloon places, the plates, the rails and Nook's hat stay where they are. The record player is already in `api.toys`, so it still answers a click.
+
+**What the test picture showed.** With these values (tried at east 29.55) the box stands from about 1240 to 1345 pixels across and from 318 to 395 pixels down, on the table's edge, and the horn from about 1265 to 1350 across and 265 to 318 down. Nook's hat ends at about 130 pixels down, so the two do not touch. The rings of balloon places 8 and 9 are centred at about 1215 pixels across and end at about 1239.
+
+**Fallback.** If a plate or a ring of the table's tools lies under the box, move the record player east by up to 0.2 (to east 29.8 at most; the cloth ends at 29.9) and no further. If the box then still covers a ring, set the scale to 0.42 at east 29.7. If it still does not fit, put the record player back where it was, keep the bookcase hidden, and say so in the notes; do not move the cake or the balloons.
+
+**Proof.** Four pictures of the studio: (a) the Decorate tab with the balloon tool and all its rings, showing every ring whole and none under the record player; (b) all ten balloons up, showing that the record player hides no more than a sliver of the edge of one balloon; (c) the Helpers tab with Music open and "The Sun Room's old record player" ticked, with the record player whole in the picture, right of the cake; (d) the same at 1280 by 720. Also one read of the horn's scale twice, 0.3 seconds apart, with the record player chosen (the two numbers differ) and with Nook's speakers chosen (both are 1). Then the level's own `play.mjs` passes with no problems at both sizes. Whether the horn's movement looks right needs a person.
+
+### 2. The invitation picture shows cream balloons
+
+**File and place.** `game/rewards/invite.jpg`, made by `game/rewards/make.mjs` from `shoot.js`, function `invite()`.
+
+**What is wrong.** The picture on the card that invites the child into the studio was taken before each balloon kept its own colour. It shows a cream balloon behind Aunt Mabel, and the studio has no cream balloons.
+
+**The decision.** The picture is taken again from the studio as it now is, after item 1, so that it also shows the record player on the table and no bookcase. The sample party (`sampleWorld()` in `levels/7-party-studio/core.js`) is not changed, because the checks use it too.
+
+**The exact change.** No code changes. After item 1 is proved, run from `game/rewards/`: `NODE_PATH=$(npm root -g) node make.mjs invite.jpg`. It writes only `invite.jpg`, 800 by 450.
+
+**Fallback.** If the new picture still shows a cream balloon, the cause is in the room and not in the picture: stop, and report which balloon place it is; do not paint over it. If the record player cuts the right edge of the picture badly at this picture's wider view, leave it; the picture is of the party and not of the record player.
+
+**Proof.** Open the new `invite.jpg` at full size: every balloon is violet, the eight faces are whole, and the file is 800 by 450. Then one picture of the invitation card in the game (the first screen of the studio) showing the new picture. A release must send the `rewards` folder to Cloudflare's KV again, as the usual routine does.
+
+### 3. The gift tags on the house map look smudged
+
+**File and place.** `game/game.css`, the rule `.plate.ostag` (lines 18 and 19).
+
+**What is wrong.** The shared rule `.plate` (`level-kit/press.css`, line 38) gives every plate the dark shadow that white words on a picture need. A gift tag has dark words on a yellow or brown face, so the same shadow lies under dark letters and smears them. The shared file is right for its own purpose and is not changed.
+
+**The exact change.** Add `text-shadow: none;` to the rule `.plate.ostag`. It then holds for open, played and locked tags alike. Nothing else in the rule changes.
+
+**Fallback.** None is needed. If the words still look soft afterwards, report it with an enlarged picture; do not change the font or its size.
+
+**Proof.** One picture of the house map by day with at least one played tag, one open tag and one brown tag that is not open yet, and one of the finished map at night. From each, a part enlarged three times that shows "Cake Smuggler" and "Surprise Countdown": the letters have clean edges and no dark blur round them. In the browser, the computed `text-shadow` of every `.plate.ostag` reads `none`.
+
+### 4. The finished map still asks the child to click a tag "to do that job"
+
+**File and place.** `game/game.js`, the list of words `W` (line 59 onwards) and the function `florence(list, rec)` (line 91).
+
+**What is wrong.** When all six jobs are done, Florence's sentence on the map is still W4: "Click a gift tag with a yellow face to do that job. You can do any job you have already done again." Its first half speaks as if jobs were still waiting, and "with a yellow face" tells nothing any more, because every tag is yellow.
+
+**The decision.** The finished map gets a sentence of its own, W4b, from the writer. It is said whenever every one of levels 1 to 6 is in the list of played levels and the sentence about Nook telling Dad (W5) does not apply. W5 stays in front, as now: when Nook holds enough clues it still names the job that gave the most, which is the most useful thing to try again. W5's last words, "or you can go on", are left as they are; nobody reported them, and on a finished map the three choices are one click away.
+
+**The exact change.** Add `done: '<the writer's W4b, word for word>'` to `W`. In `florence()`, replace the last line `return W.waiting;` by `return [1, 2, 3, 4, 5, 6].every((i) => list.includes(i)) ? W.done : W.waiting;`. Nothing else changes; the three places that call `florence(played, rec)` then all say the right sentence.
+
+**Fallback.** Until the writer's sentence exists, this item is not built and W4 stays. The builder does not write a sentence to stand in. If the writer's sentence takes three lines in Florence's band at 1280 by 720, it stays whole: the band already holds three lines beside the robot.
+
+**Proof.** Two pictures of the map: one with every job done and Nook holding no clues or few, where the band shows W4b; one with a job still waiting, where the band still shows W4. One read of the band's words on a finished record where Nook holds enough clues, which must still be W5. Then `game/play.mjs` for the ending passes, and `game/part2-check.mjs` passes; if a check there expects W4 on the finished map, the expected sentence is changed to W4b and nothing else.
+
+### Left out of this plan
+
+- **"Every game: Florence's band is empty behind the three choices and the replay question"** belongs to the shared folder `explorer/` and to another agent.
+- **"Still to build"** is not a fault.
+- The older points under "Operation Surprise (game 9)" further down `FUTURE-UPDATES.md` (the night map's "Nook tells Dad at 12", the ending where Dad knew, the cabinet in Cake Smuggler and the others) were not part of this task.
+- Sound, the voice, pace and the smoothness of movement need a person and are not repaired here.
+
+### Words needed
+
+| Id | Where it shows | What it must say | Limit |
+| --- | --- | --- | --- |
+| W4b | Florence's band on the house map, when all six jobs are done and W5 does not apply. It replaces W4 there. | That every job is done, and that the child can click any gift tag to do that job again in a different way. It must not say "yellow face", must not speak of jobs still to do, and must say "click". Florence is sure of herself. | 22 words, in one or two full sentences |
+
+No other item needs a new or changed sentence.

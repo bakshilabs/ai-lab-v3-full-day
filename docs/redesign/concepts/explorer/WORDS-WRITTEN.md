@@ -126,7 +126,7 @@ Each id ends with the mission’s id from section 1.3 of the plan. Eco Town’s 
 > Read this aloud
 
 **W-speak-pause.** While reading.
-> Pause
+> Pause the reading
 
 **W-speak-on.** Paused.
 > Carry on reading
@@ -234,3 +234,11 @@ Each id ends with the mission’s id from section 1.3 of the plan. Eco Town’s 
 
 **W-sh-replay-plain.** The replay question where there is only a badge and a postcard to keep.
 > Do you want to play the whole mission again from the beginning? Your badge and your postcard will be kept.
+
+## Small faults additions (30 December 2026)
+
+**W-choices-say.** Florence’s band, while the three choices of a finished mission are up.
+> You have finished this mission. Now you can choose what to do next.
+
+**W-speak-pause.** Under the pointer on the round speaker button while it reads. It takes the place of “Pause”.
+> Pause the reading

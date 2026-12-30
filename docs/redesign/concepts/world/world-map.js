@@ -82,6 +82,7 @@ const view = (k, A, B) => { const e = smooth(k), f = smooth(clamp(k * 1.25)); re
 let lastT = 0;
 s.tick = (t) => { const dt = lastT ? Math.min(0.25, t - lastT) : 0; lastT = t; world.tick(t); a.tick(t, dt);
   if (HOLD !== null) riseT = HOLD; else if (riseT < RISE) riseT += dt;
+  if (!going) { const up = riseT >= RISE; for (const id in signs) if (id !== from) signs[id].hide = !up; intro.hide = !up; }   // while the camera rises only the sign of the town the child came from shows; the others would slide under the band and the picture's edge
   if (!dive) { const v = view(riseT / RISE, START, MAP); Object.assign(s, seen(v)); }
   else { dive.t += dt; const v = view(dive.t / 0.8, dive.from, dive.to); Object.assign(s, v); if (dive.t >= 0.8 && !dive.went) { dive.went = true; leave(dive.id); } }
   if (k3) k3.tick(t, dt, $('view').clientWidth, $('view').clientHeight); };

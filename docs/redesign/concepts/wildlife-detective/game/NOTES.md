@@ -488,3 +488,25 @@ A world saved before this work opens unchanged (checked at both sizes in the pic
 - Through the camera of L4 the deer stands close with its back to the child.
 - The Hide fills about a quarter of the picture at L1.
 - Movement and sound have not been judged by a person.
+
+## Small faults carried out (30 December 2026)
+
+(The section "Small faults: repair plan (30 December 2026)" at the end of `PROUD-PLAN.md`. The one new sentence is copied from `PART-2-WORDS-WRITTEN.md`.)
+
+1. **The owl on its stump: done, but it is not enough at one place.** All the plan's first values are kept: the stump at `[-2.4, 0.3, 0.5]`, the camera's point 1.5 units up at night, `rest(8)`. The stump answers a click by itself with the small shake. Through the cameras of L2, L3, L4, L5 and L6 the owl is whole, 36 pixels or more from the top, 272 pixels tall or more at 1280, and plain to name. **At L1 a hazel stands between the camera and the owl and hides more than half of it, and the owl is seen from behind.** The plan's third fallback (moving the stump towards `z + 1.1`) was worked out on paper and not used: at every step the stump stays behind the same hazel, seen from that camera. In the wide view at night the owl is 28 pixels tall at 1280 and stands dark against the trees. `dropHome` also empties the home's group now, so that a stump that was taken away no longer answers a click.
+2. **Day animals: done.** The kingfisher sits by turns on its post and on the top of its bank. The flight to the bank takes about two seconds and does not pass the Hide. The log pile and the second gravel shallows were left as they are, as the plan says.
+3. **The night photograph: done, with two differences in the script.** `creative-play.mjs` puts the third camera at L3 and waits for the owl, at most forty times. It presses ten pixels lower than for L2, because L3 is far off and the glowing square lies lower than the camera's own middle. It also waits until the owl's head is still.
+4. **Question 3 without lamps: done.** The slip says "Buoy 3: Good." and the hint is `Q3-hint-b`. The style sheet needed no change, because the slip kept no room for the lamps. Neither check script looked for lamps in question 3.
+5. **The postcard: done with the first value** (`-15,17.4,1.3`). `postcard.jpg` and `postcard-s.jpg` were made again. `explorer/passport/ready.mjs` keeps no size or mark of the pictures, so nothing is to be made again there.
+6. **The row of temperatures: done.** As the result opens, five marks stand over five tubes and nothing was wrong. After "Take another sample" at the Upper Riffle there were six marks over six tubes, so the counts agreed, but the two marks of that place ran into each other ("14°14°") and failed the plan's own proof. The plan's remedy was therefore used: only the newest mark of each place is shown (`showRackSigns` in `levels/3-rain-on-the-river/level.js`). The two always show the same warmth. The speech box was not changed.
+7. **The water's black blotches: left, as the plan says.**
+
+**What was checked** (in the cloud copy, on software 3D, without the glow, painting one frame in twenty)
+
+- The game's own play at 1280 by 720: every level from 0 to 7 was played with no problems and no page errors, in two joined parts. Level 0 to level 4 were one record. Levels 5 to 7 were played from a record in which levels 0 to 4 are done, and ended with 100 discoveries. Some runs were stopped by the machine's shortage of memory or by the two-hour limit and were made again.
+- `creative-play.mjs`: at 1366 by 768 every check passed up to and including "Start again"; the browser page was then lost, before the last picture, the replay question. At 1280 by 720 every check passed up to the night photograph, where the two-hour limit stopped it; the rest (leaving, coming back, the album, day again, "Start again" and the replay question) was played from a ready-made reserve with no faults.
+- `quiz-check.mjs` with the full record at both sizes: no screen with a fault and no page errors. It still prints that question 1 shows a mark before the answer (3 screens at each size). Question 1 was not touched.
+- The owl, the kingfisher, the log pile, the deer by day, the reveal and the rack were each opened by themselves: no page errors.
+- `levels/3-rain-on-the-river/play.mjs` made no picture in about half an hour. It seems to wait at the instruction pages that now open its level. It was not repaired; the game's own play covers that level.
+
+**Contact sheet:** `pictures/small-faults-r1/sheet.jpg`. The plays are in the folders beside it.

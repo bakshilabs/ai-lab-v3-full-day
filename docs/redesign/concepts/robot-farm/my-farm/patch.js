@@ -33,6 +33,8 @@ export const RUN_SPEED = 2.4;
 export function makePatch({ emblem = null } = {}) {
   const s = farmScene(10, { half: 16, centre: [-30, 0, 19.6] }); s.still = true;
   const farm = buildFarm(s, { season: 'summer', time: 10, emblem, near: [-30.6, 19.5] }); farm.setClock(10, 0);
+  // the farm's own flat painted shade would cut through the ground that is laid here as a dark band, so it is hidden in this page only (PROUD-PLAN.md, small faults, item 1)
+  s.scene.traverse((o) => { if (o.isMesh && o.material && o.material.color && o.material.color.getHexString() === '10202a' && o.scale.x === 13) o.visible = false; });
   const Y = farm.ground, LIFT = 0.2, inSlab = (x, z) => x > XW - 2.6 && x < -21.6 && z > ZTOP - 1.9 && z < 25.5, GY = (x, z) => Y(x, z) + (inSlab(x, z) ? LIFT : 0);
   const sunDir = s.sun.position.clone().sub(s.sun.target.position).normalize(), SUN = s.sun.intensity;
 
@@ -40,7 +42,7 @@ export function makePatch({ emblem = null } = {}) {
   const Z0 = ZTOP - 1.9, Z1 = 25.5, ZC = (Z0 + Z1) / 2, tiltAt = (x) => { const g = group(s.g, x, GY(x, ZC), ZC); g.rotation.x = Math.atan2(GY(x, Z0 + 0.01) - GY(x, Z1 - 0.01), Z1 - Z0); return g; };
   const MUD = mat('#3b2716', { tex: 'earth', rough: 0.22, bump: 1.4, env: 1.9 });
   { const sun = mat('#80593a', { tex: 'soil', rough: 0.93, bump: 3.4, env: 0.8 }), wet = mat('#4a3220', { tex: 'soil', rough: 0.5, bump: 2, env: 1.4 });
-    const third = (x0, x1, m) => box(tiltAt((x0 + x1) / 2), 0, -0.1, 0, x1 - x0, 0.1, Z1 - Z0, m, { tile: 0.9, cast: false }); third(XW - 2.6, XW + 7.2, wet); third(XW + 7.2, -21.6, sun); }
+    const third = (x0, x1, m) => box(tiltAt((x0 + x1) / 2), 0, -0.1, 0, x1 - x0, 0.1, Z1 - Z0, m, { tile: 0.9, cast: false }); third(XW - 2.6, XW + 3.6, sun); third(XW + 3.6, XW + 7.2, wet); third(XW + 7.2, -21.6, sun); }
   const MZ0 = ZTOP - 0.7, MZ1 = 23.3, MW = 3.6 + 2 * 0.85, MD = MZ1 - MZ0;
   const alpha = canvasTex(256, 256, (x) => { x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256); x.filter = 'blur(5px)'; x.fillStyle = '#fff'; const px = (u) => u / MW * 256, inner = px(0.6), pz = 0.6 / MD * 256; x.beginPath();
     for (let i = 0; i <= 40; i++) x.lineTo(inner + (Math.sin(i * 0.9) * 0.5 + hash(i, 61) - 0.5) * px(0.5), i / 40 * 256);
@@ -63,7 +65,7 @@ export function makePatch({ emblem = null } = {}) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(cx + sunDir.x / sunDir.y * H, gy + H, cz + sunDir.z / sunDir.y * H); m.castShadow = true;
     m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5, side: THREE.DoubleSide }); s.g.add(m); SHADE.m = m; SHADE.x0 = m.position.x;
     const wash = canvasTex(256, 256, (x) => { x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256); x.filter = 'blur(9px)'; x.fillStyle = '#fff'; crown(x, false); x.filter = 'none'; }, { clamp: true, data: true });
-    const g = group(s.g, cx, GY(cx, cz), cz); g.rotation.x = Math.atan2(GY(cx, Z0 + 0.01) - GY(cx, Z1 - 0.01), Z1 - Z0); const wp = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: '#1d4a4e', transparent: true, opacity: 0.2, alphaMap: wash, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); wp.rotation.x = -Math.PI / 2; wp.position.y = 0.008; g.add(wp); }
+    const g = group(s.g, cx, GY(cx, cz), cz); g.rotation.x = Math.atan2(GY(cx, Z0 + 0.01) - GY(cx, Z1 - 0.01), Z1 - Z0); const wp = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: '#1d4a4e', transparent: true, opacity: 0.3, alphaMap: wash, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); wp.rotation.x = -Math.PI / 2; wp.position.y = 0.008; g.add(wp); }
 
   // the farm's own crops and bean canes that would stand among the two rows of things, or between them and the camera, are folded away, in this page only.
   // The farm merges its still parts into a few meshes, so their triangles are found by where they lie (as Weed Hunt does with the beans). The flat pool of the
@@ -215,7 +217,7 @@ export function makePatch({ emblem = null } = {}) {
   const camNow = () => { const b = camFn(); if (!camFrom || camK >= 1) return b; return { eye: mix(camFrom.eye, b.eye, camK), at: mix(camFrom.at, b.at, camK), fov: camFrom.fov + (b.fov - camFrom.fov) * camK }; };
   const lookFrom = (name, sec = 1.6) => { camFrom = camNow(); camFn = typeof name === 'function' ? name : name === 'row' ? rowPose : buildPose; if (!sec) { camK = 1; return Promise.resolve(); } camK = 0; return tw(sec, (k) => { camK = ease(k); }); };
   const fill = new THREE.HemisphereLight('#fff3d6', '#b89a72', 0); s.g.add(fill);
-  s.camera = (c) => { const v = camNow(), high = Math.min(1, Math.max(0, (v.eye[1] - v.at[1] - 1.5) / 3)); fill.intensity = 3.4 * high * dimK; s.sun.intensity = SUN * dimK * (1 - 0.15 * high); if (farm.oak) farm.oak.visible = v.eye[1] - v.at[1] < 9 && !v.noOak; const f = v.fov * Math.PI / 180; c.fov = c.aspect >= 1.9 ? v.fov : 2 * Math.atan(Math.tan(f / 2) * 1.9 / c.aspect) * 180 / Math.PI; c.near = 0.05; c.far = 900; c.position.set(...v.eye); c.lookAt(...v.at); };
+  s.camera = (c) => { const v = camNow(), high = Math.min(1, Math.max(0, (v.eye[1] - v.at[1] - 1.5) / 3)); fill.intensity = 1.9 * high * dimK; s.sun.intensity = SUN * dimK; if (farm.oak) farm.oak.visible = v.eye[1] - v.at[1] < 9 && !v.noOak; const f = v.fov * Math.PI / 180; c.fov = c.aspect >= 1.9 ? v.fov : 2 * Math.atan(Math.tan(f / 2) * 1.9 / c.aspect) * 180 / Math.PI; c.near = 0.05; c.far = 900; c.position.set(...v.eye); c.lookAt(...v.at); };
 
   // ---- what can be pressed, and what is under the pointer ----
   let glowing = null, over = null, marks = [];

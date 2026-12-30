@@ -90,6 +90,7 @@ const hum = (() => { let ac = null, g = null; addEventListener('pointerdown', ()
 // ---- the farmyard at 6:30 -------------------------------------------------------------------------------------------------------------------------
 // the play camera is the farm's settled camera of the opening (farm/README.md), unchanged
 const PLAY = { eye: [7.55, 1.15, -15.3], at: [-7, 1.75, -15.6], fov: 40 };
+const BRIEF_VIEW = { eye: PLAY.eye, at: [-7, -0.5, -15.6], fov: PLAY.fov };   // while the briefing card shows, the camera looks lower, so that Pip's and Nell's faces stand above the card
 const FLAG_VIEW = { eye: [7.55, 2.0, -15.3], at: [-5.0, 3.3, -4.0], fov: 40 };   // turned to the flagpole at the barn's corner, with the yard under it
 let PIP_TURN = 0;
 const LAND_AT = [-7, 4.9, -14.4];                         // during the landing the camera looks up a little, to the taxi coming down and the barn's clock
@@ -247,7 +248,7 @@ function landingTick(dt) { const L = J.TIMES.land, veil = $('veil'), tx = F.taxi
   else { tx.group.visible = false; hum(0, 1); flyOffT = null; } }
 // (PART-2-PLAN.md section 4) the mission briefing stands over the farmyard once in each attempt, and only when the opening is played from its start. Until its
 // button is pressed the band is out of sight, nothing in the yard can be pressed and the tomato has no ring; the yard goes on living behind it
-async function arrived() { settle(); step = 'brief'; say([]); await briefing({ id: 'robot', text: REWARDS.briefing }); live(); }
+async function arrived() { settle(); step = 'brief'; say([]); const b = briefing({ id: 'robot', text: REWARDS.briefing }), on = document.body.dataset.brief === 'on'; if (on) camTo(BRIEF_VIEW, 0.6); await b; if (on) await camTo(PLAY, 0.6); live(); }
 function settle() { landT = -1; F.s.at = [...PLAY.at]; const v = $('veil'); if (v) v.style.opacity = '0'; F.taxi.door(1); flyOffT = -1.4; }     // the taxi waits 1.4 seconds with its door open
 function live() { step = 'tomato';
   say(W.meet); item('basket-tomato').on = true; counts.firstAfterLanding = Math.round((J.TIMES.land - 1.6) * 10) / 10; counts.flyToYard = Math.round((J.TIMES.hand + J.TIMES.land) * 10) / 10; window.farm.ready = true; }

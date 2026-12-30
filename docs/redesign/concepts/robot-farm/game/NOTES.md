@@ -311,3 +311,22 @@ The section "Part 2 stage 2: My Robot Farm" of `PROUD-PLAN.md` was carried out o
 **Seen in the pictures, and left.** On a card for a tie only one of the two equally close examples is shown, without its tag, as before. In Weed Hunt the dashed rings lie over Digby's card; that file was not changed. The invitation's picture was not made again, so it does not show the larger flags.
 
 **Checks.** `creative-play.mjs` passed whole at 1280 by 720 with 0 problems (`pictures/part2-stage2-r1/play-1280/`). At 1366 by 768 (`play-1366/`) every tool, run and card passed, and then the script missed the sign on the swaying farm map, a fault of the script; it now looks the sign up again before each move, and part 3 was played again and passed with 0 problems (`play-1366-part3/`). No run had a page error or a missing file. The contact sheet is `pictures/part2-stage2-r1/sheet.jpg`. The plays ran with `--plain --gap=2000`, so there is no glow in the pictures. Sound and smooth movement have not been judged by a person. `my-farm` is now in the folders that `games/ecotown/build.mjs` copies (another agent added it).
+
+## Small faults carried out (30 December 2026)
+
+The section "Small faults: repair plan (30 December 2026)" of `PROUD-PLAN.md` was carried out. No shared folder was changed.
+
+1. **The shaded side of My Robot Farm's patch: done,** with the plan's first values. All four changes are in `my-farm/patch.js`. The average of the blocks at the start, before and after:
+
+   | Block | 1280 before | 1280 after | 1366 before | 1366 after |
+   |---|---|---|---|---|
+   | Shade, south of the robot | 25.3 | 56.4 | 21.4 | 52.0 |
+   | Shade, where the band lay | 19.0 | 50.9 | 18.6 | 50.5 |
+   | Sun | 72.5 | 66.4 | 71.3 | 65.3 |
+   | Mud | 46.8 | 43.4 | 45.5 | 42.4 |
+
+   Every figure is inside the target, the blue-black band is gone and the eastern third still turns to mud. One straight edge is still there, and it is not the shade: south of the mud sheet the wet soil is laid down to the edge of the picture, so a dark strip with two straight sides lies there. Its eastern side was there before; its western side now meets dry soil. It was left, because it needs a design decision.
+2. **The card for a tie: done.** It shows three pictures, a tag at each example, the writer's title over both examples, and three rings. One word was added to the plan's style: `width: max-content` for the tie card, because without it the browser held the card at 736 pixels and the sentence at 180. The card is now 856 pixels wide and the sentence has its 300, as the plan says. The title is 272 pixels wide and stays on one line. The other three cards are as before.
+3. **The briefing card in the opening: done with the fallback.** With -0.3 the card began about 6 pixels below Pip's mouth at 1280 by 720, which is less than the 8 the plan asks for, so `BRIEF_VIEW` looks at -0.5. The distance is now about 16 pixels, and the lens on Pip's head and Nell's whole face stand in the picture at both sizes. After the press the yard is where it was, and an opening that starts at a later step has no card and does not move.
+
+**Checks.** `creative-play.mjs` has new checks for the pictures, tags, title and rings of each card. At 1366 by 768 it passed whole with 0 problems (`pictures/small-faults-r1/creative-1366-1/`). At 1280 by 720 parts 1 and 2 passed, and then the browser ran out of memory in part 3 (`creative-1280-1/`); part 3 was played again and passed with 0 problems (`creative-1280-part3-1/`). `play.mjs` played the whole game at 1280 by 720, one level after another from one saved memory, with 0 problems (`whole/`). No run had a page error. `creative-play.mjs` also found no missing file; `play.mjs` does not look for missing files here. The plays ran without glow. The single pictures are in `places/`, and the contact sheet is `pictures/small-faults-r1/sheet.jpg`. `pictures/state.json` was put back as it was. Sound and smooth movement have not been judged by a person.

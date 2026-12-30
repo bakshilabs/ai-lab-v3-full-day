@@ -41,10 +41,13 @@ function dressLantern(l) { const [body] = l.children; l.scale.setScalar(0.8); bo
 export function makeStudio(colour = 'teal') {
   const s = newScene(60), house = buildHouse(s, { hour: HOURS.party, open: 'none', colour }), folk = buildFolk(house.root, { colour }), eye = W(...VIEW.eye), at = W(...VIEW.at);
   Object.assign(s, { eye: eye.toArray(), at: at.toArray(), fov: VIEW.fov, still: true, minAspect: 1.7 });
-  house.slideBookcase(1, 0); if (house.van) house.van.visible = false; for (const th of Object.values(house.threads || {})) th.set(false);
+  house.slideBookcase(1, 0); house.bookcase.visible = false;   // from the doorway its dark end would fill the right edge of the picture
+  if (house.van) house.van.visible = false; for (const th of Object.values(house.threads || {})) th.set(false);
   house.dress({ bunting: true, balloons: false, plates: true, lanterns: true, cake: 5, candles: false });
   const [bunting, , plates, lanterns] = house.party.children, tb = house.things.partyTable; for (const c of tb.children) if (c.isGroup) c.visible = false;   // the chairs are away
   bunting.position.y = 0.9; const cakeY = house.cake.root.position.y, cq = W(28.0, 31.0); house.cake.root.position.set(cq.x, cakeY, cq.z);
+  // the old record player stands at half size on the table's east end, right of the cake, because its place on the floor is outside the picture; its horn is the cone, the last child
+  const player = house.things.recordPlayer, horn = player.children[player.children.length - 1], pq = W(29.6, 31.0); player.position.set(pq.x, cakeY, pq.z); player.scale.setScalar(0.5); player.rotation.y = Math.PI * 1.85;
   // the ten sugar flowers sit on the side of the cake that is seen from the doorway, so that each click on the ring shows a new flower
   { const front = W(28, 30).sub(W(28, 31)).normalize(), right = W(29, 31).sub(W(28, 31)).normalize(); house.cake.flowers.forEach((q, i) => { const tier = i < 5 ? 0 : i < 8 ? 1 : 2, k = i - [0, 5, 8][tier], n = [5, 3, 2][tier], t = (k - (n - 1) / 2) * [0.21, 0.24, 0.26][tier], y = q.position.y; q.position.copy(front).multiplyScalar([0.56, 0.42, 0.29][tier]).addScaledVector(right, t).setY(y); }); }
   const own = (c) => new THREE.MeshLambertMaterial({ color: c }), mats = { bunting: own(PARTY[colour]), cloth: own(PARTY[colour]) };
@@ -87,7 +90,9 @@ export function makeStudio(colour = 'teal') {
     duck() { dark = 1; light(); for (const id of CAST) { const p = folk[id]; move[id] = (move[id] || 0) + 1; p.show(id === 'teddy' && w.guests.teddy.in); } if (w.guests.teddy.in) { const p = folk.teddy; p.pose('stand').expr('shh'); p.root.position.y = home.teddy - 0.48 + PEEK; } },
     spring() { dark = 0; light(); return Promise.all(CAST.filter((id) => w.guests[id].in).map((id) => { person(id); return rise(id, true); })); },
     get dark() { return dark; } };
-  s.tick = (t, dt) => { house.tick(t, dt); folk.tick(t, dt); balloons.forEach((g, i) => (g.userData.bob.position.y = Math.sin(t * 1.2 + i) * 0.06)); if (w.helpers.music === 'player' && house.disc) house.disc.rotation.y += dt * Math.PI * 2 / 1.8; for (const f of api.tickers) f(t, dt); }; api.tickers = [];
+  s.tick = (t, dt) => { house.tick(t, dt); folk.tick(t, dt); balloons.forEach((g, i) => (g.userData.bob.position.y = Math.sin(t * 1.2 + i) * 0.06)); if (w.helpers.music === 'player' && house.disc) house.disc.rotation.y += dt * Math.PI * 2 / 1.8;
+    horn.scale.setScalar(w.helpers.music === 'player' ? 1 + 0.06 * Math.abs(Math.sin(t * Math.PI / 0.84)) : 1);   // the horn swells in time with the tune while the record player is the one that plays
+    for (const f of api.tickers) f(t, dt); }; api.tickers = [];
   // everything else in the room is a toy as well
   api.toys = [[house.cake.root, 'pan'], [house.things.recordPlayer, 'pan'], [house.things.cabinet, 'pan'], [plates, 'jar'], ...balloons.map((g) => [g, 'balloon']), ...lanterns.children.filter((l) => l.isGroup).map((l) => [l, 'lamp']), ...flags.map((f) => [f, 'plant'])];
   api.write(w); return api; }

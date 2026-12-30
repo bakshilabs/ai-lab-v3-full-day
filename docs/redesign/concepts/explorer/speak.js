@@ -64,7 +64,7 @@ function press(rec) { if (now && now.rec === rec) { look(); if (now) { now.on = 
   stopReading(); const items = collect(rec.read); if (!items.length || !canRead()) return; now = { rec, items, i: 0, on: true, watch: setInterval(look, 120) }; face(rec, 'pause'); tell(true); say(); }
 
 // ---- the button -----------------------------------------------------------------------------------------------------------------------------------------------
-const HORN = '<path d="M3.5 9.3h4L12.6 5v14l-5.1-4.3h-4z"/>', PIC = { read: `${HORN}<path d="M16 9.2a4 4 0 010 5.6M18.6 6.6a7.6 7.6 0 010 10.8"/>`, pause: '<path d="M8.4 5.5v13M15.6 5.5v13" stroke-width="4"/>', on: `${HORN}<path d="M16.4 8.6l5 3.4-5 3.4z" fill="currentColor"/>` };
+const HORN = '<path d="M3.5 9.3h4L12.6 5v14l-5.1-4.3h-4z"/>', PIC = { read: `${HORN}<path d="M16 9.2a4 4 0 010 5.6M18.6 6.6a7.6 7.6 0 010 10.8"/>`, pause: `${HORN}<path d="M16.6 8.6v6.8M20.6 8.6v6.8" stroke-width="2.6"/>`, on: `${HORN}<path d="M16.4 8.6l5 3.4-5 3.4z" fill="currentColor"/>` };
 function face(rec, state) { rec.state = state; const b = rec.btn; if (!b) return; b.dataset.speak = state; b.title = word(`W-speak-${state}`); b.setAttribute('aria-label', b.title); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${PIC[state]}</svg>`; }
 const ALL = new Set();
 function draw(rec) { const want = canRead(); if (want === !!rec.btn) return;

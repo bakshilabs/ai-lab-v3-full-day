@@ -35,12 +35,15 @@ async function check(name) { const r = await page.evaluate(() => { const vis = (
     const boxes = parts.flatMap((sel) => [...document.querySelectorAll(sel)].filter(vis).map((e) => ({ sel, e, r: e.getBoundingClientRect() })));
     const ov = (a, c) => a.r.left < c.r.right - 3 && a.r.right > c.r.left + 3 && a.r.top < c.r.bottom - 3 && a.r.bottom > c.r.top + 3; const clash = [];
     for (let i = 0; i < boxes.length; i++) for (let k = i + 1; k < boxes.length; k++) { const a = boxes[i], c = boxes[k]; if (a.e.contains(c.e) || c.e.contains(a.e)) continue; if (ov(a, c)) clash.push(`${a.sel}${a.e.dataset.i || ''} over ${c.sel}${c.e.dataset.i || ''}`); }
+    // a mark never stands alone: "Using the evidence" is beside it (game/PROUD-PLAN.md, "Small faults", item 1)
+    const alone = [...document.querySelectorAll('.ov-earlier .mark, .ov-sum .mark')].filter(vis).filter((e) => !e.previousElementSibling || e.previousElementSibling.textContent.trim() !== 'Using the evidence').length;
     const say = document.getElementById('say').innerText.trim(), bub = window.rescue.bubble();
-    return { next: nx.map((e) => e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30) || e.className), bad, covers, clash: [...new Set(clash)], say: say || (bub ? `(bubble) ${bub}` : ''), step: window.rescue.step, clock: window.rescue.clock() }; });
+    return { next: nx.map((e) => e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30) || e.className), bad, covers, clash: [...new Set(clash)], alone, say: say || (bub ? `(bubble) ${bub}` : ''), step: window.rescue.step, clock: window.rescue.clock() }; });
   if (r.next.length > 1) { console.log(`  [${name}] MORE THAN ONE next press:`, r.next); failed++; }
   if (r.bad.length) { console.log(`  [${name}] forbidden words:`, r.bad); failed++; }
   if (r.covers.length) { console.log(`  [${name}] the slip covers`, r.covers); failed++; }
   if (r.clash.length) { console.log(`  [${name}] overlaps:`, r.clash); failed++; }
+  if (r.alone) { console.log(`  [${name}] ${r.alone} marks without their label`); failed++; }
   if (!r.say) console.log(`  [${name}] nobody is speaking`);
   console.log(`  ${name}: step=${r.step} clock=${r.clock} next=${JSON.stringify(r.next)} say="${r.say.slice(0, 110)}"`); }
 const target = async (k, tries = 80) => { for (let i = 0; i < tries; i++) { const p = await page.evaluate((key) => window.rescue && window.rescue.targets[key], k); if (p) return p; await sleep(100); } throw new Error(`no target ${k}`); };

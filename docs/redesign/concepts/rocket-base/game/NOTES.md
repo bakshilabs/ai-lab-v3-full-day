@@ -366,3 +366,26 @@ All passed on 29 December 2026 at 1280 by 720, with no page errors.
 - The whole game, in two runs on one device record: the opening to Navigation Malfunction in `pictures/p2s3r1-whole-0-3/`, and Abort Drill to the end in `pictures/p2s3r1-whole-4-6/`.
 - `part2-check.mjs` passed all 130 checks at both sizes. `../base/discoveries-check.mjs` and `../base/model-check.mjs` passed too.
 - At 1366 by 768 only the changed places were opened, for the pictures. Sound, the voice, the pace of the alarms and smooth movement were not judged, and nothing was played on the built site.
+
+## Small faults carried out (30 December 2026)
+
+The last section of `PROUD-PLAN.md`, "Small faults: repair plan (30 December 2026)", in the cloud copy. No sentence was written and no shared file was changed. The pictures are in `pictures/small-faults-r1/` (the name the task gave, in place of `pictures/small-faults/`), with `sheet.jpg`.
+
+1. **The pad camera: done with the fallback.** With the first values both round windows were cut by the top edge, so the camera stands at `[-0.2, 0.9, 4.8, 36]`, with the ink frame round the hatch. The hatch is whole and a little over half the height of the picture, and the teal crew arm is at the left. The top edge still cuts a small piece off both windows. The plan's last fallback (the earlier view with only the frame) was tried as well and was not kept: it cuts the windows more, and the hatch is only about a third of the height. The point the camera looks at is now part of `PADCAM`.
+2. **The ring round Tick's checklist: done** with the first values.
+3. **"All six games finished" only when it is true: done.** The world far below shows the same finished games as the world map that follows.
+4. **An opened card grows at once under the pointer: done** with the first values. One line of the proof is not met: a second click on the large card does not close it. The code has never done that: it opens the same card again, and a click anywhere else closes it. This was left alone.
+5. **The small "No-Go" card on one line: done with the fallback** (a gap of 3 pixels). "No-Go" is 76 pixels wide, and not 72. A row of five cards, the longest that a morning can give, still ends 9 pixels past the right edge of the Evidence Wall. All its words can be read, and it covers nothing there. The words were not made smaller.
+6. **The mark under the rocket stands up: done** with the first values. Over the landing pad the teal ring can still be seen round it.
+
+### For a design agent to look at
+
+- The row of five decision cards (item 5).
+- Whether a second click should close an opened card in Navigation Malfunction (item 4). The opened wind map also stands a little behind the lower corner of the panel with the three switches, as it did before.
+
+### The checks
+
+- Passed at 1280 by 720 with no page errors: the samples of Navigation Malfunction, T-Minus 60 and the closing, T-Minus 60 with `--hatch-wait`, and the whole of the playground's `play.mjs`. `flight-check.mjs` passes and `flight.js` is unchanged.
+- The whole game at 1280 by 720, in three runs on one device record, with no page errors: the opening to Shake Test (`whole-0-3b/`), Navigation Malfunction (`whole-3/`), and Abort Drill to the world map (`whole-4-6/`). The first of these runs was stopped by hand near the end of Navigation Malfunction, because the slow machine had passed a step before the script looked for it; that level was then played again whole. The folder `whole-0-3/` holds an earlier run in which the browser crashed for want of memory during the opening.
+- `part2-check.mjs`: every check passed. Checks 3 and 6 first stopped because the browser crashed, and passed at both sizes when they were run again alone.
+- To let the plays finish on a very busy machine, the scripts' waits were made longer, and in most runs the 3D picture was drawn only while a screenshot was taken. This was done from outside; no play script was changed. Movement, glow, pace and sound were not judged, and nothing was played on the built site.

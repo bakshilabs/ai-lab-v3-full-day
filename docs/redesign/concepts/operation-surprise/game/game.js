@@ -61,6 +61,7 @@ const W = {
   countOn: 'Go on',                                                                                                       // E-count-on (PART-2-WORDS-WRITTEN.md)
   back: 'Back to the map of the house',                                                                                   // W3
   waiting: 'Click a gift tag with a yellow face to do that job. You can do any job you have already done again.',          // W4
+  done: 'Every job is done now. You can click any gift tag to do that job again in a different way.',                       // W4b
   tells: (job, n) => `Nook now holds enough clues to tell Dad if he asks. ${job} gave Nook the most, with ${n} clues. You can do that job another way, or you can go on.`,   // W5
   cakeFirst: 'The cake has to come in first. Please start with Cake Smuggler.',                                            // W6
   threeFirst: 'First the guests, the clue machine and the welcome voice all have to be seen to. Then we can get the house ready.',   // W7
@@ -91,7 +92,7 @@ const shelfOf = (rec) => (isObj(rec.party) && rec.party.forgot && has(6) ? [] : 
 function florence(list, rec) {
   const cards = shelfOf(rec);
   if (tellsDad(cards.length)) { const lv = biggest(rec); if (lv) return W.tells(LEVELS[FIELD_LEVEL[lv]].name, cardsOf(rec, lv).length); }
-  return W.waiting;
+  return [1, 2, 3, 4, 5, 6].every((i) => list.includes(i)) ? W.done : W.waiting;
 }
 // what a tag that is not open yet makes Florence say: W6 while the cake is not in, W7 while the three middle jobs wait, W8 while the half hour waits
 function lockedWords(i, list) { if (!list.includes(1)) return W.cakeFirst; if (![2, 3, 4].every((k) => list.includes(k))) return W.threeFirst; return W.countFirst; }

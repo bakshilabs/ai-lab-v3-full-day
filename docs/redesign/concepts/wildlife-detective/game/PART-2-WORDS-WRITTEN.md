@@ -301,3 +301,7 @@ Written for the "Words needed" section of `PART-2-PLAN.md`. Every text in a bloc
 
 **C-say-open** (replaces the earlier sentence). Florence’s band when the studio opens.
 > You can make homes round the pool and let animals in. Each animal stays where it finds the home it likes. Click a trail camera to look through it.
+
+## Small faults additions (30 December 2026)
+
+**Q3-hint-b**: Sounding sure does not show that an answer is right. We still need to check it.
