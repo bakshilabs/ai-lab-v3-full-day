@@ -4,7 +4,7 @@ Each build carries a version, the commit it was built from and the date. They sh
 
 ## Part 2, third stage: the brief's own changes inside Sky Routes, Rescue Crew, Rocket Base and Smart Port (30 December 2026)
 
-Released to both sites on 30 December 2026 by pull request PRNUM. It is the last stage of "Carry out the remainder of the brief" (owner, 27 December 2026), released under "Release it when you are ready". The plans of the other eight of games 1 to 12 name no such changes.
+Released to both sites on 30 December 2026 by pull request 37. It is the last stage of "Carry out the remainder of the brief" (owner, 27 December 2026), released under "Release it when you are ready". The plans of the other eight of games 1 to 12 name no such changes.
 
 - **Sky Routes:** Pilot Licence has the aeroplanes' way in (a place drones keep out of), a fourth ring and five wings as the flight score; Landing Pads has a market day, when the Depot is full; Thirty in the Sky has "Pause"; the third question is new (when a person needs to step in).
 - **Rescue Crew:** in Crisis Command the station clock now runs by itself, with "Pause" and "Carry on", a warning before a quarter of an hour ends, and a sentence when a slip closes without an answer. The sheets have speaker buttons.
