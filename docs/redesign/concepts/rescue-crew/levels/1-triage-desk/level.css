@@ -94,6 +94,7 @@
 .rc-thermo.big { font-size: 26px; bottom: 16px; }
 .rc-facts { position: absolute; left: 50%; top: 290px; transform: translateX(-50%); display: flex; gap: 14px; }
 .rc-fact { max-width: 380px; background: #fbf7ee; color: #1d2433; border-radius: 6px; padding: 10px 14px; font: 700 17px/1.35 var(--ui-body, system-ui), sans-serif; box-shadow: 0 2px 0 rgba(20, 28, 48, .18); }
+.rc-facts > .spk-corner { left: -40px; top: 0; }   /* the speaker button stands outside the first card */
 .rc-fact small { display: block; font-weight: 600; font-size: 15px; margin-top: 4px; color: #3a4a68; }
 .rc-known { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; }
 .rc-knowntitle { font-size: 18px; white-space: nowrap; }

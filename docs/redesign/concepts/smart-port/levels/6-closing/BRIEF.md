@@ -1,5 +1,7 @@
 # Level 6: the closing, "Lights on the water"
 
+**Changed on 29 December 2026 (Part 2, stage 3).** Section 7.4 of `../../game/PART-2-PLAN.md` replaces the question about the cold box that nobody plugged in. The three questions are now the three teams, the three messages and the three evenings, in that order.
+
 Read `../../DIRECTION.md` and `../../BUILDER-RULES.md` first, and then `../../../debrief/README.md` and `../../../discovery/README.md`. The words in quotation marks below are the working words for the child's screen. Use them exactly as written until the Sonnet 5.5 writer's words arrive, write none of your own, and show no note anywhere that says "trial" or "placeholder". This brief was revised on 14 December 2026 to agree with `docs/redesign/GAMES-7-12-UPDATE.md`; its Mission Debrief, its three questions and its fact card were redesigned then. About 5 minutes. Port 9107.
 
 ## What this level is for

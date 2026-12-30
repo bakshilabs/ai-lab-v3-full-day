@@ -13,6 +13,7 @@ import { DISCOVERIES } from '../../valley/discoveries.js';
 import * as record from '../../valley/record.js';
 import { triage, TRIAGE, clock, hm } from '../../valley/day.js';
 import { needCard, note, slip, sourceCard, openable, portrait, lamps } from '../../valley/cards.js';
+import { speakable } from '../../../explorer/speak.js';
 import { clickLevel } from '../../valley/click.js';
 import { SOUND } from '../../valley/valley-sound.js';
 import { alive } from '../../valley/alive.js';
@@ -331,7 +332,7 @@ async function showResult(res, first) { ST.step = 'result'; ST.showing = ST.trie
   if (first) { // the answers behind the question marks are learned when the crew arrives
     res.knownBefore = res.knownBefore || []; const learned = LETTERS.filter((k) => hasQ(k)); res.learned = learned; learned.forEach((k) => ST.known.add(k)); }
   rounds.hidden = false; if (!first) { rounds.replaceChildren(); res.R.reached.forEach((r) => addRound(r, res.shots[r.id])); }
-  facts.replaceChildren(...factsOf(res)); facts.hidden = false;
+  facts.replaceChildren(...factsOf(res)); facts.hidden = false; speakable(facts);
   known.replaceChildren(); if ((res.learned || []).length) { known.append(el('span', 'rc-knowntitle rc-on-picture', W.nowKnow)); const row = el('div', 'rc-knownrow'); for (const k of res.learned) row.append(drawCard(k)); known.append(row); known.hidden = false; } else known.hidden = true;
   if (ST.tries.length > 1 && ST.showing > 0) { firstSmall.replaceChildren(...ST.tries[0].R.reached.map((r) => { const i = el('img'); i.src = ST.tries[0].shots[r.id]; i.alt = ''; return i; })); firstSmall.hidden = false; } else firstSmall.hidden = true;
   // the record: the first result once, at the end of the first run, and the result on show

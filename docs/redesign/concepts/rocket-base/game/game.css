@@ -72,3 +72,6 @@ body.rb-gliding .plates, body.rb-gliding #corner, body.rb-gliding .view .press-c
 /* (PART-2-PLAN.md sections 8.3 and 10.1) while a shared sheet stands over the base map (the postcard and the badge, "My discoveries", the question of
    "Start a new game", the offer of the introduction) the picture holds only the base */
 body.rb-sheet #corner, body.rb-sheet .view > .press-corner, body.rb-sheet .plate.rbs, body.rb-sheet .plate.rbl { display: none !important; }
+
+/* (Part 2, stage 3 review) on the map Florence's speaker button stands where it stands in the levels' band, beside her sentence and not under her feet: the map shows no discovery glass, which is what lifts it there */
+.band .spk-flo { --spk-in: 10px !important; --spk-up: 54px !important; }

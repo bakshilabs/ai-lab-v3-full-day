@@ -15,7 +15,8 @@ import { beep, chime as chime0, jingle as jingle0 } from '../../../level-kit/sou
 import { B } from '../../../level-kit/blocks.js';
 import { buildDistrict, districtLook, applyLook } from '../../district/district.js';
 import { drone, emergencyDrone, heron, child, fleetColour } from '../../district/craft.js';
-import { groundAt, kindAt, PLACES, SITES, POINTS, HILL_HOMES } from '../../district/layout.js';
+import { groundAt, kindAt, PLACES, SITES, POINTS, HILL_HOMES, AREAS } from '../../district/layout.js';
+import { cellOf, cellMiddle, CELL } from '../../district/routes.js';
 import * as SKS from '../../district/sky-sound.js';
 const { hum, wind } = SKS;
 // No two loud sounds start at the same instant: when two would, the second waits a tenth of a second (LOOK-AND-FEEL-UPGRADE.md B5)
@@ -32,7 +33,8 @@ setPlace({ number: 3, town: 'Sky Routes', level: 'Pilot Licence', label: 'This i
 const W = {
   briefStep: 'Pilot Licence', brief: ['Drones in the sky today: 1. You are flying it.', 'The grandmother at the Hill Homes is waiting for her new glasses. Please fly them to the Hill Top green.'],
   takeOff: 'Take off', look: 'Look at the route', lookSay: 'The dashed line is the straight way to the Hill Top green. Click a yellow ring to see what is there.',
-  haz: { towers: 'These towers are very tall, so a drone must fly round them or over them.', people: 'People are on the square, and a low drone sounds loud to them.', hospital: 'An emergency drone can take off from this roof at any time.' },   // the six new sentences are game/PART-2-WORDS-WRITTEN.md's
+  haz: { towers: 'These towers are very tall, so a drone must fly round them or over them.', people: 'People are on the square, and a low drone sounds loud to them.', hospital: 'An emergency drone can take off from this roof at any time.', planes: 'Aeroplanes come in to land over this meadow, so drones keep out of their way.' },   // the sentences of the look, the way in and the wings are game/PART-2-WORDS-WRITTEN.md's
+  warnPlanes: 'You are in the aeroplanes’ way in. Climb higher or turn away.', wings: 'Your five wings', planesNone: 'You kept out of the aeroplanes’ way in.', planesIn: 'You flew through the aeroplanes’ way in.',
   fly1Step: 'Fly to the Hill Top green', fly1: 'You have the drone. The yellow light shows where to land.', nearly: 'Nearly there. Fly over the yellow ring.',
   landStep: 'Land gently', land: 'Hold the button to come down. Let go to slow down. Touch the pad slowly.', comeDown: 'Come down',
   emergency: 'An emergency drone is taking off from the hospital. Keep out of its way.', stay: 'Let us stay over the town.',
@@ -94,6 +96,22 @@ const floorAt = (x, z) => Math.max(groundAt(x, z) + 3, roofAt(x, z) + 2);
 // the three places with people under them
 function peoplePlace(x, z) { const [c, r] = sq(x, z); if (c >= 14 && c <= 16 && r >= 7 && r <= 9) return 'square'; if (c >= 8 && c <= 9 && r >= 13 && r <= 14) return 'school';
   if (c >= 2 && c <= 7 && r >= 4 && r <= 6 && !(c >= 4 && c <= 5 && r >= 5 && r <= 6)) return 'homes'; return null; }
+
+// ---- the restricted area: the aeroplanes' way in (game/PART-2-PLAN.md, section 5.1, stage 3) -------------------------------------------------------
+// the two cells of AREAS.planes over the meadow. Three marker boards in orange and white stripes stand on the ground at the west end and three at the east end;
+// the drone is in the way in when it is over one of the two cells and lower than 30
+const WAYIN = { x1: Math.min(...AREAS.planes.map(([i, j]) => cellMiddle(i, j)[0])) - CELL / 2, x2: Math.max(...AREAS.planes.map(([i, j]) => cellMiddle(i, j)[0])) + CELL / 2, z: cellMiddle(...AREAS.planes[0])[1] };
+const inWayIn = (x, y, z) => { const [i, j] = cellOf(x, z); return y < 30 && AREAS.planes.some(([a, b]) => a === i && b === j); };
+for (const x of [WAYIN.x1 + 0.5, WAYIN.x2 - 0.5]) for (const dz of [-CELL / 2 + 1, 0, CELL / 2 - 1]) { const y = groundAt(x, WAYIN.z + dz), g = new THREE.Group(); g.position.set(x, y, WAYIN.z + dz); s.g.add(g);
+  for (let k = 0; k < 4; k++) B(g, 0, 0, 0.22, 1.2, k * 0.4, 0.4, k % 2 ? '#fbfbf6' : '#ff8a2a', { raw: true }); }
+// the way in drawn in the air, so that it can be seen from every side (game/PROUD-PLAN.md, Part 2 stage 3, item 1): a pale orange floor, four faint walls 30 high, a frame along the top and striped corner posts
+{ const w = WAYIN.x2 - WAYIN.x1, d = CELL, top = 30, wx = (WAYIN.x1 + WAYIN.x2) / 2, wayG = new THREE.Group(); wayG.position.set(wx, groundAt(wx, WAYIN.z), WAYIN.z); s.g.add(wayG);
+  const pale = (opacity) => new THREE.MeshBasicMaterial({ color: '#ff8a2a', transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }), orange = new THREE.MeshBasicMaterial({ color: '#ff8a2a' }), white = new THREE.MeshBasicMaterial({ color: '#fbfbf6' });
+  const put = (geo, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; wayG.add(m); return m; };
+  put(new THREE.PlaneGeometry(w, d), pale(0.22), 0, 0.3, 0).rotation.x = -Math.PI / 2; const wall = pale(0.10);
+  for (const k of [-1, 1]) { put(new THREE.PlaneGeometry(w, top), wall, 0, top / 2, k * d / 2); put(new THREE.PlaneGeometry(d, top), wall, k * w / 2, top / 2, 0, Math.PI / 2);
+    put(new THREE.BoxGeometry(w + 0.5, 0.5, 0.5), orange, 0, top, k * d / 2); put(new THREE.BoxGeometry(0.5, 0.5, d + 0.5), orange, k * w / 2, top, 0);
+    for (const j of [-1, 1]) for (let i = 0; i < 6; i++) put(new THREE.BoxGeometry(0.5, 5, 0.5), i % 2 ? white : orange, k * w / 2, i * 5 + 2.5, j * d / 2); } }
 
 // ---- the people of this level ------------------------------------------------------------------------------------------------------------------
 const P0 = town.people, granny = P0.grandmother, crewMan = P0.crew[1];
@@ -203,6 +221,9 @@ const INK = '#1f2a44';
 const arrow = (deg, colour = INK) => `<svg viewBox="0 0 30 30" style="transform:rotate(${deg}deg)"><path d="M4 15h20M15 6l9 9-9 9" fill="none" stroke="${colour}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const droneSvg = (colour, w = 40, h = 24, tiltDeg = 0) => `<svg viewBox="0 0 40 24" width="${w}" height="${h}"><g transform="rotate(${tiltDeg} 20 12)"><rect x="3" y="5" width="12" height="3" rx="1.5" fill="#8fa0b8"/><rect x="25" y="5" width="12" height="3" rx="1.5" fill="#8fa0b8"/><rect x="8" y="7" width="3" height="5" fill="#3b4a66"/><rect x="29" y="7" width="3" height="5" fill="#3b4a66"/><rect x="10" y="10" width="20" height="7" rx="2" fill="#fbfbf6" stroke="${INK}" stroke-width="2"/><rect x="17" y="10.5" width="6" height="2.5" fill="${colour}"/></g></svg>`;
 const RING = `<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="9" fill="none" stroke="${INK}" stroke-width="3.5"/></svg>`;
+const PLANE = `<svg class="plane" viewBox="0 0 34 30"><path d="M3 17h26c2 0 3-1 3-2s-1-2-3-2H21l-6-9h-4l3 9H7l-2-4H2l1 6z" fill="#fff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 17l-3 8h4l6-8" fill="#fff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></svg>`;   // the aeroplane picture of Landing Pads
+// one wing of a pilot's badge: kept, it is filled in the fleet's colour with a dark edge; given up, it is a pale outline only
+const wingSvg = (kept) => `<svg class="wing${kept ? '' : ' gone'}" viewBox="0 0 40 26"><path d="M3 5c9-3 20-3 27 2 4 3 6 7 7 12-3 2-6 3-9 2 0-2-1-3-2-4 0 2 0 4-1 5-4 0-6-1-7-3v-3c-1 2-1 3-2 4-4-1-6-3-7-5l1-3-2 2C5 12 3 9 3 5z" fill="${kept ? COL : 'none'}" stroke="${kept ? INK : '#b9b2a2'}" stroke-width="${kept ? 2.4 : 1.8}" stroke-linejoin="round"/></svg>`;
 const EAR = `<svg viewBox="0 0 26 26"><path d="M8 19c0 4 6 4 7 0s6-5 6-10a7 7 0 0 0-14 0" fill="#f1c9a0" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 10a3 3 0 0 1 6 0c0 2-2 3-3 4" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/></svg>`;
 const landingSvg = (bumpy) => `<svg class="wide" viewBox="0 0 64 34"><rect x="8" y="27" width="48" height="5" rx="2" fill="#fbfbf6" stroke="${INK}" stroke-width="2"/><rect x="10" y="28" width="44" height="2" fill="${COL}"/>
   <g transform="translate(${bumpy ? '0 -7' : '0 0'}) rotate(${bumpy ? -16 : 0} 32 20)"><rect x="12" y="11" width="14" height="3" rx="1.5" fill="#8fa0b8"/><rect x="38" y="11" width="14" height="3" rx="1.5" fill="#8fa0b8"/><rect x="22" y="15" width="20" height="7" rx="2" fill="#fbfbf6" stroke="${INK}" stroke-width="2"/><rect x="29" y="15.5" width="6" height="2.5" fill="${COL}"/><rect x="27.5" y="22" width="9" height="5" fill="#c9a36b" stroke="${INK}" stroke-width="1.5"/></g>
@@ -218,7 +239,7 @@ view.insertAdjacentHTML('beforeend', `<div id="hud">
   <div class="wisp" id="wisp"></div><div class="tint" id="tint"></div>
   <div class="help l">${arrow(180)}<span>${esc(W.help.l)}</span></div><div class="help r"><span>${esc(W.help.r)}</span>${arrow(0)}</div>
   <div class="help u">${arrow(-90)}<span>${esc(W.help.u)}</span></div><div class="help d">${arrow(90)}<span>${esc(W.help.d)}</span></div>
-  <div class="toBeam" id="toBeam">${arrow(0)}</div><div class="warn" id="warn"></div><div class="alt" id="alt">${ALT}</div>
+  <div class="toBeam" id="toBeam">${arrow(0)}</div><div class="warn" id="warn"></div><div class="planeSign" id="planeSign">${PLANE}</div><div class="alt" id="alt">${ALT}</div>
   <div class="speed" id="speed"><div class="bar" id="speedBar"></div><span id="speedTick"><svg viewBox="0 0 26 26"><path d="M5 14l5 5 11-12" fill="none" stroke="#1c9a55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
   <div class="speedlines" id="speedlines">${Array.from({ length: 16 }, (_, i) => `<i style="--a:${(i * 360 / 16 + (i % 3) * 7).toFixed(0)}deg;animation-delay:-${((i * 0.29) % 0.7).toFixed(2)}s"></i>`).join('')}</div>
   <div class="repCard" id="repCard"></div><div class="marks" id="marks"></div>
@@ -229,7 +250,7 @@ function firstPicture() { requestAnimationFrame(() => requestAnimationFrame(() =
 new MutationObserver(() => { const el = $('step'); el.classList.remove('fadeIn'); void el.offsetWidth; el.classList.add('fadeIn'); }).observe($('step'), { childList: true, characterData: true, subtree: true });
 const hud = (id) => $(id), show = (el, on) => { el.style.display = on ? '' : 'none'; };
 const helps = [...document.querySelectorAll('#hud .help')];
-function hudOff() { for (const h of helps) show(h, false); for (const id of ['toBeam', 'warn', 'alt', 'speed', 'count', 'streaks', 'speedlines', 'repCard']) show(hud(id), false); hud('repCard').replaceChildren(); clearMarks(); }
+function hudOff() { for (const h of helps) show(h, false); for (const id of ['toBeam', 'warn', 'planeSign', 'alt', 'speed', 'count', 'streaks', 'speedlines', 'repCard']) show(hud(id), false); hud('repCard').replaceChildren(); clearMarks(); }
 hudOff();
 
 // ---- the pointer over the picture --------------------------------------------------------------------------------------------------------
@@ -242,9 +263,12 @@ for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, ()
 // ---- the flight --------------------------------------------------------------------------------------------------------------------------------
 const TURN = 70 * Math.PI / 180, TILT = 12 * Math.PI / 180;
 const F = { phase: 'idle', x: LAUNCH[0], y: LAUNCH[1] + 0.97, z: LAUNCH[2], h: -Math.PI / 2, vy: 0, held: false, down: false, landTo: null, auto: null, autoDone: null, touchRes: null,
-  kind: '', waved: new Set(), lastY: 0, target: LAUNCH, wind: false, dist: 0, ev: {}, seen: new Set(), lowT: {}, warnAt: -99, warnIn: null, returning: false, restOff: 0.97, base: [], tellUntil: 0, helpUntil: 0, warnUntil: 0, flight: null, others: [], hum: null, t0: 0, rate: 0, sp: 7 };
+  kind: '', waved: new Set(), lastY: 0, target: LAUNCH, wind: false, dist: 0, ev: {}, seen: new Set(), lowT: {}, warnAt: -99, warnIn: null, returning: false, restOff: 0.97, base: [], tellUntil: 0, helpUntil: 0, warnUntil: 0, planesUntil: 0, flight: null, others: [], hum: null, t0: 0, rate: 0, sp: 7 };
 const flights = []; let shown = -1;
-const newFlight = (kind) => ({ kind, path: [], close: [], low: [], lowAt: {}, landing: null, others: [] });
+const newFlight = (kind) => ({ kind, path: [], close: [], low: [], lowAt: {}, planes: false, landing: null, others: [] });
+// the five wings of a flight: one is given up for each of these that is true (game/PART-2-PLAN.md, 5.1)
+const wingsOf = (fl) => 5 - [fl.close.length >= 1, fl.close.length >= 3, fl.low.length > 0, !!fl.planes, fl.landing === 'bumpy'].filter(Boolean).length;
+const wingsHtml = (fl) => { const n = wingsOf(fl); return Array.from({ length: 5 }, (_, i) => wingSvg(i < n)).join(''); };
 function placeMe() { me.set(F.x, F.y, F.z, F.h); }
 placeMe();
 const dz = (v, z) => (Math.abs(v) <= z ? 0 : Math.sign(v) * (Math.abs(v) - z) / (1 - z));
@@ -316,6 +340,8 @@ function trackPath() { if (F.reland) return; const p = F.flight.path, l = p[p.le
 function watch(dt) {
   if (!F.seen.has('sky') && Math.hypot(F.x - ST.x, F.z - ST.z) < 20) { F.seen.add('sky'); decide('passing the Sky Tower'); }
   if (!F.seen.has('glass') && Math.hypot(F.x + 9, F.z + 21) < 18) { F.seen.add('glass'); decide('over or round the Glass Towers'); }
+  // the aeroplanes' way in is counted once in a flight
+  if (!F.flight.planes && !F.reland && inWayIn(F.x, F.y, F.z)) { F.flight.planes = true; F.planesUntil = simT + 3; for (const h of helps) show(h, false); alert(); tell(W.warnPlanes, 4); evt('planes'); }
   const pl = peoplePlace(F.x, F.z); if (pl && !F.seen.has(pl)) { F.seen.add(pl); decide(`the height over ${PLACE_NAME[pl]}`); }
   for (const k of Object.keys(F.lowT)) if (k !== pl) F.lowT[k] = 0;
   // people wave up when the drone comes over them high and quietly (B6, Pilot Licence 3): within 22 units across the ground, 8 or more above it
@@ -418,7 +444,7 @@ async function takeOff(kind) {
   try { if (typeof SKS.ambience === 'function') SKS.ambience(10); } catch (e) { /* no sound is fine */ }
   SAFER = null; const id = ++flow, back = kind === 'back', from = back ? SITE1 : LAUNCH; sky.step = kind === 'back' ? 'fly2' : kind === 'again' ? 'again' : 'fly1';
   clearOthers(); clearLines(); hudOff(); parkEmergency();
-  Object.assign(F, { waved: new Set(), lastY: 0, kind, phase: 'rise', target: back ? LAUNCH : SITE1, wind: kind === 'again', dist: 0, ev: {}, seen: new Set(), lowT: {}, warnAt: -99, warnIn: null, returning: false, down: false, landTo: null, vy: 0, flight: newFlight(kind), reland: null, base: [], tellUntil: 0, helpUntil: 0, warnUntil: 0, sp: 7, rate: 0 });
+  Object.assign(F, { waved: new Set(), lastY: 0, kind, phase: 'rise', target: back ? LAUNCH : SITE1, wind: kind === 'again', dist: 0, ev: {}, seen: new Set(), lowT: {}, warnAt: -99, warnIn: null, returning: false, down: false, landTo: null, vy: 0, flight: newFlight(kind), reland: null, base: [], tellUntil: 0, helpUntil: 0, warnUntil: 0, planesUntil: 0, sp: 7, rate: 0 });
   F.restOff = back ? 0.17 : 0.97; parcel.visible = !back; parcel.position.y = 0; if (!back) glasses.visible = false;
   F.x = from[0]; F.z = from[2]; F.y = from[1] + (back ? 0.1 + padH(SITE1) : 0) + F.restOff; F.h = back ? Math.PI / 2 : -Math.PI / 2; camH = F.h; placeMe();
   showBeam(F.target); setHaze(LOOK.haze); evt('takeoff');
@@ -498,10 +524,14 @@ function drawOthers(fl) { for (const w of fl.others) tube(w, GREY, 0.18); }
 function reportCard(fl) {
   const n = fl.close.length, el = document.createElement('div'); el.className = 'paper';
   const closeText = n === 0 ? W.close0 : n === 1 ? W.close1 : W.closeN(n), lowText = fl.low.length ? W.lowN(joinAnd(fl.low.map((p) => PLACE_NAME[p]))) : W.low0;
+  // at the end of a row stands one pale wing for each wing that the row cost
+  const cost = (k) => `<span class="cost" aria-hidden="true">${wingSvg(false).repeat(k)}</span>`;
   el.innerHTML = `<h3>${esc(W.report)}</h3>
-    <div class="row"><span class="pic">${RING.repeat(n)}</span><span>${esc(closeText)}</span></div>
-    <div class="row"><span class="pic">${EAR.repeat(fl.low.length)}</span><span>${esc(lowText)}</span></div>
-    <div class="row"><span class="pic">${landingSvg(fl.landing === 'bumpy')}</span><span>${esc(fl.landing === 'bumpy' ? W.bumpy : W.gentle)}</span></div>`;
+    <div class="row wingRow"><span class="name">${esc(W.wings)}</span><span class="wings" aria-hidden="true">${wingsHtml(fl)}</span></div>
+    <div class="row"><span class="pic">${RING.repeat(n)}</span><span>${esc(closeText)}</span>${cost(n >= 3 ? 2 : n ? 1 : 0)}</div>
+    <div class="row"><span class="pic">${EAR.repeat(fl.low.length)}</span><span>${esc(lowText)}</span>${cost(fl.low.length ? 1 : 0)}</div>
+    <div class="row"><span class="pic">${PLANE}</span><span>${esc(fl.planes ? W.planesIn : W.planesNone)}</span>${cost(fl.planes ? 1 : 0)}</div>
+    <div class="row"><span class="pic">${landingSvg(fl.landing === 'bumpy')}</span><span>${esc(fl.landing === 'bumpy' ? W.bumpy : W.gentle)}</span>${cost(fl.landing === 'bumpy' ? 1 : 0)}</div>`;
   // the rows arrive one at a time, 0.35 seconds apart, each picture first and then its sentence, with a small note (B3.4); there are no marks
   [...el.querySelectorAll('.row')].forEach((r, i) => { r.style.setProperty('--i', i); after(0.35 * i + 0.1, () => beep(560 + i * 90, 0.05)); });
   return el;
@@ -513,7 +543,7 @@ function report(which) {
   toHigh(2); writeLicence(); evt('report');
   const card = reportCard(fl), rc = hud('repCard'); rc.replaceChildren(card); show(rc, true); speakable(card);
   // the discovery pilot.adjust: a flight back among five pilots with no close call, or fewer counted things than on the flight before it
-  { const counted = (f) => f.close.length + f.low.length + (f.landing === 'bumpy' ? 1 : 0), last = flights[shown - 1];
+  { const counted = (f) => f.close.length + f.low.length + (f.planes ? 1 : 0) + (f.landing === 'bumpy' ? 1 : 0), last = flights[shown - 1];
     if ((fl.kind === 'back' && !fl.close.length) || (last && counted(last) >= 1 && counted(fl) < counted(last))) found(DISCOVERIES, 'pilot.adjust', { at: card }); }
   const make = () => { const again = fl.landing === 'bumpy' ? [btn(W.landStep, '', () => { beep(620); landAgain(which); })] : [];
     if (which === 'first') return [...again, btn(W.flyBack, 'sun', () => { beep(620); takeOff('back'); })];
@@ -599,7 +629,7 @@ let page = 0; const PER = 4;
 function licenceCard() {
   const el = document.createElement('div'); el.className = 'paper licence';
   el.innerHTML = `<svg class="badge" viewBox="0 0 74 60"><rect x="2" y="2" width="70" height="56" rx="10" fill="#f4f1e6" stroke="${INK}" stroke-width="3"/>${droneSvg(COL, 58, 36).replace('<svg ', '<svg x="8" y="12" ')}</svg>
-    <div class="lines"><h3>${esc(W.licence)}</h3><p>${esc(W.flown(flights.length))}</p></div><div class="flights"></div>`;
+    <div class="lines"><h3>${esc(W.licence)}</h3><p>${esc(W.flown(flights.length))}</p></div>${flights[shown] ? `<span class="wings" aria-hidden="true">${wingsHtml(flights[shown])}</span>` : ''}<div class="flights"></div>`;
   const row = el.querySelector('.flights'), pages = Math.ceil(flights.length / PER); page = clamp(page, 0, Math.max(0, pages - 1));
   if (pages > 1 && page > 0) row.append(btn('Earlier', '', () => { page--; endStep(true); }));
   flights.slice(page * PER, page * PER + PER).forEach((fl, k) => { const i = page * PER + k, b = btn(flightName(i), i === shown ? 'on' : '', () => { beep(600); lookFlight(i); }); b.setAttribute('aria-pressed', String(i === shown)); row.append(b); });
@@ -628,7 +658,7 @@ function writeLicence() { const fl = flights[shown]; if (!fl) return;
   const out = [...flights].reverse().find((f) => f.kind === 'out' || f.kind === 'again') || fl, raw = out.path, flat = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]) < 1.5;
   let i0 = 0, i1 = raw.length - 1; while (i0 < i1 && flat(raw[i0 + 1], raw[0])) i0++; while (i1 > i0 && flat(raw[i1 - 1], raw[raw.length - 1])) i1--;
   const p = raw.length ? [raw[0], ...raw.slice(i0 + 1, i1), raw[raw.length - 1]].filter((q, k, a) => k === 0 || q !== a[k - 1]) : [], n = Math.min(60, p.length), path = n < 2 ? p.map((q) => q.map(Math.round)) : Array.from({ length: n }, (_, k) => p[Math.round(k * (p.length - 1) / (n - 1))].map(Math.round));
-  try { const r = readRec(); r.licence = { flights: flights.length, closeCalls: fl.close.length, lowOverPeople: fl.low.length, landing: fl.landing || 'gentle', path }; localStorage.setItem(REC, JSON.stringify(r)); } catch (e) { /* the level still plays */ } }
+  try { const r = readRec(); r.licence = { flights: flights.length, closeCalls: fl.close.length, lowOverPeople: fl.low.length, landing: fl.landing || 'gentle', path, wings: wingsOf(fl), planes: !!fl.planes }; localStorage.setItem(REC, JSON.stringify(r)); } catch (e) { /* the level still plays */ } }
 
 // ---- the brief ---------------------------------------------------------------------------------------------------------------------------------------
 function briefStep() {
@@ -640,9 +670,9 @@ function briefStep() {
 }
 
 // ---- "Look at the route" (game/PART-2-PLAN.md, section 5.1, stage 1) ------------------------------------------------------------------------------
-// From the high view a pale dashed line runs straight from the launch point to the Hill Top green, and three yellow rings, made as the closing level's rings
+// From the high view a pale dashed line runs straight from the launch point to the Hill Top green, and four yellow rings, made as the closing level's rings
 // are made, each open a sign with one sentence. "Take off" is always there, so the look is never a gate.
-const GLASS_MID = [-9, -21], HAZ = [{ k: 'towers', at: [(GLASS_MID[0] + ST.x) / 2, 30, (GLASS_MID[1] + ST.z) / 2] }, { k: 'people', at: [PLACES.towerSquare.x, 1, PLACES.towerSquare.z] }, { k: 'hospital', at: [HOSP[0], HOSP[1] + 1, HOSP[2]] }];
+const GLASS_MID = [-9, -21], HAZ = [{ k: 'towers', at: [(GLASS_MID[0] + ST.x) / 2, 30, (GLASS_MID[1] + ST.z) / 2] }, { k: 'people', at: [PLACES.towerSquare.x, 1, PLACES.towerSquare.z] }, { k: 'hospital', at: [HOSP[0], HOSP[1] + 1, HOSP[2]] }, { k: 'planes', at: [(WAYIN.x1 + WAYIN.x2) / 2, 1, WAYIN.z] }];
 const route = { on: false, line: null, sign: null, open: null, opened: 0 };
 function lookRoute() {
   if (route.on) return; clip(true); route.on = true; route.open = null; route.opened = 0; toHigh(2); showBeam(SITE1);
@@ -697,8 +727,8 @@ function feelFrame(dt) {
 }
 function hudFrame() {
   const flying = F.phase === 'fly', w = view.clientWidth, h = view.clientHeight; marksFrame(w, h); routeFrame(w, h);
-  for (const el of helps) show(el, flying && simT < F.helpUntil && simT >= F.warnUntil);
-  show(hud('warn'), flying && simT < F.warnUntil);
+  for (const el of helps) show(el, flying && simT < F.helpUntil && simT >= F.warnUntil && simT >= F.planesUntil);
+  show(hud('warn'), flying && simT < F.warnUntil); show(hud('planeSign'), flying && simT < F.planesUntil);
   show(hud('alt'), flying || F.phase === 'approach' || F.phase === 'down' || F.phase === 'rise');
   if (hud('alt').style.display !== 'none') { const y = altY(F.y); $('altDrone').setAttribute('transform', `translate(0 ${y.toFixed(1)})`); $('altFill').setAttribute('y', y.toFixed(1)); $('altFill').setAttribute('height', (186 - y).toFixed(1)); }
   show(hud('streaks'), flying && F.wind); if (flying && F.wind) hud('streaks').classList.toggle('rtl', -Math.sin(F.h) < 0);
@@ -724,7 +754,7 @@ const sky = window.sky = {
   fly: (points) => new Promise((res) => { F.auto = { pts: points, i: 0 }; F.autoDone = res; }),
   land: (speed) => new Promise((res) => { F.landTo = speed; F.touchRes = res; }),
   pause: (on) => { setPaused(on); }, paused: () => PAUSED, pauseAfter: (name, sec) => { PAUSE_ON = { name, sec }; }, pauseAt: (t) => { PAUSE_AT = t; },
-  thirtyScreen: (i) => { const d = TH.list[i]; if (!d) return null; const r = canvas.getBoundingClientRect(); v3.set(d.c.x, d.c.y, d.c.z).project(cam); return [r.left + (v3.x + 1) / 2 * r.width, r.top + (1 - v3.y) / 2 * r.height]; }, thirtyCount: () => TH.n, flights: () => flights.map((f) => ({ kind: f.kind, close: f.close.map((c) => c.id), low: [...f.low], landing: f.landing, touch: f.touch, points: f.path.length })),
+  thirtyScreen: (i) => { const d = TH.list[i]; if (!d) return null; const r = canvas.getBoundingClientRect(); v3.set(d.c.x, d.c.y, d.c.z).project(cam); return [r.left + (v3.x + 1) / 2 * r.width, r.top + (1 - v3.y) / 2 * r.height]; }, thirtyCount: () => TH.n, flights: () => flights.map((f) => ({ kind: f.kind, close: f.close.map((c) => c.id), low: [...f.low], landing: f.landing, planes: f.planes, wings: wingsOf(f), touch: f.touch, points: f.path.length })),
 };
 
 // ---- start ----------------------------------------------------------------------------------------------------------------------------------------------------

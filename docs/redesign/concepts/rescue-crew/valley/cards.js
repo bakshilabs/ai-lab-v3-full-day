@@ -7,11 +7,13 @@
 //   photo({ picture, words })             what the child saw: a photograph with a white border (picture: an <img>, a <canvas> or a data URL)
 //   needCard({ picture, place, windows }) the need card: a picture, the place's name and three windows; a window with answer null is unknown
 //   sourceCard({ title, lines })          "Where this came from": one line for each report, { kind: 'person'|'sensor'|'camera'|'machine',
-//                                         look, time, words, old, oldWords } with the faded stamp on a report more than an hour old
+//                                         look, time, words, old, oldWords } with the faded stamp on a report more than an hour old; it carries the
+//                                         speaker button that reads it aloud (../../explorer/speak.js)
 //   openable(el, { label })               marks paper that can be opened: a yellow rim 4 pixels wide and a yellow tab with a magnifying glass
 //   portrait(look, size)                  the small block portrait of a person, as an <svg> element
 // Each returns its element. Sizes follow the briefs: a need card is 150 by 118 pixels at its smallest (.rc-need), and can be shown large.
 import { NAMED } from './names.js';
+import { speakable } from '../../explorer/speak.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; };
 const SVG = 'http://www.w3.org/2000/svg';
@@ -50,7 +52,7 @@ const KINDS = { person: null, sensor: '<rect x="8" y="2" width="6" height="18" f
 export function sourceCard({ title, lines = [] } = {}) { const c = el('div', 'rc-paper rc-source'); if (title) c.append(el('div', 'rc-source-title', title));
   for (const ln of lines) { const row = el('div', 'rc-source-line' + (ln.old ? ' old' : '')); const who = el('span', 'rc-source-who'); who.append(ln.kind === 'person' || ln.look ? portrait(ln.look, 34) : svg(KINDS[ln.kind] || KINDS.machine, '0 0 22 22', 'rc-source-icon'));
     const time = el('span', 'rc-source-time'); time.append(el('span', 'rc-time', ln.time)); if (ln.old) time.append(el('span', 'rc-stamp', ln.oldWords)); row.append(who, time, el('span', 'rc-source-words', ln.words)); c.append(row); }
-  return c; }
+  speakable(c); return c; }
 
 const GLASS = '<circle cx="9" cy="9" r="6" fill="none" stroke="#1d2433" stroke-width="2.6"/><rect x="13" y="14" width="3.4" height="8" rx="1.4" transform="rotate(-45 14.7 18)" fill="#1d2433"/>';
 export function openable(paper, { label } = {}) { paper.classList.add('rc-openable'); const tab = el('span', 'rc-tab'); tab.append(svg(GLASS, '0 0 24 24')); paper.append(tab); paper.tabIndex = 0; paper.setAttribute('role', 'button'); if (label) paper.setAttribute('aria-label', label); return paper; }

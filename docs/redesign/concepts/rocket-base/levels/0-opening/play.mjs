@@ -12,7 +12,7 @@ const folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 async function listen(port) { return new Promise((res) => { const bad = () => res(false); srv.once('error', bad); srv.listen(port, () => { srv.off('error', bad); res(true); }); }); }
-let PORT = 8912; if (!(await listen(8912))) { await listen(0); PORT = srv.address().port; }
+let PORT = process.argv.includes('--port') ? +process.argv[process.argv.indexOf('--port') + 1] : 8912; if (!(await listen(PORT))) { await listen(0); PORT = srv.address().port; }
 console.log('serving on port', PORT);
 
 const args = process.argv.slice(2), run = args[0] && !args[0].startsWith('--') ? args.shift() : `run-${Date.now()}`;
@@ -21,11 +21,11 @@ const [W, H] = (opt('--size') || '1280x720').split('x').map(Number), ATS = opt('
 const out = path.join(here, 'pictures', run); if (fs.existsSync(out)) { console.log('the folder', run, 'is there already; choose a new name'); process.exit(2); } fs.mkdirSync(out, { recursive: true });
 const shots = []; let errors = 0, n = 0;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
-const ctx = await b.newContext({ viewport: { width: W, height: H } });
+const ctx = await b.newContext({ viewport: { width: W, height: H } }); ctx.setDefaultTimeout(240000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fail = (what) => { errors++; console.log('   FAULT:', what); };
 async function open(q = '') { const p = await ctx.newPage(); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('CON', m.type(), m.text().slice(0, 300)); if (m.type() === 'error') errors++; });
-  await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on${q}${EXTRA}`); await p.waitForFunction(() => window.base && document.getElementById('c'), null, { timeout: 180000 }); await sleep(2000); return p; }
+  await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on${q}${EXTRA}`, { timeout: 180000 }); await p.waitForFunction(() => window.base && document.getElementById('c'), null, { timeout: 180000 }); await sleep(2000); return p; }
 async function shot(p, name) { n++; const file = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file);
   const words = await p.evaluate(() => window.base.words()), bub = await p.evaluate(() => window.base.bubble()); console.log(path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB', '|', words.slice(0, 150), bub ? `| bubble: ${bub.slice(0, 90)}` : ''); }
 const until = async (p, fn, arg, ms = 90000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });

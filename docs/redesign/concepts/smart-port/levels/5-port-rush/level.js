@@ -9,6 +9,7 @@ import { chime, jingle } from '../../../level-kit/sound.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { cornerButton } from '../../../pressable/pressable.js';
+import { speakable } from '../../../explorer/speak.js';   // a switch's card and an agent's question can be read aloud
 import { DISCOVERIES, INSTRUCT_WORDS } from '../../port/discoveries.js';
 import * as record from '../../port/record.js';
 import { alive } from '../../port/alive.js';
@@ -91,7 +92,7 @@ function drawSwitch(k, tilt = null) { const v = tilt ?? ST.sw[k], s = SW[k]; s.r
 const canSetNow = () => ['board', 'between'].includes(ST.step) || (ST.step === 'pages' && instr() === 'try' && ST.tryPage === 3);
 function picClick(k) { if (instr() === 'on' || (instr() === 'try' && ST.tryPage !== 2)) return;
   if (ST.cardKind === k) { closeSwCard(); return; } openSwCard(k); if (!ST.demo) { ST.cardSeen = true; firstAct(); } sound('tick', { gain: 0.3 }); }
-function openSwCard(k) { ST.cardKind = k; swCard.innerHTML = `<i class="pr-swcardpic">${PIC[k]}</i><p>${esc(KINDS[k].alone)}</p>`; swCard.hidden = false; for (let j = 1; j <= 6; j++) SW[j].pic.classList.toggle('open', j === k); }
+function openSwCard(k) { ST.cardKind = k; swCard.innerHTML = `<i class="pr-swcardpic">${PIC[k]}</i><p>${esc(KINDS[k].alone)}</p>`; swCard.hidden = false; speakable(swCard); for (let j = 1; j <= 6; j++) SW[j].pic.classList.toggle('open', j === k); }
 function closeSwCard() { ST.cardKind = null; swCard.hidden = true; for (let j = 1; j <= 6; j++) SW[j].pic.classList.remove('open'); }
 function endClick(k, end) { if (!canSetNow()) { sound('tick', { gain: 0.15 }); return; } closeSwCard();
   if (ST.sw[k] !== end) { ST.sw[k] = end; C.decisions++; firstAct(); } sound('lever', { gain: 0.7 }); drawSwitch(k);
@@ -141,7 +142,7 @@ const evCard = el('div', 'pr-evcard'); evCard.hidden = true; layer.append(evCard
 const face = (a) => `<i class="pr-face" style="--trim:${TRIM[a]}"><i class="pr-eyes"><i></i><i></i></i><i class="pr-mouth"></i></i>`;
 function openQuestion(id) { const a = agentOf(id), q = Q[id]; ST.q = id; qCard.innerHTML = `<div class="pr-qhead">${face(a)}<b>${NAME[a]}</b></div><div class="pr-qbody"><p class="pr-qtext">${esc(q.ask)}</p><div class="pr-answers"></div></div>`;
   const box = qCard.querySelector('.pr-answers'); for (const [k, words] of Object.entries(q.answers)) { const b = button('pr-ans', esc(words), words, () => answer(id, k), box); b.dataset.ans = k; }
-  qCard.hidden = false; Wd.flags(a); Wd.turnPeople(true); flo([q.ask]); markNext(); }
+  qCard.hidden = false; speakable(qCard); Wd.flags(a); Wd.turnPeople(true); flo([q.ask]); markNext(); }
 function answer(id, k) { if (ST.q !== id) return; C.decisions++; ST.answers[id] = k; ST.plan[id] = k; qCard.hidden = true; ST.q = null; Wd.flags(null); Wd.turnPeople(false); sound('stamp', { gain: 0.5 });
   if (id === 'e5' || id === 'e4') planMedicine(); ST.cans.find((c) => c.id === id).answer = k; flo([Q[id].answers[k]]); markNext(); }
 function capClick(id) { if (instr()) return; if (ST.ev === id) { closeEv(); return; } openEv(id); }

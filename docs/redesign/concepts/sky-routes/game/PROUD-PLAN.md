@@ -95,3 +95,97 @@ For the Sonnet 5.5 writer; the builder writes no sentence.
 ### What the builder reports
 
 For each item: done or not, the number chosen where one was tried, and the test picture's name. Then the two whole plays, with page errors and missing files, and the new contact sheet. Say plainly what was not seen in a picture.
+
+## Part 2 stage 3
+
+This section was written on 29 December 2026 by an independent design reviewer who did not design or build the stage 3 work. It was judged from `pictures/part2-stage3/sheet.jpg`, from eight pictures beside it at full size at 1280 by 720, from sections 5.1, 5.2, 5.3 and 7.5 of `PART-2-PLAN.md`, from "Part 2 stage 3 carried out" in `NOTES.md`, from the record of game 3 in the brief, and from the changed code. Nothing was run or rendered. Movement, sound and the turning outline could not be judged from still pictures.
+
+### The four questions
+
+**Does each change do what the brief's record asks?** Mostly yes. The record's flight score is there as five wings, and close calls, noise over people, the restricted area and a rough landing each cost a wing. The record's change of demand on a replay is there as market day, and the third question now asks the record's own prompt about when a person steps in. The weak point is the restricted area: the record puts "airport zones" on the screen, but in the flight the area cannot be seen at all, so a child loses a wing to something invisible.
+
+**Is it clear what to click and what happened?** In three of the four parts, yes. "Plan again for market day", "Pause" and "Carry on" are plain buttons in the right place, and the question's cards read well. Three things are not clear. The report does not show which rows cost the wings. While the sky is paused, a craft's sign floats loose and lies on top of two yellow pins, and nothing marks the craft that was clicked. On market day the Depot's two signs run into a neighbourhood's sign and into a "Send parcels here" label.
+
+**Am I proud of it?** Of the wings and of the third question, yes. Of market day and of the pause, not yet: both work, but market day hardly looks different from an ordinary day, and the pause shows no sign that the sky is paused except Florence's sentence.
+
+**Would a child notice and enjoy it?** A child would notice the wings at once and would want all five on a second flight, which is what a replay needs. A child would enjoy stopping thirty craft and looking at one. A child would probably not notice the pile of boxes on the Depot, which is a small lump in the roof's own colour, and would be puzzled by the unnamed row of six craft on one card and seven on the other.
+
+### Open points the builder reported, decided here
+
+- The marker boards are too small to see from the air. Item 1 makes the way in visible; the boards stay.
+- Market day opens with "Send parcels here" on the three pads. This stays.
+- Pausing during the view from the street goes to the view of the town. This stays.
+- Only one sign is open at a time while paused. This stays.
+- Cars, walkers and birds go on moving while the sky is paused. This stays, because Florence's sentence speaks of the sky only.
+- The row of waiting craft differs between the two cards. Item 8 decides it.
+- `../levels/6-closing/taxi-check.mjs` stays in the folder and is not run or changed.
+- The wait of 96.1 seconds in Thirty in the Sky's script with `--again`. Item 10 decides it.
+
+### The repairs, in order of importance
+
+**1. Show the aeroplanes' way in, in the air.** `../levels/1-pilot-licence/level.js`, straight after the marker boards (line 106). In `l1-planes-1280/03-in-the-way-in.jpg` Florence says the drone is in the way in and nothing in the picture shows where it is.
+- Add one group `wayG` to `s.g`, with its middle at `((WAYIN.x1 + WAYIN.x2) / 2, groundAt(that x, WAYIN.z), WAYIN.z)`. Let `w = WAYIN.x2 - WAYIN.x1` and `d = CELL`.
+- A floor: `PlaneGeometry(w, d)` laid flat 0.3 above the ground, `MeshBasicMaterial({ color: '#ff8a2a', transparent: true, opacity: 0.22, depthWrite: false })`.
+- Four walls: planes of height 30 on the four sides, the same material with `opacity: 0.10` and `side: THREE.DoubleSide`.
+- A top frame: four bars 0.5 thick along the top edges at height 30, `MeshBasicMaterial({ color: '#ff8a2a' })`, and four corner posts 0.5 thick from the ground to 30 in alternating orange `#ff8a2a` and white `#fbfbf6` pieces of height 5.
+- It is in the picture during "Look at the route", every flight and the report. `inWayIn` does not change.
+- Test pictures: `01-route-four-rings.jpg`, `03-in-the-way-in.jpg` and `05-planes-report.jpg` again at both sizes. The frame must be seen in all three, the fourth ring and its sign must stay whole, and the yellow beam must not be hidden.
+- Fallback: if the walls hide the drone or the town behind them, set the walls' opacity to 0.05. If that is still too heavy, take the walls out and keep the floor, the posts and the frame, and report.
+
+**2. Show on the report which rows cost a wing.** `../levels/1-pilot-licence/level.js`, `reportCard` (line 515), and `index.html`. In `05-planes-report.jpg` three wings are kept and no row says where the other two went.
+- At the right end of each of the four rows add a `<span class="cost" aria-hidden="true">`. It holds one `wingSvg(false)` for each wing that row cost: the close-calls row holds one when there was one or two close calls and two when there were three or more; the people row, the way-in row and the landing row hold one each when they cost a wing. A row that cost nothing holds an empty span.
+- `.paper .row` becomes three columns: the two it has, then `auto`. `.paper .cost svg { width: 24px; height: 16px; }` and `.paper .cost { display: flex; gap: 2px; }`.
+- The same card is used for an earlier flight opened from the licence, so it gains the marks too.
+- Test pictures: `05-planes-report.jpg` and `l1-check/report2.jpg` again at both sizes, with two wings given up. The number of pale wings at the ends of the rows must equal the number of pale wings in the first row, and the card must be whole and above the band.
+- Fallback: if a sentence wraps to three lines at 1280 by 720, make the marks 20 by 13 pixels. If it still does, put the span under the row's picture in the first column and report.
+
+**3. Make market day look like market day.** `../levels/2-landing-pads/level.js`, lines 279 to 285. In `l2-market-1280/03-market-day-opens.jpg` the pile is a small lump in the roof's colour.
+- Scale `pileG` by 1.7 about the middle of the pile on the roof (set `pileG.position` to that middle, give the boxes positions relative to it, and set `pileG.scale.setScalar(1.7)`).
+- Colour the boxes in turn `#c9a36b`, `#e8c486` and `#b98a52`, and give each box a band of `#1f2a44`, 0.12 of the box's width, across its top.
+- In `s.tick`, while `S.mk` is true, the two top boxes rise and fall by 0.25 units, `Math.abs(Math.sin(t * 2.2 + n))`, so the pile is never quite still.
+- Test pictures: `03-market-day-opens.jpg` and `07-market-result.jpg` again at both sizes. The pile must be seen as boxes at a glance, and must not hide the Depot's pad ring or a "Send parcels here" label.
+- Fallback: if the pile hides a ring or a label, use 1.4 and report.
+
+**4. One sign for the Depot on market day, clear of the other signs.** `../levels/2-landing-pads/level.js`, lines 284, 285, 781 to 795, and `index.html`. In `07-market-result.jpg` "Market day. The Depot is very busy." runs into "Lakeside Homes: 6 minutes' walk", and in `03-market-day-opens.jpg` the Depot's own sign is cut by a "Send parcels here" label and a speech button.
+- `marketSign` is no longer shown over the pile. On market day `depotSign` holds both sentences, as `<b>` with the words of `L-market-sign` and, under it, a `<span>` with the words of `L-depot-market`, both unchanged. The plate keeps its place and is at most 250 pixels wide with the words set to the left.
+- `depotLine` ends on the top of the pile while `S.mk` is true and on its present point otherwise.
+- In `keepIn()` (line 764 onwards), while `S.mk` is true: if the plate's rectangle meets the rectangle of any "Send parcels here" label, any speech button or any neighbourhood's sign, move the plate up by the overlap and 8 pixels with `marginTop`, and at most to 10 pixels under the top of the picture.
+- Test pictures: `03`, `05`, `07` and `09` of `l2-market-1280` and `l2-market-1366` again. In each, every word of every sign must be whole and no two signs may touch.
+- Fallback: if no place is clear in a picture, show only the `<b>` line while a "Send parcels here" label is in the picture, and both lines otherwise, and report.
+
+**5. Mark the craft that was clicked while paused, and keep its sign clear of the pins.** `../levels/5-thirty-in-the-sky/level.js`, `lookAt` (line 501) and `dropPauseTag` (line 494), and `index.html`. In `l5-pause-1280c/03-morning-paused-craft-sign.jpg` "Drone 12, Flying" lies on two yellow pins and nothing shows which craft it names.
+- `lookAt(c)` adds to `c.cr.group` a flat white ring, `TorusGeometry(3.4, 0.2, 8, 48)` turned to lie level, `MeshBasicMaterial({ color: '#ffffff', fog: false, depthTest: false })`, and sets the craft's own scale to 1.25 times what it was. `dropPauseTag()` takes the ring away and puts the scale back. `carryOn()` already calls `dropPauseTag()`.
+- While a sign with the class `craftsign` is open, every pin whose rectangle meets the sign's rectangle gets `opacity: 0.25` and `pointer-events: none`; both are put back when the sign closes.
+- Test pictures: `03-morning-paused-craft-sign.jpg` and `05-afternoon-paused-craft-sign.jpg` again at both sizes. The ring must be round the craft under the sign, and the sign's words must be read without a pin behind them.
+- Fallback: if the ring is larger than 140 pixels or smaller than 40 pixels across in the picture, use a radius of 2.4 or 4.6 and report the one used.
+
+**6. Show that the sky is paused.** `../levels/5-thirty-in-the-sky/level.js`, `pauseDay` and `carryOn`, and `index.html`.
+- Add to `$('view')` one element `.pausemark`, hidden unless `S.paused`: two upright white bars, each 12 by 40 pixels with a 3 pixel edge of `#1f2a44` and corners of 4 pixels, 12 pixels apart, in the middle of the picture's width and 18 pixels under its top. It has no box, no fill behind it and no shadow, and it takes no clicks.
+- It beats slowly, opacity 1 to 0.55 over 1.2 seconds, and stands still under `prefers-reduced-motion`.
+- Test picture: `05-afternoon-paused-craft-sign.jpg` again at both sizes; the mark must be clear of "Strong wind", of the discovery's note and of the tower's clock.
+- Fallback: if it meets one of them, move it to 18 pixels from the picture's right edge at the same height and report.
+
+**7. Draw the row of waiting craft the same on both cards, and name it.** `../levels/6-closing/mission-debrief.js`, the picture of the third question (lines 173 to 179), `mission-debrief.css` and `quiz-check.mjs`. In `q3-all/sample-1280x720-q3-1-asked.jpg` six craft stand over the left card and seven over the right, with no word to say what they are.
+- Both cards draw the row with the left card's number of craft (`WAY_LEFT`'s count). The minutes under each card do not change.
+- Over the row, at the left, stands the new line `Q3-aside` in the card's small grey lettering, 12 pixels, with no box. The picture's `viewBox` grows by 14 in height and everything under the line moves down by 14.
+- Test pictures: all of `quiz-check.mjs --from 2` again at both sizes. Both cards must be whole, the answers must not move below the card, and the row must be the same on both cards.
+- Fallback: if the card no longer fits at 1280 by 720, make the row of craft 0.85 of its size and report.
+
+**8. The second answer must answer the question.** `../levels/6-closing/mission-debrief.js`, line 163. The question asks "When did a person need to step in?" and the second answer does not begin as an answer to "when". Put in the writer's new `Q3-b` when it arrives. `Q3-hint-b` stays as it is. Test picture: `sample-1280x720-q3-1-asked.jpg` again; the three answers must each be at most two lines.
+
+**9. Thirty in the Sky's script must not call whole buttons cut.** `../levels/5-thirty-in-the-sky/play.mjs`. Where a button is measured against the tray or the picture, measure the button element's own `getBoundingClientRect()` and leave out the turning outline's element. Test: the `--pause` run prints no "cut" for "Back to the sky", "Keep this day" or "Carry on". Fallback: if the outline is not a separate element, allow 8 pixels on every side and report.
+
+**10. The long wait.** Change nothing. Run `play.mjs --again` of Thirty in the Sky once more while no other play is running, and report the longest wait and the step in which it happened. If it is again more than 20 seconds, report it as a fault for the main session and do not try to repair it.
+
+### After the repairs
+
+One run of each level's new route (`--planes`, `--market`, `--pause`) at 1280 by 720 and at 1366 by 768, `quiz-check.mjs --from 2` at both sizes, and a new `sheet.jpg` in a new folder `pictures/part2-stage3-review/`. The builder reports, for each item, done or not, the number used where one was tried, and the test picture's name, and says plainly what was not seen in a picture.
+
+### Words needed
+
+For the Sonnet 5.5 writer; the builder writes no sentence.
+
+| Id | Where it stands | What it must say | Greatest length |
+|---|---|---|---|
+| `Q3-aside` | A small line over the row of craft at the top of both cards of the third question | That these craft heard the rule and moved aside. It must not give a number. | 6 words |
+| `Q3-b` | The second answer to the third question (it replaces the present one) | It must answer "When did a person need to step in?" and begin as an answer to "when": every time, for every craft, because people should send each one down by hand. It must stay a sensible choice and must agree with `Q3-hint-b`. | 10 words |

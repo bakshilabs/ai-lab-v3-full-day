@@ -254,3 +254,57 @@ Written for the "Words needed" section of `PART-2-PLAN.md` in this folder. Every
 
 **C-say-sky.** Florence’s band in the playground, the first time the rocket is back on its stand after a flight.
 > Your trail stays for a while, so you can draw in the sky. Balloons your rocket bumps turn the colour of its nose and fins.
+
+## Stage 3 additions
+
+Every id that the plan's "Words needed" lists for stage 3 is already written above. The sentences below are for places that the stage 3 sections describe but that have no id in that list.
+
+**N-hatch-lamp-1.** Label of the first lamp on the hatch panel.
+> Sensor 1
+
+**N-hatch-lamp-2.** Label of the second lamp on the hatch panel.
+> Sensor 2
+
+**N-hatch-lamp-shut.** The word under the steady lamp.
+> Shut
+
+**N-hatch-lamp-blink.** The word under the blinking lamp.
+> Blinking
+
+**N-hatch-tick-line.** The line about the hatch in Tick’s checklist.
+> Hatch sensor 1 reads shut
+
+**N-hatch-tag-panel.** Short label of the hatch panel on a pinned card.
+> Hatch panel
+
+**N-hatch-tag-cam.** Short label of the pad camera on a pinned card.
+> Pad camera
+
+**N-hatch-tag-zara.** Short label of the capsule screen on a pinned card.
+> Capsule screen
+
+**N-hatch-name-panel.** The evidence named inside a sentence.
+> the hatch panel
+
+**N-hatch-name-cam.** The evidence named inside a sentence.
+> the pad camera
+
+**N-hatch-name-zara.** The evidence named inside a sentence.
+> the capsule screen
+
+**N-hatch-meaning-wait.** In place of “Wait holds the clock for a new balloon.” on this run.
+> Wait holds the clock while the crew check the hatch.
+
+**D-count.compare-hatch.** The slip and the book, when the discovery is earned on a run with the hatch warning.
+> You compared what Tick checks with another way of seeing the hatch.
+
+## Stage 3 review additions
+
+**N-hatch-covered-go.** Florence’s band on a hatch morning, when the child chose Go and pinned something that shows the hatch is shut.
+> You chose Go, and you pinned something that shows the hatch is shut. That is a decision you can explain to anybody.
+
+**N-hatch-covered-wait.** Florence’s band on a hatch morning, when the child chose Wait and pinned the hatch panel before any wait.
+> You chose Wait, and you pinned the panel where one sensor is blinking. Waiting gives the crew time to check the hatch.
+
+**N-hatch-pressing.** Florence’s band during the wait on a hatch morning.
+> Tomas is pressing the hatch from inside to check it.

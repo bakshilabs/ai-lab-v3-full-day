@@ -3,10 +3,10 @@
 //   node play.mjs --again              "Skip the instructions" on a second visit, "Show me" on the page for the dials, a fifth brace, "Take every brace off"
 //   node play.mjs --ats                every ?at= name opened alone, one picture each
 //   --size 1366x768                    another screen size; --short waits 3 seconds instead of 30 (for checking only)
-// Port 8912. Each run writes to a new folder under pictures/, with a contact sheet (sheet.jpg) at the end.
+// Port 8912, or the one given with --port. Each run writes to a new folder under pictures/, with a contact sheet (sheet.jpg) at the end.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../../../..');
-const PORT = 8912, folder = path.relative(root, here).split(path.sep).join('/'), argv = process.argv.slice(2);
+const argv = process.argv.slice(2), PORT = argv.includes('--port') ? +argv[argv.indexOf('--port') + 1] : 8912, folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); r.setHeader('cache-control', 'no-store'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -17,22 +17,22 @@ const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '').
 const out = path.join(here, 'pictures', `play-${mode}-${W}x${Hh}-${stamp}`); fs.mkdirSync(out, { recursive: true });
 const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
-const ctx = await b.newContext({ viewport: { width: W, height: Hh } });
+const ctx = await b.newContext({ viewport: { width: W, height: Hh } }); ctx.setDefaultTimeout(240000);
 let page, n = 0, errors = 0, slipsSeen = 0; const shots = [], notes = [];
 const log = (...a) => { console.log(...a); notes.push(a.join(' ')); };
 async function open(q = '') { page = await ctx.newPage(); page.on('pageerror', (e) => { errors++; log('ERR', e.message); }); page.on('console', (m) => { if (m.type() === 'error') log('CONSOLE', m.text().slice(0, 300)); });
   await page.addInitScript(() => { window.__slips = 0; new MutationObserver((ms) => { for (const m of ms) for (const e of m.addedNodes) if (e.nodeType === 1 && /slip/.test(String(e.className))) window.__slips++; }).observe(document, { childList: true, subtree: true }); });
-  await page.goto(`${URL0}${q ? `?${q}` : ''}`); await page.waitForFunction(() => window.ready, null, { timeout: 120000 }); }
+  await page.goto(`${URL0}${q ? `?${q}` : ''}`, { timeout: 180000 }); await page.waitForFunction(() => window.ready, null, { timeout: 240000 }); }
 async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 80 }); shots.push([f, name]);
   const st = await page.evaluate(() => ({ step: window.base && window.base.step, next: [...document.querySelectorAll('.next, [data-press="next"]')].filter((e) => e.offsetParent).map((e) => e.dataset.st || e.dataset.instruct || e.className).join(' | ') }));
   log('picture', path.basename(f), 'step', st.step, 'next', st.next || '(none)'); }
 const pause = (ms) => page.waitForTimeout(ms);
-async function step(names, timeout = 90000) { names = [].concat(names); await page.waitForFunction((ns) => window.base && ns.includes(window.base.step), names, { timeout, polling: 100 }); }
+async function step(names, timeout = 240000) { names = [].concat(names); await page.waitForFunction((ns) => window.base && ns.includes(window.base.step), names, { timeout, polling: 100 }); }
 async function slips() { const k = await page.evaluate(() => window.__slips || 0); if (k > slipsSeen) { slipsSeen = k; await pause(700); await shot('slip'); } }
-async function centre(sel, timeout = 60000) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout }); const r = await l.boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; }
+async function centre(sel, timeout = 240000) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout }); const r = await l.boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; }
 async function click(sel, timeout) { const [x, y] = await centre(sel, timeout); await page.mouse.move(x, y, { steps: 8 }); await pause(120); await page.mouse.click(x, y); await pause(250); await slips(); }
 const st = (k) => `[data-st="${k}"]`;
-async function enabled(k, timeout = 120000) { await page.waitForFunction((s) => { const e = document.querySelector(s); return e && !e.hidden && !e.disabled; }, st(k), { timeout, polling: 100 }); }
+async function enabled(k, timeout = 240000) { await page.waitForFunction((s) => { const e = document.querySelector(s); return e && !e.hidden && !e.disabled; }, st(k), { timeout, polling: 100 }); }
 // a dial: by drag of its handle to the place, or by a click on the place
 async function dragDial(kind, to) { const [x, y] = await centre(st(`handle-${kind}`)); const [tx, ty] = await centre(st(`place-${kind}-${to}`)); await page.mouse.move(x, y, { steps: 6 }); await page.mouse.down();
   await page.mouse.move(x + (tx - x) * 0.6, ty, { steps: 14 }); await pause(150); await page.mouse.up(); await pause(400); }
@@ -60,7 +60,7 @@ async function ordinary(o = {}) {
   await step('ordinary'); await shot('ordinary'); await click(st('shake')); await pause(1800); await shot('ordinary-shaking');
   await step('passed', 60000); await pause(500); await shot('passed'); if (o.wait) await waits('passed'); await click('[data-instruct="hold"]');
   await step('dials'); await pause(800); await shot('dials'); if (o.wait) await waits('dials');
-  if (o.showme) { await click('[data-instruct="showme"]'); await centre('[data-instruct="last"], [data-instruct="next"]', 30000); await shot('dials-after-show-me'); }
+  if (o.showme) { await click('[data-instruct="showme"]'); await centre('[data-instruct="last"], [data-instruct="next"]', 240000); await shot('dials-after-show-me'); }
   else { await dragDial('strength', 2); await centre('[data-instruct="last"], [data-instruct="next"]', 10000); await shot('dials-moved'); }
   await click('[data-instruct="last"], [data-instruct="next"]'); await step('explore'); await pause(500); await shot('explore'); }
 
@@ -109,6 +109,7 @@ const cells = shots.map(([f, name], i) => `<figure><img src="data:image/jpeg;bas
 await sheet.setViewportSize({ width: cols * (tw + 8) + 8, height: 400 });
 await sheet.setContent(`<style>body{margin:0;padding:4px;background:#1f2a44;font:12px system-ui;color:#fff;display:grid;grid-template-columns:repeat(${cols},${tw}px);gap:8px}figure{margin:0}img{width:${tw}px;height:${th}px;display:block}figcaption{padding:2px 0}</style>${cells}`);
 await sheet.screenshot({ path: path.join(out, 'sheet.jpg'), type: 'jpeg', quality: 78, fullPage: true });
+log('discoveries earned', await page.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('rocketbase.discovery.v1') || '{}').got) || {}).join(' ')).catch(() => '') || '(none)');
 log('sheet', path.join(out, 'sheet.jpg'), 'pictures', shots.length, 'errors', errors);
 fs.writeFileSync(path.join(out, 'log.txt'), notes.join('\n'));
 await b.close(); srv.close(); process.exit(errors ? 1 : 0);

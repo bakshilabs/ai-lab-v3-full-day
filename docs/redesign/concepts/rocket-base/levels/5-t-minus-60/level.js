@@ -7,12 +7,14 @@ import { says, setTray, btn, setPlace } from '../../../level-kit/shell.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { showTitle } from '../../../pressable/pressable.js';
-import { DISCOVERIES } from '../../base/discoveries.js';
+import { speakable } from '../../../explorer/speak.js';
+import { DISCOVERIES, markCompare } from '../../base/discoveries.js';
 import * as REC from '../../base/record.js';
 import { lines as cardLines, PART, list, cap } from '../../base/evidence.js';
 import { READINGS, NEXT_MORNING, TESTED_TO, covers } from '../../base/wind-model.js';
+import { covers as hatchCovers, isHatchRun, SHOWS, WAIT_MINUTES, WAIT_SECONDS } from '../../base/hatch-model.js';
 import { THREE, view, QS, SPEED, sfx as sfx0, AT, B, K, gus, priya, wen, imani, tick, zara, tomas, layer, el, tickers, go, DS, dsk, PAUSE, probe, VIEW, TURN, turnTick,
-  beacon, WINDOW, clouds, balloonAt, setFlame, padSteam, rise, trail, scorch, setView, FLAME, CREW, crewWrap, amb, liftRoom, trailPoint, column, plume } from './scene.js';
+  beacon, crewBeacon, hatchRun, pressHatch, padPicture, WINDOW, clouds, balloonAt, setFlame, padSteam, rise, trail, scorch, setView, FLAME, CREW, crewWrap, amb, liftRoom, trailPoint, column, plume } from './scene.js';
 
 // ---- the words (BRIEF.md and WORDS-WRITTEN.md) ------------------------------------------------------------------------------------------------
 const NUMW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
@@ -84,12 +86,24 @@ const WD = {
   tray: 'The evidence for my decision',
   titles: { engine: 'Engine Fire', shake: 'Shake Test', nav: 'Navigation Malfunction', drill: 'Abort Drill' },
   topics: { engine: 'the engine', nav: 'navigation', drill: 'the emergency drill' },
-  names: { balloon: 'the balloon reading', shake: 'the Shake Test card', engine: 'the Engine card', nav: 'the Navigation card', drill: 'the Emergency drill card', tick: 'Tick’s checklist', forecast: 'Wen’s forecast' },
-  tags: { balloon: 'Balloon reading', tick: 'Tick’s checklist', forecast: 'Wen’s forecast' },
+  names: { balloon: 'the balloon reading', shake: 'the Shake Test card', engine: 'the Engine card', nav: 'the Navigation card', drill: 'the Emergency drill card', tick: 'Tick’s checklist', forecast: 'Wen’s forecast', hpanel: 'the hatch panel', cam: 'the pad camera', zara: 'the capsule screen' },
+  tags: { balloon: 'Balloon reading', tick: 'Tick’s checklist', forecast: 'Wen’s forecast', hpanel: 'Hatch panel', cam: 'Pad camera', zara: 'Capsule screen' },
   choice: { go: 'Go', wait: 'Wait', nogo: 'No-Go' },
-  row: (d) => `${d.time}. High wind ${d.highWind}. ${WD.choice[d.choice]}. Evidence: ${WD.names[d.pinned]}.`,
+  row: (d) => `${d.time}. ${d.hatch ? WD.hatch.row : `High wind ${d.highWind}`}. ${WD.choice[d.choice]}. Evidence: ${WD.names[d.pinned]}.`,
   clock: { tminus: (n) => `T-minus ${n}`, holding: 'and holding', fail: 'Fail-safe: high wind beyond tested range.', lift: 'Lift-off', nextMorning: 'The next morning' },
   start: 'Start the clock', fixNow: 'Fix it now', sendBalloon: 'Send up a balloon', keep: 'Keep decision and evidence', takeBack: 'Take it back and choose again',   // W41, W42
+  // the hatch warning (../../game/PART-2-WORDS-WRITTEN.md, N-hatch-* and D-count.compare-hatch)
+  hatch: { warn: 'Hatch sensor 2 is blinking', tick: 'Hatch sensor 1 reads shut. All 12 checks pass. Tick is continuing.', held: 'One of the hatch’s two sensors has started to blink. The other one reads shut.',
+    panel: 'Sensor 1 reads shut, and sensor 2 is blinking.', cam: 'The camera on the crew arm shows that the hatch is closed.', zara: 'I can see the hatch handle from my seat, and it is locked.',
+    know: 'Sensor 2 is blinking. Sensor 1, the camera and Zara all show that the hatch is shut. What to do is your decision.',
+    waited: 'Tomas pressed the hatch, and nothing changed. Sensor 2 still blinks, and sensor 1, the camera and Zara still show it shut.', nogo: 'The launch is stopped for today. The team will fit a new sensor tonight.',
+    guide: 'The evidence you pinned does not show what this decision needs. The hatch panel, the pad camera and Zara on the capsule screen show whether the hatch is shut.', row: 'Hatch sensor 2 blinking',
+    resultGo: 'You looked closer, and the evidence showed that the hatch was shut. You said Go. Looking closer can end in Go too.',
+    resultOther: (c) => `You chose ${c}. Hatch sensor 2 was blinking, and sensor 1, the camera and Zara all showed that the hatch was shut.`,
+    lamp1: 'Sensor 1', lamp2: 'Sensor 2', shut: 'Shut', blink: 'Blinking', tickLine: 'Hatch sensor 1 reads shut', meaningWait: 'Wait holds the clock while the crew check the hatch.',
+    coveredGo: 'You chose Go, and you pinned something that shows the hatch is shut. That is a decision you can explain to anybody.',
+    coveredWait: 'You chose Wait, and you pinned the panel where one sensor is blinking. Waiting gives the crew time to check the hatch.',
+    pressing: 'Tomas is pressing the hatch from inside to check it.' },
   again: 'Run launch morning again', finish: 'Finish', playAgain: 'Play again', next: 'Next', pause: 'Pause', play: 'Play',                // W118
 };
 const NEXT_WORDS = QS.get('next') || '';
@@ -126,11 +140,12 @@ const loosePart = () => ((RV.shake.last || {}).loose || [])[0] || 'boltRing';
 // ---- the state of the level ---------------------------------------------------------------------------------------------------------------------
 const S = { phase: 'pages', asked: new Set(), go: {}, fixes: [], fixPart: null, opened: new Set(), looked: new Set(), fwd: null, ri: 0, nextDay: false, n: 60, stopped: false, stoppedNow: false,
   waits: 0, decision: null, pinned: null, held: null, touched: false, keepWait: null, run: [], runs: [], fast: 1, running: false, noPress: false, meaningsSaid: false, pinPageDone: false,
-  firstWritten: false, line: [], launched: null };
-const reading = () => (S.nextDay ? NEXT_MORNING : READINGS[S.ri]);
+  firstWritten: false, line: [], launched: null, hatch: false, ran: 0, had: false, seen: new Set(), hatchMeanings: false };
+// (Part 2, stage 3) on a run with the hatch warning the wind is inside what Kestrel was tested for, as on the morning after a No-Go
+const reading = () => (S.nextDay || S.hatch ? NEXT_MORNING : READINGS[S.ri]);
 const timeOfDay = () => (S.nextDay ? (S.clockTime || '05:40') : S.clockTime || '05:40');
 const base = window.base = { step: '', counts: null, probe, record: () => recordValue(), targets: () => targets(), paused: () => PAUSE.on,
-  state: () => ({ phase: S.phase, asked: [...S.asked], go: { ...S.go }, fixes: [...S.fixes], looked: [...S.looked], opened: [...S.opened], fwd: S.fwd, reading: reading(), nextDay: S.nextDay, n: S.n,
+  state: () => ({ phase: S.phase, asked: [...S.asked], go: { ...S.go }, fixes: [...S.fixes], looked: [...S.looked], hatch: S.hatch, seen: [...S.seen], opened: [...S.opened], fwd: S.fwd, reading: reading(), nextDay: S.nextDay, n: S.n,
     stopped: S.stopped, decision: S.decision, pinned: S.pinned, held: S.held ? S.held.item : null, run: S.run.map((d) => ({ ...d })), runs: S.runs.length, running: S.running, mode: VIEW.mode,
     clock: clockEl.querySelector('.time').textContent, msg: clockEl.querySelector('.msg').textContent, tod: clockEl.querySelector('.tod').textContent, say: document.getElementById('say').textContent,
     bubble: bubbleEl ? bubbleEl.textContent : '', tickSign: tickSign.hidden ? '' : tickSign.textContent, can: decisionState(), cards: cardText() }) };
@@ -150,7 +165,7 @@ tickers.push(() => { const now = performance.now(); if (S.noPress && !PAUSE.on) 
 function recordValue(run = S.run) { const first = run[0] || null;
   return { fixes: [...S.fixes], looked: [...S.looked], decisions: run.map((d) => ({ time: d.time, highWind: d.highWind, choice: d.choice, pinned: d.pinned, covered: d.covered })),
     stoppedByFailsafe: run.some((d) => d.stopped), launched: S.launched, first: first ? { choice: first.choice, pinned: first.pinned, covered: first.covered } : null, tries: S.runs.length || 1 }; }
-const writeRecord = () => { if (AT || QS.get('record') === 'none' || S.firstWritten) return; S.firstWritten = true; try { REC.save('count', recordValue(S.runs[0] || S.run)); } catch (e) { /* the device keeps nothing */ } };
+const writeRecord = () => { if (AT || QS.get('record') === 'none' || S.firstWritten || S.hatch) return; S.firstWritten = true; try { REC.save('count', recordValue(S.runs[S.runs.length - 1] || S.run)); } catch (e) { /* the device keeps nothing */ } };
 
 // ---- small drawings ---------------------------------------------------------------------------------------------------------------------------
 const SV = (w, h, inner, cls = '') => `<svg class="${cls}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${inner}</svg>`;
@@ -169,7 +184,10 @@ BADGE.abort = BADGE.drill;
 const WEN_PIC = (s = 26) => SV(s, s, `<circle cx="13" cy="13" r="12" fill="#5a6272"/><path d="M6 16 C6 11 12 10 13 12 C14 8 21 9 20 14 C22 14 22 18 19 18 L8 18 C6 18 5 17 6 16 Z" fill="#fff"/>`);
 const BALLOON_PIC = (s = 26) => SV(s, s, `<circle cx="13" cy="13" r="12" fill="#24407a"/><ellipse cx="13" cy="10" rx="5" ry="6" fill="#fff"/><path d="M13 16 L13 22" stroke="#fff" stroke-width="1.4"/><rect x="11.5" y="21" width="3" height="3" fill="#e2572c"/>`);
 const TICK_PIC = (s = 26) => SV(s, s, `<circle cx="13" cy="13" r="12" fill="#c9ced6"/><rect x="8" y="6" width="10" height="14" rx="1" fill="#fff" stroke="#1f2a44" stroke-width="1.2"/><path d="M10 10 H16 M10 13 H16 M10 16 H14" stroke="#1f2a44" stroke-width="1.2"/>`);
-const PIC = { balloon: BALLOON_PIC, tick: TICK_PIC, forecast: WEN_PIC, engine: BADGE.engine, shake: BADGE.shake, nav: BADGE.nav, drill: BADGE.drill };
+const HATCH_PIC = (s = 26) => SV(s, s, `<circle cx="13" cy="13" r="12" fill="#5a6272"/><rect x="7" y="6" width="12" height="14" rx="2" fill="#fff" stroke="#1f2a44" stroke-width="1.4"/><circle cx="10.5" cy="10" r="1.8" fill="#1f9a96"/><circle cx="15.5" cy="10" r="1.8" fill="#ff8a2a"/>`);
+const CAM_PIC = (s = 26) => SV(s, s, `<circle cx="13" cy="13" r="12" fill="#24407a"/><rect x="5" y="9" width="11" height="8" rx="1.5" fill="#fff"/><path d="M16 12 L21 9.5 V16.5 L16 14 Z" fill="#fff"/>`);
+const CREW_PIC = (s = 26) => SV(s, s, `<circle cx="13" cy="13" r="12" fill="#1f9a96"/><circle cx="13" cy="10" r="4" fill="#fff"/><path d="M6 21 C7 15 19 15 20 21 Z" fill="#fff"/>`);
+const PIC = { hpanel: HATCH_PIC, cam: CAM_PIC, zara: CREW_PIC, balloon: BALLOON_PIC, tick: TICK_PIC, forecast: WEN_PIC, engine: BADGE.engine, shake: BADGE.shake, nav: BADGE.nav, drill: BADGE.drill };
 const PAUSE_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="9.4" y="2" width="3.6" height="12" rx="1" fill="currentColor"/></svg>';
 const PLAY_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z" fill="currentColor"/></svg>';
 // a windsock on its pole: it hangs at no wind and stands straight out at 60 or more; at 60 or more it flaps
@@ -190,7 +208,7 @@ function panelSVG(r, wide = false) { const w = wide ? 452 : 150, h = wide ? 150 
   const lx = X(TESTED_TO); g += `<rect x="${lx - 2.5}" y="${top - 6}" width="5" height="${rowH * 3 + 4}" fill="#0c0f14"/><text x="${lx}" y="${h - 2}" class="t s" text-anchor="middle">${WD.tested}</text>`;
   return `<svg class="scale" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><style>.t{font:800 ${wide ? 15 : 12}px system-ui,sans-serif;fill:#fff;paint-order:stroke;stroke:#0d1530;stroke-width:3px}.s{font-size:${wide ? 14 : 11}px}.f{font:800 ${wide ? 17 : 13}px ui-monospace,Menlo,monospace;fill:#fff;paint-order:stroke;stroke:#0d1530;stroke-width:3px}@keyframes tmf{0%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}100%{transform:rotate(-4deg)}}.tm-flap{animation:tmf .35s linear infinite}</style>${g}</svg>`; }
 // Tick's checklist: twelve lines with a teal circle each; the fifth is "Ground wind under 20", the others are printed as lines
-function tickListHTML(big, shown = 12) { let h = ''; for (let i = 0; i < 12; i++) { const vis = i < shown ? '' : ' style="visibility:hidden"'; h += `<div class="ln"${vis}>${i === 4 ? `<b>${big ? WD.groundLine : ''}</b>` : ''}<i${i === 4 && big ? ' style="flex:0 0 0"' : ''}></i>${TEAL(big ? 16 : 10)}</div>`; } return h; }
+function tickListHTML(big, shown = 12) { let h = ''; for (let i = 0; i < 12; i++) { const vis = i < shown ? '' : ' style="visibility:hidden"'; h += `<div class="ln"${vis}>${i === 4 ? `<b>${big ? WD.groundLine : ''}</b>` : i === 7 && S.hatch && big ? `<b>${WD.hatch.tickLine}</b>` : ''}<i${(i === 4 || (i === 7 && S.hatch)) && big ? ' style="flex:0 0 0"' : ''}></i>${TEAL(big ? 16 : 10)}</div>`; } return h; }
 
 // ---- what is drawn over the picture -------------------------------------------------------------------------------------------------------------
 const fade = el('div', 'tm-fade tm-keep'); layer.append(fade);
@@ -232,6 +250,16 @@ function lamp(st, v) { NAME[st].querySelector('.lamp').innerHTML = v === 'go' ? 
 const LOOKR = {};
 for (const [k, w, h] of [['window', 486, 132], ['tick', 104, 150], ['wen', 132, 132]]) { const r = el('button', 'tm-ring tm-d'); r.type = 'button'; r.dataset.tm = `look-${k}`; r.hidden = true; r.style.width = `${w}px`; r.style.height = `${h}px`;
   if (k === 'window') r.style.borderRadius = '18px'; /* (proud test, round 2, item 7) a frame with rounded corners fitted to the middle panes, below the clock */ r.addEventListener('click', (e) => { e.stopPropagation(); lookAt(k === 'wen' ? 'wen' : k); }); layer.append(r); LOOKR[k] = r; }
+// (Part 2, stage 3) the run with the hatch warning: the hatch panel on the Crew console with the console's sign, the pad camera's screen, and their rings
+const hpanel = el('button', 'tm-hpanel tm-d'); hpanel.type = 'button'; hpanel.dataset.tm = 'look-hpanel'; hpanel.hidden = true; layer.append(hpanel);
+const camScreen = el('button', 'tm-cam tm-d'); camScreen.type = 'button'; camScreen.dataset.tm = 'look-cam'; camScreen.hidden = true; const camPic = document.createElement('canvas'); camPic.width = 640; camPic.height = 384; camScreen.append(camPic); layer.append(camScreen);
+const zaraRing = el('button', 'tm-ring square tm-d'); zaraRing.type = 'button'; zaraRing.dataset.tm = 'look-zara'; zaraRing.hidden = true; zaraRing.style.width = '260px'; zaraRing.style.height = '160px'; layer.append(zaraRing);
+LOOKR.hpanel = hpanel; LOOKR.cam = camScreen; LOOKR.zara = zaraRing;
+for (const k of ['hpanel', 'cam', 'zara']) LOOKR[k].addEventListener('click', (e) => { e.stopPropagation(); lookAt(k); });
+const lampsHTML = (warned) => `<span class="lamps"><span><i class="steady"></i><b>${WD.hatch.lamp1}</b><small>${WD.hatch.shut}</small></span><span><i class="${warned ? 'blink' : 'steady'}"></i><b>${WD.hatch.lamp2}</b><small>${warned ? WD.hatch.blink : WD.hatch.shut}</small></span></span>`;
+function drawHatch(warned) { S.warned = warned; hpanel.innerHTML = `<span class="sign">${warned ? `${TRI(22)}<span>${WD.hatch.warn}</span>` : `<span>${WD.tags.hpanel}</span>`}</span>${lampsHTML(warned)}`; hpanel.classList.toggle('warned', warned); }
+function hatchSet(on) { S.hatch = on; hatchRun(on); hpanel.hidden = !on; camScreen.hidden = !on; zaraRing.hidden = true; if (on) { drawHatch(false); setTimeout(() => padPicture(camPic), 0); } S.seen = new Set(); drawPanel(); }
+const bell = (v) => { beacon.on && beacon.on(v && !S.hatch); crewBeacon.on(v && S.hatch); };
 // the one place where a thing comes forward, in the upper middle of the picture
 const fwd = el('div', 'tm-fwd tm-d'); fwd.dataset.tm = 'forward'; fwd.hidden = true; layer.append(fwd);
 fwd.addEventListener('click', (e) => { e.stopPropagation(); closeFwd(); });
@@ -246,15 +274,15 @@ const balloonB = el('button', 'btn tm-y tm-balloon'); balloonB.type = 'button'; 
 const mainB = el('button', 'btn tm-y tm-main'); mainB.type = 'button'; mainB.dataset.tm = 'main'; mainB.hidden = true; desk.append(mainB);
 // the plates on the seven things that can be pinned
 const PLATE = {};
-for (const k of ['balloon', 'tick', 'forecast', 'shake', 'engine', 'nav', 'drill']) { const p = el('button', 'tm-plate'); p.type = 'button'; p.dataset.tm = `plate-${k}`; p.dataset.pressOwn = ''; p.dataset.press = 'quiet'; p.dataset.item = k; p.hidden = true;
+for (const k of ['balloon', 'tick', 'forecast', 'hpanel', 'cam', 'zara', 'shake', 'engine', 'nav', 'drill']) { const p = el('button', 'tm-plate'); p.type = 'button'; p.dataset.tm = `plate-${k}`; p.dataset.pressOwn = ''; p.dataset.press = 'quiet'; p.dataset.item = k; p.hidden = true;
   p.innerHTML = SV(18, 18, '<circle cx="9" cy="9" r="6" fill="#c8402c" stroke="#1f2a44" stroke-width="2"/><path d="M9 14 L9 18" stroke="#1f2a44" stroke-width="2"/>');
   if (['shake', 'engine', 'nav', 'drill'].includes(k)) { p.style.right = '-12px'; p.style.top = '-12px'; CARD[k].append(p); } else { p.classList.add('tm-d'); layer.append(p); } PLATE[k] = p; }
-const PLATE_AT = { balloon: [840, 82], tick: [884, 300], forecast: [1004, 186] };
+const PLATE_AT = { balloon: [840, 82], tick: [884, 300], forecast: [1004, 186], hpanel: [820, 92], cam: [506, 96], zara: [840, 268] };
 // bubbles: one at a time, each in its own place beside the person who speaks, never over a station
 const BUB_AT = { gus: [292, 110], priya: [400, 122], crew: [540, 160], wen: [538, 104], imani: [884, 2] };   // Imani's wide bubble keeps 16 pixels clear of the edge
 let bubbleEl = null;
-function bubble(who, text) { bubbleOff(); const e = el('div', `tm-bubble ${who}${who === 'imani' ? ' wide' : ''}`); e.dataset.tm = `bubble-${who}`; const n = el('span', 'who'); n.textContent = WD.who[who];
-  e.append(n, document.createTextNode(text)); layer.append(e); bubbleEl = e; placeAll(); return e; }
+function bubble(who, text) { bubbleOff(); const e = el('div', `tm-bubble ${who}${who === 'imani' ? ' wide' : ''}${S.hatch && S.phase !== 'held' ? ' hatch' : ''}`); e.dataset.tm = `bubble-${who}`; const n = el('span', 'who'); n.textContent = WD.who[who];
+  e.append(n, document.createTextNode(text)); layer.append(e); speakable(e); bubbleEl = e; placeAll(); return e; }
 function bubbleOff() { if (bubbleEl) bubbleEl.remove(); bubbleEl = null; }
 // the "Go" of each station when the room is asked once more
 const goMarks = [];
@@ -263,13 +291,14 @@ function goMark(st) { const e = el('div', 'tm-go tm-tell tm-d'); e.innerHTML = `
 function placeAll() {
   placeDesign(clockEl, 430, 6); placeDesign(wall, 8, 100); placeDesign(panel, 852, 88); placeDesign(tickList, 904, 312); placeDesign(desk, 0, 438);
   // (round 4: small faults) the opened balloon reading stands below the window's ring and between the Evidence Wall and Tick's ring, so that it covers no ring
-  placeDesign(fwd, ...(S.fwd === 'balloon' ? [348, 248] : [372, 96])); placeDesign(tickSign, 668, 344);
+  placeDesign(fwd, ...(S.fwd === 'balloon' ? [348, 248] : ['hpanel', 'cam', 'tick'].includes(S.fwd) && S.hatch ? [30, 104] : [372, 96])); placeDesign(tickSign, ...(S.hatch ? [1060, 306] : [668, 344]));
+  placeDesign(hpanel, 676, 100); placeDesign(camScreen, 362, 104); placeDesign(zaraRing, 584, 276);
   placeDesign(crewWrap, 590, 282);
   for (const st of STATIONS) { const a = AT_ST[st]; if (st === 'crew') placeDesign(RING[st], 584, 276); else placeDesign(RING[st], a.ring[0] - a.ring[2], a.ring[1] - a.ring[2]);
     placeDesign(NAME[st], a.name[0], a.name[1]); NAME[st].style.transform += ' translateX(-50%)'; placeDesign(FIX[st], a.name[0] - 60, a.name[1] - 64); }
-  placeDesign(LOOKR.window, 352, 110); placeDesign(LOOKR.tick, 820, 296); placeDesign(LOOKR.wen, 980, 110);
+  placeDesign(LOOKR.window, 352, 110); placeDesign(LOOKR.tick, ...(S.hatch ? [894, 302] : [820, 296])); LOOKR.tick.style.width = S.hatch ? '170px' : '104px'; LOOKR.tick.style.height = S.hatch ? '142px' : '150px'; LOOKR.tick.classList.toggle('square', S.hatch); placeDesign(LOOKR.wen, 980, 110);
   for (const k of Object.keys(PLATE_AT)) placeDesign(PLATE[k], ...PLATE_AT[k]);
-  if (bubbleEl) { const who = [...bubbleEl.classList].find((c) => BUB_AT[c]); placeDesign(bubbleEl, ...(BUB_AT[who] || [540, 104])); }
+  if (bubbleEl) { const who = [...bubbleEl.classList].find((c) => BUB_AT[c]); placeDesign(bubbleEl, ...(who === 'crew' && S.hatch && S.phase !== 'held' ? [344, 208] : BUB_AT[who] || [540, 104])); }
   for (const g of goMarks) { const a = AT_ST[g.dataset.at]; const [x, y] = g.dataset.at === 'imani' ? [1120, 120] : g.dataset.at === 'crew' ? [720, 252] : [a.ring[0], a.ring[1] - a.ring[2] - 4]; placeDesign(g, x, y); g.style.transform += ' translate(-50%, -100%)'; }
 }
 tickers.push(() => { placeAll(); document.body.classList.toggle('tm-out', VIEW.mode !== 'room'); });
@@ -286,30 +315,31 @@ const TURN_TO = { gus: 0, priya: 0, wen: 0, imani: 0 };
 tickers.push((_, dt) => { let moved = false; for (const k of Object.keys(TURN_TO)) { const d = TURN_TO[k] - TURN[k]; if (Math.abs(d) > 0.002) { TURN[k] += d * Math.min(1, dt * 5); moved = true; } } if (moved) turnTick(); });
 
 // ---- which things can be pressed now, and which press is the next one (BRIEF.md, "Where the words wait, and which press is the next one") --------------
-const LOOK_ORDER = ['balloon', 'tick', 'window', 'shake', 'wen'];
-const lookEl = (k) => (k === 'balloon' ? panel : k === 'shake' ? CARD.shake : LOOKR[k]);
+const LOOK_ORDER = ['balloon', 'tick', 'window', 'shake', 'wen'], HATCH_ORDER = ['hpanel', 'cam', 'zara', 'tick'];
+const lookEl = (k) => (S.hatch && k === 'zara' ? zaraRing : k === 'balloon' ? panel : k === 'shake' ? CARD.shake : LOOKR[k]);
 function decisionState() { return Object.fromEntries(Object.entries(DEC).map(([d, b]) => [d, b.classList.contains('off') ? 'off' : b.classList.contains('chosen') ? 'chosen' : b.classList.contains('can') ? 'can' : 'grey'])); }
 function canDecide(d) { if (!['decide', 'pin'].includes(S.phase)) return false; if (d === 'go') return !(S.stopped && reading().high > TESTED_TO); if (d === 'wait') return !(S.waits >= 2 && !S.nextDay); return true; }
 function drawDesk() {
   for (const [d, b] of Object.entries(DEC)) { const on = ['decide', 'pin'].includes(S.phase); b.classList.toggle('off', d === 'wait' && S.waits >= 2 && !S.nextDay && on);
     b.classList.toggle('can', on && canDecide(d) && S.decision !== d); b.classList.toggle('chosen', S.decision === d); b.disabled = !on || !canDecide(d); }
   const pinning = S.phase === 'pin';
-  for (const p of Object.values(PLATE)) p.hidden = !pinning;
+  for (const [k, p] of Object.entries(PLATE)) p.hidden = !pinning || (S.hatch ? ['balloon', 'forecast'] : SHOWS).includes(k);
   tray.classList.toggle('lift', !!S.held); tray.classList.toggle('full', !!S.pinned);
   takeB.hidden = !(pinning && S.decision); updateNext(); }
 function updateNext() { let pick = null;
   if (S.running || S.noPress || ['pages', 'held', 'know', 'decide', 'pin', 'end'].includes(S.phase)) pick = null;
   else if (S.phase === 'poll') { const bad = STATIONS.find((st) => S.go[st] === false); if (bad) pick = FIX[bad]; else { const st = STATIONS.find((x) => !S.asked.has(x)); pick = st ? RING[st] : (!mainB.hidden ? mainB : null); } }
-  else if (S.phase === 'look') { const k = LOOK_ORDER.find((x) => !S.looked.has(x)); pick = k ? lookEl(k) : null; }
+  else if (S.phase === 'look') { const k = S.hatch ? HATCH_ORDER.find((x) => !S.seen.has(x)) : LOOK_ORDER.find((x) => !S.looked.has(x)); pick = k ? lookEl(k) : null; }
   else if (S.phase === 'balloon') pick = balloonB;
   const all = [...Object.values(RING), ...Object.values(FIX), ...Object.values(LOOKR), panel, ...Object.values(CARD), mainB, balloonB];
   for (const e of all) e.classList.toggle('next', e === pick && !e.hidden && !e.disabled); }
 function drawLookRings() { const on = S.phase === 'look' || S.phase === 'decide' || S.phase === 'know';
-  for (const [k, r] of Object.entries(LOOKR)) r.hidden = !on; panel.classList.toggle('ringed', on); for (const k of CARD_KEYS) CARD[k].classList.toggle('ringed', on); updateNext(); }
+  for (const [k, r] of Object.entries(LOOKR)) { if (r === hpanel || r === camScreen) r.classList.toggle('ringed', on && S.hatch); else r.hidden = !on || (k === 'zara' ? !S.hatch : S.hatch && k !== 'tick'); }
+  panel.classList.toggle('ringed', on && !S.hatch); for (const k of CARD_KEYS) CARD[k].classList.toggle('ringed', on && !S.hatch); updateNext(); }
 
 // ---- the Evidence Wall's cards and the one thing forward ------------------------------------------------------------------------------------------
 function closeFwd() { S.fwd = null; fwd.hidden = true; fwd.innerHTML = ''; for (const k of CARD_KEYS) CARD[k].classList.remove('out'); }
-function showFwd(key, html, plain = false) { S.fwd = key; fwd.className = `tm-fwd tm-d${plain ? ' plain' : ''}`; fwd.innerHTML = html; fwd.hidden = false; placeAll(); for (const k of CARD_KEYS) CARD[k].classList.toggle('out', key === k); }
+function showFwd(key, html, plain = false) { S.fwd = key; fwd.className = `tm-fwd tm-d${plain ? ' plain' : ''}`; fwd.innerHTML = html; fwd.dataset.k = key; if (S.hatch) fwd.dataset.hatch = ''; else delete fwd.dataset.hatch; fwd.hidden = false; placeAll(); speakable(fwd); for (const k of CARD_KEYS) CARD[k].classList.toggle('out', key === k); }
 function cardFwd(k) { const s = cardSentences(k); showFwd(k, `<h3>${BADGE[k](28)}${WD.titles[k]}</h3>${s.map((x) => `<p>${x}</p>`).join('')}`); }
 function clickCard(k) {
   if (S.phase === 'pages' || S.phase === 'held') return;
@@ -319,7 +349,7 @@ function clickCard(k) {
   if (['look', 'know', 'decide'].includes(S.phase)) lookAt(k, true);
   reviewFound(CARD[k]); }
 function reviewFound(at) { if (S.asked.size === 5 && STATIONS.every((st) => S.go[st]) && S.opened.size) found(DISCOVERIES, 'count.review', { at: centreOf(at) }); }
-document.addEventListener('pointerdown', (e) => { if (S.fwd && !e.target.closest('.tm-fwd, .tm-card, .tm-panel, .tm-ring, .tm-plate, .band, .press-corner')) closeFwd(); }, true);
+document.addEventListener('pointerdown', (e) => { if (S.fwd && !e.target.closest('.tm-fwd, .tm-card, .tm-panel, .tm-hpanel, .tm-cam, .tm-ring, .tm-plate, .band, .press-corner')) closeFwd(); }, true);
 
 // ---- the poll (steps 1 to 4) ------------------------------------------------------------------------------------------------------------------------
 function answerOf(st) { const fixed = S.fixes.includes(REC_STATION[st]);
@@ -327,7 +357,7 @@ function answerOf(st) { const fixed = S.fixes.includes(REC_STATION[st]);
   if (st === 'priya') { if (S.go.priya === false) return WD.priya.no(list(((RV.shake.last || {}).loose || [loosePart()]).map((p) => PART[p] || p))); if (fixed) return WD.priya.fixed(PART[S.fixPart] || S.fixPart); return WD.priya.go((RV.shake.braces || []).length); }
   if (st === 'crew') { if (S.go.crew === false) return WD.crew.no; if (fixed) return WD.crew.fixed; return ((RV.nav.solved || []).length >= 3) ? WD.crew.go3 : WD.crew.go2; }
   if (st === 'imani') return S.go.imani === false ? WD.imani.no : fixed ? WD.imani.fixed : WD.imani.go;
-  return S.nextDay ? WD.wen.next : WD.wen.go; }
+  return S.nextDay || S.hatch ? WD.wen.next : WD.wen.go; }
 async function ask(st) {
   if (S.phase !== 'poll' || S.noPress) return; if (S.asked.has(st) && S.go[st] !== false) { bubble(st, answerOf(st)); return; }
   S.asked.add(st); RING[st].hidden = true; sfx('note');
@@ -366,19 +396,22 @@ async function startClock(fromN = 60) {
   await countTo(52, Math.max(0.1, lines), false); tickList.innerHTML = tickListHTML(false, 12);
   await warning(); }
 async function warning() {
-  S.phase = 'warning'; setStep('warning'); sfx('chime'); beacon.on && beacon.on(true); panel.classList.add('warning'); call(wen, 'pose', 'stand'); TURN_TO.wen = 0.6;
-  tickSign.textContent = WD.tickSign; tickSign.hidden = false; call(tick, 'eyes', 'teal');
+  S.phase = 'warning'; setStep('warning'); sfx('chime'); bell(true); if (S.hatch) drawHatch(true); else panel.classList.add('warning'); call(wen, 'pose', 'stand'); TURN_TO.wen = 0.6;
+  showTickSign(); call(tick, 'eyes', 'teal');
   call(imani, 'pose', 'point'); bubble('imani', WD.holdImani); await countTo(50, 2);
   sfx('clunk'); setClock(50, WD.clock.holding, true); S.running = false; call(imani, 'pose', 'stand'); amb('murmur', 0.012, 1);
-  S.phase = 'held'; setStep('held'); updateNext(); await H(WD.held);
+  S.phase = 'held'; setStep('held'); updateNext(); await H(S.hatch ? WD.hatch.held : WD.held);
   startLook(); }
-function startLook() { S.phase = 'look'; setStep('look'); tickSign.hidden = true; bubble('imani', WD.waitImani); says([WD.lookCloser]); drawLookRings(); }
+function showTickSign() { tickSign.textContent = S.hatch ? WD.hatch.tick : WD.tickSign; tickSign.classList.toggle('below', S.hatch); tickSign.hidden = false; speakable(tickSign); }
+function startLook() { S.phase = 'look'; setStep('look'); if (!S.hatch) tickSign.hidden = true;   /* on the hatch run Tick's sign covers no ring, and it stays until the child looks at something */ bubble('imani', WD.waitImani); says([WD.lookCloser]); drawLookRings(); }
 
 // ---- looking closer (steps 7 and 8) ---------------------------------------------------------------------------------------------------------------
 function lookAt(k, fromCard = false) {
+  if (S.hatch && S.phase === 'pin') { if (['hpanel', 'cam', 'zara', 'tick'].includes(k)) pinClick(k); return; }
+  if (S.hatch && k !== 'balloon') { lookHatch(k); return; }
   if (S.phase === 'pin') { if (['balloon', 'tick', 'wen'].includes(k)) pinClick(k === 'wen' ? 'forecast' : k); return; }
   if (!['look', 'know', 'decide'].includes(S.phase) && !(k === 'balloon')) return;
-  if (!['look', 'know', 'decide'].includes(S.phase)) { if (S.phase === 'pages' || S.phase === 'held') return; toggleBalloon(); return; }
+  if (S.hatch || !['look', 'know', 'decide'].includes(S.phase)) { if (S.phase === 'pages' || S.phase === 'held') return; toggleBalloon(); return; }
   S.looked.add(k); let words = null;
   if (k === 'balloon') { if (S.fwd === 'balloon') { closeFwd(); return; } sfx('swish'); showFwd('balloon', `<h3>${BALLOON_PIC(28)}${WD.panel}</h3>${panelSVG(reading(), true)}`); words = [WD.lookBalloon(reading())]; }
   else if (k === 'tick') { if (S.fwd === 'tick') { closeFwd(); return; } sfx('ratchet'); call(tick, 'print', ['']); showFwd('tick', `<h3>${TICK_PIC(28)}</h3><div class="tm-ticklist big">${tickListHTML(true)}</div>`); words = [WD.lookTick]; }
@@ -387,19 +420,29 @@ function lookAt(k, fromCard = false) {
   else if (k === 'shake') { words = [WD.lookShake, shake3Line()]; if (!fromCard) cardFwd('shake'); }
   else if (['engine', 'nav', 'drill'].includes(k)) { words = [WD.lookCard(WD.topics[k])]; if (!fromCard) cardFwd(k); }
   if (words && S.phase !== 'know') says(words.filter(Boolean));
-  if ((k === 'tick' && S.looked.has('balloon')) || (k === 'balloon' && S.looked.has('tick'))) found(DISCOVERIES, 'count.compare', { at: centreOf(fwd.hidden ? lookEl(k) : fwd) });
+  if ((k === 'tick' && S.looked.has('balloon')) || (k === 'balloon' && S.looked.has('tick'))) awardCompare(k);
   updateNext();
   if (S.phase === 'look' && S.looked.size >= 2 && !S.knowShown) knowHold(); }
+function awardCompare(k) { let got = false; try { got = !!(JSON.parse(localStorage.getItem(DISCOVERIES.key)) || {}).got['count.compare']; } catch (e) { /* not yet */ } if (!got) markCompare(S.hatch); found(DISCOVERIES, 'count.compare', { at: centreOf(fwd.hidden ? lookEl(k) : fwd) }); }
+// the four things to look at on the run with the hatch warning; the cards of the wall can still be read, and they say nothing about the hatch
+function lookHatch(k) { if (!['look', 'know', 'decide'].includes(S.phase) || !['hpanel', 'cam', 'zara', 'tick'].includes(k)) return; tickSign.hidden = true;
+  if (k !== 'zara' && S.fwd === k) { closeFwd(); return; } S.seen.add(k);
+  if (k === 'hpanel') { sfx('swish'); showFwd('hpanel', `<h3>${HATCH_PIC(28)}${WD.tags.hpanel}</h3><div class="tm-hatchbig">${lampsHTML(S.warned)}</div><p>${WD.hatch.panel}</p>`); }
+  else if (k === 'cam') { sfx('swish'); showFwd('cam', `<h3>${CAM_PIC(28)}${WD.tags.cam}</h3><p>${WD.hatch.cam}</p>`); const c = document.createElement('canvas'); c.className = 'tm-campic'; c.width = camPic.width; c.height = camPic.height; c.getContext('2d').drawImage(camPic, 0, 0); fwd.querySelector('h3').after(c); }
+  else if (k === 'zara') { closeFwd(); call(zara, 'wave'); bubble('crew', WD.hatch.zara); sfx('note'); }
+  else { sfx('ratchet'); call(tick, 'print', ['']); showFwd('tick', `<h3>${TICK_PIC(28)}</h3><div class="tm-ticklist big">${tickListHTML(true)}</div>`); }
+  if (S.seen.has('tick') && SHOWS.some((x) => S.seen.has(x))) awardCompare(k === 'zara' ? 'zara' : k);
+  updateNext(); if (S.phase === 'look' && S.seen.size >= 2 && !S.knowShown) knowHold(); }
 function toggleBalloon() { if (S.fwd === 'balloon') { closeFwd(); return; } sfx('swish'); showFwd('balloon', `<h3>${BALLOON_PIC(28)}${WD.panel}</h3>${panelSVG(reading(), true)}`); }
 function shake3Line() { const tried3 = (RV.shake.tried || []).some((t) => t.strength === 3); if (!tried3) return WD.shakeNo3;
   const loose = Object.entries(RV.shake.seen || {}).filter(([, v]) => v.some((x) => x.strength === 3 && x.state === 'loose')).map(([p]) => PART[p] || p); return loose.length ? WD.shake3(list(loose)) : ''; }
 async function knowHold() { S.knowShown = true; S.phase = 'know'; setStep('know'); updateNext();
   // the child may go on looking before pressing "Next"; a later look replaces Florence's words, and the sum comes back with the button
-  await H(WD.know(reading().high)); S.phase = 'decide'; setStep('decide'); decideNow(); }
+  await H(S.hatch ? WD.hatch.know : WD.know(reading().high)); S.phase = 'decide'; setStep('decide'); decideNow(); }
 
 // ---- the decision (steps 9 to 11) ---------------------------------------------------------------------------------------------------------------------
 function decideNow(extra = []) { S.phase = 'decide'; S.decision = null; S.pinned = null; drawTray(); drawLookRings();
-  const w = [...extra]; if (!S.meaningsSaid) { S.meaningsSaid = true; w.push(...WD.meaningLines); } if (w.length) says(w); S.line = w; drawDesk(); setStep(S.nextDay ? 'next-morning' : 'decide'); }
+  const w = [...extra]; if (S.hatch ? !S.hatchMeanings : !S.meaningsSaid) { if (S.hatch) S.hatchMeanings = true; else S.meaningsSaid = true; w.push(...WD.meaningLines.map((x, i) => (S.hatch && i === 1 ? WD.hatch.meaningWait : x))); } if (w.length) says(w); S.line = w; drawDesk(); setStep(S.nextDay ? 'next-morning' : 'decide'); }
 async function choose(d) {
   if (!canDecide(d) || S.decision === d) return; sfx('thunk'); const first = !S.decision; S.decision = d;
   if (S.phase === 'pin') { drawDesk(); if (S.pinned) answer(); return; }
@@ -443,7 +486,8 @@ function drawTray() { tray.querySelector('.tm-pinned')?.remove(); if (S.pinned) 
 function answer() { const d = S.decision, k = S.pinned, h = reading().high; if (!d || !k || S.onPinPage) return;
   if (S.nextDay && d !== 'go') { says([WD.nothingToWait]); setTray([]); setTimeout(() => { if (S.phase === 'pin' && S.nextDay) { S.phase = 'decide'; decideNow(); } }, 2600 / SPEED); return; }
   let w;
-  if (covers(d, h, k)) w = WD.covered(WD.choice[d], WD.names[k], h);
+  if (S.hatch) w = hatchCovers(d, k, S.waits) ? (d === 'go' ? WD.hatch.coveredGo : WD.hatch.coveredWait) : WD.hatch.guide;
+  else if (covers(d, h, k)) w = WD.covered(WD.choice[d], WD.names[k], h);
   else if (k === 'forecast') w = WD.hope;
   else if (k === 'tick') w = `${WD.lookTick} ${WD.pinOther}`;
   else if (['engine', 'nav', 'drill'].includes(k)) w = WD.notAbout(WD.topics[k]);
@@ -451,13 +495,13 @@ function answer() { const d = S.decision, k = S.pinned, h = reading().high; if (
   says([w]); const kb = btn(WD.keep, 'sun', () => keep()); kb.type = 'button'; kb.dataset.tm = 'keep'; setTray([kb]); updateNext(); }
 takeB.addEventListener('click', (e) => { e.stopPropagation(); if (S.phase !== 'pin') return; sfx('pock'); if (S.held) putBack(); setTray([]); decideNow(S.line); });
 function keep() { const d = S.decision, k = S.pinned, r = reading(); if (!d || !k || S.phase !== 'pin') return; setTray([]); sfx('ring');
-  const cov = covers(d, r.high, k); const dec = { time: timeOfDay(), highWind: r.high, choice: d, pinned: k, covered: cov, stopped: false }; S.run.push(dec); C.decisions += 2;
+  const cov = S.hatch ? hatchCovers(d, k, S.waits) : covers(d, r.high, k); const dec = { time: timeOfDay(), highWind: r.high, hatch: S.hatch, choice: d, pinned: k, covered: cov, stopped: false }; S.run.push(dec); C.decisions += 2;
   if (cov) found(DISCOVERIES, 'count.justify', { at: centreOf(tray) });
   S.phase = 'acting'; S.decision = d; drawDesk(); for (const p of Object.values(PLATE)) p.hidden = true; takeB.hidden = true;
   if (d === 'wait') return waited(); if (d === 'nogo') return noGo(); return r.high > TESTED_TO ? failsafe(dec) : launch(); }
 
 // ---- Wait: a balloon goes up (step 11) -------------------------------------------------------------------------------------------------------------
-async function waited() { S.phase = 'balloon'; setStep('balloon'); balloonB.hidden = false; updateNext();
+async function waited() { if (S.hatch) return hatchWait(); S.phase = 'balloon'; setStep('balloon'); balloonB.hidden = false; updateNext();
   await new Promise((res) => { mainWait = null; balloonB.onclick = (e) => { e.stopPropagation(); balloonB.onclick = null; res(); }; });
   balloonB.hidden = true; S.noPress = true; S.phase = 'rising'; setStep('balloon-up'); updateNext(); sfx('squeak'); setTimeout(() => sfx('whoosh'), 300);
   const h0 = S.hour || 5.67, t0 = timeOfDay(); const [hh, mm] = t0.split(':').map(Number); const m0 = hh * 60 + mm;
@@ -465,17 +509,24 @@ async function waited() { S.phase = 'balloon'; setStep('balloon'); balloonB.hidd
   balloonAt(0); S.hour = h0 + 0.333; S.waits++; S.ri = Math.min(READINGS.length - 1, S.ri + 1); setTod(reading().time); drawPanel(); sfx('note'); S.noPress = false;
   S.dec = null; S.decision = null; S.pinned = null; drawTray();
   const r = reading(); const extra = [WD.reading(r.high)];
-  if (r.high <= TESTED_TO) { panel.classList.remove('warning'); beacon.on && beacon.on(false); bubble('wen', WD.droppedWen); TURN_TO.wen = 1; extra.push(WD.noMoreWait); }
+  if (r.high <= TESTED_TO) { panel.classList.remove('warning'); bell(false); bubble('wen', WD.droppedWen); TURN_TO.wen = 1; extra.push(WD.noMoreWait); }
   S.phase = 'decide'; decideNow(extra); }
 
+// ---- Wait on the run with the hatch warning: Tomas presses the hatch from inside, and nothing changes ------------------------------------------------------
+async function hatchWait() { S.phase = 'rising'; S.noPress = true; drawLookRings(); setStep('hatch-wait'); says([WD.hatch.pressing]); bubbleOff(); tickSign.hidden = true; updateNext(); const [hh, mm] = timeOfDay().split(':').map(Number), m0 = hh * 60 + mm;
+  let struck = 0; await ptw(WAIT_SECONDS, (q) => { pressHatch(q); if (struck < 2 && q > 0.35 + struck * 0.2) { struck++; sfx('clunk'); } const m = m0 + Math.round(q * WAIT_MINUTES); setTod(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`); }); pressHatch(1);
+  S.hour = (S.hour || 5.67) + WAIT_MINUTES / 60; B.setTime(S.hour); S.waits++; S.noPress = false; S.phase = 'decide'; decideNow([WD.hatch.waited]); }
+
 // ---- No-Go, and the next morning (step 11) --------------------------------------------------------------------------------------------------------------
-async function noGo() { S.phase = 'held'; setStep('no-go'); bubble('imani', WD.noGoRoom); call(imani, 'nod'); TURN_TO.gus = 1; TURN_TO.priya = 1; await pwait(1.2);
+async function noGo() { S.phase = 'held'; setStep('no-go'); if (S.hatch) { drawLookRings(); bubbleOff(); } bubble('imani', WD.noGoRoom); call(imani, 'nod'); TURN_TO.gus = 1; TURN_TO.priya = 1; await pwait(1.2);
   call(gus, 'lean', -0.3); call(priya, 'lean', -0.3); call(zara, 'wave'); CREW.grin = 1; await pwait(1.0); call(gus, 'lean', 0); call(priya, 'lean', 0);
-  bubble('imani', WD.noGoImani); await H(WD.noGo);
+  bubble('imani', WD.noGoImani); await H(S.hatch ? WD.hatch.nogo : WD.noGo);
   bubbleOff(); S.noPress = true; updateNext(); fade.classList.add('on'); await pwait(1.5, true);
-  S.nextDay = true; S.stopped = false; S.hour = 5.67; B.setTime(5.67); setTod('05:40'); setClock(WD.clock.tminus(50), '', false); clockEl.querySelector('.time').textContent = WD.clock.nextMorning;
-  panel.classList.remove('warning'); beacon.on && beacon.on(false); drawPanel(); TURN_TO.gus = 0; TURN_TO.priya = 0; for (const st of STATIONS) lamp(st, 'go'); tickSign.hidden = true;
-  await pwait(1.5, true); fade.classList.remove('on'); await pwait(1.6, true); setClock(50, WD.clock.holding, false); S.noPress = false; setStep('next-morning'); decideNow([WD.nextMorning]); }
+  S.nextDay = true; S.stopped = false; S.hour = 5.67; B.setTime(5.67); setTod('05:40'); setClock(WD.clock.tminus(50), '', false); clockEl.querySelector('.time').textContent = WD.clock.nextMorning; if (S.hatch) drawHatch(false);
+  panel.classList.remove('warning'); bell(false); drawPanel(); TURN_TO.gus = 0; TURN_TO.priya = 0; for (const st of STATIONS) lamp(st, 'go'); tickSign.hidden = true;
+  await pwait(1.5, true); fade.classList.remove('on'); await pwait(1.6, true); setClock(50, WD.clock.holding, false); S.noPress = false; setStep('next-morning');
+  if (S.hatch) { S.phase = 'held'; updateNext(); await H(WD.nextMorning); return launch(); }   // both lamps are steady and there is no warning, so the count runs to the launch
+  decideNow([WD.nextMorning]); }
 
 // ---- Go while the high wind is above 50: the fail-safe stops the count (step 11) -----------------------------------------------------------------------
 async function failsafe(dec) { S.phase = 'counting'; setStep('failsafe'); S.running = true; clockEl.classList.remove('stop'); setClock(S.n, ''); sfx('beep'); updateNext();
@@ -484,7 +535,7 @@ async function failsafe(dec) { S.phase = 'counting'; setStep('failsafe'); S.runn
 
 // ---- the launch (steps 12 to 15) ---------------------------------------------------------------------------------------------------------------------------
 async function launch() { S.phase = 'launch'; setStep('go'); S.noPress = true; updateNext(); bubble('imani', WD.sayGo); closeFwd(); drawLookRings(); for (const r of Object.values(LOOKR)) r.hidden = true;
-  tickSign.hidden = true; panel.classList.remove('warning'); beacon.on && beacon.on(false); clockEl.classList.remove('stop');
+  tickSign.hidden = true; panel.classList.remove('warning'); bell(false); clockEl.classList.remove('stop');
   const order = ['gus', 'priya', 'crew', 'wen', 'imani']; for (const st of order) { await pwait(0.55, true); sfx('note'); goMark(st); lamp(st, 'go'); }
   await pwait(0.3, true); S.hour = Math.max(S.hour || 5.67, 6.3); B.setTime(S.hour + 0.1); bubbleOff(); S.noPress = false;
   // the last count: to 10 at speed, then the last ten figures each one real second, very large on the wall
@@ -522,7 +573,8 @@ async function liftOff() { PX0 = K.root.position.x; S.noPress = true; setStep('l
   await H(WD.zaraCalls); bubbleOff(); await result(); }
 
 // ---- the result, evidence first (step 16) -------------------------------------------------------------------------------------------------------------
-function resultSentence(run) { const ng = run.findIndex((d) => d.choice === 'nogo'), st = run.find((d) => d.stopped), last = run[run.length - 1];
+function resultSentence(run) { if (S.hatch) { const l = run[run.length - 1]; return l.choice === 'go' && l.covered ? WD.hatch.resultGo : WD.hatch.resultOther(WD.choice[l.choice]); }
+  const ng = run.findIndex((d) => d.choice === 'nogo'), st = run.find((d) => d.stopped), last = run[run.length - 1];
   if (ng >= 0) return st ? WD.resultStoppedNoGo(st.highWind) : WD.resultNoGo;
   if (st) return WD.resultStopped(st.highWind, last.highWind);
   return WD.resultWait; }
@@ -542,7 +594,7 @@ async function result() { S.phase = 'result'; setStep('result'); S.runs.push(S.r
 function resetMorning() { S.run = []; S.ri = 0; S.nextDay = false; S.stopped = false; S.waits = 0; S.decision = null; S.pinned = null; S.knowShown = false; S.looked = new Set(S.looked); S.hour = 5.67;
   B.setTime(5.67); setTod('05:40'); K.root.visible = true; rise(0); setFlame(0); trail(0); scorch(false); B.setWind(0); CREW.lean = 0; CREW.grin = 0; clockEl.classList.remove('big', 'lift');
   setClock(60, WD.clock.holding, false); drawPanel(); panel.classList.remove('warning'); tickList.innerHTML = tickListHTML(false, 12); for (const st of STATIONS) lamp(st, 'go'); drawTray(); drawDesk(); }
-function again() { S.fast = 2; resetMorning(); S.phase = 'poll'; setStep('poll'); for (const st of STATIONS) { S.asked.add(st); S.go[st] = true; } allGo(); }
+function again() { S.fast = 2; S.ran++; hatchSet(isHatchRun(S.ran, S.had)); resetMorning(); S.phase = 'poll'; setStep('poll'); for (const st of STATIONS) { S.asked.add(st); S.go[st] = true; } allGo(); }
 
 // ---- the end (step 18) ------------------------------------------------------------------------------------------------------------------------------------
 function end() { S.phase = 'end'; setStep('end'); setTray([]); mainB.hidden = true; bubbleOff(); closeFwd(); drawDesk(); B.setFlags(5, B.colour); writeRecord();
@@ -568,16 +620,23 @@ function targets() { const r = (e) => { if (!e || !e.isConnected || e.hidden || 
   const out = {}; for (const e of document.querySelectorAll('[data-tm], [data-instruct]')) { const k = e.dataset.tm || `instruct-${e.dataset.instruct}`; const p = r(e); if (p && !out[k]) out[k] = p; } return out; }
 
 // ---- ready-made states for ?at= (the brief's names); nothing is written to the device from them -----------------------------------------------------------
-const ORDER = ['told-1', 'told-2', 'poll', 'not-ready', 'count', 'warning', 'held', 'look', 'know', 'decide', 'pin-try', 'pin', 'keep', 'balloon', 'failsafe', 'no-go', 'next-morning', 'liftoff', 'liftoff-room', 'liftoff-lawn', 'liftoff-beach', 'in-space', 'result', 'end'];
+const ORDER = ['told-1', 'told-2', 'poll', 'not-ready', 'count', 'warning', 'held', 'look', 'know', 'decide', 'pin-try', 'pin', 'keep', 'balloon', 'failsafe', 'no-go', 'next-morning', 'liftoff', 'liftoff-room', 'liftoff-lawn', 'liftoff-beach', 'in-space', 'result', 'end', 'hatch', 'hatch-cam', 'hatch-pin', 'hatch-wait', 'hatch-result'];
 function allAsked() { for (const st of STATIONS) { S.asked.add(st); S.go[st] = true; lamp(st, 'go'); RING[st].hidden = true; } }
-function warned() { allAsked(); setClock(50, WD.clock.holding, true); panel.classList.add('warning'); beacon.on && beacon.on(true); tickSign.textContent = WD.tickSign; tickSign.hidden = false; tickList.innerHTML = tickListHTML(false, 12); }
+function warned() { allAsked(); if (AT.startsWith('hatch')) { hatchSet(true); drawHatch(true); } setClock(50, WD.clock.holding, true); panel.classList.toggle('warning', !S.hatch); bell(true); showTickSign(); tickList.innerHTML = tickListHTML(false, 12); }
 function lookedAt(...ks) { for (const k of ks) S.looked.add(k); S.knowShown = true; }
 async function main() {
   go(); glass(DISCOVERIES, { slip: 'top' }); setClock(60, WD.clock.holding, false); setTod('05:40'); drawPanel(); drawCards(); tickList.innerHTML = tickListHTML(false, 12); drawDesk();
   for (const st of STATIONS) lamp(st, null); call(wen, 'pose', 'mug');
+  // the record already holds a launch morning: the first run of this visit has the hatch warning, and the record is not written again
+  S.had = !AT && QS.get('record') !== 'none' && !!REC.record().count; if (S.had) { S.firstWritten = true; hatchSet(isHatchRun(0, true)); }
   const at = ORDER.includes(AT) ? AT : '', i = at ? ORDER.indexOf(at) : 0;
   if (!at || i <= 1) { showTitle(view, 'Rocket Base', 'T-Minus 60', 3000); await pwait(0.4); await told(i); playBegins(); return; }
   if (at === 'poll') { playBegins(); return; }
+  if (at.startsWith('hatch')) { warned(); startLook(); if (at === 'hatch') return; S.seen = new Set(['hpanel', 'cam']); S.knowShown = true; tickSign.hidden = true;
+    if (at === 'hatch-cam') { S.seen.delete('cam'); setTimeout(() => lookAt('cam'), 800); return; }
+    decideNow(); S.pinPageDone = true; if (at === 'hatch-pin') { await choose('go'); return; }
+    if (at === 'hatch-wait') { await choose('wait'); pinIt('hpanel'); keep(); return; }
+    S.run = [{ time: '05:40', highWind: 30, hatch: true, choice: 'go', pinned: 'cam', covered: true, stopped: false }]; bell(false); bubbleOff(); K.root.visible = false; scorch(true); setClock(WD.clock.lift); clockEl.classList.add('big', 'lift'); S.phase = 'held'; drawDesk(); drawLookRings(); await result(); return; }
   if (at === 'not-ready') { RV.shake.last = { held: 7, loose: ['boltRing'] }; drawCards(); playBegins(); setTimeout(() => ask('priya'), 500); return; }
   if (at === 'count' || at === 'warning') { allAsked(); allGo(); if (at === 'warning') { S.n = 53; setTimeout(() => startClock(53), 300); } else setTimeout(() => startClock(60), 300); return; }
   if (at === 'held') { warned(); bubble('imani', WD.holdImani); S.phase = 'held'; setStep('held'); await H(WD.held); startLook(); return; }
@@ -591,10 +650,10 @@ async function main() {
   if (at === 'balloon') { S.pinPageDone = true; await choose('wait'); pinIt('balloon'); keep(); setTimeout(() => balloonB.onclick && balloonB.click(), 600); return; }
   if (at === 'failsafe') { S.pinPageDone = true; S.fast = 4; await choose('go'); pinIt('tick'); keep(); const w = () => { if (S.stopped) S.fast = 1; else setTimeout(w, 100); }; w(); return; }
   if (at === 'no-go') { S.pinPageDone = true; await choose('nogo'); pinIt('balloon'); keep(); return; }
-  if (at === 'next-morning') { S.run = [{ time: '05:42', highWind: 95, choice: 'nogo', pinned: 'balloon', covered: true, stopped: false }]; S.nextDay = true; setTod('05:40'); setClock(50, WD.clock.holding, false); panel.classList.remove('warning'); beacon.on && beacon.on(false); tickSign.hidden = true; drawPanel(); decideNow([WD.nextMorning]); return; }
+  if (at === 'next-morning') { S.run = [{ time: '05:42', highWind: 95, choice: 'nogo', pinned: 'balloon', covered: true, stopped: false }]; S.nextDay = true; setTod('05:40'); setClock(50, WD.clock.holding, false); panel.classList.remove('warning'); bell(false); tickSign.hidden = true; drawPanel(); decideNow([WD.nextMorning]); return; }
   const ready = REC.ready('count'); const pre = (ready.decisions || []).slice(0, 2).map((d) => ({ ...d, stopped: false }));
-  if (at === 'liftoff' || at in LIFT_AT) { S.run = pre; S.ri = 2; S.waits = 2; S.hour = 6.33; setTod('06:22'); drawPanel(); panel.classList.remove('warning'); beacon.on && beacon.on(false); tickSign.hidden = true; S.pinPageDone = true; decideNow(); await choose('go'); pinIt('balloon'); keep(); return; }
-  if (at === 'in-space' || at === 'result') { S.run = [...pre, { ...(ready.decisions || [])[2], stopped: false }]; S.waits = 2; S.ri = 2; S.hour = 6.4; B.setTime(6.4); setTod('06:24'); drawPanel(); panel.classList.remove('warning'); beacon.on && beacon.on(false); tickSign.hidden = true;
+  if (at === 'liftoff' || at in LIFT_AT) { S.run = pre; S.ri = 2; S.waits = 2; S.hour = 6.33; setTod('06:22'); drawPanel(); panel.classList.remove('warning'); bell(false); tickSign.hidden = true; S.pinPageDone = true; decideNow(); await choose('go'); pinIt('balloon'); keep(); return; }
+  if (at === 'in-space' || at === 'result') { S.run = [...pre, { ...(ready.decisions || [])[2], stopped: false }]; S.waits = 2; S.ri = 2; S.hour = 6.4; B.setTime(6.4); setTod('06:24'); drawPanel(); panel.classList.remove('warning'); bell(false); tickSign.hidden = true;
     S.phase = 'held'; drawDesk(); bubbleOff(); K.root.visible = false; scorch(true); trail(1); setClock(WD.clock.lift); clockEl.classList.add('big', 'lift'); S.launched = { day: 3, time: '06:24' }; CREW.lean = 1; CREW.grin = 1;
     if (at === 'in-space') { setStep('in-space'); bubble('crew', WD.inSpace); await H(WD.zaraCalls); bubbleOff(); }
     await result(); return; }

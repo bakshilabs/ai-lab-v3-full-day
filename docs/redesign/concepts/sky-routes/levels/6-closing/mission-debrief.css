@@ -131,20 +131,16 @@ body.quiz .tray { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; }
 .sr-count { grid-area: count; font: 700 16px/1.2 var(--ui-body); }
 .sr-mk { grid-area: mk; opacity: 0; transform: scale(.4); transition: opacity .3s, transform .35s cubic-bezier(.3, 1.6, .5, 1); } .sr-mark { display: block; width: 24px; height: 24px; }
 .sr-gcol.is-marked .sr-mk { opacity: 1; transform: none; }
-/* question 3: two paths side by side, each with its flight, its minutes as digital clock figures and the craft that waited */
-.sr-pcards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; }
+/* question 3: what happened to Taxi 7, on two cards side by side, each with its minutes as digital clock figures */
+.sr-pcards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
+.sr-pcard:first-child { padding-right: 18px; }
 .sr-pcard { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .sr-pcard + .sr-pcard { border-left: 2px solid #ece3cf; padding-left: 18px; }
 .sr-pn { font: 800 21px/1.15 var(--ui-display); color: var(--ui-ink); }
-.sr-pcard .sr-way { max-height: 92px; }
 .sr-prow { display: flex; align-items: center; gap: 10px; padding: 3px 4px; border-radius: 8px; font: 700 17px/1.2 var(--ui-body); }
-.sr-prow[data-row="wait"] { flex-direction: column; align-items: flex-start; gap: 2px; }
-.sr-prow .sr-wait { max-height: 110px; width: 100%; }
 .sr-fig { display: inline-block; padding: 2px 8px 1px; background: #1f2a44; border-radius: 8px; font: 800 34px/1.05 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: .06em; color: #9fe0ff; text-shadow: 0 0 8px rgba(159, 224, 255, .6); }
-/* the taxi's two movements: with the child's hand it sinks straight down out of the band; without, it flies on across the band and out */
-.sr-way .sr-cab { opacity: 0; }
-.sr-way .sr-cab.is-down { animation: sr-down 2.2s ease-in-out both; } .sr-way .sr-cab.is-on { animation: sr-across 2.4s ease-in-out both; }
-@keyframes sr-down { 0% { opacity: 0; transform: none; } 20% { opacity: 1; transform: none; } 45% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(44px); } }
-/* the house stands just to the right of the cab, so the cab drifts on only 2 units and is fully faded by 80 per cent, before any part of it reaches the house */
-@keyframes sr-across { 0% { opacity: 0; transform: none; } 20% { opacity: 1; transform: none; } 40% { opacity: 1; transform: none; } 80% { opacity: 0; transform: translateX(2px); } 100% { opacity: 0; transform: translateX(2px); } }
-.sr-way .sr-cab.is-down, .sr-way .sr-cab.is-on { transform-box: view-box; }
+/* the movement when Florence shows the answer: on the left card the taxi flies on over the line while the drone waits; on the right card it sinks to the ground */
+.sr-q3pic { display: block; width: 100%; height: auto; max-height: 230px; }
+.sr-pcard.is-moving[data-card="left"] .sr-q3taxi { animation: sr-on 2.4s ease-in-out both; } .sr-pcard.is-moving[data-card="left"] .sr-q3stop { animation: sr-wait 0.8s ease-in-out 3; }
+.sr-pcard.is-moving[data-card="down"] .sr-q3taxi { animation: sr-sink 2.2s ease-in-out both; }
+@keyframes sr-on { from { transform: translateX(-8px); } to { transform: translateX(26px); } } @keyframes sr-sink { 0%, 20% { transform: translateY(-37px); } 100% { transform: none; } } @keyframes sr-wait { 50% { opacity: .2; } }

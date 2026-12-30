@@ -247,3 +247,17 @@ Written for the "Words needed" section of `PART-2-PLAN.md` in this folder. Every
 
 **C-say-placed.** Florence’s band in a room, after the first thing of the visit is placed.
 > Click something you have put in to take it out, or drag it to another glowing place. You can choose another thing too.
+
+## Stage 3 review additions
+
+**K-runs.** Florence’s band, as the last opening page before the first quarter.
+> The station clocks run by themselves now. When a quarter of an hour is up, the evening moves on. Click “Pause” to hold the time still.
+
+**K-paused.** Florence’s band while “Pause” is on.
+> The time is standing still. Click “Carry on” when you want to go on.
+
+**K-cut.** Florence’s band, after K-passed, when the clock closed something the child had open.
+> The slip you were looking at has no answer yet. It is still waiting in its room.
+
+**K-again.** The last sentence of the held sentence before “Run the evening again”. It replaces only “This time each quarter passes twice as fast.”
+> This time the clock runs faster.

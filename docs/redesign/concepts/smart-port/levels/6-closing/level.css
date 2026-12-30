@@ -89,12 +89,39 @@
 
 /* ---- the question sheets ---------------------------------------------------------------------------------------------------------------------- */
 .cl-svg { display: block; }
-/* question 1: the three messages are rows, each with its slip on the left and its name on the right */
-.cl-q1q .dq-answers.dq-pictures { flex-direction: column; gap: 10px; }
-.cl-q1q .dq-answers.dq-pictures .dq-picans { flex: 0 0 auto; flex-direction: row; align-items: stretch; min-width: 0; }
-.cl-q1q .dq-picans .dq-pic { flex: 1 1 auto; padding: 6px 8px; }
-.cl-q1q .dq-picans .dq-bar { flex: 0 0 140px; display: flex; align-items: center; }
-.cl-q1q .dq-answers.dq-pictures .dq-ans.is-fold { max-width: none !important; max-height: 0 !important; flex: 0 0 0; }
+/* question 1: three teams, one under another; the rings and Beacon's flag move when Florence shows the answer she means */
+.cl-q1 { display: flex; flex-direction: column; gap: 8px; width: 596px; }
+.cl-team { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: #fff; border: 1.5px solid #d5d9e0; border-radius: 8px; }
+.cl-team-ship { flex: 0 0 auto; width: 99px; height: 90px; }
+.cl-team-pic { position: relative; flex: 0 0 auto; display: block; width: 144px; height: 90px; }
+.cl-team-pic svg { width: 144px; height: 90px; }
+.cl-team-over { position: absolute; left: 0; top: 0; }
+.cl-team-r { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cl-team-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font: 700 16px/1.2 var(--ui-body); }
+.cl-team-n { flex: none; font: 800 21px/1 var(--ui-display); }
+.cl-team-own { display: flex; gap: 3px; }
+.cl-team-job { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 29px; }
+.cl-team-job svg { display: block; width: 25px; height: 25px; }
+.cl-team-job .cl-team-who { width: 23px; height: 42px; }
+/* the third row only: a job held as in the second row is pale, and the one that is held by another agent is larger */
+.cl-team-job.same { opacity: .4; } .cl-team-job.odd { transform: scale(1.3); transform-origin: 50% 100%; }
+.cl-team[data-team="2"] .cl-team-r { gap: 25px; }   /* room above the third row's pairs, so that the larger one does not cover the row's name */
+.cl-hop, .cl-pulse { opacity: 0; }
+.cl-hop { transform: translateX(75px); }
+.cl-q1.go .cl-hop { opacity: 1; animation: cl-hop4 1.6s steps(1, end) 2; }
+@keyframes cl-hop4 { 0% { transform: translateX(75px); } 25% { transform: translateX(120px); } 50% { transform: translateX(165px); } 75%, 100% { transform: translateX(210px); } }
+.cl-pulse { transform-box: fill-box; transform-origin: 50% 50%; }
+.cl-q1.go .cl-pulse { opacity: 1; stroke: var(--dq-teal, #1f7f86); animation: cl-pulse .8s ease-in-out 4; }
+@keyframes cl-pulse { 50% { transform: scale(1.22); } }
+.cl-bflag { transition: transform 1.2s ease-out; }
+.cl-q1.go .cl-bflag { transform: translateY(-69px); }
+.cl-team .cl-myflag { right: 5px; bottom: 9px; width: 34px; height: 24px; }
+/* question 2: the three messages are rows, each with its slip on the left and its name on the right */
+.cl-q2q .dq-answers.dq-pictures { flex-direction: column; gap: 10px; }
+.cl-q2q .dq-answers.dq-pictures .dq-picans { flex: 0 0 auto; flex-direction: row; align-items: stretch; min-width: 0; }
+.cl-q2q .dq-picans .dq-pic { flex: 1 1 auto; padding: 6px 8px; }
+.cl-q2q .dq-picans .dq-bar { flex: 0 0 140px; display: flex; align-items: center; }
+.cl-q2q .dq-answers.dq-pictures .dq-ans.is-fold { max-width: none !important; max-height: 0 !important; flex: 0 0 0; }
 .cl-aslip { display: flex; flex-direction: column; gap: 3px; padding: 6px 9px; background: #fbf7ec; border: 1.5px solid #cdbf9f; border-radius: 4px; text-align: left; }
 .cl-aslip-p { font: 600 15px/1.25 var(--ui-body); color: var(--ui-ink); }
 .cl-aslip-v { display: flex; flex-direction: column; gap: 2px; }
@@ -102,20 +129,9 @@
 .cl-aslip-v span:nth-child(2) { animation-delay: 300ms; } .cl-aslip-v span:nth-child(3) { animation-delay: 600ms; } .cl-aslip-v span:nth-child(4) { animation-delay: 900ms; }
 .cl-aslip-v .gap { display: block; height: 14px; border: 2px solid var(--dq-teal); border-radius: 3px; animation: none; }
 @keyframes cl-stamp { from { scale: 1.6; opacity: 0; } to { scale: 1; opacity: 1; } }
-.cl-q1 { position: relative; display: block; width: 420px; }
-.cl-q1-tally { position: absolute; left: 34px; top: 92px; width: 90px; transition: left 1.6s ease-in-out; }
-.cl-q1-tally.go { left: 296px; }
-/* question 2: the two bubbles, the tag on the stone, the plug lamp */
-.cl-q2 { position: relative; display: block; width: 440px; }
-.cl-bub { position: absolute; top: 10px; width: 170px; padding: 7px 9px; background: #fff; border-radius: 10px; font: 600 15px/1.25 var(--ui-body); box-shadow: 0 3px 8px rgba(16,22,40,.25); }
-.cl-bub::after { content: ''; position: absolute; bottom: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: #fff; }
-.cl-bub-l { left: 10px; } .cl-bub-l::after { left: 40px; } .cl-bub-r { right: 10px; } .cl-bub-r::after { right: 40px; }
-.cl-tag { position: absolute; left: 150px; top: 232px; width: 150px; padding: 5px 8px; background: #e8d2a8; border: 2px solid #6a4424; border-radius: 4px; font: 700 14px/1.2 var(--ui-body); rotate: -4deg; transition: left 1.4s ease-in-out, top 1.4s ease-in-out, rotate 1.4s; }
-.cl-q2.to-lofty .cl-tag { left: 36px; top: 168px; rotate: 0deg; }
-.cl-q2.to-tally .cl-tag { left: 256px; top: 168px; rotate: 0deg; }
-.cl-q2.to-mid .cl-tag { left: 145px; top: 118px; rotate: 0deg; }
-.cl-plug { position: absolute; left: 252px; top: 176px; width: 9px; height: 9px; border-radius: 50%; background: #55606f; transition: background .4s 1.4s, box-shadow .4s 1.4s; }
-.cl-q2.to-lofty .cl-plug, .cl-q2.to-tally .cl-plug { background: #4fdc7a; box-shadow: 0 0 10px #4fdc7a; }
+.cl-q2 { position: relative; display: block; width: 420px; }
+.cl-q2-tally { position: absolute; left: 34px; top: 92px; width: 90px; transition: left 1.6s ease-in-out; }
+.cl-q2-tally.go { left: 296px; }
 /* question 3: three evenings, one under another */
 .cl-q3 { display: flex; flex-direction: column; gap: 8px; width: 470px; }
 .cl-eve { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: #fff; border: 1.5px solid #d5d9e0; border-radius: 8px; }

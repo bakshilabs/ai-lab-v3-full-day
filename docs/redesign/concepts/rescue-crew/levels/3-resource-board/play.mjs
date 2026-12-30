@@ -6,11 +6,11 @@
 //   plan, to confirm that board.waited is awarded)   --at=<step>[,<step>...] (single pictures)
 // Besides the rules' checks it presses "Pause" half-way through the first hour, waits ten seconds and checks that the clock and the pieces have
 // not moved, leaves an instruction page alone for 30 seconds and checks that its words did not change, and takes a picture of the discovery slip
-// at each of the three awards, checking that it covers nothing pressable. It serves docs/redesign on port 8911 (or uses the server that is
+// at each of the three awards, checking that it covers nothing pressable. It serves docs/redesign on port 8911, or --port=, (or uses the server that is
 // already there) and prints the counts, the discoveries and the record.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-const PORT = 8911, folder = path.relative(root, here).split(path.sep).join('/');
+const PORT = +((process.argv.find((a) => a.startsWith('--port=')) || '=8911').split('=')[1]), folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 let srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => { srv.once('error', () => { srv = null; res(); }); srv.listen(PORT, res); });
@@ -21,7 +21,7 @@ const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
 let n = 0, failed = 0; const log = [], T0 = Date.now(); const shots = [];
-const page = await ctx.newPage(); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message); }); page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
+const page = await ctx.newPage(); page.setDefaultTimeout(180000); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message); }); page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
 const sleep = (ms) => page.waitForTimeout(ms);
 // diagnostics only (they change no check): every press the window sees first (capture) and whether it came back out (bubble), kept as the last 14
 await page.addInitScript(() => { const d = (e) => (e && e.tagName ? `${e.tagName.toLowerCase()}.${String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className || '').replace(/ /g, '.')}${e.dataset && e.dataset.piece ? `[${e.dataset.piece}]` : ''}` : String(e));
@@ -30,7 +30,7 @@ await page.addInitScript(() => { const d = (e) => (e && e.tagName ? `${e.tagName
 const why = (x, y) => page.evaluate(([x, y]) => { const d = (e) => `${e.tagName.toLowerCase()}.${String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).replace(/ /g, '.')}${e.dataset && e.dataset.piece ? `[${e.dataset.piece}]` : ''}`;
   const cs = (e) => { if (!e) return null; const c = getComputedStyle(e), r = e.getBoundingClientRect(); return { z: c.zIndex, pos: c.position, pe: c.pointerEvents, tr: c.transform, tl: c.translate, sc: c.scale, press: e.dataset.press || null, at: e.dataset.at || null, hidden: e.hidden, r: [r.left, r.top, r.width, r.height].map(Math.round) }; };
   return JSON.stringify({ under: document.elementsFromPoint(x, y).slice(0, 6).map(d), scout: cs(document.querySelector('.rb-piece[data-piece="scout"]')), tab: cs(document.querySelectorAll('.rb-tab')[4]), ev: window.__ev, lastDown: window.rescue.state.lastDown || null }); }, [x, y]);
-async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); await check(name); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }
+async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 240000 }); shots.push(f); await check(name); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }
 async function check(name) { const r = await page.evaluate(() => { const vis = (e) => { const q = e.getBoundingClientRect(); return q.width > 2 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]'); };
     const nx = [...document.querySelectorAll('.pc-next')].filter(vis);
     const text = document.body.innerText; const bad = ['points', 'score', 'trial', 'placeholder', 'lens', 'solution', 'smoke'].filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(text));

@@ -589,3 +589,84 @@ For the writer, to the house rules in `tools/text/prompt.md` and the owner's wor
 ### What was and was not checked for this section
 
 Looked at: the contact sheet of 27 pictures and nine pictures at full size, all at 1366 by 768. Read: the code of `main.js`, `dock.js`, the head of `build-sim.js`, `sample.js`, `words.js`, `builder.css` and the shared `creativeFrame()` and `invite()`. Not done: nothing was rendered, played or timed; the two new standing places and the night light are untested figures; movement, sound and the turning outline were not judged; the pictures at 1280 by 720 (`a1`, `a2`) were not opened.
+
+---
+
+## Part 2 stage 3
+
+Written on 29 December 2026 by a design agent who did not design or build this stage. It judges only items F and G of `PART-2-PLAN.md` (the running clock in Crane Scheduler, the new first question, and the speaker buttons on five sheets), from the contact sheet `pictures/part2-stage3/sheet.jpg` and from thirteen of the pictures beside it at full size, with the brief's record of game 10, sections 5, 6 and 7.4 of the plan, the builder's notes ("Part 2 stage 3 carried out" in `NOTES.md`), and the code of `levels/3-crane-scheduler/level.js` and `level.css`, `levels/6-closing/pics.js`, `words.js` and `level.css`, and `explorer/speak.js`. Nothing was rendered or played for this section, so every size below is a figure on paper with a named test picture and a rule for what to do if the test fails. The builder makes no design decision: where a test fails, the builder does what the item says and reports it.
+
+### The four questions
+
+1. **Does each change do what the brief's record asks?** Yes, with one weakness. The record asks that the child sequences the cranes "while time continues", and the clock now runs from 11:00. The record's first recap prompt, "Why use specialist agents?", is now the first question, and its three rows are one fair test. The speaker buttons are on the five sheets. The weakness is that time continuing is shown only by one thin white line, so the child hardly feels it.
+2. **Is it clear what to click and what happened?** Mostly. "Pause", "Carry on" and "Work this hour" are plain. It is not clear that the white line is a timer, that the port is paused, or that an hour is about to be worked by itself. In the question, the answers are clear to click, but the picture that the child must read to answer is not clear.
+3. **Am I proud of it?** Of the idea of the question and of how carefully the clock waits for the child, yes. Of how the ring and the three rows look, not yet.
+4. **Would a child notice and enjoy it?** A child will notice the hour working itself, but as a surprise and not as a race against a clock that can be seen. A child will enjoy the question once the rows can be read at a glance. The speaker buttons will be noticed and used.
+
+### What holds
+
+Florence says nothing that could be wrong. Every sentence says "click". The clock shows figures. The ring has no yellow and cannot be pressed. "Pause" is a still yellow button and "Work this hour" keeps the turning outline. The ring waits while a crane is held, while a card is open and while a page of instructions shows. The question can be answered from its own screen, its three answers are a real decision, and the three figures come from the model. No speaker button covers a word or a target in the ten pictures of T9.
+
+### The work, most important first
+
+**1. The ring does not read as a timer.** In `crane-clock-half-full-1366.jpg` it is a thin white bracket round the right half of the clock; the part still to fill cannot be seen against the dark paving, so the child cannot see how much time is left.
+- `levels/3-crane-scheduler/level.css`, the three lines for `.cr-clock .t`, `.e` and `.f`: the track `.t` becomes `stroke: rgba(255,255,255,.38); stroke-width: 6;` the edge `.e` becomes `stroke-width: 10;` (its colour stays), and the line `.f` becomes `stroke-width: 6.5;` (white stays).
+- `level.js`, `drawRing`: draw one more path of the whole loop under the track, class `u`, and in `level.css` `.cr-clock .u { stroke: rgba(20,28,48,.7); stroke-width: 10; }`, so that the pale track has a dark edge all the way round. The order in the picture is `u`, `t`, `e`, `f`.
+- Test picture: `?at=clock` at 1366 by 768 and at 1280 by 720. It passes when the whole loop can be seen as a pale band, the white half stands out from it, and the ring still does not touch the square on the buffer with crane B at the East berth (`crane-berth` again). If it touches, make the ring's width and height 4 pixels smaller (the two `+ 12` in `drawRing` become `+ 8`) and test once more; if it still touches, put the widths back to 6, 7.5 and 4.5, keep the new path `u` and the pale track, and report it.
+
+**2. Nothing shows that the port is paused.** `crane-paused-1280.jpg` differs from the running picture only in the word on one small button.
+- `level.js`, `layout()`, where `clockRing.hidden` is set: also `clockRing.classList.toggle('paused', ST.paused)`.
+- `level.css`: `.cr-clock.paused .f { stroke: #aeb9cc; } .cr-clock.paused .e { stroke: rgba(20,28,48,.6); }`. The filled part turns from white to grey-blue while the port is paused and back to white on "Carry on".
+- `level.js`, `togglePause()`: when the port becomes paused, Florence's band keeps the sentences it holds and gains the writer's `K-paused` as a last line (a paragraph with the class `cr-paused-say`); on "Carry on", and whenever `flo(...)` is next called, that line goes. Until the writer's text arrives the line is left out and the id is logged in the console.
+- Test picture: `?at=clock` with one click on "Pause", at both sizes. It passes when the ring's filled part is plainly greyer than in the picture of item 1 and Florence's band holds the earlier sentence and the new line with no word under the buttons. If the band would need more than four lines at 1280 by 720, show `K-paused` alone while the port is paused and put the earlier sentences back on "Carry on".
+
+**3. The hour works itself without warning.** A child who is thinking, with no crane in hand, gets no sign in the last seconds.
+- `level.js`, `ringFrame()`: while the ring runs and `ST.ring >= 0.75`, the ring has the class `soon`; below 0.75, when it waits and when it is hidden, it has not. Each time `ST.ring` passes 0.75, 0.80, 0.85, 0.90 and 0.95 while it runs, play `sound('tick', { gain: 0.25 })` once.
+- `level.css`: `.cr-clock.soon .f { animation: cr-soon .5s ease-in-out infinite alternate; } @keyframes cr-soon { to { stroke-width: 10; } }`.
+- With `?speed=` the thresholds are fractions of the ring, so nothing else changes. `play.mjs`, where it lets the ring fill once: check that the class `soon` is on the ring at some moment before the hour is worked.
+- Test picture: a new `?at=soon`, which is `?at=clock` with `ST.ring = 0.9` and the class held at its widest (`animation-play-state: paused; animation-delay: -.5s`). It passes when the white line is plainly thicker than in item 1 and stays inside the dark edge. If it leaves the edge, use 8.5 in place of 10.
+
+**4. The three rows of the question cannot be read at a glance.** In `question-asked-1366.jpg` every row's middle picture shows all five agents, also in the row named for Atlas alone; and the nine job holders differ between the second and third rows only by a stripe two pixels high under one face 22 pixels wide. The child is asked to reason from a difference that cannot be seen.
+- `levels/6-closing/pics.js`, `jobsPic(reached, holders)`: a new second argument, a list of agent names. When it is given, an agent whose name is not in it is drawn inside `<g opacity=".22">`. When it is not given, the picture is as now (the page of notes still calls it with one argument).
+- `pics.js`, `q1Pic`: call `jobsPic(r.reached, held)`, where `held` is the names of the agents in `r.owners` (Marla is not an agent of the picture and is left out). Row 1 then shows Atlas alone among four pale shapes; rows 2 and 3 show whoever holds a job.
+- `pics.js`, `q1Pic`, the nine pairs of the third row only: a pair whose holder is the same as in the second row (`r.owners[n] === rows[1].owners[n]`) gets the class `same`; a pair whose holder differs gets the class `odd`. `level.css`: `.cl-team-job.same { opacity: .4; } .cl-team-job.odd { transform: scale(1.3); transform-origin: 50% 100%; }`. No outline, ring or box is added, because the pair only tells.
+- `level.css`, all three rows: `.cl-team-job { width: 31px; }`, `.cl-team-job svg { width: 27px; height: 27px; }`, `.cl-team-job .cl-team-who { width: 25px; height: 45px; }`. The gap stays 3 pixels, so the nine pairs are 303 pixels wide.
+- Test pictures: `question-asked`, `question-other` and `question-meant` at 1280 by 720 and at 1366 by 768. They pass when the row for Atlas plainly shows one agent, the one enlarged pair in the third row is Beacon over the lifting sign, no pair touches the figure "0 of 6" or the child's flag, and at 1280 by 720 the whole sheet with a hint under the answers ends above Florence's band. If the nine pairs are too wide at 1280 by 720, use 29, 25, and 23 by 42 in place of 31, 27, and 25 by 45. If the sheet reaches the band, put the three sizes back as they were and keep the pale agents and the `same` and `odd` classes.
+- The hopping ring, the four pulsing rings and Beacon's flag are not changed. Check in `question-moving` that the gold ring over the first row now hops across the four pale shapes, which is what it means.
+
+**5. One of the five round faces looks out from behind the sheet.** In `question-other-1280.jpg` the sheet has grown over four of the five agents' round faces at the bottom of the picture and the fifth stands half out at its corner.
+- `levels/6-closing/level.js`: while a question sheet is open, the row of five round faces is hidden (`visibility: hidden` on its container), and it is shown again when the sheet closes. The builder finds the container by its class in `level.js`; nothing else about it changes.
+- Test picture: `question-other` at 1280 by 720 with no face beside or behind the sheet. If the faces are part of the 3D picture and not an element of the page, leave them and report it.
+
+**6. The speaker buttons are pictured only while they read.** All ten pictures of T9 show the button with its two bars. That is the shared button's look while it reads and is right, but no picture proves the resting button on these sheets.
+- No file changes. Take one more picture of each of the five sheets at 1366 by 768 before the button is clicked, into `pictures/part2-stage3-proud/`. Each passes when the resting button covers no word and no target. If one fails, widen that card's left edge by 12 pixels, as was done in the Hand-off Debugger, and take the picture again.
+
+**7. The scripts and the proof.**
+- Run Crane Scheduler's and the closing's own `play.mjs`, then the joined `game/play.mjs` for levels 3 and 6 at 1280 by 720 and at 1366 by 768, into a new folder `pictures/part2-stage3-proud/` (do not delete or overwrite `part2-stage3/`), with one contact sheet `sheet.jpg` there. Run `part2-check.mjs`, `sim-check.mjs`, `words-check.mjs` and `done-agree.mjs`.
+- Add "Part 2 stage 3, proud plan carried out" to `NOTES.md` with each item as done, changed by its own fallback, or not done and why.
+
+### Decided here, so that the builder need not ask
+
+- The ring keeps its rounded corners and its smaller size, and stays white. It never becomes yellow.
+- 20 seconds stays. Whether it is comfortable for a child of eight can only be seen with children.
+- "Pause" holds until the child clicks "Carry on", also into the next plan, as built.
+- The ring also waits while "My discoveries" is open, as built.
+- `K-clock` is said once, after the 10:00 hour of the first plan only, as built.
+- The play script may go on holding the ring except where it lets it fill once.
+- The second row of the question keeps Marla among its holders, because the kept team of Agent Jobs has her.
+- Florence's band in Port Rush keeps its own speaker button although the question card beside it has one too.
+- The two bars on a speaker button while it reads stand near the port's "Pause" in Crane Scheduler and Port Rush. The button belongs to the shared file `explorer/speak.js`, which this plan does not change. It is a point for the main session: a square "stop" sign there would be clearer in every game.
+- The one line added to `levels/6-closing/scene.js` for a slow start stays.
+
+### Words needed
+
+For the writer, to the house rules in `tools/text/prompt.md` and the owner's word rules. No sentence may say or suggest that Florence can be wrong or unsure; none may say "tap", "score" or "points". If a clear sentence needs more room than is given, the place is made larger.
+
+| Key | Exact place | Purpose | Room |
+|---|---|---|---|
+| `K-paused` | Florence's band in Crane Scheduler while the port is paused, as a last line under what she has said; `levels/3-crane-scheduler/level.js`, `W.paused`, and `PART-2-WORDS-WRITTEN.md` | That the clock is waiting, that the cranes can still be moved, and that a click on "Carry on" starts the ring again | 20 words |
+| `Q-spec-a3` (replaces the present one) | The third answer of the first question; `levels/6-closing/words.js`, `Q1.answers[2]` | The same meaning as now (that the second team had fewer of Sea Otter's boxes to move than the first row's team had), in a sentence whose ending is whole; the present one ends "than Atlas" and can be read as comparing boxes with Atlas. It must stay a tempting answer and about as long as the other two. | 18 words; the button holds three lines |
+
+### What was and was not checked for this section
+
+Looked at: the contact sheet of 34 pictures, and at full size the half-full ring at 1366 by 768, the first hour, the paused clock, the tide card and the East berth at 1280 by 720, the four other speaker sheets at 1280 by 720, and the question as asked, after another answer, while the evidence moves and with the answer Florence meant. Read: the ring's code and styles, the trigger of `cranes.bottleneck` (it is as section 3 of the plan asks), the question's picture code and words, and the shared `speakable()`. Not done: nothing was rendered, played or timed; the pace of the 20 seconds, movement, sound and the voice were not judged; the hint pictures and the second question's picture were seen only on the sheet.

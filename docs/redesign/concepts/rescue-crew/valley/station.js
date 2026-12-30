@@ -39,8 +39,9 @@ function glassPane(g, along, at, a0, a1, y0, y1, gm, frame = '#f4f2ec') { const 
 // a digital clock face: figures on a dark ground, drawn on a canvas that set(h, m) draws again. The figures glow a soft warm white
 export function digitalClock(w = 1.2, h = 0.45) { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color('#ffffff').multiplyScalar(1.25) }); const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); let last = '';
-  const set = (hh, mm) => { const s = `${String(Math.floor(hh)).padStart(2, '0')}:${String(Math.floor(mm)).padStart(2, '0')}`; if (s === last) return; last = s; x.fillStyle = '#141a26'; x.fillRect(0, 0, 256, 96); x.strokeStyle = '#3a4252'; x.lineWidth = 6; x.strokeRect(3, 3, 250, 90);
-    x.font = 'bold 74px ui-monospace, Menlo, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffe6c8'; x.fillText(s, 128, 52); t.needsUpdate = true; };
+  // warn: the time is nearly up (Crisis Command's running clock); the figures and the frame are then amber
+  const set = (hh, mm, warn = false) => { const s = `${String(Math.floor(hh)).padStart(2, '0')}:${String(Math.floor(mm)).padStart(2, '0')}`; if (s + !!warn === last) return; last = s + !!warn; x.fillStyle = '#141a26'; x.fillRect(0, 0, 256, 96); x.strokeStyle = warn ? '#ffb347' : '#3a4252'; x.lineWidth = warn ? 10 : 6; x.strokeRect(3, 3, 250, 90);
+    x.font = 'bold 74px ui-monospace, Menlo, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = warn ? '#ffb347' : '#ffe6c8'; x.fillText(s, 128, 52); t.needsUpdate = true; };
   set(6, 30); return { mesh, set }; }
 
 // painted words on wood (the rails' names and numbers in the Call Room): plain dark letters, part of the thing, never a label with a box
@@ -197,7 +198,7 @@ export function buildStation(parent, o = {}) {
   // ---- what changes ----
   let open = false, beaconOn = true, beaconCol = new THREE.Color('#ffcf8a'), doorK = 0, glassNight = 0;
   const api = { root, front, rooms, clocks, telescope: { root: telescope, head: tHead, tube }, phones, rails: { root: rails, hooks: hooks6 }, snowTable, flagpole: { root: flagpole, cloth: flagCloth }, brazier: { root: brazier, light: fireLight }, porchLamp, tower: tg, beacon: beaconG,
-    setTime(h, m) { if (m === undefined) { m = Math.round((h % 1) * 60); h = Math.floor(h); if (m === 60) { h += 1; m = 0; } } for (const c of clocks) c.set(h, m); },
+    setTime(h, m, warn) { if (m === undefined) { m = Math.round((h % 1) * 60); h = Math.floor(h); if (m === 60) { h += 1; m = 0; } } for (const c of clocks) c.set(h, m, warn); },
     lights(k) { for (const { l, power } of lights) l.intensity = power * k; },
     setColour(hex) { flagCloth.material.color.set(hex); padRing.material.color.set(hex); },
     open(on = true) { open = on; front.visible = !on; },

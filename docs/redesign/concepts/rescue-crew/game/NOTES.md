@@ -232,3 +232,54 @@ This carries out the section "Part 2 stage 2: My Rescue Command Centre" of `PROU
 - `../levels/7-command-centre/play.mjs` at 1280 by 720 (`../levels/7-command-centre/pictures/r1/`), with the drag by the shade: no problems.
 - `part2-check.mjs` at 1280 by 720 (`check-1280/`) and at 1366 by 768 (`check-1366/`): everything passes except the check of the words, which did not know the two names from the Resource Board. That check was put right and passes on its own (`words/`).
 - The contact sheet is `pictures/part2-stage2-r1/sheet.jpg`. Sound, smooth movement and the length of the play need a person to judge.
+
+## Part 2 stage 3 carried out
+
+This carries out stage 3 of `PART-2-PLAN.md` (sections 5 and 6) on 29 December 2026.
+
+1. **Crisis Command's clock: done as written.** A quarter lasts 120 seconds, or 80 in "Run the evening again", counted only while the child can act. Every station clock moves on one minute at a time. At thirteen minutes the tower bell sounds, and Florence says K-soon if the child is looking at the whole station. When the quarter is up, whatever lies open closes without an answer, a child in a room comes back to the whole station, and the quarter passes without the warning while Florence says K-passed. The button "Let a quarter of an hour pass" stays with its warning. No clock runs after 17:00, and `?clock=off` keeps it still.
+2. **"Pause": done.** It stands at the left end of the band on the whole station and in a room, and becomes "Carry on" (W3 and W4). The plan says that it holds the clocks and everything that moves, and that time counts only while the child can act. It was therefore built so that nothing else in the level can be pressed while it is on: the other buttons turn grey, and "Carry on" has the turning outline. The round map button and the speaker buttons still work. In a room "Pause" stands above "Back to the whole station". `BRIEF.md` of the level says all this.
+3. **The speaker button on the sheets: done.** `valley/cards.js` puts it on every source card. It is also on the facts under the results of Triage Desk, Search Drone and Resource Board, on the answer to the one question in the Override Room, on the open slip, a person's note and "Your three answers" in Crisis Command, and on the Day Book's page of notes. Where it covered words, the words move to the right, and only when the button is there: by 44 pixels, but by 12 on the open slip of Crisis Command, where that is enough. In Resource Board the button stands four pixels in from the left edge, under the round map button.
+4. **"Compare the two ways" in Search Drone: nothing to do.** It is not a sheet. It draws two lines on the ground and Florence says the sentence in her band, which already has a speaker button.
+
+**To look at.** The words "This time each quarter passes twice as fast." in "Run the evening again" were written for the passing of a quarter. The quarter itself now goes from 120 to 80 seconds, which is not twice as fast. The sentence was not changed.
+
+**Scripts.** The play scripts of levels 1 to 6 and `quiz-check.mjs` take `--port=`, and they wait longer for a slow machine. `../levels/5-crisis-command/play.mjs` plays the sample path with the clock running but with quarters of 40 minutes, because a machine without a graphics card needs far more than 120 seconds for its clicks. It then proves the clock with the real 120 seconds (`--clock` plays only the proofs, `--noclock` leaves them out). The check that the clock stood still for 60 seconds is gone.
+
+**Files.** Changed: `level.js`, `level.css`, `index.html`, `BRIEF.md` and `play.mjs` of `../levels/5-crisis-command/`; `../valley/cards.js` and `cards.css`; `level.js` and `play.mjs` of levels 1, 2, 3, 4 and 6; `level.css` of levels 1, 2 and 3; and `quiz-check.mjs` of level 6. No word is missing, and `../valley/day.js` was not changed.
+
+**Plays and checks**
+- Crisis Command's clock at 1280 by 720 (`../levels/5-crisis-command/pictures/s3-clock/`) and at 1366 by 768 (`s3-clock-1366/`): a quarter passes by itself, an open slip closes without an answer, and "Pause" holds the time. No problems.
+- Each changed level's own play at 1280 by 720: no problems in levels 2 to 6 (`pictures/s3-play/`) and in level 1 (`pictures/s3-play3/`; two earlier tries of level 1 stopped at a time limit on the busy machine). Lanterns on the Hill's `quiz-check.mjs` passes.
+- `../valley/day-check.mjs` gives 25 passed, and `explorer/done-agree.mjs` passes.
+- The whole game at 1280 by 720, in three runs, because the first was stopped by the two-hour limit on one command in the middle of Override Room: `pictures/s3-whole/` (opening to Resource Board), `pictures/s3-whole-b/` (Override Room and Crisis Command) and `pictures/s3-whole-c/` (the ending), each carrying on from the record of the run before. No page errors, no missing files and no problems, apart from that stop.
+- `part2-check.mjs` at 1280 by 720 (`pictures/s3-check/`): no problems.
+- The ending again at 1366 by 768 (`pictures/s3-ending-1366/`): no problems. It began from an earlier run's record.
+- The contact sheet is `pictures/part2-stage3/sheet.jpg`, and the full pictures of the speaker buttons, made with a pretend device voice, are in `pictures/part2-stage3/speaker/`. The feel of 120 seconds, the bell, the voice and smooth movement need a person to judge.
+
+## Part 2 stage 3 review carried out
+
+This carries out the section "Part 2 stage 3" of `PROUD-PLAN.md`, item by item, on 29 December 2026. The sentences are the writer's (`PART-2-WORDS-WRITTEN.md`, "Stage 3 review additions"), unchanged.
+
+1. **The clock is announced: done.** K-runs is the fifth opening page of Crisis Command. A child who skips the pages and has not met it reads it once, held with "Next", before the first quarter. The mark is kept in the device's store as `instruct:seen:rescuecrew.command.clock`, so "Start a new game" and "Replay Mission" clear it with the game's other marks.
+2. **Every clock warns: done.** Figures and frame are amber for the last two minutes of the story, in every room that shows a clock. In a room with nothing open Florence also says K-soon. The fallback was not needed.
+3. **"Pause": done.** The band says only K-paused, the picture is dimmed, and "Carry on" brings the earlier sentence back. A sentence that arrives while the time is held (a pause pressed during a camera glide) waits until "Carry on".
+4. **The slip that the clock closed: done, with one narrower condition.** K-cut is said only when the slip that lay open, or the slip that the open note, photograph or source card belongs to, really has no answer. A child can still have a note open after answering its slip, and the sentence would then be untrue.
+5. **Nothing is yellow while a quarter passes: done.** The door buttons are grey, also behind the held sentence about the Snow Table at 16:15.
+6. **The first fact card: done** in Triage Desk and Search Drone. The button stands outside the first card at both sizes. In Search Drone at 1280 by 720 it stands close to the clock on Juno's picture and does not touch it.
+7. **"This time the clock runs faster." (K-again): done.**
+
+**To look at.**
+- K-passed and K-cut stand in the band only while the quarter passes: 4 seconds, and 2 seconds in "Run the evening again". That is short for reading both.
+- The Map Room's camera shows no clock, and the first view of the vehicle bays shows none that can be read. There the amber cannot be seen, and with a slip open the bell is the only warning.
+
+**Scripts.** `../levels/5-crisis-command/play.mjs` reads the fifth page and checks K-cut and K-paused. `../levels/1-triage-desk/play.mjs` no longer leaves the morning paused when its click on "Pause" lands but is answered too late.
+
+**Files.** Changed: `../valley/station.js` (`digitalClock()` and `setTime()`); `level.js`, `level.css`, `scene.js`, `play.mjs` and `BRIEF.md` of `../levels/5-crisis-command/`; `level.css` of levels 1 and 2; `play.mjs` of level 1.
+
+**Plays and checks**
+- Test pictures at 1280 by 720 and 1366 by 768 are in `pictures/part2-stage3-r1/`, with the contact sheet `sheet.jpg`. The clock ran at its real 120 seconds, except in three kinds of picture: `06-cut` and `07-passing` (all but nothing of the quarter left, and played slowly, because a picture here takes longer than the passing) and `03b` (begun late in the quarter).
+- Crisis Command's `play.mjs --clock` at both sizes (`s3r1-clock/`, `s3r1-clock-1366/`) and its sample path at 1280 by 720 (`s3r1-play/`): no problems.
+- Search Drone (`s3r1-play/`): no problems. Triage Desk stopped once at "Pause" for the reason above (`s3r1-play/`) and passes with the repaired script (`s3r1-play2/`).
+- `../valley/day-check.mjs`: 25 passed.
+- The whole game at 1280 by 720 in three runs, each from the record of the run before: `pictures/s3r1-whole-a/` (the opening to Search Drone), `s3r1-whole-b/` (Resource Board and Override Room) and `s3r1-whole-c/` (Crisis Command and the ending). No page errors, no missing files and no problems. The opening shows the station's clocks as before.

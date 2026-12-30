@@ -27,8 +27,10 @@ export const LOUD = [2, 8], UNSAFE = [4, 5];
 export const SHORT = 3;
 
 // The walk of every neighbourhood: the nearest of the Depot and the pads that serve it. `sites` is a list of site numbers (0 or missing for a pad in the tray).
-export function walks(sites) {
-  const w = {}; for (const h of HOODS) w[h.id] = { n: h.depot, from: 0 };
+// On market day (game/PART-2-PLAN.md, section 5.2, stage 3) collecting at the Depot takes 10 minutes longer for everyone: 22, 22, 18 and 13 minutes.
+export const MARKET_MORE = 10;
+export function walks(sites, market = false) {
+  const w = {}; for (const h of HOODS) w[h.id] = { n: h.depot + (market ? MARKET_MORE : 0), from: 0 };
   for (const s of sites) { const site = SITES[s]; if (!site) continue; for (const [id, n] of Object.entries(site.serves)) if (n < w[id].n) w[id] = { n, from: s }; }
   return w;
 }
@@ -65,8 +67,8 @@ const joinAnd = (list) => (list.length < 2 ? list.join('') : `${list.slice(0, -1
 export const siteList = (sites) => joinAnd(sites.map((s) => SITES[s].name));
 
 // The three result rows for three placed sites. mark: 'g' tick, 'f' dash, 'p' cross.
-export function results(sites) {
-  const w = walks(sites), long = HOODS.filter((h) => w[h.id].n > SHORT), most = Math.max(...HOODS.map((h) => w[h.id].n));
+export function results(sites, market = false) {
+  const w = walks(sites, market), long = HOODS.filter((h) => w[h.id].n > SHORT), most = Math.max(...HOODS.map((h) => w[h.id].n));
   const walk = { check: 'Short walk', walks: HOODS.map((h) => ({ id: h.id, name: h.name, n: w[h.id].n, long: w[h.id].n > SHORT })) };
   if (!long.length) Object.assign(walk, { text: 'Every neighbourhood has a walk of 3 minutes or less.', mark: 'g' });
   else if (long.length === 1) Object.assign(walk, { text: `The people of ${long[0].the} must walk ${w[long[0].id].n} minutes for a parcel.`, mark: most <= 7 ? 'f' : 'p' });
@@ -78,9 +80,11 @@ export function results(sites) {
     text: unsafe.length ? unsafe.map((s) => (s === 4 ? 'An aeroplane had to climb away from a drone over the meadow.' : 'The herons were frightened off their nests.')).join(' ') : 'The drones got in nobody\'s way, and nothing got in theirs.' };
   return { walk, quiet, safe, allGood: walk.mark === 'g' && quiet.mark === 'g' && safe.mark === 'g' };
 }
-export function resultSay(sites) {
-  const r = results(sites);
+export const MARKET_BEST = 'Your pads are quiet and safe. With three pads, one neighbourhood has a longer walk on market day. People must decide who that is, and you have decided.';   // game/PART-2-WORDS-WRITTEN.md, L-market-best
+export function resultSay(sites, market = false) {
+  const r = results(sites, market);
   if (r.allGood) return ['Every neighbourhood has a short walk, and the pads are quiet and safe. You decided where drones may land. That is a decision for people.'];
+  if (market && r.quiet.mark === 'g' && r.safe.mark === 'g' && r.walk.mark === 'f') return [MARKET_BEST];
   const say = ['That is what happened with these pads. You can keep them, or move them and send the parcels again.'];
   if (sites.some((s) => s === 2 || s === 4 || s === 5)) say.push('A pad here means drones must always fly here.');
   return say;

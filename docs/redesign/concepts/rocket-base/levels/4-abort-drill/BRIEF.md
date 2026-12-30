@@ -80,8 +80,9 @@ A drill is pretend, and everybody on the platform says so. Kestrel never leaves 
     - If all six were safe and fewer than five flights went on: "Every drill ended safely. Some of these troubles have a gentler safe plan that keeps the flight as well. Escape is for when nothing else is safe."
     - If all six were safe and five flights went on: "Every drill ended safely, and Kestrel only gave up the flight when nothing else was safe. For failing engines after lift-off, Escape was the best plan there was."
     The mark comes last and it is for safety only: a tick when 6 ended safely, a dash when 4 or 5 did, a cross when 3 or fewer did. The count of flights carries no mark.
-12. **Trying again.** Two buttons. On the rail: "Change the board and drill again". At the right end of the band: "Finish" (moving on). "Change the board and drill again" returns to step 4 with the wires as the child left them. Repeat drills play at twice the speed, and Florence says so. Earlier full drills stay listed on the rail as buttons, "First drill", "Second drill" and so on, each with a small picture of its board and its two counts, and each can be shown again without running. The result of the first full drill is written to the record at step 11 of the first try and never replaced.
-13. **The end.** Tomas lifts Flop and Flump out and sits them against the rail, where they flop over. Imani paints a small parachute badge on a card for the Evidence Wall. Imani: "Now Kestrel knows what to do when we do not have time to tell it." Florence: "The four tests are done. Launch is before dawn tomorrow." Button at the right end: "Play again" when opened by itself, or the words given by `?next`.
+12. **The live drill** (Part 2, stage 3). See "The live drill" at the end of this file.
+13. **Trying again.** Two buttons. On the rail: "Change the board and drill again". At the right end of the band: "Finish" (moving on). "Change the board and drill again" returns to step 4 with the wires as the child left them. Repeat drills play at twice the speed, and Florence says so. Earlier full drills stay listed on the rail as buttons, "First drill", "Second drill" and so on, each with a small picture of its board and its two counts, and each can be shown again without running. The result of the first full drill is written to the record at step 11 of the first try and never replaced.
+14. **The end.** Tomas lifts Flop and Flump out and sits them against the rail, where they flop over. Imani paints a small parachute badge on a card for the Evidence Wall. Imani: "Now Kestrel knows what to do when we do not have time to tell it." Florence: "The four tests are done. Launch is before dawn tomorrow." Button at the right end: "Play again" when opened by itself, or the words given by `?next`.
 
 ## Where the words wait, and which press is the next one
 
@@ -97,7 +98,7 @@ A drill is pretend, and everybody on the platform says so. Kestrel never leaves 
 The level calls `glass(DISCOVERIES)` once when its page is built. The slip carries the discovery's sentence, and Florence does not say it as well.
 
 - `abort.triggers`, noticing: the child has clicked the third of the three trouble lamps and its card is open. `at` is that lamp. The slip says: "You found out what each trouble means."
-- `abort.timing`, testing: the child has run the same trouble at both moments and the second result is on the board. `at` is the pair of sockets. The slip's sentence is needed (W28). Florence's sentence in step 6 is said as well, because it is the idea of the level and not only an acknowledgement.
+- `abort.timing`, testing: in the live drill, one alarm has one result answered by the child's hand and one answered by the board when the clock ran out. It is awarded when the second is shown; `at` is that alarm's socket. Florence's sentence in step 6 is still said where it was.
 - `abort.safest`, improving: a full drill has ended with 6 of 6 safe, after the child moved at least one plug because of what a drill showed. `at` is the board. The slip says: "You changed the plan after the drill showed you something, and now every drill ends safely."
 
 ## What each choice changes
@@ -108,7 +109,7 @@ The level calls `glass(DISCOVERIES)` once when its page is built. The slip carri
 
 ## The record
 
-Field `abort`: `{ wiring: { hatchPad, compassPad, enginePad, hatchAir, compassAir, engineAir }, looked: [ trouble ... ], drills: [ { trouble, moment, response, outcome } ... ], first: { safe, kept }, last: { safe, kept }, tries }`. Each wire is `carry`, `hold`, `pilot` or `escape`. Ready-made value: the best board, with `first` as `{ safe: 5, kept: 4 }` and `last` as `{ safe: 6, kept: 5 }`.
+Field `abort`: `{ wiring: { hatchPad, compassPad, enginePad, hatchAir, compassAir, engineAir }, looked: [ trouble ... ], drills: [ { trouble, moment, response, outcome } ... ], first: { safe, kept }, last: { safe, kept }, tries, live: { answers: [ { trouble, when, by, looked, response, outcome } ... ], tries } }`. `live` is the first live drill of the visit and is written once. Each wire is `carry`, `hold`, `pilot` or `escape`. Ready-made value: the best board, with `first` as `{ safe: 5, kept: 4 }` and `last` as `{ safe: 6, kept: 5 }`.
 
 ## Sounds
 
@@ -124,7 +125,7 @@ Turn the two pages, waiting 30 seconds without the mouse on each. Run the drill 
 
 ## Names for `?at=`
 
-`told-1`, `told-2`, `board`, `first-drill`, `stopped`, `plug`, `lamps`, `wiring`, `escape`, `beach`, `full-drill`, `result`, `end`. Every one opens alone.
+`told-1`, `told-2`, `board`, `first-drill`, `stopped`, `plug`, `lamps`, `wiring`, `escape`, `beach`, `full-drill`, `result`, `live`, `alarm`, `live-result`, `end`. Every one opens alone.
 
 ## Finished when
 
@@ -147,3 +148,44 @@ Turn the two pages, waiting 30 seconds without the mouse on each. Run the drill 
 1. The board is a tangle of six wires that cross. Give each socket's wire its own gentle curve and its own pattern of stripes, keep the sockets on the left and the posts on the right, and check the picture with every plug in "Escape" and with the best board.
 2. The board hides the people and the capsule, so the level looks like a diagram. Keep the capsule and the dummies in the left half, Imani between, and the board in the right half no wider than the size given.
 3. A stopped drill looks like a disaster. It must be still and quiet: the picture freezes, the words appear, two sack-cloth heads flop. No flash, no bang, no red wash over the picture.
+
+## The live drill
+
+Copied from section 5 of `../../game/PART-2-PLAN.md`; section numbers in it are that plan's.
+
+This is made in `levels/4-abort-drill/` and in `base/record.js` (the `abort` field only) by one builder. `base/abort-model.js` is not changed: every outcome comes from `drill(trouble, when, response)` as now. The level's `BRIEF.md` gets one section at its end, "The live drill", that copies this section, and its steps 12 and 13 are renumbered after it.
+
+### 5.1 What it is
+
+When the full drill of six has been run and its result is on the board, Captain Imani runs three alarms without saying which is coming. Each has a clock that is shorter than the one before. The child may look at the trouble's lamp to find out what it is, and then presses one of the four response posts. If the clock runs out first, the board answers with the plug the child wired for that socket. So the child finds out two things with their own hand: that looking for a moment finds a gentler safe answer than the fastest one, and that a plan made beforehand is what keeps the crew safe when there is no time.
+
+### 5.2 Step by step
+
+1. **The way in.** At the result of a full drill (the brief's step 11), the yellow way on at the right end of the band is `A-live-go` in place of "Finish", until the live drill has been run once in this visit. "Change the board and drill again" stays on the rail.
+2. **Imani explains, held** (`hold()`, name `live`). Imani, in a bubble, `A-live-imani`. Florence, `A-live-say`. "Next".
+3. **The board changes its dress.** The six result pictures of the full drill are cleared. The three sockets that the live drill uses stay bright: "Hatch sensor blinks" on the pad, "Compass says: I cannot tell" on the pad, and "Engine pressure falls" after lift-off. The other three sockets, their wires and their discs go to 40 per cent. No plug can be moved during the live drill.
+4. **An alarm.** The warning chime sounds, the trouble's lamp lights and blinks, and the beacon on the rail turns. The drill clock shows where the pretend countdown stands. Under the drill clock a white bar, 240 pixels wide and 10 high with a dark edge, runs empty from right to left in the alarm's time. The four response posts stand on yellow plates and can be pressed. The lit lamp has a yellow rim and can be pressed. Nothing has the travelling outline, because the answer is the child's own.
+
+   | Alarm | The drill clock shows | The bar's time |
+   |---|---|---|
+   | 1. Hatch sensor blinks, on the pad | "T-minus 40" | 20 seconds |
+   | 2. Compass says: I cannot tell, on the pad | "T-minus 8" | 14 seconds |
+   | 3. Engine pressure falls, after lift-off | "T-plus 5" | 8 seconds |
+
+5. **Looking.** A press on the lit lamp opens its card beside it, with the same words as in the wiring step. The bar goes on running while the card is open. The card closes when a post is pressed or the bar is empty.
+6. **Answering by hand.** A press on a post stops the bar. A spark runs from the lamp straight to that post, the response plays in its short form of two seconds, and the result picture appears under the socket with the small ink words `A-live-hand` under it. The first time "Escape" is used in this visit and it has not been shown in full yet, it is shown in full, as the brief's step 8 says.
+7. **The clock runs out.** When the bar is empty, the spark runs along the child's own wire from the socket to the post where its plug stands, the response plays in the same short form, and the result picture appears with the small ink words `A-live-board` under it.
+8. **Florence says what happened** in the level's existing sentence for that outcome. When the board answered, she first says `A-live-timeout`. The sentence stays until the child presses "Next", which is the next press, and the next alarm follows two seconds after it.
+9. **After the third alarm, the result.** The three result pictures stand under their sockets, each with its small words. Florence says one of two sentences. `A-live-end-best` is said when the three alarms ended, in order, with the flight going on, the flight going on, and the crew safe with the flight lost, and the child opened a lamp's card in at least one alarm before answering it by hand. `A-live-end-other` is said in every other case. There is no tick, dash or cross for the whole drill, and no count.
+10. **Trying again.** The discs under the three bright sockets are yellow, and a press on one runs that alarm again with its own clock. When an alarm has an earlier result, that result's picture stays at half size to the left of the new one, with its own small words. Florence says `A-live-try` once, after the first result. On the rail, "Change the board and drill again" goes back to the wiring with the wires as they are and the live results cleared. At the right end of the band is "Finish", which is the next press.
+11. **"Pause".** While a bar runs, a small still yellow button stands at the left end of the band's tray, with the words "Pause" and "Play" that T-Minus 60 already uses. One press stops the bar and makes the posts and the lamp plain, and one more press lets the bar go on. The bar also waits while an instruction page shows. With `?speed=`, the bar's times are divided by the speed.
+
+The discovery `abort.timing` is awarded at step 10 or step 7, at the moment one alarm first has one result by hand and one by the board (section 3).
+
+### 5.3 The record
+
+The field `abort` gains `live: { answers: [{ trouble, when, by: 'hand' | 'board', looked: true or false, response, outcome }], tries }`. It holds the first live drill's three answers and is written once, when the third alarm of the first live drill ends. The ready-made value in `base/record.js` gains `live: { answers: [hatch on the pad, by hand, looked, hold, goesOn], [compass on the pad, by hand, not looked, hold, goesOn], [pressure after lift-off, by board, not looked, escape, lost]], tries: 1 }`. Nothing else reads it yet.
+
+Test picture T8 shows alarm 3 half-way through its bar: the clock at "T-plus 5", the bar half empty, the lit lamp with its card open, the four posts on yellow plates, "Pause" in the tray, the result pictures of alarms 1 and 2 under their sockets with their small words whole, and nothing over the capsule or a face. A second picture shows one socket with an earlier result at half size beside a new one. If the two do not fit under a socket with their words whole, the builder reports.
+
+Ready-made states: `?at=live` (the live drill from its start), `?at=alarm` (the third alarm held half-way) and `?at=live-result` (the end, with two earlier results at half size). In `play.mjs` the sample path opens the lamp and holds in alarm 1, holds at once in alarm 2, lets the clock run out in alarm 3, and then runs alarm 1 again and lets its clock run out; `--hasty` presses "Escape" at once in all three.

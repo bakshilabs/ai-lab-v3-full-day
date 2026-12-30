@@ -292,3 +292,77 @@ The ten items of "Part 2 stage 2: Flight Playground" at the end of `PROUD-PLAN.m
 10. **Pictures and checks: done.** The pictures are in `pictures/part2-stage2-r1/` (the name the task gave, in place of `part2-stage2-round1`), and `sheet.jpg` there shows each item. `play.mjs` has a new part, `review`, and passed whole at 1366 by 768 (`play-1366-a`) and at 1280 by 720 (`play-1280-a`) with no page errors. The mark of item 2 was changed while `play-1366-a` ran, so `play-1366-b` plays the `review` part again with the final files. The numbers of `flight-check.mjs` are unchanged, because `flight.js` was not changed.
 
 Movement, sound and the feel of the stick were not judged, because the pages draw only a few pictures a second in this container. `part2-check.mjs` and the ending in `play.mjs` of the game were not run again.
+
+## Part 2 stage 3 carried out (29 December 2026, cloud copy)
+
+Stage 3 of `PART-2-PLAN.md`: items F, G and H. Every sentence is the writer's, from "Stage 3 additions" in `PART-2-WORDS-WRITTEN.md`.
+
+### What was built
+
+- **F. The live drill of Abort Drill** (`../levels/4-abort-drill/`). After the board has been kept, three alarms come by themselves, each with less time than the one before. The child clicks a lit lamp to read the trouble and a post to answer; when the count runs out, the board answers with the plug the child wired. The results stand under the sockets, the new one beside the earlier one, and any alarm can be run again. "Pause" is there throughout. The discovery `abort.timing` is now earned here, and the record keeps `abort.live`.
+- **G. The hatch warning of T-Minus 60** (`../levels/5-t-minus-60/`, `../base/hatch-model.js`). The first launch morning always has the wind. The next one has a hatch sensor that blinks, and the two take turns. A child who comes back to a finished level meets the hatch first. The hatch panel, the pad camera, Tick's checklist and Zara can be looked at and pinned. After Wait, Tomas presses the hatch and the wall clock moves on five minutes. `count.compare` can be earned on either kind of morning.
+- **H. The third question** (`../levels/6-closing/`). It is the plan's "Why can No-Go be correct?", with three mornings drawn from `morning()` in `../base/wind-model.js`. The question about what the team knew at 95 moved up to second place, and the question about the bracket, its picture and its words were removed. When Engine Fire was not played, two questions are asked.
+- **H. The speaker buttons.** Every speech bubble of every level and of the closing has one, and so do the sheets that section 7 of the plan names, with the Evidence Wall. They show only where the computer has an English voice of its own.
+
+### What was chosen where the plan left it open
+
+- The words of a bubble begin 34 pixels from its left edge when the button is there, in place of moving only the name by 44 pixels. A bubble at the top of the picture has its button lower, and there the first words were covered as well.
+- On a hatch morning the wind panel shows the calm reading of the next morning (30 high up), so that nothing but the hatch is unusual. The opened sheets lie over the Evidence Wall.
+- A hatch morning never writes the launch in the record, and a finished launch morning is not written over when the level is opened again.
+- The three rows of the third question show the winds as bars with the black line of the testing. "Tested to here" stands once, under the third bar. A small calendar page marks the new day of row 3.
+- The large heat picture of Engine Fire covered its own sentence, because the kit lays every canvas over the whole picture. It now stands above the sentence.
+
+### Left empty
+
+- There is no sentence for Florence when the evidence covers the decision on a hatch morning (called `N-hatch-covered` here). Her band is empty at that moment.
+
+### For a reviewer to look at
+
+- The speaker buttons of the wind map card and the route plan card read only the card's title, because the rest of each card is a drawing.
+- The opened route plan card passes the right edge of the picture. It did so before this stage.
+- Sound, the voice, the pace of the live drill and smooth movement need a person on a classroom laptop.
+
+### The checks and pictures
+
+All in the cloud copy, on 29 December 2026.
+
+- Every level's own play script passed at 1280 by 720 with no fault: the opening, Engine Fire, Shake Test, Navigation Malfunction, Abort Drill (the sample, `--hasty` and `--again`), T-Minus 60 (the sample, `--hatch-wait` and `--again`) and the closing (the sample, `--two` and `--poor`, and the sample at 1366 by 768). Several runs were first stopped by time limits that were too short for the busy machine; the limits in the scripts are longer now, and those runs were played again.
+- The whole game was played at 1280 by 720 in two runs on one device record, because a run may last two hours at most here: the opening to Navigation Malfunction in `pictures/p2s3-whole/`, and Abort Drill to the end in `pictures/p2s3-whole-4-6b/`. There were no problems and no page errors. All fifteen discoveries were earned, 100 in all; a careless child earns 25.
+- The ending was played at 1366 by 768 with no problems (`pictures/p2s3-ending-1366/`).
+- `part2-check.mjs` passed all 130 checks at both sizes. The checks of the wind model, the discoveries, the flight and `explorer/done-agree.mjs` passed too.
+- The game's `--careless`, `--back` and `--questions` routes were not played again in this stage, and nothing was played on the built site.
+- In Abort Drill the cards of two earlier drills cover the end of the words "After lift-off" on the board. They did so before this stage.
+- The contact sheet is `pictures/part2-stage3/sheet.jpg`.
+
+## Part 2 stage 3 review carried out (29 December 2026, cloud copy)
+
+The thirteen items of "Part 2 stage 3" at the end of `PROUD-PLAN.md`, with the writer's three sentences from "Stage 3 review additions".
+
+1. **The alarm's own square is marked: done.** The style rule names the board as well, because the live board takes the shadow from a disc that cannot be pressed.
+2. **The time bar: done.** It is thick and turns coral for the last three tenths of the time.
+3. **The earlier drills' cards are hidden during the live drill: done.** They come back after "Change the board and drill again".
+4. **An alarm run again: the fallback.** With pictures of 18 pixels the earlier mark covered the words "Engine pressure". The pictures of 12 pixels stay, and only the arrowhead is added. It stands in the free room at the end of "Answered by you" (a margin of minus 12 pixels). The last word of "Answered by your board" still touches the crimson wire, as it did before this review.
+5. **Nothing else changed in Abort Drill.**
+6. **Florence speaks when the evidence covers the decision: done,** for Go and for Wait.
+7. **Florence speaks while Tomas presses the hatch: done.** The wait lasts 4.5 seconds.
+8. **The ring round Tick's checklist: done.** Its top edge covers the lower three pixels or so of the words "Tested to here" on the wind panel, but not the panel's last row of figures. Its right edge covers the lamp beside "Weather".
+9. **The pad camera: not done; the first values are back.** With the plan's values, and with its fallback, the round shape is cut by the lower edge of the picture. That round shape is the child's own mission patch. The hatch in the model is the square plate with the dark handle above it, so the plan's test cannot be met as it is written. With the fallback values the square hatch is whole and about half the height of the picture; with the values in the game it is about a third.
+10. **The small decision cards stand on one plain strip: done.**
+11. **"Tested to here" stands under the first bar: done.**
+12. **The speaker buttons: done.** (a) The wind map and route plan cards have none. (b) The opened route plan ends 12 pixels inside the picture. The rule holds only while the pointer is not on the card, because a card under the pointer is not enlarged at all; see below. (c) On the base map Florence's button stands where it stands in a level.
+13. **Pictures and checks:** `pictures/part2-stage3-r1/` (the name the task gave, in place of `part2-stage3-round1`), with `sheet.jpg`. Every item is there at 1280 by 720 and at 1366 by 768, with the speaker buttons showing.
+
+### For a design agent to look at
+
+- The pad camera (item 9).
+- In Navigation Malfunction a card that is clicked grows only when the pointer leaves it. The rule for a ring under the pointer (`.nm-ring:hover`) is stronger than the rule for an opened card. It was so before this review.
+- In T-Minus 60 the small card "No-Go" breaks into two lines and covers its time. It was so before this review.
+
+### The checks
+
+All passed on 29 December 2026 at 1280 by 720, with no page errors.
+
+- The level scripts: Abort Drill (the sample and `--again`), T-Minus 60 (`--hatch-wait`), the closing (the sample) and Navigation Malfunction (the sample).
+- The whole game, in two runs on one device record: the opening to Navigation Malfunction in `pictures/p2s3r1-whole-0-3/`, and Abort Drill to the end in `pictures/p2s3r1-whole-4-6/`.
+- `part2-check.mjs` passed all 130 checks at both sizes. `../base/discoveries-check.mjs` and `../base/model-check.mjs` passed too.
+- At 1366 by 768 only the changed places were opened, for the pictures. Sound, the voice, the pace of the alarms and smooth movement were not judged, and nothing was played on the built site.

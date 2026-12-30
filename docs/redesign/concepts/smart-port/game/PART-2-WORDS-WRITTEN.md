@@ -183,3 +183,13 @@ Written for "Words needed" in the section "Part 2 stage 2: Port Builder" of `PRO
 
 **B-colour-4.** Name of the fourth colour button (`#2c5aa8`).
 > Dark blue
+
+## Stage 3 review additions
+
+Written for "Words needed" in the section "Part 2 stage 3" of `PROUD-PLAN.md`. Q-spec-a3 here replaces the Q-spec-a3 above.
+
+**K-paused.** Florence’s band in Crane Scheduler while the port is paused.
+> The clock is waiting. You can still move the cranes. Click “Carry on” to start the ring again.
+
+**Q-spec-a3.** The third answer of the first question.
+> Because the second team had fewer boxes from Sea Otter to move than the first team had.

@@ -14,6 +14,7 @@ import { DISCOVERIES } from '../../valley/discoveries.js';
 import * as record from '../../valley/record.js';
 import { override, OVERRIDE, triage, clock, hm } from '../../valley/day.js';
 import { slip, note, photo, sourceCard, portrait, openable } from '../../valley/cards.js';
+import { speakable } from '../../../explorer/speak.js';
 import { clickLevel } from '../../valley/click.js';
 import { SOUND } from '../../valley/valley-sound.js';
 import { alive } from '../../valley/alive.js';
@@ -343,6 +344,7 @@ async function ask(i) { if (!ST.qOpen || ST.asked != null || ST.step !== 'decide
   const t = clock(ST.clockM); let paper;
   if (q.photo) { paper = photo({ picture: X.photo(q.photo), words: q.caption || undefined }); ansTok.replaceChildren(Object.assign(el('img', 'ov-tok-photo'), { src: paper.querySelector('img').src, alt: '' })); }
   else { paper = note({ look: q.look, time: t, words: q.words }); ansTok.replaceChildren(portrait(q.look, 46), el('span', 'rc-time', t)); }
+  if (!q.photo || q.caption) speakable(paper);   // the answer to the child's one question (a photograph without words has nothing to read)
   ST.answerPaper = paper; ansTok.setAttribute('aria-label', q.q); ansTok.hidden = false; ansTok.classList.remove('arrive'); void ansTok.offsetWidth; ansTok.classList.add('arrive');
   showBig(paper, q.photo ? 'photo' : 'note'); SOUND.rustle(); busy(false);
   plates[1].classList.add('plain');

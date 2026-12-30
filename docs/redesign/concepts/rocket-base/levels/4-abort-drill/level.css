@@ -125,7 +125,7 @@
 .ad-bubble .who { display: block; font-size: 13px; font-weight: 800; opacity: .65; }
 
 .ad-badge { position: absolute; z-index: 9; pointer-events: none !important; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .5)); }
-.btn.ad-pause { display: inline-flex; align-items: center; gap: 6px; background: var(--sun); color: var(--ink); min-height: 44px; padding: 4px 14px; font-size: 17px; }
+.btn.ad-pause { display: inline-flex; align-items: center; gap: 6px; background: var(--ui-sun, #ffd257); color: var(--ui-ink, #1f2a44); min-height: 44px; padding: 4px 14px; font-size: 17px; }
 .btn.ad-pause svg { width: 16px; height: 16px; }
 body.ad-paused .ad-layer *, body.ad-paused .ad-layer { animation-play-state: paused !important; }
 
@@ -138,3 +138,37 @@ body.ad-paused .ad-layer *, body.ad-paused .ad-layer { animation-play-state: pau
 .ad-chip { height: auto; min-height: 38px; padding: 4px 10px; }
 .ad-chip b { font-size: 14px; line-height: 1.15; }
 .ad-chip small { font-size: 14px; line-height: 1.15; font-weight: 700; }
+
+/* ---- the live drill (Part 2, stage 3): the board's dress, the bar, the posts that can be pressed, and the results with who answered ---- */
+.ad-board.live .ad-clock { top: -90px; }
+.ad-bar { position: absolute; left: 40px; top: -20px; width: 300px; height: 18px; box-sizing: content-box; border: 3px solid var(--ink); border-radius: 3px; background: #4a5162; z-index: 3; overflow: hidden; pointer-events: none; margin: -2px 0 0 -2px; }
+.ad-bar i { display: block; width: 100%; height: 100%; background: #fff; }
+.ad-bar.low i { background: #e2572c; }
+.ad-cell.dim, .ad-plug.dim { opacity: .4; }
+.ad-cell.bright { z-index: 3; }
+.ad-board.live .ad-disc:disabled { background: linear-gradient(#dfe3ea, #c3c9d4); box-shadow: none; filter: none !important; }
+.ad-post.ask { background: linear-gradient(#ffe48a, var(--sun)); box-shadow: 0 0 0 2px var(--ink), 0 5px 0 var(--ink); cursor: pointer; }
+.ad-post.ask:hover { transform: translateY(-3px); }
+.ad-post.ask:active { transform: translateY(4px); box-shadow: 0 0 0 3px var(--ink), 0 3px 0 var(--ink); }
+.ad-lamp.blink .glass { animation: ad-blink 1.2s steps(1) infinite; }
+@keyframes ad-blink { 50% { background: radial-gradient(circle at 40% 30%, #a8783a, #7a4a1c 70%); } }
+.ad-direct { z-index: 7; }
+.ad-cell .res.live { left: -4px; width: 248px; height: 34px; gap: 4px; }
+.ad-cell .res.live:not(:has(.was)) { left: 2px; }
+.ad-cell.air .res.live { left: auto; right: -6px; justify-content: flex-end; }
+.ad-cell .res.live > span { display: flex; align-items: center; gap: 3px; flex: none; }
+.ad-cell .res.live small { display: block; font: 700 11.5px/1.1 var(--ui-body, system-ui, sans-serif); white-space: nowrap; margin-top: 2px; }
+.ad-cell .res.live .is > span { white-space: nowrap; }
+.ad-cell .res.live .was small { width: 68px; white-space: normal; margin: 0; }
+
+/* the speaker button half over a corner (explorer/speak.js): the speaker's name, the card's title and the strip's first line keep clear of it */
+.ad-bubble:has(.spk-btn) .who { padding-left: 44px; min-height: 18px; }
+.ad-bubble.imani:has(.spk-btn) { padding-left: 32px; margin-left: -14px; width: 326px; } .ad-bubble.imani:has(.spk-btn) .who { padding-left: 0; }
+.ad-card { pointer-events: auto; }
+.ad-card:has(.spk-btn) b { padding-left: 22px; min-height: 18px; }
+
+/* (Part 2, stage 3 review) the square of the alarm that is sounding: a white ring with an ink edge, never yellow, because the disc cannot be pressed then */
+.ad-board .ad-cell.now .ad-disc { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--ink); animation: ad-now .8s ease-in-out infinite alternate; }
+@keyframes ad-now { to { scale: 1.08; } }
+.ad-chips[hidden] { display: none; }   /* the earlier drills' cards do not cover the board during the live drill */
+.ad-cell .res.live .then { flex: none; margin-left: -12px; }   /* the arrowhead stands in the free room at the end of "Answered by you", so that the new result keeps its place */

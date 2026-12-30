@@ -163,6 +163,6 @@ export function makeWorld({ flag = 'stripes' } = {}) {
   const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -(RAIL_Z + 4.2)), hit = new THREE.Vector3();
   const railX = (cx, cy) => { const r = view.getBoundingClientRect(); v2.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam); return ray.ray.intersectPlane(plane, hit) ? hit.x : null; };
 
-  return { pufSign, s, port, cast, extra, CR, SH, buffers, signG, signMesh, jonah, lofty, marla, finn, atlas, beacon, tally, rumble, papers, pinPapers, dropPapers, boardRows, TB, clockG, birds, salty, roof,
+  return { pufSign, s, port, cast, extra, CR, SH, buffers, signG, signMesh, jonah, lofty, marla, finn, atlas, beacon, tally, rumble, papers, pinPapers, dropPapers, boardRows, TB, clockG, clockMesh, birds, salty, roof,
     setClock, setTideAt, placeCranes, resetHoists, shipState, setLoads, loadsOn, rollTo, lift, sail, arrive, toMud, showDash, toView, rectOf, cabXY, placeXY, railX, faceTo, BOARD: { x: BX, z: BZ } };
 }

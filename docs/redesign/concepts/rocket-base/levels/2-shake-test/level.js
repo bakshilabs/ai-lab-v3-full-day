@@ -8,6 +8,7 @@ import { wait } from '../../../level-kit/stage.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { showTitle } from '../../../pressable/pressable.js';
+import { speakable } from '../../../explorer/speak.js';
 import { DISCOVERIES } from '../../base/discoveries.js';
 import * as REC from '../../base/record.js';
 import { shake as runModel, launchShake, weight, MEASURE, MAX_BRACES, BRACES } from '../../base/shake-model.js';
@@ -95,7 +96,7 @@ const writeRecord = () => { if (AT || QS.get('record') === 'none') return; try {
 function florence(lines) { if (lines) S.line = [].concat(lines); says(S.onceLine ? [S.onceLine] : S.line); }
 function once(line) { S.onceLine = line; florence(); }
 let measureBubble = false;
-document.addEventListener('pointerdown', () => { if (S.phase === 'pages') return; if (S.onceLine) { S.onceLine = ''; florence(); } if (measureBubble) { measureBubble = false; bubbleOff(); gaugeOn(false); } }, true);
+document.addEventListener('pointerdown', (e) => { if (S.phase === 'pages' || (e.target.closest && e.target.closest('.spk'))) return; if (S.onceLine) { S.onceLine = ''; florence(); } if (measureBubble) { measureBubble = false; bubbleOff(); gaugeOn(false); } }, true);
 
 // ---- the control desk at the bottom left: two dials, "Shake", "Run the long launch shake", and the board -----------------------------------------
 const desk = el('div', 'st-desk'); desk.dataset.st = 'desk'; layer.append(desk);
@@ -208,7 +209,7 @@ tickers.push(() => layoutRings());
 
 // ---- bubbles: Priya's to the right of the rocket with a thin line to her, Tick's above him, Zara's above her ------------------------------------------
 let bubbleEl = null, priyaTail = false;
-function bubble(who, text) { bubbleOff(); const e = el('div', `st-bubble ${who}`); e.dataset.st = `bubble-${who}`; const n = el('span', 'who'); n.textContent = WD[who]; e.append(n, document.createTextNode(text)); layer.append(e); bubbleEl = e; priyaTail = who === 'priya'; placeBubble(); return e; }
+function bubble(who, text) { bubbleOff(); const e = el('div', `st-bubble ${who}`); e.dataset.st = `bubble-${who}`; const n = el('span', 'who'); n.textContent = WD[who]; e.append(n, document.createTextNode(text)); layer.append(e); speakable(e); bubbleEl = e; priyaTail = who === 'priya'; placeBubble(); return e; }
 function bubbleOff() { if (bubbleEl) bubbleEl.remove(); bubbleEl = null; priyaTail = false; }
 function placeBubble() { const e = bubbleEl; if (!e) return; const W = view.clientWidth, Hh = view.clientHeight, bw = e.offsetWidth, bh = e.offsetHeight, deskTop = Hh - deskH();
   if (e.classList.contains('priya')) { const rx = (scr(AT_ROCKET()) || [W * 0.56, 0])[0], q = scr(AT_PRIYA()) || [rx + 80, Hh / 2]; const x = Math.min(W - bw - 14, Math.max(rx + 240, q[0] + 150)); const y = Math.max(12, Math.min(Hh - 230 - bh, q[1] - bh / 2));
@@ -233,7 +234,7 @@ async function openPart(p) {
   if (S.busy || S.phase !== 'explore' || !S.last) return;
   tryCard.hidden = true; bubbleOff(); measureBubble = false; gaugeOn(false);
   const st = S.last.states[p]; S.closeup = p; sfx('note');
-  closePic.innerHTML = closeSVG(p, st); closeWords.textContent = WD[st]; close.dataset.state = st; close.hidden = false; askB.hidden = !(st === 'moved' && MEASURE[p]);
+  closePic.innerHTML = closeSVG(p, st); closeWords.textContent = WD[st]; close.dataset.state = st; close.hidden = false; speakable(close); askB.hidden = !(st === 'moved' && MEASURE[p]);
   if (!S.readSince.has(p)) { S.readSince.add(p); addHistory(p, { kind: 'look', strength: S.last.strength, way: S.last.way, state: st, launch: !!S.last.launch, ordinary: !!S.last.ordinary }); }
   if (S.last.own || S.last.launch) S.readOwn.add(p);
   // the discovery: the third part read after a shake of the child's own. Florence's sentence about a part with two different results is said once

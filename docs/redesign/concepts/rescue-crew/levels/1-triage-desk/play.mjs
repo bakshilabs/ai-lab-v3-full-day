@@ -3,10 +3,10 @@
 // window.rescue.targets; the band's buttons are pressed by their instruction marks or their words. Run it by its full path:
 //   NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node <this folder>/play.mjs --run=r1
 //   options: --size=1366x768   --second (play twice; the second time skips the instructions)   --at=<step>[,<step>...] (single pictures)
-// It serves docs/redesign on port 8911 (or uses the server that is already there) and prints the counts, the discoveries and the record.
+// It serves docs/redesign on port 8911, or --port=, (or uses the server that is already there) and prints the counts, the discoveries and the record.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-const PORT = 8911, folder = path.relative(root, here).split(path.sep).join('/');
+const PORT = +((process.argv.find((a) => a.startsWith('--port=')) || '=8911').split('=')[1]), folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 let srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => { srv.once('error', () => { srv = null; res(); }); srv.listen(PORT, res); });
@@ -17,9 +17,9 @@ const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
 let n = 0, failed = 0; const log = [], T0 = Date.now(); const shots = [];
-const page = await ctx.newPage(); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message); }); page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); });
+const page = await ctx.newPage(); page.setDefaultTimeout(180000); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message); }); page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); });
 const sleep = (ms) => page.waitForTimeout(ms);
-async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); await check(name); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }
+async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 240000 }); shots.push(f); await check(name); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }
 async function check(name) { const r = await page.evaluate(() => { const nx = [...document.querySelectorAll('[data-press="next"]')].filter((e) => e.getBoundingClientRect().width > 2 && getComputedStyle(e).visibility !== 'hidden');
     const text = document.body.innerText; const bad = ['points', 'score', 'trial', 'placeholder', 'lens', 'solution', 'smoke'].filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(text));
     const slip = document.querySelector('.disc-slip'); let covers = [];
@@ -73,8 +73,10 @@ async function straight(second = false) {
   console.log('  hooks', await hooks()); await shot('ready');
   await clickAt('send', 2500); await shot('test-1');
   // on a busy machine the morning can be over before the pause button is reached: then there is nothing to pause
-  const pause = () => page.locator('.rc-left button').first().click({ force: true, timeout: 5000 }).then(() => true).catch(() => false);
-  if ((await step()) !== 'result' && await pause()) { await sleep(300); await shot('paused'); await sleep(1500); if ((await step()) !== 'result') await pause(); await sleep(300); } else console.log('  the morning was over before it could be paused');
+  // (a click can land although the busy machine answers too late: the button's own words then say that the morning is paused)
+  const held = () => page.evaluate(() => /carry on/i.test((document.querySelector('.rc-left button') || {}).textContent || ''));
+  const pause = () => page.locator('.rc-left button').first().click({ force: true, timeout: 5000 }).then(() => true).catch(() => held());
+  if ((await step()) !== 'result' && await pause()) { await sleep(300); await shot('paused'); await sleep(1500); if ((await step()) !== 'result' && await held()) await pause(); await sleep(300); } else console.log('  the morning was over before it could be paused');
   await waitStep('result', 40000); await sleep(800); await shot('result');
   await band('[data-instruct="hold"]', 1200); await shot('mark');
   await clickAt('round:D', 1200); await shot('inspect-D'); await clickAt('overlay', 700);

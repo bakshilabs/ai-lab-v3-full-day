@@ -21,7 +21,7 @@ import * as record from '../../port/record.js';
 import { alive } from '../../port/alive.js';
 import { clickSetup } from '../../port/click.js';
 import { sound, ambience } from '../../port/port-sound.js';
-import { rush } from '../../port/sim.js';
+import { rush, jobs, JOBS } from '../../port/sim.js';
 import { makeWorld, VIEWS } from './scene.js';
 import * as P from './pics.js';
 import { W, LEVEL, FLAG_COLOUR, Q1, Q2, Q3, q1Yes, q2Yes, q3Yes, rushLines, rushMarks, happened1, happened2, moved, protectedLine, tradeNote, messageLine, switchesLine,
@@ -138,18 +138,22 @@ function showNotes() { ST.step = 'notes'; closeBoard(); B = board({ title: W.tit
 // ---- Florence's three questions --------------------------------------------------------------------------------------------------------------------
 const EVENINGS = [{ sw: ALL_AGENTS, ans: {} }, { sw: GOOD_SW, ans: GOOD_ANS }, { sw: ALL_ASK, ans: ALL_ANS }].map((e) => ({ ...e, r: rush({ switches: e.sw, answers: e.ans }) }));
 const same = (a, b) => [1, 2, 3, 4, 5, 6].every((k) => a[k] === b[k]);
-async function q1() { const h = REC.handoff, f = FLAG;
-  return question({ number: 1, of: 3, lead: W.lead, ask: Q1.ask, kind: 'pictures', cls: 'cl-q cl-q1q', right: 1,
-    answers: Q1.slips.map((t, i) => ({ pic: P.slipPic(t, i), text: Q1.names[i] })),
-    evidence: { pic: P.q1Pic(f), move: (box) => { const ls = h ? (h.lines || []) : [], ok = ls.includes('number');
+// question 1: the same trial hour of Agent Jobs with three teams; how many boxes each got through comes from port/sim.js
+const FITS = JOBS.fits, every = (o) => Object.fromEntries(Object.keys(FITS).map((k) => [k, o]));
+const TEAMS = [every('atlas'), { ...FITS }, { ...FITS, 3: 'beacon' }].map((owners, i) => ({ name: Q1.rows[i], owners, reached: jobs(owners).reached }));
+async function q1() { const mine = REC.jobs ? TEAMS.findIndex((T) => Object.keys(FITS).every((k) => (REC.jobs.owners || {})[k] === T.owners[k])) : -1;
+  return question({ number: 1, of: 3, lead: W.lead, ask: Q1.ask, kind: 'words', cls: 'cl-q cl-q1q', right: 1, answers: Q1.answers.map((t) => ({ text: t })),
+    evidence: { pic: P.q1Pic(TEAMS), move: (box) => { const q = box.querySelector('.cl-q1'); if (q) q.classList.add('go');
+      const row = mine >= 0 && box.querySelector(`.cl-team[data-team="${mine}"]`); if (row && !row.querySelector('.cl-myflag')) row.insertAdjacentHTML('beforeend', `<svg class="cl-myflag" viewBox="0 0 40 28">${P.flagG(FLAG.flag, 2, 2, 36, 24)}</svg>`); } },
+    clue: Q1.clue, hint: (i) => Q1.hint[i] || Q1.clue, yes: () => q1Yes(mine) }); }
+async function q2() { const h = REC.handoff, f = FLAG;
+  return question({ number: 2, of: 3, ask: Q2.ask, kind: 'pictures', cls: 'cl-q cl-q2q', right: 1,
+    answers: Q2.slips.map((t, i) => ({ pic: P.slipPic(t, i), text: Q2.names[i] })),
+    evidence: { pic: P.q2Pic(f), move: (box) => { const ls = h ? (h.lines || []) : [], ok = ls.includes('number');
       const slip = document.querySelector('.cl-aslip[data-slip="1"]');
       if (slip) { const v = slip.querySelector('.cl-aslip-v'); if (ok) v.innerHTML = ['number', 'pad', 'colour', 'time'].filter((l) => ls.includes(l)).map((l) => `<span>${esc(P.STAMP_WORDS[l])}</span>`).join(''); else v.innerHTML = '<span class="gap"></span><span class="gap"></span>'; slip.classList.add(ok ? 'stamped' : 'gaps'); }
-      const t = box.querySelector('.cl-q1-tally'); if (t && ok) t.classList.add('go'); } },
-    clue: Q1.clue, hint: (i) => Q1.hint[i] || Q1.clue, yes: () => q1Yes(h) }); }
-async function q2() { const plug = REC.handoff ? REC.handoff.plug : null;
-  return question({ number: 2, of: 3, ask: Q2.ask, kind: 'words', cls: 'cl-q cl-q2q', right: 2, answers: Q2.answers.map((t) => ({ text: t })),
-    evidence: { pic: P.q2Pic(Q2), move: (box) => { const q = box.querySelector('.cl-q2'); if (q) q.classList.add(plug ? `to-${plug}` : 'to-mid'); } },
-    clue: Q2.clue, hint: (i) => Q2.hint[i] || Q2.clue, yes: () => q2Yes(plug) }); }
+      const t = box.querySelector('.cl-q2-tally'); if (t && ok) t.classList.add('go'); } },
+    clue: Q2.clue, hint: (i) => Q2.hint[i] || Q2.clue, yes: () => q2Yes(h) }); }
 async function q3() { const k = REC.rush, kr = k ? k.last : null;
   return question({ number: 3, of: 3, ask: Q3.ask, kind: 'words', cls: 'cl-q cl-q3q', right: 1, answers: Q3.answers.map((t) => ({ text: t })),
     evidence: { pic: P.q3Pic(EVENINGS, rushLines), move: (box) => { const MK = { g: '✓', f: '–', p: '✕' };
@@ -160,7 +164,7 @@ async function q3() { const k = REC.rush, kr = k ? k.last : null;
       const mine = box.querySelector('.cl-mine'); if (mine) { mine.innerHTML = `${P.switchesPic(k.switches, true)}<span class="cl-lines">${rushLines(kr).map((l) => `<span class="cl-line">${esc(l)}</span>`).join('')}</span>${fl}`; mine.hidden = false; } } },
     clue: Q3.clue, hint: (i) => Q3.hint[i] || Q3.clue, yes: () => q3Yes(kr) }); }
 // Marla and Finn react to each answer: a cheer for the one Florence meant, a small surprise for another
-const RIGHT = [1, 2, 1];
+const RIGHT = [1, 1, 1];
 document.addEventListener('click', (e) => { const a = e.target.closest('.dq-ans'); if (!a || a.disabled) return; const q = document.querySelector('.dq-q'); if (!q) return;
   const n = q.classList.contains('cl-q1q') ? 0 : q.classList.contains('cl-q2q') ? 1 : 2, i = [...a.parentNode.children].indexOf(a); if (i === RIGHT[n]) cheer(); else wonder(); }, true);
 async function toQuestions() { if (SEG === 'debrief') tell('debriefed'); closeBoard(); flo([]); const qs = [q1, q2, q3]; ST.quiz = [];
@@ -215,7 +219,8 @@ function layout() { requestAnimationFrame(layout); const vw = view.clientWidth, 
   setXY(portraits, vw - portraits.offsetWidth - 16, vh - portraits.offsetHeight - 10);
   // the photograph stands at the right, so that Finn's bubble stands outside it (PROUD-PLAN item 3)
   if (!photo.hidden) setXY(photo, vw - photo.offsetWidth - 28, Math.max(56, (vh - photo.offsetHeight) / 2 - 20));
-  portraits.hidden = ['lamp', 'end'].includes(ST.step); }
+  portraits.hidden = ['lamp', 'end'].includes(ST.step);
+  portraits.style.visibility = document.querySelector('.dq-q') ? 'hidden' : ''; }   // no face looks out from behind a question's sheet
 requestAnimationFrame(layout);
 
 // ---- the start, and the addresses for single pictures (?at=) ------------------------------------------------------------------------------------------
@@ -227,7 +232,7 @@ async function go() { setTray([]); await wait(0.3);
   if (AT === 'debrief') return showBoard();
   if (AT === 'notes') return showNotes();
   if (AT === 'q1' || AT === 'q2' || AT === 'q3') { turnToChild(true); closeBoard(); const n = +AT[1]; ST.step = AT; const qs = [q1, q2, q3]; for (let i = n - 1; i < 3; i++) { ST.step = `q${i + 1}`; ST.quiz[i] = await qs[i](); if (ST.quiz[i] === 'skipped') break; } return afterQuestions(); }
-  if (AT === 'asked') { ST.quiz = [1, 2, 1]; return afterQuestions(); }
+  if (AT === 'asked') { ST.quiz = [1, 1, 1]; return afterQuestions(); }
   if (AT === 'photo') { toPhoto(); await wait(1.2); openPhoto(); return; }
   if (AT === 'lamp') return toLamp();
   if (AT === 'end') { Wd.leave(1); ST.lampDone = true; return toEnd(); }

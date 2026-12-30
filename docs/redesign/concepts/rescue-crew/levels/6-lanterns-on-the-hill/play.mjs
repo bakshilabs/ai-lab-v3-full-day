@@ -7,10 +7,10 @@
 // Besides the rules' checks (one next press, no forbidden words, no yellow on things that only tell) it checks that every sentence of the debrief
 // agrees with the record it was made from, that the three columns on the page of notes hold exactly the answers of the day book, that a held
 // sentence stays for 30 seconds, and that no tick or cross shows on a question sheet before the child has answered. It prints the counts and the
-// record. It serves docs/redesign on port 8911 (or uses the server that is already there).
+// record. It serves docs/redesign on port 8911, or --port=, (or uses the server that is already there).
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-const PORT = 8911, folder = path.relative(root, here).split(path.sep).join('/');
+const PORT = +((process.argv.find((a) => a.startsWith('--port=')) || '=8911').split('=')[1]), folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 let srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => { srv.once('error', () => { srv = null; res(); }); srv.listen(PORT, res); });
@@ -23,7 +23,7 @@ const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
 let n = 0, failed = 0; const log = [], T0 = Date.now(); const shots = [];
 let page = null;
 const sleep = (ms) => page.waitForTimeout(ms);
-async function newPage() { if (page) await page.close(); page = await ctx.newPage(); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message, (e.stack || '').split('\n')[1] || ''); }); page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); }); return page; }
+async function newPage() { if (page) await page.close(); page = await ctx.newPage(); page.setDefaultTimeout(180000); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', e.message, (e.stack || '').split('\n')[1] || ''); }); page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); }); return page; }
 async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); for (let t = 1; t <= 3; t++) { try { await page.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 120000 }); break; } catch (e) { console.log('retry', name, e.message); } } shots.push(f); await check(name); log.push(`${((Date.now() - T0) / 1000).toFixed(1)}s ${name}`); }
 async function check(name) { const r = await page.evaluate(() => { const vis = (e) => { const q = e.getBoundingClientRect(); return q.width > 2 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]') && getComputedStyle(e).display !== 'none'; };
     const nx = [...document.querySelectorAll('.pc-next')].filter(vis);
@@ -137,7 +137,7 @@ const LONG = ['question', 'night', 'end'];
 try {
   if (args.at) { for (const at of String(args.at).split(',')) { await newPage(); await page.goto(URL0); await page.evaluate(() => { try { localStorage.clear(); } catch (e) { /* nothing kept */ } });
     await page.goto(`${URL0}?at=${at}&record=${args.record || 'sample'}&disc=${args.disc || '75'}${args.seg ? `&seg=${args.seg}` : ''}`); await page.waitForTimeout(LONG.includes(at) ? 12000 : 7000); n++;
-    const f = path.join(out, `${String(n).padStart(2, '0')}-${at}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84 }); shots.push(f); await check(at); } }
+    const f = path.join(out, `${String(n).padStart(2, '0')}-${at}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 240000 }); shots.push(f); await check(at); } }
   else { if (!args.only || args.only === 'sample') await sample(); if (!args.only || args.only === 'variants') await variants(); if (!args.only || args.only === 'pieces') await pieces(); }
   console.log(log.join('\n'));
 } catch (e) { console.log('FAILED', e.message); failed++; if (page) { await page.screenshot({ path: path.join(out, 'failed.jpg') }).catch(() => {}); shots.push(path.join(out, 'failed.jpg')); } }

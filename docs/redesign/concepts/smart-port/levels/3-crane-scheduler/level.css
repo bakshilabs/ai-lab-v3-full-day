@@ -35,6 +35,21 @@
 .cr-card { max-width: 560px; box-sizing: border-box; padding: 14px 18px; font-size: 19px; line-height: 1.3; font-weight: 600; z-index: 8; pointer-events: none !important; }
 .cr-card p { margin: 0; }
 
+/* the thin white ring round the port clock's figures: it only tells how long the child still has, so it has no yellow and cannot be clicked */
+.cr-clock { pointer-events: none !important; }
+.cr-clock svg { display: block; }
+.cr-clock path { fill: none; }
+/* from below: u, the dark edge of the whole loop; t, the pale track still to fill; e and f, the filled part with its own dark edge */
+.cr-clock .u { stroke: rgba(20,28,48,.7); stroke-width: 10; }
+.cr-clock .t { stroke: rgba(255,255,255,.38); stroke-width: 6; }
+.cr-clock .e { stroke: rgba(20,28,48,.85); stroke-width: 10; }
+.cr-clock .f { stroke: #fff; stroke-width: 6.5; }
+/* while the port is paused the filled part is grey-blue */
+.cr-clock.paused .f { stroke: #aeb9cc; } .cr-clock.paused .e { stroke: rgba(20,28,48,.6); }
+/* in the last quarter the white line beats, so that the hour does not work itself without warning */
+.cr-clock.soon .f { animation: cr-soon .5s ease-in-out infinite alternate; } @keyframes cr-soon { to { stroke-width: 8.5; } }
+.cr-clock.soon.held .f { animation-play-state: paused; animation-delay: -.5s; }   /* ?at=soon: the widest moment, standing still */
+
 /* the strip of hours along the top: six frames 150 pixels wide, no box round the strip */
 .cr-strip { display: flex; gap: 6px; pointer-events: none !important; }
 .cr-strip.pale { opacity: .45; }
@@ -65,7 +80,7 @@
 .cr-mini i { display: block; width: 44px; height: 26px; background: #2b3a55; border-radius: 3px; }
 .cr-mini svg { width: 100%; height: 100%; display: block; }
 .cr-mini text.o { fill: none; stroke: rgba(20,28,48,.85); stroke-width: 4px; } .cr-mini text.i { fill: #fff; }
-.cr-back[hidden] { display: none !important; }
+.btn.cr-pause { min-height: 44px; padding: 6px 18px; font-size: 17px; }
 #crfade { position: absolute; inset: 0; background: #0e1424; opacity: 0; pointer-events: none; transition: opacity .45s; z-index: 6; }
 #crfade.on { opacity: 1; }
 .cr-spy { z-index: 6; }

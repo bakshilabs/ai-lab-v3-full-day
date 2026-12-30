@@ -8,6 +8,7 @@ import { THREE, setScene, start, QS, tw, cam, view, SPEED, ease } from '../../..
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
+import { speakable } from '../../../explorer/speak.js';
 import { cornerButton } from '../../../pressable/pressable.js';
 import { DISCOVERIES } from '../../valley/discoveries.js';
 import * as record from '../../valley/record.js';
@@ -375,7 +376,7 @@ async function afterHour() { const h = ST.hour, r = res(), hr = hourOf(r), waiti
   else { drawShelf(waiting, 2, r, true); X.builds.farm.set(r.hour2.farmRoof); cards.school.hidden = true; }
   for (const id of ORDER) { waits[id].classList.add('open'); flags[id].classList.add('open'); }
   const helped = Object.keys(hr.done).length; const tryRec = { h, plan: plan(), r, hr }; ST.tries[h].push(tryRec); ST.showing = ST.tries[h].length - 1;
-  facts.replaceChildren(el('div', 'rc-fact', W.factHelped(helped)), el('div', 'rc-fact', W.factWaiting(waiting)), markRow); facts.hidden = false;
+  facts.replaceChildren(el('div', 'rc-fact', W.factHelped(helped)), el('div', 'rc-fact', W.factWaiting(waiting)), markRow); facts.hidden = false; speakable(facts);
   writeRecord();
   awardWaited(h, hr, waiting);
   await hold([W.result(helped, waiting)], HOLD);
@@ -413,7 +414,7 @@ function drawState(t) { const hr = t.hr, waiting = waitingOf(hr), done = t.h ===
   for (const id of ORDER) { flags[id].hidden = !done[id]; if (done[id]) flags[id].querySelector('.rb-flag-time').textContent = clock(done[id].time); waits[id].hidden = !waiting.includes(id); }
   for (const p of PIECES) { const pl = t.plan[p]; if (pl) { const i = PIECES.filter((q) => t.plan[q] === pl).indexOf(p); ST.at[p] = { kind: 'front', place: pl, i, k: 1 }; } else ST.at[p] = t.h === 2 && p === 'trundle' ? { kind: 'charge' } : { kind: 'tray' }; }
   X.builds.bridge.set(hr.done.bridge || (t.h === 2 && t.r.hour1.done.bridge) ? 'clear' : null); X.builds.farm.set(t.h === 2 ? t.r.hour2.farmRoof : null);
-  facts.replaceChildren(el('div', 'rc-fact', W.factHelped(Object.keys(hr.done).length)), el('div', 'rc-fact', W.factWaiting(waiting)), markRow);
+  facts.replaceChildren(el('div', 'rc-fact', W.factHelped(Object.keys(hr.done).length)), el('div', 'rc-fact', W.factWaiting(waiting)), markRow); speakable(facts);
   for (const id of PLACES5) cards[id].hidden = t.h === 2 || waiting.includes(id); cards.school.hidden = true;
   drawShelf(waiting, t.h, t.r, true); }
 

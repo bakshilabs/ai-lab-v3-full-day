@@ -7,11 +7,12 @@ import { says, setTray, btn, MARK, setPlace } from '../../../level-kit/shell.js'
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { showTitle } from '../../../pressable/pressable.js';
+import { speakable } from '../../../explorer/speak.js';
 import { DISCOVERIES } from '../../base/discoveries.js';
 import * as REC from '../../base/record.js';
 import { drill as outcomeOf, reason as reasonOf, SOCKETS, RESPONSES } from '../../base/abort-model.js';
 import { THREE, view, QS, SPEED, sfx as sfx0, AT, B, K, imani, zara, tomas, flop, flump, tick, layer, el, scr, track, tickers, go, at4, DS, dsk, PAUSE, probe, what, FRAME,
-  VIEW, escapeAt, escapeEnd, liftShake, amb } from './scene.js';
+  VIEW, beacon, escapeAt, escapeEnd, liftShake, amb } from './scene.js';
 import { troublePic, POST_PIC, goesOn, parachute, octagon, PLAY, miniBoard, FLOP_INSET, BADGE_SVG } from './draw.js';
 
 // ---- the words (BRIEF.md and WORDS-WRITTEN.md) ------------------------------------------------------------------------------------------------
@@ -69,6 +70,14 @@ const WD = {
   reset: 'All plugs back to “Carry on”', runAll: 'Run all six drills', change: 'Change the board and drill again', finish: 'Finish', playAgain: 'Play again', next: 'Next', pause: 'Pause', play: 'Play',
   drillNames: ['First drill', 'Second drill', 'Third drill', 'Fourth drill', 'Fifth drill', 'Sixth drill', 'Seventh drill', 'Eighth drill', 'Ninth drill', 'Tenth drill'],
   who: { imani: 'Captain Imani', tick: 'Tick' },
+  // the live drill (../../game/PART-2-WORDS-WRITTEN.md, A-live-*)
+  live: { go: 'On to the live drill', imani: 'Now three alarms will come without warning. Each one gives you less time than the one before.',
+    say: 'You can click the lit lamp to see what the trouble is, then click a plan. If the clock runs out, your board answers with the plug you wired.',
+    by: { hand: 'Answered by you', board: 'Answered by your board' }, timeout: 'The clock ran out, so your board answered with the plan you had wired.',
+    again: 'Click a disc to run that alarm again. You can also let the clock run out to see what your board does by itself.',
+    best: 'Every alarm ended safely. For the hatch alarm, a gentler plan than escaping at once was safe too. The aim was the safest answer, not the quickest.',
+    other: { goesOn: (n) => `In alarm ${n}, the crew were safe and the flight went on.`, lost: (n) => `In alarm ${n}, the crew were safe, but the flight was lost.`, none: (n) => `In alarm ${n}, the plan did not keep the crew safe.` },
+    otherEnd: 'You can run any alarm again.' },
 };
 const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 const clockText = (n) => (n < 0 ? `T-minus ${-n}` : `T-plus ${n}`);
@@ -88,6 +97,7 @@ function ptw(sec, f) { return new Promise((res) => { let t = 0; const fn = (_, d
 const easeIO = (q) => q * q * (3 - 2 * q);
 const base = window.base = { step: '', counts: null, probe, what, record: () => recordValue(), targets: () => targets(), paused: () => PAUSE.on,
   state: () => ({ phase: S.phase, wiring: { ...S.wiring }, results: { ...S.results }, looked: [...S.looked], drills: S.drills.length, fulls: S.fulls.map((f) => ({ safe: f.safe, kept: f.kept })), running: S.running,
+    bar: S.bar ? { sock: S.bar.s, left: 1 - S.bar.t / S.bar.sec } : null, live: S.live ? Object.fromEntries(Object.entries(S.live.res).map(([s, v]) => [s, { by: v.now.by, outcome: v.now.outcome, before: v.before ? v.before.by : null }])) : null,
     clock: clockEl.querySelector('.time').textContent, msg: clockEl.querySelector('.msg').textContent, say: document.getElementById('say').textContent, held: S.held ? S.held.sock : null, mode: VIEW.mode }) };
 const setStep = (n) => { base.step = n; document.body.dataset.adStep = n; };
 
@@ -102,18 +112,18 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 // ---- the state of the level ---------------------------------------------------------------------------------------------------------------------
 const startWiring = () => Object.fromEntries(SOCKETS.map((s) => [s, 'carryOn']));
 const S = { phase: 'pages', wiring: startWiring(), results: {}, undrilled: new Set(), looked: new Set(), drills: [], fulls: [], ranAt: { pad: false, air: false }, ranBoth: new Set(),
-  movedAfterDrill: false, touched: false, held: null, running: false, fast: 1, escSeen: false, once: [], line: [], offered: false, first: null, cardOpen: null, momentSaid: false, lit: null };
+  movedAfterDrill: false, touched: false, held: null, running: false, fast: 1, escSeen: false, once: [], line: [], offered: false, first: null, cardOpen: null, momentSaid: false, lit: null, live: null, liveRun: false, liveRec: null, bar: null };
 const toRec = { carryOn: 'carry', hold: 'hold', pilot: 'pilot', escape: 'escape' }, trRec = { hatch: 'hatch', compass: 'compass', pressure: 'engine' };
 const wireKey = (s) => { const [t, w] = s.split('.'); return `${trRec[t]}${w === 'pad' ? 'Pad' : 'Air'}`; };
 function recordValue() { return { wiring: Object.fromEntries(SOCKETS.map((s) => [wireKey(s), toRec[S.wiring[s]]])), looked: [...S.looked].map((t) => trRec[t]),
   drills: S.drills.map((d) => ({ trouble: trRec[d.trouble], moment: d.moment, response: toRec[d.response], outcome: d.outcome })), first: S.first,
-  last: S.fulls.length ? { safe: S.fulls[S.fulls.length - 1].safe, kept: S.fulls[S.fulls.length - 1].kept } : null, tries: S.fulls.length }; }
+  last: S.fulls.length ? { safe: S.fulls[S.fulls.length - 1].safe, kept: S.fulls[S.fulls.length - 1].kept } : null, tries: S.fulls.length, ...(S.liveRec ? { live: S.liveRec } : {}) }; }
 const writeRecord = () => { if (AT || QS.get('record') === 'none') return; try { REC.save('abort', recordValue()); } catch (e) { /* the device keeps nothing */ } };
 
 // Florence's words in play: her standing words, and words said once, which take their place until the child's next click (the band never grows)
 function florence(lines) { if (lines) S.line = [].concat(lines); says(S.once.length ? S.once : S.line); }
 function once(lines) { S.once = [].concat(lines); florence(); }
-document.addEventListener('pointerdown', (e) => { if (S.phase === 'pages' || S.phase === 'held' || S.running) return; if (e.target.closest && e.target.closest('.band')) return;
+document.addEventListener('pointerdown', (e) => { if (S.phase === 'pages' || S.phase === 'held' || S.phase === 'live' || S.running) return; if (e.target.closest && e.target.closest('.band, .spk')) return;
   if (S.once.length) { S.once = []; florence(); } if (bubbleEl && bubbleEl.dataset.until === 'click') bubbleOff(); }, true);
 
 // ---- the fail-safe board ------------------------------------------------------------------------------------------------------------------------------
@@ -132,7 +142,8 @@ for (const w of ['pad', 'air']) { const h = el('div', 'ad-head ad-ink'); h.datas
 // the posts
 const POSTS = {};
 RESPONSES.forEach((r, i) => { const p = el('div', 'ad-post'); p.dataset.ad = `post-${r}`; p.dataset.post = r; p.style.top = `${POST_Y(i)}px`; p.style.left = `${POST_X}px`;
-  p.innerHTML = `<span class="pic">${POST_PIC[r](28)}</span><span class="nm">${WD.posts[r]}</span><span class="slots">${'<i></i>'.repeat(6)}</span>`; board.append(p); POSTS[r] = p; });
+  p.innerHTML = `<span class="pic">${POST_PIC[r](28)}</span><span class="nm">${WD.posts[r]}</span><span class="slots">${'<i></i>'.repeat(6)}</span>`; board.append(p); POSTS[r] = p;
+  p.addEventListener('click', (e) => { if (!barOpen()) return; e.stopPropagation(); const f = S.bar.done; f({ by: 'hand', resp: r }); }); });
 // the wires, under the cells and the plugs
 const SVGNS = 'http://www.w3.org/2000/svg';
 const wires = document.createElementNS(SVGNS, 'svg'); wires.setAttribute('class', 'ad-wires'); wires.setAttribute('width', BW); wires.setAttribute('height', BH); wires.setAttribute('viewBox', `0 0 ${BW} ${BH}`); board.append(wires);
@@ -150,7 +161,7 @@ TR.forEach((t, r) => { const y0 = ROW_Y(r);
   l.addEventListener('click', (e) => { e.stopPropagation(); lookAt(t); });
   for (const w of ['pad', 'air']) { const s = `${t}.${w}`; const c = el('div', `ad-cell ${w}`); c.dataset.ad = `cell-${s}`; c.style.left = `${COL_X[w]}px`; c.style.top = `${y0}px`;
     c.innerHTML = `<i class="hole" style="--c:${WIRE_COL[s]}"></i><button type="button" class="ad-disc" data-ad="disc-${s}" aria-label="${WD.lamps[t]}">${PLAY}</button><div class="res"></div>`;
-    board.append(c); CELL[s] = c; c.querySelector('.ad-disc').addEventListener('click', (e) => { e.stopPropagation(); runOne(s); });
+    board.append(c); CELL[s] = c; c.querySelector('.ad-disc').addEventListener('click', (e) => { e.stopPropagation(); if (S.phase === 'live-done') liveAgain(s); else runOne(s); });
     const p = el('button', 'ad-plug'); p.type = 'button'; p.dataset.ad = `plug-${s}`; p.dataset.sock = s; p.style.setProperty('--c', WIRE_COL[s]); p.innerHTML = '<i></i>'; board.append(p); PLUG[s] = p; } });
 const HOLE = (s) => { const [t, w] = s.split('.'), r = TR.indexOf(t); return [COL_X[w] + 104, ROW_Y(r) + (w === 'pad' ? 10 : 36)]; };
 const SLOT = (s, post) => { const [t, w] = s.split('.'); return [POST_X + 15 + (w === 'pad' ? 0 : 22), POST_Y(RESPONSES.indexOf(post)) + 14 + TR.indexOf(t) * 22]; };
@@ -169,7 +180,12 @@ function drawWires() { for (const s of SOCKETS) { const held = S.held && S.held.
   const p = PLUG[s]; p.style.left = `${end[0]}px`; p.style.top = `${end[1]}px`; p.classList.toggle('held', !!held); } }
 // the result picture under a socket: its shape and its words, painted on the board (never colour alone, never yellow)
 const RES_PIC = { goesOn: () => goesOn(22), lost: () => parachute(24), none: () => octagon(22) };
-function drawResult(s) { const o = S.results[s], c = CELL[s].querySelector('.res'); c.innerHTML = o ? `${RES_PIC[o]()}<span>${WD.results[o]}</span>` : ''; c.dataset.o = o || ''; if (o) { c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); } }
+function drawResult(s) { const o = S.results[s], c = CELL[s].querySelector('.res'); c.innerHTML = o ? `${RES_PIC[o]()}<span>${WD.results[o]}</span>` : ''; c.classList.remove('live'); c.dataset.o = o || ''; if (o) { c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); } }
+// a live alarm's result: its picture and its words, with who answered in small ink words; when the alarm has been run again, the earlier result stays at half
+// size to the left of the new one with its own small words, and a small arrowhead between them shows which came first. The socket on the right keeps its result at its right side, so that both have room
+function drawLive(s) { const v = S.live && S.live.res[s], c = CELL[s].querySelector('.res'); c.classList.toggle('live', !!v); if (!v) return; const small = { goesOn: () => goesOn(12), lost: () => parachute(13), none: () => octagon(12) };
+  c.innerHTML = `${v.before ? `<span class="was">${small[v.before.outcome]()}<small>${WD.live.by[v.before.by]}</small></span><svg class="then" width="10" height="14" viewBox="0 0 10 14"><path d="M2 2l6 5-6 5" fill="none" stroke="#1f2a44" stroke-width="2.5" stroke-linecap="round"/></svg>` : ''}<span class="is">${RES_PIC[v.now.outcome]()}<span>${WD.results[v.now.outcome]}<small>${WD.live.by[v.now.by]}</small></span></span>`;
+  c.dataset.o = v.now.outcome; c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); }
 function drawLook(on = new Set()) { for (const s of SOCKETS) CELL[s].classList.toggle('look', on.has(s)); }
 function drawBoard() { drawWires(); for (const s of SOCKETS) drawResult(s); drawLamps(); drawEnabled(); }
 // the drill clock on top of the board
@@ -177,6 +193,10 @@ const clockEl = el('div', 'ad-clock'); clockEl.dataset.ad = 'clock'; clockEl.inn
 // between drills the clock shows, dimmed, where every drill starts (QUESTIONS.md)
 function setClock(n, msg = '', oct = false) { clockEl.classList.toggle('idle', n === null); clockEl.querySelector('.time').textContent = clockText(n === null ? -32 : n); clockEl.querySelector('.msg').textContent = msg; clockEl.classList.toggle('stop', !!oct); }
 function setInset(on) { clockEl.querySelector('.inset').innerHTML = on ? FLOP_INSET : ''; clockEl.classList.toggle('inset-on', !!on); }
+// the live drill's bar under the drill clock: white, with a dark edge, and it runs empty from right to left
+const barEl = el('div', 'ad-bar', '<i></i>'); barEl.dataset.ad = 'bar'; barEl.hidden = true; board.append(barEl);
+// the spark that runs from a lit lamp straight to the post that the child pressed
+const direct = document.createElementNS(SVGNS, 'svg'); direct.setAttribute('class', 'ad-wires ad-direct'); direct.setAttribute('width', BW); direct.setAttribute('height', BH); direct.setAttribute('viewBox', `0 0 ${BW} ${BH}`); direct.innerHTML = '<circle r="7" fill="#fff7c2" stroke="#1f2a44" stroke-width="2" style="display:none"/>'; board.append(direct);
 // the lamp's card beside it
 const card = el('div', 'ad-card'); card.dataset.ad = 'card'; card.hidden = true; board.append(card);
 // Tick's sign over its head: white words with a thin dark edge, no box
@@ -197,7 +217,7 @@ tickers.push(() => { placeDesign(board, FRAME.board.x, FRAME.board.y); placeDesi
 // ---- bubbles: one at a time, Imani's to the left of her head, Tick's on the rail by Tick ----------------------------------------------------------
 let bubbleEl = null;
 function bubble(who, text, until = '') { bubbleOff(); const e = el('div', `ad-bubble ${who}`); e.dataset.ad = `bubble-${who}`; e.dataset.until = until; const n = el('span', 'who'); n.textContent = WD.who[who];
-  e.append(n, document.createTextNode(text)); layer.append(e); bubbleEl = e; placeBubble(); return e; }
+  e.append(n, document.createTextNode(text)); layer.append(e); speakable(e); bubbleEl = e; placeBubble(); return e; }
 function bubbleOff() { if (bubbleEl) bubbleEl.remove(); bubbleEl = null; }
 function placeBubble() { const e = bubbleEl; if (!e) return; const k = dsk(); e.style.transform = `scale(${k})`;
   // Imani's long opening words sit over the empty top of the board (nothing on it can be pressed while the pages show); her later words sit in the
@@ -211,22 +231,24 @@ const PAUSE_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2"
 const PLAY_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z" fill="currentColor"/></svg>';
 const pauseB = btn('', 'ad-pause', () => setPaused(!PAUSE.on)); pauseB.dataset.pressOwn = ''; pauseB.dataset.press = 'quiet'; pauseB.dataset.ad = 'pause'; pauseB.type = 'button';
 function drawPause() { pauseB.innerHTML = `${PAUSE.on ? PLAY_SVG : PAUSE_SVG}<span>${PAUSE.on ? WD.play : WD.pause}</span>`; pauseB.classList.toggle('paused', PAUSE.on); }
-function setPaused(v) { PAUSE.on = !!v; drawPause(); amb('wind', PAUSE.on ? 0.0001 : 0.035, 0.1); document.body.classList.toggle('ad-paused', PAUSE.on); }
+function setPaused(v) { PAUSE.on = !!v; drawPause(); amb('wind', PAUSE.on ? 0.0001 : 0.035, 0.1); document.body.classList.toggle('ad-paused', PAUSE.on); if (S.bar) { drawLamps(); drawEnabled(); } }
 drawPause();
-tickers.push(() => { const tray = document.getElementById('tray'), want = S.running || PAUSE.on; if (want && !pauseB.isConnected) tray.prepend(pauseB); else if (!want && pauseB.isConnected) pauseB.remove(); });
+tickers.push(() => { const tray = document.getElementById('tray'), want = S.running || !!S.bar || PAUSE.on; if (want && !pauseB.isConnected) tray.prepend(pauseB); else if (!want && pauseB.isConnected) pauseB.remove(); });
 
 // ---- which things can be pressed now, and which press is the next one (BRIEF.md, "Where the words wait, and which press is the next one") --------------
 const canWire = () => (S.phase === 'wiring' || S.phase === 'plug') && !S.running;
 const canDrill = () => (S.phase === 'first' || S.phase === 'wiring') && !S.running && !S.held;
-const canLook = () => S.phase === 'wiring' && !S.running && !S.held;
-function drawLamps() { for (const t of TR) { LAMP[t].classList.toggle('lit', S.cardOpen === t || S.lit === t); LAMP[t].classList.toggle('pressable', S.phase === 'wiring'); } }
+const barOpen = () => !!S.bar && !PAUSE.on;   // a live alarm waits for its answer: the lit lamp and the four posts can be pressed
+const canLook = (t) => (S.phase === 'wiring' && !S.running && !S.held) || (barOpen() && t === S.lit);
+function drawLamps() { for (const t of TR) { LAMP[t].classList.toggle('lit', S.cardOpen === t || S.lit === t); LAMP[t].classList.toggle('pressable', S.phase === 'wiring'); LAMP[t].classList.toggle('blink', !!S.bar && S.lit === t); } }
 function drawEnabled() {
-  for (const s of SOCKETS) { const d = CELL[s].querySelector('.ad-disc'); d.disabled = !canDrill(); PLUG[s].disabled = !canWire(); PLUG[s].classList.toggle('pressable', S.phase === 'wiring' || S.phase === 'plug'); }
-  for (const t of TR) LAMP[t].disabled = !canLook();
+  for (const s of SOCKETS) { const d = CELL[s].querySelector('.ad-disc'); d.disabled = !(canDrill() || canAgain(s)); PLUG[s].disabled = !canWire(); PLUG[s].classList.toggle('pressable', S.phase === 'wiring' || S.phase === 'plug'); }
+  for (const t of TR) LAMP[t].disabled = !canLook(t);
+  for (const p of Object.values(POSTS)) p.classList.toggle('ask', barOpen());
   resetB.hidden = !(S.phase === 'wiring' && SOCKETS.some((s) => S.wiring[s] !== 'carryOn')); resetB.disabled = S.running || !!S.held;
   mainB.disabled = S.running || !!S.held; board.classList.toggle('holding', !!S.held); updateNext(); }
 function updateNext() { let pick = null;
-  if (S.running || S.held || ['pages', 'held', 'plug', 'printing', 'end', 'full'].includes(S.phase)) pick = null;
+  if (S.running || S.held || ['pages', 'held', 'plug', 'printing', 'end', 'full', 'live', 'live-done'].includes(S.phase)) pick = null;
   else if (S.phase === 'first') pick = CELL['hatch.pad'].querySelector('.ad-disc');
   else if (S.phase === 'wiring') { const u = SOCKETS.find((s) => S.undrilled.has(s)); if (u) pick = CELL[u].querySelector('.ad-disc');
     else { const t = TR.find((x) => !S.looked.has(x)); pick = t ? LAMP[t] : (S.offered && !mainB.hidden ? mainB : null); } }
@@ -234,11 +256,11 @@ function updateNext() { let pick = null;
   for (const e of [...Object.values(CELL).map((c) => c.querySelector('.ad-disc')), ...Object.values(LAMP), mainB, resetB, ...Object.values(PLUG)]) e.classList.toggle('next', e === pick && !e.hidden && !e.disabled); }
 
 // ---- looking at the troubles (step 3) -------------------------------------------------------------------------------------------------------------
-function lookAt(t) { if (!canLook()) return; sfx('beep'); S.cardOpen = t; S.looked.add(t);
-  card.innerHTML = `<b>${WD.lamps[t]}</b><span>${WD.cards[t]}</span>`; card.style.top = `${ROW_Y(TR.indexOf(t)) - 4}px`; card.hidden = false; drawLamps(); drawEnabled();
+function lookAt(t) { if (!canLook(t)) return; if (S.bar) S.bar.looked = true; sfx('beep'); S.cardOpen = t; S.looked.add(t);
+  card.innerHTML = `<b>${WD.lamps[t]}</b><span>${WD.cards[t]}</span>`; card.style.top = `${ROW_Y(TR.indexOf(t)) - 4}px`; card.hidden = false; speakable(card); drawLamps(); drawEnabled();
   if (S.looked.size === 3) found(DISCOVERIES, 'abort.triggers', { at: centreOf(LAMP[t]) }); }
 function closeCard() { if (S.cardOpen === null) return; S.cardOpen = null; card.hidden = true; drawLamps(); }
-document.addEventListener('pointerdown', (e) => { if (S.cardOpen !== null && !e.target.closest('.ad-lamp, .ad-card')) closeCard(); }, true);
+document.addEventListener('pointerdown', (e) => { if (S.cardOpen !== null && !S.bar && !e.target.closest('.ad-lamp, .ad-card')) closeCard(); }, true);
 
 // ---- wiring (step 4): drag a plug to a post, or click a plug and then a post -----------------------------------------------------------------------------
 let pend = null;
@@ -276,7 +298,7 @@ async function propUp() { tomas.lean(0.6); tomas.pose('hold'); await pwait(0.25)
 // ---- one drill: the start, the trouble, the response and the result (BRIEF.md, "How a drill looks") ------------------------------------------------------
 // short: the full drill's form of about two seconds. Every wait runs on the picture's tick, so "Pause" stops it where it is.
 async function runDrill(s, { short = false } = {}) {
-  const [t, w] = s.split('.'), resp = S.wiring[s], out = outcomeOf(t, w, resp), why = reasonOf(t, w, resp);
+  const [t, w] = s.split('.'), resp = S.wiring[s], out = outcomeOf(t, w, resp);
   const spark = WIRE[s].sp, path = WIRE[s].a; S.once = [w === 'pad' ? WD.drillPad : WD.drillAir]; florence(); setInset(false); S.lit = null; drawLamps(); for (const p of Object.values(POSTS)) p.classList.remove('lit');
   // the start: the clock runs to its moment; after lift-off a soft rumble and a shake stand for a pretend lift-off
   const from = w === 'pad' ? -32 : -1, to = w === 'pad' ? -30 : 5;
@@ -290,7 +312,12 @@ async function runDrill(s, { short = false } = {}) {
   const L = path.getTotalLength(); spark.style.display = '';
   await ptw(short ? 0.3 : 0.55, (q) => { const p = path.getPointAtLength(L * q); spark.setAttribute('cx', p.x); spark.setAttribute('cy', p.y); });
   spark.style.display = 'none'; POSTS[resp].classList.add('lit');
-  // the response
+  await respond(t, w, resp, to, short); zara.look(camLook0); imani.look(camLook0);
+  // the result picture under the socket
+  S.results[s] = out; S.undrilled.delete(s); drawResult(s); if (out === 'goesOn') sfx('note'); S.once = [];
+  return { trouble: t, moment: w, response: resp, outcome: out }; }
+// what Kestrel and its people do for one answer, from the drill clock's figure `to`; the live drill plays the same (short) form
+async function respond(t, w, resp, to, short) { const out = outcomeOf(t, w, resp), why = reasonOf(t, w, resp);
   let n = to; const runOn = (sec) => { const n0 = n; return ptw(sec, (q, tt) => { const m = n0 + Math.floor(tt); if (m !== n) { n = m; setClock(m); } }); };
   const stop = async (msg) => { liftShake(0); setClock(n, msg, true); dummies(1); sfx('fall'); sfx('flop'); await shake(imani); };
   const sec = short ? 0.5 : 1;
@@ -307,10 +334,7 @@ async function runDrill(s, { short = false } = {}) {
   else if (resp === 'pilot' && w === 'pad') { zara.pose('stick'); zara.look(wpos(zara.root, 0.6)); sfx('clack'); await pwait(0.5 * sec); zara.look(wpos(imani.head)); await pwait(0.4 * sec);
     zara.pose('pocket'); zara.lean(-0.3); await pwait(0.4 * sec); zara.lean(0); await runOn(0.8 * sec); await stop(WD.why[why]); zara.pose('hold'); }
   else { zara.pose('stick'); sfx('clack'); await ptw(0.9 * sec, (q) => zara.lean(-q * 0.7)); await pwait(0.4 * sec); zara.lean(0); await stop(WD.why[why]); zara.pose('hold'); }
-  liftShake(0); tickSign.hidden = true; zara.look(camLook0); imani.look(camLook0);
-  // the result picture under the socket
-  S.results[s] = out; S.undrilled.delete(s); drawResult(s); if (out === 'goesOn') sfx('note'); S.once = [];
-  return { trouble: t, moment: w, response: resp, outcome: out }; }
+  liftShake(0); tickSign.hidden = true; }
 
 // the escape: in full the first time any drill is run with Escape (9 seconds, with the cut to the beach and back), then the short form of 3 seconds
 async function escapeRun(short) {
@@ -335,8 +359,7 @@ async function runOne(s) {
   const said = d.response === 'escape' ? WD.said.escape : WD.said[`${s}.${d.response}`] || WD.said[`${d.moment}.${d.response}`];
   const lines = [said]; const other = `${d.trouble}.${d.moment === 'pad' ? 'air' : 'pad'}`;
   if (S.results[other] && !S.ranBoth.has(d.trouble)) { S.ranBoth.add(d.trouble);
-    if (!S.momentSaid) { S.momentSaid = true; lines.push(WD.moment); }
-    const a = centreOf(CELL[s]), b2 = centreOf(CELL[other]); found(DISCOVERIES, 'abort.timing', { at: { x: (a.x + b2.x) / 2, y: (a.y + b2.y) / 2 } }); }
+    if (!S.momentSaid) { S.momentSaid = true; lines.push(WD.moment); } }
   if (escFirst) { bubble('imani', WD.escapeImani, 'click'); call(imani, 'nod'); }
   setStep(escFirst ? 'escaped' : 'drilled');
   // the full drill is offered after three drills with at least one at each moment (step 9)
@@ -369,7 +392,7 @@ async function play() {
   for (;;) {
     await new Promise((res) => { mainWait = res; });
     C.decisions++; await fullDrill();
-    const r = await result(); if (r === 'finish') break;
+    let r = await result(); if (r === 'live') r = await liveDrill(); if (r === 'finish') break;
     S.fast = 2; wiring(); }
   await end(); }
 
@@ -394,21 +417,64 @@ async function result() {
   // (item A3: the strip's two lines are shown in the strip only; the band keeps one sentence and never grows)
   S.once = []; florence([extra]); drawLook(new Set(none)); await pwait(1.2);
   // the mark comes last, for safety only
-  strip.innerHTML = stripHTML(f, true); sfx(f.mark === 'g' ? 'ding' : 'note'); imani.pose('stand');
+  strip.innerHTML = stripHTML(f, true); speakable(strip); sfx(f.mark === 'g' ? 'ding' : 'note'); imani.pose('stand');
   addChip(); writeRecord();
   if (safe === 6 && S.movedAfterDrill) found(DISCOVERIES, 'abort.safest', { at: centreOf(board) });
   S.phase = 'result'; setStep('result-done');
   return new Promise((resolve) => {
-    const fin = btn(WD.finish, 'sun', () => { setTray([]); mainWait = null; resolve('finish'); }); fin.type = 'button'; fin.dataset.ad = 'finish'; setTray([fin]);
+    // until the live drill has been run once in this visit, the way on leads to it
+    const on = S.liveRun ? 'finish' : 'live-go', fin = btn(S.liveRun ? WD.finish : WD.live.go, 'sun', () => { setTray([]); mainWait = null; resolve(S.liveRun ? 'finish' : 'live'); }); fin.type = 'button'; fin.dataset.ad = on; setTray([fin]);
     mainB.textContent = WD.change; mainB.dataset.ad = 'change'; mainB.hidden = false; drawEnabled();
     mainWait = () => { setTray([]); strip.hidden = true; resolve('change'); }; }); }
 // earlier full drills stay listed and can be shown again without running (the first and the latest two; QUESTIONS.md)
 function addChip() { chips.innerHTML = ''; const list = S.fulls.map((f, i) => [f, i]); const show = list.length <= 3 ? list : [list[0], ...list.slice(-2)];
   for (const [f, i] of show) { const b = el('button', 'ad-chip'); b.type = 'button'; b.dataset.ad = `chip-${i + 1}`; b.dataset.pressOwn = ''; b.dataset.press = 'quiet';
     b.innerHTML = `${miniBoard(f.results, f.wiring, SOCKETS, 30, 22)}<span><b>${WD.drillNames[i] || WD.drillNames[WD.drillNames.length - 1]}</b><small>${WD.chipSafe(f.safe)}</small><small>${WD.chipKept(f.kept)}</small></span>`;
-    b.addEventListener('click', (e) => { e.stopPropagation(); if (S.running) return; strip.innerHTML = stripHTML(f, true); strip.hidden = false; strip.classList.remove('printing'); sfx('note'); }); chips.append(b); } }
+    b.addEventListener('click', (e) => { e.stopPropagation(); if (S.running) return; strip.innerHTML = stripHTML(f, true); strip.hidden = false; speakable(strip); strip.classList.remove('printing'); sfx('note'); }); chips.append(b); } }
 
-// ---- the end (step 13) ----------------------------------------------------------------------------------------------------------------------------------
+// ---- the live drill (../../game/PART-2-PLAN.md section 5; BRIEF.md, "The live drill") -------------------------------------------------------------------
+// Three alarms come without warning, each with a shorter clock. The child answers with a post, or the board answers with the child's own plug.
+const ALARMS = [{ s: 'hatch.pad', clock: -40, sec: 20 }, { s: 'compass.pad', clock: -8, sec: 14 }, { s: 'pressure.air', clock: 5, sec: 8 }];
+const canAgain = (s) => S.phase === 'live-done' && !S.running && !S.bar && ALARMS.some((a) => a.s === s);
+const saidFor = (s, resp) => (resp === 'escape' ? WD.said.escape : WD.said[`${s}.${resp}`] || WD.said[`${s.split('.')[1]}.${resp}`]);
+function dress(on) { board.classList.toggle('live', on); chips.hidden = on; const used = ALARMS.map((a) => a.s); for (const s of SOCKETS) { const dim = on && !used.includes(s); CELL[s].classList.toggle('dim', dim); CELL[s].classList.toggle('bright', on && !dim); PLUG[s].classList.toggle('dim', dim); WIRE[s].g.style.opacity = dim ? '.4' : ''; } }
+// the bar: it runs on the picture's own tick at its own time (never the quicker form of a second try), and waits for "Pause" and for an instruction page
+function runBar(a) { return new Promise((res) => { const fill = barEl.querySelector('i'), B2 = S.bar = { s: a.s, sec: a.sec, t: 0, looked: false, done: null }; barEl.hidden = false; fill.style.width = '100%';
+  const fn = (_, dt) => { if (document.body.dataset.instruct) return; B2.t += dt * SPEED; fill.style.width = `${Math.max(0, 100 * (1 - B2.t / B2.sec))}%`; barEl.classList.toggle('low', B2.t / B2.sec > 0.7); if (B2.t >= B2.sec) B2.done({ by: 'board', resp: S.wiring[a.s] }); };
+  B2.done = (r) => { const i = tickers.indexOf(fn); if (i < 0) return; tickers.splice(i, 1); S.bar = null; barEl.hidden = true; barEl.classList.remove('low'); closeCard(); res({ ...r, looked: B2.looked }); }; tickers.push(fn); }); }
+async function alarm(a) { const [t, w] = a.s.split('.'); setInset(false); for (const p of Object.values(POSTS)) p.classList.remove('lit'); layer.dataset.adBusy = '';
+  setStep(`alarm-${ALARMS.indexOf(a) + 1}`); CELL[a.s].classList.add('now'); setClock(a.clock); S.lit = t; sfx('chime'); beacon.on(true); const wait = runBar(a); drawLamps(); drawEnabled();
+  const ans = await wait, out = outcomeOf(t, w, ans.resp); S.running = true; S.once = []; drawLamps(); drawEnabled(); sfx('spark');
+  if (ans.by === 'hand') { C.decisions++; const c = direct.firstElementChild, y0 = ROW_Y(TR.indexOf(t)) + 34, y1 = POST_Y(RESPONSES.indexOf(ans.resp)) + 36; c.style.display = ''; await ptw(0.45, (q) => { c.setAttribute('cx', 54 + (POST_X + 8 - 54) * q); c.setAttribute('cy', y0 + (y1 - y0) * q); }); c.style.display = 'none'; }
+  else { const sp = WIRE[a.s].sp, path = WIRE[a.s].a, L = path.getTotalLength(); sp.style.display = ''; await ptw(0.45, (q) => { const p = path.getPointAtLength(L * q); sp.setAttribute('cx', p.x); sp.setAttribute('cy', p.y); }); sp.style.display = 'none'; }
+  POSTS[ans.resp].classList.add('lit'); const line = S.line; S.line = []; await respond(t, w, ans.resp, a.clock, true); S.line = line; S.once = []; zara.look(camLook0); imani.look(camLook0); beacon.on(false);
+  const now = { by: ans.by, looked: ans.looked, response: ans.resp, outcome: out }, had = S.live.res[a.s]; S.live.res[a.s] = { now, before: had ? had.now : null }; drawLive(a.s); if (out === 'goesOn') sfx('note');
+  (S.live.by[a.s] = S.live.by[a.s] || new Set()).add(ans.by); if (S.live.by[a.s].size === 2) found(DISCOVERIES, 'abort.timing', { at: centreOf(CELL[a.s]) });
+  if (flop.flopK > 0.5) propUp(); else dummies(0.15);
+  S.running = false; S.lit = null; drawLamps(); drawEnabled(); setStep(`answered-${ALARMS.indexOf(a) + 1}`);
+  await H([...(ans.by === 'board' ? [WD.live.timeout] : []), saidFor(a.s, ans.resp)]); delete layer.dataset.adBusy; setClock(null); CELL[a.s].classList.remove('now'); setInset(false); POSTS[ans.resp].classList.remove('lit'); return now; }
+// Florence's one sentence, or her three, made from the latest result of each alarm
+function liveSays() { const v = ALARMS.map((a) => S.live.res[a.s].now); const best = ['goesOn', 'goesOn', 'lost'].every((o, i) => v[i].outcome === o) && v.some((x) => x.looked && x.by === 'hand');
+  return best ? [WD.live.best] : [[...v.map((x, i) => WD.live.other[x.outcome](i + 1)), WD.live.otherEnd].join(' ')]; }
+async function liveDrill() {
+  S.phase = 'live'; strip.hidden = true; mainB.hidden = true; S.once = []; drawLook(new Set()); S.live = { res: {}, by: {} };
+  for (const s of SOCKETS) { delete S.results[s]; drawResult(s); } dress(true); drawEnabled(); setClock(null); setStep('live');
+  bubble('imani', WD.live.imani); call(imani, 'nod'); await H([WD.live.say]); bubbleOff();
+  S.line = [WD.live.say]; const first = [];
+  for (const a of ALARMS) { florence(); await pwait(2 / S.fast); const r = await alarm(a); const [t, w] = a.s.split('.'); first.push({ trouble: trRec[t], when: w, by: r.by, looked: r.looked, response: toRec[r.response], outcome: r.outcome }); }
+  S.liveRun = true; S.liveRec = { answers: first, tries: 1 }; writeRecord();
+  await H(liveSays()); return liveDone([WD.live.again]); }
+let liveEnd = null;
+// the result of the live drill: any alarm can be run again, the board can be changed, or the level is finished
+function liveDone(line) { S.phase = 'live-done'; setStep('live-done'); florence(line); mainB.textContent = WD.change; mainB.dataset.ad = 'change'; mainB.hidden = false; drawEnabled();
+  return new Promise((resolve) => { const leave = (r) => { setTray([]); mainWait = null; mainB.hidden = true; for (const a of ALARMS) CELL[a.s].querySelector('.res').classList.remove('live'); S.live = null; dress(false);
+      S.results = { ...S.fulls[S.fulls.length - 1].results }; for (const s of SOCKETS) drawResult(s); resolve(r); };   // the live results go, and the board shows the latest full drill again
+    liveEnd = leave; liveTray(); }); }
+function liveTray() { const fin = btn(WD.finish, 'sun', () => liveEnd('finish')); fin.type = 'button'; fin.dataset.ad = 'finish'; setTray([fin]); mainWait = () => liveEnd('change'); }
+async function liveAgain(s) { if (!canAgain(s)) return; S.phase = 'live'; setTray([]); mainB.hidden = true; mainWait = null; S.once = []; S.line = [WD.live.say]; florence(); await alarm(ALARMS.find((a) => a.s === s));
+  S.phase = 'live-done'; setStep('live-done'); florence(liveSays()); mainB.hidden = false; drawEnabled(); liveTray(); }
+
+// ---- the end (step 14) ----------------------------------------------------------------------------------------------------------------------------------
 const badge = el('div', 'ad-badge'); badge.innerHTML = BADGE_SVG; badge.hidden = true; layer.append(badge);
 async function end() {
   S.phase = 'end'; setStep('end'); setTray([]); mainB.hidden = true; resetB.hidden = true; strip.hidden = true; drawLook(new Set()); drawEnabled(); says([' ']);
@@ -447,7 +513,7 @@ function targets() { const r = (e) => { if (!e || !e.isConnected || e.hidden) re
   const out = {}; for (const e of document.querySelectorAll('[data-ad], [data-instruct]')) { const k = e.dataset.ad || `instruct-${e.dataset.instruct}`; const p = r(e); if (p) out[k] = p; } return out; }
 
 // ---- the order of the level, and ready-made states for ?at= (the brief's names); nothing is written to the device from them ---------------------------
-const ORDER = ['told-1', 'told-2', 'board', 'first-drill', 'stopped', 'plug', 'lamps', 'wiring', 'escape', 'beach', 'full-drill', 'result', 'end'];
+const ORDER = ['told-1', 'told-2', 'board', 'first-drill', 'stopped', 'plug', 'lamps', 'wiring', 'escape', 'beach', 'full-drill', 'result', 'live', 'alarm', 'live-result', 'end'];
 const BEST = { 'hatch.pad': 'hold', 'compass.pad': 'hold', 'pressure.pad': 'hold', 'hatch.air': 'pilot', 'compass.air': 'pilot', 'pressure.air': 'escape' };
 function ready({ wiringTo = null, drilled = false, looked = 0 } = {}) { if (wiringTo) S.wiring = { ...wiringTo }; S.offered = drilled; S.ranAt = { pad: drilled, air: drilled };
   for (const t of TR.slice(0, looked)) S.looked.add(t); if (drilled) { for (const s of SOCKETS) { const [t, w] = s.split('.'); S.results[s] = outcomeOf(t, w, S.wiring[s]); S.drills.push({ trouble: t, moment: w, response: S.wiring[s], outcome: S.results[s] }); } } drawBoard(); }
@@ -466,6 +532,13 @@ async function main() {
     setTimeout(() => { runOne('pressure.air'); if (at === 'beach') { const wt = () => { if (VIEW.mode === 'beach') setTimeout(() => setPaused(true), 1500); else setTimeout(wt, 100); }; wt(); } }, 500); }
   else if (at === 'full-drill' || at === 'result') { ready({ wiringTo: BEST, drilled: true, looked: 3 }); S.escSeen = true; wiring(); if (at === 'result') S.fast = 6;
     setTimeout(() => { mainB.click(); if (at === 'result') { const wt = () => { if (S.phase === 'result') S.fast = 1; else setTimeout(wt, 100); }; wt(); } }, 500); }
+  else if (at === 'live' || at === 'alarm' || at === 'live-result') { ready({ wiringTo: BEST, drilled: true, looked: 3 }); S.escSeen = true; S.fulls.push({ safe: 6, kept: 5, mark: 'g', results: { ...S.results }, wiring: { ...S.wiring } }); addChip(); wiring();
+    if (at === 'live') { const r = await liveDrill(); if (r === 'finish') { await end(); return; } wiring(); }
+    else { S.phase = 'live'; S.live = { res: {}, by: {} }; S.liveRun = true; for (const s of SOCKETS) { delete S.results[s]; drawResult(s); } dress(true); mainB.hidden = true; const now = (by, response, outcome, looked) => ({ now: { by, response, outcome, looked }, before: null });
+      S.live.res['hatch.pad'] = now('hand', 'hold', 'goesOn', true); S.live.res['compass.pad'] = now('hand', 'hold', 'goesOn', false); S.live.by['hatch.pad'] = new Set(['hand']); drawLive('hatch.pad'); drawLive('compass.pad'); drawEnabled(); S.line = [WD.live.say]; florence();
+      if (at === 'alarm') { const half = () => { if (S.bar && S.bar.t >= S.bar.sec / 2) { lookAt('pressure'); setPaused(false); S.bar.sec = 1e9; S.bar.t = 5e8; } else setTimeout(half, 60); }; half(); await alarm(ALARMS[2]); }   // for the picture, the third alarm stands half-way through its bar
+      else { S.live.res['hatch.pad'] = { now: { by: 'board', response: 'hold', outcome: 'goesOn', looked: false }, before: { by: 'hand', response: 'hold', outcome: 'goesOn', looked: true } }; S.live.res['pressure.air'] = { now: { by: 'board', response: 'escape', outcome: 'lost', looked: false }, before: { by: 'hand', response: 'hold', outcome: 'none', looked: false } }; for (const a of ALARMS) drawLive(a.s); }
+      const r = await liveDone([WD.live.again]); if (r === 'finish') { await end(); return; } wiring(); } }
   else if (at === 'end') { ready({ wiringTo: BEST, drilled: true, looked: 3 }); S.fulls.push({ safe: 6, kept: 5, mark: 'g', results: { ...S.results }, wiring: { ...S.wiring } }); addChip(); await end(); return; }
   await play(); }
 main();

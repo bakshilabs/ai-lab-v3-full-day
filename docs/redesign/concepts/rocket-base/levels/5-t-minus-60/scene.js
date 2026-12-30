@@ -130,7 +130,7 @@ function fitFolk(camera) {
   for (const [n, p] of [['gus', gus], ['priya', priya], ['wen', wen], ['imani', imani]]) standAt(camera, p.root, headTop(p), A(F[n].head), A(F[n].foot));
   standAt(camera, tick.root, () => tick.root.localToWorld(_v.set(0, 2.0, 0)).clone(), A(F.tick.head), A(F.tick.foot));
   turnTo(gus, TURN.gus); turnTo(priya, TURN.priya); turnTo(wen, 0.35 + 0.65 * TURN.wen); turnTo(imani, 0.6 + 0.4 * TURN.imani); turnTo(tick, 1);
-  imani.look(EYE.toArray());
+  imani.look(EYE.toArray()); fitCrewBeacon(camera);
 }
 export const TURN = { gus: 0, priya: 0, wen: 0, imani: 0 };
 export function turnTick() { turnTo(gus, TURN.gus); turnTo(priya, TURN.priya); turnTo(wen, 0.35 + 0.65 * TURN.wen); turnTo(imani, 0.6 + 0.4 * TURN.imani); }
@@ -138,6 +138,11 @@ export function turnTick() { turnTo(gus, TURN.gus); turnTo(priya, TURN.priya); t
 if (R.crewScreen) R.crewScreen.root.visible = false; if (R.countdown) R.countdown.root.visible = false; if (R.timeOfDay) R.timeOfDay.root.visible = false; if (R.evidenceWall) R.evidenceWall.visible = false;
 // Wen's console: the red-orange warning beacon, which turns only during a warning
 export const beacon = makeBeacon(G, 1.6); beacon.root.position.set(5.2, 0.83, -2.9); if (beacon.on) beacon.on(false);
+// (Part 2, stage 3) the Crew console's own beacon, which turns only during the hatch warning; level.js shows it on the runs that have one
+export const crewBeacon = makeBeacon(G, 1); crewBeacon.root.position.copy(G.worldToLocal(EYE.clone().lerp(LOOK, 0.3))); crewBeacon.root.visible = false;
+function fitCrewBeacon(camera) { const [x, y] = DS(...TUNE('crewbeacon', [604, 280])), H0 = view.clientHeight, W0 = view.clientWidth, h = TUNE('crewbeaconsize', [44])[0] * dsk(), g = crewBeacon.root; g.scale.setScalar(1);
+  ray.setFromCamera(new THREE.Vector2(x / W0 * 2 - 1, -(y / H0) * 2 + 1), camera); g.position.copy(G.worldToLocal(ray.ray.at(3.4, new THREE.Vector3())));
+  g.updateMatrixWorld(true); const a = scr(g.localToWorld(_v.set(0, 0.37, 0)).clone()), b = scr(g.localToWorld(_v.set(0, 0, 0)).clone()); if (a && b && b[1] - a[1] > 0.5) g.scale.setScalar(h / (b[1] - a[1])); }
 // a soft fill so that the faces in the front of the room can be read in the dim light (blue from the window, warm from the consoles)
 const faceFill = new THREE.PointLight('#cfe0ff', 5, 14, 1.6); faceFill.position.copy(RW(1.5, 3.2, 3.6)); s.scene.add(faceFill);
 const warmFill = new THREE.PointLight('#ffd6a8', 3, 10, 1.6); warmFill.position.copy(RW(-2, 1.6, 1.2)); s.scene.add(warmFill);
@@ -233,6 +238,18 @@ export const zara = person(crewScene, { ...NAMED.zara, ...LAUNCH_SUIT }), tomas 
 zara.at(-0.82, 0, -0.35).face(0).pose('sit'); tomas.at(0.82, 0, -0.35).face(0).pose('sit'); zara.look([0, 1.3, 4.4]); tomas.look([0, 1.3, 4.4]);
 const compassC = makeCompass(crewScene); compassC.root.position.set(0, 1.25, -0.9); compassC.root.scale.setScalar(0.9);
 export const CREW = { lean: 0, grin: 0 };
+// (Part 2, stage 3) the hatch as the crew see it from inside, on the wall at Tomas's side, with its handle; it is there on the runs with the hatch warning
+const hatchIn = new THREE.Group(); hatchIn.position.set(...TUNE('hatchin', [1.95, 1.3, -0.95])); crewScene.add(hatchIn); hatchIn.visible = false;
+{ const f = new THREE.Mesh(new THREE.BoxGeometry(0.98, 1.3, 0.08), mat('#e8a23a', { rough: 0.5 })); hatchIn.add(f); const d = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.14, 0.12), mat('#f1f2f5', { rough: 0.5 })); hatchIn.add(d); const h = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.12), mat('#e2572c', { rough: 0.5 })); h.position.set(-0.12, 0.05, 0.12); hatchIn.add(h); }
+export function hatchRun(on) { crewBeacon.root.visible = !!on; hatchIn.visible = !!on; if (!on) crewBeacon.on(false); }
+// Tomas reaches over and presses the hatch from inside: q from 0 to 1, out and back
+export function pressHatch(q) { const k = Math.min(1, Math.sin(Math.PI * q) * 1.6), L = tomas.root; L.rotation.y = 0.9 * k; L.position.x = 0.82 + 0.16 * k; if (tomas.L && tomas.R) { const w = q > 0 && q < 1; for (const [s0, r] of [['L', -1.5], ['R', 0]]) if (w && r) tomas[s0].rotation.x = -0.6 + (r + 0.6) * k + (k > 0.98 ? Math.sin(q * 40) * 0.08 : 0); } if (q <= 0 || q >= 1) { L.rotation.y = 0; L.position.x = 0.82; tomas.pose('sit'); } }
+// the pad camera: one picture of the capsule's closed hatch with the crew arm beside it, taken with the main picture's own renderer and copied out
+const PADCAM = TUNE('padcam', [-0.2, 1, 5.8, 40]);
+export function padPicture(cv) { try { const at = K.parts.hatch.at(), k = VIEW.padK, c = new THREE.PerspectiveCamera(PADCAM[3], canvasEl().width / canvasEl().height, 0.02, 900); c.position.set(at.x + PADCAM[0] * k, at.y + PADCAM[1] * k, at.z + PADCAM[2] * k); c.lookAt(at.x - 0.5 * k, at.y - 0.1 * k, at.z);
+    const lamp = new THREE.PointLight('#fff4e0', 14 * k * k, 30 * k, 1.4); lamp.position.set(at.x + 3 * k, at.y + 3 * k, at.z + 6 * k); s.scene.add(lamp); const hid = clouds.filter((m) => m.visible); for (const m of hid) m.visible = false;
+    renderer.render(s.scene, c); const src = canvasEl(), h = src.height, w = h * cv.width / cv.height; cv.getContext('2d').drawImage(src, (src.width - w) / 2, 0, w, h, 0, 0, cv.width, cv.height); s.scene.remove(lamp); lamp.dispose(); for (const m of hid) m.visible = true; return true; } catch (e) { return false; } }
+const canvasEl = () => renderer.domElement;
 let crewT = 0;
 function crewTick(t, dt) { zara.tick(t, dt); tomas.tick(t, dt); if (compassC.tick) compassC.tick(t, dt);
   // pressed back in their seats after lift-off
@@ -249,7 +266,7 @@ export const A = alive(B, { camera: cam, canvas: document.getElementById('c'), b
 for (const p of [zara, tomas]) { /* the crew are in their own small picture; they answer through the screen's own toy in level.js */ }
 export const PAUSE = { on: false };
 s.tick = (t, dt) => {
-  if (!PAUSE.on) { TT += dt; B.tick(TT, dt); A.tick(dt); placeClouds(TT); vapour(dt); if (beacon.tick) beacon.tick(TT, dt); crewTick(TT, dt); if (R.tick) R.tick(TT, dt); lawnTick(TT, dt); }
+  if (!PAUSE.on) { TT += dt; B.tick(TT, dt); A.tick(dt); placeClouds(TT); vapour(dt); if (beacon.tick) beacon.tick(TT, dt); if (crewBeacon.tick) crewBeacon.tick(TT, dt); crewTick(TT, dt); if (R.tick) R.tick(TT, dt); lawnTick(TT, dt); }
   for (const f of tickers.slice()) f(t, PAUSE.on ? 0 : dt);
   if (++frames === 30) window.ready = true;
 };

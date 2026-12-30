@@ -7,6 +7,7 @@ import { wait } from '../../../level-kit/stage.js';
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { showTitle } from '../../../pressable/pressable.js';
+import { speakable } from '../../../explorer/speak.js';
 import { DISCOVERIES } from '../../base/discoveries.js';
 import * as REC from '../../base/record.js';
 import { THREE, view, QS, SPEED, tw, ease, sfx as sfx0, PLUGS, USUAL, AT, R, ENG, newBurn, hum, readings, tickers, go, gaugeNames, layer, scr, track, untrack, el,
@@ -169,7 +170,7 @@ tickers.push(() => { for (const p of pins) placePin(p); });
 const leverLeft = () => view.clientWidth * 0.772 - 58;
 let bubbleEl = null;
 function bubble(who, text) { unpin(bubbleEl); const e = el('div', `ef-bubble ${who}`); e.dataset.ef = `bubble-${who}`; const n = el('span', 'who'); n.textContent = who === 'gus' ? WD.gus : who === 'tick' ? WD.tick : WD.imaniName; e.append(n, document.createTextNode(text));
-  const where = who === 'gus' ? AT_GUS_HEAD : who === 'tick' ? AT_TICK : AT_IMANI; bubbleEl = pinEl(e, where, { dy: who === 'imani' ? 236 : -6, side: who === 'gus' }); return e; }   // Imani's bubble sits lower, beside her, so that it never lies over the pinned strips
+  const where = who === 'gus' ? AT_GUS_HEAD : who === 'tick' ? AT_TICK : AT_IMANI; bubbleEl = pinEl(e, where, { dy: who === 'imani' ? 236 : -6, side: who === 'gus' }); speakable(e); return e; }   // Imani's bubble sits lower, beside her, so that it never lies over the pinned strips
 const bubbleOff = () => { unpin(bubbleEl); bubbleEl = null; };
 let cardEl = null;
 function card(text, where, o = {}) { unpin(cardEl); const e = el('div', `ef-card${o.cls ? ` ${o.cls}` : ''}`); e.dataset.ef = o.id || 'card'; if (o.node) e.append(o.node); else e.textContent = text;
@@ -236,7 +237,7 @@ function lookPhase(fir, o) {
     // (proud test, round 1, item E4) the heat picture opens large, 300 pixels across, with its sentence under it
     function lookHeat() { stepForward([]); sfx('note'); const box = el('div', 'ef-heatbig'); const c = document.createElement('canvas'); c.width = 256; c.height = 192;
       try { c.getContext('2d').drawImage(heatCanvas(), 0, 0); } catch (e) { /* the picture is not copied */ } const p = el('p'); p.textContent = isA ? WD.heatPicA : WD.heatPicB; box.append(c, p);
-      card('', UNDER_HEAT, { id: 'card-heatpic', node: box, cls: 'heatbig' }); add('heatpic'); }
+      card('', UNDER_HEAT, { id: 'card-heatpic', node: box, cls: 'heatbig' }); speakable(cardEl); add('heatpic'); }
     function openPlugs() { stepForward([]); sfx('clunk'); const g = el('div', 'ef-plugs');
       PLUGS.forEach((k, i) => { const b = el('button', 'ef-plug'); b.type = 'button'; b.dataset.ef = `plug-${i + 1}`; const n = el('b'); n.textContent = String(i + 1); const s = el('small'); s.textContent = WD.names[k]; b.append(n, s); b.addEventListener('click', (e) => { e.stopPropagation(); tapPlug(i, b); }); g.append(b); });
       card('', UNDER_JUNCTION, { cls: 'plugs', id: 'card-plugs', node: g, dy: 12 }); }

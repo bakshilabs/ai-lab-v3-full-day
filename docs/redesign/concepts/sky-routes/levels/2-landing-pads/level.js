@@ -23,11 +23,12 @@ setPlace({ number: 3, town: 'Sky Routes', level: 'Landing Pads', label: 'This is
 // ---- the record ------------------------------------------------------------------------------------------------------------------------------
 const readRec = () => { try { const r = JSON.parse(localStorage.getItem(KEY) || '{}'); return r && typeof r === 'object' && !Array.isArray(r) ? r : {}; } catch (e) { return {}; } };
 let colour = 'orange'; try { const c = readRec().colour; if (typeof c === 'string' && ['orange', 'teal', 'pink', 'purple'].includes(c)) colour = c; } catch (e) { /* the ready-made colour */ }
-const writePads = (p) => { try { const r = readRec(); r.pads = [...p]; localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* the level still plays */ } };
+const writePads = (p, market) => { try { const r = readRec(); r.pads = [...p]; if (market) r.padsMarket = true; else delete r.padsMarket; localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* the level still plays */ } };
 
 // ---- the counts for the lessons (DIRECTION.md section 8b) ------------------------------------------------------------------------------------
 const counts = { moveOn: 0, decisions: 0, longestWait: 0, firstAction: 0 };
-const S = { step: 'place', pads: [], seqN: 0, tries: [], shown: -1, held: null, sel: null, locked: false, saidFaster: false, clockMin: 0, sentAt: 0, tt: 0 };
+// market: market day is on for the rest of the visit; mk: the table on show is market day's (an earlier try of an ordinary day keeps its own walks)
+const S = { market: false, mk: false, step: 'place', pads: [], seqN: 0, tries: [], shown: -1, held: null, sel: null, locked: false, saidFaster: false, clockMin: 0, sentAt: 0, tt: 0 };
 window.sky = { get step() { return S.step; }, record: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, counts, spot: (n) => spot(n), get tries() { return S.tries.map((t) => t.sites); } };
 
 // ---- the table: the town as a planning model ----------------------------------------------------------------------------------------------
@@ -219,7 +220,7 @@ const pilotFig = child(s.g, { ...LOOKS.pilot, k: BIG }, { at: [64, 0, 18.5], hea
 const rangerFig = child(s.g, { ...LOOKS.ranger, k: BIG }, { at: [28.5, 0, -30.5], heading: 0.5 });
 const WALKER_SVG = '<svg viewBox="0 0 15 22" aria-hidden="true"><circle cx="8.5" cy="3" r="2.6" fill="#1f2a44"/><path d="M8 6.5 6 13l-3 7M7 10l4.5 3.5 1.5 6M6.5 8.5 3 11" fill="none" stroke="#1f2a44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // the walk on each sign rolls to its new number in 0.3 seconds and the sign swells once
-function setSigns() { const w = Mo.walks(placedSites());
+function setSigns() { const w = Mo.walks(placedSites(), S.mk);
   for (const g of Object.values(groups)) { const n = w[g.h.id].n, from = g.shownN == null ? n : g.shownN, id = ++g.roll; g.shownN = n;
     const draw = (v) => { g.sign.el.innerHTML = `<span>${esc(g.h.name)}:</span><span>${WALKER_SVG}${esc(Mo.walkWords(v))}</span>`; };
     if (from === n) { draw(n); continue; } g.fresh = performance.now() + 3000 / SPEED;
@@ -274,6 +275,18 @@ function askTick() { const on = (S.step === 'place' || S.step === 'send') && !S.
 // ---- the Depot, the eight sites with their rings and names, and the tray ----------------------------------------------------------------------
 const DEPOT_DOOR = [39, 0, -1.5];
 const depotSign = plate(s, 'The Depot. People can collect parcels here too.', [95, -0.6, -12], 'depot'); const depotLine = leader([45, 2.5, -9], [95, -0.6, -12]);
+// market day (game/PART-2-PLAN.md, section 5.2, stage 3): twelve parcel boxes in a pile on the Depot's roof under a sign, and the Depot's own sign says that collecting takes longer
+// (game/PROUD-PLAN.md, Part 2 stage 3, item 3) the pile is drawn 1.7 times as large about the middle of its foot on the roof, in three colours of card, each box with a dark band
+const PILE = [40.85, 5, -12.325], PILE_K = 1.7, PILE_TOP = 5 + (4 + 0.8 * 2.4) * PILE_K, pileTops = []; let pileN = 0;
+const pileG = new THREE.Group(); pileG.visible = false; pileG.position.set(...PILE); pileG.scale.setScalar(PILE_K); s.g.add(pileG);
+const pileBox = (x, y, z, k) => { const g = new THREE.Group(), a = 0.8 * k; g.position.set(x - PILE[0], y - PILE[1], z - PILE[2]); pileG.add(g); blk(g, 0, 0, a, a, 0, a, ['#c9a36b', '#e8c486', '#b98a52'][pileN++ % 3]); blk(g, 0, 0, a * 0.12, a + 0.04, 0.02, a, '#1f2a44'); if (y === 9) pileTops.push(g); };
+[[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]].forEach(([i, k], n) => pileBox(38.7 + i * 2.15, 5, -13.4 + k * 2.15, 2.4 + (n % 2) * 0.1));
+[[0.5, 0], [1.5, 0], [0.5, 1], [1.5, 1]].forEach(([i, k]) => pileBox(38.7 + i * 2.15, 7, -13.4 + k * 2.15, 2.4));
+[[0.6, 0.5], [1.5, 0.5]].forEach(([i, k]) => pileBox(38.7 + i * 2.15, 9, -13.4 + k * 2.15, 2.4));
+// on market day the Depot has one sign that holds both sentences, and its line ends on the top of the pile (item 4)
+function setMarket(on) { if (S.mk === on) return; S.mk = on; pileG.visible = on; depotSign.el.classList.toggle('mkt', !!on); depotSign.el.style.marginTop = '';
+  if (on) depotSign.el.innerHTML = '<b>Market day. The Depot is very busy.</b><span>You can still collect parcels here, but today it takes 10 minutes longer.</span>'; else depotSign.el.textContent = 'The Depot. People can collect parcels here too.';
+  moveLeader(depotLine, on ? [PILE[0], PILE_TOP, PILE[2]] : [45, 2.5, -9], [95, -0.6, -12]); }
 const YELLOW = new THREE.Color('#ffdf3d');
 const ringMat = () => new THREE.MeshBasicMaterial({ color: YELLOW.clone(), transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide });
 // where each site's name sign sits while a pad is held, as a CSS transform from the middle of its ring, chosen so that no name covers another ring, a sign or a face (QUESTIONS.md 5)
@@ -461,11 +474,11 @@ function setDown(P, note) { const id = P.anim + 1; glide(P, padAt(P), P.base[1] 
 
 function placeOn(P, n) {
   if (P.site === n) { putPad(P); return; }
-  const before = Mo.walks(placedSites()); if (P.sent) clearSent(P);
+  const before = Mo.walks(placedSites(), S.mk); if (P.sent) clearSent(P);
   if (P.site) { const q = spotOf(sites[n].x, sites[n].y + 0.5, sites[n].z); found(DISCOVERIES, 'pads.compare', { at: q }); }   // a pad that stood on one site is set on another, so the walk has been said for both
   clearPreview(P); P.site = n; if (!P.seq) P.seq = ++S.seqN; counts.decisions++;
   const pitch = 520 + 90 * placed().length; setDown(P, () => beep(pitch, 0.1));
-  const after = Mo.walks(placedSites()); setSigns();
+  const after = Mo.walks(placedSites(), S.mk); setSigns();
   for (const g of Object.values(groups)) if (before[g.h.id].n > Mo.SHORT && after[g.h.id].n <= Mo.SHORT) cheerOnce(g); { const st = sites[n]; roomPoint(st.x, st.z); }
   const better = Object.keys(Mo.SITES[n].serves).filter((id) => after[id].n < before[id].n && after[id].from === n); if (better.length) preview(P, better);
   const words = [Mo.placeSentence(n, before, after)];
@@ -568,12 +581,12 @@ const flying = [];
 let finishing = false;
 async function finish(me) {
   if (finishing) return; finishing = true;
-  const f = F(), w = Mo.walks(placedSites());
+  const f = F(), w = Mo.walks(placedSites(), S.mk);
   for (const g of Object.values(groups)) { const ww = w[g.h.id]; if (ww.n <= Mo.SHORT) continue; pose(g, 'shrug'); if (!ww.from) walk(g, DEPOT_DOOR, 0, 4 * f); }
   await wait(4 * f + 0.1); finishing = false; if (me !== stage.run) return;
   counts.longestWait = Math.max(counts.longestWait, Math.round((performance.now() - S.sentAt) / 1000 * SPEED * 10) / 10);
-  S.tries.push({ sites: placedSites() }); S.shown = S.tries.length - 1; showResult();
-  if (Mo.results(placedSites()).allGood) goodWave();
+  S.tries.push({ sites: placedSites(), market: S.mk }); S.shown = S.tries.length - 1; showResult();
+  if (Mo.results(placedSites(), S.mk).allGood) goodWave();
 }
 // every check is good: a wave of warm light in the fleet's colour runs out across the town from the Sky Tower, and the people it passes cheer
 const WAVEG = new THREE.RingGeometry(0.86, 1, 128);
@@ -587,8 +600,9 @@ function goodWave() { const tower = town.places.skyTower, me = stage.run;
 const EAR = '<svg class="ic" viewBox="0 0 34 30" aria-hidden="true"><path d="M12 22c0 4 3 6 6 6s5-2 6-5c1-3 4-5 4-11A11 11 0 0 0 6 12" fill="#f1c9a0" stroke="#1f2a44" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 12a5 5 0 0 1 10 0c0 3-3 3-3 6" fill="none" stroke="#1f2a44" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const PLANE = '<svg class="ic" viewBox="0 0 34 30" aria-hidden="true"><path d="M3 17h26c2 0 3-1 3-2s-1-2-3-2H21l-6-9h-4l3 9H7l-2-4H2l1 6z" fill="#fff" stroke="#1f2a44" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 17l-3 8h4l6-8" fill="#fff" stroke="#1f2a44" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 const HERON = '<svg class="ic" viewBox="0 0 34 30" aria-hidden="true"><path d="M4 16c6-1 10-4 14-4 3 0 6 1 8-1l2-6c1-2 4-2 4 0l-1 4" fill="none" stroke="#1f2a44" stroke-width="2.4" stroke-linecap="round"/><path d="M4 16c5 4 13 5 19 1l-5-5" fill="#eef0f2" stroke="#1f2a44" stroke-width="2.2" stroke-linejoin="round"/><path d="M31 9l3 1" stroke="#e0803a" stroke-width="2.4" stroke-linecap="round"/><path d="M13 19l-1 8M17 19l1 8" stroke="#1f2a44" stroke-width="2"/></svg>';
+const PARCEL = '<svg class="pcl" viewBox="0 0 22 20" aria-hidden="true"><path d="M2 5h18v13H2z" fill="#c9a36b" stroke="#1f2a44" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 5v13" stroke="#9b7a4a" stroke-width="3"/></svg>';
 const MARKWORD = { g: 'tick', f: 'dash', p: 'cross' };
-function rowsHtml(sites) { const r = Mo.results(sites);
+function rowsHtml(sites) { const r = Mo.results(sites, S.mk);
   const pic = (row) => row === r.walk ? row.walks.map((w) => `<span class="wk${w.long ? ' long' : ''}">${WALKER_SVG}<span><b>${esc(w.name)}</b><em>${esc(Mo.minutes(w.n))}</em></span></span>`).join('')
     : row === r.quiet ? row.loud.map(() => EAR).join('') : row.unsafe.map((n) => (n === 4 ? PLANE : HERON)).join('');
   return [r.walk, r.quiet, r.safe].map((row) => `<div class="rrow${row === r.walk ? ' wide' : ''}"><b>${esc(row.check)}</b><div class="rb"><span class="pic${row === r.walk ? ' walks' : ''}">${pic(row)}</span><p>${esc(row.text)}</p></div><i class="mark ${row.mark}" role="img" aria-label="${MARKWORD[row.mark]}">${MARK[row.mark]}</i></div>`).join(''); }
@@ -610,16 +624,16 @@ function drawFlag(F, name, mark) { const c = F.cv.getContext('2d'), W = 512, H =
   c.closePath(); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 15; c.lineCap = c.lineJoin = 'round'; c.beginPath();
   if (mark === 'g') { c.moveTo(cx - 28, cy + 2); c.lineTo(cx - 8, cy + 22); c.lineTo(cx + 30, cy - 20); } else if (mark === 'f') { c.moveTo(cx - 28, cy); c.lineTo(cx + 28, cy); } else { c.moveTo(cx - 24, cy - 24); c.lineTo(cx + 24, cy + 24); c.moveTo(cx + 24, cy - 24); c.lineTo(cx - 24, cy + 24); }
   c.stroke(); c.fillStyle = '#1f2a44'; c.font = '800 64px "Bricolage", "Inter", system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillText(name, 186, cy + 4, W - 210); F.tex.needsUpdate = true; }
-function setFlags(sites) { const r = Mo.results(sites); [r.walk, r.quiet, r.safe].forEach((row, i) => drawFlag(flags[i], row.check, row.mark));
+function setFlags(sites) { const r = Mo.results(sites, S.mk); [r.walk, r.quiet, r.safe].forEach((row, i) => drawFlag(flags[i], row.check, row.mark));
   const me = stage.run; flagG.visible = true; flags.forEach((F, i) => { F.g.scale.setScalar(0.01); wait((0.25 + i * 0.35)).then(() => { if (me !== stage.run) return; tw(0.3, (k) => F.g.scale.setScalar(Math.max(0.01, ease(k)))); }); });
   roomReact(r.allGood ? 'cheer' : 'shrug'); }
 function showResult() {
   S.step = 'result'; S.locked = false; rings(); const t = S.tries[S.shown]; $('view').parentElement.classList.add('lpres');
   const box = document.createElement('div'); box.className = 'lpbox';
-  box.innerHTML = `<div class="rows">${rowsHtml(t.sites)}</div><div class="side"><div class="btns"></div><div class="tried"><b>Pads you have tried</b><div class="tryrow"><div class="chips">${S.tries.map((q, i) => `<button class="trybtn${i === S.shown ? ' on' : ''}" data-t="${i}" aria-pressed="${i === S.shown}">${esc(Mo.tryName(i))}</button>`).join('')}</div><div class="pager" hidden><button class="pg" data-d="-1">Earlier</button><button class="pg" data-d="1">More</button></div></div><p class="shown">${esc(Mo.siteList(t.sites))}</p></div></div>`;
+  box.innerHTML = `<div class="rows">${rowsHtml(t.sites)}</div><div class="side"><div class="btns"></div><div class="tried"><b>Pads you have tried</b><div class="tryrow"><div class="chips">${S.tries.map((q, i) => `<button class="trybtn${i === S.shown ? ' on' : ''}" data-t="${i}" aria-pressed="${i === S.shown}">${q.market ? PARCEL : ''}${esc(Mo.tryName(i))}</button>`).join('')}</div><div class="pager" hidden><button class="pg" data-d="-1">Earlier</button><button class="pg" data-d="1">More</button></div></div><p class="shown">${esc(Mo.siteList(t.sites))}</p></div></div>`;
   box.querySelector('.btns').append(btn('Keep these pads', 'sun', keep), btn('Move the pads and try again', '', again));
   for (const b of box.querySelectorAll('.trybtn')) b.onclick = () => { const i = +b.dataset.t; if (i === S.shown) return; beep(560, 0.06); showTry(i); };
-  ui({ step: 'What happened', say: Mo.resultSay(t.sites), tray: [box], wide: true }); speakable(box.querySelector('.rows')); setFlags(t.sites);
+  ui({ step: 'What happened', say: Mo.resultSay(t.sites, S.mk), tray: [box], wide: true }); speakable(box.querySelector('.rows')); setFlags(t.sites);
   requestAnimationFrame(pager); chime();
   // the rows arrive one at a time, 0.35 seconds apart: the picture, then the sentence, then the mark, which draws itself with its own small sound
   const run = stage.run; document.querySelectorAll('.rrow').forEach((row, i) => { setTimeout(() => { if (run !== stage.run) return; row.classList.add('in');
@@ -629,10 +643,10 @@ function pager() { const box = document.querySelector('.chips'); if (!box) retur
   if (box.scrollHeight > box.clientHeight + 4) pg.hidden = false; const max = () => Math.max(0, Math.ceil((box.scrollHeight - box.clientHeight) / ROW) * ROW), go = (top) => { box.scrollTop = Math.max(0, Math.min(max(), Math.round(top / ROW) * ROW)); up.disabled = box.scrollTop <= 0; down.disabled = box.scrollTop >= max() - 2; };
   go(on ? on.offsetTop : 0); for (const b of [up, down]) b.onclick = () => { beep(500, 0.06); go(box.scrollTop + (+b.dataset.d) * ROW); }; }
 // an earlier try on show again: its pads, parcels, poses and speech signs, without sending again
-function showTry(i) { S.shown = i; const t = S.tries[i]; arrange(t.sites); endState(t.sites); showResult(); }
+function showTry(i) { S.shown = i; const t = S.tries[i]; setMarket(!!t.market); arrange(t.sites); endState(t.sites); showResult(); }
 function arrange(list) { for (const P of S.pads) { for (const b of P.parcels) b.removeFromParent(); P.parcels = []; P.site = 0; P.seq = 0; P.sent = false; }
   list.forEach((n, k) => { const P = S.pads[k]; P.site = n; P.seq = ++S.seqN; P.anim++; putPad(P); }); S.pads.filter((P) => !P.site).forEach((P) => { P.anim++; putPad(P); }); setSigns(); }
-function endState(list) { const w = Mo.walks(list); clearScene();
+function endState(list) { const w = Mo.walks(list, S.mk); clearScene();
   for (const P of S.pads) { if (!P.site) continue; P.sent = true; const st = sites[P.site]; for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + Math.PI / 4; P.parcels.push(parcelBox(s.g, st.x + Math.cos(a) * 4.3, st.y + 0.75, st.z + Math.sin(a) * 4.3, 2)); } }
   for (const n of list) { if ([1, 3, 6, 7].includes(n)) for (const id of Object.keys(Mo.SITES[n].serves)) pose(groups[id], 'cheer'); }
   for (const g of Object.values(groups)) if (w[g.h.id].n > Mo.SHORT) pose(g, 'shrug');
@@ -643,7 +657,7 @@ function clearScene() { for (const P of S.pads) clearPreview(P); camFx.k = 0; CL
   for (const n of [2, 8, 4, 5]) say(n, false); for (const g of Object.values(groups)) pose(g, 'down'); school(false); town.herons.settle(); town.plane.park(); clockTo(0); }
 
 function again() { beep(520, 0.06); $('view').parentElement.classList.remove('lpres'); stage.setScene(s); // stops whatever was still moving
-  clearScene(); for (const P of S.pads) { for (const b of P.parcels) b.removeFromParent(); P.parcels = []; P.sent = false; P.busy = false; P.anim++; putPad(P); }
+  setMarket(S.market); clearScene(); for (const P of S.pads) { for (const b of P.parcels) b.removeFromParent(); P.parcels = []; P.sent = false; P.busy = false; P.anim++; putPad(P); }
   setSigns(); const all = placed().length === 3; S.step = all ? 'send' : 'place';
   const words = []; if (!S.saidFaster) { words.push('The drones fly faster this time.'); S.saidFaster = true; }
   words.push(all ? 'All 3 pads are placed. Now send the parcels: click \u201cSend parcels here\u201d beside each pad. To move a pad first, drag it, or click it and then click a ring.' : 'People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring, or click a pad and then click a ring.');
@@ -651,8 +665,8 @@ function again() { beep(520, 0.06); $('view').parentElement.classList.remove('lp
 
 // ---- keeping the pads, and the built town ---------------------------------------------------------------------------------------------------------
 function keep() { counts.moveOn++; const list = S.tries[S.shown].sites;
-  { const now0 = Mo.results(list), rough = S.tries.some((t, i) => i !== S.shown && [Mo.results(t.sites)].some((r) => r.quiet.mark === 'p' || r.safe.mark === 'p')); if (now0.quiet.mark === 'g' && now0.safe.mark === 'g' && (asked.size >= 2 || rough)) found(DISCOVERIES, 'pads.needs', { at: document.querySelectorAll('.rrow')[1] }); }
-  writePads(list); built(list); }
+  { const now0 = Mo.results(list, S.mk), rough = S.tries.some((t, i) => i !== S.shown && [Mo.results(t.sites, t.market)].some((r) => r.quiet.mark === 'p' || r.safe.mark === 'p')); if (now0.quiet.mark === 'g' && now0.safe.mark === 'g' && (asked.size >= 2 || rough)) found(DISCOVERIES, 'pads.needs', { at: document.querySelectorAll('.rrow')[1] }); }
+  writePads(list, S.mk); built(list); }
 // the last spot of the dive of "Your pads are built" (after the played review): spots round the pad are tried in turn, lowest and nearest the old
 // direction first, and the first one wins where nothing at all stands between the camera and the pad, its rim and the visitor's last spot, nothing
 // stands within 5 units in front of the lens anywhere in the picture, and the camera's way down from above is open
@@ -686,7 +700,7 @@ function built(list) {
   const nextWords = window.parent !== window && QS.get('next');
   const last = nextWords ? btn(nextWords, 'sun', () => { counts.moveOn++; try { window.parent.postMessage({ skyRoutes: 'next', part: PART }, '*'); } catch (e) { /* fine */ } })
     : btn('Play again', 'sun', () => { counts.moveOn++; const q = new URLSearchParams(); if (QS.get('speed')) q.set('speed', QS.get('speed')); location.href = location.pathname + (q.toString() ? `?${q}` : ''); });
-  ui({ step: 'Your pads are built', say: ['Your 3 pads are built. Every parcel in Sky Routes will land where you decided.'], tray: [last] });
+  ui({ step: 'Your pads are built', say: ['Your 3 pads are built. Every parcel in Sky Routes will land where you decided.'], tray: [btn('Plan again for market day', '', () => marketDay(list)), last] }); document.getElementById('tray').firstElementChild?.classList.add('mkday');
   try { if (window.parent !== window) window.parent.postMessage({ skyRoutes: 'end', part: PART }, '*'); } catch (e) { /* fine */ }
   const me = stage.run;
   // the dive (decision 5): the camera first rises 30 units while it moves across, high over every roof, and is over its last spot before it comes down;
@@ -718,6 +732,10 @@ function built(list) {
     visitor.set(dest[0], P0[1], dest[2], 0.5); visitor.wave(4); })(); })();
 }
 
+// "Plan again for market day": back to the table with the pads where they are and nothing sent. Market day stays on for the rest of the visit
+function marketDay(list) { beep(620, 0.06); S.market = true; setMarket(true); applyLook(s, look, { centre: [-3, -3], half: 108 }); stage.setScene(s); clearScene(); arrange(list); for (const P of S.pads) P.busy = false; S.locked = false; toSend();
+  ui({ step: 'Send the parcels', say: ['It is market day and the Depot is full, so collecting there takes 10 minutes longer for everyone. You can move the pads and send the parcels again.'], tray: [] }); rings(); }
+
 // ---- the tick, the start, and the address for checking --------------------------------------------------------------------------------------------
 // the signs on the floor beside the board are kept inside the window: in a narrow window a sign slides inwards along its line (QUESTIONS.md 7)
 const floorSigns = () => [...document.querySelectorAll('.plate.depot, .plate.speech:not(.asksay)')];
@@ -747,7 +765,7 @@ function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
   const ss = holding() ? [] : S.pads.filter((P) => !P.sendSign.hide); for (const P of S.pads) P.sendSign.el.style.translate = '';   /* the kit's nod animates margin-top, so the step uses translate */
   if (ss.length) { const cr = canvas.getBoundingClientRect(), rect = (q) => { const r = q.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
     /* the third played review: speech bubbles count too, so that a button never lies on what someone is saying */
-    const other = [...document.querySelectorAll('.top > *, .plate.speech')].filter((q) => q.style.visibility !== 'hidden' && q.style.display !== 'none').map(rect).filter((q) => q.r > q.l);
+    const other = [...document.querySelectorAll(S.mk ? '.top > *, .plate.speech, .plate.depot' : '.top > *, .plate.speech')].filter((q) => q.style.visibility !== 'hidden' && q.style.display !== 'none').map(rect).filter((q) => q.r > q.l);
     /* the second played review: every pad counts, wherever it is drawn now (lifted, gliding or still in the tray), with a little room round its rim */
     const discs = new Map(S.pads.map((P) => [P, discBox(P.base[0], P.base[1] + 0.6, P.base[2], PADR * 1.08)]));
     const done = []; ss.sort((a, b) => discs.get(a).t - discs.get(b).t);
@@ -764,11 +782,19 @@ function keepIn() { const vw = view.clientWidth, vh = view.clientHeight;
       const was = P.sendAt ? [own.cx + P.sendAt[0], own.cy + P.sendAt[1]] : null;
       const at = (was && clear(was) ? was : null) || spots.find(clear) || spots.find(([x, y]) => { const b = { l: x, r: x + w, t: y - 7, b: y + h + 6 }; return b.l > cr.left + 4 && b.r < cr.right - 4 && b.t > cr.top + 4 && b.b < cr.bottom - 4 && ![...discs.values()].some((q) => hits(b, q, 1)) && !done.some((q) => hits(b, q, 4)); }) || spots[0];
       const nod = parseFloat(getComputedStyle(P.sendSign.el).marginTop) || 0; P.sendAt = [at[0] - own.cx, at[1] - own.cy]; P.sendSign.el.style.translate = `${Math.round(at[0] - B0.l)}px ${Math.round(at[1] - B0.t + nod)}px`;   /* the nod still shows */ done.push({ l: at[0], r: at[0] + w, t: at[1], b: at[1] + h }); } } }
-s.tick = (t) => { S.tt = t; if (S.step !== 'result') flagG.visible = false; leanTick(now()); speechTick(); askTick(); bakerFig.tick(t); depotSign.hide = CLOSE.k > 0.2; depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const f of roomPeople) f.tick(t); for (const d of flying) d.tick(t); rings(t); limitSigns(); };
+// (it moves only for an overlap of more than 4 pixels, because the plate has empty room round its words and the picture sways by less than a pixel)
+// on market day the Depot's sign moves up until it is clear of the 'Send parcels here' labels, the speech buttons and the neighbourhoods' signs, and at most to 10 pixels under the top of the picture
+function clearDepot() { const el = depotSign.el; if (depotSign.hide || !el.offsetWidth) return; const was = parseFloat(el.style.marginTop) || 0, q = el.getBoundingClientRect(), v = view.getBoundingClientRect(), box = { l: q.left, r: q.right, t: q.top - was, b: q.bottom - was }, seen = (e) => e.offsetWidth && e.style.visibility !== 'hidden' && !e.hidden;
+  const others = [...S.pads.filter((P) => !P.sendSign.hide).map((P) => P.sendSign.el), ...ASK.map((a) => a.el), ...Object.values(groups).map((g) => g.sign.el)].filter(seen).map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+  let up = 0; const most = Math.max(0, box.t - v.top - 10); for (let k = 0; k < 8; k++) { const at = { ...box, t: box.t - up, b: box.b - up }, hit = others.filter((o) => hits(at, o, was ? 0 : -4)); if (!hit.length || up >= most) break; up = Math.min(most, Math.max(...hit.map((o) => box.b - o.t)) + 8); }
+  if (Math.abs(up + was) > 0.5) el.style.marginTop = up ? `${-Math.round(up)}px` : ''; }
+s.tick = (t) => { S.tt = t; if (S.step !== 'result') flagG.visible = false; leanTick(now()); speechTick(); askTick(); bakerFig.tick(t); depotSign.hide = CLOSE.k > 0.2; if (S.mk) pileTops.forEach((g, n) => { g.position.y = 9 - PILE[1] + 0.25 * Math.abs(Math.sin(t * 2.2 + n)); }); depotLine.visible = !depotSign.hide; keepIn(); runFx(); padsTick(now()); town.tick(t); for (const g of Object.values(groups)) for (const f of g.figs) f.tick(t); for (const f of roomPeople) f.tick(t); for (const d of flying) d.tick(t); rings(t); limitSigns(); if (S.mk) clearDepot(); };
 // after the review: at most four signs on show at once. Speech comes first, then 'Send parcels here', then the name of the ring under a held pad,
 // then the walk signs (one that has just changed or is under the pointer before the others), and the Depot sign last
 function limitSigns() { let room = 4; const keep = (el, on) => { const ok = on && room > 0; if (ok) room--; el.style.visibility = ok ? '' : 'hidden'; };
   for (const p of Object.values(speech)) if (!p.hide) keep(p.el, true);
+  /* on market day the Depot's sign is what the day is about, so it shows beside the four, except while a pad is held */
+  if (S.mk) depotSign.el.style.visibility = holding() ? 'hidden' : '';
   const hold = holding(); for (const P of S.pads) if (!P.sendSign.hide) keep(P.sendSign.el, !hold && !P.sendWait);   /* the second played review: no 'Send parcels here' while a pad is held */
   /* the second played review: while a pad is held, every free ring's name shows, whatever else is on show; the walk signs and the Depot wait */
   for (const st of sites) if (st && !st.name.hide) st.name.el.style.visibility = st.nameOff ? 'hidden' : '';
@@ -776,7 +802,7 @@ function limitSigns() { let room = 4; const keep = (el, on) => { const ok = on &
   const tnow = performance.now(), gs = Object.values(groups).filter((g) => g.sign.el.style.visibility !== 'hidden'), rank = (g) => (tnow < (g.fresh || 0) ? 2 : 0) + (S.hotG === g ? 1 : 0);
   const btn = S.pads.filter((P) => !P.sendSign.hide && P.sendSign.el.style.visibility !== 'hidden').map((P) => { const r = P.sendSign.el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
   gs.sort((a, b) => rank(b) - rank(a)); for (const g of gs) { const r = g.sign.el.getBoundingClientRect(); keep(g.sign.el, !btn.some((q) => hits({ l: r.left, t: r.top, r: r.right, b: r.bottom }, q, 2))); }
-  if (!depotSign.hide) { keep(depotSign.el, true); depotLine.visible = depotSign.el.style.visibility !== 'hidden'; } }
+  if (!depotSign.hide) { if (!S.mk) keep(depotSign.el, true); depotLine.visible = depotSign.el.style.visibility !== 'hidden'; } }
 // decision 6: Florence's new words fade in over her old ones, so that her box is never empty; the old words stay on top while they fade out
 { const box = $('say'); new MutationObserver((recs) => { const gone = recs.flatMap((r) => [...r.removedNodes]).filter((q) => q.nodeType === 1 && !q.classList.contains('ghost')); if (!gone.length) return;
     const now2 = [...box.children].filter((q) => !q.classList.contains('ghost')); if (gone.map((q) => q.textContent).join('|') === now2.map((q) => q.textContent).join('|')) { now2.forEach((q) => q.classList.add('same')); return; }
@@ -809,11 +835,12 @@ window.sky.where = () => ({ fov: Math.round(cam.fov * 10) / 10, groups: Object.f
 const AT_STEP = QS.get('at'), PADS = (QS.get('pads') || '').split('').map(Number).filter((n) => n >= 1 && n <= 8).slice(0, 3);
 const TRIED = (QS.get('tried') || '').split(',').map((t) => t.split('').map(Number).filter((n) => n >= 1 && n <= 8)).filter((t) => t.length === 3);
 for (const t of TRIED) S.tries.push({ sites: t });
+if (QS.has('market')) { S.market = true; setMarket(true); }   // for checking only: market day is already on
 const opening = ['A drone needs a safe place to land. The town can build 3 landing pads. There are 4 neighbourhoods, and 8 places a pad could go.', 'People walk to a pad to collect their parcels, and everybody would like a short walk. Drag each pad on to a yellow ring, or click a pad and then click a ring.', 'Four people are standing by places they care about. Click their speech buttons to ask them.'];
 if (AT_STEP === 'built' && PADS.length === 3) built(PADS);
 else if ((AT_STEP === 'send' || AT_STEP === 'result') && PADS.length === 3) {
   arrange(PADS); toSend(); ui({ step: 'Send the parcels', say: ['All 3 pads are placed. Now send the parcels: click \u201cSend parcels here\u201d beside each pad. To move a pad first, drag it, or click it and then click a ring.'], tray: [] });
-  if (AT_STEP === 'result') { endState(PADS); S.tries.push({ sites: PADS }); S.shown = S.tries.length - 1; showResult(); }
+  if (AT_STEP === 'result') { endState(PADS); S.tries.push({ sites: PADS, market: S.mk }); S.shown = S.tries.length - 1; showResult(); }
 } else if (S.tries.length) { S.shown = S.tries.length - 1; arrange(S.tries[S.shown].sites); endState(S.tries[S.shown].sites); showResult(); }
 else ui({ step: 'Place 3 landing pads', say: opening, tray: [] });
 if (QS.has('close')) { const n = +QS.get('close'); closeView(n); CLOSE.k = 1; }   // for checking only: holds the low view of a place, as while its drones land

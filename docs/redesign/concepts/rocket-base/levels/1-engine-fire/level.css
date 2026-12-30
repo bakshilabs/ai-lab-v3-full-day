@@ -89,3 +89,8 @@
 .ef-heatbig p { margin: 8px 2px 0; }
 /* item E5: a ring whose thing has already been looked at in this warning becomes a thin ring, so that the things not yet looked at stand out */
 .ef-ring.seen { box-shadow: inset 0 0 0 2px #ffdf3d, 0 0 0 1px #1f2a44; }
+
+/* (Part 2, stage 3) the speaker button on the top left corner of what a person or a machine says: the words begin to the right of it, so that it covers none of them */
+.ef-bubble:has(.spk-btn) { padding-left: 34px; max-width: 320px; } .ef-bubble.gus:has(.spk-btn) { max-width: 250px; }
+/* the large heat picture stands above its sentence: the kit lays every canvas in the picture over the whole picture, which hid the sentence and its speaker button's words */
+.ef-heatbig canvas { position: static !important; width: 300px !important; height: 225px !important; }

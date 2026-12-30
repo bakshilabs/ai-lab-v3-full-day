@@ -113,7 +113,7 @@ const debriefMain = (mode) => `
     await shot(p, 'q' + k); await small(p, 'q' + k);
     if (MODE === 'questions' && k === 3) { await at(p, 'skip'); await p.waitForTimeout(900); await shot(p, 'skipped'); break; }
     if (MODE === 'questions' && k === 1) { await at(p, 'hint'); await p.waitForTimeout(800); await shot(p, 'q1-hint'); await said(p, 'q1 hint'); }
-    const order = MODE === 'questions' && k === 2 ? [2, 1, 0] : [0, 1, 2];
+    const order = MODE === 'questions' && k === 2 ? [2, 0, 1] : [0, 1, 2];
     for (const i of order) { if (await xy(p, 'on')) break; const c = await xy(p, 'answer', i); if (!c) continue; await at(p, 'answer', i); await p.waitForTimeout(1500); if (!(await xy(p, 'on'))) await shot(p, 'q' + k + '-other-' + i); }
     await p.waitForTimeout(1200); await shot(p, 'q' + k + '-after'); await said(p, 'q' + k + ' after');
     if (!(await xy(p, 'on'))) { bad('question ' + k + ': no way on after the answers'); break; } await at(p, 'on'); await p.waitForTimeout(700); }

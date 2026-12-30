@@ -129,7 +129,7 @@ export function makeScene() {
     s, V, P, S, st, CAMS, HOME, TALLY, PAD, BAY, IFE_TOWER, barrier, piece, where, setVehicle, vehicleHome,
     centre(c = CAMS.station) { V.setCentre([(c.eye[0] + c.at[0]) / 2, (c.eye[2] + c.at[2]) / 2], 24); },
     // the time on every clock, and the light: grey dusk at 15:30 to deep blue evening at 17:00
-    setTime(min) { const h = min / 60; V.setHour(h); S.setTime(Math.floor(min / 60), min % 60); },
+    setTime(min, _, warn) { const h = min / 60; V.setHour(h); S.setTime(Math.floor(min / 60), min % 60, warn); },
     photo: shoot,
     showSnowman(on, hat) { snowman = { on, hat }; V.snowman.show(on, hat); },
     restoreSnowman() { V.snowman.show(snowman.on, snowman.hat); },

@@ -8,6 +8,7 @@ import '../../../level-kit/shell.js';
 import { newScene, setScene, start, QS, SPEED, cam, view, THREE, tw, ease } from '../../../level-kit/stage.js';
 import { buildBase } from '../../base/base.js';
 import { mat } from '../../base/mats.js';
+import { beacon as makeBeacon } from '../../base/machines.js';
 import { alive } from '../../base/alive.js';
 import { sfx, loop } from '../../base/base-sound.js';
 import { ROCKET_AT, SEA_Y, eastCoast } from '../../base/layout.js';
@@ -111,6 +112,7 @@ function fitFolk(camera) {
   // the practice stick's stand stays at Zara's side: it is moved with her, in front of her right hand
   if (stand) { const z = new THREE.Vector3(); zara.root.getWorldPosition(z); const right = new THREE.Vector3(), up = new THREE.Vector3(), f = new THREE.Vector3(); camera.matrixWorld.extractBasis(right, up, f);
     stand.position.copy(stand.parent.worldToLocal(z.clone().addScaledVector(right, -0.55 * zara.root.scale.x).addScaledVector(f, 0.35 * zara.root.scale.x))); stand.scale.setScalar(zara.root.scale.x); }
+  if (beacon) fitThing(camera, beacon.root, () => beacon.root.localToWorld(_v.set(0, 0.37, 0)).clone(), () => beacon.root.localToWorld(_v.set(0, 0, 0)).clone(), { at: A(TUNE('beaconAt', [788, 476])), size: TUNE('beaconSize', [44])[0] * k });
   // the floodlight with Booster on it, at the foot of the picture on the left; the two gulls on the rail between Imani and the board
   if (flood) fitThing(camera, flood, () => flood.localToWorld(_v.set(0, 0.55, 0)).clone(), () => flood.localToWorld(_v.set(0, 0, 0)).clone(), { at: A([96, 470]), size: 46 * k });
   if (B.gulls) { const [g1, g2] = B.gulls.list; for (const [q, at, sz] of [[g1, [478, 470], 34], [g2, [520, 482], 36]]) { const top = () => q.g.localToWorld(_v.set(0, 0.36, 0)).clone(), low = () => q.g.localToWorld(_v.set(0, 0, 0)).clone();
@@ -121,6 +123,9 @@ let stand = null, flood = null;
 G.traverse((o) => { if (o.isGroup && o !== G && o.parent === G && !stand && o.children.length >= 5 && Math.abs(o.position.y - TY) < 0.01 && o.position.x > TX + 1.5 && o.position.x < TX + 3) stand = o; });
 G.traverse((o) => { if (o.isGroup && o !== G && o.parent === G && !flood && o.position.x < TX - 1) flood = o; });
 if (flood && B.cat) { flood.add(B.cat.root); B.cat.root.position.set(0, 0.55, 0); B.cat.root.rotation.y = 0.8; }
+
+// the warning beacon on the rail: it turns only during an alarm of the live drill (Part 2, stage 3)
+export const beacon = makeBeacon(G, 1); beacon.root.position.copy(G.worldToLocal(EYE.clone().lerp(LOOK, TUNE('beaconDepth', [0.2])[0])));
 
 // the light of 17:00: low gold-pink from the left, with a soft fill on the faces so that they read
 const faceFill = new THREE.PointLight('#ffd9c0', 6, 14, 1.6); faceFill.position.set(TX + 0.5, TY + 2.4, PZ + 6.4); G.add(faceFill);
@@ -205,7 +210,7 @@ let TT = 0, frames = 0;
 export const A = alive(B, { camera: cam, canvas: document.getElementById('c'), busy: () => !!document.querySelector('[data-ad-busy]') || VIEW.mode !== 'platform' });
 export const PAUSE = { on: false };
 s.tick = (t, dt) => {
-  if (!PAUSE.on) { TT += dt; B.tick(TT, dt); A.tick(dt); if (B.oyster && VIEW.mode === 'beach') B.oyster.tick(TT * 2.5); }
+  if (!PAUSE.on) { if (beacon.tick) beacon.tick(TT, dt); TT += dt; B.tick(TT, dt); A.tick(dt); if (B.oyster && VIEW.mode === 'beach') B.oyster.tick(TT * 2.5); }
   for (const f of tickers.slice()) f(t, PAUSE.on ? 0 : dt);
   for (const tr of tracked) place(tr);
   if (++frames === 30) window.ready = true;

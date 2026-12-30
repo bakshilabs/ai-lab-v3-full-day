@@ -4,10 +4,10 @@
 //   node play.mjs --showme             "Show me" on the fourth page, "Pause" in the middle of each burn, the stop at the second warning
 //   node play.mjs --ats                every ?at= name opened alone, one picture each
 //   --size 1366x768                    another screen size; --short waits 3 seconds instead of 30 (for checking only)
-// Port 8912. Each run writes to a new folder under pictures/, with a contact sheet (sheet.jpg) at the end.
+// Port 8912, or the one given with --port. Each run writes to a new folder under pictures/, with a contact sheet (sheet.jpg) at the end.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../../../..');
-const PORT = 8912, folder = path.relative(root, here).split(path.sep).join('/'), argv = process.argv.slice(2);
+const argv = process.argv.slice(2), PORT = argv.includes('--port') ? +argv[argv.indexOf('--port') + 1] : 8912, folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); r.setHeader('cache-control', 'no-store'); fs.createReadStream(f).pipe(r); }).listen(PORT);
 await new Promise((r) => srv.once('listening', r));
@@ -18,20 +18,20 @@ const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '').
 const out = path.join(here, 'pictures', `play-${mode}-${W}x${Hh}-${stamp}`); fs.mkdirSync(out, { recursive: true });
 const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
-const ctx = await b.newContext({ viewport: { width: W, height: Hh } });
+const ctx = await b.newContext({ viewport: { width: W, height: Hh } }); ctx.setDefaultTimeout(240000);
 let page, n = 0, errors = 0, slipsSeen = 0; const shots = [], notes = [];
 const log = (...a) => { console.log(...a); notes.push(a.join(' ')); };
 async function open(q = '') { page = await ctx.newPage(); page.on('pageerror', (e) => { errors++; log('ERR', e.message); }); page.on('console', (m) => { if (m.type() === 'error') log('CONSOLE', m.text().slice(0, 300)); });
   await page.addInitScript(() => { window.__slips = 0; new MutationObserver((ms) => { for (const m of ms) for (const e of m.addedNodes) if (e.nodeType === 1 && /slip/.test(String(e.className))) window.__slips++; }).observe(document, { childList: true, subtree: true }); });
-  await page.goto(`${URL0}${q ? `?${q}` : ''}`); await page.waitForFunction(() => window.ready, null, { timeout: 120000 }); }
+  await page.goto(`${URL0}${q ? `?${q}` : ''}`, { timeout: 180000 }); await page.waitForFunction(() => window.ready, null, { timeout: 240000 }); }
 async function shot(name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 80 }); shots.push([f, name]); const st = await page.evaluate(() => window.base && window.base.step); log('picture', path.basename(f), 'step', st); }
 const pause = (ms) => page.waitForTimeout(ms);
-async function step(names, timeout = 90000) { names = [].concat(names); await page.waitForFunction((ns) => window.base && ns.includes(window.base.step), names, { timeout, polling: 100 }); }
+async function step(names, timeout = 240000) { names = [].concat(names); await page.waitForFunction((ns) => window.base && ns.includes(window.base.step), names, { timeout, polling: 100 }); }
 async function slips() { const k = await page.evaluate(() => window.__slips || 0); if (k > slipsSeen) { slipsSeen = k; await pause(700); await shot('slip'); } }
-async function centre(sel, timeout = 60000) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout }); const r = await l.boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; }
+async function centre(sel, timeout = 240000) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout }); const r = await l.boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; }
 async function click(sel, timeout) { const [x, y] = await centre(sel, timeout); await page.mouse.move(x, y, { steps: 8 }); await pause(120); await page.mouse.click(x, y); await pause(250); await slips(); }
 async function drag(to) { const [x, y] = await centre('[data-ef="handle"]'); const [, ty] = await centre(`[data-ef="notch-${to}"]`); await page.mouse.move(x, y, { steps: 6 }); await page.mouse.down(); await page.mouse.move(x, ty, { steps: 14 }); await pause(120); await page.mouse.up(); await pause(300); }
-async function handleReady() { await page.waitForFunction(() => { const h = document.querySelector('[data-ef="handle"]'); return h && h.classList.contains('next') && !h.closest('.off'); }, null, { timeout: 120000, polling: 100 }); }
+async function handleReady() { await page.waitForFunction(() => { const h = document.querySelector('[data-ef="handle"]'); return h && h.classList.contains('next') && !h.closest('.off'); }, null, { timeout: 240000, polling: 100 }); }
 const sayText = () => page.evaluate(() => document.getElementById('say').textContent);
 async function waits(name) { const a = await sayText(); await page.mouse.move(W - 4, 4); await pause(LONG); const b2 = await sayText(); await shot(`${name}-after-wait`); log(a === b2 ? `waited ${LONG / 1000} s on ${name}: the words did not change` : `FAULT: the words changed while waiting on ${name}`); }
 
@@ -73,9 +73,9 @@ async function firingBProper(o = {}) {
   if (o.stop) { await click('[data-ef="notch-stop"]'); } else await click('[data-ef="notch-low"]');
   await step('look-b'); await pause(800); await shot('look-b'); await click('[data-ef="ring-shake1"]'); await pause(700); await shot('look-b-shake');
   await click('[data-ef="ring-heatpic"]'); await pause(700); await shot('look-b-heatpic');
-  await step('action-b', 30000); await pause(300); await shot('action-b'); await click('[data-ef="act-fix"]');
+  await step('action-b', 240000); await pause(300); await shot('action-b'); await click('[data-ef="act-fix"]');
   await step('fix-b'); await pause(2500); await shot('fix-b-gus-at-the-stand');
-  await step('clean', 30000); await handleReady(); await shot('clean-ready'); await drag('full'); await pause(3000); await shot('clean-burn');
+  await step('clean', 240000); await handleReady(); await shot('clean-ready'); await drag('full'); await pause(3000); await shot('clean-burn');
   await stepAfterBurn('result'); await pause(2600); await shot('result'); if (o.wait) await waits('result'); await click('[data-instruct="hold"]');
 }
 async function finish() { await step('again'); await pause(500); await shot('again'); await click('[data-ef="finish"]'); await step('end'); await pause(4500); await shot('end'); }
@@ -96,11 +96,11 @@ try {
     await open(); await centre('[data-instruct="skip"]'); await shot('second-visit-skip'); await click('[data-instruct="skip"]');
     await step('ready'); await handleReady(); await drag('full'); await step('warning-a'); await shot('warning-a-kept');
     await step('step-8', 60000); await pause(800); await shot('step-8'); await click('[data-ef="ring-junction"]'); await pause(400); await click('[data-ef="plug-2"]'); await pause(500); await shot('step-8-plug-2');
-    await centre('[data-instruct="hold"]', 30000); await shot('was-sensor'); await click('[data-instruct="hold"]');
+    await centre('[data-instruct="hold"]', 240000); await shot('was-sensor'); await click('[data-instruct="hold"]');
     await step('result-a'); await pause(2600); await shot('result-a-dash'); await click('[data-instruct="hold"]');
     await step('ready-b'); await handleReady(); await drag('full'); await step('warning-b'); await shot('warning-b-kept');
-    await step('cutout', 30000); await centre('[data-instruct="hold"]', 30000); await pause(600); await shot('cutout'); await click('[data-instruct="hold"]');
-    await step('clean', 30000); await handleReady(); await shot('clean-after-pipe'); await drag('full');
+    await step('cutout', 240000); await centre('[data-instruct="hold"]', 240000); await pause(600); await shot('cutout'); await click('[data-instruct="hold"]');
+    await step('clean', 240000); await handleReady(); await shot('clean-after-pipe'); await drag('full');
     await step('result', 60000); await pause(2600); await shot('result-dash'); await click('[data-instruct="hold"]');
     await step('again'); await shot('again-teal-rings'); await click('[data-ef="again"]');
     await firingAProper(); await firingBProper(); await finish();
@@ -116,6 +116,7 @@ const cells = shots.map(([f, name], i) => `<figure><img src="data:image/jpeg;bas
 await sheet.setViewportSize({ width: cols * (tw + 8) + 8, height: 400 });
 await sheet.setContent(`<style>body{margin:0;padding:4px;background:#1f2a44;font:12px system-ui;color:#fff;display:grid;grid-template-columns:repeat(${cols},${tw}px);gap:8px}figure{margin:0}img{width:${tw}px;height:${th}px;display:block}figcaption{padding:2px 0}</style>${cells}`);
 await sheet.screenshot({ path: path.join(out, 'sheet.jpg'), type: 'jpeg', quality: 78, fullPage: true });
+log('discoveries earned', await page.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('rocketbase.discovery.v1') || '{}').got) || {}).join(' ')).catch(() => '') || '(none)');
 log('sheet', path.join(out, 'sheet.jpg'), 'pictures', shots.length, 'errors', errors);
 fs.writeFileSync(path.join(out, 'log.txt'), notes.join('\n'));
 await b.close(); srv.close(); process.exit(errors ? 1 : 0);

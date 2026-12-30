@@ -1,7 +1,8 @@
 // Crisis Command, level 5 of Rescue Crew and the final challenge (BRIEF.md), built on the shared valley (../../valley/), the level kit and the shared
 // modules (instruct, discovery, pressable). Beacon Station stands open like a doll's house from 15:30 to 17:00. Twelve of Tally's slips arrive, two
 // at each quarter of an hour, in the Call Room, the vehicle bays, the Map Room and the drone deck. The child goes into a room by its yellow door
-// plate, reads what lies there, opens the slip and gives it one of three answers; the button under the tower's clock lets a quarter of an hour pass.
+// plate, reads what lies there, opens the slip and gives it one of three answers. The clock runs by itself (game/PART-2-PLAN.md section 5), and the
+// button under the tower's clock lets a quarter of an hour pass sooner.
 // At 17:00 the child goes up to the tower and sees what happened in the valley. Every outcome comes from ../../valley/day.js (command). Every
 // sentence comes from BRIEF.md or ../../WORDS-WRITTEN.md (W numbers); sentences made from the brief's own patterns, and the missing ones, are
 // listed in ../../game/NEW-WORDS.md under "Crisis Command".
@@ -10,6 +11,7 @@ import { THREE, setScene, start, QS, tw, cam, view, SPEED, ease, glide, fit as f
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { pages, hold, point } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
+import { speakable } from '../../../explorer/speak.js';
 import { cornerButton } from '../../../pressable/pressable.js';
 import { DISCOVERIES } from '../../valley/discoveries.js';
 import * as record from '../../valley/record.js';
@@ -53,11 +55,16 @@ const W = {
   mark1: 'Help on time', mark2: 'Crews where needed',
   w5: 'The things with a dashed ring round them are worth another look, and you do not have to do anything about them.',                       // W5
   log: 'Your three answers', again: 'Run the evening again', finish: 'Finish', playAgain: 'Play again',
-  backTo: 'Let us go back to half past three. The same slips will come. This time each quarter passes twice as fast.',
+  backTo: 'Let us go back to half past three. The same slips will come. This time the clock runs faster.',   // K-again
   endIfe: 'Tally printed twelve plans in an hour and a half. I could not have done that. But Tally did not decide anything tonight. You did.',
   endGood: 'Every crew went where it was needed, and in good time.',
   endSome: 'Everyone is safe and warm tonight. Some waited longer than they needed to. You can come back and run the evening again at any time.',
   endHill: 'Look down the hill. Somebody is coming up with lanterns.',
+  soon: 'This quarter of an hour is nearly over. A slip without an answer will have to wait.', passed: 'A quarter of an hour has passed.',            // PART-2-WORDS-WRITTEN: K-soon, K-passed
+  runs: 'The station clocks run by themselves now. When a quarter of an hour is up, the evening moves on. Click “Pause” to hold the time still.',  // K-runs
+  paused: 'The time is standing still. Click “Carry on” when you want to go on.',                                                                 // K-paused
+  cut: 'The slip you were looking at has no answer yet. It is still waiting in its room.',                                                        // K-cut
+  pause: 'Pause', carryOn: 'Carry on',                                                                                                            // W3, W4
   mapWords: 'Valley map',                                                                                                                         // W1
   q: ['How many people?', 'Is it getting worse?', 'Can they wait safely?'],
 };
@@ -135,7 +142,8 @@ Object.assign(s, { eye: [...X.CAMS.station.eye], at: [...X.CAMS.station.at], fov
 // ---- the state -----------------------------------------------------------------------------------------------------------------------------------------
 const fresh = () => Object.fromEntries(IDS.map((k) => [k, { look: null, final: null, qa: null, opened: false }]));
 const ST = { q: 0, room: null, step: 'start', open: null, big: null, change: null, A: fresh(), warned: false, passing: false, run: 1, repeat: false, tries: [], shown: -1, R: null,
-  soundLooks: 0, said: {}, eNeedSeen: false, gAnswered: false, ended: false, w5said: false };
+  soundLooks: 0, said: {}, eNeedSeen: false, gAnswered: false, ended: false, w5said: false,
+  sec: 0, min: 0, belled: false, paused: false, quarterSec: 0 };   // the running clock: seconds and story minutes of this quarter; quarterSec is set only by a play script
 
 // ---- the layer over the picture: a box of 1280 by 528 picture pixels, scaled to the picture -----------------------------------------------------------
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; };
@@ -168,6 +176,7 @@ const panel = el('div', 'cc-panel'); panel.hidden = true; box.append(panel);
 const rings = el('div', 'cc-rings'); box.append(rings);
 const bub = el('div', 'rc-bubble cc-bubble'); bub.hidden = true; box.append(bub);
 // the band: "Back to the whole station" and "Your three answers" at its left end
+const pauseB = btn(W.pause, 'sun small cc-pause cc-still', () => setPause(!ST.paused)); pauseB.hidden = true; left.append(pauseB);
 const backB = btn(W.back, 'sun cc-back', () => leaveRoom()); backB.hidden = true; left.append(backB);
 const logB = btn(W.log, 'sun cc-logb', () => showLog()); logB.hidden = true; left.append(logB);
 // the result: the twelve places, the cards, the marks, the inspect and log sheets, the earlier tries
@@ -192,7 +201,8 @@ function placeBubble() { if (bub.hidden || !bubWho) return; const [x, y] = proj(
   const inRoom = !!ST.room; const lx = inRoom ? clamp(x + 40, 12, 640 - w - 8) : clamp(x - w + 40, 12, 1268 - w); const ly = inRoom ? clamp(y - h / 2, 120, 386 - h) : clamp(y - h - 18, 8, 528 - h);
   bub.classList.toggle('side', inRoom); pos(bub, lx, ly); bub.style.setProperty('--tx', `${Math.round(clamp(x - lx, 18, w - 18))}px`); bub.style.setProperty('--ty', `${Math.round(clamp(y - ly, 18, h - 18))}px`); }
 const IFE = (ps) => { say([]); bubbleSay('ife', [].concat(ps)[0]); };
-const say = (ps) => says(ps);
+let lastSay = [];   // what the band says again after "Pause"
+const say = (ps) => { lastSay = ps; if (!ST.paused) says(ps); };
 const HOLD = { say: (ps) => { bubbleHide(); say(ps); }, tray: (els) => setTray(els), button: (l, c, f) => btn(l, c, f) };
 const IFE_HOLD = { ...HOLD, say: IFE };
 
@@ -269,21 +279,21 @@ function openThing(th, k, from) { if (!canTouch()) return; acted(); closeChange(
   else if (th.kind === 'table') paper = photo({ picture: shotOf('table') });
   else if (th.kind === 'daybook') { paper = el('div', 'rc-paper cc-daybook'); paper.append(el('div', 'cc-db-line', th.words)); }
   else if (th.kind === 'person') { paper = el('div', 'cc-person'); paper.append(portrait(th.who, 150)); const p = P[th.who]; if (p) { p.nod(); p.smile(2); } SOUND.hm(); }
-  if (!paper) return; ST.big = key; big.replaceChildren(paper); big.hidden = false; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); SOUND.rustle();
+  if (!paper) return; if (paper.classList.contains('rc-note')) speakable(paper); ST.big = key; big.replaceChildren(paper); big.hidden = false; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); SOUND.rustle();
   // the two discoveries of noticing (BRIEF.md "Discoveries in this level")
   if ((th.kind === 'tag' || th.kind === 'barrier') && !ST.A.g.final && !ST.A.g.look) found(DISCOVERIES, 'command.changed', { at: from });
   if (th.id === 'eli' && ST.eNeedSeen && !ST.A.e.final && !ST.A.e.look) found(DISCOVERIES, 'command.note', { at: big.firstChild }); }
 function closeBig() { if (!ST.big) return; ST.big = null; big.hidden = true; }
 
 // ---- entering and leaving a room ----------------------------------------------------------------------------------------------------------------
-function canTouch() { return !document.body.dataset.instruct && !ST.passing && (ST.step === 'room' || ST.step === 'slip' || ST.step === 'change' || ST.step === 'source'); }
-async function enterRoom(r) { if (ST.room || ST.passing || document.body.dataset.instruct || !['station', 'quarter', 'last', 'unanswered'].includes(ST.step)) return; acted();
+function canTouch() { return !ST.paused && !document.body.dataset.instruct && !ST.passing && (ST.step === 'room' || ST.step === 'slip' || ST.step === 'change' || ST.step === 'source'); }
+async function enterRoom(r) { if (ST.room || ST.passing || ST.paused || document.body.dataset.instruct || !['station', 'quarter', 'last', 'unanswered'].includes(ST.step)) return; acted();
   ST.room = r; ST.step = 'entering'; SOUND.click(); bubbleHide(); drawStation(); await toCam(X.CAMS[r], 1); ST.step = 'room'; drawRoom(); backB.hidden = false; backDraw();
   const p = P[ROOM_WHO[r]]; if (p) { p.look([...X.CAMS[r].eye]); setTimeout(() => p.look(null), 2500); }
   say([W.p2]); }
 const says0 = () => $('say').innerText.trim().length > 0;
 function backDraw() { const r = ST.room; if (!r) return; const done = !IDS.some((k) => SL[k].room === r && unanswered(k)); backB.classList.toggle('cc-go', done); backB.classList.toggle('cc-still', !done); }
-async function leaveRoom() { if (!ST.room || ST.passing || ST.step === 'change') { if (ST.step === 'change') closeChange(); else return; } acted(); closeSlip(); closeBig(); bubbleHide();
+async function leaveRoom(bySelf = false) { if (ST.paused) return; if (!ST.room || ST.passing || ST.step === 'change') { if (ST.step === 'change') closeChange(); else return; } if (!bySelf) acted(); closeSlip(); closeBig(); bubbleHide();
   ST.room = null; ST.step = 'entering'; backB.hidden = true; row.hidden = true; rings.replaceChildren(); SOUND.click(); await toCam(X.CAMS.station, 1); ST.step = ST.q >= 6 ? 'last' : 'station'; drawStation(); stationWords(); }
 function stationWords() { const n = flagged().length; if (n) say([n === 2 && ST.q === 0 && ST.run === 1 ? W.p3 : W.rooms(n)]); else say([ST.q >= 6 ? W.towerNow : W.p4]); }
 
@@ -295,7 +305,7 @@ function openSlip(k) { if (!canTouch()) return; acted(); closeChange(); const sl
   if (sl.need) { const nc = needCard({ large: true, windows: sl.need.map((ans, i) => ({ question: W.q[i], answer: ans })) }); nc.classList.add('cc-need'); col.append(nc); if (k === 'e') ST.eNeedSeen = true; }
   const ans = el('div', 'cc-answers'); const back = a.look && a.look.back;
   for (const kind of back ? ['go', 'change'] : ['go', 'look', 'change']) { const b = el('button', `btn sun cc-ans cc-ans-${kind}`); b.type = 'button'; b.dataset.answer = kind; b.innerHTML = PIC[kind]; b.append(el('span', '', W[kind])); b.addEventListener('click', (e) => { e.stopPropagation(); answer(k, kind); }); ans.append(b); }
-  col.append(ans); panel.append(col); panel.hidden = false; panel.classList.remove('pop'); void panel.offsetWidth; panel.classList.add('pop');
+  col.append(ans); panel.append(col); speakable(col); panel.hidden = false; panel.classList.remove('pop'); void panel.offsetWidth; panel.classList.add('pop');
   // Florence's help is about how to check, never what to answer (BRIEF.md step 3)
   if (k === 'c' && !ST.said.c) { ST.said.c = true; say([W.helpC]); }
   else if (k === 'e' && !ST.said.e) { ST.said.e = true; say([W.helpE]); }
@@ -354,29 +364,51 @@ function trips() { const R = command(dayAnswers()), out = []; const A = ST.A; co
 const awayAt = (list, v, t) => list.some((x) => x.v === v && x.out < t && x.back >= t);
 
 // ---- a quarter of an hour passes ------------------------------------------------------------------------------------------------------------------
-async function pressQuarter() { if (ST.room || ST.passing || document.body.dataset.instruct) return; if (!['station', 'quarter', 'last', 'unanswered'].includes(ST.step)) return; acted();
+async function pressQuarter() { if (ST.room || ST.passing || ST.paused || document.body.dataset.instruct) return; if (!['station', 'quarter', 'last', 'unanswered'].includes(ST.step)) return; acted();
   const left2 = ROOMS.filter((r) => IDS.some((k) => SL[k].room === r && unanswered(k)));
   if (left2.length && !ST.warned) { ST.warned = true; ST.step = ST.q >= 6 ? 'last' : 'unanswered'; beep(392, 0.08); say([W.warn(left2)]); drawStation(); return; }
   if (ST.q >= 6) { ST.warned = false; toTower(); return; }
-  C.moveOn++; ST.warned = false; ST.passing = true; ST.step = 'passing'; drawStation(); point(null); bubbleHide();
-  const from = ST.q, to = ST.q + 1, dur = ST.repeat ? 2 : 4, list = trips(); busy(true);
+  C.moveOn++; await passQuarter(); }
+// while it passes no door can be entered, so the door buttons are grey (cc-passing)
+async function passQuarter(bySelf = false, cut = false) { layer.classList.add('cc-passing'); try { await quarterPasses(bySelf, cut); } finally { layer.classList.remove('cc-passing'); } }
+async function quarterPasses(bySelf, cut) { ST.warned = false; ST.passing = true; ST.step = 'passing'; drawStation(); drawPause(); point(null); bubbleHide(); if (bySelf) say(cut ? [W.passed, W.cut] : [W.passed]);
+  const from = ST.q, to = ST.q + 1, began = Q[from] + ST.min, dur = ST.repeat ? 2 : 4, list = trips(); busy(true);
   const moving = ['plough', 'truck', 'van', 'trundle', 'scout'].map((v) => ({ v, a: awayAt(list, v, from) ? 1 : 0, b: awayAt(list, v, to) ? 1 : 0 })).filter((m) => m.a !== m.b);
   for (const m of moving) { if (m.v !== 'scout' && m.v !== 'trundle') SOUND.puff(); else SOUND.hum(); }
   if (IDS.some((k) => SL[k].room === 'call' && ST.A[k].final && ST.A[k].qa === from)) { P.sam.pose('mug'); SOUND.click(); }
   const newRooms = IDS.filter((k) => SL[k].q === to).map((k) => SL[k].room);
   if (newRooms.length) X.tallyAt(X._tallyRoom || 'call');
   const lampsNow = from === 5 && ST.A.l.final && !ST.A.l.look && ST.A.l.qa === 5;
-  await tw(dur, (k) => { const m0 = Q[from] + 15 * k; X.setTime(Math.round(m0)); for (const m of moving) X.setVehicle(m.v, m.a + (m.b - m.a) * ease(clamp(k * 1.25, 0, 1)));
+  await tw(dur, (k) => { const m0 = began + (Q[from] + 15 - began) * k; X.setTime(Math.round(m0)); for (const m of moving) X.setVehicle(m.v, m.a + (m.b - m.a) * ease(clamp(k * 1.25, 0, 1)));
     if (newRooms.length) X.tallyTo(newRooms[newRooms.length - 1], clamp(k * 1.3, 0, 1));
     if (lampsNow && k > 0.5) V.lamps(1, false); });
   busy(false); P.sam.pose('write'); if (newRooms.length) X._tallyRoom = newRooms[newRooms.length - 1];
-  ST.q = to; X.setTime(to < 6 ? Q[to] : END); SOUND.chime();
+  ST.q = to; clockBack(); X.setTime(to < 6 ? Q[to] : END); SOUND.chime();
   for (const k of IDS) { const a = ST.A[k]; if (a.look && !a.back && a.look.q === from) a.look.back = true; }
   ST.passing = false; drawStation(); writeDaybook();
   // 16:15: the snow thickens and Captain Ife puts a striped barrier on the Snow Table's Farm Lane
   if (to === 3) { ST.step = 'quarter-1615'; V.setSnowfall(1.0); P.ife.pose('point'); P.ife.look(X.w(-4.4, 4.4, 0.3).toArray()); SOUND.knock(); await sleep(0.6); X.barrier.visible = true; SOUND.clink(); await sleep(1.4); V.setSnowfall(0.75); P.ife.look(null);
     await hold([W.changed], HOLD); }
   ST.step = ST.q >= 6 ? 'last' : 'station'; drawStation(); stationWords(); }
+
+// ---- the clock runs by itself (game/PART-2-PLAN.md section 5) --------------------------------------------------------------------------------------------
+// A quarter lasts 120 seconds in the first run and 80 when the evening is run again. The time counts only while the child can act: not while a page or a
+// held sentence shows, not while the camera glides or a quarter passes, not while "Pause" is on, and not after 17:00. ?clock=off keeps it still.
+const CLOCK_ON = QS.get('clock') !== 'off', COUNTS = ['station', 'unanswered', 'room', 'slip', 'change', 'source'];
+const quarterLen = () => ST.quarterSec || (ST.repeat ? 80 : 120);
+const clockBack = () => { ST.sec = 0; ST.min = 0; ST.belled = false; };
+function setPause(on) { if (on === ST.paused) return; acted(); ST.paused = on; life.pause(on); pauseB.textContent = on ? W.carryOn : W.pause; pauseB.classList.toggle('cc-on', on); pauseB.classList.toggle('cc-still', !on);
+  layer.classList.toggle('cc-paused', on); left.classList.toggle('cc-paused', on); SOUND.click(); says(on ? [W.paused] : lastSay); }
+function drawPause() { pauseB.hidden = !(CLOCK_ON && ST.q < 6 && !ST.passing && !document.body.dataset.instruct && (COUNTS.includes(ST.step) || ST.step === 'entering')); }
+let clockAt = performance.now();
+setInterval(() => { const now = performance.now(), dt = Math.min(3, (now - clockAt) / 1000) * SPEED; clockAt = now; drawPause();
+  if (!CLOCK_ON || ST.paused || ST.passing || ST.q >= 6 || document.hidden || document.body.dataset.instruct || !COUNTS.includes(ST.step)) return;
+  ST.sec += dt; const m = Math.min(14, Math.floor(ST.sec / quarterLen() * 15)); if (m !== ST.min) { ST.min = m; X.setTime(Q[ST.q] + m, undefined, m >= 13); }
+  if (m >= 13 && !ST.belled) { ST.belled = true; SOUND.chime(); if (!ST.room) { bubbleHide(); say([W.soon]); } else if (ST.step === 'room' && !ST.big) say([W.soon]); }
+  if (ST.sec >= quarterLen()) timeUp(); }, 200);
+// the quarter is up: whatever lies open closes without an answer, the child comes back to the whole station, and the quarter passes without the warning
+// Florence says so when the slip that lay open (or the slip of the note, photograph or source card that lay open) has no answer yet
+async function timeUp() { const openK = ST.open || (ST.big ? ST.big.split(':')[0] : null), cut = !!SL[openK] && unanswered(openK); closeChange(); closeSlip(); closeBig(); if (ST.room) await leaveRoom(true); await passQuarter(true, cut); }
 
 // ---- 17:00: the tower, and the result evidence first -------------------------------------------------------------------------------------------------
 const PLACE = (() => { const pr = PLACES.pineRow, house = (i) => [pr.x - 7.4 + i * 2.95, pr.z - 0.6], st = (x, z) => { const p = X.st(x, 0, z); return [p[0], p[2]]; };
@@ -496,7 +528,7 @@ function inspectSentence(k, a, R) { const end = R.slips[k].end, sl = SL[k];
 function closeSheet() { sheet.hidden = true; if (ST.step === 'inspect' || ST.step === 'log') { ST.step = 'marks'; cards.hidden = false; } }
 function showLog() { if (!['marks', 'inspect', 'log'].includes(ST.step)) return; acted(); if (ST.step === 'log') { closeSheet(); return; } const t = ST.tries[ST.shown]; ST.step = 'log'; sheet.replaceChildren(); sheet.className = 'cc-sheet log';
   for (const kind of ['go', 'look', 'change']) { const col = el('div', 'cc-logcol'); col.append(stampEl(kind)); for (const k of IDS) { const a = t.A[k]; if (!a.final && !a.look) continue; if (answerOf(a) !== kind) continue; col.append(el('div', 'cc-logslip', SL[k].words)); } sheet.append(col); }
-  sheet.hidden = false; cards.hidden = true; SOUND.rustle(); }
+  speakable(sheet); sheet.hidden = false; cards.hidden = true; SOUND.rustle(); }
 
 // ---- the record and the Day Book --------------------------------------------------------------------------------------------------------------------------
 const shapeOf = (A) => Object.fromEntries(IDS.map((k) => { const a = A[k]; const ans = answerOf(a); const fin = a.final; return [k, { answer: a.final || a.look ? ans : null, then: a.look ? fin : fin && fin !== 'go' ? fin : null, at: a.qa != null ? clock(Q[Math.min(5, a.qa)]) : a.look ? clock(Q[a.look.q]) : null }]; }));
@@ -510,7 +542,7 @@ function writeDaybook() { const lines = []; for (const k of IDS) { const a = ST.
 async function runAgain() { if (!['marks', 'inspect', 'log'].includes(ST.step)) return; C.decisions++; acted(); ST.step = 'again'; closeSheet(); ST.step = 'again'; setTray([]); logB.hidden = true; marks.hidden = true; cards.hidden = true; triesEl.hidden = true; places.replaceChildren();
   await toCam(X.CAMS.station, 1.6); resetEvening(); const from = END, to = Q[0]; tw(1.6, (k) => X.setTime(Math.round(from + (to - from) * ease(k)))); SOUND.creak();
   await hold([W.backTo], HOLD); ST.step = 'station'; drawStation(); stationWords(); }
-function resetEvening() { clearPools(); ST.q = 0; ST.A = fresh(); ST.run++; ST.repeat = true; ST.warned = false; ST.room = null; ST.open = null; ST.big = null; X.barrier.visible = false; V.setSnowfall(0.55); V.lamps(0, true); V.lightAll(0, true);
+function resetEvening() { clearPools(); clockBack(); ST.q = 0; ST.A = fresh(); ST.run++; ST.repeat = true; ST.warned = false; ST.room = null; ST.open = null; ST.big = null; X.barrier.visible = false; V.setSnowfall(0.55); V.lamps(0, true); V.lightAll(0, true);
   for (const v of ['plough', 'truck', 'van', 'trundle', 'scout']) X.setVehicle(v, 0); X.showSnowman(false, 'plain'); X.tallyAt('call'); X._tallyRoom = 'call';
   for (const [n, p] of Object.entries(X.HOME)) { P[n].at(...X.st(p[0], p[1], p[2])).face(p[3]); P[n].pose(n === 'sam' ? 'write' : n === 'ife' ? 'point' : n === 'kofi' ? 'stand' : 'hold'); P[n].look(null); }
   X.setTime(Q[0]); }
@@ -522,47 +554,52 @@ async function toEnd() { if (!['marks', 'inspect', 'log'].includes(ST.step)) ret
   setTray([btn(NEXT || W.playAgain, 'sun', () => { C.moveOn++; acted(); try { if (FRAMED) window.parent.postMessage({ rescueCrew: 'next', part: PART }, '*'); else location.href = location.pathname; } catch (e) { location.href = location.pathname; } })]); }
 
 // ---- a click on the snow, the sky or a wall that does nothing: the soft note and W10 ---------------------------------------------------------------------------
-view.addEventListener('click', (e) => { if (e.target.closest('button, .band, .press-corner, .cc-big, .cc-panel, .rc-bubble, .cc-row, .cc-sheet, .disc-slip, .ins-layer, .cc-cards')) return;
+view.addEventListener('click', (e) => { if (e.target.closest('button, .band, .press-corner, .cc-big, .cc-panel, .rc-bubble, .cc-row, .cc-sheet, .disc-slip, .ins-layer, .cc-cards, .spk')) return;
+  if (ST.paused) { beep(392, 0.08); return; }
   if (ST.step === 'change') { closeChange(); return; } if (ST.big) { closeBig(); return; } if (ST.open) { closeSlip(); return; }
   if (['inspect', 'log'].includes(ST.step)) { closeSheet(); return; }
   if (['station', 'quarter', 'room', 'last'].includes(ST.step) && !document.body.dataset.instruct) { beep(392, 0.08); say([W.w10]); } });
 
 // ---- every picture ---------------------------------------------------------------------------------------------------------------------------------------
-s.tick = (t, dt) => { V.tick(t, dt, cam.position); placeStation(); placeRings(); placeBubble(); if (places.childElementCount) placePlaces();
+let heldFor = 0;   // "Pause" holds everything that moves: the valley's own time stands still
+s.tick = (t0, dt0) => { if (ST.paused) heldFor += dt0; const t = t0 - heldFor, dt = ST.paused ? 0 : dt0; V.tick(t, dt, cam.position); placeStation(); placeRings(); placeBubble(); if (places.childElementCount) placePlaces();
   for (const r of ROOMS) if (!flags[r].hidden) flags[r].style.setProperty('--f', `${Math.sin(t * 5 + r.length) * 6}deg`); };
 window.addEventListener('resize', () => { fit(); });
 
 // ---- the round map button, the discovery glass, what can be pressed ------------------------------------------------------------------------------------------
 if (!FRAMED) cornerButton({ into: view, icon: 'map', says: W.mapWords, label: W.mapWords, buttonClass: 'btn sun', map: () => { location.href = '../../game/index.html'; } });
 glass(DISCOVERIES, { slip: 'top' });
-clickLevel({ press: '.cc-plate, .cc-quarter, .cc-clip, .cc-spike.ring, .cc-tok, .cc-ring, .cc-ans, .cc-choice, .cc-back, .cc-logb, .cc-try',
-  next: '.cc-plate.cc-flagged, .cc-quarter.cc-ready, .cc-clip.cc-unanswered, .cc-back.cc-go', notNext: '.cc-still, .cc-logb, .cc-try, .cc-back:not(.cc-go)',
-  off: (e) => (e.matches('.cc-plate, .cc-quarter') && (ST.room || ST.passing)) || (e.matches('.cc-clip, .cc-tok, .cc-ring:not(.cc-place-ring), .cc-spike') && !canTouch()) || (e.matches('.cc-place-ring') && !['marks', 'inspect', 'log'].includes(ST.step)),
+clickLevel({ press: '.cc-plate, .cc-quarter, .cc-clip, .cc-spike.ring, .cc-tok, .cc-ring, .cc-ans, .cc-choice, .cc-back, .cc-pause, .cc-logb, .cc-try',
+  next: '.cc-plate.cc-flagged, .cc-quarter.cc-ready, .cc-clip.cc-unanswered, .cc-back.cc-go, .cc-pause.cc-on', notNext: '.cc-still, .cc-logb, .cc-try, .cc-back:not(.cc-go)',
+  off: (e) => (ST.paused && !!e.closest('.cc-layer, .cc-left') && !e.matches('.cc-pause')) || (e.matches('.cc-plate, .cc-quarter') && (ST.room || ST.passing)) || (e.matches('.cc-clip, .cc-tok, .cc-ring:not(.cc-place-ring), .cc-spike') && !canTouch()) || (e.matches('.cc-place-ring') && !['marks', 'inspect', 'log'].includes(ST.step)),
   title: ['Rescue Crew', 'Crisis Command'] });
 
 // ---- what a play script may read -----------------------------------------------------------------------------------------------------------------------------
 const centre = (e) => { if (!e || e.hidden || e.closest('[hidden]')) return null; const r = e.getBoundingClientRect(); if (r.width < 2) return null; return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; };
 const targets = new Proxy({}, { get(o, key) { const [a, b] = String(key).split(':');
-  if (a === 'plate') return centre(plates[b]); if (a === 'quarter') return centre(quarterB); if (a === 'clip') return centre(row.querySelector(`.cc-clip[data-k="${b}"]`)); if (a === 'spike') return centre(row.querySelector(`.cc-spike[data-k="${b}"]`));
+  if (a === 'plate') return centre(plates[b]); if (a === 'quarter') return centre(quarterB); if (a === 'pause') return centre(pauseB); if (a === 'clip') return centre(row.querySelector(`.cc-clip[data-k="${b}"]`)); if (a === 'spike') return centre(row.querySelector(`.cc-spike[data-k="${b}"]`));
   if (a === 'tok') { const [k, i] = b.split('.'); return centre(row.querySelector(`.cc-tok[data-k="${k}"][data-i="${i}"]`)); } if (a === 'ring') return centre(rings.querySelector(`[data-thing="${b}"]`));
   if (a === 'ans') return centre(panel.querySelector(`.cc-ans-${b}`)); if (a === 'slipwords') return centre(panel.querySelector('.cc-slip')); if (a === 'choice') return centre(bub.querySelectorAll('.cc-choice')[+b]);
   if (a === 'place') return centre(places.querySelector(`.cc-place[data-k="${b}"] .cc-ring`)); if (a === 'try') return centre(triesEl.children[+b]);
   if (a === 'snow') { const r = view.getBoundingClientRect(); return [Math.round(r.left + r.width * 0.5), Math.round(r.top + r.height * 0.9)]; }
   return null; } });
-window.rescue = { get step() { return ST.step; }, counts: C, targets, state: ST, part: PART, record: () => record.get('command'), clock: () => clock(ST.q < 6 ? Q[ST.q] : END),
+window.rescue = { get step() { return ST.step; }, counts: C, targets, state: ST, part: PART, record: () => record.get('command'), clock: () => clock(ST.q < 6 ? Q[ST.q] + ST.min : END), quarterLen, setQuarter: (sec) => { ST.quarterSec = sec; },   // setQuarter: a slow machine plays the sample path with longer quarters
   florence: () => $('say').innerText, bubble: () => (bub.hidden ? '' : bub.innerText), cards: () => (cards.hidden ? '' : cards.innerText), marks: () => (marks.hidden ? '' : marks.innerText),
   result: () => (ST.R ? { onTime: ST.R.onTime, late: ST.R.late, wrong: ST.R.wrong.length, pop: clock(ST.R.pop), marks: ST.R.marks } : null), answers: () => dayAnswers(), where: () => ({ ...X.where }) };
 
 // ---- the start, and the address of each step (?at=) for single pictures -------------------------------------------------------------------------------------
 fit(); drawStation(); setScene(s); start(); setTimeout(() => { fit(); }, 100);
+const CLOCK_SEEN = 'instruct:seen:rescuecrew.command.clock';   // the sentence about the running clock is met once
+const clockSeen = () => { try { return localStorage.getItem(CLOCK_SEEN) === '1'; } catch (e) { return false; } }, clockMark = () => { try { localStorage.setItem(CLOCK_SEEN, '1'); } catch (e) { /* nothing kept */ } };
 async function opening() {
   ST.step = 'pages'; drawStation();
   const r = await pages([
     { say: [W.p1] }, { say: [W.p2] },
     { say: [W.p3], show: () => point(['call', 'bays'].flatMap((rm) => [plates[rm], flags[rm]])), hide: () => point(null) },
     { say: [W.p4], show: () => point(quarterB), hide: () => point(null) },
+    { say: [W.runs], show: () => { point(null); clockMark(); } },
   ], { say: (ps) => { const w = [].concat(ps)[0]; if (w === W.p1 || w === W.p2) IFE(ps); else { bubbleHide(); say(ps); } }, tray: (els) => setTray(els), button: (l, c, f) => btn(l, c, f), seen: 'rescuecrew.command.start' });
-  if (r === 'cancelled') return; bubbleHide(); ST.step = 'station'; drawStation(); stationWords(); }
+  if (r === 'cancelled') return; bubbleHide(); if (!clockSeen()) { await hold([W.runs], HOLD); clockMark(); } ST.step = 'station'; drawStation(); stationWords(); }
 // a slip given its fitting answer quietly, for the addresses further on
 const FIT = { a: 'go', b: 'go', c: 'look:stand', d: 'go', e: 'truck', f: 'go', g: 'mill', h: 'go', i: 'tomorrow', j: 'go', k: 'look:nosearch', l: 'go' };
 function quietAnswer(k, val = FIT[k]) { const a = ST.A[k]; if (val.startsWith('look:')) { a.look = { q: SL[k].q, back: true }; a.final = val.slice(5); a.qa = SL[k].q + 1; } else { a.final = val; a.qa = SL[k].q; } }
@@ -570,7 +607,7 @@ async function quietTo(q) { for (let i = 0; i < q; i++) { for (const k of IDS) i
   ST.q = q; X.setTime(q < 6 ? Q[q] : END); const list = trips(); for (const v of ['plough', 'truck', 'van', 'trundle', 'scout']) X.setVehicle(v, awayAt(list, v, q) ? 1 : 0); if (q >= 3) X.barrier.visible = true; }
 async function jump(at) {
   await sleep(0.6); try { localStorage.setItem('instruct:seen:rescuecrew.command.start', '1'); } catch (e) { /* nothing kept */ }
-  if (/^start-[1-4]$/.test(at)) { try { localStorage.removeItem('instruct:seen:rescuecrew.command.start'); } catch (e) { /* nothing kept */ } opening(); const n = +at.slice(6); for (let i = 1; i < n; i++) { await sleep(0.4); document.querySelector('[data-instruct="next"]').click(); } return; }
+  if (/^start-[1-5]$/.test(at)) { try { localStorage.removeItem('instruct:seen:rescuecrew.command.start'); } catch (e) { /* nothing kept */ } opening(); const n = +at.slice(6); for (let i = 1; i < n; i++) { await sleep(0.4); document.querySelector('[data-instruct="next"]').click(); } return; }
   if (at === 'station') { ST.step = 'station'; drawStation(); stationWords(); return; }
   const slipQ = { a: 0, b: 0, c: 1, d: 1, e: 2, f: 2, g: 3, h: 3, i: 4, j: 4, k: 5, l: 5 };
   if (at.startsWith('room-')) { const r = at.slice(5); ST.step = 'station'; await enterRoom(r); return; }

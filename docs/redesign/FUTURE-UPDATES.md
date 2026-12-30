@@ -2,6 +2,14 @@
 
 The owner asked on 17 December 2026 for notes to be saved about updates that can be made later. This page lists them in one place. It is a list of possibilities and known faults, not a plan: nothing here is done until the owner asks for it. The full record behind each point is in the file named beside it.
 
+## Left open by the release of 30 December 2026 (Part 2, third stage)
+
+- **Sky Routes:** on the finished night map, after a level is replayed from the map, the words "Your first flight" can lie over lit drones and are hard to read. In Pilot Licence the frame of the aeroplanes' way in is hidden on the flight report, and its ring is larger than the plan allowed. The new third question's second answer takes three lines. "minutes" on the Depot's market sign lies over the white aeroplane.
+- **Rescue Crew:** the Map Room shows no clock, so with a slip open there the bell is the only warning. The two sentences when a quarter passes with a slip open show together for about four seconds only. On the Mission Debrief the slanted sentence under the trade-off cards runs across the fold of the book.
+- **Rocket Base:** the pad camera shows the hatch small (the reviewer's larger view cut the mission patch and was undone). The checklist ring clips "Tested to here" on the wind panel. In the farewell the world map can say "All six games finished" on a record that finished only Rocket Base in the chapter. Older faults left alone: Navigation Malfunction's opened cards enlarge only when the pointer leaves them, and the small "No-Go" card wraps over its time.
+- **Smart Port:** the shared speaker button shows two bars while reading, beside the port's own "Pause". If the child works an hour while paused, Florence's paused sentence goes although the port stays paused. In Hand-off Debugger's third result "Keep this change" touches the card above it.
+- **In all four:** the pace of the new clocks, the bell, the read-aloud voice and movement need a person. The speaker buttons were proved with a pretend voice only.
+
 ## Left open by the release of 29 December 2026 (Part 2, second stage)
 
 Each needs a design decision or the owner's word unless it says otherwise.
