@@ -54,3 +54,12 @@ The owner said of these six games: "these need to have a higher level and qualit
 - **Experience.** Plan the hour as an experience: an arrival that makes the child want the job, a camera that moves with purpose between moments, rising stakes, one moment in each mini-game a child would tell a friend about, and a final challenge that looks and sounds like the high point. Say how sound and music change through the hour.
 
 Because this asks more of the builders, your `BUILDER-RULES.md` must put first: one sample scene of the place at the full new level, and the signature interaction with its effects, both judged against the Mars games before any level is built. Say which effects every level shares, so that one builder can make them once for the whole game.
+
+## Added 31 December 2026: sound effects and music
+
+The owner added: "and sound effects and music". The higher level holds for these too. In "Raising the level" add a fifth part, and carry it through every level brief:
+
+- **Sound effects.** Every action, response and event has its own sound, chosen for the place (under water, a clinic workshop, rain and drains, a factory floor, a virtual world, orbit). Name the sound for each main action while it happens (a thruster that changes with speed, a sonar ping whose echo depends on what it meets, a printer laying a layer), for each result, and for each discovery. The place has its own background sound that changes with what the child does. List every sound in a table in `DIRECTION.md`: when it plays, what it should sound like, and whether a recording in `docs/redesign/concepts/level-kit/sounds/` already fits or a new one is needed.
+- **Music.** Plan music that changes through the hour: arrival, working, rising stakes, the final challenge, the celebration and the quiet creative play. Say the mood, pace and instruments of each, and where one changes to the next. The built games reuse four pieces the owner chose for Eco Town (`docs/redesign/concepts/game/music.js`); that is not the higher level. List what new music your game needs in `QUESTIONS-FOR-OWNER.md`, because new recordings must come from the owner or from a source the owner approves.
+
+Sound never carries something the child needs alone: what matters is also on the screen.
