@@ -1,0 +1,7 @@
+/* Future Factory: what every page of the game shares. The picture sits above Florence's band, and nothing of the older games' top row is shown. */
+body { margin: 0; }
+.first, .over, .fps, .top, #label { display: none !important; }
+#view { background: #0d141c; }
+#view canvas#c { display: block; width: 100%; height: 100%; }
+/* words and figures that stand in the picture: white with a thin dark edge, with no box round them */
+.onpic { color: #fff; font: 800 22px/1.15 var(--ui-display); text-shadow: 0 2px 0 rgba(20, 28, 48, .85), 0 0 3px rgba(20, 28, 48, .7); white-space: nowrap; pointer-events: none; }

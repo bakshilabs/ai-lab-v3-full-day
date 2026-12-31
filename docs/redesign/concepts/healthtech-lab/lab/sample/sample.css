@@ -1,0 +1,4 @@
+/* The two sample pages. The marks of the pad and of the strap's tab are the shared ones of ../../../pressable/pressable.css; these two boxes only say where they lie over the picture, and draw nothing themselves. */
+.top { display: none !important; }
+.take { position: absolute; left: 0; top: 0; z-index: 4; box-sizing: border-box; border-radius: 50%; pointer-events: none; will-change: transform; }
+.take.tab { border-radius: 9px; }

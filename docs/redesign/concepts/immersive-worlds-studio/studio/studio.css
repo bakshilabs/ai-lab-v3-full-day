@@ -1,0 +1,22 @@
+/* What the pages of Immersive Worlds Studio add to the kit: nothing is laid out again here */
+#label, .trial, .first, .over, .fps, .top { display: none !important; }
+.view { background: #cfc4ba; }
+/* the round visor button in the tray: 96 pixels across, a picture and no words. The words in the bubble come from WORDS-WRITTEN.md */
+.im-visor { display: grid; place-items: center; width: 104px; height: 104px; padding: 0; border-radius: 50% !important; }
+.im-visor svg { width: 74px; height: 54px; display: block; }
+.tray.im-left { justify-content: flex-start; }
+/* a thing of the picture that can be pressed: the thing itself is drawn in the picture in yellow, and this is only its press and its travelling outline */
+.im-spot { position: absolute; z-index: 6; transform: translate(-50%, -50%); border: 0; padding: 0; background: none; box-shadow: none; border-radius: 50%; cursor: pointer; }
+.im-spot[hidden] { display: none; } .im-spot::after { display: none !important; }
+.im-spot.hold { pointer-events: none; }
+/* the arrows at the ends of the floor ring */
+.im-arrow { position: absolute; z-index: 6; transform: translate(-50%, -50%); width: 58px; height: 58px; padding: 0; border-radius: 50%; border: 4px solid var(--ui-ink); background: var(--ui-sun); box-shadow: 0 5px 0 var(--ui-ink); display: grid; place-items: center; cursor: pointer; }
+.im-arrow svg { width: 30px; height: 30px; } .im-arrow:active { box-shadow: 0 1px 0 var(--ui-ink); } .im-arrow:disabled { opacity: .45; cursor: default; }
+/* the evidence strip: it only tells, so it has no box, no outline and no fill */
+.im-strip { position: absolute; right: 12px; top: 96px; width: 292px; z-index: 4; pointer-events: none; }
+.im-row { display: grid; grid-template-columns: repeat(3, 84px); gap: 4px 8px; margin-bottom: 14px; justify-content: center; }
+.im-row canvas { width: 84px; height: 84px; display: block; }
+.im-row .fig { grid-column: 1 / 4; display: flex; align-items: center; justify-content: center; gap: 14px; height: 34px; color: #fff; font: 800 25px/1 var(--ui-display); text-shadow: 0 2px 0 rgba(20,28,48,.85), 0 0 3px rgba(20,28,48,.8); font-variant-numeric: tabular-nums; }
+.im-row .fig svg { width: 32px; height: 32px; } .im-row canvas { opacity: 0; transform: scale(.7); transition: opacity .3s, transform .35s cubic-bezier(.3, 1.6, .5, 1); } .im-row canvas.in { opacity: 1; transform: none; } .im-row .fig { opacity: 0; transition: opacity .3s; } .im-row .fig.in { opacity: 1; }
+.im-count { position: absolute; z-index: 5; transform: translate(-50%, -50%); pointer-events: none; color: #fff; font: 800 34px/1.05 var(--ui-display); text-align: center; white-space: nowrap; text-shadow: 0 2px 0 rgba(20,28,48,.9), 0 0 4px rgba(20,28,48,.8); transition: opacity .25s; }
+@media (min-height: 760px) { .im-strip { right: 18px; } }

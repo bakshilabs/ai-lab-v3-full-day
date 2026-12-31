@@ -12,20 +12,20 @@ The record: "Connect simulated movement sensors to a digital hand. View simple s
 
 ## Place, camera, time and light
 
-- **The Signal Bench, mid-morning.** The room's sunbeam has moved to the floor behind. The trace wall is the main light: sky blue, on Bea's face, on her sleeve and on the wood of the bench.
-- **Camera place A, working:** close and low at the bench. Bea's right forearm lies along a padded rest across the lower middle of the picture, with her hand at the left end. Bea is at the right, turned three quarters to the wall, head and shoulders, with her face at least 110 pixels across. The trace wall fills the picture behind and above the arm. Soft and near at the lower right: the edge of Bea's chair arm and her mug.
-- **Camera place B, testing:** pulled back and a little left, in a two-second glide, so that the whole trace wall, Bea, and the real Helper Hand on its stand beyond the bench are all in the picture.
+- **The Signal Bench, mid-morning.** The room's sunbeam has moved to the floor behind. The Signal Wall is the main light: sky blue, on Bea's face, on her sleeve and on the wood of the bench.
+- **Camera place A, working:** close and low at the bench. Bea's right forearm lies along a padded rest across the lower middle of the picture, with her hand at the left end. Bea is at the right, turned three quarters to the wall, head and shoulders, with her face at least 110 pixels across. The Signal Wall fills the picture behind and above the arm. Soft and near at the lower right: the edge of Bea's chair arm and her mug.
+- **Camera place B, testing:** pulled back and a little left, in a two-second glide, so that the whole Signal Wall, Bea, and the real Helper Hand on its stand beyond the bench are all in the picture.
 - The camera never moves while a pad, a strap or the dial is held.
 
 ## The arrangement in the picture of 1280 by 524 (place A)
 
-- The trace wall: from 120 to 880 across and 95 to 285 down. The hand of light is at its left, from 130 to 330 across. The three ribbons run from 350 to 870 across, one above another, each 50 pixels high, in sky blue, coral and leaf green, each ending at the right in a small picture of its pad.
+- The Signal Wall: from 120 to 880 across and 95 to 285 down. The hand of light is at its left, from 130 to 330 across. The three ribbons run from 350 to 870 across, one above another, each 50 pixels high, in sky blue, coral and leaf green, each ending at the right in a small picture of its pad.
 - Bea's arm: from 330 to 900 across and 300 to 430 down. Her hand is from 330 to 450. The band lies along the forearm from 470 to 870, with eight places drawn as small stitched circles at 490, 540, 590, 640, 690, 740, 790 and 840 across, numbered 1 to 8 from the wrist.
 - The three sensor pads sit on the band. Each has a yellow ring 56 pixels across and a strap tab above it with a small yellow ring of its own.
 - Three movement plates stand on the bench in front of Bea's hand, at 300, 370 and 440 across and 475 down: yellow discs 56 pixels across with a picture of a hand opening, closing and turning.
 - The filter dial stands on the bench at the lower left, from 150 to 250 across and 400 to 500 down, with a yellow rim and three marked positions.
 - Bea: from 900 to 1180 across and 50 to 300 down. Her shoulder ring for asking is at 930 across, 250 down.
-- The bench camera that prints the instant photographs sits at 1090 across, 430 down, and its photographs are pinned in a row along the bottom of the trace wall in place B.
+- The bench camera that prints the instant photographs sits at 1090 across, 430 down, and its photographs are pinned in a row along the bottom of the Signal Wall in place B.
 - The tray in Florence's band holds [try all three], the small still [undo] and [start again], and the story button at the right end.
 
 ## The numbers, in `lab/signal-model.js`
@@ -58,7 +58,7 @@ While pages show, "Next". In `free`, nothing. At `filter`, "Next". At `result` a
 
 ## Raising the level in this level
 
-- **Visual.** The trace wall is dark glass with depth: the ribbons glow inside it and are reflected faintly in the bench top. Its light on Bea's face flickers very slightly when a ribbon is fuzzy. The band's fabric shows its weave, and each pad has a small light that beats with the signal. Alive before any click: pulses run along the three cables from pads to wall in time with Bea's resting pulse of small movements, the ribbons crawl slowly from right to left like a real recorder, Bea shifts and looks at the child, steam rises from her mug, and the room moves softly behind.
+- **Visual.** The Signal Wall is dark glass with depth: the ribbons glow inside it and are reflected faintly in the bench top. Its light on Bea's face flickers very slightly when a ribbon is fuzzy. The band's fabric shows its weave, and each pad has a small light that beats with the signal. Alive before any click: pulses run along the three cables from pads to wall in time with Bea's resting pulse of small movements, the ribbons crawl slowly from right to left like a real recorder, Bea shifts and looks at the child, steam rises from her mug, and the room moves softly behind.
 - **Interactive: the signature interaction.** A pad drags along the band with light friction: it follows the pointer at up to 400 pixels a second and lags a fast pointer slightly. Within 12 pixels of a place it is drawn in and seats with the magnetic click; between places it can be held anywhere, and the ribbon shows what it feels there, so the child sees the bump grow as the pad comes towards the right place and shrink as it leaves. The bump on the ribbon and the fan's bars follow the pad at every picture drawn. A strap is pulled upwards through three ratchet steps and resists more at each; the fuzz on that ribbon thins step by step as it goes. The dial turns with the pointer round its centre and drops into each of three positions. The hand of light answers all of it at once: it trembles and sheds flecks while a fuzzy pad is being read, steadies the moment the strap comes snug, and shows a faint outline of the movement it failed to make when a movement is missed.
 - **Effects.** Signal pulses whose size is strength: at a wrong place a movement sends a few tiny beads that fade before they reach the wall. A loose pad sends a ragged spray. The heavy filter visibly melts the sharp bump of a turn into a low hump. A copied movement ends with the good-hold ring round the hand of light's wrist. A missed movement dips the wall's light for a second. At `together`, pulses run from Bea's wrist to the wall and on along a second cable to the real hand, and both hands move in time.
 - **Experience.** The stakes are the lowest of the hour on purpose: nothing can be spilt, so the child plays freely with the pads. The moment to tell a friend about is `together`. The camera's glide to place B is the level's one big move and happens only for a test.

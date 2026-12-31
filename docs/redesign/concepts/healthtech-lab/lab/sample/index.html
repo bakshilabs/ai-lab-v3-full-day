@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en-GB" data-press-kit>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HealthTech Lab: the sample scene</title>
+<!-- The Signal Bench, to be watched. Nothing in it can be pressed. ?hold stops the clock for the picture script, ?plain turns the costly light off, ?sound=off is silent. The sound begins at the first press on the page. -->
+<link rel="stylesheet" href="../../../../ui/tokens.css">
+<link rel="stylesheet" href="../../../level-kit/kit.css">
+<link rel="stylesheet" href="sample.css">
+</head>
+<body>
+<script type="module">
+import { begin } from './scene.js';
+begin({ words: 'Each ribbon on the Signal Wall shows the signal from one pad. A bump in a ribbon is a movement.' }); document.body.dataset.ready = '';
+</script>
+</body>
+</html>

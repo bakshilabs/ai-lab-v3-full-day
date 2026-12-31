@@ -1,0 +1,12 @@
+// Strips of frames, to judge movement: each strip is one short piece of the play, taken as a row of pictures from one page.
+//   NODE_PATH=<the browser tool's node_modules> node <this folder>/strip.mjs [--size=1366] [door knob pinch dive pass]      Port 7211. Into pictures/strips-<time>/
+import path from 'path'; import { here, named, opt, open, stamp } from './tools.mjs';
+const size = opt('size', '1280') === '1366' ? [1366, 768] : [1280, 720], O = await open(7211, path.join(here, 'pictures', opt('out', `strips-${stamp()}`)));
+const T = (p) => p.evaluate(() => window.orbit.targets()), many = async (p, name, n, gap) => { const out = [], t0 = Date.now(); for (let i = 0; i < n; i++) { const late = t0 + i * gap - Date.now(); if (late > 0) await p.waitForTimeout(late); out.push(await O.shot(p, `${name}-${String(i).padStart(2, '0')}`, 80)); } return out; };
+const DO = {
+  async door() { const p = await O.page(size, 'door.html?'); const f = await many(p, 'door', 12, 500); await p.close(); return f; },
+  async knob() { const p = await O.page(size, 'signature/index.html?'), t = await T(p), f = []; await p.mouse.move(t.knob.x, t.knob.y); await p.mouse.down(); for (let i = 1; i <= 10; i++) { const q = t['rail-0'], z = t['rail-240']; await p.mouse.move(q.x + (z.x - q.x) * i / 10, q.y + 14, { steps: 6 }); f.push(await O.shot(p, `knob-${String(i).padStart(2, '0')}`, 80)); } await p.mouse.up(); f.push(...await many(p, 'knob-let-go', 2, 120)); await p.close(); return f; },
+  async pinch() { const p = await O.page(size, 'signature/index.html?at=pinch&age=0.02'); const f = await many(p, 'pinch', 15, 280); await p.close(); return f; },
+  async dive() { const p = await O.page(size, 'signature/index.html?at=repin'), t = await T(p); await p.mouse.click(t['rail-165'].x, t['rail-165'].y); await p.waitForTimeout(700); await p.locator('#tray .btn.sun').first().click({ force: true }); await p.waitForTimeout(400); await p.locator('#tray .btn.sun').first().click({ force: true }); await p.waitForFunction(() => window.orbit.step() === 'pass', null, { timeout: 60000 }); const f = await many(p, 'dive', 33, 340); await p.close(); return f; },
+}; DO.pass = DO.dive;
+try { for (const n of named.length ? named : ['door', 'knob', 'pinch', 'dive']) { if (!DO[n]) { O.say(n, 'is not a strip this script knows'); continue; } await O.sheet(`strip-${n}-${size[0]}`, await DO[n](), 4, 480); } } finally { await O.close(); }

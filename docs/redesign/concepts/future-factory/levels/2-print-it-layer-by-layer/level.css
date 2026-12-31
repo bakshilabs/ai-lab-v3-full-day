@@ -1,0 +1,9 @@
+/* The yellow handle of the cut and the two arrows that tip the part: round, raised and still. They stand on the picture at places that level.js works out. */
+.disc { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; box-sizing: border-box; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 5px 0 var(--ui-ink); color: var(--ui-ink); cursor: pointer; pointer-events: auto; touch-action: none; user-select: none; }
+.disc:hover { background: #ffdc78; box-shadow: 0 8px 0 var(--ui-ink); }
+.disc.held { box-shadow: 0 2px 0 var(--ui-ink); translate: 0 3px; }
+.disc svg { width: 30px; height: 30px; display: block; }
+.disc[hidden], .count[hidden] { display: none; }
+.count { position: absolute; transform: translate(-50%, -100%); font-size: 26px; }
+#plates { position: absolute; inset: 0; pointer-events: none; }
+.away .disc, .away .count { opacity: 0; pointer-events: none; }

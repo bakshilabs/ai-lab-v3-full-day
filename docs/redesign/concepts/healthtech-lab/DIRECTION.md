@@ -75,7 +75,7 @@ The Lab is built once, in `lab/`, by one builder before any level is started, an
 The Lab is an old tram shed turned into a workshop: one long room under a roof of wooden beams, with three tall arched windows on the street side and a long skylight. A person is 1.8 units tall. The room is 32 units long, 14 deep and 7 high at the ridge. Looking in from the street side, from left to right:
 
 - **The front door** is at the left end, with a gentle ramp outside between planters, and a broad door that slides open when its large round press plate is touched.
-- **The Signal Bench** stands under the first arched window: a bench with a padded arm rest, the band on its stand, and above it **the trace wall**, a dark glass screen 6 units wide on which signals are drawn as ribbons of light and on which the hand of light appears.
+- **The Signal Bench** stands under the first arched window: a bench with a padded arm rest, the band on its stand, and above it **the Signal Wall**, a dark glass screen 6 units wide on which signals are drawn as ribbons of light and on which the hand of light appears.
 - **The Build Bench** is next: a heavy wooden bench with a wall of small labelled drawers, a test stand with a squeeze lever, and a shelf of everyday things.
 - **The Showcase Table** is a round table in the middle of the room under the skylight, with two stands.
 - **The Pattern Table** is a low light-table near the back wall, with stools.
@@ -116,7 +116,7 @@ The block style of the built games, taken further than any of them (section 10).
 The day in the Lab runs from nine in the morning to dusk, and the sky in the windows and the skylight changes with it. Each level has its own moment.
 
 - The opening: a fresh morning. Low peach sun comes through the three arched windows in long beams with dust drifting in them.
-- Signal Studio: mid-morning. The trace wall glows sky blue on Bea's face and on the bench, and the sunbeam has moved to the floor.
+- Signal Studio: mid-morning. The Signal Wall glows sky blue on Bea's face and on the bench, and the sunbeam has moved to the floor.
 - Build the Assistive Hand: late morning, the brightest and clearest light of the day, with hard small shadows under the parts on the bench.
 - Pattern Partner: midday, under a passing shower. The room is dim and soft, rain runs down the skylight and throws moving light on the floor, and the Pattern Table glows plum from underneath.
 - Comfort and Access Test: early afternoon after the rain. The lamps of the Fitting Corner are on, warm and pink-white, and the wet street shines in the windows.
@@ -157,7 +157,7 @@ The six Future Careers Missions are standalone. Where they stand on a map, what 
 
 The joined game's home is the Lab itself with its street wall removed, seen from the street side and a little above, like a doll's house one room deep. It is drawn from the real Lab at the real moment of the day, with the people where the last level left them and Rivet walking slowly across the floor.
 
-Each level has a round plate at its own station: the opening at the front door, Signal Studio at the trace wall, Build the Assistive Hand at the test stand, Pattern Partner at the light-table, Comfort and Access Test at the mirror, Everyday Life Trial at the Everyday Corner's door, the final challenge at the Showcase Table, the Design Studio at the bookcase beside the Design Wall, and the closing at the coat pegs by the front door.
+Each level has a round plate at its own station: the opening at the front door, Signal Studio at the Signal Wall, Build the Assistive Hand at the test stand, Pattern Partner at the light-table, Comfort and Access Test at the mirror, Everyday Life Trial at the Everyday Corner's door, the final challenge at the Showcase Table, the Design Studio at the bookcase beside the Design Wall, and the closing at the coat pegs by the front door.
 
 - A plate that can be played is a yellow raised disc at least 72 pixels across with a small picture of its level on it. Its name stands beside it always, as white words of 18 pixels with a dark edge, and a click on the name does the same as a click on the plate.
 - Only one plate has the turning outline: the first open level that has not been played. A plate that is not open yet is a plain white flat disc; when clicked it rocks as a toy does and Florence says in a full sentence what has to be done first (W-M3 to W-M10).
@@ -198,7 +198,7 @@ All of this is built with shared modules: `../discovery/` for the discoveries, `
 | Id | Value | The record's event | Made when |
 |---|---|---|---|
 | `signal.look` | 5 | Inspect which sensor measures each movement | The child has clicked a sensor pad while Bea is making a movement, so that the pad's "what I feel" fan is open, and has done so for a second, different movement. |
-| `signal.compare` | 5 | Compare two sensor positions or signal filters | Two test runs whose set-ups differ (a pad's place, a strap or the filter) stand side by side on the trace wall. |
+| `signal.compare` | 5 | Compare two sensor positions or signal filters | Two test runs whose set-ups differ (a pad's place, a strap or the filter) stand side by side on the Signal Wall. |
 | `signal.revise` | 10 | Revise the setup after seeing a missed or noisy movement | A test run showed a missed movement or a twitch, the child then changed the set-up, and a later test run copies all three movements with no twitch. |
 | `build.look` | 5 | Inspect the object and grip requirements before building | The third of the three everyday things has been picked up and turned in the hand-lens, before any squeeze test in this visit. |
 | `build.compare` | 5 | Test two grip or control designs | Two squeeze tests of the same thing, with a different grip or a different control mode, stand side by side on the test strip. |
@@ -249,9 +249,9 @@ The owner said of these six games that they "need to have a higher level and qua
 ### Part 1: visual
 
 - **Depth in every picture.** Every level's camera has three layers on purpose: something soft and near (a jar, a plant leaf, a shoulder), the people and the work sharp in the middle, and the long room soft behind with the arched windows. The near and far layers are blurred by depth of field. The Mars games had one sharp layer and a backdrop.
-- **Light that is a thing.** Sunbeams are drawn as soft volumes with dust moving in them, and they move across the hour. The trace wall and the Pattern Table throw their own coloured light on faces and benches, and that light changes with what is on them: when a signal turns fuzzy the light on Bea's face flickers faintly. Rain on the skylight throws moving light on the floor. Soft shadows everywhere; contact shadows under every small part.
+- **Light that is a thing.** Sunbeams are drawn as soft volumes with dust moving in them, and they move across the hour. The Signal Wall and the Pattern Table throw their own coloured light on faces and benches, and that light changes with what is on them: when a signal turns fuzzy the light on Bea's face flickers faintly. Rain on the skylight throws moving light on the floor. Soft shadows everywhere; contact shadows under every small part.
 - **Materials that can be told apart.** Wood has grain and a soft sheen, the floor reflects, glass jars refract and glint, fabric has weave, the hand's plastic has a fine seam and a soft highlight that slides as it turns, rubber pads squash and show it. Each builder's first picture is judged on whether a child could say what each thing is made of.
-- **Alive before the child does anything.** In every level, before the first click: dust drifts in the beam, a plant sways at the open window, the printer lays a layer with a moving glow, the kettle breathes steam, pulses of light travel along the cable from the band to the trace wall, Pip's ring breathes, people shift their weight, blink, glance at each other and at the child, Rivet walks, and outside the windows a tram or a cyclist passes and its reflection crosses the floor. Each brief lists its own.
+- **Alive before the child does anything.** In every level, before the first click: dust drifts in the beam, a plant sways at the open window, the printer lays a layer with a moving glow, the kettle breathes steam, pulses of light travel along the cable from the band to the Signal Wall, Pip's ring breathes, people shift their weight, blink, glance at each other and at the child, Rivet walks, and outside the windows a tram or a cyclist passes and its reflection crosses the floor. Each brief lists its own.
 - **Evidence lives in the scene, not on cards.** A signal is a ribbon of light on the wall in the room. Force is seen in the cup's side bending. A person's verdict is on their face before it is in words. A result strip is a row of small instant photographs that slide out of a camera on the bench and are pinned up. The right-hand column of the Mars games is not used as the home of evidence; where figures are needed they stand in the scene on the thing they measure, or on paper that a person in the scene holds or that hangs in the scene.
 - **Every person is animated all the time**, with eyes, brows, mouth, head and shoulders, and looks at the thing the child is touching.
 
@@ -278,9 +278,9 @@ Every effect shows cause or evidence. All of them are made once, in `lab/fx.js`,
 
 | The effect | What it shows | Where |
 |---|---|---|
-| **Signal pulses.** Beads of light that leave a sensor pad at each movement and run along the cable to the trace wall, to Pip or to the hand. Their size is the strength of the signal and their steadiness is its cleanness: a loose pad sends a ragged spray of small sparks. | That the hand only knows what the sensors send | Every level |
+| **Signal pulses.** Beads of light that leave a sensor pad at each movement and run along the cable to the Signal Wall, to Pip or to the hand. Their size is the strength of the signal and their steadiness is its cleanness: a loose pad sends a ragged spray of small sparks. | That the hand only knows what the sensors send | Every level |
 | **The ribbon.** A signal drawn as a glowing ribbon whose height is strength, with fuzz along its edge for noise. The filter visibly combs the fuzz away; the heavy filter also melts the short sharp bump of a turn into a low hump. | Measurement quality | Signal Studio, Pattern Partner, the final challenge |
-| **The hand of light.** A large hand drawn in sky-blue light on the trace wall that copies what the hand would do. A noisy signal makes it shiver and shed small flecks; a missed movement leaves it still while a faint outline shows what Bea did. | What bad news does to the device | Signal Studio |
+| **The hand of light.** A large hand drawn in sky-blue light on the Signal Wall that copies what the hand would do. A noisy signal makes it shiver and shed small flecks; a missed movement leaves it still while a faint outline shows what Bea did. | What bad news does to the device | Signal Studio |
 | **The ghost.** A see-through teal copy of the hand, with a bright rim and a slow shimmer, and see-through consequences. | A machine's suggestion, before it is real | Pattern Partner, Everyday Life Trial, the final challenge |
 | **Soft things squash, hard things do not.** Pads flatten, a paper cup's side bows and then folds with water welling over the rim and running along the bench to the edge, a toy's body squeezes and springs back or stays flat for a moment with its stuffing puffing a seam, a button's cap sinks and its lamp comes on. | Force, and too much of it | Build the Assistive Hand, the final challenge |
 | **The slip.** A thing sliding in the grip leaves short streaks and a centimetre scale appears beside it for a second. | A grip that does not hold | Build the Assistive Hand |

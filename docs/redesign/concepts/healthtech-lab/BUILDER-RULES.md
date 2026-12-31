@@ -10,11 +10,11 @@ These two are built first, by one builder, and are judged against the Mars games
 
 ### 1.1 The sample scene
 
-One scene of the place at the full new level: **the Signal Bench at mid-morning from camera place A of level 1**, with Bea at the bench wearing the band, the trace wall glowing behind her, and the long room soft beyond. It needs nothing that can be pressed. It must show, all at once:
+One scene of the place at the full new level: **the Signal Bench at mid-morning from camera place A of level 1**, with Bea at the bench wearing the band, the Signal Wall glowing behind her, and the long room soft beyond. It needs nothing that can be pressed. It must show, all at once:
 
 1. three layers of depth with depth of field: Bea's mug and chair arm soft and near, Bea and her arm sharp, the room and an arched window soft behind;
 2. a sunbeam on the floor behind as a soft volume with dust moving in it;
-3. the trace wall as dark glass with three glowing ribbons that crawl, reflected faintly in the bench top, and its sky-blue light on Bea's face;
+3. the Signal Wall as dark glass with three glowing ribbons that crawl, reflected faintly in the bench top, and its sky-blue light on Bea's face;
 4. materials that can be told apart: the wood's grain, the band's weave, the hand's white plastic with its seam, glass, brass, concrete with a soft reflection;
 5. soft shadows, and contact shadows under the pads and the mug;
 6. life with nothing clicked: pulses running along the three cables, Bea blinking, breathing and glancing at the child, steam from the mug, the printer's moving glow in the background, Rivet crossing the floor;

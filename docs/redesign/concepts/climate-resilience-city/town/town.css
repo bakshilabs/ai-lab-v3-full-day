@@ -1,0 +1,8 @@
+/* The words that stand on the picture of the Lantern Room: white with a thin dark edge, with no box, no pill and no outline, because none of them can be pressed. */
+#label, .top { display: none !important; }
+.cl-over { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.cl-over i { position: absolute; left: 0; top: 0; font-style: normal; white-space: nowrap; color: #fff; -webkit-text-stroke: 4px #14242e; paint-order: stroke fill; font-variant-numeric: tabular-nums; will-change: transform; }
+.cl-fig { font: 800 20px/1 'Inter', system-ui, sans-serif; }
+.cl-clock { font: 800 34px/1 'Bricolage', 'Inter', system-ui, sans-serif; letter-spacing: 0.01em; }
+/* the sample scene has no activity, so the whole page is the picture */
+body[data-whole] .band { display: none; }

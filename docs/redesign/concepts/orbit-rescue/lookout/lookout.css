@@ -1,0 +1,11 @@
+/* The page of the control room: the picture, Florence's band under it, and the bubbles of the people. Yellow is only for what can be pressed. */
+body { margin: 0; }
+.first, .over, .fps, .top, #label { display: none !important; }
+.view { background: #0c1236; }
+.view canvas { opacity: 0; transition: opacity 0.5s; } body[data-lit] .view canvas { opacity: 1; }
+.view[data-hand="take"] { cursor: grab; } .view[data-hand="press"] { cursor: pointer; } .view[data-hand="hold"] { cursor: grabbing; }
+.or-bubble { position: absolute; left: 60.5%; top: 14px; width: 366px; box-sizing: border-box; padding: 12px 18px 14px; background: #fffaf0; color: var(--ui-ink); border-radius: 18px; font: 600 20px/1.28 var(--ui-body); pointer-events: none; opacity: 0; translate: -8px 0; transition: opacity 0.3s, translate 0.3s; z-index: 5; }
+.or-bubble.on { opacity: 1; translate: 0 0; }
+.or-bubble b { display: block; font: 800 18px/1.1 var(--ui-display); color: #a34a2f; margin-bottom: 3px; }
+.or-bubble::before { content: ''; position: absolute; left: -19px; top: 30px; border: 10px solid transparent; border-right-color: #fffaf0; border-left-width: 9px; }
+.or-proof { position: absolute; right: 30px; bottom: 26px; z-index: 5; }
