@@ -2,6 +2,32 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
+## Small faults repaired after the three Part 2 releases (30 December 2026; not released)
+
+The small faults that the releases of 28, 29 and 30 December 2026 had left open were repaired in the working copy. For each game and for the shared parts a design agent that did not build it wrote a plan ("Small faults: repair plan (30 December 2026)" in `PROUD-PLAN.md`), and a builder carried it out ("Small faults carried out (30 December 2026)" in `NOTES.md`). None of this is on the live sites. What is still open is the first section of `docs/redesign/FUTURE-UPDATES.md`.
+
+- **The shared parts:** Florence now says a sentence in her band while the three choices and the replay question are up. The words under the Passport's round button on the maps are larger and have a full dark edge. The speaker button is called "Pause the reading" while it reads, and it keeps its picture of a loudspeaker, so that it cannot be taken for a game's own "Pause". The sign of the next town is larger and its words no longer run together. While the map rises, only the sign of the town the child comes from shows.
+- **Eco Town:** the farewell no longer says that the next town opens next week. The river meter in Land shows its bar during the rain. The Food sign no longer lies under a button on the map.
+- **City Streets:** the journey says "You have finished Eco Town" only when Eco Town is finished on that device.
+- **Sky Routes:** "Your first flight" can be read on the night map, the flight report no longer hides the aeroplanes' way in, the third question's answers take two lines, and the Depot's market sign is clear of the aeroplane. In the Drone Playground "Take off" no longer stops the sky halfway, and the landing column is in the picture. "Florence's three questions" keeps its turning outline under the pointer.
+- **Robot Farm:** the shaded soil in My Robot Farm is lighter and its dark band is gone, the card for a tie shows both examples, and the briefing card no longer hides the faces of Pip and Nell.
+- **Wildlife Detective:** in My Nature Reserve the owl sits on a low stump where every camera place but one shows it whole, the kingfisher comes to a second place by day, and the night photograph shows the owl. Question 3 no longer shows lamps on Buoy 3, the postcard's kingfisher stands nearer the middle, and the row of temperatures shows only the newest mark for each place.
+- **Power City:** the third light is called "Purple" everywhere, and the check script accepts the briefing that names the Forecaster.
+- **Festival Frenzy:** watchers stand at the stand on the Big Board in Festival Studio, the kind sign beside a hovered name stands on a cream disc, and the shoe marks fit on the visitors' cards.
+- **Impossible Inventions:** the close look in the Invention Workshop shows the whole machine, large and in the middle, and the white words at the top of Idea Storm can be read.
+- **Operation Surprise:** the record player can be seen in the Surprise Party Studio, the invitation picture shows violet balloons only, the gift tags on the house map are clear, and the finished map has a sentence of its own.
+- **Smart Port:** the two buttons in Hand-off Debugger stand clear of the result cards, Florence's sentence about the pause comes back after an hour is worked while paused, and Port Builder has one sentence for each view.
+- **Rescue Crew:** in Override Room every tick or cross stands with its label. In Crisis Command the Map Room has a clock, and the two sentences after a closed slip wait for "Next". The sentence under the trade-off cards no longer crosses the fold of the book, a floor place in the Call Room moved into view, Captain Ife's face is clear of the briefing card, and the cards in Resource Board no longer lie on each other.
+- **Rocket Base:** the pad camera shows the hatch larger, "All six games finished" shows only when it is true, an opened card in Navigation Malfunction grows at once, the small "No-Go" card stays on one line, the ring round Tick's checklist no longer cuts "Tested to here", and the mark under the rocket can be seen over grass.
+- **Mars games:** Space Station uses the shared words for keeping the postcard and for the replay question. Mars Base's closing question has a shade behind it. In Mars Farm the first storm card stands beside the map button.
+
+**What was checked after the repairs (30 and 31 December 2026, in the cloud copy).**
+
+- `node build.mjs` finished with 1517 files in the nineteen games, and 19 of 19 missions are ready for the Passport.
+- All 639 unit tests pass, and `explorer/done-agree.mjs --strict` found 0 disagreements in 20 records.
+- Power City's levels 2 to 6 were played at 1280 by 720 from its own files, which finishes the whole play that its builder could not finish. Every level ended with 0 problems and 0 page errors. Level 5, Blackout Challenge, stopped in its first try, because a press on "Ask the Forecaster again" had no effect and the script presses it only once. The button could still be pressed in the picture. The second try passed.
+- On the built site, the first pages of the twelve games and of Space Station, Mars Base and Mars Farm were opened at 1280 by 720 and pressed through to the first screen where the child has something to do. All fifteen reached it with 0 page errors and no missing files. The only failed request was Eco Town's `/api/heartbeat`, an address that only the live Worker answers. This was a short check and not a whole play, so none of the games has been played whole on the built site since the repairs.
+
 ## Part 2, third stage: the brief's own changes inside Sky Routes, Rescue Crew, Rocket Base and Smart Port (30 December 2026)
 
 Released to both sites on 30 December 2026 by pull request 37 (`main` at `f60c0f83`). On the live GitHub Pages site the four games' first pages opened in a browser with no page errors and no missing files; on Cloudflare the deploy finished and the four addresses answer, but nobody has opened a game there with a join code. It is the last stage of "Carry out the remainder of the brief" (owner, 27 December 2026), released under "Release it when you are ready". The plans of the other eight of games 1 to 12 name no such changes.
