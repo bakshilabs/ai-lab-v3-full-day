@@ -6,8 +6,9 @@ You are an Opus builder of the AI Lab for children aged 8 to 12. Games 19 to 24 
 
 1. `CLAUDE.md` in that folder: the owner's dated decisions and "Rules for this repository".
 2. `docs/redesign/CAREERS-DIRECTORS-BRIEF.md`, with its two sections added on 31 December 2026. They state the level the owner requires: higher than the Mars games in look, interaction, special effects, experience, sound and music.
-3. Your own game's plan, as your task names it: `BUILDER-RULES.md`, `DIRECTION.md` (above all "Raising the level" and the table of sounds), and the briefs your task needs.
-4. The shared parts every new game takes and does not rebuild: `docs/redesign/concepts/explorer/`, `docs/redesign/concepts/mars-chapter/shell/`, `docs/redesign/concepts/debrief/`, `docs/redesign/concepts/pressable/`, `docs/redesign/concepts/level-kit/`. One finished game as the model of how a game is put together: `docs/redesign/concepts/space-station/`.
+3. `docs/redesign/concepts/careers-chapter/AGREEMENT.md`. It wins over every game's own plan where they differ: places, names, ids, ports and the shared shell.
+4. Your own game's plan, as your task names it: `BUILDER-RULES.md`, `DIRECTION.md` (above all "Raising the level" and the table of sounds), and the briefs your task needs.
+5. The shared parts every new game takes and does not rebuild: `docs/redesign/concepts/explorer/`, `docs/redesign/concepts/mars-chapter/shell/`, `docs/redesign/concepts/debrief/`, `docs/redesign/concepts/pressable/`, `docs/redesign/concepts/level-kit/`. One finished game as the model of how a game is put together: `docs/redesign/concepts/space-station/`.
 
 ## Rules
 
