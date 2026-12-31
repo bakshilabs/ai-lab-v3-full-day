@@ -2,7 +2,7 @@
 
 Written on 31 December 2026. Nothing here has been built. The pictures named below come from the last complete set of pictures of this game, in `docs/redesign/concepts/mars-mayor/game/pictures/part2-straight-1280x720-20261228T115720/`. Files of code are given from `docs/redesign/concepts/mars-mayor/`.
 
-@@PLAY@@
+The game was also played whole on the built site today, in several runs, because the machine was very slow and the play script stopped twice. No page errors appeared. The play reported one small fault, which is that a slip about a discovery in City Crisis covers one of the round plates for a moment. The newest pictures, from Resident Revolt to the closing, are in `game/pictures/small-faults-site/part2-straight-1280x720-20261231T195746/`. This machine takes several seconds for each picture, so quick movements were judged from the code and not by eye, and nobody has listened to the sounds.
 
 Where a proposal would need a new sentence for children, it says so, because only the writer may write it.
 

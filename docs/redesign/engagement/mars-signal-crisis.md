@@ -2,7 +2,7 @@
 
 Written on 31 December 2026. Nothing here has been built. The pictures named below come from the last complete set of pictures of this game, in `docs/redesign/concepts/mars-signal-crisis/game/pictures/play-sample-1280x720-20261228-051442/`. Files of code are given from `docs/redesign/concepts/mars-signal-crisis/`.
 
-@@PLAY@@
+The game was also played on the built site today, in three runs, because the machine was very slow and the play script stopped twice. Every level was played to its end except the second road of Rover Rescue, which was played only as far as the gust and was judged from the older pictures and the code. No page errors appeared. The newest pictures, from Relay Repair to the closing, are in `game/pictures/small-faults-site/play-sample-1280x720-20261231-203214/`. This machine takes several seconds for each picture, so quick movements were judged from the code and not by eye, and nobody has listened to the sounds.
 
 Where a proposal would need a new sentence for children, it says so, because only the writer may write it.
 
