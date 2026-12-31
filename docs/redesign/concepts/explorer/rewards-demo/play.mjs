@@ -1,6 +1,6 @@
 // NODE_PATH=$(npm root -g) node play.mjs [root=…]: plays the demo with the mouse and proves what section 8.2 of the plan asks of builder B
-import { serve, browser, open, ready, all, farm, SEVEN, next } from './lib.mjs';
-const S = await serve(9551), b = await browser(), errors = []; let bad = 0; const ok = (v, what) => { console.log(`${v ? 'ok  ' : 'FAIL'} ${what}`); if (!v) bad++; };
+import { serve, browser, open, ready, all, farm, SEVEN, next, ARG } from './lib.mjs';
+const S = await serve(+ARG.port || 9551), b = await browser(), errors = []; let bad = 0; const ok = (v, what) => { console.log(`${v ? 'ok  ' : 'FAIL'} ${what}`); if (!v) bad++; };
 const go = async (q, o) => { const s = await open(b, S.url, q, o); errors.push(s.errors); return s.p; }, key = (p, k) => p.evaluate((n) => JSON.parse(localStorage.getItem(n)), k), calls = (p) => p.evaluate(() => window.demo.calls.join()), done = (p) => p.context().close(), glassSeen = (p) => p.evaluate(() => { const g = document.querySelector('.disc-glass'); return !!g && g.getClientRects().length > 0; }), step = (p, n) => p.waitForSelector(`[data-step="${n}"]`);
 const RW = 'marsfarm.rewards.v1', GM = 'marsfarm.game.v1', BEGUN = { [GM]: { done: [0, 1, 2, 3, 4, 5, 6], complete: false, attempt: 1 } };
 

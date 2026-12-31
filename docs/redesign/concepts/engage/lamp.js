@@ -5,6 +5,9 @@
 //   L.tick(dt)       once in each frame.  L.stop() takes the lamp away
 // It only adds light. The level may lower its own light, but never so far that anything outside the pool falls below 35 per cent of its usual brightness.
 // The light is put into the scene at once, with no strength, because three.js has to build every material again when the number of lights changes; so make the lamp while the level loads.
+// When to use it (GATE.md, point 4). Take one picture of the level as dimmed, without the lamp, and read the ground where the child will sweep, as a share of white.
+//   darker than 25 per cent: strength 6, the default.  25 to 45 per cent: strength 3 and colour '#fff0dc'.  brighter than 45 per cent: do not use the lamp
+// Then take one picture with the lamp on. The middle of the pool must be no brighter than 80 per cent of white, with no colour channel at its limit; if it is, halve the strength until it passes.
 import { reduced, clampColour } from './base.js';
 import { sfx } from './sound.js';
 import { spring } from './carry.js';

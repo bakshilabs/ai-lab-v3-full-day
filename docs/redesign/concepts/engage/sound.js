@@ -1,14 +1,14 @@
 // E1. The sound set: the materials, the hand, the rising row of notes, the closing chord and the quiet beds of a place. docs/redesign/engagement/BUILD-PLAN.md, section 1.
 //   sfx(name, { pitch, gain })   one sound; an unknown name plays nothing. sfx('roll', { sec }) is a drum roll. NAMES lists them all
 //   note(step, { base })         a step of the five-note scale, on the recorded note.  scale({ steps }) gives { next(), finish(complete) }
-//   chord({ size })              's' the recorded ding, 'm' a warm chord, 'l' the chord and then the recorded tune
+//   chord({ size })              's' the recorded ding, 'm' a warm chord, 'l' the same chord with a fourth note above it, longer. The recorded tune belongs to the reward and is not played here
 //   hum({ from, to })            { set(k), stop() }, a held tone under a hold, a pull or a turn
 //   bed(name)                    { stop() }, a quiet sound under a scene. BEDS lists them all
 //   quiet(k, sec)                lowers everything here to the share k
 //   setSound(on)                 for a game that has a sound setting of its own: off is silence from this file
 // Silent until the child's first press. tone(), hiss(), the first-press unlock and the way bed() is called come from community-planners/yard/sounds.js, which goes on using its own.
-// The only recordings are the three of level-kit/sounds/, played through level-kit/sound.js. Everything else is made here with Web Audio, and no file is needed.
-import { beep, chime, jingle } from '../level-kit/sound.js';
+// The only recordings are the note and the ding of level-kit/sounds/, played through level-kit/sound.js. Everything else is made here with Web Audio, and no file is needed.
+import { beep, chime } from '../level-kit/sound.js';
 import { speed } from './base.js';
 const TOP = 0.12;   // no sound is louder than this, before the master gain of 0.5: thirty laptops play in one room
 let ctx = null, out = null, soft = null, pressed = false, on = true, share = 1;
@@ -63,8 +63,11 @@ export const note = (step, { base = 523 } = {}) => { if (!unlock()) return false
 // a row of more than ten starts an octave lower, so that every step can be heard to rise; a row of more than fifteen repeats a step now and then
 export const scale = ({ steps = 5 } = {}) => { let i = 0, over = false; const base = steps > 10 ? 261.6 : 523, squeeze = steps > 15 ? 14 / (steps - 1) : 1;
   return { next() { if (!over) note(Math.floor(i++ * squeeze), { base }); }, finish(complete) { if (over) return; over = true; if (complete) chord(); } }; };
+// each note of a chord: [hertz, when it enters, how long it lasts]. In the large one all four end together, 1.6 seconds after the first began
+const NOTES = { m: [[261.6, 0, 1.2], [329.6, 0.03, 1.17], [392, 0.06, 1.14]], l: [[261.6, 0, 1.6], [329.6, 0.03, 1.57], [392, 0.06, 1.54], [523.2, 0.21, 1.39]] };
+const strike = (size) => (NOTES[size] || NOTES.m).forEach(([f, at, d]) => tone(f, d, 0.04, at, 0, 'triangle'));
 export const chord = ({ size = 'm' } = {}) => { if (!unlock()) return false; if (size === 's') { chime(); return true; }
-  [261.6, 329.6, 392].forEach((f, i) => tone(f, 1.2 - i * 0.03, 0.04, i * 0.03, 0, 'triangle')); if (size === 'l') setTimeout(() => { if (on) jingle(); }, 1200 / speed()); return true; };
+  strike(size); return true; };
 
 // ---- the held tone --------------------------------------------------------------------------------------------------------------------
 export function hum({ from = 180, to = 420 } = {}) { let o = null, g = null, over = false;
@@ -105,5 +108,5 @@ export const setSound = (v) => { on = !!v; if (out) out.gain.value = on ? 0.5 : 
 // ---- for checking only ----------------------------------------------------------------------------------------------------------------
 // draws one sound without a loudspeaker and gives { peak, sec, wave }: its greatest strength after the master gain, how long it can be heard, and its samples
 export async function probe(name, o = {}, len = 2.2) { const keep = [ctx, out, soft, share], off = new OfflineAudioContext(1, 44100 * len, 44100); share = 1; make(off);
-  try { if (Object.hasOwn(S, name)) play(name, o); else if (name === 'chord') [261.6, 329.6, 392].forEach((f, i) => tone(f, 1.2 - i * 0.03, 0.04, i * 0.03, 0, 'triangle')); else if (Object.hasOwn(BED, name)) { const g = off.createGain(); g.gain.value = 0.03; g.connect(soft); lay(BED[name], g); for (const [fn] of BED[name].now) through(g, fn); } } finally { [ctx, out, soft, share] = keep; }
+  try { if (Object.hasOwn(S, name)) play(name, o); else if (name === 'chord' || name === 'chord l') strike(name === 'chord' ? 'm' : 'l'); else if (Object.hasOwn(BED, name)) { const g = off.createGain(); g.gain.value = 0.03; g.connect(soft); lay(BED[name], g); for (const [fn] of BED[name].now) through(g, fn); } } finally { [ctx, out, soft, share] = keep; }
   const w = (await off.startRendering()).getChannelData(0); let peak = 0, end = 0; for (let i = 0; i < w.length; i++) { const v = Math.abs(w[i]); if (v > peak) peak = v; if (v > 0.0005) end = i; } return { peak, sec: end / 44100, wave: w }; }

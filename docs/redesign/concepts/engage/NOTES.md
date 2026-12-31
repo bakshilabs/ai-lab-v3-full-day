@@ -15,7 +15,7 @@ These are the places where the plan was silent or did not fit the code, and what
 - `setSound(on)` was added for a game that has a sound setting of its own.
 - A bed looks at "Music off" (`eco-town-music`, the one name that every game's music uses) twice a second, and is also silent while the page is hidden.
 - `scale().finish(true)` plays the medium chord. Where the plan asks for another size, call `chord({ size })` and `finish(false)`.
-- `chord({ size: 'l' })` ends with `jingle.mp3`. Several items ask for a large chord just before a closing that already plays the same tune (the finale of Power City is one). There the builder should use the medium chord or leave out the existing tune, or the tune is heard twice. The plan does not say which.
+- (No longer true, see `NOTES-GATE.md`.) `chord({ size: 'l' })` ends with `jingle.mp3`. Several items ask for a large chord just before a closing that already plays the same tune (the finale of Power City is one). There the builder should use the medium chord or leave out the existing tune, or the tune is heard twice. The plan does not say which.
 
 ## burst.js
 
@@ -24,7 +24,7 @@ These are the places where the plan was silent or did not fit the code, and what
 - A spark dies in 0.3 seconds, as the plan says, but a medium or large burst has a longer life in the plan too. So a larger burst of sparks goes on throwing new ones for its 0.8 or 1.4 seconds.
 - Leaves, streamers and confetti live 1, 1.6 and 2.2 seconds by size, because the plan gives only the longest time.
 - "Between 0.04 and 0.09 units across" is the size of a whole block. Leaves and confetti are flatter than that, and streamers are longer and thinner.
-- The blocks take the scene's light, as the scenery does, so sparks in a dark scene are as dark as the scene. If a game needs sparks that shine in the dark, that is a question for the design agent.
+- (No longer true for sparks, see `NOTES-GATE.md`.) The blocks take the scene's light, as the scenery does, so sparks in a dark scene are as dark as the scene. If a game needs sparks that shine in the dark, that is a question for the design agent.
 
 ## wave.js
 

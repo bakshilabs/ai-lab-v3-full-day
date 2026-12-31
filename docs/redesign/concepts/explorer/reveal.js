@@ -36,8 +36,8 @@ export function stampSvg() { const n = ++SID, notch = Array.from({ length: 24 },
     <g stroke="url(#msi${n})" mask="url(#msu${n})">${lines}</g><g mask="url(#msl${n})"><rect class="ms-gleam" x="0" y="-4" width="20" height="120" fill="#fff8e2"/></g></svg>`; }
 
 // eight specks of the stamp's own ink, which spread from under its edge when it lands and stay. They lie on the side of the stamp that is on the card: [angle, how far from the middle, size]
-const INK = [[80, 61, 1.7], [97, 64, 1.1], [116, 60, 2.2], [131, 66, 1.4], [147, 62, 1.9], [165, 59, 1.2], [186, 58, 1.6], [207, 62, 1.1]];
-const inkSvg = () => `<svg class="ms-ink" viewBox="0 0 112 112" aria-hidden="true">${INK.map(([a, r, s]) => { const c = Math.cos(a * Math.PI / 180), n = Math.sin(a * Math.PI / 180), b = r - 51; return `<circle cx="${(56 + r * c).toFixed(1)}" cy="${(56 + r * n).toFixed(1)}" r="${s}" fill="#a9781c" style="--x:${(-b * c).toFixed(1)}px;--y:${(-b * n).toFixed(1)}px"/>`; }).join('')}</svg>`;
+const INK = [[80, 61, 2.9], [97, 64, 1.9], [116, 60, 3.7], [131, 66, 2.4], [147, 62, 3.2], [165, 59, 2], [186, 58, 2.7], [207, 62, 1.9]];
+const inkSvg = () => `<svg class="ms-ink" viewBox="0 0 112 112" aria-hidden="true">${INK.map(([a, r, s]) => { const c = Math.cos(a * Math.PI / 180), n = Math.sin(a * Math.PI / 180), b = r - 51; return `<circle cx="${(56 + r * c).toFixed(1)}" cy="${(56 + r * n).toFixed(1)}" r="${s}" fill="#a9781c" stroke="#fff3d6" stroke-width="0.8" style="--x:${(-b * c).toFixed(1)}px;--y:${(-b * n).toFixed(1)}px"/>`; }).join('')}</svg>`;
 
 // the round paper badge with its notched edge in the game's own colour; `picture` (a square picture) or draw(ctx, size), on a square of `size`, gives the middle
 export function badgeCanvas(badge, px = 200, row = null) { const c = el('canvas', 'ms-badge'), k = Math.min(3, (devicePixelRatio || 1) * 1.5); c.width = c.height = px * k; const x = c.getContext('2d'); x.scale(k, k); const m = px / 2, col = badge.colour || '#1f9e98';
