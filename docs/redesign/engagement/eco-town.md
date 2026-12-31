@@ -102,6 +102,10 @@ Each level has its own place and weather, and each test is a real event: a storm
 
 **39. In the creative town, things meet.** The moment is making the town your own (`20-three-trees.jpg`). Now visitors come when certain things are placed, each with a sound and a hop (`creative/world.js`). Let the visitors notice each other: the frog jumps in when the ducks pass, the rabbit runs to new flowers, the owl turns its head to the lantern. This is an animation. Finding which things bring which friends is a reason to go on making. The work is medium. No list of what is still missing should be shown, because that would turn a toy into a task.
 
+### The scenery in every level
+
+**40. The scenery answers, as it does in City Streets.** The moment is the first screen of a level, for example `1-land/01-job.jpg`. Now a few chosen things are toys, such as the frog, the duck and the rabbit in Land and the kite and the snowman in Power, and the rest of the picture is still. I clicked the trees, the bank and the river on the first screen of Land, and I saw nothing answer. Bring over the toy movements and sounds of City Streets (`city-streets/alive/moves.js` and `alive/sounds.js`), so that trees sway and drop a leaf, the river splashes and birds fly up. This is an interaction with sound. A child who tries the picture before pressing "Start" is rewarded at once, and the owner asked for this on 7 December in every game. The work is medium for each level. The toys must not look like buttons.
+
 ## 3. The ten that would change the game most
 
 1. The postcard, badge and stamp as a true reward (38), because every game would gain from it.
