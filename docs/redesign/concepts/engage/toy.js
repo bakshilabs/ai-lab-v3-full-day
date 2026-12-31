@@ -38,7 +38,7 @@ export async function respond(THREE, object, material, { strong = false, bursts 
   let fn = null, sec = 0.4, after = () => {}; const across = ax.set(away.z, 0, -away.x).clone(), look = part(object, 'head'), see = camera ? mid.clone().sub(camera.getWorldPosition(new V())).setY(0) : new V(0, 0, 1); if (see.lengthSq() > 1e-6) see.normalize(); else see.set(0, 0, 1);   // a turn about `see` is from side to side as the child sees it
   if (few) { sec = 0.3; if (material !== 'glass' && material !== 'water') fn = (k) => draw(turnTo.set(0, Math.sin(k * Math.PI) * 2 * px, 0)); }
   else if (material === 'cloth') { sec = 0.6 * (strong ? 1.4 : 1); fn = swing(12 * big, see, 2); }
-  else if (material === 'metal') { sec = 0.35 * big; fn = (k) => draw(shiver(px4 * big, k), Math.sin(k * Math.PI) * 3 * big * more * rad, see); }
+  else if (material === 'metal') { sec = 0.35 * big; fn = (k) => draw(shiver(px4 * big, k), Math.sin(k * Math.PI) * 5 * big * more * rad, see); }
   else if (material === 'glass') { sec = 0.3 * big; fn = (k) => draw(null, Math.sin(k * Math.PI) * 5 * big * more * rad, see); }
   else if (material === 'plant') { sec = 0.55 * (strong ? 1.3 : 1); fn = (k) => { const go = 0.1 / 0.55; draw(null, (k < go ? Math.sin(k / go * Math.PI / 2) : Math.cos((k - go) / (1 - go) * Math.PI * 2.5) * (1 - (k - go) / (1 - go))) * 14 * big * more * rad, across); }; }
   else if (material === 'person') { sec = 0.6; const face = look && at ? pose(look) : null, side = new V(), y = new V(0, 1, 0); let want = 0; if (face) { look.parent.updateWorldMatrix(true, false); const l = look.parent.worldToLocal(side.copy(at)).sub(look.position); want = Math.atan2(l.x, l.z); want = Math.min(35, Math.max(-35, want / rad)) * rad; }   // the figures of these games face +z

@@ -202,3 +202,28 @@ These rules follow from the judgment above. They stand beside the rules in secti
 15. **Call `stage(n)` when a level opens and again when it closes,** send a long quiet passage as a mood and not as a dip, and do not expect `drone` or `bells` with any piece but `summer-park`; point 9 says what to use in their place.
 16. **Do not write a test for reduced motion round a piece,** and do not divide by your level's speed as well. Both are done inside the pieces.
 17. **Say in your notes what a person must still judge.** You cannot hear or feel anything in the cloud machine, and neither could I. List each sound, each movement and each piece of music that your items add, so that the person who plays knows where to listen.
+
+## Second look
+
+I looked at `pictures/gate-sheet.jpg` and read `NOTES-GATE.md` after the builder had made the required changes. I judged from the sheet alone, which shows the toys at their true size and the ink three times enlarged. As before, I could not hear the new chord or see anything move.
+
+**Each changed piece.**
+
+- **`base.js`, `unitFor()`: it passes.** The far burst of dust made with it is plain to see beside the one made without it, which is a speck.
+- **Bursts (E4): they pass.** Sparks are bright in the dark scene while the dust beside them stays as dark as the scene, which is what was asked. The large far confetti is the right size for a great moment. In the sheet it falls across the middle person, which is the demonstration's placing and not a fault of the piece; rule 4 for builders already forbids it in a game.
+- **The pulse (E5): it passes.** The bead and its tail can now be followed along the wire at the far camera.
+- **The sound set (E1): it passes on paper.** The tune is out of the large chord. A person must still hear the four notes.
+- **Toys (E9): they now pass.** Cloth, glass, plant, person, water, snow and the weightless box each answer plainly in at least one of their three pictures, without enlarging. The machine's shiver cannot be seen, but its lamp lights clearly, and that carries the answer. Metal is the weakest: its tip can only just be seen.
+- **The reward (E8): it passes.** All eight specks can be counted on the dark Eco Town sky, and they still look like ink on the pale Mars Farm picture.
+
+**The points the builder raised.**
+
+- **A pulse needs `{ pulse: true }`.** I accept this. Rule 1 for builders is therefore read as: pass `unitFor(camera, at, view)` for a burst and a ring, and `unitFor(camera, at, view, { pulse: true })` for a pulse.
+- **The cap assumes people 1.5 units tall.** I accept this. A builder whose people have another height passes `{ person: <height> }`, and a builder of a scene with no people passes the height of the thing the child mostly looks at.
+- **Metal and the machine move least.** The machine stays as it is. Metal gets the one last change below.
+- **The snow burst overlaps a plant.** That is fine. Snow that falls past a neighbouring tree is what snow does. The rule is about faces, figures the child must read, pressable things and anything written.
+- **A cream speck lies near a pale cloud.** That is fine. A speck that is lost against a pale patch still leaves seven, and the edge was added for dark pictures.
+
+**One last exact change.** In `toy.js`, metal tips 5 degrees and back (it is 3 now), with its rattle unchanged. This does not need another look from me, and the game builders need not wait for it.
+
+**Whether the game builders may start.** Yes. The pieces match the plan and this gate, and batch 1 may begin. The two conditions on release still stand: the changed reward is not released before the five lines in the Mars games are made (point 6), and nothing of this round is released until a person has listened to the music and the sounds on a loudspeaker.
