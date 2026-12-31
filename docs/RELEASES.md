@@ -2,7 +2,9 @@
 
 Each build carries a version, the commit it was built from and the date. They show at the foot of the game's menu. Feedback should quote them. The version number is in `games/ecotown/package.json`.
 
-## Small faults repaired after the three Part 2 releases (30 December 2026; not released)
+## Small faults repaired after the three Part 2 releases (30 December 2026; released 31 December 2026)
+
+Released to both sites on 31 December 2026 after fifteen changed games (Eco Town, City Streets, Sky Routes, Robot Farm, Wildlife Detective, Power City, Festival Frenzy, Impossible Inventions, Operation Surprise, Smart Port, Rescue Crew, Rocket Base, Space Station, Mars Base and Mars Farm) each passed a whole play on the built site in the cloud copy at 1280 by 720, with the ending again at 1366 by 768, and the main session had looked at each contact sheet (`game/pictures/small-faults-site/sheet.jpg` in each game). Glow was off and the browser drew in software, so movement, sound and glow were not judged. Mars Base was played in two parts, and its postcard was not seen with the stamp. Small things seen and left: in Sky Routes the marks for late flights in question 2 wrap to a second line and the "Make Way!" sign runs a few pixels off the left edge of the last night map at 1366 by 768; in Rocket Base a row of cards covers the last lines of two cards on the result screen of T-Minus 60; in Operation Surprise the cake box is hard to see against the garden wall.
 
 The small faults that the releases of 28, 29 and 30 December 2026 had left open were repaired in the working copy. For each game and for the shared parts a design agent that did not build it wrote a plan ("Small faults: repair plan (30 December 2026)" in `PROUD-PLAN.md`), and a builder carried it out ("Small faults carried out (30 December 2026)" in `NOTES.md`). None of this is on the live sites. What is still open is the first section of `docs/redesign/FUTURE-UPDATES.md`.
 
