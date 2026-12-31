@@ -193,3 +193,9 @@ Written for "Words needed" in the section "Part 2 stage 3" of `PROUD-PLAN.md`. Q
 
 **Q-spec-a3.** The third answer of the first question.
 > Because the second team had fewer boxes from Sea Otter to move than the first team had.
+
+## Small faults additions (30 December 2026)
+
+**B-say-look-sea.** This is your dock, seen from out on the water, facing the land.
+
+**B-say-look-gate.** This is your dock, seen from the land, looking out to the water.

@@ -2,44 +2,38 @@
 
 The owner asked on 17 December 2026 for notes to be saved about updates that can be made later. This page lists them in one place. It is a list of possibilities and known faults, not a plan: nothing here is done until the owner asks for it. The full record behind each point is in the file named beside it.
 
-## Left open by the release of 30 December 2026 (Part 2, third stage)
+## After the repairs of 30 December 2026 (not released)
 
-- **Sky Routes:** on the finished night map, after a level is replayed from the map, the words "Your first flight" can lie over lit drones and are hard to read. In Pilot Licence the frame of the aeroplanes' way in is hidden on the flight report, and its ring is larger than the plan allowed. The new third question's second answer takes three lines. "minutes" on the Depot's market sign lies over the white aeroplane.
-- **Rescue Crew:** the Map Room shows no clock, so with a slip open there the bell is the only warning. The two sentences when a quarter passes with a slip open show together for about four seconds only. On the Mission Debrief the slanted sentence under the trade-off cards runs across the fold of the book.
-- **Rocket Base:** the pad camera shows the hatch small (the reviewer's larger view cut the mission patch and was undone). The checklist ring clips "Tested to here" on the wind panel. In the farewell the world map can say "All six games finished" on a record that finished only Rocket Base in the chapter. Older faults left alone: Navigation Malfunction's opened cards enlarge only when the pointer leaves them, and the small "No-Go" card wraps over its time.
-- **Smart Port:** the shared speaker button shows two bars while reading, beside the port's own "Pause". If the child works an hour while paused, Florence's paused sentence goes although the port stays paused. In Hand-off Debugger's third result "Keep this change" touches the card above it.
-- **In all four:** the pace of the new clocks, the bell, the read-aloud voice and movement need a person. The speaker buttons were proved with a pretend voice only.
+The small faults that the three releases of 28, 29 and 30 December 2026 had left open were repaired in the working copy on 30 December 2026. This section replaces the three lists of those releases and names only what is still open. It takes no account of the older sections below. What was repaired is in each game's `game/NOTES.md`, under "Small faults carried out (30 December 2026)", and in the first section of `docs/RELEASES.md`.
 
-## Left open by the release of 29 December 2026 (Part 2, second stage)
+**A person is needed.** These points hold for every game.
 
-Each needs a design decision or the owner's word unless it says otherwise.
+- The pace of the clocks and films, the sound, the bell, the read-aloud voice, the glow and how smoothly things move have not been judged by a person. The speaker buttons were proved with a pretend voice only.
+- Nobody has opened a game on the live Cloudflare site with a join code.
+- When this work is released, the reward pictures that were taken again (the invitations of Festival Frenzy and Operation Surprise, and the postcard of Wildlife Detective) must be sent to Cloudflare's store again.
 
-- **Eco Town:** the farewell still says "The next town opens next week". In Land, "How high the river is" shows no meter during the rain (`levels/land/index.html`, line 26: `.mrow > span` also hides the bar; older than this stage). On the map, "My discoveries" slightly covers the Food sign. Pending edit 5 in `game/creative/PENDING-EDITS.md` still waits.
-- **City Streets:** the journey says "You have finished Eco Town" on a device where it is not finished; the postcard's clock tower stands left of middle.
-- **Sky Routes, Drone Playground:** "Take off" within about a second of choosing a sky freezes the sky and clock halfway; the landing column can be out of the picture.
-- **Robot Farm, My Farm:** shaded soil is much darker than the plan's target; the tie card shows one of two examples.
-- **Wildlife Detective, My Reserve:** the owl perches above the camera's view; by day no animal is near three camera places; the night photograph shows no clear animal.
-- **Power City:** the third light is "Violet" in the opening and "Purple" on the island.
-- **Festival Frenzy, Festival Studio:** the twelve watchers were left out; the kind sign beside a hovered name is faint on dark grass.
-- **Impossible Inventions, Invention Workshop:** the close look at the machine is about 220 pixels wide, against 300 planned. After the ending the Rocket Base sign on the world map is cut at the top at 1366 by 768.
-- **Operation Surprise, Surprise Party Studio:** the bookcase hides the record player; the invitation picture shows cream balloons that the studio no longer has; gift tags on the house map look smudged (`.plate.ostag` in `game/game.css` needs no text shadow).
-- **Smart Port, Port Builder:** Florence says "seen from the quay" in all three views, and the first is over the water.
-- **Rescue Crew, My Rescue Command Centre:** two floor places in the Call Room are partly hidden.
-- **Rocket Base, Flight Playground:** the mark under the rocket cannot be seen over grass. The opening map's sign reads "12Rocket BaseNext" without spaces, and the farewell says "All six games finished" when only Rocket Base is finished.
-- **Every game:** Florence's band is empty behind the three choices and the replay question.
-- **Still to build:** the brief's own mini-games where they differ (later stages of each game's `PART-2-PLAN.md`).
+**The shared parts**
 
-## Left open by the release of 28 December 2026 (Part 2, first stage)
+- On the chapter 2 map the larger sign of the next town covers most of City Streets' tick when Festival Frenzy is next, and it touches Sky Routes' tick and Rocket Base's round mark when Impossible Inventions is next. The smaller signs did the same before. This needs a design decision.
+- When a child arrives on the map from Rocket Base, the one sign that shows passes partly under the round Passport button while the map rises. This needs a design decision.
+- Rocket Base's farewell draws unfinished towns pale, although the shared plan says that the world stays fully lit there. A design agent should say which is right.
+- Eco Town's pending edit 5 (`game/creative/PENDING-EDITS.md`) is not done. It only tidies the code, and nothing is wrong on the screen.
 
-- **Rescue Crew, Override Room:** the list of earlier answers shows a tick or cross without its label "Using the evidence", so "in time" can stand beside a cross and "10 minutes late" beside a tick. A design agent should decide.
-- **Briefing cards** hide a character's face in Rescue Crew and Robot Farm.
-- **Wildlife Detective:** question 3 shows Buoy 3 with five lamps while level 3 shows none; the postcard's kingfisher is left of centre; the water's black blotches under software 3D have not been seen on a real graphics card.
-- **Passport:** the white words under the map's round button are small and faint; Eco Town and City Streets are empty places until they have rewards.
-- **Sky Routes:** "Florence's three questions" may lose its turning outline under the pointer.
-- **Space Station** says "Keep my postcard" and has its own replay question; the other games share one wording.
-- **Mars Base:** the closing question lies over the lamp and gauge. **Mars Farm:** the map button covers part of the first storm card. **Operation Surprise:** the finished map still asks the child to click a tag with a yellow face.
-- **Power City's `part2-check.mjs`** still expects the brief's own briefing sentence.
-- Smaller overlaps named by the levels' own checks are in `docs/redesign/part-2-join/release-check/*/REPORT.md`.
+**Each game**
+
+- **Eco Town:** nothing from the three lists is open apart from pending edit 5.
+- **City Streets:** no fault is open. The clock tower stays left of the middle on the postcard by decision. The joined half of the script `journey/play.mjs` is out of date and was not repaired, because `game/play.mjs` covers the same path.
+- **Sky Routes:** at 1280 by 720 the label "Your first flight" still has to stand in the air over the Depot, where it can be read. The thin line of the Depot's market sign runs behind houses and trees at its end. The ring round a clicked aircraft in Thirty in the Sky stays large by decision, because the nearest aircraft are larger than the limit was.
+- **Robot Farm:** in My Robot Farm the wet soil south of the mud makes a dark strip with two straight sides, which needs a design decision. Weed Hunt lifts its ground in the same way as My Robot Farm did, so the same dark band may show there. Nobody has looked.
+- **Wildlife Detective:** in My Nature Reserve a hazel hides more than half of the owl from the first camera place, and the owl is seen from behind there. This needs a design decision. The black blotches on the water under software 3D were left, and a person must look at the water once on a computer with a graphics card. The level's own script for Rain on the River makes no picture and was not repaired. `quiz-check.mjs` still says that question 1 shows a mark before the answer, and this was not looked into.
+- **Power City:** nothing from the three lists is open.
+- **Festival Frenzy:** the stands at the Pizza Wheel and the Noodle Cart have no watchers, because a pole stands in the only place planned for them. The discovery message in Fake Out! stays where it is by decision.
+- **Impossible Inventions:** at the start of the Prize-Giving the level's title covers part of the words "is over" in Ms Fizz's bubble for the first seconds. This was found during the repairs and needs a design decision. In the workshop the tower's ladder crosses part of two machines, the crawler with the basket and the carpet with the bucket. The balloon bunch and the spring are still narrower than 300 pixels in the close look, although every machine now fills most of the height.
+- **Operation Surprise:** no fault is open. A person should judge whether the horn of the record player moves pleasantly. The studio's play script looks too late for the card that opens after the shout, so it can report a fault that is not there.
+- **Smart Port:** the levels' own checks still name small overlaps in Hand-off Debugger and Crane Scheduler. They were left by decision.
+- **Rescue Crew:** the vehicle bays in Crisis Command still have no clock that can be read, because both planned places failed. A test picture showed a clear place above Bo's hat, and a design agent should decide on it. In My Rescue Command Centre the first floor place of the Call Room stays partly hidden by decision. In The Big Snow part of Tally's dial is behind the briefing card.
+- **Rocket Base:** in T-Minus 60 a row of five decision cards ends 9 pixels past the right edge of the Evidence Wall. In Navigation Malfunction a second click on an opened card does not close it, and the opened wind map stands a little behind the panel with the three switches. Each of these needs a design decision. The pad camera's picture still cuts a small piece off both round windows, and the ring round Tick's checklist still lies over the lamp beside "Weather".
+- **Mars Farm, Mars Base and Space Station:** no fault from the three lists is open. Mars Farm's own closing level keeps its own sentence beside the three choices, because the level waits for its own button.
 
 ## Work done on 21 December 2026 (in the working copy, not released)
 

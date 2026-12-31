@@ -189,3 +189,69 @@ For the Sonnet 5.5 writer; the builder writes no sentence.
 |---|---|---|---|
 | `Q3-aside` | A small line over the row of craft at the top of both cards of the third question | That these craft heard the rule and moved aside. It must not give a number. | 6 words |
 | `Q3-b` | The second answer to the third question (it replaces the present one) | It must answer "When did a person need to step in?" and begin as an answer to "when": every time, for every craft, because people should send each one down by hand. It must stay a sensible choice and must agree with `Q3-hint-b`. | 10 words |
+
+## Small faults: repair plan (30 December 2026)
+
+This section was written on 30 December 2026 by a design agent who did not build Sky Routes. It takes every fault of Sky Routes that is listed in the first three sections of `docs/redesign/FUTURE-UPDATES.md` and that lives in the game's own files. It was decided from the code and from the pictures in `pictures/part2-stage3-site/` and `pictures/part2-stage3-r1/`. Nothing was run or rendered; the positions in item 5 were worked out from the level's own camera numbers. Pace, sound, the voice and movement are left out, because only a person can judge them. No item needs a new sentence.
+
+The builder changes only the files named here, writes no sentence, uses plain node commands, and reports for each item: done or not, the number used where a fallback was tried, and the name of the test picture. New pictures go in a new folder `pictures/small-faults/`, with one `sheet.jpg`.
+
+**1. "Your first flight" must be readable on the night map, also with lit drones behind it.** `game.css`, line 40, and `game.js`, `labelAt` inside `unclutter()` (line 325) and `guardLabel()` (line 349). In `pictures/part2-stage3-site/game-1280/49-map-after-landing-pads-again.jpg` the label stands straight over the Depot, where the fleet rises and lands, and its thin edge is lost against the drones' lamps. The decision is to give this one label a stronger dark edge, and to keep it out of the air over the Depot and the pads where a clear place exists. It gets no box and no pill.
+- In `game.css` replace the second `.plate.flightname` rule's `font-size: 15px` by `font-size: 16px`, and add: `.plate.flightname:not([data-press="wait"]):not([data-press="next"]) { text-shadow: -1px -1px 0 #141c30, 1px -1px 0 #141c30, -1px 1px 0 #141c30, 1px 1px 0 #141c30, 0 2px 0 #141c30, 0 0 6px rgba(20, 28, 48, .95), 0 0 12px rgba(20, 28, 48, .8) !important; }`. The words stay white.
+- In `game.js` make one list `columns`: for `POINTS.launch` and for the place of each pad in `padsOf(readRecord())`, the rectangle from 70 pixels left to 70 pixels right of the point on the screen, and from 150 pixels above it to 12 pixels below it.
+- `labelAt` first looks for a place that also meets no rectangle of `columns`. Only if it finds none does it search again exactly as it does now.
+- `guardLabel` does the same: its test `free` first counts `columns` with `keep`. If the label's present place fails only because of a column, and no other place passes the stricter test, the label stays where it is. A column never hides the label.
+- Proof: with the record in `pictures/part2-stage3-r1/game-1280/state-after-5.json` taken on to the finished night map, and again after Landing Pads is played again from the map, at 1280 by 720 and at 1366 by 768: six pictures two seconds apart of each, and a crop of the label at three times its size. Every letter must be read in every crop, the label must touch no sign and no button, and it must not stand in a column while `window.game.why` gives no reason for it.
+- Fallback: if a letter is still lost against a lamp, set the label's `font-size` to 17px and the last two shadows to `0 0 8px rgba(20, 28, 48, 1), 0 0 16px rgba(20, 28, 48, .9)`, and report.
+
+**2. Pilot Licence: the report card must not hide the aeroplanes' way in when the report speaks of it.** `../levels/1-pilot-licence/level.js`, `report()` (line 544), and `index.html`, line 93. In `pictures/part2-stage3-site/planes-1280/05-planes-report.jpg` the card says "You flew through the aeroplanes' way in" and lies exactly over the orange frame. The decision is that the card stands on the left of the picture for a flight that went through the way in, and stays on the right for every other flight.
+- In `report()`, after `rc.replaceChildren(card)`: `rc.classList.toggle('left', !!fl.planes);`.
+- In `index.html` add `.repCard.left { right: auto; left: 16px; }`.
+- Nothing else moves. The card for an earlier flight opened from the licence follows the same rule.
+- Proof: `play.mjs --planes` at both sizes, picture `05-planes-report.jpg`. The whole frame, with its four posts and the part of the orange flight line inside it, must be seen. The card must be whole, above the band, and clear of the round map button. One report of a flight that did not go through the way in must show the card on the right as before.
+- Fallback: if the card on the left hides the place where that flight landed, keep it on the left, and report which place is hidden and in which picture.
+
+**3. Thirty in the Sky: the ring round the clicked craft is larger than 140 pixels. Leave it.** The notes list this under Pilot Licence, but it is the white ring of "Part 2 stage 3", item 5. The limit of 140 pixels in that plan was a mistake: in this view the nearest craft are themselves more than 200 pixels wide, so a ring that goes round a craft cannot be smaller than the craft. The ring has one size in the town (radius 2.4), which keeps it in proportion to every craft, near or far, and `pause-1280/05-afternoon-paused-craft-sign.jpg` shows it doing its job. The limit is withdrawn and nothing is changed.
+
+**4. The third question: the second answer must take two lines.** `../levels/6-closing/mission-debrief.css`, beside line 143, and `mission-debrief.js`, `taxiPic` (line 177). In `pictures/part2-stage3-site/q3/poor-1280x720-q3-1-asked.jpg` the answers have 320 pixels and "Every time, because each craft needs sending down by hand" takes three lines. The sentence is not shortened. The picture of the two cards gives up some width to the answers.
+- In `mission-debrief.css` add `.sr-q3n { max-width: 575px; }`. The shared page gives the evidence its own width, so the answers gain about 45 pixels.
+- In `taxiPic` change the `font-size` of the line `sr-q3aside` from `12` to `12.8`, so that its words stay at 14 pixels or more on the narrower card.
+- Proof: `quiz-check.mjs --from 2` at both sizes with all seven records. In every `q3-1-asked` picture each of the three answers takes at most two lines, both cards are whole, the line over the row of craft is whole and inside its card, and the measured smallest word in the evidence is 14 pixels or more.
+- Fallback: if the second answer still takes three lines, use `max-width: 560px` and a `font-size` of `13.2`, and report. If the line over the craft then leaves its card, go back to 575 and 12.8 and report that the answer still takes three lines.
+
+**5. Landing Pads: the Depot's market day sign must lie clear of the white aeroplane.** `../levels/2-landing-pads/level.js`, `setMarket()` (lines 287 to 289), and `index.html`, line 26. In `pictures/part2-stage3-site/market-1280/07-market-result.jpg` the word "minutes" lies over the small aeroplane at the east end of the model, and the first line lies over the child at the table. The decision is that on market day the sign hangs lower, over the plain wood at the right of the model, under the aeroplane and above the "Safe sky" flag. On an ordinary day the sign stays where it is.
+- Add `const MKT_AT = [68, -0.6, 27];`. In `setMarket(on)`: when `on`, move the sign with `depotSign.pos.set(...MKT_AT)` and end the line with `moveLeader(depotLine, [PILE[0], PILE_TOP, PILE[2]], MKT_AT)`; when not `on`, put the sign's place and the line back to `[95, -0.6, -12]` as now.
+- In `index.html` add to the market rule: `.plate.depot.mkt { transform: translate(0, 4px); }`, so the sign hangs from its point by its top left corner. Its width stays 250 pixels and its words do not change.
+- With the level's camera this point is at about 1035 across and 339 down at 1280 by 720, which puts the sign from about 343 to 438 down; the aeroplane ends at about 335 and the flag begins at about 445.
+- `clearDepot()` stays as it is.
+- Proof: `play.mjs --market` at both sizes, pictures 03, 05, 07 and 09. In each, every word of the sign is whole and inside the picture, no word lies over the aeroplane, a person, a speech button, a "Send parcels here" label, a neighbourhood's sign or a flag, and the line runs from the pile to the sign's corner.
+- Fallback: if the sign touches the aeroplane or the flag at one size, move only the third number of `MKT_AT` by up to 4 either way. If no value clears both, use `[62, -0.6, 27]` with a width of 280 pixels, which makes the sign one line shorter, and report.
+
+**6. Drone Playground: "Take off" straight after choosing a sky must not stop the sky halfway.** `../drone-playground/playground.js`, `setSky` (line 140) and `write` (line 86). The change of light is tied to `flow`, and "Take off" changes `flow`, so the light and the clock stop in between, for example at 16:50.
+- Add `let skyRun = 0;`. In `setSky` use `const id = ++skyRun` and test `id !== skyRun` in place of `id !== flow`. In `write` add `skyRun++`, so that a record loaded during a change still wins.
+- Proof: a short script picture at 1280 by 720: from the morning, click "Night", click "Take off" 300 milliseconds later, wait four seconds, and take the picture. The clock must show 20:00 and the town must be the night town. The same once from night to morning must show 10:00.
+- Fallback: none is needed. If the clock is still in between, report the number it shows.
+
+**7. Drone Playground: the column of light over the near ring must reach the drone's height.** `../drone-playground/playground.js`, `nearChanged` (line 153). The column is 14 units high, so when the pad lies beside the drone and the drone flies higher, Florence speaks of a ring and nothing of it is in the picture. The decision is to make the column as tall as the sky the drone can fly in. A pad that lies far to the side or behind the eye can still be out of the picture; that is accepted, because the sentence is still true and the drone only has to turn.
+- Let `hCol = Math.max(14, 36 - t.at[1])`. The cylinder becomes `CylinderGeometry(3.3, 3.3, hCol, 40, 1, true)` with `col.position.y = hCol / 2`. Colour and opacity do not change.
+- Proof: with `drive.mjs` or `play.mjs`, fly past a pad at 12 units above it with the pad 5 units to one side, at both sizes, and take the picture while `P-say-near` shows. A part of the column must be in the picture. One more picture with the pad straight ahead must show the drone in its full colours.
+- Fallback: if the taller column lays a pale veil over the drone, use an opacity of 0.10 and report.
+
+**8. Mission Debrief: "Florence's three questions" must keep its turning outline under the pointer.** `../levels/6-closing/mission-debrief.css`, lines 7 and 8. In `pictures/part2-stage3-site/game-1280/36-rule-book-debrief.jpg` the button ends 8 pixels from the right edge of the page. The outline needs 10 pixels, so `clips()` in `press/press.js` gives the button the plain outline. The button gets more room; `press.js` is not changed.
+- Add `body.debrief .band { padding-right: 24px; }` and `body.debrief .band .tray { margin-right: 6px; }`.
+- Proof: the Mission Debrief at both sizes with the pointer resting on the button. The button's right edge is at least 14 pixels from the page's right edge, `window.skyNext()` gives no reason "clipped by a parent", and the button does not carry `data-press-ring="no"`. Florence's sentence and the question beside it are whole.
+- Fallback: if the button is still nearer than 14 pixels, find with `clips()` which parent cuts it and on which side, give that side the room it lacks in the same two rules, and report the numbers. If Florence's words then need one more line, let the band grow, provided the debrief's sheet stays whole above it.
+
+**9. Landing Pads: the "Send parcels here" sign may slip under the pointer.** This one is listed further down the notes, under "Games 1 to 6", and is taken here because it is one line. `../levels/2-landing-pads/index.html`, beside line 29. Take two pictures of one sign at three times its size, one with the pointer away and one with the pointer on it. Only if its top left corner moves by more than 2 pixels, add `.plate.send { transform-origin: 0 0; }` and take both pictures again. If it does not move, change nothing and report that.
+
+### After the repairs
+
+One run of `play.mjs --planes` of Pilot Licence and of `play.mjs --market` of Landing Pads at 1280 by 720 and at 1366 by 768, `quiz-check.mjs --from 2` at both sizes, the Drone Playground's own play once at 1280 by 720, `part2-check.mjs`, and then one whole play of the joined game with `play.mjs` at 1280 by 720, through the ending and the levels played again from the map. There must be no page error. The builder says plainly what was not seen in a picture.
+
+### Words needed
+
+None. Every sentence in these repairs is one that the writer has already written, and it is used unchanged.
+
+| Id | Where it shows | What it must say | Limit in words |
+|---|---|---|---|
+| none | | | |

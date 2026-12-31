@@ -213,8 +213,9 @@ const loops = {}; export function amb(name, v, sec = 1) { let L = loops[name]; i
 
 // ---- the world of twelve games far below, for a moment during the rise (its own scene, as the opening's journey has it) -------------------------------
 export let world = null, sm = null;
-export function makeWorld() { if (sm) return sm; sm = newScene(330, mapLook(null)); Object.assign(sm, { still: true, minAspect: 1.7 }); try { mapLook(sm, { drawSky }); } catch (e) { /* plain sky */ }
-  const wg = new THREE.Group(); sm.g.add(wg); world = buildWorld(wg, { done: ALL, streets: true });
+// `done`: the finished games. The world is built once, with the list of the first call
+export function makeWorld(done = ALL) { if (sm) return sm; sm = newScene(330, mapLook(null)); Object.assign(sm, { still: true, minAspect: 1.7 }); try { mapLook(sm, { drawSky }); } catch (e) { /* plain sky */ }
+  const wg = new THREE.Group(); sm.g.add(wg); world = buildWorld(wg, { done, streets: true });
   const at = MAP2.at, c = sm.sun.shadow.camera, half = 360, k = half / 62, dd = mapLook(null).sun; sm.sun.target.position.set(at[0], 0, at[2] + 30); sm.sun.position.set(at[0] + dd[0] * k, dd[1] * k, at[2] + 30 + dd[2] * k);
   Object.assign(c, { left: -half, right: half, top: half * 0.75, bottom: -half * 0.75, near: 1, far: 200 * k }); c.updateProjectionMatrix();
   Object.assign(sm, { eye: [...MAP2.eye], at: [...MAP2.at], fov: MAP2.fov }); WORLDVIEW.k = 0;
@@ -222,7 +223,7 @@ export function makeWorld() { if (sm) return sm; sm = newScene(330, mapLook(null
   sm.tick = (t, dt) => { for (const f of tickers.slice()) f(t, dt); if (world && world.tick) world.tick(t, dt); };
   return sm; }
 export const WORLDVIEW = { k: 0 };
-export function showWorld() { makeWorld(); setScene(sm); VIEW.mode = 'world'; }
+export function showWorld(done) { makeWorld(done); setScene(sm); VIEW.mode = 'world'; }
 export function showTerrace() { setScene(s); VIEW.mode = 'terrace'; cam.far = 400; cam.near = 0.1; CAMFIT.w = 0; }
 
 // ---- the tick ---------------------------------------------------------------------------------------------------------------------------------------------

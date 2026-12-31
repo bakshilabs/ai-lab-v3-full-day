@@ -41,3 +41,14 @@
 - `games/ecotown/build.mjs` was not changed and the site was not built. It still has to copy `game/discoveries.js`, `game/marks.js`, `game/level-extras.js`, and the `.js` and `.css` files of `game/creative/` except `check-page.js`.
 - Edit 5 of `creative/PENDING-EDITS.md` is in the shared `explorer/explorer.css` and was not made; `creative/create.css` holds the repair.
 - Sound, the voice, the glow of the lights and the smoothness of the movement cannot be judged on this machine.
+
+## Small faults carried out (30 December 2026)
+
+The last section of `PROUD-PLAN.md` was carried out. The contact sheet is `pictures/small-faults-r1/sheet.jpg`.
+
+- **Item 1, the farewell: done.** `breakLine` in `game.js` is now "It is time for a break." and nothing stands in place of the sentence that was taken away. The older note in this file that the farewell speaks of next week no longer holds.
+- **Item 2, the river meter in Land: done, without the fallback.** The bar shows under its title (191 by 59 pixels in all). It was seen with 0, 1, 2 and 3 filled cells, and with 3 when the rain stops, at 1280 by 720 and at 1366 by 768. Florence's sentence beside it stays on one line at both sizes. The meter goes away when "Show all three" comes, as before.
+- **Item 3, the Food sign on the map: done, without the fallback.** With four, five and six places done, no sign lies over a button at either size. At 1280 by 720 the top of the Food sign is 15 pixels below the buttons, which is 11 pixels below their shadow. With the pointer on it the sign lifts and grows, and then about 2 pixels are left at 1280 by 720.
+- **Item 4, pending edit 5: left as it is,** as the plan decided. It belongs to the shared folder.
+
+**What was checked.** Land was played whole by its own script at 1280 by 720 with "Try another plan" (`levels/land/play.mjs`), `part2-check.mjs` passed every part at 1280 by 720, and `part2-play.mjs` passed its first route and "Replay Mission" at 1280 by 720. No run had a page error or a missing file. In `part2-play.mjs` the levels are opened and then ended early, not played; of the levels only Land was played whole this time, because only Land was changed.

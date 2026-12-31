@@ -7,6 +7,7 @@
 //   node play.mjs --from 7           the ending alone, with the whole ledger of the sample path, for the other window size (--size 1366x768)
 //   node play.mjs --from 8           only what follows the ending: the levels played again from the map, the locked sign and the nurse
 //   node play.mjs --size 1024x768  another window (the default is 1280x720, so a level has 1280x680 under the bar of the game)
+//   node play.mjs --no-glow        leaves the glow out, which takes less memory
 //   node play.mjs --journey        plays the bus ride of the opening too (it is left out by default with ?journey=off, because it takes long on this machine)
 // It serves docs/redesign on port 9571 with its own server and uses the pre-installed Playwright Chromium with software WebGL. It saves a picture of the map
 // each time it shows, one at the start and one at the end of each level, prints the record after each level and every page error, and prints the four counts
@@ -32,7 +33,7 @@ const ID = ['0-opening', '1-pilot-licence', '2-landing-pads', '3-sky-rules', '4-
 async function openGame(query, clear = true) { const p = await browser.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(T);
   p.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CONSOLE ERROR', m.text().slice(0, 300)); } });
   if (clear) await p.addInitScript(() => { try { if (window === window.top && !sessionStorage.getItem('played')) { localStorage.clear(); sessionStorage.setItem('played', '1'); } } catch (e) { /* no record */ } });
-  await p.goto(`${URL}?fx=on${journey ? '' : '&journey=off'}${query ? `&${query}` : ''}`); await p.waitForFunction(() => window.game, null, { timeout: T }); return p; }
+  await p.goto(`${URL}?${args.includes("--no-glow") ? "plain=1" : "fx=on"}${journey ? '' : '&journey=off'}${query ? `&${query}` : ''}`); await p.waitForFunction(() => window.game, null, { timeout: T }); return p; }
 // every word in sight on the game's own page: cut, past the window, or under 14 pixels (the levels check their own words with their own scripts)
 const checkWords = (p, name) => p.evaluate(() => { const bad = [], vw = innerWidth, vh = innerHeight;
   for (const el of document.querySelectorAll('.top .step, .top .trial, .say p, .btn, .plate, .bar *, .ask *')) { const st = getComputedStyle(el), r = el.getBoundingClientRect(); if (st.display === 'none' || st.visibility === 'hidden' || !r.width || !el.textContent.trim() || el.closest('[hidden]')) continue;
@@ -204,7 +205,7 @@ async function play(p, i, pos, run = LEVEL[i]) { const ctx = await frameOf(p, i)
   await p.evaluate(() => { window.game.hold = false; }); }
 
 const t00 = Date.now();
-const p = await openGame(from > 1 ? `map=${ORDER[from - 2]}` : '');
+const p = await openGame(from > 1 ? `map=${Math.max(...ORDER.slice(0, from - 1))}` : '');
 if (from === 1) { await p.waitForSelector('.sh-offer, .world-title', { timeout: T }); if (await p.locator('.sh-offer').count()) { await p.waitForTimeout(1500); await p.locator('.sh-offer button').first().click(); } await p.waitForSelector('.world-title', { timeout: T }); await p.waitForTimeout(2500); await save(p, 'title'); shown = await p.evaluate(() => window.game.mapShown); await p.click('.world-start'); }
 if (from === 7) await p.evaluate((ids) => localStorage.setItem('skyroutes.discovery.v1', JSON.stringify({ v: 1, got: Object.fromEntries(ids.map((d) => [d, 1])), card: 0, told: 0 })), D.events.map((e) => e.id).filter((d) => d !== 'pilot.adjust'));
 if (from === 7) { await p.evaluate(() => { const r = JSON.parse(localStorage.getItem('skyroutes.rewards.v1')); r.stamp = true; localStorage.setItem('skyroutes.rewards.v1', JSON.stringify(r)); }); }

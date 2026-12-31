@@ -541,7 +541,7 @@ function report(which) {
   ++flow; const fl = flights[shown]; sky.step = which === 'second' ? 'report2' : 'report1'; clearOthers(); hudOff(); F.phase = 'idle'; crewMan.setArms(['down', 'down']);
   clearLines(); drawFlight(fl); if (which === 'second') drawOthers(fl);
   toHigh(2); writeLicence(); evt('report');
-  const card = reportCard(fl), rc = hud('repCard'); rc.replaceChildren(card); show(rc, true); speakable(card);
+  const card = reportCard(fl), rc = hud('repCard'); rc.replaceChildren(card); rc.classList.toggle('left', !!fl.planes); show(rc, true); speakable(card);
   // the discovery pilot.adjust: a flight back among five pilots with no close call, or fewer counted things than on the flight before it
   { const counted = (f) => f.close.length + f.low.length + (f.planes ? 1 : 0) + (f.landing === 'bumpy' ? 1 : 0), last = flights[shown - 1];
     if ((fl.kind === 'back' && !fl.close.length) || (last && counted(last) >= 1 && counted(fl) < counted(last))) found(DISCOVERIES, 'pilot.adjust', { at: card }); }

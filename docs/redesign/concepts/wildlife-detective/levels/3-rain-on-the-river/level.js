@@ -366,7 +366,7 @@ const guessTags = {}; for (const [b, p] of Object.entries(BUOY_AT)) { const i = 
 // at the bench only the names show; seen from above the rack, the empty slots also say "Not tested" and each cap its warmth
 // (repair of 7 Dec 2026: the rack is calmer and shows where to start. Kingfisher Pool's name is ringed in the child's colour once it holds a tube,
 // and while the buoys' plates stand over the rack, all but Buoy 3's are quieter)
-const showRackSigns = (on, all = on && step !== 'bench') => { slotNames.forEach((s, i) => { s.hide = !on; s.el.classList.toggle('focus', POINTS[i] === 'S4' && tubes.some((t) => t.p === 'S4')); }); POINTS.forEach((p, i) => { untested[i].hide = !all || tubes.some((t) => t.p === p); }); for (const [, c] of capTag) c.hide = !on; bandWords.forEach((b) => { b.hide = !all; }); };
+const showRackSigns = (on, all = on && step !== 'bench') => { slotNames.forEach((s, i) => { s.hide = !on; s.el.classList.toggle('focus', POINTS[i] === 'S4' && tubes.some((t) => t.p === 'S4')); }); POINTS.forEach((p, i) => { untested[i].hide = !all || tubes.some((t) => t.p === p); }); const top = new Map(tubes.map((t) => [t.p, t.obj])), seen = new Set(top.values()); for (const [t, c] of capTag) c.hide = !on || !seen.has(t); /* a place with two tubes shows the newest one's warmth only, so that no mark stands behind another */ bandWords.forEach((b) => { b.hide = !all; }); };
 // (plan round 1, item 7) a buoy's answers are one row: its name as white words, then one swatch in the band's colour for each answer, with the
 // answer's word under it, left to right in the order the answers were given (the first answer, each answer when asked again, the answer once cleaned)
 const READ_BAND = { Good: 'b3', Fair: 'b2', Poor: 'b1' };

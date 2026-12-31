@@ -214,3 +214,7 @@ Written for the "Words needed" section of `PART-2-PLAN.md`. Every text in a bloc
 
 **C-zone-sun** (`W.zone.sun`). Under a picture on the card. The same words as in Weed Hunt.
 > In the hot sun
+
+## Small faults additions (30 December 2026)
+
+**C-eye-closest-two** The two closest examples in its book

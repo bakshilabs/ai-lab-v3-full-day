@@ -296,7 +296,7 @@ function placeAll() {
   placeDesign(crewWrap, 590, 282);
   for (const st of STATIONS) { const a = AT_ST[st]; if (st === 'crew') placeDesign(RING[st], 584, 276); else placeDesign(RING[st], a.ring[0] - a.ring[2], a.ring[1] - a.ring[2]);
     placeDesign(NAME[st], a.name[0], a.name[1]); NAME[st].style.transform += ' translateX(-50%)'; placeDesign(FIX[st], a.name[0] - 60, a.name[1] - 64); }
-  placeDesign(LOOKR.window, 352, 110); placeDesign(LOOKR.tick, ...(S.hatch ? [894, 302] : [820, 296])); LOOKR.tick.style.width = S.hatch ? '170px' : '104px'; LOOKR.tick.style.height = S.hatch ? '142px' : '150px'; LOOKR.tick.classList.toggle('square', S.hatch); placeDesign(LOOKR.wen, 980, 110);
+  placeDesign(LOOKR.window, 352, 110); placeDesign(LOOKR.tick, ...(S.hatch ? [894, 307] : [820, 296])); LOOKR.tick.style.width = S.hatch ? '170px' : '104px'; LOOKR.tick.style.height = S.hatch ? '137px' : '150px'; LOOKR.tick.classList.toggle('square', S.hatch); placeDesign(LOOKR.wen, 980, 110);
   for (const k of Object.keys(PLATE_AT)) placeDesign(PLATE[k], ...PLATE_AT[k]);
   if (bubbleEl) { const who = [...bubbleEl.classList].find((c) => BUB_AT[c]); placeDesign(bubbleEl, ...(who === 'crew' && S.hatch && S.phase !== 'held' ? [344, 208] : BUB_AT[who] || [540, 104])); }
   for (const g of goMarks) { const a = AT_ST[g.dataset.at]; const [x, y] = g.dataset.at === 'imani' ? [1120, 120] : g.dataset.at === 'crew' ? [720, 252] : [a.ring[0], a.ring[1] - a.ring[2] - 4]; placeDesign(g, x, y); g.style.transform += ' translate(-50%, -100%)'; }

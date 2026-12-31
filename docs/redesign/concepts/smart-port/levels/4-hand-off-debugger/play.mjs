@@ -17,10 +17,12 @@ const URL0 = `http://localhost:${PORT}/${folder}/index.html`;
 const notes = [], problems = [], shots = []; let n = 0, errors = 0;
 const note = (s) => { console.log(s); notes.push(s); }, bad = (s) => { console.log('PROBLEM', s); problems.push(s); };
 async function open(ctx, q = '') { const p = await ctx.newPage(); p.on('pageerror', (e) => { errors++; bad(`page error: ${e.message}`); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; bad(`console: ${m.text()}`); } });
-  await p.goto(`${URL0}?speed=${SPEED}${q}`); await p.waitForFunction(() => window.port && document.querySelector('#say'), null, { timeout: 900000 }); await p.waitForTimeout(2500); return p; }
+  await p.goto(`${URL0}?speed=${SPEED}${q}${arg('q', '') ? '&' + arg('q', '') : ''}`); await p.waitForFunction(() => window.port && document.querySelector('#say'), null, { timeout: 900000 }); await p.waitForTimeout(2500); return p; }
 async function shot(p, name) { n++; const f = path.join(out, `${String(n).padStart(2, '0')}-${name}${W === 1280 ? '' : '-' + W}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 86, timeout: 900000 });   /* (round 4) a busy shared machine took over 30 seconds for one picture */ shots.push(f);
   const nx = await p.evaluate(() => [...document.querySelectorAll('.sp-next, .hd-next')].filter((e) => e.offsetParent !== null && getComputedStyle(e).display !== 'none').length); if (nx > 1) bad(`${name}: ${nx} things have the turning outline`);
   const ov = await p.evaluate(() => window.port.overlaps()); if (ov.out.length) bad(`${name}: ${ov.out.join('; ')}`);
+  // the two buttons of a result stand at least 10 pixels clear of every earlier try
+  const near = await p.evaluate(() => { const r = (s) => [...document.querySelectorAll(s)].map((e) => e.getBoundingClientRect()).filter((q) => q.width), out = []; for (const a of r('.hd-again, .hd-keep')) for (const t of r('.hd-try')) if (a.left < t.right + 10 && a.right > t.left - 10 && a.top < t.bottom + 10 && a.bottom > t.top - 10) out.push(`${Math.round(a.top - t.bottom)}`); return out; }); if (near.length) bad(`${name}: a button is within 10 pixels of an earlier try (${near.join(', ')})`);
   note(`${path.basename(f)}  ${Math.round(fs.statSync(f).size / 1024)} KB  outline on ${nx}`); }
 const say = (p) => p.evaluate(() => document.querySelector('#say').innerText.trim());
 const press = async (p, sel, i = 0) => { const el = p.locator(sel).nth(i); await el.waitFor({ state: 'visible', timeout: 900000 }); const bx = await el.boundingBox(); await p.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); await p.waitForTimeout(500); };

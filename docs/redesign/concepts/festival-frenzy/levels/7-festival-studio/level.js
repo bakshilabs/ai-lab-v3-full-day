@@ -73,7 +73,7 @@ st.choose((id) => { if (busy) return;
 // ---- the name and kind of the stand under the pointer, while the rings are on -----------------------------------------------------------------------------------------
 let named = null; // (a stand that carries a figure or the small board has its name a little higher, so that neither covers the other)
 function nameTick() { const place = phase === 'build' && st.view === 'build' && st.ringsShown ? st.hovered() : null, id = place && st.standOn(place); if (!id) { nameEl.hidden = true; return; }
-  if (named !== id) { named = id; nameEl.innerHTML = kindSvg(A[id].kind, 22); el('span', '', nameEl).textContent = A[id].name.replace(/^the /, ''); } nameEl.hidden = false;
+  if (named !== id) { named = id; nameEl.innerHTML = '<i class="kd">' + kindSvg(A[id].kind, 18) + '</i>'; el('span', '', nameEl).textContent = A[id].name.replace(/^the /, ''); } nameEl.hidden = false;
   const p = st.rings[place].g.position, v = view.getBoundingClientRect(), [x, y] = project(p.x, st.marked(id) ? 6.8 : 5.4, p.z, { left: 0, top: 0, width: v.width, height: v.height }), W2 = nameEl.offsetWidth, H2 = nameEl.offsetHeight, top = Math.max(6, y - H2); let left = Math.min(Math.max(x - W2 / 2, 8), v.width - W2 - 8);
   for (const c of [tabsEl, toolsEl, corner]) { const r = c.getBoundingClientRect(), a = r.left - v.left, b = r.right - v.left; if (!r.height || top > r.bottom - v.top + 4 || top + H2 < r.top - v.top - 4 || left > b + 10 || left + W2 < a - 10) continue; left = c === toolsEl ? a - 10 - W2 : b + 10; }   // it never goes under a column of buttons
   nameEl.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`; }

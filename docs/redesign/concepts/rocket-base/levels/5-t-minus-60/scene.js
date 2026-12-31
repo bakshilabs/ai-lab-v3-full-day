@@ -245,10 +245,13 @@ export function hatchRun(on) { crewBeacon.root.visible = !!on; hatchIn.visible =
 // Tomas reaches over and presses the hatch from inside: q from 0 to 1, out and back
 export function pressHatch(q) { const k = Math.min(1, Math.sin(Math.PI * q) * 1.6), L = tomas.root; L.rotation.y = 0.9 * k; L.position.x = 0.82 + 0.16 * k; if (tomas.L && tomas.R) { const w = q > 0 && q < 1; for (const [s0, r] of [['L', -1.5], ['R', 0]]) if (w && r) tomas[s0].rotation.x = -0.6 + (r + 0.6) * k + (k > 0.98 ? Math.sin(q * 40) * 0.08 : 0); } if (q <= 0 || q >= 1) { L.rotation.y = 0; L.position.x = 0.82; tomas.pose('sit'); } }
 // the pad camera: one picture of the capsule's closed hatch with the crew arm beside it, taken with the main picture's own renderer and copied out
-const PADCAM = TUNE('padcam', [-0.2, 1, 5.8, 40]);
-export function padPicture(cv) { try { const at = K.parts.hatch.at(), k = VIEW.padK, c = new THREE.PerspectiveCamera(PADCAM[3], canvasEl().width / canvasEl().height, 0.02, 900); c.position.set(at.x + PADCAM[0] * k, at.y + PADCAM[1] * k, at.z + PADCAM[2] * k); c.lookAt(at.x - 0.5 * k, at.y - 0.1 * k, at.z);
+const PADCAM = TUNE('padcam', [-0.2, 0.9, 4.8, 36, -0.4, 0.5]);   // (small faults, item 1: the plan's fallback distance) place, lens and the point looked at, all from the hatch
+// an ink frame round the hatch, for this one picture only: the hatch is a pale plate on a pale hull
+let hatchFrame = null;
+export function padPicture(cv) { try { const at = K.parts.hatch.at(), k = VIEW.padK, c = new THREE.PerspectiveCamera(PADCAM[3], canvasEl().width / canvasEl().height, 0.02, 900); c.position.set(at.x + PADCAM[0] * k, at.y + PADCAM[1] * k, at.z + PADCAM[2] * k); c.lookAt(at.x + PADCAM[4] * k, at.y + PADCAM[5] * k, at.z);
     const lamp = new THREE.PointLight('#fff4e0', 14 * k * k, 30 * k, 1.4); lamp.position.set(at.x + 3 * k, at.y + 3 * k, at.z + 6 * k); s.scene.add(lamp); const hid = clouds.filter((m) => m.visible); for (const m of hid) m.visible = false;
-    renderer.render(s.scene, c); const src = canvasEl(), h = src.height, w = h * cv.width / cv.height; cv.getContext('2d').drawImage(src, (src.width - w) / 2, 0, w, h, 0, 0, cv.width, cv.height); s.scene.remove(lamp); lamp.dispose(); for (const m of hid) m.visible = true; return true; } catch (e) { return false; } }
+    if (!hatchFrame) { hatchFrame = new THREE.Mesh(new THREE.BoxGeometry(1.62, 1.82, 0.1), mat('#1f2a44', { rough: 0.5 })); hatchFrame.position.set(0, 0, 0.1); } K.parts.hatch.inner.add(hatchFrame);
+    renderer.render(s.scene, c); K.parts.hatch.inner.remove(hatchFrame); const src = canvasEl(), h = src.height, w = h * cv.width / cv.height; cv.getContext('2d').drawImage(src, (src.width - w) / 2, 0, w, h, 0, 0, cv.width, cv.height); s.scene.remove(lamp); lamp.dispose(); for (const m of hid) m.visible = true; return true; } catch (e) { return false; } }
 const canvasEl = () => renderer.domElement;
 let crewT = 0;
 function crewTick(t, dt) { zara.tick(t, dt); tomas.tick(t, dt); if (compassC.tick) compassC.tick(t, dt);

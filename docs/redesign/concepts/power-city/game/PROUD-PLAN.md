@@ -524,3 +524,57 @@ A separate writer writes these. The builder leaves each place as described until
 3. `part2-check.mjs --only=8,9` at 1280 by 720, because item 4 changes the three choices.
 4. For every item: done and proved with the picture named, or built and waiting for words, or not built, with the figure used in item 3.
 5. A reminder for the main session, not for the builder: `games/ecotown/build.mjs` must copy `power-city/island/`, and item 4 changes a file every game shares.
+
+## Small faults: repair plan (30 December 2026)
+
+Written by a design agent that did not build the game, from the first three sections of `docs/redesign/FUTURE-UPDATES.md` (the releases of 30, 29 and 28 December 2026). Only two of the faults listed there belong to Power City and live in its own files. Both are small, and neither needs a new sentence. The builder makes no design decisions; where this plan says "leave it", it is left. Nothing here is committed by the builder.
+
+**Item 1. The third colour of light has two names: "Violet" in the opening and "Purple" on the island.**
+
+What is wrong. In the opening the child chooses a colour of light from three yellow plates above the lanterns, and the third plate says "Violet" (`levels/0-opening/level.js`, line 47, `colours: { mint: 'Mint green', sky: 'Sky blue', violet: 'Violet' }`). On the island the same colour's round button is named "Purple" (`island/words.js`, line 35). "Purple" is the writer's word (`game/PART-2-WORDS-WRITTEN.md`, `NEEDED.colours.violet`); "Violet" was never a writer's word, and it is the less common word for a child of eight.
+
+The decision. The colour is called "Purple" everywhere the child reads or hears its name.
+
+Build this.
+1. In `levels/0-opening/level.js`, line 47, change only the shown word: `violet: 'Violet'` becomes `violet: 'Purple'`. This reuses the writer's word unchanged.
+2. Change nothing else. The id `violet` stays in the record (`powercity.v1`), in `COLOURS`, in the name `lantern-violet`, in the picture files `postcard-violet.jpg` and `postcard-violet-s.jpg`, and in every play script; a child never sees the id, and changing it would lose the colour on devices that already hold a record.
+3. No other sentence names the colour (a search of `levels/`, `city/`, `island/` and `game/` for "Violet" and "violet" found only ids, comments and this one word), so nothing else changes.
+
+If it does not fit. "Purple" has the same number of letters as "Violet", so the plate keeps its size. If the picture nevertheless shows the word touching the plate's edge, make the plate wider by adding to its side padding; do not make the letters smaller and do not change the word.
+
+Proof. Run the opening's own play (`levels/0-opening/play.mjs`) at 1280 by 720 into a new pictures folder. In the picture of the three plates above the lanterns (the step where the colour is chosen, and `violet-double-clicked`), the third plate reads "Purple", is whole, has the same yellow fill and dark words as the other two, and does not touch its neighbour. One picture of the island with the pointer resting on the third colour button is not needed, because the island is not changed. Then search `levels/`, `island/` and `game/*.js` for `'Violet'` in quotation marks: it is found nowhere.
+
+**Item 2. "`part2-check.mjs` still expects the brief's own briefing sentence."**
+
+What is so. This is no longer true, and the honest answer for the check itself is: leave it as it is. The check of the words (`part2-check.mjs`, lines 16 and 17) passes any sentence that stands in `PART-2-WORDS-WRITTEN.md`, and the writer's briefing of 28 December stands there in full, under "Briefing, changed on 28 December 2026". This was confirmed on 30 December by running the same comparison by hand: the briefing in `rewards-data.js` is found in `PART-2-WORDS-WRITTEN.md`. The later run `part2-check.mjs --only=words,8,9` (`pictures/part2-stage2-r1/check-1280`) also reported no problems. What is left is a stale sentence in a note, and one weakness: the check would also pass the brief's old sentence ("Florence can predict what might happen"), because it still reads `PART-2-PLAN.md` and the brief, so a mistaken return to the old sentence would not be caught.
+
+The decision. Keep the check of the words as it is, add one line that holds the briefing to the writer's sentence, and correct the stale note.
+
+Build this.
+1. In `game/part2-check.mjs`, inside the block `if (has('words')) { ... }`, straight after the line that ends `"words: every reward and every discovery is the writer's or the brief's", !miss.length, miss.join(' | '));`, add one line:
+   `ok("words: the briefing gives every guess to the Forecaster", R.briefing.includes('The Forecaster guesses what might happen') && !/Florence can predict/.test(R.briefing));`
+2. In `game/PART-2-WORDS-WRITTEN.md`, under "Briefing, changed on 28 December 2026", the last sentence ("The game's `part2-check.mjs` still expects the brief's own sentence and reports this as one word fault.") is replaced by: "The game's `part2-check.mjs` accepts this sentence, because it reads this file, and since 30 December 2026 it also checks that the briefing gives every guess to the Forecaster." This is a note for builders, not a sentence a child reads. The quoted briefing in that paragraph is not touched, because the check reads it.
+3. `game/rewards-data.js` is not changed. `PART-2-PLAN.md`, line 60, still shows the brief's sentence; it is a record of the plan as it was and is left.
+
+If it does not fit. There is nothing to fit. If the new line reports a problem, the briefing in `rewards-data.js` has been changed by someone: stop and report, and do not change the sentence.
+
+Proof. `node --check game/part2-check.mjs`, then `part2-check.mjs --only=words` at 1280 by 720 into a new run folder: both lines beginning "words:" say "ok", and the run ends with no problems. No picture is needed for this item; the briefing card itself is unchanged and is already shown in `pictures/part2-stage1/` (`briefing-again`).
+
+**Item 3. Nothing else changes.**
+
+These faults from the same three sections touch Power City but live in folders that every game shares, so they belong to the agent for the shared parts and are left out here: Florence's band is empty behind the three choices and the replay question (`explorer/`; round "Part 2 stage 2", item 9 above already left it); on the Explorer Passport the white words under the map's round button are small and faint (`explorer/`). The pace, sound, read-aloud voice, movement and glow need a person and are not touched. After the release that carries items 1 and 2, the main session takes the two Power City lines out of `docs/redesign/FUTURE-UPDATES.md`; the builder does not change that file.
+
+### Checks the builder owes
+
+1. `node --check` on `levels/0-opening/level.js` and `game/part2-check.mjs`.
+2. The opening's play at 1280 by 720 and at 1366 by 768 into a new pictures folder; earlier pictures are not deleted.
+3. `part2-check.mjs --only=words` once.
+4. Plain node commands only. If a command is refused or asks for permission, stop and report; never reword it.
+
+### Words needed
+
+No new or changed sentence is needed. Item 1 reuses a word the writer has already written.
+
+| Id | Where it shows | What it must say | Limit in words |
+| --- | --- | --- | --- |
+| none | Item 1 reuses `NEEDED.colours.violet` ("Purple") from `game/PART-2-WORDS-WRITTEN.md`, unchanged, on the third colour plate of the opening | nothing new | none |

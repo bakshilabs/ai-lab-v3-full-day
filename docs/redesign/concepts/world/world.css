@@ -30,3 +30,7 @@ body[data-world-title="on"] .press-title, body[data-world-title="on"] #label, bo
 /* on the world map screen in chapter 2 the towns of chapter 1 can be pressed: the round mark is then yellow and raised, with a dark tick */
 .plates .plate.wround.tap .wr-mark { width: 38px; height: 38px; font-size: 21px; color: var(--ui-ink); background: var(--ui-sun); border: 3px solid var(--ui-ink); box-shadow: 0 4px 0 var(--ui-ink); }
 .plates .plate.wround.tap { cursor: pointer; }
+/* the one large yellow sign of an opening in chapter 2 (signs2.js): its number, its name and the word for next stand apart */
+.plates .plate.wnext { display: flex; align-items: center; gap: 9px; padding: 6px 13px 7px 7px; font: 800 19px/1 var(--ui-display); }
+.plates .plate.wnext b { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ui-ink); color: #fff; font: 800 17px/1 var(--ui-display); }
+.plates .plate.wnext em { font: 800 15px/1 var(--ui-display); font-style: normal; padding: 4px 8px 5px; border-radius: 999px; background: var(--ui-ink); color: #fff; }

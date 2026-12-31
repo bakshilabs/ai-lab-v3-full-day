@@ -237,3 +237,25 @@ The section "Part 2 stage 3" of `PROUD-PLAN.md` was carried out on 29 December 2
 7. **The proof.** Crane Scheduler's own script and the closing's own script ran alone (`p2s3r1-play` in each level's pictures). The whole game was played once with `play.mjs` at 1280 by 720 in two runs, levels 0 to 2 and levels 3 to 6 with the ending (`pictures/p2s3r1-j02` and `-j36`), with no problems, no page errors and no missing files. The glow was left out. The changed places were pictured at both sizes and not played whole at 1366 by 768. The levels' own checks still list overlaps and figure sizes in screens that this work did not change. The things they found that are not such overlaps are three first actions of the closing that came after 41 to 45 seconds on this slow machine. `part2-check.mjs` gave 0 problems, and `sim-check.mjs`, both `words-check.mjs` and `done-agree.mjs` passed.
 
 The pictures are in `pictures/part2-stage3-r1/` (`sheet.jpg`), and not in the folder named in the plan. The pace of the 20 seconds, the beat's movement, the ticks and the voice need a person on a classroom laptop.
+
+## Small faults carried out (30 December 2026)
+
+The section "Small faults: repair plan (30 December 2026)" of `PROUD-PLAN.md` was carried out. The two new sentences are copied without a change from "Small faults additions" in `PART-2-WORDS-WRITTEN.md`. No shared file was changed.
+
+1. **Hand-off Debugger, the tries and the two buttons: done** with the first values. The earlier tries stand first, and "Change it again" and "Keep this change" share one row beneath them, 18 pixels clear. With three tries the cards are narrow, so their words take eight lines and the band is higher. While the pointer rests on "Keep this change", the button lifts and its turning outline comes close to the third card without touching it. The level's `play.mjs` checks the space of 10 pixels on every result, and it takes `--q=plain` as the script of Crane Scheduler does.
+2. **Crane Scheduler, the paused sentence after an hour: done.** The sentence comes back under the news of the hour. Where the news already fills four lines, as at low water, the news stays alone. If a card is open when the hour ends, the sentence is left out, as the plan's fallback says; the grey ring and "Carry on" still show that the port is paused. The level's `play.mjs` checks both cases.
+3. **Port Builder, one sentence for each place of "Look around": done.** Both new sentences take two lines. `creative-play.mjs` checks the sentence at each place, by day and by night. `part2-check.mjs` never reads that sentence, so it was not changed.
+4. **The speaker button's two bars: not done,** as the plan decided. It belongs to `explorer/speak.js`.
+5. **The overlaps that the checks still name: not done,** as the plan decided. The checks stay.
+
+The pictures are in `pictures/small-faults-r1/` (`sheet.jpg`), and not in the folder named in the plan, as the builder was told.
+
+**What was played**, in the cloud copy, at 1280 by 720 and with the glow left out. The machine was shared and short of memory, so the browser was stopped many times and those plays were run again. To make them possible, a loader outside the repository drew the picture only when a screenshot was taken; the clicks, the times and the rules were the game's own.
+
+- The own script of Hand-off Debugger ran whole (`small-faults-r1-t4786224` in the level's pictures). It still lists the four overlaps that the plan leaves: the panel over the spanner twice, and the job tag over a hook and over a bubble.
+- The own script of Crane Scheduler ran whole (`small-faults-r1-t8163564`). It still lists the one overlap that the plan leaves: the strip and two rings.
+- `creative-play.mjs` (`creative-t8947616`) and `part2-check.mjs` (`check-t5853761`) gave 0 problems.
+- The joined game was played in seven runs, one for each level from 0 to 6, and not in one sitting. Each run began from the saved record of an earlier whole play, so the record was not carried from run to run. The runs are `whole-L0-t1701645`, `whole-L1-t4225018`, `whole-L2-t6566913`, `whole-L3-t9819072`, `whole-L4-t2357661`, `whole-L5-t8465869` and `whole-L6-t9846665`, each with no problems and no missing files.
+- All of these had 0 page errors. `sim-check.mjs`, both `words-check.mjs`, `build-sim-check.mjs` and `done-agree.mjs` passed.
+
+At 1366 by 768 only the repaired places were pictured, also with 0 page errors. The other folders with these names hold runs that were stopped for lack of memory and can be deleted. The `state` files in `pictures/` were put back as they were. Sound, smooth movement and glow need a person on a classroom laptop.

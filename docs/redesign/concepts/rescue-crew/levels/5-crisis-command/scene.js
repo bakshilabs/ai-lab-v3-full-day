@@ -43,6 +43,11 @@ export function makeScene() {
   // ---- the wall clocks: the Map Room's is on its back wall; the Call Room, the bays and the deck get one each, so that every room view has a clock -
   const clockAt = (x, y, z, w = 1.0) => { const c = digitalClock(w, w * 0.375); c.mesh.position.set(x, y, z); S.root.add(c.mesh); S.clocks.push(c); return c; };
   clockAt(-6.15, 2.85, -3.32); clockAt(6.4, 2.75, -3.32); clockAt(8.4, F + 0.62, -3.2, 0.9);
+  // a clock that can be read in the Map Room's own picture, on a post beside the Snow Table: PROUD-PLAN.md, "Small faults", item 2. The bays have none of their
+  // own: both places given for one were cut by the partition (../../game/NOTES.md, "Small faults carried out")
+  const roomClocks = new THREE.Group(); S.root.add(roomClocks);
+  { const box = (w, h, d, x, y, z, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); roomClocks.add(m); };
+    roomClocks.add(clockAt(-2.6, F + 1.33, -0.9, 0.6).mesh); box(0.72, 0.35, 0.04, -2.6, F + 1.33, -0.93, '#f4f2ec'); box(0.08, 1.2, 0.08, -2.6, F + 0.6, -0.93, '#2a2a30'); }
 
   // ---- the Snow Table's two pieces: the plough's piece just back from Hillside Lane, and Captain Ife's striped barrier on Farm Lane at the Ford --
   const T = S.snowTable, tRoot = T.root;
@@ -126,7 +131,7 @@ export function makeScene() {
   // ---- the light of the evening, and the things that change in the valley ----------------------------------------------------------------------------
   let snowman = { on: false, hat: 'plain' };
   const X = {
-    s, V, P, S, st, CAMS, HOME, TALLY, PAD, BAY, IFE_TOWER, barrier, piece, where, setVehicle, vehicleHome,
+    s, V, P, S, st, CAMS, HOME, TALLY, PAD, BAY, IFE_TOWER, barrier, piece, roomClocks, where, setVehicle, vehicleHome,
     centre(c = CAMS.station) { V.setCentre([(c.eye[0] + c.at[0]) / 2, (c.eye[2] + c.at[2]) / 2], 24); },
     // the time on every clock, and the light: grey dusk at 15:30 to deep blue evening at 17:00
     setTime(min, _, warn) { const h = min / 60; V.setHour(h); S.setTime(Math.floor(min / 60), min % 60, warn); },

@@ -46,7 +46,7 @@ export const LEVELS = [
 ];
 
 // ---- the words (placeholders) ----------------------------------------------------------------------------------------------------------------
-// breakLine is from the approved sample words for Eco Town in docs/redesign/wireframes-data.js (town 0), copied on 24 Nov 2026.
+// breakLine is from the approved sample words for Eco Town in docs/redesign/wireframes-data.js (town 0), copied on 24 Nov 2026. Its second sentence ("The next town opens next week.") was taken away on 30 Dec 2026, because every town is open now.
 // The other words were written for this trial only. None of them is the game's final text.
 const W = {
   label: 'This is a trial game. Its words are placeholders.', title: 'Eco Town', sub: 'Plan a town with Florence',
@@ -59,7 +59,7 @@ const W = {
   musicOn: 'Music on', musicOff: 'Music off',
   reset: 'Start a new town',
   endT: 'Eco Town is planned', endSay: ['It is evening in Eco Town, and every window is lit.', 'You planned this town with me, one place at a time.'], next: 'Next',
-  breakLine: 'It is time for a break. The next town opens next week.',
+  breakLine: 'It is time for a break.',
   // the Mission Debrief and Florence's three questions: the plan's placeholders, word for word (docs/redesign/DEBRIEF-AND-QUIZ.md, 7 Dec 2026)
   debriefSay: 'Here is your mission debrief. It shows what happened, and what you did.', threeQ: "Florence's three questions",
   qLead: 'I have three questions about today. There is no score. If you are not sure, press “Give me a hint”.',   // QUIZ-WORDS.md item 4 (10 Dec 2026)
@@ -101,7 +101,7 @@ const titleHtml = `${esc(W.title)}<small>${esc(W.sub)}</small>`;
 
 // the signs over the six places. A sign can be clicked to play its level, whether it is done or not
 function signs() { const n = nextOf(); town.signs = town.signs || LEVELS.map((_, i) => { const p = plate(town, '', town.signAt(i, false), 'lv'); p.el.onclick = () => { if (town.open) open(i); }; return p; });
-  town.signs.forEach((p, i) => { const d = shown.has(i), nx = i === n && town.open; const at = town.signAt(i, d); if (n < 0 && (i === 3 || i === 4)) at[1] -= 0.9; /* the finished map has four small buttons at the top right, and these two signs keep clear of them */ p.pos.set(...at); p.el.className = `plate lv${d ? ' is-done' : ''}${nx ? ' tap' : ''}${town.open ? '' : ' off'}`;   /* the big button in the band is the one next press (owner, 8 Dec 2026: only one thing turns), so the sign is not marked next */ if (town.open) p.el.dataset.pressable = ''; else delete p.el.dataset.pressable;
+  town.signs.forEach((p, i) => { const d = shown.has(i), nx = i === n && town.open; const at = town.signAt(i, d); if (d && (i === 3 || i === 4)) at[1] -= 0.9; /* the map has small buttons at the top right, and these two signs keep clear of them once their places are built */ p.pos.set(...at); p.el.className = `plate lv${d ? ' is-done' : ''}${nx ? ' tap' : ''}${town.open ? '' : ' off'}`;   /* the big button in the band is the one next press (owner, 8 Dec 2026: only one thing turns), so the sign is not marked next */ if (town.open) p.el.dataset.pressable = ''; else delete p.el.dataset.pressable;
     p.el.innerHTML = `<b class="n">${i + 1}</b><span>${esc(LEVELS[i].name)}${d ? `<small>${esc(W.done)}</small>` : nx ? `<small>${esc(W.here)}</small>` : ''}</span>${d ? '<i class="mark g">✓</i>' : ''}`; });
   if (town.lureNext) town.lureNext(town.open ? n : -1); }
 // Florence's band on the start page: what she says, and one big yellow button to start or carry on

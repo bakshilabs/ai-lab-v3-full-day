@@ -227,6 +227,8 @@ async function openBook() {
 function showDebrief() {
   if (notesEl) notesEl.hidden = true;
   if (!ST.board) { ST.board = board({ title: W.debriefTitle, frame, columns: debriefColumns(), cls: 'lh-board' });
+    // the note under the trade-off cards: each of its two sentences stands under its own card, clear of the book's fold (PROUD-PLAN.md, "Small faults", item 4)
+    { const note = ST.board.el.querySelector('.dq-col[data-col="tradeoff"] .dq-note'), i = note ? note.textContent.indexOf('. ') : -1; if (i > 0) { const t = note.textContent; note.replaceChildren(el('span', '', t.slice(0, i + 1)), ' ', el('span', '', t.slice(i + 2))); } }
     ST.board.el.addEventListener('click', (e) => { const c = e.target.closest('.dq-card'); if (!c || c.classList.contains('is-empty')) return; decide(); stepForward(CARD_WHO(c.dataset.card)); SOUND.rustle(); }, true); }
   ST.board.el.hidden = false; ST.page = 'debrief'; say([W.intro]);
   left.replaceChildren(btn(W.notesBtn, 'sun lh-small lh-turn', () => { acted(); showNotes(); }));

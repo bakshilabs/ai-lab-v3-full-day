@@ -50,7 +50,8 @@
 .nm-card .cbody svg { display: block; }
 .nm-card .tape { inset: 10px -6px; }
 .nm-card.taped { filter: saturate(.6); }
-.nm-card.lifted { transform: translateY(-120px) scale(1.9); z-index: 9; box-shadow: 0 5px 0 #0f141c, 0 26px 40px rgba(0, 0, 0, .5); }
+/* (small faults, item 4) !important: an opened card is large at once, also under the pointer or while it is pressed (the rules of .nm-ring) */
+.nm-card.lifted { transform: translateY(-120px) scale(1.9) !important; z-index: 9; box-shadow: 0 5px 0 #0f141c, 0 26px 40px rgba(0, 0, 0, .5); }
 .nm-card .clip { position: absolute; right: -10px; top: -16px; }
 .nm-card .slip { display: block; width: 90px; padding: 4px 6px; background: #ffe2d6; color: #7a1d0a; border: 2px solid #7a1d0a; transform: rotate(6deg); font: 800 11px/1.15 var(--ui-body, system-ui, sans-serif); font-style: normal; }
 .btn.nm-y { background: var(--ui-sun, #ffd257); color: #1f2a44; }
@@ -130,4 +131,4 @@
 /* a card opened from the panel is drawn at 1.9 times its size; its speaker button keeps the size it has everywhere else */
 .nm-card.lifted > .spk-corner { left: -11px; top: -11px; transform: scale(.526); transform-origin: 0 0; }
 /* (Part 2, stage 3 review) the opened route plan stands at the right end of the panel: it moves left so that its right edge is 12 pixels inside the picture */
-.nm-card.lifted[data-thing="routePlan"]:not(:hover) { translate: -27px 0; }
+.nm-card.lifted[data-thing="routePlan"] { translate: -27px 0; }

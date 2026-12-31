@@ -1052,3 +1052,111 @@ For the writer. Each is for My Nature Reserve (`my-reserve/words.js`), written t
 
 1. Item 1 changes what a click on a trail camera does: the child first looks through the camera and then chooses when to take the photograph. The plan the stage was built from has the click take the photograph at once. I recommend the change, because it is the only place where a child can watch an animal close up.
 2. Nobody has seen the reserve move or heard it. Whether the animals' movements are charming enough to watch for a minute at a time can only be judged by playing it on a machine with a graphics card.
+
+---
+
+# Small faults: repair plan (30 December 2026)
+
+(Written by a design agent who did not build the game. It covers every fault of Wildlife Detective in the first three sections of `docs/redesign/FUTURE-UPDATES.md` that lives in this game's own files. It was judged from the code, from `pictures/part2-stage2-r1/sheet.jpg` and seven pictures at full size, and from one test picture of the postcard that was rendered for item 5. Nothing was played. Movement, sound, the voice and glow were not judged and nothing here tries to repair them.)
+
+## Rules for the builder
+
+- Files are given from `docs/redesign/concepts/wildlife-detective/`. Change only the files that an item names.
+- The builder writes and rewords no sentence that a child reads. The one changed sentence is in "Words needed" and comes from the writer. Item 4 waits for it.
+- Florence is never wrong, mouse only, yellow only on things that can be pressed, and no word is shortened to fit.
+- Every proof is a picture at 1280 by 720, and at 1366 by 768 where the item says so, in a new folder `game/pictures/small-faults/`. Nothing in an older folder is deleted.
+- A reserve that a child has already saved (`wildlife.creative.v1`) must open unchanged except for the new stump of item 1.
+
+## 1. My Nature Reserve: the owl perches above the camera's view
+
+The fault: the owl perches 6.3 units up, in the tops of its trees. A trail camera's eye is 3.2 units up and looks down at the place, so the top edge of its picture is about 5 units up, and the owl is never in a photograph (`pictures/part2-stage2-r1/items-1280/through-L3-owl.jpg`).
+
+The decision: the owl comes down to the camera, the camera does not tilt up into the leaves. Every "Trees" home gets a low stump at its front, and that stump is the owl's perch.
+
+- **`my-reserve/homes.js`, `buildHome`, the branch `kind === 'trees'`.** Add one stump in front of the two hazels, on the side that the child looks from: a block 0.9 wide, 0.5 high and 0.9 deep in `#6e533c` with the top `#8d6d50`, and one patch of moss on its side (0.3 wide, 0.25 high, 0.06 deep, `#4b8b44`, at 0.46 in front of the block's middle). It stands at 2.4 units west and 0.3 units south of the middle of the place (`x - 2.4`, `z + 0.3`), on the ground at that spot, turned by 0.3. Build it with the same `solid(...)` call as the log pile, so that it belongs to the home's group and comes and goes with it. Export the place as `export const STUMP = [-2.4, 0.3, 0.5]` (west, south, height) so that `lives.js` uses the same numbers.
+- **The stump answers the pointer** as the log pile's blocks do (the small shake of line 42, on the stump's own group). If the aliveness only finds an answer on the home's whole group, leave the stump still and say so in the notes.
+- **`my-reserve/lives.js`, `perch`, the owl's line.** The owl's perch becomes the top of the stump: `[p[0] + STUMP[0], ground(p[0] + STUMP[0], p[1] + STUMP[1]) + STUMP[2], p[1] + STUMP[1]]`. The owl must stand on the stump's top, neither sunk into it nor more than 0.05 above it; correct the height by the owl's own measure if it does not. `home` (where the owl sleeps by day, inside the trees) stays as it is.
+- **`my-reserve/lives.js`, `DO.owl`.** The rest on the perch after the head turn changes from `rest(5)` to `rest(8)`, so that the owl is on its stump for more than half of each round. Its flight round the pool stays as it is.
+- **`my-reserve/studio.js`, `midOf`.** At night, at a place whose home is "Trees", the camera looks at a point 1.5 units above the ground and not 0.9 (`S.w.night && S.w.plots[id] === 'trees' ? 1.5 : 0.9`). By day and at every other place it stays 0.9. `eyeOf` is not changed.
+
+Tuning, in this order, and only if the proof fails: (a) if the owl's box comes within 16 pixels of the top of the picture at any place, raise 1.5 by steps of 0.3 to at most 2.4; (b) if it still does, lower the stump from 0.5 to 0.3; (c) if a tree trunk hides more than a third of the owl at a place, move the stump for every place by 0.4 at a time towards `z + 1.1`, never nearer than 1.8 to the middle. Report the values kept.
+
+Proof: with "Trees" on each of the six land places in turn, the owl let in and the night on, look through that place's camera and step the reserve until the owl stands on the stump (`window.studio.animal('owl')`, not flying). Six pictures at 1280 by 720 and the one of L3 at 1366 by 768. In each the owl's whole box is inside the picture above Florence's band, at least 16 pixels from the top, and at least 90 pixels tall at 1280. One picture of the wide view at night with the owl on its stump, plain to find. One picture through L3 by day with the deer there, to show that the day view has not changed.
+
+## 2. My Nature Reserve: by day no animal comes near three camera places
+
+The three places in the sample world are the log pile (L5), the sandy bank (L6) and the second gravel shallows (W3). They are three different cases and get three different answers.
+
+- **The sandy bank: repair.** The kingfisher nests in the bank, but when perch posts stand in the reserve it sits only on a post, so the bank that the child made for it stays empty. In `my-reserve/lives.js`, `DO.kingfisher`, the bird takes its two perches by turns: the first round on `perch(q)` as now, the next on the top of its bank (`[p[0] - 0.2, ground(p[0], p[1]) + 2.28, p[1] - 0.4]` with `p = PLOTS[q.at[0]]`, the same point that `perch` already gives when there are no posts), and so on. Its dive at the gravel stays as it is. With no posts both perches are the bank, as today.
+- **The log pile: leave it.** The fox, the badger and the otter are the log pile's animals and all three come out at night. An empty log pile by day is true, and it is the reserve's own lesson; Florence's sentence for an empty picture already says that animals come and go, some by day and some by night. Adding a day animal there would need a new animal and new words.
+- **The second gravel shallows: leave it.** An animal lives at the nearest pair of its homes, so a second home of the same kind adds no animal. The camera there shows the home and, as built, Florence does not say that no animal is here when one can be seen farther off. Nothing false is said.
+
+Fallback for the bank: if the flight from the far gravel to the bank passes through the Hide or takes longer than five seconds in the sample world, the bird uses the bank only when the bank stands within 30 units of its gravel, and the builder reports it.
+
+Proof: the sample world by day, looking through the camera of L6, stepped until the kingfisher sits on the bank: one picture at 1280 by 720 with the bird whole in the picture and Florence saying `C-say-camera`. One picture through L5 by day with `C-say-camera-empty`, unchanged.
+
+## 3. My Nature Reserve: the night photograph shows no clear animal
+
+The fault is in the play script and not in the game. `game/creative-play.mjs` drags its camera to the perch posts (W4) and takes its night photograph there, where nothing that is awake lives, so the picture shows posts and water. The empty picture is true to a trail camera and the game stays as it is.
+
+- **`game/creative-play.mjs`, the part headed "night".** After the check "the camera is dragged to W4" and before `light()`, put the third camera down at L3 in the same way as the camera at L2 was put down (the tool, then `spot('cam', 'L3')`, with the same second try), and check that the cameras are `W1,W4,L3`. At night replace `lookIn('W4')` by `lookIn('L3')`, then step the reserve ten steps at a time, at most forty times, until `window.studio.animal('owl')` is shown, is not flying and lies inside the picture; then take the two photographs as now. The count of two photographs in the album stays.
+- If the owl is not on its stump after forty tries, the script says so as a failed check and takes the picture anyway. It must never wait without end.
+- `play.mjs`, `careless.mjs` and `part2-check.mjs` are not changed.
+
+Proof: `creative-play.mjs` at 1280 by 720 and at 1366 by 768 with no failed check, and its pictures `through-the-camera-by-night` and `a-photograph-by-night` with the owl plain to name at the album's size (220 pixels wide). This item is done after item 1.
+
+## 4. The third question shows Buoy 3 with five lamps, and level 3 shows none
+
+The decision: the lamps go from the question; they are not added to level 3. Nowhere in the game does a buoy have lamps: Rain on the River shows Buoy 3's answer as the one word "Good", and the Case Board holds the card with `lamps: 0`. The plan for the question took for granted that level 3 showed five lamps, which it never did. A question must show the evidence as the child met it.
+
+- **`levels/7-the-river-at-dawn/closing-debrief.js`, the evidence of question 3 (`ev3`).** The slip under the buoy's picture becomes `<span class="wd-slip"><b>Buoy 3:</b> Good.</span>`, without the span of lamps. The picture, the caption, the child's tube and the three answers stay as they are.
+- **The same file, `hint3[1]`.** The hint after the second answer speaks today of lamps, which will no longer be on the screen. It is replaced by the writer's new sentence `Q3-hint-b` (see "Words needed"). `hint3[0]`, `clue3`, `yes3` and the three sentences about what the child did are not changed.
+- **`levels/7-the-river-at-dawn/closing-debrief.css`.** If the slip had room kept for the lamps (a least width, or a gap after the full stop), take it out so that the slip closes round its two words. The slip is not a button and keeps no yellow.
+- If `quiz-check.mjs` in the same folder or `game/part2-check.mjs` looks for lamps or for the old hint in question 3, change that check to the new slip and the new sentence.
+
+Fallback: both changes are made together or not at all. Until the writer's sentence is there, the question stays exactly as it is, because lamps that are spoken of but not shown would be worse than lamps that level 3 did not show.
+
+Proof: `quiz-check.mjs` for question 3 at both sizes: the question as it opens, after the second answer (the new hint showing), and after the answer Florence meant. No lamps anywhere on the screen of question 3, nothing cut and nothing overlapping. Question 1 keeps its lamps and is pictured once to show that.
+
+## 5. The postcard's kingfisher stands left of the middle
+
+The fault: the plan asked for the kingfisher in the upper right third, and from the plan's camera its post at `[-9, 12]` stands left of the middle, small (about 50 pixels) and dark against dark trees. The plan's "upper" cannot be had: a post that reached the upper third from this low eye would be nearly four units tall. The decision is the right-hand side at the height of the water.
+
+- **`game/rewards/shoot.js`, `postcard`.** The default of `post` changes from `'-9,12'` to `'-15,17.4,1.3'`. Nothing else in the scene changes: the people, the otters, the heron, the ring and the camera stay.
+- This was proved with one test picture on 30 December 2026 (`shoot.html?shot=postcard&post=-15,17.4,1.3`, 1120 by 720): the kingfisher stands at about three quarters across and just above the middle, about 85 pixels tall, bright against the silver water, with clear water between it and the right-hand cub (about 30 pixels) and between it and the heron (about 60 pixels). Its post touches no otter.
+- **Make the two pictures again** from `docs/redesign/concepts/explorer/art/`, with the commands that made them: `shoot.mjs` with the page `concepts/wildlife-detective/game/rewards/shoot.html?shot=postcard` to `game/rewards/postcard.jpg` at 1120 by 720, and then `shoot.mjs` from `postcard.jpg` to `postcard-s.jpg` at 336 by 216. `cover-s.jpg`, `fact.jpg`, `badge.png` and `invite.jpg` are not made again.
+- Nothing under `explorer/` is edited. If the Passport's list keeps a size or a mark of `postcard-s.jpg` (`ready.mjs`), the builder reports that it must be made again by whoever keeps the shared parts.
+
+Fallback: if the new picture differs from the test (a lily pad on the post, the heron touched), move the post by 0.4 at a time towards `-15.4, 17.0` and report the place kept.
+
+Proof: `postcard.jpg` and `postcard-s.jpg` side by side with the old ones, and the reveal of the postcard in the game at 1280 by 720, where the title and the buttons cover neither the kingfisher nor the otters.
+
+## 6. Rain on the River: the scientist's speech box and the row of temperatures
+
+Leave the speech box as it is. The release check of 28 December said that the box covers the left end of the row of temperatures. In its own picture (`docs/redesign/part-2-join/release-check/a/wildlife-detective/play/042-rain-result.jpg`) the box ends about 20 pixels to the left of the first "14°", which is whole; the repair of 7 December that slides the box clear is working. What spoils that corner is the black blotch of item 7.
+
+One thing in that picture is worth a look and no more: under the first "14°" a second, cut mark like the top of a "1" can be seen. In `levels/3-rain-on-the-river/level.js`, at the result step, count the `.plate.cap` elements that are shown and the tubes that stand in the rack. If there are more marks than tubes (a tube taken twice at the same place, or the bench bottle's mark not hidden), hide every mark but the newest for each place of the rack. If the counts agree, change nothing and say so.
+
+Proof: the result picture of level 3 after "Take another sample" has been used once at the Upper Riffle: one temperature over each tube and none behind another.
+
+## 7. The water's black blotches under software 3D
+
+Leave it. The blotches are drawn by this machine's software 3D with glow on, and older pictures from a computer with a graphics card do not have them. Nobody can judge or repair them here; a person must look at the water once on a real graphics card. It stays in `docs/redesign/FUTURE-UPDATES.md` under the things only a person can judge.
+
+## Checks the builder owes at the end
+
+`game/creative-play.mjs` at both sizes, `levels/7-the-river-at-dawn/quiz-check.mjs` for question 3, and one contact sheet of `game/pictures/small-faults/`. The end of the game from level 5 is played once at 1280 by 720 only if item 4 was built.
+
+## Not this game's files
+
+These faults were seen in Wildlife Detective but live in shared folders, and are left for whoever repairs those: Florence's band is empty behind the three choices and behind the replay question (`explorer/`); the white words under the map's round button are small and faint in the Passport (`explorer/`).
+
+## Words needed
+
+| Id | Where it shows | What it must say | Limit |
+|---|---|---|---|
+| `Q3-hint-b` (changed) | Florence, in the third of her three questions, after the child clicks "Believe the one that sounds more sure". It takes the place of "The lamps show how sure a machine is. They do not show whether it is right." | That an answer which sounds sure is still not shown to be right, said without the word "lamps", because no lamps are on this screen. It names no fault of the child's. The writer may reuse, unchanged, the sentence already in the game's last line, "A machine’s answer is a guess, even when it is very sure.", if it serves. | 20 words |
+
+## Questions for the owner
+
+None. Item 4 changes what one question shows; if the owner would rather that buoys had lamps in Rain on the River and on the Case Board, that is a larger change to two levels and was not chosen here.

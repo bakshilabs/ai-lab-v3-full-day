@@ -636,3 +636,108 @@ For the Sonnet writer, to be added to `PART-2-WORDS-WRITTEN.md`. No sentence may
 
 - Checked in pictures: the live drill told, an alarm, each result, the result of all three and an alarm run again; the hatch warning held, the panel and the camera opened, Zara's answer, a pinned decision, the wait, Go, No-Go and the next morning; the third question asked and answered; the speaker buttons of the opening, Engine Fire, Shake Test, Navigation Malfunction, the closing and the Evidence Wall on the sheet.
 - Not checked: sound and the voice, the pace of the three alarms for a child who reads slowly, movement, the `--careless`, `--back` and `--questions` routes, and anything on the built site. The values in items 2, 8 and 9 are first values on paper; look at their pictures before anything else.
+
+---
+
+## Small faults: repair plan (30 December 2026)
+
+Written by a design agent who did not build Rocket Base. It covers every fault of Rocket Base in the first three sections of `docs/redesign/FUTURE-UPDATES.md` that lives in this game's own files. It was judged from the code, from the pictures in `pictures/part2-stage3-r1/` and `pictures/part2-stage2-r1/`, and from two small test renders of my own (the pad camera and the mark under the rocket; they are described in items 1 and 6). Pace, sound, the voice, movement and glow were not judged and are not repaired here.
+
+The builder makes no design decision and writes no sentence. Where an item cannot be done as written, the builder uses the fallback, and if that fails too, leaves the item and says so in `NOTES.md` under "Small faults carried out". New pictures go to a new folder `pictures/small-faults/`, at 1280 by 720 and at 1366 by 768, with one contact sheet. No earlier picture folder is deleted or written over.
+
+### 1. The pad camera shows the hatch large, and the hatch can be told from the hull
+
+The fault is not only the size. The hatch is a pale grey plate on a pale grey hull, so even large it can hardly be seen, and the round shape a child takes for the hatch is the mission patch. My test render showed that a dark edge round the plate makes it plain at once, in the large picture and on the small screen in the room.
+
+File `../levels/5-t-minus-60/scene.js`, the pad camera (the lines beginning `const PADCAM` and `export function padPicture`).
+
+- The default of `PADCAM` changes from `[-0.2, 1, 5.8, 40]` to `[-0.2, 0.9, 4.5, 36]`.
+- In `padPicture`, the camera looks at `(at.x - 0.4 * k, at.y + 0.5 * k, at.z)` in place of `(at.x - 0.5 * k, at.y - 0.1 * k, at.z)`.
+- In `padPicture`, just before `renderer.render`, add a frame to the hatch for this one picture and take it away again where the lamp is taken away: `new THREE.Mesh(new THREE.BoxGeometry(1.62, 1.82, 0.1), mat('#1f2a44', { rough: 0.5 }))`, at `(0, 0, 0.1)`, added to `K.parts.hatch.inner`. The frame is ink, never amber or yellow. The base's rocket (`../base/rocket.js`) is not changed, so no other level changes.
+
+Decision: the round mission patch is not the hatch and does not have to be whole. With these values only its top shows as an arc at the lower edge, which is right for a camera that is pointed at the hatch.
+
+Fallback: if the teal crew arm leaves the picture or a window is cut by the top edge, use `[-0.2, 0.9, 4.8, 36]` with the same place to look at. If that fails as well, keep the first values and add only the frame.
+
+Proof: `32-nogo-camera` and `09-camera` taken again at both sizes show the square hatch whole inside a dark frame at a little over half the height of the opened picture, with both round windows above it and the teal crew arm at the left; the small screen in the room shows the same picture and the dark square can be seen in it. `play.mjs --hatch-wait` of the level passes.
+
+### 2. The ring round Tick's checklist no longer clips "Tested to here"
+
+File `../levels/5-t-minus-60/level.js`, in the one line of the placing function where `LOOKR.tick` is placed (line 299), for a hatch morning: `placeDesign(LOOKR.tick, 894, 307)` in place of `894, 302`, and `style.height = '137px'` in place of `'142px'`. The width, the lower edge and the wind morning's oval ring stay exactly as they are. The words "Tested to here" end at about 300 in the design's measure, and the ring's outer edge is then at 305.
+
+Left alone: the ring's right edge lies over the lamp beside "Weather". The lamp stands behind the corner of the paper, so no ring round the paper can miss it.
+
+Fallback: `894, 309` and `'135px'`. If the ring then covers the first printed line of the paper, go back to 307 and say so.
+
+Proof: `08-tick-ring` taken again at both sizes shows every letter of "Tested to here" whole, with sky-blue panel between the words and the ring, and the ring still round the whole paper.
+
+### 3. "All six games finished" is shown only when it is true
+
+Files `../levels/6-closing/level.js` and `../levels/6-closing/scene.js`. No shared file is changed; `worldState` is only read.
+
+- In `level.js`, import `worldState` from `../../../world/state.js`. Make one list, `const done2 = [...new Set([...worldState(null, { chapter: 2 }).done, 'rock'])]`, and `const allSix = ['fest', 'inv', 'surp', 'port', 'resc', 'rock'].every((id) => done2.includes(id))`. Work it out when step 8 begins, not when the page loads.
+- Where `chapterEl` is filled: when `allSix` is true it is as now; when it is false the `<span>` with `WD.allSix` is left out, so the picture carries only "Chapter 2: Bring the City to Life". No sentence takes its place.
+- In `scene.js`, `makeWorld(done = ALL)` and `showWorld(done)` take the list of finished games, and `makeWorld` gives it to `buildWorld` in place of `ALL`; every call of `showWorld` and `makeWorld` in `level.js` passes `done2`, the `at=up` shortcut included. So the world far below shows the same places finished as the world map that follows "Finish".
+
+Decision: a child who came to Rocket Base without the other five games still sees the whole world and the chapter's name, and is told nothing that is not so. Florence's last sentence stands as written.
+
+Fallback: if `buildWorld` with a shorter list shows a sign, a marker or a word that the closing should not have (for example "Next" on a town), give it `ALL` as before and keep only the change to the words.
+
+Proof: two pictures of the world far below at 1366 by 768, both from the closing's `play.mjs` with its world step. One with `?worlddone=fest,inv,surp,port,resc` in the address shows both lines. One with `?worlddone=` (nothing finished) shows the chapter's name alone, and the picture of the world map after "Finish" in that same run shows the same towns finished.
+
+### 4. Navigation Malfunction: an opened card grows at once, under the pointer too
+
+File `../levels/3-navigation-malfunction/level.css`.
+
+- Line 53, `.nm-card.lifted`: the transform becomes `transform: translateY(-120px) scale(1.9) !important;`. The rules for a ring under the pointer and for a ring being pressed then no longer win over it.
+- Line 133: `.nm-card.lifted[data-thing="routePlan"]:not(:hover)` becomes `.nm-card.lifted[data-thing="routePlan"]`, so the route plan keeps its 12 pixels from the right edge while the pointer is on it.
+
+Fallback: if `!important` disturbs the card's way back down when it is closed, write the rule as `.nm-layer .nm-card.nm-card.lifted, .nm-layer .nm-card.nm-card.lifted:hover:not(:disabled), .nm-layer .nm-card.nm-card.lifted:active:not(:disabled)` without `!important`.
+
+Proof: `12a-wind-map` and `12b-route-plan` taken again with the pointer left resting on the card after the click (the script must not move the mouse away) show each card large, and the route plan whole inside the picture at 1280 by 720. A second click on the large card still closes it.
+
+### 5. T-Minus 60: the small "No-Go" card stays on one line
+
+File `../levels/5-t-minus-60/level.css`, `.tm-dec` (line 47): `width: 58px` becomes `min-width: 58px; width: auto;`, the padding becomes `2px 6px`, and `white-space: nowrap;` is added. "Go" and "Wait" keep their 58 pixels; only "No-Go" grows, to about 72.
+
+Fallback: if a row of five cards passes the right edge of the Evidence Wall, change the gap of `.tm-row` from 5 to 3 pixels. Never make the words smaller.
+
+Left alone: the strip of small cards lies over two lines of the Navigation Malfunction card. That was so before, the card can still be opened, and moving the strip is a new arrangement and not a repair.
+
+Proof: `42-result` of `play.mjs --hatch-wait` (a No-Go morning) taken again shows the time whole above "No-Go" on one line, and the dashed edge round the card closed on all four sides.
+
+### 6. Flight Playground: the mark under the rocket stands up, so it is seen over grass
+
+The child's eye is almost level with the ground, so a flat mark is a line a few pixels high, and over the grass it is nothing. My test render showed that an upright, flattened oval at the same place is seen over the grass, the flowers and the sand, and still looks like a shadow lying on the ground.
+
+File `../levels/7-rocket-playground/scene.js`, the mesh `shade` and the function `under`.
+
+- `shade` no longer lies flat: remove `shade.rotation.x = -Math.PI / 2`. Its opacity changes from 0.4 to 0.62. `depthTest: false` and `depthWrite: false` stay.
+- In `under(x, show, height)`: with `k = 1 - 0.5 * Math.min(1, Math.max(0, height) / 9)`, set `shade.scale.set(k, 0.26 * k, 1)` and `shade.position.set(x, floor(x).y + 0.24 * k, PZ)`. On the sea this puts it on the water, as now.
+
+It is dark ink, has no outline and does not move by itself, so it does not look like something to press.
+
+Fallback: if the oval hides the pad's ring while the rocket is over the pad, do not show it while `floor(x).kind` is `'pad'` or `'raft'`; the glowing ring already tells the child. If the oval cannot be seen over the grass at 1280 by 720, raise the opacity to 0.75 and change nothing else.
+
+Proof: three pictures from the `review` part of the level's `play.mjs` at 1366 by 768 and one at 1280 by 720: the rocket in the air over the grass, over the sand and over the sea, each with a dark oval about 30 to 50 pixels wide on the ground straight under the rocket. `flight-check.mjs` is run again and its numbers are unchanged, because `flight.js` is not touched.
+
+### 7. Checks the builder owes
+
+Run, with plain node commands, each at 1280 by 720: Navigation Malfunction's sample, T-Minus 60's sample and `--hatch-wait`, the closing's sample, the playground's `play.mjs`, and `part2-check.mjs`. If `part2-check.mjs` or a play script compares the pad camera, the ring's place or the closing's words with the old values, bring the script into line and say so. Take the proof pictures of items 1, 2, 3 and 6 at 1366 by 768 as well. Say in `NOTES.md` what passed and what was left.
+
+### Left as it is, with the reason
+
+- **The opening map's sign reads "12Rocket BaseNext".** The sign is made by the shared world module, not by this game.
+- **Florence's band is empty behind the three choices and the replay question.** This is in the shared explorer parts and is the same in every game.
+- **The pace of the live drill and of the clocks, the read-aloud voice, sound and movement** need a person on a laptop.
+
+### Words needed
+
+| Id | Where it shows | What it must say | Limit in words |
+|---|---|---|---|
+| none | | Every item uses sentences that are already in the game, unchanged. Item 3 leaves a line out and puts nothing in its place. | |
+
+### What was and was not checked for this plan
+
+- Checked in pictures: the pad camera as it is and with four other framings, with and without a frame, at the large size and at the small screen's size; the upright oval over grass, sand and low sand beside the flat mark; the ring on a hatch morning and on a wind morning; the No-Go card; the result strip.
+- Not checked: items 2, 3, 4 and 5 are first values on paper, taken from the code's own measures, so the builder's pictures are the proof. Nothing was played, and nothing was looked at on the built site.

@@ -1,8 +1,10 @@
-// The journey that opens City Streets: from Eco Town, which is finished, across the river to City Streets. This file is the route; journey.js is the engine.
+// The journey that opens City Streets: from Eco Town across the river to City Streets. The sentence about finishing Eco Town shows only when Eco Town is finished on this device. This file is the route; journey.js is the engine.
 // The family waits at the bus stop on Eco Town's village green, rides north along the town's eastern road beside the river, and turns right on to the bridge.
 // The last picture is the first picture of the opening part (../opening-and-recap/): the same camera, bus, family, queue, clock and light, so the cut is not a jolt.
 // City Streets is the shared district itself (../district/), unchanged, at better: 0. The bus, the family on it, the cars and the people come from the opening's
 // own shared file (../opening-and-recap/common.js). Nothing here writes to the record of the game. EVERY WORD BELOW IS A PLACEHOLDER.
+import { finished } from '../../explorer/catalogue.js';
+import { QS } from '../../level-kit/stage.js';
 import { texBox, tileMat, M } from '../../level-kit/blocks.js';
 import { buildDistrict, districtLook } from '../district/district.js';
 import { inPlot, kindAt } from '../district/layout.js';
@@ -11,10 +13,11 @@ import { makeJourney } from './journey.js';
 import { tag } from '../alive/alive.js'; import { aliveDistrict, looseThing } from '../alive/district-things.js';   // everything a child sees responds (../ALIVE-PLAN.md)
 import { ecoHome, ecoTree, turbine } from './world.js';
 
+const ECO_DONE = QS.has('worlddone') ? QS.get('worlddone').split(',').includes('eco') : finished('eco');   // ?worlddone= is for checking only, as in world/state.js
 const W = {
-  label: 'This is a trial of the journey into City Streets. Its words are placeholders.',
+  label: '',
   done: 'Finished', next: 'Next', you: 'Your family',
-  mapT: 'The world map', map: ['You have finished Eco Town. Well done!', 'Your family is going to the next town, City Streets. Press the button to set off.'], go: 'Set off for City Streets',
+  mapT: 'The world map', map: [...(ECO_DONE ? ['You have finished Eco Town. Well done!'] : []), 'Your family is going to the next town, City Streets. Press the button to set off.'], go: 'Set off for City Streets',
   leaveT: 'Goodbye, Eco Town', leave: ['The bus to City Streets is waiting at the village green.'],
   rideT: 'On the way to City Streets', ride1: ['Your neighbours are waving goodbye.'], ride2: ['City Streets is on the other side of the river.'], ride3: ['The air is hazy here, and the street is full of cars.'],
   endT: 'The view from the bridge', end: ['We have arrived in City Streets.'], again: 'Play again',

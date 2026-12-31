@@ -91,6 +91,7 @@
   body.held .wisp, body.held .tint, body.held .paper .row > *, body.held .count, body.held .speedlines i, body.held .streaks i, body.held .warn { animation-play-state: paused !important; }
   /* the flight report lies as a compact card over the picture's lower right corner, so the town keeps the whole picture */
   .repCard { right: 16px; bottom: 14px; width: min(520px, calc(100% - 32px)); }
+  .repCard.left { right: auto; left: 16px; } /* after a flight through the aeroplanes' way in, so that the way in is seen beside the report */
   .repCard .paper { box-shadow: 0 6px 0 var(--ui-shade); } /* signs that cannot be clicked keep a soft shadow, not a button's hard one (7 Dec 2026) */
   /* the small round mark above people the drone passes: a waving hand, or sound lines when it is low */
   .marks { inset: 0; } .mark { position: absolute; width: 50px; height: 50px; margin: -62px 0 0 -25px; border-radius: 50%; background: #fff; border: 3px solid var(--ui-ink); box-shadow: 0 4px 0 var(--ui-shade); display: grid; place-items: center; animation: markIn .3s ease both; }

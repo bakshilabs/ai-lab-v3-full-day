@@ -246,3 +246,24 @@ This records the section "Part 2 stage 2: Festival Studio" of `PROUD-PLAN.md`, i
 10. **Pictures kept beside the sheet: done differently.** They are in the new folder `pictures/part2-stage2-r1/` (`play-1280/`, `play-1366/` and `sheet.jpg`), as this round's task asked, so the earlier sheet is not replaced.
 
 **What was played (cloud copy, no graphics card):** `../levels/7-festival-studio/play.mjs`, with the added pictures and checks, whole at 1280 by 720 and at 1366 by 768. Everything passed, with no page errors. The smallest ring is 40 pixels at 1280 by 720. `part2-check.mjs` and the whole game were not run again, because nothing outside the studio changed but the invitation's picture. Sound, glow and smooth movement were not judged.
+
+## Small faults carried out (30 December 2026)
+
+This records the last section of `PROUD-PLAN.md`, item by item. No sentence was written or changed, and no shared file was changed.
+
+1. **The twelve watchers at the stand on the Big Board: done, with the fallback at two places.** They stand at seventeen of the nineteen places, follow the stand when it changes places, and are hidden while it is lifted and during a walk. At the places of the Pizza Wheel and the Noodle Cart a pole of the strings of lights stands where a watcher would stand, and the plan lists no second side for them, so those two places have no watchers. The smallest distance between a watcher and a walker over 40 seconds is 0.78 (at the Paint Wall); the plan asks for 0.6. `rewards/invite.jpg` was taken again, because its festival has a stand on the board.
+2. **The kind sign beside a hovered name: done.** It stands on a cream disc of 30 pixels with a dark edge.
+3. **The shoe marks on a visitor's card: done.** Ines has one row, and Wren and Tariq have two. The lowest row ends 8 pixels above the card's lower edge.
+4. **The discovery message in Fake Out!: left as it is,** as the plan decided.
+
+**Tool change.** `../levels/2-for-you-festival/play.mjs` takes `--port` and `--fx off`, and waits longer on a slow machine.
+
+**What was played (cloud copy, no graphics card, glow off in most runs)**
+
+- The nineteen places were looked at one by one, and each watcher was compared with the outlines of the things near it.
+- Festival Studio's own play passed whole at 1366 by 768. At 1280 by 720 the machine ran out of memory at "Start again" and closed the browser; everything before that had passed, and "Start again" and the Passport then passed in a second run. The smallest ring is 40 pixels at 1280 by 720.
+- For You Festival's own play passed whole at 1280 by 720 and at 1366 by 768.
+- The whole game was played at 1280 by 720 in joined parts, one level after another, through the ending to the world map. Runs that the machine closed for lack of memory were run again, and every level was finished. Levels 4 and 5 were played from the saved record of the earlier whole play. One check, before Fake Out!, reported that all the banners' names lay on one another; the picture taken a moment later (`whole-b/005-game-home-before-5.jpg`) shows every name in its place, so the check had looked before the first drawing.
+- There were no page errors in any run.
+
+The pictures are in `pictures/small-faults-r1/`, and its contact sheet is `sheet.jpg`. In the sheet the pictures of items 1 and 2 are enlarged parts. Whether the watchers move pleasantly, sound and glow need a person at a computer with a graphics card.

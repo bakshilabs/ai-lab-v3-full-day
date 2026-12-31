@@ -90,3 +90,7 @@ Written for the "Words needed" section of `PART-2-PLAN.md` in this folder. Every
 
 **C-say-cloth.** Florence’s band with the Tablecloth tool.
 > Click one of the four colours for the tablecloth.
+
+## Small faults additions (30 December 2026)
+
+W4b: Every job is done now. You can click any gift tag to do that job again in a different way.

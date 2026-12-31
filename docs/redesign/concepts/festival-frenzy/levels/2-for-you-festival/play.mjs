@@ -5,14 +5,15 @@
 //   NODE_PATH=... node <this folder>/play.mjs one-1 --at tip                                                                       one test picture
 // The first word is the new folder under pictures/ (a new run always writes to a new folder). It serves docs/redesign itself, on port 8907, or on
 // 8903 if 8907 is taken, or on any free port, and stops the server at the end. --back also opens the level a second time and uses the skip.
-// --quick leaves out the 30-second check of the instruction page.
+// --port gives another port to try first; --fx off leaves the glow out, for a machine with no graphics card. --quick leaves out the 30-second check of the instruction page.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 async function listen(port) { return new Promise((res) => { const bad = () => res(false); srv.once('error', bad); srv.listen(port, () => { srv.off('error', bad); res(true); }); }); }
-let PORT = 8907; if (!(await listen(8907))) { PORT = 8903; if (!(await listen(8903))) { await listen(0); PORT = srv.address().port; } }
+const pi = process.argv.indexOf('--port'), FIRST = pi > 0 ? +process.argv[pi + 1] : 8907;
+let PORT = FIRST; if (!(await listen(FIRST))) { PORT = 8903; if (!(await listen(8903))) { await listen(0); PORT = srv.address().port; } }
 console.log('serving on port', PORT);
 
 const args = process.argv.slice(2), run = args[0] && !args[0].startsWith('--') ? args.shift() : `run-${Date.now()}`;
@@ -21,16 +22,16 @@ const [W, H] = (opt('--size') || '1280x720').split('x').map(Number), ATS = opt('
 const out = path.join(here, 'pictures', run); if (fs.existsSync(out)) { console.log('the folder', run, 'is there already; choose a new name'); process.exit(2); } fs.mkdirSync(out, { recursive: true });
 const shots = []; let errors = 0, n = 0;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
-const ctx = await b.newContext({ viewport: { width: W, height: H } });
+const ctx = await b.newContext({ viewport: { width: W, height: H } }); ctx.setDefaultTimeout(300000);   // a slow page is not a fault
 // --voice: a pretend voice of this device, so that the speaker buttons show
 const voiced = async (c) => { if (!args.includes('--voice')) return; const { pathToFileURL } = await import('url'), { pretend, VOICES } = await import(pathToFileURL(path.join(root, 'concepts/explorer/speak/serve.mjs')).href); await c.addInitScript(pretend, { voices: VOICES, ms: 600 }); };
 await voiced(ctx);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function open(q = '') { const p = await ctx.newPage(); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (/needs both a why and a clue/.test(m.text()) && !/routes\./.test(m.text())) return; if (m.type() === 'error' || m.type() === 'warning') console.log('CON', m.type(), m.text().slice(0, 300)); if (m.type() === 'error') errors++; });
-  await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on${q}`); await p.waitForFunction(() => window.fest && document.querySelector('#say p'), null, { timeout: 180000 }); await sleep(1500); return p; }
+  await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=${opt('--fx') || 'on'}${q}`); await p.waitForFunction(() => window.fest && document.querySelector('#say p'), null, { timeout: 180000 }); await sleep(1500); return p; }
 async function shot(p, name) { n++; const file = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file);
   const words = await p.evaluate(() => document.querySelector('#say') ? document.querySelector('#say').innerText.replace(/\s+/g, ' ') : ''); console.log(path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB', '|', words.slice(0, 170)); }
-const until = async (p, fn, arg = null, ms = 90000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
+const until = async (p, fn, arg = null, ms = 300000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
 const T = (p) => p.evaluate(() => window.fest.targets());
 async function press(p, sel) { const el = await p.waitForSelector(sel, { state: 'visible', timeout: 180000 }); await sleep(250); await el.click(); await sleep(300); }
 async function at(p, pt, what) { if (!pt) throw new Error(`nothing to click for ${what}`); await p.mouse.move(pt.x, pt.y, { steps: 6 }); await sleep(150); await p.mouse.click(pt.x, pt.y); await sleep(350); console.log('   click', what); }
@@ -59,7 +60,7 @@ try {
     await at(p, (await T(p)).next, 'Next'); await until(p, () => !!window.fest.targets().send); await sleep(800); await shot(p, 'marlo');
     // the Top Four
     await at(p, (await T(p)).send, 'Send all three round the Top Four'); await sleep(4000); await shot(p, 'topfour-walk');
-    await heldIfAny(p, 'topfour-result', 30000);
+    await heldIfAny(p, 'topfour-result', 300000);
     // Tip's routes
     await until(p, () => !!window.fest.targets().ask); await shot(p, 'ask-tip'); await at(p, (await T(p)).ask, 'Ask Tip'); await free(p); await sleep(800); await shot(p, 'tip-routes');
     // looking closer: the why card on Ines's second stop, then two wristbands side by side
@@ -68,7 +69,7 @@ try {
     // walking with Ines; the dragging page after her result
     await walkWith(p, 'ines', 'walk-ines'); await shot(p, 'result-ines');
     await until(p, () => window.fest.step === 'drag-try'); await sleep(600); await shot(p, 'drag-page');
-    await press(p, '[data-instruct="showme"]'); await sleep(1500); await shot(p, 'show-me'); await until(p, () => !!document.querySelector('[data-instruct="last"], [data-instruct="next"]'), null, 20000);
+    await press(p, '[data-instruct="showme"]'); await sleep(1500); await shot(p, 'show-me'); await until(p, () => !!document.querySelector('[data-instruct="last"], [data-instruct="next"]'), null, 300000);
     const same = await p.evaluate(() => JSON.stringify(window.fest.routes().ines)); console.log('   route after Show me:', same);
     await drag(p, 'noodleCart', 'ines', 1, 'dragging'); await shot(p, 'dropped');
     await press(p, '[data-instruct="last"], [data-instruct="next"]'); await free(p); await sleep(500);
@@ -84,7 +85,7 @@ try {
     const R21 = ['potteryWheel', 'badgeBench', 'ukuleleTree', 'noodleCart'];
     for (let i = 0; i < 4; i++) { const now = await p.evaluate(() => window.fest.routes().wren); if (now[i] !== R21[i]) await drag(p, R21[i], 'wren', i); }
     await shot(p, 'wren-21'); await walkWith(p, 'wren', 'walk-wren-again'); await shot(p, 'result-wren-21');
-    await at(p, (await T(p)).learn, 'Let Tip learn'); await heldIfAny(p, 'learned', 30000); await free(p);
+    await at(p, (await T(p)).learn, 'Let Tip learn'); await heldIfAny(p, 'learned', 300000); await free(p);
     await at(p, (await T(p)).showNew, 'Show Tip\'s new route'); await sleep(900); await shot(p, 'new-route'); await at(p, (await T(p)).keep, 'Keep my route'); await sleep(500);
     // Tariq: one stop changed, then back to Tip's route
     await drag(p, 'fruitKebabBar', 'tariq', 3); await shot(p, 'tariq-changed'); await at(p, (await T(p)).back, 'Back to Tip\'s route'); await sleep(700); await shot(p, 'tariq-back');

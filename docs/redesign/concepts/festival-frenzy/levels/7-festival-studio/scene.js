@@ -30,6 +30,10 @@ const FACING = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 }, FEEL = ['y
 // camera stands further back and lower, where the whole ground, the Main Stage and rings of 40 pixels all fit (../../game/NOTES.md, "Part 2 stage 2 carried out")
 export const VIEW = { build: { eye: [0, 63.0, 49.8], at: [0, 0, 0.5], fov: 30 }, stage: { eye: [0, 11.4, 5.5], at: [0, 4.4, -22], fov: 40 } };
 const BIG = [2.6, 18.3];   // where the chosen visitor stands, just inside the gate, clear of the arch and of Tip
+// Twelve small figures watch the stand on the Big Board. For each place, the middle of their front row (world x and z): on the grass at one side of the stand or in front of it,
+// outside its ring and clear of every walkers' loop (../../game/PROUD-PLAN.md, "Small faults: repair plan (30 December 2026)", item 1). The key is the place, not the stand on it.
+// The places of the Pizza Wheel and the Noodle Cart are left out: at both a pole of the strings of lights stands where the watchers would, and there is no second clear side.
+const WATCH = { drumCircle: [-17.2, -13.5], littleStage: [-11.2, -4.5], ukuleleTree: [-5.2, 10.5], pixelTent: [14.2, 10.5], mazeOfMirrors: [20.2, 16.5], giantChess: [9.8, 10.5], robotRace: [22.1, 4.5], iceLollyLab: [-10.5, 3.8], fruitKebabBar: [10.5, 3.8], goalWall: [17.2, -13.5], climbingWall: [22.5, -5.2], skippingSquare: [15.8, -7.5], hoopLane: [14.2, -1.8], potteryWheel: [-17.2, 10.5], badgeBench: [-15.8, 13.5], kiteWorkshop: [-24.8, 16.5], paintWall: [-14.2, 4.5] };
 
 export function makeStudio(s, o = {}) {
   const ground = buildGround(s, { hour: FIRST_HOUR, emblem: o.emblem || 'kite', banners: false }), R = ground.root, first = o.emblem || 'kite';
@@ -81,6 +85,12 @@ export function makeStudio(s, o = {}) {
   const post = tipPost(R); post.root.visible = false; { const a = Math.atan2(1.75, -1.8); post.point([a, a + 0.12, a - 0.12]); } alive.add(post, 'thing', { sound: 'wheel' });
   let boardWas; function putBoard(id) { if (id === boardWas) return; boardWas = id; ground.board.show(0, id ? A[id].kind : null); post.root.visible = !!id; if (id) { ground.acts[id].g.add(post.root); post.root.position.set(1.8, 0, 1.75); } else { R.add(post.root); post.root.position.set(0, -60, 0); } }
 
+  // ---- the twelve who watch the stand on the Big Board, at the place that stand is on now ----------------------------------------------------------------------
+  const watchG = group(R); let watchers = null, watchWas = null;
+  const watchSeen = () => { watchG.visible = walking === null && !(lifted && lifted === w.board); };
+  function watch() { const p = w.board ? w.plotOf[w.board] : null; watchSeen(); if (p === watchWas) return; watchWas = p; for (const m of watchG.children) { m.geometry.dispose(); m.material.dispose(); m.dispose(); } watchG.clear(); watchers = null; if (!p || !WATCH[p]) return;
+    watchers = buildCrowd(watchG, crowdPlan(12, { groups: [{ at: WATCH[p], face: [cellX(A[p].cell[0]), cellZ(A[p].cell[1])], count: 12, rows: 2, gap: 0.62 }], seed: 7 }), { THREE, scale: FIG3, band: '#3fe0d0' }); }
+
   // ---- the hour --------------------------------------------------------------------------------------------------------------------------------------
   let hourWas = null; const lightHour = () => (w.evening ? FIRST_HOUR : HOURS[w.hour]);
   function light() { const h = lightHour(); if (h === hourWas) return; hourWas = h; ground.setHour(h); ground.stage.lit(1); ground.stage.beams(h === 21.5 ? 1 : 0); sounds(); }
@@ -104,7 +114,7 @@ export function makeStudio(s, o = {}) {
   const floating = (map, x, y, z, w, h) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, fog: false, toneMapped: false })); sp.position.set(x, y, z); sp.scale.set(w, h, 1); sp.renderOrder = 9; figG.add(sp); return sp; };
   function boardMark() { if (!w.board) return; const [x, z] = world(A[placeOf(w.board)].cell), stop = vis && ideas(vis).stops.some((q) => q.id === w.board); floating(boardPic(A[w.board].kind), x - (stop ? BESIDE : 0), 4.6, z, 2.6, 2.6); }
   const ribG = group(R), figG = group(R), HW = 0.4, BESIDE = 4;   // BESIDE: how far to the left of a stop's figure the small board stands, so that neither covers the other
-  function lay() { ribG.clear(); figG.clear(); boardMark(); if (!vis) return; const legs = legsOf(ideas(vis).stops), pos = [], uv = [], idx = []; let run = 0, n = 0;
+  function lay() { watch(); ribG.clear(); figG.clear(); boardMark(); if (!vis) return; const legs = legsOf(ideas(vis).stops), pos = [], uv = [], idx = []; let run = 0, n = 0;
     for (const L of legs) for (let i = 0; i + 1 < L.pts.length; i++) { const [ax, az] = L.pts[i], [bx, bz] = L.pts[i + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.02) continue; const dx = (bx - ax) / len, dz = (bz - az) / len, y = 0.03 + n++ * 0.0006, base = pos.length / 3;
       for (const [px, pz, sg] of [[ax - dx * HW, az - dz * HW, 1], [ax - dx * HW, az - dz * HW, -1], [bx + dx * HW, bz + dz * HW, 1], [bx + dx * HW, bz + dz * HW, -1]]) pos.push(px - dz * HW * sg, y, pz + dx * HW * sg);
       const u0 = run / 1.6, u1 = (run + len + 0.8) / 1.6; uv.push(u0, 1, u0, 0, u1, 1, u1, 0); run += len; idx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3); }
@@ -114,7 +124,7 @@ export function makeStudio(s, o = {}) {
   const big = {}; function visitor(v) { if (vis && big[vis]) { big[vis].root.visible = false; big[vis].at(0, -60, 0); } vis = v; if (v) { if (!big[v]) { big[v] = named(R, v); big[v].root.scale.setScalar(2.2); big[v].feel('smile'); alive.add(big[v], 'visitor'); } const p = big[v]; p.root.visible = true; p.at(BIG[0], 0, BIG[1]); p.face(0.0); p.look(null); if (!walking) p.wave(1.2); } lay(); }
 
   // ---- putting a change, or the whole world, there ------------------------------------------------------------------------------------------------------
-  let hopN = 0; const lift = (id) => { const was = lifted; lifted = id; if (was) settle(was); if (id) settle(id); for (const p of STANDS) rings[p].edge.material = id && w.plotOf[id] === p ? darkM : edgeM; };
+  let hopN = 0; const lift = (id) => { const was = lifted; lifted = id; if (was) settle(was); if (id) settle(id); for (const p of STANDS) rings[p].edge.material = id && w.plotOf[id] === p ? darkM : edgeM; watchSeen(); };
   function swap(a, b) { const me = ++hopN, pa = w.plotOf[a], pb = w.plotOf[b]; lift(null); for (const id of STANDS) settle(id); w.plotOf[a] = pb; w.plotOf[b] = pa;
     const ga = ground.acts[a].g, gb = ground.acts[b].g, from = [ga, gb].map((g) => ({ x: g.position.x, z: g.position.z, r: g.rotation.y })), turn = (d) => Math.atan2(Math.sin(d), Math.cos(d)), ends = [pb, pa].map((p) => ({ x: cellX(A[p].cell[0]), z: cellZ(A[p].cell[1]), r: FACING[A[p].face] || 0 }));
     lay(); snd.whoosh(); return tw(0.5, (k) => { if (me !== hopN) return; const e = ease(k); [ga, gb].forEach((g, i) => { g.position.set(from[i].x + (ends[i].x - from[i].x) * e, Math.sin(k * Math.PI) * (i ? 2.2 : 3.4) + (i ? 0 : 0.6 * (1 - k)), from[i].z + (ends[i].z - from[i].z) * e); g.rotation.y = from[i].r + turn(ends[i].r - from[i].r) * e; }); }).then(() => { if (me !== hopN) return; settle(a); settle(b); snd.clack(); }); }
@@ -140,7 +150,7 @@ export function makeStudio(s, o = {}) {
       if (seg[i] > 1e-3) { const want = Math.atan2(b[0] - a[0], b[1] - a[1]); let da = want - p.root.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); p.root.rotation.y += da * 0.25; } }).then(() => moving.delete(p)); }
   const cutAt = (pts, frac) => { const seg = []; let L = 0; for (let i = 0; i + 1 < pts.length; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); seg.push(l); L += l; } let d = L * Math.max(0, Math.min(1, frac)); const out = [pts[0]]; for (let i = 0; i < seg.length; i++) { if (d >= seg[i]) { out.push(pts[i + 1]); d -= seg[i]; continue; } const f = seg[i] ? d / seg[i] : 0; out.push([pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]); break; } return out; };
   const BENCH_FACE = { n: 0, s: Math.PI, e: -Math.PI / 2, w: Math.PI / 2 }, SIDES = [0.55, -0.55, 0.8, -0.8, 0.3, -0.3], RAY = new THREE.Raycaster(), GLIDE_T = 0.5, STOP_T = 2.2, WALK_T = 8;
-  const thin = new Set([crowdG, ringG, ribG, figG]), shown = (ob) => { let q = ob; while (q) { if (!q.visible) return false; q = q.parent; } return true; };
+  const thin = new Set([crowdG, watchG, ringG, ribG, figG]), shown = (ob) => { let q = ob; while (q) { if (!q.visible) return false; q = q.parent; } return true; };
   function clutterFrom(eye, look, who, solid) { const fwd = new THREE.Vector3().subVectors(look, eye), L = fwd.length(); fwd.normalize(); const right = new THREE.Vector3(-fwd.z, 0, fwd.x).normalize(), up = new THREE.Vector3().crossVectors(right, fwd); let n = 0;
     for (const gx of [-0.85, -0.55, -0.25, 0, 0.25, 0.55, 0.85]) for (const gy of [-0.3, 0, 0.3]) { const d = fwd.clone().addScaledVector(right, gx * 0.9).addScaledVector(up, gy * 0.45).normalize(); RAY.set(eye, d); RAY.far = L * 0.92; for (const it of RAY.intersectObjects(solid, false)) { const ob = it.object; if (ob.material && ob.material.visible === false) continue; n++; break; } } return n; }
   // only what stands within reach of the visitor can be in front of the camera, so only that is looked at (the whole ground would be slow to search)
@@ -152,7 +162,7 @@ export function makeStudio(s, o = {}) {
   // resolves 'end' after the last stop or the bench, and 'left' when stopWalk() ended it
   async function walk(v) { const n = ++walkN; walking = n; stopNow = -1; const p = walkers[v] || (walkers[v] = named(R, v)), id = ideas(v), legs = legsOf(id.stops), upTo = id.sat === null ? legs.length : id.sat, gone = () => walking !== n;
     for (const q of Object.values(walkers)) q.root.visible = false; standUp(p); p.root.visible = true; const [gx, gz] = world(LANDMARKS.gate.cell); p.root.position.set(gx, 0, gz); p.root.rotation.y = Math.PI;
-    crowdG.visible = false; ringG.visible = false; figG.visible = false; balloon(true); if (big[v]) big[v].root.visible = false; viewNow = 'walk'; s.camera = walkCam; Object.assign(WC, { who: p, stop: null, glide: null, snap: true, side: 1 }); camTick(0);
+    crowdG.visible = false; watchG.visible = false; ringG.visible = false; figG.visible = false; balloon(true); if (big[v]) big[v].root.visible = false; viewNow = 'walk'; s.camera = walkCam; Object.assign(WC, { who: p, stop: null, glide: null, snap: true, side: 1 }); camTick(0);
     let part = null; if (id.sat !== null) { const L = legs[id.sat], f = Math.max(0, (id.limit - id.gone) / L.cost); part = { pts: cutAt(L.pts, f * 0.999), len: L.len * f }; }
     const total = Math.max(1, legs.slice(0, upTo).reduce((a, l) => a + l.len, 0) + (part ? part.len : 0));
     for (let i = 0; i < upTo; i++) { const L = legs[i]; await follow(p, L.pts, WALK_T * L.len / total, n); if (gone()) return 'left';
@@ -164,10 +174,10 @@ export function makeStudio(s, o = {}) {
       const f = p.root.rotation.y, q = p.root.position; WC.stop = [q.x - Math.sin(f), q.z - Math.cos(f)]; WC.stopSide = 0.3; WC.glide = { t0: performance.now(), ms: Math.max(1, GLIDE_T * 1000 / SPEED), from: WC.eye.clone(), at0: WC.at.clone() }; await wait(GLIDE_T); if (gone()) return 'left'; }
     p.wave(2); while (st.stay === stopNow && !gone()) await wait(0.1); await wait(2); return gone() ? 'left' : 'end'; }
   const stopWalk = () => { walking = -1; };
-  function leaveWalk(back) { walking = null; delete s.camera; viewNow = back; crowdG.visible = true; ringG.visible = true; figG.visible = true; balloon(false); for (const q of Object.values(walkers)) { q.root.visible = false; q.root.position.y = -60; } WC.who = null; moving.clear(); if (vis && big[vis]) big[vis].root.visible = true; Object.assign(s, { eye: [...VIEW[back].eye], at: [...VIEW[back].at], fov: VIEW[back].fov }); }
+  function leaveWalk(back) { walking = null; delete s.camera; viewNow = back; crowdG.visible = true; watchSeen(); ringG.visible = true; figG.visible = true; balloon(false); for (const q of Object.values(walkers)) { q.root.visible = false; q.root.position.y = -60; } WC.who = null; moving.clear(); if (vis && big[vis]) big[vis].root.visible = true; Object.assign(s, { eye: [...VIEW[back].eye], at: [...VIEW[back].at], fov: VIEW[back].fov }); }
 
   // ---- moving ------------------------------------------------------------------------------------------------------------------------------------------------
-  s.tick = (t, dt) => { if (ringsOn !== ringG.visible && !walking) ringG.visible = ringsOn; ground.tick(t, dt); tip.tick(t, dt); alive.tick(t, dt); post.tick(t, dt); if (crowdG.visible) crowd.tick(t, dt);
+  s.tick = (t, dt) => { if (ringsOn !== ringG.visible && !walking) ringG.visible = ringsOn; ground.tick(t, dt); tip.tick(t, dt); alive.tick(t, dt); post.tick(t, dt); if (crowdG.visible) crowd.tick(t, dt); if (watchers && watchG.visible) watchers.tick(t, dt);
     s.scene.fog.density = ground.look().hazeK * (viewNow === 'build' ? 0.72 : 1);   // the build view stands further off than any level's camera, so the haze is thinned by as much
     beatT -= dt; const pl = players[w.act]; if (pl) { if (beatT < 0) { pl.perform(); beatT = 2.6; } pl.tick(t, dt); }
     for (const d of Object.values(dressed)) { if (d.flapT > 0) d.flapT = Math.max(0, d.flapT - dt); d.move(t, Math.sin(d.flapT * 12) * d.flapT); }

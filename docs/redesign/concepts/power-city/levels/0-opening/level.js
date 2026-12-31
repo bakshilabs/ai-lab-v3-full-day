@@ -44,7 +44,7 @@ const W = {
   job2: 'This machine is the Forecaster. It makes careful guesses about tomorrow. For one day and one night, you are the grid keeper.',
   go: 'Go to the city map',
   jarsLeft: (n) => `Jars of light left: ${n}`,
-  colours: { mint: 'Mint green', sky: 'Sky blue', violet: 'Violet' },
+  colours: { mint: 'Mint green', sky: 'Sky blue', violet: 'Purple' },
   districts: { homes: 'Homes', trams: 'Trams', shops: 'Shops', glasshouses: 'Glasshouses', stadium: 'Stadium', wheel: 'Big Wheel' },
   done: 'Finished', next: 'Next',   // the words of the world map's signs in the earlier journeys (QUESTIONS.md)
 };

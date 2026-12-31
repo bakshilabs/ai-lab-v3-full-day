@@ -393,3 +393,17 @@ The section "Part 2 stage 2: Light Up My Island" of `PROUD-PLAN.md` was carried 
 **Still open, for a design decision.** By day, under a clear sky with no wind, an island with many houses can use more than it makes with empty jars. Florence then says "until the sun or the wind comes back" while the sun is shining, because item 1 keeps that sentence for every sky with "No wind". `NEEDED.lowAny` would be true there; the change would be one condition in `skyLine` of `../island/main.js`.
 
 **Not judged:** sound, smooth movement and glow.
+
+## Small faults carried out (30 December 2026)
+
+The section "Small faults: repair plan (30 December 2026)" of `PROUD-PLAN.md` was carried out. No new sentence was needed. Pictures are in `pictures/small-faults-r1/`, and `sheet.jpg` there shows each item.
+
+1. **Done.** The third colour plate in the opening says "Purple" (`../levels/0-opening/level.js`). The id `violet` is unchanged everywhere. The plate is whole and stands clear of its neighbour at both sizes, so the fallback was not needed. `'Violet'` in quotation marks is found nowhere in `levels/`, `island/` or `game/*.js`.
+2. **Done.** `part2-check.mjs` has the new line that holds the briefing to the Forecaster, and the stale note in `PART-2-WORDS-WRITTEN.md` is corrected. `rewards-data.js` is unchanged.
+3. **Nothing else in the game was changed.** The two faults in shared folders were left.
+
+**A change to a play script.** `../levels/0-opening/play.mjs` was out of date: it waited for the end of the opening before it pressed "Next" on the page before it, so it could never finish. It now presses "Next" first. It also takes `--port=`, `--plain` and `SLOW=20`, as the other play scripts do.
+
+**What was played**, in the cloud copy, without the glow. `part2-check.mjs --only=words` had 0 problems. The opening's own play on its `--careless` route, which chooses this colour, ran to its end at 1280 by 720 and at 1366 by 768, each with 0 page errors. The script lists six "problems" in each run: "Next", "Go to the city map" and "Skip the ride" as cut, because it measures the turning outline as well as the button (the buttons are whole in the pictures), and Florence's box as empty at the title and once more before the ride. In the game itself, at 1280 by 720, `play.mjs` played the opening on its straight route and then Demand Detective, each with 0 problems.
+
+**Finished later the same day.** A helper played levels 2 to 6 from the saved record on 30 December 2026: levels 2, 3 and 4 passed with the command below, level 5 failed its first try (the script's press on "Ask the Forecaster again" had no effect and the script does not press twice; no page error) and passed on a repeat with `--gap 250` and `SLOW=6`, and level 6 passed with the same. What follows is the note as it was first written. The whole play stopped after level 1. In Weather Watch the browser's page was closed four times because the machine, which other builders were using, had no memory left. Levels 2 to 6 were therefore not played again; none of their files was changed. The straight route of the opening's own script was not run to its end either, so `opening-1280/` and `opening-1366/` hold only the first pictures. To go on from the saved record, run these from `docs/redesign/concepts/power-city/game`, once for each number from 2 to 6: `SLOW=20 PORT=9752 PICS_SUB=small-faults-r1/whole node play.mjs --from 2 --to 2 --size 1280x720 --plain --gap 600 --speed 2`.

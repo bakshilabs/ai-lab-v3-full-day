@@ -23,6 +23,7 @@ import { slip, sourceCard, photo as photoCard, openable, portrait } from '../../
 import { clickLevel } from '../../valley/click.js';
 import { SOUND } from '../../valley/valley-sound.js';
 import { briefing } from '../../../explorer/briefing.js';
+import { mission } from '../../../explorer/record.js';
 import { REWARDS } from '../../game/rewards-data.js';
 import { alive } from '../../valley/alive.js';
 import { makeValley, SPOTS, drawEmblem } from './scene.js';
@@ -212,7 +213,7 @@ function skipRide() { if (!['dive', 'ride', 'night'].includes(ST.phase)) return;
 async function settle(quick = false) { ST.phase = 'settle'; setLeft([]); V.setSnowfall(0); S.setTime(6, 30); V.setHour(6.5); lastHour = 6.5;
   X.room(true); ST.room = true; snd('ambience', 'tower'); X.setColour(CREAM); X.flagY(0);
   if (!quick) { Object.assign(X.s, { eye: [...X.NIGHT.eye], at: [...X.NIGHT.at], fov: X.NIGHT.fov }); await glide({ eye: [...X.ROOM.eye], at: [...X.ROOM.at], fov: X.ROOM.fov }, 1.8); }
-  roomReady(); toColour(); }
+  roomReady(); toColour(quick); }
 function roomReady() { layout(); later(0.25, layout); corner(); X.aim(X.yaw); tYaw = X.yaw; lookChild(); }
 let cornerMade = false;
 function corner() { if (cornerMade) return; cornerMade = true;
@@ -221,7 +222,15 @@ function corner() { if (cornerMade) return; cornerMade = true;
 
 // ---- step 3 and 4: the colour and the badge ------------------------------------------------------------------------------------------------------------------
 // the mission briefing card comes before the first question, once in each attempt, inside the joined game and with ?brief=1 (../../game/PART-2-PLAN.md section 4)
-async function toColour() { if (FRAMED || QS.get('brief') === '1') { ST.phase = 'brief'; ST.step = 'brief'; say([]); setTray([]); await briefing({ id: 'resc', text: REWARDS.briefing }); acted(); }
+// while the card shows, the room's camera turns to the right about its eye, so that Captain Ife's face stands left of the card (PROUD-PLAN.md, "Small faults", item 6, the fallback)
+const BRIEF_TURN = 13.5;   // degrees
+async function toColour(quick = false) { if (FRAMED || QS.get('brief') === '1') { ST.phase = 'brief'; ST.step = 'brief'; say([]); setTray([]);
+    const { eye, at, fov } = X.ROOM, r = BRIEF_TURN * Math.PI / 180, fx = at[0] - eye[0], fz = at[2] - eye[2], aside = { eye: [...eye], at: [eye[0] + fx * Math.cos(r) - fz * Math.sin(r), at[1], eye[2] + fz * Math.cos(r) + fx * Math.sin(r)], fov };
+    const card = !mission('resc').briefed();   // an attempt that has had its card has nothing to turn for
+    if (card) { if (quick) Object.assign(X.s, aside); else await glide(aside, 0.6); }
+    await briefing({ id: 'resc', text: REWARDS.briefing });
+    if (card) { await glide({ eye: [...X.ROOM.eye], at: [...X.ROOM.at], fov: X.ROOM.fov }, 0.6); layout(); }
+    acted(); }
   colourStep(); }
 function colourStep() { ST.phase = 'colour'; ST.step = 'colour'; flagCol.hidden = false; say([]); ifeSay(W.ife1); setTray([]); }
 async function chooseColour(k) { if (!ST.room || ST.phase === 'end') return; decide(); const first = !ST.colour; ST.colour = k; const hex = COLOURS[k];
@@ -381,7 +390,7 @@ async function begin() {
   // a step in the tower: the room at once, with the ready-made choices where the step comes after them
   V.setHour(6.5); lastHour = 6.5; X.room(true); ST.room = true; snd('ambience', 'tower'); S.setTime(6, 30); X.yardSnow(1); await sleep(0.2); roomReady();
   await sleep(0.4); layout();
-  if (AT === 'colour') { toColour(); return; }
+  if (AT === 'colour') { toColour(true); return; }
   ST.phase = 'colour'; flagCol.hidden = false; await chooseColour('teal'); C.decisions--;
   chooseEmblem('lantern'); C.decisions--;
   if (AT === 'emblem') return;

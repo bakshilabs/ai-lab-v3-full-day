@@ -1,0 +1,761 @@
+FUTURE EARTH / EXPANSION PROPOSAL
+
+DELTA OPS KIDS
+
+Part 3
+Future Careers Missions
+
+Six proposed mini-game missions | Games 19–24
+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| THE PROMISE                                                                                                                                                                                                                |
+|                                                                                                                                                                                                                            |
+| Children do not just hear about jobs of the future. They step into six exciting work environments, build and test real-world-inspired technology, solve problems with Florence and discover how people use AI responsibly. |
++============================================================================================================================================================================================================================+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+Design proposal aligned to the Delta Ops Kids – Mini-Game Design Bible, Part 2 (22 December 2026). Prepared 31 December 2026.
+
+Audience: ages 8–12, designed primarily for ages 10–11. Each mission is standalone and designed for the existing provider-led one-hour session format.
+
+1. The parent proposition
+
+The new chapter should feel like a collection of career adventures, not a careers lecture. Each mission puts the child in the role of a future-facing professional: piloting an ocean robot, designing assistive technology, preparing a town for extreme weather, running a smart factory, building an immersive world or protecting satellites in orbit.
+
++-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| SUGGESTED PARENT-FACING MESSAGE                                                                                                                                                                                                                                                                                                   |
+|                                                                                                                                                                                                                                                                                                                                   |
+| Give your child a first look at the work shaping tomorrow. Across six hands-on missions, they will explore careers in marine robotics, health technology, climate resilience, advanced manufacturing, immersive design and space sustainability—while practising creativity, problem-solving, teamwork and responsible use of AI. |
++===================================================================================================================================================================================================================================================================================================================================+
++-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+The strongest sign-up message is “try the work”, not “choose your future”. Children make, test, improve and explain. Parents can see the career connection on the mission badge and postcard, while the child’s learning remains inside the game rather than becoming a second assessment.
+
+Why these pathways
+
+The selection deliberately spans technology, care, the green transition, manufacturing, creative design and space. The World Economic Forum’s Future of Jobs Report 2025 identifies AI and information processing, robotics and automation, energy transition and climate adaptation as significant forces expected to shape work through 2030. It also highlights growing demand for technological skills alongside creative thinking, analytical thinking, resilience and collaboration. This is a source of design context, not a promise that any one job will exist in a particular form or be available to every child.
+
+The six career adventures
+
+  -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  Game   Mission                   Future job pathways                                                             What the child gets to do
+  ------ ------------------------- ------------------------------------------------------------------------------- --------------------------------------------------------------------------
+  19     Ocean Robotics Lab        Marine robotics engineer; ROV pilot; ocean data scientist                       Pilot an underwater robot, map a reef and complete a conservation task.
+
+  20     HealthTech Lab            Rehabilitation engineer; biomedical engineer; assistive technology designer     Build and test an assistive device with fictional users.
+
+  21     Climate Resilience City   Climate resilience engineer; hydrologist; environmental modeller                Build a digital twin and test how a town responds to storms.
+
+  22     Future Factory            Manufacturing engineer; robotics engineer; quality engineer                     Design a workcell, 3D-print a part and inspect product quality.
+
+  23     Immersive Worlds Studio   XR designer; spatial computing developer; accessibility technologist            Create and user-test an interactive 3D learning experience.
+
+  24     Orbit Rescue              Space sustainability engineer; orbital analyst; satellite operations engineer   Track space debris, inspect a satellite and plan a responsible response.
+  -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+What parents can expect
+
+-   Visible, hands-on activity in every mission: children build, steer, map, test, design, repair or simulate.
+
+-   A clear connection to real work, expressed in age-appropriate language and linked to a mission badge.
+
+-   AI literacy through action: Florence makes suggestions, children inspect evidence, notice limitations and decide what to change.
+
+-   No career aptitude scores, predictions about a child’s suitability, open chat or collection of personal health information.
+
+-   Independent play: the new missions can be selected without completing Games 1–18 first.
+
+2. Shared specification for Games 19–24
+
+Access and timing: Retain the existing 2-minute briefing, approximately 45-minute core mini-games and final challenge, 9-minute creative exploration, 2-minute debrief/recap/reveal and 2-minute facilitator discussion. Each mission is standalone.
+
+Mini-game structure: Five mini-games per mission, each with a distinct main interaction. Avoid turning the five activities into repeated reading-and-selection tasks. A child should be able to inspect, test, revise and retest.
+
+Discovery Points: Retain a 100-point mission cap. Each mini-game offers 20 possible points: 5 for inspecting relevant evidence, 5 for testing a meaningful alternative and 10 for evidence-led revision or justification. Each event is one-time per mission attempt and must have a visible consequence and brief in-world acknowledgement.
+
+Completion and rewards: Every completer receives the mission role badge and completion postcard. The Discovery Stamp and selected fact appear on that same postcard only when the mission is complete and the child has at least 75 Discovery Points. Creative mode gives no points or extra rewards.
+
+Creative mode: Offer a distinct, open-ended activity using the mission world and assets. It must be skippable, reversible and independently saved in the same browser context. It must not affect the recorded core result or rewards.
+
+Accessibility: Use one instruction at a time, visual demonstration before written explanation, child-initiated read-aloud for essential content, clear interaction targets, undo/reset and contextual hints. Keep text visible when audio is used.
+
+Safeguarding and data: Use fictional scenarios and simulated data. Do not collect real health information, voice recordings, location information or personal profiles for these missions. Do not promise accounts, cloud sync or cross-device recovery.
+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| CATALOGUE DECISION TO RESOLVE BEFORE RELEASE                                                                                                                                                                                                                                                                                                                |
+|                                                                                                                                                                                                                                                                                                                                                             |
+| Part 2 awards the Future Earth Explorer badge after all original 18 missions are completed. These six additions should not silently change that approved milestone. Keep the original badge and milestone intact; decide separately whether the 19–24 extension needs its own collection marker or whether the Passport simply grows to 24 mission entries. |
++=============================================================================================================================================================================================================================================================================================================================================================+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+PROPOSED MISSION / GAME 19
+
+Game 19. Ocean Robotics Lab
+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| CAREER ADVENTURE                                                                                                                                                     |
+|                                                                                                                                                                      |
+| Dive beneath the waves in a remotely operated robot, map a hidden reef, decode underwater sounds and complete a conservation mission without disturbing the habitat. |
++======================================================================================================================================================================+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+AI-literacy focus: Underwater sensing, combining different kinds of data, and directing a robot when visibility is limited.
+
+Passport concept: Ocean robotics and sensor fusion
+
+Future job pathways: Marine robotics engineer; ROV pilot; ocean data scientist; marine conservation technologist.
+
+Design brief: Lead a deep-ocean research expedition using a remotely operated vehicle (ROV). The child learns to pilot a robot, interpret sonar and camera feeds, use a delicate manipulator and combine observations into a responsible conservation decision. The mission is about operating and understanding an ocean robot, not repeating the wildlife-identification investigation in Game 5.
+
+Proposed mission briefing: “Welcome to the Ocean Robotics Lab! Your underwater robot can see, hear and measure things people cannot easily reach. Can you use its sensors to explore a hidden reef and help protect it?”
+
+Core mini-games and Discovery Points
+
+1. ROV Pilot School
+
+Core interaction: Steer a tethered underwater robot through a submerged research course. Adjust camera angle, lights, thrusters and tether slack, then use a simple robotic arm to collect a clearly marked research sample. Controls are joystick-style with a visual demonstration before play.
+
+Visible feedback and AI-learning moment: The camera view can be cloudy, the tether can snag and a fast turn can stir up sediment. The child sees that the robot is an extension of the pilot and that sensor position changes what it can observe.
+
+  Discovery Points (20 available): 5 inspect the camera, battery and tether indicators before the dive; 5 test a slower or higher route against a faster route; 10 revise the route or control setting after observing a visibility, tether or collision consequence.
+
+2. Seafloor Mapper
+
+Core interaction: Sweep a sonar beam across an unfamiliar seabed. Rotate the scan direction and combine overlapping passes to build a three-dimensional map from returning echoes. The child chooses where an extra scan is needed.
+
+Visible feedback and AI-learning moment: Unscanned patches remain blank and some shapes are ambiguous until seen from another angle. The map grows in layers, making the difference between measured areas and unknown areas visible.
+
+  Discovery Points (20 available): 5 inspect the legend and identify what a sonar return represents; 5 compare two scan angles or overlapping passes; 10 add a confirming scan and correct a map feature that was based on incomplete coverage.
+
+3. Reef Repair Crew
+
+Core interaction: Use the ROV manipulator to place a small set of predesigned reef-restoration structures and remove fictional snagged debris from safe marked locations. Rotate and steady the claw before releasing each object.
+
+Visible feedback and AI-learning moment: A hurried placement can damage a fragile habitat marker or cloud the water; a careful approach preserves the surrounding area. The robot can perform precise work, but the child sets the target and checks the result.
+
+  Discovery Points (20 available): 5 inspect habitat and no-disturbance markers before moving an object; 5 test two placement approaches or tool settings; 10 reposition the structure or revise the manipulation after observing disturbance or instability.
+
+4. Ocean Sound Lab
+
+Core interaction: Listen to short underwater sound clips and inspect their waveforms. Ask Florence to group them into broad categories such as animal call, vessel noise, equipment noise or unknown; replay and compare clips before choosing a label.
+
+Visible feedback and AI-learning moment: Some sounds overlap and a clip may be too short to identify. Florence can offer a confident but incomplete guess. The child can leave a clip unknown rather than force a label.
+
+  Discovery Points (20 available): 5 inspect the waveform and listen to more than one segment; 5 compare two possible sound categories or replay at a different scale; 10 revise or leave a classification uncertain when the sound does not provide enough evidence.
+
+5. Expedition Command
+
+Core interaction: Plan the final ROV expedition by choosing a survey route, research stops, battery reserve and one conservation task. Run the expedition simulation, watch the robot’s live feed and change the plan when a new current or low-visibility zone appears.
+
+Visible feedback and AI-learning moment: The shortest route may miss an important area; collecting every sample can use the power needed to return. The child balances mission goals, robot limits and habitat protection.
+
+  Discovery Points (20 available): 5 inspect the route, power reserve and habitat constraints; 5 test a different survey order or reserve level; 10 revise the expedition so it completes a useful task and returns safely without unnecessary disturbance.
+
+Final challenge
+
+Complete an underwater survey, map an unknown reef section, retrieve one research sample and carry out a careful restoration task. The final judgement is based on the quality and limits of the evidence, the robot’s safe return and the habitat impact—not on speed alone.
+
+Creative exploration
+
+My Underwater Research Station. Freely customise a submarine research base, choose observation windows, arrange ROV docking bays, add non-scored ocean displays and send the robot on short visual exploration loops. Optional invitation: design a route that visits three different ocean habitats while keeping a safe distance from wildlife.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, an important trade-off where relevant, what the child did and a comparison with Florence only where meaningful. The following three prompts are supportive and non-blocking:
+
+-   What can an underwater robot do that is difficult for people to do directly?
+
+-   Why might a camera and sonar show different things?
+
+-   When should you leave a result marked as unknown?
+
+Mission badge and career connection
+
+Proposed badge: Ocean Robotics Engineer
+
+Proposed career connection: “Marine robotics engineers design and operate underwater robots that help scientists explore places that are difficult for people to reach.”
+
+Collectible postcard and discovery
+
+Selected discovery topic: Robots in the Deep Sea
+
+  Proposed child-facing fact: “Some ocean robots are controlled by pilots on a ship using a long cable. The cable carries commands down to the robot and sends information, including video, back to the people operating it. Some underwater robots also carry tools that can collect samples from the seafloor.”
+
+Suggested illustration: A colourful ROV with camera lights and a robotic arm exploring a deep-sea landscape; show the tether leading to a research ship above.
+
+Editorial source for production review: NOAA Ocean Exploration, “Remotely Operated Vehicles (ROVs)” and “Underwater Robots”. https://oceanexplorer.noaa.gov/technology/subs-rovs/ | https://oceanexplorer.noaa.gov/education/underwater-robots/
+
+Production note: proofread the child-facing fact and verify the source before artwork is locked. Keep the postcard layout and two-stage reveal consistent with Part 2.
+
+PROPOSED MISSION / GAME 20
+
+Game 20. HealthTech Lab
+
++-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| CAREER ADVENTURE                                                                                                                                                                        |
+|                                                                                                                                                                                         |
+| Build and test a clever assistive hand, tune its sensors and help fictional users complete everyday tasks—then discover why the person using the technology must help shape the design. |
++=========================================================================================================================================================================================+
++-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+AI-literacy focus: Assistive AI, noisy sensor signals, user-centred design, validation across different people and human oversight.
+
+Passport concept: Assistive technology and human-centred AI
+
+Future job pathways: Biomedical engineer; rehabilitation engineer; assistive technology designer; clinical technologist.
+
+Design brief: Create and test an assistive hand-and-wearable system in a fictional design studio. Children work with invented user profiles and simulated sensor signals only. This is not a diagnosis game and must not ask children to enter personal or health information. The focus is how engineers build useful, comfortable and dependable tools with people, not for people.
+
+Proposed mission briefing: “Welcome to the HealthTech Lab! Your team is designing an assistive device that can help people do everyday things in new ways. Florence can spot patterns, but the best design starts by listening to the person who will use it.”
+
+Core mini-games and Discovery Points
+
+1. Signal Studio
+
+Core interaction: Connect simulated movement sensors to a digital hand. View simple signal traces as a fictional user opens, closes or turns their hand. Adjust sensor position and filtering to make the movement signal clearer.
+
+Visible feedback and AI-learning moment: A loose sensor creates noisy readings; a poorly placed sensor misses a movement. The animated hand responds so children can see how measurement quality affects the device.
+
+  Discovery Points (20 available): 5 inspect which sensor measures each movement; 5 compare two sensor positions or signal filters; 10 revise the setup after seeing a missed or noisy movement.
+
+2. Build the Assistive Hand
+
+Core interaction: Choose and assemble a prebuilt set of safe, stylised components: grip shapes, finger joints, soft pads and control modes. Test the hand on everyday objects such as a cup, a soft toy and a large button.
+
+Visible feedback and AI-learning moment: One grip does not suit every object or user. Force, comfort and control are shown separately; squeezing harder is not always better.
+
+  Discovery Points (20 available): 5 inspect the object and grip requirements before building; 5 test two grip or control designs; 10 revise the hand after observing slipping, discomfort or excessive force.
+
+3. Pattern Partner
+
+Core interaction: Florence analyses short simulated movement patterns and suggests a control response. The child compares her suggestion with the task card and the user’s own stated preference, then accepts, edits or rejects it.
+
+Visible feedback and AI-learning moment: A repeated movement may be misread when the context changes. The game visibly separates the sensor signal, Florence’s suggestion and the person’s choice.
+
+  Discovery Points (20 available): 5 inspect the movement signal and user request; 5 compare Florence’s suggestion with an alternative control; 10 revise the response when the proposed action does not match the person’s stated goal.
+
+4. Comfort and Access Test
+
+Core interaction: Run short design trials with fictional characters who have different preferences and tasks. Adjust fit, feedback style, left/right setup, button size and sensitivity; let each character try the device and provide a simple reaction.
+
+Visible feedback and AI-learning moment: A device that works for one tester may not work for another. Children discover that inclusion means testing with varied users and allowing people to choose settings.
+
+  Discovery Points (20 available): 5 inspect the tester’s stated needs and preferences; 5 compare two accessible control or feedback options; 10 adapt the device after a tester identifies a barrier.
+
+5. Everyday Life Trial
+
+Core interaction: Run a simulated day of tasks: holding a cup, opening a door, using a switch and carrying a light object. The AI offers assistance, but the child decides when to automate, ask the user or switch to a simpler control.
+
+Visible feedback and AI-learning moment: Reliability, comfort and independence matter alongside successful task completion. An alert or suggestion is not automatically the right action.
+
+  Discovery Points (20 available): 5 inspect task results and user feedback across the day; 5 test a different assistance or alert setting; 10 revise the device or hand over control when the evidence shows the original setting is unsuitable.
+
+Final challenge
+
+Deliver an assistive device that completes a small set of everyday tasks for two different fictional users. Explain through visible results how the team adjusted it after listening to each person. The game must not score users or imply that one body or way of moving is the standard.
+
+Creative exploration
+
+Assistive Design Studio. Customise the appearance of the hand, control panel and wearable; choose colours, materials and simple interchangeable attachments; test them on a range of neutral objects. No health profile, personal data entry, real diagnosis or competitive performance score.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, an important trade-off where relevant, what the child did and a comparison with Florence only where meaningful. The following three prompts are supportive and non-blocking:
+
+-   Why should the person using a device help design it?
+
+-   What can a noisy sensor cause?
+
+-   Why is it important to test a design with different users?
+
+Mission badge and career connection
+
+Proposed badge: Assistive Tech Designer
+
+Proposed career connection: “Rehabilitation engineers create technology and devices that support people with movement, communication and everyday activities.”
+
+Collectible postcard and discovery
+
+Selected discovery topic: Engineering That Helps People
+
+  Proposed child-facing fact: “Rehabilitation engineering uses engineering ideas to create tools and devices that can support people with mobility, communication, hearing, vision and thinking tasks. The right design depends on the person and the activity, so engineers work to understand what users need.”
+
+Suggested illustration: A friendly design team testing a customisable assistive hand beside everyday objects and an accessible control panel; portray the user as an active design partner.
+
+Editorial source for production review: US National Institute of Biomedical Imaging and Bioengineering, “Rehabilitation Engineering” fact sheet. https://www.nibib.nih.gov/sites/default/files/2022-04/Fact-Sheet-Rehabilitation-Engineering.pdf | FDA, “AI-Enabled Medical Devices” background. https://www.fda.gov/medical-devices/digital-health-center-excellence
+
+Production note: proofread the child-facing fact and verify the source before artwork is locked. Keep the postcard layout and two-stage reveal consistent with Part 2.
+
+PROPOSED MISSION / GAME 21
+
+Game 21. Climate Resilience City
+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| CAREER ADVENTURE                                                                                                                                               |
+|                                                                                                                                                                |
+| Build a living digital copy of a town, send rainstorms through it, test wetlands and smart drainage, and redesign the place before the next big storm arrives. |
++================================================================================================================================================================+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+AI-literacy focus: Digital twins, simulations, model assumptions, uncertainty and comparing predictions with real observations.
+
+Passport concept: Digital twins and climate resilience
+
+Future job pathways: Climate resilience engineer; hydrologist; environmental modeller; flood-risk analyst.
+
+Design brief: The child joins a climate adaptation team using a simplified digital twin of a fictional town. The child combines terrain, drains, rainfall and land-cover layers, runs repeatable scenarios and checks the model against new observations. The core distinction from EcoTown and City Streets is the simulation lifecycle: build a model, test scenarios, compare it with reality and update it.
+
+Proposed mission briefing: “A big storm is on its way! Your team has a digital copy of the town, but a simulation is only a model of the real world. Can you test what might happen and help the town prepare?”
+
+Core mini-games and Discovery Points
+
+1. Build the Digital Twin
+
+Core interaction: Layer a simplified 3D town map using ground height, rivers, roads, buildings, drains, trees and paved areas. Toggle the layers and place a few missing measurement markers.
+
+Visible feedback and AI-learning moment: The model becomes more useful when important layers are present. Missing or old information is shown as a visible gap rather than silently filled in.
+
+  Discovery Points (20 available): 5 inspect map layers and identify what each one represents; 5 compare two versions of the map or data layer; 10 add or correct a missing layer after noticing how it changes the model.
+
+2. Rainfall Simulator
+
+Core interaction: Choose a rain pattern and scrub through a storm. Watch water move across slopes, collect in low areas and enter drains. Replay the same storm after changing one assumption, such as ground saturation.
+
+Visible feedback and AI-learning moment: The same rainfall can have different effects depending on the ground and drainage. Forecast water levels are shown as ranges or confidence bands, not a single guaranteed answer.
+
+  Discovery Points (20 available): 5 inspect rainfall, ground and drain information before running the model; 5 test a different rainfall or ground condition; 10 revise the prediction after comparing the model with visible water movement.
+
+3. Nature vs Concrete
+
+Core interaction: Place rain gardens, wetlands, permeable paths, tree areas, storage ponds and carefully chosen barriers. Run the model after each set of changes and compare where water is slowed, stored or redirected.
+
+Visible feedback and AI-learning moment: A quick barrier may protect one block while moving water towards another. Nature-based features can help in some locations but need suitable space and ground conditions.
+
+  Discovery Points (20 available): 5 inspect which neighbourhoods and natural features are exposed; 5 compare two protection designs; 10 revise the plan after spotting a shifted risk or a new environmental trade-off.
+
+4. Model Checkpoint
+
+Core interaction: Compare the digital twin’s predicted water levels with fictional stream gauges and street sensors. Identify where readings disagree, select a possible cause such as an outdated drain map or changed ground surface, and update the model.
+
+Visible feedback and AI-learning moment: A model is not the place itself. New measurements can reveal that assumptions are out of date; the child sees the prediction change after the model is updated.
+
+  Discovery Points (20 available): 5 inspect at least two independent observation points; 5 compare the model with a real-world-style measurement; 10 update an assumption or mark the result uncertain when the observations contradict the model.
+
+5. Storm Response Planner
+
+Core interaction: Run a final storm with a changing tide and one blocked drain. Choose a sequence of warnings, temporary closures, protection measures and safe access routes for important community locations; then run the scenario.
+
+Visible feedback and AI-learning moment: A plan must work across different locations and conditions. The child can compare a forecast with what happens and make a second run after changing one decision.
+
+  Discovery Points (20 available): 5 inspect which places and services are exposed; 5 test an alternative intervention or response order; 10 revise the plan after observing an unintended consequence or a gap in protection.
+
+Final challenge
+
+Prepare the town for a changing storm scenario. Protect key places, avoid simply moving water onto another neighbourhood and show which predictions remain uncertain. The child must use the model as decision support, not as a guarantee.
+
+Creative exploration
+
+My Resilient Waterfront. Freely design a riverfront with parks, wetlands, paths, rain gardens, public spaces and buildings. Change weather and watch an optional short water-flow simulation. Include undo/reset and no points, failure score or compulsory flood target.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, an important trade-off where relevant, what the child did and a comparison with Florence only where meaningful. The following three prompts are supportive and non-blocking:
+
+-   What does a digital twin represent?
+
+-   Why can a model’s prediction be different from what happens?
+
+-   How did you check whether the model needed updating?
+
+Mission badge and career connection
+
+Proposed badge: Climate Resilience Designer
+
+Proposed career connection: “Climate resilience engineers and environmental modellers use maps, measurements and simulations to help communities prepare for changing conditions.”
+
+Collectible postcard and discovery
+
+Selected discovery topic: Maps That Show Where Water Could Go
+
+  Proposed child-facing fact: “Flood maps can show more than the outline of a flooded area. They can also show how deep water might be under different river or storm conditions. Communities can use these maps to explore possible risks and plan before a flood happens.”
+
+Suggested illustration: A split-view town map: normal conditions on one side and a coloured flood-depth simulation on the other, with wetlands and rain gardens clearly visible.
+
+Editorial source for production review: US Geological Survey, “Flood Inundation Mapping Program” and “Flood Inundation Mapping Science” (updated April 28, 2026). https://www.usgs.gov/mission-areas/water-resources/science/flood-inundation-mapping-fim-program | https://www.usgs.gov/mission-areas/water-resources/science/flood-inundation-mapping-science
+
+Production note: proofread the child-facing fact and verify the source before artwork is locked. Keep the postcard layout and two-stage reveal consistent with Part 2.
+
+PROPOSED MISSION / GAME 22
+
+Game 22. Future Factory
+
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| CAREER ADVENTURE                                                                                                                                                                   |
+|                                                                                                                                                                                    |
+| Run a futuristic workshop where robot helpers build custom parts, an AI camera spots defects and your team turns mistakes into better designs instead of throwing everything away. |
++====================================================================================================================================================================================+
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+AI-literacy focus: Human-robot collaboration, machine vision, additive manufacturing, quality assurance and reducing waste.
+
+Passport concept: Smart manufacturing and quality control
+
+Future job pathways: Advanced manufacturing engineer; industrial robotics engineer; additive manufacturing specialist; quality engineer.
+
+Design brief: Create a small, flexible production line for a fictional useful product. Children assign tasks to people and collaborative robots, build a digital 3D-printed part layer by layer, inspect it with machine vision and improve the process. Unlike Smart Port, this mission concerns making and checking products, not moving cargo or coordinating specialist agents.
+
+Proposed mission briefing: “Welcome to the Future Factory! Your team has a brilliant new product to make. Robots and AI can help, but people still need to design the process, check quality and decide what to improve.”
+
+Core mini-games and Discovery Points
+
+1. Workcell Designer
+
+Core interaction: Arrange a compact factory workcell with a human workbench, collaborative robot, safety zone, inspection camera and parts tray. Assign routine repeatable tasks and leave exception decisions with a human.
+
+Visible feedback and AI-learning moment: Poor layout creates awkward hand-offs or unsafe crossings. The child sees where the robot needs a clear boundary and where human dexterity or judgement is useful.
+
+  Discovery Points (20 available): 5 inspect the task cards and workcell safety markers; 5 compare two task allocations or layouts; 10 revise the workcell after observing a bottleneck or unsafe overlap.
+
+2. Print It Layer by Layer
+
+Core interaction: Choose a digital part shape, rotate it and slice it into visible layers. Select from a small set of preapproved materials and support settings, then watch a cartoon printer build the part.
+
+Visible feedback and AI-learning moment: Thin features, poor support and unnecessary material create visible defects or waste. Children see that a digital design is not automatically a successful physical object.
+
+  Discovery Points (20 available): 5 inspect the model and its thin or unsupported features; 5 test a different orientation or support setting; 10 revise the design after seeing a print failure or unnecessary material use.
+
+3. Quality Vision
+
+Core interaction: Run products past an AI inspection camera. The model highlights scratches, missing clips, uneven edges and acceptable variations. The child zooms into highlighted regions and labels a small set of review examples.
+
+Visible feedback and AI-learning moment: The vision system can miss a defect or flag a harmless mark. The child sees false alarms and missed defects, and can request human review instead of trusting every highlight.
+
+  Discovery Points (20 available): 5 inspect the image region behind an AI flag; 5 compare a flagged item with a known-good example; 10 correct an inspection rule or send an uncertain item for human review.
+
+4. Fix the Line
+
+Core interaction: Trace a defective product backwards through design, print settings, robot placement and inspection calibration. Choose the most likely stage, change one parameter and run a short verification batch.
+
+Visible feedback and AI-learning moment: Changing the wrong stage can make good products worse. The child learns to isolate causes and verify the fix with a new batch rather than declare success after one adjustment.
+
+  Discovery Points (20 available): 5 inspect the defect pattern across more than one item; 5 test two possible causes or process settings; 10 repair the most likely source and verify that the next batch improves.
+
+5. Factory Rush
+
+Core interaction: Run a mixed order for several customised products. Balance production time, material use, quality checks and worker/robot hand-offs. New orders or a material shortage arrive during the simulation.
+
+Visible feedback and AI-learning moment: The fastest line may waste material or skip necessary checks. The final dashboard shows quality, waste, safe operation and delivery together rather than one headline score.
+
+  Discovery Points (20 available): 5 inspect the order requirements and resource status; 5 test an alternative sequence or production setting; 10 revise the line so it meets the important requirements without sacrificing safety or quality.
+
+Final challenge
+
+Complete a mixed production order with a safe workcell, a printed component that passes inspection and a verified repair when a defect appears. The child must demonstrate that machine vision is an aid to quality control, not proof that every product is perfect.
+
+Creative exploration
+
+Factory Studio. Arrange robots, workbenches, inspection stations, printers and storage areas. Choose a product from safe prebuilt parts and watch a non-scored production animation. Optional: redesign the product to use fewer pieces or less material.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, an important trade-off where relevant, what the child did and a comparison with Florence only where meaningful. The following three prompts are supportive and non-blocking:
+
+-   What jobs can a collaborative robot help with?
+
+-   Why does an AI camera need checking?
+
+-   How did you find and verify the cause of a defect?
+
+Mission badge and career connection
+
+Proposed badge: Future Factory Engineer
+
+Proposed career connection: “Manufacturing and robotics engineers design production systems where people and machines work together to make and check products.”
+
+Collectible postcard and discovery
+
+Selected discovery topic: Printing an Object One Layer at a Time
+
+  Proposed child-facing fact: “Some 3D printers make objects by adding material one thin layer at a time. This is called additive manufacturing. It can help create detailed shapes and customised parts, including parts designed for use in areas such as aerospace and medicine.”
+
+Suggested illustration: A bright 3D printer building a custom component in visible layers, with a digital model and finished part side by side.
+
+Editorial source for production review: US National Institute of Standards and Technology, “What Is Additive Manufacturing?” https://www.nist.gov/additive-manufacturing/what-additive-manufacturing | NIST, “Robotics and Manufacturing Automation”. https://www.nist.gov/mep/robotics-and-manufacturing-automation
+
+Production note: proofread the child-facing fact and verify the source before artwork is locked. Keep the postcard layout and two-stage reveal consistent with Part 2.
+
+PROPOSED MISSION / GAME 23
+
+Game 23. Immersive Worlds Studio
+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| CAREER ADVENTURE                                                                                                                                                  |
+|                                                                                                                                                                   |
+| Create a walk-through world that people can explore, control with gestures or voice and enjoy in different ways—then test it with virtual visitors before launch. |
++===================================================================================================================================================================+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+AI-literacy focus: Spatial computing, multimodal interaction, accessible design, user testing and the limits of simulated environments.
+
+Passport concept: Spatial computing and inclusive design
+
+Future job pathways: XR experience designer; spatial computing developer; immersive learning designer; accessibility technologist.
+
+Design brief: Design a fictional mixed-reality learning experience, such as a walk-through rainforest, museum or science adventure. Children build the environment, place interactive objects, configure voice and gesture controls, test spatial anchors and improve accessibility from user feedback. No VR headset is required; the game can represent the experience on a normal screen and must not rely on buying hardware.
+
+Proposed mission briefing: “Welcome to Immersive Worlds Studio! Your team is building a 3D experience that people can explore. Florence can help the world respond to voices, gestures and movement, but will it work for everyone?”
+
+Core mini-games and Discovery Points
+
+1. World Builder
+
+Core interaction: Choose a visitor, a learning purpose and a setting. Assemble a walk-through 3D scene from prebuilt environments, paths, objects, lighting and interactive points.
+
+Visible feedback and AI-learning moment: A visually impressive scene can still be confusing if visitors do not know where to go or what they can interact with. The child sees a simple visitor path and can revise the layout.
+
+  Discovery Points (20 available): 5 inspect the visitor goal and scene layout; 5 compare two ways to organise the experience; 10 revise the layout after seeing where a visitor gets lost or misses the activity.
+
+2. Spatial Anchors
+
+Core interaction: Place digital objects on floors, walls or marked surfaces in a simulated room. Rotate the view, adjust scale and test whether objects stay in the intended location as the viewpoint changes.
+
+Visible feedback and AI-learning moment: An anchor that is poorly placed makes an object float, drift or block a path. The child learns that spatial systems estimate where things are and need checking.
+
+  Discovery Points (20 available): 5 inspect the room map and anchor indicators; 5 test a second anchor or scale setting; 10 reposition an object after observing drift, clipping or an obstructed path.
+
+3. Gesture and Voice Lab
+
+Core interaction: Configure a small set of fictional voice phrases and hand gestures to trigger scene actions. Test clear, ambiguous and noisy examples, then choose a fallback control such as a visible button.
+
+Visible feedback and AI-learning moment: A gesture may be confused with another movement and a spoken phrase may be missed in noise. The child sees confidence and can choose a simple alternative rather than forcing recognition.
+
+  Discovery Points (20 available): 5 inspect what input the system detected; 5 compare two control phrases or gestures; 10 revise the control or add a fallback after observing a recognition error.
+
+4. Access for Every Explorer
+
+Core interaction: Invite fictional visitors with different sensory, movement and interaction preferences. Add captions, audio descriptions, adjustable text, simplified controls, alternative input and clear rest/exit points.
+
+Visible feedback and AI-learning moment: The same experience can be usable in more than one way. The child sees each visitor’s feedback and tests whether the alternatives actually help.
+
+  Discovery Points (20 available): 5 inspect a visitor’s stated access preference; 5 test an alternative way to interact with the same scene; 10 revise the experience after a visitor identifies a barrier.
+
+5. Beta Launch
+
+Core interaction: Run the experience with a small group of simulated visitors. Watch where they pause, misunderstand an object or miss a key activity. Review the feedback board, change one design feature and run the test again.
+
+Visible feedback and AI-learning moment: A creator cannot assume that an experience works just because it works for the person who built it. Testing reveals differences between designer intent and visitor experience.
+
+  Discovery Points (20 available): 5 inspect visitor feedback and interaction traces; 5 compare two design changes; 10 revise the experience and verify that the visitor path or task becomes clearer.
+
+Final challenge
+
+Launch a short immersive learning experience that has a clear route, reliable interactions and at least two accessible ways to take part. The child must use simulated visitor feedback to make and verify one improvement.
+
+Creative exploration
+
+My Immersive World. Freely decorate and extend a compact scene such as a museum, underwater world or space garden. Place interactive objects, choose sound and visual themes, and try alternative controls. Optional: create a route that works for two different visitor preferences.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, an important trade-off where relevant, what the child did and a comparison with Florence only where meaningful. The following three prompts are supportive and non-blocking:
+
+-   What does spatial computing need to understand about a room?
+
+-   Why might a voice or gesture be misunderstood?
+
+-   How did testing with different visitors improve your world?
+
+Mission badge and career connection
+
+Proposed badge: Immersive Experience Designer
+
+Proposed career connection: “Immersive experience designers build interactive 3D worlds for learning, training and exploration, while accessibility specialists help make them usable by more people.”
+
+Collectible postcard and discovery
+
+Selected discovery topic: Practising a Spacewalk Without Leaving Earth
+
+  Proposed child-facing fact: “NASA uses virtual reality simulations to help astronauts and teams practise spacewalks and robotic operations. A virtual environment lets people rehearse a complicated task, explore what could happen and prepare before carrying it out in the real world.”
+
+Suggested illustration: An astronaut wearing a training headset inside a virtual spacewalk scene, with a 3D robotic arm visible in the simulated environment.
+
+Editorial source for production review: NASA Johnson Space Center, “Virtual Reality Lab”. https://www.nasa.gov/virtual-reality-lab-doug/ | NASA, “Nine Ways We Use AR and VR on the International Space Station”. https://www.nasa.gov/missions/station/nine-ways-we-use-ar-and-vr-on-the-international-space-station/
+
+Production note: proofread the child-facing fact and verify the source before artwork is locked. Keep the postcard layout and two-stage reveal consistent with Part 2.
+
+PROPOSED MISSION / GAME 24
+
+Game 24. Orbit Rescue
+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| CAREER ADVENTURE                                                                                                                                                                 |
+|                                                                                                                                                                                  |
+| Take charge of a space clean-up mission: track mysterious objects, predict close approaches, send a robot inspector and decide how to protect working satellites for the future. |
++==================================================================================================================================================================================+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+AI-literacy focus: Orbital tracking, prediction uncertainty, autonomous inspection, sustainable choices and responsible human oversight.
+
+Passport concept: Space sustainability and orbital safety
+
+Future job pathways: Space sustainability engineer; orbital analyst; satellite operations engineer; spacecraft robotics designer.
+
+Design brief: Run a fictional orbital sustainability control room. The child interprets simplified tracking data, sees uncertainty in predicted paths, plans a robot inspection and chooses between avoidance, repair, reuse or safe disposal options in a cartoon simulation. This complements Rocket Base and Space Station by focusing on the shared orbital environment and the long-term care of space infrastructure.
+
+Proposed mission briefing: “Earth’s orbit is getting busy! Some satellites are working hard, but old equipment and tiny pieces of debris can make space travel tricky. Can you help your team keep the orbital neighbourhood safer?”
+
+Core mini-games and Discovery Points
+
+1. Orbit Watch
+
+Core interaction: Inspect a radar-and-telescope style tracking board showing working satellites, retired spacecraft and smaller unconfirmed objects. Match object tracks across several observations and mark which tracks need another observation.
+
+Visible feedback and AI-learning moment: Some objects have clear tracks; others have uncertain paths or incomplete observations. The child sees why a single dot is not enough to identify an object confidently.
+
+  Discovery Points (20 available): 5 inspect more than one observation and its timestamp; 5 compare two possible track matches; 10 revise or mark a track uncertain when later observations do not support the first match.
+
+2. Close-Approach Predictor
+
+Core interaction: Scrub a simplified 3D orbital timeline and watch two tracked paths move. Compare a prediction range, not just a single line, and test how a new observation changes the estimated closest approach.
+
+Visible feedback and AI-learning moment: Predicted paths shift as new data arrives. The game makes uncertainty visible and avoids suggesting that orbital predictions are perfectly exact.
+
+  Discovery Points (20 available): 5 inspect the prediction range and observation age; 5 compare two possible future path estimates; 10 update the prediction after a new observation changes the estimated risk.
+
+3. Robot Inspection Mission
+
+Core interaction: Direct a cartoon inspection craft to approach a fictional inactive satellite, match its slow movement and capture clear images of its condition. Choose from prebuilt approach patterns and a simple stabilisation aid.
+
+Visible feedback and AI-learning moment: The robot needs a safe distance and a stable view before the team can understand the object. Rushing the approach makes the image less useful and can create a simulated near miss.
+
+  Discovery Points (20 available): 5 inspect the target condition and approach indicators; 5 test a slower or differently angled inspection; 10 revise the approach after observing an unstable view or unsafe proximity.
+
+4. Repair, Reuse or Retire
+
+Core interaction: Review the inspection report and choose a fictional plan: keep monitoring, send a repair package, move the object to a reuse pathway or send it to a safe end-of-mission route. Compare the effect on other orbital users.
+
+Visible feedback and AI-learning moment: There is no one-size-fits-all answer. A repair may extend useful service; a retirement plan must consider where the object will go. Children see how sustainability decisions affect future users.
+
+  Discovery Points (20 available): 5 inspect the satellite condition and mission purpose; 5 compare two responsible end-of-life options; 10 revise the plan after identifying a risk to another spacecraft or future mission.
+
+5. Orbital Control Room
+
+Core interaction: Run a busy orbital shift with new tracking updates, a working satellite that needs attention and one uncertain close approach. Prioritise observations, approve routine monitoring and decide when a person must pause or change the plan.
+
+Visible feedback and AI-learning moment: Overreacting to every uncertain alert can disrupt useful services; ignoring a credible risk can be harmful. The child uses evidence, uncertainty and shared-space thinking to make a defensible call.
+
+  Discovery Points (20 available): 5 inspect the current orbital picture and active service needs; 5 test an alternative monitoring or response plan; 10 revise the response when new evidence changes the risk or affects another spacecraft.
+
+Final challenge
+
+Protect a working satellite during a changing orbital scenario. Identify which tracks are reliable, use a safe inspection plan and choose a responsible action for an inactive object. The child must explain what remains uncertain and why shared space needs long-term care.
+
+Creative exploration
+
+My Space Sustainability Yard. Arrange fictional satellites, inspection docks, robot helpers and reuse stations around a stylised Earth. Watch simple orbit paths and add non-scored monitoring or clean-up activities. No realistic spacecraft operating instructions or precise orbital manoeuvre parameters are shown.
+
+Mission debrief and Florence recap
+
+Use the shared debrief format: what happened, an important trade-off where relevant, what the child did and a comparison with Florence only where meaningful. The following three prompts are supportive and non-blocking:
+
+-   What kinds of objects can become space debris?
+
+-   Why does an orbital prediction change when new observations arrive?
+
+-   How can today’s space decisions affect future missions?
+
+Mission badge and career connection
+
+Proposed badge: Space Sustainability Engineer
+
+Proposed career connection: “Space sustainability engineers and orbital analysts help protect satellites and future missions by tracking debris and planning safer ways to use space.”
+
+Collectible postcard and discovery
+
+Selected discovery topic: Space Junk Can Be Tiny
+
+  Proposed child-facing fact: “Space debris is not only old satellites or large pieces of rockets. It can also include tiny flecks of paint and small fragments released from spacecraft. Even small pieces matter because objects in orbit travel very quickly.”
+
+Suggested illustration: A stylised Earth with working satellites, an inactive satellite and tiny illustrated debris fragments; use a clear scale contrast without implying every particle can be tracked.
+
+Editorial source for production review: NASA Orbital Debris Program Office, “Debris Mitigation” and “Frequently Asked Questions”. https://www.nasa.gov/odpo/debris-mitigation/ | https://www.nasa.gov/odpo/faqs/
+
+Production note: proofread the child-facing fact and verify the source before artwork is locked. Keep the postcard layout and two-stage reveal consistent with Part 2.
+
+3. Suggested sign-up copy for providers and parents
+
+Headline
+
+Tomorrow’s jobs start with today’s imagination.
+
+Short description
+
+In Delta Ops Kids: Future Careers, children become ocean robot pilots, assistive-tech designers, climate resilience engineers, smart-factory innovators, immersive-world creators and space sustainability engineers. Through six exciting missions, they build and test ideas, solve challenges with Florence and discover how AI can help people do meaningful work.
+
+What children will do
+
+-   Explore six future-facing work environments through interactive mini-games.
+
+-   Build, steer, map, design, test and improve their own solutions.
+
+-   Learn to question AI suggestions, check evidence and keep people involved in important decisions.
+
+-   Collect a mission badge and postcard that celebrate what they explored.
+
+The message to parents
+
+This is career discovery, not a test of what your child should become. The aim is to let children try different kinds of work, discover what problems they enjoy solving and see that future careers will need both technical understanding and human strengths such as creativity, communication, care and judgement.
+
++---------------------------------------------------------------------------------------+
+| RECOMMENDED CALL TO ACTION                                                            |
+|                                                                                       |
+| Sign your child up for a hands-on adventure into six careers shaping the world ahead. |
++=======================================================================================+
++---------------------------------------------------------------------------------------+
+
+4. Production and validation priorities
+
+-   Prototype one signature interaction from each new mission before building all five mini-games. Check that each feels different from the existing catalogue.
+
+-   Playtest the job fantasy: ask children to describe what their role was and what the person in that job actually did. Improve any role that feels like a generic AI puzzle.
+
+-   Validate the learning moment: children should be able to show where Florence helped, what evidence they checked and what decision remained theirs.
+
+-   Confirm that the Discovery Point triggers are one-time, evidence-led and farm-resistant, with an immediate acknowledgement and visible consequence.
+
+-   Validate creative-mode value for approximately nine minutes, including undo/reset, same-browser autosave and independent access to the debrief.
+
+-   Use fictional data in HealthTech Lab and the other simulations. Do not add personal data collection, open chat, external AI prompting or new accounts.
+
+-   Update the Passport to display six additional mission entries, badges, postcards, discoveries and AI concept labels. Do not imply cross-device sync.
+
+-   Playtest with children across ages 8–12 and different reading abilities. Measure real core duration and friction rather than padding playtime.
+
+-   Review all career and discovery wording with subject-matter reviewers before public launch. Avoid guaranteeing that a job will exist in a particular form or that the game predicts a child’s future aptitude.
+
+5. Research references for editorial review
+
+These references ground the real-world inspiration and postcard fact drafts. They do not imply that every named job is a formally standardised occupation or that employment projections are guarantees.
+
+-   World Economic Forum — The Future of Jobs Report 2025 — Workforce trends across AI, robotics, green transition and skills through 2030. https://www.weforum.org/publications/the-future-of-jobs-report-2025/
+
+-   NOAA Ocean Exploration — Remotely Operated Vehicles — Underwater robot operation, data return, video and sample collection. https://oceanexplorer.noaa.gov/technology/subs-rovs/
+
+-   NIH NIBIB — Rehabilitation Engineering fact sheet — Assistive and rehabilitation technologies supporting mobility and communication. https://www.nibib.nih.gov/sites/default/files/2022-04/Fact-Sheet-Rehabilitation-Engineering.pdf
+
+-   USGS — Flood Inundation Mapping Program — Flood maps, scenario planning and community risk decisions. https://www.usgs.gov/mission-areas/water-resources/science/flood-inundation-mapping-fim-program
+
+-   NIST — What Is Additive Manufacturing? — 3D printing, layer-by-layer production and customised components. https://www.nist.gov/additive-manufacturing/what-additive-manufacturing
+
+-   NASA — Virtual Reality Lab — Immersive simulation for astronaut and robotic operations training. https://www.nasa.gov/virtual-reality-lab-doug/
+
+-   NASA — Debris Mitigation — Orbital debris mitigation and keeping near-Earth space usable. https://www.nasa.gov/odpo/debris-mitigation/
+
+-   NASA — Orbital Debris FAQs — Types and monitoring of human-made objects in orbit. https://www.nasa.gov/odpo/faqs/
+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| STATUS                                                                                                                                                                                                                                                                                          |
+|                                                                                                                                                                                                                                                                                                 |
+| All six missions in this Part 3 are proposals for product review. Their mission concepts, mini-game mechanics, badge names, career copy, postcard topics and facts require the same approval and validation process used for the original catalogue. They do not alter the approved Games 0–18. |
++=================================================================================================================================================================================================================================================================================================+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+

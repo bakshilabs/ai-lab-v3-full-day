@@ -38,7 +38,7 @@ const changed = () => { changes++; f.changed(); };
 
 // what stands in the band, which squares are yellow and what Florence says, all from the state
 function draw() { if (tool && gone(tool)) tool = null; D.glow(phase === 'build' ? tool : null); corner.hidden = phase !== 'build'; if (phase === 'invite') return;
-  if (phase === 'look') { setTray([still('backTo nextView', W.next, null, () => goNext()), still('backTo', W.back, null, () => goBack())]); says([W.say.look]); return; }
+  if (phase === 'look') { setTray([still('backTo nextView', W.next, null, () => goNext()), still('backTo', W.back, null, () => goBack())]); tellLook(); return; }
   const cols = div('cols', ...PAINT.map((c, i) => { const b = marked(still('col', W.colours[i], null, () => { if (D.w.colour === i) return; D.paint(i); changed(); draw(); }, false), D.w.colour === i); b.style.setProperty('--c', c); b.dataset.colour = i; return b; }));
   const hour = (on, name) => { const b = marked(still('hour', name, null, () => setNight(on)), D.w.night === on); b.dataset.night = on; b.querySelector('.tk').remove(); return b; };
   const look = still('look', W.look, null, () => goLook()); if (!looked && changes >= 5) { look.dataset.press = 'next'; delete look.dataset.pressRing; }
@@ -46,9 +46,9 @@ function draw() { if (tool && gone(tool)) tool = null; D.glow(phase === 'build' 
   tellBuild(); }
 
 // ---- the build view, the three places of "Look around", and day and night ----
-const PLACES = ['sea', 'gate', 'quay'];
+const PLACES = ['sea', 'gate', 'quay'], tellLook = () => says([W.say.look[PLACES[spot]] || W.say.look.quay]);   // one sentence for each place, changed as the camera sets off
 async function goLook() { looked = true; tool = null; phase = 'look'; busy = true; spot = 0; draw(); await D.look(PLACES[spot]); busy = false; }
-async function goNext() { spot = (spot + 1) % PLACES.length; busy = true; await D.look(PLACES[spot]); busy = false; }
+async function goNext() { spot = (spot + 1) % PLACES.length; tellLook(); busy = true; await D.look(PLACES[spot]); busy = false; }
 async function goBack() { busy = true; await D.look('build'); phase = 'build'; busy = false; draw(); }
 async function setNight(on) { if (D.w.night === on) return; busy = true; fade.classList.add('on'); await wait(320); D.night(on); ambience(HOURS[on ? 1 : 0]); changed(); draw(); await frames(2); fade.classList.remove('on'); busy = false; }
 

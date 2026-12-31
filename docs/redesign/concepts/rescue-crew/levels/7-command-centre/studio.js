@@ -22,7 +22,7 @@ export const MACHINES = ['tally', 'scout', 'trundle', 'plough', 'truck', 'van'],
 // each place: its floor, its spots (floor 0 to 3, wall 4 and 5), the colour its boards were built in, who works there, and the built things that people walk round
 // Seven spots were moved, each by less than the plan's one unit, after the first pictures (NOTES.md, "Part 2 stage 2 carried out")
 export const ROOMS = {
-  call: { y: 0, floor: [[-5.7, -2.5], [-2.5, -2.3], [-2.6, 2.3], [-5.5, 3.05]], wall: [-5.3, -2.9], built: '#e9d6b4', who: ['sam'], x: [-7.1, -1.95], solid: [[-5.05, -2.2, -3.55, 2.6], [-7.2, -3.4, -6.2, -2.2], [-7.1, 0.2, -5.9, 1.5]] },
+  call: { y: 0, floor: [[-5.7, -2.5], [-4.05, 2.95], [-2.6, 2.3], [-5.5, 3.05]], wall: [-5.3, -2.9], built: '#e9d6b4', who: ['sam'], x: [-7.1, -1.95], solid: [[-5.05, -2.2, -3.55, 2.6], [-7.2, -3.4, -6.2, -2.2], [-7.1, 0.2, -5.9, 1.5]] },
   map: { y: F, floor: [[-6.6, 1.4], [-2.5, 2.4], [-2.4, -2.4], [-4.5, 2.7]], wall: [-6.4, -2.6], built: '#d8c8a8', who: ['ife'], x: [-7.1, -1.95], solid: [[-6.25, -2.0, -2.85, 0.8], [-7.2, 2.3, -6.4, 2.9]] },
   override: { y: F, floor: [[-1.2, 2.3], [1.2, 2.3], [-1.3, -2.0], [1.3, -2.0]], wall: [-1.2, 1.2], built: '#2f5a4a', who: ['lin'], x: [-1.65, 1.65], solid: [[-0.95, -1.5, 0.95, 0.4], [0.7, -1.1, 1.3, -0.4]] },
   hall: { y: 0, floor: [[-1.2, -2.4], [0.9, -2.6], [-1.3, 0.6], [-0.3, -0.9]], wall: [], built: '#c8ccd4', who: ['bo', 'kofi'], x: [-1.7, 10], solid: [[1.72, -1.4, 1.88, 3.5], [1.2, 1.0, 1.7, 1.3], [0.5, 1.4, 1.4, 2.9], [2.3, -2.8, 4.6, 3.4], [5.1, -3.1, 7.4, 2.4], [7.9, -2.7, 9.9, 1.9]] },
@@ -32,7 +32,7 @@ const TURN = ['sam', 'juno', 'bo', 'kofi', 'lin', 'ife'], ROOM_OF = { sam: 'call
 const WALL_Z = -3.3, WALL_Y = 2.1;
 
 export function makeStudio() {
-  const X = makeScene(), { s, V, P, S, st } = X; X.barrier.visible = false; X.piece.visible = false; V.bus.root.visible = false;
+  const X = makeScene(), { s, V, P, S, st } = X; X.barrier.visible = false; X.roomClocks.visible = false; X.piece.visible = false; V.bus.root.visible = false;
   // Nurse Lin has no place in Crisis Command. Here she works in the Override Room, so that every room has someone in it; and Kofi
   // stands further out than in the first build, because further in he hides one of the hall's spots;
   // Bo stands at the end of the partition, out of the crew hall's doorway and clear of the plough, whose side is at 2.33 when it stands out of its bay
@@ -124,7 +124,9 @@ export function makeStudio() {
     p.stop(); p.at(...st(end[0], y, end[1])); return true; }
   const USE = { rug: [0, 0, 1], plant: [0.1, 0.72, 3.5, 'hold'], armchair: [0, 0.12, 3.5, 'sit'], shelf: [0, 0.72, 3.5, 'point'], lamp: [0.45, 0.25, 3.5], trolley: [0, 0.68, 3.5, 'mug'], radio: [0, 0.7, 3.5] };
   function mugFor(n) { if (P[n].look.mug) return; if (!mugs[n]) { const g = new THREE.Group(), b = (x, y, a, h, d, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(a, h, d), mat(c)); m.position.set(x, y, 0); g.add(m); }; g.position.set(0, -0.82, 0.1); b(0, -0.06, 0.17, 0.2, 0.17, '#f2ece0'); b(0.11, -0.05, 0.04, 0.1, 0.05, '#f2ece0'); b(0, 0.04, 0.13, 0.02, 0.13, '#6a3a1a'); P[n].arms[1].add(g); mugs[n] = g; } mugs[n].visible = true; }
-  async function use(n, o) { const me = gen, p = P[n], R = ROOMS[o.room], [dx, dz, sec, pose] = USE[o.kind], [x, z] = R.floor[o.spot], behind = z > 1.9 && dz > 0.5, at = [x + dx, z + (behind ? -dz : dz)]; busy = true; o.user = n; const ok = () => me === gen && !o.dead;
+  async function use(n, o) { const me = gen, p = P[n], R = ROOMS[o.room], [dx, dz, sec, pose] = USE[o.kind], [x, z] = R.floor[o.spot], behind = z > 1.9 && dz > 0.5; let at = [x + dx, z + (behind ? -dz : dz)]; busy = true;
+    if (R.solid.some(([x0, z0, x1, z1]) => at[0] > x0 - 0.3 && at[0] < x1 + 0.3 && at[1] > z0 - 0.3 && at[1] < z1 + 0.3)) at = [x + 0.85, z];   // nobody stands inside a built thing: beside it, on its east side
+    o.user = n; const ok = () => me === gen && !o.dead;
     if (await goTo(n, R.y, at, me) && ok()) { sit(n, o, at, pose, behind); const t0 = performance.now(); while (ok() && (performance.now() - t0) / 1000 * SPEED < sec) await wait(0.1);
       if (me === gen) { o.use(false); if (mugs[n]) mugs[n].visible = false; p.pose(n === 'sam' ? 'sit' : 'stand').look(null); if (n === 'sam') { P.sam.root.add(samChair); samChair.position.set(0, 0, 0); samChair.rotation.set(0, 0, 0); }
         // a pennant close by on the wall: the person looks up at it for a moment

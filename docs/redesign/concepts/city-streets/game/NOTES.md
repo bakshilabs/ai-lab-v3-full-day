@@ -121,10 +121,21 @@ This section says how `PART-2-PLAN.md` was carried out. Where it disagrees with 
 - The last square played by itself plays only the goals, and ends with "Back to the start screen".
 - The debrief and the farewell do not show the opening title, because they are pieces of the ending; the title lay over the debrief's board.
 - The small button on the choices keeps the shared words "Go to the map". The music of the closing plays on through the postcard.
-- On the postcard the clock tower stands left of the middle and not in the upper right third, because of the way the street runs; the whole clock can be seen.
+- On the postcard the clock tower stands left of the middle and not in the upper right third. This place is decided (`PROUD-PLAN.md`, small faults, item 2), because the Discovery Stamp lands on the upper right corner of the postcard and would sit under or beside the clock there. The whole clock can be seen.
 
 **The scripts.** `play.mjs` plays the whole new order, and `--size 1366x768 --from 7` plays only the ending. `creative-play.mjs` plays every tool of the Street Studio from a finished game. `part2-check.mjs` makes the named checks of section 11 of the plan. `careless.mjs` and `debrief-check.mjs` follow the new order. Their pictures go to `pictures/part2/`, and the contact sheet is `pictures/part2/sheet.jpg`.
 
 **What was checked (28 December 2026).** The whole game was played at 1280 by 720 to the three choices with no page error. That play found 13 of the 15 discoveries, which is the attentive path of the plan, and got the stamp. The ending was played at 1366 by 768. `part2-check.mjs` and `creative-play.mjs` passed at both sizes, except that at 1280 by 720 `creative-play.mjs` ran with two wrong places for the last two decorations and a wrong expectation of the round corner button; the script was put right and then passed at 1366 by 768. The Explorer Passport shows the mission with its postcard and badge.
 
 **What is not done, or not known.** The voice that reads the words aloud, the sound, and how smooth the movement is could not be judged on this machine. The parts' own play scripts now print the discoveries they earn, but they were not run again by themselves, because the whole play covers the same steps. On Cloudflare the pictures in `game/rewards/` may need adding to `KV_GAMES` in `worker/deploy.mjs` and `KV_GAME` in `worker/router.js`; neither file was changed. The kit's rule for every canvas in the picture (`.view canvas` in `level-kit/kit.css`) also catches the drawings in the shared question about two worlds; `game.css` corrects it here, and another game that gives a canvas to that question will need the same line.
+
+## Small faults carried out (30 December 2026)
+
+This section says how "Small faults: repair plan (30 December 2026)" in `PROUD-PLAN.md` was carried out.
+
+- **Item 1, the journey said "You have finished Eco Town" on every device: done, with the first values.** `journey/eco-to-streets.js` now asks the shared catalogue whether Eco Town is finished on this device. When it is, the map step shows both sentences as before. When it is not, it shows only the second sentence. The writer's sentences are unchanged, and the sign of Eco Town keeps its tick in both cases. The old note in `W.label` is now empty, and the browser title of `journey/index.html` no longer speaks of a trial.
+- **Item 2, the place of the clock tower on the postcard: left as it is, as the plan decided.** Only the sentence about it in this file was changed. No picture was changed.
+
+**What was checked.** The map step was pictured at 1280 by 720 and at 1366 by 768 in five cases: no record, the check word for Eco Town, the check word for another town, a device record with all six levels, and a device record with five levels. The first sentence showed only for the check word for Eco Town and for the full record. `node play.mjs alone` in `journey/` gave 12 pictures, no page errors and no failed checks. The whole game was played at 1280 by 720 in two joined parts (steps 1 to 4, and step 5 to the three choices), with the animations three times as fast and the glow off, and gave no page errors. The pictures are in `pictures/small-faults-r1/`, and the contact sheet is `pictures/small-faults-r1/sheet.jpg`.
+
+**Known about the scripts.** `journey/play.mjs game` (the joined half of that script) is out of date: it does not pass over the offer of Game 0, so it waits at the start screen. The plan did not ask for it, and `game/play.mjs` covers the same path.

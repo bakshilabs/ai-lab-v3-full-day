@@ -27,7 +27,7 @@ function postcard() {
   // Ripple floats on her back, her paws up and her face to the sky, and her two cubs swim beside her
   const K = 2.1, rip = otter(R.group, [-12.4, 0.3 * K, 15.4], { turn: Math.PI + 0.9, scale: K }); rip.body.rotation.z = Math.PI; rip.head.position.y = 0.12; rip.head.rotation.z = Math.PI;
   for (const [x, z, t] of [[-11.2, 16.7, 4.3], [-12.6, 17.2, 3.9]]) { const c = otter(R.group, [x, 0, z], { turn: t, swim: true, scale: 1.25, tag: false }); c.swimming = true; }
-  const P = (QS.get('post') || '-9,12').split(',').map(Number); perchPost(R.group, P[0], P[1], +(P[2] || 1.3)); kingfisher(R.group, [P[0], +(P[2] || 1.3) + 0.02, P[1]], { turn: Math.atan2(-24 - P[0], 13 - P[1]) + 0.5, scale: 4.4 });
+  const P = (QS.get('post') || '-15,17.4,1.3').split(',').map(Number); perchPost(R.group, P[0], P[1], +(P[2] || 1.3)); kingfisher(R.group, [P[0], +(P[2] || 1.3) + 0.02, P[1]], { turn: Math.atan2(-24 - P[0], 13 - P[1]) + 0.5, scale: 4.4 });
   const H = (QS.get('heron') || '-10.6,22').split(',').map(Number); heron(R.group, [H[0], -0.12, H[1]], { turn: -2.3, scale: 1.7 });
   // the picture's own time runs in even steps and then stands still, so that the ring is always at the same size
   let n = 0; s.tick = () => { if (n < 12) { R.tick(++n * 0.25, 0.25); if (n === 9) R.ring(...(QS.get('ring') || '-14.4,12.8,1.8').split(',').map(Number)); } else R.tick(3, 0.0001); };

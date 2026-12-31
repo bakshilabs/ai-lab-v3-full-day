@@ -5,7 +5,8 @@
 
 /* Florence's band: her words and the question for the class, with the yellow button at the right end */
 body.debrief .band .say { flex: 1 1 560px; max-width: none; } body.debrief .band .tray { flex: 0 0 auto; }
-body.debrief .band { min-height: 0; padding-top: 8px; padding-bottom: 10px; grid-template-columns: 96px minmax(0, 1fr); } body.debrief .flo { width: 96px; height: 125px; }
+body.debrief .band { min-height: 0; padding-top: 8px; padding-bottom: 10px; grid-template-columns: 96px minmax(0, 1fr); } body.debrief .band { padding-right: 24px; } body.debrief .band .tray { margin-right: 6px; }   /* room for the button's turning outline at the right edge */
+body.debrief .flo { width: 96px; height: 125px; }
 body.debrief .say { padding: 8px 18px 9px; font-size: 20px; } body.debrief .say .q { margin-top: 4px; padding-top: 4px; } body.debrief .say .q small { font-size: 14px; } body.debrief .say .q strong { font-size: 21px; }
 /* (12 Dec 2026) the question, the evidence and the answers stand on one sheet that ../../../debrief/debrief.css lays (BACKLOG-4-6-SHARED-PLAN.md, section 5);
    this sheet keeps only their dressing, and the band holds no words while a question is open */
@@ -133,6 +134,7 @@ body.quiz .tray { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; }
 .sr-gcol.is-marked .sr-mk { opacity: 1; transform: none; }
 /* question 3: what happened to Taxi 7, on two cards side by side, each with its minutes as digital clock figures */
 .sr-pcards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
+.sr-q3n { max-width: 575px; }   /* the two cards give some width to the answers, so that no answer takes three lines */
 .sr-pcard:first-child { padding-right: 18px; }
 .sr-pcard { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .sr-pcard + .sr-pcard { border-left: 2px solid #ece3cf; padding-left: 18px; }

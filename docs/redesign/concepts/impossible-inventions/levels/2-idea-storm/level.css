@@ -90,6 +90,8 @@ html, body { background: #1b2340; }
 .ii-strtk .marks .mk svg { width: 14px; height: 14px; display: block; }
 .ii-strtk:hover { background: #ffdc78; }
 .ii-counter { font-size: 18px; }
+/* both labels hang over the cream stripe of the tent: a full, solid dark edge round every letter */
+.ii-strlab, .ii-counter { font-size: 18px; text-shadow: -1.5px 0 #141c30, 1.5px 0 #141c30, 0 -1.5px #141c30, 0 2.5px #141c30, -1.5px -1.5px #141c30, 1.5px -1.5px #141c30, -1.5px 2px #141c30, 1.5px 2px #141c30, 0 0 6px rgba(20,28,48,.6); }
 .ii-name { font-size: 19px; }
 
 /* ---- Juno's speech: a pale ground with a small tail towards her, no outline ---- */

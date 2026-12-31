@@ -394,3 +394,69 @@ For the writer, to the house rules in `tools/text/prompt.md` and the owner's wor
 1. Item 5 goes against one sentence of the plan (a button that cannot be pressed was to stay in view, plain); it follows the owner's standard of 7 December instead.
 2. The paint colours the frame of the stand and of the kept pictures, as in the mission. Whether the paint should also colour something that travels to the dome with the machine was not judged, because the pictures do not show it clearly.
 3. Whether nine minutes is really filled can only be answered by children; the review's "yes, just" is a judgment from pictures.
+
+## Small faults: repair plan (30 December 2026)
+
+Written by a design agent that did not build the game. It covers the faults of Impossible Inventions in the first three sections of `docs/redesign/FUTURE-UPDATES.md` (the releases of 28, 29 and 30 December 2026) that live in this game's own files. It was judged from the code and from existing pictures (`pictures/part2-stage2-r1/tests/item1-close-look-*.jpg`, `pictures/p2-e1366/026-world-world-map.jpg`, `pictures/part2-stage-b/w1366-ending-b/028-world-world-map.jpg`, and `whole/L1/15-fast-clipped.jpg` and `whole/L2/21-hoist.jpg` in `docs/redesign/part-2-join/release-check/b/impossible-inventions/`). For item 1 eleven small test pictures were made with the camera moved by hand; they are in the scratch folder `/tmp/claude-0/s/592108243613/scratchpad/ii/` (`b-*.jpg`, `c-sheet.jpg`, `d-sheet.jpg`) and are not kept in the repository. In those pictures the controls show and Tin Pickle stands beside the machine, because the camera was set after the close look had ended; only the size and place of the machine were judged from them. Sound, movement and glow were not judged.
+
+The builder changes only the files named in each item, writes no sentence a child reads, and puts new pictures in a new folder `pictures/small-faults-1230/`. No old picture is deleted.
+
+**1 (must). Invention Workshop: the close look is aimed at the machine and fitted to it.**
+
+Fault: the close look uses Crash Test's camera for changing a part, which is aimed 1.25 to the right of the machine to leave room for Gus. In the workshop Gus is not there, so the machine stands at about a third of the width and is about 220 pixels wide, with the brick tower as the largest thing in the picture.
+
+Decision: the close look gets its own aim and its own width of view, worked out for each machine. The earlier pass condition "at least 300 pixels wide" is replaced, because a tall machine such as the balloon bunch cannot be 300 pixels wide and whole at once. The new condition is: the machine is whole, in the middle of the picture, and either at least 300 pixels wide or at least 380 pixels high at 1280 by 720.
+
+File and place: `levels/7-invention-workshop/dome.js`, the function `closeCam()` (line 63) and the constants on line 22. No file of Crash Test changes.
+
+Exact change:
+
+1. Collect the meshes that can be seen under `Wd.invRoot` and under `Wd.tin.root`. For each take its own box in the world (`Box3.setFromObject(mesh)`). Leave out any mesh whose box is more than 2.5 high; these are the rope hoist's two ropes, which go up to the tower's beam.
+2. `B` is the box round all the kept boxes. The new `at` is the middle of `B`. The new `eye` is that `at` plus the same line that `Wd.changeCam()` has from its `at` to its `eye`. `D.lookBack` stays 0.
+3. With that camera and `fov` 56, work out where the eight corners of each kept box fall in the picture, and take the box `T` round all of them, in pixels.
+4. `scale` is the smaller of `0.34 × picture width ÷ width of T` and `0.80 × picture height ÷ height of T`. The new `fov` is `2 × atan(tan(28°) ÷ scale)`, kept between 34 and 56.
+5. Measure `T` again with the new `fov`. While any side of `T` lies outside the frame from 16 pixels in from the left and right edges, 50 pixels below the top edge and 12 pixels above the bottom edge, raise the `fov` by 2, up to 56.
+6. `look()` uses this camera as it uses `closeCam()` now. `endLook()`, the 2.4 seconds, the click that ends the look and the name words at the top do not change.
+
+Known and accepted: for the crawler and the carpet (the ways up `crawler` and `carpet`) the foot of the tower's ladder crosses the right-hand edge of the machine. If the ladder covers part of the seat in a proof picture, say so in the notes and do not chase it. In the deep tub and the pod little of Tin Pickle shows, as before.
+
+Fallback, if steps 1 to 5 cannot be made steady in three tries: use fixed values. Move `at` and `eye` together, in x and z only, so that `at` stands at the x and z of `Wd.anchors.invention()`. For the rocket boosters, the crawler, the carpet and the rope hoist the `fov` is 46 and `at` is 0.30 lower. For the balloon bunch and the spring the `fov` is 54 and the height of `at` is unchanged. The test pictures `c-sheet.jpg` and `d-sheet.jpg` show these values: the rope hoist with the pod is whole and about 310 pixels wide, the rocket boosters with the tin tub are whole and about 210 pixels wide, and the balloon bunch at 52 is whole and about 235 pixels wide and 450 high. If the fixed values fail too, the close look stays as it is today and the notes say so.
+
+Proof: six pictures of the close look at 1280 by 720, one for each way up (rocket boosters with the tin tub, balloon bunch with the tin tub, crawler with the basket, spring with the hammock, carpet with the bucket, rope hoist with the pod), each with the umbrella fitted, and two at 1366 by 768 (the balloon bunch and the rope hoist). In every picture the machine with Tin Pickle is whole, its middle is within 60 pixels of the middle of the picture's width, nobody stands in front of it, no control shows, and it is at least 300 pixels wide or 380 high (324 or 410 at 1366 by 768). The name words at the top may lie over a balloon but not over the seat. Then the workshop's own `play.mjs` is run once at each size, as item 5 says.
+
+**2 (must). Idea Storm: the white words at the top can be read on the pale tent.**
+
+Fault: "Ideas looked at: 6 of 6" and "Thrown out" are white words with a soft shadow, and behind them is the cream stripe of the tent, so they nearly vanish (`whole/L2/21-hoist.jpg`).
+
+Decision: the words stay white with a dark edge, as the owner chose on 8 December, and the edge on these two labels becomes a full, solid one. They get no box, pill or fill, because they only tell.
+
+File and place: `levels/2-idea-storm/level.css`, one new rule after line 92 (`.ii-counter`). Nothing in `level.js` changes.
+
+Exact change: `.ii-strlab, .ii-counter { font-size: 18px; text-shadow: -1.5px 0 #141c30, 1.5px 0 #141c30, 0 -1.5px #141c30, 0 2.5px #141c30, -1.5px -1.5px #141c30, 1.5px -1.5px #141c30, -1.5px 2px #141c30, 1.5px 2px #141c30, 0 0 6px rgba(20,28,48,.6); }`
+
+Fallback: if the letters look ragged in the picture, use in its place `-webkit-text-stroke: 3px #141c30; paint-order: stroke fill; text-shadow: 0 2px 0 #141c30;`. If the wider letters make the counter touch the level's round map button at 1280 by 720, the counter moves down to the line below "Thrown out" (top 34 pixels, same left edge as now); the sentence is not shortened.
+
+Proof: one picture of the judging step with a thrown-out ticket on the string, at 1280 by 720 and at 1366 by 768. Every letter of both labels has a dark edge all round and can be read where it lies over the cream stripe, and neither label touches the map button, the string or a ticket.
+
+**3 (leave it). The Crazy Brief: the child's rule tickets hang close together beside the board.**
+
+The release check said that one ticket covers part of another (`whole/L1/15-fast-clipped.jpg`). In the picture the tickets hang in one column, each from the peg of the one above, and every word on every ticket can be read; the lowest ends 8 pixels above the band, as round 2 arranged. They read as one string of tickets, which is what they are. Spreading them out would put them over Nan Dot. No change.
+
+**4 (check only). The nine small overlaps that the levels' own checks named.**
+
+The release check counted nine and listed none, and its logs were not kept. The notes of earlier rounds say what they are: rings whose square boxes touch at the corners while the circles do not, and Juno's bubble over a ring for a moment. None hid a word in any picture I looked at. The builder changes nothing for these by default. When the proof plays of item 5 are run, the builder reads each line that a level's check prints under "overlaps" and looks at the picture of that moment. Only where words that the child must read are covered does the builder act, and only in this way: the thing that only tells (a bubble, a card, a label) moves away by the overlap and 8 pixels, staying inside the picture and above the band. Anything else is listed in the notes and left.
+
+**5 (must, last). Plays, pictures and notes.**
+
+The workshop's own `play.mjs` is run at 1280 by 720 and at 1366 by 768, and Idea Storm's own `play.mjs` at both sizes, by whoever the main session says runs commands, each to a new run folder. One contact sheet is made of `pictures/small-faults-1230/`. The builder adds a section "Small faults carried out (30 December 2026)" to `game/NOTES.md` with, for each item, what was built, the values kept, the pictures, and any condition not met. The whole game does not need to be played again, because no step, press or sentence changes.
+
+### Left to other agents, because the fault is not in this game's files
+
+- **After the ending, the Rocket Base sign on the world map is cut at the top at 1366 by 768.** The picture that shows it (`pictures/part2-stage-b/w1366-ending-b/028-world-world-map.jpg`) was taken while the world map's camera was still rising from Impossible Inventions; the Operation Surprise sign is cut by the band in the same picture. With the camera at rest at the same size the sign is whole (`pictures/p2-e1366/026-world-world-map.jpg`, taken after the last change to `world/world-map.js`). So the sign is cut only during the rise, and the rise and the signs' places are in the shared folder `docs/redesign/concepts/world/` (`world-map.js`, `signs2.js`). My advice to whoever owns it: leave it, or hide the signs of other towns until the camera is at rest.
+- **Florence's band is empty behind the three choices and the replay question.** This is the shared ending in `docs/redesign/concepts/explorer/`.
+
+### Words needed
+
+| Id | Where it shows | What it must say | Limit in words |
+|---|---|---|---|
+| none | | No sentence is new or changed in this plan. | |

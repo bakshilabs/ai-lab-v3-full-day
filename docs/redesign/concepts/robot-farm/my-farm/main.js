@@ -10,6 +10,7 @@ import { get } from '../farm/record.js';
 import { EMBLEMS } from '../farm/robots.js';
 import { matchCard } from '../farm/eye.js';
 import { weedPlant } from '../farm/brain.js';
+import { paintMosaic } from '../farm/produce.js';
 import { sound, ambience } from '../farm/farm-sound.js';
 import { REWARDS } from '../game/rewards-data.js';
 import { makePatch, PLANTS, THINGS, HATS, PAINTS } from './patch.js';
@@ -19,7 +20,7 @@ import { W, NEEDED } from './words.js';
 
 setPlace({ number: 4, town: 'Robot Farm', level: 'My Robot Farm', label: '' });
 const p = makePatch({ emblem: get('emblem') || 'apple' }), named = (t) => t.split('{name}').join(W.robots[p.w.robot.who]);
-const card = matchCard(view, { robot: 'pip' }), shut = card.hide; card.hide = () => { shut(); p.mark([]); };   // whatever closes the card also takes its two rings away
+const card = matchCard(view, { robot: 'pip' }), shut = card.hide; card.hide = () => { shut(); card.el.classList.remove('tie'); p.mark([]); };   // whatever closes the card also takes its two rings away
 let tab = 'plants', tool = null, phase = 'invite', sentOnce = false, drag = null;   // phase: invite, build, run or back
 
 // ---- the buttons ----
@@ -58,14 +59,18 @@ function draw() { p.glow(phase === 'build' ? kindOfTool() : null); corner.hidden
 async function send() { sentOnce = true; tool = null; card.hide(); phase = 'run'; draw(); const glide = p.lookFrom('row', 1.6); void glide; await p.run(); phase = 'back'; draw(); await Promise.all([p.lookFrom('build', 1.6), p.s.home]); phase = 'build'; draw(); }
 
 // ---- the card of what the robot saw ----
-function showCard(i) { const d = p.last.get(i); if (!d) return; const cond = (z) => ({ mud: z === 'mud', shade: z === 'shade', shadeK: 0.68, bg: '#a88a62' }), c = d.closest, words = d.act === 'keep' ? W.eyeKept : d.act === 'pull' ? W.eyePulled : d.why === 'tie' ? NEEDED.eyeTie : W.eyeUnsure;
-  const [a, b] = card.el.querySelectorAll('figure b'); a.textContent = named(W.eyeSaw); b.textContent = W.eyeClosest;
+function showCard(i) { const d = p.last.get(i); if (!d) return; const cond = (z) => ({ mud: z === 'mud', shade: z === 'shade', shadeK: 0.68, bg: '#a88a62' }), k = d.why === 'tie' && d.nearest.find((e) => e.label === 'Keep'), u = k && d.nearest.find((e) => e.label === 'Pull'), two = !!u, c = two ? k : d.closest, words = d.act === 'keep' ? W.eyeKept : d.act === 'pull' ? W.eyePulled : d.why === 'tie' ? NEEDED.eyeTie : W.eyeUnsure;
+  const [a, b] = card.el.querySelectorAll('figure b'); a.textContent = named(W.eyeSaw); b.textContent = two ? W.eyeClosestTwo : W.eyeClosest; card.el.classList.toggle('tie', two);
   card.show({ seen: weedPlant(p.w.plants[i], p.zoneOf(i)), cond: cond(p.zoneOf(i)), closest: c, closestCond: c ? cond(c.zone) : { bg: '#a88a62' }, words: named(words) });
   // under each picture: where that plant stood
   [p.zoneOf(i), c && c.zone].forEach((z, k) => { const fig = card.el.querySelectorAll('figure')[k]; let l = fig.querySelector('small'); if (!l) { l = document.createElement('small'); fig.append(l); } l.textContent = W.zone[z] || ''; });
   // the closest example is shown with its tag, and both plants have a ring in the patch. The card stands where farm/eye.js puts it, at the bottom
-  let t = card.el.querySelector('.tagpic2'); if (!t) { t = document.createElement('i'); t.className = 'tagpic2'; t.style.cssText = 'position:absolute;width:54px;height:45px;right:calc(50% - var(--rf-pic) / 2 - 10px);bottom:17px'; const fig = card.el.querySelectorAll('figure')[1]; fig.style.position = 'relative'; fig.append(t); } t.innerHTML = c && d.why !== 'tie' ? TAG[c.label] : '';
-  card.el.dataset.cell = i; p.mark(c ? [i, +c.id.slice(2)] : [i]); sound('tick', { gain: 0.5 }); }
+  const tagOn = (fig) => { const t = document.createElement('i'); t.className = 'tagpic2'; t.style.cssText = 'position:absolute;width:54px;height:45px;right:calc(50% - var(--rf-pic) / 2 - 10px);bottom:17px'; fig.style.position = 'relative'; fig.append(t); return t; };
+  const t = card.el.querySelector('.tagpic2') || tagOn(card.el.querySelectorAll('figure')[1]); t.innerHTML = c && (two || d.why !== 'tie') ? TAG[c.label] : '';
+  // two equally close examples with different tags: the one tagged "Pull" stands in a third picture beside the one tagged "Keep" (PROUD-PLAN.md, small faults, item 2)
+  let g = card.el.querySelector('.tie2'); if (two && !g) { g = document.createElement('figure'); g.className = 'tie2'; g.innerHTML = '<b></b><canvas width="168" height="168"></canvas><small></small>'; card.el.querySelectorAll('figure')[1].after(g); tagOn(g).innerHTML = TAG.Pull; }
+  if (g) g.hidden = !two; if (two) { const x = g.querySelector('canvas').getContext('2d'); x.clearRect(0, 0, 168, 168); paintMosaic(x, u, cond(u.zone), 0, 0, 168); g.querySelector('small').textContent = W.zone[u.zone] || ''; }
+  card.el.dataset.cell = i; p.mark(two ? [i, +k.id.slice(2), +u.id.slice(2)] : c ? [i, +c.id.slice(2)] : [i]); sound('tick', { gain: 0.5 }); }
 card.el.addEventListener('pointerdown', (e) => e.stopPropagation());
 
 // ---- the pointer over the patch: with a tool a click uses it; without one a click lifts a thing out (or shows the card after a run) and a drag moves it ----

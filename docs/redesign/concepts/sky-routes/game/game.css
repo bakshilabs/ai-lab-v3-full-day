@@ -37,7 +37,9 @@
 .plate.speech.left::after { left: auto; right: -11px; top: 50%; bottom: auto; margin: -8px 0 0; border: 8px solid transparent; border-right: 0; border-left-color: var(--ui-ink); }
 /* the label of the first flight is always drawn in front of the signs, so that it never slides under one while the camera drifts */
 .plate.flightname { z-index: 4; }
-.plate.flightname { font-size: 15px; padding: 4px 10px 5px; background: rgba(255, 250, 240, 0.94); color: var(--ui-ink); }
+.plate.flightname { font-size: 16px; padding: 4px 10px 5px; background: rgba(255, 250, 240, 0.94); color: var(--ui-ink); }
+/* a stronger dark edge for this one label, so that it is read over the lit drones of the night map too (small faults, 30 Dec 2026, item 1) */
+.plate.flightname:not([data-press="wait"]):not([data-press="next"]) { text-shadow: -1px -1px 0 #141c30, 1px -1px 0 #141c30, -1px 1px 0 #141c30, 1px 1px 0 #141c30, 0 2px 0 #141c30, 0 0 6px rgba(20, 28, 48, .95), 0 0 12px rgba(20, 28, 48, .8) !important; }
 
 /* While a level is played it fills the page under a narrow bar that holds only the "Town map" button (the level says the rest); the map behind it is put to sleep */
 .play { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #fffaf0; pointer-events: auto; }

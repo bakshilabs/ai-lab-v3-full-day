@@ -189,15 +189,16 @@ async function workHour() { if (ST.running || ST.step !== 'plan' || ST.h >= 6) r
   ST.running = false;
   const say = [ST.h === 1 && ST.tries.length === 0 ? W.clock : hourSay(hr)]; if (ST.h === 4 && left.star > 0) say.push(W.low(left.star));
   if (ST.h >= 6 || allSailed(ST.plan, ST.h)) { flo(say); return finishPlan(); }
-  ST.step = 'plan'; flo(say); planTray(); markNext(); }
+  ST.step = 'plan'; flo(say); planTray(); markNext(); if (ST.paused && card.hidden) sayPaused(true); }
 // from 11:00 a small still button beside "Work this hour" stops the ring and lets it go on again; at 10:00 nothing runs
 function planTray() { const w = btn(W.work, 'cr-work', workHour); if (ST.h === 0) { setTray([w]); return; }
   const b = btn(ST.paused ? W.carry : W.pause, 'sun small cr-pause', togglePause); b.dataset.pressShine = 'no'; setTray([b, w]); }
 function togglePause() { if (ST.running || ST.step !== 'plan' || ST.h === 0) return; ST.paused = !ST.paused; sound('tick', { gain: 0.4 }); planTray(); markNext(); sayPaused(); }
-// while the port is paused, Florence's band gains one last line. If that would make more than four lines, the line stands alone until "Carry on". The next flo() takes it away
-function sayPaused() { says(floNow); if (!ST.paused) return; if (!W.paused) { console.log('words missing: K-paused'); return; }
+// while the port is paused, Florence's band gains one last line. If that would make more than four lines, the line stands alone until "Carry on".
+// The next flo() takes it away. After an hour that is worked while the port stays paused (fresh) the line comes back under the news, but never in place of it
+function sayPaused(fresh = false) { says(floNow); if (!ST.paused) return; if (!W.paused) { console.log('words missing: K-paused'); return; }
   const line = () => { const p = el('p', 'cr-paused-say', esc(W.paused)); $('say').append(p); }; line();
-  const n = [...$('say').querySelectorAll('p')].reduce((s, p) => s + Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)), 0); if (n > 4) { $('say').replaceChildren(); line(); } }
+  const n = [...$('say').querySelectorAll('p')].reduce((s, p) => s + Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)), 0); if (n > 4) { if (fresh) $('say').lastElementChild.remove(); else { $('say').replaceChildren(); line(); } } }
 
 // ---- the running clock -----------------------------------------------------------------------------------------------------------------------------
 // The ring runs only while an hour after the first is being planned. It waits while a crane is held or chosen, while a card, an instruction page or the discovery

@@ -40,7 +40,7 @@ export function roundSign(s, plate, id, kind, always = false, at = SIGN_AT) { co
 export function chapterSigns({ s, plate, state, at = SIGN_AT2 }) {
   const signs = {};
   for (const id of ALL) { const t = town(id);
-    if (id === state.here) { const p = plate(s, '', at[id], 'town nexttown'); p.el.innerHTML = `<b>${t.n}</b>${t.name}<em>${W.next}</em>`; signs[id] = p; }
+    if (id === state.here) { const p = plate(s, '', at[id], 'town nexttown wnext'); p.el.innerHTML = `<b>${t.n}</b>${t.name}<em>${W.next}</em>`; signs[id] = p; }
     else if (CHAPTER1.includes(id)) signs[id] = roundSign(s, plate, id, 'tick', false, at);
     else if (state.done.includes(id)) signs[id] = roundSign(s, plate, id, 'tick', false, at);
     else signs[id] = roundSign(s, plate, id, 'later', false, at); }

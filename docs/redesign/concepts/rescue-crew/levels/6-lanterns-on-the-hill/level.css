@@ -39,6 +39,7 @@
 .lh-board .dq-card .dq-text { font: 600 14px/1.25 var(--ui-body); }
 .lh-board .dq-join { align-self: center; font: 800 16px var(--ui-body); color: #3a2416; }
 .lh-board .dq-note { margin: 4px 0 0; font: 600 italic 15px/1.3 var(--ui-body); color: #3a2416; }
+.lh-board .dq-col[data-col="tradeoff"] .dq-note { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 42px; }
 .lh-board .dq-card.is-empty .dq-text { font-size: 15px; }
 .lh-panes { display: flex; gap: 4px; }
 .lh-pane { flex: 1; min-width: 0; }

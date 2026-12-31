@@ -17,6 +17,7 @@ import { speakable } from '../../../explorer/speak.js';
 import { beep, chime, jingle } from '../../../level-kit/sound.js';
 import { DISCOVERIES } from '../../base/discoveries.js';
 import * as REC from '../../base/record.js';
+import { worldState } from '../../../world/state.js';
 import { PART, TROUBLE, list, cap } from '../../base/evidence.js';
 import { burn } from '../../base/engine-model.js';
 import { READINGS, NEXT_MORNING, TESTED_TO, morning } from '../../base/wind-model.js';
@@ -294,7 +295,7 @@ curl.addEventListener('click', () => { sfx('rattle'); curl.classList.remove('wig
 const clipRing = el('button', 'cl-cring'); clipRing.type = 'button'; clipRing.dataset.cl = 'clipboard'; clipRing.hidden = true; clipRing.setAttribute('aria-label', WD.title); layer.append(clipRing);
 clipRing.addEventListener('click', (e) => { e.stopPropagation(); if (S.part === 'clipboard') debrief(); });
 // the words of step 8 on the picture, white with a thin dark edge and no band
-const chapterEl = el('div', 'cl-chapter cl-tell'); chapterEl.innerHTML = `<b>${WD.chapter}</b><span>${WD.allSix}</span>`; chapterEl.hidden = true; layer.append(chapterEl);
+const chapterEl = el('div', 'cl-chapter cl-tell'); chapterEl.hidden = true; layer.append(chapterEl);
 const space = el('div', 'cl-space'); space.innerHTML = `<div class="stars"></div><div class="mars"></div><p class="cl-tell cl-ch3" hidden>${WD.ch3}</p>`; layer.append(space);
 { const st = space.querySelector('.stars'); let h = ''; for (let i = 0; i < 120; i++) { const x = (i * 97.3) % 100, y = (i * 61.7 + (i % 7) * 13) % 100, r = 1 + (i % 3) * 0.6; h += `<i style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;width:${r}px;height:${r}px;animation-delay:${(i % 9) * 0.37}s"></i>`; } st.innerHTML = h; }
 const fade = el('div', 'cl-fade'); layer.append(fade);
@@ -423,8 +424,12 @@ async function redLight() {
   await held([WD.w71]); if (my !== S.gen) return;
   up();
 }
+// (small faults, item 3) the finished games as this device knows them, with this one; the second line stands only when all six are finished
+function finishedGames() {
+  const done2 = [...new Set([...worldState(null, { chapter: 2 }).done, 'rock'])], allSix = ['fest', 'inv', 'surp', 'port', 'resc', 'rock'].every((id) => done2.includes(id));
+  chapterEl.innerHTML = `<b>${WD.chapter}</b>${allSix ? `<span>${WD.allSix}</span>` : ''}`; return done2; }
 async function up() {
-  const my = ++S.gen; setStep('up'); setTray([]); openCapsule(false); bubbleOff(); amb('breeze', 0, 3);
+  const my = ++S.gen; setStep('up'); const done2 = finishedGames(); setTray([]); openCapsule(false); bubbleOff(); amb('breeze', 0, 3);
   // Wen, without looking down
   bubble('wen', WD.mars); if (wen) wen.fx.skyward = { t: 0, s: 2.4 }; sfx('note');
   await sleep(1.6); if (my !== S.gen) return; bubbleOff(); says([WD.upTrail]);
@@ -437,7 +442,7 @@ async function up() {
   // (round 4: small faults) the sentence about the white trail belongs to the look upward: the band is cleared when it ends, and stays clear over the world
   // of twelve games, because the level has no sentence for that view; the sentence about Mars comes with the night sky, as before
   fade.classList.add('on'); sfx('whoosh'); says([]); await sleep(0.7); if (my !== S.gen) return;
-  showWorld(); VIEW.mode = 'world'; chapterEl.hidden = false; await sleep(0.2); fade.classList.remove('on'); chime();
+  showWorld(done2); VIEW.mode = 'world'; chapterEl.hidden = false; await sleep(0.2); fade.classList.remove('on'); chime();
   await new Promise((res) => { const t0 = performance.now(); const f = () => { const q = Math.min(1, (performance.now() - t0) / (3600 / SPEED)); WORLDVIEW.k = q; if (q >= 1) { tickers.splice(tickers.indexOf(f), 1); res(); } }; tickers.push(f); });
   if (my !== S.gen) return;
   // on up into a sky that deepens from blue to dark blue, with stars, and settles on one small reddish disc
@@ -470,7 +475,7 @@ async function jump(at0) {
   const m = at0.match(/^q(\d)$/); if (m) { const k0 = +m[1] - 1; if (k0 >= QN) { return quiz({ from: Math.max(0, QN - 1) }); } return quiz({ from: k0 }); }
   if (at0 === 'after') { S.first = ['yes', 'yes', 'yes']; return after(); }
   if (at0 === 'red-light') return redLight();
-  if (at0 === 'up') { ++S.gen; VIEW.up = 1; CAMFIT.w = 0; showWorld(); chapterEl.hidden = true; WORLDVIEW.k = 1; return endStep(); }
+  if (at0 === 'up') { ++S.gen; VIEW.up = 1; CAMFIT.w = 0; showWorld(finishedGames()); chapterEl.hidden = true; WORLDVIEW.k = 1; return endStep(); }
   return radioCall();
 }
 if (AT) jump(AT);

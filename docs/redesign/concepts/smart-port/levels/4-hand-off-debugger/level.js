@@ -345,7 +345,7 @@ function showResult(i, fresh = false) { ST.showing = i; const tr = ST.tries[i], 
   resultTray(); }
 function resultTray() { const r = ST.tries[ST.showing].res; const again = btn(W.again, 'hd-again', () => changeAgain()), keep = btn(W.keep, 'hd-keep', () => keepIt());
   const tries = ST.tries.length > 1 ? ST.tries.map((tr, j) => { const m = markOf(tr.res); const b = el('button', `btn hd-try${j === ST.showing ? ' on' : ''}`, `<i class="mk ${m}" aria-hidden="true">${{ g: '✓', f: '–', p: '✕' }[m]}</i><span>${linesOf(tr.res).map(esc).join('<br>')}</span>`); b.type = 'button'; b.onclick = () => { sound('flaps', { gain: 0.3 }); showResult(j); }; return b; }) : [];
-  const box = el('div', 'hd-tries'); box.append(...tries); setTray([again, box, keep]); ST.goodNow = r.mended; markNext(); }
+  const box = el('div', 'hd-tries'); box.append(...tries); setTray([box, again, keep]); ST.goodNow = r.mended; markNext(); }
 async function blink(fn) { fade.classList.add('on'); await wait(0.5); fn(); await wait(0.05); fade.classList.remove('on'); }
 async function changeAgain() { if (ST.step !== 'result') return; point(null); marksT++; marks.hidden = true; const last = ST.tries[ST.showing];
   await blink(() => { clearTestBoxes(); resBox.hidden = true; spy.hide(); for (const o of gateObjs) o.parent && o.parent.remove(o); gateObjs = []; Wd.lor.visible = true; Wd.rumble.ask(true); Wd.rumble.face('wonder');

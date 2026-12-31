@@ -249,7 +249,7 @@ const N = {
   answers3: ['Ask Buoy 3 again', 'Believe the one that sounds more sure',
     'Check with something new, such as a second bottle of water or a look at the buoy'],
   hint3: ['The same buoy in the same place will give the same answer for the same reason.',
-    'The lamps show how sure a machine is. They do not show whether it is right.'],
+    'Sounding sure does not show that an answer is right. We still need to check it.'],
   clue3: 'Look at the two pictures. They come from two different kinds of check. What would a third kind be?',
   yes3: 'Yes. When two answers do not agree, a new kind of evidence can settle it. Asking the same machine again cannot.',
   second3: 'You took a second bottle of water to check.', lift3: 'You lifted Buoy 3 out and found the weed wrapped round it.', none3: 'The river scientist lifted Buoy 3 out and found weed round it.',
@@ -318,7 +318,7 @@ export async function askQuestions({ rec, colour, moves = {}, onAnswer, from = 1
   // answer in the violet of the guesses with its lamps, at the right the child's own tube in the child's colour, or the river scientist's if the pool was not tested
   const pool = PLACES.kingfisherPool.name;
   const ev3 = `<div class="wd-q3n">${f.water ? '' : plain(notPlayed('water').text)}<div class="wd-twin">
-      <figure class="wd-shot"><span class="wd-photo">${buoyPic()}</span><span class="wd-slip"><b>Buoy 3:</b> Good. <span class="lamps">${sureHTML(5)}</span></span><figcaption>${esc(pool)}</figcaption></figure>
+      <figure class="wd-shot"><span class="wd-photo">${buoyPic()}</span><span class="wd-slip"><b>Buoy 3:</b> Good.</span><figcaption>${esc(pool)}</figcaption></figure>
       <figure class="wd-shot wd-mytube"><span class="wd-photo">${tubePic(f.s4 ? colour : undefined)}</span><span class="wd-found">${esc(Q.cells.pool.water)}</span><figcaption>${esc(pool)}</figcaption></figure></div></div>`;
   const a3 = await question({ number: 3, ask: N.ask3, kind: 'words', cls: 'wd-q wd-q3q',
     evidence: { pic: ev3, move: (el) => { timed([...el.querySelectorAll('.wd-photo')], 450, hop); } },

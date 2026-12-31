@@ -613,3 +613,98 @@ For the writer. The reviewer wrote none of these.
 ### What the main session must check afterwards
 
 `creative-play.mjs` at 1280 by 720 and at 1366 by 768 with no page error; the proofs of items 2, 3, 4, 6, 7 and 8 at full size; one Weed Hunt picture of Digby's card, to show that `mosaic()` paints the levels as before; and that `my-farm` is in the list of folders that `games/ecotown/build.mjs` copies, which the builder may not change.
+
+---
+
+## Small faults: repair plan (30 December 2026)
+
+Written on 30 December 2026 by a design agent that did not build Robot Farm. It covers every fault of Robot Farm in the first three sections of `docs/redesign/FUTURE-UPDATES.md` that lives in the game's own files. There are three items. Each was studied in the code and in the existing pictures, and items 1 and 3 were proved with test pictures at 1280 by 720 (item 3 also at 1366 by 768), made by serving a changed copy of one file to the page; no file of the game was changed. The test pictures had no glow. Movement and sound were not judged.
+
+The builder changes only the files named in each item, writes no sentence that a child reads, and does not commit. Paths without a folder are in `../my-farm/`.
+
+### 1. My Robot Farm: the shaded side of the patch is nearly black
+
+**What is really wrong.** The earlier plan tried to lift the shade with more light, and it did not work, because light is not the cause. There are three causes, found by test pictures:
+
+- The shared farm paints its own dark shade under the oak (`farm/farm.js`, line 256: a flat sheet in `#10202a` at 0.85). My Robot Farm lifts and tilts its own ground, so that flat sheet cuts through the new ground and shows as a blue-black band with a straight northern edge, from the left edge of the picture to the mud, right where the robot waits. This band is the "much darker" soil.
+- The western third of the patch is laid in the wet soil (`#4a3220`, shiny), which belongs to the mud. A shaded place is dry soil in shadow, not wet soil.
+- The stronger soft light of the last round (3.4) washes the oak's real dappled shadow out, so the plants in the shade look as bright as the plants in the sun.
+
+**The change, all in `patch.js`.**
+
+1. Straight after the line that builds the farm (`const farm = buildFarm(...)`), hide the farm's painted shade in this page only: `s.scene.traverse((o) => { if (o.isMesh && o.material && o.material.color && o.material.color.getHexString() === '10202a' && o.scale.x === 13) o.visible = false; });`
+2. In the block that lays the ground, replace `third(XW - 2.6, XW + 7.2, wet); third(XW + 7.2, -21.6, sun);` with `third(XW - 2.6, XW + 3.6, sun); third(XW + 3.6, XW + 7.2, wet); third(XW + 7.2, -21.6, sun);`. The western third is then the same dry soil as the east, and the mud sheet's soft edge hides the join at `XW + 3.6`.
+3. In `s.camera`, put the light back as it was before the last round: `fill.intensity = 1.9 * high * dimK; s.sun.intensity = SUN * dimK;`.
+4. In the oak's wash, change `opacity: 0.2` to `opacity: 0.3`, so that the shade has a cool tint that tells it from the sun.
+
+Nothing in `farm/` and nothing in Weed Hunt changes. The view behind the robot keeps its light, because `high` is 0 there.
+
+**What the test picture showed** (all four changes together, 1280 by 720, `?invite=no&plain`, average of red, green and blue over a block of 40 by 40 pixels whose top left corner is given): the soil south of the robot at (170, 370) went from 25 to 56; the soil where the band lay at (350, 300) went from 22 to 51; sunlit soil at (1080, 330) went from 73 to 66; the mud at (640, 420) went from 47 to 44. The band is gone, the shade has a soft dappled edge, and the plants in the shade are plainly darker than those in the sun.
+
+**The new target.** The earlier target of 55 to 85 would make the shade as bright as the sun. The target is now: both shaded blocks between 45 and 65, the sunlit block no more than 10 lower than before, the shaded blocks at least 8 lower than the sunlit block, and no dark band with a straight edge anywhere on the patch.
+
+**Fallback.** If the shaded blocks are under 45, set the wash back to 0.2. If they are over 65, or the shade cannot be told from the sun on the contact sheet, set the wash to 0.38, and no more. If the traverse hides nothing (the band is still there), stop and report; do not change `farm/farm.js`.
+
+**Proof.** The picture "the patch at the start" before and after at 1280 by 720, with the four block figures; the picture "the ground after the rain", to show that the eastern third still turns to mud; the picture "the robot works along the rows", to show that the view behind the robot is unchanged; and the whole of `creative-play.mjs` at both sizes with no page error. The invitation's picture is not made again.
+
+### 2. My Robot Farm: the card for a tie shows one of the two examples
+
+**Decision.** When the robot leaves a plant because two examples were equally close and had different tags, the card shows both examples side by side, each with its own tag, and the patch rings all three plants. The sentence says "two examples" and "their tags were different", so the child must be able to see two pictures and two different tags. `farm/eye.js` is not changed, because Weed Hunt uses it.
+
+**The change.**
+
+- `main.js`, imports: add `import { paintMosaic } from '../farm/produce.js';`.
+- `main.js`, `showCard(i)`: when `d.why === 'tie'`, take `k = d.nearest.find((e) => e.label === 'Keep')` and `u = d.nearest.find((e) => e.label === 'Pull')`. If either is missing, show the card as now. Otherwise:
+  - Give the card the class `tie` (take it away for every other kind of card and in the wrapped `card.hide`).
+  - Call `card.show` with `closest: k` and `closestCond: cond(k.zone)`, so that the second picture is the example tagged "Keep".
+  - Make once, and keep, a third `figure` with the class `tie2`, placed straight after the second `figure`. It holds an empty `<b>` (so that the pictures stay level), a canvas of 168 by 168 painted with `paintMosaic(x, u, cond(u.zone), 0, 0, 168)`, a `<small>` with `W.zone[u.zone]`, and its own `<i class="tagpic2">` with the same style as the existing one and `TAG.Pull` in it. The existing `.tagpic2` of the second figure shows `TAG.Keep`.
+  - The `<b>` of the second figure holds the new title, word id `C-eye-closest-two`. It stands over both example pictures.
+  - `p.mark([i, +k.id.slice(2), +u.id.slice(2)])`.
+  - For every other kind of card the third figure has `hidden` set and the second title is `W.eyeClosest`, as now.
+- `my-farm.css`, new rules after the `.rf-card` rules:
+  - `.rf-card.tie { max-width: min(880px, calc(100% - 32px)) !important; }`
+  - `.rf-card figure.tie2[hidden] { display: none; }`
+  - `.rf-card.tie figure:nth-of-type(2) b { width: 310px; white-space: nowrap; justify-content: center; }` (310 is the two columns of 150 and the gap of 10; the title runs over both pictures and is centred over them).
+  - `.rf-card.tie figure.tie2 canvas { width: var(--rf-pic); height: var(--rf-pic); }` if the card's own rule does not already reach it.
+- `words.js`: `W.eyeClosestTwo` holds the writer's title, copied without a change.
+
+The card for a tie is then about 850 pixels wide (three columns of 150, the short line, the sentence's column of 300 and the padding), which fits both screen sizes. The pictures stay 116 pixels, the sentence keeps its column of 300 pixels and its words, and the card's height does not change, so it still begins below the southern row's rings.
+
+**Until the title exists,** build nothing of this item: a title in the singular over two pictures would be wrong.
+
+**Fallback.** If the title is wider than 310 pixels at 15 pixels, let it wrap onto two lines (take `white-space: nowrap` away); the `<b>` already keeps room for two lines. If at 1280 by 720 the card touches the edge of the picture, make the three columns 140 pixels wide for the tie card only; never make the pictures or the sentence smaller.
+
+**Proof.** The picture "the card: tie" at 1280 by 720 and at 1366 by 768: three pictures, a round green tag at the second and a square brown tag at the third, the place label under each, the whole sentence, and three pale rings in the patch. The pictures "the card: keep", "the card: pull" and "the card: ask" again, to show that they are unchanged. Add to `creative-play.mjs`: on the tie card the third figure can be seen and `card.el` has three canvases with something painted; on the other three cards the third figure is hidden.
+
+### 3. The opening: the briefing card hides Pip's head and Nell's face
+
+**What is wrong.** The mission briefing card stands in the middle of the farmyard (its place and size are set by the shared card, `explorer/briefing.js`), and Pip and Nell stand close to the camera, so the card covers Pip's whole head and Nell's face (`pictures/part2-stage1/play-1280b/play/006-opening-the-briefing.jpg`). The briefing says "Meet your new farm robot", and the robot's face cannot be seen.
+
+**Decision.** The shared card is not touched. While the card shows, the opening's own camera looks lower, so that Pip and Nell rise in the picture and their faces stand above the card, as if they looked over the top of it. When the child presses "Begin the mission", the camera glides back to where it always was.
+
+**The change,** in `levels/0-opening/level.js` only:
+
+- Beside `PLAY`, add `const BRIEF_VIEW = { eye: PLAY.eye, at: [-7, -0.3, -15.6], fov: PLAY.fov };`.
+- `arrived()` becomes: `async function arrived() { settle(); step = 'brief'; say([]); const b = briefing({ id: 'robot', text: REWARDS.briefing }), on = document.body.dataset.brief === 'on'; if (on) camTo(BRIEF_VIEW, 0.6); await b; if (on) await camTo(PLAY, 0.6); live(); }`. The shared card sets `data-brief` on the body at once when it shows, so `on` is false in an attempt that has already had its briefing, and nothing moves then.
+
+**What the test pictures showed.** With the camera looking at a height of 0.0, at 1280 by 720 Pip's eyes and lens and Nell's whole face stand above the card, and after the press the yard is exactly as before. At 1366 by 768 the card's top edge still touched Pip's mouth. A height of -0.3 lifts everything about 22 pixels more, which is why the change says -0.3; this last value was worked out and not pictured.
+
+**Fallback.** If at either size the card's top edge is less than 8 pixels below Pip's mouth or Nell's chin, use -0.5, and no lower. If the lens on Pip's head leaves the top of the picture, go back towards -0.3 and report the two figures.
+
+**Proof.** The picture "opening: the briefing" at 1280 by 720 and at 1366 by 768, taken at least two seconds after the card shows, and the picture straight after "Begin the mission" beside the same picture from before the change (`007` of the same run), to show that the yard is where it was. One opening played from `?at=` a later step, to show that nothing moves when there is no card. `play.mjs --from 0 --to 0` with 0 problems.
+
+### Left out, and why
+
+- "Florence's band is empty behind the three choices and the replay question" is in the shared ending (`explorer/`), and belongs to the agent for the shared parts.
+- The briefing card's own place and size are in `explorer/briefing.js`. Item 3 repairs Robot Farm's side only. Rescue Crew has the same fault and may want the same kind of repair.
+- "Levels 4 to 6 were never played on the built site" is a check that the main session owes, not a fault in a file.
+- Seen while studying item 1, and not in the list: Weed Hunt lifts its ground in the same way, so the farm's painted shade may cut through its ground too. It was not looked at and is not changed here.
+- The pace, the sound, the read-aloud voice and smooth movement need a person.
+
+### Words needed
+
+For the writer. The design agent wrote none of these.
+
+| Id | Where it shows | What it must say | Limit |
+|---|---|---|---|
+| `C-eye-closest-two` | My Robot Farm, on the card of what the robot saw, as the title over the two example pictures when two examples were equally close (item 2). It stands beside the title "What {name} saw" and takes the place of "The closest example in its book" on that card only. | That these are the two closest examples in the robot's book. It must match the wording of "The closest example in its book", and must not say which example is right. | 8 words |

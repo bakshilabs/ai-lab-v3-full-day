@@ -209,7 +209,7 @@ Written for the "Words needed" section of `PART-2-PLAN.md`. Every text in a bloc
 
 ## Briefing, changed on 28 December 2026
 
-The owner left the decision to Claude ("You decide"), and the writer reworded the second sentence so that the guesses belong to the Forecaster and not to Florence. The briefing now reads: "The city needs electricity day and night. The Forecaster guesses what might happen, but the weather and people's needs can change. Can you keep the city powered?" The game's `part2-check.mjs` still expects the brief's own sentence and reports this as one word fault.
+The owner left the decision to Claude ("You decide"), and the writer reworded the second sentence so that the guesses belong to the Forecaster and not to Florence. The briefing now reads: "The city needs electricity day and night. The Forecaster guesses what might happen, but the weather and people's needs can change. Can you keep the city powered?" The game's `part2-check.mjs` accepts this sentence, because it reads this file, and since 30 December 2026 it also checks that the briefing gives every guess to the Forecaster.
 
 ## Stage 2 review additions
 
