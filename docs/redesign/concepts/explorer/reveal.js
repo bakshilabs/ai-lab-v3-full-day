@@ -6,9 +6,11 @@
 //   myDiscoveries({ id, rewards, D, onDone })   the same sheet in its finished state, with the AI concept label and the button that opens the book of what was found.
 //                                               Before the mission has ever been completed it opens that book alone
 //   hasDiscoveries({ id, D })                   whether a game's map should show its "My discoveries" button at all
+// The postcard, the badge and the stamp arrive as a small event (docs/redesign/engagement/BUILD-PLAN.md, E8; NOTES-REWARD.md): the postcard develops, the badge settles like a coin, then its words come; the stamp leaves ink.
+// Any press finishes the arrival at once and still does its own work. tune: false keeps the closing tune silent, for a game whose own closing plays it at that moment. With less movement asked for, everything is simply there, with the sounds.
 // Both take also: into (the picture), words, names (the levels' names, for the book's headings) and openBook (a game's own way to open the book). REWARDS.md says how to give each part.
 import { $, says, setTray, btn, esc } from '../level-kit/shell.js';
-import { beep } from '../level-kit/sound.js';
+import { beep, chime, jingle } from '../level-kit/sound.js';
 import { discoveries } from '../discovery/discovery.js';
 import { wordsWith, WORDS } from './words.js';
 import { put } from './keep.js';
@@ -33,6 +35,10 @@ export function stampSvg() { const n = ++SID, notch = Array.from({ length: 24 },
     <mask id="msl${n}" maskUnits="userSpaceOnUse" x="-4" y="-4" width="120" height="120"><g stroke="#fff">${lines}</g></mask></defs>
     <g stroke="url(#msi${n})" mask="url(#msu${n})">${lines}</g><g mask="url(#msl${n})"><rect class="ms-gleam" x="0" y="-4" width="20" height="120" fill="#fff8e2"/></g></svg>`; }
 
+// eight specks of the stamp's own ink, which spread from under its edge when it lands and stay. They lie on the side of the stamp that is on the card: [angle, how far from the middle, size]
+const INK = [[80, 61, 1.7], [97, 64, 1.1], [116, 60, 2.2], [131, 66, 1.4], [147, 62, 1.9], [165, 59, 1.2], [186, 58, 1.6], [207, 62, 1.1]];
+const inkSvg = () => `<svg class="ms-ink" viewBox="0 0 112 112" aria-hidden="true">${INK.map(([a, r, s]) => { const c = Math.cos(a * Math.PI / 180), n = Math.sin(a * Math.PI / 180), b = r - 51; return `<circle cx="${(56 + r * c).toFixed(1)}" cy="${(56 + r * n).toFixed(1)}" r="${s}" fill="#a9781c" style="--x:${(-b * c).toFixed(1)}px;--y:${(-b * n).toFixed(1)}px"/>`; }).join('')}</svg>`;
+
 // the round paper badge with its notched edge in the game's own colour; `picture` (a square picture) or draw(ctx, size), on a square of `size`, gives the middle
 export function badgeCanvas(badge, px = 200, row = null) { const c = el('canvas', 'ms-badge'), k = Math.min(3, (devicePixelRatio || 1) * 1.5); c.width = c.height = px * k; const x = c.getContext('2d'); x.scale(k, k); const m = px / 2, col = badge.colour || '#1f9e98';
   x.beginPath(); for (let i = 0; i < 48; i++) { const a = i * Math.PI / 24 + Math.PI / 48, r = i % 2 ? m - 1 : m - 8; x[i ? 'lineTo' : 'moveTo'](m + r * Math.cos(a), m + r * Math.sin(a)); } x.closePath(); x.fillStyle = col; x.fill();
@@ -46,10 +52,10 @@ export function reveal(o) { const W = wordsWith(o.words), into = o.into || $('vi
   const stamp = !!o.stamped || (!!o.again && was.stamp === true), writes = !!m && o.keep !== false && !o.again;
   if (writes) put(`${row.prefix}.rewards.v1`, { ...was, attempt: was.attempt || 1, complete: true, badge: badge.slug, postcard: was.postcard || true, stamp: stamp || was.stamp === true, shown: was.shown ?? m.shown() });
   const c = cover(into, 'ms-rewards'), sheet = el('div', 'ms-sheet ms-reveal'), left = el('div', 'ms-left'), right = el('div', 'ms-right');
-  const mark = () => `<div class="ms-stamp">${stampSvg()}</div>`;
+  const mark = () => `<div class="ms-stamp">${inkSvg()}${stampSvg()}</div>`;
   left.innerHTML = `<div class="ms-card"><div class="ms-turn"><div class="ms-face ms-front"><div class="paper"></div>${stamp ? mark() : ''}</div>${stamp ? `<div class="ms-face ms-back back"><div class="paper"><h3>${esc(fact.title)}</h3><div class="fact"><div class="fact-left"><div class="fact-pic"></div><div class="fact-say"></div></div><p><i class="hole"></i>${esc(fact.text)}</p></div></div>${mark()}</div>` : ''}</div></div><h3 class="ms-title">${esc(o.title)}</h3><div class="ms-under${stamp ? '' : ' none'}"></div>`;
   left.querySelector('.ms-front .paper').append(pic(o.picture, row)); if (stamp && fact.picture) left.querySelector('.fact-pic').append(pic(fact.picture, row));
-  right.append(badgeCanvas(badge, 200, row)); right.insertAdjacentHTML('beforeend', `<h2>${esc(badge.title)}</h2>${o.again && o.again.passport ? `<p class="ms-passport">${esc(o.again.passport)}</p>` : ''}<p class="ms-career">${esc(badge.career)}</p>`);
+  const coin = el('div', 'ms-coin'); coin.append(badgeCanvas(badge, 200, row)); if (!o.again) coin.insertAdjacentHTML('beforeend', '<div class="ms-shine"><i></i></div>'); right.append(coin); right.insertAdjacentHTML('beforeend', `<h2>${esc(badge.title)}</h2>${o.again && o.again.passport ? `<p class="ms-passport">${esc(o.again.passport)}</p>` : ''}<p class="ms-career">${esc(badge.career)}</p>`);
   if (o.again && o.again.openBook) right.append(small(W['W-found-list'], o.again.openBook));
   sheet.append(left, right); c.append(sheet);
   const card = left.querySelector('.ms-card'), turnEl = left.querySelector('.ms-turn'), under = left.querySelector('.ms-under'), stamps = [...left.querySelectorAll('.ms-stamp')];
@@ -63,23 +69,36 @@ export function reveal(o) { const W = wordsWith(o.words), into = o.into || $('vi
     while (cw > 500 && (tall(left) + (stamp ? 24 : 0) + cw * 0.0175 > sh - 8 || sw - cw - 26 - col < 24)) { cw -= 4; size(); }
     if (stamp) { const p = left.querySelector('.ms-back p'), box = left.querySelector('.ms-back .paper'); let f = 19, w = 40; do { p.style.fontSize = `${f}px`; box.style.setProperty('--fp', `${w}%`); if (box.scrollHeight <= box.clientHeight + 1) break; if (w > 32) w -= 2; else if (f > 16) f -= 0.5; else break; } while (true); } }   // the picture gives way before the words do
   let turning = 0, landing = 0, over = false, left_ = false, finish; const api = { el: sheet, stage: o.again ? 2 : 1, stamped: stamp, get over() { return over; }, done: new Promise((res) => { finish = res; }) };
+  // the arrival: about two seconds, in CSS (explorer.css, "the arrival"); the sounds and the end are kept here. It waits for the postcard's picture and for the page to have drawn the sheet, for a second and a half at most
+  let arriving = !o.again, rung = false, sung = false, quiet = 0; const times = [], later = (ms, fn) => times.push(setTimeout(fn, ms));
+  const ring = () => { rung = true; SOUNDS.push('ding'); chime(); }, calm = () => { clearTimeout(quiet); delete document.body.dataset.msCalm; };
+  const hush = () => { if (REDUCED() || !sheet.isConnected) return; document.body.dataset.msCalm = ''; clearTimeout(quiet); quiet = setTimeout(calm, 3000); };   // after a great moment the turning outline waits three seconds; the button itself is there and works
+  const sing = () => { if (sung || o.again) return; sung = true; hush(); if (o.tune !== false) { SOUNDS.push('tune'); jingle(); } };                              // once, at the last stage of the reveal
+  const stopArrival = () => { arriving = false; times.forEach(clearTimeout); document.removeEventListener('pointerdown', skip, true); sheet.classList.remove('ms-arriving', 'go'); };
+  function arrived(quick) { if (!arriving) return; stopArrival(); const end = !stamp && !explorerDue(); if (quick && !rung && !end) ring(); if (end) sing(); else hush(); }
+  function skip() { arrived(true); }                                                  // a press anywhere, the yellow button too
+  function arrive() { if (!arriving || !sheet.isConnected) return; sheet.classList.add('go'); later(750, ring); later(1000, paper); later(2060, () => arrived()); }
+  if (arriving) { if (!REDUCED()) { sheet.classList.add('ms-arriving'); document.body.dataset.msCalm = ''; } document.addEventListener('pointerdown', skip, true); const photo = left.querySelector('.ms-front img');
+    const frame = () => new Promise((r) => { requestAnimationFrame(r); });
+    Promise.race([Promise.resolve(photo && photo.decode ? photo.decode().catch(() => {}) : null).then(frame).then(frame), new Promise((r) => { later(1500, r); })]).then(arrive); }
   const turnBtn = stamp ? small(W.turn, () => turn()) : null, label = () => { const s = turnBtn.querySelector('span') || turnBtn; s.textContent = over ? W.turnBack : W.turn; };
   function turn(quick) { if (turning) return; over = !over; turnEl.classList.toggle('moving', !quick && !REDUCED()); turnEl.classList.toggle('over', over); label(); if (!quick) paper(); if (!quick && !REDUCED()) turning = setTimeout(() => { turning = 0; }, 620); }
-  const showStamp = () => stamps.forEach((s) => s.classList.add('on'));
+  const showStamp = () => stamps.forEach((s) => s.classList.add('on', 'inked'));
+  const land = () => { thud(); stamps[0].classList.add('inked', 'inking'); card.classList.add('ms-jump'); };   // the stamp touches the card: the card jumps and the ink spreads
   function landed(quick) { clearTimeout(landing); landing = 0; c.removeEventListener('pointerdown', hurry, true); showStamp(); stamps.forEach((s) => s.classList.remove('landing')); if (!quick && !REDUCED()) stamps[0].classList.add('gleaming');
-    api.stage = 2; setTimeout(() => { if (!sheet.isConnected) return; turn(REDUCED()); under.append(turnBtn); last(); }, quick || REDUCED() ? 0 : 650); }
+    api.stage = 2; setTimeout(() => { if (!sheet.isConnected) return; turn(REDUCED()); under.append(turnBtn); last(); if (!explorerDue()) sing(); }, quick || REDUCED() ? 0 : 650); }
   function hurry() { if (landing) { thud(); landed(true); } }                    // a click anywhere during the landing finishes it at once
-  function stageTwo() { if (api.stage !== 1) return; api.stage = 1.5; setTray([]); if (REDUCED()) { thud(); landed(true); return; }
-    stamps[0].classList.add('on', 'landing'); landing = setTimeout(() => landed(false), 900); setTimeout(() => { if (landing) thud(); }, 700); c.addEventListener('pointerdown', hurry, true); document.querySelector('.band')?.addEventListener('pointerdown', hurry, { once: true }); }
+  function stageTwo() { if (api.stage !== 1) return; arrived(true); api.stage = 1.5; setTray([]); if (REDUCED()) { thud(); landed(true); return; }
+    stamps[0].classList.add('on', 'landing'); landing = setTimeout(() => landed(false), 900); setTimeout(() => { if (landing) land(); }, 700); c.addEventListener('pointerdown', hurry, true); document.querySelector('.band')?.addEventListener('pointerdown', hurry, { once: true }); }
   const leave = () => { if (left_) return; left_ = true; if (writes) { m.setShown(badge.slug); put(`${row.prefix}.rewards.v1`, { ...m.rewards(), seen: m.attempt() }); } api.close(); if (o.onDone) o.onDone(); finish(); };
   // the Future Earth Explorer badge: the postcard and the badge slide away to the left, and it stands alone in the middle. It is shown once, and only when the last of the eighteen has been completed
   const explorerDue = () => writes && explorerEarned() && !(explorer().explorerBadge || {}).shown;
   function explorerStage() { if (api.stage === 'explorer') return; api.stage = 'explorer'; setTray([]); says([W['W-explorer-line']]); const mid = el('div', 'ms-mid'); mid.append(badgeCanvas(o.explorerBadge || EXPLORER_BADGE, 280)); mid.append(Object.assign(el('h2'), { textContent: W['W-explorer-title'] })); sheet.append(mid);
-    const ready = () => { if (!sheet.isConnected) return; left.remove(); right.remove(); mid.classList.add('on'); api.button = btn(W.goOn, 'sun next', () => { saveExplorer({ explorerBadge: { shown: true } }); leave(); }); setTray([api.button]); };
+    const ready = () => { if (!sheet.isConnected) return; left.remove(); right.remove(); mid.classList.add('on'); api.button = btn(W.goOn, 'sun next', () => { saveExplorer({ explorerBadge: { shown: true } }); leave(); }); setTray([api.button]); sing(); };
     if (REDUCED()) return ready(); sheet.classList.add('ms-sliding'); setTimeout(ready, 620); }
-  const lastPress = () => (explorerDue() ? explorerStage() : leave());
+  const lastPress = () => (arrived(true), explorerDue() ? explorerStage() : leave());
   const last = () => { const b = btn(o.again ? W.backToChoices : W.keep, 'sun next', lastPress); setTray([b]); api.button = b; };
-  api.close = () => { removeEventListener('resize', fit); clearTimeout(landing); landing = 0; c.away(); if (back) back(); };
+  api.close = () => { removeEventListener('resize', fit); clearTimeout(landing); landing = 0; stopArrival(); calm(); c.away(); if (back) back(); };
   api.press = () => api.button && api.button.click(); api.turn = () => turn();
   if (o.line) says([o.line]);
   if (stamp && !o.again) { api.button = btn(W.goOn, 'sun next', stageTwo); setTray([api.button]); } else last();

@@ -44,10 +44,27 @@ body[data-mars-ask] .ms-cover:not(.ms-asking) .btn { visibility: hidden; }
 @keyframes ms-land { 0% { opacity: 0; transform: scale(2.3) translate(14px, -30px); } 25% { opacity: .85; } 78% { opacity: 1; transform: scale(1); } 86% { transform: scale(1.035); } 100% { opacity: 1; transform: scale(1); } }
 .ms-gleam { transform: translateX(-34px); opacity: 0; } .gleaming .ms-gleam { animation: ms-gleam .6s linear both; }
 @keyframes ms-gleam { from { transform: translateX(-34px); opacity: 1; } 99% { opacity: 1; } to { transform: translateX(126px); opacity: 0; } }
+/* the ink that the stamp leaves, and the card's small jump when it lands */
+.ms-ink { position: absolute; inset: 0; opacity: 0; } .inked .ms-ink { opacity: 1; } .inking .ms-ink circle { animation: ms-ink .25s ease-out both; }
+@keyframes ms-ink { from { transform: translate(var(--x), var(--y)); } to { transform: none; } }
+.ms-card.ms-jump { animation: ms-jump .18s ease-out; } @keyframes ms-jump { 0%, 100% { translate: 0 0; } 45% { translate: 0 -6px; } }
 .ms-left .ms-title { flex: none; margin: calc(var(--rise, 10px) + 7px) 0 0; font: 800 24px/1.15 'Bricolage', 'Inter', sans-serif; text-align: center; }
 .ms-under { height: 50px; margin-top: 7px; flex: none; } .ms-under.none { display: none; }
 .ms-right { position: absolute; top: 0; bottom: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .ms-right .ms-badge { position: static; inset: auto; width: 200px; height: 200px; flex: none; display: block; }
+.ms-coin { position: relative; flex: none; width: 200px; height: 200px; } .ms-shine { position: absolute; inset: 1px; clip-path: circle(49.5%); pointer-events: none; }
+.ms-shine i { position: absolute; top: 0; bottom: 0; left: 0; width: 36px; background: #fff8e2; transform: translateX(-60px); opacity: 0; }
+/* the arrival (engagement/BUILD-PLAN.md, E8). It stands still at its first moment until "go". Times: the postcard 0 to 1.2 s; the badge falls at 0.5, touches at 0.75, rocks to 1.45, then its words come and one band of light crosses it to 2.05 */
+.ms-arriving .ms-front .paper { background: #fffdf6; } .ms-arriving .ms-front .paper > * { animation: ms-develop 1.2s linear both; } .ms-arriving .ms-card { animation: ms-jump .2s 1s ease-in-out both; }
+.ms-arriving .ms-coin { transform-origin: 50% 96%; animation: ms-fall .25s .5s cubic-bezier(.5, 0, .9, .5) both, ms-rock .7s .75s linear; }
+.ms-arriving .ms-shine i { animation: ms-shine .6s 1.45s linear both; } .ms-arriving .ms-right h2, .ms-arriving .ms-career { animation: ms-words .2s 1.45s linear both; }
+.ms-arriving:not(.go) * { animation-play-state: paused !important; }
+@keyframes ms-develop { from { opacity: 0; } to { opacity: 1; } } @keyframes ms-words { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ms-fall { 0% { opacity: 0; translate: 0 -40px; } 20% { opacity: 1; } 100% { opacity: 1; translate: 0 0; } }
+@keyframes ms-rock { 0% { rotate: 0deg; animation-timing-function: ease-out; } 18% { rotate: 10deg; animation-timing-function: ease-in-out; } 48% { rotate: -6deg; animation-timing-function: ease-in-out; } 76% { rotate: 3deg; animation-timing-function: ease-in-out; } 100% { rotate: 0deg; } }
+@keyframes ms-shine { from { transform: translateX(-60px); opacity: .6; } 99% { opacity: .6; } to { transform: translateX(210px); opacity: 0; } }
+/* after a great moment the turning outline of the next press waits (engagement/BUILD-PLAN.md, 0.1 rule 14); the button is there and works */
+body[data-ms-calm] [data-press="next"]::before { display: none !important; }
 .ms-right h2 { margin: 10px 0 0; font: 800 27px/1.12 'Bricolage', 'Inter', sans-serif; }
 .ms-right p { margin: 10px 0 0; font: 500 18px/1.38 'Inter', system-ui, sans-serif; }
 .ms-right .ms-passport { margin-top: 8px; font: 700 18px/1.3 'Inter', system-ui, sans-serif; }
@@ -73,4 +90,4 @@ body[data-mars-ask] .ms-cover:not(.ms-asking) .btn { visibility: hidden; }
 /* the discovery glass is out of sight during the creative play, the debrief, the questions and the reveal */
 body[data-creating] .disc-glass, body[data-ending]:not([data-ending="farewell"]) .disc-glass, body:has(.ms-rewards, .ms-inviting, .ms-worlds-cover) .disc-glass { display: none; }
 
-@media (prefers-reduced-motion: reduce) { .ms-turn.moving { transition: none; } .ms-stamp.landing, .gleaming .ms-gleam { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ms-turn.moving { transition: none; } .ms-stamp.landing, .gleaming .ms-gleam, .inking .ms-ink circle, .ms-card.ms-jump, .ms-arriving :is(.paper > *, .ms-coin, .ms-shine i, h2, .ms-career), .ms-arriving .ms-card { animation: none; } }

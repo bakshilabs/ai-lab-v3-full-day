@@ -1,0 +1,19 @@
+// music-same.mjs <the older music.js>: proves that a game which calls none of the new functions gets the same sound. It runs the older file and ../game/music.js in node against a pretend
+// AudioContext that writes down every call and every value set, plays the same story on both (pieces, volumes, off and on, hidden, reading aloud), and compares the two lists line by line.
+// Run: git show 4ed772a0:docs/redesign/concepts/game/music.js > /some/folder/music-before.js ; node music-same.mjs /some/folder/music-before.js
+import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
+const HERE = path.dirname(fileURLToPath(import.meta.url)), OLD = path.resolve(process.argv[2]), NEW = path.join(HERE, '../game/music.js'); let log = [], T = 0, ids = 0, hear = null; const store = {};
+const param = (n, v) => { let x = v; return { get value() { return x; }, set value(q) { x = q; log.push(`${n}.value=${q}`); }, ...Object.fromEntries(['cancelScheduledValues', 'setValueAtTime', 'linearRampToValueAtTime', 'exponentialRampToValueAtTime', 'setTargetAtTime'].map((f) => [f, (...a) => { log.push(`${n}.${f}(${a})`); if (f !== 'cancelScheduledValues') x = a[0]; }])) }; };
+const node = (kind) => { const n = `${kind}${++ids}`, o = { n, connect: (to) => { log.push(`${n}>${to.n}`); return to; }, disconnect: () => log.push(`${n} cut`), start: (...a) => log.push(`${n}.start(${a})`), stop: (...a) => log.push(`${n}.stop(${a})`), gain: param(`${n}.gain`, 1) }; log.push(`new ${n}`); return o; };
+globalThis.AudioContext = class { constructor() { this.destination = { n: 'speaker' }; this.state = 'running'; this.sampleRate = 44100; } get currentTime() { return T; } createGain() { return node('gain'); } createBufferSource() { return node('source'); } createBiquadFilter() { return node('filter'); } createOscillator() { return node('osc'); }
+  decodeAudioData(b) { return Promise.resolve({ duration: 60, name: b }); } suspend() { this.state = 'suspended'; log.push('suspend'); } resume() { this.state = 'running'; log.push('resume'); } };
+globalThis.window = globalThis; globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }; globalThis.addEventListener = (n, f) => { if (n === 'explorer:reading') hear = f; };
+globalThis.fetch = (u) => { log.push(`fetch ${path.basename(String(u))}`); return Promise.resolve({ ok: !/missing/.test(u), arrayBuffer: () => Promise.resolve(path.basename(String(u))) }); };
+const wait = (s) => { T += s; return new Promise((y) => setTimeout(y, 5)); };
+async function story(m) { const say = () => log.push(`== ${m.loudness()} ${JSON.stringify(m.playing())} ${m.isOn()}`);
+  say(); for (let i = 0; i < 6; i++) { m.playFor(i); await wait(2); say(); m.stop(); await wait(2); say(); }
+  m.playPiece('eight-bit-medium', 0.16); await wait(3); say(); m.playPiece('eight-bit-medium', 0.12); await wait(3); say(); m.playPiece('summer-sunday', 0.16); await wait(3); say(); m.playPiece('missing', 0.1); await wait(1); say(); m.playPiece('summer-park', 0.16); await wait(1);
+  hear({ detail: true }); say(); await wait(1); hear({ detail: true }); hear({ detail: false }); await wait(1); say(); m.setOn(false); await wait(2); say(); m.playPiece('flowerbed-fields'); await wait(1); say(); m.setOn(true); await wait(2); say(); m.hush(true); await wait(1); m.hush(false); say(); m.stop(); await wait(1); say(); }
+const lists = []; for (const f of [OLD, NEW]) { log = []; T = 0; ids = 0; hear = null; delete store['eco-town-music']; await story(await import(pathToFileURL(f).href + `?${lists.length}`)); lists.push(log); }
+const [a, b] = lists, at = a.findIndex((v, i) => v !== b[i]); if (at >= 0 || a.length !== b.length) { console.log(`DIFFERENT at line ${at}: "${a[at]}" before, "${b[at]}" now (${a.length} and ${b.length} lines)`); process.exit(1); }
+console.log(`the same: ${a.length} calls and values, line for line`); process.exit(0);

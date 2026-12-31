@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Shared effects: every piece alone</title>
+<!-- For designers and builders, not for children. Each button on the left does one thing with one piece of this folder. ?set=carry (or hand, toys, lamp, sounds) opens another scene, and ?speed=4 plays everything four times faster.
+     Yellow is only for what can be pressed or dragged, here as in the games. A person who judges the pictures should also press everything with the sound on. -->
+<style>
+  * { box-sizing: border-box } body { margin: 0; height: 100vh; display: grid; grid-template-columns: 250px 1fr; font: 600 13px/1.3 system-ui, sans-serif; background: #eef1f4; color: #1d2433; overflow: hidden }
+  nav { overflow: auto; padding: 10px 12px 20px } h2 { font-size: 12px; margin: 12px 0 5px; color: #46506a } nav button { font: inherit; font-size: 12px; margin: 0 4px 5px 0; padding: 4px 9px; border: 2px solid #26355e; border-radius: 9px; background: #ffd257; color: #1d2433; box-shadow: 0 2px 0 #26355e; cursor: pointer }
+  nav button.here { background: #26355e; color: #fff } label { font-size: 12px; margin-right: 8px }
+  #view { position: relative; overflow: hidden } canvas { display: block; width: 100%; height: 100% } #say { position: absolute; left: 16px; bottom: 12px; color: #fff; font-size: 15px; text-shadow: 0 1px 2px #101828, 0 0 2px #101828; pointer-events: none }
+  #card { position: absolute; right: 40px; top: 40px; width: 120px; height: 82px; background: #ffd257; border: 3px solid #26355e; border-radius: 12px; box-shadow: 0 4px 0 #26355e; cursor: grab; display: none } #tray { position: absolute; right: 230px; top: 30px; width: 140px; height: 102px; background: #cfd8e6; border-radius: 12px; display: none }
+  #waves { position: absolute; inset: 0; background: #1d2740; display: none; padding: 14px; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; gap: 8px; color: #fff; font-size: 12px } #waves canvas { height: calc(100% - 18px) } #waves div { min-height: 0 }
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<div id="view"><canvas id="c"></canvas><div id="tray"></div><div id="card"></div><div id="waves"></div><div id="say"></div></div>
+<script type="module">
+import { THREE, blk, group, fig } from '../kit-v2.js';
+import { setSpeed, reduced, speed } from './base.js';
+import * as SND from './sound.js';
+import { makeBursts, burstDom, KINDS } from './burst.js';
+import { wave, pulse, pulseDom } from './wave.js';
+import { breath, slow, jolt, lean, after, music } from './breath.js';
+import { carry3d, carryDom, land } from './carry.js';
+import { hold, pull, turn, rub } from './hand.js';
+import { respond, second } from './toy.js';
+import { lamp } from './lamp.js';
+import { PIECES } from './pieces.js';
+import * as MUS from '../game/music.js';
+
+const Q = new URLSearchParams(location.search); setSpeed(+Q.get('speed') || 1);
+const $ = (id) => document.getElementById(id), view = $('view'), canvas = $('c'), say = (t) => { $('say').textContent = t; }, V = (x, y, z) => new THREE.Vector3(x, y, z);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const cam = new THREE.PerspectiveCamera(42, 1.6, 0.1, 100), ray = new THREE.Raycaster(), m2 = new THREE.Vector2();
+const aim = (e) => { const r = canvas.getBoundingClientRect(); m2.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(m2, cam); return ray; };
+const on = (e, o) => ray && aim(e).intersectObject(o, true)[0] || null, plane = (e, y, p = V(0, 0, 0)) => aim(e).ray.intersectPlane(new THREE.Plane(V(0, 1, 0), -y), p);
+const page = (p) => { const r = canvas.getBoundingClientRect(), v = p.clone().project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
+const YEL = '#ffd257', M = (c) => new THREE.MeshLambertMaterial({ color: c });
+
+// ---- the scenes: plain blocks on a plate of grass ----
+function stage(ground = '#8fbf72', edge = '#6f9d56', w = 15, d = 8.4) { const scene = new THREE.Scene(); scene.background = new THREE.Color('#a9d4ee'); const hemi = new THREE.HemisphereLight('#e8f1ff', '#c9b48c', 1.5), sun = new THREE.DirectionalLight('#fff1d8', 2.6); sun.position.set(-6, 11, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 8, bottom: -8 }); sun.shadow.normalBias = 0.03; scene.add(hemi, sun); blk(scene, 0, 0, w, d, -0.5, 0.5, ground); blk(scene, 0, 0, w + 0.2, d + 0.2, -0.9, 0.4, edge);
+  const s = { scene, hemi, sun, ticks: [], light(k) { hemi.intensity = 1.5 * k; sun.intensity = 2.6 * k; scene.background.set('#a9d4ee').multiplyScalar(k); } }; s.bursts = makeBursts(THREE, scene); s.ticks.push(s.bursts.tick); return s; }
+const sets = {};
+{ const s = sets.town = stage('#8fbf72', '#6f9d56', 70, 44), g = s.scene; s.homes = [[-5, -1.4], [-3, -2.4], [-1, -1.4], [1, -2.4], [3, -1.4], [5, -2.4]].map(([x, z], i) => { const h = group(g, x, 0, z), t = 1.1 + (i % 3) * 0.35; blk(h, 0, 0, 1.3, 1.2, 0, t, ['#d9785a', '#e9e2d2', '#7fa7c9'][i % 3]); blk(h, 0, 0, 1.5, 1.4, t, 0.2, '#48566e'); blk(h, 0, 0, 0.9, 0.9, t + 0.2, 0.2, '#48566e'); const m = M('#34435c'); for (const a of [-0.32, 0.32]) blk(h, a, 0.61, 0.34, 0.04, t * 0.45, 0.4, '#fff', { mat: m, shadow: false }); return { h, m, at: V(x, 0.5, z), lit(k) { m.color.set(k ? '#fff3d6' : '#34435c'); m.emissive.set(k ? '#fff3d6' : '#000'); m.emissiveIntensity = k * 0.8; } }; });
+  s.folk = [[-4, 0.6], [0.2, 0.4], [4.2, 0.6]].map(([x, z], i) => fig(g, x, 0, z, { k: 0.62, shirt: ['#2f8f6b', '#c94f4f', '#3f6fc0'][i] }));
+  s.wire = [V(-6, 1, 1.3), V(-2, 1, 1.3), V(2, 1, 1.3), V(6, 1, 1.3)]; for (const p of s.wire) { blk(g, p.x, p.z, 0.12, 0.12, 0, 0.98, '#7a5b40'); } blk(g, 0, 1.3, 12, 0.03, 0.985, 0.03, '#2c3446'); s.lamps = s.wire.map((p) => { const m = M('#55627a'); blk(g, p.x, p.z + 0.12, 0.2, 0.2, 0.6, 0.2, '#fff', { mat: m }); return m; });
+  s.mill = group(g, 6.4, 1.6, -0.4); blk(g, 6.4, -0.4, 0.18, 0.18, 0, 1.6, '#e8ecef'); s.mill.position.z = -0.25; for (const a of [0, 1]) { const b = blk(s.mill, 0, 0, 1.7, 0.06, -0.09, 0.18, '#f6f8fa'); if (a) b.rotation.z = Math.PI / 2, b.position.y = 0; else b.position.y = 0; } s.rate = 1; s.ticks.push((dt) => { s.mill.rotation.z -= dt * 3 * s.rate * speed(); });
+  s.eye = [0, 6.2, 12.4]; s.at = [0, 0.1, 0.2]; }
+{ const s = sets.bursts = stage('#7f8ea3', '#66748a', 40, 12), g = s.scene; s.many = makeBursts(THREE, g, { max: 440 }); s.ticks.push(s.many.tick); blk(g, 0, -3, 14, 0.6, 0, 1.7, '#55647d'); s.eye = [0, 1.9, 8.2]; s.at = [0, 0.75, 0]; }
+{ const s = sets.carry = stage('#c9b795', '#a08d6b'), g = s.scene; s.pads = [[-4, -1.6], [0, -1.6], [4, -1.6]].map(([x, z]) => { blk(g, x, z, 1.5, 1.5, 0, 0.04, '#8c7a5c', { shadow: false }); return V(x, 0.04, z); });
+  s.things = [['light', 'paper', -4, 0.7], ['normal', 'wood', 0, 0.9], ['heavy', 'metal', 4, 1.1]].map(([weight, material, x, k]) => { const o = group(g, x, 0, 2), sh = new THREE.Mesh(new THREE.CircleGeometry(k * 0.62, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#5f5138', transparent: true, opacity: 0.45 })); sh.position.set(x, 0.05, 2); g.add(sh); blk(o, 0, 0, k, k, 0, k, YEL); blk(o, 0, 0, k + 0.02, k * 0.24, 0, k + 0.02, '#e9e2d2'); return { o, k, home: V(x, 0, 2), c: carry3d(THREE, o, { weight, material, shadow: sh, places: s.pads, burst: { bursts: s.bursts, kind: 'dust' } }) }; });
+  s.fallen = group(g, 6.3, 0, 0.2); blk(s.fallen, 0, 0, 0.9, 0.9, 0, 0.8, '#7fa7c9'); s.ticks.push((dt) => s.things.forEach((t) => t.c.tick(dt))); s.eye = [0, 6.6, 12]; s.at = [0, 0.2, 0]; }
+{ const s = sets.hand = stage('#b9c3cf', '#8d99a8'), g = s.scene; const box = (x) => { blk(g, x, -1.2, 2.2, 0.8, 0, 2, '#56657e'); return blk(g, x, -0.79, 1.8, 0.03, 0.2, 1.6, '#3c485e', { shadow: false }); }; [-5, -1.7, 1.7].forEach(box);
+  s.stamp = group(g, -5, 0.5, -0.55); blk(s.stamp, 0, 0, 0.8, 0.36, 0, 0.4, YEL); s.knob = group(g, -1.7, 1.6, -0.55); blk(s.knob, 0, 0, 0.5, 0.4, -0.2, 0.4, YEL); s.cord = blk(g, -1.7, -0.7, 0.06, 0.06, 0, 1, '#e9e2d2', { shadow: false });
+  s.wheel = group(g, 1.7, 1, -0.6); for (let i = 0; i < 4; i++) { const b = blk(s.wheel, 0, 0, 0.22, 0.18, 0, 0.72, i ? '#f0ede2' : YEL); b.position.set(Math.sin(i * Math.PI / 2) * 0.36, Math.cos(i * Math.PI / 2) * 0.36, 0); b.rotation.z = -i * Math.PI / 2; } s.wheelHit = blk(g, 1.7, -0.45, 1.7, 0.1, 0.15, 1.7, '#fff', { mat: new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), shadow: false });
+  s.pane = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.7), M('#8fc7e8')); s.pane.position.set(5, 1.1, -0.7); g.add(s.pane); blk(g, 5, -1, 2.9, 0.5, 0, 2.1, '#e9e2d2'); s.dust = []; for (let j = 0; j < 5; j++) for (let i = 0; i < 8; i++) { const d = blk(g, 5 - 1.3 + 2.6 * (i + 0.5) / 8, -0.68, 2.6 / 8, 0.02, 1.95 - 1.7 * (j + 1) / 5, 1.7 / 5, '#b49b74', { shadow: false }); s.dust[j * 8 + i] = d; }
+  s.eye = [0, 3.4, 11.6]; s.at = [0, 0.9, 0]; }
+{ const s = sets.toys = stage(), g = s.scene; const add = (name, x, z, make) => { const o = group(g, x, 0, z); make(o); return { name, o }; }, post = (o, h) => blk(o, 0, 0, 0.14, 0.14, 0, h, '#7a5b40');
+  s.toys = [add('cloth', -5.4, -1.4, (o) => { blk(o, 0, 0, 1.1, 0.06, 0.5, 1.3, '#c94f4f'); blk(o, 0, 0, 1.3, 0.1, 1.8, 0.1, '#7a5b40'); }), add('metal', -2.7, -1.4, (o) => { blk(o, 0, 0, 0.9, 0.9, 0, 1.1, '#aab6c2'); blk(o, 0, 0, 1, 1, 1.1, 0.12, '#7d8996'); }), add('glass', 0, -1.4, (o) => { blk(o, 0, 0, 0.7, 0.7, 0, 1, '#a6dbe8'); blk(o, 0, 0, 0.4, 0.4, 1, 0.25, '#c9ecf4'); }), add('plant', 2.7, -1.4, (o) => { post(o, 0.7); blk(o, 0, 0, 1.1, 1.1, 0.7, 0.9, '#5b9c48'); blk(o, 0, 0, 0.7, 0.7, 1.6, 0.4, '#79b557'); }), add('person', 5.4, -1.4, (o) => { const f = fig(o, 0, 0, 0, { shirt: '#3f6fc0' }); o.userData.head = f.head; }),
+    add('machine', -4.2, 1.5, (o) => { blk(o, 0, 0, 1.2, 0.9, 0, 0.9, '#5f6f8a'); o.userData.lamp = blk(o, 0.3, 0.3, 0.2, 0.2, 0.9, 0.2, '#d86a5a', { mat: M('#d86a5a') }); }), add('water', -1.4, 1.5, (o) => { blk(o, 0, 0, 1.9, 1.5, 0, 0.05, '#4fa3dc', { shadow: false }); }), add('snow', 1.4, 1.5, (o) => { post(o, 0.4); blk(o, 0, 0, 1, 1, 0.4, 0.5, '#4d7f5c'); blk(o, 0, 0, 1.06, 1.06, 0.9, 0.16, '#f7fbff'); blk(o, 0, 0, 0.6, 0.6, 1.06, 0.4, '#4d7f5c'); blk(o, 0, 0, 0.66, 0.66, 1.46, 0.14, '#f7fbff'); }), add('weightless', 4.2, 1.5, (o) => { o.position.y = 0.6; blk(o, 0, 0, 0.7, 0.5, 0, 0.5, '#e08a4a'); })];
+  s.eye = [0, 6, 11.6]; s.at = [0, 0.4, 0]; }
+{ const s = sets.lamp = stage('#7a8577', '#565f55'), g = s.scene; for (let i = 0; i < 16; i++) { const x = -6 + (i % 8) * 1.7, z = i < 8 ? -2.2 : 1.2, h = 0.5 + (i * 7 % 5) * 0.2; blk(g, x, z, 0.9, 0.9, 0, h, ['#a9825a', '#8e9aa8', '#b56a55'][i % 3]); } s.clues = [[-3.4, 0], [0.4, -0.5], [3.8, 0.1]].map(([x, z]) => { const b = blk(g, x, z, 0.24, 0.24, 0, 0.24, '#8e9aa8', { mat: M('#8e9aa8') }); return { at: V(x, 0.12, z), b }; }); s.light(0.35); s.eye = [0, 6.6, 11.8]; s.at = [0, 0, 0];
+  s.lamp = lamp({ THREE, scene: g, camera: cam, view, ground: (e) => (cur === s ? plane(e, 0) : null) }); s.lamp.on(1); s.lamp.glints(s.clues.map((c) => ({ at: c.at, fn() { c.b.material.emissive.set('#fff3d6'); after(0.5, () => c.b.material.emissive.set('#000')); } }))); s.ticks.push((dt) => s.lamp.tick(dt)); }
+let cur = sets.town;
+
+// ---- the hand ----
+const hands = {}; const H = sets.hand;
+const setStamp = (k) => { H.stamp.position.y = 0.3 + k * 1.1; }, setKnob = (k, sh = [0, 0]) => { H.knob.position.set(-1.7 + sh[0] * 0.01, 1.6 - 1.2 * k, -0.55); H.cord.scale.y = Math.max(0.02, 0.4 + 1.2 * k - 0.2); H.cord.position.y = 2 - H.cord.scale.y / 2; };
+function arm() { Object.values(hands).forEach((h) => h.stop()); setStamp(0); setKnob(0); H.wheel.rotation.z = 0; H.dust.forEach((d) => { d.visible = true; }); const here = (o) => (e) => cur === H && !!on(e, o), done = (t) => { document.title = t; say(t); };
+  hands.hold = hold({ view, hit: here(H.stamp), onProgress(k, i) { setStamp(k); H.stamp.position.x = -5 + (i?.shake?.[0] || 0) * 0.01; }, onRelease: (k) => say(`hold: waiting at ${k.toFixed(2)}`), onFull() { land(THREE, H.stamp, { weight: 'heavy', material: 'metal', at: V(-5, 0.3, -0.55) }); jolt(cam, { strength: 3 }); done('hold: full'); }, onHint: (k) => setStamp(k) });
+  hands.pull = pull({ view, hit: here(H.knob), from: () => page(V(-1.7, 1.6, -0.35)), to: () => page(V(-1.7, 0.4, -0.35)), onProgress: (k, i) => setKnob(k, i?.shake), onDone: () => { done('pull: done'); H.bursts.burst('sparks', V(-1.7, 0.4, -0.2), { size: 's' }); }, onHint: (k) => setKnob(k) });
+  hands.turn = turn({ view, hit: here(H.wheelHit), centre: () => page(V(1.7, 1, -0.45)), stops: [0, 90, 180, 270], onAngle: (a) => { H.wheel.rotation.z = -a * Math.PI / 180; }, onStop: (a) => done(`turn: at ${a}`) });
+  hands.rub = rub({ view, hit(e) { if (cur !== H) return null; const h = on(e, H.pane); return h ? { u: h.uv.x, v: 1 - h.uv.y } : null; }, onCell: (i, j) => { H.dust[j * 8 + i].visible = false; }, onDone: () => done('rub: done') }); }
+arm();
+
+// ---- carrying ----
+let load = null; const C = sets.carry; view.addEventListener('pointerdown', (e) => { if (cur === C) for (const t of C.things) if (on(e, t.o)) { load = t; view.setPointerCapture(e.pointerId); const p = plane(e, 0.9); if (p) t.c.to(p); return; }
+  if (cur === sets.toys) for (const t of sets.toys.toys) { const h = on(e, t.o); if (h) { const strong = second(t.o); say(`toy: ${t.name}${strong ? ', a second click' : ''}`); respond(THREE, t.o, t.name, { strong, bursts: cur.bursts, at: h.point, camera: cam }); return; } } });
+view.addEventListener('pointermove', (e) => { if (load) { const p = plane(e, 0.9); if (p) load.c.to(p); } });
+view.addEventListener('pointerup', (e) => { if (!load) return; const t = load, p = plane(e, 0.9), pad = C.pads.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < 1); load = null; if (pad) t.c.drop(pad).then(() => say('carry: landed')); else t.c.miss(t.home).then(() => say('carry: went back')); });
+const card = $('card'), cd = carryDom(card, { weight: 'light', material: 'paper', places: [$('tray')] }); let cardHeld = false; C.ticks.push((dt) => cd.tick(dt));
+card.addEventListener('pointerdown', (e) => { e.stopPropagation(); cardHeld = true; card.setPointerCapture(e.pointerId); cd.to([e.clientX, e.clientY]); }); card.addEventListener('pointermove', (e) => { if (cardHeld) cd.to([e.clientX, e.clientY]); }); card.addEventListener('pointerup', (e) => { if (!cardHeld) return; cardHeld = false; const r = $('tray').getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) cd.drop($('tray')).then(() => say('card: landed')); else cd.miss().then(() => say('card: went back')); });
+
+// ---- the controls ----
+const T = sets.town, U = sets.bursts; const layers = {}; let size = 'm', bedNow = null, humNow = null, song = null;
+const dark = () => { T.homes.forEach((h) => h.lit(0)); T.lamps.forEach((m) => { m.emissive.set('#000'); m.color.set('#55627a'); }); }, dimT = (k) => T.light(1 - 0.12 * k), answer = (h) => () => { h.lit(1); const y = h.h.position.y; let i = 0; const hop = () => { h.h.scale.y = 1 + 0.06 * Math.sin(Math.min(1, ++i / 10) * Math.PI); if (i < 10 && !reduced()) requestAnimationFrame(hop); else h.h.scale.y = 1; }; hop(); };
+const things = () => T.homes.map((h) => ({ at: h.at, on: answer(h) }));
+const nav = [
+  ['Scene', Object.keys(sets).map((n) => [n, () => go(n)]).concat([['sounds', () => go('sounds')]])],
+  ['E5 Wave', [['wave with a wash', async () => { dark(); say('wave: running'); await wave({ from: V(-6, 0, 1), things: things(), wash: { scene: T.scene, THREE, radius: 11 } }); say('wave: done'); }], ['wave, large, no wash', async () => { dark(); await wave({ from: V(0, 0, 1), things: things(), size: 'l' }); say('wave: done'); }], ['lights going out', async () => { T.homes.forEach((h) => h.lit(1)); await wave({ from: V(-6, 0, 1), things: T.homes.map((h) => ({ at: h.at, on: () => h.lit(0) })), out: true }); say('wave: out'); }], ['pulse along the wire', async () => { dark(); const lit = []; await pulse({ THREE, scene: T.scene, path: T.wire, onPass: T.lamps.map((m, i) => ({ at: i / 3, fn() { m.emissive.set('#fff3d6'); lit.push(i); } })) }); say(`pulse: passed ${lit.join(' ')}`); }], ['pulse on the page', async () => { const r = view.getBoundingClientRect(); await pulseDom({ from: { x: r.left + 120, y: 110 }, to: { x: r.right - 120, y: 150 } }); say('pulse on the page: done'); }]], 'town'],
+  ['E6 Breath and camera', [['breath, then a wave', async () => { dark(); say('breath'); await breath({ sec: 0.8, dim: dimT }); await wave({ from: V(0, 0, 1), things: things() }); say('breath and wave: done'); }], ['slow', async () => { say('slow: a third of the speed'); await slow((r) => { T.rate = r; }, {}); say(`slow: the rate is ${T.rate} again`); }], ['jolt', async () => { await jolt(cam); say('jolt: done'); }], ['lean', async () => { await lean(cam, { to: V(-3, 2.6, 5), look: V(-3, 0.6, -2) }); say('lean: done'); }]], 'town'],
+  ['E4 Bursts', [['all ten kinds', () => { KINDS.forEach((k, i) => U.many.burst(k, V(-3.6 + i * 0.8, 0.05, 2), { size })); say(`bursts, size ${size}: ${KINDS.join(', ')}`); }], ...KINDS.map((k) => [k, () => { U.bursts.burst(k, V(0, 0.05, 2), { size }); say(`burst: ${k}, size ${size}`); }]), ['aimed', () => U.bursts.burst('snow', V(0, 0.05, 2), { size, dir: V(1, 0.7, 0) })], ['ring', () => U.bursts.ring('dust', V(0, 0, 2), { radius: 1.2 })], ['on the page', () => { KINDS.forEach((k, i) => { const d = $(`d${i}`); burstDom(d, k, { size }); }); say(`bursts on the page, size ${size}`); }], ['300 blocks', () => { for (let i = 0; i < 8; i++) U.bursts.burst('confetti', V(-3.5 + i, 0.05, 2), { size: 'l' }); say(`alive: ${U.bursts.alive()} of 320 asked for`); }]], 'bursts'],
+  ['E1 Sounds', [...SND.NAMES.map((n) => [n, () => SND.sfx(n, n === 'roll' ? { sec: 1.6 } : {})]), ['next note', () => { song = song || SND.scale({ steps: 7 }); song.next(); }], ['finish the row', () => { song?.finish(true); song = null; }], ['chord s', () => SND.chord({ size: 's' })], ['chord m', () => SND.chord()], ['chord l', () => SND.chord({ size: 'l' })], ['hum up', () => { if (humNow) return; humNow = SND.hum(); let k = 0; const t = setInterval(() => { humNow.set(k += 0.05); if (k >= 1) { clearInterval(t); humNow.stop(); humNow = null; } }, 60); }]]],
+  ['E1 Beds', [...SND.BEDS.map((n) => [n, () => { bedNow?.stop(); bedNow = SND.bed(n); }]), ['stop the bed', () => { bedNow?.stop(); bedNow = null; }]]],
+  // the levels only ever use music(), so the demo does too. The piece itself is started here because there is no game round this page
+  ['E7 Music (start a piece first)', [...Object.keys(PIECES).map((p) => [p, () => MUS.playPiece(p)]), ['stop', () => MUS.stop()], ['dip', () => music({ dip: 0.35, sec: 0.4 })], ['rise', () => music({ rise: 0.8 })], ...[0, 1, 2, 3].map((k) => [`stage ${k}`, () => music({ stage: k })]), ...['full', 'low', 'far', 'thin', 'bright'].map((m) => [`mood ${m}`, () => music({ mood: m })]), ...['pulse', 'shaker', 'drone', 'bells'].map((l) => [`layer ${l}`, () => { layers[l] = !layers[l]; music({ layer: l, on: layers[l] }); }])]],
+  ['E8 The reward moment', [['open its own demo', () => window.open('../explorer/rewards-demo/demo.html')]]],
+  ['E2 Carry (drag the boxes and the card)', [['land', () => { C.fallen.position.y = 0.5; land(THREE, C.fallen, { weight: 'heavy', material: 'stone', at: V(6.3, 0, 0.2), burst: (at) => C.bursts.burst('dust', at, { size: 'm' }) }); }], ['put back', () => { C.things.forEach((t) => { t.c.stop(); t.o.position.copy(t.home); }); cd.stop(); }]], 'carry'],
+  ['E3 The hand (use the yellow handles)', [['hold by itself', () => hands.hold.auto()], ['pull by itself', () => hands.pull.auto()], ['turn by itself', () => hands.turn.auto()], ['rub by itself', () => hands.rub.auto()], ['begin again', () => { arm(); say(''); document.title = ''; }]], 'hand'],
+];
+const n = $('nav'); for (const [title, list, where] of nav) { const h = document.createElement('h2'); h.textContent = title; n.append(h); if (title === 'E4 Bursts') for (const s of ['s', 'm', 'l']) { const l = document.createElement('label'); l.innerHTML = `<input type="radio" name="size" value="${s}"${s === size ? ' checked' : ''}> ${s}`; l.firstChild.onchange = () => { size = s; }; n.append(l); }
+  if (title === 'E4 Bursts') n.append(document.createElement('br')); for (const [t, fn] of list) { const b = document.createElement('button'); b.textContent = t; b.dataset.do = `${title.slice(0, 2)} ${t}`; b.onclick = () => { if (where && sets[where] !== cur) go(where); fn(); }; n.append(b); } }
+KINDS.forEach((k, i) => { const d = document.createElement('i'); d.id = `d${i}`; d.style.cssText = `position:absolute;top:${i % 2 ? 210 : 110}px;left:${6 + i * 9.6}%;width:2px;height:2px`; view.append(d); });
+
+async function go(name) { for (const b of n.querySelectorAll('button')) b.classList.toggle('here', b.dataset.do === `Sc ${name}`); $('waves').style.display = name === 'sounds' ? 'grid' : 'none'; card.style.display = $('tray').style.display = name === 'carry' ? 'block' : 'none'; say(''); if (name === 'sounds') return drawSounds(); cur = sets[name]; }
+// every sound drawn from the sound itself: its strength over time, its greatest strength after the master gain (0.06 is the most a single layer may reach) and how long it lasts
+async function drawSounds() { const box = $('waves'); if (box.children.length) return; const out = []; for (const name of [...SND.NAMES, 'chord', ...SND.BEDS]) { const d = document.createElement('div'); box.append(d); const { peak, sec, wave: w } = await SND.probe(name, name === 'roll' ? { sec: 1.6 } : {}), bed = SND.BEDS.includes(name); d.innerHTML = `${bed ? 'bed: ' : ''}${name}, ${peak.toFixed(3)}${bed ? '' : `, ${sec.toFixed(2)} s`}<canvas width="300" height="110"></canvas>`; const x = d.querySelector('canvas').getContext('2d'); x.fillStyle = '#2b3757'; x.fillRect(0, 0, 300, 110); x.fillStyle = '#fff3d6'; const step = w.length / 300, top = bed ? 0.02 : 0.1; for (let i = 0; i < 300; i++) { let m = 0; for (let j = Math.floor(i * step); j < (i + 1) * step; j++) m = Math.max(m, Math.abs(w[j])); const h = Math.min(54, m / top * 54); x.fillRect(i, 55 - h, 1, Math.max(1, h * 2)); } out.push({ name, bed, peak: +peak.toFixed(4), sec: +sec.toFixed(2) }); } window.sounds = out; }
+
+let last = performance.now(), t = 0; function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt; const w = view.clientWidth, h = view.clientHeight; if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) { renderer.setSize(w, h, false); cam.aspect = w / h; }
+  cam.fov = 42; cam.position.set(...cur.eye); cam.lookAt(...cur.at); cam.updateProjectionMatrix(); for (const f of cur.ticks) f(dt); renderer.render(cur.scene, cam); }
+// for the picture script only: where things are on the page, and what the pieces say about themselves
+window.demo = { page: (x, y, z) => page(V(x, y, z)), hands, sets, cam, state: () => ({ shake: cam.matrixWorld.elements.slice(8, 11), alive: cur.bursts.alive() + (cur.many?.alive() || 0) }), heard: [] }; addEventListener('engage:music', (e) => window.demo.heard.push(e.detail));
+go(Q.get('set') || 'town'); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
