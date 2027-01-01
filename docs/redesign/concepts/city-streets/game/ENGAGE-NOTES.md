@@ -27,7 +27,7 @@ This file notes, for each item of City Streets in `docs/redesign/engagement/BUIL
 
 ## The music (`game/game.js`, `game/engage-round.js`, and one or two lines in each part)
 - The mood of the town is worked out from the child's own record: far away at first, low after the kept bus route, full after the kept street, bright once the town is open. This also holds when a child carries on later or goes back into a part.
-- Traffic Detective has no test of the child's own. The breath plays there when a journey starts.
+- In Traffic Detective the breath plays when a journey through the street starts, because that is its run.
 - A part's best result asks for the bright mood for six seconds, and then the town's own mood comes back.
 - After the breath before the reveal, the reveal opens half a second later than before.
 - The tune that plays when a part ends was already there and is unchanged.

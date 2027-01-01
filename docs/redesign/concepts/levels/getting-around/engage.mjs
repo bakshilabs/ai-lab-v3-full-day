@@ -15,5 +15,6 @@ for (const [way, strokes] of [['one drag', [[[3, 0], [0, 0], [0, 2]]]], ['three 
   await r.go(9000, 100); const st = await r.ask(() => JSON.stringify([window.trial.cur.playState(), window.trial.cur.now(2)])); ends.push(st); console.log(name, way, st);
   if (way === 'one drag') { await r.click('Show me one way'); await r.go(1500); await r.click('Next'); const t2 = await r.now(); await r.has('Try another plan'); await r.go(7000, 100); console.log(name, 'town', (await r.ask(() => document.getElementById('say').innerText)).replace(/\n/g, ' / ')); if (!old) { const m = (await r.heard(t2 - 100)).filter((x) => x.startsWith('music')); check('MU-c the best result sends bright for 6 seconds', m.length === 2 && m[0].includes('bright') && m[1].includes('null'), m.join(' ')); }
     if (shot) { await r.click('Next'); await r.go(3000, 50); await r.snap(pic('recap.jpg')); } }
+  if (calm) await r.snap(pic("calm-paths.jpg"));
   check(`${name} ${way}: no page errors`, !r.errors.length, r.errors.slice(0, 3).join(' | ')); await r.close(); if (calm && way === 'one drag') break; }
 check(`${name}: every way of drawing gives the same`, ends.every((e) => e === ends[0])); process.exit(faults() ? 1 : 0);

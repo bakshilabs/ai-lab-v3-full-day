@@ -5,9 +5,9 @@
 // The sample child: runs the first street; lays pavement, trees, two car lanes, a bus lane (dragged) and pavement; runs it; asks Florence for the cleanest air and
 // then for the most people; keeps their own street; puts the crossing in the middle; chooses yellow.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
-const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..'), speed = +process.argv[2] || 1, out = path.join(here, 'pictures/play');
+const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..'), speed = +process.argv[2] || 1, out = process.env.OUT || path.join(here, 'pictures/play');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
-const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(8814);
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(+(process.env.PORT || 8814));
 await new Promise((r) => srv.once('listening', r));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 let errors = 0, n = 0; p.setDefaultTimeout(300000); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('CON', m.text()); } });
@@ -27,7 +27,7 @@ const runIt = async (name, lamps) => { await press('Start the street'); await sh
   if (lamps !== null) { await until((k) => window.part.state.lampsLit >= k, lamps); await shot(`${name}-waiting`, 300); await until(() => window.part.state.famG.position.z > -3); await shot(`${name}-crossing`, 0); await until(() => window.part.state.famG.position.z > 11.2); await shot(`${name}-across`, 900); }
   await phase('result'); await shot(`${name}-result`, 900); };
 try {
-  await p.goto(`http://localhost:8814/concepts/city-streets/redesign-the-street/index.html?fx=on&speed=${speed}`); await until(() => window.part); await p.evaluate(() => localStorage.removeItem('citystreets.v1'));
+  await p.goto(`http://localhost:${process.env.PORT || 8814}/concepts/city-streets/redesign-the-street/index.html?fx=on&speed=${speed}`); await until(() => window.part); await p.evaluate(() => localStorage.removeItem('citystreets.v1'));
   await shot('cross-street', 4000); await runIt('first', 4);
   await press('Change the street'); await shot('build-empty', 2600); await hit('[data-kind="walking"]'); await shot('build-strip-chosen', 500); await tap('space', 0); await shot('build-first-strip', 2400);
   await lay('trees', 1); await shot('build-trees-beside-pavement', 300); await lay('cars', 2); await lay('cars', 3);
