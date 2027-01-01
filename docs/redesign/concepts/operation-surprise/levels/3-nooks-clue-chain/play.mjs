@@ -8,7 +8,7 @@
 // already serves the same folder on that port, this one uses it.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../../..');
-const PORT = 8909, folder = path.relative(root, here).split(path.sep).join('/');
+const PORT = (process.argv.includes('--port') ? +process.argv[process.argv.indexOf('--port') + 1] : 8909) /* --port gives the port */, folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 let own = true;
@@ -22,12 +22,12 @@ const KEYS = ['told-1', 'told-2', 'start', 'guess', 'trace', 'trace-joined', 'pa
 const shots = []; let errors = 0, n = 0;
 const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
 const url = (q = '') => `http://localhost:${PORT}/${folder}/index.html?speed=${SPEED}${q}`;
-async function open(ctx, q) { const p = await ctx.newPage(); await p.setViewportSize({ width: W, height: H }); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.type().toUpperCase(), m.text().slice(0, 2400)); });
-  await p.goto(url(q)); await p.waitForFunction(() => window.ready, null, { timeout: 180000 }); return p; }
+async function open(ctx, q) { const p = await ctx.newPage(); if (process.platform !== 'darwin') p.setDefaultTimeout(600000); await p.setViewportSize({ width: W, height: H }); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.type().toUpperCase(), m.text().slice(0, 2400)); });
+  await p.goto(url(q)); await p.waitForFunction(() => window.ready, null, { timeout: 180000 * (process.platform === "darwin" ? 1 : 6) }); return p; }
 async function shot(p, name) { const file = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file); console.log('picture', path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB'); }
 const sec = (p, s) => p.waitForTimeout(s * 1000 / SPEED);
-const until = (p, fn, arg, t = 120000) => p.waitForFunction(fn, arg, { timeout: t, polling: 100 });
-const mid = async (p, sel, o = {}) => { const l = p.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: o.timeout || 60000 }); const box = await l.boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
+const until = (p, fn, arg, t = 120000) => p.waitForFunction(fn, arg, { timeout: t * (process.platform === "darwin" ? 1 : 6), polling: 100 });
+const mid = async (p, sel, o = {}) => { const l = p.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: (o.timeout || 60000) * (process.platform === "darwin" ? 1 : 6) }); const box = await l.boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
 // a real mouse click in the middle of an element
 async function press(p, sel, o = {}) { const [x, y] = await mid(p, sel, o); await p.mouse.click(x, y); await p.waitForTimeout(o.after ?? 350); }
 const pressText = (p, text, o) => press(p, `#tray button:has-text("${text}")`, o);

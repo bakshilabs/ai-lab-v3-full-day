@@ -15,6 +15,8 @@ import { showTitle } from '../../../pressable/pressable.js';
 import { tw, wait, glide, ease } from '../../../level-kit/stage.js';
 import { MARK } from '../../../level-kit/shell.js';
 import { chime, jingle } from '../../../level-kit/sound.js';
+import { heldBreath, bright } from '../../house/tune.js';
+import { felt, seen } from './feel.js';
 
 const PART = '1-cake-smuggler';
 const P = (opts) => ({ say: says, tray: (els) => setTray(els), button: btn, ...opts });
@@ -23,7 +25,7 @@ const T0 = performance.now();
 document.addEventListener('pointerdown', () => { if (COUNTS.firstAction == null) COUNTS.firstAction = Math.round(performance.now() - T0) / 1000; }, true);
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-instruct="next"], [data-instruct="last"]'); if (b) COUNTS.nexts++; }, true);
 const decide = () => { COUNTS.decisions++; };
-window.surprise = { get step() { return S.part; }, record: () => JSON.parse(JSON.stringify(rec)), counts: COUNTS, get clues() { return [...S.clues]; }, get flowers() { return 10 - S.lost; }, get choices() { return S.choices; } };
+window.surprise = { get step() { return S.part; }, record: () => JSON.parse(JSON.stringify(rec)), counts: COUNTS, get clues() { return [...S.clues]; }, get flowers() { return 10 - S.lost; }, get choices() { return S.choices; }, get feel() { return { felt: [...felt], flowers: seen.flowers, last: seen.last }; } };
 
 // ---- the three ways and the nine devices of part one -----------------------------------------------------------------------------------------
 const ROUTES = ['kitchen', 'garden', 'tubes'];
@@ -85,7 +87,7 @@ async function partOne(o = {}) {
   let drawK = -1, pagesOn = !!o.pages;
   const vanP = W(33.2, 5.4, 0); const order = Object.keys(ON_WAY).sort((a, b) => devAt(a)().distanceTo(vanP) - devAt(b)().distanceTo(vanP));
   partTick = (t, d) => {
-    const pts = ringPts(); for (const [id, b] of Object.entries(rings)) { const q = pts[id]; b.hidden = !vision.on || !q; if (q) { b.style.left = `${q[0]}px`; b.style.top = `${q[1]}px`; } }
+    const pts = ringPts(); for (const [id, b] of Object.entries(rings)) { const q = pts[id]; const was = b.hidden; b.hidden = !vision.awake(id) || !q; if (was && !b.hidden && vision.on) vision.pop(b); if (q) { b.style.left = `${q[0]}px`; b.style.top = `${q[1]}px`; } }
     for (const z of dangers) z.style.visibility = vision.on ? 'hidden' : 'visible'; if (vision.on) dname.hidden = true;
     placeSigns();
     let html = ''; if (drawK >= 0) { drawK = (drawK + d / 2.2) % 3; ROUTES.forEach((r, i) => { const f = drawK >= i + 1 ? 1 : drawK < i ? 0 : drawK - i; if (f > 0) html += svgLine(r, pathOf(LINE[r], f, signFoot(r))); }); } else for (const r of ROUTES) html += svgLine(r, pathOf(LINE[r], 1, signFoot(r)));
@@ -97,7 +99,7 @@ async function partOne(o = {}) {
   function openCard(id) { if (S.part !== 'choose') return; vision.card(id); snd('deviceTick'); decide(); const fresh = !thisVisit.has(id); thisVisit.add(id); opened.add(id); rings[id].classList.add('done');
     rec.looked = [...opened]; saveCake();
     if (fresh) { const ways = new Set([...opened].map((x) => ON_WAY[x])); if (opened.size >= 3 && ways.size >= 2) found(DISCOVERIES, 'cake.eyes', { at: (() => { const q = rings[id].getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })() }); } }
-  async function choose(r) { if (S.part !== 'choose') return; S.part = 'going'; decide(); vision.close(); hush(); partTick = null; lines.innerHTML = ''; clearLayer(); speak('juno', SAYS[r], 2800); snd('pat');
+  async function choose(r) { if (S.part !== 'choose') return; S.part = 'going'; decide(); vision.close(); hush(); partTick = null; lines.innerHTML = ''; clearLayer(); speak('juno', SAYS[r], 2800); snd('pat'); heldBreath();
     const to = r === 'kitchen' ? CAMERAS.kitchen : r === 'garden' ? (await import('./routes.js')).GARDEN_CAM : TUBE_CAM; await glide({ eye: to.eye, at: to.at, fov: to.fov }, 3); if (my !== S.gen) return;
     hush(); const first = !told[r]; told[r] = true; await (r === 'kitchen' ? kitchen : r === 'garden' ? garden : tubes)({ pages: first }); await arrival(r); }
   window.surprise.partOne = { signs, rings, openCard, choose };
@@ -167,7 +169,7 @@ async function result(run, o = {}) {
   // then the two sentences, and then their marks
   const fl = run.flowers, nc = run.clues.length, mCake = fl >= 8 ? 'g' : fl >= 5 ? 'f' : 'p', mClue = nc <= 1 ? 'g' : nc <= 3 ? 'f' : 'p';
   const sent = el('div', 'cs-sent'); sent.innerHTML = `<p class="cs-tell"><span>The cake has ${fl} of 10 sugar flowers in place.</span><i class="cs-mark ${mCake}" hidden>${MARK[mCake]}</i></p><p class="cs-tell"><span>Nook collected ${nc} ${nc === 1 ? 'clue' : 'clues'} on this way.</span><i class="cs-mark ${mClue}" hidden>${MARK[mClue]}</i></p>`;
-  ev.append(sent); await dl(0.7); for (const m of sent.querySelectorAll('.cs-mark')) m.hidden = false; if (mCake === 'g' && mClue === 'g') chime();
+  ev.append(sent); await dl(0.7); for (const m of sent.querySelectorAll('.cs-mark')) m.hidden = false; if (mCake === 'g' && mClue === 'g') { chime(); if (!o.review) bright(); }
   holdSay(FLO[run.route]);
   // discoveries: two ways that differ in how many clues they gave (game/PART-2-PLAN.md, section 3: the numbers can then be compared); a careful way
   const ways = routesTried(); const cakeEl = cake.getBoundingClientRect();

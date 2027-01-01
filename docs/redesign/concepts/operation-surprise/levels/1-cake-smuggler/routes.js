@@ -9,12 +9,13 @@ import { tw, wait, ease } from '../../../level-kit/stage.js';
 import { S, s, house, folk, vision, dev, box, view, THREE, W, says, setTray, btn, el, track, untrack, clearLayer, scr, put, hideAll, speak, hush, devAt, machineHead,
   drawCake, cakeTop, loseFlower, snd, addClue, paleCard, holdSay, setFloor, cut, camOf, tickers, lines, layer, SPEED } from './core.js';
 import { ambience } from '../../house/house-sound.js';
+import { seeFlower, safely, clearFlowers, tread, watched, musicBack } from './feel.js';
 import { kitchenTiles, blinkCone, sprinkler, stone, slidingDoor, tubeNet, soilFace, pod, hatch } from './props.js';
 
 const P = (opts) => ({ say: says, tray: (els) => setTray(els), button: btn, ...opts });
 const near = (a, b, r) => Math.abs(a - b) < r;
 let tick = null; tickers.push((t, d) => { if (tick) tick(t, d); });
-function begin(route) { S.gen++; tick = null; S.route = route; S.part = route; S.clues = []; S.lost = 0; S.mins = 0; S.paused = false; clearLayer(); hush(); hideAll(); vision.close();
+function begin(route) { S.gen++; tick = null; S.route = route; S.part = route; S.clues = []; S.lost = 0; S.mins = 0; S.paused = false; clearLayer(); hush(); hideAll(); vision.close(); clearFlowers(); musicBack();
   for (const g of Object.values(PROPS)) if (g) g.visible = false; if (house.tubes) house.tubes.visible = true; if (house.van) house.van.visible = true;
   (house.sprinklers || []).forEach((p) => (p.visible = true)); (house.stones || []).forEach((p) => (p.visible = true)); folk.juno.root.add(box.root); box.root.position.set(0, 0.62, 0.34); box.root.rotation.set(0, 0, 0); box.root.scale.setScalar(1); box.root.visible = true;
   cakeTop.classList.remove('hide'); drawCake(); setFloor(FLOOR[route]); says([FLOOR[route]]); }
@@ -52,7 +53,7 @@ export async function kitchen(o = {}) {
   const showTile = () => { const free = !k.lock || k.at === 5; tile.hidden = !(free && k.at < 6) || k.moving || (k.pagesOn && k.at >= 1); tile.classList.toggle('next', !k.lock); };
   const stepTo = async (n) => { k.moving = true; showTile(); juno.pose('tiptoe'); snd('tiptoe'); const a = juno.root.position.clone(), b = W(...TILES[n - 1]);
     await tw(1, (q) => { const e = ease(q); juno.root.position.lerpVectors(a, b, e); juno.root.position.y = a.y + Math.sin(q * Math.PI) * 0.06; }); if (my !== S.gen) return;
-    juno.pose('hold'); k.at = n; k.moving = false; S.mins = n * 8 / 6; drawCake(); arrive(n); };
+    juno.pose('hold'); k.at = n; k.moving = false; if (n === 4 && !C.seen && !k.pagesOn) safely('blink', 'puff'); S.mins = n * 8 / 6; drawCake(); arrive(n); };
   const ask = (chips) => { k.lock = true; showTile(); setTray(chips.map(([label, fn]) => { const b = btn(label, 'sun', () => { setTray([]); fn(); }); b.dataset.cs = 'chip'; return b; })); };
   const free = () => { k.lock = false; showTile(); if (!k.told2 && k.at === 1) { k.told2 = true; holdSay('Blink looks along the worktop and back. With Sensor Vision on you can see where it is looking.'); } };
   const beepAsk = () => { speak('beep', 'A parcel! Shall I read the label?', 3600, machineHead('beep', 0.4)); snd('deviceTick');
@@ -73,12 +74,13 @@ export async function kitchen(o = {}) {
   const stirring = () => k.ladleJob || (S.T % 8) < 4;
   tile.onclick = async () => { if (k.moving || k.at >= 6) return; if (k.at === 5 && C.ladle == null) { if (stirring()) { C.ladle = 'slip'; bowl.hidden = bowlWords.hidden = true; setTray([]); snd('shh'); } else { await k.unpack(); return; } }
     if (k.lock && k.at !== 5) return; stepTo(k.at + 1); };
-  const finish = async () => { tile.hidden = true; if (k.frostyNo) { loseFlower(); } snd('latch'); const y0 = juno.root.position.y; await tw(1, (q) => { juno.root.position.lerpVectors(W(...TILES[5]), W(33.1, 18.6), q); juno.root.position.y = y0; }); juno.root.visible = false; if (k.done) k.done(); };
+  const finish = async () => { tile.hidden = true; if (k.frostyNo) { loseFlower(seeFlower); } snd('latch'); const y0 = juno.root.position.y; await tw(1, (q) => { juno.root.position.lerpVectors(W(...TILES[5]), W(33.1, 18.6), q); juno.root.position.y = y0; }); juno.root.visible = false; if (k.done) k.done(); };
   // Blink's cone runs on a six-second sweep: over tile 2 for three seconds, then over tile 3
   const coneTile = () => ((S.T % 6) < 3 ? 2 : 3);
   const caught = async () => { if (C.seen) return; C.seen = true; juno.expr('o'); speak('juno', 'eep', 1600); snd('eyelid'); const bk = dev.blink.cam; if (bk) { tw(0.3, (q) => { bk.lid.scale.y = 1 + Math.sin(q * Math.PI) * 4; }); } await addClue('box-seen', devAt('blink')()); juno.expr('smile'); };
   const checkSeen = () => { if (!k.moving && (k.at === 2 || k.at === 3) && coneTile() === k.at && !k.pagesOn) caught(); };
-  tick = (t, d) => { const ct = coneTile(), tp = W(...TILES[ct - 1], 0.3), bp = devAt('blink')(); K.cone.aim(bp, tp); K.cone.set(vision.on);
+  tick = (t, d) => { const ct = coneTile(), tp = W(...TILES[ct - 1], 0.3), bp = devAt('blink')(); K.cone.aim(bp, tp); K.cone.set(vision.awake('blink'));
+    if (k.at < 6) { tread(k.pagesOn || k.at < 1 && !k.moving ? null : k.moving); watched(!k.pagesOn && k.at > 0 && Math.abs(ct - k.at) <= 1); } else musicBack();
     const bk = dev.blink.cam; if (bk) { const want = ct === 2 ? 0.25 : -0.2; bk.root.rotation.y += (-Math.PI / 2 + want - bk.root.rotation.y) * Math.min(1, d * 4); }
     checkSeen();
     // Ladle: stirring Granny Wren's bowl for four seconds, free for four, on its ceiling rail
@@ -152,6 +154,7 @@ export async function garden(o = {}) {
     Gp.stones.forEach((st, i) => { if (i === 1 || i === 3) { const p = (S.T + (i === 3 ? 2.5 : 0)) % 5; st.position.z = st.userData.home.z + (p < 2 ? 0 : Math.sin(Math.PI * (p - 2) / 3) * 0.95); } });
     for (let i = 0; i < 2; i++) { g.doorHold[i] = Math.max(0, g.doorHold[i] - d); Gp.doors[i].set(doorK(i)); }
     if (g.swerve > 0) g.swerve -= d;
+    tread(g.fence ? null : g.walking && !g.fork);
     if (g.fork) return;
     const lim = g.fence ? Math.abs(GATE_S - 0.45 - G.lawn.a[1]) : len(sc());
     if (g.walking && d > 0) { const before = g.u; g.u = Math.min(lim, g.u + SPEEDW * d); if (!g.fence) g.past += g.u - before; else g.held += g.u - before; juno.pose('tiptoe'); }
@@ -162,19 +165,20 @@ export async function garden(o = {}) {
     S.mins = total() / TOTAL * 14; drawCake();
     if (g.scene === 'lawn') {
       if (!g.gate && s0 > GATE_S) { g.gate = true; paleCard('gate-moved', devAt('gateSensor')()); if (house.sideGate) tw(0.6, (q) => { house.sideGate.rotation.y = 0.9 + q * 0.8; }); }
-      SPR.forEach((sv, i) => { if (!C.sprinklers[i] && sprWet(i) && Math.abs(s0 - sv) < 0.45) { C.sprinklers[i] = 1; snd('patter'); loseFlower(); juno.expr('o'); setTimeout(() => juno.expr('smile'), 900 / SPEED); } });
-      if (!C.munch && mun && Math.abs(s0 - MUNCH_S) < 0.55 && Math.abs(munchE() - 43.6) < 0.75) { C.munch = 1; g.swerve = 1; g.munchStop = 1.2; snd('motor'); loseFlower(); }
+      SPR.forEach((sv, i) => { if (!C.sprinklers[i] && sprWet(i) && Math.abs(s0 - sv) < 0.45) { C.sprinklers[i] = 1; snd('patter'); loseFlower(seeFlower); juno.expr('o'); setTimeout(() => juno.expr('smile'), 900 / SPEED); } });
+      SPR.forEach((sv, i) => { if (!C.sprinklers[i] && s0 > sv + 0.45) safely(`sprinkler-${i}`); }); if (!C.munch && s0 > MUNCH_S + 0.55) safely('munch');
+      if (!C.munch && mun && Math.abs(s0 - MUNCH_S) < 0.55 && Math.abs(munchE() - 43.6) < 0.75) { C.munch = 1; g.swerve = 1; g.munchStop = 1.2; snd('motor'); loseFlower(seeFlower); }
       if (g.u >= len(G.lawn) - 0.01) { g.walking = g.click ? g.walking : false; setScene('pond', 0); }
     } else if (g.scene === 'pond') {
       if (!C.way && e0 <= FORK + 0.02) { g.fork = true; g.walking = false; g.click = false; juno.pose('hold'); armA.hidden = armB.hidden = false; return; }
-      if (C.way === 'stones') [1, 3].forEach((i) => { const se = STONES[i]; if (!g.crossed[i] && e0 <= se) { g.crossed[i] = true; if (!lined(i) && C.splashes < 2) { C.splashes += 1; snd('patter'); loseFlower(); juno.expr('o'); setTimeout(() => juno.expr('smile'), 900 / SPEED); } } });
+      if (C.way === 'stones') [1, 3].forEach((i) => { const se = STONES[i]; if (!g.crossed[i] && e0 <= se) { g.crossed[i] = true; if (!lined(i) && C.splashes < 2) { C.splashes += 1; snd('patter'); loseFlower(seeFlower); juno.expr('o'); setTimeout(() => juno.expr('smile'), 900 / SPEED); } else if (lined(i)) safely(`stone-${i}`); } });
       if (g.u >= len(G.pond) - 0.01) setScene('green', 0);
     } else if (g.scene === 'patio') {
       if (!g.crossed.squint && e0 <= 38.3) { g.crossed.squint = true; addClue('patio-box', devAt('squint')()); }
       if (g.u >= len(G.patio) - 0.01) setScene('green', 0);
     } else if (g.scene === 'green') {
-      DOORS.forEach((de, i) => { if (!C.doors[i] && Math.abs(e0 - de) < 0.35 && doorK(i) < 0.5) { C.doors[i] = 1; g.doorHold[i] = 0.9; snd('snap'); loseFlower(); } });
-      if (g.u >= len(G.green) - 0.01 && g.done) { const f = g.done; g.done = null; g.walking = false; f(); }
+      DOORS.forEach((de, i) => { if (!C.doors[i] && Math.abs(e0 - de) < 0.35 && doorK(i) < 0.5) { C.doors[i] = 1; g.doorHold[i] = 0.9; snd('snap'); loseFlower(seeFlower); } else if (!C.doors[i] && e0 < de - 0.35) safely(`door-${i}`); });
+      if (g.u >= len(G.green) - 0.01 && g.done) { const f = g.done; g.done = null; g.walking = false; musicBack(); f(); }
     }
   };
   const done = new Promise((r) => { g.done = r; });
@@ -265,11 +269,11 @@ export async function tubes(o = {}) {
     if (!t.sent) pos = W(35.3, SP, 0.9);
     else if (!t.cur) { pos = W(22.6, SP, 0.9); if (t.done) { const f = t.done; t.done = null; f(); } }
     else { t.el += d; t.total += d; S.mins = t.total * 5 / 60; drawCake();
-      if (/loop/.test(t.cur) && !t.hit && t.el > DUR[t.cur] * 0.5) { t.hit = true; loseFlower(); snd('snap'); }
-      if (t.cur === 'fast' && !t.hit && t.el > 0.9) { t.hit = true; loseFlower(); }
+      if (/loop/.test(t.cur) && !t.hit && t.el > DUR[t.cur] * 0.5) { t.hit = true; loseFlower(() => seeFlower({ pod: T.pd.root })); snd('snap'); }
+      if (t.cur === 'fast' && !t.hit && t.el > 0.9) { t.hit = true; loseFlower(() => seeFlower({ pod: T.pd.root })); }
       if (t.el >= DUR[t.cur]) { const n = next(t.cur); if (t.cur === 'drop' && C.scan1 == null) C.scan1 = false; if (t.cur === 'j1on' && C.scan2 == null) C.scan2 = false; enter(n ? next(t.cur) : null); }
       if (t.cur) { let u = Math.min(1, t.el / DUR[t.cur]); if (t.cur === 'j1loop') u = u < 0.4 ? u : u < 0.6 ? 0.4 : u; pos = T.net.pieces[t.cur].curve.getPointAt(u); } else pos = W(22.6, SP, 0.9); }
-    T.pd.root.position.copy(pos);
+    T.pd.root.position.copy(pos); tread(!t.sent || !t.cur ? null : !S.paused);
     // Juno and Teddy keep level with the pod in the rooms above
     if (t.sent) { const pe = pos.x + 27; for (const [p, off] of [[juno, 0.45], [teddy, 1.3]]) { const w = W(Math.max(22.3, Math.min(35.8, pe + off)), SP - 0.7, 0.3), dx = w.x - p.root.position.x; p.root.position.x += dx * Math.min(1, d * 3);
       if (Math.abs(dx) > 0.05) { p.pose('run'); p.face(dx < 0 ? -Math.PI / 2 : Math.PI / 2); } else { p.pose('stand'); p.face(0); } } }

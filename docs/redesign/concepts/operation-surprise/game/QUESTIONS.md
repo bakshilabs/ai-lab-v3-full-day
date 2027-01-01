@@ -136,3 +136,21 @@ height of about 60 pixels.
 
 **Item 5, Surprise Countdown's list.** Surprise Countdown ends with the half hour's own list of jobs, not Juno's five-line party list, so the five
 labels were not added there. The plain dash in Nook's Clue Chain is hard to see against Granny's sleeve.
+
+## The engagement round (1 January 2027)
+
+These came up while section 2.9 of `docs/redesign/engagement/BUILD-PLAN.md` was built. Each says what was done. Nothing waits for the answers.
+
+1. **The hat in the hush.** The plan says that one hat wobbles, but nobody who can be seen wears a hat in the dark. A small paper hat in the party's colour rises over the edge of the table only while the child holds the button. Is that the hat that was meant?
+2. **The lamp.** The plan gives no moment for it. It comes on after 3 of the 4 seconds.
+3. **The round picture of Dad.** The confetti is not drawn there, because it fell across his face. The large picture shows it.
+4. **The lanterns.** They come on in a wave only in the ending in which the family was hidden in the dark. In the other endings they are on already. The confetti and the poppers belong to every shout.
+5. **The joined marble.** The plan asks for 120 per cent of a marble. It was 136 per cent before (60 pixels against 44), so that both pictures can be read, and it was left so.
+6. **The near miss in the kitchen.** The kitchen is dry, so a small blue-grey puff is used there and not drops. A white puff could not be seen on the pale floor. In the tubes there is no near miss, because nobody walks there.
+7. **The lost flower in the tubes.** It falls inside the pod. The level rests the pod at the top of a loop, half behind the grass, while it asks about the scan, so only part of the flower can be seen, and Juno's hand cannot be seen at all. Should the pod stop lower?
+8. **The lost flower in the kitchen.** Juno walks out of the picture at that moment, so the flower is seen to fall behind her but she is not seen to reach all the way to it.
+9. **The colour of the flowers.** A yellow sugar flower is shown cream, because yellow is kept for what can be pressed.
+10. **The bead of light in Secret Spill!** It starts at the last knot and not at the clicked one, because the thread leaves the picture soon after the clicked knot.
+11. **"First use" of Sensor Vision** is counted for one visit in the browser, so a child who comes back another day sees the slower wave once more.
+12. **Surprise Countdown has no background piece.** The silence in the dark and the full music at the shout can therefore be heard only through the party's own tune. Should this level have a piece?
+13. **The longest wait.** A child who chooses to hold the hush makes the ending up to 2.5 seconds longer.

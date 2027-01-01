@@ -15,6 +15,7 @@ import { showTitle } from '../../../pressable/pressable.js';
 import { wait } from '../../../level-kit/stage.js';
 import { MARK } from '../../../level-kit/shell.js';
 import { chime, jingle } from '../../../level-kit/sound.js';
+import { heldBreath, bright } from '../../house/tune.js';
 
 const PART = '2-guest-pass-dash';
 const QS_DEBUG = /[?&]debug/.test(location.search) || navigator.webdriver;
@@ -136,9 +137,9 @@ function placeTargets() {
     window.surprise.targets[id] = [(f[0] + h[0]) / 2, (f[1] + top) / 2];
     // on a tryIt page only Trolley answers
     if (id === 'trolley') { w.hit.toggleAttribute('data-instruct-try', S.pagesOn); w.ring.toggleAttribute('data-instruct-try', S.pagesOn); } }
-  const t = scr(headOf('trolley')); vring.hidden = !(vision.on && V.trolley.shown && t && (S.part === 'told' || S.part === 'building'));
+  const t = scr(headOf('trolley')); vring.hidden = !(vision.awake('trolley') && V.trolley.shown && t && (S.part === 'told' || S.part === 'building'));
   if (t) { vring.style.left = `${t[0]}px`; vring.style.top = `${t[1] + 18}px`; }
-  if (trolleyThread) { trolleyThread.set(vision.on && V.trolley.shown); trolleyThread.bright = 1; }
+  if (trolleyThread) { trolleyThread.set(vision.awake('trolley') && V.trolley.shown); trolleyThread.bright = 1; }
 }
 
 // ---- clicking a visitor: hearing what they came for, or giving them the held band ------------------------------------------------------------
@@ -328,7 +329,7 @@ function openDoor() {
   return runAfternoon(entry, repeat ? 2 : 1);
 }
 async function runAfternoon(entry, rate) {
-  S.gen++; const my = S.gen; S.part = 'run'; setTray([]); hush(); said.hide(); close.say(''); vision.close(); S.chipsFor = null; chipsEl.hidden = true;
+  S.gen++; const my = S.gen; S.part = 'run'; setTray([]); hush(); heldBreath(); said.hide(); close.say(''); vision.close(); S.chipsFor = null; chipsEl.hidden = true;
   says(rate > 1 ? [SAY.faster, SAY.run] : [SAY.run]); front.goal = 1; balloonNet(false); S.run = { entry, T: 0, rate, fired: new Set(), cards: [] }; const t0 = performance.now();
   for (const id of VISITORS) { show(id); wearBand(id, entry.bands[id]); poseAll(id, 'stand', 'smile'); }
   setHat(0);
@@ -485,7 +486,7 @@ async function result(entry, o = {}) {
     c.append(face, paper); rowEl.append(c); cards[id] = c; c.style.opacity = '0'; }
   for (const id of VISITORS) { cards[id].style.opacity = '1'; await dl(0.22); if (my !== S.gen) return; }
   entry.countWords = countWords(day); says([entry.countWords]); await dl(0.8); if (my !== S.gen) return;
-  markEl.hidden = false; markEl.className = `gp-mark ${day.mark}`; markEl.textContent = MARK[day.mark]; if (day.mark === 'g') chime();
+  markEl.hidden = false; markEl.className = `gp-mark ${day.mark}`; markEl.textContent = MARK[day.mark]; if (day.mark === 'g') { chime(); if (!o.review) bright(); }
   // a visitor who had a fault before and has none now
   if (!o.review) { const earlier = S.tries.slice(0, S.tries.indexOf(entry)); for (const x of day.each) { if (hasFault(x)) continue;
       const before = earlier.some((t) => hasFault(t.day.each.find((e) => e.id === x.id))) || (x.id === 'trolley'); if (before) { const r = cards[x.id].querySelector('.gp-face').getBoundingClientRect(); found(DISCOVERIES, 'pass.fits', { at: [r.left + r.width / 2, r.top + r.height / 2] }); break; } } }

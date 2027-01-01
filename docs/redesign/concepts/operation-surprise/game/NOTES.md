@@ -303,3 +303,7 @@ An Opus builder carried out the section "Small faults: repair plan (30 December 
 **Checked, with no page errors in any run.** `part2-check.mjs` passed all 96 checks at both sizes. The game was played whole at 1280 by 720 in joined parts: the opening and level 1, then levels 2, 3, 4, and 5 with the ending. Several parts were run again because the machine ran out of memory and closed the browser. The last part reported one problem, the old expectation of an empty band named above, and was not run again after the script was corrected; `play.mjs --closings`, which checks the same three choices, then passed. The studio's `play.mjs` was run at both sizes, and part 3 once more at both. It passed everything except its line "the card opens": after the shout in all four runs, and once also after a choice. The card stays about four seconds and the script looks too late on this busy machine. A separate check that recorded the page itself saw the hall speaker's card open after the shout and close 4.3 seconds later, and the clue count is right.
 
 Pictures: `pictures/small-faults-r1/`, with the contact sheet `sheet.jpg`.
+
+## The engagement round (1 January 2027)
+
+What was built and checked is in `ENGAGE-NOTES.md`, and the open points are at the end of `QUESTIONS.md`.

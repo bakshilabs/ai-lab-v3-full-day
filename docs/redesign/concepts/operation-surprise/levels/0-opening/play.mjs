@@ -10,7 +10,7 @@
 // the record, the sizes of the people, the camera's fastest turn in the ride and the times.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-let PORT = 9642; const folder = path.relative(root, here).split(path.sep).join('/');
+let PORT = (process.argv.includes('--port') ? +process.argv[process.argv.indexOf('--port') + 1] : 9642) /* --port gives the port */; const folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 let srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => { srv.on('error', (e) => { if (e.code === 'EADDRINUSE' && PORT < 9649) srv.listen(++PORT); else throw e; }); srv.once('listening', res); srv.listen(PORT); });
@@ -27,7 +27,7 @@ let failed = 0; const log = [], T0 = Date.now(), shots = [];
 const b = await chromium.launch({ timeout: 180000, args: process.platform === 'darwin' ? ['--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const SLOW = process.platform === 'darwin' ? 1 : 10;   // the cloud copy draws one or two pictures a second: every limit is longer there
 const ctx = await b.newContext({ viewport: { width: VW, height: VH } });
-const page = await ctx.newPage(); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', (e.stack || e.message).split('\n').slice(0, 4).join(' | ')); }); page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); });
+const page = await ctx.newPage(); if (process.platform !== 'darwin') page.setDefaultTimeout(600000); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR', (e.stack || e.message).split('\n').slice(0, 4).join(' | ')); }); page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 300)); });
 await page.route('**/game/index.html', (r) => r.fulfill({ status: 204 }));   // the last press would open the joined game: here it stays on this page
 let n = 0;
 const sleep = (ms) => page.waitForTimeout(ms);

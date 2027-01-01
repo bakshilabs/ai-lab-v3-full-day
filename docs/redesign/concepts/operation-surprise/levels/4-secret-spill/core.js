@@ -11,6 +11,9 @@ import { makeHat } from '../../house/hat.js';
 import { bubble, NOOK_FACE } from '../../house/said.js';
 import { makeAlive } from '../../house/alive.js';
 import { makeVision } from '../../house/vision.js';
+import { reduced, unitFor, pixelsAt } from '../../../engage/base.js';
+import { note } from '../../../engage/sound.js';
+import { pulse } from '../../../engage/wave.js';
 import { sound, ambience } from '../../house/house-sound.js';
 import { shelf } from '../../house/nook.js';
 import { load } from '../../house/record.js';
@@ -152,11 +155,36 @@ const boxP = W(22.42, 12.95, 1.45);
 built.spill3.fan = FAN.filter((id) => house.devices[id]).map((id) => { const th = house.thread(boxP, house.devices[id].anchor, { width: 0.03, size: 0.42, speed: 0.2, lift: 0.8 }); th.set(false); return th; });
 export function showThread(which, o = {}) { threadState.which = which; threadState.t0 = performance.now(); threadState.fan = !!o.fan; threadState.branches = o.branches !== false; applyThread(); }
 export function brightenThread() { threadState.t0 = performance.now(); applyThread(); }
-function applyThread() { const on = vision.on && !!threadState.which;
+function applyThread() { const on = vision.awake('welcome') && !!threadState.which;   // OS-5: the thread comes up with the speaker that it starts from, when the wave reaches it
+ 
   for (const [k, b] of Object.entries(built)) { const me = on && k === threadState.which; b.main.set(me); for (const th of Object.values(b.branches)) th.set(me && threadState.branches); if (b.fan) for (const th of b.fan) th.set(me && threadState.fan); } }
 tickers.push(() => { const age = (performance.now() - threadState.t0) / 1000; const k = age < 20 ? 1 : Math.max(0.35, 1 - (age - 20) / 2.5); threadState.bright = k;
   for (const b of Object.values(built)) { b.main.bright = k; for (const th of Object.values(b.branches)) th.bright = k; if (b.fan) for (const th of b.fan) th.bright = k * 0.85; } applyThread(); });
 export const knotAt = (which, i) => W(...THREADS[which].knots[i]);
+
+// ---- OS-6, engagement round: the thread is plucked. While the pointer is within 26 pixels of the thread, the thread bends towards it, by 6 pixels at most, and a note
+// plays one step higher for each tenth of its length; when the pointer leaves, the thread springs back. The bend moves nothing that can be pressed
+const pluck = { at: null, u: 0, k: 0, v: 0, dx: 0, dy: 0, tenth: -1, lastNote: 0, n: 0, most: 0 }; export const pluckState = pluck;
+view.addEventListener('pointermove', (e) => { pluck.at = e.pointerType === 'touch' ? null : viewOf(e.clientX, e.clientY); }); view.addEventListener('pointerleave', () => { pluck.at = null; });
+const uOf = (curve, p) => { let best = 0, d = Infinity; for (let i = 0; i <= 200; i++) { const q = curve.getPointAt(i / 200).distanceToSquared(p); if (q < d) { d = q; best = i / 200; } } return best; };
+for (const b of Object.values(built)) { const th = b.main, tick = th.tick; th.rest = Float32Array.from(th.line.geometry.attributes.position.array); th.screen = Array.from({ length: 121 }, (_, i) => th.curve.getPointAt(i / 120));
+  th.tick = (t) => { tick(t); if (!th.bent) return; const a = th.pts.geometry.attributes.position.array; for (let i = 0; i < th.n; i++) { const u = ((i / th.n) + t * th.speed) % 1, k = swell(u); a[i * 3] += th.bent.x * k; a[i * 3 + 1] += th.bent.y * k; a[i * 3 + 2] += th.bent.z * k; } }; }
+const swell = (u) => Math.exp(-(((u - pluck.u) / 0.09) ** 2));
+const rightV = new THREE.Vector3(), upV = new THREE.Vector3(), awayV = new THREE.Vector3();
+function bend(th) { const px = pluck.k; if (Math.abs(px) < 0.05 && Math.abs(pluck.v) < 1) { if (th.bent) { th.bent = null; th.line.geometry.attributes.position.array.set(th.rest); th.line.geometry.attributes.position.needsUpdate = true; } return; }
+  cam.matrixWorld.extractBasis(rightV, upV, awayV); const w = px / pixelsAt(cam, th.curve.getPointAt(pluck.u), view); th.bent = rightV.clone().multiplyScalar(pluck.dx * w).addScaledVector(upV, -pluck.dy * w);
+  const a = th.line.geometry.attributes.position.array, ring = 7; for (let i = 0; i < a.length / 3; i++) { const k = swell(Math.floor(i / ring) / 64); a[i * 3] = th.rest[i * 3] + th.bent.x * k; a[i * 3 + 1] = th.rest[i * 3 + 1] + th.bent.y * k; a[i * 3 + 2] = th.rest[i * 3 + 2] + th.bent.z * k; } th.line.geometry.attributes.position.needsUpdate = true; }
+tickers.push((t, dt) => { const b = threadState.which && built[threadState.which]; if (!b) return; const th = b.main; let near = null;
+  if (pluck.at && th.line.visible && !camState.moving) { for (let i = 0; i <= 120; i++) { const q = scr(th.screen[i]); if (!q) continue; const d = Math.hypot(pluck.at[0] - q[0], pluck.at[1] - q[1]); if (d < 26 && (!near || d < near.d)) near = { d, u: i / 120, q }; } }
+  if (near) { const tenth = Math.min(9, Math.floor(near.u * 10)), now = performance.now(); if (tenth !== pluck.tenth && now - pluck.lastNote > 70) { pluck.tenth = tenth; pluck.lastNote = now; pluck.n++; note(tenth); }
+    pluck.u = near.u; const g = Math.min(6, near.d); if (near.d > 0.5) { pluck.dx = (pluck.at[0] - near.q[0]) / near.d; pluck.dy = (pluck.at[1] - near.q[1]) / near.d; } pluck.k += (g - pluck.k) * Math.min(1, dt * 14); pluck.v = 0; }
+  else { pluck.tenth = -1; const d = Math.min(dt, 0.033); pluck.v += (-900 * pluck.k - 9 * pluck.v) * d; pluck.k = Math.max(-6, Math.min(6, pluck.k + pluck.v * d)); }
+  if (reduced()) { pluck.k = 0; pluck.v = 0; } pluck.most = Math.max(pluck.most, Math.abs(pluck.k)); bend(th); });
+// one bead of light runs ahead along the thread, through knot i to the next one or to the junction at its end. It starts where the thread comes into this view (the speaker,
+// or the knot before), because from the knot on the thread is soon outside the picture. Like the thread, it is seen through the walls, and it is larger than the thread's own dots
+export async function runAhead(which, i) { const c = built[which].main.curve, u0 = i ? uOf(c, knotAt(which, i - 1)) : 0, u1 = THREADS[which].knots[i + 1] ? uOf(c, knotAt(which, i + 1)) : 1, at = knotAt(which, i);
+  const path = Array.from({ length: 25 }, (_, j) => c.getPointAt(u0 + (u1 - u0) * j / 24)), done = pulse({ THREE, scene: s.scene, path, sec: 0.7, colour: '#ffffff', unit: unitFor(cam, at, view, { pulse: true }) * 2 });
+  const g = s.scene.getObjectByName('engage-pulse'); if (g) g.traverse((m) => { if (m.material) { m.material.depthTest = false; m.renderOrder = 9; } }); await done; }
 
 // ---- the overlay layer: the knots, the yellow rings over devices, the hung tags --------------------------------------------------------------
 export const layer = el('div', 'ss-layer'); view.append(layer);

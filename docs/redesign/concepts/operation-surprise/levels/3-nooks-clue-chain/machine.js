@@ -4,6 +4,9 @@
 // the stage (core.js), 1280 by 530, over the 3D hall. Everything here only draws and moves; level.js decides what can be pressed and when.
 import { stage, el, clock, tickers, SFX, snd, PARTY_HEX, hubPx, geo, view } from './core.js';
 import { scene } from './scenes.js';
+import { reduced } from '../../../engage/base.js';
+import { burstDom } from '../../../engage/burst.js';
+import { sfx } from '../../../engage/sound.js';
 import { CHAIN_DEVICES as DEV, CHAIN_MARBLE, CHAIN_PAIRS, CARDS } from '../../house/nook.js';
 
 export { DEV };
@@ -138,12 +141,14 @@ export async function runAfternoon(result, fittings, fast = 1, hooks = {}) {
   // the time each marble needs along a path, never less than three seconds from top to pan (at the normal speed)
   const legs = {}; for (const d of DEV) { const pair = CHAIN_PAIRS.find((p) => p.of.includes(d)), out = d === 'lights' ? null : CHAIN_PAIRS.find((p) => p.of.includes(d)).of.includes('peep') ? 'A' : 'B';
     let a = LEN[d] / speed, b = out ? LEN[out] / speed : 0; const min = 3.05 / sp; if (a + b < min) { const f = min / (a + b); a *= f; b *= f; } legs[d] = { a, b, out, pair }; }
+  // OS-4, engagement round: once both are in the chamber they settle for 0.2 seconds, circle each other twice in 0.5 seconds, and then are one
+  const turnT = reduced() ? 0.05 / sp : 0.5 / sp;
   // the plan of every marble: when it drops, reaches its chamber, joins (or passes) and lands
   const plan = []; const open = DEV.filter((d) => fittings[d] !== 'funnel' && fittings[d] !== 'cork');
   for (const d of open) { const L = legs[d]; const arr = tDrop[d] + L.a; plan.push({ d, arr }); }
   const byD = Object.fromEntries(plan.map((p) => [p.d, p]));
   for (const p of plan) { const L = legs[p.d]; if (!L.out) { p.land = p.arr; continue; } const mate = L.pair.of.find((x) => x !== p.d), m = byD[mate];
-    if (m) { const j = Math.max(p.arr, m.arr) + 0.25 / sp; p.join = j; p.joinId = L.pair.id; p.leave = j + 0.2 / sp; p.land = p.leave + Math.max(L.b, legs[mate].b); p.lead = DEV.indexOf(p.d) < DEV.indexOf(mate); }
+    if (m) { const j = Math.max(p.arr, m.arr) + 0.2 / sp + turnT; p.turn = j - turnT; p.join = j; p.joinId = L.pair.id; p.leave = j + 0.2 / sp; p.land = p.leave + Math.max(L.b, legs[mate].b); p.lead = DEV.indexOf(p.d) < DEV.indexOf(mate); }
     else { p.leave = p.arr + 0.15 / sp; p.land = p.leave + L.b; } }
   const tEnd = Math.max(...DEV.map((d) => tDrop[d]), ...plan.map((p) => p.land || 0)) + 0.5 / sp;
   // the scenes, one after another
@@ -160,9 +165,10 @@ export async function runAfternoon(result, fittings, fast = 1, hooks = {}) {
         if (!L.out) { o.done = true; land(p, o); continue; }
         const chamber = CH[L.out];
         if (p.join !== undefined) {
+          if (tt >= p.turn && tt < p.join && !reduced()) { const q = (tt - p.turn) / turnT, a = (p.lead ? Math.PI : 0) + q * q * (3 - 2 * q) * Math.PI * 4, r = q < 0.25 ? 9 + 9 * q / 0.25 : 18 - 14 * ((q - 0.25) / 0.75) ** 2; runState.circling = true; place(o, chamber[0] + Math.cos(a) * r, chamber[1] + Math.sin(a) * r); continue; }
           if (tt < p.join) { const w = Math.min(1, (tt - p.arr) / 0.2); const e = at(p.d, LEN[p.d]); place(o, e[0] + (chamber[0] + (p.lead ? -9 : 9) - e[0]) * w, e[1] + (chamber[1] - e[1]) * w); continue; }
           if (!p.lead) { o.done = true; o.el.remove(); marbles.delete(o); continue; }
-          if (!p.big) { const mate = L.pair.of.find((x) => x !== p.d); o.el.remove(); marbles.delete(o); const big = makeMarble([p.d, mate], 60); p.big = big; p.o = big; place(big, ...chamber); SFX.join(); if (hooks.onJoin) hooks.onJoin(p.joinId);
+          if (!p.big) { const mate = L.pair.of.find((x) => x !== p.d); o.el.remove(); marbles.delete(o); const big = makeMarble([p.d, mate], 60); p.big = big; p.o = big; place(big, ...chamber); SFX.join(); sfx('clink'); runState.circling = false; burstDom(big.el, 'sparks', { size: 'm' }); if (hooks.onJoin) hooks.onJoin(p.joinId);
             big.el.classList.add('cc-snap'); continue; }
           if (tt < p.leave) { place(p.o, ...chamber); continue; }
         } else if (tt < p.leave) { place(o, ...chamber); continue; }

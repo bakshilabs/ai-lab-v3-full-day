@@ -19,7 +19,9 @@ import { glass } from '../../../discovery/discovery.js';
 import { hold } from '../../../instruct/instruct.js';
 import { use, board, question } from '../../../debrief/debrief.js';
 import { showTitle, cornerButton } from '../../../pressable/pressable.js';
-import { beep, chime, jingle } from '../../../level-kit/sound.js';
+import { beep, chime } from '../../../level-kit/sound.js';
+import { chord } from '../../../engage/sound.js';
+import '../../house/tune.js';   // tells the shared pieces the level's speed
 
 const PART = '6-surprise', SEG = ['debrief', 'farewell'].includes(QS.get('seg')) ? QS.get('seg') : '', FROM = SEG === 'debrief' && ['questions', 'clues'].includes(QS.get('from')) ? QS.get('from') : '';
 const FRAMED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
@@ -406,7 +408,8 @@ async function last(o = {}) {
   folk.teddy.look(folk.juno.headTop()); folk.juno.look(folk.teddy.headTop());
   speak('teddy', SAY.teddy); if (!o.instant) await wait(2.2); if (my !== S.gen) return;
   speak('juno', SAY.juno); if (!o.instant) await wait(2.2); if (my !== S.gen) return;
-  hush(); said.show([{ who: 'teddy', text: SAY.teddy }, { who: 'juno', text: SAY.juno }], { keep: true }); jingle();
+  hush(); said.show([{ who: 'teddy', text: SAY.teddy }, { who: 'juno', text: SAY.juno }], { keep: true }); chord({ size: 'l' });   // the postcard's own tune has just been played, so the farewell has a chord
+ 
   const f = mk(NEXT_WORDS || SAY.finish, () => { COUNTS.moveOn++; tell('next'); if (!FRAMED) { const u = new URL(location.href); u.searchParams.delete('at'); location.href = u.href; } }, 'finish');
   setTray([gap(), f]); void x0;
 }

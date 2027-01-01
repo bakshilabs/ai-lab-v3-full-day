@@ -30,6 +30,7 @@ import { makeVision } from '../../house/vision.js';
 import { makeSaid, bubble } from '../../house/said.js';
 import { makeAlive } from '../../house/alive.js';
 import { sound, ambience } from '../../house/house-sound.js';
+import { heldBreath } from '../../house/tune.js';
 import { CARDS, PALE } from '../../house/nook.js';
 import { load, save } from '../../house/record.js';
 import { REWARDS } from '../../game/rewards-data.js';
@@ -163,7 +164,7 @@ function buildAll() {
   van = makeVan(house.van); placeVan(0); if (JOURNEY) van.scale.setScalar(TOKEN);
   said = makeSaid(view); alive = makeAlive(house, folk, { sound });
   hat = makeHat(view, { colour: colourKey, n: 0 }); hat.el.style.display = 'none';
-  vision = makeVision(house, s, { into: view, onCard: () => {} }); vision.el.style.display = 'none'; vision.button.dataset.instructTry = ''; vision.button.dataset.pressShine = 'no';
+  vision = makeVision(house, s, { into: view, onCard: () => {}, onWake: (id, on) => { refreshRings(); if (on && rings[id] && !rings[id].hidden) vision.pop(rings[id]); } }); vision.el.style.display = 'none'; vision.button.dataset.instructTry = ''; vision.button.dataset.pressShine = 'no';
   vision.button.addEventListener('click', () => { if (vision.on) { ST.visionByChild = true; snd('visionOn'); } else snd('visionOff'); refreshRings(); });
   // the people of the porch (house/demo.js 'opening'), and Dad and Mum with their bicycles in front of the house
   const F = folk;
@@ -234,7 +235,7 @@ function dropRollButtons() { for (const k of COLOURS) { if (rollBtns[k]) untrack
 const rings = {};
 function makeRings() { for (const id of RING_ORDER) { const b = el('button', `o0-ring${id === 'letterbox' ? ' grey' : ''}`); b.type = 'button'; b.dataset.ring = id; b.dataset.pressShine = 'no';
     b.setAttribute('aria-label', id); b.onclick = () => openCard(id); b.hidden = true; track(b, devAt(id), { edge: id === 'gateSensor' ? 44 : 0 }); rings[id] = b; } }
-function refreshRings() { const on = vision && vision.on && ['look', 'test', 'test-door', 'test-gate'].includes(ST.step) && !ST.busy; for (const [id, b] of Object.entries(rings)) { b.hidden = !on; b.classList.toggle('done', ST.looked.includes(id)); }
+function refreshRings() { const on = vision && vision.on && ['look', 'test', 'test-door', 'test-gate'].includes(ST.step) && !ST.busy; for (const [id, b] of Object.entries(rings)) { b.hidden = !on || !vision.awake(id); b.classList.toggle('done', ST.looked.includes(id)); }   // OS-5: each ring comes with the wave
   markNext(); }
 
 // ---- every picture --------------------------------------------------------------------------------------------------------------------------
@@ -418,7 +419,7 @@ function testStep() { ST.phase = 'test'; ST.step = 'test'; says([W.after2]); spe
     b.innerHTML = `<i aria-hidden="true"></i><span class="os-tell">${way === 'door' ? W.door : W.gate}</span>`; b.onclick = () => chooseWay(way); track(b, PLATE_AT[way], { edge: way === 'gate' ? 80 : 0 }); plates[way] = b; }
   for (const b of Object.values(plates)) b.hidden = false; markNext(); }
 async function chooseWay(way, o = {}) { if (ST.busy || !['test', 'tested'].includes(ST.phase)) return; if (!o.again && !o.fast) { C.decisions++; firstAct(); }
-  ST.busy = true; ST.phase = 'tested'; ST.step = `test-${way}`; if (!ST.second) ST.second = way; ST.tried.add(way); hush(); vision.close(); refreshRings();
+  ST.busy = true; ST.phase = 'tested'; ST.step = `test-${way}`; if (!ST.second) ST.second = way; ST.tried.add(way); hush(); vision.close(); refreshRings(); if (!o.fast) heldBreath();
   for (const b of Object.values(plates)) b.hidden = true; setTray([]);
   const T = folk.teddy, T0 = performance.now();
   if (!o.fast) {

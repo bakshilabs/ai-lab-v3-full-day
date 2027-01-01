@@ -15,7 +15,7 @@
 // Each run writes its pictures to a new folder under pictures/ and makes a contact sheet there (sheet.jpg). Port 9641, or the next free one.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../../..');
-let PORT = 9641; const folder = path.relative(root, here).split(path.sep).join('/');
+let PORT = (process.argv.includes('--port') ? +process.argv[process.argv.indexOf('--port') + 1] : 9641) /* --port gives the port */; const folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { if (q.url.startsWith('/frame.html?')) { r.setHeader('content-type', types['.html']); return r.end(`<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%}iframe{display:block;border:0;width:100vw;height:100vh}</style><script>window.told=[];addEventListener('message',(e)=>{if(e.data&&e.data.operationSurprise)told.push(e.data.operationSurprise+' '+e.data.part)})</script><iframe src="${q.url.slice(12)}"></iframe>`); }
   const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
@@ -36,7 +36,7 @@ const REC = {
   eat: { chain: { first: { clues: ['chain-visitors', 'chain-plates', 'joined-eat'] }, kept: { clues: ['chain-song', 'chain-lamp'] }, fittings: { peep: 'funnel', calendar: 'funnel', list: 'open', speaker: 'funnel', lights: 'open' } } },
   birthday: { chain: { first: { clues: ['chain-calendar', 'chain-song', 'joined-birthday'] }, kept: { clues: ['chain-plates', 'chain-lamp'] }, fittings: { peep: 'funnel', calendar: 'funnel', list: 'open', speaker: 'funnel', lights: 'open' } } },
 };
-async function open(ctx, q) { const p = await ctx.newPage(); await p.setViewportSize({ width: W, height: H }); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.type().toUpperCase(), m.text().slice(0, 2400)); });
+async function open(ctx, q) { const p = await ctx.newPage(); if (process.platform !== 'darwin') p.setDefaultTimeout(600000); await p.setViewportSize({ width: W, height: H }); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.type().toUpperCase(), m.text().slice(0, 2400)); });
   await p.goto(url(q)); await p.waitForFunction(() => window.ready, null, { timeout: 400000 }); return p; }
 async function shot(p, name) { const file = path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file); console.log('picture', path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB'); }
 const sec = (p, s) => p.waitForTimeout(s * 1000 / SPEED);

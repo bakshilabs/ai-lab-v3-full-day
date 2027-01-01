@@ -10,7 +10,7 @@ import { playerReady } from '../../explorer/player.js';
 import { $, btn, ui, setPlace } from '../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, plate, fit, resize, newScene, SPEED } from '../../level-kit/stage.js';
 import { chime } from '../../level-kit/sound.js';
-import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow, stage, dip, rise, state as musicState } from '../../game/music.js';
 import { watchPressable, showTitle, cornerButton } from '../../pressable/pressable.js';
 import { mission } from '../../explorer/record.js';
 import { closing, endingWaits } from '../../explorer/closing.js';
@@ -307,7 +307,7 @@ function clickTag(i) { if (playing >= 0 || busy || performance.now() < guardUnti
 // The level's own page in a frame that fills the page. Levels 1 to 5 get "?next=" with W3 for their last button; the opening keeps its own last
 // button ("Start Operation Surprise") and the party keeps "Finish", which goes on to the world map.
 // (Surprise Countdown, in an attempt that is not complete yet, gets "Go on": the ending of the game follows it)
-function open(i, extra = '') { day(); playing = i; ended = -1; hatEl && hatEl.close();
+function open(i, extra = '') { day(); playing = i; ended = -1; if (i === 0) begun = false; hatEl && hatEl.close();
   const q = new URLSearchParams(); if (i >= 1 && i <= 5) q.set('next', i === 5 && !m.isComplete() ? W.countOn : W.back); for (const k of ['speed', 'fx', 'disc']) if (QS.has(k)) q.set(k, QS.get(k));
   frame = document.createElement('iframe'); frame.title = PLACES[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
   frame.src = `${page(i)}?${q}${extra ? `&${extra}` : ''}`; $('hold').replaceChildren(frame);
@@ -331,7 +331,7 @@ addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWin
 const part = (word, extra = null) => new Promise((go) => { over = { word, go }; if (extra !== null) open(6, extra); corner(); });
 // the studio saves at every change, so it can be left at any time by its own button or by the round map button
 const studio = () => new Promise((go) => { over = { word: 'left', go }; open(STUDIO); corner(); });
-const showReveal = () => new Promise((go) => { nightMap(); reveal({ ...REWARDS, stamped: m.stamped(), onDone: go }); });
+const showReveal = () => new Promise((go) => { nightMap(); dip(0.35, 0.2); setTimeout(() => rise(0.8), 500); reveal({ ...REWARDS, stamped: m.stamped(), onDone: go }); });
 async function ending() {
   await closing({ id: 'surp', D: DISCOVERIES, steps: {
     creative: studio,
@@ -352,10 +352,15 @@ const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3
 
 // ---- music and the house's own sounds --------------------------------------------------------------------------------------------------------
 const tune = () => (playing < 0 ? MUSIC.map : MUSIC.levels[playing]);
-function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
+// the music through the hour (docs/redesign/engagement/BUILD-PLAN.md, section 2.19): the opening is played from far away until the child's first press in it, and then the music
+// grows with the levels that are finished; the closing, the reward and a finished game have it whole. stage() also takes away whatever a level had asked for
+let begun = false;
+function fullness() { const n = played.filter((i) => i > 0).length; rise(0.8); stage(document.body.dataset.ending || night || n >= 4 || (!n && playing !== 0 && m.everComplete()) ? 3 : !begun && !n && (playing === 0 || !played.length) ? 0 : n >= 2 ? 2 : 1); }
+const begins = () => { if (playing !== 0 || begun) return; begun = true; fullness(); };
+function music() { fullness(); if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
 const first = () => { if (heard) return; heard = true; setTimeout(() => { music(); if (playing < 0) ambience('morning'); }, 50); };
 addEventListener('pointerdown', first, true);
-function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); } catch (e) { /* the music starts on the next press on the map */ } }
+function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); f.contentWindow.addEventListener('pointerdown', begins, true); } catch (e) { /* the music starts on the next press on the map */ } }
 document.addEventListener('visibilitychange', () => hush(document.hidden));
 
 // ---- what the play script reads; it then moves and presses the real mouse -------------------------------------------------------------------------
@@ -375,7 +380,7 @@ window.game = { LEVELS, counts, mapShown: 0, arriving: false, hold: false, halfw
     for (const b of document.querySelectorAll('#corner .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
     const hub = hubAt(); if (hub && playing < 0) { const r = view.getBoundingClientRect(); t.hub = [Math.round(hub[0] + r.left), Math.round(hub[1] + r.top)]; }
     t.list = rectMid(list); t.nextCount = document.querySelectorAll('[data-press="next"]').length; return t; },
-  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
+  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune(), state: musicState() }) };
 
 // ---- the beginning ------------------------------------------------------------------------------------------------------------------------------
 // the ready-made record when levels 0 to n-1 are done (the briefs' ready-made values, house/record.js), for ?map= and ?step=

@@ -5,7 +5,8 @@
 //        check-teddy-off phone-told box box-told dial call-anything call-hello call-nothing result again end
 import { s, house, folk, hat, AT, NEXT_WORDS, COLOUR, PARTY_HEX, says, setTray, btn, el, esc, scr, pageOf, viewOf, snd, SFX, speak, hush, slip, unslip, setHat, tickers,
   go, view, THREE, wait, tw, ease, VIEWS, goView, camState, place, headOf, walk, stopWalks, SPOTS, ROW, faceCam, screen, clock, toaster, tin, towel, flicker,
-  devAt, vision, showThread, brightenThread, threadState, THREADS, knotAt, over, resetKnotTone, W, layer } from './core.js';
+  devAt, vision, showThread, brightenThread, threadState, THREADS, knotAt, over, resetKnotTone, W, layer, runAhead, pluckState } from './core.js';
+import { heldBreath, bright } from '../../house/tune.js';
 import { spillRun, spillSource } from '../../house/nook.js';
 import { faceSVG } from '../../house/folk.js';
 import { NOOK_FACE } from '../../house/said.js';
@@ -96,7 +97,7 @@ const blank = () => ({ ear: null, stand: null, dial: 'anything', firstPick: { ea
 const rec = (() => { const r = load(); return r.spill && typeof r.spill === 'object' && 'dial' in r.spill && 'tries' in r.spill ? JSON.parse(JSON.stringify(r.spill)) : blank(); })();
 function saveSpill() { if (AT) return; const r = load(); r.spill = rec; save(r); }
 const summary = (r) => ({ unwanted: r.unwanted, jobs: r.jobs, clues: [...r.clues] });
-window.surprise = { get step() { return S.part; }, record: () => JSON.parse(JSON.stringify(rec)), counts: COUNTS, get tags() { return { ...S.tags }; }, get dial() { return S.dial; },
+window.surprise = { pluck: pluckState, get moving() { return camState.moving; }, get step() { return S.part; }, record: () => JSON.parse(JSON.stringify(rec)), counts: COUNTS, get tags() { return { ...S.tags }; }, get dial() { return S.dial; },
   get result() { const e = S.tries[S.shown]; if (!e) return null; const notes = [...document.querySelectorAll('.ss-note')]; return { ...e.result, said: e.said, mark: e.mark, notes: notes.length, unwantedNotes: notes.filter((n) => n.dataset.unwanted === '1').length, jobsShown: ['ear', 'stand'].filter((k) => e.tags[k] !== 'off').length, tags: e.tags, dial: e.dial }; },
   targets: {}, heights: () => ({ juno: window.ss.heightPx('juno'), ravi: window.ss.heightPx('ravi'), teddy: window.ss.heightPx('teddy'), granny: window.ss.heightPx('granny') }) };
 
@@ -108,7 +109,7 @@ over(knotBtn, () => (S.which && THREADS[S.which].knots[S.knot] ? knotAt(S.which,
 knotBtn.addEventListener('click', () => clickKnot());
 const rings = {};
 for (const id of ['smokeEar', 'sofaLamp', 'toothbrush', 'tap', 'welcomeBox']) { const b = el('button', 'ss-ring'); b.type = 'button'; b.dataset.ss = `ring-${id}`; b.setAttribute('aria-label', PORTRAIT_NAME[id] || id);
-  over(b, devAt(id), { when: () => S.rings.has(id) && !camState.moving && (S.part !== 'fork' || vision.on) }); b.addEventListener('click', (e) => { e.preventDefault(); clickRing(id); }); rings[id] = b; }
+  over(b, devAt(id), { when: () => S.rings.has(id) && !camState.moving && (S.part !== 'fork' || vision.awake(id)) }); b.addEventListener('click', (e) => { e.preventDefault(); clickRing(id); }); rings[id] = b; }
 const hung = {};
 for (const k of ['ear', 'stand']) { const d = el('div', 'ss-hung'); hung[k] = d; over(d, devAt(KEY_DEV[k]), { dx: 6, dy: k === 'ear' ? 14 : 8, when: () => !!S.tags[k] && !camState.moving && camState.view === (k === 'ear' ? 'living' : 'bath') }); }   // PROUD-PLAN item 9a: only in the device's own room, where the device is in the picture
 const speakerTag = el('div', 'ss-hung', `<svg width="44" height="30" viewBox="0 0 44 30" aria-hidden="true"><path d="M12 2 H42 V28 H12 L2 15 Z" fill="${PARTY_HEX}" stroke="#1f2a44" stroke-width="2"/><circle cx="12" cy="15" r="3.5" fill="#fbf6ea" stroke="#1f2a44" stroke-width="1.5"/></svg>`);
@@ -134,6 +135,7 @@ function startChase(which) { S.part = 'chase'; S.which = which; S.knot = 0; S.ar
 async function clickKnot() {
   if (S.part !== 'chase' || camState.moving || !vision.on) return;
   const F = FORKS[S.which]; SFX.knot(); const to = F.after[S.knot]; S.knot++; brightenThread(); if (S.which === 'spill2' && S.knot === 1) says([SAY.stairs]);
+  camState.moving = true; await runAhead(S.which, S.knot - 1);   // OS-6: one bead runs ahead along the thread, and then the view goes after it
   await goView(to, 1.8);
   if (S.knot >= THREADS[S.which].knots.length) { S.arrived = true; if (!S.pagesOn) fork(); }
 }
@@ -293,7 +295,7 @@ async function told() {
 }
 // 3. The check: the same person walks in again and is greeted, as the tag says
 async function check(person, o = {}) {
-  const my = ++S.gen; const f = o.fast ? 2 : 1; S.part = 'check'; S.rings = new Set(); hush(); unslip(); vision.close(); setTray([]);
+  const my = ++S.gen; const f = o.fast ? 2 : 1; S.part = 'check'; S.rings = new Set(); hush(); unslip(); vision.close(); setTray([]); heldBreath();
   const key = person === 'ravi' ? 'ear' : 'stand', kind = S.tags[key], lines = GREET[person][kind];
   await goView('hall', 1.8 / f); if (!live(my)) return;
   if (person === 'ravi') { folk.ravi.show().atPlan(...SPOTS.raviIn, 0, 0).pose('stand').expr('smile'); await walk('ravi', [SPOTS.raviIn, [21.6, 11.4], SPOTS.ravi], 1.3 / f, { end: 'cam' }); }
@@ -393,7 +395,7 @@ function placeDial() { const p = scr(devAt('welcomeBox')); if (!p) return; dialE
 tickers.push(() => { if (!dialEl.hidden) placeDial(); });
 // 6. The test: Dad telephones
 async function answer(o = {}) {
-  if (S.part !== 'dial') return; const my = ++S.gen; const f = o.fast ? 2 : 1; S.part = 'call'; clearInterval(ringTimer); dialEl.classList.add('ss-locked'); setTray([]); vision.close(); scrollEl.hidden = true; hush(); unslip();
+  if (S.part !== 'dial') return; const my = ++S.gen; const f = o.fast ? 2 : 1; S.part = 'call'; clearInterval(ringTimer); dialEl.classList.add('ss-locked'); setTray([]); vision.close(); scrollEl.hidden = true; hush(); unslip(); heldBreath();
   screen.set(true); snd('latch'); const lines = GREET.dad[S.dial];
   for (const [who, text] of lines) {
     if (who === 'granny') { folk.granny.pose('stand'); await walk('granny', [SPOTS.granny, [28.5, 15.4], SPOTS.grannyPhone], 1.6 / f, { end: Math.PI / 2 }); if (!live(my)) return; folk.granny.pose('lips').expr('smile'); }
@@ -447,7 +449,7 @@ async function result(entry, o = {}) {
   await dl(0.8); if (!live(my)) return;
   // then the mark
   markEl = el('div', `ss-mark ${entry.mark}`, `<span>${MARK[entry.mark]}</span>`); view.append(markEl); markEl.style.left = `${Math.round(view.clientWidth * 0.5)}px`; markEl.style.top = `${Math.round(view.clientHeight * 0.83)}px`;
-  if (entry.mark === 'g') SFX.ding();
+  if (entry.mark === 'g') { SFX.ding(); if (!o.review) bright(); }
   if (!o.review && entry.mark === 'g') { const p = nookSpot(); found(DISCOVERIES, 'spill.job', { at: p ? pageOf(p) : undefined }); }
   resultTray(entry);
 }

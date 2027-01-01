@@ -4,8 +4,8 @@
 //   ?at= twelve-1 twelve-2 told-1 told-2 told-3 told-4 ready ready-set nothing-set music music-ask door guest early early-ask lights-ask teddy paused
 //        main-off question question-tells hide ending-surprise ending-knew ending-quiet result closer again end
 //   ?start=<n> starts Nook's hat at n clues (for checking); ?record=ready|none as in every level.
-import { THREE, view, QS, SPEED, says, setTray, btn, wait, tw, ease, faceSVG, AT, NEXT_WORDS, PARTY_HEX, W, el, esc, s, house, folk, hat, said, dev,
-  place, walk, stopWalk, clockRate, heightPx, CAST, scr, pageOf, setClock, clockOf, close, DAD_PIC, layer, over, vision, snd, SFX, speak, hush, houseLamps, tickers, go } from './core.js';
+import { THREE, view, cam, QS, SPEED, says, setTray, btn, wait, tw, ease, faceSVG, AT, NEXT_WORDS, PARTY_HEX, W, el, esc, s, house, folk, hat, said, dev,
+  place, walk, stopWalk, clockRate, heightPx, CAST, scr, pageOf, setClock, clockOf, close, DAD_PIC, layer, over, vision, snd, SFX, speak, hush, houseLamps, tickers, go, toyOff } from './core.js';
 import { countdownRun, COUNT_PEEP, CARDS, shelf } from '../../house/nook.js';
 import { CAMERAS } from '../../house/layout.js';
 import { load, save, withReady } from '../../house/record.js';
@@ -15,6 +15,12 @@ import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { showTitle } from '../../../pressable/pressable.js';
 import { MARK } from '../../../level-kit/shell.js';
 import { jingle } from '../../../level-kit/sound.js';
+import { reduced, unitFor } from '../../../engage/base.js';
+import { sfx } from '../../../engage/sound.js';
+import { hold as handHold } from '../../../engage/hand.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { wave } from '../../../engage/wave.js';
+import { heldBreath, bright, music } from '../../house/tune.js';
 
 const PART = '5-surprise-countdown';
 const COUNTS = { moveOn: 0, pages: 0, decisions: 0, longestWait: 0, firstAction: null };
@@ -307,7 +313,7 @@ function runStart() {
   const my = ++S.gen; S.part = 'run'; S.paused = false; S.hold = false; clockRate.k = 1; people(); lever.classList.toggle('off', S.off); if (S.off) houseLamps(0.12);
   TIMES = SAY.times.map((t) => [...t]); doneTimes.clear(); drawTimes(); drawList();
   hat.set(S.start); hatN = S.start;
-  S.run = { my, sec: 0, i: 0, R: R_EMPTY(), flown: new Set(), keyAt: 72, lastMin: 0, shots: {}, asked: {}, musicOn: false, musicFrom: null, boxes: {}, waiting: [] };
+  heldBreath(); S.run = { my, sec: 0, i: 0, R: R_EMPTY(), flown: new Set(), keyAt: 72, lastMin: 0, shots: {}, asked: {}, musicOn: false, musicFrom: null, boxes: {}, waiting: [] };
   says([SAY.w23]); runTray(); close.show({ who: 'juno' }); waitEnd();
 }
 function runTray() {
@@ -585,7 +591,7 @@ async function result(entry, o = {}) {
   const counts = el('div', 'sc-counts'); counts.innerHTML = `<p class="sc-tell">${esc(entry.said[0])}</p><p class="sc-tell">${esc(entry.said[1])}</p>`; view.append(counts); resultEls.push(counts);
   await dl(0.7); if (!live(my)) return;
   const ps = counts.querySelectorAll('p'); ps[0].insertAdjacentHTML('beforeend', `<span class="sc-mark ${listMark}">${MARK[listMark]}</span>`); ps[1].insertAdjacentHTML('beforeend', `<span class="sc-mark ${clueMark}">${MARK[clueMark]}</span>`);
-  says([entry.florence]); if (res.ending === 'surprise') snd('bell');
+  says([entry.florence]); if (res.ending === 'surprise') { snd('bell'); if (!o.review) bright(); }
   if (res.ending === 'surprise' && !o.review) { const pb = row.querySelector('[data-sc="pic-3"]').getBoundingClientRect(); found(DISCOVERIES, 'count.surprise', { at: [pb.left + pb.width / 2, pb.top + pb.height / 2] }); }
   resultTray(entry);
 }
@@ -717,6 +723,32 @@ function hideSun(r) {
     walk(id, [[f.plan[0], f.plan[1]], ...out[id], [24.4, 18.6]], 1.8 + (k++) * 0.18).then((done) => { if (!done) return; if (S.part !== 'run') return f.show(false); const spot = sunCast({ guest: true }).find((x) => x[0] === id); if (!spot) return f.show(false); place(id, spot[1], spot[2], 0, { face: 0, pose: 'sit', expr: 'shh' }); }); }
   close.show({ sun: true });
 }
+// ---- OS-1, engagement round: the child may hold the hush. From the moment the dark begins, the mouse button keeps everybody down: a paper hat shows over the cloth and
+// wobbles, then the lamp over the table comes on, and letting go (or four seconds in all) lets them rise. A child who does nothing sees the ending as it always was.
+const SAY_HOLD = 'You can hold the mouse button to keep everybody hidden until the lamp comes on.';   // the writer's words (docs/redesign/engagement/WORDS-WRITTEN.md, W-OS-1)
+const hushHat = (() => { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.36, 18), new THREE.MeshLambertMaterial({ color: PARTY_HEX })), b = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshLambertMaterial({ color: '#fdf6ea' })); c.position.y = 0.18; b.position.y = 0.38; g.add(c, b); g.visible = false; s.scene.add(g); return g; })();
+const HAT_AT = [25.9, 32.3], LAMP_K = 0.75;   // the lamp comes on after three of the four seconds
+function hushHeld() { const pad = el('div', 'sc-hush'); Object.assign(pad.dataset, { press: 'next', pressOwn: '', pressShine: 'no', sc: 'hush' }); view.append(pad); says([SAY_HOLD]);
+  const out = { k: 0, down: false, lamp: false, full: false, early: 0, squeaks: 0, over: false }; let wake = null; const H0 = { y: 0 }; window.surprise.hush = out;
+  const top = W(HAT_AT[0], HAT_AT[1]); H0.y = (cakeHome ? cakeHome.y : 1.1) - 0.02; hushHat.position.set(top.x, H0.y - 0.45, top.z); toyOff.on = true;
+  const H = handHold({ view, hit: () => true, sec: 4, click: false, onProgress(k, info) { out.k = k; out.down = info.held; if (k > 0.12) { hushHat.visible = true; const up = Math.min(1, (k - 0.12) / 0.12); hushHat.position.y = H0.y - 0.45 * (1 - up) ** 2; }
+      if (k >= 0.34 && !out.squeaks) { out.squeaks = 1; sfx('squeak'); } hushHat.rotation.z = !reduced() && k > 0.34 && k < 0.66 ? Math.sin((k - 0.34) * 62) * 0.3 * (1 - (k - 0.34) / 0.32) : 0;
+      if (k >= LAMP_K && !out.lamp) { out.lamp = true; snd('tick'); const from = sunLamp.intensity; tw(0.3, (q) => { if (!out.over) sunLamp.intensity = from + (SUNSET.lamp[3] * 0.8 - from) * q; }); } },
+    onRelease(k) { out.down = false; if (!out.lamp) { out.early++; sfx('hushh'); } if (wake) wake(); }, onFull() { out.full = true; out.down = false; if (wake) wake(); } });
+  // kept when the family may rise: the usual time has gone by, and the button is not held down
+  out.end = async (usual) => { await usual; while (out.down && !out.full && live(out.my)) await new Promise((res) => { wake = res; setTimeout(res, 400); }); };
+  out.stop = () => { if (out.over) return; out.over = true; H.stop(); pad.remove(); hushHat.visible = false; setTimeout(() => { toyOff.on = false; }, 80); }; return out; }
+
+// ---- OS-2: at the shout the lanterns come on from the middle of the room outwards, a second popper goes, and the one confetti of this game falls at each side of the room,
+// beside the faces. Dad's window and the word lie over the picture, so that no piece can cover them
+const bursts = makeBursts(THREE, s.scene); tickers.push((t, dt) => bursts.tick(dt));
+for (const m of s.scene.children) if (/^engage-(bursts|sparks)$/.test(m.name)) m.layers.set(3); cam.layers.enable(3);   // only the picture itself shows the confetti: in the round picture of Dad it would fall across his face
+const CONFETTI = [[0.075, 0.38, 2.6], [0.805, 0.4, 3.6]];   // the share of the picture's width and height, and how far from the camera: beside Dad's dark doorway, and between Leo and the cake
+function joy(lit) { const lanterns = house.party.children[3], mid = new THREE.Vector3();
+  if (lit) { const list = lanterns.children.map((g) => { const block = g.children[0], light = g.children.find((c) => c.isPointLight), full = block.material.userData.full || (block.material.userData.full = block.material.color.clone()); block.material.color.copy(full).multiplyScalar(0.3); if (light) light.intensity = 0.3; return { g, block, light, full, at: block.getWorldPosition(new THREE.Vector3()) }; });
+    for (const x of list) mid.add(x.at); mid.multiplyScalar(1 / list.length); wave({ from: mid, sec: 0.6, size: 'l', things: list.map((x) => ({ at: x.at, on: () => { tw(0.18, (q) => { x.block.material.color.copy(x.full).multiplyScalar(0.3 + 0.7 * q); if (x.light) x.light.intensity = 0.3 + 2.7 * q; if (!reduced()) x.g.scale.setScalar(1 + 0.22 * Math.sin(Math.PI * q)); }); } })) }); }
+  setTimeout(() => snd('popper'), 180 / SPEED);
+  for (const [x, y, far] of CONFETTI) { const at = new THREE.Vector3(x * 2 - 1, 1 - y * 2, 0.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(far).add(cam.position); bursts.burst('confetti', at, { size: 'l', colour: PARTY_HEX, unit: unitFor(cam, at, view) }); } }
 async function ending(r) {
   const my = ++S.gen; S.part = 'ending'; S.paused = false; clockRate.k = 1; setTray([]); closeChips(); hush(); said.hide(); waitStart();
   setClock(clockOf(r.keyAt / 3), { dark: !!r.dimmed, force: true }); placeMarker(r.keyAt / 3);
@@ -731,16 +763,18 @@ async function ending(r) {
   const lines = []; const say = async (who, text, sec, at) => { lines.push({ who, text }); speak(who, text, at); await wait(sec); return live(my); };
   if (res.ending !== 'knew') { if (!await say('dad', SAY.where, 2.2)) return; }
   // through the dark into the Sun Room
-  hush(); dark.style.opacity = '1'; snd('bookcase'); await wait(0.5); if (!live(my)) return;
   const hidden = !!b.hidden;
-  sunPose(hidden ? 'hid' : 'caught', b, res.ending); dark.style.opacity = '0'; await wait(hidden ? 1.6 : 1.4); if (!live(my)) return;
-  if (hidden) spring(b, res.ending); else sunPose('shout', b, res.ending); says([sunSay(res)]); SFX.cheer(); if (b.music) SFX.music(true, r.musicFrom || 'player'); else SFX.sing(); snd('pat');
-  await wait(0.5); if (!live(my)) return; r.shots.end = sunStill(); lines.push({ who: 'juno', text: SAY.surprise });
+  hush(); dark.style.opacity = '1'; snd('bookcase'); music({ dip: 0, sec: 0.4 }); const H = hidden ? hushHeld() : null; if (H) H.my = my;
+  await wait(0.5); if (!live(my)) { if (H) H.stop(); return; }
+  sunPose(hidden ? 'hid' : 'caught', b, res.ending); if (H && H.lamp) sunLamp.intensity = SUNSET.lamp[3] * 0.8; dark.style.opacity = '0'; if (H) { await H.end(wait(1.6)); H.stop(); } else await wait(1.4); if (!live(my)) return;
+  if (hidden) spring(b, res.ending); else sunPose('shout', b, res.ending); says([sunSay(res)]); SFX.cheer(); joy(hidden); music({ stage: 3 }); music({ rise: 0.6 }); if (b.music) SFX.music(true, r.musicFrom || 'player'); else SFX.sing(); snd('pat');
+  await wait(0.85); if (!live(my)) return; r.shots.end = sunStill();   // after the last lantern, so that the kept picture is whole
+  lines.push({ who: 'juno', text: SAY.surprise });
   if (res.ending === 'knew') {
-    await wait(1.2); if (!live(my)) return; shoutEl.hidden = true;
+    await wait(0.85); if (!live(my)) return; shoutEl.hidden = true;
     lines.push({ who: 'dad', text: SAY.knew1 }); dadSays(SAY.knew1); await wait(2.4); if (!live(my)) return; if (folk.juno) folk.juno.pose('hips').expr('worried'); await wait(0.9); if (!live(my)) return;
     folk.dad.pose('stand').expr('grin'); dadClose(); lines.push({ who: 'dad', text: SAY.knew2 }); dadSays(SAY.knew2); SFX.laugh(); says([SAY_SUN.knew]);
-  } else { await wait(1.6); if (!live(my)) return; }
+  } else { await wait(1.25); if (!live(my)) return; }
   waitEnd();
   const entry = makeEntry(r); S.tries.push(entry); rec.tries = S.tries.length;
   if (!rec.first) { rec.first = summary(entry.result); rec.set = setsOf(r); saveCount(); }

@@ -81,7 +81,8 @@ export const machineHead = (id, up = 0.5) => () => { const p = devAt(id)(); retu
 export const cakeTop = el('div', 'cs-cake hide'); view.append(cakeTop);
 export function drawCake() { const n = 10 - S.lost, mins = Math.round(S.mins), h = 10 + Math.floor((30 + mins) / 60), m = (30 + mins) % 60;
   cakeTop.innerHTML = `${cakeSVG(n)}<div><div class="cs-tell cs-clock">${h}:${String(m).padStart(2, '0')}</div><div class="cs-tell">${n} of 10 sugar flowers in place.</div></div>`; box.setFlowers(n); }
-export function loseFlower() { S.lost += 1; snd('flutter'); drawCake(); }
+// see(): what a lost flower looks like (feel.js); the count is the same whether it is given or not
+export function loseFlower(see = null) { S.lost += 1; snd('flutter'); drawCake(); if (see) see(); }
 
 // ---- sound ------------------------------------------------------------------------------------------------------------------------------------
 export function snd(name, ...a) { try { if (sound[name]) sound[name](...a); } catch (e) { /* sound is a nicety */ } }

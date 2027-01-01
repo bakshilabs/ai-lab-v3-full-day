@@ -16,6 +16,7 @@ import { showTitle } from '../../../pressable/pressable.js';
 import { wait } from '../../../level-kit/stage.js';
 import { MARK } from '../../../level-kit/shell.js';
 import { chime, jingle } from '../../../level-kit/sound.js';
+import { heldBreath, bright } from '../../house/tune.js';
 
 const PART = '3-nooks-clue-chain';
 const P = (opts) => ({ say: says, tray: setTray, button: btn, ...opts });
@@ -283,7 +284,7 @@ function clearRail() { clearMarbles(); for (const p of plates) p.remove(); plate
 // 5. The test
 async function runTest() {
   if (S.part !== 'fit' || runState.on) return; decide(); dropHold(null, true);
-  S.gen++; const my = S.gen; S.part = 'run'; const fits = { ...S.fit }; refreshFits(); setTray([]); hush(); closeCard();
+  S.gen++; const my = S.gen; S.part = 'run'; const fits = { ...S.fit }; refreshFits(); setTray([]); hush(); closeCard(); heldBreath();
   const repeat = S.tries.length > 0, fast = repeat ? 2 : 1; says([repeat ? SAY.faster : SAY.told1]); lid.goal = 0.55; panWords.hidden = true; folk.juno.expr('o'); folk.teddy.expr('grin'); folk.granny.expr('smile'); cup.tea.material.color.set('#c8925a');
   const r = chainRun(fits), t0 = performance.now();
   await runAfternoon(r, fits, fast, { onLand: (n) => { panWords.textContent = panWordsOf(n); panWords.hidden = false; }, onBell: () => { ringBell(); lid.goal = 0; react(true); }, onScene: sceneSound });
@@ -321,7 +322,7 @@ async function result(entry, o = {}) {
   entry.said = countWords(r); says(bellWhy(r) ? [entry.said, bellWhy(r)] : [entry.said]); setFloor(entry.said); setHat(r.clues.length);
   await dl(0.8); if (my !== S.gen) return;
   // then the mark
-  entry.mark = markOf(entry.fittings, r); markEl.className = `cc-mark ${entry.mark}`; markEl.innerHTML = `<span>${MARK[entry.mark]}</span>`; markEl.hidden = false; if (entry.mark === 'g') chime();
+  entry.mark = markOf(entry.fittings, r); markEl.className = `cc-mark ${entry.mark}`; markEl.innerHTML = `<span>${MARK[entry.mark]}</span>`; markEl.hidden = false; if (entry.mark === 'g') { chime(); if (!o.review) bright(); }
   if (!o.review && !r.bell && r.jobs === 5) found(DISCOVERIES, 'chain.quiet', { at: pageOf(BELL.x, BELL.y) });
   resultTray(entry);
 }

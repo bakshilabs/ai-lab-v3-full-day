@@ -116,3 +116,8 @@ body.sc-sun .sc-list, body.sc-sun .sc-times, body.sc-sun .os-vision, body.sc-sun
 body.sc-sun-low .sc-close { top: auto; bottom: 10px; }
 .os-bubble.sc-from-window { transform: translate(0, -50%); max-width: 360px; }
 .os-bubble.sc-from-window::after { left: -9px; bottom: 50%; margin: 0 0 -9px 0; border: 9px solid transparent; border-left: 0; border-right-color: #fff; }
+
+/* OS-1, engagement round: while the family hides, the whole picture is the next press; only the turning band of colour shows at its edge */
+.sc-hush { position: absolute; inset: 11px; z-index: 6; cursor: pointer; border-radius: 10px; }
+.sc-hush[data-press="next"]:hover, .sc-hush[data-press="next"]:active { translate: none; scale: none; }
+.sc-hush[data-press="next"]:active::before { display: block; }
