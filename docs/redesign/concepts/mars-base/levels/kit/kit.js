@@ -14,6 +14,7 @@ import { THREE } from '../../hab/mats.js';
 import { ring as ring0 } from '../../hab/click.js';
 import { sfx as sfx0, chord } from '../../hab/hab-sound.js';
 import * as REC from '../../hab/record.js';
+import { carried } from './hand.js';
 export { THREE, QS, SPEED, cam, canvas, view, tw, ease, says, setTray, btn, ghost, point, pages, REC, DISCOVERIES, chord, showTitle, found };
 export const AT = QS.get('at') || '';
 export const sfx = (n) => { try { return sfx0(n); } catch (e) { return false; } };
@@ -63,11 +64,11 @@ export function makeKit(o) {
   let bub = null; K.bubble = (name, text, at0, q = {}) => { K.bubbleOff(); const e = el('div', `sh-bubble${q.plain ? ' plain' : ''}`); e.dataset.sh = 'bubble'; e.append(el('span', 'who', name), document.createTextNode(text)); bub = e; layer.append(e); K.track(e, () => { const p = at0(), left = q.left ?? 232, right = view.clientWidth - (q.right ?? 16); e.style.maxWidth = `${q.wide || 330}px`; e.style.visibility = document.querySelector('.disc-slip') ? 'hidden' : ''; const w = e.offsetWidth, h = e.offsetHeight, x = Math.max(w / 2 + left, Math.min(right - w / 2, p[0])), y = Math.max(h + 12, p[1]); e.style.setProperty('--tail', `${Math.max(20, Math.min(w - 20, w / 2 + p[0] - x))}px`); return [x, y]; }); return e; }; K.bubbleOff = () => { if (bub) K.untrack(bub); bub = null; };
   K.headOf = (p, up = 0.62) => () => { const q = scr(wpos(p.head).add(new THREE.Vector3(0, up, 0))); return [q[0], q[1] - 12]; };
   const place = () => { for (const t of tracks) put(t); requestAnimationFrame(place); }; requestAnimationFrame(place);
-  // a thing the child can drag, or click and then click its target. q: start(), move(x, y), drop(x, y), pick()
-  K.draggable = (b, q) => { let from = null, held = false; const xy = (e) => { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  // a thing the child can drag, or click and then click its target. q: start(), move(x, y), drop(x, y), pick(), and hand() which gives [the thing, its places] for its weight in the hand (./hand.js), or nothing
+  K.draggable = (b, q) => { let from = null, held = false, h = null; const xy = (e) => { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     b.addEventListener('pointerdown', (e) => { if (e.button || live.busy) return; e.preventDefault(); K.act(); from = xy(e); held = false; const r = b.getBoundingClientRect(), v = view.getBoundingClientRect(), c = [r.left + r.width / 2 - v.left, r.top + r.height / 2 - v.top]; b.off0 = [from[0] - c[0], from[1] - c[1]]; try { b.setPointerCapture(e.pointerId); } catch (x) { /* the mouse is followed anyway */ } });
-    b.addEventListener('pointermove', (e) => { if (!from) return; const p = xy(e); if (!held && Math.hypot(p[0] - from[0], p[1] - from[1]) > 6) { held = true; b.classList.add('held'); q.start(); } if (held) q.move(p[0] - b.off0[0], p[1] - b.off0[1]); });
-    const end = (e) => { if (!from) return; const p = xy(e), was = held; from = null; held = false; b.classList.remove('held'); if (was) q.drop(p[0] - b.off0[0], p[1] - b.off0[1]); else q.pick(); }; b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('click', (e) => e.stopPropagation()); return b; };
+    b.addEventListener('pointermove', (e) => { if (!from) return; const p = xy(e); if (!held && Math.hypot(p[0] - from[0], p[1] - from[1]) > 6) { held = true; b.classList.add('held'); q.start(); const t = q.hand && q.hand(); h = t ? carried(t[0], { places: t[1] }) : null; } const go = () => q.move(p[0] - b.off0[0], p[1] - b.off0[1]); if (held) h ? h.move(go) : go(); });
+    const end = (e) => { if (!from) return; const p = xy(e), was = held; from = null; held = false; b.classList.remove('held'); if (h) h.end(); h = null; if (was) q.drop(p[0] - b.off0[0], p[1] - b.off0[1]); else q.pick(); }; b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('click', (e) => e.stopPropagation()); return b; };
   // papers and boards laid out in the brief's pixels at 1280 by 570 and scaled as one thing: B.put(element, x, y)
   K.bench = () => { const e = el('div', 'mb-bench'), B = { el: e, put(q, x, y) { q.style.left = `${x}px`; q.style.top = `${y}px`; e.append(q); return q; } }; layer.append(e); const f = () => { const k = k0(); e.style.transform = `translate(${view.clientWidth / 2 - 640 * k}px, 0) scale(${k})`; requestAnimationFrame(f); }; f(); return B; };
   // a button that is a picture, for the band or the bench: still and yellow

@@ -1,18 +1,25 @@
 // The Chain on the light table, for Fault Chase, Life-support Crisis and The Night Fault: the row of five glass tiles, the board with the look inside, the stamps in the band and the paper trail.
 // It writes no sentence: names, headings and labels are handed in from the level's words.js.
 import { stagePic, mark, lookInside } from '../../hab/chain.js';
-import { el, view, k0 } from './kit.js';
+import { el, view, k0, sfx } from './kit.js';
+import { reduced, run } from '../../../engage/base.js';
+import { chainPulse } from '../../hab/chain.js';
 export const STAGES = ['sensor', 'data', 'brain', 'decision', 'action'];
 export function chain(K, B, o) { const { names, heads } = o, X = o.x || [300, 470, 640, 810, 980], y = o.y ?? 460, T = { opened: [], stamps: {}, open: null, tiles: {}, order: {} }, board = el('div', 'ch-board'), at = o.board || { left: 210, top: 90, width: 700, height: 295 }; let look = null, wires = [];
   T.board = board; Object.assign(board.style, { width: `${at.width + 20}px`, height: `${at.height + 20}px` }); B.put(board, at.left - 10, at.top - 10);
   T.draw = (live = STAGES, next = '') => { for (const s in T.tiles) T.tiles[s].remove(); wires.forEach((w) => w.remove()); wires = []; for (let i = 0; i < 4; i++) { const w = el('div', 'ch-wire'); w.style.width = `${X[i + 1] - X[i] - 158}px`; B.put(w, X[i] + 79, y); wires.push(w); }
     STAGES.forEach((s, i) => { const on = live.includes(s) && s !== T.open, e = el(on ? 'button' : 'div', `ch-tile${s === T.open ? ' open' : ''}`); if (on) { e.type = 'button'; e.dataset.sh = `tile-${s}`; e.dataset.press = 'quiet'; e.onclick = () => { if (!K.live.busy) o.onOpen(s); }; if (s === next) e.classList.add('next'); else { e.dataset.pressOwn = ''; e.dataset.pressShine = 'no'; } } // the open stage can be marked too: with a stamp in hand it is pressed like the others
-      if (s === T.open && live.includes(s)) { e.dataset.sh = `tile-${s}`; e.onclick = () => { if (!K.live.busy && T.picking && T.picking()) o.onOpen(s); }; e.classList.toggle('can', !!(T.picking && T.picking())); } e.innerHTML = stagePic(s); e.append(el('span', '', names[s])); e.dataset.stage = s; if (T.stamps[s]) { const m = el('div', 'stampmark'); m.innerHTML = mark(T.stamps[s]); e.append(m); } B.put(e, X[i], y); T.tiles[s] = e; }); };
+      if (s === T.open && live.includes(s)) { e.dataset.sh = `tile-${s}`; e.onclick = () => { if (!K.live.busy && T.picking && T.picking()) o.onOpen(s); }; e.classList.toggle('can', !!(T.picking && T.picking())); } e.innerHTML = stagePic(s); e.append(el('span', '', names[s])); e.dataset.stage = s; if (T.stamps[s]) { const m = el('div', 'stampmark'); m.innerHTML = mark(T.stamps[s]); e.append(m); } B.put(e, X[i], y); T.tiles[s] = e; }); if (fresh) { const s = fresh; fresh = null; if (T.stamps[s]) press(s); } };
+  // a new stamp rises 20 pixels, comes down in a tenth of a second and lands with the stamp's own sound and a squash, and the other tiles hop by 2 pixels (docs/redesign/engagement/BUILD-PLAN.md, MB-3)
+  let fresh = null; async function press(s) { const e = T.tiles[s], m = e.querySelector('.stampmark'), others = STAGES.filter((q) => q !== s).map((q) => T.tiles[q]); if (!reduced()) { const z = e.style.zIndex; e.style.zIndex = 9; setTimeout(() => { e.style.zIndex = z; }, 700); await run(0.12, (k) => { m.style.translate = `0 ${-20 * Math.sin(k * Math.PI / 2)}px`; }); await run(0.1, (k) => { m.style.translate = `0 ${-20 * (1 - k * k)}px`; }); } sfx('stamp'); if (reduced()) return;
+    run(0.18, (k) => { for (const q of others) q.style.translate = k < 1 ? `0 ${-2 * Math.sin(k * Math.PI)}px` : ''; }); run(0.26, (k) => { const u = 1 - 0.1 * Math.sin(Math.min(1, k * 1.6) * Math.PI); m.style.scale = k < 1 ? `${1 + (1 - u) / 2} ${u}` : ''; }); }
+  // the mended signal runs from a stage to the machine at the end
+  T.travel = (from, sys) => chainPulse(sys, { points: STAGES.slice(STAGES.indexOf(from)).map((s) => { const r = T.tiles[s].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }) });
   T.show = (stage, lk, width) => { T.close(); T.open = stage; if (!T.opened.includes(stage)) T.opened.push(stage); look = lookInside({ look: lk, heads, into: B.el, at: { ...at, width: width || at.width } }); return look; };
   T.close = () => { if (look) look.close(); look = null; T.open = null; };
-  T.stamp = (stage, kind) => { T.stamps[stage] = kind; };
+  T.stamp = (stage, kind) => { T.stamps[stage] = kind; fresh = stage; };
   T.marked = () => { const l = STAGES.filter((s) => T.stamps[s] === 'fault'); return l.length === 1 ? l[0] : null; };
-  T.clear = () => { T.close(); T.opened = []; T.stamps = {}; };
+  T.clear = () => { T.close(); T.opened = []; T.stamps = {}; fresh = null; };
   // the next tile for the outline: the nearest one to the left of the last opened that has not been opened, so that it walks backwards
   T.back = () => { let i = T.open ? STAGES.indexOf(T.open) : 5; while (--i >= 0) if (!T.opened.includes(STAGES[i])) return STAGES[i]; return [...STAGES].reverse().find((s) => !T.opened.includes(s)) || ''; };
   T.trail = (opened, stamps, tag = 'div') => { const e = el(tag, 'ch-trail'); STAGES.forEach((s) => { const t = el('div', 't'); t.innerHTML = stagePic(s); if (opened.includes(s)) t.append(el('b', '', String(opened.indexOf(s) + 1))); if (stamps[s]) { const i = el('i'); i.innerHTML = mark(stamps[s]); t.append(i); } t.append(document.createTextNode(names[s])); e.append(t); }); return e; };

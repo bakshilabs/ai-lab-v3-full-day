@@ -1,6 +1,7 @@
 // Sensor Hunt's picture: the shared base (../../hab/) with its people, tester, test things and sensors put where BRIEF.md puts them, the two kinds of view,
 // and the layer of yellow rings, labels, card and bubbles over the picture. level.js runs the steps. Nothing here writes a sentence.
 // Places are given as the brief gives them, in pixels of the picture at 1280 by 570, and turned into places in the room by pt().
+import { carried } from '../kit/hand.js';
 import { $ } from '../../../level-kit/shell.js';
 import { newScene, setScene, start, QS, SPEED, cam, canvas, view, tw, ease } from '../../../level-kit/stage.js';
 import { THREE, box, cyl, round, plane, mat, flat, empty } from '../../hab/mats.js';
@@ -120,11 +121,11 @@ export function ring(id, at0, size, label, onPress, square) { const b = ring0(la
 export const px = (x, y) => () => { const k = view.clientHeight / 570; return [view.clientWidth / 2 + (x - 640) * k, y * k]; };   // the brief's pixels on this window
 let tickers = []; export const onTick = (f) => { tickers.push(f); return () => { tickers = tickers.filter((q) => q !== f); }; };
 
-// a thing the child can drag, or click and then click its target. o: start(), move(x, y), drop(x, y), pick()
-export function draggable(b, o) { let from = null, held = false; const xy = (e) => { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+// a thing the child can drag, or click and then click its target. o: start(), move(x, y), drop(x, y), pick(), and hand() as in ../kit/kit.js
+export function draggable(b, o) { let from = null, held = false, h = null; const xy = (e) => { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   b.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); from = xy(e); held = false; const m = xy(e), c = [parseFloat(b.style.left), parseFloat(b.style.top)]; b.off0 = [m[0] - c[0], m[1] - c[1]]; try { b.setPointerCapture(e.pointerId); } catch (q) { /* the mouse is followed anyway */ } });
-  b.addEventListener('pointermove', (e) => { if (!from) return; const p = xy(e); if (!held && Math.hypot(p[0] - from[0], p[1] - from[1]) > 6) { held = true; b.classList.add('held'); o.start(); } if (held) o.move(p[0] - b.off0[0], p[1] - b.off0[1]); });
-  const end = (e) => { if (!from) return; const p = xy(e), was = held; from = null; held = false; b.classList.remove('held'); if (was) o.drop(p[0] - b.off0[0], p[1] - b.off0[1]); else o.pick(); };
+  b.addEventListener('pointermove', (e) => { if (!from) return; const p = xy(e); if (!held && Math.hypot(p[0] - from[0], p[1] - from[1]) > 6) { held = true; b.classList.add('held'); o.start(); const t = o.hand(); h = t ? carried(t[0], { places: t[1] }) : null; } const go = () => o.move(p[0] - b.off0[0], p[1] - b.off0[1]); if (held) h ? h.move(go) : go(); });
+  const end = (e) => { if (!from) return; const p = xy(e), was = held; from = null; held = false; b.classList.remove('held'); if (h) h.end(); h = null; if (was) o.drop(p[0] - b.off0[0], p[1] - b.off0[1]); else o.pick(); };
   b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('click', (e) => e.stopPropagation()); return b; }
 
 // speech bubbles: white paper with the person's name; they only tell, and one stands at a time

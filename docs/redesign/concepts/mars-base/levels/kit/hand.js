@@ -1,0 +1,12 @@
+// A thing in the child's hand, for every level of Mars Base (docs/redesign/engagement/BUILD-PLAN.md, MB-1). The picture follows the pointer with a little weight, and leans towards every place that could take it, right and
+// wrong alike. Where the thing goes is still found by the level, from the pointer, exactly as before.
+//   const h = carried(object, { places })   object: a thing of the scene or an element of the page. places: where it could be put, as points of the object's own parent, or page pixels for an element
+//   h.move(fn)   fn puts the thing where the level always put it, under the pointer; the picture then goes there with weight.   h.end()   the hand lets go: the thing stays where it is seen, upright again
+//   landed(object, { from })   the landing: a short fall when `from` is given, and the squash. It plays nothing, because the level's own sound is the sound of the landing
+import { THREE } from '../../hab/mats.js';
+import { carry3d, carryDom, land } from '../../../engage/carry.js';
+const loop = (c) => { let on = true, was = performance.now(); const go = () => { if (!on) return; const now = performance.now(); c.tick(Math.min(0.1, (now - was) / 1000)); was = now; requestAnimationFrame(go); }; requestAnimationFrame(go); return () => { on = false; c.stop(); }; };
+export function carried(o, { places = [], pullWithin } = {}) { if (o.isObject3D) { const c = carry3d(THREE, o, { places, flat: false, pullWithin: pullWithin || 0.3 }), end = loop(c), seen = new THREE.Vector3(), aim = new THREE.Vector3(); return { move(fn) { seen.copy(o.position); fn(); aim.copy(o.position); o.position.copy(seen); c.to(aim); }, end }; }
+  const c = carryDom(o, { places, pullWithin: pullWithin || 60 }), end = loop(c); let first = null, last = null; const at = () => [parseFloat(o.style.left) || 0, parseFloat(o.style.top) || 0];
+  return { move(fn) { if (!first) { fn(); first = at(); const r = o.getBoundingClientRect(); first.mid = [r.left + r.width / 2, r.top + r.height / 2]; last = first; c.to(first.mid); return; } fn(); last = at(); o.style.left = `${first[0]}px`; o.style.top = `${first[1]}px`; c.to([first.mid[0] + last[0] - first[0], first.mid[1] + last[1] - first[1]]); }, end() { end(); if (last) { o.style.left = `${last[0]}px`; o.style.top = `${last[1]}px`; } } }; }
+export function landed(o, { from = 0, weight = 'normal', burst = null } = {}) { const rest = o.position.clone(); if (from) o.position.y += from; return land(THREE, o, { weight, material: 'none', burst, at: rest }); }

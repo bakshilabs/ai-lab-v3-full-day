@@ -5,6 +5,7 @@ import { $, says, setTray, btn, ui } from '../../../level-kit/shell.js';
 import { beep, chime } from '../../../level-kit/sound.js';
 import { use, board, question } from '../../../debrief/debrief.js';
 import { reveal } from '../../../mars-chapter/shell/rewards.js';
+import { dipIn } from '../../hab/tune.js';
 import { stampEarned } from '../../../mars-chapter/shell/attempt.js';
 import { makeKit, el, AT, QS, view, sfx, chord, drawn, tw, REC, DISCOVERIES } from '../kit/kit.js';
 import { room } from './scene.js';
@@ -53,7 +54,7 @@ async function ask(from = 0) { K.bubbleOff(); K.ringOff(); const l = asked(); fo
   K.setStep('asked'); await K.hold([W.W248]); then(give); }
 
 // ---- step 4: the postcard, the badge and, when it was earned, the stamp ----
-let rv = null; function give(force) { K.setStep('reveal'); const stamped = force !== undefined ? force : stampEarned(PREFIX, DISCOVERIES); rv = reveal({ ...REWARDS, picture: card0 || REWARDS.picture, stamped, keep: !(AT || given), onDone: () => { rv = null; then(forClass); } }); const note = el('p', 'cl-idea', W.W260); const under = (rv.el || view).querySelector('.ms-title'); under ? under.after(note) : (rv.el || view).append(note); dispatchEvent(new Event('resize')); window.closing.reveal = rv; }
+let rv = null; function give(force) { K.setStep('reveal'); dipIn(0.5); const stamped = force !== undefined ? force : stampEarned(PREFIX, DISCOVERIES); rv = reveal({ ...REWARDS, picture: card0 || REWARDS.picture, stamped, keep: !(AT || given), onDone: () => { rv = null; then(forClass); } }); const note = el('p', 'cl-idea', W.W260); const under = (rv.el || view).querySelector('.ms-title'); under ? under.after(note) : (rv.el || view).append(note); dispatchEvent(new Event('resize')); window.closing.reveal = rv; }
 // ---- step 5 and step 6: the question for the class on the window, and the way on to Mars Farm ----
 function forClass() { K.setStep('class'); const e = K.tell('cl-class', '', () => [view.clientWidth / 2, view.clientHeight * 0.2]); e.textContent = W.W251; const sh = el('div', 'cl-shade'); e.parentNode.insertBefore(sh, e); K.say(W.W248); K.tray([[B.go, 'go', 'next', () => { K.tellsOff(); sh.remove(); farm(); }]]); }
 async function farm(quick) { K.setStep('window'); await K.busy(async () => { K.tray([]); K.say(W.W253); await Rm.window(quick); }); sfx('chime'); K.bubble(NAME.mei, W.W252, K.headOf(Rm.P.mei), { wide: 300, left: 84 }); K.tray([[B.finish, 'finish', 'next', () => { K.bubbleOff(); K.finish(); save(); hum.set({}); then(() => {}); K.end(); }]]); }

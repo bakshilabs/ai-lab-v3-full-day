@@ -42,6 +42,9 @@ body { user-select: none; }   /* a double click marks no words */
 .sh-strip .txt { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 0 5px; } .sh-strip .mk { flex: none; width: 34px; height: 34px; } .sh-strip .mk svg { width: 100%; height: 100%; display: block; } .sh-strip .cost { margin: 10px 2px 0; font: 700 17px/1.25 var(--ui-body, system-ui, sans-serif); }
 .tray .sh-still { font-size: 19px; } .tray .far { margin-right: auto; }
 
+/* after a wave the turning outline waits three seconds (../../hab/tune.js) */
+body[data-mb-calm] [data-press="next"]::before { display: none !important; } body[data-mb-calm] [data-press="next"] { animation: none !important; }
+
 .mb-bench { left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; z-index: 7; } .mb-bench > * { position: absolute; }
 /* the five stages of the chain as lit glass tiles, the stamps, and the board with the look inside */
 .ch-tile { width: 150px; height: 120px; transform: translate(-50%, -50%); box-sizing: border-box; border: 5px solid transparent; border-radius: 16px; background: linear-gradient(#f4fcfd, #cfe9ee); box-shadow: 0 0 26px rgba(190, 240, 245, .55), 0 4px 0 #8fb0b9; padding: 6px 6px 7px; color: #1d2433; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font: 800 18px/1.1 var(--ui-body, system-ui, sans-serif); pointer-events: none; }

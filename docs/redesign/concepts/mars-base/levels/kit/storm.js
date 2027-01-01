@@ -12,6 +12,9 @@ export function playClock(o) { let base = 0, from = null, iv = 0, last = -1, on 
   const step = () => { if (SCRIPT && !P.paused) base = Math.max(base, +window.habClock || 0); const w = Math.floor(T.now); while (on && last < w) o.onSecond(++last); };
   const P = pauseButton({ view, onPause: () => { if (from !== null) { base = T.now; from = null; } const d = view.querySelector('.mf-dim'); if (d) d.append(el('p', 'mb-wait', o.text)); if (o.onPause) o.onPause(true); }, onResume: () => { if (on && !SCRIPT && HELD === null) from = Date.now(); if (o.onPause) o.onPause(false); } }); P.el.dataset.sh = 'pause'; T.button = P.el; T.pausing = P; return T; }
 
+// how loud the storm is: 0.35, 0.5 and 0.65 in the three thirds of the level's clock, and 0.15 less for every system that is mended (docs/redesign/engagement/BUILD-PLAN.md, MB-6)
+export const loudness = (t, clock, mended) => Math.max(0, Math.round(([0.35, 0.5, 0.65][Math.max(0, Math.min(2, Math.floor(3 * t / clock)))] - 0.15 * mended) * 100) / 100);
+
 // everybody in suits: four figures that stand in the Airlock, walk out, and sit in the lit rover. rover(F) plays eight seconds; still() puts the last picture there
 export function crewOut(H, s, o = {}) { const X = ROOMS.airlock.x0 + 1.05, seats = [['noor', 0], ['emeka', 2], ['mei', 3], ['idris', 1]], R = {}; let list = [], rov = null, at0 = null;
   R.suitUp = () => { for (const n in H.people) H.people[n].root.visible = false; for (const q of H.rooms.airlock.parts.suits) q.visible = false; list = seats.map(([n], i) => { const p = H.person(n, { suit: true }); p.at(X + 0.4 + i * 0.95, LOW, -2.7 + (i % 2) * 0.5).face(-0.35).pose('stand').mood('calm'); return p; }); H.scoot.root.visible = true; H.scoot.root.position.set(X + 3.2, LOW, -1.3); return list; };
