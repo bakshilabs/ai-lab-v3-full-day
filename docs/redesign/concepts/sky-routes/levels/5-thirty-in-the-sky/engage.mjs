@@ -9,7 +9,7 @@ L.say('record:', await p.evaluate(() => localStorage.getItem('skyroutes.v1')));
 const next = () => p.evaluate(() => (window.skyNext ? window.skyNext() : null));
 const end = () => p.evaluate(() => window.sky.ending());
 if (!OLD) { await p.go(2800); await p.snap(`${pre}SR-5-breath`); await p.until(() => window.sky.ending().lit > 5, null, { per: 50 }); L.say('next press during the wave:', JSON.stringify(await next()), JSON.stringify(await end())); await p.snap(`${pre}SR-5-a`); await p.go(500, 50); await p.snap(`${pre}SR-5-b`);
-  await p.until(() => window.sky.ending().sparks > 6, null, { per: 50 }); L.say('sparks:', JSON.stringify(await end())); await p.snap(`${pre}SR-5-c`); await p.go(150, 50); await p.snap(`${pre}SR-5-sparks-a`); await p.go(150, 50); await p.snap(`${pre}SR-5-sparks-b`); L.check('thirty lamps are lit', (await end()).lit === 30, JSON.stringify(await end()));
+  await p.until((few) => window.sky.ending().sparks > few, CALM ? 0 : 6, { per: 50 }); L.say('sparks:', JSON.stringify(await end())); await p.snap(`${pre}SR-5-c`); await p.go(150, 50); await p.snap(`${pre}SR-5-sparks-a`); await p.go(150, 50); await p.snap(`${pre}SR-5-sparks-b`); L.check('thirty lamps are lit', (await end()).lit === 30, JSON.stringify(await end()));
   await p.go(4500, 100); await p.snap(`${pre}SR-5-d`); const n = await next(); L.check('the turning outline is back on the next press after the wave', !!n.chosen, JSON.stringify(n)); }
 else await p.go(8000, 200);
 const press = p.locator('button:text-is("Play again")'); L.check('the next button can be pressed', await press.isEnabled()); L.say('music:', JSON.stringify(await p.evaluate(() => window.__music))); L.say('record at the end:', await p.evaluate(() => localStorage.getItem('skyroutes.v1')));
