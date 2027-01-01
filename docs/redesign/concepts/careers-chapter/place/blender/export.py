@@ -10,6 +10,7 @@
 #   <state>.bin          the light of a later state at the corners of small things, and the light through the air
 #   m-*.webp             the surfaces: m-<name>.webp is the colour, r-<name>.webp the fine relief, roughness and metal
 # The colours of the finished picture come from a table made once for all places: careers-chapter/place/tone/<look>.png
+import hashlib
 import json
 import os
 import re
@@ -85,6 +86,10 @@ def surface(name, row, size, low, relief):
 
     colour = srgb(np.clip(one('Base Color'), 0, 1))
     alpha = one('Alpha')[..., :1] if row['alpha'] else None
+    through = one('Transmission Weight')[..., :1]
+    if through.max() > .1:
+        # glass that light passes through but that nobody can see clearly through, as round many lamps: two thirds of it is clear
+        alpha = (1 if alpha is None else alpha) * (1 - .67 * through)
     rough = one('Roughness')[..., 0]
     metal = one('Metallic')[..., 0]
     normal = bake.bake_picture(thing, size, 4, 'NORMAL') if relief else None
@@ -110,36 +115,55 @@ def make_surfaces(place, done):
             uv = one['uv'][np.unique(one['f'][one['which'] == i])]
             if len(uv):
                 seen['low'] = np.minimum(seen['low'], uv.min(0))
+                seen.setdefault('uv', []).append(one['uv'][one['f'][one['which'] == i]].mean(1))
+    written = {}
+
+    def write(a, file, *more, **settings):
+        """Writes a picture, and gives back its name. Two materials with the same picture share one file."""
+        mark = hashlib.md5(np.round(a * 255).astype(np.uint8).tobytes() + repr((a.shape, more, sorted(settings.items()))).encode()).hexdigest()
+        if mark not in written:
+            written[mark] = file
+            save_webp(a, os.path.join(place.web, file), *more, **settings)
+        return written[mark]
+
     for name, seen in users.items():
         row = done['rows'][name]
         if row['kind'] != 'photo':
             continue
-        size = 1024 if row['scale'] != 1 or seen['dots'] > 350 else 512 if seen['dots'] > 90 else 256
+        size = 1024 if seen['dots'] > 350 else 512 if seen['dots'] > 90 else 256
         size = min(size, max(256, row.get('dots', 1024)))
         low = seen['low'] if row.get('moved') else np.zeros(2)
         relief = seen['dots'] > RELIEF
         colour, alpha, rough, metal, normal, glow = surface(name, row, size, low, relief)
         file = slug(name)
         full = np.concatenate([colour, alpha], 2) if alpha is not None else colour
-        save_webp(full, os.path.join(place.web, f'm-{file}.webp'), 84, alpha is not None)
-        entry = {'map': f'm-{file}.webp', 'rough': round(float(rough.mean()), 3), 'metal': round(float(metal.mean()), 3),
+        # a thing whose picture is half see-through, such as the glass of a lamp, is laid over what stands behind it and not cut out
+        veil = False
+        if alpha is not None:
+            # only the part of the picture that the shape uses counts
+            at = np.concatenate(seen['uv'])
+            x, y = ((at * size).astype(int) % size).T
+            used = alpha[y, x, 0]
+            veil = float(((used > .02) & (used < .92)).mean()) > .3
+            say(f'  {name}: of its shape {float((used <= .02).mean()) * 100:.0f} parts in 100 are clear, {float((used >= .92).mean()) * 100:.0f} are solid;',
+                f'the rest has a mean of {float(used[(used > .02) & (used < .92)].mean()) if veil else 0:.2f}')
+        entry = {'map': write(full, f'm-{file}.webp', 84, alpha is not None), 'veil': veil, 'rough': round(float(rough.mean()), 3), 'metal': round(float(metal.mean()), 3),
                  'coat': round(row['coat'], 2), 'scale': row['scale'], 'low': [float(v) for v in low] if row.get('moved') else [0, 0],
                  'cut': alpha is not None}
         if glow is not None:
-            # a bulb painted on a downloaded model. Above 12 a brighter bulb looks no brighter
-            save_webp(glow, os.path.join(place.web, f'e-{file}.webp'), 84, size=512)
+            # a bulb painted on a downloaded model. The wire in a bulb is thinner than a dot, so it must be very bright to be seen
             strength = bpy.data.materials[name].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value
-            entry['glow'] = [f'e-{file}.webp', float(min(12, strength))]
+            entry['glow'] = [write(glow, f'e-{file}.webp', 84, size=512), float(min(40, strength))]
         varied = rough.std() > .03 or metal.std() > .05
         if relief or (varied and seen['dots'] > 90):
             # red and green are the relief; blue is the roughness, in the upper half of its range for metal
             flat = normal[..., :2] if normal is not None else np.full((size, size, 2), .5)
             blue = np.clip(rough, .02, .96) * .5 + .5 * (metal > .5)
             packed = np.concatenate([flat, blue[..., None]], 2)
-            # the relief of one object is read at half the size of its colour; a surface that repeats keeps its full size
-            save_webp(packed, os.path.join(place.web, f'r-{file}.webp'), 86, size=size // 2 if row['scale'] == 1 and size > 256 else None)
-            entry['relief'] = f'r-{file}.webp'
+            # the relief of a thing is read at half the size of its colour; a wall or a floor keeps its full size
+            entry['relief'] = write(packed, f'r-{file}.webp', 86, size=size // 2 if seen['dots'] < 1500 and size > 256 else None)
         made[name] = entry
+        say(f'  {name}: {size} dots wide, seen at {seen["dots"]:.0f}{", see-through" if veil else ""}')
     return made
 
 
@@ -300,11 +324,18 @@ def export(place):
             file = f'{state}-{name}.webp'
             settings = table['light'][name]
             size = settings.get('later', settings['size'] // 2) if later else settings['size']
-            save_webp(a, os.path.join(place.web, file), settings.get('quality', 80), size=size)
+            # the floor is one smooth sheet. In the other sets narrow shapes lie side by side, and a poor picture mixes their light
+            usual = 80 if settings.get('flat') else 90 if later else 97
+            save_webp(a, os.path.join(place.web, file), settings.get('quality', usual), size=size)
             entry['light'][name] = {'file': file, 'encode': numbers, 'flat': bool(settings.get('flat'))}
+            if os.path.exists(os.path.join(folder, name + '-key.npy')):
+                # how much of the sun or the moon reaches the floor, for its gloss
+                entry['light'][name]['key'] = f'{state}-{name}-key.webp'
+                save_webp(np.repeat(load(name + '-key'), 3, 2), os.path.join(place.web, f'{state}-{name}-key.webp'), 80, size=1024)
         for name in done['pictures']:
             a, numbers = encode(load(name) * k)
-            save_webp(a, os.path.join(place.web, f'{state}-{name}.webp'), 84)
+            settings = table['pictures'][name]
+            save_webp(a, os.path.join(place.web, f'{state}-{name}.webp'), 84, size=settings.get('later', settings['size'] // 2) if later else None)
             entry['light'][name] = {'file': f'{state}-{name}.webp', 'encode': numbers, 'flat': True}
         a, numbers = encode(load('env') * k, .42, 99.99, most=16)
         save_webp(a, os.path.join(place.web, f'{state}-env.webp'), 84, size=1024 if not later else 512)
@@ -313,7 +344,7 @@ def export(place):
             a, numbers = encode(load('back') * k, .45, 99.9, most=5)
             say(f'{state}: the view outside and the place all round are kept up to {numbers[0]:.2f} and {entry["env"]["encode"][0]:.2f}')
             back = table['back']
-            save_webp(a, os.path.join(place.web, f'{state}-back.webp'), 88,size=back.get('later', 2560) if later else None)
+            save_webp(a, os.path.join(place.web, f'{state}-back.webp'), 88, size=back.get('later', 2048) if later else None)
             entry['back'] = {'file': f'{state}-back.webp', 'encode': numbers}
         if done['corners']:
             a, numbers = encode(load('corners') * k, top=99.9)
@@ -330,9 +361,9 @@ def export(place):
         info['states'][state] = entry
         say(f'{state}: pictures written')
     if 'room' in table:
-        info['room'] = {'at': list(table['env_at']), 'low': list(table['room'][0]), 'high': list(table['room'][1])}
+        info['room'] = {'at': list(table['env_at']), 'low': list(table['room'][0]), 'high': list(table['room'][1]), 'round': bool(table.get('room_round'))}
     if 'back' in table:
-        info['back'] = {k: table['back'][k] for k in ('at', 'lon', 'lat')}
+        info['back'] = {k: table['back'][k] for k in ('at', 'lon', 'lat', 'far') if k in table['back']}
 
     # ---- the surfaces and the shapes ----
     # the room is not needed for this, and without it every surface is baked at once
@@ -343,6 +374,10 @@ def export(place):
     for name, row in done['rows'].items():
         if row['kind'] == 'glass':
             info['materials'][name] = {'tint': row['tint'], 'body': row['body']}
+    for one in done['pictures'].values():
+        # a surface that gives its own light still shines, as water does
+        row = done['rows'][one['mats'][0]]
+        info['materials'][one['mats'][0]] = {'shine': [round(row.get('rough', .5), 3), round(row.get('coat', 0), 3)]}
     say(f'{len(surfaces)} surfaces')
     raw = Raw()
     rows = done['rows']
@@ -351,7 +386,7 @@ def export(place):
     if done['corners']:
         split_by_material(raw, 'corners', done['corners'], rows, surfaces, corner_light)
     for name, one in done['pictures'].items():
-        add_piece(raw, name, one, np.ones(len(one['f']), bool), {'kind': 'picture', 'set': name})
+        add_piece(raw, name, one, np.ones(len(one['f']), bool), {'kind': 'picture', 'set': name, 'mat': one['mats'][0]})
     if done['glass']:
         split_by_material(raw, 'glass', done['glass'], rows, surfaces)
     for name, one in done['live'].items():

@@ -191,56 +191,65 @@ def eyes():
     return places
 
 
-def cut_unseen(pieces):
-    """Turns shapes that are inside out, and takes away every triangle that no camera can see."""
+def seen_from(tree, places, a, b, c, shares):
+    """Can any of these eyes see any of the looked-at places on a triangle?"""
+    for share in shares:
+        q = Vector(a * share[0] + b * share[1] + c * share[2])
+        for eye in places:
+            way = eye - q
+            far = way.length
+            way /= far
+            if tree.ray_cast(q + way * .002, way, far - .004)[0] is None:
+                return True
+    return False
+
+
+def cut_unseen(pieces, outside):
+    """Takes away every triangle that no camera can see, and turns each one that is seen from behind.
+
+    The browser draws only the front of a triangle. The shade of a lamp is often one thin sheet that is seen from the outside and
+    from the inside, so a triangle that is seen from both sides is drawn twice, once for each side.
+    The things that stand outside every picture are not drawn, but they still hide the faces that they touch.
+    """
     solid = [p for p in pieces if not p['row']['alpha']]
     points, faces, base = [], [], 0
-    for p in solid:
+    for p in solid + outside:
         points.append(p['v'])
         faces.append(p['f'] + base)
         base += len(p['v'])
     tree = BVHTree.FromPolygons(np.concatenate(points).tolist(), np.concatenate(faces).tolist(), all_triangles=True)
     places = eyes()
-    before = after = turned = 0
+    before = after = turned = twice = 0
     rest = []
     for p in solid:
         v, f = p['v'], p['f']
         a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
         across = np.cross(b - a, c - a)
-        area = np.linalg.norm(across, axis=1) / 2
-        keep = np.zeros(len(f), bool)
-        front = back = 0.0
+        front, back = np.zeros(len(f), bool), np.zeros(len(f), bool)
         long = np.sqrt(np.max([((b - a) ** 2).sum(1), ((c - a) ** 2).sum(1), ((c - b) ** 2).sum(1)], axis=0))
         for i in range(len(f)):
-            for share in looks_at(long[i]):
-                q = Vector(a[i] * share[0] + b[i] * share[1] + c[i] * share[2])
-                for eye in places:
-                    way = eye - q
-                    far = way.length
-                    way /= far
-                    if tree.ray_cast(q + way * .002, way, far - .004)[0] is None:
-                        keep[i] = True
-                        if across[i] @ np.array(way) > 0:
-                            front += area[i]
-                        else:
-                            back += area[i]
-                        break
-                if keep[i]:
-                    break
-        if back > front * 1.5:
-            p['f'] = p['f'][:, ::-1]
-            p['n'] = -p['n']
-            turned += 1
+            # a flat triangle shows each eye one side only, so each side is looked for from its own eyes
+            facing = [(eye - Vector(a[i])).dot(Vector(across[i])) > 0 for eye in places]
+            for side, found in ((True, front), (False, back)):
+                own = [eye for eye, faces_it in zip(places, facing) if faces_it == side]
+                if own:
+                    found[i] = seen_from(tree, own, a[i], b[i], c[i], looks_at(long[i]))
+        keep = front | back
+        turned += int((back & ~front).sum())
+        twice += int((back & front).sum())
         before += len(f)
         after += int(keep.sum())
         # the unseen faces are not drawn, but they still stop light and throw it back while the light is baked
         hidden = {**p, 'f': p['f'][~keep]}
         if len(hidden['f']):
             rest.append(compact(hidden))
-        p['f'] = p['f'][keep]
+        count = len(p['v'])
+        p['f'] = np.concatenate([p['f'][front], p['f'][back][:, ::-1] + count])
+        p['v'], p['uv'] = np.concatenate([p['v'], p['v']]), np.concatenate([p['uv'], p['uv']])
+        p['n'] = np.concatenate([p['n'], -p['n']])
         if len(p['f']):
             compact(p)
-    say(f'faces that can be seen: {after} of {before}; {turned} shapes were inside out and were turned')
+    say(f'faces that can be seen: {after} of {before}; {turned} were seen only from behind and were turned, and {twice} are seen from both sides')
     return [p for p in pieces if len(p['f'])], rest
 
 
@@ -346,7 +355,8 @@ def prepare(place):
     # the glass of a lamp or a kettle that is otherwise solid
     clear = [p for p in fixed if p['row']['kind'] == 'glass']
     fixed = [p for p in fixed if p['row']['kind'] != 'glass']
-    fixed, rest = cut_unseen(fixed)
+    outside = pieces_of([o for o in sorted_['fixed'] if dots(o) == 0], {}, whole=True)
+    fixed, rest = cut_unseen(fixed, [p for p in outside if p['row']['kind'] != 'glass' and not p['row']['alpha']])
 
     sets = {name: [] for name in lights}
     corners = []

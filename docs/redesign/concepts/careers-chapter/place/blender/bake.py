@@ -1,10 +1,11 @@
 # bake.py: Cycles works out all the light of one light state of a place, once (the owner's change of 1 January 2027).
 #
-#   python3 -I <run.py> <this file> place=<full path of the place's build.py> state=morning [samples=128] [only=floor,shell,back,env,grid,corners]
+#   python3 -I <run.py> <this file> place=<full path of the place's build.py> state=morning [samples=512] [only=floor,shell,back,env,grid,corners]
 #
 # The sun, the moon or the main lamp is in the baked light with its sharp shadows. Everything live is hidden first, so that no
 # shadow is left behind when a live thing moves away. What is written, in blender/out/light-<state>/ :
 #   <set>.npy       the light that falls on each point of a set of fixed surfaces (not the colour of the surface)
+#   <set>-key.npy   for a flat set, the floor: how much of the sun or the moon reaches each point
 #   corners.npy     the same for the small things that keep their light at their corners
 #   <picture>.npy   what a surface that gives its own light looks like (the water of a table, a screen)
 #   grid.npy        the light through the air, for live things: from above, from below, and how much of the key light arrives
@@ -195,11 +196,56 @@ def fill(a, good, steps=10):
     return a
 
 
+def around(a, reach):
+    """The sum of every dot and of the dots round it, this many to each side."""
+    for axis in (0, 1):
+        n = a.shape[axis]
+        long = np.concatenate([np.take(a, range(-reach - 1, 0), axis), a, np.take(a, range(reach), axis)], axis)
+        total = np.cumsum(long, axis, dtype=np.float64)
+        a = np.take(total, range(2 * reach + 1, 2 * reach + 1 + n), axis) - np.take(total, range(n), axis)
+    return a
+
+
 def lit(raw, used):
-    """Takes away the part of a surface that stands inside another thing. It is black, and it would darken the seam beside it."""
+    """Takes away the part of a surface that stands inside another thing. It is black, and it would darken the seam beside it.
+
+    The outermost dots of a shape are often half inside their neighbour. Where they are much darker than the light round them,
+    they take the light of the dots further in. A shape that has no light anywhere stays as it was baked.
+    """
     light = raw.mean(-1)
-    good = used & (light > .015 * np.median(light[used]))
-    return fill(raw, good)
+    inner = around(used.astype(np.float32), 3) > 48.5
+    near = around(light * used, 7) / np.maximum(around(used.astype(np.float32), 7), 1e-6)
+    good = used & (light > .015 * np.median(light[used])) & (inner | (light > .4 * near))
+    full = fill(raw, good)
+    alone = used & (full.mean(-1) <= 0)
+    full[alone] = raw[alone]
+    return full
+
+
+def key_share(thing, key, size, samples, camera):
+    """How much of the sun or the moon reaches each point of a flat set, from 0 to 1.
+
+    The browser needs it for the gloss of that light on a floor. At night the lamps are as strong as the moon, and then the baked
+    light alone cannot tell where the moon falls. What the shapes that glow add is measured without the key light and taken away.
+    """
+    world = bpy.context.scene.world
+    dark = bpy.data.worlds.new('dark')
+    dark.node_tree.nodes['Background'].inputs[1].default_value = 0
+    others = [o for o in lamps() if o is not key and not o.hide_render]
+    hide(others)
+    bpy.context.scene.world = dark
+    with_key, used = bake_picture(thing, size, samples, passes=('DIRECT',), margin=0, mask=True)
+    hide([key])
+    without = bake_picture(thing, size, samples, passes=('DIRECT',), margin=0)
+    hide([key] + others, False)
+    bpy.context.scene.world = world
+    up = (key.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized().z
+    full = key.data.energy * max(key.data.color) / math.pi * up
+    if full <= 0:
+        return None
+    # the grain is taken out of both first. What is left of it would otherwise look like a little moonlight in the shade
+    with_key, without = (smooth(fill(a, used, 16), camera).max(-1) for a in (with_key, without))
+    return np.clip((with_key - without) / full, 0, 1)[..., None]
 
 
 def lit_corners(a, one):
@@ -369,7 +415,7 @@ def flat_normals(materials):
 def bake(place, w):
     table = place.table
     state = w.get('state', place.states[0])
-    samples = int(w.get('samples', 320))
+    samples = int(w.get('samples', 512))
     out = os.path.join(place.out, 'light-' + state)
     os.makedirs(out, exist_ok=True)
     only = w['only'].split(',') if 'only' in w else None
@@ -393,9 +439,11 @@ def bake(place, w):
             save('back', all_round(back['at'], [math.radians(v) for v in back['lon']], [math.radians(v) for v in back['lat']], back.get('wide', 4096), 256))
             hide(everything + lamps(), False)
             say('the view outside is drawn')
-        hide(sorted_['glass'])
+        # the browser takes this picture for the walls of the room, so a large thing in the middle of the room is left out of it
+        away = sorted_['glass'] + [o for o in everything if o.get('g') in table.get('env_hides', ())]
+        hide(away)
         save('env', all_round(table['env_at'], (-math.pi, math.pi), (-math.pi / 2, math.pi / 2), 1024, 256))
-        hide(sorted_['glass'], False)
+        hide(away, False)
         say('the place all round is drawn')
 
     # ---- the thin shapes take the place of the built ones ----
@@ -431,6 +479,11 @@ def bake(place, w):
             say(f'  {name} is baked again')
         else:
             spoiled(name, 'lost part of its light three times')
+        if settings.get('flat') and key_light() and key_light().data.type == 'SUN':
+            share = key_share(made[name], key_light(), settings.get('key', settings['size'] // 2), 128, clean_camera)
+            if share is not None:
+                save(name + '-key', share)
+                say(f'  the key light reaches {share.mean() * 100:.0f} parts in 100 of {name}')
         put_back(undo)
         full = smooth(lit(raw, used), clean_camera)
         save(name, full)
@@ -471,7 +524,7 @@ def bake(place, w):
             info['glow'][name] = colour
     for lamp in [o for o in lamps() if o.get('lamp')][:4]:
         row = {'name': lamp.name, 'at': turn(lamp.matrix_world.translation), 'colour': [float(v) for v in lamp.data.color],
-               'power': float(lamp.data.energy / (4 * math.pi)), 'kind': 'point'}
+               'power': float(lamp.data.energy / (4 * math.pi)), 'kind': 'point', 'size': float(getattr(lamp.data, 'shadow_soft_size', 0))}
         if lamp.data.type == 'SPOT':
             row.update(kind='spot', toward=turn(lamp.matrix_world.to_3x3() @ Vector((0, 0, -1))), angle=lamp.data.spot_size / 2, soft=lamp.data.spot_blend)
         if lamp.data.type == 'AREA':

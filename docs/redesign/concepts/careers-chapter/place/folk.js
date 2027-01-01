@@ -264,12 +264,12 @@ export function person(place, look, { at = [0, 0, 0], turn = 0, floor = 0, mood 
     const sole = new THREE.Object3D();
     sole.position.set(0, -SHIN, 0.035);
     bones[`shin${side}`].add(sole);
-    place.light.patch(sole, { on: floor, size: [0.22, 0.35], round: 0.4, dark: 0.85, lift: 0.2 });
+    place.light.patch(sole, { on: floor, size: [0.27, 0.42], round: 0.4, dark: 0.92, lift: 0.2 });
     return sole;
   });
   const wide = new THREE.Object3D();
   root.add(wide);
-  const under = place.light.patch(wide, { on: floor, size: [0.76, 0.66], round: 1, dark: 0.55, lift: 1 });
+  const under = place.light.patch(wide, { on: floor, size: [0.76, 0.66], round: 1, dark: 0.7, lift: 1 });
 
   // ---- what the person is doing ----
   const arms = Object.fromEntries([[-1, 'L'], [1, 'R']].map(([s, side]) => [side, { s, side, shoulder: bones[`up${side}`].position.clone(), to: null, now: null }]));

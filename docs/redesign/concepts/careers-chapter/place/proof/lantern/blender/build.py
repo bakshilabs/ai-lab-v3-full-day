@@ -21,18 +21,20 @@ PLACE = {
     'states': ['morning', 'night'],
     'first': 'main',                                    # the camera of still.jpg
     'light': {
-        'floor': {'groups': ['floor'], 'size': 3072, 'flat': True, 'samples': 192},
-        'shell': {'groups': ['shell'], 'size': 2048},
+        'floor': {'groups': ['floor'], 'size': 2560, 'flat': True, 'samples': 192},
+        'shell': {'groups': ['shell'], 'size': 2048, 'samples': 1024},
         'things': {'groups': ['things'], 'size': 2048},
-        'twin': {'groups': ['twin'], 'size': 2048, 'small': 24},
+        'twin': {'groups': ['twin'], 'size': 2048, 'small': 12},
     },
     'glass': ['glass'],
     'outside': ['out'],
     'pictures': {'water': {'size': 1024}},              # the water of the table gives its own light
     'grid': [(-4.25, .25, -4.25), (4.25, 2.25, 4.25)],  # where a live thing can be
     'env_at': (0, 1.5, .6),
-    'room': [(-4.4, 0, -4.4), (4.4, 3.2, 4.4)],         # the walls that a shiny floor reflects
-    'back': {'at': (0, 2.3, 4.35), 'lon': (-48, 92), 'lat': (-30, 24), 'wide': 4096},
+    'env_hides': ['twin', 'water'],                     # the table stands in the middle of the room
+    'room': [(-4.5, 0, -4.5), (4.5, 3.95, 4.5)],        # the walls that a shiny floor reflects
+    'room_round': True,
+    'back': {'at': (0, 2.3, 4.35), 'lon': (-48, 92), 'lat': (-30, 24), 'wide': 4096, 'far': 240},
 }
 
 

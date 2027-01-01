@@ -1,0 +1,62 @@
+{
+ "painted_plaster_wall": {
+  "title": "Painted Plaster Wall",
+  "author": "Amal Kumar",
+  "page": "https://polyhaven.com/a/painted_plaster_wall",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "textures/painted_plaster_wall/Diffuse.jpg",
+    "bytes": 686726,
+    "sha256": "440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c"
+   },
+   {
+    "file": "textures/painted_plaster_wall/nor_gl.jpg",
+    "bytes": 900461,
+    "sha256": "8eb01647d126eb5341e2c325821ad48c8ca11349dbef53447c95422c5d91cc9d"
+   },
+   {
+    "file": "textures/painted_plaster_wall/Rough.jpg",
+    "bytes": 354762,
+    "sha256": "e0564c297b22ab1cf4ef02a82157b84ce3b92eb4fd49d9c64b7256a8b300af82"
+   }
+  ]
+ },
+ "modified_thermos": {
+  "title": "Modified Thermos",
+  "author": "Alex Weber",
+  "page": "https://polyhaven.com/a/modified_thermos",
+  "licence": "CC0 1.0",
+  "changed": false,
+  "date": "2027-01-01",
+  "files": [
+   {
+    "file": "models/modified_thermos/modified_thermos.gltf",
+    "bytes": 2810,
+    "sha256": "12f50ac41f809140d856a50d3abd993e9d621db64bd5722fb1aed3c5e99e8d8a"
+   },
+   {
+    "file": "models/modified_thermos/textures/modified_thermos_nor_gl_1k.jpg",
+    "bytes": 521345,
+    "sha256": "0ce69972468eab1a65c099aabe4737da4442d0e561c5e799c11c3bbdc3d303b5"
+   },
+   {
+    "file": "models/modified_thermos/textures/modified_thermos_diff_1k.jpg",
+    "bytes": 672156,
+    "sha256": "44cf935614f803569640fdde97d5ac41fcb5242050cfc4174ef6c28a13453587"
+   },
+   {
+    "file": "models/modified_thermos/textures/modified_thermos_arm_1k.jpg",
+    "bytes": 762713,
+    "sha256": "939bdf625e6e84b41773d1f175e026aed8646b09061589e8845fd90c8fda8e85"
+   },
+   {
+    "file": "models/modified_thermos/modified_thermos.bin",
+    "bytes": 370512,
+    "sha256": "d631b9593c6a0e150c833b834048fbfc1e61aafeb7ccccb0244f640736d66c5a"
+   }
+  ]
+ }
+}

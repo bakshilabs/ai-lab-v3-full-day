@@ -47,6 +47,9 @@ node KIT/layout-export.mjs from=<layout.js> out=<place>/blender/layout.json
 | `grid`, `grid_step` | The box in which live things can be, and the step at which the light in it is measured (half a metre) |
 | `env_at` | The point from which the reflections are drawn: the middle of the room at eye height |
 | `room` | The walls of the place, from the lowest to the highest corner, so that a shiny floor shows the window that stands beside it. Left out, the box of `grid` is used |
+| `room_round` | `True` for a round room. Half the width of `room` is then its radius, and reflections are worked out on a round wall |
+| `env_hides` | The groups left out of the picture of reflections, such as a model table that stands where the picture is drawn from |
+| `back`, `far` | How far away the picture outside is drawn, in metres. Left out, it is 90. It must be less than the reach of the cameras (300) |
 | `live` | The live things that must be there, for `check.py` |
 
 - Every shape is given a group with `g=`. A thing whose group is in no picture of light keeps its light at its corners.
@@ -84,6 +87,18 @@ nextPlace('./town/quay/web/');                    // the next level's place is f
 - A game's own lights do not shine on live things of the kit, and no light here throws a shadow. Do not add lights.
 - The finished colours come from the same table that Blender uses, so a colour in the browser is the colour in the still. `toneMapped` has no effect in such a scene. A thing that must keep an exact colour, such as a yellow button, belongs on the page or is checked in a picture.
 - Pages that open on the live site may not run WebAssembly, so the reader of packed shapes (`meshopt/decoder.js`, MIT licence) is the one written in plain JavaScript.
+
+## What is proved, and what is not (1 January 2027)
+
+The proof scene has been built, baked in two light states, loaded, measured and pictured. Speed, loading, file sizes, triangles, dots, the change from morning to night and a person walking through light and shade work. The mean difference from Cycles is between 2.5 and 3.5 parts in 100 (limit 6).
+
+Two measures still fail. Between 3 and 11 squares of 3,600 differ from Cycles by more than 15 parts in 100 (largest 19.9), and a few small baked shapes that no camera sees well are black. `proof/lantern/NOTES.md` gives every measure and the cause of each fault.
+
+- Reflections come from one all-round picture, drawn from `env_at`. A thing that stands close to a shiny surface is therefore reflected in slightly the wrong place, or not at all.
+- Coloured glass made by `kit.pane()` is drawn twice, so each coloured sheet costs one more piece.
+- Glass that came with a downloaded model is see-through only where its own picture or its transmission says so. Look at each such model in a picture.
+- The share of the key light is baked as a picture of its own for each set marked `flat`. Where the gloss of the sun or the moon falls is known there and is estimated everywhere else.
+- `prepare.py` turns a triangle that is seen only from behind and doubles one that is seen from both sides, so a thin sheet in a model needs no thickness.
 
 ## The files
 

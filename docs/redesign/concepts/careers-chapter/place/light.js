@@ -7,6 +7,8 @@ import { THREE } from '../../level-kit/stage.js';
 
 // how many lamps of a place also shine on live things
 const LAMPS = 4;
+// the most light that a bulb seen in a window gives, before the glass takes all but about a twentieth of it
+const BULB = 30;
 
 /** What two baked light states and the mix between them are called in every shader of a place. */
 function makeUniforms() {
@@ -24,9 +26,13 @@ function makeUniforms() {
     lampAt: v(Array.from({ length: LAMPS }, () => new THREE.Vector3())),
     lampTo: v(Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -1, 0, -2))),
     lampColour: v(Array.from({ length: LAMPS }, () => new THREE.Color(0))),
+    // how large the bulb of each lamp is; 0 for a light that has no bulb to be seen in a window
+    lampSize: v(new Array(LAMPS).fill(0)),
     shine: v(1),
     // the room whose walls are reflected, and the point from which its reflections were drawn
     roomAt: v(new THREE.Vector3()), roomLow: v(new THREE.Vector3()), roomHigh: v(new THREE.Vector3(1, 1, 1)),
+    // 0, or for a room with a round wall the distance from its middle to the wall
+    roomRound: v(0),
   };
 }
 
@@ -69,21 +75,62 @@ Air airAt(vec3 at, vec3 n) {
  * a floor shows the window that stands beside it, and not the one that the middle of the room would see in that direction.
  */
 const TURNED = /reflectVec\s*=\s*inverseTransformDirection\(\s*reflectVec\s*,\s*viewMatrix\s*\)\s*;/;
-if (!TURNED.test(THREE.ShaderChunk.envmap_physical_pars_fragment)) {
+const READ = /textureCubeUV\(\s*envMap\s*,\s*envMapRotation\s*\*\s*reflectVec\s*,\s*roughness\s*\)/;
+if (!TURNED.test(THREE.ShaderChunk.envmap_physical_pars_fragment) || !READ.test(THREE.ShaderChunk.envmap_physical_pars_fragment)) {
   throw new Error('place: this version of three.js reads its reflections in another way; light.js must be changed to match');
 }
 const ROOM_SHINE = `uniform vec3 roomAt, roomLow, roomHigh;
+uniform float roomRound;
 ${THREE.ShaderChunk.envmap_physical_pars_fragment.replace(TURNED, (line) => `${line}
   vec3 spot = clamp(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, roomLow + 0.01, roomHigh - 0.01);
   vec3 wall = max((roomHigh - spot) / reflectVec, (roomLow - spot) / reflectVec);
-  reflectVec = normalize(spot + reflectVec * min(min(wall.x, wall.y), wall.z) - roomAt);`)}`;
+  float toWall = min(wall.x, wall.z);
+  if (roomRound > 0.0) {
+    // where the line meets a round wall, seen from above
+    vec2 off = spot.xz - (roomLow.xz + roomHigh.xz) * 0.5;
+    off *= min(1.0, (roomRound - 0.01) / max(length(off), 1e-4));
+    float a = max(dot(reflectVec.xz, reflectVec.xz), 1e-6);
+    float b = dot(off, reflectVec.xz);
+    toWall = (-b + sqrt(b * b - a * (dot(off, off) - roomRound * roomRound))) / a;
+  }
+  float toHit = min(toWall, wall.y);
+  reflectVec = spot + reflectVec * toHit - roomAt;
+  // a dull surface close to a wall shows a small part of it, and the picture was drawn from further away, so there it must be read less dull
+  float roughHere = roughness * clamp(toHit / length(reflectVec), 0.2, 1.0);
+  reflectVec = normalize(reflectVec);`).replace(READ, 'textureCubeUV(envMap, envMapRotation * reflectVec, roughHere)')}`;
 
 /** Gives a shader the reflections of the room that stands round it. place.js uses it for glass too. */
 export function shineOfRoom(shader, u) {
-  for (const name of ['roomAt', 'roomLow', 'roomHigh']) {
+  for (const name of ['roomAt', 'roomLow', 'roomHigh', 'roomRound']) {
     shader.uniforms[name] = u[name];
   }
   shader.fragmentShader = shader.fragmentShader.replace('#include <envmap_physical_pars_fragment>', ROOM_SHINE);
+}
+
+/**
+ * The bulbs of the lamps in a sheet of glass. They stand in the room and not on its wall, so the picture of the room cannot show them in the right
+ * place. bulbs(way) is the light that comes from that direction.
+ */
+export function bulbsInGlass(shader, u) {
+  for (const name of ['lampAt', 'lampColour', 'lampSize']) {
+    shader.uniforms[name] = u[name];
+  }
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+    uniform vec3 lampAt[${LAMPS}], lampColour[${LAMPS}];
+    uniform float lampSize[${LAMPS}];
+    vec3 bulbs(vec3 from, vec3 way) {
+      vec3 sum = vec3(0.0);
+      for (int i = 0; i < ${LAMPS}; i++) {
+        vec3 to = lampAt[i] - from;
+        float along = dot(to, way);
+        if (lampSize[i] > 0.0 && along > 0.0) {
+          float beside = length(to - way * along) / lampSize[i];
+          sum += lampColour[i] * RECIPROCAL_PI / (lampSize[i] * lampSize[i]) * (1.0 - smoothstep(0.85, 1.15, beside));
+        }
+      }
+      // bright enough to be white in the glass, and not so bright that it glows there
+      return min(sum, vec3(${BULB.toFixed(1)}));
+    }`);
 }
 
 /** The matched light of a live thing. It takes the place of the lights of three.js. */
@@ -123,7 +170,7 @@ vec3 clearcoatRadiance = vec3(0.0);`;
 const dimShine = (fixed) => `
 #include <lights_fragment_maps>
 // a thing in a corner still sees the bright windows, so the reflection fades less than the light does, and least on metal
-float dim = shine * clamp(sqrt(around / shineRef), mix(0.45, 0.65, metalnessFactor), 1.0);
+float dim = shine * clamp(pow(around / shineRef, 0.75),mix(0.15, 0.35, metalnessFactor), 1.0);
 radiance *= dim;
 clearcoatRadiance *= dim;
 iblIrradiance = vec3(0.0);
@@ -144,7 +191,7 @@ vWorld = (modelMatrix * placeWorld).xyz;`;
 // ---- the two kinds of surface ------------------------------------------------------------------------------------------------------------
 
 /** A fixed surface: its colour times its baked light, and the place reflected in it. */
-export function fixedSurface(material, u, { corners = false, paint = false, relief = false }) {
+export function fixedSurface(material, u, { corners = false, paint = false, relief = false, keyed = false }) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
     shineOfRoom(shader, u);
@@ -159,6 +206,7 @@ export function fixedSurface(material, u, { corners = false, paint = false, reli
       .replace('#include <common>', `#include <common>
         uniform float mixK, shine, shineRef; uniform vec2 openA, openB; uniform vec3 keyFrom, keyColour;
         ${corners ? 'varying vec3 vLightA, vLightB;' : 'uniform sampler2D lightA, lightB; varying vec2 vLuv;'}
+        ${keyed ? 'uniform sampler2D keyA, keyB;' : ''}
         ${paint ? 'varying vec3 vPaint, vSurface;' : ''}
         ${OPEN}`)
       .replace('#include <lights_fragment_begin>', `
@@ -174,16 +222,29 @@ export function fixedSurface(material, u, { corners = false, paint = false, reli
         // the gloss of the sun or the moon. It falls where the baked light is as strong as that light alone would make it, so a shadow has none
         vec3 keyView = normalize((viewMatrix * vec4(keyFrom, 0.0)).xyz);
         vec3 keyFull = keyColour * max(dot(normalize(vNormal) * faceDirection, keyView), 0.0) * RECIPROCAL_PI;
+        ${keyed ? `
+        // the floor has a picture of where that light falls
+        float keyShare = mix(texture2D(keyA, vLuv).r, texture2D(keyB, vLuv).r, mixK);` : `
         float keyShare = smoothstep(0.55, 0.95, dot(baked, vec3(0.3333)) / max(dot(keyFull, vec3(0.3333)), 1e-4)) * step(1e-3, dot(keyFull, vec3(1.0)));
+        // in a state whose lamps are as strong as its moon this cannot be told from the baked light, and then no gloss is drawn at all
+        keyShare *= smoothstep(1.5, 3.0, dot(keyColour, vec3(0.3333)) * RECIPROCAL_PI / shineRef);`}
         if (keyShare > 0.0) {
           IncidentLight directLight;
           directLight.visible = true;
           directLight.direction = keyView;
-          // less than the whole of it: measured against Cycles, whose sun has a width and whose floor has a finer grain
-          directLight.color = keyColour * keyShare * 0.4;
+          directLight.color = keyColour * keyShare;
+          // measured against Cycles, whose sun has a width and whose floor has a finer grain: the gloss lies wider and is less bright in its middle
+          float roughBefore = material.roughness;
+          material.roughness = min(1.0, roughBefore + 0.02 * (1.0 - metalnessFactor));
           vec3 diffuseBefore = reflectedLight.directDiffuse;
           RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
           reflectedLight.directDiffuse = diffuseBefore;
+          // it is held down softly, so that it is white and does not glow over the shadows beside it: only lamps and screens glow
+          reflectedLight.directSpecular /= 1.0 + reflectedLight.directSpecular / 2.6;
+          #ifdef USE_CLEARCOAT
+            clearcoatSpecularDirect /= 1.0 + clearcoatSpecularDirect / 2.6;
+          #endif
+          material.roughness = roughBefore;
         }
         vec3 iblIrradiance = vec3(0.0);
         vec3 irradiance = baked * PI;
@@ -193,7 +254,7 @@ export function fixedSurface(material, u, { corners = false, paint = false, reli
       .replace('#include <lights_fragment_maps>', dimShine(true));
     paintAndRelief(shader, paint, relief);
   };
-  material.customProgramCacheKey = () => `place fixed ${corners} ${paint} ${relief}`;
+  material.customProgramCacheKey = () => `place fixed ${corners} ${paint} ${relief} ${keyed}`;
   return material;
 }
 
@@ -310,6 +371,7 @@ export class Light {
     u.roomAt.value.fromArray(room.at);
     u.roomLow.value.fromArray(room.low);
     u.roomHigh.value.fromArray(room.high);
+    u.roomRound.value = room.round ? (room.high[0] - room.low[0]) / 2 : 0;
     this.mix(a, b, k);
   }
 
@@ -342,6 +404,7 @@ export class Light {
         c.add(new THREE.Color(...lb.colour).multiplyScalar(lb.power * k));
       }
       u.lampAt.value[i].fromArray(lamp.at);
+      u.lampSize.value[i] = lamp.kind === 'point' ? lamp.size || 0 : 0;
       if (lamp.kind === 'spot') {
         u.lampTo.value[i].set(...lamp.toward, Math.cos(lamp.angle));
       } else {

@@ -16,7 +16,7 @@
 //   nextPlace(url)          begins to fetch the next level's place while the child plays this one
 import { THREE } from '../../level-kit/stage.js';
 import { setLook } from '../shell/look.js';
-import { Light, fixedSurface, shineOfRoom } from './light.js';
+import { Light, bulbsInGlass, fixedSurface, shineOfRoom } from './light.js';
 import { airPicture, getJson, getLight, getPicture, getShapes } from './read.js';
 
 const HERE = new URL('.', import.meta.url);
@@ -60,9 +60,12 @@ async function fetchState(url, row, name) {
   if (!s.ready) {
     s.ready = (async () => {
       const light = {};
-      const jobs = Object.entries(s.light).map(async ([set, { file, flat }]) => {
+      const jobs = Object.entries(s.light).map(async ([set, { file, flat, key }]) => {
         // many narrow shapes lie side by side in a picture of light, and smaller copies of it would mix one shape's light with the next one's
         light[set] = await getPicture(url + file, { sharp: flat ? 4 : 1, small: !!flat });
+        if (key) {
+          light[`${set}-key`] = await getPicture(url + key, { sharp: 4 });
+        }
       });
       jobs.push(getPicture(url + s.env.file, { small: false }).then((t) => { t.wrapS = THREE.RepeatWrapping; s.envPicture = t; }));
       if (s.back) {
@@ -150,8 +153,55 @@ class Place {
       return;
     }
     mesh.matrixAutoUpdate = false;
-    mesh.renderOrder = kind === 'glass' ? 3 : 0;
+    const row = this.row.materials[mat] || {};
+    mesh.renderOrder = kind === 'glass' || row.veil ? 3 : 0;
     this.scene.add(mesh);
+    if (kind === 'picture' && row.shine) {
+      // a surface that gives its own light still shines: water shows the windows
+      const shine = new THREE.Mesh(geometry, this.glass({ tint: [1, 1, 1], body: 0, shine: row.shine }));
+      shine.name = `${piece.name} shine`;
+      shine.matrixAutoUpdate = false;
+      shine.renderOrder = 1;
+      this.scene.add(shine);
+    }
+    if (kind === 'glass') {
+      const { tint, body } = this.row.materials[mat];
+      if (Math.max(...tint) - Math.min(...tint) > 0.05) {
+        // coloured glass is drawn twice: first it colours what is behind it, and then it shines
+        const colour = new THREE.Mesh(geometry, this.stain(tint, body));
+        colour.name = `${piece.name} colour`;
+        colour.matrixAutoUpdate = false;
+        colour.renderOrder = 2;
+        this.scene.add(colour);
+      }
+    }
+  }
+
+  /** The colour that a sheet of coloured glass gives to what is seen through it. */
+  stain(tint, body) {
+    return new THREE.ShaderMaterial({
+      uniforms: { tint: { value: new THREE.Vector3(...tint) } },
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      blending: THREE.MultiplyBlending,
+      vertexShader: `
+        varying vec3 vN, vV;
+        void main() {
+          vec4 v = modelViewMatrix * vec4(position, 1.0);
+          vN = normalMatrix * normal;
+          vV = -v.xyz;
+          gl_Position = projectionMatrix * v;
+        }`,
+      fragmentShader: `
+        uniform vec3 tint;
+        varying vec3 vN, vV;
+        void main() {
+          float side = 1.0 - abs(dot(normalize(vN), normalize(vV)));
+          float back = min(1.0, (0.04 + 0.96 * pow(side, 5.0)) * 1.4 + ${body.toFixed(3)});
+          gl_FragColor = vec4(tint * (1.0 - back), 1.0);
+        }`,
+    });
   }
 
   /** A surface with a photograph, or one in plain colours. */
@@ -180,7 +230,12 @@ class Place {
         m.emissiveMap = this.pictures[row.glow[0]];
         m.emissiveIntensity = row.glow[1];
       }
-      if (row.cut) {
+      if (row.veil) {
+        // the glass of a lamp: laid over what stands behind it
+        m.transparent = true;
+        m.depthWrite = false;
+        m.side = THREE.DoubleSide;
+      } else if (row.cut) {
         m.alphaTest = 0.5;
         m.side = THREE.DoubleSide;
       }
@@ -190,9 +245,10 @@ class Place {
     }
     const corners = set === 'corners';
     const u = { ...this.light.u, openA: { value: new THREE.Vector2() }, openB: { value: new THREE.Vector2() } };
-    if (!corners) {
-      u.lightA = { value: null };
-      u.lightB = { value: null };
+    // the floor has a picture of where the sun or the moon falls, for its gloss
+    const keyed = !corners && Object.values(this.states).every((s) => s.light[set].key);
+    for (const wanted of corners ? [] : keyed ? ['lightA', 'lightB', 'keyA', 'keyB'] : ['lightA', 'lightB']) {
+      u[wanted] = { value: null };
     }
     const name = geometryName(set, mat, kind);
     this.changing.push((a, b) => {
@@ -204,9 +260,13 @@ class Place {
       } else {
         u.lightA.value = a.pictures[set];
         u.lightB.value = b.pictures[set];
+        if (keyed) {
+          u.keyA.value = a.pictures[`${set}-key`];
+          u.keyB.value = b.pictures[`${set}-key`];
+        }
       }
     });
-    return fixedSurface(m, u, { corners, paint, relief: !!row.relief });
+    return fixedSurface(m, u, { corners, paint, relief: !!row.relief, keyed });
   }
 
   /** A thing that gives its own light: a lamp's bulb in one colour, or a surface with a picture of its own light. */
@@ -251,13 +311,20 @@ class Place {
     });
   }
 
-  /** A pane: clear from the front, a mirror from the side. */
-  glass({ tint, body }) {
-    const m = new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.03, transparent: true, depthWrite: false });
+  /** A pane: clear from the front, a mirror from the side. shine is [roughness, coat] of a surface that only adds its reflections. */
+  glass({ tint, body, shine }) {
+    const m = new THREE.MeshStandardMaterial({
+      color: '#ffffff', metalness: 1, roughness: shine ? shine[0] : 0.03, transparent: true, depthWrite: false, polygonOffset: !!shine, polygonOffsetFactor: -1,
+    });
     m.premultipliedAlpha = true;
+    // stain() has already darkened what is behind coloured glass, so this pass only adds to it
     const clear = (tint[0] + tint[1] + tint[2]) / 3;
+    const stained = !!shine || Math.max(...tint) - Math.min(...tint) > 0.05;
+    // a pane has two faces, so it throws back more than one face does
+    const faces = shine ? 1 + shine[1] : 1.4;
     m.onBeforeCompile = (shader) => {
       shineOfRoom(shader, this.light.u);
+      bulbsInGlass(shader, this.light.u);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <lights_fragment_begin>', `
           vec3 geometryPosition = -vViewPosition;
@@ -270,11 +337,13 @@ class Place {
           vec3 clearcoatRadiance = vec3(0.0);`)
         .replace('#include <opaque_fragment>', `
           float side = 1.0 - abs(dot(normal, normalize(vViewPosition)));
-          float back = min(1.0, (0.04 + 0.96 * pow(side, 5.0)) * 1.4 + ${body.toFixed(3)});
-          gl_FragColor = vec4(outgoingLight * back, 1.0 - (1.0 - back) * ${clear.toFixed(3)});`)
+          float back = min(1.0, (0.04 + 0.96 * pow(side, 5.0)) * ${faces.toFixed(3)} + ${body.toFixed(3)});
+          vec3 off = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
+          outgoingLight += bulbs(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, off);
+          gl_FragColor = vec4(outgoingLight * back, ${stained ? '0.0' : `1.0 - (1.0 - back) * ${clear.toFixed(3)}`});`)
         .replace('#include <premultiplied_alpha_fragment>', '');
     };
-    m.customProgramCacheKey = () => `place glass ${clear} ${body}`;
+    m.customProgramCacheKey = () => `place glass ${clear} ${body} ${faces} ${stained}`;
     return m;
   }
 
@@ -338,9 +407,10 @@ class Place {
     if (!this.row.back) {
       return;
     }
-    const { at, lon, lat } = this.row.back;
+    // far is how many metres away the nearest large thing outside stands. It sets how much the view moves when the camera moves
+    const { at, lon, lat, far = 90 } = this.row.back;
     const rad = Math.PI / 180;
-    const [nx, ny, far] = [48, 24, 90];
+    const [nx, ny] = [48, 24];
     const g = new THREE.PlaneGeometry(1, 1, nx, ny);
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
