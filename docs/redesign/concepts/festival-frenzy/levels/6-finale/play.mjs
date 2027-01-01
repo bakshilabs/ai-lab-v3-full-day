@@ -6,6 +6,7 @@
 //   NODE_PATH=... node <this folder>/play.mjs seg-1 --seg show,debrief,q1,farewell      the three pieces of the joined game, each alone (q1: the questions alone)
 // The first word is the new folder under pictures/ (a new run always writes to a new folder). It serves docs/redesign itself on port 8907 (or 8903, or
 // any free port) and stops the server at the end. Each record is put on the device before the level opens, in a fresh browser context.
+// --port=N gives another port to try first; --no-glow leaves the glow out, for a machine with no graphics card.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 import { READY, STEPS, TIP_WREN } from './words.js';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
@@ -13,7 +14,7 @@ const folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 async function listen(port) { return new Promise((res) => { const bad = () => res(false); srv.once('error', bad); srv.listen(port, () => { srv.off('error', bad); res(true); }); }); }
-let PORT = 8907; if (!(await listen(8907))) { PORT = 8903; if (!(await listen(8903))) { await listen(0); PORT = srv.address().port; } }
+const ASKED = +((process.argv.find((a) => a.startsWith('--port=')) || '--port=8907').slice(7)); let PORT = ASKED; if (!(await listen(ASKED))) { PORT = 8903; if (!(await listen(8903))) { await listen(0); PORT = srv.address().port; } }
 console.log('serving on port', PORT);
 
 const args = process.argv.slice(2), run = args[0] && !args[0].startsWith('--') ? args.shift() : `run-${Date.now()}`;
@@ -45,8 +46,9 @@ const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--autoplay-p
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function open(R, q = '') { const ctx = await b.newContext({ viewport: { width: W, height: H } });
   await ctx.addInitScript(({ rec, steps, d }) => { try { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.clear(); if (rec) localStorage.setItem('festival.v1', JSON.stringify(rec)); localStorage.setItem('festival.game.v1', JSON.stringify(steps)); if (d) localStorage.setItem('festival.discovery.v1', JSON.stringify(d)); } catch (e) { /* nothing */ } }, { rec: R.rec, steps: R.steps, d: R.disc });
-  const p = await ctx.newPage(); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (/needs both a why and a clue/.test(m.text())) return; if (m.type() === 'error' || m.type() === 'warning') console.log('CON', m.type(), m.text().slice(0, 300)); if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) errors++; });
-  await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on${R.q}${q}`); await p.waitForFunction(() => window.fest && (document.querySelector('#say p') || document.querySelector('.dq-q')), null, { timeout: 120000 }); await sleep(1500); return p; }
+  const p = await ctx.newPage(); p.setDefaultTimeout(300000);   /* a slow page is not a fault */
+  p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (/needs both a why and a clue/.test(m.text())) return; if (m.type() === 'error' || m.type() === 'warning') console.log('CON', m.type(), m.text().slice(0, 300)); if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) errors++; });
+  await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=${process.argv.includes('--no-glow') ? 'off' : 'on'}${R.q}${q}`); await p.waitForFunction(() => window.fest && (document.querySelector('#say p') || document.querySelector('.dq-q')), null, { timeout: 120000 }); await sleep(1500); return p; }
 async function shot(p, name) { n++; const file = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file);
   const words = await p.evaluate(() => document.querySelector('#say') ? document.querySelector('#say').innerText.replace(/\s+/g, ' ') : ''); console.log(path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB', '|', words.slice(0, 170)); }
 const until = async (p, fn, arg, ms = 180000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });
@@ -59,7 +61,8 @@ async function playOne(name, R, seg = '') { console.log(`\n== ${name}${seg ? ` (
   console.log('   facts', JSON.stringify(await p.evaluate(() => { const f = window.fest.facts(); return { played: f.played, asked: f.asked, look: f.look, emblem: f.emblem, ready: f.ready }; })));
   await shot(p, `${name}-start`);
   // steps 1 and 2: Marlo's button and the light show
-  if (does('show')) { await at(p, (await T(p)).launch, 'Marlo’s button'); await sleep(3200); await shot(p, `${name}-show-drawing`);
+  if (does('show')) { for (let i = 0; i < 3; i++) { await p.waitForFunction((k) => window.fest.switches().thrown > k || (!!window.fest.targets().launch && !window.fest.busy), i, { timeout: 180000 }); if (await p.evaluate((k) => window.fest.switches().thrown > k, i)) continue;   /* three switches, and Marlo throws one himself after six seconds */
+      await at(p, (await T(p)).launch, `switch ${i + 1} of Marlo’s box`); await p.waitForFunction((k) => window.fest.switches().thrown > k, i, { timeout: 180000 }); } await sleep(3200); await shot(p, `${name}-show-drawing`);
   await until(p, () => window.fest.step === 'show' && window.fest.busy && document.querySelector('.ff-banner') === null, null, 3000).catch(() => {});
   await stepIs(p, /^show-done$/); await sleep(900); await shot(p, `${name}-show-done`); const m = await p.evaluate(() => window.fest.measure()); console.log('   the emblem is whole in the picture:', m.inside); if (!m.inside) { errors++; console.log('   FAULT the emblem is cut off'); }
   await at(p, (await T(p)).goOn, 'Go on'); if (seg) { await p.context().close(); return; } }

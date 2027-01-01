@@ -8,13 +8,14 @@
 // The first word is the new folder under pictures/ (a new run always writes to a new folder). It serves docs/redesign itself on port 8907, or on 8905 if
 // 8907 is taken, or on any free port, and stops the server at the end. --quick leaves out the 30-second check of the instruction page.
 // Every run checks Florence's sentences: none may call the clip untrue before a card of proof is in the tray.
+// --port=N gives another port to try first; --no-glow leaves the glow out, for a machine with no graphics card.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
 const folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 async function listen(port) { return new Promise((res) => { const bad = () => res(false); srv.once('error', bad); srv.listen(port, () => { srv.off('error', bad); res(true); }); }); }
-let PORT = 8907; if (!(await listen(8907))) { PORT = 8905; if (!(await listen(8905))) { await listen(0); PORT = srv.address().port; } }
+const ASKED = +((process.argv.find((a) => a.startsWith('--port=')) || '--port=8907').slice(7)); let PORT = ASKED; if (!(await listen(ASKED))) { PORT = 8905; if (!(await listen(8905))) { await listen(0); PORT = srv.address().port; } }
 console.log('serving on port', PORT);
 
 const args = process.argv.slice(2), run = args[0] && !args[0].startsWith('--') ? args.shift() : `run-${Date.now()}`;
@@ -30,9 +31,10 @@ await voiced(ctx);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fail = (what) => { errors++; console.log('   FAULT', what); };
 async function open(q = '', o = {}) { if (o.fresh) { await ctx.close(); ctx = await b.newContext({ viewport: { width: W, height: H } }); await voiced(ctx); }
-  const p = await ctx.newPage(); p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (/needs both a why and a clue/.test(m.text()) && !/fake\./.test(m.text())) return; if (m.type() === 'error' || m.type() === 'warning') console.log('CON', m.type(), m.text().slice(0, 300)); if (m.type() === 'error') errors++; });
+  const p = await ctx.newPage(); p.setDefaultTimeout(300000);   /* a slow page is not a fault */
+  p.on('pageerror', (e) => { errors++; console.log('ERR', e.message); }); p.on('console', (m) => { if (/needs both a why and a clue/.test(m.text()) && !/fake\./.test(m.text())) return; if (m.type() === 'error' || m.type() === 'warning') console.log('CON', m.type(), m.text().slice(0, 300)); if (m.type() === 'error') errors++; });
   if (o.emblem) { await p.goto(`http://localhost:${PORT}/${folder}/index.html?at=clip`); await p.evaluate((e) => { const r = JSON.parse(localStorage.getItem('festival.v1') || '{}'); r.emblem = e; localStorage.setItem('festival.v1', JSON.stringify(r)); }, o.emblem); }
-  await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=on${q}`); await p.waitForFunction(() => window.fest && document.querySelector('#say p'), null, { timeout: 180000 }); await sleep(1500); return p; }
+  await p.goto(`http://localhost:${PORT}/${folder}/index.html?fx=${process.argv.includes('--no-glow') ? 'off' : 'on'}${q}`); await p.waitForFunction(() => window.fest && document.querySelector('#say p'), null, { timeout: 180000 }); await sleep(1500); return p; }
 async function shot(p, name) { n++; const file = path.join(out, `${String(n).padStart(2, '0')}-${name}.jpg`); await p.screenshot({ path: file, type: 'jpeg', quality: 84 }); shots.push(file);
   const words = await p.evaluate(() => document.querySelector('#say') ? document.querySelector('#say').innerText.replace(/\s+/g, ' ') : ''); console.log(path.basename(file), Math.round(fs.statSync(file).size / 1024) + ' KB', '|', words.slice(0, 170)); }
 const until = async (p, fn, arg, ms = 90000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 });

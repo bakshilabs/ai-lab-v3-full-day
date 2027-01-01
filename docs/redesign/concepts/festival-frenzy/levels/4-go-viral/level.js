@@ -17,6 +17,7 @@ import { PLANS, stageOf } from '../../ground/tip.js';
 import { readField, writeField } from '../../ground/record.js';
 import { makeAlive, aliveLabel } from '../../ground/alive.js';
 import { snd, ambience } from '../../ground/fest-sound.js';
+import { heldBreath, bright } from '../../ground/tune.js';
 import { kindSvg } from '../../ground/signs.js';
 import { visitor, person } from '../../ground/folk.js';
 import { buildPlace, obstacles, places, buildRopes, buildFlock, CAM3, FIG3, WHO3, LH, SILVER, OTHERS } from './scene.js';
@@ -263,7 +264,7 @@ function setBusy(on) { S.busy = on; document.body.classList.toggle('locked', on)
 function tooEarly() { snd.tick(); if (S.busy && S.mode === 'count') sayNow(standing); }
 function clearResult() { if (!S.result) return; S.result = null; rounds.hidden = true; drawCounts(null); if (S.mode === 'desk') stand(S.plansAsked ? W.plans : W.desk1); drawHeld(); markNext(); }
 async function holdPlan() { if (S.busy) return tooEarly(); if (S.mode !== 'desk') return; pressed(); firstActed(); C.decisions++; closeWhy(); S.chosen = null; drawSlats();
-  if (flock.paused) togglePause(); const repeat = S.held > 0, d = copyDesk(D); S.mode = 'count'; setStep('hold'); setBusy(true); alive.testing(true); clearResult();
+  if (flock.paused) togglePause(); const repeat = S.held > 0, d = copyDesk(D); S.mode = 'count'; setStep('hold'); setBusy(true); heldBreath(); alive.testing(true); clearResult();
   stand(repeat ? [W.twice, W.counting] : [W.counting]); flock.setDesk(d); shout(d.megaphone);
   // the light dims one step towards dusk while the crowd settles
   const h0 = HOUR, h1 = Math.min(20.6, HOUR + 0.12); const sec = repeat ? 4 : 8; await tw(sec, (u) => { HOUR = h0 + (h1 - h0) * u; if (Math.floor(u * 20) !== Math.floor((u - 0.0001) * 20)) ground.setHour(HOUR); }); ground.setHour(HOUR);
@@ -278,7 +279,7 @@ async function holdPlan() { if (S.busy) return tooEarly(); if (S.mode !== 'desk'
 // the result, evidence first: the crowd where the plan put it, the three round pictures, then Florence's sentence, then the marks
 async function showResult(r, o = {}) { S.result = r; setStep('result'); drawCounts(null); await drawRounds(r); rounds.hidden = false; flock.cheer(`${stageOf('luna', D.lunaStage)}.in`, r.v.places.find((q) => q.place === 'luna').outside === 0);
   await wait(o.live ? 1.0 : 0.2); stand(r.say); await wait(o.live ? 0.9 : 0.1); drawCounts(r.marks);
-  if (r.outside === 0 && r.nobody === 0) chime(); else if (r.marks.includes('p')) snd.wah(); drawHeld(); }
+  if (r.outside === 0 && r.nobody === 0) { chime(); bright(); } else if (r.marks.includes('p')) snd.wah(); drawHeld(); }
 
 // ---- the three round pictures: close views of Luna Loop's stage, a fan with a silver armband and the juggler at the Skipping Square ----------------
 const close = { folk: [0, 1, 2, 3].map((i) => visitor(R, i + 40, { band: false })), fan: visitor(R, 77, { band: SILVER }), steward: person(R, { k: 0.95, skin: '#d9a679', hair: '#2a1d14', style: 'short', shirt: '#2f5fb8', legs: '#2b3a55', shoes: '#2a2a33', vest: 'crew', band: false }) };

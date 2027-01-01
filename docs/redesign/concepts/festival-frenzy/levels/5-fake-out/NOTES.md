@@ -28,3 +28,7 @@ Every play also checks that Florence never calls the clip untrue before a card o
 - Florence's band keeps the step 14 sentence while the hour plays, and "Stop here" has no words for playing on (game/NEW-WORDS.md).
 - The rule board is not hung on Tip's home post at the end; it is taken away.
 - Smooth movement and sound have not been judged; the pictures cannot show them.
+
+## The engagement round (1 January 2027)
+
+The stamp can be held (FF-4). A plain click posts the notice 0.6 seconds later than before. The whole account is in `../../game/ENGAGE-NOTES.md`. The play script takes `--port=N`, waits up to five minutes for a slow page, and takes `--no-glow` for a machine without a graphics card.

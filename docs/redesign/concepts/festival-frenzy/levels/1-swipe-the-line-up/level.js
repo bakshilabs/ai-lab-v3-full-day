@@ -24,6 +24,11 @@ import { whyCard } from '../../ground/why.js';
 import { kindSvg, flagSvg } from '../../ground/signs.js';
 import { M, cyl, group } from '../../ground/mats.js';
 import { dressing, DOOR_STEP } from './wings.js';
+import { buildCrowd } from '../../ground/crowd.js';
+import { heldBreath, bright } from '../../ground/tune.js';   // this also gives the level's own speed to the shared pieces of ../../../engage/
+import { carry3d } from '../../../engage/carry.js';
+import { reduced } from '../../../engage/base.js';
+import { sfx } from '../../../engage/sound.js';
 
 const PART = 'lineup', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 setPlace({ number: 7, town: 'Festival Frenzy', level: 'Pick the Line-up', label: '' });
@@ -143,16 +148,33 @@ function layout() {   // the fixed places of the overlay, from the camera; calle
   for (const b of [bNot, bMore]) b.style.top = `${y}px`; bAgain.style.top = `${y + 6}px`;
   const [ox, oy] = scr(new THREE.Vector3(-11.9, 3.75, 23.45)); lblNext.style.left = `${ox}px`; lblNext.style.top = `${oy}px`;
   const [dx, dy] = scr(new THREE.Vector3(-12.5, 4.45, 17.1)); /* above the flags the figures hold on the step */ lblDoor.style.left = `${dx}px`; lblDoor.style.top = `${dy}px`; }
-new ResizeObserver(() => requestAnimationFrame(layout)).observe(view);
+new ResizeObserver(() => requestAnimationFrame(() => { layout(); placeCrowd(); })).observe(view);
+
+// ---- the front of the crowd (engagement round, FF-2): two rows of heads and shoulders along the bottom of the picture, between Marlo and Tip's jars. They are
+// small figures close to the camera, set so that their heads begin just below the two buttons and the shelf of actions covers them from the chest down -----------
+const CROWD = [{ x: -3.75, z0: 21.75, z1: 18.84, n: 16, k: 0.3, top: 5 }, { x: -3.35, z0: 21.4, z1: 18.92, n: 14, k: 0.3, top: 16 }];
+const front = CROWD.map((c, q) => { const g = group(R), figs = Array.from({ length: c.n }, (_, i) => ({ kind: 'stand', row: 1 - q, x: c.x, z: c.z0 + (c.z1 - c.z0) * (i + (q ? 0.5 : 0)) / (c.n - 1), h: -Math.PI / 2, k: 1, c: (i * 5 + q * 3) % 12 }));
+  const m = buildCrowd(g, { n: c.n, figs }, { THREE, scale: c.k, hair: true }); return { g, m, c }; });
+const crowd = { lean: (d) => front.forEach((f) => f.m.lean(d)), clap: () => front.forEach((f) => f.m.clap()), tick: (t, dt) => front.forEach((f) => f.m.tick(t, dt)) };
+// the height of each row is found from the screen, so that it is right at every size of window: the top of its heads, `top` pixels below the buttons
+function placeCrowd() { if (!view.clientHeight) return; cam.updateMatrixWorld(); const [, ry] = scr(new THREE.Vector3(-4.75, 1.1, 19.5)), under = Math.min(ry - 32, view.clientHeight - 56 - 76) + 68;
+  for (const f of front) { let lo = -2, hi = 3; for (let i = 0; i < 30; i++) { const y = (lo + hi) / 2; if (scr(new THREE.Vector3(f.c.x, y, 19.5))[1] > under + f.c.top) lo = y; else hi = y; } f.g.position.y = lo - 1.57 * f.c.k; } }
+{ const hit = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 3.4), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(CROWD[0].x + 0.2, 1.3 * CROWD[0].k, 19.9); front[0].g.add(hit); const who = { hit, poke: () => crowd.clap() }; hit.userData.who = who; alive.add(who, 'visitor'); }
 
 // ---- the actors: performers that walk, wait in the line, perform on the turntable and leave -------------------------------------------------
 const walkers = new Set();
+// acts that the child is flinging: arms up, a laughing face, and a lean (engagement round, FF-1). Read after the act's own movement, which goes on underneath.
+// The arms go up beside the head and never across the face. j: { arms 0 to 1, lean (radians, the top of the body towards the act's own right), heels 0 to 1, wave }
+const joys = new Map();
+function joyTick(a, j, t) { for (const [i, p] of a.perf.people.entries()) { const w = Math.sin(t * 13 + i) * 0.16; if (['dive', 'climb'].includes(a.perf.act)) { p.root.position.x = 0; p.root.position.y = 0; }
+    p.LA.g.rotation.x = p.RA.g.rotation.x = -0.25; p.LA.g.rotation.z = -(0.6 + 2.0 * j.arms) - w; p.RA.g.rotation.z = j.wave ? 2.5 + Math.sin(t * 14) * 0.45 : 0.6 + 2.0 * j.arms + w; if (j.wave) p.LA.g.rotation.z = -0.5;
+    p.body.rotation.z = j.lean; p.L.rotation.x = -0.45 * j.heels; p.R.rotation.x = -0.3 * j.heels; } }
 function makeActor(id, at, face) { const perf = performer(R, A[id].act); perf.g.position.copy(at); perf.g.rotation.y = face ?? toEye(at.x, at.z); const a = { id, kind: kindOf(id), perf, flag: null, stand: null, walk: 0, t: 0, again: 0, stayed: false, ready: false };
   if (A[id].act === 'climb') { const f = dress.holds(); perf.g.add(f); f.position.set(0, 0, -0.42); }   // the climber brings the hand-hold frame
   for (const p of perf.people) alive.add(p, 'performer', { sound: a.kind }); return a; }
 const holdFlag = (a, on) => { if (on && !a.flag) { a.flag = kindFlag(a.perf.g, a.kind, 3.05, 0.6); a.flag.position.set(0.62, 0, 0.12); } if (!on && a.flag) { a.perf.g.remove(a.flag); a.flag = null; } };
 const addStand = (a) => { if (a.stand) return; a.stand = dress.stand(); a.perf.g.add(a.stand); a.stand.position.y = -0.1; };
-const dropActor = (a) => { if (!a) return; R.remove(a.perf.g); walkers.delete(a); };
+const dropActor = (a) => { if (!a) return; R.remove(a.perf.g); walkers.delete(a); joys.delete(a); };
 // walk an actor along points [x, y, z] at a pace in units a second; bobs and swings its legs, faces where it goes
 async function walkTo(a, pts, pace = 2.4) { const me = runN; const g = a.perf.g; walkers.add(a);
   for (const p of pts) { const from = g.position.clone(), to = new THREE.Vector3(...p), d = from.distanceTo(to); if (d < 0.01) continue; const want = Math.atan2(to.x - from.x, to.z - from.z);
@@ -229,7 +251,7 @@ const pageXY = ([x, y]) => { const r = view.getBoundingClientRect(); return [r.l
 function snap() { return { jars: { ...S.jars }, i1: S.i1, n2: S.n2, shown: S.shown.slice(), cur: S.cur ? { id: S.cur.id, again: S.cur.again, stayed: S.cur.stayed, t: S.cur.t } : null, called: S.called }; }
 
 // ---- the child's actions -------------------------------------------------------------------------------------------------------------------
-async function decide(did, how, dx = 0) {
+async function decide(did, how, dx = 0, speed = 0) {
   const a = S.cur; if (!a || !a.ready || !(S.phase === 'play' || S.phase === 'try') || S.whyOpen) return;
   if (did === 'again' && (a.again >= 2 || S.phase === 'try')) return;
   pressed(); C.decisions++; firstActed(); const inPage = S.phase === 'try';
@@ -238,8 +260,8 @@ async function decide(did, how, dx = 0) {
   S.actions.push(act); S.undo = true; token(act);
   if (did === 'again') { a.again++; a.perf.perform(); snd.kind(a.kind); showRail(); await flyIn(a.kind, actPx(a), 1); await afterSignal(act); if (S.round === 2) refreshLine(); return; }
   // more or not: the act leaves to the right or to the left
-  S.phase = inPage ? 'try-done' : 'busy'; busyFrom(); S.cur = null; a.ready = false; eyeMark.hidden = true; showRail(); setSocket(null); lblFling.hidden = true;
-  const from = actPx(a); act.actor = a; leave(a, did);   // the act walks off by itself while the marbles fly and the next act comes on
+  S.phase = inPage ? 'try-done' : 'busy'; busyFrom(); S.cur = null; a.ready = false; eyeMark.hidden = true; showRail(); setSocket(null); lblFling.hidden = true; crowd.lean(0); crowd.clap();
+  const from = actPx(a); act.actor = a; if (how === 'fling') flung(a, did, speed); else leave(a, did);   // the act walks off by itself while the marbles fly and the next act comes on
   if (did === 'more') await flyIn(a.kind, from, 2); else if (!act.wasEmpty) await hopOut(a.kind); else await wait(0.5);
   if (S.round === 1) S.i1++; else S.n2++;
   if (inPage) { S.pending = act; return; }
@@ -250,6 +272,16 @@ async function leave(a, did) { const me = runN, g = a.perf.g; snd.whoosh();
   if (did === 'more') { for (const p of a.perf.people) p.feel('grin'); await tw(0.45, (k) => { for (const p of a.perf.people) p.body.rotation.x = Math.sin(k * Math.PI) * 0.55; }); if (me !== runN) return; await walkTo(a, exitRight, 3.6); }
   else { for (const p of a.perf.people) { p.feel('smile'); p.wave(1.0); } await tw(0.5, (k) => { for (const p of a.perf.people) { p.LA.g.rotation.z = Math.sin(k * Math.PI) * 0.9; } }); if (me !== runN) return; await walkTo(a, exitLeft, 3.4); }
   if (me === runN) dropActor(a); }
+// a flung act (FF-1): how hard the child let go chooses how it leaves and nothing else. Below 600 pixels a second it slides off on its heels; at or above that it
+// leaves in a low arc. At the edge of the stage it waves once, and then walks off by the same way as an act that was sent with a button
+const HARD = 600;
+async function flung(a, did, speed) { const me = runN, g = a.perf.g, side = did === 'more' ? 1 : -1, hard = speed >= HARD, from = g.position.clone(), to = new THREE.Vector3(-6.9, STAND.y, STAND.z - side * 2.1), j = { arms: 1, lean: 0, heels: 0, wave: false };
+  g.rotation.y = Math.PI / 2; for (const p of a.perf.people) p.feel('grin'); joys.set(a, j); if (hard) sfx('whoosh'); else snd.whoosh(); last.exit = hard ? 'arc' : 'slide'; const calm = reduced();
+  await tw(hard ? 0.5 : 0.6, (k) => { const e = hard ? k : 1 - (1 - k) * (1 - k); g.position.lerpVectors(from, to, e); g.position.y = to.y + (from.y - to.y) * (1 - e) + (hard && !calm ? Math.sin(k * Math.PI) * 0.55 : 0);
+    const s = Math.sin(Math.min(1, k * 1.25) * Math.PI); j.lean = calm ? 0 : (hard ? -0.3 : 0.3) * side * s; j.heels = calm ? 0 : hard ? -s : s; });
+  if (me !== runN) return; if (hard && !calm) sfx('knock', { gain: 0.6 }); j.lean = j.heels = 0; j.wave = true; await wait(0.75); if (me !== runN) return; joys.delete(a); for (const p of a.perf.people) { p.body.rotation.z = 0; }
+  await walkTo(a, did === 'more' ? exitRight : exitLeft, did === 'more' ? 3.6 : 3.4); if (me === runN) dropActor(a); }
+const last = { exit: null, speed: 0 };
 async function advance() { if (S.round === 1) { if (S.i1 < R1.length) await bringOn(R1[S.i1], 'wings'); else await endRound1(); }
   else if (S.n2 < 6) { const next = S.line[0] || lineNow()[0]; await bringOn(next, 'line'); } else await question(); }
 // staying to the end of the taster: counted only while the act is on and nothing holds the child's reading
@@ -262,12 +294,14 @@ async function stayed(a) { a.stayed = true; const before = { ...S.jars }, sn = s
 const FLING = 120;
 canvas.addEventListener('pointerdown', (e) => { const a = S.cur; if (!a || !a.ready || !(S.phase === 'play' || S.phase === 'try') || S.whyOpen) return;
   const b = actBox(a), r = view.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (!b || x < b.x - 12 || x > b.x + b.w + 12 || y < b.y - 12 || y > b.y + b.h + 12) return;
-  S.holding = { x0: e.clientX, dx: 0, at: a.perf.g.position.clone(), a }; alive.holding(true); try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* the press still works */ } e.preventDefault(); showRail(); });
-window.addEventListener('pointermove', (e) => { const h = S.holding; if (!h) return; h.dx = e.clientX - h.x0; h.a.perf.g.position.copy(h.at).add(new THREE.Vector3(0, 0, -h.dx / ppu()));
+  S.holding = { x0: e.clientX, dx: 0, at: a.perf.g.position.clone(), a, c: carry3d(THREE, a.perf.g, { weight: 'normal' }) }; S.holding.c.to(S.holding.at); alive.holding(true); try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* the press still works */ } e.preventDefault(); showRail(); });
+window.addEventListener('pointermove', (e) => { const h = S.holding; if (!h) return; h.dx = e.clientX - h.x0; h.c.to(h.at.clone().add(new THREE.Vector3(0, 0, -h.dx / ppu()))); crowd.lean(h.dx / FLING);
+  if (Math.abs(h.dx) > 12 && !joys.has(h.a)) { joys.set(h.a, { arms: 0.35, lean: 0, heels: 0, wave: false }); for (const p of h.a.perf.people) p.feel('grin'); }
   const far = Math.abs(h.dx) > FLING; lblFling.hidden = !far; if (far) { lblFling.textContent = h.dx > 0 ? W.more : W.not; const b = actBox(h.a); lblFling.style.left = `${b.x + b.w / 2}px`; lblFling.style.top = `${b.y + b.h * 0.12}px`; } });
 window.addEventListener('pointerup', () => { const h = S.holding; if (!h) return; S.holding = null; setTimeout(() => alive.holding(false), 0); lblFling.hidden = true;
-  if (Math.abs(h.dx) > FLING && S.cur === h.a) { decide(h.dx > 0 ? 'more' : 'not', 'fling', h.dx); return; }
-  const from = h.a.perf.g.position.clone(); tw(0.25, (k) => h.a.perf.g.position.lerpVectors(from, h.at, k)); refreshLine(); showRail(); });
+  const speed = h.c.speed() * ppu(); joys.delete(h.a); crowd.lean(0); for (const p of h.a.perf.people) p.body.rotation.z = 0;   // pixels a second; it can only be read while the act is held
+  if (Math.abs(h.dx) > FLING && S.cur === h.a) { h.c.stop(); last.speed = Math.round(speed); decide(h.dx > 0 ? 'more' : 'not', 'fling', h.dx, speed); return; }
+  h.c.miss(h.at); refreshLine(); showRail(); });
 
 // ---- taking back the newest action ---------------------------------------------------------------------------------------------------------
 async function takeBack() { const act = S.actions[S.actions.length - 1]; if (!S.undo || !act || act.tryN !== S.tryN || !(S.phase === 'play' || S.phase === 'end1') || (S.cur && !S.cur.ready)) return;
@@ -292,7 +326,7 @@ async function endRound1() { setStep('jars'); S.phase = 'end1'; setSocket(null);
   sayNow(S5(S.jars)); tray([lead(btn(W.letTip, 'sun', () => { pressed(); C.moveOn++; round2(); }))]); }
 
 // ---- round 2: Tip fills the line in the wings from its jars --------------------------------------------------------------------------------------
-async function round2(o = {}) { setStep('queue'); S.round = 2; S.n2 = 0; S.undo = false; tray([]); S.phase = 'busy'; showRail(); busyFrom();
+async function round2(o = {}) { setStep('queue'); if (!o.instant) heldBreath(); S.round = 2; S.n2 = 0; S.undo = false; tray([]); S.phase = 'busy'; showRail(); busyFrom();
   tip.roll(TIP_AT[0], TIP_AT[1], 0.6); tip.face(toEye(...TIP_AT) - 0.25); snd.creak(); tip.point([SLOTS[2].x, SLOTS[2].z]); snd.tip();
   S.line = lineNow(); S.r2forYou = whyOf(S.jars).forYou; const tryRec = { jars: { ...S.jars }, queue: S.line.slice() };
   const f = field(); if (!f.first) f.first = tryRec; f.tries = (f.tries || []).concat([tryRec]); save();
@@ -360,7 +394,7 @@ async function question() { setStep('question'); S.phase = 'question'; S.undo = 
 async function tokenClicked(a, t) { if (S.phase !== 'question' || !t.classList.contains('ask') || S.qBusy) return; pressed(); C.decisions++; S.qBusy = true;
   const r = t.getBoundingClientRect(), v = view.getBoundingClientRect(), at = [r.left - v.left + r.width / 2, r.top - v.top];
   const right = a.kind === S.qTarget && a.did !== 'not';
-  if (right) { if (!a.marlo) await marble(a.kind, at, jarTopPx(a.kind), { ms: 1500 }); else await marble(a.kind, at, [at[0] + 40, at[1] - 120], { ms: 1500 }); chime(); S.qRight = true; sayNow(W.yes); S.finishBtn.classList.add('next'); }
+  if (right) { if (!a.marlo) await marble(a.kind, at, jarTopPx(a.kind), { ms: 1500 }); else await marble(a.kind, at, [at[0] + 40, at[1] - 120], { ms: 1500 }); chime(); bright(); S.qRight = true; sayNow(W.yes); S.finishBtn.classList.add('next'); }
   else { if (a.did === 'not') { if (!a.wasEmpty) await marble(a.kind, a.marlo ? [at[0], at[1] - 100] : jarTopPx(a.kind), [at[0] + 60, view.clientHeight - 20], { ms: 900, lift: 60 }); else snd.toy('label'); }
     else await marble(a.kind, at, a.marlo ? [at[0] + 40, at[1] - 120] : jarTopPx(a.kind), { ms: 900 });
     sayNow([S10no(a, S.qTarget)]); }
@@ -433,7 +467,10 @@ s.tick = (t, dt) => { ground.tick(t, dt); dress.tick(t, dt); tip.tick(t, dt); ma
   for (const a of [S.cur, ...S.lineActors.values(), ...[...S.door.values()].map((d) => d.a), ...walkers]) if (a) { a.perf.tick(t, dt);
     // the climber climbs her own frame, a little way up and down, so that she stays on the turntable and in the picture
     if (a.perf.act === 'climb') { const p = a.perf.people[0]; p.root.position.y = walkers.has(a) || a !== S.cur ? 0 : 0.1 + (Math.sin(t * 1.6) + 1) * 0.22; } }
-  for (const a of walkers) for (const [i, p] of a.perf.people.entries()) { const sw = Math.sin(t * 9 + i); p.L.rotation.x = sw * 0.5; p.R.rotation.x = -sw * 0.5; p.root.position.y = Math.abs(sw) * 0.06; }
+  for (const a of walkers) for (const [i, p] of a.perf.people.entries()) { if (joys.has(a)) continue; const sw = Math.sin(t * 9 + i); p.L.rotation.x = sw * 0.5; p.R.rotation.x = -sw * 0.5; p.root.position.y = Math.abs(sw) * 0.06; }
+  if (S.holding) S.holding.c.tick(dt);
+  for (const [a, j] of joys) { if (a !== S.cur && !walkers.has(a)) a.perf.tick(t, dt); joyTick(a, j, t); }
+  crowd.tick(t, dt);
   for (const p of endPeople) p.tick(t, dt);
   if (S.cur && S.cur.stayed && !eyeMark.hidden) { const b = actBox(S.cur); if (b) { eyeMark.style.left = `${b.x + b.w / 2}px`; eyeMark.style.top = `${b.y - 6}px`; } }
   if (lineWanted && !S.holding) { lineWanted = false; refreshLine(); }
@@ -448,7 +485,7 @@ s.tick = (t, dt) => { ground.tick(t, dt); dress.tick(t, dt); tip.tick(t, dt); ma
 
 // ---- what a play script reads (window.fest) ----------------------------------------------------------------------------------------------------
 const rectOf = (e) => { if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
-window.fest = { counts: C, get step() { return S.step; }, get phase() { return S.phase; }, record: () => readField(PART, null), jars: () => ({ ...S.jars }), tip: () => tip.count(), line: () => S.line.slice(), cur: () => S.cur && S.cur.ready ? S.cur.id : null,
+window.fest = { counts: C, fling: last, crowd: () => front.map((f) => f.m), heads: () => { const v = view.getBoundingClientRect(); return front.map((f) => { const [, y] = scr(new THREE.Vector3(f.c.x, f.g.position.y + 1.57 * f.c.k, 19.5)), [x0] = scr(new THREE.Vector3(f.c.x, 1, f.c.z0)), [x1] = scr(new THREE.Vector3(f.c.x, 1, f.c.z1)); return { top: v.top + y, x0: v.left + x0, x1: v.left + x1 }; }); }, get step() { return S.step; }, get phase() { return S.phase; }, record: () => readField(PART, null), jars: () => ({ ...S.jars }), tip: () => tip.count(), line: () => S.line.slice(), cur: () => S.cur && S.cur.ready ? S.cur.id : null,
   forYou: () => whyOf(S.jars).forYou, words: () => $('say').textContent,
   targets: () => { const v = view.getBoundingClientRect(), P = ([x, y]) => ({ x: v.left + x, y: v.top + y }); const a = S.cur && S.cur.ready ? actBox(S.cur) : null;
     return { act: a ? P([a.x + a.w / 2, a.y + a.h * 0.45]) : null, not: rectOf(bNot), again: rectOf(bAgain), more: rectOf(bMore), back: rectOf(bBack), jars: rectOf(ringJars), line: rectOf(ringLine),
@@ -457,7 +494,7 @@ window.fest = { counts: C, get step() { return S.step; }, get phase() { return S
       tries: [...triesList.children].map(rectOf) }; } };
 
 // ---- starting the level, or one step of it (?at=) ---------------------------------------------------------------------------------------------
-setScene(s); start(); layout(); glass(DISCOVERIES, { slip: 'top' }); drawTries(); triesBox.hidden = true;
+setScene(s); start(); layout(); placeCrowd(); glass(DISCOVERIES, { slip: 'top' }); drawTries(); triesBox.hidden = true;
 const quick = (ids, dids) => { for (let i = 0; i < ids.length; i++) { const k = kindOf(ids[i]), was = !(S.jars[k] > 0), sn = snap(); S.jars = signal(S.jars, k, dids[i]); const a = { act: ids[i], kind: k, did: dids[i], round: S.round, snap: sn, wasEmpty: was, tryN: S.tryN }; S.actions.push(a); token(a); if (!S.shown.includes(ids[i])) S.shown.push(ids[i]); } tip.setJars(S.jars); };
 const onStand = (id) => { const a = makeActor(id, STAND.clone(), Math.PI / 2); addStand(a); S.cur = a; if (!S.shown.includes(id)) S.shown.push(id); setSocket(a.kind); a.ready = true; a.perf.perform(); return a; };
 const R1DIDS = R1.map((_, i) => (i === 0 || i === 5 ? 'more' : 'not'));

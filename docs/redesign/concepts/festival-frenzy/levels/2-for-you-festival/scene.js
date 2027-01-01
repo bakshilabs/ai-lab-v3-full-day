@@ -77,7 +77,14 @@ export function ribbon(model, cells, { colour, pattern, lane = 0, width = 0.05, 
     idx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   const mat = new THREE.MeshLambertMaterial({ map: patternTex(colour, pattern, pale), transparent: pale, opacity: pale ? 0.85 : 1, polygonOffset: true, polygonOffsetFactor: -2 - lane });
-  const mesh = new THREE.Mesh(geo, mat); mesh.position.y = 0.06 + 0.002 * (lane + 2); mesh.receiveShadow = true; model.g.add(mesh); return mesh; }
+  const mesh = new THREE.Mesh(geo, mat); mesh.position.y = 0.06 + 0.002 * (lane + 2); mesh.receiveShadow = true; model.g.add(mesh);
+  // (engagement round, FF-5) line: the middle of the ribbon, in the model's own units. grow(k): only the first k of the ribbon's length is drawn, 0 to 1
+  const whole = pos.slice(), uvs = uv.slice(), lens = []; for (let i = 0; i < pos.length; i += 12) lens.push(Math.hypot(pos[i + 6] - pos[i], pos[i + 8] - pos[i + 2])); const all = lens.reduce((a, b) => a + b, 0) || 1;
+  mesh.userData.line = P.map((p) => [p.x, mesh.position.y + 0.012, p.z]);
+  mesh.userData.grow = (k) => { const a = geo.attributes.position, u = geo.attributes.uv; let left = k * all, n = 0; for (let i = 0; i < lens.length; i++) { const f = Math.max(0, Math.min(1, left / (lens[i] || 1))); if (f > 0) n = i + 1; left -= lens[i]; const q = i * 12, w2 = i * 8;
+      for (const e of [0, 1]) { for (let c = 0; c < 3; c++) a.array[q + 6 + e * 3 + c] = whole[q + e * 3 + c] + (whole[q + 6 + e * 3 + c] - whole[q + e * 3 + c]) * f; u.array[w2 + 4 + e * 2] = uvs[w2 + e * 2] + (uvs[w2 + 4 + e * 2] - uvs[w2 + e * 2]) * f; } }
+    a.needsUpdate = u.needsUpdate = true; geo.setDrawRange(0, n * 6); };
+  return mesh; }
 
 // ---- the walk on the real ground ------------------------------------------------------------------------------------------------------------------
 export const FACING = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };

@@ -14,6 +14,7 @@
  "festival.discovery.v1": "{\"v\":1,\"got\":{\"lineup.pattern\":1,\"lineup.fardoor\":1,\"lineup.changed\":1,\"routes.why\":1,\"routes.compare\":1,\"routes.learn\":1,\"bubble.outside\":1,\"bubble.test\":1,\"bubble.widen\":1,\"viral.why\":1,\"viral.megaphone\":1,\"viral.revise\":1,\"fake.cues\":1,\"fake.sources\":1,\"fake.notice\":1},\"card\":0,\"told\":0}",
  "instruct:seen:festival.bubble.wheel": "1",
  "festival.game.v1": "[\"opening\",0,\"lineup\",1,\"routes\",2,\"bubble\",3,\"viral\",4,\"fake\",5,\"finale\",6]",
+ "festival.creative.v1": "{\"v\":1,\"plotOf\":{\"drumCircle\":\"drumCircle\",\"littleStage\":\"littleStage\",\"ukuleleTree\":\"ukuleleTree\",\"pixelTent\":\"pixelTent\",\"mazeOfMirrors\":\"mazeOfMirrors\",\"giantChess\":\"noodleCart\",\"robotRace\":\"robotRace\",\"pizzaWheel\":\"pizzaWheel\",\"noodleCart\":\"giantChess\",\"iceLollyLab\":\"iceLollyLab\",\"fruitKebabBar\":\"fruitKebabBar\",\"goalWall\":\"goalWall\",\"climbingWall\":\"climbingWall\",\"skippingSquare\":\"skippingSquare\",\"hoopLane\":\"hoopLane\",\"potteryWheel\":\"potteryWheel\",\"badgeBench\":\"badgeBench\",\"kiteWorkshop\":\"kiteWorkshop\",\"paintWall\":\"paintWall\"},\"act\":\"controller\",\"curtain\":0,\"dress\":{\"fruitKebabBar\":\"lanterns\"},\"emblem\":\"drum\",\"hour\":1,\"drones\":false,\"board\":null}",
  "instruct:seen:festival.lineup.told": "1",
  "instruct:seen:festival.routes.told": "1"
 }

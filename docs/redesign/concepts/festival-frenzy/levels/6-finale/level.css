@@ -13,13 +13,20 @@ html, body { background: #141a33; }
 /* the discovery glass is put away while a question is open */
 body[data-dq="on"] .disc-glass { visibility: hidden; }
 
-/* ---- step 1: Marlo's launch box, a wooden box with a big red button on a yellow plate, held out towards the child ---- */
-/* PROUD-PLAN round 2 item 3: the box stands on a round yellow plate, 120 pixels across, in the button yellow with the dark edge and the hard shadow;
-   the turning outline goes round the plate (it takes the plate's round shape); the button itself stays coral */
-.launch { width: 120px; height: 120px; padding: 0; border: 3px solid #1d2433; border-radius: 50%; background: var(--ui-sun, #ffd84a); box-shadow: 0 5px 0 #1d2433; display: grid; place-items: center; cursor: pointer; pointer-events: auto; }
-.launch svg { width: 100px; height: 69px; display: block; transition: transform .15s ease; }
-.launch:hover svg { transform: translateY(-3px) scale(1.04); }
+/* ---- step 1: Marlo's launch box, a wooden box with three switches on a yellow plate, held out towards the child (engagement round, FF-3) ---- */
+/* the whole plate is one button: a press anywhere on it throws the switch that is lit. It keeps the button yellow, the dark edge and the hard shadow of
+   PROUD-PLAN round 2 item 3, and the turning outline goes round the plate */
+.launch { width: 196px; height: 104px; padding: 0; border: 3px solid #1d2433; border-radius: 24px; background: var(--ui-sun, #ffd84a); box-shadow: 0 5px 0 #1d2433; display: grid; place-items: center; cursor: pointer; pointer-events: auto; }
+.launch svg { width: 176px; height: 84px; display: block; transition: transform .15s ease; }
+.launch:hover svg { transform: translateY(-3px) scale(1.03); }
 .launch:active svg { transform: translateY(2px) scale(.98); }
+.launch .mb-cap { transition: transform .15s ease; }
+.launch .mb-sw .mb-ring, .launch .mb-sw .mb-shine { visibility: hidden; }
+.launch .mb-sw.mb-now .mb-ring, .launch .mb-sw.mb-now .mb-shine { visibility: visible; }
+.launch .mb-sw.mb-now .mb-top { fill: #f0705a; }
+.launch .mb-sw.mb-done .mb-cap { transform: translateY(9px); }
+.launch .mb-sw.mb-done .mb-lamp { fill: #3fe0d0; }
+.launch.mb-wait { background: #c9b48a; cursor: default; }
 
 /* ---- step 3: the banner. A long cloth hung from a wooden rod at the front of the stage roof; it unrolls downwards and rolls up again ---- */
 .dq-board.ff-board { left: 92px; right: 24px; top: 0; }

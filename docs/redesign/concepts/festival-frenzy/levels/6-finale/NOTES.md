@@ -34,3 +34,7 @@ The counts from the whole plays: presses that only move on, 5 before the last bu
 ## Shared files changed
 
 - `ground/discoveries.js`: the fact card's title was empty, and the writer's W40 ("Machines count how long you look") was filled in (QUESTIONS.md, item 104). Nothing else outside this folder was changed.
+
+## The engagement round (1 January 2027)
+
+The show is started with three switches instead of one press (FF-3). The play script now throws all three, and it accepts that Marlo throws one himself when the machine is slow. The whole account is in `../../game/ENGAGE-NOTES.md`. The play script takes `--port=N`, waits up to five minutes for a slow page, and takes `--no-glow` for a machine without a graphics card.

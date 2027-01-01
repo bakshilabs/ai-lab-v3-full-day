@@ -79,9 +79,12 @@ export function buildPlace(s, o = {}) {
   people.luna = named(R, 'luna'); if (look.lunaFront) { people.luna.at(0.9, stageY, sz + 2.2); people.luna.pose('up'); } else { people.luna.at(5.6, stageY, sz + 0.6); people.luna.pose('up'); } people.luna.face(0); moving.push(people.luna);
   // the crowd on the plaza, in rows facing the stage, kept clear of the friends and the camera
   const crowd = buildCrowd(R, crowdPlan(110, { groups: [{ at: [0, cellZ(3) + 0.8], face: [0, cellZ(1)], count: 70, rows: 5, gap: 0.7 }], skip: ['tentSpur'] }), { THREE, scale: 1, band: '#3fe0d0', clear: [EYE[0], EYE[2] - 2.6, 7.2] }); moving.push(crowd);
+  // (engagement round, FF-3) three rows of the crowd in front of the stage, seen from behind: the people who jump when the emblem is done. They stand lower on the
+  // screen than the friends' faces and than everybody on the stage
+  const front = buildCrowd(R, { n: 42, figs: Array.from({ length: 42 }, (_, i) => { const row = Math.floor(i / 14), q = i % 14; return { kind: 'stand', row: 2 - row, x: (q - 6.5) * 1.15 + (row % 2 ? 0.5 : 0) + Math.sin(i * 7.3) * 0.12, z: -13.6 - row * 0.85, h: Math.PI, k: 0.94 + (i * 37 % 10) * 0.012, c: (i * 5 + row * 3) % 12 }; }) }, { THREE, scale: 1, hair: true }); moving.push(front);
   // the odd light to the north, a little larger so that it can be seen, hidden until the end
   ground.beyond.oddLight.scale.setScalar(2.2);
-  return { ground, R, people, tip, crumbs, crowd, moving, emblem, stageZ: sz };
+  return { ground, R, people, tip, crumbs, crowd, front, moving, emblem, stageZ: sz };
 }
 
 // ---- the drones draw the emblem: rise, unspool along the outline, hang and turn; break up and fly to the Sky Tower -------------------------------------
@@ -97,12 +100,16 @@ export function droneShow(ground, R, emblem) {
   const st = { phase: 'rack', t0: 0, u: 0, spin: 0, away: 0, alpha: 1 };
   const worldOf = (lx, ly) => { const v = new THREE.Vector3(lx, ly, 0); sky.updateMatrixWorld(); return sky.localToWorld(v); };
   const rest = (i) => ground.drones.list[i].rest;
+  // (FF-3) where the drones wait after Marlo's first switch: a row in the open sky over the stage's roof, which the opening view sees
+  const hover = (i, t = 0) => [(i - 5.5) * 1.15, 6.35 + Math.sin(t * 2 + i) * 0.06 + Math.abs(i - 5.5) * 0.06, -14.4];
+  const LIGHT = { tube: null, halo: null };
   const tower = [BEYOND.skyTower.at[0], 30, BEYOND.skyTower.at[1]];
   ground.drones.shape = (i, t) => {
     if (st.phase === 'rack') return rest(i);
+    if (st.phase === 'lift') return hover(i, t);
     const off = (1 - i / 11);   // the leading drone first; at the end the twelve are spread evenly along the outline
     const [lx, ly] = at(st.u * off), w = worldOf(lx, ly);
-    if (st.phase === 'rise') { const k = Math.min(1, st.rise); const start = worldOf(...at(0)), r = rest(i); return [r[0] + (start.x - r[0]) * k + Math.sin(i) * 0.6 * (1 - k), r[1] + (start.y - r[1]) * k, r[2] + (start.z - r[2]) * k]; }
+    if (st.phase === 'rise') { const k = Math.min(1, st.rise); const start = worldOf(...at(0)), r = st.hover ? hover(i, t) : rest(i); return [r[0] + (start.x - r[0]) * k + Math.sin(i) * 0.6 * (1 - k), r[1] + (start.y - r[1]) * k, r[2] + (start.z - r[2]) * k]; }
     if (st.phase === 'away') { const k = Math.min(1, st.away * (0.8 + i * 0.03)), e = k * k * (3 - 2 * k); return [w.x + (tower[0] - w.x) * e + Math.sin(t + i) * 0.3, w.y + (tower[1] - w.y) * e + Math.sin(e * 3.1) * 3, w.z + (tower[2] - w.z) * e]; }
     return [w.x, w.y + Math.sin(t * 2 + i) * 0.05, w.z]; };
   const me = { st, sky, tube, halo, colour,
@@ -113,8 +120,11 @@ export function droneShow(ground, R, emblem) {
       else if (st.phase === 'away') { st.away += dt / 6; st.alpha = Math.max(0, 1 - st.away * 6); }
       if (st.phase === 'hang' || st.phase === 'draw' || st.phase === 'away') st.spin += dt;
       sky.rotation.y = st.phase === 'hang' || st.phase === 'away' ? Math.sin(st.spin * 0.35) * 0.32 : 0;
-      const n = Math.floor((st.phase === 'draw' ? st.u : st.phase === 'rise' || st.phase === 'rack' ? 0 : 1) * TS) * RS * 6; tube.geometry.setDrawRange(0, n); halo.geometry.setDrawRange(0, n);
+      const n = Math.floor((st.phase === 'draw' ? st.u : st.phase === 'rise' || st.phase === 'rack' || st.phase === 'lift' ? 0 : 1) * TS) * RS * 6; tube.geometry.setDrawRange(0, n); halo.geometry.setDrawRange(0, n);
       tube.material.opacity = 0.95 * st.alpha; halo.material.opacity = 0.22 * st.alpha; tube.visible = halo.visible = st.alpha > 0; },
+    lift() { st.phase = 'lift'; st.hover = true; ground.drones.fly(1); },
+    // brighter(k): the emblem's own light, k times as strong. Nothing round it changes
+    brighter(k) { LIGHT.tube ||= tube.material.color.clone(); LIGHT.halo ||= halo.material.color.clone(); tube.material.color.copy(LIGHT.tube).multiplyScalar(k); halo.material.color.copy(LIGHT.halo).multiplyScalar(k); },
     go() { st.phase = 'rise'; st.rise = 0; ground.drones.fly(1); },
     hang() { st.phase = 'hang'; st.u = 1; st.rise = 1; ground.drones.fly(1); ground.drones.k = 1; },
     away() { st.phase = 'away'; st.away = 0; },

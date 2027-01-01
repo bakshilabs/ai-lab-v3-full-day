@@ -17,6 +17,12 @@ import { BO, hour, learn } from '../../ground/tip.js';
 import { readField, writeField } from '../../ground/record.js';
 import { makeAlive, aliveLabel } from '../../ground/alive.js';
 import { snd, ambience } from '../../ground/fest-sound.js';
+import { heldBreath, bright } from '../../ground/tune.js';   // this also gives the level's own speed to the shared pieces of ../../../engage/
+import { turn } from '../../../engage/hand.js';
+import { sfx, hum } from '../../../engage/sound.js';
+import { slow } from '../../../engage/breath.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { reduced, unitFor } from '../../../engage/base.js';
 import { whyCard } from '../../ground/why.js';
 import { kindSvg } from '../../ground/signs.js';
 import { buildPlace, CAM, EYE, AT, OUTSIDE, INSIDE, PLACE_KIND, KIND_PLACE, BUBBLE, VFOV, BASE_H, exitPoint, visitView, spot } from './scene.js';
@@ -201,7 +207,7 @@ async function openWindow(k, o = {}) { if (S.windows.includes(k)) { closeCard();
   if (S.windows.length >= 2) { closeCard(); stand(W.twoEnough); return; }
   if (!o.quiet) { C.decisions++; firstActed(); } closeCard(); if (S.mode === 'result' && !S.using) clearResult();
   S.windows.push(k); const wi = S.win[k] = { k: 0 }; syncWindows(); const p = PLACES[KIND_PLACE[k]]; p.ring.hidden = true; p.win.hidden = false; p.tag.hidden = false;
-  snd.pop(); setTimeout(() => snd.kind(k), 180); ambience.set({ bubble: false }); setStep('window'); putBack.hidden = false; aimPost(); markNext();
+  sfx('pop'); setTimeout(() => snd.kind(k), 180); ambience.set({ bubble: false }); setStep('window'); putBack.hidden = false; aimPost(); markNext();
   const pop = tw(o.instant ? 0.01 : 0.4, (u) => { const c = 1.7; wi.k = u >= 1 ? 1 : 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); syncWindows(); });
   if (!o.quiet && S.mode !== 'result') stand(W.wheelPage);
   await pop; if (!o.quiet && !S.wheelPageDone) await wheelPage(); }
@@ -212,23 +218,31 @@ function closeWindow(k, o = {}) { if (!S.windows.includes(k)) return; if (!o.qui
 function putBubbleBack() { if (S.busy) return; pressed(); for (const k of [...S.windows]) closeWindow(k, { quiet: true }); turnTo(0, 'auto'); putBack.hidden = true; if (S.mode === 'set') stand(W.lookOut); markNext(); }
 
 // ---- the wheel: dragging round or clicking a notch ------------------------------------------------------------------------------------------------
-let dragging = false, dragMoved = false, dragAng = null;
+let dragging = false, dragMoved = false;
 const arrow = (deg) => { wheelEl.querySelector('svg').style.transform = `rotate(${deg}deg)`; };
 const wheelCentre = () => { const r = wheelEl.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 const nearestNotch = (deg) => { let best = 0, bd = 1e9; NOTCH_A.forEach((a, k) => { const d = Math.abs(((deg - a + 540) % 360) - 180); if (d < bd) { bd = d; best = k; } }); return best; };
-function turnTo(k, by) { if (k === S.wheel) { arrow(NOTCH_A[k]); return; }
+function turnTo(k, by) { if (k === S.wheel) { arrow(NOTCH_A[k]); return; } if (!inTurn) queueMicrotask(armWheel);   /* the hand's own angle follows every other way of turning the wheel */
   if (k > 0 && !S.windows.length) { arrow(NOTCH_A[0]); dial.classList.remove('spring'); void dial.offsetWidth; dial.classList.add('spring'); snd.clack(); if (by === 'child') stand(W.nothingYet); return; }
   if (S.mode === 'result' && !S.using && by !== 'auto') clearResult();
   S.wheel = k; if (by === 'child') S.childWheel = true; arrow(NOTCH_A[k]); notches.forEach((b, i) => b.classList.toggle('on', i === k)); wheelEl.setAttribute('aria-label', W.wheel[k]);
   for (let i = 0; i < 2; i++) setTimeout(() => snd.clack(), i * 70); swellTo(1 + 0.045 * k); aimPost(); setStep('wheel');
   putBack.hidden = !S.windows.length && k === 0; if (by === 'child' && S.mode === 'set') stand(W.wheelPage); markNext(); }
-wheelEl.addEventListener('pointerdown', (e) => { if (S.busy || !['set', 'card', 'result', 'pages'].includes(S.mode)) return; if (S.mode === 'pages' && document.body.dataset.instruct !== 'try') return;
-  e.preventDefault(); wheelEl.setPointerCapture(e.pointerId); dragging = true; dragMoved = false; dragAng = null; wheelEl.classList.add('drag'); alive.holding(true); pressed(); });
-wheelEl.addEventListener('pointermove', (e) => { if (!dragging) return; const [cx, cy] = wheelCentre(); let a = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI; if (a < 0) a += 360;
-  if (a < 90) a = a > 45 ? 160 : 335; a = Math.max(160, Math.min(335, a)); if (dragAng !== null && Math.abs(a - dragAng) > 2) dragMoved = true; if (dragAng === null) dragAng = a; if (!dragMoved) return;
-  arrow(a); const k = nearestNotch(a); if (k !== S.wheel) { if (k > 0 && !S.windows.length) { dragging = false; wheelEl.classList.remove('drag'); alive.holding(false); turnTo(k, 'child'); return; } turnTo(k, 'child'); arrow(a); } });
-const endDrag = () => { if (!dragging) return; dragging = false; wheelEl.classList.remove('drag'); alive.holding(false); arrow(NOTCH_A[S.wheel]); if (!dragMoved) { turnTo((S.wheel + 1) % 4, 'child'); } setTimeout(() => { dragMoved = false; }, 0); };
-wheelEl.addEventListener('pointerup', endDrag); wheelEl.addEventListener('pointercancel', endDrag);
+// (engagement round, FF-6) the wheel is turned by hand: it follows the hand round and not across, a tone rises between two notches, and on release it comes to rest in the
+// nearest notch. Every notch it passes changes the bubble at once, as before. A press without turning goes to the next notch, and a click on a notch goes there, as before
+const canTurn = () => !S.busy && ['set', 'card', 'result', 'pages'].includes(S.mode) && !(S.mode === 'pages' && document.body.dataset.instruct !== 'try') && !demo;
+const A0 = NOTCH_A[0], A3 = NOTCH_A[NOTCH_A.length - 1], onDial = (deg) => { let a = ((deg - 90) % 360 + 360) % 360; if (a < A0 - 20 || a > A3 + 20) { const over = Math.min(Math.abs(a - A3), 360 - Math.abs(a - A3)), under = Math.min(Math.abs(a - A0), 360 - Math.abs(a - A0)); a = under < over ? A0 - 20 : A3 + 20; } return a; };
+let wheelTurn = null, tone = null, inTurn = false; const hushTone = () => { if (tone) tone.stop(); tone = null; };
+function letWheel() { dragging = false; wheelEl.classList.remove('drag'); alive.holding(false); hushTone(); }
+function armWheel() { if (wheelTurn) wheelTurn.stop(); letWheel();
+  wheelTurn = turn({ view: wheelEl, hit: canTurn, next: () => canTurn() && nextEl === wheelEl, centre: wheelCentre, stops: NOTCH_A.map((a) => (a + 90) % 360), at: (NOTCH_A[S.wheel] + 90) % 360, click: false, sound: false,
+    onHint: (h) => arrow(NOTCH_A[S.wheel] + h * 70),
+    onAngle: (deg, { held: byHand }) => { const a = onDial(deg); if (byHand && !dragMoved) { dragMoved = true; }
+      if (byHand) { if (!tone) tone = hum({ from: 170, to: 430 }); const k = nearestNotch(a); tone.set(Math.min(1, Math.abs(a - NOTCH_A[k]) / 22.5)); if (k !== S.wheel) { const shut = k > 0 && !S.windows.length; inTurn = true; turnTo(k, 'child'); inTurn = false; if (shut) { armWheel(); return; } } }
+      else hushTone(); arrow(a); },
+    onStop: (stop, i) => { inTurn = true; if (i !== S.wheel) turnTo(i, 'child'); inTurn = false; arrow(NOTCH_A[S.wheel]); if (!(i > 0 && !S.windows.length)) sfx('clack', { gain: 0.6 }); armWheel(); } }); }
+wheelEl.addEventListener('pointerdown', (e) => { if (!canTurn()) return; e.preventDefault(); dragging = true; dragMoved = false; wheelEl.classList.add('drag'); alive.holding(true); pressed(); });
+for (const n of ['pointerup', 'pointercancel']) window.addEventListener(n, () => { if (!dragging) return; dragging = false; setTimeout(() => { alive.holding(false); if (!dragMoved) { wheelEl.classList.remove('drag'); turnTo((S.wheel + 1) % 4, 'child'); } dragMoved = false; }, 0); });
 
 // ---- step 4: the wheel page, shown when the first window opens ---------------------------------------------------------------------------------
 const notchTip = (k, r = 52) => () => { const [cx, cy] = wheelCentre(), a = NOTCH_A[k] * Math.PI / 180; return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r }; };
@@ -238,7 +252,7 @@ async function wheelPage() { S.wheelPageDone = true; const mode0 = S.mode; S.mod
   const r = await pages([{ say: [W.wheelPage], show: () => point(wheelEl, { pad: 14 }), hide: () => point(null),
     tryIt: { ready: () => S.childWheel && S.wheel > 0, showMe: async () => { C.pages++; await ghost([{ at: notchTip(before), ms: 600, press: true, hold: 260, then: () => show(before) }, { at: notchTip(1), ms: 420, then: () => show(1) }, { at: notchTip(2), ms: 420, then: () => show(2) },
       { at: notchTip(1), ms: 420, then: () => show(1) }, { at: notchTip(0), ms: 420, then: () => show(0) }, { at: notchAt(3), ms: 700, press: true, then: () => show(3) }, { at: notchAt(0), ms: 700, press: true, then: () => show(0) }]);
-      demo = false; show(before); } } }],
+      demo = false; show(before); demo = false; armWheel(); } } }],
     { say: sayNow, tray: setTray, button: (l, c, f) => btn(l, c, () => { C.pages++; f(); }), seen: 'festival.bubble.wheel' });
   alive.pages(false); point(null); S.mode = mode0 === 'pages' ? 'set' : mode0 === 'card' ? 'set' : mode0; if (S.mode !== 'result') S.mode = 'set'; setTray(S.mode === 'result' ? trayNow() : []); stand(W.wheelPage); setStep('wheel'); markNext(); void r; }
 const trayNow = () => (bAgain && bFinish ? [bAgain, sp(), bFinish] : []);
@@ -266,7 +280,7 @@ async function giveHour() { if (S.busy) return tooEarly(); if (!['set', 'card', 
   if (S.mode === 'result') { S.mode = 'set'; S.result = null; }
   const h = hour(BO.jars, BO.liking, { wheel: S.wheel, windows: S.windows }), r = resultOf(h), trySet = { wheel: S.wheel, windows: S.windows.slice() };
   tip.setJars(BO.jars); clearRail(); useBtn.hidden = true; setTray([]); bAgain = bFinish = null; S.shown = null; drawTries();
-  setStep('hour'); S.mode = 'hour'; setBusy(true); alive.testing(true); hideSetting(true); sayNow(repeat ? [W.twice, W.watch] : [W.watch]);
+  setStep('hour'); S.mode = 'hour'; setBusy(true); heldBreath(); S.lovedNew = false; alive.testing(true); hideSetting(true); sayNow(repeat ? [W.twice, W.watch] : [W.watch]);
   await playHour(h, repeat ? 0.5 : 1);
   // back in the bubble: the result, evidence first
   REC.tries.push({ ...trySet, smiles: h.smiles, found: h.found ? bare(h.found) : null }); if (!REC.first) REC.first = { smiles: h.smiles, found: h.found ? bare(h.found) : null }; save();
@@ -285,16 +299,22 @@ async function playHour(h, k) { const dur = 1.25 * k; S.hourAt = 0;
     await wait(0.3 * k); bo.look([vv.eye[0], vv.eye[1], vv.eye[2]]); bo.feel(FEEL[v.smiles]); if (v.smiles === 3) bo.cheer(0.9 * k); else if (v.smiles === 2) bo.wave(0.7 * k); if (v.smiles === 0) snd.wah && 0;
     run = v.kind === 'games' && !v.isNew ? (prevKind === 'games' ? run + 1 : 1) : 0; prevKind = v.kind === 'games' && !v.isNew ? 'games' : v.kind;
     if (run === 3) boSays(W.gamesAgain); else if (v.isNew && v.smiles >= 3) boSays(W.loved); else if (v.isNew && v.smiles === 0) boSays(W.notForMe);
-    dropToken(i, v); await wait(Math.max(0.1, dur - 0.77 * k)); }
+    dropToken(i, v); if (v.isNew && v.smiles >= 3 && !S.lovedNew) { S.lovedNew = true; loves(v); await wait(0.6); } await wait(Math.max(0.1, dur - 0.77 * k)); }
   await wait(0.35 * k); boSays(null);
   // back to the bubble, with the same soft wipe
   wipeEl.classList.remove('go', 'fast'); void wipeEl.offsetWidth; wipeEl.classList.add('go'); await wait(0.22);
   const [bx, bz] = spot(...AT.bo); bo.at(bx, 0, bz); bo.face(Math.atan2(EYE[0] - bx, EYE[2] - bz) + 0.55); bo.look([EYE[0], 1.0, EYE[2]]); setCam(CAM);
   film.mesh.visible = true; for (const v of extras) v.root.visible = true; tip.root.visible = true; wren.root.visible = true; hideSetting(false); S.hourAt = null; }
+// (engagement round, FF-7) the first new thing in an hour that Bo loves: the place runs at half speed for half a second, he jumps with both arms up, and confetti in the colour of
+// that kind of thing rises behind him. Once in each hour
+const bursts = makeBursts(THREE, s.scene); let rate = 1, clock = null, hop = null;
+function loves(v) { S.loves = (S.loves || 0) + 1; slow((q) => { rate = q; }, { rate: 0.5, sec: 0.5 }); bo.talk(0); bo.feel('grin'); bo.cheer(1.5); hop = { t: 0 }; const p = bo.root.position, away = new THREE.Vector3(p.x - cam.position.x, 0, p.z - cam.position.z).normalize(), side = new THREE.Vector3(-away.z, 0, away.x);
+  // he fills the right of the picture, so the confetti goes up at both his sides, a little behind him: straight behind him nobody would see it
+  for (const q of [-0.72, 0.72]) { const at = new THREE.Vector3(p.x, 1.0, p.z).addScaledVector(away, 0.7).addScaledVector(side, q); bursts.burst('confetti', at, { size: 'm', colour: [KIND[v.kind].colour, KIND[v.kind].colour, '#f4efe2'], unit: 1.7 * unitFor(cam, at, view, { person: 2.05 }) }); } }
 function showResult(h, r, o = {}) { S.mode = 'result'; S.result = r; setStep('result'); shownVisits = h.visits; clearRail(); shownVisits = h.visits;
   h.visits.forEach((v, i) => dropToken(i, v, true)); for (const t of ov.querySelectorAll('.token')) t.classList.add('ringed');
   bo.feel(h.smiles >= 15 ? 'grin' : h.smiles >= 10 ? 'smile' : 'flat'); if (h.smiles >= 15) bo.cheer(1.2);
-  showLines(r, false); stand(r.say); setTimeout(() => { if (S.result === r) { linesEl.classList.add('marked'); if (h.smiles >= 15 && h.found) chime(); else if (h.smiles <= 9) snd.wah(); } }, o.live ? 900 : 300);
+  showLines(r, false); stand(r.say); setTimeout(() => { if (S.result === r) { linesEl.classList.add('marked'); if (h.smiles >= 15 && h.found) { chime(); if (o.live) bright(); } else if (h.smiles <= 9) snd.wah(); } }, o.live ? 900 : 300);
   alive.testing(false); setBusy(false); resultTray(); drawTries(); }
 // step 9: marbles fly from the tokens into Bo's jars on Tip; a jar that gains its first marbles is named
 async function tipLearns(h, r) { const before = { ...BO.jars }, after = learn(BO.jars, h.visits), gained = KINDS.filter((k) => !(before[k] > 0) && after[k] > 0);
@@ -360,7 +380,9 @@ async function theEnd() { if (S.busy) return; closeCard(); closeWhy(); const kep
 function armsBeside(t) { const la = bo.LA.g.rotation.x, ra = bo.RA.g.rotation.x;
   if (la < -2.2 && ra < -2.2) { const k = Math.sin(t * 9) * 0.12; bo.LA.g.rotation.x = bo.RA.g.rotation.x = -0.25; bo.LA.g.rotation.z = 2.75 + k; bo.RA.g.rotation.z = -2.75 - k; }
   else if (ra < -2.2) { bo.RA.g.rotation.x = -0.25; bo.RA.g.rotation.z = -2.6 + Math.sin(t * 12) * 0.25; } }
-s.tick = (t, dt) => { ground.tick(t, dt); tip.tick(t, dt); post.tick && post.tick(t, dt); alive.tick(t, dt); for (const p of [bo, wren, ...extras]) p.tick(t, dt);
+s.tick = (t0, dt0) => { const dt = dt0 * rate; clock = clock === null ? t0 : clock + dt; const t = clock;   /* the level's own time, which loves() slows for a moment */
+  ground.tick(t, dt); bursts.tick(dt); tip.tick(t, dt); post.tick && post.tick(t, dt); alive.tick(t, dt); for (const p of [bo, wren, ...extras]) p.tick(t, dt);
+  if (hop) { hop.t += dt; bo.root.position.y = reduced() ? 0 : Math.abs(Math.sin(Math.min(1, hop.t / 0.75) * Math.PI * 2)) * 0.32; if (hop.t >= 0.75) { bo.root.position.y = 0; hop = null; } }
   armsBeside(t);
   film.mat.uniforms.t.value = t; const rp = film.mat.uniforms.rip.value; if (S.ripple) { const a = (performance.now() - S.ripple.t0) / 1000; if (a > 1.6) S.ripple = null; else rp.set(S.ripple.p.x, S.ripple.p.y, S.ripple.p.z, a); } else rp.w = 0;
   layout(); };
@@ -378,7 +400,8 @@ async function opening() { // Bo drops his token into the Pixel Tent's slot and 
 // ---- what a play script reads (window.fest) ----------------------------------------------------------------------------------------------------
 const rectOf = (e) => { if (!e || e.hidden || e.closest('[hidden]') || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
 const trayBtn = (words) => [...document.querySelectorAll('#tray button')].find((b) => b.textContent === words) || null;
-window.fest = { counts: C, get step() { return S.step; }, get phase() { return S.mode; }, get busy() { return S.busy; }, record: () => readField(PART, null), wheel: () => S.wheel, windows: () => S.windows.slice(),
+armWheel();
+window.fest = { loves: () => S.loves || 0, arrowAt: () => wheelEl.querySelector('svg').style.transform, counts: C, get step() { return S.step; }, get phase() { return S.mode; }, get busy() { return S.busy; }, record: () => readField(PART, null), wheel: () => S.wheel, windows: () => S.windows.slice(),
   words: () => $('say').textContent, lines: () => (linesEl.hidden ? [] : [...linesEl.children].map((l) => l.textContent)), result: () => (S.result ? { smiles: S.result.smiles, found: S.result.found, say: S.result.say, lines: S.result.lines.map((l) => l.text) } : null), tries: () => REC.tries.slice(), bubble: () => (bub.hidden ? '' : bub.textContent),
   jars: () => tip.count(), hourAt: () => S.hourAt,
   targets: () => ({ places: Object.fromEntries(OUTSIDE.map((id) => [id, rectOf(PLACES[id].ring)])), windows: Object.fromEntries(OUTSIDE.map((id) => [PLACE_KIND[id], rectOf(PLACES[id].win)])),

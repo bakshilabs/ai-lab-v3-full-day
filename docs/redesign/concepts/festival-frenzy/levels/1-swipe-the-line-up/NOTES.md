@@ -65,3 +65,7 @@ What is still wrong, for the design agent:
 - With several tries kept, the list "Jars you have filled" grows down over Marlo's face (`at-1366/09-again-1366x768.jpg`).
 - An act leaving to the left can lie across Tip's jars for a moment (`at-1366/03-round1-1366x768.jpg`).
 - The longest wait was 6 seconds against the brief's 3. `mouse.mjs` has still not been written, so the careless play and the hover check have not been done.
+
+## The engagement round (1 January 2027)
+
+The act is now flung off the stage by hand (FF-1) and two rows of heads stand below the buttons (FF-2). The whole account is in `../../game/ENGAGE-NOTES.md`. The play script takes `--port=N`, waits up to five minutes for a slow page, and takes `--no-glow` for a machine without a graphics card.

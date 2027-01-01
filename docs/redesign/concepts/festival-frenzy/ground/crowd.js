@@ -2,7 +2,8 @@
 // through a tent, a person or each other, and stand in ordered lines when they queue or watch. Small and many: one instanced mesh for each body part.
 //   const plan = crowdPlan(300, { groups: [{ at: [x, z], face: [x, z], count: 120, rows: 8, gap: 0.62 }], seed: 1 })   pure, works under Node
 //   crowdSim(plan)                       -> { step(dt), pos(i) }: the walk itself, with walkers waiting for whoever is just in front
-//   const crowd = buildCrowd(parent, plan, { scale: 1, band: '#3fe0d0', clear: [x, z, r] })   clear: no small figure is drawn within r of [x, z] (near a close camera)    crowd.tick(t, dt), crowd.bandColour(i, hex), crowd.cheer(on)
+//   const crowd = buildCrowd(parent, plan, { scale: 1, band: '#3fe0d0', clear: [x, z, r] })   clear: no small figure is drawn within r of [x, z] (near a close camera)    crowd.tick(t, dt), crowd.bandColour(i, hex), crowd.cheer(on), crowd.lean(side), crowd.clap(), crowd.jump()
+//   hair: true gives the figures hair, for a crowd seen close and from behind
 //   crowdCheck(plan)                     -> { onPaths, minGap, problems } for tip-check.mjs
 // Walkers on one lane all move at the same speed and keep their spacing, so they cannot pass through each other; the two directions of a two-way
 // path are separate lanes, each on the walker's right. Groups stand in rows facing what they watch, with their own spacing.
@@ -31,7 +32,7 @@ const along = (L, s) => { s = ((s % L.len) + L.len) % L.len; for (let i = 0; i <
 export function crowdPlan(n, o = {}) { const seed = o.seed ?? 1, figs = []; let left = n;
   // the groups who stand and watch, in rows facing what they watch
   for (const g of o.groups || []) { const c = Math.min(left, g.count), rows = g.rows || Math.ceil(Math.sqrt(c / 2)), per = Math.ceil(c / rows), gap = g.gap || 0.62, f = g.face || g.at, yaw = Math.atan2(f[0] - g.at[0], f[1] - g.at[1]), ux = Math.cos(yaw), uz = -Math.sin(yaw), fx = Math.sin(yaw), fz = Math.cos(yaw);
-    for (let i = 0; i < c; i++) { const row = Math.floor(i / per), col = i % per - (per - 1) / 2, j = (hsh(i + seed, 3) - 0.5) * gap * 0.2; figs.push({ kind: 'stand', x: g.at[0] + ux * col * gap + j - fx * row * gap, z: g.at[1] + uz * col * gap - fz * row * gap + j, h: yaw, k: 0.75 + hsh(i, seed + 4) * 0.3, c: Math.floor(hsh(i, seed + 5) * 12), tip: !!g.tiptoe }); }
+    for (let i = 0; i < c; i++) { const row = Math.floor(i / per), col = i % per - (per - 1) / 2, j = (hsh(i + seed, 3) - 0.5) * gap * 0.2; figs.push({ kind: 'stand', row, x: g.at[0] + ux * col * gap + j - fx * row * gap, z: g.at[1] + uz * col * gap - fz * row * gap + j, h: yaw, k: 0.75 + hsh(i, seed + 4) * 0.3, c: Math.floor(hsh(i, seed + 5) * 12), tip: !!g.tiptoe }); }
     left -= c; }
   // everyone else walks: shared out over the loops by length, evenly spaced along each loop, never closer than 0.9 units
   const total = LOOPS.reduce((a, L) => a + L.len, 0); let given = 0;
@@ -58,6 +59,7 @@ export function crowdCheck(plan, seconds = 40, dt = 1 / 15) { const sim = crowdS
 
 // ---- drawing ---------------------------------------------------------------------------------------------------------------------------------
 const SHIRTS = ['#3f78b5', '#c8743f', '#4fae3e', '#7b52c9', '#14a3a0', '#d8483a', '#5a6a8a', '#e8dcc8', '#a2553a', '#2f5fb8', '#f0705a', '#8fb0d8'];
+const HAIR = ['#1a1a22', '#5a3720', '#2a1d14', '#c98a3e', '#9a3e26', '#3a2a20'];
 const SKIN = ['#f2cba4', '#d9a679', '#b07a52', '#7d5238', '#f6dcc0', '#c98d5e'];
 export function buildCrowd(parent, plan, o = {}) { const THREE = o.THREE; const n = plan.n, S = o.scale || 1;
   const parts = { legs: new THREE.BoxGeometry(0.26, 0.62, 0.16), body: new THREE.BoxGeometry(0.4, 0.56, 0.24), head: new THREE.SphereGeometry(0.15, 10, 8), band: new THREE.BoxGeometry(0.07, 0.07, 0.07) };
@@ -66,12 +68,29 @@ export function buildCrowd(parent, plan, o = {}) { const THREE = o.THREE; const 
   const band = mk(parts.band, new THREE.MeshBasicMaterial({ color: '#ffffff' })); band.castShadow = false;
   const col = new THREE.Color(), bandC = new THREE.Color(o.band || '#3fe0d0').multiplyScalar(1.8);
   for (let i = 0; i < n; i++) { const f = plan.figs[i]; body.setColorAt(i, col.set(SHIRTS[f.c])); legs.setColorAt(i, col.set(['#2b3a55', '#4a4a58', '#33384a', '#6a4a3a', '#3a5a4a'][f.c % 5])); head.setColorAt(i, col.set(SKIN[(f.c * 7) % 6])); band.setColorAt(i, bandC); }
-  const O = new THREE.Object3D(), sim = crowdSim(plan, o); let cheer = false;
-  const me = { n, legs, body, head, band,
+  // hair, for a crowd seen close and from behind (o.hair)
+  const hair = o.hair ? mk(new THREE.BoxGeometry(0.31, 0.27, 0.26), new THREE.MeshLambertMaterial({ color: '#ffffff' })) : null; if (hair) for (let i = 0; i < n; i++) hair.setColorAt(i, col.set(HAIR[(plan.figs[i].c * 5 + i) % 6]));
+  // the arms and hands, two for each figure. They are made at the first clap or jump and are drawn only while somebody claps or jumps
+  let arms = null, hands = null;
+  const makeArms = () => { if (arms) return; const two = (g) => { const m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: '#ffffff' }), n * 2); m.castShadow = true; m.frustumCulled = false; m.visible = false; parent.add(m); return m; };
+    arms = two(new THREE.BoxGeometry(0.11, 0.5, 0.12)); hands = two(new THREE.BoxGeometry(0.12, 0.13, 0.13));
+    for (let i = 0; i < n; i++) for (const j of [0, 1]) { const f = plan.figs[i]; arms.setColorAt(i * 2 + j, col.set(SHIRTS[f.c])); hands.setColorAt(i * 2 + j, col.set(SKIN[(f.c * 7) % 6])); } };
+  // who is at the front: the figures who stand watching carry their row; the walkers have no rows, so each has a place of its own in the same 0.4 seconds
+  const rows = Math.max(1, ...plan.figs.map((f) => f.row || 0)), LATE = plan.figs.map((f, i) => 0.4 * (f.row !== undefined ? (f.row + hsh(i, 9) * 0.5) / (rows + 0.5) : hsh(i, 9)));
+  const O = new THREE.Object3D(), sim = crowdSim(plan, o); let cheer = false, leanTo = 0, leanNow = 0, clapT = -1, jumpT = -1; O.rotation.order = 'YXZ'; const CLAP = 0.6, HOP = 0.55, JUMP = 2 * HOP + 0.4, LEAN = 8 * Math.PI / 180;
+  const me = { n, legs, body, head, band, hair,
     bandColour(i, hex) { band.setColorAt(i, col.set(hex).multiplyScalar(1.8)); band.instanceColor.needsUpdate = true; },
     cheer(on = true) { cheer = on; },
-    tick(t, dt = 1 / 60) { sim.step(Math.min(0.1, dt)); for (let i = 0; i < n; i++) { const f = plan.figs[i], [x, z, h] = sim.pos(i), near = o.clear && Math.hypot(x - o.clear[0], z - o.clear[1]) < o.clear[2], k = near ? 0.0001 : f.k * S, walk = f.kind === 'walk', bob = walk ? Math.abs(Math.sin(t * 7 + i)) * 0.05 : (cheer || f.tip) ? Math.abs(Math.sin(t * 6 + i)) * 0.12 : 0;
-      const put = (m, y, sx = 1, sy = 1) => { O.position.set(x, (y + bob) * k, z); O.rotation.set(0, h, 0); O.scale.set(k * sx, k * sy, k); O.updateMatrix(); m.setMatrixAt(i, O.matrix); };
-      put(legs, 0.31); put(body, 0.9); put(head, 1.36); O.position.set(x + Math.cos(h) * 0.24 * k, (0.78 + bob) * k, z - Math.sin(h) * 0.24 * k); O.scale.setScalar(k); O.updateMatrix(); band.setMatrixAt(i, O.matrix); }
-      for (const m of [legs, body, head, band]) m.instanceMatrix.needsUpdate = true; } };
+    // lean(side): everyone leans 8 degrees to their own right (1) or left (-1), or stands straight again (0). clap(): hands over the head, twice in 0.6 seconds. jump(): two hops with both arms up, from the front row to the back
+    lean(side = 0) { leanTo = Math.max(-1, Math.min(1, side)); }, clap() { makeArms(); clapT = 0; }, jump() { makeArms(); jumpT = 0; }, get busy() { return clapT >= 0 || jumpT >= 0; },
+    tick(t, dt = 1 / 60) { sim.step(Math.min(0.1, dt)); leanNow += (leanTo - leanNow) * Math.min(1, dt * 9); if (clapT >= 0) { clapT += dt; if (clapT > CLAP) clapT = -1; } if (jumpT >= 0) { jumpT += dt; if (jumpT > JUMP) jumpT = -1; }
+      if (arms) arms.visible = hands.visible = clapT >= 0 || jumpT >= 0;
+      for (let i = 0; i < n; i++) { const f = plan.figs[i], [x, z, h] = sim.pos(i), near = o.clear && Math.hypot(x - o.clear[0], z - o.clear[1]) < o.clear[2], k = near ? 0.0001 : f.k * S, walk = f.kind === 'walk'; let bob = walk ? Math.abs(Math.sin(t * 7 + i)) * 0.05 : (cheer || f.tip) ? Math.abs(Math.sin(t * 6 + i)) * 0.12 : 0;
+      const jt = jumpT >= 0 ? jumpT - LATE[i] : -1, up = jt > 0 && jt < 2 * HOP ? Math.min(1, jt * 8, (2 * HOP - jt) * 6) : 0, clapUp = clapT >= 0 ? Math.min(1, clapT * 10, (CLAP - clapT) * 10) : 0; if (up) bob = Math.abs(Math.sin(jt / HOP * Math.PI)) * 0.3;
+      const roll = leanNow * LEAN * (0.8 + hsh(i, 11) * 0.4), sr = Math.sin(roll), cr = Math.cos(roll), HIP = 0.6;   // the lean turns everything above the hips
+      const put = (m, j, y, off = 0, turn = 0, sx = 1, sy = 1, deep = 0) => { const a = y > HIP ? y - HIP : 0, dx = off * cr - a * sr, yy = y > HIP ? HIP + a * cr + off * sr : y; O.position.set(x + (Math.cos(h) * dx + Math.sin(h) * deep) * k, (yy + bob) * k, z + (-Math.sin(h) * dx + Math.cos(h) * deep) * k); O.rotation.set(0, h, (y > HIP ? roll : 0) + turn); O.scale.set(k * sx, k * sy, k); O.updateMatrix(); m.setMatrixAt(j, O.matrix); };
+      put(legs, i, 0.31); put(body, i, 0.9); put(head, i, 1.36); if (hair) put(hair, i, 1.43, 0, 0, 1, 1, -0.05); O.rotation.set(0, h, 0); O.position.set(x + Math.cos(h) * 0.24 * k, (0.78 + bob) * k, z - Math.sin(h) * 0.24 * k); O.scale.setScalar(k); O.updateMatrix(); band.setMatrixAt(i, O.matrix);
+      if (arms && arms.visible) { const on = Math.max(up, clapUp), open = clapUp > up ? Math.abs(Math.cos(clapT / CLAP * Math.PI * 2)) : 0.75, a = 0.42 - 0.62 * (1 - open);   // the angle of an arm from straight up: wide open, or hands together over the head
+        for (const q of [0, 1]) { const sd = q ? 1 : -1, sh = 0.25, len = 0.5 * on; put(arms, i * 2 + q, 1.12 + Math.cos(a) * len / 2, sd * (sh + Math.sin(a) * len / 2), -sd * a, 1, Math.max(0.001, on)); put(hands, i * 2 + q, 1.12 + Math.cos(a) * (len + 0.04), sd * (sh + Math.sin(a) * (len + 0.04)), -sd * a, on || 0.001, on || 0.001); } } }
+      for (const m of [legs, body, head, band, hair, arms, hands]) if (m) m.instanceMatrix.needsUpdate = true; } };
   me.tick(0, 0); return me; }

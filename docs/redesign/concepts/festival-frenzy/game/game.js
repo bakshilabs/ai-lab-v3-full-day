@@ -28,7 +28,9 @@ import { DISCOVERIES, REWARDS, POSTCARDS, KEYS as CLEARS, NAMES } from './reward
 import { $, btn, ui, setPlace } from '../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, project, fit, newScene } from '../../level-kit/stage.js';
 import { chime } from '../../level-kit/sound.js';
-import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow, stage, loudness, state as musicState } from '../../game/music.js';
+import { breath } from '../../engage/breath.js';
+import { bed } from '../../engage/sound.js';
 import { watchPressable, cornerButton } from '../../pressable/pressable.js';
 import { buildGround } from '../ground/ground.js';
 import { CAMERAS, A, cellX, cellZ, KINDS, EMBLEM_COLOUR } from '../ground/layout.js';
@@ -265,7 +267,7 @@ async function runEnding() { if (ending) return; ending = true; window.game.endi
     creative: () => new Promise((go) => { openStudio(go); }),
     debrief: () => { const p = until('debriefed'); open(6, 'seg=debrief', true); return p; },
     questions: () => { const p = until('asked'); if (playing !== 6) open(6, 'seg=debrief&at=q1', true); return p; },
-    reveal: () => new Promise((go) => { nightScene(); reveal({ ...mine(), stamped: m.stamped(), onDone: () => go() }); }),
+    reveal: () => new Promise((go) => { nightScene(); breath({ sec: 0.5 }); reveal({ ...mine(), stamped: m.stamped(), onDone: () => go() }); }),
     farewell: () => { const p = until('next'); night = false; quiet(false, true); open(6, 'seg=farewell', true); return p; } } });
   ending = false; window.game.toWorld = true; if (!QS.has('stay')) location.href = WORLD; }
 
@@ -289,7 +291,7 @@ function openFinale(i) { if (i !== 6) return false; if (endingWaits('fest')) run
 // The level's own page in a frame that fills the page. Its address carries ?next= with the words of its last button (the finale's is W42, which leads to
 // the world map), and speed and fx from this page's address. whole: the opening of a new game, with its title screen, world map and flight, and no round
 // map button until the festival appears.
-function open(i, extra = '', whole = false) { playing = i; ended = -1; try { ambience.stop(); } catch (e) { /* no sound */ } home = null; $('names').replaceChildren();
+function open(i, extra = '', whole = false) { playing = i; ended = -1; if (i === 0) begun = false; try { ambience.stop(); } catch (e) { /* no sound */ } home = null; $('names').replaceChildren();
   const q = new URLSearchParams(); q.set('next', i === 6 ? W.toWorld : W.goOn); for (const k of ['speed', 'fx', 'plain', 'fps', 'disc']) if (QS.has(k)) q.set(k, QS.get(k));
   frame = document.createElement('iframe'); frame.title = i === STUDIO ? W.title : LEVELS[i].name; const f = frame; f.addEventListener('load', () => hearPress(f));
   const qs = [q.toString(), extra].filter(Boolean).join('&'); frame.src = `${i === STUDIO ? '../levels/7-festival-studio/index.html' : page(i)}${qs ? `?${qs}` : ''}`; $('hold').replaceChildren(frame);
@@ -316,10 +318,18 @@ const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3
 // ---- music ------------------------------------------------------------------------------------------------------------------------------------------
 let heard = false;
 const tune = () => (playing < 0 || playing === STUDIO ? MUSIC.home : MUSIC.levels[playing]);
-function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
+// how full the music is (docs/redesign/engagement/BUILD-PLAN.md, section 2.19): far off until the child's first press in the opening, then fuller as levels are finished,
+// and at its fullest from the fourth finished level, in the ending and on a finished meadow. The opening is not counted as a level
+let begun = false;
+function fullness() { const n = played.filter((i) => i > 0).length; stage(ending || n >= 4 || (n === 0 && playing !== 0 && m.everComplete()) ? 3 : !begun && !n && (playing === 0 || !played.length) ? 0 : n >= 2 ? 2 : 1); }
+const begins = () => { if (playing !== 0 || begun) return; begun = true; fullness(); };
+// the voices of the meadow, on the meadow itself
+let voices = null;
+function crowdBed() { const on = heard && playing < 0 && !!home; if (on && !voices) voices = bed('crowd'); if (!on && voices) { voices.stop(); voices = null; } }
+function music() { fullness(); crowdBed(); if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
 const first = () => { if (heard) return; heard = true; setTimeout(music, 50); };
 addEventListener('pointerdown', first, true);
-function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); } catch (e) { /* the music starts on the next press on the home view */ } }
+function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); f.contentWindow.addEventListener('pointerdown', begins, true); } catch (e) { /* the music starts on the next press on the home view */ } }
 document.addEventListener('visibilitychange', () => hush(document.hidden));
 
 // ---- what the play script reads ---------------------------------------------------------------------------------------------------------------------
@@ -338,7 +348,7 @@ window.game = { LEVELS, counts, homeShown: 0, hold: false, halfway: false, lastG
     for (const b of document.querySelectorAll('.view .press-corner-btn')) { const m = rectMid(b); if (m) t[W.world] = m; }
     for (const b of document.querySelectorAll('#corner .btn')) { const k = b.textContent.trim(), m = rectMid(b); if (m || !t[k]) t[k] = m; }
     return t; },
-  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }),
+  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }), tune: () => ({ loudness: loudness(), playing: musicNow(), state: musicState(), voices: !!voices }),
   // the screen box of each banner's cloth (for the checks of the home view)
   bannerBoxes: () => { if (!home) return []; const r = canvas.getBoundingClientRect(); return LEVELS.map((L) => { const b = home.ground.banners[L.key]; if (!b) return null; b.cloth.updateMatrixWorld(true); const g = b.cloth.geometry; g.computeBoundingBox(); const bb = g.boundingBox, xs = [], ys = [];
     for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) { const v = new THREE.Vector3(x, y, 0).applyMatrix4(b.cloth.matrixWorld); const [px, py] = project(v.x, v.y, v.z, r); xs.push(px); ys.push(py); }

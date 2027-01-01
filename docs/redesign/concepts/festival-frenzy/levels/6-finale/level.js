@@ -10,13 +10,19 @@
 // joined game.
 import { $, says, setTray, btn, setPlace, showTitle } from '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, QS, cam, view, tw, wait, glide, ease } from '../../../level-kit/stage.js';
-import { chime, jingle, beep } from '../../../level-kit/sound.js';
+import { chime, beep } from '../../../level-kit/sound.js';
 import { glass } from '../../../discovery/discovery.js';
 import { use, board, question } from '../../../debrief/debrief.js';
 import { DISCOVERIES } from '../../ground/discoveries.js';
 import { readAll, readField, writeField, gameSteps, markStep } from '../../ground/record.js';
 import { makeAlive, aliveLabel } from '../../ground/alive.js';
 import { snd, ambience } from '../../ground/fest-sound.js';
+import { heldBreath, music } from '../../ground/tune.js';   // this also gives the level's own speed to the shared pieces of ../../../engage/
+import { unitFor, run, reduced } from '../../../engage/base.js';
+import { sfx, hum, chord, bed } from '../../../engage/sound.js';
+import { breath, after } from '../../../engage/breath.js';
+import { wave } from '../../../engage/wave.js';
+import { makeBursts } from '../../../engage/burst.js';
 import { buildPlace, droneShow, camAt, showCam, endCam, endSpot, END, spot, toEye, AT as SPOTS, TILT } from './scene.js';
 import { W, facts, deeds, didCards, asked, leadFor, q1Yes, q2Yes, notices, chose, planCounts, READY, STEPS, ORDER } from './words.js';
 import { lineupPic, buzzPic, wheelPic, didPic, q1Evidence, q2Evidence, q3Evidence, windowPic, page2Html } from './pictures.js';
@@ -55,7 +61,7 @@ const STRING_MOVE = (x, y, z) => (Math.abs(x) < 3.39 && y < 4.3 && z > -11.7 && 
 Object.assign(s, { still: true, minAspect: 1.7 }); { const c = camAt(); s.eye = c.eye; s.at = c.at; s.fov = c.fov; }
 const alive = makeAlive(s); alive.ground(ground); alive.add(tip, 'tip'); alive.add(crumbs, 'dog');
 for (const n of ['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines', 'luna']) alive.add(people[n], 'person'); for (const b of people.badgers) alive.add(b, 'performer', { sound: 'music' });
-ambience.set({ people: 200, evening: 1, stage: 'brass' });
+ambience.set({ people: 200, evening: 1, stage: 'brass' }); bed('crowd');   // (engagement round, MU) the voices of the meadow; they are silent when the music is off
 
 // ---- the overlay over the picture ---------------------------------------------------------------------------------------------------------------
 const ov = document.createElement('div'); ov.id = 'ov'; view.append(ov);
@@ -84,32 +90,54 @@ const save = (extra = {}) => { const f = readField(PART, null), g = f && typeof 
 const tooEarly = () => { beep(560, 0.09); };
 
 // ---- step 1: Marlo's launch box, held out on a yellow plate ----------------------------------------------------------------------------------------------
-const launch = el('button', 'launch', `<svg viewBox="0 0 150 104" aria-hidden="true"><rect x="8" y="40" width="134" height="58" rx="8" fill="#b07a4a" stroke="#6e4c2c" stroke-width="3"/><rect x="8" y="40" width="134" height="12" rx="6" fill="#c9965a"/>
-  <rect x="34" y="18" width="82" height="34" rx="10" fill="var(--ui-sun, #ffd84a)" stroke="#1d2433" stroke-width="3"/><ellipse cx="75" cy="30" rx="30" ry="15" fill="#f0705a" stroke="#1d2433" stroke-width="3"/><ellipse cx="70" cy="25" rx="12" ry="5" fill="#ffb8a8"/>
-  <circle cx="24" cy="70" r="5" fill="#3fe0d0"/><circle cx="126" cy="70" r="5" fill="#c08af0"/></svg>`); launch.type = 'button'; launch.setAttribute('aria-label', 'Marlo’s button'); launch.hidden = true;
-launch.onclick = () => { if (S.step !== 'start' || S.busy) return tooEarly(); C.moveOn++; if (C.firstAction === null) C.firstAction = Math.round((performance.now() - S.t0) / 100) / 10; lightShow(); };
-const placeLaunch = () => { if (launch.hidden) return; const p = worldOf(people.marlo.RA.hand); const [x, y] = scr(new THREE.Vector3(p.x + 0.25, p.y + 0.12, p.z + 0.2)); launch.style.left = `${Math.round(x - 60)}px`; launch.style.top = `${Math.round(Math.min(y - 60, view.clientHeight - 128))}px`; };
+// (engagement round, FF-3) three switches without words: the first lifts the drones, the second lights the lanterns, the third draws the emblem. Only the next one is
+// lit, and a press anywhere on the box throws it. After 6 seconds without a press Marlo throws it himself
+const SWITCH = (x) => `<g class="mb-sw" transform="translate(${x} 0)"><ellipse class="mb-ring" cx="0" cy="50" rx="27" ry="17" fill="#fff6dc"/><ellipse cx="0" cy="50" rx="22" ry="13" fill="#5a3a1c"/><g class="mb-cap"><path class="mb-top" d="M-18 34v13a18 10 0 0 0 36 0v-13z" fill="#8a7a68" stroke="#1d2433" stroke-width="3"/><ellipse class="mb-top" cx="0" cy="34" rx="18" ry="10" fill="#a89a88" stroke="#1d2433" stroke-width="3"/><ellipse class="mb-shine" cx="-4" cy="31" rx="7" ry="3" fill="#ffd0c4"/></g><circle class="mb-lamp" cx="0" cy="80" r="5" fill="#4a3018"/></g>`;
+const launch = el('button', 'launch', `<svg viewBox="0 0 196 94" aria-hidden="true"><rect x="4" y="16" width="188" height="74" rx="9" fill="#b07a4a" stroke="#6e4c2c" stroke-width="3"/><rect x="4" y="16" width="188" height="12" rx="6" fill="#c9965a"/>${[36, 98, 160].map(SWITCH).join('')}</svg>`); launch.type = 'button'; launch.setAttribute('aria-label', 'Marlo’s button'); launch.hidden = true;
+S.sw = 0; let idle = null;
+launch.onclick = () => { if (S.step !== 'start' || S.busy) return tooEarly(); C.moveOn++; if (C.firstAction === null) C.firstAction = Math.round((performance.now() - S.t0) / 100) / 10; throwSwitch(); };
+const drawSwitches = () => { [...launch.querySelectorAll('.mb-sw')].forEach((g, i) => { g.classList.toggle('mb-done', i < S.sw); g.classList.toggle('mb-now', i === S.sw && !S.busy); }); launch.classList.toggle('mb-wait', S.busy); };
+const offer = () => { S.busy = false; drawSwitches(); setNext(launch); if (idle) idle(); idle = after(6, () => { if (S.step !== 'start' || S.busy) return; S.byMarlo = (S.byMarlo || 0) + 1; people.marlo.look([0, 2, -6]); throwSwitch(); }); };
+// what each switch turns on in the music: a soft beat, then a shaker, and for the drawing the whole piece; the finished emblem is the music's last stage
+async function throwSwitch() { if (idle) idle(); idle = null; S.busy = true; const n = S.sw++; setNext(null); drawSwitches(); sfx('clunk');
+  if (n === 0) { heldBreath(); after(0.15, () => { music({ stage: 1 }); music({ layer: 'pulse', on: true }); }); const h = hum({ from: 110, to: 330 }); show.lift(); await run(1.7, (k) => h.set(k)); h.stop(); }
+  if (n === 1) { music({ layer: 'shaker', on: true }); await lightLanterns(); }
+  if (n === 2) { music({ mood: 'full' }); await wait(0.35); S.busy = false; lightShow(); return; }
+  offer(); }
+// the meadow's lanterns: dark paper until the second switch, and then lit one after another from Marlo's box outwards. The lit look is the ground's own, unchanged
+const DARK = new THREE.MeshBasicMaterial({ color: '#3c3650' });
+const darken = () => { for (const l of ground.lanterns) { l.userData.lit ||= l.material; l.material = DARK; } };
+const lit = (l) => { if (!l.userData.lit || l.material === l.userData.lit) return; l.material = l.userData.lit; if (!reduced()) run(0.25, (k) => { const q = 1 + 0.35 * Math.sin(k * Math.PI); l.scale.set(q, 1.25 * q, q); }); };
+const allLit = () => { for (const l of ground.lanterns) if (l.userData.lit) l.material = l.userData.lit; };
+// the lanterns in the picture light one after another from Marlo's side to the other, and the ones behind the child after them, by how far away they are
+const lightLanterns = () => { const o = worldOf(people.marlo.RA.hand), v = new THREE.Vector3(); return wave({ from: [0, 0, 0], things: ground.lanterns.map((l) => { l.getWorldPosition(v); const d = v.distanceTo(o); v.project(cam); const seen = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; return { at: [seen ? 0.6 + (v.x + 1.1) * 1.3 : 3.5 + Math.min(1, d / 60), 0, 0], on: () => lit(l) }; }), sec: 1.6, size: 's' }); };
+const bursts = makeBursts(THREE, s.scene);
+const placeLaunch = () => { if (launch.hidden) return; const p = worldOf(people.marlo.RA.hand); const [x, y] = scr(new THREE.Vector3(p.x + 0.25, p.y + 0.12, p.z + 0.2)); launch.style.left = `${Math.round(Math.max(20, x - 98))}px`; launch.style.top = `${Math.round(Math.min(y - 52, view.clientHeight - 116))}px`; };
 
 async function opening() { setStep('start'); sayNow(W.start);
   // (round 2 item 3) the opening view looks 4 degrees lower than the later steps, the least that brings Wren's and Bo's whole heads inside the picture
   { const c = camAt(TILT - 4); s.eye = c.eye; s.at = c.at; s.fov = c.fov; }
   people.marlo.pose('hold'); for (const n of ['pia', 'tariq', 'wren', 'ines']) people[n].look([0, 3, -20]); people.bo.look([0, 4, -20]);
-  launch.hidden = false; placeLaunch(); setTray([]); setNext(launch); S.ready = Math.round((performance.now() - S.t0) / 100) / 10; }
+  launch.hidden = false; S.sw = 0; darken(); music({ stage: 1 }); placeLaunch(); setTray([]); offer(); S.ready = Math.round((performance.now() - S.t0) / 100) / 10; }
 
 // ---- step 2: the light show ------------------------------------------------------------------------------------------------------------------------
-async function lightShow(quick = false) { setStep('show'); S.busy = true; busyFrom(); launch.hidden = true; setNext(null); setTray([]); people.marlo.pose('clipboard');
+async function lightShow(quick = false) { if (idle) idle(); allLit(); setStep('show'); S.busy = true; busyFrom(); launch.hidden = true; setNext(null); setTray([]); people.marlo.pose('clipboard');
   try { snd.whoosh(); } catch (e) { /* no sound */ } show.go(); sayNow(W.emblem);
   const up = showCam(), base = camAt(); if (!quick) { glide(up, 2.4); await wait(6.2); }
   else { await wait(0.2); }
   if (quick) { show.hang(); } else { while (show.st.phase !== 'hang') await wait(0.1); }
   readyAgain();   // the light show itself is the wait the brief counts (8 seconds); the cheer and the banner follow at once
   // the crowd cheers, Bo points, and Crumbs barks once; the camera comes back down while they cheer
-  jingle(); for (const n of ['pia', 'tariq', 'wren', 'marlo']) people[n].cheer(2.0); people.bo.pose('point'); crumbs.spin(); try { snd.bark(); } catch (e) { /* no sound */ }
+  // (FF-3) the last line has closed: a held breath, the emblem's light rises once by a fifth, and the crowd jumps under streamers with one large chord
+  music({ stage: 3 }); if (!quick) { await breath({ sec: 0.4 }); run(0.5, (k) => show.brighter(1 + 0.2 * Math.sin(k * Math.PI / 2))).then(() => after(1.4, () => run(0.8, (k) => show.brighter(1.2 - 0.2 * k)))); streamers(); P.front.jump(); P.crowd.jump(); } chord({ size: 'l' });
+  for (const n of ['pia', 'tariq', 'wren', 'marlo']) people[n].cheer(2.0); people.bo.pose('point'); crumbs.spin(); try { snd.bark(); } catch (e) { /* no sound */ }
   if (!quick) { glide(base, 1.4); tw(1.4, (k) => show.late(ease(k))); await wait(1.4); } else { s.eye = base.eye; s.at = base.at; s.fov = base.fov; } show.late(1);
   people.bo.pose('stand'); for (const n of ['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines']) people[n].look([0, 1.35, -6]); S.busy = false; if (quick) await debrief(); else showDone(); }
+// three handfuls over the crowd in front of the stage. Each starts where it is seen just above the heads, whatever the camera's place is then
+const streamers = () => { const col = [show.colour, '#f0705a', '#3fb8b0', '#f4efe2', '#c08af0'], o = cam.position; for (const x of [-0.5, 0.02, 0.52]) { const v = new THREE.Vector3(x, 0.02, 0.5).unproject(cam).sub(o), at = o.clone().addScaledVector(v, (-13.2 - o.z) / v.z); bursts.burst('streamers', at, { size: 'l', colour: col, unit: unitFor(cam, at, view) }); } };
 // the final challenge ends here (../../game/PART-2-PLAN.md section 7.2): Florence's sentence stays, and one button goes on
 function showDone() { setStep('show-done'); save(); markStep('finale'); tell('complete', PART);
-  const b = btn(W.showDone, 'sun', () => { if (S.busy) return tooEarly(); C.moveOn++; setTray([]); setNext(null); if (SEG === 'show' && FRAMED) tell('next', 'show'); else debrief(); }); setTray([sp(), b]); setNext(b); }
+  const b = btn(W.showDone, 'sun', () => { if (S.busy) return tooEarly(); C.moveOn++; setTray([]); setNext(null); if (SEG === 'show' && FRAMED) tell('next', 'show'); else debrief(); }); setTray([sp(), b]); after(1.5, () => { if (S.step === 'show-done') setNext(b); }); }   /* the cheer has had 1.5 seconds already, so the turning outline comes 3 seconds after the burst */
 // the place as the light show leaves it, for the later pieces: the emblem over the stage, the friends in their places, and the camera down again
 function afterShow() { launch.hidden = true; show.go(); show.hang(); show.late(1); const c = camAt(); s.eye = c.eye; s.at = c.at; s.fov = c.fov; people.marlo.pose('clipboard'); people.bo.pose('stand'); for (const n of ['marlo', 'pia', 'tariq', 'wren', 'bo', 'ines']) people[n].look([0, 1.35, -6]); }
 
@@ -195,7 +223,7 @@ async function theEnd(quick = false) { setStep('end'); S.busy = true; busyFrom()
   if (END.crumbsHead) { crumbs.head.rotation.order = 'YXZ'; crumbs.head.rotation.x = -END.crumbsHead[0]; crumbs.head.rotation.y = END.crumbsHead[1]; }
   // (round 4) a soft halo round the odd light, END.halo times as wide as the light, in the light's own colour
   if (END.halo && !oddHalo) { oddHalo = new THREE.Mesh(new THREE.SphereGeometry(0.7 * END.halo, 20, 14), new THREE.MeshBasicMaterial({ color: '#8affb8', transparent: true, opacity: END.haloOpacity || 0.3, depthWrite: false })); ground.beyond.oddLight.add(oddHalo); }
-  sayNow(W.endSay); jingle();
+  sayNow(W.endSay); chord({ size: 'm' });
   tell('end', PART);
   S.busy = false; readyAgain(); const b = btn(NEXT || W.toMap, 'sun', () => { C.moveOn++; save({ done: true }); markStep('finale');
     try { if (FRAMED && NEXT) tell('next', 'farewell'); else location.href = new URL('../../../world/index.html?from=fest', location.href).href; } catch (e) { location.href = '../../../world/index.html?from=fest'; } });
@@ -203,7 +231,7 @@ async function theEnd(quick = false) { setStep('end'); S.busy = true; busyFrom()
 
 const V_D = new THREE.Vector3();
 // ---- the loop ----------------------------------------------------------------------------------------------------------------------------------
-s.tick = (t, dt) => { ground.tick(t, dt); for (const m of P.moving) m.tick && m.tick(t, dt); alive.tick(t, dt); show.tick(dt);
+s.tick = (t, dt) => { ground.tick(t, dt); for (const m of P.moving) m.tick && m.tick(t, dt); alive.tick(t, dt); show.tick(dt); bursts.tick(dt);
   if (oddOn) { if (oddT0 === null) oddT0 = t; const u = (t - oddT0) % 2.4, o = ground.beyond.oddLight; o.visible = ODD_HOLD || u < 0.3 || (u >= 0.6 && u < 0.9); o.material = ODD[u < 0.6 ? 0 : 1];
     // (round 4) with END.dim the light is never dark: between its flashes it stays as a small steady point, END.dim times its size, without its halo
     if (END.dim) { const lit = ODD_HOLD || u < 0.3 || (u >= 0.6 && u < 0.9); o.visible = true; o.scale.setScalar((END.size || 2.2) * (lit ? 1 : END.dim)); if (oddHalo) { oddHalo.visible = lit; oddHalo.material.color.set(u < 0.6 ? '#8affb8' : '#ff8ad8'); } }
@@ -214,7 +242,7 @@ s.tick = (t, dt) => { ground.tick(t, dt); for (const m of P.moving) m.tick && m.
 // ---- what a play script reads (window.fest) ------------------------------------------------------------------------------------------------------
 const rectOf = (e) => { if (!e || e.hidden || e.closest('[hidden]') || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
 const trayBtn = (words) => [...document.querySelectorAll('#tray button')].find((b) => b.textContent.trim() === words) || null;
-window.fest = { counts: C, get step() { return S.step; }, get busy() { return S.busy; }, get page() { return S.page; }, record: () => readField(PART, null), words: () => $('say').textContent, sayLog: () => sayLog.slice(),
+window.fest = { counts: C, switches: () => ({ thrown: S.sw, byMarlo: S.byMarlo || 0, lanterns: ground.lanterns.filter((l) => l.material !== DARK).length, of: ground.lanterns.length, phase: show.st.phase, jumping: P.front.busy }), get step() { return S.step; }, get busy() { return S.busy; }, get page() { return S.page; }, record: () => readField(PART, null), words: () => $('say').textContent, sayLog: () => sayLog.slice(),
   facts: () => ({ played: [...F.played], asked: S.asked.slice(), did: didCards(F), deeds: deeds(F), look: LOOK, quiz: { ...S.quiz }, seg: SEG, plans: !!S.plans, emblem: EMB, ready: S.ready }),
   targets: () => ({ launch: rectOf(launch), turn: rectOf(trayBtn(W.turn)), back: rectOf(trayBtn(W.back)), goOn: rectOf(trayBtn(W.goOn)), cards: [...view.querySelectorAll('.dq-card:not(.is-empty)')].map(rectOf), big: rectOf(view.querySelector('.dq-big')),
     answers: [...view.querySelectorAll('.dq-q .dq-ans')].map((b) => (b.disabled || b.classList.contains('is-fold') ? null : rectOf(b))), hint: rectOf([...document.querySelectorAll('#tray button')].find((b) => /hint/i.test(b.textContent))),

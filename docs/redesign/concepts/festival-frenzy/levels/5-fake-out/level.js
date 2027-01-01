@@ -8,6 +8,11 @@ import { $, says, setTray, btn, setPlace, showTitle, MARK } from '../../../level
 import { THREE, newScene, setScene, start, QS, cam, view, canvas, tw, wait, renderer, glide } from '../../../level-kit/stage.js';
 import { chime, jingle } from '../../../level-kit/sound.js';
 import { pages, hold, ghost, point, forget } from '../../../instruct/instruct.js';
+import { heldBreath, bright } from '../../ground/tune.js';   // this also gives the level's own speed to the shared pieces of ../../../engage/
+import { hold as press_ } from '../../../engage/hand.js';
+import { sfx } from '../../../engage/sound.js';
+import { jolt } from '../../../engage/breath.js';
+import { pulseDom } from '../../../engage/wave.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { speakable } from '../../../explorer/speak.js';   // the speaker buttons on the sheets that hold a whole sentence (../../game/PART-2-PLAN.md section 6)
 import { DISCOVERIES } from '../../ground/discoveries.js';
@@ -139,7 +144,7 @@ const tooEarly = () => { snd.tick(); };
 // the band's tray for each state: the action place at the left, the move-on press at the right end
 function drawTray() { const items = []; backBtn = postBtn = againBtn = rulesBtn = changeBtn = finishBtn = null;
   if (S.mode === 'thread' || S.mode === 'programme') { backBtn = still(btn(W.backPlaza, 'sun', () => { if (S.busy) return tooEarly(); pressed(); C.moveOn++; backToPlaza(); })); items.push(sp(), backBtn); }
-  else if (S.mode === 'notice' && D.says) { postBtn = still(btn(W.post, 'sun', () => postNotice())); items.push(postBtn); }
+  else if (S.mode === 'notice' && D.says) { postBtn = still(btn(W.post, 'sun', (e) => { if (!canStamp()) return postNotice(); if (!e.detail) stamper.auto(0.6); })); items.push(postBtn); armStamp(postBtn); }
   else if (S.mode === 'result') { againBtn = still(btn(W.again, 'sun', () => tryAgain())); rulesBtn = still(btn(W.toRules, 'sun', () => { if (S.busy) return tooEarly(); pressed(); C.moveOn++; toRules(); })); items.push(againBtn, sp(), rulesBtn); }
   else if (S.mode === 'last') { changeBtn = still(btn(W.changeRule, 'sun', () => changeRule())); finishBtn = still(btn(W.finish, 'sun', () => { if (S.busy) return tooEarly(); pressed(); C.moveOn++; theEnd(); })); items.push(changeBtn, sp(), finishBtn); }
   setTray(items); markNext(); }
@@ -375,11 +380,23 @@ async function noticePage() { const keep = standing; S.mode = 'pages'; setStep('
   alive.pages(false); point(null); S.mode = 'notice'; setStep('notice'); stand([W.noticeTry]); void keep; drawCards(); drawTray(); return r; }
 
 // ---- steps 11 to 13: posting it, the result, trying again ------------------------------------------------------------------------------------
-async function postNotice() { if (S.busy) return tooEarly(); if (!D.says) return; const cards = D.slots.filter(Boolean), proof = cards.filter(isProof).length;
+// (engagement round, FF-4) the button is held while the crew's stamp rises over the notice and trembles at the top; then it slams down. A plain click does the same in
+// 0.6 seconds. Where a press would only bring Florence's word about proof, or the level is busy, the press stays as it was
+let stamper = null;
+const canStamp = () => !S.busy && S.mode === 'notice' && D.says && !(D.slots.filter(Boolean).filter(isProof).length === 0 && !S.noProofSaid);
+const stampAt = (k, dx = 0, dy = 0) => { const q = stampMark.style; if (k <= 0) { q.cssText = ''; return; } q.transition = 'none'; q.opacity = String(Math.min(0.96, k * 5)); q.transform = `translate(${dx}px, ${-30 - 42 * k + dy}px) scale(${1.15 + 0.55 * k}) rotate(${-14 + 6 * k}deg)`; q.filter = `drop-shadow(0 ${Math.round(6 + 16 * k)}px 3px rgba(20,24,40,.35))`; };
+function armStamp(b) { if (stamper) stamper.stop(); stampAt(0); stamper = press_({ view: b, hit: canStamp, next: canStamp, sec: 1.2, autoSec: 0.6, onHint: (h) => { b.style.scale = h ? String(1 + h) : ''; },
+  onProgress: (k, i) => { if (k > 0 && S.stampUp !== b) { S.stampUp = b; pia.pose('up'); } stampAt(k, ...i.shake); }, onFull: slam }); }
+async function slam() { pressed(); setBusy(true); await heldBreath(); notice.classList.add('stamped'); stampMark.style.cssText = ''; sfx('thud', { gain: 1 }); jolt(cam, { strength: 3 });
+  const r = stampMark.getBoundingClientRect(), from = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; setTimeout(() => { for (const b of bigScreens()) { pulseDom({ from, to: b, sec: 0.55 }); S.pulses = (S.pulses || 0) + 1; } }, 150 * K);
+  await wait(0.7 * K); S.busy = false; S.stampUp = null; postNotice({ slammed: true }); }
+// the screens of the Buzz Wall that can be seen whole enough to receive the notice, in page pixels
+const bigScreens = () => { const v = view.getBoundingClientRect(); return ground.buzz.screens.map(({ sc }) => boxPx(sc)).filter((b) => b.w >= 60 && b.cx > 0 && b.cx < v.width && b.cy > 0 && b.cy < v.height).map((b) => { const [x, y] = pageXY([b.cx, b.cy]); return { x, y }; }); };
+async function postNotice({ slammed = false } = {}) { if (S.busy) return tooEarly(); if (!D.says) return; const cards = D.slots.filter(Boolean), proof = cards.filter(isProof).length;
   if (proof === 0 && !S.noProofSaid) { S.noProofSaid = true; pressed(); stand(W.noProof); return; }
   pressed(); firstActed(); C.decisions++; setBusy(true); setStep('result');
   // Pia stamps the notice with the crew's stamp, with a thump
-  pia.pose('up'); await wait(0.35 * K); notice.classList.add('stamped'); snd.stamp(); await wait(0.7 * K); pia.pose('hold');
+  if (!slammed) { pia.pose('up'); await wait(0.35 * K); notice.classList.add('stamped'); snd.stamp(); await wait(0.7 * K); } pia.pose('hold');
   if (D.boosting) boosting(false);   // posting folds the megaphone; it is not a pause, so the record keeps 'never'
   const r = noticeResult({ checks: D.boostChecks, cards, says: D.says }); const lanterns = stream.onPath();
   closeOpen(); S.mode = 'posting'; notice.classList.remove('stamped'); showRings(false); pauseBtn.hidden = true;
@@ -390,7 +407,7 @@ async function postNotice() { if (S.busy) return tooEarly(); if (!D.says) return
   const n = r.believed <= 10 ? 2 : r.believed <= 20 ? 4 : r.believed <= 40 ? 7 : 10; snapFn = () => snap(roundC, bhShot(n, 'flat')); snapFn(); round.hidden = false; S.round = 'boathouse'; await wait(1.4 * K);
   // then the two lines, Florence's sentence, and the marks
   setLine(streamEl, r.lines[0]); setLine(believedEl, r.lines[1]); believedEl.hidden = false; await wait(0.8 * K); stand(r.say); await wait(0.7 * K);
-  setLine(streamEl, r.lines[0], r.marks[0]); setLine(believedEl, r.lines[1], r.marks[1]); if (r.marks.every((m) => m === 'g')) chime(); else if (r.marks.includes('p')) snd.wah();
+  setLine(streamEl, r.lines[0], r.marks[0]); setLine(believedEl, r.lines[1], r.marks[1]); if (r.marks.every((m) => m === 'g')) { chime(); bright(); } else if (r.marks.includes('p')) snd.wah();
   // the record: the first result once, the last result each time, every try listed
   const t = { checks: D.boostChecks, cards, says: D.says, setOff: r.setOff, believed: r.believed }; REC.tries.push(t); if (!REC.first) REC.first = { setOff: r.setOff, believed: r.believed };
   REC.last = { setOff: r.setOff, believed: r.believed }; REC.pausedAfter = D.pausedAfter === null ? 'never' : D.pausedAfter; REC.checks = D.checks.slice(); REC.notice = { says: D.says, cards }; save();
@@ -428,7 +445,7 @@ async function toRules() { closeOpen(); setBusy(true); S.part = 2; S.mode = 'rul
 function chooseRule(k) { if (S.busy) return tooEarly(); pressed(); firstActed(); C.decisions++; S.rule3 = k; snd.clack(); for (const q of ['boost', 'check']) ruleP[q].classList.toggle('on', q === k); runBtn.hidden = false; stand(W.rulesSay); layout(); markNext(); }
 // step 15: the last hour in 12 seconds (6 on a repeat), three moments in a round picture
 const LAST = { lh: null };
-async function runHour(o = {}) { if (S.busy) return tooEarly(); if (!S.rule3) return; pressed(); C.decisions++; setBusy(true); const rep = S.hours > 0, k2 = rep ? 0.5 : 1; S.hours++;
+async function runHour(o = {}) { if (S.busy) return tooEarly(); if (!S.rule3) return; pressed(); C.decisions++; setBusy(true); heldBreath(); const rep = S.hours > 0, k2 = rep ? 0.5 : 1; S.hours++;
   rules.hidden = true; whatNow.hidden = true; runBtn.hidden = true; hRows.hidden = true; stamps2.hidden = true; setTray([]); S.mode = 'hour'; tip.roll(TIP_HOME[0], TIP_HOME[1], 1.2);
   CLIP.notice = null; CLIP.strip = null; drawPageTag(W.pageName, OTHER); stream.n = 0; stream.setN(0); ambience.set({ people: 320 });
   const lh = lastHour({ ...OTHERS, rule3: S.rule3 }); LAST.lh = lh; if (rep) stand([W.twice]);
@@ -466,7 +483,7 @@ async function lastResult(lh) { setBusy(true); S.mode = 'lastshow'; setStep('las
   // (round 4) each round picture shows what its own line is about: the three visitors of the routes, Bo, and Tip
   const shots = [trioShot(lh), boShot(lh, true), tipShot]; hRows.hidden = false; hCols.forEach((c, i) => { snap(c.cv, shots[i]); c.ln.querySelector('.t').textContent = ''; c.ln.querySelector('.mark').textContent = ''; c.ln.querySelector('.mark').className = 'mark'; }); layout();
   await wait(1.0 * k2); hCols.forEach((c, i) => { c.ln.querySelector('.t').textContent = lh.lines[i]; }); await wait(0.8 * k2); stand(lh.say); await wait(0.6 * k2);
-  hCols.forEach((c, i) => { const m = c.ln.querySelector('.mark'); m.className = `mark ${lh.marks[i]}`; m.textContent = MARK[lh.marks[i]]; }); if (lh.marks.every((m) => m === 'g')) chime(); else if (lh.marks.includes('p')) snd.wah();
+  hCols.forEach((c, i) => { const m = c.ln.querySelector('.mark'); m.className = `mark ${lh.marks[i]}`; m.textContent = MARK[lh.marks[i]]; }); if (lh.marks.every((m) => m === 'g')) { chime(); bright(); } else if (lh.marks.includes('p')) snd.wah();
   REC.rule3 = S.rule3; REC.lastHour = { useful: lh.useful, varied: lh.varied.found ? 'found' : lh.varied.triedNew ? 'tried' : 'none', secondSetOff: lh.secondSetOff }; save();
   S.mode = 'last'; setBusy(false); drawTray(); }
 function changeRule() { if (S.busy) return tooEarly(); pressed(); C.decisions++; hRows.hidden = true; CLIP.strip = null; boosting(false); tip.mood('happy'); stream.setN(0); S.mode = 'rules'; setStep('rules'); buildRules(); rules.hidden = false; whatNow.hidden = false; runBtn.hidden = false; layout(); stand(W.rulesSay); setTray([]); markNext(); }

@@ -54,3 +54,7 @@
 - The key steps at 1366 by 768 are `pictures/at-1366-3/sheet.jpg`, with no errors.
 
 What is still wrong, for the design agent, besides the list above: in the first picture of Bo's hour (`play-5/03-hour-closed.jpg`) Bo stands at the right edge with his back to the camera, so his face cannot be seen at that visit.
+
+## The engagement round (1 January 2027)
+
+The wheel is turned with the shared `turn` (FF-6), and Bo's first new love in an hour has its own moment (FF-7). The whole account is in `../../game/ENGAGE-NOTES.md`. The play script takes `--port=N`, waits up to five minutes for a slow page, and takes `--no-glow` for a machine without a graphics card.

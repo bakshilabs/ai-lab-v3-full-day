@@ -35,3 +35,7 @@ The whole play (`pictures/play-5/`) gives all eight results the brief requires t
 - The longest wait in the counts is 10.4 seconds (the brief expects 8): the hold of a plan is 8 seconds, and the round pictures take a little longer to appear.
 - The play script's count of presses that only move on is 1, because "Watch what happens" is counted with the instruction pages; the brief counts it as a move-on press.
 - The crowd's walking has been checked in still pictures only; a recording of the surge and of two changes, which the brief asks for, has not been made.
+
+## The engagement round (1 January 2027)
+
+Only the music changed: a held plan begins with a short breath, and the best result asks for the bright music. The whole account is in `../../game/ENGAGE-NOTES.md`. The play script takes `--port=N`, waits up to five minutes for a slow page, and takes `--no-glow` for a machine without a graphics card.

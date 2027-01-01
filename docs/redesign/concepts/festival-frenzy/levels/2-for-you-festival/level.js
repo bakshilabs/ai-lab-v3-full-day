@@ -18,6 +18,11 @@ import { VISITORS, TOP_FOUR, walk, learn, tipRoute, why as whyOf, isEmpty } from
 import { readField, writeField } from '../../ground/record.js';
 import { makeAlive, aliveLabel } from '../../ground/alive.js';
 import { snd, ambience } from '../../ground/fest-sound.js';
+import { heldBreath, bright } from '../../ground/tune.js';   // this also gives the level's own speed to the shared pieces of ../../../engage/
+import { carryDom } from '../../../engage/carry.js';
+import { pulse } from '../../../engage/wave.js';
+import { sfx } from '../../../engage/sound.js';
+import { reduced, unitFor } from '../../../engage/base.js';
 import { whyCard } from '../../ground/why.js';
 import { kindSvg } from '../../ground/signs.js';
 import { buildPlace, VIS, RIBBON, TABLE, TABLE_CAM, STEP_H, PEOPLE_AT, routeCells, ribbon, standAt, benchNear, pathCells, corners, cellX, cellZ } from './scene.js';
@@ -175,6 +180,12 @@ function bubble(who, text) { if (!who) { bub.hidden = true; delete bub.dataset.w
 const fadeMesh = (m, from, to, sec) => { m.material.transparent = true; m.material.opacity = from; return tw(sec, (k) => { m.material.opacity = from + (to - from) * k; }); };
 async function drawRibbon(v, sec = 0.5) { const old = S.rib[v]; const m = ribbon(model, routeCells(S.route[v]), { colour: RIBBON[v].colour, pattern: RIBBON[v].pattern, lane: LANE[v] }); S.rib[v] = m;
   if (sec > 0) { if (old) fadeMesh(old, 1, 0, sec); await fadeMesh(m, 0, 1, sec); } if (old) model.g.remove(old); m.material.opacity = 1; }
+// (engagement round, FF-5) after the child changes a stop, the ribbon is drawn from the gate to each stop in turn behind one bead of light, in 0.8 seconds, with a clack at each stop
+async function runRibbon(v, sec = 0.8) { const old = S.rib[v], route = S.route[v].slice(), cells = routeCells(route), m = ribbon(model, cells, { colour: RIBBON[v].colour, pattern: RIBBON[v].pattern, lane: LANE[v] }), me = (S.ribTurn = (S.ribTurn || 0) + 1); S.rib[v] = m;
+  const calm = reduced(); m.userData.grow(calm ? 1 : 0); if (old) fadeMesh(old, 1, 0, 0.2).then(() => model.g.remove(old)); if (calm) fadeMesh(m, 0, 1, 0.3);
+  const line = m.userData.line, mid = new THREE.Vector3(...line[Math.floor(line.length / 2)]); model.g.localToWorld(mid); let from = 0; const stops = route.map((id) => { const f = A[id].front; let n = cells.findIndex((c, q) => q >= from && c[0] === f[0] && c[1] === f[1]); if (n < 0) n = from; from = n; return n / (cells.length - 1 || 1); });
+  if (!calm) tw(sec, (k) => m.userData.grow(k)); await pulse({ THREE, scene: model.g, path: line, sec, unit: unitFor(cam, mid, view, { pulse: true }) / model.g.getWorldScale(V3).x, colour: RIBBON[v].colour, onPass: stops.map((at, i) => ({ at, fn: () => { if (me === S.ribTurn && (!calm || i === 0)) { sfx('clack', { gain: 0.8, pitch: 1 + i * 0.06 }); S.clacks = (S.clacks || 0) + 1; } } })) }); m.userData.grow(1); m.material.opacity = 1; }
+const V3 = new THREE.Vector3();
 // the child's own ribbon from Pick the Line-up, in the emblem's colour with a teal ring round it (step 1)
 function ownRibbon(on) { if (on) { if (S.own) return; const f = readField('lineup', null), jars = f && f.jars && !isEmpty(f.jars) ? f.jars : { music: 4 }, cells = routeCells(tipRoute(jars));
     const ring = ribbon(model, cells, { colour: TEAL, pattern: 'plain', lane: 0, width: 0.085 }), mine = ribbon(model, cells, { colour: EMBLEM_COLOUR[EMB] || EMBLEM_COLOUR.kite, pattern: 'plain', lane: 0, width: 0.05, lift: 0.002 }); S.own = [ring, mine]; return; }
@@ -351,28 +362,33 @@ const canPick = () => S.view === 'table' && !S.busy && !S.modal && (S.mode === '
 const slotOK = (sl) => sl && (!S.practice || sl.dataset.v === S.practice);
 function clearSel() { S.sel = null; selRing.hidden = true; }
 const blockMesh = (id) => model.block(id);
+const allSlots = () => VIS.flatMap((v) => UI[v].slots);
+const chipC = carryDom(chip, { weight: 'light', material: 'card', pullWithin: 60, places: allSlots() });
+let chipN = 0; const chipAway = async (n, done) => { await done; if (n !== chipN) return; chip.hidden = true; chipC.stop(); };
 canvas.addEventListener('pointerdown', (e) => { if (!canPick()) return; const r = view.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, id = pickBlock(x, y);
   if (!id) { if (S.sel) { clearSel(); missed(); } return; }
   S.press = { id, x0: e.clientX, y0: e.clientY, drag: false }; try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* the press still works */ } e.preventDefault(); });
 window.addEventListener('pointermove', (e) => { const p = S.press; if (!p) return;
-  if (!p.drag && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 6) { p.drag = true; clearSel(); alive.holding(true); const b = blockMesh(p.id); p.y0b = b.position.y; b.position.y += 0.035; chip.innerHTML = slotPic(p.id); chip.hidden = false; snd.pop(); flipAllFront(); }
-  if (!p.drag) return; const r = view.getBoundingClientRect(); Object.assign(chip.style, { left: `${e.clientX - r.left}px`, top: `${e.clientY - r.top}px` });
+  if (!p.drag && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 6) { p.drag = true; clearSel(); alive.holding(true); const b = blockMesh(p.id); p.y0b = b.position.y; b.position.y += 0.035; chip.innerHTML = slotPic(p.id); chipN++; chipC.stop(); chip.hidden = false; const r0 = view.getBoundingClientRect(); Object.assign(chip.style, { left: `${p.x0 - r0.left}px`, top: `${p.y0 - r0.top}px` }); snd.pop(); flipAllFront(); }
+  if (!p.drag) return; chipC.to([e.clientX, e.clientY]);
   const sl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.slot'); for (const v of VIS) for (const b of UI[v].slots) b.classList.toggle('over', b === sl && slotOK(sl)); });
 window.addEventListener('pointerup', (e) => { const p = S.press; if (!p) return; S.press = null;
   if (!p.drag) { pressed(); firstActed(); S.sel = p.id; const [x, y] = BLOCK[p.id] || blockPx(p.id); Object.assign(selRing.style, { left: `${x}px`, top: `${y}px` }); selRing.hidden = false; snd.pop(true); flipAllFront(); return; }
-  chip.hidden = true; const b = blockMesh(p.id); b.position.y = p.y0b; setTimeout(() => alive.holding(false), 0); for (const v of VIS) for (const q of UI[v].slots) q.classList.remove('over');
+  const b = blockMesh(p.id); b.position.y = p.y0b; setTimeout(() => alive.holding(false), 0); for (const v of VIS) for (const q of UI[v].slots) q.classList.remove('over');
   const sl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.slot');
-  if (slotOK(sl)) place(sl.dataset.v, +sl.dataset.i, p.id); else missed(); });
+  if (!slotOK(sl)) { chipAway(chipN, chipC.miss()); missed(); return; }
+  // the picture lands on the slot first and the route changes as it lands, 0.25 seconds after the release
+  chipAway(chipN, chipC.drop(sl)); wait(0.25).then(() => place(sl.dataset.v, +sl.dataset.i, p.id, true)); });
 function flipAllFront() { for (const v of VIS) if (UI[v].card.classList.contains('flip')) flip(v, false); }
 function missed() { pressed(); snd.toy('label'); sayNow(W.missed); }
-async function place(v, i, id) { if (S.practice && v !== S.practice) { missed(); return; } pressed(); firstActed(); C.decisions++; flip(v, false);
-  const route = S.route[v].slice(), j = route.indexOf(id); if (j === i) { snd.clack(); return; } if (j >= 0) route[j] = route[i]; route[i] = id; S.route[v] = route;
-  fillSlots(v); UI[v].slots[i].classList.remove('drop'); void UI[v].slots[i].offsetWidth; UI[v].slots[i].classList.add('drop'); if (j >= 0) UI[v].slots[j].classList.add('drop'); snd.clack(); snd.whoosh();
-  S.placed++; S.showing[v] = undefined; save(); focus(v); if (S.mode === 'free') sayNow(W.drag); await drawRibbon(v, 0.5); }
+async function place(v, i, id, landed = false) { if (S.practice && v !== S.practice) { missed(); return; } pressed(); firstActed(); C.decisions++; flip(v, false);
+  const route = S.route[v].slice(), j = route.indexOf(id); if (j === i) { if (!landed) snd.clack(); return; } if (j >= 0) route[j] = route[i]; route[i] = id; S.route[v] = route;
+  fillSlots(v); UI[v].slots[i].classList.remove('drop'); void UI[v].slots[i].offsetWidth; UI[v].slots[i].classList.add('drop'); if (j >= 0) UI[v].slots[j].classList.add('drop'); if (!landed) snd.clack();
+  S.placed++; S.showing[v] = undefined; save(); focus(v); if (S.mode === 'free') sayNow(W.drag); await runRibbon(v, 0.8); }
 function backToTip(v) { if (!v || S.busy || !differs(v)) return; pressed(); C.decisions++; S.route[v] = S.tip[v].slice(); fillSlots(v); flip(v, false); snd.clack(); save(); focus(v); drawRibbon(v, 0.5); }
 
 // ---- step 7 and 8: walking a route, and the result, evidence first ----------------------------------------------------------------------------------
-async function walkWith(v) { if (S.busy || S.mode !== 'free') return; pressed(); firstActed(); C.decisions++; closeModal(); clearSel(); bubble(null);
+async function walkWith(v) { if (S.busy || S.mode !== 'free') return; pressed(); heldBreath(); firstActed(); C.decisions++; closeModal(); clearSel(); bubble(null);
   const route = S.route[v].slice(), again = S.walked[v] > 0; setStep('walk'); S.mode = 'walking'; setBusy(true); setTray([]); S.learnFor = null; S.newFor = null; S.choosing = null; removePale();
   const routeSet = new Set(routeCells(route).map((c) => c.join(','))), passes = (id) => { const f = A[id].front; for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) if (routeSet.has(`${f[0] + dc},${f[1] + dr}`)) return true; return false; };
   let r; await fade(async () => { setView('walk'); sayNow([again ? W.twice : null, walkWords(v, route, passes)]); });
@@ -387,7 +403,7 @@ async function walkWith(v) { if (S.busy || S.mode !== 'free') return; pressed();
   if (!S.dragDone) await dragPage(v); }
 async function showResult(v, r, route) { setStep('result'); cardBack(v, r.faces); fillSlots(v, route); flip(v, true); snd.flutter(); await wait(0.5);
   focus(v, { noMarks: true }); const lines = [...fbLines.children]; for (const l of lines) l.style.opacity = 0; for (const l of lines) { await wait(0.35); l.style.opacity = 1; snd.tick(); }
-  await wait(0.4); bubble(v, sayAfter(v, route)); await wait(0.7); focus(v); const t = r.smiles >= 10 ? 'g' : r.smiles >= 7 ? 'f' : 'p'; if (t === 'g') chime(); else snd.pop(); }
+  await wait(0.4); bubble(v, sayAfter(v, route)); await wait(0.7); focus(v); const t = r.smiles >= 10 ? 'g' : r.smiles >= 7 ? 'f' : 'p'; if (t === 'g') { chime(); if (S.mode === 'walking') bright(); } else snd.pop(); }
 
 // ---- the dragging page, after the first result ------------------------------------------------------------------------------------------------------
 async function dragPage(v) { setStep('drag-try'); S.mode = 'drag'; S.practice = v; flip(v, false); bubble(null); setNext(null); const tries = UI[v].slots; for (const b of tries) b.dataset.instructTry = '';
@@ -452,7 +468,7 @@ s.tick = (t, dt) => { ground.tick(t, dt); tip.tick(t, dt); alive.tick(t, dt); fo
   for (const p of Object.values(walkers)) if (p.root.visible) p.tick(t, dt);
   // the legs of a person moved by follow(): a steady stride, set after the person's own tick
   for (const p of moving) { const sw = Math.sin(t * 11); p.L.rotation.x = sw * 0.6; p.R.rotation.x = -sw * 0.6; p.LA.g.rotation.x = -sw * 0.45; p.RA.g.rotation.x = sw * 0.45; }
-  camTick(dt); layout(); };
+  chipC.tick(dt); camTick(dt); layout(); };
 
 // ---- what a play script reads (window.fest) ----------------------------------------------------------------------------------------------------
 const rectOf = (e) => { if (!e || e.hidden || e.closest('[hidden]') || e.style.visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };

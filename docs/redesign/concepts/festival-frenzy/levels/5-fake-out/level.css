@@ -87,7 +87,7 @@ html, body { background: #141b38; }
 .notice:not(.fwd) .slot .ecard .w { font-size: 9px; }
 .notice .says { margin-top: 6px; text-align: center; font: 900 18px/1.1 var(--ui-body); color: #8a2a3a; min-height: 20px; }
 .view #ov .notice .stampmark { position: absolute; right: 14px; bottom: 10px; width: 86px; height: 86px; opacity: 0; transform: scale(1.6) rotate(-14deg); transition: opacity .12s, transform .18s cubic-bezier(.3,1.6,.5,1); pointer-events: none; }
-.notice.stamped .stampmark { opacity: .92; transform: scale(1) rotate(-14deg); }
+.view #ov .notice.stamped .stampmark { opacity: .92; transform: scale(1) rotate(-14deg); }
 .sayplates { display: flex; gap: 10px; pointer-events: none; z-index: 7; }
 .sayplates .btn { min-height: 52px; padding: 6px 16px; font-size: 17px; pointer-events: auto; }
 .sayplates .btn.on { transform: translateY(3px); box-shadow: 0 1px 0 #1d2433, inset 0 0 0 3px #1d2433; background: #ffe27a; }

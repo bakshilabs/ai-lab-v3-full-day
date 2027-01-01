@@ -65,3 +65,7 @@ What is still wrong, for the design agent:
 - Marlo's bubble at the top right covers the top of his head at 1366 by 768 (`at-1366/03-topfour-1366x768.jpg`), and in the closing picture at 1366 by 768 Tariq walks very close to the camera (`at-1366/13-end-1366x768.jpg`).
 - After the dragging page, Florence's band keeps the dragging page's sentence for the rest of the level, including after "Show Tip's new route".
 - The sizes of the table view still do not meet the brief (QUESTIONS.md item 27). `mouse.mjs` has not been written.
+
+## The engagement round (1 January 2027)
+
+The picture of a place is carried like a card, and the ribbon is drawn from stop to stop (FF-5). The whole account is in `../../game/ENGAGE-NOTES.md`. The play script takes `--port=N`, waits up to five minutes for a slow page, and takes `--fx off` for a machine without a graphics card.

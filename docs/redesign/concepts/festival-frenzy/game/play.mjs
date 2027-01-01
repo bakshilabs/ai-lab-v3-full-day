@@ -20,6 +20,7 @@
 //   --questions       the finale again, pressing "Skip the questions" at the first question (needs levels 0 to 5 played: pictures/state.json)
 //   --closings        the finale with nothing found, "My discoveries" on the home view, the finale's banner of a finished game, and "Start a new game"
 //   --ending          the ending alone, from the end of the light show, with what the whole play found (needs pictures/state-after-5.json)
+//   --no-glow         leaves the glow out, for a machine with no graphics card;  --music  prints every change of the music and its loudness then
 // Every picture is written to pictures/<run>/ with a number, and pictures/<run>/sheet.jpg holds small copies of all of them in order.
 // The ending begins with a short visit to the Festival Studio: the invitation, one change in each of its four tabs, a walk, and "I've finished for now".
 // It serves docs/redesign on port 8907, or on the one of --port=N (or uses the server already there).
@@ -46,7 +47,14 @@ const page = await ctx.newPage(); page.setDefaultTimeout(180000);   // three min
 let pageErrors = 0; page.on('pageerror', (e) => { pageErrors++; fail(`page error: ${(e.stack || e.message).split('\n').slice(0, 3).join(' | ')}`); });
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 300)); });
 let missing = 0; page.on('response', (r) => { if (r.status() === 404 && !/favicon/.test(r.url())) { missing++; console.log('MISSING', r.url()); } });
+// --no-glow: the game and its levels without the glow, for a machine with no graphics card
+if (process.argv.includes('--no-glow')) { const go = page.goto.bind(page); page.goto = (u, o) => go(u.startsWith(GAME) && !/[?&]fx=/.test(u) ? `${u}${u.includes('?') ? '&' : '?'}fx=off` : u, o); }
 const sleep = (ms) => page.waitForTimeout(ms);
+// --music: every change the game's music is told of, and what the music is then (docs/redesign/engagement/BUILD-PLAN.md, section 2.19)
+if (process.argv.includes('--music')) { await page.exposeFunction('heardMusic', (t) => console.log('   MUSIC', t)); await page.addInitScript(() => { if (window !== window.top) return;
+  const where = () => { try { const f = document.querySelector('#play iframe'), w = f && f.contentWindow; return `${window.game.playing < 0 ? 'the map' : `level ${window.game.playing}`}${w && w.fest ? ` (${w.fest.step || w.fest.phase || ''})` : ''}`; } catch (e) { return 'the page'; } };
+  addEventListener('engage:music', (e) => window.heardMusic(`told ${JSON.stringify(e.detail)} at ${where()}`)); let was = '';
+  setInterval(() => { try { const s = window.game.tune().state, now = `stage ${s.stage}, mood ${s.mood}, layers ${s.layers.join('+') || 'none'}`; if (now !== was) { was = now; const w = where(), f = (v) => (v == null ? v : +v.toFixed(3)); setTimeout(() => { const a = window.game.tune(); window.heardMusic(`${now} at ${w} | after 1.4 s: loudness ${f(a.loudness)}, playing ${a.playing ? a.playing.name : 'nothing'}, voices ${a.voices}`); }, 1400); } } catch (e) { /* not ready */ } }, 150); }); }
 let N = 0; const pic = async (name, sub = 'game') => { N++; const f = path.join(out, `${String(N).padStart(3, '0')}-${sub}-${name}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 82 }); shots.push(f); return f; };
 
 // ---- the game page ------------------------------------------------------------------------------------------------------------------------------
