@@ -4,10 +4,10 @@
 //   NODE_PATH=/Users/arpan.bakshi/Documents/AI-Lab/tools/shim/node_modules node <this folder>/play.mjs --run=r1
 //   options: --size=1366x768   --again (the rocket boosters, the kennel pod and the glitter trail, with only "sparkle" on the brief)
 //            --return (play twice; the second time skips the instructions)   --at=<step>[,<step>...] (single pictures of single page loads)   --probe
-// It serves docs/redesign on port 8908 (or uses the server that is already there) and prints the counts, the discoveries, the record and the times.
+// It serves docs/redesign on port 8908, or the one given with --port= (or uses the server that is already there) and prints the counts, the discoveries, the record and the times.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-const PORT = 8908, folder = path.relative(root, here).split(path.sep).join('/');
+const PORT = +(((process.argv.join(' ').match(/--port[= ](\d+)/)) || [])[1] || 8908), folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 let srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => { srv.once('error', () => { srv = null; res(); }); srv.listen(PORT, res); });
@@ -44,7 +44,7 @@ async function band(sel, wait = 450) { const l = page.locator(sel).first(); awai
 const bandText = (t, wait) => band(`.tray button:has-text("${t}")`, wait);
 async function idle() { for (let i = 0; i < 400; i++) { if (!(await page.evaluate(() => window.fair.state.busy))) return; await sleep(100); } throw new Error('the level stayed busy'); }
 const held = () => band('[data-instruct="hold"]', 500);
-async function test(k, name, { hold = true } = {}) { const t = Date.now(); await clickAt(`ctl:${k}`, 300); await idle(); const s = (Date.now() - t) / 1000; console.log(`  the ${k} took ${s.toFixed(1)}s`); if (s > 7.6) { console.log(`  [${k}] LONGER than 7 seconds`); failed++; } await sleep(500); await shot(name); if (hold) await held(); }
+async function test(k, name, { hold = true } = {}) { const t = Date.now(); await clickAt(`ctl:${k}`, 300); for (let i = 0; i < 100 && !(await page.evaluate(() => window.fair.state.busy)); i++) await sleep(50); await idle(); const s = (Date.now() - t) / 1000; console.log(`  the ${k} took ${s.toFixed(1)}s`); if (s > 7.6) { console.log(`  [${k}] LONGER than 7 seconds`); failed++; } await sleep(500); await shot(name); if (hold) await held(); }
 const fair = () => page.evaluate(() => ({ step: window.fair.step, counts: window.fair.counts, record: window.fair.record().crash, build: window.fair.record().build, brief: window.fair.record().brief, got: window.discovery ? window.discovery.got() : [] }));
 const say = () => page.evaluate(() => document.getElementById('say').innerText.trim());
 

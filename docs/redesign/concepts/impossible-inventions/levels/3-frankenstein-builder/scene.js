@@ -5,6 +5,7 @@
 // The pegboard and the chalkboard are held at a fixed place on the screen (as Idea Storm's rail is), because the camera never moves and the brief's
 // sizes for them cannot be met on the side walls themselves (QUESTIONS.md, Frankenstein Builder).
 import { THREE, view, tw, wait, project, newScene, cam } from '../../../level-kit/stage.js';
+import { reduced } from '../../../engage/base.js';
 import { buildYard, SHEDS } from '../../yard/yard.js';
 import { HOURS } from '../../yard/layout.js';
 import { M, G, COL, box, cyl, ball, group, childMat, PRESS_YELLOW, T, TM } from '../../yard/mats.js';
@@ -118,8 +119,12 @@ export function makeWorld(o = {}) {
   for (const m of [cordLine, handle]) { m.material = m.material.clone(); m.material.depthTest = false; m.renderOrder = 48; m.castShadow = false; }
   const HANDLE_WOOD = handle.material, HANDLE_YELLOW = (() => { const m = M(PRESS_YELLOW, { shine: 40, em: 0.12 }).clone(); m.depthTest = false; return m; })();
   let cordPull = 0, cordOn = false;
+  // BUILD-PLAN II-6: the child's own hand holds the handle at k, from 0 to 1, with the small tremble (in pixels) of a handle at its end
+  let cordX = 0; const setCord = (k, x = 0) => { cordPull = k; cordX = x; };
   const setCordHandle = (on) => { cordOn = on; handle.material = on ? HANDLE_YELLOW : HANDLE_WOOD; };
-  const cordBox = () => { const b = boxOf('chalk'), sc = view.clientHeight / 520; return { x: b.x + b.w + 16 * sc, top: b.y + 4 * sc, len: (b.h - 30 + cordPull * 26) * sc }; };
+  const cordBox = () => { const b = boxOf('chalk'), sc = view.clientHeight / 520; return { x: b.x + b.w + 16 * sc + cordX, top: b.y + 4 * sc, len: (b.h - 30 + cordPull * 26) * sc }; };
+  // the line along which the handle is pulled, in pixels of the picture: where it hangs, and 26 pixels (at a picture height of 520) lower
+  const cordEnds = () => { const b = boxOf('chalk'), sc = view.clientHeight / 520, x = b.x + b.w + 16 * sc, y = b.y + 4 * sc + (b.h - 30) * sc + 8 * sc; return [[x, y], [x, y + 26 * sc]]; };
   function layBoards() {
     for (const [P, k] of [[PEG, 'peg'], [BOARD, 'chalk']]) { const b = boxOf(k), u = unitsPerPx(P.depth); const c = screenAt(b.x + b.w / 2, b.y + b.h / 2, P.depth + 0.08); P.g.position.copy(c); P.g.quaternion.copy(cam.quaternion);
       const fw = (k === 'peg' ? 12 : 14) * view.clientHeight / 520; P.fr.scale.set((b.w + fw) * u, (b.h + fw) * u, 1); P.fr.position.set(0, 0, -0.02); P.fc.scale.set(b.w * u, b.h * u, 1); P.fc.position.set(0, 0, 0); }
@@ -157,8 +162,12 @@ export function makeWorld(o = {}) {
   let sag = 0, sagTo = 0; const setHeavy = (on) => { sagTo = on ? 1 : 0; };
   // the snap of a part: the invention gives a little jolt
   async function snap(id) { if (!inv) return; const p = inv.parts[id]; if (p && inv.trick) inv.trick(id); const r = invHolder; await tw(0.18, (q) => { r.position.y = 0.14 - Math.sin(q * Math.PI) * 0.06; }); r.position.y = 0.14; }
+  // BUILD-PLAN II-1: a part is bolted on: the whole stand shakes by 2 degrees for 0.3 seconds (never where less movement is asked for)
+  let shakeZ = 0; async function shake() { if (reduced()) return; await tw(0.3, (q) => { shakeZ = Math.sin(q * Math.PI * 6) * (1 - q) * 2 * Math.PI / 180; }); shakeZ = 0; }
   // the cord is pulled: it stretches down and springs back
-  async function pullCord() { sound('clank', { gain: 0.4 }); await tw(0.25, (q) => { cordPull = ease(q); }); await tw(0.35, (q) => { cordPull = 1 - ease(q); }); cordPull = 0; }
+  // BUILD-PLAN II-6: pulled = the child's hand, or the plain click, has already brought it down; it springs back past its place and settles
+  async function pullCord({ pulled = false, onSpring = () => {} } = {}) { if (!pulled) { sound('clank', { gain: 0.4 }); await tw(0.25, (q) => { cordPull = ease(q); }); } cordX = 0; onSpring();
+    await tw(0.35, (q) => { cordPull = Math.cos(q * Math.PI * 1.5) * (1 - q); }); cordPull = 0; }
   // Pickle lifts his head (at each new name) and thumps his tail
   const pickleLook = () => { F.pickle.lookUp(0.8); F.pickle.wag(1.2); setTimeout(() => F.pickle.lookUp(0), 900); };
   // at the end Juno and the stand roll out through the door on a trolley
@@ -170,11 +179,11 @@ export function makeWorld(o = {}) {
     sound('clank', { gain: 0.25 }); }
 
   const ticks = [];
-  s.tick = (t, dt) => { yard.tick(t, dt); layBoards(); if (inv) inv.tick(t, dt); sag += (sagTo - sag) * Math.min(1, dt * 6); SG.position.y = -sag * 0.05; SG.rotation.z = Math.sin(t * 13) * 0.004 * sag; for (const f of ticks) f(t, dt); };
+  s.tick = (t, dt) => { yard.tick(t, dt); layBoards(); if (inv) inv.tick(t, dt); sag += (sagTo - sag) * Math.min(1, dt * 6); SG.position.y = -sag * 0.05; SG.rotation.z = Math.sin(t * 13) * 0.004 * sag + shakeZ; for (const f of ticks) f(t, dt); };
   // the boxes of everything in pixels (for the play script's checks of the brief's sizes)
   const measure = () => { const out = {}; const things = { juno: F.juno.root, nanDot: F.nanDot.root, pickle: F.pickle.root, stand: SG, invention: inv && inv.root };
     for (const [k, ob] of Object.entries(things)) { if (!ob) continue; const b = new THREE.Box3().setFromObject(ob); if (b.isEmpty()) continue; out[k] = pxBox(b); } out.peg = pegBox(); out.chalk = chalkBox(); return out; };
-  return { s, yard, F, SG, ST, setInvention, get inv() { return inv; }, anchors, measure, pegBox, chalkBox, handleXY, setCordHandle, setHeavy, snap, pullCord, lowerBag, pickleLook, rollOut, partPictures, ticks, wpos, cam };
+  return { s, yard, F, SG, ST, setInvention, get inv() { return inv; }, anchors, measure, pegBox, chalkBox, handleXY, setCord, cordEnds, shake, setCordHandle, setHeavy, snap, pullCord, lowerBag, pickleLook, rollOut, partPictures, ticks, wpos, cam };
 }
 
 // a box in the world as a box of pixels on the screen [x0, y0, x1, y1]

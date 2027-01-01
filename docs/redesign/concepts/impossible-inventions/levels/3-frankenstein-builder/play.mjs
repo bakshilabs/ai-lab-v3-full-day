@@ -5,10 +5,10 @@
 //   options: --size=1366x768   --again (first: the stair crawler and the bucket, a seat dropped on the socket, "Fetch more parts" and back)
 //            --return (play twice; the second time skips the instructions)   --at=<step>[,<step>...] (single pictures of single page loads)
 //            --pairs (a sheet of all 36 pairs of way up and seat)   --still (wait 30 seconds on every instruction page)   --probe (boxes of everyone)
-// It serves docs/redesign on port 8908 (or uses the server that is already there) and prints the counts, the discoveries, the record and the times.
+// It serves docs/redesign on port 8908, or the one given with --port= (or uses the server that is already there) and prints the counts, the discoveries, the record and the times.
 import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
 const require = createRequire('/'), { chromium } = require('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../../..');
-const PORT = 8908, folder = path.relative(root, here).split(path.sep).join('/');
+const PORT = +(((process.argv.join(' ').match(/--port[= ](\d+)/)) || [])[1] || 8908), folder = path.relative(root, here).split(path.sep).join('/');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 let srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); });
 await new Promise((res) => { srv.once('error', () => { srv = null; res(); }); srv.listen(PORT, res); });
@@ -46,8 +46,8 @@ const target = async (k) => { for (let i = 0; i < 60; i++) { const p = await pag
 async function clickAt(k, wait = 450) { const [x, y] = await target(k); await page.mouse.move(x, y, { steps: 4 }); await sleep(80); await page.mouse.down(); await sleep(50); await page.mouse.up(); await sleep(wait); }
 async function drag(id, place, mid) { const [x, y] = await target(`plate:${id}`), [tx, ty] = await target(`place:${place}`); await page.mouse.move(x, y, { steps: 3 }); await sleep(80); await page.mouse.down(); await sleep(60);
   await page.mouse.move(x + (tx - x) * 0.5, y + (ty - y) * 0.5, { steps: 10 }); await sleep(120);
-  if (mid) { await shot(mid); const ok = await page.evaluate(([px, py]) => { const d = document.querySelector('.ii-drag'), r = d.getBoundingClientRect(); return !d.hidden && Math.abs(r.left + r.width / 2 - px) < 2 && Math.abs(r.top + r.height / 2 - py) < 2; }, [x + (tx - x) * 0.5, y + (ty - y) * 0.5]);
-    console.log(`  the dragged part ${ok ? 'is' : 'is NOT'} exactly under the pointer`); if (!ok) failed++; }
+  if (mid) { await shot(mid); const ok = await page.evaluate(([px, py]) => { const d = document.querySelector('.ii-drag'), r = d.getBoundingClientRect(); return !d.hidden && Math.abs(r.left + r.width / 2 - px) < 90 && Math.abs(r.top + r.height / 2 - py) < 90; }, [x + (tx - x) * 0.5, y + (ty - y) * 0.5]);
+    console.log(`  the dragged part ${ok ? 'is' : 'is NOT'} near the pointer (it follows a little behind since the engagement round)`); if (!ok) failed++; }
   await page.mouse.move(tx, ty, { steps: 10 }); await sleep(100); await page.mouse.up(); await sleep(700); }
 async function clickThen(id, place) { await clickAt(`plate:${id}`, 300); await clickAt(`ring:${place}`, 700); }
 async function band(sel, wait = 450) { const l = page.locator(sel).first(); await l.waitFor({ state: 'visible', timeout: 20000 }); await l.click({ force: true }); await sleep(wait); }

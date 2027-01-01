@@ -4,6 +4,12 @@
 // brief or ../../WORDS-WRITTEN.md; sentences still missing are in ../../game/NEW-WORDS.md and their places use the nearest written sentence.
 import { btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
 import { setScene, start, QS, tw, wait, view } from '../../../level-kit/stage.js';
+// the engagement pieces (docs/redesign/engagement/BUILD-PLAN.md, section 2.8: II-1, II-6 and the music)
+import { carryDom } from '../../../engage/carry.js';
+import { pull as handPull } from '../../../engage/hand.js';
+import { burstDom } from '../../../engage/burst.js';
+import { sfx } from '../../../engage/sound.js';
+import { heldBreath, bright } from '../../yard/tune.js';
 import { pages, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { cornerButton } from '../../../pressable/pressable.js';
@@ -143,10 +149,19 @@ let needle = 9;
 
 // ---- the chalkboard: the canvas laid over the slate, the cord's handle, and the rail of earlier tries under it --------------------------------
 const board = el('canvas', 'ii-chalk'); layer.append(board); const CH = chalk(board); CH.idle();
-const cordBtn = el('button', 'ii-cord'); cordBtn.setAttribute('aria-label', 'cord'); cordBtn.onclick = () => pullCord(); layer.append(cordBtn);
+const cordBtn = el('button', 'ii-cord'); cordBtn.setAttribute('aria-label', 'cord'); layer.append(cordBtn);
 const tabsBox = el('div', 'ii-tabs'); layer.append(tabsBox);
 const dragImg = el('img', 'ii-drag'); dragImg.hidden = true; layer.append(dragImg);
 const dashSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); dashSvg.setAttribute('class', 'ii-dash'); dashSvg.innerHTML = '<line stroke="#fff" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round"/>'; layer.append(dashSvg);
+
+// BUILD-PLAN II-6: the cord is pulled down by its handle. A plain click pulls it by itself; a press of the keyboard does the same. After each pull a fresh hand waits
+let cordHand = null;
+function armCord() { if (cordHand) cordHand.stop(); const end = (i) => () => pageXY(Wd.cordEnds()[i]);
+  cordHand = handPull({ view: cordBtn, hit: () => !ST.busy && shown(cordBtn) && !document.body.dataset.instruct, from: end(0), to: end(1), enough: 0.5, autoSec: 0.25, next: () => nextThing() === cordBtn,
+    onHint: (k) => Wd.setCord(k), onProgress: (k, i) => Wd.setCord(k, i.shake[0]), onDone: () => { armCord(); if (ST.busy || ST.step === 'end') { Wd.setCord(0); return; } pullCord({ pulled: true }); } }); }
+cordBtn.onclick = (e) => { if (!e.detail) cordHand.auto(); };
+// the part that is carried moves on with every picture
+let carry = null; Wd.ticks.push((t, dt) => { if (carry) carry.tick(dt); });
 
 // ---- placing everything over the picture, every frame -----------------------------------------------------------------------------------------------
 const mid = (e) => { const r = e.getBoundingClientRect(); return r.width ? [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] : null; };
@@ -197,8 +212,8 @@ function place() {
   const [hx, hy] = Wd.handleXY(); cordBtn.style.left = `${hx}px`; cordBtn.style.top = `${hy}px`; vis(cordBtn, !!ST.fit.way && !ST.busy && !rolling && !ST.compare && ST.step !== 'open'); Wd.setCordHandle(!!ST.fit.way && !rolling);
   // round 4: the tabs stand in two columns at the board's right end, so that three or four tries never reach Nan Dot's glasses and face at its lower left
   { const tw2 = 2 * 64 + 6; tabsBox.style.left = `${cb.x + cb.w - tw2}px`; tabsBox.style.top = `${cb.y + cb.h + 10 * sc}px`; tabsBox.style.width = `${tw2}px`; } vis(tabsBox, !rolling);
-  // the dragged part stays exactly under the pointer; the dashed line runs from it to the nearest place it can go
-  const line = dashSvg.firstChild; if (ST.drag && ST.drag.moved) { const near = nearest(ST.drag.x, ST.drag.y, PARTS[ST.drag.id].kind); if (near) { line.setAttribute('x1', ST.drag.x); line.setAttribute('y1', ST.drag.y); line.setAttribute('x2', placeXY[near][0]); line.setAttribute('y2', placeXY[near][1]); dashSvg.style.display = ''; } else dashSvg.style.display = 'none'; } else dashSvg.style.display = 'none';
+  // the carried part follows the pointer (BUILD-PLAN II-1); the dashed line runs from it to the nearest place it can go
+  const line = dashSvg.firstChild; if (ST.drag && ST.drag.moved) { const q = dragImg.getBoundingClientRect(), vq = view.getBoundingClientRect(), near = nearest(ST.drag.x, ST.drag.y, PARTS[ST.drag.id].kind); if (near) { line.setAttribute('x1', q.left - vq.left + q.width / 2); line.setAttribute('y1', q.top - vq.top + q.height / 2); line.setAttribute('x2', placeXY[near][0]); line.setAttribute('y2', placeXY[near][1]); dashSvg.style.display = ''; } else dashSvg.style.display = 'none'; } else dashSvg.style.display = 'none';
   placeBubble(); placeCard(); placeSlate(); placeNameBoard();
   // the places of the targets, for the play scripts only
   const T = window.fair.targets;
@@ -230,24 +245,29 @@ const restFlo = () => { if (!document.body.dataset.instruct) flo(standing()); };
 // ---- picking a part up, dragging it, and putting it on the stand -------------------------------------------------------------------------------------
 function downOnPlate(e, id) { if (e.button !== 0 || ST.busy || ST.step === 'end' || placeOf(id)) return; if (document.body.dataset.instruct === 'on') return; e.preventDefault();
   const d = { id, x0: e.clientX, y0: e.clientY, x: 0, y: 0, moved: false }; const vr = view.getBoundingClientRect(); d.x = e.clientX - vr.left; d.y = e.clientY - vr.top;
-  const move = (ev) => { d.x = ev.clientX - vr.left; d.y = ev.clientY - vr.top; if (!d.moved && Math.hypot(ev.clientX - d.x0, ev.clientY - d.y0) > 6) { d.moved = true; ST.drag = d; ST.held = null; startDrag(id); }
-    if (d.moved) { dragImg.style.left = `${d.x}px`; dragImg.style.top = `${d.y}px`; } };
+  const move = (ev) => { d.x = ev.clientX - vr.left; d.y = ev.clientY - vr.top; if (!d.moved && Math.hypot(ev.clientX - d.x0, ev.clientY - d.y0) > 6) { d.moved = true; ST.drag = d; ST.held = null; startDrag(d); }
+    if (d.moved) carryTo(d); };
   const up = (ev) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
     if (d.moved) { ST.drag = null; document.body.classList.remove('dragging'); const p = nearest(d.x, d.y, PARTS[id].kind); const ok = p && Math.hypot(placeXY[p][0] - d.x, placeXY[p][1] - d.y) < 62 * Math.max(1, view.clientHeight / 520);
-      if (ok) { dragImg.hidden = true; fitPart(id, p); } else missDrop(id, d.x, d.y); }
+      if (ok) { putDown(); fitPart(id, p); } else missDrop(id); }
     else { if (ST.held === id) { ST.held = null; restFlo(); } else { ST.held = id; sound('tick', { gain: 1 }); } } };
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); }
-function startDrag(id) { document.body.classList.add('dragging'); dragImg.src = PICS[id]; dragImg.hidden = false; const ds = Math.round(92 * Math.max(1, view.clientHeight / 520)); dragImg.style.width = dragImg.style.height = `${ds}px`; dragImg.style.margin = `${-ds / 2}px 0 0 ${-ds / 2}px`; sound('tick', { gain: 1 }); }
+// BUILD-PLAN II-1: the picture is carried: the balloon bunch is light and floats 8 pixels above the pointer, the tin tub is heavy, every other part is of normal weight; the places
+// on the stand where the part can go draw it a little towards themselves. It goes back to its plate, or on to the stand, by the same rules as before
+const carryTo = (d) => { const vr = view.getBoundingClientRect(); if (carry) carry.to([d.x + vr.left, d.y + vr.top - (d.id === 'balloons' ? 8 : 0)]); };
+const putDown = () => { if (carry) carry.stop(); carry = null; dragImg.hidden = true; };
+function startDrag(d) { const id = d.id; if (carry) carry.stop(); dragImg.style.left = `${d.x}px`; dragImg.style.top = `${d.y}px`; document.body.classList.add('dragging'); dragImg.src = PICS[id]; dragImg.hidden = false; const ds = Math.round(92 * Math.max(1, view.clientHeight / 520)); dragImg.style.width = dragImg.style.height = `${ds}px`; dragImg.style.margin = `${-ds / 2}px 0 0 ${-ds / 2}px`; sound('tick', { gain: 1 });
+  carry = carryDom(dragImg, { weight: id === 'balloons' ? 'light' : id === 'tub' ? 'heavy' : 'normal', places: PLACES.filter((p) => KIND_OF[p] === PARTS[id].kind).map((p) => ({ get at() { return pageXY(placeXY[p]); } })) }); carryTo(d); }
 // a part let go anywhere else glides back to the pegboard, and Florence says where that kind of part goes
-async function missDrop(id, x, y) { const r = plates[id].b.getBoundingClientRect(), vr = view.getBoundingClientRect(); const tx = r.left - vr.left + r.width / 2, ty = r.top - vr.top + r.height / 2; ST.busy = true; sound('bonk', { gain: 0.25, toy: true });
-  await tw(0.35, (q) => { const e = q * q * (3 - 2 * q); dragImg.style.left = `${x + (tx - x) * e}px`; dragImg.style.top = `${y + (ty - y) * e}px`; }); dragImg.hidden = true; ST.busy = false; missSay(id); }
+async function missDrop(id) { const r = plates[id].b.getBoundingClientRect(); ST.busy = true; await carry.miss([r.left + r.width / 2, r.top + r.height / 2]); putDown(); ST.busy = false; missSay(id); }
 const missSay = (id) => { flo([PARTS[id].kind === 'seat' ? W.seatGoes : W.open3]); };
 // a click on a place: fits the held part there, or sends a fitted part back to the pegboard
 function clickPlace(p) { if (ST.busy || ST.step === 'end') return; if (ST.held) { const id = ST.held; if (KIND_OF[p] !== PARTS[id].kind) { ST.held = null; missSay(id); return; } ST.held = null; fitPart(id, p); return; }
   if (ST.fit[p]) sendBack(p); }
 function fitPart(id, p) { const was = ST.fit[p]; const from = placeOf(id); if (from) ST.fit[from] = null; ST.fit[p] = id; C.decisions++; ST.childFits++;
-  ST.changed = true; rebuild(); sound(partSound(id), { gain: 0.6 }); sound('clank', { gain: 0.35 }); Wd.snap(id); if (was) sound('pop', { gain: 0.4 });
-  if (id === 'hoist') remark('hoist', W.juHoist); if (p === 'way' && !ST.wayOnce) { ST.wayOnce = true; } after(); }
+  ST.changed = true; rebuild(); sound(partSound(id), { gain: 0.6 }); Wd.snap(id); if (was) sound('pop', { gain: 0.4 });
+  if (id === 'hoist') remark('hoist', W.juHoist); if (p === 'way' && !ST.wayOnce) { ST.wayOnce = true; } after();
+  sfx('clunk'); Wd.shake(); requestAnimationFrame(() => requestAnimationFrame(() => burstDom(rings[p], 'sparks', { size: 's' }))); }   // BUILD-PLAN II-1: bolted on, the same whether the part was carried or clicked. The sparks wait for two pictures, because the seat's ring moves when the way up has changed
 function sendBack(p) { const id = ST.fit[p]; if (!id) return; ST.fit[p] = null; C.decisions++; ST.changed = true; rebuild(); sound('pop', { gain: 0.5 }); after(); }
 function rebuild() { Wd.setInvention(inv()); for (const id of Object.keys(Wd.inv.parts)) life.part(Wd.inv.parts[id]); weighNow(); closeTag(); }
 function after() { if (ST.step === 'open' && !document.body.dataset.instruct) ST.step = 'fit'; band(); restFlo(); }
@@ -278,11 +298,11 @@ function tryOf(I) { const f = facts(I), way = I.wayUp, seat = I.seat, r = brief.
 const crossesOf = (tr) => tr.lines.filter((l) => l.mark === 'cross');
 const joinList = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 function resultWords(tr) { const c = crossesOf(tr); return c.length ? W.inWay(c.length, joinList(c.map((l) => l.why))) : W.clean; }
-async function pullCord() { if (!ST.fit.way || ST.busy || ST.step === 'end' || ST.compare) return; ST.busy = true; ST.held = null; closeTag(); ST.warned = false;
+async function pullCord({ pulled = false } = {}) { if (!ST.fit.way || ST.busy || ST.step === 'end' || ST.compare) return; ST.busy = true; ST.held = null; closeTag(); ST.warned = false;
   const I = inv(), tr = tryOf(I), n = ST.tries.length + 1, again = n > 1; if (again) flo([W.double]);
-  const t0 = performance.now(); await Wd.pullCord(); await CH.play(tr, { speed: again ? 2 : 1 }); C.longestWait = Math.max(C.longestWait, (performance.now() - t0) / 1000);
+  const t0 = performance.now(); await Wd.pullCord({ pulled, onSpring: () => { sfx('twang'); burstDom(cordBtn, 'chalk', { size: 's' }); } }); heldBreath(); await CH.play(tr, { speed: again ? 2 : 1 }); C.longestWait = Math.max(C.longestWait, (performance.now() - t0) / 1000);
   tr.n = n; tr.crosses = crossesOf(tr).map((l) => l.key); ST.tries.push(tr); ST.changed = false; lastResult = resultWords(tr);
-  if (!tr.crosses.length) sound('bell', { gain: 0.6 }); else sound('bonk', { gain: 0.3 });
+  if (!tr.crosses.length) { sound('bell', { gain: 0.6 }); bright(); } else sound('bonk', { gain: 0.3 });
   // the record: the result of the first pull is written once and never replaced
   if (!ST.first) { ST.first = { wayUp: tr.wayUp, seat: tr.seat, extras: tr.extras, crosses: tr.crosses }; writeFirst(ST.first); }
   addTab(tr); ST.step = ST.named ? 'name' : 'chalk'; ST.busy = false;
@@ -358,6 +378,8 @@ function fetchMore() { if (ST.busy || ST.step === 'end') return; try { sessionSt
   try { if (FRAMED) { window.parent.postMessage({ impossibleInventions: 'fetch', part: PART }, '*'); return; } } catch (e) { /* nothing */ } location.href = '../2-idea-storm/index.html'; }
 function restoreStand() { try { const k = sessionStorage.getItem('inventions.build.stand'); if (!k) return false; sessionStorage.removeItem('inventions.build.stand'); const s = JSON.parse(k);
   for (const p of PLACES) { const id = s.fit && s.fit[p]; if (id && ST.rail.includes(id) && PARTS[id] && PARTS[id].kind === KIND_OF[p]) ST.fit[p] = id; } if (Array.isArray(s.name)) ST.name = s.name; rebuild(); return true; } catch (e) { return false; } }
+
+armCord();
 
 // ---- the one next press: marked with .ii-next for ../../yard/click.js ----------------------------------------------------------------------------------
 function nextThing() { const mode = document.body.dataset.instruct; if (mode || ST.busy || ST.step === 'end' || ST.step === 'name' || ST.held || ST.drag) return null;

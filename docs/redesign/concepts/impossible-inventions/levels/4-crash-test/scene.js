@@ -29,6 +29,8 @@ const LANDING = [1.3, 3.96, 0.25], GATE_X = 1.72;
 export const AUTH = { weigh: 4.6, ride: 6.8, wriggle: 5.2, rain: 5.4 };
 export const DUR = { weigh: 4.4, ride: 5.6, wriggle: 4.8, rain: 5.0 };
 const lerp = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k), cl = (k) => Math.max(0, Math.min(1, k)), seg = (t, a, b) => cl((t - a) / (b - a));
+// BUILD-PLAN II-3: the moment, in seconds of the film, at which the egg leaves its cup in the ride test (see pose() below); null when it never flies
+export const eggLeaves = (out) => { const w = out.inv.wayUp; return out.egg === 'smashed' && (w === 'rockets' || w === 'spring') ? ((w === 'rockets' ? 2.2 : 1.6) + 0.2) * DUR.ride / AUTH.ride : null; };
 const STAIRWAY = (w) => w === 'crawler' || w === 'carpet';
 
 export function makeWorld(o = {}) {

@@ -8,6 +8,11 @@
 // last button inside the joined game.
 import { btn, says, setTray, setPlace, ui } from '../../../level-kit/shell.js';
 import { THREE, newScene, setScene, start, QS, tw, wait, view, cam, project, drawSky, plate, SPEED } from '../../../level-kit/stage.js';
+// the engagement pieces (docs/redesign/engagement/BUILD-PLAN.md, section 2.8: II-5 and the music)
+import { unitFor } from '../../../engage/base.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { pull as handPull } from '../../../engage/hand.js';
+import { breath } from '../../yard/tune.js';
 import { pages, point } from '../../../instruct/instruct.js';
 import { glass } from '../../../discovery/discovery.js';
 import { cornerButton, showTitle } from '../../../pressable/pressable.js';
@@ -185,7 +190,14 @@ function placeBubble() { if (!bub || !bubAnchor) return; const [x, y] = toView(b
 const head = (p, dy = 0.5) => () => wpos(p.head, dy);
 
 // the lever: a round, empty button over Popper's yellow handle (the handle is the yellow; the button only takes the click and the turning outline)
-const lever = el('button', 'ii-lever'); lever.setAttribute('aria-label', 'Popper’s lever'); lever.dataset.pressShine = 'no'; lever.hidden = true; lever.onclick = () => pull(); layer.append(lever);
+const lever = el('button', 'ii-lever'); lever.setAttribute('aria-label', 'Popper’s lever'); lever.dataset.pressShine = 'no'; lever.hidden = true; layer.append(lever);
+// BUILD-PLAN II-5: the lever is pulled down by its handle, half-way is enough, and it springs back when it is let go sooner. A plain click, or a press of the keyboard, pulls it by itself. After each pull a fresh hand waits
+let leverHand = null, leverEnds = null; const canPull = () => !!yard && !lever.hidden && !lever.classList.contains('off') && !ST.pulling && !document.body.dataset.instruct && ['pull', 'ideas', 'found'].includes(ST.phase);
+function leverEnd(i) { const key = `${view.clientWidth}x${view.clientHeight}`; if (!leverEnds || leverEnds.key !== key) { const P = yard.popper, r = view.getBoundingClientRect(), at = (k) => { P.pull(k).tick(lastT, 0); const [x, y] = toView(wpos(P.handle)); return [x + r.left, y + r.top]; }; leverEnds = { key, at: [at(0), at(1)] }; } return leverEnds.at[i]; }
+function armLever() { if (leverHand) leverHand.stop(); leverEnds = null;
+  leverHand = handPull({ view: lever, hit: canPull, from: () => leverEnd(0), to: () => leverEnd(1), enough: 0.5, autoSec: 0.25, next: () => nextThing() === lever,
+    onHint: (k) => yard.popper.pull(k), onProgress: (k, i) => yard.popper.pull(k + i.shake[1] / 60), onDone: () => { armLever(); if (canPull()) pull({ byHand: true }); else yard.popper.pull(0); } }); }
+lever.onclick = (e) => { if (!e.detail && leverHand) leverHand.auto(); };
 // the tins and the stamps: round, empty buttons over the yellow plates in the picture
 const tinBtns = PAINTS.map((p, i) => { const b = el('button', 'ii-pick tin'); b.setAttribute('aria-label', p); b.dataset.paint = p; b.dataset.pressShine = 'no'; b.hidden = true; b.onclick = () => choosePaint(p);
   b.onpointerenter = () => { if (tins[i]) tins[i].lift = 1; sound('tick', { toy: true, gain: 0.5 }); }; layer.append(b); return b; });
@@ -193,10 +205,11 @@ const stampBtns = STAMPS.map((n, i) => { const b = el('button', 'ii-pick stamp')
   b.onpointerenter = () => { if (stamps[i]) stamps[i].lift = 1; sound('tick', { toy: true, gain: 0.5 }); }; layer.append(b); return b; });
 
 // ---- every picture ------------------------------------------------------------------------------------------------------------------------------------
+const bursts = makeBursts(THREE, s.scene);
 let lastT = 0, jT = -1, going = false, worldOn = JOURNEY, lookK = -1, skyK = -1, chainT = 0;
 const T_BOARD = TIMES.dive, T_RIDE = T_BOARD + TIMES.board, T_STOP = T_RIDE + TIMES.ride;
 const C0 = rideCam(0);
-s.tick = (t) => { const dt = lastT ? Math.min(0.1, t - lastT) : 0; lastT = t;
+s.tick = (t) => { const dt = lastT ? Math.min(0.1, t - lastT) : 0; lastT = t; bursts.tick(dt);
   if (world) world.tick(t); if (arr) arr.tick(t, dt);
   if (going && jT >= 0) rideStep(dt);
   let spd = 0; if (going && jT >= T_RIDE && jT < T_STOP) { const u = (jT - T_RIDE) / TIMES.ride, du = 0.002; spd = (drive(Math.min(1, u + du)) - drive(u)) * path.length / (du * TIMES.ride); }
@@ -259,24 +272,27 @@ function arrivePages() {
 function ring(obj, dy, r) { const vr = view.getBoundingClientRect(), [x, y] = toView(wpos(obj.root || obj, dy)); return { x: x + vr.left, y: y + vr.top, r }; }
 
 // ---- the lever and the ideas for nobody ------------------------------------------------------------------------------------------------------------
-function toPull() { ST.step = 'pull'; ST.phase = 'pull'; yard.popper.setHandle(true); lever.hidden = false; flo([W.pull]); }
+function toPull() { ST.step = 'pull'; ST.phase = 'pull'; yard.popper.setHandle(true); lever.hidden = false; armLever(); flo([W.pull]); }
 async function pull(o = {}) {
   if (ST.pulling || document.body.dataset.instruct) return; if (!['pull', 'ideas', 'found'].includes(ST.phase)) return;
   const n = ST.pulls++, P0 = yard.popper, t0 = performance.now(), fast = !!o.fast; if (!fast) { C.actions++; firstAct(); }
   ST.pulling = true;
-  // the lever goes down and up; Popper rattles for a second
-  if (!fast) { sound('rattle'); P0.rattle(1.0); await tw(0.25, (q) => P0.pull(ease(q))); await tw(0.3, (q) => P0.pull(1 - ease(q))); }
-  if (n >= NOBODY.length) { if (!fast) { await wait(0.45); sound('rattle', { gain: 0.6 }); } ST.pulling = false; flo([W.allDay]); return; }
-  // the idea before this one hops from the tray to its place on the stand
-  const prev = ST.models[ST.models.length - 1]; if (prev && prev.where === 'tray') await toStand(prev, fast);
-  if (!fast) await wait(0.2);
+  // the lever is down (pulled by the child's hand or by the plain click) and goes back up while Popper rattles
+  // BUILD-PLAN II-5: on every later pull the steps lie over one another, so that the capsule is out in less than a second
+  const later = n > 0, prev = ST.models[ST.models.length - 1]; let moved = null;
+  if (!fast) { sound('rattle'); if (!o.byHand) await tw(0.25, (q) => P0.pull(ease(q))); P0.rattle(5); tw(0.25, (q) => P0.pull(1 - ease(q)));
+    if (prev && prev.where === 'tray') moved = toStand(prev, false); await wait(later ? 0.15 : 0.5); }
+  if (n >= NOBODY.length) { if (!fast) { P0.rattle(0.45); await wait(0.45); sound('rattle', { gain: 0.6 }); } ST.pulling = false; flo([W.allDay]); return; }
+  // the idea before this one has hopped from the tray to its place on the stand; then Popper is quite still for one breath, and everything is quiet
+  if (fast && prev && prev.where === 'tray') await toStand(prev, true);
+  if (!fast) { P0.rattle(0); await breath({ sec: 0.3 }); await moved; }
   // the bell, and a capsule drops from the chute into the tray and opens by itself
   const trayAt = wpos(P0.tray, 0.08);
-  if (!fast) { sound('bell', { gain: 0.8 }); P0.ring(); await capsule(trayAt); }
+  if (!fast) { sound('bell', { gain: 0.8 }); P0.ring(); await capsule(trayAt, later); }
   const d = NOBODY[n], m = makeModel(yard.root, d.id); m.n = n; m.where = 'tray'; m.root.position.copy(trayAt); m.root.rotation.y = toward([trayAt.x, trayAt.z], EYE2); ST.models.push(m);
   life.add(m.root, { click: () => sound(m.trick(), { toy: true }) });
   m.tk = el('div', 'ii-ticket', `<b>${d.name}</b>${d.ticket ? `<span>${d.ticket}</span>` : ''}`); layer.append(m.tk);
-  if (!fast) { await tw(0.35, (q) => m.root.scale.setScalar(Math.max(0.05, ease(q) * (1 + Math.sin(q * Math.PI) * 0.2)))); m.root.scale.setScalar(1); sound('pop', { gain: 0.6 }); }
+  if (!fast) { await tw(later ? 0.25 : 0.35, (q) => m.root.scale.setScalar(Math.max(0.05, ease(q) * (1 + Math.sin(q * Math.PI) * 0.2)))); m.root.scale.setScalar(1); sound('pop', { gain: 0.6 }); }
   waited((performance.now() - t0) / 1000); window.fair.lastCapsule = Math.round(performance.now() - t0) / 1000; ST.pulling = false;
   if (n === 0) { ST.phase = 'ideas'; ST.step = 'ideas'; flo([W.after1]); }
   else if (n === 1) flo([W.after2]);
@@ -284,9 +300,9 @@ async function pull(o = {}) {
   else flo([W.nobody3]);
 }
 // a coral capsule drops from the chute into the tray and splits open
-async function capsule(to) { const from = wpos(yard.popper.tray, 0.45), cap = group(yard.root); const top = ball(cap, 0, 0.06, 0, 0.13, M(COL.coral, { shine: 90 }), { scale: [1, 0.7, 1] }), bot = ball(cap, 0, -0.04, 0, 0.13, M('#f2e6cc', { shine: 90 }), { scale: [1, 0.7, 1] });
-  sound('pock'); await tw(0.3, (q) => { cap.position.set(lerp(from.x, to.x, q), lerp(from.y, to.y + 0.12, q) + Math.sin(q * Math.PI) * 0.25, lerp(from.z, to.z, q)); cap.rotation.z = q * 5; });
-  await tw(0.25, (q) => { top.position.y = 0.06 + q * 0.4; top.rotation.z = q * 1.2; bot.position.y = -0.04 - q * 0.05; top.scale.setScalar(1 - q * 0.9); bot.scale.setScalar(1 - q * 0.9); }); yard.root.remove(cap); }
+async function capsule(to, quick = false) { const from = wpos(yard.popper.tray, 0.45), cap = group(yard.root); const top = ball(cap, 0, 0.06, 0, 0.13, M(COL.coral, { shine: 90 }), { scale: [1, 0.7, 1] }), bot = ball(cap, 0, -0.04, 0, 0.13, M('#f2e6cc', { shine: 90 }), { scale: [1, 0.7, 1] });
+  sound('pock'); bursts.burst('puff', from, { size: 'm', unit: unitFor(cam, from, view) }); await tw(quick ? 0.2 : 0.3, (q) => { cap.position.set(lerp(from.x, to.x, q), lerp(from.y, to.y + 0.12, q) + Math.sin(q * Math.PI) * 0.25, lerp(from.z, to.z, q)); cap.rotation.z = q * 5; });
+  const open = tw(0.25, (q) => { top.position.y = 0.06 + q * 0.4; top.rotation.z = q * 1.2; bot.position.y = -0.04 - q * 0.05; top.scale.setScalar(1 - q * 0.9); bot.scale.setScalar(1 - q * 0.9); }).then(() => yard.root.remove(cap)); if (!quick) await open; }   // quick: the idea grows while the capsule is still opening
 async function toStand(m, fast) { const sl = SLOTS[m.n], p = along(sl[0], sl[1]), from = m.root.position.clone(), y = sl[2]; m.where = 'stand';
   const ry = toward(p, EYE2); if (fast) { m.root.position.set(p[0], y, p[1]); m.root.rotation.y = ry; return; }
   await tw(0.4, (q) => { const e = ease(q); m.root.position.set(lerp(from.x, p[0], e), lerp(from.y, y, e) + Math.sin(q * Math.PI) * 0.45, lerp(from.z, p[1], e)); }); m.root.rotation.y = ry; sound('tick', { gain: 0.7 }); }

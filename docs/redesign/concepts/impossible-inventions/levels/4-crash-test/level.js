@@ -5,6 +5,10 @@
 // ../../WORDS-WRITTEN.md; sentences still missing are in ../../game/NEW-WORDS.md and their places use the nearest written sentence.
 import { btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
 import { setScene, start, QS, tw, wait, view, glide, THREE } from '../../../level-kit/stage.js';
+// the engagement pieces (docs/redesign/engagement/BUILD-PLAN.md, section 2.8: II-2, II-3 and the music)
+import { pull as handPull, turn as handTurn } from '../../../engage/hand.js';
+import { breath, slow } from '../../../engage/breath.js';
+import { heldBreath, bright } from '../../yard/tune.js';
 import { pages, point, ghost, hold } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { cornerButton } from '../../../pressable/pressable.js';
@@ -16,7 +20,7 @@ import { clickLevel } from '../../yard/click.js';
 import { sound, ambience, partSound } from '../../yard/yard-sound.js';
 import { PARTS, facts, egg, loudParts, WAYS, SEATS, POPPER_PARTS, MAX_EXTRAS } from '../../yard/judge.js';
 import { briefCard } from '../../yard/brief-card.js';
-import { makeWorld, toView, DUR, AUTH } from './scene.js';
+import { makeWorld, toView, DUR, AUTH, eggLeaves } from './scene.js';
 
 const PART = '4-crash-test', AT = QS.get('at'), NEXT = QS.get('next'), FRAMED = window.parent !== window;
 setPlace({ number: 8, town: 'Impossible Inventions', level: 'Crash Test', label: '' });
@@ -131,8 +135,20 @@ const SVG = {
   rain: `<svg viewBox="0 0 100 100"><g class="wheel"><circle cx="50" cy="50" r="38" fill="none" stroke="#c8343a" stroke-width="9"/>${[0, 60, 120].map((a) => `<rect x="46" y="14" width="8" height="72" rx="3" fill="#a3282e" transform="rotate(${a} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="9" fill="#3a3f4a"/></g></svg>`,
 };
 const ctl = {}, clab = {};
-for (const k of TESTS) { const b = el('button', `ct-ctl ct-${k}`, SVG[k]); b.dataset.test = k; b.setAttribute('aria-label', W.names[k]); b.onclick = () => pressControl(k); layer.append(b); ctl[k] = b;
+for (const k of TESTS) { const b = el('button', `ct-ctl ct-${k}`, SVG[k]); b.dataset.test = k; b.setAttribute('aria-label', W.names[k]); b.onclick = (e) => { if (!canWork(k)) pressControl(k); else if (!e.detail) hands[k].auto(); }; layer.append(b); ctl[k] = b;
   const l = el('div', 'ii-told ct-clab'); l.textContent = W.names[k]; layer.append(l); clab[k] = l; life.label(l); }
+// BUILD-PLAN II-2: the lever is pulled down, the key is wound two whole turns, the knob is turned to its one stop and the tap is turned a quarter turn. Each then starts its test exactly as its
+// click does: how strongly or how fast the child's hand moves is never passed on. A plain click, or a press of the keyboard, makes the whole movement by itself. After each use a fresh hand waits
+const hands = {}, LEVER = 75, KNOB = 140; const canWork = (k) => !(ST.busy || ST.step === 'end' || ST.view !== 'rig' || ST.room || ST.holding || document.body.dataset.instruct === 'on') && (k === 'weigh' || weighPassed());
+const inCtl = (k, x, y) => { const r = ctl[k].querySelector('svg').getBoundingClientRect(); return [r.left + x / 100 * r.width, r.top + y / 100 * r.height]; };
+function drawCtl(k, v, x = 0) { const q = (s) => ctl[k].querySelector(s), sh = x ? `translateX(${x.toFixed(1)}px) ` : '';   // v is the handle's own angle in degrees
+  if (k === 'weigh') q('.arm').style.transform = `${sh}rotate(${v}deg)`; if (k === 'wriggle') for (const a of q('.knob').getAnimations()) a.cancel(); if (k === 'wriggle') q('.knob').style.transform = `${sh}rotate(${Math.max(0, Math.min(KNOB, v))}deg)`; if (k === 'rain') q('.wheel').style.transform = `${sh}rotate(${v}deg)`;
+  if (k === 'ride') { for (const a of q('.fill').getAnimations()) a.cancel(); q('.key').style.transform = `${sh}rotate(${v}deg)`; q('.fill').style.strokeDashoffset = `${276 * (1 - Math.min(1, Math.abs(v) / 720))}`; } }
+function arm(k) { if (hands[k]) hands[k].stop(); const a = LEVER * Math.PI / 180, base = { view: ctl[k], hit: () => canWork(k), next: () => nextThing() === ctl[k] }, go = () => { arm(k); pressControl(k, true); };
+  hands[k] = k === 'weigh' ? handPull({ ...base, from: () => inCtl(k, 50, 20), to: () => inCtl(k, 50 + 50 * Math.sin(a), 70 - 50 * Math.cos(a)), enough: 0.5, autoSec: 0.35, onHint: (q) => drawCtl(k, q * LEVER), onProgress: (q, i) => drawCtl(k, q * LEVER, i.shake[0]), onDone: go })
+    : k === 'wriggle' ? handTurn({ ...base, centre: () => inCtl(k, 50, 50), stops: [KNOB], at: 0, autoSec: 0.35, onHint: (q) => drawCtl(k, q * KNOB), onAngle: (v, i) => drawCtl(k, v, i.shake[0]), onStop: () => { hands[k].stop(); go(); } })
+    : handTurn({ ...base, centre: () => inCtl(k, 50, 50), turns: k === 'ride' ? 2 : 0.25, autoSec: k === 'ride' ? 0.8 : 0.35, onHint: (q) => drawCtl(k, q * (k === 'ride' ? 360 : 90)), onAngle: (v, i) => drawCtl(k, v, i.shake[0]), onStop: go }); }
+for (const k of TESTS) arm(k);
 const flap = el('div', 'ct-flap'); flap.textContent = W.flap; flap.onclick = () => { sound('bonk', { gain: 0.25, toy: true }); flo([W.flap]); flap.animate([{ transform: 'rotate(-1.5deg)' }, { transform: 'rotate(1.5deg)' }, { transform: 'none' }], { duration: 260 }); }; layer.append(flap);
 
 // ---- the replay: the border of a strip of film, the scrub bar with its handle and two arrows, yellow rings on the parts --------------------------------
@@ -303,16 +319,18 @@ clickLevel({ press: '.ct-ctl, .ct-hist, .ct-add, .ct-handle, .ct-step, .ct-pring
 
 // ---- running a test -------------------------------------------------------------------------------------------------------------------------------
 let rid = 0;
-function pressControl(k) { if (ST.busy && !(k === 'rain' && ST.running === 'rain')) return; if (ST.step === 'end' || ST.view !== 'rig' || ST.room || ST.holding) return;   // while Florence's sentence waits for "Next", a new test would take its "Next" away for good
+function pressControl(k, byHand = false) { if (ST.busy && !(k === 'rain' && ST.running === 'rain')) return; if (ST.step === 'end' || ST.view !== 'rig' || ST.room || ST.holding) return;   // while Florence's sentence waits for "Next", a new test would take its "Next" away for good
   if (k === 'rain' && ST.running === 'rain') { ST.abort = true; return; }
   if (k !== 'weigh' && !weighPassed()) { flap.onclick(); return; }
-  C.decisions++; runTest(k); }   // which test to run is the child's choice (QUESTIONS.md, Crash Test)
+  C.decisions++; runTest(k, { byHand }); }   // which test to run is the child's choice (QUESTIONS.md, Crash Test)
 // the film of a test plays live: every moving thing is set for the moment t; sounds fire at their moments
 // PROUD-PLAN item 14: each test's card shows its own photograph, taken at that test's telling moment (in the film's authored seconds): the dial at
 // the weigh-in, the seat at the top of the ride, Tin Pickle at the wriggle (as he falls, if the seat does not hold him), and the rain on the seat
 const tellAt = (kind, out) => (kind === 'weigh' ? 1.75 : kind === 'ride' ? 5.5 : kind === 'wriggle' ? (out.holds ? 4.2 : 3.0) : 3.8) * DUR[kind] / AUTH[kind];
-function playFilm(kind, out, spd) { return new Promise((resolve) => { const d = DUR[kind], t0 = performance.now(), fired = new Set(); ST.abort = false; const tell = tellAt(kind, out);
-  const step = () => { const t = Math.min(d, (performance.now() - t0) / 1000 * spd); Wd.pose(kind, out, t); cues(kind, out, t, fired, spd);
+function playFilm(kind, out, spd, slowly = true) { return new Promise((resolve) => { const d = DUR[kind], fired = new Set(); let last = performance.now(), t = 0, rate = 1; ST.abort = false; if (slowly) heldBreath();
+  // BUILD-PLAN II-3: as the egg leaves its cup, time slows to a third for 0.8 seconds with a breath of sound over the same time, and then goes on as before
+  const leaves = kind === 'ride' && slowly ? eggLeaves(out) : null; let flew = false; const tell = tellAt(kind, out);
+  const step = () => { const now = performance.now(), was = t; t += (now - last) / 1000 * spd * rate; last = now; if (leaves !== null && !flew && t >= leaves) { flew = true; t = Math.max(was, leaves); slow((r) => { rate = r; }, { rate: 1 / 3, sec: 0.8 }); breath({ sec: 0.8 }); } t = Math.min(d, t); ST.filmT = t; Wd.pose(kind, out, t); cues(kind, out, t, fired, spd);
     if (!out.pic && t >= tell) { Wd.pose(kind, out, tell); out.pic = Wd.snap(); Wd.pose(kind, out, t); }
     if (ST.abort) { resolve('stopped'); return; } if (t >= d) { resolve('done'); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); }); }
 function cues(kind, out, t0, fired, spd) { const t = t0 * AUTH[kind] / DUR[kind]; const at = (name, s, fn) => { if (t >= s && !fired.has(name)) { fired.add(name); fn(); } }; const g = spd > 1 ? 0.7 : 1, way = out.inv.wayUp, seat = out.inv.seat;
@@ -320,7 +338,7 @@ function cues(kind, out, t0, fired, spd) { const t = t0 * AUTH[kind] / DUR[kind]
   if (kind === 'weigh') { at('crane', 0.1, () => sound('hoist', { gain: 0.3 * g })); at('dial', 1.3, () => sound('tick', { gain: 1 * g }));
     if (out.lifts) { at('lift', 1.7, () => sound(partSound(way), { gain: 0.7 * g })); at('trot', 3.6, () => sound('woof', { gain: 0.6 * g })); at('gate', 4.3, () => sound('clank', { gain: 0.3 * g })); }
     else { at('strain', 1.7, () => sound(partSound(way), { gain: 0.6 * g })); if (way === 'balloons') at('loose', 2.5, () => sound('whistle', { gain: 0.6 * g })); at('sink', 2.8, () => sound('whimper', { gain: 0.35 * g })); } }
-  if (kind === 'ride') { at('key', 0, () => sound('tick', { gain: 1.2 * g })); at('key2', 0.4, () => sound('tick', { gain: 1.2 * g })); at('key3', 0.8, () => sound('tick', { gain: 1.2 * g }));
+  if (kind === 'ride') { if (!ST.byHand) { at('key', 0, () => sound('tick', { gain: 1.2 * g })); at('key2', 0.4, () => sound('tick', { gain: 1.2 * g })); at('key3', 0.8, () => sound('tick', { gain: 1.2 * g })); }   // wound by the child's hand: it has ticked already
     at('go', 1.0, () => sound(partSound(way), { gain: 0.8 * g })); for (const p of loudParts(out.inv)) at(`loud${p}`, 1.1, () => sound(partSound(p), { gain: 0.7 * g }));
     if (out.egg === 'smashed') { at('smash', way === 'rockets' ? 2.4 : 1.8, () => sound('whistle', { gain: 0.7 * g })); at('splat', way === 'rockets' ? 3.4 : 2.8, () => sound('splat', { gain: 0.6 * g })); }
     if (out.egg === 'cracked') at('crack', 2.6, () => sound('pock', { gain: 0.6 * g }));
@@ -329,8 +347,9 @@ function cues(kind, out, t0, fired, spd) { const t = t0 * AUTH[kind] / DUR[kind]
   if (kind === 'wriggle') { at('wr', 0.5, () => sound('rattle', { gain: 0.5 * g })); at('go', 0.6, () => sound(partSound(way), { gain: 0.7 * g })); if (!out.holds) { at('out', 2.4, () => sound('whistle', { gain: 0.6 * g })); at('land', 3.5, () => sound('woof', { gain: 0.7 * g })); } else at('woof', 4.5, () => sound('woof', { gain: 0.6 * g })); }
   if (kind === 'rain') { at('valve', 0.1, () => sound('rattle', { gain: 0.4 * g })); at('rain', 0.3, () => sound('splash', { gain: 0.4 * g })); at('go', 0.8, () => sound(partSound(way), { gain: 0.6 * g }));
     if (!out.dry) { at('wet', 2.4, () => sound('splash', { gain: 0.6 * g })); if (seat === 'hammock') at('drop', 3.1, () => sound('splat', { gain: 0.6 * g })); at('whim', 3.6, () => sound('whimper', { gain: 0.3 * g })); } else at('woof', 4.8, () => sound('woof', { gain: 0.6 * g })); } }
-// the controls move as they are used
-function animateControl(k, spd) { const b = ctl[k];
+// the controls move as they are used. After the child's hand (or the plain click) has worked one, only the lever still moves: it goes back up
+function animateControl(k, spd, byHand) { const b = ctl[k]; if (byHand) { if (k === 'weigh') { b.querySelector('.arm').style.transform = ''; b.querySelector('.arm').animate([{ transform: `rotate(${LEVER}deg)` }, { transform: `rotate(${LEVER}deg)`, offset: 0.8 }, { transform: 'rotate(0)' }], { duration: 1600 / spd }); } return; }
+  drawCtl(k, 0);
   if (k === 'weigh') b.querySelector('.arm').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(50deg)' }, { transform: 'rotate(50deg)', offset: 0.8 }, { transform: 'rotate(0)' }], { duration: 1600 / spd, transformOrigin: '50px 70px' });
   if (k === 'ride') { b.querySelector('.key').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(720deg)' }], { duration: 1000 / spd, easing: 'ease-in-out' }); b.querySelector('.fill').animate([{ strokeDashoffset: 276 }, { strokeDashoffset: 0 }], { duration: 1000 / spd, fill: 'forwards' }); }
   if (k === 'wriggle') b.querySelector('.knob').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(140deg)' }], { duration: 500 / spd, fill: 'forwards' });
@@ -338,9 +357,9 @@ function animateControl(k, spd) { const b = ctl[k];
 async function runTest(k, o = {}) { if (ST.busy && !o.chain) return; ST.busy = true; ST.running = k; closeFound(); closeHist(); ST.standing = null; const inv = JSON.parse(JSON.stringify(ST.inv));
   const repeat = ST.plates[k].runs.length > 0, spd = o.speed || (repeat ? 2 : 1); const out = result(k, inv); out.at = ++rid;
   if (repeat && !o.chain && !ST.repeatSaid) { ST.repeatSaid = true; flo([W.double]); }
-  Wd.holdUp(false); animateControl(k, spd); setTray([]); const t0 = performance.now();
+  ST.byHand = !!o.byHand; Wd.holdUp(false); animateControl(k, spd, ST.byHand); setTray([]); const t0 = performance.now();
   if (k === 'rain') { setTimeout(() => { ctl.rain.classList.add('open'); }, 0); }
-  const how = await playFilm(k, out, spd); ctl.rain.classList.remove('open'); ST.running = null;
+  const how = await playFilm(k, out, spd, !o.chain); ctl.rain.classList.remove('open'); ST.running = null;
   if (how === 'stopped') { // the wheel shut: the rain and the ride stop and Tin Pickle is lowered back
     sound('rattle', { gain: 0.4 }); ctl.rain.querySelector('.wheel').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-360deg)' }], { duration: 700 }); await wait(0.3); Wd.restPose();
     ST.busy = false; ST.standing = W.rainShut; band(); restFlo(); return 'stopped'; }
@@ -363,7 +382,7 @@ async function runTest(k, o = {}) { if (ST.busy && !o.chain) return; ST.busy = t
 // step 4: the first rain test always fails, and three sentences follow one another
 async function rainFail() { ST.step = 'rainfail'; Wd.F.nanDot.pose('wide'); await heldBy('nan', W.nan); Wd.F.nanDot.pose('stand'); await heldBy('gus', W.gus2); ST.standing = W.rainFound; }
 // "Run all four again": one after another at twice the speed, in no more than 11 seconds
-async function runAll() { if (ST.busy || ST.view !== 'rig') return; C.moveOn += 0; ST.busy = true; setTray([]); const t0 = performance.now(); const outs = [];
+async function runAll() { if (ST.busy || ST.view !== 'rig') return; C.moveOn += 0; ST.busy = true; setTray([]); heldBreath(); const t0 = performance.now(); const outs = [];
   for (const k of TESTS) { if (k !== 'weigh' && !weighPassed()) break; outs.push(await runTest(k, { chain: true, speed: 2.2 })); ST.busy = true; }
   C.longestWait = Math.max(C.longestWait, (performance.now() - t0) / 1000); ST.busy = false;
   const fails = outs.filter((o) => o && !o.pass); ST.standing = fails.length ? fails.map((o) => o.readings.filter((r) => !r.pass).map((r) => r.text).join(' ')).join(' ') : outs[outs.length - 1].readings.map((r) => r.text).join(' ');
@@ -481,7 +500,7 @@ async function closeChange(test) { if (ST.busy || !ST.change) return; C.moveOn++
   ST.change = null; ST.busy = true; setTray([]); const g = tw(2.0, (q) => Wd.gusTo('rig', q)); await glide(Wd.rigCam(), 2.0); await g; Wd.gusHome(); ST.view = 'rig'; ST.step = 'again'; ST.busy = false; ST.standing = null; band(); restFlo(); }
 
 // ---- the "Tested" tag, and taking it to the tower -------------------------------------------------------------------------------------------------------
-function checkTested() { const all = TESTS.every((k) => { const r = current(k); return r && r.pass; }); if (all && !ST.tested) { ST.tested = true; ST.step = 'tested'; sound('bell', { gain: 0.7 }); Wd.F.nanDot.pose('clap'); Wd.F.pickle.wag(2); Wd.F.gus.cheer(1.2);
+function checkTested() { const all = TESTS.every((k) => { const r = current(k); return r && r.pass; }); if (all && !ST.tested) { ST.tested = true; ST.step = 'tested'; sound('bell', { gain: 0.7 }); bright(); Wd.F.nanDot.pose('clap'); Wd.F.pickle.wag(2); Wd.F.gus.cheer(1.2);
     setTimeout(() => Wd.F.nanDot.pose('stand'), 1600); ST.standing = W.passAll(nameOf(), ST.changes); writeCrash(); } }
 async function takeIt() { if (ST.busy || ST.view !== 'rig') return;
   const fails = TESTS.filter((k) => { const r = current(k); return !r || !r.pass; });

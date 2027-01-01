@@ -7,6 +7,7 @@
 // plays the ride live at any speed. The camera is placed by this file (s.camera) with a vertical lens shift, so that the tower's walls stay upright
 // while the whole south face, from the paving to the tank, is in the picture.
 import { THREE, view, project, newScene, cam, renderer } from '../../../level-kit/stage.js';
+import { run, reduced } from '../../../engage/base.js';
 import { buildYard, TOWER } from '../../yard/yard.js';
 import { HOURS } from '../../yard/layout.js';
 import { M, box, cyl, ball, group, T, TM, COL } from '../../yard/mats.js';
@@ -102,6 +103,10 @@ export function makeWorld(o = {}) {
   const setEgg = (st) => { const e = F.tin.egg; e.material = st === 'cracked' ? EGG.cracked : st === 'smashed' ? EGG.broken : EGG.whole; e.scale.set(st === 'smashed' ? 1.3 : 0.9, st === 'smashed' ? 0.55 : 1.25, st === 'smashed' ? 1.3 : 0.9); };
   // a warm lamp at the foot of the tower, so that the invention and the faces keep their colours in the low sun
   const lamp = new THREE.PointLight('#ffd8a8', 9, 16, 1.6); lamp.position.set(11.2, 3.2, -4.5); root.add(lamp);
+  // BUILD-PLAN II-4: the stage's light leaves its place, rests on one thing after another and goes back. to: a point of the world, or null for its own place
+  const lampHome = lamp.position.clone(), lampI = lamp.intensity; let shineN = 0;
+  function shine(to, sec = 0.12, strong = 20) { const me = ++shineN, a = lamp.position.clone(), i0 = lamp.intensity, b = to ? to.clone().add(v3(0.2, 0.5, 1.5)) : lampHome, i1 = to ? strong : lampI;
+    return run(reduced() ? 0.01 : sec, (k) => { if (me !== shineN) return; lamp.position.copy(a).lerp(b, ease(k)); lamp.intensity = lerp(i0, i1, ease(k)); }); }
 
   // ---- the people's homes in the tower view, and in the faces view ------------------------------------------------------------------------
   const E = () => [C.eye[0], C.eye[2]], toward = (p, q) => Math.atan2(q[0] - p[0], q[1] - p[1]);
@@ -280,7 +285,7 @@ export function makeWorld(o = {}) {
     [[-1.3, 0.7, 0.4], [1.3, 0.7, 0.4], [0, 1.5, 0.4]].forEach((p, i) => { out[`x${i}`] = W2([p[0], inv.seatAt.y + p[1] - 0.5, p[2]]); }); return out; }
   const headOf = (p, up = 0.45) => { const v = wp(p.head); v.y += up; return v; };
   const anchors = { nan: () => headOf(F.nanDot, 0.5), juno: () => headOf(F.juno), fizz: () => headOf(F.fizz, 0.75), gus: () => headOf(F.gus, 0.55),
-    nanFace: () => headOf(F.nanDot, 0), junoFace: () => headOf(F.juno, 0), fizzFace: () => headOf(F.fizz, 0), starter: () => starterPoint(), board: () => wp(nameBoard).add(v3(0, 1.2, 0.1)),
+    nanFace: () => headOf(F.nanDot, 0), junoFace: () => headOf(F.juno, 0), fizzFace: () => headOf(F.fizz, 0), gusFace: () => headOf(F.gus, 0), starter: () => starterPoint(), board: () => wp(nameBoard).add(v3(0, 1.2, 0.1)),
     invention: () => (invRoot ? centre(invRoot) : null), easel: () => v3(PLACE.fizz[0] + 1.3, 1.3, PLACE.fizz[1] - 0.6) };
   // the invention's own starter (the winch key, the launch cord or the starting handle) at its foot
   function starterPoint() { if (!inv) return v3(...FOOT.strip.slice(0, 1), 0.5, FOOT.strip[1]); if (way === 'hoist') { const v = new THREE.Vector3(); inv.parts.hoist.userData.crank.getWorldPosition(v); return v; }
@@ -297,7 +302,7 @@ export function makeWorld(o = {}) {
     r.dispose(); return out; }
 
   s.tick = (t, dt) => { yard.tick(t, dt); if (inv) inv.tick(t, dt); for (const p of crowd) p.tick && p.tick(t, dt); winPickle.tick(t, dt); };
-  return { s, yard, F, tin, setInvention, get inv() { return inv; }, get invRoot() { return invRoot; }, pose, restPose, photoT, snap, focusOf, setCam, camNow, mixCam, towerCam, facesCam, changeCam, followRide,
+  return { s, yard, F, tin, crowd, shine, setInvention, get inv() { return inv; }, get invRoot() { return invRoot; }, pose, restPose, photoT, snap, focusOf, setCam, camNow, mixCam, towerCam, facesCam, changeCam, followRide,
     placePeople, showWall, gusHome, pickleHome, partXY, placeXY, anchors, measure, partPictures, drawName, cartParts, setEgg, crowd, nameBoard, C };
 }
 export function toView(v) { const r = view.getBoundingClientRect(); const [x, y] = project(v.x, v.y, v.z, r); return [x - r.left, y - r.top]; }

@@ -3,6 +3,7 @@
 // rule changes what Popper makes. Every sentence comes from the brief or ../../WORDS-WRITTEN.md; sentences still missing are in ../../game/NEW-WORDS.md.
 import { $, btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
 import { setScene, start, QS, tw, wait, view } from '../../../level-kit/stage.js';
+import { heldBreath, bright } from '../../yard/tune.js';   // BUILD-PLAN section 2.19: the music dips before a test and brightens after the best result
 import { pages, hold, point, ghost } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { cornerButton } from '../../../pressable/pressable.js';
@@ -265,6 +266,7 @@ async function pull(o = {}) {
   ST.pulling = true; refreshReady(); closeBubble(); const t0 = performance.now(), fast = !!o.fast;
   const b = brief(), smp = popperSample(b, ST.nobodyN); if (smp.row === 1) ST.nobodyN++; ST.pulls++;
   const rulesNow = [...ST.rules];
+  if (!fast) heldBreath();
   if (!fast) { // Popper reads the board: a line of light runs along it, it rattles, and pops one capsule
     const r = board.getBoundingClientRect(), vr = view.getBoundingClientRect(); Object.assign(sweep.style, { left: `${r.left - vr.left}px`, width: `${r.width}px` });
     const lever = Wd.pullLever(); await tw(1.1, (q) => { sweep.style.top = `${r.top - vr.top + q * r.height}px`; sweep.style.opacity = String(Math.sin(q * Math.PI)); }); sweep.style.opacity = '0'; await lever; await wait(0.35); }
@@ -298,7 +300,7 @@ async function pull(o = {}) {
   await moving;
   // the discovery of testing: "Before" and "Now" both by row 5, from two different sets of rules
   const bf = ST.shelf.before; if (bf && bf.smp.row === 5 && smp.row === 5 && [...bf.rules].sort().join() !== [...rulesNow].sort().join()) { const vr = view.getBoundingClientRect(), [sx, sy] = toView(Wd.anchors.shelf()); found(DISCOVERIES, 'brief.compare', { at: [sx + vr.left, sy + vr.top] }); }
-  ST.pulling = false; waitStat(performance.now() - t0);
+  ST.pulling = false; waitStat(performance.now() - t0); if (!fast && smp.row === 5 && readyNow()) bright();
   if (smp.id === 'rocketPillow') { ST.clash = true; ST.holding = true; await hold([W.clash1], { say: says, tray: setTray, button: btn }); ST.holding = false; flo(W.clash2); refreshReady(); return; }
   // the first pull with the true pair (step 3): the rocket, Nan Dot's remark, and two pages before the rules
   if (smp.row === 5 && ST.step === 'look') { ST.step = 'rocket'; bubble(Wd.anchors.nanHead, W.rocketNan); if (words.length) flo(words); await rulesPages(); return; }

@@ -20,7 +20,7 @@
 import { $, btn, ui, esc, setPlace } from '../../level-kit/shell.js';
 import { THREE, setScene, start, QS, cam, view, canvas, tw, ease, plate, project, fit, resize, newScene } from '../../level-kit/stage.js';
 import { chime } from '../../level-kit/sound.js';
-import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow } from '../../game/music.js';
+import { playPiece, stop as stopMusic, isOn as musicOn, setOn as setMusic, hush, playing as musicNow, stage, loudness, state as musicState } from '../../game/music.js';
 import { watchPressable, cornerButton } from '../../pressable/pressable.js';
 import { discoveries } from '../../discovery/discovery.js';
 import { playerReady } from '../../explorer/player.js';
@@ -38,6 +38,7 @@ import { alive } from '../yard/alive.js';
 import { invention } from '../yard/parts.js';
 import { briefCard } from '../yard/brief-card.js';
 import { sound, ambience } from '../yard/yard-sound.js';
+import { breath } from '../yard/tune.js';
 import { M, COL, box, cyl, group } from '../yard/mats.js';
 
 // ---- music (DIRECTION.md section 10) -------------------------------------------------------------------------------------------------------------
@@ -286,7 +287,7 @@ async function runEnding() { ending = true; music();
     reveal: showReveal,
     farewell: () => { const p = until('next'); open(6, 'seg=farewell', true); return p; } } });
   location.href = '../../world/index.html?from=inv'; }
-async function showReveal() { const picture = await postcardPicture(); nightScene(); return reveal({ ...REWARDS, line: lineFor(recNow()), picture, stamped: m8.stamped() }); }
+async function showReveal() { const picture = await postcardPicture(); nightScene(); await breath({ sec: 0.5 }); return reveal({ ...REWARDS, line: lineFor(recNow()), picture, stamped: m8.stamped() }); }
 // the child's own photograph on a canvas of the postcard's size, or the ready-made postcard when none was kept or it cannot be read
 async function postcardPicture() { try { const v = JSON.parse(localStorage.getItem(POSTCARD_KEY) || 'null'); if (!v || v.v !== 1 || typeof v.jpeg !== 'string') return REWARDS.picture;
     const i = new Image(); i.src = v.jpeg; await i.decode(); const c = document.createElement('canvas'); c.width = 1120; c.height = 720; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 1120, 720); return c; } catch (e) { return REWARDS.picture; } }
@@ -336,10 +337,12 @@ addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWin
 const empty = (() => { const s = newScene(10, {}); Object.assign(s, { eye: [0, 3, 10], at: [0, 3, 0], fov: 40, still: true }); return s; })();
 
 // ---- music ------------------------------------------------------------------------------------------------------------------------------------------
-let heard = false;
+let heard = false, begun = false;
+// BUILD-PLAN section 2.19, MU-a and MU-d: how full the music is. 0 in the opening of a new game until the child's first press; then 1, 2 from two finished levels, 3 from four; the ending and the reward are always 3
+function fullness() { const n = played.filter((i) => i > 0).length; stage(ending || n >= 4 || document.body.dataset.iiQuiet !== undefined && has(6) ? 3 : !begun && !played.length && playing <= 0 ? 0 : n >= 2 ? 2 : 1); }
 const tune = () => (ending ? MUSIC.levels[6] : playing < 0 ? MUSIC.map : playing === WORKSHOP ? MUSIC.workshop : MUSIC.levels[playing]);
-function music() { if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
-const first = () => { if (heard) return; heard = true; setTimeout(music, 50); };
+function music() { fullness(); if (!heard) return; const m = tune(); if (m) playPiece(m.piece, m.vol); else stopMusic(); }
+const first = () => { if (playing === 0 && !begun) { begun = true; fullness(); } if (heard) return; heard = true; setTimeout(music, 50); };
 addEventListener('pointerdown', first, true);
 function hearPress(f) { try { f.contentWindow.addEventListener('pointerdown', first, true); } catch (e) { /* the music starts on the next press on the map */ } }
 document.addEventListener('visibilitychange', () => hush(document.hidden));
@@ -358,7 +361,7 @@ window.game = { LEVELS, counts, mapShown: 0, hold: false, halfway: false, lastGl
     t.nextCount = document.querySelectorAll('[data-press="next"]').length;
     if (map && playing < 0) { const r = canvas.getBoundingClientRect(); for (const [k, c] of Object.entries({ board: map.marks.close[0], ...Object.fromEntries(map.marks.close.map((x, i) => [`close${i}`, x])) })) if (c) { const v = k === 'board' ? c.obj.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 1.2, 0)) : new THREE.Box3().setFromObject(c.obj).getCenter(new THREE.Vector3()); t[k] = project(v.x, v.y, v.z, r).map(Math.round); } }
     return t; },
-  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune() }) };
+  music: () => ({ heard, on: musicOn(), now: musicNow(), want: tune(), loudness: loudness(), state: musicState() }) };
 
 // ---- the beginning -------------------------------------------------------------------------------------------------------------------------
 // the ready-made record when levels 0 to n-1 are done (the briefs' sample paths), for ?map= and ?step=

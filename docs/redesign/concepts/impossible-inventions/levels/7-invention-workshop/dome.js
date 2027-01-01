@@ -6,6 +6,7 @@
 //   D.stop()      ends a film or the close look (when the child goes back)
 // The controls are never grey: they fade out while a film plays, and a machine that cannot lift Tin Pickle keeps only its weigh-in after the first film (PROUD-PLAN.md, Part 2 stage 2).
 import { THREE, view, fit } from '../../../level-kit/stage.js';
+import { heldBreath } from '../../yard/tune.js';   // BUILD-PLAN section 2.19: the music dips before every test
 import { PARTS, facts, egg, loudParts } from '../../yard/judge.js';
 import { sound, partSound } from '../../yard/yard-sound.js';
 import { alive } from '../../yard/alive.js';
@@ -37,7 +38,7 @@ export function makeDome({ paint, stamp, layer, onFilm = () => {} }) {
   function playFilm(kind, out, id) { return new Promise((resolve) => { const d = DUR[kind], t0 = performance.now(), fired = new Set();
     const step = () => { if (id !== turn) { resolve(false); return; } const t = Math.min(d, (performance.now() - t0) / 1000); Wd.pose(kind, out, t); cues(kind, out, t, fired); if (t >= d) { resolve(true); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); }); }
   function cues(kind, out, t0, fired) { const t = t0 * AUTH[kind] / DUR[kind], way = out.inv.wayUp, seat = out.inv.seat; const at = (name, s, fn) => { if (t >= s && !fired.has(name)) { fired.add(name); fn(); } };
-    at('start', 0, () => sound('whirr', { gain: 0.5 }));
+    at('start', 0, () => { heldBreath(); sound('whirr', { gain: 0.5 }); });
     if (kind === 'weigh') { at('crane', 0.1, () => sound('hoist', { gain: 0.3 })); at('dial', 1.3, () => sound('tick', { gain: 1 }));
       if (out.lifts) { at('lift', 1.7, () => sound(partSound(way), { gain: 0.7 })); at('trot', 3.6, () => sound('woof', { gain: 0.6 })); at('gate', 4.3, () => sound('clank', { gain: 0.3 })); }
       else { at('strain', 1.7, () => sound(partSound(way), { gain: 0.6 })); if (way === 'balloons') at('loose', 2.5, () => sound('whistle', { gain: 0.6 })); at('sink', 2.8, () => sound('whimper', { gain: 0.35 })); } }

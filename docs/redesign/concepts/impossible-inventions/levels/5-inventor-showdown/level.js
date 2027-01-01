@@ -5,7 +5,13 @@
 // Every sentence comes from the brief or ../../WORDS-WRITTEN.md (or, for a few forms, the earlier levels' written sentences); the sentences still
 // missing are listed in ../../game/NEW-WORDS.md and their places use the nearest written sentence.
 import { btn, says, setTray, setPlace } from '../../../level-kit/shell.js';
-import { setScene, start, QS, tw, wait, view, THREE } from '../../../level-kit/stage.js';
+import { setScene, start, QS, tw, wait, view, THREE, cam } from '../../../level-kit/stage.js';
+// the engagement pieces (docs/redesign/engagement/BUILD-PLAN.md, section 2.8: II-4 and the music)
+import { unitFor } from '../../../engage/base.js';
+import { makeBursts } from '../../../engage/burst.js';
+import { wave } from '../../../engage/wave.js';
+import { sfx } from '../../../engage/sound.js';
+import { heldBreath, bright, breath, music, after } from '../../yard/tune.js';
 import { pages, point, ghost, hold } from '../../../instruct/instruct.js';
 import { glass, found } from '../../../discovery/discovery.js';
 import { cornerButton } from '../../../pressable/pressable.js';
@@ -82,6 +88,7 @@ window.fair = { get step() { return ST.step; }, record: () => record.read(), cou
 // ---- the world ------------------------------------------------------------------------------------------------------------------------------
 const Wd = makeWorld({ paint: mark.paint, stamp: mark.stamp, name: nameOf() });
 setScene(Wd.s); start();
+const bursts = makeBursts(THREE, Wd.s.scene); { const own = Wd.s.tick; Wd.s.tick = (t, dt) => { own(t, dt); bursts.tick(dt); }; }
 const life = alive(Wd.yard, { busy: () => ST.busy || ST.view === 'change' });
 window.fair.boxes = () => Wd.measure();
 const layer = document.createElement('div'); layer.id = 'ii'; view.append(layer);
@@ -309,6 +316,7 @@ async function ride(o = {}) { if (ST.busy) return; ST.busy = true; closeBig(); c
   ST.rideSpd = spd; flo([spd === 2 ? W.double : W.rideFirst]);
   if (out.rider === 'tin' && !o.final) { bubble('nan', W.notMine); }
   setTray([]); starter.classList.add('go'); const t0 = performance.now(); sound('tick', { gain: 1 });
+  heldBreath();
   const pic = await playFilm(out, spd);
   // PROUD-PLAN item 1: the view stays on the seat for a second and a half, then eases back to the tower view in one second (half as long at twice the speed)
   ST.filmT = 'hold'; await wait(1.5 / spd); ST.filmT = 'back'; await camTo(Wd.towerCam(), 1.0 / spd); ST.filmT = null; starter.classList.remove('go');
@@ -370,6 +378,7 @@ function band() { if (ST.final || document.body.dataset.instruct || ST.holding) 
 // the one next press (BRIEF.md, "Step by step"); marked .ii-next for ../../yard/click.js; band buttons that are not it are still (.ii-still)
 function nextThing() { if (document.body.dataset.instruct === 'try') return ST.def && !ST.def.sel ? firstOpenCard() : null;
   if (document.body.dataset.instruct || ST.busy || ST.holding || ST.view === 'moving') return null;
+  if (ST.final && performance.now() < (ST.quietTill || 0)) return null;
   if (ST.final) return ST.final.rosette === 'made' ? B.mapBtn || null : B.goBackEnd || null;
   if (ST.room) return null;
   if (ST.view === 'tower') return canStart() ? starter : null;
@@ -482,17 +491,27 @@ async function hearResult() { if (!defenceDone() || ST.busy) return; C.moveOn++;
     else lines.push({ t: RULE_WORDS[r] || '', w: r === 'gentle' ? W.egg[out.egg] : '', ok: ok[r] }); }
   for (const L of lines) { const row = el('div', 'bl'); row.innerHTML = `<img alt="" src="${ph.pic}"><div class="tx"><b></b> <span></span></div><i class="mk"></i>`; row.querySelector('b').textContent = L.t; sheet.append(row); sound('pock', { gain: 0.4 }); await wait(0.35);
     row.querySelector('span').textContent = L.w; await wait(0.35); row.querySelector('.mk').innerHTML = L.ok ? TICK : CROSS; sound(L.ok ? 'tick' : 'bonk', { gain: L.ok ? 0.9 : 0.25, toy: !L.ok }); await wait(0.25); }
-  // the drum roll on a biscuit tin, and the rosette pinned to the name board
-  for (let i = 0; i < 8; i++) { sound('tick', { gain: 0.7 }); await wait(0.07); }
-  rosetteEl.querySelector('span').textContent = W.rosette[ros]; rosetteEl.dataset.kind = ros; vis(rosetteEl, true); rosetteEl.classList.add('on'); sound('bell', { gain: 0.6 });
+  // BUILD-PLAN II-4: the drum roll plays for two seconds over silence while the stage's light rests for 0.4 seconds on each of the four who stand on the stage and then on the child's invention;
+  // a breath of 0.3 seconds, and the rosette is pinned to the name board with the bell, streamers from both sides of the stage, and a wave of raised arms through the people watching
+  ST.roll = true; music({ dip: 0, sec: 0.2 }); sfx('roll', { sec: 2 });
+  const nan = Wd.anchors.nanFace(), fizz = Wd.anchors.fizzFace();   // the light comes nearest to these two faces, so it is weaker on them
+  for (const at of [Wd.anchors.junoFace(), fizz, nan, Wd.anchors.gusFace(), Wd.anchors.invention()]) { if (at) Wd.shine(at, 0.12, at === nan ? 7 : at === fizz ? 11 : 20); await wait(0.4); }
+  await breath({ sec: 0.3, music: false }); ST.roll = false; music({ stage: 3 }); music({ rise: 0.5 });
+  rosetteEl.querySelector('span').textContent = W.rosette[ros]; rosetteEl.dataset.kind = ros; vis(rosetteEl, true); rosetteEl.classList.add('on'); sound('bell', { gain: 0.6 }); prize(); if (ros === 'made') bright();
   const D = ST.def || { tied: new Set(), left: new Set(), folded: new Set() };
   const turned = ST.reqs.filter((r) => asks(r) && !D.folded.has(r.who)); const allTied = turned.length > 0 && turned.every((r) => D.tied.has(r.who)) && !turned.some((r) => D.left.has(r.who));
   ST.final = { rider: out.rider, facts: factsOf(out), rosette: ros }; ST.rosette = ros; ST.step = 'end'; writeShow(true);
   if (allTied && met) found(DISCOVERIES, 'show.defend', { at: rosetteEl });
   if (ros === 'made') { bubble('fizz', W.fizzMade, { stay: true }); Wd.F.nanDot.pose('clap'); } else if (ros === 'brief') bubble('nan', missingWords(out), { stay: true }); else bubble('fizz', W.fizzWorkshop, { stay: true });
   ST.busy = false; flo(finalWords(out, met));
-  B.goBackEnd = btn(W.goBack, 'sun', () => backFromEnd()); B.mapBtn = btn(NEXT || W.map, 'sun', () => leaveLevel());
+  B.goBackEnd = btn(W.goBack, 'sun', () => backFromEnd()); B.mapBtn = btn(NEXT || W.map, 'sun', () => leaveLevel()); for (const b of [B.goBackEnd, B.mapBtn]) b.classList.add('ii-still');   // no outline yet, not even for a moment
   setTray([B.goBackEnd, el('span', 'ii-push'), B.mapBtn]); try { if (FRAMED) window.parent.postMessage({ impossibleInventions: 'end', part: PART }, '*'); } catch (e) { /* played by itself */ } }
+// the streamers fly in from the left and the right edge of the picture, red and cream; the people raise their arms, the nearest to the name board first. For 3 seconds nothing shows the outline
+function prize() { ST.quietTill = performance.now() + 3000; const home = Wd.anchors.board(), F = Wd.F;
+  for (const side of [-1, 1]) { const v = edgePoint(side, home); bursts.burst('streamers', v, { size: 'l', dir: [-side * 0.8, 1, 0], colour: ['#c8343a', '#fff3d6'], unit: unitFor(cam, v, view) }); }
+  wave({ from: home, things: [F.juno, F.fizz, F.nanDot, F.gus, ...Wd.crowd].map((p) => ({ at: p.root.getWorldPosition(new THREE.Vector3()), on: () => p.cheer(1.8) })), sec: 1.2, size: 'l' }); after(1.5, () => Wd.shine(null, 0.8)); }
+// the point at the depth of the name board where the streamers start: near the right edge, and on the left beside the card of the brief, above the faces
+function edgePoint(side, home) { const ndc = home.clone().project(cam); return new THREE.Vector3(side < 0 ? -0.56 : 0.93, side < 0 ? 0.15 : -0.1, ndc.z).unproject(cam); }
 const TICK = '<svg viewBox="0 0 40 40"><path d="M8 21l8 8L33 10" fill="none" stroke="#1f7a3a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CROSS = '<svg viewBox="0 0 40 40"><path d="M10 10l20 20M30 10L10 30" fill="none" stroke="#b8323a" stroke-width="6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#b8323a" stroke-width="3"/></svg>';
 // what Pickle still needs, said by Nan Dot when the brief is met; only the brief's example (dry) is written, so the low step uses her own request
