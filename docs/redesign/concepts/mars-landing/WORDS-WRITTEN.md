@@ -1178,3 +1178,10 @@ These answer "Words needed from the writer" under "Round 2, after the build" in 
 - Set down, rock: The set-down that failed took 4 per cent of the fuel, the climb took 8 and the second set-down took 4, so {fuel left} per cent is left.
 - Set down, clear: Setting down took 4 per cent of the fuel and nothing else was needed, so {fuel left} per cent is left.
 - Move aside, either ground: Moving aside took 6 per cent of the fuel, waiting for Ping took 3, and moving back and setting down took 8, so {fuel left} per cent is left.
+
+## The engagement round
+
+Copied word for word from `docs/redesign/engagement/WORDS-WRITTEN.md`, where it is W-ML-1.
+
+**W6.18.** Zara, while the child lowers Petrel. In the practice touchdown, which has no crew, it stands in Florence's band.
+> Hold the mouse button to lower Petrel, and let go part of the way down if you want her to hover.

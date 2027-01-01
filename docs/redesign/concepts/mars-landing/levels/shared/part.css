@@ -17,3 +17,5 @@
 /* a place or a thing in the 3D picture that can be pressed: nothing is drawn but the yellow rim, which the thing itself may give */
 .hit { position: absolute; z-index: 3; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; } .hit::after { display: none !important; } .hit:hover, .hit:active { translate: none !important; scale: none !important; }
 .rim { border: 3px solid #ffd257; outline: 2px solid #1f2a44; border-radius: 7px; background: none; box-shadow: 0 3px 0 2px #1f2a44; }
+/* after a great moment the turning outline waits three seconds; the button itself is there and works (../../basin/tune.js, calm) */
+body[data-ml-calm] [data-press="next"]::before { display: none !important; } body[data-ml-calm] [data-press="next"] { animation: none !important; }

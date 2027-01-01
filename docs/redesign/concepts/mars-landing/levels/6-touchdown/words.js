@@ -69,6 +69,9 @@ export const WD = {
  ],
  "W6.17": [
   "per cent fuel to start"
+ ],
+ "W6.18": [
+  "Hold the mouse button to lower Petrel, and let go part of the way down if you want her to hover."
  ]
 };
 export const NM = {"N2":"Beady","N3":"Ping"};
