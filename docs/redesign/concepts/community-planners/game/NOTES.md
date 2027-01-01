@@ -139,3 +139,7 @@ The items are CP-1 to CP-8 and the lines for the music in `docs/redesign/engagem
 | Music | The whole play logs the piece, the stage, the mood and each dip. The opening begins at stage 0 and goes to 1. The music dips before each film and becomes bright after the best result. | How all of it sounds. |
 
 `hand.mjs` and `play.mjs` of the levels needed no change for the new timing. `play.mjs` of the joined game now also logs the music.
+
+**The whole play at 1280 by 720 was made in three pieces.** The first run (`pictures/part2-careful-1280-engage-1/`) went from the title to the three choices and was then stopped by a time limit of two hours. The end was played again from a copy of the kept record as it stood before level 7 (`...-engage-1-end/`), to the last line and without a fault. Levels 0 to 2 were played again in `...-engage-2/`. Two faults were logged, each in one run and not in the other, and both look like the timing of the check on a slow page: two foot rings at once in level 2 in the first run, and an empty band for a moment before the briefing card in the opening in the second run. The files of the opening were not changed in this round. The files `from-2-...`, `sheet-from-2.jpg` and `sheet-from-7.jpg` in `...-engage-1/` come from attempts that began from a finished record and show nothing useful.
+
+The own plays of levels 1 to 5 (`play.mjs --short`) passed without a fault.
